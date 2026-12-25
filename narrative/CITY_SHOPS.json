@@ -1,0 +1,531 @@
+[
+  {
+    "id": "shop.city_bodega",
+    "name": "Bodega",
+    "everywhere": true,
+    "type": "food_counter",
+    "sells": [
+      "soda 25¢",
+      "item.beer",
+      "item.cigarettes",
+      "chewing gum 10¢",
+      "candy bar 15¢",
+      "bag of plantain chips 20¢",
+      "item.candles",
+      "item.newspaper"
+    ],
+    "keeper": "the owner's cousin",
+    "greeting": "Beer's cold, the cat's friendly, don't lean on the plantains.",
+    "greetings": [
+      "Beer's cold, the cat's friendly, don't lean on the plantains.",
+      "Mind the cat. She works here. I just help.",
+      "If it's dusty, it's on sale. Everything's a little dusty.",
+      "You need a bag? The bag's free. The advice is extra."
+    ],
+    "local": [
+      {
+        "area": "ninth",
+        "name": "Ninth Avenue",
+        "streets": [
+          35,
+          42
+        ],
+        "avenues": [
+          "8th Ave",
+          "10th Ave"
+        ],
+        "adds": [
+          "pork pastelillo 30¢"
+        ]
+      },
+      {
+        "area": "chelsea",
+        "name": "Chelsea",
+        "streets": [
+          22,
+          26
+        ],
+        "avenues": [
+          "7th Ave",
+          "10th Ave"
+        ],
+        "adds": [
+          "pork pastelillo 30¢",
+          "alcapurria 30¢"
+        ]
+      }
+    ],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_deli",
+    "name": "Delicatessen",
+    "everywhere": true,
+    "type": "food_counter",
+    "sells": [
+      "item.coffee",
+      "buttered roll 25¢",
+      "ham on rye 95¢",
+      "potato salad 45¢",
+      "dill pickle 15¢",
+      "soda 25¢",
+      "item.beer"
+    ],
+    "keeper": "the counterman",
+    "greeting": "Next. What'll it be?",
+    "greetings": [
+      "Next. What'll it be?",
+      "Don't look at the board. Tell me what you're hungry for.",
+      "Rye, roll or white? There's no wrong answer. White's wrong.",
+      "Ham's good. The potato salad's better than it looks."
+    ],
+    "local": [
+      {
+        "area": "garment",
+        "name": "Garment District",
+        "streets": [
+          35,
+          40
+        ],
+        "avenues": [
+          "6th Ave",
+          "8th Ave"
+        ],
+        "adds": [
+          "pastrami on rye $1.60",
+          "bialy with butter 25¢",
+          "potato knish 40¢",
+          "egg cream 35¢"
+        ]
+      },
+      {
+        "area": "fur",
+        "name": "Fur and flower streets",
+        "streets": [
+          27,
+          30
+        ],
+        "avenues": [
+          "6th Ave",
+          "8th Ave"
+        ],
+        "adds": [
+          "souvlaki 90¢",
+          "cheese pie 50¢"
+        ]
+      },
+      {
+        "area": "ninth",
+        "name": "Ninth Avenue",
+        "streets": [
+          35,
+          42
+        ],
+        "avenues": [
+          "8th Ave",
+          "10th Ave"
+        ],
+        "adds": [
+          "meatball hero $1.10",
+          "salami hero $1.15"
+        ]
+      },
+      {
+        "area": "square",
+        "name": "Times Square and 42nd Street",
+        "streets": [
+          41,
+          47
+        ],
+        "avenues": [
+          "6th Ave",
+          "8th Ave"
+        ],
+        "adds": [
+          "hot dog 45¢",
+          "slice of cheesecake 65¢"
+        ]
+      }
+    ],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_coffee_shop",
+    "name": "Coffee shop",
+    "everywhere": true,
+    "type": "diner",
+    "sells": [
+      "item.coffee",
+      "item.diner_meal",
+      "buttered roll 25¢",
+      "doughnut 15¢",
+      "egg cream 35¢"
+    ],
+    "keeper": "the counterman",
+    "greeting": "Counter's open. Coffee?",
+    "greetings": [
+      "Counter's open. Coffee?",
+      "Pick a stool. The third one wobbles.",
+      "Egg cream's got no egg and no cream. People still ask.",
+      "Coffee's on. It's been on."
+    ],
+    "local": [
+      {
+        "area": "garment",
+        "name": "Garment District",
+        "streets": [
+          35,
+          40
+        ],
+        "avenues": [
+          "6th Ave",
+          "8th Ave"
+        ],
+        "adds": [
+          "bialy with cream cheese 45¢"
+        ]
+      },
+      {
+        "area": "fur",
+        "name": "Fur and flower streets",
+        "streets": [
+          27,
+          30
+        ],
+        "avenues": [
+          "6th Ave",
+          "8th Ave"
+        ],
+        "adds": [
+          "cheese pie 50¢"
+        ]
+      },
+      {
+        "area": "ninth",
+        "name": "Ninth Avenue",
+        "streets": [
+          35,
+          42
+        ],
+        "avenues": [
+          "8th Ave",
+          "10th Ave"
+        ],
+        "adds": [
+          "sesame cookies 25¢"
+        ]
+      },
+      {
+        "area": "chelsea",
+        "name": "Chelsea",
+        "streets": [
+          22,
+          26
+        ],
+        "avenues": [
+          "7th Ave",
+          "10th Ave"
+        ],
+        "adds": [
+          "Cuban sandwich $1.10",
+          "coffee with hot milk 25¢"
+        ]
+      },
+      {
+        "area": "square",
+        "name": "Times Square and 42nd Street",
+        "streets": [
+          41,
+          47
+        ],
+        "avenues": [
+          "6th Ave",
+          "8th Ave"
+        ],
+        "adds": [
+          "slice of cheesecake 65¢"
+        ]
+      }
+    ],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_diner",
+    "name": "Diner",
+    "everywhere": true,
+    "type": "diner",
+    "sells": [
+      "item.coffee",
+      "item.diner_meal",
+      "slice of pie 40¢",
+      "grilled cheese 75¢",
+      "soda 25¢"
+    ],
+    "keeper": "the waitress",
+    "greeting": "Sit anywhere, hon.",
+    "greetings": [
+      "Sit anywhere, hon.",
+      "Menu's twelve pages. He can cook four of them.",
+      "Booths are for two. You look like you'd want one anyway.",
+      "Pie's in the case. It's been watching you."
+    ],
+    "local": [
+      {
+        "area": "garment",
+        "name": "Garment District",
+        "streets": [
+          35,
+          40
+        ],
+        "avenues": [
+          "6th Ave",
+          "8th Ave"
+        ],
+        "adds": [
+          "matzo ball soup 65¢"
+        ]
+      },
+      {
+        "area": "fur",
+        "name": "Fur and flower streets",
+        "streets": [
+          27,
+          30
+        ],
+        "avenues": [
+          "6th Ave",
+          "8th Ave"
+        ],
+        "adds": [
+          "souvlaki plate $1.95",
+          "rice pudding 45¢"
+        ]
+      },
+      {
+        "area": "chelsea",
+        "name": "Chelsea",
+        "streets": [
+          22,
+          26
+        ],
+        "avenues": [
+          "7th Ave",
+          "10th Ave"
+        ],
+        "adds": [
+          "rice and beans 75¢"
+        ]
+      }
+    ],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_bar",
+    "name": "Bar",
+    "everywhere": true,
+    "type": "bar",
+    "sells": [
+      "item.beer",
+      "item.whiskey",
+      "bag of peanuts 15¢",
+      "pickled egg 20¢"
+    ],
+    "keeper": "the bartender",
+    "greeting": "What are you having?",
+    "greetings": [
+      "What are you having?",
+      "Beer's fifty cents. Sympathy's a quarter.",
+      "Nobody's touched the eggs since Easter. Your call.",
+      "Leave the jukebox. It knows what it's doing."
+    ],
+    "local": [],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_liquor",
+    "name": "Liquor store",
+    "everywhere": true,
+    "type": "liquor",
+    "sells": [
+      "pint of rye $2.75",
+      "bottle of wine $2.50",
+      "bottle of rye $4.50",
+      "item.ice"
+    ],
+    "keeper": "the clerk behind the glass",
+    "greeting": "Everything's behind me. Point.",
+    "greetings": [
+      "Everything's behind me. Point.",
+      "Talk into the hole. Louder.",
+      "Red, white or brown?",
+      "The glass isn't about you. It's about the last one."
+    ],
+    "local": [],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_newsstand",
+    "name": "Newsstand",
+    "everywhere": true,
+    "type": "newsstand",
+    "sells": [
+      "item.newspaper",
+      "item.cigarettes",
+      "chewing gum 10¢",
+      "candy bar 15¢",
+      "soda 25¢",
+      "street map 50¢"
+    ],
+    "keeper": "the newsdealer",
+    "greeting": "You reading or buying?",
+    "greetings": [
+      "You reading or buying?",
+      "Fifteen cents. The headline you can have for free.",
+      "Looking for a street? The map's fifty cents. So's asking.",
+      "Don't fold it till it's yours."
+    ],
+    "local": [],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_cigar_stand",
+    "name": "Cigar stand",
+    "everywhere": true,
+    "type": "newsstand",
+    "sells": [
+      "cigar 25¢",
+      "item.cigarettes",
+      "item.newspaper",
+      "chewing gum 10¢",
+      "candy bar 15¢",
+      "roll of mints 15¢"
+    ],
+    "keeper": "the man at the stand",
+    "greeting": "Good cigars on the left. The others are cheaper.",
+    "greetings": [
+      "Good cigars on the left. The others are cheaper.",
+      "Mints are for after the cigars.",
+      "I know every floor in this building. Nobody asks.",
+      "Elevator's slow. Buy something to read."
+    ],
+    "local": [],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_concession",
+    "name": "Concession",
+    "everywhere": true,
+    "type": "concession",
+    "sells": [
+      "popcorn 35¢",
+      "soda 30¢",
+      "candy bar 25¢"
+    ],
+    "keeper": "the attendant",
+    "greeting": "Butter's extra. It isn't butter.",
+    "greetings": [
+      "Butter's extra. It isn't butter.",
+      "It's started. You'll catch up. There isn't much.",
+      "Popcorn's loud. Eat it in the loud parts.",
+      "Straws are by the napkins. Napkins are by request."
+    ],
+    "local": [
+      {
+        "area": "square",
+        "name": "Times Square and 42nd Street",
+        "streets": [
+          41,
+          47
+        ],
+        "avenues": [
+          "6th Ave",
+          "8th Ave"
+        ],
+        "adds": [
+          "hot dog 50¢"
+        ]
+      }
+    ],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_pool_hall",
+    "name": "Pool hall counter",
+    "everywhere": true,
+    "type": "food_counter",
+    "sells": [
+      "soda 25¢",
+      "item.beer",
+      "bag of peanuts 15¢",
+      "item.cigarettes"
+    ],
+    "keeper": "the rack man",
+    "greeting": "Beer's by the bottle. No bottles on the felt.",
+    "greetings": [
+      "Beer's by the bottle. No bottles on the felt.",
+      "Table six leans. Everybody blames table six.",
+      "Chalk's free. Lessons happen by themselves.",
+      "Peanuts at the counter, not in the pockets."
+    ],
+    "local": [],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_hardware",
+    "name": "Hardware store",
+    "everywhere": true,
+    "type": "hardware",
+    "sells": [
+      "flashlight $3",
+      "batteries 60¢",
+      "item.candles",
+      "item.crowbar"
+    ],
+    "keeper": "the clerk",
+    "greeting": "If we don't have it, it's in the back and I can't find it.",
+    "greetings": [
+      "If we don't have it, it's in the back and I can't find it.",
+      "Tell me what broke. Start with who told you to fix it.",
+      "Batteries aren't in the flashlight. Everybody finds out at home.",
+      "Candles move fast in this town. I don't ask. I order."
+    ],
+    "local": [],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.city_florist",
+    "name": "Florist",
+    "everywhere": true,
+    "type": "newsstand",
+    "sells": [
+      "carnation 25¢",
+      "bunch of daisies $1.50",
+      "dozen roses $6"
+    ],
+    "keeper": "the florist",
+    "greeting": "For love, or for forgiveness?",
+    "greetings": [
+      "For love, or for forgiveness?",
+      "Roses are six dollars. Sorry costs more later.",
+      "Daisies don't promise anything. That's what people like.",
+      "One carnation's plenty, if you mean it."
+    ],
+    "local": [],
+    "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."
+  },
+  {
+    "id": "shop.hanyang_house",
+    "biz": "biz.hanyang_house",
+    "type": "diner",
+    "sells": [
+      "cold noodles $2.25",
+      "grilled short ribs $3.95",
+      "beef soup with rice $1.85",
+      "mung bean pancake $1.25",
+      "barley tea 15¢"
+    ],
+    "keeper": "the owner's sister",
+    "greeting": "Sit. Small dishes come first. You don't order them, they just come.",
+    "note": "Korean food is sold here only: nothing in the 1974 list proves a Korean shop on an ordinary street. Dishes and prices need a Korean reader."
+  }
+]

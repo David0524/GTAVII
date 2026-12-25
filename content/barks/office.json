@@ -6,7 +6,11 @@
     {
       "context": "greet",
       "emotion": "brisk",
-      "text": "Morning. Excuse me. Morning."
+      "text": "Morning. Excuse me. Morning.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "greet",
@@ -141,7 +145,11 @@
     {
       "context": "greet",
       "emotion": "formal",
-      "text": "Good afternoon. Lovely day for a deal."
+      "text": "Good afternoon. Lovely day for a deal.",
+      "hours": [
+        "12:00",
+        "17:30"
+      ]
     },
     {
       "context": "complain",
@@ -161,7 +169,11 @@
     {
       "context": "greet",
       "emotion": "tired",
-      "text": "Afternoon. Don't ask how the market's doing. Down. It's down."
+      "text": "Afternoon. Don't ask how the market's doing. Down. It's down.",
+      "hours": [
+        "12:00",
+        "17:30"
+      ]
     },
     {
       "context": "greet",
@@ -181,12 +193,20 @@
     {
       "context": "greet",
       "emotion": "sly",
-      "text": "Afternoon. If you see my boss, I'm at the dentist."
+      "text": "Afternoon. If you see my boss, I'm at the dentist.",
+      "hours": [
+        "12:00",
+        "17:30"
+      ]
     },
     {
       "context": "greet",
       "emotion": "brisk",
-      "text": "Morning! Coffee's terrible upstairs. Coffee's terrible everywhere. Morning!"
+      "text": "Morning! Coffee's terrible upstairs. Coffee's terrible everywhere. Morning!",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "player_running",
@@ -351,7 +371,7 @@
     {
       "context": "forgiven",
       "emotion": "softening",
-      "text": "I suppose everyone's entitled to one bad day. Good morning.",
+      "text": "I suppose everyone's entitled to one bad day. Good day.",
       "grudge": 0,
       "recall": "insulted"
     },

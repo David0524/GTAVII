@@ -36,7 +36,11 @@
     {
       "context": "greet",
       "emotion": "neutral",
-      "text": "Evening."
+      "text": "Evening.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet_known",
@@ -357,6 +361,16 @@
       "context": "body",
       "emotion": "worried",
       "text": "Hey. Are you okay? Can you hear me?"
+    },
+    {
+      "context": "greet",
+      "emotion": "neutral",
+      "text": "How are you."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Hello, hello."
     }
   ]
 }

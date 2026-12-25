@@ -1744,6 +1744,13 @@
     "l3": "other"
    }
   },
+  "dlg.amb_street_week_gold_street": {
+   "to": {
+    "l1": "npc.shopper",
+    "l2": "npc.cab_driver",
+    "l3": "npc.shopper"
+   }
+  },
   "dlg.amb_street_week_grease": {
    "to": {
     "l1": "other",

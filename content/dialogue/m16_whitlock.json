@@ -30,7 +30,8 @@
       "id": "l5",
       "speaker": "char.nick_varelas",
       "emotion": "cold",
-      "text": "Rumors from a man in a white suit, I'd guess."
+      "text": "Rumors from a man in a white suit, I'd guess.",
+      "tell": true
     },
     {
       "id": "l6",

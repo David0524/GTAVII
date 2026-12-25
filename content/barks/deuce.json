@@ -11,7 +11,11 @@
     {
       "context": "greet",
       "emotion": "friendly",
-      "text": "Evening, chief."
+      "text": "Evening, chief.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "idle",
@@ -201,7 +205,11 @@
     {
       "context": "greet",
       "emotion": "friendly",
-      "text": "Evening! Arcade's got a new pinball. Tilts if you breathe on it."
+      "text": "Evening! Arcade's got a new pinball. Tilts if you breathe on it.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "player_running",
@@ -356,7 +364,11 @@
     {
       "context": "greet",
       "emotion": "wry",
-      "text": "Evening. Stay on the lit side. The lit side's only half as bad."
+      "text": "Evening. Stay on the lit side. The lit side's only half as bad.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet",
@@ -674,7 +686,11 @@
     {
       "context": "collision_night",
       "emotion": "annoyed",
-      "text": "It's two in the morning. Where are you late to?"
+      "text": "It's two in the morning. Where are you late to?",
+      "hours": [
+        "01:00",
+        "04:00"
+      ]
     },
     {
       "context": "collision_night",

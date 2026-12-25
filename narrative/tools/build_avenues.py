@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Shop names for Eighth and Ninth Avenues, address by address, after the real trades (building research 2, SHOPS_1974.md, ac5a3f12b on
+claude/building-research-74-west). Writes content/signs_avenues.json.  --check; --real FILE compares with the research.
+address | trade | how sure (firm, likely, later = seen in the 1980s only) | sign over the shop | small line on the window or awning"""
+import difflib, json, re, sys
+from pathlib import Path
+C = Path(__file__).resolve().parents[2] / "content"; F = C / "signs_avenues.json"
+A = {"8th Ave": '''
+208-210|thrift store|later|SECOND HELPING THRIFT|SOMEBODY LOVED THIS ONCE
+244|dry cleaner|later|OUT BY FIVE CLEANERS|IN BY NINE, NO PROMISES BY TEN
+246-248|drugstore and candy|later|LINDEMUTH DRUGS|PRESCRIPTIONS · CANDY · IN THAT ORDER
+280-284|bank|later|OLD GUILDER SAVINGS|A DIME FOR EVERY DOLLAR. EVENTUALLY
+286|hardware|later|HINGE & LADDER|PAINT · KEYS · ROPE
+288|Chinese restaurant|later|NINE LANTERNS|LUNCH $1.35 · SOUP COMES WITH
+292|dry cleaner|later|PERMANENT CREASE|PANTS WHILE YOU HIDE
+304|pizza|later|CORNER OF THE PIE|SLICE 35¢ · FOLD IT YOURSELF
+318|drugstore|later|KATZENBACH-ROSE DRUGS|WE DELIVER. WE DON'T DISCUSS
+374|delicatessen and grocery|later|HEEL OF THE LOAF|COLD CUTS · BEER · MILK
+383-385|grocery and fruit|later|TWO CRATES FRUIT|PLEASE SQUEEZE SOMETHING ELSE
+387|restaurant|later|THE BLUE PLATE SPECIAL|IT'S A WHITE PLATE. IT'S STILL SPECIAL
+390|bodega|later|BODEGA MI PRIMO|CAFE · CERVEZA · VELAS
+403|small hotel|likely|HOTEL ORLEY|ROOMS · DAY · WEEK · A WHILE
+402|bar and restaurant|likely|DUNLEARY'S CORNER|STEAKS · CHOPS · OPINIONS
+410|bar with a steam table|later|THE CARVED ROAST|HOT BEEF ON ROLL $1.10
+412|restaurant|later|MRS. ANASTOS|SHE COOKS. YOU EAT. NO MENU
+414|Irish bar|later|FINBAR TULLY'S|SINCE WHENEVER
+490-492|hamburgers|later|FLAT TOP BURGER|35¢ · TWO FOR 65¢ · DO THE SUM
+521|cigar stand and delicatessen|later|ASH & RYE|CIGARS LEFT · SANDWICHES RIGHT
+557|pizza and coffee|later|TRIPLE CHEESE CHARLIE|COFFEE 20¢ · SLICE 40¢
+610|bar|later|THE LATE CONNECTION|YOUR BUS LEFT. SIT DOWN
+611|clothes and beauty aids|later|ALL SIZES ALMOST|MEN'S WEAR · HAIR TONIC
+630-634|clothes shops|later|LEAVING TOWN CLOTHES|SHIRTS · BAGS · FAST ALTERATIONS
+671-677|grocery, stationery, fish|later|PAPER & FLOUNDER|TWO SHOPS. ONE RENT
+691|adult entertainment|later|ROOM FOR ONE MORE|25¢ · ADULTS ONLY · MIND THE STEP
+699|cameras|later|OUT OF FOCUS CAMERA|BOUGHT · SOLD · NO QUESTIONS DEVELOPED
+701|corner bar and restaurant|firm|THE WRAPAROUND|red and green neon round the corner
+709-715|pizza and hardware|later|PIPE & PEPPERONI|WE KEEP THEM APART
+727|delicatessen and discount|later|MATINEE DELI|SANDWICHES IN ONE ACT
+46th St NE corner|stagehands' bar and grill|firm|THE FLY LOFT|BURGERS AFTER THE CURTAIN
+41st St NE corner|rough corner bar|firm|THE END OF THE LINE|OPEN AT 8 A.M. SO ARE THEY
+''', "9th Ave": '''
+191|paint and hardware|later|FIRST COAT PAINT|SECOND COAT EXTRA
+235|pizza|later|TOMATO BROTHERS|THREE BROTHERS, ONE OVEN
+332|neighborhood bar|firm|THE SOFT SHOULDER|TRUCKERS PARK ON 29TH
+352-358|tires and mufflers|later|QUIET AGAIN MUFFLERS|YOU'LL HEAR THE DIFFERENCE. YOU WON'T
+419|hardware and paint|later|THREE PENNY NAIL|SOLD LOOSE, LIKE THE ADVICE
+464|dry cleaner|later|SPOTLESS REPUTATION|SHIRTS 30¢ ON HANGERS
+472|bar|later|KINSELLA'S LAST STOP|THE TUNNEL CAN WAIT
+474|wine and liquor|later|CORK & CONSEQUENCE|WINES FOR THE TABLE · RYE FOR THE COOK
+476|Italian bakery|likely|FORNO SANTORELLA|BREAD AT 5 · GONE AT 11
+478|delicatessen|later|THIN SLICED DELI|HAM SO THIN IT HAS ONE SIDE
+484|Italian fresh cheese|firm|LATTICINI MARZOLINA|MOZZARELLA MADE WHILE YOU TALK
+486|coffee and tea merchant|likely|FOUR WINDS COFFEE & TEA|ROASTED TODAY · SMELL IS FREE
+488|Italian grocery, hero sandwiches|firm|SALUMERIA BONACORTE|HEROS BY THE FOOT · BRING A FRIEND
+500|pork butcher|firm|TRE SALSICCE PORK STORE|SWEET · HOT · DON'T ASK FOR MILD
+502-504|plant nursery|later|NINTH AVENUE JUNGLE|FERNS · FIGS · GOOD LUCK
+515|butcher|later|HOOK & CLEAVER|WE KNOW YOUR SUNDAY
+518|housewares|later|POTS WITHOUT LIDS|LIDS ACROSS THE AISLE
+522|bakery|firm|POPPY & CRUMB|ROLLS · RYE · DAY-OLD HALF PRICE
+523|fruit and vegetables|firm|PEPPER ALLEY PRODUCE|RIPE TODAY. TODAY ONLY
+524|grocery|later|DRY BEANS & SONS|LENTILS · RICE · FLOUR FROM THE SACK
+527|fish market|firm|THE COLD SCALE|IF IT SMELLS, IT'S THE STREET
+528|grocery with beer|later|SIX COLD ONES|ALSO BREAD
+529|Greek grocery and butcher|firm|THALASSINOS & NEPHEW|FETA IN THE BARREL · LAMB ON THE HOOK
+531|fruit store|firm|PLUM CORNER|THREE FOR A QUARTER, MIXED
+532|Philippine grocery|later|TINDAHAN NI ALING NENA|RICE · DRIED FISH · CALAMANSI WHEN WE CAN
+533|butcher, Filipino trade|firm|LONG KNIFE MEATS|PORK CUT THE WAY YOUR MOTHER SAID
+538-542|Chinese restaurant, donuts|later|JADE CRULLER|CHOW MEIN & DONUTS. IT WORKS
+541|fish market|firm|TIDEWATER NINTH|PORGIES · SQUID · EELS FRIDAYS
+541-547|outdoor fruit stand|firm|THE LONG STAND|twenty feet of crates under a striped awning
+543|butcher|firm|BLOCK & TACKLEY MEATS|SOUP BONES 10¢ · FOR SOUP
+545|Italian bakery|firm|PANETTERIA ALBADORO|SFOGLIATELLE SATURDAYS · LINE FORMS LEFT
+547|plain fruit market|firm|JUST FRUIT|NO SIGNS. NO SONG. JUST FRUIT
+594|pizza|later|THE SECOND SLICE|NOBODY STOPS AT ONE
+596|delicatessen|later|STAGEHANDS' DELI|SOUP BEFORE EIGHT
+614-616|furniture|later|SPRING BACK SOFAS|SPRINGS TESTED BY COUSINS
+619|health and beauty aids|later|PINS & POWDER|EVERYTHING FOR THE FACE YOU HAVE
+629|Greek pastry|likely|FILO & FATHER|SHEETS PULLED BY HAND SINCE 6 A.M.
+644|pizza|later|OVEN ON NINTH|WHOLE PIES $2.25
+646|shoe repair|later|BETTER LATE HEELS|HEELS WHILE YOU STAND ON ONE LEG
+647|hardware|later|THE RIGHT WRENCH|WRONG ONES ON THE LEFT
+659|dry cleaner|later|HANGER NINE|COSTUMES · UNIFORMS · REGRETS
+44th-45th St|neighborhood bar and grill|firm|HOUND & BARREL|EVERY BEER COMES WITH A FRIEND
+'''}
+shops, err = [], []
+for st, rows in A.items():
+    for l in rows.strip().split("\n"):
+        a, t, s, sign, small = l.split("|")
+        shops.append({"id": "shopsign." + re.sub(r"[^a-z0-9]+", "_", sign.lower().replace("'", "")).strip("_"), "street": st, "address": a, "trade": t, "sure": s, "sign": sign, "small": small})
+have = {str(x.get(k, "")).lower() for f in ("garment", "tenderloin", "fifth") for x in json.loads((C / f"signs_{f}.json").read_text())["shops"] for k in ("name", "sign")} | {b["name"].lower() for b in json.loads((C / "brands.json").read_text())["brands"]}
+seen = [x["sign"] for x in shops]
+err += [f"used: {n}" for n in seen if n.lower() in have or seen.count(n) > 1]
+err += [f"long: {x['sign']} / {x['small']}" for x in shops if len(x["sign"]) > 24 or len(x["small"]) > 44]
+if "--real" in sys.argv:
+    text = Path(sys.argv[2]).read_text().upper(); W = set(re.findall(r"[A-ZÀ-Ý]{5,}", re.sub(r"HTTPS?://\S+", lambda m: m.group().replace("-", " "), text)))
+    print("  words also in the research:", sorted({w for n in seen for w in re.findall(r"[A-ZÀ-Ý]{5,}", n)} & W))
+out = json.dumps({"_note": "Built by narrative/tools/build_avenues.py; edit there. One shop for each address whose trade the research knows. All names invented. `sure`: firm = proven for 1974, likely, later = the trade is known from the 1980s only. `sign` goes over the shop, `small` on glass or awning; a `small` in lower case describes the look and isn't lettered. Where a story place already stands, the story place wins.", "shops": shops}, ensure_ascii=False, indent=1) + "\n"
+if "--check" in sys.argv: err += ["signs_avenues.json is out of date"] if not F.exists() or F.read_text() != out else []
+elif not err: F.write_text(out)
+print(*err, sep="\n"); print(f"avenues: {len(shops)} shops; {len(err)} errors"); sys.exit(bool(err))
