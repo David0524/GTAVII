@@ -71,7 +71,7 @@ interface Scene { at: { x: number; z: number }; room: string | null; /** the ver
 
 /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
 /** `from`: no nearer than this, and then the one nearest to `to` at that distance */
-export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: number, z: number, from = 0, to?: { x: number; z: number }): { x: number; y: number; z: number } | null {
+export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road' | 'indoors'>, x: number, z: number, from = 0, to?: { x: number; z: number }): { x: number; y: number; z: number } | null {
   if (from) for (let r = from; r <= from + 8; r += 2) { let best: { x: number; y: number; z: number } | null = null, bd = 1e9; for (let k = 0; k < 48; k++) { const a = (k / 48) * Math.PI * 2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r, road = d.road(px, pz), y = d.ground(px, pz, road + 40), e = to ? Math.hypot(px - to.x, pz - to.z) : k; if (y !== null && y - road >= KERB[0] && y - road <= KERB[1] && e < bd) { bd = e; best = { x: px, y, z: pz }; } } if (best) return best; }
   for (let r = 0; r <= 26; r += 2) for (let k = 0; k < (r ? 16 : 1); k++) {
     const a = (k / 16) * Math.PI * 2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r, road = d.road(px, pz), y = d.ground(px, pz, road + 40);
@@ -170,7 +170,8 @@ export function createCastStage(d0: CastStageDeps) {
     const pl = d0.player();
     // a room's people stand in it: through its open door the pavement is as flat and as clear (Miss Moore showed Nick her shop from the sidewalk, M17;
     // Bernard planned the burglary from outside the Corwin's door, M21)
-    const d = s.room && d0.indoors ? { ...d0, ground: (x: number, z: number, y0: number) => { const y = d0.ground(x, z, y0); return y !== null && d0.indoors!(x, y + 0.2, z) ? y : null; } } : d0;
+    // people of a room stay inside, and a scene of the street stays out of the shops: their floors lie as high as a sidewalk (M18: Brannock 'at the dock' sat in the beauty parlor next door)
+    const d = d0.indoors ? { ...d0, ground: (x: number, z: number, y0: number) => { const y = d0.ground(x, z, y0); return y !== null && d0.indoors!(x, y + 0.2, z) === !!s.room ? y : null; } } : d0;
     if (s.room) {
       const spot = s.cell ? d.cellSpot?.(s.room, s.cell, s.from) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
       const taken = new Set(slots.filter((q) => [...actors].some((a) => a.scene !== s && a.at && Math.abs(a.at.y - q.y) < 1 && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.35)));

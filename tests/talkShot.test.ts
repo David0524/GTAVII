@@ -53,3 +53,10 @@ test('who speaks with his back to a listener far off is shown from the front, no
   const l = ahead(lonnie, far)!; assert.ok(l.z > 1, 'before him'); const shot = talkShot(() => null, lonnie, l, 1)!; assert.ok(shot.eye.z > 0.5, 'the lens sees his face');
   assert.equal(ahead(lonnie, { ...far, z: -3 }), null, 'near: she is in the talk'); assert.equal(ahead(lonnie, { ...far, z: 14 }), null, 'he looks at her'); assert.equal(ahead({ ...lonnie, yaw: undefined }, far), null);
 });
+
+test('a call from a street telephone: the hood is before his face, so he is seen from the side', () => {
+  // a box 0.9 m wide and 0.6 m deep at (0, 0); he stands south of it and looks into it
+  const ray = (x: number, y: number, z: number, dx: number, dy: number, dz: number, max: number) => { for (let t = 0; t <= max; t += 0.02) { const X = x + dx * t, Y = y + dy * t, Z = z + dz * t; if (Math.abs(X) < 0.45 && Math.abs(Z) < 0.3 && Y > 0.9 && Y < 2.2) return t; } return null; };
+  const he = { x: 0, y: 0, z: 0.55, head: 1.6, yaw: Math.PI }, phone = { x: 0, y: 0, z: 0, head: 1.5 };
+  const s = talkShot(ray, he, { ...phone, phone: true }, 1)!; assert.ok(s, 'no picture of him'); assert.ok(Math.abs(s.eye.x) > 1, 'from the side');
+});
