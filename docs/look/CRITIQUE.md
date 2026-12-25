@@ -165,6 +165,22 @@ and feet. **Cause:** one noise threshold for every object (`src/world/exteriors/
 
 59% of the picture is pure black, and the lawn has no detail at all. Someone standing there would see paths and trunks.
 
+## The five worst giveaways (4043e00dc with the light patch, 25 December 2026)
+
+![five worst](worst_five.jpg)
+
+Ranked by how often they are in view and how fast they are spotted. With the light right, these are what is left. On the right of each row: a real photograph of the same kind of thing, not the same corner.
+
+1. **People up close** (face_sun, ground_close, pair, face_shade). Blouse and trousers are one shell with a line for the belt; no fold at elbow, waist or knee, no seam, no hem. Hair lies on in torn patches, a beard is a slab. *Owner: characters and crowd (clothes), hair (their new hair for the leads, on passers-by). First step: three garments with real folds and thickness at collar, cuff and hem, worn by most people, before any new variety. Cost: fold detail in the normal map is free; more hair is not.*
+2. **One shop front, repeated** (street_noon, avenue_noon, shops_noon, face_shade, crowd). The same dark green frame, the same gray striped piers, block after block. In life no two neighbors share a frame: wood, aluminum, tile, porcelain panels, painted brick, roll-down gates. Open doors stand in front of the glass instead of in a recess. *Owner: exteriors. First step: six frame materials and four pier types dealt per shop, never the same twice in a row; doors set back 60 to 90 cm. Cost: nothing if they share the existing texture arrays.*
+3. **Vehicles** (herald_noon, truck_golden, dusk, taxi_shade). Glass is a flat gray sheet without seats behind it or street in it; tail lamps are flat red bars; paint shows no line of the street along the side. One car at dusk has a blank beige panel for a window. *Owner: vehicles. First step: glass and paint, on every car, before new models. Cost: a reflection from the map the cars already carry.*
+4. **Walls above the shops** (flatiron_golden, shops_noon, dusk). One window stamped out by the hundred, same height of blind, no depth of the reveal in shade, no stain under a sill, no air conditioner out of line. *Owner: exteriors (KIT 1.4 glass and wear). First step: blinds, open sashes and dirt varied per window; reveals that read in shade. Cost: per-window variation from a hash is nearly free.*
+5. **Rooms** (diner_day, bar_night). Too large, too clean, too empty: bare walls to the ceiling, two guests, blank white tables, bricks too big. *Owner: interiors. First step: lower the ceiling and halve the width of the diner, then fill the walls and the counter. Cost: smaller rooms are cheaper.*
+
+Next in line: street life (tight knots of people beside empty sidewalk), identical magazine covers at the newsstand, the horse, dark spots on the sidewalk too evenly scattered.
+
+Photographs on the board: 755 Sixth Avenue (Janine and Jim Eden, CC BY 2.0), 1972 Ford LTD (Greg Gjerdingen, CC BY 2.0), Crosswalk with Empanadas truck (Billie Grace Ward, CC BY 2.0), Court Square Diner (David Wilson, CC BY 2.0); links in `refs.json`.
+
 ## Why a clear day looked dusty (2026-12-24)
 
 The owner asked. Hotel McAlpin and W 23rd St at 17:00, High, WebGL2, one frozen view, one switch at a time. Values are 0 to 255.
