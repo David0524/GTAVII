@@ -28,7 +28,8 @@ def knife(m, n):
     for q in list(np.linspace(.06, .84, max(2, m - 5))) + ([.90, .95, .98, 1.] if m > 8 else [.94, 1.] if m > 4 else [1.]): w = prof(q, [(0, .0050), (.12, .0088), (.75, .0100), (.86, .0092), (.94, .0066), (.98, .0036), (1, .0010)]); r.append(flat(.002 + .108 * q, w, .0032, .0011 * (1 - .4 * q), y=prof(q, [(0, 0), (.75, .0008), (1, .0060)]), n=n))
     return [loft(r, 'knife', STEEL)]
 def spoon(m, n):
-    r = [flat(-.095 + .115 * q, *handle(q), n=n) for q in along(m)]
+    r = [flat(-.095 + .117 * q, (lambda w, z, h: (w, z + .0040 * smooth(.62, 1., q), h))(*handle(q))[0], handle(q)[1] + .0040 * smooth(.62, 1., q), handle(q)[2], n=n) for q in along(m)]          # the neck climbs to the bowl's lip
+    if m > 4: r.append(flat(.0275, .0030, .0040, .0008, n=n))
     o = [loft(r, 'spoon', STEEL)]; a, b = max(4, m // 2) * 2, max(4, n); P = []
     for i in range(a + 1):
         q = i / a; w = .0205 * math.sin(math.acos(max(-1, min(1, 1 - 2 * q)))) ** .9 * (1 - .12 * q) + .0002

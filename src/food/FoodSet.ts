@@ -48,8 +48,15 @@ export class FoodSet {
   }
   private readLight() {
     const d = this.table.image.data as Float32Array; let ok = false;
-    this.placed.forEach((p, i) => { const l = this.light(p.x, p.y + 0.12, p.z); if (!l) return; ok = true; const q = shapeLight(l), w = this.tmp.set(q.dir[0], q.dir[1], q.dir[2]).transformDirection(this.object.matrixWorld); [q.fillUp, q.fillDown, q.key, [w.x, w.y, w.z]].forEach((c, k) => d.set([c[0], c[1], c[2], 1], (i * 4 + k) * 4)); }); if (ok) this.table.needsUpdate = true;
+    this.placed.forEach((p, i) => { const l = this.light(p.x, p.y + 0.12, p.z); if (!l) return; ok = true; const q = shapeLight(l), w = this.tmp.set(q.dir[0], q.dir[1], q.dir[2]).transformDirection(this.object.matrixWorld); [q.fillUp, q.fillDown, q.key, [w.x, w.y, w.z]].forEach((c, k) => d.set([c[0], c[1], c[2], 1], (i * 4 + k) * 4)); }); if (ok) { this.table.needsUpdate = true; this.leanShade(d); }
   }
+  /** the shade on the table leans away from the light, by the height of what throws it */
+  private leanShade(d: Float32Array) {
+    const at = this.shade?.geometry.getAttribute('position') as THREE.BufferAttribute | undefined; if (!at) return; this.shadeAt ??= Float32Array.from(at.array); const v = this.tmp; let k = 0;
+    this.placed.forEach((_, i) => { const o = (i * 4 + 3) * 4, h = Math.min(0.022, this.dish[i].max[1] * 0.4); v.set(d[o], d[o + 1], d[o + 2]).transformDirection(this.worldBack.copy(this.object.matrixWorld).invert()); const m = h / Math.max(0.4, v.y);
+      for (let q = this.dish[i].feet.length * 4; q > 0; q--, k++) at.setXYZ(k, this.shadeAt![k * 3] - v.x * m, this.shadeAt![k * 3 + 1], this.shadeAt![k * 3 + 2] - v.z * m); }); at.needsUpdate = true;
+  }
+  private shadeAt: Float32Array | null = null; private worldBack = new THREE.Matrix4();
   /** once per frame; `eye` in world space. Rebuilds the one mesh only when a dish changes step. */
   update(dt: number, eye: THREE.Vector3) {
     if (!this.mesh) return; if ((this.lightAge += dt) > 0.3) { this.lightAge = 0; this.readLight(); }

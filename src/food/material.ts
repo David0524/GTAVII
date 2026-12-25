@@ -35,11 +35,11 @@ export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: 
     Nn = normalize(Ng.mul(det.abs().max(1e-12)).sub(g.mul(fade)));
   }
   // how open this point is toward the key: from above, or the side it comes from
-  const L: N = normalize(dir), sd: N = L.xz.div(max(L.xz.length(), float(1e-3))), w: N = max(vec4(sd.x, sd.y, sd.x.negate(), sd.y.negate()), 0), side: N = dot(b, w.mul(w)), open: N = mix(side, a.x, smoothstep(0.45, 0.92, L.y));
+  const L: N = normalize(dir), sd: N = L.xz.div(max(L.xz.length(), float(1e-3))), w: N = max(vec4(sd.x, sd.y, sd.x.negate(), sd.y.negate()), 0), side: N = dot(b, w.mul(w)), open: N = smoothstep(0.10, 0.92, mix(side, a.x, smoothstep(0.62, 1.0, L.y).mul(0.75).add(0.15)));
   const NL: N = dot(Nn, L), wrap = thin.mul(0.45), lit = max(NL.add(wrap), 0).div(float(1).add(wrap)).mul(open.mul(open).mul(0.35).add(open.mul(0.65)));
   // light that has gone through: warmer and deeper than the surface, strongest facing away from the lamp
-  const through = alb.mul(alb).mul(key).mul(thin).mul(clamp(NL.negate().mul(0.6).add(0.35), 0, 1)).mul(a.y.mul(0.7).add(0.15)).mul(0.5);
-  const ao: N = a.y, bounce = vec3(ao).div(vec3(1).sub(alb.mul(0.65).mul(float(1).sub(ao)))), soft: N = mix(down, up, Nn.y.mul(0.5).add(0.5)).mul(bounce);
+  const through = alb.mul(alb).mul(key).mul(thin).mul(clamp(NL.negate().mul(0.55).add(0.48), 0, 1)).mul(a.y.mul(0.6).add(0.25)).mul(0.95);
+  const ao: N = a.y, bounce = vec3(ao).div(vec3(1).sub(alb.mul(0.65).mul(float(1).sub(ao)))), soft: N = mix(down, up, Nn.y.mul(0.5).add(0.5)).mul(bounce).mul(mix(float(0.36), float(0.72), smoothstep(0.0, 0.6, ao)));
   const NV: N = clamp(dot(Nn, V), 0.02, 1), R: N = reflect(V.negate(), Nn), rough: N = mix(mix(float(0.82), float(0.24), wet), float(0.15), steel), al: N = rough.mul(rough), H = normalize(L.add(V)), NH: N = clamp(dot(Nn, H), 0, 1);
   const a2 = al.mul(al), dn: N = NH.mul(NH).mul(a2.sub(1)).add(1), D = a2.div(dn.mul(dn).mul(Math.PI)), F0: N = mix(vec3(0.04), alb, steel), F: N = F0.add(vec3(1).sub(F0).mul(pow(float(1).sub(clamp(dot(H, V), 0, 1)), float(5))));
   const vis: N = float(0.25).div(max(clamp(NL, 0, 1).mul(NV).mul(0.7).add(rough.mul(0.3)), 0.05)), spec = key.mul(F.mul(D.mul(vis).mul(clamp(NL, 0, 1)).mul(open).mul(Math.PI).min(6)));
@@ -48,9 +48,11 @@ export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: 
   // bare steel shows the room itself: bright ceiling, a dark line where the walls meet the counter, the lamp as a hard spot
   const plain: N = mix(down.mul(0.45), up.mul(1.75), smoothstep(0.02, 0.42, R.y)).mul(float(1).sub(smoothstep(0.16, 0.02, R.y.sub(0.52).abs()).mul(0.38))).add(key.mul(smoothstep(0.955, 0.995, dot(R, L)).mul(5)).mul(open));
   // the ceiling's lamps, found by following the mirrored ray up 2.6 m: a spot that moves with you on coffee, glaze, yolk and steel
-  const up_ = positionWorld.xz.add(R.xz.mul(float(2.6).div(max(R.y, 0.1)))), cell: N = fract(up_.div(2.3).add(vec2(0.31, 0.12))).sub(0.5).mul(2.3), globe: N = o.low ? float(0) : smoothstep(0.17, 0.10, cell.length()).mul(smoothstep(0.34, 0.55, R.y)).mul(smoothstep(0.16, 0.05, max(dFdx(up_).length(), dFdy(up_).length()))).mul(max(steel, smoothstep(0.80, 0.93, wet))).mul(a.x).mul(mix(float(8), float(2.2), steel));
-  const mirror = mix(room, plain, steel).add(key.mul(globe)).mul(FE).mul(clamp(ao.mul(ao).add(ao).mul(0.5), 0, 1)).mul(wet.mul(0.8).add(0.35));
-  mat.colorNode = alb.mul(soft.add(key.mul(lit))).mul(steel.mul(-0.92).add(1)).add(through).add(spec).add(mirror);
+  const up_ = positionWorld.xz.add(R.xz.mul(float(2.6).div(max(R.y, 0.1)))), cell: N = fract(up_.div(2.3).add(vec2(0.31, 0.12))).sub(0.5).mul(2.3), globe: N = o.low ? float(0) : smoothstep(0.17, 0.10, cell.length()).mul(smoothstep(0.34, 0.55, R.y)).mul(smoothstep(0.16, 0.05, max(dFdx(up_).length(), dFdy(up_).length()))).mul(max(steel, smoothstep(0.80, 0.93, wet).mul(smoothstep(0.08, 0.25, thin))))   /* not on a plate: its rings break the lamp into strokes */.mul(a.x).mul(mix(float(8), float(2.2), steel));
+  // a still liquid mirrors the lit ceiling with its tile joints, and below its edge the darker wall
+  const tile = fract(up_.div(0.62)).sub(0.5).abs(), joint: N = smoothstep(0.455, 0.485, max(tile.x, tile.y)), still: N = o.low ? float(0) : smoothstep(0.955, 0.966, wet).mul(float(1).sub(steel)).mul(smoothstep(0.90, 0.97, Ng.y)), sky: N = up.add(key).mul(smoothstep(0.36, 0.40, R.y)).mul(float(1).sub(joint.mul(0.55))).mul(still).mul(2.2);
+  const mirror = mix(room, plain, steel).add(key.mul(globe)).add(sky).mul(FE).mul(clamp(ao.mul(ao).add(ao).mul(0.5), 0, 1)).mul(wet.mul(0.8).add(0.35));
+  mat.colorNode = alb.mul(soft.add(key.mul(lit).mul(1.48))).mul(steel.mul(-0.92).add(1)).add(through).add(spec).add(mirror);
   void positionLocal; void normalLocal; void vec2;
   return mat;
 }
