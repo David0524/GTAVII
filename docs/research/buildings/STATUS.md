@@ -70,7 +70,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [774](774.md) | Seventh to Eighth Avenue, W 24th to W 25th: whole block | 26 | 0 | 6 | 18 | 1 | 1 | 2 | 0 |
 | [775](775.md) | Seventh to Eighth Avenue, W 25th to W 26th: whole block | 21 | 0 | 0 | 20 | 1 | 0 | 11 | 0 |
 | [776](776.md) | Seventh to Eighth Avenue, W 26th to W 27th: whole block | 22 | 0 | 0 | 19 | 2 | 1 | 2 | 0 |
-| [777](777.md) | Seventh to Eighth Avenue, W 27th to W 28th (Fashion Institute): whole block | 3 | 0 | 0 | 1 | 2 | 0 | 2 | 0 |
+| [777](777.md) | Seventh to Eighth Avenue, W 27th to W 28th (Fashion Institute): whole block | 3 | 0 | 0 | 2 | 1 | 0 | 2 | 0 |
 | [778](778.md) | Seventh to Eighth Avenue, W 28th to W 29th: whole block | 32 | 0 | 8 | 24 | 0 | 0 | 14 | 0 |
 | [779](779.md) | Seventh to Eighth Avenue, W 29th to W 30th: whole block | 35 | 0 | 6 | 27 | 2 | 0 | 4 | 0 |
 | [780](780.md) | Seventh to Eighth Avenue, W 30th to W 31st: whole block | 22 | 0 | 4 | 16 | 1 | 1 | 6 | 0 |
@@ -105,7 +105,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
 | [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | | **2149** | 59 | 267 | 1719 | 70 | 34 | 726 | 0 |
+| **All** | | **2149** | 59 | 267 | 1720 | 69 | 34 | 726 | 0 |
 
 ## Checked by the lead
 

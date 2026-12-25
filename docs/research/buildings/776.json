@@ -460,14 +460,14 @@
   "gameId": 896,
   "address": "282 Seventh Avenue (Fashion Institute of Technology), W 26th to 27th Streets",
   "name": "Fred P. Pomerantz Art and Design Center (from 1977)",
-  "built": "1977 (the city tax record says 1971 or 1974, wrong)",
+  "built": "begun after 1969; opened 1976 (as the Business and Liberal Arts Center, if that name means this house) or 1977",
   "demolished": null,
   "heightM": 23.5,
   "storeys": "building site, state not known",
   "footprint": null,
   "use": "College building",
   "front": {
-   "all": "Summer 1974: very likely a large building site, with a fence along the avenue. How far the work had come is not known: excavation, steel or concrete frame."
+   "all": "Summer 1974: very likely in work. How far is not known. Its sister on the north side was clad on the lower floors before fall 1975. The finished building: light stone, upper floors jutting out, few windows."
   },
   "sides": null,
   "shops1974": [],
@@ -480,6 +480,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://hue.fitnyc.edu/in-the-beginning/",
+    "archive": "Hue, the magazine of the Fashion Institute of Technology",
+    "callNumber": "caption: The Dubinsky Student Center under construction",
+    "date": "undated; before the opening in fall 1975, with trucks and cars of the early 1970s",
+    "shows": "340 Eighth Avenue half built, seen from the west side of Eighth at W 28th; at the far left down W 28th the Seventh Avenue building, stone already on its lower floors",
+    "rights": "the college's copyright; study only"
    }
   ],
   "records": [
@@ -487,15 +495,20 @@
     "source": "NYC Urbanism, Fashion Institute of Technology (2017)",
     "link": "https://www.nycurbanism.com/brutalnyc/2017/1/22/fashion-institute-of-technology",
     "says": "The two buildings on Seventh Avenue and the student center were completed in 1977; they were under construction while the dormitory at 230 West 27th Street opened in 1974"
+   },
+   {
+    "what": "Fashion Institute of Technology, Historical Timeline (2012-2013): ground breaking for four buildings 1969; Goodman Resource Center opens 1974; Dubinsky Student Center opens fall 1975; Business and Liberal Arts Center opens 1976",
+    "link": "https://www.fitnyc.edu/images/content/1-About_FIT-hist_timeline-6-10.pdf",
+    "page": "years 1969 to 1976"
    }
   ],
   "confidence": "D",
   "openQuestions": [
-   "State of the site in summer 1974: a dated newspaper picture or school paper would settle it",
-   "What was cleared for it, and when"
+   "State in summer 1974.",
+   "Which building the timeline calls Business and Liberal Arts Center."
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The map has a finished building here. The school buildings on this ground were completed in 1977 and were under construction around 1974; what stood here before was not found. Decision for the game (oversight, 2026-12-25), from records, not from a photograph: a plywood fence along the sidewalk with posted bills, peepholes, a gate and a watchman's shack; behind it an open pit.",
+  "verdictWhy": "Corrected 2026-12-25 after a photograph and the college's own timeline were found; the earlier note (open pit) is withdrawn. No picture of this corner under construction was found. A steel or concrete frame behind a shed with posted bills is more likely than an empty pit, by comparison with 340 Eighth.",
   "grade": 1,
   "visibility": null,
   "heightSource": "city footprint record",
@@ -618,7 +631,8 @@
   "confidence": "C",
   "openQuestions": [
    "Whether it was finished in summer 1974: the city record gives 1974 and no exact opening date was found",
-   "Month of the opening in 1974"
+   "Month of the opening in 1974",
+   "The college's page on its housing companies says the hall opened in 1975 (read in a search extract). If so, it was a tall unfinished or just finished house in summer 1974."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 40.8 m here, without a front of its own yet. The 1980s photo shows a tall block of about 15 stories, which fits.",

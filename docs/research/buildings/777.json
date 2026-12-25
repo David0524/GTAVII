@@ -7,14 +7,16 @@
   "gameId": 3054,
   "address": "340 Eighth Avenue (Fashion Institute of Technology)",
   "name": "David Dubinsky Student Center (from 1977)",
-  "built": "1977 (the city tax record says 1971 or 1974, wrong)",
+  "built": "begun after 1969; opened fall 1975",
   "demolished": null,
   "heightM": null,
-  "storeys": "building site, state not known",
+  "storeys": "8 (college catalog); 7 open floors and the stone base can be made out in the photo",
   "footprint": null,
   "use": "College building",
   "front": {
-   "all": "Summer 1974: very likely a large building site, with a fence along the avenue. How far the work had come is not known: excavation, steel or concrete frame."
+   "as in the photo, very likely the state of 1974": "Large building site with the frame at full height. Beams and columns stand open on the upper three or four floors, short beam ends stick out all along the roof line, pipes and stacked blocks inside. The lower half is already clad in big smooth slabs of light stone in uneven shades; window openings in rows of seven without glass; at the ground two very wide dark openings.",
+   "scaffold": "A line of narrow hanging platforms with railings and winches runs right round the building where the stone stops.",
+   "sidewalk": "A covered sidewalk shed on steel posts along both streets, a solid plywood parapet on its roof, plywood wall behind it covered with posted bills; a taller covered gate on Eighth."
   },
   "sides": null,
   "shops1974": [],
@@ -27,6 +29,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://hue.fitnyc.edu/in-the-beginning/",
+    "archive": "Hue, the magazine of the Fashion Institute of Technology",
+    "callNumber": "caption: The Dubinsky Student Center under construction",
+    "date": "undated; before the opening in fall 1975, with trucks and cars of the early 1970s",
+    "shows": "340 Eighth Avenue half built, seen from the west side of Eighth at W 28th; at the far left down W 28th the Seventh Avenue building, stone already on its lower floors",
+    "rights": "the college's copyright; study only"
    }
   ],
   "records": [
@@ -34,16 +44,21 @@
     "source": "NYC Urbanism, Fashion Institute of Technology (2017)",
     "link": "https://www.nycurbanism.com/brutalnyc/2017/1/22/fashion-institute-of-technology",
     "says": "The two buildings on Seventh Avenue and the student center were completed in 1977; they were under construction while the dormitory at 230 West 27th Street opened in 1974"
+   },
+   {
+    "what": "Fashion Institute of Technology, Historical Timeline (2012-2013): ground breaking for four buildings 1969; Goodman Resource Center opens 1974; Dubinsky Student Center opens fall 1975; Business and Liberal Arts Center opens 1976",
+    "link": "https://www.fitnyc.edu/images/content/1-About_FIT-hist_timeline-6-10.pdf",
+    "page": "years 1969 to 1976"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "State of the site in summer 1974: a dated newspaper picture or school paper would settle it",
-   "What was cleared for it, and when"
+   "Exact date of the photo.",
+   "The search extract of another site gives 1977 for the whole group; the college's own timeline says fall 1975 and is taken as the better source."
   ],
-  "verdict": "wrong building",
-  "verdictWhy": "The map has a finished building here. The school buildings on this ground were completed in 1977 and were under construction around 1974; what stood here before was not found. Decision for the game (oversight, 2026-12-25), from records, not from a photograph: a plywood fence along the sidewalk with posted bills, peepholes, a gate and a watchman's shack; behind it an open pit.",
-  "grade": 1,
+  "verdict": "wrong front",
+  "verdictWhy": "Corrected 2026-12-25 after a photograph and the college's own timeline were found; the earlier note (open pit) is withdrawn. The game's mass (42 m) is the finished building's and can stay. The front has to be the half-clad frame of the photo. The date of the photo is not known; summer 1974 fits a building opened in fall 1975, but is a conclusion.",
+  "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
@@ -96,14 +111,14 @@
   "gameId": 3868,
   "address": "300 Seventh Avenue (Fashion Institute of Technology)",
   "name": "Shirley Goodman Resource Center (from 1977)",
-  "built": "1977 (the city tax record says 1971 or 1974, wrong)",
+  "built": "begun after 1969; opened 1974 by the college's timeline, finished 1977 by other sources",
   "demolished": null,
   "heightM": null,
   "storeys": "building site, state not known",
   "footprint": null,
   "use": "College building",
   "front": {
-   "all": "Summer 1974: very likely a large building site, with a fence along the avenue. How far the work had come is not known: excavation, steel or concrete frame."
+   "all": "Summer 1974: in work, far advanced. The photo of its neighbor shows light stone and windows on its lower floors at the W 28th corner; nothing shows the avenue side. The finished building: light stone, upper floors jutting out over the sidewalk, few narrow windows, glass set back below, an arm across W 27th."
   },
   "sides": null,
   "shops1974": [],
@@ -116,6 +131,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://hue.fitnyc.edu/in-the-beginning/",
+    "archive": "Hue, the magazine of the Fashion Institute of Technology",
+    "callNumber": "caption: The Dubinsky Student Center under construction",
+    "date": "undated; before the opening in fall 1975, with trucks and cars of the early 1970s",
+    "shows": "340 Eighth Avenue half built, seen from the west side of Eighth at W 28th; at the far left down W 28th the Seventh Avenue building, stone already on its lower floors",
+    "rights": "the college's copyright; study only"
    }
   ],
   "records": [
@@ -123,15 +146,20 @@
     "source": "NYC Urbanism, Fashion Institute of Technology (2017)",
     "link": "https://www.nycurbanism.com/brutalnyc/2017/1/22/fashion-institute-of-technology",
     "says": "The two buildings on Seventh Avenue and the student center were completed in 1977; they were under construction while the dormitory at 230 West 27th Street opened in 1974"
+   },
+   {
+    "what": "Fashion Institute of Technology, Historical Timeline (2012-2013): ground breaking for four buildings 1969; Goodman Resource Center opens 1974; Dubinsky Student Center opens fall 1975; Business and Liberal Arts Center opens 1976",
+    "link": "https://www.fitnyc.edu/images/content/1-About_FIT-hist_timeline-6-10.pdf",
+    "page": "years 1969 to 1976"
    }
   ],
   "confidence": "D",
   "openQuestions": [
-   "State of the site in summer 1974: a dated newspaper picture or school paper would settle it",
-   "What was cleared for it, and when"
+   "Opened in 1974 (college timeline) or 1977 (others)?",
+   "Whether the arm across W 27th was already up in summer 1974."
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The map has a finished building here. The school buildings on this ground were completed in 1977 and were under construction around 1974; what stood here before was not found. Decision for the game (oversight, 2026-12-25), from records, not from a photograph: a plywood fence along the sidewalk with posted bills, peepholes, a gate and a watchman's shack; behind it a bare concrete frame of three or four stories.",
+  "verdictWhy": "Corrected 2026-12-25 after a photograph and the college's own timeline were found; the earlier note (open pit) is withdrawn. The game has a six-story loft with shops. A bare frame of three or four stories is probably too little: by the timeline the building opened in 1974. Safest picture: the finished shape with light stone, parts still open, a shed with posted bills along the sidewalk.",
   "grade": 1,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
