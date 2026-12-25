@@ -47,14 +47,26 @@ Engine 9.4.3 (421f10356), loading 7086c3e65 + ce329b842's opening wait, neck fix
 door 13d09da82, ?story=0 for pictures. Fix: a tile waiting for its fronts keeps its real ground (High on WebGPU began on black). Build with `npm run build` or
 `build:fast`: a bare `vite build` leaves out loading's first files.
 
-## The light step (12-25, 04:45 UTC; NOT PASSED YET: WebGPU, night, rain and a diner on High, the new light on Low, and timing are still to come)
+## The light step (12-25, 5b1ace231; PASSED on both graphics systems, Low and High; only the timing numbers are still to come)
 
 Look critic's light 96cb494c9 (hues kept, a real white, brighter shade by day), bus riders (15X: 120-205 ms a bus down to about 17), car paint 78153b1f7,
 PERF's cheaper Low ground d02786bc5 (?groundlite=0 for before). Seen: New Game on High and Low (WebGL2) pass; Low at noon, in rain and at night; High at noon and
 golden hour. Tests before the Low ground: 1862 unit, 405 gameplay, all pass; 37 ground tests with it; the whole suite passed with it on the Fifth branch, but for one
 timing test that passes alone. New Game on High and the High pictures were taken before the Low ground, which High does not use.
-The Low pictures and New Game on Low ran in the film look, still the default (src/render/look.ts), where the new light does nothing: it needs ?look=hdr&gi=1.
+Seen since the push, all with ?look=hdr&gi=1: Low at noon, 19:15, in rain and at night in three places and New Game (WebGL2); High at night, in rain and in a diner; New Game on
+WebGPU High here, Low and High at oversight. The film look is still the default; the switch to HDR and baked light is its own commit, coming next.
 Known: cars look as if they hover by day; the look critic's shadow fix comes later.
+
+## Savings, camera, HDR default, shadows (12-25; NOT PASSED YET: rain, night, WebGPU and timing are still to come)
+
+- 15X's shared values and still tables: about 10% less main thread on Low, 4 to 6% on High (15X's numbers); ?stilltables=0 for before.
+- Playtest's camera 0c122ce62: no pillar in the player's first view. Engine is agreeing one version with missions; that one replaces it.
+- The neutral HDR look and the baked light are the DEFAULT on Medium, High and Ultra. ?look=film and ?gi=0 are the way back. Low stays in the film look until its
+  overcast light is fixed; ?look=hdr tries it there. In the HDR look the cutscenes keep their exposure but not their color tints.
+- Look critic's shadow fix 92b9a89e5: sun shadows start at the feet, tires and curbs.
+
+Tests: 1865 unit, 405 gameplay, 0 failures. New Game on High (WebGL2) without any look parameter: passes, all fronts in, first view clear.
+RULES from here on: a value set once a frame is frameUniform(), not uniform(); an instanced buffer that is written sets needsUpdate, or it stands still.
 
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
@@ -73,13 +85,21 @@ loading's patch is in.
 |---|---|---|---|
 | on Low the dark plate that closes a shop bay stops 10 to 20 cm above a sloping sidewalk | Broadway near W 29th, camera [-167, 1.7, -470] to [-182, 5, -512]; shots/integration/light/low_window_gap.jpg | exteriors 3 | told 12-25 |
 | on Low a headlight pool ends at a hard straight edge on one side | Fifth at Madison Square, 21:50, camera [-16, 1.25, 12] to [-18.5, 0.6, -40]; shots/integration/light/low_headlight_edge.jpg | vehicles | told 12-25 |
+| the newsstand on Broadway is nearly black at noon with the baked light (counter 3, 6, 5 of 255 against 48, 65, 57 with ?gi=0) | -233, -646.5, 12:30, High | look critic: the curve for the darkest values | being tested 12-25 |
+| WebGPU Ultra is black near modelled shop fronts (shop glass built for one target, used with two) | shops, bway29, flatiron | engine | fix in the making 12-25 |
+| seated guests in the diner look too small | the diner | crowd | in the making 12-25; no pictures with seated people until then |
+| black teeth along the bottom of cab windshields: dashboard and glass cut into each other | Fifth at Madison Square, 19:15, High; shots/integration/light/cab_windshield.jpg | vehicles | told 12-25 |
+| leaves turn milky white in rain, High and Low | Madison Square; shots/integration/light/rain_leaves.jpg | vegetation | told 12-25 |
 
 ## Next steps, in order (oversight, 12-25)
 
-1. (in, not passed yet) Light step: look critic's light 96cb494c9, bus riders, car paint, cheaper Low ground (d02786bc5).
-2. Fifth, the Empire State, the park's plants 225538de, loading 9066f6653.
-3. Engine 9.4.6 (cccf36c3f), its own step: 117 new houses, 59 redrawn, 54 gone, 28 lower. 34 city tiles clash with streets' curbs and W 33rd, so its data does not go in whole; engine asked how.
-4. Crowd, Herald with interiors 9c1f17ab9, food 6ff846dfd, Garment 0cc1d4211, 42nd; then sim, weather, characters with hair, movement, vehicles, UI.
+1. (in, passed but for timing) Light step. 2. (in, not passed yet) Savings, camera, HDR default, shadows.
+3. Fifth, the Empire State, the park's plants, loading's savings, and the fix for fronts that never came in on Low.
+4. Engine 9.4.6's houses (cccf36c3f), joined with streets' curbs by tools/integration/mergeTiles.py.
+5. Streets with weather's ground, one joint commit to come.
+6. KIT 1.4 (09d4c6fc6, 64cd87d93) with Tenderloin 3572c938e and plants dd2ce2bc.
+7. Herald (new sha 25828907c) with rooms 020532ee1, food e27897bbc. 8. 42nd a516e7f14. 9. Garment 66d7c986a with engine 9.4.7. 10. Chelsea 0ab1107d5. 11. Sim, crowd,
+   characters 0a4ddae20 with movement and faces, hair, gameplay's set, UI, the rest of weather. Crowd's fix for seated guests moves ahead when it is ready.
 
 ## Waiting, not tied to an area
 
