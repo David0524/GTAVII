@@ -2345,10 +2345,9 @@
       "objective": "o7",
       "script": "dlg.m27_locker",
       "lead": "char.delphine_moore",
-      "place": "loc.penn_station_lockers",
+      "place": "interior.penn_station_concourse",
       "mode": "voice",
       "people": [],
-      "placeNotEntered": true,
       "offstage": [
         "char.claudette_bijou"
       ]

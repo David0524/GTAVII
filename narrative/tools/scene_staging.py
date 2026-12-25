@@ -131,7 +131,7 @@ ROWS = """
 27 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; dennis_wurtz: slot:public_bar, sit
 27 o3 | interior.varelas_office | dennis_wurtz: slot:cutter, stand
 27 o4 | loc.varelas_loft | jimmy_brannock: on the loading dock, lean
-27 o7 | loc.penn_station_lockers | -
+27 o7 | interior.penn_station_concourse | -
 27 o10 | interior.arden_lobby | tina_mercado: at the bar, stand
 28 o1 | interior.corwin_lobby | odessa_pruitt: by the door in her church hat, stand; carmen_arce: inside the street door, stand; bernard_ostrow: by the desk with a paper, stand
 28 o4 | W 34th St & 7th Ave | carmen_arce: at the front of the banner, stand; mei_lin_chow: beside carmen_arce, stand

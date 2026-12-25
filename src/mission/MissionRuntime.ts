@@ -76,7 +76,7 @@ export interface Objective { /** where it happens when no marker, to or at says 
   /** the job goes on without it: walking away from it is an answer */
   optional?: boolean;
   /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
-  offstage?: string[]; seats?: Record<string, string>; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
+  offstage?: string[]; seats?: Record<string, string>; /** the thing in the room at which this scene plays (interiors' marker): he has to have walked up to it. 'coin locker' */ beside?: string; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
   /** dialogue: all of it on the telephone */
   voice?: boolean;
   /** switch_to: the change of lead happens by itself, as this kind of cut */
@@ -158,6 +158,8 @@ export interface MissionHost {
   cellSpot?(room: string, cell: string): { x: number; z: number } | null;
   /** open floor in front of a room's desk: where one answers its telephone; null: no desk */
   deskSpot?(room: string): { x: number; z: number } | null;
+  /** a thing of the room by interiors' marker, by its type or a word of its name: 'stash', 'coin locker' */
+  markSpot?(room: string, what: string): { x: number; y?: number; z: number } | null;
   /** the height of the street door of the building he is in */
   streetY?(): number;
   /** the name people call somebody by */
@@ -605,6 +607,12 @@ export class MissionRuntime {
 
   /** A main mission's talk start is available within `r` of a side piece's start spot (gameplay dr3: an auto side piece at the same
    *  spot as a main mission's giver would start before the player could talk; main missions win there). */
+  /** a place out of doors, and he is right over it, floors up (or down in the cellar): not there yet. Nick was at the loading dock on the twentieth floor (M27) */
+  private floorsOver(o: Objective, p: ReturnType<MissionHost['player']>): boolean {
+    const y = p.interior && p.y !== undefined && !(o.to ?? o.at ?? '').startsWith('interior.') ? this.host.streetY?.() : undefined; return y !== undefined && y < 1e8 && Math.abs(p.y! - y) > 3.5;
+  }
+  /** a main job of this lead whose man waits within `r` m of here */
+  waitsHere(r = 25): boolean { const p = this.host.player(); return !(this.active && isMain(this.active.def)) && this.mainTalkNear(p, r); }
   private mainTalkNear(spot: { x: number; z: number }, r: number) {
     for (const o of this.missions.values()) {
       if (o.kind === 'side' || o.start.type !== 'talk' || this.status(o.id) !== 'available') continue;
@@ -853,9 +861,9 @@ export class MissionRuntime {
    *  on him. Three quarters of a minute of that and it plays (a man behind a grille, a sofa in the way). A fight waits only for the door. */
   private across(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     // the desk's telephone rings at the desk, and one waits there too: up to it first, with the marker on it
-    if (o.type === 'wait' || (o.type === 'dialogue' && !this.staged)) {
-      const desk = /\bdesk\b/i.test(o.text ?? '') ? this.host.deskSpot?.(this.roomHere(a.def, a.idx) ?? '') : null; if (!desk || Math.hypot(desk.x - p.x, desk.z - p.z) < 1.8) return false;
-      if ((a.heldT = (a.heldT ?? 0) + dt) > 60) { a.gaveUp = a.idx; return false; } if (a.said !== 'desk') { a.said = 'desk'; this.host.objective({ text: o.text ?? '', target: { ...desk, label: 'Desk' }, mission: a.def.id }); } return true;
+    if (o.type === 'wait' || (o.type === 'dialogue' && (!this.staged || o.beside))) {
+      const desk = o.beside ? this.host.markSpot?.(this.roomHere(a.def, a.idx) ?? '', o.beside) ?? null : /\bdesk\b/i.test(o.text ?? '') ? this.host.deskSpot?.(this.roomHere(a.def, a.idx) ?? '') : null; if (!desk || (Math.hypot(desk.x - p.x, desk.z - p.z) < 1.8 && Math.abs(((desk as { y?: number }).y ?? p.y ?? 0) - (p.y ?? 0)) < 2.5)) return false;
+      if ((a.heldT = (a.heldT ?? 0) + dt) > 60) { a.gaveUp = a.idx; return false; } if (a.said !== 'desk') { a.said = 'desk'; this.host.objective({ text: o.text ?? '', target: { ...desk, label: o.beside ? undefined : 'Desk' }, mission: a.def.id }); } return true;
     }
     const who = o.type === 'dialogue' && this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.near] : [], door = !!this.host.inDoorway?.();
     const near = who.map((w) => ({ w, at: this.host.stagedAt?.(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at && (p.y === undefined || Math.abs(q.at.y - p.y) < 2.5)).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
@@ -1281,7 +1289,7 @@ export class MissionRuntime {
     if (o.type === 'photo' && this.host.photoBegin && o.subject) { this.photograph(a, o, p); return; }
     if (!this.inLegCar(a, o, p)) return;
     switch (o.type) {
-      case 'goto': done = near(o.radius ?? 15); break;
+      case 'goto': done = near(o.radius ?? 15) && !this.floorsOver(o, p); break;
       // the room the step names, not also the building it is in: the front door of Grand Central was "the whispering arches" (M24 o1b), the Arden's lobby its boiler room
       case 'enter_interior': { if (o.use) { done = !!a.used; break; } const room = [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')); done = room ? this.inInterior(room, p) && !this.otherFloor(a, room, this.roomNext(a, room), p, dt) : this.inAnyInterior([o.to, o.marker, o.at], p); break; }
       case 'wait':

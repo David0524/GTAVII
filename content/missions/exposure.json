@@ -83,10 +83,9 @@
     },
     {
       "id": "o6",
-      "type": "goto",
+      "type": "enter_interior",
       "text": "Penn Station lockers, Eighth Ave",
-      "to": "loc.penn_station_lockers",
-      "radius": 15
+      "marker": "interior.penn_station_concourse"
     },
     {
       "id": "o7",
@@ -96,7 +95,8 @@
       "offstage": [
         "char.claudette_bijou"
       ],
-      "place": "loc.penn_station_lockers"
+      "place": "interior.penn_station_concourse",
+      "beside": "coin locker"
     },
     {
       "id": "o7b",
@@ -121,7 +121,7 @@
         1,
         1
       ],
-      "place": "loc.penn_station_lockers"
+      "place": "interior.penn_station_concourse"
     },
     {
       "id": "o8",
@@ -139,7 +139,8 @@
           "item.print_editor_lisle"
         ]
       },
-      "at": "loc.hotel_pennsylvania"
+      "at": "loc.hotel_pennsylvania",
+      "spot": "under the street lamp"
     },
     {
       "id": "o9",

@@ -19,11 +19,12 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 ## Missions
 | Mission | State |
 |---|---|
-| M23 | run 14 (set 5) to the end, two steps skipped by the bot. Runs 15 and 16 stopped at Herald Square station: E at its street door opened the newsstand's counter (c37) |
+| **M23** | **passed**, Low: run 22 (set aa67fdcd0), every step played, quit on Penn's platform and Continue, second choice; first choice in run 20 |
 | **M24** | **passed**, Low: run 19 (set 8), every step played, fight won at the first try with the guard, every picture right. "Refuse", Retry, quit in o3 and Continue: run 18 |
 | M26 | run 7: every step played. Run 8: quit in o8 and Continue right. Run 9 (set 8): o9 reached by a jump (bot), a truck before the lens (c36). Not passed; faces at o7 black on Low |
-| M25 | run 2 (set 5): start to end, no step skipped. Not passed: Kearney hidden behind his desk in o2 (gameplay's talk camera), the film's car without a body in its first two shots (UI). Rain not drawn |
-| M27 to M32 | not played yet |
+| M25 | run 4: every step played, Kearney seen. Not passed: the film's car without a body in s1 and s2 (UI has fixed it, 788efcfa6), rain not in the set |
+| M27 | run 4: to the end; the loading dock counted as reached on the twentieth floor, the locker scene played on the crossing (both changed, c44). Not passed |
+| M28 to M32 | not played yet |
 
 ## Found so far (24 Dec)
 - M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
@@ -53,10 +54,10 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 ## Rain: what needs to be seen once it is drawn (WEATHER makes it, INTEGRATION brings it in)
 | Mission | Step | Why |
 |---|---|---|
-| M23 | run 14 (set 5) to the end, two steps skipped by the bot. Runs 15 and 16 stopped at Herald Square station: E at its street door opened the newsstand's counter (c37) |
-| M23 | run 14 (set 5) to the end, two steps skipped by the bot. Runs 15 and 16 stopped at Herald Square station: E at its street door opened the newsstand's counter (c37) |
-| M25 | o1, o3 and o5: the streets | o5 reads "Walk back to the Corwin in the rain" |
-| M25 | o4, `dlg.m25_the_car` and `cut.m25_the_car` | "Same rain, almost."; rain on the windshield, rain-streaked glass, wipers off |
+| **M23** | **passed**, Low: run 22 (set aa67fdcd0), every step played, quit on Penn's platform and Continue, second choice; first choice in run 20 |
+| **M23** | **passed**, Low: run 22 (set aa67fdcd0), every step played, quit on Penn's platform and Continue, second choice; first choice in run 20 |
+| M25 | run 4: every step played, Kearney seen. Not passed: the film's car without a body in s1 and s2 (UI has fixed it, 788efcfa6), rain not in the set |
+| M25 | run 4: every step played, Kearney seen. Not passed: the film's car without a body in s1 and s2 (UI has fixed it, 788efcfa6), rain not in the set |
 - **M23 could not be finished by anybody past o3** (run 7, Low, build 18d910e9). The street's ground lay over the stairs of Herald Square station, mesh and physics:
   Delphine walked over the stairwell into an open lot in the middle of the block, and the token booth scene played 20 m away under her
   (`img/m23_o4_lot_in_the_block_run7.jpg`). The same over Grand Central's sunken hall, ramps and arches (M24), and wherever interiors' `below.json` has an opening:
