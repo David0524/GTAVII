@@ -46,7 +46,13 @@ Main thread on that walk: typical / 99th / longest: 9.4 15.4 / 23.7 / 51 ms; 029
 Two causes ruled out at (17, -52), and one found for (-56, -42):
 - **Not anisotropic filtering** (dear in software only): held at 1 on both sides the gap stays, +69.4% (47.6 to 79.8), against +63.7% (42.0 to 70.1) with normal filtering.
 - **Ground shader's repeated texture reads** (weather's fix, 8eccc60ca against 7ce60eca6): -16.5% (-19.7 to -10.1) at (-56, -42), nothing at (17, -52), -1.2% (-3.4 to 1.1). Both views together -5.3% (-13.0 to -2.2).
-All figures here are in today's look without baked light on both sides; ?look=hdr&gi=1 is not measured.
+The figures above are in today's look without baked light on both sides.
+
+**The look we ship, on 5b1ace231**, park's south end (48, -103) and W 23rd (17, -52), day and night:
+| | frame | main thread | park | W 23rd |
+|---|---|---|---|---|
+| ?look=hdr&gi=0 against today's look | day -1.6% (-3.8 to 0.2), night +0.2% (-3.8 to 6.9) | +2.1% (-0.7 to 5.6) | -0.2% (-1.6 to 1.2) | -3.5% (-7.8 to 6.2) |
+| ?look=hdr&gi=1 against ?look=hdr&gi=0 | **+10.0%** (7.1 to 15.4) | **+10.5%** (7.0 to 12.9), +2.6 ms | +7.6% (5.7 to 14.7) | +13.4% (8.5 to 17.3) |
 
 Street furniture in full within 12 m (5ce7563fb, default against ?nearprops=0), Seventh / W 28th and Fifth / W 23rd: frame -0.8% (-1.9 to 1.9), main thread -0.8% (-2.6 to 1.7): no measurable cost.
 
