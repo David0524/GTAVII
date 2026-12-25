@@ -5,7 +5,7 @@
   "height": 1080,
   "vertical_fov_deg": 60,
   "horizontal_fov_deg": 91.493,
-  "note": "Unreal's FieldOfView is the horizontal one"
+  "note": "three.js takes the vertical one"
  },
  "world": {
   "unit": "meter",
@@ -43,6 +43,16 @@
     "pitch_deg": 3.103,
     "lat": 40.741483,
     "lon": -73.989593
+   },
+   "game": {
+    "setCamera": [
+     -14.6,
+     1.343,
+     -24.6,
+     81.976,
+     3.103
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -94,6 +104,16 @@
     "lat": 40.741483,
     "lon": -73.989593
    },
+   "game": {
+    "setCamera": [
+     -14.6,
+     1.343,
+     -24.6,
+     81.976,
+     3.103
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      -1460,
@@ -143,6 +163,16 @@
     "pitch_deg": 1.145,
     "lat": 40.741949,
     "lon": -73.990274
+   },
+   "game": {
+    "setCamera": [
+     -90,
+     1.209,
+     -42,
+     75.579,
+     1.145
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -194,6 +224,16 @@
     "lat": 40.741949,
     "lon": -73.990274
    },
+   "game": {
+    "setCamera": [
+     -90,
+     1.209,
+     -42,
+     75.579,
+     1.145
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      -9000,
@@ -243,6 +283,16 @@
     "pitch_deg": 2.547,
     "lat": 40.741677,
     "lon": -73.988411
+   },
+   "game": {
+    "setCamera": [
+     62,
+     1.48,
+     -92,
+     127.304,
+     2.547
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -294,6 +344,16 @@
     "lat": 40.741682,
     "lon": -73.989642
    },
+   "game": {
+    "setCamera": [
+     -29,
+     1.53,
+     -42,
+     103.449,
+     2.398
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      -2900,
@@ -343,6 +403,16 @@
     "pitch_deg": 2.056,
     "lat": 40.745744,
     "lon": -73.989657
+   },
+   "game": {
+    "setCamera": [
+     -250,
+     2.574,
+     -436.4,
+     98.904,
+     2.056
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -394,6 +464,16 @@
     "lat": 40.741902,
     "lon": -73.989481
    },
+   "game": {
+    "setCamera": [
+     -29,
+     1.447,
+     -70,
+     -3.933,
+     4.159
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      -2900,
@@ -444,6 +524,16 @@
     "lat": 40.741575,
     "lon": -73.988948
    },
+   "game": {
+    "setCamera": [
+     28,
+     1.63,
+     -60,
+     160.71,
+     14.71
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      2800,
@@ -493,6 +583,16 @@
     "pitch_deg": -2.363,
     "lat": 40.741719,
     "lon": -73.989738
+   },
+   "game": {
+    "setCamera": [
+     -38,
+     1.509,
+     -41.6,
+     115.907,
+     -2.363
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -556,6 +656,16 @@
     "lat": 40.741575,
     "lon": -73.988948
    },
+   "game": {
+    "setCamera": [
+     28,
+     1.63,
+     -60,
+     117.35,
+     4.486
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      2800,
@@ -605,6 +715,16 @@
     "pitch_deg": 1.604,
     "lat": 40.741949,
     "lon": -73.990274
+   },
+   "game": {
+    "setCamera": [
+     -90,
+     1.209,
+     -42,
+     -111.801,
+     1.604
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -656,6 +776,16 @@
     "lat": 40.741682,
     "lon": -73.989642
    },
+   "game": {
+    "setCamera": [
+     -29,
+     1.53,
+     -42,
+     103.449,
+     2.398
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      -2900,
@@ -705,6 +835,16 @@
     "pitch_deg": 2.547,
     "lat": 40.741677,
     "lon": -73.988411
+   },
+   "game": {
+    "setCamera": [
+     62,
+     1.48,
+     -92,
+     127.304,
+     2.547
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -756,6 +896,16 @@
     "lat": 40.741732,
     "lon": -73.989613
    },
+   "game": {
+    "setCamera": [
+     -29.5,
+     1.511,
+     -48,
+     -1.193,
+     -0.763
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      -2950,
@@ -805,6 +955,16 @@
     "pitch_deg": -9.065,
     "lat": 40.741483,
     "lon": -73.989593
+   },
+   "game": {
+    "setCamera": [
+     -14.6,
+     1.443,
+     -24.6,
+     133.603,
+     -9.065
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -868,6 +1028,16 @@
     "lat": 40.741643,
     "lon": -73.990071
    },
+   "game": {
+    "setCamera": [
+     -58.5,
+     1.428,
+     -20.6,
+     61.928,
+     -11.483
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      -5850,
@@ -930,6 +1100,16 @@
     "lat": 40.741322,
     "lon": -73.989247
    },
+   "game": {
+    "setCamera": [
+     19.6,
+     1.74,
+     -23.2,
+     135,
+     -11.938
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      1960,
@@ -979,6 +1159,16 @@
     "pitch_deg": -23.708,
     "lat": 40.741698,
     "lon": -73.989631
+   },
+   "game": {
+    "setCamera": [
+     -29,
+     1.525,
+     -44,
+     -43.025,
+     -23.708
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -1030,6 +1220,16 @@
     "lat": 40.741573,
     "lon": -73.989905
    },
+   "game": {
+    "setCamera": [
+     -42.5,
+     1.476,
+     -20.6,
+     137.07,
+     -7.049
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      -4250,
@@ -1079,6 +1279,16 @@
     "pitch_deg": -2.859,
     "lat": 40.741376,
     "lon": -73.989949
+   },
+   "game": {
+    "setCamera": [
+     -35,
+     1.5,
+     0.4,
+     92.603,
+     -2.859
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -1131,6 +1341,16 @@
     "lat": 40.741906,
     "lon": -73.990013
    },
+   "game": {
+    "setCamera": [
+     -68.4,
+     1.33,
+     -48.5,
+     -8.896,
+     -2.705
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      -6840,
@@ -1181,6 +1401,16 @@
     "pitch_deg": -7.265,
     "lat": 40.741636,
     "lon": -73.988509
+   },
+   "game": {
+    "setCamera": [
+     57,
+     1.481,
+     -84,
+     42.709,
+     -7.265
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -1241,6 +1471,16 @@
     "pitch_deg": -9.293,
     "lat": 40.741839,
     "lon": -73.989527
+   },
+   "game": {
+    "setCamera": [
+     -29,
+     1.471,
+     -62,
+     -28.072,
+     -9.293
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [
@@ -1313,6 +1553,16 @@
     "lat": 40.741679,
     "lon": -73.988502
    },
+   "game": {
+    "setCamera": [
+     55.2,
+     1.45,
+     -88.4,
+     -52.125,
+     -3.513
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
+   },
    "unreal": {
     "location_cm": [
      5520,
@@ -1373,6 +1623,16 @@
     "pitch_deg": -3.954,
     "lat": 40.741641,
     "lon": -73.990096
+   },
+   "game": {
+    "setCamera": [
+     -60.2,
+     1.384,
+     -19.4,
+     105.255,
+     -3.954
+    ],
+    "note": "__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60"
    },
    "unreal": {
     "location_cm": [

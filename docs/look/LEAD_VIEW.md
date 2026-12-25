@@ -1,6 +1,7 @@
 # The first corner: Fifth Avenue at West 23rd Street, 22:30
 
-One view, from the crossing looking west down 23rd Street. Friday, 21 June 1974, half past ten at night, clear, no moon. When this frame passes, the way is proven for the rest.
+One view, from the crossing looking west down 23rd Street. Friday, 21 June 1974, half past ten at night, clear, no moon. It is also the first proof of our own renderer (`docs/PLAN.md` on `claude/awesome-keller-i9tmmu`): from this same camera
+the new picture must be better or equal to the old one, and not slower. When this frame passes, the way is proven for the rest.
 
 - Camera: `jam_night`, first entry in [views.json](views.json). 1.5 m above the road, about 24 m uptown and 15 m west of the Flatiron's tip, looking 307 degrees true (down 23rd, turned 8 degrees uptown), 3 degrees up, 91.5 degrees
   wide (60 upright), 16:9. Dusk (`jam_dusk`, 20:45) is the same camera and comes second.

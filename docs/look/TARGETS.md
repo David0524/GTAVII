@@ -1,6 +1,6 @@
 # Light, reflectance and color targets, for any engine
 
-What a person standing in that street in June 1974 sees with their own eyes. No film look, no camera effects. Made for Unreal, tied to no engine.
+What a person standing in that street in June 1974 sees with their own eyes. No film look, no camera effects. Tied to no engine; the first user is our own renderer.
 Cameras: [views.json](views.json). The first corner: [LEAD_VIEW.md](LEAD_VIEW.md). Bar and six checks: `docs/briefs/PHOTOREAL_STANDARD.md`.
 
 **Where each number comes from**

@@ -26,6 +26,7 @@ const views = ORDER.map((name, i) => {
   return {
     order: i + 1, name, of_the_24: !jam, what: s.label,
     camera: { position_m: [r(s.at[0]), r(y), r(s.at[2])], ground_m: r(p.y0), eye_height_m: s.at[1], forward: f.map((v) => r(v, 5)), compass_deg: r((((Math.atan2(f[0], -f[2]) / R + GRID_ROTATION_DEG) % 360) + 360) % 360, 2), pitch_deg: r(pitch), lat: r(lat, 6), lon: r(lon, 6) },
+    game: { setCamera: [r(s.at[0]), r(y), r(s.at[2]), r(p.yaw), r(pitch)], note: '__T74.setCamera(x, y, z, yaw, pitch), degrees; camera.fov 60' },
     unreal: { location_cm: [r(s.at[0] * 100, 1), r(s.at[2] * 100, 1), r(y * 100, 1)], rotation_deg: { pitch: r(pitch), yaw: r(Math.atan2(f[2], f[0]) / R), roll: 0 }, field_of_view_deg: r(HFOV) },
     date, time: s.time, utc_offset_h: -4, weather: s.weather,
     sun: { azimuth_true_north_deg: r(sun.azimuth, 2), elevation_deg: r(sun.elevation, 2), unreal_directional_light_deg: { pitch: r(-sun.elevation), yaw: r(Math.atan2(Math.cos(g), -Math.sin(g)) / R) } },
@@ -35,7 +36,7 @@ const views = ORDER.map((name, i) => {
 });
 fs.writeFileSync('docs/look/views.json', JSON.stringify({
   about: 'The look critic\'s views, engine independent. Lead view first. Read docs/look/TARGETS.md for brightness, reflectance and color.',
-  frame: { width: W, height: H, vertical_fov_deg: VFOV, horizontal_fov_deg: r(HFOV), note: 'Unreal\'s FieldOfView is the horizontal one' },
+  frame: { width: W, height: H, vertical_fov_deg: VFOV, horizontal_fov_deg: r(HFOV), note: 'three.js takes the vertical one' },
   world: { unit: 'meter', axes: '+X grid east (toward the East River), +Y up, -Z grid north (uptown)', origin: { what: 'north tip of the Flatiron Building', lat: ORIGIN_LAT, lon: ORIGIN_LON }, grid_rotation_deg: GRID_ROTATION_DEG, grid_note: 'uptown is this many degrees clockwise of true north', to_unreal: 'X = x*100, Y = z*100, Z = y*100 (cm); yaw 0 looks along +X, 90 along +Y (downtown). A directional light set to unreal_directional_light_deg shines the way the sun does; below the horizon (negative elevation) it is off' },
   source: 'integration 044040817 (browser reference build c96fa64fc); positions of placed cars, people and the horse are on the ground at that point',
   views,
