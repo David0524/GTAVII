@@ -13,7 +13,7 @@
  * The same sphere is what Atmosphere.updateEnvironment captures into the PMREM, so reflections and IBL follow it.
  */
 import * as THREE from 'three/webgpu';
-import { uniform, texture, positionLocal, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI } from 'three/tsl';
+import { uniform, texture, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI, positionWorld, cameraPosition } from 'three/tsl';
 import { hazeTint } from './haze';
 import { cloudAtSun } from './cloudShade';
 import { flashSky, shelf } from './flash';
@@ -53,7 +53,7 @@ export class HdriSky {
   /** 1: the sun stands near the horizon */
   readonly lowSun = uniform(0);
   /** the light the air round it scatters, added to the photograph */
-  readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 1.6; discK = 9;
+  readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 1.6; discK = 2.2;
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
   private index: Index | null = null;
   private loader = new THREE.TextureLoader();
@@ -80,10 +80,12 @@ export class HdriSky {
     const none = this.none = blank();
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, fog: false });
     this.nodeA = texture(blank()); this.nodeB = texture(none);
-    const { rgb, band } = this.radiance(normalize(positionLocal), true);
+    // from the eye, not from the middle of the dome: that stands at the map's origin, and at 34th Street the sun was 2.6 degrees off its own light
+    const ray: any = normalize(positionWorld.sub(cameraPosition)).toVar();
+    const { rgb, band } = this.radiance(ray, true);
     m.colorNode = rgb;
     // round a low sun the photograph alone: the analytic sky under it is a hundred times too bright there and burnt a white hole into every sunset
-    const nearSun: any = smoothstep(0.55, 0.93, dot(normalize(positionLocal), normalize(vec3(this.sunDir)))).mul(this.lowSun as any);
+    const nearSun: any = smoothstep(0.55, 0.93, dot(ray, normalize(vec3(this.sunDir)))).mul(this.lowSun as any);
     m.opacityNode = max(max(this.amount as any, band), nearSun); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); this.mesh.name = 'Background sky'; // 'Background…': buildBudget never puts it off
     this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;

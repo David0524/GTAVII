@@ -116,9 +116,9 @@ export function lampStreaks(v: N, flat: N): N {
     const c: N = clamp(floor(P.xz.add(D.mul(reach)).sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1)), ids: N = textureLoad(cells, ivec2(c)).toVar();
     for (const k of ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS)) {
       const id: N = ids[k], i: N = max(id, 0), row: N = floor(i.div(LAMP_ROW)), a: N = textureLoad(lamps, ivec2(i.sub(row.mul(LAMP_ROW)).mul(2), row)), L: N = a.xyz.sub(P);
-      const along: N = max(dot(L.xz, D), 0.5), across: N = L.x.mul(D.y).sub(L.z.mul(D.x)), wide: N = along.mul(0.022).add(0.16), q: N = across.div(wide), h: N = up.mul(along).div(max(L.y, 0.5)); // 1: right at the mirror image
+      const along: N = max(dot(L.xz, D), 0.5), across: N = L.x.mul(D.y).sub(L.z.mul(D.x)), wide: N = along.mul(0.016).add(0.14), q: N = across.div(wide), h: N = up.mul(along).div(max(L.y, 0.5)); // 1: right at the mirror image
       const tint: N = mix(vec3(mercuryU as N), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1));
-      sum.addAssign(tint.mul(q.mul(q).negate().exp()).mul(h.div(h.mul(h).mul(h).add(1)).mul(1.6)).mul(step(from, along)).mul(step(along, to)).mul(step(0, id)).mul(step(a.w, 1.5)).div(wide));
+      sum.addAssign(tint.mul(q.mul(q).negate().exp()).mul(h.div(h.mul(h).mul(h).add(1)).mul(1.6)).mul(smoothstep(from - 3, from + 3, along)).mul(smoothstep(to + 3, to - (to - from) * 0.4, along)).mul(step(0, id)).mul(step(a.w, 1.5)).div(wide));
     }
   }
   return sum.mul(lampUniforms.on);
