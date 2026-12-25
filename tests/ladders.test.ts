@@ -24,3 +24,8 @@ test('M19: standing in the shaft is not enough, the step ends with the switch', 
   rt.useDone(); rt.begin(def); await run(); assert.equal(rt.active?.idx, 0); assert.equal(rt.useWanted?.marker, 'main'); assert.ok(!st.flags['flag.on']);
   rt.useDone(); await run(); assert.equal(rt.active?.idx, 1); assert.ok(st.flags['flag.on']); assert.equal(rt.useWanted, null); rt.useDone(); assert.ok(!rt.active?.used);
 });
+
+test('a fire escape\'s ladder that hangs over the sidewalk is climbed from it, one too high is not (M8)', () => {
+  const m: LadderMark[] = [{ kind: 'drop_ladder', a: [0, 2.55, -1.6], b: [0, 4.7, -1.05], n: [0, -1] }], [r] = ladderRuns(m, () => 0); assert.ok(r); assert.equal(r.pts[0][1], 0); assert.ok(r.pts[0][2] < -1.6, 'before the rungs'); assert.deepEqual(r.pts[2], [0, 4.7, -1.05]); assert.ok(ladderAt([r], { x: 0.4, y: 0, z: -2.2 }));
+  assert.equal(ladderRuns(m, () => -2).length, 0); assert.equal(ladderRuns(m).length, 0);
+});
