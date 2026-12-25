@@ -7,6 +7,7 @@
  *  - WeaponSelect: mobile-first selector constrained by concealment (what a witness would see).
  *  - Choices: dialogue choices (≤ 4, ~40 chars, large buttons; untimed, or a visible fuse ≥ 6 s).
  */
+import { said } from '../said';
 import { hydrateItemArt } from '../itemArt';
 import type { UiHost, ShopView, ItemView, DialogueChoice } from '../host/types';
 import type { Input } from '../../input/Input';
@@ -14,7 +15,7 @@ import type { NavItem } from '../MenuNav';
 import { PendingAnswer } from '../pendingAnswer';
 import { Modal } from './Modal';
 import { settings } from '../../settings/Settings';
-import { icon, type IconName } from '../icons';
+import { icon } from '../icons';
 import { esc, money } from '../util';
 import { itemName } from '../itemName';
 import { weaponGlyph, weaponClass, weaponShort } from '../weaponGlyphs';
@@ -42,11 +43,10 @@ export class ShopCounter extends Modal {
     // GTA's shops show the thing itself, big, with its facts and price: the focused row drives this pane
     const pv = this.root.querySelector<HTMLElement>('.sh-preview')!;
     const preview = (name: string, note: string | undefined, facts: string[], price: string, kind: string, warn = '', itemId = '') => {
-      const ic = (kind === 'weapon' ? 'weapon' : kind === 'clothing' ? 'clothes' : kind === 'food' ? 'food' : kind === 'valuable' ? 'cash' : 'pockets') as IconName;
-      pv.innerHTML = `<div class="pv-art">${icon(ic, 220)}</div><b class="pv-nm">${esc(name)}</b>${note ? `<p class="pv-note">${esc(note)}</p>` : ''}
+      pv.innerHTML = `<div class="pv-art">${kind === 'weapon' ? icon('weapon', 220) : ''}</div><b class="pv-nm">${esc(name)}</b>${note ? `<p class="pv-note">${esc(note)}</p>` : ''}
         <ul class="pv-facts">${facts.map((f) => `<li>${f}</li>`).join('')}</ul><div class="pv-price"><b class="a-num">${price}</b>${warn ? `<em>${warn}</em>` : ''}</div>`;
-      // the thing itself, as the street draws it (engine itemThumb); the drawn icon stays if the render fails
-      const art = pv.querySelector<HTMLElement>('.pv-art'); if (art && itemId) hydrateItemArt(this.host, art, itemId);
+      // the thing itself, as the street draws it (engine itemThumb); nothing stands there if there is no picture of it
+      const art = pv.querySelector<HTMLElement>('.pv-art'); if (art && itemId) hydrateItemArt(this.host, art, itemId, name);
     };
     const close = document.createElement('button'); close.className = 'u-btn'; close.textContent = 'Leave'; this.root.querySelector('.close')!.appendChild(close);
     const counter = this.root.querySelector('.sh-counter')!;
@@ -63,7 +63,7 @@ export class ShopCounter extends Modal {
       strip.innerHTML = `<span><i></i>${line}</span>`;
       if (p.status === 'none' || p.status === 'refused') {
         const ap = document.createElement('button'); ap.className = 'u-btn'; ap.textContent = 'Apply at Centre Street'; strip.appendChild(ap);
-        items.push({ el: ap, activate: () => { const r = this.host.permit!.apply(); this.msg = r.text ?? (r.ok ? 'Forms, prints, a photograph. They\'ll write.' : 'Not today.'); this.render(); } });
+        items.push({ el: ap, activate: () => { const r = this.host.permit!.apply(); this.msg = said(r.text) ?? (r.ok ? 'Forms, prints, a photograph. They\'ll write.' : 'Not today.'); this.render(); } });
       }
       counter.appendChild(strip);
     }
@@ -80,7 +80,7 @@ export class ShopCounter extends Modal {
         counter.appendChild(b);
         const show = () => preview(nm, it.note, [carry ? `Carried in: ${carry.toLowerCase()}` : '', it.stock ? `${it.stock} left` : '', it.illegal ? '<span class="il">Illegal to carry</span>' : ''].filter(Boolean), money(it.price), it.kind, short ? `You're ${money(it.price - inv.cash)} short` : '', it.id);
         if (!items.some((x) => x.focus)) show();
-        items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : r.text === 'no_permit' ? 'Not without a permit, friend. Centre Street, then come back.' : (r.text ?? ''); this.render(); } });
+        items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : (said(r.text) ?? ''); this.render(); } });
       }
     } else {
       const sellable = inv.items.filter((i) => s.buys?.includes(i.kind));
@@ -92,7 +92,7 @@ export class ShopCounter extends Modal {
         counter.appendChild(b);
         const show = () => preview(itemName(it.name, s.name), it.hot ? 'Hot: he pays less for it.' : 'He looks it over.', [], money(v, false), it.kind, '', it.id);
         if (!items.some((x) => x.focus)) show();
-        items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'sell', shop: s.id, item: it.id }); this.msg = r.text ?? ''; this.render(); } });
+        items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'sell', shop: s.id, item: it.id }); this.msg = said(r.text) ?? ''; this.render(); } });
       }
     }
     items.push({ el: close, activate: () => this.hide() });

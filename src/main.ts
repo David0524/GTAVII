@@ -75,6 +75,7 @@ import { HERO_CHILDREN } from './interiors/heroChildren';
 import { createMissionAgents } from './engine/MissionAgents';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
+import { hasItemModel } from './render/itemModels';
 import { doorWalk, findDoor } from './engine/DoorSteer';
 import { thumbQueue } from './render/thumbQueue';
 import { Storefronts } from './world/Storefronts';
@@ -1849,7 +1850,7 @@ async function main() {
       void A?.say?.(speakerId, text, () => [camera.position.x, camera.position.y, camera.position.z], { emotion, subtitle: false });
     },
     /** UI: a studio render of an item (the street's itemModel), transparent 512 px webp; angle is the turntable yaw */
-    itemThumb: (itemId: string, angle = 0) => itemThumb(renderer, itemId, angle),
+    itemThumb: (itemId: string, angle = 0) => (hasItemModel(itemId) ? itemThumb(renderer, itemId, angle) : Promise.reject(new Error('no model'))), // no picture rather than a parcel in brown paper
     /** UI (HANDOFF_WIRING, queued with vehicles e046440): the real car for the Cars screen, lot and Switch */
     carThumb: (model: { id: string; paint?: number | null; variant?: number }, angle: 'side' | 'three-quarter') =>
       thumbQueue(() => renderThumbnailBlob(renderer, model.id, model.paint ?? null, angle, { variant: model.variant, quality: quality.name as never })), // the queue itemThumb uses

@@ -20,6 +20,7 @@ export const SHOTS: Shot[] = [
   { name: 'business', q: 'screen=business' },
   { name: 'record', q: 'screen=record' },
   { name: 'shop_fence', q: 'screen=shop&shop=fence' },
+  { name: 'shop_news', q: 'screen=shop&shop=newsstand' },
   { name: 'leads', q: 'screen=leads' },
   { name: 'weapons', q: 'screen=weapons' },
   { name: 'choices', q: 'screen=choices' },

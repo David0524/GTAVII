@@ -8,6 +8,7 @@
  *    the rest of the garage listed beside it.
  *  - NoticeCard: the in-world summons (diegetic paper) laid on screen when a ticket, tow or boot happens.
  */
+import { said as inWords } from '../said';
 import { carArt, hydrateCarArt } from './carThumb';
 import type { UiHost, CarView, LotView } from '../host/types';
 import type { Input } from '../../input/Input';
@@ -64,8 +65,8 @@ export class CarLot extends Modal {
     if (r.ok) {
       this.onToast?.(r.text ?? `Bought: ${c.name}`);
       this.lot = this.host.carLot?.(lot.id) ?? lot; this.sel = ''; this.counter = null; this.accepted = false;
-      this.said = r.text ?? 'Pleasure doing business.';
-    } else this.said = r.text;
+      this.said = inWords(r.text) ?? 'Pleasure doing business.';
+    } else this.said = inWords(r.text);
     this.render();
   }
 
@@ -110,7 +111,7 @@ export class CarLot extends Modal {
       else {
         add('Make offer', 'primary', () => {
           const r = this.host.act({ kind: 'haggle', lot: lot.id, car: car.id, offer: this.offer });
-          this.said = r.text ?? '';
+          this.said = inWords(r.text) ?? '';
           if (!r.ok) { this.locked.add(car.id); this.counter = null; }
           else if (r.accepted) { this.accepted = true; this.counter = null; }
           else this.counter = r.counter ?? null;

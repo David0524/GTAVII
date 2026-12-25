@@ -4,6 +4,7 @@
  *  - SleepMenu: the bed (until morning / evening / an hour you pick) or, with no bed, just waiting an hour or two.
  * Both are plain modals: big buttons, nothing important bottom-right, usable by touch alone.
  */
+import { said } from '../said';
 import type { UiHost } from '../host/types';
 import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
@@ -101,7 +102,7 @@ export class SleepMenu extends Modal {
   private go(kind: 'sleep' | 'wait', until: string) {
     const r = this.host.act({ kind, until });
     this.hide();
-    if (r.text) this.onToast?.(r.text);
+    if (r.text) this.onToast?.(said(r.text));
     if (kind === 'sleep' && r.ok !== false) this.onSlept?.();
   }
 

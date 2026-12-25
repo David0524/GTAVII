@@ -4,6 +4,7 @@
  * things; each item shows what a witness would see (hidden / printing / in plain sight). Cash on
  * hand (losable) is shown apart from savings (safe). Mobile-first: big item tiles, details panel.
  */
+import { said } from '../said';
 import type { UiHost, ItemView, Conceal } from '../host/types';
 import { CONCEAL_ORDER } from '../host/types';
 import type { NavItem } from '../MenuNav';
@@ -81,7 +82,7 @@ export class Pockets implements Tab {
       const acts = d.querySelector('.acts')!;
       const btn = (l: string, fn: () => void, primary = false) => { const b = document.createElement('button'); b.className = `u-btn${primary ? ' primary' : ''}`; b.textContent = l; acts.appendChild(b); items.push({ el: b, activate: fn }); };
       if (it.kind === 'weapon') btn(it.equipped ? 'Put away' : 'Take in hand', () => { this.host.act({ kind: 'equip', item: it.equipped ? null : it.id }); }, true);
-      if (it.usable) btn('Use it', () => { const r = this.host.act({ kind: 'use', item: it.id }); if (r.text) this.onToast?.(r.text); if (it.qty <= 1) this.sel = null; this.render(true); }, true);
+      if (it.usable) btn('Use it', () => { const r = this.host.act({ kind: 'use', item: it.id }); if (r.text) this.onToast?.(said(r.text)); if (it.qty <= 1) this.sel = null; this.render(true); }, true);
       btn('Back', () => { this.sel = null; this.render(true); });
     } else {
       d.innerHTML = `<div class="pk-money"><span class="a-label">Cash on hand</span><b class="a-num">${money(inv.cash)}</b><small>Lost if you're robbed, arrested or hurt</small></div>
