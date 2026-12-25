@@ -18,6 +18,7 @@
     "audio:test": "tsx tools/audio/render.ts",
     "audio:bake": "tsx tools/audio/bake.ts",
     "audio:stems": "tsx tools/audio/stems.ts",
+    "postbuild": "tsx tools/audio/ship-voices.ts",
     "audio:voices": "tsx tools/audio/voices.ts",
     "audio:voices:build": "tsx tools/audio/voices.ts --soft",
     "test": "node --import tsx --test tests/*.test.ts",

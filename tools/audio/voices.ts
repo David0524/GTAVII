@@ -45,6 +45,7 @@ const TARGET_LUFS = ENGINE === 'kokoro' ? -18 : -20;
 // eSpeak NG compiled to WASM (npm, GPL-3.0) and a static ffmpeg (npm, GPL-3.0): build-time tools only, so this
 // runs on any Node build host (Vercel included) without apt. Neither is imported by game code or shipped.
 let espeak: any;
+if (SOFT && ENGINE !== 'kokoro' && existsSync('public/audio/voice_kokoro/manifest.json')) { console.log('[audio:voices] Kokoro files are there and ship; eSpeak not rendered (npm run audio:voices for it)'); process.exit(0); }
 try { espeak = new ((await (EspeakModule as any)()) as any).eSpeakNGWorker(); } catch (e) { bail(`eSpeak WASM failed to load: ${e}`); }
 const FFMPEG = ffmpegPath as unknown as string;
 if (!FFMPEG || !existsSync(FFMPEG)) bail('ffmpeg-static has no binary for this platform');
@@ -394,7 +395,7 @@ async function render(j: Job) {
  * Mouth timing for the faces (characters 2): when each sound begins, from eSpeak's own phoneme events, in the clip's own time; the 15 visemes and their
  * weights are the faces' own (tools/faces/lips.mjs). Scene and mission lines only: { "<voiceKey>": [[t, "viseme", weight], ...] }.
  */
-const onFilm = (j: Job) => ENGINE !== 'kokoro' && j.refs.some((r) => /^dlg\.(?!amb_)|\/witness\./.test(r));
+const onFilm = (j: Job) => j.refs.some((r) => /^dlg\.(?!amb_)|\/witness\./.test(r));
 const castFor = (j: Job) => (j.ageTag || (j.role && j.sex) ? castTagged(j) : j.role === 'b' ? castOfB(j) : j.role === 'a' ? castOfLine(j.speaker, `${j.speaker}#a`, j.sex) : castOfLine(j.speaker, j.text, j.sex));
 type Said = { x: Float32Array; sounds: [string, number][] };
 function speak(j: Job): Said {
@@ -411,8 +412,12 @@ function lipsOf(j: Job): [number, string, number][] {
   const { x, sounds } = speak(j), [a, b] = trimOf(x), shift = (beatOf(j)?.[0] ?? 0) - a / SR_TTS, end = b / SR_TTS, sym: string[] = [], dur: number[] = [];
   if (!sounds.length) return []; const lead = sounds[0][1]; if (lead > 0) { sym.push(' '); dur.push(lead); }
   sounds.forEach(([id, t], i) => { const d = Math.max(0, Math.min(end, sounds[i + 1]?.[1] ?? end) - t), cs = [...id.replace(/[^\p{L}ˈˌː]/gu, '')], loud = cs.filter((c) => !/[ˈˌː]/.test(c)); if (!loud.length) { sym.push(' '); dur.push(d); return; } for (const c of cs) { sym.push(c); dur.push(/[ˈˌː]/.test(c) ? 0 : loud.length === 1 ? d : c === loud[0] ? d * 0.6 : (d * 0.4) / (loud.length - 1)); } });
+  return mouth(sym, dur, shift, end + shift);
+}
+/** The faces' keys in the clip's own time, shut at its end. */
+function mouth(sym: string[], dur: number[], shift: number, end: number): [number, string, number][] {
   const out = (toVisemes(sym, dur).keys as [number, string, number][]).map(([t, v, w]) => [+Math.max(0, t + shift).toFixed(3), v, w] as [number, string, number]).filter((k, i, l) => i === l.length - 1 || l[i + 1][0] > k[0]);
-  if (out.length && out[out.length - 1][1] !== 'sil') out.push([+Math.max(out[out.length - 1][0] + 0.05, end + shift - 0.04).toFixed(3), 'sil', 1]); return out;
+  if (out.length && out[out.length - 1][1] !== 'sil') out.push([+Math.max(out[out.length - 1][0] + 0.05, end - 0.04).toFixed(3), 'sil', 1]); return out;
 }
 const withBeat = (x: Float32Array, sr: number, [a, b]: [number, number]) => { const n = Math.round(a * sr), y = new Float32Array(n + x.length + Math.round(b * sr)); y.set(x, n); return y; };
 async function renderOne(j: Job) {
@@ -491,12 +496,20 @@ if (args.includes('--cast')) {
   console.log(`Pairs sharing a base voice in a scene: ${pairs.size}`); for (const [k, d] of [...pairs].sort((x, y) => y[1].length - x[1].length)) console.log(`  ${k}: ${d.length} (${d.join(', ')})`);
   process.exit(pairs.size || many.length ? 1 : 0);
 }
+/** --engine kokoro --lips: no sound is made, only the mouth timings of the scene lines that have none yet, from the same model exported with its lengths. */
+const LIPS = ENGINE === 'kokoro' && args.includes('--lips'), LIPDIR = 'node_modules/.cache/t74-lips-kokoro';
+const kSpeak = (j: Job) => { const c = kokoroCast(j), emo = KCAST.emotion[j.emotion] ?? { ...(KCAST.emotion[emoOf(j.emotion)] ?? {}), ...(KPACE[j.emotion] ? { speed: KPACE[j.emotion] } : {}) }; return { text: spoken(j.text), voice: c.voice as string, speed: +(c.speed * (emo.speed ?? 1)).toFixed(3) }; };
+const kLipsOf = (j: Job) => join(LIPDIR, `${j.key}-${kh(JSON.stringify([kSpeak(j), namesIn(spoken(j.text)), readFileSync('tools/audio/kokoro/lexicon.json', 'utf8')])).toString(16)}.json`);
+function kLips(j: Job): [number, string, number][] | null {
+  const f = kLipsOf(j); if (!existsSync(f)) return null; const { sounds, seconds } = JSON.parse(readFileSync(f, 'utf8')) as { sounds: [string, number][]; seconds: number }, beat = beatOf(j)?.[0] ?? 0;
+  return mouth(sounds.map(([c]) => c || ' '), sounds.map(([, t], i) => Math.max(0, (sounds[i + 1]?.[1] ?? seconds) - t)), beat, beat + seconds);
+}
 const KWORKER = 'tools/audio/kokoro/worker.mjs';
 const kWorkers: { send: (job: object) => Promise<any> }[] = [];
 if (ENGINE === 'kokoro') {
   if (!existsSync('tools/audio/kokoro/node_modules/kokoro-js')) bail('Kokoro tool not installed: cd tools/audio/kokoro && npm install');
   for (let w = 0; w < JOBS; w++) {
-    const p = spawn(process.execPath, [KWORKER], { stdio: ['pipe', 'pipe', 'inherit'] }); let buf = ''; const waiting = new Map<string, (v: any) => void>(); let ready!: () => void; const isReady = new Promise<void>((res) => (ready = res));
+    const p = spawn(process.execPath, [KWORKER], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, ...(LIPS ? { KOKORO_TIMED: '1' } : {}) } }); let buf = ''; const waiting = new Map<string, (v: any) => void>(); let ready!: () => void; const isReady = new Promise<void>((res) => (ready = res));
     p.stdout.on('data', (d: Buffer) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); let m: any; try { m = JSON.parse(l); } catch { continue; } if (m.ready) ready(); else if (m.fatal) bail(m.fatal); else waiting.get(m.id)?.(m); } });
     kWorkers.push({ send: async (job: any) => { await isReady; return new Promise((res) => { waiting.set(job.id, res); p.stdin.write(JSON.stringify(job) + '\n'); }); } });
   }
@@ -557,6 +570,11 @@ const kStats = { n: 0, lex: 0 };
 const KMODEL = 'tools/audio/kokoro/node_modules/@huggingface/transformers/.cache/onnx-community/Kokoro-82M-v1.0-ONNX/onnx/model.onnx';
 const KOKORO_ENGINE = ENGINE !== 'kokoro' ? '' : `Kokoro-82M v1.0 (hexgrad/Kokoro-82M, Apache-2.0 weights; model card: trained on permissive/non-copyrighted audio incl. synthetic audio from closed commercial TTS), ONNX onnx-community/Kokoro-82M-v1.0-ONNX fp32 model.onnx sha256 ${existsSync(KMODEL) ? createHash('sha256').update(readFileSync(KMODEL)).digest('hex') : 'unknown'}, run by kokoro-js 1.2.1 (Apache-2.0); stock voice packs only (${[...new Set([...Object.values(KCAST.characters).map((c: any) => c.voice), ...K_MEN.map((v) => v[0]), ...K_WOMEN.map((v) => v[0]), ...Object.values(KCAST.dispatch).map((c: any) => c.voice)])].sort().join(', ')}), no cloning; lexicon tools/audio/kokoro/lexicon.json; rendered ${new Date().toISOString().slice(0, 10)}`;
 
+if (LIPS) {
+  mkdirSync(LIPDIR, { recursive: true }); const have = JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')).files as Record<string, { dur: number }>, todo = [...jobs.values()].filter((j) => onFilm(j) && have[j.key] && !existsSync(kLipsOf(j))), n = todo.length; let k = 0, bad = 0, far = 0; const w0 = Date.now();
+  await Promise.all(kWorkers.map(async (w) => { while (todo.length) { const j = todo.shift()!, r = await w.send({ id: j.key, ...kSpeak(j) }); if (!r.ok || !r.sounds) { bad++; console.warn(`${j.refs[0]}: ${r.error ?? 'no timings'}`); continue; } const seconds = r.samples / r.sampleRate, b = beatOf(j) ?? [0, 0]; if (Math.abs(seconds + b[0] + b[1] - have[j.key].dur) > 0.05) { far++; if (far < 6) console.warn(`${j.refs[0]}: ${seconds.toFixed(2)} s timed, ${have[j.key].dur} s recorded`); } writeFileSync(kLipsOf(j), JSON.stringify({ sounds: r.sounds, seconds })); if (++k % 100 === 0) console.log(`${k} of ${n} (${((Date.now() - w0) / 1000).toFixed(0)} s)`); } }));
+  console.log(`${k} lines timed, ${bad} failed, ${far} whose length differs from the recording by more than 50 ms`); process.exit(bad || far ? 1 : 0);
+}
 const queue = [...jobs.values()];
 await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await render(queue.shift()!); }));
 // ------------------------------------------------------------------ banks
@@ -641,6 +659,9 @@ if (!SOFT) {
   for (const [k, f] of Object.entries(files).sort((a, b) => (a[1].speaker + a[0]).localeCompare(b[1].speaker + b[0]))) rows.push(`| ${k} | ${f.bank ?? ''} | ${f.speaker} | ${f.emotion} | ${f.voice} | ${f.dur.toFixed(2)} |`);
   writeFileSync(ENGINE === 'kokoro' ? 'docs/AUDIO_SOURCES_VOICES_KOKORO.md' : 'docs/AUDIO_SOURCES_VOICES.md', rows.join('\n') + '\n');
 }
-if (ENGINE !== 'kokoro') { const t = Date.now(), lips: Record<string, unknown> = {}; for (const j of jobs.values()) if (onFilm(j) && files[j.key]) lips[j.key] = lipsOf(j); writeFileSync(join(OUT, 'lips.json'), JSON.stringify(lips)); console.log(`lips.json: ${Object.keys(lips).length} scene and mission lines (${((Date.now() - t) / 1000).toFixed(0)} s)`); }
+{
+  const t = Date.now(), lips: Record<string, unknown> = {}; let wait = 0; for (const j of jobs.values()) if (onFilm(j) && files[j.key]) { const l = ENGINE === 'kokoro' ? kLips(j) : lipsOf(j); if (l) lips[j.key] = l; else wait++; }
+  writeFileSync(join(OUT, 'lips.json'), JSON.stringify(lips)); console.log(`lips.json: ${Object.keys(lips).length} scene and mission lines (${((Date.now() - t) / 1000).toFixed(0)} s)${wait ? `; ${wait} not timed yet: --engine kokoro --lips` : ''}`);
+}
 // Kokoro workers keep running until told to stop.
 if (ENGINE === 'kokoro') process.exit(failed && !SOFT ? 1 : 0);
