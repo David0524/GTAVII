@@ -2,27 +2,27 @@
 
 For the vehicles chat. **Our cars are invented** (docs/VEHICLE_REGISTRY.md: "not traced from any production vehicle"). These figures are for believable proportions of a class. Please do not copy a real grille, lamp group, body side or the bus drawing itself.
 
-**How sure:** S = read in the source itself. X = from a search summary only, page not read by us (several spec sites exclude Claude in their robots file, so they were not opened). M = measured by me on a drawing, scale from a known length, good to about 2 percent. Calc = arithmetic from the row's own figures.
+**How sure:** S = read in the source itself. X = from a search summary only, page not read by us: **unverified until a second source we have read agrees** (several spec sites exclude Claude in their robots file, so they were not opened). M = measured by me on a drawing, scale from a known length, good to about 2 percent. Calc = arithmetic from the row's own figures.
 
 ## Table (meters; inches in brackets)
 
 | Class, real example | Wheelbase | Length | Width | Height | Track f / r | Front / rear overhang | Tire | Sure |
 |---|---|---|---|---|---|---|---|---|
 | Full-size sedan, 1974 Chevrolet Impala | 3.086 (121.5) | 5.654 (222.6) | 2.019 (79.5) | 1.384 (54.5) | 1.628 / 1.625 (64.1 / 64.0) | sum 2.568 (Calc); split not found | not found | S, [owner's page](https://arnoldsat.com/slurpie/); it lists the car on modern tires. X agrees on all four sizes |
-| Police sedan, 1974 Plymouth Fury | 3.099 (122; one source 121.5) | 5.585 (219.9) | 2.029 (79.9) | 1.392 (54.8) | 1.626 / 1.618 (64.0 / 63.7) | sum 2.486 (Calc) | 15 inch wheels | X |
-| Same, 1973 | 3.048 (120) | 5.674 (223.4) | 2.027 (79.8) | 1.425 (56.1) | not found | sum 2.626 (Calc) | 15 inch wheels | X |
-| Fleet cab and intermediate sedan, 1974 Dodge Coronet | 2.997 (118; also given as 117) | 5.395 (212.4), other sources 207 to 221 | 1.974 (77.7) | 1.364 (53.7) | 1.572 / 1.575 (61.9 / 62.0) | sum 2.398 (Calc) | F78-14, also G78-15 | X, sources disagree on length |
-| Intermediate sedan, 1974 Chevrolet Chevelle | 2.946 (116) | 5.314 to 5.342 (209.2 to 210.3) | 1.946 (76.6) | 1.367 (53.8) | 1.562 / 1.542 (61.5 / 60.7) | sum about 2.38 (Calc) | not found | X |
-| Tall cab, 1974 Checker A11 | 3.048 (120) | 5.207 (205) | 1.930 (76) | 1.594 (62.75) | 1.637 / 1.608 (64.45 / 63.31), year not given | sum 2.159 (Calc) | G78-15 | X |
-| Full-size wagon, 1974 Chevrolet Caprice Estate | 3.175 (125) | 5.799 (228.3) | 2.019 (79.5) | 1.481 (58.3) | not found | sum 2.624 (Calc) | not found | X |
-| Full-size wagon, 1974 Ford Country Squire | 3.073 (121) | 5.720 (225.2) | 2.029 (79.9) | not found | not found | sum 2.647 (Calc) | not found | X |
+| Police sedan, 1974 Plymouth Fury | 3.099 (122; one source 121.5) | 5.585 (219.9) | 2.029 (79.9) | 1.392 (54.8) | 1.626 / 1.618 (64.0 / 63.7) | sum 2.486 (Calc) | 15 inch wheels | **unverified** (X) |
+| Same, 1973 | 3.048 (120) | 5.674 (223.4) | 2.027 (79.8) | 1.425 (56.1) | not found | sum 2.626 (Calc) | 15 inch wheels | **unverified** (X) |
+| Fleet cab and intermediate sedan, 1974 Dodge Coronet | 2.997 (118; also given as 117) | 5.395 (212.4), other sources 207 to 221 | 1.974 (77.7) | 1.364 (53.7) | 1.572 / 1.575 (61.9 / 62.0) | sum 2.398 (Calc) | F78-14, also G78-15 | **unverified** (X, sources disagree on length) |
+| Intermediate sedan, 1974 Chevrolet Chevelle | 2.946 (116) | 5.314 to 5.342 (209.2 to 210.3) | 1.946 (76.6) | 1.367 (53.8) | 1.562 / 1.542 (61.5 / 60.7) | sum about 2.38 (Calc) | not found | **unverified** (X) |
+| Tall cab, 1974 Checker A11 | 3.048 (120) | 5.207 (205) | 1.930 (76) | 1.594 (62.75) | 1.637 / 1.608 (64.45 / 63.31), year not given | sum 2.159 (Calc) | G78-15 | **unverified** (X) |
+| Full-size wagon, 1974 Chevrolet Caprice Estate | 3.175 (125) | 5.799 (228.3) | 2.019 (79.5) | 1.481 (58.3) | not found | sum 2.624 (Calc) | not found | **unverified** (X) |
+| Full-size wagon, 1974 Ford Country Squire | 3.073 (121) | 5.720 (225.2) | 2.029 (79.9) | not found | not found | sum 2.647 (Calc) | not found | **unverified** (X) |
 | Step van, 10 ft body | 3.175 (125) | 5.607 (220.75) | load space 1.969 (77.5) | load space 1.829 (72), high body 1.930 (76) | not found | sum 2.432 (Calc) | 8.75-16.5 | S, [1977 data book](http://www.73-87chevytrucks.com/pdfs/1977%20Chevy%20Truck%20Values/Section%209%20-%20Step-van%20and%20Forward%20Control%20Chassis.pdf), pages 4, 9 |
 | Step van, 12 ft body | 3.378 (133) | 6.217 (244.75) | same | same | not found | sum 2.839 (Calc) | 8.75-16.5 | S, same |
 | Step van, 14 ft body | 3.988 (157) | 6.826 (268.75) | same | same | not found | sum 2.838 (Calc) | 8.75-16.5, dual rear possible | S, same |
 | Small step van | 2.591 (102) | 4.445 (175) | load space 1.778 (70) | load space 1.753 (69) | not found | sum 1.854 (Calc) | L78-15 | S, same, page 2 |
 | Panel van, short | 2.794 (110) | 4.496 (177.0) | 2.019 (79.5) | 2.032 (X) | 1.740 / 1.702 (X) | 0.63 / 1.06 (M) | not found | S, [1977 van brochure](http://www.73-87chevytrucks.com/pdfs/1977/1977%20Chevy%20Vans.pdf), page 3 with side, front and rear drawing |
 | Panel van, long | 3.175 (125) | 5.105 (201.0) | 2.019 (79.5) | as above | as above | about 0.63 / 1.30 (Calc from the short one) | not found | S, same |
-| City bus, 40 ft | 7.24 (285) | 12.19 (480) | 2.59 (102) | 3.07 (121) over the roof hatches | not found | **2.1 / 2.8** (M) | not found | X for sizes; overhangs M on the patent drawing |
+| City bus, 40 ft | 7.24 (285) | 12.19 (480) | 2.59 (102) | 3.07 (121) over the roof hatches | not found | **2.1 / 2.8** (M) | not found | **unverified** (X for sizes; overhangs M on the patent drawing) |
 
 The step van and panel van sheets are of 1977. The wheelbases of 125 and 133 inches are also given for 1968 (X), and the short and long van sizes for 1974 (X), so the sizes should hold for 1974; details of the front do not.
 
@@ -34,6 +34,8 @@ What it shows about the kind: slanted side windows, the slant leaning back; a se
 **Design patents for the 1973 and 1974 sedans, the wagon, the step van and the tall cab: not found.** The patent office serves a drawing when one has the number, but its search is not open to us in this way, and Google Patents answered with an error. A person can look them up by owner and years 1970 to 1973.
 
 ## What this says about our models (integration-74, src/vehicles/models.ts)
+
+Firm (source read): bancroft, walkin, bandbox. Resting on unverified rows: bancroft_cab, fareway, homestead, and the sizes of ct40.
 
 | Model | Ours | Real class | Remark |
 |---|---|---|---|
