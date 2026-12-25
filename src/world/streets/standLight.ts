@@ -24,5 +24,5 @@ export function standLight(minutes: N, lightsOn: N): N {
   const under: N = smoothstep(LIP.y, LIP.y - 0.12, P.y).mul(smoothstep(LIP.z + 0.02, LIP.z - 0.05, P.z)).mul(0.7); // only what the sidewalk sends back up
   return vec3(...TUBE).mul(tube).add(vec3(...WARM).mul(bulb).mul(0.35)).mul(k).mul(float(1).sub(under)).mul(standOpen(minutes));
 }
-/** how bright the tubes and the bulb themselves look */
-export const lampFace = (minutes: N, lightsOn: N): N => vec3(1, 0.93, 0.78).mul(mix(float(0.6) /* 8,000 cd/m2, a tube's own face */, float(2.6), lightsOn)).mul(standOpen(minutes));
+/** how bright the tubes and the bulb themselves look; `share` below a half: an opal box with a tube inside (the phone stalls' signs), that much of the tube's face, lit all night */
+export const lampFace = (minutes: N, lightsOn: N, share: N): N => vec3(1, 0.93, 0.78).mul(mix(float(0.6) /* 8,000 cd/m2, a tube's own face */, float(2.6), lightsOn)).mul(share).mul(mix(float(1), standOpen(minutes), step(0.5, share)));

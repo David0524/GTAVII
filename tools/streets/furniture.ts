@@ -27,6 +27,10 @@ for (const s of spots) {
   if (process.argv.includes('--list') || !best) console.log(s.id, s.x, s.z, on(s.x, s.z), best ? `-> ${best.map((v) => v.toFixed(2))}` : 'no room');
   if (best) { moved++; s.x = +best[0].toFixed(2); s.z = +best[1].toFixed(2); s.set(s.x, s.z); }
 }
+// a payphone's front looks to the sidewalk: who calls does not stand in the gutter
+{ let turned = 0; for (const q of furn.items) if (q[0] === 'payphone') { const free = (a: number) => { for (let s = 0.4; s <= 1.6; s += 0.1) for (const w of [-0.35, 0, 0.35]) if (on(q[1] + Math.sin(a) * s + Math.cos(a) * w, q[2] + Math.cos(a) * s - Math.sin(a) * w) !== 'walk') return false; return true; };
+  if (!free(q[3]) && on(q[1], q[2]) !== 'none') { const to = [Math.PI, Math.PI / 2, -Math.PI / 2].map((d) => q[3] + d).find(free); if (to !== undefined) { q[3] = +Math.atan2(Math.sin(to), Math.cos(to)).toFixed(3); turned++; } else console.log('payphone without room before it', q[1], q[2]); } }
+  console.log(turned, 'payphones turned to the sidewalk'); }
 // room to walk: sidewalk left between the piece and the wall, straight away from the curb (m)
 const room = (x: number, z: number, r: number) => { let dir = -1, near = 9; for (let a = 0; a < 32; a++) for (let d = 0.1; d < Math.min(near, 5); d += 0.1) if (on(x + d * Math.cos(a * Math.PI / 16), z + d * Math.sin(a * Math.PI / 16)) === 'road') { near = d; dir = a; break; } if (dir < 0) return 9; const c = -Math.cos(dir * Math.PI / 16), q = -Math.sin(dir * Math.PI / 16); let d = r; while (d < 9 && on(x + c * d, z + q * d) === 'walk') d += 0.05; return d - r; };
 // the poles that other files place: lamps (streets.json) and the sim's signal heads are not in this file, so sim's list of jams names them
