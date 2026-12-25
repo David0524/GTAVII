@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { shopDoors, onStreet, nearestDoor, localArea, Greeter, type LocalGoods } from '../src/engine/ShopDoors';
+import { shopDoors, onStreet, nearestDoor, localArea, Greeter, refusal, type LocalGoods } from '../src/engine/ShopDoors';
 
 test('shop doors: located by their own corner, or their business\'s place or corner; unresolved ones listed, not guessed', () => {
   const pos: Record<string, { x: number; z: number }> = { 'W 38th St & 8th Ave': { x: 10, z: 20 }, 'loc.cafe': { x: -50, z: 5 } };
@@ -69,4 +69,10 @@ test('the shop a counter names reaches the game: Interiors.markers() gives it on
   (globalThis as unknown as { document?: unknown }).document ??= { createElement: () => ({ getContext: () => null, style: {} }) }; const { Interiors } = await import('../src/interiors/runtime/Interiors'), { nearestCounter } = await import('../src/engine/ShopDoors'), THREE = await import('three');
   const me = { live: new Map([['u', { matrix: new THREE.Matrix4().makeTranslation(10, 0, 5), built: { markers: [{ id: 'u:shop:0', type: 'shop', x: 1, y: 0, z: 0, name: 'counter', shop: 'shop.city_deli' }] } }]]), frameYaw: () => 0 };
   const m = (Interiors.prototype.markers as unknown as (this: unknown, id: string) => { shop?: string }[]).call(me, 'u'); assert.equal(m[0].shop, 'shop.city_deli'); assert.equal(nearestCounter(m as never, { x: 11.5, y: 0, z: 5 })?.shop, 'shop.city_deli');
+});
+
+test('a refusal is said in words, never in the code\'s own name for it', () => {
+  const src = fs.readFileSync(new URL('../src/gameplay/items/shop.ts', import.meta.url), 'utf8');
+  const codes = [...src.matchAll(/reason: '([a-z_]+)'/g)].map((m) => m[1]!); assert.ok(codes.includes('no_money'));
+  for (const c of [...codes, 'closed', undefined, 'something_new']) assert.doesNotMatch(refusal(c), /_|^[a-z]/, `${c}`);
 });

@@ -141,7 +141,7 @@ import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
 import { eaten } from './gameplay/items/edible';
-import { shopDoors, onStreet, nearestDoor, nearestCounter, localArea, Greeter, type LocalGoods, type ShopDoor } from './engine/ShopDoors';
+import { shopDoors, onStreet, nearestDoor, nearestCounter, localArea, Greeter, refusal, type LocalGoods, type ShopDoor } from './engine/ShopDoors';
 import { variantOf } from './vehicles/assets';
 import { PrebuildPool } from './characters/prebuild';
 import { goodsTexCap } from './interiors/goodsAtlas';
@@ -1603,7 +1603,7 @@ async function main() {
         if (a.kind === 'buy' && G.reg.shops.get(a.shop)?.kind === 'diner' && itemDef?.kind === 'consumable' && !/to go/i.test(itemDef.name) && G.eatAt) return G.eatAt(a.shop, a.item) ? { ok: true } : { ok: false, text: 'Not possible' };
         const r = a.kind === 'buy' ? sh.buy(party.activeId, a.shop, a.item, a.qty ?? 1) : sh.sell(party.activeId, a.shop, a.item, a.qty ?? 1);
         const ok = r === true || r === 'ok' || (typeof r === 'object' && r !== null && (r as { ok?: boolean }).ok !== false);
-        return ok ? { ok: true } : { ok: false, text: typeof r === 'string' ? r : (r as { reason?: string } | null)?.reason ?? 'Not possible' };
+        return ok ? { ok: true } : { ok: false, text: refusal(typeof r === 'string' ? r : (r as { reason?: string } | null)?.reason) };
       }
       // beds and waits (gameplay request 24): gameplay's rules, run under a fade; its skip reaches the world clock (bindSkips)
       if ((a.kind === 'sleep' || a.kind === 'wait') && gp) {

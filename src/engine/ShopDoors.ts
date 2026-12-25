@@ -75,3 +75,9 @@ export function nearestCounter(markers: readonly CounterMarker[], p: { x: number
   }
   return best;
 }
+/** What the keeper says when the shop's rules refuse (gameplay/items/shop.ts names its reasons in code: the counterman said "no_money"). */
+const REFUSED: Record<string, string> = {
+  no_money: 'Not enough on you.', closed: "We're closed.", no_stock: 'All out.', not_stocked: "Don't carry it.", full: "You can't carry any more of that.",
+  no_permit: 'Not without a permit.', not_buying: "I don't buy those.", not_owned: "You haven't got one.",
+};
+export const refusal = (reason?: string) => REFUSED[reason ?? ''] ?? 'Not today.';
