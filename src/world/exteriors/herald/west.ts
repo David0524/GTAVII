@@ -1,6 +1,6 @@
 /** W 34th St from Seventh to Ninth, Seventh Avenue round Penn Station, and both sides of Eighth: lofts, walk-ups and towers by the row kit
  *  (westFronts.ts), and three stepped towers of the 1920s by the mass kit on the game's own outlines (towerParts.ts). */
-import type { BuildingSpec, FaceSpec } from '../facade';
+import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { massWalls, type Mass } from '../mass';
 import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
@@ -20,16 +20,16 @@ const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id 
 
 /** street faces with their doors [s, width, shop kind], as rowdata.ts gives them for these ids */
 type Front = [number, number, number, number, [number, number, number][]];
-interface Tower { id: string; name: string; address: string; parts: TowerPart[]; gameId: number; storey: number; bay: number; wall: MatKey; tint: V3; seed: number; fronts: Front[]; kind?: Mass['kind']; others?: Mass[]; lit?: number; /** its brick starts this high: a base of its own stands under it */ above?: number }
+export interface Tower { id: string; name: string; address: string; parts: TowerPart[]; gameId: number; storey: number; bay: number; wall: MatKey; tint: V3; seed: number; fronts: Front[]; min?: number; /** its brick starts this high: a base of its own stands under it */ above?: number; /** storeys with real openings between the shops and the shaft, on the fronts */ base?: FloorSpec[]; /** the shaft's panes in real recesses (MassSpec.deep) */ deep?: boolean; crown?: number; blank?: MatKey; /** the bare walls' own tint, when the fronts aren't of the same brick */ side?: V3; kind?: Mass['kind']; others?: Mass[]; lit?: number }
 const SHOP = 5.6;
-function tower(t: Tower): BuildingSpec[] {
+export function tower(t: Tower): BuildingSpec[] {
   const masses: Mass[] = t.parts.map(([, h, ring]) => ({ h, ring, kind: t.kind ?? 'deco' })), pts = t.parts.flatMap(([, , r]) => r), own = t.parts.find((p) => p[0] === t.gameId)![2];
   const bbox: BuildingSpec['bbox'] = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
-  const walls = masses.flatMap((m) => massWalls([...masses, ...(t.others ?? [])], m)), common = { name: t.name, address: t.address, gameId: t.gameId, bbox, collapse: 'faces' as const, seat: own, blades: [], reveal: 0.24, heads: 'lintel' as const, tint: { [t.wall]: t.tint, limestone_smooth: [0.72, 0.7, 0.68] as V3, shopfront: [0.7, 0.55, 0.5] as V3 } };
+  const walls = masses.flatMap((m) => massWalls([...masses, ...(t.others ?? [])], m)), common = { name: t.name, address: t.address, gameId: t.gameId, bbox, collapse: 'faces' as const, seat: own, blades: [], reveal: 0.24, heads: 'lintel' as const, tint: { ...(t.side && t.blank ? { [t.blank]: t.side } : {}), [t.wall]: t.tint, limestone_smooth: [0.72, 0.7, 0.68] as V3, shopfront: [0.7, 0.55, 0.5] as V3 } };
   return [
     { ...common, id: t.id, floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: Math.max(...masses.map((m) => m.h)), faces: walls.map(({ a, b }): FaceSpec => ({ a, b, kind: 'street' })),
-      mass: { masses, storey: t.storey, bay: t.bay, seed: t.seed, wall: t.wall, others: t.others, lit: t.lit, above: t.above ?? SHOP, fronts: t.fronts.map(([a, b, c, d]) => [[a, b], [c, d]] as [P2, P2]) } },
-    { ...common, id: `${t.id}_street`, floors: [{ kind: 'shop', h: SHOP - 0.5, mat: 'limestone_smooth', courseAbove: 0.25, trim: 'limestone_smooth' }], cornice: { h: 0.5, proj: 0.38, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, crown: 'corbel', roofH: SHOP,
+      mass: { deep: t.deep, crown: t.crown, blank: t.blank, others: t.others, lit: t.lit, masses, storey: t.storey, bay: t.bay, seed: t.seed, wall: t.wall, above: t.above ?? SHOP + (t.base ?? []).reduce((n, f) => n + f.h, 0), fronts: t.fronts.map(([a, b, c, d]) => [[a, b], [c, d]] as [P2, P2]) } },
+    { ...common, id: `${t.id}_street`, floors: [{ kind: 'shop', h: SHOP - 0.5, mat: 'limestone_smooth', courseAbove: 0.25, trim: 'limestone_smooth' }, ...(t.base ?? [])], cornice: { h: 0.5, proj: 0.38, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, crown: 'corbel', roofH: SHOP + (t.base ?? []).reduce((n, f) => n + f.h, 0),
       faces: t.fronts.map(([a, b, c, d, doors]): FaceSpec => { const L = Math.hypot(c - a, d - b); return { a: [a, b], b: [c, d], kind: 'street', bay: 4.2, margin: Math.min(0.5, L * 0.06), shopBay: L < 6 ? L : 4.3, hipA: true, hipB: true, doors: doors.map(([s, w, kindId]) => ({ s, w: Math.max(0.95, w), kindId: kindId || undefined })) }; }) },
   ];
 }

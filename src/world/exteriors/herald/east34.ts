@@ -7,6 +7,7 @@ import type { BuildingSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { rowSpec, type RowPrev } from '../rowKit';
 import { EAST34_FRONTS } from './east34Fronts';
+import { letters, lettersWidth } from '../props';
 import { archRing, paint, storey, type Group } from './mercys';
 import { at, bracketed, coping, fins112, lights, METAL, onBuff, onPaint, onStone, split, sq, streaks, type C, type Real } from './real34';
 
@@ -72,7 +73,7 @@ const n29: Real = { shopH: SH, h: H29, out: 0.7, faces: [{ a: [-211.23, -923.79]
 const n21: Real = { shopH: SH, h: 18.9 - SH - 0.3, out: 0.7, faces: [{ a: [X23, -923.86], b: [-173.31, -923.91] }], lots: [{ a: [-173.31, -923.91], b: [-173.5, -947.6], from: 0 }, { a: [-173.5, -947.6], b: [-181.4, -947.6], from: 0 }, { a: [-181.4, -947.6], b: [-181.44, -953.67], from: 0 }, { a: [-181.44, -953.67], b: [X23, -953.65], from: 0 }],
   roofs: [{ r: [[X23, -923.86], [-173.31, -923.91], [-173.45, -947.5], [-181.4, -947.5], [-181.44, -953.67], [X23, -953.65]], h: 18.9 - SH - 0.3 }], far: () => ({ c: [0.07, 0.064, 0.058], rows: 3, cols: 6, y0: 3.4, y1: 12.6 }), draw: (c) => {
     const { k, L, H, lod } = c, W = onPaint(0.07, 0.063, 0.056), F = onPaint(0.09, 0.08, 0.07), y0 = 3.9; paint(W, 0.95); k.wall(BP, 0, L, 0, y0);
-    const b = L / 3; for (let q = 0; q < 3; q++) { const red = q % 2 === 0; paint(red ? [0.36, 0.045, 0.03] : [0.52, 0.5, 0.45], 1); k.box('roofkit', q * b + 0.35, (q + 1) * b - 0.35, 0.95, 3.6, 0, 0.16, ['back'], 1, 0.7); }
+    const b = L / 3; for (let q = 0; q < 3; q++) { const red = q % 2 === 0; paint(red ? [0.36, 0.045, 0.03] : [0.52, 0.5, 0.45], 1); k.box('roofkit', q * b + 0.35, (q + 1) * b - 0.35, 0.95, 3.6, 0, 0.16, ['back'], 1, 0.7); (([['SHIRTS', 'TIES'], ['RAINCOATS', 'UMBRELLAS'], ['HATS', 'GLOVES']] as const)[q]).forEach((t, r) => { const h = Math.min(0.85, (0.85 * (b - 1.3)) / lettersWidth(t, 0.85, 0.1)); paint(red ? [0.6, 0.57, 0.5] : [0.36, 0.045, 0.03], 1); letters(k, 'roofkit', t, (q + 0.5) * b, 2.4 - r * 1.15, 0.165, h, 0.03, lod ? 2 : 0, 0.1); }); }
     grid(c, { y0, h: (H - 1.4 - y0) / 3, rows: 3, n: 3, fill: 0.76, lights: 4, e: 0.35, sill: 0.6, head: 0.45, M: BP, W, F, pier: 0.42, band: true }); if (lod < 2) { paint(F, 1); k.box(BP, 0, L, 3.65, 3.95, 0, 0.24, ['back'], 1, 0.4); } bracketed(c, 1.4, 0.7, [0.06, 0.055, 0.05], 0.8);
   } };
 /** Nos. 25-27 (lot 16): gray-tan, three floors of six windows between slim piers with paneled spandrels, a plain attic with a low shaped parapet */
