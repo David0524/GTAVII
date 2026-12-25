@@ -21,6 +21,7 @@ import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTexture
 import { lightBlocks, lmTextures } from './lightmaps';
 import { roomColour, roomDetail } from './roomTextures';
 import { LM_RANGE, LM_WIN } from '../bake';
+import { frameUniform } from '../../render/frameUniform';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
 export interface InteriorLook { /** a television that is on, in the world: the middle of its screen (w = 1), and where it faces */ tv?: THREE.Vector4; tvDir?: THREE.Vector3; /** its light is traced: daylight at full strength (daylight.ts) */ traced?: boolean; /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
@@ -73,10 +74,10 @@ const lines = Fn(([f, w]: [N, N]) => {
 const filmBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); filmBlank.needsUpdate = true;
 const filmTexNodes: N[] = [];   // every compiled sampler of the screen source (one per material build)
 let filmSrc: THREE.Texture = filmBlank;
-export const filmUniforms = { mix: uniform(0), shot: uniform(-1), play: uniform(1) };
+export const filmUniforms = { mix: frameUniform(0), shot: frameUniform(-1), play: frameUniform(1) };
 /** Viewer adaptation (exteriors board 5d: lit rooms read as pale boxes from the bright street): 1 while the camera is inside an
  *  interior or at night, down to ~0.45 when looking in from the daytime street. Interiors.update eases it. */
-export const viewAdapt = uniform(1);
+export const viewAdapt = frameUniform(1);
 /** 1 while the camera is inside a room with traced light (Interiors.update eases it) */
 export const viewInside = { value: 0 };
 /** The rooms' answer to the camera's exposure. They are lit at an absolute level: a higher exposure (night) is scaled back, and from
