@@ -9,6 +9,8 @@
  *   --spots='x,z,yaw;x,z,yaw' stands at given spots instead (yaw in degrees); cars within 60 m are counted
  *   --pace=1.5 walks at a player's speed (m/s): a real-time walk of --walksec=20 s a stretch with draws dropped (main thread: typical, 99th
  *   percentile, longest, frames over 50 ms), and pictures every 0.9 m. Without it the walk jumps metres a frame, and loading counts too much.
+ *   --aniso=1 holds every texture's anisotropic filtering at 1, both sides: it is very dear in software and cheap on a graphics card, so views
+ *   along road and walls look worse here than they are. The number of textures changed is printed; 0 means the switch did nothing.
  *   --warm=60 seconds of running with draws dropped after loading. The replay's own check (__T74.lean.fault) is printed for every side.
  *   --reps=2 runs every block twice; a side may end in #spin=10,gpu=100 for a known extra load
  *   proof: --spinB=10 (ms of main thread a frame on B), --gpuB=200 (extra pixel work on B)
@@ -53,6 +55,7 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
   const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); page.setDefaultTimeout(900_000);
   const errors: string[] = []; page.on('pageerror', (e) => errors.push((e.stack ?? e.message).slice(0, 300)));
   await page.addInitScript('globalThis.__name = (f) => f;');
+  if (opt.aniso) await page.addInitScript((max) => { const g = globalThis as any, G = WebGL2RenderingContext.prototype as any; g.__aniso = 0; for (const m of ['texParameterf', 'texParameteri', 'samplerParameterf', 'samplerParameteri']) { const o = G[m]; G[m] = function (t: unknown, p: number, v: number) { if (p === 0x84fe && v > max) { g.__aniso++; v = max; } return o.call(this, t, p, v); }; } }, +opt.aniso);
   await page.addInitScript('Element.prototype.requestPointerLock = function () { return Promise.resolve(); };'); // a locked mouse floods headless frames (PERF)
   await page.addInitScript(({ spin, gpu }) => {
     const g = globalThis as any, E = (g.__ev = { cpu: 0, frozen: false, held: [] as FrameRequestCallback[], proof: false }), raf = g.requestAnimationFrame.bind(g);
@@ -161,9 +164,10 @@ const against = (a: Rec, b: Rec) => { const h = a.pix.length / 2; return {
   pix: cmp(a.pix, b.pix), pixDay: cmp(a.pix.slice(0, h), b.pix.slice(0, h)), pixNight: cmp(a.pix.slice(h), b.pix.slice(h)),
   cars: cmp(a.real.map((f) => f.cars! + 1e-6), b.real.map((f) => f.cars! + 1e-6)), draws: cmp(a.real.map((f) => f.draws), b.real.map((f) => f.draws)), tris: cmp(a.real.map((f) => f.tris), b.real.map((f) => f.tris)) }; };
 const faults = await Promise.all(S.map((s) => s.page.evaluate(() => { const l = (globalThis as any).__T74.lean; return l ? String(l.fault ?? null) : 'no lean'; })));
-const res = { faults, stations: ST, sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, stolenPct: stolen, reps: REPS, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, blocks: blocks(R[0], R[i + 1]), ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), tails, strolls: W, raw: R };
+const aniso = opt.aniso ? await Promise.all(S.map((s) => s.page.evaluate('globalThis.__aniso') as Promise<number>)) : null;
+const res = { aniso, faults, stations: ST, sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, stolenPct: stolen, reps: REPS, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, blocks: blocks(R[0], R[i + 1]), ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), tails, strolls: W, raw: R };
 if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(res));
-console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, host took ${stolen}%, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}, replay fault ${faults.join('/')}`);
+console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, host took ${stolen}%, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}, replay fault ${faults.join('/')}${aniso ? `, anisotropy held at ${opt.aniso} on ${aniso.join('/')} textures` : ''}`);
 for (const t of tails) console.log(`  ${t.side}: frame typical ${t.frame.typical}, p99 ${t.frame.p99}, longest ${t.frame.longest} (${t.frame.n}) | main typical ${t.main.typical}, p99 ${t.main.p99}, longest ${t.main.longest}, over 50 ms ${t.main.over50}% (${t.main.n})${t.busyMsPerSecond !== undefined ? `, busy ${t.busyMsPerSecond} ms/s` : ''}`);
 for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}\n  frame ratio by block: ${c.blocks.join(' ')}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'main99', 'mainDay', 'mainNight', 'pix', 'cars', 'draws', 'tris'] as const) { const x = (c as unknown as Record<string, ReturnType<typeof cmp> | undefined>)[k]; if (!x) continue; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
 await Promise.all(S.map((s) => s.close())); process.exit(finished && res.errors.every((e) => !e.length) ? 0 : 1);
