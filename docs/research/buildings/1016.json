@@ -276,5 +276,158 @@
   "verdictWhy": "The map has buildings of about 89 m (4808) and 84 m (4809) here, without fronts of their own: the height fits 27 stories. Check the tan brick.",
   "grade": null,
   "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1016-51",
+   "today": "1-1016-51"
+  },
+  "gameId": 3310,
+  "address": "234-240 West 45th Street",
+  "name": "Plymouth Theatre (today Gerald Schoenfeld)",
+  "built": "1917-18 (LP-1368)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "Entrance part 4 window and balcony levels to the cornice (not stacked floors); stage house 6 (LP-1368)",
+  "footprint": null,
+  "use": "Theater. Summer 1974: Good Evening, with Peter Cook and Dudley Moore (opened 14 Nov 1973, 483 performances, LP-1368)",
+  "front": {
+   "west45th": "Buff brick in Flemish bond framed in white terracotta, over a terracotta ground floor with three pairs of bronze and glass doors and a modern marquee with signs. Iron fire galleries with a sheet metal roof across floors 2 and 3, cartouche with swags above. Curved corner at the east (Shubert Alley) end with a pedimented door and a large escutcheon; simple sheet metal cornice and low parapet. West of it the taller six-story stage house in buff brick with segmental-arched windows and a fire escape."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Plymouth Theatre playing Good Evening (Peter Cook and Dudley Moore)",
+    "year": "run from November 1973, 483 performances",
+    "source": "LP-1368 production list"
+   }
+  ],
+  "changes": "The 1980s photo has a later show signed (Lily Tomlin on the roof-level sign).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01016/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1016 lot 51",
+    "date": "1983-88",
+    "shows": "Front with the curved corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission report LP-1368, Plymouth Theater, 1987",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1368.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.3 m here, without a front of its own yet. Real: buff brick and terracotta theater with a curved corner, fire galleries and marquee.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1016-55",
+   "today": "1-1016-55"
+  },
+  "gameId": 2701,
+  "address": "242-250 West 45th Street",
+  "name": "Royale Theatre (today Bernard B. Jacobs)",
+  "built": "1926-27 (LP-1372)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "Entrance part: ground floor, a two-story arcade and a parapet; stage house about 6 (top floor a loggia)",
+  "footprint": null,
+  "use": "Theater. Summer 1974: Grease (at the Royale from November 1972 to 1980)",
+  "front": {
+   "west45th": "Spanish style. Base of rusticated terracotta with paired glass doors and a modern marquee with signs. Above, Roman brick of golden hue with a five-bay arcade at floors 2 and 3, multi-paned iron windows, paneled terracotta spandrels, and a parapet with an ornate low pediment and finials. A vertical ROYALE sign marks the joint with the stage house to the east, which has rows of windows and a top loggia under a tile roof."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Royale Theatre playing Grease",
+    "year": "1972-1980",
+    "source": "LP-1372"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01016/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1016 lot 55",
+    "date": "1983-88",
+    "shows": "At an angle along 45th Street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission report LP-1372, Royale Theater, 1987",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1372.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.7 m here, without a front of its own yet. Real: golden brick theater with a five-arch arcade, vertical name sign and marquee.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1016-58",
+   "today": "1-1016-58"
+  },
+  "gameId": 908,
+  "address": "252-256 West 45th Street",
+  "name": "John Golden Theatre",
+  "built": "1926-27 (LP-1335)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "Ground floor, a two-story arcade with a small floor of windows and a top loggia; about 5 levels (city tax record says 4)",
+  "footprint": null,
+  "use": "Theater. Summer 1974: Words & Music, with Sammy Cahn (opened 16 April 1974, 127 performances)",
+  "front": {
+   "west45th": "Spanish style. Painted rusticated terracotta ground floor with four pairs of bronze and glass doors, display boxes, and a marquee with signs. Above, golden Roman brick with a central arcade of three tall round-arched windows on terracotta pilasters, medallions, a large vertical sign at the center, and on top a loggia of small columns under a shallow tile roof between low ornamental parapets."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Golden Theatre playing Words & Music (Sammy Cahn)",
+    "year": "1974",
+    "source": "LP-1335 production list"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01016/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1016 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission report LP-1335, Golden Theater, 1987",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1335.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.9 m here, without a front of its own yet. Real: golden brick theater with arches, loggia with tile roof, vertical sign and marquee.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

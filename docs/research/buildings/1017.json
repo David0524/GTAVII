@@ -1,0 +1,993 @@
+[
+ {
+  "lot": {
+   "1974": "1-1017-1",
+   "today": "1-1017-1"
+  },
+  "gameId": null,
+  "address": "724 Eighth Avenue, corner of W 45th (today part of lot 1, 740 Eighth Avenue)",
+  "name": null,
+  "built": "not known (today's tax year belongs to the new building)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "eighthAvenue": "Narrow corner house painted pale, a broad projecting bay window with a dark hood on the second floor, two floors of small sash windows above, dark cornice, shop with a sign band."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: an express food shop. The building of today (2020s) replaced this and its neighbors.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 1",
+    "date": "1983-88",
+    "shows": "Corner from across Eighth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this place. The 1980s photo shows a 4-story pale corner house here.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-2",
+   "today": "1-1017-2"
+  },
+  "gameId": 1976,
+  "address": "728 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house with a shop or theater entrance at the ground",
+  "front": {
+   "eighthAvenue": "Pale weathered brick, three bays, sash windows (many screened or blinded), dark cornice, projecting marquee-like sign over the ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: boxy marquee with a letter V and a shop sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 2",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What the ground floor held in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.1 m here, without a front of its own yet. Real: 4-story pale brick house with a dark cornice; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-3",
+   "today": "1-1017-3"
+  },
+  "gameId": 81,
+  "address": "730 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house with a shop or theater entrance at the ground",
+  "front": {
+   "eighthAvenue": "Pale weathered brick, three bays, a fire escape down the middle, dark cornice, projecting boxed marquee signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: marquee with a letter V.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 3",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What the ground floor held in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.0 m here, without a front of its own yet. Real: 4-story pale brick house with a dark cornice; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1983"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-1017-4",
+   "today": "1-1017-4"
+  },
+  "gameId": 2883,
+  "address": "732 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house with a shop or theater entrance at the ground",
+  "front": {
+   "eighthAvenue": "Pale brick with screened windows, dark cornice, a fire escape on the right-hand house front, a boxed marquee sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: marquee with a letter I.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 4",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What the ground floor held in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.0 m here, without a front of its own yet. Real: 4-story pale brick house with a dark cornice; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-63",
+   "today": "1-1017-1"
+  },
+  "gameId": null,
+  "address": "738 Eighth Avenue (now part of lot 1)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "2 to 3 (blank upper wall; not countable)",
+  "footprint": null,
+  "use": "Low commercial building",
+  "front": {
+   "eighthAvenue": "Low building with a tall blank pale upper wall, a dark cornice and a boxed marquee sign over the entrance."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Not on the lead's list; added because it lies inside today's lot 1",
+   "Whether the front looked like this in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this place. The 1980s photo shows a low front with blank wall and marquee.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-5",
+   "today": "1-1017-1"
+  },
+  "gameId": null,
+  "address": "about 263 West 45th Street (number partly cut off in the caption)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "House with ground-floor doors",
+  "front": {
+   "west45th": "Plain house front faced in tan siding or stucco panels, four or five small sash windows on floors 2 and 3, flat top with no cornice, doors and a roll-down gate at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact house number",
+   "Not on the lead's list; added because it lies inside today's lot 1",
+   "The smooth facing may be a later covering"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this place. The 1980s photo shows a 3-story house.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-6",
+   "today": "1-1017-1"
+  },
+  "gameId": null,
+  "address": "about 259 West 45th Street (number partly cut off in the caption)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "House with ground-floor doors",
+  "front": {
+   "west45th": "Plain house front faced in tan siding or stucco panels, four or five small sash windows on floors 2 and 3, flat top with no cornice, doors and a roll-down gate at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact house number",
+   "Not on the lead's list; added because it lies inside today's lot 1",
+   "The smooth facing may be a later covering"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this place. The 1980s photo shows a 3-story house.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-7",
+   "today": "1-1017-1"
+  },
+  "gameId": null,
+  "address": "253-257 West 45th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "7 parking levels above the street level (approximate, from the photo)",
+  "footprint": null,
+  "use": "Parking garage",
+  "front": {
+   "west45th": "Open-deck parking garage: thin white floor slabs with dark open bays and cars visible, a shop and garage sign band at street level. West of the Imperial Theatre."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Year the garage was built; if after 1974 something else stood here",
+   "Exact deck count",
+   "Not on the lead's list; added because it lies inside today's lot 1"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this place. The 1980s photo shows a tall open-deck garage.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-58",
+   "today": "1-1017-1"
+  },
+  "gameId": null,
+  "address": "West 46th Street, west of No. 252 (about No. 256)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot (1980s)",
+  "front": {
+   "west46th": "In the 1980s an open parking lot running back from the street, with side walls of the neighbors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 58",
+    "date": "1983-88",
+    "shows": "Open lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "Not on the lead's list"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has no building at this place. It was open ground in the 1980s; whether it already was in 1974 is not shown.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-10",
+   "today": "1-1017-10"
+  },
+  "gameId": 129,
+  "address": "249 West 45th Street (auditorium front on W 46th)",
+  "name": "Imperial Theatre",
+  "built": "1923 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "Entrance front 3 (Wikipedia; matches the tax record); auditorium wing on 46th not countable",
+  "footprint": null,
+  "use": "Theater. Summer 1974: Pippin (at the Imperial from 1972 to 1977)",
+  "front": {
+   "west45th": "Very narrow 3-story front of white terracotta squeezed beside the Music Box, plain apart from its signs and marquee.",
+   "west46th": "Wider auditorium front of buff brick with diaper-patterned brickwork and a stage door at its east end."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Imperial Theatre playing Pippin",
+    "year": "1972-1977",
+    "source": "Wikipedia, Imperial Theatre"
+   }
+  ],
+  "changes": "The marquee signs of the 1980s photo are for a later show.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 10",
+    "date": "1983-88",
+    "shows": "The 45th Street entrance with marquee; garage at the left",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Imperial Theatre",
+    "link": "https://en.wikipedia.org/wiki/Imperial_Theatre",
+    "page": null
+   },
+   {
+    "what": "Landmarks Preservation Commission report LP-1343, Imperial Theatre interior (not opened)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1343.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Form of the 1974 marquee"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.6 m here, without a front of its own yet. Real: narrow white terracotta entrance on 45th, wide buff brick wall on 46th.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-11",
+   "today": "1-1017-11"
+  },
+  "gameId": 3322,
+  "address": "239-247 West 45th Street",
+  "name": "Music Box Theatre",
+  "built": "1920 (LP-1359)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "Ground floor, a two-story colonnade and a roof with dormers; about 4 levels",
+  "footprint": null,
+  "use": "Theater. No production is listed between Rainbow Jones (13 Feb 1974, 1 performance) and Absurd Person Singular (8 Oct 1974), so it may have been dark in summer 1974",
+  "front": {
+   "west45th": "Stone Palladian front. Rusticated ground floor with bronze stage doors, sign boards and a modern marquee; an entablature with a frieze of urns and swags. Middle part with tall fluted Corinthian columns in front of a recessed fire-stair gallery with three doors and hanging lanterns; end bays with pilasters, a fan-topped window at floor 2 and a small window above. Cornice with dentils, then a steep slate-colored roof with round-arched dormers and iron railings. A vertical sign at the eastern bay."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 11",
+    "date": "1983-88",
+    "shows": "At an angle, with the colonnade",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission report LP-1359, Music Box Theater, 1987",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1359.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "What the marquee showed in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.9 m here, without a front of its own yet. Real: pale colonnaded theater front with dormered roof.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-48",
+   "today": "1-1017-48"
+  },
+  "gameId": 1008,
+  "address": "226-236 West 46th Street",
+  "name": "46th Street Theatre (today Richard Rodgers)",
+  "built": "1924 (LP-1333)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "Ground floor and a two-story arcade with parapet (3 levels); stage house 7 (LP-1333)",
+  "footprint": null,
+  "use": "Theater. Summer 1974: Raisin (18 Oct 1973 to Jan 1975)",
+  "front": {
+   "west46th": "Glazed white brick and terracotta over a terrazzo water table. Rusticated ground floor with five openings and a modern marquee with signs over the three middle ones. Above, three tall two-story arches between Corinthian pilasters with an iron railing and fire stair, brick end panels with theatrical masks, a full entablature with modillioned cornice and an urn-topped parapet. Electric name sign at the eastern end. To the west the 7-story stage house in buff brick, four windows a floor between brick pilasters."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "46th Street Theatre playing Raisin",
+    "year": "October 1973 to January 1975",
+    "source": "LP-1333 production list"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 48",
+    "date": "1983-88",
+    "shows": "Arcade and marquee at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission report LP-1333, Forty-Sixth Street Theater, 1987",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1333.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.3 m here, without a front of its own yet. Real: white arcaded theater front with taller stage house to the west.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1017-57",
+   "today": "1-1017-57"
+  },
+  "gameId": 3877,
+  "address": "252 West 46th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Restaurant or shop with floors above",
+  "front": {
+   "west46th": "Narrow house with a smooth pale modern facing, one wide band of windows on each of floors 2 to 4, flat top, dark awning and shop front at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s restaurant awning.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01017/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1017 lot 57",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "When the front was remodeled"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.7 m here, without a front of its own yet. Real: 4 stories, smooth pale front with wide windows; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-1017 (Astor Theatre; old lot number not known)",
+   "today": "1-1017-7501"
+  },
+  "gameId": "3497, 3496",
+  "address": "1537 Broadway, northwest corner of W 45th",
+  "name": "Astor Theatre (closed)",
+  "built": "1906 (IBDB, search summary)",
+  "demolished": "1982, for the Marriott Marquis",
+  "heightM": null,
+  "storeys": "Behind the billboard not countable; about 5 (described as a five-floor building, search summary)",
+  "footprint": null,
+  "use": "Closed movie theater; lobby used for shops (Wikipedia). One visitor recalled a flea market there in 1974 (unverified comment)",
+  "front": {
+   "broadway": "Above the ground floor the whole front from 45th to 46th, shared with its neighbor, is covered by one block-long billboard the height of several floors, with a long banner sign below it and a row of small shop signs at the street. The Astor's own front had been faced in marble in 1959 with a plain boxy marquee; the house closed on 30 May 1972.",
+   "west45th": "Not seen."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Former Astor lobby let as retail space",
+    "year": "after May 1972",
+    "source": "Wikipedia, Astor Theatre"
+   }
+  ],
+  "changes": "The 1978 photo's billboard (Sgt. Pepper) and shop signs are later than 1974. It shows a steak restaurant at the 45th Street corner, a picture-framing shop, camera and souvenir shops and a jewelry and gift center.",
+  "photos": [
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:Sgt._Pepper%27s_Lonely_Hearts_Club_Band_film_painted_billboard%2C_Victoria_Theater%2C_Broadway_and_W_45th_St%2C_NYC_1978.jpg",
+    "archive": "Wikimedia Commons",
+    "callNumber": "Commons file name as linked",
+    "date": "1978",
+    "shows": "The whole Broadway front, 45th to 46th: block-long painted billboard above the shop signs, Victoria marquee at the right",
+    "rights": "Check the file page before any use; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Astor Theatre (New York City)",
+    "link": "https://en.wikipedia.org/wiki/Astor_Theatre_(New_York_City)",
+    "page": null
+   },
+   {
+    "what": "Cinema Treasures, Astor Theatre (1959 marble facing, boxy marquee)",
+    "link": "https://cinematreasures.org/theaters/518",
+    "page": null
+   },
+   {
+    "what": "Wikipedia, New York Marriott Marquis (five theaters razed 1982; site clear by mid 1982 except the Piccadilly)",
+    "link": "https://en.wikipedia.org/wiki/New_York_Marriott_Marquis",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "What the block-long billboard advertised in summer 1974",
+   "Height: about 18 to 22 m judged from the 1978 photo, not measured",
+   "Which shops of the 1978 photo were already there in 1974",
+   "What the great billboard and the marquee advertised in summer 1974: the photo is from late 1978"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 8.2 and 15.2 m here, without a front of its own yet. The stand-ins (3497 low, 3496 four floors of brick with arched windows and fire escapes) do not match: real was the closed Astor with a giant billboard front on Broadway.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "The photo is from 1978: the billboard picture, banner and shop signs may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-1017 (Victoria, formerly Gaiety; old lot number not known)",
+   "today": "1-1017-7501"
+  },
+  "gameId": "3497, 3496",
+  "address": "1547 Broadway, southwest corner of W 46th (also a W 46th front)",
+  "name": "Victoria Theatre (built as the Gaiety; later called Embassy 5)",
+  "built": "1908-09 (IBDB, search summary)",
+  "demolished": "1982, for the Marriott Marquis",
+  "heightM": null,
+  "storeys": "Behind the billboard not countable",
+  "footprint": null,
+  "use": "Movie theater with offices above",
+  "front": {
+   "broadway": "Above the ground floor the whole front from 45th to 46th, shared with its neighbor, is covered by one block-long billboard the height of several floors, with a long banner sign below it and a row of small shop signs at the street. At the 46th Street end a theater marquee with the name VICTORIA standing above it.",
+   "west46th": "Not seen for 1974."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The 1978 photo shows Star Wars on the marquee; that is later.",
+  "photos": [
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:Sgt._Pepper%27s_Lonely_Hearts_Club_Band_film_painted_billboard%2C_Victoria_Theater%2C_Broadway_and_W_45th_St%2C_NYC_1978.jpg",
+    "archive": "Wikimedia Commons",
+    "callNumber": "Commons file name as linked",
+    "date": "1978",
+    "shows": "The whole Broadway front, 45th to 46th: block-long painted billboard above the shop signs, Victoria marquee at the right",
+    "rights": "Check the file page before any use; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures, Victoria Theatre",
+    "link": "https://cinematreasures.org/theaters/2945",
+    "page": null
+   },
+   {
+    "what": "Wikipedia, New York Marriott Marquis (five theaters razed 1982; site clear by mid 1982 except the Piccadilly)",
+    "link": "https://en.wikipedia.org/wiki/New_York_Marriott_Marquis",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Film on the marquee in summer 1974",
+   "Whether it was still called Victoria in summer 1974 (renamed Embassy 5 at some date in the 1970s; the 1978 marquee still reads Victoria)",
+   "Stories of the office building",
+   "What the great billboard and the marquee advertised in summer 1974: the photo is from late 1978"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 8.2 and 15.2 m here, without a front of its own yet. Low and brick stand-ins (3497, 3496) stand where the Victoria's billboard front and marquee were.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "The photo is from 1978."
+ },
+ {
+  "lot": {
+   "1974": "1-1017 (Bijou Theatre; old lot number not known)",
+   "today": "1-1017-7501"
+  },
+  "gameId": 3495,
+  "address": "209-215 West 45th Street (between the Astor and the Morosco)",
+  "name": "Bijou Theatre",
+  "built": "1917",
+  "demolished": "1982, for the Marriott Marquis",
+  "heightM": null,
+  "storeys": "Theater front: entrance floor and one tall window floor under the parapet",
+  "footprint": null,
+  "use": "Theater, used for plays and films by turns. Plays listed: Ride the Winds (May 1974) and Hosanna (Oct 1974); nothing found for summer 1974",
+  "front": {
+   "west45th": "Brick theater front: entrance doors under a flat hanging canopy, three very tall multi-pane windows above, brick panels and a plain parapet, blank end bays with pedimented poster frames; a fire stair at the side (photo of the early years)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:Bijou_Theatre%2C_W._45th_St.%2C_Manhattan.jpg",
+    "archive": "Wikimedia Commons",
+    "callNumber": "Commons file name as linked",
+    "date": "undated, about 1920 (play His Honor Abe Potash)",
+    "shows": "Bijou with the Morosco to its left",
+    "rights": "Check the file page before any use; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures, Bijou Theatre",
+    "link": "https://cinematreasures.org/theaters/2932",
+    "page": null
+   },
+   {
+    "what": "BroadwayWorld, Bijou Theatre shows (search summary)",
+    "link": "https://broadwayworld.com/theatre/Bijou-Theatre",
+    "page": null
+   },
+   {
+    "what": "Wikipedia, New York Marriott Marquis (five theaters razed 1982; site clear by mid 1982 except the Piccadilly)",
+    "link": "https://en.wikipedia.org/wiki/New_York_Marriott_Marquis",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the front was remodeled when it was the Toho Cinema (from the 1960s) or later",
+   "Marquee and signs of 1974",
+   "Position: estimated from the order of the houses"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has only a low slab of 4.7 m across the block here (game 3495). The Bijou stood here until 1982, a low brick theater between the Morosco and the Astor.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Photo is about 50 years earlier; the old vertical sign and canopy are surely changed."
+ },
+ {
+  "lot": {
+   "1974": "1-1017 (Morosco Theatre; old lot number not known)",
+   "today": "1-1017-7501"
+  },
+  "gameId": 3495,
+  "address": "217-225 West 45th Street",
+  "name": "Morosco Theatre",
+  "built": "1917",
+  "demolished": "1982, for the Marriott Marquis",
+  "heightM": 14,
+  "storeys": "Theater front: entrance floor and one tall window floor under a deep cornice and parapet",
+  "footprint": null,
+  "use": "Theater. Summer 1974: A Moon for the Misbegotten (opened 29 Dec 1973, 313 performances)",
+  "front": {
+   "west45th": "Brick front, symmetrical. Three door bays in a stone frame under a marquee; above them three tall multi-pane windows; side bays with diaper-patterned brick, one small window over a pedimented poster frame; pale stone or terracotta base; deep bracketed cornice with paneled frieze and a parapet raised in the middle. A side alley with a gate and iron fire stairs at the west."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Morosco Theatre playing A Moon for the Misbegotten",
+    "year": "from December 1973, 313 performances",
+    "source": "Wikipedia, A Moon for the Misbegotten"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:Morosco_Theatre%2C_W._45th_Street%2C_Manhattan.jpg",
+    "archive": "Wikimedia Commons",
+    "callNumber": "Commons file name as linked",
+    "date": "undated, early years",
+    "shows": "Front and west side",
+    "rights": "Check the file page before any use; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:DRAWING_No._7%2C_FRONT_ELEVATION_-_Morosco_Theater%2C_217-225_West_Forty-fifth_Street%2C_New_York%2C_New_York_County%2C_NY_HABS_NY%2C31-NEYO%2C104-25.tif",
+    "archive": "Wikimedia Commons",
+    "callNumber": "HABS NY,31-NEYO,104-25",
+    "date": "original drawing, about 1916",
+    "shows": "Architect Krapp's front elevation",
+    "rights": "Check the file page before any use; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Morosco Theatre",
+    "link": "https://en.wikipedia.org/wiki/Morosco_Theatre",
+    "page": null
+   },
+   {
+    "what": "Wikipedia, A Moon for the Misbegotten",
+    "link": "https://en.wikipedia.org/wiki/A_Moon_for_the_Misbegotten",
+    "page": null
+   },
+   {
+    "what": "Wikipedia, New York Marriott Marquis (five theaters razed 1982; site clear by mid 1982 except the Piccadilly)",
+    "link": "https://en.wikipedia.org/wiki/New_York_Marriott_Marquis",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Brick color (all pictures are black and white)",
+   "Marquee of 1974 (the early one was an iron canopy; later photos had a sign board with theater and play names)",
+   "The rooftop electric sign of the early photos: not expected in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 4.7 m here, without a front of its own yet. 3495 is a low through-block slab; the real theater was a brick front about three or four times as high.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Pictures are from the building's first years; wall, windows and cornice are safer than canopy and signs.",
+  "heightSource": "rough estimate from the proportions of the front drawing; not measured"
+ },
+ {
+  "lot": {
+   "1974": "1-1017 (Helen Hayes Theatre, formerly Fulton and Folies Bergere; old lot number not known)",
+   "today": "1-1017-7501"
+  },
+  "gameId": 3495,
+  "address": "210 West 46th Street",
+  "name": "Helen Hayes Theatre (old)",
+  "built": "1911",
+  "demolished": "1982, for the Marriott Marquis",
+  "heightM": 18,
+  "storeys": "No countable floors: windowless wall over the entrance floor, about as high as 4 to 5 stories",
+  "footprint": null,
+  "use": "Theater. Clarence Darrow with Henry Fonda played 26 March to April 1974; nothing found for summer 1974",
+  "front": {
+   "west46th": "Wide windowless front covered in terracotta tiles in a diamond lattice (old ivory, turquoise and gold), slender striped columns at the ends, a large panel with the words HELEN HAYES, a very deep cornice crowded with heads and ornament. A long glass canopy across the whole front with three arched glass hoods, poster cases and sign boards on the sidewalk."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:NORTH_%28FRONT%29_FACADE_FROM_EAST_-_Folies_Bergere_Theatre%2C_210_West_Forty-sixth_Street%2C_New_York%2C_New_York_County%2C_NY_HABS_NY%2C31-NEYO%2C84-1.tif",
+    "archive": "Wikimedia Commons",
+    "callNumber": "HABS NY,31-NEYO,84-1",
+    "date": "HABS survey before the 1982 demolition; date not seen",
+    "shows": "Front, canopy and name panel",
+    "rights": "Check the file page before any use; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:NORTH_%28FRONT%29_FACADE_FROM_WEST_-_Folies_Bergere_Theatre%2C_210_West_Forty-sixth_Street%2C_New_York%2C_New_York_County%2C_NY_HABS_NY%2C31-NEYO%2C84-2.tif",
+    "archive": "Wikimedia Commons",
+    "callNumber": "HABS NY,31-NEYO,84-2",
+    "date": "HABS survey before 1982",
+    "shows": "Looking east along 46th with the neighbor house",
+    "rights": "Check the file page before any use; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Daytonian in Manhattan, The Lost Folies Bergere (terracotta colors; 1958 marquee)",
+    "link": "http://daytoninmanhattan.blogspot.com/2024/07/the-lost-folies-bergere-helen-hayes.html",
+    "page": null
+   },
+   {
+    "what": "Wikipedia, New York Marriott Marquis (five theaters razed 1982; site clear by mid 1982 except the Piccadilly)",
+    "link": "https://en.wikipedia.org/wiki/New_York_Marriott_Marquis",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the canopy and lettering were exactly so in 1974 (the glass marquee dates to 1958)",
+   "What was signed there in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has only a low slab of 4.7 m across the block here (game 3495). The Helen Hayes stood here until 1982: a high wall of patterned tiles with a deep ornamented cornice.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Photos are from after 1974, probably 1979-82; the front itself was old and unchanged, posters are later.",
+  "heightSource": "rough estimate against the 5-story house next door in the HABS photo"
+ },
+ {
+  "lot": {
+   "1974": "1-1017 (house between the Helen Hayes and the 46th Street Theatre; old lot number not known)",
+   "today": "1-1017-7501"
+  },
+  "gameId": null,
+  "address": "about 214-224 West 46th Street",
+  "name": null,
+  "built": null,
+  "demolished": "about 1982 (assumed with the rest of the site)",
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Restaurant or bar with flats above",
+  "front": {
+   "west46th": "Pale painted old apartment house, about five bays, hooded windows, dark bracketed cornice, fire escapes, and a restaurant or bar front with many small-paned windows filling the ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:NORTH_%28FRONT%29_FACADE_FROM_WEST_-_Folies_Bergere_Theatre%2C_210_West_Forty-sixth_Street%2C_New_York%2C_New_York_County%2C_NY_HABS_NY%2C31-NEYO%2C84-2.tif",
+    "archive": "Wikimedia Commons",
+    "callNumber": "HABS NY,31-NEYO,84-2",
+    "date": "HABS survey before 1982",
+    "shows": "At the right of the picture",
+    "rights": "Check the file page before any use; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number and name of the bar",
+   "No text source for this house or its demolition",
+   "Width and exact place: only its front beside the Helen Hayes is seen"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this place. Real: a 5-story pale house with fire escapes beside the theater.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Photo from after 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-1017 (Hotel Piccadilly; old lot number not known)",
+   "today": "1-1017-7501"
+  },
+  "gameId": 3494,
+  "address": "227 West 45th Street",
+  "name": "Hotel Piccadilly",
+  "built": "1928",
+  "demolished": "closed July 1982; demolished after late 1982 (Wikipedia)",
+  "heightM": null,
+  "storeys": "About 26 (from the caption of a 1950s view, seen as a search summary; not counted)",
+  "footprint": null,
+  "use": "Hotel, open until July 1982",
+  "front": {
+   "west45th": "Art Deco hotel tower of 1928 with masonry facing. No picture was seen: color, windows and base are unknown."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "what": "Wikipedia, New York Marriott Marquis (five theaters razed 1982; site clear by mid 1982 except the Piccadilly)",
+    "link": "https://en.wikipedia.org/wiki/New_York_Marriott_Marquis",
+    "page": null
+   },
+   {
+    "what": "Old Photo Gallery, Hotel Piccadilly, built 1928",
+    "link": "https://oldphotogallery.com/places-people/20-hotel-piccadilly-was-constructed-in-1928-on-west-45th-street-in-1982-it-was-replaced-by-a-newer-hotel-the-marriott-marquis/",
+    "page": null
+   },
+   {
+    "what": "Stuff Nobody Cares About, Times Square color views (26 story)",
+    "link": "https://stuffnobodycaresabout.com/2013/06/07/old-new-york-in-photos-29/",
+    "page": null
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Real front: find a dated photo (brick color, setbacks, base, marquee)",
+   "Story count and height",
+   "Position: taken to be just east of the Music Box; not proven",
+   "Whether part of the hotel reached W 46th Street"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 22.2 m here. A hotel tower of about 26 stories stood here until after 1982.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "No picture at all."
+ }
+]

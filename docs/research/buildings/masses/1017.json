@@ -1,0 +1,541 @@
+{
+ "note": "Block 1017: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/1017.json",
+ "buildings": [
+  {
+   "building": 920109,
+   "new": true,
+   "replaces": [],
+   "lot": "1017/1",
+   "name": null,
+   "address": "724 Eighth Avenue, corner of W 45th (today part of lot 1, 740 Eighth Avenue)",
+   "built": "not known (today's tax year belongs to the new building)",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 13.4,
+     "ring": [
+      [
+       -848.1,
+       -1808.6
+      ],
+      [
+       -848.1,
+       -1803.2
+      ],
+      [
+       -856.1,
+       -1803.2
+      ],
+      [
+       -868.5,
+       -1803.2
+      ],
+      [
+       -868.8,
+       -1803.2
+      ],
+      [
+       -868.8,
+       -1808.7
+      ],
+      [
+       -859.3,
+       -1808.6
+      ],
+      [
+       -848.1,
+       -1808.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920110,
+   "new": true,
+   "replaces": [],
+   "lot": "1017/63",
+   "name": null,
+   "address": "738 Eighth Avenue (now part of lot 1)",
+   "built": null,
+   "storeys": "2 to 3 (blank upper wall; not countable)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.0,
+     "ring": [
+      [
+       -852,
+       -1849
+      ],
+      [
+       -838.3,
+       -1849
+      ],
+      [
+       -838.2,
+       -1843.5
+      ],
+      [
+       -868.3,
+       -1843.5
+      ],
+      [
+       -868.6,
+       -1843.5
+      ],
+      [
+       -868.6,
+       -1849
+      ],
+      [
+       -852,
+       -1849
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920111,
+   "new": true,
+   "replaces": [],
+   "lot": "1017/5",
+   "name": null,
+   "address": "about 263 West 45th Street (number partly cut off in the caption)",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -832.9,
+       -1832.7
+      ],
+      [
+       -832.8,
+       -1805
+      ],
+      [
+       -837.8,
+       -1805
+      ],
+      [
+       -837.8,
+       -1831.8
+      ],
+      [
+       -837.8,
+       -1832.7
+      ],
+      [
+       -832.9,
+       -1832.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920112,
+   "new": true,
+   "replaces": [],
+   "lot": "1017/6",
+   "name": null,
+   "address": "about 259 West 45th Street (number partly cut off in the caption)",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -827.6,
+       -1805
+      ],
+      [
+       -827.7,
+       -1820.2
+      ],
+      [
+       -827.7,
+       -1833.6
+      ],
+      [
+       -822.4,
+       -1833.6
+      ],
+      [
+       -822.3,
+       -1805
+      ],
+      [
+       -827.6,
+       -1805
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920113,
+   "new": true,
+   "replaces": [
+    3496,
+    3497
+   ],
+   "lot": "1017/None",
+   "name": "Astor Theatre (closed)",
+   "address": "1537 Broadway, northwest corner of W 45th",
+   "built": "1906 (IBDB, search summary)",
+   "storeys": "Behind the billboard not countable; about 5 (described as a five-floor building, search summary)",
+   "confidence": "A",
+   "outlineFrom": "W 45th: the 19 house numbers 201 to 237 spread evenly over the known 128.8 m between Broadway and the Music Box",
+   "heightFrom": "five floors with the billboard: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22,
+     "ring": [
+      [
+       -659.9,
+       -1833.7
+      ],
+      [
+       -633.2,
+       -1833.7
+      ],
+      [
+       -633.2,
+       -1803.4
+      ],
+      [
+       -659.9,
+       -1803.4
+      ],
+      [
+       -659.9,
+       -1833.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920114,
+   "new": true,
+   "replaces": [
+    3496,
+    3497
+   ],
+   "lot": "1017/None",
+   "name": "Victoria Theatre (built as the Gaiety; later called Embassy 5)",
+   "address": "1547 Broadway, southwest corner of W 46th (also a W 46th front)",
+   "built": "1908-09 (IBDB, search summary)",
+   "storeys": "Behind the billboard not countable",
+   "confidence": "A",
+   "outlineFrom": "W 46th: placed by order between Broadway and the 46th Street Theatre; widths assumed",
+   "heightFrom": "five floors with the billboard: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22,
+     "ring": [
+      [
+       -675,
+       -1862.9
+      ],
+      [
+       -633.2,
+       -1862.9
+      ],
+      [
+       -633.2,
+       -1833.7
+      ],
+      [
+       -675,
+       -1833.7
+      ],
+      [
+       -675,
+       -1862.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920115,
+   "new": true,
+   "replaces": [
+    3495
+   ],
+   "lot": "1017/None",
+   "name": "Bijou Theatre",
+   "address": "209-215 West 45th Street (between the Astor and the Morosco)",
+   "built": "1917",
+   "storeys": "Theater front: entrance floor and one tall window floor under the parapet",
+   "confidence": "C",
+   "outlineFrom": "W 45th: the 19 house numbers 201 to 237 spread evenly over the known 128.8 m between Broadway and the Music Box",
+   "heightFrom": "as high as the Morosco beside it in an old photo; its height by eye",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -687.1,
+       -1833.7
+      ],
+      [
+       -659.9,
+       -1833.7
+      ],
+      [
+       -659.9,
+       -1803.4
+      ],
+      [
+       -687.1,
+       -1803.4
+      ],
+      [
+       -687.1,
+       -1833.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920116,
+   "new": true,
+   "replaces": [
+    3495
+   ],
+   "lot": "1017/None",
+   "name": "Morosco Theatre",
+   "address": "217-225 West 45th Street",
+   "built": "1917",
+   "storeys": "Theater front: entrance floor and one tall window floor under a deep cornice and parapet",
+   "confidence": "C",
+   "outlineFrom": "W 45th: the 19 house numbers 201 to 237 spread evenly over the known 128.8 m between Broadway and the Music Box",
+   "heightFrom": "by eye from old photos",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -721.1,
+       -1833.7
+      ],
+      [
+       -687.1,
+       -1833.7
+      ],
+      [
+       -687.1,
+       -1803.4
+      ],
+      [
+       -721.1,
+       -1803.4
+      ],
+      [
+       -721.1,
+       -1833.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920117,
+   "new": true,
+   "replaces": [
+    3495
+   ],
+   "lot": "1017/None",
+   "name": "Helen Hayes Theatre (old)",
+   "address": "210 West 46th Street",
+   "built": "1911",
+   "storeys": "No countable floors: windowless wall over the entrance floor, about as high as 4 to 5 stories",
+   "confidence": "C",
+   "outlineFrom": "W 46th: placed by order between Broadway and the 46th Street Theatre; widths assumed",
+   "heightFrom": "by eye against the five-story house beside it",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18,
+     "ring": [
+      [
+       -705,
+       -1862.9
+      ],
+      [
+       -675,
+       -1862.9
+      ],
+      [
+       -675,
+       -1833.7
+      ],
+      [
+       -705,
+       -1833.7
+      ],
+      [
+       -705,
+       -1862.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920118,
+   "new": true,
+   "replaces": [
+    3495
+   ],
+   "lot": "1017/None",
+   "name": null,
+   "address": "about 214-224 West 46th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "W 46th: placed by order between Broadway and the 46th Street Theatre; widths assumed",
+   "heightFrom": "five stories in the photo",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17,
+     "ring": [
+      [
+       -739.3,
+       -1862.9
+      ],
+      [
+       -705,
+       -1862.9
+      ],
+      [
+       -705,
+       -1833.7
+      ],
+      [
+       -739.3,
+       -1833.7
+      ],
+      [
+       -739.3,
+       -1862.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920119,
+   "new": true,
+   "replaces": [
+    3494
+   ],
+   "lot": "1017/None",
+   "name": "Hotel Piccadilly",
+   "address": "227 West 45th Street",
+   "built": "1928",
+   "storeys": "About 26 (from the caption of a 1950s view, seen as a search summary; not counted)",
+   "confidence": "D",
+   "outlineFrom": "W 45th: the 19 house numbers 201 to 237 spread evenly over the known 128.8 m between Broadway and the Music Box",
+   "heightFrom": "about 26 stories by an old caption x 3.1 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 82,
+     "ring": [
+      [
+       -761.9,
+       -1833.7
+      ],
+      [
+       -721.1,
+       -1833.7
+      ],
+      [
+       -721.1,
+       -1803.4
+      ],
+      [
+       -761.9,
+       -1803.4
+      ],
+      [
+       -761.9,
+       -1833.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "253-257 West 45th Street",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}
