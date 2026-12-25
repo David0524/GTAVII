@@ -9,7 +9,7 @@ import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { earclip } from '../mass';
 import { letters } from '../props';
-import { GARDEN_BLOCKS } from './gardenBlocks';
+import { GARDEN_BLOCKS, GARDEN_EXTENT } from './gardenBlocks';
 import { begin, paint, rnd } from './mercys';
 import { strokes, strokeWidth } from './strokes';
 import { Stagecraft } from '../stage';
@@ -44,16 +44,16 @@ const wash = (k: Kit, L: number, y0: number, y1: number, str: number) => { k.rgb
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, zi] = r[i], [xj, zj] = r[j]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
 const inDrum = (x: number, z: number) => Math.hypot(x - DRUM.x, z - DRUM.z) < DRUM.r;
 /** the highest neighbouring roof at a point (0: open ground) */
-export const over = (x: number, z: number, but?: P2[]) => Math.max(inDrum(x, z) ? DRUM.rim : 0, ...GARDEN_BLOCKS.map(([h, r]) => (r !== but && inRing(r, x, z) ? h : 0)));
+export const over = (x: number, z: number, but?: P2[]) => Math.max(inDrum(x, z) ? DRUM.rim : 0, ...GARDEN_BLOCKS.map(([h, r]) => (h > 2 && r !== but && inRing(r, x, z) ? h : 0)));
 
 /** past 260 m: thirty brown bays and their pale recesses, the street floor, the ring, the roof, the blocks as plain walls */
 function gardenFar(k: Kit, oy: number, t: FacadeTools) {
   farOnly(k, TAN); const N = 30, at = (i: number, r = DRUM.r): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; }, flat = (c: V3, a: number, b: number, y0: number, y1: number, d: number) => { k.col = c; k.grime = 0.95; k.wall(CONC, a, b, y0, y1, d); };
   for (let i = 0; i < N; i++) {
     const { fr, L } = t.frameFor(at(i), at(i + 1), oy); k.f = fr; k.resetState(); const q = k.w(L / 2, 0, 0.6), low = over(q[0], q[2]), a = at(i), b = at(i + 1);
-    farTri(k, [[DRUM.x, oy + DRUM.roof - 3, DRUM.z], [a[0], oy + DRUM.rim, a[1]], [b[0], oy + DRUM.rim, b[1]]]); flat(CAPST, -0.05, L + 0.05, 43, DRUM.rim, 0.7); if (low >= 41) continue;
+    farTri(k, [[DRUM.x, oy + DRUM.roof - 3, DRUM.z], [a[0], oy + DRUM.rim, a[1]], [b[0], oy + DRUM.rim, b[1]]]); flat(CAPST, -0.05, L + 0.05, 44.5, DRUM.rim, 0.7); if (low >= 41) continue;
     if (!low) { flat(SHADE, 0, L, FOOT, 5.2, 0); flat(TAN, 0, L, 5.2, 6.4, 0.05); } const y0 = low ? low - 0.3 : 6.4;
-    flat(TAN, 0, 1.3, y0, 41.2, 0); flat(BROWN, 1.3, L - 1.3, y0, 41.2, 0); flat(TAN, L - 1.3, L, y0, 41.2, 0); flat(JOINT, 0, L, 41.2, 43, 0);
+    flat(BROWN, 0, L, y0, 41.2, 0); flat(JOINT, 0, L, 41.2, 44.5, 0);
   }
   for (const [h, r] of GARDEN_BLOCKS) {
     r.forEach((a, i) => { const { fr, L } = t.frameFor(a, r[(i + 1) % r.length], oy); if (L < 0.05) return; k.f = fr; k.resetState(); const q = k.w(L / 2, 0, 0.35), low = over(q[0], q[2], r); if (low < h - 0.1) flat(h > TALL ? [0.07, 0.07, 0.068] : TAN, 0, L, low > 0 ? low - 0.3 : FOOT, h + 0.5, 0); });
@@ -90,7 +90,7 @@ function concourse(k: Kit, L: number, i: number, per: number, N: number, ends: [
 function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'distant' | 'flood') {
   if (part === 'distant') { gardenFar(k, oy, t); return; }
   begin(k, lod, t, 4187); const per = lod === 2 ? 1 : 2, N = 30 * per, at = (i: number, r = DRUM.r): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
-  const GAP = 1.3, DEEP = -1.1, Y0 = 6.4, Y1 = 41.2, UNDER = 43, ROW = (Y1 - Y0) / 9; // the recess is 2.6 m wide
+  const GAP = 0.75, DEEP = -0.7, Y0 = 6.4, Y1 = 41.2, UNDER = 44.5, ROW = (Y1 - Y0) / 9; // the recess is 1.5 m wide: slim, a little paler than the panels (photographs above)
   const lowAt = (i: number) => { const { fr, L } = t.frameFor(at((i + N) % N), at(((i + N) % N) + 1), oy), f = k.f; k.f = fr; const v = Math.min(...[0.3, 0.7].map((q) => { const p = k.w(L * q, 0, 0.6); return over(p[0], p[2]); })) > 0; k.f = f; return v; };
   for (let i = 0; i < N; i++) {
     const { fr, L } = t.frameFor(at(i), at(i + 1), oy); k.f = fr; const low = Math.min(...[0.3, 0.7].map((q) => { const p = k.w(L * q, 0, 0.6); return over(p[0], p[2]); })), foot = low > 0 ? low - 0.3 : FOOT;
@@ -119,10 +119,11 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'dist
       paint(RIB, 0.7); if (first) k.poly(CONC, [[GAP, y0, DEEP], [GAP, y0, 0], [GAP, Y1, 0], [GAP, Y1, DEEP]], [-1, 0, 0]); if (last) k.poly(CONC, [[L - GAP, y0, DEEP], [L - GAP, y0, 0], [L - GAP, Y1, 0], [L - GAP, Y1, DEEP]].reverse() as V3[], [1, 0, 0]);
       k.poly(CONC, [[s0, Y1, DEEP], [s0, Y1, 0], [s1, Y1, 0], [s1, Y1, DEEP]], [0, 1, 0]);
       // the recessed strips either side, paler, jointed every two meters
-      for (const [a, b] of [...(first ? [[-0.1, GAP]] : []), ...(last ? [[L - GAP, L + 0.1]] : [])]) { paint(TAN, 0.88); k.wall(CONC, a, b, y0, Y1, DEEP, [0.75, 0.75, 0.9, 0.9]); if (lod < 2) { paint(JOINT, 1); for (let y = Y0 + 2; y < Y1; y += 2) if (y > y0) k.wall(CONC, a, b, y - 0.02, y + 0.02, DEEP + 0.008); k.rgb = [0.55, b - a, rnd()]; k.uvMap = (s, y) => [(s - a) / (b - a), (Y1 - y) / 16]; k.wall('streak', a, b, Math.max(y0, Y1 - 16), Y1, DEEP + 0.012); k.rgb = null; k.uvMap = null; } }
+      for (const [a, b] of [...(first ? [[-0.1, GAP]] : []), ...(last ? [[L - GAP, L + 0.1]] : [])]) { paint([0.31, 0.25, 0.175], 0.92); k.wall(CONC, a, b, y0, Y1, DEEP, [0.75, 0.75, 0.9, 0.9]); if (lod < 2) { paint(JOINT, 1); for (let y = Y0 + 2; y < Y1; y += 2) if (y > y0) k.wall(CONC, a, b, y - 0.02, y + 0.02, DEEP + 0.008); k.rgb = [0.55, b - a, rnd()]; k.uvMap = (s, y) => [(s - a) / (b - a), (Y1 - y) / 16]; k.wall('streak', a, b, Math.max(y0, Y1 - 16), Y1, DEEP + 0.012); k.rgb = null; k.uvMap = null; } }
     }
     // the dark gap under the ring
     paint(SHADE, 0.45); k.wall(CONC, -0.1, L + 0.1, Math.max(Y1, y0), UNDER, DEEP);
+    if (lod < 2) { const u = (M / 3); for (let q = 0; q < 3; q++) { const s = (q + 0.5) * u - b0; if (s < 0 || s >= L) continue; paint(CAPST, 0.95); k.box(CONC, s - 0.28, s + 0.28, Y1, UNDER, DEEP, 0.35, ['back', 'top'], 1, 0.7); } } // the ring stands on short pale posts
     // the ring at the top, and the roof hung below it on cables
     paint(CAPST, 0.98); k.box(CONC, -0.045, L + 0.045, UNDER, DRUM.rim, DEEP, 0.75, ['back', 'left', 'right'], 1, 0.55);
     const p = at(i, DRUM.r - 0.6), q = at(i + 1, DRUM.r - 0.6), g = t.frameFor(q, p, oy); k.f = g.fr; paint(SHADE, 0.8); k.wall(CONC, 0, g.L, DRUM.roof, DRUM.rim, 0);
@@ -132,10 +133,11 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'dist
   for (const [h, r] of GARDEN_BLOCKS) {
     r.forEach((a, i) => {
       const b = r[(i + 1) % r.length], { fr, L } = t.frameFor(a, b, oy); if (L < 0.05) return; k.f = fr; const p = k.w(L / 2, 0, 0.35), low = over(p[0], p[2], r); if (low >= h - 0.1) return;
-      if (h > TALL) { const y0 = low > 0 ? low - 0.3 : 4.6; if (!low) { paint(SHADE, 0.85); k.wall(CONC, 0, L, FOOT, y0, 0, [0.6, 0.6, 0.95, 0.95]); } glassGrid(k, t, L, y0, h - 0.9, lod, [false, true, false, false, true, false, true, false, false]); paint([0.16, 0.14, 0.115], 1); k.box(CONC, 0, L, h - 0.9, h + 0.5, -0.3, 0.2, ['back', 'left', 'right'], 1, 0.6); return; }
+      if (h > TALL) { const y0 = low > 0 ? low - 0.3 : 5.2; if (!low) { paint(NIGHT, 0.9); k.wall('sash', 0, L, FOOT, y0, 0); if (lod < 2) { paint(BAR, 1); for (let s = 0; s <= L; s += L / Math.max(1, Math.round(L / 2.4))) k.wall(CONC, Math.max(0, s - 0.06), Math.min(L, s + 0.06), FOOT, 4.7, 0.02); } paint(CAPST, 0.95); k.box(CONC, -0.02, L + 0.02, 4.7, 5.2, 0, 1.1, ['back'], 1, 0.4); } glassGrid(k, t, L, y0, h - 0.9, lod, [false, true, false, false, true, false, true, false, false]); paint([0.16, 0.14, 0.115], 1); k.box(CONC, 0, L, h - 0.9, h + 0.15, -0.3, 0.16, ['back', 'left', 'right'], 1, 0.6); return; }
+      if (h < 2) { paint(TAN, 0.85); k.wall('stone', 0, L, FOOT, h, 0, [0.6, 0.6, 1, 1]); paint(CAPST, 0.95); k.box('stone', 0, L, h - 0.02, h + 0.16, -0.5, 0.08, ['bottom'], 1, 0.6); return; } // the plaza's edge over Eighth Avenue: a pebbled concrete wall
       const foot = low > 0 ? low - 0.3 : FOOT; panels(k, L, foot, h, [4.6, 12.4, 20.4, 28.4], 7.4, lod); if (lod < 2 && L > 1) wash(k, L, Math.max(foot, h - 1.6 - 6 - rnd() * 8), h - 1.6, 0.45 + rnd() * 0.45);
       if (lod < 2) { const n = Math.max(1, Math.round(L / 7.4)); for (let q = 0; q < (L < 6 ? 1 : n + 1); q++) { const c = Math.min(L - 0.32, Math.max(0.32, (q * L) / n)); if (L < 1.5) break; paint(TAN, 1.08); k.box(CONC, c - 0.3, c + 0.3, Math.max(foot, low ? foot : 4.6), h - 1.6, 0, 0.3, ['back', 'top', 'bottom'], 1, 0.75); } }
-      paint(TAN, 0.98); k.box(CONC, 0, L, h - (h > 10 ? 1.6 : 0.8), h + 0.5, -0.3, 0.42, ['back', 'left', 'right'], 1, 0.55);
+      paint(TAN, 0.98); k.box(CONC, 0, L, h - 1.6, h + 0.5, -0.3, 0.42, ['back', 'left', 'right'], 1, 0.55);
     });
     k.grime = 0.3; for (const tr of earclip(r)) k.worldPoly(CONC, tr.map((i) => r[i]).map(([x, z]) => [x, oy + h, z] as V3), [0, 1, 0]);
   }
@@ -143,7 +145,25 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'dist
   const text = 'MADISON SQUARE GARDEN', step = 1.95 / DRUM.r;
   for (const mid of [-Math.PI / 2, Math.PI / 2]) [...text].forEach((ch, i) => { if (ch === ' ') return; const a = mid - (i - (text.length - 1) / 2) * step, w = step / 2, e = (q: number): P2 => [DRUM.x + Math.cos(q) * (DRUM.r + 0.8), DRUM.z + Math.sin(q) * (DRUM.r + 0.8)], { fr, L } = t.frameFor(e(a + w), e(a - w), oy); k.f = fr; paint([0.72, 0.7, 0.64], 1); letters(k, 'globe', ch, L / 2, 43.1, 0, 2.1, 0.16, lod === 0 ? 1 : 2); });
   for (const mid of [-Math.PI / 2, Math.PI / 2]) marquee(k, oy, lod, t, mid);
+  plaza(k, oy, lod, t);
   paint(null, 1);
+}
+/** what stands on the bare paving: the house behind Penn Station's doors on Eighth; from the city's photographs of 1983 to 1988 square lanterns on dark posts and a round metal vent
+ *  4 m high near W 31st; benches, a hot dog wagon and a line behind rope at the box office side are ours: GUESS */
+function plaza(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
+  { const q = t.frameFor([-863.07 - 0.1127 * 4.6, -727.06 - 0.9936 * 4.6], [-863.07 + 0.1127 * 4.6, -727.06 + 0.9936 * 4.6], 0); k.f = q.fr; k.resetState(); paint(TAN, 0.9); k.box('stone', 0, q.L, -4.5, 2.35, -5.5, -0.31, ['bottom'], 1, 0.6); paint(CAPST, 0.95); k.box('stone', -0.1, q.L + 0.1, 2.35, 2.6, -5.6, -0.2, ['bottom'], 1, 0.6); }
+  if (lod === 2) return; const stand = (x: number, z: number, yaw: number, f: () => void) => { const g = t.groundAt(x, z), c = Math.cos(yaw), s = Math.sin(yaw); k.f = { ox: x, oy: (g === null ? oy : g + 0.15), oz: z, tx: c, tz: s, nx: -s, nz: c }; k.resetState(); f(); };
+  const POST: V3 = [0.045, 0.043, 0.04];
+  for (const [x, z] of [[-846, -684], [-856, -700], [-858, -786], [-848, -802], [-812, -675.5], [-770, -675.5], [-812, -813], [-770, -813]] as P2[]) stand(x, z, 0.4, () => {
+    paint(POST, 1); k.box('roofkit', -0.07, 0.07, 0, 3.5, -0.07, 0.07, ['bottom'], 1, 0.8); k.box('roofkit', -0.3, 0.3, 4.02, 4.14, -0.3, 0.3, [], 1, 0.7); k.box('roofkit', -0.26, 0.26, 3.45, 3.52, -0.26, 0.26, [], 1, 0.7); paint([1, 0.88, 0.66], 1); k.box('globe', -0.22, 0.22, 3.52, 4.02, -0.22, 0.22, ['top', 'bottom']); });
+  stand(-859, -692.5, 0, () => { paint([0.17, 0.165, 0.155], 0.9); k.lathe('roofkit', [0, -0.2, 0], [0, 1, 0], [[1.55, 0], [1.55, 4.0], [1.45, 4.1], [0, 4.1]], lod ? 14 : 26, [false, false]); paint([0.07, 0.068, 0.065], 1); for (const y of [1.3, 2.6, 3.75]) k.lathe('roofkit', [0, y, 0], [0, 1, 0], [[1.56, 0], [1.575, 0.03], [1.56, 0.06]], lod ? 14 : 26, [false, false]); });
+  for (const [x, z, w] of [[-838, -678.5, 0.1], [-830, -677.5, 0.05], [-838, -809, 0.1], [-829, -811, 0]] as [number, number, number][]) stand(x, z, w, () => { paint([0.34, 0.315, 0.27], 0.9); for (const q of [-0.85, 0.85]) k.box('stone', q - 0.14, q + 0.14, 0, 0.4, -0.2, 0.2, ['bottom', 'top']); paint([0.2, 0.125, 0.07], 1); for (const d of [-0.18, 0, 0.18]) k.box('sash', -1.15, 1.15, 0.4, 0.46, d - 0.075, d + 0.075, []); });
+  // the wagon: a steel box on two wheels, its striped umbrella, a lid open on the rolls
+  for (const [x, z, w] of [[-822, -811.5, 0.2], [-851, -696, 1.9]] as [number, number, number][]) stand(x, z, w, () => {
+    paint([0.42, 0.42, 0.4], 0.9); k.box('roofkit', -0.75, 0.75, 0.42, 1.05, -0.38, 0.38, [], 1, 0.6); paint([0.5, 0.06, 0.04], 1); k.box('roofkit', -0.7, 0.7, 0.55, 0.92, 0.38, 0.392, ['back']); paint([0.62, 0.58, 0.46], 1); letters(k, 'roofkit', 'HOT DOGS', 0, 0.64, 0.396, 0.2, 0.004, 2, 0.12);
+    paint(POST, 1); for (const q of [-0.5, 0.5]) k.lathe('roofkit', [q, 0.3, 0.3], [0, 0, 1], [[0.3, 0], [0.3, 0.05], [0, 0.05]], 12, [false, false]); k.bar('roofkit', [0.3, 1.05, 0], [0.3, 2.35, 0], 0.04);
+    const N = 8; for (let i = 0; i < N; i++) { const a = (i * 2 * Math.PI) / N, b = ((i + 1) * 2 * Math.PI) / N, R = 1.05; paint(i % 2 ? [0.55, 0.36, 0.04] : [0.09, 0.14, 0.33], 1); const A: V3 = [0.3 + R * Math.cos(a), 2.05, R * Math.sin(a)], B: V3 = [0.3 + R * Math.cos(b), 2.05, R * Math.sin(b)], C: V3 = [0.3, 2.42, 0]; k.poly('roofkit', [C, B, A], [0, 1, 0]); k.poly('roofkit', [A, B, C], [0, -1, 0], 0.5); } });
+  k.resetState();
 }
 /** the way in from 33rd and from 31st: a letterboard over the doors with narrative's bill, bulbs under it, the box office, the week's fight cards */
 const BILLS: [string, string, V3][] = [['OKORO', 'ORTIZ', [0.62, 0.12, 0.07]], ['MALLORY', 'DEMPSTER', [0.1, 0.16, 0.36]], ['OKORO', 'MALLORY', [0.5, 0.33, 0.05]], ['ORTIZ', 'DEMPSTER', [0.08, 0.27, 0.15]]];
@@ -185,7 +205,7 @@ function gardenShadow(k: Kit, oy: number, t: FacadeTools) {
   for (let i = 0; i < N; i++) { const f = t.frameFor(at(i, DRUM.r - 1.4), at(i + 1, DRUM.r - 1.4), oy); k.f = f.fr; k.wall('shadow', 0, f.L, FOOT, DRUM.rim - 0.1); const p = at(i, DRUM.r - 1.4), q = at(i + 1, DRUM.r - 1.4); k.worldPoly('shadow', [[DRUM.x, oy + DRUM.roof - 3.1, DRUM.z], [p[0], oy + DRUM.roof - 0.1, p[1]], [q[0], oy + DRUM.roof - 0.1, q[1]]], [0, 1, 0]); }
   for (const [h, r] of GARDEN_BLOCKS) { r.forEach((a, i) => { const f = t.frameFor(a, r[(i + 1) % r.length], oy); if (f.L < 0.05) return; k.f = f.fr; const p = k.w(f.L / 2, 0, 0.35); if (over(p[0], p[2], r) >= h - 0.1) return; k.wall('shadow', 0, f.L, FOOT, h + 0.4, -0.12); }); for (const tr of earclip(r)) k.worldPoly('shadow', tr.map((i) => r[i]).map(([x, z]) => [x, oy + h - 0.06, z] as V3), [0, 1, 0]); }
 }
-const all: P2[] = [...GARDEN_BLOCKS.flatMap(([, r]) => r), [DRUM.x - DRUM.r, DRUM.z], [DRUM.x + DRUM.r, DRUM.z], [DRUM.x, DRUM.z - DRUM.r], [DRUM.x, DRUM.z + DRUM.r]];
+const all: P2[] = [...GARDEN_BLOCKS.flatMap(([, r]) => r), ...GARDEN_EXTENT, [DRUM.x - DRUM.r, DRUM.z], [DRUM.x + DRUM.r, DRUM.z], [DRUM.x, DRUM.z - DRUM.r], [DRUM.x, DRUM.z + DRUM.r]];
 export const GARDEN: BuildingSpec = {
   id: 'garden', name: 'Madison Square Garden', address: '4 Pennsylvania Plaza', gameId: 4187, bbox: [Math.min(...all.map((p) => p[0])), Math.max(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1])), Math.max(...all.map((p) => p[1]))],
   ownSigns: true, floors: [{ kind: 'single', h: 42 }], cornice: { h: 0, proj: 0 }, roofH: DRUM.rim, reveal: 0, faces: [], seat: all.slice(-4), ownFar: true, build: garden, proxy: gardenShadow,
