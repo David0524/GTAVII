@@ -5,7 +5,7 @@ Looked at on December 25, 2026, in color tax photographs of about 1983-88, on ov
 
 **Sure / likely / open** as in the other two pages. "Sure, paint" = plainly seen, but it is paint of the 1980s. "Sure for the 1980s" = a covering or sign front that may be later than 1974. "Drawn" is from research 1's table; the running game was not looked at.
 
-**Most worth changing** (sure, and drawn otherwise; bold in the tables): 571-581 Eighth Avenue (2180) tan brick, not brown; 557 Eighth Avenue / 300 West 38th Street (1443) yellow-tan brick, not red; 523-529 Eighth Avenue (4089) tan-yellow brick, not red; 509-519 Eighth Avenue (634) yellow-tan brick, not dark; 501-507 Eighth Avenue (704) cream-tan brick, not red; 407 Eighth Avenue (979) pale gray painted, not red; 362-366 Eighth Avenue (3401) white painted, not red; 520-526 Seventh Avenue (2110) gray-cream stone, not brown; 474-476 Seventh Avenue (3828) smooth cream-gray stone, not red; 875 Sixth Avenue (5155) tan brick, not red; 103 West 28th Street (584) orange-brown brick, not pale; 114 West 28th Street (288) white painted, not red.
+**Most worth changing** (sure, and drawn otherwise; bold in the tables): 571-581 Eighth Avenue (2180) tan brick, not brown; 557 Eighth Avenue / 300 West 38th Street (1443) yellow-tan brick, not red; 523-529 Eighth Avenue (4089) tan-yellow brick, not red; 509-519 Eighth Avenue (634) yellow-tan brick, not dark; 501-507 Eighth Avenue (704) cream-tan brick, not red; 407 Eighth Avenue (979) pale gray painted, not red; 362-366 Eighth Avenue (3401) white painted, not red; 520-526 Seventh Avenue (2110) gray-cream stone, not brown; 498 Seventh Avenue (1896) BROWN-RED BRICK (record 786, not pale; 474-476 Seventh Avenue (3828) smooth cream-gray stone, not red; 371-377 Seventh Avenue (2525) tan brick with a pinkish cast (present-day photograph), not red; 875 Sixth Avenue (5155) tan brick, not red; 103 West 28th Street (584) orange-brown brick, not pale; 114 West 28th Street (288) white painted, not red.
 
 **State, read from the owners' code on December 25, 2026, 19:40 (not from pictures):** done: 2180, 1443, 704, 2110, 3828, 634 (exteriors 5), 584, 288 (exteriors 3), 979 (exteriors 2). Asked, not readable from the code: 4089 (exteriors 5), 3401 and 5155 (exteriors 3).
 
@@ -38,7 +38,7 @@ On the way in missions 3, 6, 7, 8, 9, 10, 11. North to south, or east to west in
 | 393 Eighth Avenue | 1574 | gray-tan upright panels, white band | sure for the 1980s | red |
 | 390 Eighth Avenue | 1745 | no house: car park, blue hut, white side wall | sure for the 1980s | - |
 | 391 Eighth Avenue | 2887 | brown vertical boards | sure for the 1980s | red |
-| 383-385 Eighth Avenue, corner of W 29th | 2666 | red-brown brick, pale lintels | sure | red |
+| 383-385 Eighth Avenue, corner of W 29th | 2666 | Eighth: gray-tan paint; W 29th: red-brown brick | sure, paint | red |
 | 382 Eighth Avenue, corner of W 29th | 3133 | orange-brown brick, dark trim, white ground floor | sure | red |
 | 378 Eighth Avenue, corner of W 29th | 2646 | red-brown smooth side wall, brick front red-brown | sure, paint | red |
 | 374 Eighth Avenue | 2968 | gray-tan brick, patched | sure | tan |
@@ -72,9 +72,9 @@ On the way in missions 3, 4, 5, 9. North to south, or east to west in the side s
 | 515 Seventh Avenue, corner of W 38th | 2264 | dark gray metal, black glass | sure for the 1980s | red |
 | 501-511 Seventh Avenue, corner of W 37th | 2185 | brown brick, one pale blank strip on the corner | likely | brown |
 | 512 Seventh Avenue, corner of W 38th | 5010 | no photograph found | open | brown |
-| 498 Seventh Avenue, corner of W 37th, through from W 36th | 1896 | gray stone in shade | likely | pale |
+| **498 Seventh Avenue, corner of W 37th, through from W 36th** | 1896 | BROWN-RED BRICK (record 786, A); looks gray in shade in the 1980s picture | sure | pale |
 | 491-495 Seventh Avenue, corner of W 37th | 2764 | gray-tan stone and brick | sure | - |
-| 488 Seventh Avenue, corner of W 36th | 1486 | pale cream, bleached by sun | sure | tan |
+| 488 Seventh Avenue, corner of W 36th | 1486 | RED BRICK with pale limestone base, corner stones and bands (record 786, A); the 1980s picture is bleached by sun | sure | tan |
 | 480 Seventh Avenue, corner of W 36th | 3931 | orange-tan brick, wide dark windows | sure | red |
 | 469-479 Seventh Avenue, corner of W 36th | 276 | dark gray-brown brick, pale base | likely | brown |
 | 478 Seventh Avenue | 3837 | yellow blank panel | sure for the 1980s | - |
@@ -88,7 +88,7 @@ On the way in missions 3, 4, 5, 9. North to south, or east to west in the side s
 | 442-444 Seventh Avenue, corner of W 34th | 2134 | tan-gray brick, white stone base | sure | - |
 | 380 Seventh Avenue | 474 | no photograph found | open | - |
 | 370 Seventh Avenue, the whole avenue front from W 30th to W 31st | 3853 | orange-tan brick, dark in shade | sure | red |
-| 371-377 Seventh Avenue, corner of W 31st | 2525 | gray-brown brick in shade | likely | red |
+| **371-377 Seventh Avenue, corner of W 31st** | 2525 | tan brick with a pinkish cast (present-day photograph), pale base | sure | red |
 | 367 Seventh Avenue | 2070 | brown brick | likely | brown |
 | 352 Seventh Avenue | 2672 | brown brick, against the light | likely | - |
 | 355-359 Seventh Avenue, corner of W 30th | 3538, 3531 | white stone or terracotta frame | sure | pale |
@@ -172,11 +172,11 @@ On the way in missions 7, 10. North to south, or east to west in the side street
 |---|---|---|---|---|
 | 115 West 31st Street | 1789 | no photograph found | open | - |
 | 114 West 32nd Street | 2182 | gray-tan brick, pale worn side wall | sure | - |
-| 119-123 West 31st Street, running through to 116 West 32nd Street | 5354 | gray-brown brick, pale base | likely | - |
+| 119-123 West 31st Street, running through to 116 West 32nd Street | 5354 | red-brown brick (present-day photograph), pale base | sure | - |
 | 120-122 West 31st Street | 1000 | gray-white stone or paint | sure | pale |
 | 128-136 West 31st Street, running through to 127-133 West 30th | 2821 | pale gray-tan | likely | - |
 | 140 West 31st Street | 808 | gray-tan concrete or stone frame | sure | - |
-| 143 West 31st Street | 500 | brown brick, pale stone bay | sure | brown |
+| 143 West 31st Street | 500 | tan-gray to brown brick (present-day photograph tan-gray), pale stone bay | sure | brown |
 | 204-212 West 31st Street | 3816 | no photograph found | open | - |
 | 252 West 31st Street | 679 | gray-brown brick, black cornice | likely | pale |
 
@@ -192,7 +192,7 @@ On the way in mission 10. North to south, or east to west in the side streets.
 | 110 West 28th Street | 211 | brown-gray brick | likely | - |
 | 105 West 28th Street | 363 | gray-brown brick, pale stripes, gray-green metal | sure | - |
 | 112 West 28th Street | 3810 | rough gray-brown stone facing | likely | - |
-| 107-113 West 28th Street | 3486, 5122 | dark brown brick, green metal between the windows | likely | brown |
+| 107-113 West 28th Street | 3486, 5122 | dark red brick, light stone bands, green metal between the windows | sure | brown |
 | **114 West 28th Street** | 288 | white painted, black cornice | sure, paint | red |
 | 115 West 28th Street | 1619 | dark brown brick | likely | brown |
 | 117 West 28th Street | 5123 | white low front | sure for the 1980s | - |

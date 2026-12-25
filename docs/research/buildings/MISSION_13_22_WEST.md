@@ -5,13 +5,13 @@ Looked at on December 25, 2026, in color tax photographs of about 1983-88, on ov
 
 **Most worth changing** (sure, drawn otherwise): 305 Ninth Avenue (2015) dark red-brown brick, not pale; 305 West 29th Street (1846) orange-red brick, not pale; 480-482 Ninth Avenue / 356.5-358 West 37th Street (8) buff brick, not red; 240 West 38th Street (1282) orange-tan brick between two pale lofts, not red.
 
-**For the ice house and the fur drop:** Ninth Avenue here is a row of small brick houses of four and five floors with fire escapes, white cloth awnings over fruit and fish stands, boards hung on the fire escapes. This market is known for the 1970s too (see record 761 and 737); the names on the boards are of the 1980s.
+**For the ice house and the fur drop:** Ninth Avenue here is a row of small brick houses of four and five floors with fire escapes, white cloth awnings over fruit and fish stands, boards hung on the fire escapes. The names on the boards are of the 1980s; what was really sold in 1974 is in the last table.
 
 ## Kafeneio, W 29th by Eighth (M14)
 
 | m | House | Game | Wall | How sure | Drawn |
 |---|---|---|---|---|---|
-| 5 | 383-385 Eighth Avenue, corner of W 29th | 2666 | red-brown brick, pale lintels | sure | red |
+| 5 | 383-385 Eighth Avenue, corner of W 29th | 2666 | Eighth: gray-tan paint; W 29th: red-brown brick | sure, paint | red |
 | 8 | 387 Eighth Avenue | 2774 | orange-red brick, dark cornice and fire escape | sure | red |
 | 13 | 389 Eighth Avenue | 1691 | orange-red brick, dark cornice and fire escape | sure | red |
 | 20 | 391 Eighth Avenue | 2887 | brown vertical boards | sure for the 1980s | red |
@@ -117,8 +117,8 @@ Looked at on December 25, 2026, in color tax photographs of about 1983-88, on ov
 |---|---|---|---|---|---|
 | 4 | 481-489 Seventh Avenue, corner of W 36th | 309 | gray in shade; brick shaft, stone base | open | - |
 | 21 | 469-479 Seventh Avenue, corner of W 36th | 276 | dark gray-brown brick, pale base | likely | brown |
-| 26 | 488 Seventh Avenue, corner of W 36th | 1486 | pale cream, bleached by sun | sure | tan |
-| 26 | 498 Seventh Avenue, corner of W 37th, through from W 36th | 1896 | gray stone in shade | likely | pale |
+| 26 | 488 Seventh Avenue, corner of W 36th | 1486 | RED BRICK with pale limestone base, corner stones and bands (record 786, A); the 1980s picture is bleached by sun | sure | tan |
+| 26 | 498 Seventh Avenue, corner of W 37th, through from W 36th | 1896 | BROWN-RED BRICK (record 786, A); looks gray in shade in the 1980s picture | sure | pale |
 | 28 | 491-495 Seventh Avenue, corner of W 37th | 2764 | gray-tan stone and brick | sure | - |
 | 34 | 470-472 Seventh Avenue | 2112 | cream-gray stone piers | sure | pale |
 | 34 | 480 Seventh Avenue, corner of W 36th | 3931 | orange-tan brick, wide dark windows | sure | red |
@@ -151,3 +151,26 @@ Looked at on December 25, 2026, in color tax photographs of about 1983-88, on ov
 | 40 | 5 Bryant Park | 4603 | gray-white metal and stone bands, dark glass | sure | - |
 | 51 | 115-119 West 40th Street, through to W 41st | 1709 | pale gray-tan piers | sure | pale |
 | 74 | 1434-1444 Broadway, at W 40th | 518 | dark gray-brown brick, pale stone base with giant pilasters | sure | tan |
+
+## Shops of 1974 along Ninth Avenue, W 37th to W 41st
+
+For M15 and M18. From [SHOPS_1974.md](SHOPS_1974.md), sources there (the National Register form of the market district).
+
+| House | Shop | Years | How sure |
+|---|---|---|---|
+| 476 Ninth Avenue | Italian wholesale and retail bakery | leased from 1937; listed as long-standing 1976 | likely |
+| 484 Ninth Avenue | Italian fresh cheese shop (latticini) | 1940 to 1990 (seen 1977) | firm |
+| 486 Ninth Avenue | coffee and tea merchant | there in 1971 and in a list of about 1976 | likely |
+| 488 Ninth Avenue | Italian grocery, cheese and salami, hero sandwiches | 1893 to 2011 | firm |
+| 500 Ninth Avenue | Italian pork butcher and sausage shop | 1932 to today | firm |
+| 522 Ninth Avenue | bakery | 1961 to 1988 | firm |
+| 523 Ninth Avenue | fruit and vegetable market | late 1950s to late 1980s | firm |
+| 527 Ninth Avenue | fish market | 1936 to late 1990s | firm |
+| 529 Ninth Avenue | Greek grocery with butcher counter | late 1940s to 1998 | firm |
+| 531 Ninth Avenue | fruit store | 1940 to late 1980s | firm |
+| 533 Ninth Avenue | butcher shop (Filipino trade) | 1946 to late 1980s | firm |
+| 541 Ninth Avenue | fish market | 1940 to today | firm |
+| 541-547 Ninth Avenue (sidewalk) | outdoor fruit and vegetable stand | 1938 to 1995 | firm |
+| 543 Ninth Avenue | butcher shop | 1940 to 1978 | firm |
+| 545 Ninth Avenue | Italian bakery | 1950 to 2003 | firm |
+| 547 Ninth Avenue | plain fruit market | 1950s to 1987 | firm |
