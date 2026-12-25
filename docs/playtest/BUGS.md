@@ -5,7 +5,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 
 | # | What a player meets | Seen | Owner | State |
 |---|---|---|---|---|
-| B25 | **The help cards eat the player's keys.** E at the Corwin's elevator does nothing, so Mission 2 stops in the lobby; crouch is dead, reload and cover by the code | set 7 with integration: elevator 0 rides in 5 presses, crouch 0/1 | UI, gameplay | patched `5a5da97fa`, seen fixed (elevator 2/2, crouch 1/1) |
+| B25 | **The help cards eat the player's keys.** E at the Corwin's elevator does nothing, so Mission 2 stops in the lobby; crouch is dead, reload and cover by the code | set 7 with integration: elevator 0 rides in 5 presses, crouch 0/1 | UI, gameplay | patched `5a5da97fa`; set 8 has its own fix, seen working: elevator 3/3, crouch 1/1 |
 | B00 | **Quit during Mission 1, press Continue, and the story is over.** No objective, no Mayhew, no marker; nothing brings it back | 2/2: engine `654e2fa9` + UI patches, and integration `639c6cc7` | engine + gameplay | patched; the broken save itself was opened in the patched build and the mission came back |
 | B17 | **On keyboard, mouse or pad nobody can ever hold a gun**, and no bandage can be used on any device. The wheel shows the gun as "Drawn"; he keeps bare hands | gun 2/2; bandage: Pockets has no button for it | engine, UI, gameplay | patched `e52cb57a`; shots fired in play on keyboard and mouse (WebGL2 and WebGPU) and on a simulated pad (WebGL2); gauze used |
 | B21 | **Die far from a hospital and you wake inside the sidewalk, sometimes for good.** The view is from under the street; he is falling on the spot, and W and Space do nothing. Only a reload gets him out | unpatched: sank 4/5 wakes after dying at the Corwin, 860 m away; stuck for good 2/5 | engine | patched `98796cbf`; seen fixed 3/3, he walks off |
@@ -15,6 +15,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B10 | **Die or get arrested and wake in the road, or outside the city.** Both hospitals and the Gramercy station house are bad points; the hospital nearest to the start is 87 m outside the playable area | car hit 3/4 loads at the west hospital; the east one from map data | engine, gameplay | patched `7577a1cb`, test; seen fixed: he woke on the sidewalk after every death since |
 | B11 | **Continue indoors puts you inside the floor or through it** | 4/5 loads wrong (1 fell through) | engine | patched `7577a1cb`, right 4/4 |
 | B13 | **Get arrested in a mission and there is no Retry.** The mission fails; the way out offers only "Carry on". Mission 1 then starts again only the next evening at 8:15 PM, about 43 real minutes away, and nothing says so | 1/1, and certain from the code | UI | patched `291e5abb`, seen fixed: arrest, bail, Retry, back on the walk with Mayhew |
+| B26 | **The police never come.** Wanted at "Searching", described on the radio down to his slacks, standing on the spot: nobody arrests him. The case is dropped after about an hour on the clock | set 8 `1aebe37ae`: 3 places, about 65, 55 and 35 clock minutes; spotted twice for 3 s and "lost" while he stood still; a beat cop 1 m away saw him hit a man and walked on; in the Corwin lobby 0 police cars in the loaded streets and the nearest cop 165 m off. Two arrests on older builds that morning | gameplay, sim | open |
 | B14 | **11 of the 21 working shops have their door in the middle of a crossing**, 9 to 10 m from the kerb; 8 have no counter indoors either; no shop serves during a mission | door list and street map; stood at two: Krause Hardware and the Penny Lantern, no prompt at either (a mission or a side job was on) | engine, interiors | reported |
 | B15 | On a second visit to a shop, Enter walks you out: the focus stays on Leave from last time while the first item looks chosen. With the mouse buying works | 2/2 repeat visits | UI | patched `2f2ed1fc`, not yet seen fixed (first retest spoiled by the mouse resting on Leave) |
 | B16 | **A quick tap of Tab, the weapon wheel, opens the map**, and after a longer hold the mouse no longer turns the view until you click | short taps 2/2, long hold: map 0/1, mouse left free 1/1 | UI, engine (input) | patched `833418cf`, seen fixed: 5 taps from 0.15 to 1.2 s, never the map, the mouse still turns the view |
@@ -22,7 +23,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | weather `5b12e1c91` plays the real summer of 1974; not yet seen in play |
 | B22 | **The camera leaves the room he is in, and stands inside newsstands.** Shop windows and the 77 sidewalk newsstands had no colliders; he could walk through a newsstand too | same spot in an office lobby: outside in 6/6 looks; rays through both Flatiron newsstands hit nothing | engine (camera), interiors | patched, one commit on integration + set 5; lobby 0/6, candy store 0/6, newsstand 0/24 and solid from four sides |
 | B23 | **The cigar store by the start cannot be entered.** The door opens, then he stops on the threshold: the building's own wall mesh stands about 0.6 m behind the door | newest integration `ced196e9` + set 5: 3 visits, 0 got in; the other 8 street doors loaded there are clear. The older build let him in | exteriors, interiors | fixed by interiors `df272c33e`, seen: he walks in, the camera with him (1/1) |
-| B24 | **Muggers do not fight.** "Break up the mugging": both back away at his walking pace; when he runs and hits one, that man flees and gives up, the other drifts 90 m off still switching between charge and retreat, and the job never ends | 1 encounter, 200 s, no blow thrown at him (health 69 all through); 3 frames a second here, so try it on a real machine | gameplay | open, new with set 5's fights |
+| B24 | **Muggers do not fight.** "Break up the mugging": both back away at his walking pace; when he runs and hits one, that man flees and gives up, the other drifts 90 m off still switching between charge and retreat, and the job never ends | 1 encounter, 200 s, no blow thrown at him (health 69 all through); 3 frames a second here, so try it on a real machine | gameplay | open, new with set 5's fights; set 8 says fixed, the mugging not met again yet |
 | B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again. On `0399aa33` (integration + set 5) hailing works: prompt at the curb, the cab stops beside him, a list of places with fares and a map, he arrives and pays (1/1). On `a296b44a5` (set 7, sim `4917aca63`): the phoned cab comes, called at 2:27, close by at 2:40; it stood 6 m off until he stepped out of the road, then "Your cab is at the curb", 8 m away with no marker (1/1). The subway from 42nd to 34th works (1/1) |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
 | B02 | An Xbox pad gets PlayStation symbols (✕ ○ OPTIONS, L1/R1) | 1/1 run, and certain from the code | engine (input) | patched, seen fixed |
@@ -36,6 +37,8 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | Fight | Build | First hit | Passive player lasts | Clean hits a man takes |
 |---|---|---|---|---|
 | Mission 2, two movers, 11th floor | `a296b44a5` | about 2.5 s after the picture is back; wind-up 0.5 to 0.9 s | 4.4 s after the first hit, three hits (20, 14, 26), but he began with 60 health; not yet measured with 100 | 3 each (19 to 26 a hit); one gave up, one ran; won with 60 of 100 left. One attacker at a time: yes |
+| Mission 2 again, full health | set 8 `1aebe37ae` | 2.5 s after the picture is back; wind-up 0.6 to 0.9 s | **8.6 s after the first hit, 11.1 s after the picture is back**: 20, 20, 14, 20, 27. Within the rule. From 60 health: 7.3 s after the first hit, four hits | not measured; one attacker at a time: yes |
+| Mission 1, the stick-up man | set 8 `1aebe37ae` | never in 16 s of play | no limit | 1 (19) |
 | Mission 1, the stick-up man | `0399aa33` | never in 2.5 minutes | no limit | 1 |
 | "Break up the mugging", two men | `0399aa33` | never in 200 s | no limit | 1 hit, then he fled |
 
@@ -48,6 +51,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - The elevator card: "It gets there. Don't rush it." The map card: "The street signs are honest. Mostly." The cab: "It won't wait all night."
 - A bar on 22nd Street: "I asked for rye. This is a rumor of rye."
 - The next train at four in the morning is 19 minutes off, and the arrival is a white station sign in the dark.
+- "Car three, responding. If the car starts." and, dropping the case, "Complainant isn't sure what she saw."
 - Two people cower and a third runs for the payphone when he hits someone.
 
 ## Seen working in play on `0399aa33` (integration `ced196e9` + set 5 + camera patch)
@@ -92,6 +96,9 @@ Mission 1 from the film to the end card (with one Continue in the middle, which 
 - At 960x540 "Hang up" slides off the bottom of the phone list once a call is open. The dispatcher reads "Late" and comes anyway. UI.
 - The health note reads "ARM_R · WOUND". UI.
 - At 42nd and Eighth the "Subway, 35¢" prompt is in front of a grocer's window; no stairs to be seen there. Exteriors, gameplay.
+- The mover's last line plays on outside the hospital after a defeat (3 of 3 defeats looked at, three lines). Gameplay, audio.
+- Knocked out while crouching, he wakes at the hospital still crouching. 1 try. Gameplay.
+- Quit while wanted in Mission 1's last step and Continue: place, health, money and goal right, clock back 29 minutes to the start of the step; the last talk then starts although he is still wanted, where before it said "Lose the police first". 1 try. Gameplay.
 - Gauze used at full health is gone for nothing. Gameplay.
 
 ## Says it, does it
