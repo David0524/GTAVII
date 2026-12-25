@@ -46,8 +46,8 @@ const showroom: Draw = (k, L, lod) => {
 /** 1600 Broadway's narrow end, the landmark of the view: cola on the wall, whisky over the roof, four capitals round it */
 const stack: Draw = (k, L, lod) => {
   const a = 9, b = L - 9, c = L / 2, W = b - a; lattice(k, 5, L - 5, 34, 56, -0.7, lod); lattice(k, 5, L - 5, 34, 56, -5, lod);
-  field(k, a, b, 14.5, 32.5, 0.4, RED, 0.9); rim(k, a, b, 14.5, 32.5, 0.3, 0.3, [0.5, 0.48, 0.45]); // cream capitals; lamps below for time and temperature
-  tubes(k, 'COLA', c, 25.6, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); tubes(k, 'COMA', c, 19.9, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); line(k, 'WAKE UP LATER', c, 18, 1.1, W - 3, 'gothic', CREAM, lod, 0.5); bulbWord(k, '8:30   84', c, 15.6, 0.5, 1.3, W * 0.6, [1.4, 0.7, 0.3], lod);
+  field(k, a, b, 14.5, 32.5, 0.4, RED, 0.9); rim(k, a, b, 14.5, 32.5, 0.3, 0.3, [0.5, 0.48, 0.45]); // cream capitals; no thermometer by August 1974 (color photograph, research 2)
+  tubes(k, 'COLA', c, 25.6, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); tubes(k, 'COMA', c, 19.9, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); line(k, 'WAKE UP LATER', c, 18, 1.1, W - 3, 'gothic', CREAM, lod, 0.5);
   field(k, a, b, 36.5, 50.5, 0.4, [0.05, 0.075, 0.12], 0.4); rim(k, a, b, 36.5, 50.5, 0.3, 0.3, [0.4, 0.4, 0.4]); tubes(k, "Seagrump's", c, 44, 4.8, W - 1.2, AMBER, lod, 'script', 0.6); tubes(k, 'Canadian', c, 38.2, 4.6, W - 2, [1.1, 1.05, 0.95], lod, 'script', 0.6); for (const y of [36.9, 50.1]) bulbs(k, a + 0.4, b - 0.4, y, 0.6, lod ? 0.8 : 0.55, 0.12, lod);
   const x0 = a - 4.6, x1 = b + 4.6; paint(BLACK, 1); k.box(R, x0, x1, 51, 57.6, -0.5, 0.3, [], 1, 0.9); [...'MONO'].forEach((q, i) => tubes(k, q, x0 + ((i + 0.5) * (x1 - x0)) / 4, 51.9, 4.8, 6, [1.15, 1.13, 1.08], lod, 'slab', 0.4)); for (const s of [x0, b + 0.5]) { paint(BLACK, 1); k.box(R, s, s + 4.1, 33.5, 51, -0.4, 0.3, [], 1, 0.9); [...'MONO'].forEach((q, i) => tubes(k, q, s + 2.05, 46.9 - i * 4.25, 3.4, 3.5, [1.15, 1.13, 1.08], lod, 'slab', 0.4)); }
 };

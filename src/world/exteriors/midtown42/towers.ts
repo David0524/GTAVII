@@ -57,7 +57,7 @@ const chemical = (faces: [P2, P2][], H: number, crownName: boolean) => (k: Kit, 
   paint([1.5, 0.95, 0.28], 1); if (lod === 2) k.wall('globe', 0.5, len - 0.5, Z0 + 0.75, Z0 + 1.2, 0.46); else say(k, 'globe', news, len / 2, Z0 + 0.5, 0.46, 1.0, 0.13, Math.min(1, (len - 1) / strokeWidth(news, 1.0)));
   glow(k, [len / 2, (Z0 + Z1) / 2, 0.46], [len / 2, 0, 0], [0, 0.6, 0], [0, 0, 1], [1.5, 0.95, 0.28], 0.45);
   paint(MARBLE, 1); k.box('limestone_smooth', -0.02, len + 0.02, H - 0.3, H, -0.4, 0.1, ['bottom', 'back']);
-  if (crownName) { paint([1.15, 1.12, 1.02], 1); const h = Math.min(1.7, len * 0.1); letters(k, 'globe', 'APPALLED', len / 2, H - 4.4, 0.08, h, 0.2, lod, 0.1); }
+  if (crownName) { paint([0.16, 0.16, 0.17], 1); /* (unlit: the company was moving out, no lit name is proven for summer 1974) */ const h = Math.min(1.7, len * 0.1); letters(k, 'roofkit', 'APPALLED', len / 2, H - 4.4, 0.08, h, 0.2, lod, 0.1); }
   k.resetState();
 });
 /** the tower's north side over the lower block's roof: the same marble and strips, its name again */
@@ -65,7 +65,7 @@ const over = (a: P2, b: P2, from: number, H: number) => (k: Kit, oy: number, lod
   begin(k, lod, t, 1477); const { fr, L } = t.frameFor(a, b, oy), n = Math.round(L / 3.1), w = L / n, y1 = H - 7.5, fl = Math.round((y1 - from) / 3.95), fh = (y1 - from) / fl, D = lod === 2 ? 0 : -0.45; k.f = fr; paint(MARBLE, 0.95); k.wall('limestone_smooth', 0, L, y1, H);
   for (let i = 0; i < n; i++) { const c = (i + 0.5) * w, x0 = c - 0.575, x1 = c + 0.575; for (let f = 0; f < fl; f++) { const y = from + f * fh, g = y + fh * 0.36; paint(BLACK, 1 + rnd() * 1.6); k.wall('paint', x0, x1, y, g, D); k.rgb = t.glassRGB(rnd() < 0.2, rnd(), 0.57, rnd() < 0.72 ? 0.3 + rnd() * 2 : 99, fh * 0.64); k.uvMap = (q, v) => [q - c, v - g]; k.wall('glass', x0, x1, g, y + fh, D); k.rgb = null; k.uvMap = null; }
     for (const [p, q] of [[i * w, x0], [x1, (i + 1) * w]]) { paint(MARBLE, 0.88 + rnd() * 0.1); if (lod === 2) k.wall('limestone_smooth', p, q, from - 0.3, y1); else k.box('limestone_smooth', p, q, from - 0.3, y1, D - 0.02, 0, ['back', 'top', 'bottom'], 1, 0.95); } }
-  paint(MARBLE, 1); k.box('limestone_smooth', -0.02, L + 0.02, H - 0.3, H, -0.4, 0.1, ['bottom', 'back']); paint([1.15, 1.12, 1.02], 1); letters(k, 'globe', 'APPALLED', L / 2, H - 4.4, 0.08, Math.min(1.7, L * 0.1), 0.2, lod, 0.1); k.resetState();
+  paint(MARBLE, 1); k.box('limestone_smooth', -0.02, L + 0.02, H - 0.3, H, -0.4, 0.1, ['bottom', 'back']); paint([0.16, 0.16, 0.17], 1); letters(k, 'roofkit', 'APPALLED', L / 2, H - 4.4, 0.08, Math.min(1.7, L * 0.1), 0.2, lod, 0.1); k.resetState();
 };
 const tower = (id: string, gameId: number, faces: [P2, P2][], H: number, name: boolean, lots: BuildingSpec['lots'], north?: [P2, P2, number]): BuildingSpec => ({ id, name: 'Appalled Chemical Tower', address: '1475 Broadway', gameId, bbox: bboxOf(faces.flat()), collapse: 'faces', floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, reveal: 0.3, seat: [[-593.73, -1563.25], [-574.65, -1563.07], [-592.65, -1605.91], [-585.98, -1605.85]], ownSigns: true, tint: { limestone_smooth: MARBLE, shopfront: [0.5, 0.5, 0.55] }, faces: [...faces.map(([a, b]) => ({ a, b, kind: 'street' as const })), ...(north ? [{ a: north[0], b: north[1], kind: 'party' as const, from: north[2] }] : [])], lots, build: (k, oy, lod, t) => { chemical(faces, H, name)(k, oy, lod, t); if (north) over(north[0], north[1], north[2], H)(k, oy, lod, t); } });
 parts.push(
