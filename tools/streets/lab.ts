@@ -41,13 +41,14 @@ const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 2000);
 let silk: FallingSilk | null = null;
 (window as unknown as { lab: unknown }).lab = {
   /** mean drawn reflectance (linear r, g, b and luminance, percent) of a 10 x 6 m piece of ground seen from straight above */
-  async albedo(x: number, z: number, wetness = 0) {
+  /** `coarse`: meters a pixel covers, as seen from far (0.01 up close); lo and hi then mean nothing */
+  async albedo(x: number, z: number, wetness = 0, coarse = 0.01) { const PW = Math.round(10 / coarse), PH = Math.round(6 / coarse);
     await around(x, z); wet.update(x, z, true); wetU.wet.value = wetness;
     const flat = new THREE.MeshBasicNodeMaterial({ fog: false }); flat.colorNode = ground.colorNode; const meshes = scene.children.filter((o) => (o as THREE.Mesh).material === ground) as THREE.Mesh[]; for (const m of meshes) m.material = flat;
-    const c = new THREE.OrthographicCamera(-5, 5, 3, -3, 0.1, 50), rt = new THREE.RenderTarget(1000, 600, { type: THREE.FloatType, colorSpace: THREE.NoColorSpace }); c.position.set(x, heightAt(x, z) + 20, z); c.up.set(0, 0, -1); c.lookAt(x, 0, z);
-    renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(rt); renderer.render(scene, c); const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, 1000, 600)) as Float32Array; renderer.setRenderTarget(null); renderer.toneMapping = THREE.AgXToneMapping; for (const m of meshes) m.material = ground;
+    const c = new THREE.OrthographicCamera(-5, 5, 3, -3, 0.1, 50), rt = new THREE.RenderTarget(PW, PH, { type: THREE.FloatType, colorSpace: THREE.NoColorSpace }); c.position.set(x, heightAt(x, z) + 20, z); c.up.set(0, 0, -1); c.lookAt(x, 0, z);
+    renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(rt); renderer.render(scene, c); const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, PW, PH)) as Float32Array; renderer.setRenderTarget(null); renderer.toneMapping = THREE.AgXToneMapping; for (const m of meshes) m.material = ground;
     const s = [0, 0, 0]; let n = 0; for (let k = 0; k + 3 < px.length; k += 4) { if (px[k + 3] < 0.5) continue; for (let q = 0; q < 3; q++) s[q] += px[k + q]; n++; } const [r, g, b] = s.map((v) => (v / n) * 100);
-    const rb: number[] = []; for (let k = 0; k + 3 < px.length; k += 4) if (px[k + 3] >= 0.5) rb.push(px[k] / Math.max(px[k + 2], 1e-4)); rb.sort((a, b) => a - b); const lum: number[] = []; for (let j = 0; j < 60; j++) for (let i = 0; i < 100; i++) { let t = 0; for (let v = 0; v < 10; v++) for (let u = 0; u < 10; u++) { const k = ((j * 10 + v) * 1000 + i * 10 + u) * 4; t += 0.2126 * px[k] + 0.7152 * px[k + 1] + 0.0722 * px[k + 2]; } lum.push(t); } lum.sort((a, b) => a - b); const q = (f: number) => rb[Math.floor(f * (rb.length - 1))];
+    const rb: number[] = []; for (let k = 0; k + 3 < px.length; k += 4) if (px[k + 3] >= 0.5) rb.push(px[k] / Math.max(px[k + 2], 1e-4)); rb.sort((a, b) => a - b); const lum: number[] = []; if (coarse === 0.01) for (let j = 0; j < 60; j++) for (let i = 0; i < 100; i++) { let t = 0; for (let v = 0; v < 10; v++) for (let u = 0; u < 10; u++) { const k = ((j * 10 + v) * 1000 + i * 10 + u) * 4; t += 0.2126 * px[k] + 0.7152 * px[k + 1] + 0.0722 * px[k + 2]; } lum.push(t); } lum.sort((a, b) => a - b); const q = (f: number) => rb[Math.floor(f * (rb.length - 1))];
     return { lo: lum[600], hi: lum[5400], rbMid: q(0.5), rbHigh: q(0.95), r, g, b, y: 0.2126 * r + 0.7152 * g + 0.0722 * b };
   },
   /** 1 where the shader shows worn-through Belgian block, 24 x 24 points half a meter apart, for the check of world/streets/surface.ts */
