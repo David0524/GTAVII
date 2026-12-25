@@ -24,6 +24,12 @@ let lights: SignLight[] | null = null;
 export function collectLights(fn: () => void): SignLight[] { const o: SignLight[] = []; lights = o; try { fn(); } finally { lights = null; } return o; }
 /** where a house's marquee, doors and ticket booth stand (world x, z), for the people outside it */
 export interface HousePlan { name: string; marquee: { a: P2; b: P2; out: number } | null; doors: { at: P2; width: number }[]; booth: P2 | null; porch: { a: P2; b: P2 } }
+/** every word on a front, for the sheet the Unreal version is built from (tools/unreal/block_sheet.ts): middle of the word (world), the way it faces, letter
+ *  height, width, color, how it is made */
+export interface Word { text: string; how: 'tube' | 'painted' | 'hung' | 'bulbs'; face: string; x: number; y: number; z: number; n: V3; h: number; w: number; rgb: V3 }
+let words: Word[] | null = null;
+export function collectWords(fn: () => void): Word[] { const o: Word[] = []; words = o; try { fn(); } finally { words = null; } return o; }
+export function word(k: Kit, text: string, how: Word['how'], face: string, s: number, y: number, d: number, h: number, w: number, rgb?: V3) { if (!words || !text.trim()) return; const p = k.w(s, y + h / 2, d); words.push({ text, how, face, x: p[0], y: p[1], z: p[2], n: k.wd(0, 0, 1), h, w, rgb: rgb ?? (k.col as V3 | null) ?? [1, 1, 1] }); }
 let plans: HousePlan[] | null = null;
 export function collectPlans(fn: () => void): HousePlan[] { const o: HousePlan[] = []; plans = o; try { fn(); } finally { plans = null; } return o; }
 const flat = (k: Kit, s: number, d: number): P2 => { const p = k.w(s, 0, d); return [p[0], p[2]]; };
@@ -39,6 +45,7 @@ export function along(k: Kit, P: P2, Q: P2, fn: (len: number) => void) {
 }
 /** a line of stroke letters centred on s; `jit` hangs each line a little off true */
 export function say(k: Kit, m: MatKey, text: string, s: number, y: number, d: number, h: number, pen: number, squeeze = 1, mark: P2 = [0, 2001]) {
+  word(k, text, m === 'globe' ? 'tube' : 'painted', 'stroke', s, y, d, h, strokeWidth(text, h) * squeeze);
   if (m === 'globe') k.uvMap = () => mark; // a neon tube (nodes.ts): grey glass while the street lights are off
   const x0 = s - (strokeWidth(text, h) * squeeze) / 2; strokes(text, h, pen, (q) => k.poly(m, q.map(([u, v]) => [x0 + u * squeeze, y + v, d] as V3), [0, 0, 1]));
   if (m === 'globe') k.uvMap = null;
@@ -47,7 +54,7 @@ const hex = (c: number, y: number, r: number): P2[] => [0, 1, 2, 3, 4, 5].map((j
 /** marquee letters: cast shapes hung one by one on a rail, thick, a little crooked; now and then one is missing, borrowed from another set or
  *  the wrong size. `red`: the set this line is made up from */
 export function hang(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, red: boolean) {
-  const pen = h * 0.27, adv = (c: string) => strokeWidth(c + 'I', h) - strokeWidth('I', h) + h * 0.05, w = [...text].reduce((n, c) => n + adv(c), 0), z = Math.min(1, room / w), a: V3 = red ? RED_LETTER : INK, b: V3 = red ? INK : RED_LETTER; let x = s - (w * z) / 2;
+  const pen = h * 0.27, adv = (c: string) => strokeWidth(c + 'I', h) - strokeWidth('I', h) + h * 0.05, w = [...text].reduce((n, c) => n + adv(c), 0), z = Math.min(1, room / w), a: V3 = red ? RED_LETTER : INK, b: V3 = red ? INK : RED_LETTER; let x = s - (w * z) / 2; word(k, text, 'hung', 'stroke', s, y, d, h, w * z, a);
   for (const c of text) { const step = adv(c) * z; if (c !== ' ' && !(rnd() < 0.006)) { const big = rnd() < 0.05 ? 0.86 : 1, tilt = rnd() < 0.12 ? (rnd() - 0.5) * 0.16 : 0, dy = (rnd() - 0.5) * h * 0.07; paint(rnd() < 0.06 ? b : a, 1);
       strokes(c, h * big, pen, (q) => k.poly('roofkit', q.map(([u, v]) => [x + u * z + pen * 0.5 * z - v * tilt, y + v + dy, d] as V3), [0, 0, 1])); } x += step; }
 }

@@ -11,7 +11,7 @@ import { BILLS, SHOP_SIGNS as SS } from './bills';
 import { strokeWidth } from '../herald/strokes';
 import { painted } from './rowSigns';
 import { faceWidth, ink } from './lettering';
-import { blade, bulbs, entrance, glow, hung, marquee, say, shopSign, wash, INK, RED_LETTER, TUBE, wallClock, type Hung, type Lod, type P2, type V3 } from './theater';
+import { blade, bulbs, entrance, glow, hung, marquee, say, shopSign, wash, INK, RED_LETTER, TUBE, wallClock, word, type Hung, type Lod, type P2, type V3 } from './theater';
 
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
 const G = 4.6, FOOT = -0.9; // the shop storey; walls run down past the lowest sidewalk
@@ -196,7 +196,7 @@ const ballyhoo: Draw = (k, lod, t, len, i) => {
   // the board bent round the corner, as wide as five facets: red over the street in the photographs of 1972 and 1973; its letters go round with it
   if (i >= BOARD[0] && i <= BOARD[1]) { const at = (j: number) => CURVE.slice(BOARD[0], j).reduce((n, p, q) => n + Math.hypot(CURVE[BOARD[0] + q + 1][0] - p[0], CURVE[BOARD[0] + q + 1][1] - p[1]), 0), s0 = at(i), all = at(BOARD[1] + 1), y0 = 7.6, y1 = 16.9, d = 0.42; paint([0.36, 0.035, 0.025], 0.92); k.box('roofkit', i === BOARD[0] ? 0 : -0.12, i === BOARD[1] ? len : len + 0.12, y0, y1, 0.05, d, ['back'], 1, 0.9);
     let y = y1 - 0.5; for (const [text, h, col] of BOWL) { y -= h; if (lod === 2) { const w = Math.min(all * 0.86, faceWidth('gothic', text, h)), a = Math.max(0.05, (all - w) / 2 - s0), b = Math.min(len - 0.05, (all + w) / 2 - s0); if (b > a) { paint(col, 0.75); k.wall('roofkit', a, b, y + h * 0.3, y + h * 0.7, d + 0.02); } y -= 0.42; continue; }
-      const gap = h * 0.1, w = [...text].map((c) => faceWidth('gothic', c, h) + gap), sum = w.reduce((n, q) => n + q, 0), z = Math.min(1, (all - 1) / sum); let s = (all - sum * z) / 2; [...text].forEach((c, q) => { const m = s + (w[q] * z) / 2; s += w[q] * z; if (c === ' ' || m < s0 || m >= s0 + len) return; const hw = (w[q] * z) / 2; ink(k, c, Math.min(len - hw * 0.4, Math.max(hw * 0.4, m - s0)), y, d + 0.03, h, w[q] * z, { face: 'gothic', ink: col }, lod, 'roofkit'); }); y -= 0.42; }
+      const gap = h * 0.1, w = [...text].map((c) => faceWidth('gothic', c, h) + gap), sum = w.reduce((n, q) => n + q, 0), z = Math.min(1, (all - 1) / sum); if (i === 7) word(k, text, 'painted', 'gothic', len / 2, y, d, h, sum * z, col); let s = (all - sum * z) / 2; [...text].forEach((c, q) => { const m = s + (w[q] * z) / 2; s += w[q] * z; if (c === ' ' || m < s0 || m >= s0 + len) return; const hw = (w[q] * z) / 2; ink(k, c, Math.min(len - hw * 0.4, Math.max(hw * 0.4, m - s0)), y, d + 0.03, h, w[q] * z, { face: 'gothic', ink: col }, lod, 'roofkit'); }); y -= 0.42; }
     glow(k, [len / 2, (y0 + y1) / 2, d + 0.05], [len / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], [0.36, 0.1, 0.08], 0.35, true); if (lod < 2) for (const q of [len * 0.25, len * 0.75]) { paint([0.08, 0.08, 0.08], 1); k.bar('iron', [q, y1, d], [q, y1 + 0.5, d + 1.3], 0.03); paint([1.35, 1.02, 0.56], 1); k.box('globe', q - 0.16, q + 0.16, y1 + 0.38, y1 + 0.48, d + 1.2, d + 1.42, []); } paint(null, 1); }
   if (main) {
     marquee(k, { curb: 9.9, s0: 5.2, s1: 14.0, out: 3.8, nose: 8.8, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.red, enamel: BLACK, trim: STEEL }, lod, t);

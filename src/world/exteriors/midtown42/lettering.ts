@@ -6,7 +6,7 @@ import { strokes, strokeWidth } from '../herald/strokes';
 import { flat, lamp } from './boards';
 import * as FACES from '../signFaces';
 import type { Face } from '../signFaces';
-import type { Lod, P2, V3 } from './theater';
+import { word, type Lod, type P2, type V3 } from './theater';
 
 const G: MatKey = 'globe';
 export type FaceName = 'gothic' | 'slab' | 'script' | 'chrome' | 'deco' | 'block' | 'show';
@@ -28,14 +28,14 @@ function coat(k: Kit, m: MatKey, n: FaceName, text: string, s: number, y: number
 export interface Pen { face: FaceName; ink: V3; /** a shade falling to the lower right */ shade?: V3; /** a line round each letter */ line?: V3; /** the lower half in another color */ low?: V3; rise?: number }
 /** a painted word no wider than `room` */
 export function ink(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, P: Pen, lod: Lod, m: MatKey = G) {
-  const w = faceWidth(P.face, text, h), z = Math.min(1.12, room / w), q = Math.max(z, 0.62), hh = (h * z) / q, yy = y + (h - hh) / 2; k.uvMap = () => [0, 0];
+  const w = faceWidth(P.face, text, h), z = Math.min(1.12, room / w), q = Math.max(z, 0.62), hh = (h * z) / q, yy = y + (h - hh) / 2; word(k, text, 'painted', P.face, s, yy, d, hh, w * z, P.ink); k.uvMap = () => [0, 0];
   if (P.shade && lod < 2) { paint(P.shade, 0.9); coat(k, m, P.face, text, s + hh * 0.055, yy - hh * 0.055, d, hh, q, 0, P.rise); }
   if (P.line && lod < 2) { paint(P.line, 1); coat(k, m, P.face, text, s, yy, d + 0.006, hh, q, hh * 0.035, P.rise); }
   paint(P.ink, 0.94 + rnd() * 0.06); coat(k, m, P.face, text, s, yy, d + 0.012, hh, q, 0, P.rise); k.uvMap = null;
 }
 /** a word written in lamps, one beside the other along every stroke, on a dark painted trough; now and then one is dead; `mark`: how it is switched (nodes.ts) */
 export function bulbWord(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, col: V3, lod: Lod, mark: P2 = [0, 0], dead = 0.05) { let run = 0; // (mark 1001: the lamps run, each its own step)
-  const z = Math.min(1, room / strokeWidth(text, h)), x0 = s - (strokeWidth(text, h) * z) / 2, st = Math.max(0.17, h * (lod ? 0.115 : 0.085)), r = st * 0.36;
+  const z = Math.min(1, room / strokeWidth(text, h)), x0 = s - (strokeWidth(text, h) * z) / 2, st = Math.max(0.17, h * (lod ? 0.115 : 0.085)), r = st * 0.36; word(k, text, 'bulbs', 'stroke', s, y, d, h, strokeWidth(text, h) * z, col);
   strokes(text, h, h * 0.15, (q) => { const p = q.map(([u, v]) => [x0 + u * z, y + v] as P2); paint([0.05, 0.045, 0.04], 1); k.poly('roofkit', p.map(([u, v]) => [u, v, d] as V3), [0, 0, 1]); if (lod === 2) { paint(col, 0.7); k.uvMap = () => mark; k.poly(G, p.map(([u, v]) => [u, v, d + 0.03] as V3), [0, 0, 1]); k.uvMap = null; return; }
     // each stroke is a quad round its middle line: lamps along that line
     const a: P2 = [(p[0][0] + p[3][0]) / 2, (p[0][1] + p[3][1]) / 2], b: P2 = [(p[1][0] + p[2][0]) / 2, (p[1][1] + p[2][1]) / 2], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / st)); 
