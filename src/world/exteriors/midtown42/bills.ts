@@ -1,4 +1,4 @@
-/** What the signs on 42nd Street say: narrative's content/signs_deuce.json (632e30c8a; the south side 2f4e24070), copied here because facades are built in a worker without
+/** What the signs on 42nd Street say: narrative's content/signs_deuce.json (632e30c8a; the south side 2f4e24070, the north side 9c4d7f548), copied here because facades are built in a worker without
  *  the content files. Stroke letters know A to Z, 0 to 9, & $ ¢ ' . - and ?; a middle dot in the source is a break between two parts. */
 export interface Bill { name: string; blade: string; lines: string[]; over: string }
 export const BILLS = {
@@ -12,6 +12,7 @@ export const BILLS = {
   rotterdam: {"name": "NEW ROTTERDAM", "blade": "ROTTERDAM", "lines": ["SHERIFF OF PARAMUS", "TURNPIKE NUNS", "THE TOLL COLLECTOR"], "over": "BALCONY OPEN  MOSTLY"},
   palisade: {"name": "PALISADE", "blade": "PALISADE", "lines": ["THE GIANT CLAM", "BRAIN WON'T MOVE OUT", "ACCOUNTANT WITH ONE FIST"], "over": "3 FEATURES  SLEEP AT OWN RISK"},
   equality: {"name": "EQUALITY", "blade": "", "lines": ["ONE-LUNG BOXER OF NYACK", "BULLETS DON'T TIP", "NO PARKING ON SUNDAY"], "over": "SECOND RUN  SAME BULLETS"},
+  boudoir: {"name": "BOUDOIR", "blade": "", "lines": ["THE WRONG ROBE", "ROOM WITH A DRAFT", "THE LANDLADY KNOWS"], "over": "ADULTS ONLY  MIND THE STEP"},
   glee: {"name": "", "blade": "", "lines": ["THE NIGHT PLUMBER", "OVERTIME AT THE OFFICE", "HOUSE CALLS ONLY"], "over": "ADULTS ONLY  NO REFUNDS"},
   ballyhoo: {"name": "BALLYHOO", "blade": "BALLYHOO", "lines": ["HOT ASPHALT", "SWITCHYARD", "MOTORCYCLE WIDOWS"], "over": "FIRST RUN  SECOND THOUGHTS"},
 } satisfies Record<string, Bill>;
@@ -25,6 +26,14 @@ export const SHOP_SIGNS = {
   rococo: ["ROCOCO BURLESK", "5 SHOWS DAILY"],
   glee: ["GLEE 42ND", "ADULTS ONLY"],
   teletrack: ["TELETRACK", "42ND ST BRANCH"],
+  muddles: ["MUDDLE'S", "SPORTING GOODS  ARMY SURPLUS"],
+  plain_brown: ["PLAIN BROWN BOOKS", "WE WRAP EVERYTHING"],
+  overexposed: ["OVEREXPOSED", "CAMERAS"],
+  elsewhere: ["ELSEWHERE TRAVEL", ""],
+  soochow: ["WEST SOOCHOW", "CHINESE-AMERICAN  COCKTAILS"],
+  nudnicks: ["NUDNICK'S", "ORANGE DRINK  FRANKS 35¢"],
+  barbers: ["WHO'S NEXT BARBERS", ""],
+  whelmed: ["WHELMED DRUGS", "PRESCRIPTIONS  SUNDRIES"],
   back_issue: ["BACK ISSUE BOOKS", "MAGAZINES"],
   photo_booth_row: ["FOUR FOR A QUARTER", "PHOTOS"],
   empire_skeeball: ["LUCKY ALLEY", "ROLL A BALL"],

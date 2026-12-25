@@ -23,7 +23,7 @@ function coat(k: Kit, m: MatKey, n: FaceName, text: string, s: number, y: number
   const c = cut(n), t = cased(n, text), W = faceWidth(n, text, h) * squeeze, B = k.buf(m), g = k.grime, col = k.col ?? [1, 1, 1], N = k.wd(0, 0, 1); let x = s - W / 2;
   for (const q of t) { const j = c.at.get(q); if (j === undefined) { x += (SPACE * h * squeeze) / 1000; continue; } const v0 = j ? c.f.v[j - 1] : 0, v1 = c.f.v[j], i0 = j ? c.f.t[j - 1] : 0, i1 = c.f.t[j], a = (c.f.adv[j] * h * squeeze) / 1000, cx = a / 2, cy = h / 2, base = B.vc, up = (x + cx - s) * rise;
     for (let v = v0; v < v1; v++) { const px = (c.p[v * 2] * h * squeeze) / 1000, py = (c.p[v * 2 + 1] * h) / 1000, u = cx + (px - cx) * (1 + grow / Math.max(0.1, a * 0.5)), w = cy + (py - cy) * (1 + (grow * 2) / h); B.p.push(...k.w(x + u, y + up + w, d)); B.n.push(...N); B.uv.push(0, 0); const l = g * (lamp.at ? lamp.at(x + u, y + up + w) : 1); B.c.push(col[0] * l, col[1] * l, col[2] * l); }
-    for (let i = i0; i < i1; i++) B.idx.push(base + c.i[i]); x += a; }
+    for (let i = i0; i < i1; i += 3) { const [q0, q1, q2] = [c.i[i] * 2, c.i[i + 1] * 2, c.i[i + 2] * 2].map((o) => v0 * 2 + o); if ((c.p[q1] - c.p[q0]) * (c.p[q2 + 1] - c.p[q0 + 1]) > (c.p[q1 + 1] - c.p[q0 + 1]) * (c.p[q2] - c.p[q0])) B.idx.push(base + c.i[i], base + c.i[i + 1], base + c.i[i + 2]); /* (a few slivers of the scripts turn their backs) */ } x += a; }
 }
 export interface Pen { face: FaceName; ink: V3; /** a shade falling to the lower right */ shade?: V3; /** a line round each letter */ line?: V3; /** the lower half in another color */ low?: V3; rise?: number }
 /** a painted word no wider than `room` */
@@ -34,12 +34,12 @@ export function ink(k: Kit, text: string, s: number, y: number, d: number, h: nu
   paint(P.ink, 0.94 + rnd() * 0.06); coat(k, m, P.face, text, s, yy, d + 0.012, hh, q, 0, P.rise); k.uvMap = null;
 }
 /** a word written in lamps, one beside the other along every stroke, on a dark painted trough; now and then one is dead; `mark`: how it is switched (nodes.ts) */
-export function bulbWord(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, col: V3, lod: Lod, mark: P2 = [0, 0]) { let run = 0; // (mark 1001: the lamps run, each its own step)
+export function bulbWord(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, col: V3, lod: Lod, mark: P2 = [0, 0], dead = 0.05) { let run = 0; // (mark 1001: the lamps run, each its own step)
   const z = Math.min(1, room / strokeWidth(text, h)), x0 = s - (strokeWidth(text, h) * z) / 2, st = Math.max(0.17, h * (lod ? 0.115 : 0.085)), r = st * 0.36;
   strokes(text, h, h * 0.15, (q) => { const p = q.map(([u, v]) => [x0 + u * z, y + v] as P2); paint([0.05, 0.045, 0.04], 1); k.poly('roofkit', p.map(([u, v]) => [u, v, d] as V3), [0, 0, 1]); if (lod === 2) { paint(col, 0.7); k.uvMap = () => mark; k.poly(G, p.map(([u, v]) => [u, v, d + 0.03] as V3), [0, 0, 1]); k.uvMap = null; return; }
     // each stroke is a quad round its middle line: lamps along that line
     const a: P2 = [(p[0][0] + p[3][0]) / 2, (p[0][1] + p[3][1]) / 2], b: P2 = [(p[1][0] + p[2][0]) / 2, (p[1][1] + p[2][1]) / 2], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / st)); 
-    for (let i = 0; i < n; i++) { const now: P2 = mark[1] === 1001 ? [run++, 1001] : mark; k.uvMap = () => now; const t = (i + 0.5) / n, u = a[0] + (b[0] - a[0]) * t, v = a[1] + (b[1] - a[1]) * t; paint(rnd() < 0.05 ? [0.12, 0.11, 0.09] : col, 0.85 + rnd() * 0.2); k.poly(G, [[u - r, v, d + 0.05], [u, v - r, d + 0.05], [u + r, v, d + 0.05], [u, v + r, d + 0.05]], [0, 0, 1]); } k.uvMap = null; }); paint(null, 1);
+    for (let i = 0; i < n; i++) { const now: P2 = mark[1] === 1001 ? [run++, 1001] : mark; k.uvMap = () => now; const t = (i + 0.5) / n, u = a[0] + (b[0] - a[0]) * t, v = a[1] + (b[1] - a[1]) * t; paint(rnd() < dead ? [0.12, 0.11, 0.09] : col, 0.85 + rnd() * 0.2); k.poly(G, [[u - r, v, d + 0.05], [u, v - r, d + 0.05], [u + r, v, d + 0.05], [u, v + r, d + 0.05]], [0, 0, 1]); } k.uvMap = null; }); paint(null, 1);
 }
 /** what sixty weeks of weather leave on a painted board: the joints of its sheets, a faded sheet or two, rust and soot running from the top edge */
 export function wear(k: Kit, a: number, e: number, y0: number, y1: number, d: number, field: V3, lod: Lod) {
