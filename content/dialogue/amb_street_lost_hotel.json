@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_lost_hotel",
+  "context": "Two hotel workers behind the biggest hotel on the avenue.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bellhop",
+      "emotion": "wistful",
+      "text": "They used to dance in there. Twelve-piece band, live on the radio. I carried a tuba.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hotel_bellhop",
+      "emotion": "dry",
+      "text": "Tonight I carried a man. He tipped better than a tuba.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

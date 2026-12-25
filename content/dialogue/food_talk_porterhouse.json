@@ -1,0 +1,20 @@
+{
+  "id": "dlg.food_talk_porterhouse",
+  "context": "W 36th St & 7th Ave. Two people pass, talking about food.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "impressed",
+      "text": "It says porterhouse for two. He ate it alone."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "dry",
+      "text": "Then it's for one. The bill's for two."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Food in Tenderloin '74
 
-Approved by oversight on 24 December. The mission lines, stories 1, 2, 4 and 6, and `content/food.json` are written; props wait for the mission teams. Food here always does a job: it shows who pays, who shares, who is too worried to eat. The player never has to eat.
+Approved by oversight on 24 December. The mission lines, all eight stories and `content/food.json` are written; props wait for the mission teams. Food here always does a job: it shows who pays, who shares, who is too worried to eat. The player never has to eat.
 
 **Count:** 22 of 32 missions get a food moment. 13 already have one in words, 9 are new. The other 10 stay without on purpose.
 
@@ -40,7 +40,7 @@ Approved by oversight on 24 December. The mission lines, stories 1, 2, 4 and 6, 
 | 28 The March | – | none; the street's own carts are there anyway | – |
 | 29 The Ledger | the Iron Gate, if Lisle gets the book | Lisle, who never takes dessert, orders the cheesecake. That is how we know he has won. | Words (one branch) |
 | 30 Closing | – | Mrs. Pruitt has a plate of red rice for the landlord who finally came inside. She refused crullers in M2; now she is the one who feeds. | Prop, words |
-| 31 The Vote | Hanyang House, no food | **Sit and eat with Mi-sook** after the talk, in both outcomes. She serves the scorched rice from the bottom of the pot, which is for family. | **Step** (ask missions 3) |
+| 31 The Vote | Hanyang House, no food | **Sit and eat with Mi-sook** after the talk. She serves the scorched rice from the bottom of the pot, which is for family. If Delphine won the shop, Mi-sook brings the pot there. | **Step** |
 | 32 Labor Day | tuna on rye; stale cookies; Carl hates fish | One pretzel, torn three ways, next to eighteen thousand dollars. | Prop |
 
 Totals: 8 keep, 13 props or words, 1 step. The prop scenes need the food models and, in films, one hand movement each.
@@ -51,7 +51,7 @@ Totals: 8 keep, 13 props or words, 1 step. The prop scenes need the food models 
 |---|---|---|---|---|
 | **Teddy** | whatever is hot, standing up; always pays | free coffee, now that it's too late | eggs, badly | the coffee he took in 1971 |
 | **Delphine** | coffee and pie at the Royal, 4 a.m., back to the wall | anything a man sends over | for the club on Sundays | what everyone owes for lunch, to the nickel |
-| **Nick** | steak, corner table, on account | to look at the bill | nothing since 1950 | being hungry under his first shop's table |
+| **Nick** | porterhouse for two, for one, corner table, on account | to look at the bill | nothing since 1950 | being hungry under his first shop's table |
 | Carmen | nothing; she brings her own | "I already ate" | rice, pernil | who came back for seconds |
 | Eleni | keeps the August fast | restaurant fish | beans, Sunday lamb | every meal Nick missed |
 | Mrs. Pruitt | tea | a landlord's crullers | Savannah red rice | thirty years of hotel leftovers |
@@ -104,14 +104,14 @@ Short reviews, for the newspaper:
 - **Hanyang House.** "Order the cold noodles in August and forgive the city. The small dishes are free and keep coming. Your critic asked for a fork and was given one, with sympathy."
 - **The Penny Lantern.** "The special was brown on Tuesday and brown on Thursday. Open all night, which is the nicest thing one can say, and it is not a small thing."
 - **The Concourse Oyster Room.** "Half the tables empty, the pan roast as good as ever. Go this month." (July only)
-- **The Iron Gate.** "The steak is excellent. So is everyone's memory of who paid for it."
+- **The Iron Gate.** "The porterhouse for two is excellent. So is everyone's memory of who paid for it."
 
 ## 6. For the Food chat: dishes by screen time
 
 1. Coffee: china cup, paper cup, tin cup, small Greek cup
 2. Tuna on rye: whole, half, plate pushed away
 3. Frank with kraut; pretzel, whole and torn in three
-4. Steak dinner; cheesecake, whole slice and half eaten
+4. Porterhouse for two, carved and laid back against the bone; cheesecake, whole slice and half eaten
 5. Rice pot: full, half, scraped down to the crust
 6. Pie slice: untouched and finished
 7. Fried eggs, fresh and cold
@@ -157,10 +157,10 @@ One proud dish in each district, in `content/food.json`. Nobody marks it on the 
 | The Deuce | two franks and a papaya drink | Mr. Lucky's Lunch |
 | Grand Central | oyster pan roast | the Oyster Room, until 31 July |
 
-**The place to sit** is La Perla de Cantón: five stools at an open window on Eighth Avenue. The plate comes, the camera settles, the city goes by. No goal, no call, no reward beyond a good meal, and any movement leaves. It is on the street, so it needs no room.
+**The place to sit** is La Perla de Cantón, 288 Eighth Avenue, east side, four houses south of W 25th: five stools at an open window, Penn South across the avenue. The plate comes, the camera settles, the city goes by. No goal, no call, no reward beyond a good meal, and any movement leaves. It is on the street, so it needs no room.
 
 ## 9. Still open
 
-- M31's new step: waiting for missions 3.
-- Stories 5 and 3, then 7 and 8.
+- None of the eight stories has been played yet; they pass the automated run-through.
+- Story 5 changed: the buyer from Dallas signs the order and adds twelve pounds of pastrami a month. It must come before Feld leaves (M19). In story 3 the printer's typo, "fired rice", makes the two cooks friends again.
 - Regulars wait for Gameplay's visit count.

@@ -471,6 +471,17 @@
       "ids": []
     },
     {
+      "id": "brand.la_quijada",
+      "real": "El Quijote",
+      "name": "La Quijada",
+      "category": "Spanish restaurant",
+      "similarity": 0.7,
+      "joke": "Quijada is Spanish for the jaw. The portions explain it.",
+      "art": "Red script; a knight's helmet with an open visor and a lobster claw for a plume. Not the real restaurant's knight, lettering or mural.",
+      "status": "in use: ground floor of the Hotel Chelsea, W 23rd St (exteriors 7)",
+      "ids": []
+    },
+    {
       "id": "brand.pep_up",
       "real": "Pepsi-Cola",
       "name": "Pep-Up Cola",
@@ -480,6 +491,46 @@
       "art": "Orange-and-cream sunburst bottle cap with a white lightning stripe; clear glass bottle, orange painted label, 'EST. 1931'. Never red-white-blue, never a split circle, never a red bottle or a script logo (3 Dec trademark check).",
       "status": "available",
       "ids": []
+    },
+    {
+      "id": "brand.nudnicks",
+      "real": "Nedick's",
+      "name": "Nudnick's",
+      "category": "orange drink and franks stand",
+      "similarity": 0.7,
+      "joke": "'Nudnick's: we'll still be here when you come back.'",
+      "art": "Fat brown block letters on orange tile, a cartoon orange with folded arms. Never the real lettering.",
+      "status": "available"
+    },
+    {
+      "id": "brand.muddles",
+      "real": "Modell's",
+      "name": "Muddle's",
+      "category": "sporting goods and army surplus",
+      "similarity": 0.7,
+      "joke": "'Muddle's: it's in here somewhere.'",
+      "art": "Red brush script on cream over the shop, a tall upright sign in plain capitals; a tangled fishing line under the name. Never the real lettering.",
+      "status": "available"
+    },
+    {
+      "id": "brand.whelmed",
+      "real": "Whelan Drug Stores",
+      "name": "Whelmed Drugs",
+      "category": "drugstore chain",
+      "similarity": 0.65,
+      "joke": "'Whelmed: neither over nor under.'",
+      "art": "Green capitals on white glass, a mortar with a flat line across it.",
+      "status": "available"
+    },
+    {
+      "id": "brand.hotel_dicey",
+      "real": "Hotel Dixie (Carter from 1976)",
+      "name": "Hotel Dicey",
+      "category": "hotel, W 43rd St with a passage from 42nd",
+      "similarity": 0.7,
+      "joke": "'Hotel Dicey: most rooms.'",
+      "art": "Open red capitals on a roof frame, HOTEL small, DICEY large; one bulb in five is out.",
+      "status": "available"
     },
     {
       "id": "brand.marlbrawl",
@@ -1202,7 +1253,7 @@
       "id": "brand.the_pharaoh",
       "real": "(original)",
       "name": "The Pharaoh",
-      "category": "Grindhouse cinema (Egyptian-revival facade)",
+      "category": "Grindhouse cinema (narrow white stone front, one tall arched window)",
       "similarity": null,
       "joke": "",
       "art": "",
@@ -1783,6 +1834,160 @@
       "ids": [
         "int.penn.newsstand_covers"
       ]
+    },
+    {
+      "id": "brand.cornice",
+      "real": "(original)",
+      "name": "Cornice",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.counter_stool",
+      "real": "(original)",
+      "name": "Counter & Stool",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_snapshot",
+      "real": "(original)",
+      "name": "Snapshot",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_truck_haul",
+      "real": "(original)",
+      "name": "Truck & Haul",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_two_wheels",
+      "real": "(original)",
+      "name": "Two Wheels",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_paddock",
+      "real": "(original)",
+      "name": "Paddock",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_fire_rescue",
+      "real": "(original)",
+      "name": "Fire & Rescue",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_crosswords",
+      "real": "(original)",
+      "name": "Crosswords",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_stitch",
+      "real": "(original)",
+      "name": "Stitch",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_chess",
+      "real": "(original)",
+      "name": "Chess",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_jazz_notes",
+      "real": "(original)",
+      "name": "Jazz Notes",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_sails",
+      "real": "(original)",
+      "name": "Sails",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_garden_gate",
+      "real": "(original)",
+      "name": "Garden Gate",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.mag_cab_driver",
+      "real": "(original)",
+      "name": "Cab Driver",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
     },
     {
       "id": "brand.mechanix_monthly",

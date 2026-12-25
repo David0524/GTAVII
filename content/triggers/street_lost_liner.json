@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_lost_liner",
+  "volume": {
+    "at": "W 42nd St & 9th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "11:00",
+      "15:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_lost_liner",
+      "at": "W 42nd St & 9th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

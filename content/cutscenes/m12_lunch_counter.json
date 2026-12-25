@@ -28,14 +28,16 @@
       "framing": "Calloway and Teddy at the counter, eyes forward",
       "blocking": "",
       "beats": [
-        "l1–l3"
+        "l1–l3b"
       ],
-      "durationSec": 11.0,
+      "durationSec": 15.4,
       "dialogue": [
         "dlg.m12_calloway#l1",
         "dlg.m12_calloway#l2",
-        "dlg.m12_calloway#l3"
-      ]
+        "dlg.m12_calloway#l3",
+        "dlg.m12_calloway#l3b"
+      ],
+      "notes": "The counterwoman is heard from behind the counter, out of the picture"
     },
     {
       "id": "s3",
@@ -47,12 +49,14 @@
       "beats": [
         "l4–l6"
       ],
-      "durationSec": 14.5,
+      "durationSec": 17.7,
       "dialogue": [
         "dlg.m12_calloway#l4",
         "dlg.m12_calloway#l5",
+        "dlg.m12_calloway#l5b",
         "dlg.m12_calloway#l6"
-      ]
+      ],
+      "notes": "The counterwoman is heard from behind the counter, out of the picture"
     },
     {
       "id": "s4",
@@ -62,13 +66,15 @@
       "framing": "Teddy asks; behind him Delphine's newspaper lowers an inch",
       "blocking": "",
       "beats": [
-        "l7–l8"
+        "l7–l8b"
       ],
-      "durationSec": 5,
+      "durationSec": 8.4,
       "dialogue": [
         "dlg.m12_calloway#l7",
-        "dlg.m12_calloway#l8"
-      ]
+        "dlg.m12_calloway#l8",
+        "dlg.m12_calloway#l8b"
+      ],
+      "notes": "The counterwoman is heard from behind the counter, out of the picture"
     },
     {
       "id": "s5",

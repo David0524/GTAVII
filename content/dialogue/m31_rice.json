@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m31_rice",
+  "context": "M31 o5. The same table. Mi-sook sets down two bowls: scorched rice from the bottom of the pot, in hot water.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "brisk",
+      "text": "Bottom of the pot. Burnt rice, hot water. It isn't on the menu."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "careful",
+      "text": "What do I owe you?"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "dry",
+      "text": "It's for family. Family doesn't pay. Family washes the bowls."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.delphine_moore",
+      "emotion": "warm",
+      "text": "Then hand me a towel."
+    }
+  ]
+}

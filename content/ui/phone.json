@@ -527,7 +527,8 @@
   "noAnswer": {
     "default": "It rings out. Nobody's home.",
     "precinct": "Midtown Central. He's out. Want to leave a name?",
-    "night": "Twelve rings. Even the phone's asleep."
+    "night": "Twelve rings. Even the phone's asleep.",
+    "noCabs": "No cars. Twenty minutes. Call again, I'll say twenty minutes."
   },
   "whyNot": {
     "wanted": "Not now.",

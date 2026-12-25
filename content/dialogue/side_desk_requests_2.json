@@ -7,6 +7,12 @@
       "speaker": "npc.sro_resident",
       "emotion": "grateful",
       "text": "You're a good boy. Your mother raised you. Tell her I said."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "wry",
+      "text": "Is that the green sock? I'm honored. Mrs. Abel only ever got the brown."
     }
   ]
 }

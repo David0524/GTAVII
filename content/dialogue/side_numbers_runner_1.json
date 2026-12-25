@@ -6,7 +6,13 @@
       "id": "l1",
       "speaker": "char.earl_poole",
       "emotion": "slow",
-      "text": "Slips from the barber, the newsstand, the candy store. Back by noon. Walk, don't run."
+      "text": "Barber keeps his in a rolled towel. Newsstand, in yesterday's paper. Back by noon."
+    },
+    {
+      "id": "l1b",
+      "speaker": "char.earl_poole",
+      "emotion": "slow",
+      "text": "Don't ask for them. Ask for a towel. Ask for yesterday's paper."
     },
     {
       "id": "l2",

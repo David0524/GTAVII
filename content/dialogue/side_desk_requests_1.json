@@ -9,6 +9,12 @@
       "text": "Mr. Arce, I'm sorry, it's late. It's my pills. The drugstore on Eighth."
     },
     {
+      "id": "l1b",
+      "speaker": "npc.sro_resident",
+      "emotion": "apologetic",
+      "text": "Ring his night bell. He throws them down in a sock. He'll want the sock back."
+    },
+    {
       "id": "l2",
       "speaker": "char.teddy_arce",
       "emotion": "warm",

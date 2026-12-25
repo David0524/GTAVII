@@ -44,7 +44,7 @@ precincts = {"_note": "Invented precincts covering the playable area (E8). Real 
    "payoffs": [{"if": "flag.nick_flipped", "effect": "Nick's reports here are 'lost' (the Special Prosecutor's protection)"}],
    "honest": ["char.sgt_greer", "char.det_fisk (Internal Affairs; hunts players who bribe too often citywide)"]}],
  "reports": {"note": "Per the CORE_SYSTEMS design: witnesses run to red police call boxes; each precinct keeps reports with descriptions (lead, clothing colours, vehicle). Narrative supplies the text below.",
-             "callBoxColour": "red (period police call boxes on lampposts)"}}
+             "callBoxColour": "red (a box on its own red post, as built)"}}
 precincts["copKilled"] = {"note": "User: 'Fully lethal everywhere'; missions follow the genre (heat only, never a fail or branch).",
  "memory": "The precinct where an officer is killed keeps it: for the rest of the act, its corruptibility drops to 0 for the killer's description (bribes refused), patrol density doubles in its blocks, and the desk sergeant's lines turn cold.",
  "relationships": {"char.teddy_arce/char.pat_kearney": -2, "char.teddy_arce/char.luis_navarro": -2},
@@ -338,7 +338,9 @@ pool("barks.police_radio", "Dispatch ('Central') and car chatter: the main heat 
  ("ack", "flat", "Ten-four, Central. On it."),
  ("all_clear", "flat", "Central to Midtown Central: cancel the alarm on {street}. Suspect not located."),
  ("all_clear", "weary", "Central, show us back in service. Nothing doing."),
- ("shift", "flat", "Central, all cars: four-to-midnight tour coming on. Look alive."),
+ ("echo_garden_runaway", "wry", "Central, that horse on Seventh is back indoors. She had the light the whole way."),
+ ("echo_tin_birds", "flat", "Central, all cars: birds in the roadway, Thirty-Second. Wind-up. …I'm reading it."),
+ ("shift", "flat", "Central, all cars: new tour coming on. Look alive."),
  ("brownout", "urgent", "Central to all cars: Confused Edison says an hour. Treat every crossing as a stop."),
  ("brownout", "flat", "Central, car six: the lights are out at {avenue}. We're directing traffic by hand."),
  ("hot", "urgent", "Central to all units: keep this channel clear. Emergency traffic only. Clear the air."),

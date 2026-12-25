@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_snapshots",
+  "context": "Two workers from the photo lab going home.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "tired",
+      "text": "Nine hundred people went to Niagara Falls. I've seen it nine hundred times.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "hopeful",
+      "text": "Any good ones?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "softening",
+      "text": "One. He had his thumb in it. You could tell he was looking at her.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

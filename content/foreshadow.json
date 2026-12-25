@@ -51,6 +51,38 @@
       "what": "A round clean mark on the desk where a hot pot stood"
     },
     {
+      "quest": "mission.side_mayonnaise",
+      "state": "before",
+      "kind": "sign",
+      "where": "W 38th St & 7th Ave",
+      "owner": "engine",
+      "what": "Zelnick's window card: PLEASE DO NOT ASK FOR MAYONNAISE"
+    },
+    {
+      "quest": "mission.side_two_sides",
+      "state": "before",
+      "kind": "prop",
+      "where": "W 25th St & 8th Ave",
+      "owner": "engine",
+      "what": "La Perla's old menu in the window, the fried rice crossed out on both sides"
+    },
+    {
+      "quest": "mission.side_eleven_minutes",
+      "state": "before",
+      "kind": "prop",
+      "where": "W 37th St & 7th Ave",
+      "owner": "engine",
+      "what": "A dress rack at the curb hung with paper lunch bags, names in grease pencil"
+    },
+    {
+      "quest": "mission.side_red_rice",
+      "state": "before",
+      "kind": "prop",
+      "where": "The Corwin lobby",
+      "owner": "interiors",
+      "what": "A covered pot on the front desk, a folded note under the lid: NOT FOR THE HOUSE"
+    },
+    {
       "quest": "mission.side_night_owl_special",
       "state": "before",
       "kind": "prop",
@@ -624,7 +656,7 @@
       "quest": "mission.side_strobe_kit",
       "state": "before",
       "kind": "sign",
-      "where": "Loft door, W 23rd St & 6th Ave",
+      "where": "Loft door, W 22nd St & 6th Ave",
       "owner": "engine",
       "what": "A card taped over a buzzer: 'LAZLO STUDIO · 5TH FL · NO DELIVERIES DURING SHOOTS'"
     },
@@ -658,7 +690,7 @@
       "quest": "mission.side_caption",
       "state": "before",
       "kind": "prop",
-      "where": "A hotel bar off W 44th St",
+      "where": "A hotel bar off W 43rd St",
       "owner": "interiors",
       "what": "Framed magazine cartoons along the bar wall; one empty frame marked NEXT WEEK"
     },
@@ -674,15 +706,15 @@
       "quest": "mission.side_high_line",
       "state": "before",
       "kind": "sign",
-      "where": "A column of the elevated freight line, W 30th St & 10th Ave",
+      "where": "A lamppost, W 30th St & 9th Ave",
       "owner": "engine",
-      "what": "Weeds hanging off the viaduct's edge; a plate on the column: 'DANGER · RAILROAD PROPERTY'"
+      "what": "A typed card on the post: 'FREIGHT DUE TODAY · LOOK WEST · W. PRYCE, CONDUCTOR (RET.)'"
     },
     {
       "quest": "mission.side_runaway_cab",
       "state": "before",
       "kind": "sign",
-      "where": "Fleet cab garage door, W 33rd St near 10th Ave",
+      "where": "Fleet cab garage door, W 33rd St near 9th Ave",
       "owner": "engine",
       "what": "A chalkboard by the door: 'CAB 12 · HANDBRAKE!! · TELL BENNY'"
     },
@@ -698,7 +730,7 @@
       "quest": "mission.side_wrong_bag",
       "state": "before",
       "kind": "sign",
-      "where": "Laundromat window, W 22nd St & 10th Ave",
+      "where": "Laundromat window, W 22nd St & 9th Ave",
       "owner": "engine",
       "what": "A hand-lettered card: 'CHECK YOUR BAG BEFORE YOU LEAVE!! NOT RESPONSIBLE'"
     },

@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_furs",
+  "context": "Two fur cutters arguing on the sidewalk over lunch.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fur_worker",
+      "emotion": "professorial",
+      "text": "Blow on it. You see the skin? That's a winter in Canada. That's a cold winter.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.fur_worker",
+      "emotion": "patient",
+      "text": "It's ninety-four degrees, Morris.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.fur_worker",
+      "emotion": "unmoved",
+      "text": "Not in there it isn't.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

@@ -70,6 +70,10 @@
         "move",
         "look"
       ],
+      "stray": {
+        "dialogue": "dlg.m01_stray",
+        "note": "One line each time he has waited about 45 s with the player out of sight or over 40 m away. After the last he walks on to the end of the route and waits there; o3 starts when the player comes. Reset when the player rejoins him."
+      },
       "place": "loc.flatiron_prow"
     },
     {
@@ -156,7 +160,7 @@
         "lines": {
           "start": [
             "char.odessa_pruitt",
-            "Mr. Arce! Lefkowitz is running for the call box!"
+            "Mr. Arce! Lefkowitz is running for the police box!"
           ],
           "run": [
             "npc.sro_resident",

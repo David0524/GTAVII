@@ -63,6 +63,16 @@ CAST = [
      ["Don't ask what's in it. I stopped asking.", "Tomorrow I clean the grill."], "Paper hat, mustache, an apron with a history", note="Night Owl Special."), pronouns="he"),
  dict(svc("char.walter_dunphy", "Walter Dunphy", 49, "Laid-off apron salesman playing a health inspector", "Ninth Avenue, after midnight",
      ["What's that color? Is that a color?", "The eggs were always all right."], "A hat a size too big, a clipboard with nothing on it, worn cuffs", note="Night Owl Special."), pronouns="he"),
+ dict(svc("char.abe_melnick", "Abe Melnick", 66, "Waiter at Zelnick's for forty-one years", "Zelnick's, W 38th St & 7th Ave",
+     ["You want it lean? Eat a salad.", "Nothing. That's the secret."], "White apron to the shins, a black bow tie, a pencil behind the ear he rarely needs", note="Mayonnaise."), pronouns="he"),
+ dict(svc("char.royce_tackett", "Royce Tackett", 51, "Dress buyer from Dallas", "Zelnick's, the first table",
+     ["In Dallas a man gets what he orders.", "I can't get up. I'm busy."], "Cream suit, string tie, a good hat on the next chair", note="Mayonnaise."), pronouns="he"),
+ dict(svc("char.fermin_lau", "Fermín Lau", 64, "Cook and half-owner of La Perla de Cantón", "La Perla de Cantón, W 25th St & 8th Ave",
+     ["Eat. It gets cold and it gets sad.", "It says fired rice."], "Paper cap, a towel on the shoulder, reading glasses on a string", note="Two Sides to the Menu. Born in Havana's Chinatown."), pronouns="he"),
+ dict(svc("char.ramon_achon", "Ramón Achón", 63, "Cook and half-owner of La Perla de Cantón", "La Perla de Cantón, W 25th St & 8th Ave",
+     ["Black beans take four hours. You have ten minutes. Sit.", "Who fired it?"], "Guayabera under the apron, a thin gray mustache", note="Two Sides to the Menu. Born in Havana's Chinatown."), pronouns="he"),
+ dict(svc("char.irma_voss", "Irma Voss", 52, "Printer: menus, cards and handbills", "Voss Printing, W 27th St & 7th Ave",
+     ["Left, right or out the window?", "I've never misspelled a word."], "Ink-spotted smock, glasses pushed up into gray hair, a pica ruler in the pocket", note="Two Sides to the Menu."), pronouns="she"),
  svc("char.otto_krause", "Otto Krause", 64, "Hardware store owner; sends Teddy on lock call-outs", "Krause Hardware, 6th Ave & W 31st St",
      ["Lady on Twenty-Seventh locked out. Dead husband's place. Be gentle.", "You want a key made or a door opened? Opening's extra.", "Fans in stock. Sold out by noon. Every day."],
      "Brown shop coat, a pencil, a ring of key blanks on his belt"),
@@ -87,7 +97,7 @@ def ch(*opts):
         out.append(d)
     return {"id": "c1", "choices": out}
 
-CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective", "char.cornelius_ames", "char.axel_lindgren", "char.artie_quill", "char.franklin_pell", "char.noh_bok_soon", "char.takis_lekas", "char.walter_dunphy"))
+CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective", "char.cornelius_ames", "char.axel_lindgren", "char.artie_quill", "char.franklin_pell", "char.noh_bok_soon", "char.takis_lekas", "char.walter_dunphy", "char.abe_melnick", "char.royce_tackett", "char.fermin_lau", "char.ramon_achon", "char.irma_voss"))
 HAROLD, DET = "char.harold_cho", "char.pier17_detective"
 s("dlg.side_cardiac_fare_1", "Encounter: a woman flags the cab; her husband Artie (adult, a print-shop foreman) is having a heart attack.",
   ("npc.cab_fare_night_worker", "strained", "Pennington General. Now. Not in a minute. Now. It's his heart."),
@@ -194,8 +204,8 @@ s("dlg.side_three_am_phone_2", "A payphone on the corner of W 36th & 9th rings w
   ("npc.office_cleaner", "tired", "(Payphone) Go to bed. One of us should."))
 s("dlg.side_locksmith_2", "Inside the flat (Teddy).", (T, "inner", "Three locks inside the bedroom door. Not to keep people out. To keep something in."), (T, "inner", "A box of letters. Not mine to read. Hers."))
 s("dlg.side_lost_tourists_1", "A couple from Ohio with a folded map, Herald Square.", ("npc.cab_fare_tourist", "lost", "Excuse me! The Empire State Building? The map says it's here. Here is very big."),
-  ch(("Two blocks up, east side of Fifth.", "l_r"), ("Look up.", "l_u"), ("Take the subway. Any one.", "l_w")),
-  {"id": "l_r", "speaker": "npc.cab_fare_tourist", "emotion": "happy", "text": "Two blocks up, east side of Fifth. Thank you! New Yorkers are nice!", "goto": "l_e"},
+  ch(("Two long blocks that way, on Fifth.", "l_r"), ("Look up.", "l_u"), ("Take the subway. Any one.", "l_w")),
+  {"id": "l_r", "speaker": "npc.cab_fare_tourist", "emotion": "happy", "text": "Two long blocks. Thank you! New Yorkers are nice!", "goto": "l_e"},
   {"id": "l_u", "speaker": "npc.cab_fare_tourist", "emotion": "startled", "text": "Oh! Oh, there it is. It's right there. I feel foolish. Thank you.", "goto": "l_e"},
   {"id": "l_w", "speaker": "npc.cab_fare_tourist", "emotion": "doubtful", "text": "Any one? Okay… we'll write to the paper about this.", "goto": "l_e"},
   {"id": "l_e", "speaker": "npc.cab_fare_tourist", "emotion": "warm", "text": "Norman, say thank you to the nice… person."})

@@ -118,6 +118,13 @@ polyester_palace|Polyester Pavilion|double-knits|37th-38th|POLYESTER PAVILION|PO
 raincoat_co|Mackinlow Rainwear|raincoats|37th-38th|MACKINLOW RAINWEAR|MACKINLOW/RAINWEAR/SAMPLES NOT WATERPROOF|wall
 uptown_uplift|Grand Illusion Foundations|girdles|37th-38th|GRAND ILLUSION FOUNDATIONS|GRAND ILLUSION/GIRDLES · FOUNDATIONS/ENGINEERS ON STAFF|ghost
 buyers_office|Tri-State Buying Office|buyers' office|37th-38th|TRI-STATE BUYING OFFICE · 11TH FL.|TRI-STATE BUYERS/ALL LINES SEEN/NO FREE LUNCH AFTER ONE|wall
+selvage_trust|Selvage Trust Company|textile bank|39th-40th|SELVAGE TRUST COMPANY|SELVAGE TRUST/BANKERS TO THE TRADE/WE HOLD THE EDGE|wall
+net_thirty|Net Thirty Factors|factor|39th-40th|NET THIRTY FACTORS|NET THIRTY/ACCOUNTS FACTORED/MAKE IT SIXTY|wall
+last_aria|The Last Aria|luncheonette|39th-40th|THE LAST ARIA · LUNCH|THE LAST ARIA/LUNCHEONETTE/THE OPERA STOOD HERE|neon
+forty_regular|Forty Regular|men's shop|39th-40th|FORTY REGULAR · MEN'S|FORTY REGULAR/SUITS · SLACKS/NOBODY IS|wall
+bolt_bolton|Bolt & Bolton Textiles|textiles|39th-40th|BOLT & BOLTON TEXTILES|BOLT & BOLTON/WOVENS · KNITS/ASK FOR EITHER|wall
+box_five|Box Five Cigars|cigar store|39th-40th|BOX FIVE CIGARS · PAPERS|BOX FIVE/CIGARS · PAPERS/BEST SEAT GONE SINCE '67|awning
+second_act|Second Act Shoes|women's shoes|39th-40th|SECOND ACT SHOES|SECOND ACT/LADIES' SHOES/THE FIRST ACT PINCHED|awning
 W 35th St
 buttonhole_ben|Buttonhole Benny|buttonholes|7th-8th|BUTTONHOLE BENNY|BUTTONHOLE BENNY/BUTTONHOLES WHILE YOU WAIT/BUTTONS NEXT DOOR|wall
 next_door_buttons|Next Door Buttons|buttons|7th-8th|NEXT DOOR BUTTONS|NEXT DOOR/BUTTONS · BUCKLES/WHOLESALE ONLY|wall
@@ -216,7 +223,7 @@ SHERIFF OF PARAMUS|The law ends at the mall.|western|new_rotterdam
 WIDOW OF WEEHAWKEN|She buried three husbands. The fourth is digging.|horror|daphne
 SEVEN FISTS OVER HOBOKEN|One ferry. Seven fists. No refunds.|kung fu|cormorant
 THING IN THE GOWANUS|They dumped it there in '38. It remembers.|monster|cormorant
-ONE-LUNG BOXER OF NYACK|He can't breathe. Neither will they.|kung fu|spare
+ONE-LUNG BOXER OF NYACK|He can't breathe. Neither will they.|kung fu|equality
 THE 37TH BUCKET|Thirty-six buckets made him strong. This one's personal.|kung fu|madrigal
 DRAGON MEETS DENTIST|Open wide. Fight dirty.|kung fu|madrigal
 THE CRAWLING LAUNDRY|You left it too long.|monster|daphne
@@ -238,6 +245,14 @@ THE GIANT CLAM|It opened. Brooklyn closed.|monster|palisade
 MANTIS KNEE COBRA ELBOW|Two masters. Four joints. One bus station.|kung fu|cormorant
 ACCOUNTANT WITH ONE FIST|He was good with figures. He broke most of them.|kung fu|palisade
 MOTORCYCLE WIDOWS|They got the insurance. They bought the bikes.|biker|ballyhoo
+BULLETS DON'T TIP|He waited tables. Then he quit waiting.|action|equality
+NO PARKING ON SUNDAY|They towed the wrong man's car.|action|equality
+THE NIGHT PLUMBER|He charges by the hour. He is very slow.|adult|glee
+OVERTIME AT THE OFFICE|Nobody files anything.|adult|glee
+HOUSE CALLS ONLY|The doctor is out. Way out.|adult|glee
+THE WRONG ROBE|It was hanging there.|adult|boudoir
+ROOM WITH A DRAFT|Somebody should shut that.|adult|boudoir
+THE LANDLADY KNOWS|She always knew.|adult|boudoir
 '''
 # theater | marquee face (at most 24 characters a row: capitals, digits, ' & - . only) | small board
 MARQUEES = '''
@@ -252,8 +267,11 @@ madrigal|THE BRASS FIST/THE 37TH BUCKET/DRAGON MEETS DENTIST|3 KUNG FU HITS · C
 daphne|BLOOD MOON OVER BAYONNE/WIDOW OF WEEHAWKEN/THE CRAWLING LAUNDRY|3 HORROR HITS · NURSE ON DUTY
 new_rotterdam|SHERIFF OF PARAMUS/TURNPIKE NUNS/THE TOLL COLLECTOR|BALCONY OPEN · MOSTLY
 palisade|THE GIANT CLAM/BRAIN WON'T MOVE OUT/ACCOUNTANT WITH ONE FIST|3 FEATURES · SLEEP AT OWN RISK
+equality|ONE-LUNG BOXER OF NYACK/BULLETS DON'T TIP/NO PARKING ON SUNDAY|SECOND RUN · SAME BULLETS
+glee|THE NIGHT PLUMBER/OVERTIME AT THE OFFICE/HOUSE CALLS ONLY|ADULTS ONLY · NO REFUNDS
+boudoir|THE WRONG ROBE/ROOM WITH A DRAFT/THE LANDLADY KNOWS|ADULTS ONLY · MIND THE STEP
 '''
-# six more houses: id | name | sign | where
+# nine more houses: id | name | sign | where
 HOUSES = '''
 ballyhoo|The Ballyhoo|BALLYHOO|north side, corner of 7th Ave (plain 1930s front)
 little_valor|The Little Valor|LITTLE VALOR|north side, no. 207 (narrow)
@@ -261,6 +279,9 @@ madrigal|The Madrigal|MADRIGAL|north side, no. 213 (narrow)
 daphne|The Daphne|DAPHNE|north side, nos. 215 to 223, sharing the limestone front with The Cormorant
 new_rotterdam|The New Rotterdam|NEW ROTTERDAM|south side, no. 214 (grand 1903 house)
 palisade|The Palisade|PALISADE|south side, no. 254, near 8th Ave
+equality|The Equality|EQUALITY|south side, no. 234 (one bay, a gabled picture board over the marquee)
+glee|The Glee 42nd|GLEE 42ND|south side, nos. 244 to 248, one double marquee with the Rococo Burlesk; text only, no pictures
+boudoir|The Boudoir|BOUDOIR|north side, no. 249 (4 stories, arched windows; white on a black band); text only, no pictures
 '''
 # side.marquee_letters: the message the player picks | menu text | rows
 MESSAGES = '''
@@ -278,6 +299,7 @@ STORES = '''
 Hotel Commodore, E 42nd St|Hotel Commodore|HOTEL COMMODORE|place name kept; the hotel closed in 1976 and no longer trades
 Lord and Taylor, 424 Fifth Ave|Lordling & Tailor|LORDLING & TAILOR|motto: Clothes above your station
 Arnold Constable, Fifth Ave at 40th St|Arnold Cummerbund|ARNOLD CUMMERBUND & CO.|still open in summer 1974 on the lower floors, a public library branch above; window card: OLDEST STORE IN TOWN. ASK THE CARPET
+Hotel Dixie, 241 W 42nd St and W 43rd St|Hotel Dicey|HOTEL DICEY|brand.hotel_dicey; small sign over the 42nd St entrance, name in lights on the roof of the tower on 43rd
 Horn and Hardart, W 42nd St|Hoarder & Hart|HOARDER & HART|existing brand.hoarder_hart
 '''
 # id | name | kind | sign | window lines
@@ -300,6 +322,18 @@ ritmo_discos|Discos Ritmo Alto|record shop|DISCOS RITMO ALTO · SALSA|LO ÚLTIMO
 scratch_n_save|Scratch 'n' Save|record shop|SCRATCH 'N' SAVE · USED RECORDS|LPs $1.50/B SIDES ARE NOBODY'S FAULT
 spindle_hole|The Spindle|record shop|THE SPINDLE · 8-TRACKS · TAPES|8-TRACKS $4.95/THEY CLICK. THEY ALL CLICK
 hotel_fennimont|Hotel Fennimont|hotel|HOTEL FENNIMONT · ROOMS|WEEKLY RATES/HOURLY REGRETS
+hobarts_museum|Hobart's Museum|museum|HOBART'S MUSEUM · WONDERS BELOW|THE FLEAS HAVE RETIRED/THE SIGN HAS NOT
+rococo_burlesk|Rococo Burlesk|burlesque house|ROCOCO BURLESK · 5 SHOWS DAILY|LIVE ON STAGE/THE BAND IS ON TAPE
+teletrack_42nd|Teletrack, 42nd Street|betting office|TELETRACK · 42ND ST BRANCH|HORSES BY WIRE/REGRETS IN PERSON
+back_issue_books|Back Issue Books|bookshop|BACK ISSUE BOOKS · MAGAZINES|BROWSING 50¢/MEANING TO IS FREE
+frugal_savings|Frugal Savings Bank|closed bank|FRUGAL SAVINGS BANK|THIS OFFICE IS CLOSED/THE MONEY LEFT FIRST
+muddles|Muddle's|sporting goods|MUDDLE'S · SPORTING GOODS|ARMY SURPLUS/IT'S IN HERE SOMEWHERE
+singed_steak|Singed Steak|grill|PEP-UP COLA · SINGED STEAK|STEAK, POTATO, ROLL $1.79/ALL THREE ARE BROWN
+plain_brown_books|Plain Brown Books|bookshop|PLAIN BROWN BOOKS|WE WRAP EVERYTHING/EVEN THE COOKBOOKS
+overexposed|Overexposed Cameras|camera shop|OVEREXPOSED · CAMERAS|FILM · FLASHBULBS/LAST PRICE IS NOT THE LAST PRICE
+west_soochow|West Soochow|restaurant and bar|WEST SOOCHOW · CHOW MEIN|CHINESE-AMERICAN · COCKTAILS/ONE FROM A, TWO FROM THE BAR
+nudnicks|Nudnick's|orange drink stand|NUDNICK'S · ORANGE DRINK|FRANKS 35¢/STILL HERE?
+whelmed|Whelmed Drugs|drugstore|WHELMED DRUGS|PRESCRIPTIONS · SUNDRIES/NEITHER OVER NOR UNDER
 gristlocks_grill|Gristlock's Grill|grill|GRISTLOCK'S GRILL · STEAKS|SIRLOIN $2.95/KNIFE ON REQUEST
 '''
 # id | room | kind | where | w x h m | lines | when | hand
@@ -599,8 +633,8 @@ films = [dict(id='film.' + re.sub(r'[^a-z0-9]+', '_', t.lower().replace("'", '')
 marq = [dict(theater=theater(t), face=f.split('/'), board=b) for t, f, b in rows(MARQUEES, 3)]
 houses = [dict(id='house.' + i, name=n, sign=g, where=w) for i, n, g, w in rows(HOUSES, 4)]
 messages = [dict(id='marqueeMessage.' + i, choice=c.strip('"'), rows=[] if r == '.' else r.split('/')) for i, c, r in rows(MESSAGES, 3)]
-BLOCK = dict(id='sign.deuce_block', kind='tall painted sign', where='over the marquees, W 42nd St, 7th to 8th Aves', text=['42ND STREET', f'{len(marq)} THEATERS', '100 FISTS', 'NO WAITING', 'NO SLEEPING'],
-             look='1950s paint, cream and red on brick, first line largest, one line under another. The number is the count of working marquees.')
+BLOCK = dict(id='sign.deuce_block', kind='tall painted sign', where='east side wall of the New Rotterdam, 214 W 42nd St', text=['42ND STREET', f'{len(marq)} THEATERS', '100 FISTS', 'NO WAITING', 'NO SLEEPING'],
+             look='1950s paint, dark and red on a pale wall, first line largest, one line under another. The number is the count of working marquees.')
 stores = [dict(real=r, name=n, sign=g, note=w) for r, n, g, w in rows(STORES, 4)]
 deuce = [dict(id='shopsign.' + i, name=n, kind=k, sign=s, window=w.split('/')) for i, n, k, s, w in rows(DEUCE, 5)]
 papers = []
@@ -626,7 +660,7 @@ OUT = {
  'signs_fifth.json': dict(_note=NOTE + 'Fifth and Madison Aves and E 31st St. `sign` is the name over the shop, 16 characters or fewer; `window` is a small card in the window. The department store from Fifth to Madison, 34th to 35th, is B. Alderman & Co. (brands.json).', shops=fifth),
  'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
  'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small. `repeat`: a plain neighborhood shop that may stand more than once, at least three blocks from its twin; `block` is empty, `street` is an area, and the exteriors of other districts may use it too. `windowCards`: its trade in window_cards.json.', shops=garment),
- 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: six more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, blockSign=BLOCK, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
+ 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: nine more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, blockSign=BLOCK, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
  'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the other story rooms: notices, racing forms and newspaper inside pages. A front page belongs to newspapers.json; the inside pages here fit any issue. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
 }
 err = []

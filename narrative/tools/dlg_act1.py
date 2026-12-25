@@ -49,7 +49,7 @@ S("dlg.m02_notice", "M2 o1. Corwin lobby, Saturday evening. Bernard reads the no
   (BER, "dry", "Mr. Arce. Come, hear literature. 'Notice to all residents of the Corwin Hotel.'"),
   (BER, "dry", "'The premises have been acquired by Corwin Residential Associates.' Capital A."),
   (BER, "wry", "'Inquiries to H. Lisle, counsel.' Counsel. A lawyer who signs with an initial."),
-  (ODE, "worried", "What does it mean, Mr. Ostrow? In words a person uses."),
+  (ODE, "worried", "I've paid by the week for eighteen years. What does it mean, in words a person uses?"),
   (BER, "grave", "It means we've been bought, Mrs. Pruitt. Like a sofa. Nobody asks the sofa."),
   (T, "flat", "Lisle. Who's Lisle?"),
   (BER, "dry", "A man who writes 'notwithstanding.' Men like that don't come in person."))
@@ -106,7 +106,7 @@ S("dlg.m03_payout", "M3 o8. Back at the cab line. Delroy counts the meter money 
 S("dlg.m04_feld", "M4 o1. Feld Frocks, 9th floor, W 37th St. Machines roaring. Carmen waves from row three.",
   (FEL, "weary", "Arce. Your mother says you can carry. My truck didn't come. Can you carry?"),
   (T, "flat", "Why didn't the truck come?"),
-  (FEL, "weary", "Surcharge, tax, fee. My grandfather paid the czar less."),
+  (FEL, "weary", "The Carriers own every truck. Now it's a surcharge. My grandfather paid the czar less."),
   (FEL, "weary", "My buyers leave today. I miss them, I lose the season. Two deliveries, four hundred."),
   (DWA, "cocky", "Mister, I push forty racks a day. You ain't fast, you're in my way."),
   (CAR, "proud", "That's my son! Be nice to him, Dwayne, he used to be police."),
@@ -124,7 +124,7 @@ S("dlg.m04_baek_envelope", "M4 o5. W 29th St. A Carriers' truck idles outside Se
 S("dlg.m04_augie", "M4 o7. 37th & Seventh, the morning jam. Augie Lomax steps out of the crowd, cigar in his teeth.",
   {"id": "l1", "speaker": "char.augie_lomax", "emotion": "gruff", "text": "You're the guy leaned on my boys on Twenty-Ninth. Hold on. I know you.", "if": "flag.teddy_stepped_in_baek"},
   {"id": "l1w", "speaker": "char.augie_lomax", "emotion": "gruff", "text": "You're pushing Feld's racks. They say you mind your business. Hold on. I know you.", "if": "!flag.teddy_stepped_in_baek"},
-  (AUG, "gruff", "Arce. Christmas list, Midtown. You took a turkey and a fifty. Sixty-nine.", {"id": "l2"}),
+  (AUG, "gruff", "Arce. You were on our Christmas list for cops. Turkey and a fifty, in sixty-nine.", {"id": "l2"}),
   (T, "flat", "Seventy. And it was a ham.", {"id": "l3"}),
   (AUG, "gruff", "Thirty-Seventh's a parking lot seven to ten. That's not traffic. That's my office.", {"id": "l4"}),
   (AUG, "warning", "You carry for Feld, fine. You carry opinions, you carry 'em someplace else.", {"id": "l5"}),
@@ -204,6 +204,7 @@ S("dlg.m07_kearney", "M7 o5. Midtown Central front desk. Sgt. Kearney behind the
   (KEA, "quiet", "Whatever he's selling you, son, check the bottom of the box."))
 S("dlg.m07_yes", "M7 o7. The Shamrock Rail, end of the bar. Mayhew alone with a beer and a racing form.",
   (MAY, "warm", "Kid. Sit. Knew you'd come. Nobody says no in July."),
+  {"id": "l1b", "speaker": MAY, "emotion": "warm", "text": "Hear that knock? Every third one's on the house. That's church, kid."},
   (T, "flat", "The Corwin. They're giving old men thirty days."),
   (MAY, "serious", "So say yes, and I make a call, and the Corwin stays open through Labor Day."),
   C(ch("Yes. The Corwin stays open.", "l_yes"),
@@ -224,6 +225,7 @@ S("dlg.m08_spotted", "M8 o3. 8th & W 38th. The flash goes off. Brannock turns.",
   (BRA, "angry", "Stop right there! Police!"))
 S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing hard. Brannock bursts in a beat later.",
   (RIT, "calm", "Sugar, you've been on that stool an hour. Haven't you?"),
+  {"id": "l1b", "speaker": RIT, "emotion": "calm", "text": "Your ashtray's full and your egg's half gone. Look at the mess you made."},
   (D, "breathless", "Hour and a half. Gin and tonic, no gin."),
   (BRA, "angry", "Rita. A woman came in here. Tall. Red dress. Bag."),
   (RIT, "dry", "Officer, every woman in here is tall in the right light. You drinking or leaving?"),
@@ -273,6 +275,11 @@ S("dlg.m09_concourse", "M9 o10. Penn Station concourse, under the Garden. Firewo
   {"id": "l_end2", "speaker": T, "emotion": "warm", "text": "Teddy. Happy Fourth, Delphine."})
 
 # ---------------- COMBAT REWORK additions (26 Nov 2026)
+S("dlg.m01_stray", "M1 o2. The player has left the walk. One line at a time, each a while after the one before; with the last he goes on alone.",
+  {"id": "l1", "speaker": "char.carl_mayhew", "emotion": "dry", "text": "Take your time. It's only my evening."},
+  {"id": "l2", "speaker": "char.carl_mayhew", "emotion": "gruff", "text": "Broadway's this way, kid. It hasn't moved."},
+  {"id": "l3", "speaker": "char.carl_mayhew", "emotion": "irritated", "text": "I'm sixty feet from a bar and I'm waiting for you."},
+  {"id": "l4", "speaker": "char.carl_mayhew", "emotion": "flat", "text": "Fine. Thirty-First and Broadway. I'll be the one who got there."})
 S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b). Branches on whether Lefkowitz reached the call box.",
   {"id": "l1", "speaker": ODE, "emotion": "shaken", "text": "Mr. Lefkowitz made the call box. In his slippers. He's proud of himself.", "if": "!flag.m01_witness_stopped"},
   {"id": "l2", "speaker": T, "emotion": "inner", "text": "Call box means a description. Description means a report. With my name in it.", "if": "!flag.m01_witness_stopped"},
@@ -280,16 +287,16 @@ S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b).
   {"id": "l2s", "speaker": T, "emotion": "inner", "text": "No call box, no description, no report. For the record, there is no record.", "if": "flag.m01_witness_stopped"},
   {"id": "l3", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central.", "if": "!flag.m01_witness_stopped"},
   {"id": "l3s", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. I put him on the crosstown bus. Minus the gun.", "if": "flag.m01_witness_stopped"},
-  {"id": "l4", "speaker": ODE, "emotion": "dry", "text": "And you'll sleep it off behind the glass. Here. The master keys. Manny forgot them."})
+  {"id": "l4", "speaker": ODE, "emotion": "dry", "text": "And you'll sleep it off behind the glass. Master keys. Manny has days, and no memory."})
 S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 'movers' have been thrown down the stairs.",
   (HOL, "cheerful", "Shipmate! Two of 'em! Like the old days in Marseille!"),
   (T, "breathless", "They said they were moving your furniture, Mr. Hollis."),
   (HOL, "cheerful", "My furniture is a chair and a radio. I'm keeping both."))
 S("dlg.m03_fare", "M3 o6. The last fare, in the back of Delroy's cab, going up Eighth. It plays while Teddy drives.",
-  ("npc.fare_runner", "friendly", "Nice cab. Yours?"),
-  (T, "dry", "A friend's. I'm keeping it warm for him."),
-  ("npc.fare_runner", "sly", "That his cash box up front? Smart. Right where he can see it."),
-  (T, "flat", "That's the idea."))
+  ("npc.fare_runner", "friendly", "Eighth? At this hour? Tenth. The lights are timed."),
+  (T, "dry", "You drive one of these?"),
+  ("npc.fare_runner", "sly", "Two years. We kept the cash box under the seat. Yours is right out front."),
+  (T, "flat", "It's my friend's box. He likes to see it."))
 S("dlg.m03_runner_caught", "M3 o6c. The fare who ran with Delroy's cash box, caught on W 41st St.",
   ("npc.fare_runner", "panicked", "Okay! Okay! It's all there! I got laid off Tuesday, man!"),
   (T, "tired", "So did half the city. Give me the box. Go home."),

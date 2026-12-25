@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_lost_doublebill",
+  "volume": {
+    "at": "W 42nd St & 7th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "13:00",
+      "17:00"
+    ],
+    "weather": [
+      "any"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_lost_doublebill",
+      "at": "W 42nd St & 7th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

@@ -262,9 +262,21 @@
       "voice": "car"
     },
     {
+      "context": "echo_garden_runaway",
+      "emotion": "wry",
+      "text": "Central, that horse on Seventh is back indoors. She had the light the whole way.",
+      "voice": "car"
+    },
+    {
+      "context": "echo_tin_birds",
+      "emotion": "flat",
+      "text": "Central, all cars: birds in the roadway, Thirty-Second. Wind-up. …I'm reading it.",
+      "voice": "dispatcher"
+    },
+    {
       "context": "shift",
       "emotion": "flat",
-      "text": "Central, all cars: four-to-midnight tour coming on. Look alive.",
+      "text": "Central, all cars: new tour coming on. Look alive.",
       "voice": "dispatcher"
     },
     {

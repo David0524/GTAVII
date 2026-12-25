@@ -980,6 +980,12 @@
           "spot": "two stools from the end",
           "pose": "sit",
           "faces": "player"
+        },
+        {
+          "who": "npc.counterwoman",
+          "spot": "behind the counter",
+          "pose": "stand",
+          "faces": "player"
         }
       ],
       "cutscene": "cut.m12_lunch_counter"
@@ -2218,6 +2224,12 @@
           "spot": "at the hotel door",
           "pose": "stand",
           "faces": "player"
+        },
+        {
+          "who": "char.bernard_ostrow",
+          "spot": "on the sidewalk barefoot with a typewriter",
+          "pose": "stand",
+          "faces": "player"
         }
       ],
       "placeNotEntered": true,
@@ -2564,6 +2576,7 @@
           "faces": "player"
         }
       ],
+      "lead_slot": "resident_lobby",
       "cutscene": "cut.m30_lobby_chair"
     },
     {
@@ -2595,7 +2608,8 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "lead_slot": "public_guest_lobby"
     },
     {
       "mission": "mission.lease",
@@ -2649,6 +2663,24 @@
     {
       "mission": "mission.lease",
       "number": 31,
+      "objective": "o3s",
+      "script": "dlg.m31_rice_shop",
+      "lead": "char.delphine_moore",
+      "place": "loc.beauty_shop",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.mi_sook_baek",
+          "spot": "in the shop doorway with a covered pot",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.lease",
+      "number": 31,
       "objective": "o4",
       "script": "dlg.m31_kye",
       "lead": "char.delphine_moore",
@@ -2657,12 +2689,31 @@
       "people": [
         {
           "who": "char.mi_sook_baek",
-          "spot": "across the back-room table",
+          "slot": "mi_sook_baek",
           "pose": "sit",
           "faces": "player"
         }
       ],
       "placeNotEntered": true
+    },
+    {
+      "mission": "mission.lease",
+      "number": 31,
+      "objective": "o5",
+      "script": "dlg.m31_rice",
+      "lead": "char.delphine_moore",
+      "place": "interior.hanyang_house",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.mi_sook_baek",
+          "slot": "mi_sook_baek",
+          "pose": "sit",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true,
+      "lead_slot": "kye_guest"
     },
     {
       "mission": "mission.labor_day",

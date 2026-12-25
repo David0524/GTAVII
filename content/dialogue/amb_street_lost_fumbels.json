@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_fumbels",
+  "context": "Two shoppers between the two big stores.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "firm",
+      "text": "My mother was Fumbels. I'm Fumbels. My sister married into Mercy's.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "careful",
+      "text": "Do you speak?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.shopper",
+      "emotion": "grave",
+      "text": "On the bridge. We meet on neutral escalators.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

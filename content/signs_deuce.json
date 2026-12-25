@@ -1,5 +1,5 @@
 {
-  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: six more theaters. `marqueeMessages`: the player's choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.",
+  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: nine more theaters. `marqueeMessages`: the player's choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.",
   "films": [
     {
       "id": "film.fist_of_the_paper_tiger",
@@ -62,7 +62,7 @@
       "title": "ONE-LUNG BOXER OF NYACK",
       "posterLine": "He can't breathe. Neither will they.",
       "genre": "kung fu",
-      "theater": null
+      "theater": "house.equality"
     },
     {
       "id": "film.the_37th_bucket",
@@ -210,20 +210,76 @@
       "posterLine": "They got the insurance. They bought the bikes.",
       "genre": "biker",
       "theater": "house.ballyhoo"
+    },
+    {
+      "id": "film.bullets_dont_tip",
+      "title": "BULLETS DON'T TIP",
+      "posterLine": "He waited tables. Then he quit waiting.",
+      "genre": "action",
+      "theater": "house.equality"
+    },
+    {
+      "id": "film.no_parking_on_sunday",
+      "title": "NO PARKING ON SUNDAY",
+      "posterLine": "They towed the wrong man's car.",
+      "genre": "action",
+      "theater": "house.equality"
+    },
+    {
+      "id": "film.the_night_plumber",
+      "title": "THE NIGHT PLUMBER",
+      "posterLine": "He charges by the hour. He is very slow.",
+      "genre": "adult",
+      "theater": "house.glee"
+    },
+    {
+      "id": "film.overtime_at_the_office",
+      "title": "OVERTIME AT THE OFFICE",
+      "posterLine": "Nobody files anything.",
+      "genre": "adult",
+      "theater": "house.glee"
+    },
+    {
+      "id": "film.house_calls_only",
+      "title": "HOUSE CALLS ONLY",
+      "posterLine": "The doctor is out. Way out.",
+      "genre": "adult",
+      "theater": "house.glee"
+    },
+    {
+      "id": "film.the_wrong_robe",
+      "title": "THE WRONG ROBE",
+      "posterLine": "It was hanging there.",
+      "genre": "adult",
+      "theater": "house.boudoir"
+    },
+    {
+      "id": "film.room_with_a_draft",
+      "title": "ROOM WITH A DRAFT",
+      "posterLine": "Somebody should shut that.",
+      "genre": "adult",
+      "theater": "house.boudoir"
+    },
+    {
+      "id": "film.the_landlady_knows",
+      "title": "THE LANDLADY KNOWS",
+      "posterLine": "She always knew.",
+      "genre": "adult",
+      "theater": "house.boudoir"
     }
   ],
   "blockSign": {
     "id": "sign.deuce_block",
     "kind": "tall painted sign",
-    "where": "over the marquees, W 42nd St, 7th to 8th Aves",
+    "where": "east side wall of the New Rotterdam, 214 W 42nd St",
     "text": [
       "42ND STREET",
-      "11 THEATERS",
+      "14 THEATERS",
       "100 FISTS",
       "NO WAITING",
       "NO SLEEPING"
     ],
-    "look": "1950s paint, cream and red on brick, first line largest, one line under another. The number is the count of working marquees."
+    "look": "1950s paint, dark and red on a pale wall, first line largest, one line under another. The number is the count of working marquees."
   },
   "houses": [
     {
@@ -261,6 +317,24 @@
       "name": "The Palisade",
       "sign": "PALISADE",
       "where": "south side, no. 254, near 8th Ave"
+    },
+    {
+      "id": "house.equality",
+      "name": "The Equality",
+      "sign": "EQUALITY",
+      "where": "south side, no. 234 (one bay, a gabled picture board over the marquee)"
+    },
+    {
+      "id": "house.glee",
+      "name": "The Glee 42nd",
+      "sign": "GLEE 42ND",
+      "where": "south side, nos. 244 to 248, one double marquee with the Rococo Burlesk; text only, no pictures"
+    },
+    {
+      "id": "house.boudoir",
+      "name": "The Boudoir",
+      "sign": "BOUDOIR",
+      "where": "north side, no. 249 (4 stories, arched windows; white on a black band); text only, no pictures"
     }
   ],
   "marquees": [
@@ -362,6 +436,33 @@
         "ACCOUNTANT WITH ONE FIST"
       ],
       "board": "3 FEATURES · SLEEP AT OWN RISK"
+    },
+    {
+      "theater": "house.equality",
+      "face": [
+        "ONE-LUNG BOXER OF NYACK",
+        "BULLETS DON'T TIP",
+        "NO PARKING ON SUNDAY"
+      ],
+      "board": "SECOND RUN · SAME BULLETS"
+    },
+    {
+      "theater": "house.glee",
+      "face": [
+        "THE NIGHT PLUMBER",
+        "OVERTIME AT THE OFFICE",
+        "HOUSE CALLS ONLY"
+      ],
+      "board": "ADULTS ONLY · NO REFUNDS"
+    },
+    {
+      "theater": "house.boudoir",
+      "face": [
+        "THE WRONG ROBE",
+        "ROOM WITH A DRAFT",
+        "THE LANDLADY KNOWS"
+      ],
+      "board": "ADULTS ONLY · MIND THE STEP"
     }
   ],
   "marqueeMessages": [
@@ -449,6 +550,12 @@
       "name": "Arnold Cummerbund",
       "sign": "ARNOLD CUMMERBUND & CO.",
       "note": "still open in summer 1974 on the lower floors, a public library branch above; window card: OLDEST STORE IN TOWN. ASK THE CARPET"
+    },
+    {
+      "real": "Hotel Dixie, 241 W 42nd St and W 43rd St",
+      "name": "Hotel Dicey",
+      "sign": "HOTEL DICEY",
+      "note": "brand.hotel_dicey; small sign over the 42nd St entrance, name in lights on the roof of the tower on 43rd"
     },
     {
       "real": "Horn and Hardart, W 42nd St",
@@ -636,6 +743,126 @@
       "window": [
         "WEEKLY RATES",
         "HOURLY REGRETS"
+      ]
+    },
+    {
+      "id": "shopsign.hobarts_museum",
+      "name": "Hobart's Museum",
+      "kind": "museum",
+      "sign": "HOBART'S MUSEUM · WONDERS BELOW",
+      "window": [
+        "THE FLEAS HAVE RETIRED",
+        "THE SIGN HAS NOT"
+      ]
+    },
+    {
+      "id": "shopsign.rococo_burlesk",
+      "name": "Rococo Burlesk",
+      "kind": "burlesque house",
+      "sign": "ROCOCO BURLESK · 5 SHOWS DAILY",
+      "window": [
+        "LIVE ON STAGE",
+        "THE BAND IS ON TAPE"
+      ]
+    },
+    {
+      "id": "shopsign.teletrack_42nd",
+      "name": "Teletrack, 42nd Street",
+      "kind": "betting office",
+      "sign": "TELETRACK · 42ND ST BRANCH",
+      "window": [
+        "HORSES BY WIRE",
+        "REGRETS IN PERSON"
+      ]
+    },
+    {
+      "id": "shopsign.back_issue_books",
+      "name": "Back Issue Books",
+      "kind": "bookshop",
+      "sign": "BACK ISSUE BOOKS · MAGAZINES",
+      "window": [
+        "BROWSING 50¢",
+        "MEANING TO IS FREE"
+      ]
+    },
+    {
+      "id": "shopsign.frugal_savings",
+      "name": "Frugal Savings Bank",
+      "kind": "closed bank",
+      "sign": "FRUGAL SAVINGS BANK",
+      "window": [
+        "THIS OFFICE IS CLOSED",
+        "THE MONEY LEFT FIRST"
+      ]
+    },
+    {
+      "id": "shopsign.muddles",
+      "name": "Muddle's",
+      "kind": "sporting goods",
+      "sign": "MUDDLE'S · SPORTING GOODS",
+      "window": [
+        "ARMY SURPLUS",
+        "IT'S IN HERE SOMEWHERE"
+      ]
+    },
+    {
+      "id": "shopsign.singed_steak",
+      "name": "Singed Steak",
+      "kind": "grill",
+      "sign": "PEP-UP COLA · SINGED STEAK",
+      "window": [
+        "STEAK, POTATO, ROLL $1.79",
+        "ALL THREE ARE BROWN"
+      ]
+    },
+    {
+      "id": "shopsign.plain_brown_books",
+      "name": "Plain Brown Books",
+      "kind": "bookshop",
+      "sign": "PLAIN BROWN BOOKS",
+      "window": [
+        "WE WRAP EVERYTHING",
+        "EVEN THE COOKBOOKS"
+      ]
+    },
+    {
+      "id": "shopsign.overexposed",
+      "name": "Overexposed Cameras",
+      "kind": "camera shop",
+      "sign": "OVEREXPOSED · CAMERAS",
+      "window": [
+        "FILM · FLASHBULBS",
+        "LAST PRICE IS NOT THE LAST PRICE"
+      ]
+    },
+    {
+      "id": "shopsign.west_soochow",
+      "name": "West Soochow",
+      "kind": "restaurant and bar",
+      "sign": "WEST SOOCHOW · CHOW MEIN",
+      "window": [
+        "CHINESE-AMERICAN · COCKTAILS",
+        "ONE FROM A, TWO FROM THE BAR"
+      ]
+    },
+    {
+      "id": "shopsign.nudnicks",
+      "name": "Nudnick's",
+      "kind": "orange drink stand",
+      "sign": "NUDNICK'S · ORANGE DRINK",
+      "window": [
+        "FRANKS 35¢",
+        "STILL HERE?"
+      ]
+    },
+    {
+      "id": "shopsign.whelmed",
+      "name": "Whelmed Drugs",
+      "kind": "drugstore",
+      "sign": "WHELMED DRUGS",
+      "window": [
+        "PRESCRIPTIONS · SUNDRIES",
+        "NEITHER OVER NOR UNDER"
       ]
     },
     {

@@ -55,7 +55,7 @@ PHOTO_AT = {
     ("ev_light_fingers", "o1"): "W 42nd St & 5th Ave, SW corner",
     ("fire_escape_gardens", "o3"): "W 28th St & 9th Ave, NE corner",
     ("fire_escape_gardens", "o4"): "W 29th St & 9th Ave, SE corner",
-    ("high_line", "o3"): "W 30th St & 10th Ave",
+    ("high_line", "o3"): "W 30th St, 9th–10th Ave",
     ("photo_night_desk", "o3"): "W 34th St & 7th Ave, NW corner",
     ("pigeon_bands", "o3"): "loc.bryant_park",
     ("pigeon_bands", "o4"): "loc.nypl_main",                 # "On the Library steps!"
@@ -84,7 +84,7 @@ DIALOGUE_MARKER = {
     ("the_ledger", "o2"): _COR, ("closing", "o1"): "interior.varelas_office", ("lease", "o1"): _ARD,
     ("yes", "o2b"): "interior.carmen_apartment", ("yes", "o3"): "interior.carmen_apartment",
     ("surcharge", "o1"): "interior.feld_loft",
-    ("lease", "o4"): "interior.hanyang_house", ("shoebox", "o10"): "interior.hanyang_house",
+    ("lease", "o4"): "interior.hanyang_house", ("lease", "o5"): "interior.hanyang_house", ("shoebox", "o10"): "interior.hanyang_house",
     ("flip", "o2"): "interior.gc_whispering_gallery", ("whispering_corner", "o6"): "interior.gc_whispering_gallery",
 }
 # Scenes added in the player read-through (23 Dec): (mission, before this objective) -> objective.
@@ -159,7 +159,7 @@ def _unlockers():
 
 
 BLOCKED_ON = {
-    "high_line": ["prop.freight_train", "tv.hl_w30_ladder"],
+    "high_line": ["prop.freight_train"],
     "pigeon_commodore": ["npc.racing_pigeon"],   # o3 follows a bird in flight; nothing flies one yet
     "rizo_147": ["prop.rizo_painted_car"],       # o4 photographs it; nothing draws it yet
 }

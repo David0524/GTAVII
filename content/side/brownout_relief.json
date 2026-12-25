@@ -21,8 +21,8 @@
     {
       "id": "o2",
       "type": "goto",
-      "text": "The ice house, W 26th & 8th",
-      "to": "W 26th St & 8th Ave",
+      "text": "The ice cellar, W 25th & 7th",
+      "to": "W 25th St & 7th Ave",
       "radius": 20
     },
     {

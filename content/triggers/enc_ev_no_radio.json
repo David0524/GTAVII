@@ -1,10 +1,10 @@
 {
   "id": "trigger.enc_ev_no_radio",
   "volume": {
-    "at": "W 25th St & 10th Ave",
+    "at": "W 25th St & 9th Ave",
     "radius": 120,
     "alsoAt": [
-      "W 33rd St & 10th Ave",
+      "W 28th St & 9th Ave",
       "W 37th St & 9th Ave",
       "E 27th St & Madison Ave",
       "W 40th St & 8th Ave",

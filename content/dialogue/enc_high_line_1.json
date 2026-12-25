@@ -1,6 +1,6 @@
 {
   "id": "dlg.enc_high_line_1",
-  "context": "W 30th St & 10th Ave, under the elevated freight line. A retired conductor with a camera he can't use up there.",
+  "context": "W 30th St & 9th Ave, looking west to the elevated freight line at Tenth. A retired conductor with a camera he can't hold still.",
   "lines": [
     {
       "id": "l1",
@@ -12,7 +12,7 @@
       "id": "l2",
       "speaker": "npc.rail_buff",
       "emotion": "wistful",
-      "text": "My knees won't do the ladder. Get up there and catch her coming round the bend."
+      "text": "My hands shake now. Walk down to the end of the block and catch her going over the street."
     }
   ]
 }

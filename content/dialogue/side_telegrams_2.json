@@ -3,6 +3,24 @@
   "context": "The telegraph office, the round finished.",
   "lines": [
     {
+      "id": "l0a",
+      "speaker": "npc.bank_teller",
+      "emotion": "reading",
+      "text": "Let's see the slips. Twenty-Eighth Street signed, 'Not before supper.' That's not a name."
+    },
+    {
+      "id": "l0b",
+      "speaker": "npc.bank_teller",
+      "emotion": "reading",
+      "text": "Thirty-Ninth signed, 'Read to me by the messenger.' You read it to her?"
+    },
+    {
+      "id": "l0c",
+      "speaker": "npc.bank_teller",
+      "emotion": "softer",
+      "text": "Her glasses were upstairs. They're always upstairs. People don't want to be alone with it."
+    },
+    {
       "id": "l1",
       "speaker": "npc.bank_teller",
       "emotion": "brisk",

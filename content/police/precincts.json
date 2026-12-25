@@ -105,7 +105,7 @@
   ],
   "reports": {
     "note": "Per the CORE_SYSTEMS design: witnesses run to red police call boxes; each precinct keeps reports with descriptions (lead, clothing colours, vehicle). Narrative supplies the text below.",
-    "callBoxColour": "red (period police call boxes on lampposts)"
+    "callBoxColour": "red (a box on its own red post, as built)"
   },
   "copKilled": {
     "note": "User: 'Fully lethal everywhere'; missions follow the genre (heat only, never a fail or branch).",

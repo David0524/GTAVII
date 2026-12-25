@@ -401,14 +401,14 @@
         "Find my letters and I'll put up whatever you want. Within reason."
       ]
     },
-    "home": "W 44th St & 8th Ave",
+    "home": "W 43rd St & 8th Ave",
     "haunts": [
       {
         "at": "W 42nd St & 8th Ave",
         "why": "The box office"
       },
       {
-        "at": "W 44th St & 8th Ave",
+        "at": "W 43rd St & 8th Ave",
         "why": "Her apartment over the deli"
       }
     ],
@@ -416,13 +416,13 @@
       {
         "from": "00:00",
         "to": "07:00",
-        "at": "W 44th St & 8th Ave",
+        "at": "W 43rd St & 8th Ave",
         "activity": "sleep"
       },
       {
         "from": "07:00",
         "to": "12:00",
-        "at": "W 44th St & 8th Ave",
+        "at": "W 43rd St & 8th Ave",
         "activity": "home"
       },
       {
@@ -434,7 +434,7 @@
       {
         "from": "23:00",
         "to": "00:00",
-        "at": "W 44th St & 8th Ave",
+        "at": "W 43rd St & 8th Ave",
         "activity": "home"
       }
     ],
@@ -781,7 +781,7 @@
         "Laci, the corner! The corner! Your mother is watching from heaven, Laci!"
       ]
     },
-    "home": "W 35th St & 10th Ave",
+    "home": "W 35th St & 9th Ave",
     "haunts": [
       {
         "at": "W 35th St & 8th Ave",
@@ -792,13 +792,13 @@
       {
         "from": "00:00",
         "to": "07:00",
-        "at": "W 35th St & 10th Ave",
+        "at": "W 35th St & 9th Ave",
         "activity": "sleep"
       },
       {
         "from": "07:00",
         "to": "07:30",
-        "at": "W 35th St & 10th Ave",
+        "at": "W 35th St & 9th Ave",
         "activity": "home"
       },
       {
@@ -810,7 +810,7 @@
       {
         "from": "17:00",
         "to": "00:00",
-        "at": "W 35th St & 10th Ave",
+        "at": "W 35th St & 9th Ave",
         "activity": "home"
       }
     ],
