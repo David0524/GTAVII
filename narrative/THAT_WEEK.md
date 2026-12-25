@@ -77,9 +77,9 @@ Fact: The new President was sworn in about noon on Friday, August 9, 1974. Sourc
 
 - So this fella walks around the park at night and shoots muggers.
 - In the picture, or on the way here?
-- People clapped. I didn't know where to look.
+- My cousin says they clapped at his. At mine, somebody ate.
 
-Fact: A film about a man who shoots muggers opened in New York on July 24, 1974. The talk doesn't name it. Source: https://catalog.afi.com/Film/54021-DEATH-WISH. How sure: date firm; that people clapped is our invention, no source found.
+Fact: A film about a man who shoots muggers opened in New York on July 24, 1974. The talk doesn't name it. Source: https://catalog.afi.com/Film/54021-DEATH-WISH. How sure: date firm; the clapping is hearsay in the talk too, no source found.
 
 ## W 27th St & 8th Ave, 17:00 to 21:00, 1974-07-31
 

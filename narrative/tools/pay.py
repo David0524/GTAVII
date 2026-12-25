@@ -12,9 +12,9 @@ T, D, N = "char.teddy_arce", "char.delphine_moore", "char.nick_varelas"
 PAY = {
  "mission.dusk_on_broadway": ({}, [], "Exception: Teddy refuses the offer. Nothing is paid."),
  "mission.night_desk": ({T: 120}, [], "A week's wages at the night desk, in an envelope from Prentiss."),
- "mission.hack": ({T: 380}, [], "Delroy's cab: fares and tips, after Delroy's cut."),
+ "mission.hack": ({T: 380}, [], "Delroy's cab: fares and tips, after Delroy's cut. Half the locks: $240."),
  "mission.surcharge": ({T: 450}, [], "Feld pays $400 for the two deliveries; Augie slips him $50 to see nothing."),
- "mission.contact_sheet": ({T: 500}, [], "The Dispatch pays for the picture of Lisle and Mayhew together (Bernard set it up)."),
+ "mission.contact_sheet": ({T: 500}, [{"flag": "flag.locks_owed", "lead": T, "money": -480, "why": "Krause's Hardware: a floor of locks"}], "The Dispatch pays for the picture of Lisle and Mayhew together (Bernard set it up)."),
  "mission.the_club": ({D: 450}, [], "Delphine's own week, after Brannock's fifty. The club's pot isn't hers and is never counted as income."),
  "mission.yes": ({T: 500}, [{"flag": "flag.mayhew_saw_photo", "lead": T, "money": 500, "why": "Mayhew pays more to make the photograph go away"}],
                  "Half of Mayhew's first $1,000 week, in advance."),

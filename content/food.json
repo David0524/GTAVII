@@ -290,6 +290,33 @@
         ]
       },
       {
+        "dish": "tuna",
+        "room": "interior.herald_lunch_counter",
+        "speaker": "the counterwoman, 50s",
+        "lines": [
+          "Tuna on rye. The pickle's for your health.",
+          "He doesn't measure the mayonnaise. He feels it."
+        ]
+      },
+      {
+        "dish": "pie",
+        "room": "interior.royal_cafeteria",
+        "speaker": "the counterman, 60s",
+        "lines": [
+          "Apple. The point's the best bite, so save it or don't.",
+          "Coffee comes with. Fork's in the coffee. Long day."
+        ]
+      },
+      {
+        "dish": "pastrami",
+        "room": "biz.zelnicks",
+        "speaker": "the carver, 60s",
+        "lines": [
+          "By hand. The machine's for ham, and we don't have ham.",
+          "Mustard's on the table. Ask for mayonnaise and I sit down."
+        ]
+      },
+      {
         "dish": "coffee",
         "room": "interior.herald_lunch_counter",
         "speaker": "the counterwoman, 50s",
@@ -324,6 +351,65 @@
           "Kraut's hot, mustard's hotter. Your train's on nine.",
           "Lean forward. Everybody forgets to lean forward."
         ]
+      }
+    ]
+  },
+  "clears": {
+    "how": "Said when the plate is taken away: `end` with the finished plate (name_end), `half` if some is left (name_half). About every other plate; never over a story line, and not in a mission unless its own talk is over. The ricepot is at Ma's table, only for Teddy. In M11 Tina's pie stands whole and untouched: no line.",
+    "dishes": [
+      {
+        "dish": "eggs",
+        "speaker": "the counterwoman, 50s",
+        "end": "You did the plate with the toast. Good.",
+        "half": "You left the yolk. That's the egg, hon."
+      },
+      {
+        "dish": "tuna",
+        "speaker": "the counterwoman, 50s",
+        "end": "Even the pickle. I'll tell him.",
+        "half": "Wrap that? It's still lunch at four."
+      },
+      {
+        "dish": "reuben",
+        "speaker": "the counterwoman, 50s",
+        "end": "Nobody finishes that. Stand up slow.",
+        "half": "Half's respectable. Half's what I do."
+      },
+      {
+        "dish": "coffee",
+        "speaker": "the counterwoman, 50s",
+        "end": "That's the bottom of the cup. Here's another top.",
+        "half": "Cold? Give it. I'll start you over."
+      },
+      {
+        "dish": "pie",
+        "speaker": "the counterman, 60s",
+        "end": "Clean plate. My wife should see this.",
+        "half": "Who hurt you? It's pie."
+      },
+      {
+        "dish": "pastrami",
+        "speaker": "the carver, 60s",
+        "end": "Look at that. Not a seed left.",
+        "half": "I'll wrap it. You'll want it at midnight. Everybody does."
+      },
+      {
+        "dish": "porterhouse",
+        "speaker": "the waiter, 60s",
+        "end": "I'll tell the chef. He'll say he knew.",
+        "half": "For the dog? We never ask the dog's name."
+      },
+      {
+        "dish": "hanyang",
+        "speaker": "the owner's sister, 40s",
+        "end": "All the small dishes too. You were hungry since last week.",
+        "half": "You talk too much. The meat waited for you."
+      },
+      {
+        "dish": "ricepot",
+        "speaker": "Carmen Arce, 60s",
+        "end": "Good. Now you can tell me what's wrong.",
+        "half": "Half? Who fed you? Who is she?"
       }
     ]
   },
