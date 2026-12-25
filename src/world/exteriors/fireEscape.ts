@@ -10,6 +10,8 @@
  */
 import type { Kit } from './kit';
 
+/** a balcony before one narrow window is wider than its bay: room for the opening and a man beside it; kept on its wall */
+export const escapeSpan = (c: number, w: number, L: number): [number, number] => { const q = Math.min(L - 0.1, Math.max(2.3, w)); return [Math.max(q / 2 + 0.05, Math.min(L - q / 2 - 0.05, c)), q]; };
 type Rect2 = [number, number, number, number]; // s0, s1, d0, d1
 export interface EscapeLevel { y: number; /** the opening the stair from below comes up through */ hatch: Rect2 | null; /** the gap in the front rail where the drop ladder is stepped off */ gap: [number, number] | null;
   stair: { dir: 1 | -1; sA: number; sB: number; yA: number; yB: number } | null }
@@ -17,7 +19,7 @@ export interface EscapeLevel { y: number; /** the opening the stair from below c
 export interface EscapeLayout { s0: number; s1: number; depth: number; rail: number; in: number; out: number; levels: EscapeLevel[]; /** the drop ladder: its two rails, its plane, its lowest end, the ends of its rails */ ladder: { s0: number; s1: number; d: number; foot: number; top: number; deck: number } | null }
 export const RUNG = 0.3, FIRST = 0.15, OVER = 0.9;
 export function escapeLayout(cx: number, width: number, levels: number[], groundFloorH: number, /** every stair climbs the same way along the wall (1: away from the face's start), as on most tenements; 0: turn and turn about */ fall: -1 | 0 | 1 = 0): EscapeLayout {
-  const s0 = cx - width / 2, s1 = cx + width / 2, y = levels.map((q) => q + 0.08), ls = s1 - 0.95; // (platform just below the sills)
+  const s0 = cx - width / 2, s1 = cx + width / 2, y = levels.map((q) => q + 0.08), ls = fall < 0 ? s0 + 0.53 : s1 - 0.95; // (platform just below the sills; the ladder comes up at the end where the first stair does not start)
   const stair = (i: number): EscapeLevel['stair'] => { if (i < 0 || i + 1 >= y.length) return null; const dir = fall ? fall : i % 2 === 0 ? 1 : -1; return { dir, sA: dir > 0 ? s0 + 0.35 : s1 - 0.35, sB: dir > 0 ? s1 - 0.7 : s0 + 0.7, yA: y[i], yB: y[i + 1] }; };
   return { s0, s1, depth: 1.05, rail: 0.92, in: 0.18, out: 0.62, levels: y.map((q, i) => { const under = stair(i - 1); return { y: q, stair: stair(i), gap: i === 0 ? [ls - 0.09, ls + 0.51] : null, hatch: under ? [Math.min(under.sB, under.sB - under.dir * 0.95), Math.max(under.sB, under.sB - under.dir * 0.95), 0.08, 0.8] : null }; }),
     ladder: y.length ? { s0: ls, s1: ls + 0.42, d: 1.05 + 0.04, foot: Math.min(2.6, groundFloorH - 1.2), top: y[0] + OVER, deck: y[0] } : null };

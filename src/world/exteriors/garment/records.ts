@@ -96,8 +96,10 @@ export function byRecord(s: BuildingSpec): BuildingSpec {
   const r = RECORDS[s.gameId]; if (!r) return s;
   const [mat, tone] = WALLS[r.wall], ch0 = r.tall ?? (r.crown === 'parapet' ? 0.8 : 1.05), total = s.roofH, ch = r.up ? ch0 : Math.max(0.8, total - 4.1), shop = Math.max(3.5, Math.min(r.up > 2 ? 4.4 : 4.8, total - ch - r.up * 2.85)), rest = total - ch - shop;
   const share = Array.from({ length: r.up }, (_, i) => 1.08 - (r.up > 1 ? (0.16 * i) / (r.up - 1) : 0.08)), sum = share.reduce((a, b) => a + b, 0), way = (f: FaceSpec): 'ave' | 'side' => (Math.abs(f.b[1] - f.a[1]) > Math.abs(f.b[0] - f.a[0]) ? 'ave' : 'side');
+  // (the record counts the longest wall on a street; a shorter one round a corner takes its share)
+  const longest = { ave: 0, side: 0 }; for (const f of s.faces) longest[way(f)] = Math.max(longest[way(f)], Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]));
   const faces = s.faces.map((f): FaceSpec => {
-    const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), k = way(f), n = L < 4.5 ? undefined : r[k], q: FaceSpec = { ...f, fireEscape: undefined }; if (!n) return n === undefined && L > 4.5 && r[k] === undefined ? { ...f, fireEscape: undefined } : q;
+    const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), k = way(f), all = r[k], n = L < 4.5 || all === undefined ? undefined : Math.max(1, Math.round((all * L) / longest[k])), q: FaceSpec = { ...f, fireEscape: undefined }; if (!n) return n === undefined && L > 4.5 && r[k] === undefined ? { ...f, fireEscape: undefined } : q;
     const margin = Math.min(0.45, L * 0.05); q.margin = margin; q.bay = (L - 2 * margin) / n;
     const fe = (r.fe ?? []).filter((e) => e[0] === k); if (!fe.length) return q; const span = fe[0][2], up = k === 'ave' ? f.b[1] < f.a[1] : f.b[0] < f.a[0]; // `up`: s runs toward north or west
     const bays = fe.map(([, at]) => { const g = at === 'n' || at === 'w' ? 0 : at === 's' || at === 'e' ? 1 : at === 'm' ? 0.5 : at, c = up ? 1 - g : g; return Math.max(0, Math.min(n - span, Math.round(typeof at === 'number' || at === 'm' ? c * n - span / 2 : c * (n - span)))); });

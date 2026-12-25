@@ -13,7 +13,7 @@ import { GOODS_CAT } from '../../interiors/shopKinds';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type Frame, type MatKey } from './kit';
 import { heightAt, terrainLoaded } from '../../shared/terrain';
-import { escapeLayout, fireEscape, fireEscapeShadow, type EscapeLayout } from './fireEscape';
+import { escapeLayout, escapeSpan, fireEscape, fireEscapeShadow, type EscapeLayout } from './fireEscape';
 import { buildFireSite } from './lot';
 import { buildMasses, massShadow, type MassSpec } from './mass';
 import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
@@ -1138,7 +1138,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     // fire escape
     if (face.fireEscape) {
       const levels = escapeLevels(spec, face), { fall = 0, span = 1 } = face.fireEscape;
-      if (LOD < 2) for (const b of face.fireEscape.bays) if (b + span <= centers.length) fireEscape(k, (centers[b] + centers[b + span - 1]) / 2, bw * (span - 0.05), levels, spec.floors[0].h, LOD === 1, fall);
+      if (LOD < 2) for (const b of face.fireEscape.bays) if (b + span <= centers.length) fireEscape(k, ...escapeSpan((centers[b] + centers[b + span - 1]) / 2, bw * (span - 0.05), L), levels, spec.floors[0].h, LOD === 1, fall);
     }
   }
   k.heightGrime = null;
@@ -1170,7 +1170,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     if (face.fireEscape) {
       const margin = face.margin ?? 0.8, span = L - margin - (face.marginB ?? margin), n = Math.max(1, Math.round(span / (face.bay ?? 3.7))), bw = span / n, levels: number[] = []; let yy = 0;
       spec.floors.forEach((f, i) => { if (i >= face.fireEscape!.fromFloor) levels.push(yy); yy += f.h; });
-      for (const b of face.fireEscape.bays) if (b + (face.fireEscape.span ?? 1) <= n) fireEscapeShadow(k, margin + (b + (face.fireEscape.span ?? 1) / 2) * bw, bw * ((face.fireEscape.span ?? 1) - 0.05), levels, face.fireEscape.fall ?? 0);
+      for (const b of face.fireEscape.bays) if (b + (face.fireEscape.span ?? 1) <= n) fireEscapeShadow(k, ...escapeSpan(margin + (b + (face.fireEscape.span ?? 1) / 2) * bw, bw * ((face.fireEscape.span ?? 1) - 0.05), L), levels, face.fireEscape.fall ?? 0);
     }
   }
   if (opts.shadowProxy) lotShadow(k, spec, oy);
@@ -1219,7 +1219,7 @@ const escapeLevels = (spec: BuildingSpec, face: FaceSpec): number[] => { const o
 export function escapesOf(spec: BuildingSpec, face: FaceSpec): EscapeLayout[] {
   if (!face.fireEscape || spec.build) return [];
   const L = Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]), m = face.margin ?? 0.8, span = L - m - (face.marginB ?? m), n = Math.max(1, Math.round(span / (face.bay ?? 3.7))), bw = span / n;
-  const { fall = 0, span: wide = 1 } = face.fireEscape; return face.fireEscape.bays.filter((b) => b + wide <= n).map((b) => escapeLayout(m + (b + wide / 2) * bw, bw * (wide - 0.05), escapeLevels(spec, face), spec.floors[0].h, fall));
+  const { fall = 0, span: wide = 1 } = face.fireEscape; return face.fireEscape.bays.filter((b) => b + wide <= n).map((b) => escapeLayout(...escapeSpan(m + (b + wide / 2) * bw, bw * (wide - 0.05), Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1])), escapeLevels(spec, face), spec.floors[0].h, fall));
 }
 /** what a bay shows where neither a door, interiors' index nor the area says: trades without food (food stands only where it is sold), one or two to a kind of display */
 const MADE_UP = [5, 21, 14, 16, 17, 12, 22, 23, 11];
