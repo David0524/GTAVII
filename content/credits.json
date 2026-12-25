@@ -7,6 +7,10 @@
         "line": "Freesound"
       },
       {
+        "path": "public/food/",
+        "line": "Michael's Deli Reuben"
+      },
+      {
         "path": "public/(basis|characters/basis)/",
         "line": "Basis Universal"
       },
@@ -423,6 +427,37 @@
           "role": "Surfaces, skies, leaves and furniture",
           "text": "ambientCG and Poly Haven. CC0.",
           "href": "https://polyhaven.com"
+        }
+      ]
+    },
+    {
+      "title": "Food",
+      "lines": [
+        {
+          "role": "Scans of real food",
+          "text": "\"Michael's Deli Reuben Sandwich\" by michaelkanyongolo, sketchfab.com. CC BY 4.0. Modified: plates removed, recolored, thinned and baked.",
+          "href": "https://creativecommons.org/licenses/by/4.0/",
+          "required": "CC BY 4.0"
+        },
+        {
+          "text": "\"Sliced Bread\" by SmallpolyArt, sketchfab.com. CC BY 4.0. Modified: plates removed, recolored, thinned and baked.",
+          "href": "https://creativecommons.org/licenses/by/4.0/",
+          "required": "CC BY 4.0"
+        },
+        {
+          "text": "\"Florence Steak - Fiorentina bistecca\" by Shahriar Shahrabi, sketchfab.com. CC BY 4.0. Modified: plates removed, recolored, thinned and baked.",
+          "href": "https://creativecommons.org/licenses/by/4.0/",
+          "required": "CC BY 4.0"
+        },
+        {
+          "text": "\"Kimchi\" by Donghee_Kim, sketchfab.com. CC BY 4.0. Modified: plates removed, recolored, thinned and baked.",
+          "href": "https://creativecommons.org/licenses/by/4.0/",
+          "required": "CC BY 4.0"
+        },
+        {
+          "text": "\"Beef for sukiyaki\" by seirogan, sketchfab.com. CC BY 4.0. Modified: plates removed, recolored, thinned and baked.",
+          "href": "https://creativecommons.org/licenses/by/4.0/",
+          "required": "CC BY 4.0"
         }
       ]
     },
