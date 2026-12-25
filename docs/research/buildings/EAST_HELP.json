@@ -1,0 +1,448 @@
+[
+ {
+  "block": 854,
+  "lot": 1,
+  "ids": [
+   4722,
+   4714,
+   4693,
+   4721
+  ],
+  "share": 2.3,
+  "address": "11-25 Madison Avenue, Metropolitan Life North Building",
+  "conf": "A",
+  "was": "C",
+  "front": "Smooth pale gray-white stone, upright all over: piers of full height with windows between them, mostly in pairs, dark, small ribs between the floors. FOUR CORNER HALLS: at every corner facing Madison (and by the plan at the back too, not seen) a low shoulder block with a great round arch on each street, about 15 m high, open and dark inside; above the arch a carved panel and three short upright strips. Between the two corner blocks on Madison: at the street a row of very wide dark show windows with a fine metal grid, over them a row of small round-headed windows in pairs behind carved stone grilles; five tall piers run from there to the first crest. Every step ends in the same crest: flat flutes of slightly different height, like a cut-off organ pipe row. Flagpoles slant out over the middle piers at about the fourth floor. Plain blocky top, no spire.",
+  "mass": "Steps on Madison read from the 1964 picture with 3.9 m a floor: corner blocks about 42 m, next step about 57 m, middle part about 68 m. The game has 45, 60 and 70: fits.",
+  "photos": [
+   {
+    "link": "https://npgallery.nps.gov/GetAsset/d1ddb8d8-88e5-48c1-a6dc-8b4d190aa3f3",
+    "date": "1964",
+    "shows": "Whole west front from the park side, straight on"
+   },
+   {
+    "link": "https://npgallery.nps.gov/GetAsset/d1ddb8d8-88e5-48c1-a6dc-8b4d190aa3f3",
+    "date": "about 1950",
+    "shows": "From the northwest: north and west side, corner hall with both arches"
+   },
+   {
+    "link": "https://npgallery.nps.gov/GetAsset/d1ddb8d8-88e5-48c1-a6dc-8b4d190aa3f3",
+    "date": "November 1976",
+    "shows": "From the east, upper part"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00854/0001.jpg",
+    "date": "c. 1982-1987"
+   }
+  ],
+  "open": [
+   "Color of the inside of the halls and of the ceiling lamps in 1974 not seen."
+  ],
+  "diff": [
+   "The four corner halls are missing: exteriors draws the walls down to the street as everywhere else. They are the largest thing one sees of this house from the park.",
+   "The base row between them (wide show windows, small round-headed grille windows above) is missing.",
+   "Mass, crest and stone color: keep."
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 855,
+  "lot": 37,
+  "ids": [
+   4223
+  ],
+  "share": 1.4,
+  "address": "41 Madison Avenue",
+  "conf": "C",
+  "was": "C",
+  "front": "Unchanged: plain dark glass and dark brown metal slab, no steps. In light it reads blue-gray on the side that mirrors the sky, nearly black on the other.",
+  "mass": "167 m by the tax record; exteriors 170, map 176.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00855/0037.jpg",
+    "date": "c. 1982-1987"
+   }
+  ],
+  "open": [
+   "Year: the builder's family names 1974 (search extract of its history page), others 1971 or 1972. No picture of the summer found. Finished outside is likely; empty floors behind the glass are possible, not proven."
+  ],
+  "diff": [
+   "none"
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 856,
+  "lot": 1,
+  "ids": [
+   3990
+  ],
+  "share": 1.3,
+  "address": "213-231 Fifth Avenue, Brunswick Building",
+  "conf": "B",
+  "was": "B",
+  "front": "NOT thirteen floors: the report says twelve, in the sharp 2001 picture I count ELEVEN rows of windows (two in the base, one pale, seven brick, one arched); the twelfth may be a half floor over the shops. Fifth: eleven bays, 26th and 27th nine each. Floors 1 and 2: pale limestone, banded piers, wide openings two floors high with carved panels and thin iron columns. Floor 3: pale, banded piers, garlands. From there a red-brown brick wall with windows IN PAIRS, each with a pale splayed lintel. Every few bays the paired windows of rows 8 to 10 stand in tall pale carved frames, with a small stone balcony under row 8. Pale garlands and big brackets over row 10 carry one unbroken thin iron balcony the whole length. Behind it the top row: ROUND ARCHED windows in pale surrounds, two by two. Then a dark metal cornice, very deep.",
+  "mass": "50 m.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00856/0001.jpg",
+    "date": "c. 1982-1987"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708446f-a",
+    "date": "received March 1968"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=210",
+    "date": "2001",
+    "shows": "Fifth and E 26th, sharp"
+   }
+  ],
+  "open": [
+   "Shop fronts of 1974."
+  ],
+  "diff": [
+   "Exteriors draws 13 floors with single windows: should be 11 rows (12 by the report), paired.",
+   "Top row must be round arches with the long balcony at its foot, rows 8 to 10 have the pale frames.",
+   "Piers of the base banded, two floors high."
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 856,
+  "lot": 11,
+  "ids": [
+   3410
+  ],
+  "share": 0.9,
+  "address": "15-19 East 26th Street, Madison Square Building",
+  "conf": "B",
+  "was": "C",
+  "front": "Twenty floors. The eastern, PALER one of the two towers on the park side. Base of three floors: limestone, pointed-looking hoods over the entrances, flat segment arches on floor 3, small beasts under the ledge. Shaft: three wide bays of two windows and a narrow one-window bay at each end, between strong pale upright piers that run unbroken to about floor 17, where a flat arch closes each wide bay. There a ledge with dark carved brackets. Above it three more floors between tall slim piers, three narrow windows in each wide bay, closed by arches; then a copper cornice, far out, dark in the black and white picture.",
+  "mass": "84.6 m on the map.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00856/0058.jpg",
+    "date": "c. 1982-1987"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=200",
+    "date": "2001",
+    "shows": "E 26th front beside its neighbor"
+   }
+  ],
+  "open": [
+   "The report lists nothing changed but the shops, so the 2001 state is taken for 1974."
+  ],
+  "diff": [
+   "No special description in the code: comes from the general rule. Wanted: pale piers, two levels of arches, copper cornice."
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 856,
+  "lot": 9,
+  "ids": [
+   2789
+  ],
+  "share": 0.8,
+  "address": "11-13 East 26th Street, Goddard Building",
+  "conf": "B",
+  "was": "D",
+  "front": "Twenty-one floors, a little taller than its eastern neighbor and clearly DARKER: brown-gray brick above a four-floor pale limestone base. Five bays of paired windows, many thin upright brick piers, narrow pale bands across at three levels in the lower half. Base with tall thin iron columns on floors 2 and 3 and small carved gables. About four floors below the top a thin ledge and pale fluted pier heads with little gables; over the last windows pale carved arches; no cornice, the piers rise a little over a flat parapet.",
+  "mass": "84.5 m on the map; the picture shows it higher than 15-19, which has the same height on the map.",
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=200",
+    "date": "2001",
+    "shows": "E 26th front beside its neighbor"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00856/0009.jpg",
+    "date": "c. 1982-1987"
+   }
+  ],
+  "open": [
+   "Height against No. 15-19."
+  ],
+  "diff": [
+   "Wanted: dark brick over pale base, three thin pale bands, no cornice."
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 856,
+  "lot": 58,
+  "ids": [
+   36
+  ],
+  "share": 0.6,
+  "address": "54-60 Madison Avenue / 23-25 East 26th Street, Neptune Building",
+  "conf": "B",
+  "was": "C",
+  "front": "Twelve floors and a brick penthouse with a wooden tank. PALE GRAY stone below, light gray brick above. E 26th three bays, Madison and E 27th five. Base: segment arches two floors high with big keystones, then a floor of three-part windows on bracketed sills, then a ledge. Shaft: pairs of windows, every one with a strong bracketed sill, so the wall is full of short shadows. Floor 10: small balconies with gables; floor 11: arches with scroll keystones; floor 12 small windows; toothed cornice.",
+  "mass": "53.8 m: fits.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00856/0058.jpg",
+    "date": "c. 1982-1987"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=201",
+    "date": "2001",
+    "shows": "E 26th front"
+   }
+  ],
+  "open": [],
+  "diff": [
+   "Wanted: pale gray wall, the bracketed sills, the rich top three floors."
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 827,
+  "lot": 44,
+  "ids": [
+   3468
+  ],
+  "share": 0.5,
+  "address": "212-216 Fifth Avenue",
+  "conf": "B",
+  "was": "C",
+  "front": "TWENTY floors by the report (the city record says 24). White terracotta front on Fifth, three bays: a deep round-arched entrance at the left with a carved frame, a base of about four floors with wide windows between tall pale piers, then paired and grouped windows with bracketed sills and thin moldings, pale from bottom to top; a rich pointed parapet. The bare south side, high over its neighbors and seen from the whole square: brick with pale terracotta bands and panels and some windows. A small two-story tower of brick and terracotta on the roof.",
+  "mass": "90.7 m.",
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=205",
+    "date": "2001",
+    "shows": "Fifth Avenue, whole height"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0043.jpg",
+    "date": "c. 1982-1987"
+   }
+  ],
+  "open": [
+   "20 or 24 floors."
+  ],
+  "diff": [
+   "Wanted: pale front, patterned side wall, pointed top."
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 827,
+  "lot": 43,
+  "ids": [
+   1659
+  ],
+  "share": 0.3,
+  "address": "210 Fifth Avenue",
+  "conf": "B",
+  "was": "C",
+  "front": "Eleven floors with a steep dark mansard and curved gable. Very narrow. One dark metal bay window, curved, runs up the middle from floor 5 to 9; brick piers with pale corner stones at both sides, small windows with carved frames on floors 3 and 4. Dark curved iron balconies on big scroll brackets over floor 2 and at floor 10. South side: brick under cement and paint.",
+  "mass": "49.5 m.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0043.jpg",
+    "date": "c. 1982-1987"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=204",
+    "date": "2001",
+    "shows": "Fifth and Broadway fronts"
+   }
+  ],
+  "open": [],
+  "diff": [
+   "Wanted: the curved metal bay and the two balconies."
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 827,
+  "lot": 39,
+  "ids": [
+   2034
+  ],
+  "share": 0.4,
+  "address": "202 Fifth Avenue",
+  "conf": "B",
+  "was": "C",
+  "front": "Six floors in cream-gray terracotta. W 25th: broad plain wall at both ends, in the middle five rows of three wide window groups, one ledge under each row; heavy cornice; behind it a plain high parapet. The ground floor in the 1980s picture is a closed white wall with small openings; the granite front and the canopy are of 1991.",
+  "mass": "24.3 m.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0039.jpg",
+    "date": "c. 1982-1987"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=202",
+    "date": "2001",
+    "shows": "W 25th front"
+   }
+  ],
+  "open": [
+   "Ground floor and lettering on the parapet in 1974. The letters of 2001 are later than the photograph of the 1980s shows."
+  ],
+  "diff": [
+   "Wanted: the wide W 25th front with its blank ends."
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 826,
+  "lot": 37,
+  "ids": [
+   4354
+  ],
+  "share": 0.8,
+  "address": "1107 Broadway, Toy Center North",
+  "conf": "C",
+  "was": "C",
+  "front": "Unchanged; in full sun white, plain: exteriors 1 has it right.",
+  "mass": "66.4 m.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0037.jpg",
+    "date": "c. 1982-1987"
+   }
+  ],
+  "open": [
+   "As light in 1974?"
+  ],
+  "diff": [
+   "none"
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 850,
+  "lot": 1,
+  "ids": [
+   1776
+  ],
+  "share": 0.6,
+  "address": "149-151 Fifth Avenue, Bradish Johnson Building",
+  "conf": "C",
+  "was": "C",
+  "front": "Tan to yellow-tan stone and brick, warmer than \"light limestone\" says; brown in shade.",
+  "mass": "61.6 m.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00850/0001.jpg",
+    "date": "c. 1982-1987"
+   }
+  ],
+  "open": [],
+  "diff": [
+   "Wall warm tan, not white."
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 850,
+  "lot": 75,
+  "ids": [
+   3549
+  ],
+  "share": 0.4,
+  "address": "935-939 Broadway, Mortimer Building",
+  "conf": "C",
+  "was": "C",
+  "front": "The part seen at the edge is cream-yellow, sunlit, with triangular hoods over the windows and brown stains.",
+  "mass": "27.6 m.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00850/0011.jpg",
+    "date": "c. 1982-1987"
+   }
+  ],
+  "open": [
+   "The main part is still without a picture."
+  ],
+  "diff": [
+   "none new"
+  ],
+  "owner": "exteriors 1"
+ },
+ {
+  "block": 830,
+  "lot": 11,
+  "ids": [
+   2501
+  ],
+  "share": 0.3,
+  "address": "47 West 28th Street",
+  "conf": "B",
+  "was": "C",
+  "front": "The middle bay stands FORWARD of the wall, floors 2 to 4, with fluted half columns beside every window and ledges with garlands between the floors; one wide window in it, one narrow at each side. Dark bracketed cornice, the middle part forward too. Painted cream or gray in the 1980s. By the report the front is of 1892, unchanged above the shop but for the parapet (gone before 1940) and paint.",
+  "mass": "18.1 m.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00830/0011.jpg",
+    "date": "c. 1982-1987"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2626.pdf#page=44",
+    "date": "December 2019",
+    "shows": "Front, color"
+   }
+  ],
+  "open": [
+   "Paint of 1974."
+  ],
+  "diff": [
+   "Exteriors 3 draws a flat wall with three equal windows and hoods: the forward middle bay with its columns is missing."
+  ],
+  "owner": "exteriors 3"
+ },
+ {
+  "block": 830,
+  "lot": 12,
+  "ids": [
+   2213
+  ],
+  "share": 0.9,
+  "address": "45 West 28th Street",
+  "conf": "C",
+  "was": "C",
+  "front": "Unchanged; the drawn description fits the picture.",
+  "mass": "16.9 m.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00830/0012.jpg",
+    "date": "c. 1982-1987"
+   }
+  ],
+  "open": [],
+  "diff": [
+   "none"
+  ],
+  "owner": "exteriors 3"
+ },
+ {
+  "block": 830,
+  "lot": 13,
+  "ids": [
+   169
+  ],
+  "share": 1.0,
+  "address": "43 West 28th Street",
+  "conf": "C",
+  "was": "C",
+  "front": "Unchanged. The bay window over the shop is wide, almost the whole front, with slanting cream sides and dark wood; under it a dark shop floor and stairs at the right.",
+  "mass": "16.8 m.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00830/0013.jpg",
+    "date": "c. 1982-1987"
+   }
+  ],
+  "open": [],
+  "diff": [
+   "Bay window: make it as wide as the front, not a single window."
+  ],
+  "owner": "exteriors 3"
+ }
+]
