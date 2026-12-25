@@ -5,7 +5,6 @@
  * street and one bay raised for trucks. Pure data in world meters. `shedPosts(shed)` is what people walk round.
  */
 import { frame, type Kit } from '../exteriors/kit';
-import { print } from '../exteriors/props';
 import { runs, SHEET } from './siteFence';
 import { glowTube } from './standLamp';
 
@@ -74,15 +73,35 @@ export function sidewalkShed(k: Kit, q: Shed, ground: (x: number, z: number) => 
     const n = Math.round(run.len / SHEET), w = run.len / n; let same = 0, left = 0;
     for (let i = 0; i < n; i++) {
       const s = (i + 0.5) * w, r = (m: number) => rnd(q.seed + 50 + ri, i * 11 + m), fade = 0.8 + r(0) * 0.35, C = (r(1) < 0.08 ? RAW : q.paint).map((v) => v * fade) as V3, e = w / 2 - 0.003, high = ri === q.main && q.gate !== undefined && Math.abs(s - q.gate) < GATE / 2;
-      at(ri, s); k.col = C; const Y = high ? 3.9 : 2.7, gr = (y: number) => 0.55 + 0.45 * Math.min(1, y / 0.5);
-      // upright sheets: grain up the wall; one value of the tubes' light a face
-      for (const [a, b, glow] of [[0.01, 0.5, 0], [0.5, Y, 0.01]] as const) { k.uvMap = (x, y) => [y + i * 2.9, lit(x + 0.7, glow)]; k.poly('woodpaint', [[-e, a, 0.02], [e, a, 0.02], [e, b, 0.02], [-e, b, 0.02]], [0, 0, 1], [gr(a), gr(a), gr(b), gr(b)]); }
+      at(ri, s); k.col = C; const Y = high ? 3.9 : 2.7;
+      // upright sheets: grain up the wall, splashed dark at the foot; one value of the tubes' light a face
+      for (const [a, b, glow] of [[0.01, 0.16, 0], [0.16, 0.5, 0], [0.5, 1.1, 0.01], [1.1, Y, 0.01]] as const) { const v = (y: number) => (y < 0.1 ? 0.34 : y < 0.3 ? 0.6 + r(5) * 0.1 : y < 0.8 ? 0.84 : y < 1.5 ? 1 : 0.94), wet = (n: number) => (a < 0.4 ? (r(n) - 0.5) * 0.16 : 0); k.uvMap = (x, y) => [y + i * 2.9, lit(x + 0.7, glow)]; k.poly('woodpaint', [[-e, a, 0.02], [e, a, 0.02], [e, b, 0.02], [-e, b, 0.02]], [0, 0, 1], [v(a), v(a), v(b) + wet(6), v(b) + wet(7)]); }
+      // two sheets seldom meet: daylight from the lot in the slit, wider at one end
+      if (near && r(8) < 0.38) { const g0 = 0.001 + r(9) * 0.002, g1 = 0.001 + r(10) * 0.0045, y0 = 0.3 + r(11) * 0.5, y1 = Math.min(Y - 0.05, y0 + 0.9 + r(12) * 1.4); k.uvMap = () => [0, lit(0, 0.99)]; k.col = [0.3, 0.32, 0.34]; k.poly('woodpaint', [[e - g0, y0, 0.0206], [e + g0, y0, 0.0206], [e + g1, y1, 0.0206], [e - g1, y1, 0.0206]], [0, 0, 1], 1); }
       k.uvMap = null; if (!near || high) continue;
       if (left <= 0) { const next = Math.floor(rnd(q.seed + 7, i + ri * 97) * EVENTS); same = next === same ? (next + 1) % EVENTS : next; left = 1 + Math.floor(rnd(q.seed + 8, i + ri * 97) * 4); } left--;
-      if (r(2) < 0.1) continue; let o = 0; const px = (c: number): [number, number, number, number] => [c * 144 + 1, 273, c * 144 + 143, 495], stick = (c: number, x: number, y: number, bw: number, tilt: number, tone: number, torn: number) => { const bh = bw * 1.55, cs = Math.cos(tilt), sn = Math.sin(tilt), P = (a: number, b: number): V3 => [Math.max(-e, Math.min(e, x + a * cs - b * sn)), y + a * sn + b * cs, 0.0215 + o * 0.0007]; o++; print(k, [P(-bw / 2, -bh / 2), P(bw / 2, -bh / 2), P(bw / 2, bh / 2), P(-bw / 2, bh / 2)], [0, 0, 1], px(c), tone, torn); };
-      // older ones first, half gone, then a row or two of the same fresh one edge to edge
-      for (let m = 0; m < 3; m++) if (r(20 + m) < 0.7) { const c = Math.floor(r(30 + m) * 6); stick(c, (r(40 + m) - 0.5) * w * 0.7, 0.75 + r(50 + m) * 1.2, c < EVENTS ? 0.36 : 0.21, (r(60 + m) - 0.5) * 0.12, 0.38 + r(70 + m) * 0.15, 0.25 + r(80 + m) * 0.5); }
-      const bw = w / 3, rows = r(3) < 0.62 ? 2 : 1; for (let y = 0; y < rows; y++) for (let c = 0; c < 3; c++) if (r(90 + y * 3 + c) > 0.07) stick(same, (c - 1) * bw, 1.72 - y * bw * 1.56, bw * 0.985, (r(100 + y * 3 + c) - 0.5) * 0.02, 0.66 + r(4) * 0.2, r(110 + y * 3 + c) < 0.25 ? 0.12 + r(120 + c) * 0.3 : 0);
+      let o = 0; const wall = (x: number, y: number, h = 0): V3 => [Math.max(-e, Math.min(e, x)), y, 0.0215 + o * 0.0007 + h];
+      if (r(2) >= 0.1) {
+        // what years of scraping left: bare backs of old bills, white and yellowed, in rags
+        for (let m = 0; m < 4; m++) if (r(130 + m) < 0.75) { const x = (r(134 + m) - 0.5) * w, y = 0.8 + r(138 + m) * 1.35, W2 = 0.05 + r(142 + m) * 0.16, H2 = 0.04 + r(146 + m) * 0.17, n2 = 7; k.col = r(150 + m) < 0.6 ? [0.42, 0.4, 0.34] : [0.36, 0.3, 0.2]; k.grime = 0.7 + r(154 + m) * 0.3; const P = Array.from({ length: n2 }, (_, c) => { const a = (c / n2) * 6.283, l = 0.55 + rnd(q.seed + m, i * 31 + c) * 0.5; return wall(x + Math.cos(a) * W2 * l, y + Math.sin(a) * H2 * l); }); for (let c = 0; c < n2; c++) k.poly('roofkit', [wall(x, y), P[c], P[(c + 1) % n2]], [0, 0, 1], 1); o++; }
+        /** one bill: pasted in a hurry, so a little off level, its paper cockled; `gone`: how much of it somebody pulled off, with the white of the torn paper at the edge */
+        const bill = (c: number, x: number, y: number, bw: number, tilt: number, tone: number, gone: number, n: number) => {
+          const bh = bw * 1.55, cs = Math.cos(tilt), sn = Math.sin(tilt), px = [c * 144 + 1, 273, c * 144 + 143, 495], R1 = (v: number) => rnd(q.seed + n * 7, i * 53 + v), at2 = (a: number, b: number, h = 0): V3 => wall(x + (a - 0.5) * bw * cs - (b - 0.5) * bh * sn, y + (a - 0.5) * bw * sn + (b - 0.5) * bh * cs, h), UV = (a: number, b: number): [number, number] => [(px[0] + (px[2] - px[0]) * a) / 1024, 1 - (px[3] + (px[1] - px[3]) * b) / 1024];
+          const cut = (from: number, a: number) => 1 - gone * (0.45 + 0.55 * Math.abs(Math.sin(a * 5 + R1(1) * 6))) * from, N1 = gone ? 5 : 2, M = 2, side = R1(2) < 0.5, top = (a: number) => (gone ? Math.max(0.08, cut(1 - Math.min(1, (side ? a : 1 - a) * (0.5 + R1(3))) * 0.8, a) - rnd(n + q.seed, Math.round(a * N1) + i * 9) * 0.07) : 1);
+          if (gone) { k.col = [0.5, 0.48, 0.42]; k.grime = Math.min(1, tone * 1.5); for (let m = 0; m < N1; m++) { const a0 = m / N1, a1 = (m + 1) / N1, t0 = top(a0), t1 = top(a1), u = 0.012 + R1(m + 10) * 0.03, v2 = 0.012 + R1(m + 11) * 0.03; k.poly('roofkit', [at2(a0, t0 - 0.03), at2(a1, t1 - 0.03), at2(a1, Math.min(1, t1 + v2)), at2(a0, Math.min(1, t0 + u))], [0, 0, 1], 1); } o++; }
+          for (let m = 0; m < N1; m++) for (let b = 0; b < M; b++) { const a0 = m / N1, a1 = (m + 1) / N1, b0 = b / M, b1 = (b + 1) / M, t0 = top(a0), t1 = top(a1), v = tone * (0.87 + rnd(q.seed + n, i * 17 + m * 5 + b) * 0.22), uv = [UV(a0, b0 * t0), UV(a1, b0 * t1), UV(a1, b1 * t1), UV(a0, b1 * t0)]; let g = 0; k.rgb = [v, v, v * 0.96]; k.uvMap = () => uv[g++ % 4]; k.poly('papers', [at2(a0, b0 * t0), at2(a1, b0 * t1), at2(a1, b1 * t1), at2(a0, b1 * t0)], [(rnd(n, m + b) - 0.5) * 0.16, (rnd(n, m * 3 + b + 40) - 0.5) * 0.16, 1], 1); k.rgb = null; k.uvMap = null; }
+          o++;
+          // paste run out from under it
+          for (let m = 0; m < 2; m++) if (R1(20 + m) < 0.4) { const a = 0.1 + R1(22 + m) * 0.8, l = 0.05 + R1(24 + m) * 0.3, t = 0.004 + R1(26 + m) * 0.007, p = at2(a, 0); k.col = C.map((v) => 0.06 + v * 1.25) as V3; k.grime = 1; k.poly('roofkit', [[p[0] - t * 0.3, p[1] - l, p[2]], [p[0] + t * 0.3, p[1] - l, p[2]], [p[0] + t, p[1] + 0.01, p[2]], [p[0] - t, p[1] + 0.01, p[2]]], [0, 0, 1], 1); }
+        };
+        // older ones first, half gone, then a row or two of the same fresh one, each over its neighbor's edge
+        for (let m = 0; m < 3; m++) if (r(20 + m) < 0.75) { const c = Math.floor(r(30 + m) * 6); bill(c, (r(40 + m) - 0.5) * w * 0.7, 0.75 + r(50 + m) * 1.2, c < EVENTS ? 0.36 : 0.21, (r(60 + m) - 0.5) * 0.2, 0.36 + r(70 + m) * 0.16, 0.35 + r(80 + m) * 0.6, m); }
+        const bw = w / 3, rows = r(3) < 0.62 ? 2 : 1, base = 1.72 + (r(13) - 0.5) * 0.14, lean = (r(14) - 0.5) * 0.05; for (let y = 0; y < rows; y++) for (let c = 0; c < 3; c++) if (r(90 + y * 3 + c) > 0.09) { const u = y * 3 + c, x = (c - 1) * bw; bill(same, x + (r(160 + u) - 0.5) * 0.03, base + x * lean - y * bw * 1.5 + (r(166 + u) - 0.5) * 0.05, bw * 1.02, lean + (r(100 + u) - 0.5) * 0.075, 0.6 + r(4) * 0.2, r(110 + u) < 0.4 ? 0.15 + r(120 + u) * 0.7 : 0, 10 + u); }
+      }
+      // felt pen and spray can: a hurried loop of a name nobody reads, an arrow, a heart, over wood and paper alike
+      if (r(170) < 0.3) { o += 2; const kind = Math.floor(r(171) * 4), x0 = (r(172) - 0.5) * w * 0.5, y0 = 1.0 + r(173) * 0.95, z = 0.1 + r(174) * 0.13, t = kind === 0 && r(175) < 0.4 ? 0.014 : 0.0055, tint: V3[] = [[0.02, 0.02, 0.025], [0.03, 0.05, 0.2], [0.24, 0.025, 0.03]]; k.col = tint[Math.floor(r(176) * 3)]; k.grime = 1;
+        const line = kind === 3 ? [[[0, -1], [-0.9, 0.1], [-0.75, 0.75], [-0.3, 0.8], [0, 0.35], [0.35, 0.85], [0.85, 0.7], [0.85, 0.05], [0.05, -1.05]]] : kind === 2 ? [[[-1.2, 0], [1.2, 0.1]], [[0.75, 0.45], [1.25, 0.1], [0.7, -0.3]]] : [Array.from({ length: 26 }, (_, m) => { const a = m * 0.75 + r(177) * 6; return [-1.6 + m * 0.125 + Math.sin(a) * 0.28, Math.cos(a * (kind ? 1 : 0.8)) * (0.35 + rnd(q.seed + 3, i * 7 + (m >> 2)) * 0.5) * (m > 22 ? 0.3 : 1)]; })];
+        for (const L of line) for (let m = 1; m < L.length; m++) { const [a, b] = [L[m - 1], L[m]], A = [x0 + a[0] * z, y0 + a[1] * z], B = [x0 + b[0] * z, y0 + b[1] * z], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, u = ((B[0] - A[0]) / l) * t, v = ((B[1] - A[1]) / l) * t; k.poly('roofkit', [wall(A[0] - u * 0.6 + v, A[1] - v * 0.6 - u), wall(B[0] + u * 0.6 + v, B[1] + v * 0.6 - u), wall(B[0] + u * 0.6 - v, B[1] + v * 0.6 + u), wall(A[0] - u * 0.6 - v, A[1] - v * 0.6 + u)], [0, 0, 1], 1); } }
     }
   });
   k.resetState();

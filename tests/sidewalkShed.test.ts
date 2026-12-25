@@ -10,5 +10,5 @@ for (const q of SHEDS) test(`${q.id}: a roof without gaps round the corners, roo
   const P = shedPosts(q); for (let i = 0; i < P.length; i++) for (let k = 0; k < i; k++) assert.ok(Math.hypot(P[i].x - P[k].x, P[i].z - P[k].z) > 0.3);
   for (const p of P) { const d = Math.min(...R.map((r) => { const x = p.x - r.a[0], z = p.z - r.a[1], s = Math.min(r.len, Math.max(0, x * r.t[0] + z * r.t[1])); return Math.hypot(x - r.t[0] * s, z - r.t[1] * s); })); assert.ok(d > 1.7, `a post ${d.toFixed(2)} m from the wall`); }
   const tris = (near: boolean) => { const k = new Kit(); sidewalkShed(k, q, () => 0, near); let n = 0; for (const [key, a] of Object.entries(k.finish())) { n += a!.index.length / 3; for (let i = 1; i < a!.position.length; i += 3) assert.ok(Number.isFinite(a!.position[i]) && a!.position[i] > -0.02 && a!.position[i] < RAISED + PARAPET + 0.3, `${key} ${a!.position[i]}`); } return n; };
-  const n = [tris(true), tris(false)]; console.log(`# ${q.id}: ${P.length} posts, ${n[0]} triangles near, ${n[1]} far`); assert.ok(n[0] < 24000 && n[1] < 8000);
+  const n = [tris(true), tris(false)]; console.log(`# ${q.id}: ${P.length} posts, ${n[0]} triangles near, ${n[1]} far`); assert.ok(n[0] < 50000 && n[1] < 8000);
 });

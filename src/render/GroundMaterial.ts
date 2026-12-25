@@ -60,7 +60,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const suv: any = xz.sub(wetU.origin).div(WET_SPAN), inside: any = V(smoothstep(0.5, 0.45, max(abs(suv.x.sub(0.5)), abs(suv.y.sub(0.5)))));
   const st: any = V(wetMap.sample(suv).level(0));
   const own: any = V(wetMap.sample(suv.mul(WET_N).floor().add(0.5).div(WET_N)).level(0)); // this half meter's own street, not blended with its neighbor's
-  const kerb: any = V(mix(float(4), decodeKerb(st.r), inside)), turn: any = V(streetTurn(own.b).mul(inside).mul(step(-5, kerb))), laneW: any = V(max(abs(own.a), 2.5));
+  const kerb: any = V(mix(float(4), decodeKerb(st.r), inside)), bent: any = V(streetTurn(own.b)), turn: any = V(bent.mul(inside).mul(step(-5, kerb)).mul(step(0.022, abs(bent)))) /* a degree off the grid counts as straight: the flags are counted from the map's middle, and a fifth of a degree there is three meters here, a step down the middle of every wide sidewalk */, laneW: any = V(max(abs(own.a), 2.5));
 
   // ---- roadway: wheel tracks polished and a little pale, oil down the middle of each lane, grit in the gutter
   const inLane: any = V(abs(fract(kerb.div(laneW)).sub(0.5)).mul(laneW)); // 0 mid-lane .. half a lane at the line
