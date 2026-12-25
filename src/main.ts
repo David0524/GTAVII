@@ -1733,7 +1733,7 @@ async function main() {
     sleepInfo: () => {
       const why = gp?.g.canSleep() ?? null, bed = restSpot?.kind === 'bed';
       const can = !why || (!bed && why === 'notHome');
-      return { canSleep: can, reason: can ? undefined : restLine(why!), bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: missions?.pinnedDate(false) ?? worldClock.nextPinnedDate };
+      return { canSleep: can, reason: can ? undefined : restLine(why!), bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: missions?.storyGap()?.date }; // the next job's day, as on the card between jobs (the pinned date is only how far the calendar may run)
     },
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
