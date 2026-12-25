@@ -544,10 +544,12 @@ export function occupantClass(role: string): string | null {
   if (/guard/.test(r)) return 'guard';
   if (/concession/.test(r)) return 'concession';
   if (/patient_bed/.test(r)) return 'patient';
+  if (/^doorman/.test(r)) return 'doorman';
+  if (/counterman|cook|^barber/.test(r)) return 'counter';
   return null;
 }
 /** one representative role per class (the crowd's template plan) */
-export const OCCUPANT_CLASS_ROLE: Record<string, string> = { nurse: 'staff_nurse', doctor: 'staff_doctor', orderly: 'staff_orderly', hotel: 'staff_desk_clerk', office: 'staff_teller', bellhop: 'staff_bellhop', usher: 'staff_usher', guard: 'staff_guard', concession: 'staff_concession', patient: 'public_patient_bed' };
+export const OCCUPANT_CLASS_ROLE: Record<string, string> = { nurse: 'staff_nurse', doctor: 'staff_doctor', orderly: 'staff_orderly', hotel: 'staff_desk_clerk', office: 'staff_teller', bellhop: 'staff_bellhop', usher: 'staff_usher', guard: 'staff_guard', concession: 'staff_concession', patient: 'public_patient_bed', doorman: 'doorman', counter: 'counterman' };
 function occupantPreset(role: string): Preset | null {
   const white = (rng: Rng) => fabric(rng, CLOTH.white, { rough: 0.75, fade: 0 });
   const whiteShoes = (heel = 0.025): ShoesDesc => ({ kind: 'oxford', color: '#e8e4dc', color2: '#c8c4bc', sole: 0.016, heel, wear: 0.1 });
@@ -594,6 +596,11 @@ function occupantPreset(role: string): Preset | null {
     o.hat = bell ? { kind: 'bellhopCap', fabric: fabric(rng, '#8a1f24') } : null;
     o.shoes = { kind: 'oxford', color: LEATHER.patent, color2: '#1a1614', sole: 0.014, heel: 0.022, wear: 0.1 }; o.socks = CLOTH.black; o.hosiery = 0; o.props = []; o.uniform = bell ? 'bellhop' : 'usher';
     return o;
+  };
+  // behind a lunch counter, at the grill, at a barber's chair: a white short-sleeved work shirt, worn out, dark trousers, black shoes
+  if (/counterman|cook|^barber/.test(role)) return (rng, _male, age) => {
+    const o = menOutfit(rng, age, true); o.top = { ...plainShirt(rng, CLOTH.white, 0.45), kind: 'workShirt', tucked: false }; o.bottom = plainTrousers(rng, rng.pick([CLOTH.charcoal, CLOTH.navy, CLOTH.black]), 0.02);
+    o.outer = null; o.tie = null; o.hat = null; o.props = []; o.shoes = { kind: 'oxford', color: LEATHER.black, color2: '#1a1614', sole: 0.016, heel: 0.022, wear: 0.4 }; o.socks = CLOTH.black; if ((o.glasses?.tint ?? 0) > 0.5) o.glasses = null; o.uniform = 'counter'; return o;
   };
   if (/guard/.test(role)) return (rng, male, age) => { const o = workUniform(rng, male, age, '#4a4e58', 'guard'); o.hat = { kind: 'peakedCap', fabric: fabric(rng, '#30333a') }; o.tie = { ...fabric(rng, '#30333a'), width: 0.07 }; o.top = { ...o.top, sleeve: 1.97 }; return o; };
   if (/concession|projectionist/.test(role)) return (rng, male, age) => {

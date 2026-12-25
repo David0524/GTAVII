@@ -69,6 +69,7 @@ export const KIND: Record<string, { sex?: 0 | 1; age: [number, number] }> = {
   park_sleeper: { sex: M, age: [40, 72] },
   club_waitress: { sex: F, age: [25, 58] },
   strip_worker: { sex: F, age: [25, 48] },
+  'occupant.counterman': { sex: M, age: [35, 66] }, 'occupant.cook': { sex: M, age: [35, 64] }, 'occupant.barber': { sex: M, age: [38, 70] }, 'occupant.doorman': { sex: M, age: [40, 66] },
 };
 const key = (a: string | undefined) => (a ?? '').toLowerCase().replace(/^npc\./, '');
 export const writtenPerson = (archetype: string | undefined): WrittenPerson | undefined => ONE[key(archetype)];

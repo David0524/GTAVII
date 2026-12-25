@@ -45,7 +45,11 @@ const PARTS: [RegExp, Part][] = [
   [/cutter|presser|rack_man|receiving|shipping|mechanic|trainer|boxer|dispatcher|starter|loader/, { women: 0, age: [25, 64], no: ['suit', 'sunglasses'] }],
   [/bettor|pool_player|detainee|sleeper|mutuel/, { women: 0.12, age: [25, 80] }],
   [/salesman|shopkeeper|tailor|info|ticket|token/, { women: 0.3, age: [28, 70], no: ['hat', 'sunglasses'] }],
-  [/waitress/, { women: 1, age: [25, 62], no: ['suit', 'hat', 'sunglasses'] }],
+  // behind the counter, the bar, the chair or the bench they work in shirtsleeves (25 Dec: a counterman served in a plaid suit and sunglasses; he, cooks, barbers and doormen have work clothes now: outfit.ts occupantClass)
+  [/bartender(?!_)|cigar_stand/, { women: 0, age: [28, 68], no: ['suit', 'hat', 'sunglasses', 'carried'] }],
+  [/cobbler|pigeon_keeper/, { women: 0, age: [35, 75], no: ['suit', 'hat', 'sunglasses', 'carried'] }],
+  [/beautician/, { women: 1, age: [28, 62], no: ['suit', 'hat', 'sunglasses', 'carried'] }],
+  [/waitress/, { women: 1, age: [25, 62], no: ['suit', 'hat', 'sunglasses', 'carried'] }],
   [/parishioner|resident|guest_lounge/, { women: 0.55, age: [28, 90], no: ['sunglasses'] }],
   [/patient|relative|audience|moviegoer|customer_chair/, { women: 0.5, age: [25, 90], no: ['sunglasses'] }],
 ];

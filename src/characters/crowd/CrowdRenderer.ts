@@ -588,7 +588,7 @@ export class CrowdRenderer {
     const street = this.registry?.all.filter((d) => !d.scripted && (d.density?.day ?? 0) + (d.density?.night ?? 0) > 0) ?? [];
     if (fam.kind === 'general' && street.length && !fam.archetype) arch = street[i % street.length].id;
     const ctx = (this.registry?.outfitContext(arch) ?? { archetype: arch }) as Record<string, unknown>;
-    return { i, seed, kind: fam.kind, ctx, police: fam.kind === 'police', actions: this.q.actions, kits: this.kits, arch: arch ?? fam.kind };
+    return { i, seed: arch && KIND[arch.replace(/^npc\./, '')] ? personSeed(arch, seed) : seed, kind: fam.kind, ctx, police: fam.kind === 'police', actions: this.q.actions, kits: this.kits, arch: arch ?? fam.kind };
   }
 
   /**
