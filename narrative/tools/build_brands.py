@@ -158,6 +158,7 @@ def originals(have):
     biz = {b["id"]: b for b in J("businesses.json")["businesses"]}
     for b in biz.values(): add(b["name"], b["trade"], [b["id"]])
     for s in J("shops.json")["shops"]:
+        if s["id"].startswith("shop.city_"): continue  # kinds of shop, not names (city_shops.py)
         add(biz[s["biz"]]["name"] if s.get("biz") in biz else s["name"], s["type"], [s["id"]] + ([s["biz"]] if s.get("biz") else []))
     for b in J("vendors.json")["brands"]: add(b["name"], "street vendor", [], b["id"])
     # Penn newsstand mastheads (interiors 61427913/72697999, oversight check 17 Dec): invented 1974 magazines. Replaced as real
