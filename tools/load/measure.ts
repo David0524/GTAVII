@@ -67,7 +67,7 @@ try {
   // the background stream: a tier file whose small first file exists (textures/first.json), and rooms' 1024 maps after their 512 ones
   const firsts = fs.existsSync(path.join(DIST, 'textures/first.json')) ? JSON.parse(fs.readFileSync(path.join(DIST, 'textures/first.json'), 'utf8')) as Record<string, { f?: number }> : null;
   const got = new Set(srv.hits.map((h) => h.path));
-  const behind = (r: Hit) => { const m = /^\/(.+)\.\d+\.ktx2$/.exec(r.path); return m ? !!firsts?.[m[1]]?.f : /^\/textures\/interiors\/[^/]+\/\w+\.jpg$/.test(r.path) && (got.has(r.path.replace(/([^/]+)$/, '512/$1')) || got.has(r.path.replace(/([^/]+)$/, '256/$1'))); };
+  const behind = (r: Hit) => { const m = /^\/(.+)\.\d+\.ktx2$/.exec(r.path); return m ? !!firsts?.[m[1]]?.f || (/_c\.2048\.ktx2$/.test(r.path) && got.has(r.path.replace('.2048.', '.1024.'))) : /^\/data\/gi\/\w+\.bin$/.test(r.path) ? got.has(r.path.replace('.bin', '.low.bin')) : /^\/textures\/interiors\/[^/]+\/\w+\.jpg$/.test(r.path) && (got.has(r.path.replace(/([^/]+)$/, '512/$1')) || got.has(r.path.replace(/([^/]+)$/, '256/$1'))); };
   const rows = srv.hits.map((h) => ({ ...h, t0: h.t0 - origin, t1: (h.t1 || Date.now()) - origin, phase: phase(h), behind: behind(h) }));
   fs.writeFileSync(OUT, JSON.stringify({ quality: Q, asked: BACK, backend, mbit: MBIT, nav: nav - origin, marks, rows, errors }));
   const sum: Record<string, number> = {}; for (const r of rows) sum[r.phase] = (sum[r.phase] ?? 0) + r.wire;
