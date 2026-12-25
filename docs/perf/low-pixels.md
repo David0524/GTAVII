@@ -96,3 +96,23 @@ A wall pixel computes 21 hashes of weathering (painted shopfronts 29), three or 
 
 ## Default look
 Since integration 7e2461348 the HDR look with baked light is the default on Medium, High and Ultra. To compare with older builds there: `?look=film&gi=0`. Low keeps the film look.
+
+## The Tenderloin walls, ingredient by ingredient (12-25)
+
+Integration 7e2461348 with measuring switches (`?xcut=`), Low, WebGL2 in software, the two Corwin cameras, 13:00 and 22:30, `pair.ts`
+interleaved, three rounds. Frame time against the same build uncut; range of the rounds in brackets.
+
+| left out | frame | day | night |
+|---|---|---|---|
+| weathering (21 hashes a pixel) | -5.5% (-7.2 to -4.5) | -9.0% | -4.8% |
+| ORM map and the far average read | -11.9% (-14.4 to -9.8) | -3.0% | -15.3% |
+| normal map | -3.3% (-4.4 to +0.5) | +3.6% | -4.9% |
+| the four street lamps | -0.8% (-2.3 to +0.2) | -3.1% | +0.3% |
+| all of them | -17.3% (-18.5 to -14.1) | -17.8% | -11.4% |
+| for comparison: 029681ec6, before the fronts | -13.3% (-26.1 to -10.0) | -14.8% | -11.9% |
+
+What a wall pixel works out is therefore enough to explain the gap. Texture reads weigh more in software than on a graphics chip, so in counts:
+an ext_brick pixel makes 17 reads (15X's table), 9 of them the lamp list, which adds up to exactly zero by day (15X ships that fix).
+
+Being tested, not proven: the weathering drawn once into a tiling 1024 x 256 texture (1 read for 20 hashes, 2 for 28 on enamel; every tier);
+the far average read once a corner instead of once a pixel (every tier); on Low, plain masonry takes its set's average ORM (one read less).
