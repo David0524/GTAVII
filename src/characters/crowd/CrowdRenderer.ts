@@ -1063,7 +1063,7 @@ export class CrowdRenderer {
               void st.near.animator.play(act, { loop: !once, blendIn: want === 'get_up_prone' ? 0.2 : once && !want.startsWith('get_up') ? 0.08 : 0.3 }).catch(() => {});
             }
             st.nearAction = want;
-            st.near.holdProp(propFor(want, a.carry)); if (T.bag && !st.dropped) st.near.setCarried(!/^(umbrella|eat_walk|sip_walk|sit_stoop|seat_\d)$/.test(want));
+            st.near.holdProp(propFor(want, a.carry)); if ((T.bag || T.holds) && !st.dropped) st.near.setCarried(!(/^seat_[67]$/.test(want) || (T.bag && /^(umbrella|eat_walk|sip_walk|sit_stoop|seat_\d)$/.test(want)))); /* (at a table both arms lie on it: a bag in either hand hung in the air over the counter) */
           }
           if (a.startled && !st.startled) void st.near.animator.play('startle', { loop: false, blendIn: 0.06 }).catch(() => {}); st.startled = a.startled; st.near.animator.scared = a.speed > 1.5 && /flee|panic|scared/.test(a.state);
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
@@ -1096,7 +1096,7 @@ export class CrowdRenderer {
       const off = TD.clipOff[cD];
       const fp = cc.loop ? st.phase * cc.frames : Math.min(st.phase, 1) * (cc.frames - 1), f0 = Math.floor(fp) % cc.frames, f1 = cc.loop ? (f0 + 1) % cc.frames : Math.min(f0 + 1, cc.frames - 1);
       if (inBatch) {
-        if (this.batch!.push(T.shape!, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1, st.dyeU, st.dyeL)) { mid++; if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
+        if (this.batch!.push(T.shape!, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || c.name === 'sit_high' || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1, st.dyeU, st.dyeL)) { mid++; if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
         continue;
       }
       let lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];

@@ -16,7 +16,6 @@ import {
   BRDF_GGX, BRDF_Lambert, F_Schlick, float, vec3, mix, normalView, normalViewGeometry, normalWorldGeometry, positionWorld,
   positionViewDirection, diffuseContribution, smoothstep, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, output,
 } from 'three/tsl';
-import { frameUniform } from '../../render/frameUniform';
 
 /** 1 while the screen-space SSS pass (skinSSS.ts) runs: the analytic wrap then only covers what the blur can't
  *  (sub-pixel scattering on distant faces), so the two don't scatter twice */
@@ -38,6 +37,7 @@ const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.include
 export const skinMRT = { enabled: false };
 
 import { outdoors, roomIndirect, roomKey } from './roomLight';
+import { frameUniform } from '../../render/frameUniform'; // (here, not among the first: integration took that line out while sheenU still needs it)
 type N = any;
 /** ?roomlight: skin takes a room's own light (roomLight.ts); off until interiors' lightAt answers in the game */
 const ROOM_LIGHT = false;   // roomPeople.ts wraps every lit material, this one too; with both on, each took the other's key away and faces went flat
