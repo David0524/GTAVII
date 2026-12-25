@@ -5,10 +5,21 @@ For exteriors 8. Fifteen or so fronts, nearly all of them on dated color photogr
 ## Standing at W 45th, looking north
 
 1. **Center.** Duffy Square with trees, two statues and the ticket booth, its cloth **white with black letters**. The red cloth is not on any picture before 1978.
-2. Behind it the narrow south end of the island house (1572-1576): one **white board** the full width, blue script, sofa beds.
-3. Behind and above that, the ten-story dark red-brown 1600 Broadway with three signs one on top of the other: **red with white script** and a thermometer, **blue with neon script**, and a **black frame with white capitals** round it. This stack is the landmark of the view. From the winter 1973 to 1974 picture.
+2. Behind it the narrow south end of the island house (1572-1576): one **white board** the full width. In August 1974 a dark red script name, a small black line, and a painted landscape with trees at the left (blue script and sofa beds on older pictures).
+3. Behind and above that, the ten-story dark red-brown 1600 Broadway with three signs one on top of the other: **red with white script and a white wave**, **blue-gray with copper-colored neon script**, and a **black frame with white capitals** round it. This stack is the landmark of the view. Proven for August 1974 by the photograph below. No thermometer then.
 4. **Left, Broadway's west side:** the low corner house at W 46th with a green and orange restaurant sign and a huge yellow burlesque board; a sale shop under a white board with a red disk; the Automat; PLAYLAND three times on red-brown; the Forum marquee; a dark shoe shop on the corner of W 47th; then the gray stone Strand building with its heavy cornice.
 5. **Right, the east side:** the corner of W 46th with a watch board, a digital clock and blue neon shoes, a champagne sign pouring light into a glass above; the 17-story tower with rough corner stones; the small Embassy marquee; tall upright boards at the Palace; then the corner of W 47th, wrapped in one very large painted board (a record album in 1974) with a pale cornice above.
+
+## The best picture: August 1974
+
+[New York City Times Square in August, 1974](https://www.flickr.com/photos/retroweb/47923318767), Kipp Teague, CC BY-NC-ND 2.0, from W 45th looking north, sharp, in sun. It shows besides the stack:
+- the **Astor marquee** at the left with the letters FLEA M(ARKET), OPEN DAILY, flags on a string, a dense crowd in summer clothes;
+- a **Checker taxi and a Plymouth or Dodge taxi** side by side in sun, with TAXI roof boxes, a round sticker and small dark lettering on the doors, and a white Ford van;
+- at the right a **tall painted board of a huge bare figure** in tan tones on the corner of W 47th, dark upright board beside it, two pale upright boards at the Palace; a **blank white board with an empty steel frame above it** on a roof farther north;
+- a long **raised bed with a dark clipped hedge** in a pale wall, higher than a car's hood, on the island;
+- a hazy pale blue sky, distant towers paler step by step.
+
+Spring 1975 by night and day (Nick DeWolf archive): [W 46th corner to the Palace by night](https://www.flickr.com/photos/dboo/5241133759), [the Bond store by night](https://www.flickr.com/photos/dboo/5241730790/), [Broadway north by day](https://www.flickr.com/photos/dboo/5266131445). July 1976, the same stack: [artistmac](https://www.flickr.com/photos/26329029@N06/6098267702), CC BY-SA 2.0. Dusk, titled 1972: [postcard view](https://www.flickr.com/photos/christianmontone/3843486048/).
 
 ## Colors
 
@@ -33,7 +44,9 @@ CT = Cinema Treasures, `https://cinematreasures.org/theaters/<theater>/photos/<p
 - **Material:** stripped to its steel in 1963 to 1965 and clad in marble panels (WP).
 - **Lower floors, west side:** seen at the edge of a color picture of 1978 (CT 552/245906). Smooth pale stone piers, slender, with tall bays of dark bronze-colored glass between them, about two floors high; a plain pale band; then the **news band**, a projecting belt with a fine dotted face, about at the fourth floor; above it narrower pale piers and dark glass again. Shops below, with red awnings in 1978.
 - **News band:** the belt of 1965 has 11 rows of bulbs, 1,128 columns, 4 inches apart ([Forgotten New York](https://forgotten-ny.com/2018/12/times-square-modern/)). In early 1974 the new leaseholder said it would show only advertising and good news (WP). Forgotten New York says it carried news through 1971 and later ran for special occasions only. So: news in it in summer 1974 is not safe, a dark belt or an advertisement is.
-- **Name and top:** the chemical company put four signs 39 feet high on the top in 1965. A new leaseholder took the tower in October 1973 and renamed it Expo America (WP). A search extract says the company's sign came down in 1973. **What stood at the top in summer 1974 was not found.**
+- **Name and top:** the chemical company put four signs 39 feet high on the top in 1965. In 1965 they looked like this ([photo](https://www.flickr.com/photos/ralphselitzer/8623788063)): the top story is a box as wide as the tower, each face a dark panel with a double pale blue neon border and the name in two lines of pale blue neon; under it a row of tall round arches between white piers.
+- **Summer 1974, still not proven.** No open picture of the top from 1973 to 1976 was found (searched again 2026-12-25). What points one way: a search extract says the company's sign came down in 1973; a new leaseholder took the tower in October 1973 and renamed it Expo America (WP); and a search extract of a news agency caption of 1 January 1975 calls it the "building with no name". The page of that caption is closed to us, so it was not read. No source mentions an Expo America sign on the roof.
+- **Advice for the game, not a find:** keep the box and the arches, leave the four panels dark and without letters or neon, flagpole on the roof. That is right whether the panels were taken off or only emptied, as far as one sees from the street.
 - **Great advertising boards on the tower's walls** belong to the 1990s (search extract). Leave them off.
 - **Not found:** a dated picture of the whole tower, the pattern of windows and bare marble higher up, the north and south ends. Listed in BY_HAND.md.
 

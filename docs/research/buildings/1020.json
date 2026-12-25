@@ -15,7 +15,7 @@
   "use": "Offices, small shops, adult movie house",
   "front": {
    "all": "Ten floors of dark red-brown brick with wide grouped windows, round arches in the upper part, a heavy dark cornice.",
-   "south end, the view up Times Square": "Three signs one above the other cover the narrow end: low down red with white script and a thermometer or clock (soft drink); above it, over the roof, blue with white and orange neon script (whisky); around that one a black frame with white capitals at top and both sides (radio maker). The white board of the island house stands in front of the lowest part.",
+   "south end, the view up Times Square": "Three signs one above the other cover the narrow end. August 1974, by day: low down a red board, white script with a small word above it and a white wave below (soft drink), a black strip under it; above the cornice a blue-gray board with two lines of copper-colored neon script, unlit (whisky); around that one a black frame with white capitals, across the top and down both sides, partly covered by the board in front (radio maker). No thermometer in 1974; an older photo shows one. The white board of the island house stands in front of the lowest part. In spring 1975 and July 1976 the same three signs hang there.",
    "east side": "A tall upright sign with a clothing name in neon toward Seventh Avenue."
   },
   "sides": null,
@@ -65,6 +65,22 @@
     "callNumber": "photo 294977",
     "date": "March 1970",
     "shows": "Red sign and the brown brick side in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/retroweb/47923318767",
+    "archive": "Flickr, Kipp Teague",
+    "callNumber": "47923318767",
+    "date": "August 1974 (photographer's page)",
+    "rights": "CC BY-NC-ND 2.0; study only",
+    "shows": "The south end with all three signs, sharp"
+   },
+   {
+    "link": "https://www.flickr.com/photos/dboo/5266131445",
+    "archive": "Flickr, Nick DeWolf photo archive",
+    "callNumber": "5266131445",
+    "date": "spring 1975 (archive's caption)",
+    "shows": "Broadway north from about W 44th by day, the stack at the left",
     "rights": "photographer's copyright; study only"
    }
   ],

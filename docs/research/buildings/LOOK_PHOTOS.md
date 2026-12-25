@@ -157,6 +157,7 @@ Not found: a color photograph, from a source open to us, of a dark-skinned perso
 ### street_noon (partly)
 Game: 0.013, 0.056, 0.142, 0.309, 0.533.
 
+0. **Our summer, our city, in sun:** [Times Square, August 1974](https://www.flickr.com/photos/retroweb/47923318767), Kipp Teague, CC BY-NC-ND 2.0. The single best period picture found: crowd, taxis, signs, haze. Also useful for herald_noon, avenue_noon and car_sun.
 1. [Midtown Lunchtime](https://www.flickr.com/photos/redken/2575457765/), RedKen, 12 June 2008, Seventh Avenue and W 55th Street. High summer sun, the same avenue. Contrast raised. 0.002, 0.013, 0.064, 0.276, 0.636.
 2. [Orchard Street](https://www.flickr.com/photos/vivnsect/20035419961/) and [Rivington Street](https://www.flickr.com/photos/vivnsect/19409141793/), Vivienne Gucwa, summer 2015. Color edited, sky faded out: use for the fronts only.
 3. [Building with the Metro Fancy Deli](https://www.flickr.com/photos/shalomstavsky/55489621440/), Shalom Stavsky, August 2026. Sun straight on brick. 0.011, 0.132, 0.341, 0.506, 0.654.
@@ -212,6 +213,8 @@ What ours must have:
 - **Dark gaps** round doors, hood and trunk; dust and dull paint low behind the wheels.
 - **Yellow that stays yellow in shade,** cooler and duller but not brown.
 - **Bus windows with passengers, seats and the far side's daylight.**
+
+3. Period taxis in sun: [Times Square, August 1974](https://www.flickr.com/photos/retroweb/47923318767), Kipp Teague, CC BY-NC-ND 2.0. A Checker and a sedan side by side: deep warm yellow, white glare on the windshield, black rubber blocks on the bumper, small dark lettering and a round sticker on the doors. For color of paint trust the shape of light and dark, not the tint of an old slide.
 
 Not found: a taxi of the early 1970s in open shade, from a source open to us.
 
@@ -372,4 +375,4 @@ What ours must have:
 - **Car roofs and windshields mirroring the bright sky.** Interiors dark. The beige panel in the car window has no match in any photograph.
 
 ## Still missing
-Taxi of the early 1970s in open shade; Madison Square at eye level on a summer night; a dark-skinned person in color in open shade in summer; a street of ours in color at noon in summer 1974 with a known exposure. The period pictures already listed for the buildings (Cinema Treasures, vintag.es) settle content for those, not light.
+Taxi of the early 1970s in open shade; Madison Square at eye level on a summer night; a dark-skinned person in color in open shade in summer; a street picture of summer 1974 with a known exposure. The period pictures already listed for the buildings (Cinema Treasures, vintag.es) settle content for those, not light.

@@ -591,10 +591,11 @@
   "heightM": null,
   "storeys": "Behind the billboard not countable; about 5 (described as a five-floor building, search summary)",
   "footprint": null,
-  "use": "Closed movie theater; lobby used for shops (Wikipedia). One visitor recalled a flea market there in 1974 (unverified comment)",
+  "use": "Closed movie theater; lobby used for shops (Wikipedia). Flea market in it, open daily: on the marquee in a photo of August 1974",
   "front": {
    "broadway": "Above the ground floor the whole front from 45th to 46th, shared with its neighbor, is covered by one block-long billboard the height of several floors, with a long banner sign below it and a row of small shop signs at the street. The Astor's own front had been faced in marble in 1959 with a plain boxy marquee; the house closed on 30 May 1972.",
-   "west45th": "Not seen."
+   "west45th": "Not seen.",
+   "marquee, August 1974": "Block-shaped marquee over the sidewalk near the W 45th corner: red letters ASTOR standing on a dark ribbed top edge, below it a white letter board, dark red letters FLEA M(ARKET), small black line OPEN DAILY; small flags on a string and a red and white sign under it. A crowd on the sidewalk."
   },
   "sides": null,
   "shops1974": [
@@ -602,6 +603,10 @@
     "what": "Former Astor lobby let as retail space",
     "year": "after May 1972",
     "source": "Wikipedia, Astor Theatre"
+   },
+   {
+    "what": "Flea market in the closed theater, marquee reads FLEA M(ARKET), OPEN DAILY",
+    "year": "August 1974 photo"
    }
   ],
   "changes": "The 1978 photo's billboard (Sgt. Pepper) and shop signs are later than 1974. It shows a steak restaurant at the 45th Street corner, a picture-framing shop, camera and souvenir shops and a jewelry and gift center.",
@@ -613,6 +618,14 @@
     "date": "1978",
     "shows": "The whole Broadway front, 45th to 46th: block-long painted billboard above the shop signs, Victoria marquee at the right",
     "rights": "Check the file page before any use; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/retroweb/47923318767",
+    "archive": "Flickr, Kipp Teague",
+    "callNumber": "47923318767",
+    "date": "August 1974 (photographer's page)",
+    "rights": "CC BY-NC-ND 2.0; study only",
+    "shows": "The Astor marquee at the left edge, looking north from W 45th"
    }
   ],
   "records": [

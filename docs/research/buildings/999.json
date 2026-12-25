@@ -17,7 +17,8 @@
    "broadway": "Shop floor under a very large square board for a watch maker: dark field with a running light display, a digital clock and a picture of a watch, white frame. It hides the upper floors on this side.",
    "west46th": "Pale limestone with tall round-arched windows, marble figures of four actresses in niches.",
    "corner": "Blue neon letters of a shoe shop, a striped awning.",
-   "roof": "Great steel sign: script letters, a tilted bottle and a glass filling with gold light, block letters PINK CHAMPAGNE below."
+   "roof": "Great steel sign: script letters, a tilted bottle and a glass filling with gold light, block letters PINK CHAMPAGNE below.",
+   "at night, spring 1975": "The watch board: a large field of close warm bulbs on which a dark figure moves, red neon edge; below it a digital clock of white bulbs with a small caption, then a black board with a watch maker's name in yellow-green neon and two watches. South face beside it: an upright camera board edged in red neon. Shoe shop: tall pale blue neon letters round the corner, second word upright. Shop windows very bright white."
   },
   "sides": null,
   "shops1974": [
@@ -51,6 +52,14 @@
     "date": "1980s",
     "shows": "Later board, side front clear",
     "rights": "city record; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/dboo/5241133759",
+    "archive": "Flickr, Nick DeWolf photo archive",
+    "callNumber": "5241133759",
+    "date": "spring 1975 (archive's caption)",
+    "shows": "Broadway east side at night, W 46th corner to the Palace, sharp",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
@@ -90,7 +99,8 @@
   "use": "Offices, small movie house",
   "front": {
    "broadway": "Slim entrance arm between its neighbors: a low dark front with the movie house, a small marquee with the name EMBASSY over a white letter board, tall narrow painted boards above.",
-   "tower": "Behind it a tall gray-tan block with rough corner stones up both edges and rows of single windows."
+   "tower": "Behind it a tall gray-tan block with rough corner stones up both edges and rows of single windows.",
+   "at night, spring 1975": "Between the movie entrance and the corner shop a restaurant: dark gable outlined in yellow neon, name in green neon, RESTAURANT + BAR in red neon, a small awning. Marquee with EMBASSY in red on white, white letter boards. Tower above dark, some windows lit greenish."
   },
   "sides": null,
   "shops1974": [
@@ -132,6 +142,14 @@
     "date": "about August 1973 (films on the marquees)",
     "shows": "From W 45th looking north in color, sharp: both sides, the stacked signs, the planters",
     "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/dboo/5241133759",
+    "archive": "Flickr, Nick DeWolf photo archive",
+    "callNumber": "5241133759",
+    "date": "spring 1975 (archive's caption)",
+    "shows": "Broadway east side at night, W 46th corner to the Palace, sharp",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
@@ -147,7 +165,9 @@
    }
   ],
   "confidence": "A",
-  "openQuestions": [],
+  "openQuestions": [
+   "The restaurant is seen in spring 1975; whether it was there in summer 1974 is not proven."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
   "grade": null,
@@ -169,7 +189,8 @@
   "use": "Theater, offices",
   "front": {
    "broadway": "Narrow pale office front of eleven floors, light piers with grouped windows and a cornice; the lower half hidden by tall upright boards, gray-green and yellow in 1974.",
-   "marquee": "White letter boards over the entrance, a yellow panel beside them."
+   "marquee": "White letter boards over the entrance, a yellow panel beside them.",
+   "at night, spring 1975": "PALACE in red neon under a big blank gray board, tall upright theater boards (yellow, black) beside it lit from the front."
   },
   "sides": null,
   "shops1974": [
@@ -194,6 +215,14 @@
     "callNumber": "photo 503963",
     "date": "about 1969",
     "shows": "Entrance arch, boards above the marquee",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/dboo/5241133759",
+    "archive": "Flickr, Nick DeWolf photo archive",
+    "callNumber": "5241133759",
+    "date": "spring 1975 (archive's caption)",
+    "shows": "Broadway east side at night, W 46th corner to the Palace, sharp",
     "rights": "photographer's copyright; study only"
    }
   ],
