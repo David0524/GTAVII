@@ -61,7 +61,8 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
   const rows = []; let n = 0;
   // Drawing takes most of a frame here, and nobody looks while the bot waits: the picture is left out then (the game, its clock, people,
   // physics and scripts all run on; only postfx.render is skipped) and comes back for every photograph of the screen and every key press that aims
-  const draw = (on) => ev((v) => { const f = window.__T74.postfx; if (!f) return false; if (!f.__real) { f.__real = f.render; f.render = function (...a) { const t = performance.now(); if (window.__noDraw && t - (window.__drawn ?? 0) < (window.__drawEvery ?? 5000)) return undefined; window.__drawn = t; return f.__real.apply(f, a); }; } window.__noDraw = !v; /* nobody looks: the page is not put on the screen either. Its compositor could not keep up (1.5 s a frame, or gigabytes waiting for it) */ if (!window.__showAlways) document.documentElement.style.visibility = v ? '' : 'hidden'; return true; }, on);
+  let lineWatch = null, closing = false;
+  const draw = (on) => ev((v) => { const f = window.__T74.postfx; if (!f) return false; if (!f.__real) { f.__real = f.render; f.render = function (...a) { const t = performance.now(); if (window.__noDraw && t - (window.__drawn ?? 0) < (window.__drawEvery ?? 5000)) return undefined; window.__drawn = t; return f.__real.apply(f, a); }; } window.__noDraw = !v; /* nobody looks: the page is not put on the screen either. Its compositor could not keep up (1.5 s a frame, or gigabytes waiting for it) */ if (!window.__showAlways) document.documentElement.style.visibility = v ? '' : 'hidden'; return true; }, on || !!process.env.BOT_LINES);
   // (with men on him no picture but the one of the fight itself, and that one quickly: each cost him 2 s of standing still)
   /** in a talk: who speaks, and is his face in the picture that is on the screen now (in the frame, near enough, nothing solid and not the lead before it) */
   const speaking = () => ev(() => { const T = window.__T74, M = T.missions, w = M?.speaker, line = document.querySelector('.u-sub')?.textContent ?? ''; if (!w || T.screen !== 'play') return { who: null, n: T.drawnFrames }; const V = T.THREE.Vector3, C = T.camera, P = T.player.pos, me = w === T.party.activeId; let at = me ? new V(P.x, P.y, P.z) : null;
@@ -132,6 +133,8 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     if (s?.open >= 0) { const k = await wanted(s.open); await lines(); await shot('choice'); spoken({ choice: await picked(k) }); await tap(String(k + 1)); await sleep(500); await tap(String(k + 1)); await sleep(900); continue; }
     if (s?.screen === 'cutscene' && PLAY && !opening) { await watch(); continue; }
     if (s?.screen === 'cutscene') { await p.keyboard.down('Enter'); await sleep(2500); await p.keyboard.up('Enter'); await sleep(500); continue; }
+    // a counter that opened instead of the door (Penn's concourse, M9): it is left by its own button
+    if ((await ev(() => { const b = [...document.querySelectorAll('button')].find((x) => /^\s*Leave\s*$/.test(x.textContent) && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })) === true) { await sleep(900); continue; }
     if (s?.screen && !['play', 'hud', 'loading'].includes(s.screen)) { await tap('Escape'); await sleep(900); continue; }
     return;
   } };
@@ -249,6 +252,10 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
         s = await state(); await step(`M${num} ${id.slice(8)} begins`, s.mission === id, `${talked}${r.status}, act ${r.act}, ${r.date}${r.rigged.length ? `; NOT played before it, closed with their pay, things and flags: ${r.rigged}` : ''}`);
         if (s.mission !== id) continue;
       }
+      // BOT_LINES=1: one picture of every line spoken, and the line waits for it (60 s at most): for Medium and High, where a frame here takes seconds and the talk is over before
+      // its picture is drawn (M3 run 12). Such a run is for looking at, not for the logic
+      if (process.env.BOT_LINES) { await ev(() => { const h = window.__T74.missions.host; if (h.__waits) return; h.__waits = true; window.__shown = new Set(); const was = h.say.bind(h); h.say = async (l, sc) => { const key = `${sc}#${l.id}`; window.__line = key; const r = await was(l, sc), t = performance.now(); while (!window.__shown.has(key) && performance.now() - t < 60000) await new Promise((f) => setTimeout(f, 200)); return r; }; });
+        if (!lineWatch) lineWatch = (async () => { while (!closing) { const key = await ev(() => { const k = window.__line; return k && !window.__shown.has(k) ? k : null; }).catch(() => null); if (typeof key === 'string') { await shot(`line ${key}`).catch(() => null); await ev((k) => { window.__shown.add(k); }, key).catch(() => null); } else await sleep(300); } })(); }
       // BOT_HELD=1: every 2 s where the one who was followed here is, where the other of a photo stands, and the step's clock (for finding a fault)
       if (process.env.BOT_HELD) setInterval(async () => { const r = await ev(() => { const T = window.__T74, m = T.missions, a = m?.active, o = a?.def.objectives[a.idx], f = (q) => q && [+q.x.toFixed(1), +q.z.toFixed(1)], s = m?.host.agentState?.(); if (o?.type !== 'photo') return null;
         const g = s && s !== 'failed' && T.sim?.peds?.find((q) => q.id === s.agentId); return { step: o.id, t: +a.t.toFixed(1), held: m.heldAgent, agent: s && s !== 'failed' ? [...f(s), s.state] : s, ped: g ? [...f(g), g.state, +g.speed.toFixed(2)] : null, other: f(m.host.stagedAt?.(o.subject)), sent: !!a.met, shutter: !!a.photoLive }; }).catch(() => null); if (r && typeof r === 'object') console.log('  held', JSON.stringify(r)); }, 2000).unref();
@@ -450,5 +457,5 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     }
   } catch (e) { await step('bot error', false, String(e).slice(0, 300)).catch(() => {}); }
   if (cutOff) process.exit(1); const bad = rows.filter((r) => !r.ok); console.log(`[${el()}s] done: ${rows.length - bad.length}/${rows.length} pass; errors in ${rows.filter((r) => r.errors.length).length} rows`);
-  clearInterval(dogT); clearInterval(memT); await browser.close().catch(() => {}); kill(); process.exit(0);
+  closing = true; clearInterval(dogT); clearInterval(memT); await browser.close().catch(() => {}); kill(); process.exit(0);
 })();

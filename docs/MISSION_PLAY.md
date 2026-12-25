@@ -45,18 +45,18 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 | M11 Tax Day | **not passed** | From o3 on (not a full run): the escape is won at the first try, 310 m and 80 s, Lonnie 29 m behind at the start. The Arden's door did not open for the bot on set 7 (being checked with the help-card fix); the camera stays on Delphine while Tina speaks (o3) | `m11_p1`; run 4 waits |
 | M12 Lunch Counter | plays through, **not passed** | Run 3 with the second answer: every step without help, no Retry; run 2 the first answer and a Retry. Ruth's hair (hair chat); quit still to play | run 3, `m12_r3` |
 
-## What a pass still needs (24 December, 23:00 UTC)
+## What a pass still needs (25 December, 04:00 UTC)
 
 A pass: one full run without help, all answers, a failure with Retry, quit and Continue, pictures right on Medium.
 
 | Mission | Full run without help | All answers | Failure and Retry | Quit and Continue | Pictures on Medium |
 |---|---|---|---|---|---|
-| M3 | runs 8 and 11 | none to choose | yes | run 7 | open, run 12 |
+| M3 | runs 8 and 11 | none to choose | yes | run 7 | open |
 | M5 | run 10 | none to choose | run 9 | run 8 | open |
-| M6 | run 3 | runs 1 and 3 | run 2 | open | open |
-| M7 | run 2 | 1 and 2; 3 open | open | open | open |
-| M9 | runs 2 and 3 | runs 2 and 3 | run 3 | run 3 | open |
-| M10 | open (one Retry) | open | run 5 | open | open |
-| M11 | open; the escape and the Arden's door are right in part runs | none to choose | run 2 | open | open |
-| M12 | run 3 | runs 2 and 3 | run 2 | open | open |
+| M6 | runs 3 and 4 | runs 1 and 3 | run 2 | run 4 | open |
+| M7 | runs 2 and 5 | runs 1, 2 and 5 | no step of it can be lost | run 5 | open |
+| M9 | runs 2 and 3 | runs 2 and 3 | run 3 | run 3 | open; run 4 on Medium lost the escape twice (28 m head start, now 36) |
+| M10 | open (one Retry each time) | open | runs 5 and 6 | run 6 | open |
+| M11 | run 4 | none to choose | run 2 | run 4 | open |
+| M12 | run 3 | runs 2 and 3 | run 2 | run 4 FAILED: a side job began before the story went on (mission play 3 has fixed it, merged) | open |
 | M8 | waits for the solid roof and the ladders | | | | |
