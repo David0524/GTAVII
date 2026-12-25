@@ -5,8 +5,9 @@
  */
 import { photoTexture, releasePhotos } from './photoCards';
 import { isShopArt, drawShopArt } from './shopCards';
-import { goodsAtlasCanvas, GOODS_W, GOODS_RH } from '../goodsAtlas';
-import * as THREE from 'three/webgpu';
+import { goodsCanvas, GOODS_W, GOODS_RH } from '../goodsPaint';
+import type * as THREE from 'three/webgpu';
+import { BLANK_PLATES, base, late, canPaint, cardTex, fontSet, isLitSign, newCanvas, newImage, pixels } from './cardHost';
 import { ART_TEXT } from '../artText';
 
 export const isProceduralArt = (id?: string) => !!id && ART_TEXT[id]?.kind === 'letterboard';
@@ -20,7 +21,7 @@ export function artCardTexture(id: string, aspect: number, H = 512): THREE.Textu
   const t = ART_TEXT[id]; if (!t || t.kind !== 'letterboard') return null;
   const key = `${id}:${aspect.toFixed(2)}:${H}`; const hit = cache.get(key); if (hit) return hit;
   const W = Math.max(64, Math.min(2048, Math.round(H * aspect)));
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   g.fillStyle = t.paper ?? '#141412'; g.fillRect(0, 0, W, H);
   const lines = t.lines ?? [];
   g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 1; for (let y = 0; y < H; y += H / 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
@@ -29,7 +30,7 @@ export function artCardTexture(id: string, aspect: number, H = 512): THREE.Textu
   let hsh = 48271 * 977; const rnd = () => { hsh = (hsh * 16807) % 2147483647; return hsh / 2147483647; }; for (let q = 0; q < 8; q++) rnd();   // warmed up: the first draws of a small seed sit near 0
   rows.forEach((row, ri) => { const y = lh * (ri + 1), x0 = ri === 0 ? (W - g.measureText(row).width) / 2 : W * 0.05; let x = x0;
     for (const ch of row) { const w = g.measureText(ch).width; if (ch !== ' ' && (ri === 0 || x === x0 || rnd() > 0.006)) { g.save(); g.translate(x + w / 2, y + (rnd() - 0.5) * px * 0.08); g.rotate((rnd() - 0.5) * 0.08); g.fillStyle = '#eceae2'; g.fillText(ch, -w / 2, 0); g.restore(); } x += w * 1.02; } });
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+  const tex = cardTex(cv, 4); cache.set(key, tex); return tex;
 }
 
 /**
@@ -37,7 +38,20 @@ export function artCardTexture(id: string, aspect: number, H = 512): THREE.Textu
  * the middle (destination and time slats), gold numerals on black for track slats and gate plates. Over the ingested
  * blank image when given. Deterministic; cached per art id, text, aspect and image presence.
  */
-export function slatCardTexture(art: string, text: string, aspect: number, image?: CanvasImageSource, H = 128): THREE.Texture {
+/** Grand Central's gate plates and train-board slats: the letters go on the owner's enamel plate. Until that small picture is in, on a drawn one. */
+const plates = new Map<string, { img: HTMLImageElement; wait: (() => void)[] | null }>();
+function plateLater(art: string, text: string, aspect: number, H: number): THREE.Texture | null {
+  if (!canPaint) return null;
+  let p = plates.get(art);
+  if (!p) { const q = p = { img: newImage(), wait: [] as (() => void)[] | null }; plates.set(art, q); q.img.onload = () => { const w = q.wait ?? []; q.wait = null; for (const f of w) f(); }; q.img.src = `${base.url}textures/interiors/art/blank_${art.split('.').pop()}.webp`; }
+  if (!p.wait) return slatCardTexture(art, text, aspect, p.img, H);
+  const key = `plate:${art}:${text}:${aspect.toFixed(2)}:${H}`, hit = cache.get(key); if (hit) return hit;
+  late.asked++;   // (painted again when the plate comes)
+  const { img } = p, t = slatCardTexture(art, text, aspect, undefined, H, true); cache.set(key, t);
+  p.wait.push(() => { if (cache.get(key) !== t) return; const c = slatCardTexture(art, text, aspect, img, H); (t.image as HTMLCanvasElement).getContext('2d')!.drawImage(c.image as HTMLCanvasElement, 0, 0); t.needsUpdate = true; });
+  return t;
+}
+export function slatCardTexture(art: string, text: string, aspect: number, image?: CanvasImageSource, H = 128, plain = false): THREE.Texture {
   if (isToyRow(art)) return toyRowTexture(text, aspect);
   if (/\.flapboard(_|$)/.test(art)) return flapBoardTexture(text, aspect);
   { const gm = /\.goods_row(\d+)/.exec(art); if (gm) return goodsRowTexture(+gm[1], text, aspect); }
@@ -48,13 +62,15 @@ export function slatCardTexture(art: string, text: string, aspect: number, image
   if (isPosterArt(art)) return posterCardTexture(text, aspect, /_faded/.test(art));
   if (/\.paper_/.test(art)) return sheetTexture(art, text, aspect);
   if (/\.brass_plate/.test(art)) return plateTexture(text, aspect);
+  if (/\.lunette/.test(art)) return lunetteTexture(+text || 0, aspect);
   if (/\.clock(_|$)/.test(art)) return clockCardTexture(text);
   if (isPaperArt(art) && !image) return paperCardTexture(art, text, aspect);
+  if (!image && !plain && BLANK_PLATES.includes(art)) { const t = plateLater(art, text, aspect, H); if (t) return t; }
   const key = `slat:${art}:${text}:${aspect.toFixed(2)}:${image ? 1 : 0}:${H}`; const hit = cache.get(key); if (hit) return hit;
   const W = Math.max(32, Math.min(2048, Math.round(H * aspect)));
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   const gold = /track|gate_plate/.test(art);
-  if (image) g.drawImage(image, 0, 0, W, H);
+  if (image) g.drawImage(pixels(image), 0, 0, W, H);
   else {
     const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1c1c1a'); gr.addColorStop(0.48, '#121211'); gr.addColorStop(0.52, '#0a0a09'); gr.addColorStop(1, '#161615'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(0, 0, W, Math.max(1, H * 0.03));
@@ -67,7 +83,7 @@ export function slatCardTexture(art: string, text: string, aspect: number, image
   g.fillStyle = gold ? '#e0b85a' : '#ecebe2'; g.fillText(text, 0, 0); g.restore();
   // the hinge: a hairline across the middle of every flap
   g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillRect(0, H * 0.5 - Math.max(1, H * 0.012), W, Math.max(1, H * 0.024));
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+  const tex = cardTex(cv, 4); cache.set(key, tex); return tex;
 }
 
 /** Printed paper slots with their copy in ArtSlotOut.text (the Madison Sq rooms, oversight mad_v2): magazine covers
@@ -77,16 +93,16 @@ function paperCardTexture(art: string, text: string, aspect: number): THREE.Text
   const kind = /\.mag/.test(art) ? 'mag' : /\.price/.test(art) ? 'price' : /\.dir/.test(art) ? 'dir' : 'notice', H = kind === 'price' ? 64 : kind === 'dir' ? 512 : 256;
   const key = `paper:${art}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
   const W = Math.max(32, Math.min(1024, Math.round(H * aspect)));
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   let h = 0; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8) / 16777216; };
   const [title, ...rows] = text.split('|');
   const fit = (t: string, px: number, maxW: number, font: string) => { const F = (q: number) => `${font} ${Math.round(q)}px "Helvetica Neue Condensed", "Arial Narrow", Helvetica, Arial, sans-serif`; g.font = F(px); const w = g.measureText(t).width, out = w > maxW ? px * (maxW / w) : px; g.font = F(out); return out; };
   if (kind === 'mag') {
     drawCover(g, W, H, title, rows, rnd, null);
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex);
+    const tex = cardTex(cv, 4); cache.set(key, tex);
     // photo layouts: a CC0 photograph (Poly Haven previews, public/textures/interiors/covers) drawn in when it loads
     const lay = coverLayout(title);
-    if (lay === 'photo' && typeof Image !== 'undefined') { const img = new Image(); img.onload = () => { drawCover(g, W, H, title, rows, mkRnd(title), img); tex.needsUpdate = true; }; img.src = `${COVER_BASE}textures/interiors/covers/c${hashStr(title) % 8}.jpg`; }
+    if (lay === 'photo' && canPaint) { const img = newImage(); img.onload = () => { drawCover(g, W, H, title, rows, mkRnd(title), img); tex.needsUpdate = true; }; img.src = `${base.url}textures/interiors/covers/c${hashStr(title) % 8}.jpg`; }
     return tex;
   } else if (kind === 'dir') {
     // a lobby directory: grooved black felt, the building's name in gold, white push-in letters for the tenants and floors
@@ -110,10 +126,9 @@ function paperCardTexture(art: string, text: string, aspect: number): THREE.Text
     g.fillStyle = 'rgba(214,200,150,0.55)'; for (const sx of [0, 1]) { g.save(); g.translate(sx ? W * 0.88 : W * 0.12, H * 0.03); g.rotate((sx ? 0.5 : -0.5) + (rnd() - 0.5) * 0.3); g.fillRect(-W * 0.1, -H * 0.025, W * 0.2, H * 0.06); g.restore(); }   // tape
     if (rnd() < 0.3) { g.save(); g.globalCompositeOperation = 'destination-out'; const c = rnd() < 0.5; g.beginPath(); g.moveTo(c ? 0 : W, H); g.lineTo(c ? W * (0.15 + rnd() * 0.15) : W * (0.85 - rnd() * 0.15), H); g.lineTo(c ? 0 : W, H * (0.8 - rnd() * 0.12)); g.fill(); g.restore(); }   // torn corner
   }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+  const tex = cardTex(cv, 4); cache.set(key, tex); return tex;
 }
 
-const COVER_BASE: string = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL) ?? '/';
 const hashStr = (t: string) => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
 const mkRnd = (t: string) => { let h = hashStr(t) || 1; return () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; }; };
 /** The cover layout family per title (oversight mad_v3: "every cover is the same clip-art template"). */
@@ -132,7 +147,7 @@ function drawCover(g: CanvasRenderingContext2D, W: number, H: number, title: str
   const barcode = () => { if (hashStr(title + 'b') % 3) return; const bx = W * 0.07, by = H * 0.83, bw = W * 0.22, bh = H * 0.11; g.fillStyle = '#ffffff'; g.fillRect(bx, by, bw, bh); g.fillStyle = '#111'; let x = bx + bw * 0.06; while (x < bx + bw * 0.94) { const w = (1 + Math.floor(rnd() * 3)) * bw * 0.012; g.fillRect(x, by + bh * 0.08, w, bh * 0.7); x += w + (1 + Math.floor(rnd() * 2)) * bw * 0.012; } };
   if (lay === 'photo') {
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    if (img) { const s = Math.max(W / img.width, H / img.height); g.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s); g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, 0, W, H); }
+    if (img) { const s = Math.max(W / img.width, H / img.height); g.drawImage(pixels(img), (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s); g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, 0, W, H); }
     else { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#8aa0b0'); gr.addColorStop(1, '#4a4030'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
     masthead(H * 0.02, fg === '#1a1a1a' ? '#ffffff' : fg, true);
     font('bold', H * 0.05); rows.forEach((r, i) => { g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillText(r, W * 0.065, H * 0.62 + i * H * 0.075 + H * 0.004); g.fillStyle = i ? '#ffffff' : '#f8e050'; g.fillText(r, W * 0.06, H * 0.62 + i * H * 0.075); });
@@ -170,35 +185,35 @@ const refs = new Map<THREE.Texture, number>();
 /** a hero-shop panel (shopCards.ts), painted at ~420 px a metre so a 30 cm row of jars doesn't take a wall panel's atlas space */
 function shopTexture(art: string, text: string, aspect: number, metres: number): THREE.Texture {
   const px = /shop_(pack|gear)/.test(art) ? Math.round(metres * 900 / 16) * 16 : Math.round(Math.max(96, Math.min(512, metres * 420)) / 32) * 32, key = `shop:${art}:${text}:${aspect.toFixed(2)}:${px}`, hit = cache.get(key); if (hit) return hit;
-  const tex = new THREE.CanvasTexture(drawShopArt(art, text, aspect, px)); tex.userData.lowScale = /shop_pack/.test(art) ? 0.45 : /shop_gear/.test(art) ? 0.6 : 0.8; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex);
-  if (/shop_hair/.test(art) && typeof Image !== 'undefined') {   // the salon prints (tools/interiors/salon_prints.py): one sheet of eight
-    const cv = tex.image as HTMLCanvasElement, i = +text.replace(/\D/g, '') % 8, img = new Image();
-    img.onload = () => { const w = img.width / 4, h = img.height / 2, m = cv.width * 0.075, dw = cv.width - 2 * m, dh = cv.height - 2 * m, sh = Math.min(h, w * dh / dw); cv.getContext('2d')!.drawImage(img, (i % 4) * w, Math.floor(i / 4) * h, w, sh, m, m, dw, dh); tex.needsUpdate = true; };
-    img.src = `${COVER_BASE}textures/interiors/salon/portraits.webp`;
+  const tex = cardTex(drawShopArt(art, text, aspect, px), 8); tex.userData.lowScale = /shop_pack/.test(art) ? 0.45 : /shop_gear/.test(art) ? 0.6 : 0.8; cache.set(key, tex);
+  if (/shop_hair/.test(art) && canPaint) {   // the salon prints (tools/interiors/salon_prints.py): one sheet of eight
+    const cv = tex.image as HTMLCanvasElement, i = +text.replace(/\D/g, '') % 8, img = newImage();
+    img.onload = () => { const w = img.width / 4, h = img.height / 2, m = cv.width * 0.075, dw = cv.width - 2 * m, dh = cv.height - 2 * m, sh = Math.min(h, w * dh / dw); cv.getContext('2d')!.drawImage(pixels(img), (i % 4) * w, Math.floor(i / 4) * h, w, sh, m, m, dw, dh); tex.needsUpdate = true; };
+    img.src = `${base.url}textures/interiors/salon/portraits.webp`;
   }
   return tex;
 }
 /** engraved brass: number plates and photo captions */
 function plateTexture(text: string, aspect: number): THREE.Texture {
-  const key = `plate:${text}:${aspect.toFixed(2)}`, hit = cache.get(key); if (hit) return hit; const H = 96, W = Math.round(H * aspect), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, rnd = mkRnd(text);
+  const key = `plate:${text}:${aspect.toFixed(2)}`, hit = cache.get(key); if (hit) return hit; const H = 96, W = Math.round(H * aspect), cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, rnd = mkRnd(text);
   const gr = g.createLinearGradient(0, 0, W * 0.3, H); gr.addColorStop(0, '#a98b52'); gr.addColorStop(0.45, '#c4a468'); gr.addColorStop(1, '#7a6034'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   for (let q = 0; q < 90; q++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '50,36,14' : '240,220,170'},${rnd() * 0.1})`; g.fillRect(rnd() * W, rnd() * H, rnd() * W * 0.4, 1 + rnd() * 2); }
   g.strokeStyle = 'rgba(40,28,10,0.7)'; g.lineWidth = 3; g.strokeRect(5, 5, W - 10, H - 10); let px = H * 0.62; const F = () => { g.font = `bold ${px}px "T74 Schola", "Times New Roman", Georgia, serif`; }; F(); const w = g.measureText(text).width; if (w > W * 0.86) { px *= W * 0.86 / w; F(); }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,236,190,0.5)'; g.fillText(text, W / 2 + 1.5, H * 0.53 + 1.5); g.fillStyle = '#1e150a'; g.fillText(text, W / 2, H * 0.53);
   for (const [x, y] of [[H * 0.14, H / 2], [W - H * 0.14, H / 2]]) { g.fillStyle = '#5a4522'; g.beginPath(); g.arc(x, y, H * 0.045, 0, 7); g.fill(); }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache.set(key, t); return t;
+  const t = cardTex(cv, 8); cache.set(key, t); return t;
 }
 /** the game's own typewriter and handwriting (public/fonts, OFL and GUST licenses); papers wait for them, a failed load falls back */
 let fonts: 'no' | 'loading' | 'ready' = 'no';
 export function paperFontsReady(): boolean {
   if (fonts === 'no') { if (typeof FontFace === 'undefined') { fonts = 'ready'; return true; } fonts = 'loading';
-    void Promise.allSettled([['T74 Cursor', 'T74Cursor-400'], ['Patrick Hand', 'PatrickHand-400'], ['Caveat', 'Caveat-400-700'], ['T74 Schola', 'T74Schola-700']].map(async ([n, f]) => { document.fonts.add(await new FontFace(n, `url(${COVER_BASE}fonts/${f}.woff2)`, n === 'Caveat' ? { weight: '400 700' } : {}).load()); })).then(() => { fonts = 'ready'; }); }
+    void Promise.allSettled([['T74 Cursor', 'T74Cursor-400'], ['Patrick Hand', 'PatrickHand-400'], ['Caveat', 'Caveat-400-700'], ['T74 Schola', 'T74Schola-700']].map(async ([n, f]) => { fontSet().add(await new FontFace(n, `url(${base.url}fonts/${f}.woff2)`, n === 'Caveat' ? { weight: '400 700' } : {}).load()); })).then(() => { fonts = 'ready'; }); }
   return fonts === 'ready';
 }
 /** A sheet of paper from the room: typewriter ink with uneven strikes, or marker and pen; folds, a coffee ring, tape or a tack */
 function sheetTexture(art: string, text: string, aspect: number): THREE.Texture {
   const key = `sheet:${art}:${text}:${aspect.toFixed(2)}`, hit = cache.get(key); if (hit) return hit;
-  const H = aspect > 1.2 ? 320 : 512, W = Math.round(H * aspect), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, rnd = mkRnd(text + art), hand = /hand/.test(art), rows = text.split('|');
+  const H = aspect > 1.2 ? 320 : 512, W = Math.round(H * aspect), cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, rnd = mkRnd(text + art), hand = /hand/.test(art), rows = text.split('|');
   g.fillStyle = /yellow/.test(art) ? '#d8bd52' : hand ? ['#dcd4bd', '#d3c8a6', '#cfd0c4'][Math.floor(rnd() * 3)] : ['#dbd2ba', '#d6ccb0', '#ddd6c4'][Math.floor(rnd() * 3)]; g.fillRect(0, 0, W, H);
   for (let q = 0; q < 900; q++) { g.fillStyle = `rgba(${rnd() < 0.6 ? '90,70,40' : '255,250,235'},${rnd() * 0.07})`; g.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 5, 1 + rnd() * 1.5); }
   { const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); v.addColorStop(0, 'rgba(110,80,30,0)'); v.addColorStop(1, 'rgba(110,80,30,0.26)'); g.fillStyle = v; g.fillRect(0, 0, W, H); }
@@ -211,7 +226,7 @@ function sheetTexture(art: string, text: string, aspect: number): THREE.Texture 
     let x = hand ? W * 0.09 + rnd() * W * 0.03 : (W - g.measureText(r).width) / 2; const rise = hand ? (rnd() - 0.4) * 0.03 : 0; for (const ch of r) { const cw = g.measureText(ch).width; g.save(); g.translate(x, y + (x - W / 2) * -rise + (rnd() - 0.5) * px * (hand ? 0.09 : 0.045)); if (hand) g.rotate((rnd() - 0.5) * 0.09); g.globalAlpha = hand ? 0.9 : 0.62 + rnd() * 0.36; g.fillStyle = ink; g.fillText(ch, 0, 0); if (!hand && rnd() < 0.3) g.fillText(ch, 0.6, 0.3); g.restore(); x += cw; }
     if (i === 0 && !hand && rows.length > 2) { g.globalAlpha = 0.75; g.fillStyle = ink; g.fillRect(W * 0.1, y + px * 0.3, W * 0.8, 1.8); g.globalAlpha = 1; } y += Math.max(px * 1.4, base * 1.3) + (i === 0 ? base * 0.35 : 0); });
   if (rnd() < 0.6) { g.fillStyle = 'rgba(196,172,104,0.5)'; for (const s of [0, 1]) { g.save(); g.translate(s ? W * 0.93 : W * 0.07, H * 0.035); g.rotate((s ? 0.7 : -0.7) + (rnd() - 0.5) * 0.4); g.fillRect(-W * 0.09, -H * 0.022, W * 0.18, H * 0.044); g.restore(); } } else { g.fillStyle = ['#8a1c14', '#c8a030', '#d8d4c8'][Math.floor(rnd() * 3)]; g.beginPath(); g.arc(W / 2 + rnd() * 8, H * 0.035, 7, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.arc(W / 2 + 2, H * 0.031, 2.4, 0, 7); g.fill(); }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache.set(key, t); return t;
+  const t = cardTex(cv, 8); cache.set(key, t); return t;
 }
 export function acquireCardTexture(a: { id?: string; use?: string; art?: string; text?: string; w: number; h: number }): THREE.Texture | null {
   const aspect = a.w / Math.max(0.01, a.h), typed = !a.text && a.art ? ART_TEXT[a.art] : undefined;
@@ -232,7 +247,7 @@ export const isToyRow = (art: string) => /\.toyrow(_|$)/.test(art);
 function toyRowTexture(text: string, aspect: number): THREE.Texture {
   const key = `toyrow:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
   const H = 96, W = Math.max(64, Math.min(1024, Math.round(H * aspect)));
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   let h = 0; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8) / 16777216; };
   const cols = ['#b8402c', '#3a5c94', '#c8962c', '#3c7a4a', '#c06a2c', '#6a4a8a', '#9aa0a6', '#d8d0bc'];
   const n = Math.max(3, Math.round(W / (H * 0.9))), cw = W / n, base = H * 0.96;
@@ -263,18 +278,18 @@ function toyRowTexture(text: string, aspect: number): THREE.Texture {
     }
     if (rnd() < 0.6) { g.fillStyle = '#f4ecd8'; g.fillRect(cx + s * 0.18, base - s * 0.14, s * 0.22, s * 0.12); g.fillStyle = '#b02020'; g.fillRect(cx + s * 0.18, base - s * 0.14, s * 0.22, 1.5); }   // price tag
   }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+  const tex = cardTex(cv, 4); cache.set(key, tex); return tex;
 }
 
 /** Backlit station signs (Penn m09: "blank black slabs"): white condensed capitals on a dark enamel face, drawn arrows
  *  (tokens <<, >>, ^^, vv), lines split by '|'. Art ids '*.litsign*' go on the atlas's emitter pages (the letters glow).
  *  '*.litsign_board': a departures board, the title in white over amber rows "TIME~DESTINATION~TRACK". */
-export const isLitSign = (art?: string) => !!art && /\.litsign(_|$)/.test(art);
+export { isLitSign };
 function signCardTexture(art: string, text: string, aspect: number): THREE.Texture {
   const board = /litsign_board/.test(art), H = board ? 512 : 160;
   const key = `sign:${art}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
   const W = Math.max(64, Math.min(2048, Math.round(H * aspect)));
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   const amber = /litsign_amber/.test(art);   // the 1974 Penn ticket fascia: backlit amber panels, white letters (NARA 556685)
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, amber ? '#e0902c' : '#16191c'); gr.addColorStop(1, amber ? '#b8641a' : '#0c0e10'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   const rnd = mkRnd(text);
@@ -303,7 +318,7 @@ function signCardTexture(art: string, text: string, aspect: number): THREE.Textu
       if (L) arrow(aw * 0.9, Math.PI); if (R) arrow(W - aw * 0.9, 0); if (U) arrow(W - aw * 0.9, -Math.PI / 2); if (D) arrow(W - aw * 0.9, Math.PI / 2);
     });
   }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+  const tex = cardTex(cv, 4); cache.set(key, tex); return tex;
 }
 
 /** 1974 transit posters with copy (art '*.poster*', text "BRAND|tag line|style"): a flat colour field, the brand in heavy
@@ -312,7 +327,7 @@ export const isPosterArt = (art: string) => /\.poster(_|$)/.test(art);
 function posterCardTexture(text: string, aspect: number, faded = false): THREE.Texture {
   const key = `poster:${text}:${aspect.toFixed(2)}:${faded ? 1 : 0}`; const hit = cache.get(key); if (hit) return hit;
   const H = 384, W = Math.max(64, Math.min(1024, Math.round(H * aspect)));
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   const [brand, tag = '', style = 'sun'] = text.split('|'), rnd = mkRnd(text);
   const PAL: [string, string, string][] = [['#c8281e', '#f4ecd8', '#f0c020'], ['#1e3e78', '#f4ecd8', '#f0a020'], ['#f0c020', '#1a1a1a', '#c8281e'], ['#2a5a3a', '#f4ecd8', '#e8d060'], ['#e05a18', '#fff4e0', '#1a1a1a'], ['#f4ecd8', '#1a1a1a', '#c8281e'], ['#3a2a5a', '#f4d8a0', '#e06080']];
   // colors the brand book fixes: Mercy's red, Fumbels blue, Kodger burnt orange and cream, Chock Full o' Nerves black and yellow
@@ -369,21 +384,21 @@ function posterCardTexture(text: string, aspect: number, faded = false): THREE.T
     const sb = g.createLinearGradient(0, 0, 0, H * 0.5); sb.addColorStop(0, 'rgba(230,220,190,0.25)'); sb.addColorStop(1, 'rgba(230,220,190,0)'); g.fillStyle = sb; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(200,184,150,0.7)'; for (const [cx2, cy2] of [[0, 0], [W, 0], [0, H], [W, H]]) { g.beginPath(); g.arc(cx2, cy2, Math.min(W, H) * (0.04 + rnd() * 0.05), 0, 6.283); g.fill(); }
   }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+  const tex = cardTex(cv, 4); cache.set(key, tex); return tex;
 }
 
 /** A 1968 station clock face (art '*.clock', text "H:MM"): white dial, black baton markers, black hands, a red sweep hand,
  *  the maker's line; the square card is alpha-cut to the round dial (the housing shows round it). */
 function clockCardTexture(text: string): THREE.Texture {
   const key = `clock:${text}`; const hit = cache.get(key); if (hit) return hit;
-  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d')!, c = S / 2, R = S * 0.48;
+  const S = 256, cv = newCanvas(); cv.width = cv.height = S; const g = cv.getContext('2d')!, c = S / 2, R = S * 0.48;
   g.fillStyle = '#f4f2ea'; g.beginPath(); g.arc(c, c, R, 0, 6.283); g.fill();
   g.fillStyle = '#141414'; for (let q = 0; q < 60; q++) { const big = q % 5 === 0; g.save(); g.translate(c, c); g.rotate(q * 0.10472); g.fillRect(-(big ? 4 : 1.5), -R * 0.93, big ? 8 : 3, R * (big ? 0.18 : 0.07)); g.restore(); }
   g.font = 'bold 11px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('STANDARD ELECTRO-TIME', c, c + R * 0.38);
   const [h, m] = text.split(':').map(Number), hand = (a: number, len: number, w: number, col: string) => { g.save(); g.translate(c, c); g.rotate(a); g.fillStyle = col; g.fillRect(-w / 2, -R * len, w, R * len + R * 0.12); g.restore(); };
   hand(((h % 12) + m / 60) * 0.5236, 0.55, 10, '#141414'); hand(m * 0.10472, 0.82, 7, '#141414'); hand(((m * 7) % 60) * 0.10472, 0.86, 2.5, '#c8281e');
   g.fillStyle = '#141414'; g.beginPath(); g.arc(c, c, 7, 0, 6.283); g.fill();
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+  const tex = cardTex(cv, 4); cache.set(key, tex); return tex;
 }
 
 /**
@@ -396,7 +411,7 @@ function clockCardTexture(text: string): THREE.Texture {
 function flapBoardTexture(text: string, aspect: number): THREE.Texture {
   const key = `flap:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
   const H = 640, W = Math.max(256, Math.min(2048, Math.round(H * aspect)));
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   const rnd = mkRnd(text), [title, ...rows] = text.split('|');
   g.fillStyle = '#16171a'; g.fillRect(0, 0, W, H);   // the frame
   for (let q = 0; q < 40; q++) { g.fillStyle = `rgba(150,140,120,${0.03 + rnd() * 0.05})`; g.fillRect(rnd() * W, rnd() * H, 2 + rnd() * 30, 1 + rnd() * 2); }   // scuffs on the frame
@@ -419,7 +434,7 @@ function flapBoardTexture(text: string, aspect: number): THREE.Texture {
     }
   });
   const vg = g.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,30,20,0.18)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);   // grime toward the bottom
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex); return tex;
+  const tex = cardTex(cv, 8); cache.set(key, tex); return tex;
 }
 
 /**
@@ -429,7 +444,7 @@ function flapBoardTexture(text: string, aspect: number): THREE.Texture {
 function routeMapTexture(text: string, aspect: number): THREE.Texture {
   const key = `map:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
   const H = 320, W = Math.max(64, Math.min(1536, Math.round(H * aspect)));
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   const [title = 'ROUTES', sub = ''] = text.split('|');
   const bg = g.createRadialGradient(W / 2, H * 0.55, H * 0.2, W / 2, H * 0.55, W * 0.7); bg.addColorStop(0, '#f2cc84'); bg.addColorStop(1, '#c8984e');   // ~3200 K backlight through yellowed acrylic
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
@@ -448,7 +463,7 @@ function routeMapTexture(text: string, aspect: number): THREE.Texture {
     g.beginPath(); g.arc(mx(p), my(p), H * (big ? 0.03 : 0.018), 0, Math.PI * 2); g.fill(); g.stroke();
     g.fillStyle = '#1a1a1a'; g.fillText(n, mx(p) + H * 0.03, my(p) - H * 0.035);
   }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex); return tex;
+  const tex = cardTex(cv, 8); cache.set(key, tex); return tex;
 }
 
 /**
@@ -459,16 +474,16 @@ function routeMapTexture(text: string, aspect: number): THREE.Texture {
  */
 function goodsRowTexture(row: number, text: string, aspect: number): THREE.Texture {
   const key = `goods:${row}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
-  const src = goodsAtlasCanvas() ?? undefined;
+  const src = goodsCanvas() ?? undefined;
   const H = 256, W = Math.max(32, Math.min(2048, Math.round(H * aspect))), half = W > 1024 ? 0.5 : 1;   // the card atlas keeps 512 px of a card at most: a long shelf is drawn at half size, at a quarter of the cost
-  const cv = document.createElement('canvas'); cv.width = Math.round(W * half); cv.height = H * half; const g = cv.getContext('2d')!; g.scale(half, half);
+  const cv = newCanvas(); cv.width = Math.round(W * half); cv.height = H * half; const g = cv.getContext('2d')!; g.scale(half, half);
   if (row === 11) { g.save(); const sxF = W / (H * aspect); g.scale(sxF, 1); drawFacings(g, H * aspect, H, hashStr(text)); g.restore(); }   // drawn at true aspect, squeezed if the canvas is capped
   else if (src) {
     const bandH = GOODS_RH * (0.5 / 1.2), sw = Math.min(GOODS_W, GOODS_W * (0.5 * aspect) / 4.0), sx = (hashStr(text) % 1000) / 1000 * (GOODS_W - sw);
     const r = Math.max(1, Math.min(10, row)), sy = (r + 1) * GOODS_RH - 10 - bandH;
     g.drawImage(src, sx, sy, sw, bandH, 0, 0, W, H);
   }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+  const tex = cardTex(cv, 4); cache.set(key, tex); return tex;
 }
 
 /**
@@ -520,4 +535,29 @@ function drawFacings(g: CanvasRenderingContext2D, W: number, H: number, seed: nu
 }
 
 /** Paint the shared goods picture now (the title card), so the first shop window met in play does not pay for it (50 ms). */
-export function warmGoods() { const c = goodsAtlasCanvas(); c?.getContext('2d')?.getImageData(0, 0, 1, 1); }
+export function warmGoods() { const c = goodsCanvas(); c?.getContext('2d')?.getImageData(0, 0, 1, 1); }
+
+/** A painted lunette of 1912 under sixty years of varnish and smoke: one draped figure in a jewel's color on a gold ground, a garland, a
+ *  low parapet. Our own drawing (the hotel's are known only from a sentence: "jewels as female figures"). */
+function lunetteTexture(n: number, aspect: number): THREE.Texture {
+  const key = `lunette:${n}`; const hit = cache.get(key); if (hit) return hit;
+  const H = 384, W = Math.round(H * aspect), cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, rnd = mkRnd(`lunette${n}`);
+  const [robe, deep, light] = [['#7a2028', '#3e0f16', '#b0545a'], ['#22566a', '#0f2c3a', '#5c97a6'], ['#3a6a44', '#183420', '#7aa27a'], ['#7a5a96', '#34244a', '#aa90c0'], ['#a8782a', '#5a3a10', '#d8b468'], ['#8a5a54', '#48282a', '#c89a90'], ['#48688a', '#1e3048', '#90aac4'], ['#6a6a5a', '#30302a', '#a8a690']][n % 8];
+  const bg = g.createRadialGradient(W / 2, H * 0.75, H * 0.1, W / 2, H * 0.75, W * 0.6); bg.addColorStop(0, '#b8924e'); bg.addColorStop(0.6, '#8a6832'); bg.addColorStop(1, '#4a3418'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '255,220,140' : '40,24,8'},${0.03 + rnd() * 0.06})`; g.beginPath(); g.ellipse(rnd() * W, rnd() * H, 8 + rnd() * 46, 3 + rnd() * 12, rnd() * 3, 0, 7); g.fill(); }
+  g.fillStyle = '#6a5a40'; g.fillRect(0, H * 0.86, W, H * 0.14); g.fillStyle = '#8c7a58'; g.fillRect(0, H * 0.85, W, H * 0.025); g.fillStyle = '#3e3220'; for (let x = 6; x < W; x += H * 0.12) g.fillRect(x, H * 0.91, H * 0.07, H * 0.06);
+  // garlands swung to the corners
+  for (const e of [-1, 1]) for (let i = 0; i < 46; i++) { const t = i / 45, x = W / 2 + e * (H * 0.34 + t * W * 0.33), y = H * (0.44 + 0.3 * Math.sin(t * Math.PI) * 0.7 + t * 0.2); g.fillStyle = ['#3a4a24', '#55642e', '#7a3a2c', '#a88a3a'][Math.floor(rnd() * 4)]; g.beginPath(); g.ellipse(x + (rnd() - 0.5) * 12, y + (rnd() - 0.5) * 16, 5 + rnd() * 6, 3 + rnd() * 4, rnd() * 3, 0, 7); g.fill(); }
+  // the figure: seated on the parapet, the drapery running out along it
+  const s = n % 2 ? -1 : 1; g.save(); g.translate(W / 2, 0); g.scale(s, 1); const u = H / 100;
+  const cloth = g.createLinearGradient(-30 * u, 0, 48 * u, 0); cloth.addColorStop(0, deep); cloth.addColorStop(0.35, robe); cloth.addColorStop(0.55, light); cloth.addColorStop(0.7, robe); cloth.addColorStop(1, deep);
+  g.fillStyle = cloth; g.beginPath(); g.moveTo(-10 * u, 42 * u); g.bezierCurveTo(-17 * u, 58 * u, -22 * u, 76 * u, -26 * u, 87 * u); g.lineTo(62 * u, 88 * u); g.bezierCurveTo(48 * u, 80 * u, 36 * u, 76 * u, 28 * u, 68 * u); g.bezierCurveTo(20 * u, 60 * u, 12 * u, 56 * u, 9 * u, 42 * u); g.closePath(); g.fill();
+  g.lineCap = 'round'; for (let i = 0; i < 26; i++) { const t = i / 25, x0 = (-8 + t * 15) * u, x1 = (-24 + t * 80) * u; g.strokeStyle = i % 3 ? deep : light; g.globalAlpha = 0.3 + rnd() * 0.25; g.lineWidth = (0.5 + rnd() * 1.1) * u; g.beginPath(); g.moveTo(x0, (44 + rnd() * 5) * u); g.bezierCurveTo(x0 + (x1 - x0) * 0.15, 62 * u, x0 + (x1 - x0) * 0.55, (70 + rnd() * 6) * u, x1, 87 * u); g.stroke(); } g.globalAlpha = 1;
+  const skin = '#b88a62', shade = '#7a5236'; g.strokeStyle = shade; g.lineWidth = 5.4 * u; g.beginPath(); g.moveTo(8 * u, 36 * u); g.quadraticCurveTo(20 * u, 44 * u, 25 * u, 33 * u); g.stroke(); g.strokeStyle = skin; g.lineWidth = 4.2 * u; g.stroke(); g.strokeStyle = skin; g.lineWidth = 4.6 * u; g.beginPath(); g.moveTo(-9 * u, 37 * u); g.quadraticCurveTo(-16 * u, 50 * u, -8 * u, 60 * u); g.stroke();
+  g.fillStyle = cloth; g.beginPath(); g.ellipse(0, 41 * u, 10 * u, 11 * u, 0, 0, 7); g.fill(); g.fillStyle = skin; g.fillRect(-2.2 * u, 25 * u, 4.4 * u, 8 * u); g.beginPath(); g.ellipse(0.6 * u, 21 * u, 4.6 * u, 6 * u, 0.12, 0, 7); g.fill(); g.fillStyle = 'rgba(90,54,30,.5)'; g.beginPath(); g.ellipse(-1.6 * u, 22 * u, 2.6 * u, 5 * u, 0.1, 0, 7); g.fill();
+  g.fillStyle = '#3a2416'; g.beginPath(); g.ellipse(-1.2 * u, 17.6 * u, 6.2 * u, 5 * u, -0.3, 0, 7); g.fill(); g.beginPath(); g.ellipse(-5.6 * u, 21 * u, 2.6 * u, 3.4 * u, 0, 0, 7); g.fill(); g.fillStyle = light; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc((-4 + i * 2.2) * u, (14.6 + Math.abs(i - 2) * 0.5) * u, 0.9 * u, 0, 7); g.fill(); } const gl = g.createRadialGradient(26 * u, 28 * u, 0, 26 * u, 28 * u, 7 * u); gl.addColorStop(0, '#fff0c8'); gl.addColorStop(0.35, light); gl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gl; g.beginPath(); g.arc(26 * u, 28 * u, 7 * u, 0, 7); g.fill(); g.restore();
+  // the years: brown varnish, drips from a leak, a net of cracks
+  g.fillStyle = 'rgba(44,28,10,.55)'; g.fillRect(0, 0, W, H); for (let i = 0; i < 5; i++) { const x = rnd() * W, l = H * (0.2 + rnd() * 0.6), d = g.createLinearGradient(0, 0, 0, l); d.addColorStop(0, 'rgba(210,190,150,.16)'); d.addColorStop(1, 'rgba(210,190,150,0)'); g.fillStyle = d; g.fillRect(x, 0, 4 + rnd() * 14, l); }
+  g.strokeStyle = 'rgba(20,12,4,.35)'; g.lineWidth = 0.8; for (let i = 0; i < 60; i++) { let x = rnd() * W, y = rnd() * H; g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 4; q++) { x += (rnd() - 0.5) * 34; y += (rnd() - 0.5) * 26; g.lineTo(x, y); } g.stroke(); }
+  const tex = cardTex(cv, 4); cache.set(key, tex); return tex;
+}

@@ -10,7 +10,7 @@ import { BodyModel } from '../src/characters/body/BodyModel';
 import { AnimLibrary } from '../src/characters/anim/AnimLibrary';
 import { registerAuthored } from '../src/characters/anim/authored';
 import { Animator } from '../src/characters/anim/Animator';
-import { highSeat, SEAT_H, seatLift, SEATS, seatOf, STOOL_WAY } from '../src/characters/anim/seated';
+import { SEAT_H, seatLift, SEATS, seatOf, STOOL_WAY, TABLE_WAY, tableWay } from '../src/characters/anim/seated';
 import { adultSeed, readsYoung } from '../src/characters/body/adult';
 import { generateAppearance } from '../src/characters/body/appearance';
 import { generateOutfit } from '../src/characters/wardrobe/outfit';
@@ -24,27 +24,31 @@ import { buildInterior } from '../src/interiors/build';
 import { readChunk } from '../src/shared/chunkFormat';
 
 const buf = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
-/** four women narrative's sheets put at 25 to 29: tall enough and measured below like everyone, but the street would not take a face that smooth. Narrative's to decide (asked 25 Dec) */
-const WRITTEN_YOUNG = new Set(['fit_model', 'club_newcomer', 'laundry_swapper', 'photo_assistant']);
-const seats = new Map<string, { seat: number; n: number; role: string }>();
-test('every seat in every room says how high it is, and the people on it are raised to exactly that', () => {
-  const idx = decodeIndex(JSON.parse(fs.readFileSync('public/data/interiors/index.json', 'utf8')) as WireIndex, () => undefined); let rooms = 0, sit = 0; const bad: string[] = [], chunks = new Map<string, ReturnType<typeof readChunk>>();
-  // every sixth building here (half a minute); EVERY=1 takes all of them (four minutes; 9,186 rooms and 11,243 seats passed on 25 Dec)
-  const step = +(process.env.EVERY ?? 6); let nb = 0;
+type Sit = { top: number; floor: number; table?: number };
+test('every seat in every room says how high it is, and the hips of the people on it come exactly there', () => {
+  const idx = decodeIndex(JSON.parse(fs.readFileSync('public/data/interiors/index.json', 'utf8')) as WireIndex, () => undefined); let rooms = 0, sit = 0, unmeasured = 0; const bad: string[] = [], chunks = new Map<string, ReturnType<typeof readChunk>>(), kinds = new Map<string, number>(), high = new Map<number, number>(), over = new Map<number, number>(), odd: string[] = [];
+  // every sixth building here (half a minute); EVERY=1 takes all of them (four minutes)
+  const step = +(process.env.EVERY ?? 6); let nb = 0; const add = <K>(m: Map<K, number>, k: K) => m.set(k, (m.get(k) ?? 0) + 1);
   for (const b of idx.buildings) {
     if (nb++ % step) continue;
     const key = `${b.i}_${b.j}`; if (!chunks.has(key)) chunks.set(key, readChunk(buf(`public/data/chunks/${key}.bin`))); const rec = chunks.get(key)!.buildings.find((x) => x.id === b.id), ring = rec ? Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? b.j : b.i) + 0.5) * 200) : null;
     for (const unit of b.units) {
-      const out = buildInterior({ unit, building: b, quality: 'low', ring, street: '' } as never) as unknown as { slots?: { role: string; pose?: string; seat?: number }[] }; rooms++;
+      const out = buildInterior({ unit, building: b, quality: 'low', ring, street: '' } as never) as unknown as { slots?: { role: string; y: number; pose?: string; seat?: number; sitting?: Sit }[] }; rooms++;
       for (const s of out.slots ?? []) if (s.pose === 'sit') {
-        sit++; const key = `${s.seat}`; const e = seats.get(key) ?? { seat: s.seat ?? 0, n: 0, role: s.role }; e.n++; seats.set(key, e);
-        if (!s.seat) { bad.push(`${unit.id}: ${s.role} has no seat height`); continue; }
-        if (Math.abs(seatLift({ pose: 'sit', seat: s.seat }) - (s.seat - SEAT_H)) > 1e-9) bad.push(`${unit.id}: ${s.role} at ${s.seat}: raised only ${seatLift({ pose: 'sit', seat: s.seat })}`);
-        const act = stateAction('general', { state: 'idle', pose: 'sit', seat: s.seat, speed: 0, archetype: `npc.occupant.${s.role}` } as never); if (!act || act.crowd !== (s.seat > 0.66 ? 'sit_high' : 'sit')) bad.push(`${unit.id}: ${s.role} plays ${act?.crowd}`);
+        sit++; const m = s.sitting, a = { state: 'idle', pose: 'sit', y: s.y, seat: s.seat, sitting: m, speed: 0, archetype: `npc.occupant.${s.role}` }, hips = s.y + SEAT_H + seatLift(a), way = tableWay(a), at = `${unit.id}: ${s.role}`;
+        if (!m) { unmeasured++; if (!s.seat) bad.push(`${at} has no seat height`); else if (Math.abs(hips - s.y - s.seat) > 1e-6) bad.push(`${at} at ${s.seat}: hips at ${(hips - s.y).toFixed(2)}`); }
+        else {
+          const h = Math.round((m.top - m.floor) * 20) / 20; add(high, h); if (m.table !== undefined) add(over, Math.round((m.table - m.top) * 50) / 50);
+          if (Math.abs(hips - m.top) > 1e-6) bad.push(`${at}: hips ${(hips - m.top).toFixed(2)} m off the seat`);
+          if (h < 0.35 || h > 0.9) odd.push(`${at}: seat ${h} m above what the feet stand on`);
+        }
+        add(kinds, way ? SEATS[way].name : 'nothing in front'); const act = stateAction('general', a as never); if (act?.crowd !== (way ? 'sit_high' : 'sit') || (way && act.near !== `seat_${way}`)) bad.push(`${at} plays ${act?.crowd}, ${act?.near}`);
       }
     }
   }
-  console.log(`${rooms} rooms, ${sit} seats: ${[...seats.values()].sort((a, b) => a.seat - b.seat).map((e) => `${e.seat} m x${e.n}`).join(', ')}`); assert.ok(sit > 1000 && [...seats.values()].some((e) => e.seat > 0.66)); assert.deepEqual(bad.slice(0, 10), []);
+  const show = <K>(m: Map<K, number>) => [...m].sort((p, q) => +p[0] - +q[0]).map(([k, n]) => `${k} x${n}`).join(', ');
+  console.log(`${rooms} rooms, ${sit} seats (${unmeasured} without measures)\nseat above the feet: ${show(high)}\ntable above the seat: ${show(over)}\nsit: ${show(kinds)}\nodd ${odd.length}: ${odd.slice(0, 12).join('; ')}`);
+  assert.ok(sit > 1000 && kinds.size === 3); assert.deepEqual(bad.slice(0, 10), []);
 });
 test('whoever sits there: hips on the seat, the head at least 65 cm above it, an adult by the street\'s rule', async () => {
   await formatReady(); const body = new BodyModel(buf('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(buf('public/characters/anims.bin')); lib.addContainer(buf('public/characters/moves.bin')); registerAuthored(lib);
@@ -55,16 +59,16 @@ test('whoever sits there: hips on the seat, the head at least 65 cm above it, an
   const mul = (p: number[], q: number[]) => [p[3] * q[0] + p[0] * q[3] + p[1] * q[2] - p[2] * q[1], p[3] * q[1] - p[0] * q[2] + p[1] * q[3] + p[2] * q[0], p[3] * q[2] + p[0] * q[1] - p[1] * q[0] + p[2] * q[3], p[3] * q[3] - p[0] * q[0] - p[1] * q[1] - p[2] * q[2]];
   let low = 9, lowest = '';
   for (const [seed, name] of who) {
-    const a = generateAppearance(seed), young = readsYoung(a); if (young && !WRITTEN_YOUNG.has(name)) bad.push(`${name}: ${young}`); if (/^(ponytail|braid)$/.test(a.hair.style)) bad.push(`${name}: ${a.hair.style}`);
+    const a = generateAppearance(seed), young = readsYoung(a); if (young) bad.push(`${name}: ${young}`); if (/^(ponytail|braid)$/.test(a.hair.style)) bad.push(`${name}: ${a.hair.style}`);
     const R = body.evaluate({ ...a.body, stature: a.stature }).joints, skirt = generateOutfit(seed ^ 0x5bd1e995, { sex: a.sex, age: a.age }).bottom.kind === 'skirt';
-    for (const k of [seatOf(seed, skirt), STOOL_WAY]) {
+    for (const k of [seatOf(seed, skirt), STOOL_WAY, TABLE_WAY]) {
       const an = new Animator(lib, [R[3], R[4], R[5]], { stride: 1, swing: 0.6, bounce: 1, slump: a.slump, age: a.age, heat: 0.6, formal: false } as never); an.setRestJoints(R); void an.play(`seat_${k}`, { loop: true, blendIn: 0.01 }).catch(() => {});
       for (let f = 0; f < 40; f++) { an.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }, 1 / 60); an.update(1 / 60); }
       const W: number[][] = [], X: number[][] = []; for (let j = 0; j < NUM_JOINTS; j++) { const p = JOINTS[j].parent, q = [...an.pose.q.slice(j * 4, j * 4 + 4)]; if (p < 0) { W[j] = q; X[j] = [0, 0, 0]; continue; } const o = j === JI.pelvis ? [...an.pose.pelvis] : [0, 1, 2].map((c) => R[j * 3 + c] - R[p * 3 + c]), r = rot(W[p], o); X[j] = X[p].map((v, c) => v + r[c]); W[j] = mul(W[p], q); }
       const crown = X[JI.Head][1] + rot(W[JI.Head], [0, a.stature - R[JI.Head * 3 + 1], 0])[1] - SEAT_H, hip = (X[JI.thigh_l][1] + X[JI.thigh_r][1]) / 2 - SEAT_H; if (crown < low) { low = crown; lowest = `${name}, ${a.stature.toFixed(2)} m, ${SEATS[k].name}`; }
       if (crown < 0.65) bad.push(`${name} (${a.stature.toFixed(2)} m, ${SEATS[k].name}): head ${(crown * 100).toFixed(0)} cm above the seat`); if (hip < 0.05 || hip > 0.14) bad.push(`${name}: hips ${(hip * 100).toFixed(0)} cm above the seat`);
-      if (k === STOOL_WAY) for (const s of ['l', 'r']) { const h = X[JI[`hand_${s}`]], e = X[JI[`lowerarm_${s}`]]; if (h[1] - SEAT_H < 0.29 || h[1] - SEAT_H > 0.38 || h[2] < 0.22) bad.push(`${name}: hand ${s} not on the counter: ${h.map((v) => v.toFixed(2))}`); if (e[2] > 0.16 && e[1] - SEAT_H < 0.27) bad.push(`${name}: elbow ${s} in the counter: ${e.map((v) => v.toFixed(2))}`); }
+      if (k >= STOOL_WAY) for (const s of ['l', 'r']) { const h = X[JI[`hand_${s}`]], e = X[JI[`lowerarm_${s}`]]; if (h[1] - SEAT_H < 0.29 || h[1] - SEAT_H > 0.38 || h[2] < 0.22) bad.push(`${name}: hand ${s} not on the counter: ${h.map((v) => v.toFixed(2))}`); if (e[2] > 0.16 && e[1] - SEAT_H < 0.27) bad.push(`${name}: elbow ${s} in the counter: ${e.map((v) => v.toFixed(2))}`); }
     }
   }
-  console.log(`${who.size} people; the lowest head ${(low * 100).toFixed(0)} cm above the seat: ${lowest}`); assert.equal(bad.length, 0, `${bad.length}: ${bad.slice(0, 14).join('; ')}`); assert.ok(highSeat({ pose: 'sit', seat: 0.72 }) && !highSeat({ pose: 'sit', seat: 0.62 }));
+  console.log(`${who.size} people; the lowest head ${(low * 100).toFixed(0)} cm above the seat: ${lowest}`); assert.equal(bad.length, 0, `${bad.length}: ${bad.slice(0, 14).join('; ')}`); assert.ok(tableWay({ pose: 'sit', seat: 0.72 }) === STOOL_WAY && !tableWay({ pose: 'sit', seat: 0.62 }));
 });

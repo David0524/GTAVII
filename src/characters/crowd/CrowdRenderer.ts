@@ -72,7 +72,7 @@ import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/h
 import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
-import { highSeat, seatLift, STOOL_WAY } from '../anim/seated';
+import { seatLift, tableWay } from '../anim/seated';
 import { castRoom, FACE_R, farthest, otherClothes, roomRole, twinsSoon } from './casting';
 import { adultSeed, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
@@ -83,7 +83,7 @@ export interface AgentView {
   /** sim PedView.carry: what the ped holds ('frank', 'pretzel', 'coffee', 'newspaper', ...); '' or undefined = nothing */
   carry?: string;
   /** sim occupancy (OccView.pose): 'lie' on a bed, 'sit', 'stand', ... (street peds: undefined) */
-  pose?: string; /** pose 'sit': the seat's top above y (m) */ seat?: number;
+  pose?: string; /** pose 'sit': the seat's top above y (m) */ seat?: number; /** as built, world heights: it goes before `seat` and y */ sitting?: { top: number; floor: number; table?: number };
   /** sim PedView.startled: true for a moment after a bang; an upper-body start over whatever they are doing */
   startled?: boolean;
   /** sim PedView: the spot they look at (NaN: nothing in particular) */
@@ -133,7 +133,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
     if (!moving && /monte_dealer/.test(arch)) return { crowd: 'deal', near: 'deal_cards' };
   }
   // on a chair or a bench: the person's own way of sitting (the near name is completed from the template: does())
-  if (a.pose === 'sit' && !bump && /^(bench|idle|act:sitstoop)$/.test(s)) return highSeat(a) ? { crowd: 'sit_high', near: `seat_${STOOL_WAY}` } : { crowd: 'sit', near: 'seat' };
+  if (a.pose === 'sit' && !bump && /^(bench|idle|act:sitstoop)$/.test(s)) { const w = tableWay(a); return w ? { crowd: 'sit_high', near: `seat_${w}` } : { crowd: 'sit', near: 'seat' }; }
   // in bed (occupancy pose 'lie': its state is 'down'): the bed pose, not knocked down on the pavement
   if (a.pose === 'lie' && (/^down/.test(s) || s === 'idle')) return { crowd: 'lie_bed', near: 'lie_bed' };
   // bumps (sim MOVEMENT states): these win over everything else

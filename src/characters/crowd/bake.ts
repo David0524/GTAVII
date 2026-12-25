@@ -31,7 +31,7 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'smoke', kind: 'action', action: 'smoke', seconds: 7, fps: 10 },
   { name: 'read', kind: 'action', action: 'read_paper', seconds: 6, fps: 10 },
   { name: 'sit', kind: 'action', action: 'seat', seconds: 8, fps: 4 }, // on a chair or a bench, each their own way (anim/seated.ts)
-  { name: 'sit_high', kind: 'action', action: 'seat_6', seconds: 8, fps: 3 }, // on a stool at a counter (anim/seated.ts)
+  { name: 'sit_high', kind: 'action', action: 'seat_7', seconds: 8, fps: 3 }, // at a table or a counter (anim/seated.ts)
   { name: 'stoop', kind: 'action', action: 'sit_stoop', seconds: 6, fps: 4 },
   { name: 'lean', kind: 'action', action: 'lean_wall', seconds: 6, fps: 8 },
   { name: 'hail', kind: 'action', action: 'hail_cab', seconds: 2.6, fps: 15 },

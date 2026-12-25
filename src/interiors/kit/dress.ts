@@ -10,30 +10,45 @@ import { type Kit, type V3 } from './Kit';
 import { Pat, M, type Mat, tint } from './materials';
 import { toWorld, type Frame } from './props';
 import { bb } from './propsGap';
+import { ashDish } from './lunchCounter';
 import { W as WM } from './wear';
 
 const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : n);
 const W = (f: Frame, x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
-const GLASS_COLS: Mat[] = [tint(M.glass, '#3a5a2a'), tint(M.glass, '#5a3a1a'), tint(M.glass, '#b08a4a'), tint(M.glass, '#8a9a8a'), tint(M.glass, '#6a2a1a'), tint(M.glass, '#2a3a2a')];
+const GLASS_COLS: Mat[] = [tint(M.glass, '#3a5a2a'), tint(M.glass, '#5a3a1a'), tint(M.glass, '#b08a4a'), tint(M.glass, '#8a9a8a'), tint(M.glass, '#6a2a1a'), tint(M.glass, '#2a3a2a'), tint(M.glass, '#c9cfca'), tint(M.glass, '#a8672a'), tint(M.glass, '#1f4a34'), tint(M.glass, '#7a4a20'), tint(M.glass, '#c4cfc9'), tint(M.glass, '#8f2418')];
 
 // ---------------------------------------------------------------- bar
-const LABELS = ['#ded2b0', '#d8c9a0', '#cfc6b2', '#b8432e', '#2f3e2c', '#d9b25a', '#e6dfcc', '#7a2320'].map((c) => tint(M.paper, c)), SEAL = ['#8a2a20', '#b8923e', '#2c2a28', '#3e5a3a'].map((c) => tint(M.paper, c));
-/** One bottle (lofted body, shoulder, neck, cap) standing at (x,y,z). */
-export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat, kind = 0) {
-  const m0 = mat ?? k.wr.pick(GLASS_COLS), seg = k.low ? 5 : 12, m: Mat = k.low ? m0 : { ...m0, pat: Pat.Bottle, p: 0 };
-  const ring = (rr: number, yy: number): V3[] => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return [x + Math.cos(a) * rr, yy, z - Math.sin(a) * rr] as V3; });
-  // a paper label round the body, a colored band across it, a seal on the neck; which ones is a hash of where it stands
-  if (!k.low) { const hv = Math.sin(x * 91.7 + y * 37.3 + z * 63.1) * 9187.3, u = hv - Math.floor(hv), [hh, rr, top] = kind === 1 ? [h * 0.72, r * 1.25, 0.66] : kind === 2 ? [h * 1.2, r * 0.78, 0.47] : kind === 3 ? [h, r * 1.09, 0.5] : [h, r, 0.58];
-    if (u < 0.93) { const y0 = y + hh * (0.14 + (u * 10 % 1) * 0.08), y1 = y + hh * (top - 0.03 - (u * 100 % 1) * 0.08), li = Math.floor(u * 997) % LABELS.length, band = LABELS[(li + 3) % LABELS.length], yb = y0 + (y1 - y0) * (0.45 + (u * 57 % 1) * 0.3);
-      k.loft([ring(rr * 1.015 + 0.0004, y0), ring(rr * 1.015 + 0.0004, y1)], LABELS[li]); k.loft([ring(rr * 1.02 + 0.0008, yb), ring(rr * 1.02 + 0.0008, yb + (y1 - y0) * 0.2)], band); }
-    if (kind !== 1 && u > 0.4) k.loft([ring(r * 0.36, y + hh * 0.86), ring(r * 0.35, y + hh * 0.93)], SEAL[Math.floor(u * 61) % SEAL.length]); }
-  // kinds (oversight Arden v3: "a regimented row of near-identical shapes"): 0 fifth, 1 squat rye (short, wide, stubby neck),
-  // 2 tall liqueur (slim, long neck), 3 decanter-shouldered gin; the heights and radii stay the caller's
-  if (kind === 1) { const hh = h * 0.72, rr = r * 1.25; k.loft([ring(rr, y), ring(rr, y + hh * 0.7), ring(rr * 0.4, y + hh * 0.82), ring(rr * 0.3, y + hh * 0.95)], m, { capEnd: true }); k.cyl(x, y + hh * 0.95, z, rr * 0.34, hh * 0.06, M.black, seg); return; }
-  if (kind === 2) { const hh = h * 1.2, rr = r * 0.78; k.loft([ring(rr, y), ring(rr, y + hh * 0.5), ring(rr * 0.3, y + hh * 0.72), ring(rr * 0.26, y + hh * 0.96)], m, { capEnd: true }); k.cyl(x, y + hh * 0.96, z, rr * 0.3, hh * 0.04, M.chrome, seg); return; }
-  if (kind === 3) { k.loft([ring(r * 1.05, y), ring(r * 1.1, y + h * 0.55), ring(r * 0.6, y + h * 0.66), ring(r * 0.3, y + h * 0.8), ring(r * 0.3, y + h * 0.92)], m, { capEnd: true }); k.cyl(x, y + h * 0.92, z, r * 0.34, h * 0.05, M.chrome, seg); return; }
-  k.loft([ring(r, y), ring(r, y + h * 0.62), ring(r * 0.45, y + h * 0.78), ring(r * 0.32, y + h * 0.95)], m, { capEnd: true });
-  k.cyl(x, y + h * 0.95, z, r * 0.36, h * 0.05, M.chrome, seg);
+const PAPERS = ['#ded2b0', '#cfc6b2', '#e6dfcc', '#d8c9a0', '#c9b48a', '#d9d6cc', '#b8b39c', '#d9b25a'].map((c) => tint(M.paper, c)), SEAL = ['#8a2a20', '#b8923e', '#2c2a28', '#3e5a3a', '#c9c2ae', '#2f3f63'].map((c) => tint(M.paper, c));
+const CAPS: Mat[] = [M.black, M.chrome, tint(M.chrome, '#a8884a'), tint(M.enamelWhite, '#d8d2c0'), tint(M.paintRed, '#7a2018'), tint(M.wood, '#a8845a')];
+/** Bottle shapes: rings as [radius, height] shares of r and h; the straight part a label sits on; seal height; cap [radius, height]; sides (0 the caller's). */
+const SHAPES: { rings: [number, number][]; lab: [number, number, number]; seal?: [number, number, number]; cap: [number, number, number]; sides?: number }[] = [
+  { rings: [[1, 0], [1, 0.62], [0.45, 0.78], [0.32, 0.95]], lab: [0.1, 0.56, 1], seal: [0.84, 0.93, 0.37], cap: [0.36, 0.95, 0.05] },                                       // 0 a fifth
+  { rings: [[1.25, 0], [1.25, 0.5], [0.5, 0.59], [0.375, 0.685]], lab: [0.07, 0.45, 1.25], cap: [0.42, 0.685, 0.045] },                                                   // 1 squat rye
+  { rings: [[0.78, 0], [0.78, 0.6], [0.235, 0.865], [0.2, 1.15]], lab: [0.12, 0.52, 0.78], seal: [1.02, 1.13, 0.24], cap: [0.235, 1.15, 0.05] },                             // 2 tall liqueur
+  { rings: [[1.05, 0], [1.1, 0.55], [0.6, 0.66], [0.3, 0.8], [0.3, 0.92]], lab: [0.12, 0.46, 1.11], seal: [0.82, 0.9, 0.33], cap: [0.34, 0.92, 0.05] },                       // 3 round-shouldered gin
+  { rings: [[1.12, 0], [1.12, 0.52], [0.42, 0.62], [0.34, 0.84]], lab: [0.06, 0.48, 1.12], seal: [0.7, 0.82, 0.41], cap: [0.4, 0.84, 0.07], sides: 4 },                       // 4 square Tennessee
+  { rings: [[0.8, 0], [1.4, 0.13], [1.3, 0.3], [0.5, 0.46], [0.3, 0.6], [0.42, 0.68]], lab: [0, 0, 0], cap: [0.46, 0.68, 0.13] },                                         // 5 decanter with its stopper
+  { rings: [[0.92, 0], [0.92, 0.5], [0.4, 0.62], [0.5, 0.72], [0.34, 0.84], [0.32, 0.95]], lab: [0.1, 0.44, 0.92], seal: [0.86, 0.94, 0.35], cap: [0.36, 0.95, 0.05] },     // 6 bulb-necked amaro
+];
+const LABEL_HALF = [0.33, 0.26, 0.4, 0.5, 0.22, 0.3];
+/** One bottle (lofted body, shoulder, neck, cap) standing at (x,y,z); `face` is the way its label looks (radians, x = cos, z = -sin), else it stands turned anyhow. */
+export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat, kind = 0, /** sides on High */ sides = 12, face?: number) {
+  const S = SHAPES[kind] ?? SHAPES[0], sq = S.sides === 4 && !k.low, seg = k.low ? 5 : sq ? 4 : sides, m0 = mat ?? k.wr.pick(GLASS_COLS), m: Mat = k.low ? m0 : { ...m0, pat: Pat.Bottle, p: 0 };
+  // which label, inks, cap and turn: a hash of where it stands, so the shared random stream stays as it was
+  const H = (n: number) => { const v = Math.sin(x * 91.7 + y * 37.3 + z * 63.1 + n * 17.17) * 9187.3; return v - Math.floor(v); };
+  const turn = face === undefined ? H(1) * Math.PI * 2 : face + (H(1) - 0.5) * 0.9, off = sq ? turn - Math.PI / 4 : 0, sr = sq ? 1.25 : 1;
+  const ring = (rr: number, yy: number): V3[] => Array.from({ length: seg }, (_, i) => { const a = off + (i / seg) * Math.PI * 2; return [x + Math.cos(a) * rr * sr, yy, z - Math.sin(a) * rr * sr] as V3; });
+  k.loft(S.rings.map(([rr, yy]) => ring(r * rr, y + h * yy)), m, { capEnd: true });
+  k.cyl(x, y + h * S.cap[1], z, r * S.cap[0], h * S.cap[2], kind === 5 ? m : k.low ? M.black : CAPS[Math.floor(H(2) * CAPS.length)], seg);
+  if (k.low) return;
+  const u = H(3), v = Math.floor(H(4) * 6), [l0, l1, lr] = S.lab;
+  if (l1 > 0 && u < 0.94) {
+    const full = !sq && u < 0.14, mid = (l0 + l1) / 2 + (H(5) - 0.5) * 0.06, hh = Math.min(l1 - l0, LABEL_HALF[v]) * (0.72 + H(6) * 0.28), y0 = y + h * Math.max(l0, mid - hh / 2), y1 = y + h * Math.min(l1, mid + hh / 2);
+    const lm: Mat = { ...PAPERS[Math.floor(H(7) * PAPERS.length)], pat: Pat.Label, p: v + 0.02 + H(8) * 0.94, wear: 0.15 };
+    if (sq) k.wrapLabel(x, y0, y1, z, r * lr * sr * 1.012 + 0.0005, 4, (off / (Math.PI * 2)) * 4, 1, lm);
+    else { const n = full ? seg : Math.max(3, Math.round(seg * (0.34 + H(9) * 0.16))), i0 = Math.round((turn / (Math.PI * 2)) * seg - n / 2); k.wrapLabel(x, y0, y1, z, r * lr * 1.012 + 0.0005, seg, i0, n, lm); }
+  }
+  if (S.seal && H(10) > 0.45) { const [s0, s1, s2] = S.seal; k.wrapLabel(x, y + h * s0, y + h * s1, z, r * s2 * 1.04 + 0.0005, seg, 0, seg, SEAL[Math.floor(H(11) * SEAL.length)]); }
 }
 /** A back-bar run: tiered shelves of bottles along frame x (wall at +z), under-lit. */
 export function backBar(k: Kit, f: Frame, len: number, tiers = 3) {
@@ -47,7 +62,8 @@ export function backBar(k: Kit, f: Frame, len: number, tiers = 3) {
       // local hash (the stream draws exactly as before): a mix of kinds, a gap where a bottle's out, a pour spout on the speed rail
       const hv = Math.sin((t * 131 + q) * 12.9898 + f.x * 7.1 + f.z * 3.7) * 43758.5453, v = hv - Math.floor(hv);
       if (v < 0.12) { k.wr.pick(GLASS_COLS); continue; }
-      bottle(k, wx, y, wz, h0, r0, undefined, v < 0.32 ? 1 : v < 0.5 ? 2 : v < 0.62 ? 3 : 0);
+      const kind = v < 0.27 ? 1 : v < 0.42 ? 2 : v < 0.52 ? 3 : v < 0.62 ? 4 : v < 0.66 ? 5 : v < 0.75 ? 6 : 0;
+      bottle(k, wx, y, wz, kind === 2 && t < tiers - 1 ? Math.min(h0, 0.265) : h0, r0, undefined, kind, 12, f.yaw + Math.PI / 2);
       if (t === 0 && v > 0.82) k.tube([wx, y + h0 * 0.98, wz], [wx + Math.cos(f.yaw) * 0.04, y + h0 * 1.12, wz - Math.sin(f.yaw) * 0.04], 0.005, M.chrome, 4);   // pour spout
     }
   }
@@ -58,7 +74,7 @@ export function barTopClutter(k: Kit, f: Frame, len: number, y: number) {
   for (let x = 0.3; x < len - 0.2; x += k.wr.range(0.6, 1.2)) {
     const r = k.wr.next();
     const [wx, wz] = toWorld(f, x, k.wr.range(0.05, 0.25));
-    if (r < 0.4) { k.cyl(wx, y, wz, 0.07, 0.02, M.glass, 8); for (let q = 0; q < 3; q++) k.cyl(wx + k.wr.range(-0.03, 0.03), y + 0.02, wz + k.wr.range(-0.03, 0.03), 0.006, 0.01, WM.stuffing, 4); }       // ashtray
+    if (r < 0.4) { ashDish(k, wx, y, wz, 3); for (let q = 0; q < 6; q++) k.wr.next(); }       // ashtray
     else if (r < 0.8) { for (let q = 0; q < 3; q++) k.cyl(wx + q * 0.08, y, wz, 0.035, 0.1, M.glass, 7, { glass: true, r1: 0.03 }); }    // shot and rocks glasses
     else { k.cyl(wx, y, wz, 0.05, 0.02, M.paintRed, 8); k.box(wx - 0.04, y + 0.02, wz - 0.02, wx + 0.04, y + 0.025, wz + 0.02, M.paper, { occlude: false }); } // matchbook dish
   }

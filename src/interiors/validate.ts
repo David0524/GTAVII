@@ -15,6 +15,8 @@ import type { UnitRec } from './indexFormat';
 import { floorRange } from './runtime/locate';
 
 type Box = [number, number, number, number, number, number];
+/** is there a rail within half a meter in front of or behind this place, at hand height over y0? */
+const guarded = (b: BuiltInterior, x: number, z: number, y0: number) => b.colliders.some((k) => !k.pitch && k.h[2] <= 0.04 && Math.abs(k.c[1] - y0 - 0.5) < 0.15 && Math.abs(x - k.c[0]) < k.h[0] && Math.abs(z - k.c[2]) < 0.6);
 export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door' | 'rail' | 'slot' | 'floors' | 'support' | 'doorway'; cell: string; at: [number, number, number]; detail: string }
 
 /** Real-world ranges, metres: [min, max] for the named measure of each record type. */
@@ -81,6 +83,9 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
     const held = (x: number, z: number) => b.colliders.some((k) => { const dx = x - k.c[0], dz = z - k.c[2], cy = Math.cos(k.yaw || 0), sy = Math.sin(k.yaw || 0); const ax = dx * cy - dz * sy, az = dx * sy + dz * cy; if (Math.abs(ax) > k.h[0] + 0.02 || Math.abs(az) > k.h[2] + 0.02) return false; const hy = k.h[1] + Math.abs(Math.sin(k.pitch ?? 0)) * k.h[2]; return k.c[1] + hy >= y0 - 0.25 && k.c[1] + hy <= y1 - 1.0; });
     // a roof stairhead ('bulkhead') has its floor at the door end only: the rest is the well the stair comes up through
     const pts = c.name === 'bulkhead' ? [[cx, z0 + 0.3], [x0 + mx, z0 + 0.3], [x1 - mx, z0 + 0.3]] : [...(/stair/i.test(c.name) ? [] : [[cx, cz]]), [x0 + mx, z0 + mz], [x1 - mx, z0 + mz], [x0 + mx, z1 - mz], [x1 - mx, z1 - mz]], miss = pts.filter(([x, z]) => !held(x, z));
+    // ... or over an open well with a rail along its edge
+    // a ship's stair is two lanes and a landing: the lane one came up is open (2 of 5). A floor's sample over its stair's well is the stair's
+    if (/^ladder/.test(c.name) ? miss.length <= 2 : miss.length && miss.every(([x, z]) => b.cells.some((q) => q !== c && /stair/i.test(q.name) && x > q.box[0] && x < q.box[3] && z > q.box[2] && z < q.box[5] && q.box[1] < y0 + 1 && q.box[4] > y0 - 1) || guarded(b, x, z, y0))) continue;
     if (miss.length) out.push({ kind: 'support', cell: c.name, at: [+miss[0][0].toFixed(2), +y0.toFixed(2), +miss[0][1].toFixed(2)], detail: `${miss.length}/${pts.length} floor samples have no collider under them (the player falls through)` });
   }
   const dbg = b.debug; if (!dbg) return out;

@@ -1,6 +1,8 @@
 /**
  * Interior build entry point (worker-safe): unit record -> generator -> bake -> BuiltInterior.
  */
+import { stockCounters } from './cityShops';
+import { measureSeats } from './kit/seats';
 import { sunPatches } from './kit/sun';
 import { UNIT_TELLS } from './gen/heroes/foreshadow';
 import { Kit } from './kit/Kit';
@@ -10,7 +12,8 @@ import { bake, bakeLightmap, lightmapSteps, type Lightmap } from './bake';
 import { makeCtx, type BuildingInfo, type GenCtx } from './gen/common';
 import { GENERATORS, genGenericShop } from './gen/registry';
 import { dressCells } from './kit/wear';
-import { windowDisplay, shopAge } from './gen/windowDisplay';
+import { shopAge } from './gen/windowDisplay';
+import { tradeWindow } from './gen/tradeWindows';
 import { fullShop } from './slice';
 import { HERO_SHOPS } from './gen/sliceHero';
 import { shadeArtCards } from './kit/artShade';
@@ -83,11 +86,13 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const ctx: GenCtx = makeCtx(k, u, req.building, req.quality, ring, req.street);
   (GENERATORS[u.kind] ?? genGenericShop)(ctx);
   if (u.kind !== 'hero') dressCells(k); // heroes are hand-dressed
-  if (fullShop(u)) { windowDisplay(ctx); shopAge(ctx); if (HERO_SHOPS.has(u.kind)) k.lampDayOf(0, k.cells[0].lampDay ?? DAY.lamps, { tint: DAY.sky, amb: DAY.fill }); if (HERO_SHOPS.has(u.kind)) shadeArtCards(k, 0, k.cells[0].box, 0.34, 0.62); }   // slice shopfronts: a lit window display behind the glass (local hashes only)
+  if (u.kind !== 'hero') tradeWindow(ctx);   // every trade's own goods behind the glass
+  if (fullShop(u)) { shopAge(ctx); if (HERO_SHOPS.has(u.kind)) k.lampDayOf(0, k.cells[0].lampDay ?? DAY.lamps, { tint: DAY.sky, amb: DAY.fill }); if (HERO_SHOPS.has(u.kind)) shadeArtCards(k, 0, k.cells[0].box, 0.34, 0.62); }   // slice shopfronts: a lit window display behind the glass (local hashes only)
   if (req.collectibles?.length) placeCollectibles(k, req.collectibles);
   if (req.tells?.length) { const pv = k.cur; k.use(0); for (const t of req.tells) UNIT_TELLS[t.tell]?.(k, t.key, u.w, u.d); k.use(pv); }
   sunPatches(k);   // floor decals the runtime sun lights through each street window (kit/sun.ts)
   const cells = k.finishCells();
+  measureSeats(k.slots, cells, k.modelBoxes);
   const t1 = performance.now();
   // bounds
   const box: [number, number, number, number, number, number] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
@@ -118,6 +123,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   for (const c of cells) for (const m of [c.opaque, c.glass]) if (m) { verts += m.position.length / 3; tris += m.index.length / 3; }
   // nobody stands in a shut shop: a slot without hours of its own keeps the shop's (sim fills slots by the hour; the cinema's house staff have sim's showing hours)
   if (u.kind !== 'hero' && u.kind !== 'cinema_lobby' && !isCoreKind(u.kind)) { const h = KINDS[u.kind].hours; if (h) for (const s of k.slots) s.hours ??= h; }
+  stockCounters(u.kind, k.markers, k.slots, u.id);
   let volume = 0; for (const c of cells) if (!c.variant) volume += (c.box[3] - c.box[0]) * (c.box[4] - c.box[1]) * (c.box[5] - c.box[2]);
   return {
     id: u.id, kind: u.kind, buildingId: req.building.id,

@@ -40,7 +40,7 @@ export const skinMRT = { enabled: false };
 import { outdoors, roomIndirect, roomKey } from './roomLight';
 type N = any;
 /** ?roomlight: skin takes a room's own light (roomLight.ts); off until interiors' lightAt answers in the game */
-const ROOM_LIGHT = typeof location !== 'undefined' && location.search.includes('roomlight');
+const ROOM_LIGHT = false;   // roomPeople.ts wraps every lit material, this one too; with both on, each took the other's key away and faces went flat
 
 /** ?nosheen: without it; window.__sheen sets it live for a pair of pictures from one page */
 const SHEEN_K = !(typeof location !== 'undefined' && location.search.includes('nosheen'));

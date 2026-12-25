@@ -19,20 +19,26 @@ export const SEATS: SeatPose[] = [
   { name: 'hands on the thighs', hips: 0, spine: [3, 0, 0], neck: [-2, 0, 0], l: { x: 0.12, z: 0.42, yaw: 8, knee: 0.10 }, r: { x: 0.12, z: 0.40, yaw: 8, knee: 0.10 }, hl: { on: 'own', k: 0.72, up: 0.135, x: 0.01, elbow: 0.5 }, hr: { on: 'own', k: 0.64, up: 0.135, x: 0.01, elbow: 0.5 } },
   { name: 'ankles crossed, hands in the lap', hips: 0, spine: [5, 0, 0], neck: [2, 0, 0], l: { x: -0.02, z: 0.40, yaw: 12, knee: 0.08 }, r: { x: -0.035, z: 0.53, yaw: 18, pitch: -12, knee: 0.08 }, hl: { on: 'lap', k: 0.62, up: 0.135, x: 0.05, elbow: 0.7 }, hr: { on: 'lap', k: 0.66, up: 0.165, x: 0.035, elbow: 0.7 } },
   { name: 'leaning on the knees', hips: 0.02, spine: [31, 0, 0], neck: [-22, 0, 0], l: { x: 0.17, z: 0.36, yaw: 14, knee: 0.17 }, r: { x: 0.17, z: 0.39, yaw: 14, knee: 0.17 }, hl: { on: 'knee', k: 1.08, up: 0.05, x: 0.03, elbow: 0.45 }, hr: { on: 'knee', k: 1.05, up: 0.075, x: 0.02, elbow: 0.45 } },
-  { name: 'back in the seat, legs out', hips: 0.07, spine: [-11, 0, 0], neck: [10, 0, 0], l: { x: 0.10, z: 0.62, yaw: 16, pitch: -16, knee: 0.10 }, r: { x: 0.13, z: 0.50, yaw: 14, knee: 0.13 }, hl: { on: 'own', k: 0.50, up: 0.14, x: 0.02, elbow: 0.8 }, hr: { on: 'own', k: 0.60, up: 0.135, x: 0.01, elbow: 0.7 } },
+  { name: 'back in the seat, legs out', hips: 0.07, spine: [-11, 0, 0], neck: [10, 0, 0], l: { x: 0.10, z: 0.60, yaw: 16, pitch: -16, knee: 0.10 }, r: { x: 0.13, z: 0.50, yaw: 14, knee: 0.13 }, hl: { on: 'own', k: 0.50, up: 0.14, x: 0.02, elbow: 0.8 }, hr: { on: 'own', k: 0.60, up: 0.135, x: 0.01, elbow: 0.7 } },
   { name: 'one leg over the other', hips: 0.01, spine: [2, 0, 3], neck: [0, 0, -3], l: { x: 0.06, z: 0.41, yaw: 6, knee: 0.06 }, r: { x: -0.15, z: 0.55, yaw: -10, up: 0.17, pitch: 22, knee: -0.045, raise: 0.125 }, hl: { on: 'crossed', k: 0.86, up: 0.12, x: 0.05, elbow: 0.6 }, hr: { on: 'crossed', k: 0.74, up: 0.14, x: 0.03, elbow: 0.6 } },
   { name: 'turned to one side', hips: 0, spine: [4, 6, 0], neck: [0, 14, 0], l: { x: 0.15, z: 0.44, yaw: 20, knee: 0.15 }, r: { x: 0.08, z: 0.33, yaw: 2, up: 0.02, pitch: 12, knee: 0.08 }, hl: { on: 'own', k: 0.82, up: 0.125, x: 0.01, elbow: 0.6 }, hr: { on: 'own', k: 0.62, up: 0.14, x: -0.02, elbow: 0.7 } },
   // on a high stool at a counter (interiors: seats of 0.72 and 0.78 m, tops 0.28 above them, their edge 0.14 to 0.2 m ahead): the forearms on it, the feet on the rail
   { name: 'at a counter', hips: 0.05, spine: [13, 0, 0], neck: [-9, 0, 0], l: { x: 0.10, z: 0.33, yaw: 10, up: -0.10, knee: 0.13 }, r: { x: 0.11, z: 0.27, yaw: 12, up: -0.13, pitch: 14, knee: 0.14 }, hl: { on: 'table', k: 0.36, up: 0.325, x: 0.09, elbow: 1 }, hr: { on: 'table', k: 0.33, up: 0.325, x: 0.12, elbow: 1 } },
+  // on a chair or in a booth with a table before it (0.26 to 0.28 above the seat): the same arms, the feet on the floor. The baked bodies sit so at counters too
+  { name: 'at a table', hips: 0.04, spine: [11, 0, 0], neck: [-8, 0, 0], l: { x: 0.11, z: 0.40, yaw: 9, knee: 0.12 }, r: { x: 0.12, z: 0.35, yaw: 11, knee: 0.13 }, hl: { on: 'table', k: 0.35, up: 0.315, x: 0.10, elbow: 1 }, hr: { on: 'table', k: 0.37, up: 0.315, x: 0.09, elbow: 1 } },
 ];
-/** the ways of sitting on a chair or a bench; the one after them is for a high stool */
-export const CHAIR_WAYS = 6, STOOL_WAY = 6;
-/** a seat this high has a counter in front of it */
-export const highSeat = (a: { pose?: string; seat?: number }) => a.pose === 'sit' && (a.seat ?? 0) > 0.66;
+/** the ways of sitting on a chair or a bench; the two after them have something to lean on */
+export const CHAIR_WAYS = 6, STOOL_WAY = 6, TABLE_WAY = 7;
+export interface Seated { pose?: string; y?: number; seat?: number; sitting?: { top: number; floor: number; table?: number } }
+/** which of the two, or 0: nothing in front of them. A seat higher than any chair is a stool at a counter; a table counts when it stands where arms can lie on it */
+export const tableWay = (a: Seated): number => {
+  if (a.pose !== 'sit') return 0; const s = a.sitting; if (!s) return (a.seat ?? 0) > 0.66 ? STOOL_WAY : 0;
+  const up = s.table === undefined ? 0 : s.table - s.top; if (up < 0.18 || up > 0.36) return 0; return s.top - s.floor > 0.66 ? STOOL_WAY : TABLE_WAY;
+};
 /** a person sits the same way every time: which one, by their seed. In a skirt: ankles crossed or one leg over the other */
 export const seatOf = (seed: number, skirt = false) => { const h = Math.imul(seed ^ 0x5ea7, 0x9e3779b1) >>> 8; return skirt ? (h & 1 ? 1 : 4) : h % CHAIR_WAYS; };
-/** how much higher or lower than the clips someone sits (AgentView.seat, the seat's top above the ground under them) */
-export const seatLift = (a: { pose?: string; seat?: number }) => (a.pose === 'sit' && a.seat ? Math.max(-0.12, Math.min(0.4, a.seat - SEAT_H)) : 0);
+/** how much higher or lower than the clips someone sits: the hips go on the seat's top as built, wherever the room says the person's root is */
+export const seatLift = (a: Seated) => (a.pose !== 'sit' ? 0 : a.sitting ? a.sitting.top - SEAT_H - (a.y ?? 0) : a.seat ? Math.max(-0.12, Math.min(0.4, a.seat - SEAT_H)) : 0);
 
 const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a: V, b: V, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a: V) => Math.hypot(a[0], a[1], a[2]), unit = (a: V): V => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const mul = (p: Q, q: Q): Q => [p[3] * q[0] + p[0] * q[3] + p[1] * q[2] - p[2] * q[1], p[3] * q[1] - p[0] * q[2] + p[1] * q[3] + p[2] * q[0], p[3] * q[2] + p[0] * q[1] - p[1] * q[0] + p[2] * q[3], p[3] * q[3] - p[0] * q[0] - p[1] * q[1] - p[2] * q[2]], inv = (q: Q): Q => [-q[0], -q[1], -q[2], q[3]];

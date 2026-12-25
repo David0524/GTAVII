@@ -178,19 +178,19 @@ async function main() {
   // --sit: one picture of somebody on each height of seat near the camera, from the front side at a sitting player's eye level; and how high their heads are
   if (args.includes('--sit')) {
     await page.evaluate(() => { const c = (window as any).__crowd, k = c.setAgents.bind(c); c.beginPlay?.(); c.setAgents = (l: any[]) => { (window as any).__all = l.map((a) => ({ ...a })); k(l); }; const t = setInterval(() => { if (c.toBuild.length) c.buildTemplates(4); c.joinPool?.(); if (c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size) clearInterval(t); }, 200); });
-    const here = () => page.evaluate(() => { const c = (window as any).__crowd, R = 16; return ((window as any).__all ?? []).filter((a: any) => a.pose === 'sit' && Math.hypot(a.x - c.cp.x, a.z - c.cp.z) < R && Math.abs(a.y - c.cp.y) < 2.6).map((a: any) => ({ id: a.id, x: a.x, y: a.y, z: a.z, yaw: a.yaw + c.yawOff, seat: a.seat ?? 0.46, arch: a.archetype, d: Math.hypot(a.x - c.cp.x, a.z - c.cp.z) })); });
+    const here = () => page.evaluate(() => { const c = (window as any).__crowd, R = 16; return ((window as any).__all ?? []).filter((a: any) => a.pose === 'sit' && Math.hypot(a.x - c.cp.x, a.z - c.cp.z) < R && Math.abs(a.y - c.cp.y) < 2.6).map((a: any) => ({ id: a.id, x: a.x, y: a.y, z: a.z, yaw: a.yaw + c.yawOff, top: a.sitting?.top ?? a.y + (a.seat ?? 0.46), floor: a.sitting?.floor ?? a.y, table: a.sitting?.table, seat: a.sitting ? a.sitting.top - a.sitting.floor : a.seat ?? 0.46, arch: a.archetype, d: Math.hypot(a.x - c.cp.x, a.z - c.cp.z) })); });
     await page.waitForFunction(() => { const c = (window as any).__crowd; return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size; }, null, { polling: 1000, timeout: 2400000 });
-    const all = await here(); console.log(quality, 'seated within 16 m', all.length, JSON.stringify(all.map((a: any) => [a.arch.replace('npc.occupant.', ''), a.seat, +a.d.toFixed(1)])));
-    const kinds = new Map<string, any>(); for (const a of all.sort((x: any, y: any) => x.d - y.d)) { const k = `${a.seat.toFixed(2)}`; if (!kinds.has(k)) kinds.set(k, a); }
+    const all = await here(); console.log(quality, 'seated within 16 m', all.length, JSON.stringify(all.map((a: any) => [a.arch.replace('npc.occupant.', ''), +a.seat.toFixed(2), a.table === undefined ? '' : `table ${(a.table - a.top).toFixed(2)}`, +a.d.toFixed(1)])));
+    const kinds = new Map<string, any>(); for (const a of all.sort((x: any, y: any) => x.d - y.d)) { const k = `${a.seat.toFixed(1)}${a.table === undefined ? '' : 't'}`; if (!kinds.has(k)) kinds.set(k, a); }
     const draw = (n: number) => page.evaluate((k) => { const T = (window as any).__T74, f = T.drawnFrames; return new Promise<void>((r) => { const g = () => (T.drawnFrames >= f + k ? r() : setTimeout(g, 200)); g(); }); }, n);
     await page.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }' });
     for (const [k, a] of kinds) for (const [n, side] of [['a', 0.75], ['b', 1.9]] as const) {
       // (at a counter the front is the counter: from the side and from behind the shoulder)
       const turn = a.yaw + (a.seat > 0.66 ? side + 0.4 : side), D = 2.3, x = a.x + Math.sin(turn) * D, z = a.z + Math.cos(turn) * D, yaw = Math.atan2(x - a.x, z - a.z) * 180 / Math.PI;
-      await page.evaluate(([X, Y, Z, W]) => (window as any).__T74.setCamera(X, Y, Z, W, -8), [x, a.y + 1.35, z, yaw]); await draw(5);
+      await page.evaluate(([X, Y, Z, W]) => (window as any).__T74.setCamera(X, Y, Z, W, -8), [x, a.top + 0.9, z, yaw]); await draw(5);
       // near bodies come from the worker
       await page.waitForFunction((id) => { const st = (window as any).__crowd.agents.get(id); return !st || (st.near && !st.pending); }, a.id, { polling: 500, timeout: 120000 }).catch(() => console.log('no full body', a.arch)); await draw(4);
-      const h = await page.evaluate(([id, y, seat]) => { const st = (window as any).__crowd.agents.get(id), n = st?.near; if (!n) return null; const p = (j: string) => n.jointWorld(j).y - y - seat; return { head: +(p('Head') + 0.16).toFixed(2), hips: +((p('thigh_l') + p('thigh_r')) / 2).toFixed(2), hand: +p('hand_r').toFixed(2), action: st.nearAction }; }, [a.id, a.y, a.seat] as const);
+      const h = await page.evaluate(([id, top]) => { const st = (window as any).__crowd.agents.get(id), n = st?.near; if (!n) return null; const p = (j: string) => n.jointWorld(j).y - top; return { head: +(p('Head') + 0.16).toFixed(2), hips: +((p('thigh_l') + p('thigh_r')) / 2).toFixed(2), hand: +p('hand_r').toFixed(2), action: st.nearAction }; }, [a.id, a.top] as const);
       console.log(quality, `seat ${k}`, n, a.arch, JSON.stringify(h)); await page.screenshot({ path: path.join(out, `${quality}_seat_${k}_${n}.png`), timeout: 300000 });
     }
     for (const l of [...new Set(logs)].slice(0, 8)) console.log(l); await browser.close(); process.exit(0);

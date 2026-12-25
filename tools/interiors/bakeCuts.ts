@@ -11,6 +11,8 @@ import { decodeIndex, type WireIndex } from '../../src/interiors/indexFormat';
 import { buildInterior } from '../../src/interiors/build';
 import { readChunk } from '../../src/shared/chunkFormat';
 import type { CutsFile } from '../../src/interiors/wallCuts';
+import { M8 } from '../../src/interiors/gen/heroes/ardenRoofs';
+import { SLICE, SLICE_OWN } from '../../src/interiors/slice';
 const ROOT = path.resolve(import.meta.dirname, '../..'), D = path.join(ROOT, 'public/data'), FILE = path.join(D, 'interiors/cuts.json');
 type Shell = { id: number; y: number; rings: number[][] };
 const idx = decodeIndex(JSON.parse(fs.readFileSync(path.join(D, 'interiors/index.json'), 'utf8')) as WireIndex, () => undefined), chunks = new Map<string, Shell[]>();
@@ -21,9 +23,10 @@ const inRing = (r: number[], x: number, z: number) => { let c = false; const n =
 const SIDE = 0.3, MIN = 0.3, r2 = (v: number) => Math.round(v * 100) / 100;
 /** can the wall be seen from outdoors there (a yard or the street on one side)? */
 const open = (W: number[], t: number, near: Shell[]) => { const x = W[0] + (W[2] - W[0]) * t, z = W[1] + (W[3] - W[1]) * t, l = Math.hypot(W[2] - W[0], W[3] - W[1]), nx = (W[3] - W[1]) / l, nz = -(W[2] - W[0]) / l; return [0.4, -0.4].some((o) => !near.some((s) => inRing(s.rings[0], x + nx * o, z + nz * o))); };
+const fitted = new Set(Object.entries(SLICE).filter(([h]) => !SLICE_OWN.has(h)).flatMap(([, h]) => h.units.map((q) => q.id)));
 const out: CutsFile = { v: 1, b: {} }, say: string[] = [];
 for (const b of idx.buildings) for (const u of b.units) {
-  if (u.kind !== 'hero') continue;
+  if (u.kind !== 'hero') continue;   // (the Madison Square rooms too: exteriors' fronts replace the shell to look at, but physics keeps it: the prow's cigar store could not be entered)
   const near = [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((c) => chunk(b.i + a, b.j + c))), own = near.find((q) => q.id === b.id);
   const B = buildInterior({ unit: u, building: b, quality: 'low', ring: own?.rings[0] ?? null, street: '', noBake: true } as unknown as Parameters<typeof buildInterior>[0]);
   const found = new Map<string, CutsFile['b'][string][number]>();
@@ -41,6 +44,19 @@ for (const b of idx.buildings) for (const u of b.units) {
   }
   for (const [k, v] of found) { const id = k.split(':')[0]; (out.b[id] ??= []).push(v); say.push(`${u.id} (b${b.id}): wall of b${id}, ${Math.hypot(v[2] - v[0], v[3] - v[1]).toFixed(1)} m from ${v[0]}, ${v[1]} to ${v[2]}, ${v[3]}, y ${v[4]} to ${v[5]}${v[6] ? ', seen from outdoors' : ''}`); }
 }
+// M8, the roofs behind the Hotel Arden: the map's shells of the two buildings stand higher than the roofs one runs over, and one closes the shaft
+if (idx.buildings.some((b) => b.units.some((u) => u.id === 'interior.arden_roofs'))) for (const [id, roof] of [[522, M8.wingRoof], [1296, M8.lowRoof]] as const) { const b = idx.buildings.find((q) => q.id === id)!, own = chunk(b.i, b.j).find((q) => q.id === id)!, r = own.rings[0], n = r.length / 2, south = M8.back + 0.1, E = M8.wing[0];
+  const add = (x0: number, z0: number, x1: number, z1: number, y0: number) => { if (Math.hypot(x1 - x0, z1 - z0) > 0.1) { (out.b[id] ??= []).push([r2(x0), r2(z0), r2(x1), r2(z1), r2(y0), 120, ''] as CutsFile['b'][string][number]); say.push(`m8 (b${id})`); } };
+  for (let k = 0; k < n; k++) { const m = (k + 1) % n, x0 = r[2 * k], z0 = r[2 * k + 1], x1 = r[2 * m], z1 = r[2 * m + 1], hi = Math.max(z0, z1); if (id === 1296 && Math.min(z0, z1) > south - 0.3) continue; const t = hi > south && Math.abs(z1 - z0) > 1 ? (south - z0) / (z1 - z0) : NaN, a = t === t && z0 > z1 ? [x0 + (x1 - x0) * t, south] : [x0, z0], e = t === t && z1 > z0 ? [x0 + (x1 - x0) * t, south] : [x1, z1];
+    if (id === 522 && Math.max(x0, x1) < E) { add(a[0], a[1], e[0], e[1], -20); continue; }   // the old west wall stands in the shaft
+    if (id === 522 && Math.min(x0, x1) < E - 0.2 && Math.abs(x1 - x0) > 1) { const q = (E - x0) / (x1 - x0), p: [number, number] = [E, z0 + (z1 - z0) * q]; if (x0 < x1) { add(x0, z0, ...p, -20); add(...p, x1, z1, roof + 0.05); } else { add(...p, x1, z1, -20); add(x0, z0, ...p, roof + 0.05); } continue; }
+    add(a[0], a[1], e[0], e[1], roof + 0.05); } }
+// shops fitted to exteriors' fronts (liveBays.json): the front's plane is not always the old shell's, so where that wall, or a jog in it, crosses the
+// street door it gives way there (tools/interiors/doorsOpen.ts finds them; those doors may not move)
+for (const b of idx.buildings) for (const u of b.units) { if (!fitted.has(u.id)) continue; const h = u.door.w / 2 + 0.12, lo = [u.door.t - h, -0.35], hi = [u.door.t + h, 1.7];
+  for (const own of [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => chunk(b.i + i, b.j + j))).filter((q) => q.id === b.id || q.y < 3)) for (const r of own.rings) {   /* the house next door too: at W 30th St its corner stands in a door */ const n = r.length / 2; for (let k = 0; k < n; k++) { const m = (k + 1) % n, W = [r[2 * k], r[2 * k + 1], r[2 * m], r[2 * m + 1]], L = (x: number, z: number) => { const dx = x - u.ox, dz = z - u.oz; return [dx * u.ux + dz * u.uz, dx * u.nx + dz * u.nz]; }, a = L(W[0], W[1]), e = L(W[2], W[3]); let t0 = 0, t1 = 1;
+    for (const q of [0, 1]) { const d = e[q] - a[q]; if (Math.abs(d) < 1e-6) { if (a[q] < lo[q] || a[q] > hi[q]) t1 = -1; continue; } const p0 = (lo[q] - a[q]) / d, p1 = (hi[q] - a[q]) / d; t0 = Math.max(t0, Math.min(p0, p1)); t1 = Math.min(t1, Math.max(p0, p1)); }
+    if ((t1 - t0) * Math.hypot(e[0] - a[0], e[1] - a[1]) < 0.1) continue; const P = (t: number) => [r2(W[0] + (W[2] - W[0]) * t), r2(W[1] + (W[3] - W[1]) * t)], q = [...P(t0), ...P(t1), r2(u.y - 0.3), r2(u.y + 2.3), u.id] as CutsFile['b'][string][number]; (out.b[own.id] ??= []).push(q); say.push(`${u.id} (b${b.id}): door through the wall of b${own.id} at ${q[0]}, ${q[1]}`); } } }
 const text = JSON.stringify(out) + '\n';
 if (process.argv.includes('--list')) console.log(say.join('\n'));
 if (process.argv.includes('--check')) { const ok = fs.existsSync(FILE) && fs.readFileSync(FILE, 'utf8') === text; console.log(ok ? 'cuts.json is up to date' : 'cuts.json is out of date: run tools/interiors/bakeCuts.ts'); process.exit(ok ? 0 : 1); }

@@ -1,4 +1,5 @@
 import { RoomPeople, ROOM_PEOPLE } from './characters/render/roomPeople';
+import { FRONT } from './characters/render/roomLight';
 import { personLight } from './interiors/runtime/peopleLight';
 let roomPeople: RoomPeople | null = null;
 import { charactersActors } from './cinematics/charactersActors';
@@ -2421,6 +2422,7 @@ async function main() {
       const camIn = ui.state === 'cutscene' && cineInterior;
       const f = mode === 'onfoot' && !camIn ? player.pos : camera.position;
       guard.run('interiors', () => interiors!.update(dt, f, worldClock, camera));
+      FRONT.now = ui.state === 'cutscene' ? FRONT.scene : FRONT.play;
       if (ROOM_PEOPLE) guard.run('room people', () => (roomPeople ??= new RoomPeople(scene, (x, y, z, q) => interiors!.lightAt(x, y, z, q as never), personLight, (x, y, z) => interiors!.roomRound(x, y, z) as never)).update(camera, dt, performance.now() / 1000));   // ?roomlight: people take the room's own light
       interiors.colliders(physics.world);
       if ((insideT -= dt) <= 0) {

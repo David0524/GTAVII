@@ -10,6 +10,7 @@
  * cellar with a stash); ours is seamless from the street with markers for the club-cash beat.
  */
 import { lampShade } from '../../kit/seventies';
+import { bulbString } from '../lunchLife';
 import { shadeArtCards } from '../../kit/artShade';
 import { M, Pat, tint, type Mat } from '../../kit/materials';
 import { wornLane } from './pennDress';
@@ -49,10 +50,14 @@ export function genArden(c: GenCtx) {
     P.cigaretteMachine(k, { x: barX + 0.6, z: bz1 + 0.5, yaw: 0 }); // face to the door
     D.phoneBooth(k, { x: x0 + 0.55, z: bz1 + 1.1, yaw: -Math.PI / 2 }, 'Arden phone booth');
   });
-  P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.8, 0.7, 1.95, tint(M.mirror, '#3a2e26'));   // smoked, desilvered bar mirror (~0.2 of a clean one; the shader now honours the tint)
+  // the bar mirror, smoked and foxed, the whole run behind the shelves: the bottles' backs show in it
+  P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.5, 1.3, 1.08, k.low ? tint(M.mirror, '#3a2e26') : { ...tint(M.mirror, '#4a3e34'), p: 3 });
+  // lamps one can see: two small shaded ones on the back counter's ends, a string of colored bulbs along the top of the mirror
+  if (!k.low) { const SH = tint(M.chrome, '#8a6f42'); for (const z of [bz0 + 0.12, bz1 - 0.12]) { k.cyl(x0 + 0.2, 1.1, z, 0.05, 0.015, SH, 16); k.cyl(x0 + 0.2, 1.115, z, 0.011, 0.2, SH, 10); lampShade(k, x0 + 0.2, 1.3, z, 0.105, 0.13, 0.95, 1.2); }
+    bulbString(k, x0 + 0.09, bz0 + 0.3, bz1 - 0.3, 2.5, 1); }
   k.at(2.0, () => P.consoleTV(k, { x: x0 + 0.3, z: bz1 - 0.3, yaw: -Math.PI / 2 }, true));
   P.register(k, { x: barX - 0.35, z: bz1 - 0.6, yaw: -Math.PI / 2 }, 1.05);
-  k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2);
+  k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2); k.slot('bartender', x0 + 0.9, 0, (bz0 + bz1) / 2 + 1.7, Math.PI / 2, ['11:00', '04:00']);   // Rita's scenes; whoever has the shift
   D.wallFrames(k, { x: u.w - PARTY - 0.02, z: zl - 1.6, yaw: Math.PI / 2 }, 2.6, 1.7, 4);                       // fighters and old Broadway, faded
   D.letterBoard(k, { x: barX + 1.4, z: zl - 0.02, yaw: 0 }, 0.9, 0.6, 1.9);
   // the floor: three small tables with odd chairs (1974: a hotel bar with tables, not a lounge), a jukebox, a coat rack
@@ -80,7 +85,7 @@ export function genArden(c: GenCtx) {
   k.marker('shop', barX + 1.0, 0, (bz0 + bz1) / 2, "Rita's lobby bar", { yaw: -Math.PI / 2, shop: 'shop.arden_lobby_bar' });   // facing the bar (-x)
   k.marker('wait', barX + 0.55, 0.76, bz0 + 1.15, 'bar stool');
   for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) k.slot('public_bar', barX + 0.55, 0.76 - 0.47, z, -Math.PI / 2, { pose: 'sit', seat: 0.47, tag: 'drinking' });   // on a stool: the root raised so the seated hips land on the 0.76 m seat (feet on the rail)
-  P.neonSign(k, x0 + 0.04, 2.6, (bz0 + bz1) / 2, 1.4, M.neonRed, 1);
+  P.neonSign(k, x0 + 0.04, 2.6, (bz0 + bz1) / 2, 1.4, M.neonRed, 1, 'BAR', 1, true);
   k.artSlot('sign', x0 + 0.05, 3.1, (bz0 + bz1) / 2, 1.6, 0.35, 1, 0);
   // ------------------------------------------------ the desk behind a wire window, cubbies, the porter's stool
   const dx = u.w - PARTY - 0.05, dz0 = WALL_T + 1.5;
@@ -210,6 +215,8 @@ export function genArden(c: GenCtx) {
   for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, P.TUNGSTEN, 4.4, 'shade'); }
   k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, P.TUNGSTEN, 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
   for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, P.TUNGSTEN, 2.9, 'shade'); }
+  // what spills from under those shades onto whoever tends the bar: from the front, a little to one side (Rita's face was black against the lit bottles, M13)
+  for (const z of [(bz0 + bz1) / 2 + 0.55, (bz0 + bz1) / 2 + 2.2]) k.light(barX + 0.45, 2.0, z, P.TUNGSTEN, 1.5, 'bulb', undefined, undefined, true);
   // photoreal pass (ref NARA 547376): two bare fluorescent tubes on the ceiling over the back bar, greenish, the bottles and
   // the bartender's side lit flat and hard; stable lights (no shared-stream rolls, so the M6/M8 dressing stays put)
   for (const z of [bz0 + 1.3, bz1 - 1.3]) {

@@ -12,7 +12,7 @@ import { readsYoung } from './body/adult';
 export interface WrittenPerson { seed: number; sex: 0 | 1; /** the ages the text allows */ age: [number, number]; wear?: string }
 const F = 0, M = 1;
 export const ONE: Record<string, WrittenPerson> = {
-  fit_model: { seed: 47269, sex: F, age: [27, 27] }, club_newcomer: { seed: 430, sex: F, age: [27, 29] },
+  fit_model: { seed: 6888, sex: F, age: [34, 34] }, club_newcomer: { seed: 56254, sex: F, age: [34, 36] },
   fare_runner: { seed: 5038, sex: M, age: [30, 48], wear: 'white short-sleeve shirt, grey trousers, worn oxfords' },
   lisle_driver: { seed: 5072, sex: M, age: [32, 45], wear: 'charcoal suit, white shirt, black tie, black oxfords' },
   kallis_driver: { seed: 5138, sex: M, age: [30, 50], wear: 'black suit, white shirt, no tie, sunglasses, black loafers' },
@@ -41,10 +41,10 @@ export const ONE: Record<string, WrittenPerson> = {
   fashion_photographer: { seed: 7869, sex: M, age: [50, 59], wear: 'black turtleneck, black trousers, black boots' },
   importer: { seed: 8667, sex: F, age: [50, 59], wear: 'blue smock, white blouse, black slacks, black loafers' },
   laundry_customer: { seed: 8021, sex: M, age: [40, 49], wear: 'blue work shirt, brown trousers, brown work boots' },
-  laundry_swapper: { seed: 8218, sex: F, age: [26, 29], wear: 'black turtleneck, navy slacks, red scarf over hair, tan sandals' },
+  laundry_swapper: { seed: 37594, sex: F, age: [36, 36], wear: 'black turtleneck, navy slacks, red scarf over hair, tan sandals' },
   librarian: { seed: 8286, sex: F, age: [40, 49], wear: 'grey cardigan, white blouse, brown skirt, glasses, brown loafers' },
   milliner: { seed: 8341, sex: F, age: [60, 69], wear: 'navy dress, black oxfords' },
-  photo_assistant: { seed: 8378, sex: F, age: [25, 29], wear: 'white t-shirt, denim jeans, sneakers' },
+  photo_assistant: { seed: 47567, sex: F, age: [35, 35], wear: 'white t-shirt, denim jeans, sneakers' },
   plumber_visitor: { seed: 8415, sex: M, age: [30, 39], wear: 'grey work shirt, grey trousers, brown work boots' },
   process_server: { seed: 10064, sex: F, age: [40, 49], wear: 'tan raincoat, brown slacks, brown oxfords' },
   proposer: { seed: 8498, sex: M, age: [30, 39], wear: 'navy suit, white shirt, maroon tie, black oxfords' },
