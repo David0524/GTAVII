@@ -1,5 +1,5 @@
 /**
- * Every sound this game makes, as files for a game engine: 48 kHz, 24-bit WAV, with a table (docs/unreal/audio/sounds.csv).
+ * Every sound this game makes, as files for a game engine: 48 kHz, 24-bit WAV, with a table (docs/audio/sounds.csv).
  *   npx tsx tools/audio/export-sounds.ts <out dir> [--only <name prefix>]
  *  - one-shots: baked in code (src/audio/synth/bake.ts), eight different takes each (four of the long ones);
  *  - loops: what the browser made live (engines by revs and load, tyres, rain by surface, wind, crowds, traffic): recorded from the same code, the seam crossfaded;
@@ -56,4 +56,4 @@ const rec = JSON.parse(readFileSync('public/audio/rec/rec.json', 'utf8')) as Rec
 const dec = (f: string) => { const r = spawnSync(ffmpegPath as unknown as string, ['-loglevel', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 }); return new Float32Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + r.stdout.byteLength)); };
 for (const [f, e] of Object.entries(rec)) if (!ONLY || f.startsWith(ONLY)) e.variants.forEach((v, i) => save(`recordings/${f}_${i + 1}.wav`, [dec(`public/${v.opus}`)], e.kind === 'loop' ? 'loop' : 'oneshot', f, i + 1, `recording, ${[...new Set(e.sources.map((s) => `${s.author} (${s.licence}) ${s.url}`))].join('; ')}`));
 for (const f of ['i6_worn', 'v8_big', 'v8_small']) if ((!ONLY || ONLY.startsWith('rec')) && existsSync(`public/audio/engines/${f}.webm`)) save(`recordings/engine_sweep.${f}.wav`, [dec(`public/audio/engines/${f}.webm`)], 'sweep', `engine_sweep.${f}`, 1, 'recorded engine swept through its revs (public/audio/engines/engines.json marks each firing)');
-rows.sort(); if (!ONLY) { mkdirSync('docs/unreal/audio', { recursive: true }); writeFileSync('docs/unreal/audio/sounds.csv', ['file,kind,name,take,channels,seconds,lufs,peak_dbfs,level_db,about', ...rows].join('\n') + '\n'); } console.log(`${files} files, ${bad} bad`); process.exit(bad ? 1 : 0);
+rows.sort(); if (!ONLY) { mkdirSync('docs/audio', { recursive: true }); writeFileSync('docs/audio/sounds.csv', ['file,kind,name,take,channels,seconds,lufs,peak_dbfs,level_db,about', ...rows].join('\n') + '\n'); } console.log(`${files} files, ${bad} bad`); process.exit(bad ? 1 : 0);

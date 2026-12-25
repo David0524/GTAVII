@@ -1,6 +1,6 @@
 # Tenderloin '74: how the city sounds
 
-Rules for any engine. They were built and measured in the browser version; nothing here depends on it. **Nothing in this folder has been tried in Unreal yet, and nobody has judged the sounds by ear.** Measured values say what was measured; everything marked *taste* is a choice to check by listening.
+Rules for any engine. They were built and measured in the browser version; nothing here depends on it. **Nobody has judged the sounds by ear yet.** Measured values say what was measured; everything marked *taste* is a choice to check by listening.
 
 | File | What it is |
 |---|---|

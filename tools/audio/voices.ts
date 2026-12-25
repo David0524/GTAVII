@@ -28,6 +28,7 @@ import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
 import { voiceKey, castVoice, fearSpeaker, shotSpeaker, DOOR_MEN, roleSpeaker, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
 import { measure, truePeak } from './loudness';
+import { packer } from './pack-voices';
 import { dispatchVocab, templateFragments } from '../../src/audio/dialogue/dispatchText';
 
 const args = process.argv.slice(2);
@@ -36,12 +37,15 @@ const opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return
 const ENGINE = opt('engine', 'espeak') as 'espeak' | 'kokoro';
 const CONTENT = opt('content', 'public/content'), OUT = ENGINE === 'kokoro' ? 'public/audio/voice_kokoro' : 'public/audio/voice', JOBS = +opt('jobs', ENGINE === 'kokoro' ? '3' : '4');
 /** Renders live here keyed by hash; Vercel's build cache restores node_modules/.cache between builds. */
-/** --masters (Kokoro): every line at the model's full band (24 kHz), 24 bit, lossless, with its mouth timings and a table; nothing is cut down for a
- *  browser and nothing is packed. tools/audio/export-voices.ts makes the 48 kHz WAVs a game engine wants from them. */
+/** --masters (Kokoro): every line at the model's full band (24 kHz), 24 bit, lossless, with its mouth timings. As soon as a mission (or 4 minutes of anything
+ *  else) is complete it is packed at 24 kHz into public/audio/voice_kokoro, in place of the 16 kHz recording of the same lines, so a lost machine costs one
+ *  mission at most and the masters needn't be kept (prove-voices.ts: they can be made again). Lines already packed are not recorded again.
+ *  --keys a,b,c: only these lines, nothing packed (the proof). */
 const MASTERS = args.includes('--masters');
 const CACHE = opt('cache', MASTERS ? 'node_modules/.cache/t74-masters' : ENGINE === 'kokoro' ? 'node_modules/.cache/t74-voices-kokoro' : 'node_modules/.cache/t74-voices');
 /** --soft (the deploy build): never fail the build; anything not rendered plays the placeholder voice. */
 const SOFT = args.includes('--soft');
+const KEYS = opt('keys', '').split(',').filter(Boolean);
 const bail = (msg: string): never => { if (SOFT) { console.warn(`[audio:voices] ${msg}; continuing without (re-)rendered speech (placeholder voice)`); process.exit(0); } console.error(msg); process.exit(1); };
 /** Per-line loudness: Kokoro lines at -18 LUFS with a -1 dBTP limiter (oversight); the runtime trims by the manifest's targetLufs. */
 const TARGET_LUFS = ENGINE === 'kokoro' ? -18 : -20;
@@ -553,12 +557,18 @@ async function peak16(flac: string): Promise<boolean> {
   await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-c:a', 'flac', '-sample_fmt', 's16', '-map_metadata', '-1', flac]); rmSync(tmp); return true;
 }
 let peakFixed = 0;
-async function renderKokoro(j: Job) {
-  const flac = join(CACHE, `${j.key}.flac`), c = kokoroCast(j), emo = KCAST.emotion[j.emotion] ?? { ...(KCAST.emotion[emoOf(j.emotion)] ?? {}), ...(KPACE[j.emotion] ? { speed: KPACE[j.emotion] } : {}) }, said = spoken(j.text), beat = beatOf(j), names = namesIn(said), film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
+const KLEX = readFileSync('tools/audio/kokoro/lexicon.json', 'utf8');
+/** What a line is recorded with; the same words, voice and settings give the same recording. */
+function kSay(j: Job) {
+  const c = kokoroCast(j), emo = KCAST.emotion[j.emotion] ?? { ...(KCAST.emotion[emoOf(j.emotion)] ?? {}), ...(KPACE[j.emotion] ? { speed: KPACE[j.emotion] } : {}) }, said = spoken(j.text), beat = beatOf(j), names = namesIn(said), film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
   // Level per emotion as eSpeak has it (soft -3, loud +2: voice-level-check found tired +3 dB, panicked/gruff -2 dB vs
   // eSpeak), unless the Kokoro emotion table sets its own.
   const speed = +(c.speed * (emo.speed ?? 1)).toFixed(3), st = +(c.pitch + (emo.st ?? 0)).toFixed(2), db = emo.db ?? (VOL_DB[EMO[emoOf(j.emotion)][2]] ?? 0);
-  const voiceStr = `kokoro ${c.voice} s${speed} p${st} g${db}${emo.dry ? ' dry' : ''}${film ? ' +film1949' : ''}${WHISPER(j.emotion) ? ' whisper1' : ''} lex${kh(readFileSync('tools/audio/kokoro/lexicon.json', 'utf8')).toString(16)} v1${names.length ? ` names${kh(JSON.stringify(names)).toString(16)}` : ''}${said !== j.text ? ' +dir' : ''}${beat ? ` beat${beat}` : ''}`;
+  const voiceStr = `kokoro ${c.voice} s${speed} p${st} g${db}${emo.dry ? ' dry' : ''}${film ? ' +film1949' : ''}${WHISPER(j.emotion) ? ' whisper1' : ''} lex${kh(KLEX).toString(16)} v1${names.length ? ` names${kh(JSON.stringify(names)).toString(16)}` : ''}${said !== j.text ? ' +dir' : ''}${beat ? ` beat${beat}` : ''}`;
+  return { c, emo, said, beat, film, speed, st, db, voiceStr };
+}
+async function renderKokoro(j: Job) {
+  const flac = join(CACHE, `${j.key}.flac`), { c, emo, said, beat, film, speed, st, db, voiceStr } = kSay(j);
   // Resumable: a sidecar next to each finished line records what it was rendered with (a killed run loses no work).
   const side = join(CACHE, `${j.key}.json`); const prev = old.files[j.key] ?? (existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : null);
   if (prev?.voice === voiceStr && existsSync(flac)) {
@@ -589,22 +599,13 @@ async function renderKokoro(j: Job) {
   if (++done % 50 === 0) console.log(`${done} rendered, ${skipped} unchanged (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }
 const kStats = { n: 0, lex: 0 };
-const KMODEL = 'tools/audio/kokoro/node_modules/@huggingface/transformers/.cache/onnx-community/Kokoro-82M-v1.0-ONNX/onnx/model.onnx';
-const KOKORO_ENGINE = ENGINE !== 'kokoro' ? '' : `Kokoro-82M v1.0 (hexgrad/Kokoro-82M, Apache-2.0 weights; model card: trained on permissive/non-copyrighted audio incl. synthetic audio from closed commercial TTS), ONNX onnx-community/Kokoro-82M-v1.0-ONNX fp32 model.onnx sha256 ${existsSync(KMODEL) ? createHash('sha256').update(readFileSync(KMODEL)).digest('hex') : 'unknown'}, run by kokoro-js 1.2.1 (Apache-2.0); stock voice packs only (${[...new Set([...Object.values(KCAST.characters).map((c: any) => c.voice), ...K_MEN.map((v) => v[0]), ...K_WOMEN.map((v) => v[0]), ...Object.values(KCAST.dispatch).map((c: any) => c.voice)])].sort().join(', ')}), no cloning; lexicon tools/audio/kokoro/lexicon.json; rendered ${new Date().toISOString().slice(0, 10)}`;
+const KMODEL = `tools/audio/kokoro/node_modules/@huggingface/transformers/.cache/onnx-community/Kokoro-82M-v1.0-ONNX${MASTERS ? '-timestamped' : ''}/onnx/model.onnx`;
+const KOKORO_ENGINE = ENGINE !== 'kokoro' ? '' : `Kokoro-82M v1.0 (hexgrad/Kokoro-82M, Apache-2.0 weights; model card: trained on permissive/non-copyrighted audio incl. synthetic audio from closed commercial TTS), ONNX onnx-community/Kokoro-82M-v1.0-ONNX${MASTERS ? '-timestamped' : ''} fp32 model.onnx sha256 ${existsSync(KMODEL) ? createHash('sha256').update(readFileSync(KMODEL)).digest('hex') : 'unknown'}, run by kokoro-js 1.2.1 (Apache-2.0); stock voice packs only (${[...new Set([...Object.values(KCAST.characters).map((c: any) => c.voice), ...K_MEN.map((v) => v[0]), ...K_WOMEN.map((v) => v[0]), ...Object.values(KCAST.dispatch).map((c: any) => c.voice)])].sort().join(', ')}), no cloning; lexicon tools/audio/kokoro/lexicon.json; rendered ${new Date().toISOString().slice(0, 10)}`;
 
 if (LIPS) {
   mkdirSync(LIPDIR, { recursive: true }); const have = JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')).files as Record<string, { dur: number }>, todo = [...jobs.values()].filter((j) => onFilm(j) && have[j.key] && !existsSync(kLipsOf(j))), n = todo.length; let k = 0, bad = 0, far = 0; const w0 = Date.now();
   await Promise.all(kWorkers.map(async (w) => { while (todo.length) { const j = todo.shift()!, r = await w.send({ id: j.key, ...kSpeak(j) }); if (!r.ok || !r.sounds) { bad++; console.warn(`${j.refs[0]}: ${r.error ?? 'no timings'}`); continue; } const seconds = r.samples / r.sampleRate, b = beatOf(j) ?? [0, 0]; if (Math.abs(seconds + b[0] + b[1] - have[j.key].dur) > 0.05) { far++; if (far < 6) console.warn(`${j.refs[0]}: ${seconds.toFixed(2)} s timed, ${have[j.key].dur} s recorded`); } writeFileSync(kLipsOf(j), JSON.stringify({ sounds: r.sounds, seconds })); if (++k % 100 === 0) console.log(`${k} of ${n} (${((Date.now() - w0) / 1000).toFixed(0)} s)`); } }));
   console.log(`${k} lines timed, ${bad} failed, ${far} whose length differs from the recording by more than 50 ms`); process.exit(bad || far ? 1 : 0);
-}
-const queue = [...jobs.values()].sort((a, b) => Number(/^dlg\.m\d/.test(b.refs[0] ?? "")) - Number(/^dlg\.m\d/.test(a.refs[0] ?? ""))); // missions first
-await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await render(queue.shift()!); }));
-if (MASTERS) {
-  // The table goes with the recordings: one row per line, in the script's order.
-  const cell = (v: unknown) => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }, rows = ['key,where,also,mission,speaker,emotion,seconds,lufs,true_peak_dbtp,voice,text'], dir = 'docs/unreal/audio'; let miss = 0;
-  for (const j of jobs.values()) { const side = join(CACHE, `${j.key}.json`); if (!files[j.key] || !existsSync(side)) { miss++; continue; } const f = JSON.parse(readFileSync(side, 'utf8')), m = /^dlg\.m(\d+)/.exec(j.refs.find((r) => /^dlg\.m\d/.test(r)) ?? '');
-    rows.push([j.key, j.refs[0], j.refs.slice(1).join(' '), m ? `M${+m[1]}` : '', j.speaker, j.emotion, f.dur, f.lufs, f.peak, f.voice, j.text].map(cell).join(',')); }
-  mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'voice_lines.csv'), rows.join('\n') + '\n'); writeFileSync(cacheIndex, JSON.stringify({ files })); console.log(`${rows.length - 1} masters (${done} new, ${failed} failed, ${miss} missing): ${dir}/voice_lines.csv`); process.exit(failed ? 1 : 0);
 }
 // ------------------------------------------------------------------ banks
 // One file per line was 14,000+ files in dist (Vercel's deploy limit is 15,000; and thousands of small requests on a
@@ -615,6 +616,26 @@ if (MASTERS) {
 // line, so the runtime can measure each decoder's lead-in (AAC priming) and align offsets to it.
 const dispatchRank = (j: Job) => DISPATCH_RANK.get(j.text) ?? (/\s/.test(j.text) ? 2 : 1);
 const familyOf = (j: Job) => { const r = j.refs[0] ?? ''; if (j.speaker.startsWith('dispatch.')) return `dispatch.${j.speaker.split('.')[1]}`; if (r.startsWith('route')) return 'route'; if (r.startsWith('barks.')) return 'barks'; if (/^dlg\.m\d/.test(r)) return 'mission'; if (r.startsWith('dlg.')) return 'scenes'; return 'misc'; };
+if (MASTERS) {
+  const pack = await packer({ out: OUT, cache: CACHE, ffmpeg: FFMPEG, run, engine: KOKORO_ENGINE, targetLufs: TARGET_LUFS });
+  const wanted = [...jobs.values()].filter((j) => !KEYS.length || KEYS.includes(j.key)), todo = KEYS.length ? wanted : wanted.filter((j) => !pack.has(j.key, kSay(j).voiceStr)), fam = (j: Job) => { const r = j.refs.find((x) => /^dlg\.m\d/.test(x)); return r ? /^dlg\.(m\d+)/.exec(r)![1] : familyOf(j); };
+  const RANK = ['scenes', 'dispatch.central', 'dispatch.car', 'route', 'misc', 'barks'], rank = (f: string) => (/^m\d/.test(f) ? +f.slice(1) : 100 + RANK.indexOf(f)), order = (a: Job, b: Job) => (a.speaker.startsWith('dispatch.') ? a.emotion.localeCompare(b.emotion) || dispatchRank(a) - dispatchRank(b) : (a.refs[0] ?? '').localeCompare(b.refs[0] ?? '')) || a.key.localeCompare(b.key);
+  const groups = new Map<string, Job[]>(); for (const j of todo) { const f = fam(j); (groups.get(f) ?? groups.set(f, []).get(f)!).push(j); } const plan = [...groups].sort((a, b) => rank(a[0]) - rank(b[0])).map(([id, js]) => ({ id, js: js.sort(order), next: 0 }));
+  console.log(`${wanted.length} lines, ${wanted.length - todo.length} already packed at 24 kHz; to do: ${plan.map((g) => `${g.id} ${g.js.length}`).join(', ')}`);
+  const queue = plan.flatMap((g) => g.js), over = new Set<string>(); let busy = Promise.resolve();
+  const settle = async () => { for (const g of plan) for (;;) { // what is complete, in order, four minutes at a time
+    let n = g.next, s = 0; while (n < g.js.length && over.has(g.js[n].key) && s < 240) s += files[g.js[n++].key]?.dur ?? 0; if (n === g.next || (s < 240 && n < g.js.length)) break;
+    const part = g.js.slice(g.next, n).filter((j) => files[j.key]); g.next = n; if (part.length) await pack.add(g.id, part.map((j) => ({ key: j.key, film: onFilm(j) }))); if (n === g.js.length) console.log(`${g.id}: all ${n} lines packed (${((Date.now() - t0) / 60000).toFixed(0)} min)`); } };
+  await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) { const j = queue.shift()!; await render(j); over.add(j.key); if (!KEYS.length) await (busy = busy.then(settle)); } }));
+  if (KEYS.length) { console.log(`${done} rendered, ${failed} failed`); process.exit(failed ? 1 : 0); }
+  // The table: one row per line, in the script's order. Lines recorded on a machine that is gone keep their row.
+  const dir = 'docs/audio', T = join(dir, 'voice_lines.csv'), cell = (v: unknown) => { const x = String(v ?? ''); return /[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; }, rows = ['key,where,also,mission,speaker,emotion,seconds,lufs,true_peak_dbtp,voice,text'], was = new Map((existsSync(T) ? readFileSync(T, 'utf8').split('\n') : []).map((l) => [l.slice(0, 16), l])); let miss = 0;
+  for (const j of jobs.values()) { const side = join(CACHE, `${j.key}.json`); if (!existsSync(side)) { if (was.has(j.key)) rows.push(was.get(j.key)!); else miss++; continue; } const f = JSON.parse(readFileSync(side, 'utf8')), m = /^dlg\.m(\d+)/.exec(j.refs.find((r) => /^dlg\.m\d/.test(r)) ?? '');
+    rows.push([j.key, j.refs[0], j.refs.slice(1).join(' '), m ? `M${+m[1]}` : '', j.speaker, j.emotion, f.dur, f.lufs, f.peak, f.voice, j.text].map(cell).join(',')); }
+  mkdirSync(dir, { recursive: true }); writeFileSync(T, rows.join('\n') + '\n'); const gone = failed ? 0 : pack.prune(new Set(jobs.keys())); console.log(`${rows.length - 1} lines (${done} new, ${failed} failed, ${miss} missing; ${gone} the script has dropped): ${T}`); process.exit(failed || miss ? 1 : 0);
+}
+const queue = [...jobs.values()].sort((a, b) => Number(/^dlg\.m\d/.test(b.refs[0] ?? "")) - Number(/^dlg\.m\d/.test(a.refs[0] ?? ""))); // missions first
+await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await render(queue.shift()!); }));
 const fnv = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; return h.toString(16).padStart(8, '0'); };
 function decodeF32(path: string): Promise<Float32Array> {
   return new Promise((res, rej) => { const p = spawn(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', String(BANK_SR), '-'], { stdio: ['ignore', 'pipe', 'pipe'] }); const out: Buffer[] = []; let e = '';
