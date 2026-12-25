@@ -521,6 +521,9 @@ async function main() {
   /** the opening mission's named cast prebuilt behind the card (prebuildCast below) */
   let prebuilt: PrebuildPool<Awaited<ReturnType<CharacterFactory['spawnAsync']>>> | null = null;
   let prebuildIds: string[] = [];
+  /** the opening mission's named people (its giver and escort) */
+  const openingCast = () => { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; return [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; };
+  let titleCast = false; // asked for while he reads the menu, once
   /** the card's cap on waiting for the prebuild: wall clock from the first build's start (a starved poll doesn't stretch it) */
   const PREBUILD_CARD_MS = 20_000;
   /** the lead's real body has its pipelines compiled (it draws on its first frame, no stall, no capsule); and the
@@ -573,7 +576,7 @@ async function main() {
     // the opening's named cast: start their builds once the factory and cast sheets are in; the card waits for them (20 s cap)
     if (prebuildIds.length && chars && castHeads) { for (const id of prebuildIds) prebuildCast(id); prebuildIds = []; }
     // past the cap the card lifts with builds still running: they finish (sliced) after play starts
-    const preDone = !prebuilt || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS;
+    const preDone = !prebuilt || prebuilt.settled || Math.min(prebuilt.sinceStart, castPollT0 ? now - castPollT0 : 0) > PREBUILD_CARD_MS; // (from the card on: they may have begun at the menu)
     if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
     if (lead && !cardStreet) nearStreet.begin(); // drawn whole from here, so that it is built while the other gates are still shut
     const ready0 = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
@@ -1628,7 +1631,7 @@ async function main() {
       narrativeState.relationships = { ...(RELATIONSHIP_SEEDS.seeds ?? {}), ...narrativeState.relationships };
       power.restore(); loadReport.mark('new-game'); if (lossStage === 'boot') lossStage = 'opening';
       // M1's named cast (its giver and escort) prebuilt behind the card (?prebuild=0 turns it off, for A/B card times)
-      if (params.get('prebuild') !== '0') { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; prebuildIds = [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; }
+      if (params.get('prebuild') !== '0') prebuildIds = openingCast(); // (standing already when he took a moment at the menu: titleCast)
       // gameplay's first-hour bot: a new game left the clock at the demo's 12:31, and M1 (dusk_on_broadway) needs 20:15-21:45
       // on 1974-06-21, clear: eight game-hours with nothing to do. The opening starts at the top of M1's window (?time= still wins).
       if (!params.get('time')) {
@@ -1978,6 +1981,9 @@ async function main() {
       }
       // perf baseline #5: once the first view is in, draw every mesh class once (all materials, shadow variants,
       // the real post context) behind the menu, so nothing compiles on first sight in play
+      // the opening's cast is built while he reads the menu, after the lead: it held the card for 20 s after the click, and nothing about it waits for
+      // the click (25 Dec). A save loaded instead lets it go (continueGame). ?titlecast=0
+      if (!titleCast && titleReady && ui.state === 'title' && chars && castHeads && !(body instanceof StandInBody) && params.get('prebuild') !== '0' && params.get('titlecast') !== '0') { titleCast = true; loadReport.mark('title-cast start'); for (const id of openingCast()) prebuildCast(id); }
       if (near.ready === near.total && shadersReady && !warmedTitle && !warm && !warmPending) { warmedTitle = true; titleWarmFrame = drawnFrames; startWarm('title'); }
       // ...but a slow device must not sit at the title for it: after TITLE_WARM_MS the menu opens and the pass goes on
       // behind it (software GPU, 23 Dec: 192 classes held the menu for two minutes, 9.3.4's 41 for ten seconds)
