@@ -41,7 +41,14 @@ Share of the picture, eye 1.65 m, three views at each street, sky and street are
 2. Front by front in the order of the list; the Rialto corner and the Knickerbocker are exteriors 4's.
 3. Emitters for the baked light; sidewalk life with streets and sim.
 
+## Where it stands (25 December, evening)
+- All houses from W 42nd to W 49th that these views show have a front of 1974; the great signs hang in their places; both booths and both bronzes stand. Closed-shell check: every house and sign closed (`tools/exteriors/timessq_gaps.ts`).
+- Boards take their light from lamps on arms along the edge; neon is a metal letter with a tube along its edge and a glow on the wall behind. No painted faces until pictures are made (TIMESSQ_BOARD_ART.md).
+
 ## Known faults
-- Booth 3966 sells tickets on the 43rd Street island. The ticket booth stood on Duffy Square; at 43rd stood the recruiting station.
-- Whether the signs switched off in the oil crisis of late 1973 were lit again by July 1974 was not found. We light them.
-- North of W 46th every outline and height is by eye.
+- Duffy Square has no island yet: flat asphalt under the bronzes and the booth (streets builds it). No roadway, lamps or walkers of the real city past z = -1874.
+- Pedestals of the bronzes, the size of the ticket booth's frame and the spots on Duffy Square are by eye.
+- The police trailer before the clothier's block is missing until the island there is settled with streets.
+- Whether the signs switched off in the oil crisis of late 1973 were lit again by July 1974 was not found. We light them. Whether half the clothier's script was dark in July is not known; we show it so.
+- North of W 46th outlines and heights are by eye where the records say so.
+- The light bake does not hold these signs yet: glow on street and sidewalk is missing until baked light runs with tools/gi/glows/timessq.json.
