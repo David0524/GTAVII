@@ -5,13 +5,17 @@ A new set is a new row at the top; nothing is rebased, so `git merge origin/clau
 
 ## Set 9, 25 December: films wait for their people, days that wait, and a stool at the counter
 
-Merged: missions 1 (71a579f07), 2 (76e45914d), 3 (034294148), narrative (6d56eaf11), food's models (to 5671a73e8), UI's film hold and opening card (788efcfa6, 0c4874092). It also restores the lead sitting for a talk, which set 8 had lost, and has the regulars and daily specials.
+Merged: missions 1 (1223bdd24), 2 (585918c99, with interiors' newest), 3 (a7f243216), narrative (36ad4e984), food's models (to 5671a73e8), UI's film hold and opening card (788efcfa6, 0c4874092). It also restores the lead sitting for a talk, which set 8 had lost, and has the regulars and daily specials.
 
 - **Films.** Black holds until everything in the first framing is drawn (UI) and every person of the film has their shaders, wherever they stand. In M2's film with Mr. Hollis he was missing for up to four shots.
 - **Calendar.** The hour always runs. The date waits for six days of the story: `content/calendar.json`, `src/world/calendar.ts`.
 - **M1's robber** says so 14 s before he acts, 24 s in all.
 - **Sitting down to eat.** Any free stool at a lunch counter: E, the plate comes and empties by itself, any movement gets up. `src/engine/sitMeal.ts`. A diner without a till in shops.json sells the plate at the same price.
 - **Light on who speaks** comes only from a source one can see. In a room it is the room's own main light, stronger on a dark face; in a street without a lamp there is none.
+- **The police come (playtest B26).** Officers get out of the car at the scene, the beat cops of the street are police, and one test runs from the blow to the arrest at six corners, day and night (`tests/policeChain.test.ts`).
+- **The calendar** repeats only the evening before a dated job; the job opens on that evening, brings its own day along, and leaves the evening behind it when it is lost or left.
+- **Black before a film** lasts 8 s at most (longer only on a machine that draws a picture a second), and the next film's people load while he walks to it.
+- **Corner shops** without an entry of their own sell what their kind does (`for` in shops.json). The route box says which way back. Companions speak up on the wrong way and when strangers are hit (`content/companions.json`).
 - `tools/gameplay/cuts.cjs <port> <out>` takes a picture of every shot of the talk camera while a bot plays.
 
 Not in it: UI's merge with integration (238dc180d), movement's and the characters' newest.
