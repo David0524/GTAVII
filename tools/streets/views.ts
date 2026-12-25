@@ -2,6 +2,7 @@
 export type V3 = [number, number, number];
 export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   mad_curb: { at: [-29.5, 0.5, -44], to: [-22, 0.05, -56] },      // Madison Sq: west curb of Fifth, looking up the gutter
+  above: { at: [30, 60, 40], to: [40, 0, -200] }, // integration's opening camera, over Madison Square
   mad_eye: { at: [-7.5, 1.7, -36], to: [-20, 0, -52] },           // the open junction, standing
   mad_drive: { at: [-16, 1.25, 12], to: [-18.5, 0.6, -40] },      // up Fifth from the driver's seat
   mad_gutter: { at: [-25, 0.5, -42.5], to: [-26.7, 0.05, -48] },  // the west curb of Fifth and its catch basin
