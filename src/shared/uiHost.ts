@@ -389,6 +389,8 @@ export interface UiHost {
   playerVisible?(visible: boolean): void;
   /** Front-end hooks the engine implements: start a new game / continue the latest save. */
   newGame?(): void | Promise<void>;
+  /** The click on New game: the street under the black card starts here, before the page has anything else to do (audio 35). */
+  cardSound?(on: boolean): void;
   continueGame?(): Promise<boolean>;
   /** The Graphics page (oversight 9.3, engine's tier ladder): what is running right now. Settings keys the engine reads:
    *  qualityPreset ('auto' | tier), resolutionScale (0.5-1), motionBlur (bool), filmGrain (0 | 1), fpsCap, brightness. */

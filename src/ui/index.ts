@@ -326,6 +326,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       // one hand-off at a time (oversight 9.2: New game pressed again while the world stalled under the date card)
       if (starting) return; starting = true;
       try {
+      if (c.kind === 'new') host.cardSound?.(true); // in the click itself: the next picture may be twenty seconds away
       await veil.cover();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } gap.woke(); /* a save made between jobs asks again */ }
       else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
