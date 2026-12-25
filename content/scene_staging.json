@@ -2526,7 +2526,8 @@
           "who": "char.ruth_calloway",
           "spot": "driver's seat of her car at Fifth & 33rd",
           "pose": "sit",
-          "faces": "player"
+          "faces": "player",
+          "if": "flag.ledger_to_prosecutor"
         },
         {
           "who": "char.nora_finch",
