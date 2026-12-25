@@ -197,7 +197,7 @@ solstice, and sunset is around 20:30. Teddy stands at the north prow of the Flat
 facing up Broadway. He's been asked to meet someone there "where you used to stand
 your post". The first mission is a **walk-and-talk north up Broadway from 23rd to
 Herald Square** as the streetlights come on. It establishes the wholesale strip, the
-flower and fur blocks to the west, the Empire State ahead (floodlights off until July 4, windows lit), the welfare hotels,
+flower and fur blocks to the west, the Empire State ahead (floodlights off until July 3, windows lit), the welfare hotels,
 and finally the Corwin. The person who asked him there is Mayhew. He has an offer.
 
 ---
