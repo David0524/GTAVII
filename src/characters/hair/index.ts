@@ -3,9 +3,9 @@ import * as THREE from 'three/webgpu';
 import { Scalp, type HeadSurface } from './scalp';
 import { groomSteps, type Groom } from './groom';
 import { STYLES, type StyleId } from './styles';
-import { groomMaterial, POS_SCALE, type HairLook } from './material';
+import { groomMaterial, wantHairAtlas, POS_SCALE, type HairLook } from './material';
 import { SHADOW_ONLY_LAYER } from '../../render/warmup';
-export { loadHairAtlas, setHairHashed } from './material';
+export { loadHairAtlas, setHairAtlasBase, setHairHashed } from './material';
 
 export interface HairSheet { style: StyleId; color: string; /** share of grey strands, 0..1 */ grey?: number; greyColor?: string; /** more grey at the temples, 0..1 */ temples?: number; front?: number; shine?: number }
 /** the written cast, from their sheets; ?oldhair draws the hair as it was. (Wurtz (crew), Teague, Poole and Vane (side) wait for heads of their own: the borrowed ones have dark hair painted on the skin) */
@@ -106,7 +106,7 @@ function mesh2(m: THREE.SkinnedMesh, o: HairOpts): THREE.SkinnedMesh {
 
 /** builds in slices (slice.ts): the caller drives it a few ms a frame. One of the meshes shows at a time (`view`, before each draw) */
 export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts): Generator<void, { meshes: THREE.SkinnedMesh[]; view: (renderer: unknown, camera: THREE.Camera) => void }> {
-  const sc = new Scalp(head); yield;
+  wantHairAtlas(); const sc = new Scalp(head); yield;
   const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front;
   const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, sheet.temples ?? 0), sway: new THREE.Vector3(), turn: new THREE.Vector3(), pivot: new THREE.Vector3() };
   const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hairlod') : null, meshes: THREE.SkinnedMesh[] = [];
