@@ -299,6 +299,15 @@
    "small": "SECOND COAT EXTRA"
   },
   {
+   "id": "shopsign.ninth_old_guilder_savings",
+   "street": "9th Ave",
+   "address": "W 24th St",
+   "trade": "one-story bank branch",
+   "sure": "later",
+   "sign": "OLD GUILDER SAVINGS",
+   "small": "letters along the roof edge"
+  },
+  {
    "id": "shopsign.tomato_brothers",
    "street": "9th Ave",
    "address": "235",
@@ -667,5 +676,27 @@
    "sign": "HOUND & BARREL",
    "small": "EVERY BEER COMES WITH A FRIEND"
   }
- ]
+ ],
+ "cinema": {
+  "id": "shopsign.the_good_seat",
+  "address": "W 23rd St, 8th-9th Aves (the co-op houses' cinema)",
+  "name": "THE GOOD SEAT",
+  "sure": "a cinema stood there; its 1974 name isn't known",
+  "marquee": [
+   [
+    "LOVE IN A",
+    "WALK-UP"
+   ],
+   [
+    "THE ELEVATOR",
+    "WALTZ"
+   ],
+   [
+    "MY LANDLORD'S",
+    "OTHER HAT"
+   ]
+  ],
+  "small": "NEIGHBORS $1.50 · STRANGERS $1.50",
+  "note": "Two films at a time, black letters on white, up to 16 to a line; the third takes over in August."
+ }
 }
