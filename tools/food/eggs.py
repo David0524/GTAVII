@@ -225,3 +225,11 @@ for name, st in STAGE.items():
     gx = noise(512, 6, 71); yy, xx = np.mgrid[0:512, 0:512] / 512 - .5; gr_ = smooth(.52, .68, gx + .16 * (1 - np.hypot(xx, yy) * 4)); pl = L(pl, pl * np.array([.93, .82, .55]), gr_ * .55 * smooth(.40, .30, np.hypot(xx, yy))); save_png(f'{out}/plate_{name}.png', pl)          # butter and frying fat run into the well
     def step(k, m_egg, t_bread, t_spud, seg_on, n_on, plate_seg, prof): return join([arrays(q, t, tree, w, s_, full=None if q.name.startswith('onion') else f) for (q, t, w, s_), f in zip(scene(m_egg, t_bread, t_spud, seg_on, n_on, spud_tree), full)] + [arrays(plate(prof, plate_seg, .1232), TILE[name], tree, .95, .0)])
     write_dish(f'{out}/{name}.bin', name, [step(0, 54, 22, 5400, 7, st['onion'], 56, R), step(1, 20, 7, 640, 3, st['onion'] // 3, 20, [R[0], R[3], R[5], R[7], R[9], R[12], R[15]]), step(2, 8, 3, 70, 1, 0, 10, [R[0], R[3], R[8], R[14]])], 'counter', {})
+# ---- one bite in the fork's frame (z up, tines toward -y, origin 80 mm from the handle's end): white with a corner of yolk, resting on the tines
+def bite(m):
+    cx, cy, r_, _ = YK[0]; ux, uy = cx - r_ * .92, cy; P, T = [], []; q_ = np.random.default_rng(90); ph = q_.uniform(0, 6.28, 3); an = np.linspace(0, 2 * math.pi, 3 * m + 1)
+    for s_, z_ in [(q, 1) for q in np.linspace(0, 1, m + 1)] + [(.93, 0), (0, 0)]: w = .0088 * (1 + .10 * np.sin(an * 2 + ph[0]) + .07 * np.sin(an * 5 + ph[1])) * s_; x, y = w * np.cos(an), w * np.sin(an) * .86; P.append(np.stack([x, -.0985 + y, (.0010 + .0052 * (1 - s_ ** 4) ** .5 + .0007 * np.sin(an * 3) * s_) if z_ else np.full(len(an), .0004) - .0006 * (s_ < .5)], -1)); T.append(np.stack([(ux + x) / S + .5, (uy + y) / S + .5], -1))
+    P, T = np.array(P), np.array(T); a, b = P.shape[:2]; o = new_mesh('bite', P.reshape(-1, 3), [(i * b + j, (i + 1) * b + j, (i + 1) * b + j + 1, i * b + j + 1) for i in range(a - 1) for j in range(b - 1)], T.reshape(-1, 2)); weld(o, 1e-5); return face_out(o)
+res = []
+for m in (7, 4, 2): o = bite(m); res.append(arrays(o, (0, .5, .25), bvh([o]), .84, .75))
+write_dish(f'{out}/egg_bite.bin', 'egg_bite', res, 'counter', dict(feet=[]))

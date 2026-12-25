@@ -39,7 +39,17 @@ export class RoomFood {
         set.ready.catch((err) => { console.warn('[food]', name, err); if (b.set === set) { set.dispose(); b.set = null; b.pause = 20; } });   // a lost download: try again later, the table stays empty
       } else if (d > DROP) { b.set.dispose(); b.set = null; } else b.set.update(dt, eye);
     }
+    for (const h of this.held) if (h.object.visible) h.update(dt, eye);
     this.fading = this.fading.filter((q) => { const b = this.rooms.get(q.room)?.batches.get(q.name); if (b && !b.set?.drawn && (q.left -= dt) > 0) return true; q.set.dispose(); return false; });
   }
+  /**
+   * A piece in somebody's hand ('fork_held', 'cup_held', 'egg_bite', 'frank_onions'): give it its place in the world every frame with `at`, or null to put it out of sight.
+   * Frames of the pieces: docs/food/USE.md. `ready` when it can be shown; `dispose` when the scene is over.
+   */
+  hold(dish: string) {
+    const w = new THREE.Vector3(), inv = new THREE.Matrix4(), set = new FoodSet([{ dish, x: 0, y: 0, z: 0, yaw: 0 }], (x, y, z) => { w.set(x, y, z).applyMatrix4(set.object.matrixWorld); if (!this.lightAt(w.x, w.y, w.z, this.l as never)) return null; w.set(this.l.dir[0], this.l.dir[1], this.l.dir[2]).transformDirection(inv.copy(set.object.matrixWorld).invert()); return { fillUp: this.l.fillUp, fillDown: this.l.fillDown, key: this.l.key, dir: [w.x, w.y, w.z] }; }, { ...this.o, held: true });
+    const o = set.object; o.matrixAutoUpdate = false; o.visible = false; this.scene.add(o); const held = { ready: set.ready, at: (m: THREE.Matrix4 | null) => { o.visible = !!m; if (m) { o.matrix.copy(m); o.updateMatrixWorld(true); } }, dispose: () => { this.held.delete(set); set.dispose(); } }; this.held.add(set); return held;
+  }
+  private held = new Set<FoodSet>();
   get stats() { return [...this.rooms].flatMap(([id, r]) => [...r.batches].map(([name, b]) => ({ id, name, ...(b.set?.stats ?? {}) }))); }
 }

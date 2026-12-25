@@ -35,7 +35,7 @@ export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: 
     Nn = normalize(Ng.mul(det.abs().max(1e-12)).sub(g.mul(fade)));
   }
   // how open this point is toward the key: from above, or the side it comes from
-  const L: N = normalize(dir), sd: N = L.xz.div(max(L.xz.length(), float(1e-3))), w: N = max(vec4(sd.x, sd.y, sd.x.negate(), sd.y.negate()), 0), side: N = dot(b, w.mul(w)), open: N = smoothstep(0.10, 0.92, mix(side, a.x, smoothstep(0.62, 1.0, L.y).mul(0.75).add(0.15)));
+  const L: N = normalize(dir), Lo: N = normalize(vec4(L, 0).mul(modelWorldMatrix).xyz)   /* the four side values are in the set's own directions, rooms are turned to the street grid */, sd: N = Lo.xz.div(max(Lo.xz.length(), float(1e-3))), w: N = max(vec4(sd.x, sd.y, sd.x.negate(), sd.y.negate()), 0), side: N = dot(b, w.mul(w)), open: N = smoothstep(0.10, 0.92, mix(side, a.x, smoothstep(0.62, 1.0, L.y).mul(0.75).add(0.15)));
   const NL: N = dot(Nn, L), wrap = thin.mul(0.45), lit = max(NL.add(wrap), 0).div(float(1).add(wrap)).mul(open.mul(open).mul(0.35).add(open.mul(0.65)));
   // light that has gone through: warmer and deeper than the surface, strongest facing away from the lamp
   const through = alb.mul(alb).mul(key).mul(thin).mul(clamp(NL.negate().mul(0.55).add(0.48), 0, 1)).mul(a.y.mul(0.6).add(0.25)).mul(0.95);

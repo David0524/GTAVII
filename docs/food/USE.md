@@ -33,3 +33,15 @@ Does everything stand on something, with nothing in its way (all rooms, half a m
 Free table tops in a room: `npx tsx tools/food/tops.ts interior.royal_cafeteria`. Pictures: `tools/food/shots.mjs`, `tools/food/gameShots.mjs`.
 
 Pictures for the shop screen: `public/food/items/<name>.webp`, 384 px, one camera and light for all, made from these models by `tools/food/items.py`. Load them when the screen opens.
+
+## Pieces for a hand
+
+`roomFood.hold('fork_held')` gives a piece that moves: `ready` (a promise), `at(matrix)` every frame with its place in the world (null = out of sight), `dispose()`. Game axes, metres:
+
+| piece | origin | axes | rest at Mercy's place setting (room frame) |
+|---|---|---|---|
+| `fork_held` | on the handle's axis, 80 mm from its end | +z to the tines, +y up out of the hollow side; tines end at (0, -0.002, 0.108), 32 mm across | 2.047, 1.010, 5.275, yaw -1.541 |
+| `egg_bite` | the fork's frame: 18 mm of egg on the tines | as the fork | with the fork |
+| `cup_held`, `cup_held_half`, `cup_held_end` | middle of the handle's opening, which is about 32 mm high and 21 mm wide | +y up, +z from the handle to the cup's axis, 50 mm away; rim 36 mm above the origin | 1.865, 1.043, 4.830, yaw -0.107 |
+
+Yaw turns +z to (sin yaw, 0, cos yaw). While they are held, the table shows `setting_nofork` instead of `setting` and `saucer` instead of `coffee`, at the same places.

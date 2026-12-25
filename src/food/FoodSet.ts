@@ -37,7 +37,7 @@ export class FoodSet {
   private mesh: THREE.Mesh | null = null; private shade: THREE.Mesh | null = null; private steps: number[]; private table = lightTable(); private dish: Dish[] = []; private sheet = ''; private gone = false; private lightAge = 1; private eye = new THREE.Vector3(); private tmp = new THREE.Vector3();
   ready: Promise<void>;
   /** `light` answers for a point in this set's own frame, in that frame's directions */
-  constructor(readonly placed: readonly Placed[], private light: (x: number, y: number, z: number) => DishLight | null, private o: { low?: boolean } = {}) {
+  constructor(readonly placed: readonly Placed[], private light: (x: number, y: number, z: number) => DishLight | null, private o: { low?: boolean; /** in a hand: no shade on a table */ held?: boolean } = {}) {
     if (placed.length > LIGHT_ROWS) throw new Error('food: too many dishes in one set'); this.object.name = 'food'; this.steps = placed.map(() => -1); this.ready = this.load();
   }
   private async load() {
@@ -62,7 +62,7 @@ export class FoodSet {
     if (!this.mesh) return; if ((this.lightAge += dt) > 0.3) { this.lightAge = 0; this.readLight(); }
     this.object.worldToLocal(this.eye.copy(eye)); const e = this.eye, want = chooseSteps(this.placed.map((p, i) => reachOf(p, this.dish[i], e.x, e.y, e.z)), this.steps, this.o.low ? STEPS_LOW : STEPS_HIGH, this.dish.map((d) => d.steps.map((q) => q.index.length / 3)));
     if (want.every((s, i) => s === this.steps[i])) return; this.steps = want; const old = this.mesh.geometry;
-    this.mesh.visible = want.some((s) => s >= 0); this.shade!.visible = want.some((s) => s === 0 || s === 1); if (this.mesh.visible) { this.mesh.geometry = geometryOf(mergeDishes(this.dish.map((d, i) => ({ d, p: this.placed[i], step: want[i] })))); old.dispose(); }
+    this.mesh.visible = want.some((s) => s >= 0); this.shade!.visible = !this.o.held && want.some((s) => s === 0 || s === 1); if (this.mesh.visible) { this.mesh.geometry = geometryOf(mergeDishes(this.dish.map((d, i) => ({ d, p: this.placed[i], step: want[i] })))); old.dispose(); }
   }
   /** its mesh exists and has a step chosen */
   get drawn() { return !!this.mesh?.visible; }
