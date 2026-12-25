@@ -37,17 +37,17 @@ const seventh = ([id, z0, z1]: [number, number, number], i: number): BuildingSpe
   faces: [{ a: [-586.9, z0], b: [-586.9, z1], kind: 'street', bay: (z1 - z0 - 0.7) / 3, margin: 0.35, shopBay: 2.4, fireEscape: { bays: [1], fromFloor: 1 }, ...(i === 0 ? { hipA: true } : {}) }, ...(i === 0 ? [{ a: [-571.9, 62.7], b: [-586.9, 62.7], kind: 'street', bay: 2.4, margin: 0.4, shopBay: 3.5, hipB: true } as FaceSpec] : [])] });
 
 /** a front drawn wall by wall from one 1980s photograph (all four of confidence C): what shows above the shop floor is likely older than 1974, the shops are not known */
-type Draw = (k: Kit, l: Lod, t: FacadeTools, L: number, face: number) => void;
-const drawn = (id: number, name: string, h: number, faces: [P2, P2][], tint: BuildingSpec['tint'], draw: Draw, lots?: BuildingSpec['lots'], /** the plain wall's top, under a stepped one */ wall = h - 0.1): BuildingSpec => {
+export type Draw = (k: Kit, l: Lod, t: FacadeTools, L: number, face: number) => void;
+export const drawn = (id: number, name: string, h: number, faces: [P2, P2][], tint: BuildingSpec['tint'], draw: Draw, lots?: BuildingSpec['lots'], /** the plain wall's top, under a stepped one */ wall = h - 0.1): BuildingSpec => {
   const xs = faces.flat().map((q) => q[0]), zs = faces.flat().map((q) => q[1]);
   return { id: `ch${id}`, name, address: name, gameId: id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: wall }], cornice: { h: 0, proj: 0 }, roofH: h, reveal: 0.22, blades: [], tint, faces: faces.map(([a, b]) => ({ a, b, kind: 'street' })), lots,
     build: (k, oy, l, t) => { begin(k, l, t, id); faces.forEach(([a, b], n) => { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.resetState(); draw(k, l, t, L, n); }); k.resetState(); },
     proxy: (k, oy, t) => { for (const [a, b] of faces) { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.wall('shadow', 0, L, -0.6, h, -0.35); } } };
 };
-const row = (_k: Kit, y0: number, y1: number, L: number, m: 'brick' | 'brick_paint', w: Win[], depth = 0.2) => { paint(null, 0.93); wallWith(m, 0, L, y0, y1, w); for (const q of w) { win(q, m, 0, depth, 0.25); } };
-const sills = (k: Kit, l: Lod, w: Win[], g: number) => { if (l === 2) return; paint(null, g); for (const q of w) k.box('stone', q.c - q.w / 2 - 0.1, q.c + q.w / 2 + 0.1, q.y0 - 0.14, q.y0, 0, 0.09, ['back'], 1, 0.6); };
-const shops = (k: Kit, t: FacadeTools, L: number, e: number[], h: number, m: 'brick' | 'brick_paint', n: number) => { k.resetState(); t.shopFloor(k, L, e, h, m, null, false, 0.37 * n, n); k.resetState(); };
-const coping = (k: Kit, L: number, y: number, c: V3) => { paint(c, 1); k.box('paint', 0, L, y - 0.02, y + 0.14, -0.3, 0.05, ['bottom'], 1, 0.6); };
+export const row = (_k: Kit, y0: number, y1: number, L: number, m: 'brick' | 'brick_paint', w: Win[], depth = 0.2) => { paint(null, 0.93); wallWith(m, 0, L, y0, y1, w); for (const q of w) { win(q, m, 0, depth, 0.25); } };
+export const sills = (k: Kit, l: Lod, w: Win[], g: number) => { if (l === 2) return; paint(null, g); for (const q of w) k.box('stone', q.c - q.w / 2 - 0.1, q.c + q.w / 2 + 0.1, q.y0 - 0.14, q.y0, 0, 0.09, ['back'], 1, 0.6); };
+export const shops = (k: Kit, t: FacadeTools, L: number, e: number[], h: number, m: 'brick' | 'brick_paint', n: number) => { k.resetState(); t.shopFloor(k, L, e, h, m, null, false, 0.37 * n, n); k.resetState(); };
+export const coping = (k: Kit, L: number, y: number, c: V3) => { paint(c, 1); k.box('paint', 0, L, y - 0.02, y + 0.14, -0.3, 0.05, ['bottom'], 1, 0.6); };
 
 /** 280-284 Eighth Avenue at W 24th, 1963: one storey of white glazed brick, a shop to the north, a supermarket at the corner, its window pasted over with price sheets, a
  *  yellow sign with large red letters (color photograph of 1977, https://www.flickr.com/photos/117199927@N03/54831263696; a bank by the 1980s). Its name is narrative's to give */

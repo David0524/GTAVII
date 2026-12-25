@@ -108,7 +108,7 @@ export function balcony(a: number, b: number, y: number, d0: number, out: number
 }
 /** a bracketed metal cornice from y0 to y1 on a wall at d0 */
 export function cornice(m: MatKey, c: V3 | null, a: number, b: number, y0: number, y1: number, d0: number, proj: number, every: number, ends = 0) {
-  const h = y1 - y0; paint(c, 0.95); K.box(m, a, b, y0, y0 + h * 0.16, d0, d0 + 0.14, ['back'], 1, 0.5); K.wall(m, a, b, y0 + h * 0.16, y0 + h * 0.62, d0 + 0.05, [0.8, 0.8, 0.45, 0.45]);
+  const h = y1 - y0; paint(c, 0.95); if (L < 2) K.wall(m, a, b, y0, y0 + h * 0.65, d0); K.box(m, a, b, y0, y0 + h * 0.16, d0, d0 + 0.14, ['back'], 1, 0.5); K.wall(m, a, b, y0 + h * 0.16, y0 + h * 0.62, d0 + 0.05, [0.8, 0.8, 0.45, 0.45]);
   K.box(m, a - ends, b + ends, y0 + h * 0.62, y0 + h * 0.8, d0, d0 + proj * 0.86, ['back'], 1, 0.3); K.box(m, a - ends, b + ends, y0 + h * 0.8, y1, d0, d0 + proj, ['back'], 1, 0.6);
   if (L < 2) { const n = Math.max(1, Math.round((b - a) / every)); for (let i = 0; i <= n; i++) { const s = Math.min(b - 0.07, Math.max(a + 0.07, a + (i * (b - a)) / n)); K.box(m, s - 0.07, s + 0.07, y0 + h * 0.2, y0 + h * 0.62, d0 + 0.05, d0 + proj * 0.72, ['back', 'top'], 0.95, 0.5); } }
   paint(null, 1);
