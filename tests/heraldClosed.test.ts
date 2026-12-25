@@ -22,3 +22,8 @@ test('every row front of the area is closed at both street tiers', () => {
   const ids = Object.keys(AREA_BUILDINGS).filter((id) => /^row/.test(id) && !HERO_BUILDINGS[id].lot); assert.ok(ids.length > 40, `${ids.length} fronts`);
   for (const id of ids) for (const lod of [0, 1] as const) for (const g of gaps(id, lod)) assert.ok(g.m2 < 0.01, `${id} LOD${lod} face ${g.face}: ${g.m2.toFixed(3)} m2 open along ${g.dir} near ${g.at.join(' ')}`);
 });
+
+test("the McAlpin's shop names have every letter they need", async () => {
+  const [{ GLYPHS_ROMAN }, { GLYPHS_ITALIC }, { TRADE, SCRIPT }] = await Promise.all([import('../src/world/exteriors/glyphsRoman'), import('../src/world/exteriors/glyphsItalic'), import('../src/world/exteriors/herald/square')]);
+  for (const [k, w] of Object.entries(TRADE)) for (const ch of (SCRIPT[+k] ?? w).replace(/ /g, '')) assert.ok((SCRIPT[+k] ? GLYPHS_ITALIC : GLYPHS_ROMAN)[ch], `${SCRIPT[+k] ?? w}: no ${ch}`);
+});

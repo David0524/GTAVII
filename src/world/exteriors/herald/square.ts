@@ -77,7 +77,7 @@ const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summ
 const MC_METAL: BuildingSpec['swap'] = { 0: { shopfront: 'bronze', iron: 'roofkit' }, 1: { shopfront: 'bronze', iron: 'roofkit' }, 2: { shopfront: 'roofkit', iron: 'roofkit' } };
 /** What the shops sold. No photograph or list of 1974 was found: a drugstore and a candy shop stood at street level in the hotel's early photographs
  *  (Daytonian in Manhattan), the men's clothier is on the period views; the rest is a GUESS: the trades a big hotel let its street floor to. No grocery. */
-const mcDoors: Record<number, { s: number; w: number; kindId?: number }[]> = { 0: [{ s: 4.3, w: 0.95, kindId: 11 }, { s: 12.9, w: 0.95, kindId: 9 }, { s: 27.56, w: 1.6, kindId: 6 } /* the story's lunch counter (interiors' room, s 23.6 to 31.6) */, { s: 41.3, w: 0.95, kindId: 12 }, { s: 45.5, w: 0.95, kindId: 5 }, { s: 54.2, w: 0.95, kindId: 23 }], 1: [{ s: 6.9, w: 0.95, kindId: 11 }, { s: 11.8, w: 0.95, kindId: 1 }], 2: [{ s: 3, w: 0.95, kindId: 11 }, { s: 11, w: 0.95, kindId: 1 }, { s: 20.8, w: 0.95, kindId: 6 }] };
+const mcDoors: Record<number, { s: number; w: number; kindId?: number }[]> = { 0: [{ s: 4.3, w: 0.95, kindId: 9 } /* interiors have a florist's room here */, { s: 12.9, w: 0.95, kindId: 11 }, { s: 27.56, w: 1.6, kindId: 6 } /* the story's lunch counter (interiors' room, s 23.6 to 31.6) */, { s: 41.3, w: 0.95, kindId: 12 }, { s: 45.5, w: 0.95, kindId: 5 }, { s: 54.2, w: 0.95, kindId: 23 }], 1: [{ s: 6.9, w: 0.95, kindId: 11 }, { s: 11.8, w: 0.95, kindId: 1 }], 2: [{ s: 3, w: 0.95, kindId: 11 }, { s: 11, w: 0.95, kindId: 1 }, { s: 20.8, w: 0.95, kindId: 6 }] };
 /** the bays without a door of their own on W 34th: the shop beside goes on, or a small trade of the hotel's; every awning the hotel's own dark canvas */
 const mcDress = (kinds: (number | undefined)[]): FaceSpec['dress'] => kinds.map((kind) => ({ kind, awning: 'plain', color: [0.05, 0.085, 0.06] }));
 /** the shop storey's bays on W 34th St. (4.22 m); two of them are the hotel's own entrance (lobby.ts), clear of the lunch counter's room beside it */
@@ -86,7 +86,7 @@ const mcCorn = { h: 0.3, proj: 0.16, frieze: 'limestone_smooth', corbel: 'limest
 function mcalpinBase(): BuildingSpec {
   const r = MC_BASE, face = (i: number): FaceSpec => ({ a: r[i], b: r[i + 1], kind: 'street', shopBay: 4.2, margin: 0.907, hipA: true, hipB: true, doors: mcDoors[i] ?? [] });
   const L = Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]), at = (s: number): P2 => [r[0][0] + ((r[1][0] - r[0][0]) * s) / L, r[0][1] + ((r[1][1] - r[0][1]) * s) / L], D = mcDoors[0];
-  const east: FaceSpec = { ...face(0), b: at(ENT0), hipB: false, shopEdges: [0, 1, 2, 3].map((i) => 0.907 + i * SHOP_W), doors: D.filter((d) => d.s < ENT0), quiet: [4.5, 13.6], dress: mcDress([11, 3, 9]) };
+  const east: FaceSpec = { ...face(0), b: at(ENT0), hipB: false, shopEdges: [0, 1, 2, 3].map((i) => 0.907 + i * SHOP_W), doors: D.filter((d) => d.s < ENT0), quiet: [4.5, 13.6], dress: mcDress([9, 3, 11]) };
   const west: FaceSpec = { ...face(0), a: at(ENT1), hipA: false, shopEdges: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => 0.28 + i * SHOP_W), doors: D.filter((d) => d.s > ENT1).map((d) => ({ ...d, s: d.s - ENT1 })), quiet: [0.2, 8.8], dress: mcDress([6, 6, 22, 17, 12, 5, 5, 23, 23]) };
   return { id: 'mcalpin_base', name: 'Hotel McAlpin, shops', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(r), collapse: 'faces', seat: MC_BASE, floors: [{ kind: 'shop', h: 4.7, mat: 'limestone_smooth', trim: 'limestone_smooth' }], cornice: mcCorn, roofH: 5, reveal: 0.34, tint: MC_TINT, swap: MC_METAL, ownBoards: true, ownSigns: true, faces: [east, face(1), face(2), face(3), face(4), west], blades: [2], phase: 2 };
 }
@@ -107,9 +107,9 @@ const MC_ROOF: { id: number; h: number; from: number; ring: P2[] }[] = [
   { id: 5660, h: 105.0, from: 86.6, ring: [[-254.8, -833.6], [-270.2, -833.5], [-270.4, -846], [-270.4, -847], [-264.7, -847.1], [-254.9, -847.1]] },
 ];
 /** the band over the shops: polished dark granite between bronze beads, two slabs a bay, each shop's trade on it in raised gilt letters. The names follow what the windows show (bayKinds) */
-const TRADE: Record<number, string> = { 1: 'BAR', 3: 'BEAUTY SALON', 5: "MEN'S WEAR", 6: 'LUNCHEONETTE', 9: 'FLOWERS', 11: 'LIQUORS', 12: 'CIGARS', 14: 'LOANS', 16: 'SHOE REPAIR', 17: 'TAILOR', 21: 'HARDWARE', 22: 'JEWELER', 23: 'DRUGS' };
+export const TRADE: Record<number, string> = { 1: 'BAR', 3: 'BEAUTY SALON', 5: "MEN'S WEAR", 6: 'LUNCHEONETTE', 9: 'FLOWERS', 11: 'LIQUORS', 12: 'CIGARS', 14: 'LOANS', 16: 'SHOE REPAIR', 17: 'TAILOR', 21: 'HARDWARE', 22: 'JEWELER', 23: 'DRUGS' };
 /** three of them signed in script, the rest in Roman capitals */
-const SCRIPT: Record<number, string> = { 3: 'Beauty Salon', 9: 'Flowers', 22: 'Jewelers' };
+export const SCRIPT: Record<number, string> = { 3: 'Beauty Salon', 9: 'Flowers', 22: 'Jewelers' };
 function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   const spec = mcalpinBase(), y0 = 3.76, y1 = 4.56;
   spec.faces.forEach((face, fI) => {
