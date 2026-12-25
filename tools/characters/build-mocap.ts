@@ -165,9 +165,10 @@ function wear(L: Loop, U: Loop) {
  * of trunk, head and arms is ours, set to what people measure (docs/refs/movement-technique.md): the filmed movement goes on around it.
  * lean: the trunk forward of its standing line (deg); neck, gaze: neck and face forward and down; keep: how much of the performer's own mean stance stays; arc: the upper arm's swing, end to end (deg).
  */
-interface Carriage { /** the step, of the performer's: one filmed striding out steps shorter as the walk of a street */ step?: number; /** each foot this much farther out (cm): a heavy man's base */ base?: number; lean: number; pelvis?: number; neck?: number; gaze?: number; keep?: number; arc?: number; /** where a free arm hangs on average, forward of vertical */ hang?: number; held?: boolean; /** this much more bend in the knee somebody stands on than people have on average (deg; the old and lame) */ knee?: number }
+interface Carriage { /** 0..1: how much of the trunk's and head's own swaying is taken out (acted old age rolls like a ship) */ still?: number; /** the step, of the performer's: one filmed striding out steps shorter as the walk of a street */ step?: number; /** each foot this much farther out (cm): a heavy man's base */ base?: number; lean: number; pelvis?: number; neck?: number; gaze?: number; keep?: number; arc?: number; /** where a free arm hangs on average, forward of vertical */ hang?: number; held?: boolean; /** the most an elbow bends at the front of the swing (deg), reached softly */ elbow?: number; /** this much more bend in the knee somebody stands on than people have on average (deg; the old and lame) */ knee?: number }
 const XAX = new THREE.Vector3(1, 0, 0), turnX = (deg: number) => new THREE.Quaternion().setFromAxisAngle(XAX, (deg * Math.PI) / 180);
 function carry(W: THREE.Quaternion[][], c: Carriage) {
+  if (c.still) for (const j of TR.slice(1)) { const m = meanQ(W.map((w) => w[j])); for (const w of W) w[j].slerp(m, c.still); }
   const I = new THREE.Quaternion(), keep = c.keep ?? 0.12, mean = (j: number) => { const q = meanQ(W.map((w) => w[j])); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); return q; };
   const want: Record<string, number> = { pelvis: c.pelvis ?? c.lean * 0.3, spine_01: c.lean * 0.7, spine_02: c.lean, spine_03: c.lean * 1.1, neck_01: c.neck ?? c.lean * 0.5, Head: c.gaze ?? 1 }, D = new Map<number, THREE.Quaternion>();
   for (const [n, deg] of Object.entries(want)) { const m = mean(JI[n]); D.set(JI[n], turnX(deg).multiply(I.clone().slerp(m, keep)).multiply(m.clone().invert())); }
@@ -181,7 +182,10 @@ function carry(W: THREE.Quaternion[][], c: Carriage) {
   // an elbow bends 10 to 40 degrees in a stroll; two of the styles held theirs at 50
   if (!c.held) for (const s of ['l', 'r'] as const) {
     const up = JI[`upperarm_${s}`], lo = JI[`lowerarm_${s}`], ha = JI[`hand_${s}`], line = (w: THREE.Quaternion[]) => [R.off[lo].clone().applyQuaternion(w[up]).normalize(), R.off[ha].clone().applyQuaternion(w[lo]).normalize()], bend = W.reduce((q, w) => { const [a, b] = line(w); return q + (a.angleTo(b) * 57.2958) / W.length; }, 0), k = Math.min(1, 28 / bend);
-    if (k < 1) for (const w of W) { const [a, b] = line(w), fix = I.clone().slerp(new THREE.Quaternion().setFromUnitVectors(b, a), 1 - k); w[lo].premultiply(fix); w[ha].premultiply(fix); }
+    // (and nobody strolls on straight arms: some performers' forearms came out at 3 to 12 degrees, partly bent back)
+    const ahead = W.reduce((q, w) => { const [a, b] = line(w), p = (v: THREE.Vector3) => Math.atan2(v.z, -v.y); return q + ((p(b) - p(a)) * 57.2958) / W.length; }, 0); if (ahead < 15) for (const w of W) { const fix = turnX(-(15 - ahead)); w[lo].premultiply(fix); w[ha].premultiply(fix); }
+    const most = c.elbow; if (most) for (const w of W) { const [a, b] = line(w), at = a.angleTo(b) * 57.2958, was = at * k, soft = most * 0.6, now = was > soft ? soft + (most - soft) * Math.tanh((was - soft) / (most - soft)) : was; if (at > 1) { const fix = I.clone().slerp(new THREE.Quaternion().setFromUnitVectors(b, a), 1 - now / at); w[lo].premultiply(fix); w[ha].premultiply(fix); } }
+    else if (k < 1) for (const w of W) { const [a, b] = line(w), fix = I.clone().slerp(new THREE.Quaternion().setFromUnitVectors(b, a), 1 - k); w[lo].premultiply(fix); w[ha].premultiply(fix); }
   }
   for (const w of W) for (const [j, d] of D) w[j].premultiply(d);
   return arc;

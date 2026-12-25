@@ -38,6 +38,7 @@ import { FLORA, floraMaterial } from './world/streets/flowerKit';
 import { ironPaint } from './world/streets/ironPaint';
 import { SignalHeads } from './world/SignalHeads';
 import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './engine/GameplayGlue';
+import { Ladders, type LadderMark } from './engine/Ladders';
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
@@ -553,7 +554,7 @@ async function main() {
   // never drawn here (?standin=1 shows it), except as the fallback when the characters cannot load (charactersFailed)
   let body: PlayerBody = new StandInBody(undefined, params.get('standin') === '1');
   // the weapon/aim half of the characters API (the stand-in has none of it)
-  type ArmedBody = { setHeldWeapon(id: string | null): void; setAim(on: boolean, pitch: number): void; fire(): boolean; reload(): Promise<unknown>; melee(k: 'light' | 'heavy'): Promise<unknown> };
+  type ArmedBody = { setHeldWeapon(id: string | null): void; setAim(on: boolean, pitch: number): void; fire(): boolean; reload(): Promise<unknown>; melee(k: 'light' | 'heavy'): Promise<unknown>; setClimb(p: ReturnType<Ladders['update']>): void };
   let heldWeapon: string | null = null;
   // Engine heading 0 faces -Z; the characters' rest pose faces +Z (Character.ts). The stand-in uses the engine
   // convention. Without this the lead walked and aimed facing the camera (found at the aim smoke, 2026-12-02).
@@ -835,6 +836,7 @@ async function main() {
       const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
       x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
         const onPlayer = e.target === 'player';
+        if (onPlayer && (e.heavy || e.downed || e.killed || e.damage >= 12)) ladders.knockOff(); // hit on a ladder: the hands come off
         // the lead flinches (characters 7ffa7f5): direction of travel picks front/back and the head snap
         if (onPlayer && (body as unknown as { blockImpact?: unknown }).blockImpact) applyHit(body as never, e as never);
         else if (onPlayer) (body as unknown as { hit?(r: string, o: { from?: THREE.Vector3; heavy?: boolean }): void }).hit?.(e.region, { from: e.dir ? new THREE.Vector3(...e.dir) : undefined, heavy: e.heavy });
@@ -1226,7 +1228,7 @@ async function main() {
   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    frameState: frameState.stats, builds, kept, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    frameState: frameState.stats, builds, kept, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get ladders() { return ladders; }, get ladderMarks() { return ladderDebug; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** staging for picture boards (tools/gi/board.ts): the character factory and parked cars */
     get chars() { return chars; }, createStaticCar, surfaceAt,
     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
@@ -1706,7 +1708,7 @@ async function main() {
     /** UI's world-anchored prompt (label, alt verb, worldPos), on every device */
     // the engine's own use-slot prompts (a shop's door, an elevator, a bed or a wait spot) win over gameplay's: UI draws
     // whatever this returns, so a prompt held only here never reached the screen (board 16)
-    interactable: () => (elevPrompt && !driving?.driving ? { verb: 'use', label: elevPrompt, keyAction: 'use' } : (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null) as never,
+    interactable: () => (ladders.climbing ? null : elevPrompt && !driving?.driving ? { verb: 'use', label: elevPrompt, keyAction: 'use' } : (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null) as never,
     /** UI: the screening cutscene drives the Velvet Moon's screen (setPlaying(false) for the beam off, setSource for the film) */
     interiorScreen: (interiorId: string) => interiors?.screen(interiorId) ?? null,
     /** UI 5571aab5: has a side mission been finished (the screening plays its full version when the lost husband is) */
@@ -2034,11 +2036,24 @@ async function main() {
       if (e === 'doors') { elevHum?.stop(); elevHum = a.loop?.('elevator.ride', at) ?? null; } else if (e === 'ding') { elevHum?.stop(); elevHum = null; }
     },
   });
+  // ladders (src/engine/Ladders.ts): the marks interiors give, the use button's slot, the stick's forward and back
+  const ladders = new Ladders({
+    marks: () => ladderDebug.length ? ladderDebug : interiors?.ladders() ?? [],
+    player: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }),
+    place: (x, y, z, h) => player.teleport(x, y, z, h),
+    shoulder: () => (body as { shoulderHeight?: number }).shoulderHeight ?? 1.42,
+    may: (k) => gp?.g.canMove(k) ?? { ok: true },
+    hurt: () => gp ? Math.max(0, 1 - gp.g.locomotion().speedMul) * 1.6 : 0,
+    climbed: (k, m) => { gp?.g.traversed(k, m); },
+    landed: (h) => { gp?.g.landed(h); },
+  });
+  const ladderDebug: LadderMark[] = [];
+  let ladderSpot = false;
   let meleeHeld = 0, meleeHeavyDone = false, carSyncT = 0;
   let elevFrozen = false, elevT = 0, elevHum: { stop(): void } | null = null;
   // beds and waits (gameplay request 24): an interiors bed/wait marker within reach shares the elevator's use slot
   let restSpot: RestSpot | null = null, restAtHome = false, restBusy = false;
-  const useElevOrRest = () => { elevPrompt = null; if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
+  const useElevOrRest = () => { elevPrompt = null; if (ladderSpot) { ladderSpot = false; ladders.use(); } else if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
 
@@ -2209,14 +2224,18 @@ async function main() {
       const inCar = !!driving?.driving;
       if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
-      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !ladders.climbing) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+      const wasUp = ladders.climbing;
+      if (wasUp && inCar) ladders.off();
+      if (ladders.climbing) { const P = ladders.update(frozen ? 0 : wdt, frozen ? 0 : input.move.y, input.isHeld('sprint'), !frozen && input.pressed('jump')); (body as Partial<ArmedBody>).setClimb?.(P); }
+      else if (wasUp) (body as Partial<ArmedBody>).setClimb?.(null);
       const rp = player.renderPos(physics.alpha);
       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
       guard.run('player body', () => body.update(wdt));
       // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
       let aimingNow = false;
-      if (gp && playing && !frozen && !elevFrozen && !inCar) {
+      if (gp && playing && !frozen && !elevFrozen && !inCar && !ladders.climbing) {
         // melee: a tap throws a light hit on release; holding 0.35 s throws one heavy (the finisher's slam)
         let melee: boolean | 'heavy' = false;
         // unarmed, the fire button punches as in GTA V on PC (gameplay's first-hour bot: M1's stick-up is Teddy's first fight,
@@ -2243,10 +2262,10 @@ async function main() {
       {
         const ch = body as Partial<ArmedBody>;
         if (ch.setHeldWeapon && gp && !inCar) {
-          const w = (gp.g.pc as { weapon?: string } | undefined)?.weapon ?? null;
+          const w = ladders.climbing ? null : (gp.g.pc as { weapon?: string } | undefined)?.weapon ?? null; // both hands on the rungs
           if (w !== heldWeapon) { heldWeapon = w; ch.setHeldWeapon(w && !/fists/.test(w) ? w : null); }
           ch.setAim!(aimingNow, aimingNow ? orbit.pitch : 0);
-          if (playing && !frozen && !elevFrozen) {
+          if (playing && !frozen && !elevFrozen && !ladders.climbing) {
             loadingShown = showReload(ch as never, gp.g.currentGun(), loadingShown);
           }
         }
@@ -2254,7 +2273,7 @@ async function main() {
       if (!inCar) {
         orbit.lookBehind = input.isHeld('lookBehind');
         if (input.pressed('shoulderSwap')) orbit.swapShoulder();
-        orbit.update(dt, rp, { ...player.loco(), aiming: aimingNow });
+        orbit.update(dt, rp, { ...player.loco(), aiming: aimingNow, ladder: ladders.climbing });
       }
       // the one context button: in a car → get out; next to a car → get in; else gameplay's context
       // car actions fire on the press; gameplay's context runs every frame (tap = main verb, 0.45 s hold = alternate)
@@ -2262,7 +2281,7 @@ async function main() {
         elevators.update(dt);
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
         if ((elevT -= dt) <= 0) {
-          elevT = 0.2; const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
+          elevT = 0.2; const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); elevPrompt = !inCar && !ladders.climbing ? elevators.prompt() : null; restSpot = null; ladderSpot = false;
           if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); }
             if (storyAct !== narrativeState.act) gp.g.setStory({ act: storyAct = narrativeState.act }); } // no sleeping through a job
           const ins = interiors && !inCar ? interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z) : null;
@@ -2274,12 +2293,13 @@ async function main() {
           // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
           const ctr = !elevPrompt && !inCar && !missions?.active && ins ? nearestCounter(mk as never, player.pos) : null;
           shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
+          if (!elevPrompt && !inCar && !shopSpot && !ladders.climbing && (elevPrompt = ladders.prompt())) ladderSpot = true;
           if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
           if (talkOn) { elevPrompt = null; restSpot = null; shopSpot = null; } // nothing to press while he is spoken to
         }
         if (elevPrompt) carPrompt = null;
       }
-      if (playing && !frozen && !elevFrozen) {
+      if (playing && !frozen && !elevFrozen && !ladders.climbing) {
         if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
         else if (elevPrompt && input.pressed('use')) useElevOrRest();
         else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();

@@ -145,6 +145,8 @@ const NECK_SHADE = typeof location !== 'undefined' && location.search.includes('
 const hemOf = (P: Float32Array) => { let y = Infinity; for (let i = 1; i < P.length; i += 3) if (P[i] < y) y = P[i]; return y; };
 const NO_FACE = typeof location !== 'undefined' && location.search.includes('noface'), FACE_HAIR = /^groomFace$|brow|beard|moust|shell/i;
 const UNDER_HEAD = new Set(['lead_teddy_ict_a']);
+/** the fastest a knee bends with the foot in the air (rad a second), about twice what people's do */
+const KNEE_FAST = 14;
 export class Character {
   readonly object = new THREE.Group();
   desc: CharacterDesc;
@@ -917,6 +919,7 @@ export class Character {
   /** the shoulders over the soles (m): LadderClimb takes it to choose which rungs are in reach */
   get shoulderHeight() { const J = this.asm.joints, i = JI.upperarm_l * 3 + 1; return J[i]; }
   private climb: ClimbPose | null = null; private climbing = false;
+  private kneeWas = { l: new THREE.Quaternion(), r: new THREE.Quaternion() };
   private climbLimbs() {
     const C = this.climb!, on = 1 - C.free, J = this.asm.joints, yaw = _cq.setFromAxisAngle(_v.set(0, 1, 0), this.yaw), fwd = _cf.set(0, 0, 1).applyQuaternion(yaw), left = _cl.set(1, 0, 0).applyQuaternion(yaw);
     const turn = (j: number, ax: THREE.Vector3, a: number) => rotateWorld(this.bones[j], _cq2.setFromAxisAngle(ax, a * on));
@@ -1342,7 +1345,7 @@ export class Character {
         // stance crossed the stepping foot over the planted one on a 180° turn
         const fx = S.from.x - root.x, fz = S.from.z - root.z, r0 = Math.sqrt(fx * fx + fz * fz), r1 = Math.sqrt((lx - root.x) ** 2 + (lz - root.z) ** 2);
         const a0 = Math.atan2(fx, fz), a = a0 + wrapA(Math.atan2(lx - root.x, lz - root.z) - a0) * e, r = r0 + (r1 - r0) * e;
-        tp.set(root.x + Math.sin(a) * r, desired + Math.sin(Math.PI * S.t) * Math.min(0.07, 0.03 + 0.25 * Math.sqrt((lx - S.from.x) ** 2 + (lz - S.from.z) ** 2)), root.z + Math.cos(a) * r);
+        tp.set(root.x + Math.sin(a) * r, desired + Math.sin(Math.PI * S.t) * Math.min(0.055, 0.02 + 0.15 * Math.sqrt((lx - S.from.x) ** 2 + (lz - S.from.z) ** 2)), root.z + Math.cos(a) * r);
         yawT = S.fromYaw + wrapA(fy + ahead - S.fromYaw) * e; lock.sx = tp.x; lock.sz = tp.z; lock.sy = tp.y - desired;
         if (S.t >= 1) {
           lock.pos.set(tp.x, desired, tp.z); lock.yaw = yawT; lock.step = null; this.sinceStep = 0;
@@ -1423,6 +1426,12 @@ export class Character {
       if (OLD_ALIGN) alignToNormal(foot, t.n, 0.8); else setFootWorld(foot, t.q, t.n, 0.8);
       if (t.yaw !== null) yawFootTo(foot, this.bones[JI[`ball_${side}`]], t.yaw);
       { foot.updateMatrixWorld(true); const f = worldPos(foot, _v), b = worldPos(this.bones[JI[`ball_${side}`]], _v2); this.footLock[side].len = Math.sqrt((b.x - f.x) ** 2 + (b.z - f.z) ** 2); }
+    }
+    // a leg let go of nearly straight: a centimeter less reach bent its knee 9 degrees in one frame
+    for (const side of ['l', 'r'] as const) {
+      const calf = this.bones[JI[`calf_${side}`]], was = this.kneeWas[side], turn = calf.quaternion.angleTo(was), most = KNEE_FAST * dt;
+      if (this.footLock[side].w < 0.6 && turn > most && turn < 0.8 && this.loco.grounded && this.animator.walksCaptured) { calf.quaternion.copy(_cq.copy(was).slerp(calf.quaternion, most / turn)); calf.updateMatrixWorld(true); }
+      was.copy(calf.quaternion);
     }
   }
 
