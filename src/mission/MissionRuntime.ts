@@ -578,6 +578,15 @@ export class MissionRuntime {
     }
   }
 
+  /** Where the story goes on: every main job that can be begun now, for the map. Who waits in a room is marked at its street door, not at the corner the house's
+   *  address names (M11: Rita is in her bar, and the corner thirty metres off was empty). */
+  startMarkers(): { id: string; title: string; x: number; z: number; lead?: string }[] {
+    const out: { id: string; title: string; x: number; z: number; lead?: string }[] = []; if (this.active && isMain(this.active.def)) return out;
+    for (const m of this.missions.values()) { if (!isMain(m) || m.start.type === 'phone' || this.status(m.id) !== 'available') continue; const at = this.startAt(m); if (at) out.push({ id: m.id, title: m.title, x: at.x, z: at.z, ...(m.playAs ? { lead: m.playAs } : {}) }); }
+    return out;
+  }
+  private startAt(m: MissionDef) { const room = this.giverRoom(m); return (room ? this.where(room) : null) ?? this.where(m.start.at ?? m.start.marker); }
+
   /** Givers to show and talk to (gameplay.bindTalk). */
   nearestTalkable(x: number, z: number, r: number) {
     let best: { id: string; name: string; x: number; z: number } | null = null, bd = r; const y = this.host.player().y, street = this.host.streetY?.();
@@ -654,6 +663,7 @@ export class MissionRuntime {
         if (d < 150 && !giver && !taken && this.host.placeGiver && who) { 
           // two people with something to offer at one door stand side by side, not in each other
           let x = at.x, z = at.z; if (!room) while ([...this.givers.values()].some((g) => Math.hypot(g.x - x, g.z - z) < 2)) { x += 1.6; z += 1.6; }
+          { const door = room ? this.where(room) : null; if (door) { x = door.x; z = door.z; } }
           const h = this.host.placeGiver(who, x, z, room, this.giverPlace(m, who, room)); this.givers.set(m.id, { remove: h, x, z, who, at: h.at });
         }
         else if (d > 220 && giver) { giver.remove(); this.givers.delete(m.id); }
