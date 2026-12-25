@@ -1,5 +1,5 @@
 /**
- * The look as one switch (HDR audit, 2026-12-23). 'hdr' is the default since 2026-12-25, but for Low (lookName.ts); 'film', the 1974
+ * The look as one switch (HDR audit, 2026-12-23). 'hdr' is the default since 2026-12-25 (lookName.ts); 'film', the 1974
  * look the game shipped with, is there with ?look=film. 'hdr' takes out everything that imitates film stock or pre-compensates for it:
  *   - PostFX grade (split tone, rose mids, lifted warm black, cream roll-off), grain, vignette, red halation;
  *   - ACES filmic, which shifts hue and clips yellow in bright skies -> AgX with a little contrast and saturation ('hdr') or Khronos Neutral ('hdr-neutral');
