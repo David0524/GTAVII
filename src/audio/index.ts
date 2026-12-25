@@ -223,7 +223,13 @@ export class AudioSystem {
    * New Game's black card is up (true) or its picture is ready (false). While it is up nothing depends on the page's thread: the beds run on, and
    * ninety seconds of a street are already on the audio clock (world/card.ts). May be called before load(): it begins when the sounds are there.
    */
-  card(on: boolean) { this.cardWanted = on; if (on && this.loaded && this.runtime.running && !this.cardSound) this.cardSwitch(this.vm.listener); }
+  card(on: boolean) {
+    this.cardWanted = on; if (on && this.loaded && !this.cardOwn && this.runtime.running && !this.cardSound) { this.cardSwitch(this.vm.listener); return; }
+    // Not loaded (a slow machine, a quick player): the card brings its own street, as soon as there is a mixer to play it through.
+    if (!this.loaded || this.cardOwn) void this.ready.then(() => { if (this.cardWanted && !this.cardSound) { this.guardWas = this.mixer.stallGuard; this.mixer.setStallGuard(false); this.cardSound = new CardSound(this.env, this.mixer.busIn.ambience, true); void this.cardSound.start(1974); } else if (!this.cardWanted && this.cardSound && !this.loaded) this.cardEnd(); });
+  }
+  /** Tests: the card's own street even though everything is loaded. */ cardOwn = false;
+  private cardEnd() { this.cardSound!.stop(); this.cardSound = null; this.mixer.setStallGuard(this.guardWas); }
   private cardWanted = false; private cardSound: CardSound | null = null; private guardWas = true;
   private cardSwitch(listener: Listener) {
     const ctx = this.runtime.ctx, m = this.mixer;
@@ -232,7 +238,7 @@ export class AudioSystem {
       this.guardWas = m.stallGuard; this.cardWanted = false; for (let i = 0; i < 12; i++) { this.update(0.1, at); if (!i) this.vm.prewarm(at); } this.cardWanted = true; // a second of the street's own logic there sets the beds
       m.setStallGuard(false); this.vm.stopWhere((n) => !/^(bed\.|traffic\.sector)/.test(n)); this.vm.update(at, 0.016); /* a stopped voice only ends in the manager's own pass, and there is no other one until the picture is ready */ tickDrifts(ctx, CARD_S + 30); m.fadeMaster(0, 1, FADE_IN);
       this.cardSound = new CardSound(this.env, m.busIn.ambience); void this.cardSound.start(1974);
-    } else { this.cardSound!.stop(); this.cardSound = null; m.setStallGuard(this.guardWas); }
+    } else this.cardEnd();
   }
 
   unlock(): Promise<void> { return this.runtime.unlock(); }
@@ -284,7 +290,7 @@ export class AudioSystem {
     // Nothing schedules while the context is not running (backgrounded, interrupted, locked).
     env.live = this.runtime.running;
     if (!env.live) return;
-    if (this.cardWanted !== !!this.cardSound) this.cardSwitch(listener); if (this.cardSound) { tickDrifts(env.ctx, CARD_S + 30); this.cardSound.top(); return; } // the audio clock has it all, 95 s ahead or more; a page that gets a turn puts it back up to that
+    if (this.cardWanted !== !!this.cardSound && !(this.cardOwn && this.cardWanted)) this.cardSwitch(listener); if (this.cardSound) { tickDrifts(env.ctx, CARD_S + 30); this.cardSound.top(); return; } // the audio clock has it all, 95 s ahead or more; a page that gets a turn puts it back up to that
     dt = Math.min(dt, 0.1); this.mixer.heartbeat();
     runAudioTimers(this.runtime.ctx); runAudioSleepers(this.runtime.ctx);
     this.vm.listener = listener;

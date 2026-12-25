@@ -143,6 +143,11 @@ export class AssetBank {
     this.enforceBudget(group);
   }
 
+  /** These before anything still waiting (New Game's card can't wait for the guns). */
+  first(families: string[]): Promise<void> {
+    return Promise.all(families.map((f) => { if (this.entries.has(f)) return; const p = this.loading.get(f); if (p) return p; const np = this.loadFamilyNow(f, 'boot').finally(() => this.loading.delete(f)); this.loading.set(f, np); return np; })).then(() => undefined);
+  }
+
   /** Make sure every family in a group is resident (idempotent, concurrent-safe). */
   loadGroup(group: string): Promise<void> {
     const fams = GROUPS[group] ?? [];
