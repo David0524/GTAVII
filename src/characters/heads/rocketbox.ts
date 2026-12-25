@@ -605,6 +605,8 @@ export interface HeadMeshOpts {
   noCards?: boolean;
   /** grown hair (hair/index.ts): the close crop painted into a generated head's skin map (ict_tex.py hairM) goes back to bare skin */
   bareScalp?: boolean;
+  /** the jaw's shade on the neck: height of the jaw's underside, the neck's middle and the eyes in depth, how strong (jawShade) */
+  jaw?: [number, number, number, number];
   /** a passer-by's thinned-out cut: the scalp under it takes this hair colour (linear), so partings read as roots, not as bald strips */
   roots?: number[];
   /** the innermost garment surface round the neck (garmentNeckSampler): the head's neck is tucked inside a collar */
@@ -877,7 +879,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   const bare = !!((o.bareScalp || o.roots) && h.hair && (h.meta as { packed?: boolean }).packed);
   // the painted area is the baked hair weight; two rings wider, so its hard edge is covered too
   if (bare) { let w = Float32Array.from(h.hair!, (x) => (x > 0 ? 1 : 0)); for (let it = 0; it < (o.roots ? 0 : 2); it++) { const q = Float32Array.from(w); for (let i = 0; i < h.meta.skinIdx; i += 3) { const k = Math.max(w[h.idx[i]], w[h.idx[i + 1]], w[h.idx[i + 2]]); for (let e = 0; e < 3; e++) q[h.idx[i + e]] = Math.max(q[h.idx[i + e]], k); } w = q; if (it === 0) yield; } geo.setAttribute('hbare', new THREE.BufferAttribute(w, 1)); }
-  const m = new THREE.SkinnedMesh(geo, headMaterial(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null, bare, o.roots));
+  const m = new THREE.SkinnedMesh(geo, headMaterial(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null, bare, o.roots, o.jaw));
   m.bind(skeleton, bindMatrix);
   if (typeof location !== 'undefined' && location.search.includes('nohead')) m.visible = false; // debug: our neck alone
   m.frustumCulled = false; m.castShadow = !(typeof location !== 'undefined' && location.search.includes('hshadow0'));
@@ -931,6 +933,11 @@ export function updateEyeLight(scene: THREE.Object3D, frame: number) {
 const SCLERA_MAX = 0.34;
 
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
+const sm01 = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** how much light a jaw leaves on the neck under it (1 = all): most just below it, in front, gone a hand's breadth lower. The neck stood as bright
+ *  as the chin, which no neck does; measured openness covers the head alone (Nick, board 1). ?nojaw */
+export const NO_JAW = typeof location !== 'undefined' && location.search.includes('nojaw');
+export function jawShade(j: readonly number[], y: number, z: number): number { const d = j[0] - y; return 1 - j[3] * sm01(-0.012, 0.006, d) * Math.exp(-Math.max(0, d - 0.012) / 0.05) * (0.45 + 0.55 * sm01(-0.03, 0.03, z - j[1])) * (1 - sm01(-0.045, -0.02, z - j[2])); }
 const CARVED = typeof location !== 'undefined' && location.search.includes('carved');
 /** every material's node that shows a head's colour map, so the map can be changed under a face on screen */
 const colourNodes = new WeakMap<HeadAsset, WeakRef<object>[]>();
@@ -939,7 +946,7 @@ export function setHeadColour(h: HeadAsset, t: THREE.Texture) {
   if (h.color === t) return; const old = h.color; h.color = t; const l = (colourNodes.get(h) ?? []).filter((r) => r.deref()); for (const r of l) (r.deref() as { value: THREE.Texture }).value = t; colourNodes.set(h, l);
   requestAnimationFrame(() => requestAnimationFrame(() => old.dispose())); // (a frame may be on its way with the old one)
 }
-function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [number, number, number] | null, bare = false, roots?: number[]) {
+function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [number, number, number] | null, bare = false, roots?: number[], jaw?: [number, number, number, number]) {
   const m = new SkinNodeMaterial({ side: typeof location !== 'undefined' && location.search.includes('rbfront') ? THREE.FrontSide : THREE.DoubleSide, roughness: 0.5 });
   // ICT heads pack roughness (r), cavity (g) and skin weight (b) into the card texture's RGB on
   // the non-card texels (stored sRGB-encoded so the sampled linear value is the datum)
@@ -989,8 +996,10 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // and the relief already shade a fold, and it carved Nick's mouth and eyes (look critic, 25 December). There only what is truly closed
   // (nostrils, inner corners, the ear) keeps it. ?carved: as before
   const deepC: any = CARVED ? cavity : mix(cavity, float(1), smoothstep(0.28, 0.72, cavity).mul(0.8));
-  if (packed && !CARVED) (m as any).aoNode = isCard.select(float(1), mix(cavity.div(deepC.max(0.05)), float(1), fadeW));
-  m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(deepC), hairC, hairM), seamC, fadeW));
+  if (packed && !CARVED) (m as any).aoNode = isCard.select(float(1), mix(cavity.div(deepC.max(0.05)).pow(1.35), float(1), fadeW));
+  // (the head's own strip of neck: the same shade as on the body's, jawShade)
+  const jU: any = uniform(new THREE.Vector4(...(jaw ?? [0, 0, 0, 0]))), pg: any = positionGeometry, jd: any = jU.x.sub(pg.y), jawN: any = jaw ? float(1).sub(jU.w.mul(smoothstep(-0.012, 0.006, jd)).mul(jd.sub(0.012).max(0).div(-0.05).exp()).mul(smoothstep(-0.03, 0.03, pg.z.sub(jU.y)).mul(0.55).add(0.45)).mul(float(1).sub(smoothstep(-0.045, -0.02, pg.z.sub(jU.z))))) : float(1);
+  m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(deepC), hairC, hairM), seamC, fadeW).mul(jawN));
   // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
   if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
   // ?neckdbg: the head's mesh in red, fading to blue with its edge dissolve (hedge): which draw a neck fragment belongs to

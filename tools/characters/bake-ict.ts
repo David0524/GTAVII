@@ -54,7 +54,7 @@ const P = Float32Array.from(neutral);
 //   fold: skin drawn over the inner corner (epicanthic fold)
 //   bridge: the nasal bridge and radix set back; midface: nose and the centre of the face flatter; cheek: zygomas wider
 if (spec.sculpt) {
-  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number; broken?: number; neck?: number; old?: number };
+  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number; broken?: number; neck?: number; old?: number; asym?: number };
   const ctr = (a: number, b: number) => { const c = [0, 0, 0]; for (let k = a; k < b; k++) for (let i = 0; i < 3; i++) c[i] += P[k * 3 + i] / (b - a); return c; };
   const EL = ctr(parts.eyeL[0], parts.irisL[0]), ER = ctr(parts.eyeR[0], parts.irisR[0]);
   const mx = (EL[0] + ER[0]) / 2, ey = (EL[1] + ER[1]) / 2, ez = (EL[2] + ER[2]) / 2;
@@ -116,6 +116,15 @@ if (spec.sculpt) {
         const lip = g(m, 0.02) * fr; dz -= o * 0.0016 * lip * g(Y + 0.071, 0.009); dyy += o * 0.0011 * lip * (g(Y + 0.076, 0.0045) - g(Y + 0.0665, 0.0045));
         dyy -= o * 0.0018 * g(m, 0.012) * g(Y + 0.046, 0.009) * fr;
         if (Y < -0.112) dz += o * 0.0022 * g(m - 0.015, 0.0045) * Math.min(1, (-0.112 - Y) / 0.012) * (z > ez - 0.075 ? 1 : 0);
+      }
+      // no face has two like halves: the jaw a little to one side, one brow and one mouth corner lower, one cheek and one nostril fuller, the
+      // nose a touch askew (each up to about 1.5 mm at asym 1, the sides by the person's seed)
+      if (sc.asym) {
+        const a = sc.asym, S = (spec.seed ?? 7) % 97, k = (i: number) => Math.sin(S * 12.9898 + i * 78.233) , fr = z > ez ? 1 : 0, sx = Math.sign(x - mx), Y = y - ey, one = (i: number, w: number) => (sx === Math.sign(k(i)) ? 1 : 0) * w * (0.55 + 0.45 * Math.abs(k(i + 40)));
+        const low = Math.min(1, Math.max(0, (-0.045 - Y) / 0.05)) * (z > ez - 0.06 ? 1 : 0) * Math.min(1, Math.max(0, (Y + 0.135) / 0.015)); dx += a * 0.0017 * Math.sign(k(1)) * low * low;
+        dyy -= a * one(2, 0.0017) * g(m - 0.032, 0.02) * g(Y - 0.02, 0.011) * fr; dyy -= a * one(3, 0.0015) * g(m - 0.026, 0.012) * g(Y + 0.072, 0.012) * fr;
+        dz += a * one(4, 0.0018) * g(m - 0.045, 0.018) * g(Y + 0.045, 0.022) * fr; dx += a * one(5, 0.0009) * sx * g(m - 0.016, 0.006) * g(Y + 0.043, 0.007) * fr;
+        dx += a * 0.0013 * Math.sign(k(6)) * g(m, 0.012) * g(Y + 0.032, 0.018) * fr; dyy += a * one(7, 0.0016) * g(m - 0.075, 0.012) * g(Y + 0.02, 0.03);
       }
       if (sc.jaw) { const m2 = Math.abs(x - mx); const wj = g(y - (ey - 0.095), 0.01) * g(m2 - 0.045, 0.02) * (z > ez - 0.04 ? 1 : 0); dx += 0.002 * sc.jaw * wj * Math.sign(x - mx); dyy -= 0.0015 * sc.jaw * wj; }
     }
