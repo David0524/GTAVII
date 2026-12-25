@@ -715,14 +715,17 @@ export class Animator {
    * rises, the trunk leans back against it, the other knee gives; one foot stands a little ahead and turned out. The feet stay where
    * they are when the weight changes legs, every 11 to 20 seconds. ?oldrest
    */
+  private footOff = new Float32Array(6);
   private restOnLeg(out: Pose, w: number) {
     if (OLD_REST) return;
     const r = this.p.rest, seed = r?.seed ?? 3, side = seed & 1 ? 1 : -1, lead = seed & 2 ? 1 : -1, amt = (0.75 + 0.25 * ((seed >> 2) & 3) / 3) * w;
-    let W = side;
-    if (r?.shift) { const T = 11 + ((seed >> 4) % 10), u = this.time / T + ((seed >> 8) % 7) / 7, k = Math.floor(u), f = (u - k) * T, now = (k & 1 ? -1 : 1) * side; W = -now + 2 * now * sm(0, 1.5, f); }
+    let W = side; const off = this.footOff; off.fill(0);
+    if (r?.shift) { const T = 11 + ((seed >> 4) % 10), u = this.time / T + ((seed >> 8) % 7) / 7, k = Math.floor(u), f = (u - k) * T, now = (k & 1 ? -1 : 1) * side; W = -now + 2 * now * sm(0, 1.5, f);
+      // once the weight is off a leg its foot finds itself another place now and then: the last time that leg was let go says where (a few centimeters, a few degrees; Character's stepper lifts it there)
+      if (this.stands) for (const s of [1, -1]) { let q = f > 1.7 ? k : k - 1; if (((q & 1 ? -1 : 1) * side) === s) q--; const a = trait(this.p, 700 + q * 5), b = trait(this.p, 701 + q * 5), o = s > 0 ? 0 : 3; if (trait(this.p, 702 + q * 5) < 0.6) { off[o] = (a - 0.5) * 0.14 * w; off[o + 1] = (b - 0.35) * 0.05 * w; off[o + 2] = (trait(this.p, 703 + q * 5) - 0.4) * 0.3 * w; } } }
     this.fkLegs(out); const sp = this.restPelvis[1] / 0.93, foot: number[][] = [];
-    for (const s of [1, -1]) { const f = s > 0 ? JI.foot_l : JI.foot_r; foot.push([FP[f * 3] + s * 0.017 * this.standN * w, FP[f * 3 + 1], FP[f * 3 + 2] + (s === lead ? 0.055 : -0.05) * amt * sp, FQ[f * 4], FQ[f * 4 + 1], FQ[f * 4 + 2], FQ[f * 4 + 3], s * (s === lead ? 0.12 : 0.04) * amt]); }
-    const roll = 0.1 * W * amt; out.pelvis[0] += 0.05 * W * amt * sp; out.pelvis[1] -= 0.013 * amt * sp;
+    for (const s of [1, -1]) { const f = s > 0 ? JI.foot_l : JI.foot_r; foot.push([FP[f * 3] + s * (0.017 * this.standN * w + off[s > 0 ? 1 : 4]), FP[f * 3 + 1], FP[f * 3 + 2] + (s === lead ? 0.055 : -0.05) * amt * sp + off[s > 0 ? 0 : 3], FQ[f * 4], FQ[f * 4 + 1], FQ[f * 4 + 2], FQ[f * 4 + 3], s * ((s === lead ? 0.12 : 0.04) * amt + off[s > 0 ? 2 : 5])]); }
+    const roll = 0.1 * W * amt; out.pelvis[0] += 0.05 * W * amt * sp; out.pelvis[2] += (off[0] + off[3]) * 0.5; /* (over where the feet are now) */ out.pelvis[1] -= 0.013 * amt * sp;
     rotLocal(out, JI.pelvis, 0, 0.05 * lead * -amt, roll); rotLocal(out, JI.spine_01, 0, 0, -roll * 0.6); rotLocal(out, JI.spine_02, 0, 0.03 * lead * amt, -roll * 0.45); rotLocal(out, JI.spine_03, 0, 0.02 * lead * amt, -roll * 0.3); rotLocal(out, JI.neck_01, 0, 0, roll * 0.3);
     rotLocal(out, JI.upperarm_l, 0.05 * lead * amt, 0, 0); rotLocal(out, JI.upperarm_r, -0.05 * lead * amt, 0, 0); // (the arms not in one line either)
     for (const [i, s] of [1, -1].entries()) {
@@ -876,7 +879,7 @@ export class Animator {
    * moves at exactly the ground's speed and the knees keep their own bend. The hips come down where a longer step needs it.
    */
   private stepOut(p: Pose, k: number, ci: number) {
-    const lift = ci === this.run ? Math.min(1, Math.pow(k, 1.6)) : Math.sqrt(k), m = this.lib.mean(ci), ka = Math.min(1.35, Math.max(0.5, k)) * this.armSwing;
+    const lift = ci === this.run ? Math.min(1, Math.pow(k, 1.6)) : Math.sqrt(k), m = this.lib.mean(ci), ka = Math.min(1.35, Math.max(0.5, k)) * this.armSwing * (1 + 0.1 * Math.sin(this.time * 0.61 + this.p.age) + 0.07 * Math.sin(this.time * 0.23 + this.p.stride * 40)); // (nobody swings two strides alike)
     for (let i = 0; i < WARP_ARMS.length; i++) extrapolate(m.q, p.q, WARP_ARMS[i], ka);
     if (!this.restJoints || Math.abs(k - 1) < 0.01) return;
     this.fkLegs(p); const z0 = this.restPelvis[2]; let drop = 0, rise = 1;
