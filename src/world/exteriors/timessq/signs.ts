@@ -10,7 +10,7 @@ import { begin, paint, rnd } from '../herald/mercys';
 import { flat, lamp, oval, turn } from '../midtown42/boards';
 import { frame, word } from '../midtown42/giants';
 import { strokeWidth } from '../herald/strokes';
-import { bulbWord, ink, neon, wear, type FaceName } from '../midtown42/lettering';
+import { bulbWord, faceWidth, ink, neon, wear, type FaceName } from '../midtown42/lettering';
 import { board as plate } from '../midtown42/shadows';
 import { bulbs, glow, marquee, say, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
 
@@ -78,7 +78,7 @@ const champagne: Draw = (k, L, lod) => {
   lattice(k, 0, L, 15.5, 36, -0.4, lod); tubes(k, 'Gold', L * 0.42, 30, 4.4, L * 0.8, ROSE, lod); tubes(k, 'Squeal', L * 0.52, 25.2, 4.4, L * 0.95, ROSE, lod);
   k.uvMap = () => [0, 0]; const n = lod === 2 ? 10 : 22; flat(k, L * 0.2, 21.2, oval(0, 0, 1.9, 1.5, n).filter(([, v]) => v <= 0.3), 0.3, [1.0, 0.72, 0.3]); flat(k, L * 0.2, 18, [[-0.12, 0], [0.12, 0], [0.12, 2], [-0.12, 2]], 0.3, WHITE); flat(k, L * 0.72, 21, [[-3, -0.9], [0.8, -0.9], [1.2, -0.5], [3, -0.35], [3, 0.35], [1.2, 0.5], [0.8, 0.9], [-3, 0.9]], 0.3, [0.05, 0.22, 0.09]); flat(k, L * 0.72, 21, [[-1.8, -0.8], [0.2, -0.8], [0.2, 0.8], [-1.8, 0.8]], 0.32, [0.7, 0.6, 0.35]); k.uvMap = null; bulbWord(k, 'ALMOST FRENCH', L / 2, 16.4, 0.3, 1.1, L - 1, [1.3, 0.7, 0.6], lod);
 };
-/** the watchmaker's lamp field, white rim, a clock eleven minutes slow */
+/** the watchmaker's lamp field, white rim, a clock */
 const clock: Draw = (k, L, lod) => { field(k, 0.1, L - 0.1, 7.2, 19.5, 0.5, [0.012, 0.013, 0.015], 0.05); rim(k, 0, L, 7.1, 19.6, 0.5, 0.42, WHITE); bulbWord(k, '8:19', L / 2, 10.9, 0.7, 1.7, L - 1.8, [1.5, 0.62, 0.3], lod); tubes(k, 'TARDEX', L / 2, 8.9, 1.35, L - 1.8, [1.05, 0.95, 0.75], lod, 'deco', 0.7); if (lod < 2) line(k, 'LATE, BUT EXACTLY', L / 2, 7.9, 0.6, L - 1.8, 'gothic', CREAM, lod, 0.7); };
 /** 1515 Broadway's roof: capitals 6 m high */
 const grudges: Draw = (k, L, lod) => { lattice(k, 2, L - 2, 205, 206.4, 0, lod); word(k, "GRUDGE'S", L / 2, 206.4, 6.1, L - 5, [0.7, 0.68, 0.62], [1.3, 1.22, 1.05], 0.24, lod); glow(k, [L / 2, 209.4, 0.2], [L / 2 - 2, 0, 0], [0, 3, 0], [0, 0, 1], [1.2, 1.1, 0.95], 1); };
@@ -95,20 +95,24 @@ const palace: Draw = (k, L, lod, t) => { marquee(k, { s0: 0.6, s1: L - 0.6, out:
 /** Howard Yawnson's at the corner of W 46th: tomato and cream */
 const yawnson: Draw = (k, L, lod) => { const a = L - 21, b = L - 0.4; field(k, a, b, 5.4, 9, 0.6, CREAM, 0.8); rim(k, a, b, 5.4, 9, 0.5, 0.18, RED); line(k, "HOWARD YAWNSON'S", (a + b) / 2, 6.9, 1.5, b - a - 1.4, 'chrome', [0.55, 0.06, 0.03], lod, 0.7); line(k, 'ONE FLAVOR, MANY COLORS', (a + b) / 2, 5.8, 0.7, b - a - 3, 'gothic', [0.55, 0.06, 0.03], lod, 0.7); };
 
-/** 1514-1530 Broadway after two color photographs of 1974 and 1975 from W 44th Street (vintag.es, 'Times Square, 1974' and '1975'): the store's name again and
- *  again in red tubes on the tan wall, the Criterion's marquee under it toward W 45th, a band of running lamps along the top, on the roof a gin bottle
+/** 1514-1530 Broadway after two color photographs of 1974 and 1975 from W 44th Street (vintag.es, 'Times Square, 1974' and '1975') and research 1's of spring 1975
+ *  (997.json): the store's name again and again in red tubes on the brown wall, a clock inside its O at the north end, the Criterion's marquee under it toward W 45th, a band of running white lamps along the top, on the roof a gin bottle
  *  pouring into a glass and a smoker as high as six storeys. */
 const criterion: Draw = (k, _L, lod, t) => marquee(k, { s0: 9.5, s1: 22.5, out: 4.6, nose: 13, y: 3.9, board: 3, lines: ['WILLA STORM COLLECTS', 'THE BLOCK CALLED. SHE PICKED UP.'], name: 'CRITERION', tube: TUBE.gold, enamel: [0.42, 0.41, 0.38], trim: [0.3, 0.3, 0.29], bright: 2 }, lod, t);
+const LAMP: V3 = [1.4, 1.22, 0.95];
 const store: Draw = (k, L, lod) => {
-  tubes(k, "BLAND'S", 28.5, 9.9, 3, 14, TUBE.red, lod, 'gothic', 0.3, 3); tubes(k, 'Two pairs of pants', 28.5, 7.1, 2, 15.5, TUBE.red, lod, 'script', 0.3);
-  const a = 38.2, b = 45.4, c = (a + b) / 2; field(k, a, b, 6.4, 13.6, 0.35, [0.14, 0.012, 0.012], 0.4); rim(k, a, b, 6.4, 13.6, 0.3, 0.14, [0.3, 0.3, 0.28]); tubes(k, 'ONE', c, 11, 1.9, 5.6, [1.2, 1.12, 1], lod, 'gothic', 0.45); tubes(k, 'regret', c, 8.6, 2, 6, [1.2, 1.12, 1], lod, 'script', 0.45); tubes(k, 'AT BLAND\'S', c, 7, 1.1, 6.2, TUBE.red, lod, 'gothic', 0.45);
-  bulbWord(k, "TWO PAIRS OF PANTS  -  ONE REGRET  -  TWO PAIRS OF PANTS", L / 2, 15.3, 0.42, 1.7, L - 2, [1.45, 0.95, 0.45], lod); glow(k, [L / 2, 16.1, 0.5], [L / 2 - 1, 0, 0], [0, 0.8, 0], [0, 0, 1], [1.45, 0.95, 0.45], 0.45);
+  const N = 'BLAND CLOTHES', h = 3, w = (q: string) => faceWidth('gothic', q, h), z = Math.min(1.12, 18 / w(N)), q = Math.max(z, 0.62), x = 9.8 + (w('BLAND CL') + w('O') / 2 - w(N) / 2) * z, y = 9.9 + h / 2, u = (z / q) * 1.05; tubes(k, N, 9.8, 9.9, h, 18, TUBE.red, lod, 'gothic', 0.3);
+  // the clock in the O: twelve past four, whatever the hour
+  if (lod < 2) { const F = (p: P2[], c: V3, e: number) => { k.uvMap = () => [0, 0]; flat(k, x, y, p.map(([a, b]): P2 => [a * u, b * u]), 0.34 + e * 0.015, c); k.uvMap = null; }; F(oval(0, 0, 0.62, 0.62, 20), [0.95, 0.92, 0.8], 0); for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, c = Math.cos(a), q = Math.sin(a); F([[c * 0.46 - q * 0.02, q * 0.46 + c * 0.02], [c * 0.46 + q * 0.02, q * 0.46 - c * 0.02], [c * 0.57 + q * 0.02, q * 0.57 - c * 0.02], [c * 0.57 - q * 0.02, q * 0.57 + c * 0.02]], BLACK, 1); } F(turn([[-0.035, -0.08], [0.035, -0.08], [0.03, 0.5], [-0.03, 0.5]], 0, 0, -1.26), BLACK, 2); F(turn([[-0.045, -0.06], [0.045, -0.06], [0.04, 0.33], [-0.04, 0.33]], 0, 0, -2.2), BLACK, 2); }
+  tubes(k, "BLAND'S", 28.5, 9.9, 3, 14, TUBE.red, lod, 'gothic', 0.3, 3); tubes(k, 'Two pairs of pants', 28.5, 7.1, 2, 15.5, [1.2, 1.12, 1], lod, 'script', 0.3);
+  const a = 38.2, b = 45.4, c = (a + b) / 2; field(k, a, b, 6.4, 13.6, 0.35, [0.012, 0.016, 0.03], 0.1); rim(k, a, b, 6.4, 13.6, 0.3, 0.14, [0.3, 0.3, 0.28]); rim(k, a + 0.3, b - 0.3, 6.7, 13.3, 0.32, 0.07, [0.04, 0.03, 0.3]); k.uvMap = () => [0, 0]; paint([0.12, 0.3, 1.5], 1); for (const [p, q, u, v] of [[a + 0.3, b - 0.3, 6.7, 6.77], [a + 0.3, b - 0.3, 13.23, 13.3], [a + 0.3, a + 0.37, 6.7, 13.3], [b - 0.37, b - 0.3, 6.7, 13.3]]) k.wall(G, p, q, u, v, 0.53); k.uvMap = null; glow(k, [c, 10, 0.5], [3.3, 0, 0], [0, 3.3, 0], [0, 0, 1], [0.12, 0.3, 1.5], 0.08); tubes(k, 'ONE', c, 11, 1.9, 5.6, [1.2, 1.12, 1], lod, 'gothic', 0.45); tubes(k, 'regret', c, 8.6, 2, 6, [1.2, 1.12, 1], lod, 'script', 0.45); tubes(k, 'AT BLAND\'S', c, 7, 1.1, 6.2, TUBE.red, lod, 'gothic', 0.45);
+  bulbWord(k, "TWO PAIRS OF PANTS  -  ONE REGRET  -  TWO PAIRS OF PANTS", L / 2, 15.3, 0.42, 1.7, L - 2, LAMP, lod, [0, 1001]); glow(k, [L / 2, 16.1, 0.5], [L / 2 - 1, 0, 0], [0, 0.8, 0], [0, 0, 1], LAMP, 0.45);
 };
 /** the cut corner at W 44th: the name, and a lit box over it */
 const corner: Draw = (k, L, lod) => { tubes(k, 'BLAND', L / 2, 9.9, 3, L - 2, TUBE.red, lod, 'gothic', 0.3); tubes(k, 'CLOTHES', L / 2, 7.3, 1.8, L - 2.4, TUBE.red, lod, 'gothic', 0.3, 5); field(k, 1, L - 1, 14.9, 18.2, 0.45, [0.72, 0.8, 0.72], 0.9); rim(k, 1, L - 1, 14.9, 18.2, 0.4, 0.15, IRON); line(k, 'GRAND FINALE RADIO', L / 2, 16.4, 1.2, L - 3, 'gothic', BLACK, lod, 0.55); line(k, 'FINAL WEEK · 11TH YEAR', L / 2, 15.4, 0.65, L - 3.4, 'gothic', BLACK, lod, 0.55); };
 /** the gin: a bottle of polished sheet metal tipped over its glass, nine storeys over the sidewalk */
 const gin: Draw = (k, _L, lod) => {
-  lattice(k, 1, 25, 18.7, 27, -0.8, lod); lattice(k, 6, 24, 27, 41, -1.4, lod); field(k, 0.8, 18.5, 20, 26.6, 0.2, [0.62, 0.55, 0.42], 0.6); rim(k, 0.8, 18.5, 20, 26.6, 0.15, 0.2, IRON); tubes(k, 'BEEFWAITER', 9.2, 22.6, 3, 16.4, [1.4, 0.18, 0.08], lod, 'slab', 0.35); line(k, 'DRY. NO, DRIER', 8.6, 20.7, 1.2, 13, 'gothic', BLACK, lod, 0.3);
+  lattice(k, 1, 25, 18.7, 27, -0.8, lod); lattice(k, 6, 24, 27, 41, -1.4, lod); field(k, 0.8, 18.5, 20, 26.6, 0.2, WHITE, 0.6); rim(k, 0.8, 18.5, 20, 26.6, 0.15, 0.2, IRON); tubes(k, 'BEEFWAITER', 9.2, 22.6, 3, 16.4, [1.45, 0.3, 0.07], lod, 'slab', 0.35); line(k, 'DRY. NO, DRIER', 8.6, 20.7, 1.2, 13, 'gothic', BLACK, lod, 0.3);
   k.uvMap = () => [0, 0]; const n = lod === 2 ? 10 : 20, t = -2.25, at = (p: P2[], c: V3, e: number) => flat(k, 14.5, 35.2, p.map(([u, v]): P2 => [u * Math.cos(t) - v * Math.sin(t), u * Math.sin(t) + v * Math.cos(t)]), 0.7 + e * 0.05, c), SILVER: V3 = [0.62, 0.68, 0.72], PALE: V3 = [0.86, 0.9, 0.92];
   at([[-3.1, -6.5], [3.1, -6.5], [3.4, -6.1], [3.4, 1.4], [3.2, 2.6], [2.6, 3.5], [1.7, 4.1], [1.25, 4.9], [1.2, 7.4], [-1.2, 7.4], [-1.25, 4.9], [-1.7, 4.1], [-2.6, 3.5], [-3.2, 2.6], [-3.4, 1.4], [-3.4, -6.1]], SILVER, 0); at([[-3, -6.1], [-2.3, -6.1], [-2.3, 2.4], [-3, 2.4]], PALE, 1); at([[-1.45, 6.5], [1.45, 6.5], [1.45, 7.7], [-1.45, 7.7]], [0.5, 0.36, 0.12], 1); at([[-2.1, -4.9], [3, -4.9], [3, 1.1], [-2.1, 1.1]], [0.72, 0.6, 0.36], 2); at([[-1.8, -4.6], [2.7, -4.6], [2.7, -3.9], [-1.8, -3.9]], [0.55, 0.05, 0.03], 3); at([[-1.8, 0.1], [2.7, 0.1], [2.7, 0.8], [-1.8, 0.8]], [0.55, 0.05, 0.03], 3); at(oval(0.45, -1.9, 1.3, 1.5, n), [0.55, 0.05, 0.03], 3);
   const W = (p: P2[], c: V3, e: number) => flat(k, 21.8, 20.4, p, 0.7 + e * 0.05, c); W([[-2.3, 0], [2.3, 0], [2.9, 7.6], [-2.9, 7.6]], [0.42, 0.5, 0.54], 0); W([[-2.1, 0.5], [2.1, 0.5], [2.45, 5], [-2.45, 5]], PALE, 1); W([[-1.7, 3.4], [-0.1, 3.0], [0.2, 4.6], [-1.4, 4.9]], [0.6, 0.72, 0.78], 2); W([[0.4, 2.2], [1.8, 2.5], [1.6, 4], [0.2, 3.7]], [0.6, 0.72, 0.78], 2); W([[-1.5, 5], [-0.6, 5], [-1.1, 9.6], [-1.9, 9.8]], PALE, 2); k.uvMap = null; glow(k, [16, 33, 1], [6, 0, 0], [0, 6, 0], [0, 0, 1], [0.6, 0.66, 0.7], 0.7, true);
