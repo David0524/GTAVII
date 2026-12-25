@@ -19,7 +19,7 @@ Branch `claude/exteriors-chelsea-74`, folder `src/world/exteriors/chelsea/`.
 | Hotel Chelsea | 222 W 23rd | real front, not entered |
 | La Perla de Cantón | 288 Eighth Avenue (game 1933), east side, four houses south of W 25th; agreed with narrative 12-24. The NW corner is Penn South | 5 m wide, open window at counter height, five stools on the sidewalk, small red and green neon, no door. Send narrative and Food the middle stool's place and facing |
 | Bodega La Esquina, Botánica San Lázaro, a DRUGS front | 286 to 304 Eighth Avenue | signs only |
-| Penn South | W 26th and Eighth; W 27th south side, Eighth to Ninth | two homes entered; does it have fire escapes? tell narrative |
+| Penn South | W 26th and Eighth; W 27th south side, Eighth to Ninth | two homes entered; balconies, no fire escapes (narrative told 12-25) |
 | The Daily Ticker | NE corner W 26th and Seventh | door on the street, entered |
 | PRINTING / ICE · COAL | W 27th and Seventh / W 25th and Seventh | signs |
 | Thom's Shoe Polish wall | W 25th and Sixth | bare side wall over an open lot |
@@ -30,6 +30,11 @@ Branch `claude/exteriors-chelsea-74`, folder `src/world/exteriors/chelsea/`.
 | Pennington General Hospital | W 26th and Ninth | entered; which lot? tell narrative |
 | W 23rd and Eighth | corner | keep clear: food cart, subway stairs |
 | Laundromat (card CHECK YOUR BAG BEFORE YOU LEAVE!!), bus stop | W 22nd and Ninth; W 23rd and Ninth | moved from Tenth Avenue, which is no longer used |
+
+## Penn South (12-25)
+Nine towers in `chelsea/penn.ts` (109, 2093, 1137, 2541, 3181, 551, 3180, 802, 1047), outlines and heights from the city's survey, the rest from the city's 1980s photographs of
+[block 747](https://80snyc.bdon.org/photos/1/00747/0001.jpg), [749](https://80snyc.bdon.org/photos/1/00749/0001.jpg) and [751](https://80snyc.bdon.org/photos/1/00751/0001.jpg): brown brick, a pale line at every floor, balconies at the corners of the arms.
+Assumed, not seen: which wall of an arm carries the balconies, the narrow windows between the wide ones, the lift houses. Not made: doors, the cinema (3171) and the low shops. 1648 and 2015 (W 28th to W 29th) are the same design but lie outside my area.
 
 ## Already seen in the 1980s photographs (not evidence for 1974 by itself)
 - 142-146 W 23rd (798/66): a parking lot between bare walls; the game has a two-storey stand-in.
