@@ -44,6 +44,8 @@ export interface FaceSpec {
   marginB?: number;
   /** this face's window width over the shops (m), where it isn't the storeys' own; `gap`: between the two of a pair (0.42) */
   w?: number; gap?: number;
+  /** window centers over the shops (m from a) where the front has no even rhythm (pavilions); wins over `bay` */
+  at?: number[];
   /** shop storey: its own bay width (a narrow walk-up has two or three windows over one shop window and a door) */
   shopBay?: number;
   /** shop storey: pier centres (m from a) when its bays aren't even, e.g. a stair door beside one wide shop; wins over shopBay */
@@ -1033,9 +1035,9 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       continue;
     }
     const margin = face.margin ?? 0.8, bayT = face.bay ?? 3.7;
-    const span = L - margin - (face.marginB ?? margin), n = Math.max(1, Math.round(span / bayT)), bw = span / n;
-    const edges = Array.from({ length: n + 1 }, (_, i) => margin + i * bw);
-    const centers = edges.slice(0, -1).map((e) => e + bw / 2);
+    const at = face.at, span = L - margin - (face.marginB ?? margin), n = at?.length ?? Math.max(1, Math.round(span / bayT)), bw = span / n;
+    const edges = at ? [margin, ...at.slice(1).map((c, i) => (at[i] + c) / 2), L - (face.marginB ?? margin)] : Array.from({ length: n + 1 }, (_, i) => margin + i * bw);
+    const centers = at ?? edges.slice(0, -1).map((e) => e + bw / 2);
     let y = 0; let topHoles: Hole[] = [];
     const faceLod = LOD;
     for (let fi = 0; fi < spec.floors.length; fi++) {

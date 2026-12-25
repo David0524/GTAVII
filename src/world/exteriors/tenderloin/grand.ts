@@ -24,8 +24,8 @@ const main: BuildingSpec = {
   id: 'tl_grand', name: 'Old Grand Hotel', address: '1232 Broadway', gameId: 3743, bbox: BOX, seat: SEAT, floors, heads: 'lintel', crown: 'bracket', tint: TINT, blades: [], phase: 4,
   cornice: { h: CORN, proj: 0.95 }, mansard: { h: MANS, inset: INSET, dormers: true, open: true }, roofH: TOP, reveal: 0.26,
   faces: [
-    face(W0, W1, { bay: 2.22, hipB: false, shopBay: 4.7, doors: [{ s: 5.16, w: 0.95, kindId: 11 }, { s: 7, w: 0.95, kindId: 6 }, { s: 17.33, w: 0.95, kindId: 1 }, { s: 21.29, w: 0.95, kindId: 14 }, { s: 25.25, w: 0.95, kindId: 4 }] }),
-    face(E1, N0, { bay: 2.58, hipA: false, shopBay: 4.8, doors: [{ s: 6.37, w: 1.6, kindId: 13 }, { s: 15.49, w: 0.95, kindId: 1 }, { s: 21.12, w: 0.95, kindId: 3 }, { s: 26.74, w: 0.95, kindId: 4 }] }),
+    face(W0, W1, { /* the photograph of LP-1041: two windows, three, the middle's, three, two */ at: [1.7, 3.9, 6.6, 8.55, 10.5, 13.15, 15.25, 17.35, 19.95, 21.9, 23.85, 26.5, 28.7], hipB: false, shopBay: 4.7, doors: [{ s: 5.16, w: 0.95, kindId: 11 }, { s: 7, w: 0.95, kindId: 6 }, { s: 17.33, w: 0.95, kindId: 1 }, { s: 21.29, w: 0.95, kindId: 14 }, { s: 25.25, w: 0.95, kindId: 4 }] }),
+    face(E1, N0, { at: [1.9, 4.4, 7.45, 9.65, 12.63, 15.09, 17.55, 20.01, 22.47, 25.5, 27.6, 30.7, 33.25], hipA: false, shopBay: 4.8, doors: [{ s: 6.37, w: 1.6, kindId: 13 }, { s: 15.49, w: 0.95, kindId: 1 }, { s: 21.12, w: 0.95, kindId: 3 }, { s: 26.74, w: 0.95, kindId: 4 }] }),
   ],
   lots: [{ a: W1, b: S1, from: 0 }, { a: S1, b: S2, from: 0 }, { a: S2, b: S3, from: 0 }],
 };

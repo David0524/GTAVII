@@ -5,7 +5,7 @@ import type { Kit } from '../kit';
 import { roofOf } from './roofs';
 import { arch, block, corbels, crenels, pierced, prism, rect, rockFace, turn, type Lod, type P2, type Skin } from './mason';
 
-const GRAN: Skin = { m: 'limestone_smooth', c: [0.46, 0.46, 0.445] }, SMOOTH: Skin = { m: 'limestone_smooth', c: [0.6, 0.59, 0.57] }, BRICK: Skin = { m: 'brick', c: [0.74, 0.64, 0.6] };
+const GRAN: Skin = { m: 'limestone_smooth', c: [0.46, 0.46, 0.445] }, SMOOTH: Skin = { m: 'limestone_smooth', c: [0.6, 0.59, 0.57] }, BRICK: Skin = { m: 'brick', c: [0.56, 0.6, 0.62] };
 const A: P2 = [-480.71, -578.16], B: P2 = [-506.76, -578.14], L = 26.05, H = 25, RING = [-506.65, -550.18, -506.76, -578.14, -480.71, -578.16, -480.7, -575.4, -481.32, -575.4, -481.22, -550.2];
 /** round towers: middle, radius, how far their middle stands behind the front */
 const TOWERS: [number, number, number][] = [[2.35, 2.35, 1.6], [9.7, 1.65, 1.05], [18.1, 1.65, 1.05], [L - 2.35, 2.35, 1.6]], GATE: [number, number] = [11.6, 16.2], TOP = 10.2;
@@ -15,9 +15,9 @@ function station(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   const fr = t.frameFor(A, B, oy).fr, home = () => { k.f = fr; k.resetState(); }; home();
   // ---- granite: a battered foot, tall windows in threes, two tiers
   const tiers = (a: number, b: number, n: number): Hole[] => { const p = (b - a) / n; return Array.from({ length: n }, (_, i) => a + (i + 0.5) * p).flatMap((c) => [rect(c - p * 0.36, c + p * 0.36, 2.0, 5.5), rect(c - p * 0.36, c + p * 0.36, 6.2, 8.7)]); };
-  for (const [a, b] of [[4.6, 8.15], [19.65, 21.45]] as P2[]) { gran(k, t, lod, a, b, -0.6, TOP, tiers(a + 0.15, b - 0.15, a < 9 ? 3 : 2), { trim: SMOOTH, deep: 0.4 }); block(k, GRAN, a, b, -0.6, 1.1, 0, 0.14, ['back', 'bottom']); }
+  for (const [a, b] of [[3.9, 8.6], [19.2, 22.15]] /* (into the towers: a slit stood open beside them) */ as P2[]) { gran(k, t, lod, a, b, -0.6, TOP, tiers(a < 9 ? 4.75 : 19.8, a < 9 ? 8 : 21.4, a < 9 ? 3 : 2), { trim: SMOOTH, deep: 0.4 }); block(k, GRAN, a, b, -0.6, 1.1, 0, 0.14, ['back', 'bottom']); }
   // the gate: an arch four and a half meters wide, the dark of the vaulted drive behind it, the city's seal over it, small windows beside
-  const c = (GATE[0] + GATE[1]) / 2, r = (GATE[1] - GATE[0]) / 2; gran(k, t, lod, 11.3, 16.5, -0.6, TOP, [arch(GATE[0], GATE[1], -0.6, 5.7), rect(c - 1.5, c - 0.6, 7.4, 9), rect(c + 0.6, c + 1.5, 7.4, 9)], { deep: 0.5, dark: false, rail: false, trim: SMOOTH });
+  const c = (GATE[0] + GATE[1]) / 2, r = (GATE[1] - GATE[0]) / 2; gran(k, t, lod, 10.8, 17, -0.6, TOP, [arch(GATE[0], GATE[1], -0.6, 5.7), rect(c - 1.5, c - 0.6, 7.4, 9), rect(c + 0.6, c + 1.5, 7.4, 9)], { deep: 0.5, dark: false, rail: false, trim: SMOOTH });
   { const N = lod === 2 ? 6 : 12, ring = (q: number, d: number): [number, number, number][] => Array.from({ length: N + 1 }, (_, i) => { const a = Math.PI * (1 - i / N); return [c + (r + q) * Math.cos(a), 5.7 - r + (r + q) * Math.sin(a), d]; }); k.col = SMOOTH.c; k.grime = 0.9; k.strip('limestone_smooth', ring(0, 0.12), ring(0.6, 0.12)); k.strip('limestone_smooth', ring(0.6, 0.12), ring(0.6, 0)); for (const [a, b] of [[GATE[0] - 0.6, GATE[0]], [GATE[1], GATE[1] + 0.6]]) k.box('limestone_smooth', a, b, -0.6, 5.7 - r, 0, 0.12, ['back', 'bottom']);
     // dark drive, oak doors standing back in it, a wicket, two green lamps
     k.col = [0.02, 0.019, 0.017]; k.grime = 1; k.wall('roofkit', GATE[0], GATE[1], -0.6, 5.7 - r, -0.42); k.strip('roofkit', ring(0, -0.42).map(([x]): [number, number, number] => [x, 5.7 - r, -0.42]), ring(0, -0.42)); k.col = [0.075, 0.05, 0.03]; for (const [a, b] of [[GATE[0] + 0.05, c - 0.03], [c + 0.03, GATE[1] - 0.05]]) k.box('paint', a, b, -0.2, 3.3, -0.41, -0.33, ['back']); if (lod < 2) { k.col = [0.05, 0.034, 0.022]; for (const x of [GATE[0] + 0.8, c - 0.8, c + 0.8, GATE[1] - 0.8]) for (const y of [0.4, 1.8]) k.box('paint', x - 0.42, x + 0.42, y, y + 1.1, -0.33, -0.31, ['back']); }
