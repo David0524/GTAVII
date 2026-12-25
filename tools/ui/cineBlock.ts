@@ -451,12 +451,12 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     // held up at her right shoulder, out to the side: at eye height in front it covered her face in the frontal medium
     const keyUp = { props: [{ t: 0, prop: 'key_on_string', attach: 'hand_r' }], ik: [{ t: 0.4, chain: 'hand_r', at: [r2(del.at[0] - 0.34), r2(Y + 1.42), r2(del.at[1] + 0.28)], blend: 0.3 }] };
     return {
-      film: { grade: 'fluorescent', exposureEV: 0.9 /* the room was lit for its papered window; seen in the game it was two stops down */ }, props: [{ kind: 'furniture:dust_sheets', at: { x: -843.77, y: Y, z: -1136.69 }, state: 'sheeted' }, ...Object.values(chairs).map((m) => ({ kind: 'furniture:folding_chair', at: { x: m.at[0], y: Y, z: m.at[1] }, heading: 0 })), { kind: 'furniture:shampoo_sink', at: { x: -842.2, y: Y, z: -1139.85 } }], interior: 'interior.beauty_shop', anchor: { x: del.at[0], z: r2(del.at[1] + 4) },
+      film: { grade: 'fluorescent', exposureEV: 0.5 /* the room was lit for its papered window; seen in the game it was two stops down */ }, props: [{ kind: 'furniture:dust_sheets', at: { x: -843.77, y: Y, z: -1136.69 }, state: 'sheeted' }, ...Object.values(chairs).map((m) => ({ kind: 'furniture:folding_chair', at: { x: m.at[0], y: Y, z: m.at[1] }, heading: 0 })), { kind: 'furniture:shampoo_sink', at: { x: -842.2, y: Y, z: -1139.85 } }], interior: 'interior.beauty_shop', anchor: { x: del.at[0], z: r2(del.at[1] + 4) },
       cast: { delphine: { cast: 'char.delphine_moore', height: 1.7 }, misook: { cast: 'char.mi_sook_baek', height: 1.6 }, rita: { cast: 'char.rita_haines', height: 1.65, after: 'despawn' }, claudette: { cast: 'char.claudette_bijou', height: 1.7, after: 'despawn' }, w1: { cast: 'npc.club_member', height: 1.66, after: 'despawn' }, w2: { cast: 'npc.club_member', height: 1.7, after: 'despawn' }, w3: { cast: 'npc.club_member', height: 1.63, after: 'despawn' } },
       shots: {
         // the closed shop from the back: chairs and the dryer under dust sheets, FOR LEASE on the papered glass; Delphine at the front
-        s1: { camera: { free: true, fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-842.75, r2(Y + 1.7), -1130.95], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 9, fStop: 4 },
-          { t: 6, pos: [-842.8, r2(Y + 1.66), -1131.6], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 8.6, fStop: 4, ease: 'linear' }] },
+        s1: { camera: { free: true, fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-843.15, r2(Y + 1.7), -1131.0], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 9, fStop: 4 },
+          { t: 6, pos: [-843.12, r2(Y + 1.66), -1131.7], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 8.6, fStop: 4, ease: 'linear' }] },
           actors: { delphine: D(), misook: M(), ...club() } },
         // the key on its string in her palm
         // (the palm held out at 0.4 m, the string hanging under the wrist the IK places; the lens looks down onto the hand)

@@ -75,7 +75,7 @@ export class CinematicPlayer {
   private warmUntil = 0;
   private rehearsal: Rehearsal | null = null;
   /** what the picture still lacks, by name */
-  private lacks() { const own: THREE.Object3D[] = this.setProps ? [this.setProps] : [], A = this.host.actors as unknown as { body?(id: string): { object?: THREE.Object3D } | null } | undefined; for (const id of this.tl?.actorIds ?? []) { const o = A?.body?.(id)?.object; if (o) own.push(o); } return this.host.viewMissing!(own); }
+  private lacks() { const own: THREE.Object3D[] = this.setProps ? [this.setProps] : [], A = this.host.actors as unknown as { body?(id: string): { object?: THREE.Object3D } | null } | undefined; for (const id of this.tl?.actorIds ?? []) { const o = A?.body?.(id)?.object; if (o) own.push(o); } return [...[...this.late].map((c) => `${c} not loaded`), ...this.host.viewMissing!(own)]; } // (its people are part of the picture: M6 opened on an empty table)
   /** still behind black: the first picture is not ready (UI keeps its card up over it) */
   get warming() { return this.playing && this.warmUntil > 0; }
   /** the wait has been long enough for a key press to end it (UI's card says so and calls warmGo) */
