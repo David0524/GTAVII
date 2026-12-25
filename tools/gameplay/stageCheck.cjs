@@ -28,14 +28,14 @@ function judge(q) {
 
 /** in the page: once for every line, when it has been up for a moment and the cut to it is made */
 function sampler(src) {
-  if (window.__stage) return true; const G = (window.__stage = { out: [], seen: new Set() }), judge = (0, eval)(`(${src})`); let key = '', since = 0;
+  if (window.__stage) return true; const G = (window.__stage = { out: [], seen: new Set() }), judge = (0, eval)(`(${src})`); let key = '', since = 0, frames = 0, from = 0; const tick = () => { frames++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   const head = (o, y) => { let h = null; o.traverse((b) => { if (h === null && b.isBone && /head/i.test(b.name)) { const v = new window.__T74.THREE.Vector3(); b.getWorldPosition(v); h = v.y - y; } }); return h ?? 1.6; };
   G.timer = setInterval(() => { try {
     const T = window.__T74, M = T?.missions, w = M?.speaker, a = M?.active, o = a?.def.objectives[a.idx], line = document.querySelector('.u-sub')?.textContent ?? '';
     if (!w || !line || !o || o.voice || T.screen !== 'play' || T.driving?.driving) { key = ''; return; }
     // the words on the screen are somebody else's (the police radio, a shopkeeper): not this one's line
     const label = /^([^:]{2,30}):/.exec(line)?.[1].toLowerCase().split(/\W+/), name = String(M.host.nameOf?.(w) ?? w.replace(/^\w+\./, '')).toLowerCase().split(/[\W_]+/); if (label && !label.some((q) => q.length > 2 && (name.includes(q) || w.includes(q)))) { key = ''; return; }
-    const k = `${a.def.id}#${o.id}|${w}|${line}`; if (k !== key) { key = k; since = performance.now(); return; } if (performance.now() - since < 900 || G.seen.has(k)) return; G.seen.add(k);
+    const k = `${a.def.id}#${o.id}|${w}|${line}`; if (k !== key) { key = k; since = performance.now(); from = frames; return; } if (performance.now() - since < 900 || frames - from < 5 /* a slow picture has not cut to him yet after 0.9 s */ || G.seen.has(k)) return; G.seen.add(k);
     const P = T.player.pos, V = T.THREE.Vector3, id = T.party?.activeId, lead = { who: id, x: P.x, y: P.y, z: P.z, tall: 1.6 }, people = [];
     T.scene.traverse((q) => { const m = /^character:([^:]+):/.exec(q.name || ''); if (!m || !q.visible) return; const v = new V(); q.getWorldPosition(v); if (Math.hypot(v.x - P.x, v.z - P.z) > 14 || Math.abs(v.y - P.y) > 12) return; if (m[1] === id) { lead.tall = head(q, P.y); return; } people.push({ who: m[1], x: v.x, y: v.y, z: v.z, tall: head(q, v.y) }); });
     for (const l of [T.sim?.occupants ?? [], T.sim?.peds ?? []]) for (const q of l) if (Math.hypot(q.x - P.x, q.z - P.z) < 9 && Math.abs(q.y - P.y) < 2 && !people.some((r) => Math.hypot(r.x - q.x, r.z - q.z) < 0.5)) people.push({ who: `a ${q.role ?? q.archetype ?? 'passer-by'}`, x: q.x, y: q.y, z: q.z, tall: q.pose === 'sit' ? (q.seat ?? 0.45) + 0.7 : 1.6 });
