@@ -272,7 +272,7 @@ function entrance(a: number, b: number, main: boolean) {
   else tall(hole, 0.5, 3, 3);
   tall(at, 0.35, 2, 1);
   if (L < 2) {
-    for (const q of [-1, 1]) { const x = c + q * (hw + (main ? 0.96 : 0.6)), w = main ? 1.86 : 0.9; if (main) { granite(K, q < 0 ? a : c + hw, q < 0 ? c - hw : b, -1.2, 5.95, 0.025); reeded(K, x, w, 5.95, 17.6, 0.5, L === 0); K.resetState(0.98); eagle(x, 17.6); continue; } paint(null, 0.98); K.box(LIME, x - w / 2, x + w / 2, -1.2, main ? 17.6 : 17.2, 0, P, ['back', 'bottom'], 1, 0.8); for (const r of [-0.27, 0, 0.27]) K.box(LIME, x + r * w - 0.09, x + r * w + 0.09, 1.2, main ? 17.0 : 16.6, P, P + 0.09, ['back'], 1, 0.75); if (main) eagle(x, 17.6); }
+    for (const q of [-1, 1]) { const x = c + q * (hw + (main ? 0.96 : 0.6)), w = main ? 1.86 : 0.9; if (main) { granite(K, q < 0 ? a - 0.05 : c + hw, q < 0 ? c - hw : b + 0.05, -1.2, 5.95, 0.14); reeded(K, x, w, 5.95, 17.6, 0.5, L === 0); K.resetState(0.98); eagle(x, 17.6); continue; } paint(null, 0.98); K.box(LIME, x - w / 2, x + w / 2, -1.2, main ? 17.6 : 17.2, 0, P, ['back', 'bottom'], 1, 0.8); for (const r of [-0.27, 0, 0.27]) K.box(LIME, x + r * w - 0.09, x + r * w + 0.09, 1.2, main ? 17.0 : 16.6, P, P + 0.09, ['back'], 1, 0.75); if (main) eagle(x, 17.6); }
   }
   if (main && L < 2) { paint([0.33, 0.25, 0.12], 1); letters(K, 'roofkit', 'EMPIRE STATE', c, 21.15, 0, 0.92, 0.07, L, 0.22); }
   const dy = rise, f0 = K.f; K.f = { ...f0, oy: f0.oy + F }; // from here down everything stands on the pavement in front of the door
