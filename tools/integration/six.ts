@@ -61,7 +61,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   sixth22: { at: [-318, 1.7, 64], to: [-348, 9, 28] },             // Sixth at W 22nd: the Ehrich store
   sixth23: { at: [-318, 1.7, -34], to: [-350, 10, -8] },           // W 23rd and Sixth, southwest corner
   sixth24: { at: [-320, 1.7, -122], to: [-346, 8, -92] },          // Sixth from W 24th, west side
-  sixth23e: { at: [-346, 1.7, -14], to: [-300, 32, -48] },         // the Masonic building
+  sixth23e: { at: [-338, 1.7, -21], to: [-300, 32, -48] },         // the Masonic building
   chelseawest: { at: [-752, 1.7, -40], to: [-716, 9, -16] },       // the hotel's western half: La Quijada, the tackle shop
   penn23: { at: [-1012, 1.7, -22], to: [-1090, 17, -60] },         // and from W 23rd, as the city's photograph of block 747
   chelseanorth: { at: [-690, 1.7, -19.5], to: [-662, 10, -47] },   // the library and the YMCA opposite the hotel
@@ -79,7 +79,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
 };
-const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], forenoon: ['09:30', 'clear'], noon: ['13:00', 'clear'], rush: ['17:45', 'clear'], golden: ['19:15', 'clear'], neon: ['20:30', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
+const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], forenoon: ['09:30', 'clear'], noon: ['13:00', 'clear'], rush: ['17:45', 'clear'], golden: ['19:15', 'clear'], neon: ['20:45', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu;
 if (opt.more) Object.assign(SPOTS, JSON.parse(fs.readFileSync(opt.more, 'utf8'))); // --more=<file.json>: extra spots, { name: { at: [x, eye height, z], to: [x, y, z] } }
