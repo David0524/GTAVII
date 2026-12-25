@@ -62,6 +62,7 @@ import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, typ
 import { castEntries, speakerName } from './cinematics/content';
 import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes, floodlitOn, updateTower } from './world/ExteriorHeroes';
+import { frontBoxes, frontOpen, frontPosts } from './world/frontSolids';
 import { lightShaft } from './render/lightShaft';
 import { crownLight } from './vegetation/crowns';
 import { materialLibrary } from './render/MaterialLibrary';
@@ -360,6 +361,9 @@ async function main() {
   /** the kit's fire escapes as something to stand on within 60 m; escapes.ladders is what movement climbs (?escapes=0) */
   const escapes = world.heroes && params.get('escapes') !== '0' ? new NearEscapes(HERO_BUILDINGS, HERO_GROUPS, (b) => physics.addBoxes(b), (x, z) => heightAt(x, z) + CURB_HEIGHT) : null;
   registerWarmup('rain on the ground', (g) => world.ground.warm(g, world.root, scene));
+  if (world.heroes) { // steps, arcades and booths that belong to a front: only for fronts in this build
+    const has = (id: string) => id in HERO_BUILDINGS; world.frontOpen = frontOpen(has); physics.addStatic(frontBoxes(has, heightAt)); physics.addPosts(frontPosts(has, heightAt));
+  }
   if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);
   await parks.load(base + 'parks.json', renderer).catch((e) => console.warn('parks', e));
