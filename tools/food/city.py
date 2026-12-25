@@ -2,24 +2,9 @@
 city.py - out"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from foodlib import *
-from PIL import Image, ImageDraw
+import shapes as S_
+from shapes import *
 out = sys.argv[2]; reset(); C = lambda *c: np.array(c) / 255.; L = lambda a, b, t: a + (b - a) * np.asarray(t)[..., None]; N = 512; g = (np.arange(N) + .5) / N; U, V_ = np.meshgrid(g, g); X, Y = U * 2 - 1, V_ * 2 - 1; RR = np.hypot(X, Y); ns = lambda c, s, o=4: noise(N, c, s, o); flat_ = lambda *c: np.ones((N, N, 3)) * C(*c); rng = np.random.default_rng(500)
-def dots(pic, n, col, r0, r1, seed, where=None, a=.95):
-    k = Image.new('L', (N, N)); d = ImageDraw.Draw(k); q = np.random.default_rng(seed)
-    for _ in range(n):
-        x, y = q.uniform(0, N, 2)
-        if where is not None and q.random() > where[int(y), int(x)]: continue
-        r = q.uniform(r0, r1); d.ellipse((x - r, y - r * q.uniform(.6, 1), x + r, y + r), fill=255)
-    return L(pic, col, ndimage.gaussian_filter(np.array(k) / 255., .6) * a)
-def lines(pic, n, col, l0, l1, w, seed, ang=(0, 6.28), where=None, a=.9):
-    k = Image.new('L', (N, N)); d = ImageDraw.Draw(k); q = np.random.default_rng(seed)
-    for _ in range(n):
-        x, y = q.uniform(0, N, 2)
-        if where is not None and q.random() > where[int(y), int(x)]: continue
-        t = q.uniform(*ang); l = q.uniform(l0, l1); b = q.normal(0, .25); pts = [(x, y)]
-        for _ in range(5): x += math.cos(t) * l / 5; y += math.sin(t) * l / 5; t += b; pts.append((x, y))
-        d.line(pts, fill=255, width=w)
-    return L(pic, col, ndimage.gaussian_filter(np.array(k) / 255., .6) * a)
 # ---- eight skins of 512: a = bialy | crust / fried dough | cheesecake;  b = beef and sauce | salami and cheese / greens and vegetables | pork, pita, crumb, paper
 well = smooth(.52, .34, RR + .10 * (ns(6, 1) - .5)); bi = L(flat_(214, 160, 92), C(168, 104, 48), smooth(.35, .75, ns(7, 2)) * .8); bi = L(bi, C(120, 66, 28), smooth(.62, .82, ns(9, 3) * .6 + .4 * smooth(.35, .8, RR)) * .5); bi = L(bi, C(240, 226, 200), smooth(.50, .74, ns(30, 4) * .5 + ns(6, 5) * .5) * .62 * smooth(.3, .55, RR)); bi = L(bi, C(196, 150, 92), well); bi = lines(bi, 420, C(176, 122, 62), 14, 30, 9, 6, where=well); bi = lines(bi, 240, C(120, 70, 32), 10, 24, 7, 7, where=well); bi = lines(bi, 200, C(222, 184, 120), 10, 22, 6, 46, where=well); bi = dots(bi, 260, C(34, 30, 34), 1.5, 2.6, 8, where=well)
 cr = L(flat_(206, 142, 74), C(164, 94, 40), smooth(.35, .7, ns(6, 10))); cr = L(cr, C(232, 184, 118), smooth(.6, .85, ns(24, 11)) * .4); cr *= (1 - .10 * smooth(.7, .85, ns(90, 12, 2)))[..., None]; slash = np.exp(-((((U * 3 + V_ * 1.2) % 1) - .5) / .10) ** 2) * smooth(.15, .3, V_) * smooth(.85, .7, V_); cr = L(cr, C(236, 204, 148), slash * .75)
@@ -34,24 +19,8 @@ A = np.zeros((1024, 1024, 3)); A[:512, :512] = bi; A[:512, 512:] = cr; A[512:, :
 # egg cream: the drink seen through a fluted glass, thick clear foot, seltzer foam; the straw's stripe beside it
 z = V_; eg = L(flat_(158, 108, 72), C(186, 138, 100), smooth(.15, .8, z)); eg = L(eg, C(224, 192, 158), smooth(.66, .74, z + .02 * (ns(20, 41) - .5))); eg = L(eg, C(250, 244, 232), smooth(.74, .79, z + .02 * (ns(20, 42) - .5))); eg = dots(eg, 500, C(226, 206, 180), 1, 3, 43, where=smooth(.45, .75, z) * .6); foot_ = L(L(flat_(204, 206, 200), C(168, 160, 148), smooth(.7, 1., abs(np.sin(U * math.pi * 12))) * .5), C(248, 250, 248), np.exp(-((z - .135) / .010) ** 2) * .8 + np.exp(-((z - .095) / .006) ** 2) * .5); foot_ = L(foot_, C(96, 70, 54), np.exp(-((z - .172) / .012) ** 2) * .75); eg = L(eg, foot_, smooth(.190, .176, z)); eg *= (1 - .16 * smooth(.6, 1, abs(np.sin(U * math.pi * 12))) * smooth(.17, .20, z) * smooth(.80, .77, z))[..., None]; eg = dots(eg, 700, C(236, 226, 208), 1, 4, 44, where=(z > .8) * 1.); stw = (V_ < .06); eg = np.where((stw & (U < .3))[..., None], np.where(((U * 40 + V_ * 60) % 1 < .4)[..., None], C(196, 40, 36), C(248, 246, 240)), eg); save_png(f'{out}/city_glass.png', eg)
 # ---- shapes
-def grid(P, uv, name):
-    P = np.asarray(P, float); a, b = P.shape[:2]; F = [(i * b + j, (i + 1) * b + j, (i + 1) * b + j + 1, i * b + j + 1) for i in range(a - 1) for j in range(b - 1)]; return new_mesh(name, P.reshape(-1, 3), F, np.asarray(uv, float).reshape(-1, 2))
-def outward(o, c=None):
-    V = co(o); c = V.mean(0) if c is None else np.array(c); n = np.array([p.normal[:] for p in o.data.polygons]); m = np.array([p.center[:] for p in o.data.polygons]); [o.data.flip_normals() if (n * (m - c)).sum() < 0 else 0]; return o
-def upward(o): [o.data.flip_normals() if sum(p.normal.z * p.area for p in o.data.polygons) < 0 else 0]; return o
-def box(u0, v0, du, dv): return lambda a, b: np.stack(np.broadcast_arrays(u0 + du * (.03 + .94 * np.clip(a, 0, 1)), v0 + dv * (.03 + .94 * np.clip(b, 0, 1))), -1)
 BIALY, CRUST, FRIED, CAKE = box(0, 0, .5, .5), box(.5, 0, .5, .5), box(0, .5, .5, .5), box(.5, .5, .5, .5); SAUCE, MELT, SALAMI, PROV = box(0, 0, .5, .39), box(0, .41, .5, .09), box(.5, 0, .5, .39), box(.5, .41, .5, .09); LEAF, CREAM, TOM, ONION = box(0, .5, .25, .36), box(0, .885, .25, .11), box(.25, .5, .25, .25), box(.25, .75, .25, .25); PORK, PITA, CRUMB, PAPER = box(.5, .5, .25, .25), box(.75, .5, .25, .25), box(.5, .75, .25, .25), box(.75, .75, .25, .25)
-def spun(o, at=(0, 0, 0), rot=0, tilt=0, roll=0):
-    from mathutils import Euler; m = np.array(Euler((roll, tilt, rot)).to_matrix()); set_co(o, co(o) @ m.T + np.array(at)); return o
-def paper(sx, sy, k, seed, lift=.0022):
-    n = [12, 5, 2][k]; r = np.random.default_rng(seed); ph = r.uniform(0, 6.28, 5); a, b = np.meshgrid(np.linspace(-1, 1, n + 1), np.linspace(-1, 1, n + 1), indexing='ij'); e = np.maximum(abs(a), abs(b)); z = .0014 + .45 * lift * (np.sin(a * 3 + ph[0] + b) * np.sin(b * 2.6 + ph[1]) * .5 + .5) * e ** 2 + .0025 * np.clip(e - .75, 0, 1) * (1 + np.sin(a * 4 + ph[2] + b * 3)); return upward(grid(np.stack([a * sx / 2 + .004 * np.sin(b * 2 + ph[3]), b * sy / 2 + .004 * np.sin(a * 2 + ph[4]), z], -1), PAPER((a + 1) / 2, (b + 1) / 2), 'paper'))
-def dome(rx, ry, rings, seg, zf, uv, name='dome', wob=0, seed=1):
-    """a closed low loaf: top zf(q, angle), flat below"""
-    r = np.random.default_rng(seed); ph = r.uniform(0, 6.28, 4); P, T = [], []; an = np.linspace(0, 2 * math.pi, seg + 1)
-    for q in np.linspace(0, 1, rings + 1): w = 1 + wob * (np.sin(an * 2 + ph[0]) + .6 * np.sin(an * 3 + ph[1]) + .4 * np.sin(an * 5 + ph[2])); x, y = rx * q * w * np.cos(an), ry * q * w * np.sin(an); P.append(np.stack([x, y, zf(q, an) + 0 * an], -1)); T.append(uv(.5 + .5 * q * np.cos(an), .5 + .5 * q * np.sin(an)))
-    P.append(P[-1] * [.90, .90, 0]); T.append(T[-1]); o = grid(P, T, name); weld(o, 1e-5); return outward(o)
-def ball(r, a, b, uv, seed, sq=(1, 1, 1), rough=.06, name='ball'):
-    q = np.random.default_rng(seed); ph = q.uniform(0, 6.28, 6); u0, v0 = q.uniform(0, .4, 2); th, an = np.meshgrid(np.linspace(0, math.pi, a + 1), np.linspace(0, 2 * math.pi, b + 1), indexing='ij'); w = r * (1 + rough * (np.sin(an * 3 + ph[0]) * np.sin(th * 3 + ph[1]) + .6 * np.sin(an * 5 + ph[2] + th * 4) * np.sin(th) ** 2)); w[:, -1] = w[:, 0]; P = np.stack([w * np.sin(th) * np.cos(an) * sq[0], w * np.sin(th) * np.sin(an) * sq[1], w * np.cos(th) * sq[2]], -1); P = np.stack([P[..., 2] / sq[2] * sq[0], P[..., 1], P[..., 0] / sq[0] * sq[2]], -1); o = grid(P, uv(u0 + .55 * abs(an / math.pi - 1), v0 + .55 * th / math.pi), name); weld(o, 1e-5); return outward(o)
+paper = lambda sx, sy, k, seed, lift=.0022: S_.paper(sx, sy, k, seed, PAPER, lift)
 def trough(L_, r, t, m, n, open_, uvo, uvi, seed, taper=.35, flat=.75):
     """a roll or pita folded round its filling: open above by `open_` radians each side; outside, lip, inside"""
     q = np.random.default_rng(seed); ph = q.uniform(0, 6.28, 4); P, T = [], []; xs = np.linspace(-1, 1, m + 1) if m < 5 else np.sin(np.linspace(-math.pi / 2, math.pi / 2, m + 1))
@@ -64,8 +33,6 @@ def trough(L_, r, t, m, n, open_, uvo, uvi, seed, taper=.35, flat=.75):
 def on_floor(o, z=0): v = co(o); v[:, 2] += z - v[:, 2].min(); set_co(o, v); return o
 def ribbon(l, w, n, uv, seed, amp=.003, curl=0., name='ribbon'):
     q = np.random.default_rng(seed); ph = q.uniform(0, 6.28, 3); a = np.linspace(-1, 1, n + 1); b = np.linspace(-1, 1, 3); A_, B_ = np.meshgrid(a, b, indexing='ij'); return grid(np.stack([A_ * l / 2, B_ * w / 2 * (1 - .3 * A_ ** 4) + curl * A_ ** 2, amp * np.sin(A_ * 6 + ph[0] + B_) + .0012 * np.sin(A_ * 11 + ph[1])], -1), uv(A_ * .5 + .5, B_ * .5 + .5), name)
-def thick(o, t):
-    md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = t; md.offset = 0; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me; me.shade_smooth(); return o
 Rp = .0790; PL = [(r * Rp / .1232, z * .72) for r, z in RESTAURANT]; TA, TB, TG = (0, 0, .5), (0, .5, .5), (.5, .25, .25); BS = dict(bialy=(.5, 0, .125), cheesecake=(.625, 0, .125))
 pk = lambda k, *v: v[min(k, len(v) - 1)]
 def bialy(k):
@@ -145,8 +112,6 @@ def hero_salami(k):
         for i in range(cnt): x = -.092 + .184 * i / (cnt - 1); o = disc(rad * q.uniform(.95, 1.06), pk(k, 3, 2, 1), pk(k, 18, 9, 6), uv, 140 + lay * 20 + i, .0035); spun(o, (x, (-.013 if (i + lay) % 2 else .011), z + i * .0002), q.uniform(0, 6), q.normal(0, .05)); r.append((o, tl, wt, .3))
     for s_ in ((-1, 1) if k < 2 else ()): lf = ribbon(.215, .030, pk(k, 30, 10), LEAF, 190 + s_, .0032, 0); r.append((spun(upward(lf), (0, s_ * .033, .0445), 0 if s_ > 0 else math.pi, 0, -.15 * s_ * 0), TB, .80, .6))
     return turned(r, -.30), 'counter'
-def disc(rad, a, b, uv, seed, amp):
-    q = np.random.default_rng(seed); ph = q.uniform(0, 6.28, 2); an = np.linspace(0, 2 * math.pi, b + 1); P = [np.stack([rad * s * np.cos(an), rad * s * np.sin(an), amp * s ** 2 * np.sin(an * 3 + ph[0]) + .0015 * s * np.sin(an * 2 + ph[1])], -1) for s in np.linspace(0, 1, a + 1)]; o = grid(P, [uv(.5 + .5 * s * np.cos(an), .5 + .5 * s * np.sin(an)) for s in np.linspace(0, 1, a + 1)], 'slice'); weld(o, 1e-5); upward(o); return thick(o, .0014) if a > 2 else o
 def pastelillo(k, seed):
     """a half moon, fat in the middle, its edge pressed with a fork"""
     m, n = pk(k, 14, 6, 3), pk(k, 44, 16, 8); q_ = np.random.default_rng(seed); ph = q_.uniform(0, 6.28, 4); P, T = [], []; Rr = .070

@@ -96,10 +96,18 @@ def scene(rl, fk, bd, n, sg, ft, mu_, bt):
 S0 = scene((56, 84), (44, 25), (60, 18), 210, 7, 1., (110, 11), (24, 18)); tree = bvh(S0); FULL = [full_normals(o, 1) for o in S0]
 T = [(0, 0, .5), (.5, 0, .25), (.75, 0, .25), (.75, 0, .25), (.75, 0, .25), (0, .5, .5)]; cutv = lambda o: sample(cut[..., None], uvs(o))[:, 0]
 def parts(o):
-    r = []
+    r = []; own = bvh([q for i, q in enumerate(o) if i != 3])          # shaded by its own shape, loose shreds left out: a simpler step inside the full one goes black
     for k, (q, t) in enumerate(zip(o, T)):
         n = len(q.data.vertices); w, s = [(.16, .30), (.86, .30), (.80, .5), (.85, .75), (.80, .35), (.10, .45)][k]
         if k == 0: cv = np.zeros(n); cv[loops(q)] = cutv(q); w = .20 - .12 * cv; s = .22 + .3 * cv
-        r.append(arrays(q, t, tree, w, s))
+        r.append(arrays(q, t, own, w, s))
     return join(r)
 write_dish(f'{out}/frank.bin', 'frank', [parts(S0 if 0 else scene((34, 46), (28, 17), (40, 11), 170, 6, 1., (80, 8), (16, 12))), parts(scene((13, 20), (11, 9), (14, 5), 16, 3, 1.5, (30, 5), (6, 6))), parts(scene((6, 10), (4, 6), (5, 3), 1, 2, 1., (7, 3), (3, 3)))], 'cart', dict(plate=.085))
+# ---- the pushcart's way: onions stewed soft in their red sauce instead of the kraut (the same heap, another picture)
+n4, n5 = noise(N, 9, 70), noise(N, 34, 71); im = Image.new('RGB', (N, N // 2), (122, 44, 18)); d = ImageDraw.Draw(im); ro = np.random.default_rng(72)
+for t in range(1500):
+    f = t / 1500; x, y = ro.uniform(0, N), ro.uniform(N * .25, N * .5); a = ro.normal(0, .6); ln = ro.uniform(60, 170); w = ro.uniform(9, 19); bn = ro.normal(0, .012); pts = [(x, y)]
+    for _ in range(9): a += bn * ln / 9; x += math.cos(a) * ln / 9; y += math.sin(a) * ln / 9 * 2.; pts.append((x, y))
+    base = np.array([214, 140, 78]) * (.66 + .40 * f) + ro.normal(0, 9) + np.array([0, ro.normal(0, 10), 0]); d.line([(p[0] + 2, p[1] + 4) for p in pts], fill=tuple(int(v) for v in np.clip(base * .55, 0, 255)), width=int(w + 2), joint='curve'); d.line(pts, fill=tuple(int(v) for v in np.clip(base, 0, 255)), width=int(w), joint='curve'); d.line([(p[0] - 1, p[1] - 2) for p in pts], fill=tuple(int(v) for v in np.clip(base * 1.22 + 14, 0, 255)), width=max(1, int(w * .25)), joint='curve')
+on = L(np.ones((N, N, 3)) * C(222, 154, 92), C(186, 92, 44), smooth(.3, .75, n4)); on = L(on, C(240, 196, 140), smooth(.6, .85, n5) * .5); ob = np.asarray(im, float) / 255.; on[N // 4:N // 2] = ob[N // 4:N // 2]; save_png(f'{out}/frank_onion.png', np.where((Vv < .5)[..., None], on, mu)); T[2:5] = [(.5, .25, .25)] * 3
+write_dish(f'{out}/frank_onions.bin', 'frank_onions', [parts(scene((34, 46), (28, 17), (40, 11), 120, 6, 1.75, (80, 8), (16, 12))), parts(scene((13, 20), (11, 9), (14, 5), 14, 3, 2.2, (30, 5), (6, 6))), parts(scene((6, 10), (4, 6), (5, 3), 1, 2, 1.5, (7, 3), (3, 3)))], 'cart', dict(plate=.085))

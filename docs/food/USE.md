@@ -23,9 +23,13 @@ It may be called before the room is loaded. The old plate stays until the new on
 | `hanyang` (the whole table) | `hanyang_half`, `hanyang_end` | hanyang |
 | `frank` | one so far | cart |
 | `coffee` | `coffee_half`, `coffee_end` | with counter, royal, grill, deli, city |
+| `frank_onions` (the pushcart's: red onions, mustard), `pretzel`, `knish`, `pizza_slice`, `coffee_paper`, `buttered_roll`, `ice_pop` | one so far | cart: a dressed cart is one draw |
+| `napkin_used` | after the meal, with `eggs_end` and `coffee_end` | with counter, royal, grill, deli, city |
 | `bialy` (with butter), `cheesecake`, `egg_cream`, `souvlaki`, `hero_meatball`, `hero_salami`, `pastelillos` (two) | one so far | city |
 | `setting`, `setting_wide`, `ketchup` | one so far | with counter, royal, grill, deli, city |
 
 To look at any of them: the room page with `&dish=pie,6.5,0.75,2.5,0` (several with `;`). `?food=0` turns food off in the game.
 Does everything stand on something, with nothing in its way (all rooms, half a minute; run it after a room changes): `npx tsx tools/food/stands.ts`.
 Free table tops in a room: `npx tsx tools/food/tops.ts interior.royal_cafeteria`. Pictures: `tools/food/shots.mjs`, `tools/food/gameShots.mjs`.
+
+Pictures for the shop screen: `public/food/items/<name>.webp`, 384 px, one camera and light for all, made from these models by `tools/food/items.py`. Load them when the screen opens.

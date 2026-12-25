@@ -90,4 +90,13 @@ def table(k, w=0.):
     s = [(14, 8), (6, 5), (3, 4)][k]; nx = -.0; it = [(q, .06, .35) for q in place(napkin([10, 4, 2][k], [16, 6, 2][k]), -.175 - w, 0, 0)]; it += [(q, 1., 0) for q in place(fork(*s), -.175 - w, -.002, math.pi / 2 + .03, .0036)]; it += [(q, 1., 0) for q in pressed(place(knife(*s), .150 + w, -.004, math.pi / 2 - .02), .0002)]; it += [(q, 1., 0) for q in pressed(place(spoon(*s), .182 + w, -.006, math.pi / 2 + .02), .0002)]; it += [(crumbs(26), .1, .2)] if k == 0 and not w else []; return it
 for name, wide in (('setting', 0.), ('setting_wide', .040)):          # wide: round a platter
     S0 = table(0, wide); tr = bvh([q[0] for q in S0]); write_dish(f'{out}/{name}.bin', name, [join([arrays(q, TILE, tr, w, s) for q, w, s in table(k, wide)]) for k in range(3)], '*', dict(feet=[[-.175 - wide, 0, .043, .083], [.150 + wide, .056, .0085, .050], [.151 + wide, -.052, .0100, .056], [.182 + wide, .044, .0080, .050], [.183 + wide, -.042, .0195, .028]]))
+def crumpled(m):
+    """the napkin after the meal: pressed in a fist and let go"""
+    f1, f2, f3 = noise(128, 4, 801, 2), noise(128, 7, 802, 2), noise(128, 13, 803, 2); at_ = lambda f, u, v: float(f[int((u * .5 + .5) * 127), int((v * .5 + .5) * 127)]); P, T = [], []
+    for u in np.linspace(-1, 1, m + 1):
+        for v in np.linspace(-1, 1, m + 1): r = math.hypot(u, v) / 1.4142; ridge = 1 - abs(2 * at_(f1, u, v) - 1) * 1.7; r2 = 1 - abs(2 * at_(f2, u, v) - 1) * 1.9; P.append((u * .040 * (1 - .30 * r * r) + .020 * (at_(f2, v, u) - .5), v * .034 * (1 - .30 * r * r) + .020 * (at_(f3, u, v) - .5), max(.0008, .003 + .030 * ridge * (1 - .55 * r) + .013 * r2 * (1 - .4 * r) + .005 * (at_(f3, v, u) - .5)))); T.append((.5 + .48 * (u * .5 + .5), .02 + .46 * (v * .5 + .5)))
+    F = [(i * (m + 1) + j, (i + 1) * (m + 1) + j, (i + 1) * (m + 1) + j + 1, i * (m + 1) + j + 1) for i in range(m) for j in range(m)]; o = new_mesh('napkin', P, F, T); [o.data.flip_normals() if sum(p.normal.z * p.area for p in o.data.polygons) < 0 else 0]; return o
+rs = []
+for m in (26, 10, 5): q_ = crumpled(m); rs.append(join([arrays(q_, TILE, bvh([q_]), .06, .45)]))
+write_dish(f'{out}/napkin_used.bin', 'napkin_used', rs, '*', {})
 B0 = bottle(48, 0); tr2 = bvh(B0); write_dish(f'{out}/ketchup.bin', 'ketchup', [join([arrays(q, TILE, tr2, label_w(q) if q.name.startswith('glass') else .5, 0) for q in bottle([48, 16, 8][k], k)]) for k in range(3)], '*', {})
