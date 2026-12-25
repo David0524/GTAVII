@@ -52,3 +52,5 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 Faces: speech, expression and eyelid shapes (`public/characters/rb/face_shapes.bin`) from ICT-FaceKit Light, USC ICT, MIT (notice in `public/characters/rb/LICENSE-ICT-FaceKit.md`). Haircuts, brows and beards (`public/characters/hair/`, `hair_groom.png`): our own, grown on that mesh. Skin detail in the head maps: MakeHuman system skins, CC0. Skin colour variation, relief and shine on the cast's heads (`tools/faces/skins.py`): measured off the head textures of the Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT, https://github.com/microsoft/Microsoft-Rocketbox.
 
 Comparison pictures only (crops on `shots/exteriors/wall/` boards, not in the game): Poly Haven "rotes_rathaus" and "tears_of_steel_bridge" (polyhaven.com), CC0.
+
+Story signs (`public/textures/exteriors/signs/story.*`): the project owner's own sign pictures from `art/signs` and `art/landmarks`, cut and put on one sheet by `tools/exteriors/storysigns.py`.

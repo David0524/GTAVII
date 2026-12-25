@@ -443,9 +443,13 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     lm.polygonOffset = true; lm.polygonOffsetFactor = -2; lm.polygonOffsetUnits = -2;
     lm.colorNode = t.rgb; lm.opacityNode = t.a; lm.roughnessNode = K(def.roughness ?? 0.35); lm.metalnessNode = K(def.metalness ?? 0.6);
     // gold leaf reads on dark glass: lamp light + a lift from the shop light behind at night + a little sky glint by day
-    const matte = /signs2|wallads/.test(def.png ?? ''); // painted signs, not leaf (the wall ads shone like gold when they moved to their own atlas)
+    const matte = /signs2|wallads|story/.test(def.png ?? ''); // painted signs, not leaf (the wall ads shone like gold when they moved to their own atlas)
     lm.emissiveNode = matte ? t.rgb.mul(ctx.lampE) : t.rgb.mul(ctx.lampE).add(t.rgb.mul(ctx.lightsOn.mul(0.35).add(dayLevel.mul(0.06))).mul(power));
     if (matte) { lm.metalnessNode = float(0); lm.roughnessNode = float(0.9); }
+    if (/story/.test(def.png ?? '')) { // bulbs, tubes and lit faces are the bright parts of the picture: they shine where the sign is wired (vertex red over 2; green: how bright a texel must be; blue: how strongly)
+      const hot: N = smoothstep(vc.g, vc.g.add(0.14), max(t.r, max(t.g, t.b))).add(0.07).mul(step(2, vc.r)).mul(vc.b); // (0.07: the panel in its own lamps' light)
+      lm.roughnessNode = K(def.roughness ?? 0.6); lm.emissiveNode = t.rgb.mul(ctx.lampE).add(t.rgb.mul(hot).mul(ctx.lightsOn.add(dayLevel.mul(0.05))).mul(power));
+    }
     return lm;
   }
 

@@ -70,6 +70,15 @@ Other clear panes fade to the stocked room between 32 and 45 m, because interior
 - **Polished metal at a door:** `bronze` (no texture; the vertex color is the metal's own). One more draw where it appears, folded into `shopfront` on Low.
 - **One sheet of show-window glass:** `glassRGB` with height 0 draws no sash.
 
+## The story's signs (KIT 1.4)
+
+`src/world/exteriors/storySigns.ts` hangs the owner's sign pictures. You own the building, so you hang its sign; the sheet and the functions are shared.
+- `storyBoard(k, id, s, y, w, lod)`: a name board over a shop front. `storyMarquee(...)`: a canopy; it returns the empty board, for the film's title in your own letters.
+- `storyBlade(k, id, s, y, h, lod)`: out from the wall, both sides. `storyGlass(k, id, s, y, w, d, lod)`: painted on a pane.
+- Size by width (blades by height); the picture's own proportions give the rest (`storyAspect(id)`). Set `k.f` to the face first. Leave the fascia's own board out there.
+- Bulbs, tubes and lit faces shine after dark and go out with the power. One more draw for the front that has one; on Low only the board's body in the sign's color.
+- See them all: `npx tsx tools/exteriors/wall/wall.ts <folder> 36 signs` (NIGHT=1 for the night). New pictures: `tools/exteriors/storysigns.py`, then `atlasKtx2.ts`.
+
 ## Walls and glass from afar (KIT 1.4)
 
 - Brick and stone don't fade to a flat average. Past 22 m the wall is laid piece by piece in the shader (`grain`, `grainAmp`, `mean` in materials.ts), with a real
