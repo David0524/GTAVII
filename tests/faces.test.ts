@@ -30,7 +30,7 @@ test('skin reflects what skin can, and the sheets keep their order', () => {
 });
 test('every named person has a cut, brows and a file for each', () => {
   const have = (n: string) => fs.existsSync(path.join(ROOT, `public/characters/hair/${n}.bin`));
-  for (const e of cast) { const a = castBuild(e).appearance, c = cutFor(e.id, a), f = faceHairFor(e.id, a)!; if (c) assert.ok(have(c.cut), `${e.id} ${c.cut}`); else assert.match(a.hair.style, /buzz|cornrows/, e.id); assert.ok(f.grow.includes('brow') || ['char.teddy_arce', 'char.nick_varelas', 'char.delphine_moore'].includes(e.id)); /* those three: photographed in the map */ for (const g of f.grow) assert.ok(have(g), g); }
+  for (const e of cast) { const a = castBuild(e).appearance, c = cutFor(e.id, a), f = faceHairFor(e.id, a)!; if (c) assert.ok(have(c.cut), `${e.id} ${c.cut}`); else assert.match(a.hair.style, /buzz|cornrows/, e.id); assert.ok(!f.grow.includes('brow')); /* the brows are photographed, in the map */ for (const g of f.grow) assert.ok(have(g), g); }
 });
 test('a cut stays within reach of the scalp it hangs on', () => {
   for (const f of fs.readdirSync(path.join(ROOT, 'public/characters/hair'))) { const c = bin(`hair/${f}`), m = c.meta, on = c.blobs.get('on') as Uint16Array; assert.ok(m.cards > 100 && m.cards < 4000, f); assert.ok(m.scale * 32767 < 0.16, `${f}: ${m.scale * 32767} m`); assert.ok(on.every((v) => v < 11248), f); }

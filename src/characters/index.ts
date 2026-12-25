@@ -32,9 +32,9 @@ import { ArchetypeRegistry, personSeed, type ArchetypeDef } from './archetypes';
 import { castBuild, type CastEntry } from './cast';
 import { cutFor, faceHairFor } from './face/cuts';
 import { loadGroom, readyGroom } from './face/groom';
-import { loadFaceShapes } from './face/FaceRig';
+import { loadFaceShapes, readyShapes } from './face/FaceRig';
 import type { Appearance } from './body/appearance';
-import { headLive, HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
+import { headLive, setHeadColour, HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
 export { CAST_PROPS, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 export type { ArchetypeDef } from './archetypes';
@@ -161,14 +161,21 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     // the engine's one KTX2 loader (src/render/Textures.ts: one transcoder, workers shared by every stream)
     try { return await ktx2Loader(opts.renderer); } catch (e) { console.warn('characters: KTX2 unavailable, WebP textures', e); return null; }
   })();
+  // High and Ultra: a cast head's maps stand at 1024; the colour of the one to three people of a film goes to 2048 while it plays (preloadCine,
+  // releaseCine), fetched behind it: the scene never waits for it. 4 MB a head less on the GPU otherwise. ?bigheads: 2048 for all, always
+  const ALL_BIG = typeof location !== 'undefined' && location.search.includes('bigheads'), HI = opts.quality === 'high' || opts.quality === 'ultra';
   const headsP = (async () => {
     const leadHeads = new Map<string, HeadAsset>();
     if (opts.quality === 'low') return { heads: null, leadHeads };
     const ktx2 = await ktx2P;
     // head maps by KTX2 quality tier where shipped (tools/characters/head-ktx2.ts), so they stay compressed on the GPU (?notiers: the WebP masters, A/B)
-    const tiered = ktx2 && opts.renderer && !(typeof location !== 'undefined' && location.search.includes('notiers')) ? (b: string) => loadTexture(opts.renderer!, b, { quality: opts.quality }) : null;
+    const tiered = ktx2 && opts.renderer && !(typeof location !== 'undefined' && location.search.includes('notiers')) ? (b: string) => loadTexture(opts.renderer!, b, { quality: HI && !ALL_BIG && b.includes('/lead_') ? 'medium' : opts.quality }) : null;
     if (opts.eagerHeads) HeadLibrary.CAP = Infinity; // (test pages load the whole cast's heads at once: at the game's cap the first ones were evicted before they were built)
     const heads = await new HeadLibrary(base + 'rb/', ktx2, tiered).init();
+    // the passers-by's cuts, on the common heads (heads/rocketbox.ts pick): the four that dress most of them come first, the rest when met
+    const asked = new Set<string>(), ask = (cut: string) => { if (asked.has(cut)) return; asked.add(cut); Promise.all([loadGroom(base, cut), loadFaceShapes(base + 'rb/')]).catch((e) => { asked.delete(cut); console.warn('[characters] cut', cut, e); }); };
+    heads.cutReady = (app) => { const c = cutFor('', app); if (!c) return false; if (readyGroom(c.cut) && readyShapes()) return true; ask(c.cut); return false; };
+    for (const c of ['sidePart', 'bobShort', 'shag', 'setCurls']) ask(c);
     // an evicted head leaves the cast map too (the next ensureCastHeads loads it again): it kept every member's head met
     heads.onEvict = (a) => { for (const [id, e] of castHeads) if (e?.asset === a) { castHeads.delete(id); castLoads.delete(id); } };
     // the leads' heads load when a lead is built (ensureCastHeads): up front all three uploaded their maps whoever was in the
@@ -227,10 +234,10 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     cineBody = b;
     return { body: b, heads: lib, ktx2, rbg };
   })());
-  const releaseCine = () => { void cineCoreP?.then((c) => c.heads.releaseAll()); cineCoreP = null; cineBody = null; cineHeads.clear(); cineReady.clear(); cineWarned.clear(); };
+  const releaseCine = () => { void grade([]); void cineCoreP?.then((c) => c.heads.releaseAll()); cineCoreP = null; cineBody = null; cineHeads.clear(); cineReady.clear(); cineWarned.clear(); };
   const preloadCine = async (ids: readonly string[]) => {
     // other tiers: the members' own heads (loaded on demand since 9.4); Low: the cine pipeline below
-    if (!lowCine) return ensureCastHeads(ids);
+    if (!lowCine) { await ensureCastHeads(ids); void grade(ids.slice(0, 3)); return; }
     if (ids.some((id) => hairSheet(id))) await hairAtlas();
     const coreP = cineCore(), { heads: lib, ktx2, rbg } = await coreP;
     const renderer = ktx2 && opts.renderer ? opts.renderer : undefined;
@@ -320,6 +327,15 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     castLoads.set(id, p);
     return Promise.all([p, kitP]);
   })).then(() => undefined);
+  /** these people's colour maps at full size, everybody else's back at the standing one; each changes when its file is here (setHeadColour) */
+  const fine = new Set<HeadAsset>(); let grading: Promise<void> = Promise.resolve();
+  const grade = (ids: readonly string[]): Promise<void> => (grading = grading.then(async () => {
+    if (!HI || ALL_BIG || !opts.renderer || !(await ktx2P)) return; const lh = (await headsP).leadHeads;
+    const want = new Set(ids.map((id) => lh.get(leadOf(id)) ?? castHeads.get(id)?.asset).filter((a): a is HeadAsset => !!a && a.id.startsWith('lead_')));
+    for (const a of new Set([...want, ...fine])) { if (want.has(a) === fine.has(a)) continue;
+      const t = await loadTexture(opts.renderer, `${base}rb/${a.id}_c`, { quality: want.has(a) ? opts.quality : 'medium' }).catch(() => null); if (!t) continue; if (!headLive(a)) { t.dispose(); fine.delete(a); continue; }
+      t.wrapS = a.color.wrapS; t.wrapT = a.color.wrapT; t.anisotropy = a.color.anisotropy; setHeadColour(a, t); if (want.has(a)) fine.add(a); else fine.delete(a); }
+  }).catch((e) => console.warn('characters: head size', e)));
   /** a lead's or cast member's kit in an outfit set (default: their own outfit) */
   const kitOf = (id: string, set?: string): string | null => {
     const b = HEROES[id]?.() ?? (cast.has(id) ? castBuild(cast.get(id)!) : undefined);
