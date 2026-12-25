@@ -2,7 +2,7 @@
  * 1514-1530 Broadway, Times Square (docs/research/buildings/997.json; photograph of the 1980s: 80snyc.bdon.org/photos/1/00997/0001.jpg): a low block of 1938
  * from W 44th to W 45th Street, shops under a dark sign band, above them a wall of cream upright panels with the clothier's name in large dark letters on
  * both streets, a deep dark band and a thin blue line over it, roof signs on top. The store closed in 1977, so it was open in 1974; that the panels were the
- * same then is likely, not proven. BLAND is my stand-in for its name until narrative gives one.
+ * same then is likely, not proven.
  */
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
@@ -31,7 +31,7 @@ function wall(k: Kit, t: FacadeTools, F: (typeof FACES)[number], len: number, lo
   const m = Math.max(1, Math.round(len / 1.25)), w = len / m; for (let i = 0; i < m; i++) { const v = 0.9 + rnd() * 0.16; paint([CREAM[0] * v, CREAM[1] * v, CREAM[2] * v], 1); k.wall(R, i * w, (i + 1) * w, P0, P1, 0); if (lod < 2) { paint([CREAM[0] * 0.62, CREAM[1] * 0.6, CREAM[2] * 0.55], 1); k.box(R, i * w - 0.05, i * w + 0.05, P0, P1, 0, 0.1, ['back', 'top', 'bottom'], 1, 0.8); } }
   if (lod < 2) runs(k, even(0, len, Math.max(1, Math.round(len / 5))).map((s): P2 => [s - 1.6, s + 1.6]), P1, 3.4, 0.6, lod);
   paint([0.04, 0.2, 0.36], 1); k.box(R, -0.01, len + 0.01, P1, P1 + 0.22, 0, 0.14, ['back'], 1, 0.9); paint(DARK, 1); k.box(R, -0.02, len + 0.02, P1 + 0.22, H, -0.4, 0.34, ['back'], 1, 0.9); if (lod < 2) { paint([0.07, 0.07, 0.075], 1); for (let s = 2.4; s < len - 1; s += 2.4) k.wall(R, s - 0.02, s + 0.02, P1 + 0.3, H, 0.345); }
-  if (F.name) { const [s, h] = F.name, y = P0 + (P1 - P0 - h) / 2, L = h * 4.6; if (lod === 2) { paint([0.05, 0.035, 0.03], 1); for (const q of even(s - L / 2, s + L / 2, 5)) k.wall(R, q - h * 0.3, q + h * 0.3, y, y + h, 0.14); } else [...'BLAND'].forEach((q, i) => { const c = s + ((i - 2) * L) / 5; ink(k, q, c, y, 0.24, h, h, { face: 'gothic', ink: [0.05, 0.03, 0.028], shade: [CREAM[0] * 0.45, CREAM[1] * 0.42, CREAM[2] * 0.4] }, lod); }); glow(k, [s, y + h / 2, 0.3], [L / 2, 0, 0], [0, h / 2, 0], [0, 0, 1], TUBE.gold, 0.25); }
+  if (F.name) { const [s, h] = F.name, y = P0 + (P1 - P0 - h) / 2, L = h * 4.6; if (lod === 2) { paint([0.05, 0.035, 0.03], 1); for (const q of even(s - L / 2, s + L / 2, 5)) k.wall(R, q - h * 0.3, q + h * 0.3, y, y + h, 0.14); } else [...'BLAND'].forEach((q, i) => { const c = s + ((i - 2) * L) / 5; ink(k, q, c, y, 0.24, h, h, { face: 'gothic', ink: [0.05, 0.03, 0.028], shade: [CREAM[0] * 0.45, CREAM[1] * 0.42, CREAM[2] * 0.4] }, lod, R); }); glow(k, [s, y + h / 2, 0.3], [L / 2, 0, 0], [0, h / 2, 0], [0, 0, 1], TUBE.gold, 0.25); }
   for (const [text, s] of F.small ?? []) if (lod < 2) ink(k, text, s, P0 + 2.9, 0.2, 1.5, 14, { face: 'gothic', ink: [0.32, 0.05, 0.03] }, lod);
 }
 const pts = FACES.slice(0, 5).flatMap((f) => [f.a, f.b]);
