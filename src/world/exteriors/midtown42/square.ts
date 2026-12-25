@@ -51,6 +51,8 @@ function picture(k: Kit, pic: Pic, x: number, y: number, u: number, d: number, l
   else if (pic === 'cap') { F(Array.from({ length: 42 }, (_, i): P2 => { const h = (i / 42) * 2 * Math.PI, r = i % 2 ? 0.86 : 0.98; return [r * Math.cos(h), r * Math.sin(h)]; }), RED); F(oval(0, 0, 0.72, 0.72, n), CREAM, 0.01); F([[-0.7, -0.12], [-0.25, 0.12], [0.25, -0.1], [0.7, 0.12], [0.62, -0.32], [0.2, -0.45], [-0.25, -0.22], [-0.62, -0.36]], RED, 0.02); }
   else { F([[-0.42, -1], [0.42, -1], [0.44, 0.15], [0.16, 0.45], [0.14, 0.95], [-0.14, 0.95], [-0.16, 0.45], [-0.44, 0.15]], [0.3, 0.12, 0.02]); F(box(0, -0.42, 0.38, 0.34), CREAM, 0.01); F(box(0, -0.42, 0.28, 0.07), RED, 0.02); }
 }
+/** drawn faces look drawn: off */
+const FACES = false;
 /** a small line that would have to be squeezed goes on two or three lines, as even as its words allow */
 function broken(l: string, room: number, face: FaceName, h = 0.85): string[] {
   const n = Math.min(3, Math.ceil(faceWidth(face, l, h) / (room * 1.1))); if (n < 2) return [l]; const o: string[] = [], q = l.split(' '), size = l.length / n; let c = '';
@@ -58,7 +60,8 @@ function broken(l: string, room: number, face: FaceName, h = 0.85): string[] {
 }
 /** a board of painted sheet metal on the wall: people or a picture at one end, the lines beside it, lamps on arms over the top or under the foot. The lamps
  *  throw pools: bright near each one, dim far from it, and one in twelve is out */
-function poster(k: Kit, I: Extract<Item, { t: 'board' }>, lod: Lod) {
+function poster(k: Kit, It: Extract<Item, { t: 'board' }>, lod: Lod) {
+  const I = { ...It, sit: FACES ? It.sit : undefined }; // (letters only until the painted portraits come: docs/exteriors/TIMESSQ_BOARD_ART.md)
   const [a, e] = I.s, [y0, y1] = I.y, d = I.d ?? 0.55, H = y1 - y0, L = e - a, face = I.face ?? 'gothic', small = I.small ?? 'gothic'; paint(IRON, 1); k.box(R, a - 0.12, e + 0.12, y0 - 0.12, y1 + 0.12, 0.02, d, [], 1, 0.7);
   const m = Math.max(2, Math.round(L / 3)), at = Array.from({ length: m }, (_, i) => ({ s: a + ((i + 0.5) * L) / m, on: rnd() > 0.085 ? 0.8 + rnd() * 0.3 : 0.05 }));
   lamp.at = (s, y) => { const v = Math.max(0, I.below ? y - y0 : y1 - y); let l = 0.24; for (const q of at) { const u = (s - q.s) / (1.15 + v * 0.34); l += (q.on * 1.0 * Math.exp(-u * u)) / (1 + (v / 4.4) ** 2 * 1.5); } return Math.min(1.12, l); };
