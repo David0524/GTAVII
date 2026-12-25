@@ -404,10 +404,10 @@ export class Driving {
     const i = this.d.input;
     for (const o of this.cars) {
       if (o === this.car) {
-        // somebody talks to him at the window: his foot stays on the brake till he gives gas. In Drive it crept on at 2 m/s, out of Navarro's talk (M3)
-        const stay = this.listens && i.gas < 0.05 && o.v.speed < 4;
-        const raw = { throttle: i.gas, brake: stay ? Math.max(i.brake, 0.7) : i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
-        o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
+        const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
+        // somebody talks to him at the window: the car stands till he gives gas. In Drive it crept on at 2 m/s, out of Navarro's talk (M3)
+        if (this.listens && i.gas < 0.05 && Math.abs(o.v.speed) < 4) o.v.setInput(standStill(o.v.gear));
+        else o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
       } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
       o.v.update(h);
     }
@@ -503,5 +503,8 @@ export class Driving {
     cam.fov = Math.abs(f - to) < 0.1 ? to : f; cam.updateProjectionMatrix(); if (!close && cam.fov === to) this.wide = null;
   }
 }
+/** The pedals that keep it standing. The brake is reverse too when it is held down hard at a standstill (the cab backed 50 m down 34th Street during a talk), so
+ *  it is pressed lightly; and out of reverse with a touch of gas, which is the brake there. */
+export const standStill = (gear: number) => (gear < 0 ? { throttle: 0.15, brake: 0, steer: 0, handbrake: true } : { throttle: 0, brake: 0.4, steer: 0, handbrake: true });
 /** the lens for a talk out of the car, 3 to 6 m off (degrees, vertical) */
 export const TALK_FOV = 30;
