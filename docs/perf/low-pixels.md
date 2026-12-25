@@ -116,3 +116,20 @@ an ext_brick pixel makes 17 reads (15X's table), 9 of them the lamp list, which 
 
 Being tested, not proven: the weathering drawn once into a tiling 1024 x 256 texture (1 read for 20 hashes, 2 for 28 on enamel; every tier);
 the far average read once a corner instead of once a pixel (every tier); on Low, plain masonry takes its set's average ORM (one read less).
+
+## Correction: every Corwin figure above is withdrawn (12-25, 14:50 UTC)
+
+This covers the +22% of the Tenderloin fronts, the split by material and the table by ingredient. Two faults, found when the before/after
+pictures did not match:
+
+1. **The fronts were not in.** `__T74.whenIdle()` does not wait for them. Sides that should have drawn the same scene differed by up to 42 draws and
+   about 80,000 triangles. For part of the time the new fronts were drawn on top of the plain building, so both were paid for.
+2. **The second camera, (-270,-640, yaw 16.7), stands inside a room.**
+
+The first is also a fault of the game (seen on integration 7e2461348). `ExteriorHeroes.mergedSet` puts the new set's meshes in the scene while
+it is still being put together; `userData.whole` is set only afterwards, in `buildMerged`. If a frame is drawn in between, `buildBudget`'s `isReady` puts the parts in `okNow` with no
+root to hold them, and from then on returns early: the root's state is never looked at, `shown(root)` stays false, and only the limit of 600 frames
+changes the sets over. Until then the new fronts and the plain shell are drawn through each other (doubled windows).
+Low, test settings, frames the big set waited: 2 with the fix, still waiting after about 290 without it; an earlier run waited to the limit.
+
+`tools/perf/frontsready.ts` holds the check every picture or timing of a front must wait for from now on.
