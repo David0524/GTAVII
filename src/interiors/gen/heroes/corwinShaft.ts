@@ -59,7 +59,7 @@ export function buildCorwinShaft(s: ShaftCtx) {
     D.litter(k, x0 + 0.3, zl + 0.5, bx1 - 0.3, bz1 - 0.3, 0, 20);
   });
   P.bareBulb(k, (x0 + bx1) / 2 + 0.3, zl + 2.8, -0.05, 0.9);
-  k.slot('gus', bx1 - 0.7, yb, bz1 - 0.72, Math.PI, { pose: 'sit', seat: 0.42 });   // on the edge of his cot
+  k.slot('gus', bx1 - 0.3, yb, bz1 - 0.72, Math.PI, { pose: 'sit', seat: 0.42 });   // on the edge of his cot
   k.marker('wait', bx1 - 0.7, yb + 0.4, bz1 - 0.5, "Gus's cot (M19: find Gus)");
   boilerRoom(s, base, yb, bdx0, bdx1);
   // ------------------------------------------------ the shaft
