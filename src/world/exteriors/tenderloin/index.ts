@@ -23,6 +23,7 @@ import { HIGHLINE, HIGHLINE_GROUPS } from './highline';
 import { CLINTON } from './clinton';
 import { STFRANCIS, STFRANCIS_GROUPS } from './stfrancis';
 import { STATION } from './station';
+import { STACKS, stackPart } from './stacks';
 import { FRAME340 } from './frame340';
 import { LOT1241, LOT_SIGNS } from './lot1241';
 import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
@@ -119,6 +120,7 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   for (const { id, spec, i } of built) { const p = eyeLevelPart(`tl${id}_${i}_eye`, spec, spec.faces[i], i ? [] : (spec.lots ?? []).filter((w) => w.fill), SHOP_BOARDS.get(`tl${id}_${i}`) ?? []); if (p) { p.seat = AREA_BUILDINGS[`tl${id}_${i}`].seat; AREA_BUILDINGS[p.id] = p; ids.push(p.id); } }
   for (const { id, spec, i } of built) if (PANELS[id] && (i === 0 || !built.some((q) => q.id === id && q.i === 0)) && !AREA_BUILDINGS[`tl${id}_panels`]) { const p = panelPart(`tl${id}_panels`, spec, id); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   const hung = boardsFor(run, built), g = SIGNS[run] ?? (hung.length ? { gameId: built[0].id, list: hung } : undefined); if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
+  for (const { id, spec, i } of built) if (i === 0) STACKS.forEach((q, n) => { if (q[0] !== id) return; const p = stackPart(id, spec, n); if (p) { AREA_BUILDINGS[p.id] = p; ids.push(p.id); } });
   const ad = ADS[run]; if (ad) { const p = signPart(`${run}_ad`, whole.get(ad.gameId)!.faces.flatMap((q) => [q.a, q.b]), ad.gameId, ad.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   AREA_GROUPS[run] = ids;
 }
