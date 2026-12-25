@@ -19,6 +19,8 @@ const gpuOf = (root: number) => { const ps = fs.readdirSync('/proc').filter((d) 
   const mine = new Set([root]); for (let g = true; g;) { g = false; for (const p of ps) if (mine.has(p.up) && !mine.has(p.pid)) { mine.add(p.pid); g = true; } } const g = ps.find((p) => mine.has(p.pid) && p.cmd.includes('--type=gpu-process')); if (!g) throw new Error('no GPU process'); return g.pid; };
 // on timing's walk (tools/timing/pair.ts): x, z, yaw toward the next point
 const SPOTS: [string, number, number, number][] = [['W 23rd', -100, -42, -90], ['Flatiron', -29, -42, -98], ['park edge', 28, -60, -47], ['park', 62, -92, 51], ['5th Ave north', -29, -100, 0]];
+// --spots='name,x,z,yaw;...' instead
+if (opt.spots) SPOTS.splice(0, SPOTS.length, ...opt.spots.split(';').map((v) => { const [n, ...q] = v.split(','); return [n, ...q.map(Number)] as [string, number, number, number]; }));
 const PARTS = ['all', 'ground', 'city', 'parks', 'vehicles', 'crowd', 'furniture', 'sky', 'other'];
 type Side = { name: string; page: Page; gpu: number; close: () => Promise<void>; errs: string[] };
 const open = async (name: string, dir: string, q: string): Promise<Side> => {
@@ -55,7 +57,7 @@ const one = async (s: number, spot: (typeof SPOTS)[0], part: string | null) => {
 };
 const settle = async (s: number, spot: (typeof SPOTS)[0]) => { const [, x, z, yaw] = spot; await S[s].page.evaluate(async (pose) => { const g = globalThis as any, T = g.__T74; g.__freeze(false); T.setCamera(...(pose as [])); await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 90_000))]); await g.__wait(20); g.__freeze(true); }, [x, +(heightAt(x, z) + 1.85).toFixed(2), z, yaw, 2] as any); };
 const out: any = { a: opt.a, b: opt.b, qa: opt.qa, qb: opt.qb, tier: TIER, night: !!opt.night, rows }; const med = (l: number[]) => [...l].sort((x, y) => x - y)[l.length >> 1];
-for (const spot of SPOTS) { for (const s of [0, 1]) await settle(s, spot); if (spot === SPOTS[1]) out.names = await Promise.all(S.map((x) => x.page.evaluate('__names()')));
+for (const spot of SPOTS) { for (const s of [0, 1]) await settle(s, spot); if (spot === SPOTS[Math.min(1, SPOTS.length - 1)]) out.names = await Promise.all(S.map((x) => x.page.evaluate('__names()')));
   const conds: (string | null)[] = [null, ...PARTS]; for (let r = 0; r < ROUNDS; r++) for (const c of r % 2 ? [...conds].reverse() : conds) for (const s of r % 2 ? [1, 0] : [0, 1]) await one(s, spot, c);
   prog(`${spot[0]}: untouched ${[0, 1].map((s) => med(rows.filter((x) => x.spot === spot[0] && x.side === s && x.part === 'untouched').map((x) => x.ms)).toFixed(0)).join(' -> ')} ms`); fs.writeFileSync(opt.out, JSON.stringify(out)); }
 const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length), of = (s: number, p: string) => mean(rows.filter((x) => x.side === s && x.part === p).map((x) => x.ms)), base = [of(0, 'untouched'), of(1, 'untouched')];
