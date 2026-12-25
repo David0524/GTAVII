@@ -1048,30 +1048,159 @@
    "today": "1-797-7509"
   },
   "gameId": 3450,
-  "address": "117 West 21st Street",
+  "address": "117-119 West 21st Street",
   "name": null,
   "built": "not known",
   "demolished": null,
   "heightM": null,
-  "storeys": "12 (city tax record; not countable, no photo)",
+  "storeys": "about 3 very tall floors, no windows to count",
   "footprint": null,
-  "use": "Not known",
+  "use": "Garage or warehouse",
   "front": {
-   "all": "Not seen."
+   "west21st": "High tan-brown brick front with three flat brick panels and hardly any windows; a large vehicle opening and a dark metal canopy at the right; bare side wall."
   },
   "sides": null,
   "shops1974": [],
   "changes": "",
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00797/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 797 lot 29",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
   "records": [],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "What stood here in summer 1974"
+   "What stood here in summer 1974",
+   "Tall floors without windows: cannot be counted"
   ],
   "verdict": "not compared",
-  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. No photo to check it against.",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. Seen in the 1980s photo under old lot 29: about three very tall floors, hardly any windows; the height fits.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "No photo of this building was found."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-797-13",
+   "today": "1-797-7508"
+  },
+  "gameId": "993, part",
+  "address": "West 21st Street, between 149 and 151 (old lot 13; number cut off)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": 15.2,
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "west21st": "Dark brown brick row house, three windows on each floor with brown lintels, dark cornice, high stoop; white awnings on the parlor windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00797/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 797 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has one building of 15.2 m across the four row houses here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-797-15",
+   "today": "1-797-7508"
+  },
+  "gameId": "993, part",
+  "address": "147 West 21st Street (number from position)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": 15.2,
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "west21st": "Row house painted blue-gray, three windows on each floor with white lintels, white cornice, two tall parlor windows and a dark arched door under a hood, stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00797/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 797 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has one building of 15.2 m across the four row houses here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-797-24",
+   "today": "1-797-24"
+  },
+  "gameId": null,
+  "address": "129 West 21st Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Car park",
+  "front": {
+   "west21st": "Open car park between high walls, a fence at the side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00797/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 797 lot 24",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already open in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Nothing in the map on this lot either (125 West 21st, map 1891, is its neighbor and stays).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

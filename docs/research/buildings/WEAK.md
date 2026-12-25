@@ -101,6 +101,8 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 744 | 304 West 21 Street |  | 1980 | C | not compared |
 | 744 | 348 West 21 Street |  | 1985 | C | not compared |
 | 744 | 365-367 West 20th Street, corner of Ninth Avenue |  | 1985 | C | not compared |
+| 744 | 305 West 20th Street |  | 1985 | C | not compared |
+| 744 | 197 Eighth Avenue, northwest corner of W 20th |  | 1980 | C | not compared |
 | 745 | 184 9 Avenue |  | 1980 | C | not compared |
 | 745 | 345 West 21 Street |  | 1975 | C | not compared |
 | 745 | 310 West 22 Street |  | 1985 | C | not compared |
@@ -137,12 +139,17 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 761 | 306 West 38th Street |  | 1984 | C | ok |
 | 761 | 344-348 West 38th Street |  | 1979 | C | ok |
 | 762 | 335 West 38th Street |  | 1980 | C | ok |
+| 762 | West 38th Street, old lot 13 (beside 341) |  | 1980 | C | missing |
 | 763 | 306 West 40th Street |  | 1985 | C | wrong front |
 | 770 | 178 Seventh Avenue | 1982 |  | E | not compared |
 | 770 | 210-212 West 21st Street |  | 1985 | C | not compared |
 | 770 | 222 West 21st Street |  | 1974 | C | not compared |
 | 770 | 224 West 21st Street |  | 1974 | C | not compared |
 | 770 | 234-238 West 21st Street |  | 1983 | C | not compared |
+| 770 | 202 Eighth Avenue |  | 1984 | C | not compared |
+| 770 | 229 West 20th Street |  | 1984 | C | not compared |
+| 770 | 225 West 20th Street |  | 1984 | C | not compared |
+| 770 | 207 West 20th Street |  | 1985 | C | not compared |
 | 771 | 247 West 21st Street |  | 1980 | C | not compared |
 | 771 | 223-231 West 21st Street |  | 1985 | C | not compared |
 | 771 | 213 West 21st Street |  | 1982 | C | not compared |
@@ -184,6 +191,7 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 788 | 520-526 Seventh Avenue, corner of W 38th |  | 1984 | C | ok |
 | 789 | 552-554 Seventh Avenue |  | 1983 | C | wrong front |
 | 789 | 556 Seventh Avenue |  | 1976 | D | not compared |
+| 796 | 143 West 20th Street |  | 1979 | C | not compared |
 | 797 | 133 West 21st Street |  | 1985 | C | not compared |
 | 798 | 148-156 West 23rd Street |  | 1980 | C | wrong front |
 | 798 | 151-155 West 22nd Street |  | 1985 | C | not compared |

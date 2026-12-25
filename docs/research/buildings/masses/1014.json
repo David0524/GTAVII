@@ -441,6 +441,14 @@
     208
    ],
    "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "668 Eighth Avenue",
+   "building": [
+    3845,
+    3847
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]
 }

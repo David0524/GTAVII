@@ -420,5 +420,85 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-736-22",
+   "today": "1-736-22"
+  },
+  "gameId": null,
+  "address": "West 38th Street, north side, old lot 22",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Yard or car park",
+  "front": {
+   "west38th": "Open ground behind a white painted wall, vans parked in front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 22",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already open in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Nothing in the map either.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-736-73",
+   "today": "1-736-73"
+  },
+  "gameId": null,
+  "address": "Tenth Avenue, W 38th to W 40th: tunnel roads and bus ramps",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Tunnel approach",
+  "front": {
+   "all": "No buildings. A wide sunken road junction for the Lincoln Tunnel with small islands; over it the concrete ramp of the bus terminal on heavy walls and piers."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 73",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "No building in the map. Check that the road level, the retaining walls and the bus ramp are there.",
+  "grade": 3,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

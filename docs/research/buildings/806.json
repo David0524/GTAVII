@@ -890,5 +890,164 @@
    "seenIn": "View 7, page 21",
    "light": "sunny, blue sky"
   }
+ },
+ {
+  "lot": {
+   "1974": "1-806-34",
+   "today": "1-806-7502"
+  },
+  "gameId": "3466, part",
+  "address": "845-855 Sixth Avenue, corner of W 30th",
+  "name": null,
+  "built": "not known, 1950s or 1960s by its look",
+  "demolished": null,
+  "heightM": 23.5,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Offices over shops",
+  "front": {
+   "sixthAvenue": "Modern office building: four floors of dark glass in long strips between white bands that run round the corner without a break; low shop floor with a pale sign band.",
+   "west30th": "The same bands along the side street."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00806/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 806 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Building year: must be before summer 1974 to count"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has one invented building over the whole avenue front of the block. The city record gives 23.5 m for this one.",
+  "grade": 1,
+  "visibility": 0.156,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-806-36",
+   "today": "1-806-7502"
+  },
+  "gameId": "3466, part",
+  "address": "Sixth Avenue, old lot 36 (north of 855)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": 14.0,
+  "storeys": "3, perhaps 4",
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "sixthAvenue": "White painted brick row, tall windows with dark hoods, plain cornice, shops with sign bands."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00806/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 806 lot 36",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has one invented building over the whole avenue front of the block. The city record gives 14.0 m for this one.",
+  "grade": 1,
+  "visibility": 0.156,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-806-40",
+   "today": "1-806-7502"
+  },
+  "gameId": "3466, part",
+  "address": "Sixth Avenue, old lot 40 (between 39 and the corner of W 31st)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": 21.6,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "sixthAvenue": "Narrow, richly ornamented dark front: groups of three windows with arches on two floors, slim columns, heavy cornice, pale sashes."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00806/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 806 lot 40",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has one invented building over the whole avenue front of the block. The city record gives 21.6 m for this one.",
+  "grade": 1,
+  "visibility": 0.156,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-806-50",
+   "today": "1-806-7502"
+  },
+  "gameId": null,
+  "address": "114 West 31st Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": 18.9,
+  "storeys": "4 to 5 (few windows)",
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "west31st": "Plain high tan-gray brick building, almost without windows on the side seen, a metal door front below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00806/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 806 lot 50",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this place. The city record gives 18.9 m for the old house.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

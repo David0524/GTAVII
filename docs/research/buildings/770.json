@@ -1062,5 +1062,1095 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-2",
+   "today": "1-770-2"
+  },
+  "gameId": 899,
+  "address": "200 Eighth Avenue",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Apartments over a shop",
+  "front": {
+   "eighthAvenue": "Tan-brown brick tenement, five stories, four bays of single sash windows with stone lintels, iron fire escape over floors 2 to 5, pale bracketed metal cornice. Shop front with a gray-blue awning. A pair with No. 202."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop awning. City tax record gives an alteration in 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 2",
+    "date": "1983-88",
+    "shows": "Front, seen at a steep angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Shops in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.0 m here, without a front of its own yet. The photo shows five stories, four bays, a fire escape and a cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-3",
+   "today": "1-770-3"
+  },
+  "gameId": 1558,
+  "address": "202 Eighth Avenue",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Apartments over shops",
+  "front": {
+   "eighthAvenue": "Brown brick tenement, five stories, four bays, stone lintels, iron fire escape over floors 2 to 5, a pale plain parapet on the near part and a dark bracketed cornice on the far part of the frontage. Shop fronts with dark awnings and a canopy."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s awnings. City tax record gives an alteration in 1984.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 3",
+    "date": "1983-88",
+    "shows": "Front, seen at a steep angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Where the line between Nos. 202 and 204 falls in the photo, and so whether the plain parapet belongs to No. 202",
+   "Shops in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.5 m here, without a front of its own yet. The photo shows five stories and a fire escape.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-770-4",
+   "today": "1-770-4"
+  },
+  "gameId": 1526,
+  "address": "204 Eighth Avenue",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Apartments over a shop",
+  "front": {
+   "eighthAvenue": "Dark red-brown brick tenement, five stories, about four bays, iron fire escape, dark cornice. Shop front with a sign band. North of it (lot 5) is only a low shop front, so the plain side wall shows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 4",
+    "date": "1983-88",
+    "shows": "Front against the light",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact color and bay count: the photo is dark",
+   "Shops in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.5 m here, without a front of its own yet. The photo shows five stories with a fire escape, beside a low neighbor.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-6",
+   "today": "1-770-6"
+  },
+  "gameId": 2219,
+  "address": "263 West 20th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Cream painted front, three bays (one partly under ivy), three floors of tall flat-headed windows with molded lintels, dark green bracketed cornice. Low basement. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Door and stoop are out of the picture",
+   "Whether it was painted cream in 1974",
+   "The city year 1901 looks late for this kind of house"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.7 m here, without a front of its own yet. The photo shows three stories of windows over a low basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-7",
+   "today": "1-770-7"
+  },
+  "gameId": 1804,
+  "address": "261 West 20th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Red-brown brick, two bays of segment-arched windows with pale lintels and sills, dark green bracketed cornice. White painted basement, doorway with a white surround at the right up a stoop. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Lower floor partly behind a tree",
+   "The city year 1901 looks late for this kind of house"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.9 m here, without a front of its own yet. The photo shows three stories over a raised basement and a bracketed cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-8",
+   "today": "1-770-8"
+  },
+  "gameId": "557, 803, 3120, 1044, 1236, 1859, 148, 2132",
+  "address": "245-259 West 20th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3",
+  "footprint": null,
+  "use": "Long institutional or industrial building (city class HH)",
+  "front": {
+   "west20th": "One very long three-story building of tan-brown brick, about 44 m, with a regular run of many segment-arched windows with stone sills, small openings at ground level and a plain flat parapet. A doorway with a white arched stone surround at the west end. No fire escape, no bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 8",
+    "date": "1983-88",
+    "shows": "Long front seen from the west end",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Use of the building in 1974",
+   "Number of bays was not counted"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.7 to 12.3 m here, without a front of its own yet. The map splits this one long front into eight narrow buildings; the photo (caption 245-59) shows one building of three stories with the same windows throughout.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-17",
+   "today": "1-770-17"
+  },
+  "gameId": 3387,
+  "address": "243 West 20th Street",
+  "name": "Women's Liberation Center (former Hook and Ladder 12)",
+  "built": "1866, Charles E. Hartshorn (2019 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3",
+  "footprint": null,
+  "use": "Former firehouse of Hook and Ladder 12 (to 1967); Women's Liberation Center from 1972",
+  "front": {
+   "west20th": "Anglo-Italianate firehouse in brown brick, three stories, three windows on each upper floor under arched cast-iron hoods, dentiled metal cornice with curved brackets, dark. Ground floor in a dark cast-iron frame with three fluted pilasters: the wide engine door and a narrower entrance to one side."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Women's Liberation Center, in the building",
+    "year": "1972 to 1987",
+    "source": "LPC designation report LP-2633, 2019"
+   }
+  ],
+  "changes": "Report: ground-floor doors and infill are replacements and the engine door was narrowed (date not given); windows replaced and masonry repaired about 2008; firehouse signs likely removed about 1967.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Designation report LP-2633, Women's Liberation Center, 2019: description, history, a c. 1938-43 tax photograph",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2633.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "When the ground-floor openings were altered: before or after 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.9 m here, without a front of its own yet. Photo and 2019 report show a three-story firehouse with three bays, arched hoods and a bracketed cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-18",
+   "today": "1-770-18"
+  },
+  "gameId": 2253,
+  "address": "241 West 20th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4",
+  "footprint": null,
+  "use": "Apartments over a ground-floor shop or office",
+  "front": {
+   "west20th": "Brown brick, four stories, three bays on the upper floors with flat lintels, black iron fire escape over floors 2 to 4, dark green bracketed cornice. Ground floor in a white painted shop front with a door at the left and a wide window."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the white ground floor was there in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.8 m here, without a front of its own yet. The photo shows four stories, three bays, a fire escape and a cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-19",
+   "today": "1-770-19"
+  },
+  "gameId": 1038,
+  "address": "239 West 20th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "6",
+  "footprint": null,
+  "use": "Tenement apartments",
+  "front": {
+   "west20th": "Gray stone-colored tenement, six stories, about four bays with molded arched and pedimented window hoods, iron fire escape, dark green cornice. Rusticated ground floor with a round-arched window and a columned entrance."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 19",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.9 m here, without a front of its own yet. The photo shows six stories with a fire escape and a heavy cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-20",
+   "today": "1-770-20"
+  },
+  "gameId": 2687,
+  "address": "237 West 20th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Tenement apartments",
+  "front": {
+   "west20th": "Tan brick with pale stone bands, five stories, two bays of paired windows, iron fire escape down the left bay, dark green cornice. Door at the right of the ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 20",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.7 m here, without a front of its own yet. The photo shows five stories, paired windows, a fire escape and a cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-21",
+   "today": "1-770-21"
+  },
+  "gameId": 348,
+  "address": "233 West 20th Street",
+  "name": null,
+  "built": "1824 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3",
+  "footprint": null,
+  "use": "House",
+  "front": {
+   "west20th": "Low old house in tan-brown brick, set behind street trees: three bays, small top-floor windows and taller windows below, broad white lintels, a white cornice band under a flat roof with a small rooftop structure. White Greek Revival doorway."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 2006 (six floors today).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 21",
+    "date": "1983-88",
+    "shows": "Front behind trees",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether there is a basement floor hidden behind the parked car"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 23.8 m here, without a front of its own yet. The 1980s photo shows a house of about three stories, far lower than 23.8 m. City records give an alteration in 2006 and six floors today, so the map seems to copy later additions.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-23",
+   "today": "1-770-23"
+  },
+  "gameId": 407,
+  "address": "231 West 20th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Tenement apartments",
+  "front": {
+   "west20th": "White painted front, three stories over a basement, four bays of flat-headed windows, black iron fire escape over the middle, flat dark cornice. High stoop with the door left of the middle."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 2021.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 23",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was painted white in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.4 m here, without a front of its own yet. The photo shows three stories over a raised basement, a fire escape and a stoop.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-24",
+   "today": "1-770-24"
+  },
+  "gameId": 1428,
+  "address": "229 West 20th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Tenement apartments",
+  "front": {
+   "west20th": "Pale gray painted tenement, five stories, three bays, black iron fire escape, dark bracketed cornice. Ground floor with horizontal rustication and three round-headed openings, the door in the middle."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1984.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 24",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.6 m here, without a front of its own yet. The photo shows five stories, a fire escape and a cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-770-25",
+   "today": "1-770-25"
+  },
+  "gameId": 2244,
+  "address": "227 West 20th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Tenement apartments",
+  "front": {
+   "west20th": "Light gray tenement, five stories, paired and single flat-headed windows, a wide fire escape painted pale across most of the front, plain flat top with no bracketed cornice seen. Ground floor with a central door between wide windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 25",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Bay count and top edge: much is behind the fire escape"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.1 m here, without a front of its own yet. The photo shows five stories and a wide fire escape.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-26",
+   "today": "1-770-26"
+  },
+  "gameId": 578,
+  "address": "225 West 20th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Tenement apartments",
+  "front": {
+   "west20th": "Tan brick tenement, five stories, four bays with stone lintels, iron fire escape in the middle bays, dark green cornice. Ground floor in dark rusticated stone with round-headed windows each side of an arched door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1984.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 26",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. The photo shows five stories, four bays, a fire escape and a cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-770-27",
+   "today": "1-770-27"
+  },
+  "gameId": 2762,
+  "address": "223 West 20th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Tenement apartments",
+  "front": {
+   "west20th": "Light gray-tan brick tenement, five stories, four bays of round-cornered windows, iron fire escape in the middle, dark green cornice. Ground floor painted red-orange."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 27",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the ground floor was painted this color in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.6 m here, without a front of its own yet. The photo shows five stories, four bays, a fire escape and a cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-28",
+   "today": "1-770-28"
+  },
+  "gameId": 1539,
+  "address": "221 West 20th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Tenement apartments",
+  "front": {
+   "west20th": "Gray-tan tenement, five stories, four bays with molded stone window frames and hoods, iron fire escape in the middle bays, dark green cornice. Pale rusticated ground floor with a central door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1988.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 28",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.0 m here, without a front of its own yet. The photo shows five stories, four bays, a fire escape and a cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-29",
+   "today": "1-770-29"
+  },
+  "gameId": 544,
+  "address": "219 West 20th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Tenement apartments",
+  "front": {
+   "west20th": "White painted tenement, five stories, about four bays with molded hoods, black iron fire escape on the left bays, dark cornice. Ground floor with dark-framed openings."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 2005.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 29",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was painted white in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.7 m here, without a front of its own yet. The photo shows five stories, a fire escape and a cornice; the next lot to the east is a one-story garage.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-30",
+   "today": "1-770-30"
+  },
+  "gameId": 68,
+  "address": "217 West 20th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "1",
+  "footprint": null,
+  "use": "Garage or workshop",
+  "front": {
+   "west20th": "One-story red brick garage: a wide vehicle door right of center, a small door at the left, a plain brick parapet with a shallow panel."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 2016 (six floors today).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 30",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s (a building stood in the 1980s)"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 5.6 m here, without a front of its own yet. The photo shows a one-story brick garage, which fits the map's height.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-31",
+   "today": "1-770-31"
+  },
+  "gameId": "565, 2129",
+  "address": "215 West 20th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "7",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "west20th": "Tall pale gray loft, seven floors by the city record: banded stone-like lower floors, plain upper floors, iron fire escape across the middle, a large painted name sign along the top. Ground floor with dark shop or loading fronts. Plain dark brick side wall facing west."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 31",
+    "date": "1983-88",
+    "shows": "Front from the east, with the west side wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Six or seven levels: the top is taken by the sign",
+   "Wording of the painted sign"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 26.3 to 26.6 m here, without a front of its own yet. The map has the 50-foot front as two buildings (565 and 2129); the photo shows a tall loft of about seven floors.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-33",
+   "today": "1-770-33"
+  },
+  "gameId": 971,
+  "address": "209 West 20th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "1",
+  "footprint": null,
+  "use": "Garage",
+  "front": {
+   "west20th": "One-story garage in pale cream brick with a stepped parapet, a wide white roll-up door and a boarded bay at the left."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Today's building dates from 2004 (city tax record).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 33",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s (the garage stood then)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. The 1980s photo shows a one-story garage; city records date the present seven-story building to 2004.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-34",
+   "today": "1-770-34"
+  },
+  "gameId": 1134,
+  "address": "207 West 20th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "west20th": "Plain pale buff brick front, flat top, two unequal bays: a narrow window and a wide window on each of three floors, air-conditioner sleeves under them, a thin band over the lowest floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1985.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The front looks like a rebuilding; the tax record gives an alteration in 1985. The 1974 front is unknown"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.8 m here, without a front of its own yet. The photo shows this plain front of three floors over a basement, but it may date from the 1985 alteration.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-770-35",
+   "today": "1-770-35"
+  },
+  "gameId": 1551,
+  "address": "205 West 20th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Apartments over shops",
+  "front": {
+   "west20th": "Blue-gray painted tenement, five stories, four bays, white lintels, round-arched windows on the fourth floor, black iron fire escape in the middle, flat top. Two shop fronts flanking the door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 35",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Paint color in 1974",
+   "Shops in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.8 m here, without a front of its own yet. The photo shows five stories, four bays and a fire escape.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-36",
+   "today": "1-770-36"
+  },
+  "gameId": 1318,
+  "address": "201 West 20th Street, corner of Seventh Avenue",
+  "name": null,
+  "built": "1890 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4",
+  "footprint": null,
+  "use": "Shops with apartments above",
+  "front": {
+   "seventhAvenue": "Narrow corner house, four stories, windows with pale lintels, a glazed shop bay with yellow signs on the second floor at the corner, a tall blade sign, bracketed cornice.",
+   "west20th": "Long side wall painted dark gray-green, a few pale-linteled windows in two columns, the cornice carried along the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s yellow shop signs and blade sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 36",
+    "date": "1983-88",
+    "shows": "Corner from across Seventh Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Shops in 1974",
+   "Whether the paint and the second-floor shop bay were there in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.7 m here, without a front of its own yet. The photo shows a four-story corner house with a painted side wall.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-37",
+   "today": "1-770-37"
+  },
+  "gameId": 1882,
+  "address": "172 Seventh Avenue",
+  "name": null,
+  "built": "1890 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4",
+  "footprint": null,
+  "use": "Shop with apartments above",
+  "front": {
+   "seventhAvenue": "Gray painted brick house, four stories, about three bays with white lintels, black iron fire escape, pale bracketed cornice. Full-width shop front. A matched pair with No. 174."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s yellow hardware sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 37",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Shops in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.2 m here, without a front of its own yet. The photo shows four stories, a fire escape and a cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-38",
+   "today": "1-770-38"
+  },
+  "gameId": 2194,
+  "address": "174 Seventh Avenue",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4",
+  "footprint": null,
+  "use": "Shop with apartments above",
+  "front": {
+   "seventhAvenue": "Gray painted brick house, four stories, three bays of sash windows with white lintels and sills, pale bracketed cornice. Shop front with a wide sign band. Twin of No. 172 apart from the fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: power tools and machinery.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 38",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Shops in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.3 m here, without a front of its own yet. The photo shows four stories, three bays and a cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

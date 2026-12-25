@@ -1539,5 +1539,83 @@
   "grade": 2,
   "visibility": 0.072,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-4",
+   "today": "1-1014-not known"
+  },
+  "gameId": "3845 to 3847, part",
+  "address": "668 Eighth Avenue",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not countable: covered by signs",
+  "footprint": null,
+  "use": "Food shop in the 1980s",
+  "front": {
+   "eighthAvenue": "Narrow shop front all covered by large painted food signs, a row of round ornaments and a sign frame on the roof."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 4",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has invented buildings of 15 to 43 m here.",
+  "grade": 1,
+  "visibility": 0.072,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-136",
+   "today": "1-1014-not known"
+  },
+  "gameId": null,
+  "address": "West 43rd Street, old lot 136 (west of the corner of Broadway; number cut off)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "west43rd": "Dark gray front with a wide window group on each of three floors, small square windows in the top floor, dark awning over a restaurant door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0136.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 136",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map number was not matched: compare by position with 1970.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

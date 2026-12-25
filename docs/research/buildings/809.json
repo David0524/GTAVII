@@ -1160,5 +1160,46 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-809-75",
+   "today": "1-809-not known"
+  },
+  "gameId": 2599,
+  "address": "156-160 West 34th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": 46.7,
+  "storeys": 9,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west34th": "Tall narrow-looking loft of brown brick: about eight even rows of windows with stone sills over a two-story shop front, a dark cornice; its east side is a high bare pale wall that shows far down the street."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: a steak restaurant with a red awning.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Stories counted at a steep angle, good to about one"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 46.7 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": 0.051,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

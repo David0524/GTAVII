@@ -641,5 +641,1234 @@
   "builtOrAltered1974to1985": {
    "altered": "1985"
   }
+ },
+ {
+  "lot": {
+   "1974": "1-744-6",
+   "today": "1-744-6"
+  },
+  "gameId": 119,
+  "address": "361 West 20th Street",
+  "name": null,
+  "built": "1860 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement, with roof dormers",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Italianate Cushman house in brownstone, dark gray-brown in the 1980s. Three bays. Raised basement, parlor floor with two tall windows on the left and an arched doorway on the right up a stoop, two upper floors of segment-arched windows. Dark bracketed cornice, a dormer on the roof. Iron railings, no fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 6",
+    "date": "1983-88",
+    "shows": "Front, with the white apartment house to the west",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: Nos. 361 to 355, built for Don Alonzo Cushman; original dormers, cornices and stoops",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The map height may include the dormer roof; it was not compared with a measured cornice height"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.4 m here, without a front of its own yet. The photo and the 1970 report show three stories over a raised basement, three bays, bracketed cornice and dormers.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-7",
+   "today": "1-744-7"
+  },
+  "gameId": 3419,
+  "address": "359 West 20th Street",
+  "name": null,
+  "built": "1858 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Italianate Cushman house in brownstone, pale pinkish gray in the 1980s. Three bays. Raised basement, two parlor windows left of an arched doorway up a stoop, segment-arched windows on the two floors above. Dark bracketed cornice continuous with its neighbors. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1985.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: Nos. 361 to 355; dormers kept except at No. 359",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The 1970 report says No. 359 had lost its dormers; the map height of 17.7 m matches the neighbors that have them"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.7 m here, without a front of its own yet. Photo and 1970 report show three stories over a raised basement, three bays and a bracketed cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-744-8",
+   "today": "1-744-8"
+  },
+  "gameId": 3534,
+  "address": "357 West 20th Street",
+  "name": null,
+  "built": "1858 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement, with roof dormers",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Italianate Cushman house in brownstone, gray-tan in the 1980s. Three bays. Raised basement, two parlor windows left of an arched doorway (white double door) up a stoop, segment-arched windows above. Dark bracketed cornice, two dormers on the roof. Iron stoop rails, no fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: Nos. 361 to 355",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The map height may include the dormer roof; it was not compared with a measured cornice height"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.1 m here, without a front of its own yet. Photo and 1970 report show three stories over a raised basement, three bays, cornice and dormers.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-9",
+   "today": "1-744-9"
+  },
+  "gameId": 3656,
+  "address": "355 West 20th Street",
+  "name": null,
+  "built": "1858 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement, with roof dormers",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Italianate Cushman house in brownstone, brown-gray. Three bays. The doorway on the right keeps a carved segmental-arched hood on brackets over dark outer doors, up a stoop. Segment-arched windows, dark bracketed cornice, dormers on the roof. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: Nos. 361 to 355; the arched entablature and carved doors remain at No. 355",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The map height may include the dormer roof; it was not compared with a measured cornice height"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. Photo and 1970 report show three stories over a raised basement, the carved door hood, cornice and dormers.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-10",
+   "today": "1-744-10"
+  },
+  "gameId": 3260,
+  "address": "353 West 20th Street",
+  "name": null,
+  "built": "1852-53 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Red-brown brick front with flat brownstone lintels and sills, style between Greek Revival and Italianate. Three bays. Raised brownstone basement, two tall parlor windows with white sash left of a doorway with a white door up a stoop. Dark bracketed cornice, no dormers. Original iron railings, no fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: No. 353, built for John Waters; original cast iron railings; the door had been replaced",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.1 m here, without a front of its own yet. Photo and 1970 report show three stories over a raised basement, three bays and a bracketed cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-11",
+   "today": "1-744-11"
+  },
+  "gameId": 991,
+  "address": "351 West 20th Street",
+  "name": null,
+  "built": "1864 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Narrow Italianate house, dark gray-brown in the 1980s photo. Two bays of segment-arched windows. Raised basement with stoop, dark cornice. A tree hides the lower floors. No fire escape seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1980.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 11",
+    "date": "1983-88",
+    "shows": "Front, lower part behind a tree",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: Nos. 351 and 349, built for Smith and Mead; original sash on floors 1 and 2 of No. 351",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the dark color is paint or only the exposure",
+   "Door and lower floors hidden in the photo"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.8 m here, without a front of its own yet. Photo and 1970 report show a two-bay house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change.",
+  "builtOrAltered1974to1985": {
+   "altered": "1980"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-744-12",
+   "today": "1-744-12"
+  },
+  "gameId": 3763,
+  "address": "349 West 20th Street",
+  "name": null,
+  "built": "1864 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Narrow Italianate house, gray-brown. Two bays of segment-arched windows. Raised basement with stoop and original iron railings and newel posts (1970 report). Pale bracketed and paneled cornice. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 12",
+    "date": "1983-88",
+    "shows": "Front, partly behind a tree and a rental trailer",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: Nos. 347 and 349 keep bracketed and paneled cornices; door frames and lintels made flush",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.7 m here, without a front of its own yet. Photo and 1970 report show a two-bay house of three stories over a raised basement with a bracketed cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-13",
+   "today": "1-744-13"
+  },
+  "gameId": 3276,
+  "address": "347 West 20th Street",
+  "name": null,
+  "built": "1856 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Narrow Italianate house, gray-tan in the 1980s. Two bays. Raised basement, one tall parlor window left of the door up a stoop, segment-arched windows above with flush lintels. Pale bracketed cornice shared in line with No. 349. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1999.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 13",
+    "date": "1983-88",
+    "shows": "Front, with a bare tree",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: No. 347, built for Moses Parker",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.0 m here, without a front of its own yet. Photo and 1970 report show a two-bay house of three stories over a raised basement with a bracketed cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-14",
+   "today": "1-744-14"
+  },
+  "gameId": 3650,
+  "address": "345 West 20th Street",
+  "name": null,
+  "built": "1851-52 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Brown-gray front, taller than its neighbors. Three bays. Raised basement, parlor floor, two floors and a low attic story of small windows. Projecting dark hoods over every window, Greek Revival door frame right of the parlor windows, stoop with iron rails. Heavy dark bracketed cornice. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 2005.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 14",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: No. 345, built for G. W. Messereau; attic windows like the others; sheet metal entablature",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.9 m here, without a front of its own yet. Photo and 1970 report show a three-bay house with attic windows under a bracketed cornice, four stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-15",
+   "today": "1-744-15"
+  },
+  "gameId": 3618,
+  "address": "343 West 20th Street",
+  "name": null,
+  "built": "1849 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Greek Revival house in orange-red brick. Three bays. Pale raised basement, parlor windows left of a doorway with a flat entablature and a wood door, stoop. Flat projecting metal lintels. A plain high brick parapet in place of a cornice. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: No. 343, built for William S. Hunt; cornice replaced by a high parapet",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.8 m here, without a front of its own yet. Photo and 1970 report show three stories over a raised basement, three bays and a high parapet with no cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-16",
+   "today": "1-744-16"
+  },
+  "gameId": 3677,
+  "address": "341 West 20th Street",
+  "name": null,
+  "built": "1846-47 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Greek Revival house in red-brown brick. Three bays. Raised basement, parlor windows left of a doorway with a flat entablature, stoop with iron rails. Flat lintels, dark bracketed cornice. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: No. 341, built for Mary Grant",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "5"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.8 m here, without a front of its own yet. Photo and 1970 report show three stories over a raised basement with a bracketed cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-17",
+   "today": "1-744-17"
+  },
+  "gameId": 3710,
+  "address": "339 West 20th Street",
+  "name": null,
+  "built": "1845 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Red brick. Three bays with pale lintels on the parlor floor and two floors above, then an added studio floor with one wide band of glass under a plain flat top. No cornice. The stoop had been removed. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 2000.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: No. 339, built for John Beaver; stoop removed, cornice removed and studio floor added by an earlier alteration",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "6"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.8 m here, without a front of its own yet. Photo and 1970 report show a three-bay brick house with a studio floor on top, no cornice and no stoop.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-18",
+   "today": "1-744-18"
+  },
+  "gameId": 2686,
+  "address": "337 West 20th Street",
+  "name": null,
+  "built": "1852 (1970 report; city tax record says 1850)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4",
+  "footprint": null,
+  "use": "Apartments, ground floor remodeled",
+  "front": {
+   "west20th": "Plain red brick house with four narrow bays on the three upper floors, pale lintels. Black iron fire escape down the middle over floors 2 to 4. Ground floor faced in pale stucco with two arched windows, a wide middle window and a door at the right. Flat parapet, no cornice. No stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: No. 337, built for George Webb with a shop and a passageway to a rear house",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "6"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the stucco ground floor looked the same in 1974 or comes from the 1987 work"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.6 m here, without a front of its own yet. Photo shows four stories with a fire escape and a remodeled ground floor; the 1970 report says the ground floor had been remodeled more than once.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-19",
+   "today": "1-744-19"
+  },
+  "gameId": 3686,
+  "address": "335 West 20th Street",
+  "name": null,
+  "built": "1849, remodeled 1892 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Red brick front dressed in the 1890s manner. Three bays. Pale stone basement, parlor windows with pointed incised hoods, a pedimented door hood on posts at the right, high stoop with iron rails. Incised flat lintels above. Green-painted bracketed metal cornice. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 19",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: No. 335, built for Noah Woodruff, remodeled 1892",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "6"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Cornice color in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.2 m here, without a front of its own yet. Photo and 1970 report show the 1892 front: three bays, incised lintels, entablature and cornice over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-20",
+   "today": "1-744-20"
+  },
+  "gameId": 1239,
+  "address": "333 West 20th Street",
+  "name": null,
+  "built": "1855, one story added about 1893 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5",
+  "footprint": null,
+  "use": "Apartments or house",
+  "front": {
+   "west20th": "Gray-beige painted front, three bays, five stories. Ground floor with a sill band above it, two windows and an arched double door at sidewalk level on the right. Plain flat-headed windows with dark lintels above. Flat dark projecting cornice. Wrought iron areaway railing. No stoop, no fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 2014.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 20",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: No. 333, built for John Howe; street-level double doors; first floor brownstone, upper stories brick",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "6"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The report says brick above a brownstone ground floor; the 1980s photo reads gray-beige, so paint or stucco is possible"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.6 m here, without a front of its own yet. Photo and 1970 report agree: entry at street level and an added top story, five stories in all.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-21",
+   "today": "1-744-21"
+  },
+  "gameId": 1512,
+  "address": "331 West 20th Street",
+  "name": null,
+  "built": "1846 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Greek Revival house in salmon-red brick. Three bays with flat projecting lintels, small top-floor windows. Doorway with a flat entablature at the right with a narrow side window, stoop, full iron railings. Dark cornice with small blocks. A passage to a rear house. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1976.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 21",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: No. 331, built for Moses Parker; only Greek Revival house here with a passage to a rear building",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "6"
+   },
+   {
+    "what": "Chelsea Historic District Extension report, 1981: mentions the surviving passage at No. 331",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1088.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "What the 1976 alteration in the tax record changed"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.3 m here, without a front of its own yet. Photo and 1970 report show the brick front, the cornice, the doorway and iron railings.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change.",
+  "builtOrAltered1974to1985": {
+   "altered": "1976"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-744-22",
+   "today": "1-744-22"
+  },
+  "gameId": 3506,
+  "address": "329 West 20th Street",
+  "name": null,
+  "built": "1861 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Very narrow Italianate brownstone, one of a matched pair, two bays. Rusticated parlor floor with an arched window and an arched doorway up its own stoop, three floors of segment-arched windows with hoods above. Dark bracketed cornice. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 22",
+    "date": "1983-88",
+    "shows": "Front of the pair",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: Nos. 329 and 327, built for William S. Hunt, each 12.6 feet wide",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "6"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. Photo and 1970 report show a two-bay brownstone of four stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-23",
+   "today": "1-744-23"
+  },
+  "gameId": 3507,
+  "address": "327 West 20th Street",
+  "name": null,
+  "built": "1861 (1970 report)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west20th": "Very narrow Italianate brownstone, one of a matched pair, two bays. Rusticated parlor floor with an arched window and an arched doorway up its own stoop, three floors of segment-arched windows with hoods above. Dark bracketed cornice. No fire escape. The rusticated basement, the panel under the window and the keystones over door and window are kept."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 23",
+    "date": "1983-88",
+    "shows": "Front of the pair",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970: Nos. 329 and 327, built for William S. Hunt, each 12.6 feet wide",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "6"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. Photo and 1970 report show a two-bay brownstone of four stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Color seen in the 1980s only: paint, sashes and doors may differ from 1974. Stories, bays, window openings and masonry details are backed by the 1970 report or are unlikely to change."
+ },
+ {
+  "lot": {
+   "1974": "1-744-30",
+   "today": "1-744-30"
+  },
+  "gameId": 1338,
+  "address": "313 West 20th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3",
+  "footprint": null,
+  "use": "Shop below, apartments above",
+  "front": {
+   "west20th": "Low orange-tan brick house with a pale painted shop floor under a blue sign band (roll-down door at left, doors at right). Two floors of windows above with pale sills, an iron fire escape down the middle, a bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop front with blue sign band in the 1980s; sign not legible.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 30",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record says 3.5 floors; a half level could not be seen",
+   "Bay count is uncertain behind the fire escape"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 15.0 m here, without a front of its own yet. The photo shows three stories, clearly lower than the four-story house at No. 311, which the map has at 14.5 m.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-744-31",
+   "today": "1-744-31"
+  },
+  "gameId": 1535,
+  "address": "311 West 20th Street",
+  "name": null,
+  "built": "1850 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4",
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "west20th": "White painted brick, three bays, four stories, with dark green shutters on the three upper floors. Ground floor with tall windows and the door at the left. Dark bracketed cornice. No fire escape, no stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 31",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was already painted white with shutters in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.5 m here, without a front of its own yet. The photo shows four stories and three bays, white with green shutters.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-744-32",
+   "today": "1-744-32"
+  },
+  "gameId": "1557, 3096",
+  "address": "307 West 20th Street",
+  "name": null,
+  "built": "1850 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4",
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "west20th": "Wide red brick house front, 50 feet, four stories, about eight bays of small windows with pale stone lintels. Iron fire escape near the west end. Dark bracketed cornice along the whole width. Ground floor windows with pale lintels and dark doors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 32",
+    "date": "1983-88",
+    "shows": "Front, seen at an angle, partly behind a tree and a truck",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact number of bays and doors; a second fire escape may be hidden",
+   "Lot 33 has no 1980s photo, so it is probably merged in this lot"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.0 m here, without a front of its own yet. The map splits this lot into two buildings (1557 and 3096), both 13 m; the photo shows four stories under one cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-744-34",
+   "today": "1-744-34"
+  },
+  "gameId": 2703,
+  "address": "305 West 20th Street",
+  "name": null,
+  "built": "1850 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4",
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "west20th": "Gray-olive front, three bays, four stories, with a black iron fire escape over the upper floors. Plain lintels. A raised stepped parapet with end caps instead of a bracketed cornice. Door on the ground floor left of the middle."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 1985.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 34",
+    "date": "1983-88",
+    "shows": "Front, at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the front had this color and parapet before the 1985 work"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.0 m here, without a front of its own yet. The photo shows four stories, three bays and a fire escape.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-744-35",
+   "today": "1-744-35"
+  },
+  "gameId": 1812,
+  "address": "303 West 20th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3",
+  "footprint": null,
+  "use": "Small house or shop with rooms above",
+  "front": {
+   "west20th": "Dark red brick, three stories, three bays of wide windows with broad white lintels and sills. Flat top with no cornice. Ground floor with a white door at the right. No fire escape, no stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 35",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.4 m here, without a front of its own yet. The photo shows three stories and three bays.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-744-36",
+   "today": "1-744-36"
+  },
+  "gameId": 2230,
+  "address": "197 Eighth Avenue, northwest corner of W 20th",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4",
+  "footprint": null,
+  "use": "Apartments over shops",
+  "front": {
+   "eighthAvenue": "Gray-brown four-story corner house, about six bays of windows with flat hoods on the three upper floors, a dark projecting bracketed cornice. A fire escape on the northern bays. Two shop fronts.",
+   "west20th": "Long side in the same finish with the cornice carried round and a fire escape; the shop front turns the corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo are not legible. City tax record gives an alteration in 1980.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 36",
+    "date": "1983-88",
+    "shows": "Corner, both sides",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact bay count",
+   "Shops in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.7 m here, without a front of its own yet. The photo shows four stories with a bracketed cornice on both streets.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1980"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-744-38",
+   "today": "1-744-38"
+  },
+  "gameId": 941,
+  "address": "201 Eighth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3",
+  "footprint": null,
+  "use": "Shop with two floors above",
+  "front": {
+   "eighthAvenue": "White painted or stuccoed front, three stories: two wide dark ribbon windows one over the other, and a stepped parapet with a low peak in the middle. Shop front with a white sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop sign, not legible. City tax record gives an alteration in 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 38",
+    "date": "1983-88",
+    "shows": "Front from across the avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the white front with ribbon windows was there in 1974 or dates from the 1987 alteration or another late change"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.2 m here, without a front of its own yet. The photo shows three stories behind a white modern front.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-744-39",
+   "today": "1-744-39"
+  },
+  "gameId": 2936,
+  "address": "203 Eighth Avenue",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3",
+  "footprint": null,
+  "use": "Shop with apartments above",
+  "front": {
+   "eighthAvenue": "Brown brick house, three stories, three bays of plain sash windows with stone lintels on floors 2 and 3, a flat dark cornice. Shop front with awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop sign and red awning.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 39",
+    "date": "1983-88",
+    "shows": "Front from across the avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Shops in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.2 m here, without a front of its own yet. The photo shows three stories and three bays.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-744-47",
+   "today": "1-744-47"
+  },
+  "gameId": 2391,
+  "address": "310 West 21st Street (west half of the pale house at Nos. 308-310)",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4",
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "west21st": "Pale yellow painted brick above a white painted ground floor, four stories, one long front shared with No. 308 (lot 46) with about ten small bays across both, small square-headed windows, a fire escape, a dark cornice. Several doors and windows at sidewalk level."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City tax record gives an alteration in 2013.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 46",
+    "date": "1983-88",
+    "shows": "The long pale four-story front, Nos. 308-310",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00744/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 744 lot 48",
+    "date": "1983-88",
+    "shows": "No. 312 with the pale house beside it",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Lot 47 has no photo of its own (404): that the long pale front covers it rests on the neighbors (lots 45 and 48) and the lot widths",
+   "Lot 46 (No. 308, done elsewhere) should be the same four-story front"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 18.8 m here, without a front of its own yet. The 1980s photos show four stories here, under the roof line of the five-story house at No. 312. The city lists five floors today, altered 2013, so the map seems to copy a later added story.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

@@ -1094,5 +1094,52 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-799-25",
+   "today": "1-799-24"
+  },
+  "gameId": "5547, 5548",
+  "address": "123-131 West 23rd Street",
+  "name": "Church of St. Vincent de Paul",
+  "built": "1868, present front 1939",
+  "demolished": null,
+  "heightM": 19.3,
+  "storeys": "a church, not floors",
+  "footprint": null,
+  "use": "Roman Catholic church",
+  "front": {
+   "west23rd": "Classical stone front, dark gray-brown with soot: flat pillars at both sides, a plain broad wall with one round window in the middle, a doorway with a carved frame and a small figure niche below it, a heavy cornice and a low triangular gable with a cross. Two street trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Parish closed in 2013.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 25",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "New York Sun, article on the church",
+    "link": "https://www.nysun.com/article/arts-st-vincent-de-paul-faces-a-sad-fate",
+    "says": "Dedicated in 1868; the present front dates from 1939 (seen as a search summary)"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Kind of stone"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has parts of 17.0 and 19.3 m here, without a front of their own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes and wall paint may be later than 1974."
  }
 ]

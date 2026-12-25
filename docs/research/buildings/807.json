@@ -899,5 +899,44 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Nothing seen: record only."
+ },
+ {
+  "lot": {
+   "1974": "1-807-43",
+   "today": "1-807-not known"
+  },
+  "gameId": null,
+  "address": "Sixth Avenue, northwest corner of W 31st",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": 28.3,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Offices over shops",
+  "front": {
+   "corner": "Dark brick corner building with stone trim: round-arched windows on the top floors, grouped windows below, dark cornice; a white sign band round the second floor, shops with red and white signs below; an advertising board on the W 31st side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: a dental center on the second floor.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this place. The city record has three parts here, 28.3 m at the corner, 17.7 and 20.4 m behind.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

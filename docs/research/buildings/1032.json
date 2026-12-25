@@ -441,32 +441,121 @@
  },
  {
   "lot": {
-   "1974": "1-1032-not found",
-   "today": "1-1032-7501"
+   "1974": "1-1032-5",
+   "today": "1-1032-5"
   },
-  "gameId": "2364, 2365, 2366",
-  "address": "350 West 42nd Street",
+  "gameId": null,
+  "address": "353 West 41st Street",
   "name": null,
   "built": "not known",
   "demolished": null,
   "heightM": null,
-  "storeys": null,
+  "storeys": 5,
   "footprint": null,
-  "use": null,
+  "use": "Lofts",
   "front": {
-   "west42nd": "Not known."
+   "west41st": "Broad loft of dark brick with a pale frame of piers and bands, wide steel windows on every floor, loading doors below."
   },
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
   "records": [],
-  "confidence": "E",
+  "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",
-  "verdictWhy": "The map has invented buildings of 15.2 to 18.7 m here. The tower on the lot dates from 2004. Nothing was found that shows the lot in 1974, so they can be neither confirmed nor thrown out.",
+  "verdictWhy": "The map number was not matched: compare by position with 2368.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1032-57",
+   "today": "1-1032-7501"
+  },
+  "gameId": "2364 to 2366, part",
+  "address": "West 42nd Street, old lot 57 (about 348)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "west42nd": "Low old front with a corrugated pale panel upstairs, an upright parking sign, a dark shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 57",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has invented buildings of 15.2 to 18.7 m here.",
+  "grade": 1,
+  "visibility": 0.039,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1032-58",
+   "today": "1-1032-7501"
+  },
+  "gameId": "2364 to 2366, part",
+  "address": "West 42nd Street, old lot 58 (about 350-354)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Car park",
+  "front": {
+   "west42nd": "Open car park reaching far back to the rear of a dark five-story loft on W 41st."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already open in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has three invented strips of 15.2 to 18.7 m (2364 to 2366) across this lot and the next. The 1980s photo shows a car park here and a low house beside it.",
   "grade": null,
   "visibility": 0.039,
-  "mayHaveChanged": null
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

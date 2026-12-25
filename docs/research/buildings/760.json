@@ -1432,5 +1432,83 @@
   "grade": 1,
   "visibility": 0.007,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-760-16",
+   "today": "1-760-17"
+  },
+  "gameId": "290, part",
+  "address": "345 West 36th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": 18.3,
+  "storeys": "6 or 7 (one row is hard to read)",
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "west36th": "Handsome narrow loft with a white front: four windows on every floor between slim upright piers, thin ledges, a dark cornice; shop floor painted green with columns."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00760/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 760 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has one four-story house (game 290) across this lot and the next. The white loft is a front of its own.",
+  "grade": 1,
+  "visibility": 0.038,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-760-67",
+   "today": "1-760-68"
+  },
+  "gameId": 352,
+  "address": "West 37th Street, old lot 67 (number cut off)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": 8.2,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Garage or workshop",
+  "front": {
+   "west37th": "Low yellow-brown brick front: a band of small panes upstairs, a wide roller door below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00760/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 760 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has an invented building of 29.2 m here. The city record gives 8.2 m for the old house.",
+  "grade": 1,
+  "visibility": 0.007,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]
