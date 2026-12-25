@@ -183,6 +183,8 @@ export function readChunk(buf: ArrayBuffer): ChunkData {
     o = end;
   }
   if (out.buildings.some((b) => RESHAPED.has(b.id) || OLDER.has(b.id))) out.buildings = out.buildings.flatMap((b): BuildingRec[] => (OLDER.get(b.id)?.was === b.height && (OLDER.get(b.id)!.points ?? b.rings[0].length / 2) === b.rings[0].length / 2 ? OLDER.get(b.id)!.now : RESHAPED.get(b.id))?.map(({ ring, ...q }) => ({ ...b, floors: Math.max(1, Math.round((b.floors * q.height) / Math.max(1, b.height))), ...q, ...(ring ? { ao: undefined, rings: [Float32Array.from(ring, (v, k) => v - ((k % 2 ? out.j : out.i) + 0.5) * 200)] } : {}) })) ?? [b]);
+  // the map's stand-in marquees (a band of bulbs over the shop) go where 42nd Street's own fronts hang real ones, Seventh to past Eighth Avenue
+  for (const d of out.doors) if (d.marquee) { const x = d.x + (out.i + 0.5) * 200, z = d.z + (out.j + 0.5) * 200; if (x > -945 && x < -620 && z > -1632 && z < -1390) d.marquee = false; }
   if (out.buildings.some((b) => NOT_THERE.has(b.id))) { out.buildings = out.buildings.filter((b) => !NOT_THERE.has(b.id)); out.doors = out.doors.filter((d) => !NOT_THERE.has(d.buildingId)); }
   return out;
 }

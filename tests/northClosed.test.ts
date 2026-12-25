@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readChunk } from '../src/shared/chunkFormat';
+import fs from 'node:fs';
 import { gaps } from '../tools/exteriors/closed';
 import { buildHeroBuilding } from '../src/world/exteriors/facade';
 import { HERO_BUILDINGS } from '../src/world/exteriors/buildings';
@@ -35,4 +37,8 @@ test('the houses on Eighth Avenue, and the corner of Seventh between its sign bo
   for (const [id, face, air, roof] of [['eighth_south', 0, 21.5, 11], ['eighth_south', 1, 0.01, 12.6], ['eighth_north', 0, 72, 5.6], ['eighth_north', 1, 156, 8.2], ['corner200', 0, 45, 9.4], ['corner200', 1, 45, 9.4]] as [string, number, number, number][]) for (const lod of [0, 1] as const) for (const g of gaps(id, lod, [[0, 0]]).filter((q) => q.face === face)) {
     const low = Math.min(...g.at.map((q) => +/y([-\d.]+)/.exec(q)![1])); assert.ok(g.m2 <= air && (g.m2 < 0.01 || low > roof - 0.1), `${id} LOD${lod} face ${face}: ${g.m2.toFixed(1)} m2 open, lowest at ${low} m`);
   }
+});
+test('no stand-in marquee of the map lies over 42nd Street\'s own signs', () => {
+  const left: string[] = []; for (const f of fs.readdirSync('public/data/chunks')) { if (!/^-?\d+_-?\d+\.bin$/.test(f)) continue; const c = readChunk(new Uint8Array(fs.readFileSync(`public/data/chunks/${f}`)).buffer as ArrayBuffer); for (const d of c.doors) { const x = d.x + (c.i + 0.5) * 200, z = d.z + (c.j + 0.5) * 200; if (d.marquee && x < -620 && z < -1390 && z > -1632) left.push(`${d.buildingId} at ${x.toFixed(0)}, ${z.toFixed(0)}`); } }
+  assert.deepEqual(left, []);
 });
