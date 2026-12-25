@@ -12,7 +12,7 @@ import { startServer } from './server';
 
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const STEP = 0.02;
-const TAP = `registerProcessor('tap', class extends AudioWorkletProcessor { constructor() { super(); this.s = 0; this.n = 0; this.out = []; } process(i) { const c = i[0]; for (let k = 0; k < 128; k++) { let v = 0; for (const x of c) v += x[k] * x[k]; this.s += v; if (++this.n >= sampleRate * ${STEP}) { this.out.push([currentTime + k / sampleRate, Math.sqrt(this.s / this.n)]); this.s = this.n = 0; if (this.out.length >= 50) { this.port.postMessage(this.out); this.out = []; } } } return true; } });`;
+const TAP = `registerProcessor('tap', class extends AudioWorkletProcessor { constructor() { super(); this.s = 0; this.n = 0; this.out = []; } process(i) { const c = i[0]; for (let k = 0, m = c[0] ? c[0].length : 128; k < m; k++) { let v = 0; for (const x of c) v += x[k] * x[k]; this.s += v; if (++this.n >= sampleRate * ${STEP}) { this.out.push([currentTime + k / sampleRate, Math.sqrt(this.s / this.n)]); this.s = this.n = 0; if (this.out.length >= 50) { this.port.postMessage(this.out); this.out = []; } } } return true; } });`;
 async function main() {
   const srv = await startServer(path.resolve(arg('dist', 'dist')), { mbit: 100, rttMs: 20 });
   const b = await chromium.launch({ args: [`--ignore-certificate-errors-spki-list=${srv.spki}`, '--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

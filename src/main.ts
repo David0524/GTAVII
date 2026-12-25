@@ -1239,7 +1239,6 @@ async function main() {
   // title or UI's veil (black, or its card); one caught in play waits for the next veil (the framework enforces it, so no
   // provider can regress it). UI's veil is the .t74-veil.on element (src/ui/index.ts).
   let veilEl: Element | null = null;
-  let cardSound = false;
   const warmHidden = () => ui.state === 'title' || !!(veilEl ??= document.querySelector('.t74-veil'))?.classList.contains('on');
   // oversight 9.3.1: a provider aborted at the 6 s cap is not dropped: it runs again behind the next veil (its programs
   // already compiled stay compiled, so the rerun resumes where it stopped). Up to 3 reruns a provider. These do not
@@ -2037,12 +2036,6 @@ async function main() {
     else if (warmedArrival && resumeWarm.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') { const ids = new Set(resumeWarm); resumeWarm.clear(); startWarm('resume', ids); }
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
-    // under New game's card the street plays by itself on the audio clock (audio eef1fd2e1): the live one is steered picture by picture, and on a page
-    // that stops for seconds it faded out and in. From the card's coming up at the title until it goes; a jump's card is short and keeps the live street
-    {
-      warmHidden(); const up = !!veilEl?.classList.contains('card');
-      if (up !== cardSound && (up ? ui.state === 'title' : true)) { cardSound = up; (audioGlue?.audio as unknown as { card?(on: boolean): void } | undefined)?.card?.(up); }
-    }
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
     if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
     lastUiState = ui.state;
