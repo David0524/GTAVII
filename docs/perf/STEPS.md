@@ -3,6 +3,8 @@
 WebGL2, software rendering (no graphics card): these numbers compare builds, they are not frame rates. Tool: `tools/timing/pair.ts`, builds alternating on one machine, same camera poses. All frame figures are typical frames (medians). "Range" is a 95% range from resampling the frames; it does not cover differences between runs. The same build against itself has differed by up to 2.5%, so steps under about 3% are not certain.
 Frame time here is nearly all pixels, so main thread is always given beside it. Limit on Low: +5% frame time a step; goal: within 5% of 9.4.
 
+**Defaults changed with 7e2461348 (12-25):** HDR look and baked light are on by default on Medium, High and Ultra. Runs on newer builds name ?look and ?gi on both sides; every figure for High below that does not say otherwise is today's film look without baked light, from older builds.
+
 ## Low, walk, largest first
 
 | Step | Commit | Frame, against the step before | Main thread, against the step before | Frame, against 9.4 | Main thread, against 9.4 |
@@ -30,6 +32,7 @@ This walk moves metres a frame, so loading counts too much in its main-thread fi
 | 029681ec6, standing at the Corwin | | +11.5% (1.8 to 16.8) |
 | KIT 1.4 (9722a303b merged onto 029681ec6), same walk | +1.1% (-1.3 to 4.8), main thread +0.8% (-6.6 to 2.3) | +31.7% (28.8 to 34.7) |
 
+PERF, same tool and cameras: all of the Corwin's +22% came with the Tenderloin fronts (3b9be57c5 alone +22.4%).
 The walk does not pass through the Tenderloin: only the Corwin views show that step's cost.
 Main thread on that walk: typical / 99th / longest: 9.4 15.4 / 23.7 / 51 ms; 029681ec6 15.9 / 38.0 / 885; 5ce7563fb 16.9 / 35.7 / 927; KIT 1.4 15.9 / 35.4 / 889. The bus patch is in none of them.
 
