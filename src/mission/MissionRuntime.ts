@@ -588,12 +588,22 @@ export class MissionRuntime {
   startMarkers(): { id: string; title: string; x: number; z: number; lead?: string; window?: [string, string] }[] {
     const out: ReturnType<MissionRuntime['startMarkers']> = []; if (this.active && isMain(this.active.def)) return out;
     for (const m of this.missions.values()) {
-      if (!isMain(m) || m.start.type === 'phone') continue; const w = m.requires?.timeWindow as [string, string] | undefined, st = this.status(m.id);
+      if (!isMain(m) || m.start.type === 'phone') continue; const w = m.requires?.timeWindow as [string, string] | undefined;
       // only the hour is wrong: marked all the same, with its hours on the card. Six hours in the infirmary took the star of a job from 7 to 11 PM off the map
-      if (st !== 'available' && !(st === 'locked' && w && this.requirementsMet({ ...m, requires: { ...m.requires, timeWindow: undefined } }))) continue;
+      if (this.status(m.id) !== 'available' && !this.onlyTheHour(m)) continue;
       const at = this.startAt(m); if (at) out.push({ id: m.id, title: m.title, x: at.x, z: at.z, ...(m.playAs ? { lead: m.playAs } : {}), ...(w ? { window: w } : {}) });
     }
     return out;
+  }
+  /** everything is there for it but the time of day */
+  private onlyTheHour(m: MissionDef): boolean { return !!m.requires?.timeWindow && this.status(m.id) === 'locked' && this.requirementsMet({ ...m, requires: { ...m.requires, timeWindow: undefined } }); }
+  private early: string | null = null;
+  /** he stands where a story job begins, hours too soon: "Wait until 7:00 PM?" (before, nothing at all happened there). Once for each time he comes */
+  private tooEarly(m: MissionDef, p: { x: number; z: number; inCar?: boolean; lead: string }) {
+    const at = this.startAt(m), w = m.requires!.timeWindow!, d = at ? Math.hypot(at.x - p.x, at.z - p.z) : 1e9;
+    if (this.early === m.id) { if (d > 40) this.early = null; return; }
+    if (d > 14 || p.inCar || this.early || this.host.wanted?.() || !this.host.askWait || !this.host.waitTo || (m.playAs && m.playAs !== p.lead)) return;
+    this.early = m.id; void this.host.askWait(m.id, m.title, w[0], w[1]).then((ok) => { if (ok && !this.active && this.onlyTheHour(m)) this.host.waitTo!(w[0]); });
   }
   private startAt(m: MissionDef) { const room = this.giverRoom(m); return (room ? this.where(room) : null) ?? this.where(m.start.at ?? m.start.marker); }
 
@@ -655,6 +665,7 @@ export class MissionRuntime {
     for (const was of [...this.missions.values()]) {
       if (side && !isMain(was)) continue;
       const m = this.freshShift(was), st = this.status(m.id);
+      if (!side && isMain(m) && m.start.type !== 'phone' && this.onlyTheHour(m)) this.tooEarly(m, p); else if (this.early === m.id) this.early = null;
       if (st === 'available' && !this.opened.has(m.id)) { this.opened.add(m.id); this.host.story?.('missionOpen', m.id); }
       const at = m.start.type === 'phone' ? (st === 'available' ? this.host.nearestPhone?.(p.x, p.z, 25) ?? null : null) : this.where(m.start.at ?? m.start.marker);
       const giver = this.givers.get(m.id);

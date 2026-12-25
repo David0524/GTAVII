@@ -149,3 +149,18 @@ test('a story job that is only out of its hours stays on the map, with the hours
   const star = [['hack', ['19:00', '23:00']]];
   assert.deepEqual(at(1145, '1974-06-24'), star); assert.deepEqual(at(65, '1974-06-25'), star); assert.deepEqual(at(540, '1974-06-24'), star); assert.deepEqual(at(1145, '1974-06-21'), []);
 });
+
+test('he stands where a story job begins, hours too soon: he is asked once whether he waits, and the clock goes to its hour; far off, in a car, or on the right hour he is not', async () => {
+  const run = async (minutes: number, me: { x: number; inCar?: boolean }, yes = true) => {
+    const asked: string[] = [], set: string[] = []; const p = { x: me.x, z: 0, lead: 'char.teddy_arce', inCar: !!me.inCar, interior: null };
+    const host = { player: () => p, clock: () => ({ minutes, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {},
+      askWait: async (id: string, _t: string, from: string) => { asked.push(`${id} ${from}`); return yes; }, waitTo: (t: string) => { set.push(t); } };
+    const m = { id: 'hack', title: 'Hack', number: 3, start: { type: 'talk', who: 'char.delroy_tate', at: 'stand' }, objectives: [], requires: { timeWindow: ['19:00', '23:00'] } };
+    const rt = new MissionRuntime(host as never, new Places([] as never, new Map(), new Map()), new Map([['hack', m]]) as never, [], new Map()); (rt as unknown as { where(r?: string): unknown }).where = () => ({ x: 0, z: 0, name: '' });
+    for (let i = 0; i < 6; i++) { rt.update(0.6); await Promise.resolve(); } return { asked, set, p, rt };
+  };
+  let r = await run(65, { x: 5 }); assert.deepEqual([r.asked, r.set], [['hack 19:00'], ['19:00']]);
+  r = await run(65, { x: 5 }, false); assert.deepEqual([r.asked, r.set], [['hack 19:00'], []], 'no: not again while he stays');
+  r.p.x = 60; r.rt.update(0.6); r.p.x = 5; r.rt.update(0.6); assert.equal(r.asked.length, 2, 'he came back');
+  assert.deepEqual((await run(65, { x: 30 })).asked, []); assert.deepEqual((await run(65, { x: 5, inCar: true })).asked, []); assert.deepEqual((await run(1150, { x: 5 })).asked, []);
+});

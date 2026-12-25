@@ -11,7 +11,7 @@ import { pictogramURL } from '../map/pictograms';
 import type { UiHost } from '../host/types';
 import type { NavItem } from '../MenuNav';
 import { esc, gameTime } from '../util';
-import { windowLabel } from './TimeScreens';
+import { windowLabel, openNow, clock12, toHHMM } from './TimeScreens';
 
 const VIA: Record<RevealVia, string> = {
   sight: 'You walked past it', enter: 'You went inside', tip: 'Somebody told you', overheard: 'You overheard it', news: 'An ad in the paper',
@@ -134,6 +134,7 @@ export class MapScreen {
       const ms = s.mission;
       c.innerHTML = `<div class="cat"><img alt="" src="${pictogramURL('mission', 18, 'print')}">Story</div><h3>${esc(ms.title)}</h3>
         ${ms.window ? `<div class="u-window">${esc(windowLabel(ms.window[0], ms.window[1]))}</div>` : ''}
+        ${ms.window && !openNow(this.host.clock().minutes, ms.window) ? `<div style="margin-top:6px">It's ${esc(clock12(toHHMM(this.host.clock().minutes), true))} now. Go there and you can wait for it, or sleep in your own bed until then.</div>` : ''}
         ${ms.blurb ? `<div style="margin-top:6px">${esc(ms.blurb)}</div>` : ''}<div class="acts"></div>`;
       wp(ms.x, ms.z, ms.title);
     } else if (s.place) {
