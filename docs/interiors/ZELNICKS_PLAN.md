@@ -1,4 +1,4 @@
-# Zelnick's delicatessen, Seventh Ave and W 38th St: plan before building
+# Zelnick's delicatessen, 209 W 38th St near Seventh Ave: plan before building
 
 Side mission "Mayonnaise" (content/side/mayonnaise.json, on claude/sharp-maxwell-jnb6hr), open 12:00 to 15:00. Sam Feld waits outside; Abe Melnick stands
 arms folded; Royce Tackett sits at the first table without a plate. Sign: ZELNICK'S · DELICATESSEN / PASTRAMI · CORNED BEEF · NO MAYONNAISE.
@@ -13,7 +13,7 @@ arms folded; Royce Tackett sits at the first table without a plate. Sign: ZELNIC
 No free photograph of a Garment District deli room of the 1970s was found (Library of Congress searched; Wikimedia Commons refused our requests). What
 follows about steam box, slicing, tickets and salamis comes from oversight's order and general knowledge, not from a photograph.
 
-## Layout for a room of about 10.6 x 15 m (lot not settled; front at z 0, x to the right seen from the street)
+## Layout (built at 209 W 38th St, 13.55 x 15 m, behind exteriors' front; numbers below are the first sketch, the code has the final ones)
 
 - Counter along the left wall, z 1.2 to 9.0, 0.75 m deep, top at 1.05 m, behind it an aisle of 0.95 m. From the door inward: register with the toothpicks
   and mints, glass case 2.4 m (Food fills it), slicing board 1.2 m with the hand slicing knife and fork, steam box 1.0 m, pickle bowls, take-out end.

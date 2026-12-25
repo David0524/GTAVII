@@ -1,5 +1,5 @@
 /**
- * interior.zelnicks: Zelnick's delicatessen, 525 Seventh Ave at W 38th St (side mission "Mayonnaise"). A Garment District lunch deli of 1974:
+ * interior.zelnicks: Zelnick's delicatessen, 209 W 38th St near Seventh Ave (side mission "Mayonnaise"). A Garment District lunch deli of 1974:
  * the counter down the right wall (register, glass case, slicing board, steam box, pickles, pick-up), the line before it, Formica tables to the left.
  * Plan and references: docs/interiors/ZELNICKS_PLAN.md. Food (src/food) fills the case, the board, the steam box and the bowls: DELI below says where.
  */
@@ -69,19 +69,19 @@ function slicer(k: Kit, f: P.Frame, x: number, y: number) {
   const E = tint(M.enamelWhite, '#d8d2c2', { wear: 0.4 }); bb(k, f, x - 0.24, y + 0.03, 0.12, x + 0.24, y + 0.1, 0.52, E, 0.03); bb(k, f, x + 0.02, y + 0.1, 0.32, x + 0.22, y + 0.3, 0.52, E, 0.05); for (const a of [-0.2, 0.2]) for (const b of [0.16, 0.48]) rod(k, f, [x + a, y, b], [x + a, y + 0.03, b], 0.018, M.black);
   rod(k, f, [x + 0.05, y + 0.27, 0.3], [x + 0.05, y + 0.27, 0.306], 0.15, POL, 30); rod(k, f, [x + 0.05, y + 0.27, 0.285], [x + 0.05, y + 0.27, 0.3], 0.055, E, 20); bb(k, f, x - 0.24, y + 0.13, 0.16, x - 0.06, y + 0.145, 0.44, SS, 0.004); bb(k, f, x - 0.24, y + 0.145, 0.42, x - 0.06, y + 0.24, 0.435, SS, 0.004); rod(k, f, [x - 0.15, y + 0.24, 0.42], [x - 0.15, y + 0.33, 0.4], 0.013, M.black);
 }
-const TABLES: [number, number][] = [[1.05, 1.95], [1.05, 3.9], [1.05, 5.85], [1.05, 7.8], [1.05, 9.75], [3.45, 2.75], [3.45, 4.75], [3.45, 6.75], [3.45, 8.75], [5.65, 4.1], [5.65, 6.1], [5.65, 8.1]];
+const TABLES: [number, number][] = [[1.05, 1.95], [1.05, 3.9], [1.05, 5.85], [1.05, 7.8], [1.05, 9.75], [3.4, 2.75], [3.4, 4.75], [3.4, 6.75], [3.4, 8.75], [5.75, 4.3], [5.75, 6.3], [5.75, 8.3], [8.1, 3.5], [8.1, 5.5], [8.1, 7.5], [8.1, 9.5]];
 /** what Food puts things on, in the room's own meters (y the surface; w along, d across) */
 export const deliTops = (faceX: number, end: number) => ({ case: { x: faceX + 0.35, z: end - (CASE[0] + CASE[1]) / 2, lower: 0.543, upper: 0.881, w: CASE[1] - CASE[0], d: 0.46 }, board: { x: faceX + 0.38, y: TOP + 0.05, z: end - BOARD, w: 1.05, d: 0.46 }, well: { x: faceX + 0.38, y: TOP + 0.044, rim: TOP + 0.2, z: end - STEAM, w: 0.94, d: 0.42 }, pickles: { x: faceX + 0.36, y: TOP, z: end - PICKLE, w: 0.7, d: 0.4 } });
 
 export function genZelnicks(c: GenCtx) {
   const { k } = c, WALL = tint(M.plasterCream, '#c6b27e', { wear: 0.85 }), TILE = tint(M.subway, '#d6cba8', { wear: 0.8 }), BAND = tint(M.subway, '#5c2a22', { wear: 0.5 });
   const s = shopShell(c, 'coffee_shop', { back: 2.7, wall: WALL, floor: tint(M.hexWhite, '#b9ad92', { wear: 0.9 }), ceil: tint(M.tin, '#c4b48a', { wear: 0.85 }) });
-  k.haze = 0.012; k.lampDayOf(s.cell, 0.6); const E = Math.PI / 2, fx = s.x1 - 2.32, end = Math.min(9.0, s.z1 - 2.2), f: P.Frame = { x: fx, z: end, yaw: E }, back = wallFrame(s, 'x1', s.z1 - end, 0.62), L = end - 1.3;
+  k.haze = 0.012; k.lampDayOf(s.cell, 0.28); const E = Math.PI / 2, fx = s.x1 - 2.32, end = Math.min(9.0, s.z1 - 2.2), f: P.Frame = { x: fx, z: end, yaw: E }, back = wallFrame(s, 'x1', s.z1 - end, 0.62), L = end - 1.3;
   // tile to shoulder height with a red band and a wooden rail, all round
   for (const [w, len] of [[wallFrame(s, 'x0', 0.35, 0.012), s.z1 - s.z0 - 0.35], [wallFrame(s, 'x1', 0, 0.012), s.z1 - s.z0 - 0.35]] as [P.Frame, number][]) { P.pbox(k, w, 0, 0.12, 0, len, 1.36, 0.012, TILE, { occlude: false }); P.pbox(k, w, 0, 1.22, -0.002, len, 1.3, 0.012, BAND, { occlude: false }); bb(k, w, 0, 1.36, -0.014, len, 1.4, 0.012, tint(M.woodDark, '#4a3020'), 0.006); P.pbox(k, w, 0, 0, -0.006, len, 0.13, 0.012, tint(M.black, '#2a2320'), { occlude: false }); }
   // light: two rows of bare tubes, a fan, two old globes over the line that nobody took down
-  for (const x of [2.2, 5.2]) for (let z = 2.2; z < s.z1 - 0.8; z += 2.9) P.fluorescent(k, x, z, s.H, 1.24, 1.25, 0);
-  for (const z of [2.6, 5.4, 8.2]) P.globeLight(k, 8.1, z, s.H, 1.0); P.ceilingFan(k, 3.7, 5.2, s.H);
+  for (const x of [2.2, 7.0]) for (let z = 2.2; z < s.z1 - 0.8; z += 2.9) P.fluorescent(k, x, z, s.H, 1.24, 1.25, 0);
+  for (const z of [2.6, 5.4, 8.2]) P.globeLight(k, fx - 0.75, z, s.H, 1.0); P.ceilingFan(k, 4.6, 5.2, s.H);
   // ------------------------------------------------------------------ the counter
   const FORM = tint(M.formicaCream, '#cdc2a4', { wear: 0.7 }), seg = (a: number, b: number) => P.counter(k, { ...f, z: end - a }, b - a, { h: TOP, d: DEPTH, top: FORM, front: TILE, kick: M.black, overhang: 0.06 });
   seg(0, CASE[0] - 0.02); deliCase(k, f, CASE[0], CASE[1]); seg(CASE[1] + 0.02, Math.min(LEN, L));
@@ -108,7 +108,7 @@ export function genZelnicks(c: GenCtx) {
   for (const [z, id] of [[end + 0.75, 'int.zelnicks_menu_plates'], [end + 2.0, 'int.zelnicks_menu_sandwiches']] as [number, string][]) { bb(k, { x: s.x1 - 0.004, z, yaw: E }, -0.56, 1.62, -0.03, 0.56, 2.5, 0, tint(M.chrome, '#8f8c84'), 0.006); k.artSlot('menu', s.x1 - 0.036, 2.06, z, 1.06, 0.82, -1, 0, undefined, undefined, id); }
   { const nz = end - BOARD, nx = fx + 0.55; bb(k, { x: nx, z: nz, yaw: E }, -0.17, s.H - 0.62, -0.05, 0.17, s.H - 0.32, 0.05, M.black, 0.01); for (const z of [-0.1, 0.1]) k.tube([nx, s.H - 0.33, nz + z], [nx, s.H, nz + z], 0.004, M.black, 5); k.artSlot('sign', nx - 0.052, s.H - 0.47, nz, 0.3, 0.26, -1, 0, undefined, undefined, 'int.zelnicks.litsign_red'); k.art[k.art.length - 1].text = '47'; }
   // the ticket machine on its post by the door
-  { const px = s.doorX + 0.95, pz = 1.5; LC.lathe(k, { x: px, z: pz, yaw: 0 }, 0, 0, [[0.15, 0], [0.15, 0.015], [0.03, 0.04], [0.016, 0.08], [0.016, 1.08]], tint(M.chrome, '#8f8c84'), 16); k.tube([px - 0.03, 1.2, pz], [px + 0.03, 1.2, pz], 0.1, RED, 22); bb(k, { x: px, z: pz, yaw: 0 }, -0.028, 1.07, -0.15, 0.028, 1.13, -0.03, RED, 0.008); bb(k, { x: px, z: pz, yaw: 0 }, -0.02, 1.02, -0.156, 0.02, 1.09, -0.153, tint(M.paper, '#e8dcc0'), 0.0005); k.collider({ c: [px, 0.6, pz], h: [0.12, 0.6, 0.12], yaw: 0 }); }
+  { const px = s.doorX + 1.5, pz = 1.5; LC.lathe(k, { x: px, z: pz, yaw: 0 }, 0, 0, [[0.15, 0], [0.15, 0.015], [0.03, 0.04], [0.016, 0.08], [0.016, 1.08]], tint(M.chrome, '#8f8c84'), 16); k.tube([px - 0.03, 1.2, pz], [px + 0.03, 1.2, pz], 0.1, RED, 22); bb(k, { x: px, z: pz, yaw: 0 }, -0.028, 1.07, -0.15, 0.028, 1.13, -0.03, RED, 0.008); bb(k, { x: px, z: pz, yaw: 0 }, -0.02, 1.02, -0.156, 0.02, 1.09, -0.153, tint(M.paper, '#e8dcc0'), 0.0005); k.collider({ c: [px, 0.6, pz], h: [0.12, 0.6, 0.12], yaw: 0 }); }
   // ------------------------------------------------------------------ the tables
   const TOPS = tint({ ...M.formicaRed, p: 2 }, '#b9b19a', { wear: 0.7 }), CH = tint(M.vinylRed, '#4a1814', { wear: 0.8 });
   TABLES.forEach(([tx, tz], n) => { if (tz > s.z1 - 1.0) return; const first = n === 0;
@@ -137,10 +137,10 @@ export function genZelnicks(c: GenCtx) {
     for (const x of [w1 - 0.5, w1 - 0.98]) { LC.lathe(k, { x, z: zc, yaw: 0 }, 0, 0, [[0.17, y], [0.2, y + 0.16], [0.19, y + 0.33]], WO, 18, { cap: false }); for (const h of [0.05, 0.27]) LC.lathe(k, { x, z: zc, yaw: 0 }, 0, 0, [[0.186 + h * 0.03, y + h], [0.19 + h * 0.03, y + h + 0.025]], tint(M.steel, '#5a544c'), 18, { cap: false }); k.cyl(x, y + 0.29, zc, 0.183, 0.012, tint(M.vinylBrown, '#5f6a26', { p: 0 }), 16); }
     k.box((w0 + w1) / 2 - 0.35, y, zc - 0.15, (w0 + w1) / 2 + 0.02, y + 0.11, zc + 0.14, tint(M.newsprint, '#cfc8b2'), { occlude: false }); }
   // where the line has worn the floor, from the door to the board and along the case
-  if (!k.low) { wornLane(k, s.doorX, s.z0 + 0.3, fx - 0.7, 2.6, 0.9, 0.002, [0.3, 0.25, 0.2]); wornLane(k, fx - 0.62, 2.2, fx - 0.62, end - 0.4, 0.8, 0.002, [0.3, 0.25, 0.2]); wornLane(k, 4.75, 2.0, 4.75, s.z1 - 0.8, 0.5, 0.002, [0.34, 0.29, 0.24]); }
+  if (!k.low) { wornLane(k, s.doorX, s.z0 + 0.3, fx - 0.7, 2.6, 0.9, 0.002, [0.3, 0.25, 0.2]); wornLane(k, fx - 0.62, 2.2, fx - 0.62, end - 0.4, 0.8, 0.002, [0.3, 0.25, 0.2]); wornLane(k, 4.58, 2.0, 4.58, s.z1 - 0.8, 0.5, 0.002, [0.34, 0.29, 0.24]); }
  k.at(0, () => P.payphone(k, { x: 0.75, z: s.z1 - 0.02, yaw: 0 }, "Zelnick's payphone"));
   P.coatRack(k, 0.5, s.z1 - 1.5);
-  smokeStain(k, s.x0, s.z0, s.x0, s.z1, 1, 0, s.H - 0.9, s.H); smokeStain(k, s.x1, s.z1, s.x1, s.z0, -1, 0, s.H - 0.9, s.H); D.litter(k, 0.6, 1.0, 8.2, s.z1 - 0.8, 0, 16);
+  smokeStain(k, s.x0, s.z0, s.x0, s.z1, 1, 0, s.H - 0.9, s.H); smokeStain(k, s.x1, s.z1, s.x1, s.z0, -1, 0, s.H - 0.9, s.H); D.litter(k, 0.6, 1.0, fx - 0.4, s.z1 - 0.8, 0, 16);
   backRoom(c, s, 'kitchen');
   // ------------------------------------------------------------------ who stands where
   const aisle = fx + DEPTH + 0.45, at = (a: number) => end - a;

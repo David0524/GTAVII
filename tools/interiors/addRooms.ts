@@ -22,9 +22,9 @@ for (const [id, r] of Object.entries(ROOMS)) {
   u[0] = hero; u[5] = r.d; u[8] = 0; u[11] = (u[11] as number) & ~(2 | 16) & (id === 'interior.seoul_star' ? ~0 : ~8); u[13] = id;   // (only the Baeks' back room can hold a stair to the roof)
 }
 /** two shops thrown into one room: the first unit's record grows over the second, whose row stays as GONE so the ids behind it keep their places */
-for (const [id, r] of Object.entries({ 'interior.zelnicks': { building: 2359, rows: [1, 2], w: 11.26, d: 15, door: 7.0 } })) {   // 525 7th Ave at W 38th St (lot agreed between the interiors chats, 25 Dec)
+for (const [id, r] of Object.entries({ 'interior.zelnicks': { building: 1459, rows: [1, 2], x: -649.5, w: 13.55, d: 15, door: 5.27, doorW: 1.6 } })) {   // 209 W 38th St, behind exteriors' front (src/world/exteriors/garment/zelnicks.ts)
   const list = (I.b.find((b) => (b as unknown[])[0] === r.building) as unknown[])[14] as (number | string)[][], [u, v] = r.rows.map((q) => list[q]);
   if (u[13] === id) { u[6] = r.door; console.log(`${id}: there already`); continue; }
-  u[0] = hero; u[4] = r.w; u[5] = r.d; u[6] = r.door; u[8] = 0; u[13] = id; v[11] = (v[11] as number) | 16; console.log(`${id}: two shops joined`);
+  u[0] = hero; u[1] = r.x; u[4] = r.w; u[7] = r.doorW; u[5] = r.d; u[6] = r.door; u[8] = 0; u[13] = id; v[11] = (v[11] as number) | 16; console.log(`${id}: two shops joined`);
 }
 fs.writeFileSync(FILE, JSON.stringify(I) + (raw.endsWith('\n') ? '\n' : ''));

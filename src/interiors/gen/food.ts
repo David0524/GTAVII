@@ -184,7 +184,7 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
 export function genDiner(c: GenCtx, coffee = false) {
   const { k, r } = c, slice0 = coffee && c.unit.w < 5 && fullShop(c.unit);
   const s = shopShell(c, coffee ? 'coffee_shop' : 'diner', { ceil: c.era === 'modern' ? M.acoustic : M.tin, ...(slice0 ? { floor: tint(M.checkerBW, '#b8ab90', { wear: 0.8 }) } : {}) });   // oversight 10 Dec: a diner of the era wants pressed tin (acoustic tile if modernised)
-  shopLights(c, s, { kind: c.era === 'original' ? 'globe' : undefined });
+  shopLights(c, s, { kind: c.era === 'original' ? 'globe' : undefined }); k.lampDayOf(s.cell, 0.3);   // at noon the street lights a coffee shop, the lamps hardly count (look critic, from photographs)
   const W = s.x1 - s.x0;
   const doorLeft = s.doorX < (s.x0 + s.x1) / 2;
   const side: 'x0' | 'x1' = doorLeft ? 'x1' : 'x0';
