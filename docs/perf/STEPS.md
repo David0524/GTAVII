@@ -5,6 +5,31 @@ Frame time here is nearly all pixels, so main thread is always given beside it. 
 
 **Defaults changed with 7e2461348 (12-25):** HDR look and baked light are on by default on Medium, High and Ultra. Runs on newer builds name ?look and ?gi on both sides; every figure for High below that does not say otherwise is today's film look without baked light, from older builds.
 
+## Where we stand against 9.4 (12-25)
+| | frame | main thread |
+|---|---|---|
+| **High, 044040817, the look we ship** (hdr, baked light), standing | **+21.6%** (16.8 to 40.8) | **+36%** (33 to 44), 20.3 -> 28.4 ms |
+| High, 044040817, film look, no bake | +14.2% (9.2 to 33.4) | +24.2% (19.8 to 29.2) |
+| **Low, 9bcaf1b92**, film look, walk at 1.5 m/s | **+27.3%** (24.1 to 32.7) | -10.6% (-23.3 to 26.2) |
+| Low, 044040817, walk (two runs) | +25.5% (22.8 to 28.4), +20.5% (18.6 to 24.6) | no more than 9.4 |
+
+High by view, shipping look: W 23rd (17, -52) +122% (114 to 127), W 23rd (-56, -42) +54% (38 to 58), park (48, -103) +15% (8 to 21), Fifth (-26, -70) +13% (3 to 18).
+
+### Newest steps
+| Step | Low, frame | High, shipping look |
+|---|---|---|
+| Fifth 044040817 against 7e2461348 | walk +2.0% (-3.0 to 4.0); W 29th -8.6% (-11.0 to -3.8); W 33rd -1.4% (-4.5 to 0.9) | running |
+| Houses of 1974 9bcaf1b92 against 044040817 (fronts still off at three of the four places) | walk +3.6% (1.7 to 7.0); Sixth W 30th +8.7%, Sixth W 28th -5.6%, Broadway W 27th -4.4%, Madison E 33rd -9.1% | frame -14.1% (-20.5 to -2.5), main -6.2% (-9.4 to -1.9) |
+
+### Baked light and the look
+| | frame | main thread |
+|---|---|---|
+| High, 15b9e197f (fewer driver questions), gi=1 against gi=0 | +11.2% (9.1 to 11.9) | +9.4% (6.9 to 12.7), 2.5 ms |
+| Low, 9bcaf1b92, look=hdr with bake against film | +21.5% (19.7 to 24.4) | +24.8% (20.9 to 29.5) |
+| Low, 9bcaf1b92, look=hdr&gi=0 against film | +1.8% (-0.3 to 2.9) | -1.4% (-4.4 to 1.5) |
+
+15X's still tables (?stilltables, 044040817, Low walk): main thread -7.2% (-10.0 to 14.4), not proved.
+
 ## Low, walk, largest first
 
 | Step | Commit | Frame, against the step before | Main thread, against the step before | Frame, against 9.4 | Main thread, against 9.4 |
