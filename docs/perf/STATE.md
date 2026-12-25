@@ -1,6 +1,7 @@
-# Performance work on the browser game: state at the end (2026-12-25)
+# Performance work: state (2026-12-25)
 
-The game moves to Unreal Engine 5 (docs/UNREAL.md on claude/awesome-keller-i9tmmu), so browser measuring stops here. Nothing is deleted.
+The plan is our own engine, grown from this game, for Steam (docs/PLAN.md on claude/awesome-keller-i9tmmu; Unreal is off). Open now: prove or drop the
+wall patch. After that measuring pauses until the new renderer's design is approved.
 
 ## Unfinished: cheaper walls
 `patches/wall-weather-on-9bcaf1b92.patch`: the 1974 weathering as one tiling 1024 x 256 texture (1 read in place of 20 of 21 hashes a pixel, 2 in place
@@ -15,10 +16,10 @@ of 28 on enamel), the far average colour read once a corner, and on Low the aver
   the memory run of 30 minutes on High.
 
 ## What may carry over
-- Weathering drawn once into a tiling mask texture suits an exported PBR material; noise that lives only in shader code cannot be exported. The four
+- Weathering drawn once into a tiling mask texture is portable; noise that lives only in shader code is not. The four
   masks and their scales are in the patch (`weatherMap.ts`): soot blotches, rain streaks, soot colour, worn enamel; 100 m a tile.
 - Skip what adds nothing: the street lamps were summed for every pixel at noon, for a result of zero.
 - Stalls came from work done at first sight (shaders linked late, textures, building on the main thread), not only from the average frame.
 - Before timing: check what is on screen, that loading is complete, and that both sides draw the same thing. Compare in turns, never across sessions.
 
-Map of the reports: `gate-9.4-2dc7a0e1.md`, `low-pixels.md`, `BUDGETS.md` (browser budgets, no longer valid), `FIFTEEN_X.md`, `p0-sprint-freeze.md`, `webgpu.md`.
+Map of the reports: `gate-9.4-2dc7a0e1.md`, `low-pixels.md`, `BUDGETS.md` (written for the browser and iPhone; High and Ultra on the desktop come first now), `FIFTEEN_X.md`, `p0-sprint-freeze.md`, `webgpu.md`.
