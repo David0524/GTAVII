@@ -83,6 +83,8 @@ export class CrowdReactions {
    */
   private greet(e: { id?: number; pool?: string; context?: string; x: number; z: number; ambient?: boolean; react?: boolean; who?: string }) {
     if (e?.id !== undefined && e.id === this.cried) { this.cried = null; return; } // the one who just screamed says no words as well
+    // One person says one thing: sim may send its general `shot` line and narrative's `run` for the same one, moments apart.
+    if ((e?.react || /shot_street$/.test(e?.pool ?? '')) && e.id !== undefined) { const t = this.env.ctx.currentTime; for (const [id, at] of this.spoke) if (t - at > 4) this.spoke.delete(id); if (this.spoke.has(e.id)) return; this.spoke.set(e.id, t); }
     if (/^(barks\.)?shot_street$/.test(e?.pool ?? '')) { this.street?.say(e); return; }
     // People in a room (sim decides who, how many and when; `who` staff or guest: a guest never says the desk man's line).
     if (/^(barks\.)?indoor_fear$/.test(e?.pool ?? '') && e.context) { if (!this.near(e, 25)) return; const head: Vec3 = [e.x, this.env.vm.listener.position[1], e.z]; void this.bark('indoor_fear', e.context, () => head, undefined, e.who ?? 'guest').then((ok) => { if (ok) this.stats.indoors++; }); return; }
@@ -110,6 +112,7 @@ export class CrowdReactions {
     })();
   }
 
+  private spoke = new Map<number, number>();
   private cries: number[] = []; private cried: number | null = null;
   /** `pedReacts` scream or gasp: no words. One scream in three seconds, 60 m; gasps only close by. sim's words for the same person follow in the same call (greet): not both. */
   private cry(e: { id: number; act: string; x: number; z: number }) {
