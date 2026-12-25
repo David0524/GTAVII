@@ -13,6 +13,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
+import { LOW as LOW_GLOW, TowerSignal } from './exteriors/towerSignal';
 import { EXT_MATS, extAtlas } from './exteriors/materials';
 import { buildExtMaterial } from './exteriors/nodes';
 import { mergeHeroes, type MergedHeroes } from './exteriors/heroMerge';
@@ -20,11 +21,13 @@ import type { Arrays, MatKey } from './exteriors/kit';
 import { placedGroups, buildPlacedProps } from './exteriors/props';
 import { heightAt, loadTerrain } from '../shared/terrain';
 import { facadeUniforms } from '../render/FacadeMaterial';
+import { exactMinutes, sunPosition, worldClock } from './Clock';
+import { compassToWorld } from './Atmosphere';
+import { powerAt } from './PowerGrid';
 import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
 import * as LAYERS from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
 import type { CastArrays, HeroCast, HeroJob, HeroResult } from './heroWorker';
-import { powerAt } from './PowerGrid';
 import { loadReport } from '../engine/debug/LoadReport';
 import { WALLS, wetWall } from '../render/wetSurfaces';
 
@@ -81,7 +84,14 @@ export function heroCuts(): HeroCut[] {
 const MERGE = typeof location === 'undefined' || !new URLSearchParams(location.search).get('heromerge')?.startsWith('0');
 
 /** m from the camera to a hero's footprint box: Ultra's LOD0 shows under ON, goes back to LOD1 over OFF, is freed over DROP */
-const NEAR_ON = 35, NEAR_OFF = 42, NEAR_DROP = 90;
+const VIEWBOX = new THREE.Box3(), LO = new THREE.Vector3(), HI = new THREE.Vector3();
+/** toward the sun, for the shadow in the windows' reveals */
+const SUN = THREE.TSL.uniform(new THREE.Vector3(0, 1, 0));
+/** the Met Life lantern's glow now */
+const TOWER = THREE.TSL.uniform(LOW_GLOW), SIGNAL = new TowerSignal();
+/** each frame: the game clock (minutes) and the real seconds passed, 0 while time stands still */
+export const updateTower = (minutes: number, dt: number) => { TOWER.value = SIGNAL.update(minutes, dt); };
+const NEAR_ON = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('heronear') ?? 0)) || 26, NEAR_OFF = NEAR_ON + 6, NEAR_DROP = 90; // (?heronear=35 to compare)
 /** past FAR_ON a hero draws its LOD2 (flat windows with the lit flag, no reveals: about a twelfth of the triangles), back to the tier's LOD
  *  under FAR_OFF. Low stands in LOD2 throughout. */
 const FAR_ON = 90, FAR_OFF = 78;
@@ -103,7 +113,7 @@ const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(locat
 /** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
 const POOLS = new Set<string>(['spill', 'pavespill']);
 
-interface Installed { behind?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+interface Installed { behind?: boolean; /** its height (m) and whether it is near enough to cast */ tall?: number; casts?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
 
 const anyLod0 = (chunks: ReadonlySet<string>, lod0: (key: string) => boolean) => { for (const k of chunks) if (lod0(k)) return true; return false; };
 const startsWith = (a: Uint32Array, b: Uint32Array) => { for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false; return true; };
@@ -209,6 +219,7 @@ export class ExteriorHeroes {
       this.heroIds.add(h.id); this.changed();
     }
     for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
+    { const p = sunPosition(worldClock.date, exactMinutes()); compassToWorld(p.azimuth, p.elevation, SUN.value); }
     if (cam) this.updateNear(cam);
     for (const h of this.heroes.values()) { const now = (h.group?.visible ? 1 : 0) | (h.farShown ? 2 : 0) | (h.nearShown ? 4 : 0) | (h.pending !== undefined ? 8 : 0) | (h.arrays ? 16 : 0) | (h.nearReady ? 32 : 0) | (h.mileShown ? 64 : 0) | (h.behind ? 128 : 0); if (now !== h.was) { h.was = now; this.rev++; this.poolsDirty = true; } }
     this.showMerged();
@@ -244,18 +255,34 @@ export class ExteriorHeroes {
       h.behind = level && d > 12 && [[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].every(([px, pz]) => (px - x) * fx + (pz - z) * fz < -0.17 * Math.hypot(px - x, pz - z));
     }
   }
+  /** the fronts standing now, with their street level (fire escapes' collision, escapeParts.ts) */
+  *standing(): Iterable<{ id: string; oy: number }> { for (const h of this.heroes.values()) if (h.group) yield { id: h.id, oy: h.group.userData.oy as number }; }
   /** which heroes draw their LOD2 and, on Ultra, their LOD0 */
+  private full: THREE.Frustum | null = null;
+  /** Until it is given null, every front standing in this view is drawn in its tier's full version at any distance, not its far or mile one: for a shot that looks
+   *  at the square from a roof, where the far version is a flat slab. All versions are in the drawn set already, so it holds from the next frame and costs
+   *  triangles only (the opening: 1.98 to 2.41 million). Change it at a cut, never during a shot, and not on Medium or Low: the caller sees to that. */
+  fullIn(view: THREE.Frustum | null) { this.full = view ? view.clone() : null; }
+  private tallOf(h: Installed): number {
+    return (h.tall ??= Math.max(...(HERO_GROUPS[h.id] ?? [h.id]).map((q) => { const s = HERO_BUILDINGS[q]; return (s.base ?? 0) + (s.lift ?? 0) + Math.max(s.roofH, ...(s.mass?.masses.map((m) => m.h) ?? [0])); })));
+  }
   private updateNear(cam: { x: number; z: number }) {
     if (!MERGE) return;
     if (this.host.lod === 0) this.settleClose();
     for (const h of this.heroes.values()) {
       if (!h.group || !h.arrays) continue;
       const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3]));
-      h.mileShown = !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
+      const whole = this.full !== null && this.full.intersectsBox(VIEWBOX.set(LO.set(b[0], -20, b[2]), HI.set(b[1], this.tallOf(h) + 30, b[3])));
+      h.mileShown = !whole && !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
       // a house whose every street front faces away stands on the next street, behind the block: its far version (the side walls are in it) from 25 m
       const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown ? 0.5 : -0.5));
-      h.farShown = !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
-      if (LIGHT_CAST) { for (const c of h.byPart ?? []) this.writeParts(c, cam, CAST_NEAR, CAST_FAR); }
+      h.farShown = !whole && !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
+      if (LIGHT_CAST) {
+        // a shadow reaches about four times the building's height with the sun 14 degrees up; a front farther off than that casts nothing one can see
+        const reach = 120 + 4 * this.tallOf(h); h.casts = d < (h.casts === false ? reach : reach + 25);
+        for (const o of h.group.children) if (o.userData.whole) o.visible = h.casts;
+        for (const c of h.byPart ?? []) { this.writeParts(c, cam, CAST_NEAR, CAST_FAR); if (!h.casts) c.mesh.visible = false; else c.mesh.visible = c.mesh.geometry.drawRange.count > 0; }
+      }
       else { const now = h.mileShown ? 2 : h.farShown ? 1 : 0; for (const o of h.group.children) o.visible = (o.userData.far ?? 0) === now; }
       if (this.host.lod !== 0) continue;
       if (d < NEAR_ON && !h.nearArrays && !h.nearBuilding) { h.nearBuilding = true; this.post(h.id, 0, true); }
@@ -405,7 +432,7 @@ export class ExteriorHeroes {
   }
   /** the material context for exteriors' buildExtMaterial (lampAt rides along for ExtCtx.lampAt, request 11a) */
   private ctx(extra: { flash?: unknown }) {
-    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, lampAt: this.host.lampAt, power: powerAt(), simpleGlass: this.host.lod === 2, ...extra };
+    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, tower: TOWER, lampAt: this.host.lampAt, power: powerAt(), sunDir: SUN, simpleGlass: this.host.lod === 2, ...extra };
     return c as Parameters<typeof buildExtMaterial>[3];
   }
   /** a set that can't load must not hold its whole block back behind the old walls: say so once, and draw it plain (decals: not at all) */
@@ -477,7 +504,7 @@ export class ExteriorHeroes {
       // (with one layer for every cascade a house casts either its real ironwork or the simple one. The stand-in always casts: without it the sun came
       // through every window of the houses within 26 m)
       // (with engine's split layers the simple ironwork also stays while its house is near, for the farther cascades; past IRON_END it goes all the same)
-      if (a.parts && k !== 'stand') byPart.push(this.byPart(m, a, k === 'near' ? 'near' : NEAR_LAYER === undefined ? 'far' : 'reach'));
+      if (a.parts && k !== 'stand') byPart.push(this.byPart(m, a, k === 'near' ? 'near' : NEAR_LAYER === undefined ? 'far' : 'reach')); else m.userData.whole = true;
     }
     return { group, byPart };
   }
