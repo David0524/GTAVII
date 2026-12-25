@@ -1873,7 +1873,8 @@ async function main() {
         hit: () => tackling.hit,
       }),
       saveSoon: () => saves.soon(),
-      climb: (name) => (interiors?.traversal('interior.arden_roofs') ?? []).find((t) => (t as { name?: string }).name === name) ?? null, // (the one way over the roofs a job has: M8)
+      // the one way over the roofs a job has (M8). It is fetched as soon as it is asked for: by herself she reached the street door before it had come
+      climb: (name) => { const id = 'interior.arden_roofs'; if (!interiors?.entrance(id)) return null; if (performance.now() > roofsAsked + 20_000) { roofsAsked = performance.now(); void interiors.ensure(id); } return interiors.traversal(id).find((t) => (t as { name?: string }).name === name) ?? null; },
       roomSlot: (room, slot) => { const q = (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).find((s) => s.role === slot); return q ? { x: q.x, y: q.y, z: q.z } : null; },
       takeTo: async (room, slot) => {
         const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 0.5s';
@@ -2089,6 +2090,7 @@ async function main() {
   const exitCard = () => { const T = gp?.g.teach as { need(v: string): void; did(v: string): void } | undefined, a = missions?.active, o = a?.def.objectives[a.idx], q = objective?.target; if (!T) return; if (!driving?.driving) { if (exitAsked) { exitAsked = false; T.did('exit'); } return; }
     if (driving.car && Math.abs(driving.car.v.speed) < 1 && o && q && !/^(drive|deliver|chase|race|evade|enter_vehicle|follow|escort)/.test(o.type) && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 25) { exitAsked = true; T.need('exit'); } }; let exitAsked = false;
   // M8: the wagon on Eighth and the ten who walk to it, while she runs; the women's stools at Rita's are empty then (engine/sweep)
+  let roofsAsked = -1e9;
   const m8At = () => { const a = missions?.active; return a?.def.id === 'mission.back_stairs' ? a.def.objectives[a.idx]?.id ?? '' : ''; }, sweeping = () => ['o4', 'o5'].includes(m8At()), swept = () => ['o5', 'o6'].includes(m8At());
   const sweep = createSweep({ sim: sim as never, wagon: () => { const c = { x: -881, z: -1306 }; /* Eighth & W 39th; the east curb, just uptown of it: seen from the street and from the roofs of W 39th */ if (!driving || Math.hypot(c.x - player.pos.x, c.z - player.pos.z) > 160) return null; if (!driving.sceneCar('m08.wagon', 'panel_van', c.x + 11, c.z - 16, { model: 'bandbox', paint: 0x2f5d8a })) return null; const m = driving.scenePose('m08.wagon', 'driver'); return m ? { x: m.elements[12], z: m.elements[14] } : null; }, wagonGone: () => driving?.sceneCarGone('m08.wagon') });
   let filmsFor = ''; const nextFilm = () => { const m = missions?.active, key = m ? `${m.def.id}#${m.idx}` : ''; if (key === filmsFor) return; filmsFor = key; if (!m || !chars || quality.name === 'low') return;
