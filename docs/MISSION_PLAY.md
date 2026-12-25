@@ -35,28 +35,28 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 
 | Mission | Verdict | What is wrong or missing | Record |
 |---|---|---|---|
-| M3 Hack | logic complete, **not passed** | Run v5, whole on Medium: the opening film is good (8 of 8), Teddy at the wheel is seen through the windshield. Fixed from it, to be seen in v6: the cab crept out of Navarro's and Delroy's talks, the caught fare turned his back. In v5 the bot lost the race and did not finish it; run 11 on Low won it. Gray hair pokes through Delroy's cap (hair told) | runs 11, `m03_v5`; v6 plays |
-| M5 Contact Sheet | logic complete (run 10), **not passed** | Run v4 on Medium: Bernard, lunch, the recognition and the tail are good. In the street the camera stood inside passing cars and Teddy was not in the picture (o5d, o7, o7b): fixed, to be seen in v6. The escape was lost twice on Medium between two lanes of cars (run 10 on Low won it) | runs 10, `m05_v4`; v6 waits |
-| M6 The Club | logic complete, **not passed** | Run v5, whole on Medium, no Retry: Claudette, Brannock and Tina are good. Marcus sat in the back room and she spoke to a wall (o7): he has his place at the service door now, to be seen | runs 3, 4, `m06_v5` |
+| M3 Hack | **PASSED**, 25 December | Run v10, whole on Medium, set 9: no help, no Retry; the film, Navarro, the caught fare and Delroy are right in every line, Teddy is seen at the wheel. The rival won the race in it and drove on; runs 11 and v9 won it. Known and not of the mission: gray hair at Delroy's cap (hair's fix waits for a set); while he drives, the fare in the back is heard, not seen | `m03_v10`, runs 7, 8, 11, `m03_v9` |
+| M5 Contact Sheet | logic complete (run 10), **not passed** | Run v9 on Medium with the locksmith's bill: the camera looks over the cars now, Teddy is in every picture (seen). Bernard has no neck in some shots (characters told). Escape lost on Medium, boxed in between moving cars; run 12 on Low plays | runs 10, `m05_v9` |
+| M6 The Club | logic complete, **one picture open** | Run v9, whole on Medium: Marcus is at his door and both are seen. Open: Brannock still stood beside the women while they counted (o5c); he leaves now, to be seen in v10 | runs 3, 4, `m06_v9` |
 | M7 Yes | plays through, **not passed** | Run 2 with the second answer: every step in one run, no jump, no Retry. Vic is seen and lit now. Pictures: Mayhew is not in the shot of his own first line (cutscene s2, UI told); a box of cards hides Kearney while he talks (gameplay told), his hair is speckled (hair told). Third answer, quit and Retry still to play | run 2, `m07_r2` |
 | M8 Back Stairs | not played | The roof chase cannot be climbed yet; list with engine and interiors since 24 Dec, 11:46 UTC | |
 | M9 Independence Day | logic complete, **not passed** | Run v4, whole on Medium: nothing failed; Earl, the cafeteria, the fight, the escape and the concourse are good, every line has its speaker in the picture. Two lines of the ambush (o7: Lonnie, Teddy) showed only their backs: fixed, to be seen in v6. Dark hair is gray under a lamp (hair has a fix, not in this set) | runs 3, `m09_v4`; v6 plays |
 | M10 Five A.M. | plays through, **not passed** | Run 7, whole: one Retry in the brawl, the race lost and finished without help. Winning the race, a run without Retry and the second answer still to play | run 7, `m10_r7` |
 | M11 Tax Day | logic complete, **not passed** | Run 5, whole, no Retry: Rita is found in her bar without help, Tina is in the picture while she speaks (o3, seen on Low). o4b is over at once when he shakes Lonnie by the arcade: he is already there | run 5, `m11_r5` |
-| M12 Lunch Counter | logic complete, **not passed** | Run 5, whole, no Retry, with quit and Continue at the counter. Medium pictures to come; Ruth's new hair waits for a set | runs 3, 5, `m12_r5` |
+| M12 Lunch Counter | logic complete, **one picture open** | Run v9, whole on Medium: the film, the fight and Ruth's talk are right in every line. Open: Delphine speaks of Teddy and he is not in the picture (o3b); her view goes to him now, to be seen | runs 2, 3, 5, `m12_v9` |
 
-## What a pass still needs (25 December, 08:55 UTC)
+## What a pass still needs (25 December, 13:55 UTC)
 
 A pass: one full run without help, all answers, a failure with Retry, quit and Continue, pictures right on Medium.
 
 | Mission | Full run without help | All answers | Failure and Retry | Quit and Continue | Pictures on Medium |
 |---|---|---|---|---|---|
-| M3 | runs 8 and 11 | none to choose | yes | run 7 | v6 plays |
+| M3 | runs 8, 11, v9, v10 | none to choose | yes | run 7 | **v10** |
 | M5 | run 10 | none to choose | run 9 | run 8 | v6 waits |
 | M6 | runs 3 and 4 | runs 1 and 3 | run 2 | run 4 | all but Marcus (o7) seen in v5 |
 | M7 | runs 2 and 5 | runs 1, 2 and 5 | no step of it can be lost | run 5 | open |
 | M9 | runs 2, 3 and v4 | runs 2 and 3 | run 3 | run 3 | all but two lines of o7 seen in v4; v6 plays |
 | M10 | open (one Retry each time) | open | runs 5, 6 and 7 | run 6 | open |
 | M11 | runs 4 and 5 | none to choose | run 2 | run 4 | open |
-| M12 | runs 3 and 5 | runs 2 and 3 | run 2 | run 5 | v6 waits |
+| M12 | runs 3, 5 and v9 | runs 2 and 3 | run 2 | run 5 | v9, all but o3b |
 | M8 | waits for the solid roof and the ladders | | | | |
