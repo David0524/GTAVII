@@ -2,7 +2,8 @@
  * The deep cornices of the 1890s to 1920s, which close a building against the sky: a molded band, brackets under a slab that stands 0.8 to 2 m out, a curved lip,
  * on some a balustrade over it. And the giant arches two storeys high that go under them. After the Park Service's photographs of the Flatiron, 1979.
  */
-import type { Kit, MatKey } from './kit';
+import { frame, type Kit, type MatKey } from './kit';
+import { watertank, roofvent } from './props';
 export interface DeepCornice { /** between bracket centers, m */ pitch?: number; /** a balustrade this high on the lip, a pedestal every `bay` m */ rail?: number; bay?: number }
 /** `y` its foot, `h` its height without the balustrade; `e0`, `e1` how much farther the lip runs than the wall at either end (a miter) */
 export function deepCornice(k: Kit, L: number, y: number, h: number, proj: number, e0: number, e1: number, M: MatKey, o: DeepCornice, lod: 0 | 1 | 2, short = false) {
@@ -23,8 +24,8 @@ export function deepCornice(k: Kit, L: number, y: number, h: number, proj: numbe
     if (short) k.box(M, q0, q1, t + H * 0.2, t + H * 0.8, d0 + 0.04, d1 - 0.04, ['top', 'bottom'], 0.95, 0.85);
     else {
       for (let i = 0; i <= N; i++) { const s = Math.min(q1 - 0.5, Math.max(q0 + 0.5, q0 + ((q1 - q0) * i) / N)); k.box(M, s - 0.5, s + 0.5, t + H * 0.2, t + H + 0.06, d0 - 0.06, d1 + 0.08, ['bottom'], 1, 0.85); }
-      if (lod === 2) { k.grime = 0.5; k.wall(M, q0, q1, t + H * 0.2, t + H * 0.8, (d0 + d1) / 2); } // (from afar the balusters are a gray band)
-      else for (let i = 0; i < N; i++) { const s0 = q0 + ((q1 - q0) * i) / N + 0.6, s1 = q0 + ((q1 - q0) * (i + 1)) / N - 0.6, c = Math.max(1, Math.round((s1 - s0) / 0.4)); for (let j = 0; j < c; j++) { const s = s0 + ((j + 0.5) * (s1 - s0)) / c; k.grime = 0.85; k.box(M, s - 0.1, s + 0.1, t + H * 0.2, t + H * 0.8, d1 - 0.3, d1 - 0.1, ['top', 'bottom', ...(lod ? ['back'] : [])], 0.9, 0.75); } }
+      if (lod === 2) { k.grime = 0.5; k.box(M, q0, q1, t + H * 0.2, t + H * 0.8, d1 - 0.3, d1 - 0.1, ['top', 'bottom', 'left', 'right'], 0.5, 0.5); } // (from afar the balusters are a gray band)
+      else for (let i = 0; i < N; i++) { const s0 = q0 + ((q1 - q0) * i) / N + 0.6, s1 = q0 + ((q1 - q0) * (i + 1)) / N - 0.6, c = Math.max(1, Math.round((s1 - s0) / 0.4)); for (let j = 0; j < c; j++) { const s = s0 + ((j + 0.5) * (s1 - s0)) / c; k.grime = 0.85; k.box(M, s - 0.1, s + 0.1, t + H * 0.2, t + H * 0.8, d1 - 0.3, d1 - 0.1, ['top', 'bottom'], 0.9, 0.75); } }
     }
   }
   k.grime = 1;
@@ -41,5 +42,27 @@ export function giantSash(k: Kit, s0: number, s1: number, y0: number, spring: nu
   const w = s1 - s0, m = (y0 + spring) / 2 + 0.35, r = w / 2; k.col = [0.05, 0.05, 0.048]; k.grime = 0.95;
   k.wall('paint', s0, s1, m - 0.55, m + 0.55, d); k.wall('paint', s0, s1, spring - 0.09, spring + 0.09, d + 0.01);
   for (const q of [1 / 3, 2 / 3]) { const s = s0 + w * q, h = spring + Math.sqrt(Math.max(0, r * r - (s - (s0 + r)) ** 2)) - 0.02; if (lod < 2) k.box('paint', s - 0.06, s + 0.06, y0, h, d - 0.02, d + 0.05, ['back', 'top', 'bottom']); else k.wall('paint', s - 0.06, s + 0.06, y0, h, d + 0.01); }
+  k.col = null; k.grime = 1;
+}
+
+/** What stands on the Flatiron's roof, seen from the air in the opening's first picture: three sawtooth skylights over the studios of the penthouse, the elevators'
+ *  machine room with the water tank beside it, a stair head toward the prow, vents, patches in the tar. `y` the big roof, `top` the penthouse's own height */
+export function flatironRoof(k: Kit, y: number, top: number, lod: 0 | 1 | 2, shadow: boolean) {
+  const M: MatKey = lod === 2 ? 'paint' : 'roofkit', at = (x: number, h: number, z: number) => { k.f = frame(x, y + h, z, 1, 0, 0, 1); }, tar: [number, number, number] = [0.06, 0.057, 0.054], wall: [number, number, number] = [0.36, 0.32, 0.26];
+  const house = (x: number, h: number, z: number, w: number, d: number, H: number) => { at(x, h, z); k.col = wall; k.grime = 0.85; k.box(M, -w / 2, w / 2, 0, H, -d / 2, d / 2, ['bottom', 'top'], 1, 0.75); k.col = tar; k.box(M, -w / 2 - 0.12, w / 2 + 0.12, H, H + 0.16, -d / 2 - 0.12, d / 2 + 0.12, [], 1, 1); if (shadow) k.box('shadow', -w / 2, w / 2, 0, H + 0.16, -d / 2, d / 2, ['bottom']); };
+  house(9.6, top, 36, 11, 6.5, 3.2); house(1.2, 0, -1.5, 2.8, 3.4, 2.5);
+  for (const z of [9.5, 14.5, 19.5]) { // steep glass to the north, a tarred slope to the south
+    const w = 3.2 + (z - 9.5) * 0.36, x = 2.35 + (z - 9.5) * 0.2; at(x, top, z); k.grime = 0.9;
+    k.col = [0.2, 0.235, 0.24]; k.poly(M, [[w / 2, 0, -0.9], [-w / 2, 0, -0.9], [-w / 2, 1.5, -0.1], [w / 2, 1.5, -0.1]], [0, 0.47, -0.88]); k.col = tar; k.poly(M, [[-w / 2, 0, 2], [w / 2, 0, 2], [w / 2, 1.5, -0.1], [-w / 2, 1.5, -0.1]], [0, 0.81, 0.58]);
+    k.col = wall; for (const q of [-1, 1]) k.poly(M, q < 0 ? [[-w / 2, 0, -0.9], [-w / 2, 0, 2], [-w / 2, 1.5, -0.1]] : [[w / 2, 0, 2], [w / 2, 0, -0.9], [w / 2, 1.5, -0.1]], [q, 0, 0]);
+    if (lod < 2) { k.col = [0.1, 0.11, 0.1]; const n = Math.round(w / 0.8); for (let i = 0; i <= n; i++) { const s = -w / 2 + (i * w) / n; k.bar(M, [s, 0.03, -0.92], [s, 1.52, -0.12], 0.05); } }
+  }
+  at(8, top, 27.5); if (lod < 2) watertank(k, lod, 1, { r: 2.3, legH: 3.4, tankH: 4 });
+  else { k.col = [0.13, 0.12, 0.11]; k.box(M, -1.4, 1.4, 0, 3.4, -1.4, 1.4, ['bottom'], 0.5, 0.5); k.col = [0.26, 0.2, 0.14]; k.lathe(M, [0, 3.4, 0], [0, 1, 0], [[2.3, 0], [2.3, 4]], 8, [true, false]); k.col = [0.18, 0.14, 0.1]; k.lathe(M, [0, 7.4, 0], [0, 1, 0], [[2.45, 0], [0.08, 1.4]], 8, [true, false]); }
+  if (shadow) { at(8, top, 27.5); k.box('shadow', -1.7, 1.7, 3.2, 8, -1.7, 1.7, ['bottom']); }
+  if (lod < 2) {
+    [[-1.9, 12], [-2, 27], [15.5, 32], [11.2, 19], [5.6, 2.5], [21, 43]].forEach(([x, z], i) => { at(x, 0, z); roofvent(k, lod, i); });
+    [[0.6, 2, 3.4, 2.2], [-2.1, 19, 1.8, 5], [-2, 36, 1.7, 3.2], [12.2, 23, 2, 4.4], [9, 43.2, 5, 1.8]].forEach(([x, z, w, d], i) => { at(x, 0.02, z); k.col = i % 2 ? [0.035, 0.033, 0.032] : [0.1, 0.096, 0.09]; k.poly(M, [[-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, 0, -d / 2], [-w / 2, 0, -d / 2]], [0, 1, 0]); });
+  }
   k.col = null; k.grime = 1;
 }

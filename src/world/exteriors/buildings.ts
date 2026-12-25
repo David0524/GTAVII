@@ -6,6 +6,7 @@
 import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { FOOTBRIDGE } from './footbridge';
+import { flatironRoof } from './crown';
 import { NYL_MASSES } from './newYorkLife';
 import { MET_NORTH } from './metlife';
 import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
@@ -55,11 +56,8 @@ const FLAT_NOSE: [number, number][] = (() => {
   return [[-3.95, -10.0], ...arc, [2.54, -10.0]];
 })();
 const FLAT_TOWER = [...FLAT_RAW.slice(16, 44), ...FLAT_NOSE].reverse() as [number, number][];
-/** the 1905 penthouse: the tower ring pulled toward its centroid (~1.6 m in on the long fronts), on the roof */
-const FLAT_PH = (() => {
-  const c = FLAT_TOWER.reduce((a, p) => [a[0] + p[0] / FLAT_TOWER.length, a[1] + p[1] / FLAT_TOWER.length], [0, 0]);
-  return FLAT_TOWER.map(([x, z]) => [+(c[0] + (x - c[0]) * 0.8).toFixed(3), +(c[1] + (z - c[1]) * 0.86).toFixed(3)] as [number, number]);
-})();
+/** the 1905 penthouse: low studios well behind the balustrade, ending 19 m short of the prow */
+const FLAT_PH: [number, number][] = [[4.6, 4], [-0.2, 4], [-0.2, 41], [20, 41]];
 const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
 
 /** Flatiron Building, 175 Fifth Ave (D. H. Burnham & Co., 1902), after the Park Service's two photographs of 1979 (docs/research 851): nine wide bays on each long
@@ -90,9 +88,9 @@ HERO_BUILDINGS.flatiron = {
 HERO_BUILDINGS.flatiron_ph = {
   id: 'flatiron_ph', name: 'Flatiron penthouse', address: '175 Fifth Avenue (roof)', gameId: 436,
   bbox: [-4.6, 25.5, -17.0, 46.3], base: 80.2,
-  floors: [{ kind: 'single', h: 4.4, mat: 'terracotta_buff', surround: false, w: 0.9, sill: 0.9, head: 3.4 }],
-  cornice: { h: 0.9, proj: 0.35, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
-  roofH: 5.3, reveal: 0.18, roof: FLAT_PH,
+  floors: [{ kind: 'single', h: 3.5, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.9, head: 2.8 }],
+  cornice: { h: 0.45, proj: 0.15, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
+  roofH: 3.95, reveal: 0.18, roof: FLAT_PH, onRoof: (k, oy, lod, shadow) => flatironRoof(k, oy, 3.95, lod, shadow),
   faces: facesFromRing(FLAT_PH, { minStreet: 3, bay: 3.2, margin: 0.6 }),
 };
 /** Fifth Avenue Building (by 1974 the International Toy Center), 200 Fifth Ave, Maynicke & Franke, 1909. Only the

@@ -134,6 +134,8 @@ export interface BuildingSpec {
   mass?: MassSpec;
   /** a landmark front the grammar can't say: its own builder draws everything, with the kit's walls, openings and glass (FacadeTools).
    *  `faces` still lists the street walls: the shell's cut and its distance box come from them */
+  /** what stands on this part's roof: drawn after the front, from `oy`, this part's foot */
+  onRoof?: (k: Kit, oy: number, lod: 0 | 1 | 2, shadow: boolean) => void;
   build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'distant' | 'flood') => void;
   /** a landmark seen across the city: `build` also has a very light version (its last argument, 'distant') that stands at any distance, wherever the building
    *  itself is not drawn; the plain far shell inside its outline is cut */
@@ -1298,6 +1300,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     const yt = oy + yc, r = spec.roof;
     for (const m of (opts.shadowProxy ? ['roof', 'shadow'] : ['roof']) as MatKey[]) { k.grime = 0.8; k.worldPoly(m, r.map(([x, z]) => [x, yt, z] as [number, number, number]), [0, 1, 0]); }
   }
+  if (spec.onRoof) { k.resetState(); spec.onRoof(k, oy, lod0, !!opts.shadowProxy); k.resetState(); }
   return { kit: k, holes };
 }
 
