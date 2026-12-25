@@ -8,8 +8,8 @@
  * Output is one MeshArrays-like buffer per material key, so the slice costs one draw per material, not per piece.
  */
 
-export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'roadgrime' | 'roadpatch' | 'manhole' | 'clearglass' | 'kiosk' | 'papers' | 'hydrant' | 'mailbox' | 'wire' | 'walkgrime' | 'vault' | 'signs' | 'ghostad' | 'clockhand' | 'shadow' | 'spikes' | 'paint' | 'propsigns' | 'upperletters' | 'fascia' | 'neon' | 'globe' | 'hoopcard' | 'winsigns' | 'spill' | 'well' | 'woodpaint' | 'pavespill' | 'bag' | 'nosing' | 'roofkit' | 'rail' | 'halo' | 'subwaygraf' | 'brownstone';
-export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'roadgrime', 'roadpatch', 'manhole', 'clearglass', 'kiosk', 'papers', 'hydrant', 'mailbox', 'wire', 'walkgrime', 'vault', 'signs', 'ghostad', 'clockhand', 'shadow', 'spikes', 'paint', 'propsigns', 'upperletters', 'fascia', 'neon', 'globe', 'hoopcard', 'winsigns', 'spill', 'well', 'woodpaint', 'pavespill', 'bag', 'nosing', 'roofkit', 'rail', 'halo', 'subwaygraf', 'brownstone'];
+export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'roadgrime' | 'roadpatch' | 'manhole' | 'clearglass' | 'kiosk' | 'papers' | 'hydrant' | 'mailbox' | 'wire' | 'walkgrime' | 'vault' | 'signs' | 'ghostad' | 'clockhand' | 'farwall' | 'relief' | 'shadowiron' | 'shadow' | 'spikes' | 'paint' | 'propsigns' | 'upperletters' | 'fascia' | 'neon' | 'globe' | 'hoopcard' | 'winsigns' | 'spill' | 'well' | 'woodpaint' | 'pavespill' | 'bag' | 'nosing' | 'roofkit' | 'rail' | 'halo' | 'subwaygraf' | 'brownstone';
+export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'roadgrime', 'roadpatch', 'manhole', 'clearglass', 'kiosk', 'papers', 'hydrant', 'mailbox', 'wire', 'walkgrime', 'vault', 'signs', 'ghostad', 'clockhand', 'farwall', 'relief', 'shadowiron', 'shadow', 'spikes', 'paint', 'propsigns', 'upperletters', 'fascia', 'neon', 'globe', 'hoopcard', 'winsigns', 'spill', 'well', 'woodpaint', 'pavespill', 'bag', 'nosing', 'roofkit', 'rail', 'halo', 'subwaygraf', 'brownstone'];
 
 export interface Arrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; index: Uint32Array }
 
@@ -24,6 +24,15 @@ export interface Frame { ox: number; oy: number; oz: number; tx: number; tz: num
 export const frame = (ox: number, oy: number, oz: number, tx: number, tz: number, nx: number, nz: number): Frame => ({ ox, oy, oz, tx, tz, nx, nz });
 
 type V3 = [number, number, number];
+
+/** Painted metal's uv says where a piece ends, for its chips (nodes.ts 'paint'): metres from the quad's middle + 16 x its half size in steps of 5 cm, along
+ *  and up. 0 = no edge known that way: a facet of something round has none beside it, a wall of paint is too wide to matter */
+function paintEdges(pts: V3[], curved: boolean): [number, number][] {
+  if (pts.length !== 4) return pts.map(() => [0, 0]);
+  const len = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), W = len(pts[0], pts[1]) / 2, H = len(pts[0], pts[3]) / 2, up = pts[3][1] < pts[0][1] ? -1 : 1;
+  const enc = (sg: number, half: number, off: boolean) => (off || half > 5 ? 0 : sg * half + 16 * Math.max(1, Math.round(half / 0.05)));
+  return pts.map((_, k) => [enc(k === 0 || k === 3 ? -1 : 1, W, curved && W < H), enc((k < 2 ? -1 : 1) * up, H, curved && H <= W)]);
+}
 
 export class Kit {
   private bufs = new Map<MatKey, Buf>();
@@ -50,14 +59,22 @@ export class Kit {
   /** local direction (ds, dy, dd) → world */
   wd(ds: number, dy: number, dd: number): V3 { const f = this.f; return [f.tx * ds + f.nx * dd, dy, f.tz * ds + f.nz * dd]; }
 
+  /** A planar polygon with its own normal and finished color at every corner (show windows: the light is baked in). */
+  lit(m: MatKey, pts: V3[], nl: V3[], colors: V3[]) {
+    const b = this.buf(m), v0 = b.vc;
+    pts.forEach(([s, y, d], k) => { b.p.push(...this.w(s, y, d)); b.n.push(...this.wd(...nl[k])); b.uv.push(s, y); b.c.push(...colors[k]); });
+    for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
+  }
+
   /** A planar polygon (fan, convex) in local coords with one local normal; uv picked by the normal's dominant axis. */
-  poly(m: MatKey, pts: V3[], nl: V3, grime: number[] | number = this.grime) {
+  poly(m: MatKey, pts: V3[], nl: V3, grime: number[] | number = this.grime, curved = false) {
+    const pe = m === 'paint' && !this.uvMap ? paintEdges(pts, curved) : null;
     const b = this.buf(m), v0 = b.vc, nw = this.wd(nl[0], nl[1], nl[2]);
     const ay = Math.abs(nl[1]), as = Math.abs(nl[0]);
     pts.forEach(([s, y, d], k) => {
       const p = this.w(s, y, d); b.p.push(...p); b.n.push(...nw);
       // uv in metres: walls facing out (s, y); side faces (d, y); top/bottom (s, d)
-      if (this.uvMap) b.uv.push(...this.uvMap(s, y, d)); else if (ay > 0.7) b.uv.push(s, d); else if (as > 0.7) b.uv.push(d, y); else b.uv.push(s, y);
+      if (pe) b.uv.push(...pe[k]); else if (this.uvMap) b.uv.push(...this.uvMap(s, y, d)); else if (ay > 0.7) b.uv.push(s, d); else if (as > 0.7) b.uv.push(d, y); else b.uv.push(s, y);
       if (this.rgb) b.c.push(...this.rgb); else { const g = (typeof grime === 'number' ? grime : grime[k]) * (this.heightGrime ? this.heightGrime(y) : 1); const c = this.col ?? this.tint?.[m] ?? [1, 1, 1]; b.c.push(c[0] * g, c[1] * g, c[2] * g); }
     });
     for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
@@ -109,7 +126,7 @@ export class Kit {
         n = [f1[1] * f2[2] - f1[2] * f2[1], f1[2] * f2[0] - f1[0] * f2[2], f1[0] * f2[1] - f1[1] * f2[0]];
       }
       const l = Math.hypot(...n); if (l < 1e-9) continue; n = [n[0] / l, n[1] / l, n[2] / l];
-      this.poly(m, q, n);
+      this.poly(m, q, n, this.grime, true);
     }
   }
   /** Vertical cylinder (or frustum r0→r1) in the face frame, centre (s, d), y0..y1; caps optional. uv: (angle·r, y). */
@@ -174,6 +191,8 @@ export class Kit {
     for (const p of pts) { b.p.push(...p); b.n.push(...n); b.uv.push(p[0], p[2]); if (this.rgb) b.c.push(...this.rgb); else b.c.push(this.grime, this.grime, this.grime); }
     for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
   }
+  /** a flat roof piece of the far version (world x, y, z), no windows */
+  farRoof(pts: V3[], c: V3) { this.rgb = c; const b = this.buf('farwall'), v0 = b.vc; for (const p of pts) { b.p.push(...p); b.n.push(0, 1, 0); b.uv.push(0, -5); b.c.push(...c); } b.idx.push(v0, v0 + 1, v0 + 2); this.rgb = null; }
   finish(): Partial<Record<MatKey, Arrays>> {
     const out: Partial<Record<MatKey, Arrays>> = {};
     for (const [k, b] of this.bufs) if (b.idx.length) out[k] = b.finish();

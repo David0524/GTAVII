@@ -1,0 +1,40 @@
+{
+  "_note": "Show windows at Herald Square, summer 1974 (oversight, 24 Dec 2026; exteriors 2 builds them). Each theme has one card: title, up to three price lines, one line of copy. All text is our own, plain ASCII capitals plus the cent sign. Every mannequin is an adult figure, 1.76 m or 1.86 m, as the exteriors kit already draws them; no child figures, children's clothes, toys or school goods. No star, starburst or sunburst on anything Mercy's.",
+  "_prices": "Checked on the web 24 Dec: a polyester leisure suit was regularly about $48.88 and a sport shirt about $4.96 to $6.96 in a Dec 1974 chain-store ad (scanned text, partly garbled); album list prices were rising to $6.98 in Jul 1974 (trade press). Slacks and shirts at Mercy's match content/shops.json. The other prices are period estimates, not found in an ad.",
+  "stores": [
+    {
+      "brand": "brand.mercys", "landmark": "lm.macys", "cardStyle": "White card, red slab-serif title, black price lines, a small red price ticket (arrow end, punched hole) in the corner. Gilt easel.",
+      "themes": [
+        {"id": "win.mercys.dresses", "set": "SUMMER DRESSES", "scene": "Two sundresses and a maxi dress, straw hats, a plain painted backdrop of a hot city roofline in harvest gold.", "backdropNote": "Swap the round sun for a flat roofline or a striped awning: a disc behind the name can read as a burst.",
+         "figures": ["adult woman, sundress, straw hat", "adult woman, maxi dress", "adult woman, sundress, straw hat"],
+         "card": {"title": "SUMMER DRESSES", "prices": ["COTTON SUNDRESS $18", "MAXI DRESS $26", "STRAW HAT $6"], "copy": "96 DEGREES. DRESS LIKE YOU KNEW."}},
+        {"id": "win.mercys.leisure", "set": "MEN'S LEISURE SUITS", "scene": "A tan leisure suit and a loud sport shirt against dark wood panels, like an office nobody works in.",
+         "figures": ["adult man, tan leisure suit", "adult man, printed sport shirt, flared slacks"],
+         "card": {"title": "THE LEISURE SUIT", "prices": ["LEISURE SUIT $55", "SPORT SHIRT $8", "SLACKS $14"], "copy": "NO TIE. NO VEST. NO COTTON."}},
+        {"id": "win.mercys.going_away", "set": "GOING AWAY", "scene": "A couple dressed for a trip beside a stack of hard-sided luggage; the tags have no destination.",
+         "figures": ["adult woman, knit top, flared slacks", "adult man, sport shirt, flared slacks"],
+         "card": {"title": "GOING AWAY", "prices": ["3-PIECE LUGGAGE $59", "TRAVEL SLACKS $14", "KNIT TOP $9"], "copy": "HOLDS A WEEK. OR A GRUDGE."}},
+        {"id": "win.mercys.evening", "set": "EVENING", "scene": "A long dress and a dark jacket under a gold arch, burgundy walls, the light a little too low.",
+         "figures": ["adult woman, long evening dress", "adult man, dark dinner jacket"],
+         "card": {"title": "EVENING", "prices": ["LONG DRESS $68", "DINNER JACKET $85"], "copy": "FOR ONE NIGHT. OR 12 PAYMENTS."}},
+        {"id": "win.mercys.sportswear", "set": "SPORTSWEAR", "scene": "Three figures in avocado and tomato knits before folding screens. One holds a tennis racket by the wrong end.", "propNote": "The racket is optional; no maker's name on it.",
+         "figures": ["adult woman, knit top, flares", "adult man, sport shirt, flares", "adult woman, knit top, flares"],
+         "card": {"title": "SPORTSWEAR", "prices": ["KNIT TOP $9", "FLARES $14", "TENNIS SWEATER $16"], "copy": "MADE FOR TENNIS. WORN TO LUNCH."}}
+      ]
+    },
+    {
+      "brand": "brand.krumpettes", "cardStyle": "Orange card, navy condensed capitals, prices twice the size of everything else, one corner curling. A folding stand, no easel.",
+      "themes": [
+        {"id": "win.krumpettes.irregulars", "set": "IRREGULARS", "scene": "Two figures in mismatched flares, one leg plainly longer than the other. Clothes piled on plain tables behind them, a paper sale banner sagging at one end.",
+         "figures": ["adult woman, knit top, flares with uneven legs", "adult man, sport shirt, flares"],
+         "card": {"title": "IRREGULARS", "prices": ["FLARES $5.97", "SPORT SHIRT $3.97", "SOCKS 3 PAIR $1"], "copy": "TWO SLEEVES. WE COUNTED."}},
+        {"id": "win.krumpettes.heat", "set": "BEAT THE HEAT", "scene": "A wall of identical window fans, all running, and one figure in a folding chair's place of honor, dress blown sideways. If seated figures aren't possible, stand the figure beside the empty chair.",
+         "figures": ["adult woman, sundress, standing"],
+         "card": {"title": "BEAT THE HEAT", "prices": ["WINDOW FAN $16.88", "FOLDING CHAIR $4.44", "ICE TRAY 59¢"], "copy": "COOLER THAN THE SUBWAY. BARELY."}},
+        {"id": "win.krumpettes.records", "set": "RECORDS & HI-FI", "scene": "Record sleeves in a grid (plain color blocks, no names, faces or real covers), a stereo with two speakers, one figure in a leisure suit wearing headphones that aren't plugged in.",
+         "figures": ["adult man, leisure suit, headphones"],
+         "card": {"title": "RECORDS & HI-FI", "prices": ["LP ALBUMS $4.44", "45s 79¢", "STEREO SET $89.95"], "copy": "LOUD ENOUGH FOR THE WHOLE FLOOR."}}
+      ]
+    }
+  ]
+}

@@ -27,6 +27,8 @@ export interface Scare { x: number; z: number; r: number; t0: number; until: num
 /** someone lying on the ground */
 /** a gun in someone's hand who isn't the player */
 export interface OtherGun { ped: number; aiming: boolean; yaw: number; x: number; y?: number; z: number; until: number }
+/** ways round to a place by someone on the ground */
+const ROUND = [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1];
 export interface Lying { id: number; x: number; z: number; t0: number; until: number; n: number; kneeler: number; asked: number }
 interface Startled { v: Vehicle; until: number; mul: number | undefined }
 
@@ -57,7 +59,7 @@ export class Reactions {
   /** `pedReacts` (the voice), and the words that go with it, narrative's contexts, as a `pedGreets` line (audio speaks those) */
   tellAll(id: number, act: string, cause: string, x: number, z: number, archetype: string, indoors: boolean, to = -1) {
     const S = this.S; S.emit('pedReacts', { id, act, cause, x, z, archetype, indoors, to });
-    const context = WORDS[cause]; if (!context || act === 'tell') return;
+    const context = WORDS[cause]; if (!context || act === 'tell' || indoors) return; // (indoors they have words of their own: occupancy.ts onSay)
     const own = S.reg.list.find((a) => a.def.id === archetype)?.def.barks ?? `barks.${archetype.replace(/^npc\./, '')}`;
     S.emit('pedGreets', { id, pool: context === 'bad_driving' && own === 'barks.service' ? 'barks.passerby' : own, context, mood: act === 'shout' ? 'angry' : 'afraid', recall: null, archetype, x, z, react: true });
   }
@@ -286,7 +288,7 @@ export class Reactions {
     // nobody down beside them after ten seconds (all too timid, or the one who was on the way got scared off): the boldest of those standing there
     if (L.kneeler >= 0) { const k = S.pedById.get(L.kneeler); if (!k || !k.alive || k.rk !== 'gather' || k.rq !== L.id) L.kneeler = -1; }
     if (L.kneeler < 0 && n > 0 && S.t - L.t0 > 10) {
-      let b: Ped | null = null; for (const q of S.peds) if (q.rk === 'gather' && q.rq === L.id && q.rp === 0 && q.state === 'act' && (!b || q.nerve > b.nerve)) b = q;
+      let b: Ped | null = null; for (const q of S.peds) if (q.rk === 'gather' && q.rq === L.id && q.rp === 0 && q.state === 'act' && (!b || q.nerve - hyp(q.x - L.x, q.z - L.z) * 0.3 > b.nerve - hyp(b.x - L.x, b.z - L.z) * 0.3)) b = q;
       const at = b && this.ringSpot(b, L, true); if (b && at) { b.rp = 1; L.kneeler = b.id; b.actName = ''; goFree(b, at[0], at[1], 'react'); return; }
     }
     if (n >= 7) return;
@@ -306,7 +308,7 @@ export class Reactions {
   private ringSpot(p: Ped, L: Lying, kneel: boolean): [number, number] | null {
     const S = this.S, net = S.net, E = net.g.walkEdges[p.edge]; if (E.kind !== WalkKind.Sidewalk) return null;
     const a0 = Math.atan2(p.x - L.x, p.z - L.z);
-    for (const r of kneel ? [0.75, 0.95] : [1.7, 2.2, 2.8, 3.4]) for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) {
+    for (const r of kneel ? [0.75, 0.95, 1.15] : [1.7, 2.2, 2.8, 3.4]) for (const da of ROUND) {
       const x = L.x + Math.sin(a0 + da) * r, z = L.z + Math.cos(a0 + da) * r, pr = projectOnPoly(E.pts, x, z);
       sampleAt(E.pts, net.walkCum[p.edge], pr.s, o4);
       const lat = (x - o4[0]) * -o4[3] + (z - o4[1]) * o4[2];
@@ -323,6 +325,7 @@ export class Reactions {
     if (p.rk === 'help') { this.beat(p, 'argue', S.rng.range(2.5, 4.5), p.srcX, p.srcZ); this.say(p, 'shout', 'punch'); return; }
     if (p.rk !== 'gather') { p.state = 'walk'; return; }
     const L = this.lying.find((l) => l.id === p.rq); if (!L) { p.rk = ''; p.state = 'walk'; return; }
+    if (p.rp === 1 && hyp(p.x - L.x, p.z - L.z) > 1.4) { p.rp = 0; if (L.kneeler === p.id) L.kneeler = -1; } // (couldn't get through to them: stands there; someone nearer goes down)
     if (p.rp === 1) { this.stats.knelt++; this.beat(p, 'kneel', S.rng.range(45, 90), L.x, L.z); this.say(p, 'callHelp', 'down'); }
     else { this.beat(p, L.n % 4 === 2 ? 'point' : 'gawk', S.rng.range(14, 45), L.x, L.z); if (L.asked++ === 1) this.say(p, 'callHelp', 'down'); }
   }

@@ -2,6 +2,8 @@
 export type V3 = [number, number, number];
 export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   mad_curb: { at: [-29.5, 0.5, -44], to: [-22, 0.05, -56] },      // Madison Sq: west curb of Fifth, looking up the gutter
+  // the streets laid on 25 December
+  bway_38: { at: [-447.5, 1.7, -1165], to: [-474, 0.8, -1262] }, bway_41: { at: [-531, 1.6, -1452], to: [-513, 0.8, -1390] }, tsq_44: { at: [-588, 1.7, -1728], to: [-600, 1, -1778] }, greeley: { at: [-317.3, 1.7, -758], to: [-318, 0.9, -790] }, w24_cross: { at: [-33, 1.7, -108], to: [-42, 0, -117] },
   above: { at: [30, 60, 40], to: [40, 0, -200] }, // integration's view "above", over Madison Square; NOT the opening
   // the opening's crane (content/cutscenes/layout/m01_opening.layout.json, shot s1, at 20:28): seconds 0, 4 and 7.6
   open_0: { at: [92, 86, -232], to: [-22, 40, -55] }, open_4: { at: [58, 58, -214], to: [-10, 20, -85] }, open_7: { at: [10, 27, -177], to: [-4, 3, -128] },

@@ -60,7 +60,7 @@ test('memory store: profiles, slots, overwrite, delete', async () => {
 test('v1 saves gain an empty sections map; unknown sections round-trip verbatim', async () => {
   const { registerSection } = await import('../src/save/schema.ts');
   const v1 = migrate(JSON.parse(fs.readFileSync(path.join(FIX, 'v1.json'), 'utf8')));
-  assert.equal(v1.version, 2);
+  assert.equal(v1.version, SAVE_VERSION);
   assert.ok(typeof v1.sections === 'object');
   const v2 = migrate(JSON.parse(fs.readFileSync(path.join(FIX, 'v2.json'), 'utf8')));
   assert.deepEqual(v2.sections.future_stream, { v: 3, data: { kept: 'verbatim' } });
@@ -71,4 +71,13 @@ test('v1 saves gain an empty sections map; unknown sections round-trip verbatim'
   raw.sections.demo = { v: 1, data: { cash: 12 } };
   assert.deepEqual(migrate(raw).sections.demo, { v: 2, data: { cash: 12, savings: 0 } });
   assert.deepEqual(migrate(JSON.parse(fs.readFileSync(path.join(FIX, 'v1.json'), 'utf8'))).sections.demo, { v: 2, data: { cash: 0, savings: 0 } });
+});
+
+test('v2 -> v3: a lead saved inside a room that has moved loads at its new door; anyone else stays put', () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(FIX, 'v2.json'), 'utf8')), id = raw.party.activeCharacter, at = { x: -890, y: -10.05, z: -260, heading: 1 };
+  const other = { ...raw.party.characters[id].at };
+  assert.deepEqual(migrate(raw).party.characters[id].at, other);
+  raw.party.characters[id].at = at; const moved = migrate(raw).party.characters[id].at; // the old Penn Station concourse
+  assert.ok(Math.hypot(moved.x - at.x, moved.z - at.z) > 300);
+  assert.deepEqual(migrate({ ...raw, version: 3 }).party.characters[id].at, at, 'once only');
 });

@@ -13,6 +13,8 @@
  */
 import { trashcan } from '../streets/canKit';
 import { Kit, frame, type MatKey } from './kit';
+import { IN_LIGHT, TUBES } from '../streets/standLamp';
+import { AREA_CLUTTER } from './areaClutter';
 import { SLICE_CLUTTER } from './curbClutter';
 import { GLYPHS } from './glyphs';
 import { pavePool } from './facade';
@@ -23,6 +25,7 @@ const tile = (k: number): [number, number] => [(k % 4) / 4, 1 - (Math.floor(k / 
 export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   const W = 2.6, D = 1.5, H = 2.25, x0 = -W / 2, x1 = W / 2, z0 = -D / 2, z1 = D / 2, CT = 1.0;
   const G: [number, number, number] = [0.11, 0.175, 0.13], Gd: [number, number, number] = [0.062, 0.1, 0.075]; // sun-dulled park green
+  const before = (['paint', 'roofkit'] as const).map((m) => [m, k.buf(m).uv.length] as const), inLight = (m: MatKey, from: number) => { const uv = k.buf(m).uv; for (let i = from; i < uv.length; i += 2) uv[i] += IN_LIGHT; }; // its own lamp reaches all of it, by distance and angle
   k.col = G;
   // the shell: sheet steel on a frame, open at the front above the counter
   k.grime = 0.8; k.box('paint', x0, x1, 0.06, H, z0, z0 + 0.05, [], 0.85, 0.55);
@@ -90,7 +93,9 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
     pasted(k, (s, y, o) => [-s, y, z0 - 0.016 - o], [0, 0, -1], W, lod === 0 ? 13 : 9, 1); pasted(k, (s, y, o) => [x1 + 0.016 + o, y, -s], [1, 0, 0], D, lod === 0 ? 7 : 5, 2); pasted(k, (s, y, o) => [x0 - 0.016 - o, y, s], [-1, 0, 0], D, lod === 0 ? 7 : 5, 3);
     print(k, [[-0.93, 1.9, z0 - 0.02], [-1.19, 1.9, z0 - 0.02], [-1.19, 2.03, z0 - 0.02], [-0.93, 2.03, z0 - 0.02]], [0, 0, -1], [864, 272, 1024, 352], 0.8);
     // front pages hung over the counter's front, headline out
-    for (let i = 0; i < 6; i++) { const a = x0 + 0.1 + i * 0.41, q = (i * 3 + 1) % 4; print(k, [[a, 0.5, z1 + 0.024], [a + 0.37, 0.5, z1 + 0.024], [a + 0.37, 0.865, z1 + 0.024], [a, 0.865, z1 + 0.024]], [0, 0, 1], [q * 256 + 1, 1, q * 256 + 255, 253], 0.86); }
+    { const p0 = k.buf('papers').uv.length;
+      for (let i = 0; i < 6; i++) { const a = x0 + 0.1 + i * 0.41, q = (i * 3 + 1) % 4; print(k, [[a, 0.5, z1 + 0.024], [a + 0.37, 0.5, z1 + 0.024], [a + 0.37, 0.865, z1 + 0.024], [a, 0.865, z1 + 0.024]], [0, 0, 1], [q * 256 + 1, 1, q * 256 + 255, 253], 0.86); }
+      inLight('papers', p0); }
     // on the counter's back half: candy, gum and cigars in their open boxes, the change dish, a transistor radio with its aerial out
     k.col = Gd; k.grime = 0.8; for (const [a, b] of [[-1.2, -0.2], [0.29, 1.12]]) k.box('paint', a, b, CT + 0.05, CT + 0.17, z1 - 0.31, z1 - 0.135, ['bottom']); // a step to show them over the papers
     const y = CT + 0.17, zb = z1 - 0.145, goods: [number, number, P3, P3[]][] = [[-1.18, 0.2, [0.3, 0.05, 0.04], [[0.5, 0.36, 0.06], [0.42, 0.07, 0.05]]], [-0.95, 0.2, [0.05, 0.1, 0.26], [[0.55, 0.53, 0.48], [0.1, 0.3, 0.42]]], [-0.72, 0.18, [0.45, 0.33, 0.06], [[0.1, 0.32, 0.12], [0.5, 0.48, 0.42]]], [0.62, 0.24, [0.22, 0.12, 0.05], [[0.12, 0.062, 0.03], [0.14, 0.075, 0.036]]], [0.9, 0.2, [0.5, 0.47, 0.4], [[0.4, 0.06, 0.12], [0.06, 0.16, 0.34]]]];
@@ -100,6 +105,9 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
     // forty thousand elbows: the counter's lip rubbed through to bare metal, in runs that thin out at both ends
     for (let i = 0; i < (lod === 0 ? 11 : 4); i++) { const f = (n: number) => Math.abs(Math.sin(i * 12.9 + n * 4.1) * 43758.5) % 1, n = lod === 0 ? 11 : 4, a = x0 + (i / n) * W + f(1) * 0.1, l = 0.08 + f(2) * 0.16, zf = z1 + 0.2812, t = CT + 0.0505, m = 0.17 + f(3) * 0.07, e = Math.min(x1 + 0.02, a + l);
       k.col = [m, m * 0.98, m * 0.94]; k.grime = 1; k.poly('paint', [[a, t - 0.003, zf], [a + l * 0.3, t - 0.006 - f(4) * 0.014, zf], [a + l * 0.65, t - 0.005 - f(5) * 0.018, zf], [e, t - 0.002, zf], [e - l * 0.1, t, zf], [a + l * 0.1, t, zf]], [0, 0, 1]); k.poly('paint', [[a + l * 0.1, t, zf], [e - l * 0.1, t, zf], [a + l * 0.7, t, zf - 0.012 - f(6) * 0.03], [a + l * 0.35, t, zf - 0.01 - f(7) * 0.02]], [0, 1, 0]); }
+    // the fixture under the front of the roof: white enamel, two tubes, one end cap gray with age (its light: streets/standLight.ts)
+    { const { half, y, z } = TUBES; k.col = [0.5, 0.49, 0.44]; k.grime = 1; k.box('roofkit', -half - 0.05, half + 0.05, y + 0.035, y + 0.085, z - 0.07, z + 0.07, ['top']); k.box('roofkit', -half - 0.05, -half, y - 0.03, y + 0.035, z - 0.06, z + 0.06, []); k.box('roofkit', half, half + 0.05, y - 0.03, y + 0.035, z - 0.06, z + 0.06, []);
+      k.rgb = [1, 1, 1]; k.uvMap = () => [0.969, 0.531]; for (const s of [-0.032, 0.032]) k.lathe('papers', [-half, y, z + s], [1, 0, 0], [[0.019, 0], [0.019, half * 2]], lod === 0 ? 8 : 5, [false, false]); k.rgb = null; k.uvMap = null; }
     // the seller's lamp: a bulb in a tin shade on its cord from the awning. What prints at full white here hangs in its light (nodes.ts, standLamp)
     k.col = [0.03, 0.03, 0.03]; k.bar('paint', [0.15, H - 0.05, z1 + 0.18], [0.15, H - 0.24, z1 + 0.18], 0.008); k.col = [0.05, 0.13, 0.08]; k.lathe('paint', [0.15, H - 0.33, z1 + 0.18], UP, [[0.13, 0], [0.11, 0.03], [0.04, 0.09], [0.025, 0.11]], lod === 0 ? 16 : 9, [false, true]);
     for (const a of [0, Math.PI / 2]) { const c = Math.cos(a) * 0.032, s = Math.sin(a) * 0.032, q: [number, number, number][] = [[0.15 - c, H - 0.37, z1 + 0.18 - s], [0.15 + c, H - 0.37, z1 + 0.18 + s], [0.15 + c, H - 0.3, z1 + 0.18 + s], [0.15 - c, H - 0.3, z1 + 0.18 - s]]; print(k, q, [s, 0, c], [968, 456, 1016, 504], 1); print(k, [q[1], q[0], q[3], q[2]], [-s, 0, -c], [968, 456, 1016, 504], 1); }
@@ -136,7 +144,8 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
     if (lod === 0) { k.col = [0.035, 0.02, 0.018]; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const a = -0.145 + i * 0.076, y = 0.035 + j * 0.08; k.box('paint', cx + a, cx + a + 0.06, y, y + 0.06, c[2] - 0.001, c[3] + 0.001, ['bottom', 'top']); k.box('paint', c[0] - 0.001, c[1] + 0.001, y, y + 0.06, cz + a, cz + a + 0.06, ['bottom', 'top']); } }
     k.col = [0.26, 0.17, 0.09]; k.box('roofkit', c[0] + 0.02, c[1] - 0.03, 0.28, 0.29, c[2] + 0.03, c[3] - 0.01, ['bottom']); // a flap of carton to sit on
     const F0 = k.f, bx = x0 - 0.42; k.f = { ...F0, ox: F0.ox + F0.tx * bx + F0.nx * (z1 + 0.05), oz: F0.oz + F0.tz * bx + F0.nz * (z1 + 0.05) }; bundles(k, lod, 0); k.f = F0;
-  }
+  } else { const { half, y, z } = TUBES; k.rgb = [1, 1, 1]; k.uvMap = () => [0.969, 0.531]; k.poly('papers', [[-half, y, z - 0.05], [half, y, z - 0.05], [half, y - 0.02, z + 0.05], [-half, y - 0.02, z + 0.05]], [0, -1, 0]); k.poly('papers', [[-half, y - 0.02, z + 0.05], [half, y - 0.02, z + 0.05], [half, y + 0.03, z + 0.05], [-half, y + 0.03, z + 0.05]], [0, 0, 1]); k.rgb = null; k.uvMap = null; }
+  for (const [m, from] of before) inLight(m, from);
   k.col = null; k.grime = 1;
 }
 
@@ -171,7 +180,7 @@ function hang(k: Kit, q: [number, number, number][], n: [number, number, number]
   const s = (i: 0 | 1 | 2) => (b[i] - a[i]) / w, m: [number, number, number] = [n[0] * 0.8 - s(0) * 0.45, n[1] * 0.8 + 0.4, n[2] * 0.8 - s(2) * 0.45], l = Math.hypot(...m); put([foot, tip, edge], [U(1 - curl, 0), U(1, 0), U(1, curl * 0.8)], [m[0] / l, m[1] / l, m[2] / l]);
 }
 /** wall bills on a side `wide` across; at(s, y, off) with s to the right as one reads it */
-function pasted(k: Kit, at: (s: number, y: number, off: number) => [number, number, number], n: [number, number, number], wide: number, count: number, seed: number) {
+export function pasted(k: Kit, at: (s: number, y: number, off: number) => [number, number, number], n: [number, number, number], wide: number, count: number, seed: number) {
   const r = (i: number) => { const v = Math.sin(seed * 91.7 + i * 47.3) * 43758.5; return v - Math.floor(v); }, w = 0.31, h = 0.48, across = Math.max(3, Math.floor((wide - 0.1) / 0.36));
   for (let i = 0; i < count; i++) { const col = i % across, row = Math.floor(i / across), s = Math.max(-wide / 2 + w / 2 + 0.05, Math.min(wide / 2 - w / 2 - 0.05, -wide / 2 + (wide * (col + 0.5)) / across + (r(i) - 0.5) * 0.14)), y = (row % 2 ? 0.46 : 1.13) + r(i + 30) * 0.12, t = (r(i + 60) - 0.5) * 0.1, /* clear of the counter's edge at 1.0 to 1.05 */ c = Math.cos(t), z = Math.sin(t), P = (a: number, b: number) => at(s + a * c - b * z, y + (row % 2 ? 0.93 : 1) * h / 2 + a * z + b * c, 0.001 + i * 0.0009), k0 = (i * 5 + seed * 2 + Math.floor(r(i + 90) * 2)) % 6;
     print(k, [P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2)], n, [k0 * 144 + 1, 273, k0 * 144 + 143, 495], 0.62 + r(i + 120) * 0.25, r(i + 150) < 0.45 ? 0.16 + r(i + 180) * 0.4 : 0); }
@@ -860,7 +869,7 @@ export const PLACED_FRONTS: PropPlacement[] = [{ id: 'pennentrance', x: -863.07,
  *  the terrain (the kerb is added here). */
 export function placedGroups(ground: (x: number, z: number) => number): { id: string; key: string; far: number; items: PropPlacement[] }[] {
   const cell = (x: number, z: number, m: number) => `${Math.floor(x / m)}_${Math.floor(z / m)}`, by = new Map<string, PropPlacement[]>();
-  SLICE_CLUTTER.forEach(([id, x, z, yaw], i) => { const q = cell(x, z, 100), l = by.get(q) ?? []; l.push({ id, x, y: ground(x, z) + 0.15, z, yaw, seed: i }); by.set(q, l); });
+  [...SLICE_CLUTTER, ...AREA_CLUTTER].forEach(([id, x, z, yaw], i) => { const q = cell(x, z, 100), l = by.get(q) ?? []; l.push({ id, x, y: ground(x, z) + 0.15, z, yaw, seed: i }); by.set(q, l); });
   return [...PLACED_FRONTS.map((f) => ({ id: f.id as string, key: cell(f.x, f.z, 200), far: 400, items: [f] })), ...[...by].map(([q, items]) => ({ id: `clutter_${q}`, key: cell(items[0].x, items[0].z, 200), far: 80, items }))];
 }
 

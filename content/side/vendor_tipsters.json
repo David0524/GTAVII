@@ -23,7 +23,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Buy a frank. Ask what he's seen.",
-      "script": "dlg.side_vendor_tipsters_1"
+      "script": "dlg.side_vendor_tipsters_1",
+      "place": "W 34th St & 7th Ave"
     },
     {
       "id": "o3",
@@ -36,7 +37,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Peppy trades a tip for a favor",
-      "script": "dlg.side_vendor_tipsters_2"
+      "script": "dlg.side_vendor_tipsters_2",
+      "place": "W 42nd St & 6th Ave"
     },
     {
       "id": "o5",
@@ -48,8 +50,9 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "The man on the bench used to be the wire",
-      "script": "dlg.side_vendor_tipsters_3"
+      "text": "Talk to the man on the bench",
+      "script": "dlg.side_vendor_tipsters_3",
+      "place": "W 41st St & 6th Ave"
     }
   ],
   "fail": [],

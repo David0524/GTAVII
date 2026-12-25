@@ -1,0 +1,48 @@
+From e0d9de94b69d7b562dce20e81f882370dd6fc279 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 18:34:12 +0000
+Subject: [PATCH] Patch 57: the people of an upstairs scene stand upstairs,
+ with whoever is there already
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/CastStage.ts | 6 +++++-
+ tests/castStage.test.ts | 7 +++++++
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index 43570ca6..99efe321 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -96,7 +96,11 @@ export function createCastStage(d: CastStageDeps) {
+       for (const a of s.actors) { const q = slotFor(a.person, slots); if (q) a.at = { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.pose === 'sit' || a.person.pose === 'sit' ? q.seat : undefined }; else rest.push(a); }
+       if (!rest.length) return true;
+       if (spot) { halfCircle(spot, spot, rest.length, 0.9).forEach((q, i) => { rest[i].at = { ...q, y: spot.y, yaw: 0 }; }); return true; } // in the room the step names
+-      const door = d.streetDoors(s.room)[0], seated = s.actors.find((a) => a.at)?.at; if (!seated && !door && !here) return false;
++      // with whoever is there already (Mr. Feld waits in his loft, and his nephew and Carmen stood nine floors below at the street door), else on the
++      // storey where the room's own places are, else by the door
++      const mate = s.actors.find((a) => a.at)?.at ?? [...actors].find((a) => a.scene.room === s.room && a.at && !a.ending && !s.actors.includes(a))?.at;
++      const own = slots.filter((q) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(q.role)).sort((a, b) => a.y - b.y), street = d.streetDoors(s.room)[0], mid = own[own.length >> 1], up = !mate && street && mid && Math.abs(mid.y - street.y) > 2.5 ? mid : null;
++      const door = mate && street && Math.abs(mate.y - street.y) > 2.5 ? undefined : up ? undefined : street, seated = mate ?? up; if (!seated && !door && !here) return false;
+       const c = seated ?? door ?? pl, from = door ?? pl, spots = halfCircle(c, from, rest.length, seated ? 1.4 : 2.6);
+       const open = seated || door ? roomSpots(d, c, door ?? null, slots, rest.length, !!seated) : [];
+       rest.forEach((a, i) => { a.at = { ...(open[i] ?? spots[i]), y: c.y, yaw: 0 }; });
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+index 0ca4d915..57687d5e 100644
+--- a/tests/castStage.test.ts
++++ b/tests/castStage.test.ts
+@@ -74,3 +74,10 @@ test('who the scene seats takes the place from whoever the room had there', asyn
+   const r = rig([{ role: 'odessa_pruitt', x: 52, y: 1, z: 3, yaw: 0, pose: 'sit', seat: 0.4 }]); Object.assign(r.player, { x: 48, z: 2 }); r.w.built = r.w.inside = true;
+   r.s.stage([{ who: 'char.odessa_pruitt' }], { x: 50, z: 0 }, 'interior.lobby'); await r.tick(); assert.equal(r.s.takes(52.3, 1, 3), true); assert.equal(r.s.takes(53.2, 1, 3), false);
+ });
++
++test('a loft on nine: the others stand with the man who is already up there, or where its places are, never at the street door', async () => {
++  const r = rig([{ role: 'sam_feld', x: 51, y: 31, z: 0, yaw: 0 }, { role: 'cutter', x: 55, y: 31, z: 0, yaw: 0 }, { role: 'resident_stoop', x: 50, y: 1, z: 1, yaw: 0 }]); Object.assign(r.player, { x: 48, z: 2 }); r.w.built = r.w.inside = true;
++  r.s.stage([{ who: 'char.sam_feld' }], { x: 50, z: 0 }, 'interior.loft'); await r.tick(); r.s.stage([{ who: 'char.dwayne' }, { who: 'char.carmen' }], { x: 50, z: 0 }, 'interior.loft'); await r.tick();
++  for (const w of ['char.dwayne', 'char.carmen']) { const q = r.s.where(w)!; assert.equal(q.y, 31); assert.ok(Math.hypot(q.x - 51, q.z) < 4, `${w} with him`); }
++  const q = rig([{ role: 'cutter', x: 55, y: 31, z: 0, yaw: 0 }]); Object.assign(q.player, { x: 48, z: 2 }); q.w.built = q.w.inside = true; q.s.stage([{ who: 'char.dwayne' }], { x: 50, z: 0 }, 'interior.loft'); await q.tick(); assert.equal(q.s.where('char.dwayne')!.y, 31);
++});
+-- 
+2.43.0
+

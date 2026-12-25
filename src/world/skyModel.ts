@@ -55,13 +55,18 @@ export function hemisphereMean(sample: (dx: number, dy: number, dz: number, out:
 export const luminance = (c: ArrayLike<number>) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
 
 /**
+ * The eye takes sunlit ground at midday for white: with a high sun the sun loses a little red and gains a little blue (asphalt read pinkish brown,
+ * 2026-12-24). Low sun stays as warm as it is, and the sky's light is left alone: shade would turn to ice. [red, blue] factors.
+ */
+export function daylightWhite(el: number): [number, number] { const k = ramp(12, 35, el); return [1 - 0.035 * k, 1 + 0.035 * k]; }
+/**
  * Direct sunlight's colour (linear, red = 1) with the sun `el` degrees up: noon's slightly warm white, reddened by the extra
  * air it crosses (Kasten-Young air mass; a hazy 1974 summer's extinction, less red than green than blue). 19:00 in June, 15
- * deg up: (1, 0.80, 0.50). Held below 10 air masses, about 5 deg, so the last light stays orange and not pure red.
+ * deg up: (1, 0.77, 0.43), as published clear-sky spectra give it for an ordinary summer day, aerosol depth 0.2 (tools/look/sunColor.py). Held below 10 air masses, about 5 deg, so the last light stays orange and not pure red.
  */
 export function sunTint(el: number, out: [number, number, number] = [0, 0, 0]): [number, number, number] {
   const e = Math.max(0.5, el), m = Math.min(10, 1 / (Math.sin((e * Math.PI) / 180) + 0.50572 * Math.pow(e + 6.07995, -1.6364))) - 1.07;
-  out[0] = 1; out[1] = 0.95 * Math.exp(-0.06 * Math.max(0, m)); out[2] = 0.86 * Math.exp(-0.19 * Math.max(0, m)); return out;
+  const [r, b] = daylightWhite(el); out[0] = r; out[1] = 0.95 * Math.exp(-0.075 * Math.max(0, m)); out[2] = 0.86 * b * Math.exp(-0.25 * Math.max(0, m)); return out;
 }
 
 /**
@@ -87,7 +92,7 @@ export function clearSkyFill(el: number): { rgb: [number, number, number]; level
     // the light as it was (colour x intensity), and the colour as it should be
     const was = lum(mix(base, [0.22, 0.3, 0.55], late * 0.85)) * (1.5 * day + 0.9 * night + 0.2 + 1.1 * late + 1.4 * golden * day), c = mix(base, [0.22, 0.3, 0.55], hue * 0.85); return { c, y: lum(c), was };
   };
-  const o = old(el), top = 7, end = -8; let E = o.was;
-  if (el < top && el > end) { const t = (top - el) / (top - end); E = Math.exp(Math.log(old(top).was) * (1 - t) + Math.log(old(end).was) * t); } // an even fall in stops from late sun to the end of blue hour
+  const o = old(el), top = 7, end = -11; let E = o.was;
+  if (el < top && el > end) { const t = (top - el) / (top - end); E = Math.exp(Math.log(old(top).was) * (1 - t) + Math.log(old(end).was) * t); } // an even fall in stops from late sun to full night: ending it at blue hour's level (-8) kept walls as bright at 21:00 as at 20:28, the exposure opening as fast (weather, 2026-12-24)
   return { rgb: o.c as [number, number, number], level: E / o.y };
 }

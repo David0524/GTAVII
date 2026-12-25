@@ -1,0 +1,112 @@
+From 019aa8d538e6010991aaa2c25a0ef368cbcf2675 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:49:39 +0000
+Subject: [PATCH] A street scene waits until the player has come up to somebody
+ in it
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/MissionGlue.ts     |  2 +-
+ src/mission/MissionRuntime.ts | 19 +++++++++++++++++++
+ tests/sceneNear.test.ts       | 24 ++++++++++++++++++++++++
+ 3 files changed, 44 insertions(+), 1 deletion(-)
+ create mode 100644 tests/sceneNear.test.ts
+
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index 102bbbc2..bb86dcb0 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -147,7 +147,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+       if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
+       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
+     } : undefined,
+-    fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
++    stagedAt: d.staged, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
+     hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
+     questState: (id, st) => d.gameplay()?.questState?.(id, st),
+     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 22b7239e..0c9b5454 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -136,6 +136,8 @@ export interface MissionHost {
+   hasItem?(item: string): boolean;
+   /** what is said when a job fails and when it is tried again */
+   fails?: FailsFile | null;
++  /** where one of a scene's people stands; null: not in the world (yet) */
++  stagedAt?(who: string): { x: number; y: number; z: number } | null;
+   /** the name people call somebody by */
+   nameOf?(id: string): string;
+   /** a room of this build by its id: the sidewalk at its street door, and whether being in it can be told; null: not built */
+@@ -264,6 +266,8 @@ const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' &&
+ /** a fight or a scene whose people can't be placed: how often to try again, and for how long before the job is called off */
+ /** a body takes a while to build on a slow machine: a photo waits this long for its people */
+ const PHOTO_GIVE_UP_S = 45;
++/** how near a street scene's people the player has to be for it to begin (m) */
++const TALK_M = { foot: 6.5, car: 11 } as const;
+ /** no word of a chase's man this long (s): he was not placed */
+ const AGENT_WAIT_S = 5;
+ const SPAWN_RETRY_S = 2, SPAWN_GIVE_UP_S = 14;
+@@ -654,6 +658,7 @@ export class MissionRuntime {
+   private notYet(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
+     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
+     const room = o.marker?.startsWith('interior.') ? o.marker : null;
++    if (!room && this.apart(a, p, dt)) return true;
+     if (!room || !this.host.switchLead || this.inInterior(room, p)) return false; // (a host without leads and rooms: tests, tools)
+     const at = this.where(room); if (!at) return false;
+     // at its door for a good while and still not in: this build may not have the room. The scene plays; the story never stops here
+@@ -661,6 +666,20 @@ export class MissionRuntime {
+     if (a.said !== room) { a.said = room; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: name ? `Go into ${name}` : 'Go in', target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
+     return true;
+   }
++  /**
++   * Out on the street, nobody talks across an avenue: the scene waits until the player has come up to one of its people
++   * (nearer on foot than at a car window), with the marker on him. Not for ever: a while close by, or nobody to be seen, and
++   * it plays where he is. False: go ahead.
++   */
++  private apart(a: NonNullable<MissionRuntime['active']>, p: { x: number; z: number; inCar: boolean }, dt: number): boolean {
++    const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : []; if (!who.length || !this.host.stagedAt || this.host.player().interior) return false;
++    const here = who.map((w) => ({ w, at: this.host.stagedAt!(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
++    if (here && here.d <= (p.inCar ? TALK_M.car : TALK_M.foot)) return false;
++    if (!here || here.d < 45) a.heldT = (a.heldT ?? 0) + dt;
++    if ((a.heldT ?? 0) > (here ? 60 : 12)) return false;
++    if (here && a.said !== here.w) { a.said = here.w; this.host.objective({ text: a.def.objectives[a.idx].text ?? '', target: { x: here.at.x, z: here.at.z, label: this.host.nameOf?.(here.w) }, mission: a.def.id }); }
++    return true;
++  }
+   /** content's `cut` on a switch_to: the change happens by itself. Without one, or refused, the player does it. */
+   private autoSwitch(a: NonNullable<MissionRuntime['active']>, o: Objective) {
+     const lead = o.character ?? o.target; if (!o.cut || !lead || !this.host.switchLead || this.host.player().lead === lead) return;
+diff --git a/tests/sceneNear.test.ts b/tests/sceneNear.test.ts
+new file mode 100644
+index 00000000..aab4bc43
+--- /dev/null
++++ b/tests/sceneNear.test.ts
+@@ -0,0 +1,24 @@
++/** A scene on the street waits until the player has come up to somebody in it: no talking across an avenue. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
++import { Places } from '../src/mission/places';
++
++const def = { id: 'm', title: 'M', start: { type: 'auto' }, objectives: [{ id: 'g', type: 'wait', seconds: 1, text: 'w' }, { id: 'a', type: 'dialogue', script: 'dlg.x', text: 'Augie wants a word' }, { id: 'z', type: 'wait', seconds: 99, text: 'z' }] } as unknown as MissionDef;
++function rig(o: { at?: { x: number; z: number } | null; inCar?: boolean; interior?: string | null }) {
++  const p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: !!o.inCar, interior: o.interior ?? null }, st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }, w = { at: o.at === undefined ? { x: 20, z: 0 } : o.at, said: 0, marks: [] as (string | undefined)[] };
++  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => st, objective: (h: { target?: { label?: string } } | null) => { if (h?.target) w.marks.push(h.target.label); }, notify() {}, discover() {}, addMoney() {}, missionEnd() {},
++    loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.augie', text: 'Hold on.' }] }), say: async () => { w.said++; }, stage: () => () => {}, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.augie' }] }), stagedAt: () => (w.at ? { ...w.at, y: 0 } : null), nameOf: () => 'Augie' } as unknown as MissionHost;
++  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); rt.begin(def);
++  return { p, w, run: async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } } };
++}
++test('it waits, with the marker on him, and begins when the player is there', async () => {
++  const r = rig({}); await r.run(20); assert.equal(r.w.said, 0); assert.deepEqual(r.w.marks, ['Augie']); r.p.x = 14; await r.run(2); assert.equal(r.w.said, 1);
++});
++test('from a car he need not get out; indoors nothing changes', async () => {
++  const c = rig({ at: { x: 10, z: 0 }, inCar: true }); await c.run(4); assert.equal(c.w.said, 1); const f = rig({ at: { x: 10, z: 0 } }); await f.run(4); assert.equal(f.w.said, 0); const i = rig({ interior: 'hero' }); await i.run(4); assert.equal(i.w.said, 1);
++});
++test('never stuck: nobody to be seen, or no way to him, and it plays after a while; far away it waits', async () => {
++  const n = rig({ at: null }); await n.run(8); assert.equal(n.w.said, 0); await n.run(10); assert.equal(n.w.said, 1);
++  const b = rig({}); await b.run(70); assert.equal(b.w.said, 1); const f = rig({ at: { x: 200, z: 0 } }); await f.run(200); assert.equal(f.w.said, 0);
++});
+-- 
+2.43.0
+

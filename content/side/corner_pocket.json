@@ -15,27 +15,30 @@
     {
       "id": "o1",
       "type": "goto",
-      "text": "Corner Pocket, W 41st & 8th",
-      "to": "W 41st St & 8th Ave",
+      "text": "Corner Pocket, W 40th & 8th",
+      "to": "W 40th St & 8th Ave",
       "radius": 20
     },
     {
       "id": "o2",
       "type": "dialogue",
       "text": "Meet the house hustler",
-      "script": "dlg.side_corner_pocket_1"
+      "script": "dlg.side_corner_pocket_1",
+      "place": "interior.corner_pocket"
     },
     {
       "id": "o3",
       "type": "wait",
       "text": "Play the first rack",
-      "seconds": 20
+      "seconds": 20,
+      "place": "interior.corner_pocket"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "Settle the stakes",
-      "script": "dlg.side_corner_pocket_2"
+      "script": "dlg.side_corner_pocket_2",
+      "place": "interior.corner_pocket"
     }
   ],
   "fail": [],
@@ -47,7 +50,7 @@
     "money": 800,
     "payNote": "The big table's stake."
   },
-  "where": "Corner Pocket Billiards, over a W 41st St storefront (invented)",
+  "where": "Corner Pocket Billiards, over a W 40th St storefront (invented)",
   "systems": [
     "interiors",
     "betting",
@@ -174,8 +177,8 @@
       },
       {
         "id": "p3",
-        "name": "The rack boy",
-        "truth": "a rack boy",
+        "name": "The rack man",
+        "truth": "a rack man",
         "tells": [
           {
             "text": "Racks tight for the hustler, loose for you",

@@ -138,7 +138,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const block: any = (x0: number, x1: number, z0: number, z1: number) => (smoothstep(x0 - 5, x0 + 5, x) as any).mul(smoothstep(x1 + 5, x1 - 5, x)).mul(smoothstep(z0 - 3, z0 + 3, z)).mul(smoothstep(z1 + 3, z1 - 3, z));
   const filth: any = max(block(-905, -540, -1572, -1524), block(-897, -860, -1720, -1305).mul(0.8)).mul(isWalk).mul(float(0.17).add(smoothstep(0.34, 0.68, big.g.mul(0.3).add(mid.b.mul(0.3)).add(low.g.mul(0.25)).add(bit.g.mul(0.15))).mul(0.33)));
   const kerbWear: any = smoothstep(-0.7, -0.1, kerb).mul(inside).mul(0.26);
-  const concrete: any = vec3(0.452, 0.446, 0.432).mul(age).mul(vec3(1).sub(vec3(0.97, 1, 1.05).mul(filth))).mul(float(1).sub(dirt)).mul(float(1).sub(kerbWear)).mul(float(1).sub(trod.mul(0.4)).mul(float(1).sub(crossed.mul(0.36))).mul(float(1).sub(spill))).mul(float(1).add(trowel.mul(0.05))).mul(float(1).sub(joint.mul(0.68))).mul(float(1).sub(gum.mul(0.66)));
+  const concrete: any = vec3(0.41, 0.404, 0.391).mul(age).mul(vec3(1).sub(vec3(0.97, 1, 1.05).mul(filth))).mul(float(1).sub(dirt)).mul(float(1).sub(kerbWear)).mul(float(1).sub(trod.mul(0.4)).mul(float(1).sub(crossed.mul(0.36))).mul(float(1).sub(spill))).mul(float(1).add(trowel.mul(0.05))).mul(float(1).sub(joint.mul(0.68))).mul(float(1).sub(gum.mul(0.66)));
   const lot: any = vec3(0.04, 0.038, 0.036).mul(float(1).sub(smoothstep(0.5, 0.75, n2).mul(0.5)));
   const park: any = mix(vec3(0.05, 0.065, 0.022), vec3(0.08, 0.065, 0.04), smoothstep(0.42, 0.6, big.r)); // olive grass / worn dirt
   // curbstones (world/streets/dressing.ts): granite, each its own gray, or concrete with a steel nose; rubbed at the nose, stained

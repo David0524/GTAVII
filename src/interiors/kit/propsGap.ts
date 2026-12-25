@@ -4,6 +4,7 @@
  * (front toward -z), y up. References: Gottscho-Schleisner 1950s kitchens and baths, HABS tenement bathrooms,
  * DOCUMERICA 1973 flats.
  */
+import { rotaryPayphone } from './seventies';
 import { type Kit, type V3 } from './Kit';
 import { M, type Mat, tint } from './materials';
 import { toWorld, type Frame } from './props';
@@ -94,6 +95,7 @@ export function highTankToilet(k: Kit, f: Frame) {
 }
 /** Wall payphone (single-slot 1960s-70s steel housing on a backboard, armoured cord, directory shelf). Wall at +z. */
 export function wallPayphone(k: Kit, f: Frame, label = 'payphone') {
+  if (!k.low) { rotaryPayphone(k, f, (x0, y0, z0, x1, y1, z1, m, r) => bb(k, f, x0, y0, z0, x1, y1, z1, m, r)); const [wx, wz] = toWorld(f, 0, -0.3), [hx, hz] = toWorld(f, -0.155, -0.085); k.payphoneMarker(wx, wz, f.yaw + Math.PI, [hx, 1.4, hz], label); return; }
   bb(k, f, -0.3, 0.95, 0.0, 0.3, 2.0, 0.02, tint(M.steel, '#7a7a74'), 0.008);                         // backboard
   bb(k, f, -0.12, 1.2, -0.14, 0.12, 1.62, 0.0, M.steel, 0.02);                                         // housing
   bb(k, f, -0.1, 1.5, -0.145, 0.04, 1.57, -0.13, M.sign, 0.004);                                       // instruction card

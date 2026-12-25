@@ -9,6 +9,7 @@
  *   draw    one merged mesh, hidden when the camera is far from the park. ?novegivy turns it off.
  */
 import * as THREE from 'three/webgpu';
+import { soak } from './wet';
 import { texture, vec2, float, attribute, uv, normalize, cameraViewMatrix, vec4 } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
@@ -100,7 +101,7 @@ export class Ivy {
     const tx = texture(tex, vec2(col.add(u0.x).div(2), float(1).sub(row.add(1).div(2)).add(u0.y.div(2))));
     // the sprays are narrow: at eye-level distances a tile lands on ~60 px, so the mips average stems with the clear
     // background and alphaTest 0.5 ate them. Boost alpha a little (1.6x: the cut at ~0.3 of the mip's coverage)
-    mat.colorNode = tx.rgb.div(tx.a.max(0.2)).min(1); mat.opacityNode = tx.a.mul(1.6);
+    mat.colorNode = tx.rgb.div(tx.a.max(0.2)).min(1).mul(soak(0.8)); mat.opacityNode = tx.a.mul(1.6);
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(0.3, 1, 0.2, 0)).xyz);
     applyLampLight(mat as never);
     const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; mesh.name = 'vegetation:ivy';

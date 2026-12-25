@@ -1,0 +1,50 @@
+  mem [16s] rss 843 heap 78/134 buffers 161 embedder 3 {"at":[-2,-19],"geo":149,"tex":95,"col":267,"noDraw":false}
+  mem [31s] rss 970 heap 81/132 buffers 192 embedder 4 {"at":[-2,-19],"geo":223,"tex":95,"col":295,"noDraw":false}
+  mem [45s] rss 647 heap 53/134 buffers 138 embedder 4 {"at":[-2,-19],"geo":223,"tex":95,"col":315,"noDraw":false}
+  mem [61s] rss 567 heap 49/52 buffers 131 embedder 3 {"at":[-2,-19],"geo":223,"tex":95,"col":324,"noDraw":false}
+  mem [77s] rss 566 heap 49/51 buffers 132 embedder 4 {"at":[-2,-19],"geo":223,"tex":95,"col":324,"noDraw":false}
+  mem [93s] rss 620 heap 59/75 buffers 140 embedder 7 {"at":[-2,-19],"geo":186,"tex":98,"col":324,"noDraw":false}
+  mem [117s] rss 975 heap 91/151 buffers 234 embedder 4 {"at":[-2,-19],"geo":334,"tex":100,"live":0,"col":327,"noDraw":false}
+[135s] SILENT for 16 s, browser 1867 MB
+  mem [135s] rss 994 (page does not answer)
+[135s] FROZEN in (anon)@:0:0
+[150s] SILENT for 15 s, browser 1900 MB
+  mem [150s] rss 984 (page does not answer)
+[151s] FROZEN in (anon)@:3:842713
+  mem [151s] rss 1103 heap 136/181 buffers 241 embedder 7 {"at":[-2,-19],"geo":389,"tex":111,"live":1,"col":368,"noDraw":false}
+[170s] SILENT for 12 s, browser 1932 MB
+[171s] FROZEN in i@:6:555582
+  mem [178s] rss 914 heap 122/183 buffers 232 embedder 11 {"at":[-2,-19],"geo":423,"tex":111,"live":4,"col":462,"noDraw":false}
+  mem [182s] rss 1063 heap 135/187 buffers 259 embedder 12 {"at":[-2,-19],"geo":435,"tex":111,"live":4,"col":462,"noDraw":false}
+  mem [197s] rss 1170 heap 127/192 buffers 305 embedder 13 {"at":[-2,-19],"geo":455,"tex":118,"live":4,"col":462,"noDraw":false}
+  mem [214s] rss 1344 heap 158/228 buffers 276 embedder 12 {"at":[-2,-19],"geo":634,"tex":135,"live":4,"col":454,"noDraw":false}
+  mem [236s] rss 1364 heap 101/214 buffers 226 embedder 133 {"at":[-2,-19],"geo":648,"tex":129,"live":4,"col":462,"noDraw":false}
+[244s] PASS New Game to play | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true}
+  mem [244s] rss 1312 heap 95/181 buffers 230 embedder 31 {"at":[-2,-19],"geo":648,"tex":129,"live":4,"col":462,"noDraw":true}
+  mem [256s] rss 1311 heap 101/183 buffers 228 embedder 177 {"at":[-2,-19],"geo":646,"tex":129,"live":4,"col":462,"noDraw":true}
+  mem [270s] rss 1247 heap 123/186 buffers 203 embedder 113 {"at":[-2,-19],"geo":642,"tex":129,"live":4,"col":462,"noDraw":true}
+  trace [-4,0.2,-20,"to",941,"path",2,"side",1,"piece",0,"","aim",[-8,-24],"route",[-3,-20,-7,-31,-19,-31,-19,-44,-19,-77,-19,-83,-18,-109]]
+  mem [285s] rss 1366 heap 99/188 buffers 228 embedder 85 {"at":[-9,-37],"geo":639,"tex":129,"live":6,"col":598,"noDraw":true}
+  mem [300s] rss 1650 heap 105/190 buffers 252 embedder 26 {"at":[-9,-73],"geo":617,"tex":129,"live":5,"col":614,"noDraw":true}
+  trace [-9,-0.2,-93,"to",883,"path",80,"side",1,"piece",1,"","aim",[-9,-99],"route",[-9,-90,-19,-83,-18,-109,-19,-116,-18,-125,-19,-145,-21,-142]]
+  trace [-9,-0.2,-99,"to",878,"path",86,"side",1,"piece",1,"","aim",[-9,-105],"route",[-9,-98,-19,-83,-18,-109,-19,-116,-18,-125,-19,-145,-21,-142]]
+  mem [318s] rss 1612 heap 98/191 buffers 255 embedder 61 {"at":[-9,-99],"geo":615,"tex":129,"live":5,"col":565,"noDraw":true}
+  trace [-9,-0.2,-102,"to",876,"path",89,"side",1,"piece",1,"","aim",[-7,-108],"route",[-9,-101,-18,-109,-19,-116,-18,-125,-19,-145,-21,-142,-24,-141]]
+  mem [343s] rss 2036 heap 96/128 buffers 254 embedder 166 {"at":[-9,-102],"geo":615,"tex":129,"live":5,"col":571,"noDraw":true}
+  mem [360s] rss 3833 (page does not answer)
+[370s] SILENT for 14 s, browser 6188 MB
+[375s] SILENT for 19 s, browser 5699 MB
+  mem [375s] rss 3319 (page does not answer)
+[380s] SILENT for 24 s, browser 5341 MB
+[385s] SILENT for 29 s, browser 4396 MB
+[387s] FROZEN in r@:6:577592
+  mem [387s] rss 2559 heap 96/127 buffers 255 embedder 343 {"at":[-9,-104],"geo":615,"tex":129,"live":5,"col":571,"noDraw":true}
+  trace [-9,-0.2,-105,"to",874,"path",93,"side",1,"piece",1,"","aim",[-9,-111],"route",[-9,-105,-18,-109,-19,-116,-18,-125,-19,-145,-21,-142,-24,-141]]
+  mem [393s] rss 1236 heap 98/105 buffers 257 embedder 81 {"at":[-9,-108],"geo":615,"tex":129,"live":5,"col":571,"noDraw":true}
+  trace [-9,-0.2,-108,"to",871,"path",96,"side",1,"piece",1,"","aim",[-9,-114],"route",[-9,-105,-18,-109,-19,-116,-18,-125,-19,-145,-21,-142,-24,-141]]
+  trace [-9,-0.4,-118,"to",864,"path",105,"side",1,"piece",1,"","aim",[-9,-124],"route",[-9,-115,-4,-117,-5,-119,-6,-121,-7,-123,-9,-126,-9,-128]]
+  trace [-9,-0.3,-123,"to",861,"path",111,"side",1,"piece",1,"","aim",[-9,-129],"route",[-9,-122,-7,-123,-9,-126,-9,-128,-10,-131,-10,-134,-11,-186]]
+  mem [407s] rss 1618 heap 99/109 buffers 258 embedder 105 {"at":[-9,-123],"geo":615,"tex":129,"live":3,"col":490,"noDraw":true}
+  trace [-9,-0.3,-138,"to",850,"path",128,"side",-1,"piece",2,"","aim",[-15,-138],"route",[-7,-136,-10,-134,-11,-186,-11,-194,-19,-194,-29,-194,-57,-194]]
+  trace {"__err":"page.evaluate: Target page, context or browser has been closed"}
+[418s] done: 1/1 pass; errors in 0 rows

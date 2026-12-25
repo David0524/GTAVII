@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { installBuildBudget } from '../src/render/buildBudget';
+import { installBuildBudget, staged } from '../src/render/buildBudget';
 import { warmClasses } from '../src/render/warmup';
 
 const obj = <T extends object>(p: T) => Object.assign(new THREE.Object3D(), p);
@@ -134,4 +134,26 @@ test("the warm pass draws its providers' classes first", () => {
   const s = new THREE.Scene(), g = new THREE.Group(), geo = new THREE.BoxGeometry(), mk = (n: string) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial()); m.name = n; return m; };
   s.add(mk('world')); g.add(mk('car')); s.add(g);
   assert.match(warmClasses(s, 400, g).classes[0], /car/); assert.equal(warmClasses(s, 400, g).count, 2);
+});
+
+test('an object drawn complete once goes straight to three, until something its shader depends on changes', () => {
+  const f = fake(10); let looked = 0, env = 1; const get = f.r._objects.get, ro = new Map<object, object>();
+  const r = f.r as unknown as { _objects: { get: (o: object) => unknown }; _nodes: Record<string, unknown>; _pipelines: { isReady: (x: { object: THREE.Object3D }) => boolean }; _renderObjectDirect: (...a: unknown[]) => void; _handleObjectFunction: unknown };
+  r._objects.get = (o) => { looked++; let q = ro.get(o); if (!q) ro.set(o, (q = { object: o, name: (o as { name: string }).name, camera: undefined })); void get; return q; };
+  r._nodes.getCacheKey = () => env; const linked = new Set<unknown>();
+  r._pipelines = { isReady: (x) => linked.has(x.object) }; const plain = r._renderObjectDirect; r._renderObjectDirect = (o, ...a) => { plain(o, ...a); r._pipelines.isReady(ro.get(o as object) as { object: THREE.Object3D }); }; r._handleObjectFunction = r._renderObjectDirect;
+  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, f.now), h = r._handleObjectFunction as (...a: unknown[]) => void, mat = new THREE.MeshBasicMaterial(), wall = obj({ name: 'wall' }), draw = () => { looked = 0; b.frame(5, () => h(wall, mat)); return looked; };
+  draw(); assert.equal(draw(), 1, 'built, not linked: still checked'); linked.add(wall); draw();
+  assert.equal(draw(), 0, 'complete: no second look'); assert.equal(f.drawn.length, 4, 'and drawn every time');
+  mat.version++; assert.equal(draw(), 1, 'the material changed'); assert.equal(draw(), 0);
+  env = 2; assert.equal(draw(), 1, 'the lights or the environment changed'); assert.equal(draw(), 0);
+});
+
+test('a staged double is reported ready once it has been drawn whole, or once it is gone', async () => {
+  const root = new THREE.Group(), o = new THREE.Object3D(), gone = new THREE.Object3D(); root.add(o, gone); o.visible = false;
+  let drawn = false, ready = 0; const frames: (() => void)[] = [], tick = (f: () => void) => { frames.push(f); }, step = async () => { for (const f of frames.splice(0)) f(); await Promise.resolve(); await Promise.resolve(); };
+  void staged(o, { shown: () => drawn }, tick).then(() => { ready++; }); let left = 0; void staged(gone, { shown: () => false }, tick).then(() => { left++; });
+  for (let k = 0; k < 5; k++) await step();
+  assert.equal(ready, 0); assert.equal(o.visible, true, 'it has to be drawn to get ready'); assert.ok(o.userData.whole);
+  drawn = true; gone.removeFromParent(); await step(); assert.equal(ready, 1); assert.equal(left, 1); assert.equal(frames.length, 0);
 });

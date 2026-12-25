@@ -1,4 +1,15 @@
 {
-  "madison": { "box": [-136, 184, -284, 80], "what": "Madison Square, the Flatiron, 23rd St" },
-  "corwin": { "box": [-440, -120, -808, -552], "what": "Hotel Corwin, W 31st St between Sixth Ave and Broadway; bake once its fronts settle" }
+  "madison": {"box": [-136, 184, -284, 80], "what": "Madison Square, the Flatiron, 23rd St"},
+  "corwin": {"box": [-440, -120, -808, -552], "what": "Hotel Corwin, W 31st St"},
+  "times42": {"box": [-712, -424, -1676, -1328], "what": "42nd St, Seventh Ave and Broadway"},
+  "timesnorth": {"box": [-720, -488, -1868, -1676], "what": "Times Square, 43rd to 46th St"},
+  "grandcentral": {"box": [216, 472, -1756, -1504], "what": "Grand Central, 42nd St front"},
+  "herald": {"box": [-440, -120, -980, -808], "what": "Herald Square, Mercy's, W 34th St"},
+  "penn": {"box": [-712, -440, -980, -632], "what": "Seventh Ave to Sixth, W 30th to W 35th"},
+  "garden": {"box": [-1064, -712, -980, -632], "what": "the Garden, Penn, the post office"},
+  "garment_e": {"box": [-712, -440, -1328, -980], "what": "Garment District, Sixth to Seventh"},
+  "garment_m": {"box": [-1004, -712, -1328, -980], "what": "Garment District, Seventh to Eighth"},
+  "garment_w": {"box": [-1292, -1004, -1328, -980], "what": "Garment District, Eighth to Ninth"},
+  "w23": {"box": [-440, -136, -284, 80], "what": "W 23rd St, Sixth Ave to Madison Square"},
+  "w28": {"box": [-440, -136, -552, -284], "what": "W 27th to W 30th, Broadway and Sixth Ave"}
 }
