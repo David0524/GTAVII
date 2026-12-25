@@ -41,7 +41,7 @@ const WALKS: Record<string, (p: Personality) => number> = {
   walk_limp_r: (p) => 0.03 + 0.15 * old(p),
 };
 /** what somebody has in their hands, for the walk and the bag arm */
-export const carries = (props: readonly string[]) => (props.some((x) => x === 'handbag' || x === 'tote') ? 'bag' : props.some((x) => /^(newspaper|briefcase|shoppingBag|paperBag|umbrella|cigarette)$/.test(x)) ? 'thing' : '');
+export const carries = (props: readonly string[]) => (props.includes('jacketOverArm') ? 'jacket' : props.includes('coffee') ? 'cup' : props.some((x) => x === 'handbag' || x === 'tote') ? 'bag' : props.some((x) => /^(newspaper|briefcase|shoppingBag|paperBag|umbrella|cigarette)$/.test(x)) ? 'thing' : '');
 /** the hands put away: not with a bag or a paper in one */
 const AWAY = /pockets|handsback|folded/;
 /** the fastest a captured walk goes at ease (m/s, on the body it was made for): past about 1.6 times the pace it was filmed at, it strains */
@@ -82,3 +82,10 @@ export function walkFromWords(words: string): string {
 
 /** a heavy walker's own beat and arm swing: 14 percent from the slowest to the quickest, so that no two walk alike (the other walks differ enough by which one it is) */
 export const ownBeat = (p: Personality, walk: string) => (walk === 'walk_heavy' ? 0.93 + 0.14 * trait(p, 5) : 1);
+
+/** the leads' own ways of standing about: Nick, a proud man in his good suit, clasps his hands in front of him or behind his back (in the trouser pockets they lay on the jacket) */
+export const LEAD_RESTS: Record<string, string[]> = { 'char.nick_varelas': ['rest_clasped', 'rest_behind', 'rest_clasped', 'rest_plain'] };
+
+/** the leads' habits (content/cast/leads.json): the first comes by itself while they stand or listen; any can be asked for by name, `Animator.habit`. Nick's ring and Delphine's bracelet mean
+ *  a lie: they never come by themselves, a scene has to ask for them */
+export const LEAD_HABITS: Record<string, string> = { 'char.nick_varelas': 'habit_cuff', 'char.teddy_arce': 'habit_medal', 'char.delphine_moore': 'habit_count' };
