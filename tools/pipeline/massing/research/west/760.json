@@ -1,0 +1,140 @@
+{
+ "note": "Block 760: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/760.json",
+ "buildings": [
+  {
+   "building": 920013,
+   "new": true,
+   "replaces": [
+    290
+   ],
+   "lot": "760/18",
+   "name": null,
+   "address": "341 West 36th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.2,
+     "ring": [
+      [
+       -1040.6,
+       -1110.4
+      ],
+      [
+       -1033.3,
+       -1110.4
+      ],
+      [
+       -1033.5,
+       -1080.7
+      ],
+      [
+       -1045.3,
+       -1080.8
+      ],
+      [
+       -1045.4,
+       -1110.5
+      ],
+      [
+       -1040.6,
+       -1110.4
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 290: about 187 of 391 m2"
+  },
+  {
+   "building": 920014,
+   "new": true,
+   "replaces": [],
+   "lot": "760/20",
+   "name": null,
+   "address": "337 West 36th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.2,
+     "ring": [
+      [
+       -1025.3,
+       -1110.5
+      ],
+      [
+       -1025.3,
+       -1088.9
+      ],
+      [
+       -1025.2,
+       -1080.4
+      ],
+      [
+       -1033.2,
+       -1080.4
+      ],
+      [
+       -1033.3,
+       -1100.2
+      ],
+      [
+       -1033.3,
+       -1110.5
+      ],
+      [
+       -1025.3,
+       -1110.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "468 Ninth Avenue / 371 West 36th Street",
+   "building": [
+    1424
+   ],
+   "why": "the city records mix this house with its neighbor; place it by hand"
+  },
+  {
+   "address": "470 Ninth Avenue",
+   "building": [
+    1424
+   ],
+   "why": "the city records mix this house with its neighbor; place it by hand"
+  },
+  {
+   "building": 378,
+   "address": "326 West 37th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 352,
+   "address": "352-358 West 37th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 351,
+   "address": "352-358 West 37th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}
