@@ -26,7 +26,8 @@ import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } 
 import { KIND } from './build/MeshBuilder';
 import { hairOverClothesSteps } from './build/hairOverClothes';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
-import { hairMeshSteps, hairSheet } from './hair';
+import { beardMeshSteps, hairMeshSteps, hairSheet } from './hair';
+import { BEARDS } from './hair/beard';
 import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
@@ -383,7 +384,8 @@ export class Character {
     // head's scalp and drawn beside it (the merged head+hair draw reads Rocketbox textures only)
     const packedRB = !!(rb && (rb.meta as { packed?: boolean }).packed);
     // grown hair (hair/index.ts): on this head's own scalp, in place of every older path
-    const grown = rb && this.rbFit ? hairSheet(this.desc.hero) : null;
+    // (a cast body without a head of its own, as Low's play has them, grows it on our generated head)
+    const grown = !rb || this.rbFit ? hairSheet(this.desc.hero) : null;
     // a 1974 cut grown on the head's own scalp (face/groom.ts); ?oldcuts: the hair before it
     const pick = !grown && packedRB && this.rbFit && this.lod <= 1 ? cutFor(this.desc.hero, this.appearance) : null, groom = pick ? readyGroom(pick.cut) : null, shapes = groom ? readyShapes() : null, cutOn = !!(pick && groom && shapes);
     const sepHair = !grown && !cutOn && !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
@@ -437,6 +439,19 @@ export class Character {
         this.meshes.push(mh);
         yield; // (npc hair mesh)
       }
+    }
+    if (!rb && (grown || (this.lod <= 1 && BEARDS.test(this.appearance.facialHair)))) {
+      const M = this.asm.main, ff = this.asm.face, up = this.asm.lift, H = JI.Head, skin = (v: number) => { if (Math.round(M.m1[v * 4]) !== KIND.skin) return false; let w = 0; for (let c = 0; c < 4; c++) if (M.skinIndex[v * 4 + c] === H) w += M.skinWeight[v * 4 + c]; return w > 0.4; };
+      const opt = { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: H, neckJ: JI.neck_01, press: this.outfit.hat ? (p: Float32Array) => { pressUnderHat(p, M, H, KIND.cloth); } : undefined }, views: ((r: unknown, c: THREE.Camera) => void)[] = [];
+      if (grown) {
+        tag('grown hair'); const kind = new Uint8Array(M.vertexCount); for (let v = 0; v < kind.length; v++) kind[v] = skin(v) ? 0 : 1; yield;
+        const gh = yield* hairMeshSteps({ pos: M.position, idx: M.index, skinIdx: M.index.length, kind, eyeY: (ff.eyeL[1] + ff.eyeR[1]) / 2 + up, centre: [ff.headCenter[0], ff.headCenter[1] + up, ff.headCenter[2]] }, grown, { ...opt, lite: this.lod >= 2 }); this.meshes.push(...gh.meshes); this.asm.hairNear = null; views.push(gh.view); yield;
+      }
+      if (this.lod <= 1 && BEARDS.test(this.appearance.facialHair)) {
+        tag('beard'); const b = yield* beardMeshSteps({ pos: M.position, nrm: M.normal, idx: M.index, skinJ: M.skinIndex, skinW: M.skinWeight, skin: (v) => Math.round(M.m1[v * 4]) === KIND.skin, face: ff, lift: up }, { kind: this.appearance.facialHair, color: this.appearance.facialHairColor, grey: Math.min(1, this.appearance.hair.grey * 1.15), coily: this.appearance.hair.texture > 0.6 }, { ...opt, press: undefined });
+        if (b) { this.meshes.push(...b.meshes); views.push(b.view); } yield;
+      }
+      if (views.length) { const br = main.onBeforeRender; main.onBeforeRender = (r, sn, cam, ...rest) => { br.call(main, r, sn, cam, ...rest); for (const f of views) f(r, cam); }; }
     }
     // ICT: weld onto our neck as built (?shapeneck: the shape profile, the old stitch)
     tag('neck samplers');
