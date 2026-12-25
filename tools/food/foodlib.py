@@ -146,7 +146,7 @@ def arrays(o, tile, tree, wet, sss, open_override=None, full=None):
     N = np.zeros_like(P); np.add.at(N, li, nr); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
     if full: N = borrow(full, P, N)
     op = open_override(P, N) if open_override else openness(tree, P, N)
-    if o.name.startswith('plate'): t = N[:, 2] > .2; op[t, 1] = 1; op[np.ix_(t, [0, 2, 3, 4, 5])] = .5 + .5 * op[np.ix_(t, [0, 2, 3, 4, 5])]   # its picture already carries the food's soft shadow, finer than its few points can
+    if o.name.startswith('plate'): t = N[:, 2] > .2; op[t, 1] = 1; op[t, 0] = .5 + .5 * op[t, 0]; op[np.ix_(t, [2, 3, 4, 5])] = .1 + .9 * op[np.ix_(t, [2, 3, 4, 5])]   # its picture already carries the food's soft shadow, finer than its few points can
     # wetness of exactly 1 means polished steel (material.ts); food stops short of it
     wet = np.broadcast_to(wet if np.isscalar(wet) and wet == 1 else np.minimum(wet, .972), len(P)); sss = np.broadcast_to(sss, len(P))
     T = np.empty(len(me.loop_triangles) * 3, int); me.loop_triangles.foreach_get('loops', T)

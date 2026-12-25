@@ -3,7 +3,7 @@
  * The light table is read again a few times a second (lamps, time of day), never per frame.
  */
 import * as THREE from 'three/webgpu';
-import { type DishLight, shapeLight } from './light';
+import { type DishLight, shapeLight, sideLight } from './light';
 import { type Dish, type Merged, type Placed, mergeDishes, readDish } from './dish';
 import { LIGHT_ROWS, foodMaterial, lightTable, shadowMaterial } from './material';
 
@@ -46,15 +46,18 @@ export class FoodSet {
     const s = loadSheet(main.sheet === '*' ? 'counter' : main.sheet, !!this.o.low); this.sheet = s.key; const tex = await s.t; if (this.gone) return;
     this.dish = got; this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), foodMaterial(tex, this.table, this.o)); this.mesh.name = 'food'; this.mesh.visible = false; this.mesh.matrixAutoUpdate = false; this.object.add(this.mesh, this.shade = shadows(this.placed, got)); this.shade.visible = false; this.readLight();
   }
+  /** where the eaters of this table sit, seen from the plates: near zero when they sit all round; in a hand there is none */
+  private get eater(): [number, number] { const n = this.o.held ? 0 : 1 / Math.max(1, this.placed.length); return [this.placed.reduce((q, p) => q + Math.sin(p.yaw) * n, 0), this.placed.reduce((q, p) => q + Math.cos(p.yaw) * n, 0)]; }
   private readLight() {
     const d = this.table.image.data as Float32Array; let ok = false;
-    this.placed.forEach((p, i) => { const l = this.light(p.x, p.y + 0.12, p.z); if (!l) return; ok = true; const q = shapeLight(l), w = this.tmp.set(q.dir[0], q.dir[1], q.dir[2]).transformDirection(this.object.matrixWorld); [q.fillUp, q.fillDown, q.key, [w.x, w.y, w.z]].forEach((c, k) => d.set([c[0], c[1], c[2], 1], (i * 4 + k) * 4)); }); if (ok) { this.table.needsUpdate = true; this.leanShade(d); }
+    this.placed.forEach((p, i) => { const l = this.light(p.x, p.y + 0.12, p.z); if (!l) return; ok = true; const q = sideLight(shapeLight(l), this.eater), w = this.tmp.set(q.dir[0], q.dir[1], q.dir[2]).transformDirection(this.object.matrixWorld); [q.fillUp, q.fillDown, q.key, [w.x, w.y, w.z]].forEach((c, k) => d.set([c[0], c[1], c[2], 1], (i * 4 + k) * 4)); }); if (ok) { this.table.needsUpdate = true; this.leanShade(d); }
   }
   /** the shade on the table leans away from the light, by the height of what throws it */
   private leanShade(d: Float32Array) {
     const at = this.shade?.geometry.getAttribute('position') as THREE.BufferAttribute | undefined; if (!at) return; this.shadeAt ??= Float32Array.from(at.array); const v = this.tmp; let k = 0;
-    this.placed.forEach((_, i) => { const o = (i * 4 + 3) * 4, h = Math.min(0.022, this.dish[i].max[1] * 0.4); v.set(d[o], d[o + 1], d[o + 2]).transformDirection(this.worldBack.copy(this.object.matrixWorld).invert()); const m = h / Math.max(0.4, v.y);
-      for (let q = this.dish[i].feet.length * 4; q > 0; q--, k++) at.setXYZ(k, this.shadeAt![k * 3] - v.x * m, this.shadeAt![k * 3 + 1], this.shadeAt![k * 3 + 2] - v.z * m); }); at.needsUpdate = true;
+    this.placed.forEach((p, i) => { const o = (i * 4 + 3) * 4, D = this.dish[i], h = Math.min(0.022, D.max[1] * 0.4), tall = Math.min(0.16, D.max[1]); v.set(d[o], d[o + 1], d[o + 2]).transformDirection(this.worldBack.copy(this.object.matrixWorld).invert()); const up = Math.max(0.4, v.y), m = h / up, far = Math.max(0, tall * 0.85 - h) / up, c = Math.cos(p.yaw), k0 = Math.sin(p.yaw);
+      // the whole shade shifts by the height of its rim; its far side runs on by the height of the dish (a slant, so the soft edge stays even)
+      for (const [mx, mz, hx, hz] of D.feet) { const X = p.x + mx * c + mz * k0, Z = p.z - mx * k0 + mz * c, R = 1.27 * Math.min(hx, hz) + Math.max(hx, hz) - Math.min(hx, hz); for (let q = 0; q < 4; q++, k++) { const x = this.shadeAt![k * 3], z = this.shadeAt![k * 3 + 2], t = far * Math.max(0, 0.5 - 0.5 * ((x - X) * v.x + (z - Z) * v.z) / (R * Math.max(0.2, Math.hypot(v.x, v.z)))); at.setXYZ(k, x - v.x * (m + t), this.shadeAt![k * 3 + 1], z - v.z * (m + t)); } } }); at.needsUpdate = true;
   }
   private shadeAt: Float32Array | null = null; private worldBack = new THREE.Matrix4();
   /** once per frame; `eye` in world space. Rebuilds the one mesh only when a dish changes step. */

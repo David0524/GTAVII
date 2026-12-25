@@ -1,6 +1,6 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as THREE from 'three/webgpu'; import { RoomFood } from '../src/food/RoomFood';
-import { mergeDishes, readDish } from '../src/food/dish'; import { shapeLight } from '../src/food/light'; import { FOOD_PLACES } from '../src/food/places'; import { BUDGET, STEPS_HIGH, chooseSteps, reachOf } from '../src/food/FoodSet';
+import { mergeDishes, readDish } from '../src/food/dish'; import { shapeLight, sideLight } from '../src/food/light'; import { FOOD_PLACES } from '../src/food/places'; import { BUDGET, STEPS_HIGH, chooseSteps, reachOf } from '../src/food/FoodSet';
 import { CART_FOOD, underUmbrella } from '../src/food/CartFood';
 const load = (n: string) => { const b = fs.readFileSync(`public/food/${n}.bin`); return readDish(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
 const names = [...new Set(Object.values(FOOD_PLACES).flat().map((p) => p.dish))];
@@ -60,4 +60,10 @@ test('a street cart: one picture sheet, everything on its top and inside its cas
     const t = d.map((q) => q.steps.map((s) => s.index.length / 3)), s = chooseSteps(list.map((_, i) => 0.5 + i * 0.05), list.map(() => -1), STEPS_HIGH, t); assert.ok(s.reduce((n, q, i) => n + (q < 0 ? 0 : t[i][q]), 0) <= BUDGET, cart);
   }
   const u = { x: -0.32, z: 0, top: 2.3, r: 1.05 }; assert.ok(underUmbrella({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, u)); assert.ok(!underUmbrella({ x: 0.3, y: 1, z: 0 }, { x: 0.9, y: 0.43, z: 0 }, u)); assert.ok(!underUmbrella({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, null));
+});
+
+test('light from behind the eater is swung to his side and keeps its strength on the table; light from the side or beyond is left alone', () => {
+  const m = { fillUp: [0.6, 0.5, 0.4], fillDown: [0.3, 0.3, 0.2], key: [1, 0.9, 0.8], dir: [0.568, 0.74, -0.361] }, q = sideLight(m, [1, 0]);
+  assert.ok(Math.abs(Math.hypot(...q.dir) - 1) < 1e-6 && q.dir[0] < 0 && q.dir[2] < -0.5, 'to the side it was nearer to'); assert.ok(Math.abs(q.key[0] * q.dir[1] / (m.key[0] * m.dir[1]) - 1) < 0.01);
+  assert.equal(sideLight(m, [-1, 0]), m); assert.equal(sideLight(m, [0, 0]), m, 'people all round, or a piece in a hand');
 });
