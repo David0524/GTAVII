@@ -239,6 +239,19 @@ const tan421: Real = { out: 0.3, far: (i) => ({ c: [0.33, 0.27, 0.2], rows: 13, 
   paint(S, 0.95); k.wall('limestone_smooth', 0, L, top, H); if (lod < 2) { k.box('limestone_smooth', 0, L, top, top + 0.25, 0, 0.2, ['back'], 1, 0.4); k.box('limestone_smooth', 0, L, H - 0.3, H, 0, 0.3, ['back'], 1, 0.4); streaks(c, top, 6, 0.012); } coping(c, S);
 } };
 
-export const REAL34: Record<number, Real> = { 2148: loft108, 603: shoe, 547: glass130, 1323: pink136, 610: dark138, 2529: arches140, 1958: loft144, 1607: bands152, 2598: corner, 2000: dark427, 3066: white425, 3505: tan421 };
+/** the same two houses as records of their own (engine's third batch: 920170 the corner, 920169 the loft; 2598 is gone there and its front stays out). A library
+ *  photograph of June 1951 (oldnyc.org 1558473, read by building research 2): the corner box as low, sign walls with hardly a window; the loft three bays of
+ *  grouped dark windows, the middle one widest, between four piers from the shops to the roof edge, five rows. Pale piers in 1951, brown in the 1980s: brown */
+const corner439: Real = { far: low439.far, draw: (c) => { low439.draw(c); if (c.lod === 2) return; // the painted advertisement over the few windows
+  const { k, L, H, i } = c, t = i ? 'SUITS' : 'TWO PAIRS OF PANTS', w = L * 0.8, h = Math.min(1.05, (1.05 * w) / lettersWidth(t, 1.05, 0.1)); if (H < 7.6) return; paint(onPaint(0.05, 0.075, 0.2), 1); letters(k, 'brick_paint', t, L / 2, H - 0.95 - h, 0.006, h, 0.004, 2, 0.1); } };
+const loft433: Real = { out: 0.85, far: () => ({ c: [0.14, 0.1, 0.085], rows: 5, cols: 7, y1: 15 }), draw: (c) => {
+  const { k, L, H, lod } = c, W: V3 = [0.42, 0.44, 0.52], M: MatKey = 'brick', T: V3 = [0.075, 0.055, 0.047], e = 0.3, S = L - 2 * e, E = [0, 0.3, 0.7, 1].map((q) => e + q * S), top = H - 1.5, h = top / 5;
+  for (let f = 0; f < 5; f++) { const y = f * h; paint(W, 0.95); storey(M, L, y, y + h, [0, 1, 2].map((q): Group => ({ c: (E[q] + E[q + 1]) / 2, w: E[q + 1] - E[q] - 0.62, n: q === 1 ? 4 : 3, y0: y + (f ? 0.6 : 1.1), y1: y + h - 0.42 })), 0.32, { lit: 0.28, blinds: 0.4, mull: 'paint' });
+    if (lod < 2) { paint(T, 1); for (let q = 0; q < 3; q++) k.box('paint', E[q] + 0.31, E[q + 1] - 0.31, y + h - 1.05, y + h - 0.95, -0.3, -0.22, ['back', 'left', 'right']); k.box('paint', 0, L, y + h - 0.36, y + h - 0.08, 0, 0.13, ['back'], 1, 0.45); } }
+  if (lod < 2) for (const q of E) { const s = Math.min(L - 0.28, Math.max(0.28, q)); paint(W, 1); k.box(M, s - 0.28, s + 0.28, 0, top, 0, 0.24, ['back', 'top', 'bottom'], 1, 0.8); }
+  streaks(c, top, 4, 0.012); bracketed(c, 1.5, 0.85, T, 0.9);
+} };
+
+export const REAL34: Record<number, Real> = { 2148: loft108, 603: shoe, 547: glass130, 1323: pink136, 610: dark138, 2529: arches140, 1958: loft144, 1607: bands152, 2598: corner, 920170: corner439, 920169: loft433, 2000: dark427, 3066: white425, 3505: tan421 };
 /** 2598's shell in the map is one box of 22 m over both houses at the Seventh Avenue corner: all of it goes */
 export const CORNER_CUT = { h: 24, ring: [-567.79, -870.49, -584.7, -870.48, -590.49, -870.47, -590.52, -876.1, -590.57, -886.5, -590.59, -892.66, -582.1, -892.67, -576.9, -892.68, -573.4, -892.68, -567.79, -892.69] };

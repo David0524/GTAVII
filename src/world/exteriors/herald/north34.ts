@@ -124,6 +124,24 @@ const dark494: Real = { out: 0.2, far: (i) => ({ c: [0.15, 0.115, 0.095], rows: 
 const bar490: Real = { h: 3.4, box: { x0: -864.95, x1: -834.75, z0: -968.95, z1: -954.47, street: 'w' }, faces: [{ a: [-864.95, -968.95], b: [-864.89, -954.46] }], cut: { h: 52, ring: ring(-864.95, -834.75, -968.95, -954.47) }, roofs: [{ r: rect(-864.95, -834.75, -968.95, -954.47), h: 3.4 }], far: () => ({ c: [0.36, 0.34, 0.3] }), draw: (c) => {
   const { k, L, H, lod } = c, W = onPaint(0.37, 0.35, 0.305), B: V3 = [0.02, 0.02, 0.022]; paint(B, 1); k.box('sash', 0, L, 0, 1.15, 0, 0.1, ['back'], 1, 0.7); paint(METAL, 1); if (lod < 2) for (const y of [0.05, 1.1]) k.box('paint', 0, L, y, y + 0.06, 0, 0.14, ['back'], 1, 0.6); paint(W, 0.95); k.wall(BP, 0, L, 0, H); streaks(c, H, 2, 0.012); coping(c, W);
 } };
+/** the same bar as a record of its own (engine's third batch; 61 is gone there) */
+const bar490b: Real = { far: bar490.far, draw: bar490.draw };
+/** 480-484 Eighth Avenue (lot 1), the corner across from the New Yorker, after a color photograph of May 1979 (flickr.com/photos/m-joedicke/5790956518, read by building
+ *  research 2): four low storeys of red-painted brick, small single windows in even rows, about five a floor on Eighth, a wide shop-like window on the second
+ *  floor, a dark flat cornice, a yellow painted strip two floors high at the corner, big advertising boards on steel legs on the roof. Words and boards in 1974: GUESS */
+const YEL: V3 = [0.62, 0.42, 0.06];
+const red480: Real = { out: 0.35, noBlade: true, far: () => ({ c: [0.24, 0.065, 0.045], rows: 3, cols: 5, y1: 9 }), draw: (c) => {
+  const { k, L, H, lod, i } = c, W = onPaint(0.235, 0.075, 0.055), top = H - 0.7, h = top / 3, n = i ? 5 : 6, near = i ? L - 1.6 : 1.6 /* the corner's end of this front */, cs = at(L, n, 0.9), wide = i ? 1 : 4;
+  for (let f = 0; f < 3; f++) { const y = f * h, gs: Group[] = cs.map((s, q): Group => (f === 0 && q === wide ? { c: s, w: 2.5, n: 2, y0: y + 0.75, y1: y + h - 0.5 } : { c: s, w: 0.95, n: 1, y0: y + 0.9, y1: y + h - 0.55 })).filter((g) => f === 2 || Math.abs(g.c - near) > 1.9); paint(W, 0.95); storey(BP, L, y, f === 2 ? H : y + h, gs, 0.18, { lit: 0.35, blinds: 0.5, sill: 'stone', mull: 'paint' }); }
+  // the yellow strip round the corner, its word standing upright
+  paint(YEL, 0.97); k.wall('roofkit', near - 1.6, near + 1.6, 0.15, 2 * h, 0.02); if (lod < 2) { const word = 'LUNCH', st = (2 * h - 0.7) / word.length; paint([0.28, 0.03, 0.02], 1); [...word].forEach((ch, q) => letters(k, 'roofkit', ch, near, 2 * h - 0.2 - (q + 1) * st + 0.12, 0.03, st * 0.78, 0.02, 2)); }
+  streaks(c, top, 3, 0.012); bracketed(c, 0.7, 0.32, [0.03, 0.028, 0.027], 0.9);
+  // the boards on the roof: a lattice of steel legs behind each
+  for (const [a, b, t1, t2, bg, ink] of (i ? [[1.2, 11.2, 'SHUFFLER BEER', 'WALK IT OFF', [0.42, 0.05, 0.035], [0.72, 0.68, 0.56]]] : [[0.8, 8.4, 'KEEP COOL', 'AIR CONDITIONERS', [0.1, 0.24, 0.42], [0.72, 0.71, 0.66]], [9.4, 17, 'FLEETSHOE', 'SHOES THAT FIT THE RUSH', [0.68, 0.64, 0.52], [0.05, 0.06, 0.16]]]) as [number, number, string, string, V3, V3][]) {
+    const y0 = H + 1.5, y1 = H + 5.3, D = -0.9, m = (a + b) / 2; paint(bg, 1); k.box('roofkit', a, b, y0, y1, D - 0.12, D, [], 1, 0.9); paint([0.1, 0.1, 0.1], 1); for (const [p, q, r, s] of [[a, b, y0 - 0.12, y0], [a, b, y1, y1 + 0.12]]) k.box('roofkit', p, q, r, s, D - 0.14, D + 0.05, []);
+    if (lod < 2) { for (let q = 0; q <= 4; q++) { const s = a + 0.3 + (q * (b - a - 0.6)) / 4; k.bar('iron', [s, H - 0.1, D - 0.1], [s, y1, D - 0.16], 0.09); k.bar('iron', [s, H - 0.1, D - 2.2], [s, y0 + 2.4, D - 0.16], 0.06); if (q < 4) k.bar('iron', [s, H, D - 0.12], [s + (b - a - 0.6) / 4, y0, D - 0.12], 0.04); } k.box('iron', a, b, y0 - 0.55, y0 - 0.49, D, D + 0.6, []); }
+    const fit = (t: string, hh: number) => Math.min(hh, (hh * (b - a - 0.9)) / lettersWidth(t, hh, 0.08)), h1 = fit(t1, 1.5), h2 = fit(t2, 0.85); paint(ink, 1); if (lod < 2) { letters(k, 'roofkit', t1, m, y1 - 0.65 - h1, D + 0.012, h1, 0.01, 2, 0.08); letters(k, 'roofkit', t2, m, y0 + 0.55, D + 0.012, h2, 0.01, 2, 0.08); } }
+} };
 /** 486-488 Eighth Avenue (lots 4 and 5: the city's photographs of 1983 to 1988; New York Neon, 2013, for the front of 1959). 488, north: a pale plastered house, two small windows a floor.
  *  486: a pawnshop behind large dark gray enamel panels, no windows, a tall recess with an upright LOANS in neon under three golden balls, white letters over the shop */
 const pawn486: Real = { noBlade: true, h: 6.8, roofs: [{ r: rect(-864.8, -847, -947.3, -940.9), h: 6.8 }], far: () => ({ c: [0.2, 0.2, 0.2] }), draw: (c) => {
@@ -167,7 +185,7 @@ const pale210: Real = { out: 0.45, far: () => ({ c: [0.43, 0.41, 0.36], rows: 4,
 } };
 
 export const NORTH34: Record<number, Real> = {
-  2134: stone442, 920070: white223, 920069: pennTerminal, 920068: { ...pennTerminal, shopOnly: true, cut: { h: 30, ring: [-689.8, -923.6, -674.6, -923.7, -674.7, -950.2, -689.9, -950.1] } }, 920071: bar213, 920066: brown259, 920022: pale210, 1689: penn225, 4129: low245, 2350: loft249, 4126: white255, 2237: dark494, 61: bar490, 920131: pawn486, 920132: white267, 155: fascia, 479: block204,
+  2134: stone442, 920070: white223, 920069: pennTerminal, 920068: { ...pennTerminal, shopOnly: true, cut: { h: 30, ring: [-689.8, -923.6, -674.6, -923.7, -674.7, -950.2, -689.9, -950.1] } }, 920071: bar213, 920066: brown259, 920022: pale210, 1689: penn225, 4129: low245, 2350: loft249, 4126: white255, 2237: dark494, 61: bar490, 920167: bar490b, 920176: red480, 920131: pawn486, 920132: white267, 155: fascia, 479: block204,
   920019: panel([0.47, 0.42, 0.31], 'BARGAINS', [0.4, 0.05, 0.035]),
   920018: panel([0.17, 0.3, 0.33], 'DRESSES', [0.55, 0.53, 0.48]),
 };
