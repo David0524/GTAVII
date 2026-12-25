@@ -2269,7 +2269,15 @@
       "placeNotEntered": true,
       "offstage": [
         "char.delphine_moore"
-      ]
+      ],
+      "car": {
+        "vclass": "fire_engine",
+        "model": "pumper",
+        "lights": [
+          "beacon",
+          "head"
+        ]
+      }
     },
     {
       "mission": "mission.fire_watch",

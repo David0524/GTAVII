@@ -1842,7 +1842,7 @@ async function main() {
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
       missionVehicle: (role) => driving?.roleState(role) ?? null,
       // a scene's own parked car (M25): not to be taken, nor of the sim's; people of the scene in its seats; the player beside the driver, no controls
-      sceneCar: (c) => { const r = c.role ? VEHICLE_ROLES[c.role] : undefined, model = c.model ?? r?.model, paint = c.paint ?? (r?.paint ? parseInt(r.paint.slice(1), 16) : undefined); return driving?.sceneCar(c.id, c.vclass ?? r?.class ?? 'sedan', c.x, c.z, { model: model && MODEL_BY_ID.has(model) ? model : undefined, yaw: c.yaw, paint }) ?? null; },
+      sceneCar: (c) => { const r = c.role ? VEHICLE_ROLES[c.role] : undefined, model = c.model ?? r?.model, paint = c.paint ?? (r?.paint ? parseInt(r.paint.slice(1), 16) : undefined); return driving?.sceneCar(c.id, c.vclass ?? r?.class ?? 'sedan', c.x, c.z, { model: model && MODEL_BY_ID.has(model) ? model : undefined, yaw: c.yaw, paint, lights: c.lights }) ?? null; },
       sceneCarAt: (id) => { const m = driving?.scenePose(id, 'driver'); return m ? { x: m.elements[12], z: m.elements[14] } : null; },
       watchSpot: (x, z, m) => castStage.watchSpot(x, z, m),
       sceneCarGone: (id) => { for (const [w, q] of carSeats) if (q.car === id) carSeats.delete(w); if (driving?.riding(id)) { driving.getOut(); orbit.snap(player.pos, player.heading); } driving?.sceneCarGone(id); },

@@ -8,7 +8,7 @@ export interface StagePerson { who: string; /** the room's own place for them (i
 export interface SceneStaging { mission: string; objective: string; place?: string; /** voice: a telephone or a radio, nobody to see */ mode?: string; people?: StagePerson[]; offstage?: string[];
   /** the room's place the lead takes for the talk, if it is a seat: "Sit and eat with Mi-sook" (interiors' slot role) */ lead_slot?: string;
   /** the lead watches them from this far off (m) and does not come up to them: a stakeout */ watch?: number;
-  /** a car that stands at the kerb there, and who sits in it; it stays until the job is over */ car?: { /** a car of the job (content/vehicle_roles.json): it is the same one in the steps after */ role?: string; vclass?: string; model?: string; /** '#2f4a35' */ paint?: string; seats?: Record<string, 'driver' | 'passenger'> } }
+  /** a car that stands at the kerb there, and who sits in it; it stays until the job is over */ car?: { /** a car of the job (content/vehicle_roles.json): it is the same one in the steps after */ role?: string; vclass?: string; model?: string; /** '#2f4a35' */ paint?: string; /** switched on: 'beacon' (a fire engine at the curb), 'head', 'hazard' */ lights?: string[]; seats?: Record<string, 'driver' | 'passenger'> } }
 
 const isPerson = (id: string | undefined): id is string => !!id && (id.startsWith('char.') || id.startsWith('npc.'));
 
