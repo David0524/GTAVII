@@ -9,7 +9,7 @@ import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { farOnly } from '../farKit';
-import { P, awning, begin, face, paint, pane, pool, shop } from './fifth277';
+import { P, awning, begin, face, hung, lights, paint, pane, pool, shop } from './fifth277';
 import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
@@ -27,14 +27,14 @@ export function reveal(m: MatKey, a: number, b: number, y0: number, y1: number, 
 }
 /** one wide window: lights cut at the shares `at`, dark or white bars, a sill */
 export function wide(a: number, b: number, y0: number, y1: number, at: number[], bar: V3, d: number, lit = 0.3) {
-  const xs = [a, ...at.map((q) => a + (b - a) * q), b]; for (let i = 0; i + 1 < xs.length; i++) pane(xs[i], xs[i + 1], y0, y1, L === 2 ? 0.012 : d, lit); if (L === 2) return;
+  const xs = [a, ...at.map((q) => a + (b - a) * q), b]; const h = (i: number) => { const q = Math.sin(a * 12.9 + y0 * 78.2 + i * 37.7) * 43758.5; return q - Math.floor(q); }; if (L === 2) { for (let i = 0; i + 1 < xs.length; i++) pane(xs[i], xs[i + 1], y0, y1, 0.012, lit); return; } lights(xs, y0, y1, d, xs.slice(1).map((_x, i) => (h(i) < 0.45 ? 0 : h(i + 9) * 0.7)), h(20) < lit, h(21) < 0.5 ? 'office' : 'loft', 2.8);
   paint(bar, 1); for (const [i, x] of xs.entries()) { const w = i && i < xs.length - 1 ? 0.055 : 0.04; K.box('roofkit', Math.max(a, x - w), Math.min(b, x + w), y0, y1, d, d + 0.1, ['back', 'top', 'bottom']); } for (const y of [y0, y1 - 0.09]) K.box('roofkit', a, b, y, y + 0.09, d, d + 0.09, ['back', 'left', 'right']);
 }
 /** rows of sash windows in a painted brick wall; each row: sill, height */
 export function sashes(len: number, y0: number, top: number, rows: [number, number][], at: number[], w: number, wall: V3, hood: (row: number) => boolean) {
   rows.forEach(([y, h], i) => { const lo = i ? (rows[i - 1][0] + rows[i - 1][1] + y) / 2 : y0, hi = i + 1 < rows.length ? (y + h + rows[i + 1][0]) / 2 : top, hs: Hole[] = at.map((q) => ({ s0: q * len - w / 2, s1: q * len + w / 2, y0: y, y1: y + h, arch: false })); paint(wall, 0.95); if (L === 2) K.wall(PAINTED, 0, len, lo, hi); else T.wallWithHoles(K, PAINTED, 0, len, lo, hi, hs);
     for (const q of hs) {
-      const d = L === 2 ? 0.015 : -0.2, m = q.y0 + h * 0.5; pane(q.s0, q.s1, q.y0, q.y1, d, 0.2, true); if (L === 2) continue; paint(wall, 0.6); reveal(PAINTED, q.s0, q.s1, q.y0, q.y1, d - 0.02);
+      const d = L === 2 ? 0.015 : -0.2, m = q.y0 + h * 0.5; hung(q.s0, q.s1, q.y0, q.y1, d, 0.5); if (L === 2) continue; paint(wall, 0.6); reveal(PAINTED, q.s0, q.s1, q.y0, q.y1, d - 0.02);
       paint([0.36, 0.34, 0.3], 1); for (const [a, b, u, v] of [[q.s0, q.s0 + 0.06, q.y0, q.y1], [q.s1 - 0.06, q.s1, q.y0, q.y1], [q.s0, q.s1, q.y1 - 0.07, q.y1], [q.s0, q.s1, m - 0.03, m + 0.03], [q.s0, q.s1, q.y0, q.y0 + 0.07]]) K.box('sash', a, b, u, v, d, d + 0.05, ['back']);
       paint(SOOT, 1); K.box('roofkit', q.s0 - 0.14, q.s1 + 0.14, q.y0 - 0.15, q.y0, d, 0.13, ['back']); for (const x of [q.s0 - 0.06, q.s1 - 0.08]) K.box('roofkit', x, x + 0.14, q.y0 - 0.3, q.y0 - 0.15, 0, 0.09, ['back', 'top']); // a sooty stone sill on two blocks
       if (hood(i)) { K.box('roofkit', q.s0 - 0.12, q.s1 + 0.12, q.y1, q.y1 + 0.2, 0, 0.07, ['back']); for (const [a, b] of [[q.s0 - 0.12, q.s0], [q.s1, q.s1 + 0.12]]) K.box('roofkit', a, b, q.y1 - 0.42, q.y1, 0, 0.1, ['back']); K.box('roofkit', q.s0 - 0.24, q.s1 + 0.24, q.y1 + 0.2, q.y1 + 0.32, 0, 0.24, ['back'], 1.2, 0.6); }

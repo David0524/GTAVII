@@ -8,12 +8,12 @@ import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { farOnly } from '../farKit';
-import { P, awning, begin, face, paint, pane, pool, shop } from './fifth277';
+import { P, awning, begin, face, hung, paint, pane, pool, shop } from './fifth277';
 import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const SW: P2 = [-73.24, -597.03], SE: P2 = [-34.84, -597.24], NE: P2 = [-34.95, -609.32], NW: P2 = [-73.34, -609.11], TOP = 34.4;
-const BR: V3 = [0.5, 0.56, 0.6], ST: V3 = [0.142, 0.083, 0.064], IRON: V3 = [0.06, 0.05, 0.042], WOOD: V3 = [0.13, 0.095, 0.065], GRANITE: V3 = [0.12, 0.115, 0.115], ALU: V3 = [0.3, 0.3, 0.29];
+const BR: V3 = [0.5, 0.56, 0.6], ST: V3 = [0.108, 0.07, 0.057], IRON: V3 = [0.06, 0.05, 0.042], WOOD: V3 = [0.13, 0.095, 0.065], GRANITE: V3 = [0.12, 0.115, 0.115], ALU: V3 = [0.3, 0.3, 0.29];
 let K: Kit, T: FacadeTools, L: Lod;
 /** brownstone, sooty: the kit's smooth stone, which is drawn in blocks, in its color (the kit's own brownstone reads as brick courses up close) */
 const S = (): MatKey => 'limestone_smooth', stone = (g = 1) => paint(ST, g), rnd = (i: number, j: number) => { const v = Math.sin(i * 91.7 + j * 47.3) * 43758.5453; return v - Math.floor(v); };
@@ -26,7 +26,7 @@ function carved(a: number, b: number, y0: number, y1: number, d: number) {
 }
 /** a row of small blocks under a ledge */
 function dentils(a: number, b: number, y: number, h: number, d: number, out: number) { if (L === 2) return; const st = L ? 0.42 : 0.28, n = Math.max(1, Math.round((b - a) / st)), w = (b - a) / n; stone(0.95); for (let i = 0; i < n; i++) K.box(S(), a + (i + 0.22) * w, a + (i + 0.78) * w, y, y + h, d, d + out, ['back', 'top']); }
-function sash(a: number, b: number, y0: number, y1: number, d: number, lit = 0.22) { pane(a, b, y0, y1, d, lit, true); if (L === 2) return; paint(WOOD, 1); for (const [p, q, u, v] of [[a, a + 0.06, y0, y1], [b - 0.06, b, y0, y1], [a, b, y1 - 0.07, y1], [a, b, y0, y0 + 0.07], [a, b, (y0 + y1) / 2 - 0.03, (y0 + y1) / 2 + 0.03]]) K.box('sash', p, q, u, v, d, d + 0.05, ['back']); }
+function sash(a: number, b: number, y0: number, y1: number, d: number, lit = 0.22) { if (L === 2) { pane(a, b, y0, y1, d, lit, true); return; } hung(a, b, y0, y1, d, 0.5); paint(WOOD, 1); for (const [p, q, u, v] of [[a, a + 0.06, y0, y1], [b - 0.06, b, y0, y1], [a, b, y1 - 0.07, y1], [a, b, y0, y0 + 0.07], [a, b, (y0 + y1) / 2 - 0.03, (y0 + y1) / 2 + 0.03]]) K.box('sash', p, q, u, v, d, d + 0.05, ['back']); }
 const sides = (m: MatKey, h: Hole, d: number, g = 0.6, y1 = h.y1) => { K.grime = g; K.poly(m, [[h.s0, h.y0, 0], [h.s0, h.y0, d], [h.s0, y1, d], [h.s0, y1, 0]], [1, 0, 0]); K.poly(m, [[h.s1, h.y0, d], [h.s1, h.y0, 0], [h.s1, y1, 0], [h.s1, y1, d]], [-1, 0, 0]); K.poly(m, [[h.s0, h.y0, d], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, d]], [0, 1, 0]); if (!h.arch) K.poly(m, [[h.s0, y1, 0], [h.s0, y1, d], [h.s1, y1, d], [h.s1, y1, 0]], [0, -1, 0]); };
 /** the round head of an opening: its underside, and what fills it */
 function round(m: MatKey, h: Hole, d: number, fill: (A: V3[]) => void) { const c = (h.s0 + h.s1) / 2, r = (h.s1 - h.s0) / 2, n = L ? 8 : 14, arc = (z: number): V3[] => Array.from({ length: n + 1 }, (_, q) => { const t = Math.PI * (1 - q / n); return [c + r * Math.cos(t), h.y1 + r * Math.sin(t), z]; }); K.strip(m, arc(0), arc(d), true); fill(arc(d + 0.01)); }

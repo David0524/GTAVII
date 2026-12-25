@@ -9,7 +9,7 @@ import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { farOnly } from '../farKit';
-import { P, awning, begin, face, paint, pane, pool, run, shop } from './fifth277';
+import { P, awning, begin, face, hung, paint, pane, pool, run, shop } from './fifth277';
 import { lend, reveal, wide } from './fifth292';
 import { noRelief } from './windows';
 
@@ -22,7 +22,7 @@ const hole = (c: number, w: number, y0: number, y1: number): Hole => ({ s0: c - 
 /** a wall with plain openings, each with its sides and a pane */
 function pierced(len: number, y0: number, y1: number, hs: Hole[], col: V3, d: number, bar: V3, g = 0.95, lit = 0.2) {
   paint(col, g); if (L === 2) K.wall(LIME, 0, len, y0, y1); else T.wallWithHoles(K, LIME, 0, len, y0, y1, hs);
-  for (const h of hs) { pane(h.s0, h.s1, h.y0, h.y1, L === 2 ? 0.012 : d, lit, true); if (L === 2) continue; paint(col, 0.6); reveal(LIME, h.s0, h.s1, h.y0, h.y1, d - 0.02); paint(bar, 1); const m = (h.y0 + h.y1) / 2; for (const [p, q, u, v] of [[h.s0, h.s0 + 0.06, h.y0, h.y1], [h.s1 - 0.06, h.s1, h.y0, h.y1], [h.s0, h.s1, m - 0.03, m + 0.03], [h.s0, h.s1, h.y1 - 0.07, h.y1], [h.s0, h.s1, h.y0, h.y0 + 0.07]]) K.box('sash', p, q, u, v, d, d + 0.05, ['back']); }
+  for (const h of hs) { if (L === 2) { pane(h.s0, h.s1, h.y0, h.y1, 0.012, lit, true); continue; } hung(h.s0, h.s1, h.y0, h.y1, d, 0.5); paint(col, 0.6); reveal(LIME, h.s0, h.s1, h.y0, h.y1, d - 0.02); paint(bar, 1); const m = (h.y0 + h.y1) / 2; for (const [p, q, u, v] of [[h.s0, h.s0 + 0.06, h.y0, h.y1], [h.s1 - 0.06, h.s1, h.y0, h.y1], [h.s0, h.s1, m - 0.03, m + 0.03], [h.s0, h.s1, h.y1 - 0.07, h.y1], [h.s0, h.s1, h.y0, h.y0 + 0.07]]) K.box('sash', p, q, u, v, d, d + 0.05, ['back']); }
 }
 
 // ---------------------------------------------------------------- the five-and-ten
@@ -36,7 +36,7 @@ const TURNS: [number, number, number, number][] = [[X - R, S - R, Math.SQRT1_2, 
 function store(a: P2, b: P2, mid: number[], half: number, five: boolean) {
   const len = face(a, b), w = 1.12, xs = mid.flatMap((m) => [m - half, m + half]), D = L === 2 ? 0.012 : -0.45, B = L === 2 ? 0.01 : -0.26;
   paint(STONE, 0.95); if (L === 2) { K.wall(LIME, 0, len, BASE, TOP); for (const x of xs) { paint([0.12, 0.115, 0.105], 1); K.wall('paint', x - w / 2, x + w / 2, 9, 34.2, B); for (const y of HEADS) pane(x - w / 2, x + w / 2, y - 2.05, y, 0.02); } }
-  else noRelief(K, () => { const hs = xs.map((x) => hole(x, w, 9, 34.3)); T.wallWithHoles(K, LIME, 0, len, BASE, TOP, hs); for (const h of hs) { paint(STONE, 0.55); reveal(LIME, h.s0, h.s1, h.y0, h.y1, D - 0.02); HEADS.forEach((y, i) => { const lo = i + 1 < HEADS.length ? HEADS[i + 1] : 9; pane(h.s0, h.s1, y - 2.05, y, D, 0.12, true); paint([0.09, 0.085, 0.075], 1); K.box('sash', h.s0, h.s1, y - 1.05, y - 0.99, D, D + 0.05, ['back', 'left', 'right']); K.box('sash', h.s0, h.s1, y - 2.05, y - 1.97, D, D + 0.05, ['back', 'left', 'right']);
+  else noRelief(K, () => { const hs = xs.map((x) => hole(x, w, 9, 34.3)); T.wallWithHoles(K, LIME, 0, len, BASE, TOP, hs); for (const h of hs) { paint(STONE, 0.55); reveal(LIME, h.s0, h.s1, h.y0, h.y1, D - 0.02); HEADS.forEach((y, i) => { const lo = i + 1 < HEADS.length ? HEADS[i + 1] : 9; hung(h.s0, h.s1, y - 2.05, y, D, 0.5); paint([0.09, 0.085, 0.075], 1); K.box('sash', h.s0, h.s1, y - 1.05, y - 0.99, D, D + 0.05, ['back', 'left', 'right']); K.box('sash', h.s0, h.s1, y - 2.05, y - 1.97, D, D + 0.05, ['back', 'left', 'right']);
       paint(STONE, 0.62); K.box(LIME, h.s0, h.s1, i + 1 < HEADS.length ? lo : lo - 0.02, y - 2.05, D - 0.02, B, ['back', 'left', 'right'], 1.1, 0.8); }); paint(STONE, 0.7); K.box(LIME, h.s0, h.s1, HEADS[0], 34.3, D - 0.02, B, ['back', 'left', 'right', 'top']); } });
   if (L < 2) { // the piers are fluted: narrow raised ribs, three beside each group and more at the ends
     paint(STONE, 1.02); const rib = (x: number) => K.box(LIME, x - 0.17, x + 0.17, 8.75, 35.5, 0, 0.1, ['back'], 1, 1); for (const m of mid) { rib(m); for (const s of [-1, 1]) for (const o of [0.95, 1.55]) rib(m + s * (half + o)); } for (const x of [0.55, len - 0.55]) rib(x);

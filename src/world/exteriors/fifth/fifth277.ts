@@ -81,9 +81,11 @@ export function lights(xs: number[], y0: number, y1: number, d: number, drops: n
   if (L === 2) { xs.slice(1).forEach((x, i) => pane(xs[i], x, y0, y1, 0.012, on ? 0.6 : 0.1, false, drops[i])); return; }
   room(xs[0], xs[xs.length - 1], y0, y1, d, deep, on, use); xs.slice(1).forEach((x, i) => { shade(xs[i], x, y0, y1, d, drops[i] ?? 0, on); clear(xs[i], x, y0, y1, d); });
 }
+/** one double-hung window: its own small room, a shade, two sheets that never lie in one plane */
+export function hung(a: number, b: number, y0: number, y1: number, d: number, mid = 0.52) { if (L === 2) { pane(a, b, y0, y1, d, 0.2, true); return; } const u = rnd(), v = rnd(), m = y0 + (y1 - y0) * mid; room(a, b, y0, y1, d, 2.4, u < 0.2, 'flat'); shade(a, b, y0, y1, d, v < 0.3 ? 0 : v * 0.75, u < 0.2); clear(a, b, m, y1, d); clear(a, b, y0, m, d + 0.012); }
 /** letters cut out or painted: the shadow they throw on the board first, thin and low to the right, then themselves */
-export function sign(text: string, c: number, y: number, d: number, h: number, col: V3, G: Parameters<typeof letters>[10], thick = 0.022, track = 0.1, m: MatKey = 'roofkit', wall: V3 = [0.1, 0.09, 0.08]) {
-  if (L === 2) return; const k0 = K.col; paint(wall, 1); letters(K, 'roofkit', text, c + h * 0.045, y - h * 0.05, d - 0.001, h, 0.003, 2, track, G); K.col = col; K.grime = 1; letters(K, m, text, c, y, d, h, thick, L === 0 ? 0 : 2, track, G); K.col = k0;
+export function sign(text: string, c: number, y: number, d: number, h: number, col: V3, G: Parameters<typeof letters>[10], thick = 0.022, track = 0.1, m: MatKey = 'roofkit', wall: V3 = [0.1, 0.09, 0.08], /** the room there is: longer texts are set smaller, their middle where it was */ max = 99) {
+  if (L === 2) return; const wide = [...text].reduce((n, ch) => n + ((ch === ' ' ? 330 : G?.[ch]?.[0] ?? 0) / 1000 + track) * h, 0); if (wide > max) { const k = max / wide; y += (h * (1 - k)) / 2; h *= k; } const k0 = K.col; paint(wall, 1); letters(K, 'roofkit', text, c + h * 0.045, y - h * 0.05, d - 0.001, h, 0.003, 2, track, G); K.col = col; K.grime = 1; letters(K, m, text, c, y, d, h, thick, L === 0 ? 0 : 2, track, G); K.col = k0;
 }
 
 /** what makes a painted board an object: a rim, a screw near each corner and along the edges, dirt washed down from the top edge */
@@ -186,7 +188,7 @@ function no279() {
   // the head: out of the photograph; a plain dark metal cornice, low confidence
   paint(METAL, 1); K.box(P(), -0.02, len + 0.02, H2 - 0.35, H2, -0.2, 0.42, ['back'], 1.1, 0.6); K.box(P(), 0, len, H2 - 0.95, H2 - 0.35, -0.2, 0.12, ['back'], 1, 0.7);
   shop(a, b - 1.85, 2.75, null, 11, METAL, ALU); shop(b - 1.6, b, 2.75, b - 0.8, 0, [0.28, 0.26, 0.22], BRONZE); paint([0.32, 0.3, 0.26], 0.9); K.wall(P(), b - 1.85, b - 1.6, -0.8, 2.75); paint([0.62, 0.6, 0.53], 0.95); K.box(P(), 0.02, len - 0.02, 2.75, F + 0.06, L === 2 ? 0 : -0.2, 0.1, ['back'], 0.62, 0.5); pool(a, b);
-  if (L < 2) { sign('FLUFF & NAP TOWELS', len / 2, 3.13, 0.102, 0.36, [0.05, 0.07, 0.13], JOSEFIN, 0.025, 0.1, 'roofkit', [0.36, 0.34, 0.3]); board(0.02, len - 0.02, 2.75, F + 0.06, 0.1); awning(a, b - 1.9, 2.8, 0.7, [0.55, 0.53, 0.47], [0.2, 0.02, 0.04]); }
+  if (L < 2) { sign('FLUFF & NAP TOWELS', len / 2, 3.13, 0.102, 0.36, [0.05, 0.07, 0.13], JOSEFIN, 0.025, 0.1, 'roofkit', [0.36, 0.34, 0.3], len - 1); board(0.02, len - 0.02, 2.75, F + 0.06, 0.1); awning(a, b - 1.9, 2.8, 0.7, [0.55, 0.53, 0.47], [0.2, 0.02, 0.04]); }
 }
 
 /** a wall of stone blocks half a meter high, no two of quite the same tone, dirt over them as `w` says (1: clean) */
@@ -277,7 +279,7 @@ function arcade(len: number) {
   const hs = Array.from({ length: n }, (_, i) => { const c = C0 + i * w; return { s0: c - r, s1: c + r, y0: i ? g + 0.24 : g, y1, arch: true }; });
   if (L === 2) { paint(CREAM, 0.9); K.wall(LIME, 0, len, -0.8, H); hs.forEach((h) => goods(h.s0, h.s1, 0.3, top - 0.12, 0.015, 5, 0.4, len / 2, len / 2)); return; }
   // the wall, dirtier toward the sidewalk where a hundred years of mops and shoulders have been
-  { const low = [0, ...hs.flatMap((h) => [h.s0, h.s1]), len], hs2 = hs.map((h) => ({ ...h, y0: y1 - 0.01 })), Y2 = top + 0.06, w = (_s: number, y: number) => 0.94 - 0.4 * Math.exp(-(H - 0.1 - y) / 0.13) - 0.1 * Math.exp(-(H - 0.1 - y) / 0.5);
+  { const low = [0, ...hs.flatMap((h) => [h.s0, h.s1]), len], hs2 = hs.map((h) => ({ ...h, y0: y1 - 0.01 })), Y2 = 3.0, w = (_s: number, y: number) => 0.94 - 0.4 * Math.exp(-(H - 0.1 - y) / 0.13) - 0.1 * Math.exp(-(H - 0.1 - y) / 0.5);
     for (let i = 0; i < low.length; i += 2) blocks(low[i], low[i + 1], 0.95, y1 - 0.01, () => 0.93, 0, CREAM); stone(CREAM, 0.94); T.wallWithHoles(K, SM(), 0, len, y1 - 0.01, Y2, hs2); joints(0, len, y1, Y2, CREAM, 0, (s, y) => hs.every((h) => Math.hypot(s - (h.s0 + h.s1) / 2, y - y1) > r + 0.03)); blocks(0, len, Y2, H, w, 0, CREAM); } const foot = [0, ...hs.flatMap((h) => [h.s0, h.s1]), len]; for (let i = 0; i < foot.length; i += 2) blocks(foot[i], foot[i + 1], -0.8, 0.95, (_s, y) => 0.4 + 0.53 * Math.max(0, Math.min(1, (y - f) / 0.95)) ** 0.6, 0, CREAM); hs.slice(1).forEach((h) => { stone(CREAM, 0.5); K.wall(SM(), h.s0, h.s1, -0.8, h.y0); }); { const h = hs[0]; paint([0.2, 0.19, 0.17], 0.8); K.wall('roofkit', h.s0, h.s1, -0.8, h.y0); }
   for (let i = 0; i < 9; i++) { const c = 0.2 + rnd() * (len - 0.4), q = 0.12 + rnd() * 0.3; run(c, q, H - 0.12, 0.35 + rnd() * 0.6, 0.007, 0.3 + rnd() * 0.2); }
   hs.forEach((h, i) => { const c = (h.s0 + h.s1) / 2, N = L ? 10 : 18, arc = (R: number, d: number): V3[] => Array.from({ length: N + 1 }, (_, q) => { const t = Math.PI * (1 - q / N); return [c + R * Math.cos(t), y1 + R * Math.sin(t), d]; });
@@ -288,7 +290,7 @@ function arcade(len: number) {
     paint(DARK, 1.2); K.strip('roofkit', arc(r - 0.085, D + 0.1), arc(r, D + 0.1)); K.strip('roofkit', arc(r - 0.085, D + 0.02), arc(r - 0.085, D + 0.1), true); for (const [a, b] of [[h.s0, h.s0 + 0.08], [h.s1 - 0.08, h.s1]]) K.box('roofkit', a, b, y0, y1, D + 0.02, D + 0.1, ['back']); K.box('roofkit', h.s0, h.s1, y1 - 0.05, y1 + 0.05, D + 0.02, D + 0.13, ['back']); if (i) K.box('roofkit', h.s0, h.s1, y0, y0 + 0.09, D + 0.02, D + 0.1, ['back']); for (const t of [0.52, 1.05, 1.571, 2.09, 2.62]) K.bar('roofkit', [c + Math.cos(t) * 0.14, y1 + Math.sin(t) * 0.14, D + 0.05], [c + Math.cos(t) * (r - 0.06), y1 + Math.sin(t) * (r - 0.06), D + 0.05], 0.035); K.strip('roofkit', arc(0.1, D + 0.07), arc(0.16, D + 0.07));
     if (!i) { paint(DARK, 1.3); K.box('roofkit', h.s0 + 0.08, h.s1 - 0.08, g, g + 0.4, D + 0.02, D + 0.09, ['back']); K.box('roofkit', c - 0.02, c + 0.02, g + 0.4, y1, D + 0.02, D + 0.08, ['back']); paint([0.45, 0.33, 0.15], 1.1); K.bar('roofkit', [h.s1 - 0.17, 0.95 + g, D + 0.16], [h.s1 - 0.17, 1.4 + g, D + 0.16], 0.035); }
     display(c, i, h.y0, y1, D, r); });
-  paint(BRONZE, 0.9); K.box('roofkit', -0.02, len + 0.02, H - 0.1, H + 0.12, 0, 0.3, ['back'], 1, 0.6); sign('SALAD FORKS ONLY', len / 2, 3.09, 0.01, 0.36, [0.13, 0.014, 0.04], FEDERO, 0.02, 0.09, 'roofkit', [0.27, 0.23, 0.17]); // (measured: midway between the ledge and the arches, which nearly touch it)
+  paint(BRONZE, 0.9); K.box('roofkit', -0.02, len + 0.02, H - 0.1, H + 0.12, 0, 0.3, ['back'], 1, 0.6); sign('SALAD FORKS ONLY', len / 2, 3.09, 0.01, 0.36, [0.13, 0.014, 0.04], FEDERO, 0.02, 0.09, 'roofkit', [0.27, 0.23, 0.17], len - 1.2); // (measured: midway between the ledge and the arches, which nearly touch it)
 
 }
 /** things that stand in a lit window, their light in their colors (lamp glass: quiet by day, glowing after dusk). glow(y): how bright it is at that height */
