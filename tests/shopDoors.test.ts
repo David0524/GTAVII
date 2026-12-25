@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { shopDoors, onStreet, nearestDoor } from '../src/engine/ShopDoors';
+import { shopDoors, onStreet, nearestDoor, localArea, Greeter, type LocalGoods } from '../src/engine/ShopDoors';
 
 test('shop doors: located by their own corner, or their business\'s place or corner; unresolved ones listed, not guessed', () => {
   const pos: Record<string, { x: number; z: number }> = { 'W 38th St & 8th Ave': { x: 10, z: 20 }, 'loc.cafe': { x: -50, z: 5 } };
@@ -16,7 +16,7 @@ test('shop doors: located by their own corner, or their business\'s place or cor
 });
 
 test('shop doors: every shop in narrative\'s shops.json has an address to resolve (its own at, or its business\'s where)', () => {
-  const shops = (JSON.parse(fs.readFileSync('content/shops.json', 'utf8')) as { shops: { id: string; biz?: string; at?: string; for?: string[] }[] }).shops.filter((s) => !s.for); // (`for`: what any shop of that kind sells, wherever it is)
+  const shops = (JSON.parse(fs.readFileSync('content/shops.json', 'utf8')) as { shops: { id: string; biz?: string; at?: string; everywhere?: boolean }[] }).shops.filter((s) => !s.everywhere); // (`everywhere`: stands for every shop of its kind; the test below)
   const bj = JSON.parse(fs.readFileSync('content/businesses.json', 'utf8')) as { businesses?: { id: string; where?: string }[] } | { id: string; where?: string }[];
   const biz = Array.isArray(bj) ? bj : bj.businesses ?? [];
   const { doors, missing } = shopDoors(shops, biz, () => ({ x: 0, z: 0 }));
@@ -40,4 +40,28 @@ test('shop counters: the nearest keyed counter marker within 2 m on the same flo
 test('a counter down in a station is not offered at the street door of the station; one whose room this build lacks still is', () => {
   const shops = [{ id: 'mezz', at: 'interior.herald_sq_station' }, { id: 'corner', at: 'W 34th St & 6th Ave' }, { id: 'gone', at: 'interior.not_built' }, { id: 'biz', biz: 'b' }];
   assert.deepEqual(onStreet(shops, (r) => r === 'interior.herald_sq_station').map((q) => q.id), ['corner', 'gone', 'biz']);
+});
+
+const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
+test('a shop that stands for every one of its kind: no address, at least one open room of the kind in the city, and its counter names it', async () => {
+  const every = (read('content/shops.json').shops as { id: string; biz?: string; at?: string; everywhere?: boolean; greetings?: string[] }[]).filter((s) => s.everywhere); assert.ok(every.length >= 12, `${every.length}`);
+  assert.deepEqual(onStreet(every, () => false), []);
+  const { decodeIndex } = await import('../src/interiors/indexFormat'), { stockCounters } = await import('../src/interiors/cityShops'), kinds = new Map<string, number>();
+  for (const b of decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings) for (const u of b.units) if (!u.locked) kinds.set(u.kind, (kinds.get(u.kind) ?? 0) + 1);
+  const sold = new Map<string, number>(); for (const [k, n] of kinds) { const m = [{ id: 'a', type: 'shop', x: 0, y: 0, z: 0 }] as never[]; stockCounters(k, m, [], 'u'); const s = (m[0] as { shop?: string }).shop; if (s) sold.set(s, (sold.get(s) ?? 0) + n); }
+  for (const s of every) { assert.ok(!s.at && !s.biz, s.id); assert.ok((sold.get(s.id) ?? 0) > 0, `${s.id}: no room of its kind`); assert.ok((s.greetings ?? []).length >= 2, s.id); }
+});
+test('what a neighborhood adds: every area stands on the map, its own middle is in it, and the first area wins', async () => {
+  const { Places } = await import('../src/mission/places'), pj = read('content/places.json'), recs = Array.isArray(pj) ? pj : pj.places, places = new Places(read('public/data/streets.json'), recs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
+  const c = (r: string) => places.resolve(r), seen = new Set<string>();
+  for (const s of read('content/shops.json').shops as { id: string; local?: LocalGoods[] }[]) for (const l of s.local ?? []) {
+    const q = [0, 1].flatMap((i) => [0, 1].map((k) => c(`W ${l.streets[i]}${['th', 'st', 'nd', 'rd'][l.streets[i] % 10] ?? 'th'} St & ${l.avenues[k]}`))); assert.ok(q.every(Boolean), `${s.id} ${l.area}: a corner is not on the map`);
+    const x = q.reduce((n, p) => n + p!.x / 4, 0), z = q.reduce((n, p) => n + p!.z / 4, 0); assert.equal(localArea([l], x, z, c), l, `${s.id} ${l.area}`); assert.equal(localArea([l], x + 3000, z, c), null); seen.add(l.area);
+  }
+  assert.ok(seen.size >= 5);
+});
+test('greetings: never the same twice in a row; one visit hears one', () => {
+  const g = new Greeter(), L = ['a', 'b', 'c', 'd']; let t = 0, was = '';
+  for (let i = 0; i < 200; i++) { t += 130_000; const d = g.draw('s', 'room', L, t); assert.ok(d.fresh); assert.notEqual(d.text, was); was = d.text; assert.deepEqual(g.draw('s', 'room', L, t + 5000), { text: was, fresh: false }); }
+  assert.ok(g.draw('s', 'next door', L, t + 6000).fresh, 'the next deli has its own man'); assert.deepEqual(g.draw('x', 'r', ['only'], 0).text, 'only');
 });

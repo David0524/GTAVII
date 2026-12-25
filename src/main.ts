@@ -140,7 +140,7 @@ import { FirstPicture } from './engine/firstPicture';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
-import { shopDoors, onStreet, nearestDoor, nearestCounter, stocked, type CounterMarker, type ShopDoor } from './engine/ShopDoors';
+import { shopDoors, onStreet, nearestDoor, nearestCounter, localArea, Greeter, type LocalGoods, type ShopDoor } from './engine/ShopDoors';
 import { variantOf } from './vehicles/assets';
 import { PrebuildPool } from './characters/prebuild';
 import { goodsTexCap } from './interiors/goodsAtlas';
@@ -1427,13 +1427,12 @@ async function main() {
   const cutHold = sim ? createCutsceneTrafficHold(sim as never) : null;
   // shop keepers and greetings (narrative content/shops.json); a greeting is spoken once per visit (2 min)
   const HOMES = ((Object.values(import.meta.glob('/content/homes.json', { eager: true, import: 'default' }))[0] as { homes?: { lead: string; interior: string }[] } | undefined)?.homes ?? []).filter((h) => h.lead.startsWith('char.'));
-  const SHOP_TEXT = new Map(((Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; keeper?: string; greeting?: string }[] } | undefined)?.shops ?? []).map((x) => [x.id, x]));
-  const shopGreeted = new Map<string, number>();
+  const SHOP_TEXT = new Map(((Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; keeper?: string; greeting?: string; greetings?: string[]; everywhere?: boolean; local?: LocalGoods[] }[] } | undefined)?.shops ?? []).map((x) => [x.id, x]));
+  const greeter = new Greeter();
   // board 16 (UI, for engine batch 9): the shops' doors, located once the mission runtime's place resolver is up
   const SHOPS_JSON = (Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; biz?: string; at?: string; name?: string }[] } | undefined)?.shops ?? [];
   const BIZ_JSON = Object.values(import.meta.glob('/content/businesses.json', { eager: true, import: 'default' }))[0] as { businesses?: { id: string; name?: string; where?: string }[] } | { id: string; name?: string; where?: string }[] | undefined;
   let shopDoorList: ShopDoor[] | null = null, shopSpot: ShopDoor | null = null;
-  const SHOP_BY_KIND = new Map(SHOPS_JSON.flatMap((s) => ((s as { for?: string[] }).for ?? []).map((k) => [k, s.id] as [string, string])));
   const SHOP_NAME = new Map(SHOPS_JSON.map((s) => [s.id, s.name ?? (Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? []).find((b) => b.id === s.biz)?.name ?? '']).filter(([, n]) => n) as [string, string][]);
   const doorsOfShops = () => {
     if (shopDoorList || !missions) return shopDoorList ?? [];
@@ -1543,7 +1542,6 @@ async function main() {
     stealth: () => (gp?.g as unknown as { stealthView?(): ReturnType<NonNullable<UiHost['stealth']>> } | undefined)?.stealthView?.() ?? null,
     objective: () => byLift ?? objective,
     missionMarkers: () => missions?.startMarkers() ?? [], // the map's stars: UI asked for them, and nobody answered
-    missionMarkers: () => missions?.markers() ?? [],
     location: () => loc,
     // a street vendor's cart (gameplay notice vendorMenu → UI VendorCart): buy and eat or pocket it on the spot
     // the 1974 phone (gameplay 01fb4e7a phoneHost): the booth's dial, the call, the channel read back, kept slips
@@ -1569,20 +1567,21 @@ async function main() {
     },
     vendorBuy: (vendor, good) => !!(gp?.g as unknown as { buyFromVendor?(v: string, g: string): boolean } | undefined)?.buyFromVendor?.(vendor, good),
     shop: (id) => {
-      const g = gp?.g as unknown as { reg: { shops: Map<string, { id: string; name: string; kind: string; stock: { item: string; qty: number }[]; hours?: [string, string] }>; items: Map<string, { name: string; kind: string }> }; shops: { price(s: string, i: string): number | null }; displayName(id: string, f?: string): string } | undefined;
+      const g = gp?.g as unknown as { reg: { shops: Map<string, { id: string; name: string; kind: string; stock: { item: string; qty: number; local?: string[] }[]; hours?: [string, string] }>; items: Map<string, { name: string; kind: string }> }; shops: { price(s: string, i: string): number | null }; displayName(id: string, f?: string): string } | undefined;
       const d = g?.reg.shops.get(id); if (!g || !d) return null;
       const kindMap: Record<string, string> = { clothing: 'clothes', pharmacy: 'hardware' };
       const itemKind: Record<string, string> = { consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' };
-      const items = d.stock.map((st) => {
+      const sc = SHOP_TEXT.get(id), extra = d.stock.some((st) => st.local) ? localArea(sc?.local ?? [], player.pos.x, player.pos.z, (ref) => missions?.resolve(ref) ?? null)?.area : undefined; // (he stands at the counter: the neighborhood is his)
+      const items = d.stock.filter((st) => !st.local || st.local.includes(extra ?? '')).map((st) => {
         const it = g.reg.items.get(st.item), price = g.shops.price(id, st.item);
         return it && price !== null ? { id: st.item, name: g.displayName(st.item, it.name), price: price / 100, kind: (itemKind[it.kind] ?? it.kind) as never, size: 'pocket' as const, stock: st.qty < 0 ? undefined : st.qty } : null;
       }).filter((x): x is NonNullable<typeof x> => !!x);
       const open = !d.hours || ((m: number, [a, b]: [string, string]) => { const t = (h: string) => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + (mm || 0); }; return t(a) <= t(b) ? m >= t(a) && m < t(b) : m >= t(a) || m < t(b); })(worldClock.minutes, d.hours);
-      const sc = SHOP_TEXT.get(id), biz = SHOPS_JSON.find((q) => q.id === id)?.biz, known = open && biz && gp ? gp.g.greetedAt(biz) : null, greeting = known ?? sc?.greeting ?? '';
+      const biz = SHOPS_JSON.find((q) => q.id === id)?.biz, known = open && biz && gp ? gp.g.greetedAt(biz) : null;
+      const said = open ? greeter.draw(id, sc?.everywhere ? interiors?.inside(player.pos.x, player.pos.y + 1, player.pos.z)?.interiorId ?? id : id, known ? [known] : sc?.greetings ?? [sc?.greeting ?? ''], performance.now()) : null, greeting = said?.text ?? sc?.greeting ?? '';
       // the day's one special at the diners: the plate they sell by another name, and what the counter says of it
       { const s = d.kind === 'diner' && gp ? gp.g.regulars.special(worldClock.date, { heat: !!gp.g.clock.clock.heatwave, rain: worldClock.weather === 'rain', brownout: dimTonight() }) : null, it = s && items.find((q) => q.id === 'item.diner_meal'); if (it) Object.assign(it, { name: `Today: ${s.dish}`, note: s.say }); }
-      if (greeting && open && performance.now() - (shopGreeted.get(id) ?? -1e9) > 120_000) {
-        shopGreeted.set(id, performance.now());
+      if (greeting && said?.fresh) {
         const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
         void A?.say?.(`${id}.keeper`, greeting, [body.object.position.x, body.object.position.y + 1.6, body.object.position.z], { subtitle: false })?.catch(() => undefined);
       }
@@ -2100,7 +2099,7 @@ async function main() {
   const inFrame = (room: string, x: number, y: number, z: number, yaw: number) => { const f = roomFrames.get(room); if (!f) return null; const dx = x - f.ox, dz = z - f.oz, sx = Math.sin(yaw), sz = Math.cos(yaw), u = sx * f.ux + sz * f.uz, n = sx * f.nx + sz * f.nz; return { x: dx * f.ux + dz * f.uz, y: y - f.oy, z: dx * f.nx + dz * f.nz, yaw: Math.atan2(-u, -n) }; };
   const freeStool = (room: string, mk: readonly unknown[]): Stool => {
     if (!interiors || !gp) return null; const own = interiors.stools(room), set = interiors.slots(room).filter((s) => /_stool$/.test(s.role)); if (!own.length && !set.length) return null;
-    const c = nearestCounter(mk as never, player.pos, 9), keyed = c?.shop && gp.g.reg.shops.get(c.shop)?.kind === 'diner' ? c.shop : null; if (keyed && !gp.g.shops.isOpen(keyed)) return null; const shop = keyed ?? `counter:${room}`; // (most lunch counters have no till of their own in shops.json: a plate costs the same there)
+    const c = nearestCounter(mk as never, player.pos, 9), keyed = c?.shop && gp.g.reg.shops.get(c.shop)?.stock.some((q) => q.item === 'item.diner_meal') ? c.shop : null; if (keyed && !gp.g.shops.isOpen(keyed)) return null; const shop = keyed ?? `counter:${room}`; // (most lunch counters have no till of their own in shops.json: a plate costs the same there)
     const by = (s: { x: number; y: number; z: number }) => (p: { x: number; y: number; z: number }) => Math.abs(p.y - s.y) < 1.4 && Math.hypot(p.x - s.x, p.z - s.z) < 0.45;
     const s = stoolBy([...own, ...set] as never as (MealSeat & { pose?: string })[], player.pos, (q) => { const n = by(q), pl = plateAt(q as MealSeat), f = inFrame(room, pl.x, q.y, pl.z, q.yaw); return !!sim && ([sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]).some((l) => l.some(n)) || castStage.bodies().some((b) => n(b.at)) || !!f && (FOOD_PLACES[room] ?? []).some((d) => Math.hypot(d.x - f.x, d.z - f.z) < 0.4); });
     return s ? { seat: { x: s.x, y: s.y, z: s.z, yaw: s.yaw, seat: s.seat }, shop, room, out: !interiors.inside(s.x, s.y + 0.5, s.z) } : null;
@@ -2488,7 +2487,7 @@ async function main() {
               const room = missions?.roomWanted ?? null, here = !!room && (HERO_CHILDREN[room] ?? room) === ins.interiorId, ys = here ? (interiors.slots(ins.interiorId) ?? []).filter((s) => inRoom(room!, s)).map((s) => s.y).sort((a, b) => a - b) : [];
               const y = here ? ys[ys.length >> 1] : heightAt(player.pos.x, player.pos.z) + SIDEWALK_H; if (y !== undefined) way = wayByElevator(elevatorBanks(interiors, ins.interiorId, (f) => !!(narrativeState.flags as Record<string, unknown>)[f]), player.pos, y); }
             if (!way) byLift = null; else if (!byLift || byLift.text !== objective!.text || byLift.target!.x !== way.x || byLift.target!.z !== way.z) byLift = { ...objective!, target: way }; }
-          const mk = ins ? stocked(interiors!.markers(ins.interiorId) as never as CounterMarker[], ins.kind, SHOP_BY_KIND) as never as ReturnType<NonNullable<typeof interiors>['markers']> : [];
+          const mk = ins ? interiors!.markers(ins.interiorId) : [];
           // a thing of the room the job wants him to use (M19: the main switch), and the foot of a ladder
           { const w = missions?.useWanted, m = w ? mk.find((q) => q.name === w.marker) : undefined, P = player.pos; rungsAt = null; switchAt = !!m && Math.hypot(m.x - P.x, m.z - P.z) < 1.4 && Math.abs(m.y - 1.2 - P.y) < 1.2;
             if (switchAt) elevPrompt = w!.label; else if (!elevPrompt && ins && !player.onLadder) { rungsAt = ladderAt(ladderRuns(interiors!.traversal(ins.interiorId)), P); if (rungsAt) elevPrompt = 'Climb'; } }

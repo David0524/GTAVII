@@ -26,6 +26,8 @@ export interface ItemDef {
   rounds?: number;            // rounds per purchased box (ammo)
   heal?: number;              // hp restored (consumables)
   stopsBleeding?: boolean;
+  /** sold over a food counter: it is eaten, whatever its name (items/edible.ts) */
+  food?: boolean;
   armor?: number;             // armor points (vest)
   /** firearm quality tier for new instances (street | service | quality) */
   tier?: 'street' | 'service' | 'quality';
@@ -73,7 +75,7 @@ export interface ShopDef {
   markup: number;             // multiplier on ItemDef.price
   buyback: number;            // fraction of base price paid when the shop buys from the player (0 = doesn't buy)
   buysKinds?: ItemKind[];
-  stock: { item: string; qty: number; price?: number }[]; // qty -1 = unlimited
+  stock: { item: string; qty: number; price?: number; /** only at counters in these areas (shops.json `local`) */ local?: string[] }[]; // qty -1 = unlimited
   /** Needs an introduction (flag) before it will deal: fences. */
   requiresFlag?: string;
   /** A licensed dealer: firearms and ammunition only to a lead holding this permit (flag `${permit}.${lead}` or `${permit}`). */

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { rig } from './harness';
+import { adaptNarrative } from '../data/narrativeAdapter';
 import { eaten } from '../items/edible';
 import { fromContentTrigger, RandomEvents } from '../meta/randomEvents';
 
@@ -11,6 +12,15 @@ test('what the shops sell to eat, drink or smoke can be used, and nothing else o
   const yes = [...words].filter((w) => eaten(w)), no = [...words].filter((w) => !eaten(w)); if (process.env.SHOW) console.log(yes, no);
   for (const w of ['cruller', 'candy bar', 'chewing gum', 'cigar', 'bottle of wine', 'bottle of rye', 'soda']) assert.ok(yes.includes(w), w);
   for (const w of no) assert.ok(!/bar 15|cruller|sandwich|soup|coffee/.test(w), w);
+});
+test('the ordinary counters: never sold out, a price of their own, all of it edible; local goods carry their neighborhood', () => {
+  const warnings: string[] = [], c = adaptNarrative({ shops: JSON.parse(fs.readFileSync('content/shops.json', 'utf8')), consumables: JSON.parse(fs.readFileSync('content/items/consumables.json', 'utf8')) } as never, (m) => warnings.push(m)), of = (id: string) => c.shops.find((s) => s.id === id)!, it = (id: string) => c.items.find((i) => i.id === id)!;
+  assert.deepEqual(warnings.filter((w: string) => /shop\.city_.*type/.test(w)), []);
+  for (const s of ['bodega', 'deli', 'coffee_shop', 'diner', 'bar', 'liquor', 'newsstand', 'cigar_stand', 'concession', 'pool_hall', 'hardware', 'florist'].map((k) => of('shop.city_' + k))) { assert.ok(s.stock.length >= 3, s.id); for (const q of s.stock) assert.equal(q.qty, -1, `${s.id} ${q.item}`); }
+  for (const k of ['deli', 'coffee_shop', 'diner', 'concession', 'pool_hall', 'bodega']) for (const q of of('shop.city_' + k).stock) { const d = it(q.item); if (d.kind === 'misc') assert.ok(eaten(d.name, d.food), `${k}: ${d.name}`); }
+  assert.ok(eaten('Pint of rye')?.intox); assert.equal(eaten('Carnation'), null); assert.equal(eaten('Street map'), null);
+  const bar = of('shop.city_concession').stock.find((q) => q.item === 'item.candy_bar')!; assert.equal(bar.price ?? it(bar.item).price, 25);
+  assert.deepEqual(of('shop.city_deli').stock.find((q) => q.item === 'item.souvlaki')?.local, ['fur']); assert.equal(of('shop.city_deli').stock.find((q) => q.item === 'item.ham_on_rye')?.local, undefined);
 });
 test('a cruller helps a little, rye goes to the head, gauze is not wasted on a whole man', () => {
   const r = rig(T, { armed: false }), inv = r.g.inv, add = (id: string, name: string) => { r.g.reg.items.set(id, { id, name, kind: 'misc', price: 20, stack: 5, sellable: false } as never); inv.give(T, id, 1); }, h = () => r.g.healthSys.state('player')!;
