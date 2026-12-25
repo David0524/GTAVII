@@ -142,7 +142,7 @@ export class Timeline {
   camera(t: number, gameplay?: { pos: V3; look: V3; fov: number; /** out of the shot's space (another floor, the far side of a wall): cut, don't fly */ apart?: boolean }): CamPose {
     const i = this.shotIndexAt(t), shot = this.shots[i], lt = Math.max(0, Math.min(shot.durationSec, t - this.shotStart[i]));
     const keys = this.keysFor(shot, i, gameplay);
-    const pose = evalKeys(keys, lt);
+    const pose = shot.camera?.glide && keys.length > 2 && !shot.camera.fromGameplay && !shot.camera.toGameplay ? glideKeys(keys, lt) : evalKeys(keys, lt);
     const hh = shot.camera?.handheld ?? 0;
     if (hh > 0) {
       const amp = hh * Math.max(0.6, pose.lensMm / 50);
@@ -232,6 +232,20 @@ function evalKeys(keys: CamKey[], t: number): CamPose {
   const cr = tame;
   const lens = lerp(a.lensMm ?? 35, b.lensMm ?? a.lensMm ?? 35, u);
   return { pos: cr((k) => k.pos), look: cr((k) => k.look), lensMm: lens, fov: lensToFov(lens), focusM: lerp(a.focusM ?? 10, b.focusM ?? a.focusM ?? 10, u), fStop: lerp(a.fStop ?? 4, b.fStop ?? a.fStop ?? 4, u), roll: lerp(a.roll ?? 0, b.roll ?? 0, u) };
+}
+/** One curve through every key at its time, at rest at both ends, speed and acceleration without a break: a crane, not a row of eased moves
+ *  (the opening's lens jolted where its legs met). Clamped cubic spline; the keys' eases are not used. */
+function glideKeys(keys: CamKey[], t: number): CamPose {
+  const n = keys.length, T = keys.map((k) => k.t), h = T.slice(1).map((v, i) => Math.max(1e-6, v - T[i])), at = Math.max(T[0], Math.min(T[n - 1], t)); let i = 0; while (i < n - 2 && T[i + 1] <= at) i++;
+  const curve = (v: number[]) => {
+    const a = [0], b = [2 * h[0]], c = [h[0]], d = [(6 * (v[1] - v[0])) / h[0]]; // curvatures m, end speeds 0
+    for (let k = 1; k < n - 1; k++) { a.push(h[k - 1]); b.push(2 * (h[k - 1] + h[k])); c.push(h[k]); d.push(6 * ((v[k + 1] - v[k]) / h[k] - (v[k] - v[k - 1]) / h[k - 1])); }
+    a.push(h[n - 2]); b.push(2 * h[n - 2]); c.push(0); d.push((-6 * (v[n - 1] - v[n - 2])) / h[n - 2]);
+    for (let k = 1; k < n; k++) { const w = a[k] / b[k - 1]; b[k] -= w * c[k - 1]; d[k] -= w * d[k - 1]; } const m = new Array<number>(n); m[n - 1] = d[n - 1] / b[n - 1]; for (let k = n - 2; k >= 0; k--) m[k] = (d[k] - c[k] * m[k + 1]) / b[k];
+    const H = h[i], p = T[i + 1] - at, q = at - T[i]; return (m[i] * p ** 3 + m[i + 1] * q ** 3) / (6 * H) + (v[i] / H - (m[i] * H) / 6) * p + (v[i + 1] / H - (m[i + 1] * H) / 6) * q;
+  };
+  const lens = curve(keys.map((k) => k.lensMm ?? 35)), v3 = (f: (k: CamKey) => V3) => [0, 1, 2].map((c) => curve(keys.map((k) => f(k)[c]))) as V3, focus = Math.max(0.5, curve(keys.map((k) => k.focusM ?? 10)));
+  return { pos: v3((k) => k.pos), look: v3((k) => k.look), lensMm: lens, fov: lensToFov(lens), focusM: focus, fStop: keys[i].fStop ?? 4, roll: curve(keys.map((k) => k.roll ?? 0)) };
 }
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 function catmull(p0: number, p1: number, p2: number, p3: number, u: number) {

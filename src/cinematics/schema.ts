@@ -47,7 +47,7 @@ export interface Shot {
   // script
   type?: string; lensMm?: number; move?: string; framing?: string; blocking?: string; beats?: string[]; notes?: string;
   // layout
-  camera?: { keys: CamKey[]; /** the authored aim stands: a close that starts on hands is not lifted to the eyes, and nothing pulls the lens in (checked on film) */ free?: boolean; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean;
+  camera?: { keys: CamKey[]; /** the authored aim stands: a close that starts on hands is not lifted to the eyes, and nothing pulls the lens in (checked on film) */ free?: boolean; /** one gliding curve through all the keys (a crane), instead of an ease from key to key */ glide?: boolean; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean;
     /** the frame hangs on this joint, wherever the body puts it (a hand, a face): lens and look move together so that the authored look point falls on it */ on?: { actor: string; joint: string };
     /** what the shot is of, besides whoever speaks in it: each must be in frame, in front of the lens and in the clear for the whole shot (tools/ui/cineLint.ts and cineCheck.ts hold it to that) */ sees?: ShotSubject[];
     /** speakers heard from outside this frame on purpose: the shot is on whoever is listening */ heard?: string[] };

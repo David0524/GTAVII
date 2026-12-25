@@ -50,53 +50,50 @@
      {
       "t": 0,
       "pos": [
-       92,
-       86,
+       -10,
+       78,
+       -262
+      ],
+      "look": [
+       14,
+       42,
+       0
+      ],
+      "lensMm": 35,
+      "focusM": 260,
+      "fStop": 8
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       4,
+       54,
        -232
       ],
       "look": [
-       -22,
-       40,
-       -55
+       4,
+       22,
+       -60
       ],
       "lensMm": 35,
-      "focusM": 250,
-      "fStop": 8,
-      "ease": "in"
+      "focusM": 180,
+      "fStop": 8
      },
      {
-      "t": 4,
-      "pos": [
-       58,
-       58,
-       -214
-      ],
-      "look": [
-       -10,
-       20,
-       -85
-      ],
-      "lensMm": 35,
-      "focusM": 150,
-      "fStop": 8,
-      "ease": "in"
-     },
-     {
-      "t": 7.6,
+      "t": 7.2,
       "pos": [
        10,
-       27,
-       -177
+       14,
+       -172
       ],
       "look": [
-       -4,
-       3,
-       -128
+       -3,
+       2,
+       -126
       ],
-      "lensMm": 32,
+      "lensMm": 33,
       "focusM": 50,
-      "fStop": 8,
-      "ease": "linear"
+      "fStop": 8
      },
      {
       "t": 10,
@@ -112,35 +109,36 @@
       ],
       "lensMm": 30,
       "focusM": 6,
-      "fStop": 8,
-      "ease": "out"
+      "fStop": 8
      }
     ],
     "sees": [
      {
       "at": [
-       -6,
-       12,
-       -18
+       8,
+       60,
+       10
       ],
       "name": "the Flatiron",
       "from": 0,
-      "until": 4
+      "until": 3.5
      },
      {
       "at": [
-       -18,
+       -14,
        1,
-       -125
+       -60
       ],
-      "name": "Fifth Avenue",
-      "from": 5
+      "name": "the crossing",
+      "from": 3,
+      "until": 6
      },
      {
       "actor": "sleeper1",
-      "from": 9.2
+      "from": 9
      }
-    ]
+    ],
+    "glide": true
    },
    "actors": {
     "teddy": [
@@ -222,7 +220,7 @@
     "fadeIn": 1.2,
     "exposureEV": 1.1
    },
-   "notes": "the crane comes down over Madison Square Park into the clearing by Fifth Avenue, onto the benches (clear of the park's trees: tools/ui/cineLint.ts checks every tenth of a second).",
+   "notes": "the crane starts over the park's north end, the Flatiron ahead with Broadway and Fifth going south on either side of it under the last of the light, and glides down past the trees onto the sleeper's bench (camera.glide: one curve; tools/ui/cineLint.ts checks trees and walls every tenth of a second).",
    "durationSec": 10
   },
   "s2": {
