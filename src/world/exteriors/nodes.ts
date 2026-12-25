@@ -448,6 +448,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const alb: N = mix(vc.mul(crk.mul(0.35).add(0.8)), vec3(0.16, 0.15, 0.13), dust);
     bm.colorNode = alb; bm.roughnessNode = mix(float(0.18), float(0.5), crk).add(dust); bm.metalnessNode = float(0);
     bm.emissiveNode = alb.mul(ctx.lampE);
+    // the skin crumples between what pushes from inside: ridges at a hand's width and a finger's
+    const s1: N = sin(p.yzx.mul(2.1).add(sin(p.zxy.mul(1.7)).mul(2.4))), s2: N = sin(p.zxy.mul(5.3).add(sin(p.yzx.mul(3.9)).mul(2.1)));
+    bm.normalNode = normalize(T.normalView.add(T.cameraViewMatrix.transformDirection(s1.mul(0.3).add(s2.mul(0.2)).add(vec3(0.0001, 0, 0))).mul(s1.length().mul(0.3).add(s2.length().mul(0.12)))));
     return bm;
   }
   if (def.kind === 'pavespill') {

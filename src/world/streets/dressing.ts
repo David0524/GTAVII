@@ -18,7 +18,7 @@ import { islandDistance } from './islands';
 export interface DressStreet { n?: string; w: number; p: number[]; g?: number; /** open asphalt, no street of its own */ field?: boolean }
 export interface Avoid { x: number; z: number; r: number }
 /** things that stain the sidewalk round them */
-export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' }
+export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' | 'bags' | 'trashcan' }
 /** decal: x picture (LAYER), y the picture's turn (radians), z metalness, w surface: 0 as drawn, 1 stony (asphalt grain is laid over it) */
 export interface DecalArrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; decal: Float32Array; index: Uint32Array }
 export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Record<string, number>; /** the manhole covers, x, z pairs in world meters (streets/covers.ts) */ covers: Float32Array }
@@ -263,6 +263,8 @@ const inside = (x: number, z: number) => inRing(x, z, P);
   for (const m of o.marks ?? []) {
     const x = m.x - ox, z = m.z - oz; if (!mine(x, z) || !onWalk(x, z)) continue; const R = seq(Math.floor(hash(m.x, m.z) * 1e9)); let gx = road(x + 0.3, z)[0] - road(x - 0.3, z)[0], gz = road(x, z + 0.3)[0] - road(x, z - 0.3)[0]; const g = Math.hypot(gx, gz) || 1; gx /= g; gz /= g; // toward the road
     if (m.kind === 'hydrant') { const v = 0.9 + R() * 0.5; D.stamp(x, z, 1, 0, 1.3, 1.3, LIFT * 0.5, [v * 0.9, v * 0.85, v * 0.78], LAYER.stain); if (R() < 0.7) D.stamp(x + gx * 0.3, z + gz * 0.3, gx, gz, 1.1, 0.7, LIFT * 0.6, [v * 1.5, v * 1.0, v * 0.66], LAYER.stain); }
+    else if (m.kind === 'bags' || m.kind === 'trashcan') { // what leaks and rubs off under a heap put out twice a week, run a little toward the gutter; it also holds the thing to the ground
+      const v = 0.03 + R() * 0.06, big = m.kind === 'bags' ? 1.6 : 1.1; D.stamp(x + gx * 0.08, z + gz * 0.08, gx, gz, big * (1.05 + R() * 0.3), big, LIFT * 0.5, [v, v * 0.96, v * 0.9], LAYER.stain); }
     else for (let k = 0; k < 5; k++) { const a = x - gx * (0.5 + R() * 1.6) - gz * (R() - 0.5) * 4, b = z - gz * (0.5 + R() * 1.6) + gx * (R() - 0.5) * 4, sp = R() * 6.28; if (mine(a, b) && onWalk(a, b) && !built(a, b)) D.stamp(a, b, Math.cos(sp), Math.sin(sp), 1.3, 1.3, LIFT * 0.7, [1, 1, 1], LAYER.gum); }
     counts.marks = (counts.marks ?? 0) + 1;
   }

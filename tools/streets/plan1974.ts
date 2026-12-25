@@ -76,6 +76,7 @@ export const PATCHES: Record<string, Patch> = {
   // Herald Square before 2009: Broadway from W 35th past the park's west side over W 34th, across Sixth 30 m south of it, along the slanted house front to W 33rd.
   // Curbs and the park's south tip after the aerial of 1996 (SEEN there; GUESSED the same in 1974)
   herald: {
+    moves: [[-341.3, -919.78, -366.5, -919.2]], // a street sign, to the northwest corner of W 34th
     flat: [[[[-353.4, -951], [-340, -951], [-339.6, -922], [-347, -922]]]], pave: [[[[-353.4, -951], [-340, -951], [-339, -918], [-352, -918]]]],
     streets: [
       { n: 'Broadway', c: 'secondary', w: 15, o: 1, p: [-379.6, -993.5, -360.8, -950, -343.1, -909.5] },

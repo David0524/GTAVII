@@ -25,6 +25,7 @@ import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import { buildSignPole, BLADE_H, BLADE_W, BLADE_Y } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
 import { FarSet, NearPool, type Model } from './streets/propPool';
+import type { Mark } from './streets/dressing';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
 export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
@@ -279,7 +280,7 @@ export class StreetFurniture {
   solids() { return workPosts(this.data?.items ?? [], (x, z) => heightAt(x, z) + CURB_HEIGHT); }
 
   /** what leaves its mark on the sidewalk: hydrants run rust, bus stops collect gum */
-  marks(): { x: number; z: number; kind: 'hydrant' | 'busstop' }[] { return (this.data?.items ?? []).flatMap(([type, x, z]) => (type === 'hydrant' || type === 'busstop' ? [{ x, z, kind: type as 'hydrant' | 'busstop' }] : [])); }
+  marks(): Mark[] { return (this.data?.items ?? []).flatMap(([type, x, z]) => (type === 'hydrant' || type === 'busstop' || type === 'bags' || type === 'trashcan' ? [{ x, z, kind: type as Mark['kind'] }] : [])); }
 
   /** where the name-sign poles stand */
   signPosts(): { x: number; z: number }[] { return (this.data?.signs ?? []).map(([x, z]) => ({ x, z })); }

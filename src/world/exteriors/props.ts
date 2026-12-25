@@ -534,15 +534,15 @@ export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   const BAGC: [number, number, number][] = [[0.045, 0.048, 0.046], [0.04, 0.056, 0.044], [0.07, 0.07, 0.071], [0.052, 0.05, 0.047]]; // black-green, green, grey, dull black
   for (let i = 0; i < n; i++) {
     k.col = BAGC[(seed + i * 3) % 4];
-    const a = i * 2.1 + seed, r = 0.22 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
-    const h = r * (1.5 + ((i + seed) % 3) * 0.2), y0 = i === n - 1 && n > 2 ? 0.17 : 0;
+    const a = i * 2.1 + seed, r = 0.24 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
+    const h = r * (1.3 + ((i + seed) % 3) * 0.18), y0 = i === n - 1 && n > 2 ? 0.17 : 0;
     const tl = 0.18 + ((seed + i) % 3) * 0.12, ax0: [number, number, number] = [Math.sin(a * 1.7) * tl, 1, Math.cos(a * 1.3) * tl], al = Math.hypot(...ax0); // slumped, each its own way
-    if (lod === 2) { k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], [[r * 0.8, 0], [r, h * 0.4], [r * 0.45, h * 0.88], [0.0, h + 0.06]], seg, [false, false]); continue; }
+    if (lod === 2) { k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], [[r * 1.02, 0], [r * 1.04, h * 0.22], [r * 0.82, h * 0.6], [r * 0.3, h * 0.92], [0.0, h + 0.05]], seg, [false, false]); continue; }
     // a slack skin: broad bulges from what is inside, folds that gather toward the tie
     const q = seed * 7.3 + i * 4.1, P = (u: number, v: number): [number, number, number] => {
-      const t = v * v * (3 - 2 * v), w = u * Math.PI * 2, neck = Math.max(0, (v - 0.72) / 0.28), body = v < 0.35 ? 0.8 + 0.2 * Math.sin((v / 0.35) * Math.PI / 2) : Math.cos(((v - 0.35) / 0.65) * 1.47);
-      const bulge = 1 + 0.1 * Math.sin(w * 2 + q) + 0.07 * Math.sin(w * 3 - q * 1.7 + v * 4) + 0.05 * Math.sin(w * 5 + q * 2.3 + v * 9), fold = 1 + neck * 0.2 * Math.sin(w * 7 + q), R = v > 0.99 ? 0.004 : r * body * bulge * fold;
-      const y = v > 0.9 ? h * 0.991 + (v - 0.9) * 0.7 : h * t * 1.02; return [x + Math.cos(w) * R + (ax0[0] / al) * y, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y]; };
+      const tv = Math.min(1, v / 0.86), tail = Math.max(0, (v - 0.86) / 0.14), t = tv * tv * (3 - 2 * tv), w = u * Math.PI * 2, neck = Math.max(0, (v - 0.55) / 0.31), body = v < 0.3 ? 0.93 + 0.13 * Math.sin((v / 0.3) * Math.PI / 2) : tail ? 0.1 + 0.3 * tail : 1.06 * Math.cos(((v - 0.3) / 0.56) * 1.5) ** 0.8; // tied, with a ruffled tail; it sits on its own weight: widest just over the ground
+      const bulge = 1 + 0.12 * Math.sin(w * 2 + q) + 0.09 * Math.sin(w * 3 - q * 1.7 + v * 4) + 0.07 * Math.sin(w * 5 + q * 2.3 + v * 9), fold = 1 + (tail ? 0.26 * tail : neck * 0.16) * Math.sin(w * 4 + q), R = r * body * bulge * fold;
+      const y = h * t + tail * (0.075 + 0.03 * Math.sin(w * 3 + q)); return [x + Math.cos(w) * R + (ax0[0] / al) * y, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y]; };
     k.skin('bag', P, seg, rows);
   }
   k.col = null;

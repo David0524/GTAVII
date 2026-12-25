@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { readChunk } from '../src/shared/chunkFormat';
 import { heightAt, setTerrainData } from '../src/shared/terrain';
 import { groundMesh } from '../src/world/meshBuilder';
-import { buildDressing, COVER_LAYERS, groundSurface, type Avoid } from '../src/world/streets/dressing';
+import { buildDressing, COVER_LAYERS, groundSurface, type Avoid, type Mark } from '../src/world/streets/dressing';
 import { edgeOpenings, setOpeningsIndex, unitFloorsIn } from '../src/world/openings';
 import { decodeIndex } from '../src/interiors/indexFormat';
 import { coversNear, dropCovers, setCovers } from '../src/world/streets/covers';
@@ -14,7 +14,8 @@ const bytes = (f: string) => new Uint8Array(fs.readFileSync(f)).buffer as ArrayB
 setTerrainData(bytes('public/data/terrain.bin')); setOpeningsIndex(decodeIndex(json('public/data/interiors/index.json'), () => undefined).buildings);
 const world = json('public/data/world.json'), streets = json('public/data/streets.json'), S = world.chunkSize as number;
 const furn = json('public/data/furniture.json').items as [string, number, number, number][], avoid: Avoid[] = furn.map(([, x, z]) => ({ x, z, r: 0.35 }));
-const all = (world.chunks as { key: string; i: number; j: number }[]).map((c) => { const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S, data = readChunk(bytes(`public/data/chunks/${c.key}.bin`)); const hf = (x: number, z: number) => heightAt(ox + x, oz + z), ground = groundMesh(data, S, hf, unitFloorsIn(ox - S / 2, oz - S / 2, ox + S / 2, oz + S / 2), ox, oz); return { c, ox, oz, data, ground, d: buildDressing(data, S, (x, z) => heightAt(ox + x, oz + z), ox, oz, { streets, avoid, ground, vents: STEAM_VENTS.filter((v) => v.kind === 'manhole'), openings: edgeOpenings }) }; });
+const marks: Mark[] = [...furn, ...(json('public/data/curbtrash.json') as typeof furn)].flatMap(([kind, x, z]) => (['hydrant', 'busstop', 'bags', 'trashcan'].includes(kind) ? [{ x, z, kind: kind as Mark['kind'] }] : []));
+const all = (world.chunks as { key: string; i: number; j: number }[]).map((c) => { const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S, data = readChunk(bytes(`public/data/chunks/${c.key}.bin`)); const hf = (x: number, z: number) => heightAt(ox + x, oz + z), ground = groundMesh(data, S, hf, unitFloorsIn(ox - S / 2, oz - S / 2, ox + S / 2, oz + S / 2), ox, oz); return { c, ox, oz, data, ground, d: buildDressing(data, S, (x, z) => heightAt(ox + x, oz + z), ox, oz, { streets, avoid, marks, ground, vents: STEAM_VENTS.filter((v) => v.kind === 'manhole'), openings: edgeOpenings }) }; });
 
 test('dressing: finite, facing up, on the ground, within budget', () => {
   const by: Record<string, number> = {}; let sunk = 0, high = 0, quads = 0, curb = 0, decals = 0, worst = 0, where = '';
