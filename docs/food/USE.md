@@ -15,6 +15,7 @@ It may be called before the room is loaded. The old plate stays until the new on
 | `eggs` | `eggs_half`, `eggs_end` | counter |
 | `tuna` | `tuna_half`, `tuna_end` | counter |
 | `pastrami` | `pastrami_half`, `pastrami_end` | deli |
+| `pastrami_board` (0.46 x 0.29 m; the cut face looks to +x, the cutter stands at +z), `pickle_bowl` (0.24 m across) | not eaten from | deli |
 | `reuben` | `reuben_half`, `reuben_end` | counter |
 | `pie` | `pie_half`, `pie_end` | royal |
 | `ricepot` | `ricepot_half`, `ricepot_end` (crust) | home |
