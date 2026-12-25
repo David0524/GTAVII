@@ -38,7 +38,7 @@ sec += [("Times Square shops and signs", st("blade", "painted wall", "second flo
 av = J("signs_avenues.json"); sec += [("Eighth and Ninth Avenue shops", av["shops"] + [{"name": T(av["cinema"]["name"])}])]
 sec += [("Old painted wall signs", [{"name": T(z[0])} for w in J("signs_walls.json")["walls"] for z in w["stack"] if z[0] != "LOFTS · STORES"])]
 tsf = [T(x["text"][0]) for x in two if x["kind"] in ("film", "film board")] + [T(" ".join(m)) for m in av["cinema"]["marquee"]]
-o += ["", f"## 3. Shop signs and films ({sum(len(x) for _, x in sec) + len(d['films']) + len(tsf)})", "", "Seen on storefronts only. Why they should be safe: made-up surnames, or jokes on a trade. The New Rotterdam, The Little Valor, The Equality and The Glee 42nd nod to four real theaters on the street. Checked in bulk against our own list of real marks, not one by one.", ""]
+o += ["", f"## 3. Shop signs and films ({sum(len(x) for _, x in sec) + len(d['films']) + len(tsf)})", "", "Seen on storefronts only. Why they should be safe: made-up surnames, or jokes on a trade. The New Rotterdam, The Little Valor, The Equality and The Glee 42nd nod to four real theaters on the street. ▲ Food Unfair plays on the supermarket chain Food Fair: only two letters added, same trade; not searched, look at it before release. Checked in bulk against our own list of real marks, not one by one.", ""]
 o += [f"- **{k} ({len(x)}):** {nm(x)}." for k, x in sec]
 o += [f"- **Films ({len(d['films']) + len(tsf)}):** {', '.join(sorted([T(x['title']) for x in d['films']] + tsf))}."]
 real = [l["name"] for l in J("landmarks.json")["landmarks"] if l["name"] == l["real"]]
