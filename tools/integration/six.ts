@@ -79,7 +79,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
 };
-const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], forenoon: ['09:30', 'clear'], noon: ['13:00', 'clear'], rush: ['17:45', 'clear'], golden: ['19:15', 'clear'], neon: ['20:45', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
+const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], forenoon: ['09:30', 'clear'], noon: ['13:00', 'clear'], rush: ['17:45', 'clear'], golden: ['19:15', 'clear'], neon: ['20:30', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu;
 if (opt.more) Object.assign(SPOTS, JSON.parse(fs.readFileSync(opt.more, 'utf8'))); // --more=<file.json>: extra spots, { name: { at: [x, eye height, z], to: [x, y, z] } }
