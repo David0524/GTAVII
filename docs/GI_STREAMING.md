@@ -104,16 +104,20 @@ not noise: on the street the sky layer is 0.2% from an independent bake as it is
 A block's light fits the buildings it was baked with, so a block is listed in `public/data/gi/blocks.json` only in a build that has those buildings. Its files can
 lie in the folder before that: what is not listed is never fetched.
 
-(2026-12-24: the format changed to T74GI5, see below; the other blocks' files are being baked again and come back here.)
+2026-12-25: madison, corwin, w23 and w28 are baked on integration 82b801d8c and listed. The two Times Square files are older (12-24, sunlit walls a fifth too dim in what they throw back) and
+need 42nd's buildings. Engine 9.4.6 changes houses in every block: bake again after it is merged, `npx tsx tools/gi/rebake.mts --since <the commit before it>`.
 
 | block | entry for blocks.json | baked with | full / coarse |
 |---|---|---|---|
-| madison | `{"id":"madison","box":[-136,-284,184,80]}` (listed) | bake tree of 12-24: integration ced196e98 + 42nd, Garment, Herald, Tenderloin, streets | 3.23 / 0.25 MB |
 | corwin | `{"id":"corwin","box":[-440,-808,-120,-552]}` | same tree | 1.87 / 0.17 MB |
 | w23 | `{"id":"w23","box":[-440,-284,-136,80]}` | same tree | 2.34 / 0.23 MB |
 | times42 | `{"id":"times42","box":[-712,-1676,-424,-1328]}` | same tree | 2.50 / 0.22 MB |
 | timesnorth | `{"id":"timesnorth","box":[-720,-1868,-488,-1676]}` | same tree | 1.25 / 0.12 MB |
 | w28 | `{"id":"w28","box":[-440,-552,-136,-284]}` | same tree | 2.19 / 0.20 MB |
+| madison | `{"id":"madison","box":[-136,-284,184,80]}` | integration 82b801d8c, 12-25 | 3.18 / 0.25 MB |
+| corwin | `{"id":"corwin","box":[-440,-808,-120,-552]}` | integration 82b801d8c, 12-25 | 1.87 / 0.17 MB |
+| w23 | `{"id":"w23","box":[-440,-284,-136,80]}` | integration 82b801d8c, 12-25 | 2.34 / 0.23 MB |
+| w28 | `{"id":"w28","box":[-440,-552,-136,-284]}` | integration 82b801d8c, 12-25 | 2.24 / 0.21 MB |
 
 ## What a probe says (T74GI5, 2026-12-24)
 E(n) = a + b·n + c (n.y² - 1/3) + d (n.x² - n.z²). The first two terms alone left everything that looks up in a street 30 to 34% too dark, pavement, road, shoulders,
