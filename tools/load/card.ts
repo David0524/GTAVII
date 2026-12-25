@@ -29,6 +29,7 @@ async function main() {
   const srv = await startServer(path.resolve(arg('dist', 'dist')), { mbit: 100, rttMs: 20 });
   const b = await chromium.launch({ args: [`--ignore-certificate-errors-spki-list=${srv.spki}`, '--autoplay-policy=no-user-gesture-required', ...(GPU ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.setDefaultTimeout(600_000); await p.addInitScript('globalThis.__name = (f) => f;');
+  if (GPU) await p.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') }); // (no WebGPU canvas in a container: without its stand-in the game falls back to WebGL2)
   await p.goto(`${srv.url}?quality=${arg('quality', 'high')}&seed=1974&autoq=0&adaptive=0${GPU ? '' : '&webgl=1'}${arg('qs', '')}`, { waitUntil: 'commit' });
   await p.waitForFunction(() => (window as any).__T74?.load?.marks?.some(([k]: [string]) => k === 'title-ready'), null, { polling: 250 });
   const cdp = await p.context().newCDPSession(p), shots: { t: number; data: Buffer }[] = [];
