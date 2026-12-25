@@ -22,15 +22,20 @@ export function cardPlan(seed: number): CardCue[] {
 }
 
 export class CardSound {
-  private nodes: AudioNode[] = []; private srcs: AudioBufferSourceNode[] = []; private out: GainNode | null = null; cues = 0;
+  private nodes: AudioNode[] = []; private srcs: AudioBufferSourceNode[] = []; private out: GainNode | null = null; private horns = new Map<string, AudioBuffer>(); private until = Infinity; private seed = 0; cues = 0;
   constructor(private env: Env, private bus: AudioNode) {}
   /** Render the horns this needs once, off the live graph; then hand every cue to the clock. */
   async start(seed: number) {
-    const ctx = this.env.ctx, plan = cardPlan(seed), horns = new Map<string, AudioBuffer>(); const out = (this.out = ctx.createGain()); out.connect(this.bus);
-    for (const k of new Set(plan.map((c) => c.kind).filter((k) => k.startsWith('horn.')))) { const oc = new OfflineAudioContext(1, Math.round(0.9 * ctx.sampleRate), ctx.sampleRate), h = hornSource(oc, this.env.noise, k.slice(5), seed, 0.45); h.output.connect(oc.destination); h.start(0, 0); h.stop(0.45); horns.set(k, await oc.startRendering()); }
-    if (this.out !== out) return; const t0 = ctx.currentTime + 0.05;
-    for (const c of plan) {
-      const buf = horns.get(c.kind) ?? this.env.bank.get(c.kind); if (!buf) continue; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = buf; s.playbackRate.value = c.rate; f.type = 'lowpass'; f.frequency.value = c.lp; g.gain.value = c.gain; p.pan.value = c.pan;
+    const ctx = this.env.ctx; this.seed = seed; const out = (this.out = ctx.createGain()); out.connect(this.bus);
+    for (const k of ['horn.car', 'horn.taxi', 'horn.car_worn', 'horn.car_single']) { const oc = new OfflineAudioContext(1, Math.round(0.9 * ctx.sampleRate), ctx.sampleRate), h = hornSource(oc, this.env.noise, k.slice(5), seed, 0.45); h.output.connect(oc.destination); h.start(0, 0); h.stop(0.45); this.horns.set(k, await oc.startRendering()); }
+    if (this.out === out) this.lay(ctx.currentTime + 0.05);
+  }
+  /** Another ninety seconds when fewer than that many are left (a card that stays up for minutes). */
+  top() { if (this.out && this.env.ctx.currentTime > this.until - CARD_S) this.lay(this.until); }
+  private lay(t0: number) {
+    const ctx = this.env.ctx, out = this.out!; this.until = Math.max(t0, ctx.currentTime) + CARD_S;
+    for (const c of cardPlan(this.seed++)) {
+      const buf = this.horns.get(c.kind) ?? this.env.bank.get(c.kind); if (!buf || t0 + c.t < ctx.currentTime) continue; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = buf; s.playbackRate.value = c.rate; f.type = 'lowpass'; f.frequency.value = c.lp; g.gain.value = c.gain; p.pan.value = c.pan;
       s.connect(f).connect(g).connect(p).connect(out); s.start(t0 + c.t); this.srcs.push(s); this.nodes.push(f, g, p); this.cues++;
     }
   }

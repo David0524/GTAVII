@@ -561,3 +561,9 @@ Request: in the props.ts roof pass, replace the box bulkhead and cylinder water 
 
 ## From exteriors: 10. Let photo mode go below the terrain (board 6c, from the subway landing)
 `FlyCamera` clamps the camera to `heightAt + 0.4` (src/camera/FlyCamera.ts:37), so a `?cam=` inside the BMT stair well (landing, y ≈ −1.06 m) pops up to street level. Request: skip the clamp in photo mode when `?camfree=1` is set, or inside a `setSubwayCut` rect.
+
+## From audio: 35. The card, the screams, the quiet after violence (25 Dec)
+
+- **Loading:** `audio.card(true)` when New Game's black card comes up, `audio.card(false)` at the first picture or a skip. May be called before `load()` has finished. 95 s of street or more are on the audio clock at any time, so one frame may take that long.
+- **Engine, once crowd-74 (49184011 or later) is in:** `audio.womanOf = (id) => crowd.isWoman(id)`. Until then nobody screams and the pay phone is answered by a man.
+- Nothing to wire: two minutes without small talk within 30 m of a shot or a blow (gameplay's `shot` and `hit`), no jokes on the police radio for five minutes, the two radio echoes, sim's `scene` cues for the pay phone, `barks.indoor_fear` with sim's `who`, two raps on the bar before `dlg.m07_yes/l1b`.

@@ -227,6 +227,8 @@ if (existsSync(join(CONTENT, 'side'))) for (const f of readdirSync(join(CONTENT,
     }
   }
 }
+// The one line of a small wonder (whoever answers the pay phone: a man or a woman, the game knows which).
+if (existsSync(join(CONTENT, 'wonders.json'))) for (const w of JSON.parse(readFileSync(join(CONTENT, 'wonders.json'), 'utf8')).wonders ?? []) if (w.id === 'wonder.pay_phone') for (const l of w.lines ?? []) for (const [s, pron] of [['man', 'he'], ['woman', 'she']] as const) { cast.set(`npc.phone_${s}`, { pron }); add(`npc.phone_${s}`, 'flat', l, `wonders.${w.id}`); }
 // Police dispatch fragments (src/audio/dialogue/dispatchText.ts): Central in two registers, the radio cars in one.
 {
   const streets = existsSync('public/data/streets.json') ? [...new Set((JSON.parse(readFileSync('public/data/streets.json', 'utf8')) as { n: string }[]).map((x) => x.n))] : [];

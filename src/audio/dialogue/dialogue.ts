@@ -23,6 +23,7 @@ import type { Vec3 } from '../config';
 import { syllableScript, speakerVoice, readingTime, type SpeakerVoice } from './voice';
 import type { VoiceLibrary } from './voiceLibrary';
 import { hyp } from '../core/hyp';
+import { Hush, smallTalk } from '../world/hush';
 
 /** A street pool's contexts heard most (the harvest takes the next pick of each while the pool's bank is loaded). */
 const HARVEST_CONTEXTS = ['idle', 'greet', 'player_running', 'collision', 'horn'];
@@ -181,7 +182,7 @@ export class DialogueSystem {
           // Wait until the listener is in range before starting the next line.
           // ...and (priority tier, narrative 649c5a2c) never start over mission dialogue: wait while a scene or phone line
           // is playing or loading.
-          while (!cancelled && (this.dist(o.at) > o.radius || this.sceneBusy())) { if (this.sceneBusy()) this.stats.overheardHeld++; await sleepAudio(env, 0.25); }
+          while (!cancelled && (this.dist(o.at) > o.radius || this.sceneBusy() || (/^(dlg\.)?amb_/.test(o.script) && this.hush.quiet(o.at[0], o.at[2])))) { if (this.sceneBusy()) this.stats.overheardHeld++; await sleepAudio(env, 0.25); }
           if (cancelled) return;
           const id = `${o.script}/${line.id}#${++lineSerial}`; currentId = id;
           const buf = this.lib ? await this.lib.get(line.speaker ?? '', line.emotion, line.text, 1.5) : null;
@@ -223,8 +224,10 @@ export class DialogueSystem {
   /** A random line of `context` from a bark pool, spoken at `at` (no-op if the pool or context is missing). */
   /** Tests: false silences ambient barks (vendors, crowd, horns' opinions...) so a measurement has a clean baseline. */
   ambientBarks = true;
+  hush = new Hush(() => this.env.ctx.currentTime);
   async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[], filter?: 'pa' | 'pa_far', who?: string): Promise<boolean> {
     if (!this.ambientBarks) return false;
+    if (smallTalk(pool, context)) { const q = typeof at === 'function' ? at() : at; if (this.hush.quiet(q[0], q[2])) { this.hush.held++; return false; } }
     const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? "")) && (!who || l.who === who)) ?? [];
     // A shop role with nothing for the moment: staff fall back to the service pool, customers to the passers-by.
     if (!lines.length && /^(barks\.)?shops$/.test(pool) && context.includes('.')) { const [role, ev] = context.split('.'); return this.barkFrom(/^customer|^(parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait)$/.test(role) ? 'passerby' : 'service', ev, at, undefined, subtitle, emotions, filter); }
