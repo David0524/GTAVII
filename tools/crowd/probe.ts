@@ -117,7 +117,7 @@ async function main() {
   const snap = async (f: string) => { if (wgpu) fs.writeFileSync(f, Buffer.from(await page.evaluate(() => (window as any).__wgpu.readCanvas()), 'base64')); else await page.screenshot({ path: f }); };
   const gpuReport = async () => { if (!wgpu) return; const r = await page.evaluate(() => { const w = (window as any).__wgpu; return { errors: w.errorCount, first: w.errors.slice(0, 4), failed: w.failed.map((f: any) => `${f.label}: ${f.message.slice(0, 260)}`), lost: w.lost, stage: w.interStage }; }); console.log('WEBGPU', JSON.stringify(r)); };
   if (film) {
-    await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.toBuild.length) c.buildTemplates(6); c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 100, timeout: 900000 });
+    await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.toBuild.length) c.buildTemplates(6); c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 100, timeout: 2700000 });
     await page.addStyleTag({ content: 'body *{visibility:hidden!important} #app > canvas:first-of-type{visibility:visible!important}' });
     console.log('film', el()); await page.evaluate(() => (window as any).__clock.hold());
     const step = () => page.evaluate((ms) => (window as any).__clock.step(ms), 1000 / FPS), n = Math.round(film * FPS), trk: any[] = [];
@@ -134,7 +134,7 @@ async function main() {
   // --line acts | jobs: a frozen street with a row of people doing each thing 5.5 m from the camera and again 13 m away, or with everyone who has a job; pictures half a second apart
   if (args.includes('--line')) {
     const what = arg('line', 'acts');
-    await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.toBuild.length) c.buildTemplates(6); c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 100, timeout: 900000 });
+    await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.toBuild.length) c.buildTemplates(6); c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 100, timeout: 2700000 });
     const who = await page.evaluate(async (what) => {
       const w = window as any, T = w.__T74, c = w.__crowd, sa = Object.getPrototypeOf(c).setAgents; let list: any[] = [];
       c.setAgents = (l: any[]) => { list = l.map((a) => ({ ...a })); return sa.call(c, l); }; for (let k = 0; k < 600 && !list.length; k++) await new Promise((q) => setTimeout(q, 50));
@@ -176,15 +176,19 @@ async function main() {
     console.log(logs.filter((l) => !/GL Driver|deprec|renamed|removed/.test(l)).slice(0, 8).join('\n')); await browser.close(); process.exit(0);
   }
   if (args.includes('--ab')) {
+    await page.evaluate(() => { const c = (window as any).__crowd; c.beginPlay?.(); const t = setInterval(() => { if (c.toBuild.length) c.buildTemplates(4); else clearInterval(t); }, 200); });
     // (WebGPU here draws a frame every 10 s or so: the bodies are asked for between frames, not only once a frame)
     if (wgpu) await page.evaluate(() => { const c = (window as any).__crowd, t = setInterval(() => { if (c.toBuild.length) c.buildTemplates(6); else clearInterval(t); }, 100); });
     // (people of the pool join one a frame, and a frame here takes seconds)
     await page.evaluate(() => { const c = (window as any).__crowd, t = setInterval(() => { if (c.poolIdx.size && c.stats.bakedReady >= c.poolIdx.size) clearInterval(t); // (joinPool frees the old bodies after this)
       else c.joinPool?.(); }, 100); });
     // (the template bodies the pool replaces go one a frame too)
-    if (args.includes('--newonly')) await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.oldFreed >= c.poolIdx.size) return true; c.joinPool(); return false; }, null, { polling: 100, timeout: 900000 });
+    if (args.includes('--newonly')) await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.oldFreed >= c.poolIdx.size) return true; c.joinPool(); return false; }, null, { polling: 100, timeout: 2700000 });
     // the same frozen street twice: old mid bodies, baked ones (not with ?crowdbake=0). The near limit is 0, so everyone is a mid body
     await page.waitForFunction(() => { const c = (window as any).__crowd; return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 1000, timeout: 2400000 });
+    // what the people cost in graphics memory: the walk table, their pictures, their bodies
+    console.log(name, 'memory MB', JSON.stringify(await page.evaluate(() => { const c = (window as any).__crowd, mb = (n: number) => +(n / 1048576).toFixed(1), geo = (g: any) => (g ? [...Object.values(g.attributes), g.index].reduce((t: number, a: any) => t + (a?.array?.byteLength ?? 0), 0) : 0) as number;
+      const o = { people: c.poolIdx.size, walks: mb(c.atlas.image.width * c.atlas.image.height * 8), pictures: mb((c.pool?.texture?.mipmaps ?? []).reduce((t: number, m: any) => t + m.data.byteLength, 0)), bodies: mb(geo(c.batch?.geometry)) }; return { ...o, all: +(o.walks + o.pictures + o.bodies).toFixed(1) }; })));
     // WebGPU: every pipeline asked for has been built (an object whose pipeline is pending draws nothing)
     if (wgpu) await page.waitForFunction(() => { const w = (window as any).__wgpu; return performance.now() > 60000 && w.async.every((a: any) => a[2] !== -1); }, null, { polling: 1000, timeout: 240000 }).catch(() => console.log('pipelines still pending'));
     await page.evaluate(() => { const T = (window as any).__T74, c = (window as any).__crowd; T.freeze(true); c.frozen = true; c.q = { ...c.q, near: +(new URLSearchParams(location.search).get('abnear') ?? 0) }; for (const e of document.body.querySelectorAll('*')) if (!e.querySelector('canvas') && e.tagName !== 'CANVAS' && e.tagName !== 'SCRIPT') (e as HTMLElement).style.visibility = 'hidden'; });
