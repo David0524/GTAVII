@@ -44,8 +44,8 @@ const n43: Real = { out: 0.35, faces: [{ a: [-270.87, -923.6], b: [-255.79, -923
 
 /** No. 41 (lot 9): a cream frame round a tall dark panel of glass and metal, a dark blank facing under it. Altered in 1982 by the records: GUESS for 1974 */
 const n41: Real = { far: () => ({ c: [0.3, 0.29, 0.25], rows: 5, cols: 2, y0: 7 }), draw: (c) => {
-  const { k, L, H, lod } = c, W = onStone(0.52, 0.49, 0.41), e = 1.15, y0 = 7.1, y1 = H - 1.5, h = (y1 - y0) / 5; facing(c, 0, 6.4, [0.085, 0.085, 0.09], 1.6, 1.6); paint(W, 1); k.wall(LS, 0, L, 6.4, y0); k.wall(LS, 0, L, y1, H); for (const s of [0, L - e]) k.wall(LS, s, s + e, y0, y1);
-  for (let f = 0; f < 5; f++) { const y = y0 + f * h; paint([0.05, 0.05, 0.052], 1); k.wall('paint', e, L - e, y, y + (f % 2 ? h : 1.3)); if (!(f % 2)) lights(c, e, L - e, y + 1.3, y + h, 5, 0, [0.12, 0.12, 0.12], 0.3); }
+  const { k, L, H, lod } = c, W = onStone(0.52, 0.49, 0.41), e = 1.15, y0 = 7.1, y1 = H - 1.5, h = (y1 - y0) / 5; facing(c, 0, 6.4, [0.088, 0.081, 0.073], 1.6, 1.6); paint(W, 1); k.wall(LS, 0, L, 6.4, y0); k.wall(LS, 0, L, y1, H); for (const s of [0, L - e]) k.wall(LS, s, s + e, y0, y1);
+  for (let f = 0; f < 5; f++) { const y = y0 + f * h; paint([0.055, 0.051, 0.047], 1); k.wall('paint', e, L - e, y, y + (f % 2 ? h : 1.3)); if (!(f % 2)) lights(c, e, L - e, y + 1.3, y + h, 5, 0, [0.12, 0.12, 0.12], 0.3); }
   if (lod < 2) { paint(W, 1); for (const s of [e - 0.18, L - e]) k.box(LS, s, s + 0.18, y0, y1, 0, 0.16, ['back'], 1, 0.6); k.box(LS, e, L - e, y1, y1 + 0.2, 0, 0.16, ['back', 'left', 'right'], 1, 0.4); k.box(LS, 0, L, 6.35, 6.6, 0, 0.22, ['back'], 1, 0.4); } streaks(c, H, 3, 0.012); coping(c, W);
 } };
 
@@ -120,7 +120,7 @@ const s36: Real = { out: 0.35, far: () => ({ c: [0.16, 0.155, 0.145], rows: 3, c
   if (lod < 2) { paint([0.09, 0.11, 0.1], 1); for (let s = 0.4; s <= L - 0.4; s += (L - 0.8) / 8) k.bar('iron', [s, H + 0.2, -0.3], [s, H + 1.35, -0.3], 0.035); for (const y of [0.6, 1.35]) k.bar('iron', [0.4, H + y, -0.3], [L - 0.4, H + y, -0.3], 0.04); }
 } };
 /** No. 38 (lot 64): dark panels from the second floor to the roof, no window. Altered 1987 by the records, the date of the panels not known: GUESS */
-const s38: Real = { far: () => ({ c: [0.075, 0.073, 0.072] }), draw: (c) => { const { H } = c; facing(c, 0, H, [0.075, 0.073, 0.072], 0.95, 3.4, 0.05); streaks(c, H, 3, 0.06); coping(c, [0.2, 0.2, 0.19]); } };
+const s38: Real = { far: () => ({ c: [0.075, 0.073, 0.072] }), draw: (c) => { const { H } = c; facing(c, 0, H, [0.082, 0.075, 0.068], 0.95, 3.4, 0.05); streaks(c, H, 3, 0.06); coping(c, [0.2, 0.2, 0.19]); } };
 /** Nos. 40-42 (lot 65): brown-gray stone, two tall floors of three metal windows with a dark panel between their halves, a plain attic */
 const s40: Real = { faces: [{ a: [-232.72, -893.13], b: [-247.91, -893.11] }], far: () => ({ c: [0.27, 0.235, 0.19], rows: 2, cols: 3, y1: 13.5 }), draw: (c) => {
   const { k, L, H, lod } = c, W = onStone(0.285, 0.25, 0.2), F = onStone(0.33, 0.29, 0.235), cs = at(L, 3, 0.7), a = H - 2.7, y1 = a * 0.49;
