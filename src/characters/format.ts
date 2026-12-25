@@ -16,7 +16,25 @@ export interface BlobFilter {
   /** meshopt-idx: the element type the blob decodes to (the stored bytes are the codec's) */
   as?: BlobType;
 }
-export interface BlobDesc { name: string; type: BlobType; offset: number; length: number; filter?: BlobFilter }
+export interface BlobDesc { name: string; type: BlobType; offset: number; length: number; filter?: BlobFilter; /** stored byte plane by byte plane (tools/load/planes.ts, build output only): undone first, before `filter` */ planes?: Planes }
+/** rec: bytes in a record (one vertex, say); the first bytes of all records come first, then all second bytes...; delta: each plane as differences */
+export interface Planes { rec: number; delta?: boolean }
+/** Byte planes compress far better under the host's brotli than interleaved numbers, and come back exactly. */
+export function toPlanes(b: Uint8Array, { rec, delta }: Planes): Uint8Array {
+  const n = Math.floor(b.length / rec), o = new Uint8Array(b.length); o.set(b.subarray(n * rec), n * rec);
+  for (let k = 0; k < rec; k++) for (let i = 0, p = 0, at = k * n; i < n; i++) { const v = b[i * rec + k]; o[at + i] = delta ? v - p : v; p = v; }
+  return o;
+}
+export function fromPlanes(b: Uint8Array, { rec, delta }: Planes): Uint8Array {
+  const n = Math.floor(b.length / rec), o = new Uint8Array(b.length); o.set(b.subarray(n * rec), n * rec);
+  for (let k = 0; k < rec; k++) for (let i = 0, p = 0, at = k * n, to = k; i < n; i++, to += rec) { p = delta ? (p + b[at + i]) & 255 : b[at + i]; o[to] = p; }
+  return o;
+}
+/** a stored blob as its numbers, before `filter` */
+function view(buf: ArrayBuffer, base: number, d: BlobDesc): ArrayBufferView {
+  const C = CTOR[d.type]; if (!d.planes) return new C(buf, base + d.offset, d.length);
+  return new C(fromPlanes(new Uint8Array(buf, base + d.offset, d.length * C.BYTES_PER_ELEMENT), d.planes).buffer as ArrayBuffer);
+}
 export interface Container { meta: any; blobs: Map<string, ArrayBufferView> }
 
 const MAGIC = 0x58343754; // 'T74X'
@@ -93,7 +111,7 @@ export function readContainer(buf: ArrayBuffer): Container {
       map.set(d.name, d.type === 'u16' ? Uint16Array.from(out32) : out32);
       continue;
     }
-    const v = new CTOR[d.type](buf, base + d.offset, d.length); if (d.filter) decodeFilter(v, d.filter); map.set(d.name, v);
+    const v = view(buf, base, d); if (d.filter) decodeFilter(v, d.filter); map.set(d.name, v);
   }
   return { meta, blobs: map };
 }
@@ -119,7 +137,7 @@ export async function readContainerAsync(buf: ArrayBuffer, budgetMs = 8): Promis
       map.set(d.name, d.type === 'u16' ? Uint16Array.from(out32) : out32);
       continue;
     }
-    const v = new CTOR[d.type](buf, base + d.offset, d.length); if (d.filter) decodeFilter(v, d.filter); map.set(d.name, v);
+    const v = view(buf, base, d); if (d.filter) decodeFilter(v, d.filter); map.set(d.name, v);
   }
   return { meta, blobs: map };
 }

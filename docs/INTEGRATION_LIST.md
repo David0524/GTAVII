@@ -41,6 +41,12 @@ W 33rd and its lanes (streets f76f126ba), baked light 4ef575e6 + 759d4f8f2, room
 Tenderloin f22b843f1 + 02e4d2bf3 with the Corwin's baked light, hair cb6fda181, faces e179ee8be, streets 76bd4a608. Fixes: fronts and curbs missing for up to
 600 frames after leaving a street and returning (in every build since KIT 1.2: now back within about 60 frames), start-up error in traffic, fire-escape shadows past 110 m.
 
+## The 9.4.3 step (12-25; for pictures only until both graphics systems and timing are in)
+
+Engine 9.4.3 (421f10356), loading 7086c3e65 + ce329b842's opening wait, neck fix 8e61998eb, skyline and streets past the edge (exteriors 4, ?fringe=0), cigar store
+door 13d09da82, ?story=0 for pictures. Fix: a tile waiting for its fronts keeps its real ground (High on WebGPU began on black). Build with `npm run build` or
+`build:fast`: a bare `vite build` leaves out loading's first files.
+
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
 | step | commit | frame against 9.4 | main thread against 9.4 | against the step before |
@@ -61,11 +67,8 @@ loading's patch is in.
 | characters, then new walks (one step after sim) | characters-74, movement-74 e2de8f818 or later | one green sha with the neck fix 46b16141c; heavy walk switched off |
 | crowd release | not named | after the walks; the owner names a sha |
 | full weather branch: clear air, summer of 1974, storms, dusk | 8dea903c6 | its own step; Low timing first; four clashes and one line in main.ts for the missions' host |
-| near streets ready before the opening | loading 93721177d | engine said yes: with 9.4.3 |
-| engine 9.4.3 (near cars no longer vanish, 15X's first savings, area power) | 421f10356 | next step |
-| engine 9.4.4 (light step) | 96d9fc5e6 | after 9.4.3 |
-| neck fix alone | 8e61998eb | next step; Mi-sook's neck tone test is red in the build |
-| look critic's light patch | not named | the owner names a sha |
+| engine 9.4.4 (light step) | 96d9fc5e6 | after the light patch |
+| light patch, cheaper bus riders, car paint in shade | 96cb494c9, 0fe79c055, 78153b1f7 | merged locally, tests next |
 
 ## For everyone who tests on WebGPU without a graphics card
 
