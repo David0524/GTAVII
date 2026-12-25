@@ -61,3 +61,6 @@ PR = [(.95, 0), (.95, 0), (.95, 0), (.97, .03), (.9, 0), (.95, 0)]
 def parts(k):
     o = scene(k); right(o[0]); right(o[1], True); return join([arrays(q, (.75, .25, .25), tree, w, s) for q, (w, s) in zip(o, PR)])
 write_dish(f'{out}/coffee.bin', 'coffee', [parts(0), parts(1), parts(2)], '*', {})
+# ---- drunk down: the same cup, less in it
+for name, z in (('coffee_half', .041), ('coffee_end', .0098)):
+    LEVEL = z + B; RL = float(np.interp(z, [p[1] for p in CUPI], [p[0] for p in CUPI])) + .0002; S0 = scene(0); right(S0[0]); right(S0[1], True); tree = bvh(S0); write_dish(f'{out}/{name}.bin', name, [parts(0), parts(1), parts(2)], '*', {})

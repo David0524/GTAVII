@@ -11,7 +11,7 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
   // the Royal: pie and coffee at one table, what is left of them at the next
   'interior.royal_cafeteria': [
     { dish: 'pie', x: 6.52, y: 0.75, z: 2.56, yaw: 0 }, { dish: 'coffee', x: 6.71, y: 0.75, z: 2.44, yaw: 0.5 },
-    { dish: 'pie_end', x: 6.52, y: 0.75, z: 4.76, yaw: 0.2 }, { dish: 'coffee', x: 6.35, y: 0.75, z: 4.62, yaw: -0.4 },
+    { dish: 'pie_end', x: 6.52, y: 0.75, z: 4.76, yaw: 0.2 }, { dish: 'coffee_end', x: 6.35, y: 0.75, z: 4.62, yaw: -0.4 },
   ],
   'interior.iron_gate': [{ dish: 'porterhouse', x: 5.6, y: 0.75, z: 2.47, yaw: 0 }, { dish: 'setting_wide', x: 5.6, y: 0.75, z: 2.52, yaw: 0 }],
   'interior.hanyang_house': [{ dish: 'hanyang', x: 6.42, y: 0.75, z: 2.92, yaw: 0 }],
