@@ -121,8 +121,8 @@ export class SteamNode extends (THREE.Node as any) {
       const p: any = uv();
       If(steamCount.greaterThan(0).and(inBox(p)), () => {
         const t: any = vec2(1).div(vec2(this.out.size())), s: any = vec4(0).toVar();
-        for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.addAssign(this.out.sample(p.add(t.mul(vec2(x, y)))).level(0));
-        s.mulAssign(0.25); c.assign(vec4(c.rgb.mul(s.a.oneMinus()).add(s.rgb), c.a));
+        // (the wide ring melts what the march missed between two steps: steam has no grain)
+        for (const [x, y, w] of [[-1, -1, 0.14], [1, -1, 0.14], [-1, 1, 0.14], [1, 1, 0.14], [-3, 1, 0.055], [-3, -1, 0.055], [3, 1, 0.055], [3, -1, 0.055], [1, 3, 0.055], [-1, 3, 0.055], [1, -3, 0.055], [-1, -3, 0.055]]) s.addAssign(this.out.sample(p.add(t.mul(vec2(x, y)))).level(0).mul(w)); c.assign(vec4(c.rgb.mul(s.a.oneMinus()).add(s.rgb), c.a));
       });
       return c;
     })();

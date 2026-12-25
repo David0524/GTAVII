@@ -178,8 +178,8 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const dryRough: any = clamp(select(onRoad, float(0.93).sub(smoothA.mul(0.07)).sub(track.mul(0.09)).sub(oil.mul(0.2)).sub(bare.mul(0.12)), select(isCurb, float(0.82).sub(iron.mul(0.25)).sub(nose.mul(0.1)), float(0.92).sub(trowel.mul(0.08)).sub(trod.mul(0.08)).sub(gum.mul(0.15)))).add(height.sub(0.5).mul(-0.12)), 0.5, 1);
   m.metalnessNode = iron.mul(0.25);
   if (o.water === false) {
-    m.colorNode = inOrder(col); m.roughnessNode = dryRough.mul(grazeGloss);
-    groundShape(float(1), float(1), h1, h2);
+    m.colorNode = inOrder(col); m.roughnessNode = dryRough.mul(mix(grazeGloss, float(1), fine)); // (gone some way before the eye)
+    groundShape((grazeGloss as any).sub(0.85).mul(1 / 0.15).mul(0.75).add(0.25), float(1), h1, h2); // (without its grain the streak is an even one: dry, not wet)
     return m;
   }
   // ---- water (render/wetness.ts): porous asphalt and concrete darken, granite and paint much less. Park ground stays out

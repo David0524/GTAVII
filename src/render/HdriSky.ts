@@ -124,8 +124,8 @@ export class HdriSky {
     const over: any = max(L0.div(this.glareCap as any).sub(0.55), 0), held: any = col.div(over.add(1));
     const cloud = vec3(0.975, 0.99, 1.01).mul(L).mul(cl.w.mul(0.3).add(0.52).add(cl.y.mul(glare.mul(1.5).add(0.55))));
     // the gold round a sun near the horizon: wide and flat along it, steep upwards
-    const gold: any = vec3(this.goldC as any).mul(max(cosT, 0).pow(900).mul(0.55).add(max(cosT, 0).pow(70).mul(0.45))).mul(max(d.y, 0).mul(-5).exp());
-    return { rgb: mix(held.mul(float(1).sub(max(cosT, 0).pow(120).mul(this.lowSun as any).mul(0.75))).add(gold), cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
+    const gold: any = vec3(this.goldC as any).mul(max(cosT, 0).pow(900).mul(0.55).add(max(cosT, 0).pow(70).mul(0.45))).mul(max(d.y, 0).mul(-5).exp()), rim: any = max(cosT, 0).pow(40).mul(this.lowSun as any).toVar(), cream: any = vec3(1, float(1).sub(rim.mul(rim.oneMinus()).mul(0.44)), 1); // (gold over blue makes green: between the two the sky is a pale cream)
+    return { rgb: mix(held.mul(float(1).sub(max(cosT, 0).pow(120).mul(this.lowSun as any).mul(0.75))).add(gold).mul(cream), cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private nodeA: any; private nodeB: any; private none: THREE.Texture;

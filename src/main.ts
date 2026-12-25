@@ -113,7 +113,7 @@ import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
 import { PowerGrid, type PowerSave } from './world/PowerGrid';
 import { applyLampLight, setLampGrid, setLampJitters, lampUniforms, lampIrradiance } from './render/lampLight';
-import { lowSun } from './world/skyModel';
+import { grazing } from './world/skyModel';
 import { grazeGloss, groundSkyView } from './render/GroundMaterial';
 import { wetU, WetMap } from './render/wetness';
 import { weather, updateWeather, saveWeather, loadWeather, weatherParams, type WeatherSave } from './world/weather';
@@ -2267,13 +2267,14 @@ async function main() {
       const dryAir = sky && !params.has('hot') ? airAt(worldClock.date, worldClock.minutes) : null; airNow = dryAir === null ? null : airNow === null || worldClock.scale === 0 ? dryAir : airNow + (dryAir - airNow) * (0.2 / 15);
       airK = hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot, airNow); mistK = mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation); }
       if (heat.k.value > 0) heat.time.value = (heat.time.value + dt) % 3600;
+      atmosphere.clearAir = Math.min(1, Math.max(0, (2.1e-4 - airK) / 1e-4));
       if (AIR) updateHaze(camera.matrixWorldInverse, fog, airK, mistK, heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, atmosphere.overcast, camera.position.y, atmosphere.hdri);
       // the day's clouds change only by night, when every set shows the same picture
       if (sky) clouds = cloudPin ?? sky.clouds; // (HdriSky fades from one to the next)
       else if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
       else if (!cloudPin && atmosphere.overcast > 0.995 && wetU.rain.value as number > 0.3) clouds = 'broken'; // rain breaks up into cumulus, whatever the day began with (nobody sees the change under the deck)
       { const e = Math.min(1, Math.max(0, (1.5 - atmosphere.state.sunElevation) / 5)); streetLightUniforms.dark.value = 0.12 + 0.88 * Math.max(e, atmosphere.overcast); }
-      grazeGloss.value = 1 - 0.36 * lowSun(atmosphere.state.sunElevation) * (1 - atmosphere.overcast);
+      grazeGloss.value = 1 - 0.15 * grazing(atmosphere.state.sunElevation) * (1 - atmosphere.overcast);
       if (atmosphere.hdri) atmosphere.hdri.clouds = clouds;
       updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2, camera.position); { const c = cloudCover(clouds, atmosphere.overcast); atmosphere.cloudCover = worldClock.scale === 0 ? c : atmosphere.cloudCover + (c - atmosphere.cloudCover) * Math.min(1, dt / 12); } // baked lighting reads it
     });
