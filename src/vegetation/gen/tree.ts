@@ -331,8 +331,9 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
     // limbs inside the crown carry side twigs too: without them they stood bare below the leaves like antlers (2026-12-24). Their
     // own random stream, so the outer crown keeps its layout
     const limb = n.r >= sp.leafR; if (limb && (n.r > sp.leafR * 5 || n.p[1] < sp.crownBase * sp.H * 1.12)) continue;
-    if (!limb && hole(n.p)) continue;
-    const isTip = n.children.length === 0, rand = limb ? rand2 : rand1;
+    const isTip = n.children.length === 0;
+    if (!limb && !(sp.small && isTip) && hole(n.p)) continue; // (a street tree is few limbs: none ends bare)
+    const rand = limb ? rand2 : rand1;
     const count = limb ? 0.62 * lod.leafKeep : sp.cardsPerNode * (isTip ? 1.3 : 0.7) * lod.leafKeep;
     let m = Math.floor(count) + (rand() < count - Math.floor(count) ? 1 : 0);
     const dir = norm(sub(n.p, nodes[n.parent].p));
@@ -378,6 +379,9 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
   };
 }
 
+/** detail for a form: a street tree's limbs are thinner, and its few sprays are all needed */
+export const lodFor = (sp: Species, o: LodOpts): LodOpts => (sp.small ? { ...o, minR: o.leafKeep < 1 ? o.minR * sp.small * 0.72 : 0.013 * sp.small, segPerM: o.segPerM / sp.small, leafKeep: o.leafKeep < 1 ? 0.5 : 1 } : o);
+
 export function generateTree(sp: Species, seed: number, lod: LodOpts = LOD0): TreeMesh {
   return buildTree(sp, generateSkeleton(sp, seed), seed, lod);
 }
@@ -395,8 +399,9 @@ function valueNoise3(x: number, y: number, z: number, seed: number): number {
 /** Crown-hole test for a twig node position: ~25-35% of nodes, in irregular clumps ~3-6 m across, more in the core. */
 export function crownHoles(sp: Species, seed: number, cc: [number, number, number]) {
   const s = seed * 131 + sp.kind * 977 + 7, W = sp.crownWidth * sp.H;
-  return (p: [number, number, number]) => {
-    const n = valueNoise3(p[0] / 3.4, p[1] / 2.6, p[2] / 3.4, s) * 0.7 + valueNoise3(p[0] / 1.5, p[1] / 1.5, p[2] / 1.5, s + 1) * 0.3;
+  const g = sp.small ?? 1;
+  return (q: [number, number, number]) => {
+    const p = q, n = valueNoise3(p[0] / (3.4 * g), p[1] / (2.6 * g), p[2] / (3.4 * g), s) * 0.7 + valueNoise3(p[0] / (1.5 * g), p[1] / (1.5 * g), p[2] / (1.5 * g), s + 1) * 0.3;
     const rr = Math.hypot(p[0], p[2]) / W, inner = 1 - Math.min(1, Math.max(0, (rr - 0.15) / 0.55));
     const low = p[1] < cc[1] ? Math.min(1, (cc[1] - p[1]) / (sp.H * 0.25)) : 0;
     // the pin oak's dense pyramid keeps its mass (cone: most nodes sit near the axis and low)
