@@ -14,7 +14,7 @@
  * caster, plus one draw each for the bowls and the glare. Fixtures switch on in a wave at dusk (per-fixture jitter, shared with the field).
  */
 import * as THREE from 'three/webgpu';
-import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uniform, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
+import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
 import type { StreetRec } from '../ui/Minimap';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { inModelled } from '../shared/geo';
@@ -25,8 +25,9 @@ import { buildLampPole, HEAD_OUT, HEAD_Y } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
 import { FIELDS } from './streets/roadFields';
 import { islandDistance } from './streets/islands';
+import { frameUniform } from '../render/frameUniform';
 
-export const streetLightUniforms = { lightsOn: uniform(0), /** how much of a lamp's glare the eye sees against the sky: hardly any before sunset (weather) */ dark: uniform(1) };
+export const streetLightUniforms = { lightsOn: frameUniform(0), /** how much of a lamp's glare the eye sees against the sky: hardly any before sunset (weather) */ dark: frameUniform(1) };
 
 const AVENUE = /Avenue|Broadway|^(East|West) (14|23|34|42)(st|nd|rd|th) Street/;
 /** share of the avenues already converted to sodium by 1974 (whole avenues, by name) */

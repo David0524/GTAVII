@@ -7,9 +7,10 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type * as THREE from 'three/webgpu';
-import { Fn, If, abs, cameraPosition, float, max, mix, mx_noise_float, normalWorldGeometry, output, positionWorld, smoothstep, step, vec3, vec4, uniform } from 'three/tsl';
+import { Fn, If, abs, cameraPosition, float, max, mix, mx_noise_float, normalWorldGeometry, output, positionWorld, smoothstep, step, vec3, vec4 } from 'three/tsl';
 import { canopyAt } from './RainShelter';
 import { wetMapAt, wetU } from './wetness';
+import { frameUniform } from './frameUniform';
 import { FILM_MASK } from './WetReflections';
 
 /** `drink`: colour multiplier when soaked; `gloss`: how much smoother (roughness taken off) */
@@ -25,7 +26,7 @@ export const WALLS: Record<string, Soak> = {
 /** Low: rain darkens walls, trunks and leaves evenly, by one number a material worked out here. Set before any material is made; ?wetlite=0|1 */
 export const evenRain = { on: false };
 const even: { u: { value: number }; drink: number; share: number }[] = [];
-export const evenSoak = (drink: number, share: number): any => { const u = uniform(1); even.push({ u: u as never, drink, share }); return u; };
+export const evenSoak = (drink: number, share: number): any => { const u = frameUniform(1); even.push({ u: u as never, drink, share }); return u; };
 let evenAt = 0;
 /** per frame */
 export function updateWetSurfaces(wet: number) {

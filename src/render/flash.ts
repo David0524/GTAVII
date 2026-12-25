@@ -1,13 +1,14 @@
 /** Lightning's uniforms, on their own so that the sky, the sun light and the haze can use them (render/Lightning.ts drives them) */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, If, dot, float, max, mix, mx_noise_float, smoothstep, uniform, vec3 } from 'three/tsl';
+import { Fn, If, dot, float, max, mix, mx_noise_float, smoothstep, vec3 } from 'three/tsl';
+import { frameUniform } from './frameUniform';
 
 /** onto the street's direct light, linear */
-export const flashLight = uniform(new THREE.Color(0, 0, 0));
-export const skyK = uniform(0), flashAtSky = uniform(new THREE.Vector3(0, 0.2, 1));
+export const flashLight = frameUniform(new THREE.Color(0, 0, 0));
+export const skyK = frameUniform(0), flashAtSky = frameUniform(new THREE.Vector3(0, 0.2, 1));
 /** 0..1 how much of a thunderhead stands over the town, and where it comes from (level, unit) */
-export const shelfK = uniform(0), shelfFrom = uniform(new THREE.Vector2(-0.8, -0.6));
+export const shelfK = frameUniform(0), shelfFrom = frameUniform(new THREE.Vector2(-0.8, -0.6));
 /** what the thunderhead leaves of the deck's light along `d`: a ragged dark base that has come in from one side, with a paler gap under its far edge */
 export const shelf = (d: any): any => Fn(() => {
   const k: any = float(1).toVar();
