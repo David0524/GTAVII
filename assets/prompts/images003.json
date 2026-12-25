@@ -431,7 +431,7 @@
    "use": "W 33rd St, 8th-9th Aves, facing the Garden",
    "ingest": "art/walls/wall_panamity",
    "size": "1536x1024",
-   "usedBy": "public/textures/exteriors/signs/wallads.png, slot 16; W 33rd St",
+   "usedBy": "public/textures/exteriors/signs/wallads.png, slot 16; east side of 330 W 34th St, toward W 33rd, 46 to 55 m up (exteriors 2)",
    "text": "PAN AMITY / LEAVE NEW YORK. EVERYBODY'S DOING IT",
    "prompt": "Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. Cream letters on teal, a cream jet flying out of the frame, an open ring with one wing as the emblem. No globe. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: \"PAN AMITY / LEAVE NEW YORK. EVERYBODY'S DOING IT\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 1024 pixels (wide).",
    "done": null,
