@@ -133,12 +133,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // by day the plate glass mostly mirrors the street (the facades across, the pavement): a shop seen from outside in
     // daylight is a dim room behind a reflection, not a lit white box. Night: only the Fresnel sky.
     const day: N = float(1).sub(ctx.lightsOn);
-    const M = !ctx.simpleGlass && urlFlag('glasstrace') !== '0' ? mirror(uv().y.add(0.55), floor(fract(vc.r.mul(2)).mul(500)).mul(2).add(step(0, uv().x))) : null, reflD: N = M ? M.rgb : vec3(0.09, 0.09, 0.095);
+    const M = !ctx.simpleGlass && urlFlag('glasstrace') !== '0' ? mirror(uv().y.add(0.55), floor(fract(vc.r.mul(2)).mul(500)).mul(2).add(step(0, uv().x))) : null, reflD: N = M ? M.rgb : vec3(0.09, 0.09, 0.095).mul(dayLevel); // (Low's gray too: unscaled it was white fog in every shop window under cloud)
     // a grimy film: vertical run-down streaks and broad blotches
     const along2: N = positionWorld.x.add(positionWorld.z);
     const dirt: N = sin(along2.mul(23).add(sin(along2.mul(7.3)).mul(3))).mul(0.5).add(0.5).mul(0.03).add(sin(along2.mul(2.1).add(positionWorld.y.mul(1.7))).mul(0.02)).add(0.04);
     // day: the street dominates and the room shows where the reflection is dark; night: the lit room, a faint sheen
-    const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt)), day);
+    const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt).mul(dayLevel)), day);
     room.emissiveNode = mix(near, room.emissiveNode, far);
     room.opacityNode = mix(clamp(dirt.add(M ? M.amount : F.mul(0.85).add(mix(float(0.03), float(0.2), day))), 0, 1), float(1), far);
     return room;

@@ -1,0 +1,60 @@
+{
+ "note": "Block 1033: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/1033.json",
+ "buildings": [],
+ "open": [
+  {
+   "building": 4053,
+   "address": "305-313 West 42nd Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 4052,
+   "address": "305-313 West 42nd Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 1203,
+   "address": "349 West 42nd Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 1204,
+   "address": "349 West 42nd Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "361-365 West 42nd Street",
+   "building": [
+    2961,
+    2962
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "306-310 West 43rd Street, Martin Luther King Jr. Labor Center (union 1199)",
+   "building": [
+    4051,
+    4052
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "314-322 West 43rd Street",
+   "building": [
+    4052
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 707,
+   "address": "600 Ninth Avenue / south side of W 43rd",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 1102,
+   "address": "600 Ninth Avenue / south side of W 43rd",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

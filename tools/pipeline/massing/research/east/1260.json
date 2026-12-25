@@ -1,0 +1,442 @@
+{
+ "note": "Block 1260: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/1260.json",
+ "remove": [
+  {
+   "id": 2981,
+   "certain": false,
+   "why": "The game has four invented loft and tenement masses (18 to 40 m). The photograph shows an open lot with a hoarding, a truck and bare side walls of the neighbors; no building in the records stood here before the 1999 hotel."
+  },
+  {
+   "id": 2982,
+   "certain": false,
+   "why": "The game has four invented loft and tenement masses (18 to 40 m). The photograph shows an open lot with a hoarding, a truck and bare side walls of the neighbors; no building in the records stood here before the 1999 hotel."
+  },
+  {
+   "id": 2983,
+   "certain": false,
+   "why": "The game has four invented loft and tenement masses (18 to 40 m). The photograph shows an open lot with a hoarding, a truck and bare side walls of the neighbors; no building in the records stood here before the 1999 hotel."
+  },
+  {
+   "id": 2984,
+   "certain": false,
+   "why": "The game has four invented loft and tenement masses (18 to 40 m). The photograph shows an open lot with a hoarding, a truck and bare side walls of the neighbors; no building in the records stood here before the 1999 hotel."
+  }
+ ],
+ "buildings": [
+  {
+   "building": 900113,
+   "new": true,
+   "replaces": [],
+   "lot": "1260/28",
+   "name": null,
+   "address": "7 West 44th Street",
+   "built": 1914,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22.9,
+     "ring": [
+      [
+       -92.5,
+       -1754.1
+      ],
+      [
+       -92.4,
+       -1744.9
+      ],
+      [
+       -92.4,
+       -1724
+      ],
+      [
+       -99.8,
+       -1724
+      ],
+      [
+       -99.9,
+       -1750.2
+      ],
+      [
+       -102.4,
+       -1750.2
+      ],
+      [
+       -102.4,
+       -1750.8
+      ],
+      [
+       -102.4,
+       -1754.1
+      ],
+      [
+       -92.5,
+       -1754.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900114,
+   "new": true,
+   "replaces": [],
+   "lot": "1260/45",
+   "name": null,
+   "address": "8 West 45th Street",
+   "built": 1915,
+   "storeys": "about 6",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.3,
+     "ring": [
+      [
+       -92.6,
+       -1784.8
+      ],
+      [
+       -92.5,
+       -1754.1
+      ],
+      [
+       -102.4,
+       -1754.1
+      ],
+      [
+       -102.6,
+       -1784.8
+      ],
+      [
+       -92.6,
+       -1784.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900115,
+   "new": true,
+   "replaces": [],
+   "lot": "1260/45",
+   "name": null,
+   "address": "12 West 45th Street",
+   "built": 1925,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11,
+     "ring": [
+      [
+       -102.6,
+       -1784.8
+      ],
+      [
+       -102.4,
+       -1754.1
+      ],
+      [
+       -107.5,
+       -1754.1
+      ],
+      [
+       -107.6,
+       -1784.8
+      ],
+      [
+       -102.6,
+       -1784.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900116,
+   "new": true,
+   "replaces": [],
+   "lot": "1260/45",
+   "name": null,
+   "address": "14 West 45th Street",
+   "built": 1947,
+   "storeys": "4 (demolition filing)",
+   "confidence": "D",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.2,
+     "ring": [
+      [
+       -107.6,
+       -1784.8
+      ],
+      [
+       -107.5,
+       -1754.1
+      ],
+      [
+       -113,
+       -1754.1
+      ],
+      [
+       -114,
+       -1754.1
+      ],
+      [
+       -114,
+       -1755
+      ],
+      [
+       -114,
+       -1757.6
+      ],
+      [
+       -114.1,
+       -1784.8
+      ],
+      [
+       -107.6,
+       -1784.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900117,
+   "new": true,
+   "replaces": [],
+   "lot": "1260/45",
+   "name": null,
+   "address": "16 West 45th Street",
+   "built": 1916,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 23,
+     "ring": [
+      [
+       -114.1,
+       -1784.8
+      ],
+      [
+       -114,
+       -1757.6
+      ],
+      [
+       -116.6,
+       -1757.6
+      ],
+      [
+       -122.7,
+       -1757.6
+      ],
+      [
+       -122.7,
+       -1761.2
+      ],
+      [
+       -122.7,
+       -1771.1
+      ],
+      [
+       -120.9,
+       -1771.1
+      ],
+      [
+       -121,
+       -1784.8
+      ],
+      [
+       -114.1,
+       -1784.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 312,
+   "new": false,
+   "replaces": [
+    312
+   ],
+   "lot": "1260/68",
+   "name": null,
+   "address": "66 West 45th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -265.1,
+       -1786.5
+      ],
+      [
+       -265.1,
+       -1757.6
+      ],
+      [
+       -265.1,
+       -1755.9
+      ],
+      [
+       -270.9,
+       -1755.9
+      ],
+      [
+       -270.9,
+       -1786.5
+      ],
+      [
+       -265.1,
+       -1786.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900118,
+   "new": true,
+   "replaces": [
+    312
+   ],
+   "lot": "1260/69",
+   "name": null,
+   "address": "68 West 45th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18,
+     "ring": [
+      [
+       -277,
+       -1786.4
+      ],
+      [
+       -270.9,
+       -1786.5
+      ],
+      [
+       -270.9,
+       -1755.9
+      ],
+      [
+       -276.7,
+       -1755.9
+      ],
+      [
+       -277,
+       -1786.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900119,
+   "new": true,
+   "replaces": [
+    312
+   ],
+   "lot": "1260/169",
+   "name": null,
+   "address": "70 West 45th Street",
+   "built": null,
+   "storeys": "3 or 4",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 13.7,
+     "ring": [
+      [
+       -277.3,
+       -1785.4
+      ],
+      [
+       -277.2,
+       -1766.5
+      ],
+      [
+       -277.1,
+       -1754.4
+      ],
+      [
+       -281.4,
+       -1754.4
+      ],
+      [
+       -283.3,
+       -1754.3
+      ],
+      [
+       -283.3,
+       -1766.2
+      ],
+      [
+       -283.4,
+       -1768.7
+      ],
+      [
+       -283.4,
+       -1785.4
+      ],
+      [
+       -277.3,
+       -1785.4
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
