@@ -38,7 +38,7 @@ import { SavesTab, CreditsTab } from './screens/FrontTabs';
 import { TitleScreen, type TitleChoice } from './TitleScreen';
 import { pictureOut, resumeAfterGraphicsLost } from './screens/PictureOut';
 import { BenchPanel } from './screens/BenchPanel';
-import { cardBar, cardHtml, type VeilCard } from './veilCard';
+import { BLANK_CARD, cardBar, cardHtml, fillCard, type VeilCard } from './veilCard';
 import { LOADING_LINES } from './TitleScreen';
 import { PROMPT_CSS } from './Prompts';
 import { uiSectionProvider } from './save/uiSection';
@@ -285,6 +285,12 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     const el = document.createElement('div'); el.className = 't74-veil'; document.body.appendChild(el);
     return {
       cover: () => new Promise<void>((r) => { el.classList.add('on'); setTimeout(r, 480); }),
+      /** The card, before anything is known: setting the game up holds the page for seconds, and black alone for three of them looks like a crash (loading, 25 Dec).
+       *  Two drawn frames, so that its animations are with the compositor before the page stops; the words come with hold(). */
+      async raise() {
+        el.innerHTML = cardHtml(BLANK_CARD, LOADING_LINES); el.classList.add('card');
+        await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 400))]);
+      },
       /** A caption on the black for a breath: the time between two jobs. */
       async say(top: string, big: string, under: string) {
         el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(top)}</span><b class="vl-hour">${esc(big)}</b><span class="vl-place">${esc(under)}</span></div>`; el.classList.add('card');
@@ -297,11 +303,10 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         // `also`: the opening's own cast detail; without it the first close-up in the game was a crowd-detail Teddy on Low
         let more = !also; void also?.then(() => { more = true; });
         const ready = () => { const q = host.castReady?.() ?? { ready: true }; return q.ready && !more ? { ...q, ready: false } : q; };
-        if (ready().ready) return;
+        if (ready().ready) { if (keep) fillCard(el, card); else el.classList.remove('card'); return; }
         // the card's fade-in and the rule's creep are CSS (compositor) animations, so they run while the main thread is
         // busy loading (P0 live 3a883d02: the card froze); the fade starts after .7 s, so a quick load never shows it
-        el.innerHTML = cardHtml(card, LOADING_LINES);
-        el.classList.add('card');
+        if (el.classList.contains('card')) fillCard(el, card); else { el.innerHTML = cardHtml(card, LOADING_LINES); el.classList.add('card'); }
         const bar = el.querySelector<HTMLElement>('.vl-rule i')!, place = el.querySelector<HTMLElement>('.vl-place')!;
         // the card holds until the lead is really drawn (oversight 9.1: a 20 s ceiling let the stand-in capsule play the opening
         // on a slow device); engine's castReady says ready, or ready+failed if the factory or spawn fails. 5 min is a last resort.
@@ -344,7 +349,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       // one hand-off at a time (oversight 9.2: New game pressed again while the world stalled under the date card)
       if (starting) return; starting = true;
       try {
-      await veil.cover();
+      await veil.cover(); await veil.raise();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } gap.woke(); /* a save made between jobs asks again */ host.actors?.release?.(); /* the opening's cast, loaded for a New game */ }
       else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
       const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 15_000))]) : undefined;

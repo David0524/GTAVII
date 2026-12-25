@@ -25,3 +25,11 @@ export function cardHtml(c: VeilCard, lines: readonly string[] = [], from = Math
   const ticks = Array.from({ length: 12 }, (_, i) => `<u style="transform:rotate(${i * 30}deg)"${i % 3 ? '' : ' class="q"'}></u>`).join('');
   return `<div class="vl-card"><span class="vl-day">${esc(c.day)}</span><span class="vl-clock" aria-hidden="true">${ticks}<i class="h" style="transform:rotate(${a.hour}deg)"></i><i class="m" style="transform:rotate(${a.minute}deg)"></i><i class="s"></i></span><b class="vl-hour">${esc(c.hour)}</b><span class="vl-place">${esc(c.place())}</span><i class="vl-rule"><b></b><i></i></i><span class="vl-lines">${said.map((t, i) => `<em style="animation-delay:${i * LINE_S + 0.7}s">${esc(t)}</em>`).join('')}</span><span class="vl-go"></span></div>`;
 }
+/** nothing known yet: the clock stands at twelve and its hands swing round once the hour is known (gta.css) */
+export const BLANK_CARD: VeilCard = { day: '', hour: '', place: () => '' };
+/** the words and the hour onto a card that already stands: nothing is built anew, so nothing fades in twice */
+export function fillCard(el: ParentNode, c: VeilCard) {
+  const set = (q: string, t: string) => { const e = el.querySelector<HTMLElement>(q); if (e && e.textContent !== t) e.textContent = t; }, a = clockHands(c.hour);
+  set('.vl-day', c.day); set('.vl-hour', c.hour); set('.vl-place', c.place());
+  for (const [q, d] of [['.vl-clock .h', a.hour], ['.vl-clock .m', a.minute]] as const) { const e = el.querySelector<HTMLElement>(q); if (e) e.style.transform = `rotate(${d}deg)`; }
+}

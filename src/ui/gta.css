@@ -1068,7 +1068,7 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
    90 s, so with the main thread busy the card still breathes. The solid bar (castReady progress) stops at 96 % until the
    cast is ready (veilCard.ts). Transform and opacity only. */
 .t74-veil .vl-card { transition: none; }
-.t74-veil.card .vl-card { animation: vl-in .6s ease-out .7s both; }
+.t74-veil.card .vl-card { animation: vl-in .5s ease-out .35s both; }
 @keyframes vl-in { from { opacity: 0; } to { opacity: 1; } }
 .t74-veil .vl-rule { position: relative; }
 .t74-veil .vl-rule b { position: absolute; inset: 0; background: rgba(233,226,208,.32); transform: scaleX(.04); transform-origin: left; will-change: transform; }
@@ -1081,7 +1081,8 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
 .t74-veil .vl-clock u { position: absolute; left: calc(50% - .5px); top: 9%; width: 1px; height: 41%; transform-origin: 50% 100%; background: linear-gradient(rgba(233,226,208,.55) 14%, transparent 14%); }
 .t74-veil .vl-clock u.q { left: calc(50% - 1px); width: 2px; background: linear-gradient(rgba(233,226,208,.9) 20%, transparent 20%); }
 .t74-veil .vl-clock i { position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; background: #e9e2d0; border-radius: 1px; }
-.t74-veil .vl-clock .h { width: 4px; margin-left: -2px; height: 25%; } .t74-veil .vl-clock .m { width: 3px; margin-left: -1.5px; height: 37%; }
+.t74-veil .vl-clock .h { width: 4px; margin-left: -2px; height: 25%; } .t74-veil .vl-clock .h, .t74-veil .vl-clock .m { transition: transform .9s cubic-bezier(.3,.1,.2,1); } .t74-veil .vl-day, .t74-veil .vl-place { min-height: 1.3em; } .t74-veil .vl-hour { min-height: 1em; }
+.t74-veil .vl-clock .m { width: 3px; margin-left: -1.5px; height: 37%; }
 .t74-veil .vl-clock .s { width: 2px; margin-left: -1px; height: 41%; background: var(--gta-yellow, #f2c94c); will-change: transform; animation: vl-sweep 60s linear infinite; }
 @keyframes vl-sweep { to { transform: rotate(360deg); } }
 .t74-veil .vl-lines { position: relative; display: block; width: min(80vw, 520px); height: 1.6em; margin-top: 12px; font: 500 max(13px, 1.6vh) var(--f-ui); color: rgba(233,226,208,.62); }
