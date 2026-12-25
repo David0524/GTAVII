@@ -16,7 +16,7 @@ import { setTimeoutAudio } from './ambience';
 import { hyp } from '../core/hyp';
 import { dayPart } from './dayPart';
 
-type BarkFn = (pool: string, context: string, at: () => Vec3, emotions?: readonly string[]) => Promise<boolean>;
+type BarkFn = (pool: string, context: string, at: () => Vec3, emotions?: readonly string[], who?: string) => Promise<boolean>;
 const BY_RESPONSE: Record<string, readonly string[]> = { angry: ['angry'], annoyed: ['annoyed', 'brisk'], frightened: ['startled', 'hurt', 'worried', 'scared'] };
 /** Seconds between bump lines, city-wide. */
 const LINE_GAP = 3;
@@ -26,7 +26,9 @@ export class CrowdReactions {
   private shouts: number[] = []; private lastLine = -1e9; private lastAmbient = -1e9;
   contentEnabled = true;
   ground: (x: number, z: number) => number = () => 0;
-  stats = { bumps: 0, lines: 0, gotUp: 0, litter: 0, scatters: 0, greets: 0, ambient: 0, daily: 0, reacts: 0 };
+  stats = { bumps: 0, lines: 0, gotUp: 0, litter: 0, scatters: 0, greets: 0, ambient: 0, daily: 0, reacts: 0, screams: 0, gasps: 0, indoors: 0 };
+  /** true a woman, false a man, null: not known (AudioSystem.womanOf). */
+  womanOf: (id: number) => boolean | null = () => null;
 
   constructor(private env: Env, private steps: () => Footsteps | null, private bark: BarkFn, private baseUrl: string) {}
 
@@ -35,6 +37,7 @@ export class CrowdReactions {
     if (this.sim === sim) return; this.sim = sim;
     sim.on('pedBumped', (e) => this.bumped(e));
     // Pedestrians who remember the player (sim 39af2cb, memory.ts): a line from their own pool, by context.
+    sim.on('pedReacts', (e: { id: number; act: string; x: number; z: number }) => this.cry(e));
     sim.on('pedGreets', (e: { pool?: string; context?: string; x: number; z: number; ambient?: boolean }) => this.greet(e));
     sim.on('pedGotUp', (e) => { if (!this.near(e, 25)) return; this.stats.gotUp++; const p = this.at(e, 0.6); this.env.oneShot('foley.cloth', { category: 'footstep', at: p, gain: 0.35, priority: 3 }); this.scuffs(p, 2, 0.5); });
     sim.on('litter', (e) => { if (!this.near(e, 12)) return; this.stats.litter++; this.env.oneShot('paper.crumple', { category: 'footstep', at: this.at(e, 0.3), gain: 0.3, rate: this.env.rng.range(0.9, 1.15), priority: 2 }); });
@@ -76,9 +79,12 @@ export class CrowdReactions {
    * `pedGreets {pool, context}`: greet, greet_known, antagonize, fear, complain, player_running. Within 20 m, one line
    * every 4 s at most (shares the bump gap). A missing context falls back (greet_known -> greet, antagonize -> complain).
    */
-  private greet(e: { pool?: string; context?: string; x: number; z: number; ambient?: boolean; react?: boolean }) {
+  private greet(e: { id?: number; pool?: string; context?: string; x: number; z: number; ambient?: boolean; react?: boolean; who?: string }) {
+    if (e?.id !== undefined && e.id === this.cried) { this.cried = null; return; } // the one who just screamed says no words as well
+    // People in a room (sim decides who, how many and when; `who` staff or guest: a guest never says the desk man's line).
+    if (/^(barks\.)?indoor_fear$/.test(e?.pool ?? '') && e.context) { if (!this.near(e, 25)) return; const head: Vec3 = [e.x, this.env.vm.listener.position[1], e.z]; void this.bark('indoor_fear', e.context, () => head, undefined, e.who ?? 'guest').then((ok) => { if (ok) this.stats.indoors++; }); return; }
     // A shot, a blow, a car on the sidewalk, someone down (sim/react.ts): up to three voices at once, then room for the next lot; heard farther
-    // than talk. Wordless screams (`pedReacts`) wait until the game says who is a man and who is a woman: a wrong voice is worse than none.
+    // than talk.
     if (e?.react && e.pool && e.context) {
       const t = this.env.ctx.currentTime; this.shouts = this.shouts.filter((x) => t - x < 3); if (!this.near(e, 45) || this.shouts.length >= 3) return;
       const wait = this.shouts.length * this.env.rng.range(0.15, 0.45), pool = e.pool.replace(/^barks\./, ''), ctx = e.context, head: Vec3 = [e.x, this.ground(e.x, e.z) + 1.6, e.z]; this.shouts.push(t); this.lastLine = t;
@@ -99,6 +105,15 @@ export class CrowdReactions {
       const ok = (await this.bark(pool, e.context!, () => head)) || (FALLBACK[e.context!] ? await this.bark(pool, FALLBACK[e.context!], () => head) : false);
       if (ok) { this.stats.greets++; if (e.ambient) this.stats.ambient++; }
     })();
+  }
+
+  private cries: number[] = []; private cried: number | null = null;
+  /** `pedReacts` scream or gasp: no words. One scream in three seconds, 60 m; gasps only close by. sim's words for the same person follow in the same call (greet): not both. */
+  private cry(e: { id: number; act: string; x: number; z: number }) {
+    this.cried = null; const loud = e?.act === 'scream'; if ((!loud && e?.act !== 'gasp') || !this.near(e, loud ? 60 : 12)) return;
+    const t = this.env.ctx.currentTime; this.cries = this.cries.filter((x) => t - x < 3); if (this.cries.length >= (loud ? 1 : 2)) return; const w = this.womanOf(e.id); if (w === null) return;
+    const v = this.env.oneShot(`voice.${e.act}.${w ? 'woman' : 'man'}`, { category: 'voice', at: [e.x, this.ground(e.x, e.z) + 1.6, e.z], gain: loud ? 0.8 : 0.35, rate: 0.94 + ((e.id * 7919) % 13) / 100, delay: this.env.rng.range(0.12, 0.35), priority: 6 }); if (!v) return;
+    this.cries.push(t); this.cried = e.id; if (loud) this.stats.screams++; else this.stats.gasps++;
   }
 
   /** A few quick scuffing steps around p (a stumble or getting up). */

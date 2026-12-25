@@ -897,3 +897,8 @@ Chase and evade objectives now carry `traversal`: an ordered list of beats `{mov
   - `trigger.enc_coop_thief`: a pigeon thief on the W 29th–38th roofs in the late afternoon.
 
   New markers: tv.penn_ind_platform_crowd, tv.penn_ind_bench, tv.penn_ind_turnstiles, tv.w29_coop, tv.w29_gap, tv.w29_watertank, tv.w29_tank_drop. tv.penn_8th_stairs is reused.
+## From audio: 35. The card, the screams, the quiet after violence (25 Dec)
+
+- **Loading:** `audio.card(true)` when New Game's black card comes up, `audio.card(false)` at the first picture or a skip. May be called before `load()` has finished. 95 s of street or more are on the audio clock at any time, so one frame may take that long.
+- **Engine, once crowd-74 (49184011 or later) is in:** `audio.womanOf = (id) => crowd.isWoman(id)`. Until then nobody screams and the pay phone is answered by a man.
+- Nothing to wire: two minutes without small talk within 30 m of a shot or a blow (gameplay's `shot` and `hit`), no jokes on the police radio for five minutes, the two radio echoes, sim's `scene` cues for the pay phone, `barks.indoor_fear` with sim's `who`, two raps on the bar before `dlg.m07_yes/l1b`.

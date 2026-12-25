@@ -23,7 +23,7 @@ import ffmpegPath from 'ffmpeg-static';
 import EspeakModule from '@echogarden/espeak-ng-emscripten';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { voiceKey, castVoice, roleSpeaker, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
+import { voiceKey, castVoice, fearSpeaker, roleSpeaker, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
 import { measure, truePeak } from './loudness';
 import { dispatchVocab, templateFragments } from '../../src/audio/dialogue/dispatchText';
 
@@ -124,10 +124,12 @@ const LEAD_MARK: Record<string, string> = { Teddy: 'char.teddy_arce', Delphine: 
 /** What is actually said: a stage direction in front ("(Payphone) No good.") is for the player's ear or the reader, never spoken. */
 const spoken = (t: string) => t.replace(/^\s*\([^)]*\)\s*/, '');
 /** Silence written into a line where the scene turns on it (narrative/voice_notes.json), seconds before and after. */
-const BEATS: Record<string, [number, number]> = { 'dlg.m32_prow/l2c': [1, 0], 'dlg.m07_revolver/l5': [0, 1] };
+const BEATS: Record<string, [number, number]> = { 'dlg.m32_prow/l2c': [1, 0], 'dlg.m07_revolver/l5': [0, 1], 'dlg.m07_yes/l1b': [0.85, 0] /* the bartender's two raps (dialogue.ts RAPS) */ };
 const beatOf = (j: Job) => j.refs.map((r) => BEATS[r]).find(Boolean);
 for (const r of ['waitress', 'beautician']) cast.set(`npc.occupant.${r}`, { pron: 'she' });
 for (const r of ['counterman', 'salesman', 'rack_man', 'doorman', 'priest', 'boxer', 'trainer']) cast.set(`npc.occupant.${r}`, { pron: 'he' });
+// barks.indoor_fear: "I told my wife", "hon" from a waitress, the desk man of a small hotel, whoever owns the shop.
+for (const [r, pron] of [['lobby_staff', 'he'], ['lobby_guest', 'she'], ['bar_staff', 'he'], ['bar_guest', 'he'], ['diner_staff', 'she'], ['diner_guest', 'he'], ['shop_staff', 'he'], ['shop_guest', 'she'], ['ward_staff', 'she'], ['ward_guest', 'he'], ['station_staff', 'he'], ['station_guest', 'she']] as const) cast.set(`npc.indoors.${r}`, { pron });
 const TWO_VOICE = new Set(['road_rage', 'fender_bender']);
 const add = (speaker: string, emotion: string | undefined, text: string, ref: string, sex?: 'man' | 'woman', role?: 'a' | 'b') => {
   if (!text?.trim()) return; const em = emotion ?? 'neutral'; const key = voiceKey(speaker, em, text);
@@ -160,7 +162,7 @@ for (const f of readdirSync(join(CONTENT, 'barks')).filter((x) => x.endsWith('.j
   const poolSpk = typeof d.speaker === 'string' && d.speaker ? d.speaker : `npc.${pool}`;
   // The shop pool is spoken by whoever sim put there: context "<role>.<event>", speaker npc.occupant.<role>. A line a lead
   // says in a shared pool is marked "(Teddy)": his voice, and the mark isn't spoken. (dialogue.ts barkFrom does the same.)
-  for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(LEAD_MARK[/^\((\w+)\)/.exec(l.text ?? '')?.[1] ?? ''] ?? (pool === 'shops' || pool === 'daily_change' ? roleSpeaker(String(l.context)) : poolSpk), l.emotion, l.text, `barks.${pool}:${l.context}`, l.voice === 'man' || l.voice === 'woman' ? l.voice : undefined);
+  for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(LEAD_MARK[/^\((\w+)\)/.exec(l.text ?? '')?.[1] ?? ''] ?? (pool === 'shops' || pool === 'daily_change' ? roleSpeaker(String(l.context)) : pool === 'indoor_fear' ? fearSpeaker(String(l.context), l.who) : poolSpk), l.emotion, l.text, `barks.${pool}:${l.context}`, l.voice === 'man' || l.voice === 'woman' ? l.voice : undefined);
   // Pools where two people trade lines (an argument between drivers) also get a second voice, `npc.<pool>.b`.
   if (TWO_VOICE.has(pool)) for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}.b`, l.emotion, l.text, `barks.${pool}:${l.context}`);
 }
@@ -225,6 +227,8 @@ if (existsSync(join(CONTENT, 'side'))) for (const f of readdirSync(join(CONTENT,
     }
   }
 }
+// The one line of a small wonder (whoever answers the pay phone: a man or a woman, the game knows which).
+if (existsSync(join(CONTENT, 'wonders.json'))) for (const w of JSON.parse(readFileSync(join(CONTENT, 'wonders.json'), 'utf8')).wonders ?? []) if (w.id === 'wonder.pay_phone') for (const l of w.lines ?? []) for (const [s, pron] of [['man', 'he'], ['woman', 'she']] as const) { cast.set(`npc.phone_${s}`, { pron }); add(`npc.phone_${s}`, 'flat', l, `wonders.${w.id}`); }
 // Police dispatch fragments (src/audio/dialogue/dispatchText.ts): Central in two registers, the radio cars in one.
 {
   const streets = existsSync('public/data/streets.json') ? [...new Set((JSON.parse(readFileSync('public/data/streets.json', 'utf8')) as { n: string }[]).map((x) => x.n))] : [];

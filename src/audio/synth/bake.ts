@@ -22,6 +22,29 @@ function breath(s: number, sr: number, out: boolean) {
   for (let i = 0; i < d * sr; i++) { const u = i / (d * sr), e = out ? Math.min(1, u * 9) * (1 - u) ** 1.3 : Math.sin(Math.PI * Math.pow(u, 0.75)) ** 1.2, n = r.bi(); o[i] = hp.hp(a.run(n) + b.run(n) * 0.6 + n * 0.05) * e; }
   return fadeOut(normalize(o, 0.6), sr);
 }
+/** A startled breath in, sharp, stopped short. */
+function gasp(s: number, sr: number, k: number) {
+  const r = new Rng(s), o = len(0.45, sr), d = r.range(0.2, 0.3), a = new Biquad().set('bp', 900 * k, 2, sr), b = new Biquad().set('bp', 1900 * k, 2.5, sr), c = new Biquad().set('bp', 3300 * k, 2, sr), f = 330 * k * r.range(0.9, 1.1); let ph = 0;
+  for (let i = 0; i < d * sr; i++) { const u = i / (d * sr), e = Math.min(1, u * 5) * Math.min(1, (1 - u) * 14), n = r.bi(); ph += f * (1 + 0.5 * u) / sr; o[i] = e * (a.run(n) + 0.8 * b.run(n) + 0.4 * c.run(n) + 0.1 * Math.sin(TAU * ph) * (1 - u)); }
+  return fadeOut(normalize(o, 0.6), sr);
+}
+/**
+ * A scream: harmonics of a voice that jumps up, holds and breaks, through an open mouth's resonances. What makes the ear take it for one is roughness: the
+ * loudness flutters 40 to 90 times a second (Arnal et al. 2015, human screams), and the pitch is never steady.
+ */
+function scream(s: number, sr: number, f0: number, F: number[]) {
+  const r = new Rng(s), dur = r.range(0.75, 1.05), o = len(1.3, sr), peak = f0 * r.range(0.9, 1.15), rough = r.range(45, 85), brk = r.range(0.62, 0.8), N = Math.floor(7500 / (peak * 1.1)), k = r.range(0.95, 1.06);
+  const h = (f: number) => { let g = 0; for (let j = 0; j < F.length; j++) { const b = 0.16 * F[j] * k, x = (f - F[j] * k) / b; g += [1, 0.8, 0.5, 0.3][j] / (1 + x * x); } return g; };
+  const lp = new OnePole(18, sr), am = new OnePole(rough, sr), bp = new Biquad().set('bp', F[1] * k * 1.4, 0.9, sr); let ph = 0, amps: number[] = [], f = 0;
+  for (let i = 0; i < dur * sr; i++) {
+    const t = i / sr, u = t / dur, up = 1 - Math.exp(-t / 0.05), fall = u > brk ? 1 - 0.45 * ((u - brk) / (1 - brk)) ** 1.5 : 1, j = lp.lp(r.bi()) * 1.6;
+    f = peak * (0.62 + 0.38 * up) * fall * (1 + 0.05 * Math.sin(TAU * 5.3 * t) * u + j * 0.12); ph += f / sr; if (i % 64 === 0) amps = Array.from({ length: N }, (_, n) => h(f * (n + 1)) / Math.pow(n + 1, 0.35));
+    let v = 0; for (let n = 0; n < N; n++) if (f * (n + 1) < sr * 0.45) v += amps[n] * Math.sin(TAU * ph * (n + 1) + n * n * 0.7);
+    if (u > brk) v += 0.5 * amps[0] * Math.sin(Math.PI * ph) * (u - brk) * 3; // the voice breaks: half the pitch comes through
+    const m = 1 - 0.45 * (0.5 + 0.5 * Math.sin(TAU * rough * t + 3 * am.lp(r.bi()))); o[i] = (v * m + bp.run(r.bi()) * 0.35) * Math.min(1, t / 0.03) * Math.min(1, (1 - u) * 7) * (0.85 + 0.15 * up);
+  }
+  return fadeOut(normalize(o, 0.8), sr);
+}
 /** Sum of decaying modes excited by a short noise/impulse burst. */
 function modal(out: Float32Array, sr: number, r: Rng, at: number, modes: [number, number, number][], strike = 0.002) {
   const ms = modes.map(([f, dec, a]) => { const m = new Mode(); m.start(f * (1 + r.bi() * 0.01), dec, a, sr); return m; });
@@ -216,6 +239,10 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     const r = new Rng(s), o = len(4, sr), b = new Brown(r), bp = new Biquad().set('bp', 420, 0.7, sr), hi = new Biquad().set('bp', 2100, 0.8, sr); let g = 0, tick = 0;
     for (let i = 0; i < o.length; i++) { if (--tick <= 0) { tick = Math.round(sr * r.range(0.004, 0.03)); g = r.range(0.3, 1); } g *= 0.9994; const n = r.bi(); o[i] = bp.run(b.next() * 2 + n * 0.25) * 1.6 + hi.run(n * g) * 0.35 * (1 + 0.6 * Math.sin(2 * Math.PI * 7.3 * i / sr)); }
     return normalize(o, 0.6); } },
+  'voice.scream.woman': { variants: 3, dur: 1.3, bake: (s, sr) => scream(s, sr, 1050, [950, 1550, 2900, 4100]) },
+  'voice.scream.man': { variants: 3, dur: 1.1, bake: (s, sr) => scream(s, sr, 480, [780, 1300, 2600, 3500]) },
+  'voice.gasp.woman': { variants: 3, dur: 0.45, bake: (s, sr) => gasp(s, sr, 1.15) },
+  'voice.gasp.man': { variants: 3, dur: 0.45, bake: (s, sr) => gasp(s, sr, 0.95) },
   /** A clothes rack over a joint: a caster's knock, the pipe frame, wire hangers shivering along the rail. */
   'trade.rack': { gain: 1.5, variants: 5, dur: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.6, sr); modal(o, sr, r, 0, [[r.range(240, 340), 0.03, 0.6], [r.range(900, 1300), 0.02, 0.35]], 0.002); for (let k = 0, t = 0.015; k < 9; k++) { t += r.range(0.008, 0.045); modal(o, sr, r, t, [[r.range(2600, 4200), 0.03, 0.09 * (1 - k / 11)], [r.range(5200, 7400), 0.02, 0.05 * (1 - k / 11)]], 0.0004); } return fadeOut(normalize(o, 0.6), sr); } },
   /** A hand truck over a joint: the wheel drops, the steel plate and the load answer. */
@@ -323,6 +350,8 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   /** Bullet hits by material. */
   'impact.brick': { variants: 3, dur: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.6, sr); body(o, sr, r, 0, 0.8); const lp = new OnePole(3500, sr); for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] += lp.lp(r.bi()) * 0.35 * Math.exp(-t / 0.05); } for (let k = 0; k < 18; k++) modal(o, sr, r, r.range(0.03, 0.5), [[r.range(1800, 5000), 0.004, r.range(0.02, 0.08)]], 0.0003); return fadeOut(normalize(o, 0.7), sr); } },
   'impact.metal': { variants: 3, dur: 0.8, bake: (s, sr) => { const r = new Rng(s), o = len(0.8, sr); const f = r.range(380, 700); modal(o, sr, r, 0, [[f, 0.3, 0.6], [f * 2.76, 0.18, 0.4], [f * 5.4, 0.08, 0.25], [r.range(3500, 4500), 0.03, 0.3]], 0.0008); return fadeOut(normalize(o, 0.7), sr); } },
+  /** One knuckle on a mahogany bar: a short dull knock, no ring. */
+  'knuckle.wood': { variants: 3, dur: 0.18, bake: (s, sr) => { const r = new Rng(s), o = len(0.18, sr), f = r.range(210, 250); modal(o, sr, r, 0, [[f, 0.022, 0.9], [f * 2.3, 0.012, 0.45], [f * 4.9, 0.005, 0.2]], 0.0012); return fadeOut(normalize(o, 0.6), sr); } },
   'impact.wood': { variants: 3, dur: 0.4, bake: (s, sr) => { const r = new Rng(s), o = len(0.4, sr); modal(o, sr, r, 0, [[r.range(180, 260), 0.04, 0.8], [r.range(600, 800), 0.025, 0.5], [r.range(1500, 2000), 0.012, 0.3]], 0.0015); for (let k = 0; k < 6; k++) modal(o, sr, r, r.range(0.01, 0.2), [[r.range(2000, 4000), 0.004, 0.05]], 0.0003); return fadeOut(normalize(o, 0.7), sr); } },
   'impact.dirt': { variants: 2, dur: 0.35, bake: (s, sr) => { const r = new Rng(s), o = len(0.35, sr); body(o, sr, r, 0, 0.6); const lp = new OnePole(1800, sr); for (let i = 0; i < o.length; i++) o[i] += lp.lp(r.bi()) * 0.3 * Math.exp(-i / sr / 0.08); return fadeOut(normalize(o, 0.6), sr); } },
   // ---------------------------------------------------------------- vehicles+
@@ -694,6 +723,8 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   /** Money: a few coins and a bill. */
   'ui.coins': { dur: 0.8, gain: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.8, sr); for (let k = 0; k < 4; k++) modal(o, sr, r, k * r.range(0.05, 0.11), [[r.range(3800, 5200), 0.12, 0.4], [r.range(7000, 9000), 0.06, 0.2], [r.range(2100, 2600), 0.08, 0.2]], 0.0004); return fadeOut(normalize(o, 0.6), sr); } },
   /** Bell telephone ringer: hammer between two gongs at ~20 Hz for 2 s. */
+  /** The receiver lifted off or dropped on its hook. */
+  'phone.hook': { variants: 2, dur: 0.3, bake: (s, sr) => { const r = new Rng(s), o = len(0.3, sr); modal(o, sr, r, 0, [[r.range(500, 620), 0.02, 0.6], [r.range(1700, 2100), 0.012, 0.4]], 0.001); modal(o, sr, r, r.range(0.05, 0.09), [[r.range(900, 1100), 0.015, 0.5], [2700, 0.01, 0.2]], 0.0008); return fadeOut(normalize(o, 0.5), sr); } },
   'phone.ring': { dur: 2.2, bake: (s, sr) => { const r = new Rng(s), o = len(2.2, sr); for (let k = 0; k < 40; k++) modal(o, sr, r, k / 20, [[k % 2 ? 1180 : 1050, 0.35, 0.3], [(k % 2 ? 1180 : 1050) * 2.7, 0.12, 0.1]], 0.0005); return fadeOut(normalize(o, 0.8), sr); } },
 };
 

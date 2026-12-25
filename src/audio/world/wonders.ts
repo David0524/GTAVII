@@ -57,9 +57,27 @@ export class Wonders {
     this.buttons(m); this.sew(m);
     if (this.playing.length && this.busy()) { for (const v of this.playing) v.stop(1.5); this.playing = []; }
     const now = env.ctx.currentTime; if (now - this.lastMoment < GAP || this.busy() || env.interior) return;
-    if (dry && this.d(this.at.sax) < 90 && m >= 20 * 60 && m < 20 * 60 + 40) this.sax(now); else if (dry && this.d(this.at.grinder) < 120 && m >= 10 * 60 + 50 && m < 11.5 * 60 && hasDay(env.clock.date, 7, 3) && env.clock.weekday !== 0) this.grinder(now);
+    if (dry && this.d(this.at.sax) < 90 && m >= 20 * 60 && m < 20 * 60 + 40) this.sax(now); else if (!this.scenes && dry && this.d(this.at.grinder) < 120 && m >= 10 * 60 + 50 && m < 11.5 * 60 && hasDay(env.clock.date, 7, 3) && env.clock.weekday !== 0) this.grinder(now);
   }
 
+  private scenes = false; private ringing: (() => void) | null = null; private sim: unknown = null;
+  /**
+   * sim stages narrative's small scenes (`scene` events). The bell at Herald Square and the tower are on their own clocks here, so those cues need nothing.
+   * The pay phone rings until somebody lifts it or the scene ends; who answers says narrative's one line. The grinder's bell waits for his truck (sceneReady is its owner's).
+   */
+  bindSim(sim: { on(type: string, cb: (e: any) => void): void; sceneReady?(id: string, on?: boolean): void }, say: (text: string, at: Vec3, ped: number) => void) {
+    if (this.sim === sim) return; this.sim = sim; if (!sim.sceneReady) return; this.scenes = true; sim.sceneReady('wonder.bronze_smiths');
+    sim.on('scene', (e: { id: string; phase: string; cue?: string; ped?: number; line?: string; x: number; z: number }) => {
+      const at: Vec3 = [e.x, heightAt(e.x, e.z) + 1.4, e.z], hush = () => { this.ringing?.(); this.ringing = null; }, click = (rate: number) => this.env.oneShot('phone.hook', { category: 'emitter', gain: 0.5, at, rate, priority: 5 });
+      if (e.phase === 'end') { if (e.id === 'wonder.pay_phone') hush(); return; } if (e.phase !== 'cue') return;
+      switch (e.cue) {
+        case 'ring': { hush(); const p = this.payPhone(at, 40); this.ringing = p.answered; break; }
+        case 'pickUp': hush(); click(1.1); break; case 'hangUp': click(0.9); break;
+        case 'line': if (e.line) say(e.line, [e.x, at[1] + 0.2, e.z], e.ped ?? -1); break;
+        case 'handBell': this.stats.moments.push('grinder'); if (this.want()) for (let k = 0; k < 5; k++) this.env.oneShot('wonder.handbell', { category: 'siren', gain: 2.2, rate: k % 2 ? 1.02 : 1, at, delay: k * 0.34, priority: 5, wet: 1.2 }); break;
+      }
+    });
+  }
   private hour(at: Vec3, n: number) { this.stats.bells++; for (let k = 0; k < n; k++) this.env.oneShot('wonder.bell', { category: 'siren', gain: 1.1, rate: 0.5 * this.rng.range(0.998, 1.002), at, delay: 0.05 + k * 2.6, priority: 6, occlude: false, wet: 1.4 }); }
   private sax(now: number) {
     const which = saxOn(this.env.clock.date), key = `sax ${this.env.clock.date}`; if (!which || this.done.has(key) || !hasDay(this.env.clock.date, which === 'right' ? 1 : 2, dayOf('1974-08-28')) || this.env.power(this.at.sax![0], this.at.sax![2]) === 'off') return;
@@ -87,9 +105,10 @@ export class Wonders {
     for (let k = 0; k < 8; k++) { const along = (k % 2 ? 1 : -1) * (5 + k * 5.5), side = k % 4 < 2 ? 1 : -1, w = Math.max(5, Math.min(c.width / 2 - 1, 12)), x = L[0] + c.ax * along - c.az * w * side, z = L[2] + c.az * along + c.ax * w * side; env.oneShot('wonder.fan', { category: 'emitter', gain: 0.9, rate: [1, 0.84, 1.19, 0.94, 1.33, 0.75, 1.06, 1.26][k], at: [x, heightAt(x, z) + 2.6, z], delay: 0.2 + k * 0.75 + this.rng.range(0, 0.35), priority: 5 }); }
   }
   /** Pay phone: eight rings, two seconds each and four apart (the American pattern). `answered()` stops it at once. */
+  private phoneT = -1e9; get phoneOn() { return this.env.ctx.currentTime - this.phoneT < 60; }
   payPhone(at: Vec3, rings = 8): { seconds: number; answered(): void } {
-    this.stats.phone++; let live = true; const vs: (Voice | null)[] = []; for (let k = 0; k < rings; k++) setTimeoutAudio(this.env, k * 6, () => { if (live) vs.push(this.env.oneShot('phone.ring', { category: 'emitter', gain: 0.8, at, priority: 6 })); });
+    this.stats.phone++; this.phoneT = this.env.ctx.currentTime + rings * 6 - 40; let live = true; const vs: (Voice | null)[] = []; for (let k = 0; k < rings; k++) setTimeoutAudio(this.env, k * 6, () => { if (live) vs.push(this.env.oneShot('phone.ring', { category: 'emitter', gain: 0.8, at, priority: 6 })); });
     if (!this.env.bank.groupsLoaded.has('interior')) void this.env.bank.loadGroup('interior'); return { seconds: rings * 6 - 4, answered: () => { live = false; for (const v of vs) v?.stop(0.03); } };
   }
-  dispose() { this.sewing?.stop(0.1); for (const v of this.playing) v.stop(0.1); }
+  dispose() { this.ringing?.(); this.sewing?.stop(0.1); for (const v of this.playing) v.stop(0.1); }
 }
