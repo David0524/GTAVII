@@ -1,0 +1,81 @@
+{
+ "note": "Block 1054: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/1054.json",
+ "buildings": [
+  {
+   "building": 920098,
+   "new": true,
+   "replaces": [
+    2344
+   ],
+   "lot": "1054/104",
+   "name": null,
+   "address": "459 West 44th Street",
+   "built": "1920 (city tax record, not checked)",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 19.5,
+     "ring": [
+      [
+       -1386.1,
+       -1746.6
+      ],
+      [
+       -1386.1,
+       -1742.3
+      ],
+      [
+       -1385.9,
+       -1731
+      ],
+      [
+       -1385.8,
+       -1723.5
+      ],
+      [
+       -1386.6,
+       -1723.5
+      ],
+      [
+       -1392.1,
+       -1723.4
+      ],
+      [
+       -1392.2,
+       -1731.3
+      ],
+      [
+       -1392.3,
+       -1736.2
+      ],
+      [
+       -1392.5,
+       -1746.5
+      ],
+      [
+       -1386.1,
+       -1746.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "614-626 Tenth Avenue, W 44th to W 45th: gas station",
+   "building": [
+    1416
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

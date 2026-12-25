@@ -447,5 +447,131 @@
   "verdictWhy": "The map has a building of 8.5 m here, without a front of its own yet. City outline 8.5 m.",
   "grade": null,
   "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-732-70 and 71 (no photo)",
+   "today": "1-732-70"
+  },
+  "gameId": 350,
+  "address": "444 Tenth Avenue, corner of W 35th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "about 2 (only the edge is seen)",
+  "footprint": null,
+  "use": null,
+  "front": {
+   "tenthAvenue": "A low dark building beside 442, reaching about the level of its second-floor windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 72",
+    "date": "1983-88",
+    "shows": "The low building at the left edge of the picture of 442",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Only a dark sliver is seen: what the low building was, and whether it stood in 1974",
+   "The hotel of 2014 is not what the map shows; where its 18.7 m comes from is unknown"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 18.7 m here, without a front of its own yet. The edge of the 1980s photo of 442 shows open sky and only a low dark building (about two stories) on this side.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-72",
+   "today": "1-732-72"
+  },
+  "gameId": 1879,
+  "address": "442 Tenth Avenue",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Very dark brick, four windows or more to a floor, plain flat top, fire escape in the middle bays."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 72",
+    "date": "1983-88",
+    "shows": "The whole front, in shade",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-73",
+   "today": "1-732-73"
+  },
+  "gameId": 2957,
+  "address": "440 Tenth Avenue",
+  "name": null,
+  "built": "1905 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Brown-red brick with stone lintels, four windows to a floor, dark cornice, fire escape over the middle bays; a blank white-painted south side wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: a hardware store. Tax record: altered 1984.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 73",
+    "date": "1983-88",
+    "shows": "The whole front, in shade",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.7 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
  }
 ]

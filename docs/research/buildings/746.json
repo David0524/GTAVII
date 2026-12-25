@@ -1379,5 +1379,566 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-746-58 or 59 (no photo under 59)",
+   "today": "1-746-59"
+  },
+  "gameId": 286,
+  "address": "330 West 23rd Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west23rd": "Western half of a wide dark tan brick building next to the white loft: even rows of plain windows, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 2011.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 58",
+    "date": "1983-88",
+    "shows": "The dark brick building and the white loft from across W 23rd",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The dark brick front seems to cover 328 and 330 together (the 328 record is on lot 58); the split is judged from its width"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-746-60 (no photo under this number)",
+   "today": "1-746-60"
+  },
+  "gameId": 1429,
+  "address": "334 West 23rd Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 8,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west23rd": "White loft building: round-arched windows on the second floor, six even floors of paired windows above, a pierced crown along the top, awning at the entrance; blank white side walls."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 1985.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 58",
+    "date": "1983-88",
+    "shows": "The whole front, from across the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 62",
+    "date": "1983-88",
+    "shows": "Its west edge beside 336",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 27.2 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-746-64 (no photo)",
+   "today": "1-746-64"
+  },
+  "gameId": 2584,
+  "address": "340 West 23rd Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "5 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west23rd": "White painted front with flat lintels and a cornice level with that of 338. Only its east edge is seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 63",
+    "date": "1983-88",
+    "shows": "Its edge at the right of the picture of 338",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Only a strip of the front is visible"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "not known (lot 73 has no photo)",
+   "today": "1-746-7501"
+  },
+  "gameId": 1703,
+  "address": "358 West 23rd Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west23rd": "Green-gray or dark painted brick house, dark shutters, tall arched parlor window, dark cornice, lower than 356."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 1981.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 72",
+    "date": "1983-88",
+    "shows": "At the right edge of the picture of 356",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 74",
+    "date": "1983-88",
+    "shows": "At the left of the picture of 360",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The existing record for lot 74 (360) gives dark shutters and a green-gray color, which in that picture belong to this house; worth a second look",
+   "The tax record says 3 floors"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1981"
+  }
+ },
+ {
+  "lot": {
+   "1974": "not known",
+   "today": "1-746-7502"
+  },
+  "gameId": 1447,
+  "address": "344 West 23rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "not known",
+  "footprint": null,
+  "use": null,
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "city tax record",
+    "says": "9 floors, built 1985, 74 ft front"
+   }
+  ],
+  "confidence": "E",
+  "openQuestions": [
+   "If the 1985 date is a conversion of an older building, the map's 4.7 m is far too low",
+   "Lots 65 to 67 have no 1980s photos"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 4.7 m here. Nothing shows what stood here in 1974: the tax record dates today's nine floors to 1985, and a tall building seen at the left edge of the 1980s photo of 348 is probably that one. It can be neither confirmed nor thrown out.",
+  "grade": null,
+  "visibility": 0.013,
+  "mayHaveChanged": null,
+  "builtOrAltered1974to1985": {
+   "built": "1985"
+  }
+ },
+ {
+  "lot": {
+   "1974": "not known",
+   "today": "1-746-7503"
+  },
+  "gameId": 2810,
+  "address": "249 Eighth Avenue (at W 23rd)",
+  "name": null,
+  "built": "1931 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "21 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Tall pale tower with setbacks and a decorated top, small even windows. Only its upper part is seen, behind 237-247 Eighth."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 38",
+    "date": "1983-88",
+    "shows": "Upper part of the tower at the right, from across Eighth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "That the tower in the picture is No. 249 is read from its place",
+   "Lower floors and shops not seen"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 70.4 m here, without a front of its own yet. That fits a building of about 20 floors.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "not known",
+   "today": "1-746-7504"
+  },
+  "gameId": 3976,
+  "address": "313 West 22nd Street",
+  "name": null,
+  "built": "1873 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "5 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west22nd": "Dark red brick building east of the church at 315; only a strip is seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 1985.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 28",
+    "date": "1983-88",
+    "shows": "A strip of the front at the right of the church",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Stories and front not visible; the map's 23.5 m looks tall beside the church",
+   "Lots 29 and 30 have no photo"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.5 m here, without a front of its own yet. The strip in the photo is too small to check it.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-746-55",
+   "today": "1-746-7505"
+  },
+  "gameId": 3548,
+  "address": "322-324 West 23rd Street",
+  "name": null,
+  "built": "1911 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "4 (ground floor and three levels of side windows; hard to count)",
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west23rd": "Classical stone front like a bank: ground floor with three tall openings between two doors, above it four giant flat columns with three tall dark windows between them, small windows in the outer bays, a plain attic and cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 1987, now 8 floors.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 55",
+    "date": "1983-88",
+    "shows": "The whole front from across W 23rd",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Use in 1974",
+   "Whether floors were added set back behind the front"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 29.9 m here, without a front of its own yet. The 1980s photo shows a classical stone front about as high as the four-story house with a mansard next door (about 17 m).",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-746-50",
+   "today": "1-746-7506"
+  },
+  "gameId": 3540,
+  "address": "312-320 West 23rd Street",
+  "name": null,
+  "built": "1948 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats over shops",
+  "front": {
+   "west23rd": "Long tan brick block of about 109 ft: four even floors of windows over a row of shops, parapet cut into small raised blocks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 50",
+    "date": "1983-88",
+    "shows": "The front seen at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-746-69",
+   "today": "1-746-7507"
+  },
+  "gameId": 271,
+  "address": "350 West 23rd Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked; the houses look older)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west23rd": "Row house front painted pale gray, three windows to a floor, lintels, dark cornice, darker painted ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 2007, now 8 floors, joined with its neighbor.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 69",
+    "date": "1983-88",
+    "shows": "The front with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 32.3 m here, without a front of its own yet. The 1980s photo shows five stories (about 17 m); today's eight floors date from the alteration of 2007.",
+  "grade": 2,
+  "visibility": 0.048,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-746-70",
+   "today": "1-746-7507"
+  },
+  "gameId": 271,
+  "address": "352 West 23rd Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked; the houses look older)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west23rd": "Row house front painted pale gray, three windows to a floor, lintels, dark cornice, darker painted ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 2007, now 8 floors, joined with its neighbor.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 70",
+    "date": "1983-88",
+    "shows": "The front with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 32.3 m here, without a front of its own yet. The 1980s photo shows five stories (about 17 m); today's eight floors date from the alteration of 2007.",
+  "grade": 2,
+  "visibility": 0.048,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-746-22",
+   "today": "1-746-7508"
+  },
+  "gameId": 1325,
+  "address": "327 West 22nd Street",
+  "name": null,
+  "built": "1851 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west22nd": "Plain red brick house, three windows to a floor, flat parapet without a cornice, ground floor painted stone color with a door and two windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 2015, joined with its neighbor, 5 floors.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 22",
+    "date": "1983-88",
+    "shows": "The front from across W 22nd",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-746-21",
+   "today": "1-746-7508"
+  },
+  "gameId": 1739,
+  "address": "329 West 22nd Street",
+  "name": null,
+  "built": "1851 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west22nd": "Plain red brick house, three windows to a floor, flat parapet without a cornice, ground floor painted stone color with a door and two windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 2015, joined with its neighbor, 5 floors.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00746/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 746 lot 21",
+    "date": "1983-88",
+    "shows": "The front from across W 22nd",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.8 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

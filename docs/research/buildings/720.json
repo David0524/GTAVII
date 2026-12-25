@@ -2642,5 +2642,476 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-720-1",
+   "today": "1-720-1"
+  },
+  "gameId": "1726, 2258",
+  "address": "210 Tenth Avenue, corner of W 22nd: diner (Empire Diner from 1976)",
+  "name": "Diner",
+  "built": "1929-30 by the landmark report of 1981; other sources say 1946, made by Fodero",
+  "demolished": null,
+  "heightM": 3.7,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Diner, closed or run down before 1976",
+  "front": {
+   "tenthAvenue": "Diner car of shining metal with dark bands and rounded corners, a row of windows all round, narrow door toward W 22nd. Tall blank side wall of the row house behind it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Renovated and reopened in 1976 as the Empire Diner by three new owners. The words EMPIRE DINER, EAT on a roof sign and the small Liberty figure on the corner of the later photo belong to that time or later: not for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00720/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 720 lot 1",
+    "date": "1983-88",
+    "shows": "Corner, with the later signs (year of this picture not known)",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Name and state in summer 1974: sources say it stood closed, nearly abandoned, before the sale of 1976; one says new windows had been put in",
+   "Year of the diner car: 1929-30 or 1946"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a part of 3.7 m on the corner and one of 6.8 m beside it. The diner is one story.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-720-2",
+   "today": "1-720-2"
+  },
+  "gameId": 3679,
+  "address": "491 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west22nd": "Upper floors painted white, three windows to a floor, dark flat lintels, rusticated English basement, dark bracketed cornice level with the neighbors. Parlor windows shortened, two-over-two sashes, basement smooth stucco with a square window, stoop of about seven steps between solid concrete walls. No fire escape seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00720/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 720 lot 2",
+    "date": "1983-88",
+    "shows": "The front from across the street, with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District Extension report (1981)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1088.pdf",
+    "says": "Nos. 477-491: eight Anglo-Italianate houses built alike in 1856 for Morgan Pindar, rusticated brownstone English basement with round arches, three brick floors, one continuous bracketed cornice. No. 491: brick painted white, basement smoothly stuccoed, stoop with concrete walls, seven steps"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Paint colors are those of the 1980s; the 1981 report says each house was painted differently"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-720-3",
+   "today": "1-720-3"
+  },
+  "gameId": 3374,
+  "address": "489 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west22nd": "Red brick, three windows to a floor, dark flat lintels, rusticated English basement, dark bracketed cornice level with the neighbors. Six-over-six sashes, basement smooth stucco, single door, replaced stoop rails. No fire escape seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00720/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 720 lot 3",
+    "date": "1983-88",
+    "shows": "The front from across the street, with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District Extension report (1981)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1088.pdf",
+    "says": "Nos. 477-491: eight Anglo-Italianate houses built alike in 1856 for Morgan Pindar, rusticated brownstone English basement with round arches, three brick floors, one continuous bracketed cornice. No. 489: basement resurfaced, single door, six-over-six windows, cornice survives"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Paint colors are those of the 1980s; the 1981 report says each house was painted differently"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-720-4",
+   "today": "1-720-4"
+  },
+  "gameId": 1658,
+  "address": "487 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west22nd": "White or cream painted front, three windows to a floor, dark flat lintels, rusticated English basement, dark bracketed cornice level with the neighbors. Two-over-two sashes, basement smooth stucco, concrete stoop rail and modern iron fence. No fire escape seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00720/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 720 lot 4",
+    "date": "1983-88",
+    "shows": "The front from across the street, with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District Extension report (1981)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1088.pdf",
+    "says": "Nos. 477-491: eight Anglo-Italianate houses built alike in 1856 for Morgan Pindar, rusticated brownstone English basement with round arches, three brick floors, one continuous bracketed cornice. No. 487: cornice in place, parlor windows shortened, two-over-two, basement smooth stucco, concrete stoop rail"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Paint colors are those of the 1980s; the 1981 report says each house was painted differently"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.8 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-720-5",
+   "today": "1-720-5"
+  },
+  "gameId": 3332,
+  "address": "485 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west22nd": "Red brick, three windows to a floor, dark flat lintels, rusticated English basement, dark bracketed cornice level with the neighbors. Two-over-two sashes, pressed metal lintels, original iron stoop rails, later area fence. No fire escape seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00720/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 720 lot 5",
+    "date": "1983-88",
+    "shows": "The front from across the street, with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District Extension report (1981)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1088.pdf",
+    "says": "Nos. 477-491: eight Anglo-Italianate houses built alike in 1856 for Morgan Pindar, rusticated brownstone English basement with round arches, three brick floors, one continuous bracketed cornice. No. 485: upper floors almost intact, basement rustication filled, original stoop railings"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Paint colors are those of the 1980s; the 1981 report says each house was painted differently"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.7 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-720-6",
+   "today": "1-720-6"
+  },
+  "gameId": 3533,
+  "address": "483 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west22nd": "Upper floors painted white over a gray basement, three windows to a floor, dark flat lintels, rusticated English basement, dark bracketed cornice level with the neighbors. Six-over-six sashes, pressed metal lintels, arched basement door and windows, stoop. No fire escape seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00720/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 720 lot 6",
+    "date": "1983-88",
+    "shows": "The front from across the street, with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District Extension report (1981)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1088.pdf",
+    "says": "Nos. 477-491: eight Anglo-Italianate houses built alike in 1856 for Morgan Pindar, rusticated brownstone English basement with round arches, three brick floors, one continuous bracketed cornice. No. 483: rusticated brownstone basement original, six-over-six, heavy cornice intact"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Paint colors are those of the 1980s; the 1981 report says each house was painted differently"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-720-79",
+   "today": "1-720-79"
+  },
+  "gameId": 589,
+  "address": "464 West 23rd Street",
+  "name": null,
+  "built": "1857 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west23rd": "White or cream painted front, three windows to a floor with segmental-arched heads, lintels shaved flat, sills with brackets, Italianate bracketed cornice. Basement smooth, its windows square; stoop removed, the old doorway made into a round-arched window."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00720/0079.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 720 lot 79",
+    "date": "1983-88",
+    "shows": "Seen across W 23rd with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District Extension report (1981)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1088.pdf",
+    "says": "No. 464: smooth basement, stoop removed, entrance turned into a round-arched window, lintels shaved, cornice in good condition"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record gives an alteration in 1978; the 1981 report already shows the state described",
+   "Which house in the small photo is No. 464 rests on the order of the row"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1978"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-720-80",
+   "today": "1-720-80"
+  },
+  "gameId": 3583,
+  "address": "466 West 23rd Street",
+  "name": null,
+  "built": "1857 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west23rd": "Gray-brown stucco scored like brownstone blocks, all window trim gone, three identical windows to a floor with six-over-six sashes, air conditioners, cornice with its western brackets missing. No stoop; entrance through the basement."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00720/0080.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 720 lot 80",
+    "date": "1983-88",
+    "shows": "Seen across W 23rd with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District Extension report (1981)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1088.pdf",
+    "says": "No. 466 almost totally altered: stucco front, no stoop, no window surrounds, only the cornice original"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.6 m here, without a front of its own yet. Somewhat tall for this house but within reason.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "not known (lot 81 has no photo; the house was run with 470 as one hotel)",
+   "today": "1-720-7502"
+  },
+  "gameId": 3849,
+  "address": "468 West 23rd Street",
+  "name": null,
+  "built": "1857 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "4 and a raised basement (from the row; not counted on this house)",
+  "footprint": null,
+  "use": "Transient hotel with a pub (1981 report)",
+  "front": {
+   "west23rd": "Brownstone front with many stucco patches, all detail removed from the window openings, original bracketed cornice; stoop gone. Ground floor: a pub with a mock half-timber front. A long fire escape on every floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District Extension report (1981)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1088.pdf",
+    "says": "No. 468 keeps its brownstone front and cornice, lost its stoop, has a pub front at the ground and a fire escape shared with 470"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No 1980s photo identified for this house; the lot 80 photo shows at its right edge a brownstone with a high stoop that does not fit the 1981 description",
+   "Name and state of the pub in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.7 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-720-82",
+   "today": "1-720-82"
+  },
+  "gameId": 915,
+  "address": "470 West 23rd Street, corner of Tenth Avenue",
+  "name": null,
+  "built": "1857 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "5 (the corner house); a rear part on Tenth Avenue shows 6",
+  "footprint": null,
+  "use": "Flats or hotel over a restaurant",
+  "front": {
+   "tenthAvenue": "Long side: brick painted very dark, sash windows in even rows, fire escapes, a taller rear part with smaller paired windows.",
+   "west23rd": "Former brownstone house with its detail removed; no cornice (1981 report: a high blank parapet), stoop gone.",
+   "base": "Glass sidewalk cafe with a white fascia along Tenth Avenue."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1978-79: front stuccoed and painted dark brown, boarded ground floor and sidewalk cafe (1981 report).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00720/0082.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 720 lot 82",
+    "date": "1983-88",
+    "shows": "Tenth Avenue side and part of the W 23rd side",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District Extension report (1981)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1088.pdf",
+    "says": "No. 470 renovated 1978-79: stuccoed and painted dark brown, ground floor boarded, sidewalk cafe added; detail had already been removed; converted to flats (Adelphi Hotel) after 1885"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Color of the walls in 1974: the dark paint is from 1978-79",
+   "Ground floor use in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

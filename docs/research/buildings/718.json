@@ -93,5 +93,224 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-718-1 (seminary lot)",
+   "today": "1-718-97"
+  },
+  "gameId": 3974,
+  "address": "421 West 20th Street",
+  "name": null,
+  "built": "1890s: put up after the East Building was razed in 1892 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "4 (city tax record; no photo, not counted)",
+  "footprint": null,
+  "use": "Faculty houses of the General Theological Seminary",
+  "front": {
+   "west20th": "One of the seminary's three professors' houses (landmark report). No photo seen, so wall, bays, stoop and roof are not described."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "The East Building was razed in 1892 to make way for the three professors' houses close to 20th Street"
+   },
+   {
+    "source": "Brodsky rental page for Chelsea Square Townhouses (commercial)",
+    "link": "https://www.brodsky.com/rentals/chelsea/chelsea-square-townhouses",
+    "says": "417, 419 and 421 West 20th Street, former faculty housing in Collegiate Gothic style (seen only as a search summary)"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No 1980s or dated photo of the front was found (80s.nyc has nothing under lots 97 to 99)",
+   "Which of the three tax lots is which house front is taken from today's addresses"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.8 m here, without a front of its own yet. No photo was found, so its stories and front cannot be checked.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-718-1 (seminary lot)",
+   "today": "1-718-98"
+  },
+  "gameId": 4026,
+  "address": "419 West 20th Street",
+  "name": null,
+  "built": "1890s: put up after the East Building was razed in 1892 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "4 (city tax record; no photo, not counted)",
+  "footprint": null,
+  "use": "Faculty houses of the General Theological Seminary",
+  "front": {
+   "west20th": "One of the seminary's three professors' houses (landmark report). No photo seen, so wall, bays, stoop and roof are not described."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "The East Building was razed in 1892 to make way for the three professors' houses close to 20th Street"
+   },
+   {
+    "source": "Brodsky rental page for Chelsea Square Townhouses (commercial)",
+    "link": "https://www.brodsky.com/rentals/chelsea/chelsea-square-townhouses",
+    "says": "417, 419 and 421 West 20th Street, former faculty housing in Collegiate Gothic style (seen only as a search summary)"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No 1980s or dated photo of the front was found (80s.nyc has nothing under lots 97 to 99)",
+   "Which of the three tax lots is which house front is taken from today's addresses"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.6 m here, without a front of its own yet. No photo was found, so its stories and front cannot be checked.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-718-1 (seminary lot)",
+   "today": "1-718-99"
+  },
+  "gameId": 197,
+  "address": "417 West 20th Street",
+  "name": null,
+  "built": "1890s: put up after the East Building was razed in 1892 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "4 (city tax record; no photo, not counted)",
+  "footprint": null,
+  "use": "Faculty houses of the General Theological Seminary",
+  "front": {
+   "west20th": "One of the seminary's three professors' houses (landmark report). No photo seen, so wall, bays, stoop and roof are not described."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "The East Building was razed in 1892 to make way for the three professors' houses close to 20th Street"
+   },
+   {
+    "source": "Brodsky rental page for Chelsea Square Townhouses (commercial)",
+    "link": "https://www.brodsky.com/rentals/chelsea/chelsea-square-townhouses",
+    "says": "417, 419 and 421 West 20th Street, former faculty housing in Collegiate Gothic style (seen only as a search summary)"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No 1980s or dated photo of the front was found (80s.nyc has nothing under lots 97 to 99)",
+   "Which of the three tax lots is which house front is taken from today's addresses"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. No photo was found, so its stories and front cannot be checked.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-718-1 (seminary lot)",
+   "today": "1-718-7502"
+  },
+  "gameId": 1712,
+  "address": "180 Tenth Avenue: west end of the General Theological Seminary",
+  "name": null,
+  "built": "1895 to 1900 (landmark report and Wikipedia)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "not counted (no photo)",
+  "footprint": null,
+  "use": "Seminary dormitories, refectory and gymnasium",
+  "front": {
+   "all": "Seminary ranges closing the west end of the quadrangle: brick with brownstone trim and slate roofs, Gothic (1970 report). Hoffman Hall (1899-1900) stands at the northwest corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Eigenbrodt Hall and the faculty apartments building of 1895 close the west end; Hoffman Hall of 1899-1900 fills the northwest corner; hard brick with brownstone trim and slate"
+   },
+   {
+    "source": "Wikipedia, The High Line Hotel",
+    "link": "https://en.wikipedia.org/wiki/The_High_Line_Hotel",
+    "says": "Built 1895 as a seminary dormitory, Hoffman Hall finished 1899 (seen only as a search summary)"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Which of the halls fall inside today's lot 7502 is not proven",
+   "No photo of the Tenth Avenue front was found"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.8 m here, without a front of its own yet. No photo was found to check stories or front.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-718-1 (seminary lot)",
+   "today": "1-718-7503"
+  },
+  "gameId": 1357,
+  "address": "445 West 20th Street: seminary building (probably the West Building)",
+  "name": null,
+  "built": "1834-1836 if it is the West Building",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "not counted (no photo)",
+  "footprint": null,
+  "use": "Seminary academic building",
+  "front": {
+   "west20th": "If this is the West Building: a stone Gothic Revival block with pointed window heads, its wooden roof trimmings gone (1970 report)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "West Building of 1834-36, stone, early Gothic Revival, still standing, altered by C. C. Haight in 1872"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "That lot 7503 is the West Building is inferred from its place and size; no source gives it this address"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.8 m here, without a front of its own yet. No photo was found to check stories or front.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
  }
 ]

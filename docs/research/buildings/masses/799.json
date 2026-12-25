@@ -1,0 +1,26 @@
+{
+ "note": "Block 799: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/799.json",
+ "buildings": [],
+ "open": [
+  {
+   "address": "229-233 Seventh Avenue",
+   "building": [
+    1233
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "118 West 24th Street",
+   "building": [
+    1626
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 1626,
+   "address": "108-110 West 24th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

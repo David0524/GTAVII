@@ -1,0 +1,205 @@
+{
+ "note": "Block 772: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/772.json",
+ "buildings": [
+  {
+   "building": 920102,
+   "new": true,
+   "replaces": [
+    4094
+   ],
+   "lot": "772/72",
+   "name": null,
+   "address": "250-252 West 23rd Street",
+   "built": 1948,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.0,
+     "ring": [
+      [
+       -777.7,
+       -15.7
+      ],
+      [
+       -777.6,
+       6.7
+      ],
+      [
+       -788.7,
+       6.7
+      ],
+      [
+       -788.7,
+       11.1
+      ],
+      [
+       -792.7,
+       11.1
+      ],
+      [
+       -792.7,
+       8.4
+      ],
+      [
+       -792.8,
+       -15.7
+      ],
+      [
+       -777.7,
+       -15.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920103,
+   "new": true,
+   "replaces": [
+    4110
+   ],
+   "lot": "772/74",
+   "name": null,
+   "address": "254 West 23rd Street",
+   "built": 1920,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14.3,
+     "ring": [
+      [
+       -792.8,
+       -15.7
+      ],
+      [
+       -792.7,
+       8.4
+      ],
+      [
+       -800.8,
+       8.5
+      ],
+      [
+       -800.9,
+       -15.7
+      ],
+      [
+       -792.8,
+       -15.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920104,
+   "new": true,
+   "replaces": [
+    4108
+   ],
+   "lot": "772/75",
+   "name": null,
+   "address": "256-262 West 23rd Street",
+   "built": 1900,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 29.3,
+     "ring": [
+      [
+       -800.9,
+       -15.7
+      ],
+      [
+       -800.8,
+       8.5
+      ],
+      [
+       -800.8,
+       14.4
+      ],
+      [
+       -793,
+       14.4
+      ],
+      [
+       -793,
+       25.7
+      ],
+      [
+       -792.9,
+       36.8
+      ],
+      [
+       -792.9,
+       44.2
+      ],
+      [
+       -822.9,
+       44.2
+      ],
+      [
+       -822.9,
+       24
+      ],
+      [
+       -823,
+       14.4
+      ],
+      [
+       -823,
+       13.9
+      ],
+      [
+       -834.2,
+       13.9
+      ],
+      [
+       -834.2,
+       1
+      ],
+      [
+       -829.1,
+       1
+      ],
+      [
+       -829.1,
+       -15.7
+      ],
+      [
+       -812.9,
+       -15.7
+      ],
+      [
+       -800.9,
+       -15.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": []
+}

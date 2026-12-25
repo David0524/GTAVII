@@ -1,0 +1,1126 @@
+[
+ {
+  "lot": {
+   "1974": "1-773-8",
+   "today": "1-773-8"
+  },
+  "gameId": 3865,
+  "address": "271 West 23rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": "city footprint data",
+  "storeys": 4,
+  "footprint": null,
+  "use": "House over a shop",
+  "front": {
+   "material": "Gray-painted brick",
+   "layout": "Four storeys, three bays of plain sash, a dark metal cornice; same height as its neighbors to the east"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 8",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has an invented five-storey tenement; the photograph shows one of a row of four-storey houses.",
+  "grade": 1,
+  "visibility": 0.011,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-9",
+   "today": "1-773-9"
+  },
+  "gameId": 76,
+  "address": "267-269 West 23rd Street",
+  "name": null,
+  "built": 1910,
+  "demolished": null,
+  "heightM": 9.0,
+  "heightSource": "city footprint data",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Two houses over shops",
+  "front": {
+   "material": "Tan-painted brick",
+   "layout": "Four storeys, six bays of plain sash in one flat front, metal cornice, two shops with a house door between"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 9",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height in 1974: about 14 m by the storeys",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a low shop of two storeys; the 9 m of today's survey is after a later rebuilding.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-11",
+   "today": "1-773-11"
+  },
+  "gameId": 2756,
+  "address": "265 West 23rd Street",
+  "name": null,
+  "built": 1901,
+  "demolished": null,
+  "heightM": 7.7,
+  "heightSource": "city footprint data",
+  "storeys": 4,
+  "footprint": null,
+  "use": "House over a shop",
+  "front": {
+   "material": "Brick with the paint coming off in patches, black iron on storey 2",
+   "layout": "Four storeys, three bays, a square showroom window on storey 2, metal cornice"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 11",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height in 1974: about 14 m by the storeys",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has two storeys; the 7.7 m survey is of today.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-12",
+   "today": "1-773-12"
+  },
+  "gameId": 791,
+  "address": "255-263 West 23rd Street",
+  "name": null,
+  "built": 1940,
+  "demolished": null,
+  "heightM": 19.8,
+  "heightSource": "city footprint data",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "material": "Tan brick",
+   "layout": "Two long houses of six storeys with a court between: flat front, pairs of windows, fire escapes on every second bay, stepped parapet, a little zigzag brickwork"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 12",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Storeys right; material and fire escapes to correct.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  },
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-22",
+   "today": "1-773-22"
+  },
+  "gameId": 86,
+  "address": "243 West 23rd Street",
+  "name": null,
+  "built": 1898,
+  "demolished": null,
+  "heightM": 26.8,
+  "heightSource": "city footprint data",
+  "storeys": 8,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "material": "Dark brown brick",
+   "layout": "Tall narrow front, fire escape at the west, cornice"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 22",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "In deep shade in the photograph",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height right.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  },
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-773-24",
+   "today": "1-773-24"
+  },
+  "gameId": 1914,
+  "address": "235-239 West 23rd Street",
+  "name": null,
+  "built": 1906,
+  "demolished": null,
+  "heightM": 33.3,
+  "heightSource": "city footprint data",
+  "storeys": 8,
+  "footprint": null,
+  "use": "Domestic Relations Court on the insurance map of 1999 (reprinted in LP-2060); use in 1974 not proven",
+  "front": {
+   "material": "Gray stone and brick, a pale flat panel of the 1950s or 60s over the lowest two storeys",
+   "layout": "Eight storeys, seven bays of single windows, a band at every storey, bracketed cornice"
+  },
+  "sides": "East wall painted white at the top.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 24",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was the panelled base there in 1974?",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height right; the modern panelled base is missing.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-27",
+   "today": "1-773-27"
+  },
+  "gameId": 1732,
+  "address": "215-233 West 23rd Street",
+  "name": null,
+  "built": 1930,
+  "demolished": null,
+  "heightM": 22.2,
+  "heightSource": "city footprint data",
+  "storeys": 7,
+  "footprint": null,
+  "use": "Apartments with inner courts",
+  "front": {
+   "material": "Dark in the photograph: brown brick",
+   "layout": "Long front of about 40 m, seven storeys"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 27",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "In deep shade; needs another picture",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "To be looked at in color.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-773-38",
+   "today": "1-773-38"
+  },
+  "gameId": 3606,
+  "address": "209 West 23rd Street",
+  "name": "New York Public Library, Muhlenberg Branch",
+  "built": 1906,
+  "demolished": null,
+  "heightM": 18.6,
+  "heightSource": "city footprint data",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Public library (Muhlenberg branch)",
+  "front": {
+   "material": "Bedford limestone on a granite foot",
+   "layout": "Three storeys, three bays. Arched ground floor with long keystones, the door in the east bay between two bronze lanterns; frieze of circles and cornice; tall second-floor windows under small pediments on brackets; plainer third-floor windows; Greek fret, dentils, modillions; a parapet with the library's name",
+   "architect": "Carrère & Hastings"
+  },
+  "sides": "East wall bare and white over the low corner.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 38",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2060.pdf",
+    "archive": "Landmarks Preservation Commission, LP-2060",
+    "callNumber": "pages 10-14",
+    "date": "about 1999",
+    "shows": "Front and details, black and white",
+    "rights": "public report; study only"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Doors and sash of 1974 (today's are replacements)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height and storeys right; the library's arches and pediments are missing.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-773-33 (approx.)",
+   "today": "1-773-7502"
+  },
+  "gameId": 270,
+  "address": "213-215 West 23rd Street",
+  "name": "McBurney YMCA",
+  "built": 1904,
+  "demolished": null,
+  "heightM": 45.7,
+  "heightSource": "city footprint data",
+  "storeys": 10,
+  "footprint": null,
+  "use": "YMCA",
+  "front": {
+   "material": "Brick, terra cotta and limestone (a property listing; not checked)",
+   "layout": "not known"
+  },
+  "sides": "West of the library",
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "what": "Insurance map of 1999 in LP-2060, page 14: Young Men's Christian Association",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2060.pdf"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "A photograph of the front; Columbia's digital library lists one (dlc.library.columbia.edu, cul:41ns1rn8vh)",
+   "Lot number in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height and storeys as surveyed; the front itself is a guess until a picture is found.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-773-40",
+   "today": "1-773-40"
+  },
+  "gameId": 889,
+  "address": "224 Seventh Avenue",
+  "name": null,
+  "built": "1880 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Walk-up over shops",
+  "front": {
+   "seventhAvenue": "Orange-brown brick, three bays of single windows on floors 3 and 4, a wide window band on floor 2, dark bracketed cornice, shop front below. No fire escape.",
+   "side": "Grey painted side wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City alteration year 1989. Radio Shack signs in the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 40",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.8 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-41",
+   "today": "1-773-41"
+  },
+  "gameId": 3036,
+  "address": "226 Seventh Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shop with one upper floor",
+  "front": {
+   "seventhAvenue": "Brown brick upper floor with three windows and a high plain parapet; red sign band over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City alteration year 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 41",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 6.7 m here, without a front of its own yet. The photo shows 2 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-42",
+   "today": "1-773-42"
+  },
+  "gameId": 1954,
+  "address": "228 Seventh Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Commercial building",
+  "front": {
+   "seventhAvenue": "Brick with wide modern window bands on floors 2 to 4; red sign band over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 42",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "A red banner hides part of the top floor"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.5 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-43",
+   "today": "1-773-43"
+  },
+  "gameId": 2016,
+  "address": "230 Seventh Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Commercial building",
+  "front": {
+   "seventhAvenue": "Flat white panel front with one wide ribbon window on each of floors 2 to 4, shop below with a dark canopy. No cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The city record has an alteration in 1988: the white front may be newer than 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.1 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-44",
+   "today": "1-773-44"
+  },
+  "gameId": 1780,
+  "address": "232 Seventh Avenue (now part of 232 Seventh Avenue)",
+  "name": null,
+  "built": "before 1980s photo (year unknown)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shop with one upper floor",
+  "front": {
+   "seventhAvenue": "Tan-brown brick with a wide glass window band on floor 2, high parapet, cafe sign over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 44",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 36.2 m here, without a front of its own yet. It copies the hotel built about 2015. In the 1980s this old lot held a 2-story building with a parapet.",
+  "grade": 1,
+  "visibility": 0.052,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-45",
+   "today": "1-773-44"
+  },
+  "gameId": 1780,
+  "address": "234 Seventh Avenue (now part of 232 Seventh Avenue)",
+  "name": null,
+  "built": "before 1980s photo (year unknown)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shop with one upper floor",
+  "front": {
+   "seventhAvenue": "Orange-brown brick, floor 2 one long window of many small panes, plain parapet, delicatessen sign and striped awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 45",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 36.2 m here, without a front of its own yet. It copies the hotel built about 2015. In the 1980s this old lot held a 2-story building with a parapet.",
+  "grade": 1,
+  "visibility": 0.052,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-46",
+   "today": "1-773-44"
+  },
+  "gameId": 1780,
+  "address": "236 Seventh Avenue (now part of 232 Seventh Avenue)",
+  "name": null,
+  "built": "before 1980s photo (year unknown)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shop with one upper floor",
+  "front": {
+   "seventhAvenue": "White painted front with small windows on floor 2, parapet with a low curved top, shop with red sign band."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 46",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 36.2 m here, without a front of its own yet. It copies the hotel built about 2015. In the 1980s this old lot held a 2-story building with a parapet.",
+  "grade": 1,
+  "visibility": 0.052,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-56",
+   "today": "1-773-56"
+  },
+  "gameId": 3157,
+  "address": "220 West 24th Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west24": "Long brown-brick front with pale piers or trim, even rows of windows, iron fire escapes; seen only at a sharp angle."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 56",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Bays and trim not countable at this angle"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.2 m here, without a front of its own yet. The photo shows about 6 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-63",
+   "today": "1-773-63"
+  },
+  "gameId": 1322,
+  "address": "228 West 24th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartment house (one of three alike)",
+  "front": {
+   "west24": "Pale cream brick over a rough-faced stone ground floor, four or five bays, window hoods on floors 2 and 3, fire escape on the middle bays, deep dark cornice, round-arched entrance up a short stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City alteration year 1975: the work is unknown, and the 1980s photo shows the state after it.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.2 m here, without a front of its own yet. The photo shows 5 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1975"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-773-64",
+   "today": "1-773-64"
+  },
+  "gameId": 3201,
+  "address": "230 West 24th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartment house (one of three alike)",
+  "front": {
+   "west24": "Pale cream brick over a rough-faced stone ground floor, four or five bays, window hoods on floors 2 and 3, fire escape on the middle bays, deep dark cornice, round-arched entrance up a short stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City alteration year 1975: the work is unknown, and the 1980s photo shows the state after it.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 64",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.5 m here, without a front of its own yet. The photo shows 5 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1975"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-773-66",
+   "today": "1-773-66"
+  },
+  "gameId": 673,
+  "address": "232 West 24th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartment house (one of three alike)",
+  "front": {
+   "west24": "Pale cream brick over a rough-faced stone ground floor, four or five bays, window hoods on floors 2 and 3, fire escape on the middle bays, deep dark cornice, round-arched entrance up a short stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City alteration year 1975: the work is unknown, and the 1980s photo shows the state after it.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 66",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.8 m here, without a front of its own yet. The photo shows 5 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1975"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-773-67",
+   "today": "1-773-7503"
+  },
+  "gameId": 3484,
+  "address": "236 West 24th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 or 5 (dark, not countable surely)",
+  "footprint": null,
+  "use": "Loft or commercial building",
+  "front": {
+   "west24": "Dark red brick front set between taller neighbors, flat top, plain windows, wide opening at street level."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City alteration year 2013.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "That old lot 67 is today's 236 (worked out from lot order and position; the caption's house number is cut off)",
+   "Story count"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.0 m here, without a front of its own yet. The 1980s photo of old lot 67 shows a lower dark-brick building of 4 or 5 stories; the map may be a floor or so high.",
+  "grade": null,
+  "visibility": 0.016,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-78",
+   "today": "1-773-78"
+  },
+  "gameId": 2534,
+  "address": "258 West 24th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house (twin pair 258-260)",
+  "front": {
+   "west24": "White painted brick, five windows across each floor as photographed over the pair, tall parlor windows, dark cornice, dark basement wall at the sidewalk. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City alteration year 1986.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0078.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 78",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact bays for this one house: the photo frame spans both twins"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.5 m here, without a front of its own yet. The photo shows 3 floors over a low basement; the height fits. The wall should be white.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-79",
+   "today": "1-773-79"
+  },
+  "gameId": 2325,
+  "address": "260 West 24th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house (twin pair 258-260)",
+  "front": {
+   "west24": "White painted brick, five windows across each floor as photographed over the pair, tall parlor windows, dark cornice, dark basement wall at the sidewalk. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City alteration year 1986.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0079.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 79",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact bays for this one house: the photo frame spans both twins"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.5 m here, without a front of its own yet. The photo shows 3 floors over a low basement; the height fits. The wall should be white.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-81",
+   "today": "1-773-81"
+  },
+  "gameId": 2914,
+  "address": "262-264 West 24th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west24": "Cream brick with stone window heads, about six bays, fire escape in the middle, deep dark cornice, rusticated ground floor with arched windows and a central door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City alteration year 1984.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0081.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 81",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.6 m here, without a front of its own yet. The photo shows 6 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-773-134",
+   "today": "1-773-134"
+  },
+  "gameId": 395,
+  "address": "202 West 24th Street",
+  "name": null,
+  "built": "unknown (today's building 2002)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Unknown",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood at 202-216 West 24th in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 8.2 m here, without a front of its own yet. No 1980s photo was found for this site (old lots 45-55 tried where free), so it can be neither confirmed nor thrown out.",
+  "grade": null,
+  "visibility": 0.012,
+  "mayHaveChanged": "No photograph used. Nothing here shows what the building looked like in 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-773-48",
+   "today": "1-773-7501"
+  },
+  "gameId": 272,
+  "address": "238-240 Seventh Avenue, corner of W 24th Street (today 200 West 24th)",
+  "name": null,
+  "built": "before 1980s photo (year unknown)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Walk-up over corner shops",
+  "front": {
+   "seventhAvenue": "White painted brick, rows of single windows.",
+   "west24": "Tan brick long side with single windows and air conditioners, flat top, painted sign at the top, shops around the corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: Eat More Pizza, Columbus. Replaced by the 2004 building.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 48",
+    "date": "1983-88",
+    "shows": "Corner, both fronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 4.7 m here, without a front of its own yet. The 1980s photo of old lot 48 shows a 4-story corner building.",
+  "grade": 2,
+  "visibility": 0.009,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-773-1",
+   "today": "1-773-7504"
+  },
+  "gameId": 4074,
+  "address": "258-278 Eighth Avenue, west 23rd to 24th (today 278 Eighth Avenue)",
+  "name": null,
+  "built": "after 1932 (the 1928-32 view shows older 3 and 4 story houses)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Two-story shop building along the whole blockfront",
+  "front": {
+   "eighthAvenue": "Long two-story cream brick front, upper windows in groups of three, flat parapet broken by a few low piers, continuous shops with sign bands.",
+   "west24": "Same two-story front returning along the side street."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by a tall building (record year 2022).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 1",
+    "date": "1983-88",
+    "shows": "Whole Eighth Avenue blockfront",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710121f-a",
+    "archive": "New York Public Library, Percy Loomis Sperr and others, shown by OldNYC",
+    "callNumber": "710121f-a",
+    "date": "1928",
+    "shows": "Eighth Avenue east side, 23rd to 24th Streets, before this building",
+    "rights": "NYPL; rights not checked, study only"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the map's gap between z -47 and -16 is covered by another record"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. The 1980s photo of old lot 1 shows 2 stories along the whole blockfront. The map's next piece south (id 4075, 8.2 m) fits, this piece is about twice too high, and between z -47 and -16 the map shows nothing.",
+  "grade": 2,
+  "visibility": 0.021,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

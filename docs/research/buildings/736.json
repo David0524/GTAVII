@@ -381,5 +381,44 @@
   "grade": 1,
   "visibility": 0.043,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-736-1",
+   "today": "1-736-1"
+  },
+  "gameId": 427,
+  "address": "502-510 Tenth Avenue, W 38th to W 39th",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": 5.8,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Not known, perhaps parking or storage",
+  "front": {
+   "corner": "Long low wall of buff brick without windows along both streets, a flat deck above it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 5.8 m here. Seen from outside only as a low closed wall.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

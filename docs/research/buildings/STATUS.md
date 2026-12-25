@@ -18,29 +18,30 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [1050](1050.md) | Ninth to Tenth Avenue, W 40th to W 41st: whole block | 11 | 0 | 0 | 9 | 2 | 0 | 3 | 0 |
 | [1051](1051.md) | Ninth to Tenth Avenue, W 41st to W 42nd: whole block | 22 | 0 | 0 | 20 | 0 | 2 | 19 | 0 |
 | [1052](1052.md) | Ninth to Tenth Avenue, W 42nd to W 43rd (Manhattan Plaza site): whole block | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| [1053](1053.md) | Ninth to Tenth Avenue, W 43rd to W 44th: all but the Tenth Avenue end | 48 | 0 | 2 | 46 | 0 | 0 | 0 | 0 |
-| [1054](1054.md) | Ninth to Tenth Avenue, W 44th to W 45th: W 44th and Ninth Avenue | 27 | 0 | 0 | 26 | 1 | 0 | 0 | 0 |
-| [718](718.md) | Ninth to Tenth Avenue, W 20th to W 21st (General Theological Seminary): the library corner | 2 | 0 | 1 | 0 | 1 | 0 | 1 | 0 |
-| [719](719.md) | Ninth to Tenth Avenue, W 21st to W 22nd: to the park at Tenth Avenue | 55 | 0 | 46 | 8 | 1 | 0 | 0 | 0 |
-| [720](720.md) | Ninth to Tenth Avenue, W 22nd to W 23rd: all but the Tenth Avenue corner | 51 | 0 | 0 | 50 | 0 | 1 | 11 | 0 |
+| [1053](1053.md) | Ninth to Tenth Avenue, W 43rd to W 44th: whole block | 54 | 0 | 2 | 52 | 0 | 0 | 2 | 0 |
+| [1054](1054.md) | Ninth to Tenth Avenue, W 44th to W 45th: whole block | 48 | 0 | 0 | 47 | 1 | 0 | 2 | 0 |
+| [1055](1055.md) | Ninth to Tenth Avenue, W 45th to W 46th: whole block | 47 | 0 | 0 | 46 | 0 | 1 | 5 | 0 |
+| [718](718.md) | Ninth to Tenth Avenue, W 20th to W 21st (General Theological Seminary): whole block | 7 | 0 | 1 | 0 | 6 | 0 | 1 | 0 |
+| [719](719.md) | Ninth to Tenth Avenue, W 21st to W 22nd: whole block | 61 | 0 | 46 | 14 | 1 | 0 | 0 | 0 |
+| [720](720.md) | Ninth to Tenth Avenue, W 22nd to W 23rd: whole block | 61 | 0 | 0 | 59 | 1 | 1 | 11 | 0 |
 | [721](721.md) | Ninth to Tenth Avenue, W 23rd to W 24th (London Terrace): whole block | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
-| [722](722.md) | Ninth to Tenth Avenue, W 24th to W 25th: all but the Tenth Avenue end | 38 | 0 | 6 | 30 | 1 | 1 | 3 | 0 |
+| [722](722.md) | Ninth to Tenth Avenue, W 24th to W 25th: whole block | 50 | 0 | 6 | 42 | 1 | 1 | 6 | 0 |
 | [723](723.md) | Ninth to Tenth Avenue, W 25th to W 26th: whole block | 4 | 0 | 0 | 2 | 1 | 1 | 0 | 0 |
-| [724](724.md) | Ninth to Tenth Avenue, W 26th to W 28th: whole block | 5 | 0 | 0 | 4 | 1 | 0 | 0 | 0 |
+| [724](724.md) | Ninth to Tenth Avenue, W 26th to W 28th: whole block | 6 | 0 | 0 | 5 | 1 | 0 | 0 | 0 |
 | [726](726.md) | Ninth to Tenth Avenue, W 28th to W 29th: whole block | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [727](727.md) | Ninth to Tenth Avenue, W 29th to W 30th: whole block | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [728](728.md) | Ninth to Tenth Avenue, W 30th to W 31st: whole block | 8 | 0 | 0 | 8 | 0 | 0 | 4 | 0 |
 | [729](729.md) | Ninth to Tenth Avenue, W 31st to W 33rd (rail cut): whole block | 4 | 0 | 0 | 4 | 0 | 0 | 1 | 0 |
 | [731](731.md) | Ninth to Tenth Avenue, W 33rd to W 34th: whole block | 17 | 0 | 0 | 16 | 1 | 0 | 6 | 0 |
-| [732](732.md) | Ninth to Tenth Avenue, W 34th to W 35th: whole block | 11 | 0 | 0 | 9 | 2 | 0 | 3 | 0 |
-| [733](733.md) | Ninth to Tenth Avenue, W 35th to W 36th: whole block | 24 | 0 | 4 | 20 | 0 | 0 | 4 | 0 |
-| [734](734.md) | Ninth to Tenth Avenue, W 36th to W 37th: whole block | 13 | 0 | 3 | 9 | 1 | 0 | 5 | 0 |
+| [732](732.md) | Ninth to Tenth Avenue, W 34th to W 35th: whole block | 14 | 0 | 0 | 12 | 2 | 0 | 4 | 0 |
+| [733](733.md) | Ninth to Tenth Avenue, W 35th to W 36th: whole block | 28 | 0 | 4 | 24 | 0 | 0 | 6 | 0 |
+| [734](734.md) | Ninth to Tenth Avenue, W 36th to W 37th: whole block | 16 | 0 | 3 | 12 | 1 | 0 | 6 | 0 |
 | [735](735.md) | Ninth to Tenth Avenue, W 37th to W 38th: whole block | 20 | 0 | 0 | 17 | 3 | 0 | 8 | 0 |
-| [736](736.md) | Ninth to Tenth Avenue, W 38th to W 39th: two houses on W 39th | 9 | 0 | 0 | 9 | 0 | 0 | 5 | 0 |
+| [736](736.md) | Ninth to Tenth Avenue, W 38th to W 39th: two houses on W 39th | 10 | 0 | 0 | 10 | 0 | 0 | 5 | 0 |
 | [737](737.md) | Ninth to Tenth Avenue, W 39th to W 40th: Ninth Avenue front, W 39th and W 40th near it | 16 | 0 | 8 | 7 | 1 | 0 | 12 | 0 |
-| [744](744.md) | Eighth to Ninth Avenue, W 20th to W 21st: W 21st Street and the avenues | 16 | 0 | 0 | 16 | 0 | 0 | 0 | 0 |
-| [745](745.md) | Eighth to Ninth Avenue, W 21st to W 22nd: whole block | 51 | 0 | 0 | 51 | 0 | 0 | 0 | 0 |
-| [746](746.md) | Eighth to Ninth Avenue, W 22nd to W 23rd: most of the block | 37 | 0 | 0 | 37 | 0 | 0 | 1 | 0 |
+| [744](744.md) | Eighth to Ninth Avenue, W 20th to W 21st: W 21st Street and the avenues | 17 | 0 | 0 | 17 | 0 | 0 | 0 | 0 |
+| [745](745.md) | Eighth to Ninth Avenue, W 21st to W 22nd: whole block | 58 | 0 | 0 | 58 | 0 | 0 | 4 | 0 |
+| [746](746.md) | Eighth to Ninth Avenue, W 22nd to W 23rd: nearly the whole block | 50 | 0 | 0 | 49 | 0 | 1 | 4 | 0 |
 | [747](747.md) | Eighth to Ninth Avenue, W 23rd to W 24th (Penn South): whole block | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | [748](748.md) | Eighth to Ninth Avenue, W 24th to W 25th (Penn South): the two low buildings | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | [749](749.md) | Eighth to Ninth Avenue, W 25th to W 26th (Penn South): whole block | 6 | 0 | 0 | 6 | 0 | 0 | 1 | 0 |
@@ -56,8 +57,10 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [761](761.md) | Ninth to Eighth Avenue, W 37th to W 38th: whole block | 25 | 0 | 6 | 19 | 0 | 0 | 16 | 0 |
 | [762](762.md) | Ninth to Eighth Avenue, W 38th to W 39th: whole block | 28 | 0 | 6 | 20 | 0 | 2 | 20 | 0 |
 | [763](763.md) | Ninth to Eighth Avenue, W 39th to W 40th: whole block | 35 | 7 | 0 | 26 | 0 | 2 | 25 | 0 |
-| [770](770.md) | Seventh to Eighth Avenue, W 20th to W 21st: W 21st side | 25 | 0 | 0 | 24 | 0 | 1 | 1 | 0 |
+| [770](770.md) | Seventh to Eighth Avenue, W 20th to W 21st: W 21st side | 26 | 0 | 0 | 25 | 0 | 1 | 1 | 0 |
 | [771](771.md) | Seventh to Eighth Avenue, W 21st to W 22nd: whole block | 46 | 0 | 0 | 45 | 1 | 0 | 1 | 0 |
+| [772](772.md) | Seventh to Eighth Avenue, W 22nd to W 23rd: whole block | 43 | 0 | 19 | 24 | 0 | 0 | 15 | 0 |
+| [773](773.md) | Seventh to Eighth Avenue, W 23rd to W 24th: whole block | 27 | 0 | 1 | 22 | 3 | 1 | 14 | 0 |
 | [774](774.md) | Seventh to Eighth Avenue, W 24th to W 25th: whole block | 26 | 0 | 6 | 18 | 1 | 1 | 2 | 0 |
 | [775](775.md) | Seventh to Eighth Avenue, W 25th to W 26th: whole block | 20 | 0 | 0 | 19 | 1 | 0 | 10 | 0 |
 | [776](776.md) | Seventh to Eighth Avenue, W 26th to W 27th: whole block | 22 | 0 | 0 | 20 | 1 | 1 | 1 | 0 |
@@ -73,8 +76,10 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [787](787.md) | Seventh to Eighth Avenue, W 37th to W 38th: whole block | 17 | 0 | 3 | 14 | 0 | 0 | 5 | 0 |
 | [788](788.md) | Seventh to Eighth Avenue, W 38th to W 39th: whole block | 25 | 0 | 2 | 21 | 0 | 2 | 8 | 0 |
 | [789](789.md) | Seventh to Eighth Avenue, W 39th to W 40th: whole block | 23 | 0 | 7 | 15 | 1 | 0 | 10 | 0 |
-| [796](796.md) | Sixth to Seventh Avenue, W 20th to W 21st: W 21st side | 13 | 0 | 0 | 12 | 0 | 1 | 6 | 0 |
+| [796](796.md) | Sixth to Seventh Avenue, W 20th to W 21st: W 21st side | 14 | 0 | 0 | 13 | 0 | 1 | 6 | 0 |
 | [797](797.md) | Sixth to Seventh Avenue, W 21st to W 22nd: whole block | 27 | 0 | 3 | 20 | 4 | 0 | 5 | 0 |
+| [798](798.md) | Sixth to Seventh Avenue, W 22nd to W 23rd: whole block | 28 | 0 | 0 | 22 | 5 | 1 | 13 | 0 |
+| [799](799.md) | Sixth to Seventh Avenue, W 23rd to W 24th: whole block | 26 | 0 | 1 | 24 | 1 | 0 | 16 | 0 |
 | [800](800.md) | Sixth to Seventh Avenue, W 24th to W 25th: whole block | 34 | 0 | 0 | 33 | 1 | 0 | 4 | 0 |
 | [801](801.md) | Sixth to Seventh Avenue, W 25th to W 26th: whole block | 30 | 0 | 0 | 29 | 1 | 0 | 5 | 0 |
 | [802](802.md) | Sixth to Seventh Avenue, W 26th to W 27th: whole block | 32 | 0 | 0 | 31 | 1 | 0 | 7 | 0 |
@@ -91,18 +96,18 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [813](813.md) | Seventh Avenue to Broadway, W 37th to W 38th: the two avenues to Broadway | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
 | [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: west of Broadway | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: west of Broadway | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
-| [822](822.md) | Fifth to Sixth Avenue, W 20th to W 21st: whole block | 33 | 0 | 1 | 30 | 2 | 0 | 4 | 0 |
-| [823](823.md) | Fifth to Sixth Avenue, W 21st to W 22nd: whole block | 41 | 0 | 3 | 38 | 0 | 0 | 8 | 0 |
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
 | [993](993.md) | Broadway to Seventh Avenue, W 40th to W 41st: west of Broadway | 7 | 0 | 0 | 7 | 0 | 0 | 1 | 0 |
-| **All** | | **1738** | 44 | 217 | 1394 | 54 | 29 | 588 | 0 |
+| **All** | | **1930** | 44 | 234 | 1552 | 67 | 33 | 657 | 0 |
 
 ## Checked by the lead
+
+Blocks 822 and 823 are in the files of building research 1.
 
 [WEAK.md](WEAK.md) lists the records that rest on a later photo although the city record gives a building or alteration year from 1974 to 1985.
 
 Blocks 755, 758, 761, 781, 783, 784, 808, 809, 810, 744 to 749, 1013 and 1032: written by the lead from the pictures.
-Blocks 718 to 724, 726 to 728, 729, 731 to 737, 759, 760, 762, 763, 785 to 789, 803, 804, 811 to 815, 829, 1012, 1014 to 1016, 751 to 754, 770, 771, 774 to 780, 796, 797, 800 to 802, 805 to 807, 822, 823, 993, 1033 to 1035 and 1050 to 1054: collected by helpers; the lead compared 1,064 of 1,496 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
+Blocks 718 to 724, 726 to 728, 729, 731 to 737, 759, 760, 762, 763, 785 to 789, 803, 804, 811 to 815, 829, 1012, 1014 to 1016, 751 to 754, 770, 771, 774 to 780, 796, 797, 800 to 802, 798, 799, 772, 773, 805 to 807, 993, 1033 to 1035 and 1050 to 1055: collected by helpers; the lead compared about 1,100 of about 1,630 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
 Random check of ten C records against the photos, 2026-12-24: nine held; one (458 Seventh Avenue) had four stories from the tax record where the photo shows two. All other story counts on W 34th were then checked again.
 
 "Missing" is said only after a look at the map itself (tools/research/game_at.py): on 2026-12-24 eighteen such verdicts were withdrawn, because the map has a building there that only lacks a front of its own.

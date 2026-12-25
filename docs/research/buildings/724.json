@@ -239,5 +239,44 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-724-1",
+   "today": "1-724-1"
+  },
+  "gameId": "4027, 45",
+  "address": "278-292 Tenth Avenue, W 26th to W 27th: city housing",
+  "name": null,
+  "built": "1946 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 32.0,
+  "storeys": "about 10, one tower part higher",
+  "footprint": null,
+  "use": "Public housing",
+  "front": {
+   "tenthAvenue": "Dark red-brown brick slabs with small even windows and flat roofs, set back behind a thick belt of tall trees; a low building with a flat roof at the edge, almost hidden."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00724/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 724 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 32.0 m for the slabs and a low part of 4.8 m. Stories counted roughly over the trees.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

@@ -1878,5 +1878,501 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-1",
+   "today": "1-722-1"
+  },
+  "gameId": "3884, 3930",
+  "address": "242 Tenth Avenue, northeast corner of W 24th",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.9,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "tenthAvenue": "Very narrow tan brick front, two windows with stone lintels, dark cornice, dark wooden shop front on the corner.",
+   "west24th": "Long tan brick side, single windows with stone lintels."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.9 m here, without a front of its own yet. The height fits the stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-2",
+   "today": "1-722-2"
+  },
+  "gameId": 1617,
+  "address": "244 Tenth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Red-brown brick, two wide window bays with a small window between, fire escape with slanting stairs down the middle, shop at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: check cashing, with an upright sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 2",
+    "date": "1983-88",
+    "shows": "The front; the top edge is close to the frame",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-3",
+   "today": "1-722-3"
+  },
+  "gameId": 2855,
+  "address": "246 Tenth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Tan-yellow brick, three windows to a floor with pale stone lintels, a dark sheet-metal cornice along the top; fire escape on one outer bay, shared with the neighbor. Wood or metal shop front with its own cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 2003, now 6 floors.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 3",
+    "date": "1983-88",
+    "shows": "The whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 18.5 m here, without a front of its own yet. The 1980s photo shows four stories (about 14 m); the tax record's six date from an alteration of 2003.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-4",
+   "today": "1-722-4"
+  },
+  "gameId": 972,
+  "address": "248 Tenth Avenue",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Tan-yellow brick, three windows to a floor with pale stone lintels, a dark sheet-metal cornice along the top; fire escape on one outer bay, shared with the neighbor. Wood or metal shop front with its own cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 2003, now 6 floors.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 4",
+    "date": "1983-88",
+    "shows": "The whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 18.2 m here, without a front of its own yet. The 1980s photo shows four stories (about 14 m); the tax record's six date from an alteration of 2003.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-5",
+   "today": "1-722-5"
+  },
+  "gameId": 1893,
+  "address": "461 West 24th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked; the house looks much older)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "House",
+  "front": {
+   "west24th": "Small orange-red brick house: two windows and a door on the ground floor, three windows above, dark lintels, dark bracketed cornice, low stoop, a small fenced front yard."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 2000, now 2.5 floors.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 5",
+    "date": "1983-88",
+    "shows": "The whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the map's 10.1 m is a floor added in 2000"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.1 m here, without a front of its own yet. Probably too tall: the photo shows two stories, about 7 m, but the map's story count cannot be read.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-72",
+   "today": "1-722-72"
+  },
+  "gameId": 731,
+  "address": "460 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House",
+  "front": {
+   "west25th": "Red-brown brick house, three windows to a floor, dark lintels, dark cornice, basement floor with round-headed windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 1999.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 72",
+    "date": "1983-88",
+    "shows": "The front, partly behind a tree",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 73",
+    "date": "1983-88",
+    "shows": "The west edge of the house, close up",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.0 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-73",
+   "today": "1-722-73"
+  },
+  "gameId": 1086,
+  "address": "462 West 25th Street",
+  "name": null,
+  "built": "1970 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Garage",
+  "front": {
+   "west25th": "One-story brown brick garage with a wide dark vehicle door and a driveway."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 73",
+    "date": "1983-88",
+    "shows": "The whole garage, close up",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the garage stood by summer 1974: the photo is from the 1980s and the only date is the tax record's 1970"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 18.8 m here (at the street front; the lot's center is empty). The 1980s photo shows a one-story garage; the five-story house in today's record dates from the alteration of 2005.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-78",
+   "today": "1-722-78"
+  },
+  "gameId": 789,
+  "address": "250 Tenth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked; the houses look older)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Uniform row: red-brown brick, three windows to a floor, pale stone lintels, a deep bracketed cornice painted cream, fire escape shared with the neighbor. Shop at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: white blinds filling the shop window.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0078.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 78",
+    "date": "1983-88",
+    "shows": "The front, with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.1 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-77",
+   "today": "1-722-77"
+  },
+  "gameId": 2115,
+  "address": "252 Tenth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked; the houses look older)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Uniform row: red brick, three windows to a floor, pale stone lintels, a deep bracketed cornice painted cream, fire escape shared with the neighbor. Shop at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: a grocery.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0077.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 77",
+    "date": "1983-88",
+    "shows": "The front, with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-76",
+   "today": "1-722-76"
+  },
+  "gameId": 3166,
+  "address": "254 Tenth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked; the houses look older)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Uniform row: red brick, three windows to a floor, pale stone lintels, a deep bracketed cornice painted cream, fire escape shared with the neighbor. Shop at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 76",
+    "date": "1983-88",
+    "shows": "The front, with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-75",
+   "today": "1-722-75"
+  },
+  "gameId": 1500,
+  "address": "256 Tenth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked; the houses look older)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Uniform row: brick painted cream, three windows to a floor, pale stone lintels, a deep bracketed cornice, fire escape shared with the neighbor. Shop at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 75",
+    "date": "1983-88",
+    "shows": "The front, with its neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-74",
+   "today": "1-722-74"
+  },
+  "gameId": 1175,
+  "address": "258 Tenth Avenue, corner of W 25th",
+  "name": null,
+  "built": "1910 (city tax record, not checked; the houses look older)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Uniform row: red brick, three windows to a floor, pale stone lintels, a deep bracketed cornice painted cream, fire escape shared with the neighbor. Shop at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 75",
+    "date": "1983-88",
+    "shows": "No. 258 at the left edge of this picture of 256",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The photo filed under lot 74 looks at another building across the street; 258 is read from the edge of the lot 75 picture and by its place in the row",
+   "The tax record says 3 floors; the picture shows the row's four",
+   "The low red wall seen along W 25th in the lot 73 photo is taken to be a rear part of this house"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

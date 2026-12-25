@@ -563,5 +563,130 @@
   "verdictWhy": "The city records have a building of about 709 square meters here until 2001 (height not recorded); the map has nothing.",
   "grade": 1,
   "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-734-1",
+   "today": "1-734-1"
+  },
+  "gameId": 1731,
+  "address": "466 Tenth Avenue, corner of W 36th: gas station",
+  "name": null,
+  "built": "1968 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Gas station",
+  "front": {
+   "corner": "Open gas station: pumps under a row of small flags, a low dark station building at the back, a tall sign on a pole, bare side walls of the neighbors behind."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The brand sign of the 1980s is later than 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Brand and sign in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 7.5 m here; the station building is one low story.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-5",
+   "today": "1-734-5"
+  },
+  "gameId": 2196,
+  "address": "453 West 36th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west36th": "Old-law style tenement with a pale gray-painted front, carved window heads, a fire escape down the middle bays, dark cornice; stone ground floor with windows, a door and a round-headed entrance."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 1988.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 5",
+    "date": "1983-88",
+    "shows": "The whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-66",
+   "today": "1-734-66"
+  },
+  "gameId": "89, 2482",
+  "address": "478-480 Tenth Avenue, corner of W 37th (today 458 West 37th)",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "at least 4 seen; 5 (city tax record; the top is cut off)",
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "tenthAvenue": "Wide buff-tan brick tenement, eight windows to a floor with stone lintels and sill bands. In the 1980s it stands empty with broken panes and the ground floor walled up with block, one shop front left at the south end."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: vacant and sealed. Tax record: altered 1992.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 66",
+    "date": "1983-88",
+    "shows": "The Tenth Avenue front, close up",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether there is a fifth floor above the frame",
+   "Whether it was occupied in 1974",
+   "The map also has buildings of 16.8 and 7.5 m (1524, 1731) on the east part of today's lot, which no photo here shows"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14 m here, without a front of its own yet. Two parts, 89 and 2482, on the avenue front; the height fits four stories and may be a floor low.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

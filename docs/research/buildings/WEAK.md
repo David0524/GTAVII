@@ -33,10 +33,22 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 1053 | 440 W 44th Street |  | 1985 | C | not compared |
 | 1053 | 444 W 44th Street |  | 1981 | C | not compared |
 | 1053 | 456 W 44th Street |  | 1978 | C | not compared |
+| 1053 | 461 West 43rd Street |  | 1977 | C | not compared |
 | 1054 | 433 W 44th Street |  | 1984 | C | not compared |
 | 1054 | 417 W 44th Street |  | 1984 | C | not compared |
 | 1054 | 409 W 44th Street |  | 1984 | C | not compared |
 | 1054 | 629 Ninth Avenue |  | 1985 | C | not compared |
+| 1054 | 438 West 45th Street |  | 1979 | C | not compared |
+| 1055 | 636-638 Tenth Avenue / 455-463 West 45th Street / 452-458 West 46th Street |  | 1981 | C | not compared |
+| 1055 | 431 West 45th Street |  | 1984 | C | not compared |
+| 1055 | 429 West 45th Street |  | 1984 | C | not compared |
+| 1055 | 427 West 45th Street |  | 1984 | C | not compared |
+| 1055 | 643-645 Ninth Avenue / 401-403 West 45th Street |  | 1980 | C | not compared |
+| 1055 | 404 West 46th Street |  | 1985 | C | not compared |
+| 1055 | 408 West 46th Street |  | 1985 | C | not compared |
+| 1055 | 418 West 46th Street |  | 1985 | C | not compared |
+| 1055 | 420-422 West 46th Street |  | 1985 | C | not compared |
+| 1055 | 424 West 46th Street |  | 1985 | C | not compared |
 | 719 | 449 West 21st Street |  | 1982 | C | not compared |
 | 720 | 420-424 West 23rd Street | 1985 |  | E | wrong building |
 | 720 | 411 West 22nd Street |  | 1975 | C | not compared |
@@ -57,6 +69,7 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 720 | 448 West 23rd Street |  | 1980 | C | not compared |
 | 720 | 450 West 23rd Street |  | 1981 | C | not compared |
 | 720 | 452 West 23rd Street |  | 1983 | C | not compared |
+| 720 | 464 West 23rd Street |  | 1978 | C | not compared |
 | 722 | 241-243 Ninth Avenue, corner of W 25th |  | 1979 | C | not compared |
 | 722 | 406 West 25th Street |  | 1985 | C | not compared |
 | 722 | 408 West 25th Street |  | 1985 | C | not compared |
@@ -66,14 +79,17 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 724 | 281 Ninth Avenue, W 26th Street corner |  | 1985 | C | not compared |
 | 728 | 406-430 West 31st Street |  | 1983 | C | not compared |
 | 732 | 455-459 West 34th Street |  | 1984 | C | not compared |
+| 732 | 440 Tenth Avenue |  | 1984 | C | not compared |
 | 733 | 455 West 35th Street |  | 1983 | C | not compared |
 | 733 | 440 West 36th Street |  | 1985 | C | not compared |
+| 733 | 450 Tenth Avenue, northeast corner of W 35th |  | 1985 | C | not compared |
 | 734 | 445 West 36th Street |  | 1979 | C | not compared |
 | 735 | 443 West 37th Street |  | 1981 | C | not compared |
 | 737 | 404 West 40th Street |  | 1984 | C | not compared |
 | 744 | 209 8 Avenue |  | 1985 | C | not compared |
 | 744 | 304 West 21 Street |  | 1980 | C | not compared |
 | 744 | 348 West 21 Street |  | 1985 | C | not compared |
+| 744 | 365-367 West 20th Street, corner of Ninth Avenue |  | 1985 | C | not compared |
 | 745 | 184 9 Avenue |  | 1980 | C | not compared |
 | 745 | 345 West 21 Street |  | 1975 | C | not compared |
 | 745 | 310 West 22 Street |  | 1985 | C | not compared |
@@ -84,6 +100,10 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 746 | 347 West 22 Street |  | 1981 | C | not compared |
 | 746 | 326 West 23 Street |  | 1984 | C | not compared |
 | 746 | 368 West 23 Street |  | 1982 | C | not compared |
+| 746 | 334 West 23rd Street |  | 1985 | C | not compared |
+| 746 | 358 West 23rd Street |  | 1981 | C | not compared |
+| 746 | 344 West 23rd Street | 1985 |  | E | not compared |
+| 746 | 313 West 22nd Street |  | 1985 | C | not compared |
 | 747 | 315 West 23 Street |  | 1981 | C | not compared |
 | 748 | 359 West 24 Street | 1975 |  | C | not compared |
 | 749 | 348 West 26 Street |  | 1983 | C | not compared |
@@ -116,6 +136,19 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 771 | 223-231 West 21st Street |  | 1985 | C | not compared |
 | 771 | 213 West 21st Street |  | 1982 | C | not compared |
 | 771 | 246 West 22nd Street |  | 1982 | C | not compared |
+| 772 | 208-214 West 23rd Street |  | 1979 | C | wrong front |
+| 772 | 240-242 West 23rd Street |  | 1984 | C | wrong front |
+| 772 | 244-246 West 23rd Street |  | 1982 | C | wrong front |
+| 772 | 264 West 23rd Street |  | 1983 | C | wrong front |
+| 772 | 236 Eighth Avenue, corner of W 22nd |  | 1984 | C | not compared |
+| 772 | 261 West 22nd Street |  | 1981 | C | not compared |
+| 772 | 235 West 22nd Street | 1974 |  | C | not compared |
+| 773 | 255-263 West 23rd Street |  | 1985 | C | wrong front |
+| 773 | 243 West 23rd Street |  | 1985 | D | wrong front |
+| 773 | 228 West 24th Street |  | 1975 | C | not compared |
+| 773 | 230 West 24th Street |  | 1975 | C | not compared |
+| 773 | 232 West 24th Street |  | 1975 | C | not compared |
+| 773 | 262-264 West 24th Street |  | 1984 | C | not compared |
 | 774 | 245 West 24th Street |  | 1978 | C | not compared |
 | 774 | 241 West 24th Street |  | 1978 | C | not compared |
 | 774 | 278 West 25th Street |  | 1980 | C | wrong front |
@@ -141,6 +174,11 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 789 | 552-554 Seventh Avenue |  | 1983 | C | wrong front |
 | 789 | 556 Seventh Avenue |  | 1976 | D | not compared |
 | 797 | 133 West 21st Street |  | 1985 | C | not compared |
+| 798 | 148-156 West 23rd Street |  | 1980 | C | wrong front |
+| 798 | 151-155 West 22nd Street |  | 1985 | C | not compared |
+| 798 | 129-131 West 22nd Street |  | 1984 | C | not compared |
+| 799 | 225-227 Seventh Avenue, NE corner W 23rd |  | 1980 | C | wrong front |
+| 799 | 130-134 West 24th Street |  | 1977 | C | not compared |
 | 800 | 131 West 24th Street |  | 1985 | C | not compared |
 | 800 | 127-129 West 24th Street |  | 1982 | C | not compared |
 | 800 | 124 West 25th Street |  | 1978 | C | not compared |
@@ -161,12 +199,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 805 | 112 West 30th Street |  | 1975 | C | not compared |
 | 811 | 140 West 36th Street |  | 1985 | C | not compared |
 | 811 | 150 West 36th Street |  | 1985 | C | wrong front |
-| 822 | 17 W 20th Street |  | 1985 | C | not compared |
-| 822 | 154-158 Fifth Avenue, corner of W 20th (Presbyterian Building) |  | 1979 | C | not compared |
-| 822 | 54-62 W 21st Street |  | 1985 | C | not compared |
-| 822 | 666 Sixth Avenue |  | 1984 | C | not compared |
-| 823 | 40-42 W 22nd Street |  | 1980 | C | not compared |
-| 823 | 48 W 22nd Street |  | 1984 | C | not compared |
 | 829 | 29 West 27th Street |  | 1983 | C | wrong front |
 | 829 | 1161-1175 Broadway, corner of W 27th |  | 1985 | C | wrong front |
 | 829 | 1177 Broadway | 1981 |  | C | not compared |

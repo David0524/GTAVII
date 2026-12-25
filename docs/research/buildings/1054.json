@@ -1093,5 +1093,999 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "City record only."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-1",
+   "today": "1-1054-1"
+  },
+  "gameId": 1416,
+  "address": "614-626 Tenth Avenue, W 44th to W 45th: gas station",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Gas station in the 1980s",
+  "front": {
+   "tenthAvenue": "Open yard with pumps and parked cars, small white station building at the back, large advertising boards on the walls behind; lowest part of the side walls painted blue."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already open in summer 1974: the photo is from the 1980s",
+   "What stood here in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 15.2 m over the whole lot. The building there today dates from 1998; in the 1980s it was a gas station.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-2",
+   "today": "1-1054-2"
+  },
+  "gameId": 2750,
+  "address": "461-463 West 44th Street",
+  "name": null,
+  "built": "1931 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 19.4,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west44th": "Wide apartment house in tan brick with banded lower floors, many bays, flat parapet without a cornice, two tall fire escapes, central door with a small awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 2",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 461-463 West 44th, 1931",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.4 m here, without a front of its own yet. That is consistent with the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-34",
+   "today": "1-1054-34"
+  },
+  "gameId": 1930,
+  "address": "635 Ninth Avenue",
+  "name": null,
+  "built": "c. 1875 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 18.8,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats over a cafe",
+  "front": {
+   "ninthAvenue": "Front painted white, four bays with dark hoods and sills, dark green bracketed cornice, no fire escape on the front. Ground floor cafe with a wide lettered sign, central door and a house door at the right."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Film Center Cafe.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 635 Ninth Avenue, c. 1875, Italianate tenement",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the cafe traded under that name in 1974: no dated source seen"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.8 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-36",
+   "today": "1-1054-36"
+  },
+  "gameId": 541,
+  "address": "637-639 Ninth Avenue, corner of W 45th",
+  "name": null,
+  "built": "1920 to 1959: sources disagree (survey c. 1920 for 637, 1959 for 639; tax record 1940)",
+  "demolished": null,
+  "heightM": 18.3,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartments over shops",
+  "front": {
+   "ninthAvenue": "Smooth cream brick, wide triple windows with air conditioners under them, a column of fire escape on the left, flat top without a cornice, shops with dark awnings.",
+   "west45th": "Cream brick side with small windows and a fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs include Smiler's.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 36",
+    "date": "1983-88",
+    "shows": "Corner of Ninth Avenue and W 45th",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 637 Ninth Avenue c. 1920 and 639 (400-404 West 45th) 1959, nondescript apartments",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Building date"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.3 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-39",
+   "today": "1-1054-39"
+  },
+  "gameId": 1014,
+  "address": "410-412 West 45th Street",
+  "name": "Former Fourth German Reformed Church (now Crossroads church)",
+  "built": "1903 (church history as reported, not checked)",
+  "demolished": null,
+  "heightM": 17.5,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": "3 (church front with a gable)",
+  "footprint": null,
+  "use": "Church building",
+  "front": {
+   "west45th": "Red brick Gothic church front: a stepped gable with a large pointed window group over two smaller pointed windows, a taller square bay at the right with blind pointed arches and patterned brick top, dark band over the ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: canopy poles and a sign with the number 410. Tax record alteration 1989.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 39",
+    "date": "1983-88",
+    "shows": "Church front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 410-412 West 45th, former Fourth Dutch Reformed Church, Neo-Gothic, brick",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Who used the building in 1974",
+   "The building date 1903"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.5 m here, without a front of its own yet. That is consistent with the gabled church front.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-40",
+   "today": "1-1054-40"
+  },
+  "gameId": 726,
+  "address": "414 West 45th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 11.9,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Not established",
+  "front": {
+   "west45th": "Three-story red brick house, three bays, pale stone lintel ends, flat grey-green band at the top, white stone ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The survey of 2019 showed this lot under construction; tax record alteration 2012 (five floors). No own 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 39",
+    "date": "1983-88",
+    "shows": "414 at the right edge",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 41",
+    "date": "1983-88",
+    "shows": "414 at the left, under the caption 414-22",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 414 West 45th, under construction",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was then part of lot 41 (the caption there reads 414-22)"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.9 m here, without a front of its own yet. That is consistent with the 3 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-41",
+   "today": "1-1054-41"
+  },
+  "gameId": "405, 2081",
+  "address": "416-422 West 45th Street",
+  "name": null,
+  "built": "1904 and 1917 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 (416-418) and 7 (420-422)",
+  "footprint": null,
+  "use": "Factory and loft buildings",
+  "front": {
+   "west45th": "Two loft buildings in red-brown brick with paired windows under pale keyed lintels. The left one (416-418) has four stories, six windows across and a tall paneled brick parapet. The right one (420-422) has seven stories, six windows across and a plain dark top. Red band over the ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 41",
+    "date": "1983-88",
+    "shows": "Both fronts, ground floor mostly hidden by the caption",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 416-418 and 420-422 West 45th, 1904 and 1917, factory, Julius Stern, architects Buchman & Fox",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has buildings of 16.0 m (416-418) and 25.6 m (420-422), without fronts of their own yet. That fits four and seven loft stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-46",
+   "today": "1-1054-46"
+  },
+  "gameId": 3147,
+  "address": "424 West 45th Street",
+  "name": null,
+  "built": "1871 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 15.8,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement with a business at street level",
+  "front": {
+   "west45th": "Red brick, four bays, plain lintels, pale green bracketed cornice, fire escape on the middle bays, black-painted ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: 424 sound.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 46",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 424 West 45th, 1871, Italianate tenement, architect Anthony Pfund",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.8 m here, without a front of its own yet. That is consistent with the 4 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-47",
+   "today": "1-1054-47"
+  },
+  "gameId": 2490,
+  "address": "426 West 45th Street",
+  "name": null,
+  "built": "c. 1880 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 17.3,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west45th": "Dark brownstone front, four bays, deep bracketed cornice, fire escape on the left three bays, long blank-to-small-windowed light brick side showing over the lot to the west."
+  },
+  "sides": "Light brick side wall visible beside the open lot at 428.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 426 West 45th, c. 1880, Neo-Grec, brownstone",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-48",
+   "today": "1-1054-48"
+  },
+  "gameId": "3056, 52, 423",
+  "address": "428-436 West 45th Street (one tax lot today)",
+  "name": null,
+  "built": "430 c. 1880; 432-434 1925; 436 c. 1875 (CB4 survey)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 at 430; 428 open; 432-434 eight (survey)",
+  "footprint": null,
+  "use": "Commercial house, parking lot, printing ink factory",
+  "front": {
+   "west45th": "Photo of 430: low three-story house painted dark grey with arched top windows, two air conditioners and a fire escape; to its left (428) an open lot with parked vehicles; to its right the tan 432-434."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 48",
+    "date": "1983-88",
+    "shows": "430 and the open lot at 428",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 428 parking lot; 430 c. 1880 commercial; 432-434 1925, eight-story factory of the International Printing Ink Corporation; 436 c. 1875 row house",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether 428 was already open in summer 1974: the photo is from the 1980s",
+   "432-434 and 436 were not counted in a photo"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has buildings of 10.2 m (430), 33.6 m (432-434) and 11.8 m (436) and none at 428. That fits the photo of 430 and the survey; 432-434 and 436 have no 1980s photo of their own.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-53",
+   "today": "1-1054-53"
+  },
+  "gameId": 605,
+  "address": "438 West 45th Street",
+  "name": null,
+  "built": "1901 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 18.4,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats",
+  "front": {
+   "west45th": "Pale tan brick with banded lower floors, four bays, round-arched windows on the top floor, dark bracketed cornice, fire escape on the middle bays, stoop to a central door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 53",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 438 West 45th, 1901, Neo-Federal French flats, architect Louis Korn",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.4 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1979"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-1054-54",
+   "today": "1-1054-54"
+  },
+  "gameId": 1839,
+  "address": "440 West 45th Street",
+  "name": null,
+  "built": "1899 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 18.3,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats",
+  "front": {
+   "west45th": "Twin of 438: pale tan brick, four bays, arched top windows, dark cornice, fire escape on the middle bays, central door without a high stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 54",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 440 West 45th, 1899, Neo-Federal French flats, architect Louis Korn",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.3 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-55",
+   "today": "1-1054-55"
+  },
+  "gameId": 2935,
+  "address": "442 West 45th Street",
+  "name": null,
+  "built": "1886 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 17.9,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement with a shop",
+  "front": {
+   "west45th": "Red brick with red stone hoods and sill bands, four bays, bracketed cornice, no fire escape seen on the front, dark wooden shop front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 55",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 442 West 45th, 1886, Neo-Grec, architects Thom & Wilson",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-56",
+   "today": "1-1054-56"
+  },
+  "gameId": 172,
+  "address": "444-450 West 45th Street",
+  "name": null,
+  "built": "1927 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 19.5,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Fireproof garage (built 1927); apartments from about 1986",
+  "front": {
+   "west45th": "Wide brown brick block, about ten bays of squarish windows with air conditioners, flat top without a cornice, a lower brick entrance wall at the street."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Converted to apartments about 1986 (tax record): the windows in the photo are probably from then.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 56",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 444-450 West 45th, 1927, fireproof garage, Drive In Garage from 1936",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "How the front looked as a garage in 1974",
+   "Six stories counted, the tax record says 5"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.5 m here, without a front of its own yet. That fits the six stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-60",
+   "today": "1-1054-60"
+  },
+  "gameId": 1834,
+  "address": "452 West 45th Street",
+  "name": null,
+  "built": "1923 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 23.9,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Garage",
+  "front": {
+   "west45th": "Brown brick block, two wide triple windows on each upper floor, flat top, wide garage opening at the street."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 452 West 45th, 1923, garage",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the windows were like this in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.9 m here, without a front of its own yet. That is consistent with the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-61",
+   "today": "1-1054-61"
+  },
+  "gameId": 17,
+  "address": "632 Tenth Avenue / 456 West 45th Street",
+  "name": null,
+  "built": "c. 1880 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 16.7,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats over a corner shop",
+  "front": {
+   "tenthAvenue": "Dark red brick, about five bays, curved hoods, dark bracketed cornice, fire escape, corner shop with a wide sign.",
+   "west45th": "Brick side with a few windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop signs at the corner.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 61",
+    "date": "1983-88",
+    "shows": "Corner of Tenth Avenue and W 45th",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 632 Tenth Avenue, c. 1880, Neo-Grec French flats",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.7 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-62",
+   "today": "1-1054-62"
+  },
+  "gameId": 847,
+  "address": "630 Tenth Avenue",
+  "name": null,
+  "built": "c. 1880 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 16.2,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats over shops",
+  "front": {
+   "tenthAvenue": "Red brick, four bays, arched dark hoods and sills, dark green bracketed cornice, no fire escape in the part seen, two shop fronts (yellow sign at the left, white front at the right)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs from the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 62",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 630 Tenth Avenue, c. 1880, Neo-Grec French flats",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.2 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-63",
+   "today": "1-1054-63"
+  },
+  "gameId": 1079,
+  "address": "628 Tenth Avenue",
+  "name": null,
+  "built": "c. 1880 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 18.6,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats over shops",
+  "front": {
+   "tenthAvenue": "Red brick matching 630, four bays, arched hoods, dark bracketed cornice, fire escape up the middle bays, shop with a white sign and a painted-over narrow front at the right."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 628 Tenth Avenue, c. 1880, Neo-Grec French flats",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Five stories counted, the tax record says 6"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.6 m here, without a front of its own yet. Five stories were counted, so it may be a little high.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-104",
+   "today": "1-1054-104"
+  },
+  "gameId": 2344,
+  "address": "459 West 44th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Flats",
+  "front": {
+   "west44th": "Small red brick house, three bays, dark bracketed cornice, fire escape on the middle bays, round-arched door at the right and a barred shop-like window at the left."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Raised or replaced about 2000-05.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0104.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 104",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 459 West 44th, about 2000",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "Four stories in the 1980s photo. The map has a building of 19.5 m, the later six-story one (the survey dates it about 2000; tax record alteration 2005).",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-161",
+   "today": "1-1054-161"
+  },
+  "gameId": 2342,
+  "address": "454 West 45th Street",
+  "name": null,
+  "built": "1874 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 16.4,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west45th": "Front painted pale blue-grey, four bays with pale bracketed hoods, plain parapet, fire escape up the two middle bays, central door; umbrella stalls on the sidewalk in the photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Paint color as in the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0161.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 161",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 454 West 45th, 1874, Italianate tenement, architect Arthur Bates Jennings",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.4 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1054-37",
+   "today": "1-1054-7502"
+  },
+  "gameId": 305,
+  "address": "406-408 West 45th Street (old lot 37)",
+  "name": null,
+  "built": "1905 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 23.4,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Former stable of Thorndale Farms Dairy; use in 1974 not established",
+  "front": {
+   "west45th": "Former dairy stable: tall blue-painted rusticated ground floor with round-arched doors at both ends and wide openings between; three floors of cream brick with tall windows in the middle and small ones at the sides, a cornice, a set-back top floor above it, and a fire escape up the middle."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Converted to condominiums (tax record alteration 1989). Blue paint as in the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01054/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1054 lot 37",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 406-408 West 45th, 1905, Neo-Classical stable, Thorndale Farms Dairy Co., architect Frank A. Rooke",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use and paint in 1974",
+   "Five levels counted, the tax record says 6"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.4 m here, without a front of its own yet. That fits a tall stable of five levels, though it may include later floors.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

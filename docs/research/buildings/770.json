@@ -1022,5 +1022,45 @@
   "visibility": null,
   "heightSource": "city footprint record",
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-1",
+   "today": "1-770-1"
+  },
+  "gameId": 2615,
+  "address": "198 Eighth Avenue, corner of W 20th",
+  "name": null,
+  "built": "1944 (city tax record, not checked; looks older)",
+  "demolished": null,
+  "heightM": 18.5,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "eighthAvenue": "Tan-brown brick, stone lintels, dark cornice, fire escape.",
+   "west20th": "Long side: several window openings bricked up with lighter brick, fire escape in the middle, dark cornice running round."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.5 m here, without a front of its own yet. The height fits the stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

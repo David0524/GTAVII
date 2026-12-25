@@ -2958,5 +2958,282 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-1",
+   "today": "1-719-1"
+  },
+  "gameId": 3736,
+  "address": "473 West 21st Street, corner of Tenth Avenue",
+  "name": null,
+  "built": "1853 (landmark report)",
+  "demolished": null,
+  "heightM": 10.5,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "House",
+  "front": {
+   "west21st": "End house of the brick row, dark cornice, long parlor windows, mostly behind a tree.",
+   "tenthAvenue": "Plain orange-brown brick side with few windows, small front garden behind a fence."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.5 m here, without a front of its own yet. The height fits the stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-2",
+   "today": "1-719-2"
+  },
+  "gameId": 559,
+  "address": "471 West 21st Street",
+  "name": null,
+  "built": "1853 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west21st": "Red-brown brick, three windows to a floor, long parlor windows, brownstone lintels, dark basement, bracketed cornice; no fire escape seen. The best preserved of the row: bracketed cornice, six-over-six style windows, low stoop with iron rail."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 2",
+    "date": "1983-88",
+    "shows": "The front from across the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Nos. 465 to 471 built 1853, brick with brownstone trim, early Italianate; a well preserved row with cast iron yard railings; No. 471 closest to original, with bracketed cornice, cross-paneled doors and low stoop"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.5 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-3",
+   "today": "1-719-3"
+  },
+  "gameId": 3273,
+  "address": "469 West 21st Street",
+  "name": null,
+  "built": "1853 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west21st": "Lighter, pinkish-tan painted or cleaned brick, three windows to a floor, long parlor windows, brownstone lintels, dark basement, bracketed cornice; no fire escape seen. Bracketed doorway, stoop and yard railing."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 3",
+    "date": "1983-88",
+    "shows": "The front from across the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Nos. 465 to 471 built 1853, brick with brownstone trim, early Italianate; a well preserved row with cast iron yard railings; No. 471 closest to original, with bracketed cornice, cross-paneled doors and low stoop"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The pale color is read from a small 1980s picture; the 1970 report says the row is brick"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.5 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-4",
+   "today": "1-719-4"
+  },
+  "gameId": 3213,
+  "address": "467 West 21st Street",
+  "name": null,
+  "built": "1853 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west21st": "Dark red brick, three windows to a floor, long parlor windows, brownstone lintels, dark basement, bracketed cornice; no fire escape seen. Bracketed door hood with a lit transom, stoop and yard railing."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 4",
+    "date": "1983-88",
+    "shows": "The front from across the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Nos. 465 to 471 built 1853, brick with brownstone trim, early Italianate; a well preserved row with cast iron yard railings; No. 471 closest to original, with bracketed cornice, cross-paneled doors and low stoop"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.5 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-5",
+   "today": "1-719-5"
+  },
+  "gameId": 3586,
+  "address": "465 West 21st Street",
+  "name": null,
+  "built": "1853 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west21st": "Brick (mostly hidden by a tree), three windows to a floor, long parlor windows, brownstone lintels, dark basement, bracketed cornice; no fire escape seen. Stoop and yard railing."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 5",
+    "date": "1983-88",
+    "shows": "The front from across the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Nos. 465 to 471 built 1853, brick with brownstone trim, early Italianate; a well preserved row with cast iron yard railings; No. 471 closest to original, with bracketed cornice, cross-paneled doors and low stoop"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Front mostly behind a tree; details taken from the row"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.0 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-101",
+   "today": "1-719-101"
+  },
+  "gameId": 3764,
+  "address": "188-192 Tenth Avenue, corner of W 21st",
+  "name": null,
+  "built": "1890-1891 (landmark report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Flats over shops",
+  "front": {
+   "tenthAvenue": "Shallow Queen Anne flats building only 20 ft deep: orange-brown brick, six single windows in three pairs on floors 2 and 3, three tall ribbed panels in pale and dark stripes between and beside them, a deep dark bracketed cornice.",
+   "base": "Dark storefront across the whole front, iron columns at the ends."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0101.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 101",
+    "date": "1983-88",
+    "shows": "The whole Tenth Avenue front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Nos. 188-192 built 1890-91 for Mary O'Sullivan by Andrew Spence, Queen Anne, neo-Grec iron columns, shops on the ground floor"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Shop tenants in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.4 m here, without a front of its own yet. That is tall for three stories but within reason with the deep cornice.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

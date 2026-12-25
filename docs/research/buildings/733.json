@@ -1060,5 +1060,184 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-1",
+   "today": "1-733-1"
+  },
+  "gameId": 2399,
+  "address": "450 Tenth Avenue, northeast corner of W 35th",
+  "name": null,
+  "built": "1930 (city tax record, not checked; looks older)",
+  "demolished": null,
+  "heightM": 17.4,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "tenthAvenue": "Tenement painted dark green, four windows with lintels per floor, dark cornice, shop floor.",
+   "west35th": "Long side in the same dark green, fire escapes."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.4 m here, without a front of its own yet. The height fits the stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-733-67",
+   "today": "1-733-67"
+  },
+  "gameId": null,
+  "address": "464 Tenth Avenue, corner of W 36th (the city list gives 452)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Garage",
+  "front": {
+   "tenthAvenue": "Two-story brick garage, the brick patchy and weathered: three windows upstairs, one wide vehicle door and a small door below.",
+   "west36th": "Long low brick side with tall ground-floor and upper windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 67",
+    "date": "1983-88",
+    "shows": "Both street sides, close up",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Date of the garage; whether it was in this state in summer 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building here. The 1980s photo shows a two-story brick garage on the corner.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-68",
+   "today": "1-733-68"
+  },
+  "gameId": null,
+  "address": "462 Tenth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "tenthAvenue": "Narrow brown brick tenement, three windows to a floor with stone lintels, fire escape, flat cornice, shop front at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 68",
+    "date": "1983-88",
+    "shows": "The whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 67",
+    "date": "1983-88",
+    "shows": "The same house beside the garage, close up",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was lived in in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building here. The 1980s photos show a four-story brick tenement.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-70",
+   "today": "1-733-70"
+  },
+  "gameId": null,
+  "address": "452-460 Tenth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "tenthAvenue": "Parking lot, open to the street, with a one-story booth or garage building with parking signs on one side and a row of low garage doors at the back."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 70",
+    "date": "1983-88",
+    "shows": "The whole lot from the avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "The one-story sheds are not in the map"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has no building here, and the 1980s photo shows a car park with only low sheds.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

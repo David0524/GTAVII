@@ -1995,5 +1995,285 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-1",
+   "today": "1-1053-1"
+  },
+  "gameId": 1477,
+  "address": "596 Tenth Avenue, corner of W 43rd",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.6,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "tenthAvenue": "Very dark brick, windows with stone lintels, dark cornice, shop with a bright blue awning in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.6 m here, without a front of its own yet. The height fits the stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-2",
+   "today": "1-1053-2"
+  },
+  "gameId": 2199,
+  "address": "598 Tenth Avenue",
+  "name": null,
+  "built": "No building in the 1980s photo; present building 1988 (city tax record)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open lot in the 1980s",
+  "front": {
+   "tenthAvenue": "Gap between 596 (corner of W 43rd) and 600: open ground with a low dark wall or yard behind the sidewalk and backs of other buildings beyond."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 2",
+    "date": "1983-88",
+    "shows": "The gap seen from Tenth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 598 Tenth Avenue listed as a c. 1890 tenement, refaced",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "The survey of 2019 calls 598 a refaced c. 1890 tenement, against the gap in the photo",
+   "The photo is dark"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The 1980s photo shows an open gap here, and the tax record dates the present building 1988. The map has a tower-like shape of 46.7 m.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-3",
+   "today": "1-1053-3"
+  },
+  "gameId": 2021,
+  "address": "600 Tenth Avenue",
+  "name": null,
+  "built": "c. 1895 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 17.3,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "tenthAvenue": "Tan brick with stone bands at the floors, five bays, stepped parapet with a dark top, fire escape on the right-hand bays, shop behind street planting."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 3",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 600 Tenth Avenue, c. 1895, Neo-Federal tenement",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-4",
+   "today": "1-1053-4"
+  },
+  "gameId": 1246,
+  "address": "602 Tenth Avenue",
+  "name": null,
+  "built": "c. 1895 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 17.3,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "tenthAvenue": "Dark brown brick tenement with stone trim, fire escapes, shop with a sign at the street; its blank pale side wall faces the open lot to the north."
+  },
+  "sides": "Blank pale wall on the north side.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 4",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 602 Tenth Avenue, c. 1895, Neo-Federal tenement",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Bay count and cornice: the view is very oblique"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet. That is consistent with the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-5",
+   "today": "1-1053-5"
+  },
+  "gameId": 2771,
+  "address": "461 West 43rd Street",
+  "name": null,
+  "built": "c. 1875 (CB4 survey list of 2019, a surveyor's date)",
+  "demolished": null,
+  "heightM": 17.7,
+  "heightSource": "map (city footprint data, today)",
+  "storeys": "4 and a raised basement",
+  "footprint": null,
+  "use": "House",
+  "front": {
+   "west43rd": "Grey-painted row house, three bays, flat lintels, deep bracketed cornice with small gabled dormers above, high stoop to a round-arched door, arched basement openings."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record alteration 1977: something may have changed after summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 461 West 43rd, c. 1875",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "What the 1977 alteration did"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.7 m here, without a front of its own yet. That is consistent with the 4 and a raised basement stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1977"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-1053-61",
+   "today": "1-1053-7503"
+  },
+  "gameId": 356,
+  "address": "604-612 Tenth Avenue / 464 West 44th Street (old lot 61)",
+  "name": null,
+  "built": "No building in the 1980s photo; present building 2007 (city tax record and survey)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "tenthAvenue": "Open parking lot with a gate frame and sign at the sidewalk; rears of other buildings behind and a tall blank wall beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 61",
+    "date": "1983-88",
+    "shows": "The parking lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Manhattan CB4 letter of January 2021, enclosed survey and building list (dated 2019): 604-612 Tenth Avenue, 2007, contemporary apartments",
+    "link": "https://cbmanhattan.cityofnewyork.us/cb4/wp-content/uploads/sites/10/2021/01/08-CHKLU-Letter-to-SHPO-re-State-Historic-District-Preservation-Application-Paddys-Market-w.enclosure.pdf",
+    "page": "building list"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The 1980s photo of old lot 61 shows a parking lot, and the present building is of 2007. The map has a building of 18.7 m here.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

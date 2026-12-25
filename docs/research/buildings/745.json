@@ -1903,5 +1903,305 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-745-62 (number inferred; no photo)",
+   "today": "1-745-7501"
+  },
+  "gameId": 282,
+  "address": "346 West 22nd Street",
+  "name": null,
+  "built": "1841 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west22nd": "Red brick row house like its neighbors: three windows to a floor, white sashes, dark cornice running along the row, long parlor windows, high stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 1986.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00745/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 745 lot 61",
+    "date": "1983-88",
+    "shows": "No. 346 at the right edge of the picture of 344",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00745/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 745 lot 63",
+    "date": "1983-88",
+    "shows": "No. 346 at the left of the picture of 348",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "346 has no picture of its own; it is read from the neighbors'"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. Somewhat tall for the house but within reason.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "not known",
+   "today": "1-745-7502"
+  },
+  "gameId": "4928, 4929, 4930, 4931, 4932, 4933, 4934",
+  "address": "360 West 22nd Street",
+  "name": null,
+  "built": "1965 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "all": "Tall pale apartment slab of 1965, seen only from a distance above the low houses of Ninth Avenue."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00745/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 745 lot 2",
+    "date": "1983-88",
+    "shows": "The upper part of the tower behind 182 Ninth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "No close photo: wall color, bays and base are not described"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 47 m here, without a front of its own yet. That agrees with 16 floors built in 1965.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-745-33",
+   "today": "1-745-7503"
+  },
+  "gameId": "1838",
+  "address": "221 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "eighthAvenue": "Narrow house with a cream front, three windows on each of two upper floors, flat dark cornice, shop with a long sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00745/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 745 lot 33",
+    "date": "1983-88",
+    "shows": "The front from across Eighth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which map part covers which old house is read from the order along the avenue"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a part of 29.2 m here (1838), which copies the building of 1998. In the 1980s this is a three-story house with a shop.",
+  "grade": 1,
+  "visibility": 0.005,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-745-34",
+   "today": "1-745-7503"
+  },
+  "gameId": "1837, 1838",
+  "address": "223 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "eighthAvenue": "Narrow house painted dark blue-gray, three windows on each of two upper floors, shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00745/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 745 lot 34",
+    "date": "1983-88",
+    "shows": "The front from across Eighth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which map part covers which old house is read from the order along the avenue"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has parts of 29.2 m and 4.7 m here, without a front of its own yet. In the 1980s this is a three-story house; 29.2 m copies the building of 1998.",
+  "grade": 1,
+  "visibility": 0.005,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-745-35",
+   "today": "1-745-7503"
+  },
+  "gameId": "1837",
+  "address": "225-227 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "eighthAvenue": "Wide dark red brick pair, two upper floors of windows with stone lintels, a fire escape across them, one long bright shop front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00745/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 745 lot 35",
+    "date": "1983-88",
+    "shows": "The front from across Eighth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which map part covers which old house is read from the order along the avenue"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 4.7 m here, without a front of its own yet. The 1980s photo shows three stories.",
+  "grade": 2,
+  "visibility": 0.002,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-745-37",
+   "today": "1-745-7503"
+  },
+  "gameId": "1837",
+  "address": "229 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "eighthAvenue": "Red brick house, four windows on the top floor, a wide band of windows on the second, shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00745/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 745 lot 37",
+    "date": "1983-88",
+    "shows": "The front from across Eighth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which map part covers which old house is read from the order along the avenue"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 4.7 m here, without a front of its own yet. The 1980s photo shows three stories.",
+  "grade": 2,
+  "visibility": 0.002,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-745-2",
+   "today": "1-745-7504"
+  },
+  "gameId": 3985,
+  "address": "182 Ninth Avenue",
+  "name": null,
+  "built": "1854 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop with flats above",
+  "front": {
+   "ninthAvenue": "Painted pale cream or gray, three windows on each of three upper floors with white frames, a low cornice, dark shop front with an awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record: altered 2005.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00745/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 745 lot 2",
+    "date": "1983-88",
+    "shows": "The whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.6 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

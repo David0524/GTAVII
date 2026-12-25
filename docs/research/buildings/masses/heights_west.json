@@ -38,6 +38,42 @@
    "certainty": "assumed"
   },
   {
+   "building": 382,
+   "address": "437-443 West 45th Street (through to 432-442 West 46th)",
+   "block": "1055",
+   "now": 10.0,
+   "storeys": 1,
+   "top": 4.5,
+   "certainty": "assumed"
+  },
+  {
+   "building": 350,
+   "address": "444 Tenth Avenue, corner of W 35th",
+   "block": "732",
+   "now": 18.7,
+   "storeys": "about 2 (only the edge is seen)",
+   "top": 8.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 1837,
+   "address": "225-227 Eighth Avenue",
+   "block": "745",
+   "now": 4.7,
+   "storeys": 3,
+   "top": 11.5,
+   "certainty": "assumed"
+  },
+  {
+   "building": 1837,
+   "address": "229 Eighth Avenue",
+   "block": "745",
+   "now": 4.7,
+   "storeys": 3,
+   "top": 11.5,
+   "certainty": "assumed"
+  },
+  {
    "building": 4121,
    "address": "341 West 25 Street",
    "block": "749",
@@ -71,6 +107,33 @@
    "now": 4.7,
    "storeys": 6,
    "top": 22.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 272,
+   "address": "238-240 Seventh Avenue, corner of W 24th Street (today 200 West 24th)",
+   "block": "773",
+   "now": 4.7,
+   "storeys": 4,
+   "top": 15.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 2435,
+   "address": "about 125 West 22nd Street (now part of 125 West 22nd)",
+   "block": "798",
+   "now": 15.2,
+   "storeys": 1,
+   "top": 4.5,
+   "certainty": "assumed"
+  },
+  {
+   "building": 4037,
+   "address": "140 West 24th Street (old lot 63)",
+   "block": "799",
+   "now": 22.2,
+   "storeys": 3,
+   "top": 11.5,
    "certainty": "assumed"
   },
   {

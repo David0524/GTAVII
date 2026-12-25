@@ -522,5 +522,44 @@
   "verdictWhy": "The map has a stand-in of 22.2 m (6 floors). No 1980s photo of an old building was found on this lot.",
   "grade": null,
   "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-796-1",
+   "today": "1-796-1"
+  },
+  "gameId": 1419,
+  "address": "171-177 Seventh Avenue, corner of W 20th",
+  "name": null,
+  "built": "1938 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 20.1,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartments over shops",
+  "front": {
+   "whole": "Modern apartment house of cream brick with steel windows that wrap round the corners, thin vertical brick lines, flat roof with low stepped blocks, fire escapes on W 20th; shops with large panes in a pale base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.1 m here, without a front of its own yet. The height fits the stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]
