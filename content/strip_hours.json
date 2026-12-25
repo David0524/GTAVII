@@ -83,7 +83,8 @@
       "to": "01:00",
       "where": "W 42nd St, 7th–8th Aves, one at every second marquee",
       "does": "Call the show, tear a ticket, look at the sky.",
-      "step": 1
+      "step": 1,
+      "barks": "barks.door_calls"
     },
     {
       "id": "strip.ts_doorman",
@@ -97,7 +98,8 @@
       "to": "02:00",
       "where": "the doors in signs_trade.json, Broadway and 7th Ave, W 42nd–47th St",
       "does": "One to a door. Arms folded; opens it a hand's width, never enough to see in.",
-      "step": 1
+      "step": 1,
+      "barks": "barks.door_calls"
     },
     {
       "id": "strip.barker",
@@ -111,7 +113,8 @@
       "to": "01:00",
       "where": "The Peacock Row and The Tall Heel",
       "does": "Works the sidewalk three steps each way from the board.",
-      "step": 1
+      "step": 1,
+      "barks": "barks.door_calls"
     },
     {
       "id": "strip.handbills",
