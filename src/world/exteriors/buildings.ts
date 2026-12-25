@@ -61,35 +61,34 @@ const FLAT_PH = (() => {
 })();
 const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
 
-/** Flatiron Building, 175 Fifth Ave (D. H. Burnham & Co., 1902): rusticated limestone base (ground + 3), a buff glazed
- *  terracotta shaft with shallow oriel bays, an arcaded capital and attic under a deep terracotta cornice. The 1905
- *  penthouse is not modelled yet (the roof stops at the cornice, ~82 m; LiDAR 91.5 m). */
+/** Flatiron Building, 175 Fifth Ave (D. H. Burnham & Co., 1902), after the Park Service's two photographs of 1979 (docs/research 851): nine wide bays on each long
+ *  side; a banded limestone base of four storeys, wide triple windows in the second and third; twelve storeys of pairs in banded stone, three canted oriels over
+ *  eight of them; the last with round heads; then a rich band, giant arches two storeys high between decorated piers, an attic, and a cornice 1.9 m deep with a
+ *  balustrade. The shops keep their own narrower bays: interiors' rooms stand on them. */
+const TC = 'terracotta_buff' as const, LS = 'limestone' as const;
 HERO_BUILDINGS.flatiron = {
   id: 'flatiron', name: 'Flatiron Building', address: '175 Fifth Avenue', gameId: 436,
-  tint: { limestone: [0.8, 0.83, 0.88] }, // the base a step darker and cooler than the glazed shaft: rough stone holds more soot
-  bbox: [-4.6, 25.5, -17.0, 46.3],
+  tint: { limestone: [0.95, 0.96, 0.97] },
+  bbox: [-4.6, 25.5, -17.0, 46.3], use: 'office',
   floors: [
-    { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: 'limestone' },
-    { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3 },
-    { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3 },
-    { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3, courseAbove: 0.45, trim: 'limestone' },
-    // banding: a thin sill moulding every storey, a heavy belt course every third
-    ...Array.from({ length: 12 }, (_, i) => ({ kind: 'paired' as const, h: 3.85, mat: 'terracotta_buff' as const, surround: false, oriel: true, w: 0.95, sill: 0.75, head: 3.1, courseAbove: i % 3 === 2 ? 0.42 : 0.12, trim: 'terracotta_buff' as const })),
-    { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5, courseAbove: 0.3, trim: 'terracotta_buff' },
-    { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5 },
-    { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5, courseAbove: 0.35, trim: 'terracotta_buff' },
-    { kind: 'single', h: 3.4, mat: 'terracotta_buff', surround: false, w: 0.8, sill: 0.8, head: 2.6 },
+    { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: LS },
+    ...[0, 1].map((i) => ({ kind: 'triple' as const, h: 4.3, mat: LS, surround: false, w: 1.35, sill: 0.75, head: 3.5, trim: LS, courseAbove: i ? 0.4 : 0.22 })),
+    { kind: 'paired', h: 3.9, mat: TC, surround: false, w: 1.65, sill: 0.75, head: 3.1, courseAbove: 0.5, trim: TC },
+    ...Array.from({ length: 11 }, (_, i) => ({ kind: 'paired' as const, h: 3.72, mat: LS, surround: false, oriel: i > 1 && i < 10, w: 1.65, sill: 0.7, head: 3.0, courseAbove: i === 1 ? 0.34 : 0.12, trim: LS })),
+    { kind: 'paired', arch: true, h: 3.9, mat: LS, surround: false, w: 1.55, sill: 0.6, head: 3.4, courseAbove: 0.3, trim: TC },
+    { kind: 'paired', h: 3.6, mat: TC, surround: false, w: 1.5, sill: 0.65, head: 2.65, courseAbove: 0.5, trim: TC },
+    { kind: 'arched', giant: true, h: 7.4, mat: TC, surround: false, w: 3.3, sill: 0.35, head: 6.85, courseAbove: 0.35, trim: TC },
+    { kind: 'paired', h: 2.7, mat: TC, surround: false, w: 1.05, sill: 0.7, head: 2.0, trim: TC },
   ],
-  cornice: { h: 2.6, proj: 1.3, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
-  roofH: 81.7, reveal: 0.3, orielDepth: 0.85,
-  piers: { fromFloor: 4, toFloor: 15, mat: 'terracotta_buff', w: 0.42, proj: 0.14 },
+  cornice: { h: 4.0, proj: 1.9, frieze: TC, corbel: TC, cap: TC, deep: { pitch: 1.2, rail: 1.5, bay: 5.8 } },
+  roofH: 80.2, reveal: 0.3, orielDepth: 0.75, orielCant: 1.05,
   roof: FLAT_TOWER,
-  faces: facesFromRing(FLAT_TOWER, { minStreet: 3, bay: 3.6, margin: 0.6, oriels: (len) => (len > 30 ? Array.from({ length: 20 }, (_, i) => i).filter((i) => i % 3 === 1) : []) }),
+  faces: facesFromRing(FLAT_TOWER, { minStreet: 3, bay: 5.9, shopBay: 3.6, margin: 0.6, oriels: (len) => (len > 30 ? [1, 4, 7] : []) }),
 };
 /** The 1905 penthouse (22nd storey), set back on the roof. */
 HERO_BUILDINGS.flatiron_ph = {
   id: 'flatiron_ph', name: 'Flatiron penthouse', address: '175 Fifth Avenue (roof)', gameId: 436,
-  bbox: [-4.6, 25.5, -17.0, 46.3], base: 81.7,
+  bbox: [-4.6, 25.5, -17.0, 46.3], base: 80.2,
   floors: [{ kind: 'single', h: 4.4, mat: 'terracotta_buff', surround: false, w: 0.9, sill: 0.9, head: 3.4 }],
   cornice: { h: 0.9, proj: 0.35, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
   roofH: 5.3, reveal: 0.18, roof: FLAT_PH,
