@@ -172,7 +172,6 @@ Other leads and notes (not counted):
 - Nothing on Farley bronze lamps in the 1970s, or on column diameter and spacing. No HABS survey of the post office turned up.
 - Blocked (403): MCNY, Urban Archive, Getty, National Gallery of Art, Eastman Museum, CSMonitor, Washington Post. rp-digitalcollections.nypl.org did not resolve (it may need to be allowed in the session's network settings). Wikimedia search and API were rate limited, so Commons was browsed by category.
 
-
 ## Fifth Avenue, 33rd to 35th St (exteriors 6)
 
 ### Empire State Building, 350 Fifth

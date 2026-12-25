@@ -1,0 +1,447 @@
+{
+ "note": "Block 837: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/837.json",
+ "remove": [
+  {
+   "id": 2330,
+   "certain": false,
+   "why": "Open lot in the 1980s photograph; 1974 itself not seen."
+  }
+ ],
+ "buildings": [
+  {
+   "building": 2742,
+   "new": false,
+   "replaces": [
+    2742
+   ],
+   "lot": "837/6",
+   "name": null,
+   "address": "57-63 West 35th Street",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "city footprint record BIN 1015885, the one demolished 2011",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 24.4,
+     "ring": [
+      [
+       -285.9,
+       -1002.4
+      ],
+      [
+       -286.1,
+       -1017
+      ],
+      [
+       -286.2,
+       -1025.9
+      ],
+      [
+       -283.2,
+       -1026
+      ],
+      [
+       -263.7,
+       -1026.1
+      ],
+      [
+       -263.5,
+       -1006.3
+      ],
+      [
+       -263.5,
+       -1002.5
+      ],
+      [
+       -285.9,
+       -1002.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 2467,
+   "new": false,
+   "replaces": [
+    2467
+   ],
+   "lot": "837/67",
+   "name": null,
+   "address": "38 West 36th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -180.6,
+       -1035.3
+      ],
+      [
+       -180.8,
+       -1062.4
+      ],
+      [
+       -180.5,
+       -1062.4
+      ],
+      [
+       -175.9,
+       -1062.4
+      ],
+      [
+       -175.7,
+       -1041.4
+      ],
+      [
+       -175.7,
+       -1035.4
+      ],
+      [
+       -180.3,
+       -1035.3
+      ],
+      [
+       -180.6,
+       -1035.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900090,
+   "new": true,
+   "replaces": [
+    2467
+   ],
+   "lot": "837/68",
+   "name": null,
+   "address": "40 West 36th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -180.8,
+       -1062.4
+      ],
+      [
+       -180.6,
+       -1035.3
+      ],
+      [
+       -185.5,
+       -1035.3
+      ],
+      [
+       -185.7,
+       -1062.3
+      ],
+      [
+       -180.8,
+       -1062.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900091,
+   "new": true,
+   "replaces": [
+    2467
+   ],
+   "lot": "837/69",
+   "name": null,
+   "address": "42 West 36th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -190.4,
+       -1035.3
+      ],
+      [
+       -190.6,
+       -1062.3
+      ],
+      [
+       -190.2,
+       -1062.3
+      ],
+      [
+       -185.7,
+       -1062.3
+      ],
+      [
+       -185.7,
+       -1062.3
+      ],
+      [
+       -185.5,
+       -1035.3
+      ],
+      [
+       -185.5,
+       -1035.3
+      ],
+      [
+       -190,
+       -1035.3
+      ],
+      [
+       -190.4,
+       -1035.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900092,
+   "new": true,
+   "replaces": [
+    2467
+   ],
+   "lot": "837/70",
+   "name": null,
+   "address": "44 West 36th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -190.6,
+       -1062.3
+      ],
+      [
+       -190.4,
+       -1035.3
+      ],
+      [
+       -195.4,
+       -1035.3
+      ],
+      [
+       -195.6,
+       -1062.3
+      ],
+      [
+       -192.9,
+       -1062.3
+      ],
+      [
+       -190.6,
+       -1062.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 344,
+   "new": false,
+   "replaces": [
+    344
+   ],
+   "lot": "837/72",
+   "name": null,
+   "address": "50 West 36th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "today's footprint BIN 1015912 on the same lot (new building; outline approximate)",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -210.1,
+       -1032.7
+      ],
+      [
+       -210.5,
+       -1056.1
+      ],
+      [
+       -201.5,
+       -1056.1
+      ],
+      [
+       -201,
+       -1032.8
+      ],
+      [
+       -201.8,
+       -1032.8
+      ],
+      [
+       -202.8,
+       -1032.8
+      ],
+      [
+       -207.6,
+       -1032.7
+      ],
+      [
+       -210.1,
+       -1032.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 158,
+   "new": false,
+   "replaces": [
+    158
+   ],
+   "lot": "837/74",
+   "name": null,
+   "address": "52-56 West 36th Street",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "today's footprint BIN 1015913 on the same lot (new building; outline approximate)",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.3,
+     "ring": [
+      [
+       -210.5,
+       -1056.1
+      ],
+      [
+       -210.1,
+       -1032.7
+      ],
+      [
+       -229.1,
+       -1032.4
+      ],
+      [
+       -228.6,
+       -1032.6
+      ],
+      [
+       -228.8,
+       -1056
+      ],
+      [
+       -210.5,
+       -1056.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900093,
+   "new": true,
+   "replaces": [],
+   "lot": "837/78",
+   "name": null,
+   "address": "60 West 36th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.1,
+     "ring": [
+      [
+       -235.4,
+       -1061.5
+      ],
+      [
+       -235.2,
+       -1039
+      ],
+      [
+       -235.2,
+       -1036.4
+      ],
+      [
+       -235.1,
+       -1032.3
+      ],
+      [
+       -248.8,
+       -1032.2
+      ],
+      [
+       -249,
+       -1058.3
+      ],
+      [
+       -249,
+       -1062.7
+      ],
+      [
+       -235.4,
+       -1062.7
+      ],
+      [
+       -235.4,
+       -1061.5
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

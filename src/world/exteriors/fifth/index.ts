@@ -21,7 +21,7 @@ export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth
 /** the kit's red brick as it comes, brown, plum, liver-gray, tan by turns, so a block is not one color */
 const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.7, 0.84, 0.86], [0.62, 0.66, 0.78], [0.86, 1.02, 1.1], [0.52, 0.64, 0.74], [0.84, 0.76, 0.78]];
 /** built elsewhere (chat 3 keeps the two corners of W 32nd it has already) or a landmark of its own to come */
-const SKIP = new Set([738, 1508, 4030, 494, 3981, 3317]), /** one face of a building: chat 3 draws 276 Fifth's W 30th St side */ SKIP_FACE = new Set(['2740_1']);
+const SKIP = new Set([738, 1508, 4030, 494, 3981, 3317, /* gone, moved or redrawn in engine 9.4.6, not fitted yet: */ 2834, 4130, 319, 3934, 2835]), /** one face of a building: chat 3 draws 276 Fifth's W 30th St side */ SKIP_FACE = new Set(['2740_1']);
 const whole = new Map<number, BuildingSpec>();
 for (const [run, list] of Object.entries(FIFTH_ROWS)) {
   let prev: RowPrev | undefined; const ids: string[] = [], built: { id: number; spec: BuildingSpec; i: number }[] = [];

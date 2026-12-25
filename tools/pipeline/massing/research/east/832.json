@@ -1,0 +1,227 @@
+{
+ "note": "Block 832: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/832.json",
+ "remove": [
+  {
+   "id": 3978,
+   "certain": false,
+   "why": "The game has invented lofts and tenements (7 and 4 storeys) here. In the 1980s this was a flat open parking lot with a booth."
+  },
+  {
+   "id": 3979,
+   "certain": false,
+   "why": "The game has invented lofts and tenements (7 and 4 storeys) here. In the 1980s this was a flat open parking lot with a booth."
+  },
+  {
+   "id": 3980,
+   "certain": false,
+   "why": "The game has invented lofts and tenements (7 and 4 storeys) here. In the 1980s this was a flat open parking lot with a booth."
+  }
+ ],
+ "buildings": [
+  {
+   "building": 3981,
+   "new": false,
+   "replaces": [
+    3981
+   ],
+   "lot": "832/44",
+   "name": null,
+   "address": "292 Fifth Avenue",
+   "built": 1910,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 23.5,
+     "ring": [
+      [
+       -35.2,
+       -634.7
+      ],
+      [
+       -35.1,
+       -627
+      ],
+      [
+       -62.5,
+       -626.9
+      ],
+      [
+       -62.6,
+       -634.5
+      ],
+      [
+       -35.2,
+       -634.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900035,
+   "new": true,
+   "replaces": [
+    3981
+   ],
+   "lot": "832/44",
+   "name": null,
+   "address": "294 Fifth Avenue",
+   "built": 1910,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.9,
+     "ring": [
+      [
+       -35.2,
+       -642.4
+      ],
+      [
+       -35.2,
+       -634.7
+      ],
+      [
+       -62.6,
+       -634.5
+      ],
+      [
+       -65.7,
+       -634.5
+      ],
+      [
+       -65.8,
+       -642.2
+      ],
+      [
+       -35.2,
+       -642.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900036,
+   "new": true,
+   "replaces": [
+    3981
+   ],
+   "lot": "832/46",
+   "name": null,
+   "address": "296 Fifth Avenue",
+   "built": 1910,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.6,
+     "ring": [
+      [
+       -35.3,
+       -648.2
+      ],
+      [
+       -35.2,
+       -642.4
+      ],
+      [
+       -65.8,
+       -642.2
+      ],
+      [
+       -65.8,
+       -648
+      ],
+      [
+       -38.4,
+       -648.2
+      ],
+      [
+       -35.3,
+       -648.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 420,
+   "new": false,
+   "replaces": [
+    420
+   ],
+   "lot": "832/63",
+   "name": null,
+   "address": "32 West 31st Street",
+   "built": null,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.3,
+     "ring": [
+      [
+       -178,
+       -658.1
+      ],
+      [
+       -172.2,
+       -658.1
+      ],
+      [
+       -172.2,
+       -657.9
+      ],
+      [
+       -172.2,
+       -657
+      ],
+      [
+       -171.9,
+       -630.2
+      ],
+      [
+       -179.9,
+       -630.2
+      ],
+      [
+       -180.1,
+       -657.4
+      ],
+      [
+       -180.1,
+       -658.1
+      ],
+      [
+       -178,
+       -658.1
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
