@@ -943,6 +943,13 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **One camera on foot:** mission play's look over a car that hides him (`src/camera/overCars.ts`), together with the arm that stops short of buses.
 - **Tests:** 770, 768 pass, 0 fail, 2 known TODO. **Not checked:** the fix on Low, Medium and High in integration's tree, night, rain; frame time.
 
+## 9.5.0 (2026-12-25): real walls, third batch of houses
+
+- **1,502 recorded houses wear their real walls** (`src/shared/wallKinds.ts`, `tools/pipeline/massing/walls.ts`): 505 tan, 272 brown and 177 red brick, 204 pale and 159 gray stone, 92 with ribbon windows, 61 glass curtain walls, 32 white or gray brick; 208 with a pale stone base. From research's list of wall families, only its sure ones. Before, a plain house took its color from its style alone. `npm run data:walls` fills any tree's tiles.
+- **Third batch of shapes:** list in `tools/pipeline/massing/CHANGES_BATCH3.md`. 268 stays although it was an open yard: a story room (the carriers' garage) is in it.
+- **Looked at** on integration's tree (044040817), High, WebGL2, 13:00, six places before and after. The glass tower was too black there; its panes mirror about a fifth now, **not yet looked at again**. WebGPU, night and frame time not checked.
+- **Tests:** 774, 772 pass, 0 fail, 2 known TODO.
+
 ## 9.4.8 (2026-12-25): what one owns; fronts with their own collision; first view past the pillar
 
 - **Owning things works.** Businesses, home improvements, the two car dealers, one's cars, summonses, the pound and the record page show gameplay's real books (`src/engine/OwnersBook.ts`). Dealers: Galloway at W 25th and Ninth, Park Lane Motors at Madison and E 39th, 9 to 21 h, on foot, "Go in".
