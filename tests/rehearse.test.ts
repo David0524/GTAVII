@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ALL_FRAMES, MAX_MS, MAY_GO_MS, Rehearsal, STOP_FRAMES } from '../src/cinematics/rehearse';
+import { ALL_FRAMES, HOLD_MS, heldLongEnough, MAX_MS, MAY_GO_MS, Rehearsal, STOP_FRAMES } from '../src/cinematics/rehearse';
 
 /** draws picture after picture; `missing(at, n)`: what the n-th picture at that stop lacks */
 const run = (missing: (at: number, n: number) => string[], ms = 16, seconds = 9) => {
@@ -26,4 +26,9 @@ test('asked several times a picture it counts the picture once', () => {
 test('after ten seconds a key press goes on with what is ready, not before', () => {
   let f = 0, t = 0; const r = new Rehearsal(9, { frames: () => f, now: () => t, missing: () => ['fifth'] }); f = 5; r.next(); t = MAY_GO_MS - 1; assert.equal(r.mayGo, false); assert.equal(r.go(), false); assert.equal(r.next(), 0);
   t = MAY_GO_MS; assert.equal(r.mayGo, true); assert.equal(r.go(), true); assert.equal(r.next(), null); assert.deepEqual(r.left, [{ at: 0, missing: ['fifth'] }]); assert.equal(r.mayGo, false);
+});
+test('one of its people never gets ready: any scene but the opening begins after 8 s all the same, and says who was missing; a machine that draws one picture a second gets its sixty first', () => {
+  const go = (ms: number) => { let f = 0, t = 0; const r = new Rehearsal(1.1, { frames: () => f, now: () => t, missing: () => ['char.walter_hollis not loaded'] }, 90_000, false); while (r.next() !== null) { f++; t += ms; } return { t, r }; };
+  for (const ms of [16, 33, 100]) { const q = go(ms); assert.ok(q.t <= HOLD_MS + 2 * ms, `${q.t} ms at ${ms}`); assert.match(q.r.left[0].missing[0], /walter_hollis/); } const slow = go(1000).t; assert.ok(slow >= 55_000 && slow <= 90_000, `${slow}`);
+  assert.equal(heldLongEnough(7000, 500, 90_000), false); assert.equal(heldLongEnough(8000, 500, 90_000), true); assert.equal(heldLongEnough(8000, 8, 90_000), false);
 });

@@ -58,6 +58,7 @@ const ROOMS_FILE = Object.values(import.meta.glob('/content/interiors.json', { e
 const FOOD_FILE = Object.values(import.meta.glob('/content/food.json', { eager: true, import: 'default' }))[0];
 const ROOM_TALK = Object.values(import.meta.glob('/content/room_talk.json', { eager: true, import: 'default' }))[0];
 type Overhear = import('./audio/dialogue/dialogue').DialogueSystem['overhear'];
+const SCENE_TRIGGERS = (Object.values(import.meta.glob('/content/cutscene_triggers.json', { eager: true, import: 'default' }))[0] as { triggers?: SceneTrigger[] } | undefined)?.triggers ?? [];
 const DAYS_THAT_WAIT = (Object.values(import.meta.glob('/content/calendar.json', { eager: true, import: 'default' }))[0] as { waits?: Wait[] } | undefined)?.waits ?? [];
 const NEXT_DAY = Object.values(import.meta.glob('/content/next_day.json', { eager: true, import: 'default' }))[0];
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
@@ -114,7 +115,9 @@ import { StandInBody, type PlayerBody } from './player/StandInBody';
 import { Party } from './player/Party';
 import { SaveManager } from './save/SaveManager';
 import { registerSection, type SaveData } from './save/schema';
-import { dayPasses, type Wait } from './world/calendar';
+import { scenesAhead, type SceneTrigger } from './cinematics/triggers';
+import { cutsceneCastIds } from './cinematics/content';
+import { dayPasses, eveFor, type Wait } from './world/calendar';
 import { calendar, worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
 import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
@@ -1849,6 +1852,7 @@ async function main() {
       // cartridges are counted by the round and handed over by the box ("box of 50"): the revolver of M7 came with one
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; const d = g.reg.item(item); g.inv.give(party.activeId, item, d.kind === 'ammo' ? d.rounds ?? 1 : 1); return true; },
       setDate: (date) => { if (date > worldClock.date) worldClock.date = date; }, // never back
+      eveFor: (id) => eveFor(DAYS_THAT_WAIT, id), backToEve: (eve) => { if (worldClock.date > eve) worldClock.date = eve; }, // (but for the day a job brought along)
       setWeather: (w) => { worldClock.weather = w; },
       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
       power: (zone, state, seconds) => power.set(zone, state, seconds), riding: () => elevators.busy,
@@ -2061,6 +2065,9 @@ async function main() {
   const talkLight = createTalkLight(), speakerBody = (who: string) => (who === '@lead' ? body : castStage.bodies().find((b) => b.who === who)?.ch ?? companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`))?.ch ?? null) as Parameters<typeof talkLight.update>[2];
   /** "Sit and eat with Mi-sook": he sits for that talk (staging's `lead_slot`), and stands again where he stood before it */
   const chair = { key: '', at: null as { x: number; y: number; z: number; yaw: number; seat: number } | null, from: null as { x: number; y: number; z: number } | null };
+  // the people of the next film load while he walks to it, one after the other (oversight, 25 Dec: the real cure for black before a scene). Low keeps its own cutscene heads apart, for memory
+  let filmsFor = ''; const nextFilm = () => { const m = missions?.active, key = m ? `${m.def.id}#${m.idx}` : ''; if (key === filmsFor) return; filmsFor = key; if (!m || !chars || quality.name === 'low') return;
+    void (async () => { for (const id of scenesAhead(SCENE_TRIGGERS, m.def.id, m.def.objectives, m.idx)) for (const c of await cutsceneCastIds(id)) { if (filmsFor !== key) return; if (c.startsWith('char.')) await chars!.preloadCine([c]).catch(() => undefined); } })(); };
   const sitLead = () => {
     const a = missions?.active, o = a?.def.objectives[a.idx], role = o && a!.busy && o.type === 'dialogue' && missions!.scenePartner && !driving?.driving && mode === 'onfoot' && uiRef.ui?.state !== 'cutscene' ? missions!.stagingNow?.lead_slot : undefined, room = role ? missions!.roomWanted : null, key = role && room ? `${a!.def.id}#${a!.idx}` : meal.at ? 'meal' : '';
     const body3 = body as unknown as { setSeat?(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void };
@@ -2452,7 +2459,7 @@ async function main() {
         elevators.update(dt);
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
         if ((elevT -= dt) <= 0) {
-          elevT = 0.2; const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); if (gp) { const o = missions?.active?.def.objectives[missions.active.idx]; gp.g.noTravel = companions.length > 0 || !!missions?.active?.busy || /^(follow|escort|chase|race|protect)$/.test(o?.type ?? ''); } elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
+          elevT = 0.2; nextFilm(); const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); if (gp) { const o = missions?.active?.def.objectives[missions.active.idx]; gp.g.noTravel = companions.length > 0 || !!missions?.active?.busy || /^(follow|escort|chase|race|protect)$/.test(o?.type ?? ''); } elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
           if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); }
             if (storyAct !== narrativeState.act) gp.g.setStory({ act: storyAct = narrativeState.act }); } // no sleeping through a job
           const ins = interiors && !inCar ? interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z) : null;
