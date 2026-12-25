@@ -312,6 +312,9 @@ export interface UiHost {
   /** What the camera's view still lacks, by name: blocks on their way, fronts showing their plain shell, programs, things left out of the last
    *  picture. Empty: all of it is drawn (cinematics/rehearse.ts, before the opening's first picture). */
   viewMissing?(): string[];
+  /** The fronts the camera sees in their full version at any distance (High and Ultra), asked every picture while it lasts; false gives the
+   *  distances back: at a cut, never during a shot. */
+  frontsFull?(on: boolean): void;
   /** pictures drawn to the end so far */
   drawnFrames?(): number;
   /** Shader programs still compiling/linking (main.ts links.pending()): the warm-up hold also lets go once few are left. */
