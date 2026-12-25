@@ -1,0 +1,37 @@
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 76cd4cd0..a3a7b6d1 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -269,6 +269,13 @@ export interface MissionHost {
+ 
+ const isDone = (s: unknown) => typeof s === 'string' && s.startsWith('done');
+ /** a job of the main story (side pieces repeat, come and go) */
++/** "Go into …" as the HUD can show it (40 characters): without the writers' brackets ("OTB parlor, invented"), the room itself where it has a name
++ *  of its own ("the whispering arches"), else the house */
++export function goInto(name: string | undefined): string {
++  if (!name) return 'Go in';
++  const n = name.replace(/\s*\([^)]*\)/g, ''), own = n.split(': ').at(-1)!; for (const q of [n, ...(/^the /.test(own) ? [own] : []), n.split(/[:,] /)[0]]) if (q.length <= 32) return `Go into ${q}`;
++  return 'Go inside';
++}
+ const isMain = (m: MissionDef) => m.number !== undefined && m.kind !== 'side';
+ /** how anyone feels about anyone, from hate to trust */
+ const FEELING = 5;
+@@ -704,7 +711,7 @@ export class MissionRuntime {
+     // at its door for a good while and still not in. A build without the room plays the scene here after a minute. One that has it
+     // lets him take his time (he is waiting for eleven o'clock out on the sidewalk): only ten minutes there mean the door is broken
+     if (Math.hypot(at.x - p.x, at.z - p.z) < 30 && (a.heldT = (a.heldT ?? 0) + dt) > (this.roomOf(room) ? 600 : 60)) { a.gaveUp = a.idx; console.warn(`[mission] ${a.def.id} ${o.id}: could not get into ${room}; played outside`); return false; }
+-    if (a.said !== room) { a.said = room; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: name ? `Go into ${name}` : 'Go in', target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
++    if (a.said !== room) { a.said = room; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: goInto(name), target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
+     return true;
+   }
+   /** On the right floor but not in the very room the step names (Mr. Hollis's 1112, not the corridor): the marker is on whoever waits in it.
+@@ -1036,7 +1043,8 @@ export class MissionRuntime {
+     if (!this.inLegCar(a, o, p)) return;
+     switch (o.type) {
+       case 'goto': done = near(o.radius ?? 15); break;
+-      case 'enter_interior': done = this.inAnyInterior([o.to, o.marker, o.at], p); break;
++      // the room the step names, not also the building it is in: the front door of Grand Central was "the whispering arches" (M24 o1b), the Arden's lobby its boiler room
++      case 'enter_interior': { const room = [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')); done = room ? this.inInterior(room, p) : this.inAnyInterior([o.to, o.marker, o.at], p); break; }
+       case 'wait':
+         if (!a.asked && this.outside(a, o, p, dt)) return; // waiting at the desk is done at the desk
+         if (!o.until && o.seconds) { done = this.waited(a, o, p, dt); break; }

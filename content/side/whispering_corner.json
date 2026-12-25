@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The clerk under Grand Central's clock",
-      "script": "dlg.side_whispering_corner_1"
+      "script": "dlg.side_whispering_corner_1",
+      "place": "interior.grand_central_concourse"
     },
     {
       "id": "o2",
@@ -37,7 +38,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Ida Lorne, ankle in plaster",
-      "script": "dlg.side_whispering_corner_2"
+      "script": "dlg.side_whispering_corner_2",
+      "place": "E 41st St & Madison Ave"
     },
     {
       "id": "o5",
@@ -48,13 +50,15 @@
       "time": [
         "17:30",
         "18:30"
-      ]
+      ],
+      "at": "interior.grand_central_concourse"
     },
     {
       "id": "o6",
       "type": "dialogue",
       "text": "Face the tile. Say it for her.",
-      "script": "dlg.side_whispering_corner_3"
+      "script": "dlg.side_whispering_corner_3",
+      "marker": "interior.gc_whispering_gallery"
     }
   ],
   "fail": [],

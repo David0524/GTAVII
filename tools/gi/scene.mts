@@ -44,7 +44,7 @@ class Acc {
 }
 
 /** GroundMaterial's mid tones by facade.x kind */
-export const GROUND: Record<number, [number, number, number]> = { 0: [0.0865, 0.083, 0.0793], 1: [0.31, 0.297, 0.276], 2: [0.09, 0.085, 0.05], 3: [0.035, 0.03, 0.027], 4: [0.31, 0.297, 0.276], 10: [0.16, 0.15, 0.14], 20: [0.3, 0.285, 0.26], 21: [0.3, 0.22, 0.07] };
+export const GROUND: Record<number, [number, number, number]> = { 0: [0.1065, 0.105, 0.1025], 1: [0.31, 0.297, 0.276], 2: [0.09, 0.085, 0.05], 3: [0.035, 0.03, 0.027], 4: [0.31, 0.297, 0.276], 10: [0.16, 0.15, 0.14], 20: [0.3, 0.285, 0.26], 21: [0.3, 0.22, 0.07] };
 /** FacadeMaterial by style: window coverage winFrac × (head − sill) × 0.85, glass and shades average ~0.12 */
 const COVER: Record<number, number> = { 1: 0.23, 2: 0.44, 3: 0.44, 6: 0.38, 9: 0.19, 10: 0.27 };
 function facadeAlbedo(m: MeshArrays, v: number): [number, number, number] {
@@ -93,6 +93,15 @@ function drawnTrees(d: { trees: number[][]; benches: number[][]; lamps: number[]
 export interface GlowRect { x: number; y: number; z: number; u: [number, number, number]; v: [number, number, number]; n: [number, number, number]; rgb: [number, number, number] }
 /** glass from 0.6 to 2.8 m above the pavement */
 const glow = (w: ShopWindow): GlowRect => ({ x: w.x, y: w.y + 1.7, z: w.z, u: [-w.nz * w.hw, 0, w.nx * w.hw], v: [0, 1.1, 0], n: [w.nx, 0, w.nz], rgb: w.rgb });
+/** what else glows, by area: tools/gi/glows/<area>.json, a list of GlowRect in world metres, written by the area's exteriors session (lobbies, marquees, neon) */
+export function areaGlows(dir = path.join(import.meta.dirname, 'glows')): GlowRect[] {
+  if (!fs.existsSync(dir)) return []; const out: GlowRect[] = [];
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) for (const [i, g] of (JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as GlowRect[]).entries()) {
+    const ok = [g.x, g.y, g.z].every(Number.isFinite) && [g.u, g.v, g.n, g.rgb].every((v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)) && Math.abs(Math.hypot(...g.n) - 1) < 0.01 && Math.abs(g.u[0] * g.n[0] + g.u[1] * g.n[1] + g.u[2] * g.n[2]) < 0.05 * Math.hypot(...g.u) && Math.abs(g.v[0] * g.n[0] + g.v[1] * g.n[1] + g.v[2] * g.n[2]) < 0.05 * Math.hypot(...g.v) && g.rgb.every((c) => c >= 0);
+    if (!ok) throw new Error(`tools/gi/glows/${f}, entry ${i}: x, y, z numbers; u, v (half sizes) across n; n of length 1; rgb >= 0`); out.push(g);
+  }
+  return out;
+}
 /** a lit shop window: middle of the glass at the pavement, half width, outward normal, light colour x strength (exteriors' pavespill quads:
  *  there is one only for a bay that is lit; uv = metres from the bay's middle and out from the glass, r strength, g half width - 0.1, b cool share) */
 export interface ShopWindow { x: number; y: number; z: number; hw: number; nx: number; nz: number; rgb: [number, number, number] }
@@ -185,5 +194,6 @@ export async function buildScene(region: [number, number, number, number], conte
     acc.add(new Float32Array(V.flat()), new Uint32Array(Q.flatMap(([a, b, d, e]) => [a, b, d, a, d, e])), 0, 0, 0, () => [0.06, 0.09, 0.035], TWO_SIDED);
   }
   log.push(`${bushes} tall bushes`);
-  return { soup: acc.finish(), log, glows: [...shops.values()].map(glow) };
+  const extra = areaGlows().filter((g) => g.x > x0 - 90 && g.x < x1 + 90 && g.z > z0 - 90 && g.z < z1 + 90); if (extra.length) log.push(`${extra.length} glowing rectangles from tools/gi/glows`);
+  return { soup: acc.finish(), log, glows: [...[...shops.values()].map(glow), ...extra] };
 }

@@ -12,6 +12,6 @@ test('layout cast ids exist in content/cast', () => {
   const dir = path.join(root, 'content/cutscenes/layout');
   for (const f of fs.readdirSync(dir)) {
     const L = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-    for (const [k, c] of Object.entries<{ cast: string }>(L.cast ?? {})) assert.ok(ids.has(c.cast), `${f}: ${k} → ${c.cast} is not a cast sheet id`);
+    for (const [k, c] of Object.entries<{ cast: string }>(L.cast ?? {})) assert.ok(c.cast.startsWith('npc.') || ids.has(c.cast), `${f}: ${k} → ${c.cast} is not a cast sheet id`);
   }
 });

@@ -17,7 +17,8 @@
         "all": [
           "flag.club_count_settled"
         ]
-      }
+      },
+      "if": "flag.club_count_settled"
     },
     {
       "id": "l2b",
@@ -26,9 +27,26 @@
       "text": "It's eleven hundred short. Tina's cousin. My mistake. I'll make it good.",
       "requires": {
         "none": [
+          "flag.club_count_settled",
+          "flag.tina_told_table"
+        ]
+      },
+      "if": "!flag.club_count_settled && !flag.tina_told_table"
+    },
+    {
+      "id": "l2c",
+      "speaker": "char.delphine_moore",
+      "emotion": "steady",
+      "text": "It's eleven hundred short. Tina told you why herself. The rest is all there.",
+      "requires": {
+        "all": [
+          "flag.tina_told_table"
+        ],
+        "none": [
           "flag.club_count_settled"
         ]
-      }
+      },
+      "if": "flag.tina_told_table && !flag.club_count_settled"
     },
     {
       "id": "l3b",
@@ -42,7 +60,11 @@
         "none": [
           "flag.club_count_settled"
         ]
-      }
+      },
+      "setFlags": [
+        "flag.club_count_settled"
+      ],
+      "if": "flag.tina_stays && !flag.club_count_settled"
     },
     {
       "id": "l2",

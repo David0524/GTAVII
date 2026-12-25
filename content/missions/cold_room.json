@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-18",
       "1974-07-18"
+    ],
+    "missionsDone": [
+      "mission.contact_prints"
     ]
   },
   "start": {
@@ -35,6 +38,13 @@
   },
   "objectives": [
     {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Talk to Mayhew outside the Corwin",
+      "script": "dlg.m14_mayhew_list",
+      "place": "loc.corwin_hotel"
+    },
+    {
       "id": "o1",
       "type": "enter_interior",
       "text": "Collect at Kallis Furs, 29th & 7th",
@@ -43,8 +53,9 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Mr. Kallis pays like a gentleman",
-      "script": "dlg.m14_kallis"
+      "text": "Collect from Mr. Kallis",
+      "script": "dlg.m14_kallis",
+      "place": "interior.kallis_salon"
     },
     {
       "id": "o3",
@@ -56,8 +67,9 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Yiannis shows you the cold room",
-      "script": "dlg.m14_yiannis"
+      "text": "Talk to Yiannis by the coat racks",
+      "script": "dlg.m14_yiannis",
+      "place": "interior.varelas_vault"
     },
     {
       "id": "o4b",
@@ -70,7 +82,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Stick-up crew hits the fur vault",
+      "text": "Stop the stick-up crew in the vault",
       "weapons": [
         "item.revolver_service"
       ],
@@ -78,7 +90,16 @@
         "garment racks",
         "vault door"
       ],
-      "note": "Midday fur-vault robbery. Yiannis's crew hides; Teddy holds the door. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Midday fur-vault robbery. Yiannis's crew hides; Teddy holds the door. Cops among the targets are ordinary killable police (heat only).",
+      "place": "interior.varelas_vault"
+    },
+    {
+      "id": "o4c",
+      "type": "dialogue",
+      "text": "See if Yiannis is all right",
+      "script": "dlg.m14_after",
+      "requireNoHeat": true,
+      "place": "interior.varelas_vault"
     },
     {
       "id": "o5",
@@ -90,9 +111,10 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Say a name and watch Mayhew",
+      "text": "Talk to Mayhew at the kafeneio door",
       "script": "dlg.m14_mayhew",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.kafeneio"
     }
   ],
   "fail": [

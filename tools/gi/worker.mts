@@ -15,7 +15,7 @@ export interface Shared {
   /** outgoing light per surfel, layer × rgb (albedo × irradiance), filled by the main thread between passes */
   sOut: Float32Array; sPrev: Float32Array; direct: Float32Array; albedo: Float32Array; layers: number; missOut: number[];
   /** probes */
-  pPos: Float32Array; probeRays: number; pSky: Float32Array; pA: Float32Array; pB: Float32Array; pValid: Uint8Array;
+  pPos: Float32Array; probeRays: number; pSky: Float32Array; pA: Float32Array; pB: Float32Array; pC: Float32Array; pValid: Uint8Array;
 }
 export const SP = 4;
 const S = workerData as Shared, tr = new Tracer(S.bvh), N = S.normal;
@@ -24,10 +24,12 @@ const R2 = [0.7548776662466927, 0.5698402909980532]; // low-discrepancy sequence
 
 /** the lit shop windows seen from a point, n samples each: add(solid angle of the sample, direction to it, window) */
 const REACH = 15;
+/** how far a glowing rectangle is followed: until it gives what a 4 m² shop window gives at REACH, so a 70 m² sign over Times Square reaches the road; 90 m at most */
+const reaches = S.shops.map((w) => { const A = 4 * Math.hypot(w[4] * w[8] - w[5] * w[7], w[5] * w[6] - w[3] * w[8], w[3] * w[7] - w[4] * w[6]), Y = w[12] * 0.2126 + w[13] * 0.7152 + w[14] * 0.0722; return Math.min(90, REACH * Math.max(1, Math.sqrt((A * Y) / 3))); });
 function shopLight(x: number, y: number, z: number, n: number, add: (e: number, dx: number, dy: number, dz: number, w: number[]) => void) {
-  for (const w of S.shops) { // [centre, half width u, half height v, normal: 3 each, rgb]
-    const rx = x - w[0], ry = y - w[1], rz = z - w[2], out = rx * w[9] + ry * w[10] + rz * w[11], r2 = rx * rx + ry * ry + rz * rz; if (out <= 0.05 || r2 > REACH * REACH) continue;
-    const area = 4 * Math.hypot(w[4] * w[8] - w[5] * w[7], w[5] * w[6] - w[3] * w[8], w[3] * w[7] - w[4] * w[6]), dA = area / n, u0 = rnd(), v0 = rnd(), fade = (1 - r2 / (REACH * REACH)) ** 2; // to nothing at REACH: no edge
+  for (let i = 0; i < S.shops.length; i++) { const w = S.shops[i], R2MAX = reaches[i] * reaches[i]; // [centre, half width u, half height v, normal: 3 each, rgb]
+    const rx = x - w[0], ry = y - w[1], rz = z - w[2], out = rx * w[9] + ry * w[10] + rz * w[11], r2 = rx * rx + ry * ry + rz * rz; if (out <= 0.05 || r2 > R2MAX) continue;
+    const area = 4 * Math.hypot(w[4] * w[8] - w[5] * w[7], w[5] * w[6] - w[3] * w[8], w[3] * w[7] - w[4] * w[6]), dA = area / n, u0 = rnd(), v0 = rnd(), fade = (1 - r2 / R2MAX) ** 2; // to nothing at REACH: no edge
     for (let k = 0; k < n; k++) {
       const s = ((u0 + k * R2[0]) % 1) * 2 - 1, t = ((v0 + k * R2[1]) % 1) * 2 - 1; // (8 cm off the rectangle, clear of its own glass or bulbs)
       const lx = w[0] + w[3] * s + w[6] * t + w[9] * 0.08 - x, ly = w[1] + w[4] * s + w[7] * t + w[10] * 0.08 - y, lz = w[2] + w[5] * s + w[8] * t + w[11] * 0.08 - z, d2 = Math.max(0.09, lx * lx + ly * ly + lz * lz), d = Math.sqrt(d2), dx = lx / d, dy = ly / d, dz = lz / d, cw = -(dx * w[9] + dy * w[10] + dz * w[11]); if (cw <= 0) continue;
@@ -88,25 +90,27 @@ function bounce(a: number, b: number) {
   }
 }
 function probes(a: number, b: number) {
-  const n = S.probeRays, L = S.layers * 3, A = new Float64Array(L), B = new Float64Array(S.layers * 3), O = S.sOut;
+  const n = S.probeRays, L = S.layers * 3, A = new Float64Array(L), B = new Float64Array(S.layers * 3), C = new Float64Array(S.layers), D2 = new Float64Array(S.layers), O = S.sOut;
   for (let p = a; p < b; p++) {
     seed = (p * 2654435761 + 77) >>> 0; const x = S.pPos[p * 3], y = S.pPos[p * 3 + 1], z = S.pPos[p * 3 + 2], u0 = rnd(), v0 = rnd();
-    let back = 0, sa = 0, sx = 0, sy = 0, sz = 0, m = 0; A.fill(0); B.fill(0);
+    let back = 0, sa = 0, sx = 0, sy = 0, sz = 0, sc = 0, sd = 0, m = 0; A.fill(0); B.fill(0); C.fill(0); D2.fill(0);
     for (; m < n; m++) {
       if (m === 48 && back > 14) break; // inside a building or under the ground
       const dy = 1 - 2 * ((u0 + m * R2[0]) % 1), q = Math.sqrt(1 - dy * dy), phi = ((v0 + m * R2[1]) % 1) * 6.283185307, dx = q * Math.cos(phi), dz = q * Math.sin(phi);
       const h = see(x, y, z, dx, dy, dz);
       if (h === -2) { back++; continue; } if (h === -4) continue;
-      if (h === -1) { sa++; sx += dx; sy += dy; sz += dz; continue; }
+      // the fit to the six axes (format.ts): a = the mean of their irradiances, c = up and down against the sides, d = along x against along z
+      const ay = Math.abs(dy), as = Math.abs(dx) + Math.abs(dz), wa = (ay + as) * (2 / 3), wc = 2 * ay - as, wd = Math.abs(dx) - Math.abs(dz);
+      if (h === -1) { sa += wa; sc += wc; sd += wd; sx += dx; sy += dy; sz += dz; continue; }
       const o = h * L;
-      for (let l = 0; l < S.layers; l++) { const i = l * 3, r = h < 0 ? S.missOut[i] : O[o + i], g = h < 0 ? S.missOut[i + 1] : O[o + i + 1], bl = h < 0 ? S.missOut[i + 2] : O[o + i + 2]; A[i] += r; A[i + 1] += g; A[i + 2] += bl; const Y = r * 0.2126 + g * 0.7152 + bl * 0.0722; B[i] += Y * dx; B[i + 1] += Y * dy; B[i + 2] += Y * dz; }
+      for (let l = 0; l < S.layers; l++) { const i = l * 3, r = h < 0 ? S.missOut[i] : O[o + i], g = h < 0 ? S.missOut[i + 1] : O[o + i + 1], bl = h < 0 ? S.missOut[i + 2] : O[o + i + 2]; A[i] += r * wa; A[i + 1] += g * wa; A[i + 2] += bl * wa; const Y = r * 0.2126 + g * 0.7152 + bl * 0.0722; C[l] += Y * wc; D2[l] += Y * wd; B[i] += Y * dx; B[i + 1] += Y * dy; B[i + 2] += Y * dz; }
     }
     if (m < n || back > n * 0.25) continue;
-    S.pValid[p] = 1; // sky radiance 1/π, surfels radiate out/π: a = mean, b = 2 × mean(·ω)
-    S.pSky[p * 4] = sa / n; S.pSky[p * 4 + 1] = (2 * sx) / n; S.pSky[p * 4 + 2] = (2 * sy) / n; S.pSky[p * 4 + 3] = (2 * sz) / n;
+    S.pValid[p] = 1; // sky radiance 1/π, surfels radiate out/π: a = mean(·(|x|+|y|+|z|) 2/3), b = 2 × mean(·ω), c = mean(·(2|y| - |x| - |z|)), d = mean(·(|x| - |z|))
+    S.pSky[p * 4] = sa / n; S.pSky[p * 4 + 1] = (2 * sx) / n; S.pSky[p * 4 + 2] = (2 * sy) / n; S.pSky[p * 4 + 3] = (2 * sz) / n; const W = p * (S.layers + 1) * 2; S.pC[W] = sc / n; S.pC[W + 1] = sd / n; for (let l = 0; l < S.layers; l++) { S.pC[W + 2 + l * 2] = C[l] / n; S.pC[W + 3 + l * 2] = D2[l] / n; }
     for (let i = 0; i < L; i++) { S.pA[p * L + i] = A[i] / n; S.pB[p * L + i] = (2 * B[i]) / n; }
-    // the windows' direct light: radiance over solid angle e, as E(n) = a + b·n with a = ∫L/4, b = ∫L·ω/2 (the same L1 fit as above)
-    if (S.shops.length) shopLight(x, y, z, 12, (e, dx, dy, dz, w) => { const o = p * L + L - 3; for (let i = 0; i < 3; i++) S.pA[o + i] += (e * w[12 + i]) / 4; const Y = (e * (w[12] * 0.2126 + w[13] * 0.7152 + w[14] * 0.0722)) / 2; S.pB[o] += Y * dx; S.pB[o + 1] += Y * dy; S.pB[o + 2] += Y * dz; });
+    // the windows' direct light: radiance over solid angle e, by the same fit
+    if (S.shops.length) shopLight(x, y, z, 12, (e, dx, dy, dz, w) => { const o = p * L + L - 3, ay = Math.abs(dy), as = Math.abs(dx) + Math.abs(dz); for (let i = 0; i < 3; i++) S.pA[o + i] += (e * w[12 + i] * (ay + as)) / 6; const Y = (e * (w[12] * 0.2126 + w[13] * 0.7152 + w[14] * 0.0722)) / 2; S.pB[o] += Y * dx; S.pB[o + 1] += Y * dy; S.pB[o + 2] += Y * dz; S.pC[W + S.layers * 2] += (Y / 2) * (2 * ay - as); S.pC[W + S.layers * 2 + 1] += (Y / 2) * (Math.abs(dx) - Math.abs(dz)); });
   }
 }
 parentPort!.on('message', (m: { kind: 'surfels' | 'bounce' | 'probes'; a: number; b: number; layers?: number; missOut?: number[] }) => {

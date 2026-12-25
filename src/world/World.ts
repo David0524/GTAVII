@@ -14,10 +14,12 @@ import { dropCovers, setCovers } from './streets/covers';
 import { loadReport } from '../engine/debug/LoadReport';
 import { streetLightUniforms } from './StreetLights';
 import { facadeUniforms } from '../render/FacadeMaterial';
+import { powerAt } from './PowerGrid';
 import { createPlugMaterial } from '../render/PlugMaterial';
 import type { ExteriorHeroes } from './ExteriorHeroes';
 import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor, positionWorld, abs, Discard, If, Fn } from 'three/tsl';
 import { SLICE_SUBWAYS, STAIR } from './exteriors/props';
+import { cutSheet, type GroundOpening } from './groundSink';
 
 export interface WorldManifest {
   region: { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -34,6 +36,8 @@ export interface WorldManifest {
 /** curbstones and street decals draw this far from the camera (m to the chunk's edge): past it a cover is under a pixel tall */
 const STREET_R = 90;
 
+/** the parts of a tile's lod0 that belong to its houses, not to the street */
+const OF_HOUSES = new Set(['buildings', 'detail', 'plugs', 'spill', 'marquee']);
 type ChunkState = {
   key: string; cx: number; cz: number; info: WorldManifest['chunks'][number];
   status: 'idle' | 'loading' | 'ready';
@@ -45,10 +49,13 @@ type ChunkState = {
   lod: -1 | 0 | 1;
   /** meshes whose CPU-side arrays are still held, waiting for the GPU upload (releaseUploaded) */
   holdCpu?: THREE.Mesh[];
+  /** lod1 houses on lod0's ground (setLod) */ under?: boolean;
   /** lod0 meshes (and the physics parts) are resident; false = lod1 shell only (beyond fullRadius) */
   full?: boolean;
   /** a ready shell chunk re-requested from the worker to become full */
   upgrading?: boolean;
+  /** stands as its plain shell although close, because a hero of its is not installed yet */
+  heroWait?: boolean;
   /** exteriors heroes cut out of this chunk's lod0: it draws its (uncut) lod1 shell until they are installed */
   heroCut?: string[];
 };
@@ -99,7 +106,7 @@ export class World {
   readonly spillMat = (() => {
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(m);
     const d = length(sub(uv(), vec2(0.5, 0.0)).mul(vec2(1.0, 0.85)));
-    m.colorNode = vertexColor().mul(float(1).sub(smoothstep(0.0, 0.9, d)).pow(1.6)).mul(streetLightUniforms.lightsOn).mul(0.55);
+    m.colorNode = vertexColor().mul(float(1).sub(smoothstep(0.0, 0.9, d)).pow(1.6)).mul(streetLightUniforms.lightsOn).mul(powerAt()).mul(0.55);
     return m;
   })();
   /** Marquee bulb bands: rows of round bulbs on a dark band, a slow chase; faint by day, bright at night. */
@@ -108,7 +115,7 @@ export class World {
     const g = uv().mul(vec2(36, 5));
     const cell = fract(g).sub(0.5), bulb = float(1).sub(smoothstep(0.18, 0.3, length(cell)));
     const chase = smoothstep(0.55, 1.0, fract(floor(g.x).mul(0.25).sub(facadeUniforms.time.mul(1.2))));
-    const on = streetLightUniforms.lightsOn.mul(0.85).add(0.15);
+    const on = streetLightUniforms.lightsOn.mul(0.85).add(0.15).mul(powerAt());
     m.colorNode = vec3(0.06, 0.05, 0.04).add(vertexColor().mul(bulb).mul(on).mul(float(1.4).add(chase.mul(1.2))));
     return m;
   })();
@@ -155,6 +162,7 @@ export class World {
   }
 
   async load() {
+    const below = fetch(this.base + 'interiors/below.json').then((q) => (q.ok ? q.json() : null)).then((d: { cutouts?: GroundOpening[] } | null) => d?.cutouts ?? []).catch(() => [] as GroundOpening[]);
     const r = await fetch(this.base + 'world.json');
     this.manifest = await r.json();
     const S = this.manifest.chunkSize;
@@ -167,7 +175,7 @@ export class World {
       w.onmessage = (ev: MessageEvent<ChunkResponse>) => this.onWorker(k, ev.data);
       this.workers.push(w); this.busy.push(0);
     }
-    this.root.add(this.buildTerrainBase());
+    this.root.add(this.buildTerrainBase(await below));
   }
 
   /**
@@ -175,7 +183,7 @@ export class World {
    * data edge), a little below road level. Hides any gap at the modelled-region edge and reads as
    * distant ground; a huge flat plane catches the rest of the horizon.
    */
-  private buildTerrainBase(): THREE.Object3D {
+  private buildTerrainBase(holes: GroundOpening[] = []): THREE.Object3D {
     const g = new THREE.Group(); g.name = 'terrainBase';
     const R = this.manifest.region, pad = 3000, step = terrainLoaded() ? 40 : 1000;
     const x0 = R.minX - pad, z0 = R.minZ - pad, nx = Math.ceil((R.maxX - R.minX + 2 * pad) / step), nz = Math.ceil((R.maxZ - R.minZ + 2 * pad) / step);
@@ -185,6 +193,8 @@ export class World {
       const x = pos.getX(k) + x0 + (nx * step) / 2, z = pos.getZ(k) + z0 + (nz * step) / 2;
       pos.setXYZ(k, x, heightAt(x, z) - 0.35, z);
     }
+    // and none over the stairs, ramps and sunken halls inside buildings: it hid Delphine up to the hair on the way down to Herald Square station (M23)
+    if (holes.length) { const cut = cutSheet(pos.array, geo.index!.array, holes); geo.deleteAttribute('uv'); geo.deleteAttribute('normal'); geo.setAttribute('position', new THREE.BufferAttribute(cut.position, 3)); geo.setIndex(new THREE.BufferAttribute(cut.index, 1)); }
     geo.computeVertexNormals(); geo.computeBoundingSphere();
     const mat = new THREE.MeshStandardMaterial({ color: 0x1a1816, roughness: 1 });
     // the BMT stair wells (exteriors 7b) go down through it: no base under their rects, or it lids the stairs at -0.35
@@ -206,7 +216,8 @@ export class World {
   }
 
   /** Called every frame (cheap): decide desired LOD per chunk, enqueue loads, swap visibility. */
-  update(camPos: THREE.Vector3) {
+  /** `eye`: the camera itself, where camPos is the player's */
+  update(camPos: THREE.Vector3, eye?: THREE.Camera) {
     const { lod0Radius, lod1Radius } = this.quality;
     const S = this.manifest.chunkSize;
     const want: { key: string; d: number }[] = [], upgrade: { key: string; d: number }[] = [];
@@ -226,20 +237,20 @@ export class World {
         // a chunk whose lod0 has heroes cut out keeps its lod1 shell (the building whole) until they are installed: no hole
         // while a hero's textures load (25-60 s at boot on the flatiron board), none at all if one fails
         const heroWait = target === 0 && !!c.heroCut?.length && !!this.heroes && c.heroCut.some((id) => !this.heroes!.heroIds.has(id));
-        this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
+        c.heroWait = heroWait; this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target, !!c.full && heroWait);
         if (c.props) c.props.visible = d <= this.quality.propsRadius;
         if (c.street) for (const m of c.street) m.visible = d <= STREET_R && !this.debugHide.has(m.name);
         if (c.detail) for (let q = 0; q < 4; q++) { // quadrant boxes: 100 m, centred +-50 m from the chunk centre
           const qx = c.cx + (q & 1 ? 50 : -50), qz = c.cz + (q & 2 ? 50 : -50);
           const qd = Math.hypot(Math.max(Math.abs(camPos.x - qx) - 50, 0), Math.max(Math.abs(camPos.z - qz) - 50, 0));
-          c.detail[q].visible = qd <= this.quality.detailRadius && !this.debugHide.has('props');
+          c.detail[q].visible = qd <= this.quality.detailRadius && !c.under && !this.debugHide.has('props');
         }
         if (this.debugHide.size && c.group) c.group.traverse((o) => { if (this.debugHide.has(o.name)) o.visible = false; else if (o.name === 'buildings' || o.name === 'ground') o.visible = true; });
         if (this.debugHide.has('lod1') && c.lod1) c.lod1.visible = false;
         if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
       }
     }
-    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos);
+    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos, eye);
     want.sort((a, b) => a.d - b.d);
     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
     upgrade.sort((a, b) => a.d - b.d);
@@ -256,7 +267,7 @@ export class World {
     for (const c of this.chunks.values()) {
       if (!c.group) continue;
       c.group.traverse((o) => { if (o.name === 'buildings' || o.name === 'ground') o.visible = true; });
-      c.lod = -1 as -1 | 0 | 1; if (c.lod0) c.lod0.visible = false; if (c.lod1) c.lod1.visible = false;
+      c.lod = -1 as -1 | 0 | 1; c.under = false; if (c.lod0) c.lod0.visible = false; if (c.lod1) c.lod1.visible = false;
     }
   }
 
@@ -280,6 +291,19 @@ export class World {
       total++; if (c.status === 'ready') ready++;
     }
     return { ready, total };
+  }
+
+  /** What within r of (x,z) still shows a plain shell in place of what is wanted: 'a block' whose full version is on its way, and heroes by id that
+   *  are being built or wait for their programs. A shell counts as drawn, so a gate that asks only about drawn meshes lets it through. */
+  shellsNear(x: number, z: number, r: number, /** only blocks this view can show */ view?: THREE.Frustum): string[] {
+    const S = this.manifest.chunkSize, box = new THREE.Box3(), out = new Set<string>();
+    for (const c of this.chunks.values()) {
+      if (c.status !== 'ready' || Math.hypot(Math.max(Math.abs(x - c.cx) - S / 2, 0), Math.max(Math.abs(z - c.cz) - S / 2, 0)) > r) continue;
+      if (view && !view.intersectsBox(box.set(new THREE.Vector3(c.cx - S / 2, -20, c.cz - S / 2), new THREE.Vector3(c.cx + S / 2, 450, c.cz + S / 2)))) continue;
+      if (c.upgrading && !c.full) out.add('a block');
+      if (c.heroWait && c.full && this.heroes) for (const id of c.heroCut ?? []) if (!this.heroes.heroIds.has(id)) out.add(id);
+    }
+    return [...out];
   }
 
   private pump() {
@@ -352,12 +376,12 @@ export class World {
     let plugs: ChunkState['plugs'];
     if (m.plugs.index.length) {
       const pg = toGeometry(m.plugs);
-      const hide = new THREE.BufferAttribute(new Float32Array(m.plugs.position.length / 3), 1); hide.setUsage(THREE.DynamicDrawUsage);
+      const hide = new THREE.BufferAttribute(new Float32Array(m.plugs.position.length / 3), 1); // not DynamicDrawUsage: three then re-sends it at every draw (318 KB a frame); applyPlug sets needsUpdate
       pg.setAttribute('plugHide', hide);
       const pm = new THREE.Mesh(pg, this.plugMat); pm.name = 'plugs'; pm.receiveShadow = true;
       const units = new Map<string, number[]>();
       for (const u of m.plugUnits) { (units.get(u.id) ?? units.set(u.id, []).get(u.id)!).push(u.v0); this.unitChunk.set(u.id, m.key); }
-      const pos = pg.getAttribute('position') as THREE.BufferAttribute; pos.setUsage(THREE.DynamicDrawUsage);
+      const pos = pg.getAttribute('position') as THREE.BufferAttribute;
       plugs = { hide, pos, orig: (pos.array as Float32Array).slice(), units };
       for (const id of units.keys()) if (this.liveUnits.has(id)) this.applyPlug(plugs, id, true);
       lights.push(pm);
@@ -454,7 +478,7 @@ export class World {
     c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     c.lod0.clear();
     for (const [id, k] of this.unitChunk) if (k === c.key) this.unitChunk.delete(id);
-    Object.assign(c, { props: undefined, detail: undefined, street: undefined, plugs: undefined, full: false, lod: -1, heroCut: undefined });
+    Object.assign(c, { props: undefined, detail: undefined, street: undefined, plugs: undefined, full: false, lod: -1, under: false, heroCut: undefined });
     if (c.holdCpu) c.holdCpu = c.holdCpu.filter((m) => m === c.lod1);
     this.stats.downgrades++;
     this.heroes?.chunkGone(c.key);
@@ -469,9 +493,12 @@ export class World {
     for (const cb of this.onChunkUnload) cb(c.key);
   }
 
-  private setLod(c: ChunkState, lod: -1 | 0 | 1) {
-    if (c.lod === lod || !c.group) return;
-    c.lod0!.visible = lod === 0;
+  /** `under`: the houses still stand as plain shells (they wait for their fronts), but the ground, curbs, markings and street props are the real ones.
+   *  The shell has no ground of its own: a tile that waited was a black street with people on it (WebGPU High, New Game, 24 Dec) */
+  private setLod(c: ChunkState, lod: -1 | 0 | 1, under = false) {
+    if ((c.lod === lod && !!c.under === under) || !c.group) return;
+    c.lod0!.visible = lod === 0 || under; c.under = under;
+    for (const o of c.lod0!.children) if (OF_HOUSES.has(o.name)) o.visible = !under;
     c.lod1!.visible = lod === 1;
     c.lod = lod;
   }

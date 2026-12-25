@@ -52,12 +52,12 @@ export function bulkOf(w: WeaponDef): Bulk {
   }
 }
 const RANK: Record<Bulk, number> = { pocket: 0, belt: 1, coat: 2, long: 3 };
-/** What an outfit can hide: pockets always; a jacket or sport coat hides a belt gun; a long coat hides a cut-down shotgun. */
+/** What an outfit can hide: a handgun always, tucked in the waistband under whatever he wears (oversight, 24 Dec: from M7 on Teddy has his revolver, and passers-by
+ *  called the police for a gun nobody had drawn); a long coat hides a cut-down shotgun. */
 export function capacityOf(look: Look): Bulk {
   const nouns = look.pieces.map((p) => p.noun);
   if (nouns.includes('raincoat') || nouns.includes('overcoat') || nouns.includes('trench coat')) return 'coat';
-  if (look.pieces.some((p) => p.slot === 'outer' || p.slot === 'full' && p.noun.includes('suit'))) return 'belt';
-  return 'pocket';
+  return 'belt';
 }
 export interface Concealment { capacity: Bulk; visible: string[]; hidden: string[]; bagged: string[]; heatLook: boolean }
 /**

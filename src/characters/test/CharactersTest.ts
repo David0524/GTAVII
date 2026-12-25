@@ -93,7 +93,7 @@ export async function runCharactersTest() {
   if (qp.get('dbg') === 'nobump') characterMaterial().normalNode = null;
   // dbg=slot: skin grey, top red, bottom blue, outer green, shoes yellow, accessories magenta (which piece is showing where)
   if (qp.get('dbg') === 'slot') { const mm = characterMaterial(); const sl = attribute('slot', 'float'); mm.colorNode = sl.lessThan(0.5).select(vec3(0.5), sl.lessThan(1.5).select(vec3(0.9, 0.1, 0.1), sl.lessThan(2.5).select(vec3(0.1, 0.2, 0.9), sl.lessThan(3.5).select(vec3(0.1, 0.8, 0.1), sl.lessThan(4.5).select(vec3(0.9, 0.9, 0.1), vec3(0.9, 0.1, 0.9)))))); mm.normalNode = null; }
-  factory.setClimate({ heat: 0.7 });
+  factory.setClimate({ heat: 0.7, wetness: num('wet', 0) });
   const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
   if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast' || scene === 'occupants' || scene === 'warmup') tick = await lineup(world, camera, factory, scene, report);
@@ -270,6 +270,7 @@ export async function runCharactersTest() {
         return { hero: c.desc.hero, ...r };
       });
     }
+    (globalThis as any).__charLab = { THREE, renderer, world, camera, draw: () => draw(), chars: lineupChars }; // tools/hair/lab.ts: more views of the same scene
     draw(); // warm-up (shader compile)
     for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); draw(); frameMs.push(performance.now() - t0); }
     report.renderMsSoftware = frameMs;
@@ -453,7 +454,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     if (cine) { const t = performance.now(); await factory.preloadCine(ids); report.cinePreloadMs = Math.round(performance.now() - t); }
     // &async=1: factory.spawnAsync (staged build); the report lists each build stage's main-thread ms
     for (const id of ids) {
-      const d = { seed: 1, hero: id, cine, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} };
+      const d = { seed: 1, hero: id, cine, overrides: { ...(qp.has('plain') ? { rbHead: false, rbGarment: false } : {}), ...JSON.parse(qp.get('ov') ?? '{}') } }; // &ov={"hat":{..}}: as the leads scene
       const c = qp.has('async') ? await factory.spawnAsync(world, d) : factory.spawn(world, d);
       chars.push(c);
       if (qp.has('async')) { (report.stages ??= {})[id] = (c.stats as { stagesMs?: number[] }).stagesMs; (report.stageTags ??= {})[id] = (c.stats as { stagesTag?: string[] }).stagesTag; }

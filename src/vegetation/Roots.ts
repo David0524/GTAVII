@@ -7,6 +7,7 @@
  *   draws    2 InstancedMeshes, refilled within the tier's radius on a 0.5 s tick. ?novegroots turns them off.
  */
 import * as THREE from 'three/webgpu';
+import { soak } from './wet';
 import { perPass, setCounts, type ViewSet } from './view';
 import { texture, uv, vec3, dot, mix, smoothstep, attribute, positionWorld, mx_noise_float } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
@@ -59,7 +60,7 @@ export class SurfaceRoots {
     const grime = smoothstep(0.35, 1.0, tip.add(mx_noise_float(vec3(positionWorld.x.mul(3), 1.7, positionWorld.z.mul(3))).mul(0.25)));
     // underside and lower flanks pick up soil too (the root sits in the dirt)
     const low = smoothstep(0.06, 0.0, attribute('position', 'vec3').y.sub(attribute('gy', 'float')));
-    mat.colorNode = mix(b, soil, grime.max(low.mul(0.7)).mul(0.85));
+    mat.colorNode = mix(b, soil, grime.max(low.mul(0.7)).mul(0.85)).mul(soak(0.55));
     applyLampLight(mat as never);
     for (let v = 0; v < 2; v++) {
       const g = tpl[v].g;

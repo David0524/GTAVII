@@ -28,7 +28,7 @@ const HD = { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 }, QH
 export async function withServer<T>(fn: (base: string) => Promise<T>): Promise<T> {
   const srv = spawn('npx', [...(process.env.T74_PREVIEW ? ['vite', 'preview'] : ['vite']), '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'pipe', detached: true });
   let log = ''; srv.stdout.on('data', (d) => (log += d)); srv.stderr.on('data', (d) => (log += d));
-  for (let i = 0; i < 60 && !/Local:/.test(log); i++) await new Promise((r) => setTimeout(r, 250));
+  for (let i = 0; i < 600 && !/Local:/.test(log); i++) await new Promise((r) => setTimeout(r, 250));
   try { return await fn(`http://localhost:${PORT}`); } finally { try { process.kill(-srv.pid!, 'SIGTERM'); } catch { srv.kill(); } }
 }
 
