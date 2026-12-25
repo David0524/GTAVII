@@ -246,8 +246,8 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   }
   // cups and saucers, a plate with a fork, ashtrays: at about half the stools, set back from the edge
   for (let z = zStart + 0.45, i = 0; z < zEnd - 0.3; z += 0.6, i++) {
-    const q = h(i, 2), px = cfx - sx * (k.low ? 0.12 : 0.2); if (foodHere(c.unit.id, px, z, 0.12)) continue;
-    if (!k.low && q < 0.45) { const cf = { x: px, z, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2 }; LC.lathe(k, cf, 0, 0, [[0.03, topY], [0.045, topY + 0.004], [0.07, topY + 0.014], [0.071, topY + 0.017]], M.porcelain, 22, { cap: false }); LC.lathe(k, cf, 0, 0, [[0.002, topY + 0.006], [0.045, topY + 0.007], [0.07, topY + 0.0165]].reverse() as [number, number][], M.porcelain, 22, { cap: false, inner: true }); LC.cup(k, cf, 0, topY + 0.007, 0, 0.6 + q * 9, { seg: 18 }); LC.lathe(k, cf, 0, 0, [[0.0375, topY + 0.066], [0.001, topY + 0.0661]], tint(M.paper, '#2c170c'), 18); continue; }
+    const q = h(i, 2), px = cfx - sx * (k.low ? 0.12 : 0.2); if (foodHere(c.unit.id, px, z, 0.36)) continue;   // a clear arm's length from a guest's setting
+    if (!k.low && q < 0.45) { const cf = { x: px, z, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2 }; LC.coffee(k, cf, 0, topY, 0, 0.6 + q * 9); continue; }
     if (q < 0.45) { k.cyl(px, topY, z, 0.075, 0.008, CUP, 20); k.cyl(px, topY + 0.008, z, 0.042, 0.075, CUP, 18, { r1: 0.036, top: false }); k.cyl(px, topY + 0.066, z, 0.0345, 0.004, tint(M.paper, "#3a2214"), 16); }   // coffee
     else if (q < 0.6 && !k.low) { k.cyl(px - sx * 0.05, topY, z, 0.11, 0.012, CUP, 14); k.box(px - sx * 0.08 - 0.008, topY + 0.012, z - 0.09, px - sx * 0.08 + 0.008, topY + 0.016, z + 0.06, CHROME, { occlude: false }); }   // a plate, a fork
     else if (q < 0.72) k.cyl(px, topY, z, 0.055, 0.02, tint(M.glass, '#5a4a3a'), 10, { glass: true });   // glass ashtray

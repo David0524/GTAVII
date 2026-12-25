@@ -9,7 +9,7 @@ import { Rng, sampleAt, projectOnPoly, hyp, empty } from './geom';
 import type { TrafficVehicleView } from '../shared/traffic';
 import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/terrain';
 import { edgeDistance } from '../shared/bounds';
-import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
+import { buildSignalHeads, SignalWriter, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
 import { WalkKind, JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
 import { AgentGrid, GQ, Network, Sig } from './network';
@@ -146,6 +146,8 @@ export class Simulation {
   lastUpdateMs = 0;
   lastSteps = 0;
   private core!: SimCore;
+  /** setKeepClear before init: taken over when the core is made */
+  private keepClearEarly?: { x: number; z: number }[];
   /** the sim step (1 / simHz) */
   private get dt() { return 1 / (this.opts.simHz ?? 30); }
   private net!: Network;
@@ -276,6 +278,7 @@ export class Simulation {
       },
     };
     g.links.forEach((l, i) => { if (l.kind === LinkKind.Connector) core.preds[l.next[0]].push(i); });
+    if (this.keepClearEarly) { core.keepClear = this.keepClearEarly; this.keepClearEarly = undefined; }
     this.core = core; this.agents = new MissionAgents(core);
     this.parking = new Parking(core); this.parking.setHydrants(this.drawnHydrants);
     core.hydrantsNear = (x, z, r) => this.parking.hydrantsNear(x, z, r);
@@ -368,7 +371,10 @@ export class Simulation {
   /** Delivery stops in progress (deliveries.ts): truck id, shopfront spot, driver ped id (-1: none), phase */
   deliveries() { return activeDeliveries(this.core); }
   /** Gameplay: active mission markers and role cars. No new delivery stop (or other kerb business that checks it) within 40 m. Replaces the list. */
-  setKeepClear(points: { x: number; z: number }[]): void { this.core.keepClear = points.map((p) => ({ x: p.x, z: p.z })); }
+  setKeepClear(points: { x: number; z: number }[]): void {
+    const q = points.map((p) => ({ x: p.x, z: p.z }));
+    if (this.core) this.core.keepClear = q; else this.keepClearEarly = q; // the game sends them once, perhaps before the lanes are loaded
+  }
   /** One fixed step. Public for tests. */
   step(h: number) {
     const S = this.core;
@@ -669,6 +675,7 @@ export class Simulation {
 
   // ---------------------------------------------------------------- traffic-signal heads (engine props)
   private heads: SignalHead[] | null = null;
+  private signalWriter: SignalWriter | null = null;
   /**
    * Static list of signal heads to place (call after load): one vehicle head per signalised approach and a
    * pedestrian WALK/DON'T WALK head at each crosswalk end. Use this, not the OSM POIs: it includes the
@@ -678,7 +685,8 @@ export class Simulation {
   /** Per-frame states, one byte per head (SignalState: 0 dark, 1 red, 2 yellow, 3 green, 4 DON'T WALK, 5 flashing, 6 WALK). */
   signalStates(out?: Uint8Array): Uint8Array {
     const h = this.signalHeads(); const o = out && out.length >= h.length ? out : new Uint8Array(h.length);
-    writeSignalStates(this.core.net, h as SignalHead[], this.core.t, o); return o;
+    if (this.signalWriter?.net !== this.core.net) this.signalWriter = new SignalWriter(this.core.net, h);
+    this.signalWriter.write(this.core.t, o); return o;
   }
 
   // ---------------------------------------------------------------- street graph queries

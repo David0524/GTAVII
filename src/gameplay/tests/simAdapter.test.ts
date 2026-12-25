@@ -301,6 +301,14 @@ test('greet: the context button says hello to a passer-by; the answer comes from
   assert.equal(sim.mem.length, 0, 'a hello is not a favour: nothing remembered');
 });
 
+test('a street fight ends when it puts him down: the hospital may be round the corner, and nobody waits at its door swinging', () => {
+  const { sim, g } = handoffRig();
+  sim.peds.push({ id: 51, archetype: 'npc.dockworker', x: 1.2, y: 0, z: 0, yaw: 0, speed: 0, state: 'angry', variant: 1, nerve: 0.9 });
+  assert.ok(g.startBrawl(51, 'shoved')); g.update(0.1); assert.ok(g.brawls.has('brawl:51'));
+  g.outcomes.wasted('char.teddy_arce', [0, 0], 'brawl:51'); g.update(0.1); // he wakes where he stood
+  assert.ok(!g.brawls.size && sim.reclaimed.includes(51), 'the man is the street\'s again');
+});
+
 test('antagonize: a steady one gives it back, then shoves, then squares up (they start it: no crime); the street remembers', () => {
   const { sim, g } = talkRig(0.85);
   const crimes: any[] = []; g.on('crimeWitnessed', (e: any) => crimes.push(e));

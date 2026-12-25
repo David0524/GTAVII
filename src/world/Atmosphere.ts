@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CachedCSM } from '../render/CachedCSM';
 import { HdriSky } from '../render/HdriSky';
-import { preetham, hemisphereMean } from './skyModel';
+import { preetham, hemisphereMean, sunTint, clearSkyFill, duskSky } from './skyModel';
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
 import { worldClock, exactMinutes, sunPosition } from './Clock';
@@ -33,6 +33,12 @@ export interface LightState {
   blueHour: number;
 }
 
+/** a cloud deck's mean brightness after exposure. Three times the first value (0.47): open sidewalk at middle gray, the road
+ *  a bit darker, the sky bright but with tone (oversight, 2026-12-24; board cloudexp) */
+const CLOUD_ON = 1.41;
+/** how far the camera opens for the deck at most, so dusk still falls (noon itself needs 3, late afternoon up to 2.6 times that) */
+const CLOUD_IRIS = 7.8;
+
 /**
  * Atmosphere driven by the world clock: real NYC solar position for the in-game date and 1974 EDT time,
  * sun colour/intensity by elevation (white noon, golden hour, dusk), moonlight + sodium city glow at
@@ -52,8 +58,15 @@ export class Atmosphere {
   readonly bounce = new THREE.DirectionalLight(0xffe6cc, 0);
   /** strength of the bounce relative to the sun (?bounce= for A/B) */
   bounceK = 0.45;
+  /** eye adaptation the sky is held against (?adapt=2: the street brightens, the sky stays; 1: it shifts with the picture) */
+  eye = 1;
+  /** sun strength against the shipped 3.1 (?sun= for A/B; tools/gi/levels.mts has the white-card numbers) */
+  sunK = 1;
   /** 0 indoors, 1 outdoors: set by the host from the interior state (eased there) */
   bounceScale = 1;
+  /** Baked indirect light (render/gi) takes over from the sky fill and the street bounce: both leave the scene, and go on
+   *  setting the levels it uses. */
+  useBaked(light: THREE.Light) { this.scene.remove(this.hemi, this.bounce); this.scene.add(light); }
   readonly sunDir = new THREE.Vector3();
   /** Twilight dome: the sky model renders black once the sun is below the horizon, but blue hour is a
    *  luminous deep-blue sky (lighter and slightly violet at the horizon, a warm glow toward the set sun).
@@ -94,14 +107,15 @@ export class Atmosphere {
   }
   private analyticMean = [0, 0, 0];
   private meanAge = 1e9;
+  /** mean brightness of the analytic sky alone, and of the twilight dome at 1 */
+  private bareMean = 0; private domeMean = 0;
   private lastFrame = 0;
   /** 0 clear .. 1 overcast/rain, eased (update) */
   overcast = 0;
   private weatherT = 0;
   /** the analytic sky + twilight dome, cosine-weighted over the upper hemisphere (what the photographs are levelled to) */
-  private measureAnalytic() {
+  private measureAnalytic(tw = this.twilight.amount.value as number) {
     const s = this.sunDir, p = { turbidity: this.sky.turbidity.value as number, rayleigh: this.sky.rayleigh.value as number, mieCoefficient: this.sky.mieCoefficient.value as number, mieDirectionalG: this.sky.mieDirectionalG.value as number };
-    const tw = this.twilight.amount.value as number;
     const shx = Math.hypot(s.x, s.z) || 1;
     hemisphereMean((dx, dy, dz, out) => {
       preetham(dx, dy, dz, s.x, s.y, s.z, p, out);
@@ -147,6 +161,11 @@ export class Atmosphere {
   }
   /** render/look.ts: fill, bounce and haze without the period warm cast (levels kept, hue only) */
   neutralFill = false;
+  /** weather's cloud cover, 0..1, set each frame after update() (overcast 1, broken 0.4, thin high cloud 0.25). Between clouds the
+   *  sun keeps its strength (cloud shadows are weather's, on the sun light itself); the sky gets a little brighter and whiter. */
+  cloudCover = 0;
+  /** test (?daylook=1): noon exposure against today's; engine owns the real number (oversight 2026-12-24: 1.8) */
+  noonOpen = 1;
   readonly state: LightState = { sunElevation: 0, night: 0, lightsOn: 0, exposure: 1, blueHour: 0 };
 
   /** Recompute sun, sky, lights and haze from the world clock. Cheap; call every frame. */
@@ -163,8 +182,9 @@ export class Atmosphere {
     this.sun.position.copy(this.lightDir).multiplyScalar(1000);
     // sun / moon light
     lerpC(C(1.0, 0.95, 0.86), C(1.0, 0.62, 0.36), golden, this.sun.color);
+    if (this.neutralFill) this.sun.color.setRGB(...sunTint(el)); // HDR look: warm from the air the light crosses, not a film cast
     if (moonUp > 0.5) this.sun.color.set(0.55, 0.62, 0.85);
-    this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * day * (1 - 0.45 * golden);
+    this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * this.sunK * day * (1 - 0.45 * golden);
     // street bounce from the anti-sun side (moonlight bounces too little to matter): a lower sun lights more wall
     // area across the street (cos el), a higher one more pavement, which the slight upward tilt carries
     const hx = -this.sunDir.x, hz = -this.sunDir.z, hl = Math.hypot(hx, hz) || 1;
@@ -184,6 +204,7 @@ export class Atmosphere {
     // blue hour: the twilight sky is still a big, bright, blue light source; golden hour: low sun, but the
     // whole midsummer sky still lights the canyons (D at 19:30 measured p50 25 against 50..80)
     this.hemi.intensity += 1.1 * blue + 1.4 * golden * day;
+    if (nf) { const f = clearSkyFill(el); this.hemi.color.setRGB(...f.rgb); this.hemi.intensity = f.level * (this.envEnabled ? 0.7 : 1); }
     // sky dome
     // (Tried higher turbidity/mie for a hazier noon: this sky model turns a saturated deep blue instead. Kept.)
     this.sky.turbidity.value = 6 + 4 * golden;
@@ -199,8 +220,9 @@ export class Atmosphere {
     this.twilight.sunDir.value.copy(this.sunDir);
     this.state.sunElevation = el; this.state.night = night * late; this.state.lightsOn = smooth(6, -1, el);
     this.state.exposure = 0.6 + 0.5 * golden + 0.6 * night;
+    this.state.exposure *= 1 + (this.noonOpen - 1) * smooth(15, 35, el);
     // weather (oversight 9.4, exteriors' High boards: an overcast sky with a hard sun disc and its glare): under
-    // overcast or rain the cloud deck takes the direct sun. The sun light and its street bounce drop to a quarter,
+    // overcast or rain the cloud deck takes the direct sun. The sun light and its street bounce go,
     // the sky fill rises by a third (the deck is a big, even light), and the analytic sun disc goes; the photographed
     // sky's own disc follows below. Eased over ~3 s so a weather change is not a light switch. Every tier.
     const wNow = performance.now(), oTarget = worldClock.weather === 'clear' ? 0 : 1;
@@ -209,21 +231,47 @@ export class Atmosphere {
     this.weatherT = wNow;
     if (Math.abs(oTarget - this.overcast) < 1e-3) this.overcast = oTarget;
     const oc = this.overcast * (moonUp > 0.5 ? 0 : 1);
-    this.sun.intensity *= 1 - 0.75 * oc;
-    this.bounce.intensity *= 1 - 0.75 * oc;
-    this.hemi.intensity *= 1 + 0.33 * oc * day;
+    // full cloud: no direct sun at all (oversight 2026-12-23: crisp sun patches under an overcast sky). The quarter of it
+    // that used to stay goes into the sky fill instead, as the light it gave a level surface.
+    const lumOf = (c: THREE.Color) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+    const clearSun = this.sun.intensity, clearSky = this.hemi.intensity;
+    const kept = 0.25 * oc * this.sun.intensity * Math.max(0, this.lightDir.y) * lumOf(this.sun.color) / Math.max(0.01, lumOf(this.hemi.color));
+    this.sun.intensity *= 1 - oc;
+    this.bounce.intensity *= 1 - oc;
+    this.hemi.intensity = this.hemi.intensity * (1 + 0.33 * oc * day) + kept;
+    // How much light: open ground under full cloud gets about a sixth of a clear day's (oversight: a tenth to a fifth), and
+    // the camera opens up for it. HDR look only; near sunset the cloud makes less difference, so it fades out below 25 deg.
+    let cloudIris = 1, cloudOpen = 0, cloudW = 0; // cloudOpen: the deck's mean brightness, i.e. the light it gives open ground / pi
+    if (this.neutralFill) {
+      const w = oc * smooth(5, 25, el), sky = lumOf(this.hemi.color), up = Math.max(0, this.lightDir.y), clear = clearSun * up * lumOf(this.sun.color) + clearSky * sky;
+      this.hemi.intensity += (0.17 * clear / Math.max(0.01, sky) - this.hemi.intensity) * w;
+      cloudOpen = this.hemi.intensity * sky / Math.PI; cloudW = w;
+    }
+    // a cloud deck is grey, a little cool: the clear sky's blue tint goes with the blue sky (same luminance; by day only)
+    if (this.neutralFill) for (const c of [this.hemi.color, this.hemi.groundColor]) { const y = lumOf(c); c.lerp(this.tmp.a.setRGB(0.95 * y, 1.0 * y, 1.09 * y), 0.9 * oc * day); }
+    const broken = this.neutralFill ? Math.min(1, Math.max(0, this.cloudCover)) * (1 - this.overcast) * day : 0;
+    if (broken > 0) { const c = this.hemi.color, y = lumOf(c); this.hemi.intensity *= 1 + 0.35 * broken; c.lerp(this.tmp.a.setRGB(0.95 * y, 1.0 * y, 1.09 * y), 0.6 * broken); }
     const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) : 1;
+    // the camera holds the deck at one brightness on screen (CLOUD_ON), so 18:00 is not a stop darker than noon; CLOUD_IRIS at most, so dusk still falls
+    if (cloudW > 0) cloudIris = Math.pow(Math.min(CLOUD_IRIS, Math.max(1, CLOUD_ON / Math.max(1e-4, cloudOpen * this.state.exposure * cloudEv))), cloudW);
+    this.state.exposure *= cloudIris; // (not in cloudEv: the photographed sky keeps its level on screen)
     this.state.exposure *= cloudEv; // a camera (or an eye) opens up under a cloud deck
     this.sky.showSunDisc.value = 1 - this.overcast;
     if (this.hdri) {
       const now = performance.now(), dt = this.lastFrame ? Math.min(0.1, (now - this.lastFrame) / 1000) : 0;
       this.lastFrame = now;
-      if (++this.meanAge > 15) { this.meanAge = 0; this.measureAnalytic(); }
+      const dusk = duskSky(el), seen = (this.state.exposure / cloudEv) * this.eye;
+      if (++this.meanAge > 15) {
+        this.meanAge = 0; this.measureAnalytic(1); const full = lumOf(this.tmp.a.setRGB(this.analyticMean[0], this.analyticMean[1], this.analyticMean[2])); this.measureAnalytic(0);
+        this.bareMean = lumOf(this.tmp.a.setRGB(this.analyticMean[0], this.analyticMean[1], this.analyticMean[2])); this.domeMean = full - this.bareMean; this.measureAnalytic();
+      }
+      // the twilight dome makes up what the analytic sky lacks of the evening's level, no more (skyModel.duskSky)
+      if (dusk.hold > 0 && this.domeMean > 0) this.twilight.amount.value += (Math.max(0, dusk.level / seen - this.bareMean) / this.domeMean - this.twilight.amount.value) * dusk.hold;
       this.hdri.sunDir.value.copy(this.sunDir);
       // by day the photograph alone (the analytic noon is bleached); at twilight and night 45% of the analytic sky's
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
       this.hdri.maxAmount = 0.55 + 0.45 * smooth(-1, 10, el);
-      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, this.state.exposure / cloudEv, this.sun.color, dt); // the sky brightens with the opened exposure
+      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, seen, this.sun.color, dt, cloudW > 0 ? cloudOpen / this.eye : dusk.level / seen, Math.max(cloudW, dusk.hold)); // the sky brightens with the opened exposure
       this.hdri.sunDisc.value.multiplyScalar(1 - this.overcast); // the photographed overcast has no sun; ours goes with it
       const k = this.hdri.mesh.visible ? (this.hdri.amount.value as number) : 0;
       // the photographs carry their own twilight; the additive dome would double it

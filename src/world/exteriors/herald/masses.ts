@@ -1,0 +1,106 @@
+/**
+ * Buildings made of stacked blocks: the Hotel Pennsylvania's four wings on their stone base, One Penn Plaza's slab on its podium. Each block is
+ * an ordinary spec for the shared grammar with its own foot and roof; a wall another block hides is left out. Outlines and heights: the hotel
+ * from docs/exteriors/herald_massing.json (USGS laser survey), One Penn from the game's own parts.
+ */
+import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
+import type { Kit, MatKey } from '../kit';
+import { hotelPortico, porticoShadow } from './portico';
+
+type P2 = [number, number]; type V3 = [number, number, number];
+export interface Mass { id: string; /** x0, x1, z0, z1 */ r: [number, number, number, number]; from: number; to: number; style: Style }
+type Style = 'hotelBase' | 'hotelWing' | 'hotelTop' | 'annex' | 'curtain' | 'podium';
+
+const STONE: MatKey = 'limestone_smooth', BUFF: MatKey = 'terracotta_buff', BRONZE: MatKey = 'paint';
+const HOTEL_TINT: BuildingSpec['tint'] = { limestone_smooth: [0.78, 0.76, 0.74], limestone: [0.78, 0.77, 0.76], terracotta_buff: [0.6, 0.53, 0.42], stone: [1.1, 1.15, 1.25] };
+/** dark anodized bronze and grey-brown spandrel glass: 6 to 10% reflectance */
+const PENN_TINT: BuildingSpec['tint'] = { paint: [0.085, 0.07, 0.056] as V3, limestone_smooth: [0.62, 0.62, 0.64], shopfront: [0.6, 0.5, 0.45] };
+
+function floorsFor(style: Style, h: number, ground: boolean): { floors: FloorSpec[]; crown: number } {
+  const crown = style === 'hotelWing' || style === 'hotelTop' ? 1.2 : style === 'hotelBase' ? 1.5 : 0.7, out: FloorSpec[] = [];
+  let rest = h - crown;
+  if (ground) { const g = style === 'podium' ? 5.2 : 5.6; out.push({ kind: 'shop', h: g, mat: style === 'podium' || style === 'curtain' ? STONE : 'limestone', trim: STONE, courseAbove: 0.3 }); rest -= g; }
+  const each = style === 'hotelBase' ? 4.0 : style === 'annex' ? 4.1 : 3.55, n = Math.max(1, Math.round(rest / each)), fh = rest / n;
+  for (let i = 0; i < n; i++) {
+    if (style === 'hotelBase') out.push({ kind: i === 0 ? 'arched' : 'paired', h: fh, mat: 'limestone', trim: STONE, w: i === 0 ? 1.9 : 1.05, sill: 0.7, head: fh - 0.45, ...(i === n - 1 ? { courseAbove: 0.4 } : {}) });
+    else if (style === 'hotelWing') { const top = n > 6 && i >= n - 2; out.push({ kind: 'paired', h: fh, mat: top ? STONE : BUFF, trim: STONE, w: 0.95, sill: 0.8, head: fh - 0.75, surround: false, ...(n > 6 && i === n - 3 ? { courseAbove: 0.45 } : i === 0 ? { courseAbove: 0.3 } : {}) }); }
+    else if (style === 'curtain' || style === 'podium') out.push({ kind: 'single', h: fh, mat: BRONZE, trim: BRONZE, w: 1.35, sill: 0.75, head: fh - 0.12, surround: false });
+    else out.push({ kind: 'paired', h: fh, mat: BUFF, trim: STONE, w: 1.0, sill: 0.8, head: fh - 0.7, surround: false });
+  }
+  return { floors: out, crown };
+}
+
+/** A glass wall: a spandrel band and a window band a floor, mullions the full height, a louvred plant floor every 20 or so. The panes span five
+ *  mullion bays and share a light switch, as open-plan floors do: about 1 triangle a window instead of 27 */
+function curtainWall(faces: { a: P2; b: P2 }[], from: number, to: number) {
+  return (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
+    const n = Math.max(1, Math.round((to - from) / 3.7)), h = (to - from) / n; let q = 0x51ed;
+    const rnd = () => { q = (Math.imul(q ^ (q >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((q ^ (q >>> 13)) >>> 0) / 4294967296; };
+    for (const f of faces) {
+      const { fr, L } = t.frameFor(f.a, f.b, oy + from); k.f = fr; k.resetState();
+      const bays = Math.max(1, Math.round(L / 1.55)), m = L / bays, step = lod === 2 ? 10 : 5, D = lod === 2 ? 0 : -0.08;
+      for (let i = 0; i < n; i++) {
+        const y0 = i * h, plant = i > 0 && i % 21 === 20, g0 = y0 + 0.95, floorLit = rnd() < 0.22;
+        k.grime = 0.8; k.wall(BRONZE, 0, L, y0, plant ? y0 + h : g0, 0, [0.7, 0.7, 0.9, 0.9]); if (plant) { if (lod < 2) for (let y = y0 + 0.4; y < y0 + h - 0.3; y += 0.5) { k.grime = 0.4; k.wall(BRONZE, 0, L, y, y + 0.16, 0.01); } continue; }
+        if (lod < 2) { k.grime = 0.5; k.poly(BRONZE, [[0, g0, D], [0, g0, 0], [L, g0, 0], [L, g0, D]], [0, 1, 0]); }
+        for (let j = 0; j < bays; j += step) { const s0 = j * m, s1 = Math.min(L, (j + step) * m), c = (s0 + s1) / 2; k.rgb = t.glassRGB(floorLit ? rnd() < 0.8 : rnd() < 0.1, rnd(), (s1 - s0) / 2, rnd() < 0.35 ? 0.5 + rnd() * 1.6 : 99); k.uvMap = (s, y) => [s - c, y - g0]; k.wall('glass', s0, s1, g0, y0 + h, D); k.rgb = null; k.uvMap = null; }
+      }
+      const every = lod === 2 ? 2 : 1; for (let j = 0; j <= bays; j += every) { const s = Math.min(L - 0.07, Math.max(0.07, j * m)); k.grime = 0.95; if (lod === 2) k.wall(BRONZE, s - 0.11, s + 0.11, 0, to - from, 0.02); else k.box(BRONZE, s - 0.07, s + 0.07, 0, to - from, D, 0.2, ['back', 'top', 'bottom'], 1, 0.9); }
+      k.grime = 0.85; k.box(BRONZE, 0, L, to - from - 0.9, to - from + 0.9, -0.3, 0.24, ['bottom', 'left', 'right']);
+    }
+  };
+}
+
+/** the blocks of one building as specs; each takes its seat from the whole outline, so they stand on one level */
+export function massSpecs(name: string, address: string, gameId: number, ms: Mass[], seat: P2[], doors: Record<string, { face: number; s: number; w: number; kindId?: number }[]> = {}): BuildingSpec[] {
+  return ms.flatMap((m): BuildingSpec[] => {
+    const [x0, x1, z0, z1] = m.r, glass = m.style === 'curtain' || m.style === 'podium', { floors, crown } = floorsFor(m.style, m.to - m.from, m.from < 1);
+    const F: [P2, P2][] = [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]];
+    // hidden: sampled along the wall, 40 cm out, inside another block that is at least as tall
+    const shown = F.map(([a, b]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n: P2 = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return [0.05, 0.25, 0.5, 0.75, 0.95].some((t) => { const x = a[0] + (b[0] - a[0]) * t + n[0] * 0.4, z = a[1] + (b[1] - a[1]) * t + n[1] * 0.4; return !ms.some((o) => o !== m && o.to >= m.to - 0.01 && o.from <= m.from + 0.01 && x > o.r[0] && x < o.r[1] && z > o.r[2] && z < o.r[3]); }); });
+    const faces: FaceSpec[] = F.flatMap(([a, b], i) => (shown[i] ? [{ a, b, kind: 'street' as const, bay: glass ? 1.65 : m.id === 'penn_base' ? 3.9 : 3.6, ...(m.id === 'penn_base' && i === 3 ? { quiet: [PORTICO - 10.5, PORTICO + 10.5] as P2 } : {}), margin: glass ? 0.25 : 0.8, shopBay: glass ? 6.6 : 3.9, hipA: !glass, hipB: !glass, doors: (doors[m.id] ?? []).filter((d) => d.face === i).map(({ s, w, kindId }) => ({ s, w, kindId })) }] : []));
+    if (glass) { // the sidewalk storey from the grammar, the glass above it from its own builder
+      const G = m.from < 1 ? 5.2 : 0, roof = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]] as P2[], wall = curtainWall(faces, m.from + G, m.to), common = { name, address, gameId, bbox: [x0, x1, z0, z1] as BuildingSpec['bbox'], collapse: 'faces' as const, seat, tint: PENN_TINT, blades: [], reveal: 0.1, heads: 'lintel' as const };
+      const top: BuildingSpec = { ...common, id: m.id, floors: [{ kind: 'single', h: m.from + G < 1 ? m.to - 1 : 0.12 }], cornice: { h: 0, proj: 0 }, roofH: m.to, faces, build: (k, oy, lod, t) => { wall(k, oy, lod, t); k.grime = 0.7; k.worldPoly('roof', roof.map(([x, z]) => [x, oy + m.to, z] as V3), [0, 1, 0]); },
+        proxy: (k, oy, t) => { for (const f of faces) { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.wall('shadow', 0.2, L - 0.2, m.from + G, m.to + 0.9, -0.2); } k.worldPoly('shadow', roof.map(([x, z]) => [x, oy + m.to - 0.05, z] as V3), [0, 1, 0]); } };
+      return G ? [top, { ...common, id: `${m.id}_street`, floors: [{ kind: 'shop', h: G - 0.35, mat: STONE, courseAbove: 0.3, trim: STONE }], cornice: { h: 0.35, proj: 0.12, frieze: STONE, corbel: STONE, cap: STONE }, roofH: G, faces }] : [top];
+    }
+    // walls that look into the light courts are only glimpsed from the street, at a slant: the far version will do
+    const outer = (a: P2, b: P2) => a[0] === b[0] ? a[0] === X0 || a[0] >= X1 : a[1] >= Z1 - 0.6 || a[1] === Z0;
+    for (const f of faces) if (m.from > 1 && !outer(f.a, f.b)) f.minLod = 2;
+    return [{
+      id: m.id, name, address, gameId, bbox: [x0, x1, z0, z1], collapse: 'faces' as const, seat, ...(m.from > 0 ? { lift: m.from } : {}), floors, roofH: m.to - m.from, blades: [], heads: 'lintel' as const,
+      cornice: { h: crown, proj: m.style === 'hotelBase' ? 0.8 : m.style === 'hotelWing' ? 0.55 : 0.35, frieze: STONE, corbel: STONE, cap: STONE },
+      reveal: 0.22, tint: HOTEL_TINT, faces, roof: [[x0, z1], [x1, z1], [x1, z0], [x0, z0]] as P2[],
+    }];
+  });
+}
+
+/** the middle of the Seventh Avenue front and its bay (15 across): the portico's columns stand on the piers */
+const PORTICO = 30.4, PORTICO_BAY = (60.8 - 1.6) / 15;
+const X0 = -586.7, X1 = -481, Z0 = -814.3, Z1 = -753.5;
+export const HOTEL: Mass[] = [
+  { id: 'penn_base', r: [X0, X1, Z0, Z1], from: 0, to: 18.2, style: 'hotelBase' },
+  { id: 'penn_annex', r: [X1, -468.3, Z0, Z1], from: 0, to: 22, style: 'annex' },
+  { id: 'penn_wing1', r: [X0, -567, Z0, Z1], from: 18.2, to: 77.8, style: 'hotelWing' }, { id: 'penn_wing4', r: [-501, X1, Z0, Z1], from: 18.2, to: 77.8, style: 'hotelWing' },
+  { id: 'penn_wing2', r: [-557, -539.5, -784, -754], from: 18.2, to: 83, style: 'hotelWing' }, { id: 'penn_wing3', r: [-529, -511, -784, -754], from: 18.2, to: 85.3, style: 'hotelWing' },
+  { id: 'penn_spine', r: [-567, -501, -800, -784], from: 18.2, to: 84.6, style: 'hotelWing' }, { id: 'penn_north', r: [-562, -506, -810, -800], from: 18.2, to: 77.8, style: 'hotelWing' },
+  // roof houses on the survey's own outlines (herald_massing.json): one drawn half a metre inside its block leaves the plain shell showing
+  { id: 'penn_mid1', r: [-585, -569, -813, -754], from: 77.8, to: 82.5, style: 'hotelTop' }, { id: 'penn_top1', r: [-582, -572, -810, -758], from: 82.5, to: 86.7, style: 'hotelTop' },
+  { id: 'penn_mid4', r: [-500, -483, -812, -755], from: 77.8, to: 81.4, style: 'hotelTop' }, { id: 'penn_top4', r: [-495, -488, -798, -763], from: 81.4, to: 89.5, style: 'hotelTop' },
+  { id: 'penn_topn', r: [-556, -510, -808, -785], from: 77.8, to: 91.5, style: 'hotelTop' },
+];
+export const ONE_PENN: Mass[] = [
+  { id: 'onepenn_tower', r: [-809.7, -716, -874.2, -849.5], from: 0, to: 223, style: 'curtain' },
+  { id: 'onepenn_south', r: [-801.1, -724.2, -849.5, -845.5], from: 0, to: 210, style: 'curtain' }, { id: 'onepenn_north', r: [-801.1, -724.2, -878.2, -874.2], from: 0, to: 210, style: 'curtain' },
+  { id: 'onepenn_mid', r: [-763.8, -688.9, -883.8, -840.1], from: 0, to: 47, style: 'podium' }, { id: 'onepenn_low', r: [-727.1, -670.8, -892.3, -831.7], from: 0, to: 27, style: 'podium' },
+];
+const ring = (r: Mass['r']): P2[] => [[r[0], r[3]], [r[1], r[3]], [r[1], r[2]], [r[0], r[2]]];
+export const MASSES: Record<string, BuildingSpec> = Object.fromEntries([
+  ...massSpecs('Hotel Pennsylvania', '401 Seventh Avenue', 4138, HOTEL, ring([X0, -468.3, Z0, Z1]), { penn_base: [{ face: 3, s: -783.45 - Z0, w: 1.6, kindId: 13 }] /* the ballroom, interiors' z */ }),
+  ...massSpecs('One Penn Plaza', '250 West 34th Street', 4199, ONE_PENN, ring([-809.7, -670.8, -892.3, -831.7])),
+  { id: 'penn_portico', name: 'Hotel Pennsylvania, entrance', address: '401 Seventh Avenue', gameId: 4138, bbox: [X0 - 4, X0, -796, -771] as BuildingSpec['bbox'], collapse: 'faces' as const, floors: [{ kind: 'single' as const, h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: 14.6, reveal: 0,
+    seat: ring([X0, -468.3, Z0, Z1]), tint: HOTEL_TINT, faces: [], build: hotelPortico([X0, Z0], [X0, Z1], PORTICO, PORTICO_BAY), proxy: porticoShadow([X0, Z0], [X0, Z1], PORTICO, PORTICO_BAY) },
+].map((s) => [s.id, s]));
+/** groups by how far apart they stand, so a wing across the block keeps its far version */
+export const MASS_GROUPS: Record<string, string[]> = Object.fromEntries([...HOTEL, ...ONE_PENN].filter((m) => MASSES[m.id].faces.length).map((m) => [m.id, [`${m.id}_street`, m.id, ...(m.id === 'penn_base' ? ['penn_portico'] : [])].filter((q) => MASSES[q])]));

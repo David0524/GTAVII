@@ -136,6 +136,7 @@ Each file was converted to greyscale, resized to 512² and re-encoded as JPEG (q
 | leather_r.jpg | Leather026 | Roughness | CC0 1.0 | vinyl and seat roughness |
 | metal_r.jpg | [Metal009](https://ambientcg.com/view?id=Metal009) | Roughness | CC0 1.0 | chrome wear in the roughness |
 | grime.jpg | [SurfaceImperfections003](https://ambientcg.com/view?id=SurfaceImperfections003) | Color | CC0 1.0 | dirt and rain-streak mask on paint and glass |
+| rust.jpg (also tex2k/) | [PaintedMetal008](https://ambientcg.com/view?id=PaintedMetal008) | Displacement (2K-JPG) | CC0 1.0 | rust chip field: the chips (relief below the paint) as a signed distance, 0.5 on the edge, plus the scan's pitting; added 2026-12-17 (licence re-checked at https://docs.ambientcg.com/license/) |
 
 Optional credit (CC0 needs none): "Created using Rubber004, Leather026, Metal009 and
 SurfaceImperfections003 from ambientCG.com, licensed under CC0 1.0 Universal."

@@ -22,6 +22,8 @@ import {
   cross, dFdx, dFdy, sign, transformNormalToView, normalView,
 } from 'three/tsl';
 import { pbrArrayLayer } from './MaterialLibrary';
+import { unlessBaked } from './gi/BakedLight';
+import { powerAt } from '../world/PowerGrid';
 
 /** Material-library layers on facades (PBR step 2): 0 brick, 1 brownstone, 2 glazed terracotta, 3 cast iron, 4 tar roof. */
 export const FACADE_SETS = ['brick_tenement', 'brownstone', 'terracotta_glazed', 'cast_iron_painted', 'tar_roof'];
@@ -34,8 +36,6 @@ export const facadeUniforms = {
   time: uniform(0),
   /** Game clock minutes since midnight (interiors Tier C: room by hour). */
   minutes: uniform(0),
-  /** Area power 0 (blackout) / 0.45 (brownout) / 1 (normal); per-area masks come with N2. */
-  areaPower: uniform(1),
   /** Painted ground-floor storefront glow. 0 once facades are cut: plugs and interiors light the shops. */
   storeScale: uniform(1),
   /** Global scale on window emission (exposure tuning / debugging). */
@@ -220,7 +220,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   const wallRough = mix(float(0.9), clamp(pOrm.g, 0.35, 1.0), pw.mul(0.85));
   m.roughnessNode = select(isRoof, mix(float(0.95), pOrm.g, pw.mul(0.6)), mix(wallRough, select(boarded.or(shadeHere), float(0.8), float(0.12)), winMask));
   m.metalnessNode = spandrel.mul(0.6);
-  m.emissiveNode = select(isRoof, vec3(0), emissiveWin.mul(winMask).mul(float(1).sub(reveal)).mul(facadeUniforms.litScale));
+  m.emissiveNode = select(isRoof, vec3(0), emissiveWin.mul(winMask).mul(float(1).sub(reveal)).mul(facadeUniforms.litScale)).mul(powerAt());
   // ---------------------------------------------------------------- baked canyon occlusion (indirect light only)
   // wallAO = (distance to the facing wall, its height). The facing skyline's elevation angle seen from this
   // point blocks that share of the sky: deep side-street canyons go dim at the bottom, avenues stay open.
@@ -229,7 +229,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   const blocked = rise.div(rise.mul(rise).add(1).sqrt()); // sin(elevation)
   const contact = mix(float(0.55), float(1), smoothstep(-0.3, 3.0, v)); // sidewalk contact darkening
   const pAo = mix(float(1), pOrm.r, pw.mul(float(1).sub(winMask)));
-  m.aoNode = select(isRoof, pAo, float(1).sub(blocked.mul(facadeUniforms.aoStrength)).mul(contact).mul(pAo));
+  m.aoNode = select(isRoof, pAo, unlessBaked(float(1).sub(blocked.mul(facadeUniforms.aoStrength)).mul(contact)).mul(pAo)) as never;
   // wall normal map: B = +Y (v is height), T = Y × N, flipped where u runs the other way along this wall
   // (sign from screen derivatives, a one-axis cotangent frame). Off on roofs and glass.
   const nW = normalWorld;
