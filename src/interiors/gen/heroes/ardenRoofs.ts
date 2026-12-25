@@ -20,7 +20,7 @@ export const M8 = {
   door: -936.9, front: -1297.78, back: -1264.38, wing: [-933, -927.06], low: [-942.6, -934.99], wingRoof: 17.098, lowRoof: 16.015, base: -1.902, floors: [4.608, 8.293, 11.737, 14.94],
   bulkhead: { x: [-941.6, -939], z: [-1274.5, -1270.5], h: 2.7 }, deck: { x: [-941.4, -937.4], z: [-1285.6, -1281.6], y: 18.615 }, tank: { x: [-940.6, -938.2], z: [-1284.8, -1282.4], h: 4.05 },
 } as const;
-const IRON = tint(M.steel, '#2b2b29', { wear: 1 }), RUST = tint(M.steel, '#5a3a28', { wear: 1 }), BRICK = tint(M.brick, '#6e4436', { wear: 0.8 }), TIN = tint(M.steel, '#4c5650', { wear: 0.9 }), WALLP = tint(M.dadoTenement, '#a89c7c', { wear: 1 });
+const IRON = tint(M.steel, '#2b2b29', { wear: 1 }), RUST = tint(M.steel, '#5a3a28', { wear: 1 }), BRICK = tint(M.brick, '#6e4436', { wear: 0.8 }), TIN = tint(M.steel, '#4c5650', { wear: 0.9 }), WALLP = tint(M.dadoTenement, '#bcb191', { wear: 1 });
 
 export function genArdenRoofs(c: GenCtx) {
   const { k, unit: u } = c, low = k.low, X = (x: number) => x - (M8.door - u.door.t), Z = (z: number) => z - M8.front, Y = (y: number) => y - u.y;
@@ -87,20 +87,23 @@ function stairhead(k: Kit, id: string, B: { x0: number; x1: number; z0: number; 
   const st = k.cell('m8_stair', [x0, 0, z0, x1, LR + H - 0.05, z1], 0); k.unitOf(st, 'interior.arden_roofs'); k.portalRect(roofCell, st, dc - dw / 2, B.z0, dc + dw / 2, B.z0, LR, LR + 2.1);
   k.door(`${id}:roof`, dc - dw / 2, LR, B.z0 + 0.05, dw, 2.08, 0, -1, { cellA: st, cellB: roofCell, mat: TIN }); k.traversal.push({ kind: 'hatch', name: 'tv.w39_bulkhead', a: [dc, LR, B.z0 - 0.6], b: [dc, LR, z0 + 0.5], n: [0, -1], w: dw, h: 2.05 });
   k.use(st); k.setCondition(1); const hx0 = X(-937.75), hx1 = X(-936.05), za = z0, zb = za + 0.95, zc = z1 - 0.72, storeys = 5, sh = LR / storeys, w = xm - x0 - 0.04;
-  k.room(x0, z0, x1, z1, 0, LR + H - 0.05, { floor: tint(M.hexWhite, '#9a907c', { wear: 1 }), wall: WALLP, ceiling: M.ceilingPlaster }, { z0: [{ s0: dc - dw / 2 - x0, s1: dc + dw / 2 - x0, y0: LR, y1: LR + 2.1 }], x1: [{ s0: 0.02, s1: 0.93, y0: 0, y1: 2.2 }] });
+  k.room(x0, z0, x1, z1, 0, LR + H - 0.05, { floor: tint(M.hexWhite, '#b8ae98', { wear: 0.6 }), wall: WALLP, ceiling: M.ceilingPlaster }, { z0: [{ s0: dc - dw / 2 - x0, s1: dc + dw / 2 - x0, y0: LR, y1: LR + 2.1 }], x1: [{ s0: 0.02, s1: 0.93, y0: 0, y1: 2.2 }] });
   const TREAD = tint(M.marble, '#8d8676', { wear: 1 }), SIDE = tint(M.paintBrown, '#3c2a1e');
   for (let s = 0; s < storeys; s++) { const y = s * sh, ym = y + sh / 2; k.stair(x1, zb, 0, 1, w, y, ym, SIDE, { run: (zc - zb) / Math.max(2, Math.round(sh / 2 / 0.19)), nosing: TREAD, rail: 'left', railMat: M.woodDark, soffit: tint(M.ceilingPlaster, '#8a806a') }); k.stair(x0, zc, 0, -1, w, ym, y + sh, SIDE, { run: (zc - zb) / Math.max(2, Math.round(sh / 2 / 0.19)), nosing: TREAD, rail: 'left', railMat: M.woodDark, soffit: tint(M.ceilingPlaster, '#8a806a') });
     k.box(x0, ym - 0.12, zc, x1, ym, z1, TREAD, { collide: true }); k.box(x0, y + sh - 0.12, za, x1, y + sh, zb, TREAD, { collide: true });
-    P.bareBulb(k, xm, zb - 0.45, y + sh - 0.12, s === 2 ? 0 : 1.5); if (s > 0) { k.box(x0 + 0.005, y + 0.02, za + 0.06, x0 + 0.03, y + 2.0, za + 0.86, tint(M.paintBrown, '#4a3626'), { occlude: false }); k.cyl(x0 + 0.05, y + 1.0, za + 0.78, 0.022, 0.04, M.chrome, 8); S70.numberPlate(k, x0 + 0.034, y + 1.55, za + 0.46, 1, 0, `${s + 1}`, 0.12, 0.08); } }
+    P.bareBulb(k, xm, zb - 0.45, y + sh - 0.12, s === 2 ? 0 : 3.2); if (s > 0) { k.box(x0 + 0.005, y + 0.02, za + 0.06, x0 + 0.03, y + 2.0, za + 0.86, tint(M.paintBrown, '#4a3626'), { occlude: false }); k.cyl(x0 + 0.05, y + 1.0, za + 0.78, 0.022, 0.04, M.chrome, 8); S70.numberPlate(k, x0 + 0.034, y + 1.55, za + 0.46, 1, 0, `${s + 1}`, 0.12, 0.08); } }
+  // a wired-glass skylight in the stairhead's roof: gray day down the well, dark at night
+  k.box(xm - 0.55, LR + H - 0.075, z0 + 1.3, xm + 0.55, LR + H - 0.055, z1 - 1.2, tint(M.steel, '#4a4a44'), { occlude: false }); for (const q of [-0.36, 0, 0.36]) k.box(xm + q - 0.15, LR + H - 0.085, z0 + 1.36, xm + q + 0.15, LR + H - 0.074, z1 - 1.26, tint(M.bulb, '#cdd6d8', { e: 0.55 }), { occlude: false });
+  k.light(xm, LR + H - 0.5, (z0 + z1) / 2, [0.8, 0.88, 1], 2.4, 'window');
   k.marker('hide', xm, 2.5 * sh, z1 - 0.4, 'the turn of the stair under the dead bulb'); smokeStain(k, x1 - 0.004, zb, x1 - 0.004, zc, -1, 0, 0.9, 2.2);
   // the hall: narrow, dado and hex tile, mail boxes, a carriage, the street door
   const hall = k.cell('m8_hall', [hx0, 0, 0, hx1, 2.75, zb + 0.05], 0); k.unitOf(hall, 'interior.arden_roofs'); k.portalRect(hall, st, x1 + 0.05, za + 0.02, x1 + 0.05, za + 0.93, 0, 2.2); k.use(hall);
   const o = { s0: DT - DW / 2 - hx0, s1: DT + DW / 2 - hx0, y0: 0, y1: 2.25, depth: 0.12 };
-  k.room(hx0, 0.12, hx1, zb, 0, 2.75, { floor: tint(M.hexWhite, '#a59b86', { wear: 1.1 }), wall: WALLP, ceiling: M.ceilingPlaster }, { z0: [o], x0: [{ s0: zb - (za + 0.93), s1: zb - (za + 0.02), y0: 0, y1: 2.2 }] });
+  k.room(hx0, 0.12, hx1, zb, 0, 2.75, { floor: tint(M.hexWhite, '#c4bba6', { wear: 0.6 }), wall: WALLP, ceiling: M.ceilingPlaster }, { z0: [o], x0: [{ s0: zb - (za + 0.93), s1: zb - (za + 0.02), y0: 0, y1: 2.2 }] });
   // the passage between hall and stair
-  k.box(x1, 0, za, hx0, 0.004, za + 0.95, tint(M.hexWhite, '#a59b86', { wear: 1.1 }), { occlude: false }); solid2(k, x1, -0.2, za, hx0, 0, za + 0.95); for (const z of [za - 0.02, za + 0.95]) k.box(x1, 0, z, hx0, 2.2, z + 0.02, WALLP, { collide: true }); k.box(x1, 2.2, za - 0.02, hx0, 2.24, za + 0.97, M.ceilingPlaster, { occlude: false });
+  k.box(x1, 0, za, hx0, 0.004, za + 0.95, tint(M.hexWhite, '#c4bba6', { wear: 0.6 }), { occlude: false }); solid2(k, x1, -0.2, za, hx0, 0, za + 0.95); for (const z of [za - 0.02, za + 0.95]) k.box(x1, 0, z, hx0, 2.2, z + 0.02, WALLP, { collide: true }); k.box(x1, 2.2, za - 0.02, hx0, 2.24, za + 0.97, M.ceilingPlaster, { occlude: false });
   k.door(`${id}:street`, DT - DW / 2, 0, 0.1, DW, 2.2, 0, -1, { street: true, glazed: true, cellA: hall, cellB: -1, mat: tint(M.paintDarkGreen, '#26322a') }); k.portalRect(hall, -1, DT - DW / 2, 0, DT + DW / 2, 0, 0, 2.25);
-  for (const z of [2.6, 9, 16, 22.4]) P.bareBulb(k, (hx0 + hx1) / 2, z, 2.75, z === 16 ? 0 : 1.6); P.mailboxes(k, { x: hx0 + 0.02, z: 2.2, yaw: -Math.PI / 2 }, 4, 3); P.radiator(k, { x: hx1 - 0.12, z: 1.4, yaw: Math.PI / 2 }, 0.7);
+  for (const z of [2.6, 7.2, 11.8, 16.4, 21]) P.bareBulb(k, (hx0 + hx1) / 2, z, 2.75, z === 16.4 ? 0 : 3.4); P.mailboxes(k, { x: hx0 + 0.02, z: 2.2, yaw: -Math.PI / 2 }, 4, 3); P.radiator(k, { x: hx1 - 0.12, z: 1.4, yaw: Math.PI / 2 }, 0.7);
   for (const z of [5.2, 11.4, 17.2]) { k.box(hx1 - 0.03, 0.02, z, hx1 - 0.005, 2.02, z + 0.82, tint(M.paintBrown, '#4a3626'), { occlude: false }); k.cyl(hx1 - 0.05, 1.0, z + 0.1, 0.022, 0.04, M.chrome, 8); } if (!low) for (const y of [2.55, 2.64]) k.tube([hx0 + 0.14, y, 0.2], [hx0 + 0.14, y, zb], 0.03, tint(M.steel, '#7a7468'), 6);
   k.marker('spawn', DT, 0, 1.3, 'entry'); k.use(roofCell);
 }
