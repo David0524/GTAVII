@@ -53,8 +53,11 @@ precincts["copKilled"] = {"note": "User: 'Fully lethal everywhere'; missions fol
 W("police/precincts.json", precincts)
 
 # ------------------------------------------------------------------ service characters (tier 'service': lighter sheets)
+SHE = {"char.sgt_greer", "char.maureen_kehoe", "char.ida_lorne"}   # every service character has pronouns: casting reads them
+
+
 def svc(id, name, age, role, at, schedule, samples, visual, edges=(), note=""):
-    return {"id": id, "tier": "service", "name": name, "age": age, "role": role, "at": at, "schedule": schedule,
+    return {"id": id, "tier": "service", "name": name, "pronouns": "she" if id in SHE else "he", "age": age, "role": role, "at": at, "schedule": schedule,
             "speech": {"samples": samples}, "visual": visual, "edges": list(edges), "note": note}
 
 
@@ -92,13 +95,13 @@ SV = [
  svc("char.sully_garage", "Sully McNamee", 57, "Parking-garage attendant (owned-car storage)", "W 33rd St, 7th–8th Aves (Penn Garage)",
      "16:00–04:00", ["Monthly's sixty. Hourly's robbery. I don't set the prices, I just park the robbery.", "Your car's on four. Somebody tried the door. I tried his head.", "Leave the keys. I don't drive 'em. Much."],
      "Coveralls, a ticket punch, a transistor radio on the races"),
- svc("char.walter_feeney", "Walter Feeney", 63, "Information-booth clerk, Grand Central (side quest giver)", "Grand Central, the information booth under the clock",
+ svc("char.walter_feeney", "Leonard Feeney", 63, "Information-booth clerk, Grand Central (side quest giver)", "Grand Central, the information booth under the clock",
      "07:00–19:00 in the booth; 17:40 Thursdays at the whispering arches",
      ["Track 29, five fifty-two, all stops. Don't run, sir, it's a terminal, not a racetrack.", "Every question in the world comes to this booth. Nobody asks how I am.", "Eleven years she said good night across the arch. Three Thursdays now, nothing."],
      "Grey booth jacket, a gold watch chain, half-glasses he never uses; stands perfectly still in a moving crowd."),
  svc("char.ida_lorne", "Ida Lorne", 66, "Retired switchboard operator; Feeney's Thursday voice (side quest)", "A rooming house on E 41st St (Madison–Park); Thursdays, the far corner of the arches",
      "Home with a broken ankle (offscreen until found); afterwards Thursdays 17:40 at the arches",
-     ["I never once looked at his face. Eleven years. That was the arrangement.", "Tell him the ankle, not the age. Men worry about the wrong things.", "Good night, Walter. There. Say it back. Louder. The arch is old."],
+     ["I never once looked at his face. Eleven years. That was the arrangement.", "Tell him the ankle, not the age. Men worry about the wrong things.", "Good night, Leonard. There. Say it back. Louder. The arch is old."],
      "Cardigan over a print dress, a cane she resents, a switchboard operator's precise diction."),
  svc("char.ignatz_hallisey", "Ignatz “The Commodore” Hallisey", 71, "Rooftop pigeon racer (side arc)", "Roof coop over W 29th St & 7th Ave",
      "06:00–09:00 and 17:00–20:00 on the roof; otherwise in his walk-up below",
@@ -240,7 +243,7 @@ W("economy.json", {"_note": "Free-roam money (user: 'Make sure there's a way for
   {"id": "econ.chop_shop", "who": "The Dyer Avenue Dukes' chop shop", "where": "W 36th St & 9th Ave (garage)", "pays": "$100–600 per car on the weekly list", "note": "Car theft is Gameplay's system; narrative gives the list and the owner, 'Cuffs' Delaney (invented)."},
   {"id": "econ.numbers", "who": "char.earl_poole", "where": "loc.poole_shine", "pays": "runner pay $10 a day; the street number is the last three digits of the track handle printed in the paper (no legal daily number until 1980)", "links": "activity.numbers_slips"},
   {"id": "econ.otb", "name": "OTB parlor (invented branch: 'Eighth Avenue Teletrack')", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
-  {"id": "econ.card_games", "where": ["Kafeneio Kastoria (tavli and cards)", "the Shamrock Rail back room (poker, cops)", "a pool hall over a W 41st St storefront (invented: Corner Pocket Billiards)"], "pays": "stake-based"},
+  {"id": "econ.card_games", "where": ["Kafeneio Kastoria (tavli and cards)", "the Shamrock Rail back room (poker, cops)", "a pool hall over a W 40th St storefront (invented: Corner Pocket Billiards)"], "pays": "stake-based"},
   {"id": "econ.fight_cards", "where": "Madison Square Garden (invented fighters)", "pays": "bets; Teddy can work the door", "fighters": ["'Iron' Eddie Mallory", "Benny 'The Bell' Okoro", "Ray 'Sailor' Dempster", "Luis 'Cha-Cha' Ortiz"]},
   {"id": "econ.businesses_for_sale", "items": [
      {"name": "Hanyang House (half share)", "price": 4000, "income": "$60/week", "trouble": "Kallis's men want a cut; a health inspector wants a 'tip'"},
@@ -350,7 +353,7 @@ pool("barks.cop_killed", "Consequences of killing a police officer (user: 'Fully
  ("radio", "cold", "All precincts: shooter of a police officer. Description follows. Use extreme caution."),
  ("radio", "grave", "Central to all cars: a moment of silence on the air for car one-four. …Back to work."),
  ("teddy", "shaken", "(Teddy) I wore that uniform. Eight years. God forgive me."),
- ("teddy", "hollow", "(Teddy) Some kid from Bay Ridge. He had a mother. Everybody's got a mother."),
+ ("teddy", "hollow", "(Teddy) Some guy from Bay Ridge. He had a mother. Everybody's got a mother."),
  ("teddy", "cold", "(Teddy) Kearney will hear about this before I'm off the block."),
  ("teddy_nonlethal", "relieved", "(Teddy) Down, not dead. Cuffs on his own wrist. He'll go home tonight."),
  ("teddy_nonlethal", "dry", "(Teddy) Old habits. You don't shoot a man you'd have bought coffee for."),
@@ -424,7 +427,7 @@ pool("barks.ambulance", "Ambulance attendants and the ER (hospital flow).", [
 # ------------------------------------------------------------------ bail-out dialogue (each directed pair of leads)
 LEADS = {"t": "char.teddy_arce", "d": "char.delphine_moore", "n": "char.nick_varelas"}
 BAIL = {
- ("t", "d"): [("t", "dry", "Rule one, Delphine. Don't get caught."), ("d", "cold", "That's my rule, collector. Pay the man and walk me out."), ("t", "warm", "Paid. You owe me a pie.")],
+ ("t", "d"): [("t", "dry", "Rule one, Delphine. Don't get caught."), ("d", "cold", "That's not one of mine, collector. Pay the man and walk me out."), ("t", "warm", "Paid. You owe me a pie.")],
  ("t", "n"): [("t", "flat", "Mr. Varelas. In a cell. In a suit."), ("n", "tired", "Everybody gets paid. Apparently today it's you."), ("t", "dry", "I'll put it on the Corwin's tab.")],
  ("d", "t"): [("d", "dry", "Officer Arce, back behind bars. The wrong side this time."), ("t", "tired", "Don't. Just sign."), ("d", "warm", "Signed. Rule six: nobody gives money back. Remember?")],
  ("d", "n"): [("d", "cool", "Mr. Varelas. The landlord, in the lockup. I'll want a discount on rent."), ("n", "humble", "You'll have it. And my gratitude, which is cheaper."), ("d", "dry", "I'll take the discount.")],

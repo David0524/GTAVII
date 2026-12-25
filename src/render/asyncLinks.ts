@@ -150,6 +150,8 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   const rank = (ro: unknown) => {
     const o = (ro as { object?: THREE.Object3D & { geometry?: THREE.BufferGeometry } }).object;
     if (!o) return 1e12;
+    // the full-screen passes before everything: without the last of them there is no picture at all (black for 50 frames behind 77 other links)
+    if ((o as { isQuadMesh?: boolean }).isQuadMesh) return -1e12;
     const pr = priority(o);
     if (pr > 0) return -1e6 * pr;
     if (o.frustumCulled === false) return -1;

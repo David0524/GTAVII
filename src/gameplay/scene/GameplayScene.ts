@@ -1,3 +1,4 @@
+import { dropObject } from './dropObject';
 import * as THREE from 'three/webgpu';
 import RAPIER from '../../shared/rapier';
 import { createRenderer } from '../../engine/renderer';
@@ -524,7 +525,7 @@ export async function runGameplayScene() {
         if (bub) (bub.material as THREE.MeshStandardMaterial).emissiveIntensity = ['enroute', 'pursuit', 'approach'].includes(u.state) ? (Math.sin(frame * 0.5) > 0 ? 4 : 0.2) : 0.5;
       }
     }
-    for (const [id, cm] of copCars) if (!g.policeSys.units.has(id) && !(cm === cars.get('b_radio'))) { scene.remove(cm); copCars.delete(id); }
+    for (const [id, cm] of copCars) if (!g.policeSys.units.has(id) && !(cm === cars.get('b_radio'))) { dropObject(cm); copCars.delete(id); }
     // pedestrians
     for (const p of sim.peds) {
       live.add(p.id);
@@ -534,7 +535,7 @@ export async function runGameplayScene() {
       b.pose = dead ? 'dead' : p.state === 'cower' ? 'cower' : p.anim === 'use_callbox' || p.anim === 'use_payphone' ? 'call' : p.anim === 'flag_down' ? 'handsUp' : p.speed > 3 ? 'run' : p.speed > 0.2 ? 'walk' : 'idle';
       b.update(dt);
     }
-    for (const [id, b] of bodies) if (!live.has(id)) { scene.remove(b.root); bodies.delete(id); }
+    for (const [id, b] of bodies) if (!live.has(id)) { dropObject(b.root); bodies.delete(id); }
 
     // HUD
     const H = g.hud()!;

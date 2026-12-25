@@ -173,6 +173,8 @@ export interface WearShape {
   screen?: { y: number; z: number; hw: number };
   /** Tyre outer radius and rim radius: the moulded sidewall lettering band and kerb scuffs. */
   wheel?: { r: number; rim: number };
+  /** 0..1: working enamel on flat steel (trucks, vans, buses): a soft sheen, never a mirror of the street. */
+  fleet?: number;
 }
 export interface WearOptions { age: number; rust: number; shape?: WearShape; /** per-car: where the rust took hold */ seed?: number }
 /** Cabin wear (hero interiors): the driver's H-point, belt and floor heights (car local), and how hard the car is used (a cab ~1). */
@@ -590,11 +592,21 @@ const SIDE_GAIN = 3.2;
  * lacquer's roughness, Schlick Fresnel (F0 0.04), times the lacquer weight; once per pixel, not per light. Point and
  * key-light highlights stay on the base specular lobe.
  */
-function lacquerLobe(weight: N, rough: N): N | null {
+function lacquerLobe(weight: N, rough: N, own?: N): N | null {
   if (!vehEnv) return null;
   const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
   const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5)));
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(F).mul(weight).mul(lacquerK);
+  // `own`: the gain over a clearcoat that already gives F of the light. Together they never return more than arrives
+  // (a flat van side seen along its length came out near white: 5 x 0.4 of the street)
+  const share: N = own ? max(F.mul(weight).div(F.mul(weight).add(1)).sub(F), 0).mul(own) : F.mul(weight);
+  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(share).mul(lacquerK);
+}
+/** The street mirrored in a traffic car's paint and glass: one read of the panorama, `weight` over a 4% Fresnel mirror, never above 1. */
+export function streetMirror(weight: N, rough: N, coat: N): N | null {
+  if (!vehEnv) return null;
+  const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
+  const k: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))).mul(weight);
+  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(k.div(k.add(1)).mul(coat)).mul(lacquerK);
 }
 export function setVehicleEnvironmentIntensity(k: number) {
   // the street lights' panorama once they are mostly on (engine: k = 1 - 0.88 lightsOn), with some hysteresis
@@ -783,6 +795,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   const seamU = [cu(new THREE.Vector4(sz(0), sz(1), sz(2), sz(3))), cu(new THREE.Vector4(sz(4), sz(5), sz(6), sz(7)))];
   const beltU = cu(sh?.belt ?? 0.9);
   const screenU = cu(new THREE.Vector4(sh?.screen?.y ?? 0, sh?.screen?.z ?? 0, sh?.screen?.hw ?? 0.6, sh?.screen ? 1 : 0));
+  const fleetU: N = cu(sh?.fleet ?? 0);
   const partZ: N = cu(o.cabin?.partZ ?? -99); // the partition's plane (car local z)
   const wheelU = cu(new THREE.Vector2(sh?.wheel?.r ?? 0.36, sh?.wheel?.rim ?? 0.22));
   const physical = q !== 'low' && !(q === 'medium' && MEDIUM_STANDARD), ultra = q === 'ultra';
@@ -994,12 +1007,14 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       if (chipF) {
         // packed dirt ends in crumbs, not a soft brown cloud: a thin film, and solid grime where the scan says so
         const t: N = mix(float(0.92), float(0.2), cavG);
-        cavG = cavG.mul(0.3).add(smoothstep(t.sub(0.06), t.add(0.06), chipF).mul(smoothstep(float(0.22), float(0.5), cavG)).mul(0.6)); // (a faint trace stays film: crumbs of it peppered a clean hood)
+        cavG = cavG.mul(0.38).add(smoothstep(t.sub(0.12), t.add(0.12), chipF).mul(smoothstep(float(0.4), float(0.75), cavG)).mul(0.14)); // (a faint trace stays film: crumbs of it peppered a clean hood)
       }
     }
     const cavCol: N = mix(color(0x2c251d), color(0x4a3f32), (noise(positionLocal.mul(23)) as N).mul(0.5).add(0.5));
     const col1: N = mix(mix(mix(mix(g0.col, cavCol, cavG.mul(0.85)), primer, rub), lifted, scratch.mul(0.7)), sprayCol, spray.mul(0.85));
-    const g = { col: (col1 as N).mul(float(1).sub(cav.mul(0.3))), mask: max(max(max(g0.mask, cavG.mul(0.9)), spray), max(rub, scratch.mul(0.6))) };
+    // the last hand's width over the sill sees the road and the car's own shadow, not the sky
+    const tuck: N = !physical ? float(0) : (smoothstep((sideU as N).y.add(0.2), (sideU as N).y.sub(0.02), positionLocal.y) as N).mul(smoothstep(float(0.3), float(0.7), abs(normalLocal.x))).mul(0.38);
+    const g = { col: (col1 as N).mul(float(1).sub(cav.mul(0.3))).mul(float(1).sub(tuck)), mask: max(max(max(g0.mask, cavG.mul(0.9)), spray), max(rub, scratch.mul(0.6))) };
     const wet: N = u.wet;
     const pl: N = positionLocal;
     const flatR = physical ? 0.42 : 0.3;
@@ -1018,12 +1033,12 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     if (physical) {
       const pm = p as THREE.MeshPhysicalNodeMaterial;
       // a thin film of dust still lets the street through; only thick dirt kills the mirror
-      const film: N = smoothstep(float(0.18), float(0.85), g.mask);
-      pm.clearcoatRoughnessNode = mix(float(0.035).add(ageN.mul(0.06)).add(film.mul(0.3)), float(0.02), wet); // old lacquer still mirrors the sky (0.03-0.08)
+      const film: N = smoothstep(float(0.35), float(0.95), g.mask);
+      pm.clearcoatRoughnessNode = mix(float(0.03).add(ageN.mul(0.03)).add(film.mul(0.3)).add(fleetU.mul(0.24)), float(0.02).add(fleetU.mul(0.08)), wet); // old lacquer still mirrors the sky (0.03-0.08)
       // old lacquer is gone in patches (chalky), rust has none
       // the clearcoat carries the sharp sky and city reflection; old lacquer is gone in patches
       // (chalky), rust has none, and road dirt and spray kill it locally
-      pm.clearcoatNode = coat.mul(float(1).sub(clamp(ageN.mul(0.45), 0, 0.55))).mul(float(1).sub(rustM)).mul(float(1).sub(film.mul(0.92)));
+      pm.clearcoatNode = coat.mul(float(1).sub(clamp(ageN.mul(0.22), 0, 0.3))).mul(float(1).sub(rustM)).mul(float(1).sub(film.mul(0.85))).mul(float(1).sub(fleetU.mul(0.5)));
       // orange peel (subtle, only in reflections) + water beads
       const peel: N = (noise(pl.mul(70)) as N).mul(0.00012).mul(near(1.2, 7));
       const blister: N = smoothstep(float(0.35), float(0.8), noise(pl.mul(140)) as N);
@@ -1047,8 +1062,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
           .mul(float(0.55).add(smoothstep(float(0.3), float(0.8), dN).mul(0.45))).mul(float(1).sub(wet.mul(0.85))).mul(float(1).sub(u.burnt as N));
         p.colorNode = mix(p.colorNode as N, color(0x9a907f), dust.mul(0.2));
         p.roughnessNode = mix(p.roughnessNode as N, float(0.7), dust.mul(0.6));
-        pm.clearcoatNode = (pm.clearcoatNode as N).mul(float(1).sub(dust.mul(0.75)));
-        pm.clearcoatRoughnessNode = mix(pm.clearcoatRoughnessNode as N, float(0.45), dust);
+        pm.clearcoatNode = (pm.clearcoatNode as N).mul(float(1).sub(dust.mul(0.3)));
+        pm.clearcoatRoughnessNode = mix(pm.clearcoatRoughnessNode as N, float(0.14), dust);
       }
     }
     if (q === 'medium' && MEDIUM_FAKE) {
@@ -1068,7 +1083,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // the upright panels show the street more than a 4% mirror would: the panorama's walls are far below a lit wall's
       // real range, so doors came out one smooth color
       const upright: N = smoothstep(float(0.75), float(0.35), abs(normalWorld.y));
-      const lobe = lacquerLobe((pm.clearcoatNode as N).mul(upright.mul(SIDE_GAIN).add(LACQUER_GAIN)), pm.clearcoatRoughnessNode as N);
+      const lobe = lacquerLobe(upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), pm.clearcoatRoughnessNode as N, pm.clearcoatNode as N);
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
     }
     withLodMask(p); reflective(p);
@@ -1233,9 +1248,9 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   // bolsters and the seat spot go faded and shiny, with fine cracking on a hard-used car (a cab)
   const seatWear = physical ? (() => {
     if (!o.cabin) return { k: cu(0) as N, spots: [0, 1, 2].map(() => ({ c: cu(new THREE.Vector3()) as N, w: 1 })), heavy: cu(0) as N, light: cu(0) as N };
-    const cw = o.cabin, [dx, , dz] = cw.driver, out = dx < 0 ? -1 : 1;
+    const cw = o.cabin, [dx, dy, dz] = cw.driver, out = dx < 0 ? -1 : 1;
     const k: N = cu(Math.min(1, (0.55 + 0.6 * (o.wear?.age ?? 0.4)) * (0.65 + 0.35 * cw.heavy)));
-    const spots = [[dx + out * 0.2, cw.belt - 0.16, dz - 0.12, 1], [dx + out * 0.2, cw.belt + 0.06, dz + 0.2, 1], [dx, cw.belt - 0.16, dz - 0.02, 0.8]]
+    const spots = [[dx + out * 0.2, dy - 0.02, dz - 0.18, 1], [dx + out * 0.2, cw.belt + 0.06, dz + 0.2, 1], [dx, dy - 0.02, dz - 0.08, 0.8]]
       .map(([x, y, z, w]) => ({ c: cu(new THREE.Vector3(x, y, z)) as N, w }));
     const heavy: N = cu(cw.heavy);
     const sc = new THREE.Color(seatHex), light: N = cu(sc.r * 0.3 + sc.g * 0.59 + sc.b * 0.11 > 0.35 ? 1 : 0);
@@ -1309,16 +1324,26 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     // faces straight out there) and falls off to the rim, broken up by the prisms. A smashed lamp
     // (Vehicle sets the base colour dark) goes dull and loses the see-through.
     const pp: N = positionLocal;
-    const prism: N = (sin(pp.x.mul((2 * Math.PI) / 0.009)) as N).mul(sin(pp.y.mul((2 * Math.PI) / 0.022)) as N).mul(0.5).add(0.5); // tall block prisms
-    headlamp.normalNode = bumpMap(prism.mul(0.0016).mul(near(0.5, 6)));
+    // pressed glass: upright flutes (12 mm), crossed by a few block edges; a fine checker read as wire mesh from 3 m
+    const flute: N = (sin(pp.x.mul((2 * Math.PI) / 0.012)) as N).mul(0.5).add(0.5);
+    const block: N = smoothstep(float(0.08), float(0.0), abs((pp.y.div(0.034) as N).fract().sub(0.5)));
+    const prism: N = flute.mul(float(1).sub(block.mul(0.6)));
+    headlamp.normalNode = bumpMap(prism.mul(0.0011).mul(near(0.5, 5)));
     const intact: N = smoothstep(float(0.1), float(0.3), (headCol as N).r);
     const far: N = float(1).sub(near(4, 14));
     const crest: N = smoothstep(float(0.55), float(0.95), prism).mul(near(0.5, 6));
-    let lensCol: N = mix(mix(color(0x8c9092), color(0xc9cdce), crest), color(0x9ea2a4), far); // unlit sealed beams read silvery // the silvered bowl seen through the glass
+    // what the silvered bowl shows: a hollow mirror turns the street over, so its lower half holds the sky and its
+    // upper half the road, with a dark ring where it meets the bezel. (The real bowl sits in the bezel's shadow and
+    // read as gray mesh at noon.)
+    const dn: N = (normalLocal as N).normalize(), lean: N = dn.y.div(0.258);
+    const bowlSky: N = smoothstep(float(0.35), float(-0.6), lean.add(flute.sub(0.5).mul(0.5)));
+    const ringD: N = smoothstep(float(0.8), float(1), length(dn.xy).div(0.258));
+    const mirror: N = mix(mix(color(0x4a4e52), color(0xf2f5f6), bowlSky), color(0x2a2c2e), ringD.mul(0.7));
+    let lensCol: N = mix(mix(mirror, color(0xffffff), crest.mul(0.25)), color(0xa8acae), far); // unlit sealed beams read silvery // the silvered bowl seen through the glass
     const emis: N = (materialEmissive as N).mul(lampK.get(headlamp));
     const lit: N = clamp(emis.dot(vec3(0.3, 0.55, 0.15)), 0, 1);
     const core: N = smoothstep(float(0.93), float(0.999), (normalLocal.z as N).negate());
-    let opac: N = mix(float(0.4), float(0.9), far);
+    let opac: N = mix(float(0.78), float(0.9), far);
     let rough: N = float(0.04);
     if (ultra) {
       // Ultra: a fake of refraction through the lens. The reflector's facets sit ~25 mm behind the
@@ -1346,7 +1371,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const hot: N = smoothstep(float(0.42), float(0.06), out), bowl: N = smoothstep(float(1.05), float(0.2), out);
     const flutes: N = mix(float(0.7).add(prism.mul(0.6)), mix(float(0.25).add(prism.mul(1.3)), float(1), hot.mul(0.7)), close);
     const all0: N = float(0.1).add(core.mul(core).mul(2.4));
-    headlamp.emissiveNode = emis.mul(mix(all0, float(0.012).add(bowl.mul(bowl).mul(0.2)).add(hot.mul(hot).mul(3)), close)).mul(flutes);
+    headlamp.emissiveNode = emis.mul(mix(all0, float(0.03).add(bowl.mul(bowl).mul(0.7)).add(hot.mul(hot).mul(9)), close)).mul(flutes);
     headlamp.transparent = true; headlamp.depthWrite = false;
     headlamp.opacityNode = max(mix(float(0.95), opac, intact), lit.mul(0.8));
   } // glassy lens over a silvered reflector
@@ -1654,7 +1679,7 @@ export function trafficSlotColor(slot: Slot): number | null {
     case 'wood': return 0x6e4426;
     case 'white': return 0xe0ddd4;
     case 'headlamp': return 0xe8e4d8;
-    case 'indicator': return 0x9a5a10;
+    case 'indicator': return 0xd8842a;
     case 'reverse': return 0xd8d6d0;
     case 'gauge': return 0x26292c;
     case 'needle': return 0xd2501a;

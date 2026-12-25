@@ -1,0 +1,149 @@
+/**
+ * The Garment District at work (07:00-18:00, not on Sundays): people push rolling racks of clothes and loaded hand trucks
+ * out of one loft building's freight entrance, along the sidewalk, across at the light, and in at another's.
+ *
+ * The pusher is an ordinary person on a `goto` (PedView.carry says what's in their hands: 'garment_rack', 'hand_truck_loaded',
+ * 'hand_truck'); where the rack itself is comes from `racks()`: it's rolled end-on ahead of them and swings a little late
+ * into a turn. People coming the other way make room for the rack, not just for its pusher. Frightened, they let go of it
+ * and run, and it stays where it was until nobody's looking.
+ */
+import { hyp, projectOnPoly } from './geom';
+import { WalkKind } from './laneFormat';
+import { BAND, bandAt, despawnPed, nudge, goFree, reproject, setPedGoal, spawnPedNear } from './peds';
+import { hiddenSpawn } from './state';
+import type { Actor, Ped, SimCore } from './state';
+
+/** exteriors' content/exteriors/loading_bays.json: x, z the middle of the door at the wall line; (-sin yaw, -cos yaw) points out to the street; width of the opening, m */
+export interface Bay { id: string; x: number; z: number; yaw: number; width: number;
+  /** what goes in and out here: racks of clothes (07:00-18:00, the default), cartons (the wholesale houses on Broadway: 07:30-18:00, a few still closing up till 21:45), flowers (W 28th: 04:00-09:30) */
+  load?: 'racks' | 'cartons' | 'flowers' }
+export type RackKind = 'garment_rack' | 'hand_truck_loaded' | 'hand_truck' | 'box' | 'flowers';
+/** how busy a kind of trade is at this hour, 0..1 */
+function trade(load: Bay['load'], h: number): number {
+  if (load === 'flowers') return h >= 4 && h < 7.5 ? 1 : h >= 7.5 && h < 9.5 ? 0.5 : 0;
+  if (load === 'cartons') return h >= 7.5 && h < 9.5 ? 0.6 : h >= 9.5 && h < 16 ? 1 : h >= 16 && h < 18 ? 0.6 : h >= 18 && h < 21.75 ? 0.25 : 0;
+  return h >= 9.5 && h < 16 ? 1 : h >= 7 && h < 18 ? 0.6 : 0;
+}
+export interface RackView { id: number; kind: RackKind; x: number; z: number; yaw: number; /** who pushes it, or -1: left standing */ ped: number; variant: number }
+interface Trip { rack: RackView; to: Bay; phase: 'out' | 'walk' | 'in' | 'left'; /** 0 pushed end-on, 1 broadside (at the kerb) */ turn: number }
+/** centre of the thing ahead of its pusher, its length and half width */
+const DIM: Record<RackKind, [number, number, number]> = { garment_rack: [1.15, 1.5, 0.32], hand_truck_loaded: [0.6, 0.6, 0.3], hand_truck: [0.6, 0.5, 0.28], box: [0.38, 0.35, 0.24], flowers: [0.38, 0.4, 0.26] };
+const R = 100, MAX = 5;
+/** Feld's building: mission M4 starts there with racks of its own */
+const QUIET = new Set(['bay_294_1']);
+/** people standing in the way: how far to the rack's right, room needed */
+const ST: number[] = [];
+
+export class Freight {
+  private trips: Trip[] = []; private next = 0; private busy = new Map<string, number>(); private bays: Bay[] = []; private views: RackView[] = [];
+  started = 0; delivered = 0; left = 0;
+  /** what walkers make room for (peds.ts goes through them like it does the player): two circles along each rack */
+  readonly shapes: Actor[] = [];
+  readonly pushers = new Set<number>();
+  weekday = 5;
+  constructor(private S: SimCore) { S.racks = this.shapes; S.pushers = this.pushers; }
+  setBays(list: Bay[]) { this.bays = list.filter((b) => b.width >= 1.6 && !QUIET.has(b.id)); this.reach.clear(); }
+  racks(): readonly RackView[] { return this.views; }
+
+  step(dt: number) {
+    if (!this.bays.length && !this.trips.length) return;
+    const S = this.S;
+    if (S.t >= this.next) { this.next = S.t + 1; this.start(); }
+    if (!this.trips.length) { if (this.shapes.length) this.shapes.length = this.views.length = 0; return; }
+    for (const T of this.trips) this.run(T, dt);
+    for (const T of this.trips) if (T.rack.id < 0) this.pushers.delete(T.rack.ped);
+    this.trips = this.trips.filter((T) => T.rack.id >= 0);
+    this.views.length = 0; this.shapes.length = 0;
+    for (const T of this.trips) {
+      const r = T.rack, [, len, half] = DIM[r.kind], fx = -Math.sin(r.yaw), fz = -Math.cos(r.yaw), p = r.ped >= 0 ? S.pedById.get(r.ped) : undefined, v = p ? p.v : 0; this.views.push(r);
+      for (const k of len > 1 ? [-0.4, 0.4] : [0]) this.shapes.push({ id: `rack${r.id}`, x: r.x + fx * k, z: r.z + fz * k, vx: fx * v, vz: fz * v, radius: half, kind: 'rack', owner: r.ped } as unknown as Actor);
+    }
+  }
+  private start() {
+    const S = this.S, h = S.minute / 60; if (this.weekday === 0 || S.rain > 0.4) return;
+    const near = this.bays.filter((b) => trade(b.load, h) > 0 && hyp(b.x - S.focus.x, b.z - S.focus.z) < R); if (near.length < 1) return;
+    const want = Math.min(MAX, Math.ceil(near.reduce((n, b) => n + trade(b.load, h), 0) * 0.7), Math.ceil(S.maxPeds / 60));
+    if (this.trips.length >= want || S.peds.length >= S.maxPeds || !S.rng.chance(S.t < 30 ? 1 : 0.15)) return;
+    const a = near[S.rng.int(near.length)]; if ((this.busy.get(a.id) ?? -1) > S.t) return;
+    const far = this.targets(a); if (!far.length) return;
+    const b = far[S.rng.int(far.length)], ox = -Math.sin(a.yaw), oz = -Math.cos(a.yaw);
+    for (const q of S.actors) if (hyp(q.x - a.x - ox, q.z - a.z - oz) < 3.5) return; // (not into the player's back)
+    let blocked = false; S.pGrid.query(a.x + ox * 1.5, a.z + oz * 1.5, 1.6, (i) => { const q = S.peds[i]; if (q && q.alive && hyp(q.x - a.x - ox * 1.5, q.z - a.z - oz * 1.5) < 1.4) blocked = true; }); if (blocked) return; // (they look before they come out)
+    const arch = S.reg.list.find((q) => q.def.id === 'npc.garment_pushboy') ?? S.reg.list.find((q) => q.behaviour === 'worker'); if (!arch) return;
+    const p = spawnPedNear(S, a.x + ox, a.z + oz, arch, 9); if (!p) return;
+    if (S.net.g.walkEdges[p.edge].kind !== WalkKind.Sidewalk) { despawnPed(S, p); return; }
+    const u = S.rng.next(), kind: RackKind = a.load === 'cartons' ? (u < 0.5 ? 'hand_truck_loaded' : u < 0.8 ? 'box' : 'hand_truck') : a.load === 'flowers' ? (u < 0.65 ? 'flowers' : 'hand_truck_loaded') : u < 0.62 ? 'garment_rack' : u < 0.86 ? 'hand_truck_loaded' : 'hand_truck';
+    p.x = p.px = a.x + ox * 0.1; p.z = p.pz = a.z + oz * 0.1; p.yaw = p.pyaw = a.yaw; p.carry = kind; p.carryUntil = Infinity;
+    const E = S.net.g.walkEdges[p.edge], pr = projectOnPoly(E.pts, a.x, a.z), out = Math.max(1.2, pr.d); // out to the middle of the walk, then along it
+    goFree(p, a.x + ox * out, a.z + oz * out, 'marquee');
+    const f = DIM[kind][0]; this.trips.push({ rack: { id: S.nextId++, kind, x: p.x + ox * f, z: p.z + oz * f, yaw: a.yaw, ped: p.id, variant: S.rng.int(4) }, to: b, phase: 'out', turn: 0 });
+    this.pushers.add(p.id); this.busy.set(a.id, S.t + 12); this.started++;
+  }
+  /** where a rack from this bay can go: another bay 22 to 170 m off, with room for a rack and someone passing it (2.2 m) all the way there */
+  private targets(a: Bay): Bay[] {
+    const c = this.reach.get(a.id); if (c) return c;
+    const net = this.S.net, edgeOf = (b: Bay) => { let best = -1, bd = 6; for (const e of net.sidewalksNear(b.x, b.z, 12, new Set())) { const d = projectOnPoly(net.g.walkEdges[e].pts, b.x, b.z).d; if (d < bd) { bd = d; best = e; } } return best; };
+    const wide = (e: number) => net.g.walkEdges[e].kind !== WalkKind.Sidewalk || net.walkHi[e] - net.walkLo[e] >= 2.2 || net.walkLen[e] < 12;
+    const from = edgeOf(a), out: Bay[] = [];
+    if (from >= 0 && wide(from)) {
+      const seen = new Map<number, number>([[from, 0]]), todo = [from]; // (wide sidewalks and crossings joined to this one, up to 3 crossings away)
+      for (let e = todo.shift(); e !== undefined; e = todo.shift()) for (const n of [net.g.walkEdges[e].a, net.g.walkEdges[e].b]) for (const [o] of net.walkAdj[n]) { const k = seen.get(e)! + 1; if (k <= 5 && !seen.has(o) && wide(o)) { seen.set(o, k); todo.push(o); } }
+      for (const b of this.bays) { const d = hyp(b.x - a.x, b.z - a.z); if (d > 22 && d < 170 && (b.load ?? 'racks') === (a.load ?? 'racks') && seen.has(edgeOf(b))) out.push(b); }
+    }
+    this.reach.set(a.id, out); return out;
+  }
+  private reach = new Map<string, Bay[]>();
+  private run(T: Trip, dt: number) {
+    const S = this.S, r = T.rack;
+    if (T.phase === 'left') { if (hiddenSpawn(S, r.x, r.z, 25) || hyp(r.x - S.focus.x, r.z - S.focus.z) > 150) r.id = -1; return; }
+    const p = S.pedById.get(r.ped);
+    if (!p || !p.alive) { if (T.phase === 'in') { this.delivered++; r.id = -1; } else if (hyp(r.x - S.focus.x, r.z - S.focus.z) > 90) r.id = -1; else this.letGo(T, null); return; }
+    if (p.state === 'flee' || p.state === 'cower' || p.state === 'dead' || p.state === 'act') { this.letGo(T, p); return; } // (runs, or is knocked down)
+    if (p.state === 'free' && p.then === '') {
+      if (T.phase === 'out') { reproject(S, p, 3); p.state = 'walk'; T.phase = 'walk'; const b = T.to; setPedGoal(S, p, { kind: 'goto', x: b.x - Math.sin(b.yaw) * 1.5, z: b.z - Math.cos(b.yaw) * 1.5, speed: this.pace(r) }); }
+    } else if (T.phase === 'walk' && p.state === 'hold') { p.goal = null; T.phase = 'in'; goFree(p, T.to.x, T.to.z, 'enterDoor'); }
+    else if (T.phase === 'walk' && !p.goal) { this.letGo(T, p); return; }
+    if (T.phase === 'walk' && p.goal) p.goal.speed = Math.min(this.pace(r), this.room(r, p, dt));
+    // the rack: ahead of the pusher, swinging into the turn over a third of a second or so
+    // (waiting to cross: turned broadside along the kerb in front of him, not sticking out into the road)
+    const wait = p.state === 'waitCross' && r.kind === 'garment_rack'; T.turn += ((wait ? 1 : 0) - T.turn) * Math.min(1, dt * 4);
+    let d = p.yaw + (T.turn > 0.02 ? T.turn * Math.PI / 2 : 0) - r.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); r.yaw += d * Math.min(1, dt * 5);
+    const f = DIM[r.kind][0] * (1 - T.turn) + 0.62 * T.turn, dir = r.yaw - T.turn * Math.PI / 2; r.x = p.x - Math.sin(dir) * f; r.z = p.z - Math.cos(dir) * f;
+  }
+  private pace(r: RackView) { return r.kind === 'hand_truck' || r.kind === 'box' || r.kind === 'flowers' ? 1.3 : 1.05; }
+  /** How fast the rack may roll with the people in front of it (0: someone's right there), and which line to take: past
+   *  whoever stands about, on the side with room; whoever walks or waits in its way steps aside ("watch your back!"). */
+  private room(r: RackView, me: Ped, dt: number): number {
+    const S = this.S, [, len, half] = DIM[r.kind], fx = -Math.sin(r.yaw), fz = -Math.cos(r.yaw); let v = 9; ST.length = 0;
+    S.pGrid.query(r.x + fx * 2, r.z + fz * 2, 4.5, (i) => {
+      const q = S.peds[i]; if (!q || !q.alive || q === me) return;
+      const dx = q.x - r.x, dz = q.z - r.z, a = dx * fx + dz * fz, b = dx * -fz + dz * fx, side = Math.abs(b), ahead = a - len / 2;
+      if (a < -len / 2 - 0.25 || ahead > 5) return;
+      const pusher = this.pushers.has(q.id), walks = q.state === 'walk' || q.state === 'waitCross' || q.state === 'hail';
+      if (!walks || pusher || q.v < 0.05 && q.state === 'hail') { ST.push(b, pusher ? half + 0.4 : half + 0.32); }
+      if (ahead > 2.2 || side > half + 0.32) return;
+      if (ahead > 0.1) { const along = Math.max(0, -Math.sin(q.yaw) * fx * q.v - Math.cos(q.yaw) * fz * q.v); v = Math.min(v, ahead < 0.55 ? along * 0.8 : along + (ahead - 0.45) * 0.7); }
+      if (ahead < 1.6 && walks && !pusher && !q.onRoad) { // to the side they're on, unless there's a wall
+        const s = b >= 0 ? 1 : -1, m = Math.min(half + 0.34 - side, dt * 1.3), x0 = q.x, z0 = q.z; nudge(S, q, -fz * s * m, fx * s * m);
+        if (hyp(q.x - x0, q.z - z0) < m * 0.3) nudge(S, q, fz * s * m * 1.3, -fx * s * m * 1.3);
+      }
+    });
+    const E = me.edge >= 0 ? S.net.g.walkEdges[me.edge] : null;
+    if (E && E.kind === WalkKind.Sidewalk) {
+      bandAt(S, me.edge, me.s); const at = me.lat * me.dir, lo = me.dir > 0 ? BAND[0] : -BAND[1], hi = me.dir > 0 ? BAND[1] : -BAND[0], pref = (lo + hi) / 2 + (hi - lo) * 0.25; // (a little right of the middle)
+      let best = pref, cost = 1e9;
+      for (let k = 0; k <= 10; k++) {
+        const g = lo + ((hi - lo) * k) / 10; let c = Math.abs(g - pref) * 0.5 + Math.abs(g - at) * 0.4;
+        for (let n = 0; n < ST.length; n += 2) { const over = ST[n + 1] - Math.abs(at + ST[n] - g); if (over > 0) c += 5 + over * 10; }
+        if (c < cost) { cost = c; best = g; }
+      }
+      me.latGoal = best; me.latGoalT = S.t + 1;
+      // working round someone: creep on sideways rather than stand there
+      if (v < 0.35 && Math.abs(best - at) > 0.12) v = 0.35;
+    }
+    if (v < 0.3 && S.t > this.callT) { this.callT = S.t + 9 + S.rng.next() * 12; S.emit('rackCall', { id: me.id, x: me.x, z: me.z }); }
+    return Math.max(0, v);
+  }
+  private callT = 0;
+  private letGo(T: Trip, p: Ped | null) { if (p) { p.carry = undefined; p.carryUntil = undefined; if (p.goal) p.goal = null; } this.pushers.delete(T.rack.ped); T.rack.ped = -1; T.phase = 'left'; this.left++; this.S.emit('rackLeft', { id: T.rack.id, kind: T.rack.kind, x: T.rack.x, z: T.rack.z }); }
+}

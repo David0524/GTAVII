@@ -15,18 +15,20 @@
  * Heading: gameplay yaw is the engine convention (forward = (-sin h, -cos h)); a Character's rest pose faces +Z, so its
  * heading is yaw + π (main.ts faceOffset).
  */
+import { npcSeed } from './npcSeed';
 import * as THREE from 'three/webgpu';
 import type { Character, CharacterDesc } from '../characters/Character';
+import { showBlow, showReload, type Blow } from './fightShow';
 import { applyHit, applyPose, type GameplayHit } from '../characters/gameplayHooks';
 
 interface AgentLike {
   id: string; faction: string; squad: string; pos: [number, number, number]; yaw: number; vel: [number, number];
-  gun: { def: { id: string } } | null; state: string; stance: 'stand' | 'crouch' | 'down'; target: string | null;
-  firing: boolean; alive: boolean; wounded?: boolean; knockedOut: boolean; holdUp?: boolean;
+  gun: { def: { id: string }; reloading?: { dur: number; perRound: boolean } | null } | null; state: string; stance: 'stand' | 'crouch' | 'down'; target: string | null;
+  gaveUpFor?: number; firing: boolean; alive: boolean; wounded?: boolean; knockedOut: boolean; holdUp?: boolean;
 }
 interface GameplayLike {
   ai: { agents: Map<string, AgentLike> };
-  melee: { fighters: Map<string, { state: string }> };
+  melee: { fighters: Map<string, { state: string }>; on?(t: 'windup', cb: (e: { id: string; kind: Blow; duration: number }) => void): unknown };
   on(t: string, cb: (e: never) => void): unknown;
 }
 interface UnitLike { id: string; kind: string; x: number; z: number; yaw: number; state: string; speed: number }
@@ -44,7 +46,7 @@ const NEAR = 55, FAR = 70, MAX_COPS = 10;
 const CAR_KINDS = new Set(['radio_car', 'sector_car', 'plainclothes']);
 /** states where the officer of a car unit is out on foot */
 const OUT_OF_CAR = new Set(['approach', 'encounter', 'arrest', 'down']);
-type Body = { c: Character; weapon: string | null; melee: string; downed: string | null; drawn?: boolean };
+type Body = { c: Character; weapon: string | null; loading?: boolean; downed: string | null; drawn?: boolean };
 
 const hashSeed = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 100000; };
 
@@ -84,13 +86,14 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
     if (C && a.squad === C.squad) {
       const m = /\.(\d+)\.(\d+)$/.exec(a.id), t = m ? C.waves[+m[1]]?.[+m[2]] : C.waves.flat().find((w) => w.character === a.id);
       if (t?.character) return { seed: hashSeed(a.id), hero: t.character };
-      if (t?.archetype) return { seed: hashSeed(a.id), archetype: t.archetype };
+      if (t?.archetype) return { seed: npcSeed(t.archetype, hashSeed(a.id)), archetype: t.archetype };
     }
     if (a.faction === 'police' || a.faction === 'corrupt_cop') return { seed: hashSeed(a.id), archetype: 'npc.beat_cop' };
     return { seed: hashSeed(a.id) };
   };
 
   g.on('hit', ((e: GameplayHit) => { const b = bodies.get(e.target) ?? cops.get(e.target); if (b) applyHit(b.c, e); }) as never);
+  g.melee.on?.('windup', (e) => { const b = bodies.get(e.id); if (b) showBlow(b.c as never, e.kind, e.duration); });
   g.on('shot', ((e: { shooter?: string; player?: boolean; jammed?: boolean }) => {
     if (e.player || e.jammed || !e.shooter) return;
     (bodies.get(e.shooter)?.c as unknown as { fire?(): boolean })?.fire?.();
@@ -118,7 +121,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
         const c = acquire(u.id, { seed: hashSeed(u.id), archetype: 'npc.beat_cop' });
         if (!c) continue;
         (c as unknown as { setWeapon?(k: string | null): void }).setWeapon?.('revolver'); // service revolver, holstered on the right hip
-        b = { c, weapon: null, melee: 'idle', downed: null, drawn: false }; cops.set(u.id, b);
+        b = { c, weapon: null, downed: null, drawn: false }; cops.set(u.id, b);
       }
       const c = b.c, foot = u.kind === 'foot';
       // a car unit's officer stands at the driver's door (left of the car: its heading's left)
@@ -156,7 +159,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
           if (bodies.size >= MAX) continue;
           const c = acquire(a.id, descFor(a));
           if (!c) continue;
-          b = { c, weapon: null, melee: 'idle', downed: null }; bodies.set(a.id, b);
+          b = { c, weapon: null, downed: null }; bodies.set(a.id, b);
         }
         const c = b.c;
         c.object.position.set(a.pos[0], Math.max(a.pos[1], o.ground(a.pos[0], a.pos[2])), a.pos[2]);
@@ -173,13 +176,13 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
           if (tp) aimAt.set(tp[0], tp[1] + 1.3, tp[2]); else aimAt.copy(o.playerPos()).setY(o.playerPos().y + 1.3);
           c.setAim(aimAt);
         } else c.setAim(null);
-        // melee swings start on the wind-up
+        // (his blows: the 'windup' handler above)
+        b.loading = showReload(c, a.alive && !a.knockedOut ? a.gun : null, !!b.loading);
         const ms = g.melee.fighters.get(a.id)?.state ?? 'idle';
-        if (ms !== b.melee) { if (ms === 'windup') void c.melee('light').catch(() => undefined); b.melee = ms; }
         // down states
         const downed = !a.alive || a.knockedOut ? 'lie' : a.wounded ? 'crawl' : ms === 'down' ? 'lie' : null;
         if (downed !== b.downed) { b.downed = downed; c.setDowned(downed as 'lie' | 'crawl' | null); }
-        applyPose(c, a.alive && a.state === 'surrender' ? 'handsUp' : a.alive && a.state === 'flee' && speed < 0.2 ? 'cower' : 'idle');
+        applyPose(c, a.alive && a.state === 'surrender' ? ((a.gaveUpFor ?? 0) > 3.5 ? 'cower' : 'handsUp') : a.alive && a.state === 'flee' && speed < 0.2 ? 'cower' : 'idle');
         c.update(dt);
       }
       for (const [id, b] of bodies) if (!seen.has(id)) { b.c.dispose(); bodies.delete(id); }

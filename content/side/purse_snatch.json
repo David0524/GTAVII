@@ -49,7 +49,8 @@
         }
       ],
       "finish": "tackle",
-      "lawful": true
+      "lawful": true,
+      "place": "W 34th St & 6th Ave"
     },
     {
       "id": "o3",
@@ -64,6 +65,13 @@
       "to": "W 34th St & 7th Ave",
       "item": "item.purse",
       "radius": 15
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Talk to the purse's owner",
+      "script": "dlg.side_purse_snatch_1",
+      "place": "W 34th St & 7th Ave"
     }
   ],
   "fail": [],

@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-06-22",
       "1974-07-04"
+    ],
+    "missionsDone": [
+      "mission.dusk_on_broadway"
     ]
   },
   "start": {
@@ -38,13 +41,15 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m02_notice",
-      "text": "Read the notice on the mailboxes"
+      "text": "Read the notice on the mailboxes",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
       "type": "dialogue",
       "script": "dlg.m02_prentiss",
-      "text": "Meet the 'new management'"
+      "text": "Talk to the 'new management', lobby",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o3",
@@ -57,7 +62,9 @@
       "id": "o4",
       "type": "dialogue",
       "script": "dlg.m02_hollis",
-      "text": "Talk to Mr. Hollis, room 1112"
+      "text": "Talk to Mr. Hollis, room 1112",
+      "place": "interior.corwin_floor11",
+      "room": "room_1112"
     },
     {
       "id": "o4b",
@@ -70,16 +77,20 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Throw Prentiss's 'movers' off eleven",
+      "text": "Fight the two movers in the corridor",
       "tutorial": "melee combos, using a corridor",
-      "note": "Cops among the targets are ordinary killable police (heat only)."
+      "note": "Cops among the targets are ordinary killable police (heat only).",
+      "place": "interior.corwin_floor11",
+      "room": "floor11_corridor"
     },
     {
       "id": "o4c",
       "type": "dialogue",
       "script": "dlg.m02_movers_after",
-      "text": "Check Mr. Hollis is all right",
-      "requireNoHeat": true
+      "text": "Check on Mr. Hollis at his door",
+      "requireNoHeat": true,
+      "place": "interior.corwin_floor11",
+      "room": "floor11_corridor"
     },
     {
       "id": "o5",
@@ -92,7 +103,11 @@
       "id": "o6",
       "type": "dialogue",
       "script": "dlg.m02_carmen_phone",
-      "text": "Answer the desk phone"
+      "text": "Answer the desk phone",
+      "offstage": [
+        "char.carmen_arce"
+      ],
+      "place": "interior.corwin_lobby"
     },
     {
       "id": "o7",

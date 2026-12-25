@@ -48,7 +48,7 @@ const bvh = buildBvh(P, I); log(`bvh: ${bvh.node.length / 2} nodes`);
 // ---- surfels: random points on every triangle, area-weighted, merged per cell
 let r0 = seed >>> 0; const rnd = () => { r0 = (r0 + 0x6d2b79f5) >>> 0; let t = Math.imul(r0 ^ (r0 >>> 15), 1 | r0); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 let top = -99; for (let x = REGION[0]; x <= REGION[1]; x += 8) for (let z = REGION[2]; z <= REGION[3]; z += 8) top = Math.max(top, heightAt(x, z)); // streets are up to 12 m above Madison's: fine surfels up to 14 m over the highest
-const near = [REGION[0] - 6, REGION[1] + 6, REGION[2] - 6, REGION[3] + 6, 14 + top], table = makeTable(21, near), pts: number[] = [], cnt: number[] = [], alb: number[] = [], wgt: number[] = [], leafs: number[] = [];
+const near = [REGION[0] - 6, REGION[1] + 6, REGION[2] - 6, REGION[3] + 6, 14 + top], table = makeTable(22, near), pts: number[] = [], cnt: number[] = [], alb: number[] = [], wgt: number[] = [], leafs: number[] = [];
 let ns = 0;
 for (let t = 0; t < nt; t++) {
   if (area[t] < 1e-7) continue;
@@ -85,7 +85,7 @@ const np = GRIDS.reduce((s, g) => s + probeCount(g), 0), pPos = sF(np * 3);
 const ground = new Uint8Array(GRIDS[0].dims[0] * GRIDS[0].dims[2]); { const g = GRIDS[0]; for (let k = 0; k < g.dims[2]; k++) for (let i = 0; i < g.dims[0]; i++) ground[k * g.dims[0] + i] = groundCode(heightAt(g.origin[0] + i * g.cell[0], g.origin[2] + k * g.cell[2])); }
 { let o = 0; for (const g of GRIDS) for (let k = 0; k < g.dims[2]; k++) for (let j = 0; j < g.dims[1]; j++) for (let i = 0; i < g.dims[0]; i++) { pPos[o++] = g.origin[0] + i * g.cell[0] + 0.0137; pPos[o++] = g.origin[1] + j * g.cell[1] + 0.0091 + groundAt(GRIDS[0], ground, g.origin[0] + i * g.cell[0], g.origin[2] + k * g.cell[2]); pPos[o++] = g.origin[2] + k * g.cell[2] + 0.0173; } }
 const sPoints = sF(ns * SP * 6), sCount = sU(ns), sLeaf = sU(ns), hits = new Int32Array(new SharedArrayBuffer(ns * surfelRays * 4)); sPoints.set(pts); sCount.set(cnt); sLeaf.set(leafs); pts.length = 0;
-const shared = { bvh, flags, normal, table, sPoints, sCount, sLeaf, hits, surfelRays, sSky: sF(ns), sSun: sF(ns * suns.length), suns, sLamp: sF(ns * 3), lamps, sShop: sF(ns * 3), shops: glows.map((w) => [w.x, w.y, w.z, ...w.u, ...w.v, ...w.n, ...w.rgb]), sOut: sF(ns * L * 3), sPrev: sF(ns * L * 3), direct: sF(ns * L * 3), albedo: sF(ns * 3), layers: L, missOut: [] as number[], pPos, probeRays, pSky: sF(np * 4), pA: sF(np * L * 3), pB: sF(np * L * 3), pValid: sU(np) };
+const shared = { bvh, flags, normal, table, sPoints, sCount, sLeaf, hits, surfelRays, sSky: sF(ns), sSun: sF(ns * suns.length), suns, sLamp: sF(ns * 3), lamps, sShop: sF(ns * 3), shops: glows.map((w) => [w.x, w.y, w.z, ...w.u, ...w.v, ...w.n, ...w.rgb]), sOut: sF(ns * L * 3), sPrev: sF(ns * L * 3), direct: sF(ns * L * 3), albedo: sF(ns * 3), layers: L, missOut: [] as number[], pPos, probeRays, pSky: sF(np * 4), pA: sF(np * L * 3), pB: sF(np * L * 3), pC: sF(np * (L + 1) * 2), pValid: sU(np) };
 const pool = Array.from({ length: threads }, () => new Worker(new URL('./worker.mts', import.meta.url), { workerData: shared }));
 shared.albedo.set(alb);
 const run = (kind: 'surfels' | 'bounce' | 'probes', n: number, missOut?: number[]) => new Promise<void>((res, rej) => {
@@ -104,7 +104,7 @@ for (let b = 1; b < bounces; b++) { shared.sPrev.set(O); await run('bounce', ns,
 log(`${bounces} bounces (${((100 * lost) / (ns * surfelRays)).toFixed(3)}% of rays found no surfel)`);
 await run('probes', np, missOut);
 await Promise.all(pool.map((w) => w.terminate()));
-const { pSky, pA, pB, pValid } = shared; let ok = 0; for (let p = 0; p < np; p++) ok += pValid[p];
+const { pSky, pA, pB, pC, pValid } = shared, M = (L + 1) * 2; let ok = 0; for (let p = 0; p < np; p++) ok += pValid[p];
 log(`probe rays: ~${((ok * probeRays) / 1e6).toFixed(0)} M, ${ok} open probes of ${np}`);
 
 // ---- probes in walls take the mean of their open neighbours, two cells deep
@@ -117,9 +117,9 @@ for (const g of GRIDS) {
       const p = (k * ny + j) * nx + i; if (have[p]) continue; let w = 0; const q = base + p;
       for (let dk = -1; dk <= 1; dk++) for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
         const a = i + di, b = j + dj, c = k + dk; if (a < 0 || b < 0 || c < 0 || a >= nx || b >= ny || c >= nz) continue; const m = (c * ny + b) * nx + a; if (!have[m]) continue;
-        const f = 1 / (di * di + dj * dj * 2 + dk * dk), s = base + m; w += f; for (let e = 0; e < 4; e++) pSky[q * 4 + e] += pSky[s * 4 + e] * f; for (let e = 0; e < Z; e++) { pA[q * Z + e] += pA[s * Z + e] * f; pB[q * Z + e] += pB[s * Z + e] * f; }
+        const f = 1 / (di * di + dj * dj * 2 + dk * dk), s = base + m; w += f; for (let e = 0; e < 4; e++) pSky[q * 4 + e] += pSky[s * 4 + e] * f; for (let e = 0; e < Z; e++) { pA[q * Z + e] += pA[s * Z + e] * f; pB[q * Z + e] += pB[s * Z + e] * f; } for (let e = 0; e < M; e++) pC[q * M + e] += pC[s * M + e] * f;
       }
-      if (w) { now[p] = 1; for (let e = 0; e < 4; e++) pSky[q * 4 + e] /= w; for (let e = 0; e < Z; e++) { pA[q * Z + e] /= w; pB[q * Z + e] /= w; } }
+      if (w) { now[p] = 1; for (let e = 0; e < 4; e++) pSky[q * 4 + e] /= w; for (let e = 0; e < Z; e++) { pA[q * Z + e] /= w; pB[q * Z + e] /= w; } for (let e = 0; e < M; e++) pC[q * M + e] /= w; }
     }
     have = now;
   }
@@ -131,8 +131,8 @@ for (const g of GRIDS) {
 const layers = layerNames.map((name, l) => { const v = new Float32Array(np); for (let p = 0; p < np; p++) v[p] = Math.max(pA[p * Z + l * 3], pA[p * Z + l * 3 + 1], pA[p * Z + l * 3 + 2]); v.sort(); return { name, peak: +Math.max(1e-6, v[Math.floor(np * 0.9999)]).toPrecision(5) }; });
 const header: GiHeader = { magic: GI_MAGIC, block, seed, grids: GRIDS, date: GI_DATE, sunKeys: GI_SUN_KEYS, layers };
 const raw = path.resolve(ROOT, arg('raw', `tools/gi/out/${block}`)); fs.mkdirSync(path.dirname(raw), { recursive: true });
-fs.writeFileSync(`${raw}.json`, JSON.stringify(header)); for (const [n, d] of [['sky', pSky], ['a', pA], ['b', pB], ['valid', seen], ['ground', ground]] as [string, Float32Array | Uint8Array][]) fs.writeFileSync(`${raw}.${n}`, new Uint8Array(d.buffer, d.byteOffset, d.byteLength));
-log('raw written'); encodeBoth(header, { sky: pSky, a: pA, b: pB, seen, ground }, out, log);
+fs.writeFileSync(`${raw}.json`, JSON.stringify(header)); for (const [n, d] of [['sky', pSky], ['a', pA], ['b', pB], ['c', pC], ['valid', seen], ['ground', ground]] as [string, Float32Array | Uint8Array][]) fs.writeFileSync(`${raw}.${n}`, new Uint8Array(d.buffer, d.byteOffset, d.byteLength));
+log('raw written'); encodeBoth(header, { sky: pSky, a: pA, b: pB, c: pC, seen, ground }, out, log);
 // spot checks a person can judge: E up / down / toward the street
 const at = (x: number, y: number, z: number) => { const g = GRIDS[0], i = Math.round((x - g.origin[0]) / g.cell[0]), j = Math.round((y - g.origin[1]) / g.cell[1]), k = Math.round((z - g.origin[2]) / g.cell[2]), p = (k * g.dims[1] + j) * g.dims[0] + i; const f = (a: number, b: number) => Math.max(0, a + b).toFixed(2); return `sky up ${f(pSky[p * 4], pSky[p * 4 + 2])} down ${f(pSky[p * 4], -pSky[p * 4 + 2])} | 15:00 bounce up ${f(pA[p * Z + 13], pB[p * Z + 13])} down ${f(pA[p * Z + 13], -pB[p * Z + 13])} | valid ${pValid[p]}`; };
 for (const [n, x, y, z] of [['mid 5th & 23rd', -10, 1, -40], ['prow plaza', -8, 1, -20], ['23rd St well, 2 m down', 40.4, -2, -43.6], ['park', 60, 1, -110], ['wu186 23rd St wall', -45, 1, -17.5]] as [string, number, number, number][]) console.log(n.padEnd(26), at(x, y, z));
