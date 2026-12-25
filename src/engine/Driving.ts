@@ -299,6 +299,34 @@ export class Driving {
     console.warn(`[driving] placeRole ${vclass}: no parked slot or junction near (${x.toFixed(0)}, ${z.toFixed(0)}); placed at the point`);
     return { x, z, yaw: 0, variant: 0, taken: [] };
   }
+  /** cars a lead has bought (engine/OwnersBook): body by gameplay's car id, and how each stood when its body was last put away */
+  private bought = new Map<string, Owned>(); private boughtLeft = new Map<string, ReturnType<Vehicle['serialize']>>();
+  /** Call now and then: every bought car near the player has its body, at the curb where it was left; one in the pound or a garage has none. */
+  keepBought(list: Iterable<{ id: string; vclass: string; x: number; z: number; out: boolean; model: { id: string; variant: number } }>) {
+    const seen = new Set<string>(), P = this.d.player.pos;
+    for (const c of list) {
+      seen.add(c.id); const have = this.bought.get(c.id), here = have && this.cars.includes(have);
+      if (!c.out) { this.boughtLeft.delete(c.id); if (here && this.car !== have) this.putAway(have); continue; }
+      if (here || Math.hypot(c.x - P.x, c.z - P.z) > 200) continue;
+      const left = this.boughtLeft.get(c.id); let v: Vehicle, taken: number[] = [];
+      if (left) v = this.d.factory.restore(this.d.physics.world, this.d.scene, left);
+      else {
+        const spot = this.roleSpot(c.vclass, c.x, c.z, c.model.id); taken = spot.taken;
+        const pose = { x: spot.x, y: heightAt(spot.x, spot.z) + 0.25, z: spot.z, yaw: spot.yaw }; this.clearKerb(pose, Math.max(1.35, (MODEL_BY_ID.get(c.model.id)?.W ?? 1.9) / 2 + 0.25));
+        v = this.d.factory.spawn(this.d.physics.world, this.d.scene, c.model.id, pose, c.model.variant, { id: c.id, running: false });
+        const rec = this.d.gameplay()?.cars.cars.get(c.id); if (rec) { rec.x = pose.x; rec.z = pose.z; }
+      }
+      { const no = this.d.gameplay()?.cars.plate(c.id); if (no && v.plate !== no) v.setPlate(no); } // the plate in the owner's papers, which the police read too
+      for (const id of taken) this.takenParked.add(id);
+      v.setParked(true); const o: Owned = { v, vclass: c.vclass }; this.cars.push(o); this.wire(v); o.detachAudio = this.d.attachAudio?.(v, c.vclass); this.bought.set(c.id, o); this.roleSlot.set(o, taken);
+    }
+    for (const [id, o] of this.bought) if (!seen.has(id)) { this.bought.delete(id); this.boughtLeft.delete(id); if (this.car !== o && this.cars.includes(o)) this.putAway(o); } // sold, or another game was loaded
+  }
+  private putAway(o: Owned) {
+    const k = this.cars.indexOf(o); if (k < 0) return;
+    for (const [id, b] of this.bought) if (b === o) { this.boughtLeft.set(id, o.v.serialize()); this.bought.delete(id); }
+    o.detachAudio?.(); o.v.dispose(); this.cars.splice(k, 1); for (const id of this.roleSlot.get(o) ?? []) this.takenParked.delete(id); this.roleSlot.delete(o);
+  }
   private roleOf = new Map<Owned, string>();
   private roleSlot = new Map<Owned, number[]>();
   /** The story goes over to another lead: this one gets out, and his car waits for him (one each). */
@@ -452,7 +480,7 @@ export class Driving {
     // cars left far behind go back to the pool
     for (let k = this.cars.length - 1; k >= 0; k--) {
       const c = this.cars[k]; if (c === this.car) continue;
-      if (!this.roleOf.has(c) && !c.keptFor && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
+      if (!this.roleOf.has(c) && !c.keptFor && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) this.putAway(c);
     }
   }
 

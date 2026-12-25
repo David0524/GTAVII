@@ -71,6 +71,8 @@ import { doorWalk, findDoor } from './engine/DoorSteer';
 import { thumbQueue } from './render/thumbQueue';
 import { Storefronts } from './world/Storefronts';
 import { HorseViews } from './vehicles/horse/HorseViews';
+import HOMES_JSON from '../content/homes.json';
+import CARS_JSON from '../content/cars.json';
 import M1_JSON from '../content/missions/dusk_on_broadway.json';
 import { createGroundItems } from './engine/GroundItems';
 import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
@@ -117,6 +119,7 @@ import { CityEdge, laneSpot, type Spot } from './engine/cityEdge';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
+import { OwnersBook, DEALERS, carModel } from './engine/OwnersBook';
 import { shopDoors, nearestDoor, nearestCounter, type ShopDoor } from './engine/ShopDoors';
 import { variantOf } from './vehicles/assets';
 import { PrebuildPool } from './characters/prebuild';
@@ -1210,7 +1213,7 @@ async function main() {
   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    frameState: frameState.stats, builds, kept, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    frameState: frameState.stats, builds, kept, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, get uiHost() { return host; }, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
     get drawnFrames() { return drawnFrames; },
     get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
@@ -1394,6 +1397,15 @@ async function main() {
     return (shopDoorList = r.doors);
   };
   const witnessList = new Map<string, { state: 'heading' | 'calling'; to: { kind: 'callbox' | 'payphone'; x: number; z: number } }>();
+  // what a lead owns, and the two car dealers (narrative's content/cars.json: their door by the corner in `where`)
+  const HOME_ADDRESS = ((HOMES_JSON as { homes: { lead: string; where: string }[] }).homes).filter((h) => h.lead.startsWith('char.')).map((h) => { const m = /^(.*?)\s*\((.*)\)/.exec(h.where); const [name, rest] = (m?.[1] ?? h.where).split(/,\s*(.*)/); return { lead: h.lead, name, address: rest && !/room|floor|bedroom/.test(rest) ? rest : m?.[2] ?? '' }; });
+  const dealerDoors = () => dealerList ??= (missions ? (CARS_JSON as { sellers: { id: string; name: string; where?: string }[] }).sellers.filter((x) => x.id === DEALERS.galloway || x.id === DEALERS.parkLane).flatMap((x) => {
+    let p: { x: number; z: number } | null = null; try { p = missions!.resolve((x.where ?? '').replace(/\s*\(.*\)$/, '')); } catch { /* below */ }
+    if (!p) console.warn(`car dealer without a door: ${x.id} (${x.where})`); return p ? [{ id: x.id, name: x.name, x: p.x, z: p.z }] : []; }) : null);
+  let dealerList: ShopDoor[] | null = null, boughtT = 0;
+  const MISSION_IDS = Object.keys(import.meta.glob('/content/missions/*.json')).map((f) => f.replace(/^.*\//, '').replace('.json', ''));
+  const book: OwnersBook = new OwnersBook({ g: () => gp?.g ?? null, lead: () => party.activeId, homes: HOME_ADDRESS, corner: (x, z) => locator.intersection(x, z), dealer: (id) => dealerDoors()?.find((d) => d.id === id) ?? null,
+    minutes: () => worldClock.minutes, say: (text) => uiEvents.emit('notify', { kind: 'toast', text }) });
   const host: UiHost = {
     // story flags for cutscene branches (showIf) and anything else that reads narrative's state
     flag: (name: string) => (narrativeState.flags as Record<string, string | number | boolean | undefined>)[name],
@@ -1514,8 +1526,9 @@ async function main() {
       pages: NEWS_JSON.pages as unknown as NewsPage[], nameOf: (id) => (Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? []).find((b) => b.id === id)?.name ?? 'The Daily Ticker',
       flag: (id) => !!(narrativeState.flags as Record<string, unknown>)[id], number: (day) => drawNumber(gp!.g.clock.clock.day + day, gp!.g.economy.numberSeed),
     }) : null),
-    businesses: () => [], completion: () => [], achievements: () => [],
-    stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
+    businesses: () => book.businesses(), achievements: () => [], cars: () => book.cars(), homes: () => book.homes(), carLot: (id) => book.lot(id),
+    completion: () => book.completion({ done: MISSION_IDS.filter((id) => host.missionState?.(id) === 'done').length, total: MISSION_IDS.length }),
+    stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }, ...book.stats()],
     act: (a) => {
       if (a.kind === 'switchLead') {
         return changeLead(a.lead, null) ? { ok: true } : { ok: false, text: 'Not available' };
@@ -1561,7 +1574,7 @@ async function main() {
         if (w) gp.g.droppedGuns.push({ id: `drop.lead.${w}.${Math.round(performance.now())}`, weapon: w, x: player.pos.x, z: player.pos.z, faction: 'hood' });
         return { ok: true };
       }
-      return { ok: false, text: 'Not in the game yet' };
+      return book.act(a) ?? { ok: false, text: 'Not in the game yet' };
     },
     // gameplay 1ae804a9 (request 30, never a silent no): the bed's reason in the world's words, and when it will pass
     // Settings > Graphics (UI 1f805ef2): what is running, where AutoQuality stands, and the keys the engine honours
@@ -1974,7 +1987,7 @@ async function main() {
   let elevFrozen = false, elevT = 0, elevHum: { stop(): void } | null = null;
   // beds and waits (gameplay request 24): an interiors bed/wait marker within reach shares the elevator's use slot
   let restSpot: RestSpot | null = null, restAtHome = false, restBusy = false;
-  const useElevOrRest = () => { elevPrompt = null; if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
+  const useElevOrRest = () => { elevPrompt = null; if (shopSpot && (Object.values(DEALERS) as string[]).includes(shopSpot.id)) uiRef.ui?.show('carlot', { lot: shopSpot.id }); else if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
 
@@ -2183,7 +2196,7 @@ async function main() {
           // a shop's door on foot, out of a job's way (board 16): "Go in" opens its counter (shops.json, all 11)
           // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
           const ctr = !elevPrompt && !inCar && !missions?.active && ins ? nearestCounter(mk as never, player.pos) : null;
-          shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
+          shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) ?? (book.open() ? nearestDoor(dealerDoors() ?? [], player.pos.x, player.pos.z) : null) : null;
           if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
         }
         if (elevPrompt) carPrompt = null;
@@ -2429,6 +2442,8 @@ async function main() {
     frameCount++;
 
     const p = mode === 'onfoot' ? body.object.position : camera.position;
+    // the cars a lead has bought stand where he left them
+    if (gp && driving && simReady && !frozen && (boughtT -= dt) <= 0) { boughtT = 1; const G = gp.g; guard.run('bought cars', () => driving!.keepBought([...G.ownership.owned.values()].flatMap((o) => { const c = G.cars.cars.get(o.car); return c ? [{ id: o.car, vclass: c.vclass, x: c.x, z: c.z, out: o.parked === 'street', model: carModel(o.car, c.vclass, c.colour) }] : []; }))); }
     if ((locT -= dt) <= 0) { locT = 0.5; loc = { district: locator.district(p.x, p.z), crossing: locator.intersection(p.x, p.z) }; streetLabel = loc.crossing; }
     if ((hudT -= dt) <= 0) {
       hudT = 0.25;

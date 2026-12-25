@@ -935,6 +935,17 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **Open:** the things that visibly close the streets (barricades, a trench, the film shoot) are still to be built by exteriors and streets. The three lines he says are engine's; narrative may replace them (`EDGE_WORDS`), and nobody speaks them yet. Businesses, the car lot, tickets and home upgrades still answer "Not in the game yet".
 - **Checked:** 734 tests, 732 pass, 0 fail, 2 known TODO; type check and build. In the browser (Low, WebGL2) the edge on all four sides on foot and at 45 m/s by car, and a car dropped 9 m through the street. North and south with traffic, west and east by car without it (with it the car, driven blind, met another and the driver died first). **Not looked at yet:** WebGPU, High, New Game on this build, and the newspaper, the bet and Drop it on the screen.
 
+## 9.4.8 (2026-12-25): what one owns; fronts with their own collision; first view past the pillar
+
+- **Owning things works.** Businesses, home improvements, the two car dealers, one's cars, summonses, the pound and the record page show gameplay's real books (`src/engine/OwnersBook.ts`). Dealers: Galloway at W 25th and Ninth, Park Lane Motors at Madison and E 39th, 9 to 21 h, on foot, "Go in".
+- **A bought car has a body:** it waits at the curb by the dealer, stays where it is left, and carries the plate from the papers. In the pound or a garage it is off the street.
+- **Tills are paid out** at the week's end. Before, a business filled its till and nobody ever got the money.
+- **Fronts' collision** (`src/world/frontSolids.ts`): the Post Office steps and columns, the arcade under 1411 Broadway, flagpoles, the lot on W 37th. Each counts only when its front is in the build, so none does here yet; they start with the Herald and Garment fronts.
+- **First view of the game** (playtest): with a post at the edge and no room to turn, the camera comes nearer.
+- **Shared frame values** (15X): clock, sun, night, wind and blackout are written once per pass instead of into every object's buffer. The skin's eye and catch lights stay as they were: they are set while a pass is drawn and would have come a picture late.
+- **Checked:** see the numbers in the commit. A car bought, driven, left and found again in the running game (Low, WebGL2): `shots/9.4.8/`.
+- **Open:** private sellers in the paper (no way to call them yet), the limousine (no body), the weekly trouble as a choice (gameplay settles it by itself), achievements (none written), last weeks' takings (not recorded). Frame time not measured.
+
 ## 9.4.7 (2026-12-25): second batch of 1974 houses, the lens stays out of buses, the buildings go into any tree
 
 - **Houses:** the newest research (both streams) and what the exteriors chats asked for (`tools/pipeline/massing/asked.json`). Since 9.4.4 in all: 92 gone, 185 new, 60 redrawn, 38 with a new height; 118 groups wait. Holy Innocents on W 37th is a 25 m church again: 9.4.6 had it at 8 m, a mistake in the research file. All changed ids: `tools/pipeline/massing/CHANGES.md`.
