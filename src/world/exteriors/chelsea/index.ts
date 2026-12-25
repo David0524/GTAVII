@@ -7,9 +7,10 @@ import { PENN_LOW, PENN_LOW_GROUPS } from './pennlow';
 import { PENN_GROUPS, PENN_SOUTH } from './penn';
 import { NINTH, NINTH_GROUPS } from './ninth';
 import { MASSES_IN, PENDING, PENDING_GROUPS } from './pending';
+import { SEVENTH, SEVENTH_GROUPS } from './seventh';
 import { SIXTH, SIXTH_GROUPS } from './sixth';
 import { W23_NORTH, W23_NORTH_GROUPS } from './w23north';
 import { W23_SOUTH, W23_SOUTH_GROUPS } from './w23south';
 
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([HOTEL_CHELSEA, ...W23_SOUTH, ...EIGHTH, ...W23_NORTH, ...PENN_SOUTH, ...PENN_LOW, ...SIXTH, ...NINTH, ...(MASSES_IN ? PENDING : [])].map((s) => [s.id, s]));
-export const AREA_GROUPS: Record<string, string[]> = { ...HOTEL_GROUPS, ...W23_SOUTH_GROUPS, ...EIGHTH_GROUPS, ...W23_NORTH_GROUPS, ...PENN_GROUPS, ...PENN_LOW_GROUPS, ...SIXTH_GROUPS, ...NINTH_GROUPS, ...(MASSES_IN ? PENDING_GROUPS : {}) };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([HOTEL_CHELSEA, ...W23_SOUTH, ...EIGHTH, ...W23_NORTH, ...PENN_SOUTH, ...PENN_LOW, ...SIXTH, ...SEVENTH, ...NINTH, ...(MASSES_IN ? PENDING : [])].map((s) => [s.id, s]));
+export const AREA_GROUPS: Record<string, string[]> = { ...HOTEL_GROUPS, ...W23_SOUTH_GROUPS, ...EIGHTH_GROUPS, ...W23_NORTH_GROUPS, ...PENN_GROUPS, ...PENN_LOW_GROUPS, ...SIXTH_GROUPS, ...SEVENTH_GROUPS, ...NINTH_GROUPS, ...(MASSES_IN ? PENDING_GROUPS : {}) };

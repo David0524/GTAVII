@@ -62,6 +62,11 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   sixth23: { at: [-318, 1.7, -34], to: [-350, 10, -8] },           // W 23rd and Sixth, southwest corner
   sixth24: { at: [-320, 1.7, -122], to: [-346, 8, -92] },          // Sixth from W 24th, west side
   sixth23e: { at: [-338, 1.7, -21], to: [-300, 32, -48] },         // the Masonic building
+  sev23: { at: [-602, 1.7, -30], to: [-588, 7, -52] },             // Seventh at W 23rd, northeast corner
+  sev26: { at: [-616, 1.7, -268], to: [-589, 9, -300] },           // Seventh from W 26th, east side
+  sev24: { at: [-616, 1.7, -196], to: [-589, 12, -160] },          // Seventh from W 25th, east side, down to W 24th
+  sev21: { at: [-614, 1.7, 136], to: [-588, 8, 106] },             // Seventh at W 21st: 189 to 209
+  sev22w: { at: [-592, 1.7, 56], to: [-618, 9, 36] },              // Seventh at W 22nd, west side
   chelseawest: { at: [-752, 1.7, -40], to: [-716, 9, -16] },       // the hotel's western half: La Quijada, the tackle shop
   penn23: { at: [-1012, 1.7, -22], to: [-1090, 17, -60] },         // and from W 23rd, as the city's photograph of block 747
   chelseanorth: { at: [-690, 1.7, -19.5], to: [-662, 10, -47] },   // the library and the YMCA opposite the hotel
