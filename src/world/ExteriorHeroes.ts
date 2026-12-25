@@ -13,6 +13,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
+import { LOW as LOW_GLOW, TowerSignal } from './exteriors/towerSignal';
 import { EXT_MATS, extAtlas } from './exteriors/materials';
 import { buildExtMaterial } from './exteriors/nodes';
 import { mergeHeroes, type MergedHeroes } from './exteriors/heroMerge';
@@ -86,6 +87,10 @@ const MERGE = typeof location === 'undefined' || !new URLSearchParams(location.s
 const VIEWBOX = new THREE.Box3(), LO = new THREE.Vector3(), HI = new THREE.Vector3();
 /** toward the sun, for the shadow in the windows' reveals */
 const SUN = THREE.TSL.uniform(new THREE.Vector3(0, 1, 0));
+/** the Met Life lantern's glow now */
+const TOWER = THREE.TSL.uniform(LOW_GLOW), SIGNAL = new TowerSignal();
+/** each frame: the game clock (minutes) and the real seconds passed, 0 while time stands still */
+export const updateTower = (minutes: number, dt: number) => { TOWER.value = SIGNAL.update(minutes, dt); };
 const NEAR_ON = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('heronear') ?? 0)) || 26, NEAR_OFF = NEAR_ON + 6, NEAR_DROP = 90; // (?heronear=35 to compare)
 /** past FAR_ON a hero draws its LOD2 (flat windows with the lit flag, no reveals: about a twelfth of the triangles), back to the tier's LOD
  *  under FAR_OFF. Low stands in LOD2 throughout. */
@@ -250,6 +255,8 @@ export class ExteriorHeroes {
       h.behind = level && d > 12 && [[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].every(([px, pz]) => (px - x) * fx + (pz - z) * fz < -0.17 * Math.hypot(px - x, pz - z));
     }
   }
+  /** the fronts standing now, with their street level (fire escapes' collision, escapeParts.ts) */
+  *standing(): Iterable<{ id: string; oy: number }> { for (const h of this.heroes.values()) if (h.group) yield { id: h.id, oy: h.group.userData.oy as number }; }
   /** which heroes draw their LOD2 and, on Ultra, their LOD0 */
   private full: THREE.Frustum | null = null;
   /** Until it is given null, every front standing in this view is drawn in its tier's full version at any distance, not its far or mile one: for a shot that looks
@@ -425,7 +432,7 @@ export class ExteriorHeroes {
   }
   /** the material context for exteriors' buildExtMaterial (lampAt rides along for ExtCtx.lampAt, request 11a) */
   private ctx(extra: { flash?: unknown }) {
-    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, lampAt: this.host.lampAt, power: powerAt(), sunDir: SUN, simpleGlass: this.host.lod === 2, ...extra };
+    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, tower: TOWER, lampAt: this.host.lampAt, power: powerAt(), sunDir: SUN, simpleGlass: this.host.lod === 2, ...extra };
     return c as Parameters<typeof buildExtMaterial>[3];
   }
   /** a set that can't load must not hold its whole block back behind the old walls: say so once, and draw it plain (decals: not at all) */

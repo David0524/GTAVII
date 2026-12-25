@@ -33,7 +33,7 @@ export const CLEAR_HOLDS_ROOM = false;
 /** debug / kill switches (page URL only; absent in workers and Node): ?glasstrace=0 the flat day tint instead of the
  *  street reflection on clear shop glass; ?clearhold=0 the live units behind it; ?lampat=0 the shared lamp term (11a A/B) */
 const urlFlag = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
-export interface ExtCtx { lampE: N; lightsOn: N; /** the game clock, minutes since midnight (engine facadeUniforms.minutes): the tower clock's hands */ minutes?: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** engine c40e6139 (request 11a): lamp irradiance / π at the fragment for a given world normal (no vertex colour); absent → lampE */ lampAt?: (n: N) => N; /** area power at the fragment, 1 on, 0 off (engine's powerAt): everything electric on a front is multiplied by it */ power?: N; /** toward the sun, a unit vector in the world (the loader keeps it): the shadow a window's head and jamb throw on what hangs behind the glass */ sunDir?: N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
+export interface ExtCtx { lampE: N; lightsOn: N; /** the Met Life tower's lantern (towerSignal.ts): its glow now */ tower?: N; /** the game clock, minutes since midnight (engine facadeUniforms.minutes): the tower clock's hands */ minutes?: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** engine c40e6139 (request 11a): lamp irradiance / π at the fragment for a given world normal (no vertex colour); absent → lampE */ lampAt?: (n: N) => N; /** area power at the fragment, 1 on, 0 off (engine's powerAt): everything electric on a front is multiplied by it */ power?: N; /** toward the sun, a unit vector in the world (the loader keeps it): the shadow a window's head and jamb throw on what hangs behind the glass */ sunDir?: N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
 /** screen-space derivative if the TSL build has it (thin lines that stay a pixel wide at distance), else 0 */
 const fwidthSafe = (T: any, x: any): any => (T.fwidth ? T.fwidth(x) : T.float(0));
@@ -498,8 +498,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const pic: N = mix(mix(sea, sky, step(0.36, h01)), vec3(1.5, 1.05, 0.25), step(sunD, 0.2).mul(step(0.36, h01))).mul(step(h01, 0.95)).mul(mix(float(0.12), float(1.35), smoothstep(0.48, 0.34, fract(bu).sub(0.5).length())));
     const giant: N = mix(mix(float(1), black, rng(3000)), shake.mul(0.94).add(0.06), rng(5000));
     // 6000: a tube whose transformer is going, out a third of every 3.7 s (on the wave of interiors' red wash in Teddy's room); 7000: the painted letter behind it, which keeps its paint by day
-    const fail: N = mix(float(1), mix(float(0.1), float(1), smoothstep(-0.55, -0.45, sin(T.time.mul(1.7)))), step(6000, hi));
-    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    const fail: N = mix(float(1), mix(float(0.1), float(1), smoothstep(-0.55, -0.45, sin(T.time.mul(1.7)))), step(6000, hi).mul(step(hi, 8000)));
+    // 8000: the Met Life tower's lantern, which flashes the quarters and the hours
+    const beacon: N = ctx.tower ? mix(float(1), ctx.tower, step(8000, hi)) : float(1);
+    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {

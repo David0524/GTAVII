@@ -10,6 +10,7 @@
  * graphics card. A picture is taken only after streaming is idle and no pipeline is pending; a spot that never gets there
  * is reported as `settled: false`, not passed over.
  */
+import { lowerThird, noStreet } from './street';
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
@@ -174,6 +175,7 @@ try {
         await page.screenshot({ path: path.join(OUT, `${name}.png`) });
         (info as any).glError = await page.evaluate('__T74.renderer.backend.gl ? __T74.renderer.backend.gl.getError() : null');
       }
+      const third = await lowerThird(page, path.join(OUT, `${name}.png`)); (info as any).lowerThird = third; if (noStreet(third)) { say(`FAIL ${name}: lower third mean ${third.mean}, ${Math.round(third.black * 100)}% black`); process.exitCode = 1; }
       await page.setViewportSize({ width: 192, height: 108 });
       const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
       fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify({ name, tier: TIER, backend: ran, pose: pose(sp), size: `${W}x${H}`, settled: a && b, ...info, log: bad.slice(0, 40) }, null, 1));

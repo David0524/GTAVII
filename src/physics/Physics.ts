@@ -115,6 +115,13 @@ export class Physics {
     }
   }
 
+  /** Fixed boxes that come and go (fire escapes near the player): returns what takes them away again. */
+  addBoxes(boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; roll?: number }[]): () => void {
+    const made = boxes.map((b) => { const cy = Math.cos(b.yaw / 2), sy = Math.sin(b.yaw / 2), cr = Math.cos((b.roll ?? 0) / 2), sr = Math.sin((b.roll ?? 0) / 2); // yaw (about y) * roll (about its own length's horizontal normal)
+      return this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation({ w: cy * cr, x: sy * sr, y: sy * cr, z: cy * sr }).setFriction(0.8).setCollisionGroups(GROUPS.world)); });
+    return () => this.drop(made);
+  }
+
   /** Advance physics; `fixed` runs once per fixed step (before world.step) for kinematic controllers. */
   update(dt: number, fixed: (h: number) => void) {
     this.acc = Math.min(this.acc + dt, 0.25);
