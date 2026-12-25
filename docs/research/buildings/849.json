@@ -1296,11 +1296,19 @@
   "storeys": 12,
   "footprint": "as in the game",
   "use": "lofts",
-  "front": null,
+  "front": "Light tan loft on E 21st St: a limestone base of three storeys with wide windows between flat piers, a tan brick shaft of paired windows, a stone top floor and a dark deep cornice; bare side wall to the west.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 45",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
    {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
@@ -1310,10 +1318,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "No usable photograph. Report: tan brick on a three-storey limestone base, 5 bays on E 21st St, limestone top floor with arches and a cornice.",
-   "The one city footprint (1630 m2) reaches Park Avenue South and is much wider than the report's 75 ft building: it may take in a second building outside the district. Check."
+   "The one city footprint (1630 m2) reaches Park Avenue South and is much wider than the report's 75 ft building: it may take in a second building outside the district. Check.",
+   "The photograph is filed under the old lot 45."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

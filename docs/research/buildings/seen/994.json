@@ -253,10 +253,23 @@
    "address": "1460 Broadway",
    "storeys": 16,
    "use": "offices",
-   "front": null,
-   "confidence": "D",
+   "front": "Office block of the 1950s: a flat front of thirteen or more floors, each a continuous window band between smooth light panels, over a dark glass base of two storeys; corner on Broadway and W 41st.",
+   "confidence": "C",
    "verdict": "mass ok, front not compared",
-   "photos1980s": false
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00994/0009.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 994 lot 9",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "The photograph is filed under the old lot 9."
+   ]
   }
  }
 }

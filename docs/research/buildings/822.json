@@ -1222,11 +1222,19 @@
   "storeys": 9,
   "footprint": "as in the game",
   "use": "lofts",
-  "front": "Narrow stone front with a rusticated three-storey base, square windows with keystones above, arched windows near the top and a bracketed cornice. Only a sliver is visible.",
+  "front": "Narrow tall stone front, 9 storeys: rusticated base of three storeys with an arched doorway, single windows left and right of a wide middle window, ledges between the groups of floors, arched top; bare light side wall above the low house to the east.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00822/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 822 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
    {
     "link": "https://80snyc.bdon.org/photos/1/00822/0030.jpg",
     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
@@ -1238,7 +1246,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "Seen only as a narrow strip at the left edge of the lot 30 photograph; most of the description is from the district report."
+   "Seen only as a narrow strip at the left edge of the lot 30 photograph; most of the description is from the district report.",
+   "The photograph is filed under the old lot 28."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1464,11 +1473,19 @@
   "storeys": 9,
   "footprint": "as in the game",
   "use": "offices, showrooms, shops below",
-  "front": null,
+  "front": "Corner block painted light gray, 9 storeys, flat walls with a close grid of windows, grouped in twos and threes on the lower floors; dark thin ledges above the second and the fifth or sixth floor, a dark deep cornice; large shop windows.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00822/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 822 lot 39",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
    {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
@@ -1478,9 +1495,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "No photograph on disk. District report: nine storeys, red brick with sandstone trim, painted light gray."
+   "No photograph on disk. District report: nine storeys, red brick with sandstone trim, painted light gray.",
+   "The photograph is filed under the old lot 39."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

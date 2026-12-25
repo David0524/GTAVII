@@ -1310,14 +1310,23 @@
   "storeys": "12 (game and records; not seen)",
   "footprint": "as in the game",
   "use": "loft building",
-  "front": null,
+  "front": "White or pale stone loft tower, 12 storeys: stepped projecting windows on the front, a deep dark cornice; plain light side wall with small windows.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "No photograph under this lot number: the front is not described."
+   "The photograph is filed under the old lot 26."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

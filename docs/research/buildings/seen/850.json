@@ -483,27 +483,47 @@
    "address": "49 East 21st Street",
    "storeys": 12,
    "use": "not known",
-   "front": null,
-   "confidence": "D",
+   "front": "Dark tall loft in shade, continuous stone piers with grouped windows between them and a heavy ledge over the lower floors; low light through the street.",
+   "confidence": "C",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "open": [
-    "No photograph (condominium lot; old lot not found on disk). Storeys from the record.",
-    "1979 alteration year in the record: state of the front in 1974 unknown."
+    "1979 alteration year in the record: state of the front in 1974 unknown.",
+    "The photograph is filed under the old lot 33."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00850/0033.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 850 lot 33",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
    ]
   },
   "7507": {
    "address": "36 East 22nd Street",
    "storeys": 9,
    "use": "not known",
-   "front": null,
-   "confidence": "D",
+   "front": "Narrow light stone loft, one bay: each floor one wide window of four parts between flat piers with block joints, ornamented spandrels; a taller dark window on the second floor.",
+   "confidence": "C",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "built": "1901",
    "builtSource": "tax lot record (estimate)",
    "open": [
-    "No photograph (condominium lot; old lot not found on disk). Storeys from the record."
+    "The photograph is filed under the old lot 54."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00850/0054.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 850 lot 54",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
    ]
   },
   "7503": {

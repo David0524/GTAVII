@@ -233,6 +233,14 @@
   "changes": null,
   "photos": [
    {
+    "link": "https://80snyc.bdon.org/photos/1/01296/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1296 lot 46",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
+   {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2117.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-2117",
     "callNumber": "LP-2117",
@@ -241,9 +249,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "How dull the steel was in 1974."
+   "How dull the steel was in 1974.",
+   "The photograph is filed under the old lot 46."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

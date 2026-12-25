@@ -449,12 +449,22 @@
    "name": "Bank of New York Building",
    "storeys": "26 (tax record)",
    "use": "bank and offices",
-   "front": null,
-   "confidence": "D",
+   "front": "White or pale slab tower set back in the middle of the block over a long lower block along Fifth, both with an even grid of single windows and flat walls; the Fifth Avenue side in deep shade.",
+   "confidence": "C",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "open": [
-    "No photograph on disk. Built 1957."
+    "The photograph is filed under the old lot 34."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01260/0034.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1260 lot 34",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
    ]
   }
  }

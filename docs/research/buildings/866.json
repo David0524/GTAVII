@@ -714,15 +714,24 @@
   "storeys": "12 (tax record)",
   "footprint": "as in the game",
   "use": "apartments (condominium today)",
-  "front": null,
+  "front": "Loft of about eight visible floors: a dark grid of large windows across the whole front, over a light stone ground floor with arched openings; bare light side wall.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 11",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of its own (condominium lot).",
-   "Altered 2006 by the tax record."
+   "Altered 2006 by the tax record.",
+   "The photograph is filed under the old lot 11."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

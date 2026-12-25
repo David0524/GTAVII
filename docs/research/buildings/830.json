@@ -1757,14 +1757,23 @@
   "storeys": 17,
   "footprint": "as in the game",
   "use": "offices or lofts",
-  "front": null,
+  "front": "Tall slim tower: dark gray stone shaft of regular windows, a two-storey ornamented light top under a cornice, a base of several storeys with heavy ledges.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00830/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 830 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of its own; a tall gray building shows at the left edge of the 1980s photograph of lot 27. Records: Beaux-Arts, limestone."
+   "The photograph is filed under the old lot 26."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1790,15 +1799,24 @@
   "storeys": "5 (filing)",
   "footprint": "as in the game",
   "use": "bank and offices",
-  "front": null,
+  "front": "Light gray stone corner block, 5 storeys in Italian palace style: dark-painted rusticated ground floor with round arches, second floor windows with curved and pointed hoods, plain windows above, block-edged corners, a wide flat cornice. About nine windows on W 28th St, four on Fifth.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00830/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 830 lot 37",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of its own; a light banded stone front shows at the left edge of the 1980s photograph of lot 40.",
-   "Exact height: 60 ft by the filing; the game has 21.6 m for the old part (game 5622), which may be right."
+   "Exact height: 60 ft by the filing; the game has 21.6 m for the old part (game 5622), which may be right.",
+   "The photograph is filed under the old lot 37."
   ],
   "verdict": "wrong front",
   "why": "The game has an 18-storey, 70 m tower on this lot (game 5619). By the filing of 2015 the building had 5 storeys and 60 ft (18.3 m); the tower was added after that and must go."

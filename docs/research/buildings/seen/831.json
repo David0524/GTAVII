@@ -364,13 +364,23 @@
    "address": "24 West 30th Street",
    "storeys": 12,
    "use": "lofts",
-   "front": null,
-   "confidence": "D",
+   "front": "Very narrow dark loft, 12 storeys, one bay of grouped windows up the front, a flared cornice on top; a lighter base of two storeys.",
+   "confidence": "C",
    "verdict": "mass ok, front not compared",
    "open": [
-    "No photograph of its own; a tall tan stone front shows at the right edge of the 1980s photograph of lot 52."
+    "The photograph is filed under the old lot 53."
    ],
-   "photos1980s": false
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00831/0053.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 831 lot 53",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ]
   },
   "68#1": {
    "address": "1205-1213 Broadway, NW corner of W 29th St",

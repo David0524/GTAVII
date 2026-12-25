@@ -344,12 +344,22 @@
    "address": "29 East 22nd Street",
    "storeys": "12 (game and records; not seen)",
    "use": "loft building",
-   "front": null,
-   "confidence": "D",
+   "front": "White or pale stone loft tower, 12 storeys: stepped projecting windows on the front, a deep dark cornice; plain light side wall with small windows.",
+   "confidence": "C",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "open": [
-    "No photograph under this lot number: the front is not described."
+    "The photograph is filed under the old lot 26."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00851/0026.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 851 lot 26",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
    ]
   },
   "20": {

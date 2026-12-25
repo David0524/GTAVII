@@ -1323,11 +1323,19 @@
   "storeys": 4,
   "footprint": "as in the game",
   "use": "store and loft",
-  "front": null,
+  "front": "Narrow dark old loft, 4 storeys: wide window groups on each floor between brick piers, a fire escape on the west side, dark cornice; a large red-painted wall and door closing the ground floor.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 15",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
    {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
@@ -1337,11 +1345,12 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of this lot on disk. District report (1989), not checked against a picture: neo-Renaissance, buff brick piers with stone banding, a wide second-floor window, two bays of paired windows on the third and fourth floors, fire escape on the west, bracketed metal cornice.",
+   "District report (1989): neo-Renaissance, buff brick piers with stone banding, a wide second-floor window, two bays of paired windows on the third and fourth floors, fire escape on the west, bracketed metal cornice.",
    "The game has 5 floors at 17.7 m; the report has 4 storeys. The lot was altered in 1998, perhaps by adding a floor.",
-   "A thin slice shows at the left edge of the No. 41 photograph: red-painted ground floor, a window with an air conditioner above."
+   "A thin slice shows at the left edge of the No. 41 photograph: red-painted ground floor, a window with an air conditioner above.",
+   "The photograph is filed under the old lot 15."
   ],
   "verdict": "wrong front",
   "why": "The game has 5 floors at 17.7 m. The 1989 report has 4 storeys; the city record shows an alteration in 1998 and 5 storeys today, so the fifth floor is very likely later. The height of 1974 is not known.",
@@ -1365,11 +1374,19 @@
   "storeys": 12,
   "footprint": "as in the game",
   "use": "store and loft",
-  "front": null,
+  "front": "Tall narrow corner tower: a slim pale stone front on Fifth, three windows wide, with band ledges every few floors and a small domed crown; the long W 22nd St side with projecting ledges in shade; a tall light base.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 45",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
    {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
@@ -1379,10 +1396,11 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of this lot on disk. District report (1989), not checked against a picture: Beaux-Arts, stone and painted brick, 29 ft on Fifth and 120 ft on W 22nd St, double-height rusticated piers and an octagonal dome on a two-storey base crowning the Fifth Avenue front.",
-   "The game has 13 floors at 54.3 m; the report says 12 storeys plus the dome, which the height may include."
+   "District report (1989): Beaux-Arts, stone and painted brick, 29 ft on Fifth and 120 ft on W 22nd St, double-height rusticated piers and an octagonal dome on a two-storey base crowning the Fifth Avenue front.",
+   "The game has 13 floors at 54.3 m; the report says 12 storeys plus the dome, which the height may include.",
+   "The photograph is filed under the old lot 45."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1405,11 +1423,19 @@
   "storeys": 11,
   "footprint": "as in the game",
   "use": "store and loft",
-  "front": null,
+  "front": "Dark loft of stone and brick with angled bay windows running up its front, over a light three-storey base with large square windows; bare light side wall to the east.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
    {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
@@ -1419,10 +1445,11 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of this lot on disk. District report (1989), not checked against a picture: Beaux-Arts: three-storey stone base, red brick above with projecting angled bay windows on floors 4 to 9, rusticated stone top two floors, cornice removed.",
-   "A 1999 filing raised the height from 124 to 136 ft at 11 storeys; the record height is 46.3 m. Check the height."
+   "District report (1989): Beaux-Arts: three-storey stone base, red brick above with projecting angled bay windows on floors 4 to 9, rusticated stone top two floors, cornice removed.",
+   "A 1999 filing raised the height from 124 to 136 ft at 11 storeys; the record height is 46.3 m. Check the height.",
+   "The photograph is filed under the old lot 20."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1445,11 +1472,19 @@
   "storeys": 5,
   "footprint": "as in the game",
   "use": "converted dwelling, shop and lofts",
-  "front": null,
+  "front": "Dark metal front, 5 storeys: three windows a floor divided by slim columns, a small balcony at the fourth, a rich crested cornice; a light four-part window on the second floor, shop below.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 67",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
    {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
@@ -1459,10 +1494,11 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of this lot on disk. District report (1989), not checked against a picture: sheet-metal Beaux-Arts front: double-height pilasters around a shop and second floor, rusticated metal piers on floors 3 and 4, a small balustraded balcony at the fourth, paired columns at the fifth, crested cornice.",
-   "The game has 6 floors at 19.8 m; the report has 5 storeys. The lot was altered in 2005."
+   "District report (1989): sheet-metal Beaux-Arts front: double-height pilasters around a shop and second floor, rusticated metal piers on floors 3 and 4, a small balustraded balcony at the fourth, paired columns at the fifth, crested cornice.",
+   "The game has 6 floors at 19.8 m; the report has 5 storeys. The lot was altered in 2005.",
+   "The photograph is filed under the old lot 67."
   ],
   "verdict": "wrong front",
   "why": "The game has 6 floors at 19.8 m. The 1989 report has 5 storeys; the city record shows an alteration in 2005 and 6 storeys today, so the sixth floor is very likely later. The height of 1974 is not known; No. 46 beside it, from the same years and also 5 storeys, is 16.9 m.",
@@ -1486,11 +1522,19 @@
   "storeys": "3 and a raised basement",
   "footprint": "as in the game",
   "use": "altered rowhouse",
-  "front": null,
+  "front": "Low old house painted orange, 2 windows seen on each of the upper floors, dark green cornice with brackets, fire escape on the east side.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 71",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
    {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
@@ -1500,10 +1544,11 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of this lot on disk. District report (1989), not checked against a picture: painted brownstone, 3 windows on floors 2 and 3 closed with metal plates, stoop and classical doorway, projecting wood display window on the west, fire escape on the east, bracketed cornice.",
-   "A slice shows at the right edge of the No. 50 photograph: orange-brown painted brick or stone with a black fire escape."
+   "District report (1989): painted brownstone, 3 windows on floors 2 and 3 closed with metal plates, stoop and classical doorway, projecting wood display window on the west, fire escape on the east, bracketed cornice.",
+   "A slice shows at the right edge of the No. 50 photograph: orange-brown painted brick or stone with a black fire escape.",
+   "The photograph is filed under the old lot 71."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1526,11 +1571,19 @@
   "storeys": 11,
   "footprint": "as in the game",
   "use": "store and loft, former bank",
-  "front": null,
+  "front": "Large corner block of light stone and white brick: broad regular windows on both streets, a two-storey dark shop base, a pale top floor richly ornamented, and a very deep dark cornice.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 37",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
    {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
@@ -1540,11 +1593,12 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of this lot on disk. District report (1989), not checked against a picture: Beaux-Arts, stone, white brick and terracotta, large pilasters, heavy stone and brick banding and a bold metal cornice, 64 ft on Fifth Avenue and 145 ft on W 21st St.",
+   "District report (1989): Beaux-Arts, stone, white brick and terracotta, large pilasters, heavy stone and brick banding and a bold metal cornice, 64 ft on Fifth Avenue and 145 ft on W 21st St.",
    "The game has 12 floors at 46 m; the report and a 2016 filing give 11 storeys, 150 ft (46 m), so the height agrees and the floor count does not. The tax record's year 1930 is wrong against the report's 1903.",
-   "Part of its white west wall shows at the right of the No. 5 West 21st Street photograph."
+   "Part of its white west wall shows at the right of the No. 5 West 21st Street photograph.",
+   "The photograph is filed under the old lot 37."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1567,11 +1621,19 @@
   "storeys": 6,
   "footprint": "as in the game",
   "use": "store and loft",
-  "front": null,
+  "front": "Narrow loft, 6 storeys: a frame of buff brick around one bay, each floor a wide band of three metal windows, dark spandrels, a dark cornice; blue-painted ground floor.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
    {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
@@ -1581,9 +1643,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of this lot on disk. District report (1989), not checked against a picture: metal and buff brick, 25 ft wide; floors 2 to 6 are bands of three windows between brick piers, slightly recessed, with metal spandrels; keystone and brick arch at the sixth; modillioned metal cornice on big end brackets; decorative ironwork at the ground floor."
+   "District report (1989): metal and buff brick, 25 ft wide; floors 2 to 6 are bands of three windows between brick piers, slightly recessed, with metal spandrels; keystone and brick arch at the sixth; modillioned metal cornice on big end brackets; decorative ironwork at the ground floor.",
+   "The photograph is filed under the old lot 23."
   ],
   "verdict": "wrong front",
   "why": "The game has 7 floors at 22.7 m. The building was 6 storeys, 65 ft (19.8 m), until a 2008 filing added a floor."

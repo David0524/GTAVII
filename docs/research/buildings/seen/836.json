@@ -322,14 +322,24 @@
    "address": "1328 Broadway, W 34th to W 35th St, Marbridge Building",
    "storeys": "11 (records)",
    "use": "offices and lofts, shops below",
-   "front": null,
-   "confidence": "D",
+   "front": "Whole block front, 11 storeys of gray stone and brick: close even grid of windows on both sides of the cut-off corner, one window wide at the corner itself; band ledges above the second and the tenth floor, a deep dark cornice all round with a small crest at the corner. Dark shop fronts below.",
+   "confidence": "C",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "open": [
-    "No photograph (condominium lot). Only a dark blank wall, probably its own, shows behind lot 83."
+    "The photograph is filed under the old lot 1."
    ],
-   "name": "Marbridge Building"
+   "name": "Marbridge Building",
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00836/0001.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 836 lot 1",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ]
   }
  }
 }

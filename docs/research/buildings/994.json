@@ -517,13 +517,24 @@
   "storeys": 16,
   "footprint": "as in the game",
   "use": "offices",
-  "front": null,
+  "front": "Office block of the 1950s: a flat front of thirteen or more floors, each a continuous window band between smooth light panels, over a dark glass base of two storeys; corner on Broadway and W 41st.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
-  "openQuestions": [],
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00994/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 994 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is filed under the old lot 9."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  }

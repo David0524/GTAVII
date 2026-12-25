@@ -966,14 +966,24 @@
   "storeys": "13 (record)",
   "footprint": "as in the game",
   "use": "department store",
-  "front": null,
+  "front": "B. Altman's store: light limestone block, 8 storeys at Fifth, a tall base with columns, then round-arched windows two storeys high between flat piers, a row of smaller windows, plain upper floors, a flat top without a strong cornice.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "No 1980s photograph. Landmark record: Italian Renaissance palazzo in limestone and cast stone, by Trowbridge & Livingston; compare with other photographs."
+   "The photograph is filed under the old lot 1.",
+   "Storeys: the record says 13, for the higher part toward Madison Avenue."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
