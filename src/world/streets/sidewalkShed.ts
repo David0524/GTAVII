@@ -7,6 +7,10 @@
 import { frame, type Kit } from '../exteriors/kit';
 import { print } from '../exteriors/props';
 import { runs, SHEET } from './siteFence';
+import { glowTube } from './standLamp';
+
+/** v of a piece the tubes light by `k` (plywood.ts reads it) */
+const lit = (v: number, k: number): number => v + 100 * Math.round(Math.min(0.99, Math.max(0, k)) * 100);
 
 type P = [number, number]; type V3 = [number, number, number];
 export interface Shed { id: string; seed: number; /** the lot's wall line, the site on the left hand */ line: P[]; /** how far the roof reaches from it, m, run by run */ depth: number[]; /** the run whose roof turns the corners */ main: number;
@@ -29,6 +33,10 @@ export function shedPosts(q: Shed): { x: number; z: number; r: number }[] {
   for (const b of bays(q)) for (const s of [b.s0 + 0.06, b.s1 - 0.06]) put(b.run, s, q.depth[b.run] - 0.12);
   return out;
 }
+/** what lights the walk under the roof after dark: every third bay's tubes as one lamp, `up` over the sidewalk */
+export function shedLamps(q: Shed): { x: number; z: number; up: number }[] {
+  const R = runs(q.line); return bays(q).filter((b, i) => i % 3 === 1 || b.high).map((b) => { const r = R[b.run], s = (b.s0 + b.s1) / 2, d = q.depth[b.run] - 0.5; return { x: r.a[0] + r.t[0] * s + r.n[0] * d, z: r.a[1] + r.t[1] * s + r.n[1] * d, up: (b.high ? RAISED : DECK) - 0.15 }; });
+}
 /** `near`: with braces, joists, posters and tubes; without: posts, roof, parapet and wall */
 export function sidewalkShed(k: Kit, q: Shed, ground: (x: number, z: number) => number, near = true) {
   const R = runs(q.line);
@@ -40,8 +48,8 @@ export function sidewalkShed(k: Kit, q: Shed, ground: (x: number, z: number) => 
       if (near) { k.col = TIMBER; k.box('woodpaint', s - 0.16, s + 0.16, 0, 0.05, D - 0.26, D - 0.02, ['bottom'], 0.8, 0.6); k.col = STEEL; } }
     // the roof: beams along both rows, joists, planks black with rain
     k.col = STEEL; k.box('paint', -h, h, top, top + 0.2, D - 0.19, D - 0.05, [], 1, 0.8); if (!past) k.box('paint', -h, h, top, top + 0.2, 0.1, 0.24, [], 1, 0.8);
-    k.col = TIMBER; if (near) for (let s = -h + 0.3; s < h; s += 0.62) k.box('woodpaint', s - 0.04, s + 0.04, top + 0.04, top + 0.2, 0.02, D - 0.05, ['top'], 0.6, 0.45); k.grime = 0.5; k.box('woodpaint', -h, h, top + 0.2, top + 0.25, 0.02, D + 0.04, [], 0.6, 0.35);
-    k.grime = 1;
+    k.uvMap = (s, y, d) => [d + i * 3.7, lit(y + s, 0.02)]; k.col = TIMBER; if (near) for (let s = -h + 0.3; s < h; s += 0.62) k.box('woodpaint', s - 0.04, s + 0.04, top + 0.04, top + 0.2, 0.02, D - 0.05, ['top'], 0.6, 0.45); k.grime = 0.5; k.box('woodpaint', -h, h, top + 0.2, top + 0.25, 0.02, D + 0.04, [], 0.6, 0.35);
+    k.grime = 1; k.uvMap = (s, y, d) => [s + i * 3.7, y + d]; // lying sheets and boards: along the run
     if (b.high) { // the raised bay: a fan of boards on lattice towers
       k.col = STEEL; for (const s of [-h + 0.06, h - 0.06]) for (const d of [D - 0.12, D - 0.75]) { k.box('paint', s - 0.045, s + 0.045, 0.05, top, d - 0.045, d + 0.045, ['top', 'bottom'], 1, 0.8); }
       if (near) for (const s of [-h + 0.06, h - 0.06]) for (let y = 0.4; y < top - 0.6; y += 0.8) { k.bar('paint', [s, y, D - 0.75], [s, y + 0.8, D - 0.12], 0.03); k.bar('paint', [s, y, D - 0.75], [s, y, D - 0.12], 0.03); }
@@ -52,10 +60,11 @@ export function sidewalkShed(k: Kit, q: Shed, ground: (x: number, z: number) => 
       const v = 0.86 + r(2) * 0.26; k.col = (r(3) < 0.12 ? RAW : q.parapet).map((c) => c * v) as V3; k.box('woodpaint', -h + 0.004, h - 0.004, top + 0.02, top + 0.25 + PARAPET, D + 0.04, D + 0.06, [], 1, 0.82);
       if (near) { k.col = TIMBER; for (const s of [-h + 0.1, 0, h - 0.1]) k.box('woodpaint', s - 0.045, s + 0.045, top + 0.25, top + 0.2 + PARAPET, D - 0.05, D + 0.04, ['front'], 0.9, 0.8); }
     }
+    k.uvMap = null;
     if (near && !b.high) { // rail and diagonals; every fourth bay stays open to the street. A tube under the edge
       k.col = STEEL; const open = i % 4 === 1; if (!open) { k.bar('paint', [-h, 1.05, D - 0.12], [h, 1.05, D - 0.12], 0.022); const u = i % 2 ? 1 : -1; k.bar('paint', [-h * u, 0.12, D - 0.12], [h * u, i % 3 ? 1.05 : top - 0.05, D - 0.12], 0.025); }
       k.bar('paint', [-h + 0.06, top - 0.55, D - 0.12], [-h + 0.06, top, D - 0.7], 0.025);
-      const dead = r(4) < 0.12; k.col = [0.42, 0.42, 0.39]; k.box('roofkit', -0.66, 0.66, top - 0.055, top, D - 0.42, D - 0.32, []); if (!dead) { k.rgb = [1, 1, 1]; k.uvMap = () => [0.969, 0.531]; k.lathe('papers', [-0.6, top - 0.08, D - 0.37], [1, 0, 0], [[0.02, 0], [0.02, 1.2]], 6, [false, false]); k.rgb = null; k.uvMap = null; }
+      const dead = r(4) < 0.12; k.col = [0.42, 0.42, 0.39]; k.box('roofkit', -0.66, 0.66, top - 0.055, top, D - 0.42, D - 0.32, []); if (!dead) { glowTube(k, -0.6, 0.6, top - 0.08, D - 0.37, 0.02, 6); }
     }
   });
   // the lot's wall: sheets on end, and what the bill stickers made of them
@@ -64,8 +73,9 @@ export function sidewalkShed(k: Kit, q: Shed, ground: (x: number, z: number) => 
     for (let i = 0; i < n; i++) {
       const s = (i + 0.5) * w, r = (m: number) => rnd(q.seed + 50 + ri, i * 11 + m), fade = 0.8 + r(0) * 0.35, C = (r(1) < 0.08 ? RAW : q.paint).map((v) => v * fade) as V3, e = w / 2 - 0.003, high = ri === q.main && q.gate !== undefined && Math.abs(s - q.gate) < GATE / 2;
       at(ri, s); k.col = C; const Y = high ? 3.9 : 2.7, gr = (y: number) => 0.55 + 0.45 * Math.min(1, y / 0.5);
-      for (const [a, b] of [[0.01, 0.5], [0.5, Y]] as const) k.poly('woodpaint', [[-e, a, 0.02], [e, a, 0.02], [e, b, 0.02], [-e, b, 0.02]], [0, 0, 1], [gr(a), gr(a), gr(b), gr(b)]);
-      if (!near || high) continue;
+      // upright sheets: grain up the wall; one value of the tubes' light a face
+      for (const [a, b, glow] of [[0.01, 0.5, 0], [0.5, Y, 0.01]] as const) { k.uvMap = (x, y) => [y + i * 2.9, lit(x + 0.7, glow)]; k.poly('woodpaint', [[-e, a, 0.02], [e, a, 0.02], [e, b, 0.02], [-e, b, 0.02]], [0, 0, 1], [gr(a), gr(a), gr(b), gr(b)]); }
+      k.uvMap = null; if (!near || high) continue;
       if (left <= 0) { same = Math.floor(rnd(q.seed + 7, i + ri * 97) * 6); left = 1 + Math.floor(rnd(q.seed + 8, i + ri * 97) * 4); } left--;
       if (r(2) < 0.1) continue; let o = 0; const px = (c: number): [number, number, number, number] => [c * 144 + 1, 273, c * 144 + 143, 495], stick = (c: number, x: number, y: number, bw: number, tilt: number, tone: number, torn: number) => { const bh = bw * 1.55, cs = Math.cos(tilt), sn = Math.sin(tilt), P = (a: number, b: number): V3 => [Math.max(-e, Math.min(e, x + a * cs - b * sn)), y + a * sn + b * cs, 0.0215 + o * 0.0007]; o++; print(k, [P(-bw / 2, -bh / 2), P(bw / 2, -bh / 2), P(bw / 2, bh / 2), P(-bw / 2, bh / 2)], [0, 0, 1], px(c), tone, torn); };
       // older ones first, half gone, then a row or two of the same fresh one edge to edge

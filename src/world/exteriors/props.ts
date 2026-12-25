@@ -13,7 +13,7 @@
  */
 import { trashcan } from '../streets/canKit';
 import { Kit, frame, type MatKey } from './kit';
-import { IN_LIGHT, TUBES } from '../streets/standLamp';
+import { glowTube, IN_LIGHT, TUBES } from '../streets/standLamp';
 import { AREA_CLUTTER } from './areaClutter';
 import { SLICE_CLUTTER } from './curbClutter';
 import { GLYPHS } from './glyphs';
@@ -107,7 +107,7 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
       k.col = [m, m * 0.98, m * 0.94]; k.grime = 1; k.poly('paint', [[a, t - 0.003, zf], [a + l * 0.3, t - 0.006 - f(4) * 0.014, zf], [a + l * 0.65, t - 0.005 - f(5) * 0.018, zf], [e, t - 0.002, zf], [e - l * 0.1, t, zf], [a + l * 0.1, t, zf]], [0, 0, 1]); k.poly('paint', [[a + l * 0.1, t, zf], [e - l * 0.1, t, zf], [a + l * 0.7, t, zf - 0.012 - f(6) * 0.03], [a + l * 0.35, t, zf - 0.01 - f(7) * 0.02]], [0, 1, 0]); }
     // the fixture under the front of the roof: white enamel, two tubes, one end cap gray with age (its light: streets/standLight.ts)
     { const { half, y, z } = TUBES; k.col = [0.5, 0.49, 0.44]; k.grime = 1; k.box('roofkit', -half - 0.05, half + 0.05, y + 0.035, y + 0.085, z - 0.07, z + 0.07, ['top']); k.box('roofkit', -half - 0.05, -half, y - 0.03, y + 0.035, z - 0.06, z + 0.06, []); k.box('roofkit', half, half + 0.05, y - 0.03, y + 0.035, z - 0.06, z + 0.06, []);
-      k.rgb = [1, 1, 1]; k.uvMap = () => [0.969, 0.531]; for (const s of [-0.032, 0.032]) k.lathe('papers', [-half, y, z + s], [1, 0, 0], [[0.019, 0], [0.019, half * 2]], lod === 0 ? 8 : 5, [false, false]); k.rgb = null; k.uvMap = null; }
+      for (const s of [-0.032, 0.032]) glowTube(k, -half, half, y, z + s, 0.019, lod === 0 ? 8 : 5); }
     // the seller's lamp: a bulb in a tin shade on its cord from the awning. What prints at full white here hangs in its light (nodes.ts, standLamp)
     k.col = [0.03, 0.03, 0.03]; k.bar('paint', [0.15, H - 0.05, z1 + 0.18], [0.15, H - 0.24, z1 + 0.18], 0.008); k.col = [0.05, 0.13, 0.08]; k.lathe('paint', [0.15, H - 0.33, z1 + 0.18], UP, [[0.13, 0], [0.11, 0.03], [0.04, 0.09], [0.025, 0.11]], lod === 0 ? 16 : 9, [false, true]);
     for (const a of [0, Math.PI / 2]) { const c = Math.cos(a) * 0.032, s = Math.sin(a) * 0.032, q: [number, number, number][] = [[0.15 - c, H - 0.37, z1 + 0.18 - s], [0.15 + c, H - 0.37, z1 + 0.18 + s], [0.15 + c, H - 0.3, z1 + 0.18 + s], [0.15 - c, H - 0.3, z1 + 0.18 - s]]; print(k, q, [s, 0, c], [968, 456, 1016, 504], 1); print(k, [q[1], q[0], q[3], q[2]], [-s, 0, -c], [968, 456, 1016, 504], 1); }
