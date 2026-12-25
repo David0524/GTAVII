@@ -13,12 +13,13 @@
 import * as THREE from 'three/webgpu';
 import {
   BRDF_GGX, BRDF_Lambert, F_Schlick, float, vec3, mix, normalView, normalViewGeometry, normalWorldGeometry, positionWorld,
-  positionViewDirection, diffuseContribution, smoothstep, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, uniform, output,
+  positionViewDirection, diffuseContribution, smoothstep, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, output,
 } from 'three/tsl';
+import { frameUniform } from '../../render/frameUniform';
 
 /** 1 while the screen-space SSS pass (skinSSS.ts) runs: the analytic wrap then only covers what the blur can't
  *  (sub-pixel scattering on distant faces), so the two don't scatter twice */
-export const skinPost = uniform(0);
+export const skinPost = frameUniform(0);
 /** ?noskinlight: the stock model on skin (A/B for the skin terms) */
 /** red channel's share of the geometric normal (0.7 before 2026-12-03: the low-poly lip crease glowed red; the SSS pass softens red properly) */
 const SKIN_NR = 0.1;
@@ -118,18 +119,18 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
 
 /** The scene's sky-fill level (0..~1), set per frame by rocketbox.updateEyeLight: 1 by day and under the studio set,
  *  ~0.07 at night. The eye fill and the skin's night sheen scale with it. */
-export const eyeLight = uniform(1);
+export const eyeLight = frameUniform(1);
 /** ?nightrim0: no sky-fill sheen on skin (A/B) */
 const NIGHT_RIM = !(typeof location !== 'undefined' && location.search.includes('nightrim0'));
 /** The catch-light's window (view space), set per frame by updateCatchLight: its centre direction, its half-extent across and up
  *  (radians, about; wider than tall), and a strength scale (a tight sun window is brighter than a broad sky one). */
-export const catchDir = uniform(new THREE.Vector3(-0.16, 0.11, 0.98).normalize());
-export const catchSize = uniform(new THREE.Vector2(0.07, 0.045));
-export const catchGain = uniform(1);
+export const catchDir = frameUniform(new THREE.Vector3(-0.16, 0.11, 0.98).normalize());
+export const catchSize = frameUniform(new THREE.Vector2(0.07, 0.045));
+export const catchGain = frameUniform(1);
 /** the dominant directional light, view space, unclamped, and its colour x intensity (hair highlights: build/mhHair.ts);
  *  a default key up and to the left when the scene has none */
-export const keyDirView = uniform(new THREE.Vector3(-0.35, 0.75, 0.55).normalize());
-export const keyColour = uniform(new THREE.Color(1, 0.97, 0.92));
+export const keyDirView = frameUniform(new THREE.Vector3(-0.35, 0.75, 0.55).normalize());
+export const keyColour = frameUniform(new THREE.Color(1, 0.97, 0.92));
 const sunsOf = new WeakMap<THREE.Object3D, THREE.DirectionalLight[]>();
 let catchFrame = -1;
 const _l = new THREE.Vector3(), _u = new THREE.Vector3(), _t = new THREE.Vector3();
