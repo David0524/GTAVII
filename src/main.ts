@@ -100,7 +100,7 @@ import { SaveManager } from './save/SaveManager';
 import { registerSection, type SaveData } from './save/schema';
 import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
 import { poleObstacles } from './world/streets/poleObstacles';
-import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius } from './world/StreetLights';
+import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius, streetLightUniforms } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
 import { PowerGrid, type PowerSave } from './world/PowerGrid';
@@ -1281,7 +1281,7 @@ async function main() {
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && links.pending() === 0 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
     setCamera: (x: number, y: number, z: number, yawDeg: number, pitchDeg = 0) => { setMode('photo'); fly.set(x, y, z, THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg)); },
   };
-  Object.assign(debug, { weatherMs, climate, weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, windblown, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
+  Object.assign(debug, { weatherMs, wetU, climate, weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, windblown, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
   (debug as Record<string, unknown>).gi = gi; (debug as Record<string, unknown>).contact = contact; (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
@@ -2217,6 +2217,7 @@ async function main() {
       if (sky) clouds = cloudPin ?? sky.clouds; // (HdriSky fades from one to the next)
       else if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
       else if (!cloudPin && atmosphere.overcast > 0.995 && wetU.rain.value as number > 0.3) clouds = 'broken'; // rain breaks up into cumulus, whatever the day began with (nobody sees the change under the deck)
+      { const e = Math.min(1, Math.max(0, (1.5 - atmosphere.state.sunElevation) / 5)); streetLightUniforms.dark.value = 0.12 + 0.88 * Math.max(e, atmosphere.overcast); }
       if (atmosphere.hdri) atmosphere.hdri.clouds = clouds;
       updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2, camera.position); { const c = cloudCover(clouds, atmosphere.overcast); atmosphere.cloudCover = worldClock.scale === 0 ? c : atmosphere.cloudCover + (c - atmosphere.cloudCover) * Math.min(1, dt / 12); } // baked lighting reads it
     });

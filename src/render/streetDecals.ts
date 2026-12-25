@@ -30,7 +30,7 @@ export function createStreetDecalMaterial(detail: ReturnType<typeof groundDetail
   // a repair dries in patches a few meters across, frayed by its own grain; iron, warm from below, before everything else
   const soak: any = mix(smoothstep(0.04, 0.62, wetU.wet.add(blot.mul(0.13)).add(g.a.sub(0.5).mul(0.3)).mul(smoothstep(0, 0.08, wetU.wet))), smoothstep(0.42, 0.85, wetU.wet), metal.mul(2).min(1)).toVar();
   const own: any = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony).mul(0.7)));
-  m.colorNode = own.mul(evenRain.on ? evenSoak(0.8, 1) /* (the road round it gets the sky's sheen, it does not) */ : mix(float(1), mix(float(0.4), float(0.85), metal.mul(2).min(1)), soak));
+  m.colorNode = own.mul(evenRain.on ? evenSoak(0.6, 1) /* (the road round it gets the sky's sheen, it does not) */ : mix(float(1), mix(float(0.4), float(0.85), metal.mul(2).min(1)), soak));
   // a repair is a neighbor's shade: from a roof it sinks into the road or the walk; iron stays
   m.opacityNode = t.a.mul(mix(mix(float(0.3), float(1), smoothstep(0.38, 0.07, px)), float(1), metal.mul(2).min(1)));
   // the picture's frame: u along (cos, sin) in x/z, v a quarter turn on

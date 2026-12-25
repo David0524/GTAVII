@@ -30,7 +30,14 @@ section; a save from before it existed settles from its `world.weather`.
   mirror-like it is into the scene pass's alpha: 1 is dry. Anything opaque drawn over it puts 1 back.
   **Anything additive must not touch alpha:** use `additiveLight()` (`src/render/additive.ts`), not `AdditiveBlending`, for light that
   lies on the street, or it dries the ground under it.
-- **Low and Medium.** No extra pass: darker ground with a plain sky sheen.
+- **Low and Medium.** No extra pass. The film mirrors the open sky along the street and dark fronts beside it, worked out from the street map
+  (`skySheen`), and each lamp nearby draws its upright streak (`lampStreaks`, night only).
+- **A dry street has no rain in its shader.** Two ground materials, swapped a few chunks a frame (`render/dryGround.ts`). The wet one is drawn once
+  behind the title card. Check: `tools/weather/swap.ts`.
+- **Low.** Walls, trunks and leaves darken by one uniform each; haze is per vertex; cloud shadow is one number for the block.
+- **Shared values in a shader come first.** three writes a value again in every branch that asks for it. `V()` and `inOrder()` in GroundMaterial.ts
+  put them all on top. `tools/weather/cost.ts <dist> <tier> <folder>` writes out what the materials really became.
+- **34th Street sunset.** July 11 to 14, about 20:17 to 20:20, the sun stands at the west end of the street. Clear on all four evenings in the record.
 - **Shelter.** The static city from straight above in 64 m tiles, 3 x 3 round the camera, two maps (all roofs for the drops, only what
   hangs below 9 m for the ground). A tile is drawn once and again only if the city under it changed; at most one tile and one map every
   6 frames.
