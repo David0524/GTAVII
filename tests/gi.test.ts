@@ -7,7 +7,7 @@ import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
 import { splice, unbake } from '../tools/gi/patch.mts';
 import { encodeFile } from '../tools/gi/encode.mts';
-import { affected } from '../tools/gi/rebake.mts';
+import { affected, differences } from '../tools/gi/rebake.mts';
 import { spillOf } from '../tools/gi/scene.mts';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -128,4 +128,8 @@ test('a floodlit board spills onto the wall above it, less with height, and not 
   // on the wall (x = 0, facing +x), from the strip's middle: area x cos x cos / d2
   const E = (y: number) => { const d = [0 - s.x, y - s.y, 0], l = Math.hypot(...d), c = (d[0] * s.n[0] + d[1] * s.n[1]) / l; return c > 0 ? ((-d[0] / l) * c * 8 * 0.6) / (l * l) : 0; };
   assert.ok(E(16) > E(18) && E(18) > E(22) * 2 && E(16) > 0.2 && E(22) < E(16) * 0.15, `${E(16)} ${E(18)} ${E(22)}`); assert.equal(E(9), 0);
+});
+test('rebake: two maps compared give what is new, gone, redrawn or of another height, and nothing else', () => {
+  const h = (key: string, height: number, x = 0) => ({ box: [x, x + 10, 0, 10] as [number, number, number, number], h: height, key }), d = differences(new Map([[1, h('a', 10)], [2, h('b', 10)], [3, h('c', 10)], [4, h('d', 12)]]), new Map([[1, h('a', 10)], [2, h('b2', 10, 5)], [3, h('c', 18)], [5, h('e', 7)]]));
+  assert.deepEqual(d.map((c) => [c.id, c.dh]).sort((a, b) => a[0] - b[0]), [[2, 10], [3, 8], [4, -12], [5, 7]]); assert.deepEqual(d.find((c) => c.id === 2)!.box, [0, 15, 0, 10]);
 });
