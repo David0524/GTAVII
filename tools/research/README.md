@@ -11,6 +11,7 @@
 | `python3 tools/research/oldnyc.py <x> <z>`, `commons.py find "..."`, `color.py` | Library photographs of 1900 to 1945 near a point; present-day photographs; wall color as a ratio to a known surface. |
 
 ## What to know before trusting it
+- **Look up old lot numbers too.** A lot rebuilt since the 1980s has its photograph under the old number, listed in the last line of `lot.ts <block>`. Compare that list with the lots in the records: 16 buildings here were first missed that way.
 - **`1974: yes / no / ?` is the records' word only.** Check it against a photograph before calling it a find.
 - **Demolished buildings are only listed if they went in 1996 or later.** A building lost between 1974 and 1995 is not in
   the city's footprints. Signs of one: a modern building of 1975 to 1995, an empty lot, or a 1980s photograph that shows

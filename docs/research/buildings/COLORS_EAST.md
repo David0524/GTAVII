@@ -25,7 +25,7 @@ Nobody has yet compared these numbers with the running game.
 | Hotel Mansfield, 12 W 44th | 3349 | not built by hand yet | Red brick, cream stone base, orange-brown bay windows, green copper on top (LP-2517) | its base | 0.70 / 0.32 / 0.33, R:B 2.1 | - | one picture only |
 | 47 to 55 W 28th (Tin Pan Alley) | 2501, 1402, 1411, 505, 1053 | exteriors 1 | Painted fronts, gray-beige with dark gray-green cornices in 2019 (LP-2626 to 2630). **Paint: says nothing about 1974** | - | - | - | no |
 
-## Ten more, none of them built by hand yet
+## Ten more (built by hand so far: Pershing Square and 500 Fifth, both by exteriors 4)
 
 | Building | Game | Wall, in words (source) | Measured against | Picture 1 | Picture 2 | Firm? |
 |---|---|---|---|---|---|---|
@@ -42,5 +42,18 @@ Nobody has yet compared these numbers with the running game.
 
 **What the red brick fronts share.** Against clean limestone in the same light, the red brick of eight buildings is 1.3 to 2.2 times redder and
 about 0.2 to 0.7 times as light. A game brick outside that range, seen beside limestone in the same light, deserves a second look.
+
+**Tan brick is built too red.** The game makes its tan towers by tinting the red brick, and they stay 2.0 to 2.4 times redder (red against blue) than its
+limestone. Real tan and blonde brick beside limestone or pale terracotta: 1.0 to 1.4 (Graybar 1.2 and 1.3, Yale Club 1.0, Haskins & Sells 1.0, Lord & Taylor's gray brick 1.2 and 1.4),
+and 0.7 to 0.9 times as light. Read from the plans, December 25, soot not counted; checked against the photographs:
+
+| Building | Game | Built: redness, lightness | Photograph |
+|---|---|---|---|
+| Chanin Building, 122 E 42nd | 4487 | 2.4, 0.13 | pale buff brick (1980s, LP-0993) |
+| Pershing Square, 125 Park | 5069 | 2.3, 0.09 | pale tan to brown-gray, about as light as its granite (1980s, LP-2556) |
+| 50 E 42nd | 4225 | 2.2, 0.11 | dark gray-brown above a light stone base (1980s): lightness fits, the red does not |
+
+A tan close to Graybar's is about 0.87 / 0.75 / 0.68 of the limestone, so 0.34 / 0.26 / 0.19 in linear light. Limestone in the game is 0.39 / 0.34 / 0.28, `brick_paint` 0.32 / 0.27 / 0.14
+(needs a tint of about 1.0 / 0.96 / 1.3), `brick` 0.20 / 0.09 / 0.05 (would need 1.7 / 3.0 / 3.7, which would also stretch its red spots).
 
 Next: the rest of the hand-built fronts that stand in pictures of other reports. Buildings not in any report wait for Wikimedia.
