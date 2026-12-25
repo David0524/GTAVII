@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { NOT_THERE } from '../../shared/chunkFormat';
 import { HERO_CHILDREN } from '../heroChildren';
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -98,6 +99,7 @@ export class Interiors {
 
   private async load() {
     const w = (await (await fetch(this.base + 'interiors/index.json')).json()) as WireIndex;
+    w.b = w.b.filter((a) => !NOT_THERE.has(a[0] as number)); // buildings taken off the map: no door may stay behind
     this.index = decodeIndex(w, (k) => (KINDS as Record<string, { hours?: [string, string] }>)[k]?.hours);
     try { const cj = (await (await fetch(this.base + 'interiors/collectibles.json')).json()) as { byUnit: Record<string, { id: string; hint: string; near?: string }[]>; tellsByUnit?: Record<string, { tell: string; key: string }[]> }; this.collect = cj.byUnit ?? {}; this.tells = cj.tellsByUnit ?? {}; } catch { this.collect = {}; this.tells = {}; }
     for (const b of this.index.buildings) if (b.facadeDoors.length) { const fd = b.facadeDoors[0]; const key = ckey(Math.floor(fd.x / 200), Math.floor(fd.z / 200)); (this.facadeByChunk.get(key) ?? this.facadeByChunk.set(key, []).get(key)!).push(b); }

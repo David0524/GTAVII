@@ -69,6 +69,11 @@ export type DoorStyle = (typeof DOOR_STYLES)[number];
 export interface DoorRecC { buildingId: number; x: number; z: number; yaw: number; style: DoorStyle; width: number; height: number; rise: number; nightGate: boolean; enterable: boolean; marquee?: boolean }
 
 // ---------------------------------------------------------------- reader
+/** Buildings of the map data that never stood there in 1974 and that nothing replaces: gone from walls, far shells, doors and physics alike. (A building
+ *  whose place another front takes is no matter of this list: that is a hero's cut, heroCut.ts.) Each with its record in docs/research/buildings. */
+export const NOT_THERE: ReadonlySet<number> = new Set([
+  4081, 4082, 4083, // three invented lofts on the lawn of Bryant Park (1257.json: the city's park report of November 1974 has none)
+]);
 export function readChunk(buf: ArrayBuffer): ChunkData {
   const dv = new DataView(buf);
   let o = 0;
@@ -128,6 +133,7 @@ export function readChunk(buf: ArrayBuffer): ChunkData {
     }
     o = end;
   }
+  if (out.buildings.some((b) => NOT_THERE.has(b.id))) { out.buildings = out.buildings.filter((b) => !NOT_THERE.has(b.id)); out.doors = out.doors.filter((d) => !NOT_THERE.has(d.buildingId)); }
   return out;
 }
 
