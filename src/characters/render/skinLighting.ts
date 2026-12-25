@@ -63,8 +63,8 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     // through it, went flat in open shade). The light is taken where the reflection points, not where the skin does: from the sky on forehead,
     // bridge and cheekbones, from the darker street under the jaw; less where the measured openness is low. At night the rim below takes over
     if (SHEEN_K && m.skinWeightNode) {
-      const v: N = normalView.dot(positionViewDirection).clamp(0, 1), up = (d: N) => d.y.mul(0.5).add(0.5).mul(0.7).add(0.3), rw: N = positionViewDirection.negate().reflect(normalView).transformDirection(cameraWorldMatrix), nw: N = normalView.transformDirection(cameraWorldMatrix);
-      const open: N = (m.specularIntensityNode ?? float(0.62)).mul(1.6).clamp(0, 1), f: N = float(1).sub(v).pow(4).mul(0.1).add(0.032);
+      const v: N = normalView.dot(positionViewDirection).clamp(0, 1), up = (d: N) => d.y.mul(0.5).add(0.5).mul(0.7).add(0.3), rw: N = (positionViewDirection as N).negate().reflect(normalView).transformDirection(cameraWorldMatrix), nw: N = (normalView as N).transformDirection(cameraWorldMatrix);
+      const open: N = ((m.specularIntensityNode ?? float(0.62)) as N).mul(1.6).clamp(0, 1), f: N = (float(1).sub(v).pow(4) as N).mul(0.1).add(0.032);
       reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(1 / Math.PI).mul(up(rw).div(up(nw))).mul(f).mul(open).mul(m.skinWeightNode).mul(sheenU).mul(smoothstep(0.15, 0.6, eyeLight)));
     }
     if (!NIGHT_RIM || !m.skinWeightNode) return;
