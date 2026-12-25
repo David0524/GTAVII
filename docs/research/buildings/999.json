@@ -1,0 +1,256 @@
+[
+ {
+  "lot": {
+   "1974": "1-999-1",
+   "today": "1-999-1"
+  },
+  "gameId": null,
+  "address": "1552-1554 Broadway, northeast corner of W 46th",
+  "name": "I. Miller Building",
+  "built": "redesigned 1926 (Louis H. Friedland)",
+  "demolished": null,
+  "heightM": 16.9,
+  "storeys": "4",
+  "footprint": "x -596 to -570, z -1895 to -1883",
+  "use": "Shoe shop",
+  "front": {
+   "broadway": "Shop floor under a very large square board for a watch maker: dark field with a running light display, a digital clock and a picture of a watch, white frame. It hides the upper floors on this side.",
+   "west46th": "Pale limestone with tall round-arched windows, marble figures of four actresses in niches.",
+   "corner": "Blue neon letters of a shoe shop, a striped awning.",
+   "roof": "Great steel sign: script letters, a tilted bottle and a glass filling with gold light, block letters PINK CHAMPAGNE below."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Shoe shop with blue neon name",
+    "year": "1974 photo"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/7212/photos/313862",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 313862",
+    "date": "1974 (site caption); a record of February 1974 is advertised",
+    "shows": "Seventh Avenue and Broadway, east side, from W 45th to beyond W 48th, from above, in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00999/0001.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-999-1",
+    "date": "1980s",
+    "shows": "Later board, side front clear",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmark report LP-2023",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2023.pdf",
+    "page": "1999"
+   },
+   {
+    "what": "City footprint and building records (height, outline)",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "building footprints"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "The champagne sign may stand on the roof behind or on the next building; the photo is from above and does not settle it."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-999-3",
+   "today": "1-999-3"
+  },
+  "gameId": null,
+  "address": "1556-1560 Broadway",
+  "name": "Embassy movie house and office tower",
+  "built": "1925",
+  "demolished": null,
+  "heightM": 57.3,
+  "storeys": "17 (city tax record)",
+  "footprint": "x -595 to -533, z -1914 to -1883",
+  "use": "Offices, small movie house",
+  "front": {
+   "broadway": "Slim entrance arm between its neighbors: a low dark front with the movie house, a small marquee with the name EMBASSY over a white letter board, tall narrow painted boards above.",
+   "tower": "Behind it a tall gray-tan block with rough corner stones up both edges and rows of single windows."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Movie house, 1974 photo: a kung fu double bill",
+    "year": "1974 photo"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/7212/photos/313862",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 313862",
+    "date": "1974 (site caption); a record of February 1974 is advertised",
+    "shows": "Seventh Avenue and Broadway, east side, from W 45th to beyond W 48th, from above, in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/6635/photos/503963",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 503963",
+    "date": "about 1969",
+    "shows": "The dark low front beside the Palace with other signs",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00999/0003.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-999-3",
+    "date": "1980s",
+    "shows": "Whole tower",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures: Embassy 1",
+    "link": "https://cinematreasures.org/theaters/7212",
+    "page": "web"
+   },
+   {
+    "what": "City footprint and building records (height, outline)",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "building footprints"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-999-61, 65 and others",
+   "today": "1-999-7501"
+  },
+  "gameId": null,
+  "address": "1564-1566 Broadway",
+  "name": "Palace Theatre",
+  "built": "1913 (Kirchhoff & Rose)",
+  "demolished": "front rebuilt about 1989, auditorium kept",
+  "heightM": "not known",
+  "storeys": "11 (landmark report)",
+  "footprint": "within x -595 to -532, z -1945 to -1914",
+  "use": "Theater, offices",
+  "front": {
+   "broadway": "Narrow pale office front of eleven floors, light piers with grouped windows and a cornice; the lower half hidden by tall upright boards, gray-green and yellow in 1974.",
+   "marquee": "White letter boards over the entrance, a yellow panel beside them."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Musical \"Lorelei\"",
+    "year": "January 27 to November 3, 1974, so all summer"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/7212/photos/313862",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 313862",
+    "date": "1974 (site caption); a record of February 1974 is advertised",
+    "shows": "Seventh Avenue and Broadway, east side, from W 45th to beyond W 48th, from above, in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/6635/photos/503963",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 503963",
+    "date": "about 1969",
+    "shows": "Entrance arch, boards above the marquee",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmark report LP-1367 (interior)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1367.pdf",
+    "page": "1987"
+   },
+   {
+    "what": "Playbill, Lorelei, Palace Theatre",
+    "link": "https://playbill.com/production/lorelei-palace-theatre-vault-0000009170",
+    "page": "web"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-999-corner, old lot not known",
+   "today": "1-999-7501"
+  },
+  "gameId": null,
+  "address": "1568-1578 Broadway, southeast corner of W 47th",
+  "name": "Savings bank",
+  "built": "not known",
+  "demolished": "about 1987",
+  "heightM": "not known",
+  "storeys": "2 or 3 (from the photos)",
+  "footprint": null,
+  "use": "Bank",
+  "front": {
+   "corner": "Low corner house with a bank. About 1969 white letters on a pale band; in the 1980s a dark blue-gray box with the name in white on both sides."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Savings bank",
+    "year": "about 1969 and 1980s photos"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/6635/photos/503963",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 503963",
+    "date": "about 1969",
+    "shows": "Its edge at the left",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01018/0065.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1018-65",
+    "date": "1980s",
+    "shows": "Behind the ticket booth, 1980s",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Which of the two fronts stood in 1974; the 1974 view shows only the crowd in front of it."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ }
+]

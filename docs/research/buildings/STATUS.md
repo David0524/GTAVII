@@ -6,12 +6,16 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 
 | Block | Part done | Records | A | B | C | D | E | Wrong or missing | Fixed |
 |---|---|---|---|---|---|---|---|---|---|
+| [1000](1000.md) | East side of Seventh Avenue, W 47th to W 48th: avenue fronts | 4 | 1 | 0 | 3 | 0 | 0 | 0 | 0 |
 | [1012](1012.md) | Seventh to Eighth Avenue, W 40th to W 41st: whole block | 17 | 0 | 0 | 16 | 1 | 0 | 7 | 0 |
 | [1013](1013.md) | 42nd Street, south side, Seventh to Eighth Avenue: 42nd Street and the avenues | 17 | 12 | 3 | 2 | 0 | 0 | 14 | 0 |
 | [1014](1014.md) | 42nd Street, north side, Seventh to Eighth Avenue, to W 43rd: whole block | 31 | 10 | 5 | 15 | 0 | 1 | 18 | 0 |
 | [1015](1015.md) | Broadway to Eighth Avenue, W 43rd to W 44th: whole block | 10 | 0 | 1 | 4 | 3 | 2 | 0 | 0 |
 | [1016](1016.md) | Broadway to Eighth Avenue, W 44th to W 45th: whole block | 9 | 0 | 1 | 7 | 1 | 0 | 0 | 0 |
 | [1017](1017.md) | Broadway to Eighth Avenue, W 45th to W 46th: whole block | 23 | 2 | 0 | 20 | 1 | 0 | 15 | 0 |
+| [1018](1018.md) | West side of Broadway, W 46th to W 47th, and Duffy Square: avenue fronts | 7 | 6 | 1 | 0 | 0 | 0 | 0 | 0 |
+| [1019](1019.md) | West side of Broadway and the island, W 47th to W 48th: avenue fronts | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |
+| [1020](1020.md) | 1600 Broadway, W 48th to W 49th: the house that closes the view | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [1032](1032.md) | Port Authority Bus Terminal, and W 41st to W 42nd, Eighth to Ninth: terminal, 42nd Street, Ninth Avenue | 11 | 2 | 0 | 8 | 0 | 1 | 5 | 0 |
 | [1033](1033.md) | Eighth to Ninth Avenue, W 42nd to W 43rd: whole block | 27 | 1 | 1 | 23 | 2 | 0 | 13 | 0 |
 | [1034](1034.md) | Eighth to Ninth Avenue, W 43rd to W 44th: whole block | 33 | 0 | 0 | 27 | 4 | 2 | 7 | 0 |
@@ -100,7 +104,8 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [815](815.md) | Sixth to Seventh Avenue, W 39th to W 40th: whole block | 9 | 1 | 3 | 4 | 0 | 1 | 7 | 0 |
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
-| **All** | | **2130** | 46 | 264 | 1716 | 70 | 34 | 726 | 0 |
+| [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
+| **All** | | **2149** | 59 | 267 | 1719 | 70 | 34 | 726 | 0 |
 
 ## Checked by the lead
 

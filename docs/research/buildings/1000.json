@@ -1,0 +1,269 @@
+[
+ {
+  "lot": {
+   "1974": "1-1000-1",
+   "today": "1-1000-1"
+  },
+  "gameId": null,
+  "address": "701-709 Seventh Avenue, northeast corner of W 47th",
+  "name": "DeMille Theatre (Columbia, Mayfair) with offices above",
+  "built": "1909-10 (William McElfatrick)",
+  "demolished": "offices inside the hotel tower of today",
+  "heightM": "37.8",
+  "storeys": "10 (counted roughly in the 1980s photo)",
+  "footprint": "x -596 to -546, z -1993 to -1961",
+  "use": "Movie house, offices, billboards",
+  "front": {
+   "southwest corner": "Pale stone block of about ten floors under a deep bracketed cornice. The corner is covered from the second to about the eighth floor by one of the largest painted boards on the square, on both streets; only the two top floors show above it.",
+   "west47th": "Plain pale wall with windows in pairs, low blank part behind.",
+   "marquee": "White letter boards on Seventh Avenue; yellow sign band over small shops."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Large movie house DeMille",
+    "year": "open until September 1974, then closed after a fire (a reader's note on Cinema Treasures)"
+   }
+  ],
+  "changes": "In October 1973 the wall toward W 47th carried a mayor's election banner: gone by 1974.",
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/7212/photos/313862",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 313862",
+    "date": "1974 (site caption); a record of February 1974 is advertised",
+    "shows": "Seventh Avenue and Broadway, east side, from W 45th to beyond W 48th, from above, in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17159/photos/284716",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 284716",
+    "date": "October 1973",
+    "shows": "W 48th and Seventh, looking south-west: both houses on the island in color, the ticket booth, 701 Seventh Avenue behind",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01000/0001.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1000-1",
+    "date": "1980s",
+    "shows": "Whole corner with a later board",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures: DeMille, listed as Embassy 1,2,3",
+    "link": "https://cinematreasures.org/theaters/501",
+    "page": "web"
+   },
+   {
+    "what": "City footprint and building records (height, outline)",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "building footprints"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "The film of summer 1974 was not found."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1000-64",
+   "today": "1-1000-64"
+  },
+  "gameId": null,
+  "address": "711-715 Seventh Avenue",
+  "name": "Old houses with a twin movie house",
+  "built": "1925 (city tax record, not checked)",
+  "demolished": "2023 (filing: 4 stories, 52 ft)",
+  "heightM": 15.2,
+  "storeys": "4 and 5",
+  "footprint": "x -594 to -558, z -2023 to -1993 (the lot runs behind its neighbors)",
+  "use": "Movie house in the basement, small shops",
+  "front": {
+   "all": "Three old narrow fronts, gray-brown: single windows with plain lintels, one with a green cornice, a taller one at the south. Shops below; a black and white double marquee \"Cine 1, Cine 2\" in the 1978 photo."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Spanish-language twin movie house",
+    "year": "1970s; first year not found"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/8365/photos/191239",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 191239",
+    "date": "1978 (site caption)",
+    "shows": "711 to 719 Seventh Avenue, shop floor and marquees in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01000/0064.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1000-64",
+    "date": "1980s",
+    "shows": "Upper floors",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures: Cine 1 & 2, listed as LOL Comedy Lounge",
+    "link": "https://cinematreasures.org/theaters/8365",
+    "page": "web"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether Cine 1 & 2 was already open in summer 1974."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1000-62",
+   "today": "1-1000-62"
+  },
+  "gameId": null,
+  "address": "717 Seventh Avenue",
+  "name": "Doll Theater",
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.0,
+  "storeys": "4",
+  "footprint": "x -594 to -571, z -2016 to -2008",
+  "use": "Adult theater, beauty shop upstairs",
+  "front": {
+   "all": "White terra-cotta frame of one wide bay with a small cornice, large grouped windows on three floors, sign boards of a beauty shop between them.",
+   "marquee": "In 1978 a wide marquee with red neon DOLL and white letter boards, yellow upright letters at the side."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Adult movie house with live acts",
+    "year": "1970s; a film clip of about 1974 to 1976 shows the marquee, by a reader's note"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/8365/photos/191239",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 191239",
+    "date": "1978 (site caption)",
+    "shows": "Marquee in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17318/photos/193646",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 193646",
+    "date": "1979",
+    "shows": "From W 48th",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01000/0062.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1000-62",
+    "date": "1980s",
+    "shows": "Whole front",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures: Doll Theater",
+    "link": "https://cinematreasures.org/theaters/17318",
+    "page": "web"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Opening year of the Doll not found."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1000-61",
+   "today": "1-1000-61"
+  },
+  "gameId": null,
+  "address": "719 Seventh Avenue, southeast corner of W 48th",
+  "name": "Corner house with a juice stand and a dance hall",
+  "built": "1927",
+  "demolished": "2015 (filing: 3 stories, 33 ft)",
+  "heightM": 10.1,
+  "storeys": "3",
+  "footprint": "x -594 to -571, z -2024 to -2016",
+  "use": "Juice stand, dance hall upstairs",
+  "front": {
+   "all": "White terra-cotta corner house of three floors, wide windows between broad piers, a stepped parapet with small blocks; open counters below.",
+   "signs": "In 1978 and 1979 orange juice stand signs in red on yellow with bulbs, and a ballroom dancing sign in the second-floor windows. A steel frame for a board on the roof."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/17318/photos/193646",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 193646",
+    "date": "1979",
+    "shows": "Corner from W 48th",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/8365/photos/191239",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 191239",
+    "date": "1978 (site caption)",
+    "shows": "Counters in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01000/0061.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1000-61",
+    "date": "1980s",
+    "shows": "Whole corner",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "City footprint and building records (height, outline)",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "building footprints"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The juice stand and the dance hall are seen in 1978 and 1979 only."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

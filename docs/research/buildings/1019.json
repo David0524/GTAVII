@@ -1,0 +1,247 @@
+[
+ {
+  "lot": {
+   "1974": "1-1019-29",
+   "today": "1-1019-7501"
+  },
+  "gameId": null,
+  "address": "1572-1576 Broadway, south end of the island, W 47th between Broadway and Seventh",
+  "name": "Furniture showroom under the great white board",
+  "built": "not checked",
+  "demolished": "1990 (filing: 2 stories, 30 ft)",
+  "heightM": "about 9 to 12 without the boards (30 ft in the filing)",
+  "storeys": "3 seen",
+  "footprint": "x -653 to -625, z about -1990 to -1963 (southern part of the later tower)",
+  "use": "Showroom, offices, small shops",
+  "front": {
+   "long sides": "Three floors in very dark brown: shops, then two rows of wide windows in pairs between slim pilasters, small dark cornices between the floors and at the top; offices with lettered cards in the windows.",
+   "south end": "The narrow end toward Duffy Square is one white board over the full width and height above the shop, blue script and pictures of sofa beds. A tall white upright sign with the name in black letters at the corner.",
+   "roof": "On the long sides blue, red and yellow boards (1973: a driving school and an automobile club). "
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Sofa bed showroom with red neon band",
+    "year": "1972 and October 1973 photos"
+   },
+   {
+    "what": "Two or three small shops with white sign boxes",
+    "year": "October 1973 photo"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/17159/photos/284716",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 284716",
+    "date": "October 1973",
+    "shows": "W 48th and Seventh, looking south-west: both houses on the island in color, the ticket booth, 701 Seventh Avenue behind",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: Times Square, 1972",
+    "date": "1972",
+    "shows": "Looking north from W 45th: the island house with its white furniture board, the soft drink sign with a thermometer above, the two avenues",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: Times Square, 1973-74",
+    "date": "winter 1973 to 1974",
+    "shows": "Looking north from W 45th: both sides of Broadway, the stacked signs on 1600 Broadway",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/505652",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 505652",
+    "date": "1978 (site caption)",
+    "shows": "West side of Broadway toward W 48th in shade; the island signs",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01019/0029.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1019-29",
+    "date": "1980s",
+    "shows": "Later boards, same dark front",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "City demolition filing 1990",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "DOB jobs"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1019-36",
+   "today": "1-1019-7501"
+  },
+  "gameId": null,
+  "address": "1578-1590 Broadway / 200 West 48th Street",
+  "name": "Former Latin Quarter; Cine Lido",
+  "built": "before 1920; name Palais Royal at first",
+  "demolished": "1989 to 1990 (filing: 2 stories, 20 ft)",
+  "heightM": "not known; two very tall floors",
+  "storeys": "2, the upper one very tall",
+  "footprint": "x -653 to -625, z -2023 to about -1990",
+  "use": "Movie house upstairs, shops below",
+  "front": {
+   "long sides": "White and pale gray painted front: a row of tall round arches in shallow relief, each with a blind round-headed window, panels of basket-weave brick and narrow windows between them; thin molding with small teeth at the top.",
+   "sign": "On the Seventh Avenue side a big box on the wall, gold frame, cream top with red and blue script \"cine Lido\", white letter board below.",
+   "shops, W 48th toward the south": "a pale green sign, a pink shoe shop sign with black script, a camera and radio shop with yellow, black and red boxes, a dark red PLAYLAND sign in chasing bulbs, and a green and red neon sign for a dance hall upstairs."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Movie house for soft adult films, entrance on W 48th, 575 seats",
+    "year": "1969 to May 1978"
+   },
+   {
+    "what": "Shoe shop, camera and radio shop, amusement arcade, dance hall",
+    "year": "October 1973 photo"
+   }
+  ],
+  "changes": "The dark paint in the 1980s photo is later than October 1973.",
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/17159/photos/284716",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 284716",
+    "date": "October 1973",
+    "shows": "W 48th and Seventh, looking south-west: both houses on the island in color, the ticket booth, 701 Seventh Avenue behind",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/505652",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 505652",
+    "date": "1978 (site caption)",
+    "shows": "West side of Broadway toward W 48th in shade; the island signs",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: Broadway at West 48th St., Midtown Manhattan, 1978",
+    "date": "1978",
+    "shows": "The north end at W 48th with the dance hall sign",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01019/0036.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1019-36",
+    "date": "1980s",
+    "shows": "Painted dark by then, shops changed",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures: Cine Lido",
+    "link": "https://cinematreasures.org/theaters/17159",
+    "page": "web"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1019-west side of Broadway, old lots not known",
+   "today": "1-1019-7502"
+  },
+  "gameId": null,
+  "address": "1579-1589 Broadway, W 47th to W 48th",
+  "name": "Strand Theatre building (RKO Warner Twin)",
+  "built": "1914 (Thomas W. Lamb)",
+  "demolished": "about 1987",
+  "heightM": "not known",
+  "storeys": "about 4 on the corner, 5 at the W 48th end (from the photos)",
+  "footprint": "front line about x -672, z -2023 to -1963 (site of 1585 Broadway)",
+  "use": "Two movie houses, shops, offices",
+  "front": {
+   "broadway, southern part": "Gray, sooted stone front of about four floors: tall flat pilasters over the upper floors with rows of small windows between them, a heavy projecting cornice. At the corner of W 47th a tall white board from the second floor to above the roof; dark shop floor.",
+   "broadway, northern part": "A narrower house of about five floors with grouped windows, then an ornate lower one; on the roof a large red and white restaurant board.",
+   "marquee": "Theater entrance in the middle of the block with a wide marquee."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Two movie houses, one above the other, since June 1971; a third small adult house on W 47th",
+    "year": "Cinema Treasures"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/472449",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 472449",
+    "date": "about January 1972 (fourth week of a film of December 1971)",
+    "shows": "1565 to 1569 Broadway to the corner of W 47th, whole fronts",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: Times Square, 1973-74",
+    "date": "winter 1973 to 1974",
+    "shows": "Looking north from W 45th: both sides of Broadway, the stacked signs on 1600 Broadway",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/423013",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 423013",
+    "date": "1979 or 1980 (film on the marquee)",
+    "shows": "West side of Broadway from 1565 to beyond W 48th",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/505652",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 505652",
+    "date": "1978 (site caption)",
+    "shows": "West side of Broadway toward W 48th in shade; the island signs",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures: RKO Warner Twin",
+    "link": "https://cinematreasures.org/theaters/2975",
+    "page": "web"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Names on the marquee in 1974: Cinema Treasures gives RKO Warner Twin from June 3, 1971 and Penthouse for the upper house; advertisements of the time also say Cinerama.",
+   "No sharp picture of this side from 1973 to 1975 was found; the winter 1973 to 1974 view shows it small.",
+   "Board on the roof: 1978 and 1979 photos only."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ }
+]

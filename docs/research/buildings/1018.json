@@ -1,0 +1,525 @@
+[
+ {
+  "lot": {
+   "1974": "1-1018-26",
+   "today": "1-1018-26"
+  },
+  "gameId": null,
+  "address": "1551-1553 Broadway, northwest corner of W 46th",
+  "name": "Restaurant with a burlesque house upstairs",
+  "built": "not checked",
+  "demolished": "2006 (filing: 4 stories, 40 ft)",
+  "heightM": "about 12 (40 ft in the demolition filing)",
+  "storeys": "3 as seen, behind signs; 4 in the demolition filing",
+  "footprint": "x -681 to -650, z -1897 to -1882 (site of the later house)",
+  "use": "Restaurant, burlesque upstairs",
+  "front": {
+   "corner": "Low white-painted house, almost all of it covered by signs on both streets.",
+   "from the sidewalk up": "Restaurant with show windows under a pale ribbed band; a dark green sign band with orange-red neon letters running round the corner; a row of square second-floor windows filled with pictures and yellow cards; a narrow lettered strip; above it a huge yellow board edged with bulbs, dark red block letters and a painted dancer at each end.",
+   "roof": "Steel frame with a large board (a wool sign in 1973, a stage show in 1975).",
+   "marquee": "At the north end a small marquee with a bulb border and changing names, a tall narrow yellow board above it.",
+   "sidewalk": "A news stand with a white roof sign at the curb."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Restaurant and cocktail bar of a national chain",
+    "year": "1973 and 1975 photos"
+   },
+   {
+    "what": "Burlesque house, second floor, entrance on Broadway",
+    "year": "1973 and 1975 photos"
+   },
+   {
+    "what": "Second small theater upstairs, entrance on W 46th; its male revue opened in 1975 by one source",
+    "year": "mid 1970s"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/9809/photos/479309",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 479309",
+    "date": "1973 (site caption)",
+    "shows": "Corner of W 46th, sign colors",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/9809/photos/288982",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 288982",
+    "date": "1975 (site caption); a film opening in January is advertised",
+    "shows": "1551 to 1557 Broadway, whole fronts",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/9809/photos/138061",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 138061",
+    "date": "mid 1970s (site caption)",
+    "shows": "1551 and 1555 Broadway in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/9809/photos/362971",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 362971",
+    "date": "\"1971\" in the caption; the car looks like a 1972 or later model",
+    "shows": "1551 to 1561 Broadway in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01018/0026.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1018-26",
+    "date": "1980s",
+    "shows": "Later signs",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures: Gaiety Burlesk, 201 W 46th",
+    "link": "https://cinematreasures.org/theaters/9809",
+    "page": "web"
+   },
+   {
+    "what": "City demolition filing 2006",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "DOB jobs"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "The male revue has its cards in the windows in the mid 1970s photo; sources give 1975 or \"at least the mid 1970s\". Leave it out for summer 1974."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1018-27",
+   "today": "1-1018-27"
+  },
+  "gameId": null,
+  "address": "1555 Broadway",
+  "name": "Sale shop",
+  "built": "not checked",
+  "demolished": "2006",
+  "heightM": 15.2,
+  "storeys": "not countable: two floors or more behind boards",
+  "footprint": "x -681 to -654, z -1904 to -1897",
+  "use": "Shop",
+  "front": {
+   "all": "Narrow front covered from the shop to the roof: open shop full of goods below, over it a white board PUBLIC SALE with a red disk, over that a tall painted board with lamps (blank in the early 1970s photo, a film in 1975)."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Auction-style sale shop: rugs, gifts",
+    "year": "about 1972, 1975 and mid 1970s photos"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/9809/photos/288982",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 288982",
+    "date": "1975 (site caption); a film opening in January is advertised",
+    "shows": "1551 to 1557 Broadway, whole fronts",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/9809/photos/138061",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 138061",
+    "date": "mid 1970s (site caption)",
+    "shows": "1551 and 1555 Broadway in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/9809/photos/362971",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 362971",
+    "date": "\"1971\" in the caption; the car looks like a 1972 or later model",
+    "shows": "1551 to 1561 Broadway in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01018/0027.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1018-27",
+    "date": "1980s",
+    "shows": "Later signs",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "City footprint and building records (height, outline)",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "building footprints"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1018-28",
+   "today": "1-1018-28"
+  },
+  "gameId": null,
+  "address": "1557-1561 Broadway",
+  "name": "The first Automat in New York",
+  "built": "1912 (Stuckert & Sloane)",
+  "demolished": null,
+  "heightM": 13.9,
+  "storeys": "2 tall floors; 3 by the first plan",
+  "footprint": "x -681 to -656, z -1924 to -1904",
+  "use": "Cafeteria",
+  "front": {
+   "as in the early 1970s photo": "Smooth pale terra-cotta. At the left a narrow bay with a tall round arch and an ornate keystone, three times as high as a door; then one very wide opening of plate glass in thin metal bars over both floors, orange-red letters across the middle, curtains behind.",
+   "as in January 1975": "The whole front hidden behind dark horizontal ribbed siding, glass only low down in the middle of each part.",
+   "roof": "Old steel sign frame, empty in 1975."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Automat cafeteria, with a liquor license since 1968",
+    "year": "until about 1976, then a hamburger restaurant"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/9809/photos/362971",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 362971",
+    "date": "\"1971\" in the caption; the car looks like a 1972 or later model",
+    "shows": "1551 to 1561 Broadway in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/9809/photos/288982",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 288982",
+    "date": "1975 (site caption); a film opening in January is advertised",
+    "shows": "1551 to 1557 Broadway, whole fronts",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01018/0028.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1018-28",
+    "date": "1980s",
+    "shows": "Later: hamburger restaurant, red siding",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Daytonian in Manhattan, \"Disfigured\"",
+    "link": "https://daytoninmanhattan.blogspot.com/2020/10/disfigured-1912-horn-hardart-building.html",
+    "page": "web"
+   },
+   {
+    "what": "City footprint and building records (height, outline)",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "building footprints"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Which of the two fronts stood in summer 1974: the open pale one or the dark siding. The siding came between about 1972 and January 1975. I would take the pale front, but that is a choice, not a find."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1018-139",
+   "today": "1-1018-139"
+  },
+  "gameId": null,
+  "address": "1565 Broadway",
+  "name": "Playland",
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.6,
+  "storeys": "4 (city tax record; hidden by signs)",
+  "footprint": "x -681 to -661, z -1930 to -1924",
+  "use": "Penny arcade and souvenir shop",
+  "front": {
+   "all": "Narrow front. Shop windows crammed with souvenirs and shirts, door in the middle; above it one red-brown board with the word PLAYLAND three times in outlined block letters with bulbs; above that a big slanting billboard."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Amusement arcade, souvenirs, gifts",
+    "year": "about January 1972 and 1979 photos"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/472449",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 472449",
+    "date": "about January 1972 (fourth week of a film of December 1971)",
+    "shows": "1565 to 1569 Broadway to the corner of W 47th, whole fronts",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/423013",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 423013",
+    "date": "1979 or 1980 (film on the marquee)",
+    "shows": "West side of Broadway from 1565 to beyond W 48th",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01018/0139.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1018-139",
+    "date": "1980s",
+    "shows": "Later signs",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "City footprint and building records (height, outline)",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "building footprints"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1018-39",
+   "today": "1-1018-7501"
+  },
+  "gameId": null,
+  "address": "1567-1569 Broadway, southwest corner of W 47th",
+  "name": "Forum 47th Street movie house (Central Theatre)",
+  "built": "1918 (Herbert J. Krapp)",
+  "demolished": "1998 (filing: 5 stories, 70 ft)",
+  "heightM": "about 21 (70 ft in the demolition filing)",
+  "storeys": "2 seen on Broadway under billboards; 5 in the filing",
+  "footprint": "x -709 to -663, z -1943 to -1913 (site)",
+  "use": "Movie house, shoe shop",
+  "front": {
+   "broadway": "At the left a wide white wedge-shaped marquee with two name boxes FORUM on top, under it a dark doorway with posters. At the right a corner shoe shop: dark band with pale letters over tall glass, a second larger band in the same letters above the windows of the second floor.",
+   "above": "A row of very large painted boards on steel frames, the full width, running round the corner."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Movie house, first-run films",
+    "year": "name Forum 47th Street from about 1969 to 1980"
+   },
+   {
+    "what": "Shoe shop, two floors, on the corner",
+    "year": "about January 1972 and 1978 photos"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/472449",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 472449",
+    "date": "about January 1972 (fourth week of a film of December 1971)",
+    "shows": "1565 to 1569 Broadway to the corner of W 47th, whole fronts",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/423013",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 423013",
+    "date": "1979 or 1980 (film on the marquee)",
+    "shows": "West side of Broadway from 1565 to beyond W 48th",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/505652",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 505652",
+    "date": "1978 (site caption)",
+    "shows": "West side of Broadway toward W 48th in shade; the island signs",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01018/0039.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1018-39",
+    "date": "1980s",
+    "shows": "The corner with later boards",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures: Movieland",
+    "link": "https://cinematreasures.org/theaters/2925",
+    "page": "web"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "The film of summer 1974 was not found."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1018-65",
+   "today": "1-1018-65"
+  },
+  "gameId": null,
+  "address": "Duffy Square: ticket booth and two statues, W 46th to W 47th",
+  "name": null,
+  "built": "booth June 25, 1973",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "1",
+  "footprint": null,
+  "use": "Half-price theater tickets",
+  "front": {
+   "booth": "A city parks trailer with four ticket windows, inside a light frame of pipes hung with long strips of cloth: in October 1973 white with black letters \"tkts\" repeated end to end. The red cloth of later pictures is not shown before 1978.",
+   "statues": "Father Duffy with a tall stone cross at the north, George M. Cohan at the south, on high stone bases.",
+   "square": "Railing, planters with small trees, a flagpole."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/17159/photos/284716",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 284716",
+    "date": "October 1973",
+    "shows": "W 48th and Seventh, looking south-west: both houses on the island in color, the ticket booth, 701 Seventh Avenue behind",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/7212/photos/313862",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 313862",
+    "date": "1974 (site caption); a record of February 1974 is advertised",
+    "shows": "Seventh Avenue and Broadway, east side, from W 45th to beyond W 48th, from above, in color",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: Times Square, 1972",
+    "date": "1972",
+    "shows": "Looking north from W 45th: the island house with its white furniture board, the soft drink sign with a thermometer above, the two avenues",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/505652",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 505652",
+    "date": "1978 (site caption)",
+    "shows": "West side of Broadway toward W 48th in shade; the island signs",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Playbill, A TKTS Celebration",
+    "link": "https://playbill.com/article/a-tkts-celebration-com-114285",
+    "page": "web"
+   },
+   {
+    "what": "TDF, oral history of the first booth",
+    "link": "https://tdf.org/on-stage/tdf-stages/celebrate-50-years-of-tkts-in-times-square-with-an-oral-history-of-the-first-booth",
+    "page": "web"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Read from search extracts of the two articles, not from the pages themselves. The 1974 photo shows the end of the sign at its edge, black on white."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1018-20",
+   "today": "1-1018-20"
+  },
+  "gameId": null,
+  "address": "203-217 West 46th Street",
+  "name": "Lunt-Fontanne Theatre (Globe)",
+  "built": "1909-10 (Carrere & Hastings)",
+  "demolished": null,
+  "heightM": 26.2,
+  "storeys": "3 tall floors",
+  "footprint": "x -723 to -681, z -1913 to -1883",
+  "use": "Theater",
+  "front": {
+   "west46th": "Limestone front with tall windows between columns under a deep cornice; seen from Broadway only at a slant, over the low corner house. Its blank white-painted side wall stands behind the corner house."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/9809/photos/288982",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 288982",
+    "date": "1975 (site caption); a film opening in January is advertised",
+    "shows": "1551 to 1557 Broadway, whole fronts",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01018/0020.jpg",
+    "archive": "New York City Department of Finance tax photographs, 1980s",
+    "callNumber": "1-1018-20",
+    "date": "1980s",
+    "shows": "Front in shade",
+    "rights": "city record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "City footprint and building records (height, outline)",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "building footprints"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "What played in summer 1974 was not looked up."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ }
+]

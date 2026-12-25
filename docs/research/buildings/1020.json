@@ -1,0 +1,92 @@
+[
+ {
+  "lot": {
+   "1974": "1-1020-29",
+   "today": "1-1020-7502"
+  },
+  "gameId": null,
+  "address": "1600 Broadway, W 48th to W 49th, between Broadway and Seventh",
+  "name": "Studebaker Building, with the great stacked signs",
+  "built": "1902",
+  "demolished": "2005 (filing: 10 stories, 105 ft)",
+  "heightM": "32 (105 ft in the filing)",
+  "storeys": "10",
+  "footprint": "x -662 to -626, z -2076 to -2044",
+  "use": "Offices, small shops, adult movie house",
+  "front": {
+   "all": "Ten floors of dark red-brown brick with wide grouped windows, round arches in the upper part, a heavy dark cornice.",
+   "south end, the view up Times Square": "Three signs one above the other cover the narrow end: low down red with white script and a thermometer or clock (soft drink); above it, over the roof, blue with white and orange neon script (whisky); around that one a black frame with white capitals at top and both sides (radio maker). The white board of the island house stands in front of the lowest part.",
+   "east side": "A tall upright sign with a clothing name in neon toward Seventh Avenue."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Small adult movie house at 724 Seventh Avenue",
+    "year": "open from August 1970 into the 1980s"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: Times Square, 1973-74",
+    "date": "winter 1973 to 1974",
+    "shows": "Looking north from W 45th: both sides of Broadway, the stacked signs on 1600 Broadway",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: Times Square, 1972",
+    "date": "1972",
+    "shows": "Looking north from W 45th: the island house with its white furniture board, the soft drink sign with a thermometer above, the two avenues",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: Times Square, 1976",
+    "date": "1976",
+    "shows": "Looking north: the stacked signs",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17159/photos/284716",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 284716",
+    "date": "October 1973",
+    "shows": "W 48th and Seventh, looking south-west: both houses on the island in color, the ticket booth, 701 Seventh Avenue behind",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2925/photos/294977",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 294977",
+    "date": "March 1970",
+    "shows": "Red sign and the brown brick side in color",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "City demolition filing 2005",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "DOB jobs"
+   },
+   {
+    "what": "Cinema Treasures: Avon 7",
+    "link": "https://cinematreasures.org/theaters/17845",
+    "page": "web"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "It stands one block north of the area asked for, but closes the view, so it is recorded."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
+  "grade": null,
+  "visibility": null
+ }
+]
