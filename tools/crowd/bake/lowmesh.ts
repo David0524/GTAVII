@@ -22,13 +22,13 @@ export function collect(root: THREE.Object3D, hipY: number, eye: THREE.Vector3, 
     const m = o as THREE.SkinnedMesh; if (!m.isMesh || !m.visible) return;
     const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, m1 = g.attributes.m1, card = g.attributes.hkind, kinds = m1 && !g.attributes.tangent ? m1 : null, base = P.length / 3;
     const merged = !!g.attributes.tangent && !!m1 && m.name !== 'hair'; // head + hair in one draw: the face part is marked (7, 5) in m1
-    if (m.name === 'hair') return; // brows, lashes: they are in the picture
+    if (m.name === 'hair' || /^hair(Beard|Shadow)/.test(m.name)) return; // brows, lashes, beards: they are in the picture
     const bones = m.isSkinnedMesh ? m.skeleton.bones.map((b) => jIndex.get(b.name) ?? -1) : null;
     for (let k = 0; k < p.count; k++) {
       v.fromBufferAttribute(p, k); if (m.isSkinnedMesh) m.applyBoneTransform(k, v); v.applyMatrix4(m.matrixWorld).applyMatrix4(inv); P.push(v.x, v.y, v.z);
       N.push(n.getX(k), n.getY(k), n.getZ(k)); C.push(held && m === held.mesh ? held.ranges.findIndex((r) => k >= r.v0 && k < r.v1) + 1 : 0);
       const lash = !!card && card.getX(k) > 0.5 && Math.abs(v.y - eye.y) < 0.022 && v.z > eye.z - 0.02; LASH.push(lash ? 1 : 0);
-      const isHair = (!!card && card.getX(k) > 0.5 && !lash) || m.name === 'hairMH' || (merged && !(Math.abs(m1.getX(k) - 7) < 0.1 && Math.abs(m1.getY(k) - 5) < 0.1)); H.push(isHair ? 1 : 0);
+      const isHair = (!!card && card.getX(k) > 0.5 && !lash) || /^hair(MH|Groom)/.test(m.name) || (merged && !(Math.abs(m1.getX(k) - 7) < 0.1 && Math.abs(m1.getY(k) - 5) < 0.1)); H.push(isHair ? 1 : 0);
       let hw = 0, loose = 0; const js: number[] = [], ws: number[] = [];
       for (let c = 0; c < 4; c++) { let j = PELVIS, w = c === 0 ? 1 : 0; if (bones && si && sw) { j = bones[(si as any).getComponent(k, c)] ?? -1; w = (sw as any).getComponent(k, c); if (j < 0) { j = PELVIS; loose += w; } } if (HEAD.has(JOINTS[j].name)) hw += w; js.push(j); ws.push(w); }
       // skirts hang on spring bones the crowd has no copy of: pelvis at the waist, the nearer thigh taking over toward the hem

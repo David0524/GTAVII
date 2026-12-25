@@ -11,12 +11,14 @@ import { createCharacterFactory } from '../../../src/characters/index';
 import { generateAppearance } from '../../../src/characters/body/appearance';
 import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
 import { NPC_MH_HAIR, loadMhHair, mhHairFor } from '../../../src/characters/build/hairMap';
+import { loadHairAtlas } from '../../../src/characters/hair/material';
 import { kitFor } from '../../../src/characters/wardrobe/kits';
 import { tintFor } from '../../../src/characters/heads/rocketbox';
 
 const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: true, forceWebGL: true });
 await renderer.init(); renderer.toneMapping = THREE.NoToneMapping;
 const factory = await createCharacterFactory({ quality: 'high', baseUrl: '/', renderer: renderer as never }) as any;
+await loadHairAtlas('/characters/'); // (a beard photographed before its texture is in is a soft smudge)
 const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10);
 const Q = new URLSearchParams(location.search);
 // the same light from everywhere: the picture is the surface's own colour, and the game lights it once (0x9a9a9a from below darkened it, then the game shaded it again: ?softbake)
@@ -87,7 +89,7 @@ async function atlas(views: View[], root: THREE.Object3D, show: (carry: number) 
   for (const v of views) { show(v.carry ?? 0); const q = await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]]), s = q.getContext('2d')!.getImageData(0, 0, v.rect[2], v.rect[3]); for (let y = 0; y < v.rect[3]; y++) im.data.set(s.data.subarray(y * v.rect[2] * 4, (y + 1) * v.rect[2] * 4), ((v.rect[1] + y) * AW + v.rect[0]) * 4); bleed(im, v.rect); const o = outline(im, v.rect); for (let y = 0; y < v.rect[3]; y++) for (let k = 0; k < v.rect[2]; k++) { const a = ((v.rect[1] + y) * AW + v.rect[0] + k) * 4 + 3; if (!o[y * v.rect[2] + k]) im.data[a] = 255; } }
   show(0);
   // head pictures' alpha is the hair alone (what shows of it), which cuts the hull; everything else draws opaque
-  const undo: (() => void)[] = []; root.traverse((q: any) => { if (!q.isMesh) return; if (q.userData.hh) q.geometry.setAttribute('hh', new THREE.BufferAttribute(q.userData.hh, 1)); /* attached now: an unused attribute is emptied with the hair's arrays at its first draw */ const m = q.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, depthWrite: m.depthWrite, map: m.map }); b.colorNode = q.geometry.attributes.hh ? vec3(attribute('hh', 'float') as any) : vec3(0); b.opacityNode = m.opacityNode; q.material = b; undo.push(() => { q.material = m; b.dispose(); }); });
+  const undo: (() => void)[] = []; root.traverse((q: any) => { if (!q.isMesh) return; if (q.userData.hh) q.geometry.setAttribute('hh', new THREE.BufferAttribute(q.userData.hh, 1)); /* attached now: an unused attribute is emptied with the hair's arrays at its first draw */ const m = q.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, depthWrite: m.depthWrite, map: m.map }); b.colorNode = q.geometry.attributes.hh ? vec3(attribute('hh', 'float') as any) : vec3(0); b.opacityNode = m.opacityNode; { const src = m.userData.src ?? m; b.positionNode = src.positionNode; grown(b, src); } q.material = b; undo.push(() => { q.material = m; b.dispose(); }); });
   for (const v of views) if (v.head) { const q = await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]]), W = v.rect[2], R = v.rect[3], s = q.getContext('2d')!.getImageData(0, 0, W, R).data; const cov = new Float32Array(W * R); for (let k = 0; k < W * R; k++) cov[k] = (s[k * 4] / 255) * (s[k * 4 + 3] / 255);
     // thin curly hair covers half a texel here and half there: the mask is the local maximum, so it reads as one mass
     for (let y = 0; y < R; y++) for (let x = 0; x < W; x++) { let m = 0, t = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const c = cov[Math.min(R - 1, Math.max(0, y + j)) * W + Math.min(W - 1, Math.max(0, x + i))]; m = Math.max(m, c); t += c; } im.data[((v.rect[1] + y) * AW + v.rect[0] + x) * 4 + 3] = Math.min(255, 255 * 1.6 * (m + t / 9) / 2); } }
@@ -108,10 +110,12 @@ async function persp(root: THREE.Object3D, dist: number, yaw: number, H: number)
   const c = new OffscreenCanvas(cw, ch); c.getContext('2d')!.putImageData(o, 0, 0); return c;
 }
 
+/** grown hair (a beard, a groom) covers a texel in part, which its own material leaves to the screen's samples: here it is blended over what is behind it */
+function grown(b: THREE.MeshBasicNodeMaterial, m: any) { if (!m.alphaToCoverage || m.alphaTest || !m.maskNode) return; b.alphaToCoverage = false; b.transparent = true; b.depthWrite = false; (b as any).maskNode = m.maskNode; if (m.opacityNode) b.opacityNode = m.opacityNode.mul(2.2).clamp(0, 1); /* on screen each lock is several samples deep: once over, a full beard came out as stubble */ }
 /** draws the person's own surface colour, unlit: each material's colour and opacity nodes on a basic material. Returns the undo. */
 function unlit(root: THREE.Object3D) {
   const undo: (() => void)[] = [];
-  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, alphaToCoverage: m.alphaToCoverage, depthWrite: m.depthWrite, map: m.map, color: m.color, vertexColors: m.vertexColors, opacity: m.opacity }); b.userData.src = m; b.colorNode = m.colorNode; b.opacityNode = m.opacityNode; b.alphaTestNode = m.alphaTestNode; b.positionNode = m.positionNode; b.fog = false; o.material = b; undo.push(() => { o.material = m; b.dispose(); }); });
+  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, alphaToCoverage: m.alphaToCoverage, depthWrite: m.depthWrite, map: m.map, color: m.color, vertexColors: m.vertexColors, opacity: m.opacity }); b.userData.src = m; b.colorNode = m.colorNode; b.opacityNode = m.opacityNode; b.alphaTestNode = m.alphaTestNode; b.positionNode = m.positionNode; b.fog = false; grown(b, m); o.material = b; undo.push(() => { o.material = m; b.dispose(); }); });
   return () => undo.forEach((f) => f());
 }
 
@@ -119,7 +123,7 @@ function unlit(root: THREE.Object3D) {
  *  pictures' colour (folds are what tells cloth from cardboard past the full-detail ring; the simplified mesh has none). The whole keeps its brightness */
 async function folds(im: ImageData, views: View[], root: THREE.Object3D, amount: number) {
   const undo: (() => void)[] = [];
-  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const cur = o.material, m = cur.userData.src ?? cur, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest }); b.colorNode = ((m.normalNode ?? normalView) as any).normalize().mul(0.5).add(0.5); b.opacityNode = m.opacityNode; b.positionNode = m.positionNode; o.material = b; undo.push(() => { o.material = cur; b.dispose(); }); });
+  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const cur = o.material, m = cur.userData.src ?? cur, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest }); b.colorNode = ((m.normalNode ?? normalView) as any).normalize().mul(0.5).add(0.5); b.opacityNode = m.opacityNode; b.positionNode = m.positionNode; grown(b, m); o.material = b; undo.push(() => { o.material = cur; b.dispose(); }); });
   // the sky: brighter overhead than at the horizon, a little back from the pavement
   const sky = (x: number, y: number, z: number) => { let t = 0; for (const [ly, r, w] of [[1, 0, 1.4], [0.75, 0.66, 1.1], [0.3, 0.95, 0.8], [-0.6, 0.8, 0.22]]) for (let k = 0; k < 6; k++) { const a = k / 3 * Math.PI, d = x * r * Math.sin(a) + y * ly + z * r * Math.cos(a); if (d > 0) t += d * w; } return t; };
   const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), srgb = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
