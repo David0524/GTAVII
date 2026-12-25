@@ -12,9 +12,9 @@ export interface Mass { id: string; /** x0, x1, z0, z1 */ r: [number, number, nu
 type Style = 'hotelBase' | 'hotelWing' | 'hotelTop' | 'annex' | 'curtain' | 'podium' | 'piers';
 
 const STONE: MatKey = 'limestone_smooth', BUFF: MatKey = 'terracotta_buff', BRONZE: MatKey = 'paint';
-const HOTEL_TINT: BuildingSpec['tint'] = { limestone_smooth: [0.8, 0.765, 0.69], limestone: [0.8, 0.77, 0.7] /* cream-yellow limestone, sooted */, terracotta_buff: [0.57, 0.54, 0.485] /* gray-tan brick */, stone: [1.1, 1.15, 1.25] };
+const HOTEL_TINT: BuildingSpec['tint'] = { limestone_smooth: [0.8, 0.765, 0.69], limestone: [0.8, 0.77, 0.7] /* cream-yellow limestone, sooted */, terracotta_buff: [0.57, 0.54, 0.485] /* gray-tan brick */, stone: [1.1, 1.15, 1.25], shopfront: [1.4, 0.64, 0.5] /* bronze, darkened */ };
 /** dark anodized bronze and grey-brown spandrel glass: 6 to 10% reflectance */
-const PENN_TINT: BuildingSpec['tint'] = { paint: [0.085, 0.07, 0.056] as V3, limestone_smooth: [0.62, 0.62, 0.64], shopfront: [0.6, 0.5, 0.45] };
+const PENN_TINT: BuildingSpec['tint'] = { paint: [0.085, 0.07, 0.056] as V3, limestone_smooth: [0.62, 0.62, 0.64], shopfront: [0.75, 0.42, 0.42] };
 
 function floorsFor(style: Style, h: number, ground: boolean): { floors: FloorSpec[]; crown: number } {
   const crown = style === 'hotelWing' || style === 'hotelTop' ? 1.2 : style === 'hotelBase' ? 1.5 : 0.7, out: FloorSpec[] = [];

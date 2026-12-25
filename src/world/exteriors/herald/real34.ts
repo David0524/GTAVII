@@ -44,6 +44,8 @@ export const METAL: V3 = [0.5, 0.49, 0.46];
 export function sides({ x0, x1, z0, z1, street }: NonNullable<Real['box']>): NonNullable<BuildingSpec['lots']> {
   const w: Record<string, [P2, P2]> = { s: [[x0, z1], [x1, z1]], e: [[x1, z1], [x1, z0]], n: [[x1, z0], [x0, z0]], w: [[x0, z0], [x0, z1]] }; return Object.entries(w).filter(([q]) => q !== street).map(([, [a, b]]) => ({ a, b, from: 0 }));
 }
+/** shop fronts along W 34th, in walking order: black glass, aluminum, oxblood, cream enamel, brown, navy, bronze, green; the shared set's own paint is a green */
+const SHOPS = ([[0.04, 0.04, 0.042], [0.3, 0.3, 0.285], [0.16, 0.045, 0.035], [0.4, 0.38, 0.33], [0.12, 0.08, 0.055], [0.05, 0.065, 0.11], [0.2, 0.15, 0.09], [0.055, 0.09, 0.066]] as V3[]).map((c) => over([0.075, 0.118, 0.088])(...c)); let walk = 0;
 /** a row front as two parts: its shop floor as it was (interiors' rooms stand behind it), and everything over it from the photograph */
 export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[] {
   const s = d.shopH && s0.floors[0].kind === 'shop' ? { ...s0, floors: [{ ...s0.floors[0], h: d.shopH }, ...s0.floors.slice(1)] } : s0;
@@ -62,7 +64,8 @@ export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[]
     },
     proxy: (k, oy, t) => { upFaces.forEach((f) => { const { fr, L } = t.frameFor(f.a, f.b, oy), h = H; k.f = fr; k.wall('shadow', 0, L, -0.4, h, -0.3); if (d.out) k.box('shadow', 0, L, h - 0.7, h - 0.1, -0.35, d.out - 0.06, ['back']); }); for (const r of d.roofs ?? []) k.worldPoly('shadow', r.r.map(([x, z]) => [x, oy + r.h - 0.4, z] as V3), [0, 1, 0]); } };
   if (!ground) return [d.cut ? { ...up, cut: d.cut } : up]; if (suffix !== '_up') return [up];
-  const base: BuildingSpec = { ...s, floors: [s.floors[0]], cornice: PLAIN, crown: 'corbel', roofH: sh, piers: undefined, roof: undefined, lots: lots.filter((w) => w.fill || w.from < sh - 0.7), faces: [...s.faces.map((f) => ({ ...f, fireEscape: undefined })), ...(d.shops ?? [])] };
+  const at0 = (walk++ * 3) % SHOPS.length;
+  const base: BuildingSpec = { ...s, floors: [s.floors[0]], tint: { ...s.tint, shopfront: SHOPS[at0] }, ...(s.enamels ? { enamels: [...SHOPS.slice(at0), ...SHOPS.slice(0, at0)] } : {}), cornice: PLAIN, crown: 'corbel', roofH: sh, piers: undefined, roof: undefined, lots: lots.filter((w) => w.fill || w.from < sh - 0.7), faces: [...s.faces.map((f) => ({ ...f, fireEscape: undefined })), ...(d.shops ?? [])] };
   if (d.cut) base.cut = d.cut; if (d.shopOnly) return [base];
   return [base, up, ...(d.also ? split(s, d.also, '_low') : [])];
 }
