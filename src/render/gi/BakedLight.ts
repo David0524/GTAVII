@@ -244,7 +244,7 @@ export class BakedLight {
    * Which parts of town are without power now (engine's PowerGrid; main.ts sets it): rectangles with the level they end at, not the flicker's.
    * What changes goes up in one piece as soon as the worker has it, not over a second of slices.
    */
-  powerCuts: (() => { rect: [number, number, number, number]; level: number }[]) | null = null;
+  powerCuts: (() => readonly { readonly rect: readonly [number, number, number, number]; readonly level: number }[]) | null = null;
   private dark = ''; private snap = false;
   private moved(a: GiLight, b: GiLight) {
     const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
