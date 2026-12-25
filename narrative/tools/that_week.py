@@ -50,6 +50,10 @@ T = [  # key, corner, hours, weather, dates or None, context, lines, source keys
   [("subway_rider", M, O, "pleased", "Sundays they let you ride for half. I go to Coney Island and look at it."),
    ("subway_rider", W, A, "curious", "You don't swim?"),
    ("subway_rider", M, O, "content", "For half? I look.")], ["halffare"]),
+ ("gold_street", "W 34th St & 5th Ave", ["19:30", "20:12"], DRY, ["1974-07-11", "1974-07-14"], "A driver leaning on a parked cab, and somebody waiting for a bus. A hint for wonder 29.",
+  [("cab_driver", M, O, "confiding", "Quarter past eight, the sun sits down at the end of this street. Right in the middle."),
+   ("shopper", W, A, "doubtful", "It goes down every night."),
+   ("cab_driver", M, O, "patient", "Sure. Most nights it hits a building.")], ["sun34"]),
  ("same_bag", "9th Ave & W 41st St", ["10:00", "18:00"], ANY, ["1974-08-12", "1974-09-01"], "Two neighbors with shopping, comparing receipts.",
   [("hk_market", W, O, "grim", "Same bag. Same store. Same tomatoes. Two dollars more than Easter."),
    ("hk_market", W, A, "practical", "Buy less."),
@@ -67,6 +71,7 @@ SRC = {
  "heat": ("Central Park had ten days of 90 degrees or more in July 1974 (one in June, five in August).", "https://www.weather.gov/media/okx/Climate/CentralPark/90DegreeDays.pdf", "firm; the days themselves are not listed, so the talk plays on the 31st only"),
  "coned": ("The electric company left out its dividend in the second quarter of 1974, the first time in 89 years.", "https://ir.lawnet.fordham.edu/ulj/vol3/iss3/5 and a 1974 hearing, seen in a search", "good"),
  "halffare": ("Sunday half fare existed by May 1974 and ended on May 1, 1980.", "https://rosap.ntl.bts.gov/view/dot/30111/dot_30111_DS1.pdf ; https://nycsubway.org/wiki/The_New_York_Transit_Authority_in_the_1980s", "good; how it was paid was not found, so nobody explains it"),
+ "sun34": ("From July 11 to 14, 1974, the sun set in line with 34th Street at about 20:15 to 20:22.", "computed by weather from the sun's path (claude/weather-74, 34c194d6b)", "good; pictures were made for July 13 only"),
  "prices": ("Consumer prices rose 12 percent in 1974 and 1.3 percent in August alone, meat among the causes.", "federal price release for August 1974 and a 1975 congressional report, seen in a search", "good; two dollars on a bag is our estimate"),
 }
 KNOW = re.compile(r"\b(someday|some day|one day|won't last|be gone|goodbye|remember this|years from now|these days)\b", re.I)

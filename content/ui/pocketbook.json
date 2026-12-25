@@ -2638,7 +2638,7 @@
       ],
       "mission": "mission.side_runaway_cab",
       "title": "Nobody at the Wheel",
-      "note": "A fleet cab garage, W 33rd St near 9th Ave",
+      "note": "A fleet cab garage, W 35th St between 8th & 9th Aves",
       "side": true,
       "when": {
         "sideFound": "mission.side_runaway_cab"

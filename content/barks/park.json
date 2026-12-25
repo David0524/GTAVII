@@ -26,7 +26,11 @@
     {
       "context": "complain",
       "emotion": "weary",
-      "text": "Cops rousted me twice tonight. Where'm I supposed to sleep?"
+      "text": "Cops rousted me twice tonight. Where'm I supposed to sleep?",
+      "hours": [
+        "16:00",
+        "04:30"
+      ]
     },
     {
       "context": "rain",

@@ -12,7 +12,8 @@
       "id": "l2",
       "speaker": "char.nick_varelas",
       "emotion": "evasive",
-      "text": "Investors. It's a word. Howard likes words."
+      "text": "Investors. It's a word. Howard likes words.",
+      "tell": true
     },
     {
       "id": "l3",

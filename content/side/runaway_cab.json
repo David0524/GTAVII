@@ -23,14 +23,14 @@
           "Stop that cab! There's nobody in it!"
         ]
       ],
-      "note": "An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 9th Ave traffic.",
-      "place": "W 31st St & 9th Ave"
+      "note": "An empty fleet cab, left at the curb by Eighth on a bad handbrake, rolls off with the traffic down W 35th St at a jog, toward its own garage.",
+      "place": "W 35th St & 8th Ave"
     },
     {
       "id": "o2",
       "type": "deliver",
-      "text": "Drive it to the garage, 33rd & Ninth",
-      "to": "W 33rd St & 9th Ave",
+      "text": "Drive it to the garage on W 35th St",
+      "to": "loc.cab_garage",
       "radius": 8
     },
     {
@@ -38,7 +38,7 @@
       "type": "dialogue",
       "text": "Talk to the night mechanic",
       "script": "dlg.enc_runaway_cab_1",
-      "place": "W 33rd St & 9th Ave"
+      "place": "loc.cab_garage"
     }
   ],
   "fail": [],
@@ -50,7 +50,7 @@
     "money": 10,
     "payNote": "Small stranger (density pass): $10"
   },
-  "where": "A fleet cab garage, W 33rd St near 9th Ave",
+  "where": "A fleet cab garage, W 35th St between 8th & 9th Aves",
   "systems": [
     "vehicles",
     "traffic"
@@ -66,13 +66,13 @@
     "npc.cab_mechanic"
   ],
   "density": {
-    "fills": "9th Ave 31st–34th",
+    "fills": "W 35th St, 8th–9th Aves",
     "tool": "narrative/tools/density.py"
   },
   "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
   "discoveryNotify": "silent",
   "start": {
     "type": "auto",
-    "at": "W 31st St & 9th Ave"
+    "at": "W 35th St & 8th Ave"
   }
 }

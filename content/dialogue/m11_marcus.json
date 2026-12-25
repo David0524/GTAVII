@@ -12,7 +12,8 @@
       "id": "l2",
       "speaker": "char.delphine_moore",
       "emotion": "low",
-      "text": "It's eleven hundred light. Somebody got to it first. I'll tell the women I can't count."
+      "text": "It's eleven hundred light. Somebody got to it first. I'll tell the women I can't count.",
+      "tell": true
     },
     {
       "id": "l3",

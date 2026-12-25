@@ -42,7 +42,8 @@
       "id": "l6",
       "speaker": "char.delphine_moore",
       "emotion": "cold",
-      "text": "Film? Honey, I can't work a toaster."
+      "text": "Film? Honey, I can't work a toaster.",
+      "tell": true
     },
     {
       "id": "l7",
