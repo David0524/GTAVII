@@ -43,7 +43,7 @@ console.log('2. runtime: every crowd talker instantiated is adult');
 console.log('3. casting');
 {
   const speakers = new Set<string>();
-  const man = 'public/audio/voice/manifest.json'; if (existsSync(man)) for (const f of Object.values(JSON.parse(readFileSync(man, 'utf8')).files ?? {}) as { speaker: string }[]) speakers.add(f.speaker);
+  const man = 'public/audio/voice_kokoro/manifest.json'; if (existsSync(man)) for (const f of Object.values(JSON.parse(readFileSync(man, 'utf8')).files ?? {}) as { speaker: string }[]) speakers.add(f.speaker);
   for (const k of Object.keys(JSON.parse(readFileSync('tools/audio/casting.json', 'utf8')).speakers ?? {})) speakers.add(k);
   const bad = [...speakers].filter((s) => CHILDISH.test(s)); console.log(`  ${speakers.size} speakers rendered or cast; child-like ids: ${bad.join(', ') || 'none'}`); if (bad.length) fail('child-like speaker ids');
   const dir = 'public/content'; const young: string[] = [];

@@ -9,9 +9,9 @@ CC0/public-domain recordings, each with a row here.
 - **Recordings:** birds, dogs, engines, horns' reference pitches, rain, room air and the distant traffic wash use
   third-party recordings, all CC0 (Freesound and others), listed below and in `docs/licenses/ASSETS.md`. CC0 asks for no
   credit; the credits thank Freesound anyway.
-- **Speech:** rendered before release from our own script, in two sets: eSpeak NG (the default; a formant synthesiser, no
-  recorded person inside) and Kokoro-82M v1.0 (Apache License 2.0; stock voices, no real person imitated). The set the user
-  doesn't choose comes out of the download and out of the credits.
+- **Speech:** rendered before release from our own script with Kokoro-82M v1.0 (Apache License 2.0; stock voices, no real
+  person imitated). A second set in eSpeak NG (a formant synthesiser, no recorded person inside) is kept in reserve,
+  outside the player's download, until the owner has chosen; it speaks only where a build has no Kokoro files.
 
 Recordings studied but not shipped are in `docs/refs/audio.md`.
 

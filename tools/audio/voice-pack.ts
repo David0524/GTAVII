@@ -1,0 +1,28 @@
+/**
+ * The recorded voices as files a build can fetch instead of hours of recording.
+ *   npx tsx tools/audio/voice-pack.ts base --content <commit of the script> [--out dir]    everything, one .tar; from then on its banks stay as they are
+ *   npx tsx tools/audio/voice-pack.ts add  --content <commit> [--out dir]                  what has been recorded since: a small second .tar
+ *   npx tsx tools/audio/voice-pack.ts fetch [--from dir]                                   put them in public/audio (checksums first); --from: files already here
+ * tools/audio/voice-pack/kokoro.json pins names, checksums, lines and script version. Nothing here uploads: whoever may, does, and writes the address into `url`.
+ */
+import { createHash } from 'node:crypto'; import { spawnSync } from 'node:child_process'; import { copyFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join, resolve } from 'node:path';
+interface Pack { file: string; sha256: string; bytes: number; lines: number; content: string }
+interface Index { engine: string; url: string | null; base: Pack | null; add: Pack | null; banks: string[] }
+const [cmd, ...rest] = process.argv.slice(2), opt = (n: string) => { const i = rest.indexOf(`--${n}`); return i >= 0 ? rest[i + 1] : undefined; }, SRC = opt('src') ?? 'public/audio/voice_kokoro', INDEX = opt('index') ?? 'tools/audio/voice-pack/kokoro.json';
+const sha = (f: string) => new Promise<string>((res, rej) => { const h = createHash('sha256'); createReadStream(f).on('data', (d) => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); }), die = (m: string): never => { console.error(`[voices] ${m}`); process.exit(1); };
+const tar = (a: string[]) => { const r = spawnSync('tar', a, { encoding: 'utf8', maxBuffer: 1e8 }); if (r.status) die(`tar: ${r.stderr.slice(0, 200)}`); return r.stdout; };
+if (cmd === 'base' || cmd === 'add') {
+  const content = opt('content') ?? die('--content <commit of the script> is missing'), out = opt('out') ?? 'voice-pack-out', man = JSON.parse(readFileSync(join(SRC, 'manifest.json'), 'utf8')), lines = Object.keys(man.files).length; if (!existsSync(join(SRC, 'lips.json'))) die('no lips.json: record first');
+  const old: Index | null = existsSync(INDEX) ? JSON.parse(readFileSync(INDEX, 'utf8')) : null; if (cmd === 'add' && !old?.base) die('no base package yet'); const have = new Set(cmd === 'add' ? old!.banks : []), names = Object.keys(man.banks).sort(); for (const b of have) if (!man.banks[b]) die(`${b} of the base package is gone from ${SRC}`);
+  const files = ['manifest.json', 'lips.json', ...names.filter((n) => !have.has(n)).flatMap((n) => [`${n}.webm`, `${n}.m4a`])]; mkdirSync(out, { recursive: true }); const tmp = join(out, '.packing.tar');
+  tar(['--sort=name', '--mtime=@0', '--owner=0', '--group=0', '--numeric-owner', '-cf', tmp, '-C', SRC, ...files]); const sum = await sha(tmp), file = `voices-kokoro-${cmd}-${sum.slice(0, 10)}.tar`; renameSync(tmp, join(out, file)); const p: Pack = { file, sha256: sum, bytes: statSync(join(out, file)).size, lines, content };
+  const next: Index = cmd === 'base' ? { engine: 'kokoro', url: null, base: p, add: null, banks: names } : { ...old!, add: p }; mkdirSync(resolve(INDEX, '..'), { recursive: true }); writeFileSync(INDEX, JSON.stringify(next, null, 1) + '\n'); console.log(`[voices] ${join(out, file)}: ${(p.bytes / 1048576).toFixed(1)} MB, ${files.length} files, ${lines} lines in all, script ${content}, sha256 ${sum}`);
+} else if (cmd === 'fetch') {
+  if (!existsSync(INDEX)) { console.log('[voices] no package pinned: eSpeak will speak'); process.exit(0); } const ix: Index = JSON.parse(readFileSync(INDEX, 'utf8')), from = opt('from'), stamp = join(SRC, '.pack'), want = [ix.base, ix.add].filter((p): p is Pack => !!p), id = want.map((p) => p.sha256).join(' ');
+  if (existsSync(stamp) && readFileSync(stamp, 'utf8') === id) { console.log('[voices] Kokoro package already here'); process.exit(0); } if (existsSync(join(SRC, 'manifest.json')) && !existsSync(stamp)) { console.log('[voices] voices recorded on this machine: left alone'); process.exit(0); }
+  if (!from && !ix.url) { console.log('[voices] the Kokoro package has no address yet: eSpeak will speak'); process.exit(0); } const work = mkdtempSync(join(tmpdir(), 'voices-')), dir = join(work, 'set'); mkdirSync(dir);
+  for (const p of want) { const f = join(work, p.file); if (from) copyFileSync(join(from, p.file), f); else { const r = spawnSync('curl', ['-fsSL', '--retry', '3', '-o', f, `${ix.url!.replace(/\/$/, '')}/${p.file}`], { stdio: 'inherit' }); if (r.status) die(`could not fetch ${p.file}`); }
+    if (await sha(f) !== p.sha256) die(`${p.file}: wrong checksum, not used`); const list = tar(['-tvf', f]).trim().split('\n'); if (list.some((l) => l[0] !== '-' || !/ [\w.-]+$/.test(l) || / \.{1,2}$/.test(l))) die(`${p.file}: something other than plain files in it`); tar(['-xf', f, '-C', dir]); }
+  const man = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')); for (const b of Object.keys(man.banks)) for (const e of ['webm', 'm4a']) if (!existsSync(join(dir, `${b}.${e}`))) die(`${b}.${e} is missing from the package`);
+  mkdirSync(SRC, { recursive: true }); for (const f of readdirSync(dir)) copyFileSync(join(dir, f), join(SRC, f)); writeFileSync(stamp, id); rmSync(work, { recursive: true }); console.log(`[voices] Kokoro: ${Object.keys(man.files).length} lines, script ${want[want.length - 1].content}`);
+} else die('base, add or fetch');

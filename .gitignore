@@ -75,3 +75,4 @@ shots/missions/*/
 *.low.ktx2
 /public/textures/interiors/*/256/
 /public/textures/first.json
+voice-pack-out/

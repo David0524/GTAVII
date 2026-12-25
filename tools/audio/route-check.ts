@@ -12,7 +12,7 @@ import { voiceKey } from '../../src/audio/dialogue/voiceKey';
 import { type CallLine, slotEmotion, slotName, speakersFor, splitCall } from '../../src/audio/dialogue/routeCalls';
 
 let fails = 0; const fail = (m: string) => { fails++; console.log(`  FAIL: ${m}`); };
-const files = JSON.parse(readFileSync('public/audio/voice/manifest.json', 'utf8')).files as Record<string, unknown>;
+const files = JSON.parse(readFileSync('public/audio/voice_kokoro/manifest.json', 'utf8')).files as Record<string, unknown>;
 const rc = JSON.parse(readFileSync('public/content/barks/route_calls.json', 'utf8')); const lines: CallLine[] = rc.lines; const table: Record<string, string> = rc.voiceByPassenger;
 const names = [...new Set([...readFileSync('public/data/streets.json', 'utf8').matchAll(/"n":"([^"]+)"/g)].map((m) => m[1]).filter(Boolean))];
 const slots = { street: [...new Set(names.filter((n) => !/Avenue|Broadway/.test(n)).map(slotName))], avenue: [...new Set(names.filter((n) => /Avenue|Broadway/.test(n)).map(slotName))] };

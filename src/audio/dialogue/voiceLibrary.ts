@@ -12,6 +12,7 @@
 import { voiceKey } from './voiceKey';
 import { findMarker } from './bankMarker';
 import { fetchWithTimeout } from './dialogue';
+import { voiceIndex } from './voiceIndex';
 import BankWorker from './bankWorker.ts?worker';
 
 /** Wall-clock limits: a stalled download or decode must never hold a line, a mission start or a loading screen. */
@@ -63,12 +64,13 @@ export class VoiceLibrary {
   async init(enabled = true) {
     if (!enabled) return;
     try { const a = document.createElement('audio'); this.codec = a.canPlayType('audio/webm; codecs="opus"') === 'probably' ? 'opus' : 'aac'; } catch { /* aac */ }
-    try {
-      const r = await fetch(this.baseUrl + this.dir + 'manifest.json');
-      if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const m = await r.json(); this.files = m.files ?? {}; this.banks = m.banks ?? {}; if (typeof m.targetLufs === 'number') this.trim = 10 ** ((-20 - m.targetLufs) / 20); this.stats.lines = Object.keys(this.files).length; this.stats.banks = Object.keys(this.banks).length; for (const [k, e] of Object.entries(this.files)) if (e.bank) { const a = this.byBank.get(e.bank) ?? []; a.push(k); this.byBank.set(e.bank, a); } }
-    } catch { /* no rendered voices */ }
+    // A build carries one set (tools/audio/ship-voices.ts): where the wanted one isn't there, the other speaks.
+    const got = await voiceIndex(this.baseUrl, [this.dir, ...this.others]); if (!got) return; const m = got.index; this.dir = got.dir;
+    this.files = m.files ?? {}; this.banks = m.banks ?? {}; if (typeof m.targetLufs === 'number') this.trim = 10 ** ((-20 - m.targetLufs) / 20); this.stats.lines = Object.keys(this.files).length; this.stats.banks = Object.keys(this.banks).length; for (const [k, e] of Object.entries(this.files)) if (e.bank) { const a = this.byBank.get(e.bank) ?? []; a.push(k); this.byBank.set(e.bank, a); }
   }
 
+  /** Which folder the voices came from. */ get from() { return this.dir; }
+  /** Folders to look in when the wanted set isn't in this build. */ others: string[] = [];
   key(speaker: string, emotion: string | undefined, text: string) { return voiceKey(speaker, emotion ?? 'neutral', text); }
   /** Duration in seconds if this exact line is rendered. */
   duration(speaker: string, emotion: string | undefined, text: string): number | undefined { return this.files[this.key(speaker, emotion, text)]?.dur; }
