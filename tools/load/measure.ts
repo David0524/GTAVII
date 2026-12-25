@@ -6,6 +6,7 @@
  * --late: also <out>-late.json, what the near street still waited for, and every shader build with its time (lateProbe.js).
  * --tex=<x,z;x,z>: texture memory (all that is alive on the card, compressed sizes) at first control and after a stay at each place;
  * --texmax=700: exit 1 when it is over that many MB anywhere.
+ * --nodraw: no draw call reaches the software renderer: about what is left of the wait beside a graphics card, on this processor.
  * Writes every response with its size on the wire and the phase it arrived in, and the load marks.
  *   npx tsx tools/load/measure.ts --quality=high --backend=webgl|webgpu --mbit=100 [--dist=dist] [--out=file.json] [--qs=]
  */
@@ -35,6 +36,8 @@ try {
   await page.addInitScript(() => { const W = window as any; let n = 0, seen = ''; W.__phases = []; const f = () => { n++; const T = W.__T74, x = T?.fineTextures, s = T?.screen ?? T?.load?.marks?.at?.(-1)?.[0]; const has = (k: string) => T?.load?.marks?.some(([m]: [string]) => m === k);
     const now = ['title-ready', 'new-game', 'castReady:lead-drawn', 'cutscene', 'playable'].filter(has).at(-1) ?? ''; void s; if (now !== seen) { seen = now; W.__phases.push({ at: now, s: +(performance.now() / 1000).toFixed(1), frames: n, steps: x?.steps?.length, files: x?.done, nearLeft: x?.nearLeft, held: x?.heldFrames, builds: T?.builds?.stats?.builds }); } requestAnimationFrame(f); }; requestAnimationFrame(f); });
   if (BACK === 'webgpu') await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
+  // a graphics card stands in for by not drawing: network, scripts, shader building and uploads stay (WebGL only)
+  if (process.argv.includes('--nodraw')) await page.addInitScript(() => { const P = WebGL2RenderingContext.prototype as unknown as Record<string, unknown>; for (const m of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) P[m] = () => undefined; });
   if (TEX) await page.addInitScript({ path: path.join(import.meta.dirname, 'texCount.js') });
   if (process.argv.includes('--late')) await page.addInitScript({ path: path.join(import.meta.dirname, 'lateProbe.js') });
   page.on('pageerror', (e) => errors.push('page: ' + String(e).slice(0, 300)));
