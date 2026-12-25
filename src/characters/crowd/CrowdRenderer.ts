@@ -310,7 +310,7 @@ export class CrowdRenderer {
    *  'crowd:agents' (near/mid/far per agent, near-ring Character updates included: their share is stats.nearMs) and
    *  'crowd:upload' (instance buffers). Mark the frame's previous section just before setAgents. */
   profMark: ((name: string) => void) | null = null;
-  readonly stats = { /** twins parted (partTwins) */ parted: 0, finishMaxMs: 0, poolJoinMaxMs: 0, shadowShapes: 0, shadowTris: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { /** answers of the build worker to an earlier question */ nearStale: 0, /** twins parted (partTwins) */ parted: 0, finishMaxMs: 0, poolJoinMaxMs: 0, shadowShapes: 0, shadowTris: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** three's KTX2 loader, for the baked pool's pictures */ pictures?: Promise<PictureLoader | null>; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
     this.kitBase = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/rbg/'; this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
@@ -777,11 +777,11 @@ export class CrowdRenderer {
     // the head loads asynchronously and the sim reuses its PedView objects: by the time post() runs, `a` can be another ped.
     // Read then, the build went out under that ped's id: its reply was dropped and this one stayed pending (drawn at mid
     // detail, centimetres from the camera) for the rest of its life. ?oldnearid restores it for comparison
-    const id0 = a.id, arch0 = (st.arch = who?.archetype ?? a.archetype), req = (st.req = (st.req ?? 0) + 1); st.pendingAt = performance.now();
+    const id0 = a.id, arch0 = (st.arch = who?.archetype ?? a.archetype), req = (st.req = ++this.reqNo); st.pendingAt = performance.now();
     const post = (head: HeadAsset | null) => {
       if (this.agents.get(id0) !== st || !st.pending || st.req !== req) return; // left the ring, or asked again meanwhile
       st.head = head; st.pendingAt = performance.now();
-      this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: OLD_NEAR_ID ? a.id : id0, seed, dye: who ? st.dye : null, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+      this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: OLD_NEAR_ID ? a.id : id0, req, seed, dye: who ? st.dye : null, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
     };
     if (!this.heads) { post(null); return; }
     const used = new Set<string>(YOUNG_HEADS);
@@ -790,6 +790,11 @@ export class CrowdRenderer {
     st.headId = id;
     if (!id) { post(null); return; }
     this.heads.load(id).then(post, () => { st.headId = null; post(null); });
+  }
+
+  private reqNo = 0;
+  private embody(m: any, head: HeadAsset | null, lod: number): Character {
+    return new Character(this.body, this.lib, { seed: m.appearance.seed, overrides: head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined }, { lod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
   }
 
   private onWorker(m: any) {
@@ -807,7 +812,7 @@ export class CrowdRenderer {
     if (m.type === 'buildFailed') {
       // no silent losses: say which person, and ask again after a pause
       const st = this.agents.get(m.id); this.stats.nearFailed++; console.warn(`characters: near build ${m.id} (seed ${m.seed}) failed: ${m.error}`);
-      if (st) { st.pending = false; st.upgrading = false; st.retryAt = performance.now() + 5000; }
+      if (st && st.req === m.req) { st.pending = false; st.upgrading = false; st.retryAt = performance.now() + 5000; }
       return;
     }
     if (m.type !== 'built') return;
@@ -819,15 +824,17 @@ export class CrowdRenderer {
     // the authored hair for this style starts loading now: the next near ped with it gets it (build/hairMap.ts)
     if (NPC_MH_HAIR && m.appearance) { const hid = mhHairFor(m.appearance.hair.style, m.appearance.sex < 0.5, !!m.outfit?.glasses); if (hid) requestMhHair(hid); }
     const st = this.agents.get(m.id);
-    if (st?.upgrading && m.head && st.head && !headLive(st.head)) { st.upgrading = false; return; }
+    // an answer to an earlier question is nobody's body: whoever left the ring while a finer body was on its way and came back got that one, made for a
+    // head that was not here yet, and walked without any (oversight, 25 Dec: a dark purple suit with a briefcase on W 30th St)
+    if (st && st.req !== m.req) { this.stats.nearStale++; return; }
+    if (st?.upgrading && m.head && !(st.head && headLive(st.head))) { st.upgrading = false; return; }
     if (st?.upgrading) {
       // the LOD 0 rebuild of a near ped: it replaces the LOD 1 character in place (the next setAgents positions it and
       // replays its action); dropped if the ped left the near ring meanwhile
       st.upgrading = false;
       if (!st.near) return;
       const head = m.head && st.head ? st.head : null;
-      const overrides = head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined;
-      const ch = new Character(this.body, this.lib, { seed: m.appearance.seed, overrides }, { lod: 0, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
+      const ch = this.embody(m, head, 0);
       ch.setGround(this.getGround());
       ch.object.position.copy(st.near.object.position); ch.object.quaternion.copy(st.near.object.quaternion);
       this.object.remove(st.near.object); st.near.dispose(); st.near = ch; st.nearLod = 0; st.nearAction = undefined; if (st.dropped) ch.setCarried(false);
@@ -837,11 +844,10 @@ export class CrowdRenderer {
     }
     if (!st || !st.pending) return;
     // its head was evicted and released while the body was in the worker (it was assembled headless for it): build again
-    if (m.head && st.head && !headLive(st.head)) { st.pending = false; st.head = null; st.headId = null; this.stats.headRebuilds++; return; }
+    if (m.head && !(st.head && headLive(st.head))) { st.pending = false; st.head = null; st.headId = null; this.stats.headRebuilds++; return; }
     st.pending = false;
     const head = m.head && st.head ? st.head : null;
-    const overrides = head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined;
-    const ch = new Character(this.body, this.lib, { seed: m.appearance.seed, overrides }, { lod: st.nearLod ?? this.nearLod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
+    const ch = this.embody(m, head, st.nearLod ?? this.nearLod);
     ch.setGround(this.getGround());
     st.near = ch; if (st.dropped) ch.setCarried(false);
     st.nearAction = undefined; // a new body plays nothing yet: with the old one's action still noted, someone seated came back standing (gameplay)
@@ -1046,7 +1052,7 @@ export class CrowdRenderer {
             if (n0 < max0) {
               st.upgrading = true;
               const head = st.head;
-              this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: a.id, seed: st.seed, dye: st.seed === this.personOf(st.want ?? -1)?.seed ? st.dye : null, archetype: st.arch ?? a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+              this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: a.id, req: st.req, seed: st.seed, dye: st.seed === this.personOf(st.want ?? -1)?.seed ? st.dye : null, archetype: st.arch ?? a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
             }
           }
           st.near.object.position.set(a.x, a.y + seatLift(a), a.z);

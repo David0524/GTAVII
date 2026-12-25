@@ -104,7 +104,7 @@ self.onmessage = async (e: MessageEvent) => {
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     const head = fit ? { joints: Float32Array.from(shape.joints), neck: neckProfileData(asm.fitBody?.pos ?? shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) } : null;
-    (self as unknown as Worker).postMessage({ type: 'built', id: m.id, asm, appearance, outfit, head }, transfer);
-    } catch (err) { (self as unknown as Worker).postMessage({ type: 'buildFailed', id: m.id, seed: m.seed, error: String((err as Error)?.stack ?? err).slice(0, 600) }); }
+    (self as unknown as Worker).postMessage({ type: 'built', id: m.id, req: m.req, asm, appearance, outfit, head }, transfer);
+    } catch (err) { (self as unknown as Worker).postMessage({ type: 'buildFailed', id: m.id, req: m.req, seed: m.seed, error: String((err as Error)?.stack ?? err).slice(0, 600) }); }
   }
 };
