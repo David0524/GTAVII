@@ -224,3 +224,9 @@ Other leads and notes (not counted):
 Still wanted: a period view of W 28th St and of the fur blocks; modern close photographs of old painted cast iron, galvanized roll-down gates and
 sooted glazed brick. The gates' gray and the iron's brown are design values so far, not matched to a photograph. The three setback towers are the
 kit's generic 1920s loft over measured steps; no photograph of the real ones has been looked at.
+
+## Seventh Avenue's east side north of W 35th, and Zelnick's (study only, nothing copied into the repository)
+- 463 Seventh (Arsenal Building, Buchman & Kahn, 1925): New York Public Library 709768f-a (1926, from the corner of W 35th, https://www.oldnyc.org/#709768f-a) and 709765f-a (1929, from above); city tax photograph https://80snyc.bdon.org/photos/1/00811/0001.jpg; color photographs of today https://www.newyorkitecture.com/arsenal-building/ and https://6tocelebrate.org/site/arsenal-building/. Record B. Guesses: the shops, exact storey heights; the two small steps at the north and east ends of the top storeys are left out.
+- 469 Seventh: the same photograph of 1926, https://80snyc.bdon.org/photos/1/00811/0068.jpg. Record B. The green of the cornice is from photographs of today.
+- 481 Seventh: the same photograph of 1926 and building research 2's record (B). Storeys counted to within one.
+- Zelnick's stands at 209 W 38th, where a kosher restaurant and delicatessen was from 1917 to 1996: https://nyneon.blogspot.com/2015/01/seagulls-on-38th-street.html (its signs of about 1925, 1936 and 1962). Name, words, lettering and mark are the game's own. Guess: how windows and door were divided.

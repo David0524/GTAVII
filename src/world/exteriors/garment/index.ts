@@ -13,6 +13,8 @@ import { byRecord, RECORDS } from './records';
 import { church, CHURCH } from './holyInnocents';
 import { parkingLot, SILK, silkWindow } from './places';
 import { GAME_ID, rebuild } from './broadway1411';
+import { ZELNICKS, fitDeli, zelnicks } from './zelnicks';
+import { STYLE_811, prepare811, rebuild463, redraw481 } from './seventh811';
 import { tradeWindows } from './windows';
 import { NEIGHBORS, type Beat } from './neighbors';
 import { BAY_KINDS } from '../bayFloors';
@@ -30,7 +32,8 @@ const STYLE: Record<number, SetbackStyle> = {
   4220: { wall: 'brick', manner: 7, baseFloors: 0, shopH: 5.6, tint: { limestone_smooth: [0.98, 0.96, 0.92], paint: [0.05, 0.05, 0.048] } },
   4586: { wall: 'terracotta_buff', manner: 1 }, 5177: { wall: 'terracotta_buff', manner: 5 }, 5010: { wall: 'brick', manner: 0, brick: 1 }, 4388: { wall: 'terracotta_buff', manner: 2 },
   // neighbors on the avenue, set apart by brick and window rhythm
-  2185: { wall: 'brick', manner: 1, brick: 0, bay: 4.4 }, 2764: { wall: 'brick', manner: 0, brick: 3, bay: 3.6 }, 276: { wall: 'brick', manner: 3, brick: 1 }, 2359: { wall: 'terracotta_buff', manner: 4, bay: 2.6 }, 931: { wall: 'brick', manner: 2, brick: 4, bay: 3.4 }, 2017: { wall: 'terracotta_buff', manner: 1, bay: 4.8 },
+  2185: { wall: 'brick', manner: 1, brick: 0, bay: 4.4 }, 2764: { wall: 'brick', manner: 0, brick: 3, bay: 3.6 }, 2359: { wall: 'terracotta_buff', manner: 4, bay: 2.6 }, 931: { wall: 'brick', manner: 2, brick: 4, bay: 3.4 },
+  ...STYLE_811,
 };
 /** the kit's stone lofts are all one gray here, where dozens stand in a row: brick over a stone base, each its own brick and stone (as drawn: brick 15 to 30%) */
 const STONE: [number, number, number][] = [[0.88, 0.85, 0.8], [0.66, 0.66, 0.68], [0.8, 0.72, 0.6], [0.95, 0.94, 0.92], [0.6, 0.55, 0.48]];
@@ -78,7 +81,7 @@ export const LOADING_BAYS: LoadingBay[] = [];
 /** crosstown lofts that get none: story fronts whose doors are still being settled, and houses too narrow */
 const NO_FREIGHT = new Set([2842, 2029, 507, 2652, 1711]);
 /** bays chosen by hand: 226 W 37th's lobby stands beside the bay the rule takes */
-const FREIGHT_AT: Record<number, number[]> = { 2693: [3] };
+const FREIGHT_AT: Record<number, number[]> = { 2693: [3], 2017: [4, 9] };
 function freight(id: number, parts: BuildingSpec[], address: string) {
   if (NO_FREIGHT.has(id)) return;
   for (const p of parts) if (!p.lift && p.floors[0].kind === 'shop') for (const f of p.faces) {
@@ -105,7 +108,7 @@ const sides = (p: BuildingSpec): [string, FaceSpec[]][] => { const m = new Map<s
 /** the side a part without faces of its own belongs to (signs, trade windows) */
 const SIDE = new Map<string, string>();
 /** no cloth in these windows: hotels, the savings and postwar houses, the beauty shop's rooming house */
-const NO_TRADE = new Set([2730, 522, 2842, 4610, 4220, 4586, 2264]);
+const NO_TRADE = new Set([2017, 2730, 522, 2842, 4610, 4220, 4586, 2264]);
 export const FIRMS = ['HALPERN PLEATING', 'RIVKIN BUTTONS', 'DORFMAN DYE WORKS', 'KAPLOWITZ HANGERS', 'VALENCIANO LACE', 'SPOOLMAN THREAD', 'ZUCKERBRAUN ZIPPERS', 'BELKOWITZ BELTS', 'SILVER LINING', 'BAAKER WOOLENS', 'LABELLE LABELS', 'DAZZELMAN SEQUINS', 'TRACEWELL PATTERNS', 'NEXT DOOR BUTTONS'];
 function inWindows(id: number, parts: BuildingSpec[]): BuildingSpec[] {
   if (NO_TRADE.has(id) || GARMENT_FRONTS.find((q) => q.id === id)?.style === 1) return []; const own = TENANTS[id] ?? [];
@@ -191,13 +194,13 @@ for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
   for (const id of list) {
     if (id === CHURCH) { const q = church(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     const s = GARMENT_SETBACKS.find((q) => q.id === id), one = GARMENT_FRONTS.find((q) => q.id === id), all = s?.slices ? GARMENT_FRONTS.filter((q) => s.slices!.includes(q.id)) : [], f0 = all.length ? { ...(one ?? all[0]), id, address: one?.address || all.find((q) => q.address)?.address || '', faces: all.flatMap((q) => q.faces) } : one, f = f0 && withStory(f0);
-    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
-    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; if (RECORDS[id]) r.spec = byRecord(r.spec); else dress(r.spec, row.length);
+    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; prepare811(id, r.specs); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
+    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; if (RECORDS[id]) r.spec = byRecord(r.spec); else dress(r.spec, row.length); if (id === 309) redraw481(r.spec); if (id === ZELNICKS) { fitDeli(r.spec); const z = zelnicks(r.spec); AREA_BUILDINGS[z.id] = z; }
       if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
         const q = r.spec.faces[0], s0 = Math.abs(BEAUTY.shop[1] - q.a[0]), s1 = Math.abs(BEAUTY.shop[0] - q.a[0]), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
         const at = (x: number) => Math.abs(x - q.a[0]), e = [0.3, at(BEAUTY.shop[0]) , at(BEAUTY.shop[1]), L - 0.3].sort((m, n) => m - n).filter((v, i, l) => !i || v - l[i - 1] > 1); q.shopEdges = e.map((v) => +v.toFixed(2)); q.quiet = [Math.min(s0, s1), Math.max(s0, s1)]; q.doors = q.doors?.map((d) => ({ ...d, kindId: d.w < 1.2 ? 13 : undefined })); r.spec.blades = [];
         const p = papered('gs2842', r.spec, q, e.findIndex((v, i) => Math.abs((v + (e[i + 1] ?? 99)) / 2 - (s0 + s1) / 2) < 0.6), e); AREA_BUILDINGS[p.id] = p; row.push(p.id);
-      } AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); clearDoors(id, [r.spec]); freight(id, [r.spec], f.address); for (const q of inWindows(id, [r.spec])) { AREA_BUILDINGS[q.id] = q; row.push(q.id); } for (const g of trade(id, [r.spec])) { AREA_BUILDINGS[g.id] = g; row.push(g.id); } }
+      } AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); if (id === ZELNICKS) row.push('gz_zelnicks'); clearDoors(id, [r.spec]); freight(id, [r.spec], f.address); for (const q of inWindows(id, [r.spec])) { AREA_BUILDINGS[q.id] = q; row.push(q.id); } for (const g of trade(id, [r.spec])) { AREA_BUILDINGS[g.id] = g; row.push(g.id); } }
   }
   // a long row in stretches of about 45 m: each takes its own distance step (no more draws: engine merges all fronts by material)
   let k = 0, from = 0, part: string[] = []; const mid = (id: string) => { const b = AREA_BUILDINGS[id].bbox; return [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2]; };
@@ -278,7 +281,7 @@ export const SILK_SILL = (() => {
   put('row863', parkingLot(863)); const id = `row${SILK.gameId}`, of = AREA_BUILDINGS[id]; of.blades = []; /* nothing in the cloth's way */ const f = of.faces.find((q) => q.kind === 'street' && Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) > 8)!, { sill, ...q } = silkWindow(of, f); put(id, q);
   const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L]; return { x: f.a[0] + t[0] * sill.s, z: f.a[1] + t[1] * sill.s, y: sill.y, nx: -t[1], nz: t[0], seat: q.seat! };
 })();
-for (const [at, q] of rebuild(Object.values(AREA_BUILDINGS).filter((p) => p.gameId === GAME_ID))) { AREA_BUILDINGS[q.id] = q; AREA_GROUPS[Object.keys(AREA_GROUPS).find((g) => AREA_GROUPS[g].includes(at))!].push(q.id); }
+for (const [at, q] of [...rebuild(Object.values(AREA_BUILDINGS).filter((p) => p.gameId === GAME_ID)), ...rebuild463(Object.values(AREA_BUILDINGS).filter((p) => p.gameId === 2017))]) { AREA_BUILDINGS[q.id] = q; AREA_GROUPS[Object.keys(AREA_GROUPS).find((g) => AREA_GROUPS[g].includes(at))!].push(q.id); }
 
 /** engine 9.4.6 stands this tower at 93 m: the cut of its old shell reaches as high */
 { const c = Object.values(AREA_BUILDINGS).find((p) => p.gameId === 4586 && p.cut); if (c) c.cut = { ...c.cut!, h: 93.5 }; }
