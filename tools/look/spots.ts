@@ -118,6 +118,8 @@ const settle = async (ms: number) => {
     && (await w('!__T74.gi || ((__T74.gi.slices = 9999), (__T74.gi.settled ?? (__T74.gi.mix === 1 && !__T74.gi.busy)) === true)'))
     && (await w(`((o) => o === (__T74.worldClock.weather === 'clear' ? 0 : 1))(__T74.atmosphere.overcast)`));
 };
+/** the eye opens over some three seconds, far more frames than are drawn here: take it where it wants to go, or an evening picture keeps half of noon's (vegetation, 225538de) */
+const adapt = async () => { for (let i = 0; i < 2; i++) { await page.evaluate('(() => { const g = __T74.gi; if (g && g.evWant !== undefined) g.ev = g.evWant; })()'); await frames(1); } };
 /** clock, weather, camera, and the spot's own car and people (built once, moved; away under the street when not wanted) */
 const place = (n: string) => page.evaluate(async (S) => {
   const T = (window as any).__T74, W = window as any, C = (W.__look ??= { people: {}, cars: {} }), [h, m] = S.time.split(':').map(Number);
@@ -153,7 +155,7 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
   const t = Date.now(), at = await place(n); await frames(8); const ok = await settle(150_000);
   await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(4); const ok2 = await settle(60_000);
   // the clock's eye adaptation and Ultra's temporal filter need some frames
-  await frames(TIER === 'ultra' ? 10 : 2);
+  await adapt(); await frames(TIER === 'ultra' ? 10 : 2);
   // the game may take its camera back (a story scene, a new game): never save a picture from somewhere else
   const here = () => page.evaluate(([x, z]) => { const T = (window as any).__T74, c = T.camera.position; return T.mode === 'photo' && Math.hypot(c.x - x, c.z - z) < 0.3; }, [SPOTS[n].at[0], SPOTS[n].at[2]]);
   if (!(await here())) { say(`${n}${tag}: the game had moved the camera; placed again`); await place(n); await frames(6); await settle(60_000); if (!(await here())) throw new Error('the camera does not stay at the spot'); }
@@ -168,7 +170,7 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
 /** one frozen view, several settings: place and settle once, then a picture after each switch (name -> script to run) */
 const at = (n: string) => page.evaluate(([x, z]) => { const T = (window as any).__T74, c = T.camera.position; return T.mode === 'photo' && Math.hypot(c.x - x, c.z - z) < 0.3; }, [SPOTS[n].at[0], SPOTS[n].at[2]]);
 const snap = async (n: string, tags: Record<string, string>) => {
-  await place(n); await frames(8); await settle(150_000); await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(3); await settle(60_000);
+  await place(n); await frames(8); await settle(150_000); await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(3); await settle(60_000); await adapt();
   for (const [tag, js] of Object.entries(tags)) { await page.evaluate(js); let held = false; for (let i = 0; i < 4 && !held; i++) { if (!(await at(n))) await place(n); await frames(3); held = await at(n); } if (!held) { say(`${n}.${tag} SKIPPED: something (${await page.evaluate('__T74.mode + " " + __T74.screen')}) keeps the camera`); continue; } await page.screenshot({ path: path.join(OUT, `${n}.${tag}.png`) }); say(`${n}.${tag}`); }
   await page.setViewportSize(SMALL);
 };
