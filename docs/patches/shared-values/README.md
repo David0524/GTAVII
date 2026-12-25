@@ -1,9 +1,17 @@
 # Shared values and still buffers, for claude/integration-74 at 7784d54da
 
+**12-25: both savings are in claude/integration-74 (7e2461348). Take 0001 here on top: it repairs a mistake of mine.**
+
+The skin's eye light, catch light and key light are set by `onBeforeRender`, while a pass is being drawn. The shared group is written by then, so with my patch they came one picture late, and wrong in a one-off portrait. Engine found it (b6d732258) and I missed it: my picture checks had the people hidden. The patch makes those seven values per object again. I read every other `onBeforeRender` in 7e2461348: none sets a shared value.
+
+**Check for new steps:** `npx tsx tools/perf/unmarked.ts --dist=dist` (on claude/fifteen-x-74) finds instance data that changes without `needsUpdate`. 7e2461348 with 0001: 792,000 checks of 105 kinds, Low and High, none found. `--proof` shows that it catches one.
+
+What the two savings were:
+
 | patch | what |
 |---|---|
-| 0001 | clock, sun, night, wind, blackout values kept once a frame instead of once per object (same as fifteen-x/v3/0001) |
-| 0002 | the same for haze, cloud shadow, wetness, lightning and the lamp list; and instance data marked "dynamic" goes up only when it changed (`src/render/stillTables.ts`, `?stilltables=0` turns that part off) |
+| (in) | clock, sun, night, wind, blackout values kept once a frame instead of once per object (same as fifteen-x/v3/0001) |
+| (in) | the same for haze, cloud shadow, wetness, lightning and the lamp list; and instance data marked "dynamic" goes up only when it changed (`src/render/stillTables.ts`, `?stilltables=0` turns that part off) |
 
 **Rule for new code:** a value set once a frame and read by many materials is `frameUniform()`, not `uniform()`. An instanced buffer that changes sets `needsUpdate = true`, as three asks anyway.
 
