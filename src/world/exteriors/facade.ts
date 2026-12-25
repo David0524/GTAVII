@@ -612,23 +612,23 @@ function facing(k: Kit, F: Facing | null, draw: (m: MatKey) => void) {
 }
 /** a shut shop's entrance: a porch let into the show window, a tiled floor, glass on its inner side, the door at its back. `e` is the bay's end it stands at, `dir` the way in along the wall */
 function shopPorch(k: Kit, e: number, dir: 1 | -1, w: number, d: number, deep: number, floor: number, sill: number, top: number, S: ShopStyle, room: [number, number, number]) {
-  const F = k.f, back = d - deep, inner = e + dir * w, inBack = e + dir * (w - 0.24), lo = Math.min(e, inBack), hi = Math.max(e, inBack), y0 = floor + 0.004, dw = Math.min(0.94, hi - lo - 0.12), c = (lo + hi) / 2, l0 = c - dw / 2, l1 = c + dw / 2, dh = Math.min(2.2, top - 0.3);
+  const F = k.f, back = d - deep, inner = e + dir * w, inBack = e + dir * (w - 0.24), lo = Math.min(e, inBack), hi = Math.max(e, inBack), y0 = floor + 0.004, yu = floor - 0.03, dw = Math.min(0.94, hi - lo - 0.12), c = (lo + hi) / 2, l0 = c - dw / 2, l1 = c + dw / 2, dh = Math.min(2.2, top - 0.3);
   k.rgb = null; k.uvMap = null; k.col = null; k.grime = 0.8;
   facing(k, { code: 4, col: [0.33, 0.31, 0.26] }, (m) => k.poly(m, dir > 0 ? [[e, y0, d], [inner, y0, d], [inBack, y0, back], [e, y0, back]] : [[inner, y0, d], [e, y0, d], [e, y0, back], [inBack, y0, back]], [0, 1, 0], [0.8, 0.8, 0.5, 0.5]));
   facing(k, S.frame, (m) => {
-    k.poly(m, dir > 0 ? [[e, y0, d], [e, y0, back], [e, top, back], [e, top, d]] : [[e, y0, back], [e, y0, d], [e, top, d], [e, top, back]], [dir, 0, 0], [0.75, 0.5, 0.45, 0.7]); // the side at the pier
+    k.poly(m, dir > 0 ? [[e, yu, d], [e, yu, back], [e, top, back], [e, top, d]] : [[e, yu, back], [e, yu, d], [e, top, d], [e, top, back]], [dir, 0, 0], [0.75, 0.5, 0.45, 0.7]); // the side at the pier
     k.poly(m, dir > 0 ? [[e, top, d], [e, top, back], [inBack, top, back], [inner, top, d]] : [[inner, top, d], [inBack, top, back], [e, top, back], [e, top, d]], [0, -1, 0], 0.45);
-    k.box(m, lo, l0, y0, top, back - 0.04, back + 0.03, ['back'], 0.7, 0.55); k.box(m, l1, hi, y0, top, back - 0.04, back + 0.03, ['back'], 0.7, 0.55); k.box(m, l0, l1, dh, dh + 0.08, back - 0.04, back + 0.03, ['back'], 0.7, 0.7);
+    k.box(m, lo, l0, yu, top, back - 0.04, back + 0.03, ['back'], 0.7, 0.55); k.box(m, l1, hi, yu, top, back - 0.04, back + 0.03, ['back'], 0.7, 0.55); k.box(m, l0, l1, dh, dh + 0.08, back - 0.04, back + 0.03, ['back'], 0.7, 0.7);
     // the leaf: stiles, rails, a kick plate
-    k.box(m, l0, l1, y0, y0 + 0.28, back - 0.03, back + 0.01, ['back'], 0.7, 0.5); k.box(m, l0, l1, dh - 0.11, dh, back - 0.03, back + 0.01, ['back'], 0.7, 0.7); for (const s of [l0, l1 - 0.09]) k.box(m, s, s + 0.09, y0, dh, back - 0.03, back + 0.01, ['back'], 0.7, 0.6);
-    k.box(m, inner - 0.035, inner + 0.035, y0, top, d - 0.03, d + 0.06, [], 0.8, 0.65); // the corner post
+    k.box(m, l0, l1, yu, y0 + 0.28, back - 0.03, back + 0.01, ['back'], 0.7, 0.5); k.box(m, l0, l1, dh - 0.11, dh, back - 0.03, back + 0.01, ['back'], 0.7, 0.7); for (const s of [l0, l1 - 0.09]) k.box(m, s, s + 0.09, y0, dh, back - 0.03, back + 0.01, ['back'], 0.7, 0.6);
+    k.box(m, inner - 0.035, inner + 0.035, yu, top, d - 0.03, d + 0.06, [], 0.8, 0.65); // the corner post
   });
   k.grime = 0.7; k.box('iron', l0 + 0.1, l1 - 0.1, y0 + 1.02, y0 + 1.06, back + 0.02, back + 0.06, []);
   const m0 = (l0 + l1) / 2; k.rgb = [room[0], dw / 2, room[2]]; k.uvMap = (s, y) => [s - m0, y - 0.55]; k.wall('shopglass', l0 + 0.09, l1 - 0.09, y0 + 0.28, dh - 0.11, back); k.wall('shopglass', l0, l1, dh + 0.08, top, back); k.rgb = null; k.uvMap = null;
   // the inner side: the show window goes round the corner
   const wx = inBack - inner, wd = back - d, L = Math.hypot(wx, wd), ax = dir > 0 ? inBack : inner, ad = dir > 0 ? back : d, ts = (dir > 0 ? -wx : wx) / L, td = (dir > 0 ? -wd : wd) / L; // (seen from the porch, left to right)
   const T: [number, number] = [F.tx * ts + F.nx * td, F.tz * ts + F.nz * td]; k.f = { ...F, ox: F.ox + F.tx * ax + F.nx * ad, oz: F.oz + F.tz * ax + F.nz * ad, tx: T[0], tz: T[1], nx: -T[1], nz: T[0] };
-  k.grime = 0.6; facing(k, S.base, (m) => k.wall(m, 0, L, y0, sill, 0.01)); k.rgb = [room[0], L / 2, room[2]]; k.uvMap = (s, y) => [s - L / 2, y - 0.55]; k.wall('shopglass', 0, L, sill, top, 0); k.rgb = null; k.uvMap = null;
+  k.grime = 0.6; facing(k, S.base, (m) => k.wall(m, 0, L, yu, sill, 0.01)); k.rgb = [room[0], L / 2, room[2]]; k.uvMap = (s, y) => [s - L / 2, y - 0.55]; k.wall('shopglass', 0, L, sill, top, 0); k.rgb = null; k.uvMap = null;
   k.f = F; k.grime = 0.6;
 }
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0, phase = 0, floors: (number | null)[] | null = null) {
@@ -709,18 +709,18 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     const GM: MatKey = unit && clear ? 'clearglass' : 'shopglass';
     k.rgb = shopRGB(lit, seed, hw, E?.kindId ?? 0, gTopUV); k.uvMap = (s2, y) => [s2 - mid, y - ry];
     if (door) {
-      const d0 = Math.max(a + 0.05, door.s - door.w / 2), d1 = Math.min(b - 0.05, door.s + door.w / 2), dh = Math.min(door.h, gTop - 0.1);
+      const d0 = Math.max(a + 0.05, door.s - door.w / 2), d1 = Math.min(b - 0.05, door.s + door.w / 2), dh = Math.min(door.h, gTop - 0.1), yb = Math.min(0, thr) - 0.02; // (from just under the threshold's top)
       if (d0 - a > 0.25) k.wall(GM, a, d0 - 0.05, sl, gTop, glassD);
       if (b - d1 > 0.25) k.wall(GM, d1 + 0.05, b, sl, gTop, glassD);
       { const c = [k.rgb, k.uvMap] as const; k.rgb = null; k.uvMap = null; // too narrow for glass: a painted panel beside the frame
-        if (d0 - a <= 0.25) facing(k, FR, (m) => k.wall(m, a, d0, 0, gTop, glassD)); if (b - d1 <= 0.25) facing(k, FR, (m) => k.wall(m, d1, b, 0, gTop, glassD)); [k.rgb, k.uvMap] = c; }
+        if (d0 - a <= 0.25) facing(k, FR, (m) => k.wall(m, a, d0, yb, gTop, glassD)); if (b - d1 <= 0.25) facing(k, FR, (m) => k.wall(m, d1, b, yb, gTop, glassD)); [k.rgb, k.uvMap] = c; }
       k.wall(GM, d0 - 0.05, d1 + 0.05, dh + 0.07, gTop + 0.02, glassD); // transom over the door
-      if (ST) { k.rgb = [k.rgb![0] + 4, k.rgb![1], k.rgb![2]]; k.wall('clearglass', d0, d1, 0.02, dh, glassD); } // interiors hang the leaf: this pane shows the shop from afar and is gone close by
+      if (ST) { k.rgb = [k.rgb![0] + 4, k.rgb![1], k.rgb![2]]; k.wall('clearglass', d0, d1, yb, dh + 0.01, glassD); } // interiors hang the leaf: this pane shows the shop from afar and is gone close by
       k.rgb = null; k.uvMap = null;
       // door frame and leaf (or leaves): dark varnished wood with a glazed upper panel, a brass push bar
       k.grime = 0.6;
       const FD = (m0: (m: MatKey) => void) => (FR ? facing(k, FR, m0) : m0('sash'));
-      FD((m) => { k.box(m, d0 - 0.06, d0, 0, dh + 0.08, glassD - 0.04, glassD + 0.06, []); k.box(m, d1, d1 + 0.06, 0, dh + 0.08, glassD - 0.04, glassD + 0.06, []);
+      FD((m) => { k.box(m, d0 - 0.06, d0, yb, dh + 0.08, glassD - 0.04, glassD + 0.06, []); k.box(m, d1, d1 + 0.06, yb, dh + 0.08, glassD - 0.04, glassD + 0.06, []);
         k.box(m, d0 - 0.06, d1 + 0.06, dh, dh + 0.08, glassD - 0.04, glassD + 0.06, []); });
       const leaves = door.w > 1.3 ? 2 : 1, lw = (d1 - d0) / leaves;
       if (!ST) for (let j = 0; j < leaves; j++) {
