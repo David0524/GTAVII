@@ -134,7 +134,7 @@ function blocks(a: number, b: number, y0: number, y1: number, w: (s: number, y: 
 // ---------------------------------------------------------------- No. 277, a white frame round a metal bay
 /** floor lines measured the same way: the first sill at 4.2 m, then one every 3.6 m; the frame closes at 18.6 m */
 function no277() {
-  n0 = 277; const len = face([X2, Z2], [X2, Z3]), s0 = 1.0, s1 = len - 0.95, Y0 = 4.25, st = 3.6, Y1 = 17.1, HEAD = 18.6, D = L === 2 ? 0.01 : -0.62;
+  n0 = 277; const len = face([X2, Z2], [X2, Z3]), s0 = 1.0, s1 = len - 0.95, Y0 = 4.25, st = 3.6, Y1 = 17.1, HEAD = 18.6, D = L === 2 ? 0.01 : -0.7;
   if (L === 2) { paint(WHITE, 0.88); K.wall(LIME, 0, s0, 3.95, Y1); K.wall(LIME, s1, len, 3.95, Y1); K.wall(LIME, s0, s1, 3.95, Y0); K.wall(LIME, 0, len, Y1, HEAD); }
   else { const near = (s: number) => Math.min(Math.abs(s - s0), Math.abs(s - s1)), w = (s: number, y: number) => 0.97 - 0.46 * Math.exp(-(HEAD - 0.4 - y) / 0.7) - 0.34 * Math.exp(-near(s) / 0.2) - 0.3 * Math.exp(-(y - 4.0) / 0.45) - 0.05 * Math.sin(y * 0.55 + s); blocks(0, s0, 3.95, Y1, w); blocks(s1, len, 3.95, Y1, w); blocks(s0, s1, 3.95, Y0, w); blocks(0, len, Y1, HEAD, w); }
   if (L < 2) {
@@ -148,7 +148,7 @@ function no277() {
   const base = K.f;
   if (L === 2) for (let f = 0; f < 4; f++) { const y0 = Y0 + f * st, g1 = y0 + 2.08, y1 = f < 3 ? y0 + st : Y1; for (let j = 0; j < 3; j++) pane(s0 + ((s1 - s0) * j) / 3, s0 + ((s1 - s0) * (j + 1)) / 3, y0, g1, 0.012, 0.18); paint(METAL, 1); K.wall(P(), s0, s1, g1, y1, 0.012); }
   else { // the bay in plan: a flat middle, and at each side a bent wing that runs back into the frame
-    const F0 = -0.08, W0 = 1.15, n = L ? 4 : 8, wing = Array.from({ length: n + 1 }, (_, i): P2 => { const t = i / n, a = (t * Math.PI) / 2; return [W0 * (0.45 * t + 0.55 * (1 - Math.cos(a))), D + (F0 - D) * (0.45 * t + 0.55 * Math.sin(a))]; }), left = wing.map(([x, d]): P2 => [s0 + x, d]), right = wing.map(([x, d]): P2 => [s1 - x, d]).reverse(), runs: P2[][] = [left, [left[n], right[0]], right];
+    const F0 = -0.08, W0 = 1.3, n = L ? 4 : 8, wing = Array.from({ length: n + 1 }, (_, i): P2 => { const t = i / n, a = (t * Math.PI) / 2; return [W0 * (0.45 * t + 0.55 * (1 - Math.cos(a))), D + (F0 - D) * (0.45 * t + 0.55 * Math.sin(a))]; }), left = wing.map(([x, d]): P2 => [s0 + x, d]), right = wing.map(([x, d]): P2 => [s1 - x, d]).reverse(), runs: P2[][] = [left, [left[n], right[0]], right];
     /** one bent sheet from y0 to y1, `o` out of the bay's face, shaded as a smooth curve; a pane gets its own coordinates */
     const sheet = (m: MatKey, Q: P2[], y0: number, y1: number, o: number, c: V3, top = 1) => { const a = Q[0], b = Q[Q.length - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ex: P2 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], ey: P2 = [-ex[1], ex[0]], mx: P2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k0 = K.f; // (local: s along the chord, d out of it)
       K.f = { ...k0, ox: k0.ox + k0.tx * mx[0] + k0.nx * mx[1], oz: k0.oz + k0.tz * mx[0] + k0.nz * mx[1], oy: k0.oy + y0, tx: k0.tx * ex[0] + k0.nx * ex[1], tz: k0.tz * ex[0] + k0.nz * ex[1], nx: k0.tx * ey[0] + k0.nx * ey[1], nz: k0.tz * ey[0] + k0.nz * ey[1] };
