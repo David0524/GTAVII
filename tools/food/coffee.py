@@ -43,7 +43,7 @@ def spoon(m, n):
     o = face_out(new_mesh('spoon', V, F + F2, np.r_[uv, uv]), True); c, s_ = math.cos(2.5), math.sin(2.5); set_co(o, co(o) @ np.array([[c, s_, 0], [-s_, c, 0], [0, 0, 1]]) + [.012, .050, 0]); return o
 N = 1024; g = (np.arange(N) + .5) / N; U, V_ = np.meshgrid(g, g); n1, n2, n3 = noise(N, 6, 1), noise(N, 40, 2), noise(N, 150, 3, 2); pic = np.ones((N, N, 3)) * [.87, .86, .825]; pic *= (.985 + .03 * n1)[..., None]
 line = lambda a, b: smooth(a - .0012, a + .0012, V_) * (1 - smooth(b - .0012, b + .0012, V_)); m = np.maximum(line(.066, .082), line(.092, .0955)) * (V_ < .3) * (.9 + .1 * n2); pic = pic * (1 - m[..., None]) + C(38, 82, 58) * m[..., None]
-drip = np.exp(-((U - .62) / .006) ** 2) * smooth(.235, .05, V_) * (V_ < .3) * (V_ > .035) * .55 + smooth(.40, .455, V_) * smooth(.475, .458, V_) * .30 * smooth(.35, .6, n1) + np.exp(-((V_ - .452) / .003) ** 2) * .35 * (n2 > .4); pic = L(pic, C(150, 104, 62), np.clip(drip, 0, .8))
+drip = smooth(.40, .455, V_) * smooth(.475, .458, V_) * .30 * smooth(.35, .6, n1) + np.exp(-((V_ - .452) / .003) ** 2) * .35 * (n2 > .4); pic = L(pic, C(150, 104, 62), np.clip(drip, 0, .8))
 q = np.hypot(U - .25, V_ - .75) / .24; cof = L(np.ones((N, N, 3)) * C(36, 18, 9), C(74, 40, 18), smooth(.90, 1.0, q)); film = smooth(.5, .75, noise(N, 22, 7)) * smooth(.2, .9, q) * .12; cof = L(cof, C(120, 84, 52), film); rng = np.random.default_rng(4)
 for _ in range(46):
     a = rng.normal(2.2, .5) if rng.random() < .7 else rng.uniform(0, 6.28); r = rng.uniform(.90, .975); s = rng.uniform(.0025, .0075); d = np.hypot(U - .25 - .24 * r * math.cos(a), V_ - .75 - .24 * r * math.sin(a)); cof = L(cof, C(158, 112, 70), np.exp(-((d - s) / .0011) ** 2) * .8)

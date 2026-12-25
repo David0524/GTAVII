@@ -9,27 +9,31 @@ def loft(rows, name, uv):
 STEEL = (.02, .02, .40, .16)
 def flat(x, w, z, h, y=0, n=8):
     """a lens-shaped section across y"""
-    t = np.linspace(0, 2 * math.pi, n, False); return [(x, y + w * math.cos(a), z + h * math.sin(a)) for a in t]
+    t = np.linspace(0, 2 * math.pi, n, False); sq = lambda s: math.copysign(abs(s) ** .55, s); return [(x, y + w * math.cos(a), z + h * sq(math.sin(a))) for a in t]          # stamped sheet: flat with rolled edges, not a lens
 prof = lambda q, pts: float(np.interp(q, *zip(*pts)))
-def handle(q): return prof(q, [(0, .0100), (.04, .0118), (.22, .0095), (.55, .0048), (.80, .0036), (1, .0040)]) * (math.sqrt(1 - (1 - min(1, q / .05)) ** 2) * .85 + .15), .0026 + .0050 * math.sin(math.pi * min(1, q * 1.02)) , prof(q, [(0, .0010), (.5, .0013), (1, .0015)])
+END = .080
+def along(m):
+    if m < 4: return [0, END * .5, 1.]
+    e = [0, .10, .30, .62, 1.] if m > 8 else [0, .35, 1.] if m > 4 else [0, 1.]; return [END * v for v in e] + list(np.linspace(END, 1, max(2, m - len(e) + 2))[1:])          # the round end gets its own steps
+def handle(q): return prof(q, [(0, .0092), (.08, .0092), (.24, .0076), (.52, .0042), (.80, .0033), (1, .0040)]) * (math.sqrt(1 - (1 - min(1, q / END)) ** 2) * .97 + .03), .0026 + .0050 * math.sin(math.pi * min(1, q * 1.02)) , prof(q, [(0, .0007), (.5, .0010), (1, .0012)])
 def fork(m, n):
-    r = [flat(-.095 + .115 * q, *((lambda w, z, h: (w, z, h))(*handle(q))), n=n) for q in np.linspace(0, 1, m)]
+    r = [flat(-.095 + .115 * q, *handle(q), n=n) for q in along(m)]
     for q in np.linspace(.1, 1, max(3, m // 3)): x = .020 + .030 * q; r.append(flat(x, prof(q, [(0, .0040), (.5, .0105), (1, .0125)]), .0026 + .0034 * q, .0012, n=n))
     o = [loft(r, 'fork', STEEL)]
     for k in range(4):
         y = (k - 1.5) * .0068; o.append(loft([flat(.049 + .044 * q, .0023 * (1 - .45 * q), .0060 + .0060 * math.sin(math.pi * q * .9) * .75 - .0030 * q, .0010 * (1 - .3 * q), y * (1 - .04 * q), n=max(4, n - 2)) for q in np.linspace(0, 1, max(3, m // 3))], 'fork', STEEL))
     return o
 def knife(m, n):
-    r = [flat(-.105 + .105 * q, handle(q)[0] * (1 if q < .5 else 1), .0040, .0030 - .0008 * q, n=n) for q in np.linspace(0, 1, m)]
-    for q in np.linspace(.06, 1, m): w = prof(q, [(0, .0050), (.12, .0088), (.75, .0100), (.92, .0072), (1, .0012)]); r.append(flat(.002 + .108 * q, w, .0032, .0011 * (1 - .4 * q), y=prof(q, [(0, 0), (.75, .0008), (1, .0060)]), n=n))
+    r = [flat(-.105 + .105 * q, handle(q)[0] * .92, .0034, min(.0022, .0010 + .02 * q), n=n) for q in along(m)]
+    for q in list(np.linspace(.06, .84, max(2, m - 5))) + ([.90, .95, .98, 1.] if m > 8 else [.94, 1.] if m > 4 else [1.]): w = prof(q, [(0, .0050), (.12, .0088), (.75, .0100), (.86, .0092), (.94, .0066), (.98, .0036), (1, .0010)]); r.append(flat(.002 + .108 * q, w, .0032, .0011 * (1 - .4 * q), y=prof(q, [(0, 0), (.75, .0008), (1, .0060)]), n=n))
     return [loft(r, 'knife', STEEL)]
 def spoon(m, n):
-    r = [flat(-.095 + .115 * q, *handle(q), n=n) for q in np.linspace(0, 1, m)]
+    r = [flat(-.095 + .115 * q, *handle(q), n=n) for q in along(m)]
     o = [loft(r, 'spoon', STEEL)]; a, b = max(4, m // 2) * 2, max(4, n); P = []
     for i in range(a + 1):
         q = i / a; w = .0205 * math.sin(math.acos(max(-1, min(1, 1 - 2 * q)))) ** .9 * (1 - .12 * q) + .0002
         for j in range(b + 1): t = j / b * 2 - 1; P.append((.018 + .058 * q, w * t, .0082 - .0062 * (1 - t * t) * math.sin(math.pi * (.10 + .86 * q)) ** .8))
-    F = [(i * (b + 1) + j, (i + 1) * (b + 1) + j, (i + 1) * (b + 1) + j + 1, i * (b + 1) + j + 1) for i in range(a) for j in range(b)]; k = len(P); P = np.array(P); F += [tuple(q + k for q in f[::-1]) for f in F]; uv = np.c_[STEEL[0] + (P[:, 0] - .018) / .058 * .3, STEEL[1] + .08 + P[:, 1] * 3]; bw = new_mesh('spoon', np.r_[P, P - [0, 0, .0011]], F, np.r_[uv, uv])
+    F = [(i * (b + 1) + j, (i + 1) * (b + 1) + j, (i + 1) * (b + 1) + j + 1, i * (b + 1) + j + 1) for i in range(a) for j in range(b)]; k = len(P); P = np.array(P); F += [tuple(q + k for q in f[::-1]) for f in F]; uv = np.c_[STEEL[0] + .17 + (P[:, 0] - .018) / .058 * .21, STEEL[1] + .08 + P[:, 1] * 3]; bw = new_mesh('spoon', np.r_[P, P - [0, 0, .0011]], F, np.r_[uv, uv])
     if sum(p.normal.z for p in list(bw.data.polygons)[:a * b]) < 0: bw.data.flip_normals()
     return o + [bw]
 def place(os_, x, y, rot, dz=0):
@@ -60,7 +64,9 @@ def bottle(seg, thin):
     b = BOT[2:] if not thin else [BOT[k] for k in ((2, 4, 6, 8, 10, 12) if thin == 1 else (2, 6, 9, 12))]; c = CAP if not thin else [CAP[k] for k in ((0, 2, 3, 5) if thin == 1 else (0, 3, 5))]; return [turn(b, 'glass', .52, .92, 1), turn(c, 'cap', .935, .99, 0)]
 # ---- the one picture (512 px in a sheet): steel, paper, bottle
 N = 1024; g = (np.arange(N) + .5) / N; U, V_ = np.meshgrid(g, g); n1, n2, n3 = noise(N, 6, 1), noise(N, 40, 2), noise(N, 200, 3, 2)
-pic = np.ones((N, N, 3)) * [.80, .795, .78]; pic *= (.95 + .05 * n1 - .05 * smooth(.6, .8, noise(N, 90, 4, 2)))[..., None]
+pic = np.ones((N, N, 3)) * [.86, .855, .84]; scr = ndimage.zoom(noise(256, 128, 4, 1)[:, :8], (4, 128), order=1)[:N, :N]; pic *= (.97 + .04 * n1 - .13 * smooth(.80, .92, scr) + .05 * smooth(.2, .08, scr))[..., None]          # years of washing: fine scratches along the metal
+vs = (V_ - STEEL[1]) / STEEL[3]; us = (U - STEEL[0]) / STEEL[2]; line_ = (np.exp(-((vs - .10) / .012) ** 2) + np.exp(-((vs - .40) / .012) ** 2)) * smooth(.36, .28, us) * smooth(.02, .05, us) * (vs < .55); pic *= (1 - .45 * np.clip(line_, 0, 1))[..., None]          # the stamped line round the handle's end
+pic = np.where(((U < .12) & (V_ > .38) & (V_ < .5))[..., None], L(np.ones((N, N, 3)) * C(186, 124, 66), C(110, 62, 28), n2), pic)          # toast crumbs
 pa = np.ones((N, N, 3)) * [.90, .895, .875]; emb = (np.sin(U * 2 * math.pi * 95) * np.sin(V_ * 2 * math.pi * 95)) ; ed = np.minimum(np.minimum(U - .5, 1 - U), np.minimum(V_, .5 - V_)); pa *= (1 - .025 * n3 - .035 * smooth(.2, .9, emb) * smooth(.045, .035, ed))[..., None]
 red = lambda z: smooth(.60, .64, z)
 z = (V_ - .52) / .40; ket = L(np.ones((N, N, 3)) * C(150, 20, 12), C(112, 10, 8), n1); film = smooth(.66, .72, z + .10 * (noise(N, 7, 8) - .5) + .05 * (n2 - .5)); ket = L(ket, C(92, 40, 34), film * .62); ket = L(ket, C(186, 60, 44), smooth(.62, .8, n2) * film * .5); ket = np.where((z < .02)[..., None], ket * .6, ket)
@@ -72,8 +78,13 @@ lp = np.asarray(lab, float)[::-1] / 255.; zy = np.clip(((z - .15) / .33) * 339, 
 cap = np.ones((N, N, 3)) * [.88, .87, .84]; cap *= (1 - .10 * (np.sin(U * 2 * math.pi * 36) > .2))[..., None]; crust = smooth(.952, .936, V_ + .012 * (n2 - .5)); cap = L(cap, C(92, 14, 8), crust * .9)
 pic = np.where(((U > .5) & (V_ < .5))[..., None], pa, pic); pic = np.where((V_ > .5)[..., None], np.where((V_ > .93)[..., None], cap, ket), pic); save_png(f'{out}/setting.png', pic)
 label_w = lambda o: np.where((lambda u: (abs((u[:, 0] * 2) % 1 - .5) < .43) & (((u[:, 1] - .52) / .40) > .15) & (((u[:, 1] - .52) / .40) < .48))(np.array([uvs(o)[np.nonzero(loops(o) == k)[0][0]] for k in range(len(o.data.vertices))])), .35, .97)
+def crumbs(n):
+    r = np.random.default_rng(17); V, F, UV = [], [], []
+    for m in range(n):
+        x, y = (r.normal(-.02, .05), r.normal(-.150, .012)) if m < n * .7 else (r.normal(.135, .010), r.normal(.03, .05)); s = r.uniform(.0005, .0014); b = len(V); V += [(x + s * r.uniform(.6, 1.3) * a, y + s * r.uniform(.6, 1.3) * c, z * s * r.uniform(.6, 1.1)) for a, c, z in ((1, 0, .3), (0, 1, .3), (-1, 0, .3), (0, -1, .3), (0, 0, 1.))]; UV += [(r.uniform(.02, .10), r.uniform(.40, .48))] * 5; F += [(b, b + 1, b + 4), (b + 1, b + 2, b + 4), (b + 2, b + 3, b + 4), (b + 3, b, b + 4)]
+    return new_mesh('crumbs', V, F, UV)
 def table(k, w=0.):
-    s = [(14, 8), (6, 5), (3, 4)][k]; nx = -.0; it = [(q, .06, .35) for q in place(napkin([10, 4, 2][k], [16, 6, 2][k]), -.175 - w, 0, 0)]; it += [(q, 1., 0) for q in place(fork(*s), -.175 - w, -.002, math.pi / 2 + .03, .0036)]; it += [(q, 1., 0) for q in place(knife(*s), .150 + w, -.004, math.pi / 2 - .02)]; it += [(q, 1., 0) for q in place(spoon(*s), .182 + w, -.006, math.pi / 2 + .02)]; return it
+    s = [(14, 8), (6, 5), (3, 4)][k]; nx = -.0; it = [(q, .06, .35) for q in place(napkin([10, 4, 2][k], [16, 6, 2][k]), -.175 - w, 0, 0)]; it += [(q, 1., 0) for q in place(fork(*s), -.175 - w, -.002, math.pi / 2 + .03, .0036)]; it += [(q, 1., 0) for q in place(knife(*s), .150 + w, -.004, math.pi / 2 - .02)]; it += [(q, 1., 0) for q in place(spoon(*s), .182 + w, -.006, math.pi / 2 + .02)]; it += [(crumbs(26), .1, .2)] if k == 0 and not w else []; return it
 for name, wide in (('setting', 0.), ('setting_wide', .040)):          # wide: round a platter
     S0 = table(0, wide); tr = bvh([q[0] for q in S0]); write_dish(f'{out}/{name}.bin', name, [join([arrays(q, TILE, tr, w, s) for q, w, s in table(k, wide)]) for k in range(3)], '*', dict(feet=[[-.175 - wide, 0, .046, .086], [.150 + wide, .004, .011, .108], [.182 + wide, .006, .018, .088]]))
 B0 = bottle(48, 0); tr2 = bvh(B0); write_dish(f'{out}/ketchup.bin', 'ketchup', [join([arrays(q, TILE, tr2, label_w(q) if q.name.startswith('glass') else .5, 0) for q in bottle([48, 16, 8][k], k)]) for k in range(3)], '*', {})

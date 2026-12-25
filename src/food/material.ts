@@ -40,12 +40,14 @@ export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: 
   // light that has gone through: warmer and deeper than the surface, strongest facing away from the lamp
   const through = alb.mul(alb).mul(key).mul(thin).mul(clamp(NL.negate().mul(0.6).add(0.35), 0, 1)).mul(a.y.mul(0.7).add(0.15)).mul(0.5);
   const ao: N = a.y, bounce = vec3(ao).div(vec3(1).sub(alb.mul(0.65).mul(float(1).sub(ao)))), soft: N = mix(down, up, Nn.y.mul(0.5).add(0.5)).mul(bounce);
-  const NV: N = clamp(dot(Nn, V), 0.02, 1), R: N = reflect(V.negate(), Nn), rough: N = mix(float(0.82), float(0.24), wet), al: N = rough.mul(rough), H = normalize(L.add(V)), NH: N = clamp(dot(Nn, H), 0, 1);
+  const NV: N = clamp(dot(Nn, V), 0.02, 1), R: N = reflect(V.negate(), Nn), rough: N = mix(mix(float(0.82), float(0.24), wet), float(0.15), steel), al: N = rough.mul(rough), H = normalize(L.add(V)), NH: N = clamp(dot(Nn, H), 0, 1);
   const a2 = al.mul(al), dn: N = NH.mul(NH).mul(a2.sub(1)).add(1), D = a2.div(dn.mul(dn).mul(Math.PI)), F0: N = mix(vec3(0.04), alb, steel), F: N = F0.add(vec3(1).sub(F0).mul(pow(float(1).sub(clamp(dot(H, V), 0, 1)), float(5))));
   const vis: N = float(0.25).div(max(clamp(NL, 0, 1).mul(NV).mul(0.7).add(rough.mul(0.3)), 0.05)), spec = key.mul(F.mul(D.mul(vis).mul(clamp(NL, 0, 1)).mul(open).mul(Math.PI).min(6)));
   // what the wet film mirrors: the lit ceiling and the lamps above, the dim room at eye height, the counter below
   const FE: N = F0.add(max(vec3(float(1).sub(rough)), F0).sub(F0).mul(pow(float(1).sub(NV), float(5)))), room: N = mix(down.mul(0.7), up.mul(1.25), smoothstep(-0.2, 0.75, R.y)).add(key.mul(smoothstep(mix(float(0.2), float(0.8), wet), float(1), dot(R, L)).mul(0.6).mul(open)));
-  const mirror = room.mul(FE).mul(clamp(ao.mul(ao).add(ao).mul(0.5), 0, 1)).mul(wet.mul(0.8).add(0.35));
+  // bare steel shows the room itself: bright ceiling, a dark line where the walls meet the counter, the lamp as a hard spot
+  const plain: N = mix(down.mul(0.45), up.mul(1.75), smoothstep(0.02, 0.42, R.y)).mul(float(1).sub(smoothstep(0.16, 0.02, R.y.sub(0.52).abs()).mul(0.38))).add(key.mul(smoothstep(0.955, 0.995, dot(R, L)).mul(5)).mul(open));
+  const mirror = mix(room, plain, steel).mul(FE).mul(clamp(ao.mul(ao).add(ao).mul(0.5), 0, 1)).mul(wet.mul(0.8).add(0.35));
   mat.colorNode = alb.mul(soft.add(key.mul(lit))).mul(steel.mul(-0.92).add(1)).add(through).add(spec).add(mirror);
   void positionLocal; void normalLocal; void vec2;
   return mat;

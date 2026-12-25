@@ -48,6 +48,5 @@ The six checks of `PHOTOREAL_STANDARD.md`, in the running game, on High and Low,
 
 ## Known faults, to do when next in the file
 
-- `eggs.py`, home fries: the paprika hardly shows.
 - `reuben_eaten.py`, close up: the bitten bread is fluted straight up and down (needs crumb relief), a thin pale edge stands at the front corner of the bite, and the filling is a little soft (its picture has 256 pixels).
 - `porterhouse.py`, bone alone: a small pale spot on its left foot, seen close.
