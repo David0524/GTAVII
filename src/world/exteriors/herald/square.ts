@@ -121,7 +121,7 @@ function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       if (lod < 2) { const g = (q: number, d: number) => { const w = k.w(q, 0, d), v = t.groundAt(w[0], w[2]); return v === null ? 0 : v + 0.15 - oy; }, p = a + 0.27, q = b - 0.27, N = 3; paint([0.8, 0.8, 0.82], 0.75);
         for (let u = 0; u < N; u++) { const s0 = p + ((q - p) * u) / N, s1 = p + ((q - p) * (u + 1)) / N, up = spec.faces[fI].doors?.some((e) => e.s > a && e.s < b) ? 0.03 : 0.09, y00 = g(s0, 0) + up, y11 = g(s1, 0) + up; k.poly('limestone_smooth', [[s0, y00, 0.05], [s1, y11, 0.05], [s1, y11, -0.32], [s0, y00, -0.32]], [0, 1, 0]); k.poly('limestone_smooth', [[s0, y00 - 0.12, 0.05], [s1, y11 - 0.12, 0.05], [s1, y11, 0.05], [s0, y00, 0.05]], [0, 0, 1]); } }
       if (kinds[i] === kinds[i - 1]) continue; let j = i; while (kinds[j + 1] === kinds[i]) j++;
-      const word = SCRIPT[kinds[i]] ?? TRADE[kinds[i]], G = SCRIPT[kinds[i]] ? GLYPHS_ITALIC : GLYPHS_ROMAN, tr = SCRIPT[kinds[i]] ? 0.04 : 0.13; if (!word) continue; const c = (a + e[j + 1]) / 2, h0 = SCRIPT[kinds[i]] ? 0.5 : 0.42, h = Math.min(h0, (h0 * (e[j + 1] - a - 0.7)) / lettersWidth(word, h0, tr, G));
+      const word = SCRIPT[kinds[i]] ?? TRADE[kinds[i]], G = SCRIPT[kinds[i]] ? GLYPHS_ITALIC : GLYPHS_ROMAN, tr = SCRIPT[kinds[i]] ? 0.04 : 0.13; if (!word) continue; const c = (a + e[j + 1]) / 2, h0 = SCRIPT[kinds[i]] ? 0.5 : 0.42, h = Math.min(h0, (h0 * (e[j + 1] - a - (j > i ? 2.4 : 0.7))) / lettersWidth(word, h0, tr, G));
       const y = (y0 + y1) / 2 - h * 0.36; if (lod < 2) { paint([0.004, 0.004, 0.004], 1); letters(k, 'roofkit', word, c, y - 0.022, 0.1865, h, 0, 2, tr, G); }
       paint([0.66, 0.46, 0.19], 1); letters(k, 'roofkit', word, c, y, lod === 2 ? 0.17 : 0.2, h, 0.035, lod, tr, G);
     }
