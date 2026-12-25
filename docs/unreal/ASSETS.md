@@ -1,5 +1,7 @@
 # Asset contract: how every piece reaches Unreal
 
+> **Closed on December 25, 2026.** The owner decided: no money, and our own engine instead of Unreal (docs/PLAN.md on claude/awesome-keller-i9tmmu). Nothing here was ever run in Unreal. Kept as notes; do not act on it, spend nothing.
+
 December 25, 2026. For Unreal 5.9. Read it whole; it is short on purpose. Questions to the Unreal chat.
 **Status: checked against Epic's documentation, not yet tried in Unreal.** If the first real import shows an error here, this file changes and you are told.
 

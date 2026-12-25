@@ -84,3 +84,6 @@ unreal/Intermediate/
 unreal/Saved/
 unreal/Content/
 unreal/out/
+
+# generated on the machine that builds (tools/unreal)
+unreal/Import/_generated/

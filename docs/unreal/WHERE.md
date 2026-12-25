@@ -1,5 +1,7 @@
 # Where Unreal gets built and rendered
 
+> **Closed on December 25, 2026.** The owner decided: no money, and our own engine instead of Unreal (docs/PLAN.md on claude/awesome-keller-i9tmmu). Nothing here was ever run in Unreal. Kept as notes; do not act on it, spend nothing.
+
 Checked December 25, 2026. Prices in US dollars, before tax. Engine: Unreal 5.9, the version Epic's documentation covers today [1].
 "Not verified" means no source, or only a private person's report. Nothing here has been tried yet.
 

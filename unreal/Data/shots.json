@@ -1,0 +1,8 @@
+{
+  "_note": "Fixed cameras. p and to in meters, x east, y up, z south. fov_v is the browser's vertical angle; Unreal wants the horizontal one, unreal/Scripts/t74.py converts.",
+  "fifth_23rd_night_2230": {
+    "area": "fifth_23rd", "p": [-14.6, 1.34, -24.6], "to": [-60.0, 3.81, -31.0], "fov_v": 60.0, "size": [1920, 1080], "date": "1974-06-21", "time": "22:30", "weather": "clear",
+    "reference": "shots/look/candidates/fifth_23rd_night_2230.jpg on claude/look-critic-74 (taken from 1.65 m and aimed lower, so it does not lie exactly over this camera)",
+    "from": "jam_night in tools/look/spots.ts on claude/look-critic-74: at -14.6, 1.5, -24.6 and to -60, 4.2, -31, both heights over the drawn ground (-0.16 and -0.39 there)"
+  }
+}
