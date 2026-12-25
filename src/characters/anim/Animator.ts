@@ -4,12 +4,12 @@
  * actions (full body / upper body), posture additives (heat slump, age stoop, breathing) and
  * lean into acceleration and turns. Root motion is never used: position belongs to the engine.
  */
-import { thumbAtRest, touchTips, type Touching } from './fingers';
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../rig';
 import { AnimLibrary, Pose, clearAcc, normalizePose, type Clip } from './AnimLibrary';
 import { MASKS, handShape } from './authored';
 import { easyPace, pickWalk, trait, ownBeat, heavy } from './walks';
 import { softReach, KNEE_SOFT } from './reach';
+import { thumbAtRest, touchTips, type Touching } from './fingers';
 
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
