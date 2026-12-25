@@ -378,3 +378,12 @@ The probe now also takes the picture without the crowd and lists whoever shows w
 ## Folds in the pictures (2026-12-24, in the bake tool, for the next bake)
 
 The bake can paint how much sky each fold of the full-detail cloth sees into the picture (`folds` in `page.ts`, no memory, no cost). Lit and next to the full-detail person at 5 and 10 m: the baked bodies already match him, because **the full-detail street clothes are as flat as ours**. At strength 1 the folds overshoot and look shiny; 0.5 is the default. The real gain has to come from characters' new cloth, which this then carries past the near ring.
+
+## 25 Dec: clothes colours for copies, things in hands, far figures
+
+- **Copies of one person wear other colours.** Up to three a person (`src/characters/wardrobe/dye.ts`); 146 of the 167 street people have three, 6 have none (nothing in reach of a very dark or bright cloth). The bake marks the cloth in the picture's alpha by building each person twice more in test colours (`clothMask` in `tools/crowd/bake/page.ts`); near, middle and far bodies multiply by the same factors. No draw and no texture more; the people texture went from two to three texels a person. Works only for people baked from now on (`cloth: 1` in pool.json): **nobody is dyed until the rebake**.
+- **Far figures keep their own clothes, skin tone and height.** Before, their colours were drawn by chance and changed as they came nearer (`?oldfar` shows it).
+- **Hands:** 144 of 167 carry something, 95 before (envelope, book, lunch pail, small paper bag, rolled paper, parcel: `streetThings` in outfit.ts; `?oldhands`).
+- **Knots:** `tools/crowd/knots.ts` counts them in the simulation. 35% of people stand in knots of four or more, nearly all at the crossings; with sim.
+- **Known to fail until the rebake:** `crowd-same-clothes` (the baked people wear the old clothes, the full bodies the new ones) and `crowd-adults` (24 of 197 measure under 7 heads tall with the new body sizes). Release candidate stays 49184011.
+- Not checked yet: the colours in the game itself, WebGPU.

@@ -364,7 +364,7 @@ export function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, 
 
 export interface CarriedRange { id: string; v0: number; v1: number }
 /** props in the hand, bound to it alone (a shoulder bag is worn) */
-const HELD = /^(newspaper|briefcase|handbag|tote|shoppingBag|paperBag|umbrella|cigarette)$/;
+const HELD = /^(envelope|book|lunchPail|lunchBag|rolledPaper|parcel|newspaper|briefcase|handbag|tote|shoppingBag|paperBag|umbrella|cigarette)$/;
 function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
   const J = ctx.shape.joints;
   const jp = (n: string): V3 => [J[JI[n] * 3], J[JI[n] * 3 + 1], J[JI[n] * 3 + 2]];
@@ -471,6 +471,37 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       box(mb, at(out, f.along, 0.2), f.across, f.along, f.palm, 0.11, 0.15, 0.055, { cA: col, cB: col, m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
       // the rolled top (a store bag: its coloured band) where the fingers grip
       box(mb, at(out, f.along, 0.045), f.across, f.along, f.palm, 0.113, 0.014, 0.058, { cA: lip, cB: lip, m0: [0, 0, 0.9, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
+      break;
+    }
+    // --- what else people carry on a weekday (streetThings, wardrobe/outfit.ts); all in the right hand, hanging with the arm
+    case 'envelope': case 'book': { // held by the upper edge, flat against the leg
+      const f = handFrame('r'), book = id === 'book', H = book ? 0.105 : 0.115, col = lin(book ? ['#5a2a2a', '#2c3a55', '#3f4a36', '#8a7a56'][ctx.app.seed % 4] : '#b89a68'), page = lin('#d6cdb8');
+      const c = at(at(f.c, f.along, H - 0.03), f.palm, book ? 0.024 : 0.016), m = (k: typeof col): MatData => ({ cA: k, cB: k, m0: [0, 0, 0.85, 0], m1: [KIND.paper, 0.1, 0.2, 0] });
+      if (!book) { box(mb, c, f.across, f.along, f.palm, 0.155, H, 0.004, m(col), f.joint); break; }
+      for (const s of [-1, 1]) box(mb, at(c, f.palm, s * 0.012), f.across, f.along, f.palm, 0.075, H, 0.0015, m(col), f.joint);
+      box(mb, at(c, f.across, 0.0735), f.across, f.along, f.palm, 0.0015, H, 0.0135, m(col), f.joint); box(mb, at(c, f.across, -0.002), f.across, f.along, f.palm, 0.071, H - 0.003, 0.0105, m(page), f.joint);
+      break;
+    }
+    case 'lunchPail': case 'parcel': { // a workman's steel pail with a round lid; a parcel in brown paper, carried by its string
+      const f = handFrame('r'), pail = id === 'lunchPail', g = at(at(f.c, f.along, -0.012), f.palm, 0.016), W = pail ? 0.125 : 0.14, H = pail ? 0.065 : 0.09, D = pail ? 0.055 : 0.032, top = pail ? 0.085 : 0.04;
+      const steel: MatData = { cA: lin(ctx.app.seed % 2 ? '#22262a' : '#4a5650'), cB: lin('#6a6c6a'), m0: [0, 0, 0.5, 0.2], m1: [KIND.metal, 0.3, 0.4, 0] }, wrap: MatData = { cA: lin('#a08058'), cB: lin('#a08058'), m0: [0, 0, 0.92, 0], m1: [KIND.paper, 0.2, 0.3, 0] }, string: MatData = { cA: lin('#d8ceb8'), cB: lin('#d8ceb8'), m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0, 0, 0] };
+      const c = at(g, f.along, top + H); box(mb, c, f.across, f.along, f.palm, W, H, D, pail ? steel : wrap, f.joint);
+      if (pail) {
+        box(mb, at(c, f.along, -H - 0.014), f.across, f.along, f.palm, W, 0.015, D * 0.86, steel, f.joint); box(mb, at(c, f.along, -H - 0.036), f.across, f.along, f.palm, W, 0.008, D * 0.55, steel, f.joint);
+        box(mb, g, f.across, f.along, f.palm, 0.05, 0.007, 0.007, leather('#1e1a18'), f.joint); for (const s of [-1, 1]) box(mb, at(at(g, f.across, s * 0.05), f.along, 0.018), f.across, f.along, f.palm, 0.003, 0.02, 0.003, steel, f.joint);
+      } else {
+        box(mb, c, f.across, f.along, f.palm, W + 0.002, 0.002, D + 0.002, string, f.joint); box(mb, c, f.across, f.along, f.palm, 0.002, H + 0.002, D + 0.002, string, f.joint); box(mb, at(g, f.along, top / 2), f.across, f.along, f.palm, 0.002, top / 2, 0.002, string, f.joint);
+      }
+      break;
+    }
+    case 'lunchBag': { // small, its top rolled down into the fist
+      const f = handFrame('r'), out = at(f.c, f.palm, 0.035), k: MatData = { cA: lin('#a07c50'), cB: lin('#a07c50'), m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0.2, 0.4, 0] };
+      box(mb, at(out, f.along, 0.125), f.across, f.along, f.palm, 0.062, 0.085, 0.036, k, f.joint); box(mb, at(out, f.along, 0.032), f.across, f.along, f.palm, 0.056, 0.012, 0.012, k, f.joint);
+      break;
+    }
+    case 'rolledPaper': { // the paper rolled up, through the fist: two squares turned against each other make it round
+      const f = handFrame('r'), c = at(at(f.c, f.along, 0.012), f.palm, 0.022), r = 0.0165, q = Math.SQRT1_2, a = f.along, p = f.palm;
+      box(mb, c, f.across, a, p, 0.17, r, r, paper, f.joint); box(mb, c, f.across, [0, 1, 2].map((k) => (a[k] + p[k]) * q) as V3, [0, 1, 2].map((k) => (p[k] - a[k]) * q) as V3, 0.169, r, r, paper, f.joint);
       break;
     }
     case 'umbrella': { // closed, carried
