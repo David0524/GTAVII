@@ -6,6 +6,7 @@
 import { pennLobby } from './pennLobby';
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
+import { farOnly } from '../farKit';
 import { hotelPortico, porticoShadow, staffDoor } from './portico';
 
 type P2 = [number, number]; type V3 = [number, number, number];
@@ -16,6 +17,9 @@ const STONE: MatKey = 'limestone_smooth', BUFF: MatKey = 'terracotta_buff', BRON
 const HOTEL_TINT: BuildingSpec['tint'] = { limestone_smooth: [0.8, 0.765, 0.69], limestone: [0.8, 0.77, 0.7] /* cream-yellow limestone, sooted */, terracotta_buff: [0.57, 0.54, 0.485] /* gray-tan brick */, stone: [1.1, 1.15, 1.25], shopfront: [1.4, 0.64, 0.5] /* bronze, darkened */ };
 /** dark anodized bronze and grey-brown spandrel glass: 6 to 10% reflectance */
 const PENN_TINT: BuildingSpec['tint'] = { paint: [0.085, 0.07, 0.056] as V3, limestone_smooth: [0.62, 0.62, 0.64], shopfront: [0.75, 0.42, 0.42] };
+
+/** smooth metal, precast concrete and glass: the kit's old paint, chipped down to its red primer, is not for these */
+const PENN_SWAP: BuildingSpec['swap'] = { 0: { paint: 'roofkit' }, 1: { paint: 'roofkit' }, 2: { paint: 'roofkit' } };
 
 function floorsFor(style: Style, h: number, ground: boolean): { floors: FloorSpec[]; crown: number } {
   const crown = style === 'hotelWing' || style === 'hotelTop' ? 1.2 : style === 'hotelBase' ? 1.5 : 0.7, out: FloorSpec[] = [];
@@ -45,7 +49,7 @@ function curtainWall(faces: { a: P2; b: P2 }[], from: number, to: number, piers 
         const y0 = i * h, plant = i > 0 && i % 21 === 20, g0 = y0 + 0.95, floorLit = rnd() < 0.22;
         k.grime = 0.8; k.wall(BRONZE, 0, L, y0, plant ? y0 + h : g0, 0, [0.7, 0.7, 0.9, 0.9]); if (plant) { if (lod < 2) for (let y = y0 + 0.4; y < y0 + h - 0.3; y += 0.5) { k.grime = 0.4; k.wall(BRONZE, 0, L, y, y + 0.16, 0.01); } continue; }
         if (lod < 2) { k.grime = 0.5; k.poly(BRONZE, [[0, g0, D], [0, g0, 0], [L, g0, 0], [L, g0, D]], [0, 1, 0]); }
-        for (let j = 0; j < bays; j += step) { const s0 = j * m, s1 = Math.min(L, (j + step) * m), c = (s0 + s1) / 2; k.rgb = t.glassRGB(floorLit ? rnd() < 0.8 : rnd() < 0.1, piers && rnd() < 0.9 ? [0.11, 0.115, 0.118][(i + j) % 3] : rnd(), (s1 - s0) / 2, rnd() < (piers ? 0.1 : 0.35) ? 0.5 + rnd() * 1.6 : 99); k.uvMap = (s, y) => [s - c, y - g0]; k.wall('glass', s0, s1, g0, y0 + h, D); k.rgb = null; k.uvMap = null; }
+        for (let j = 0; j < bays; j += step) { const s0 = j * m, s1 = Math.min(L, (j + step) * m), c = (s0 + s1) / 2; k.rgb = t.glassRGB(floorLit ? rnd() < 0.8 : rnd() < 0.1, piers && rnd() < 0.9 ? [0.11, 0.115, 0.118][(i + j) % 3] : rnd(), (s1 - s0) / 2, rnd() < (piers ? 0.1 : 0.35) ? 0.5 + rnd() * 1.6 : 99); k.uvMap = (s, y) => [s - c, y - g0]; k.wall('glass', s0, s1, g0, y0 + h + (D ? 0.12 : 0), D); /* up behind the next spandrel: a slit of sky showed there from the sidewalk */ k.rgb = null; k.uvMap = null; }
       }
       const every = lod === 2 ? 2 : 1; for (let j = 0; j <= bays; j += every) { const s = Math.min(L - half, Math.max(half, j * m)); k.grime = 0.95; if (piers) k.col = PIER; if (lod === 2) k.wall(BRONZE, s - (piers ? 0.5 : 0.11), s + (piers ? 0.5 : 0.11), foot, to - from, 0.02); else k.box(BRONZE, s - half, s + half, foot, to - from, D, out, ['back', 'top', 'bottom'], 1, 0.9); }
       if (piers && from > 1 && !(f.a[0] === f.b[0] && f.b[1] < f.a[1]) /* Seventh Avenue has its own hall there */) { k.col = [0.05, 0.043, 0.034]; k.box('roofkit', 0, L, -1.32, 0.3, 0.02, 0.24, ['back'], 1, 0.7); k.col = null; } // a plain bronze band over the lobby's glass
@@ -55,16 +59,28 @@ function curtainWall(faces: { a: P2; b: P2 }[], from: number, to: number, piers 
   };
 }
 
+/** the same wall past 260 m: ribbons of dark glass between darker spandrels, eight meters to a light switch, Two Penn's concrete piers in front. Without it
+ *  the far city's plain front stood there, a pale tower with small windows until one came near */
+function curtainFar(faces: { a: P2; b: P2 }[], from: number, to: number, piers: boolean) {
+  return (k: Kit, oy: number, t: FacadeTools) => { const F = farOnly(k, [0.055, 0.047, 0.04]), H = to - from, n = Math.max(1, Math.round(H / 3.7));
+    for (const f of faces) { const { fr, L } = t.frameFor(f.a, f.b, oy + from); k.f = fr; k.resetState(); k.col = [0.055, 0.047, 0.04]; const g = Math.max(1, Math.round(L / 7.75)), foot = piers && from < 6 ? -from - 1.4 : 0;
+      for (let j = 0; j < g; j++) F.windows((j * L) / g, ((j + 1) * L) / g, 0, H - 0.9, n);
+      k.wall('paint', 0, L, H - 0.9, H + 0.9, 0.02); if (piers) { k.col = [0.36, 0.325, 0.27]; const b = Math.max(1, Math.round(L / 3.1)); for (let j = 0; j <= b; j++) { const s = Math.min(L - 0.3, Math.max(0.3, (j * L) / b)); k.wall('paint', s - 0.42, s + 0.42, foot, H, 0.5); } k.wall('paint', 0, L, H - 0.9, H + 0.9, 0.52); } }
+    k.resetState(); };
+}
+
 /** Two Penn's plaza on Seventh: planters of pebbled concrete with dark shrubs along the piers, a lantern between them (the same photograph; its broad steps wait for ground of their own) */
 function planters(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, x: number, z0: number, z1: number) {
   if (lod === 2) return; const { fr, L } = t.frameFor([x, z1], [x, z0], oy); k.f = fr; k.resetState(); let q = 0x2f6e2b1; const rnd = () => { q = (Math.imul(q ^ (q >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((q ^ (q >>> 13)) >>> 0) / 4294967296; };
   for (let s = 9; s < L - 14; s += 15.5) {
     if (Math.abs(s + 4 - L / 2) < 9) continue; const a = s, b = s + 8, d0 = 1.5, d1 = 3.3, p = k.w((a + b) / 2, 0, 2.4), g = t.groundAt(p[0], p[2]), y = g === null ? 0 : g + 0.15 - oy, h = y + 1.0;
     k.col = [0.4, 0.31, 0.2]; k.box('stone', a, b, y - 0.8, h, d0, d1, ['bottom', 'top'], 1, 0.6); k.box('stone', a, b, h - 0.02, h + 0.02, d0, d0 + 0.2, ['bottom', 'back']); k.box('stone', a, b, h - 0.02, h + 0.02, d1 - 0.2, d1, ['bottom', 'back']); k.col = [0.05, 0.04, 0.03]; k.poly('stone', [[a, h - 0.06, d1], [b, h - 0.06, d1], [b, h - 0.06, d0], [a, h - 0.06, d0]], [0, 1, 0]);
-    // clipped yew: a dark lumpy body, small needles standing off it all over
-    const N = lod ? 5 : 9, W = (b - a - 0.5) / N, top = (q: number) => 0.42 + 0.2 * Math.abs(Math.sin(q * 2.3 + s)); k.col = [0.009, 0.015, 0.008];
-    for (let q = 0; q < N; q++) { const u = a + 0.25 + (q + 0.5) * W, H = top(q); k.f = { ...fr }; k.lathe('roofkit', [u, h - 0.1, (d0 + d1) / 2], [0, 1, 0], [[W * 0.72, 0], [W * 0.86, H * 0.45], [W * 0.62, H * 0.85], [0, H]], lod ? 7 : 10, [false, false]); k.lathe('roofkit', [u + W * 0.2, h - 0.1, d1 - 0.62], [0, 1, 0], [[0.38, 0], [0.42, H * 0.5], [0.24, H * 0.8], [0, H * 0.9]], lod ? 6 : 9, [false, false]); }
-    for (let i = 0, n = lod ? 420 : 1300; i < n; i++) { const c = a + 0.25 + rnd() * (b - a - 0.5), H = top(Math.floor((c - a - 0.25) / W)), v = rnd(), front = v < 0.6, y0 = h + (front ? rnd() * H * 0.85 : H * 0.78 + rnd() * 0.12), d = front ? d1 - 0.24 + rnd() * 0.07 - (y0 - h) * 0.35 : d0 + 0.3 + rnd() * (d1 - d0 - 0.6), w = (lod ? 0.055 : 0.032) * (0.7 + rnd() * 0.6), r = rnd() * 6.28, x1 = Math.cos(r) * w, y2 = Math.sin(r) * w, g = 0.6 + rnd() * 0.8; k.col = [0.02 * g, 0.036 * g, 0.015 * g]; k.poly('roofkit', [[c - x1, y0 - y2, d], [c + x1, y0 + y2, d + 0.02], [c - y2 * 0.6, y0 + x1 * 0.6 + w * 0.8, d + 0.05]], front ? [0, 0.35, 0.93] : [0, 0.95, 0.3]); }
+    // clipped yew: one rounded body over the planter's length, its skin broken into tufts light and dark, leaves standing off it
+    const nu = lod ? 34 : 80, nv = lod ? 9 : 18, a1 = a + 0.14, b1 = b - 0.14, dm = (d0 + d1) / 2, hd = (d1 - d0) / 2 - 0.16, hs = (i: number, j: number) => Math.abs(Math.sin(i * 12.9898 + j * 78.233 + s) * 43758.5453) % 1;
+    const skin = (u: number, v: number, out = 0): V3 => { const g = Math.PI * v, end = Math.pow(Math.min(1, Math.min(u, 1 - u) * 14), 0.4), H = 0.52 + 0.05 * Math.sin(u * 9 + s) + 0.035 * Math.sin(u * 23 + s * 2), c = Math.cos(g), z = Math.sign(c) * Math.pow(Math.abs(c), 0.45), y = Math.pow(Math.sin(g), 0.45); return [a1 + u * (b1 - a1), h - 0.08 + (y * H + out) * (0.35 + 0.65 * end), dm + z * (hd + out) * (0.6 + 0.4 * end)]; };
+    const P = (i: number, j: number) => skin(i / nu, j / nv, (hs(i, j) - 0.5) * 0.07), nl = (j: number): V3 => { const g = (Math.PI * j) / nv; return [0, Math.sin(g), Math.cos(g)]; }, C = (i: number, j: number): V3 => { const g = (0.45 + hs(i + 40, j) * 1.0) * (0.45 + 0.55 * Math.sin((Math.PI * j) / nv)); return [0.03 * g, 0.052 * g, 0.021 * g]; };
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) k.lit('roofkit', [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], [nl(j), nl(j), nl(j + 1), nl(j + 1)], [C(i, j), C(i + 1, j), C(i + 1, j + 1), C(i, j + 1)]);
+    for (let i = 0, n = lod ? 260 : 1300; i < n; i++) { const p = skin(0.02 + rnd() * 0.96, 0.06 + rnd() * 0.8, 0.025), w = (lod ? 0.04 : 0.028) * (0.7 + rnd() * 0.6), r = rnd() * 6.28, x1 = Math.cos(r) * w, y2 = Math.sin(r) * w, g = 0.6 + rnd() * 0.8; k.col = [0.032 * g, 0.056 * g, 0.022 * g]; k.poly('roofkit', [[p[0] - x1, p[1] - y2, p[2]], [p[0] + x1, p[1] + y2, p[2] + 0.02], [p[0] - y2 * 0.6, p[1] + x1 * 0.6 + w * 0.8, p[2] + 0.02]], [0, 0.6, 0.8]); }
     const c = b + 3.4; k.col = [0.045, 0.043, 0.04]; k.box('roofkit', c - 0.07, c + 0.07, y, y + 3.4, 2.4 - 0.07, 2.4 + 0.07, ['bottom'], 1, 0.8); k.box('roofkit', c - 0.3, c + 0.3, y + 3.92, y + 4.04, 2.1, 2.7, [], 1, 0.7); k.col = [1, 0.88, 0.66]; k.box('globe', c - 0.22, c + 0.22, y + 3.4, y + 3.92, 2.18, 2.62, ['top', 'bottom']);
   }
   k.resetState();
@@ -79,7 +95,7 @@ export function massSpecs(name: string, address: string, gameId: number, ms: Mas
     const faces: FaceSpec[] = F.flatMap(([a, b], i) => (shown[i] ? [{ a, b, kind: 'street' as const, bay: glass ? 1.65 : m.id === 'penn_base' ? 3.9 : 3.6, ...(glass ? { quiet: [0, 999] as P2 } : {}), ...(m.style === 'piers' ? { trade: 13 } : {}) /* Two Penn has lobbies at its foot, no shops */, ...(m.id === 'penn_base' && i === 2 ? { quiet: [STAFF - 1.9, STAFF + 1.9] as P2 } : {}), ...(m.id === 'penn_base' && i === 3 ? { quiet: [PORTICO - 10.5, PORTICO + 10.5] as P2 } : {}), margin: glass ? 0.25 : 0.8, shopBay: glass ? 6.6 : 3.9, hipA: !glass, hipB: !glass, doors: (doors[m.id] ?? []).filter((d) => d.face === i).map(({ s, w, kindId }) => ({ s, w, kindId })) }] : []));
     if (glass) { // the sidewalk storey from the grammar, the glass above it from its own builder
       const G = m.from < 1 ? 5.2 : 0, roof = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]] as P2[], wall = curtainWall(faces, m.from + G, m.to, m.style === 'piers'), common = { name, address, gameId: m.gameId ?? gameId, bbox: [x0, x1, z0, z1] as BuildingSpec['bbox'], collapse: 'faces' as const, seat, tint: PENN_TINT, blades: [], reveal: 0.1, heads: 'lintel' as const };
-      const top: BuildingSpec = { ...common, id: m.id, floors: [{ kind: 'single', h: m.from + G < 1 ? m.to - 1 : 0.12 }], cornice: { h: 0, proj: 0 }, roofH: m.to, faces, build: (k, oy, lod, t) => { wall(k, oy, lod, t); k.grime = 0.7; k.worldPoly('roof', roof.map(([x, z]) => [x, oy + m.to, z] as V3), [0, 1, 0]); if (m.id === 'twopenn') { planters(k, oy, lod, t, x1, z0, z1); pennLobby(k, oy, lod, t, [x1, z1], [x1, z0], G); } },
+      const top: BuildingSpec = { ...common, id: m.id, floors: [{ kind: 'single', h: m.from + G < 1 ? m.to - 1 : 0.12 }], cornice: { h: 0, proj: 0 }, roofH: m.to, faces, ownFar: true, swap: PENN_SWAP, build: (k, oy, lod, t, part) => { if (part) { if (part === 'distant') { curtainFar(faces, m.from + G, m.to, m.style === 'piers')(k, oy, t); for (const tri of [[0, 1, 2], [0, 2, 3]]) k.farRoof(tri.map((i): V3 => [roof[i][0], oy + m.to, roof[i][1]]), [0.09, 0.085, 0.08]); } return; } wall(k, oy, lod, t); k.grime = 0.7; k.worldPoly('roof', roof.map(([x, z]) => [x, oy + m.to, z] as V3), [0, 1, 0]); if (m.id === 'twopenn') { planters(k, oy, lod, t, x1, z0, z1); pennLobby(k, oy, lod, t, [x1, z1], [x1, z0], G); } },
         proxy: (k, oy, t) => { for (const f of faces) { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.wall('shadow', 0.2, L - 0.2, m.from + G, m.to + 0.9, -0.2); } k.worldPoly('shadow', roof.map(([x, z]) => [x, oy + m.to - 0.05, z] as V3), [0, 1, 0]); } };
       return G ? [top, { ...common, id: `${m.id}_street`, floors: [{ kind: 'shop', h: G - 0.35, mat: m.style === 'piers' ? BRONZE : STONE, courseAbove: 0.3, trim: m.style === 'piers' ? BRONZE : STONE }], cornice: { h: 0.35, proj: 0.12, frieze: m.style === 'piers' ? BRONZE : STONE, corbel: m.style === 'piers' ? BRONZE : STONE, cap: m.style === 'piers' ? BRONZE : STONE }, roofH: G, faces: m.id === 'twopenn' ? faces.filter((f) => f.a[0] !== x1 || f.b[0] !== x1) : faces }] : [top];
     }
