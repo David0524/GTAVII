@@ -23,3 +23,9 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 ## Nick's walk (24 December, night)
 
 - `nick_walk.mp4` (3 s) and `nick_walk_steps.jpg`: Nick from the side in the running game, High, from 02c51a50b with `?heavywalk`. Released by oversight the same night: on for Nick and about a quarter of heavy builds (`?noheavywalk` switches it off).
+
+## Nick in a talk (25 December)
+
+- `nick_talk.mp4` (20.5 s, 30 frames a second, High, WebGL2, 15:00, no clouds) and `nick_talk_sheet.jpg`: Nick talks, listens, talks with Delphine (their lines from "Two bankers"; no sound, the lips are estimated from the text), camera 1.5 m from him. From 55c297812. What came after it, a foot moved now and then, is not in the picture.
+- In numbers: `npx tsx tools/characters/presence.ts`: 90 seconds, five weight shifts, feet slide under 1 cm, no two seconds alike but quiet standing. His hands move 60% of the time while he talks and 7% while he listens; filmed people 48% and 17% (`docs/refs/movement-footage.md`).
+- Sources: standing 100STYLE (CC BY 4.0), talking, listening and nods Rocketbox (MIT); the folded hands are written by hand over a filmed trunk.
