@@ -131,7 +131,7 @@ test('a thought on a long tail: once, when she has come half way, and the walk g
 });
 
 test('the men who wait where he arrives stand eight metres off, on the sidewalk, not in him (M10: half dead before he had raised a hand)', async () => {
-  const { offHim } = await import('../src/engine/MissionGlue'), p = { x: 0, z: 0 }, d = (q: { x: number; z: number }) => Math.hypot(q.x, q.z);
+  const { offHim } = await import('../src/mission/chase'), p = { x: 0, z: 0 }, d = (q: { x: number; z: number }) => Math.hypot(q.x, q.z);
   assert.ok(Math.abs(d(offHim(p, { x: 0.3, z: 0 })) - 8) < 0.01); assert.deepEqual(offHim(p, { x: 0, z: 12 }), { x: 0, z: 12 }, 'far enough: as written');
   const q = offHim(p, { x: 3, z: 0 }, (_x, z) => (z > 4 ? { x: 1, z: 9 } : null)); assert.deepEqual(q, { x: 1, z: 9 }, 'the kerb on his side');
 });
