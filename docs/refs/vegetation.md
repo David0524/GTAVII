@@ -37,6 +37,16 @@ Light and material only. None ships in the game; the CC BY one on our board is c
 
 Hexagonal asphalt blocks are documented for Central Park's edge, laid in the 1930s and 1940s ([Central Park Conservancy](https://www.centralparknyc.org/restoration/park-perimeter)). No source found yet for Madison Square's own paths, or for the blocks' color: ours are a neutral gray at about 13% reflectance.
 
+## Penn South
+
+| What | Source | Says |
+|---|---|---|
+| Age | [Wikipedia](https://en.wikipedia.org/wiki/Penn_South) | ten towers of 22 stories; dedicated May 19, 1962: trees planted then are twelve years in the ground in June 1974 |
+| Grounds | [SAH Archipedia](https://sah-archipedia.org/buildings/NY-01-061-0013) | simple landscaping |
+| Grounds | [80s.nyc 747/1](https://80snyc.bdon.org/photos/1/00747/0001.jpg), [749/1](https://80snyc.bdon.org/photos/1/00749/0001.jpg), seen by exteriors 7 | lawns and full-grown trees round the towers and along W 23rd in the 1980s |
+
+Where the paths run, which species stand there and how many trees are our own guess.
+
 ## Wind
 
 | What | Source | Says | Ours |
