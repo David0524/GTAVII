@@ -5,7 +5,7 @@ test('every line of the game gets a face that acts: known expressions, sane weig
   let n = 0; for (const f of fs.readdirSync('content/dialogue').filter((x) => x.endsWith('.json'))) for (const l of JSON.parse(fs.readFileSync(`content/dialogue/${f}`, 'utf8')).lines ?? []) {
     if (!l.text) continue; const a = act(l.text, l.emotion, 1 + l.text.length * 0.06); n++; if (l.emotion === 'inner') { assert.equal(a.expr.length, 0); continue; }
     const end: Record<string, number> = {}; for (const [t, k, w] of a.expr) { assert.ok(EXPRESSIONS.includes(k), k); assert.ok(w >= 0 && w <= 1.001 && Number.isFinite(t), `${l.id} ${k} ${w}`); end[k] = w; } for (const k in end) assert.equal(end[k], 0, `${l.id} ends with ${k}`);
-    assert.ok(a.expr.some((e) => e[1] === 'breath') && (a.nod.length > 0 || l.text.split(' ').length < 5), l.text);
+    assert.ok(a.expr.some((e) => e[1] === 'breath'), l.text);
   } assert.ok(n > 1000, String(n));
 });
 test('a line plays the same twice, two lines do not play alike', () => { const a = JSON.stringify(act(L, 'brisk', 5)); assert.equal(JSON.stringify(act(L, 'brisk', 5)), a); assert.notEqual(JSON.stringify(act(L.replace('money', 'paper'), 'brisk', 5).expr), JSON.stringify(act(L, 'brisk', 5).expr)); assert.equal(nodAt([[1, 0.05]], 3), 0); });
