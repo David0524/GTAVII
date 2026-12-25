@@ -48,6 +48,7 @@ const CAST: Record<string, HairSheet> = {
   // ---- women
   'char.ruth_calloway': { style: 'chignon', color: '#1a1412', shine: 0.42 },
   'char.tina_mercado': { style: 'tail', color: '#3a2418' },
+  'char.claudette_bijou': { style: 'cornrows', color: '#1a120e' },
   'char.rita_haines': { style: 'wig', color: '#120e0c', grey: 0 },
   'char.eleni_varelas': { style: 'chignon', color: '#2b2421', grey: 0.1, greyColor: '#8f8a84' },
   'char.odessa_pruitt': { style: 'bun', color: '#a09c96', grey: 0.92, greyColor: '#efebe4' },

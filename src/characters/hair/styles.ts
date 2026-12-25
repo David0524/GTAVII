@@ -81,7 +81,7 @@ const setCurls = (h: number, r: [number, number], shine: number, smoothK = 0): S
   ],
 });
 
-export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe' | 'side' | 'barber' | 'crew' | 'pomp' | 'collar' | 'afro' | 'curls' | 'set' | 'bouffant' | 'bob' | 'long' | 'wig' | 'shag' | 'chignon' | 'bun' | 'tail';
+export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe' | 'side' | 'barber' | 'crew' | 'pomp' | 'collar' | 'afro' | 'curls' | 'set' | 'bouffant' | 'bob' | 'long' | 'wig' | 'shag' | 'chignon' | 'bun' | 'tail' | 'cornrows';
 export const STYLES: Record<StyleId, () => Style> = {
   // the early-seventies man's cut: thick, side-parted, a soft wave across the forehead, over the tops of the ears, to the collar
   parted: () => {
@@ -227,6 +227,11 @@ export const STYLES: Record<StyleId, () => Style> = {
   wig: () => falling({ x: 0.3, len: [170, 215], h: 1.15, shine: 0.6, jit: 0.05 }),
   // layered and feathered
   shag: () => falling({ x: 0.1, len: [110, 200], h: 1.1, shine: 0.25, wave: { a: 5, l: 80 }, jit: 0.2, layered: 0.45 }),
+  // neat rows straight back, plaited close to the scalp
+  cornrows: () => ({
+    line: HAIRLINES.natural, front: -4, shine: 0.3, coil: 0.35, cap: () => 0.42, tone: [-3, 12], flow: (s) => mad([0, 0, -1], s.d, 0.2), rows: { gap: 7.8, w: 9.2, h: 4.6, pitch: 5.6 },
+    layers: [{ ...edge(2200, [6, 11]), w: [7, 9.5], faint: true, rim: false }],
+  }),
   chignon: () => tied({ d: norm([0, -0.3, -1]), kind: 'bun', r: 33 }),
   bun: () => tied({ d: norm([0, 0.32, -1]), kind: 'bun', r: 30 }),
   tail: () => tied({ d: norm([0, 0.62, -1]), kind: 'tail', r: 12, len: 250 }, { h: 1.1 }),

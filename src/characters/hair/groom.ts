@@ -35,6 +35,7 @@ export interface Style {
   /** height multiplier over the head */ vol?: (s: Spot) => number; /** length multiplier */ len?: (s: Spot) => number;
   /** scalp tone's cover, 0..1 */ cap: (s: Spot) => number; capH?: number; /** a big round shape: the tone stands this high inside it, mm times `vol`, so no sky shows through */ capUp?: number; /** the tone starts and is full this far inside the edge, mm */ tone?: [number, number];
   /** pulled together at a tie: a knot (radius `r`, mm) or a tail (`len`, mm); comb the layers toward it (styles.ts `toTie`) */ gather?: { d: V3; kind: 'bun' | 'tail'; r: number; len?: number };
+  /** cornrows: braids lying on the scalp from the front hairline to the nape. Degrees from row to row, a braid's width and height and the length of one crossing, mm */ rows?: { gap: number; w: number; h: number; pitch: number };
   part?: Part; layers: Layer[]; /** 0 dry .. 1 pomade */ shine: number; /** 0 straight .. 1 tight coil: the highlight breaks up */ coil: number; /** how far the tips may trail the head, mm */ sway?: number;
 }
 export interface Groom {
@@ -151,6 +152,39 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       const mark = L.soft ? 0.4 - 0.2 * (L.faint ? 0.45 : L.rim ? 0.35 + 0.65 * smooth(-3, 15, Math.min(ed, pm + 9)) : 1) : 0.1 * Math.max(smooth(30, 12, ed), smooth(14, 3, pm));
       emit(L, pts, nor, d0, len, w, tile, dep, cr, mark);
       card++;
+    }
+  }
+  // ---- cornrows: each a run of short locks crossing in from its two sides by turns, over a dark core as wide as the braid; bare scalp between
+  if (st.rows && !speck) {
+    const R = st.rows, close = detail > 0.32, pitch = R.pitch * (close ? 1 : 2.2), half = Math.floor(82 / R.gap);
+    for (let k = -half; k < half; k++) {
+      const la = ((k + 0.5) * R.gap * Math.PI) / 180, line: V3[] = [], keepLine = (run: V3[]) => { if (run.length > line.length) { line.length = 0; line.push(...run); } }; let run: V3[] = [];
+      if (performance.now() - t0 > slice) { yield; t0 = performance.now(); }
+      // over the skull in a plane beside the middle one, as far as hair grows; the lower the row, the more its plane leans out, so it runs back over
+      // the ear instead of arching round it
+      const lean = 0.34 * smooth(12, 66, Math.abs(k + 0.5) * R.gap), sx = k < 0 ? -1 : 1, sl = Math.sin(Math.abs(la)), cl = Math.cos(la), px = Math.cos(lean), py = -Math.sin(lean);
+      for (let i = 0; i <= 120; i++) { const f = ((-20 + i * 2) * Math.PI) / 180, d = norm([sx * (px * sl - py * cl * Math.sin(f)) + 0.01 * Math.sin(f * 3 + k), py * sl + px * cl * Math.sin(f), cl * Math.cos(f)]), q = sc.inside(d); if (q > 1.5 && sc.r(d, true) - sc.r(d) < 5 * mm) run.push(d); else { keepLine(run); run = []; } }
+      keepLine(run); if (line.length < 8) continue;
+      const pt = line.map((d) => sc.point(d, 0)), S: number[] = [0]; for (let i = 1; i < pt.length; i++) S.push(S[i - 1] + Math.hypot(...sub(pt[i], pt[i - 1])) / mm); const all = S[S.length - 1];
+      // a place on the braid: `s` mm along it, `x` across and `h` off the skin, mm; it starts thin and ends thin
+      const slim = (s: number) => 0.4 + 0.6 * smooth(0, 16, s) * smooth(0, 26, all - s);
+      const place = (s: number, x: number, h: number) => { const q = clamp(s, 0, all); let i = 1; while (i < S.length - 1 && S[i] < q) i++; const t = (q - S[i - 1]) / (S[i] - S[i - 1] || 1), d = norm([lerp(line[i - 1][0], line[i][0], t), lerp(line[i - 1][1], line[i][1], t), lerp(line[i - 1][2], line[i][2], t)]), N = sc.normal(d), F = norm(sub(pt[i], pt[i - 1])), X = norm(cross(F, N)), z = slim(q); return { p: sc.point(norm(mad(d, X, (x * z * mm) / sc.r(d))), (h * z + 0.7) * mm), N, X, F }; };
+      const step = close ? 7 : 14, m = Math.max(2, Math.round(all / step));
+      for (let i = 0; i <= m; i++) {
+        const base = P.length / 3; for (const e of [-1, 0, 1]) { const q = place((i / m) * all, e * R.w * 0.52, e ? 0 : R.h * (close ? 0.55 : 0.9)); P.push(...q.p); Nn.push(...norm(mad(q.N, q.X, e * 0.8))); T.push(...q.F); UV.push(1, 0); A.push(e ? 0.55 : 1, 0, 0.5, 1); }
+        if (i) for (const o of [0, 1]) { const a = base - 3 + o, b = base + o; I.push(a, b, a + 1, a + 1, b, b + 1); }
+      }
+      if (far) continue;
+      const n = Math.floor((all / pitch) * 2), sg = close ? 3 : 2;
+      for (let j = 0; j < n; j++) {
+        const s0 = (j / 2 - 0.35) * pitch, sd = j & 1 ? 1 : -1, cr = rnd(), base = P.length / 3, w = R.w * 0.3 * (0.9 + 0.2 * rnd()) * (close ? 1 : 1.5), tile = j % 3, v0 = 0.15 + 0.4 * rnd(), cs: ReturnType<typeof place>[] = [];
+        for (let i = 0; i <= sg; i++) { const t = i / sg; cs.push(place(s0 + t * pitch * 1.45, sd * R.w * lerp(0.46, -0.12, t * t * 0.4 + t * 0.6), R.h * (0.35 + 0.75 * Math.sin(Math.PI * (0.08 + 0.72 * t))))); }
+        for (let i = 0; i <= sg; i++) {
+          const q = cs[i], t = i / sg, F = norm(sub(cs[Math.min(sg, i + 1)].p, cs[Math.max(0, i - 1)].p)), N = norm(mad(q.N, q.X, sd * lerp(0.75, 0, t))), W = norm(cross(F, N)), hw = w * slim(clamp(s0, 0, all)) * mm * (0.75 + 0.25 * Math.sin(Math.PI * t));
+          for (const e of [-1, 1]) { P.push(...mad(q.p, W, hw * e)); Nn.push(...norm(mad(N, W, 0.75 * e))); T.push(...F); UV.push((tile + e * 0.44 + 0.5) / 8, 1 - (v0 + 0.22 * t) / 2); A.push(0.07 + 0.36 * t, 0.55 + 0.4 * Math.sin(Math.PI * t), cr, 0); }
+          if (i) { const b = base + i * 2; I.push(b - 2, b - 1, b, b - 1, b + 1, b); }
+        }
+      }
     }
   }
   // ---- hair gathered at the tie: a coiled knot, or a tail that hangs from it, clear of the head and the neck
