@@ -185,7 +185,7 @@ interface AgentState { /** waiting for the cut on their head since */ cutSince?:
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
-  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string; startled?: boolean; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground; the sim has been told where; it means them to fetch it */ dropped?: boolean; bagTold?: boolean; fetching?: boolean; picking?: boolean;
+  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; /** their near body put its bag away for the table */ atTable?: boolean; nearAction?: string; startled?: boolean; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground; the sim has been told where; it means them to fetch it */ dropped?: boolean; bagTold?: boolean; fetching?: boolean; picking?: boolean;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
   /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean; /** the archetype its near body was built as */ arch?: string; /** the sim's state last frame */ simState?: string;
@@ -1063,7 +1063,7 @@ export class CrowdRenderer {
               void st.near.animator.play(act, { loop: !once, blendIn: want === 'get_up_prone' ? 0.2 : once && !want.startsWith('get_up') ? 0.08 : 0.3 }).catch(() => {});
             }
             st.nearAction = want;
-            st.near.holdProp(propFor(want, a.carry)); if ((T.bag || T.holds) && !st.dropped) st.near.setCarried(!(/^seat_[67]$/.test(want) || (T.bag && /^(umbrella|eat_walk|sip_walk|sit_stoop|seat_\d)$/.test(want)))); /* (at a table both arms lie on it: a bag in either hand hung in the air over the counter) */
+            st.near.holdProp(propFor(want, a.carry)); const table = /^seat_[67]$/.test(want); if ((T.bag || T.holds || table || st.atTable) && !st.dropped) st.near.setCarried(!(table || (T.bag && /^(umbrella|eat_walk|sip_walk|sit_stoop|seat_\d)$/.test(want)))); /* (at a table both arms lie on it: a bag in either hand hung in the air over the counter) */ st.atTable = table;
           }
           if (a.startled && !st.startled) void st.near.animator.play('startle', { loop: false, blendIn: 0.06 }).catch(() => {}); st.startled = a.startled; st.near.animator.scared = a.speed > 1.5 && /flee|panic|scared/.test(a.state);
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);

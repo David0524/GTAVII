@@ -6,7 +6,8 @@
  */
 import { wearDye } from '../wardrobe/dye';
 import { BodyModel } from '../body/BodyModel';
-import { generateAppearance, dutyFit } from '../body/appearance';
+import { generateAppearance, dutyFit, streetCut } from '../body/appearance';
+import { lowCut } from '../body/adult';
 import { generateOutfit } from '../wardrobe/outfit';
 import { mhHairFor } from '../build/hairMap';
 import { assemble, setStrandLod } from '../build/assemble';
@@ -31,7 +32,7 @@ let lib: AnimLibrary | null = null;
 self.onmessage = async (e: MessageEvent) => {
   const m = e.data;
   if (m.type === 'kits') { kitBase = m.base; return; }
-  if (m.type === 'init') { if (m.strands === false) setStrandLod(false); if (m.cards === false) setCardHair(false); try { model = await BodyModel.load(m.url); } catch (err) { initError = `body model: ${(err as Error)?.message ?? err}`; return; } (self as unknown as Worker).postMessage({ type: 'ready' }); return; }
+  if (m.type === 'init') { if (m.strands === false) setStrandLod(false); if (m.cards === false) { setCardHair(false); streetCut.of = lowCut; } try { model = await BodyModel.load(m.url); } catch (err) { initError = `body model: ${(err as Error)?.message ?? err}`; return; } (self as unknown as Worker).postMessage({ type: 'ready' }); return; }
   if (m.type === 'anims') {
     try {
       lib = await AnimLibrary.load(m.url); registerAuthored(lib);

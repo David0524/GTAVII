@@ -33,7 +33,8 @@ import { castBuild, type CastEntry } from './cast';
 import { cutFor, faceHairFor } from './face/cuts';
 import { loadGroom, readyGroom } from './face/groom';
 import { loadFaceShapes, readyShapes } from './face/FaceRig';
-import type { Appearance } from './body/appearance';
+import { streetCut, type Appearance } from './body/appearance';
+import { lowCut } from './body/adult';
 import { headLive, setHeadColour, HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
 export { CAST_PROPS, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
@@ -136,6 +137,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   // cards and the authored hairs, inside their heap budget). ?nostrands: off on Ultra too (A/B)
   // Low: no card hair, the shells alone (?lowcards keeps them)
   setCardHair(opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')));
+  if (opts.quality === 'low') streetCut.of = lowCut;
   setStrandLod(opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')));
   // Low: no head of the open world grows hair, so nothing is fetched until a cutscene asks (preloadCine), and those start at a third of the cards
   setHairAtlasBase(base); const hairAtlas = () => loadHairAtlas(base).then(() => undefined, (e) => console.warn('characters: hair atlas', e));
