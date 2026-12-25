@@ -167,9 +167,11 @@ const STREET = new Set(['commuter', 'shopper', 'loiterer', 'gc_commuter']), OLD_
  *  Its own dice, so that everything else about a person stays as it was */
 function streetThings(o: Outfit, seed: number, male: boolean) {
   if (OLD_HANDS || o.uniform) return; const rng = new Rng(seed ^ 0x3c6ef35f); if (o.props.length && !rng.chance(male ? 0.36 : 0.76)) o.props = [];
+  // shirt and tie without the jacket, in July: some have it over the arm (oversight; no film shows a count yet)
+  if (male && o.tie && !o.outer && !o.props.length && rng.chance(0.3)) { o.props.push('jacketOverArm'); return; }
   if (o.props.length || !rng.chance(male ? 0.12 : 0.06)) return;
   const office = !!o.tie || o.outer?.kind === 'suitJacket' || o.outer?.kind === 'sportCoat', work = o.shoes.kind === 'workBoot' || o.top.kind === 'workShirt';
-  o.props.push(rng.weighted(office ? [['envelope', 4], ['rolledPaper', 3], ['book', 1], ['lunchBag', 1]] : male ? work ? [['lunchPail', 5], ['lunchBag', 3], ['rolledPaper', 1]] : [['rolledPaper', 3], ['lunchBag', 3], ['paperBag', 3], ['parcel', 2], ['book', 1]] : [['parcel', 2], ['paperBag', 3], ['book', 2], ['envelope', 1], ['lunchBag', 1]]));
+  o.props.push(rng.weighted(office ? [['coffee', 2], ['envelope', 4], ['rolledPaper', 3], ['book', 1], ['lunchBag', 1]] : male ? work ? [['lunchPail', 5], ['lunchBag', 3], ['rolledPaper', 1]] : [['coffee', 2], ['rolledPaper', 3], ['lunchBag', 3], ['paperBag', 3], ['parcel', 2], ['book', 1]] : [['coffee', 1], ['parcel', 2], ['paperBag', 3], ['book', 2], ['envelope', 1], ['lunchBag', 1]]));
 }
 
 // --- generator -----------------------------------------------------------------------------------

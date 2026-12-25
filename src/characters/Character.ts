@@ -69,7 +69,7 @@ export function weaponKindOf(id: string | null): WeaponKind | null {
 /** disarm(): the held wrist at the start, the gun grip's offset from it, the disarmer's right */
 interface DisarmPath { wrist: THREE.Vector3; gunOff: THREE.Vector3; right: THREE.Vector3 }
 /** what hangs from the right hand */
-const RIGHT_HAND = ['briefcase', 'shoppingBag', 'paperBag', 'umbrella', 'envelope', 'book', 'lunchPail', 'lunchBag', 'rolledPaper', 'parcel'];
+const RIGHT_HAND = ['briefcase', 'shoppingBag', 'paperBag', 'umbrella', 'envelope', 'book', 'lunchPail', 'lunchBag', 'rolledPaper', 'parcel', 'coffee'];
 export interface CharacterDesc { seed: number; archetype?: string; hero?: string; act?: number; overrides?: Record<string, unknown>; /** a cutscene's cast in shot: hero detail on every tier (factory.preloadCine first; on Low the full body, 1024 heads, kits, card hair) */ cine?: boolean }
 export type GroundFn = (x: number, z: number) => { y: number; surface?: string } | null;
 export interface FootstepEvent { type: 'footstep'; foot: 'l' | 'r'; position: THREE.Vector3; surface: string; speed: number; character: Character }
