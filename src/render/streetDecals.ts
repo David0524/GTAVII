@@ -28,7 +28,7 @@ export function createStreetDecalMaterial(detail: ReturnType<typeof groundDetail
   const metal: any = kind.y, blot: any = sin(p.x.mul(0.61).add(sin(p.z.mul(0.37)).mul(2.1))).mul(sin(p.z.mul(0.53).add(sin(p.x.mul(0.29)).mul(2.3))));
   // a repair dries in patches a few meters across, frayed by its own grain; iron, warm from below, before everything else
   const soak: any = mix(smoothstep(0.04, 0.62, wetU.wet.add(blot.mul(0.13)).add(g.a.sub(0.5).mul(0.3)).mul(smoothstep(0, 0.08, wetU.wet))), smoothstep(0.42, 0.85, wetU.wet), metal.mul(2).min(1)).toVar();
-  m.colorNode = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony).mul(0.7))).mul(mix(float(1), mix(float(0.55), float(0.85), metal.mul(2).min(1)), soak));
+  m.colorNode = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony).mul(0.7))).mul(mix(float(1), mix(float(0.4), float(0.85), metal.mul(2).min(1)), soak));
   m.opacityNode = t.a;
   // the picture's frame: u along (cos, sin) in x/z, v a quarter turn on
   const n: any = t.gb.mul(2).sub(1).toVar(), fl: any = g.yz.mul(2).sub(1).mul(near).mul(stony).mul(0.7);
