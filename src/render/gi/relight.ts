@@ -47,7 +47,7 @@ export interface GiLight {
   /** lit shop windows' radiance (layer 'shops': their direct and bounced light; older bakes have none) */
   shops?: number;
   /** parts of town without power: there the light of lamps and windows is `level` of itself (0 a blackout). x0, z0, x1, z1 in world metres */
-  dark?: { rect: [number, number, number, number]; level: number }[];
+  dark?: readonly { readonly rect: readonly [number, number, number, number]; readonly level: number }[];
   /** how much of the sky's light is gone at FADE[1] metres up (night: the city's glow comes from the streets; 0 by day) */
   skyFade?: number;
 }
