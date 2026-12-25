@@ -177,6 +177,41 @@ Ranked by how often they are in view and how fast they are spotted. With the lig
 4. **Walls above the shops** (flatiron_golden, shops_noon, dusk). One window stamped out by the hundred, same height of blind, no depth of the reveal in shade, no stain under a sill, no air conditioner out of line. *Owner: exteriors (KIT 1.4 glass and wear). First step: blinds, open sashes and dirt varied per window; reveals that read in shade. Cost: per-window variation from a hash is nearly free.*
 5. **Rooms** (diner_day, bar_night). Too large, too clean, too empty: bare walls to the ceiling, two guests, blank white tables, bricks too big. *Owner: interiors. First step: lower the ceiling and halve the width of the diner, then fill the walls and the counter. Cost: smaller rooms are cheaper.*
 
+**Already waiting outside this build, so nobody repairs an old version** (checked against 4043e00dc on 25 December):
+
+| Giveaway | Waiting | Then |
+|---|---|---|
+| 1 People | crowd fb542c46b (heads and casting). The leads' new hair (H3, 6065973e6) is in the build, but only on leads | clothes with folds: nothing seen yet |
+| 2 Fronts, doors | KIT 1.4 on `claude/exteriors-madison-sq` (glass, doors, signs, wear) | judge frame variety there |
+| 3 Vehicles | 78153b1f7 on `claude/youthful-newton-py223e` (paint and glass reflections) | judge herald_noon, taxi_shade, truck_golden again |
+| 4 Upper walls | KIT 1.4 | same views |
+| 5 Rooms | not known; interiors asked | |
+
+## What the three closest still need for a first pass
+
+All three also need what no picture can show: a film from the same spot, and a frame time inside the budget. Without those nothing passes.
+
+**shops_night** (W 23rd St, 22:30)
+1. Pier and frame beside the pawnshop are the same as at every shop on the street. *Exteriors: frame variety.*
+2. Floors above the shops, left side: every window the same size, a few evenly lit, no lamp, plant or person behind any. *Exteriors.*
+3. The taxi in front: windshield without depth, door without a line of light. *Vehicles 78153b1f7.*
+4. The walker at 12 m: shirt without folds. *Crowd, characters.*
+5. Dark spots on the sidewalk scattered as evenly as a print. *Streets: fewer, in groups, more at doors and curbs.*
+
+**shops_noon** (same place, 13:00)
+1. The glass mirrors soft blank blocks, not a street: no windows in the houses opposite, no car passing. *Exteriors, KIT 1.4.*
+2. The far row: one window stamped out, one red base under every shop. *Exteriors.*
+3. The wall meets the sidewalk without any dirt or shade in the corner. *Exteriors and streets.*
+4. Three vehicles on W 23rd St at one o'clock. *Simulation: midday traffic and a few more people on the near sidewalk.*
+5. The same dark spots. *Streets.*
+
+**park_noon** (Madison Square, 13:00)
+1. Nobody in the park: benches empty, no one on the path at lunch time. *Crowd, simulation.*
+2. Leaves hang in clumps of one size with a cut-out edge against the sky. *Vegetation.*
+3. The big trunk on the right goes into the ground like a post; bark at its foot is stretched. *Vegetation: root flare, bark scale.*
+4. The Flatiron behind the trees is a flat grid. *Exteriors, KIT 1.4.*
+5. Paving far down the path turns into waves. *Streets or vegetation, whoever owns the path.*
+
 Next in line: street life (tight knots of people beside empty sidewalk), identical magazine covers at the newsstand, the horse, dark spots on the sidewalk too evenly scattered.
 
 Photographs on the board: 755 Sixth Avenue (Janine and Jim Eden, CC BY 2.0), 1972 Ford LTD (Greg Gjerdingen, CC BY 2.0), Crosswalk with Empanadas truck (Billie Grace Ward, CC BY 2.0), Court Square Diner (David Wilson, CC BY 2.0); links in `refs.json`.
