@@ -34,6 +34,8 @@ export function attachHaze(scene: THREE.Scene, ground = true): void {
     const V: any = positionView, d2: any = dot(V, V), dist: any = d2.sqrt(), far: any = d2.div(2700 * 2700), far2: any = far.mul(far), left: any = dist.mul(thick as any).add(far2.mul(far2)).negate().exp();
     const s: any = dot(V, sunView as any).div(max(dist, 1e-3)).mul(0.5).add(0.5), s2: any = s.mul(s);
     const all: any = varying(vec4(vec3(color as any).mul(mix(vec3(away as any), vec3(toward as any), s2.mul(s2))), left), 'v_haze'); lightLeft.node = all.a;
+    // ?hazepx=1: per pixel, to compare the cost
+    if (typeof location !== 'undefined' && /[?&]hazepx=1/.test(location.search)) { const l: any = left.toVar(); lightLeft.node = l; (scene as any).fogNode = fog(vec3(color as any).mul(mix(vec3(away as any), vec3(toward as any), s2.mul(s2))), l.oneMinus()); return; }
     (scene as any).fogNode = fog(all.rgb, all.a.oneMinus()); return;
   }
   const V: any = positionView, dist: any = V.length().toVar(), D: any = cameraWorldMatrix.mul(vec4(V, 0)).xyz.div(max(dist, 1e-3)).toVar(), y: any = D.y.mul(dist).add(cameraPosition.y).sub(floor as any);

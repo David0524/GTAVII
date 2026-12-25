@@ -92,7 +92,7 @@ export const waterFresnel = (cosV: any, rough: any): any => float(0.02).add(max(
 
 /** Low and Medium have no reflection pass. What makes a wet street look wet is still there: along the street the film mirrors the open sky, a pale
  *  lane down the middle that widens towards the feet; to both sides it mirrors the fronts and stays dark. `own`: the street map, `kerb`: its distance (m) */
-export function skySheen(water: any, own: any, kerb: any, /** 0..1 the asphalt's grain: stones stand out of the film and break a lamp's streak */ grit: any): any {
+export function skySheen(water: any, own: any, kerb: any, /** 0..1 the asphalt's grain: stones stand out of the film and break a lamp's streak */ grit: any, /** lamps looked at in each of two cells */ slots = 4): any {
   return Fn(() => {
     const c: any = vec3(0).toVar();
     If(wetU.wet.greaterThan(0.001).and(wetU.ssr.lessThan(0.5)), () => {
@@ -101,7 +101,7 @@ export function skySheen(water: any, own: any, kerb: any, /** 0..1 the asphalt's
       const height: any = v.y.div(flat).mul(15).div(max(side, 0.02)), open: any = max(smoothstep(7, 42, height), smoothstep(-5, -5.8, kerb)); // where it meets them, metres up
       const seen: any = vec3(wetU.sky as any).mul(open.mul(0.86).add(0.14)).mul(wetU.sheen).toVar();
       If(lampUniforms.on.greaterThan(0.01), () => {
-        seen.addAssign(lampStreaks(v, flat).mul(wetU.lane).mul(float(1.35).sub(grit.mul(1.05))));
+        seen.addAssign(lampStreaks(v, flat, slots).mul(wetU.lane).mul(float(1.35).sub(grit.mul(1.05))));
         seen.addAssign(vec3(1, 0.72, 0.42).mul(smoothstep(5, 2.5, height)).mul(smoothstep(-0.2, 0.5, kerb)).mul(wetU.shops).mul(lampUniforms.on)); // to the sides the lit shops, up to their signs
       });
       c.assign(seen.mul(waterFresnel(v.y, mix(float(0.3), float(0.05), water.y))).mul(water.x.mul(water.z).add(water.y.mul(0.3))));

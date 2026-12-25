@@ -40,6 +40,6 @@ export function ironPaint(): THREE.Material {
   })();
   const col: N = parts.xyz, worn: N = parts.w;
   m.colorNode = col; m.roughnessNode = mix(float(0.52), float(0.9), min(worn, 1)); m.metalnessNode = float(0.08);
-  applyLampLight(m, col); m.emissiveNode = (m.emissiveNode as N).add(col.mul(standLight(facadeUniforms.minutes, lampUniforms.on)).mul(lit));
+  applyLampLight(m, col); { const own: N = col.mul(standLight(facadeUniforms.minutes, lampUniforms.on)).mul(lit); m.emissiveNode = m.emissiveNode ? (m.emissiveNode as N).add(own) : own; }
   return m;
 }

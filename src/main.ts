@@ -38,7 +38,9 @@ import { AdaptiveResolution } from './engine/AdaptiveResolution';
 import { Parks } from './world/Parks';
 import { StreetFurniture, subwayStairBoxes } from './world/StreetFurniture';
 import { FLORA, floraMaterial } from './world/streets/flowerKit';
+import { HEAP, heapMaterial } from './world/streets/produceKit';
 import { ironPaint } from './world/streets/ironPaint';
+import { shedLampList } from './world/streets/siteSheds';
 import { SignalHeads } from './world/SignalHeads';
 import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './engine/GameplayGlue';
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
@@ -304,7 +306,7 @@ async function main() {
   // (lampSpots' exclusion) are unchanged; Parks or vegetation's ParkDressing draws the fixtures themselves
   let parkSpots: { x: number; z: number; r: number }[] = []; // trees, benches and park lamps
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][]; trees?: number[][]; benches?: number[][] }) => { parkSpots = [...(d.trees ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.benches ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.lamps ?? []).map(([x, z]) => ({ x, z, r: 0.3 }))]; return d; }).then((d) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
-  const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
+  const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps, ...shedLampList()];
   setLampGrid(buildLampGrid(outdoorLamps)); if (gi) gi.lamps = outdoorLamps; if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null;
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
@@ -316,7 +318,7 @@ async function main() {
   if (steam.enabled) { applyLampLight(steam.material, vertexColor()); scene.add(steam.object); physics.addPosts(Steam.posts()); }
   { const d = params.get('wetdark')?.split(',').map(Number); if (d && d.length === 2 && d.every((v) => v > 0 && v <= 1)) wetU.dark.value.set(d[0], d[1]); }
   // area power (M15, M18): lamps, windows, signs, signals and rooms of a zone; rooms and signals hear of it when they are there
-  const allLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
+  const allLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps, ...shedLampList()];
   const power = new PowerGrid({
     lamps: allLamps,
     lampsChanged: (ids) => { setLampJitters(ids, (i) => allLamps[i].jitter); streetLights.userData.jitters(ids); },
@@ -353,8 +355,8 @@ async function main() {
   if (world.heroes && params.get('propkits') !== '0') {
     const xh = world.heroes;
     // the flower market's drawn heads and leaves are streets' own material; everything else is exteriors'
-    let flora: Promise<THREE.Material> | null = null, iron: Promise<THREE.Material> | null = null; // painted and galvanized metal too: its rust is streets' own
-    void furniture.useKits({ lod: xh.lod, close: params.has('nearprops') ? Number(params.get('nearprops')) || 0 : undefined /* ?nearprops=<m>: how close High draws the full model of street furniture; 0 as before 24 December */, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
+    let flora: Promise<THREE.Material> | null = null, heap: Promise<THREE.Material> | null = null, iron: Promise<THREE.Material> | null = null; // painted and galvanized metal too: its rust is streets' own
+    void furniture.useKits({ lod: xh.lod, close: params.has('nearprops') ? Number(params.get('nearprops')) || 0 : undefined /* ?nearprops=<m>: how close High draws the full model of street furniture; 0 as before 24 December */, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === HEAP ? (heap ??= heapMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
       if (!r) return;
       loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
       // their programs (instanced, per material) in the shared warm passes: one piece in each draw

@@ -101,6 +101,10 @@ References per item: hydrants 2, mailboxes 2, fire and police boxes 3, phone boo
 
 | Link | Source / author | Date | License | What it shows | What we use it for |
 |---|---|---|---|---|---|
+| [Sixth Avenue beside Gimbels](https://www.flickr.com/photos/asterisktom/5251997513) | Flickr / asterisktom | 1974 (title) | ARR | SEEN by building research 2, not by us: black hydrant barrel, silver-gray dome; glass phone booth on four thin legs with a white sign band; basket at the signal pole's foot, all within 1 m of the curb | Hydrant colors, how things stand together |
+| [Phone Stalls at Broadway and 34th Street](https://www.flickr.com/photos/usnationalarchives/3769849984) | National Archives 412-DA-5782 / Erik Calonius | May 1973 | no known restrictions | SEEN by building research 2: three stalls without doors, side walls ending above the knee, a lit white box over each | Phone stalls |
+| [Maiden Lane and Nassau Street](https://www.flickr.com/photos/wavz13/50829207583) | Flickr / Andy Blair | April 1974 | ARR | SEEN by building research 2: yellow name sign, black letters | Name signs |
+| [In the Beginning, picture 4](https://hue.fitnyc.edu/in-the-beginning/) | Fashion Institute of Technology, Hue | mid 1970s, undated | ARR, looked at only | Eighth Avenue and W 28th: sidewalk shed on steel posts with braces, plywood parapet, tubes under the edge, posters in rows, a raised bay | Sidewalk shed (src/world/streets/sidewalkShed.ts) |
 | [Fire Hydrant and Bollards, West 4th Street](https://www.flickr.com/photos/army-of-neff/952397559) | Flickr / Michael Neff | 2007-07-27 | ARR | Hydrant and bollards at night, shadow outlined in chalk | Hydrant under street light |
 | [Dresser Hydrant](https://forgotten-ny.com/2022/02/dresser-hydrant-gowanus/) | Forgotten New York / Kevin Walsh | 2022-02-03 | FNY | Standard O'Brien type since 1904, black with silver cap; Dresser type only from 1984 | Use the O'Brien, not the Dresser |
 | [Midtown Mailbox](https://www.flickr.com/photos/burnedcity/51977085166/) | Flickr / Raison Descartier | 2022-03-22 | CC BY-ND 2.0 | Mailbox in Midtown | Paint and wear |
@@ -209,3 +213,10 @@ More on wet surfaces:
   and seating are of 1998, "The Garment Worker" of 1984, the kiosk later still. LOOKED AT 24 December 2026.
 - Photograph on the same page (Kayden et al., about 1990): large dark slabs in a square grid with pale joints, at an angle to Broadway. It also shows a stepped concrete platform with trees;
   whether that stood in 1974 is NOT KNOWN, so it is not built. For content only, no color taken.
+
+### Fruit and vegetable stand, 541-547 Ninth Avenue (25 December 2026)
+
+- **Proven, from text:** National Register form for Paddy's Market Historic District (New York State), read by building research 2: an open-air fruit and vegetable stand along the whole front, seen from 1938 to 1995, the goods kept in the cellar.
+- **Guessed, no picture of this stand seen:** three stepped rows of open crates on a bed of empty ones, prices by hand on sticks, two ways in between three runs, out from 7:00 to 19:30, what is sold (July's goods) and every price.
+- Captions found, pictures NOT looked at, so they prove nothing here: [greengrocer in Midtown, circa 1977, and a stall outside Balducci's, circa 1970](https://www.gettyimages.com/photos/fruit-stand-nyc); [stall in Harlem, 1974](https://www.pinterest.com/pin/337488565799840636/); ["Fruit Stand", 1976](https://digitalcollections.nypl.org/items/c60160c0-c53c-012f-3475-58d385a7bc34). Still short of the five references we ask for.
+- The heaps are drawn by our own program (`tools/streets/produceArt.py`), no photograph in them.

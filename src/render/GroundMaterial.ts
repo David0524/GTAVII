@@ -216,6 +216,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
     });
     return g;
   })();
-  m.emissiveNode = skySheen(water, own, kerb, smoothstep(0.3, 0.7, height.mul(0.55).add(bit.r.mul(0.45)))).add(glint.mul(mix(wetU.glint as any, float(1), wetU.ssr))).mul(shine) as any;
+  const sheen: any = skySheen(water, own, kerb, smoothstep(0.3, 0.7, height.mul(0.55).add(bit.r.mul(0.45))), lite ? 2 : 4);
+  m.emissiveNode = (lite && !(typeof location !== 'undefined' && location.search.includes('liteglint')) ? sheen /* Low: the streaks stand for the lamps' own highlight (?liteglint to compare) */ : sheen.add(glint.mul(mix(wetU.glint as any, float(1), wetU.ssr)))).mul(shine) as any;
   return m;
 }

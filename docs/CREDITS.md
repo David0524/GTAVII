@@ -50,3 +50,5 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Ivy on park rails and lamp bases | ambientCG "LeafSet017" | ambientCG | CC0 |
 
 Faces: speech, expression and eyelid shapes (`public/characters/rb/face_shapes.bin`) from ICT-FaceKit Light, USC ICT, MIT (notice in `public/characters/rb/LICENSE-ICT-FaceKit.md`). Haircuts, brows and beards (`public/characters/hair/`, `hair_groom.png`): our own, grown on that mesh. Skin detail in the head maps: MakeHuman system skins, CC0. Skin colour variation, relief and shine on the cast's heads (`tools/faces/skins.py`): measured off the head textures of the Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT, https://github.com/microsoft/Microsoft-Rocketbox.
+
+- **Newsstand covers and front pages** (twelve magazine covers, four newspaper pages): made by the project's owner, release Images002 of 25 December 2026; toned to print colors and given small type by `tools/exteriors/papers.py`, sources in `tools/exteriors/owner/`.

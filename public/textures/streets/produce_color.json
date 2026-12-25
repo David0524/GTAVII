@@ -1,0 +1,1 @@
+{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":51369,"1024":146037,"2048":403318},"gpuBytes":{"512":87381,"1024":349525,"2048":1398101},"src":"tools/streets/produceArt.py: produce_color.png","size":[2048,1024]}

@@ -2,6 +2,8 @@
 export type V3 = [number, number, number];
 export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   mad_curb: { at: [-29.5, 0.5, -44], to: [-22, 0.05, -56] },      // Madison Sq: west curb of Fifth, looking up the gutter
+  // the sidewalk shed round 340 Eighth Avenue: from across the crossing at W 28th (as the photograph has it), and under its roof
+  shed_7th: { at: [-606, 1.7, -272], to: [-617, 2.4, -294] }, shed_corner: { at: [-884, 1.7, -438], to: [-862, 2.4, -414] }, shed_under: { at: [-862.4, 1.65, -407], to: [-862, 1.6, -385] },
   // the streets laid on 25 December
   bway_38: { at: [-447.5, 1.7, -1165], to: [-474, 0.8, -1262] }, bway_41: { at: [-531, 1.6, -1452], to: [-513, 0.8, -1390] }, tsq_44: { at: [-588, 1.7, -1728], to: [-600, 1, -1778] }, greeley: { at: [-317.3, 1.7, -758], to: [-318, 0.9, -790] }, w24_cross: { at: [-33, 1.7, -108], to: [-42, 0, -117] },
   above: { at: [30, 60, 40], to: [40, 0, -200] }, // integration's view "above", over Madison Square; NOT the opening
@@ -32,6 +34,10 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   stand_bway: { at: [-236.2, 1.7, -655], to: [-232.6, 1.1, -646.5] },  // the newsstand on Broadway below W 31st
   pershing: { at: [270.5, 1.7, -1458], to: [277.5, 3.5, -1530] },         // Park Avenue's west side road beside the viaduct, from E 41st to Grand Central
   vanderbilt: { at: [213.2, 1.7, -1551], to: [220.6, 2.5, -1610] },      // Vanderbilt Avenue from E 42nd
+  stand_near: { at: [-231.35, 1.6, -647.75], to: [-232.9, 1.25, -646.45] }, // a stand's papers at an arm and a half's length
+  stand_sun: { at: [-1143.95, 1.6, -1391.75], to: [-1141.7, 1.3, -1392.55] }, // the stand on Ninth at W 40th, whose open side has the sun from 17:00 to 19:30
+  duffy: { at: [-606, 1.7, -1800], to: [-628, 4, -1905] }, // up the square to Duffy Square's island, from W 45th, past where one can walk
+  fruit: { at: [-1167.4, 1.65, -1399.5], to: [-1170.6, 0.75, -1404] }, fruit_ave: { at: [-1158, 1.7, -1392], to: [-1171, 1.2, -1407] }, // the fruit stand along 541-547 Ninth
   stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts
   vander_drive: { at: [221.5, 1.5, -1552], to: [220, 1.4, -1610] },      // driving up Vanderbilt
   pershing_n: { at: [298, 1.5, -1549], to: [298.6, 1.2, -1480] },         // down the east side road from E 42nd

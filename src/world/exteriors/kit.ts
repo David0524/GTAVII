@@ -145,7 +145,7 @@ export class Kit {
       // at a closed end the round has no width: its normal is taken a little way in
       const u = i / seg, v = j / rows, p = P(u, v), q = Math.min(0.96, Math.max(0.02, v)), a = P(u - e, q), a1 = P(u + e, q), d = P(u, q - e), d1 = P(u, q + e), U: V3 = [a1[0] - a[0], a1[1] - a[1], a1[2] - a[2]], V: V3 = [d1[0] - d[0], d1[1] - d[1], d1[2] - d[2]];
       const n: V3 = [V[1] * U[2] - V[2] * U[1], V[2] * U[0] - V[0] * U[2], V[0] * U[1] - V[1] * U[0]], l = Math.hypot(...n) || 1;
-      b.p.push(...this.w(p[0], p[1], p[2])); b.n.push(...this.wd(n[0] / l, n[1] / l, n[2] / l)); b.uv.push(...(this.uvMap ? this.uvMap(p[0], p[1], p[2]) : [u, v])); const g = this.grime * (this.heightGrime ? this.heightGrime(p[1]) : 1); b.c.push(c[0] * g, c[1] * g, c[2] * g);
+      b.p.push(...this.w(p[0], p[1], p[2])); b.n.push(...this.wd(n[0] / l, n[1] / l, n[2] / l)); b.uv.push(...(this.uvMap ? this.uvMap(p[0], p[1], p[2]) : [u, v])); const g = this.grime * (this.heightGrime ? this.heightGrime(p[1]) : 1); if (this.rgb) b.c.push(...this.rgb); else b.c.push(c[0] * g, c[1] * g, c[2] * g);
     }
     for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) { const o = v0 + j * (seg + 1) + i, q = o + seg + 1; b.idx.push(o, q, q + 1, o, q + 1, o + 1); }
   }
