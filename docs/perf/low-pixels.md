@@ -63,3 +63,36 @@ timing had +32% for the first line. The goal is +5%.
 | `?cloudshade=0&steam=0` | -4.5% | -8.9 to -1.6 |
 
 A cheaper cloud shadow for Low is asked of weather, target 1%.
+
+## High's ground: withdrawn (12-25)
+The first try took anisotropic filtering off seven of the ground's eleven reads (noise, cracks, spots): -10.7% (-12.5 to -8.2) on the old shader, but cracks 5-20 m ahead got fainter. On weather's corrected shader (8eccc60ca), 4 spots, day and night:
+- only the noise unfiltered (4 of 11 reads), cracks sharp: **+0.3%** (-2.4 to 1.8). No saving
+- noise and cracks at anisotropy 2: -3.4% (-5.7 to -2.0). Pictures not judged; software exaggerates anisotropy
+No patch recommended. timing: weather's fix saves 16.5% on High at (-56,-42) and 1.2% at (17,-52).
+
+## Weather on Low (12-25, walk, 120 frames)
+| build, switch | frame | range |
+|---|---|---|
+| 029681ec6 + Low ground, over 9.4 | +9.0% | 6.6 to 12.2 |
+| 8eccc60ca, over 9.4 | +8.3% | 5.1 to 11.7 |
+| 34c194d6b: cloud shadow and steam off | -0.9% | -3.8 to 2.5 |
+| 34c194d6b: haze off | **-4.6%** | -8.1 to -2.5 |
+| 34c194d6b: 9.4 instead | -7.7% | -11.1 to -5.2 |
+| 34c194d6b in rain, over 9.4 in rain | **+13.2%** | 9.6 to 16.4 (night +16.2) |
+| 34c194d6b dry, over 9.4 in rain | +6.5% | 4.2 to 10.7 |
+
+The main thread on this walk (+15 to +51% over 9.4) is measured with something loading in nearly every frame; at walking speed timing finds a typical frame about equal.
+
+## The Corwin (12-25)
+Cameras (-256,-661, yaw 54.9) and (-270,-640, yaw 16.7), Low, day and night, three rounds, over 029681ec6:
+
+| build | frame | range | draws | triangles |
+|---|---|---|---|---|
+| 3b9be57c5, Tenderloin fronts only | +22.4% | 15.6 to 30.1 | +7% | +10% |
+| 5ce7563fb, everything after too | +21.9% | 16.6 to 31.2 | +7% | +12% |
+
+The fronts bring all of it. They are merged, about two meshes a material. By material (`pixparts.ts`, the same build read twice, day and night, so four readings): walls (stone, brick, far wall) 51 to 103 ms, mean 75, of about 88 for all new fronts; glass, shop glass and shopfronts each about 20 or less, inside the noise. Low also builds 132 shadow casters (`ext_caster`) it never draws.
+A wall pixel computes 21 hashes of weathering (painted shopfronts 29), three or four texture reads and four street lamps, on every tier. Being timed one by one.
+
+## Default look
+Since integration 7e2461348 the HDR look with baked light is the default on Medium, High and Ultra. To compare with older builds there: `?look=film&gi=0`. Low keeps the film look.
