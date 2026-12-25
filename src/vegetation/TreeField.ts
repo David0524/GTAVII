@@ -18,6 +18,7 @@ import { Impostors } from './Impostors';
 import { BRYANT_HEDGES, plantBryant } from './bryant';
 import { plantSquares } from './squares';
 import { setCrowns } from './crowns';
+import { inPenn, railsHere } from './penn';
 import { Florists, type Shop } from './Florists';
 import { streetPlan, type Pit } from './streetPlan';
 import { TreeBatch } from './TreeBatch';
@@ -119,7 +120,7 @@ export class TreeField {
     await this.thinPark(this.dataBase);
     // trees on lawns the map does not have (Penn South), baked with those lawns
     const grounds = await fetch(`${import.meta.env.BASE_URL}vegetation/grounds.json`).then((r) => r.json() as Promise<{ trees: number[][] }>).catch(() => ({ trees: [] as number[][] }));
-    this.trees = [...plantSquares(plantBryant(this.trees)), ...grounds.trees.map(([x, z, h, r, k]) => [x, z, h, r, k, 0])];
+    this.trees = [...plantSquares(plantBryant(this.trees)), ...grounds.trees.map(([x, z, h, r, k]) => [x, z, h, r, k, 2])]; // 2: planted 1962
     this.pits = streetPlan(this.trees).filter((p) => p.state !== 'gone');
     this.trees = [...this.trees.filter((t) => t[2] >= 13), ...this.pits.filter((p) => p.state !== 'empty').map((p) => [p.x, p.z, p.h, p.r, p.kind, 0, p.state === 'dead' ? 1 : 0])];
     if (renderer) return this.finish(renderer);
@@ -172,18 +173,18 @@ export class TreeField {
     heap('1-textures');
     const count = new Map<string, number>();
     const oldCanopy = typeof location !== 'undefined' && location.search.includes('vegcanopy=0');
-    for (const [x, z, h, r, kind, , dead] of this.trees) {
-      const big = speciesByKind(kind), bigs = this.kit.variantsOf(big.kind), a = hash1(x * 29, z * 31), st = OLD_STREET || (h >= 13 && a >= 0.25) ? null : this.kit.smallOf(big.kind, h >= 13), sp = st?.form ?? big, vs = st?.variants ?? bigs;
+    for (const [x, z, h, r, kind, flag, dead] of this.trees) {
+      const big = speciesByKind(kind), bigs = this.kit.variantsOf(big.kind), a = hash1(x * 29, z * 31), st = OLD_STREET || (h >= 13 && a >= 0.25 && flag !== 2) ? null : this.kit.smallOf(big.kind, h >= 13), sp = st?.form ?? big, vs = st?.variants ?? bigs;
       const variant = vs[Math.floor(hash1(x * 3, z) * vs.length) % vs.length];
       const park = h >= 13;
       // park: 10% veterans (1890s plantings), 25% young fill (postwar replacements), the rest mature
-      const age = !park ? 1 : a > 0.9 ? 1.28 + (a - 0.9) * 1.5 : a < 0.25 ? 0.62 + a * 0.4 : 0.9 + (a - 0.25) * 0.25;
+      const twelve = park && (flag === 2 || inPenn(x, z)), age = !park ? 1 : twelve ? 0.68 + a * 0.3 : a > 0.9 ? 1.28 + (a - 0.9) * 1.5 : a < 0.25 ? 0.62 + a * 0.4 : 0.9 + (a - 0.25) * 0.25;
       const s = (h / sp.H) * age;
       const want = r / (sp.crownWidth * sp.H * s);
       // park crowns: mature 1970s planes spread wider than the data's radius suggests (canopy read from above)
-      const sw = s * Math.max(park ? 0.82 : 0.62, Math.min(1.18, 1 + (want - 1) * (park ? 0.5 : 0.8))) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 && !oldCanopy ? 1.2 : 1);
+      const sw = s * Math.max(park ? 0.82 : 0.62, Math.min(1.18, 1 + (want - 1) * (park ? 0.5 : 0.8))) * (park && a > 0.9 && !twelve ? 1.15 : 1) * (park && a >= 0.25 && !oldCanopy ? 1.2 : 1);
       // extra trunk girth on top of the uniform scale: veterans x1.7, young x0.75 (with scale: ~3.5x diameter range)
-      const thick = st ? 0.9 + a * 0.3 : !park ? 0.85 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
+      const thick = st ? 0.9 + a * 0.3 : !park ? 0.85 : twelve ? 0.7 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
       // impostors bake at most 2 variants per species (texture memory): far trees use their variant's pair
       const impVariant = bigs[Math.max(0, vs.indexOf(variant)) % Math.min(2, bigs.length)];
       // a street tree's card is a park tree's, made small: past the switch its leaves are under a pixel, and the atlas need not grow
@@ -250,11 +251,11 @@ export class TreeField {
       this.lawns?.setTrees(this.trees.filter((t) => t[2] >= 13).map((t) => [t[0], t[1]]));
       if (this.lawns) this.ground?.clipToLawn((x: number, z: number) => this.lawns!.lawnAt(x, z)); // decals stay off walks and pavement
       // weeds at the rail bases (High/Ultra, inside the tuft radius): ?novegrailweeds
-      if (this.lawns) await fetch(`${this.dataBase}parks.json`).then((r) => r.json()).then((d) => { this.lawns!.setRails(d.rails ?? []); this.lawns!.setBenches(d.benches ?? []); this.lawns!.setPits(this.pits); }).catch(() => undefined);
+      if (this.lawns) await fetch(`${this.dataBase}parks.json`).then((r) => r.json()).then((d) => { this.lawns!.setRails(railsHere(d.rails)); this.lawns!.setBenches(d.benches ?? []); this.lawns!.setPits(this.pits); }).catch(() => undefined);
       // shrub borders inside the Madison hoop fences (eye-level pass): ?novegshrubs
       if (!new URLSearchParams(location.search).has('novegshrubs') && this.lawns) {
         await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/leaf_privet_albedo'), lt('vegetation/tex/ground_dirt_albedo')])
-          .then(([d, leaf, dirt]) => { const sh = new Shrubs(this.quality.name); sh.build(d.rails ?? [], leaf, (x: number, z: number) => this.lawns!.lawnAt(x, z), this.trees.map((t) => [t[0], t[1]]), dirt, BRYANT_HEDGES, this.view); this.shrubs = sh; this.root.add(sh.root); })
+          .then(([d, leaf, dirt]) => { const sh = new Shrubs(this.quality.name); sh.build(railsHere(d.rails), leaf, (x: number, z: number) => this.lawns!.lawnAt(x, z), this.trees.map((t) => [t[0], t[1]]), dirt, BRYANT_HEDGES, this.view); this.shrubs = sh; this.root.add(sh.root); })
           .catch((e) => console.warn('[vegetation] shrubs', e));
       }
       // surface roots at the park trunks, as geometry (eye-level pass): ?novegroots
@@ -266,13 +267,13 @@ export class TreeField {
       // ivy on shaded hoops and lamp bases (eye-level pass): ?novegivy
       if (!new URLSearchParams(location.search).has('novegivy')) {
         await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/ivy_albedo')])
-          .then(([d, tex]) => { const iv = new Ivy(this.quality.name); iv.build(d.rails ?? [], d.lamps ?? [], this.trees, tex); this.ivy = iv; this.root.add(iv.root); })
+          .then(([d, tex]) => { const iv = new Ivy(this.quality.name); iv.build(railsHere(d.rails), d.lamps ?? [], this.trees, tex); this.ivy = iv; this.root.add(iv.root); })
           .catch((e) => console.warn('[vegetation] ivy', e));
       }
       // flower beds by the Madison walk mouths (eye-level pass): ?novegflowers
       if (!new URLSearchParams(location.search).has('novegflowers') && this.lawns) {
         await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/flowers_albedo')])
-          .then(([d, tex]) => { const f = new FlowerBeds(this.quality.name); f.build(d.rails ?? [], tex, (x: number, z: number) => this.lawns!.lawnAt(x, z)); this.flowers = f; this.root.add(f.root); })
+          .then(([d, tex]) => { const f = new FlowerBeds(this.quality.name); f.build(railsHere(d.rails), tex, (x: number, z: number) => this.lawns!.lawnAt(x, z)); this.flowers = f; this.root.add(f.root); })
           .catch((e) => console.warn('[vegetation] flowers', e));
       }
       // plants for sale on W 28th Street (exteriors 3's list of shops; none until it is there): ?vegnoflorists
@@ -284,7 +285,7 @@ export class TreeField {
       if (!new URLSearchParams(location.search).has('noveglitter')) {
         const sides = fetch(`${import.meta.env.BASE_URL}vegetation/railsides.bin`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
         await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/litter_albedo'), lt('vegetation/tex/litter_nr'), sides])
-          .then(([d, albedo, nr, sb]) => { const l = new LitterDrift(this.quality.name); l.build(d.rails ?? [], { albedo, nr }, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined, sb ? new Uint8Array(sb) : undefined, location.search.includes('veglawnold') ? [] : this.lawns?.walkEdges(-20, 140, -280, -30), this.pits, BRYANT_HEDGES, this.view); this.litter = l; this.root.add(l.root); })
+          .then(([d, albedo, nr, sb]) => { const l = new LitterDrift(this.quality.name); l.build(railsHere(d.rails), { albedo, nr }, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined, sb ? new Uint8Array(sb) : undefined, location.search.includes('veglawnold') ? [] : this.lawns?.walkEdges(-20, 140, -280, -30), this.pits, BRYANT_HEDGES, this.view); this.litter = l; this.root.add(l.root); })
           .catch((e) => console.warn('[vegetation] litter', e));
       }
       // park furniture from exteriors' kit (board accepted 2026-12-17): on by default, ?novegdress kills it; when built,

@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readChunk, GroundKind } from '../../src/shared/chunkFormat';
+import { PENN } from '../../src/vegetation/penn';
 import { CHUNK_SIZE } from '../../src/shared/geo';
 
 const ROOT = process.env.VEG_ROOT ?? path.resolve(import.meta.dirname, '../..'); // VEG_ROOT: another checkout's public/ to read and write
@@ -48,6 +49,9 @@ const inside = (p: Poly, x: number, z: number) => {
   }
   return c;
 };
+/** the towers' doors at Penn South (exteriors 7) */
+const DOORS: [number, number][] = [[-955.3, -107.6], [-909.9, -379.2], [-921.4, -419.8], [-916.1, -253.2], [-919.5, -214], [-1054.1, -175.7], [-1116.7, -48.1], [-1112.1, -286.6]];
+const atDoor = (x: number, z: number) => DOORS.some(([a, b]) => Math.hypot(a - x, b - z) < 4.5);
 const parts: Buffer[] = [], wparts: Buffer[] = []; let n = 0, cells = 0, wcells = 0;
 for (const p of parks) {
   if ((p.maxX - p.minX) * (p.maxZ - p.minZ) < 6) continue; // small beds too (e.g. beside the 23rd St subway wells)
@@ -58,7 +62,8 @@ for (const p of parks) {
   const nearPlaza = near.filter((q) => !(q as { bld?: boolean }).bld);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const x = minX + i + 0.5, z = minZ + j + 0.5;
-    if (inside(p, x, z) && !near.some((q) => inside(q, x, z))) { mask[j * w + i] = 255; cells++; }
+    if (atDoor(x, z) && inside(p, x, z) && !near.some((q) => inside(q, x, z))) { walk[j * w + i] = 255; wcells++; } // paved to the door
+    else if (inside(p, x, z) && !near.some((q) => inside(q, x, z))) { mask[j * w + i] = 255; cells++; }
     // walks: plaza in a lawn's box, but not for narrow beds (their box is mostly the sidewalk beside them, e.g. 23rd St wells)
     else if (!narrow && nearPlaza.some((q) => inside(q, x, z))) { walk[j * w + i] = 255; wcells++; }
   }
@@ -97,14 +102,14 @@ for (const k0 of [...cover.keys()]) {
 // ---- Penn South (W 23rd to W 29th, Eighth to Ninth): the map has only slabs round the towers, where lawns and trees belong (exteriors 7's
 // photographs of the 1980s; "simple landscaping", SAH Archipedia; opened 1962). Lawn wherever there is sidewalk ground clear of curbs,
 // walls and doors, cut by paths 3 m wide: from every door to the nearest street and to the walk down the middle. The plan is ours
-const PENN = { x0: -1142, x1: -888, z0: -442, z1: -44 }, DOORS: [number, number][] = [[-955.3, -107.6], [-909.9, -379.2], [-921.4, -419.8], [-916.1, -253.2], [-919.5, -214], [-1054.1, -175.7], [-1116.7, -48.1], [-1112.1, -286.6]];
 {
   const W = PENN.x1 - PENN.x0, H = PENN.z1 - PENN.z0, road = new Uint8Array(W * H), bld = new Uint8Array(W * H), other = new Uint8Array(W * H), way = new Uint8Array(W * H), G = blds.filter((q) => q.maxX > PENN.x0 && q.minX < PENN.x1 && q.maxZ > PENN.z0 && q.minZ < PENN.z1), R = roads.filter((q) => q.maxX > PENN.x0 && q.minX < PENN.x1 && q.maxZ > PENN.z0 && q.minZ < PENN.z1), O = [...parks, ...plazas].filter((q) => q.maxX > PENN.x0 && q.minX < PENN.x1 && q.maxZ > PENN.z0 && q.minZ < PENN.z1);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = PENN.x0 + i + 0.5, z = PENN.z0 + j + 0.5, k = j * W + i; road[k] = R.some((q) => inside(q, x, z)) ? 1 : 0; bld[k] = G.some((q) => inside(q, x, z)) ? 1 : 0; other[k] = O.some((q) => inside(q, x, z)) ? 1 : 0; }
   /** distance (m) to the nearest marked cell, up to 30 */
   const dist = (m: Uint8Array) => { const d = new Float32Array(W * H).fill(30); for (let k = 0; k < d.length; k++) if (m[k]) d[k] = 0; const at = (i: number, j: number) => (i < 0 || j < 0 || i >= W || j >= H ? 30 : d[j * W + i]); for (const dir of [1, -1]) for (let a = 0; a < H; a++) for (let b = 0; b < W; b++) { const j = dir > 0 ? a : H - 1 - a, i = dir > 0 ? b : W - 1 - b, k = j * W + i; d[k] = Math.min(d[k], at(i - dir, j) + 1, at(i, j - dir) + 1, at(i - dir, j - dir) + 1.414, at(i + dir, j - dir) + 1.414); } return d; };
   const dr = dist(road), db = dist(bld);
-  const walkTo = (x0: number, z0: number, x1: number, z1: number, bend: number) => { const L = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / L, nz = (x1 - x0) / L; for (let t = 0; t <= L; t += 0.4) { const q = Math.sin((t / L) * Math.PI) * bend, x = x0 + ((x1 - x0) * t) / L + nx * q, z = z0 + ((z1 - z0) * t) / L + nz * q; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.hypot(i, j) < 1.9) { const a = Math.floor(x - PENN.x0) + i, b = Math.floor(z - PENN.z0) + j; if (a >= 0 && b >= 0 && a < W && b < H) way[b * W + a] = 1; } } };
+  const line: [number, number][] = []; // the walks' middle lines, for a smooth edge
+  const walkTo = (x0: number, z0: number, x1: number, z1: number, bend: number) => { const L = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / L, nz = (x1 - x0) / L; for (let t = 0; t <= L; t += 0.4) { const q = Math.sin((t / L) * Math.PI) * bend, x = x0 + ((x1 - x0) * t) / L + nx * q, z = z0 + ((z1 - z0) * t) / L + nz * q; line.push([x, z]); for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.hypot(i, j) < 1.9) { const a = Math.floor(x - PENN.x0) + i, b = Math.floor(z - PENN.z0) + j; if (a >= 0 && b >= 0 && a < W && b < H) way[b * W + a] = 1; } } };
   const mid = -1016;
   for (const [a, b] of [[-440, -286], [-262, -204], [-184, -44]]) walkTo(mid, a, mid, b, 7);
   DOORS.forEach(([x, z], n) => { // the nearest street, by the shortest straight line that crosses no wall
@@ -115,7 +120,10 @@ const PENN = { x0: -1142, x1: -888, z0: -442, z1: -44 }, DOORS: [number, number]
   for (let k = 0; k < lawn.length; k++) { const x = PENN.x0 + (k % W) + 0.5, z = PENN.z0 + Math.floor(k / W) + 0.5; if (!road[k] && !bld[k] && !other[k] && dr[k] > 5.2 && db[k] > 2.6 && dp[k] > 0.5 && DOORS.every(([a, b]) => Math.hypot(a - x, b - z) > 4.5)) lawn[k] = 255; }
   // no slivers: a bed is at least 4 m across
   const hole = new Uint8Array(W * H); for (let k = 0; k < hole.length; k++) hole[k] = lawn[k] ? 0 : 1; const din = dist(hole), core = new Uint8Array(W * H); for (let k = 0; k < core.length; k++) core[k] = din[k] > 2 ? 1 : 0; const dc = dist(core); for (let k = 0; k < lawn.length; k++) { if (dc[k] > 2.6) lawn[k] = 0; if (lawn[k]) m2++; }
-  const T = 86; for (let tz = 0; tz < H; tz += T) for (let tx = 0; tx < W; tx += T) { const w = Math.min(T, W - tx), h = Math.min(T, H - tz), m = Buffer.alloc(w * h); let any = false; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (lawn[(tz + j) * W + tx + i]) { m[j * w + i] = 255; any = true; } if (!any) continue; const head = Buffer.alloc(12); head.writeFloatLE(PENN.x0 + tx, 0); head.writeFloatLE(PENN.z0 + tz, 4); head.writeUInt16LE(w, 8); head.writeUInt16LE(h, 10); parts.push(head, m); wparts.push(head, Buffer.alloc(w * h)); n++; }
+  // the edge along a walk follows its curve, not the 1 m cells: how far each cell's middle lies outside the walk
+  const fine = Buffer.from(lawn), near = new Map<string, [number, number][]>(); for (const q of line) { const k = `${Math.floor(q[0] / 8)},${Math.floor(q[1] / 8)}`; (near.get(k) ?? near.set(k, []).get(k)!).push(q); }
+  for (let k = 0; k < fine.length; k++) { if (dp[k] > 3 || (!lawn[k] && (dr[k] <= 5.2 || db[k] <= 2.6 || other[k] || dc[k] > 4))) continue; const x = PENN.x0 + (k % W) + 0.5, z = PENN.z0 + Math.floor(k / W) + 0.5; if (DOORS.some(([a, b]) => Math.hypot(a - x, b - z) <= 4.5)) continue; let d = 9; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of near.get(`${Math.floor(x / 8) + i},${Math.floor(z / 8) + j}`) ?? []) d = Math.min(d, Math.hypot(q[0] - x, q[1] - z)); fine[k] = Math.max(0, Math.min(255, Math.round((d - 1.9 + 0.5) * 255))); }
+  const T = 86; for (let tz = 0; tz < H; tz += T) for (let tx = 0; tx < W; tx += T) { const w = Math.min(T, W - tx), h = Math.min(T, H - tz), m = Buffer.alloc(w * h); let any = false; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (fine[(tz + j) * W + tx + i]) { m[j * w + i] = fine[(tz + j) * W + tx + i]; any = true; } if (!any) continue; const head = Buffer.alloc(12); head.writeFloatLE(PENN.x0 + tx, 0); head.writeFloatLE(PENN.z0 + tz, 4); head.writeUInt16LE(w, 8); head.writeUInt16LE(h, 10); parts.push(head, m); wparts.push(head, Buffer.alloc(w * h)); n++; }
   // trees, twelve years in the ground in 1974: loose groups, clear of balconies, paths and each other, and rows behind the sidewalks
   const dl = dist(hole), trees: number[][] = [], old: number[][] = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/parks.json'), 'utf8')).trees, rn = (a: number, b: number) => { let h = Math.imul(a + 811, 0x27d4eb2d) ^ Math.imul(b + 97, 0x85ebca6b); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
   const put = (x: number, z: number, i: number, j: number, room: number) => { const k = Math.floor(z - PENN.z0) * W + Math.floor(x - PENN.x0); if (x < PENN.x0 || x >= PENN.x1 || z < PENN.z0 || z >= PENN.z1 || !lawn[k] || dl[k] < 1.4 || db[k] < 6.5 || dp[k] < 2.2) return; if ([...trees, ...old].some((t) => Math.hypot(t[0] - x, t[1] - z) < room)) return; const u = rn(i, j + 5000), a = rn(i + 900, j); trees.push([+x.toFixed(1), +z.toFixed(1), +(13 + a * 2.5).toFixed(1), +(3.6 + a).toFixed(1), u < 0.55 ? 0 : u < 0.8 ? 2 : 3]); };
