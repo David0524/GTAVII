@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { OPEN_COUNTERS } from '../facade';
 import { doorSides } from './doorSides';
 import { isTraced, windowLight } from './daylight';
 import { HERO_CHILDREN } from '../heroChildren';
@@ -16,8 +17,12 @@ import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen, CellOut } from '.
 import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
-import { acquireCardTexture, releaseCardTexture, isLitSign, warmGoods, paperFontsReady } from './artCards';
-import { cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial } from './cardAtlas';
+import { isLitSign } from './cardHost';
+import { cardPainter } from './cardPainter';
+import { goodsCanvas } from '../goodsPaint';
+import { cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial, cardRenderer } from './cardAtlas';
+import { picOf, picVerts, acquireSheet, releaseSheet, roomArtMaterials } from './roomArt';
+import { loadTexture } from '../../render/Textures';
 import { goodsTexCap } from '../goodsAtlas';
 import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, darkLook, houseLights, HOUSE_UP, viewAdapt, viewInside, roomLevel } from './material';
 import { allocLightmap, freeLightmap, lightBlocks, lightmapMB } from './lightmaps';
@@ -137,7 +142,7 @@ export class Interiors {
   doorsForChunk(i: number, j: number): readonly DoorRec[] {
     const key = ckey(i, j); let d = this.doorCache.get(key);   // numeric: nearestDoor calls this 9x a query (perf 10 Dec)
     if (!d) {
-      d = (this.byChunk.get(key) ?? []).map(({ b, u }) => unitDoor(u, b));
+      d = (this.byChunk.get(key) ?? []).filter(({ u }) => !OPEN_COUNTERS.has(u.id)).map(({ b, u }) => unitDoor(u, b));
       for (const b of this.facadeByChunk.get(key) ?? []) b.facadeDoors.forEach((fd, k) => d!.push(facadeDoorRec(fd, b, k)));
       this.doorCache.set(key, d);
     }
@@ -218,20 +223,23 @@ export class Interiors {
     if (this.camera) this.cull(this.camera);
     this.stats.cullMs = performance.now() - t0;
     if (typeof document !== 'undefined') { this.stepCards(player); syncCardAtlas(); }
-    this.stats.live = this.live.size; this.stats.pending = this.pending.size + this.queue.length + this.cardJobs.size;
+    this.stats.live = this.live.size; this.stats.pending = this.pending.size + this.queue.length + this.cardJobs.size + this.picWaits.size + this.picLoads;
     void now;
   }
 
   /** units whose art cards are still being drawn: draws until the given time, true when done */
   private cardJobs = new Map<string, (until: number) => boolean>(); private cardLast = 0;
+  /** units whose wall pictures (roomArt.ts) are on their way */
+  private picWaits = new Map<string, () => void>(); private picLoads = 0;
   /** a few ms of card drawing a frame, the unit nearest the player first */
   private stepCards(player: { x: number; z: number }) {
+    if (this.picWaits.size && cardRenderer()) for (const [k, go] of [...this.picWaits]) if (!this.cardJobs.has(k)) go();
     if (!this.cardJobs.size) return;
-    let best = Infinity, id = '';
-    for (const k of this.cardJobs.keys()) { const u = this.units.get(k)?.u, d = u ? Math.hypot(u.ox + u.ux * u.door.t - player.x, u.oz + u.uz * u.door.t - player.z) : 1e9; if (d <= best) { best = d; id = k; } }
     // 3 ms at any playable rate; a tenth of a slow frame (a picture run on the software renderer took minutes to fill the shelves,
-    // so shops were photographed empty: "thin stock")
-    const t = performance.now(), gap = Math.min(4000, t - this.cardLast); this.cardLast = t; if (this.cardJobs.get(id)!(t + Math.max(3, gap > 100 ? gap * 0.1 : 0))) this.cardJobs.delete(id);
+    // so shops were photographed empty: "thin stock"). While a shop waits for its paintings the next one starts
+    const t = performance.now(), gap = Math.min(4000, t - this.cardLast), until = t + Math.max(3, gap > 100 ? gap * 0.1 : 0); this.cardLast = t; cardPainter().watch(t);
+    const far = (k: string) => { const u = this.units.get(k)?.u; return u ? Math.hypot(u.ox + u.ux * u.door.t - player.x, u.oz + u.uz * u.door.t - player.z) : 1e9; };
+    for (const { k } of [...this.cardJobs.keys()].map((k) => ({ k, d: far(k) })).sort((p, q) => p.d - q.d).slice(0, 4)) { if (this.cardJobs.get(k)!(until)) this.cardJobs.delete(k); if (performance.now() >= until) break; }
     this.stats.cardMsMax = Math.max(this.stats.cardMsMax, performance.now() - t);
   }
 
@@ -508,7 +516,7 @@ export class Interiors {
     g.setIndex([0, 1, 2]);
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: 0 };
     const grp = new THREE.Group(); grp.name = 'interiors_warmup';
-    if (typeof document !== 'undefined') { warmGoods(); const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.onBeforeRender = atlasRenderer; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); if (nearAtlasEnabled() && NEAR_ON) { const nc = new THREE.Mesh(this.cardGeo, nearAtlasMaterial()); nc.name = 'card_near_warm'; nc.position.y = -1e4; nc.frustumCulled = false; grp.add(nc); } const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
+    if (typeof document !== 'undefined') { cardPainter(); goodsCanvas()?.getContext('2d')?.getImageData(0, 0, 1, 1);   /* (the shop windows' goods: painted under the title, not at the first window) */ const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.onBeforeRender = atlasRenderer; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); if (nearAtlasEnabled() && NEAR_ON) { const nc = new THREE.Mesh(this.cardGeo, nearAtlasMaterial()); nc.name = 'card_near_warm'; nc.position.y = -1e4; nc.frustumCulled = false; grp.add(nc); } for (const m of roomArtMaterials()) { const pw = new THREE.Mesh(this.cardGeo, m); pw.name = 'card_pic_warm'; pw.position.y = -1e4; pw.frustumCulled = false; grp.add(pw); } const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
     for (const [m, order, name] of [[this.mat, 0, 'cell_warm'], [this.mat, 0, 'door_warm'], [this.glass, 2, 'glass_warm'], [(this.sunMat ??= createSunMaterial()), 1, 'sun_warm']] as [THREE.Material, number, string][]) {
       const me = new THREE.Mesh(g, m); me.name = name; me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
     }
@@ -517,6 +525,7 @@ export class Interiors {
   async warmup(renderer: { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<unknown> }, camera: THREE.Camera, scene: THREE.Scene): Promise<number> {
     const t0 = performance.now(), { grp, dispose } = this.standIns();
     scene.add(grp);
+    atlasRenderer.call(null, renderer);
     try { await renderer.compileAsync(grp, camera, scene); } finally { scene.remove(grp); dispose(); }
     return performance.now() - t0;
   }
@@ -587,7 +596,7 @@ export class Interiors {
     const cells = built.cells.map((c) => {
       const dw = c.darkWhen ?? (c.variant ? built.cells[c.variant.of]?.darkWhen : undefined);
       const cl = dw ? darkLook(look, () => this.variantOn(dw.when), dw.spill) : c.lampDay !== undefined ? dayLampLook(c.screenLit ? scrLook : look, c.lampDay, c) : c.screenLit ? scrLook : look;
-      const opaque = tagLm(new THREE.Mesh(geomU(c.opaque), mat)) as THREE.Mesh; opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
+      const opaque = tagLm(new THREE.Mesh(geomU(c.opaque), mat)) as THREE.Mesh; opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false; opaque.onBeforeRender = atlasRenderer;   // (any room hands over the renderer: a room whose walls carry only pictures draws no card)
       releaseOnDraw(opaque, c as unknown as { [k: string]: unknown }, 'opaque', hold);
       group.add(opaque);
       if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.userData.sunBoxes = built.sunBoxes ?? []; (group.userData.sunMeshes ??= []).push(sm); sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
@@ -655,7 +664,7 @@ export class Interiors {
         const byKey = new Map<string, { mat: THREE.Material; lod?: 'near' | 'far'; when?: VariantWhen; pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
         for (const { a, t, at: at0 } of entries) {
           const at = near?.get(t) ?? at0;
-          const dated = a.when && !a.when.lod ? a.when : undefined, key = `${at.mat.uuid}${a.when?.lod ?? ''}${dated ? `${dated.from}${dated.until}` : ''}`; let acc = byKey.get(key); if (!acc) byKey.set(key, acc = { mat: at.mat, lod: a.when?.lod, when: dated, pos: [], uv: [], nrm: [], col: [] });
+          const dated = a.when && !a.when.lod ? a.when : undefined, key = `${at.mat.uuid}${a.when ? JSON.stringify(a.when) : ''}`; let acc = byKey.get(key); if (!acc) byKey.set(key, acc = { mat: at.mat, lod: a.when?.lod, when: dated, pos: [], uv: [], nrm: [], col: [] });
           cardVerts(a, at.uv, acc);
         }
         for (const acc of byKey.values()) {
@@ -663,15 +672,16 @@ export class Interiors {
           g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); me.name = 'art_cards'; me.onBeforeRender = atlasRenderer; me.userData.cardLook = cardLook; if (acc.lod) { me.userData.lod = acc.lod; me.visible = (acc.lod === 'near') === !!group.userData.goodsNear; } if (acc.when) { me.userData.when = acc.when; me.visible = this.variantOn(acc.when); } group.add(me);
         }
       };
-      // Drawing the cards was most of an install (up to half a second for a pawnshop), so it runs a few ms a frame in update();
-      // the card meshes appear once every card is on the GPU.
-      let next = 0;
+      // Drawing the cards was most of an install (up to half a second for a pawnshop): a worker paints them (cardPainter.ts), a few asked for ahead
+      // so that a nearer shop can cut in; here they are only copied to their page, for a few ms a frame in update(), in the slots' order.
+      // The card meshes appear once every card is on the GPU.
+      const picList = built.art.flatMap((a) => { const p = picOf(a); return p ? [{ a, p }] : []; }), picPages = new Set<string>();   // the owner's pictures hang there (below)
+      const slots = built.art.filter((a) => !picOf(a)), got: (THREE.Texture | null | undefined)[] = []; let next = 0, asked = 0, gone = false;
+      const ask = () => { const k = asked++; cardPainter().paint(slots[k], (t) => { if (gone) { if (t) cardPainter().release(t); return; } got[k] = t; if (t) cardTex.push(t); }); };
       this.cardJobs.set(id, (until) => {
-        if (!paperFontsReady()) return false;
-        while (next < built.art.length) {
-          const a = built.art[next++];
-          if (a.when && !a.when.lod && !a.when.from && !a.when.until) continue;
-          const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
+        while (next < slots.length) {
+          while (asked < slots.length && asked < next + 64) { ask(); if (performance.now() >= until) break; }
+          const t = got[next]; if (t === undefined) return false; const a = slots[next++]; if (!t) continue;
           const lit = isLitSign(a.art), at = atlasCard(t, lit); if (!at) continue;   // one shared material per atlas page (perf 9.4 gate: no node setup per card)
           entries.push({ a, t, lit, at });
           if (performance.now() >= until) return false;
@@ -679,12 +689,31 @@ export class Interiors {
         if (!atlasUploaded(cardTex)) return false;
         meshCards(null); group.userData.cardsReady = true; return true;
       });
+      // the owner's pictures: their sheets load once the room stands (never before play); a sheet that fails brings its drawn cards
+      if (picList.length) this.picWaits.set(id, () => {
+        this.picWaits.delete(id); const q = this.opts.quality, load = (b: string) => loadTexture(cardRenderer()!, b, { quality: q as never, kind: 'color', fallbackExt: [] });
+        for (const page of new Set(picList.map((e) => e.p.page))) {
+          picPages.add(page); this.picLoads++;
+          acquireSheet(page, load).then((mat) => {
+            if (this.live.get(id)?.group !== group) return;
+            const by = new Map<string, { when?: VariantWhen; pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
+            for (const { a, p } of picList) if (p.page === page) { const k2 = a.when ? JSON.stringify(a.when) : ''; let acc = by.get(k2); if (!acc) by.set(k2, acc = { when: a.when, pos: [], uv: [], nrm: [], col: [] }); picVerts(a, p, acc, q !== 'low'); }
+            for (const acc of by.values()) {
+              const g = new THREE.BufferGeometry(); for (const [n, v, k2] of [['position', acc.pos, 3], ['uv', acc.uv, 2], ['normal', acc.nrm, 3], ['color', acc.col, 3]] as [string, number[], number][]) g.setAttribute(n, new THREE.Float32BufferAttribute(v, k2));
+              g.computeBoundingSphere(); const me = new THREE.Mesh(g, mat); me.name = 'art_pics'; me.userData.cardLook = cardLook; if (acc.when?.lod) { me.userData.lod = acc.when.lod; me.visible = (acc.when.lod === 'near') === !!group.userData.goodsNear; } else if (acc.when) { me.userData.when = acc.when; me.visible = this.variantOn(acc.when); } group.add(me);
+            }
+          }, (err) => {
+            if (this.live.get(id)?.group !== group) return; console.warn(`[interiors] room pictures ${page}:`, err);
+            for (const { a } of picList.filter((e) => e.p.page === page)) cardPainter().paint(a, (t) => { if (!t) return; if (gone) { cardPainter().release(t); return; } cardTex.push(t); const lit = isLitSign(a.art), at = atlasCard(t, lit); if (at) { entries.push({ a, t, lit, at }); meshCards(null); } });
+          }).finally(() => { this.picLoads--; });
+        }
+      });
       // 9.5 near page (cardAtlas.ts): Low re-packs this unit's paper cards at full size while the camera is inside it
       // start: begin packing this unit's paper cards (time-sliced by nearAtlasStep in update); apply: re-mesh onto the near page
       // (or back onto the normal pages with null)
       group.userData.cardsNearStart = () => nearAtlasStart(entries.filter((e) => !e.lit).map((e) => e.t));
       group.userData.cardsNear = (m: Map<THREE.Texture, CardE['at']> | null) => meshCards(m);
-      group.userData.cardsDispose = () => { for (const t of cardTex) { releaseAtlasCard(t); releaseCardTexture(t); } };
+      group.userData.cardsDispose = () => { gone = true; this.picWaits.delete(id); for (const pg of picPages) releaseSheet(pg); for (const e of entries) releaseAtlasCard(e.t); for (const t of cardTex) cardPainter().release(t); };
     }
     // window shafts (engine lightShaft via opts.shafts): in the unit frame, so the group's matrix carries them to the world
     const sh = this.opts.shafts, q = this.opts.quality as string;

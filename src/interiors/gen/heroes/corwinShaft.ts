@@ -100,9 +100,10 @@ export function buildCorwinShaft(s: ShaftCtx) {
   k.box(sx0, fh - 0.05, sz0, sx0 + 0.5, fh, sz0 + 0.9, GREASE, { collide: true });   // the floor-2 sill ledge (a hoistway beam)
   rungs(fh, deadY + 2.4 + 0.6);
   rungs(deadY + 2.4, hatchY + 0.4);
-  k.traversal.push({ kind: 'ladder', a: [lx, yb, lz], b: [lx, fh, lz], w: 0.4, n: [1, 0], name: 'tv.corwin_shaft_ladder' });
-  k.traversal.push({ kind: 'ladder', a: [lx, fh, lz], b: [ex, deadY + 2.4, sz0 + 0.75], w: 0.4, n: [1, 0], name: 'tv.corwin_car_roof' });
-  k.traversal.push({ kind: 'ladder', a: [lx, deadY + 2.4, lz], b: [lx, hatchY, lz], w: 0.4, n: [1, 0], name: 'tv.corwin_shaft_upper' });
+  // b = where one stands after getting off (movement's Ladders.ts): the ledge at floor 2, the car's roof, the machine room's floor inside the hatch
+  k.traversal.push({ kind: 'ladder', a: [lx, yb, lz], b: [sx0 + 0.25, fh, sz0 + 0.6], w: 0.4, n: [1, 0], first: 0.25, rung: 0.3, name: 'tv.corwin_shaft_ladder' });
+  k.traversal.push({ kind: 'ladder', a: [lx, fh, lz], b: [ex, deadY + 2.4, sz0 + 0.75], w: 0.4, n: [1, 0], first: 0.25, rung: 0.3, name: 'tv.corwin_car_roof' });
+  k.traversal.push({ kind: 'ladder', a: [lx, deadY + 2.4, lz], b: [sx0 - 0.4, hatchY, sz0 + 0.75], w: 0.4, n: [1, 0], first: 0.25, rung: 0.3, ...(hatchY - 4 * fh > 0.05 ? { land: 4 * fh } : {}), name: 'tv.corwin_shaft_upper' });
   k.traversal.push({ kind: 'hatch', a: [sx0 + 0.1, hatchY, zl + 0.8], b: [sx0 - 0.6, 4 * fh, zl + 0.8], w: 0.8, h: 0.9, n: [-1, 0], flags: 4, name: 'tv.corwin_machine_room' });
   k.marker('prop', ex, deadY + 2.4, sz0 + 0.75, 'the stalled car (engine cab at deadY while dead): its roof is the resting point');
   // the only light: a dead caged lamp per landing; the player's torch does the rest (narrative: heat, dark, dust)
@@ -131,7 +132,8 @@ export function buildCorwinShaft(s: ShaftCtx) {
     // MAIN POWER: the panel with the big knife switch thrown down (Prentiss's cut); the objective
     const px = mx1 - 0.05, pz = mz1 - 0.9;
     k.box(px - 0.15, 0.9, pz - 0.4, px, 2.0, pz + 0.4, tint(M.paintGrey, '#5a5a50', { wear: 0.6 }), { collide: true });
-    k.tube([px - 0.18, 1.25, pz], [px - 0.45, 1.0, pz], 0.025, M.black, 6);          // the handle, thrown down (off)
+    const OFF = { none: ['flag.corwin_power_restored'] }, ON = { all: ['flag.corwin_power_restored'] };   // the handle hangs down until the player throws it (M19 o2b), then it stands up
+    k.variant('main_power_off', OFF, () => k.tube([px - 0.18, 1.25, pz], [px - 0.45, 1.0, pz], 0.025, M.black, 6)); k.variant('main_power_on', ON, () => k.tube([px - 0.18, 1.25, pz], [px - 0.42, 1.52, pz], 0.025, M.black, 6));
     k.artSlot('notice', px - 0.16, 1.82, pz, 0.48, 0.24, -1, 0, undefined, undefined, 'int.corwin_main_power_sign');   // MAIN POWER / DANGER 600 V (enamel plate, 2:1)
     D.workLight(k, (mx0 + mx1) / 2, mz0 + 2.8, mH, 0.8, 0.0);                          // dead: the torch only, until the power is back
   });

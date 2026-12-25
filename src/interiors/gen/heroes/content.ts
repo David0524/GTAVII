@@ -15,6 +15,7 @@ import * as R from '../retail';
 import * as Hl from '../halls';
 import { genLoft } from '../vertical';
 import { dressSet, type SetKind } from '../../kit/sets';
+import { FOOD_SPOTS } from '../../foodSpots';
 import * as SR from './storyRooms';
 import * as FS from './foreshadow';
 
@@ -289,4 +290,6 @@ export function genContentHero(c: GenCtx) {
     if (set) dressSet(c.k, set, b, !NO_MID.has(id));   // the category layer after the signature props, so its floor items avoid them
     c.k.use(prev);
   }
+  if (id === 'interior.herald_lunch_counter') c.k.cells.forEach((q, i) => { if (q.name === 'shop') c.k.lampDayOf(i, 0.45); });   // globes turned half down once the street gives light
+  (FOOD_SPOTS[id] ?? []).forEach((s, q) => c.k.marker('food', s.x, s.y, s.z, `place ${q + 1}, ${s.w} x ${s.d} m free`, { yaw: s.yaw }));
 }
