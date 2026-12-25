@@ -50,6 +50,8 @@ export class SkirtBones {
   /** a long skirt's cloth below the knee: one more bone per direction, hung from the upper one */
   private low: { d: number; len: number; bones: THREE.Bone[]; /** the cloth's radius at the joint; its angle from there to the hem */ rk: Float32Array; f0: Float32Array; need: Float32Array; ang: Float32Array; vel: Float32Array; floor: Float32Array } | null = null;
   private frameQ = new THREE.Quaternion();
+  /** a jacket over trousers: how far each point already stands past the cloth's reckoned room at rest (m); only what a stride adds swings it */
+  private over: Float32Array | null = null; private short = Infinity;
   private pts: Float32Array; private ptsJ: Uint8Array; private joints: number[]; private jm: THREE.Matrix4[];
   /** 0: the skirt's frame is the heading (the cloth hangs under gravity), 1: the pelvis */
   follow = 0;
@@ -107,8 +109,16 @@ export class SkirtBones {
     let hmin = Infinity; for (const h of skin.heights) hmin = Math.min(hmin, h);
     this.hem = Math.max(this.len, skin.pivot[1] - hmin);
     if (hung && !slots) this.capOut = Math.min(this.maxOut, Math.atan2(SKIRT_FLARE, Math.max(0.2, skin.pivot[1] - hmin))); else if (!slots) this.capOut = OLD_SKIRT_CAP ? this.maxOut : Math.min(this.maxOut, Math.atan2(HEM_FLARE, this.hem));
+    if (skin.jacket) this.capOut = Math.min(this.capOut, 0.17); // (3 cm at the hem: the trousers under it are not drawn, so it need not clear them)
     this.capSwing = OLD_SKIRT_CAP ? 0.35 : Math.min(0.35, Math.atan2(HEM_SWING, this.hem));
     this.pts = Float32Array.from(skin.pts); for (let i = 1; i < this.pts.length; i += 3) this.pts[i] += lift;
+    if (skin.jacket) {
+      this.over = new Float32Array(skin.ptsJ.length); const H = skin.heights; this.short = skin.pivot[1] - Math.min(...H) + 0.02; const S = SKIRT_SAMPLES, B = skin.bones;
+      for (let i = 0; i < this.over.length; i++) {
+        const x = skin.pts[i * 3] - skin.pivot[0], z = skin.pts[i * 3 + 2] - skin.pivot[2], hs = Math.max(0, Math.min(S - 1, ((skin.pts[i * 3 + 1] - H[0]) / ((H[S - 1] - H[0]) || -1)) * (S - 1))), h0 = Math.floor(hs), h1 = Math.min(S - 1, h0 + 1), hf = hs - h0, a = ((Math.atan2(x, z) / (2 * Math.PI) + 1) % 1) * B, k = Math.round(a) % B, cr = skin.radius[h0 * B + k] * (1 - hf) + skin.radius[h1 * B + k] * hf;
+        this.over[i] = Math.max(0, Math.sqrt(x * x + z * z) + this.gap - cr);
+      }
+    }
     this.ptsJ = skin.ptsJ; this.joints = [...new Set(skin.ptsJ)]; this.jm = body.map(() => new THREE.Matrix4());
   }
 
@@ -165,7 +175,7 @@ export class SkirtBones {
     for (const j of this.joints) this.jm[j].multiplyMatrices(body[j].matrixWorld, this.skeleton.boneInverses[j]);
     for (let i = 0; i < this.ptsJ.length; i++) {
       const p = _v.fromArray(this.pts, i * 3).applyMatrix4(this.jm[this.ptsJ[i]]).sub(piv).applyQuaternion(finv);
-      const depth = -p.y; if (depth < 0.03) continue;
+      const depth = -p.y; if (depth < 0.03 || (this.over && depth > this.short)) continue; // (a jacket is not pushed by what is under its hem)
       const far = this.low && Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z) > this.low.d + 0.03; // (past the joint: the lower bones')
       if (this.lap) { clearLeg(far ? _far : tOut, this.low ? skirtCoord(p.x, p.z, this.skin.dirs) : ((Math.atan2(p.x, p.z) / (2 * Math.PI) + 1) % 1) * B, Math.sqrt(p.x * p.x + p.z * p.z) + SKIRT_GAP, depth, this.skin.pivot[1], R, H, this.skin.dirs, this.capOut, this.lap.need[i], room); continue; }
       // the cloth radius this point must clear: at its rest height (the cloth over it), round its direction
@@ -177,7 +187,7 @@ export class SkirtBones {
       for (let e = 0; e < 2; e++) {
         const k = e ? k1 : k0, w = e ? kf : 1 - kf; if (w < 0.25) continue;
         const cr = R[h0 * B + k] * (1 - hf) + R[h1 * B + k] * hf;
-        if (r > cr) tOut[k] = Math.max(tOut[k], Math.atan2(r - cr, depth) * Math.min(1, w * 1.6));
+        const past = this.over ? this.over[i] : 0; if (r > cr + past) tOut[k] = Math.max(tOut[k], Math.atan2(r - cr - past, depth) * Math.min(1, w * 1.6));
       }
     }
     // neighbours may differ by at most maxStep: the hem is ~0.5 m from the pivot, so two bones 0.3 rad apart put 15 cm
