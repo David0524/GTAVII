@@ -1,0 +1,628 @@
+{
+ "note": "Times Square, July 1974. Photographs are references only and are not in this repository. Colors to be checked on present-day photographs of what still stands. Real names here are facts for the record; the game shows narrative's parodies.",
+ "records": [
+  {
+   "key": "tower",
+   "address": "1475 Broadway, One Times Square",
+   "name": "Allied Chemical Tower, called Expo America from October 1973",
+   "gameId": [
+    4152,
+    4153
+   ],
+   "heightM": 111,
+   "storeys": 25,
+   "front": "Bare steel frame clad in 1963-65 with 420 panels of white Vermont marble on concrete (400 of 9 by 12 ft, 20 of 9 by 18 ft), gray glass. South part stands about 18 m back from 42nd Street and is taller than the north part.",
+   "signs1974": "Four electric signs 39 ft high at the top since July 1965. News zipper: running. Reactivated March 1965; early in 1974 the leaseholder said it would show only advertising and good news, headlines from a news agency; replaced 1976, dark from 1977. 12,408 bulbs (search summary).",
+   "photos": [],
+   "records": [
+    "https://en.wikipedia.org/wiki/One_Times_Square"
+   ],
+   "confidence": "B",
+   "openQuestions": [
+    "No dated photograph of the whole tower seen: window pattern still a guess",
+    "Whether the old name still stood at the top in July 1974"
+   ]
+  },
+  {
+   "key": "north_end",
+   "address": "Broadway, Seventh Avenue and W 47th Street (site of today's 2 Times Square)",
+   "name": "Low wedge with the sofa-bed showroom, sign tower above",
+   "gameId": null,
+   "heightM": null,
+   "storeys": null,
+   "front": "Two light storeys, narrow end to the square, steel lattice above it as high as eight to nine storeys",
+   "signs1974": "Top to bottom: Canadian whisky in script tubes on blue-gray; red cola board, almost square, white script and wave, small lamps below it for time and temperature; white showroom board with red script. Whisky and radio maker's signs were switched off in the oil crisis of late 1973 and the cola stopped flashing (New York Times by way of a search summary).",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/2945/photos/340340",
+     "date": "1974 (caption)",
+     "shows": "North end and ticket booth from the west sidewalk",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/528/photos/364827",
+     "date": "In 1974 (caption); the film named on the marquee opened in February 1974",
+     "shows": "Broadway north from W 44th: Criterion, closed Astor, north end",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/2945/photos/319653",
+     "date": "late 1970s (caption)",
+     "shows": "North end in rain, west side W 46th to 47th",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/501/photos/521411",
+     "date": "late 1970s (caption)",
+     "shows": "North end and ticket booth from above",
+     "rights": "study only"
+    }
+   ],
+   "records": [],
+   "confidence": "A",
+   "openQuestions": [
+    "When the switched-off signs were lit again: not found. July 1974 lit is our assumption"
+   ]
+  },
+  {
+   "key": "b1600",
+   "address": "1600 Broadway, W 48th to 49th",
+   "name": "Brick loft block behind the north end",
+   "gameId": null,
+   "heightM": null,
+   "storeys": 10,
+   "front": "Dark red-brown brick, about ten storeys, broad round-headed windows in the upper floors, heavy green metal cornice",
+   "signs1974": "Japanese radio maker: white letters across a black board on the roof frame, the same name upright on both sides",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/2945/photos/340340",
+     "date": "1974 (caption)",
+     "shows": "North end and ticket booth from the west sidewalk",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/501/photos/521411",
+     "date": "late 1970s (caption)",
+     "shows": "North end and ticket booth from above",
+     "rights": "study only"
+    }
+   ],
+   "records": [],
+   "confidence": "A",
+   "openQuestions": []
+  },
+  {
+   "key": "astor",
+   "address": "1531-1537 Broadway, W 45th corner",
+   "name": "Astor Theatre (closed May 1972)",
+   "gameId": [
+    3497,
+    3496
+   ],
+   "heightM": 20,
+   "storeys": null,
+   "front": "Low rounded corner of pale slabs, dark shops below",
+   "signs1974": "One block-long billboard over Astor and Victoria, four to five storeys high, being repainted in February 1974; a tall film portrait on its W 45th Street end; FLEA MARKET on the old marquee; PLAZA over the corner shops",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/528/photos/364827",
+     "date": "In 1974 (caption); the film named on the marquee opened in February 1974",
+     "shows": "Broadway north from W 44th: Criterion, closed Astor, north end",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/528/photos/332501",
+     "date": "1972 (caption)",
+     "shows": "North from the planted island: 1515 Broadway, Astor corner, Criterion under the clothier's sign",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/2945/photos/319653",
+     "date": "late 1970s (caption)",
+     "shows": "North end in rain, west side W 46th to 47th",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://cinematreasures.org/theaters/518"
+   ],
+   "confidence": "A",
+   "openQuestions": [
+    "What the great board showed in July 1974"
+   ]
+  },
+  {
+   "key": "victoria",
+   "address": "1547 Broadway, W 46th corner",
+   "name": "Victoria Theatre",
+   "gameId": null,
+   "heightM": null,
+   "storeys": null,
+   "front": "Hidden behind signs",
+   "signs1974": "VICTORIA in red letters over a frame of bulbs, white letter board below, bulbs under the canopy; beside it to the north a black board of the wool makers' association",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/2945/photos/340340",
+     "date": "1974 (caption)",
+     "shows": "North end and ticket booth from the west sidewalk",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/2945/photos/240211",
+     "date": "February 1970 (caption)",
+     "shows": "Victoria, front and marquee",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://cinematreasures.org/theaters/2945"
+   ],
+   "confidence": "A",
+   "openQuestions": []
+  },
+  {
+   "key": "state",
+   "address": "1540 Broadway, W 45th to 46th",
+   "name": "Loew's State building",
+   "gameId": [
+    2831,
+    2832
+   ],
+   "heightM": null,
+   "storeys": 16,
+   "front": "Sixteen storeys of pale stone and brick, giant columns over the third to fifth floors, bracketed cornice above them, plain window grid, heavy top cornice",
+   "signs1974": "Wide canopy with two white letter boards, red capitals, and panels 1 and 2 in yellow and magenta",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/536421",
+     "date": "winter 1976-77 (films named)",
+     "shows": "Loew's State marquee close",
+     "rights": "study only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00998/0001.jpg",
+     "date": "1983-88",
+     "shows": "Loew's State building",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://cinematreasures.org/theaters/557"
+   ],
+   "confidence": "A",
+   "openQuestions": [
+    "Film of July 1974: a comment on the page names a June 1974 opening"
+   ]
+  },
+  {
+   "key": "i_miller",
+   "address": "1552 Broadway, NE corner of W 46th",
+   "name": "Shoe store",
+   "gameId": null,
+   "heightM": null,
+   "storeys": 4,
+   "front": "Four storeys, limestone and arches with four statues on W 46th",
+   "signs1974": "Champagne sign: script tubes, bottle and saucer glass on an open frame; below it the watchmaker's board, black lamp field with a white rim and running clock; blue shop sign at the corner",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/501/photos/313865",
+     "date": "1974 (caption)",
+     "shows": "From above, Seventh Avenue's east side W 46th to 47th and beyond",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00999/0001.jpg",
+     "date": "1983-88",
+     "shows": "1552 Broadway corner",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://en.wikipedia.org/wiki/1552_Broadway"
+   ],
+   "confidence": "A",
+   "openQuestions": []
+  },
+  {
+   "key": "b1560",
+   "address": "1560 Broadway, behind and above 1552",
+   "name": "Office tower of the actors' union",
+   "gameId": null,
+   "heightM": null,
+   "storeys": 16,
+   "front": "Tan brick, about sixteen storeys, stone quoins at the corners, single windows",
+   "signs1974": "Two narrow painted boards, four storeys high, on its Broadway front beside the Embassy",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/501/photos/313865",
+     "date": "1974 (caption)",
+     "shows": "From above, Seventh Avenue's east side W 46th to 47th and beyond",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://en.wikipedia.org/wiki/1552_Broadway"
+   ],
+   "confidence": "A",
+   "openQuestions": []
+  },
+  {
+   "key": "embassy",
+   "address": "1556-1560 Broadway",
+   "name": "Embassy Theatre",
+   "gameId": null,
+   "heightM": null,
+   "storeys": null,
+   "front": "Narrow entrance",
+   "signs1974": "White box marquee, EMBASSY in black, double bill of kung fu films",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/501/photos/313865",
+     "date": "1974 (caption)",
+     "shows": "From above, Seventh Avenue's east side W 46th to 47th and beyond",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    }
+   ],
+   "records": [],
+   "confidence": "A",
+   "openQuestions": []
+  },
+  {
+   "key": "palace",
+   "address": "1564 Broadway",
+   "name": "Palace Theatre",
+   "gameId": null,
+   "heightM": null,
+   "storeys": 12,
+   "front": "Office wing of eleven or twelve storeys on the avenue",
+   "signs1974": "Painted boards up the front, the summer's musical with its star; canopy. Lorelei, January 27 to November 3, 1974",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/501/photos/313865",
+     "date": "1974 (caption)",
+     "shows": "From above, Seventh Avenue's east side W 46th to 47th and beyond",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://en.wikipedia.org/wiki/Palace_Theatre_(New_York_City)",
+    "https://www.ibdb.com/Production/ViewMore/3699"
+   ],
+   "confidence": "B",
+   "openQuestions": []
+  },
+  {
+   "key": "ronson_corner",
+   "address": "Seventh Avenue at W 47th, SE corner",
+   "name": "Older office house of dark brick",
+   "gameId": null,
+   "heightM": null,
+   "storeys": null,
+   "front": "Six or seven storeys, heavy cornice",
+   "signs1974": "Two painted boards round the corner, five storeys high: a rock guitarist's record",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/501/photos/313865",
+     "date": "1974 (caption)",
+     "shows": "From above, Seventh Avenue's east side W 46th to 47th and beyond",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://madelinex.com/2019/08/19/ronson-on-broadway-1974/"
+   ],
+   "confidence": "A",
+   "openQuestions": []
+  },
+  {
+   "key": "criterion",
+   "address": "1514 Broadway",
+   "name": "Criterion Theatre",
+   "gameId": [
+    1440
+   ],
+   "heightM": 18.7,
+   "storeys": null,
+   "front": "Dark front, windows between fins above",
+   "signs1974": "Very large white letter board with red letters under a metal frame, name in tube letters on top, canopy lamps in rows",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/528/photos/364827",
+     "date": "In 1974 (caption); the film named on the marquee opened in February 1974",
+     "shows": "Broadway north from W 44th: Criterion, closed Astor, north end",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/528/photos/332501",
+     "date": "1972 (caption)",
+     "shows": "North from the planted island: 1515 Broadway, Astor corner, Criterion under the clothier's sign",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://cinematreasures.org/theaters/528"
+   ],
+   "confidence": "A",
+   "openQuestions": [
+    "Film of July 1974"
+   ]
+  },
+  {
+   "key": "clothier",
+   "address": "1530 Broadway",
+   "name": "Clothing store",
+   "gameId": [
+    1440
+   ],
+   "heightM": 18.7,
+   "storeys": null,
+   "front": "Cream panels with narrow uprights, large dark letters",
+   "signs1974": "Giant open letters of the name and slogan above the roofline in 1972",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/528/photos/332501",
+     "date": "1972 (caption)",
+     "shows": "North from the planted island: 1515 Broadway, Astor corner, Criterion under the clothier's sign",
+     "rights": "study only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00997/0001.jpg",
+     "date": "1983-88",
+     "shows": "Clothier and Criterion block",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://en.wikipedia.org/wiki/Bond_Clothing_Stores"
+   ],
+   "confidence": "B",
+   "openQuestions": [
+    "Whether the giant letters still stood in 1974; store closed 1977"
+   ]
+  },
+  {
+   "key": "b1515",
+   "address": "1515 Broadway",
+   "name": "One Astor Plaza",
+   "gameId": [
+    4256
+   ],
+   "heightM": 227,
+   "storeys": 54,
+   "front": "Dark glass grid tower 41 m back from Broadway, stone shafts at the sides ending in fins above the roof, low glazed base on the street, 227 m to the pinnacles",
+   "signs1974": "Lit letters of a dime store chain, 6.1 m high, on all four sides of the roof until March 1976; new cinema below the tower open since June 1974",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/528/photos/332501",
+     "date": "1972 (caption)",
+     "shows": "North from the planted island: 1515 Broadway, Astor corner, Criterion under the clothier's sign",
+     "rights": "study only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01016/0036.jpg",
+     "date": "1983-88",
+     "shows": "1515 Broadway",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://en.wikipedia.org/wiki/1515_Broadway"
+   ],
+   "confidence": "B",
+   "openQuestions": []
+  },
+  {
+   "key": "b1501",
+   "address": "1501 Broadway",
+   "name": "Paramount Building",
+   "gameId": [
+    4888
+   ],
+   "heightM": 119,
+   "storeys": 33,
+   "front": "Limestone to the fifth floor, brick above, eight setbacks; the great arch gone since the late 1960s, windows and rusticated piers in its place; clocks and globe painted black",
+   "signs1974": null,
+   "photos": [],
+   "records": [
+    "https://en.wikipedia.org/wiki/1501_Broadway"
+   ],
+   "confidence": "C",
+   "openQuestions": [
+    "Shops and boards on Broadway"
+   ]
+  },
+  {
+   "key": "b1500",
+   "address": "1500 Broadway",
+   "name": "Office tower of 1972 on the site of the Hotel Claridge",
+   "gameId": [
+    4285
+   ],
+   "heightM": 126,
+   "storeys": 33,
+   "front": "Dark glass, flat top",
+   "signs1974": null,
+   "photos": [],
+   "records": [
+    "https://en.wikipedia.org/wiki/Hotel_Claridge"
+   ],
+   "confidence": "C",
+   "openQuestions": [
+    "The hotel with the smoke-ring sign was gone by 1974 (torn down 1970 or 1972)"
+   ]
+  },
+  {
+   "key": "b1491",
+   "address": "1485-1491 Broadway, W 43rd corner",
+   "name": "Low houses under signs",
+   "gameId": [
+    1970
+   ],
+   "heightM": 8,
+   "storeys": null,
+   "front": "Low shops",
+   "signs1974": "Tall sign wall over the shops (1980s: a film maker)",
+   "photos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01014/0036.jpg",
+     "date": "1983-88",
+     "shows": "1491 Broadway",
+     "rights": "study only"
+    }
+   ],
+   "records": [],
+   "confidence": "C",
+   "openQuestions": [
+    "Signs of 1974"
+   ]
+  },
+  {
+   "key": "duffy",
+   "address": "Duffy Square, W 46th to 47th",
+   "name": "Ticket booth of June 1973, two statues",
+   "gameId": null,
+   "heightM": null,
+   "storeys": null,
+   "front": "A work trailer inside a frame of pipes hung with white cloth panels, the four small letters over and over in red or black; the priest's bronze before a tall cross, 1937; planting and lamps south of it",
+   "signs1974": "see front",
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/2945/photos/340340",
+     "date": "1974 (caption)",
+     "shows": "North end and ticket booth from the west sidewalk",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/501/photos/521411",
+     "date": "late 1970s (caption)",
+     "shows": "North end and ticket booth from above",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://en.wikipedia.org/wiki/TKTS",
+    "https://www.architectmagazine.com/technology/lighting/tkts-booth-new-york_o/"
+   ],
+   "confidence": "A",
+   "openQuestions": [
+    "Size of the frame: by eye"
+   ]
+  },
+  {
+   "key": "islands",
+   "address": "Broadway and Seventh, W 43rd to 46th",
+   "name": "Islands",
+   "gameId": [
+    3966
+   ],
+   "heightM": 3,
+   "storeys": 1,
+   "front": "Long raised beds with a stone rim, young trees, twin-arm lamps, an iron fence between the avenues; recruiting station near 43rd: 360 sq ft of stainless steel and glass, 1946",
+   "signs1974": null,
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/528/photos/332501",
+     "date": "1972 (caption)",
+     "shows": "North from the planted island: 1515 Broadway, Astor corner, Criterion under the clothier's sign",
+     "rights": "study only"
+    }
+   ],
+   "records": [
+    "https://www.nyc.gov/html/om/html/99b/pr341-99.html"
+   ],
+   "confidence": "A",
+   "openQuestions": [
+    "The booth 3966 now in the game stands on the recruiting station's place and sells tickets: wrong"
+   ]
+  },
+  {
+   "key": "b1633",
+   "address": "1633 Broadway, W 50th to 51st",
+   "name": "Dark slab behind everything on the west",
+   "gameId": null,
+   "heightM": null,
+   "storeys": 48,
+   "front": "48 storeys or so, close grid of dark windows and pale lines; closes the view up Broadway",
+   "signs1974": null,
+   "photos": [
+    {
+     "link": "https://cinematreasures.org/theaters/528/photos/364827",
+     "date": "In 1974 (caption); the film named on the marquee opened in February 1974",
+     "shows": "Broadway north from W 44th: Criterion, closed Astor, north end",
+     "rights": "study only"
+    },
+    {
+     "link": "https://cinematreasures.org/theaters/557/photos/521409",
+     "date": "1973 (caption)",
+     "shows": "North from the island at W 45th: Victoria, north end, Loew's State, east side of W 46th",
+     "rights": "study only"
+    }
+   ],
+   "records": [],
+   "confidence": "B",
+   "openQuestions": [
+    "Name and height from memory, not checked"
+   ]
+  }
+ ]
+}
