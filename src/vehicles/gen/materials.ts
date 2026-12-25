@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
-import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow } from 'three/tsl';
+import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
 import { MAX_PARTS } from './join';
@@ -583,6 +583,41 @@ export function setVehicleEnvironment(t: THREE.Texture | null) {
   for (const m of envMats.keys()) { m.envMap = t; m.needsUpdate = true; }
 }
 const lacquerK = uniform(1);
+/**
+ * How much of the panorama the scene's lights let a pixel mirror: 1 in the open, less in a building's shade (the baked
+ * street light dims three's own reflections there, render/gi/BakedLight). The sheens below are added as emitted light,
+ * which no light dims: a yellow cab in open shade kept the mirror of a sunlit street and came out tan. `?vehshade=0`: as before.
+ */
+const REFLECTED: N = property('float', 'vehReflected');
+const SHADE = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehshade') !== '0'; } catch { return true; } })();
+/** Reads that dimming off the lighting model: whatever scales the reflections it is given also scales the 1 handed to it here. */
+function readsReflected(m: THREE.Material) {
+  const mm = m as unknown as { setupLightingModel(b: unknown): N; setupLighting(b: unknown): N; emissiveNode: N }, make = mm.setupLightingModel.bind(m), light = mm.setupLighting.bind(m);
+  // three works out the emitted light before the lights: it is held back here and added when they are done
+  let glow: N = null;
+  mm.setupLighting = (b) => { const e = mm.emissiveNode; glow = e ?? null; if (e) mm.emissiveNode = vec3(0, 0, 0); try { return light(b); } finally { mm.emissiveNode = e; } };
+  mm.setupLightingModel = (b) => {
+    const model = make(b);
+    if (!model?.start || !glow) return model;
+    const out = glow, finish = model.finish.bind(model), start = model.start.bind(model), indirect = model.indirect.bind(model);
+    let probing = false, got: N = null, slot: N = null;
+    model.start = (builder: N) => {
+      // the slot three hands a clearcoat's reflection to; without a clearcoat, one that keeps nothing
+      const wrap = (c: N): N => { const add = c.addAssign?.bind(c); c.addAssign = (x: N) => { if (probing) { got = x; return x; } return add ? add(x) : x; }; return c; };
+      const coat = !!model.clearcoat;
+      if (!coat) slot = model.clearcoatRadiance = wrap({});
+      else { let v: N = null; Object.defineProperty(model, 'clearcoatRadiance', { configurable: true, get: () => v, set: (x: N) => { v = slot = x ? wrap(x) : x; } }); }
+      start(builder);
+    };
+    model.indirect = (builder: N) => {
+      if (SHADE && slot) { probing = true; slot.addAssign(float(1)); probing = false; }
+      REFLECTED.assign(got ?? float(1));
+      indirect(builder);
+    };
+    model.finish = (builder: N) => { finish(builder); builder.context.outgoingLight.addAssign(out); };
+    return model;
+  };
+}
 /** The sky's share of car reflections, 1 by day to ~0.12 with the street lights on (engine's env level), as a node. */
 export function vehicleSkyNode(): N { return lacquerK as N; }
 /** Extra specular-only sky gain on the High/Ultra lacquer (A/B: `?vehlacq=0`). */
@@ -601,14 +636,14 @@ function lacquerLobe(weight: N, rough: N, own?: N): N | null {
   // `own`: the gain over a clearcoat that already gives F of the light. Together they never return more than arrives
   // (a flat van side seen along its length came out near white: 5 x 0.4 of the street)
   const share: N = own ? max(F.mul(weight).div(F.mul(weight).add(1)).sub(F), 0).mul(own) : F.mul(weight);
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(share).mul(lacquerK);
+  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(share).mul(lacquerK).mul(REFLECTED);
 }
 /** The street mirrored in a traffic car's paint and glass: one read of the panorama, `weight` over a 4% Fresnel mirror, never above 1. */
 export function streetMirror(weight: N, rough: N, coat: N): N | null {
   if (!vehEnv) return null;
   const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
   const k: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))).mul(weight);
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(k.div(k.add(1)).mul(coat)).mul(lacquerK);
+  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
 }
 export function setVehicleEnvironmentIntensity(k: number) {
   // the street lights' panorama once they are mostly on (engine: k = 1 - 0.88 lightsOn), with some hysteresis
@@ -622,6 +657,7 @@ export function reflective<T extends THREE.Material>(m: T, intensity = 1): T {
   const sm = m as unknown as THREE.MeshStandardMaterial;
   envMats.set(sm, intensity);
   sm.envMap = vehEnv; sm.envMapIntensity = intensity * vehEnvK;
+  readsReflected(m);
   const d = m.dispose.bind(m);
   m.dispose = () => { envMats.delete(sm); d(); };
   return m;
