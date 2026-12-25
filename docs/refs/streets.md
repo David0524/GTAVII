@@ -213,3 +213,10 @@ More on wet surfaces:
   and seating are of 1998, "The Garment Worker" of 1984, the kiosk later still. LOOKED AT 24 December 2026.
 - Photograph on the same page (Kayden et al., about 1990): large dark slabs in a square grid with pale joints, at an angle to Broadway. It also shows a stepped concrete platform with trees;
   whether that stood in 1974 is NOT KNOWN, so it is not built. For content only, no color taken.
+
+### Fruit and vegetable stand, 541-547 Ninth Avenue (25 December 2026)
+
+- **Proven, from text:** National Register form for Paddy's Market Historic District (New York State), read by building research 2: an open-air fruit and vegetable stand along the whole front, seen from 1938 to 1995, the goods kept in the cellar.
+- **Guessed, no picture of this stand seen:** three stepped rows of open crates on a bed of empty ones, prices by hand on sticks, two ways in between three runs, out from 7:00 to 19:30, what is sold (July's goods) and every price.
+- Captions found, pictures NOT looked at, so they prove nothing here: [greengrocer in Midtown, circa 1977, and a stall outside Balducci's, circa 1970](https://www.gettyimages.com/photos/fruit-stand-nyc); [stall in Harlem, 1974](https://www.pinterest.com/pin/337488565799840636/); ["Fruit Stand", 1976](https://digitalcollections.nypl.org/items/c60160c0-c53c-012f-3475-58d385a7bc34). Still short of the five references we ask for.
+- The heaps are drawn by our own program (`tools/streets/produceArt.py`), no photograph in them.

@@ -38,6 +38,7 @@ import { AdaptiveResolution } from './engine/AdaptiveResolution';
 import { Parks } from './world/Parks';
 import { StreetFurniture, subwayStairBoxes } from './world/StreetFurniture';
 import { FLORA, floraMaterial } from './world/streets/flowerKit';
+import { HEAP, heapMaterial } from './world/streets/produceKit';
 import { ironPaint } from './world/streets/ironPaint';
 import { shedLampList } from './world/streets/siteSheds';
 import { SignalHeads } from './world/SignalHeads';
@@ -353,8 +354,8 @@ async function main() {
   if (world.heroes && params.get('propkits') !== '0') {
     const xh = world.heroes;
     // the flower market's drawn heads and leaves are streets' own material; everything else is exteriors'
-    let flora: Promise<THREE.Material> | null = null, iron: Promise<THREE.Material> | null = null; // painted and galvanized metal too: its rust is streets' own
-    void furniture.useKits({ lod: xh.lod, close: params.has('nearprops') ? Number(params.get('nearprops')) || 0 : undefined /* ?nearprops=<m>: how close High draws the full model of street furniture; 0 as before 24 December */, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
+    let flora: Promise<THREE.Material> | null = null, heap: Promise<THREE.Material> | null = null, iron: Promise<THREE.Material> | null = null; // painted and galvanized metal too: its rust is streets' own
+    void furniture.useKits({ lod: xh.lod, close: params.has('nearprops') ? Number(params.get('nearprops')) || 0 : undefined /* ?nearprops=<m>: how close High draws the full model of street furniture; 0 as before 24 December */, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === HEAP ? (heap ??= heapMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
       if (!r) return;
       loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
       // their programs (instanced, per material) in the shared warm passes: one piece in each draw

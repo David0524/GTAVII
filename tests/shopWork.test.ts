@@ -5,6 +5,8 @@ import { readChunk } from '../src/shared/chunkFormat';
 import { Kit, frame } from '../src/world/exteriors/kit';
 import { WORK, WORK_BUILDERS, workPosts } from '../src/world/streets/workKit';
 import { FLORA, FLOWERS, FLOWER_BUILDERS, marketOpen } from '../src/world/streets/flowerKit';
+import { HEAP, PRODUCE, produce, STAND, stallOpen } from '../src/world/streets/produceKit';
+import { HEAPS, HEAP_D, HEAP_W } from '../src/world/streets/produceHeap';
 import { foldFar } from '../src/world/StreetFurniture';
 
 const make = (t: string, lod: 0 | 1 | 2, seed: number) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); WORK_BUILDERS[t](k, lod, seed); return k.finish(); };
@@ -28,7 +30,7 @@ test('placed goods: known kinds, none in another, the Corwin door clear', () => 
   const L = JSON.parse(fs.readFileSync('public/data/shopwork.json', 'utf8')) as [string, number, number, number][];
   assert.ok(L.length > 40);
   L.forEach(([t, x, z], i) => {
-    assert.ok(WORK[t] || FLOWERS[t] || t === 'trashcan' || t === 'bundles' || t === 'crates' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
+    assert.ok(WORK[t] || FLOWERS[t] || PRODUCE[t] || t === 'trashcan' || t === 'bundles' || t === 'crates' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
     for (const [u, a, b] of L.slice(i + 1)) assert.ok(Math.hypot(a - x, b - z) > 0.55, `${t} ${x},${z} in ${u}`);
   });
 });
@@ -60,4 +62,19 @@ test('flower market: every stand inside its footprint, on the ground, lighter wi
     assert.ok(n[0] >= n[1] && n[1] > n[2] && n[1] < 2400 && n[0] < 3600 && n[2] < 420, `${t} ${n}`);
   }
   assert.ok(!marketOpen(239) && marketOpen(240) && marketOpen(569) && !marketOpen(570) && marketOpen(1440 + 300));
+});
+
+test('fruit stand: inside its footprint, lighter with distance, every heap inside its own picture and looking at the buyer; a way in between the runs; by day only', () => {
+  assert.equal(atob(HEAPS).length, 12 * HEAP_W * HEAP_D);
+  for (const seed of [0, 1, 2]) {
+    const n = [0, 1, 2].map((lod) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); produce(k, lod as 0, seed); const a = k.finish(); let tris = 0;
+      for (const [key, q] of Object.entries(a)) { const P = q!.position, N = q!.normal, U = q!.uv, I = q!.index; tris += I.length / 3;
+        for (let i = 0; i < P.length; i += 3) assert.ok(Math.abs(P[i]) <= PRODUCE.produce.half && P[i + 1] >= 0 && P[i + 1] < 1.45 && P[i + 2] < 0.57 && P[i + 2] > -PRODUCE.produce.deep / 2 - 0.05, `${lod} ${key}: ${P.slice(i, i + 3)}`);
+        if (key === HEAP) for (let i = 0; i < I.length; i += 3) { const v = [0, 1, 2].map((e) => I[i + e]), cell = new Set(v.map((j) => `${Math.floor(U[j * 2] * 4)},${Math.floor((1 - U[j * 2 + 1]) * 1024 / 341)}`)); assert.equal(cell.size, 1);
+          const e = (j: number, c: number) => P[v[j] * 3 + c] - P[v[0] * 3 + c], up = [0, 1, 2].reduce((t, c) => t + (e(1, (c + 1) % 3) * e(2, (c + 2) % 3) - e(1, (c + 2) % 3) * e(2, (c + 1) % 3)) * N[v[0] * 3 + c], 0); assert.ok(up > 0); } }
+      if (lod === 2) assert.deepEqual(Object.keys(foldFar('produce', a)), ['paint']); return tris; });
+    assert.ok(n[0] < 10000 && n[1] < 3200 && n[2] < 300, String(n));
+  }
+  const z = STAND.map((p) => p[1]).sort((a, b) => a - b), gaps = z.slice(1).map((v, i) => v - z[i] - 2 * PRODUCE.produce.half).filter((g) => g > 0.05); assert.equal(gaps.length, 2); assert.ok(gaps.every((g) => g > 1.5));
+  assert.ok(!stallOpen(419) && stallOpen(420) && stallOpen(1169) && !stallOpen(1170));
 });

@@ -5,10 +5,11 @@ import { Kit, frame } from '../src/world/exteriors/kit';
 import { PROP_BUILDERS } from '../src/world/exteriors/props';
 import { WORK_BUILDERS } from '../src/world/streets/workKit';
 import { FLOWER_BUILDERS } from '../src/world/streets/flowerKit';
+import { PRODUCE_BUILDERS } from '../src/world/streets/produceKit';
 import { foldFar, StreetFurniture } from '../src/world/StreetFurniture';
 import { FarSet, farTable, NearPool, SHORT, unpackNormal, type Model } from '../src/world/streets/propPool';
 
-const all = { ...PROP_BUILDERS, ...WORK_BUILDERS, ...FLOWER_BUILDERS } as Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void>;
+const all = { ...PROP_BUILDERS, ...WORK_BUILDERS, ...FLOWER_BUILDERS, ...PRODUCE_BUILDERS } as Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void>;
 const far = (t: string): Model => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); all[t](k, 2, 0); return foldFar(t, k.finish()).paint!; };
 
 test('far table: every corner keeps its place, color and normal', () => {
