@@ -222,6 +222,8 @@ export class TrafficRenderer {
    * frames before it replaces its instance. 0 = off. Suggested: 6-8 (High/Ultra), 3-4 (Low/Medium).
    */
   lod0Near = 0;
+  private readonly order: number[] = [];
+  private readonly orderD: number[] = [];
   lod0Radius = 22;
   /**
    * Moving traffic (oversight VISUAL_BAR, exteriors 1b): the promoted LOD0 cars follow their instances every frame,
@@ -530,7 +532,12 @@ export class TrafficRenderer {
     for (const pair of this.batches.values()) for (const b of pair) { b.n = 0; b.np = 0; b.nb = 0; b.nt = 0; b.nr = 0; if (b.casters) { b.casters.nn = 0; b.casters.nf = 0; } }
     this.decals?.begin();
     // live instances: new keys (sim view id, else class+variant) dither in over fadeTime
-    list.forEach((it, idx) => {
+    // the nearest first: a car standing in front hides the ones behind it before their paint is worked out
+    const order = this.order; order.length = list.length;
+    for (let i = 0; i < list.length; i++) order[i] = i;
+    if (camera && NEAR_FIRST) { const D = this.orderD; for (let i = 0; i < list.length; i++) D[i] = (list[i].x - camera.x) ** 2 + (list[i].z - camera.z) ** 2; order.sort((a, b) => D[a] - D[b]); }
+    order.forEach((idx) => {
+      const it = list[idx];
       const key = keyOf(it);
       let f = this.fades.get(key);
       if (!f) { f = { t: first ? 1 : 0, seen: 0, gone: false, last: it, was: Float64Array.of(it.x, it.y, it.z, it.yaw), roll: { x: it.x, z: it.z, yaw: it.yaw, to: 0, at: 0 } }; this.fades.set(key, f); }
@@ -627,7 +634,7 @@ export class TrafficRenderer {
       if (this.moving) { const k = this.sizeK(it); d2 /= k * k; } // screen size: a 12 m bus at 30 m ~ a car at 12 m
       const key = keyOf(it);
       if (this.doorsOpen.has(key)) d2 /= 4;
-      if (d2 > keep2) continue;
+      if (d2 > keep2 || widthPx(it, this.dims.get(this.resolved(it.vclass, it.variant).modelId), cam) < (this.promo.has(key) ? DETAIL_PX * 0.8 : DETAIL_PX) && !this.doorsOpen.has(key)) continue;
       if ((this.fades.get(key)?.t ?? 0) < 1 && !this.promo.has(key)) continue; // still dithering in
       near.push({ it, key, d2 });
     }
@@ -798,6 +805,17 @@ export class TrafficRenderer {
 }
 
 /** Squared distance on the ground from a point to a vehicle's footprint (0 inside it), or to its center when the size is unknown. */
+/** Cars are drawn nearest first. `?vehorder=0`: in the list's order. */
+const NEAR_FIRST = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehorder') !== '0'; } catch { return true; } })();
+/** Full detail only for a car at least this wide on a 720-line screen (`?vehpx=0`: by distance alone). */
+const DETAIL_PX = (() => { try { return Number(new URLSearchParams(globalThis.location?.search ?? '').get('vehpx') ?? 300); } catch { return 300; } })();
+/** How many pixels wide a car's near face stands on a 720-line screen (50 degrees high): long from the side, narrow from the front. */
+export function widthPx(it: { x: number; z: number; yaw: number }, dims: { minZ: number; maxZ: number; halfW: number } | undefined, cam: { x: number; z: number }): number {
+  const dx = it.x - cam.x, dz = it.z - cam.z, d = Math.hypot(dx, dz), L = dims ? dims.maxZ - dims.minZ : 5.4, W = dims ? dims.halfW * 2 : 2;
+  if (d < 3) return Infinity;
+  const along = Math.abs((dx * Math.sin(it.yaw) + dz * Math.cos(it.yaw)) / d), wide = L * Math.sqrt(1 - Math.min(1, along * along)) + W * along;
+  return (wide / Math.max(1.5, d - (L * along + W * Math.sqrt(1 - Math.min(1, along * along))) / 2)) * 772;
+}
 export function bodyDist2(it: { x: number; z: number; yaw: number }, d: { minZ: number; maxZ: number; halfW: number } | undefined, p: { x: number; z: number }): number {
   const dx = p.x - it.x, dz = p.z - it.z;
   if (!d) return dx * dx + dz * dz;
