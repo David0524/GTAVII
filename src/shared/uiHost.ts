@@ -391,6 +391,8 @@ export interface UiHost {
   scene?: import('three').Scene;
   /** Stop and resume player control (cutscenes). */
   freezePlayer?(frozen: boolean): void;
+  /** the lead stands here now: a film left him somewhere else than it found him */
+  placePlayer?(at: { x: number; z: number; heading: number }): void;
   /** Engine performs the state change on a presentation's 'commit' cue (teleport, switch, time skip).
    *  Cinematics also forwards timeline cues here ('audio:<name>' for the audio stream, 'mission.*'). */
   commit?(cue: string, data?: unknown): void;

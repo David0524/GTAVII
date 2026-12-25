@@ -8,7 +8,7 @@ import { applyLayout, type Cutscene, type CutsceneLayout } from '../../src/cinem
 import { lint, type LintIssue } from '../../src/cinematics/grammar';
 import { buildingAt } from './footprints';
 import { legs, type Key } from './walks';
-import { inCrown, leavesBetween, type V3 } from './treesInShot';
+import { asDrawn, inCrown, leavesBetween, type V3 } from './treesInShot';
 import { Timeline } from '../../src/cinematics/Timeline';
 import { setTerrainData, heightAt } from '../../src/shared/terrain';
 
@@ -33,7 +33,7 @@ function inWalls(scene: Cutscene): LintIssue[] {
   }
   return out;
 }
-const TREES = (JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/parks.json'), 'utf8')) as { trees: number[][] }).trees;
+const TREES = asDrawn((JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/parks.json'), 'utf8')) as { trees: number[][] }).trees);
 /** The lens, ten times a second through every outdoor shot: never in a tree, and what the shot is of (camera.sees) is in frame and not
  *  behind leaves. M1's crane ended inside the park's new trees, and only its middle had been looked at. */
 export function lensPath(scene: Cutscene): LintIssue[] {

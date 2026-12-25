@@ -1741,6 +1741,7 @@ async function main() {
       return touchHost;
     },
     freezePlayer: (f) => { frozen = f; },
+    placePlayer: (q) => { player.teleport(q.x, surfaceAt(q.x, q.z) + 0.02, q.z, q.heading); }, // (the lens follows below, `handOver`)
     playerVisible: (v) => { body.object.visible = v; },
     commit: (cue, data) => {
       // Phase 7's mission runtime takes these over; until then the objective cue sets the HUD line.

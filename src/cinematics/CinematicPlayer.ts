@@ -179,7 +179,7 @@ export class CinematicPlayer {
     this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m), (sp, tx, em) => this.host.voiceDuration?.(sp, tx, em), plays());
     this.tl = this.rebuild();
     if (!this.tl.shots.length) throw new Error(`cutscene ${id}: no shot plays in this state`);
-    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
+    this.t = opts.startAt ?? 0; this.playing = true; this.setDown = false; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
     this.host.playerVisible?.(false);
     this.spawnActors();
@@ -248,9 +248,17 @@ export class CinematicPlayer {
    * left them. With ActorHost.handOff the same body carries on; otherwise the engine gets an actor.handoff cue
    * with the exact pose and spawns the live one there. (Fixes "Mayhew vanishes at the blend".)
    */
+  /** The lead plays on from where the film leaves him (cast `after: 'player'`). Set down as the last shot begins, unseen: that shot flies into the
+   *  lens of play, which has to hang behind his new place already. */
+  private setDown = false;
+  private leadLands(tl: Timeline) {
+    if (this.setDown) return; this.setDown = true;
+    for (const [id, c] of Object.entries(this.scene?.cast ?? {})) if (c.after === 'player') { const a = tl.actor(id, tl.duration); if (a) this.host.placePlayer?.({ x: a.x, z: a.z, heading: a.heading }); }
+  }
   private handOffCast(tl: Timeline) {
-    const A = this.host.actors;
+    const A = this.host.actors; this.leadLands(tl);
     for (const [id, c] of Object.entries(this.scene!.cast ?? {})) {
+      if (c.after === 'player') { A?.despawn(id); continue; }
       const after = c.after ?? 'despawn', a = tl.actor(id, tl.duration);
       if (after !== 'despawn' && a) {
         const pose = { x: a.x, z: a.z, heading: a.heading, y: a.y ?? groundY(a.x, a.z) };
@@ -506,6 +514,7 @@ export class CinematicPlayer {
   /** Pose the camera, actors and film layer for the current time. */
   private apply(dt: number) {
     const tl = this.tl!, si = tl.shotIndexAt(this.t), shot = tl.shots[si];
+    if (si === this.tl!.shots.length - 1 && shot.camera?.toGameplay && !this.warmUntil && this.playing) this.leadLands(this.tl!);
     if (this.castShot !== si) { this.castShot = si; if (this.recast) { this.recast = false; for (const id of Object.keys(this.scene!.cast ?? {})) this.host.actors?.despawn(id); this.spawnActors(); } }
     const gp = this.gameplayPose(), joins = !!gp && !!(shot.camera?.fromGameplay || shot.camera?.toGameplay);
     const pose = tl.camera(this.t, joins ? { ...gp!, apart: this.isApart(shot, gp!.pos) } : gp); this.pose = pose;

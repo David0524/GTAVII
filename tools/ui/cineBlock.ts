@@ -455,8 +455,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       cast: { delphine: { cast: 'char.delphine_moore', height: 1.7 }, misook: { cast: 'char.mi_sook_baek', height: 1.6 }, rita: { cast: 'char.rita_haines', height: 1.65, after: 'despawn' }, claudette: { cast: 'char.claudette_bijou', height: 1.7, after: 'despawn' }, w1: { cast: 'npc.club_member', height: 1.66, after: 'despawn' }, w2: { cast: 'npc.club_member', height: 1.7, after: 'despawn' }, w3: { cast: 'npc.club_member', height: 1.63, after: 'despawn' } },
       shots: {
         // the closed shop from the back: chairs and the dryer under dust sheets, FOR LEASE on the papered glass; Delphine at the front
-        s1: { camera: { free: true, fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-843.15, r2(Y + 1.7), -1131.0], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 9, fStop: 4 },
-          { t: 6, pos: [-843.12, r2(Y + 1.66), -1131.7], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 8.6, fStop: 4, ease: 'linear' }] },
+        s1: { camera: { free: true, fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-842.62, r2(Y + 1.75), -1131.7], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 9, fStop: 4 },
+          { t: 6, pos: [-842.62, r2(Y + 1.72), -1132.3], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 8.6, fStop: 4, ease: 'linear' }] },
           actors: { delphine: D(), misook: M(), ...club() } },
         // the key on its string in her palm
         // (the palm held out at 0.4 m, the string hanging under the wrist the IK places; the lens looks down onto the hand)

@@ -11,7 +11,8 @@
   "teddy": {
    "cast": "char.teddy_arce",
    "colour": "#8a6a4a",
-   "height": 1.78
+   "height": 1.78,
+   "after": "player"
   },
   "mayhew": {
    "cast": "char.carl_mayhew",
@@ -66,7 +67,7 @@
      {
       "t": 3.8,
       "pos": [
-       -14,
+       -24,
        58,
        -232
       ],
@@ -80,16 +81,16 @@
       "fStop": 8
      },
      {
-      "t": 6.8,
+      "t": 6.6,
       "pos": [
-       -14,
-       16,
-       -168
+       -26,
+       20,
+       -160
       ],
       "look": [
-       -3,
+       -10,
        2,
-       -126
+       -122
       ],
       "lensMm": 33,
       "focusM": 50,
@@ -950,8 +951,22 @@
        "t": 1.2,
        "x": -2.15,
        "z": -19.4,
-       "heading": 0.26,
+       "heading": 0.27,
        "anim": "idle"
+      },
+      {
+       "t": 1.8,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 0.27,
+       "anim": "walk"
+      },
+      {
+       "t": 4,
+       "x": -2.91,
+       "z": -22.15,
+       "heading": 0.27,
+       "anim": "walk"
       }
      ],
      "look": [
@@ -966,6 +981,19 @@
        "t": 1.4,
        "at": null,
        "blend": 0.6
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      },
+      {
+       "t": 1.75,
+       "clip": "Walk_Loop",
+       "blend": 0.35,
+       "loop": true
       }
      ]
     },

@@ -119,6 +119,6 @@ test('M1: performance pass validates, eye lines meet in s6, Mayhew hands off as 
   const end = tl.actor('mayhew', tl.duration)!;
   // a walk, not a jog: characters measured 2.6 m/s here, more than a walk clip carries
   assert.ok(tl.endSpeed('mayhew') > 1 && tl.endSpeed('mayhew') < 2, `Mayhew leaves mid-stride (${tl.endSpeed('mayhew')} m/s)`);
-  assert.equal(tl.endSpeed('teddy'), 0, 'Teddy stands');
+  assert.ok(tl.endSpeed('teddy') > 1 && tl.endSpeed('teddy') < 1.6, 'and Teddy after him: play begins with his first steps, clear of the prow'); assert.equal(m01.cast!.teddy.after, 'player');
   assert.ok(end && Number.isFinite(end.x) && keysOf(m01.shots[m01.shots.length - 1].actors!.mayhew).length > 0);
 });
