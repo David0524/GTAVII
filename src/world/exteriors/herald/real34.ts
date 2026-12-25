@@ -31,6 +31,8 @@ export interface Real {
   box?: { x0: number; x1: number; z0: number; z1: number; street: 'n' | 's' | 'w' }; cut?: BuildingSpec['cut'];
   /** no shops at street level: the front is drawn from the ground up */
   noShop?: boolean;
+  /** the wall over the shops belongs to the house beside it, whose front runs across both */
+  shopOnly?: boolean;
 }
 const PLAIN = { h: 0.3, proj: 0.1, frieze: 'brick_paint', corbel: 'brick_paint', cap: 'paint' } as BuildingSpec['cornice'];
 /** true reflectances on the shared sets */
@@ -61,7 +63,7 @@ export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[]
     proxy: (k, oy, t) => { upFaces.forEach((f) => { const { fr, L } = t.frameFor(f.a, f.b, oy), h = H; k.f = fr; k.wall('shadow', 0, L, -0.4, h, -0.3); if (d.out) k.box('shadow', 0, L, h - 0.7, h - 0.1, -0.35, d.out - 0.06, ['back']); }); for (const r of d.roofs ?? []) k.worldPoly('shadow', r.r.map(([x, z]) => [x, oy + r.h - 0.4, z] as V3), [0, 1, 0]); } };
   if (!ground) return [d.cut ? { ...up, cut: d.cut } : up]; if (suffix !== '_up') return [up];
   const base: BuildingSpec = { ...s, floors: [s.floors[0]], cornice: PLAIN, crown: 'corbel', roofH: sh, piers: undefined, roof: undefined, lots: lots.filter((w) => w.fill || w.from < sh - 0.7), faces: [...s.faces.map((f) => ({ ...f, fireEscape: undefined })), ...(d.shops ?? [])] };
-  if (d.cut) base.cut = d.cut;
+  if (d.cut) base.cut = d.cut; if (d.shopOnly) return [base];
   return [base, up, ...(d.also ? split(s, d.also, '_low') : [])];
 }
 

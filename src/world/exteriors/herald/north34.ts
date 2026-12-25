@@ -18,7 +18,7 @@ const rect = (x0: number, x1: number, z0: number, z1: number): P2[] => [[x0, z1]
 const ring = (x0: number, x1: number, z0: number, z1: number) => rect(x0, x1, z0, z1).flat();
 
 /** Nos. 261-263 (lot 8) and 265 (lot 7): two-storey stores, the upper floor a blank panel. The panels may be later than 1974: GUESS; the letters are trade words */
-const panel = (col: V3, word: string, ink: V3, box: NonNullable<Real['box']>, h: number, cutH: number, faces: Real['faces'], own: P2[]): Real => ({ h, faces, box, cut: { h: cutH, ring: own.flat() }, roofs: [{ r: own, h }], far: () => ({ c: col }), draw: (c) => {
+const panel = (col: V3, word: string, ink: V3): Real => ({ far: () => ({ c: col }), draw: (c) => {
   const { k, L, H, lod } = c; paint(col, 0.96); k.wall('paint', 0, L, 0, H, 0, [0.88, 0.88, 1, 1]);
   if (lod < 2) { paint([col[0] * 0.55, col[1] * 0.55, col[2] * 0.55], 1); const n = Math.max(3, Math.round(L / 1.2)); for (let i = 1; i < n; i++) k.wall('paint', (i * L) / n - 0.01, (i * L) / n + 0.01, 1.1, H - 0.1, 0.004); streaks(c, H - 0.1, 2.2, 0.008); }
   paint([0.08, 0.08, 0.08], 1); k.box('paint', 0, L, H - 0.14, H + 0.1, -0.3, 0.12, ['bottom'], 1, 0.6); for (const s of [0, L - 0.1]) k.box('paint', s, s + 0.1, 0, H - 0.14, 0, 0.1, ['back', 'top'], 1, 0.7);
@@ -58,19 +58,19 @@ const low245: Real = { h: 7.6, faces: [{ a: [-777.53, -922.11], b: [-763.62, -92
   } };
 
 /** No. 223 (lot 28): a narrow white front, one grid of steel windows a floor, pressed between its tall neighbors */
-const HX0 = -705, HX1 = -674.6, SH = 4.5, HB = -947.24;
-const white223: Real = { shopH: SH, faces: [{ a: [-710.22, -923.56], b: [HX0, -923.57] }], lots: [{ a: [HX0, HB], b: [-710.29, HB], from: 0 }], far: () => ({ c: [0.5, 0.49, 0.46], rows: 3, cols: 2, y1: 12.4 }), draw: (c) => {
+const HX0 = -704.9, HX1 = -674.6, SH = 4.5, HB = -950.1;
+const white223: Real = { shopH: SH, far: () => ({ c: [0.5, 0.49, 0.46], rows: 3, cols: 2, y1: 12.4 }), draw: (c) => {
   const { k, L, H, lod } = c, W = onPaint(0.56, 0.55, 0.52), h = (H - 1.1) / 3;
   for (let f = 0; f < 3; f++) { const y = f * h, g: Group = { c: L / 2, w: L - 1.5, n: 3, y0: y + (f ? 0.75 : 1.15), y1: y + h - 0.45 }, m = (g.y0 + g.y1) / 2; paint(W, 0.96); storey(BP, L, y, f === 2 ? H : y + h, [g], 0.16, { lit: 0.35, blinds: 0.25, mull: 'paint' }); if (lod < 2) { paint([0.42, 0.42, 0.4], 1); k.box('paint', g.c - g.w / 2, g.c + g.w / 2, m - 0.04, m + 0.04, -0.15, -0.07, ['back', 'left', 'right']); } }
   streaks(c, H, 1.8, 0.02); coping(c, METAL);
 } };
 
-/** The Penn Terminal Hotel, 215-221 W 34th (lot 29, a photograph of the whole front): 30 m of white paint over three of the map's buildings. Six rows of windows over
+/** The Penn Terminal Hotel, 215-221 W 34th (lot 29, a photograph of the whole front): 30 m of white paint over two of the map's buildings. Six rows of windows over
  *  the shops: a tall second floor under a band; four alike, the fourth with round heads; a band; the top row; gold letters under the coping; corner blocks; two
  *  black fire escapes, the outer windows of each half and a slot of a bathroom window beside them; a tall sign on the left */
 const HOTEL_H = 23.2 - SH - 0.3;
-const pennTerminal: Real = { shopH: SH, h: HOTEL_H, out: 0.2, faces: [{ a: [HX0, -923.57], b: [HX1, -923.64] }], roofs: [{ r: rect(HX0, HX1, HB, -923.62), h: HOTEL_H }],
-  lots: [{ a: [HX1, -923.64], b: [HX1, HB], from: 0 }, { a: [HX1, HB], b: [HX0, HB], from: 0 }, { a: [HX0, HB], b: [HX0, -923.57], from: 18.7 - SH - 0.3 }], far: () => ({ c: [0.5, 0.49, 0.46], rows: 6, cols: 8, y1: 17.2 }), draw: (c) => {
+const pennTerminal: Real = { shopH: SH, h: HOTEL_H, out: 0.2, faces: [{ a: [HX0, -923.6], b: [HX1, -923.7] }], roofs: [{ r: rect(HX0, HX1, HB, -923.62), h: HOTEL_H }],
+  lots: [{ a: [HX1, -923.7], b: [HX1, HB], from: 0 }, { a: [HX1, HB], b: [HX0, HB], from: 0 }, { a: [HX0, HB], b: [HX0, -923.6], from: 15.2 - SH - 0.3 }], far: () => ({ c: [0.5, 0.49, 0.46], rows: 6, cols: 8, y1: 17.2 }), draw: (c) => {
     const { k, L, H, lod } = c, W = onPaint(0.55, 0.54, 0.505), B: V3 = [0.04, 0.04, 0.042], half = [0.075, 0.2, 0.31, 0.425], big = [...half, ...half.map((q) => 1 - q)].map((q) => q * L), slots = [0.135, 0.37, 0.63, 0.865].map((q) => q * L), y1 = 3.25, top = H - 1.35, h = (top - y1) / 5, floors: number[] = [];
     paint(W, 0.96); storey(BP, L, 0, y1, big.map((s): Group => ({ c: s, w: 1.7, n: 1, y0: 1.1, y1: 2.75 })), 0.2, { lit: 0.4, blinds: 0.4 });
     for (let f = 0; f < 5; f++) { const y = y1 + f * h, arch = f === 3, ya = y + 0.6, yb = y + h - (arch ? 0.4 : 0.6); floors.push(ya - 0.12);
@@ -86,7 +86,7 @@ const pennTerminal: Real = { shopH: SH, h: HOTEL_H, out: 0.2, faces: [{ a: [HX0,
     coping(c, W);
   } };
 /** No. 213 beside it: a low bar behind a plain black board (right in the same picture) */
-const bar213: Real = { shopH: SH, h: 3.1, faces: [{ a: [HX1, -923.64], b: [-666.81, -923.66] }], cut: { h: 52, ring: [-679.89, -923.63, -666.81, -923.66, -666.91, -947.26, -679.89, -947.25] }, lots: [{ a: [-666.81, -923.66], b: [-666.91, -947.26], from: 0 }, { a: [-666.91, -947.26], b: [HX1, HB], from: 0 }], roofs: [{ r: rect(HX1, -666.86, -947.25, -923.65), h: 3.1 }], far: () => ({ c: [0.05, 0.05, 0.052] }), draw: (c) => {
+const bar213: Real = { shopH: SH, h: 3.1, lots: [{ a: [-667, -923.6], b: [-667, -947.2], from: 0 }, { a: [-667, -947.2], b: [-674.5, -947.2], from: 0 }], roofs: [{ r: rect(-674.5, -667, -947.2, -923.6), h: 3.1 }], far: () => ({ c: [0.05, 0.05, 0.052] }), draw: (c) => {
   const { k, L, H, lod } = c, B: V3 = [0.05, 0.05, 0.053]; paint(B, 1); k.wall('paint', 0, L, 0, H); if (lod < 2) { paint([0.02, 0.02, 0.02], 1); for (let y = 0.6; y < H; y += 0.6) k.wall('paint', 0, L, y - 0.01, y + 0.01, 0.005); } paint([0.12, 0.12, 0.12], 1); k.box('paint', 0, L, H - 0.12, H + 0.1, -0.3, 0.1, ['bottom'], 1, 0.6);
   { const t = 'BAR · STEAKS · CHOPS', h = Math.min(0.75, (0.75 * (L - 0.9)) / lettersWidth(t, 0.75, 0.12)); paint([0.95, 0.12, 0.06], 1); letters(k, 'globe', t, L / 2, 0.75, 0.02, h, 0.05, lod ? 2 : 0, 0.12); }
 } };
@@ -137,10 +137,24 @@ const block204: Real = { ...fascia, h: 4.4, box: { x0: -650.37, x1: -639.52, z0:
   const { k, L, H, lod } = c; paint(GRAY, 0.9); k.wall(LS, 0, L, 0, 0.35); lights(c, 0.3, L - 0.3, 0.35, 1.7, 8, 0, [0.09, 0.09, 0.09], 0.4); paint(GRAY, 1); for (const s of [0, L - 0.3]) k.box(LS, s, s + 0.3, 0.35, 1.7, 0, 0.3, ['back', 'top'], 1, 0.7); k.box(LS, 0, L, 1.7, H, 0, 0.3, ['back'], 1, 0.45); if (lod < 2) { paint([0.2, 0.045, 0.035], 1); k.box('roofkit', L * 0.22, L * 0.78, 2.1, 3.6, 0.3, 0.38, ['back'], 1, 0.7); streaks(c, H, 1.5, 0.31); }
 } };
 
+/** No. 259 (lot 10, a photograph): brown brick, three windows a floor with pale heads and sills, a pale metal cornice. The top floor: GUESS (four storeys by the city's height) */
+const brown259: Real = { shopH: 4.2, out: 0.35, far: () => ({ c: [0.17, 0.125, 0.095], rows: 3, cols: 3, y1: 8.4 }), draw: (c) => {
+  const { k, L, H, lod } = c, B: V3 = [0.5, 0.6, 0.72], S = onStone(0.46, 0.44, 0.38), cs = at(L, 3, 0.7), h = (H - 0.8) / 3;
+  for (let f = 0; f < 3; f++) { const y = f * h; paint(B, 0.95); storey('brick', L, y, f === 2 ? H : y + h, sq(cs, 1.05, y + 0.65, y + h - 0.45), 0.2, { lit: 0.35, blinds: 0.6, sill: 'stone' }); if (lod < 2) { paint(S, 1); for (const s of cs) k.box(LS, s - 0.65, s + 0.65, y + h - 0.45, y + h - 0.24, 0, 0.05, ['back'], 1, 0.6); } }
+  streaks(c, H - 0.8, 2, 0.02); bracketed(c, 0.75, 0.35, [0.42, 0.41, 0.36], 0.9);
+} };
+/** 210 W 35th (lot 50, a photograph): a narrow pale front, one wide window a floor, a fire escape down the whole of it, a bracketed cornice */
+const pale210: Real = { out: 0.45, far: () => ({ c: [0.43, 0.41, 0.36], rows: 4, cols: 1, y1: 12.4 }), draw: (c) => {
+  const { k, L, H, lod } = c, W = onStone(0.46, 0.44, 0.385), n = 4, h = (H - 1.0) / n, floors: number[] = [];
+  for (let f = 0; f < n; f++) { const y = f * h; floors.push(y + 0.6); paint(W, 0.94); storey(LS, L, y, f === n - 1 ? H : y + h, [{ c: L / 2, w: Math.min(3.6, L - 2.2), n: 3, y0: y + 0.72, y1: y + h - 0.5 }], 0.22, { lit: 0.4, blinds: 0.5, mull: 'paint' }); if (lod < 2) { paint(W, 1); k.box(LS, 0, L, y + h - 0.16, y + h + 0.04, 0, 0.1, ['back'], 1, 0.5); } }
+  if (lod < 2) { k.resetState(); fireEscape(k, L / 2, 3.8, floors, 0, lod === 1); k.resetState(); }
+  streaks(c, H - 1, 3, 0.02); bracketed(c, 0.9, 0.45, [0.4, 0.38, 0.33], 0.8);
+} };
+
 export const NORTH34: Record<number, Real> = {
-  2134: stone442, 454: white223, 455: pennTerminal, 456: bar213, 1689: penn225, 4129: low245, 2350: loft249, 4126: white255, 2237: dark494, 61: bar490, 4128: store484, 155: fascia, 479: block204,
-  2626: panel([0.47, 0.42, 0.31], 'BARGAINS', [0.4, 0.05, 0.035], { x0: -834.1, x1: -821.63, z0: -953.45, z1: -922.45, street: 's' }, 4.7, 17, [{ a: [-834.07, -922.45], b: [-821.62, -922.46] }], [[-834.07, -922.44], [-830.58, -922.47], [-821.62, -922.46], [-821.65, -953.49], [-835.13, -953.41], [-835.11, -947.47], [-834.17, -947.48]]),
-  4127: panel([0.17, 0.3, 0.33], 'DRESSES', [0.55, 0.53, 0.48], { x0: -839.86, x1: -834.1, z0: -945.53, z1: -921.76, street: 's' }, 4.1, 20, [{ a: [-839.86, -921.76], b: [-833.26, -921.76] }], [[-839.86, -921.76], [-833.26, -921.76], [-833.26, -922.45], [-834.07, -922.44], [-834.16, -945.53], [-839.86, -945.53]]),
+  2134: stone442, 920070: white223, 920069: pennTerminal, 920068: { ...pennTerminal, shopOnly: true, cut: { h: 30, ring: [-689.8, -923.6, -674.6, -923.7, -674.7, -950.2, -689.9, -950.1] } }, 920071: bar213, 920066: brown259, 920022: pale210, 1689: penn225, 4129: low245, 2350: loft249, 4126: white255, 2237: dark494, 61: bar490, 4128: store484, 155: fascia, 479: block204,
+  920019: panel([0.47, 0.42, 0.31], 'BARGAINS', [0.4, 0.05, 0.035]),
+  920018: panel([0.17, 0.3, 0.33], 'DRESSES', [0.55, 0.53, 0.48]),
 };
 
 /** The bank pavilion of 1967 on Eighth Avenue, W 33rd to W 34th (block 783 lot 1): one storey of tall dark glass set back under a deep white slab that

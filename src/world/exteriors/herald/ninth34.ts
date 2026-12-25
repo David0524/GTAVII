@@ -117,4 +117,4 @@ export const garage340: Real = { noShop: true, far: () => ({ c: [0.17, 0.165, 0.
   upright(c, 1.1, y0 + 0.6, H - 0.6, 'PARKING', [0.2, 0.2, 0.18], [0.62, 0.61, 0.55], [0.4, 0.035, 0.03], 1.1); coping(c, [0.3, 0.29, 0.26]);
 } };
 
-export const NINTH34: Record<number, Real> = { 1765: center311, 311: bands333, 906: temple347, 429: church325, 957: sloane356, 1069: penney330, 2514: wing336, 74: low408, 3042: garage340 };
+export const NINTH34: Record<number, Real> = { 1765: center311, 311: bands333, 920010: temple347, 429: church325, 957: sloane356, 1069: penney330, 2514: wing336, 74: low408, 3042: garage340 };
