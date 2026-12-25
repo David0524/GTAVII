@@ -9,6 +9,7 @@
  * --nodraw: no draw call reaches the software renderer: about what is left of the wait beside a graphics card, on this processor.
  * --shaders: also <out>-shaders.json, every shader graph built and which of them end in the same text (shaderCount.js).
  * --menu=<s>: seconds at the menu before the click (0: the very moment it is ready).
+ * --prof=title: <out>.cpuprofile, the page's own work from the first byte to the menu.
  * --prof: also <out>.cpuprofile, the page's own work from the click on New game to first control (build with --minify false for names).
  * Writes every response with its size on the wire and the phase it arrived in, and the load marks.
  *   npx tsx tools/load/measure.ts --quality=high --backend=webgl|webgpu --mbit=100 [--dist=dist] [--out=file.json] [--qs=]
@@ -47,11 +48,13 @@ try {
   page.on('pageerror', (e) => errors.push('page: ' + String(e).slice(0, 300)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); if (/^\[near street\]|warm-up hold hit/.test(m.text())) console.log(m.text().slice(0, 500)); });
   const nav = Date.now();
+  const early = process.argv.includes('--prof=title') ? await page.context().newCDPSession(page) : null; if (early) { await early.send('Profiler.enable'); await early.send('Profiler.setSamplingInterval', { interval: 1000 }); await early.send('Profiler.start'); }
   await page.goto(`${srv.url}?quality=${Q}&seed=1974&autoq=0&adaptive=0${BACK === 'webgl' ? '&webgl=1' : ''}${QS}`, { waitUntil: 'commit' });
   const origin = await page.evaluate(() => performance.timeOrigin);
   const has = (n: string) => page.evaluate((n) => ((window as any).__T74?.load?.marks ?? []).some(([k]: [string]) => k === n), n);
   const until = async (n: string[], during?: () => Promise<void>) => { const t = Date.now(); for (;;) { for (const k of n) if (await has(k)) { say(`${k}`); return k; } if (Date.now() - t > LIMIT) throw new Error(`no ${n.join('/')} in ${LIMIT / 1000} s`); await (during ? during() : page.waitForTimeout(250)); } };
   await until(['title-ready']);
+  if (early) { const { profile } = await early.send('Profiler.stop'); fs.writeFileSync(OUT.replace(/\.json$/, '.cpuprofile'), JSON.stringify(profile)); }
   await page.waitForTimeout(+arg('menu', '0') * 1000); // --menu=<s>: a player looks at the menu for a while
   const prof = process.argv.includes('--prof') ? await page.context().newCDPSession(page) : null; if (prof) { await prof.send('Profiler.enable'); await prof.send('Profiler.setSamplingInterval', { interval: 1000 }); await prof.send('Profiler.start'); }
   await page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim().startsWith('New game'))!.click());
