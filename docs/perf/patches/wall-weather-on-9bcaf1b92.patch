@@ -1,0 +1,140 @@
+diff --git a/src/world/exteriors/nodes.ts b/src/world/exteriors/nodes.ts
+index a2750ddd6..e95e86c14 100644
+--- a/src/world/exteriors/nodes.ts
++++ b/src/world/exteriors/nodes.ts
+@@ -19,6 +19,7 @@ import { shopRoomNode } from '../../interiors/windowRooms';
+ import type { ExtMat } from './materials';
+ import { additiveLight } from '../../render/additive';
+ import { wetU } from '../../render/wetness';
++import { weatherMap, WEATHER_TILE } from './weatherMap';
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+ type N = any;
+@@ -655,14 +656,17 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null,
+     return m;
+   }
+   if (maps) {
++    const cut = (k: string) => (urlFlag('xcut') ?? '').split(',').includes(k); // PERF experiment, measuring only
+     const uvT: N = uv().div(K(def.tile));
+     let alb: N = texture(maps.albedo, uvT).rgb.mul(K3(def.tint ?? [1, 1, 1]));
+     // from across a square the set's own light and dark places show as a grid at every repeat: there its average takes over, the weathering stays
+-    const plainFar = /brick_(red|sooty)|limestone/.test(def.set ?? '') ? smoothstep(22, 60, positionWorld.sub(cameraPosition).length()).toVar() : null, avg = (m: N): N => texture(m, uvT).level(float(9));
++    const plainFar = !cut('avg') && /brick_(red|sooty)|limestone/.test(def.set ?? '') ? smoothstep(22, 60, positionWorld.sub(cameraPosition).length()).toVar() : null, avg = (m: N): N => urlFlag('wallavg') === 'old' ? texture(m, uvT).level(float(9)) : T.varying(texture(m, vec2(0.5, 0.5)).level(float(12))); // one colour for the whole wall: read once a corner, not once a pixel
+     if (plainFar) alb = mix(alb, avg(maps.albedo).rgb.mul(K3(def.tint ?? [1, 1, 1])), plainFar);
+     // overburnt bricks are as warm as the rest, only darker: on a wall toned toward gray their near-black came out blue
+     if (/brick_(red|sooty)/.test(def.set ?? '')) alb = mix(alb, vec3(alb.r, min(alb.g, alb.r.mul(0.62)), min(alb.b, alb.r.mul(0.42))), smoothstep(0.2, 0.09, dot(alb, vec3(0.3, 0.59, 0.11))));
+-    const orm: N = texture(maps.orm, uvT);
++    // Low: plain masonry takes its set's average roughness and shade, read once a corner; the relief and the albedo keep the joints
++    const plainOrm = ctx.simpleGlass && def.weather && !def.enamel && urlFlag('wallorm') !== 'old';
++    const orm: N = cut('orm') ? vec3(0.92, 0.85, 0) : plainOrm ? T.varying(texture(maps.orm, vec2(0.5, 0.5)).level(float(12))) : texture(maps.orm, uvT);
+     let rough: N = clamp(orm.g.mul(K(def.roughness !== undefined ? 0 : def.roughMul ?? 1)).add(K(def.roughness ?? 0)), K(def.enamel ? 0.4 : 0.05), 1); // a fixed roughness = the map times 0, plus it
+     if (def.kind === 'rustic') {
+       // rusticated ashlar: deep horizontal channels every 0.55 m, vertical joints every 1.2 m (staggered), shaded dark
+@@ -672,25 +676,26 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null,
+       alb = alb.mul(float(1).sub(max(hj.mul(0.7), vj.mul(0.35))));
+     }
+     let worn: N = float(1); // enamel: 1 where its paint has failed
+-    if (def.weather) {
++    if (def.weather && !cut('weather')) {
+       // 1974 weathering at facade scale (reads at 30–80 m, where the brick texture has mipped to one flat colour):
+       // soot blotches a few metres across, rain-washed vertical streaks (lighter runs and darker drips), and a tone that
+       // drifts storey by storey (repointing, cleaning, a painted-over sign); world-space so it runs across the quads
+       const wn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)); const h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
+       const hz: N = positionWorld.x.add(positionWorld.z), y: N = positionWorld.y;
++      const old = urlFlag('wallnoise') === 'old', wuv: N = vec2(hz, y).div(WEATHER_TILE), wm: N = old ? null : texture(weatherMap(THREE), wuv).toVar(); // PERF: the noises drawn once
+       if (def.enamel) {
+         // painted sheet metal: the set's big chips every 1.5 m read as one blotch stamped on every fascia; sound paint (the set's average)
+         // nearly everywhere, the chipped texture only in a few worn places
+         const sound: N = texture(maps.albedo, uvT).level(float(12)).rgb.mul(K3(def.tint ?? [1, 1, 1]));
+-        worn = smoothstep(0.7, 0.84, wn(vec2(hz.mul(0.9).add(31), y.mul(1.3)))).toVar();
+-        alb = mix(sound.mul(wn(vec2(hz.mul(9), y.mul(9))).mul(0.12).add(0.94)), alb, worn); }
+-      const blot: N = wn(vec2(hz.mul(0.22), y.mul(0.3))).mul(0.6).add(wn(vec2(hz.mul(0.7), y.mul(0.9))).mul(0.4));
+-      const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.07))).sub(0.5);
++        worn = smoothstep(0.7, 0.84, old ? wn(vec2(hz.mul(0.9).add(31), y.mul(1.3))) : wm.a).toVar();
++        alb = mix(sound.mul((old ? wn(vec2(hz.mul(9), y.mul(9))) : texture(weatherMap(THREE), wuv.mul(vec2(10, 7))).a).mul(0.12).add(0.94)), alb, worn); }
++      const blot: N = old ? wn(vec2(hz.mul(0.22), y.mul(0.3))).mul(0.6).add(wn(vec2(hz.mul(0.7), y.mul(0.9))).mul(0.4)) : wm.r;
++      const streaks: N = (old ? wn(vec2(hz.mul(2.2), y.mul(0.07))) : wm.g).sub(0.5);
+       const storey: N = hash(floor(y.div(3.4)).add(floor(hz.mul(0.05)).mul(13.0))).sub(0.5);
+       const wf: N = float(1).add(blot.sub(0.5).mul(-0.5)).add(streaks.mul(0.32)).add(storey.mul(0.22));
+       alb = alb.mul(mix(float(1), clamp(wf, 0.5, 1.35), K(def.weather)));
+       // soot settles in patches and takes the colour with it: the same wall runs from its own red to a grey-brown
+-      const grey: N = smoothstep(0.42, 0.8, wn(vec2(hz.mul(0.35).add(7.1), y.mul(0.22))).mul(0.6).add(wn(vec2(hz.mul(1.7), y.mul(1.1).add(3.3))).mul(0.4)));
++      const grey: N = old ? smoothstep(0.42, 0.8, wn(vec2(hz.mul(0.35).add(7.1), y.mul(0.22))).mul(0.6).add(wn(vec2(hz.mul(1.7), y.mul(1.1).add(3.3))).mul(0.4))) : wm.b;
+       alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))).mul(vec3(0.86, 0.78, 0.7)), grey.mul(K(def.weather)).mul(0.6));
+     }
+     m.colorNode = alb.mul(vc);
+@@ -699,7 +704,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null,
+     // differently on WebGPU and WebGL2, and roughened fine stone
+     const nG: N = normalize(T.normalWorldGeometry), up: N = vec3(0, 1, 0), lie: N = step(0.7, abs(nG.y)), tu: N = normalize(mix(cross(up, nG), vec3(1, 0, 0), lie)), tv: N = cross(nG, tu);
+     const nt: N = texture(maps.normal, uvT).xyz.mul(2).sub(1), ns: N = K(def.normalScale ?? 1).mul(def.enamel && def.weather ? worn.mul(0.85).add(0.15) : plainFar ? float(1).sub(plainFar) : 1);
+-    m.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(tu.mul(nt.x.mul(ns)).add(tv.mul(nt.y.mul(ns))).add(nG.mul(nt.z)), 0)).xyz);
++    if (!cut('normal')) m.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(tu.mul(nt.x.mul(ns)).add(tv.mul(nt.y.mul(ns))).add(nG.mul(nt.z)), 0)).xyz);
+     m.roughnessNode = def.enamel && def.weather ? mix(float(0.48), rough, worn) : rough;
+     m.metalnessNode = max(K(def.metalness ?? 0), orm.b.mul(K(def.enamel ? 0 : 1))); // enamel: the map's bare-metal chips lose their diffuse (black by day) and glint (white speckle)
+     m.aoNode = plainFar ? mix(orm.r, float(0.9), plainFar) : orm.r;
+@@ -708,7 +713,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null,
+     // street lamps: with engine's lampAt, the normal-mapped normal (r187: normalWorld in the fragment is the material's
+     // perturbed normal) and the texture AO, so mortar joints, spalls and courses catch and shade the lamp light the way
+     // the sun's do (emissive skips aoNode); the old shared lampE as a fallback
+-    const lampT: N = ctx.lampAt && urlFlag('lampat') !== '0' ? vc.mul(ctx.lampAt(normalWorld)).mul(orm.r) : ctx.lampE;
++    const lampT: N = !cut('lamp') && ctx.lampAt && urlFlag('lampat') !== '0' ? vc.mul(ctx.lampAt(normalWorld)).mul(orm.r) : ctx.lampE;
+     // (not in the baked block: the bake has the lamps' real bounce, strongest low down and fading upward)
+     m.emissiveNode = alb.mul(lampT).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)).mul(orm.r).mul((float(1) as N).sub(bakedWeight())));
+     return m;
+diff --git a/src/world/exteriors/weatherMap.ts b/src/world/exteriors/weatherMap.ts
+new file mode 100644
+index 000000000..5ee9705d8
+--- /dev/null
++++ b/src/world/exteriors/weatherMap.ts
+@@ -0,0 +1,51 @@
++/**
++ * The 1974 weathering of the walls as one tiling texture. The wall shader used to work its soot and streaks out per pixel, from five value
++ * noises (20 hashes, 28 on enamel); their lattices all close on 100 m x 100 m, so the same noises are drawn once here and read once per pixel.
++ * Mips also filter what the arithmetic could not. r soot blotches, g rain-washed streaks, b where soot takes the colour, a worn enamel.
++ */
++/* eslint-disable @typescript-eslint/no-explicit-any */
++export const WEATHER_TILE = 100; // metres, along the wall and up it
++const W = 1024, H = 256;
++let map: any = null;
++
++/** fills `out`, giving way every few rows: about 0.1 s of work in one piece on a slow machine */
++export function* drawWeather(out: Uint8Array): Generator<void> {
++  const row = new Float32Array(W);
++  let seed = 0;
++  /** value noise of nx by ny cells over the tile, smooth between them, added to `to` */
++  function* noise(nx: number, ny: number, k: number, to: Float32Array): Generator<void> {
++    const g = new Float32Array(nx * ny); let s = (seed += 0x9e3779b9) >>> 0;
++    for (let i = 0; i < g.length; i++) { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); g[i] = ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
++    const x0 = new Uint16Array(W), x1 = new Uint16Array(W), fx = new Float32Array(W);
++    for (let x = 0; x < W; x++) { const p = ((x + 0.5) / W) * nx, i = Math.floor(p), f = p - i; x0[x] = i; x1[x] = (i + 1) % nx; fx[x] = f * f * (3 - 2 * f); }
++    for (let y = 0; y < H; y++) {
++      const p = ((y + 0.5) / H) * ny, j = Math.floor(p), f = p - j, u = f * f * (3 - 2 * f), a = j * nx, b = ((j + 1) % ny) * nx;
++      for (let x = 0; x < W; x++) { const c = g[a + x0[x]], d = g[b + x0[x]], l = c + (g[a + x1[x]] - c) * fx[x], h = d + (g[b + x1[x]] - d) * fx[x]; row[x] = l + (h - l) * u; }
++      for (let x = 0, o = y * W; x < W; x++, o++) to[o] += row[x] * k;
++      if (y % 32 === 31) yield;
++    }
++  }
++  function* put(ch: number, parts: [number, number, number][], f: (v: number) => number = (v) => v): Generator<void> {
++    const t = new Float32Array(W * H); for (const [nx, ny, k] of parts) yield* noise(nx, ny, k, t);
++    for (let i = 0; i < t.length; i++) out[i * 4 + ch] = Math.round(f(t[i]) * 255);
++    yield;
++  }
++  // cells per 100 m = the old frequencies per metre, times 100
++  yield* put(0, [[22, 30, 0.6], [70, 90, 0.4]]);
++  yield* put(1, [[220, 7, 1]]);
++  yield* put(2, [[35, 22, 0.6], [170, 110, 0.4]], (v) => { const t = Math.min(1, Math.max(0, (v - 0.42) / 0.38)); return t * t * (3 - 2 * t); });
++  yield* put(3, [[90, 130, 1]]);
++}
++
++export function weatherMap(THREE: any): any {
++  if (map) return map;
++  // the averages first, so a wall drawn before the texture is ready has its right tone
++  const data = new Uint8Array(W * H * 4); for (let i = 0; i < data.length; i += 4) { data[i] = data[i + 1] = data[i + 3] = 127; data[i + 2] = 69; }
++  map = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
++  map.name = 'ext-weather'; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.magFilter = THREE.LinearFilter; map.minFilter = THREE.LinearMipmapLinearFilter;
++  map.generateMipmaps = true; map.needsUpdate = true;
++  const fresh = new Uint8Array(data.length), work = drawWeather(fresh);
++  const step = () => { const t0 = performance.now(); while (performance.now() - t0 < 3) if (work.next().done) { data.set(fresh); map.needsUpdate = true; return; } setTimeout(step, 0); };
++  setTimeout(step, 0);
++  return map;
++}
