@@ -37,6 +37,8 @@ export function shedPosts(q: Shed): { x: number; z: number; r: number }[] {
 export function shedLamps(q: Shed): { x: number; z: number; up: number }[] {
   const R = runs(q.line); return bays(q).filter((b, i) => i % 3 === 1 || b.high).map((b) => { const r = R[b.run], s = (b.s0 + b.s1) / 2, d = q.depth[b.run] - 0.5; return { x: r.a[0] + r.t[0] * s + r.n[0] * d, z: r.a[1] + r.t[1] * s + r.n[1] * d, up: (b.high ? RAISED : DECK) - 0.15 }; });
 }
+/** the atlas's bills that a sticker pastes by the row; the one after them is a neighbor's note for a lost cat: one small sheet at a time */
+const EVENTS = 5;
 /** `near`: with braces, joists, posters and tubes; without: posts, roof, parapet and wall */
 export function sidewalkShed(k: Kit, q: Shed, ground: (x: number, z: number) => number, near = true) {
   const R = runs(q.line);
@@ -76,10 +78,10 @@ export function sidewalkShed(k: Kit, q: Shed, ground: (x: number, z: number) => 
       // upright sheets: grain up the wall; one value of the tubes' light a face
       for (const [a, b, glow] of [[0.01, 0.5, 0], [0.5, Y, 0.01]] as const) { k.uvMap = (x, y) => [y + i * 2.9, lit(x + 0.7, glow)]; k.poly('woodpaint', [[-e, a, 0.02], [e, a, 0.02], [e, b, 0.02], [-e, b, 0.02]], [0, 0, 1], [gr(a), gr(a), gr(b), gr(b)]); }
       k.uvMap = null; if (!near || high) continue;
-      if (left <= 0) { same = Math.floor(rnd(q.seed + 7, i + ri * 97) * 6); left = 1 + Math.floor(rnd(q.seed + 8, i + ri * 97) * 4); } left--;
+      if (left <= 0) { const next = Math.floor(rnd(q.seed + 7, i + ri * 97) * EVENTS); same = next === same ? (next + 1) % EVENTS : next; left = 1 + Math.floor(rnd(q.seed + 8, i + ri * 97) * 4); } left--;
       if (r(2) < 0.1) continue; let o = 0; const px = (c: number): [number, number, number, number] => [c * 144 + 1, 273, c * 144 + 143, 495], stick = (c: number, x: number, y: number, bw: number, tilt: number, tone: number, torn: number) => { const bh = bw * 1.55, cs = Math.cos(tilt), sn = Math.sin(tilt), P = (a: number, b: number): V3 => [Math.max(-e, Math.min(e, x + a * cs - b * sn)), y + a * sn + b * cs, 0.0215 + o * 0.0007]; o++; print(k, [P(-bw / 2, -bh / 2), P(bw / 2, -bh / 2), P(bw / 2, bh / 2), P(-bw / 2, bh / 2)], [0, 0, 1], px(c), tone, torn); };
       // older ones first, half gone, then a row or two of the same fresh one edge to edge
-      for (let m = 0; m < 3; m++) if (r(20 + m) < 0.7) stick(Math.floor(r(30 + m) * 6), (r(40 + m) - 0.5) * w * 0.7, 0.75 + r(50 + m) * 1.2, 0.36, (r(60 + m) - 0.5) * 0.12, 0.38 + r(70 + m) * 0.15, 0.25 + r(80 + m) * 0.5);
+      for (let m = 0; m < 3; m++) if (r(20 + m) < 0.7) { const c = Math.floor(r(30 + m) * 6); stick(c, (r(40 + m) - 0.5) * w * 0.7, 0.75 + r(50 + m) * 1.2, c < EVENTS ? 0.36 : 0.21, (r(60 + m) - 0.5) * 0.12, 0.38 + r(70 + m) * 0.15, 0.25 + r(80 + m) * 0.5); }
       const bw = w / 3, rows = r(3) < 0.62 ? 2 : 1; for (let y = 0; y < rows; y++) for (let c = 0; c < 3; c++) if (r(90 + y * 3 + c) > 0.07) stick(same, (c - 1) * bw, 1.72 - y * bw * 1.56, bw * 0.985, (r(100 + y * 3 + c) - 0.5) * 0.02, 0.66 + r(4) * 0.2, r(110 + y * 3 + c) < 0.25 ? 0.12 + r(120 + c) * 0.3 : 0);
     }
   });
