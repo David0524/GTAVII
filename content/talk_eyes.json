@@ -2430,6 +2430,9 @@
   },
   "dlg.m05_bernard": {
    "to": {
+    "l0": "char.teddy_arce",
+    "l_paid": "char.bernard_ostrow",
+    "l_owe": "char.bernard_ostrow",
     "l1": "char.teddy_arce",
     "l2": "char.bernard_ostrow",
     "l3": "char.teddy_arce",

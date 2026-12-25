@@ -328,6 +328,11 @@ S("dlg.m08_stairwell", "M8 o3a. 8th & W 38th. Lonnie steps into her path, one ha
 
 # ---------------- PLAYER READ-THROUGH additions (23 Dec 2026): why the job starts, what the photograph means
 S("dlg.m05_bernard", "M5 o0. Outside the Corwin, mid-morning. Bernard has a camera around his neck and a plan.",
+  {"id": "l0", "speaker": BER, "emotion": "dry", "text": "Krause's man hung the last lock last night. The whole floor. Four hundred and eighty."},
+  {"id": "c0", "choices": [ch("Pay him: $480.", "l_paid", money=-48000, requires={"money": 48000}, disabledText="You need $480"),
+                           ch("Ask him to wait till tonight.", "l_owe", setFlags=["flag.locks_owed"])]},
+  {"id": "l_paid", "speaker": T, "emotion": "dry", "text": "Here. Have him count it. I did, twice.", "goto": "l1"},
+  {"id": "l_owe", "speaker": T, "emotion": "flat", "text": "Tell him tonight. I'm good for it.", "goto": "l1"},
   (BER, "dry", "H. Lisle, counsel, has an office at Fifth and Thirty-Sixth. He eats at twelve-forty."),
   (T, "flat", "How do you know when he eats?"),
   (BER, "wry", "I called and asked. Nobody suspects a man with manners."),

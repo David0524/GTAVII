@@ -3,6 +3,47 @@
   "context": "M5 o0. Outside the Corwin, mid-morning. Bernard has a camera around his neck and a plan.",
   "lines": [
     {
+      "id": "l0",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "dry",
+      "text": "Krause's man hung the last lock last night. The whole floor. Four hundred and eighty."
+    },
+    {
+      "id": "c0",
+      "choices": [
+        {
+          "text": "Pay him: $480.",
+          "goto": "l_paid",
+          "money": -48000,
+          "requires": {
+            "money": 48000
+          },
+          "disabledText": "You need $480"
+        },
+        {
+          "text": "Ask him to wait till tonight.",
+          "goto": "l_owe",
+          "setFlags": [
+            "flag.locks_owed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l_paid",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "Here. Have him count it. I did, twice.",
+      "goto": "l1"
+    },
+    {
+      "id": "l_owe",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "Tell him tonight. I'm good for it.",
+      "goto": "l1"
+    },
+    {
       "id": "l1",
       "speaker": "char.bernard_ostrow",
       "emotion": "dry",
