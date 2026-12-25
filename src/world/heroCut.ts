@@ -12,7 +12,7 @@ import type { ChunkMeshes, MeshArrays } from './meshBuilder';
 export type Rect = [number, number, number, number];
 /** an outline of any shape (x, z, x, z …) whose whole shell goes, walls and roofs, up to height h */
 export interface CutPoly { ring: number[]; h: number }
-export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; polys?: CutPoly[] }
+export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; polys?: CutPoly[]; /** a landmark with its own version for any distance (ExteriorHeroes): the plain far shell goes too */ distant?: boolean }
 /** the shell triangles a cut removed, for physics only */
 export interface CutShell { position: Float32Array; index: Uint32Array }
 
@@ -74,6 +74,13 @@ function compact(m: MeshArrays, idx: number[]): CutShell {
   return { position: new Float32Array(pos), index: out };
 }
 
+/** The chunk's plain door records, without the steps of those that stand on an exteriors front: the brownstone boxes stuck out of the new front
+ *  into the sidewalk (they reach past what a cut takes away). Steps of a room one can enter come from interiors and stay; the front builds its own. */
+export function stoopsOff<D extends { x: number; z: number; rise: number }>(doors: D[], cuts: HeroCut[], ox: number, oz: number, reach = 0.6): D[] {
+  const on = (d: D) => cuts.some((c) => c.rects.some((r) => d.x + ox > r[0] - reach && d.x + ox < r[1] + reach && d.z + oz > r[2] - reach && d.z + oz < r[3] + reach));
+  return doors.map((d) => (d.rise > 0.01 && on(d) ? { ...d, rise: 0 } : d));
+}
+
 /** Apply the cuts to a built chunk (ox, oz: the chunk centre in world space). Returns the cut shell, or null. */
 export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz: number): { heroes: string[]; shell: CutShell | null } {
   const S2 = 1e9, local = (r: Rect): Rect => [r[0] - ox, r[1] - ox, r[2] - oz, r[3] - oz];
@@ -86,6 +93,7 @@ export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz
   const c = cutPolys(mesh.buildings, mine.flatMap((q) => (q.polys ?? []).map((p) => ({ h: p.h, ring: p.ring.map((v, i) => v - (i % 2 ? oz : ox)) }))));
   const b = cutMesh(c.m, rects); b.removed.push(...c.removed);
   mesh.buildings = b.m;
+  const far = mine.filter((c) => c.distant).flatMap((c) => c.rects.map(local)); if (far.length) mesh.buildingsLod1 = cutMesh(mesh.buildingsLod1, far).m;
   const outlines = mine.flatMap((q) => (q.polys ?? []).map((p) => p.ring.map((v, i) => v - (i % 2 ? oz : ox))));
   mesh.props = cutNear(cutMesh(mesh.props, detailRects).m, outlines, 1.2); // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
   mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched

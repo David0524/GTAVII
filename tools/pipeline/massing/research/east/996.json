@@ -1,0 +1,104 @@
+{
+ "note": "Block 996: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/996.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 4115,
+   "new": false,
+   "replaces": [
+    4115
+   ],
+   "lot": "996/49",
+   "name": null,
+   "address": "136-138 West 44th Street",
+   "built": 1906,
+   "storeys": 8,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 34.1,
+     "ring": [
+      [
+       -470.3,
+       -1705.7
+      ],
+      [
+       -470.2,
+       -1697.8
+      ],
+      [
+       -472.6,
+       -1697.8
+      ],
+      [
+       -472.5,
+       -1690.4
+      ],
+      [
+       -470.3,
+       -1690.5
+      ],
+      [
+       -470.2,
+       -1682.8
+      ],
+      [
+       -471.6,
+       -1682.8
+      ],
+      [
+       -471.5,
+       -1671.7
+      ],
+      [
+       -479,
+       -1671.7
+      ],
+      [
+       -479.1,
+       -1682.9
+      ],
+      [
+       -480.7,
+       -1682.9
+      ],
+      [
+       -480.8,
+       -1689.8
+      ],
+      [
+       -478.8,
+       -1689.8
+      ],
+      [
+       -478.9,
+       -1697.8
+      ],
+      [
+       -480.7,
+       -1697.8
+      ],
+      [
+       -480.7,
+       -1705.7
+      ],
+      [
+       -470.9,
+       -1705.7
+      ],
+      [
+       -470.3,
+       -1705.7
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -6,6 +6,9 @@
  * --late: also <out>-late.json, what the near street still waited for, and every shader build with its time (lateProbe.js).
  * --tex=<x,z;x,z>: texture memory (all that is alive on the card, compressed sizes) at first control and after a stay at each place;
  * --texmax=700: exit 1 when it is over that many MB anywhere.
+ * --nodraw: no draw call reaches the software renderer: about what is left of the wait beside a graphics card, on this processor.
+ * --menu=<s>: seconds at the menu before the click (0: the very moment it is ready).
+ * --prof: also <out>.cpuprofile, the page's own work from the click on New game to first control (build with --minify false for names).
  * Writes every response with its size on the wire and the phase it arrived in, and the load marks.
  *   npx tsx tools/load/measure.ts --quality=high --backend=webgl|webgpu --mbit=100 [--dist=dist] [--out=file.json] [--qs=]
  */
@@ -35,6 +38,8 @@ try {
   await page.addInitScript(() => { const W = window as any; let n = 0, seen = ''; W.__phases = []; const f = () => { n++; const T = W.__T74, x = T?.fineTextures, s = T?.screen ?? T?.load?.marks?.at?.(-1)?.[0]; const has = (k: string) => T?.load?.marks?.some(([m]: [string]) => m === k);
     const now = ['title-ready', 'new-game', 'castReady:lead-drawn', 'cutscene', 'playable'].filter(has).at(-1) ?? ''; void s; if (now !== seen) { seen = now; W.__phases.push({ at: now, s: +(performance.now() / 1000).toFixed(1), frames: n, steps: x?.steps?.length, files: x?.done, nearLeft: x?.nearLeft, held: x?.heldFrames, builds: T?.builds?.stats?.builds }); } requestAnimationFrame(f); }; requestAnimationFrame(f); });
   if (BACK === 'webgpu') await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
+  // a graphics card stands in for by not drawing: network, scripts, shader building and uploads stay (WebGL only)
+  if (process.argv.includes('--nodraw')) await page.addInitScript(() => { const P = WebGL2RenderingContext.prototype as unknown as Record<string, unknown>; for (const m of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) P[m] = () => undefined; });
   if (TEX) await page.addInitScript({ path: path.join(import.meta.dirname, 'texCount.js') });
   if (process.argv.includes('--late')) await page.addInitScript({ path: path.join(import.meta.dirname, 'lateProbe.js') });
   page.on('pageerror', (e) => errors.push('page: ' + String(e).slice(0, 300)));
@@ -45,8 +50,11 @@ try {
   const has = (n: string) => page.evaluate((n) => ((window as any).__T74?.load?.marks ?? []).some(([k]: [string]) => k === n), n);
   const until = async (n: string[], during?: () => Promise<void>) => { const t = Date.now(); for (;;) { for (const k of n) if (await has(k)) { say(`${k}`); return k; } if (Date.now() - t > LIMIT) throw new Error(`no ${n.join('/')} in ${LIMIT / 1000} s`); await (during ? during() : page.waitForTimeout(250)); } };
   await until(['title-ready']);
+  await page.waitForTimeout(+arg('menu', '0') * 1000); // --menu=<s>: a player looks at the menu for a while
+  const prof = process.argv.includes('--prof') ? await page.context().newCDPSession(page) : null; if (prof) { await prof.send('Profiler.enable'); await prof.send('Profiler.setSamplingInterval', { interval: 1000 }); await prof.send('Profiler.start'); }
   await page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim().startsWith('New game'))!.click());
   if (await until(['cutscene', 'playable']) === 'cutscene') await until(['playable'], async () => { await page.keyboard.down('Enter'); await page.waitForTimeout(3000); await page.keyboard.up('Enter'); await page.waitForTimeout(300); });
+  if (prof) { const { profile } = await prof.send('Profiler.stop'); fs.writeFileSync(OUT.replace(/\.json$/, '.cpuprofile'), JSON.stringify(profile)); }
   await page.waitForTimeout(+arg('after', BYTES ? '5' : '20') * 1000);
   const marks = (await page.evaluate(() => (window as any).__T74.load.marks)) as [string, number][];
   const backend = await page.evaluate(() => { const b = (window as any).__T74.renderer?.backend; return b?.isWebGPUBackend ? 'webgpu' : 'webgl2'; });

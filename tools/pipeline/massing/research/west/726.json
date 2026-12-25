@@ -1,0 +1,62 @@
+{
+ "note": "Block 726: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/726.json",
+ "buildings": [],
+ "open": [
+  {
+   "building": 3885,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3886,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3887,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3888,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3889,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3890,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3891,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3892,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3893,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3894,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3895,
+   "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}
