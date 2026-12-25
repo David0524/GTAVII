@@ -231,7 +231,7 @@ function standing(name: string, file: string, loop = false): Out {
   if (loop) for (let i = 0; i < fps; i++) { const k = ease((i + 1) / (fps + 1)); W[i] = W[n + i].map((q, j) => q.clone().slerp(W[i][j], k)); pel[i].lerpVectors(pel[n + i], pel[i].clone(), k); for (const s of ['l', 'r'] as const) ank[s][i].lerpVectors(ank[s][n + i], ank[s][i].clone(), k); }
   if (loop) { W.length = n; pel.length = n; }
   // carried as people stand: upright over the hips, the face level, arms hanging; hips 3 cm ahead of the ankles (docs/refs/movement-technique.md)
-  carry(W, { lean: 0, pelvis: 0, neck: 0, gaze: 0, keep: name.startsWith('stand_') ? 0.12 : 0.35, hang: 1 });
+  carry(W, { lean: 0, pelvis: 0, neck: 0, gaze: 0, keep: name.startsWith('stand_') ? 0.12 : 0.15, hang: 1 });
   { let hip = 0; const o = R.off[JI.thigh_l].clone().add(R.off[JI.thigh_r]).multiplyScalar(0.5); for (let f = 0; f < pel.length; f++) hip += (pel[f].z + o.clone().applyQuaternion(W[f][JI.pelvis]).z) / pel.length; for (const p of pel) p.z += z0 + 0.03 - hip; }
   // the stance squared: ankles side by side, both feet turned out alike (which foot leads, and how far, the game gives each person)
   for (const s of ['l', 'r'] as const) {

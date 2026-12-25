@@ -298,6 +298,8 @@ export class Animator {
   get fullWeight() { let r = 1; for (const a of this.actions) if (a.layer === 'full') r *= 1 - Math.min(1, a.w); return 1 - r; }
   /** falling, lying or getting up (GROUND) */
   grounding = false;
+  /** 0..1: at ease on a captured stand */
+  get calmStand() { return this.standN; }
   /** on a captured walk, wholly */
   get walksCaptured() { return this.natural > 0.9; }
   get busy() { return this.actions.some((a) => a.target > 0 && a.layer === 'full'); }
@@ -504,6 +506,7 @@ export class Animator {
         if (a.name === 'Walk_Carry_Loop') blendInto(out, p, a.w * this.marksW, this.gunMask);
         continue;
       }
+      if (clip.info.natural) { rotLocal(p, JI.neck_01, -NECK_BACK, 0, 0); rotLocal(p, JI.Head, NECK_BACK, 0, 0); } // (as under the actions: whoever talked or was startled pushed the head 8 degrees forward)
       // over a gait the lower spine stays the walk's: it is what holds a walker upright on a pelvis tipped forward (a wave drawn on
       // a standing body bent Mayhew over 25 degrees as he walked)
       const keep = a.layer === 'upper' && moveW > 0.01; if (keep) for (let k = 0; k < 8; k++) SPINE[k] = out.q[(k < 4 ? JI.spine_01 : JI.spine_02) * 4 + (k & 3)];
