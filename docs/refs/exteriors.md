@@ -195,3 +195,13 @@ Other leads and notes (not counted):
 Still wanted: a period view of W 28th St and of the fur blocks; modern close photographs of old painted cast iron, galvanized roll-down gates and
 sooted glazed brick. The gates' gray and the iron's brown are design values so far, not matched to a photograph. The three setback towers are the
 kit's generic 1920s loft over measured steps; no photograph of the real ones has been looked at.
+
+### Herald Square, second round (December 1974 set)
+
+| Subject | Source | License | Kind | Taken from it |
+|---|---|---|---|---|
+| Macy's, Seventh Avenue side (1931) and W 34th (1924) | [color view up Seventh, L. Knight, 1977](https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html); [city tax photograph, block 810 lot 1, 1983-88](https://80snyc.bdon.org/photos/1/00810/0001.jpg); [National Register file 78001873, photo 5, about 1977](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001873_photos); NYPL Milstein 1507651, about 1931 | study only | was there | pale stone, giant piers, two window strips a bay with green metal, ledges, scrolls; the three great bays and dark brick of 1924 |
+| Gimbels (here Fumbels) | [builders' photograph no. 38, January 24, 1910, and a color view of about 1980](http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html); [city tax photograph, block 808 lot 40](https://80snyc.bdon.org/photos/1/00808/0040.jpg) | study only | was there | every row and bay, capitals, bosses, blanked second-floor windows, dark cornice, cartouches |
+| Two Pennsylvania Plaza | [city tax photograph, block 781 lot 2, 1983-88](https://80snyc.bdon.org/photos/1/00781/0002.jpg) | study only | was there | piers forward of dark glass, planters, lanterns; the steps are not built |
+| The Garden's covered mall | brochure "Two Pennsylvania Plaza", Columbia, doi 10.7916/D8KD3DQZ (read by building research 1) | study only | design, maybe a model | place and look; height over the road is a guess |
+| 440 and 362 Ninth, 212 and 218 W 35th, 259 and 267 W 34th, Manhattan Center, 330 and 333 W 34th, Sloane House, Glad Tidings, 340 W 31st | city tax photographs of blocks 754, 757, 758, 784, 1983-88 (80snyc.bdon.org) | study only | was there | shape, bays, wall color; street floors partly guessed (GUESS in the code) |
