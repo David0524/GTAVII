@@ -82,7 +82,7 @@ export function ring(c: number, r: number, y: number, rise: number, w: number, m
  *  the flowers don't ('wire') */
 export function flowerRail(a: P2, b: P2, y: number, h = 1.08) {
   const f0 = K.f, { fr, len } = sub(f0, a, b); K.f = fr; const n = Math.max(1, Math.round(len / 1.25)), W = len / n; K.col = null; K.grime = 0.8;
-  if (L === 2) { K.wall('iron', 0, len, y + h - 0.12, y + h, 0); K.wall('iron', 0, len, y, y + 0.12, 0); for (let i = 0; i < n * 2; i++) K.wall('iron', (i + 0.32) * W / 2, (i + 0.68) * W / 2, y + 0.12, y + h - 0.12, 0); K.f = f0; return; }
+  if (L === 2) { K.wall('iron', 0, len, y + h - 0.12, y + h, 0); K.wall('iron', 0, len, y, y + 0.12, 0); for (let i = 0; i < n; i++) K.wall('iron', (i + 0.3) * W, (i + 0.7) * W, y + 0.12, y + h - 0.12, 0); K.f = f0; return; }
   K.box('iron', 0, len, y + h - 0.07, y + h, -0.035, 0.035, ['left', 'right', 'bottom', 'back']); K.wall('iron', 0, len, y + 0.03, y + 0.09, 0); K.wall('iron', 0, len, y + h - 0.17, y + h - 0.14, 0);
   for (let i = 0; i <= n; i++) K.wall('iron', Math.max(0, i * W - 0.025), Math.min(len, i * W + 0.025), y, y + h, 0.004);
   const star = (s: number, q: number, r: number) => { const m = L ? 10 : 14; K.poly('wire', Array.from({ length: m }, (_, e): V3 => [s + r * (e % 2 ? 1 : 0.8) * Math.cos((e * 2 * Math.PI) / m), q + r * (e % 2 ? 1 : 0.8) * Math.sin((e * 2 * Math.PI) / m), 0]), OUT); };

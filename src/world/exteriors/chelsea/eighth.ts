@@ -95,7 +95,7 @@ const SIGNS = BOARDS.map((g): BuildingSpec => ({
     const one = (L: number, g: Board, h: number, lines: string[]) => {
       const s0 = 0.4, s1 = L - 0.4, y0 = h - 0.98, y1 = h - 0.1, c = L / 2, H = y1 - y0; paint(g.ground, 0.95); k.box(P, s0, s1, y0, y1, 0.02, D, ['back'], 0.95, 0.6);
       if (l < 2) { paint([0.09, 0.085, 0.08], 1); for (const y of [y0, y1 - 0.04]) k.box(P, s0, s1, y, y + 0.04, D, D + 0.03, ['back']); }
-      lines.forEach((w, i) => { const two = lines.length > 1, hh = two ? (i ? H * 0.24 : H * 0.36) : H * 0.56, y = two ? (i ? y0 + H * 0.14 : y0 + H * 0.5) : y0 + H * 0.22, wide = (s1 - s0) * 0.9, bare = w.normalize('NFD').replace(/\u0301/g, ''), len = ([...bare].reduce((n, q) => n + (q === ' ' ? 330 : GLYPHS[q]?.[0] ?? 0) / 1000 + 0.14, -0.14)) * hh, q = Math.min(1, wide / len);
+      lines.forEach((w, i) => { if (l === 2 && i) return; const two = lines.length > 1, hh = two ? (i ? H * 0.24 : H * 0.36) : H * 0.56, y = two ? (i ? y0 + H * 0.14 : y0 + H * 0.5) : y0 + H * 0.22, wide = (s1 - s0) * 0.9, bare = w.normalize('NFD').replace(/\u0301/g, ''), len = ([...bare].reduce((n, q) => n + (q === ' ' ? 330 : GLYPHS[q]?.[0] ?? 0) / 1000 + 0.14, -0.14)) * hh, q = Math.min(1, wide / len);
         paint(i ? g.ink2 ?? g.ink : g.ink, 1); if (g.neon) k.uvMap = () => [0, 2500]; spanish(k, g.neon ? 'globe' : P, w, c, y + (hh * (1 - q)) / 2, D + 0.004, hh * q, l, 0.14); k.uvMap = null; });
     };
     { const f = t.frameFor([g.x, g.z0], [g.x, g.z1], oy); k.f = f.fr; one(f.L, g, g.h, g.lines); if (g.side) { const e = t.frameFor(g.side.a, g.side.b, oy); k.f = e.fr; one(e.L, { ...g, ink: g.side.text === 'DRUGS' ? g.ink : g.ink2 ?? g.ink }, g.h, [g.side.text]); } }

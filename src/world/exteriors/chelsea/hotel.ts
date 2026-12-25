@@ -166,7 +166,7 @@ function street(k: Kit, l: Lod, t: FacadeTools) {
   paint(IRON, 1); k.box('paint', M0 - 0.05, M1 + 0.05, H + 0.1, F2 - 0.3, 0, PORCH + 0.1, ['back', 'top'], 1, 0.35); k.box('paint', M0 - 0.45, M1 + 0.45, F2 - 0.3, F2 - 0.12, 0, PORCH + 0.75, ['back'], 1, 0.35);
   balcony(M0 - 0.4, M1 + 0.4, F2, 0, PORCH + 0.95);
   const bulb = (s: number, y: number, d: number, r: number) => { paint([1.25, 0.82, 0.42], 1); k.lathe('globe', [s, y, d], [0, -1, 0], [[r * 0.5, 0], [r, r * 0.7], [r * 0.8, r * 1.5], [0, r * 1.9]], l === 2 ? 4 : l ? 7 : 12, [false, false]); };
-  for (const s of [M0 + 1.5, MC - 0.55, MC + 1.55, M1 - 1.5]) bulb(s, H + 0.09, 0.55, 0.13); for (let i = 0; i < 6; i++) for (const e of [-1.1, 1.1]) if (l < 2 || i % 2) bulb(MC + 0.5 + e, 2.62, 1.6 + i * 0.5, 0.06);
+  for (const s of [M0 + 1.5, MC - 0.55, MC + 1.55, M1 - 1.5]) bulb(s, H + 0.09, 0.55, 0.13); for (let i = 0; i < 6; i++) for (const e of [-1.1, 1.1]) if (l < 2) bulb(MC + 0.5 + e, 2.62, 1.6 + i * 0.5, 0.06);
   const mid = MC + 0.5; k.rgb = [1.7, 2.6, 0]; k.uvMap = (q, _y, d) => [q - mid, 0.5 + Math.abs(d - 1.9)]; t.pavePool(k, M0 - 1.4, M1 + 1.4, 0.02, 4.8); k.rgb = null; k.uvMap = null;
   // floor 2 of the porch
   const w2 = [-2.55, -0.85, 0.85, 2.55].map((e): Win => ({ c: MC + e, w: 1.05, y0: F2 + 0.35, y1: F2 + 2.1, rise: 0.45 })); paint(IRON, 0.8); wallWith('paint', M0, M1, F2, F(3), w2, 0.35); for (const q of w2) win(q, 'paint', 0.35, 0.2, 0.5); k.poly('paint', [[M0, F2, -1], [M0, F2, 0.35], [M0, F(3), 0.35], [M0, F(3), -1]], [-1, 0, 0], 0.7); k.poly('paint', [[M1, F2, 0.35], [M1, F2, -1], [M1, F(3), -1], [M1, F(3), 0.35]], [1, 0, 0], 0.7);

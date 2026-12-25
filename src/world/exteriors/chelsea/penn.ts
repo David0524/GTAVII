@@ -51,21 +51,24 @@ function tower(id: number, joined?: number): BuildingSpec {
       begin(k, lod, t, id);
       if (part === 'distant') { const far = farOnly(k, FAR); for (const e of es) { k.f = t.frameFor(e.a, e.b, oy).fr; k.col = FAR; k.grime = 1; if (e.L < 2.4) k.wall('paint', 0, e.L, -0.6, H, 0); else { const n = Math.max(1, Math.round(e.L / 2.9)); k.wall('paint', 0, e.L, -0.6, 0.4, 0); far.windows(0, e.L, 0.4, H - 0.4, N, n, false); k.col = SLAB; k.wall('paint', 0, e.L, H - 0.4, H, 0); } } k.col = FAR; k.f = mid(oy); lift(k, 'paint'); k.resetState(); return; }
       const P = plain();
+      // Low: from the sixth floor up the wall with its windows drawn in the shader, as the far version has it: two triangles a wall in place of some hundred
+      const REAL = lod === 2 ? 5 : N; let cell = id % 40;
+      const drawnWall = (L: number) => { const y0 = Y(REAL), y1 = H - 0.24, x0 = 64 * (cell++ % 60), c = Math.max(1, Math.round(L / 2.9)), win = L >= 2.4; paint(FAR, 1); k.uvMap = (q, y) => (win ? [x0 + (q / L) * c, 400 + ((y - y0) / (y1 - y0)) * (N - REAL)] : [0, -5]); k.wall('farwall', 0, L, y0, y1, 0); k.uvMap = null; };
       const foot = (L: number, ds: Door[]) => { let q = 0; for (const o of ds) { k.wall('brick', q, o.c - o.w / 2, -1.2, 0, 0); k.wall('brick', o.c - o.w / 2, o.c + o.w / 2, -1.2, Math.min(0, o.y0), 0); q = o.c + o.w / 2; } k.wall('brick', q, L, -1.2, 0, 0); };
       const pane = (a: number, b: number, y0: number, y1: number, d: number, on: boolean, blind: number) => { const c = (a + b) / 2; k.col = null; k.grime = 1; k.rgb = t.glassRGB(on, rnd(), (b - a) / 2, blind, 0); k.uvMap = (x, y) => [x - c, y - y0]; k.wall('glass', a, b, y0, y1, d); k.rgb = null; k.uvMap = null; };
       const flatWins = (w: Win[]) => { for (const q of w) pane(q.c - q.w / 2, q.c + q.w / 2, q.y0, q.y1, 0.012, rnd() < 0.38, 99); };
-      const entrance = (o: Door) => { const a = o.c - o.w / 2, b = o.c + o.w / 2; k.col = null; k.grime = 1; k.wall('clearglass', a, b, Math.min(0, o.y0), o.y1, 0);
+      const entrance = (o: Door) => { const a = o.c - o.w / 2, b = o.c + o.w / 2; k.col = null; k.grime = 1; if (lod < 2) k.wall('clearglass', a, b, Math.min(0, o.y0), o.y1, 0); /* (Low: an open doorway, one draw less) */
         paint(FRAME, 0.9); for (const [p, q] of [[a - 0.12, a], [b, b + 0.12]]) k.box('paint', p, q, o.y0, o.y1, 0, 0.07, ['back'], 0.9, 0.6); k.box('paint', a - 0.12, b + 0.12, o.y1, o.y1 + 0.1, 0, 0.07, ['back'], 0.9, 0.6); k.wall('paint', a, b, o.y0 + 2.25, o.y0 + 2.33, 0.03);
         paint(SLAB, 1); k.box('paint', o.c - 1.7, o.c + 1.7, o.y1 + 0.1, o.y1 + 0.26, 0, 1.5, ['back'], 0.95, 0.5); paint(null, 1); };
       for (const e of es) {
         k.f = t.frameFor(e.a, e.b, oy).fr; const st = stack(e), cols = e.L < 2.4 ? [] : roomy(e, st), doors = doorsOn(e, oy), deep = lod === 0 ? 5 : doors.length ? 1 : 0, by = st < 0 ? 0.15 : e.L - 3.75;
         const holes = (n: number): Win[] => { const w = cols.map((q): Win => ({ c: q.c, w: q.w, y0: Y(n) + (q.w < 1 ? 1.35 : 0.85), y1: Y(n) + 2.3 })); if (st && n) w.push({ c: by + 1.8, w: 2.5, y0: Y(n) + 0.14, y1: Y(n) + 2.3 }); return n ? w : w.filter((q) => !doors.some((o) => Math.abs(o.c - q.c) < o.w / 2 + q.w / 2 + 0.55)); };
-        paint(null, 0.92); foot(e.L, doors); if (Y(deep) < H) k.wall('brick', 0, e.L, Y(deep), H, 0); for (let n = 0; n < deep; n++) { paint(null, 0.92); const w = holes(n); if (n || !doors.length) wallWith('brick', 0, e.L, Y(n), Y(n + 1), w); else { let q0 = 0; for (const o of [...doors, null]) { const a = q0, b = o ? o.c - o.w / 2 : e.L; wallWith('brick', a, b, 0, G0, w.filter((q) => q.c > a && q.c < b)); if (o) { k.wall('brick', b, b + o.w, o.y1, G0, 0); q0 = b + o.w; } } } if (lod < 2) for (const q of w) win(q, 'brick', 0, 0.13, 0.38); else flatWins(w); }
+        paint(null, 0.92); foot(e.L, doors); if (lod === 2) { k.wall('brick', 0, e.L, Y(deep), Y(REAL), 0); drawnWall(e.L); } else if (Y(deep) < H) k.wall('brick', 0, e.L, Y(deep), H, 0); for (let n = 0; n < deep; n++) { paint(null, 0.92); const w = holes(n); if (n || !doors.length) wallWith('brick', 0, e.L, Y(n), Y(n + 1), w); else { let q0 = 0; for (const o of [...doors, null]) { const a = q0, b = o ? o.c - o.w / 2 : e.L; wallWith('brick', a, b, 0, G0, w.filter((q) => q.c > a && q.c < b)); if (o) { k.wall('brick', b, b + o.w, o.y1, G0, 0); q0 = b + o.w; } } } if (lod < 2) for (const q of w) win(q, 'brick', 0, 0.13, 0.38); else flatWins(w); }
         for (const o of doors) entrance(o);
         // the floor lines and the coping
-        paint(SLAB, 0.85); for (let n = 1; n <= N; n++) { const y = n < N ? Y(n) : H - 0.24; k.wall(P, 0, e.L, y - 0.1, y + (n < N ? 0.12 : 0.26), 0.045); }
+        paint(SLAB, 0.85); for (let n = 1; n <= N; n++) { if (n > REAL && n < N) continue; const y = n < N ? Y(n) : H - 0.24; k.wall(P, 0, e.L, y - 0.1, y + (n < N ? 0.12 : 0.26), 0.045); }
         // the windows: a metal frame with a rail between a fixed light and a sliding one
-        for (let n = deep; n < N; n++) for (const q of holes(n)) {
+        for (let n = deep; n < REAL; n++) for (const q of holes(n)) {
           const a = q.c - q.w / 2, b = q.c + q.w / 2, on = rnd() < 0.38, s = rnd(), h = q.y1 - q.y0; if (lod < 2) { paint(FRAME, 0.9); k.wall(P, a - 0.05, b + 0.05, q.y0 - 0.06, q.y1 + 0.05, 0.03); }
           k.col = null; k.grime = 1; k.rgb = t.glassRGB(on, s, q.w / 2, rnd() < 0.5 ? h * (0.25 + rnd() * 0.6) : 99, 0); k.uvMap = (x, y) => [x - q.c, y - q.y0]; k.wall('glass', a, b, q.y0, q.y1, 0.055); k.rgb = null; k.uvMap = null;
           if (lod < 2 && q.w > 1.2) { paint(FRAME, 0.9); k.wall(P, q.c - 0.03, q.c + 0.03, q.y0, q.y1, 0.075); }
@@ -75,7 +78,7 @@ function tower(id: number, joined?: number): BuildingSpec {
         // the balconies
         if (st) for (let n = 1; n < N; n++) {
           const big = n >= N - 3, x0 = st < 0 ? 0.05 : Math.max(0.05, e.L - (big ? 5.6 : 3.7)), x1 = st < 0 ? Math.min(e.L - 0.05, big ? 5.6 : 3.7) : e.L - 0.05, D = big ? 1.65 : 1.4, y = Y(n), f = k.f;
-          paint(SLAB, 1); k.box(P, x0, x1, y - 0.12, y + 0.08, 0, D, lod === 2 ? ['back', 'bottom'] : ['back'], 0.95, 0.5); if (lod === 2) { k.poly('paint', [[x0, y - 0.12, 0], [x1, y - 0.12, 0], [x1, y - 0.12, D], [x0, y - 0.12, D]], [0, -0.35, 0.94], 0.4); /* (shaded like a wall: parts.ts, balcony) */ paint(RAIL, 1); k.wall('paint', x0, x1, y + 0.72, y + 0.98, D - 0.05); continue; }
+          paint(SLAB, 1); k.box(P, x0, x1, y - 0.12, y + 0.08, 0, D, lod === 2 ? ['back', 'bottom', 'top', ...(n < 8 ? [] : ['left', 'right'])] : ['back'], 0.95, 0.5); if (lod === 2) { k.poly('paint', [[x0, y - 0.12, 0], [x1, y - 0.12, 0], [x1, y - 0.12, D], [x0, y - 0.12, D]], [0, -0.35, 0.94], 0.4); /* (shaded like a wall: parts.ts, balcony) */ paint(RAIL, 1); k.wall('paint', x0, x1, y + 0.72, y + 0.98, D - 0.05); continue; }
           for (const [p, q] of [[[x0 + 0.05, 0], [x0 + 0.05, D - 0.05]], [[x0 + 0.05, D - 0.05], [x1 - 0.05, D - 0.05]], [[x1 - 0.05, D - 0.05], [x1 - 0.05, 0]]] as [P2, P2][]) {
             const { fr, len } = sub(f, p, q); k.f = fr; paint(null, 0.9); k.wall('iron', 0, len, y + 1.0, y + 1.07, 0); k.wall('wire', 0, len, y + 0.16, y + 0.2, 0); const m = Math.max(1, Math.round(len / (lod ? (n < 8 ? 0.5 : 0.95) : n < 9 ? 0.16 : 0.45))), bw = lod ? 0.03 : 0.018; for (let i = 0; i <= m; i++) { const s = Math.min(len - bw, Math.max(0, (i * len) / m - bw / 2)); k.wall('wire', s, s + bw, y + 0.08, y + 1.0, 0); } k.f = f;
           }
