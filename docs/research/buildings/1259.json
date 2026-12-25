@@ -308,7 +308,7 @@
   "builtSource": null,
   "demolished": 2014,
   "heightM": 50.6,
-  "storeys": "14 (demolition filing); too dark to count",
+  "storeys": "14",
   "footprint": [
    {
     "bin": "1034209",
@@ -346,7 +346,7 @@
    }
   ],
   "use": "offices, shops below",
-  "front": "Corner building of gray-brown masonry with rows of windows and a projecting green cornice near the top; the long W 43rd St side is in black shadow in its own photograph.",
+  "front": "Tall narrow corner building of pale banded stone or brick, light gray-tan: a two-story shop base with wide show windows, nine plain floors of three windows on Fifth Avenue, one floor with small side panels, one floor of three round-arched windows, a strong projecting cornice, and an attic floor above it. In 1927 a water tank on legs on the roof. Black in its own 1980s photograph only from shade.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -366,12 +366,19 @@
     "date": "c. 1982-1987",
     "shows": "part of the Fifth Avenue front at the left edge",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708826f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708826f-a",
+    "date": "December 14, 1927",
+    "shows": "whole Fifth Avenue front in sun",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Front detail, bays and shop fronts cannot be read.",
-   "Photograph lot number is 33; the records file the footprint under lot 35."
+   "The shop front of 1974. The W 43rd Street side: long rows of windows, details not seen."
   ],
   "verdict": "missing",
   "why": "The game has nothing here. A 14-storey (165 ft) masonry building stood on the corner."
@@ -439,12 +446,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708826f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708826f-a",
+    "date": "December 14, 1927",
+    "shows": "most of the front, right edge cut",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s signs on the shop fronts not legible.",
-   "Photograph lot number is 34; the records file the footprint under lot 35."
+   "Roof edge: a light parapet with small teeth in 1927, a plain dark cornice in the 1980s; which of the two in 1974 is not known. 1980s signs on the shop fronts not legible."
   ],
   "verdict": "missing",
   "why": "The game has nothing here. A white 8-storey building, 36.6 m, stood between the corner and No. 520."

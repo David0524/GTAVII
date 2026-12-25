@@ -89,10 +89,10 @@
   },
   "35#1": {
    "address": "516 Fifth Avenue, NW corner of W 43rd St",
-   "storeys": "14 (demolition filing); too dark to count",
+   "storeys": "14",
    "use": "offices, shops below",
-   "front": "Corner building of gray-brown masonry with rows of windows and a projecting green cornice near the top; the long W 43rd St side is in black shadow in its own photograph.",
-   "confidence": "C",
+   "front": "Tall narrow corner building of pale banded stone or brick, light gray-tan: a two-story shop base with wide show windows, nine plain floors of three windows on Fifth Avenue, one floor with small side panels, one floor of three round-arched windows, a strong projecting cornice, and an attic floor above it. In 1927 a water tank on legs on the roof. Black in its own 1980s photograph only from shade.",
+   "confidence": "B",
    "verdict": "missing",
    "bins": [
     "1034209"
@@ -115,12 +115,19 @@
      "date": "c. 1982-1987",
      "shows": "part of the Fifth Avenue front at the left edge",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#708826f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708826f-a",
+     "date": "December 14, 1927",
+     "shows": "whole Fifth Avenue front in sun",
+     "rights": "NYPL; reference only"
     }
    ],
    "why": "The game has nothing here. A 14-storey (165 ft) masonry building stood on the corner.",
    "open": [
-    "Front detail, bays and shop fronts cannot be read.",
-    "Photograph lot number is 33; the records file the footprint under lot 35."
+    "The shop front of 1974. The W 43rd Street side: long rows of windows, details not seen."
    ]
   },
   "35#2": {
@@ -128,7 +135,7 @@
    "storeys": 8,
    "use": "shops below, offices above",
    "front": "Narrow white masonry front of 4 bays: six floors of double-hung windows, a thin iron balcony rail at the lowest of them, a dark projecting cornice at the top, and a tall dark shop base of about two storeys.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "missing",
    "bins": [
     "1034210"
@@ -143,12 +150,19 @@
      "date": "c. 1982-1987",
      "shows": "street front, color",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#708826f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708826f-a",
+     "date": "December 14, 1927",
+     "shows": "most of the front, right edge cut",
+     "rights": "NYPL; reference only"
     }
    ],
    "why": "The game has nothing here. A white 8-storey building, 36.6 m, stood between the corner and No. 520.",
    "open": [
-    "1980s signs on the shop fronts not legible.",
-    "Photograph lot number is 34; the records file the footprint under lot 35."
+    "Roof edge: a light parapet with small teeth in 1927, a plain dark cornice in the 1980s; which of the two in 1974 is not known. 1980s signs on the shop fronts not legible."
    ]
   },
   "35#3": {

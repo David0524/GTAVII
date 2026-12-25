@@ -56,7 +56,7 @@
    }
   ],
   "use": "shop, floors above",
-  "front": "Ornate corner block of light tan stone and brick: a band of ground-floor shops, then very tall round-arched windows spanning several floors (2 arches on Fifth, 3 on E 33rd) between broad piers, a top floor of small windows and a heavy dark projecting cornice.",
+  "front": "Ornate corner block of light tan stone and brick: a tall light base with shops, then round-arched windows three floors high (2 arches on Fifth, 3 on E 33rd) with ringed edges and round ornaments between them, broad piers, a top floor of small paired windows between carved panels, and a heavy dark projecting cornice.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -68,10 +68,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708493f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708493f-a",
+    "date": "February 11, 1930",
+    "shows": "whole Fifth Avenue front",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Shops of 1974."
+  ],
   "verdict": "wrong building",
   "why": "The game has an invented 4-storey tenement of 15.2 m. Here was a richly ornamented 5-storey corner building with giant arched windows and a deep cornice."
  },

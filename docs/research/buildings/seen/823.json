@@ -239,9 +239,11 @@
    "builtSource": "LPC Ladies' Mile district report",
    "name": "Gertner Building",
    "open": [
-    "A 2003 filing raised \"5 storeys, 40 ft\" to 6 storeys, 69 ft. The record height (21.4 m, about 70 ft) matches the raised figure, but 40 ft is too low for the 5 tall storeys in the photograph, which reach about the fifth floor of No. 166. Height left as recorded; check.",
+    "Height is an estimate.",
     "District report: yellow brick and limestone."
-   ]
+   ],
+   "heightM": 17.5,
+   "heightFrom": "estimate: the 2003 filing gives 69 ft for six storeys, so about 17.5 m for the five of 1974; its 40 ft for five cannot be right"
   },
   "47": {
    "address": "4 West 22nd Street",

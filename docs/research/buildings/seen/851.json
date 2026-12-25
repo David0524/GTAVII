@@ -261,17 +261,17 @@
   },
   "59": {
    "address": "20 East 23rd Street",
-   "storeys": "5 seen (low ground floor and 4 above); demolition filing 4",
+   "storeys": "5 (low ground floor and 4 above)",
    "use": "house turned to commercial use",
    "front": "Pale stone or painted house front, 3 bays: tall arched windows with moulded hoods on the main floor, 3 floors of smaller arched or hooded windows above and a bracketed cornice; arched door at the right with a round window over it; small windows at street level.",
    "confidence": "C",
    "verdict": "wrong building",
    "why": "The game has invented lofts of 13 and 14 storeys (47 to 50 m). A pale 5-level house with arched windows stood here, about 12 to 18 m high.",
    "open": [
-    "The demolition filing gives 4 storeys and 40 ft; the photograph shows 5 window levels.",
-    "Height: 40 ft (12.2 m) by the demolition filing for 4 storeys; with the 5 window levels of the photograph about 15 m is more likely."
+    "Height is an estimate."
    ],
-   "heightM": 12.2
+   "heightM": 14.5,
+   "heightFrom": "estimate from a person at the door; the 40 ft of the demolition filing for 4 storeys is too low"
   },
   "60": {
    "address": "18 East 23rd Street",

@@ -329,19 +329,40 @@
    "changes": "Demolition filing of 2014 counts 4 storeys: probably with the penthouse.",
    "open": [
     "Restaurant-delicatessen sign (Jimmy's) is from the 1980s photograph; tenant in 1974 unknown."
-   ]
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708471f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708471f-a",
+     "date": "June 30, 1938",
+     "shows": "the lot, empty",
+     "rights": "NYPL; reference only"
+    }
+   ],
+   "built": "after June 1938",
+   "builtSource": "the lot is empty in the library photograph of June 30, 1938"
   },
   "86": {
    "address": "279 Fifth Avenue",
    "storeys": 5,
    "use": "shop, showrooms",
-   "front": "Dark metal front, nearly all glass: three wide panes per storey between slim light piers, bracketed cornice; sign band over the shop.",
-   "confidence": "C",
+   "front": "Metal front, nearly all glass: four upper floors, each one wide window of three panes with a row of small panes over it, between slim light piers; ledges between the floors, a projecting cornice with small blocks; sign band over the shop. Plain brick side wall to the north, now behind No. 281.",
+   "confidence": "B",
    "verdict": "wrong building",
    "why": "Second of the three buildings under the invented tenement: 18.9 m, dark metal and glass.",
    "open": [
-    "Exteriors 6 reports a photograph of about 1940 with the same front; I have not seen it myself.",
     "Sign (Madison Industries) is from the 1980s."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708471f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708471f-a",
+     "date": "June 30, 1938",
+     "shows": "whole front, sharp",
+     "rights": "NYPL; reference only"
+    }
    ]
   },
   "87": {

@@ -13,11 +13,24 @@
    "address": "335-339 Fifth Avenue, NE corner of E 33rd St",
    "storeys": "5 (demolition filing 5, 60 ft)",
    "use": "shop, floors above",
-   "front": "Ornate corner block of light tan stone and brick: a band of ground-floor shops, then very tall round-arched windows spanning several floors (2 arches on Fifth, 3 on E 33rd) between broad piers, a top floor of small windows and a heavy dark projecting cornice.",
-   "confidence": "C",
+   "front": "Ornate corner block of light tan stone and brick: a tall light base with shops, then round-arched windows three floors high (2 arches on Fifth, 3 on E 33rd) with ringed edges and round ornaments between them, broad piers, a top floor of small paired windows between carved panels, and a heavy dark projecting cornice.",
+   "confidence": "B",
    "verdict": "wrong building",
    "heightM": 21.9,
-   "why": "The game has an invented 4-storey tenement of 15.2 m. Here was a richly ornamented 5-storey corner building with giant arched windows and a deep cornice."
+   "why": "The game has an invented 4-storey tenement of 15.2 m. Here was a richly ornamented 5-storey corner building with giant arched windows and a deep cornice.",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708493f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708493f-a",
+     "date": "February 11, 1930",
+     "shows": "whole Fifth Avenue front",
+     "rights": "NYPL; reference only"
+    }
+   ],
+   "open": [
+    "Shops of 1974."
+   ]
   },
   "4": {
    "address": "341-347 Fifth Avenue",

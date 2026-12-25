@@ -760,7 +760,7 @@
   "builtSource": null,
   "demolished": 2008,
   "heightM": 12.8,
-  "storeys": "5 in the photograph (demolition filing 4)",
+  "storeys": "half-basement, 3 floors and a low attic floor",
   "footprint": [
    {
     "bin": "1016912",
@@ -802,7 +802,7 @@
    }
   ],
   "use": "shop, floors above",
-  "front": "Dark red brick row house, 3 bays: a top row of small square windows under a light cornice, floors with light flat hoods, a stoop up to a pointed-arch doorway with light surround at the right.",
+  "front": "Old row house of dark red-brown brick, 3 bays: windows with light bracketed hoods and sills on three floors, a low attic floor with a row of six small windows in a light frame under a thin cornice; a high stoop with an arched light stone doorway at the right.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -818,7 +818,7 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "Storeys: photograph 5 levels, demolition filing 4 (40 ft)."
+   "12.8 m fits: the attic floor is low."
   ],
   "verdict": "wrong building",
   "why": "The game has an invented building here. A narrow dark brick row house of about 13 m with a stoop and a pointed-arch door stood here."

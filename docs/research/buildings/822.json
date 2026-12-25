@@ -541,8 +541,8 @@
   "built": "1942",
   "builtSource": "LPC Ladies' Mile district report",
   "demolished": 2008,
-  "heightM": 4.9,
-  "storeys": 2,
+  "heightM": 6,
+  "storeys": "1 (tall)",
   "footprint": [
    {
     "bin": "1015503",
@@ -580,7 +580,7 @@
    }
   ],
   "use": "garage",
-  "front": "Plain brown-red brick garage: a very tall ribbed blue-gray roll-down door on the right, a small door with one window and an air conditioner above it on the left; flat brick parapet; bare side walls of the neighbors above.",
+  "front": "One-story garage of yellow-brown brick: a very wide roll-down door, light blue in the 1980s, a small side door and a small window at the left, a plain parapet with a thin light line over the door.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -596,10 +596,11 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "The city record gives only 4.9 m; in the photograph the parapet looks higher, about the height of the neighbor's two-storey base."
+   "Height is an estimate."
   ],
   "verdict": "wrong building",
-  "why": "The game has an invented 2-storey low commercial block of 8.2 m (game 2371). The real building was a narrow two-storey brick garage with one very tall door."
+  "why": "The game has an invented 2-storey low commercial block of 8.2 m (game 2371). The real building was a narrow two-storey brick garage with one very tall door.",
+  "heightFrom": "estimate from a person in the photograph; the city record of 4.9 m is too low"
  },
  {
   "lot": "1-00822-0052",

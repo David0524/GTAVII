@@ -11,6 +11,7 @@
 | `npx tsx tools/research/game_view.ts <dist> <views.json> <outDir>` | Pictures of the running game from the spot of a reference photograph; the eastern spots are in `views_east.json`, the results in `IN_GAME.md` (about three minutes a view; build the branch first with `npx vite build`). |
 | `python3 tools/research/district.py <2097.txt> <out.json>` | Entries of the Madison Square North report as data, beside our records |
 | `python3 tools/research/people.py [file]` | Shares from the street clothes counts (`docs/research/people`) |
+| `python3 tools/research/new_houses.py <research.json> <commit>` | Sheets for the builders: houses the engine added, redrew or lowered (`NEW_HOUSES_EAST.md`) |
 | `python3 tools/research/walls.py <out.json> [--west=<folder>] [<area>=<fronts.json> ...]` | Wall family (white, tan, gray, red, brown, glass ...) of every recorded building against what the game draws (`WALLS.md`, `WALLS.json`). Needs `data/raw/research/model.json`: { id: style } of `gameBuildings()`. |
 | `python3 tools/research/oldnyc.py <x> <z>`, `commons.py find "..."`, `color.py` | Library photographs of 1900 to 1945 near a point; present-day photographs; wall color as a ratio to a known surface. |
 
