@@ -10,9 +10,10 @@
 import * as THREE from 'three/webgpu';
 import { flashLight } from './flash';
 import { FOG_PARKS } from '../world/air';
-import { Fn, If, abs, cameraPosition, cameraWorldMatrix, dot, float, fog, max, min, mix, mx_noise_float, normalize, positionView, select, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
+import { Fn, If, abs, cameraPosition, cameraWorldMatrix, dot, float, fog, max, min, mix, mx_noise_float, normalize, positionView, select, smoothstep, vec3, vec4 } from 'three/tsl';
+import { frameUniform } from './frameUniform';
 
-const color = uniform(new THREE.Color()), thick = uniform(2.2e-4), sun = uniform(new THREE.Vector3(1, 0, 0)), away = uniform(new THREE.Color(1, 1, 1)), toward = uniform(new THREE.Color(1, 1, 1)), aloft = uniform(1), shaded = uniform(0), mist = uniform(0), floor = uniform(0), parkK = uniform(0), eyeUp = uniform(1.7), parkBox = uniform(new THREE.Vector4(0, -269, 126, -47)), time = uniform(0);
+const color = frameUniform(new THREE.Color()), thick = frameUniform(2.2e-4), sun = frameUniform(new THREE.Vector3(1, 0, 0)), away = frameUniform(new THREE.Color(1, 1, 1)), toward = frameUniform(new THREE.Color(1, 1, 1)), aloft = frameUniform(1), shaded = frameUniform(0), mist = frameUniform(0), floor = frameUniform(0), parkK = frameUniform(0), eyeUp = frameUniform(1.7), parkBox = frameUniform(new THREE.Vector4(0, -269, 126, -47)), time = frameUniform(0);
 /** the haze thins to 1/e of its street part over this height, metres */
 const FALL = 50;
 /** what stays of it far above the roofs */
