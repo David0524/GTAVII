@@ -91,7 +91,8 @@
   ],
   "confidence": "B",
   "openQuestions": [
-   "No full view of the E 23rd St front found yet."
+   "No full view of the E 23rd St front found yet.",
+   "Which game part is which step: 4651 (36 m), 4652 (40 m) and 4657 (48 m) fit three steps at the 10th, 11th and 13th storeys. They come from the map, not from a drawing of the building."
   ],
   "verdict": "wrong front",
   "why": "The game has five masses of 119 to 142 m on this block (games 4653 to 4656 and 4658). They are the office tower put on top in the 2020s. By the city filing of 2019 the building had 14 storeys and 150 ft (45.7 m) before that. Keep only the low parts (4651, 4652, 4657: 36 to 48 m).",

@@ -127,13 +127,13 @@
    "storeys": 5,
    "confidence": "C",
    "outlineFrom": "city footprint record",
-   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightFrom": "estimate from a photograph: its parapet stands a little above the eaves of No. 264 (14.6 m)",
    "heightCertain": false,
    "outlineCertain": true,
    "parts": [
     {
      "id": "body",
-     "top": 18.5,
+     "top": 15.5,
      "ring": [
       [
        -34.5,

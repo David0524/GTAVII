@@ -299,10 +299,10 @@
    "address": "296 Fifth Avenue",
    "storeys": 5,
    "use": "shop, floors above",
-   "front": "Old row house painted white, 3 bays on 3 upper floors with dark hooded lintels, dark cornice; second floor with signs, shop front with a white awning.",
+   "front": "Old row house painted white, 2 bays on 3 upper floors with dark hooded lintels, dark cornice; second floor with signs, shop front with a white awning.",
    "confidence": "C",
    "verdict": "wrong building",
-   "why": "The game has one invented 6-storey tenement over Nos. 292-296. No. 296 was a white 5-storey row house, 3 bays, dark cornice."
+   "why": "The game has one invented 6-storey tenement over Nos. 292-296. No. 296 was a white 5-storey row house, 2 bays, dark cornice."
   },
   "47": {
    "address": "298 Fifth Avenue, SW corner of W 31st St",

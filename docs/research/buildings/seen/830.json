@@ -293,7 +293,9 @@
    "open": [
     "The footprint record gives no height.",
     "1980s shop sign, not readable."
-   ]
+   ],
+   "heightM": 15.5,
+   "heightFrom": "estimate from a photograph: its parapet stands a little above the eaves of No. 264 (14.6 m)"
   },
   "45": {
    "address": "264 Fifth Avenue, SW corner of W 29th St",

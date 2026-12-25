@@ -957,7 +957,7 @@
   "built": 1905,
   "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
   "demolished": 2017,
-  "heightM": null,
+  "heightM": 15.5,
   "storeys": 5,
   "footprint": [
    {
@@ -1008,7 +1008,8 @@
    "1980s shop sign, not readable."
   ],
   "verdict": "missing",
-  "why": "The game has nothing here. A narrow cream building of about 5 storeys with a tall arched dark window bay and a black two-storey shop front stood here."
+  "why": "The game has nothing here. A narrow cream building of about 5 storeys with a tall arched dark window bay and a black two-storey shop front stood here.",
+  "heightFrom": "estimate from a photograph: its parapet stands a little above the eaves of No. 264 (14.6 m)"
  },
  {
   "lot": "1-00830-0045",
