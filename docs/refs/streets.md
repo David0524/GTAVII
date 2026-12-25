@@ -101,6 +101,10 @@ References per item: hydrants 2, mailboxes 2, fire and police boxes 3, phone boo
 
 | Link | Source / author | Date | License | What it shows | What we use it for |
 |---|---|---|---|---|---|
+| [Sixth Avenue beside Gimbels](https://www.flickr.com/photos/asterisktom/5251997513) | Flickr / asterisktom | 1974 (title) | ARR | SEEN by building research 2, not by us: black hydrant barrel, silver-gray dome; glass phone booth on four thin legs with a white sign band; basket at the signal pole's foot, all within 1 m of the curb | Hydrant colors, how things stand together |
+| [Phone Stalls at Broadway and 34th Street](https://www.flickr.com/photos/usnationalarchives/3769849984) | National Archives 412-DA-5782 / Erik Calonius | May 1973 | no known restrictions | SEEN by building research 2: three stalls without doors, side walls ending above the knee, a lit white box over each | Phone stalls |
+| [Maiden Lane and Nassau Street](https://www.flickr.com/photos/wavz13/50829207583) | Flickr / Andy Blair | April 1974 | ARR | SEEN by building research 2: yellow name sign, black letters | Name signs |
+| [In the Beginning, picture 4](https://hue.fitnyc.edu/in-the-beginning/) | Fashion Institute of Technology, Hue | mid 1970s, undated | ARR, looked at only | Eighth Avenue and W 28th: sidewalk shed on steel posts with braces, plywood parapet, tubes under the edge, posters in rows, a raised bay | Sidewalk shed (src/world/streets/sidewalkShed.ts) |
 | [Fire Hydrant and Bollards, West 4th Street](https://www.flickr.com/photos/army-of-neff/952397559) | Flickr / Michael Neff | 2007-07-27 | ARR | Hydrant and bollards at night, shadow outlined in chalk | Hydrant under street light |
 | [Dresser Hydrant](https://forgotten-ny.com/2022/02/dresser-hydrant-gowanus/) | Forgotten New York / Kevin Walsh | 2022-02-03 | FNY | Standard O'Brien type since 1904, black with silver cap; Dresser type only from 1984 | Use the O'Brien, not the Dresser |
 | [Midtown Mailbox](https://www.flickr.com/photos/burnedcity/51977085166/) | Flickr / Raison Descartier | 2022-03-22 | CC BY-ND 2.0 | Mailbox in Midtown | Paint and wear |

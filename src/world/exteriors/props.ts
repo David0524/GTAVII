@@ -151,8 +151,8 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
 
 /** 1974 NYC street paint (linear albedo; the 'paint' material chips it to primer and rust). PLAUSIBLE colours. */
 const PAINT = {
-  hydrant: [0.42, 0.42, 0.39] as [number, number, number], // aluminium paint, the city standard of the period
-  hydrantCap: [0.5, 0.08, 0.05] as [number, number, number],
+  hydrant: [0.024, 0.024, 0.025] as [number, number, number], // black barrel and caps under a silver-gray dome: photograph of 1974, Sixth Avenue at Herald Square (docs/refs/streets.md)
+  hydrantDome: [0.36, 0.36, 0.34] as [number, number, number], // aluminum paint, dulled
   mail: [0.06, 0.13, 0.32] as [number, number, number], // USPS blue (the 1971 scheme)
   alarm: [0.48, 0.05, 0.035] as [number, number, number], // FDNY red
   alarmGlobe: [0.95, 0.55, 0.22] as [number, number, number],
@@ -202,16 +202,17 @@ const ball = (r: number, n = 8): [number, number][] => Array.from({ length: n + 
 export function hydrant(k: Kit, lod: 0 | 1 | 2, _seed = 0, open = false) {
   const seg = lod === 2 ? 6 : lod === 1 ? 8 : 18;
   k.col = PAINT.hydrant; k.grime = 0.8;
-  k.lathe('paint', [0, 0, 0], UP, [[0.19, 0], [0.19, 0.035], [0.15, 0.05], [0.135, 0.08], [0.135, 0.12], [0.145, 0.13], [0.145, 0.15], [0.128, 0.165], [0.122, 0.52], [0.15, 0.535], [0.162, 0.56], [0.162, 0.6], [0.14, 0.615], [0.12, 0.66], [0.08, 0.705], [0.04, 0.72]], seg, [true, true]);
+  k.lathe('paint', [0, 0, 0], UP, [[0.19, 0], [0.19, 0.035], [0.15, 0.05], [0.135, 0.08], [0.135, 0.12], [0.145, 0.13], [0.145, 0.15], [0.128, 0.165], [0.122, 0.52], [0.15, 0.535], [0.162, 0.56], [0.162, 0.578]], seg, [true, false]);
+  k.col = PAINT.hydrantDome; k.lathe('paint', [0, 0, 0], UP, [[0.162, 0.578], [0.162, 0.6], [0.14, 0.615], [0.12, 0.66], [0.08, 0.705], [0.04, 0.72]], seg, [false, true]);
   k.grime = 0.9; k.lathe('paint', [0, 0.72, 0], UP, [[0.034, 0], [0.034, 0.055], [0.022, 0.07]], 5, [false, true]); // operating nut
   if (lod < 2) {
     for (const sx of [-1, 1] as const) {
       k.col = PAINT.hydrant; k.lathe('paint', [sx * 0.11, 0.4, 0], [sx, 0, 0], [[0.055, 0], [0.055, 0.07], [0.065, 0.075], [0.065, 0.09]], seg, [false, false]);
-      k.col = PAINT.hydrantCap; k.lathe('paint', [sx * 0.2, 0.4, 0], [sx, 0, 0], [[0.07, 0], [0.07, 0.045], [0.06, 0.055], [0.03, 0.06]], lod === 0 ? 6 : seg, [true, true]); // hex-ish cap
+      k.col = PAINT.hydrant; k.lathe('paint', [sx * 0.2, 0.4, 0], [sx, 0, 0], [[0.07, 0], [0.07, 0.045], [0.06, 0.055], [0.03, 0.06]], lod === 0 ? 6 : seg, [true, true]); // hex-ish cap
       if (lod === 0) { k.col = PAINT.post; k.bar('paint', [sx * 0.23, 0.36, 0.04], [sx * 0.14, 0.33, 0.12], 0.008); }
     }
     k.col = PAINT.hydrant; k.lathe('paint', [0, 0.36, 0.1], [0, 0, 1], [[0.075, 0], [0.075, 0.08], [0.09, 0.085], [0.09, 0.1]], seg, [false, false]);
-    const cap = (at: [number, number, number], ax: [number, number, number]) => { k.col = PAINT.hydrantCap; k.lathe('paint', at, ax, [[0.095, 0], [0.095, 0.05], [0.08, 0.065], [0.035, 0.07]], lod === 0 ? 6 : seg, [true, true]); };
+    const cap = (at: [number, number, number], ax: [number, number, number]) => { k.col = PAINT.hydrant; k.lathe('paint', at, ax, [[0.095, 0], [0.095, 0.05], [0.08, 0.065], [0.035, 0.07]], lod === 0 ? 6 : seg, [true, true]); };
     if (!open) cap([0, 0.36, 0.2], [0, 0, 1]);
     else {
       k.col = [0.02, 0.02, 0.02]; k.lathe('paint', [0, 0.36, 0.196], [0, 0, 1], [[0.074, 0], [0, 0.001]], seg, [false, false]); // the bore
