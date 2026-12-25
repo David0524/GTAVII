@@ -136,6 +136,17 @@ test('a thought on a long tail: once, when she has come half way, and the walk g
   r.run(3); assert.equal(heard(), 0, 'not at the start'); r.set(way(0.4)); r.run(2); assert.equal(heard(), 0); r.set(way(0.6)); r.run(2); assert.equal(heard(), 1); r.set(way(0.8)); r.run(5); assert.equal(heard(), 1, 'once'); assert.equal(r.cur(), 'o5');
 });
 
+test('a thought on the run: once, half way to safety or well off the ground (M8 o4, the sweep seen from the fire escape)', () => {
+  const def = read('content/missions/back_stairs.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o4'), a = at('8th Ave & W 38th St')!;
+  for (const how of ['street', 'up'] as const) {
+    const asked: string[] = [], r = rig(def, () => st({ x: a.x, z: a.z - 30, distance: 30 })), host = (r.rt as unknown as { host: MissionHost }).host; host.streetY = () => 0;
+    host.loadDialogue = (s: string) => { asked.push(s); return new Promise(() => {}); }; Object.assign(r.p, a, { inCar: false, y: 0 }); r.rt.begin(def, k); asked.length = 0; const heard = () => asked.filter((s) => s === 'dlg.m08_roofs').length;
+    r.run(8); assert.equal(heard(), 0, 'not before she has run'); const c = r.rt.active!.chase!, q = refuge(c)!;
+    if (how === 'up') Object.assign(r.p, { y: 9 }); else Object.assign(r.p, { x: a.x + (q.x - a.x) * 0.5, z: a.z + (q.z - a.z) * 0.5 });
+    r.run(2); assert.equal(heard(), 1, how); r.run(3); assert.equal(heard(), 1, 'once'); assert.equal(r.cur(), 'o4');
+  }
+});
+
 test('the men who wait where he arrives stand eight metres off, on the sidewalk, not in him (M10: half dead before he had raised a hand)', async () => {
   const { offHim } = await import('../src/mission/chase'), p = { x: 0, z: 0 }, d = (q: { x: number; z: number }) => Math.hypot(q.x, q.z);
   assert.ok(Math.abs(d(offHim(p, { x: 0.3, z: 0 })) - 8) < 0.01); assert.deepEqual(offHim(p, { x: 0, z: 12 }), { x: 0, z: 12 }, 'far enough: as written');
