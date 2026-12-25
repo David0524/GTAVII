@@ -54,7 +54,7 @@ const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json',
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries, speakerName } from './cinematics/content';
 import { loadTexture, setTextureCap } from './render/Textures';
-import { ExteriorHeroes } from './world/ExteriorHeroes';
+import { ExteriorHeroes, updateTower } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
@@ -2162,7 +2162,7 @@ async function main() {
       updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2, camera.position); atmosphere.cloudCover = cloudCover(clouds, atmosphere.overcast); // baked lighting reads it
     });
     facadeUniforms.night.value = nightOverride ?? light.night;
-    facadeUniforms.minutes.value = worldClock.minutes;
+    facadeUniforms.minutes.value = worldClock.minutes; updateTower(worldClock.minutes, dt);
     parks.update(dt, camera.position, camera);
     if (furniture.setTime(worldClock.minutes)) tellWalkers(); // the flower market comes and goes
     furniture.update(dt, camera.position);

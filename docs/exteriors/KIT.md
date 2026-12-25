@@ -122,9 +122,14 @@ of it stays on `SHADOW_ONLY_LAYER`.
 ## Marks on lamp glass (`globe`, uv.y)
 
 1000 a bulb that chases (uv.x = its place in the row) · 2000 a neon tube, gray glass by day · 3000 a sign that blacks out · 4000 a panel of bulbs with a rolling picture ·
-5000 one of two drawings lit by turns (uv.x 0 or 1) · 6000 a tube whose transformer is failing · 7000 the painted letter behind it. Take the next free thousand and add it here.
+5000 one of two drawings lit by turns (uv.x 0 or 1) · 6000 a tube whose transformer is failing · 7000 the painted letter behind it · 8000 the Met Life lantern (flashes the time). Take the next free thousand and add it here.
 
 ## Heights of the map
 
 `npx tsx tools/exteriors/mapHeights.ts` sets the 1974 height and storeys of a building in the finished map (far version, collision, minimap) and in the interiors' index.
 Add your building with its source to the table there. It never changes an outline and never takes a building away.
+
+## Fire escapes
+
+`fireEscape` in a face spec is all it takes: drawing, collision and ladders come from one `escapeLayout`. The loader's `NearEscapes` adds the boxes within 60 m of the player and
+lists the ladders for movement. No awning is drawn under a drop ladder. A front with its own `build` draws no kit escape and gets no collision from it.
