@@ -8,7 +8,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 |---|---|---|---|---|---|---|---|---|---|
 | [1012](1012.md) | Seventh to Eighth Avenue, W 40th to W 41st: whole block | 15 | 0 | 0 | 14 | 1 | 0 | 6 | 0 |
 | [1013](1013.md) | 42nd Street, south side, Seventh to Eighth Avenue: 42nd Street and the avenues | 17 | 12 | 3 | 2 | 0 | 0 | 14 | 0 |
-| [1014](1014.md) | 42nd Street, north side, Seventh to Eighth Avenue, to W 43rd: whole block | 29 | 10 | 5 | 13 | 0 | 1 | 15 | 0 |
+| [1014](1014.md) | 42nd Street, north side, Seventh to Eighth Avenue, to W 43rd: whole block | 29 | 10 | 5 | 13 | 0 | 1 | 17 | 0 |
 | [1015](1015.md) | Broadway to Eighth Avenue, W 43rd to W 44th: whole block | 10 | 0 | 1 | 4 | 3 | 2 | 0 | 0 |
 | [1016](1016.md) | Broadway to Eighth Avenue, W 44th to W 45th: whole block | 6 | 0 | 1 | 3 | 2 | 0 | 0 | 0 |
 | [1032](1032.md) | Port Authority Bus Terminal, and W 41st to W 42nd, Eighth to Ninth: terminal, 42nd Street, Ninth Avenue | 7 | 2 | 0 | 4 | 0 | 1 | 3 | 0 |
@@ -82,7 +82,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: whole block | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: whole block | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
 | [993](993.md) | Broadway to Seventh Avenue, W 40th to W 41st: whole block | 7 | 0 | 0 | 7 | 0 | 0 | 1 | 0 |
-| **All** | | **1411** | 40 | 155 | 1150 | 44 | 22 | 553 | 0 |
+| **All** | | **1411** | 40 | 155 | 1150 | 44 | 22 | 555 | 0 |
 
 ## Checked by the lead
 

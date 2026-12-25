@@ -434,6 +434,13 @@
    "address": "1485 Broadway",
    "building": null,
    "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "about 218-228 West 43rd Street",
+   "building": [
+    208
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]
 }

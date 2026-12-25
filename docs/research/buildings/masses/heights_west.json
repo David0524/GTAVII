@@ -11,6 +11,15 @@
    "certainty": "assumed"
   },
   {
+   "building": 3839,
+   "address": "229 West 42nd Street",
+   "block": "1014",
+   "now": 54.6,
+   "storeys": 6,
+   "top": 22.0,
+   "certainty": "assumed"
+  },
+  {
    "building": 1970,
    "address": "about 210-212 West 43rd Street",
    "block": "1014",
@@ -198,6 +207,15 @@
    "storeys": 3,
    "top": 11.0,
    "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 3839,
+   "address": "229 West 42nd Street, Selwyn Building",
+   "block": "1014",
+   "now": 54.6,
+   "storeys": 6,
+   "top": 21.3,
+   "certainty": "city demolition filing: 6 stories, 70 ft"
   },
   {
    "building": 2225,

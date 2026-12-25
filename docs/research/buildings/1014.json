@@ -368,7 +368,7 @@
   "name": "Selwyn Building (entrance to the Selwyn Theatre)",
   "built": "1918",
   "demolished": "office building collapsed 30 December 1997 (Wikipedia)",
-  "heightM": null,
+  "heightM": 21.3,
   "storeys": 6,
   "footprint": null,
   "use": "Offices over the theater lobby; cinema",
@@ -404,15 +404,20 @@
     "what": "Wikipedia, Todd Haimes (Selwyn) Theatre: six stories, brick with terracotta, five bays",
     "link": "https://en.wikipedia.org/wiki/Todd_Haimes_Theatre",
     "page": null
+   },
+   {
+    "what": "City demolition filing of 2002: 6 stories, 70 ft",
+    "link": "New York City open data, building filings",
+    "page": null
    }
   ],
   "confidence": "B",
   "openQuestions": [
    "What makes up the 54.6 m in the map"
   ],
-  "verdict": "not compared",
-  "verdictWhy": "The map still has 54.6 m; exteriors 4's own list already cuts it to 26 m, which fits six stories. Real: five windows a floor, white terracotta, the name SELWYN BUILDING over the fifth floor.",
-  "grade": null,
+  "verdict": "wrong front",
+  "verdictWhy": "The map has 54.6 m, the height of the building of 1999. The city's demolition filing gives six stories and 70 ft, 21.3 m. Real: five windows a floor, white terracotta, the name SELWYN BUILDING over the fifth floor.",
+  "grade": 2,
   "visibility": 0.074
  },
  {
@@ -1189,9 +1194,9 @@
   "openQuestions": [
    "What stood on lot 41 and how it looked"
   ],
-  "verdict": "not compared",
-  "verdictWhy": "The map has a building of 27.7 m here, without a front of its own yet. No photo of this lot was found.",
-  "grade": null,
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 27.7 m here. The city dates it 2000, so it does not belong. What stood here in 1974 was not found; most likely the back of the 42nd Street theaters.",
+  "grade": 1,
   "visibility": null
  },
  {
