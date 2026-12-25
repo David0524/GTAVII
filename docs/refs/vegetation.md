@@ -37,6 +37,14 @@ Light and material only. None ships in the game; the CC BY one on our board is c
 
 Hexagonal asphalt blocks are documented for Central Park's edge, laid in the 1930s and 1940s ([Central Park Conservancy](https://www.centralparknyc.org/restoration/park-perimeter)). No source found yet for Madison Square's own paths, or for the blocks' color: ours are a neutral gray at about 13% reflectance.
 
+## Wind
+
+| What | Source | Says | Ours |
+|---|---|---|---|
+| Sway of a broadleaf tree | [Jackson et al. 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6597771) | about 0.26 Hz for a sycamore, simulated; leaves lower it | 0.24 Hz for a big plane or elm |
+
+From general knowledge, not sourced: small trees up to 1.8 times quicker, twigs at 0.5 to 0.8 Hz, leaves fluttering at about 2.7 Hz.
+
 ## Missing
 - A picture from the 1970s in which the trees of Herald and Greeley Squares can be counted. Research 2 found: Greeley Square in a color postcard of the 1950s and a slide of the 1960s (two rows, about five a side, three to four stories high, open paved middle); Herald Square with a tree each side of the clock monument (postcard) and full crowns on both sides of the path in the later 1980s. Layout seen, number for 1974 inferred, species unknown (we use planes).
 - Any source on Murray Hill's street trees or window boxes in the 1970s.

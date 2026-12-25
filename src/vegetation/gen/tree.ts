@@ -380,7 +380,7 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
 }
 
 /** detail for a form: a street tree's limbs are thinner, and its few sprays are all needed */
-export const lodFor = (sp: Species, o: LodOpts): LodOpts => (sp.small ? { ...o, minR: o.leafKeep < 1 ? o.minR * sp.small * 0.72 : 0.013 * sp.small, segPerM: o.segPerM / sp.small, leafKeep: o.leafKeep < 1 ? 0.5 : 1 } : o);
+export const lodFor = (sp: Species, o: LodOpts): LodOpts => (sp.small ? { ...o, minR: o.leafKeep < 1 ? o.minR * sp.small * 0.72 : 0.0045, segPerM: o.segPerM / sp.small, leafKeep: o.leafKeep < 1 ? 0.5 : 1 } : o);
 
 export function generateTree(sp: Species, seed: number, lod: LodOpts = LOD0): TreeMesh {
   return buildTree(sp, generateSkeleton(sp, seed), seed, lod);

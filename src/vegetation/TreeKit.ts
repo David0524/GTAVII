@@ -236,19 +236,22 @@ export class TreeKit {
     // random per tree, so the canopy shivered everywhere at once. positionLocal is already in world space here
     const front = positionLocal.x.mul(0.8).add(positionLocal.z.mul(0.6)).mul(WIND_OLD ? 0 : 0.09);
     const gust = sin(U.time.mul(WIND_OLD ? 0.31 : 0.63).sub(front).add(ph.mul(WIND_OLD ? 1 : 0.15))).mul(0.5).add(0.5).mul(sin(U.time.mul(0.13).add(ph.mul(0.7))).mul(0.3).add(0.7));
+    // a big plane sways at about 0.24 Hz (a broadleaf's 0.26 Hz: Jackson et al. 2019, docs/refs/vegetation.md); a small tree is stiffer for its
+    // size and quicker, up to 1.8 times at 7 m (from general knowledge)
+    const quick = mix(float(1.8), float(1), smoothstep(7, 18, uH.mul(iXf.y))), time = WIND_OLD ? U.time : U.time.mul(quick);
     const windOffset = (leaf: boolean) => {
       const h = clamp(p.y.div(H), 0, 1);
       // whole-tree bend (quadratic in height), slow and gusty
-      const bend = U.wind.mul(float(WIND_OLD ? 0.006 : 0.002).add(gust.mul(WIND_OLD ? 0.012 : 0.007))).mul(sin(U.time.mul(WIND_OLD ? 0.7 : 1.5).add(ph)).mul(0.4).add(1)).mul(h.mul(h)).mul(H);
+      const bend = U.wind.mul(float(WIND_OLD ? 0.006 : 0.002).add(gust.mul(WIND_OLD ? 0.012 : 0.007))).mul(sin(time.mul(WIND_OLD ? 0.7 : 1.5).add(ph)).mul(0.4).add(1)).mul(h.mul(h)).mul(H);
       // primary limb sway around its pivot (grows with the square of the distance, capped)
       const dA = length(p.sub(wa.xyz));
-      const limb = sin(U.time.mul(1.45).add(wa.w).add(ph)).mul(U.wind).mul(gust.add(0.4)).mul(0.0022).mul(dA.mul(dA).min(60));
+      const limb = sin(time.mul(1.45).add(wa.w).add(ph)).mul(U.wind).mul(gust.add(0.4)).mul(0.0022).mul(dA.mul(dA).min(60));
       // twig sway around its own pivot
       const dB = length(p.sub(wb.xyz));
-      const twig = sin(U.time.mul(2.9).add(wb.w.mul(1.7)).add(ph)).mul(U.wind).mul(gust.add(0.3)).mul(0.03).mul(dB.min(3));
+      const twig = sin(time.mul(2.9).add(wb.w.mul(1.7)).add(ph)).mul(U.wind).mul(gust.add(0.3)).mul(0.03).mul(dB.min(3));
       let off: THREE.Node = vec3(bend.add(limb.mul(0.8)).add(twig), limb.mul(0.25).add(twig.mul(0.4)), bend.mul(0.35).add(limb.mul(0.6)).sub(twig.mul(0.5)));
       if (leaf) {
-        const flutter = sin(U.time.mul(9.5).add(wb.w.mul(5)).add(p.x.mul(2.3)).add(p.z.mul(1.7))).mul(U.wind).mul(gust.add(0.2)).mul(0.035);
+        const flutter = sin(U.time.mul(WIND_OLD ? 9.5 : 17).add(wb.w.mul(5)).add(p.x.mul(2.3)).add(p.z.mul(1.7))).mul(U.wind).mul(gust.add(0.2)).mul(0.022);
         off = (off as ReturnType<typeof vec3>).add(nRaw.mul(flutter));
       }
       return off as ReturnType<typeof vec3>;
