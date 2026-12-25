@@ -75,6 +75,8 @@ export interface ShopDress { /** 'plain' canvas of one color, 'metal' a fixed sh
 export interface BuildingSpec {
   /** a long low building with a row of shops: each shop (two bays) paints its own front in the next of these */
   enamels?: [number, number, number][];
+  /** what stands behind the glass of its shops: called for every bay without a live room, in the bay's own frame (floor at 0), glass from a to b 0.35 m back; the glass is clear then */
+  stocked?: (k: Kit, a: number, b: number, h: number, bay: number, door: number | null, salt: number) => void;
   id: string; name: string; address: string; gameId: number;
   /** footprint bbox (world) of the procedural shell this replaces */
   bbox: [number, number, number, number];
@@ -957,11 +959,12 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           const D = ents0?.[b] ? null : face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1]), dl = edgesS[b] + 0.32 + (D?.w ?? 0) / 2, dr = edgesS[b + 1] - 0.32 - (D?.w ?? 0) / 2;
           const door = D && dl <= dr ? { s: Math.min(dr, Math.max(dl, D.s)), w: D.w, h: 2.25 } : null;
           const kindId = kinds[b];
-          return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
+          return { unit: ents0?.[b]?.unit ?? (spec.stocked && LOD < 2 ? 'stock' : null), door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
         LADDERS = escapesOf(spec, face).flatMap((q) => (q.ladder ? [[q.ladder.s0, q.ladder.s1] as [number, number]] : []));
         QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? []; NAMED = face.named ?? []; DRESS = face.dress ?? null; OPEN = face.freightOpen ?? [];
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
+        if (spec.stocked && LOD < 2 && (ents0 || face.doors)) { const level = k.f; for (let b = 0; b < nS; b++) { if (ents0?.[b]?.unit) continue; const p = edgesS[b] + 0.275, q = edgesS[b + 1] - 0.275, seat = baySeat(k, p, q, f.h, null); k.f = { ...level, oy: level.oy + seat }; spec.stocked(k, p, q, f.h - seat, b, ents[b].door?.s ?? null, salt); k.f = level; } k.resetState(); }
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.265, footAt(k, 0), f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.265, L, footAt(k, L), f.h, 0, [0.72, 0.72, 0.9, 0.9]);
         continue;

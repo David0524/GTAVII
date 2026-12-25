@@ -477,8 +477,17 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // 6000: a tube whose transformer is going, out a third of every 3.7 s (on the wave of interiors' red wash in Teddy's room); 7000: the painted letter behind it, which keeps its paint by day
     const fail: N = mix(float(1), mix(float(0.1), float(1), smoothstep(-0.55, -0.45, sin(T.time.mul(1.7)))), step(6000, hi).mul(step(hi, 8000)));
     // 8000: the Met Life tower's lantern, which flashes the quarters and the hours
-    const beacon: N = ctx.tower ? mix(float(1), ctx.tower, step(8000, hi)) : float(1);
-    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    const beacon: N = ctx.tower ? mix(float(1), ctx.tower, step(8000, hi).mul(step(hi, 8999))) : float(1);
+    // 9000: the metal ceiling of a marquee, uv in rows of bulbs (theater.ts underBulbs: a bulb in the middle of every cell, the same sum tells a dead one): a bright
+    // circle round each bulb falling off to dull cream, none round a dead one, dark strips between the rows, seams, dirt. 9500, and 1500 on a chasing row: a bare
+    // bulb, far brighter than anything it lights
+    const under: N = step(9000, hi).mul(step(hi, 9400)), pu: N = vec2(uv().x, hi.sub(9000)), ce: N = floor(pu), lo: N = fract(pu).sub(0.5);
+    const luck: N = fract(ce.x.mul(ce.x).mul(0.137).add(ce.y.mul(ce.y).mul(0.241)).add(ce.x.mul(ce.y).mul(0.369)).add(ce.x.mul(0.711)).add(ce.y.mul(0.523))), alive: N = step(0.09, luck).mul(luck.mul(0.5).add(0.72));
+    const rr: N = lo.dot(lo).div(0.0225).add(1), ring: N = alive.mul(2.6).div(rr.mul(rr.sqrt())), strip: N = mix(float(1), float(0.3), smoothstep(0.39, 0.42, abs(lo.y))), seam: N = mix(float(0.45), float(1), smoothstep(0.012, 0.03, abs(fract(pu.x.div(3).add(0.5)).sub(0.5))));
+    const dirt: N = sin(pu.x.mul(1.7).add(sin(pu.y.mul(2.3)).mul(1.4))).mul(sin(pu.y.mul(1.3).add(pu.x.mul(0.6)))).mul(0.16).add(0.84), tin: N = strip.mul(seam).mul(dirt);
+    g.colorNode = mix(mix(vc.mul(0.6), vec3(0.3, 0.3, 0.29), tube), vc.mul(0.9).mul(tin), under);
+    const bare: N = mix(float(1), float(3.4), step(9500, hi).add(step(1500, hi).mul(step(hi, 2000)))), ceil: N = mix(float(1), ring.add(0.3).mul(tin), under);
+    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(bare).mul(ceil).mul(power); // (all but bare bulbs) kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {

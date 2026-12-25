@@ -62,7 +62,7 @@ export function hang(k: Kit, text: string, s: number, y: number, d: number, h: n
 export function bulbs(k: Kit, s0: number, s1: number, y: number, d: number, step: number, r: number, lod: Lod) {
   if (lod === 2) { paint([BULB[0] * 0.55, BULB[1] * 0.55, BULB[2] * 0.55], 1); k.wall('globe', s0, s1, y - r * 0.8, y + r * 0.8, d); return; }
   const n = Math.max(1, Math.round((s1 - s0) / step)), q = (s1 - s0) / n;
-  for (let i = 0; i < n; i++) { const c = s0 + (i + 0.5) * q, g = 0.85 + rnd() * 0.3; paint(rnd() < 0.066 ? DEAD : BULB, g); k.uvMap = () => [i, 1001];
+  for (let i = 0; i < n; i++) { const c = s0 + (i + 0.5) * q, g = 0.85 + rnd() * 0.3; const dead = rnd() < 0.066; paint(dead ? DEAD : BULB, g); k.uvMap = () => (dead ? [0, 0] : [i, 1501]);
     if (lod === 0) { const p = hex(c, y, r).map(([u, v]) => [u, v, d] as V3), o: V3 = [c, y, d + r * 0.9]; for (let j = 0; j < 6; j++) k.poly('globe', [p[j], p[(j + 1) % 6], o], [0, 0, 1]); }
     else k.poly('globe', hex(c, y, r).map(([u, v]) => [u, v, d] as V3), [0, 0, 1]); }
   k.uvMap = null;
@@ -75,6 +75,17 @@ export function wash(k: Kit, gaps: P2[], from: number, to: number, d: number, po
   k.rgb = null; k.uvMap = null;
 }
 
+/** which bulbs of the grid are dead: the same sum as nodes.ts makes for the circles of light on the metal round them */
+const luck = (x: number, y: number) => { const v = x * x * 0.137 + y * y * 0.241 + x * y * 0.369 + x * 0.711 + y * 0.523; return v - Math.floor(v); };
+/** the ceiling of a marquee: pressed metal lit by the bare bulbs that hang from it in rows, dark strips between the rows. `plan`: its outline, wall side first and last */
+export function underBulbs(k: Kit, plan: P2[], out: number, y: number, lod: Lod) {
+  const rows = Math.max(3, Math.round(out / 0.47)), st = out / rows, c = (plan[0][0] + plan[3][0]) / 2, seed = Math.floor(rnd() * 40), H = y + 0.06, x0 = Math.min(...plan.map((p) => p[0])), n = Math.ceil((Math.max(...plan.map((p) => p[0])) - x0) / st / 2) + 1;
+  paint([0.36, 0.27, 0.15], 1); k.uvMap = (s, _y, d) => [(s - c) / st + n + seed, 9000 + Math.min(rows - 0.001, Math.max(0.001, d / st))]; k.poly('globe', [...plan].reverse().map(([s, d]) => [s, H, d] as V3), [0, -1, 0]); k.uvMap = null; if (lod === 2) return;
+  const edge = (d: number): P2 => { const e = d / out; return [plan[0][0] + (plan[1][0] - plan[0][0]) * e, plan[3][0] + (plan[2][0] - plan[3][0]) * e]; }, r = 0.042, drop = 0.085, m = lod ? 4 : 6;
+  for (let j = 0; j < rows; j++) { const d = (j + 0.5) * st, [a, b] = edge(d); for (let i = -n; i < n; i++) { const s = c + (i + 0.5) * st; if (s < a + 0.08 || s > b - 0.08) continue; const q = luck(i + n + seed, j), dead = q < 0.09, g = 0.72 + q * 0.5; paint(dead ? DEAD : [BULB[0] * g, BULB[1] * g, BULB[2] * g], 1); k.uvMap = () => [0, dead ? 0 : 9500]; // a pear of glass, its end toward the street
+    const at = (h: number, w: number, y1: number): V3 => [s + w * Math.cos(h), y1, d + w * Math.sin(h)]; for (let v = 0; v < m; v++) { const h0 = (v / m) * Math.PI * 2, h1 = ((v + 1) / m) * Math.PI * 2, hm = (h0 + h1) / 2; k.poly('globe', [at(h0, r * 0.35, H), at(h1, r * 0.35, H), at(h1, r, H - drop * 0.62), at(h0, r, H - drop * 0.62)].reverse() as V3[], [Math.cos(hm), 0, Math.sin(hm)]); k.poly('globe', [at(h0, r, H - drop * 0.62), at(h1, r, H - drop * 0.62), [s, H - drop, d]].reverse() as V3[], [Math.cos(hm) * 0.4, -0.9, Math.sin(hm) * 0.4]); } } }
+  k.uvMap = null;
+}
 export interface Marquee {
   s0: number; s1: number; /** how far it reaches over the sidewalk */ out: number; /** width of its front edge: as wide as the marquee makes a box, narrower a wedge */ nose: number;
   y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[]; /** strength of the underside in the light bake: 1.5 a busy house, 0.5 a tired one */ bright?: number; /** from the wall to the curb */ curb?: number;
@@ -85,11 +96,7 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   if (Math.abs(M.nose - (M.s1 - M.s0)) < 0.2) { plan[1][0] = M.s0; plan[2][0] = M.s1; }
   glow(k, [c, y0, M.out / 2], [(M.s1 - M.s0 + M.nose) / 4, 0, 0], [0, 0, M.out / 2], [0, -1, 0], [1, 0.76, 0.42], M.bright ?? 3.2); // (hundreds of bare bulbs close together over the sidewalk: the brightest ground in the city, three lit shop windows' worth)
   { const p = plans?.find((q) => !q.marquee); if (p) { p.name = M.name; p.marquee = { a: flat(k, M.s0, 0), b: flat(k, M.s1, 0), out: M.out }; } } // (a front draws its entrances first, then its marquees, in the same order)
-  // underside: a pressed-metal ceiling full of bulbs, the metal round them lit by them
-  const at = (q: number, e: number): P2 => { const l = [plan[0][0] + (plan[1][0] - plan[0][0]) * e, M.out * e], r = [plan[3][0] + (plan[2][0] - plan[3][0]) * e, M.out * e]; return [l[0] + (r[0] - l[0]) * q, l[1]]; };
-  paint([0.34, 0.25, 0.135], 1); k.poly('globe', [...plan].reverse().map(([s, d]) => [s, y0 + 0.05, d] as V3), [0, -1, 0]);
-  if (lod < 2) { const st = lod ? 0.62 : 0.46, rows = Math.max(2, Math.round((M.out - 0.3) / st)); for (let j = 0; j < rows; j++) { const e = (j + 0.5) / rows, a = at(0, e)[0], b = at(1, e)[0], n = Math.max(1, Math.round((b - a) / st));
-    for (let i = 0; i < n; i++) { const s = a + ((i + 0.5) * (b - a)) / n, d = M.out * e, r = 0.05; paint(rnd() < 0.09 ? DEAD : BULB, 1); k.poly('globe', hex(s, d, r).map(([u, v]) => [u, y0 + 0.02, v] as V3), [0, -1, 0]); } } }
+  underBulbs(k, plan, M.out, y0, lod);
   // the roof of the box, tarred and dirty
   paint(null, 0.55); k.poly('roof', [...plan].map(([s, d]) => [s, y1, d] as V3), [0, 1, 0]);
   const sides = plan.slice(0, -1).map((p, i) => [p, plan[i + 1]] as [P2, P2]);
@@ -140,7 +147,7 @@ export function blade(k: Kit, B: Blade, lod: Lod) {
     const word = [...B.text].filter((c) => c !== "'"), quote = B.text.indexOf("'") - 1 /* an apostrophe hangs at its letter's shoulder and takes no place of its own */, n = word.length, room = (H - 0.8) / Math.max(1, n), lh = Math.min(room * 0.84, (w - 0.5) / 0.5), h = Math.min(room, lh * 1.2), z = Math.min(1.12, (w - 0.5) / (lh * 0.67)), top = B.y1 - 0.4 - ((room - h) * n) / 2; // letters fill the board's width and stand close, the word in the middle of its height
     paint(B.tube, 1); if (lod === 2) { if (n) k.wall('globe', w * 0.38, w * 0.62, B.y0 + 0.6, B.y1 - 0.6, 0.012); }
     else word.forEach((c, i) => { if (c === ' ') return; const y = top - (i + 1) * h + (h - lh) / 2, m = Math.max(...B.tube); paint(B.tube.map((q) => 0.05 + (q / m) * 0.3) as V3, 1); say(k, 'globe', c, w / 2, y, 0.02, lh, Math.min(0.34, lh * 0.24), z); paint(B.tube, 1); say(k, 'globe', c, w / 2, y, 0.035, lh, Math.min(0.15, lh * 0.12), z); if (i === quote) { const q = Math.min(w - 0.32, w / 2 + lh * z * 0.42); k.poly('globe', [[q - 0.05, y + lh * 0.72, 0.035], [q + 0.03, y + lh * 0.72, 0.035], [q + 0.08, y + lh * 1.02, 0.035], [q - 0.04, y + lh * 1.02, 0.035]], [0, 0, 1]); } }); // (a painted letter in the tubes' own light, the tube along its middle)
-    if (lod < 2) for (const e of [0.17, w - 0.17]) { const m = Math.max(2, Math.round(H / (lod ? 0.55 : 0.4))); for (let i = 0; i < m; i++) { const y = B.y0 + ((i + 0.5) * H) / m, r = 0.05; paint(rnd() < 0.07 ? DEAD : BULB, 0.9); k.poly('globe', [[e - r, y, 0.025], [e, y - r, 0.025], [e + r, y, 0.025], [e, y + r, 0.025]], [0, 0, 1]); } }
+    if (lod < 2) for (const e of [0.17, w - 0.17]) { const m = Math.max(2, Math.round(H / (lod ? 0.55 : 0.4))); for (let i = 0; i < m; i++) { const y = B.y0 + ((i + 0.5) * H) / m, r = 0.05; const dead = rnd() < 0.07; paint(dead ? DEAD : BULB, 0.9); k.uvMap = () => [0, dead ? 0 : 9500]; k.poly('globe', [[e - r, y, 0.025], [e, y - r, 0.025], [e + r, y, 0.025], [e, y + r, 0.025]], [0, 0, 1]); k.uvMap = null; } }
     if (B.top === 'moon') { // a crescent, horns to the street
       const R = w * 0.55, cx = w / 2, cy = B.y1 + R * 1.05, N = lod === 2 ? 5 : lod ? 10 : 18, dir = sd > 0 ? -1 : 1, al = 0.864, be = 1.253, ri = 0.8, off = 0.4;
       const arc = (q: number, x0: number, a0: number) => Array.from({ length: N + 1 }, (_, i) => { const h = a0 + (2 * (Math.PI - a0) * i) / N; return [cx + dir * R * (x0 + q * Math.cos(h)), cy + R * q * Math.sin(h), 0.02] as V3; }), a = arc(1, 0, al), b = arc(ri, off, be);
