@@ -9,6 +9,8 @@ The machine-readable table is [WALLS.json](WALLS.json): building id, wall family
 **How far to trust it.** Read by a program from sentences written mostly about 1980s photographs. The research lead read a random sample of 48 conflicts (about three doubtful, their cause since fixed) and all pale walls among the built fronts (one wrong, removed).
 The glass and ribbon groups were checked in a sample only, the plain city model's list too. "Drawn" is the material times its tint in the plans, without soot; the running game was not looked at.
 
+**Settled since (December 25), not a mistake any more:** 2676 and 791 are drawn in buff and tan by exteriors 7; the material is only named `brick_paint`. 1267 and 1585 must be red-brown, not pale ([OPENING_WALK.md](OPENING_WALK.md)). 1767 (960 Sixth) is pale stone, not dark: the photograph was in shade.
+
 ## Exteriors 2
 
 **Tan, gray or white walls drawn red or brown** (5 buildings)
