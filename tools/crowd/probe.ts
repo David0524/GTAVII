@@ -175,6 +175,26 @@ async function main() {
     for (const at of [0.9, 1.2, 1.5, 1.9, 3, 5.4, 6.2, 7.2, 8.2]) { log.push(await page.evaluate((d) => { const w = window as any, c = w.__crowd; w.__dir.step(d); return { t: +w.__dir.t.toFixed(2), who: w.__dir.cast.map((a: any) => { const s = c.agents.get(a.id); return [s.near ? 'near' : 'mid', s.near ? s.near.animator.playing('full') : c.templates[s.tpl].clips[s.clip]?.name, !!s.dropped, s.gaze ?? 0]; }) }; }, at - t)); t = at; await F(3); await page.screenshot({ path: path.join(out, `${quality}_act_${at.toFixed(1)}.png`) }); console.log(JSON.stringify(log[log.length - 1])); }
     console.log(logs.filter((l) => !/GL Driver|deprec|renamed|removed/.test(l)).slice(0, 8).join('\n')); await browser.close(); process.exit(0);
   }
+  // --sit: one picture of somebody on each height of seat near the camera, from the front side at a sitting player's eye level; and how high their heads are
+  if (args.includes('--sit')) {
+    await page.evaluate(() => { const c = (window as any).__crowd, k = c.setAgents.bind(c); c.beginPlay?.(); c.setAgents = (l: any[]) => { (window as any).__all = l.map((a) => ({ ...a })); k(l); }; const t = setInterval(() => { if (c.toBuild.length) c.buildTemplates(4); c.joinPool?.(); if (c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size) clearInterval(t); }, 200); });
+    const here = () => page.evaluate(() => { const c = (window as any).__crowd, R = 16; return ((window as any).__all ?? []).filter((a: any) => a.pose === 'sit' && Math.hypot(a.x - c.cp.x, a.z - c.cp.z) < R && Math.abs(a.y - c.cp.y) < 2.6).map((a: any) => ({ id: a.id, x: a.x, y: a.y, z: a.z, yaw: a.yaw + c.yawOff, seat: a.seat ?? 0.46, arch: a.archetype, d: Math.hypot(a.x - c.cp.x, a.z - c.cp.z) })); });
+    await page.waitForFunction(() => { const c = (window as any).__crowd; return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size; }, null, { polling: 1000, timeout: 2400000 });
+    const all = await here(); console.log(quality, 'seated within 16 m', all.length, JSON.stringify(all.map((a: any) => [a.arch.replace('npc.occupant.', ''), a.seat, +a.d.toFixed(1)])));
+    const kinds = new Map<string, any>(); for (const a of all.sort((x: any, y: any) => x.d - y.d)) { const k = `${a.seat.toFixed(2)}`; if (!kinds.has(k)) kinds.set(k, a); }
+    const draw = (n: number) => page.evaluate((k) => { const T = (window as any).__T74, f = T.drawnFrames; return new Promise<void>((r) => { const g = () => (T.drawnFrames >= f + k ? r() : setTimeout(g, 200)); g(); }); }, n);
+    await page.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }' });
+    for (const [k, a] of kinds) for (const [n, side] of [['a', 0.75], ['b', 1.9]] as const) {
+      // (at a counter the front is the counter: from the side and from behind the shoulder)
+      const turn = a.yaw + (a.seat > 0.66 ? side + 0.4 : side), D = 2.3, x = a.x + Math.sin(turn) * D, z = a.z + Math.cos(turn) * D, yaw = Math.atan2(x - a.x, z - a.z) * 180 / Math.PI;
+      await page.evaluate(([X, Y, Z, W]) => (window as any).__T74.setCamera(X, Y, Z, W, -8), [x, a.y + 1.35, z, yaw]); await draw(5);
+      // near bodies come from the worker
+      await page.waitForFunction((id) => { const st = (window as any).__crowd.agents.get(id); return !st || (st.near && !st.pending); }, a.id, { polling: 500, timeout: 120000 }).catch(() => console.log('no full body', a.arch)); await draw(4);
+      const h = await page.evaluate(([id, y, seat]) => { const st = (window as any).__crowd.agents.get(id), n = st?.near; if (!n) return null; const p = (j: string) => n.jointWorld(j).y - y - seat; return { head: +(p('Head') + 0.16).toFixed(2), hips: +((p('thigh_l') + p('thigh_r')) / 2).toFixed(2), hand: +p('hand_r').toFixed(2), action: st.nearAction }; }, [a.id, a.y, a.seat] as const);
+      console.log(quality, `seat ${k}`, n, a.arch, JSON.stringify(h)); await page.screenshot({ path: path.join(out, `${quality}_seat_${k}_${n}.png`), timeout: 300000 });
+    }
+    for (const l of [...new Set(logs)].slice(0, 8)) console.log(l); await browser.close(); process.exit(0);
+  }
   if (args.includes('--ab')) {
     await page.evaluate(() => { const c = (window as any).__crowd; c.beginPlay?.(); const t = setInterval(() => { if (c.toBuild.length) c.buildTemplates(4); else clearInterval(t); }, 200); });
     // (WebGPU here draws a frame every 10 s or so: the bodies are asked for between frames, not only once a frame)

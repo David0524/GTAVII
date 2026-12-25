@@ -169,7 +169,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
 
 /** What someone with a bag in the right hand does: nobody smokes or hails with a briefcase before their face (they stand); under an umbrella, eating
  *  or drinking the bag is put away (`tuck`) */
-const RIGHT_BAG = new Set(['briefcase', 'shoppingBag', 'paperBag', 'umbrella', 'envelope', 'book', 'lunchPail', 'lunchBag', 'rolledPaper', 'parcel']);
+const RIGHT_BAG = new Set(['briefcase', 'shoppingBag', 'paperBag', 'umbrella', 'envelope', 'book', 'lunchPail', 'lunchBag', 'rolledPaper', 'parcel', 'coffee', 'jacketOverArm']);
 export const withBag = (crowd: string | undefined, bag: boolean): 'no' | 'tuck' | null => (!bag || !crowd ? null : /^(smoke|hail)$/.test(crowd) ? 'no' : /^(walk_umb|idle_umb|walk_eat|walk_sip|sit|sit_high|stoop)$/.test(crowd) ? 'tuck' : null);
 
 interface Template {
