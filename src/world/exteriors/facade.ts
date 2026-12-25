@@ -91,7 +91,7 @@ export interface BuildingSpec {
   billboard?: { face: number; s: number; w: number };
   /** bare lot-line walls over the neighbours' roofs, and the front's own short returns (`fill`): not faces, so no index moves. They stand
    *  5 cm off engine's shell, which keeps the roof and closes the back */
-  lots?: { a: [number, number]; b: [number, number]; from: number; /** its own top, where that isn't the roof (a penthouse) */ to?: number; fill?: boolean; /** a sign of its own covers it: no windows, no stock ad */ plain?: boolean }[];
+  lots?: { a: [number, number]; b: [number, number]; from: number; /** its own top, where that isn't the roof (a penthouse) */ to?: number; fill?: boolean; /** a sign of its own covers it: no windows, no stock ad */ plain?: boolean; /** its brick's reflectance, where several walls make one building (else drawn by lot) */ tone?: [number, number, number] }[];
   /** a painted wall ad on a party wall (face index) */
   wallAd?: { face: number };
   /** the whole building never builds finer than this LOD (massing passes outside the eight) */
@@ -787,7 +787,7 @@ export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec[
   k.f = { ...k.f, ox: k.f.ox + k.f.nx * 0.05, oz: k.f.oz + k.f.nz * 0.05 };
   // common brick, muted as the modern photographs show it (docs/refs/exteriors.md): red-brown, gray-brown, tan, near-gray, by drawn reflectance over the
   // set's own clean color; one tone a wall, so a row of them doesn't read as one
-  const M: MatKey = 'brick_soot', TONES: [number, number, number][] = [[0.235, 0.14, 0.1], [0.2, 0.145, 0.115], [0.27, 0.2, 0.15], [0.175, 0.145, 0.122], [0.225, 0.165, 0.132], [0.215, 0.125, 0.092]], T0 = TONES[Math.floor(h(8) * TONES.length)], v0 = 0.9 + h(9) * 0.22, C: [number, number, number] = [(T0[0] * v0) / 0.27, (T0[1] * v0) / 0.215, (T0[2] * v0) / 0.175]; // (the sooty set, even and near neutral: the red set's few dark bricks turned blue under a muted tint and drew a plaid)
+  const M: MatKey = 'brick_soot', TONES: [number, number, number][] = [[0.235, 0.14, 0.1], [0.2, 0.145, 0.115], [0.27, 0.2, 0.15], [0.175, 0.145, 0.122], [0.225, 0.165, 0.132], [0.215, 0.125, 0.092]], T0 = w.tone ?? TONES[Math.floor(h(8) * TONES.length)], v0 = w.tone ? 1 : 0.9 + h(9) * 0.22, C: [number, number, number] = [(T0[0] * v0) / 0.27, (T0[1] * v0) / 0.215, (T0[2] * v0) / 0.175]; // (the sooty set, even and near neutral: the red set's few dark bricks turned blue under a muted tint and drew a plaid)
   k.col = C;
   if (LOD === 2 || L < 6 || H < 6) k.wall(M, 0, L, y0, top, 0, [0.92, 0.92, 0.8, 0.8]);
   else { // seventy years on one wall: broad uneven soot, darker under the coping and along the edges, never a flat field that shows the brick's own tile

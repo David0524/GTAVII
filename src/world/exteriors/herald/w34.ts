@@ -19,6 +19,11 @@ const PALE: MatKey = 'brick_paint'; export const STEPS: [number, number, number,
   [5337, -431.87, -418.35, -892.1, -889.45, 0, 55], [5339, -418.35, -394.4, -892.1, -889.5, 0, 47.6], [5336, -418.3, -394.35, -889.5, -886.8, 47.6, 55],
   [5333, -431.8, -418.3, -889.45, -886.8, 55, 62.3], [5331, -418.3, -394.3, -886.8, -884.15, 55, 62.3], [5328, -431.8, -418.3, -886.8, -884.15, 62.3, 69.6], [5326, -418.3, -394.3, -884.15, -881.5, 62.3, 69.6],
 ];
+/** the bare brick sides of what stands behind each step: without them one saw the sky under the upper steps from Sixth Avenue */
+const SIDES: Record<number, NonNullable<BuildingSpec['lots']>> = {
+  5337: [{ a: [-431.87, -889.45], b: [-431.8, -881.5], from: 12 }], 5333: [{ a: [-431.8, -886.8], b: [-431.8, -881.5], from: 0 }], 5328: [{ a: [-431.8, -884.15], b: [-431.8, -881.5], from: 0 }],
+  5339: [{ a: [-394.35, -881.5], b: [-394.4, -889.5], from: 12 }], 5336: [{ a: [-394.3, -881.5], b: [-394.35, -886.8], from: 0 }], 5331: [{ a: [-394.3, -881.5], b: [-394.3, -884.15], from: 0 }],
+};
 const slab = STEPS.map(([gameId, x0, x1, z0, z1, from, to]): BuildingSpec => {
   const ground = from < 1, rest = to - from - (ground ? 4.8 : 0) - 0.7, n = Math.max(1, Math.round(rest / 3.6)), h = rest / n, bay = 3.35;
   const floors: FloorSpec[] = [...(ground ? [{ kind: 'shop' as const, h: 4.8, mat: PALE, courseAbove: 0.25, trim: 'limestone_smooth' as MatKey }] : []), ...Array.from({ length: n }, (): FloorSpec => ({ kind: 'single', h, mat: PALE, trim: 'paint', w: bay - 0.26, sill: 1.05, head: h - 0.45, surround: false }))];
@@ -29,7 +34,7 @@ const slab = STEPS.map(([gameId, x0, x1, z0, z1, from, to]): BuildingSpec => {
   return { id: `slab112_${gameId}`, name: '112 West 34th Street', address: '112 WEST 34 STREET', gameId, bbox: [x0, x1, z0, z1], collapse: 'faces', ...(ground ? {} : { lift: from }), floors,
     cornice: { h: 0.7, proj: 0.08, frieze: PALE, corbel: PALE, cap: 'paint' }, crown: 'corbel', heads: 'lintel', roofH: to - from, reveal: 0.12, faces, blades: [], phase: gameId % 6, roof: [[x0, z1], [x1, z1], [x1, z0], [x0, z0]],
     // the steps behind stand on this one's height: their west side, bare brick over the low houses next door, runs down to those roofs
-    ...(gameId === 5337 ? { lots: [{ a: [-431.87, -889.45] as P2, b: [-431.8, -881.5] as P2, from: 12 }] } : {}),
+    ...(SIDES[gameId] ? { lots: SIDES[gameId].map((w) => ({ ...w, tone: [0.36, 0.33, 0.28] as [number, number, number] })) } : {}),
     seat: [[-431.87, -892.1], [-394.4, -892.1], [-394.35, -881.5], [-431.8, -881.5]], tint: { brick_paint: [4.4, 3.9, 4.7] /* the set averages 0.095 0.105 0.08: this makes 42% pale brick */, paint: [0.34, 0.35, 0.36], shopfront: [2.2, 1.3, 1.4], limestone_smooth: [0.7, 0.7, 0.7] } };
 });
 
