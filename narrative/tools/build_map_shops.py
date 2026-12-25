@@ -13,6 +13,12 @@ biz.mr_lucky|food|Mr. Lucky's Lunch|W 41st St & 8th Ave|00:00-24:00|Franks, all 
 shopsign.east_the_leaning_slice|food|The Leaning Slice|5th Ave & W 32nd St|10:00-21:00|Pizza by the slice|sight
 biz.orbit|bar|The Orbit Lounge|8th Ave & W 41st St||Bar|sight
 shopsign.east_down_for_nine|bar|Down for Nine|W 23rd St & 5th Ave|11:00-03:00|Bar. Fights on Friday|sight
+shopsign.the_soft_shoulder|bar|The Soft Shoulder|9th Ave & W 29th St||Truckers' bar|sight
+shopsign.the_eighth_hour|bar|The Eighth Hour|9th Ave & W 37th St||Bar. Opens at 8 a.m.|sight
+shopsign.black_tulip|bar|Black Tulip|W 30th St & 7th Ave||The flower men's bar|sight
+shopsign.leaving_town_clothes|clothes|Leaving Town Clothes|8th Ave & W 41st St||Shirts for the bus|sight
+shopsign.big_enough_shoes|clothes|Big Enough Shoes|W 32nd St & Broadway||Sizes 12 to 16|sight
+shopsign.bannermoor_hats|clothes|Bannermoor Hats|W 32nd St & 6th Ave||Hats, cleaned, blocked|sight
 shop.eighth_ave_outlet|clothes|Eighth Avenue Clothing Outlet|8th Ave & W 36th St||Clothes, cheap|sight
 shop.eighth_ave_loan|shop|Eighth Avenue Loan Office|8th Ave & W 37th St||Pawnshop|sight
 shop.krause_hardware|shop|Krause Hardware|6th Ave & W 31st St|08:00-19:00|Hardware|sight
@@ -32,20 +38,21 @@ interior.marty_back_room|crime|Marty Glass|W 39th St & 9th Ave|11:00-23:00|Behin
 '''
 NOTES = {"loc.kafeneio": "Coffee, cards, opinions", "loc.bail_bonds": "Bail, till 2 a.m.", "loc.hospital": "Emergency room", "loc.korean_restaurant": "Korean kitchen", "loc.eighth_ave_cafeteria": "Cafeteria, all night",
          "loc.cop_bar": "The cops' bar", "loc.poole_shine": "Shoeshine, local news", "loc.steakhouse": "Steaks", "loc.lisle_luncheonette": "Lunch counter"}
-have, err = set(), []
+have, err, house = set(), [], {}
 def walk(o):
     if isinstance(o, dict):
-        if isinstance(o.get("id"), str): have.add(o["id"])
+        if isinstance(o.get("id"), str): have.add(o["id"]); house.update({o["id"]: o["mapIds"]} if o.get("mapIds") else {})
         for v in o.values(): walk(v)
     elif isinstance(o, list):
         for v in o: walk(v)
-for f in ("shops", "businesses", "interiors", "signs_deuce", "signs_east", "places"): walk(json.loads((C / f"{f}.json").read_text()))
+for f in ("shops", "businesses", "interiors", "signs_deuce", "signs_east", "signs_tenderloin", "signs_garment", "signs_avenues", "places"): walk(json.loads((C / f"{f}.json").read_text()))
 L = []
 for l in ROWS.strip().split("\n"):
     s, cat, name, at, h, note, by = l.split("|")
     if s not in have: err.append(f"no such id: {s}")
     if len(note) > 24: err.append(f"long note: {note}")
     x = {"id": "map." + s.split(".", 1)[1], "source": s, "cat": cat, "name": name, "at": at, "note": note, "reveal": [by]}
+    if s in house: x["mapIds"] = house[s]
     if h: x["hours"] = h.split("-")
     if cat == "crime": x["shady"] = True
     L.append(x)
