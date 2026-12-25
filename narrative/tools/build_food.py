@@ -348,9 +348,12 @@ for k, at, who, e1, a, e2, b in TALK:
 
 # ---------------- the place to sit
 SIT = {
- "id": "food.perla_stool", "place": "La Perla de Cantón", "biz": "biz.perla_canton", "at": "W 25th St & 8th Ave", "hours": ["11:00", "23:00"],
- "what": "Five stools at an open counter window, facing Eighth Avenue. Ropa vieja, fried rice, a small coffee. The city goes by.",
- "how": ["The player takes a stool. The plate comes; the camera settles low, over the counter, toward the avenue.",
+ "id": "food.perla_stool", "place": "La Perla de Cantón", "biz": "biz.perla_canton", "at": "W 25th St & 8th Ave",
+ "world": {"stool": [-862.89, -159.54], "seatHeight": 0.74, "sits": "+x (east, to the counter)", "camera": "-x (west, from behind the counter over the plate to the avenue)",
+           "stools": 5, "firstZ": -161.49, "spacing": 0.975, "counterTop": 1.02, "source": "claude/exteriors-chelsea-74, 288 Eighth Avenue"},
+ "hours": ["11:00", "23:00"],
+ "what": "Five stools on the sidewalk at an open counter window on Eighth Avenue. Ropa vieja, fried rice, a small coffee. The city goes by.",
+ "how": ["The player takes a stool. The plate comes; the camera settles low behind the counter: the plate, the face, the avenue behind.",
          "Nothing starts: no goal, no call, no toast, no police interest. The clock and the traffic run on.",
          "Leaving is any movement. Staying has no limit.",
          "The plate empties by itself, slowly. Nothing is asked and nothing is pressed.",
