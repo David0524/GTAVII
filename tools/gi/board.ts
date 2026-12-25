@@ -61,6 +61,8 @@ Object.assign(SHOTS, {
   n_confused: { label: 'the Appalled tower, 42nd St', from: [-600, 1.7, -1537], to: [-586, 9, -1563] },
   n_times: { label: '42nd St toward Times Square', from: [-655, 1.7, -1538], to: [-585, 42, -1573] },
   n_square: { label: 'Times Square from the north', from: [-603, 1.7, -1712], to: [-590, 24, -1620] },
+  w_23: { label: 'W 23rd St between Fifth and Sixth, looking west', from: [-230, 1.7, -24], to: [-300, 7, -22] },
+  w_sixth: { label: 'Sixth Ave at W 27th, looking north', from: [-407, 1.7, -350], to: [-409, 9, -440] },
   n_grand: { label: 'Grand Central, 42nd St', from: [287, 1.7, -1541], to: [287, 17, -1582] },
   s_fifth: { label: 'up Fifth from below 23rd, driving height', from: [-16, 0.95, 12], to: [-16, 0.95, -40] }, // streets' camera
   b_shade: { label: 'grey ball and cube, open shade on Broadway', from: [-10, 1.45, 1.6], to: [-9.8, 1.35, 0] },

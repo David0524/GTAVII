@@ -15,7 +15,7 @@ import * as THREE from 'three/webgpu';
 import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, renderGroup, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
-import { lampUniforms } from '../lampLight';
+import { hasLampField, lampIrradiance, lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
 import { heightAt } from '../../shared/terrain';
 import { A_MIN, A_STOPS, BACK, LEAN, type GiLight } from './relight';
@@ -41,6 +41,12 @@ const BLEND: [number, number] = [6.6, 7.9];
 
 class GiLightSource extends THREE.Light { constructor(readonly gi: BakedLight) { super(0xffffff, 1); this.name = 'baked-light'; } }
 
+/**
+ * People, vehicles and the lamp posts get lamp light from the few real spots round the camera alone (render/lampSpots.ts); two blocks on they stood dark in a lit pool. They read
+ * the same field the street does: a lamp that holds a spot is faded out of it by as much as the spot is in, so nothing counts twice. Nine reads, at night only.
+ */
+const underLamps = (o: THREE.Object3D | null | undefined): boolean => { for (let q = o; q; q = q.parent) if ((q as THREE.SkinnedMesh).isSkinnedMesh || q.name === 'crowd' || q.name === 'vehicle-traffic' || q.name === 'vehicle-parked' || q.userData.underLamps) return true; return false; };
+
 class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
   constructor(light?: GiLightSource | null) { super(light ?? null); }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -54,6 +60,7 @@ class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
       const E: N = gi.irradiance(reflectVector).toVar(), scale = (v: N, k: N) => { if (!v) return; const add = v.addAssign.bind(v); v.addAssign = (x: N) => add(x.mul(k)); };
       c.irradiance.addAssign(E.xyz); scale(c.iblIrradiance, (float(1) as N).sub(gi.weight(viewWorld()))); scale(c.radiance, E.w); scale(c.lightingModel?.clearcoatRadiance, E.w);
     } else c.irradiance.addAssign(gi.irradiance());
+    if (gi.lampPeople && hasLampField() && (underLamps(builder.object) || builder.material?.name === 'streetPoles')) c.irradiance.addAssign(gi.lampsOnPeople());
     return undefined;
   }
 }
@@ -176,6 +183,19 @@ export class BakedLight {
     const rgb: N = e(n).toVar(), back: N = r ? dot(e(r), vec3(...LUM)) : float(0);
     return vec4(rgb, back);
   }
+  /** ?peoplelamps=1, off until it has been seen in the game: off, people have the spots alone */
+  readonly lampPeople = new URLSearchParams(globalThis.location?.search ?? '').get('peoplelamps') === '1';
+  /** the lamp field on someone out of doors; the field knows no walls, so whoever stands inside a building near the player gets none of it */
+  lampsOnPeople(): N {
+    return Fn(() => {
+      const E: N = vec3(0).toVar();
+      If((lampUniforms.on as N).greaterThan(0.001), () => {
+        const P: N = viewWorld().toVar(), B = BOXES.near, c: N = this.wrap(B, P), shut: N = (texture3D(this.tex, vec3(c.x.add(B.base[0]), TEX.groundNear + 0.5, c.y.add(B.base[2])).div(vec3(TEX.w, TEX.h, TEX.d))) as N).level(0).z;
+        E.assign(lampIrradiance(normalWorld, P).mul(float(1).sub(smoothstep(0.55, 0.9, shut).mul(this.fade('near', P)).mul(this.on))));
+      });
+      return E;
+    })();
+  }
   /** the light node's irradiance (added like the hemisphere light's); given a reflected direction, w is how much of a
    *  reflection map shows (the light arriving from there against the open fill; 1 outside the block) */
   irradiance(r?: N): N {
@@ -218,8 +238,14 @@ export class BakedLight {
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
-    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-2 - A.state.sunElevation) / 9), shops: this.shopGain * A.state.lightsOn };
+    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-2 - A.state.sunElevation) / 9), shops: this.shopGain * A.state.lightsOn, dark: this.powerCuts?.() };
   }
+  /**
+   * Which parts of town are without power now (engine's PowerGrid; main.ts sets it): rectangles with the level they end at, not the flicker's.
+   * What changes goes up in one piece as soon as the worker has it, not over a second of slices.
+   */
+  powerCuts: (() => { rect: [number, number, number, number]; level: number }[]) | null = null;
+  private dark = ''; private snap = false;
   private moved(a: GiLight, b: GiLight) {
     const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
     return Math.max(d(a.sky, b.sky, 1), d(a.sun, b.sun, 0.15), Math.abs(a.lamps - b.lamps) * 0.1, Math.abs((a.skyFade ?? 0) - (b.skyFade ?? 0)) * b.sky[1]) / lv > this.threshold || (b.sun[1] > 1e-3 && Math.abs(a.minutes - b.minutes) > 3);
@@ -256,7 +282,7 @@ export class BakedLight {
     this.sky.value.copy(h.color).multiplyScalar(h.intensity); this.ground.value.copy(h.groundColor).multiplyScalar(h.intensity);
     this.bounce.value.copy(b.color).multiplyScalar(b.intensity); this.bounceDir.value.copy(b.position).normalize();
     this.dim.value = 1 - Math.min(1, Math.max(0, this.sunShade)) * this.sunShare;
-    if (this.pending) this.upload(renderer, this.cut);
+    if (this.pending) this.upload(renderer, this.cut || this.snap);
     const e = camera.matrixWorld.elements, x = e[12], z = e[14]; (this.eye.value as THREE.Vector2).set(x, z);
     const t = performance.now(), dt = this.rigDt || (this.clock ? Math.min(0.5, (t - this.clock) / 1000) : 0); this.clock = t;
     // A jump far from what the boxes hold: the analytic light at once, on the same frame as the cut; then the new place's light, uploaded in one go
@@ -267,9 +293,10 @@ export class BakedLight {
     if (this.busy) return;
     const L = this.now(), P = this.place!, [ax, az] = this.lead.at(this.stats.relightMs / 1000 + TEX.d / this.slices / 60), far = Math.max(Math.abs(ax - (P.near[0] + 128)), Math.abs(az - (P.near[1] + 128))); // where the camera will be, off the boxes' middle
     if (!this.stats.ready) { this.fresh = false; this.going = placeAt(x, z); this.request(L, true); return; }
+    const dark = JSON.stringify(L.dark ?? []), cutNow = dark !== (this.dark || '[]'); this.dark = dark; this.snap = cutNow; // (stays until this mix is up: nothing else is asked for before)
     let start = false; if (this.mix === 1 && this.fresh) { this.fresh = false; this.mix = 0; start = true; }
     if (this.mix < 1) this.mix = this.cut /* nothing to blend from behind a cut */ ? 1 : Math.min(1, this.mix + 1 / STEPS);
-    else if (far <= MOVE && !this.cut && this.last && !this.moved(this.last, L)) return;
+    else if (far <= MOVE && !this.cut && !cutNow && this.last && !this.moved(this.last, L)) return;
     this.going = far > MOVE ? placeAt(ax, az) : P; this.request(L, start);
   }
   /** every street and park lamp (main.ts), for the eye at night */
@@ -295,7 +322,8 @@ export class BakedLight {
       this.evT = 0.2; const e = cam.matrixWorld.elements, p = cam.position, L = this.last;
       // where one stands, and up to 12 m along the view
       const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]);
-      this.evWant = on && L && this.openBits && !this.pending ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * this.sunAhead(e, p))
+      // (while a new mix goes up, which is every few minutes of game time, it holds what it had: going to 0 dipped the exposure for a second each time)
+      if (!on || !this.pending) this.evWant = on && L && this.openBits ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * this.sunAhead(e, p))
         + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
