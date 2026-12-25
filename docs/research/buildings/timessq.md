@@ -16,7 +16,7 @@ Details, links and open questions: `timessq.json`. W 46th to 48th in more depth:
 | 1564 Broadway: Palace Theatre | B | Painted boards up the front, the summer's musical with its star; canopy. Lorelei, January 27 to November 3, 1974 | - |
 | 701 Seventh Avenue, NE corner of W 47th: DeMille Theatre with offices above | A | Two painted boards round the corner, five storeys high: a rock guitarist's record | - |
 | 1514 Broadway: Criterion Theatre | A | Very large white letter board with red letters under a metal frame, name in tube letters on top, canopy lamps in rows | Film of July 1974 |
-| 1530 Broadway: Clothing store | B | Giant open letters of the name and slogan above the roofline in 1972 | Whether the giant letters still stood in 1974; store closed 1977 |
+| 1530 Broadway: Clothing store | A | Name in red neon three times, a clock in its O at the north end, a white script line, an upright red board with the weather in lamps, a band of running lamps, gin bottle and smoker on the roof | Whether half the script was already dark in July |
 | 1515 Broadway: One Astor Plaza | B | Lit letters of a dime store chain, 6.1 m high, on all four sides of the roof until March 1976; new cinema below the tower open since June 1974 | - |
 | 1501 Broadway: Paramount Building | C | not known | Shops and boards on Broadway |
 | 1500 Broadway: Office tower of 1972 on the site of the Hotel Claridge | C | not known | The hotel with the smoke-ring sign was gone by 1974 (torn down 1970 or 1972) |
