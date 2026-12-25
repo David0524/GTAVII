@@ -253,14 +253,24 @@
   "footprint": null,
   "use": "Hotel; closed 7 December 1974",
   "front": {
-   "all": "Big hotel tower: rusticated terracotta ground floor, gold-tan Roman brick above."
+   "whole": "Very large hotel block: gold-tan Roman brick by the written source (brown in the shaded 1980s photo), dense rows of small single windows on all sides, stepped back at the top with taller center parts and pale trim.",
+   "base": "Rusticated terracotta ground floor by the written source; in the photo a pale base with a row of big round-arched windows two floors high, shops below, a pale ledge above."
   },
   "sides": null,
   "shops1974": [
    "1974: Royal Manhattan Hotel, open until December (Wikipedia)"
   ],
   "changes": "Later the Milford Plaza, today Row NYC.",
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01016/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1016 lot 1",
+    "date": "1983-88",
+    "shows": "The whole tower from Eighth Avenue and W 44th",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
   "records": [
    {
     "what": "Wikipedia, Row NYC Hotel (Lincoln, Royal Manhattan)",
@@ -268,14 +278,15 @@
     "page": null
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
    "No photo used; the city tax year 1961 is wrong for the building"
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has buildings of about 89 m (4808) and 84 m (4809) here, without fronts of their own: the height fits 27 stories. Check the tan brick.",
   "grade": null,
-  "visibility": null
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {

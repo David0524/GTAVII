@@ -228,9 +228,9 @@
   "openQuestions": [
    "1980s or present-day photo: the 1980s series has none for this lot"
   ],
-  "verdict": "ok",
-  "verdictWhy": "Height and flat top agree with the 1936 photo. Check the wall color.",
-  "grade": 3,
+  "verdict": "wrong front",
+  "verdictWhy": "Small faults: stone base with large windows and the richer top are missing (picture of the running game, 2026-12-25, see IN_GAME.md)",
+  "grade": 2,
   "visibility": null,
   "builtOrAltered1974to1985": {
    "altered": "1983"

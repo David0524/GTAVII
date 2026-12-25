@@ -1574,9 +1574,9 @@
   ],
   "confidence": "C",
   "openQuestions": [],
-  "verdict": "not compared",
-  "verdictWhy": "Stories and bays cannot be counted in the photo.",
-  "grade": null,
+  "verdict": "wrong front",
+  "verdictWhy": "Small faults: base without its tall light stone piers and cornice, windows in pairs where the photo shows threes, no setbacks at the top (picture of the running game, 2026-12-25, see IN_GAME.md)",
+  "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
   "builtOrAltered1974to1985": {

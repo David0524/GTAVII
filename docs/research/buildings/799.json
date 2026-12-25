@@ -350,7 +350,7 @@
   "gameId": 1917,
   "address": "137-153 West 23rd Street",
   "name": null,
-  "built": 1973,
+  "built": "opened 1980 (Selis Manor, a home for blind residents; the city record says 1973, wrong)",
   "demolished": null,
   "heightM": 34.4,
   "heightSource": "city footprint data",
@@ -374,14 +374,13 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "confidence": "C",
+  "confidence": "D",
   "openQuestions": [
-   "Years disagree: tax record 1973, footprint 1980. If 1980, something else stood here in 1974 (or a building site)",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "What stood here in summer 1974: old houses, a cleared lot or a building site"
   ],
-  "verdict": "wrong front",
-  "verdictWhy": "The game has seven storeys in this height; the photograph shows about eleven.",
-  "grade": 2,
+  "verdict": "wrong building",
+  "verdictWhy": "The map has the building that opened in 1980 (Selis Manor). It does not belong in summer 1974. What stood here then was not found.",
+  "grade": 1,
   "visibility": 0.137,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },

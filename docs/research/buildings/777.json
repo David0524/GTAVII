@@ -6,19 +6,19 @@
   },
   "gameId": 3054,
   "address": "340 Eighth Avenue (Fashion Institute of Technology)",
-  "name": "Fashion Institute of Technology",
-  "built": "1971 (city tax record, not checked)",
+  "name": "David Dubinsky Student Center (from 1977)",
+  "built": "1977 (the city tax record says 1971 or 1974, wrong)",
   "demolished": null,
   "heightM": null,
-  "storeys": "about 9 (tax record says 10; not all floors have windows)",
+  "storeys": "building site, state not known",
   "footprint": null,
   "use": "College building",
   "front": {
-   "all": "Precast concrete panels in gray-buff, few narrow windows, a tall recessed slot, flat top."
+   "all": "Summer 1974: very likely a large building site, with a fence along the avenue. How far the work had come is not known: excavation, steel or concrete frame."
   },
   "sides": null,
   "shops1974": [],
-  "changes": "",
+  "changes": "The finished building of 1977, as in the 1980s photo: Precast concrete panels in gray-buff, few narrow windows, a tall recessed slot, flat top.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00777/0001.jpg",
@@ -29,14 +29,21 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
-  "confidence": "C",
-  "openQuestions": [
-   "Exact story count"
+  "records": [
+   {
+    "source": "NYC Urbanism, Fashion Institute of Technology (2017)",
+    "link": "https://www.nycurbanism.com/brutalnyc/2017/1/22/fashion-institute-of-technology",
+    "says": "The two buildings on Seventh Avenue and the student center were completed in 1977; they were under construction while the dormitory at 230 West 27th Street opened in 1974"
+   }
   ],
-  "verdict": "not compared",
-  "verdictWhy": "The map has a building of 42.3 m here, without a front of its own yet. Height is plausible.",
-  "grade": null,
+  "confidence": "D",
+  "openQuestions": [
+   "State of the site in summer 1974: a dated newspaper picture or school paper would settle it",
+   "What was cleared for it, and when"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a finished building here. The school buildings on this ground were completed in 1977 and were under construction around 1974; what stood here before was not found.",
+  "grade": 1,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
@@ -48,7 +55,7 @@
   "gameId": 1200,
   "address": "207-243 West 27th Street (Fashion Institute of Technology)",
   "name": "Fashion Institute of Technology",
-  "built": "1971 (city tax record, not checked)",
+  "built": "before 1967 (NYC Urbanism names it as standing when the enlargement was planned; the tax record's 1971 is wrong)",
   "demolished": null,
   "heightM": null,
   "storeys": "10 (city tax record; not countable in the photo)",
@@ -88,20 +95,19 @@
   },
   "gameId": 3868,
   "address": "300 Seventh Avenue (Fashion Institute of Technology)",
-  "name": "Fashion Institute of Technology",
-  "built": "1971 (city tax record, not checked)",
+  "name": "Shirley Goodman Resource Center (from 1977)",
+  "built": "1977 (the city tax record says 1971 or 1974, wrong)",
   "demolished": null,
   "heightM": null,
-  "storeys": "6 (city tax record; not countable in the photo)",
+  "storeys": "building site, state not known",
   "footprint": null,
   "use": "College building",
   "front": {
-   "seventhAvenue": "White precast concrete. A heavy upper block with a few slit windows overhangs a glazed lower floor and piers; the school's name in letters on a white band.",
-   "west27th": "Same white concrete."
+   "all": "Summer 1974: very likely a large building site, with a fence along the avenue. How far the work had come is not known: excavation, steel or concrete frame."
   },
   "sides": null,
   "shops1974": [],
-  "changes": "",
+  "changes": "The finished building of 1977, as in the 1980s photo: White precast concrete. A heavy upper block with a few slit windows overhangs a glazed lower floor and piers; the school's name in letters on a white band. Same white concrete.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00777/0037.jpg",
@@ -112,12 +118,21 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
-  "confidence": "C",
-  "openQuestions": [],
-  "verdict": "wrong front",
-  "verdictWhy": "Game fronts tl3868 draw painted brick with 20 or more single windows per side and a cornice. The photo shows nearly blank white concrete, slit windows, an overhang and no cornice.",
-  "grade": 2,
+  "records": [
+   {
+    "source": "NYC Urbanism, Fashion Institute of Technology (2017)",
+    "link": "https://www.nycurbanism.com/brutalnyc/2017/1/22/fashion-institute-of-technology",
+    "says": "The two buildings on Seventh Avenue and the student center were completed in 1977; they were under construction while the dormitory at 230 West 27th Street opened in 1974"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "State of the site in summer 1974: a dated newspaper picture or school paper would settle it",
+   "What was cleared for it, and when"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a finished building here. The school buildings on this ground were completed in 1977 and were under construction around 1974; what stood here before was not found.",
+  "grade": 1,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  }

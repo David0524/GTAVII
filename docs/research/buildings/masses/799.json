@@ -47,6 +47,104 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920173,
+   "new": true,
+   "replaces": [
+    1917
+   ],
+   "lot": "799/21",
+   "name": null,
+   "address": "137-153 West 23rd Street",
+   "built": "opened 1980 (Selis Manor, a home for blind residents; the city record says 1973, wrong)",
+   "storeys": 11,
+   "confidence": "D",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 34.4,
+     "ring": [
+      [
+       -443.1,
+       -64.5
+      ],
+      [
+       -443,
+       -46.6
+      ],
+      [
+       -473.5,
+       -46.5
+      ],
+      [
+       -473.5,
+       -44.4
+      ],
+      [
+       -473.5,
+       -41.2
+      ],
+      [
+       -474.4,
+       -41.2
+      ],
+      [
+       -481,
+       -41.2
+      ],
+      [
+       -481.1,
+       -44.5
+      ],
+      [
+       -481.1,
+       -46.5
+      ],
+      [
+       -508.6,
+       -46.5
+      ],
+      [
+       -508.6,
+       -50.9
+      ],
+      [
+       -508.7,
+       -73.6
+      ],
+      [
+       -508.7,
+       -75.5
+      ],
+      [
+       -508.7,
+       -76.8
+      ],
+      [
+       -481.5,
+       -76.8
+      ],
+      [
+       -474.6,
+       -76.8
+      ],
+      [
+       -474.5,
+       -64.4
+      ],
+      [
+       -443.1,
+       -64.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [

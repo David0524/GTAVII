@@ -1021,8 +1021,8 @@
   "openQuestions": [
    "Exact number and width of the black slots on the Broadway side"
   ],
-  "verdict": "not compared",
-  "verdictWhy": "The map has the building in several parts of 42 to 45 m, which fits. The front must be the marble strips of 1967: no windows above the street floor.",
+  "verdict": "ok",
+  "verdictWhy": "Closed pale front with black slots, right (picture of the running game, 2026-12-25, see IN_GAME.md)",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": null

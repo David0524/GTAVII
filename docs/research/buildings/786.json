@@ -180,9 +180,9 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [],
-  "verdict": "not compared",
-  "verdictWhy": "The photo is too dark to compare colors or count floors. The game draws up to 25 painted floors against the city's 24.",
-  "grade": null,
+  "verdict": "wrong front",
+  "verdictWhy": "Small fault: one more pale stone floor in the base; the rest agrees with the dark photo (picture of the running game, 2026-12-25, see IN_GAME.md)",
+  "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },

@@ -1,0 +1,15 @@
+{
+ "note": "Block 777: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/777.json",
+ "buildings": [],
+ "open": [
+  {
+   "address": "340 Eighth Avenue (Fashion Institute of Technology)",
+   "why": "very likely a building site in summer 1974: no building to outline, leave the old one until it is decided how to show the site"
+  },
+  {
+   "address": "300 Seventh Avenue (Fashion Institute of Technology)",
+   "why": "very likely a building site in summer 1974: no building to outline, leave the old one until it is decided how to show the site"
+  }
+ ]
+}

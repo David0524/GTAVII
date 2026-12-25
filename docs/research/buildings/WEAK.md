@@ -130,7 +130,7 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 753 | 342-350 Ninth Avenue, corner of W 30th |  | 1982 | C | should not exist |
 | 754 | 357 West 30th Street |  | 1978 | C | not compared |
 | 754 | 347 West 30th Street |  | 1985 | C | not compared |
-| 757 | 461 Eighth Avenue, W 33rd to W 34th |  | 1983 | C | ok |
+| 757 | 461 Eighth Avenue, W 33rd to W 34th |  | 1983 | C | wrong front |
 | 759 | 348 West 36th Street |  | 1984 | C | wrong front |
 | 759 | 356-360 West 36th Street |  | 1982 | C | wrong front |
 | 760 | 361 West 36th Street |  | 1982 | C | wrong front |
@@ -177,7 +177,7 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 776 | 322-326 Eighth Avenue, corner of W 26th Street |  | 1985 | C | not compared |
 | 776 | 251 West 26th Street |  | 1978 | C | not compared |
 | 776 | 229 West 26th Street |  | 1974 | C | not compared |
-| 776 | 282 Seventh Avenue (Fashion Institute of Technology), W 26th to 27th Streets | 1974 |  | C | not compared |
+| 776 | 282 Seventh Avenue (Fashion Institute of Technology), W 26th to 27th Streets | 1974 |  | D | wrong building |
 | 776 | 210 West 27th Street (Fashion Institute of Technology) | 1974 |  | D | not compared |
 | 776 | 230-232 West 27th Street (Fashion Institute of Technology) | 1974 |  | C | not compared |
 | 776 | 231 West 26th Street | 1981 |  | E | not compared |
@@ -214,7 +214,7 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 804 | 154 West 29th Street |  | 1985 | C | wrong front |
 | 804 | 156 West 29th Street |  | 1985 | C | wrong front |
 | 804 | 158-160 West 29th Street |  | 1981 | C | not compared |
-| 804 | 319 Seventh Avenue (319-333), W 28th to W 29th |  | 1980 | C | not compared |
+| 804 | 319 Seventh Avenue (319-333), W 28th to W 29th |  | 1980 | C | wrong front |
 | 805 | 112 West 30th Street |  | 1975 | C | not compared |
 | 811 | 140 West 36th Street |  | 1985 | C | not compared |
 | 811 | 150 West 36th Street |  | 1985 | C | wrong front |

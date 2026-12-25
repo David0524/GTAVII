@@ -163,9 +163,9 @@
    "Stone or terra-cotta",
    "When the second-floor windows were blanked"
   ],
-  "verdict": "not compared",
-  "verdictWhy": "One block of 57.2 m in the map, which fits the outline; the height includes structures on the roof. Compare the front with the photographs. The light castles, the star and the green neon words of 1974 are Christmas decoration, not for summer.",
-  "grade": null,
+  "verdict": "wrong front",
+  "verdictWhy": "The game wall is brown-tan brick; real one pale block of light stone or terra-cotta. Tall lower bays with piers and a dark cornice are missing (picture of the running game, 2026-12-25, see IN_GAME.md)",
+  "grade": 2,
   "visibility": null,
   "mayHaveChanged": null
  }

@@ -96,7 +96,7 @@
    "The landmark form of 1977 says the newer building is red brick from the 5th to the 13th floor. The color photos show that this is not so on Seventh Avenue; it fits the part of 1924 on W 34th."
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws gray stone for two floors, then red brick with separate windows in threes on every floor. The 1977 color photo shows gray stone piers from the street to the top with dark strips between them, and a base one floor taller.",
+  "verdictWhy": "The game draws red brick with ordinary windows; real pale gray stone with giant piers (picture of the running game, 2026-12-25, see IN_GAME.md)",
   "today": {
    "wall": "cream limestone from the street to the top",
    "trim": "dark green metal frames and panels in the window strips",
@@ -210,8 +210,8 @@
   "openQuestions": [
    "Exact time of the cleaning"
   ],
-  "verdict": "not compared",
-  "verdictWhy": "The map's own height list for the engine (herald_massing.json) already gives this part 46.4 m. Compare the front with the photographs.",
+  "verdict": "ok",
+  "verdictWhy": "Bay windows, red brick, stone base, right (picture of the running game, 2026-12-25, see IN_GAME.md)",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": null

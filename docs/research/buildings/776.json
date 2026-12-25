@@ -459,19 +459,19 @@
   },
   "gameId": 896,
   "address": "282 Seventh Avenue (Fashion Institute of Technology), W 26th to 27th Streets",
-  "name": "Fashion Institute of Technology",
-  "built": "1974 (city tax record, not checked)",
+  "name": "Fred P. Pomerantz Art and Design Center (from 1977)",
+  "built": "1977 (the city tax record says 1971 or 1974, wrong)",
   "demolished": null,
   "heightM": 23.5,
-  "storeys": "6 (city tax record; not countable in the photo)",
+  "storeys": "building site, state not known",
   "footprint": null,
   "use": "College building",
   "front": {
-   "all": "Low wide concrete block: upper floors cantilevered with narrow slit windows, recessed glazed lower floors on round and square piers, 'Fashion Institute' lettering over the entrance."
+   "all": "Summer 1974: very likely a large building site, with a fence along the avenue. How far the work had come is not known: excavation, steel or concrete frame."
   },
   "sides": null,
   "shops1974": [],
-  "changes": "",
+  "changes": "The finished building of 1977, as in the 1980s photo: Low wide concrete block: upper floors cantilevered with narrow slit windows, recessed glazed lower floors on round and square piers, 'Fashion Institute' lettering over the entrance.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00776/0033.jpg",
@@ -482,14 +482,21 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
-  "confidence": "C",
-  "openQuestions": [
-   "Whether it was finished in summer 1974: the city record gives 1974 and no exact opening date was found"
+  "records": [
+   {
+    "source": "NYC Urbanism, Fashion Institute of Technology (2017)",
+    "link": "https://www.nycurbanism.com/brutalnyc/2017/1/22/fashion-institute-of-technology",
+    "says": "The two buildings on Seventh Avenue and the student center were completed in 1977; they were under construction while the dormitory at 230 West 27th Street opened in 1974"
+   }
   ],
-  "verdict": "not compared",
-  "verdictWhy": "The map has a building of 23.5 m here, without a front of its own yet. The 1980s photo shows a low concrete college block of this size.",
-  "grade": null,
+  "confidence": "D",
+  "openQuestions": [
+   "State of the site in summer 1974: a dated newspaper picture or school paper would settle it",
+   "What was cleared for it, and when"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a finished building here. The school buildings on this ground were completed in 1977 and were under construction around 1974; what stood here before was not found.",
+  "grade": 1,
   "visibility": null,
   "heightSource": "city footprint record",
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
@@ -519,7 +526,8 @@
   "records": [],
   "confidence": "D",
   "openQuestions": [
-   "Whether it was finished in summer 1974: the city record gives 1974 and no exact opening date was found"
+   "Whether it was finished in summer 1974: the city record gives 1974 and no exact opening date was found",
+   "Belongs to the building finished in 1977: probably a building site in summer 1974"
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 57.9 m here, without a front of its own yet. No photo of this part was identified.",
@@ -577,8 +585,8 @@
   },
   "gameId": 1681,
   "address": "230-232 West 27th Street (Fashion Institute of Technology)",
-  "name": null,
-  "built": null,
+  "name": "Co-Ed Hall, dormitory",
+  "built": "1974 (NYC Urbanism: opened that year)",
   "demolished": null,
   "heightM": 40.8,
   "storeys": 15,
@@ -600,10 +608,17 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "source": "NYC Urbanism, Fashion Institute of Technology (2017)",
+    "link": "https://www.nycurbanism.com/brutalnyc/2017/1/22/fashion-institute-of-technology",
+    "says": "The two buildings on Seventh Avenue and the student center were completed in 1977; they were under construction while the dormitory at 230 West 27th Street opened in 1974"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [
-   "Whether it was finished in summer 1974: the city record gives 1974 and no exact opening date was found"
+   "Whether it was finished in summer 1974: the city record gives 1974 and no exact opening date was found",
+   "Month of the opening in 1974"
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 40.8 m here, without a front of its own yet. The 1980s photo shows a tall block of about 15 stories, which fits.",

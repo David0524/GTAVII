@@ -1277,22 +1277,31 @@
   "footprint": null,
   "use": "Offices or lofts",
   "front": {
-   "west43rd": "Not seen in a photo."
+   "west43rd": "Loft block of pale tan brick with wide steel windows in even groups between plain piers, no cornice to speak of, flat top; a two-story base with large openings; dark bare side wall toward the west."
   },
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 22",
+    "date": "1983-88",
+    "shows": "Front at an angle, bare side wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
   "records": [],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "Front; the number of stories comes from the city tax record and is not counted"
+   "Stories: the photo is too steep to count; 14 is the city tax record"
   ],
   "verdict": "not compared",
-  "verdictWhy": "The map has a stepped building of 59.0 and 63.6 m here. No photo found under the lot numbers tried.",
+  "verdictWhy": "The map has a stepped building of 59.0 and 63.6 m here. The height fits 14 loft floors; the photo shows a flat top toward the street.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": null
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
