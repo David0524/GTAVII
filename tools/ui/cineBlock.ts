@@ -230,7 +230,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const letGo = { props: [{ t: 0, prop: 'hose_nozzle', attach: 'hand_r' }] /* kinked, still in her hand */, ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0.3 }, { t: 0, chain: 'hand_l', at: null, blend: 0.3 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0.3 }] };
     // Moretti & Sons sells from the sidewalk: palms and ferns along the house wall either side of the door, more at the curb, buckets of gladiolus, the hose out of the door and the stone wet where she works
     const P = (kind: string, x: number, z: number, state: string, heading = 0) => ({ kind, at: { x, y: r2(g), z }, state, heading });
-    const palms = [[-466.7, -422.05, 2.0], [-465.8, -422.0, 2.3], [-465.05, -422.1, 1.7], [-462.6, -422.05, 1.9], [-461.8, -422.0, 2.4], [-460.9, -422.1, 2.0], [-460.0, -422.0, 2.3], [-459.2, -422.05, 1.8], /* the curb */ [-467.6, -424.15, 1.9], [-466.7, -424.2, 2.2], [-458.9, -424.15, 2.1], [-458.0, -424.2, 1.8]].map(([x, z, h]) => P('prop:palm', x, z, String(h), r2(x * 1.7)));
+    const palms = [[-466.7, -422.05, 2.0], [-465.8, -422.0, 2.3], [-465.05, -422.1, 1.7], [-462.6, -422.05, 1.9], [-461.8, -422.0, 2.4], [-460.9, -422.1, 2.0], [-460.0, -422.0, 2.3], [-459.2, -422.05, 1.8], /* the curb */ [-458.9, -424.15, 2.1], [-458.0, -424.2, 1.8]].map(([x, z, h]) => P('prop:palm', x, z, `${h},0.5`, r2(x * 1.7))); // tied up for the street: loose they reach across it
     const buckets = [[-465.45, -422.55, '#b8324a'], [-465.0, -422.6, '#e8dcc8'], [-462.75, -422.55, '#d98a3a'], [-462.3, -422.6, '#c8506a'], [-461.85, -422.5, '#e8dcc8'], [-460.4, -422.55, '#7a3a78'], [-459.7, -424.2, '#b8324a'], [-466.0, -424.2, '#e0b83a']].map(([x, z, c]) => P('prop:flower_bucket', x as number, z as number, c as string, (x as number) * 2));
     const market = [...palms, ...buckets, P('prop:hose', -463.75, -422.75, '', 0), P('fx:wet', -463.4, -423.1, '3.6'), P('fx:wet', -470.2, -424.9, '2.0') /* the water pooling under the rim */];
     return {
@@ -239,8 +239,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       cast: { anna: { cast: 'char.anna_moretti', height: 1.66, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // opens on a cut (the act card): from past the truck, the palms walling the sidewalk; Teddy walks in from Sixth
-        s1: { camera: { keys: [{ t: 0, pos: [-468.3, r2(g + 1.95), -423.7], look: [-459.5, r2(g + 1.15), -423.0], lensMm: 28, focusM: 12, fStop: 4 },
-          { t: 6, pos: [-467.5, r2(g + 1.72), -423.65], look: [-460.4, r2(g + 1.2), -423.1], lensMm: 28, focusM: 5, fStop: 4, ease: 'linear' }] },
+        s1: { camera: { keys: [{ t: 0, pos: [-468.3, r2(g + 2.0), -424.2], look: [-459.5, r2(g + 1.15), -423.0], lensMm: 28, focusM: 12, fStop: 4 },
+          { t: 6, pos: [-467.5, r2(g + 1.75), -424.15], look: [-460.4, r2(g + 1.2), -423.1], lensMm: 28, focusM: 5, fStop: 4, ease: 'linear' }] },
           actors: { anna: A(hosing), teddy: { keys: [{ t: 0, x: -453.6, z: -423.3, heading: r2(facing([-453.6, -423.3], teddy.at)) }, { t: 5.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, anna.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 5.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
           cards: [{ t: 0.4, text: 'Monday, July 8, 1974 · W 28th St', style: 'lower', seconds: 3.4 }] },
         // Moretti hosing, sleeves rolled, not looking up

@@ -288,7 +288,7 @@ function contact(): THREE.Object3D {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 6.3), new THREE.MeshBasicMaterial({ map: tex, color: 0x000000, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.position.y = 0.015; m.userData.fx = true;
   const g = new THREE.Group(); g.add(m); return g;
 }
-/** A nursery palm in a clay pot (M10's sidewalk): twelve arching fronds of narrow leaflets, one mesh; state = its height in meters. */
+/** A nursery palm in a clay pot (M10's sidewalk): twelve arching fronds of narrow leaflets, one mesh; state = its height in meters, and after a comma how wide it spreads (1 = a room's worth; tied up for the street 0.5). */
 let frond: THREE.BufferGeometry | null = null;
 function palmCrown(): THREE.BufferGeometry {
   if (frond) return frond; const P: number[] = [], C: number[] = [], I: number[] = []; let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -305,9 +305,9 @@ function palmCrown(): THREE.BufferGeometry {
   frond = new THREE.BufferGeometry(); frond.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); frond.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); frond.setIndex(I); frond.computeVertexNormals(); return frond;
 }
 function palm(state?: string): THREE.Object3D {
-  const g = new THREE.Group(), h = Number(state) || 1.7, clay = new THREE.MeshStandardMaterial({ color: 0x8a4a30, roughness: 0.9 }), pot = 0.2 + h * 0.07;
+  const g = new THREE.Group(), [h, wide] = [parseFloat(state ?? '') || 1.7, Number(state?.split(',')[1]) || 1], clay = new THREE.MeshStandardMaterial({ color: 0x8a4a30, roughness: 0.9 }), pot = 0.2 + h * 0.07;
   const lathe = new THREE.LatheGeometry([[0.001, 0.01], [0.13, 0], [0.18, pot - 0.06], [0.2, pot - 0.06], [0.205, pot], [0.18, pot], [0.17, pot - 0.03], [0.001, pot - 0.03]].map(([x, y]) => new THREE.Vector2(x, y)), 20); g.add(new THREE.Mesh(lathe, clay));
-  const crown = new THREE.Mesh(palmCrown(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, side: THREE.DoubleSide })); crown.position.y = pot - 0.03; crown.scale.setScalar(h - pot); crown.rotation.y = h * 37; g.add(crown); return g;
+  const crown = new THREE.Mesh(palmCrown(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, side: THREE.DoubleSide })); crown.position.y = pot - 0.03; crown.scale.set((h - pot) * wide, h - pot, (h - pot) * wide); crown.rotation.y = h * 37; g.add(crown); return g;
 }
 /** A galvanized bucket of gladiolus stems, buds up the stalk; state = the flower's color. */
 function flowerBucket(state?: string): THREE.Object3D {
