@@ -62,7 +62,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [770](770.md) | Seventh to Eighth Avenue, W 20th to W 21st: whole block | 52 | 0 | 1 | 50 | 0 | 1 | 3 | 0 |
 | [771](771.md) | Seventh to Eighth Avenue, W 21st to W 22nd: whole block | 46 | 0 | 0 | 45 | 1 | 0 | 1 | 0 |
 | [772](772.md) | Seventh to Eighth Avenue, W 22nd to W 23rd: whole block | 43 | 0 | 19 | 24 | 0 | 0 | 15 | 0 |
-| [773](773.md) | Seventh to Eighth Avenue, W 23rd to W 24th: whole block | 27 | 0 | 1 | 22 | 3 | 1 | 14 | 0 |
+| [773](773.md) | Seventh to Eighth Avenue, W 23rd to W 24th: whole block | 26 | 0 | 1 | 22 | 2 | 1 | 13 | 0 |
 | [774](774.md) | Seventh to Eighth Avenue, W 24th to W 25th: whole block | 26 | 0 | 6 | 18 | 1 | 1 | 2 | 0 |
 | [775](775.md) | Seventh to Eighth Avenue, W 25th to W 26th: whole block | 21 | 0 | 0 | 20 | 1 | 0 | 11 | 0 |
 | [776](776.md) | Seventh to Eighth Avenue, W 26th to W 27th: whole block | 22 | 0 | 0 | 20 | 1 | 1 | 1 | 0 |
@@ -100,7 +100,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [815](815.md) | Sixth to Seventh Avenue, W 39th to W 40th: whole block | 9 | 1 | 3 | 4 | 0 | 1 | 7 | 0 |
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
-| **All** | | **2131** | 46 | 264 | 1718 | 69 | 34 | 721 | 0 |
+| **All** | | **2130** | 46 | 264 | 1718 | 68 | 34 | 720 | 0 |
 
 ## Checked by the lead
 
@@ -109,6 +109,8 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 Every photograph the 1980s archive lists for these blocks under old lot numbers was compared with the records on 2026-12-25; 34 records were added from that.
 
 Blocks 822 and 823 are in the files of building research 1.
+
+[TOP.md](TOP.md) lists for each owner the twenty most seen buildings that are still wrong.
 
 [WEAK.md](WEAK.md) lists the records that rest on a later photo although the city record gives a building or alteration year from 1974 to 1985.
 

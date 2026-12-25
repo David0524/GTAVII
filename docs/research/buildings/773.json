@@ -355,45 +355,6 @@
  },
  {
   "lot": {
-   "1974": "1-773-33 (approx.)",
-   "today": "1-773-7502"
-  },
-  "gameId": 270,
-  "address": "213-215 West 23rd Street",
-  "name": "McBurney YMCA",
-  "built": 1904,
-  "demolished": null,
-  "heightM": 45.7,
-  "heightSource": "city footprint data",
-  "storeys": 10,
-  "footprint": null,
-  "use": "YMCA",
-  "front": {
-   "material": "Brick, terra cotta and limestone (a property listing; not checked)",
-   "layout": "not known"
-  },
-  "sides": "West of the library",
-  "shops1974": [],
-  "changes": "",
-  "photos": [],
-  "records": [
-   {
-    "what": "Insurance map of 1999 in LP-2060, page 14: Young Men's Christian Association",
-    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2060.pdf"
-   }
-  ],
-  "confidence": "D",
-  "openQuestions": [
-   "A photograph of the front; Columbia's digital library lists one (dlc.library.columbia.edu, cul:41ns1rn8vh)",
-   "Lot number in 1974"
-  ],
-  "verdict": "wrong front",
-  "verdictWhy": "Height and storeys as surveyed; the front itself is a guess until a picture is found.",
-  "grade": 2,
-  "visibility": null
- },
- {
-  "lot": {
    "1974": "1-773-40",
    "today": "1-773-40"
   },
