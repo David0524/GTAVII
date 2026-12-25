@@ -1146,6 +1146,7 @@ export class Simulation {
     S.cut = c && (c.marks?.length || c.lens?.length) ? { marks: (c.marks ?? []).map((m) => ({ ...m })), lens: (c.lens ?? []).map((l) => ({ ...l })) } : null;
     this.applyObstacles();
     if (S.cut) for (const p of S.peds) if (p.alive && !p.castId && !p.goal && !p.cop2 && !p.regular && !p.vendor && p.state !== 'dead' && p.state !== 'external' && inCut(S, p.x, p.z, 0.3)) despawnPed(S, p);
+    if (S.cut) this.vendors?.clearLine((x, z) => inCut(S, x, z, 0.3));
   }
   /** Within a shot (dolly, crane): move the cutscene's lens corridor without removing anyone; walkers already inside
    *  walk on out, the others keep turning short of it. No-op when no cutscene is set. */

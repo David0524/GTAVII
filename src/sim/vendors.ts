@@ -20,7 +20,7 @@ import { sampleAt, hyp, projectOnPoly } from './geom';
 import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
 import { SPOT_FURNITURE } from './state';
-import { despawnPed, spawnPedNear } from './peds';
+import { despawnPed, inCut, spawnPedNear } from './peds';
 
 /** vendors that are always at one place (oversight's Madison Square slice): nearest spot of that kind within r m */
 const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind }[] = [
@@ -407,6 +407,15 @@ export class Vendors {
     if (v.state === 'arriving' || v.state === 'leaving') { const f = 1.2; v.cx = p.x - Math.sin(p.yaw) * f; v.cz = p.z - Math.cos(p.yaw) * f; v.cyaw = p.yaw; }
   }
 
+  /** A film needs this ground: whoever waits in line on it is gone (the vendor and his cart stay). */
+  clearLine(on: (x: number, z: number) => boolean) {
+    for (const v of this.list.values()) {
+      for (const q of v.queue) if (q.alive && on(q.x, q.z)) { q.vendor = undefined; despawnPed(this.S, q); }
+      if (v.serving && !v.serving.alive) { v.serving = null; if (v.state === 'serving') v.state = 'open'; }
+      const n = v.queue.length; v.queue = v.queue.filter((q) => q.alive); if (v.queue.length !== n) this.placeQueue(v);
+    }
+  }
+
   private sell(v: Vendor) {
     const S = this.S, q = v.serving!;
     const good = v.def.goods.length ? v.def.goods[S.rng.int(v.def.goods.length)] : '';
@@ -464,7 +473,7 @@ export class Vendors {
         if (!q || !q.alive || q.vendor || q.goal || q.cop2 || q.state !== 'walk' || (q.buyCd ?? 0) > S.t || q.onRoad || q.edge !== v.edge) return; // same stretch of sidewalk (no cutting corners)
         if (!['walker', 'commuter', 'loiterer', 'worker'].includes(q.arch.behaviour)) return;
         if (!S.rng.chance(v.def.pull * rush * dt * 2)) return;
-        if (!this.straightTo(q, this.queueSlot(v, v.queue.length))) return;
+        const at = this.queueSlot(v, v.queue.length); if (!this.straightTo(q, at) || inCut(S, at[0], at[1], 0.3)) return; // (nobody lines up in a film's picture)
         q.buyCd = S.t + 300; q.vendor = v.id;
         v.queue.push(q);
         const [x, z] = this.queueSlot(v, v.queue.length - 1);
