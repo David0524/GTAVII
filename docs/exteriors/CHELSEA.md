@@ -40,8 +40,14 @@ Assumed, not seen: which wall of an arm carries the balconies, the narrow window
 286 Last & Tongue, 288 La Perla, 290 Botánica San Lázaro, 292 Bottom Shelf Liquors (neon), 294 Bodega La Esquina, 300 DRUGS, 302 Two Slice Sal's, 304 Second Key Locksmith. No name of 1974 is known for these houses.
 Bays for interiors: `chelsea_bays.json` (tools/exteriors/chelsea/bays.ts).
 
-## Waiting for engine 9.4.6 (`pending.ts`, MASSES_IN)
-335 Eighth, 201-209 Seventh, 280-284, 306 and 320 Eighth, 112-118 W 25th. All pass the gap test; none seen in the game yet. 137-153 W 23rd (1917) opened in 1980: no front, the building should go.
+## Sixth Avenue at W 23rd (12-25)
+`sixth.ts`: 1924, 3766, 2041, 3045, 1977, 1039, 1722. The McCreery corner (3862, east side, W 22nd to W 23rd): research 1 has two outlines in masses/824.json; that it still stood in summer 1974 is likely, not proven; no picture is clear enough, so it will be plain and marked as guessed.
+
+## Switches
+- `pending.ts` MASSES_IN: on (engine 9.4.6 is in): 335 Eighth, 201-209 Seventh, 280-284, 306, 320 Eighth, 112-118 W 25th.
+- `pennlow.ts` CINEMA_IN: off until engine's third batch (3171's outline without its canopy).
+- `ninth.ts` NINTH_IN: off until 5617 is 22 m (engine 9.4.7): the Penny Lantern Diner. Its menu's place: DINER_MENU.
+- To do with the third batch: 1629 (yellow brick) with its low front 6379, 920174 and 920175 (St. Columba's church and school).
 
 ## Already seen in the 1980s photographs (not evidence for 1974 by itself)
 - 142-146 W 23rd (798/66): a parking lot between bare walls; the game has a two-storey stand-in.
