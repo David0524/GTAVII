@@ -1,21 +1,3 @@
-From 11ca31ccc6ca80f559b99b36dd06c5f74abc959b Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 09:10:20 +0000
-Subject: [PATCH] M23: the fight on Penn's platform begins (it named another
- station's room); the clerk is shown through his window; no cars offered
- through the ground
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
----
- content/missions/shoebox.json   | 3 +--
- narrative/tools/step_places.py  | 2 +-
- src/engine/Driving.ts           | 8 ++++----
- src/main.ts                     | 7 ++++++-
- tools/gameplay/missionFights.ts | 9 ++++++---
- tools/gameplay/roomCheck.ts     | 7 +++++--
- 6 files changed, 23 insertions(+), 13 deletions(-)
-
 diff --git a/content/missions/shoebox.json b/content/missions/shoebox.json
 index c9b576b1f..ebd102889 100644
 --- a/content/missions/shoebox.json
@@ -44,16 +26,25 @@ index 096762de8..1afb9ddf7 100644
  
  def own(o):
 diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
-index c10a567ad..863ec0e3d 100644
+index c10a567ad..9760f4632 100644
 --- a/src/engine/Driving.ts
 +++ b/src/engine/Driving.ts
+@@ -27,7 +27,7 @@ import type { MissionCar } from '../mission/MissionRuntime';
+ export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + Math.round(z * 10);
+ 
+ type Quality = 'low' | 'medium' | 'high' | 'ultra';
+-export interface ParkedRef { id: number; vclass: string; variant: number; x: number; z: number; yaw: number }
++export interface ParkedRef { id: number; vclass: string; variant: number; x: number; y?: number; z: number; yaw: number }
+ interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string }
+ 
+ export interface DrivingDeps {
 @@ -127,15 +127,15 @@ export class Driving {
    }
    /** Takeable cars within `r` (edge distance), nearest first, at most `n` (vehicles request 24). */
    private candidates(r: number, n: number): Cand[] {
 -    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [];
 -    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r) out.push({ c: { kind: 'own', o }, d: dd }); }
-+    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [], here = (y: number | undefined) => y === undefined || Math.abs(y - p.y) < 2.5; // (down on Penn's platform the cars of Eighth Avenue were offered, through nine metres of ground: M23)
++    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [], here = (y: number | undefined) => !(Math.abs((y ?? p.y) - p.y) >= 2.5); // (down on Penn's platform the cars of Eighth Avenue were offered, through nine metres of ground: M23)
 +    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r && here(q.y)) out.push({ c: { kind: 'own', o }, d: dd }); }
      for (const v of this.d.sim?.vehicles ?? []) {
        const dd = Math.hypot(v.x - p.x, v.z - p.z) - 1.2;
@@ -92,6 +83,21 @@ index f04bc447c..0939791f0 100644
      cutAt = performance.now(); if (!now) { unseen.clear(); return; } if (now !== was) { unseen.clear(); unseenT = 0; }
      if ((unseenT -= dt) <= 0) { unseenT = 0.2; const s = by ? talkerFor(by) : null; if (s) for (const p of people()) if (p.id >= 0 && (inTheWay(p, now.eye, s, 0.42) || Math.hypot(p.x - now.eye.x, p.z - now.eye.z) < 0.6)) unseen.add(about[p.id]); } // who walks through the picture
    };
+diff --git a/tests/missionVehicle.test.ts b/tests/missionVehicle.test.ts
+index df40ca7aa..7e7302aae 100644
+--- a/tests/missionVehicle.test.ts
++++ b/tests/missionVehicle.test.ts
+@@ -117,6 +117,10 @@ test('F takes the mission car when it is in reach, even with traffic nearer (dr1
+   (mine.v as unknown as { object: THREE.Object3D }).object.position.x = 9;
+   assert.equal(d.nearestCar()?.kind, 'traffic', 'out of reach');
+ });
++test('down on a platform the cars of the avenue above are not offered (M23)', () => {
++  const traffic = { id: 7, vclass: 'taxi', variant: 0, x: 1.5, y: 0, z: 0, yaw: 0, speed: 0 }, at = (y: number) => new Driving({ input: { isTouch: false }, player: { pos: { x: 0, y, z: 0 } }, sim: { vehicles: [traffic] }, parked: () => [] } as never).nearestCar();
++  assert.equal(at(0.15)?.kind, 'traffic'); assert.equal(at(-9.6), null);
++});
+ 
+ test('when the mission lets go of its car, a wreck puts the player out beside it; a running car is left to them', () => {
+   for (const [stage, out] of [['destroyed', true], ['intact', false]] as const) {
 diff --git a/tools/gameplay/missionFights.ts b/tools/gameplay/missionFights.ts
 index 53ec9d6b0..9cc7b5cb2 100644
 --- a/tools/gameplay/missionFights.ts
@@ -142,6 +148,3 @@ index 7309a5833..cb8e999e0 100644
    }
  }
  console.log(`${n} indoor steps in ${seen.size} rooms: ${n - bad} have the room they need, ${bad} do not`); process.exitCode = bad ? 1 : 0;
--- 
-2.43.0
-
