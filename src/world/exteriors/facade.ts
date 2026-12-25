@@ -42,6 +42,8 @@ export interface FaceSpec {
   bay?: number; margin?: number;
   /** the margin at the b end when it differs (windows on a grid the rooms behind already have) */
   marginB?: number;
+  /** this face's window width over the shops (m), where it isn't the storeys' own; `gap`: between the two of a pair (0.42) */
+  w?: number; gap?: number;
   /** shop storey: its own bay width (a narrow walk-up has two or three windows over one shop window and a door) */
   shopBay?: number;
   /** shop storey: pier centres (m from a) when its bays aren't even, e.g. a stair door beside one wide shop; wins over shopBay */
@@ -84,6 +86,7 @@ export interface BuildingSpec {
   awnings?: number;
   /** every shop keeps the building's own enamel, bulkheads and band: a front whose record says so */
   plainShops?: boolean;
+  /** how strong the soot runs under the cornice and down the piers are (1) */ wash?: number;
   id: string; name: string; address: string; gameId: number;
   /** footprint bbox (world) of the procedural shell this replaces */
   bbox: [number, number, number, number];
@@ -1066,15 +1069,15 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const sill = y0 + (f.sill ?? 0.75), head = y0 + (f.head ?? f.h - 0.7);
       for (const c of centers) {
         if (f.kind === 'triple') {
-          const w = f.w ?? 0.95, st = w + 0.12;
+          const w = face.w ?? f.w ?? 0.95, st = w + 0.12;
           for (const j of [-1, 0, 1]) hs.push({ s0: c + j * st - w / 2, s1: c + j * st + w / 2, y0: sill, y1: head, arch: false });
         } else if (f.kind === 'paired') {
-          const w = f.w ?? 0.92, gap = 0.42;
+          const w = face.w ?? f.w ?? 0.92, gap = face.gap ?? 0.42;
           hs.push({ s0: c - gap / 2 - w, s1: c - gap / 2, y0: sill, y1: head, arch: false }, { s0: c + gap / 2, s1: c + gap / 2 + w, y0: sill, y1: head, arch: false });
         } else if (f.kind === 'arched') {
           const w = f.w ?? 1.45; hs.push({ s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head - w / 2, arch: true });
         } else {
-          const w = f.w ?? 1.1; hs.push({ s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head, arch: false });
+          const w = face.w ?? f.w ?? 1.1; hs.push({ s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head, arch: false });
         }
       }
       topHoles = hs;
@@ -1152,13 +1155,13 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const gaps: [number, number][] = []; let s0 = 0;
       for (const h of [...topHoles].sort((p, q) => p.s0 - q.s0)) { if (h.s0 - 0.2 > s0 + 0.05) gaps.push([s0, h.s0 - 0.2]); s0 = Math.max(s0, h.s1 + 0.2); }
       if (L > s0 + 0.05) gaps.push([s0, L]);
-      for (const [g0, g1] of LOD < 2 ? gaps : []) { k.rgb = [0.75, g1 - g0, (g0 * 0.37) % 1]; k.uvMap = (s2, y) => [(s2 - g0) / (g1 - g0), (floorsTop - y) / 2.2]; k.wall('streak', g0, g1, floorsTop - 2.2, floorsTop, 0.004); }
+      for (const [g0, g1] of LOD < 2 ? gaps : []) { k.rgb = [0.75 * (spec.wash ?? 1), g1 - g0, (g0 * 0.37) % 1]; k.uvMap = (s2, y) => [(s2 - g0) / (g1 - g0), (floorsTop - y) / 2.2]; k.wall('streak', g0, g1, floorsTop - 2.2, floorsTop, 0.004); }
       k.rgb = null; k.uvMap = null;
     }
     // long soot runs down the piers from the cornice to the shop fascia (bay edges: the piers clear of openings)
     for (let i = 0; i < edges.length && LOD < 2; i++) {
       const c = edges[i], w0 = c - (i === 0 ? 0.35 : 0.5), w1 = c + (i === edges.length - 1 ? 0.35 : 0.5), yTop = floorsTop - 0.05, yBot = spec.floors[0].h + 0.3, Ls = yTop - yBot;
-      k.rgb = [0.85, w1 - w0, (i * 0.31) % 1]; k.uvMap = (s2, yy) => [(s2 - w0) / (w1 - w0), (yTop - yy) / Ls];
+      k.rgb = [0.85 * (spec.wash ?? 1), w1 - w0, (i * 0.31) % 1]; k.uvMap = (s2, yy) => [(s2 - w0) / (w1 - w0), (yTop - yy) / Ls];
       k.wall('streak', w0, w1, yBot, yTop, 0.005); k.rgb = null; k.uvMap = null;
     }
     // cornice
