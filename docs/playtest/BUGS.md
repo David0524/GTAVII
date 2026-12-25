@@ -24,6 +24,8 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B28 | **After a booking the mouse is dead.** Out of the precinct he walks but cannot turn until the player clicks, and nothing says so. The custody card makes way for "The next morning." and forgets it took the mouse | 1/1 measured before (2 chases failed on it), after the patch it turns 1/1 | UI | patched `006cb89c4` (on `4a7e1f99a`) |
 | B29 | **No ordinary shop sells anything.** The keeper asks what it'll be; there is no prompt. The room hands its counters over without their shop | gameplay `fa2ccea6e`: diner by the start 2/2, no prompt | gameplay, interiors | patched `f1dfcf0f6`, seen working: coffee shop, stool, menu, $0 |
 | B30 | **The first shops a new player meets refuse him without a word.** It is 8:16 PM: the coffee shops closed at 8 but are lit, with no "Closed"; the open diner does not sell while Mayhew walks with him, though the carts do | 1 game, both shops; the rule read in the code | gameplay | reported |
+| B31 | **The world vanishes for a moment two seconds after a new player gets control**, HUD over an empty canvas | High, WebGL2: 2 of 9 starts, same moment | engine | cause sought; not a resize |
+| B32 | The waiting card says "The story continues on 1974-06-30": a computer's date, and not the Monday, June 24 the other card names | 2/2 | UI, narrative | reported |
 | B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | weather `5b12e1c91` plays the real summer of 1974; not yet seen in play |
 | B22 | **The camera leaves the room he is in, and stands inside newsstands.** Shop windows and the 77 sidewalk newsstands had no colliders; he could walk through a newsstand too | same spot in an office lobby: outside in 6/6 looks; rays through both Flatiron newsstands hit nothing | engine (camera), interiors | patched, one commit on integration + set 5; lobby 0/6, candy store 0/6, newsstand 0/24 and solid from four sides |
 | B23 | **The cigar store by the start cannot be entered.** The door opens, then he stops on the threshold: the building's own wall mesh stands about 0.6 m behind the door | newest integration `ced196e9` + set 5: 3 visits, 0 got in; the other 8 street doors loaded there are clear. The older build let him in | exteriors, interiors | fixed by interiors `df272c33e`, seen: he walks in, the camera with him (1/1) |
@@ -57,9 +59,10 @@ Not right yet:
 - An innocent walker's health went 100, 97, 93 with no blow and no message (once in each of 2 walks); cause not found.
 - The stolen car seems to have rolled from 33rd to 32nd Street with no key pressed (1 try, to be repeated).
 
-## Black pictures on High, 25 December (integration `7e2461348`)
+## The world goes missing for a moment on High, 25 December (integration `7e2461348`, WebGL2)
 
-3 fresh starts reached play, 19 pictures in play (14, 4 and 1), none black. A fourth was still in the opening film when my timer ran out. 10 starts were asked for: 7 to go.
+9 starts reached play: in 2 of them one picture shows the HUD over nothing (`img/T_empty_canvas.jpg`), both 2.3 to 2.4 seconds of play after control, right after a frame that took 2 to 3 seconds longer than its neighbors; the next picture is whole. The color is the page's own background (12, 11, 9): the canvas is empty, not dark.
+Not the cause: the click for the mouse (none before start 7's), a change of the canvas size (none logged in start 7), a lost context, something still loading, the camera. One more start never got past the opening film in my time.
 
 ## Shops, 25 December (gameplay `fa2ccea6e` + `f1dfcf0f6`, seed 1974, Low)
 
@@ -110,6 +113,9 @@ Breaks it: Times Square (B27); on Low the new light turns the morning to pale fo
 
 ## Seen working in play on `0399aa33` (integration `ced196e9` + set 5 + camera patch)
 Mission 1 from the film to the end card (with one Continue in the middle, which brought back place, health, goal and Mayhew); Mayhew's talk on the way; the offer scene at 31st St with its choice; the hold-up; Lefkowitz's call and the radio; "Lose the police first"; the last talk with its own camera; the card for the next day; a hailed cab to 42nd St. `img/P_second_hour_good.jpg`
+
+## Seen once, 25 December evening
+- A coffee shop he waited in past closing: its door tells him "Closed. Opens 6 a.m." from the inside (he can walk out), and he walked back in at 11 PM.
 
 ## Seen once: not reported until a second try confirms them
 - Taking a car from its driver bare-handed goes out on the police radio as "a car stolen at gunpoint" (heard once; `police.ts:767` has one phrase for every carjacking). Gameplay.
