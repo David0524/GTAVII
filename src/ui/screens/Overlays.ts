@@ -27,7 +27,7 @@ export class ShopCounter extends Modal {
   private mode: 'buy' | 'sell' = 'buy';
   private msg = '';
   constructor(input: Input, private host: UiHost) { super(input, 'dimbg u-shop'); host.on('money', () => { if (this.open) this.render(); }); }
-  openShop(id: string) { this.shop = this.host.shop(id); if (!this.shop) return; this.mode = 'buy'; this.msg = this.shop.greeting; this.show(); this.render(); }
+  openShop(id: string) { this.shop = this.host.shop(id); if (!this.shop) return; this.mode = 'buy'; this.msg = this.shop.greeting; this.nav.index = 0; /* a new visit starts at the goods, not on Leave where the last one ended */ this.show(); this.render(); }
 
   private render() {
     const s = this.shop!, inv = this.host.inventory(), items: NavItem[] = [];
@@ -152,13 +152,13 @@ export class WeaponSelect extends Modal {
   openSelect() {
     this.show(); this.render();
     this.hold = this.input.isHeld('weaponSelect') || document.body.classList.contains('touch');
-    this.host.setTimeScale?.(0.25);
+    this.host.setTimeScale?.(0.25); this.input.takeStick(true);
     const mv = (e: PointerEvent) => this.aim(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2);
     const up = () => { if (this.hold && document.body.classList.contains('touch') && this.sel >= 0) this.pick(this.sel); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
     this.off = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
   }
-  hide(replaced?: boolean) { this.off?.(); this.off = null; this.host.setTimeScale?.(1); super.hide(replaced); }   /* also when a screen opens over the wheel */
+  hide(replaced?: boolean) { this.off?.(); this.off = null; this.host.setTimeScale?.(1); this.input.takeStick(false); super.hide(replaced); }   /* also when a screen opens over the wheel */
   private pick(i: number) { const w = this.opts[i]; this.host.act({ kind: 'equip', item: w ? w.id : null }); this.hide(); }
   /** A direction from the centre picks the slot under it (inside the hub nothing changes). */
   private aim(dx: number, dy: number) {

@@ -20,6 +20,10 @@ const lin = (h: string) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, 
 const CAP_DARK_K = typeof location !== 'undefined' && location.search.includes('capk=') ? +new URLSearchParams(location.search).get('capk')! : 11;
 const CAP_NAPE = typeof location !== 'undefined' && location.search.includes('capnape');
 const OLD_CAP = typeof location !== 'undefined' && location.search.includes('oldcap');
+const OLD_CROWN = typeof location !== 'undefined' && location.search.includes('oldcrown');
+const OLD_NAPE = typeof location !== 'undefined' && location.search.includes('oldnape');
+const OLD_UV_SEAM = typeof location !== 'undefined' && location.search.includes('olduvseam');
+const OLD_TAPER = typeof location !== 'undefined' && location.search.includes('oldtaper');
 interface ShellSpec { w: Uint8Array; layers: number; thick: (up: number, w: number) => number; density: (w: number) => number; freq: number; clump: 0 | 2; brow: boolean }
 
 /**
@@ -41,8 +45,13 @@ export function* scalpHairMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead
   const specs: ShellSpec[] = [{
     w: h.hair, layers: [6, 4, 3, 2][Math.min(lod, 3)],
     // ~1 cm for a close crop, growing with volume (an afro's crown rises most)
-    thick: (up, w) => ((0.008 + 0.004 * up) + app.hair.volume * 0.05 * (0.5 + 0.5 * up)) * w,
-    density: (w) => Math.min(1, w ** 1.3) * (coily ? 1.1 : 1), freq: coily ? 3000 : 1800, clump: coily ? 2 : 0, brow: false,
+    // (a short crop is tapered: its volume is on top, close over the ears and at the nape. Even half volume at and below the eyes,
+    // Delphine's flared out over her ears and ended in a straight bowl line at the nape, board 158. ?oldtaper)
+    // (and its crown eased ~12%: from behind it read tall and narrow, board 159. ?oldcrown)
+    thick: (up, w) => ((0.008 + 0.004 * up) + app.hair.volume * 0.05 * (app.hair.style === 'afroShort' && !OLD_TAPER ? (0.1 + 0.9 * up) * up * (OLD_CROWN ? 1 : 1 - 0.12 * up * up) : 0.5 + 0.5 * up)) * w,
+    // coily edges thin out over a wider band of the baked hair weight: a soft, broken nape and hairline (a hard even line at the
+    // nape, board 158/159). ?oldnape
+    density: (w) => (coily && !OLD_NAPE ? Math.min(1, Math.max(0, (w - 0.05) / 0.75)) ** 1.6 : Math.min(1, w ** 1.3)) * (coily ? 1.1 : 1), freq: coily ? 3000 : 1800, clump: coily ? 2 : 0, brow: false,
   }];
   // straight short styles lie on the scalp (slicked back, side part): a slim shell, no afro volume
   if (!coily && /slick|sidePart|short|combOver/.test(app.hair.style)) specs.forEach((sp) => { if (sp.brow) return; const t = app.hair.style === 'slick' ? 0.007 : 0.012; sp.thick = (up, w) => (t * (0.7 + 0.3 * up)) * w; });
@@ -73,16 +82,35 @@ export function* scalpHairMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead
     for (let t = 0; t < h.meta.skinIdx; t += 3) { if ((t & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } const a = h.idx[t], b = h.idx[t + 1], c = h.idx[t + 2]; if (!h.kind[a] && (hw[a] || hw[b] || hw[c])) tri.push(a, b, c); }
     if (!tri.length) continue;
     const used = [...new Set(tri)], at = new Map(used.map((v, i) => [v, i]));
+    // u runs round the head by angle and wraps at the back: a triangle across the wrap ran a whole turn of strands backwards
+    // over its few millimetres (a stripe down the back of the head, boards 158-161). Its vertices past the wrap are doubled
+    // with u carried on. ?olduvseam
+    const nU = used.length, loc = tri.map((v) => at.get(v)!);
+    if (!sp.brow && !OLD_UV_SEAM) {
+      const ang = (v: number) => Math.atan2(h.pos[v * 3] - hc[0], h.pos[v * 3 + 2] - hc[2]), dup = new Map<number, number>();
+      for (let t = 0; t < tri.length; t += 3) {
+        const a = [ang(tri[t]), ang(tri[t + 1]), ang(tri[t + 2])]; if (Math.max(...a) - Math.min(...a) <= Math.PI) continue;
+        for (let c = 0; c < 3; c++) if (a[c] < 0) { const v = tri[t + c]; let i = dup.get(v); if (i === undefined) { i = used.length; dup.set(v, i); used.push(v); } loc[t + c] = i; }
+      }
+    }
+    // a crop's nape thins out over its lowest 2.5 cm at the back (fewer, flatter coils: a soft broken edge, not a hard line at
+    // the end of the baked hair weight; Delphine, board 158/159). ?oldnape
+    let napeY = Infinity;
+    const napeOn = !cap && !sp.brow && coily && app.hair.style === 'afroShort' && !OLD_NAPE;
+    if (napeOn) for (const v of used) if (h.pos[v * 3 + 2] < hc[2] - 0.01 && hw[v] > 128) napeY = Math.min(napeY, h.pos[v * 3 + 1]);
+    // (its height varies along the nape, so the edge breaks up instead of running level)
+    const napeT = (y: number, z: number, x: number) => (napeOn && z < hc[2] - 0.01 && Number.isFinite(napeY) ? Math.min(1, Math.max(0, (y - napeY - 0.012 * Math.sin((x - hc[0]) * 95) - 0.008 * Math.sin((x - hc[0]) * 260 + 1.3)) / 0.025)) : 1);
     for (let L = 0; L < sp.layers; L++) {
       if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
       const hl = sp.layers === 1 ? 0.5 : L / (sp.layers - 1);
       const base = out.P.length / 3;
-      for (const v of used) {
+      for (let ui = 0; ui < used.length; ui++) {
+        const v = used[ui], turn = ui >= nU ? 2 * Math.PI : 0;
         if (performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
         const w = hw[v] / 255;
         const x = h.pos[v * 3], y = h.pos[v * 3 + 1], z = h.pos[v * 3 + 2];
         const up = Math.min(1, Math.max(0, (y - eyeY) / 0.11));
-        const off = cap ? sp.thick(up, w) : sp.thick(up, w) * (0.12 + 0.88 * hl);
+        const nT = napeT(y, z, x), off = (cap ? sp.thick(up, w) : sp.thick(up, w) * (0.12 + 0.88 * hl)) * (0.35 + 0.65 * nT);
         const p = fit.map(x + h.nrm[v * 3] * off, y + h.nrm[v * 3 + 1] * off, z + h.nrm[v * 3 + 2] * off);
         out.P.push(p[0], p[1] + lift, p[2]);
         for (let c = 0; c < 3; c++) { out.N.push(h.nrm[v * 3 + c]); out.CA.push(col[c]); out.CB.push(tip[c]); }
@@ -90,16 +118,16 @@ export function* scalpHairMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead
         // strand coordinates in metres. Scalp: around the head (u), down from the crown (v).
         // Brows: strands run along the arc, so v (the long axis of the strand noise) follows x
         if (sp.brow) out.UV.push((y - eyeY) * fit.s * 3, Math.abs(x - hc[0]) * fit.s);
-        else out.UV.push(Math.atan2(x - hc[0], z - hc[2]) * 0.09 * fit.s, (hc[1] + 0.09 - y) * fit.s);
+        else out.UV.push((Math.atan2(x - hc[0], z - hc[2]) + turn) * 0.09 * fit.s, (hc[1] + 0.09 - y) * fit.s);
         // the cap at layer 0.03: out of the root-shell darkening (another ×0.55: at 0.45 × 0.55 the cap was a dark helmet
         // band under grey hair, and showed as dark blotches through the gaps of the hair on top)
         // the cap stops above the nape: below the ears at the back it showed under the hair shell's edge as a blunt strip
         // (Odessa's white nape, board 114); the shell and the scalp carry the hairline there (?capnape to keep it)
         const napeF = cap && !CAP_NAPE && z < hc[2] - 0.01 ? Math.min(1, Math.max(0, (y - (eyeY - 0.045)) / 0.04)) : 1;
-        out.M0.push(cap ? (OLD_CAP ? 0 : 0.03) : hl, sp.density(w) * napeF, sp.freq, sp.brow ? 0.1 : app.hair.texture);
+        out.M0.push(cap ? (OLD_CAP ? 0 : 0.03) : hl, sp.density(w) * napeF * (0.25 + 0.75 * nT), sp.freq, sp.brow ? 0.1 : app.hair.texture);
         out.M1.push(KIND.hair, 0, cap ? 0 : app.hair.grey, sp.clump);
       }
-      for (const k of tri) out.I.push(base + at.get(k)!);
+      for (const k of loc) out.I.push(base + k);
     }
   }
   if (!out.I.length) return null;

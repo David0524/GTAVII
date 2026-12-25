@@ -4,6 +4,8 @@
  * Everything is generic: no brands, no logos, no real insignia.
  */
 import { Rng } from '../util/rng';
+import { writtenPerson } from '../persons';
+import { outfitFromText } from '../cast';
 import { CLOTH, LEATHER, METAL, UNIFORM, type ClothKey } from './palette';
 
 export type Pattern = 'solid' | 'stripeH' | 'stripeV' | 'pinstripe' | 'plaid' | 'check' | 'houndstooth' | 'paisley' | 'floral' | 'rib' | 'tweed' | 'denim' | 'geometric';
@@ -71,7 +73,7 @@ export interface ShoesDesc {
 }
 export type HatKind = 'nurseCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'bellhopCap' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
 export interface HatDesc { kind: HatKind; fabric: Fabric }
-export interface GlassesDesc { kind: 'clear' | 'sun' | 'catEye' | 'aviator' | 'horn'; frame: string; tint: number; scale: number }
+export interface GlassesDesc { kind: 'clear' | 'sun' | 'catEye' | 'aviator' | 'horn' | 'half'; frame: string; tint: number; scale: number }
 export interface Outfit {
   top: TopDesc;
   bottom: BottomDesc;
@@ -96,7 +98,7 @@ export interface Outfit {
   sweat: number;
   /** A modelled garment kit (public/characters/rbg, build/rbGarment.ts) drawn instead of our pieces;
    *  keep: our piece slots still drawn (e.g. trousers under a coat); style: 1974 fit edits. */
-  modelled?: { id: string; /** keep the kit's texture colours instead of the outfit's fabrics */ ownColour?: boolean; keep?: number[]; style?: { flare?: number; waist?: number; legEase?: number; torsoEase?: number; lapel?: number; vDepth?: number; collarPoint?: number; skirt?: number } } | null;
+  modelled?: { id: string; /** keep the kit's texture colours instead of the outfit's fabrics */ ownColour?: boolean; keep?: number[]; style?: { close?: number; flare?: number; waist?: number; legEase?: number; torsoEase?: number; lapel?: number; vDepth?: number; collarPoint?: number; skirt?: number } } | null;
 }
 
 export interface OutfitContext {
@@ -158,6 +160,8 @@ function patterned(rng: Rng, f: Fabric, opts: [Pattern, number][]) {
 
 // --- generator -----------------------------------------------------------------------------------
 export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
+  // one written person: the clothes of their sheet, not a type's random ones
+  const who = writtenPerson(ctx.archetype); if (who?.wear) return outfitFromText(who.wear, seed, ctx.sex < 0.5, ctx.age, true);
   const rng = new Rng(seed);
   const male = ctx.sex >= 0.5, age = ctx.age;
   const season = ctx.season ?? 'summer';
@@ -171,6 +175,7 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   const o = preset ? preset(rng, male, age) : male ? menOutfit(rng, age, warm) : womenOutfit(rng, age, warm, !!ctx.modest);
   // uniform and work trousers are straight-legged (cut by the employer, not the boutique): flares are for a few civilians
   if (preset && o.uniform && (o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans')) o.bottom.flare = Math.min(o.bottom.flare, 0.003);
+  if (!OLD_CUT) trouserCut(o, seed, age);
   if (ctx.modest && o.top.kind === 'tank') { o.top.kind = 'tee'; o.top.sleeve = 0.32; o.top.collar = 'crew'; }
 
   // weather layers
@@ -218,6 +223,13 @@ function shoesWomen(rng: Rng, age: number): ShoesDesc {
     shaft: k === 'boot' ? (col === LEATHER.white || col === CLOTH.cream ? 1.6 : 1.18) : undefined, strap: k === 'platform' && heel > 0.095,
   };
 }
+/** With a skirt, a dress or shorts a woman under 60 wears a pump, a platform or a sandal: a pale high boot read as knee socks and, with
+ *  flat shoes and a short dress, a woman of 36 as a girl (the street crowd's seed 866882170). No extra draws. */
+function grownShoes(s: ShoesDesc, bottom: BottomDesc, age: number): ShoesDesc {
+  if ((bottom.kind !== 'skirt' && bottom.kind !== 'shorts') || age >= 60 || s.kind === 'pump' || s.kind === 'platform' || s.kind === 'sandal') return s;
+  const pale = s.color === LEATHER.white || s.color === CLOTH.cream;
+  return { ...s, kind: 'pump', color: pale ? LEATHER.tan : s.color, sole: 0.01, heel: 0.055, shaft: undefined, strap: false };
+}
 function glasses(rng: Rng, age: number, male: boolean, warm: boolean): GlassesDesc | null {
   const p = age >= 40 ? 0.45 : 0.2;
   if (rng.chance(p)) {
@@ -226,6 +238,20 @@ function glasses(rng: Rng, age: number, male: boolean, warm: boolean): GlassesDe
   }
   if (warm && rng.chance(0.15)) return { kind: rng.chance(0.5) ? 'aviator' : 'sun', frame: rng.pick([METAL.gold, METAL.blackFrame, METAL.tortoise]), tint: rng.range(0.6, 0.85), scale: rng.range(1.2, 1.45) };
   return null;
+}
+const OLD_CUT = typeof location !== 'undefined' && location.search.includes('oldcut');
+/** the three cuts of 1974 trousers: extra hem radius (m); a kit's hem is 24, 27 and 32 cm across, laid flat */
+export const CUT = { straight: 0.003, slight: 0.02, wide: 0.042 } as const;
+/**
+ * Two in five straight, two in five a little flared, one in five wide, mostly under 35; suits, uniforms and work clothes always
+ * straight (oversight on board 182: eight out of eight wore bell-bottoms; the kits had one flare for everybody). Its own draw, so no
+ * other choice of a seed shifts. (?oldcut)
+ */
+function trouserCut(o: Outfit, seed: number, age: number) {
+  const b = o.bottom; if (o.dress || (b.kind !== 'trousers' && b.kind !== 'jeans')) return;
+  if (o.uniform || o.tie || o.outer?.kind === 'suitJacket' || o.outer?.kind === 'workJacket' || o.top.kind === 'workShirt') { b.flare = CUT.straight; return; }
+  const r = ((Math.imul(seed ^ 0x51ab3c7d, 0x9e3779b1) >>> 0) / 4294967296), [wide, slight] = age < 35 ? [0.5, 0.42] : age < 50 ? [0.22, 0.62] : [0, 0.62];
+  b.flare = r < wide ? CUT.wide : r < wide + slight ? CUT.slight : CUT.straight;
 }
 const trouserBase = (rng: Rng, age: number): Pick<BottomDesc, 'rise' | 'flare' | 'length' | 'fit'> => {
   // 1973 photos (docs/WARDROBE_1974.md): most men wear straight or mild boot-cut legs; big bell
@@ -259,7 +285,7 @@ function menOutfit(rng: Rng, age: number, warm: boolean): Outfit {
   const tb = trouserBase(rng, age);
   let bottom: BottomDesc = { kind: 'trousers', ...tb, fabric: fabric(rng, C(rng.weighted<ClothKey>([['charcoal', 2], ['navy', 2], ['suitBrown', 2], ['khaki', 2], ['suitGrey', 1.5], ['cream', 0.8], ['olive', 0.6], ['black', 0.8], ['plaidBrown', 0.3]]))), belt: fabric(rng, rng.pick([LEATHER.black, LEATHER.brown]), { rough: 0.5, sheen: 0.2 }) };
   if (kind === 'work' || kind === 'tee' || (age < 35 && rng.chance(0.25))) bottom = { kind: 'jeans', ...tb, fabric: fabric(rng, rng.chance(0.85) ? C('denim70') : C('denimMid'), { pattern: 'denim', scale: 0.0035, rough: 0.9 }), belt: fabric(rng, LEATHER.brown) };
-  if (warm && age < 30 && rng.chance(0.04)) { bottom.kind = 'shorts'; bottom.length = rng.range(0.45, 0.6); bottom.flare = 0.02; }
+  if (warm && age < 30 && rng.chance(0.04)) rng.range(0.45, 0.6); // (hot pants on men, once: dropped by oversight on board 174; the draws stay)
 
   let outer: OuterDesc | null = null;
   let tie: Outfit['tie'] = null;
@@ -341,7 +367,7 @@ function womenOutfit(rng: Rng, age: number, warm: boolean, modest = false): Outf
   if (rng.chance(0.2)) props.push('shoppingBag');
   if (rng.chance(0.05)) props.push('cigarette');
   return {
-    top, bottom, dress, outer, tie: null, shoes: shoesWomen(rng, age), socks: null,
+    top, bottom, dress, outer, tie: null, shoes: grownShoes(shoesWomen(rng, age), bottom, age), socks: null,
     hosiery: bottom.kind === 'skirt' ? (old ? rng.range(0.35, 0.6) : rng.chance(0.6) ? rng.range(0.2, 0.45) : 0) : 0,
     hat, glasses: glasses(rng, age, false, warm), props, uniform: null, sweat: 1,
   };
@@ -368,6 +394,8 @@ function uniformPreset(arch: string, brief: string): Preset | null {
   // the archetype id first: 'cart_vendor' must not fall through to the garment worker's handcart
   const v = VENDOR_PRESETS[arch];
   if (v) return v;
+  if (arch === 'night_watchman') return occupantPreset('staff_guard');
+  if (arch === 'fit_model') return null; // ('garment-district' in her sheet dressed her as a garment worker, handcart and all)
   if (has('garment', 'cart', 'handcart', 'presser', 'smock')) return garmentWorker;
   if (has('vendor')) return vendor;
   return null;

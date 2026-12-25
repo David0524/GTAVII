@@ -1,0 +1,713 @@
+wire_bytes	raw_bytes	encoding	phase	start_s	end_s	owner_group	path
+4944696	4944696	-	card	112.03	113.24	vehicles: textures	/vehicles/ktx2/leather.2048.ktx2
+4868893	4868893	-	card	112.03	113.24	vehicles: textures	/vehicles/ktx2/rubber.2048.ktx2
+4446077	4446077	-	card	112.03	113.17	vehicles: textures	/vehicles/ktx2/surface.2048.ktx2
+2840443	6404996	br	title	7.13	7.56	characters: body, anims, shared	/characters/body.bin
+1413452	4332813	br	title	0.05	0.33	code	/assets/vendor-physics-fydst1je.js
+1358221	1358221	-	title	3.69	5.78	vegetation	/vegetation/tex/bark_elm_normal.1024.ktx2
+1355456	1355456	-	title	3.70	5.77	vegetation	/vegetation/tex/bark_locust_normal.1024.ktx2
+1352362	1352362	-	title	3.59	5.77	vegetation	/vegetation/tex/bark_plane_normal.1024.ktx2
+1350541	1350541	-	title	0.98	5.62	exteriors: textures	/textures/exteriors/slate_roof/normal.1024.ktx2
+1345456	1345456	-	title	1.43	5.64	exteriors: textures	/textures/exteriors/brick_painted/normal.1024.ktx2
+1343635	1343635	-	title	1.28	5.65	exteriors: textures	/textures/exteriors/brick_sooty/normal.1024.ktx2
+1342610	1342610	-	title	0.67	5.51	engine: ground/facade materials	/textures/materials/tar_roof/normal.1024.ktx2
+1342211	1342211	-	title	1.13	5.62	exteriors: textures	/textures/exteriors/brick_red_pressed/normal.1024.ktx2
+1337285	1337285	-	title	0.66	5.45	engine: ground/facade materials	/textures/materials/sidewalk/normal.1024.ktx2
+1326574	1326574	-	title	0.66	5.13	engine: ground/facade materials	/textures/materials/asphalt_road/normal.1024.ktx2
+1326008	1326008	-	title	0.66	5.58	engine: ground/facade materials	/textures/materials/brownstone/normal.1024.ktx2
+1322592	1322592	-	title	1.76	5.59	exteriors: textures	/textures/exteriors/slate_roof/orm.1024.ktx2
+1313221	1313221	-	title	2.03	5.66	exteriors: textures	/textures/exteriors/asphalt_patched/normal.1024.ktx2
+1309072	1309072	-	title	1.56	5.57	exteriors: textures	/textures/exteriors/stone_trim/normal.1024.ktx2
+1304219	1304219	-	title	0.67	5.44	engine: ground/facade materials	/textures/materials/cast_iron_painted/orm.1024.ktx2
+1298224	1298224	-	title	6.42	6.59	vegetation	/vegetation/tex/paver_normal.1024.ktx2
+1276036	1276036	-	title	1.36	5.61	exteriors: textures	/textures/exteriors/brick_sooty/orm.1024.ktx2
+1270640	1270640	-	title	0.67	5.48	engine: ground/facade materials	/textures/materials/cast_iron_painted/normal.1024.ktx2
+1264315	1264315	-	title	0.66	5.40	engine: ground/facade materials	/textures/materials/sidewalk/orm.1024.ktx2
+1230960	1230960	-	title	0.67	5.38	engine: ground/facade materials	/textures/materials/tar_roof/orm.1024.ktx2
+1223278	1223278	-	title	1.13	5.47	exteriors: textures	/textures/exteriors/brick_painted/orm.1024.ktx2
+1181746	1181746	-	title	2.10	5.54	exteriors: textures	/textures/exteriors/asphalt_patched/orm.1024.ktx2
+1153111	1153111	-	title	0.88	5.61	exteriors: textures	/textures/exteriors/terracotta_glazed_buff/normal.1024.ktx2
+1143367	1143367	-	title	0.88	5.38	exteriors: textures	/textures/exteriors/iron_black/orm.1024.ktx2
+1123881	1123881	-	title	1.21	5.24	exteriors: textures	/textures/exteriors/brick_red_pressed/orm.1024.ktx2
+1117739	1117739	-	title	1.69	5.27	exteriors: textures	/textures/exteriors/terracotta_unglazed/normal.1024.ktx2
+1111662	1111662	-	title	0.88	5.39	exteriors: textures	/textures/exteriors/stone_trim/orm.1024.ktx2
+1092454	1092454	-	title	0.66	4.62	engine: ground/facade materials	/textures/materials/asphalt_road/orm.1024.ktx2
+1056130	1056130	-	title	0.66	5.00	engine: ground/facade materials	/textures/materials/brownstone/orm.1024.ktx2
+1018314	1018314	-	menu	106.21	107.96	interiors: surface textures	/textures/interiors/carpet_patterned_or_plain/normal.jpg
+1009557	1009557	-	title	0.66	4.60	engine: ground/facade materials	/textures/materials/brick_tenement/albedo.2048.ktx2
+985194	985194	-	title	0.91	4.74	exteriors: textures	/textures/exteriors/terracotta_unglazed/orm.1024.ktx2
+954902	2507400	br	card	126.70	126.81	characters: body, anims, shared	/characters/anims_ambient.bin
+939175	939175	-	title	0.87	5.43	exteriors: textures	/textures/exteriors/brick_sooty/albedo.2048.ktx2
+932352	932352	-	title	1.81	4.54	exteriors: textures	/textures/exteriors/iron_black/normal.1024.ktx2
+917617	917617	-	title	0.87	5.39	exteriors: textures	/textures/exteriors/slate_roof/albedo.2048.ktx2
+906886	906886	-	card	194.79	194.88	characters: hair	/characters/rbh/afro01_c.2048.ktx2
+890515	890515	-	title	0.67	4.54	engine: ground/facade materials	/textures/materials/terracotta_glazed/normal.1024.ktx2
+888926	888926	-	title	0.88	4.41	exteriors: textures	/textures/exteriors/terracotta_glazed_buff/orm.1024.ktx2
+874533	2845193	br	title	0.05	0.29	code	/assets/main-BlbQL-FF.js
+861415	861415	-	title	0.87	5.21	exteriors: textures	/textures/exteriors/asphalt_patched/albedo.2048.ktx2
+844873	844873	-	title	0.87	5.08	exteriors: textures	/textures/exteriors/brick_painted/albedo.2048.ktx2
+842560	842560	-	title	0.98	4.10	exteriors: textures	/textures/exteriors/brick_red_pressed/albedo.2048.ktx2
+820955	820955	-	after	279.81	279.90	characters: hair	/characters/rbh/ponytail01_c.2048.ktx2
+819406	819406	-	title	0.67	3.94	engine: ground/facade materials	/textures/materials/tar_roof/albedo.2048.ktx2
+819290	819290	-	title	0.66	2.91	engine: ground/facade materials	/textures/materials/asphalt_road/albedo.2048.ktx2
+815695	815695	-	title	0.67	4.01	engine: ground/facade materials	/textures/materials/cast_iron_painted/albedo.2048.ktx2
+806286	806286	-	title	1.50	4.17	exteriors: textures	/textures/exteriors/stone_trim/albedo.2048.ktx2
+767760	767760	-	title	0.66	4.01	engine: ground/facade materials	/textures/materials/brownstone/albedo.2048.ktx2
+750806	750806	-	title	0.66	3.05	engine: ground/facade materials	/textures/materials/sidewalk/albedo.2048.ktx2
+730731	730731	-	menu	106.21	107.93	interiors: surface textures	/textures/interiors/fabric_upholstery/normal.jpg
+718488	718488	-	card	167.28	167.36	characters: hair	/characters/rbh/short01_c.2048.ktx2
+676635	676635	-	title	3.59	5.48	vegetation	/vegetation/tex/leaf_locust_albedo.2048.ktx2
+670187	670187	-	title	1.06	3.32	exteriors: textures	/textures/exteriors/iron_black/albedo.2048.ktx2
+668446	668446	-	title	0.66	3.25	engine: ground/facade materials	/textures/materials/brick_tenement/orm.1024.ktx2
+666988	666988	-	title	0.66	3.12	engine: ground/facade materials	/textures/materials/brick_tenement/normal.1024.ktx2
+665236	665236	-	title	0.67	3.19	engine: ground/facade materials	/textures/materials/terracotta_glazed/orm.1024.ktx2
+648765	648765	-	title	3.56	5.53	vegetation	/vegetation/tex/leaf_plane_albedo.2048.ktx2
+644382	644382	-	title	1.96	3.76	exteriors: textures	/textures/exteriors/limestone_ashlar/normal.1024.ktx2
+640430	640430	-	menu	106.21	107.94	interiors: surface textures	/textures/interiors/carpet_patterned_or_plain/albedo.jpg
+636257	636257	-	menu	106.21	107.89	interiors: surface textures	/textures/interiors/carpet_patterned_or_plain/orm.jpg
+613098	613098	-	title	3.78	5.56	vegetation	/vegetation/tex/bark_pinoak_normal.1024.ktx2
+586184	586184	-	card	168.67	168.80	characters: hair	/characters/rbh/bob01_c.2048.ktx2
+577860	577860	-	title	1.61	3.53	exteriors: textures	/textures/exteriors/terracotta_unglazed/albedo.2048.ktx2
+565419	565419	-	card	129.77	129.90	characters: hair	/characters/rbh/short04_c.2048.ktx2
+564752	564752	-	card	182.13	182.20	characters: hair	/characters/rbh/long01_c.2048.ktx2
+547536	547536	-	menu	106.21	107.83	interiors: surface textures	/textures/interiors/fabric_upholstery/orm.jpg
+537220	537220	-	menu	106.21	107.82	interiors: surface textures	/textures/interiors/metal_painted_scratched/orm.jpg
+532298	532298	-	menu	106.21	107.80	interiors: surface textures	/textures/interiors/fur_or_fleece/orm.jpg
+517102	517102	-	card	168.67	168.79	characters: hair	/characters/rbh/bob02_c.2048.ktx2
+504374	504374	-	menu	106.21	107.92	interiors: surface textures	/textures/interiors/wood_planks_worn/normal.jpg
+502301	502301	-	title	1.21	2.80	exteriors: textures	/textures/exteriors/limestone_ashlar/orm.1024.ktx2
+498353	498353	-	title	3.60	5.26	vegetation	/vegetation/tex/leaf_locust_normal.1024.ktx2
+496573	496573	-	title	3.57	5.20	vegetation	/vegetation/tex/leaf_plane_normal.1024.ktx2
+493397	493397	-	menu	106.21	107.92	interiors: surface textures	/textures/interiors/wood_planks_worn/orm.jpg
+488165	488165	-	menu	106.21	107.78	interiors: surface textures	/textures/interiors/brick_painted/orm.jpg
+483309	483309	-	menu	106.21	107.86	interiors: surface textures	/textures/interiors/leather_worn/albedo.jpg
+476284	853964	br	menu	106.09	107.89	characters: garments	/characters/rbg/mh_women_jacket_skirt.bin
+475610	853968	br	menu	106.09	107.90	characters: garments	/characters/rbg/mh_women_knit_jacket_skirt.bin
+469421	469421	-	menu	106.16	107.88	interiors: surface textures	/textures/interiors/plaster_peeling/normal.jpg
+467609	467609	-	title	3.60	5.11	vegetation	/vegetation/tex/leaf_elm_albedo.2048.ktx2
+462001	462001	-	menu	106.16	107.88	interiors: surface textures	/textures/interiors/plaster_painted/normal.jpg
+454181	454181	-	title	0.98	2.48	exteriors: textures	/textures/exteriors/terracotta_glazed_buff/albedo.2048.ktx2
+433778	433778	-	menu	106.21	107.73	interiors: surface textures	/textures/interiors/brick_painted/normal.jpg
+422983	422983	-	menu	106.21	107.67	interiors: surface textures	/textures/interiors/metal_painted_scratched/normal.jpg
+417676	417676	-	title	3.71	5.21	vegetation	/vegetation/tex/leaf_pinoak_albedo.2048.ktx2
+400592	582192	br	card	125.43	125.52	interiors: models	/models/interiors/cash_register.glb
+397612	397612	-	title	6.75	6.83	vegetation	/vegetation/tex/litter_albedo.2048.ktx2
+394522	1306072	br	title	7.13	7.33	interiors: data	/data/interiors/index.json
+390235	390235	-	menu	106.21	107.70	interiors: surface textures	/textures/interiors/formica_or_laminate_speckle/albedo.jpg
+378637	378637	-	title	0.91	2.44	exteriors: textures	/textures/exteriors/limestone_ashlar/albedo.2048.ktx2
+377432	377432	-	card	129.76	129.88	characters: garments	/characters/rbg/mh_teddy_shirtsleeves_n.1024.ktx2
+371789	605936	br	menu	106.08	107.74	characters: garments	/characters/rbg/mh_teddy_sportcoat.bin
+368670	368670	-	title	0.88	2.27	exteriors: textures	/textures/exteriors/signs/winsigns.1024.ktx2
+366187	366187	-	menu	106.17	107.73	interiors: surface textures	/textures/interiors/tile_hex_mosaic/orm.jpg
+362203	362203	-	title	3.60	4.87	vegetation	/vegetation/tex/leaf_elm_normal.1024.ktx2
+356267	356267	-	menu	106.17	107.76	interiors: surface textures	/textures/interiors/plaster_peeling/orm.jpg
+354096	354096	-	menu	106.21	107.54	interiors: surface textures	/textures/interiors/metal_painted_scratched/albedo.jpg
+350448	350448	-	title	1.36	2.51	exteriors: textures	/textures/exteriors/signs/propsigns.1024.ktx2
+347194	347194	-	menu	106.21	107.57	interiors: surface textures	/textures/interiors/pressed_tin_ceiling/orm.jpg
+339401	339401	-	card	132.11	132.21	characters: heads	/characters/rb/lead_cast_carl_mayhew_n.1024.ktx2
+331926	331926	-	menu	106.21	107.63	interiors: surface textures	/textures/interiors/leather_worn/orm.jpg
+326795	541044	br	menu	106.08	107.58	characters: garments	/characters/rbg/mh_nick_suit.bin
+321446	321446	-	menu	106.21	107.58	interiors: surface textures	/textures/interiors/fabric_upholstery/albedo.jpg
+320953	320953	-	menu	106.21	107.52	interiors: surface textures	/textures/interiors/brick_painted/albedo.jpg
+319464	319464	-	title	6.75	6.82	vegetation	/vegetation/tex/litter_nr.1024.ktx2
+318435	318435	-	title	3.76	4.96	vegetation	/vegetation/tex/leaf_pinoak_normal.1024.ktx2
+318411	318411	-	title	1.06	1.79	exteriors: textures	/textures/exteriors/signs/signs2.1024.ktx2
+317539	501900	br	menu	106.09	107.71	characters: garments	/characters/rbg/mh_delphine_suit.bin
+314734	1254236	br	title	0.05	0.20	code	/assets/vendor-three-Cy2_IPii.js
+312476	312476	-	menu	106.17	107.71	interiors: surface textures	/textures/interiors/tile_hex_mosaic/normal.jpg
+306221	306221	-	title	2.22	3.44	exteriors: textures	/textures/exteriors/signs/neon.1024.ktx2
+305390	305390	-	title	2.15	3.29	exteriors: textures	/textures/exteriors/signs/fascia.1024.ktx2
+302128	302128	-	title	6.28	6.35	vegetation	/vegetation/tex/ground_wear_albedo.1024.ktx2
+297062	297062	-	card	132.11	132.20	characters: heads	/characters/rb/lead_cast_carl_mayhew_c.2048.ktx2
+296003	1081084	br	title	7.13	7.30	characters: body, anims, shared	/characters/anims.bin
+291647	291647	-	menu	106.21	107.71	interiors: surface textures	/textures/interiors/wood_planks_good/orm.jpg
+285948	285948	-	menu	106.21	107.76	interiors: surface textures	/textures/interiors/linoleum/orm.jpg
+283615	283615	-	title	3.58	4.65	vegetation	/vegetation/tex/bark_locust_albedo.1024.ktx2
+283127	283127	-	title	3.60	4.65	vegetation	/vegetation/tex/bark_elm_albedo.1024.ktx2
+282314	282314	-	menu	106.17	107.67	interiors: surface textures	/textures/interiors/tile_subway_white/orm.jpg
+279042	279042	-	title	0.91	1.58	exteriors: textures	/textures/exteriors/signs/subwaygraf.1024.ktx2
+276708	276708	-	menu	106.21	107.64	interiors: surface textures	/textures/interiors/parquet/orm.jpg
+276597	276597	-	title	6.42	6.48	vegetation	/vegetation/tex/lawn_albedo.1024.ktx2
+273374	273374	-	title	3.60	4.63	vegetation	/vegetation/tex/bark_pinoak_albedo.1024.ktx2
+272338	433612	br	menu	106.08	107.52	characters: garments	/characters/rbg/mh_delphine_dress.bin
+271753	271753	-	title	0.92	1.47	exteriors: textures	/textures/exteriors/signs/upperletters.1024.ktx2
+266459	376680	br	title	2.34	3.48	vegetation	/vegetation/skeletons.bin
+263939	263939	-	menu	106.21	107.31	interiors: surface textures	/textures/interiors/concrete_floor_grimy/orm.jpg
+253958	253958	-	title	6.42	6.50	vegetation	/vegetation/tex/paver_albedo.1024.ktx2
+251825	251825	-	title	6.28	6.34	vegetation	/vegetation/tex/ground_dirt_albedo.1024.ktx2
+245533	529736	br	card	119.60	119.64	characters: heads	/characters/rb/lead_cast_carl_mayhew.bin
+244474	244474	-	menu	106.18	107.45	interiors: surface textures	/textures/interiors/terrazzo_lobby/albedo.jpg
+244298	244298	-	menu	106.17	107.29	interiors: surface textures	/textures/interiors/terrazzo/albedo.jpg
+238608	238608	-	menu	106.21	107.52	interiors: surface textures	/textures/interiors/wood_planks_good/albedo.jpg
+238516	238516	-	menu	106.21	107.20	interiors: surface textures	/textures/interiors/pressed_tin_ceiling/albedo.jpg
+237594	237594	-	menu	106.21	107.15	interiors: surface textures	/textures/interiors/concrete_floor_grimy/albedo.jpg
+231147	231147	-	menu	106.21	107.66	interiors: surface textures	/textures/interiors/wood_planks_worn/albedo.jpg
+229701	527333	br	title	1.43	2.14	page, fonts, other	/basis/basis_transcoder.wasm
+219719	219719	-	menu	106.21	107.32	interiors: surface textures	/textures/interiors/formica_or_laminate_speckle/orm.jpg
+218359	218359	-	title	3.58	4.54	vegetation	/vegetation/tex/bark_plane_albedo.1024.ktx2
+216045	216045	-	menu	106.18	107.54	interiors: surface textures	/textures/interiors/terrazzo_lobby/orm.jpg
+213728	757898	br	card	113.65	113.69	code	/assets/buildWorker-PZ_FPbvA.js
+211472	211472	-	menu	106.21	107.27	interiors: surface textures	/textures/interiors/leather_worn/normal.jpg
+208812	633738	br	card	112.08	112.17	code	/assets/worker-CVoaKxAZ.js
+206364	206364	-	title	0.66	1.43	engine: ground/facade materials	/textures/materials/terracotta_glazed/albedo.2048.ktx2
+205615	344020	br	menu	106.08	107.21	characters: garments	/characters/rbg/mh_teddy_suit.bin
+204984	427696	br	title	0.50	0.53	data: other	/data/terrain.bin
+203770	203770	-	title	7.42	7.50	characters: heads	/characters/rb/lead_teddy_n.512.ktx2
+200232	200232	-	menu	106.21	107.13	interiors: surface textures	/textures/interiors/pressed_tin_ceiling/normal.jpg
+198652	198652	-	menu	106.21	107.15	interiors: surface textures	/textures/interiors/wood_paneling/orm.jpg
+198374	198374	-	card	129.76	129.85	characters: garments	/characters/rbg/mh_teddy_shirtsleeves_c.2048.ktx2
+196311	266116	br	card	125.42	125.46	interiors: models	/models/interiors/fern.glb
+194105	311648	br	card	125.44	125.50	interiors: models	/models/interiors/lighter.glb
+192845	192845	-	card	132.11	132.18	characters: heads	/characters/rb/lead_cast_carl_mayhew_o.1024.ktx2
+191247	191247	-	menu	106.21	107.20	characters: body, anims, shared	/characters/hair_strands.png
+186808	186808	-	menu	106.17	107.43	interiors: surface textures	/textures/interiors/tile_subway_white/normal.jpg
+186744	186744	-	menu	106.21	107.15	interiors: surface textures	/textures/interiors/wood_paneling/normal.jpg
+185032	185032	-	menu	106.21	107.12	interiors: surface textures	/textures/interiors/wood_paneling/albedo.jpg
+182835	641250	br	title	0.05	0.18	code	/assets/Districts-DTyc3sm1.js
+182042	182042	-	menu	106.17	107.33	interiors: surface textures	/textures/interiors/tile_hex_mosaic/albedo.jpg
+180521	180521	-	menu	106.16	107.49	interiors: surface textures	/textures/interiors/plaster_peeling/albedo.jpg
+179705	179705	-	menu	106.21	107.27	interiors: surface textures	/textures/interiors/parquet/albedo.jpg
+176184	278676	br	menu	106.09	107.17	characters: garments	/characters/rbg/mh_women_top_skirt.bin
+175954	175954	-	title	7.42	7.49	characters: heads	/characters/rb/lead_teddy_c.1024.ktx2
+174681	174681	-	menu	106.18	107.28	interiors: surface textures	/textures/interiors/linoleum/albedo.jpg
+173264	173264	-	after	271.67	271.71	characters: heads	/characters/rb/Female_Party_01_o.webp
+171144	171144	-	menu	106.21	106.97	interiors: surface textures	/textures/interiors/fur_or_fleece/albedo.jpg
+166818	260216	br	card	136.32	136.36	characters: hair	/characters/rbh/bob01.bin
+163120	163120	-	menu	106.21	107.01	interiors: surface textures	/textures/interiors/formica_or_laminate_speckle/normal.jpg
+158811	256976	br	menu	106.08	106.86	characters: garments	/characters/rbg/mh_uniform_patrol.bin
+153104	153104	-	title	7.13	7.27	characters: body, anims, shared	/characters/skins_hi.webp
+152811	152811	-	title	1.89	2.25	exteriors: textures	/textures/exteriors/signs/lettering.1024.ktx2
+152082	271764	br	menu	106.08	106.99	characters: garments	/characters/rbg/mh_delphine_coat.bin
+150642	150642	-	menu	106.21	107.21	interiors: surface textures	/textures/interiors/wood_planks_good/normal.jpg
+150544	150544	-	menu	106.21	107.04	interiors: surface textures	/textures/interiors/metal_brushed/orm.jpg
+144488	350723	br	title	7.13	7.26	data: other	/data/lanes.bin
+143622	143622	-	menu	106.18	106.97	interiors: surface textures	/textures/interiors/terrazzo/orm.jpg
+143599	235888	br	menu	106.08	106.81	characters: garments	/characters/rbg/mh_teddy_shirtsleeves.bin
+142484	142484	-	title	7.13	7.25	characters: body, anims, shared	/characters/fabric_b_hi.webp
+142209	238132	br	menu	106.09	106.68	characters: garments	/characters/rbg/mh_women_knit_slacks.bin
+138625	138625	-	card	129.77	129.85	characters: garments	/characters/rbg/mh_uniform_patrol_c.2048.ktx2
+134435	134435	-	menu	106.21	106.90	interiors: surface textures	/textures/interiors/fur_or_fleece/normal.jpg
+132846	132846	-	title	7.13	7.26	characters: body, anims, shared	/characters/fabric_a_hi.webp
+124282	124282	-	title	7.42	7.48	characters: heads	/characters/rb/lead_teddy_o.1024.ktx2
+122304	209420	br	card	125.44	125.49	interiors: models	/models/interiors/postcards.glb
+118961	174572	br	after	267.95	267.98	characters: hair	/characters/rbh/ponytail01.bin
+112810	112810	-	card	223.11	223.14	characters: heads	/characters/rb/Male_Adult_04_o.webp
+111635	111635	-	card	129.77	129.84	characters: garments	/characters/rbg/mh_uniform_patrol_n.1024.ktx2
+111527	193820	br	menu	106.09	106.68	characters: garments	/characters/rbg/mh_women_top_slacks.bin
+104006	104006	-	menu	106.21	106.81	interiors: surface textures	/textures/interiors/metal_brushed/albedo.jpg
+100948	100948	-	menu	106.21	106.83	interiors: surface textures	/textures/interiors/parquet/normal.jpg
+100886	100886	-	card	126.38	126.41	characters: heads	/characters/rb/Female_Adult_01_o.webp
+99399	141368	br	card	160.12	160.15	characters: hair	/characters/rbh/long01.bin
+97804	134008	br	card	134.44	134.46	characters: hair	/characters/rbh/short01.bin
+96189	96189	-	menu	106.21	106.80	interiors: surface textures	/textures/interiors/concrete_floor_grimy/normal.jpg
+95860	95860	-	menu	106.16	106.90	interiors: surface textures	/textures/interiors/plaster_painted/albedo.jpg
+89236	89231	br	title	44.66	44.70	audio	/audio/rec/rec.room.0.webm
+89208	89203	br	title	44.66	44.70	audio	/audio/rec/rec.wash.0.webm
+87586	87586	-	card	137.82	137.85	characters: heads	/characters/rb/Male_Adult_02_o.webp
+86700	86700	-	menu	106.16	106.95	interiors: surface textures	/textures/interiors/plaster_painted/orm.jpg
+83396	83396	-	menu	106.17	106.78	interiors: surface textures	/textures/interiors/tile_subway_white/albedo.jpg
+80678	80678	-	title	6.42	6.47	vegetation	/vegetation/tex/tuft_albedo.1024.ktx2
+69440	242204	br	menu	106.08	106.45	code	/assets/heroWorker-BZogpD81.js
+66735	66735	-	menu	106.21	106.79	interiors: surface textures	/textures/interiors/linoleum/normal.jpg
+64789	64789	-	title	1.28	1.45	exteriors: textures	/textures/exteriors/signs/papers.1024.ktx2
+58155	75776	br	card	136.33	136.36	characters: hair	/characters/rbh/bob02.bin
+53322	104872	br	after	265.84	265.86	characters: heads	/characters/rb/Female_Party_01.bin
+52660	241229	br	title	7.00	7.03	data: other	/data/furniture.json
+49928	274904	br	title	0.05	0.13	page, fonts, other	/assets/Districts-Bc2obVB_.css
+49228	93536	br	card	165.87	165.89	characters: hair	/characters/rbh/afro01.bin
+44532	44532	-	after	271.67	271.69	characters: heads	/characters/rb/Female_Party_01_c.webp
+43747	43743	br	title	84.41	84.43	audio	/audio/rec/rec.bird.cardinal.1.webm
+43231	124468	br	after	265.83	265.86	characters: heads	/characters/rb/ict_m_afr_30s.bin
+43114	124460	br	card	127.88	127.90	characters: heads	/characters/rb/ict_m_afr_20s.bin
+43095	124472	br	after	265.83	265.86	characters: heads	/characters/rb/ict_m_lat_50.bin
+40714	66360	br	card	132.11	132.16	characters: heads	/characters/rb/ict_pool_topo.bin
+36553	36553	-	card	111.05	111.07	engine: sky	/textures/sky/qwantani_sunset_puresky.jpg
+36155	36155	-	card	111.05	111.07	engine: sky	/textures/sky/qwantani_dusk_1_puresky.jpg
+35640	62568	br	card	117.81	117.83	characters: heads	/characters/rb/Female_Adult_01.bin
+33880	59924	br	card	199.57	199.59	characters: heads	/characters/rb/Male_Adult_04.bin
+33730	58036	br	card	132.29	132.32	characters: heads	/characters/rb/Male_Adult_02.bin
+32853	32853	-	card	113.73	113.75	engine: sky	/textures/sky/qwantani_dusk_2_puresky.jpg
+31905	31905	-	title	9.44	9.46	engine: sky	/textures/sky/qwantani_noon_puresky.jpg
+31654	31654	-	card	115.02	115.04	engine: sky	/textures/sky/qwantani_late_afternoon_puresky.jpg
+31562	31562	-	card	126.38	126.40	characters: heads	/characters/rb/Female_Adult_01_c.webp
+30254	30254	-	title	11.78	11.80	engine: sky	/textures/sky/qwantani_mid_morning_puresky.jpg
+29182	49116	br	title	7.27	7.30	characters: heads	/characters/rb/lead_teddy.bin
+29047	41712	br	card	114.97	114.99	characters: hair	/characters/rbh/short04.bin
+27801	27801	-	menu	106.21	106.42	interiors: surface textures	/textures/interiors/metal_brushed/normal.jpg
+27524	27524	-	opening	240.45	240.48	characters: heads	/characters/rb/Male_Adult_16_c.webp
+27060	44044	br	card	132.29	132.31	characters: heads	/characters/rb/Male_Adult_11.bin
+26809	44620	br	opening	229.91	229.94	characters: heads	/characters/rb/Male_Adult_16.bin
+26544	26544	-	card	223.11	223.13	characters: heads	/characters/rb/Male_Adult_04_c.webp
+25992	125543	br	title	0.60	0.62	data: other	/data/streets.json
+25772	92050	br	title	0.65	0.68	data: other	/data/parks.json
+25704	25704	-	card	137.82	137.84	characters: heads	/characters/rb/Male_Adult_11_c.webp
+25602	44196	br	card	132.29	132.31	characters: heads	/characters/rb/Male_Adult_12.bin
+25308	25308	-	title	0.15	0.18	page, fonts, other	/fonts/LibreFranklin-500-900.woff2
+24539	64823	br	title	0.05	0.12	code	/assets/Atmosphere-BiDWGgyS.js
+23586	23586	-	card	137.82	137.85	characters: heads	/characters/rb/Male_Adult_02_c.webp
+22957	22957	-	menu	106.18	106.49	interiors: surface textures	/textures/interiors/terrazzo/normal.jpg
+22920	22920	-	after	271.66	271.68	characters: heads	/characters/rb/ict_m_lat_50_c.webp
+22278	22527	br	title	70.70	70.72	audio	/audio/rec/rec.bird.dove.1.webm
+22025	22251	br	title	79.29	79.31	audio	/audio/rec/rec.bird.dove.4.webm
+21258	21258	-	card	137.82	137.85	characters: heads	/characters/rb/Male_Adult_12_c.webp
+20498	20745	br	title	75.74	75.76	audio	/audio/rec/rec.bird.dove.3.webm
+20078	54109	br	title	0.85	2.29	code	/assets/TreeField-B-eI5p5c.js
+19470	19777	br	card	132.11	132.15	audio	/audio/rec/rec.bird.mockingbird.3.webm
+19379	19608	br	title	104.25	104.27	audio	/audio/rec/rec.bird.jay.5.webm
+19378	19378	-	card	137.82	137.84	characters: heads	/characters/rb/ict_m_afr_20s_c.webp
+18652	18652	-	after	271.66	271.68	characters: heads	/characters/rb/ict_m_lat_50_o.webp
+18586	18844	br	card	124.36	124.38	audio	/audio/rec/rec.bird.mockingbird.2.webm
+18578	18578	-	card	137.82	137.84	characters: heads	/characters/rb/ict_m_afr_20s_o.webp
+18538	18538	-	after	271.66	271.69	characters: heads	/characters/rb/ict_m_afr_30s_o.webp
+18453	18676	br	menu	106.05	106.07	audio	/audio/rec/rec.bird.mockingbird.0.webm
+17701	17960	br	card	163.68	163.70	audio	/audio/rec/rec.bird.mockingbird.4.webm
+17614	17614	-	menu	106.18	106.50	interiors: surface textures	/textures/interiors/terrazzo_lobby/normal.jpg
+17036	17258	br	title	84.41	84.43	audio	/audio/rec/rec.bird.pigeon.2.webm
+16772	52542	br	title	0.05	0.11	code	/assets/secondary-DiCRnArO.js
+16631	51547	br	title	0.82	1.06	code	/assets/heroWorker-C-XpYIQD.js
+16620	16620	-	menu	107.24	107.40	page, fonts, other	/fonts/T74Cursor-400.woff2
+16565	16785	br	title	102.37	102.39	audio	/audio/rec/rec.bird.jay.4.webm
+16479	16684	br	title	83.08	83.11	audio	/audio/rec/rec.bird.cardinal.0.webm
+16352	16352	-	after	271.66	271.68	characters: heads	/characters/rb/ict_m_afr_30s_c.webp
+16280	16280	-	title	7.05	7.07	page, fonts, other	/fonts/T74Heros-700.woff2
+16096	16096	-	title	7.61	7.63	page, fonts, other	/fonts/T74HerosCn-700.woff2
+15992	15992	-	title	10.92	10.94	page, fonts, other	/fonts/T74Heros-400.woff2
+15984	15984	-	card	199.56	199.58	page, fonts, other	/fonts/T74HerosCn-400.woff2
+15976	15976	-	title	16.54	16.56	ui: map	/map/aerial/3/0_1.webp
+15671	40276	br	title	0.57	0.59	code	/assets/chunkWorker-BprEIZNO.js
+15408	15643	br	title	83.09	83.11	audio	/audio/rec/rec.bird.pigeon.1.webm
+15378	15590	br	menu	109.82	109.85	audio	/audio/rec/rec.bird.mockingbird.1.webm
+14862	14862	-	card	125.55	125.57	interiors: surface textures	/textures/interiors/covers/c4.jpg
+14810	15019	br	title	68.58	68.60	audio	/audio/rec/rec.bird.dove.0.webm
+14798	15028	br	menu	106.05	106.07	audio	/audio/rec/rec.bird.grackle.0.webm
+14721	57529	br	title	1.43	1.54	page, fonts, other	/basis/basis_transcoder.js
+14614	14614	-	title	16.54	16.56	ui: map	/map/aerial/3/0_0.webp
+14382	14382	-	card	125.55	125.57	interiors: surface textures	/textures/interiors/covers/c2.jpg
+13929	61927	br	title	11.87	11.89	code	/assets/pocketbook-CLR-ofg0.js
+13855	14051	br	title	72.99	73.01	audio	/audio/rec/rec.bird.dove.2.webm
+13686	13686	-	title	16.54	16.56	ui: map	/map/aerial/3/1_0.webp
+13460	13460	-	title	16.55	16.58	ui: map	/map/aerial/2/2_2.webp
+13456	38684	br	title	0.05	0.11	code	/assets/principals-DPpWjBOQ.js
+13176	13176	-	title	16.54	16.56	ui: map	/map/aerial/3/1_1.webp
+13168	38993	br	title	7.29	7.31	code	/assets/processors-BvlCjvhK.js
+13167	13452	br	menu	109.82	109.85	audio	/audio/rec/rec.bird.grackle.1.webm
+13060	13060	-	title	16.55	16.57	ui: map	/map/aerial/2/2_1.webp
+13055	13293	br	card	163.67	163.70	audio	/audio/rec/rec.bird.grackle.4.webm
+12808	12808	-	title	16.55	16.57	ui: map	/map/aerial/2/1_3.webp
+12722	12930	br	title	88.55	88.57	audio	/audio/rec/rec.bird.pigeon.3.webm
+12702	12702	-	title	16.55	16.58	ui: map	/map/aerial/2/0_3.webp
+12430	12681	br	title	94.07	94.09	audio	/audio/rec/rec.bird.catbird.2.webm
+12368	12368	-	title	16.55	16.58	ui: map	/map/aerial/2/2_3.webp
+12256	12256	-	card	125.54	125.56	interiors: surface textures	/textures/interiors/covers/c0.jpg
+12134	12134	-	title	16.55	16.57	ui: map	/map/aerial/2/2_0.webp
+11630	11630	-	title	16.54	16.57	ui: map	/map/aerial/2/0_0.webp
+11334	40366	br	title	22.14	22.16	code	/assets/bakeWorker-CzzHV43N.js
+11126	11126	-	title	16.55	16.57	ui: map	/map/aerial/2/1_0.webp
+11124	11344	br	card	124.36	124.38	audio	/audio/rec/rec.bird.grackle.2.webm
+10933	11209	br	card	132.11	132.14	audio	/audio/rec/rec.bird.grackle.3.webm
+10708	10708	-	title	16.55	16.57	ui: map	/map/aerial/2/1_1.webp
+10600	10600	-	title	16.55	16.58	ui: map	/map/aerial/2/3_0.webp
+10540	10540	-	title	16.55	16.57	ui: map	/map/aerial/2/0_1.webp
+10386	10386	-	title	16.55	16.57	ui: map	/map/aerial/2/0_2.webp
+10336	10564	br	title	68.59	68.61	audio	/audio/rec/rec.bird.sparrow.1.webm
+10295	10462	br	title	81.82	81.84	audio	/audio/rec/rec.bird.pigeon.0.webm
+10070	10338	br	title	91.35	91.37	audio	/audio/rec/rec.bird.catbird.1.webm
+10007	10257	br	title	96.39	96.41	audio	/audio/rec/rec.bird.cardinal.5.webm
+9819	10025	br	title	96.39	96.41	audio	/audio/rec/rec.bird.jay.1.webm
+9811	9999	br	title	68.59	68.61	audio	/audio/rec/rec.bird.robin.1.webm
+9807	10022	br	title	100.12	100.14	audio	/audio/rec/rec.bird.jay.2.webm
+9776	9776	-	title	16.55	16.57	ui: map	/map/aerial/2/1_2.webp
+9484	9707	br	title	101.22	101.25	audio	/audio/rec/rec.bird.jay.3.webm
+9450	26009	br	title	0.05	0.10	code	/assets/windowRooms-C5g94AKH.js
+9428	9652	br	title	75.74	75.76	audio	/audio/rec/rec.bird.sparrow.4.webm
+9393	9591	br	title	94.07	94.09	audio	/audio/rec/rec.bird.jay.0.webm
+9339	24204	br	title	0.05	0.10	code	/assets/World-BU7BTaZF.js
+9234	9491	br	title	89.94	89.96	audio	/audio/rec/rec.bird.catbird.0.webm
+9186	9391	br	title	100.12	100.14	audio	/audio/rec/rec.bird.gull.0.webm
+9141	11788	br	title	7.78	7.80	engine: city chunks	/data/chunks/0_-1.bin
+9105	28418	br	title	0.05	0.10	code	/assets/side-BdB6gKpS.js
+9039	9271	br	title	96.39	96.41	audio	/audio/rec/rec.bird.catbird.3.webm
+9033	9285	br	title	70.70	70.72	audio	/audio/rec/rec.bird.sparrow.2.webm
+8946	9176	br	title	83.09	83.11	audio	/audio/rec/rec.bird.starling.1.webm
+8936	9157	br	title	102.37	102.39	audio	/audio/rec/rec.bird.gull.2.webm
+8821	12993	br	title	11.59	11.61	engine: city chunks	/data/chunks/-4_0.bin
+8553	8796	br	title	72.98	73.01	audio	/audio/rec/rec.bird.robin.3.webm
+8539	8806	br	title	67.48	67.50	audio	/audio/rec/rec.bird.sparrow.0.webm
+8478	13102	br	title	11.57	11.59	engine: city chunks	/data/chunks/-7_-1.bin
+8380	8380	-	title	16.55	16.58	ui: map	/map/aerial/2/3_1.webp
+8364	8624	br	title	72.98	73.01	audio	/audio/rec/rec.bird.sparrow.3.webm
+8280	8474	br	title	101.22	101.25	audio	/audio/rec/rec.bird.gull.1.webm
+8242	8242	-	card	126.38	126.40	characters: heads	/characters/rb/Female_Adult_01_n.webp
+8224	154213	br	title	6.36	6.39	vegetation	/vegetation/lawns.bin
+8174	8428	br	title	94.07	94.09	audio	/audio/rec/rec.bird.cardinal.4.webm
+8165	8367	br	title	70.70	70.72	audio	/audio/rec/rec.bird.robin.2.webm
+8141	12115	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_0.bin
+8116	8325	br	title	79.29	79.31	audio	/audio/rec/rec.bird.sparrow.5.webm
+7751	7966	br	title	79.29	79.31	audio	/audio/rec/rec.bird.robin.5.webm
+7723	73723	br	title	7.30	7.32	data: other	/data/ui/places.json
+7697	7895	br	title	104.25	104.27	audio	/audio/rec/rec.bird.gull.3.webm
+7697	7831	br	card	182.13	182.15	audio	/audio/rec/rec.dog.tags.0.webm
+7638	7638	-	title	16.55	16.58	ui: map	/map/aerial/2/3_3.webp
+7601	12062	br	title	11.64	11.66	engine: city chunks	/data/chunks/2_-8.bin
+7567	11033	br	title	11.57	11.59	engine: city chunks	/data/chunks/-7_-9.bin
+7440	7661	br	title	67.48	67.50	audio	/audio/rec/rec.bird.robin.0.webm
+7409	7551	br	card	221.05	221.08	audio	/audio/rec/rec.dog.tags.1.webm
+7396	11049	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_0.bin
+7299	154213	br	title	6.36	6.39	vegetation	/vegetation/walks.bin
+7286	7286	-	title	16.55	16.58	ui: map	/map/aerial/2/3_2.webp
+7279	7479	br	title	75.74	75.76	audio	/audio/rec/rec.bird.robin.4.webm
+7115	7339	br	title	104.24	104.27	audio	/audio/rec/rec.bird.crow.3.webm
+7112	7237	br	opening	236.75	236.77	audio	/audio/rec/rec.dog.bark.4.webm
+7093	9530	br	title	11.64	11.66	engine: city chunks	/data/chunks/1_-7.bin
+7074	9808	br	title	0.60	0.62	data: other	/data/skyline.bin
+6975	7214	br	title	102.36	102.39	audio	/audio/rec/rec.bird.crow.2.webm
+6966	17676	br	title	0.05	0.10	code	/assets/leads-CB5ug2Z8.js
+6958	9196	br	title	11.57	11.59	engine: city chunks	/data/chunks/-7_-6.bin
+6942	7059	br	card	223.11	223.13	audio	/audio/rec/rec.dog.bark.3.webm
+6864	7058	br	title	100.12	100.14	audio	/audio/rec/rec.bird.crow.0.webm
+6850	6974	br	card	189.85	189.87	audio	/audio/rec/rec.dog.bark.2.webm
+6842	26486	br	card	126.49	126.51	code	/assets/meshopt_decoder.module-DXTYc6wn.js
+6834	6947	br	card	165.86	165.88	audio	/audio/rec/rec.dog.bark.1.webm
+6747	9552	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_-9.bin
+6738	6866	br	card	134.58	134.60	audio	/audio/rec/rec.dog.bark.0.webm
+6664	9735	br	title	11.63	11.65	engine: city chunks	/data/chunks/-1_-8.bin
+6599	6798	br	title	101.22	101.24	audio	/audio/rec/rec.bird.crow.1.webm
+6583	6814	br	title	89.94	89.96	audio	/audio/rec/rec.bird.pigeon.4.webm
+6550	9712	br	title	11.58	11.61	engine: city chunks	/data/chunks/-4_-1.bin
+6538	9984	br	title	11.63	11.65	engine: city chunks	/data/chunks/0_-9.bin
+6473	8709	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_-6.bin
+6471	8755	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_-3.bin
+6465	9610	br	title	11.64	11.66	engine: city chunks	/data/chunks/2_-9.bin
+6359	6570	br	title	87.20	87.23	audio	/audio/rec/rec.bird.starling.3.webm
+6321	9155	br	title	11.64	11.66	engine: city chunks	/data/chunks/1_-4.bin
+6204	8487	br	title	7.77	7.80	engine: city chunks	/data/chunks/0_0.bin
+6191	6380	br	title	91.35	91.37	audio	/audio/rec/rec.bird.pigeon.5.webm
+6176	6404	br	title	91.35	91.37	audio	/audio/rec/rec.bird.cardinal.3.webm
+6174	8617	br	title	11.60	11.62	engine: city chunks	/data/chunks/-2_-8.bin
+6148	9431	br	title	11.63	11.65	engine: city chunks	/data/chunks/0_-8.bin
+6129	8283	br	title	11.62	11.64	engine: city chunks	/data/chunks/-2_-4.bin
+6128	8541	br	title	11.64	11.66	engine: city chunks	/data/chunks/1_-6.bin
+6078	8984	br	title	11.64	11.66	engine: city chunks	/data/chunks/1_-8.bin
+6076	6076	-	after	271.67	271.69	characters: heads	/characters/rb/Female_Party_01_n.webp
+6072	6271	br	title	88.55	88.58	audio	/audio/rec/rec.bird.cardinal.2.webm
+5981	8444	br	title	11.60	11.62	engine: city chunks	/data/chunks/-2_-7.bin
+5973	7848	br	title	11.57	11.59	engine: city chunks	/data/chunks/-7_-5.bin
+5929	8372	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_-7.bin
+5846	8489	br	title	10.99	11.02	engine: city chunks	/data/chunks/-2_-3.bin
+5837	8038	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_-1.bin
+5789	8151	br	title	11.17	11.19	engine: city chunks	/data/chunks/1_-3.bin
+5768	7785	br	title	11.00	11.02	engine: city chunks	/data/chunks/1_0.bin
+5746	8270	br	title	11.62	11.64	engine: city chunks	/data/chunks/-2_-6.bin
+5739	5989	br	title	81.82	81.84	audio	/audio/rec/rec.bird.starling.0.webm
+5692	8381	br	title	11.63	11.65	engine: city chunks	/data/chunks/0_-7.bin
+5636	7229	br	title	10.98	11.00	engine: city chunks	/data/chunks/0_-3.bin
+5626	8436	br	title	11.57	11.60	engine: city chunks	/data/chunks/-7_0.bin
+5612	8170	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_-9.bin
+5577	7569	br	title	7.77	7.80	engine: city chunks	/data/chunks/-1_-2.bin
+5559	7771	br	title	11.59	11.61	engine: city chunks	/data/chunks/-3_-8.bin
+5548	8125	br	title	10.98	11.00	engine: city chunks	/data/chunks/1_-1.bin
+5521	7565	br	title	10.97	10.99	engine: city chunks	/data/chunks/-1_-3.bin
+5497	8260	br	title	11.59	11.61	engine: city chunks	/data/chunks/-3_-3.bin
+5472	8175	br	title	11.59	11.61	engine: city chunks	/data/chunks/-3_-7.bin
+5345	7432	br	title	7.78	7.80	engine: city chunks	/data/chunks/-2_-2.bin
+5338	7445	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_-3.bin
+5262	7274	br	title	11.64	11.66	engine: city chunks	/data/chunks/1_-5.bin
+5181	7009	br	title	10.99	11.01	engine: city chunks	/data/chunks/1_-2.bin
+5134	6984	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_-1.bin
+5103	24516	br	title	18.69	18.71	content	/content/foreshadow.json
+5088	7732	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_-5.bin
+5040	7194	br	title	11.63	11.65	engine: city chunks	/data/chunks/0_-5.bin
+4995	6847	br	title	11.63	11.65	engine: city chunks	/data/chunks/0_-4.bin
+4968	7393	br	title	11.62	11.64	engine: city chunks	/data/chunks/-2_-5.bin
+4925	7285	br	title	11.11	11.13	engine: city chunks	/data/chunks/-3_-1.bin
+4879	7445	br	title	11.63	11.65	engine: city chunks	/data/chunks/-1_-9.bin
+4870	4870	-	card	137.82	137.84	characters: heads	/characters/rb/Male_Adult_02_n.webp
+4803	6823	br	title	11.59	11.61	engine: city chunks	/data/chunks/-3_0.bin
+4798	4798	-	card	223.11	223.13	characters: heads	/characters/rb/Male_Adult_04_n.webp
+4716	6061	br	title	7.77	7.80	engine: city chunks	/data/chunks/0_-2.bin
+4706	4907	br	title	84.40	84.43	audio	/audio/rec/rec.bird.starling.2.webm
+4686	6705	br	title	7.77	7.80	engine: city chunks	/data/chunks/-1_-1.bin
+4652	6954	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_-4.bin
+4559	6636	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_-4.bin
+4514	6375	br	title	11.63	11.65	engine: city chunks	/data/chunks/-1_-4.bin
+4497	6269	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_-8.bin
+4472	6393	br	title	11.63	11.65	engine: city chunks	/data/chunks/-1_-7.bin
+4446	6321	br	title	11.63	11.65	engine: city chunks	/data/chunks/0_-6.bin
+4437	6240	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_-7.bin
+4436	6549	br	title	11.58	11.60	engine: city chunks	/data/chunks/-4_-5.bin
+4357	5543	br	title	11.57	11.59	engine: city chunks	/data/chunks/-7_-7.bin
+4322	6129	br	title	7.78	7.80	engine: city chunks	/data/chunks/-2_0.bin
+4310	10656	br	title	7.29	7.31	code	/assets/luxury-DdGVD6aa.js
+4309	6098	br	title	11.63	11.65	engine: city chunks	/data/chunks/-1_-6.bin
+4301	29049	br	title	23.53	23.56	audio	/audio/rec/rec.json
+4286	4286	-	card	137.82	137.84	characters: heads	/characters/rb/Male_Adult_12_n.webp
+4233	6059	br	title	11.58	11.60	engine: city chunks	/data/chunks/-4_-8.bin
+4163	5802	br	title	11.57	11.59	engine: city chunks	/data/chunks/-7_-8.bin
+4141	5947	br	title	11.58	11.60	engine: city chunks	/data/chunks/-4_-9.bin
+4139	5655	br	title	11.59	11.61	engine: city chunks	/data/chunks/-3_-9.bin
+4130	4130	-	opening	240.45	240.48	characters: heads	/characters/rb/Male_Adult_16_n.webp
+4124	5014	br	title	11.57	11.59	engine: city chunks	/data/chunks/-7_-2.bin
+4112	5493	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_-6.bin
+4070	13911	br	title	15.14	15.16	code	/assets/phone-DPyj9eOm.js
+4069	5945	br	title	7.77	7.80	engine: city chunks	/data/chunks/-2_-1.bin
+3991	6021	br	title	11.08	11.11	engine: city chunks	/data/chunks/-3_-2.bin
+3943	5696	br	title	11.57	11.60	engine: city chunks	/data/chunks/-6_-10.bin
+3923	5445	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_-5.bin
+3898	5404	br	title	11.60	11.62	engine: city chunks	/data/chunks/-2_-9.bin
+3892	5622	br	title	7.77	7.80	engine: city chunks	/data/chunks/-1_0.bin
+3888	3888	-	card	129.77	129.79	characters: garments	/characters/rbg/mh_teddy_shirtsleeves_r.1024.ktx2
+3888	3888	-	card	129.77	129.79	characters: garments	/characters/rbg/mh_uniform_patrol_r.1024.ktx2
+3887	5463	br	title	11.59	11.61	engine: city chunks	/data/chunks/-3_-4.bin
+3875	5967	br	title	11.64	11.66	engine: city chunks	/data/chunks/2_-10.bin
+3851	5453	br	title	11.64	11.66	engine: city chunks	/data/chunks/2_-7.bin
+3771	5536	br	title	11.58	11.60	engine: city chunks	/data/chunks/-4_-7.bin
+3742	5294	br	title	11.58	11.61	engine: city chunks	/data/chunks/-4_-3.bin
+3733	4895	br	title	11.58	11.61	engine: city chunks	/data/chunks/-4_-2.bin
+3710	5150	br	title	11.59	11.61	engine: city chunks	/data/chunks/-3_-6.bin
+3659	6080	br	title	11.59	11.61	engine: city chunks	/data/chunks/-3_-5.bin
+3656	3656	-	card	137.82	137.84	characters: heads	/characters/rb/Male_Adult_11_n.webp
+3629	5839	br	title	11.63	11.65	engine: city chunks	/data/chunks/-1_-5.bin
+3572	3572	-	title	16.55	16.57	ui: map	/map/aerial/2/0_4.webp
+3569	4641	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_-2.bin
+3566	5293	br	title	11.58	11.60	engine: city chunks	/data/chunks/-4_-6.bin
+3540	5195	br	title	11.58	11.60	engine: city chunks	/data/chunks/-6_1.bin
+3524	15711	br	title	7.63	7.65	code	/assets/newspapers-BHpys0TD.js
+3468	4799	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_1.bin
+3436	4714	br	title	11.59	11.61	engine: city chunks	/data/chunks/-4_1.bin
+3422	4519	br	title	11.57	11.59	engine: city chunks	/data/chunks/-7_-4.bin
+3416	5415	br	title	11.63	11.65	engine: city chunks	/data/chunks/0_-10.bin
+3396	3396	-	title	16.55	16.58	ui: map	/map/aerial/2/1_4.webp
+3362	3362	-	title	16.55	16.58	ui: map	/map/aerial/2/4_0.webp
+3338	4448	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_-2.bin
+3200	4433	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_-9.bin
+3176	4313	br	title	11.64	11.66	engine: city chunks	/data/chunks/1_-9.bin
+3157	19185	br	title	18.69	18.71	content	/content/places.json
+3118	26812	br	title	7.13	7.18	code	/assets/narrativeContent-BTqP0xFO.js
+3070	4374	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_-8.bin
+3048	4381	br	title	11.57	11.59	engine: city chunks	/data/chunks/-7_-10.bin
+3045	4172	br	title	11.64	11.66	engine: city chunks	/data/chunks/1_1.bin
+3040	3040	-	title	16.55	16.58	ui: map	/map/aerial/2/2_4.webp
+3001	14007	br	title	0.54	0.56	data: other	/data/world.json
+2951	4275	br	title	11.57	11.60	engine: city chunks	/data/chunks/-7_1.bin
+2944	2944	-	title	16.55	16.58	ui: map	/map/aerial/2/3_4.webp
+2855	3925	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_-8.bin
+2796	11639	br	title	16.56	16.58	content	/content/barks/police_radio.json
+2781	11366	br	card	215.62	215.64	content	/content/barks/commuter.json
+2750	3648	br	title	11.58	11.61	engine: city chunks	/data/chunks/-4_-4.bin
+2736	2736	-	title	16.54	16.56	ui: map	/map/aerial/3/0_2.webp
+2728	4386	br	title	11.65	11.67	engine: city chunks	/data/chunks/3_-9.bin
+2653	3820	br	title	11.64	11.66	engine: city chunks	/data/chunks/1_-10.bin
+2636	3601	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_-3.bin
+2626	3612	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_-1.bin
+2605	3734	br	title	11.63	11.65	engine: city chunks	/data/chunks/-1_-10.bin
+2570	3808	br	title	11.65	11.67	engine: city chunks	/data/chunks/3_-8.bin
+2531	3396	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_0.bin
+2511	24548	br	title	7.13	7.18	characters: heads	/characters/rb/index.json
+2418	7525	br	title	21.37	21.39	content	/content/radio.json
+2294	2294	-	title	16.54	16.56	ui: map	/map/aerial/3/1_2.webp
+2241	5136	br	card	223.10	223.12	code	/assets/m01_opening-BvJ65FKZ.js
+2171	3015	br	title	11.63	11.66	engine: city chunks	/data/chunks/0_1.bin
+2105	2801	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_-2.bin
+2042	2749	br	title	11.57	11.59	engine: city chunks	/data/chunks/-7_-3.bin
+1989	2877	br	title	11.63	11.65	engine: city chunks	/data/chunks/-1_1.bin
+1877	2592	br	title	11.58	11.60	engine: city chunks	/data/chunks/-5_-10.bin
+1873	5681	br	opening	227.81	227.83	code	/assets/m01_opening.layout-BMIF4ugM.js
+1862	1862	-	title	16.54	16.56	ui: map	/map/aerial/3/2_0.webp
+1748	2632	br	title	11.59	11.61	engine: city chunks	/data/chunks/-3_1.bin
+1734	3920	br	title	7.29	7.32	code	/assets/precincts-w-Kk3-mH.js
+1723	2572	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_-5.bin
+1700	2292	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_-6.bin
+1684	2286	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_-7.bin
+1674	2432	br	title	11.63	11.65	engine: city chunks	/data/chunks/-2_1.bin
+1657	2301	br	title	11.59	11.61	engine: city chunks	/data/chunks/-3_-10.bin
+1611	8585	br	title	0.46	0.48	engine: sky	/textures/sky/index.json
+1526	4926	br	card	137.91	137.93	content	/content/barks/foreshadow.json
+1495	1978	br	title	11.59	11.61	engine: city chunks	/data/chunks/-2_-10.bin
+1476	2042	br	title	11.65	11.67	engine: city chunks	/data/chunks/3_-10.bin
+1398	1725	br	title	11.58	11.60	engine: city chunks	/data/chunks/-4_-10.bin
+1299	3602	br	title	7.29	7.32	code	/assets/weapons-t-Q1wh6B.js
+1235	1793	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_-4.bin
+1191	3530	br	title	0.01	0.04	page, fonts, other	/index.html
+1174	7889	br	title	10.95	10.97	interiors: data	/data/interiors/slice_bays.json
+1160	1688	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_-10.bin
+1105	1457	br	title	11.57	11.59	engine: city chunks	/data/chunks/-8_1.bin
+1034	2169	br	title	0.05	0.12	code	/assets/Settings-B__-bGpl.js
+946	946	-	card	137.82	137.84	characters: heads	/characters/rb/ict_m_afr_20s_n.webp
+932	932	-	after	271.66	271.68	characters: heads	/characters/rb/ict_m_afr_30s_n.webp
+918	918	-	after	271.66	271.68	characters: heads	/characters/rb/ict_m_lat_50_n.webp
+874	5242	br	menu	106.08	106.14	characters: garments	/characters/rbg/index.json
+846	1149	br	title	11.64	11.66	engine: city chunks	/data/chunks/2_-6.bin
+842	6283	br	title	0.05	0.11	page, fonts, other	/ui/wordmark.svg
+822	1170	br	title	11.65	11.67	engine: city chunks	/data/chunks/3_-7.bin
+808	997	br	title	11.64	11.66	engine: city chunks	/data/chunks/2_-4.bin
+806	806	-	title	16.54	16.57	ui: map	/map/aerial/3/2_1.webp
+802	802	-	title	16.55	16.58	ui: map	/map/aerial/2/4_1.webp
+792	984	br	title	11.64	11.67	engine: city chunks	/data/chunks/2_-3.bin
+776	2236	br	title	17.16	17.19	content	/content/barks/cop_killed.json
+764	764	-	title	16.55	16.58	ui: map	/map/aerial/2/4_3.webp
+754	754	-	title	16.55	16.57	ui: map	/map/aerial/2/4_2.webp
+750	1801	br	menu	108.57	108.59	interiors: data	/data/interiors/collectibles.json
+743	2598	br	after	254.79	254.81	content	/content/dialogue/m01_offer.json
+723	1719	br	title	7.29	7.31	code	/assets/quest-r3FYVFKJ.js
+701	1301	br	title	0.05	0.10	code	/assets/util-BRR-DDXW.js
+671	825	br	title	11.64	11.66	engine: city chunks	/data/chunks/2_-5.bin
+630	790	br	title	11.64	11.67	engine: city chunks	/data/chunks/2_-2.bin
+612	1675	br	title	0.60	0.62	engine: ground/facade materials	/textures/materials/index.json
+518	1748	br	after	254.79	254.81	content	/content/dialogue/m01_stickup_after.json
+517	659	br	title	11.64	11.67	engine: city chunks	/data/chunks/2_-1.bin
+505	1131	br	title	7.29	7.31	code	/assets/consumables-BRC2zMW8.js
+497	2237	br	title	0.04	0.07	page, fonts, other	/fonts/fonts.css
+494	1022	br	title	17.16	17.19	code	/assets/call_bernard-Yy7O3y4i.js
+493	847	br	title	0.05	0.10	code	/assets/terrain-c7lyRgHH.js
+488	1208	br	title	7.29	7.31	code	/assets/evidence-D0CSUKna.js
+472	1188	br	after	254.79	254.81	content	/content/dialogue/m01_lobby.json
+432	829	br	title	17.16	17.19	code	/assets/call_nora-DOorW49B.js
+425	856	br	title	17.16	17.19	code	/assets/call_whitlock-CLuWZIVo.js
+419	844	br	title	17.16	17.19	code	/assets/call_kearney-BK65HRCC.js
+418	786	br	title	17.16	17.19	code	/assets/call_rita-D4cdwkAx.js
+416	1023	br	after	254.79	254.81	content	/content/dialogue/m01_walk_b.json
+414	828	br	title	17.16	17.19	code	/assets/call_calloway-BberBLbT.js
+410	852	br	title	17.16	17.19	code	/assets/call_marjorie-NkggUuwu.js
+407	994	br	after	254.78	254.81	content	/content/dialogue/m01_prow.json
+404	404	-	title	16.55	16.58	ui: map	/map/aerial/2/4_4.webp
+401	952	br	after	254.79	254.81	content	/content/dialogue/m01_walk_c.json
+393	749	br	opening	236.74	236.77	code	/assets/m01_prow-Cmdn3Ip4.js
+381	970	br	after	254.79	254.81	content	/content/dialogue/m01_walk_a.json
+357	687	br	title	7.29	7.31	code	/assets/keys-BsD9w4fn.js
+332	332	-	title	16.54	16.57	ui: map	/map/aerial/3/2_2.webp
+272	1543	br	title	2.34	2.37	vegetation	/vegetation/skeletons.json
+248	309	br	title	11.65	11.67	engine: city chunks	/data/chunks/2_1.bin
+245	356	br	title	11.65	11.67	engine: city chunks	/data/chunks/2_0.bin
+222	309	br	card	126.42	126.45	characters: heads	/characters/rb/lead_cast_carl_mayhew_c.json
+215	282	br	card	126.42	126.45	characters: heads	/characters/rb/lead_cast_carl_mayhew_o.json
+206	277	br	card	126.42	126.45	characters: heads	/characters/rb/lead_cast_carl_mayhew_n.json
+204	908	br	title	22.14	22.16	audio	/audio/manifest.json
+181	245	br	title	0.84	0.98	exteriors: textures	/textures/exteriors/terracotta_glazed_buff/albedo.json
+178	243	br	title	0.83	1.61	exteriors: textures	/textures/exteriors/terracotta_unglazed/albedo.json
+172	241	br	title	0.83	0.98	exteriors: textures	/textures/exteriors/brick_red_pressed/albedo.json
+172	239	br	title	0.84	0.91	exteriors: textures	/textures/exteriors/limestone_ashlar/albedo.json
+171	237	br	title	0.83	0.86	exteriors: textures	/textures/exteriors/brick_painted/albedo.json
+171	239	br	title	0.84	0.86	exteriors: textures	/textures/exteriors/asphalt_patched/albedo.json
+170	234	br	title	0.83	0.85	exteriors: textures	/textures/exteriors/slate_roof/albedo.json
+169	235	br	title	0.83	0.85	exteriors: textures	/textures/exteriors/brick_sooty/albedo.json
+167	230	br	title	0.63	0.65	engine: ground/facade materials	/textures/materials/terracotta_glazed/albedo.json
+167	234	br	title	0.83	1.50	exteriors: textures	/textures/exteriors/stone_trim/albedo.json
+167	234	br	title	0.83	1.06	exteriors: textures	/textures/exteriors/iron_black/albedo.json
+166	231	br	title	0.63	0.65	engine: ground/facade materials	/textures/materials/cast_iron_painted/albedo.json
+165	220	br	title	0.05	0.11	code	/assets/rolldown-runtime-P3Pd_6ND.js
+164	210	br	title	0.84	0.86	exteriors: textures	/textures/exteriors/terracotta_glazed_buff/orm.json
+163	229	br	title	0.62	0.64	engine: ground/facade materials	/textures/materials/brick_tenement/albedo.json
+163	474	br	title	7.29	7.31	code	/assets/ammo-DnAIvJnl.js
+161	226	br	title	0.62	0.64	engine: ground/facade materials	/textures/materials/asphalt_road/albedo.json
+161	207	br	title	0.83	0.91	exteriors: textures	/textures/exteriors/terracotta_unglazed/orm.json
+160	213	br	title	0.83	1.68	exteriors: textures	/textures/exteriors/terracotta_unglazed/normal.json
+160	216	br	title	0.84	0.86	exteriors: textures	/textures/exteriors/terracotta_glazed_buff/normal.json
+159	222	br	title	0.62	0.64	engine: ground/facade materials	/textures/materials/sidewalk/albedo.json
+159	224	br	title	0.62	0.65	engine: ground/facade materials	/textures/materials/brownstone/albedo.json
+158	222	br	title	0.63	0.65	engine: ground/facade materials	/textures/materials/tar_roof/albedo.json
+157	220	br	title	3.50	3.59	vegetation	/vegetation/tex/leaf_locust_albedo.json
+157	220	br	title	3.50	3.71	vegetation	/vegetation/tex/leaf_pinoak_albedo.json
+156	206	br	title	0.83	1.20	exteriors: textures	/textures/exteriors/brick_red_pressed/orm.json
+156	222	br	card	126.38	126.40	characters: garments	/characters/rbg/mh_teddy_shirtsleeves_c.json
+155	219	br	title	3.50	3.55	vegetation	/vegetation/tex/leaf_plane_albedo.json
+155	217	br	title	3.50	3.59	vegetation	/vegetation/tex/leaf_elm_albedo.json
+154	211	br	title	0.83	1.13	exteriors: textures	/textures/exteriors/brick_red_pressed/normal.json
+154	204	br	title	0.84	2.10	exteriors: textures	/textures/exteriors/asphalt_patched/orm.json
+154	215	br	title	6.73	6.75	vegetation	/vegetation/tex/litter_albedo.json
+153	209	br	title	0.84	2.03	exteriors: textures	/textures/exteriors/asphalt_patched/normal.json
+152	199	br	title	0.83	0.86	exteriors: textures	/textures/exteriors/stone_trim/orm.json
+152	207	br	title	0.84	1.43	exteriors: textures	/textures/exteriors/brick_painted/normal.json
+152	202	br	title	0.84	1.13	exteriors: textures	/textures/exteriors/brick_painted/orm.json
+152	203	br	title	0.84	1.20	exteriors: textures	/textures/exteriors/limestone_ashlar/orm.json
+152	203	br	title	0.84	0.90	exteriors: textures	/textures/exteriors/signs/subwaygraf.json
+151	205	br	title	0.83	1.28	exteriors: textures	/textures/exteriors/brick_sooty/normal.json
+151	200	br	title	0.83	1.36	exteriors: textures	/textures/exteriors/brick_sooty/orm.json
+150	200	br	title	0.63	0.65	engine: ground/facade materials	/textures/materials/terracotta_glazed/normal.json
+150	195	br	title	0.63	0.65	engine: ground/facade materials	/textures/materials/terracotta_glazed/orm.json
+150	204	br	title	0.83	1.55	exteriors: textures	/textures/exteriors/stone_trim/normal.json
+150	203	br	title	0.83	1.81	exteriors: textures	/textures/exteriors/iron_black/normal.json
+150	208	br	title	0.84	1.95	exteriors: textures	/textures/exteriors/limestone_ashlar/normal.json
+150	205	br	title	0.84	0.91	exteriors: textures	/textures/exteriors/signs/upperletters.json
+149	204	br	title	0.83	0.98	exteriors: textures	/textures/exteriors/slate_roof/normal.json
+149	199	br	title	0.83	1.76	exteriors: textures	/textures/exteriors/slate_roof/orm.json
+149	199	br	title	0.83	0.86	exteriors: textures	/textures/exteriors/iron_black/orm.json
+149	199	br	title	0.84	1.88	exteriors: textures	/textures/exteriors/signs/lettering.json
+149	218	br	card	126.38	126.40	characters: garments	/characters/rbg/mh_uniform_patrol_c.json
+148	196	br	title	0.63	0.65	engine: ground/facade materials	/textures/materials/cast_iron_painted/orm.json
+148	202	br	title	0.84	1.36	exteriors: textures	/textures/exteriors/signs/propsigns.json
+147	199	br	title	0.84	2.15	exteriors: textures	/textures/exteriors/signs/fascia.json
+146	197	br	title	0.62	0.64	engine: ground/facade materials	/textures/materials/brick_tenement/normal.json
+146	192	br	title	0.62	0.64	engine: ground/facade materials	/textures/materials/brick_tenement/orm.json
+146	201	br	title	0.63	0.65	engine: ground/facade materials	/textures/materials/cast_iron_painted/normal.json
+146	201	br	title	0.84	0.86	exteriors: textures	/textures/exteriors/signs/winsigns.json
+145	197	br	title	0.84	2.22	exteriors: textures	/textures/exteriors/signs/neon.json
+145	213	br	after	273.49	273.52	characters: hair	/characters/rbh/ponytail01_c.json
+144	191	br	title	0.62	0.64	engine: ground/facade materials	/textures/materials/asphalt_road/orm.json
+144	197	br	title	0.84	1.28	exteriors: textures	/textures/exteriors/signs/papers.json
+144	199	br	title	0.84	1.06	exteriors: textures	/textures/exteriors/signs/signs2.json
+143	187	br	title	0.62	0.64	engine: ground/facade materials	/textures/materials/sidewalk/orm.json
+143	209	br	card	126.38	126.40	characters: hair	/characters/rbh/short04_c.json
+143	208	br	card	167.28	167.30	characters: hair	/characters/rbh/long01_c.json
+143	209	br	card	172.65	172.69	characters: hair	/characters/rbh/afro01_c.json
+142	196	br	title	0.62	0.64	engine: ground/facade materials	/textures/materials/asphalt_road/normal.json
+142	187	br	title	0.63	0.65	engine: ground/facade materials	/textures/materials/tar_roof/orm.json
+142	192	br	card	126.38	126.40	characters: garments	/characters/rbg/mh_teddy_shirtsleeves_n.json
+142	186	br	card	126.38	126.40	characters: garments	/characters/rbg/mh_teddy_shirtsleeves_r.json
+142	210	br	card	139.68	139.70	characters: hair	/characters/rbh/short01_c.json
+142	207	br	card	163.68	163.70	characters: hair	/characters/rbh/bob01_c.json
+141	189	br	title	0.62	0.65	engine: ground/facade materials	/textures/materials/brownstone/orm.json
+141	189	br	title	3.50	3.60	vegetation	/vegetation/tex/leaf_locust_normal.json
+141	207	br	card	163.68	163.70	characters: hair	/characters/rbh/bob02_c.json
+140	192	br	title	0.62	0.64	engine: ground/facade materials	/textures/materials/sidewalk/normal.json
+140	194	br	title	0.62	0.65	engine: ground/facade materials	/textures/materials/brownstone/normal.json
+140	186	br	title	6.26	6.28	vegetation	/vegetation/tex/ground_dirt_albedo.json
+139	188	br	title	3.50	3.76	vegetation	/vegetation/tex/leaf_pinoak_normal.json
+139	187	br	title	6.26	6.28	vegetation	/vegetation/tex/ground_wear_albedo.json
+138	192	br	title	0.63	0.65	engine: ground/facade materials	/textures/materials/tar_roof/normal.json
+138	188	br	title	3.50	3.57	vegetation	/vegetation/tex/leaf_plane_normal.json
+137	186	br	title	3.50	3.60	vegetation	/vegetation/tex/leaf_elm_normal.json
+137	187	br	title	3.50	3.58	vegetation	/vegetation/tex/bark_locust_albedo.json
+137	190	br	title	3.50	3.70	vegetation	/vegetation/tex/bark_locust_normal.json
+137	186	br	title	3.50	3.60	vegetation	/vegetation/tex/bark_pinoak_albedo.json
+137	189	br	title	3.50	3.77	vegetation	/vegetation/tex/bark_pinoak_normal.json
+137	195	br	menu	108.52	108.54	vehicles: textures	/vehicles/ktx2/leather.json
+136	184	br	title	3.50	3.60	vegetation	/vegetation/tex/bark_elm_albedo.json
+136	177	br	title	6.73	6.75	vegetation	/vegetation/tex/litter_nr.json
+136	194	br	menu	108.52	108.54	vehicles: textures	/vehicles/ktx2/rubber.json
+136	182	br	card	126.38	126.40	characters: garments	/characters/rbg/mh_uniform_patrol_r.json
+135	185	br	title	3.50	3.58	vegetation	/vegetation/tex/bark_plane_albedo.json
+134	187	br	title	3.50	3.69	vegetation	/vegetation/tex/bark_elm_normal.json
+134	179	br	title	6.39	6.41	vegetation	/vegetation/tex/lawn_albedo.json
+134	180	br	title	6.39	6.42	vegetation	/vegetation/tex/paver_albedo.json
+134	195	br	menu	108.52	108.54	vehicles: textures	/vehicles/ktx2/surface.json
+133	189	br	title	3.50	3.59	vegetation	/vegetation/tex/bark_plane_normal.json
+133	176	br	title	6.39	6.42	vegetation	/vegetation/tex/tuft_albedo.json
+133	184	br	title	6.39	6.42	vegetation	/vegetation/tex/paver_normal.json
+131	187	br	card	126.38	126.40	characters: garments	/characters/rbg/mh_uniform_patrol_n.json
+129	177	br	title	7.27	7.29	characters: heads	/characters/rb/lead_teddy_c.json
+129	177	br	title	7.27	7.29	characters: heads	/characters/rb/lead_teddy_o.json
+119	229	br	title	7.63	7.65	ui: map	/map/aerial/manifest.json
+107	144	br	title	7.27	7.29	characters: heads	/characters/rb/lead_teddy_n.json
+81	1547	br	title	6.73	6.75	vegetation	/vegetation/railsides.bin
+0	302128	-	title	6.39	6.42	vegetation	/vegetation/tex/ground_wear_albedo.1024.ktx2
+0	229	-	title	13.74	13.76	ui: map	/map/aerial/manifest.json
+0	0	-	title	15.83	15.85	audio	/audio/voice/manifest.json
+0	6404996	-	menu	106.08	106.12	characters: body, anims, shared	/characters/body.bin
+0	1081084	-	menu	106.08	106.12	characters: body, anims, shared	/characters/anims.bin
+0	132846	-	menu	106.21	106.27	characters: body, anims, shared	/characters/fabric_a_hi.webp
+0	142484	-	menu	106.21	106.27	characters: body, anims, shared	/characters/fabric_b_hi.webp
+0	153104	-	menu	106.21	106.27	characters: body, anims, shared	/characters/skins_hi.webp
+0	24548	-	menu	106.33	106.35	characters: heads	/characters/rb/index.json
+0	49116	-	card	113.65	113.67	characters: heads	/characters/rb/lead_teddy.bin
+0	235888	-	card	113.65	113.67	characters: garments	/characters/rbg/mh_teddy_shirtsleeves.bin
+0	256976	-	card	113.73	113.75	characters: garments	/characters/rbg/mh_uniform_patrol.bin
+0	177	-	card	126.37	126.39	characters: heads	/characters/rb/lead_teddy_c.json
+0	144	-	card	126.37	126.39	characters: heads	/characters/rb/lead_teddy_n.json
+0	177	-	card	126.38	126.40	characters: heads	/characters/rb/lead_teddy_o.json
+0	6404996	-	card	126.44	126.48	characters: body, anims, shared	/characters/body.bin
+0	1081084	-	card	126.44	126.48	characters: body, anims, shared	/characters/anims.bin
+0	175954	-	card	129.76	129.79	characters: heads	/characters/rb/lead_teddy_c.1024.ktx2
+0	203770	-	card	129.76	129.79	characters: heads	/characters/rb/lead_teddy_n.512.ktx2
+0	124282	-	card	129.76	129.79	characters: heads	/characters/rb/lead_teddy_o.1024.ktx2
+0	6404996	-	card	168.67	168.71	characters: body, anims, shared	/characters/body.bin
+0	994	-	after	255.84	255.86	content	/content/dialogue/m01_prow.json

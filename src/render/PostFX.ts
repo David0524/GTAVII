@@ -13,16 +13,25 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import {
+import { toneMappingExposure,
   pass, renderOutput, uniform, vec3, vec4, float, luminance, mix, smoothstep, clamp, screenUV, screenSize, hash,
-  length, sub, vec2, Fn, max, min, abs, mrt, output, normalView, velocity, builtinAOContext,
+  length, sub, vec2, Fn, max, min, abs, mrt, output, normalView, velocity, builtinAOContext, sRGBTransferEOTF, sRGBTransferOETF,
 } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import type { QualitySettings } from '../engine/quality';
+import { WetReflectionNode } from './WetReflections';
+import { wetU } from './wetness';
+import { shimmer } from './Shimmer';
+import { SteamNode } from './Steam';
 
+/** HDR look: how strongly the eye opens into shade, day and night (?shadelift=<k> for A/B) */
+const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 0.7) : 0.7;
+
+/** HDR look: how far sunlit whites come up to a real white (postUniforms.white) */
+const WHITE = 0.1;
 export const postUniforms = {
   gradeAmount: uniform(1),
   shadowTint: uniform(new THREE.Color(1.1, 0.88, 0.9)),
@@ -33,6 +42,21 @@ export const postUniforms = {
   vignette: uniform(0.12),
   grain: uniform(0.035),
   frame: uniform(0),
+  /** the eye's own adjustment to shade (HDR look): how much more of the darkest light is let through, and the exposed scene
+   *  luminance where that has halved. Open shade and sunlit street are seen at once, as they are by someone standing there */
+  shadeLift: uniform(SHADE_LIFT), shadeKnee: uniform(0.03),
+  /** the same by day, when the baked light brings most of it (0.7 made shaded brick gray, 0.2 lost dark skin), and a little of the color the lift takes from shade */
+  dayLift: uniform(0.5), shadeSat: uniform(0.1),
+  /** screen luminance between which the HDR look's contrast and color come in */
+  punchFrom: uniform(0.2), punchTo: uniform(0.5),
+  /** how far a color keeps its own hue through the tone curve, which bleaches everything bright (HDR look) */
+  hueKeep: uniform(0.8),
+  /** the curve ends a sunlit white shirt at 220 of 255 and a clear day looked dusty: bright things come up to a real white (HDR look).
+   *  Nothing in shade or on a sunlit road changes; a sunlit sidewalk moves from about 186 to 193, a white shirt from 222 to 244. Stronger (0.15),
+   *  bright clouds burned out. Off under full cloud: no sun, nothing that has to be white (setTimeOfDay) */
+  white: uniform(WHITE), whiteFrom: uniform(0.6), whiteTo: uniform(0.9),
+  /** 0 by day .. 1 at night, HDR look: in the dark the eye loses color, red first, in whatever no lamp lights (weather, 2026-12-24) */
+  rods: uniform(0),
   bloomStrength: uniform(0.38),
   midTint: uniform(new THREE.Color(1.12, 0.95, 0.86)), // rose-brown mids (target #794d44)
   halation: uniform(0.55),
@@ -54,10 +78,10 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
   neon: { tint: [1.06, 0.9, 1.1], contrast: 1.08 },
 };
 
-/** ?daylook=1 (test switch, off by default; oversight 2026-12-23, engine owns the real change after 9.4): the sky stays out of
+/** part of the HDR look since 2026-12-24 (?daylook=0 without it, =1 with the film look too): the sky stays out of
  *  the glow (it laid a blue veil over every shaded front), halation is not built at strength 0, and the HDR look's extra
  *  contrast is halved */
-const DAYLOOK = typeof location !== 'undefined' && new URLSearchParams(location.search).get('daylook') === '1';
+const DAY = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('daylook') : null;
 
 export class PostFX {
   readonly post: THREE.PostProcessing;
@@ -67,6 +91,11 @@ export class PostFX {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private scenePass: any;
   private q: QualitySettings;
+  /** wet-street reflections (High, Ultra; null below): no pass and one compare while it is dry */
+  readonly wet: WetReflectionNode | null = null;
+  /** street steam: no pass and one compare unless a vent is near and in view */
+  private hot = true;
+  readonly steam: SteamNode;
   /** what the graph was built with (auto-quality turns glow off and on) */
   readonly glow = { bloom: false, halation: false };
 
@@ -98,6 +127,10 @@ export class PostFX {
       this.scenePass.contextNode = this.aoCtx;
       this.scenePass.setMRT(mrt({ output, velocity }));
     }
+    if (q.ssr) this.wet = new WetReflectionNode(this.scenePass.getTextureNode('output'), this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera);
+    wetU.ssr.value = this.wet ? 1 : 0;
+    this.hot = q.name !== 'low'; // no boiling air on Low: not in its shader at all
+    this.steam = new SteamNode(this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera, q.name === 'low' ? 0.25 : 0.5, q.name === 'low' ? 16 : q.name === 'medium' ? 12 : 16);
     this.build(q.bloom, q.halation);
   }
 
@@ -145,17 +178,37 @@ export class PostFX {
     let color: any = this.scenePass.getTextureNode('output');
     // Ultra: temporal AA on the linear HDR image (before glow and tone mapping), jittered camera, velocity reprojection
     if (this.ultra && this.ultraOn.traa) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
-    let hdr: any = vec4(color);
+    // (the scene pass's alpha is the wet ground's mask, so nothing past this point may use it)
+    let hdr: any = this.wet ? this.wet.resolve(color) : vec4(vec4(color).rgb, 1);
+    if (this.hot) { const src = color.getTextureNode ? color.getTextureNode() : color; hdr = shimmer(hdr, src, this.scenePass.getTextureNode('depth'), this.camera as THREE.PerspectiveCamera); } // hot asphalt
+    hdr = this.steam.over(hdr);
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
-    let glowIn: any = min(vec4(color), vec4(3.0, 3.0, 3.0, 1.0));
+    let glowIn: any = vec4(min(vec4(color).rgb, vec3(3.0)), 1);
     // the sky writes no depth: what is still at the far plane is sky
-    if (DAYLOOK) { glowIn = glowIn.mul(this.scenePass.getTextureNode('depth').r.lessThan(0.9999999).select(float(1), float(0))); if (this.base.halation === 0) withHalation = false; }
+    if (DAY === '1' || (this.punch && DAY !== '0')) { glowIn = glowIn.mul(this.scenePass.getTextureNode('depth').r.lessThan(0.9999999).select(float(1), float(0))); if (this.base.halation === 0) withHalation = false; }
     if (withBloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
     if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
 
-    let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
-    if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
+    // a few instructions in the pass that runs anyway: no texture, no pass
+    if (this.punch) {
+      const x: any = (luminance(hdr.rgb) as any).mul(P.exposure).mul(toneMappingExposure).div(P.shadeKnee);
+      hdr = vec4(hdr.rgb.mul(float(1).add(mix(P.dayLift, P.shadeLift, P.rods).div(x.mul(x).add(1)))), 1);
+    }
+    let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), 1)); // renderer tone mapping (ACES filmic) + sRGB
+    // the look's extra contrast and color, on luminance and only from the mid-tones up: on every channel and in the darks too it took a
+    // third of the blue out of deep skin in shade (brown went orange) and pressed down what the shade lift had just raised
+    if (this.punch) {
+      // the curve sets how bright, the scene sets the hue: AgX bleaches whatever is bright, so gold stone, brick and sunlit skin came out chalky.
+      // Lights too strong to show in their own color (neon, lamps, the sun) still go pale, as they do in the eye
+      const lit: any = hdr.rgb.mul(P.exposure).mul(toneMappingExposure), low: any = (sRGBTransferEOTF as any)(ldr.rgb.clamp(0, 1)), t: any = lit.mul((luminance(low) as any).div((luminance(lit) as any).max(1e-6))).toVar();
+      const keep: any = (P.hueKeep as any).mul(smoothstep(0.9, 1.3, max(t.r, max(t.g, t.b))).oneMinus()).toVar();
+      const c: any = (sRGBTransferOETF as any)(mix(low, t.clamp(0, 1), keep)).toVar(), l: any = (luminance(c) as any).max(1e-4), k: any = max(smoothstep(P.punchFrom, P.punchTo, l), P.rods as any).toVar() /* at night all the way down: neon streets want their depth */, L0: any = l.pow(float(1).add(k.mul(this.punch.pow - 1))).toVar(), L: any = L0.mul(smoothstep(P.whiteFrom, P.whiteTo, L0).mul(P.white).add(1)).toVar();
+      const dim: any = (P.rods as any).div(L.mul(L).mul(30).add(1)); // night: the eye loses color in the dark and sees it bluer
+      const q: any = mix(vec3(L).mul(mix(vec3(1), vec3(0.88, 1, 1.2), dim)), c.mul(L.div(l)), dim.mul(-0.6).add(1).mul(float(1).add(k.mul(keep.oneMinus()).mul(this.punch.sat - 1)).add(k.oneMinus().mul(P.shadeSat)))).max(0).toVar(), over: any = max(q.r, max(q.g, max(q.b, 1))).toVar();
+      // too bright for the screen: the color goes pale as a whole. Cut off channel by channel, the sky beside the sun turned cyan
+      ldr = vec4(mix(q.div(over), vec3(1), over.sub(1).clamp(0, 1)), ldr.a);
+    }
 
     const grade = Fn(([c0]: any[]) => {
       let c: any = c0.rgb;
@@ -198,11 +251,12 @@ export class PostFX {
 
   /** Time-of-day look: night lowers the bloom threshold (lit windows and lamps get a little glow); blue hour
    *  relaxes the cool desaturation and the warm shadow tint so cool fill can sit against warm practicals. */
-  setTimeOfDay(night: number, blueHour: number) {
+  setTimeOfDay(night: number, blueHour: number, overcast = 0) {
+    postUniforms.white.value = WHITE * (1 - overcast);
     if (this.bloomNode?.threshold) this.bloomNode.threshold.value = 1.2 - 0.85 * night;
     this.applyFilm();
     const P = postUniforms, k = Math.max(blueHour, night * 0.4);
-    P.coolDesat.value = 0.58 + 0.37 * k;
+    P.coolDesat.value = 0.58 + 0.37 * k; P.rods.value = Math.max(0, night - 0.35) / 0.65;
     (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);
   }
 
@@ -214,16 +268,17 @@ export class PostFX {
   private punch: { pow: number; sat: number } | null = null;
   /** the time-of-day bases the film multipliers scale, and the tone curve (render/look.ts). Rebuilds the graph. */
   setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null) {
-    this.punch = punch && DAYLOOK ? { pow: 1 + (punch.pow - 1) / 2, sat: punch.sat } : punch;
+    this.punch = punch && DAY !== '0' ? { pow: 1 + (punch.pow - 1) / 2, sat: punch.sat } : punch;
     postUniforms.gradeAmount.value = b.grade; Object.assign(this.base, b); this.applyFilm();
     this.renderer.toneMapping = tone;
     this.build(this.glow.bloom, this.glow.halation);
   }
   /** Cutscene film look. Multipliers scale the time-of-day defaults (1 = unchanged); exposureEV is eased over ~0.3 s.
    *  Not yet: DoF (dofFocusM, fStop, focalMm) and flare; weave and letterbox stay with UI (CSS). */
-  setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade }) {
+  setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade; /** the picture just cut: no easing, or every cut pumps */ cut?: boolean }) {
     const f = this.film;
     if (p.exposureEV !== undefined) f.ev = p.exposureEV;
+    if (p.cut) f.evShown = f.ev;
     if (p.bloom !== undefined) f.bloom = p.bloom;
     if (p.vignette !== undefined) f.vignette = p.vignette;
     if (p.halation !== undefined) f.halation = p.halation;

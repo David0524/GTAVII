@@ -106,14 +106,14 @@ export function callCab(S: SimCore, x: number, z: number): number {
   const goalG = net.g.links[goalLane].group;
   let cab: Vehicle | null = null, cd = Infinity;
   for (const v of S.vehicles) {
-    if (!v.alive || v.kind !== 'cab' || v.fare || v.hail || v.ride || v.state !== 'drive' || hyp(v.x - x, v.z - z) > 600) continue;
+    if (!v.alive || v.kind !== 'cab' || v.fare || v.offDuty || v.hail || v.ride || v.state !== 'drive' || hyp(v.x - x, v.z - z) > 600) continue;
     const L = net.g.links[v.link];
     const lane = L.kind === LinkKind.Lane ? v.link : L.next[0];
     const d = routeCost(S, net.g.links[lane].group, goalG) - (L.kind === LinkKind.Lane ? v.s : 0);
     if (d < cd) { cd = d; cab = v; }
   }
   if (!cab) return -1;
-  const h: Hail = { ped: -1, road: E.owner, side: E.side, x, z, claimedBy: cab.id, t: S.t };
+  const h: Hail = { ped: -1, road: E.owner, side: E.side, x, z, claimedBy: cab.id, t: S.t, back: false };
   cab.hail = h; cab.hailFrom = -1; cab.ride = { phase: 'pickup', t: S.t }; cab.dest = { x, z };
   if (S.net.g.links[cab.link].kind === LinkKind.Lane) { const cn = destConnector(S, cab); if (cn >= 0) { cab.want = cn; if (S.srcLane[cn] === cab.link) cab.next = cn; } }
   S.emit('cabCalled', { cabId: cab.id, x, z });

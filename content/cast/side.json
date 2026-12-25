@@ -577,11 +577,11 @@
     "id": "char.rizo_147",
     "tier": "side",
     "name": "Ramón “RIZO 147” Ortiz",
-    "age": 20,
-    "born": 1954,
+    "age": 25,
+    "born": 1949,
     "pronouns": "he",
-    "origin": "Washington Heights (W 147th St); stock boy by day",
-    "occupation": "Graffiti writer; stock boy",
+    "origin": "Washington Heights (W 147th St); stock clerk by day",
+    "occupation": "Graffiti writer; stock clerk",
     "want": "Get his whole-car piece photographed before the yard buffs it.",
     "need": "Be seen as an artist by someone who isn't a writer.",
     "secret": "His mother thinks he works nights at a bakery.",
@@ -962,11 +962,11 @@
     "need": "Close the shop before his hands give out.",
     "secret": "His hands shake in the mornings; he books no shaves before noon.",
     "speech": {
-      "pattern": "Slow Georgia drawl, proverbs, calls young people 'young lady' or 'young man'.",
+      "pattern": "Slow Georgia drawl, proverbs, calls people 'miss' or 'son'.",
       "samples": [
         "Chair's yours after eight. Don't cut anybody I like.",
         "Forty years of heads. Every one tells you something.",
-        "Hair's patient, young lady. People ain't."
+        "Hair's patient, miss. People ain't."
       ]
     },
     "home": "W 38th St & 8th Ave",
@@ -1058,7 +1058,7 @@
     "speech": {
       "pattern": "Precise, gruff, German turns of phrase; never wastes a word.",
       "samples": [
-        "Lady on Thirty-Fourth locked out. Dead husband's place. Be gentle.",
+        "Lady on Twenty-Seventh locked out. Dead husband's place. Be gentle.",
         "You want a key made or a door opened? Opening's extra.",
         "Fans in stock. Sold out by noon. Every day."
       ]
@@ -1235,7 +1235,7 @@
   {
     "id": "char.walter_feeney",
     "tier": "side",
-    "name": "Walter Feeney",
+    "name": "Leonard Feeney",
     "age": 63,
     "born": 1911,
     "pronouns": "he",

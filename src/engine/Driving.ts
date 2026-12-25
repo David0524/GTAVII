@@ -21,13 +21,14 @@ import type { Gameplay } from '../gameplay';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, updateHeroRing, HERO_RING, type Vehicle, type VehicleFactory, type VehicleClass } from '../vehicles';
 import { heightAt } from '../shared/terrain';
 import { MODEL_BY_ID } from '../vehicles/models';
+import type { MissionCar } from '../mission/MissionRuntime';
 
 /** the id main.ts gives a parked car (renderer list, takenParked): from its kerb position */
 export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + Math.round(z * 10);
 
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface ParkedRef { id: number; vclass: string; variant: number; x: number; z: number; yaw: number }
-interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void }
+interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string }
 
 export interface DrivingDeps {
   quality: Quality; physics: Physics; scene: THREE.Object3D; input: Input; player: PlayerController;
@@ -38,15 +39,34 @@ export interface DrivingDeps {
   parked: () => readonly ParkedRef[];
   attachAudio?: (v: Vehicle, vclass: string) => (() => void) | undefined;
   /** seat the lead (Character.setSeat) or stand it up (null) */
-  seat: (m: THREE.Matrix4 | null) => void;
+  seat: (m: THREE.Matrix4 | null, passenger?: boolean) => void;
   /** hands on the wheel (Character.setWheel), world space; null releases */
   wheel?: (w: { center: THREE.Vector3; axis: THREE.Vector3; up: THREE.Vector3; radius: number } | null, steer: number) => void;
 }
 
+/** roles of scene cars */
+const SCENE = 'scene:';
 const ENTER_R = 3.2, GET_OUT_SPEED = 3;
+/** not takeable yet: Driving seats the lead in cars only (vehicles' TwoWheeler has its own spawnBike and controls) */
+export const TWO_WHEELS = new Set(['motorcycle', 'police_motorcycle', 'bicycle']);
 /** prepare range (vehicles request 24): PERF's walk-up stands ~8 m from the car it takes */
 const PREP_R = 8;
 type Cand = { kind: 'own'; o: Owned } | { kind: 'traffic'; id: number; vclass: string; variant: number; x: number; z: number; yaw: number } | { kind: 'parked'; p: ParkedRef };
+
+const UP = new THREE.Vector3();
+/** Can this car still be driven? A cold parked car is ok; dead means no fuel, no battery or no engine left, or on its roof. */
+export function carState(v: Vehicle): MissionCar['state'] {
+  if (v.stage === 'destroyed') return 'destroyed';
+  if (UP.set(0, 1, 0).applyQuaternion(v.object.quaternion).y < 0.2 && Math.abs(v.speed) < 0.5) return 'dead';
+  const e = v.engine;
+  if (v.components.engine <= 0.02) return 'dead'; // starts, stalls at once, starts again: never drivable
+  if (e.running) return 'ok';
+  return (e.fuelEnabled && e.fuel <= 0.05) || (e.batteryCharge <= 0.15 && Math.abs(v.speed) < 3) ? 'dead' : 'ok'; // rolling faster, it push-starts
+}
+
+/** Where somebody sits, looking where the car goes: vehicles face -Z, bodies +Z (unturned, everybody sat with his back to the windshield).
+ *  8 cm into the cushion: at the seat's own height the crown of a tall man came through a sedan's roof. */
+export const seatFacing = (v: { seatPose(s: 'driver' | 'passenger'): THREE.Matrix4 }, seat: 'driver' | 'passenger') => v.seatPose(seat).multiply(new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, -0.08, 0));
 
 export class Driving {
   /** the car being driven, or null on foot */
@@ -80,7 +100,11 @@ export class Driving {
   readonly binding = { on: (type: 'impact' | 'destroyed', cb: (e: unknown) => void) => { (this.listeners[type] ??= []).push(cb); } };
   private emit(type: string, e: unknown) { for (const cb of this.listeners[type] ?? []) cb(e); }
 
-  get driving() { return this.car !== null; }
+  /** in a car, at the wheel or beside whoever has it */
+  get driving() { return this.car !== null || this.rides !== null; }
+  /** the scene car the player sits in as a passenger (M25: beside Mayhew); he has no controls and cannot leave by himself */
+  private rides: Owned | null = null;
+  riding(id: string) { return !!this.rides && this.rides === this.roleCars.get(SCENE + id); }
 
   /** What `use` would do on foot near a car (for the prompt), or null. */
   nearestCar(): { kind: 'own' | 'traffic' | 'parked'; label: string } | null {
@@ -88,17 +112,22 @@ export class Driving {
     return { kind: c.kind, label: c.kind === 'traffic' ? 'Take the car' : 'Get in' };
   }
 
-  private candidate(): Cand | null { return this.candidates(ENTER_R, 1)[0] ?? null; }
+  /** the car `use` takes: a mission's own car when it is in reach (dr15: a cab beside Delroy's was nearer and got carjacked),
+   *  else the nearest */
+  private candidate(): Cand | null {
+    const all = this.candidates(ENTER_R, Infinity);
+    return all.find((c) => c.kind === 'own' && this.roleOf.has(c.o)) ?? all[0] ?? null;
+  }
   /** Takeable cars within `r` (edge distance), nearest first, at most `n` (vehicles request 24). */
   private candidates(r: number, n: number): Cand[] {
     const p = this.d.player.pos, out: { c: Cand; d: number }[] = [];
-    for (const o of this.cars) { const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r) out.push({ c: { kind: 'own', o }, d: dd }); }
+    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r) out.push({ c: { kind: 'own', o }, d: dd }); }
     for (const v of this.d.sim?.vehicles ?? []) {
       const dd = Math.hypot(v.x - p.x, v.z - p.z) - 1.2;
-      if (dd < r && v.speed < 6 && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
+      if (dd < r && v.speed < 6 && !TWO_WHEELS.has(v.vclass) && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
     }
     for (const q of this.d.parked()) {
-      if (this.takenParked.has(q.id)) continue;
+      if (this.takenParked.has(q.id) || TWO_WHEELS.has(q.vclass)) continue;
       const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r) out.push({ c: { kind: 'parked', p: q }, d: dd });
     }
     return out.sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.c);
@@ -166,9 +195,9 @@ export class Driving {
    */
   private roleCars = new Map<string, Owned>();
   /** model: an exact model id (narrative's content/vehicle_roles.json), else the class's model for the slot's variant. */
-  placeRole(role: string, vclass: string, x: number, z: number, model?: string): string | null {
+  placeRole(role: string, vclass: string, x: number, z: number, model?: string, yaw?: number): string | null {
     const have = this.roleCars.get(role); if (have && this.cars.includes(have)) return have.v.id;
-    const spot = this.roleSpot(vclass, x, z, model);
+    const spot = yaw === undefined ? this.roleSpot(vclass, x, z, model) : { x, z, yaw, variant: 0, taken: (this.d.sim?.parkedCars(x, z, 5) ?? []).map((c) => parkedId(c.x, c.z)) };
     const modelId = model ?? this.d.factory.resolve(vclass as VehicleClass, spot.variant).modelId;
     const spec = MODEL_BY_ID.get(modelId), W = spec?.W ?? 1.9;
     const pose = { x: spot.x, y: heightAt(spot.x, spot.z) + 0.25, z: spot.z, yaw: spot.yaw };
@@ -179,8 +208,34 @@ export class Driving {
     const owned: Owned = { v, vclass }; this.cars.push(owned); this.wire(v); owned.detachAudio = this.d.attachAudio?.(v, vclass);
     this.roleCars.set(role, owned); this.roleOf.set(owned, role); this.roleSlot.set(owned, spot.taken);
     const g = this.d.gameplay();
+    if (role.startsWith(SCENE)) return v.id; // no car of gameplay's: no keys in it, nobody's to steal
     if (g && !g.cars.cars.get(v.id)) g.cars.add({ id: v.id, vclass, colour: `#${((v as unknown as { paint?: number }).paint ?? 0x777777).toString(16).padStart(6, '0')}`, driver: null, x: pose.x, z: pose.z, locked: false });
+    // his to drive: the job sends him to it (Delroy lends his cab, Nick's sedan is Nick's). Without an owner getting in was a theft, and M3 went on
+    // with the police after him from the first fare (mission play, 24 Dec)
+    const rec = g?.cars.cars.get(v.id); if (rec) { rec.owner = this.d.lead(); rec.keysIn = true; }
     return v.id;
+  }
+  /**
+   * A car that belongs to a scene (gameplay, M25 "Get in the car"): parked at the free kerb place nearest (x, z), or exactly there with `yaw`. It is
+   * nobody's to take and stays till `sceneCarGone`. Who sits in it: `scenePose`; the player: `ride` and `getOut`.
+   */
+  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number } = {}): string | null { return this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); }
+  sceneCarGone(id: string) { if (this.riding(id)) this.getOut(); this.releaseRole(SCENE + id); }
+  private isScene(o: Owned) { return !!this.roleOf.get(o)?.startsWith(SCENE); }
+  /** a seat of a scene car, in the world (Character.setSeat with the hip point); null: no such car */
+  scenePose(id: string, seat: 'driver' | 'passenger'): THREE.Matrix4 | null { const o = this.roleCars.get(SCENE + id); return o && this.cars.includes(o) ? seatFacing(o.v, seat) : null; }
+  /** a cutscene with a car of its own: ours is not drawn beside it */
+  hideSceneCars(on: boolean) { for (const [r, o] of this.roleCars) if (r.startsWith(SCENE)) o.v.object.visible = !on; }
+  /** the player gets in beside the driver */
+  ride(id: string): boolean {
+    const o = this.roleCars.get(SCENE + id); if (!o || !this.cars.includes(o) || this.car) return false;
+    this.rides = o; this.camInit = false; this.d.player.collider.setEnabled(false); this.d.player.active = false; return true;
+  }
+  /** the player gets out on his side of the car */
+  getOut(): THREE.Vector3 | null {
+    const o = this.rides; if (!o) return null; this.rides = null;
+    const door = o.v.entryPoints().doors.find((e) => e.seat === 'passenger')?.door ?? o.v.object.position.clone();
+    this.d.gameplay()?.setContext({ vehicle: null }); this.d.seat(null); this.d.player.collider.setEnabled(true); this.d.player.teleport(door.x, heightAt(door.x, door.z) + 0.2, door.z, o.v.object.rotation.y); return door;
   }
   /** push a pose sideways off a kerb face (rays left and right at wheel height) to `clear` from its centre */
   private clearKerb(pose: { x: number; z: number; yaw: number }, clear: number) {
@@ -246,15 +301,31 @@ export class Driving {
   }
   private roleOf = new Map<Owned, string>();
   private roleSlot = new Map<Owned, number[]>();
+  /** The story goes over to another lead: this one gets out, and his car waits for him (one each). */
+  leaveFor(lead: string) {
+    const o = this.car; if (!o) return;
+    for (const c of this.cars) if (c.keptFor === lead) c.keptFor = undefined;
+    this.tryExit(true); o.keptFor = lead;
+  }
+  /** This lead is being played again: his car is an ordinary one from here on. */
+  backTo(lead: string) { for (const c of this.cars) if (c.keptFor === lead) c.keptFor = undefined; }
   /** The mission ended: its car goes unless the player is driving it (then it stays an ordinary owned car). */
   releaseRole(role: string) {
     const o = this.roleCars.get(role); if (!o) return;
     this.roleCars.delete(role); this.roleOf.delete(o);
     const slot = this.roleSlot.get(o); this.roleSlot.delete(o);
-    if (this.car === o) return;
+    // a wreck lets the player out beside it (a retry moves them to the checkpoint; the car would drag them back)
+    if (this.car === o) { if (carState(o.v) !== 'ok') this.tryExit(true); return; }
+    const rec = this.d.gameplay?.()?.cars.cars.get(o.v.id); if (rec && !rec.stolenBy) { rec.owner = 'npc'; rec.keysIn = false; } // the job is over: nobody's car to keep, or to save
     const k = this.cars.indexOf(o);
     // never driven away: the parked car that stood in that spot comes back
     if (k >= 0) { o.detachAudio?.(); o.v.dispose(); this.cars.splice(k, 1); for (const id of slot ?? []) this.takenParked.delete(id); }
+  }
+  /** A mission car's place and state (MissionRuntime.missionVehicle); null when it no longer exists. */
+  roleState(role: string): MissionCar | null {
+    const o = this.roleCars.get(role); if (!o || !this.cars.includes(o)) return null;
+    const p = o.v.object.position;
+    return { x: p.x, z: p.z, state: carState(o.v) };
   }
   /** the id of the car being driven */
   get drivingId(): string | null { return this.car?.v.id ?? null; }
@@ -286,6 +357,8 @@ export class Driving {
       const vm = owned.v as unknown as { installMod?(id: string): unknown; description?(): unknown };
       for (const m of gm.installedMods?.(id) ?? []) vm.installMod?.(m);
       if (vm.description) gm.setVehicleDescription?.(id, vm.description());
+      // the job's car goes with the job: whoever leads by now has the keys (it was parked for the one who led when the job began)
+      { const rec = this.roleOf.has(owned) ? g.cars.cars.get(id) : null; if (rec && !rec.stolenBy) { rec.owner = lead; rec.keysIn = true; } }
       const methods = g.cars.methods(id, lead);
       const method = methods.includes('keys') ? 'keys' : methods.includes('carjack') ? 'carjack' : methods.includes('unlocked') ? 'unlocked' : 'smash';
       const res = g.enterCar(id, method as never);
@@ -304,8 +377,8 @@ export class Driving {
   }
 
   /** `use` while driving: get out when slow enough. Returns the door point, or null if still moving. */
-  tryExit(): THREE.Vector3 | null {
-    const o = this.car; if (!o || o.v.speed > GET_OUT_SPEED) return null;
+  tryExit(force = false): THREE.Vector3 | null {
+    const o = this.car; if (!o || (!force && o.v.speed > GET_OUT_SPEED)) return null;
     const door = o.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door ?? o.v.object.position.clone();
     o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true }); o.v.ignition(false); o.v.setParked(true);
     o.v.isPlayer = false;
@@ -333,10 +406,13 @@ export class Driving {
 
   /** Every frame after physics: seat, player position, actors, gameplay context, camera, hero ring, despawn. */
   update(dt: number, night: number, cam: THREE.PerspectiveCamera) {
-    const o = this.car;
-    if (o) {
+    const o = this.car, r = this.rides;
+    if (r) {
+      const p = r.v.object.position; this.d.seat(seatFacing(r.v, 'passenger'), true); this.d.player.teleport(p.x, p.y, p.z, r.v.object.rotation.y);
+      this.d.gameplay()?.setContext({ vehicle: { id: r.v.id, vclass: r.vclass, seat: 'passenger' } as never, speed: 0, vehicleYaw: r.v.object.rotation.y }); this.chase(dt, cam, r.v);
+    } else if (o) {
       const p = o.v.object.position;
-      const seat = o.v.seatPose('driver');
+      const seat = seatFacing(o.v, 'driver');
       this.d.seat(seat);
       // hands on the real rim (vehicles steeringWheelPose: centre/axis/up/radius in world space; the rim turns with steer)
       if (this.d.wheel) {
@@ -354,7 +430,7 @@ export class Driving {
     // cars left far behind go back to the pool
     for (let k = this.cars.length - 1; k >= 0; k--) {
       const c = this.cars[k]; if (c === this.car) continue;
-      if (!this.roleOf.has(c) && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
+      if (!this.roleOf.has(c) && !c.keptFor && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
     }
   }
 
@@ -375,8 +451,10 @@ export class Driving {
     v.on('destroyed', () => this.emit('destroyed', { vehicleId: v.id }));
   }
 
-  private chase(dt: number, cam: THREE.PerspectiveCamera) {
-    const v = this.car!.v, p = v.object.position;
+  /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
+  talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
+  private chase(dt: number, cam: THREE.PerspectiveCamera, v = this.car!.v) {
+    const p = v.object.position;
     this.fwd.set(0, 0, -1).applyQuaternion(v.object.quaternion); this.fwd.y = 0; this.fwd.normalize();
     const speed = v.speed, back = 6.2 + Math.min(2.5, speed * 0.06), up = 2.3 + Math.min(0.8, speed * 0.02);
     const want = this.tmp.copy(p).addScaledVector(this.fwd, -back); want.y = p.y + up;
@@ -385,7 +463,8 @@ export class Driving {
     const hit = this.d.physics.ray(p.x, roofY, p.z, dx / L, dy / L, dz / L, L, v.body.collider(0) as RAPIER.Collider);
     if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
     const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + 1.1;
-    const k = this.camInit ? 1 - Math.exp(-dt * 6) : 1;
+    if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
+    const k = this.camInit ? 1 - Math.exp(-dt * (this.talk ? 3 : 6)) : 1;
     this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9) : 1); this.camInit = true;
     cam.position.copy(this.camPos); cam.lookAt(this.camLook);
   }

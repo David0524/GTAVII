@@ -9,6 +9,7 @@
  * Doors (interiors doorsForChunk), vehicles (player driving) and talkables (mission runtime) bind when
  * those land in the main game; gameplay's own fallbacks cover them until then.
  */
+import { worldClock } from '../world/Clock';
 import * as THREE from 'three/webgpu';
 import { Gameplay, type Quality } from '../gameplay';
 import { RapierWorldQuery } from '../gameplay/scene/RapierWorldQuery';
@@ -85,7 +86,7 @@ export async function createGameplay(o: { quality: Quality; seed?: number; physi
     update(dt, ctx) {
       const t0 = performance.now();
       if (o.lead() !== boundLead) { boundLead = o.lead(); bind(); }
-      g.setClock({ minutes: ctx.minutes });
+      g.setClock({ minutes: ctx.minutes, date: worldClock.date }); // the date pays the dated rewards (Vito's at Labor Day)
       // in a car, Driving sets speed/vehicle itself
       g.setContext(ctx.inCar ? { raining: ctx.raining, device: ctx.device } : { speed: Math.hypot(o.player.vel.x, o.player.vel.z), sprinting: ctx.sprinting, raining: ctx.raining, device: ctx.device, crouch: o.player.crouched });
       g.update(dt);

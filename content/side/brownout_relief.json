@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Ask the block's needs",
-      "script": "dlg.side_brownout_relief_1"
+      "script": "dlg.side_brownout_relief_1",
+      "place": "here"
     },
     {
       "id": "o2",
@@ -28,7 +29,7 @@
       "id": "o3",
       "type": "deliver",
       "text": "Ice and candles to the block",
-      "to": "W 27th St & 9th Ave",
+      "to": "W 26th St & 9th Ave",
       "item": "item.ice_candles",
       "radius": 15
     },
@@ -43,13 +44,15 @@
           "count": 2
         }
       ],
-      "nonLethalAllowed": true
+      "nonLethalAllowed": true,
+      "place": "W 26th St & 9th Ave"
     },
     {
       "id": "o5",
       "type": "dialogue",
       "text": "The block says thanks",
-      "script": "dlg.side_brownout_relief_2"
+      "script": "dlg.side_brownout_relief_2",
+      "place": "W 26th St & 9th Ave"
     }
   ],
   "fail": [],

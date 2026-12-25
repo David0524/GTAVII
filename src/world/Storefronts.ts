@@ -10,6 +10,7 @@ import * as THREE from 'three/webgpu';
 import { attribute, float, max, mix, step, texture, uniform, uv, vec2, vec3, min } from 'three/tsl';
 import { MAX_SIGN_TEXTS, planStorefrontSigns, type PlannedSign, type WireIndexLike } from './storefrontText';
 import { heroSlots, seatHeroSigns } from './heroSigns';
+import { powerAt } from './PowerGrid';
 
 export const storefrontUniforms = { night: uniform(0) };
 
@@ -34,6 +35,8 @@ export class Storefronts {
   }
 
   get count() { return this.signs.length; }
+  /** every planned sign (render/streetGlow.ts: what a wet street reflects from outside the frame) */
+  get list(): readonly PlannedSign[] { return this.signs; }
   get drawn() { return this.mesh?.count ?? 0; }
 
   async load(url: string) {
@@ -123,8 +126,8 @@ export class Storefronts {
     mat.colorNode = mix(board, lett, ink);
     const night = storefrontUniforms.night;
     const neon = step(0.5, cell.w).mul(step(cell.w, 1.5)), box = step(1.5, cell.w);
-    mat.emissiveNode = vec3(lett).mul(a).mul(neon).mul(night).mul(5)
-      .add(vec3(board).mul(ink.oneMinus()).mul(face).mul(box).mul(night).mul(0.75));
+    mat.emissiveNode = (vec3(lett).mul(a).mul(neon).mul(night).mul(5) as any)
+      .add(vec3(board).mul(ink.oneMinus()).mul(face).mul(box).mul(night).mul(0.75)).mul(powerAt());
 
     const mesh = new THREE.InstancedMesh(body, mat, n);
     mesh.count = 0; mesh.frustumCulled = false; mesh.name = 'storefrontSigns';

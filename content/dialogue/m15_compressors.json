@@ -24,7 +24,7 @@
       "id": "l4",
       "speaker": "char.nick_varelas",
       "emotion": "deciding",
-      "text": "Ice. Every block in the city. Money melts too, only slower. The ice house on Tenth."
+      "text": "Ice. Every block in the city. Money melts too, only slower. The ice house on Ninth."
     },
     {
       "id": "l5",
@@ -33,10 +33,39 @@
       "text": "Ice house wants cash. In a brownout everybody wants cash."
     },
     {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Double pay for the crew tonight.",
+          "goto": "l6",
+          "setRelationships": {
+            "char.nick_varelas/char.yiannis_doukas": 1
+          }
+        },
+        {
+          "text": "Straight time. It's been a bad year.",
+          "goto": "l_str"
+        }
+      ]
+    },
+    {
       "id": "l6",
       "speaker": "char.nick_varelas",
       "emotion": "grim",
-      "text": "Everybody gets paid. That's not corruption. That's payroll. Come on."
+      "text": "Everybody gets paid. That's not corruption. That's payroll.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_str",
+      "speaker": "char.yiannis_doukas",
+      "emotion": "blunt",
+      "text": "Straight time. In the dark, wet to the neck. I'll tell them it's an honor."
+    },
+    {
+      "id": "l_end",
+      "speaker": "char.nick_varelas",
+      "emotion": "urgent",
+      "text": "Come on. It's melting while we talk."
     }
   ]
 }

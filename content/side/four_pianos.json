@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The Tibors' one-man-short offer",
-      "script": "dlg.side_four_pianos_1"
+      "script": "dlg.side_four_pianos_1",
+      "place": "W 35th St & 8th Ave"
     },
     {
       "id": "o2",
@@ -29,19 +30,23 @@
       "id": "o3",
       "type": "enter_interior",
       "text": "Haul the first piano up the stairs",
-      "marker": "interior.arden_back_stairs"
+      "marker": "interior.arden_back_stairs",
+      "at": "interior.arden_lobby"
     },
     {
       "id": "o4",
       "type": "wait",
       "text": "Hold the rope at the landing",
-      "seconds": 15
+      "seconds": 15,
+      "place": "interior.arden_back_stairs"
     },
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Collect the first piano's pay",
-      "script": "dlg.side_four_pianos_2"
+      "text": "Collect the pay",
+      "script": "dlg.side_four_pianos_2",
+      "place": "interior.arden_back_stairs",
+      "room": "arden_trunk_room"
     }
   ],
   "fail": [],

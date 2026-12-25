@@ -33,27 +33,30 @@ const truckPhysics = (o: Partial<PhysicsSpec>): PhysicsSpec => carPhysics({
 const sedanBands = (b: number, c: number): GreenhouseSpec['bands'] => [
   { u: 0, k: 'pillar' }, { u: 0.04, k: 'glass' }, { u: b, k: 'pillar' }, { u: b + 0.045, k: 'glass' }, { u: c, k: 'pillar' },
 ];
-const carSeats = (zDriver: number, y = 0.62): ModelSpec['seats'] => ({ driver: [-0.38, y, zDriver], passenger: [0.38, y, zDriver] });
+/** `y`: the hip joint, 0.85 m under the roof skin (0.80 m under the headliner: an adult's seated height). */
+const carSeats = (zDriver: number, y = 0.46): ModelSpec['seats'] => ({ driver: [-0.38, y, zDriver], passenger: [0.38, y, zDriver] });
 
 const bancroft: ModelSpec = {
   id: 'bancroft', cls: 'sedan', displayName: 'Ostrander Bancroft 4-Door',
   L: 5.5, W: 2.0, sF: 1.02, wheelbase: 3.07, wheelR: 0.355, tireW: 0.215, track: 1.62,
-  sillY: 0.3, beltY: 0.86,
-  top: [[0, 0.74], [0.06, 0.78], [0.5, 0.81], [1.95, 0.845], [2.05, 0.86], [4.3, 0.86], [4.42, 0.875], [5.3, 0.865], [5.44, 0.84], [5.5, 0.78]],
-  crown: 0.025, cornerF: 0.3, cornerR: 0.3, noseRake: 0.03, tailRake: 0.02, crease: 0.55, archGap: 0.05,
+  // the reference car (photographs of 1974 full-size cabs): an upright, taller greenhouse, a deeper body over smaller
+  // wheel openings, a hood set in between the fenders, curved front and rear glass
+  photo: { line: 0.785, seam: 0.79 },
+  sillY: 0.285, beltY: 0.93,
+  top: [[0, 0.845], [0.06, 0.865], [0.5, 0.88], [1.9, 0.905], [2.05, 0.915], [4.45, 0.92], [4.6, 0.93], [5.3, 0.915], [5.44, 0.895], [5.5, 0.85]],
+  crown: 0.03, cornerF: 0.3, cornerR: 0.3, noseRake: 0.045, tailRake: 0.02, crease: 0.55, archGap: 0.03,
   shape: { tuck: 0.87, round: 0.7, tumble: 0.972, peak: 0.008, hip: { s: 4.09, w: 0.75, amount: 0.012 } },
   hood: [0.07, 1.98],
-  // pass 2 (vs DOCUMERICA 549869): raked windshield and backlight, a slightly lower, narrower, rounder roof
-  gh: { sA0: 1.98, sA1: 2.84, sC1: 3.78, sC0: 4.5, roofY: 1.31, beltInset: 0.075, roofHalfW: 0.66, crown: 0.05, bow: 0.07, bands: sedanBands(0.47, 0.84), winV: [0.04, 0.9], drip: true },
-  grille: { kind: 'egg', hw: 0.38, y0: 0.5, y1: 0.72, bars: 12 },
-  headlamps: { kind: 'quadRound', y: 0.62, xOut: 0.16, size: 0.15 },
-  taillamps: { kind: 'band', y0: 0.6, y1: 0.72 },
-  bumper: { kind: '5mph', y: 0.3, h: 0.2, depth: 0.16, wrap: 0.3 },
-  rearBumper: { kind: 'chrome', y: 0.33, h: 0.18, depth: 0.08, wrap: 0.3 },
-  trim: { side: { y: 0.6, kind: 'chrome' }, rocker: true, wheelLip: true, windowFrame: 'chrome', doors: true },
+  gh: { sA0: 1.98, sA1: 2.62, sC1: 3.94, sC0: 4.5, roofY: 1.4, beltInset: 0.075, roofHalfW: 0.665, crown: 0.045, bow: 0.12, bands: sedanBands(0.46, 0.86), winV: [0.04, 0.9], drip: true },
+  grille: { kind: 'egg', hw: 0.42, y0: 0.55, y1: 0.755, bars: 12 },
+  headlamps: { kind: 'quadRound', y: 0.655, xOut: 0.16, size: 0.155 },
+  taillamps: { kind: 'band', y0: 0.63, y1: 0.77 },
+  bumper: { kind: '5mph', y: 0.33, h: 0.19, depth: 0.17, wrap: 0.42 },
+  rearBumper: { kind: 'chrome', y: 0.35, h: 0.18, depth: 0.14, wrap: 0.42 },
+  trim: { side: { y: 0.53, kind: 'chrome' }, rocker: true, wheelLip: true, windowFrame: 'chrome', doors: true },
   wheelStyle: 'fullcover', whitewall: true,
   extras: ['mirrorL', 'antenna'],
-  seats: carSeats(0.45), // H-point ~0.95 m behind the windshield base
+  seats: carSeats(0.45, 0.55),
   // 1974 street mix (engine review): earth tones, greens, golds, maroons, dark blues, one beige, ~10% white
   palette: [C.sgAvocado, C.forest, C.sgHarvest, C.gold, C.rust, C.bronze, C.sgBrown, C.copper, C.sgMaroon, C.burgundy, C.navy, 0x2a3a5a, C.tan, 0xb8a888, C.sgWhite, C.powder],
   metallicChance: 0.35, vinylChance: 0.4,
@@ -77,7 +80,7 @@ const police: ModelSpec = {
   ...bancroft, id: 'bancroft_patrol', cls: 'police', displayName: 'Ostrander Bancroft Patrol',
   twoTone: (s, y) => s > 2.05 && s < 4.3 && y > 0.36,
   paint2: C.white, roofColor: 'paint2', palette: [C.black],
-  trim: { side: { y: 0.6, kind: 'rubber' }, windowFrame: 'trim', doors: true },
+  trim: { side: { y: 0.465, kind: 'rubber' }, windowFrame: 'trim', doors: true },
   wheelStyle: 'dogdish', whitewall: false,
   extras: ['bubble', 'spotlight', 'mirrorL', 'antenna'],
   metallicChance: 0, vinylChance: 0,
@@ -87,7 +90,7 @@ const police: ModelSpec = {
 const bancroftCab: ModelSpec = {
   ...bancroft, id: 'bancroft_cab', cls: 'taxi', displayName: 'Ostrander Bancroft Taxi',
   palette: [C.taxi, 0xdfa328, 0xd99c25, 0xe6ad30],
-  trim: { side: { y: 0.6, kind: 'rubber' }, windowFrame: 'chrome', doors: true },
+  trim: { side: { y: 0.465, kind: 'rubber' }, windowFrame: 'chrome', doors: true },
   wheelStyle: 'hubcap', whitewall: false,
   extras: ['taxiLight', 'mirrorL', 'antenna'],
   metallicChance: 0, vinylChance: 0,
@@ -98,6 +101,7 @@ const tiverton: ModelSpec = {
   id: 'tiverton', cls: 'coupe', displayName: 'Chrysalis Tiverton Hardtop Coupe',
   L: 5.72, W: 2.0, sF: 1.18, wheelbase: 3.1, wheelR: 0.36, tireW: 0.225, track: 1.62,
   sillY: 0.32, beltY: 0.83,
+  photo: { line: 0.685, seam: 0.79 },
   top: [[0, 0.8], [0.08, 0.845], [2.25, 0.82], [2.36, 0.83], [4.45, 0.83], [4.55, 0.86], [5.55, 0.86], [5.72, 0.8]],
   crown: 0.02, cornerF: 0.22, cornerR: 0.28, noseRake: -0.02, tailRake: 0.03, crease: 0.6, archGap: 0.05, skirts: true,
   shape: { tuck: 0.86, round: 0.8, tumble: 0.965, peak: 0.012, hip: { s: 4.28, w: 0.7, amount: 0.022 } },
@@ -110,7 +114,7 @@ const tiverton: ModelSpec = {
   trim: { side: { y: 0.55, kind: 'rubber' }, rocker: true, wheelLip: true, windowFrame: 'chrome', doors: true },
   wheelStyle: 'wire', whitewall: true,
   extras: ['mirrorL', 'antenna'],
-  seats: carSeats(0.58, 0.6),
+  seats: carSeats(0.58, 0.47),
   palette: [C.burgundy, C.bronze, C.forest, C.navy, C.gold, C.copper, C.black, C.tan, C.white, C.sgMaroon],
   metallicChance: 0.6, vinylChance: 0.9,
   physics: carPhysics({ mass: 2150, freqF: 0.95, freqR: 1.05, zeta: 0.2, torque: 480, muPeak: 0.84 }),
@@ -120,6 +124,7 @@ const ferris: ModelSpec = {
   id: 'ferris', cls: 'compact', displayName: 'Whitcomb Ferris Compact Sedan',
   L: 4.62, W: 1.82, sF: 0.84, wheelbase: 2.76, wheelR: 0.33, tireW: 0.19, track: 1.48,
   sillY: 0.3, beltY: 0.82,
+  photo: { line: 0.68, seam: 0.79 },
   top: [[0, 0.72], [0.06, 0.76], [1.45, 0.8], [1.56, 0.82], [3.62, 0.82], [3.7, 0.84], [4.5, 0.83], [4.62, 0.76]],
   crown: 0.02, cornerF: 0.22, cornerR: 0.22, noseRake: 0.02, tailRake: 0.02, crease: 0.5, archGap: 0.04,
   shape: { tuck: 0.89, round: 0.6, tumble: 0.976, peak: 0.006, hip: { s: 3.6, w: 0.6, amount: 0.008 } },
@@ -132,14 +137,18 @@ const ferris: ModelSpec = {
   trim: { side: { y: 0.58, kind: 'chrome' }, windowFrame: 'chrome', doors: true },
   wheelStyle: 'hubcap', whitewall: false,
   extras: ['mirrorL'],
-  seats: carSeats(0.3, 0.6),
+  seats: carSeats(0.3, 0.51),
   palette: [C.lime, C.harvest, C.orange, C.powder, C.tan, C.red, C.mint, C.brown, C.sgAvocado, C.white],
   metallicChance: 0.1, vinylChance: 0.1,
   physics: carPhysics({ mass: 1400, comY: 0.53, torque: 290, peakRpm: 2000, redline: 4400, finalDrive: 2.9, freqF: 1.2, freqR: 1.3, zeta: 0.25, antiRoll: 0.2, cdA: 0.85, steerRate: 2.4 }),
 };
 
 const homestead: ModelSpec = {
-  ...bancroft, id: 'homestead', cls: 'wagon', displayName: 'Ostrander Homestead Wagon',
+  ...bancroft, id: 'homestead', cls: 'wagon', displayName: 'Ostrander Homestead Wagon', seats: carSeats(0.45, 0.55),
+  photo: { line: 0.715, seam: 0.79 }, sillY: 0.3, beltY: 0.86, crown: 0.025, noseRake: 0.03, archGap: 0.05,
+  grille: { kind: 'egg', hw: 0.38, y0: 0.5, y1: 0.72, bars: 12 },
+  headlamps: { kind: 'quadRound', y: 0.62, xOut: 0.16, size: 0.15 },
+  bumper: { kind: '5mph', y: 0.3, h: 0.2, depth: 0.16, wrap: 0.3 },
   L: 5.62,
   top: [[0, 0.74], [0.06, 0.78], [0.5, 0.81], [1.95, 0.845], [2.05, 0.86], [5.5, 0.86], [5.62, 0.82]],
   gh: { sA0: 2.05, sA1: 2.68, sC1: 5.5, sC0: 5.58, roofY: 1.42, beltInset: 0.06, roofHalfW: 0.7, crown: 0.03, bow: 0.05, wsFrame: 0.05,
@@ -156,9 +165,10 @@ const homestead: ModelSpec = {
 };
 
 const fareway: ModelSpec = {
-  id: 'fareway', cls: 'taxi', displayName: 'Checkmate Gambit Cab',
+  id: 'fareway', cls: 'taxi', displayName: 'Stalemate Gambit Cab',
   L: 5.28, W: 1.98, sF: 0.98, wheelbase: 2.98, wheelR: 0.35, tireW: 0.205, track: 1.6,
   sillY: 0.31, beltY: 0.86,
+  photo: { line: 0.715, seam: 0.79 },
   top: [[0, 0.7], [0.06, 0.75], [1.82, 0.83], [1.9, 0.86], [4.12, 0.86], [4.2, 0.87], [5.15, 0.86], [5.28, 0.8]],
   crown: 0.02, cornerF: 0.26, cornerR: 0.24, noseRake: 0.02, tailRake: 0.02, crease: 0.5, archGap: 0.05,
   shape: { tuck: 0.88, round: 0.65, tumble: 0.974, peak: 0.008, hip: { s: 3.96, w: 0.7, amount: 0.01 } },
@@ -171,7 +181,7 @@ const fareway: ModelSpec = {
   trim: { side: { y: 0.5, kind: 'rubber' }, windowFrame: 'chrome', doors: true },
   wheelStyle: 'hubcap', whitewall: false,
   extras: ['taxiLight', 'mirrorL', 'antenna'],
-  seats: carSeats(0.38, 0.64),
+  seats: carSeats(0.38, 0.58),
   palette: [C.taxi, 0xdfa328, 0xd99c25, 0xe6ad30],
   metallicChance: 0, vinylChance: 0,
   physics: carPhysics({ mass: 1850, freqF: 1.15, freqR: 1.3, zeta: 0.25, torque: 360 }),
@@ -224,7 +234,7 @@ const b60: ModelSpec = {
   crown: 0.03, cornerF: 0.2, cornerR: 0.1, noseRake: 0.05, tailRake: 0, crease: 0.6, archGap: 0.06,
   hood: [0.05, 1.5],
   gh: truckGh(1.58, 2.98, 2.42),
-  cargo: [{ kind: 'box', s0: 3.15, s1: 8.95, y0: 1.12, y1: 3.55, hw: 1.22, slot: 'paint2', ribs: 9 }],
+  cargo: [{ kind: 'box', s0: 3.15, s1: 8.95, y0: 1.12, y1: 3.55, hw: 1.22, slot: 'paint2' }],
   frameRails: { s0: 2.6, s1: 8.9, y: 0.92 },
   grille: { kind: 'truck', hw: 0.5, y0: 0.78, y1: 1.3, bars: 5 },
   headlamps: { kind: 'dualRound', y: 1.05, xOut: 0.16, size: 0.18, housing: 'trim' },
@@ -259,7 +269,7 @@ const walkin: ModelSpec = {
   crown: 0.02, cornerF: 0.15, cornerR: 0.08, noseRake: 0.04, tailRake: 0, crease: 0.5, archGap: 0.05,
   hood: [0.05, 0.58],
   gh: { sA0: 0.65, sA1: 0.85, sC1: 6.25, sC0: 6.3, roofY: 2.75, beltInset: 0.01, roofHalfW: 1.08, crown: 0.06, bow: 0.03,
-    bands: [{ u: 0, k: 'pillar' }, { u: 0.015, k: 'door' }, { u: 0.12, k: 'blank' }], winV: [0.0, 0.78], backlight: 'twoWindows', splitWindshield: true },
+    bands: [{ u: 0, k: 'pillar' }, { u: 0.115, k: 'door' }, { u: 0.235, k: 'blank' }], winV: [0.0, 0.78], backlight: 'twoWindows', splitWindshield: true },
   grille: { kind: 'horiz', hw: 0.45, y0: 0.62, y1: 0.95, bars: 4 },
   headlamps: { kind: 'dualRound', y: 0.82, xOut: 0.17, size: 0.18, housing: 'trim' },
   taillamps: { kind: 'vertical', y0: 0.7, y1: 1.1 },
@@ -267,7 +277,7 @@ const walkin: ModelSpec = {
   trim: { windowFrame: 'trim', doors: false },
   wheelStyle: 'truck', whitewall: false,
   extras: ['mirrorsBoth', 'stepDoor'],
-  seats: { driver: [-0.55, 1.35, -2.0], passenger: [0.55, 1.35, -2.0] },
+  seats: { driver: [-0.55, 1.4, -1.0], passenger: [0.55, 1.4, -1.0] },
   palette: [C.white, C.brown, C.cream, C.powder, C.red, C.harvest],
   metallicChance: 0, vinylChance: 0,
   physics: truckPhysics({ mass: 3600, comY: 0.95, frontWeight: 0.45, torque: 480, peakRpm: 2200, redline: 3800, gears: [2.5, 1.5, 1.0], finalDrive: 4.1, reverseRatio: 2.1, cdA: 4.5, freqF: 1.35, freqR: 1.5, brakeForce: 0.65 }),
@@ -359,7 +369,7 @@ const courier: ModelSpec = {
   crown: 0.02, cornerF: 0.14, cornerR: 0.06, noseRake: 0.04, tailRake: 0, crease: 0.5, archGap: 0.05,
   hood: [0.05, 0.45],
   gh: { sA0: 0.52, sA1: 0.7, sC1: 4.35, sC0: 4.4, roofY: 2.25, beltInset: 0.01, roofHalfW: 0.88, crown: 0.05, bow: 0.03,
-    bands: [{ u: 0, k: 'pillar' }, { u: 0.015, k: 'door' }, { u: 0.17, k: 'blank' }], winV: [0.0, 0.8], backlight: 'twoWindows', splitWindshield: true },
+    bands: [{ u: 0, k: 'pillar' }, { u: 0.15, k: 'door' }, { u: 0.31, k: 'blank' }], winV: [0.0, 0.8], backlight: 'twoWindows', splitWindshield: true },
   grille: { kind: 'horiz', hw: 0.38, y0: 0.5, y1: 0.78, bars: 3 },
   headlamps: { kind: 'dualRound', y: 0.68, xOut: 0.14, size: 0.17, housing: 'trim' },
   taillamps: { kind: 'vertical', y0: 0.6, y1: 0.95 },
@@ -367,7 +377,7 @@ const courier: ModelSpec = {
   trim: {}, wheelStyle: 'truck', whitewall: false,
   extras: ['mirrorsBoth', 'stepDoor'],
   // right-hand drive, as period mail vans were
-  seats: { driver: [0.45, 1.1, -0.85], passenger: [-0.45, 1.1, -0.85] },
+  seats: { driver: [0.45, 1.1, -0.68], passenger: [-0.45, 1.1, -0.68] },
   palette: [0xe4e2da], metallicChance: 0, vinylChance: 0,
   physics: truckPhysics({ mass: 2300, comY: 0.85, frontWeight: 0.5, torque: 300, peakRpm: 2400, redline: 4000, gears: [2.5, 1.5, 1.0], finalDrive: 3.9, reverseRatio: 2.1, cdA: 3.2, freqF: 1.4, freqR: 1.5, brakeForce: 0.7, maxSteer: 0.65, steerRate: 1.8 }),
 };
@@ -424,6 +434,7 @@ const vanCoffee: ModelSpec = {
  */
 const promenade: ModelSpec = {
   ...bancroft, id: 'promenade', cls: 'sedan', displayName: 'Valmonde Promenade Formal Sedan',
+  photo: { line: 0.735, seam: 0.79 },
   L: 5.86, W: 2.02, sF: 1.14, wheelbase: 3.25, wheelR: 0.36, tireW: 0.225, track: 1.64,
   sillY: 0.31, beltY: 0.88,
   top: [[0, 0.8], [0.07, 0.85], [0.6, 0.865], [2.22, 0.875], [2.32, 0.88], [4.6, 0.88], [4.7, 0.9], [5.7, 0.89], [5.8, 0.86], [5.86, 0.81]],
@@ -441,7 +452,7 @@ const promenade: ModelSpec = {
   trim: { side: { y: 0.58, kind: 'chrome' }, rocker: true, wheelLip: true, windowFrame: 'chrome', doors: true },
   wheelStyle: 'wire', whitewall: true,
   extras: ['mirrorsBoth', 'antenna'],
-  seats: carSeats(0.42),
+  seats: carSeats(0.42, 0.5),
   palette: [C.black, C.sgMaroon, C.navy, C.silver, C.sgCream, C.forest, C.burgundy, C.bronze, 0x2a3a5a],
   metallicChance: 0.7, vinylChance: 0.9,
   physics: carPhysics({ mass: 2300, torque: 540, freqF: 0.9, freqR: 1.0, zeta: 0.19, muPeak: 0.85, cdA: 1.05 }),

@@ -1,0 +1,24 @@
+{
+  "id": "dlg.m10_mayhew",
+  "context": "M10 o0. Outside the Corwin, half past four in the morning. Mayhew with two coffees.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carl_mayhew",
+      "emotion": "warm",
+      "text": "First round, kid. Flowers, then wigs. Envelopes come in full, the Corwin stays open."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "tired",
+      "text": "It's four-thirty in the morning, Carl."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.carl_mayhew",
+      "emotion": "wry",
+      "text": "Flower people get up at three. Bring it to the Rail when you're done. I'll buy the eggs."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+/**
+ * Chases, tails, escapes and races (objective types chase, follow, evade): who has to be on the street for one, where he
+ * starts and heads, and how it ends. The sim moves him and measures (sim.startAgent); this decides. Pure.
+ */
+import { chaseOutcome } from '../gameplay/missions/runtime';
+
+export type Pt = { x: number; z: number };
+/** catch: get hold of him. tail: stay with him, unseen where content says so. shake: get away from him. race: be there first. */
+export type ChaseKind = 'catch' | 'tail' | 'shake' | 'race';
+export interface AgentSpec { who: string; role: 'quarry' | 'tail' | 'pursuer' | 'driver'; body: 'foot' | 'car'; x: number; z: number; route?: Pt[]; /** closer than this he grows suspicious (0: he does not mind) */ noticeM?: number; /** he drives to win, not carefully */ race?: boolean; /** how good he is (sim 23703d97): easy in the first act */ level?: 'easy' | 'normal' | 'hard' }
+export interface AgentState { x: number; z: number; distance: number; visible: boolean; unseenS: number; closeS: number; notice: number; state: string; /** the player has brought him down; undefined: nobody here can be tackled */ tackled?: boolean }
+export interface ChaseObjective {
+  type: string; to?: string; target?: string; from?: string | string[]; radius?: number; seconds?: number; vehicleAllowed?: boolean; invert?: boolean;
+  catchDistanceM?: number; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; avoidSpottedM?: number;
+  /** how it ends: 'tackle' (he must be brought down); else getting within reach is enough */ finish?: string;
+  safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown }; race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
+}
+export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
+
+/** how far off he starts (m), by kind: far enough not to be caught at once, near enough to be seen */
+const START = { catch: 12, tail: 18, shake: 18, shakeCar: 45, race: 12 } as const;
+/** an escape on foot: this near for CHASE.caughtSec and they have him */
+const GRABBED_M = 2.5;
+/** a tail: this much past `keepWithinM`, or out of sight beyond it for this long, and he is lost */
+const TAIL_SLACK = 1.6, TAIL_UNSEEN_S = 10;
+/** a tail content gives no end to: this long on his heels will do */
+const TAIL_S = 75;
+/** a tail ends where he was going (14 m round it), once he has stood still this long in plain sight, or is this near. It does not hang on either: a car that
+ *  rolls about on the spot has stopped by `rollS`, and one kept in sight by nobody's fault (a truck between them) is there after `hiddenS` */
+const TAIL_END = { stillS: 1.5, nearM: 12, rollS: 12, hiddenS: 25 } as const;
+
+/** `after`: where the job goes next; `minds`: being noticed matters here. Null: nobody who could be on the street (a hat, a pigeon). */
+export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt | null, after: Pt | null, minds: boolean): Chase | null {
+  const from = Array.isArray(o.from) ? o.from[0] : o.from, kind: ChaseKind = o.race ? 'race' : o.type === 'evade' || o.invert ? 'shake' : o.type === 'follow' ? 'tail' : 'catch';
+  const who = o.target ?? from ?? (kind === 'shake' ? 'npc.plainclothes' : undefined); if (!who || !/^(char|npc|vehicle_role)\./.test(who) || /pigeon/.test(who)) return null;
+  const mid = where(o.midCheckpoint?.at), dest = where(o.race?.to ?? o.to) ?? (kind === 'tail' ? after : null), route = [mid, dest].filter((p): p is Pt => !!p);
+  const car = kind === 'race' || who.startsWith('vehicle_role.') || (kind === 'shake' && !!o.vehicleAllowed);
+  // he starts on the side he is heading for (a pursuer: on the side the player is coming from)
+  const to = route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
+  const off = kind === 'shake' ? -(car ? START.shakeCar : START.shake) : START[kind];
+  return { kind, dest, safe: (o.safeZones ?? []).map((r) => where(r)).filter((p): p is Pt => !!p),
+    spec: { who, ...(kind === 'race' ? { race: true } : {}), body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
+}
+
+/** a safe place this near at the start is shut to him, until he has got this far from it */
+const SHUT_M = 35, REOPEN_M = 60;
+/** the refuge to mark: the first that is open to him */
+export const refuge = (c: Chase): Pt | undefined => c.safe.find((p) => !c.shut?.includes(p)) ?? c.safe[0];
+export type ChaseEnd = 'done' | 'lost' | 'caught' | 'spotted' | 'rivalFirst' | null;
+/** How it stands. `t`: seconds since he appeared. rivalFirst: the race is lost, not the job. */
+export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: Pt, t: number, minds: boolean): ChaseEnd {
+  const near = (p: Pt, r: number) => Math.hypot(p.x - player.x, p.z - player.z) < r;
+  if (c.kind === 'race') return c.dest && near(c.dest, o.radius ?? 20) ? 'done' : s.state === 'arrived' ? 'rivalFirst' : null;
+  if (c.kind === 'catch') { const r = chaseOutcome({ ...o, type: 'chase', invert: false, catchDistanceM: o.catchDistanceM ?? 3 } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS }); const down = o.finish === 'tackle' && s.tackled !== undefined ? s.tackled : r === 'caught_him'; return down || s.tackled ? 'done' : r === 'lost_him' ? 'lost' : null; }
+  if (c.kind === 'shake') {
+    // where he already stood when it began is no refuge until he has been away from it: M5's escape was won the second it began, at the hotel's own door
+    c.shut ??= c.safe.filter((p) => near(p, SHUT_M)); c.shut = c.shut.filter((p) => near(p, REOPEN_M));
+    if (s.state === 'lost' || (o.seconds && t >= o.seconds) || (c.safe.some((p) => near(p, 14) && !c.shut!.includes(p)) && s.distance > GRABBED_M)) return 'done';
+    const r = chaseOutcome({ ...o, type: 'chase', invert: true, caughtDistanceM: o.caughtDistanceM ?? GRABBED_M } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS });
+    return r === 'shook_them' ? 'done' : r === 'caught' ? 'caught' : null;
+  }
+  const keep = o.keepWithinM ?? 60;
+  if (minds && (s.state === 'made' || s.notice >= 1)) return 'spotted';
+  if (s.distance > keep * TAIL_SLACK || (s.distance > keep && s.unseenS > TAIL_UNSEEN_S)) return 'lost';
+  if (!c.last || Math.hypot(c.last.x - s.x, c.last.z - s.z) > 0.6) c.last = { x: s.x, z: s.z, t };
+  if (s.state === 'arrived' || (c.dest && Math.hypot(c.dest.x - s.x, c.dest.z - s.z) < 14)) c.thereT ??= t;
+  if (s.distance > keep) return null;
+  if (c.thereT !== undefined) { const been = t - c.thereT, stopped = s.state === 'arrived' || t - c.last.t >= TAIL_END.stillS || been >= TAIL_END.rollS; if (stopped && (s.visible || s.distance <= TAIL_END.nearM || been >= TAIL_END.hiddenS)) return 'done'; }
+  return !c.spec.route && t >= TAIL_S ? 'done' : null;
+}
