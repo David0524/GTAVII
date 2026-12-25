@@ -1,19 +1,19 @@
 /** W 34th St from Seventh to Ninth, Seventh Avenue round Penn Station, and both sides of Eighth: lofts, walk-ups and towers by the row kit
- *  (westFronts.ts), and three stepped towers of the 1920s by the mass kit on the game's own outlines (towerParts.ts). */
+ *  (westFronts.ts), and two stepped towers of the 1920s by the mass kit on the game's own outlines (towerParts.ts). */
 import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { massWalls, type Mass } from '../mass';
 import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
 import { bank1784, newYorkerBase, NORTH34, NY_BASE } from './north34';
 import { split } from './real34';
-import { BACK_112, NELSON, NEW_YORKER, TERMINAL, W33_130, type TowerPart } from './towerParts';
+import { BACK_112, NELSON, NEW_YORKER, W33_130, type TowerPart } from './towerParts';
 import { STEPS } from './w34';
 import { WEST_FRONTS } from './westFronts';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 const ROW: Record<string, number[]> = {
   w34_ne: [2134, 1518, 456, 455, 454], w34_225: [1689], w34_nm: [3404, 4129, 2350], w34_nw: [4126, 2626, 4127, 4128], eighth_ne: [61, 2237], w34_s: [155, 479, 3838, 3913, 1784], sev_35: [806, 3196, 680],
-  sev_392: [425, 474], sev_371: [2525, 3853], sev_se: [1744, 2070], sev_363: [577], w33_137: [1320, 2102],
+  sev_392: [425, 474], w33_137: [1320, 2102],
   w34_9ne: [1765, 1211, 311], w34_9nw: [906, 1498, 1794], ninth_440: [1144], w34_9se: [2006, 2005, 2004, 2003], w34_330: [1069, 2514], w34_354: [957, 74, 1185], w33_9: [4113, 429], w31_9: [1897, 3042, 1326, 2378], ninth_362: [839], w31: [476, 2353, 1562, 2380], eighth_e: [1452, 1454, 3523, 1735], eighth_461: [2723], eighth_w: [1523, 2278, 2650, 414, 834, 979],
 };
 const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const f = WEST_FRONTS.find((q) => q.id === id); if (!f || !f.faces.length) continue; const r = rowSpec(f, prev); prev = r; const n = id % ENAMEL.length; rows.push(f.faces.some((q) => Math.hypot(q[2] - q[0], q[3] - q[1]) > 16) ? { ...r.spec, enamels: [...ENAMEL.slice(n), ...ENAMEL.slice(0, n)] } : r.spec); } }
@@ -45,8 +45,6 @@ const towers = [
   // closed from April 1972 to 1976: a watchman's lamp here and there, the roof sign dark (docs/refs/exteriors.md)
   tower({ id: 'newyorker', name: 'Hotel New Yorker', address: '481 Eighth Avenue', parts: NEW_YORKER, gameId: 4798, above: SHOP + 12.6, lit: 0.008, storey: 3.15, bay: 2.55, wall: 'terracotta_buff', tint: [0.6, 0.5, 0.36], seed: 481, fronts: [
     [-954.53, -922.72, -894.93, -922.79, [[17.4, 0.95, 6], [28.8, 1.6, 13], [38.6, 0.95, 2]]], [-894.93, -922.79, -895.2, -982.84, [[4.6, 0.95, 8], [9.4, 0.95, 16], [13.5, 0.95, 8], [30, 1.6, 13], [42.4, 0.95, 4], [47.4, 0.95, 7], [55.9, 0.95, 21]]], [-895.2, -982.84, -954.53, -982.79, [[24.2, 0.95, 6], [30.2, 1.6, 13], [39.9, 0.95, 8], [55.5, 0.95, 2]]]] }),
-  tower({ id: 'terminal', name: 'Pennsylvania Terminal Building', address: '393 Seventh Avenue', parts: TERMINAL, gameId: 5163, storey: 3.85, bay: 3.05, wall: 'terracotta_buff', tint: [0.66, 0.62, 0.55], seed: 393, fronts: [
-    [-544.1, -734.84, -584.72, -734.81, [[13.76, 1.6, 13], [37.19, 0.95, 4], [27.84, 0.95, 16], [23.48, 0.95, 1], [4.2, 0.95, 10]]], [-584.72, -734.81, -584.49, -678.76, [[28, 1.6, 13]]], [-584.49, -678.76, -544.1, -678.93, []]] }),
 ];
 const nyFronts = [[-954.53, -922.72, -894.93, -922.79], [-894.93, -922.79, -895.2, -982.84], [-895.2, -982.84, -954.53, -982.79]].map(([a, b, c, d]) => ({ a: [a, b] as P2, b: [c, d] as P2, kind: 'street' as const }));
 const NYT = towers.find((t) => t[0].id === 'newyorker')!, nyBase: BuildingSpec = { ...NYT[1], id: 'newyorker_base', name: 'Hotel New Yorker, stone base', lift: SHOP, floors: [{ kind: 'single', h: 13.8 }], cornice: { h: 0, proj: 0 }, roofH: NY_BASE, reveal: 0.42, tint: { ...NYT[1].tint, paint: [0.13, 0.12, 0.1] as V3 }, faces: nyFronts, blades: [], ownFar: true, build: newYorkerBase(nyFronts),
