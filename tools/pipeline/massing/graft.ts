@@ -73,7 +73,7 @@ function main() {
   for (const f of git('ls-tree', '-r', '--name-only', ours, '--', 'public/data/interiors/index.json', 'public/data/interiors/cuts.json', 'public/data/interiors/traversal').toString().trim().split('\n')) write.set(f, at(ours, f));
   for (const [f, b] of write) { const p = path.join(root, f); if (b) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, b); } else fs.rmSync(p, { force: true }); }
   console.log(`base ${base.slice(0, 9)}, engine ${engine.slice(0, 9)}, ours ${ours.slice(0, 9)}: ${write.size} files written, ${both} changed on both sides and merged (${tiles} tiles)`); for (const n of notes) console.log('  ' + n);
-  for (const t of ['tools/pipeline/massing/rooms.ts', 'tools/interiors/clearHeroes.ts', 'tools/interiors/bakeCuts.ts']) execFileSync(process.execPath, ['--import', 'tsx', t], { cwd: root, stdio: 'inherit' });
-  console.log('Now: git add public/data, then npx tsx --test tests/cityShapes.test.ts tests/openings.test.ts');
+  for (const t of ['tools/pipeline/massing/houseIds.ts', 'tools/pipeline/massing/rooms.ts', 'tools/interiors/clearHeroes.ts', 'tools/interiors/bakeCuts.ts']) execFileSync(process.execPath, ['--import', 'tsx', t], { cwd: root, stdio: 'inherit' });
+  console.log('Now: git add public/data src/world/houseIds.json, then npx tsx --test tests/cityShapes.test.ts tests/openings.test.ts');
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main();
