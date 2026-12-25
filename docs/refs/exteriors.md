@@ -237,6 +237,14 @@ requests on 2026-12-24, and I did not work around that.
 
 **Confidence C for the look, D for the size.** Tenant in 1974: **probable**, W. & J. Sloane, furniture (no source gives the year it moved in); the game uses an invented name. **Assumed:** height 39 m from the stories in the photograph, 22 m on W 38th from its colonnade, 45 m on Fifth (a guess), the white cladding's date, the south end.
 
+### Five-and-ten, northeast corner of Fifth Avenue and E 39th St (block 869; F. W. Woolworth in life, gone about 1980)
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| New York Public Library through OldNYC, https://www.oldnyc.org/#708650f-a | August 1979 | study only | Both fronts whole and sharp: glazed blocks, strips and their windows, flowers and hoods, slits, toothed parapet, dark band, canopy edge, cut corner |
+| Building research on claude/building-research-74, 869.md | 2026 | - | Outline, height 29 m (an estimate) |
+
+**Confidence A for the look, C for the height.** **Assumed:** the name and its letters (THE NICKEL PALACE is mine until narrative gives one; the band is bare in 1979), colors (black and white photograph), the shop windows, the back.
+
 ### 314, 321, 329 and 335-339 Fifth Avenue (blocks 833, 862, 863)
 | Source | Date | License | What was taken |
 |---|---|---|---|
