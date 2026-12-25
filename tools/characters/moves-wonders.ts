@@ -60,3 +60,15 @@ export const HABITS: Choreo[] = [
   { name: 'habit_medal', duration: 4.4, fps: 20, mask: 'upper', note: 'Teddy: the thumb on the Saint Christopher medal, through the shirt', keys: [
     { t: 0, rh: 'hang' }, { t: 0.5, rh: { at: [-0.26, 1.0, 0.16], elbow: [-0.7, -0.6, -0.5], turn: 0 } }, { t: 1.1, rh: { at: [-0.045, 1.225, 0.2], elbow: [-0.45, -0.95, -0.15], turn: 20 } }, { t: 1.5, rh: { at: [-0.041, 1.233, 0.2], elbow: [-0.45, -0.95, -0.15], turn: 20 } }, { t: 1.9, rh: { at: [-0.049, 1.221, 0.2], elbow: [-0.45, -0.95, -0.15], turn: 20 } }, { t: 2.35, rh: { at: [-0.04, 1.232, 0.2], elbow: [-0.45, -0.95, -0.15], turn: 20 } }, { t: 2.8, rh: { at: [-0.048, 1.223, 0.2], elbow: [-0.45, -0.95, -0.15], turn: 20 } }, { t: 3.4, rh: { at: [-0.045, 1.225, 0.2], elbow: [-0.45, -0.95, -0.15], turn: 20 } }, { t: 3.9, rh: { at: [-0.26, 1.0, 0.16], elbow: [-0.7, -0.6, -0.5], turn: 0 } }, { t: 4.4, rh: 'hang' }] },
 ];
+
+/** Eating and drinking on the move: the right arm before the chest, a bite every few steps (the stock angles, on filmed walks, had put the hand behind the back and through the body).
+ *  Near people bring what they hold to their own mouth (Character biteHand); the crowd's baked walks have it from here. */
+const HELD: HandKey = { at: [-0.13, 1.14, 0.29], elbow: [-0.55, -0.8, -0.25], turn: 70 }, BITE: HandKey = { at: [-0.1, 1.44, 0.24], elbow: [-0.6, -0.75, 0.1], turn: 20 }, CUPPED: HandKey = { at: [-0.15, 1.12, 0.29], elbow: [-0.5, -0.85, -0.2], turn: 0 }, SIPPED: HandKey = { at: [-0.13, 1.42, 0.23], elbow: [-0.7, -0.7, 0.1], turn: 0 };
+export const STREET_FOOD: Choreo[] = [
+  { name: 'eat_walk', duration: 7, loop: true, fps: 15, mask: 'upper', note: 'a hot dog on the way: held before the chest, up, a bite, down, chewing', events: [{ t: 2.35, type: 'contact', data: { hand: 'r', what: 'mouth' } }], keys: [
+    { t: 0, head: [0, 0, 0], rh: HELD }, { t: 1.2, head: [4, 0, 0], rh: HELD }, { t: 2.1, head: [13, 0, 0], rh: BITE }, { t: 2.55, head: [12, 0, 0], rh: BITE }, { t: 3.4, head: [2, 0, 0], rh: HELD }, { t: 5, rh: { ...HELD, at: [-0.14, 1.12, 0.28] } }] },
+  { name: 'sip_walk', duration: 8, loop: true, fps: 15, mask: 'upper', note: 'coffee on the way: level before the chest, up, a sip, down', events: [{ t: 2.7, type: 'contact', data: { hand: 'r', what: 'mouth' } }], keys: [
+    { t: 0, head: [0, 0, 0], rh: CUPPED }, { t: 1.4, head: [3, 0, 0], rh: CUPPED }, { t: 2.4, head: [2, 0, 0], rh: SIPPED }, { t: 3.4, head: [-4, 0, 0], rh: SIPPED }, { t: 4.4, head: [1, 0, 0], rh: CUPPED }, { t: 6, rh: { ...CUPPED, at: [-0.16, 1.1, 0.28] } }] },
+  { name: 'eat', duration: 4.6, fps: 15, mask: 'upper', note: 'one bite, standing', events: [{ t: 1.5, type: 'contact', data: { hand: 'r', what: 'mouth' } }], keys: [
+    { t: 0, rh: 'hang', head: [0, 0, 0] }, { t: 0.7, rh: HELD, head: [6, 0, 0] }, { t: 1.35, rh: BITE, head: [13, 0, 0] }, { t: 1.8, rh: BITE, head: [12, 0, 0] }, { t: 2.5, rh: HELD, head: [2, 0, 0] }, { t: 3.7, rh: HELD }, { t: 4.6, rh: 'hang', head: [0, 0, 0] }] },
+];
