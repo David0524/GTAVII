@@ -214,7 +214,7 @@ export class Animator {
    * Standing with nothing to do: calm takes one after another, and about once a minute a small act (a look round, dust off a sleeve, a
    * hand to the face). People are stiller than game idles: a shift of weight every few minutes, a fidget a minute (docs/refs/movement-footage.md).
    */
-  private calm: number[] = []; private acts: number[] = []; private st = { cur: 0, t: 0, prev: -1, pt: 0, act: 0, rnd: 1 }; private standN = 0;
+  private calm: number[] = []; private acts: number[] = []; private st = { cur: 0, t: 0, prev: -1, pt: 0, act: 0, rnd: 1, pace: 1 }; private standN = 0;
   private roll() { const s = this.st; s.rnd = Math.imul(s.rnd ^ (s.rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; const h = Math.imul(s.rnd ^ (s.rnd >>> 13), 0x297a2d39); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
   private get stands() { return this.calm.length > 0 && !this.idleName; }
   /** standing with the hands somewhere (filmed, 15 to 19 s each; they come with the ambient pack): a man's own few. Not with something in the hands */
@@ -233,12 +233,12 @@ export class Animator {
   setRests(names: string[]) { const L = names.map((n) => this.lib.byName.get(n)).filter((i): i is number => i !== undefined); if (!L.length) return false; this.rests = L; this.calm = L; this.acts = []; const s = this.st; s.prev = s.cur; s.pt = Math.max(0, this.lib.clips[s.cur].info.duration - STAND_FADE); s.cur = L[Math.floor(this.roll() * L.length)]; s.t = this.roll() * 3; return true; }
   private standPose(dt: number): Pose {
     this.findRests();
-    const s = this.st, c = this.lib.clips[s.cur].info; s.t += dt; s.act -= dt;
+    const s = this.st, c = this.lib.clips[s.cur].info; s.t += dt * s.pace; s.act -= dt;
     this.clasped += ((c.name === 'rest_clasped' ? 1 : 0) - this.clasped) * Math.min(1, dt * 3);
     { const held = (c as { arms?: string }).arms === 'held' ? 1 : 0; this.restHeld += (held - this.restHeld) * Math.min(1, dt * 3); }
     if (s.t > c.duration - STAND_FADE) {
       const act = s.act <= 0 && this.acts.length > 0, from0 = act ? this.acts : this.calm, from = this.talking ? from0.filter((i) => !NOT_TALKING.test(this.lib.clips[i].info.name)) : from0; if (!from.length) from.push(this.calm[0]); let n = from[Math.floor(this.roll() * from.length)]; if (n === s.cur) n = from[(from.indexOf(n) + 1) % from.length];
-      if (act) s.act = 35 + this.roll() * 50; s.prev = s.cur; s.pt = s.t; s.cur = n; s.t = act ? 0 : this.roll() * 0.3 * this.lib.clips[n].info.duration;
+      if (act) s.act = 35 + this.roll() * 50; s.prev = s.cur; s.pt = s.t; s.cur = n; s.t = act ? 0 : this.roll() * 0.55 * this.lib.clips[n].info.duration; s.pace = act ? 1 : 0.84 + 0.32 * this.roll(); // (never the same few seconds twice at the same pace)
     }
     // nobody talks with the arms folded or behind the back for long: they come out
     if (s.prev < 0 && this.talking && NOT_TALKING.test(c.name) && s.t < c.duration - STAND_FADE) s.t = c.duration - STAND_FADE;
