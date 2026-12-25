@@ -2096,8 +2096,14 @@ async function main() {
     if ((unseenT -= dt) <= 0) { unseenT = 0.2; const s = by ? talkerFor(by) : null; if (s) for (const p of people()) if (p.id >= 0 && (inTheWay(p, now.eye, s, 0.42) || Math.hypot(p.x - now.eye.x, p.z - now.eye.z) < 0.6)) unseen.add(about[p.id]); } // who walks through the picture
   };
   (debug as Record<string, unknown>).talkCut = () => ({ speaker: missions?.speaker ?? null, listener: missions?.listener ?? null, partner: missions?.scenePartner ?? null, on: cuts.who, shot: !!orbit.shot, looked: orbit.sinceLooked });
+  /** on a ladder in a narrow shaft the lens has no room behind him (it stood in the bricks): from beside his feet, up at him and the way he climbs */
+  const climbShot = () => {
+    const p = player.renderPos(physics.alpha), nx = Math.sin(player.heading), nz = Math.cos(player.heading), clear = (y: number, dx: number, dz: number, m: number) => physics.ray(p.x, p.y + y, p.z, dx, 0, dz, m, player.collider) ?? m;
+    const side = clear(0.6, nz, -nx, 1.2) >= clear(0.6, -nz, nx, 1.2) ? 1 : -1, back = Math.min(0.85, clear(0.6, nx, nz, 1.2) - 0.2), off = Math.min(0.75, clear(0.6, nz * side, -nx * side, 1.2) - 0.2);
+    return { eye: { x: p.x + nx * back + nz * side * off, y: p.y + 0.35, z: p.z + nz * back - nx * side * off }, at: { x: p.x, y: p.y + 1.55, z: p.z }, fov: 72 };
+  };
   const frameSpeaker = (dt: number) => {
-    onCall(dt); sitLead(); frameFromCar(); cutTalk(dt); eatTick(dt);
+    onCall(dt); sitLead(); frameFromCar(); cutTalk(dt); eatTick(dt); if (player.onLadder) { orbit.shot = climbShot(); return; }
     const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk() ?? toPhotograph(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? whereIs(who!); if (!at) return;
     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;

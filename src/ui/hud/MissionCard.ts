@@ -35,7 +35,7 @@ export class MissionCard {
   private retry: (() => void) | null = null;
   /** three fails in a row at one objective: go on past it (gameplay skipObjective) */
   private skip: (() => void) | null = null;
-  private sel = 0;
+  private sel = 0; private going = 0;
   constructor(private ctx: () => { input: Input; retry?: () => void; skip?: () => void } | null = () => null) {
     this.el.className = 'u-mcard'; this.el.style.display = 'none';
     this.el.addEventListener('click', (e) => {
@@ -48,6 +48,7 @@ export class MissionCard {
   show(e: MissionEnd) {
     const ok = e.result === 'passed';
     if (!ok && handedOff(e.reason)) return;
+    clearTimeout(this.going); // the last card's farewell must not take this one away: nothing would lift the gray it lays over the game
     const c = this.ctx();
     this.retry = !ok && c?.retry ? c.retry : null; this.skip = this.retry && e.canSkip && c?.skip ? c.skip : null; this.sel = 0;
     this.cash = ok ? e.cash ?? 0 : 0; this.shown = 0; this.t = 0; this.dur = ok ? 6 : this.skip ? 20 : this.retry ? 14 : 5;
@@ -68,7 +69,7 @@ export class MissionCard {
   }
   private doSkip() { const s = this.skip; this.close(); s?.(); }
   private doRetry() { const r = this.retry; this.retry = null; this.close(); r?.(); }
-  close() { if (this.el.style.display === 'none') return; this.retry = null; this.skip = null; gradeWorld(null); this.el.classList.remove('on'); this.el.classList.add('off'); setTimeout(() => { this.el.style.display = 'none'; this.el.classList.remove('off'); }, 380); }
+  close() { if (this.el.style.display === 'none') return; this.retry = null; this.skip = null; gradeWorld(null); this.el.classList.remove('on'); this.el.classList.add('off'); clearTimeout(this.going); this.going = window.setTimeout(() => { this.el.style.display = 'none'; this.el.classList.remove('off'); }, 380); }
   get open() { return this.el.style.display !== 'none'; }
   /** waiting on Retry / Carry on (the HUD keeps the confirm and back presses for it) */
   get asking() { return this.open && !!this.retry; }
