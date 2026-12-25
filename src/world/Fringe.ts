@@ -4,6 +4,7 @@ import { REGION_RECTS, inModelled } from '../shared/geo';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { facadeUniforms } from '../render/FacadeMaterial';
 import { towerMaterial, WALLS } from './Skyline';
+import { onTimesSquare } from './exteriors/timessq/ground';
 
 /**
  * The city past the map's edge. The modelled streets stop at REGION_RECTS; from there the avenues and side streets go on for five blocks between
@@ -47,7 +48,7 @@ export function fringeLots(b: ReturnType<typeof fringeBlocks>[number], keepOff: 
   const r = rng(Math.imul(Math.round(b.x0 * 7), 73856093) ^ Math.imul(Math.round(b.z0 * 7), 19349663)), out: Lot[] = [], D = (b.z1 - b.z0) / 2;
   const tall = () => { const q = r(); return q < 0.5 ? 13 + r() * 9 : q < 0.85 ? 22 + r() * 14 : 36 + r() * 14; }, put = (x: number, z: number, sx: number, sz: number, h: number) => { // Broadway cuts across: a house gives way to it, or goes
     const bx = broadwayAt(z), half = 12.6 + 0.17 * sz; let x0 = x - sx / 2, x1 = x + sx / 2; if (x1 > bx - half && x0 < bx + half) { if (x < bx) x1 = Math.min(x1, bx - half); else x0 = Math.max(x0, bx + half); if (x1 - x0 < 5) return; }
-    const l = { x: (x0 + x1) / 2, z, sx: x1 - x0, sz, h }; if (!keepOff(l)) out.push(l); };
+    const l = { x: (x0 + x1) / 2, z, sx: x1 - x0, sz, h }; if (!onTimesSquare(l.x, l.z, l.sx, l.sz) && !keepOff(l)) out.push(l); };
   for (const south of [0, 1]) { const z = south ? b.z1 - D / 2 : b.z0 + D / 2; let x = b.x0;
     while (x < b.x1 - 1) { let w = r() < 0.55 ? 7.6 + r() * 6 : 15 + r() * 14; if (b.x1 - x - w < 7) w = b.x1 - x; const end = x - b.x0 < 4 || b.x1 - x - w < 4, dep = end ? D : D * (0.72 + r() * 0.26); // (the back yards lie in the middle)
       if (b.row < 2 || end) put(x + w / 2, south ? b.z1 - dep / 2 : b.z0 + dep / 2, w - 0.02, dep, tall() * (end ? 1.12 : 1)); else if (r() < 0.3) put(x + w / 2, z, w, D, 24 + r() * 22); x += w; } }

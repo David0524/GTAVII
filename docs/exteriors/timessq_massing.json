@@ -12,16 +12,16 @@
    "top": 22,
    "ring": [
     [
+     -633,
+     -1803.4
+    ],
+    [
+     -638.4,
+     -1833.7
+    ],
+    [
      -659.9,
      -1833.7
-    ],
-    [
-     -633.2,
-     -1833.7
-    ],
-    [
-     -633.2,
-     -1803.4
     ],
     [
      -659.9,
@@ -42,16 +42,16 @@
    "top": 22,
    "ring": [
     [
+     -638.4,
+     -1833.7
+    ],
+    [
+     -643.8,
+     -1862.9
+    ],
+    [
      -675,
      -1862.9
-    ],
-    [
-     -633.2,
-     -1862.9
-    ],
-    [
-     -633.2,
-     -1833.7
     ],
     [
      -675,
@@ -299,11 +299,11 @@
    "ring": [
     [
      -593.5,
-     -1911
+     -1908
     ],
     [
      -563,
-     -1911
+     -1908
     ],
     [
      -563,
@@ -326,19 +326,19 @@
    "ring": [
     [
      -593.5,
-     -1930
+     -1918
     ],
     [
      -572,
-     -1930
+     -1918
     ],
     [
      -572,
-     -1911
+     -1908
     ],
     [
      -593.5,
-     -1911
+     -1908
     ]
    ],
    "source": "docs/research/buildings/timessq.json: palace",
@@ -349,7 +349,7 @@
    "new": true,
    "replaces": [],
    "name": "Seventh Avenue and W 47th, corner",
-   "top": 28,
+   "top": 32,
    "ring": [
     [
      -593.5,
@@ -361,15 +361,42 @@
     ],
     [
      -568,
-     -1930
+     -1929
     ],
     [
      -593.5,
-     -1930
+     -1929
     ]
    ],
    "source": "docs/research/buildings/timessq.json: ronson_corner",
    "certainty": "building sourced (A), height and outline by eye from the photographs"
+  },
+  {
+   "building": 920214,
+   "new": true,
+   "replaces": [],
+   "name": "Low front between the Palace and the corner",
+   "top": 9,
+   "ring": [
+    [
+     -593.5,
+     -1929
+    ],
+    [
+     -572,
+     -1929
+    ],
+    [
+     -572,
+     -1918
+    ],
+    [
+     -593.5,
+     -1918
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: v. s74",
+   "certainty": "seen in the photograph of 1974 (A), size by eye"
   },
   {
    "building": 920207,

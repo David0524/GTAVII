@@ -77,6 +77,7 @@ export const NOT_THERE: ReadonlySet<number> = new Set([
   6133, 6134, // rough parts of the block at Vanderbilt Avenue, see 485 below
   3846, // its ground belongs to the lots of 3845, below
   4081, 4082, 4083, // three invented lofts on the lawn of Bryant Park (1257.json: the city's park report of November 1974 has none)
+  2831, 2832, 3494, 3495, 3496, 3497, // Broadway, W 45th to 46th: stand-ins for Loew's State, the Astor, the Victoria, three theaters and the Piccadilly, which exteriors/timessq draws (timessq.json, 1017.json)
 ]);
 /** Buildings the map has in the shape of a later year, with their outlines of 1974 (world meters, x, z …): the first keeps the record's id, and with it its
  *  rooms and doors; the others are new ids. Wall occlusion is not baked for them. */

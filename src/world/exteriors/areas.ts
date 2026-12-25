@@ -21,6 +21,9 @@ import * as midtown42 from './midtown42';
 // ---- Fifth Ave W 27th to 35th, Empire State, Madison Ave (exteriors 6)
 // import * as fifth from './fifth';
 
+// ---- Times Square, W 42nd to W 47th (exteriors 8)
+import * as timessq from './timessq';
+
 interface Area { AREA_BUILDINGS: Record<string, BuildingSpec>; AREA_GROUPS: Record<string, string[]> }
 const AREAS: Area[] = [
   // ---- Herald Square, W 34th St, Penn (exteriors 2)
@@ -37,6 +40,9 @@ const AREAS: Area[] = [
 
   // ---- Fifth Ave W 27th to 35th, Empire State, Madison Ave (exteriors 6)
   // fifth,
+
+  // ---- Times Square, W 42nd to W 47th (exteriors 8)
+  timessq,
 
 ];
 
