@@ -5,9 +5,7 @@
     "radius": 12
   },
   "when": {
-    "flags": [
-      "flag.act2_started"
-    ],
+    "flags": [],
     "time": [
       "20:00",
       "03:00"
@@ -15,6 +13,10 @@
     "weather": [
       "clear",
       "overcast"
+    ],
+    "dateRange": [
+      "1974-07-04",
+      "1974-07-14"
     ]
   },
   "once": false,

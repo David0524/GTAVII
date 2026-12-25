@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_week_ten_days",
+  "context": "The last evening of a hot July. A stoop.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.stoop_wife",
+      "emotion": "announcing",
+      "text": "That's ten days over ninety this month.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stoop_husband",
+      "emotion": "weary",
+      "text": "You counted?",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.stoop_wife",
+      "emotion": "flat",
+      "text": "I ironed.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

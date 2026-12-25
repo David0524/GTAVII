@@ -137,7 +137,7 @@ def build():
         if key in HOLD or day and day[0] == "1" and not DATE_READ:
             (C / "triggers" / f"street_lost_{key}.json").unlink(missing_ok=True); continue
         out[C / "triggers" / f"street_lost_{key}.json"] = json.dumps(
-            {"id": f"trigger.street_lost_{key}", "volume": {"at": at, "radius": 12}, "when": w, "once": False, "cooldownMin": 1440,
+            {"id": f"trigger.street_lost_{key}", "volume": {"at": at, "radius": 12}, "when": w, "once": "date" in w, "cooldownMin": 1440,
              "do": [{"type": "overhear", "script": sid, "at": at, "radius": 12, "falloff": "soft"}]}, ensure_ascii=False, indent=2) + "\n"
     n = sum(len(x[7]) for x in T)
     md = [f"# Lost places: {len(T)} small talks", "", "> Built by `narrative/tools/build_lost_places.py`; don't edit by hand.", "",

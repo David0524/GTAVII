@@ -68,7 +68,7 @@ D = {
   K("cop", "beat_cop", "Patrolman", .05, (25, 58), "Summer uniform, short sleeves", "Nightstick, ticket book", (1, 1, 1, 1, 1), (0, 1, 0, 1, 1), 1, 1, ["Moving trucks along", "Writing tickets", "Moving trucks along", "Walking past dark docks", "Walking past dark docks"], None),
   K("passer", "chelsea_resident", "Neighbor cutting through", .5, (25, 76), "Whatever was on the chair", "Grocery bag, dog leash", (1, 1, 2, 2, 0), (1, 3, 2, 1, 0), 1, .6, "Walking home on a quiet street", None),
  ]},
- "tenderloin": {"name": "The Tenderloin (Broadway and Sixth, 23rd to 33rd)", "areas": ["Tenderloin", "Flower District", "broadway wholesale"], "people": [
+ "tenderloin": {"name": "The Tenderloin", "areas": ["Tenderloin", "Flower District", "broadway wholesale"], "people": [
   K("hotel_resident", "sro_resident", "Resident of a single-room hotel", .4, (45, 82), "Cardigan or undershirt and suspenders; house dress, good brooch", "Folding chair, newspaper, transistor radio", (5, 6, 8, 5, 1), (5, 7, 8, 5, 1), 1, .2, ["Chairs out before the heat", "In the shade by the door", "The whole door out talking", "Too hot upstairs", "Cannot sleep"], "hotels"),
   K("wholesaler", "wholesaler", "Importer or novelty wholesaler", .2, (30, 70), "Shirtsleeves, vest, keys on a chain", "Roll-gate hook, cartons", (5, 6, 4, 0, 0), (1, 2, 0, 0, 0), .3, .7, ["Rolling up the gates", "In the doorway, talking price", "Pulling down the gates", "", ""], None),
   K("retail_buyer", "shopper", "Shopkeeper buying stock", .4, (28, 70), "Short sleeves, comfortable shoes", "Cartons tied with string", (1, 9, 2, 0, 0), (0, 5, 0, 0, 0), .6, .7, ["Early, for the best of it", "Shop to shop", "Loading the car", "", ""], None),

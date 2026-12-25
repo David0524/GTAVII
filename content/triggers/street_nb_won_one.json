@@ -1,0 +1,34 @@
+{
+  "id": "trigger.street_nb_won_one",
+  "volume": {
+    "at": "W 43rd St & 9th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "14:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ],
+    "dateRange": [
+      "1974-07-05",
+      "1974-07-05"
+    ]
+  },
+  "once": true,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_won_one",
+      "at": "W 43rd St & 9th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

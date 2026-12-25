@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_nb_labor_day",
+  "context": "Labor Day. Two neighbors with nowhere to be.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hk_tenant",
+      "emotion": "cheerful",
+      "text": "It's Labor Day. What are you doing?",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hk_tenant",
+      "emotion": "content",
+      "text": "Nothing. I worked all year for it.",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

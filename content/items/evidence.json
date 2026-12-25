@@ -30,7 +30,7 @@
     },
     {
       "id": "item.ledger",
-      "name": "The ledger (or its copy)"
+      "name": "The ledger"
     },
     {
       "id": "item.marjorie_carbons",
@@ -50,7 +50,7 @@
     },
     {
       "id": "item.club_cash",
-      "name": "Club dues (cash)"
+      "name": "Club dues, in cash"
     },
     {
       "id": "item.feld_sample_racks",
@@ -74,7 +74,7 @@
     },
     {
       "id": "item.hollis_postcard",
-      "name": "One of Walter Hollis's postcards (20 to find)"
+      "name": "One of Walter Hollis's postcards"
     }
   ]
 }

@@ -150,7 +150,7 @@ M.append({
            "note": "Delphine's introduction: the first reel-change cut (ENGINE N5). Title card: DELPHINE MOORE · EIGHTH AVENUE."},
  "objectives": [
   {"id": "o1", "type": "dialogue", "script": "dlg.m06_payout_table", "text": "Run the club meeting, Rita's bar"},
-  {"id": "o2", "type": "deliver", "item": "item.club_payout_claudette", "to": "loc.hotel_pennsylvania", "text": "Pay Claudette, Hotel Pennsylvania",
+  {"id": "o2", "type": "deliver", "item": "item.club_payout_claudette", "to": "loc.penn_staff_door", "text": "Pay Claudette, Hotel Pennsylvania",
    "note": "Staff entrance on W 33rd St. On foot down Eighth Ave."},
   {"id": "o3", "type": "dialogue", "script": "dlg.m06_claudette", "text": "Hand Claudette her month"},
   {"id": "o4", "type": "goto", "to": "8th Ave & W 38th St", "radius": 20, "text": "Back up Eighth to 38th St"},
@@ -163,7 +163,7 @@ M.append({
              "relationships": merge(R(D, "char.claudette_bijou", 1), R(D, "char.jimmy_brannock", -1), R(D, "char.marcus_teague", 1))},
  "npcs": ["char.rita_haines", "char.tina_mercado", "char.claudette_bijou", "char.jimmy_brannock", "char.lonnie_gage", "char.marcus_teague"],
  "archetypes": ["npc.strip_worker", "npc.bus_terminal_crowd", "npc.hotel_bar_regular"], "vehicles": [],
- "locations": ["loc.arden_hotel", "loc.hotel_pennsylvania", "8th Ave & W 38th St"],
+ "locations": ["loc.arden_hotel", "loc.penn_staff_door", "8th Ave & W 38th St"],
  "mobile": "Walking only, with no timers. The Brannock scene's choice ('Pay the fifty' or 'Pay, and read his badge') is untimed and both options pay. It teaches that Delphine's power is noticing. Large USE prompt for the handover.",
  "design": "Shows the women's club as an institution: a table, a book in her head, a Sunday ritual. Sex work is present as context (where the money comes from; the corner) with nothing sexual on screen. Tina's bruise is visible and unexplained. Marcus shows the back stairs, which teaches M8's escape route."
 })

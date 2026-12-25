@@ -77,7 +77,7 @@ Basis: **d** documented, see the notes; **c** a common custom of the time, from 
 35. **W 42nd, dusk.** A marquee's bulbs come on row by row. One stays dark; the usher hits the frame with a broom and it lights. S A T, i
 
 ### Night
-36. **Madison Square, on the quarter hour.** The insurance tower plays its few notes over an empty park, and the lantern on top flashes the time. A man on a bench counts along with one finger. S A T, d (6)
+36. **Madison Square, on the quarter hour.** The insurance tower plays its few notes over an empty park, and the lantern on top flashes the time. A man on a bench counts along on his knee. S A T, d (6)
 37. **Library steps, 11:00.** A cleaner sits between the lions with her shoes beside her and reads one page of a thick book, then goes for the bus. S, i
 38. **Penn cab line, 1:00 a.m.** Two cabbies share a thermos across two open windows, driver to driver, facing opposite ways. S, i
 39. **Station passage, midnight.** Two people who have just met dance to someone else's radio until the train comes, and take different trains. S A, i

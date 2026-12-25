@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_three_accounts",
+  "context": "A hot noon outside Old Guilder Savings, which has air-conditioning.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "sly",
+      "text": "It's sixty-eight degrees in that bank. I've opened three accounts.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "amused",
+      "text": "How much is in them?",
+      "voice": "male",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.shopper",
+      "emotion": "satisfied",
+      "text": "A dollar each. You can't rent a fan for that.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

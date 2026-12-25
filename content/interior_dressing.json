@@ -15,7 +15,7 @@
         "text": [
           "NO VISITORS AFTER 11 P.M. — MGMT",
           "RENT DUE MONDAYS",
-          "NOTICE — CORWIN RESIDENTIAL ASSOCIATES (from M2)"
+          "NOTICE — CORWIN RESIDENTIAL ASSOCIATES"
         ],
         "people": [
           "char.odessa_pruitt",
@@ -23,7 +23,10 @@
           "char.bernard_ostrow",
           "npc.sro_resident"
         ],
-        "sound": "Fan ticking, radio shipping news, the elevator's cable groan"
+        "sound": "Fan ticking, radio shipping news, the elevator's cable groan",
+        "textNotes": {
+          "NOTICE — CORWIN RESIDENTIAL ASSOCIATES": "from M2"
+        }
       },
       {
         "interior": "interior.royal_cafeteria",
@@ -36,7 +39,7 @@
         ],
         "text": [
           "PIE 30¢ · COFFEE 20¢",
-          "NO LOITERING (ignored)",
+          "NO LOITERING",
           "MANAGEMENT NOT RESPONSIBLE FOR HATS"
         ],
         "people": [
@@ -57,14 +60,17 @@
         ],
         "text": [
           "ALL VISITORS REPORT TO DESK",
-          "PATROLMEN'S BENEVOLENT — DANCE (generic flyer)",
-          "WANTED (faded sketches)"
+          "PATROLMEN'S BENEVOLENT — DANCE",
+          "WANTED"
         ],
         "people": [
           "char.pat_kearney",
           "npc.beat_cop"
         ],
-        "sound": "Teletype, radio crackle, a typewriter two rooms away"
+        "sound": "Teletype, radio crackle, a typewriter two rooms away",
+        "textNotes": {
+          "WANTED": "faded sketches"
+        }
       },
       {
         "interior": "interior.shamrock_rail",
@@ -76,7 +82,7 @@
         ],
         "text": [
           "CASH ONLY",
-          "NO BOOKMAKING (handwritten, ironic)"
+          "NO BOOKMAKING"
         ],
         "people": [
           "npc.off_duty_cop",
@@ -103,13 +109,16 @@
         ],
         "text": [
           "BONDED STORAGE — NO ADMITTANCE",
-          "TEMP: 38°F (chalk, crossed out on brownout nights)"
+          "TEMP: 38°F"
         ],
         "people": [
           "char.yiannis_doukas",
           "npc.fur_worker"
         ],
-        "sound": "Compressor hum (silent during brownouts), dripping ice"
+        "sound": "Compressor hum (silent during brownouts), dripping ice",
+        "textNotes": {
+          "TEMP: 38°F": "chalk; crossed out on brownout nights"
+        }
       },
       {
         "interior": "interior.arden_lobby",
@@ -182,7 +191,7 @@
         "text": [
           "3 FEATURES · CONTINUOUS · $1",
           "NO RE-ENTRY",
-          "POSITIVELY NO SLEEPING (ignored)"
+          "POSITIVELY NO SLEEPING"
         ],
         "people": [
           "npc.deuce_crowd",
@@ -203,7 +212,7 @@
         "text": [
           "WE LIVE HERE",
           "TENANTS' COMMITTEE — MEETING TONIGHT",
-          "WALTER HOLLIS 1900–1974 (if flag.hollis_dead)"
+          "WALTER HOLLIS 1900–1974"
         ],
         "people": [
           "char.odessa_pruitt",
@@ -211,7 +220,10 @@
           "char.inez_rivera",
           "npc.sro_resident"
         ],
-        "sound": "The radio never off; chairs scraping; Odessa's cane tap"
+        "sound": "The radio never off; chairs scraping; Odessa's cane tap",
+        "textNotes": {
+          "WALTER HOLLIS 1900–1974": "flag.hollis_dead"
+        }
       },
       {
         "interior": "interior.hanyang_house",
@@ -223,13 +235,16 @@
         ],
         "text": [
           "한양집 HANYANG HOUSE",
-          "KYE MEETING — SUNDAY (Korean and English)"
+          "KYE MEETING — SUNDAY"
         ],
         "people": [
           "char.mi_sook_baek",
           "char.jung_ho_baek"
         ],
-        "sound": "Sizzling, Korean radio, a calculator's beep"
+        "sound": "Sizzling, Korean radio, a calculator's beep",
+        "textNotes": {
+          "KYE MEETING — SUNDAY": "in Korean and English"
+        }
       },
       {
         "interior": "interior.lisle_office",
@@ -241,13 +256,16 @@
         ],
         "text": [
           "LISLE & ASSOCIATES",
-          "(If B1) SEALED — BY ORDER OF THE SPECIAL PROSECUTOR"
+          "SEALED — BY ORDER OF THE SPECIAL PROSECUTOR"
         ],
         "people": [
           "char.howard_lisle",
           "char.marjorie_kell"
         ],
-        "sound": "A ticking clock, the typewriter, then silence"
+        "sound": "A ticking clock, the typewriter, then silence",
+        "textNotes": {
+          "SEALED — BY ORDER OF THE SPECIAL PROSECUTOR": "flag.ledger_to_prosecutor"
+        }
       },
       {
         "interior": "interior.herald_lunch_counter",

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_week_misbegotten",
+  "context": "Two theatergoers below the theater blocks, the last week before a play's summer break.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "informed",
+      "text": "A Moon for the Misbegotten shuts Saturday. Just for the summer. They need the rest.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "sympathetic",
+      "text": "I saw it. I needed the rest.",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

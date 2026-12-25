@@ -219,6 +219,14 @@
     "moneyByLead": {
       "char.teddy_arce": 500
     },
+    "moneyIf": [
+      {
+        "flag": "flag.locks_owed",
+        "lead": "char.teddy_arce",
+        "money": -480,
+        "why": "Krause's Hardware: a floor of locks"
+      }
+    ],
     "payNote": "The Dispatch pays for the picture of Lisle and Mayhew together (Bernard set it up)."
   },
   "npcs": [

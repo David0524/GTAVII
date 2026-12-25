@@ -25,6 +25,18 @@
       "speaker": "char.delphine_moore",
       "emotion": "brisk",
       "text": "No. But I can take his picture. He'll be at his car, getting paid."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.tina_mercado",
+      "emotion": "doubtful",
+      "text": "And then what? Who do you show it to?"
+    },
+    {
+      "id": "l6",
+      "speaker": "char.delphine_moore",
+      "emotion": "cold",
+      "text": "Him, first. A man with something to lose keeps his hands in his pockets."
     }
   ]
 }

@@ -56,7 +56,7 @@
     "money": 0,
     "payNote": "The business pays weekly ($40–150) through Gameplay's property system."
   },
-  "where": "Businesses for sale (economy.json)",
+  "where": "Businesses for sale",
   "systems": [
     "economy",
     "combat",

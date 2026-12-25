@@ -6,77 +6,96 @@
     {
       "context": "wake",
       "emotion": "groggy",
-      "text": "(Teddy) Seven a.m. Somebody's radio. Somebody's always got a radio."
+      "text": "Seven a.m. Somebody's radio. Somebody's always got a radio.",
+      "speaker": "char.teddy_arce"
     },
     {
       "context": "wake",
       "emotion": "dry",
-      "text": "(Teddy) Up. Shower down the hall. Hot water's a rumor."
+      "text": "Up. Shower down the hall. Hot water's a rumor.",
+      "speaker": "char.teddy_arce"
     },
     {
       "context": "wake",
       "emotion": "tired",
-      "text": "(Teddy) Dreamt about the car again. Thirty-Fifth Street. Coffee."
+      "text": "Dreamt about the car again. Thirty-Fifth Street. Coffee.",
+      "speaker": "char.teddy_arce"
     },
     {
       "context": "wake",
       "emotion": "brisk",
-      "text": "(Delphine) Rule one before coffee: count the box. Then coffee."
+      "text": "Rule one before coffee: count the box. Then coffee.",
+      "speaker": "char.delphine_moore"
     },
     {
       "context": "wake",
       "emotion": "warm",
-      "text": "(Delphine) Afternoon light through the curtain. Nobody banging on the door. A good day."
+      "text": "Afternoon light through the curtain. Nobody banging on the door. A good day.",
+      "speaker": "char.delphine_moore"
     },
     {
       "context": "wake",
       "emotion": "dry",
-      "text": "(Delphine) Feet still hurt. Feet always hurt. Up."
+      "text": "Feet still hurt. Feet always hurt. Up.",
+      "speaker": "char.delphine_moore"
     },
     {
       "context": "wake",
       "emotion": "groggy",
-      "text": "(Nick) Eleni's already at the office. Eleni is always already at the office."
+      "text": "Eleni's already at the office. Eleni is always already at the office.",
+      "speaker": "char.nick_varelas"
     },
     {
       "context": "wake",
       "emotion": "proud",
-      "text": "(Nick) Morning. Somewhere a bank is thinking about me. Let it think."
+      "text": "Morning. Somewhere a bank is thinking about me. Let it think.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ],
+      "speaker": "char.nick_varelas"
     },
     {
       "context": "wake",
       "emotion": "worried",
-      "text": "(Nick) Bills in the drawer. Close the drawer. Shave."
+      "text": "Bills in the drawer. Close the drawer. Shave.",
+      "speaker": "char.nick_varelas"
     },
     {
       "context": "wake_heat",
       "emotion": "miserable",
-      "text": "(Teddy) Window painted shut. Slept in a puddle. The fan just moved the hot around."
+      "text": "Window painted shut. Slept in a puddle. The fan just moved the hot around.",
+      "speaker": "char.teddy_arce"
     },
     {
       "context": "wake_heat",
       "emotion": "tired",
-      "text": "(Teddy) Ninety at midnight. Ninety at six. Ninety is the new zero."
+      "text": "Ninety at midnight. Ninety at six. Ninety is the new zero.",
+      "speaker": "char.teddy_arce"
     },
     {
       "context": "wake_heat",
       "emotion": "miserable",
-      "text": "(Delphine) Too hot to sleep, too hot to think. Rule two: think anyway."
+      "text": "Too hot to sleep, too hot to think. Rule two: think anyway.",
+      "speaker": "char.delphine_moore"
     },
     {
       "context": "wake_heat",
       "emotion": "tired",
-      "text": "(Delphine) Wet towel on the neck, all night. Like sleeping in soup."
+      "text": "Wet towel on the neck, all night. Like sleeping in soup.",
+      "speaker": "char.delphine_moore"
     },
     {
       "context": "wake_heat",
       "emotion": "miserable",
-      "text": "(Nick) Even the air-conditioner gave up. Like my bank."
+      "text": "Even the air-conditioner gave up. Like my bank.",
+      "speaker": "char.nick_varelas"
     },
     {
       "context": "wake_heat",
       "emotion": "dry",
-      "text": "(Nick) I slept on the balcony. Madison Avenue sounds like a war."
+      "text": "I slept on the balcony. Madison Avenue sounds like a war.",
+      "speaker": "char.nick_varelas"
     },
     {
       "context": "wake_brownout",

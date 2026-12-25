@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_week_pippin",
+  "context": "Two friends with one pair of balcony tickets.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "proud",
+      "text": "Two for Pippin. Last row of the balcony.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "doubtful",
+      "text": "Can you see anything?",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.shopper",
+      "emotion": "loyal",
+      "text": "Hats, mostly. Very good hats.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

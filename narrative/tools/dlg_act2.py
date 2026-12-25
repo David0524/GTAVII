@@ -117,7 +117,8 @@ S("dlg.m11_marcus", "M11 o7. The Arden's boiler room. Marcus holds a lamp while 
   (D, "quiet", "Lonnie knew what day we'd move it, Marcus. He heard it from somebody I trust."))
 # ---------------- M12 Lunch Counter
 S("dlg.m12_note", "M12 o0. The Corwin, morning. A note was slid under Teddy's door. His inner voice.",
-  (T, "inner", "'Mercy's lunch counter. Twelve-thirty. Come alone. R.C.' I don't know any R.C."))
+  (T, "inner", "'Mercy's lunch counter. Twelve-thirty. Come alone. R.C.' I don't know any R.C."),
+  (T, "inner", "R.C. knows my door. Better I see a face over lunch than hear a knock at night."))
 S("dlg.m12_calloway", "M12 o2. Herald Square lunch counter. Calloway two stools from the end, accordion file at her elbow. **Branch A.**",
   (CAL, "crisp", "Mr. Arce. I've watched you walk past my car four times. Tuna or egg salad?"),
   (T, "flat", "You're the woman in the parked car on Fifth."),

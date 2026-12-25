@@ -6,7 +6,11 @@
     {
       "context": "greet",
       "emotion": "dry",
-      "text": "Evening, sugar. You lost or just walking slow?"
+      "text": "Evening, sugar. You lost or just walking slow?",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet",
@@ -161,7 +165,11 @@
     {
       "context": "greet",
       "emotion": "warm",
-      "text": "Morning, Marcus! Yes, I know it's morning. Barely."
+      "text": "Morning, Marcus! Yes, I know it's morning. Barely.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "greet",
@@ -273,7 +281,11 @@
     {
       "context": "antagonize",
       "emotion": "cold",
-      "text": "Walk on, mister. Nothing here for you tonight."
+      "text": "Walk on, mister. Nothing here for you tonight.",
+      "hours": [
+        "16:00",
+        "04:30"
+      ]
     },
     {
       "context": "antagonize",
@@ -484,7 +496,11 @@
     {
       "context": "gun",
       "emotion": "scared",
-      "text": "The bouncer's off tonight! Of course the bouncer's off tonight!"
+      "text": "The bouncer's off tonight! Of course the bouncer's off tonight!",
+      "hours": [
+        "16:00",
+        "04:30"
+      ]
     },
     {
       "context": "bad_driving",

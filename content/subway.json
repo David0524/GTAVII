@@ -173,7 +173,7 @@
       "id": "station.path_33",
       "name": "33rd St (PATH)",
       "lines": [
-        "PATH (to New Jersey)"
+        "PATH to New Jersey"
       ],
       "at": "6th Ave & W 33rd St",
       "status": "confirmed_general",
@@ -249,7 +249,7 @@
       "id": "station.path_23",
       "name": "23rd St (PATH)",
       "lines": [
-        "PATH (to New Jersey)"
+        "PATH to New Jersey"
       ],
       "at": "6th Ave & W 23rd St",
       "simLine": "path",
@@ -328,7 +328,7 @@
     },
     {
       "simKey": "path",
-      "name": "Hudson Tubes (PATH)",
+      "name": "Hudson Tubes",
       "company1974": "PATH",
       "under": "6th Ave (stacked with the IND)",
       "note": "Not a subway line; separate fare. Shares IND Sixth Ave entrances at 23rd St."

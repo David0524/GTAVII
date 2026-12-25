@@ -43,6 +43,12 @@
       "speaker": "char.teddy_arce",
       "emotion": "warm",
       "text": "Go eat. A man offered me easy money Friday. I'd rather drive."
+    },
+    {
+      "id": "l8",
+      "speaker": "char.teddy_arce",
+      "emotion": "low",
+      "text": "And I owe the hardware store for a floor of locks. By this Friday."
     }
   ]
 }

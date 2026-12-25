@@ -186,7 +186,7 @@
       "mission": "mission.fire_watch",
       "item": {
         "head": "Tenants catch their own fire",
-        "body": "Residents of a W 31st St hotel smelled gasoline in the small hours, got everybody out, and saw a man with cans run for the roofs. He did not run far enough. No resident was hurt. The residents have gone back to bed."
+        "body": "A tenant of a W 31st St hotel pulled the fire box in the small hours and got everybody out before there was a fire. A man with two cans was chased toward Fifth Avenue. He did not run far enough. No resident was hurt. The residents have gone back to bed."
       },
       "talk": {
         "script": "dlg.amb_next_fire_watch",
@@ -201,7 +201,7 @@
       "mission": "mission.exposure",
       "item": {
         "head": "Shots among the lockers",
-        "body": "Commuters at Penn Station's Eighth Avenue lockers hit the floor Thursday in a gunfight that some said involved plainclothes police. The department is looking into it. A porter said the department was in it."
+        "body": "Commuters at the Penn Station lockers hit the floor Thursday in a gunfight that some said involved plainclothes police. The department is looking into it. A porter said the department was in it."
       },
       "talk": {
         "script": "dlg.amb_next_exposure",

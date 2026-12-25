@@ -1473,6 +1473,280 @@
     "l2": "other"
    }
   },
+  "dlg.amb_street_nb_bench_vote": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_both_lost": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_client_lunch": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_cloth_coat": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_eight_nothing": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_fan_or_window": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_five_in_a_row": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_grace": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_hot_water": {
+   "to": {
+    "l1": "npc.chelsea_stoop",
+    "l2": "npc.chelsea_resident"
+   }
+  },
+  "dlg.amb_street_nb_just_home": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_labor_day": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_nb_looks_up": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_new_car": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_new_law": {
+   "to": {
+    "l1": "npc.chelsea_resident",
+    "l2": "npc.chelsea_stoop",
+    "l3": "npc.chelsea_resident"
+   }
+  },
+  "dlg.amb_street_nb_nobody_asks": {
+   "to": {
+    "l1": "npc.office_cleaner",
+    "l2": "npc.cab_driver",
+    "l3": "npc.office_cleaner"
+   }
+  },
+  "dlg.amb_street_nb_nobody_hired": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_own_tape": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_past_the_hats": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_penny_more": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_nb_pressing_table": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_proud_lamb": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_ran_too": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_nb_roof_lamp": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_say_hello": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_shoreline": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_nb_ten_steps": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_the_air": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_nb_the_fold": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_the_forest": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_the_roof": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_the_schedule": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_three_accounts": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_twelve_days": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_two_clocks": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_two_dozen": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_two_lions": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_walk_home": {
+   "to": {
+    "l1": "npc.chelsea_stoop",
+    "l2": "npc.chelsea_resident",
+    "l3": "npc.chelsea_stoop"
+   }
+  },
+  "dlg.amb_street_nb_which_friday": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_whole_line": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_won_one": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
   "dlg.amb_street_next_year": {
    "to": {
     "l1": "other",
@@ -1643,6 +1917,12 @@
     "l2": "npc.subway_rider"
    }
   },
+  "dlg.amb_street_tower_first_night": {
+   "to": {
+    "l1": "npc.evening_commuter",
+    "l2": "npc.sro_resident"
+   }
+  },
   "dlg.amb_street_tower_lights": {
    "to": {
     "l1": "other",
@@ -1725,6 +2005,95 @@
    }
   },
   "dlg.amb_street_vacate_paper": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_dividend": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_gold_street": {
+   "to": {
+    "l1": "npc.shopper",
+    "l2": "npc.cab_driver",
+    "l3": "npc.shopper"
+   }
+  },
+  "dlg.amb_street_week_grease": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_half_fare": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_hearings": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_misbegotten": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_week_muggers": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_new_man": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_pippin": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_raisin": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_week_same_bag": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_ten_days": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.stoop_wife",
+    "l3": "npc.stoop_husband"
+   }
+  },
+  "dlg.amb_street_week_the_vote": {
    "to": {
     "l1": "other",
     "l2": "other",
@@ -2222,7 +2591,10 @@
    "to": {
     "l1": "char.teddy_arce",
     "l2": "char.walter_hollis",
-    "l3": "char.teddy_arce"
+    "l3": "char.teddy_arce",
+    "l4": "char.walter_hollis",
+    "l5": "char.teddy_arce",
+    "l6": "char.walter_hollis"
    }
   },
   "dlg.m02_notice": {
@@ -2257,7 +2629,8 @@
     "l4": "char.teddy_arce",
     "l5": "char.teddy_arce",
     "l6": "char.teddy_arce",
-    "l7": "char.delroy_tate"
+    "l7": "char.delroy_tate",
+    "l8": "char.delroy_tate"
    }
   },
   "dlg.m03_fare": {
@@ -2330,6 +2703,7 @@
     "l2": "char.sam_feld",
     "l3": "char.teddy_arce",
     "l4": "char.teddy_arce",
+    "l4b": "char.sam_feld",
     "l5": "char.teddy_arce",
     "l6": "char.dwayne_little",
     "l7": "char.teddy_arce"
@@ -2337,9 +2711,13 @@
   },
   "dlg.m05_bernard": {
    "to": {
+    "l0": "char.teddy_arce",
+    "l_paid": "char.bernard_ostrow",
+    "l_owe": "char.bernard_ostrow",
     "l1": "char.teddy_arce",
     "l2": "char.bernard_ostrow",
     "l3": "char.teddy_arce",
+    "l3b": "char.teddy_arce",
     "l4": "char.teddy_arce",
     "l5": "char.teddy_arce"
    }
@@ -2381,6 +2759,7 @@
    "to": {
     "l1": "char.tina_mercado",
     "l2": "char.delphine_moore",
+    "l2b": "char.tina_mercado",
     "l3": "char.tina_mercado"
    }
   },
@@ -2390,7 +2769,9 @@
     "l2": "char.claudette_bijou",
     "l3": "char.delphine_moore",
     "l4": "char.delphine_moore",
-    "l5": "char.claudette_bijou"
+    "l5": "char.claudette_bijou",
+    "l6": "char.delphine_moore",
+    "l7": "char.claudette_bijou"
    }
   },
   "dlg.m06_marcus_stairs": {
@@ -2522,7 +2903,9 @@
     "l1": "char.delphine_moore",
     "l2": "char.tina_mercado",
     "l3": "char.delphine_moore",
-    "l4": "char.tina_mercado"
+    "l4": "char.tina_mercado",
+    "l5": "char.delphine_moore",
+    "l6": "char.tina_mercado"
    }
   },
   "dlg.m09_ambush": {
@@ -2695,7 +3078,8 @@
   },
   "dlg.m12_note": {
    "to": {
-    "l1": "self"
+    "l1": "self",
+    "l2": "self"
    }
   },
   "dlg.m12_watching": {

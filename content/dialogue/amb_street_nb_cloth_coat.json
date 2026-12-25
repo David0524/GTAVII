@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_cloth_coat",
+  "context": "Two fur workers on their break.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fur_worker",
+      "emotion": "rueful",
+      "text": "Thirty years I sew mink. My wife's got a cloth coat.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.fur_worker",
+      "emotion": "curious",
+      "text": "Does she mind?",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.fur_worker",
+      "emotion": "sheepish",
+      "text": "She sewed it herself. To make a point.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}
