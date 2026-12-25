@@ -170,6 +170,20 @@
       "window": "SINGLES IN THE BASEMENT"
     },
     {
+      "id": "shopsign.settle_downe",
+      "sign": "SETTLE & DOWNE",
+      "trade": "furniture house, southwest corner of W 38th (short form on the awnings: SETTLE)",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "OUR DECORATOR HAS SEEN YOUR SOFA"
+    },
+    {
+      "id": "shopsign.noshman",
+      "sign": "NOSHMAN",
+      "trade": "delicatessen and restaurant, 281 Fifth, southeast corner of E 30th",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "CORNED BEEF SINCE BREAKFAST"
+    },
+    {
       "id": "shopsign.carbon_clip",
       "sign": "CARBON & CLIP",
       "trade": "office supplies",

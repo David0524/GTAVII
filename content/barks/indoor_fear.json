@@ -218,6 +218,78 @@
       "emotion": "faint",
       "text": "I've still got the hat on. I haven't paid for the hat.",
       "who": "guest"
+    },
+    {
+      "context": "ward.gun",
+      "emotion": "low",
+      "text": "Lights off. Curtains shut. Nobody on this floor makes a sound.",
+      "who": "staff"
+    },
+    {
+      "context": "ward.gun",
+      "emotion": "whispered",
+      "text": "I came in with a toe. One toe.",
+      "who": "guest"
+    },
+    {
+      "context": "ward.fight",
+      "emotion": "furious",
+      "text": "This is a hospital! You want a bed? I'll get you a bed!",
+      "who": "staff"
+    },
+    {
+      "context": "ward.fight",
+      "emotion": "alarmed",
+      "text": "Mind the drip! That's attached to me!",
+      "who": "guest"
+    },
+    {
+      "context": "ward.after",
+      "emotion": "steady",
+      "text": "Everybody breathe. Slower. That's an order, not a suggestion.",
+      "who": "staff"
+    },
+    {
+      "context": "ward.after",
+      "emotion": "shaken",
+      "text": "My pulse is what? No. Take it again tomorrow.",
+      "who": "guest"
+    },
+    {
+      "context": "station.gun",
+      "emotion": "loud",
+      "text": "In here? You pulled that in here? Everybody down!",
+      "who": "staff"
+    },
+    {
+      "context": "station.gun",
+      "emotion": "frightened",
+      "text": "I only came to report a bicycle.",
+      "who": "guest"
+    },
+    {
+      "context": "station.fight",
+      "emotion": "dry",
+      "text": "There's thirty cops in this building. Go ahead. Finish.",
+      "who": "staff"
+    },
+    {
+      "context": "station.fight",
+      "emotion": "nervous",
+      "text": "I'll come back. The bicycle can wait.",
+      "who": "guest"
+    },
+    {
+      "context": "station.after",
+      "emotion": "tired",
+      "text": "Wonderful. Now I've got to type all that up.",
+      "who": "staff"
+    },
+    {
+      "context": "station.after",
+      "emotion": "shaken",
+      "text": "Where do I sign? I'd like to sign it and go home.",
+      "who": "guest"
     }
   ]
 }

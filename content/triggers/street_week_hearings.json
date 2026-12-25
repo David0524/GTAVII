@@ -1,0 +1,34 @@
+{
+  "id": "trigger.street_week_hearings",
+  "volume": {
+    "at": "W 34th St & 7th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "18:30",
+      "21:30"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ],
+    "dateRange": [
+      "1974-07-24",
+      "1974-07-30"
+    ]
+  },
+  "once": true,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_week_hearings",
+      "at": "W 34th St & 7th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

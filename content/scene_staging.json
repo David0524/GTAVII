@@ -438,7 +438,7 @@
       "objective": "o3",
       "script": "dlg.m06_claudette",
       "lead": "char.delphine_moore",
-      "place": "loc.hotel_pennsylvania",
+      "place": "loc.penn_staff_door",
       "mode": "live",
       "people": [
         {
@@ -1201,8 +1201,18 @@
       "script": "dlg.m15_ice_house",
       "lead": "char.nick_varelas",
       "place": "W 37th St & 9th Ave",
-      "mode": "voice",
-      "people": [],
+      "mode": "live",
+      "people": [
+        {
+          "who": "npc.ice_house_worker",
+          "spot": "beside his ice truck at the curb",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "car": {
+        "role": "vehicle_role.ice_truck"
+      },
       "placeNotEntered": true
     },
     {
@@ -2210,7 +2220,7 @@
       "people": [
         {
           "who": "char.odessa_pruitt",
-          "spot": "on the sidewalk in a robe",
+          "spot": "under the street lamp by the hotel, in a robe",
           "pose": "stand",
           "faces": "player"
         },

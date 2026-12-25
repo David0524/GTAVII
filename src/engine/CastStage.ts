@@ -152,7 +152,9 @@ export function createCastStage(d0: CastStageDeps) {
   /** the place named for him, else the one with his name on it; never one that somebody of the scene has already (both ladies had one lobby seat) */
   const slotFor = (p: StagePerson, slots: StageSlot[], taken: ReadonlySet<StageSlot>) => {
     const name = p.who.replace(/^(char|npc)\./, ''), free = slots.filter((s) => !taken.has(s));
-    return free.find((s) => s.role === p.slot) ?? free.find((s) => s.role === name) ?? free.find((s) => s.role.length > 3 && name.split('_').includes(s.role)) ?? null; // 'bondsman' is the place of char.bondsman_rizzo
+    // his place for just this scene: 'marcus_service_door' for "at the gray service door" (he sat in his chair in the back room, a wall between him and her: M6)
+    const said = new Set((p.spot ?? '').toLowerCase().split(/[^a-z]+/)), own = free.find((s) => { const w = s.role.split('_'); return w.length > 1 && name.split('_').includes(w[0]) && w.slice(1).every((q) => said.has(q)); });
+    return free.find((s) => s.role === p.slot) ?? own ?? free.find((s) => s.role === name) ?? free.find((s) => s.role.length > 3 && name.split('_').includes(s.role)) ?? null; // 'bondsman' is the place of char.bondsman_rizzo
   };
   /** him in that place: on its chair if he is to sit, whether or not the room says it is one; beside the furniture if he is to stand */
   const into = (a: Actor, q: StageSlot, slots: StageSlot[]): NonNullable<Actor['at']> => {

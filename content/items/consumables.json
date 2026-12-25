@@ -32,7 +32,7 @@
     },
     {
       "id": "item.cigarettes",
-      "name": "Pack of cigarettes (invented brand: Harbor Lights)",
+      "name": "Pack of cigarettes",
       "price": 0.55,
       "effect": "none (flavour; NPC barter)"
     },

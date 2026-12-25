@@ -19,6 +19,8 @@ export function clock12(t: string, full = false) {
   const m = toMinutes(t), h = Math.floor(m / 60), mm = m % 60;
   return `${((h + 11) % 12) + 1}${full || mm ? `:${String(mm).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
 }
+/** Is it within these hours now? */
+export function openNow(minutes: number, [from, to]: readonly [string, string]) { const s = toMinutes(from), span = (toMinutes(to) - s + 1440) % 1440; return (minutes - s + 1440) % 1440 <= (span || 1440); }
 /** "Night only · 9 PM–3 AM": names the part of the day the window opens in. */
 export function windowLabel(start: string, end: string) {
   const s = toMinutes(start), e = toMinutes(end), span = (e - s + 1440) % 1440;

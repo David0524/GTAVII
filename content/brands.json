@@ -533,6 +533,26 @@
       "status": "available"
     },
     {
+      "id": "brand.hotel_regional",
+      "real": "National Hotel (592 Seventh Ave)",
+      "name": "Hotel Regional",
+      "category": "hotel, Seventh Ave south of 42nd St",
+      "similarity": 0.7,
+      "joke": "'Hotel Regional: it had bigger plans.'",
+      "art": "Faded pale paint on a bare brick wall: REGIONAL in an arc, HOTEL downward under it, a long arrow pointing down.",
+      "status": "available"
+    },
+    {
+      "id": "brand.bland_clothes",
+      "real": "Bond Clothes",
+      "name": "Bland Clothes",
+      "category": "men's clothier, Times Square",
+      "similarity": 0.65,
+      "joke": "'Two pairs of pants, one regret.'",
+      "art": "Five big dark capitals on cream panels; TWO PAIRS OF PANTS / ONE REGRET in small capitals on the W 44th St side.",
+      "status": "available"
+    },
+    {
       "id": "brand.marlbrawl",
       "real": "Marlboro",
       "name": "Marlbrawl",
