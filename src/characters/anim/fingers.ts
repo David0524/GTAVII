@@ -31,3 +31,17 @@ export function touchTips(joints: ArrayLike<number>, side: 'l' | 'r'): Touching[
     return { thumb: q.thumb.map((x, k) => [j('thumb', k), x]), finger: q.finger.map((x, k) => [j(f, k), x]), gap: gap(p) } as Touching;
   });
 }
+
+/** The thumb of a hand at rest: its tip lies beside the index finger's first bone, two to three centimeters before the palm (turned about the hand's own line alone it stood 8 cm out, a claw) */
+export function thumbAtRest(joints: ArrayLike<number>, side: 'l' | 'r'): [number, Q][] {
+  const at = (n: string): V => { const j = JI[`${n}_${side}`] * 3; return [joints[j], joints[j + 1], joints[j + 2]]; }, medial = side === 'l' ? -1 : 1, hand = sub(at('middle_01'), at('hand')), size = Math.hypot(...hand) / 0.095;
+  const knuckles = nrm(sub(at('index_01'), at('pinky_01'))), along = nrm(hand); let palm = nrm(cross(along, knuckles)); if (palm[0] * medial < 0) palm = palm.map((x) => -x) as V;
+  const a = at('thumb_01'), ab = sub(at('thumb_02'), a), bc = sub(at('thumb_03'), at('thumb_02')), end = bc.map((x) => x * 0.85) as V, k = at('index_01'), goal = [0, 1, 2].map((c) => k[c] + (along[c] * 0.016 + knuckles[c] * 0.012 + palm[c] * 0.026) * size) as V;
+  // the two outer joints bend toward the index finger, about the thumb's own crosswise axis
+  const own = nrm(ab), hinge = nrm(cross(own, nrm(sub(goal, a)))), pose = (p: number[]): Q[] => [mul(mul(about(along, p[0]), about(knuckles, p[1])), about(palm, p[2])), about(hinge, p[3]), about(hinge, p[3] * 0.7)];
+  const tip = (q: Q[]): V => { const q2 = mul(q[0], q[1]), q3 = mul(q2, q[2]), x = turn(q[0], ab), y = turn(q2, bc), z = turn(q3, end); return [a[0] + x[0] + y[0] + z[0], a[1] + x[1] + y[1] + z[1], a[2] + x[2] + y[2] + z[2]]; };
+  const cost = (p: number[]) => { const d = sub(tip(pose(p)), goal); return dot(d, d) * 1e4 + 0.15 * ((p[0] / 60) ** 2 + (p[1] / 60) ** 2 + (p[2] / 60) ** 2 + ((p[3] - 14) / 30) ** 2); };
+  let p = [0, 0, 0, 14], best = cost(p); const low = [-55, -45, -45, 0], high = [55, 45, 45, 35];
+  for (let step = 24; step > 0.4; step *= 0.6) for (let n = 0; n < 6; n++) for (let c = 0; c < 4; c++) for (const s of [step, -step]) { const q = p.slice(); q[c] = Math.min(high[c], Math.max(low[c], q[c] + s)); const v = cost(q); if (v < best) { best = v; p = q; } }
+  return pose(p).map((q, i) => [JI[`thumb_0${i + 1}_${side}`], q]);
+}

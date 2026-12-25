@@ -4,7 +4,7 @@
  * actions (full body / upper body), posture additives (heat slump, age stoop, breathing) and
  * lean into acceleration and turns. Root motion is never used: position belongs to the engine.
  */
-import { touchTips, type Touching } from './fingers';
+import { thumbAtRest, touchTips, type Touching } from './fingers';
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../rig';
 import { AnimLibrary, Pose, clearAcc, normalizePose, type Clip } from './AnimLibrary';
 import { MASKS, handShape } from './authored';
@@ -166,6 +166,7 @@ export class Animator {
       if (hands[side] === 'relaxed') { this.wrist[side][0] = knuckles[0] * sign; this.wrist[side][1] = knuckles[1] * sign; this.wrist[side][2] = knuckles[2] * sign; }
       // thumb: curls across the palm about the finger direction axis
       for (const k of [1, 2, 3]) { const n = `thumb_0${k}_${side}`; const e = shape[n]; if (!e) continue; put(JI[n], along, (side === 'l' ? 1 : -1) * (Math.abs(e[1]) + Math.abs(e[2]))); }
+      if (hands[side] === 'relaxed' && !OLD_THUMB) for (const [j, q] of thumbAtRest(RJ, side)) p.q.set(q, j * 4);
     }
   }
   /** Lean (radians) applied by the procedural layer, exposed for IK/debug. */
@@ -1100,6 +1101,7 @@ const OLD_REST = typeof location !== 'undefined' && location.search.includes('ol
 const STANCE = typeof location !== 'undefined' && location.search.includes('oldstance') ? 0 : 0.062;
 const ARM_HANG = { upper: 0.115, fore: 0.03, lift: typeof location !== 'undefined' && location.search.includes('lift=') ? +new URLSearchParams(location.search).get('lift')! : -0.06 };
 const OLD_ARMS = typeof location !== 'undefined' && location.search.includes('oldarms');
+const OLD_THUMB = typeof location !== 'undefined' && location.search.includes('oldthumb');
 export function rotLocal(p: Pose, j: number, x: number, y: number, z: number) {
   if (!x && !y && !z) return;
   const c1 = Math.cos(x / 2), s1 = Math.sin(x / 2), c2 = Math.cos(y / 2), s2 = Math.sin(y / 2), c3 = Math.cos(z / 2), s3 = Math.sin(z / 2);
