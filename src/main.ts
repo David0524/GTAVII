@@ -45,6 +45,7 @@ import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
 import { ahead, before, createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { createTalkLight, liftSpeaker, roomSource } from './engine/talkLight';
+import { waitForFloor, type FloorWait } from './engine/floorWait';
 import { skinOf } from './cinematics/faceLight';
 import { arrivalYaw, carTalk, driverTalk, eyeToEye, firstPole, frameSide, hides, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
@@ -1399,7 +1400,7 @@ async function main() {
     const r = (gp?.g as unknown as { restRefusal?(): { line: string; untilS: number | null } | null } | undefined)?.restRefusal?.();
     return r?.line ? (r.untilS ? `${r.line} Give it a few minutes.` : r.line) : CANT_REST[why] ?? 'Not now';
   };
-  let floorWait: { y: number; t: number } | null = null;
+  let floorWait: FloorWait | null = null;
   /** seconds the player has been held for the street to be built */
   const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = camHold ? 'photo' : 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
   let cineActors: ReturnType<typeof charactersActors> | null = null;
@@ -2407,7 +2408,11 @@ async function main() {
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize, spawnWait ? 0 : 40); syncT = 0.2; }
     physics.pump(spawnWait ? 8 : 4);
     // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
-    if (floorWait && !player.active) { floorWait.t += dt; const P = player.pos, there = physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null; if (there) floorWait = null; else if (floorWait.t > 20) { console.warn('[retry] no floor where the step began; at street level'); floorWait = null; player.teleport(P.x, heightAt(P.x, P.z) + SIDEWALK_H, P.z, player.heading); placeAt(); } } else floorWait = null;
+    if (floorWait && !player.active) {
+      const P = player.pos, how = waitForFloor(floorWait, dt, physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null);
+      if (how !== 'wait') floorWait = null;
+      if (how === 'never') { console.warn('[retry] no floor where the step began; to its street door'); const r = missions?.roomWanted, d = r ? missions!.where(r) : null, q = d && Math.hypot(d.x - P.x, d.z - P.z) < 150 ? d : P; player.teleport(q.x, heightAt(q.x, q.z) + SIDEWALK_H, q.z, player.heading); placeAt(); }
+    } else floorWait = null;
     if (!player.active && !floorWait) {
       // in play the street is also drawn first (a load, a respawn, a fast trip); in a car it streams in ahead as ever
       const solid = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize), wait = ui.state === 'play' && !driving?.driving, ready = solid && (!wait || nearStreet.done()); if (ready && wait) nearMark('before control');
