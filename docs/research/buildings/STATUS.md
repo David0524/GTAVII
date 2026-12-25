@@ -10,7 +10,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [1013](1013.md) | 42nd Street, south side, Seventh to Eighth Avenue: 42nd Street and the avenues | 17 | 12 | 3 | 2 | 0 | 0 | 14 | 0 |
 | [1014](1014.md) | 42nd Street, north side, Seventh to Eighth Avenue, to W 43rd: whole block | 29 | 10 | 5 | 13 | 0 | 1 | 17 | 0 |
 | [1015](1015.md) | Broadway to Eighth Avenue, W 43rd to W 44th: whole block | 10 | 0 | 1 | 4 | 3 | 2 | 0 | 0 |
-| [1016](1016.md) | Broadway to Eighth Avenue, W 44th to W 45th: whole block | 6 | 0 | 1 | 3 | 2 | 0 | 0 | 0 |
+| [1016](1016.md) | Broadway to Eighth Avenue, W 44th to W 45th: W 44th side and the avenues | 6 | 0 | 1 | 3 | 2 | 0 | 0 | 0 |
 | [1032](1032.md) | Port Authority Bus Terminal, and W 41st to W 42nd, Eighth to Ninth: terminal, 42nd Street, Ninth Avenue | 7 | 2 | 0 | 4 | 0 | 1 | 3 | 0 |
 | [1033](1033.md) | Eighth to Ninth Avenue, W 42nd to W 43rd: whole block | 27 | 1 | 1 | 23 | 2 | 0 | 13 | 0 |
 | [1034](1034.md) | Eighth to Ninth Avenue, W 43rd to W 44th: whole block | 31 | 0 | 0 | 26 | 4 | 1 | 7 | 0 |
@@ -18,13 +18,13 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [1050](1050.md) | Ninth to Tenth Avenue, W 40th to W 41st: whole block | 11 | 0 | 0 | 9 | 2 | 0 | 3 | 0 |
 | [1051](1051.md) | Ninth to Tenth Avenue, W 41st to W 42nd: whole block | 21 | 0 | 0 | 20 | 0 | 1 | 19 | 0 |
 | [1052](1052.md) | Ninth to Tenth Avenue, W 42nd to W 43rd (Manhattan Plaza site): whole block | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| [1053](1053.md) | Ninth to Tenth Avenue, W 43rd to W 44th: whole block | 48 | 0 | 2 | 46 | 0 | 0 | 0 | 0 |
-| [1054](1054.md) | Ninth to Tenth Avenue, W 44th to W 45th: whole block | 27 | 0 | 0 | 26 | 1 | 0 | 0 | 0 |
+| [1053](1053.md) | Ninth to Tenth Avenue, W 43rd to W 44th: all but the Tenth Avenue end | 48 | 0 | 2 | 46 | 0 | 0 | 0 | 0 |
+| [1054](1054.md) | Ninth to Tenth Avenue, W 44th to W 45th: W 44th and Ninth Avenue | 27 | 0 | 0 | 26 | 1 | 0 | 0 | 0 |
 | [718](718.md) | Ninth to Tenth Avenue, W 20th to W 21st (General Theological Seminary): the library corner | 2 | 0 | 1 | 0 | 1 | 0 | 1 | 0 |
 | [719](719.md) | Ninth to Tenth Avenue, W 21st to W 22nd: to the park at Tenth Avenue | 55 | 0 | 46 | 8 | 1 | 0 | 0 | 0 |
 | [720](720.md) | Ninth to Tenth Avenue, W 22nd to W 23rd: all but the Tenth Avenue corner | 51 | 0 | 0 | 50 | 0 | 1 | 11 | 0 |
 | [721](721.md) | Ninth to Tenth Avenue, W 23rd to W 24th (London Terrace): whole block | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
-| [722](722.md) | Ninth to Tenth Avenue, W 24th to W 25th: all but part of the Tenth Avenue end | 38 | 0 | 6 | 30 | 1 | 1 | 3 | 0 |
+| [722](722.md) | Ninth to Tenth Avenue, W 24th to W 25th: all but the Tenth Avenue end | 38 | 0 | 6 | 30 | 1 | 1 | 3 | 0 |
 | [723](723.md) | Ninth to Tenth Avenue, W 25th to W 26th: whole block | 4 | 0 | 0 | 2 | 1 | 1 | 0 | 0 |
 | [724](724.md) | Ninth to Tenth Avenue, W 26th to W 28th: whole block | 5 | 0 | 0 | 4 | 1 | 0 | 0 | 0 |
 | [726](726.md) | Ninth to Tenth Avenue, W 28th to W 29th: whole block | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
@@ -88,13 +88,13 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: Seventh Avenue side | 2 | 2 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [811](811.md) | Broadway to Seventh Avenue, W 35th to W 36th: whole block west of Broadway | 13 | 0 | 2 | 11 | 0 | 0 | 6 | 0 |
 | [812](812.md) | Broadway to Seventh Avenue, W 36th to W 37th: whole block west of Broadway | 15 | 0 | 6 | 6 | 2 | 1 | 7 | 0 |
-| [813](813.md) | Seventh Avenue to Broadway, W 37th to W 38th: the avenues | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
-| [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: whole block | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
-| [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: whole block | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| [813](813.md) | Seventh Avenue to Broadway, W 37th to W 38th: the two avenues to Broadway | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
+| [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: west of Broadway | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: west of Broadway | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [822](822.md) | Fifth to Sixth Avenue, W 20th to W 21st: whole block | 33 | 0 | 1 | 30 | 2 | 0 | 4 | 0 |
 | [823](823.md) | Fifth to Sixth Avenue, W 21st to W 22nd: whole block | 41 | 0 | 3 | 38 | 0 | 0 | 8 | 0 |
-| [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: whole block | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
-| [993](993.md) | Broadway to Seventh Avenue, W 40th to W 41st: whole block | 7 | 0 | 0 | 7 | 0 | 0 | 1 | 0 |
+| [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
+| [993](993.md) | Broadway to Seventh Avenue, W 40th to W 41st: west of Broadway | 7 | 0 | 0 | 7 | 0 | 0 | 1 | 0 |
 | **All** | | **1719** | 40 | 217 | 1384 | 53 | 25 | 582 | 0 |
 
 ## Checked by the lead
