@@ -136,3 +136,11 @@ test('nobody talks to a cab that rolls past him: he waits until it has stopped (
   const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d]]), [], new Map()) as unknown as { begin(d: MissionDef): void; active: unknown; staged: unknown; apart(a: unknown, p: unknown, dt: number): boolean };
   rt.begin(d); assert.ok(rt.staged); assert.equal(rt.apart(rt.active, p, 0.1), true, 'still rolling'); p.speed = 0; assert.equal(rt.apart(rt.active, p, 0.1), false, 'now');
 });
+
+test('who stands aside in a scene is not whom he has come up to (M23: Brannock on the station stairs, the token clerk below)', async () => {
+  const p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }, st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }; let said = 0;
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.clerk', text: 'Thirty-five cents.' }] }), say: async () => { said++; }, stage: () => () => {},
+    staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.clerk' }, { who: 'char.watcher', aside: true }] }), stagedAt: (w: string) => ({ x: w === 'char.clerk' ? 13 : 1, y: 0, z: 0 }) } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); rt.begin(def); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
+  await run(20); assert.equal(said, 0); p.x = 11; await run(2); assert.equal(said, 1);
+});
