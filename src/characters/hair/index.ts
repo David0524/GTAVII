@@ -66,6 +66,20 @@ const CAST: Record<string, HairSheet> = {
   'char.carl_mayhew': { style: 'combover', color: '#8d7450', grey: 0.42, greyColor: '#b3aba0' },
   'char.bernard_ostrow': { style: 'fringe', color: '#bdb8af', grey: 0.85, greyColor: '#f4f0e8' },
 };
+/** an ordinary passer-by's haircut, from the look drawn for them: the cast's own cuts (?oldped: as before). Null: nothing of ours fits (bald, braided) */
+const OLD_PED = typeof location !== 'undefined' && /[?&]oldped/.test(location.search);
+export function pedSheet(h: { style: string; color: string; grey: number; texture: number; thinning: number; recession: number }, female: boolean): HairSheet | null {
+  if (OLD || OLD_PED || low) return null;
+  const coily = h.texture > 0.6, M: Record<string, StyleId> = female
+    ? { short: 'side', pixie: 'side', sidePart: 'bob', shag: 'shag', earLength: 'bob', feathered: 'shag', curlyMid: 'perm', afro: 'afro', afroShort: 'crop', longStraight: 'long', centerPart: 'long', bob: 'bob', pageboy: 'bob', flip: 'bob', ponytail: 'tail', updo: 'bun', setCurls: 'set', pressedCurl: 'set', buzz: 'crop' }
+    : { buzz: 'crew', short: 'side', sidePart: 'side', slick: 'back', combOver: 'combover', pompadour: 'pomp', shag: 'collar', earLength: 'parted', feathered: 'collar', curlyMid: 'curls', afro: 'afro', afroShort: 'cropman', longStraight: 'collar', centerPart: 'collar' };
+  let style = M[h.style]; if (!style) return null;
+  if (coily && !female && /side|crew|back|parted/.test(style)) style = 'cropman'; if (coily && female && style === 'side') style = 'crop';
+  if (!female && h.thinning > 0.55 && !coily) style = h.thinning > 0.8 ? 'fringe' : 'combover';
+  // gray hair is light hairs among the old color, paler the more there are
+  const g = Math.min(1, h.grey), c = [1, 3, 5].map((i) => Math.round(parseInt(h.color.slice(i, i + 2), 16) * (1 - 0.45 * g) + 120 * 0.45 * g).toString(16).padStart(2, '0')).join('');
+  return { style, color: `#${c}`, grey: g * 0.92, greyColor: g > 0.75 ? '#d2cec7' : '#a8a39c', front: female ? 0 : Math.round(9 * h.recession) };
+}
 /** a film rendered slower than it plays sets __filmTime (s), so the hair moves at the film's speed (tools/hair/film.ts) */
 const clock = () => (globalThis as { __filmTime?: number }).__filmTime ?? performance.now() / 1000;
 /** the street's wind (main.ts, each frame): its direction and how windy the day is, 0 indoors */
@@ -75,11 +89,11 @@ const OLD = typeof location !== 'undefined' && /[?&]oldhair/.test(location.searc
 export function hairSheet(hero: string | undefined): HairSheet | null { return OLD || !hero ? null : CAST[hero] ?? CAST[`char.${hero}`] ?? (hero === 'delphine' ? CAST['char.delphine_moore'] : hero === 'nick' ? CAST['char.nick_varelas'] : hero === 'teddy' ? CAST['char.teddy_arce'] : null); }
 
 const lin = (h: string) => new THREE.Vector3(...([1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }) as [number, number, number]));
-export interface HairOpts { seed: number; skeleton: THREE.Skeleton; bindMatrix: THREE.Matrix4; headJ: number; neckJ: number; press?: (pos: Float32Array) => void; /** a body that is never seen close (Low's play, a distant one): from the 3 m version down */ lite?: boolean }
+export interface HairOpts { seed: number; skeleton: THREE.Skeleton; bindMatrix: THREE.Matrix4; headJ: number; neckJ: number; press?: (pos: Float32Array) => void; /** a body that is never seen close (Low's play, a distant one): from the 3 m version down */ lite?: boolean; /** one of many: a lighter close-up */ ped?: boolean }
 let low = false;
 export function setHairLow(on: boolean) { low = on; }
 /** the haircut at four distances: full, from about 2 m, 7 m and 25 m (metres a pixel covers, so any lens or window works) */
-const DETAIL = [0.89, 0.17, 0.02, 0.005], DETAIL_LOW = [0.3, 0.17, 0.02, 0.005], SWITCH = [0.0011, 0.0045, 0.016];
+const DETAIL = [0.89, 0.17, 0.02, 0.005], DETAIL_LOW = [0.3, 0.17, 0.02, 0.005], DETAIL_PED = [0.45, 0.12, 0.02, 0.005], SWITCH = [0.0011, 0.0045, 0.016];
 
 function mesh(g: Groom, sc: Pick<Scalp, 'c' | 'eyeY'>, look: HairLook, o: HairOpts, bones?: { on: Uint32Array; j: ArrayLike<number>; w: ArrayLike<number> }): THREE.SkinnedMesh {
   // under a hat only the strands are pressed: the scalp's tone lies on the skin and can't come through, and pressed into it, it left
@@ -117,7 +131,7 @@ export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts)
   const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front;
   const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, sheet.temples ?? 0), sway: new THREE.Vector3(), turn: new THREE.Vector3(), pivot: new THREE.Vector3() };
   const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hairlod') : null, meshes: THREE.SkinnedMesh[] = [];
-  for (const detail of o.lite ? DETAIL.slice(1) : low ? DETAIL_LOW : DETAIL) { const g: Groom = yield* groomSteps(sc, st, { seed: o.seed, detail }); yield; const m = mesh(g, sc, look, o); m.visible = !meshes.length; m.name += meshes.length || ''; meshes.push(m); yield; }
+  for (const detail of o.lite ? DETAIL.slice(1) : low ? DETAIL_LOW : o.ped ? DETAIL_PED : DETAIL) { const g: Groom = yield* groomSteps(sc, st, { seed: o.seed, detail }); yield; const m = mesh(g, sc, look, o); m.visible = !meshes.length; m.name += meshes.length || ''; meshes.push(m); yield; }
   // shadows never come from the close-up hair: the 3 m version casts them, from far off the far one
   const lite = o.lite ? 1 : 0, caster = meshes.slice(1 - lite, 3 - lite).map((m, i) => { const s = mesh2(m, o); s.name = `hairShadow${i + 1}`; return s; });
   let level = only ? +only : 0; const show = () => { meshes.forEach((m, i) => { m.visible = i === Math.max(0, level - lite); }); caster[0].visible = level < 2; caster[1].visible = level >= 2; }; show();

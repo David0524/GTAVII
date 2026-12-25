@@ -16,10 +16,11 @@ export function* hairOverClothesSteps(worn: THREE.SkinnedMesh[], hair: THREE.Ski
   let t0 = performance.now(), moved = 0; const back = new Float32Array(W * H).fill(Infinity), front = new Float32Array(W * H).fill(-Infinity);
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   for (const m of worn) {
-    const P = m.geometry.attributes.position, I = m.geometry.index; if (!I) continue; M.multiplyMatrices(inv, m.bindMatrix);
+    const P = m.geometry.attributes.position, I = m.geometry.index, kind = m.geometry.attributes.m1; if (!I) continue; M.multiplyMatrices(inv, m.bindMatrix);
     for (let i = 0; i < I.count; i += 3) {
       if ((i & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
-      a.fromBufferAttribute(P, I.getX(i)).applyMatrix4(M); if (a.y > yTop + 0.03 || a.y < yTop - H * CELL - 0.05 || Math.abs(a.x - neck[0]) > 0.3) continue;
+      a.fromBufferAttribute(P, I.getX(i)).applyMatrix4(M); if (kind && a.y > neck[1] - 0.02 && Math.round(kind.getX(I.getX(i))) === 0) continue; // (the skin of neck, jaw and chin is no garment: hair beside a jaw was carried out in front of the chin)
+      if (a.y > yTop + 0.03 || a.y < yTop - H * CELL - 0.05 || Math.abs(a.x - neck[0]) > 0.3) continue;
       b.fromBufferAttribute(P, I.getX(i + 1)).applyMatrix4(M); c.fromBufferAttribute(P, I.getX(i + 2)).applyMatrix4(M);
       const n = Math.min(12, Math.max(1, Math.ceil(Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) / (CELL * 0.8))));
       for (let u = 0; u <= n; u++) for (let w = 0; w <= n - u; w++) {
@@ -37,9 +38,10 @@ export function* hairOverClothesSteps(worn: THREE.SkinnedMesh[], hair: THREE.Ski
     for (let v = 0; v < P.count; v++) {
       if ((v & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
       p.fromBufferAttribute(P, v).applyMatrix4(M); if (p.y > yTop - CELL) continue;
-      const behind = p.z < neck[2] + 0.01, z = at(behind ? B : F, p.x, p.y); if (!Number.isFinite(z)) continue;
+      const behind = p.z < neck[2] + 0.035, // (at the side of the neck it goes behind the shoulder)
+        z = at(behind ? B : F, p.x, p.y); if (!Number.isFinite(z)) continue;
       // (what lay deeper stays under what lay further out, so locks still lie over one another; eased in at the collar)
-      const ease = Math.min(1, (yTop - p.y) / 0.025), deep = Math.min(1, Math.abs(z - p.z) / 0.08), off = GAP + 0.007 * (1 - deep), want = behind ? z - off : z + off, d = (want - p.z) * ease; if ((behind ? d >= 0 : d <= 0) || Math.abs(d) > 0.16) continue;
+      const ease = Math.min(1, (yTop - p.y) / 0.025), deep = Math.min(1, Math.abs(z - p.z) / 0.08), off = GAP + 0.007 * (1 - deep), want = behind ? z - off : z + off, d = (want - p.z) * ease; if ((behind ? d >= 0 : d <= 0) || Math.abs(d) > (behind ? 0.16 : 0.07)) continue;
       p.z += d; p.applyMatrix4(R); P.setXYZ(v, p.x, p.y, p.z); moved++; any = true;
     }
     if (any) P.needsUpdate = true;

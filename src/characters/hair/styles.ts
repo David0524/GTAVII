@@ -81,7 +81,7 @@ const setCurls = (h: number, r: [number, number], shine: number, smoothK = 0): S
   ],
 });
 
-export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe' | 'side' | 'crew' | 'pomp' | 'collar' | 'afro' | 'curls' | 'set' | 'bouffant' | 'bob' | 'wig' | 'shag' | 'chignon' | 'bun' | 'tail';
+export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe' | 'side' | 'crew' | 'pomp' | 'collar' | 'afro' | 'curls' | 'set' | 'bouffant' | 'bob' | 'long' | 'wig' | 'shag' | 'chignon' | 'bun' | 'tail';
 export const STYLES: Record<StyleId, () => Style> = {
   // the early-seventies man's cut: thick, side-parted, a soft wave across the forehead, over the tops of the ears, to the collar
   parted: () => {
@@ -215,6 +215,8 @@ export const STYLES: Record<StyleId, () => Style> = {
   bouffant: () => setCurls(1.8, [10, 15], 0.35, 1),
   // chin length, tucked back from the face
   bob: () => falling({ x: 0.38, len: [105, 150], h: 0.8, shine: 0.34 }),
+  // long and straight from a middle parting, to the shoulder blades
+  long: () => falling({ x: 0.04, len: [230, 320], h: 0.85, shine: 0.32, wave: { a: 2.5, l: 140 }, jit: 0.07 }),
   // a wig: thick, glossy, exact, to the shoulders
   wig: () => falling({ x: 0.3, len: [170, 215], h: 1.15, shine: 0.6, jit: 0.05 }),
   // layered and feathered
