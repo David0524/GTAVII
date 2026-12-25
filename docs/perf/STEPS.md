@@ -5,6 +5,9 @@ Frame time here is nearly all pixels, so main thread is always given beside it. 
 
 **Defaults changed with 7e2461348 (12-25):** HDR look and baked light are on by default on Medium, High and Ultra. Runs on newer builds name ?look and ?gi on both sides; every figure for High below that does not say otherwise is today's film look without baked light, from older builds.
 
+## UNCONFIRMED: the modelled fronts (12-25, 18:45 UTC)
+None of the runs below checked that the modelled fronts were complete before the clock ran. `whenIdle()` does not wait for them, and builds before 9bcaf1b92 could draw a new set of fronts over the plain houses for up to 600 frames (PERF). Until a check shows otherwise, do not decide on any figure here that compares different builds. Pairs of one build against itself with a switch are touched least. PERF has withdrawn its own Corwin figures. The timer now waits for complete fronts and prints the count of blocks where they were not.
+
 ## Where we stand against 9.4 (12-25)
 | | frame | main thread |
 |---|---|---|
