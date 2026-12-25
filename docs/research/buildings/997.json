@@ -17,10 +17,10 @@
   "storeys": "about 2 to 3 tall storeys (record 4)",
   "footprint": "as in the game",
   "use": "shops, large roof signs",
-  "front": "As in spring 1975, by day and by night: low block, its long upper wall a dull brown to grey-brown skin of narrow vertical ribs without windows, thin turquoise light lines along its top and bottom edge. Over it the full length runs a dark band of moving white bulb letters. Signs on the wall from W 45th (north) to W 44th: a red neon store name with a clock inside the O at the north end; a long red neon store name with a white script line under it; a narrow upright red, white and blue neon board; the store name again in red over a second red line. On the roof from the north: a white board with orange-red letters and a huge tilted clear bottle pouring into a glass, then a taller dark upright cigarette board with a man's painted head, his mouth a round hole; a small lit white radio board at the south end of the letter band. Below: a wide lit movie marquee at the north end, shop fronts to its right.",
+  "front": "As in autumn 1974 in sun and spring 1975 at dusk and at night: low block, its long windowless upper wall of flat tan panels between thin dark red uprights (tan in sun, brown under a gray sky), with a turquoise painted or enamel band along top and bottom. Over it the full length runs a dark band of moving pink-amber lamp letters. Signs on the wall from W 45th (north) to W 44th: a separate dark red-brown wall with the largest red neon store name, a clock inside its O; a long red neon store name over a script line; a dark red upright board with a lamp panel for tomorrow's weather, a slogan in pale script and the name in red; the store name again in red over a second red line. On the roof from the north: a gin board with a huge tilted clear bottle pouring into a glass (board tan in 1974, white in 1975), then a taller dark upright cigarette board with a man's painted head, his mouth a round hole blowing smoke; a white radio board at the south end of the letter band. Below: a wide movie marquee at the north end, then a five-and-ten with a red sign, a camera shop, more shops.",
   "sides": null,
   "shops1974": [],
-  "changes": "The 1980s photograph shows the panels cream and other signs; in 1975 they look brown. Around 1972 a five-and-ten store was under the south part of the long sign (postcard, its marquee shows a film of 1972). July 1976: bottle and cigarette board still up.",
+  "changes": "The 1980s photograph shows cream panels and other signs. July 1976: bottle and cigarette board still up.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00997/0001.jpg",
@@ -29,6 +29,22 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.vintag.es/2016/10/57-incredible-color-snapshots.html",
+    "archive": "vintag.es, photographer not named",
+    "callNumber": "\"Times Square, 1974\" on the page",
+    "date": "autumn 1974: the marquees show films released in October 1974",
+    "shows": "whole front in sun from the southwest, sharp",
+    "rights": "rights not stated; reference only"
+   },
+   {
+    "link": "https://www.vintag.es/2016/10/57-incredible-color-snapshots.html",
+    "archive": "vintag.es, photographer not named",
+    "callNumber": "\"Times Square, 1975\" on the page",
+    "date": "1975, the same view as DeWolf 66-333, sharper",
+    "shows": "whole front under a gray sky",
+    "rights": "rights not stated; reference only"
    },
    {
     "link": "https://www.flickr.com/photos/dboo/5266131445",
@@ -65,12 +81,11 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "Color of the ribbed wall: brown to grey-brown on the 1975 pictures, taken at dusk and at night; true daylight color not seen.",
-   "Which shops were under the wall in summer 1974: the pictures of 1975 are blocked by a trailer.",
-   "The signs carry real brand names: names in the game are for the exteriors and narrative chats to decide."
+   "The signs carry real brand names: names in the game are for the exteriors and narrative chats to decide.",
+   "Shop signs south of the five-and-ten: hidden by a white police trailer on the island and by trees."
   ],
   "verdict": "wrong front",
-  "why": "The game types it as a cast-iron loft; it was a low windowless ribbed wall under neon and roof signs."
+  "why": "The game types it as a cast-iron loft; it was a low windowless wall of tan panels under neon and roof signs."
  },
  {
   "lot": "1-00997-0001",
