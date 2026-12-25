@@ -99,7 +99,7 @@ export function flowerRail(a: P2, b: P2, y: number, h = 1.08) {
 }
 /** a balcony against a wall at depth d0: an iron floor on brackets, its rail in front and at the ends asked for */
 export function balcony(a: number, b: number, y: number, d0: number, out: number, ends: [boolean, boolean] = [true, true]) {
-  const g = K.grime; K.col = L === 2 ? [0.03, 0.03, 0.032] : null; K.grime = 0.75; K.box(L === 2 ? 'paint' : 'iron', a, b, y - 0.13, y, d0, d0 + out, ['back'], 0.9, 0.35); K.col = null; // (iron mirrors the sky at a flat angle: on Low, without shadows, its underside shone white)
+  const g = K.grime; K.col = null; K.grime = L === 2 ? 0.13 : 0.75; K.box(L === 2 ? 'stone' : 'iron', a, b, y - 0.13, y, d0, d0 + out, ['back'], 0.9, 0.35); // (metal and paint mirror the sky at a flat angle: on Low, without shadows, the undersides shone white; sooted stone is dull)
   if (L < 2) { const n = Math.max(2, Math.round((b - a) / 1.8)); for (let i = 0; i <= n; i++) { const s = Math.min(b - 0.08, Math.max(a + 0.08, a + (i * (b - a)) / n)); K.poly('iron', [[s, y - 0.6, d0], [s, y - 0.13, d0], [s, y - 0.13, d0 + out * 0.8]], [1, 0, 0], 0.5); if (L === 0) K.box('iron', s - 0.03, s + 0.03, y - 0.2, y - 0.13, d0, d0 + out * 0.85, ['back', 'top'], 0.6, 0.5); } }
   soot(a, b, y - 0.13, 1.15, 0.7, d0, 1.9);
   const e = d0 + out - 0.05; flowerRail([a, e], [b, e], y); if (ends[0]) flowerRail([a + 0.03, d0], [a + 0.03, e], y); if (ends[1]) flowerRail([b - 0.03, e], [b - 0.03, d0], y); K.grime = g;
