@@ -177,6 +177,8 @@ Other leads and notes (not counted):
 |---|---|---|---|
 | Landmarks Preservation Commission, report LP-2000, http://s-media.nyc.gov/agencies/lpc/lp/2000.pdf | 1981 | city document; study only | Setback floors, the bays of every face, base, doors, shop fronts, canopies, mast |
 | Landmarks Preservation Commission, report LP-2001 (interior), https://s-media.nyc.gov/agencies/lpc/lp/2001.pdf | 1981 | city document; study only | The Fifth Avenue hall: size by the plan (about 18.3 by 7.9 m), marbles, bowed piers, terrazzo, flat lit ceiling, what the end relief shows, desk; doors between two revolving doors, zig-zag metal panels and three medallions over them. Not in it, so judged: the hall's height, marble cut, sizes and look of the revolving doors. The relief and the medallions are our own drawings of what the text describes |
+| "EmpireStateBuilding20205thAvenueEntrance.jpg", https://commons.wikimedia.org/wiki/File:EmpireStateBuilding20205thAvenueEntrance.jpg | 2020 | CC BY-SA 4.0; study only, not copied | The entrance: reeded piers, black polished granite to the tall window's foot, aluminum band with 350, three lights with a diamond lattice over green glass. Present day: that it looked so in 1974 is assumed |
+| "Empire State Building lobby 20240521.jpg", https://commons.wikimedia.org/wiki/File:Empire_State_Building_lobby_20240521.jpg | 2024 | CC BY 4.0; study only, not copied | The hall: brown marble with pale and rust veins, golden marble behind the relief, black frame, chevrons in three lanes |
 | The same report, last page: photograph by Michael Stein (narrow face, shaft and mast) | undated, by 1981 | rights not stated; study only | Strips end above the 81st floor, small windows in plain stone, mast proportions, dipoles on the antenna |
 | National Historic Landmark nomination, https://npgallery.nps.gov/GetAsset/2d35443d-3ac7-4039-b79e-85904ed5fa4c | see file | federal document | Downloaded; not used for the model yet |
 | USGS laser survey NY_NewYorkCity (tools/exteriors/lidar_heights.py) | recent | public domain | Height and outline of every step |
@@ -216,6 +218,14 @@ requests on 2026-12-24, and I did not work around that.
 | 1980s color tax photograph, Municipal Archives, https://80snyc.bdon.org/photos/1/00832/0039.jpg | 1980s | study only | Nearly black with soot; dark red awnings over the shops |
 
 **Confidence C.** **Guessed:** shop signs of 1974 (plain trades), what filled the ground-floor openings on W 30th St (the report describes them in 2004), the slate on the mansard (the copper is undated), backs.
+
+### Store at Fifth and W 38th St, southwest corner, about 414 to 420 Fifth (block 839, lot 50)
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| 1980s color tax photograph, Municipal Archives, https://80snyc.bdon.org/photos/1/00839/0050.jpg | 1980s | study only | Both fronts: white clad base with wide windows and red awnings, dark floors, ledges, light colonnade, green copper cornice, round corner |
+| Wikipedia, "W. & J. Sloane", https://en.wikipedia.org/wiki/W._%26_J._Sloane | web | study only | The flagship moved to 414 Fifth, the former Franklin Simon store; closed 1984 |
+
+**Confidence C for the look, D for the size.** Tenant in 1974: **probable**, W. & J. Sloane, furniture (no source gives the year it moved in); the game uses an invented name. **Assumed:** height 39 m from the stories in the photograph, 22 m on W 38th from its colonnade, 45 m on Fifth (a guess), the white cladding's date, the south end.
 
 ### Department store, 355 to 371 Fifth (B. Altman in life)
 | Source | Date | License | What was taken |
