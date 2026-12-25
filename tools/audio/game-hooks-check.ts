@@ -62,7 +62,7 @@ try {
     const near = [...T.sim.parkedCars(P.x, P.z, 80)].sort((p: any, q: any) => Math.hypot(p.x - P.x, p.z - P.z) - Math.hypot(q.x - P.x, q.z - P.z)).slice(0, 12);
     for (const p of near) for (const s of [1.6, -1.6]) {
       const yaw = p.yaw ?? 0, x = p.x + Math.cos(yaw) * s, z = p.z - Math.sin(yaw) * s; T.player.teleport(x, T.surfaceAt(x, z) + 0.05, z, 0); await w(1500);
-      if (!T.driving.tryEnter()) continue; await w(1500); const car = T.driving.car.v; if (car.doorOpen('driver') === null) { T.driving.tryExit(); await w(500); continue; } const st = [...A.debug.vehicles.attached.values()].find((q: any) => q.v.id === car.id) as any, n0 = A.debug.vehicles.stats.doors;
+      if (!T.driving.tryEnter()) continue; await w(1500); const car = T.driving.car.v; if (car.doorOpen('driver') === null) { T.driving.tryExit(); await w(500); continue; } car.setDoor('driver', 0); for (let k = 0; k < 40 && car.doorOpen('driver') > 0; k++) await w(200); await w(600); /* getting in may still be swinging it */ const st = [...A.debug.vehicles.attached.values()].find((q: any) => q.v.id === car.id) as any, n0 = A.debug.vehicles.stats.doors;
       const trace: number[] = [], every = setInterval(() => trace.push(+car.doorOpen('driver').toFixed(2)), 200), swung = car.setDoor('driver', 1); await w(1500); const open = car.doorOpen('driver'); car.setDoor('driver', 0); await w(2500); clearInterval(every);
       car.setInput({ throttle: 0, brake: 0.8, steer: 0, handbrake: false }); return { entered: true, trace: trace.join(' '), swung, open, heard: A.debug.vehicles.stats.doors - n0, brake: st?.v.brake?.() };
     }
