@@ -11,7 +11,7 @@ import { hornSource, roarSource, tickDrifts, windSource, workletSource } from '.
 import { Rng } from '../worklets/dsp';
 
 export const CARD_S = 95, FADE_IN = 2, OVER_OUT = 1.5, OWN_OUT = 3;
-const OWN = { roar: 0.8, wind: 0.35, traffic: 0.5, walla: 0.25 };
+const OWN = { all: 0.7 /* in the game the opening lies 5 dB under the card at 1 */, roar: 0.8, wind: 0.35, traffic: 0.5, walla: 0.25 };
 export interface CardCue { t: number; kind: string; pan: number; gain: number; lp: number; rate: number }
 /** What happens on the street in those 95 s: irregular, never two alike in a row, thin at first. Pure. */
 export function cardPlan(seed: number): CardCue[] {
@@ -44,7 +44,7 @@ export class CardSound {
   /** Render the horns this needs once, off the live graph; then hand every cue to the clock. */
   async start(seed: number) {
     const ctx = this.env.ctx; this.seed = seed; const out = (this.out = ctx.createGain()); out.connect(this.bus);
-    if (this.own) { this.street(out); const t = ctx.currentTime; out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + FADE_IN); }
+    if (this.own) { this.street(out); const t = ctx.currentTime; out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(OWN.all, t + FADE_IN); }
     for (const k of ['horn.car', 'horn.taxi', 'horn.car_worn', 'horn.car_single']) { const oc = new OfflineAudioContext(1, Math.round(0.9 * ctx.sampleRate), ctx.sampleRate), h = hornSource(oc, this.env.noise, k.slice(5), seed, 0.45); h.output.connect(oc.destination); h.start(0, 0); h.stop(0.45); this.horns.set(k, await oc.startRendering()); }
     if (this.out === out) this.lay(ctx.currentTime + 0.05);
   }
