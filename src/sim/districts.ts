@@ -5,6 +5,7 @@
  */
 import LIFE from '../../content/district_life.json';
 import type { SimCore } from './state';
+import { WalkKind } from './laneFormat';
 import { contains, type ArchetypeRt, type Area } from './archetypes';
 
 interface Count { time: string; weekday?: number; saturday?: number; sunday?: number }
@@ -86,7 +87,19 @@ export function districtLift(S: SimCore): Lift {
   if (S.t - L.t < 0.5 && S.t >= L.t) return L;
   L.t = S.t; L.ped = L.veh = 0;
   const d = districts(S).find((q) => contains(q.areas[0], S.focus.x, S.focus.z));
-  if (d && d.rows === squareRows(S)) { L.ped = Math.min(1, squareAt(kind(S.dow), S.minute) / squarePeak); const h = S.minute / 60; L.veh = h >= 17 || h < 0.5 ? 1 : 0; } // (cabs nose to tail until the shows have let out)
+  if (d && d.rows === squareRows(S)) { L.ped = Math.min(1, squareAt(kind(S.dow), S.minute) / squarePeak); const h = S.minute / 60; L.veh = h >= 17 || h < 1 ? 1 : 0; } // (cabs nose to tail until the shows have let out)
+  if (S.focus.x > DEUCE.x0 - 90 && S.focus.x < DEUCE.x1 + 90 && Math.abs(S.focus.z - DEUCE.z) < 90) L.ped = Math.max(L.ped, deuceHour(S.minute));
   return L;
 }
 function squareRows(S: SimCore) { const z = S.reg.areas.resolve('Times Square'); return z ? districts(S).find((q) => q.areas[0].name === 'Times Square')?.rows : undefined; }
+
+/** 42nd Street between Seventh and Eighth: ten movie houses in one block, its sidewalks among the fullest in the city from seven until one at night. */
+export const DEUCE = { x0: -867, x1: -615, z: -1549 };
+/** 0..1 */
+export function deuceHour(minute: number): number { const h = minute / 60 < 6 ? minute / 60 + 24 : minute / 60; return h < 17 || h >= 27 ? 0 : h < 19 ? (h - 17) / 2 : h < 25 ? 1 : 1 - (h - 25) / 2; }
+const deuceEdges = new WeakMap<SimCore, number[]>();
+/** its two sidewalks */
+export function deuceWalks(S: SimCore): number[] {
+  let L = deuceEdges.get(S); if (!L) { const g = S.net.g; L = []; g.walkEdges.forEach((E, e) => { if (E.kind !== WalkKind.Sidewalk) return; const P = E.pts, n = P.length, x = (P[0] + P[n - 2]) / 2, z = (P[1] + P[n - 1]) / 2; if (x > DEUCE.x0 && x < DEUCE.x1 && Math.abs(z - DEUCE.z) < 25 && Math.abs(P[n - 2] - P[0]) > 3 * Math.abs(P[n - 1] - P[1])) L!.push(e); }); deuceEdges.set(S, L); }
+  return L;
+}

@@ -13,7 +13,7 @@ import { blankFront, pedDensity, viewWeight, hiddenSpawn, stairUsable, edgeDista
 import type { ArchetypeRt } from './archetypes';
 import { EDGE } from '../shared/bounds';
 import { simEdge as edgeDistance } from './simBounds';
-import { districtLift, districtPick } from './districts';
+import { DEUCE, deuceHour, deuceWalks, districtLift, districtPick } from './districts';
 
 const tmp = [0, 0, 0, 0];
 const cellBuf: number[] = [];
@@ -579,9 +579,12 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
   // walkers the behind-view cull took (shopDebt) come back out of a shop in view: the pool stays the same size and the
   // people move from where nobody looks to the near street the camera does see
   const near = S.view && shopDebt.get(S) ? F.edges.filter((e) => { const p = g.walkEdges[e].pts; for (let k = 0; k < p.length; k += 2) if (hyp(p[k] - S.view!.x, p[k + 1] - S.view!.z) < S.view!.fade + 40) return true; return false; }) : [];
+  // 42nd Street's evening: up to four in ten of all the people are on that one block while the player is by it
+  let deuce = 0, strip: number[] | null = null; if (Math.abs(S.focus.z - DEUCE.z) < 90 && S.focus.x > DEUCE.x0 - 60 && S.focus.x < DEUCE.x1 + 60) { const k = deuceHour(S.minute) * (S.weather === 'rain' ? 0.5 : 1); if (k > 0) { strip = deuceWalks(S); deuce = Math.round(S.maxPeds * 0.4 * k); for (const p of S.peds) if (p.alive && strip.includes(p.edge)) deuce--; if (deuce <= 0 || !strip.length) strip = null; } }
   for (let tries = 0; n < target && tries < budget * 6 && budget > 0; tries++) {
+    const pull = strip !== null && deuce > 0 && (tries & 3) !== 0;
     const debt = near.length && (shopDebt.get(S) ?? 0) > 0 && (tries & 1) === 0;
-    const edge = debt ? near[S.rng.int(near.length)] : F.edges[S.rng.int(F.edges.length)];
+    const edge = pull ? strip![S.rng.int(strip!.length)] : debt ? near[S.rng.int(near.length)] : F.edges[S.rng.int(F.edges.length)];
     const len = net.walkLen[edge];
     if (len < 4) continue;
     if (S.edgeOcc && S.edgeOcc.length > edge && S.edgeOcc[edge] > SPAWN_OK * len * Math.max(1, net.walkHi[edge] - net.walkLo[edge])) continue;
@@ -598,7 +601,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     if (S.cut && inCut(S, tmp[0], tmp[1], 1)) continue; // (nobody steps out into a cutscene's shot or onto its marks)
     if (!full && !pedOutOfView(S, tmp[0], tmp[1]) && (d < R * 0.6 || (S.view && d < S.view.fade))) { if (!S.view || d < 15 || !(debt || S.rng.chance(0.3)) || blankFront(tmp[0], tmp[1])) continue; shopDoor = true; if (debt) shopDebt.set(S, shopDebt.get(S)! - 1); }
     const band = Math.floor(d / BAND_P);
-    if (occ[band] >= F.walkM[band] * rho * viewWeight(S, tmp[0], tmp[1])) continue; // fuller where the camera looks
+    if (!pull && occ[band] >= F.walkM[band] * rho * viewWeight(S, tmp[0], tmp[1])) continue; // fuller where the camera looks
     const cw = cutW !== 1 && inOffCut(S, tmp[0], tmp[1]) ? cutW : 1; // (a walker out where the cut thins counts for more)
     occ[band] += cw;
     if (S.densityHook && S.rng.next() > S.densityHook(tmp[0], tmp[1], 'ped')) continue;
@@ -655,7 +658,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
       if (arch.behaviour === 'loiterer' || (arch.behaviour === 'commuter' && S.rng.chance(0.4))) assignGoal(S, p);
       else if (n + 2 < target && S.rng.chance(groupChance(S.minute))) n += spawnGroup(S, p, tmp[0], tmp[1]);
     }
-    n += cw; budget--;
+    n += cw; budget--; if (pull) deuce -= 1 + (p.mates ?? 0);
   }
 }
 
@@ -990,6 +993,8 @@ function chooseNext(S: SimCore, p: Ped, node: number, arrivedVia: number): numbe
   const other = ae.a === node ? net.g.walkNodes[ae.b] : net.g.walkNodes[ae.a];
   const ax = n.x - other.x, az = n.z - other.z, al = hyp(ax, az) || 1;
   const goal = p.goalSpot >= 0 ? net.g.spots[p.goalSpot] : null;
+  // (up and down 42nd Street of an evening: half of them turn at the corner and stroll back past the marquees)
+  if (ae.kind === WalkKind.Sidewalk && p.state === 'walk' && !goal && !p.cop && Math.abs(n.z - DEUCE.z) < 30 && n.x > DEUCE.x0 - 25 && n.x < DEUCE.x1 + 25 && p.arch.behaviour === 'walker' && deuceWalks(S).includes(arrivedVia) && S.rng.next() < 0.5 * deuceHour(S.minute)) return arrivedVia;
   for (const [e, o] of adj) {
     if (e === arrivedVia && adj.length > 1) continue;
     const on = net.g.walkNodes[o];

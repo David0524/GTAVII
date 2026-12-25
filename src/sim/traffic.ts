@@ -382,8 +382,10 @@ function vehiclesBeforePoint(S: SimCore, link: number, sPoint: number, margin: n
  *  next junction when its light is green (a 3 m stub between two junctions must not hold a car in the box). */
 function roomFrom(S: SimCore, out: number, eta = 0): number {
   const net = S.net;
-  const first = S.occ[out][0];
-  if (first) return first.s - first.len / 2;
+  const first = S.occ[out][0], T = net.twins.get(out); let tw = Infinity;
+  if (T !== undefined) for (let i = 0; i < T.length; i++) { const w = S.occ[T[i].link][0]; if (w && w.s - w.len / 2 < T[i].to) tw = Math.min(tw, w.s - w.len / 2); }
+  if (first) return Math.min(tw, first.s - first.len / 2);
+  if (tw < Infinity) return tw;
   const len = net.len[out];
   if (len > 14) return len;
   if (net.laneSignalAt(out, S) === Sig.Red || net.laneSignalAt(out, S) === Sig.Yellow) return len;
@@ -628,6 +630,8 @@ function firstOn(S: SimCore, link: number): { s: number; len: number; v: number;
     const ws = w.s * (S.net.len[link] / S.net.len[w.link]);
     if (!best || ws < best.s) best = { s: ws, len: w.len, v: w.v, passable: false };
   }
+  // (two streets that start on top of each other, Broadway and Fifth past 24th: whoever still stands across both starts is in the way of both)
+  const T = S.net.twins.get(link); if (T !== undefined) for (let i = 0; i < T.length; i++) { const l = S.occ[T[i].link]; for (let k = 0; k < l.length; k++) { const w = l[k]; if (w.s - w.len / 2 > T[i].to) break; if (!best || w.s < best.s) best = { s: w.s, len: w.len, v: w.v, passable: false }; } }
   return best;
 }
 
@@ -790,7 +794,9 @@ function laCorridor(S: SimCore, v: Vehicle, out: Obs) {
     for (let ci = 0; ci < nc; ci++) { const h = laCells[ci]; for (let cj = gs[h], ce = cj + gc[h]; cj < ce; cj++) {
       const p = S.peds[gi[cj]]; if (!p.onRoad) continue;
       const rx = p.x - v.x, rz = p.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
-      if (ahead > -v.len / 2 && ahead < front + corr && side < v.wid / 2 + 0.8) { consider(out, Math.max(0, ahead - front - 1.2), 0, 'ped'); if (ahead - front < 1.5) out.hard = Math.min(out.hard, v.s); }
+      const cart = p.roadLeg && p.v < 0.1 && p.carry !== undefined; if (cart && ahead < front + 0.2 && side > v.wid / 2 - 0.2) continue; // (a man with a cart, standing beside me to let me by: on, or we'd both wait)
+      if (ahead > -v.len / 2 && ahead < front + corr && side < v.wid / 2 + (cart ? 0.3 : 0.8)) {
+         consider(out, Math.max(0, ahead - front - 1.2), 0, 'ped'); if (ahead - front < 1.5) out.hard = Math.min(out.hard, v.s); }
     } } }
   // in a junction: any other body on the path ahead (lane data can put a connector right beside a lane, e.g. at
   // Flatiron where Broadway crosses Fifth at a shallow angle; conflicts only cover connector pairs)

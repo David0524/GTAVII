@@ -3024,10 +3024,19 @@ people stand up, back away, some join in. Ours has the stand-back and the one wh
 | `view()` | front, tail, number and speed, for the sound |
 | `end()` | they walk off to the sidewalks as ordinary people, and the street opens |
 
-While it runs, its streets are closed and empty of cars and parked cars. Cross streets wait only while it goes by. Walkers don't step off the curb in front of it, and up to 45 stop to watch. Two officers walk nowhere: they stand behind its start, one stands at its end. They don't follow it yet.
+While it runs, its streets are closed and empty of cars and parked cars. Cross streets wait only while it goes by. Walkers don't step off the curb in front of it, and up to 45 stop to watch. Two officers stand behind where it starts and one where it ends; they don't walk along yet.
 
 Test: `npx tsx tools/sim/march.ts --seed N [--low]`. A leader walks at 1.05 m/s, stops for 25 s and walks on, then the column gathers and breaks up. PASS on seeds 1974, 7, 23, 2, 3, 5, 9, 11 and on Low with 1974: no jumps, no cars among them, nobody walking through, 0.03% of neighbors closer than 0.42 m. Not seen in the game yet: signs, banner, drums and voices come from others, and nobody carries a sign so far.
 
 Fifth Avenue has ten fixed carts now: coffee and rolls 6:00-11:00 at W 28th, 30th, 34th, 38th and 41st, franks 10:30-21:00 at W 30th, 34th, 38th and beside the Library's steps, pretzels at the Library until 20:00.
 
-**vs GTA V / VI / RDR2.** GTA V has no marching crowd of this size that the player walks with; its protest scenes stand in place. RDR2's processions are small and scripted. What we don't have yet is what makes a march look like one: signs held up, a banner across the front, people who talk to each other while they walk.
+**vs GTA V / VI / RDR2** (from memory, not looked up). I know of no marching crowd of this size that the player walks with in GTA V or RDR2. What we don't have yet is what makes a march look like one: signs held up, a banner across the front, people who talk to each other while they walk.
+
+## 42nd Street in the evening, and the Garment District's streets (25 Dec, night)
+
+- **W 42nd between Seventh and Eighth is full from 19:00 to 1:00** (oversight: a candidate for the first photoreal picture). While the player is there, up to four in ten of all the people are on that block, and half of the strollers turn at the corner and come back. After three minutes at 21:30 (seed 7): High 194 people on the block, 133 of them within 60 m, and 32 vehicles, 21 of them cabs; Medium 132 and 23; Low 99 and 22. Before: 81 people and 18 vehicles on High. How many are drawn as full bodies stays the renderer's limit.
+- People who stopped short of their place in a ticket line, up to 2 m off and right against the next one, now go on to it.
+- **Garment District, workdays 7:00-18:00**: the curbs of the cross streets are loading trucks, one behind the other, with gaps at the open freight halls. Six in ten racks and hand trucks go by the road between them, as in the photographs of April 1973 (Documerica 549867, 549850). `setLoadingBays(list, chairs)`: a freight operator sits on his chair in the open hall. Not filmed yet.
+- Where two streets start on top of each other behind a junction (Broadway and Fifth past 24th), a car standing across both starts now stops traffic on both.
+
+**vs GTA V / VI / RDR2** (from memory, not looked up): GTA V's Vinewood Boulevard at night has groups and queues, but they don't move up and go in. Ours do. What we still lack beside it: people of the place doing their jobs at the doors, which comes next (content/strip_hours.json).

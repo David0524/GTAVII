@@ -29,7 +29,7 @@ import { Regulars, type RegularView } from './regulars';
 import { Bags } from './bags';
 import { Fares } from './fares';
 import { Scenes, type Scene } from './scenes';
-import { Freight, type Bay, type RackView } from './freight';
+import { Freight, type HallChair, type Bay, type RackView } from './freight';
 import { Marquees, type Marquee } from './marquees';
 import { Memory, MEM_KINDS, type MemKind, type PlayerLook } from './memory';
 import { Incidents } from './incidents';
@@ -232,8 +232,9 @@ export class Simulation {
   marquees!: Marquees;
   fares!: Fares;
   /** Freight entrances of the loft buildings (freight.ts): exteriors' content/exteriors/loading_bays.json `bays`. None: no racks. */
-  setLoadingBays(list: Bay[]): void { this.bayList = list; this.freight?.setBays(list); }
-  private bayList: Bay[] = [];
+  /** `chairs` (the same file's): the freight operator's seat just inside an open hall; someone sits there through the working day */
+  setLoadingBays(list: Bay[], chairs: HallChair[] = []): void { this.bayList = list; this.hallChairs = chairs; if (this.freight) { this.freight.setBays(list); this.freight.chairs = chairs; } this.parked?.setHalls(list.filter((b) => b.open)); }
+  private bayList: Bay[] = []; private hallChairs: HallChair[] = [];
   freight!: Freight;
   /** Rolling racks and hand trucks on the sidewalk now: the middle of each, on the ground, end-on along yaw. */
   /** Trucks being unloaded at the freight entrances, for the bales and cartons on their tailgates: x, z the middle of the tailgate on the ground, (-sin yaw, -cos yaw) the way the truck faces. */
@@ -312,7 +313,7 @@ export class Simulation {
     this.doors = new Doors(core);
     this.vendors = new Vendors(core, () => this.parking.dow); this.vendors.setStands(this.drawnStands, (x, z) => this.park.inRoad(x, z));
     this.regulars = new Regulars(core, this.vendors);
-    this.parked = new ParkedCars(core, this.parking);
+    this.parked = new ParkedCars(core, this.parking); this.parked.setHalls(this.bayList.filter((b) => b.open));
     core.parked = this.parked;
     core.onThreat = (x, z, r) => this.vendors.onThreat(x, z, r); core.react = new Reactions(core);
     core.doorArrived = (p, id) => this.doors.arrived(p, id);
@@ -321,7 +322,7 @@ export class Simulation {
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
     this.park = new ParkLife(core, (id) => this.wild.leash(id));
     core.deliveryArrived = (p) => driverArrived(core, p);
-    this.fares = new Fares(core); this.marquees = new Marquees(core); this.freight = new Freight(core); this.freight.setBays(this.bayList); this.freight.weekday = this.calWeekday;
+    this.fares = new Fares(core); this.marquees = new Marquees(core); this.freight = new Freight(core); this.freight.setBays(this.bayList); this.freight.chairs = this.hallChairs; this.freight.weekday = this.calWeekday;
     this.linger = new Linger(core); this.linger.doorNear = (x, z) => this.doors.near(x, z, 1.6); core.lingerArrived = (p) => this.linger.arrived(p);
     core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
     if (this.pendingBenches) this.park.setBenches(this.pendingBenches);

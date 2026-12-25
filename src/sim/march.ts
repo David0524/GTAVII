@@ -4,6 +4,7 @@
  * The street is closed to cars and cleared of parked ones while it runs, the cross streets wait only while the column goes by,
  * walkers stop at the curb to watch. The marchers count within the crowd's limit: they take ordinary walkers' places.
  */
+import SIGNS from '../../content/march_signs.json';
 import { cumLengths, hyp, projectOnPoly, sampleAt } from './geom';
 import { LinkKind, WalkKind } from './laneFormat';
 import type { Ped, SimCore } from './state';
@@ -49,9 +50,11 @@ export class March {
     this.clear(); this.makeRoom(n);
     const w = Math.min(ABREAST_W, (this.half * 2 - 1.6) / Math.max(1, abreast - 1));
     for (let i = 0; i < n; i++) {
-      const row = Math.floor(i / abreast), col = i % abreast, inRow = Math.min(abreast, n - row * abreast), jit = h01(i, 3), s = this.s - GAP - row * ROW - (jit - 0.5) * 0.7, l = (col - (inRow - 1) / 2) * w + (h01(i, 5) - 0.5) * 0.35;
+      // two carry the banner between them in front; everybody else in rows behind it
+      const k = i - 2, row = i < 2 ? 0 : 1 + Math.floor(k / abreast), col = i < 2 ? i : k % abreast, inRow = i < 2 ? 2 : Math.min(abreast, n - 2 - (row - 1) * abreast), jit = h01(i, 3), s = this.s - GAP - row * ROW - (i < 2 ? 0 : (jit - 0.5) * 0.7), l = i < 2 ? (i ? 1 : -1) * SIGNS.banner.sizeM[0] / 2 : (col - (inRow - 1) / 2) * w + (h01(i, 5) - 0.5) * 0.35;
       this.at(s, l); const x = o4[0], z = o4[1], p = spawnPedNear(S, x, z, arch, 60); if (!p) break;
       p.scriptId = 'march'; p.state = 'external'; p.goal = null; p.x = p.px = x; p.z = p.pz = z; p.y = 0; p.onRoad = true; p.yaw = p.pyaw = Math.atan2(-o4[2], -o4[3]); p.v = 0;
+      p.carry = i < 2 ? SIGNS.banner.id : this.signFor(i - 2, n - 2); p.carryUntil = Infinity;
       this.list.push({ p, row, col, jit, s, l, v: 0, tx: x, tz: z, go: 0, there: false });
     }
     this.mode = 'column'; this.own = 0; this.leadV = 0; this.want = this.s;
@@ -60,7 +63,7 @@ export class March {
       this.at(s, l); const x = o4[0], z = o4[1], yaw = Math.atan2(-o4[2], -o4[3]) + (back ? Math.PI : 0), p = cop && spawnPedNear(S, x, z, cop, 60); if (!p) continue;
       p.scriptId = 'march'; p.state = 'external'; p.x = p.px = x; p.z = p.pz = z; p.y = 0; p.onRoad = true; p.yaw = p.pyaw = yaw; p.v = 0; this.cops.push(p);
     }
-    S.emit('march', { phase: 'start', count: this.list.length, peds: this.list.map((m) => m.p.id), front: this.list.filter((m) => m.row === 0).map((m) => m.p.id), x: this.pts[0], z: this.pts[1] });
+    S.emit('march', { phase: 'start', count: this.list.length, banner: this.list.filter((m) => m.row === 0).map((m) => m.p.id), peds: this.list.map((m) => m.p.id), front: this.list.filter((m) => m.row === 1).map((m) => m.p.id), x: this.pts[0], z: this.pts[1] });
     return this.list.length;
   }
   /** Where its head is to be: the column keeps 3.5 m behind it. Call it every frame while someone leads. */
@@ -88,7 +91,7 @@ export class March {
   /** Over: they drift off onto the sidewalks as ordinary people, and the street opens again. */
   end() {
     if (this.mode === 'off') return; const S = this.S;
-    for (const p of [...this.list.map((m) => m.p), ...this.cops]) if (p.alive && p.scriptId === 'march') { p.scriptId = undefined; if (p.state === 'external') this.home(p); }
+    for (const p of [...this.list.map((m) => m.p), ...this.cops]) if (p.alive && p.scriptId === 'march') { p.scriptId = undefined; p.carry = undefined; p.carryUntil = undefined; if (p.state === 'external') this.home(p); }
     for (const id of this.watchers) { const p = S.pedById.get(id); if (p?.alive && p.state === 'act') p.timer = Math.min(p.timer, S.rng.range(1, 8)); }
     this.list.length = 0; this.cops.length = 0; this.watchers.clear(); this.mode = 'off'; for (const r of this.roads) S.closedRoads.delete(r); this.roads.clear(); S.blocks = S.blocks.filter((b) => b.owner !== OWNER); this.marchBlocks = 0;
     S.emit('march', { phase: 'end' });
@@ -135,7 +138,9 @@ export class March {
     const L = S.peds.filter((p) => p.alive && (p.state === 'walk' || p.state === 'waitCross') && !p.goal && !p.cop && !p.cop2 && !p.castId && !p.scriptId && !p.regular && !p.vendor && p.deliverV === undefined).map((p) => ({ p, d: hyp(p.x - S.focus.x, p.z - S.focus.z) + (hiddenSpawn(S, p.x, p.z, 20) ? 1000 : 0) })).sort((a, b) => b.d - a.d);
     for (let i = 0; i < over && i < L.length; i++) despawnPed(S, L[i].p);
   }
-  private target(m: Marcher) { return this.s - GAP - m.row * ROW - (m.jit - 0.5) * 0.7; }
+  private target(m: Marcher) { return this.s - GAP - m.row * ROW - (m.row ? (m.jit - 0.5) * 0.7 : 0); }
+  /** the hand-painted signs, spread over the column (content/march_signs.json; on Low its first six) */
+  private signFor(i: number, n: number): string | undefined { const m = n < 60 ? 6 : SIGNS.signs.length, every = n / m, k = Math.floor(i / every); return k < m && i === Math.min(n - 1, Math.floor(every * (k + 0.2 + 0.6 * h01(k, 31)))) ? SIGNS.signs[k].id : undefined; }
   private put(m: Marcher) { this.at(m.s, m.l); const p = m.p; p.px = p.x = o4[0]; p.pz = p.z = o4[1]; p.yaw = p.pyaw = Math.atan2(-o4[2], -o4[3]); }
 
   step(dt: number) {
@@ -143,7 +148,7 @@ export class March {
     if (S.t >= this.next) { this.next = S.t + 0.5; this.street(); }
     if (this.own > 0) this.want = Math.min(total, this.want + this.own * dt);
     const s0 = this.s; this.s = Math.min(this.want, this.s + TOP * dt); this.leadV += ((this.s - s0) / dt - this.leadV) * Math.min(1, dt * 2);
-    for (let i = this.list.length - 1; i >= 0; i--) { const m = this.list[i], p = m.p; if (!p.alive || p.state !== 'external') { if (p.alive) p.scriptId = undefined; this.list.splice(i, 1); } } // (knocked down, or taken over by the mission)
+    for (let i = this.list.length - 1; i >= 0; i--) { const m = this.list[i], p = m.p; if (!p.alive || p.state !== 'external') { if (p.alive) { p.scriptId = undefined; if (p.carry) p.carryUntil = S.t + 3; } this.list.splice(i, 1); } } // (knocked down, or taken over by the mission)
     if (this.mode === 'column') this.column(dt); else this.crowd(dt);
     for (const p of this.cops) if (p.alive && p.state === 'external') { p.px = p.x; p.pz = p.z; p.pyaw = p.yaw; p.lodN = 1; p.lodT = S.t; p.v = 0; }
   }
@@ -154,7 +159,7 @@ export class March {
       // each sets off a moment after the one in front, and stops a step sooner or later
       let v = this.leadV > 0.15 || err > 0.35 + m.jit * 0.6 ? Math.max(0, Math.min(TOP, this.leadV + err * 0.55)) : 0; if (err < -0.25) v = Math.min(v, this.leadV * 0.6);
       m.v += Math.max(-1.8 * dt, Math.min(1.1 * dt, v - m.v)); if (m.v < 0.06 && v === 0) m.v = 0; m.s += m.v * dt;
-      const sway = m.v > 0.2 ? Math.sin(S.t * (0.25 + 0.2 * m.jit) + m.row * 1.7 + m.col * 2.9) * 0.14 : 0; this.at(m.s, m.l + sway); const hx = o4[2], hz = o4[3]; let x = o4[0], z = o4[1];
+      const sway = m.v > 0.2 && m.row > 0 ? Math.sin(S.t * (0.25 + 0.2 * m.jit) + m.row * 1.7 + m.col * 2.9) * 0.14 : 0; this.at(m.s, m.l + sway); const hx = o4[2], hz = o4[3]; let x = o4[0], z = o4[1];
       [x, z] = this.giveWay(p, x, z);
       const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz), mx = Math.min(d, 1.9 * dt); if (d > 1e-4) { p.x += (dx / d) * mx; p.z += (dz / d) * mx; }
       p.v = mx / dt; const near = m.v > 0.25 ? Math.atan2(-hx, -hz) : Math.atan2(-hx, -hz) + Math.sin(S.t * 0.11 * (1 + m.jit) + m.col * 2.1 + m.row) * 0.45; this.turn(p, near, dt);
