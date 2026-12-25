@@ -32,7 +32,7 @@ const BRICKS: V3[] = [[1, 1, 1], [0.82, 0.78, 0.8], [1.04, 0.96, 0.94], [0.88, 0
 const SHOPS: Record<number, { kind: number; stair: 'a' | 'b' }> = { 1197: { kind: 21, stair: 'a' }, 2442: { kind: 16, stair: 'b' }, 3587: { kind: 6, stair: 'a' }, 1923: { kind: 5, stair: 'b' }, 3409: { kind: 2, stair: 'a' } };
 const LOBBY = 13;
 
-export interface RowPrev { type: RowType; wall: number; pieces: string }
+export interface RowPrev { type: RowType; wall: number; pieces: string; /** the half of the shop styles its outer shops use (shopStyle.ts) */ side?: 0 | 1 }
 export function rowType(f: RowFront): RowType {
   const w = Math.max(...f.faces.map((q) => Math.hypot(q[2] - q[0], q[3] - q[1])));
   if (f.year >= 1946 && f.h > 20) return 'slab';
@@ -96,7 +96,9 @@ export function rowSpec(f: RowFront, prev?: RowPrev): RowPrev & { spec: Building
   });
   const kinds = SHOPS[f.id] ? [SHOPS[f.id].kind] : f.faces.flatMap((q) => q[4].map((d) => d[2])), blades = kinds.includes(1) ? [0] : kinds.includes(14) ? [2] : kinds.includes(16) ? [3] : f.id % 6 === 1 ? [1] : [];
   const xs = f.faces.flatMap((q) => [q[0], q[2]]), zs = f.faces.flatMap((q) => [q[1], q[3]]);
-  return { type, wall, pieces: `${heads}+${crown}`, spec: {
+  const side = (prev?.side === undefined ? f.id % 2 : 1 - prev.side) as 0 | 1;
+  return { type, wall, side, pieces: `${heads}+${crown}`, spec: {
+    shopSide: side,
     id: `row${f.id}`, name: `${f.address || 'corner'} (${type})`, address: f.address, gameId: f.id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces',
     lots: [...f.lots.map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4] })), ...f.fills.map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: 0, fill: true }))],
     floors, cornice, crown, heads, tint, roofH: f.h, reveal: type === 'castiron' ? 0.28 : 0.2, faces, blades, phase: f.id % 6,
@@ -123,7 +125,9 @@ function tallSpec(f: RowFront, type: 'tower' | 'slab', rnd: () => number, prev?:
   }
   const faces: FaceSpec[] = f.faces.map((q) => { const L = Math.hypot(q[2] - q[0], q[3] - q[1]); return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', bay, margin: Math.min(tower ? 0.6 : 0.3, L * 0.06), shopBay: L < 5 ? L : 4.2, doors: q[4].map((d) => ({ s: d[0], w: Math.max(0.95, d[1]), kindId: d[2] || undefined })) }; });
   const xs = f.faces.flatMap((q) => [q[0], q[2]]), zs = f.faces.flatMap((q) => [q[1], q[3]]), P2 = (a: number, b: number): [number, number] => [a, b];
-  return { type, wall, pieces: `${type}+${wall}`, spec: {
+  const side = (prev?.side === undefined ? f.id % 2 : 1 - prev.side) as 0 | 1;
+  return { type, wall, side, pieces: `${type}+${wall}`, spec: {
+    shopSide: side,
     id: `row${f.id}`, name: `${f.address || 'corner'} (${type})`, address: f.address, gameId: f.id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces',
     lots: [...f.lots.map((q) => ({ a: P2(q[0], q[1]), b: P2(q[2], q[3]), from: q[4] })), ...f.fills.map((q) => ({ a: P2(q[0], q[1]), b: P2(q[2], q[3]), from: 0, fill: true }))],
     floors, cornice: tower ? { h: crownH, proj: 0.4, frieze: STONE, corbel: STONE, cap: STONE } : { h: crownH, proj: 0.08, frieze: WALL, corbel: WALL, cap: 'paint' }, crown: 'corbel', heads: 'lintel', tint, roofH: f.h, reveal: tower ? 0.24 : 0.12, faces, blades: [], phase: f.id % 6,

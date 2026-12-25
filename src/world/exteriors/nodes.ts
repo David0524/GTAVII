@@ -132,7 +132,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // CLEAR_HOLDS_ROOM false to go back to the 32-45 m fade to the live unit.
     const holds = CLEAR_HOLDS_ROOM && !ctx.simpleGlass && urlFlag('clearhold') !== '0'; // Low has no mapped room to hold: it drew a flat slab over the live unit
     // (red raised by 2: a room built into the front stands behind this pane at any distance, a dressed window or a lobby: it stays clear)
-    const far: N = holds ? float(1) : smoothstep(32, 45, dist).mul(step(vc.r, float(1.5)));
+    const far: N = holds ? float(1) : smoothstep(32, 45, dist).mul(step(vc.r, float(1.5))).add(smoothstep(11, 15, dist).mul(step(3.5, vc.r)));
+    // (raised by 4: the pane across a doorway. Interiors hang the real door there, so the pane shows the shop from afar and is gone where one stands before it)
+    const way: N = step(3.5, vc.r);
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
     const sky: N = mix(vec3(...SKY_DAY).mul(dayLevel), vec3(...SKY_NIGHT), ctx.lightsOn);
@@ -146,7 +148,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // day: the street dominates and the room shows where the reflection is dark; night: the lit room, a faint sheen
     const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt)), day);
     room.emissiveNode = mix(near, room.emissiveNode, far);
-    room.opacityNode = mix(clamp(dirt.add(M ? M.amount : F.mul(0.85).add(mix(float(0.03), float(0.2), day))), 0, 1), float(1), far);
+    room.opacityNode = mix(clamp(dirt.add(M ? M.amount : F.mul(0.85).add(mix(float(0.03), float(0.2), day))), 0, 1).mul(float(1).sub(way)), float(1), far);
     return room;
   }
   if (def.kind === 'spikes') {
@@ -265,7 +267,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   }
   if (def.kind === 'window' || def.kind === 'shop') {
     const room = def.room!;
-    const on: N = step(0.5, vc.r), seed: N = vc.r.sub(on.mul(0.5)).div(0.49), lit: N = on.mul(def.kind === 'shop' ? power : max(power, candle(seed))), halfW: N = vc.g, blindY: N = fract(vc.b).mul(6), paneH: N = floor(vc.b).div(20);
+    const red: N = vc.r.sub(step(3.5, vc.r).mul(4)), on: N = step(0.5, red), seed: N = red.sub(on.mul(0.5)).div(0.49), lit: N = on.mul(def.kind === 'shop' ? power : max(power, candle(seed))), halfW: N = vc.g, blindY: N = fract(vc.b).mul(6), paneH: N = floor(vc.b).div(20);
     // tangent frame from the (horizontal) wall normal: t = up × n keeps (t, up, n) right-handed like the kit's (s, y, d)
     const n: N = normalize(vec3(T.normalWorldGeometry.x, 0, T.normalWorldGeometry.z)); // (the wall's, not the leaning pane's)
     const t: N = normalize(cross(vec3(0, 1, 0), n));
@@ -589,6 +591,25 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // treads face the bulbs (overhead): they take more of the glow than the walls do
     wm.emissiveNode = albW.mul(vec3(1.0, 0.74, 0.45)).mul(glow).mul(ao).mul(mix(float(1), float(1.7), isTread.mul(step(0.5, normalWorld.y)))).mul(mix(float(0.06), float(0.38), ctx.lightsOn)).add(albW.mul(ctx.lampE));
     return wm;
+  }
+  if (def.kind === 'trim') {
+    // facings of shop fronts, told apart by the hundreds of uv.y (kit parts without a code lie under 100): 1 brushed metal, 2 Vitrolite, 3 enameled steel panels,
+    // 4 glazed tile, 5 stainless. uv in meters, y + 10. One material for all of them: no more programs, no more draws
+    const u: N = uv().x, raw: N = uv().y, code: N = floor(raw.div(100)), y: N = raw.sub(code.mul(100)).sub(10), is = (c: number): N => step(abs(code.sub(c)), 0.5);
+    const dist: N = positionWorld.sub(cameraPosition).length(), px: N = max(dist.mul(0.0013), 0.001);
+    // a joint: dark where the way to the next grid line is under half its width; as wide as a pixel, and as much fainter, farther off
+    const joint = (q: N, size: number, w: number): N => { const d: N = fract(q.div(size).add(0.5)).sub(0.5).abs().mul(size), ww: N = max(px, float(w)); return smoothstep(ww, ww.mul(0.5), d).mul(min(float(w).div(ww).mul(1.6), 1)); };
+    const cell = (sx: number, sy: number): N => hash(floor(u.div(sx).add(0.5)).add(floor(y.div(sy).add(0.5)).mul(37)));
+    const glassJ: N = max(joint(u, 0.62, 0.003), joint(y, 0.42, 0.003)), steelJ: N = max(joint(u, 0.92, 0.007), joint(y.add(0.3), 1.4, 0.006)), tileJ: N = max(joint(u, 0.108, 0.004), joint(y, 0.108, 0.004));
+    const jt: N = glassJ.mul(is(2)).add(steelJ.mul(is(3))).add(tileJ.mul(is(4)));
+    const tone: N = float(1).add(cell(0.62, 0.42).sub(0.5).mul(0.16).mul(is(2))).add(cell(0.92, 1.4).sub(0.5).mul(0.12).mul(is(3))).add(cell(0.108, 0.108).sub(0.5).mul(0.3).mul(is(4)).mul(smoothstep(30, 12, dist)));
+    // sheet metal is never flat: a slow wave in its shine; the foot of everything is scuffed and splashed
+    const wave: N = sin(u.mul(3.1).add(sin(y.mul(2.3)))).mul(0.5).add(0.5), foot: N = smoothstep(0.2, 0.0, y).mul(step(0.5, code)), brushed: N = hash(floor(y.mul(260)).add(floor(u.mul(3)).mul(7))).sub(0.5).mul(is(1).add(is(5))).mul(smoothstep(9, 3, dist));
+    const metal: N = float(1).sub(is(2)).sub(is(3)).sub(is(4));
+    const alb: N = vc.mul(tone).mul(float(1).add(brushed.mul(0.14))).mul(float(1).sub(jt.mul(0.72))), dirty: N = mix(alb, vec3(0.1, 0.09, 0.075), foot.mul(0.28));
+    m.colorNode = dirty; m.metalnessNode = K(def.metalness ?? 0.85).mul(metal).mul(float(1).sub(foot.mul(0.7)));
+    m.roughnessNode = K(def.roughness ?? 0.34).mul(step(code, 0.5).add(is(1))).add(float(0.09).mul(is(2))).add(float(0.3).add(wave.mul(0.08)).mul(is(3))).add(float(0.2).mul(is(4))).add(float(0.2).add(wave.mul(0.1)).mul(is(5))).add(jt.mul(0.4)).add(foot.mul(0.35)).add(brushed.mul(0.1)).clamp(0.05, 1);
+    m.emissiveNode = dirty.mul(ctx.lampE); return m;
   }
   if (def.kind === 'neon' && maps) {
     // window neon: additive glass tubes; the alpha is the tube (and its halo), the vertex colour the gas. Faint by day
