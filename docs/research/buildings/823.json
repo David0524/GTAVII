@@ -78,8 +78,8 @@
    "The footprint record (440 m2, about 15 m of avenue front) covers both Nos. 678 and 680; the game has one 6-storey building of 19.2 m.",
    "No. 680 is only partly seen. District report: former hotel, painted Ohio stone, 4 window openings per floor, fire escape on the two southern bays; a different look from No. 678."
   ],
-  "verdict": "mass ok, front not compared",
-  "why": null,
+  "verdict": "wrong front",
+  "why": "The game has one 6-storey building of 19.2 m over two buildings: No. 678 with five storeys and No. 680 with four, lower and with a front of its own.",
   "noMass": "One record covers two buildings of different height (678 and 680)."
  },
  {
@@ -1343,8 +1343,9 @@
    "The game has 5 floors at 17.7 m; the report has 4 storeys. The lot was altered in 1998, perhaps by adding a floor.",
    "A thin slice shows at the left edge of the No. 41 photograph: red-painted ground floor, a window with an air conditioner above."
   ],
-  "verdict": "mass ok, front not compared",
-  "why": null
+  "verdict": "wrong front",
+  "why": "The game has 5 floors at 17.7 m. The 1989 report has 4 storeys; the city record shows an alteration in 1998 and 5 storeys today, so the fifth floor is very likely later. The height of 1974 is not known.",
+  "noMass": "Height of 1974 not known."
  },
  {
   "lot": "1-00823-7502",
@@ -1463,8 +1464,9 @@
    "No photograph of this lot on disk. District report (1989), not checked against a picture: sheet-metal Beaux-Arts front: double-height pilasters around a shop and second floor, rusticated metal piers on floors 3 and 4, a small balustraded balcony at the fourth, paired columns at the fifth, crested cornice.",
    "The game has 6 floors at 19.8 m; the report has 5 storeys. The lot was altered in 2005."
   ],
-  "verdict": "mass ok, front not compared",
-  "why": null
+  "verdict": "wrong front",
+  "why": "The game has 6 floors at 19.8 m. The 1989 report has 5 storeys; the city record shows an alteration in 2005 and 6 storeys today, so the sixth floor is very likely later. The height of 1974 is not known; No. 46 beside it, from the same years and also 5 storeys, is 16.9 m.",
+  "noMass": "Height of 1974 not known."
  },
  {
   "lot": "1-00823-7505",

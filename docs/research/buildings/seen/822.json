@@ -570,14 +570,14 @@
    "use": "parking garage",
    "front": "Plain tan brick garage with large metal-framed multi-pane windows in a regular grid, three bays; roll-down vehicle doors at the street; stepped parapet, no cornice.",
    "confidence": "C",
-   "verdict": "mass ok, front not compared",
+   "verdict": "wrong front",
    "bins": [
     "1015492"
    ],
    "built": "1926-1927",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "The report says seven storeys; the game has 8 floors at 33.2 m.",
+    "The report says seven storeys; the game has 8 floors at 33.2 m. The height is right: measured in the lot 15 photograph against its neighbor (45.8 m, 12 storeys) the garage comes to about 34 m, so seven tall garage floors. Only the number of floors is wrong.",
     "No photograph of its own; seen obliquely at the right of the lot 15 photograph."
    ],
    "photos1980s": false,
@@ -590,7 +590,8 @@
      "shows": "right: the garage front, oblique",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "why": "Height right, but the front must show seven tall garage floors, not eight."
   },
   "7506#2": {
    "address": "19 West 20th Street",

@@ -1393,11 +1393,11 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "The report says seven storeys; the game has 8 floors at 33.2 m.",
+   "The report says seven storeys; the game has 8 floors at 33.2 m. The height is right: measured in the lot 15 photograph against its neighbor (45.8 m, 12 storeys) the garage comes to about 34 m, so seven tall garage floors. Only the number of floors is wrong.",
    "No photograph of its own; seen obliquely at the right of the lot 15 photograph."
   ],
-  "verdict": "mass ok, front not compared",
-  "why": null
+  "verdict": "wrong front",
+  "why": "Height right, but the front must show seven tall garage floors, not eight."
  },
  {
   "lot": "1-00822-7506",
