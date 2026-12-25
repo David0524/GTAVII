@@ -25,6 +25,19 @@ Aerosol depth 0.2 (ordinary) and 0.35 (hazy city air). "Facing the sun" is on a 
 | 19:15 | 12.0 | 32,000 / 17,000 | 6,600 / 3,600 | 8,200 / 9,400 | 0.8 / 0.4 |
 | 20:00 | 4.5 | 5,000 / 1,000 | 400 / 100 | 3,000 / 2,800 | 0.1 / 0 |
 
+**The last hour, by the sun's height** (same model; very clear air, aerosol depth 0.1 / ordinary summer air, 0.2; facing the sun against the sky on open ground). [C], least sure at 1 degree:
+
+| Sun height | Sun, lux | Sky, lux | Sun : sky |
+|---|---|---|---|
+| 1.0 | 960 / 110 | 660 / 570 | 1.5 / 0.2 |
+| 1.75 | 2,400 / 420 | 1,160 / 1,040 | 2.0 / 0.4 |
+| 2.5 | 4,550 / 1,090 | 1,660 / 1,550 | 2.7 / 0.7 |
+| 4 | 10,700 / 3,770 | 2,650 / 2,610 | 4.1 / 1.4 |
+| 6 | 20,700 / 9,700 | 3,870 / 4,100 | 5.4 / 2.4 |
+| 9 | 35,400 / 20,700 | 5,470 / 6,270 | 6.5 / 3.3 |
+
+The ratio must fall steadily as the sun sinks. Headlights add only a few percent to a road while the sun is up [J].
+
 Sunset 20:31 [C]. The sun sets at about 305 degrees, nearly straight down the cross streets (they point to 299). A street between houses gets only part of the sky: the renderer must find that by itself.
 
 - **Full cloud:** open ground gets about a sixth of a clear noon [J, tested in the browser], so 15,000 to 20,000 lux; no sun disc, no hard shadow.
