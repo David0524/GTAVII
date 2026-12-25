@@ -998,7 +998,7 @@ const TURN_WIDE = 0.17;
 /** moods without a take of their own */
 const MOOD: Record<string, string> = { sad: 'warm', afraid: 'nervous' };
 /** and one standing take into the next */
-const STAND_FADE = 1.1, NOT_TALKING = /folded|behind/;
+const STAND_FADE = 1.1, NOT_TALKING = /folded|clasped|behind/;
 const _wn = new Float32Array(4), _wp = new Float32Array(4);
 /** out = a * b (or a^-1 * b) */
 function qMul(A: Float32Array, i: number, B: Float32Array, j: number, out: Float32Array, inv: boolean) {
