@@ -27,7 +27,7 @@ import { FIELDS } from './streets/roadFields';
 import { islandDistance } from './streets/islands';
 import { frameUniform } from '../render/frameUniform';
 
-export const streetLightUniforms = { lightsOn: frameUniform(0) };
+export const streetLightUniforms = { lightsOn: frameUniform(0), /** how much of a lamp's glare the eye sees against the sky: hardly any before sunset (weather) */ dark: frameUniform(1) };
 
 const AVENUE = /Avenue|Broadway|^(East|West) (14|23|34|42)(st|nd|rd|th) Street/;
 /** share of the avenues already converted to sodium by 1974 (whole avenues, by name) */
@@ -129,7 +129,7 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   glareMat.vertexNode = cameraProjectionMatrix.mul(vec4(view.xy.add(positionGeometry.xy.mul(size)), view.z.add(0.5), 1));
   const r = length(uv().sub(vec2(0.5, 0.5))).mul(2);
   const glow = exp(r.mul(r).mul(-28)).add(exp(r.mul(r).mul(-5)).mul(0.22)).mul(clamp(float(1).sub(r), 0, 1));
-  glareMat.colorNode = vec3(lampColor).mul(glow).mul(on).mul(1.6);
+  glareMat.colorNode = vec3(lampColor).mul(glow).mul(on).mul(1.6).mul(streetLightUniforms.dark);
   const glare = new THREE.InstancedMesh(glareGeo, glareMat, n);
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
