@@ -4,6 +4,7 @@ import { lightLeft } from '../render/haze';
 import { onGround } from './groundQuad';
 import { setCabinDaylight, type Quality } from './gen/materials';
 import { texture, uv, materialReference, uniform, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time, vec4 } from 'three/tsl';
+import { frameUniform } from '../render/frameUniform';
 
 /**
  * Ground contact and car light, the two things VISUAL_BAR.md rejects vehicles for:
@@ -434,7 +435,7 @@ function streakMaterial(hex: number) {
   return m;
 }
 /** Bias for the procedural dry-patch mask: 0 = typical wet street, +0.5 = soaked (no dry patches), -0.5 = drying. */
-const wetBias = uniform(0);
+const wetBias = frameUniform(0);
 export function setStreakWetBias(b: number) { (wetBias as unknown as { value: number }).value = b; }
 export function streakMaterials() {
   if (!streakMats) streakMats = { head: streakMaterial(0xffe2b0), tail: streakMaterial(0x9a1408), brake: streakMaterial(0xff2810) };
