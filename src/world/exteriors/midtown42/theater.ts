@@ -221,3 +221,24 @@ export function shopSign(k: Kit, a: number, b: number, top: number, text: readon
   if (look === 'neon') for (const y of [y0 + 0.07, y1 - 0.09]) { k.uvMap = () => [0, 2001]; k.wall('globe', a + 0.08, b - 0.08, y, y + 0.03, d + 0.02); k.uvMap = null; }
   paint(null, 1);
 }
+/** a two-sided box on irons at right angles to the wall, over the sidewalk: the color photographs of 1971 near Eighth Avenue show three to five of them in
+ *  40 m. `field` lights the whole face behind dark letters; `neon` instead is tubes on a dark field. `dark`: its lamps are out */
+export interface Hung { s: number; y: number; h: number; w: number; l: string[]; ink: V3; field: V3; neon?: boolean; dark?: boolean; out?: number }
+export function hung(k: Kit, H: Hung, lod: Lod) {
+  const f = k.f, d0 = H.out ?? 0.55, y1 = H.y + H.h, m: MatKey = H.neon ? 'globe' : 'roofkit', lit: V3 = H.dark ? [H.field[0] * 0.4, H.field[1] * 0.4, H.field[2] * 0.4] : H.field, row = (H.h - 0.24) / H.l.length;
+  for (const sd of [1, -1]) {
+    const s = H.s + sd * 0.17, o = sd > 0 ? d0 + H.w : d0; k.f = { ...f, ox: f.ox + f.tx * s + f.nx * o, oz: f.oz + f.tz * s + f.nz * o, tx: -sd * f.nx, tz: -sd * f.nz, nx: sd * f.tx, nz: sd * f.tz };
+    if (!H.dark) glow(k, [H.w / 2, H.y + H.h / 2, 0.01], [H.w / 2, 0, 0], [0, H.h / 2, 0], [0, 0, 1], H.neon ? H.ink : H.field, H.neon ? 0.35 : 0.6);
+    paint([0.3, 0.3, 0.3], 0.8); k.wall('roofkit', 0, H.w, H.y, y1, 0); paint(lit, 1); k.wall(H.neon || H.dark ? 'paint' : 'globe', 0.07, H.w - 0.07, H.y + 0.07, y1 - 0.07, 0.01); paint(H.ink, 1);
+    H.l.forEach((text, i) => { const h = Math.min(0.62, row * 0.7), y = y1 - 0.12 - (i + 1) * row + (row - h) / 2; if (lod === 2) k.wall(m, H.w * 0.14, H.w * 0.86, y + h * 0.3, y + h * 0.7, 0.02); else say(k, m, text, H.w / 2, y, 0.025, h, H.neon ? 0.06 : h * 0.19, Math.min(1.1, (H.w - 0.3) / strokeWidth(text, h))); });
+  }
+  k.f = f; paint([0.3, 0.3, 0.3], 0.6); const e = d0 + H.w; k.box('roofkit', H.s - 0.17, H.s + 0.17, H.y, y1, d0, e, ['left', 'right'], 1, 0.7);
+  if (lod < 2) { k.bar('iron', [H.s, y1 - 0.1, 0], [H.s, y1 - 0.1, d0], 0.04); k.bar('iron', [H.s, H.y + 0.15, 0], [H.s, H.y + 0.15, d0], 0.04); k.bar('iron', [H.s, y1 + H.w * 0.55, 0], [H.s, y1, e - 0.2], 0.018); }
+  paint(null, 1);
+}
+/** a square clock on irons at right angles to the wall, like the one over the New Rotterdam's sign in the photographs of 1972 to 1975 */
+export function wallClock(k: Kit, s: number, y: number, d0: number, r: number, face: (k: Kit, s: number, y: number, r: number, lod: Lod) => void, lod: Lod) {
+  const f = k.f, w = r * 2.5; paint([0.07, 0.07, 0.075], 0.9); k.box('roofkit', s - 0.2, s + 0.2, y - w / 2, y + w / 2, d0, d0 + w, [], 1, 0.7);
+  for (const sd of [1, -1]) { const a = s + sd * 0.21, o = sd > 0 ? d0 + w : d0; k.f = { ...f, ox: f.ox + f.tx * a + f.nx * o, oz: f.oz + f.tz * a + f.nz * o, tx: -sd * f.nx, tz: -sd * f.nz, nx: sd * f.tx, nz: sd * f.tz }; paint([0.62, 0.6, 0.52], 1); k.wall('globe', 0.08, w - 0.08, y - w / 2 + 0.08, y + w / 2 - 0.08, 0.005); face(k, w / 2, y, r, lod); }
+  k.f = f; paint([0.2, 0.2, 0.2], 0.7); if (lod < 2) for (const v of [-0.3, 0.3]) k.bar('iron', [s, y + v * w, 0], [s, y + v * w, d0], 0.05); paint(null, 1);
+}

@@ -3,7 +3,7 @@
 import { shopEdges, type BuildingSpec } from '../facade';
 import { begin } from '../herald/mercys';
 import { SHOP_SIGNS as SS } from './bills';
-import { blade, bulbs, say, shopSign, INK, RED_LETTER, TUBE, type Lod, type P2, type V3 } from './theater';
+import { blade, bulbs, hung, say, shopSign, INK, RED_LETTER, TUBE, type Hung, type Lod, type P2, type V3 } from './theater';
 import type { Kit } from '../kit';
 import { paint, rnd } from '../herald/mercys';
 import { strokeWidth } from '../herald/strokes';
@@ -12,7 +12,7 @@ import { runs } from './terminal';
 type Sign = [text: readonly [string, string], look: 'neon' | 'opal', letters: V3, field: V3];
 const DARK: V3 = [0.02, 0.02, 0.024], WINE: V3 = [0.1, 0.012, 0.014], NAVY: V3 = [0.012, 0.02, 0.06], PINE: V3 = [0.015, 0.05, 0.03], CREAM: V3 = [0.3, 0.27, 0.2];
 /** game id → its signs in order along 42nd St, and its blade */
-const ROW_SIGNS: Record<number, { signs: Sign[]; blade?: [string, V3, V3]; bulbs?: boolean; painted?: { a: P2; b: P2; y0: number; y1: number; lines: string[] } }> = {
+const ROW_SIGNS: Record<number, { signs: Sign[]; blade?: [string, V3, V3]; bulbs?: boolean; hung?: Hung[]; painted?: { a: P2; b: P2; y0: number; y1: number; lines: string[] } }> = {
   281: { signs: [[['PAWN', 'LOANS  WE BUY GOLD'], 'neon', TUBE.gold, DARK], [['HATS', '$2 AND UP'], 'opal', INK, CREAM], [['BAR', 'BEER  WINE'], 'neon', TUBE.red, WINE], [['CAMERAS', 'RADIOS  FILM'], 'opal', RED_LETTER, CREAM]], blade: ['LOANS', TUBE.gold, DARK] },
   280: { signs: [[['ORBIT LOUNGE', 'COCKTAILS'], 'neon', TUBE.blue, NAVY], [['LIQUORS', 'WINES'], 'neon', TUBE.red, DARK], [['BILLIARDS', 'UPSTAIRS'], 'neon', TUBE.green, PINE], [['SHOES', 'FACTORY PRICES'], 'opal', INK, CREAM]], blade: ['BAR', TUBE.red, DARK] },
   279: { signs: [[SS.scratch_n_save, 'opal', RED_LETTER, CREAM], [['SOUVENIRS', 'POSTCARDS  GIFTS'], 'neon', TUBE.pink, NAVY], [SS.chop_suey_loft, 'neon', TUBE.gold, WINE], [["GRISTLOCK'S", 'STEAKS  SIRLOIN $2.95'], 'neon', TUBE.red, DARK], [['LUGGAGE', 'SALE'], 'opal', INK, CREAM], [['JEWELRY', 'WATCHES  REPAIRS'], 'neon', TUBE.white, NAVY]], blade: ['GRILL', TUBE.gold, WINE] },
@@ -20,6 +20,9 @@ const ROW_SIGNS: Record<number, { signs: Sign[]; blade?: [string, V3, V3]; bulbs
   },
   794: { signs: [[['BAR', 'COCKTAILS'], 'neon', TUBE.pink, DARK], [['SHOE REPAIR', 'WHILE U WAIT'], 'opal', INK, CREAM], [['LIQUORS', 'OPEN LATE'], 'neon', TUBE.red, WINE], [['SOUVENIRS', 'T SHIRTS'], 'neon', TUBE.blue, NAVY], [['PIZZA', 'HEROS'], 'neon', TUBE.green, PINE], [['PAWN', 'GUITARS  WATCHES'], 'neon', TUBE.gold, DARK], [['CAMERAS', 'LENSES  FILM'], 'opal', RED_LETTER, CREAM], [['HATS', 'CLEANED  BLOCKED'], 'opal', INK, CREAM]], blade: ['ROOMS', TUBE.blue, NAVY] },
   3964: { signs: [[['BARBER', '4 CHAIRS'], 'neon', TUBE.white, NAVY], [['NOVELTIES', 'TRICKS  MASKS'], 'neon', TUBE.gold, WINE]] },
+  // the white tower's shops: gilt and glass in 1914, by 1974 a sign to a bay like everyone else's
+  5126: { signs: [[SS.grandee_cafeteria, 'neon', TUBE.gold, PINE], [SS.back_issue, 'opal', RED_LETTER, CREAM], [['TAILOR', 'PRESSING WHILE U WAIT'], 'opal', INK, CREAM], [SS.wax_drawer, 'neon', TUBE.pink, NAVY], [['LIQUORS', 'WINES'], 'neon', TUBE.red, DARK], [['HATS', 'CLEANED  BLOCKED'], 'opal', INK, CREAM]],
+    hung: [{ s: 8.6, y: 5.6, h: 1.7, w: 2.1, l: ['EAT', 'DAY OR NIGHT'], ink: TUBE.green, field: PINE, neon: true }, { s: 19.2, y: 5.6, h: 1.9, w: 1.9, l: ['BOOKS', 'BOUGHT', 'SOLD'], ink: RED_LETTER, field: [0.8, 0.56, 0.06] }] },
   // Bauer's arcade, by the corner of Eighth Avenue
   3963: { signs: [[['LUCKY QUARTER', 'AMUSEMENTS  PINBALL'], 'neon', TUBE.red, DARK], [['SKILL GAMES', 'OPEN 24 HOURS'], 'neon', TUBE.gold, WINE]], bulbs: true, blade: ['ARCADE', TUBE.gold, WINE] },
 };
@@ -38,6 +41,7 @@ export function rowSigns(row: BuildingSpec): BuildingSpec | null {
       const { fr, L } = t.frameFor(f.a, f.b, oy), e = shopEdges(f, L); k.f = fr;
       for (let i = 0; i + 1 < e.length; i++) { const a = e[i] + 0.3, b = e[i + 1] - 0.3; if (b - a < 1.6) continue; const S = R.signs[n++ % R.signs.length]; shopSign(k, a, b, sh, S[0], S[1], S[2], S[3], lod); if (R.bulbs) for (const y of [sh - 1.06, sh + 0.02]) bulbs(k, a, b, y, 0.42, lod ? 0.3 : 0.22, 0.05, lod); }
       if (R.blade && !fi && L > 6) { const c = e[Math.min(1, e.length - 2)] as number; blade(k, { s: c, y0: sh + 0.5, y1: Math.min(row.roofH - 0.4, sh + 0.9 + R.blade[0].length * 0.95), d0: 0.35, d1: 1.5, text: R.blade[0], tube: R.blade[1], enamel: R.blade[2], trim: [0.36, 0.35, 0.32] }, lod); }
+      if (!fi) for (const q of R.hung ?? []) hung(k, q, lod);
       k.resetState(); }); if (R.painted) { const P = R.painted, { fr, L } = t.frameFor(P.a, P.b, oy); k.f = fr; painted(k, L, P.y0, P.y1, P.lines, lod); k.resetState(); } } };
 }
 

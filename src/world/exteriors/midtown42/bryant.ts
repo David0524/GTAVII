@@ -16,7 +16,7 @@ const LS: MatKey = 'limestone_smooth', R: MatKey = 'roofkit';
 /** the storeys over the shops: a tall arched one, then paired windows in carved frames */
 const base = (mat: MatKey, arched: number, h: number, n: number): FloorSpec[] => [{ kind: 'arched', h: arched, mat, trim: LS, w: 2.2, sill: 0.5, head: arched - 0.6, courseAbove: 0.4 }, ...Array.from({ length: n }, (_, i): FloorSpec => ({ kind: 'paired', h, mat, trim: LS, w: 1.05, sill: 0.8, head: h - 0.7, ...(i === n - 1 ? { courseAbove: 0.35 } : {}) }))];
 const TOWERS = [
-  tower({ id: 'fifth500', name: '500 Fifth Avenue', address: '500 Fifth Avenue', parts: FIVE_HUNDRED, gameId: 4624, storey: 3.65, bay: 2.75, wall: LS, tint: [0.74, 0.71, 0.64], seed: 500, deep: true, base: base(LS, 5.3, 3.65, 3), fronts: [
+  tower({ id: 'fifth500', name: '500 Fifth Avenue', address: '500 Fifth Avenue', parts: FIVE_HUNDRED, gameId: 4624, storey: 3.65, bay: 2.75, wall: LS, tint: [0.8, 0.74, 0.63], seed: 500, deep: true, strips: [0.035, 0.036, 0.04], /* gray spandrels read as unbroken dark strips (landmark report) */ base: base(LS, 5.3, 3.65, 3), fronts: [
     [-100.9, -1564.2, -38.2, -1564.3, [[2.46, 1.6, 13], [27.6, 0.95, 15], [34.4, 1.6, 13], [41.4, 0.95, 2]]], [-38.2, -1564.3, -38.3, -1594.6, [[5.96, 0.95, 4], [15, 0.95, 4]]]] }),
   tower({ id: 'salmon', name: 'Salmon Tower', address: '11 West 42nd Street', parts: SALMON, gameId: 5094, storey: 3.7, bay: 2.95, wall: LS, tint: [0.68, 0.64, 0.56], seed: 11, deep: true, base: base('limestone', 5.5, 3.7, 3), fronts: [
     [-159.9, -1564, -100.9, -1564.2, [[5.07, 0.95, 2], [13.4, 0.95, 11], [19.8, 0.95, 12], [26.3, 0.95, 17], [30.9, 1.6, 13], [35.1, 0.95, 2], [45.6, 0.95, 17], [54, 0.95, 12]]]] }),
@@ -26,7 +26,7 @@ const TOWERS = [
 ];
 
 // ---------------------------------------------------------------- the Grace Building
-const GX0 = -252.5, GX1 = -187.7, GS = -1575.2, GN = -1611.2, GH = 192, SWEEP = 11, CURVE = 70, TRAVERTINE: V3 = [1.12, 1.14, 1.14], SMOKED: V3 = [0.035, 0.03, 0.026];
+const GX0 = -252.5, GX1 = -187.7, GS = -1575.2, GN = -1611.2, GH = 192, SWEEP = 11, CURVE = 70, TRAVERTINE: V3 = [1.3, 1.31, 1.29], SMOKED: V3 = [0.028, 0.025, 0.022];
 /** how far the front stands out of the tower's plane at height y: a long sweep down to the sidewalk */
 const sweep = (y: number) => (y >= CURVE ? 0 : SWEEP * (1 - y / CURVE) ** 2.1);
 function grace(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
