@@ -22,7 +22,8 @@ export function conditionWord(c: number) { return c >= 0.9 ? 'Like new' : c >= 0
 const condClass = (c: number) => (c >= 0.75 ? 'good' : c >= 0.5 ? 'fair' : 'poor');
 const conditionBar = (c: number) => `<span class="car-cond ${condClass(c)}"><span class="car-bar"><i style="width:${Math.round(c * 100)}%"></i></span><em>${conditionWord(c)}</em></span>`;
 const miles = (m: number) => `${m.toLocaleString('en-US')} mi`;
-const SWATCH: Record<string, string> = { maroon: '#6e1f2a', 'harvest gold': '#c8902c', avocado: '#6f7a3a', 'sky blue': '#6fa3c8', 'primer gray': '#8a8a86', 'midnight green': '#1f3a30', 'candy apple red': '#b3221f', 'bright yellow': '#e6c52a' };
+const SWATCH: Record<string, string> = { maroon: '#6e1f2a', 'harvest gold': '#c8902c', avocado: '#6f7a3a', 'sky blue': '#6fa3c8', 'primer gray': '#8a8a86', 'midnight green': '#1f3a30', 'candy apple red': '#b3221f', 'bright yellow': '#e6c52a',
+  tan: '#a98d63', green: '#3d5a3c', cream: '#e2d6b4', brown: '#5b3a26', white: '#e6e4dc', 'powder blue': '#8fa8c8', black: '#1b1b1c', red: '#9c2420', blue: '#2f4a78', 'dark blue': '#22304e', navy: '#1f2a44', orange: '#c2632a', yellow: '#d9b53a', silver: '#a9adb0', gray: '#77787a', gold: '#b08a45', burgundy: '#5e1f2a' };
 const paint = (colour: string) => SWATCH[colour.toLowerCase().replace(/\bgrey\b/g, 'gray')] ?? '#777'; // vehicles' data may still say grey
 const swatch = (colour: string) => `<i class="car-sw" style="background:${paint(colour)}" title="${esc(colour)}"></i>`;
 // 1973–80 New York base (matches the vehicles plate texture): embossed blue serial on reflective orange, NEW YORK at the bottom
@@ -53,7 +54,7 @@ export class CarLot extends Modal {
     const c = this.lot!.cars.find((x) => x.id === carId)!;
     this.sel = carId; this.counter = null; this.accepted = false;
     this.offer = Math.max(25, Math.round((c.asking * 0.8) / 25) * 25);
-    this.said = `${c.name}. ${c.notes ?? 'She\'s a beauty.'} Asking ${money(c.asking, false)}, but let's talk.`;
+    this.said = `${c.name}. ${c.notes ?? 'She\'s a beauty.'} ${this.lot!.kind === 'showroom' ? `${money(c.asking, false)}, tax and plates extra.` : `Asking ${money(c.asking, false)}, but let's talk.`}`;
     this.render();
   }
 
@@ -76,7 +77,7 @@ export class CarLot extends Modal {
     // DESIGN_A: a sales scene. The hero is the car and the deal (his line, the big numbers); the lot is a list beside it.
     this.root.innerHTML = `<div class="u-head"><h2>${esc(lot.name)}</h2><span class="sub">${lot.kind === 'showroom' ? 'Showroom · new for \'74' : 'Used cars · cash talks'}</span><span class="car-cash">In your pocket <b>${money(inv.cash)}</b></span><span class="close"></span></div>
       <div class="car-body lot-a${car ? ' dealing' : ''}"><section class="car-side lot-stage"><div class="car-speech lot-say"><b>${esc(lot.salesman)}</b><p>${esc(this.said)}</p></div><div class="car-haggle"></div></section>
-        <aside class="lot-side"><h4 class="t74-group">On the lot · ${lot.cars.length}</h4><div class="car-grid"></div></aside></div><div class="u-foot">${this.footer()}</div>`;
+        <aside class="lot-side"><h4 class="t74-group">${lot.kind === 'showroom' ? 'On the floor' : 'On the lot'} · ${lot.cars.length}</h4><div class="car-grid"></div></aside></div><div class="u-foot">${this.footer()}</div>`;
     const close = document.createElement('button'); close.className = 'u-btn'; close.textContent = 'Leave'; this.root.querySelector('.close')!.appendChild(close);
     const grid = this.root.querySelector('.car-grid')!;
     if (!lot.cars.length) grid.innerHTML = '<p class="hint">Sold out. Come back tomorrow.</p>';
@@ -87,14 +88,14 @@ export class CarLot extends Modal {
     }
     const hag = this.root.querySelector('.car-haggle')!;
     if (car) {
-      const dead = this.locked.has(car.id);
+      const dead = this.locked.has(car.id), fixed = lot.kind === 'showroom'; // a showroom sells at the sticker
       const said = this.counter != null ? `<div class="lot-ctr"><span class="a-label">He'll take</span><b class="a-num">${money(this.counter, false)}</b></div>`
         : this.accepted ? '<div class="lot-ctr"><span class="a-label">He says</span><b class="a-num">Deal</b></div>'
           : dead ? '<div class="lot-ctr dead"><span class="a-label">He says</span><b class="a-num">No sale</b></div>' : '';
       hag.innerHTML = `<div class="lot-car">${carArt(carProfile(car.cls, paint(car.colour)), car.model, 'three-quarter')}</div>
         <div class="car-pick lot-id"><b class="a-voice">${esc(car.name)}</b><span>${car.year} · ${esc(car.colour)} · ${esc(car.trim)} · ${miles(car.mileage)}</span>${conditionBar(car.condition)}</div>
-        <div class="lot-deal"><div class="lot-ask"><span class="a-label">Asking</span><b class="a-num">${money(car.asking, false)}</b></div>${said}
-          <div class="car-offer"><button data-d="-100">−100</button><button data-d="-25">−25</button><div class="amt"><span>Your offer</span><b class="a-num">${money(this.offer, false)}</b></div><button data-d="25">+25</button><button data-d="100">+100</button></div></div>
+        <div class="lot-deal"><div class="lot-ask"><span class="a-label">${fixed ? 'Price' : 'Asking'}</span><b class="a-num">${money(car.asking, false)}</b></div>${said}
+          ${fixed ? '' : `<div class="car-offer"><button data-d="-100">−100</button><button data-d="-25">−25</button><div class="amt"><span>Your offer</span><b class="a-num">${money(this.offer, false)}</b></div><button data-d="25">+25</button><button data-d="100">+100</button></div>`}</div>
         <div class="car-acts"></div>`;
       const step = (d: number) => { this.offer = Math.min(car.asking, Math.max(25, this.offer + d)); this.counter = null; this.accepted = false; this.render(); this.nav.focus(lotIdx(items, 'offer')); };
       const offerBtns = [...hag.querySelectorAll<HTMLElement>('.car-offer button')];
@@ -104,7 +105,8 @@ export class CarLot extends Modal {
         const b = document.createElement('button'); b.className = `u-btn ${cls}`; b.textContent = label; if (disabled) b.setAttribute('aria-disabled', 'true');
         acts.appendChild(b); items.push({ el: b, activate: () => { if (!disabled) fn(); } });
       };
-      if (this.accepted) add(`Buy for ${money(this.offer, false)}`, 'primary', () => this.buy(this.offer));
+      if (fixed) add(`Buy for ${money(car.asking, false)}`, 'primary', () => this.buy(car.asking));
+      else if (this.accepted) add(`Buy for ${money(this.offer, false)}`, 'primary', () => this.buy(this.offer));
       else {
         add('Make offer', 'primary', () => {
           const r = this.host.act({ kind: 'haggle', lot: lot.id, car: car.id, offer: this.offer });
@@ -118,7 +120,7 @@ export class CarLot extends Modal {
         add(`Pay asking ${money(car.asking, false)}`, '', () => this.buy(car.asking));
       }
       add('Walk away', 'quiet', () => { this.sel = ''; this.counter = null; this.accepted = false; this.said = `${lot.salesman}: Hey, come back anytime. I'm here till nine.`; this.render(); });
-    } else hag.innerHTML = `<div class="lot-line" aria-hidden="true">${lot.cars.slice(0, 4).map((c) => carProfile(c.cls, paint(c.colour))).join('')}</div><p class="car-tip">Pick a car off the lot to talk price.</p>`;
+    } else hag.innerHTML = `<div class="lot-line" aria-hidden="true">${lot.cars.slice(0, 4).map((c) => carProfile(c.cls, paint(c.colour))).join('')}</div><p class="car-tip">${lot.kind === 'showroom' ? 'Pick a car to see its price.' : 'Pick a car off the lot to talk price.'}</p>`;
     items.push({ el: close, activate: () => this.hide() });
     this.setNav(items, keep);
     hydrateCarArt(this.root, this.host);
@@ -168,7 +170,7 @@ export class MyCarsTab implements Tab {
         <h3 class="a-voice">${esc(c.name)}</h3>
         <div class="mc-sub">${swatch(c.colour)}${c.year} · ${esc(c.colour)} · ${miles(c.mileage)}</div>
         ${c.booted ? '<div class="mc-boot"><b>Booted</b><span>A Denver boot on the front wheel. Pay every summons on this car to have it removed.</span></div>' : ''}
-        ${c.tickets.length ? `<h4 class="t74-group">Summonses · ${c.tickets.length}</h4><div class="mc-tickets">${c.tickets.map((t) => `<div class="mc-tk" data-id="${esc(t.id)}"><div class="stub"><span>Parking violation</span><b>${money(t.amount, false)}</b><p>${esc(t.reason)}</p><i>${esc(t.date)}</i></div></div>`).join('')}</div>` : ''}
+        ${c.tickets.length ? `<h4 class="t74-group">Summonses · ${c.tickets.length}</h4><div class="mc-tickets">${c.tickets.map((t) => `<div class="mc-tk" data-id="${esc(t.id)}"><div class="stub"><span>Parking violation</span><b>${money(t.amount, false)}</b><p>${esc(t.reason)}</p>${t.date ? `<i>${esc(t.date)}</i>` : ''}</div></div>`).join('')}</div>` : ''}
         <div class="mc-facts">
           <div class="mc-where"><span class="a-label">${WHERE[c.where.kind]}${c.towed ? ` · ${esc(c.towed.pound)}` : ''}</span><b>${esc(c.where.label)}</b></div>
           <div class="mc-cond"><span class="a-label">Condition</span>${conditionBar(c.condition)}</div>

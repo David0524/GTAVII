@@ -262,7 +262,7 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(220px, 2
 .u-carlot .lot-row b { font-size: 18px !important; } .u-carlot .lot-row .car-sub { font-size: 14px !important; }
 .u-carlot .lot-row .car-price { font-size: 20px !important; } .u-carlot .lot-row .lot-cw { font-size: 13px !important; }
 .u-carlot .lot-row { padding: 12px 14px !important; }
-.u-carlot .lot-car { width: min(100%, 820px) !important; max-width: none !important; }
+.u-carlot .lot-car { width: min(100%, 820px, max(46vh, 100vh - 330px)) !important; /* the price and the button stay on screen in a small window */ max-width: none !important; }
 .u-carlot .lot-car svg, .u-carlot .lot-car img { width: 100% !important; height: auto !important; }
 .u-carlot .lot-id b { font-size: 32px !important; } .u-carlot .lot-id span { font-size: 16px !important; }
 .u-carlot .lot-say p { font-size: 20px !important; }

@@ -26,6 +26,7 @@ export const SHOTS: Shot[] = [
   { name: 'wait', q: 'screen=wait' },
   { name: 'sleep', q: 'screen=sleep' },
   { name: 'carlot', q: 'screen=carlot&lot=sal' },
+  { name: 'showroom', q: 'screen=carlot&lot=halvorsen', act: async (p) => { await p.setViewportSize({ width: 960, height: 540 }); await p.click('.car-card >> nth=0'); await p.waitForTimeout(150); } },
   {
     name: 'carlot_haggle', q: 'screen=carlot&lot=sal',
     act: async (p) => {
