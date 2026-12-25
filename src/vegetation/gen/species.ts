@@ -47,17 +47,17 @@ export const SPECIES: Species[] = [
     kind: 0, key: 'plane', H: 21, crownBase: 0.34, crownWidth: 0.5, envelope: 'plane', trunkR: 0.5, pipe: 2.25,
     clumps: 26, clumpR: 3.2, attractors: 2600, influence: 3.6, kill: 1.05, step: 0.55, tropism: 0.05, tropismGrad: 0, droop: 0.1, leaders: 3, leaderSteps: 3,
     // 1.1 m sprays of ~43 leaves (15-24 cm); was 1.4 m cards of 7 leaves ~38 cm wide. Same crown coverage
-    card: 1.1, cardsPerNode: 4.2, leafR: 0.05, cardAspect: 1, barkU: 0.9, barkV: 0.6, leafTint: [0.09, 0.13, 0.04],
+    card: 1.1, cardsPerNode: 3.1, leafR: 0.05, cardAspect: 1, barkU: 0.9, barkV: 0.6, leafTint: [0.09, 0.13, 0.04],
   },
   {
     kind: 1, key: 'elm', H: 23, crownBase: 0.22, crownWidth: 0.62, envelope: 'vase', trunkR: 0.5, pipe: 2.2,
     clumps: 40, clumpR: 3.0, attractors: 3400, influence: 3.8, kill: 1.0, step: 0.6, tropism: 0.06, tropismGrad: 0, droop: 0.45, leaders: 4, leaderSteps: 9,
-    card: 1.25, cardsPerNode: 3.4, leafR: 0.06, cardAspect: 1, barkU: 1.2, barkV: 0.8, leafTint: [0.08, 0.12, 0.035],
+    card: 1.25, cardsPerNode: 2.6, leafR: 0.06, cardAspect: 1, barkU: 1.2, barkV: 0.8, leafTint: [0.08, 0.12, 0.035],
   },
   {
     kind: 2, key: 'locust', H: 11, crownBase: 0.32, crownWidth: 0.42, envelope: 'open', trunkR: 0.17, pipe: 2.3,
     clumps: 14, clumpR: 1.6, attractors: 1200, influence: 2.4, kill: 0.7, step: 0.36, tropism: 0.08, tropismGrad: 0, droop: 0.1, leaders: 2, leaderSteps: 3,
-    card: 0.85, cardsPerNode: 2.8, leafR: 0.022, cardAspect: 1, barkU: 1.4, barkV: 0.9, leafTint: [0.12, 0.16, 0.04],
+    card: 0.85, cardsPerNode: 2.3, leafR: 0.022, cardAspect: 1, barkU: 1.4, barkV: 0.9, leafTint: [0.12, 0.16, 0.04],
   },
   {
     kind: 3, key: 'pinoak', H: 13, crownBase: 0.22, crownWidth: 0.34, envelope: 'cone', trunkR: 0.2, pipe: 2.3,

@@ -44,7 +44,7 @@ export const barkWet = (): any => k().mul(smoothstep(-0.5, 0.3, mx_noise_float(v
  *  dry: the share a dry leaf's own waxy skin keeps (planes and elms are glossy above). Water's Fresnel (2% face on), and only where the mirrored ray goes up: seen from below, a leaf mirrors other leaves */
 export const leafShine = (n: any, dry = 0): any => {
   // (max: a face-on normal can come out a hair over 1 long, and a negative base is not a number: black specks in the crowns)
-  const v = normalize(positionView), up = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz, f = pow(float(1).sub(abs(dot(n, v))).max(0), 5).mul(0.5).add(0.02);
+  const v = normalize(positionView), up = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz, f = pow(float(1).sub(abs(dot(n, v))).max(0), 5).mul(0.16).add(0.02);
   const r = v.sub(n.mul(dot(n, v).mul(2)));
   return (vegUniforms.skyColor as any).mul(f.mul(smoothstep(0.1, 0.8, dot(r, up))).mul(dry ? k().max(dry) : k()).mul(0.32));
 };
