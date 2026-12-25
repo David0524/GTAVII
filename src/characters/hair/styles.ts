@@ -198,7 +198,7 @@ export const STYLES: Record<StyleId, () => Style> = {
   // long on a man, 1974: over the ears and the collar, parted near the middle
   collar: () => { const b = STYLES.parted(); return { ...b, sway: 24, part: { x: 0.14, back: -0.2 }, flow: fromPart({ x: 0.14, back: -0.2 }, 0.22), vol: (s) => b.vol!(s) * (1 + 0.25 * smooth(20, -50, s.up)), len: (s) => 1.05 + 0.35 * smooth(30, -40, s.up), layers: b.layers.filter((l) => l.jit !== 0.9).concat(partRoots({ x: 0.14, back: -0.2 }, 4600)).map((l) => (l.over ? { ...l, past: 34 } : l)) }; },
   // a rounded natural, picked out: small coils set at every height, so the mass is full and its outline round and soft
-  afro: () => { const b = coils({ line: HAIRLINES.natural, front: -5, h: 1 }), full = (s: Spot) => smooth(2, 30, s.inside); return { ...b,
+  afro: () => { const b = coils({ line: HAIRLINES.natural, front: -5, h: 1 }), full = (s: Spot) => smooth(2, 30, s.inside); return { ...b, capUp: 20,
     vol: (s) => (0.12 + 0.88 * full(s)) * (0.62 + 0.38 * smooth(-60, 40, s.up)), len: (s) => 0.7 + 0.3 * full(s),
     layers: [
       { n: 900, tiles: [8, 9, 10], len: [20, 30], w: [14, 20], h: [2, 5], segs: 2, jit: 1.4, stand: 0.75, base: [2, 14], depth: [0.05, 0.35], core: true, where: (s) => smooth(10, 20, s.inside) },

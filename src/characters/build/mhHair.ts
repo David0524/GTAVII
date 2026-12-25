@@ -10,7 +10,7 @@ import { fastTangentsSteps } from '../render/tangents';
 import { packVertexBuffers } from '../render/meshes';
 import { SLICE_MS, runToEnd, tag } from '../slice';
 import * as THREE from 'three/webgpu';
-import { mx_noise_float, texture, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, positionViewDirection, attribute, abs, sqrt, bitangentView } from 'three/tsl';
+import { mx_noise_float, texture, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, normalViewGeometry, positionViewDirection, attribute, abs, sqrt, bitangentView } from 'three/tsl';
 import { GroomMaterial } from '../hair/material';
 /** ?oldmh: the authored hair's board-132 material (fixed light, flat colour, hard silhouette) */
 const OLD_MH = typeof location !== 'undefined' && location.search.includes('oldmh');
@@ -76,6 +76,7 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
     // hair turned white in patches in rain and under street lamps once those lights were raised.)
     const id = mx_noise_float(vec3(uv().x.mul(520), uv().y.mul(6), 11)).mul(0.5).add(0.5) as any, coil = g.meta.id === 'afro01' ? 1 : 0.1;
     pm.strandNode = normalize((bitangentView as any).add((normalView as any).cross(bitangentView as any).mul(id.sub(0.5).mul(0.3 + coil))));
+    pm.normalNode = normalViewGeometry; // (both sides lit as the outside: hair/material.ts)
     pm.coilNode = uniform(coil); pm.shineNode = uniform(0.2); pm.widthNode = uniform(coil > 0.5 ? 0.42 : 0.19); pm.shiftNode = id.sub(0.5).mul(0.16);
     pm.depthNode2 = mix(float(0.4), float(0.72), dep); pm.fibreNode = rel.mul(0.12).add(0.3).add(id.sub(0.5).mul(0.35)).clamp(0.05, 0.8);
   }

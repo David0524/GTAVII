@@ -13,7 +13,7 @@
 import * as THREE from 'three/webgpu';
 import {
   attribute, texture, uv, uniform, float, vec2, vec3, vec4, mix, smoothstep, exp, sqrt, asin, cos, abs, max, pow, fwidth, log2, exp2, floor, fract, sin, dot, normalize, select,
-  normalView, normalViewGeometry, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float,
+  normalView, normalViewGeometry, normalWorldGeometry, positionWorld, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float,
 } from 'three/tsl';
 
 import { charUniforms } from '../render/materials';
@@ -52,12 +52,14 @@ class GroomLighting extends (THREE as any).PhysicalLightingModel {
   indirect(builder: any) {
     super.indirect(builder); const m = builder.material as GroomMaterial, { irradiance, reflectedLight } = builder.context;
     const nv: N = (normalView as N).dot(positionViewDirection).abs().clamp(0, 1), along = (m.strandNode as N).dot(positionViewDirection), sheen = float(1).sub(along.mul(along)).mul(float(1).sub(nv).mul(0.02).add(0.012)).mul((m.coilNode as N).mul(-0.45).add(1));
-    reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(sheen).mul(m.fibreNode).mul(m.depthNode2.mul(m.depthNode2)).mul(m.shineNode.mul(0.5).add(0.8)));
+    // (over pi, as the diffuse light is: without it this was three times too strong, and under an overcast sky, where it is nearly all
+    // there is, dark hair went milky with black chips where a lock lay deeper)
+    reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(sheen).div(Math.PI).mul(m.skyNode ?? (m.fibreNode as N).mul(0.5).add(0.35).mul((m.depthNode2 as N).mul(0.8).add(0.2))).mul(m.shineNode.mul(0.5).add(0.8)));
   }
 }
 /** also the light of the older card hair (build/mhHair.ts) */
 export class GroomMaterial extends THREE.MeshPhysicalNodeMaterial {
-  strandNode: N; coilNode: N; shineNode: N; depthNode2: N; widthNode: N; shiftNode: N; fibreNode: N;
+  strandNode: N; coilNode: N; shineNode: N; depthNode2: N; widthNode: N; shiftNode: N; fibreNode: N; /** how much of the sky's sheen shows */ skyNode: N = null;
   setupLightingModel(): any { return new (GroomLighting as any)(); }
 }
 
@@ -78,9 +80,10 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   // (sway: metres the head has travelled ahead of them; turn: the angle it has turned ahead of them, about `pivot`: an arc round the skull)
   const uS = uniform(new THREE.Vector3()).onObjectUpdate(({ object }: any) => of(object).sway) as N, uT = uniform(new THREE.Vector3()).onObjectUpdate(({ object }: any) => of(object).turn) as N, uP = uniform(new THREE.Vector3()).onObjectUpdate(({ object }: any) => of(object).pivot) as N;
   const flex = select(cap, float(0), along.mul(along).mul(dep.mul(0.75).add(0.25))) as N;
-  // rain (0..1, shared with skin and cloth): hair darkens, shines, parts into strands and sinks toward the head
+  // rain (0..1, shared with skin and cloth): hair darkens, shines a little, parts into strands and settles (half a millimetre: more took
+  // the strands under the scalp's tone, and wet hair broke into black patches from a metre off)
   const wet = charUniforms.wetness as N;
-  m.positionNode = (positionLocal as N).add(uS.add(uT.cross((positionLocal as N).sub(uP))).mul(flex)).sub((normalLocal as N).mul(select(cap, float(0), wet.mul(dep).mul(smoothstep(0, 0.5, along)).mul(0.002))));
+  m.positionNode = (positionLocal as N).add(uS.add(uT.cross((positionLocal as N).sub(uP))).mul(flex)).sub((normalLocal as N).mul(select(cap, float(0), wet.mul(dep).mul(smoothstep(0, 0.5, along)).mul(0.0005))));
   mapNode = texture(holder(), uv()); const t: N = mapNode, mip = max(float(0), log2(max(fwidth(uv().x), fwidth(uv().y)).mul(1024)));
   // strand against strand at the size the eye gets it: photographs keep a lighter hair beside a darker one down to the pixel (silver is
   // bright hairs over dark ones), where the atlas has averaged to a flat clump. Streaks along the card about two pixels wide,
@@ -112,17 +115,25 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   const pale: N = (mix(uC, uG, uL.x) as N).dot(vec3(0.3, 0.6, 0.1)).mul(2.6).clamp(0, 0.8), toneP = mix(tone, float(0.6), pale.mul(0.2)), underP = mix(under, float(0.95), pale.mul(0.72)), lock = fract(sin(rnd.mul(91.7)).mul(437.5)).sub(0.5).mul(mix(0.26, 0.04, pale.mul(1.25))).add(1), rooty = mix(pale.mul(0.45).add(0.62), float(1), smoothstep(0, 0.35, along));
   const deepen = mix(mix(uL.z.mul(0.25).add(0.42), float(1.08), dep), float(1.06), pale.mul(0.85));
   m.colorNode = body.mul(wet.mul(-0.45).add(1)).mul(select(cap, float(0.55).add(pale.mul(0.5)), toneP.add(0.45).mul(underP.mul(0.75).add(0.42)).mul(lock).mul(rooty).mul(deepen)) as N);
+  // both sides of a strip are lit as the outside of the hair: turned with the face, a strip seen from behind took the baked light from inside
+  // the head, and crowns broke into black chips under an overcast sky
+  m.normalNode = normalViewGeometry;
+  // its shadow is cast by the 3 m version, whose locks stand a little prouder here and there: the fine ones under them went black in chips.
+  // Shadow is looked up 18 mm further out, clear of the hair's own (the light model has its own depth for that)
+  (m as N).receivedShadowPositionNode = (positionWorld as N).add((normalWorldGeometry as N).mul(0.018));
   m.roughness = 0.75; m.metalness = 0; m.specularIntensity = 0.15;
   (m as any).aoNode = select(cap, pale.mul(0.45).add(0.5), mix(pale.mul(0.45).add(0.4), float(1), dep).mul(underP.mul(0.6).add(0.4)));
   // ---- the light's inputs
   const Tv = normalize(modelViewMatrix.mul(vec4(tangentLocal as N, 0)).xyz), side = normalize((normalView as N).cross(Tv));
-  m.coilNode = uL.z; m.shineNode = uL.y.add(wet.mul(1.1));
+  m.coilNode = uL.z; m.shineNode = select(cap, float(0), uL.y.add(wet.mul(uL.z.mul(-0.75).add(1)).mul(0.45)));
   // each strand's highlight sits a little off its neighbour's; coils point every way at once
   m.strandNode = normalize(Tv.add(side.mul(id.sub(0.5).mul(mix(0.22, 1.5, uL.z)))).add((normalView as N).mul(tone.sub(0.5).mul(mix(0.1, 0.9, uL.z)))));
   m.shiftNode = id.sub(0.5).mul(0.16);
   m.widthNode = mix(mix(float(0.19), float(0.125), uL.y), float(0.42), uL.z).add(g.mul(0.03)).mul(wet.mul(-0.4).add(1));
   m.depthNode2 = select(cap, pale.mul(0.7).add(0.05), dep.mul(0.75).add(along.mul(0.2)).add(under.mul(0.12)).clamp(0, 1));
-  m.fibreNode = select(cap, float(0.12), under.mul(1.1).add(tone.sub(0.5).mul(0.6)).clamp(0.05, 1.3)); void pow;
+  m.fibreNode = select(cap, float(0.12), under.mul(1.1).add(tone.sub(0.5).mul(0.6)).clamp(0.05, 1.3));
+  // (the scalp's tone takes the sky as the hair over it does: with none, every gap between locks was a black chip under an overcast sky)
+  m.skyNode = select(cap, float(0.5), (m.fibreNode as N).mul(0.5).add(0.35).mul((m.depthNode2 as N).mul(0.8).add(0.2))); void pow;
   return (mat = m);
 }
 /** Ultra draws without samples under a temporal AA: noise that changes each frame resolves there, coverage can't */
