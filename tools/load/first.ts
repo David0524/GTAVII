@@ -15,13 +15,15 @@ import { execFileSync } from 'node:child_process';
 import ffmpegPath from 'ffmpeg-static';
 import { read, write, type KTX2Container } from 'ktx-parse';
 
-/** px of the first file by folder; the first match wins. Faces and garments are seen close up in the opening: not split, but for the
- *  two largest maps, whose first files are still 1024 and 512 (characters, 12-24). */
-export const FIRST: [string, number][] = [
+/** px of the first file by folder; the first match wins. Faces and garments are seen close up in the opening: not split, but for his
+ *  largest maps, whose first files are still 1024 (characters, 12-24), and what passers-by wear (512 shows every pixel from 5 m on). */
+export const FIRST: [string | RegExp, number][] = [
   ['textures/exteriors/signs/', 512], // lettering
   ['textures/streets/cover_', 128], // 22 of them, and the opening looks down from a roof while the full ones come
   ['characters/rb/lead_teddy_ict_a_n', 1024], ['characters/rb/lead_teddy_ict_a_o', 1024], // his color map has its own rule (characters, 25 Dec)
-  ['textures/exteriors/', 256], ['textures/materials/', 256], ['textures/streets/', 256], ['vegetation/tex/', 256], ['vehicles/ktx2/', 256], ['characters/rbh/', 512], ['characters/rbg/mh_teddy_khaki_n', 1024], ['characters/rbg/mh_h_shirt_tie_n', 512],
+  ['textures/exteriors/', 256], ['textures/materials/', 256], ['textures/streets/', 256], ['vegetation/tex/', 256], ['vehicles/ktx2/', 256], ['characters/rbh/', 512], ['characters/rbg/mh_teddy_khaki_n', 1024],
+  // passers-by's clothes, ten sets of them near the opening: 7 MB of normal maps while the card was up (crowd step, dbb4769f0)
+  [/^characters\/rbg\/mh_(h_|women_|nick_navy|uniform_).*_n$/, 512], [/^characters\/rbg\/mh_(h_|women_|nick_navy|uniform_).*_c$/, 1024],
 ];
 
 /** Low shows these at 256 px, taken from the 512 file (main.ts setTextureCap): <base>.low.ktx2 is that file's own levels of 256 and
@@ -68,7 +70,7 @@ export function buildFirst(pub: string, rooms: string[] = []) {
       let m: { kind?: string; tiers?: number[] }; try { m = JSON.parse(fs.readFileSync(path.join(pub, rel), 'utf8')); } catch { continue; }
       if (!m?.kind || !m.tiers?.length) continue;
       const base = rel.replace(/\.json$/, ''), cap = MAX[base] ?? Infinity, tiers = m.tiers.filter((t) => t <= cap), rec: (typeof bases)[string] = { k: m.kind, t: tiers };
-      const px = FIRST.find(([p]) => base.startsWith(p))?.[1];
+      const px = FIRST.find(([p]) => (typeof p === 'string' ? base.startsWith(p) : p.test(base)))?.[1];
       // cut from the largest tier up to 2048 (what High and Ultra load): the two files share their levels exactly
       const top = Math.max(...tiers.filter((t) => t <= 2048));
       const src = path.join(pub, `${base}.${top}.ktx2`);

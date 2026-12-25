@@ -24,6 +24,7 @@ const START_M: [string, number][] = [
   ['materials/asphalt_road', 1], ['textures/exteriors/asphalt_patched/', 3.7], ['textures/exteriors/limestone_ashlar/', 3.9], ['textures/exteriors/brick_painted/', 5], ['textures/exteriors/stone_trim/', 5.6],
   ['textures/materials/cast_iron_painted/', 5.7], ['textures/exteriors/signs/winsigns', 5.8], ['textures/exteriors/signs/fascia', 6.5], ['textures/exteriors/iron_black/', 6.6], ['textures/exteriors/signs/upperletters', 9.8],
   ['textures/exteriors/signs/signs2', 12.5], ['textures/exteriors/signs/neon', 12.6], ['textures/exteriors/signs/', 14],
+  ['characters/rbg/', 14.5], // passers-by's clothes: before the player walks among them
   ['textures/interiors/', 15.2], ['vehicles/', 15.5], ['characters/', 16], ['textures/exteriors/terracotta_glazed_buff/', 17.2], ['materials/', 20], ['vegetation/', 25], ['textures/exteriors/brick_red_pressed/', 31.5],
 ];
 /** seen from above only: after everything else, but they do come (a rooftop chase, the camera over the roofs) */
