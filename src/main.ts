@@ -74,7 +74,7 @@ import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCastPeds } from './engine/CastPeds';
 import { RoomFood } from './food/RoomFood';
 import { FOOD_PLACES } from './food/places';
-import { SitMeal, MEAL, stoolBy, plateAt, mealShot, cookLine, type Seat as MealSeat } from './engine/sitMeal';
+import { SitMeal, MEAL, stoolBy, plateAt, mealShot, mealShotOut, cookLine, type Seat as MealSeat } from './engine/sitMeal';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, eyesOver, talkerOf, type StageBody } from './engine/CastStage';
@@ -2091,7 +2091,7 @@ async function main() {
     if (chair.at) player.teleport(chair.at.x, chair.at.y, chair.at.z, chair.at.yaw + Math.PI); // (a player's heading looks down -z, a seat's yaw down +z)
   };
   // sitting down to eat at a counter (engine/sitMeal; content/food.json `sit`): a free stool of a diner that is open, nothing else going on
-  type Stool = { seat: MealSeat; shop: string; room: string } | null; const meal = new SitMeal(); let stool = null as Stool, mealAt = null as Stool, mealPlate = { x: 0, y: 0, z: 0, yaw: 0 }, mealRoll = 0, mealSide = 1; const mealFrom = { eye: new THREE.Vector3(), at: new THREE.Vector3(), fov: 50 };
+  const OPEN_COUNTER = 'interior.perla_canton'; type Stool = { seat: MealSeat; shop: string; room: string; /** on the sidewalk, facing in */ out?: boolean } | null; const meal = new SitMeal(); let stool = null as Stool, mealAt = null as Stool, mealPlate = { x: 0, y: 0, z: 0, yaw: 0 }, mealRoll = 0, mealSide = 1; const mealFrom = { eye: new THREE.Vector3(), at: new THREE.Vector3(), fov: 50 };
   /** a point and a heading of the world in a room's own frame (food/RoomFood) */
   const inFrame = (room: string, x: number, y: number, z: number, yaw: number) => { const f = roomFrames.get(room); if (!f) return null; const dx = x - f.ox, dz = z - f.oz, sx = Math.sin(yaw), sz = Math.cos(yaw), u = sx * f.ux + sz * f.uz, n = sx * f.nx + sz * f.nz; return { x: dx * f.ux + dz * f.uz, y: y - f.oy, z: dx * f.nx + dz * f.nz, yaw: Math.atan2(-u, -n) }; };
   const freeStool = (room: string, mk: readonly unknown[]): Stool => {
@@ -2099,7 +2099,7 @@ async function main() {
     const c = nearestCounter(mk as never, player.pos, 9), keyed = c?.shop && gp.g.reg.shops.get(c.shop)?.kind === 'diner' ? c.shop : null; if (keyed && !gp.g.shops.isOpen(keyed)) return null; const shop = keyed ?? `counter:${room}`; // (most lunch counters have no till of their own in shops.json: a plate costs the same there)
     const by = (s: { x: number; y: number; z: number }) => (p: { x: number; y: number; z: number }) => Math.abs(p.y - s.y) < 1.4 && Math.hypot(p.x - s.x, p.z - s.z) < 0.45;
     const s = stoolBy([...own, ...set] as never as (MealSeat & { pose?: string })[], player.pos, (q) => { const n = by(q), pl = plateAt(q as MealSeat), f = inFrame(room, pl.x, q.y, pl.z, q.yaw); return !!sim && ([sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]).some((l) => l.some(n)) || castStage.bodies().some((b) => n(b.at)) || !!f && (FOOD_PLACES[room] ?? []).some((d) => Math.hypot(d.x - f.x, d.z - f.z) < 0.4); });
-    return s ? { seat: { x: s.x, y: s.y, z: s.z, yaw: s.yaw, seat: s.seat }, shop, room } : null;
+    return s ? { seat: { x: s.x, y: s.y, z: s.z, yaw: s.yaw, seat: s.seat }, shop, room, out: !interiors.inside(s.x, s.y + 0.5, s.z) } : null;
   };
   /** "You haven't touched your pie" (M11 o3): a whole slice before Tina at her window table. The standing plate there is the finished one of whoever sat opposite */
   let pieOut = false; const tinasPie = () => { const a = missions?.active, on = a?.def.id === 'mission.tax_day' && ['o2', 'o3'].includes(a.def.objectives[a.idx]?.id ?? ''); if (on === pieOut || !roomFood) return; pieOut = on;
@@ -2117,7 +2117,7 @@ async function main() {
   };
   const eatTick = (dt: number) => {
     if (!meal.at) return; const mv = Math.hypot(input.move.x, input.move.y) > 0.3 || input.pressed('jump') || input.pressed('use') || input.pressed('crouch');
-    const rush = !!driving?.driving || mode !== 'onfoot' || uiRef.ui?.state === 'cutscene' || !!missions?.active?.busy || !!gp?.g.inFight || !insideWhere;
+    const rush = !!driving?.driving || mode !== 'onfoot' || uiRef.ui?.state === 'cutscene' || !!missions?.active?.busy || !!gp?.g.inFight || (!insideWhere && !mealAt?.out);
     for (const e of meal.update(dt, mv, () => !!gp?.g.counterMeal(mealAt!.shop), rush)) {
       if (e.kind === 'plate') dishes(0); else if (e.kind === 'stage') dishes(e.n); else if (e.kind === 'bite') gp?.g.mealBite(e.share);
       else if (e.kind === 'line') { const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined, q = mealPlate; void A?.say?.(`${mealAt!.shop}.keeper`, e.text, [q.x + Math.sin(q.yaw), q.y + 0.6, q.z + Math.cos(q.yaw)], { subtitle: true })?.catch(() => undefined); }
@@ -2126,7 +2126,7 @@ async function main() {
     if (!meal.at) return;
     // (he sits quietly: 'eat' was made for a frank on the walk and folded him over his plate; movement is asked for a fork and a cup)
     if (orbit.sinceLooked < 4 && meal.t > MEAL.settle) { orbit.shot = null; return; } // he looks about: the camera is his
-    const s = mealShot(meal.at, (a, b, L) => aroundHim(a.x, a.y, a.z, b.x, b.y, b.z, L) ?? L, mealSide), k0 = Math.min(1, meal.t / MEAL.settle), k = k0 * k0 * (3 - 2 * k0), mix = (a: number, b: number) => a + (b - a) * k;
+    const s = (mealAt?.out ? mealShotOut : mealShot)(meal.at, (a, b, L) => aroundHim(a.x, a.y, a.z, b.x, b.y, b.z, L) ?? L, mealSide), k0 = Math.min(1, meal.t / MEAL.settle), k = k0 * k0 * (3 - 2 * k0), mix = (a: number, b: number) => a + (b - a) * k;
     orbit.shot = { eye: { x: mix(mealFrom.eye.x, s.eye.x), y: mix(mealFrom.eye.y, s.eye.y), z: mix(mealFrom.eye.z, s.eye.z) }, at: { x: mix(mealFrom.at.x, s.at.x), y: mix(mealFrom.at.y, s.at.y), z: mix(mealFrom.at.z, s.at.z) }, fov: mix(mealFrom.fov, s.fov) };
   };
   (debug as Record<string, unknown>).meal = (to?: number) => (to && meal.at ? (meal.t = to) : 0, { at: meal.at, t: meal.t, served: meal.served, stool, plate: mealPlate });
@@ -2489,7 +2489,8 @@ async function main() {
           // a shop's door on foot, out of a job's way (board 16): "Go in" opens its counter (shops.json, all 11)
           // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
           const mayShop = !gp?.g.inFight && (!missions || missions.maySpare());
-          stool = !meal.at && !talkOn && ins && !inCar && mayShop && (!elevPrompt || restSpot?.kind === 'wait') && (gp?.g.searchView().phase ?? 'none') === 'none' ? freeStool(ins.interiorId, mk) : null; if (stool) { elevPrompt = 'Sit down and eat'; restSpot = null; }
+          const eatIn = ins?.interiorId ?? (interiors?.slots(OPEN_COUNTER).some((q) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 6) ? OPEN_COUNTER : null); // (the counter that is open to the avenue: its stools stand outside)
+          stool = !meal.at && !talkOn && eatIn && !inCar && mayShop && (!elevPrompt || restSpot?.kind === 'wait') && (gp?.g.searchView().phase ?? 'none') === 'none' ? freeStool(eatIn, mk) : null; if (stool) { elevPrompt = 'Sit down and eat'; restSpot = null; }
           const ctr = !elevPrompt && !inCar && mayShop && ins ? nearestCounter(mk as never, player.pos) : null;
           shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && mayShop && gp?.g.contextAction()?.kind !== 'door' /* the door he stands at, not a counter up to 14 m off */ ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
           if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;

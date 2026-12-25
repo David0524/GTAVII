@@ -23,6 +23,13 @@ export function mealShot(s: Seat, free: (from: V, dir: V, len: number) => number
   return { eye: { x: head.x + to.x * k, y: head.y + to.y * k, z: head.z + to.z * k }, at: { x: s.x + f.x * 1.25, y: s.y + s.seat + 0.38, z: s.z + f.z * 1.25 }, fov: 48, open: k };
 }
 
+/** La Perla's stools stand on the sidewalk and face the counter (exteriors built the front so): the picture is taken from the kitchen's side, over the plate, at him and the
+ *  avenue going by behind him */
+export function mealShotOut(s: Seat, free: (from: V, dir: V, len: number) => number) {
+  const f = { x: Math.sin(s.yaw), z: Math.cos(s.yaw) }, r = { x: -f.z, z: f.x }, head = { x: s.x, y: s.y + s.seat + 0.62, z: s.z }, to = { x: f.x * 1.45 + r.x * 0.55, y: 0.12, z: f.z * 1.45 + r.z * 0.55 }, L = Math.hypot(to.x, to.y, to.z), k = Math.min(1, Math.max(0.5, (free(head, { x: to.x / L, y: to.y / L, z: to.z / L }, L + 0.15) - 0.15) / L));
+  return { eye: { x: head.x + to.x * k, y: head.y + to.y * k, z: head.z + to.z * k }, at: { x: s.x - f.x * 2.2 - r.x * 0.35, y: s.y + s.seat + 0.32, z: s.z - f.z * 2.2 - r.z * 0.35 }, fov: 50, open: k };
+}
+
 export class SitMeal {
   at: Seat | null = null; t = 0; served = false; private bites = 0; private rest = 0; private say: string | null = null; private stage = 0;
   /** `line`: what the cook says at this sitting, null for nothing. The key that sat him down, or the stick he walked up with, does not stand him up again */

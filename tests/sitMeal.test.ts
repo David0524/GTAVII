@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { MEAL, SitMeal, cookLine, mealShot, plateAt, stoolBy, type MealEvent } from '../src/engine/sitMeal';
+import { MEAL, SitMeal, cookLine, mealShot, mealShotOut, plateAt, stoolBy, type MealEvent } from '../src/engine/sitMeal';
 const seat = { x: 10, y: 0.2, z: 5, yaw: Math.PI / 2, seat: 0.72 };
 const run = (dt: number, secs: number, moving: (t: number) => boolean, paid = () => true) => { const m = new SitMeal(), ev: [number, MealEvent][] = []; m.sit(seat, 'No rush.'); for (let t = 0; t < secs && m.at; t += dt) for (const e of m.update(dt, moving(t), paid)) ev.push([m.t, e]); return { m, ev }; };
 for (const fps of [60, 20, 1]) test(`a whole meal at ${fps} fps: plate, one line, half, empty, all of its health once, and he sits on`, () => {
@@ -26,3 +26,4 @@ test('the cook says one thing or nothing; rain only before rain', () => {
   assert.ok(all({ clouds: false, rain: false }).every((l) => !l || !/rain/i.test(l))); assert.ok(all({ clouds: true, rain: true }).every((l) => !l || !/rain/i.test(l))); assert.ok(all({ clouds: true, rain: false }).some((l) => /rain/i.test(l ?? '')));
   const quiet = all({ clouds: false, rain: false }).filter((l) => !l).length; assert.ok(quiet > 80, `silent ${quiet} of 200`);
 });
+test('at the open counter on the avenue the lens stands on the kitchen side, over the plate, and looks out at him and the street', () => { const a = mealShotOut(seat, () => 9), pl = plateAt(seat); assert.ok(a.eye.x > pl.x + 0.5, 'beyond the plate'); assert.ok(a.at.x < seat.x - 1.5, 'out over his shoulder'); assert.ok(a.eye.y > a.at.y); });
