@@ -1,0 +1,40 @@
+{
+ "target": [
+  -329,
+  -909.4
+ ],
+ "d0": 28.924310627296332,
+ "ok": true,
+ "trace": [
+  {
+   "g": 1,
+   "x": -328,
+   "z": -881,
+   "d": 28,
+   "sp": 0.6,
+   "spW": 0,
+   "body": -3.14,
+   "aim": [
+    -328,
+    -896
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.05,
+    "stage": "dented",
+    "eng": 0.97,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "arrived": true,
+   "d": 7.8,
+   "stopGameS": 2.3
+  }
+ ],
+ "impacts": []
+}

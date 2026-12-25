@@ -28,3 +28,10 @@ export function shadeInHaze<M extends THREE.Material>(m: M): M {
   (m as any).setupFog = (_builder: any, out: any) => (lightLeft.node ? vec4((vec4(out) as any).rgb, (vec4(out) as any).a.mul(lightLeft.node)) : out);
   return m;
 }
+
+/** the same for light that multiplies what lies under it (headlight pools): in haze there is less of the road to light */
+export function glowInHaze<M extends THREE.Material>(m: M): M {
+  (m as any).fog = true;
+  (m as any).setupFog = (_builder: any, out: any) => (lightLeft.node ? vec4((vec4(out) as any).rgb.mul(lightLeft.node), (vec4(out) as any).a) : out);
+  return m;
+}

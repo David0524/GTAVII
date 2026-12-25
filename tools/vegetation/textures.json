@@ -113,5 +113,25 @@
   "src": "tools/vegetation/masters/leaf_privet_albedo.png",
   "out": "public/vegetation/tex/leaf_privet_albedo",
   "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_plane_normal.png",
+  "out": "public/vegetation/tex/leaf_plane_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_elm_normal.png",
+  "out": "public/vegetation/tex/leaf_elm_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_locust_normal.png",
+  "out": "public/vegetation/tex/leaf_locust_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_pinoak_normal.png",
+  "out": "public/vegetation/tex/leaf_pinoak_normal",
+  "kind": "normal"
  }
 ]

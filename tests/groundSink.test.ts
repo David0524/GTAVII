@@ -66,3 +66,18 @@ test('no ground above the floor of any enterable unit', () => {
   assert.ok(units >= 9000, `units checked: ${units}`);
   assert.deepEqual(bad.slice(0, 10), [], `${bad.length} units with ground above the floor`);
 });
+
+test("a published stair opens the ground: nothing left inside it, not even a shop's panel, and nothing lost outside", () => {
+  const file = JSON.parse(fs.readFileSync('public/data/interiors/below.json', 'utf8')) as { cutouts: { poly: [number, number][] }[] }, o = file.cutouts[0];
+  const cx = o.poly.reduce((a, p) => a + p[0], 0) / o.poly.length, cz = o.poly.reduce((a, p) => a + p[1], 0) / o.poly.length;
+  const data = readChunk(new Uint8Array(fs.readFileSync(`public/data/chunks/${Math.floor(cx / S)}_${Math.floor(cz / S)}.bin`)).buffer as ArrayBuffer), ox = (data.i + 0.5) * S, oz = (data.j + 0.5) * S, hf = (x: number, z: number) => heightAt(ox + x, oz + z);
+  const covered = (m: { position: ArrayLike<number>; index: ArrayLike<number> }, x: number, z: number) => { const P = m.position, I = m.index; for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], s = (u: number, v: number) => (P[v] - P[u]) * (z - P[u + 2]) - (P[v + 2] - P[u + 2]) * (x - P[u]); const d = [s(a, b), s(b, c), s(c, a)]; if (d.every((q) => q >= 0) || d.every((q) => q <= 0)) { if (Math.abs((P[b] - P[a]) * (P[c + 2] - P[a + 2]) - (P[b + 2] - P[a + 2]) * (P[c] - P[a])) > 1e-6) return true; } } return false; };
+  const shop = { ox: cx - 1, oz: cz - 1, ux: 1, uz: 0, nx: 0, nz: 1, w: 2, d: 2, y: 0 };
+  const plain = groundMesh(data, S, hf, [shop], ox, oz), cut = groundMesh(data, S, hf, [shop], ox, oz, file.cutouts);
+  assert.ok(covered(plain, cx - ox, cz - oz)); assert.ok(!covered(cut, cx - ox, cz - oz));
+  // a lobby's stair can be several holes side by side: a point just outside this one may lie in the next
+  const inside = (q: [number, number][], x: number, z: number) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if (q[i][1] > z !== q[j][1] > z && x < (q[j][0] - q[i][0]) * (z - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; };
+  let outside = 0;
+  for (const [px, pz] of o.poly) for (const k of [0.95, 1.12]) { const x = cx + (px - cx) * k, z = cz + (pz - cz) * k, open = file.cutouts.some((c) => inside(c.poly, x, z)); if (!open) outside++; assert.equal(covered(cut, x - ox, z - oz), !open, `${k}`); }
+  assert.ok(outside >= 2, 'some points are outside every hole');
+});

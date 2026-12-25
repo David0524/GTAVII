@@ -27,6 +27,9 @@ import { wetU } from './wetness';
 import { shimmer } from './Shimmer';
 import { SteamNode } from './Steam';
 
+/** HDR look: how strongly the eye opens into shade, day and night (?shadelift=<k> for A/B) */
+const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 0.7) : 0.7;
+
 export const postUniforms = {
   gradeAmount: uniform(1),
   shadowTint: uniform(new THREE.Color(1.1, 0.88, 0.9)),
@@ -39,7 +42,9 @@ export const postUniforms = {
   frame: uniform(0),
   /** the eye's own adjustment to shade (HDR look): how much more of the darkest light is let through, and the exposed scene
    *  luminance where that has halved. Open shade and sunlit street are seen at once, as they are by someone standing there */
-  shadeLift: uniform(0), shadeKnee: uniform(0.03),
+  shadeLift: uniform(SHADE_LIFT), shadeKnee: uniform(0.03),
+  /** 0 by day .. 1 at night, HDR look: in the dark the eye loses color, red first, in whatever no lamp lights (weather, 2026-12-24) */
+  rods: uniform(0),
   bloomStrength: uniform(0.38),
   midTint: uniform(new THREE.Color(1.12, 0.95, 0.86)), // rose-brown mids (target #794d44)
   halation: uniform(0.55),
@@ -66,9 +71,6 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
  *  contrast is halved */
 const DAY = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('daylook') : null;
 
-/** HDR look: how strongly the eye opens into shade by day (?shadelift=<k> for A/B) */
-const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 0.7) : 0.7;
-
 export class PostFX {
   readonly post: THREE.PostProcessing;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -80,6 +82,7 @@ export class PostFX {
   /** wet-street reflections (High, Ultra; null below): no pass and one compare while it is dry */
   readonly wet: WetReflectionNode | null = null;
   /** street steam: no pass and one compare unless a vent is near and in view */
+  private hot = true;
   readonly steam: SteamNode;
   /** what the graph was built with (auto-quality turns glow off and on) */
   readonly glow = { bloom: false, halation: false };
@@ -114,6 +117,7 @@ export class PostFX {
     }
     if (q.ssr) this.wet = new WetReflectionNode(this.scenePass.getTextureNode('output'), this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera);
     wetU.ssr.value = this.wet ? 1 : 0;
+    this.hot = q.name !== 'low'; // no boiling air on Low: not in its shader at all
     this.steam = new SteamNode(this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera, q.name === 'low' ? 0.25 : 0.5, q.name === 'low' ? 16 : q.name === 'medium' ? 12 : 16);
     this.build(q.bloom, q.halation);
   }
@@ -164,7 +168,7 @@ export class PostFX {
     if (this.ultra && this.ultraOn.traa) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
     // (the scene pass's alpha is the wet ground's mask, so nothing past this point may use it)
     let hdr: any = this.wet ? this.wet.resolve(color) : vec4(vec4(color).rgb, 1);
-    { const src = color.getTextureNode ? color.getTextureNode() : color; hdr = shimmer(hdr, src, this.scenePass.getTextureNode('depth'), this.camera as THREE.PerspectiveCamera); } // hot asphalt
+    if (this.hot) { const src = color.getTextureNode ? color.getTextureNode() : color; hdr = shimmer(hdr, src, this.scenePass.getTextureNode('depth'), this.camera as THREE.PerspectiveCamera); } // hot asphalt
     hdr = this.steam.over(hdr);
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
@@ -177,7 +181,7 @@ export class PostFX {
     // a few instructions in the pass that runs anyway: no texture, no pass
     if (this.punch) { const x: any = (luminance(hdr.rgb) as any).mul(P.exposure).mul(toneMappingExposure).div(P.shadeKnee); hdr = vec4(hdr.rgb.mul(float(1).add((P.shadeLift as any).div(x.mul(x).add(1)))), 1); }
     let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), 1)); // renderer tone mapping (ACES filmic) + sRGB
-    if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
+    if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); const L: any = (luminance(c) as any).toVar(), dim: any = (P.rods as any).div(L.mul(L).mul(30).add(1)); ldr = vec4(mix(vec3(L).mul(mix(vec3(1), vec3(0.88, 1, 1.2), dim)), c, dim.mul(-0.6).add(1).mul(this.punch.sat)).clamp(0, 1), ldr.a); }
 
     const grade = Fn(([c0]: any[]) => {
       let c: any = c0.rgb;
@@ -224,8 +228,7 @@ export class PostFX {
     if (this.bloomNode?.threshold) this.bloomNode.threshold.value = 1.2 - 0.85 * night;
     this.applyFilm();
     const P = postUniforms, k = Math.max(blueHour, night * 0.4);
-    P.shadeLift.value = SHADE_LIFT * (1 - night); // at night the lamps are the picture: weather and streets own those levels
-    P.coolDesat.value = 0.58 + 0.37 * k;
+    P.coolDesat.value = 0.58 + 0.37 * k; P.rods.value = Math.max(0, night - 0.35) / 0.65;
     (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);
   }
 
@@ -244,9 +247,10 @@ export class PostFX {
   }
   /** Cutscene film look. Multipliers scale the time-of-day defaults (1 = unchanged); exposureEV is eased over ~0.3 s.
    *  Not yet: DoF (dofFocusM, fStop, focalMm) and flare; weave and letterbox stay with UI (CSS). */
-  setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade }) {
+  setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade; /** the picture just cut: no easing, or every cut pumps */ cut?: boolean }) {
     const f = this.film;
     if (p.exposureEV !== undefined) f.ev = p.exposureEV;
+    if (p.cut) f.evShown = f.ev;
     if (p.bloom !== undefined) f.bloom = p.bloom;
     if (p.vignette !== undefined) f.vignette = p.vignette;
     if (p.halation !== undefined) f.halation = p.halation;

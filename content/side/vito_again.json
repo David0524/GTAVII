@@ -32,7 +32,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Vito has something to say",
-      "script": "dlg.side_vito_again"
+      "script": "dlg.side_vito_again",
+      "place": "W 23rd St & 8th Ave"
     }
   ],
   "fail": [],

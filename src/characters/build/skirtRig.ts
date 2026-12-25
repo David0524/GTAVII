@@ -26,9 +26,10 @@ export interface SkirtRig { skin: SkirtSkin; /** a long skirt (near ring): the d
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky'];
 /** [slot joint, the joint its own skin moves to] */
 const NEAR: [number, number][] = (['l', 'r'] as const).flatMap((s) => FINGERS.map((f) => [JI[`${f}_03_${s}`], JI[`${f}_02_${s}`]] as [number, number]));
-const CROWD: [number, number][] = [[JI.root, JI.pelvis], [JI.spine_01, JI.spine_02], [JI.ball_l, JI.foot_l], [JI.ball_r, JI.foot_r]];
+/** (exported for the baked crowd bodies, crowd/bakedPool.ts) */
+export const CROWD: [number, number][] = [[JI.root, JI.pelvis], [JI.spine_01, JI.spine_02], [JI.ball_l, JI.foot_l], [JI.ball_r, JI.foot_r]];
 /** four bones, where a stride pushes: the front and the back of each leg */
-const CROWD_DIRS = [28, 152, 208, 332].map((d) => (d * Math.PI) / 180);
+export const CROWD_DIRS = [28, 152, 208, 332].map((d) => (d * Math.PI) / 180);
 
 /** Reweights main's skirt cloth in place; null when there is none. joints: rest joints, as the mesh is built (lift included). */
 export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | 'crowd', /** a draped kit: how its thighs stood (GarmentAsset.meta.hang) */ hang?: SkirtSkin['hang'] | null): SkirtRig | null {

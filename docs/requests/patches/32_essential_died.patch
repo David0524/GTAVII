@@ -1,0 +1,625 @@
+From 8f546e03a16cf77a3cc24773a312e226fb6db6cd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:01:06 +0000
+Subject: [PATCH] Missions: story characters can be hurt, and their death fails
+ the mission; a gate for silent passes
+
+- Companions and givers were drawn but unknown to gameplay, so nothing could hit them and essential_died
+  (32 missions) could never happen. CastBodies binds them: health, hitbox, hit reactions, lying down.
+- Killed in the running mission: "<Name> died", then the usual checkpoint retry. A giver killed before the
+  job can't be talked to until the player has left and come back.
+- A combat objective's protect character is now present, and the enemy goes for her (the_march).
+- tests/missionGate.test.ts runs every objective through the runtime and lists what finishes without the
+  player, plus fail types nothing reads. mission_debt.json may only shrink: 118 left.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/CastBodies.ts               |  43 +++++++++
+ src/gameplay/index.ts                  |  24 +++++
+ src/gameplay/tests/cast_bodies.test.ts |  43 +++++++++
+ src/main.ts                            |  27 +++---
+ src/mission/MissionRuntime.ts          |  23 +++--
+ tests/essentialDied.test.ts            |  69 ++++++++++++++
+ tests/fixtures/mission_debt.json       | 120 +++++++++++++++++++++++++
+ tests/missionGate.test.ts              |  69 ++++++++++++++
+ 8 files changed, 402 insertions(+), 16 deletions(-)
+ create mode 100644 src/engine/CastBodies.ts
+ create mode 100644 src/gameplay/tests/cast_bodies.test.ts
+ create mode 100644 tests/essentialDied.test.ts
+ create mode 100644 tests/fixtures/mission_debt.json
+ create mode 100644 tests/missionGate.test.ts
+
+diff --git a/src/engine/CastBodies.ts b/src/engine/CastBodies.ts
+new file mode 100644
+index 00000000..c74471aa
+--- /dev/null
++++ b/src/engine/CastBodies.ts
+@@ -0,0 +1,43 @@
++/**
++ * Story characters standing or walking in the world (a mission's companion, a giver at his mark), tied to gameplay.
++ * Their bodies are the engine's, so without this gameplay does not know they are there: bullets and cars passed through
++ * them, and nobody could ever die for the `essential_died` fail type. Binding gives them health and a hitbox, plays
++ * their hit reactions and lays them down when killed.
++ */
++import * as THREE from 'three/webgpu';
++import { applyHit, type GameplayHit } from '../characters/gameplayHooks';
++
++export interface CastBody { object: THREE.Object3D; setDowned(mode: 'lie' | null): void }
++interface GameplayLike {
++  bindCast?(id: string, body: { pos(): [number, number, number]; yaw(): number }): () => void;
++  on(type: 'hit' | 'essentialKilled', cb: (e: never) => void): unknown;
++}
++export interface CastHandle { readonly down: boolean; release(): void }
++interface Entry { id: string; ch: CastBody; down: boolean; unbind: (() => void) | null }
++
++/** onDeath runs after the body is down, so whoever lets go of it then (the mission failing) knows he is dead */
++export function createCastBodies(gameplay: () => GameplayLike | null, onDeath: (id: string) => void, hit: (ch: CastBody, e: GameplayHit) => void = (ch, e) => applyHit(ch as never, e)) {
++  const live = new Set<Entry>(); let wired: GameplayLike | null = null;
++  const bind = (en: Entry) => {
++    const g = gameplay(); if (!g?.bindCast || en.unbind) return;
++    if (wired !== g) {
++      wired = g;
++      g.on('hit', ((e: GameplayHit & { target: string; killed?: boolean }) => { for (const x of live) if (x.id === e.target && !x.down && !e.killed) hit(x.ch, e); }) as never);
++      g.on('essentialKilled', ((e: { id: string }) => {
++        let any = false;
++        for (const x of live) if (x.id === e.id && !x.down) { x.down = any = true; x.ch.setDowned('lie'); }
++        if (any) onDeath(e.id);
++      }) as never);
++    }
++    const o = en.ch.object;
++    en.unbind = g.bindCast(en.id, { pos: () => [o.position.x, o.position.y, o.position.z], yaw: () => o.rotation.y + Math.PI }); // bodies face +Z, gameplay's yaw faces -Z
++  };
++  return {
++    add(id: string, ch: CastBody): CastHandle {
++      const en: Entry = { id, ch, down: false, unbind: null }; live.add(en); bind(en);
++      return { get down() { return en.down; }, release() { live.delete(en); en.unbind?.(); en.unbind = null; } };
++    },
++    /** each frame: bodies that landed before gameplay had loaded */
++    update() { for (const en of live) if (!en.unbind) bind(en); },
++  };
++}
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 121a2073..6badd954 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -1103,6 +1103,27 @@ export class Gameplay {
+     const id = `muscle${this.crimeSeq++}`;
+     return this.spawnCombatant({ id, faction: 'muscle', squad: 'player', pos: [p[0] + 1.5, p[1], p[2] + 1.5], weapon: 'weapon.pistol', melee: 'weapon.pipe', ammo: 40, hp: 120 }) ? id : null;
+   }
++  /** story characters in the world (the engine's companions and givers), by cast id */
++  private cast = new Map<string, { pos: () => V3; yaw: () => number }>();
++  /** Twice a passer-by's: he walks beside a player who draws fire, and one stray round must not end the job. */
++  static CAST_HP = 200;
++  /**
++   * A story character's body is in the world: he can be hurt by bullets, cars and fire, and his death is `essentialKilled`.
++   * The player's fists pass over him (melee team 'player'), and lock-on never picks him. In a combat objective that
++   * protects him, the enemy goes for him too. Returns the unbind; binding the same id again replaces the body.
++   */
++  bindCast(id: string, body: { pos: () => V3; yaw: () => number }): () => void {
++    if (this.actors.has(id) && !this.cast.has(id)) return () => {}; // already a fighter here under his own name
++    this.cast.set(id, body);
++    this.healthSys.register(id, { maxHp: Gameplay.CAST_HP });
++    this.actors.set(id, { id, kind: 'npc', team: 'civilian', pos: body.pos, yaw: body.yaw, stance: () => 'stand' });
++    this.melee.add(id, { pos: body.pos(), yaw: body.yaw(), weapon: this.reg.weapon('weapon.fists'), profile: { damage: 0, speed: 1, parryWindow: 0, dodgeIframes: 0, npc: true }, team: 'player' });
++    this.essential.add(id);
++    return () => {
++      if (this.cast.get(id) !== body) return;
++      this.cast.delete(id); this.essential.delete(id); this.actors.delete(id); this.healthSys.remove(id); this.melee.remove(id);
++    };
++  }
+   private pedPruneT = 1;
+   /**
+    * Forget sim peds the sim no longer has (streamed out, despawned). Without this every ped ever seen stayed an actor,
+@@ -2357,6 +2378,7 @@ export class Gameplay {
+     if (p) this.updatePlayer(dt, p);
+     // AI
+     this.cover.rebuild();
++    for (const [id, c] of this.cast) { const f = this.melee.fighters.get(id); if (f) { f.pos = c.pos(); f.yaw = c.yaw(); } }
+     this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + 0.5), reachable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + REACH_EYE_H) });
+     // sync police units that are fighting
+     for (const u of this.policeSys.units.values()) { const a = this.ai.agents.get(u.id); if (a && u.state === 'combat') { u.x = a.pos[0]; u.z = a.pos[2]; u.yaw = a.yaw; } }
+@@ -2925,6 +2947,8 @@ export class Gameplay {
+     const out: CombatTarget[] = [];
+     const p = this.player;
+     if (p && !this.healthSys.state(p.id)?.dead && !this.pc.surrendered) { const pp = p.position(); out.push({ id: p.id, pos: pp, vel: [0, 0], team: 'player', alive: true, inCover: !!this.pc.cover, stance: this.playerStance(), noise: this.footstepNoise(), light: this.light(pp[0], pp[2]) }); }
++    const ward = this.combatObj?.o.protect, w = ward ? this.cast.get(ward) : undefined;
++    if (w && !this.healthSys.state(ward!)?.dead) out.push({ id: ward!, pos: w.pos(), vel: [0, 0], team: 'player', alive: true, inCover: false, stance: 'stand' });
+     for (const a of this.ai.agents.values()) if (a.alive && a.faction !== 'muscle' && a.state !== 'surrender' && a.state !== 'flee') out.push({ id: a.id, pos: a.pos, vel: a.vel, team: 'enemy', alive: true, inCover: a.state === 'inCover', stance: a.stance });
+     return out;
+   }
+diff --git a/src/gameplay/tests/cast_bodies.test.ts b/src/gameplay/tests/cast_bodies.test.ts
+new file mode 100644
+index 00000000..005842e5
+--- /dev/null
++++ b/src/gameplay/tests/cast_bodies.test.ts
+@@ -0,0 +1,43 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { rig } from './harness';
++
++const MAYHEW = 'char.carl_mayhew', ODESSA = 'char.odessa_pruitt';
++type V3 = [number, number, number];
++const body = (at: V3) => ({ pos: () => at, yaw: () => 0 });
++const hurt = (g: ReturnType<typeof rig>['g'], id: string, amount: number) => (g as unknown as { applyDamage(id: string, d: object): unknown }).applyDamage(id, { amount, type: 'bullet', region: 'torso' });
++
++test('a story character in the world can be hit, and his death is essentialKilled, once', () => {
++  const r = rig(), dead: string[] = []; r.g.on('essentialKilled', (e) => dead.push(e.id));
++  assert.ok(!r.g.hitboxes().some((h) => h.id === MAYHEW));
++  r.g.bindCast(MAYHEW, body([3, 0, 0]));
++  assert.ok(r.g.hitboxes().some((h) => h.id === MAYHEW), 'bullets can find him');
++  hurt(r.g, MAYHEW, 60); assert.deepEqual(dead, [], 'one round is not the end of him');
++  for (let i = 0; i < 8; i++) hurt(r.g, MAYHEW, 60);
++  assert.deepEqual(dead, [MAYHEW]);
++});
++
++test('the player cannot lock on to him or hit him with fists', () => {
++  const r = rig(); r.g.bindCast(MAYHEW, body([0, 0, -1]));
++  assert.equal(r.g.aimTargets().find((t) => t.id === MAYHEW)?.hostile, false);
++  const hits: string[] = []; r.g.on('hit', (e) => hits.push(e.target));
++  for (let i = 0; i < 5; i++) { r.g.meleeAttack('light'); r.step(1); }
++  assert.ok(!hits.includes(MAYHEW), hits.join());
++});
++
++test('released: gone from every list; an old release never removes the body that replaced it', () => {
++  const r = rig(), first = r.g.bindCast(MAYHEW, body([3, 0, 0])), second = r.g.bindCast(MAYHEW, body([5, 0, 0]));
++  first(); assert.ok(r.g.hitboxes().some((h) => h.id === MAYHEW));
++  second(); assert.ok(!r.g.hitboxes().some((h) => h.id === MAYHEW));
++  assert.ok(!r.g.essential.has(MAYHEW) && !r.g.melee.fighters.has(MAYHEW) && !r.g.healthSys.state(MAYHEW));
++});
++
++test('the enemy goes for the one the player must protect, and only then', () => {
++  const r = rig(); r.g.bindCast(ODESSA, body([2, 0, 0]));
++  assert.ok(!r.g.combatTargets().some((t) => t.id === ODESSA));
++  r.g.beginCombatObjective({ id: 'o2b', mode: 'defend', protect: ODESSA, targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [0, 0, 0], 0);
++  assert.equal(r.g.combatTargets().find((t) => t.id === ODESSA)?.team, 'player');
++  for (let i = 0; i < 9; i++) hurt(r.g, ODESSA, 60);
++  assert.ok(!r.g.combatTargets().some((t) => t.id === ODESSA), 'not once she is dead');
++  assert.equal(r.g.combatObjectiveState()?.failed, 'protect_down');
++});
+diff --git a/src/main.ts b/src/main.ts
+index e7de4418..98e4fb14 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -36,13 +36,14 @@ import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGl
+ const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
+ const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
+ import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
+-import { castEntries } from './cinematics/content';
++import { castEntries, speakerName } from './cinematics/content';
+ import { loadTexture, setTextureCap } from './render/Textures';
+ import { ExteriorHeroes } from './world/ExteriorHeroes';
+ import { lightShaft } from './render/lightShaft';
+ import { materialLibrary } from './render/MaterialLibrary';
+ import { lightPropsByVolume } from './render/irradianceVolume';
+ import { createCombatantBodies } from './engine/CombatantBodies';
++import { createCastBodies, type CastHandle } from './engine/CastBodies';
+ import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
+ import { itemThumb } from './render/itemThumb';
+ import { doorWalk, findDoor } from './engine/DoorSteer';
+@@ -315,9 +316,11 @@ async function main() {
+   // player driving (engine/Driving.ts): created with the vehicle factory after the title
+   let driving: Driving | null = null;
+   /** mission companions walking with the player (MissionGlue companion) */
+-  const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number; slotH?: number }[] = [];
++  const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number; slotH?: number; cast: CastHandle }[] = [];
++  /** companions and givers, known to gameplay so they can be hurt (essential_died) */
++  const castBodies = createCastBodies(() => (gp?.g ?? null) as never, (id) => missions?.castDied(id, speakerName(id)));
+   /** released companions walking away; disposed once > 25 m off and out of frame (or after 30 s) */
+-  const leaving: { ch: ReturnType<CharacterFactory['spawn']>; t: number; dx?: number; dz?: number }[] = [];
++  const leaving: { ch: ReturnType<CharacterFactory['spawn']>; t: number; dx?: number; dz?: number; down?: boolean }[] = [];
+   const leaveV = new THREE.Vector3();
+   /** their cast ids, newest first (route call-outs are spoken by the passenger) */
+   const companionCast: string[] = [];
+@@ -1581,7 +1584,7 @@ async function main() {
+         if (!chars) return null;
+         // staged build (spawnAsync); placed AT the follow slot when it lands (1.6 m off the right shoulder, the loop's own
+         // formula), so they're in frame from their first frame
+-        const ac = new AbortController(); let c: { ch: Spawned; vx: number; vz: number } | null = null;
++        const ac = new AbortController(); let c: { ch: Spawned; vx: number; vz: number; cast: CastHandle } | null = null;
+         const rec: (typeof companionLog)[number] = { id: castId, asked: performance.now() }; companionLog.push(rec);
+         // a named character must never silently fail to appear: loud if the build hasn't landed in 15 s
+         const late = setTimeout(() => { if (!c && !ac.signal.aborted) console.error(`[characters] companion ${castId} not in the scene 15 s after it was asked for`); }, 15_000);
+@@ -1590,19 +1593,19 @@ async function main() {
+           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
+           rec.shown = performance.now();
+           const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
+-          c = { ch, vx: 0, vz: 0 }; companions.push(c);
++          c = { ch, vx: 0, vz: 0, cast: castBodies.add(castId, ch) }; companions.push(c);
+         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
+         // released (fail, abandon, finish): he walks off rather than popping out beside the lead (oversight: below the bar)
+-        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0 }); } };
++        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0, down: c.cast.down }); c.cast.release(); } };
+       },
+       spawnCast: (castId, x, y, z) => {
+         if (!chars) return null;
+-        const ac = new AbortController(); let ch: Spawned | null = null, tick = 0;
++        const ac = new AbortController(); let ch: Spawned | null = null, tick = 0, cast: CastHandle | null = null;
+         castBody(castId, 7, ac.signal).then((c) => {
+           if (ac.signal.aborted) { c.object.removeFromParent(); c.dispose(); return; }
+-          ch = c; c.object.position.set(x, y, z); tick = window.setInterval(() => c.update(0.1), 100);
++          ch = c; c.object.position.set(x, y, z); cast = castBodies.add(castId, c); tick = window.setInterval(() => c.update(0.1), 100);
+         }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] cast', e); });
+-        return () => { ac.abort(); clearInterval(tick); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
++        return () => { ac.abort(); clearInterval(tick); cast?.release(); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
+       },
+     });
+     loadReport.mark('missions');
+@@ -1901,7 +1904,9 @@ async function main() {
+       if (key !== keepClearKey) { keepClearKey = key; sim.setKeepClear(pts); }
+     }
+     if (randomEvents && playing && !frozen && (randomT += dt) >= 1) { const t = randomT; randomT = 0; guard.run('random events', () => randomEvents!.update(t)); }
++    castBodies.update();
+     for (const c of companions) guard.run('companions', () => {
++      if (c.cast.down) { c.ch.update(dt); return; } // killed: he lies where he fell
+       // 1.6 m off the player's right shoulder, matching the player's pace (engine/companionFollow.ts)
+       const o = c.ch.object.position, h = player.heading;
+       const f = { x: o.x, z: o.z, vx: c.vx, vz: c.vz, slotH: c.slotH };
+@@ -1914,8 +1919,8 @@ async function main() {
+     for (let i = leaving.length - 1; i >= 0; i--) guard.run('companions', () => {
+       const c = leaving[i], o = c.ch.object.position; c.t += dt;
+       if (c.dx === undefined) { const ax = o.x - player.pos.x, az = o.z - player.pos.z, l = Math.hypot(ax, az) || 1; c.dx = ax / l; c.dz = az / l; } // straight away from the lead
+-      const sp = 1.4; o.x += c.dx! * sp * dt; o.z += c.dz! * sp * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
+-      c.ch.setLocomotion({ velocity: [c.dx! * sp, 0, c.dz! * sp], grounded: true, heading: Math.atan2(c.dx!, c.dz!), mode: 'walk' }); c.ch.update(dt);
++      const sp = c.down ? 0 : 1.4; o.x += c.dx! * sp * dt; o.z += c.dz! * sp * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
++      if (!c.down) c.ch.setLocomotion({ velocity: [c.dx! * sp, 0, c.dz! * sp], grounded: true, heading: Math.atan2(c.dx!, c.dz!), mode: 'walk' }); c.ch.update(dt);
+       const far = Math.hypot(o.x - player.pos.x, o.z - player.pos.z) > 25;
+       const v = leaveV.set(o.x, o.y + 1, o.z).project(camera), inView = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+       if ((far && !inView) || c.t > 30) { c.ch.object.removeFromParent(); c.ch.dispose(); leaving.splice(i, 1); }
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 77e990a5..23a19d53 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -158,17 +158,21 @@ const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return (h %
+ const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b = hm(w[1]); return a <= b ? min >= a && min < b : min >= a || min < b; };
+ /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
+ const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && !!o.calm) || (o.type === 'escort' && !!o.target?.startsWith('npc.'));
++/** the `fail` types content declares that something acts on. player_down and busted: main.ts (wasted, arrested);
++ *  vehicle_destroyed: lostCar. essential_died: castDied. tests/missionGate.test.ts holds content to this list. */
++export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died']);
+ const PLACEHOLDER = new Set(['combat', 'photo']); // combat is live when the host has combatBegin (gameplay d005b28a)
+ 
+ export class MissionRuntime {
+   active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean } | null = null;
+-  private givers = new Map<string, { remove: () => void; x: number; z: number }>();
++  private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean }>();
+   private interiorsById: Map<string, { address: string; kind?: string }>;
+   checkT = 0;
+   private releaseCompanion: (() => void) | null = null;
+   /** a talk start's giver, kept from begin() until the first non-dialogue objective (or the mission ends) */
+   private heldGiver: (() => void) | null = null;
+-  private releaseHeldGiver() { const r = this.heldGiver; this.heldGiver = null; r?.(); }
++  private releaseHeldGiver() { const r = this.heldGiver; this.heldGiver = null; this.heldWho = null; r?.(); }
++  private heldWho: string | null = null;
+   /** cast id of the companion now walking with the player (kept across objectives when the same) */
+   private companionWho: string | null = null;
+ 
+@@ -296,7 +300,7 @@ export class MissionRuntime {
+   /** Givers to show and talk to (gameplay.bindTalk). */
+   nearestTalkable(x: number, z: number, r: number) {
+     let best: { id: string; name: string; x: number; z: number } | null = null, bd = r;
+-    for (const [id, g] of this.givers) { const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; best = { id, name: this.missions.get(id)?.title ?? id, x: g.x, z: g.z }; } }
++    for (const [id, g] of this.givers) { if (g.down) continue; const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; best = { id, name: this.missions.get(id)?.title ?? id, x: g.x, z: g.z }; } }
+     return best;
+   }
+   talk(missionId: string) { const m = this.missions.get(missionId); if (m && !this.active && this.status(m.id) === 'available') this.begin(m); }
+@@ -340,7 +344,7 @@ export class MissionRuntime {
+       if (this.triggered.has(m.id)) continue;
+       const held = this.carryOn.blocks(m.id, p.x, p.z, this.absMinute()); // asked every scan: it notices the walk away
+       if (m.start.type === 'talk') {
+-        if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z });
++        if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z, who: m.start.who });
+         else if (d > 220 && giver) { giver.remove(); this.givers.delete(m.id); }
+       } else if (m.start.type === 'auto' && d < 40) { if (!held && !(m.kind === 'side' && this.mainTalkNear(at, 40))) { this.begin(m); return; } }
+       else if (m.start.type === 'enter_interior' && this.inAnyInterior([m.start.marker, m.start.at], p)) { if (!held) { this.begin(m); return; } }
+@@ -357,7 +361,7 @@ export class MissionRuntime {
+     if (fromObjective === 0 && !this.retrying) this.host.checkpoint?.();
+     // gameplay dr4: a talk start's giver stays in the world through the opening dialogue objectives (M3: "Talk to Delroy"
+     // played to an empty kerb); enter() lets them go at the first objective that isn't a dialogue
+-    const g = this.givers.get(m.id); if (g) { this.givers.delete(m.id); this.releaseHeldGiver(); this.heldGiver = g.remove; }
++    const g = this.givers.get(m.id); if (g) { this.givers.delete(m.id); this.releaseHeldGiver(); this.heldGiver = g.remove; this.heldWho = g.who; }
+     this.host.state().missions[m.id] = 'active';
+     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0 };
+     this.host.missionBegin?.(m.id);
+@@ -405,6 +409,7 @@ export class MissionRuntime {
+    */
+   private companionFor(m: MissionDef, idx: number): string | null {
+     const o = m.objectives[idx];
++    if (o?.type === 'combat' && o.protect?.startsWith('char.')) return o.protect; // the one to protect has to be there
+     const who = o && (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : undefined;
+     if (who) return who.startsWith('char.') ? who : null;
+     const giver = m.start.type === 'auto' && m.start.who?.startsWith('char.') ? m.start.who : null;
+@@ -563,6 +568,14 @@ export class MissionRuntime {
+     }
+   }
+ 
++  /**
++   * A story character was killed (gameplay essentialKilled). One who is in the running mission's scene fails it. A giver
++   * killed at his mark before the job starts can't be talked to; he is back once the player has left and come again.
++   */
++  castDied(id: string, name: string) {
++    for (const g of this.givers.values()) if (g.who === id) g.down = true;
++    if (this.active && (id === this.companionWho || id === this.heldWho)) this.fail(`${name} died`);
++  }
+   /** gameplay events: 'wasted' | 'arrested' */
+   fail(reason: string) {
+     const a = this.active; if (!a) return;
+diff --git a/tests/essentialDied.test.ts b/tests/essentialDied.test.ts
+new file mode 100644
+index 00000000..c83f597d
+--- /dev/null
++++ b/tests/essentialDied.test.ts
+@@ -0,0 +1,69 @@
++/** essential_died end to end without a browser: the real gameplay, the real mission runtime and the body between them. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import * as THREE from 'three/webgpu';
++import { Places, type PlaceRec } from '../src/mission/places';
++import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
++import { createCastBodies, type CastHandle } from '../src/engine/CastBodies';
++import { rig } from '../src/gameplay/tests/harness';
++
++const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
++const placeRecs = new Map((read('content/places.json').places as PlaceRec[]).map((p) => [p.id, p]));
++const places = new Places(read('public/data/streets.json'), placeRecs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
++
++function world(file: string, act = 1) {
++  const m = read(`content/missions/${file}.json`) as MissionDef, r = rig();
++  const p = { x: 1e4, z: 1e4, lead: m.playAs ?? 'char.teddy_arce', inCar: false, interior: null as string | null };
++  const st: NarrativeState = { act, flags: {}, missions: {}, relationships: {} }, ends: (string | undefined)[] = [];
++  const bodies = new Map<string, { downed: string | null; cast: CastHandle }>(), releasedDead: boolean[] = [];
++  let rt!: MissionRuntime;
++  const cast = createCastBodies(() => r.g as never, (id) => rt.castDied(id, 'Name'), () => {});
++  const spawn = (id: string) => {
++    const b = { downed: null as string | null, cast: null as unknown as CastHandle };
++    b.cast = cast.add(id, { object: new THREE.Object3D(), setDowned: (k) => { b.downed = k; } }); bodies.set(id, b);
++    return () => { releasedDead.push(b.cast.down); b.cast.release(); };
++  };
++  const host: MissionHost = {
++    player: () => p, clock: () => ({ minutes: 720, date: '1974-06-24' }), state: () => st, loadDialogue: () => new Promise(() => {}), say: async () => {}, choose: async () => '0',
++    objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e) => ends.push(e.reason), addMoney: () => {}, companion: spawn, placeGiver: spawn,
++  };
++  rt = new MissionRuntime(host, places, new Map([[m.id, m]]), read('content/interiors.json').interiors, placeRecs);
++  const kill = (id: string) => { for (let i = 0; i < 9; i++) (r.g as unknown as { applyDamage(id: string, d: object): unknown }).applyDamage(id, { amount: 60, type: 'bullet', region: 'torso' }); };
++  return { m, rt, p, st, ends, bodies, releasedDead, kill, g: r.g };
++}
++
++test('M1: Mayhew killed on the walk fails the mission; he is already lying down when it lets go of him; retry brings him back', () => {
++  const w = world('dusk_on_broadway'), id = 'char.carl_mayhew';
++  w.rt.begin(w.m, w.m.objectives.findIndex((o) => o.id === 'o2'));
++  assert.ok(w.bodies.has(id)); w.kill(id);
++  assert.deepEqual(w.ends, ['Name died']); assert.equal(w.rt.active, null);
++  assert.equal(w.bodies.get(id)!.downed, 'lie'); assert.deepEqual(w.releasedDead, [true], 'the engine is told he is dead, so he does not walk off');
++  assert.ok(w.rt.retry()); assert.equal(w.bodies.get(id)!.downed, null);
++  assert.ok(w.g.hitboxes().some((h) => h.id === id), 'the new one can be hurt too');
++  assert.equal(w.ends.length, 1);
++});
++
++test('the march: Mrs. Pruitt is there for the fight to protect her', () => {
++  const w = world('the_march'), i = w.m.objectives.findIndex((o) => o.type === 'combat' && o.protect);
++  w.rt.begin(w.m, i); assert.ok(w.bodies.has('char.odessa_pruitt'));
++  w.kill('char.odessa_pruitt'); assert.deepEqual(w.ends, ['Name died']);
++});
++
++test('a giver shot before the job cannot be talked to; he is back after the player leaves and returns', () => {
++  const w = world('hack'), id = 'char.delroy_tate', at = places.resolve('loc.penn_hack_stand')!;
++  Object.assign(w.m, { requires: {} }); w.p.x = at.x; w.p.z = at.z;
++  w.rt.checkT = 0; w.rt.update(1); assert.ok(w.rt.nearestTalkable(at.x, at.z, 5));
++  w.kill(id); assert.equal(w.rt.nearestTalkable(at.x, at.z, 5), null); assert.deepEqual(w.ends, [], 'no mission was running');
++  w.rt.checkT = 0; w.rt.update(1); assert.equal(w.rt.nearestTalkable(at.x, at.z, 5), null, 'not replaced in front of the player');
++  w.p.x += 300; w.rt.checkT = 0; w.rt.update(1); w.p.x -= 300; w.rt.checkT = 0; w.rt.update(1);
++  assert.ok(w.rt.nearestTalkable(at.x, at.z, 5));
++});
++
++test('a giver shot in his own opening scene fails the mission; someone who has left it does not', () => {
++  const w = world('hack'), id = 'char.delroy_tate', at = places.resolve('loc.penn_hack_stand')!;
++  Object.assign(w.m, { requires: {} }); w.p.x = at.x; w.p.z = at.z; w.rt.checkT = 0; w.rt.update(1);
++  w.rt.talk(w.m.id); assert.ok(w.rt.active);
++  w.rt.castDied('char.someone_else', 'X'); assert.ok(w.rt.active);
++  w.kill(id); assert.deepEqual(w.ends, ['Name died']);
++});
+diff --git a/tests/fixtures/mission_debt.json b/tests/fixtures/mission_debt.json
+new file mode 100644
+index 00000000..089fa6fb
+--- /dev/null
++++ b/tests/fixtures/mission_debt.json
+@@ -0,0 +1,120 @@
++[
++ "mission.back_stairs o2 photo: finishes by itself",
++ "mission.back_stairs o3b combat: finishes when its spawn is refused",
++ "mission.back_stairs o4 evade: finishes by itself",
++ "mission.brownout fail target_lost: nothing reads it",
++ "mission.brownout o6b combat: finishes when its spawn is refused",
++ "mission.brownout o7 follow: finishes on reaching the marker",
++ "mission.carbon_copy fail spotted: nothing reads it",
++ "mission.carbon_copy o9 combat: finishes when its spawn is refused",
++ "mission.cold_room o4b combat: finishes when its spawn is refused",
++ "mission.cold_storage fail target_lost: nothing reads it",
++ "mission.cold_storage o6 combat: finishes when its spawn is refused",
++ "mission.cold_storage o8 photo: finishes by itself",
++ "mission.contact_prints fail spotted: nothing reads it",
++ "mission.contact_prints o3 photo: finishes by itself",
++ "mission.contact_prints o6 photo: finishes by itself",
++ "mission.contact_prints o6b combat: finishes when its spawn is refused",
++ "mission.contact_sheet fail spotted: nothing reads it",
++ "mission.contact_sheet fail target_lost: nothing reads it",
++ "mission.contact_sheet o3 follow: finishes by itself",
++ "mission.contact_sheet o4 photo: finishes by itself",
++ "mission.contact_sheet o6 follow: finishes by itself",
++ "mission.contact_sheet o7 photo: finishes by itself",
++ "mission.contact_sheet o8 evade: finishes by itself",
++ "mission.dusk_on_broadway o7 combat: finishes when its spawn is refused",
++ "mission.dusk_on_broadway o7b chase: finishes when its spawn is refused",
++ "mission.exposure o7b combat: finishes when its spawn is refused",
++ "mission.exposure o8 photo: finishes by itself",
++ "mission.fire_watch fail target_lost: nothing reads it",
++ "mission.fire_watch o5 photo: finishes by itself",
++ "mission.fire_watch o8 follow: finishes by itself",
++ "mission.fire_watch o8b combat: finishes when its spawn is refused",
++ "mission.fire_watch o8c chase: finishes by itself",
++ "mission.five_am o2c chase: finishes by itself",
++ "mission.five_am o2d combat: finishes when its spawn is refused",
++ "mission.flip o5b combat: finishes when its spawn is refused",
++ "mission.hack fail target_lost: nothing reads it",
++ "mission.hack o4 chase: finishes on reaching the marker",
++ "mission.hack o6b chase: finishes by itself",
++ "mission.independence_day fail spotted: nothing reads it",
++ "mission.independence_day fail target_lost: nothing reads it",
++ "mission.independence_day o6 follow: finishes by itself",
++ "mission.independence_day o8b combat: finishes when its spawn is refused",
++ "mission.independence_day o9 evade: finishes by itself",
++ "mission.labor_day o4 combat: finishes when its spawn is refused",
++ "mission.lease o2b combat: finishes when its spawn is refused",
++ "mission.lunch_counter fail target_lost: nothing reads it",
++ "mission.lunch_counter o4 photo: finishes by itself",
++ "mission.lunch_counter o5 follow: finishes by itself",
++ "mission.lunch_counter o5b combat: finishes when its spawn is refused",
++ "mission.margin_call fail caught: nothing reads it",
++ "mission.margin_call o4b chase: finishes by itself",
++ "mission.night_desk o4b combat: finishes when its spawn is refused",
++ "mission.partners_meeting fail caught: nothing reads it",
++ "mission.partners_meeting o5b chase: finishes by itself",
++ "mission.shoebox o6 evade: finishes by itself",
++ "mission.shoebox o7 combat: finishes when its spawn is refused",
++ "mission.side_bench_mirror o2 photo: finishes by itself",
++ "mission.side_brownout_relief o3 deliver: finishes by itself",
++ "mission.side_brownout_relief o4 combat: finishes when its spawn is refused",
++ "mission.side_bryant_brawl o2 combat: finishes when its spawn is refused",
++ "mission.side_buyers_banquet o5 combat: finishes when its spawn is refused",
++ "mission.side_cart_racket o3 follow: finishes by itself",
++ "mission.side_cart_racket o4 combat: finishes when its spawn is refused",
++ "mission.side_coop_thief o2 chase: finishes by itself",
++ "mission.side_corner_pocket o3 wait: finishes by itself",
++ "mission.side_doorman o2 wait: finishes by itself",
++ "mission.side_ev_bike_snatch o1 chase: finishes by itself",
++ "mission.side_ev_cart_fire o3 wait: finishes by itself",
++ "mission.side_ev_light_fingers o1 photo: finishes by itself",
++ "mission.side_ev_light_fingers o2 follow: finishes by itself",
++ "mission.side_ev_light_fingers o3 chase: finishes by itself",
++ "mission.side_ev_mugging o2 combat: finishes when its spawn is refused",
++ "mission.side_ev_no_radio o2 chase: finishes by itself",
++ "mission.side_fight_door o4 combat: finishes when its spawn is refused",
++ "mission.side_fire_escape_gardens o3 photo: finishes by itself",
++ "mission.side_fire_escape_gardens o4 photo: finishes by itself",
++ "mission.side_four_pianos o4 wait: finishes by itself",
++ "mission.side_garden_runaway o5 wait: finishes when its spawn is refused",
++ "mission.side_garden_runaway o6 escort: finishes when its spawn is refused",
++ "mission.side_ghost_sign o2 wait: finishes by itself",
++ "mission.side_hat_wind o2 follow: finishes by itself",
++ "mission.side_high_line o3 photo: finishes by itself",
++ "mission.side_hydrant_war o3 wait: finishes by itself",
++ "mission.side_locksmith o3 wait: finishes by itself",
++ "mission.side_lost_tourists o3 follow: finishes by itself",
++ "mission.side_monte o2 wait: finishes by itself",
++ "mission.side_numbers_runner o4 evade: finishes by itself",
++ "mission.side_otb_tips o4 wait: finishes by itself",
++ "mission.side_overdue o2 chase: finishes by itself",
++ "mission.side_passage_shops o3 combat: finishes when its spawn is refused",
++ "mission.side_photo_night_desk o3 photo: finishes by itself",
++ "mission.side_pigeon_bands o3 photo: finishes by itself",
++ "mission.side_pigeon_bands o4 photo: finishes by itself",
++ "mission.side_pigeon_commodore o3 follow: finishes by itself",
++ "mission.side_pigeon_commodore o4 photo: finishes by itself",
++ "mission.side_platform_dip o2 chase: finishes by itself",
++ "mission.side_practice_chair o3 rhythm: finishes by itself",
++ "mission.side_purse_snatch o2 chase: finishes by itself",
++ "mission.side_ring_grate o3 wait: finishes by itself",
++ "mission.side_rizo_147 o3 wait: finishes by itself",
++ "mission.side_rizo_147 o4 photo: finishes by itself",
++ "mission.side_runaway_rack o2 follow: finishes by itself",
++ "mission.side_skip_board o5 combat: finishes when its spawn is refused",
++ "mission.side_strobe_kit o3 wait: finishes by itself",
++ "mission.side_stuck_elevator o4 wait: finishes by itself",
++ "mission.side_tar_beach o3 chase: finishes by itself",
++ "mission.side_three_am_phone o2 wait: finishes by itself",
++ "mission.side_three_am_phone o5 photo: finishes by itself",
++ "mission.side_weather_prophet o4 wait: finishes by itself",
++ "mission.surcharge fail target_lost: nothing reads it",
++ "mission.surcharge o2 follow: finishes by itself",
++ "mission.surcharge o5b combat: finishes when its spawn is refused",
++ "mission.tax_day o4 evade: finishes by itself",
++ "mission.the_car fail timer: nothing reads it",
++ "mission.the_club o5b combat: finishes when its spawn is refused",
++ "mission.the_lease o2b combat: finishes when its spawn is refused",
++ "mission.the_ledger o2b combat: finishes when its spawn is refused",
++ "mission.the_march o2b combat: finishes when its spawn is refused"
++]
+diff --git a/tests/missionGate.test.ts b/tests/missionGate.test.ts
+new file mode 100644
+index 00000000..d7e2c62b
+--- /dev/null
++++ b/tests/missionGate.test.ts
+@@ -0,0 +1,69 @@
++/**
++ * The mission gate: no objective may finish without the player doing it, and no declared fail type may go unread.
++ * It drives the real MissionRuntime over every objective in content/missions and content/side, three ways:
++ *  - idle:    the player is nowhere near and does nothing for two minutes. Finishing is a silent pass.
++ *  - refused: as idle, but the host cannot spawn the squad, quarry or horse. Finishing is a silent pass too.
++ *  - arrived: the player stands on the marker. A photo, tail, chase or escape that finishes on that alone is not playable.
++ * tests/fixtures/mission_debt.json lists what still fails. It must match exactly: a new silent pass fails the test, and
++ * so does a fixed one left on the list, so the list can only be brought down to zero. EXEMPT is for cases that are
++ * right as they are, each with its reason.
++ * To rewrite the list after a fix: MISSION_DEBT=write node --import tsx --test tests/missionGate.test.ts
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { Places, type PlaceRec } from '../src/mission/places';
++import { FAILS_READ, MissionRuntime, normalizeSide, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
++
++const DEBT = 'tests/fixtures/mission_debt.json';
++const EXEMPT: Record<string, string> = {};
++/** types whose whole point is something other than reaching the marker */
++const NOT_BY_ARRIVING = new Set(['photo', 'follow', 'chase', 'evade']);
++
++const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
++const placeRecs = new Map((read('content/places.json').places as PlaceRec[]).map((p) => [p.id, p]));
++const places = new Places(read('public/data/streets.json'), placeRecs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
++const interiors = read('content/interiors.json').interiors as { id: string; address: string; kind?: string }[];
++type Def = MissionDef & { fail?: { type: string }[] };
++const defs = ['content/missions', 'content/side'].flatMap((dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
++  .map((f) => read(`${dir}/${f}`) as Def).filter((m) => m.id && Array.isArray(m.objectives) && m.objectives.length));
++
++/** does objective i finish within two minutes? */
++function finishes(def: Def, i: number, how: 'idle' | 'refused' | 'arrived'): boolean {
++  // conditions off: every branch has to be playable, whichever flags lead to it
++  const m = normalizeSide({ ...def, objectives: def.objectives.map((o) => ({ ...o, if: undefined, when: undefined })) } as Def), ok = how !== 'refused', o = m.objectives[i];
++  const p = { x: 1e5, z: 1e5, lead: 'nobody', inCar: false, vehicleId: null, interior: null };
++  const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
++  const host: MissionHost = {
++    player: () => p, clock: () => ({ minutes: 240, date: '1974-06-21' }), state: () => st, loadDialogue: () => new Promise(() => {}),
++    say: async () => {}, choose: () => new Promise(() => {}), objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {},
++    combatBegin: () => ok, combatState: () => ({ done: false, failed: null }), systemBegin: () => ok, systemState: () => ({ done: false, failed: null }),
++    witnessBegin: () => ok, witnessOutcome: () => 'pending', witnessInfo: () => ({ timeoutS: 600 }),
++  };
++  const rt = new MissionRuntime(host, places, new Map([[m.id, m]]), interiors, placeRecs);
++  if (how === 'arrived') { const w = rt.resolve(o.to ?? o.at ?? o.marker ?? ''); if (!w) return false; p.x = w.x; p.z = w.z; }
++  rt.begin(m, i);
++  for (let t = 0; t < 120; t += 0.5) { rt.update(0.5); if (rt.active?.def !== m || rt.active.idx !== i) return true; }
++  return false;
++}
++
++test('every objective needs the player, and every declared fail type is read', () => {
++  const found: string[] = [], quiet = console.warn; console.warn = () => {};
++  try {
++    for (const m of defs) {
++      m.objectives.forEach((o, i) => {
++        const key = (why: string) => `${m.id} ${o.id} ${o.type}: ${why}`;
++        if (finishes(m, i, 'idle')) found.push(key('finishes by itself'));
++        else if (finishes(m, i, 'refused')) found.push(key('finishes when its spawn is refused'));
++        else if (NOT_BY_ARRIVING.has(o.type) && !o.witness && finishes(m, i, 'arrived')) found.push(key('finishes on reaching the marker'));
++      });
++      for (const f of m.fail ?? []) if (!FAILS_READ.has(f.type)) found.push(`${m.id} fail ${f.type}: nothing reads it`);
++    }
++  } finally { console.warn = quiet; }
++  const debt = [...new Set(found)].filter((k) => !EXEMPT[k]).sort();
++  for (const k of Object.keys(EXEMPT)) assert.ok(found.includes(k), `EXEMPT entry no longer needed: ${k}`);
++  if (process.env.MISSION_DEBT === 'write') fs.writeFileSync(DEBT, JSON.stringify(debt, null, 1) + '\n');
++  const known = read(DEBT) as string[];
++  assert.deepEqual(debt.filter((k) => !known.includes(k)), [], 'new silent passes or unread fail types');
++  assert.deepEqual(known.filter((k) => !debt.includes(k)), [], `fixed: take these off ${DEBT}`);
++});
+-- 
+2.43.0
+

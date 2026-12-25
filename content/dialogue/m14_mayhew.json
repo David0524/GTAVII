@@ -12,13 +12,13 @@
       "id": "l2",
       "speaker": "char.teddy_arce",
       "emotion": "flat",
-      "text": "Carl. Who's H. Lisle?"
+      "text": "Carl. What was in H. Lisle's briefcase?"
     },
     {
       "id": "l3",
       "speaker": "char.carl_mayhew",
       "emotion": "shaken",
-      "text": "Where'd you— He's a lawyer. Everybody's got a lawyer.",
+      "text": "What brief— He's a lawyer. Lawyers have briefcases.",
       "setRelationships": {
         "char.teddy_arce/char.carl_mayhew": -1
       }
@@ -40,7 +40,13 @@
       "id": "l5",
       "speaker": "char.carl_mayhew",
       "emotion": "forced",
-      "text": "Drink your coffee. Greeks make it like mud. Good mud."
+      "text": "Here's your two thousand. Drink your coffee. Greeks make it like mud. Good mud."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Two thousand dollars and he can't look at me. That was some briefcase."
     }
   ]
 }

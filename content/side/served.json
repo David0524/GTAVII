@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The process server's problem",
-      "script": "dlg.enc_served_1"
+      "script": "dlg.enc_served_1",
+      "place": "E 27th St & Madison Ave"
     },
     {
       "id": "o2",
@@ -36,8 +37,9 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "He takes it badly",
-      "script": "dlg.enc_served_2"
+      "text": "Hear Lasko out",
+      "script": "dlg.enc_served_2",
+      "place": "E 28th St & Madison Ave"
     }
   ],
   "fail": [],

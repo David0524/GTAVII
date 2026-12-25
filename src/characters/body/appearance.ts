@@ -277,10 +277,13 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
 /**
  * Police and guards: the heaviest tenth of the weight draw trimmed (1974 patrol officers passed a fitness standard;
  * oversight on board 129: keep the heavy tail, trim its top 10%). Caps the macro weight at the draw's 90th percentile
- * for that age (mean + 1.28 sd). Same object back when nothing changes. ?oldbuild keeps the full range.
+ * for that age (mean + 1.28 sd). Their hair is off the collar. Same object back when nothing changes. ?oldbuild keeps the full range.
  */
 export function dutyFit(app: Appearance, uniform: string | null | undefined): Appearance {
   if ((uniform !== 'police' && uniform !== 'guard') || (typeof location !== 'undefined' && location.search.includes('oldbuild'))) return app;
+  // hair on duty: off the collar. Pinned up or cropped, never hanging loose (an officer's waist-long loose hair: look critic, crop 06b)
+  const loose = /^(longStraight|centerPart|shag|feathered|flip|pageboy|ponytail|braid|bob|earLength)$/.test(app.hair.style), big = /^(afro|curlyMid)$/.test(app.hair.style);
+  if (loose || big) app = { ...app, hair: { ...app.hair, style: big || (loose && app.hair.texture > 0.7) ? 'afroShort' : app.sex < 0.5 ? 'updo' : 'short' } };
   const ageW = app.age > 40 ? (app.age - 40) / 50 : 0, cap = 0.42 + ageW * 0.18 + 1.28 * 0.13;
   if (app.body.macro.weight <= cap) return app;
   return { ...app, body: { ...app.body, macro: { ...app.body.macro, weight: cap } } };
