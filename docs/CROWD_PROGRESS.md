@@ -390,3 +390,18 @@ The bake can paint how much sky each fold of the full-detail cloth sees into the
 - **Standing:** beyond the full bodies everybody stands on a filmed stand (weight on one leg, a 12 s loop without a jump), and those who wait look along the street now and then. Before, every second person waiting at a light leaned on a wall that wasn't there. Tested in numbers, not yet seen in the game. The walk table holds 900 frames a person (830 before).
 - **Tan shoes** are brown now (they read as bare feet), newspapers have print, person 285 is out (age in doubt from behind).
 - **Open:** on WebGPU held to 16 inputs one near-body material of the characters merge asks for 17 and is not drawn (characters has it).
+
+### 25 Dec, afternoon: seats, memory, office blocks
+
+- **Seats.** Hips go on the seat's top as interiors measured it (`sitting`), wherever the room puts the person's root. A table or counter 18 to 36 cm above the
+  seat gets the arms: `seat_6` on a stool (feet on the rail), `seat_7` on a chair or in a booth (feet on the floor). `EVERY=1 npx tsx --test tests/seated-adults.test.ts`
+  builds every room: 8,745 rooms, 10,454 seats, all exact; two police desks are 95 cm high over the platform's floor (interiors). The lowest head is 73 cm over its seat.
+- **The four written women under 30** are 34 to 36 now (narrative 9d86cfbbc), with new seeds that pass the street's adult rule. No exceptions are left in the tests.
+- **Skirts in the bake.** The new kits hang from standing legs, the bake photographs parted ones: thighs came through as holes. The legs end at the hem now (`endLegs`).
+- **Walk table 95 to 54 MB** (High, 120 people; loading measured 94.9). A bone is a turn and a place, 2 texels; slow clips have fewer frames, the renderer blends
+  between them. `tests/crowd-atlas.test.ts` holds the poses within 8 mm of the matrices.
+- **Anyone may be any passer-by.** 'A shopper' (half the street) was only ever one of the thirty people baked as shoppers. castcheck never showed it: it assumed the whole pool.
+- **Office blocks** (Madison to Lexington from 36th St, Fifth to Madison from 40th, Madison Square's towers; 7:30 to 19:00) dress as research 1 counted from film.
+  `npx tsx tools/crowd/castcheck.ts --offices` compares. 12:30, ours / film: men in suits 47 / 49%, men in jeans 6 / 6%, strong colours on men 10 / 12%; women in a
+  dress or skirt 64 / 66%, strong colours on women 13 / 29% (first copies wear what they were photographed in; the dyes have 32%), slim 5 / 4%, heavy 13 / 21%.
+- `tools/crowd/bake/order.ts` puts heavier people and suits first and slim people last, for the pool being baked: of the first 120, 20 heavy, 7 slim, 19 of 60 men with a suit.
