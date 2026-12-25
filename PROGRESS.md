@@ -943,7 +943,7 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **Fronts' collision** (`src/world/frontSolids.ts`): the Post Office steps and columns, the arcade under 1411 Broadway, flagpoles, the lot on W 37th. Each counts only when its front is in the build, so none does here yet; they start with the Herald and Garment fronts.
 - **First view of the game** (playtest): with a post at the edge and no room to turn, the camera comes nearer.
 - **Shared frame values** (15X): clock, sun, night, wind and blackout are written once per pass instead of into every object's buffer. The skin's eye and catch lights stay as they were: they are set while a pass is drawn and would have come a picture late.
-- **Checked:** see the numbers in the commit. A car bought, driven, left and found again in the running game (Low, WebGL2): `shots/9.4.8/`.
+- **Checked:** 759 tests, 757 pass, 0 fail, 2 known TODO. New Game on High through the opening into play, WebGL2 and WebGPU, 0 graphics errors. A car bought, driven, left and found again in the running game (Low, WebGL2): `shots/9.4.8/`.
 - **Open:** private sellers in the paper (no way to call them yet), the limousine (no body), the weekly trouble as a choice (gameplay settles it by itself), achievements (none written), last weeks' takings (not recorded). Frame time not measured.
 
 ## 9.4.7 (2026-12-25): second batch of 1974 houses, the lens stays out of buses, the buildings go into any tree
@@ -953,7 +953,7 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **`npm run data:graft -- <commit>`** puts only the buildings into a tree where others changed the same city files. Tried on integration: 34 tiles, no part changed twice.
 - **Camera on foot:** traffic and parked cars are drawn without a collider, so the lens stood inside buses and vans. They are boxes for the arm now (`src/engine/lensCars.ts`), and it begins to come in 0.7 s before a moving one is there. Ordinary cars pass under it. `?lenscars=0`: as before.
 - **Checked:** 749 tests, 747 pass, 0 fail, 2 known TODO. Collision and far version against the new height at every changed house (764 tops, within 0.5 m). Camera in the running game, Low, WebGL2, beside large vehicles: inside one in 286 of 480 samples before, in 0 of 480 after. Eight places from the sidewalk: `shots/9.4.7/`.
-- **Not checked:** WebGPU, frame time, New Game on this build, the open plaza beside the Garden.
+- **New Game** on High into play, WebGL2 and WebGPU: 0 graphics errors. **Not checked:** frame time, the open plaza beside the Garden.
 - **Open:** fronts drawn on houses that are gone are not skipped; their owners regenerate them (Tenderloin, Herald).
 
 ## 9.4.6 (2026-12-25)
