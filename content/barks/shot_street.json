@@ -1,0 +1,209 @@
+{
+ "id": "barks.shot_street",
+ "core": false,
+ "note": "Built by narrative/tools/shot_street.py; edit there. The street after a gunshot: run, hide, return, and a witness at a payphone (phone.*).",
+ "how": {
+  "run": "From 1 s after the shot while people run. At most 3 voices within 25 m, 0.6 s or more apart; the runner nearest the player first.",
+  "hide": "While somebody crouches behind something, 4 to 30 s after the last shot. Quiet, heard to about 6 m, one at a time, 5 s between.",
+  "return": "When people come back to look: nobody has fired or aimed for 20 s. One at a time, 4 s between, four in all; then after_talk.json takes over (its afterS counts from here).",
+  "phone": "A witness at a payphone says one line each of phone.ask, phone.what, phone.who, phone.end, in that order, 1.5 s between, for the length of the call; heard to 10 m. Hang-up, a threat or a bribe cuts it off at once. A story step's own `witness.lines` go first.",
+  "indoors": "Rooms use barks.indoor_fear instead."
+ },
+ "lines": [
+  {
+   "context": "run",
+   "emotion": "screaming",
+   "text": "Go! Go! Go!"
+  },
+  {
+   "context": "run",
+   "emotion": "panting",
+   "text": "I don't know where I'm running! Keep running!"
+  },
+  {
+   "context": "run",
+   "emotion": "shouting",
+   "text": "Leave the shoe! Leave it!"
+  },
+  {
+   "context": "run",
+   "emotion": "panicked",
+   "text": "Not that way! That's where it came from!"
+  },
+  {
+   "context": "run",
+   "emotion": "shouting",
+   "text": "Move! Move, I've got a bad knee and I'm passing you!"
+  },
+  {
+   "context": "run",
+   "emotion": "panting",
+   "text": "I quit smoking for this?"
+  },
+  {
+   "context": "run",
+   "emotion": "crying out",
+   "text": "Frank! Frank! Where's Frank?"
+  },
+  {
+   "context": "run",
+   "emotion": "shouting",
+   "text": "Off the street! Everybody off the street!"
+  },
+  {
+   "context": "hide",
+   "emotion": "whispered",
+   "text": "Stay down. Stay down. Is it still down here?"
+  },
+  {
+   "context": "hide",
+   "emotion": "whispered",
+   "text": "If I can't see them, they can't see me. Right? Right?"
+  },
+  {
+   "context": "hide",
+   "emotion": "muttered",
+   "text": "It's a mailbox. It's federal. They can't shoot a mailbox."
+  },
+  {
+   "context": "hide",
+   "emotion": "shaking",
+   "text": "I'm a parked car. I'm a parked car."
+  },
+  {
+   "context": "hide",
+   "emotion": "whispered",
+   "text": "Is there room behind there? Make room."
+  },
+  {
+   "context": "hide",
+   "emotion": "hissed",
+   "text": "Whose elbow is that?"
+  },
+  {
+   "context": "hide",
+   "emotion": "praying",
+   "text": "Saint Anthony, I'm not lost, I just don't want to be found."
+  },
+  {
+   "context": "hide",
+   "emotion": "whispered",
+   "text": "Count to a hundred. Slow. Slower than that."
+  },
+  {
+   "context": "hide",
+   "emotion": "faint",
+   "text": "I still have my coffee. How do I still have my coffee?"
+  },
+  {
+   "context": "return",
+   "emotion": "cautious",
+   "text": "Is it over? You go look. No, you."
+  },
+  {
+   "context": "return",
+   "emotion": "shaky",
+   "text": "Everybody all right? You all right? I'm not all right."
+  },
+  {
+   "context": "return",
+   "emotion": "curious",
+   "text": "What happened? I heard a bang. Was it a bang?"
+  },
+  {
+   "context": "return",
+   "emotion": "craning",
+   "text": "I can't see anything. Can you see anything? Move your hat."
+  },
+  {
+   "context": "return",
+   "emotion": "flat",
+   "text": "Somebody's kneeling on my newspaper."
+  },
+  {
+   "context": "return",
+   "emotion": "important",
+   "text": "I saw the whole thing. From under a car, but the whole thing."
+  },
+  {
+   "context": "return",
+   "emotion": "quiet",
+   "text": "Look at that. The hot dog man never even left."
+  },
+  {
+   "context": "return",
+   "emotion": "brisk",
+   "text": "All right. All right. I've got a train."
+  },
+  {
+   "context": "return",
+   "emotion": "shaken",
+   "text": "I was standing there. Right there. I'd just moved."
+  },
+  {
+   "context": "return",
+   "emotion": "tired",
+   "text": "Somebody ought to sweep up that glass."
+  },
+  {
+   "context": "phone.ask",
+   "emotion": "breathless",
+   "text": "Police! Give me the police! Yes, I'll hold. No, I won't hold!"
+  },
+  {
+   "context": "phone.ask",
+   "emotion": "shaking",
+   "text": "Hello? Somebody's shooting. No, not at me. Not yet."
+  },
+  {
+   "context": "phone.ask",
+   "emotion": "whispered",
+   "text": "I can't talk louder. That's the whole reason I'm calling."
+  },
+  {
+   "context": "phone.what",
+   "emotion": "breathless",
+   "text": "A gun. How big? I didn't measure it! Big!"
+  },
+  {
+   "context": "phone.what",
+   "emotion": "trembling",
+   "text": "Two shots. Or one, and the building said it again."
+  },
+  {
+   "context": "phone.what",
+   "emotion": "urgent",
+   "text": "People are lying down. I don't know which ones mean it."
+  },
+  {
+   "context": "phone.who",
+   "emotion": "flustered",
+   "text": "Clothes? Yes! Clothes! I was looking at the gun!"
+  },
+  {
+   "context": "phone.who",
+   "emotion": "precise",
+   "text": "Medium. Medium everything. I'm sorry. I'd know the shoes."
+  },
+  {
+   "context": "phone.who",
+   "emotion": "frightened",
+   "text": "No, I'm not going back to look!"
+  },
+  {
+   "context": "phone.end",
+   "emotion": "firm",
+   "text": "My name? I'm a person on a corner. Goodbye."
+  },
+  {
+   "context": "phone.end",
+   "emotion": "shaken",
+   "text": "Tell them to hurry. And tell them which one's me. I'm the one waving."
+  },
+  {
+   "context": "phone.end",
+   "emotion": "annoyed",
+   "text": "What do you mean, which borough?"
+  }
+ ]
+}
