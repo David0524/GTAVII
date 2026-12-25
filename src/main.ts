@@ -2165,7 +2165,7 @@ async function main() {
   };
   /** she speaks to herself about somebody she is about to photograph: her eyes, and the view, go to him ("There's my new collector" over an empty wall, M12) */
   let regarded = ''; const regard = () => { const a = missions?.active, o = a?.def.objectives[a.idx], n = a?.def.objectives[a.idx + 1]; if (!a?.busy || o?.type !== 'dialogue' || n?.type !== 'photo' || !n.subject || missions!.scenePartner || mode !== 'onfoot') return;
-    const key = `${a.def.id}#${a.idx}`, q = key === regarded ? null : whereIs(n.with ?? n.subject) ?? whereIs(n.subject); if (!q || Math.hypot(q.x - player.pos.x, q.z - player.pos.z) > 25) return; regarded = key; glance = { x: q.x, y: q.y, z: q.z, left: 9 }; };
+    const key = `${a.def.id}#${a.idx}`, q = key === regarded ? null : whereIs(n.with ?? n.subject) ?? whereIs(n.subject); if (!q || Math.hypot(q.x - player.pos.x, q.z - player.pos.z) > 25) return; regarded = key; glance = { x: q.x, y: q.y, z: q.z, left: 14 }; };
   const frameSpeaker = (dt: number) => {
     regard();
     onCall(dt); sitLead(); frameFromCar(); cutTalk(dt); eatTick(dt); if (player.onLadder) { orbit.shot = climbShot(); return; }

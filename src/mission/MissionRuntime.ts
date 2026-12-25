@@ -861,6 +861,7 @@ export class MissionRuntime {
     if (this.host.riding?.()) return true; // on the floor already and still in the elevator's dark: the whole film of M17 ran behind its dial
     if (a.gaveUp === a.idx) return false;
     if (this.toBooth(a, o, p, dt)) return true;
+    const of = this.host.stage && this.host.stagedAt ? this.thinksOf(a.def, a.idx) : null; if (of && !this.host.stagedAt!(of) && (a.heldT = (a.heldT ?? 0) + dt) < 8) return true; // (not for ever)
     const room = this.roomHere(a.def, a.def.objectives.indexOf(o));
     if (!room && this.apart(a, p, dt)) return true;
     if (!room || !this.host.switchLead) return false; // (a host without leads and rooms: tests, tools)
@@ -979,6 +980,7 @@ export class MissionRuntime {
     if (!this.host.stage) return;
     const O = a.def.objectives; let i = a.idx;
     while (i < Math.min(O.length, a.idx + 3) && O[i].type !== 'dialogue' && O[i].type !== 'photo') { if (O[i].type === 'switch_to' && i > a.idx) return; i++; }
+    if (this.thinksOf(a.def, i)) i++;
     const o = O[i]; if (!o || i >= a.idx + 3 || (o.type !== 'dialogue' && o.type !== 'photo')) return;
     const key = `${a.def.id}#${i}`; if (this.staged?.key === key) return;
     if (o.voice || (o.type === 'photo' && !/^(char|npc)\./.test(o.subject ?? ''))) return; // on the telephone; a building
@@ -1016,6 +1018,13 @@ export class MissionRuntime {
     };
     if (o.type === 'photo' || st?.people || !o.script) go([]);
     else void this.host.loadDialogue(o.script).then((d) => go(d ? speakersOf(d.lines, this.walkState(a)) : []));
+  }
+  /** Alone with a thought, right before a picture of somebody at the same place: that is who it is about, so he is there already (M12: "There's my new
+   *  collector", and he sat down only after it). The one to photograph, or null. */
+  private thinksOf(def: MissionDef, i: number): string | null {
+    const o = def.objectives[i], n = def.objectives[i + 1]; if (o?.type !== 'dialogue' || n?.type !== 'photo' || o.voice || !/^(char|npc)\./.test(n.subject ?? '')) return null;
+    const st = this.host.staging?.(def.id, o.id), here = this.where(o.place ?? o.at ?? o.marker ?? st?.place), there = this.where(n.at ?? n.place ?? n.marker);
+    return st?.people && !st.people.length && here && there && Math.hypot(here.x - there.x, here.z - there.z) < 5 ? n.subject! : null;
   }
   /** the one just caught or followed, standing there for the scene after it */
   private heldAgent: string | null = null;

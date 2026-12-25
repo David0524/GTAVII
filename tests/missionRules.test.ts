@@ -107,6 +107,16 @@ test('a scene set in a room waits until the player is in it, and still plays if 
   const warn = console.warn; console.warn = () => {}; const b = mk(); b.rt.begin(b.def); await flush(b, 50); assert.deepEqual(said, []); await flush(b, 15); console.warn = warn; assert.deepEqual(said, ['l'], 'at the door for a minute: the story goes on');
 });
 
+test('a thought about somebody he is about to photograph: that one is there before it is said; if he never shows, it is said all the same (M12: "There\'s my new collector", over an empty stool)', async () => {
+  for (const comes of [true, false]) {
+    const log: string[] = []; let since = -1;
+    const r = rig([{ id: 'd', type: 'dialogue', script: 'dlg.x', place: HERE }, { id: 'p', type: 'photo', at: HERE, subject: 'char.w', with: 'char.v' }], {}, { loadDialogue: async () => ({ lines: [{ id: 'l', text: 'There.' }] }), say: async (l) => { log.push(l.id); },
+      staging: (_m, o) => (o === 'd' ? { mission: 'm', objective: 'd', people: [] } : null) as never, stage: (l) => { since = 0; log.push(l.map((q) => q.who).join()); return () => log.push('gone'); }, stagedAt: () => (comes && since > 3 ? { x: at.x, y: 0, z: at.z } : null), photoBegin: () => true, photoState: () => null as never });
+    r.rt.begin(r.def); const go = async (n: number) => { for (let i = 0; i < n * 2; i++) { r.run(0.5); if (since >= 0) since += 0.5; await new Promise((f) => setTimeout(f, 0)); } };
+    await go(2); assert.deepEqual(log, ['char.w,char.v'], 'not a word yet'); await go(comes ? 3 : 8); assert.deepEqual(log, ['char.w,char.v', 'l'], 'said, and the same two stay for the picture'); assert.equal(r.cur(), 'p');
+  }
+});
+
 test('photo: done by the picture only; being seen fails it; an optional one can be walked away from, and then brings nothing', () => {
   let state: 'pending' | 'taken' | 'spotted' = 'pending', here = true; const began: unknown[] = [], given: string[] = [];
   const hooks: Partial<MissionHost> = { photoBegin: (o) => { began.push(o); return here; }, photoState: () => state, giveItem: (i) => { given.push(i); return true; } };
