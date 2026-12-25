@@ -27,6 +27,8 @@ export interface AsyncLinks {
   pending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
+  /** nobody sees the picture now (a scene still behind black): link for half a second a frame, not a few milliseconds */
+  hurry: boolean;
   stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
 }
 
@@ -38,7 +40,7 @@ type Backend = {
 };
 
 const PARALLEL_PER_FRAME = 12;
-const SYNC_BUDGET_MS = 6;
+const SYNC_BUDGET_MS = 6, HURRY_MS = 500;
 const STALE_MS = 15_000;
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
@@ -58,6 +60,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       return count();
     },
     setFocus: (p) => { focus = p; },
+    hurry: false,
     stats,
   };
   if (mode === 'off' || !backend || typeof backend.createRenderPipeline !== 'function') { stats.mode = 'off'; return links; }
@@ -176,7 +179,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       const t0 = performance.now();
       if (queue.length > 1) sortNearestFirst();
       for (let n = 0; queue.length; n++) {
-        if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= SYNC_BUDGET_MS) break;
+        if (parallel() ? n >= PARALLEL_PER_FRAME * (links.hurry ? 4 : 1) : n > 0 && performance.now() - t0 >= (links.hurry ? HURRY_MS : SYNC_BUDGET_MS)) break;
         issue(queue.shift()!);
       }
     } finally { draining = false; count(); }
