@@ -2058,7 +2058,7 @@ async function main() {
     if (chair.at) player.teleport(chair.at.x, chair.at.y, chair.at.z, chair.at.yaw + Math.PI); // (a player's heading looks down -z, a seat's yaw down +z)
   };
   // sitting down to eat at a counter (engine/sitMeal; content/food.json `sit`): a free stool of a diner that is open, nothing else going on
-  type Stool = { seat: MealSeat; shop: string; room: string } | null; const meal = new SitMeal(); let stool = null as Stool, mealAt = null as Stool, mealPlate = { x: 0, y: 0, z: 0, yaw: 0 }, mealRoll = 0, mealSide = 1, chewT = 0; const mealFrom = { eye: new THREE.Vector3(), at: new THREE.Vector3(), fov: 50 };
+  type Stool = { seat: MealSeat; shop: string; room: string } | null; const meal = new SitMeal(); let stool = null as Stool, mealAt = null as Stool, mealPlate = { x: 0, y: 0, z: 0, yaw: 0 }, mealRoll = 0, mealSide = 1; const mealFrom = { eye: new THREE.Vector3(), at: new THREE.Vector3(), fov: 50 };
   /** a point and a heading of the world in a room's own frame (food/RoomFood) */
   const inFrame = (room: string, x: number, y: number, z: number, yaw: number) => { const f = roomFrames.get(room); if (!f) return null; const dx = x - f.ox, dz = z - f.oz, sx = Math.sin(yaw), sz = Math.cos(yaw), u = sx * f.ux + sz * f.uz, n = sx * f.nx + sz * f.nz; return { x: dx * f.ux + dz * f.uz, y: y - f.oy, z: dx * f.nx + dz * f.nz, yaw: Math.atan2(-u, -n) }; };
   const freeStool = (room: string, mk: readonly unknown[]): Stool => {
@@ -2072,11 +2072,12 @@ async function main() {
     const c = Math.cos(p.yaw), s = Math.sin(p.yaw), off = (a: number, b: number) => ({ x: p.x + a * c + b * s, y: p.y, z: p.z - a * s + b * c }); // (a to the eater's right, b toward him)
     roomFood.place(mealAt.room, 'meal', n === null ? null : [{ dish: (['eggs', 'eggs_half', 'eggs_end'] as const)[n], x: p.x, y: p.y, z: p.z, yaw: p.yaw }, { dish: 'setting', ...off(0, 0.03), yaw: p.yaw }, { dish: 'coffee', ...off(0.23, -0.12), yaw: p.yaw + 0.5 }]); };
   const sitDown = () => {
-    const s = stool; if (!s || !gp) return; dishes(null); mealAt = s; const pl = plateAt(s.seat), down = physics.ray(pl.x, s.seat.y + 1.7, pl.z, 0, -1, 0, 1.2, player.collider); mealPlate = { x: pl.x, y: down === null ? s.seat.y + 1 : s.seat.y + 1.7 - down, z: pl.z, yaw: s.seat.yaw };
+    const s = stool; if (!s || !gp) return; dishes(null); mealAt = s; const pl = plateAt(s.seat), down = physics.ray(pl.x, s.seat.y + 1.7, pl.z, 0, -1, 0, 1.2, player.collider); const top = down === null ? 1 : 1.7 - down, mark = interiors!.markers(s.room).filter((m) => /^perla_plate|_plate$/.test(m.name ?? '') && Math.hypot(m.x - pl.x, m.z - pl.z) < 0.4)[0]; mealPlate = { x: mark?.x ?? pl.x, y: mark?.y ?? s.seat.y + (Math.abs(top - 1) < 0.08 ? 1 : top), z: mark?.z ?? pl.z, yaw: s.seat.yaw }; // (a lunch counter's top is drawn at 1 m; its solid block ends 4 cm lower, and so did the plate)
     const F = (FOOD_FILE as { sit?: { biz?: string; lines?: string[] } } | undefined)?.sit, biz = SHOPS_JSON.find((q) => q.id === s.shop)?.biz ?? ''; mealRoll = Math.random();
     const own = F?.biz === biz ? cookLine(F?.lines ?? [], { roll: mealRoll, clouds: worldClock.weather === 'overcast', rain: worldClock.weather === 'rain' }) : null; meal.sit(s.seat, (biz ? gp.g.greetedAt(biz) : null) ?? own);
     mealFrom.eye.copy(director.gameplay.position); director.gameplay.getWorldDirection(mealFrom.at).multiplyScalar(3).add(mealFrom.eye); mealFrom.fov = (director.gameplay as THREE.PerspectiveCamera).fov;
-    const open = [1, -1].map((k) => mealShot(s.seat, (a, b, L) => aroundHim(a.x, a.y, a.z, b.x, b.y, b.z, L) ?? L, k).open); mealSide = open[1] > open[0] + 0.1 ? -1 : 1;
+    const near = (e: { x: number; y: number; z: number }) => !!sim && ([sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]).some((l) => l.some((p) => Math.abs(p.y - s.seat.y) < 1.4 && Math.hypot(p.x - e.x, p.z - e.z) < 0.5)); // (whoever sits on that side is not to fill the picture)
+    const open = [1, -1].map((k) => mealShot(s.seat, (a, b, L) => aroundHim(a.x, a.y, a.z, b.x, b.y, b.z, L) ?? L, k)).map((q) => q.open - (near(q.eye) ? 1 : 0)); mealSide = open[1] > open[0] + 0.1 ? -1 : 1;
   };
   const eatTick = (dt: number) => {
     if (!meal.at) return; const mv = Math.hypot(input.move.x, input.move.y) > 0.3 || input.pressed('jump') || input.pressed('use') || input.pressed('crouch');
@@ -2084,15 +2085,15 @@ async function main() {
     for (const e of meal.update(dt, mv, () => !!gp?.g.counterMeal(mealAt!.shop), rush)) {
       if (e.kind === 'plate') dishes(0); else if (e.kind === 'stage') dishes(e.n); else if (e.kind === 'bite') gp?.g.mealBite(e.share);
       else if (e.kind === 'line') { const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined, q = mealPlate; void A?.say?.(`${mealAt!.shop}.keeper`, e.text, [q.x + Math.sin(q.yaw), q.y + 0.6, q.z + Math.cos(q.yaw)], { subtitle: true })?.catch(() => undefined); }
-      else { orbit.shot = null; orbit.snap(player.pos, player.heading); (body as unknown as { stopAct?(n: string): void }).stopAct?.('eat'); } // (the plate stays where he left it, until he sits down again or the room goes)
+      else { orbit.shot = null; orbit.snap(player.pos, player.heading); } // (the plate stays where he left it, until he sits down again or the room goes)
     }
     if (!meal.at) return;
-    if (meal.served && meal.t < MEAL.end && (chewT -= dt) <= 0) { chewT = 9; (body as unknown as { act?(n: string): void }).act?.('eat'); } else if (meal.served && chewT < 6.4 && chewT + dt >= 6.4) (body as unknown as { stopAct?(n: string): void }).stopAct?.('eat');
+    // (he sits quietly: 'eat' was made for a frank on the walk and folded him over his plate; movement is asked for a fork and a cup)
     if (orbit.sinceLooked < 4 && meal.t > MEAL.settle) { orbit.shot = null; return; } // he looks about: the camera is his
     const s = mealShot(meal.at, (a, b, L) => aroundHim(a.x, a.y, a.z, b.x, b.y, b.z, L) ?? L, mealSide), k0 = Math.min(1, meal.t / MEAL.settle), k = k0 * k0 * (3 - 2 * k0), mix = (a: number, b: number) => a + (b - a) * k;
     orbit.shot = { eye: { x: mix(mealFrom.eye.x, s.eye.x), y: mix(mealFrom.eye.y, s.eye.y), z: mix(mealFrom.eye.z, s.eye.z) }, at: { x: mix(mealFrom.at.x, s.at.x), y: mix(mealFrom.at.y, s.at.y), z: mix(mealFrom.at.z, s.at.z) }, fov: mix(mealFrom.fov, s.fov) };
   };
-  (debug as Record<string, unknown>).meal = () => ({ at: meal.at, t: meal.t, served: meal.served, stool, plate: mealPlate });
+  (debug as Record<string, unknown>).meal = (to?: number) => (to && meal.at ? (meal.t = to) : 0, { at: meal.at, t: meal.t, served: meal.served, stool, plate: mealPlate });
   const cutTalk = (dt: number) => {
     const lead = party.activeId, /* a voice on the telephone is nobody in the room (Carmen, M2: she kept the shot of his face away) */ partner = missions?.scenePartner && whereIs(missions.scenePartner) ? missions.scenePartner : null, o = missions?.active?.def.objectives[missions.active.idx], /* alone on a telephone: his own face, all through the call (in M2 the desk phone was a picture of the desk) */ phone = !partner && !!missions?.active?.busy && !!missions.speaker && !!(call.at ?? atDesk()), on = (phone || (!!partner && !call.at && !o?.voice)) && !driving?.driving && uiRef.ui?.state === 'play' && mode === 'onfoot' && Math.hypot(player.vel.x, player.vel.z) <= 0.6, me = (w: string | null | undefined) => (w && w === lead ? '@lead' : w ?? null);
     castStage.talk((on || (!!missions?.scenePartner && !!driving?.driving && uiRef.ui?.state === 'play')) && missions!.speaker && lead ? { by: missions!.speaker, to: missions!.listener === 'player' ? lead : missions!.listener, lead } : null);

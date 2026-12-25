@@ -7,7 +7,7 @@ export interface Seat { x: number; y: number; z: number; yaw: number; seat: numb
 interface V { x: number; y: number; z: number }
 export type MealEvent = { kind: 'plate' } | { kind: 'stage'; n: 1 | 2 } | { kind: 'bite'; share: number } | { kind: 'line'; text: string } | { kind: 'left' };
 /** seconds: the plate comes, is half gone, is empty; the one line the cook may say comes between */
-export const MEAL = { plate: 7, half: 60, end: 125, line: 22, settle: 2.6, hold: 0.5, near: 0.8, reach: 0.46 };
+export const MEAL = { plate: 7, half: 60, end: 125, line: 22, settle: 2.6, hold: 0.5, near: 0.8, reach: 0.62 };
 const BITES = 12;
 
 /** the free stool he stands at, facing it or not; null: none within reach */
@@ -17,10 +17,10 @@ export function stoolBy<T extends V & { yaw: number; pose?: string; seat?: numbe
 }
 /** where the plate stands: before the stool, on the counter's edge (its height is measured) */
 export const plateAt = (s: Seat): { x: number; z: number } => ({ x: s.x + Math.sin(s.yaw) * MEAL.reach, z: s.z + Math.cos(s.yaw) * MEAL.reach });
-/** the picture: over his shoulder, low, across the plate and out ahead of him. `free` says how much of the way from his head to the lens is open (metres) */
+/** the picture: over his shoulder, down across the plate and out ahead of him (from behind him his back, and then his head, hid the plate). `free` says how much of the way from his head to the lens is open (metres) */
 export function mealShot(s: Seat, free: (from: V, dir: V, len: number) => number, side = 1) {
-  const f = { x: Math.sin(s.yaw), z: Math.cos(s.yaw) }, r = { x: -f.z * side, z: f.x * side }, head = { x: s.x, y: s.y + s.seat + 0.62, z: s.z }, to = { x: r.x * 0.52 - f.x * 0.62, y: 0.02, z: r.z * 0.52 - f.z * 0.62 }, L = Math.hypot(to.x, to.y, to.z), k = Math.min(1, Math.max(0.35, (free(head, { x: to.x / L, y: to.y / L, z: to.z / L }, L + 0.15) - 0.15) / L));
-  return { eye: { x: head.x + to.x * k, y: head.y + to.y * k, z: head.z + to.z * k }, at: { x: s.x + f.x * 3 + r.x * 0.1, y: s.y + s.seat + 0.22, z: s.z + f.z * 3 + r.z * 0.1 }, fov: 44, open: k };
+  const f = { x: Math.sin(s.yaw), z: Math.cos(s.yaw) }, r = { x: -f.z * side, z: f.x * side }, head = { x: s.x, y: s.y + s.seat + 0.62, z: s.z }, to = { x: r.x * 0.6 - f.x * 0.16, y: 0.3, z: r.z * 0.6 - f.z * 0.16 }, L = Math.hypot(to.x, to.y, to.z), k = Math.min(1, Math.max(0.35, (free(head, { x: to.x / L, y: to.y / L, z: to.z / L }, L + 0.15) - 0.15) / L));
+  return { eye: { x: head.x + to.x * k, y: head.y + to.y * k, z: head.z + to.z * k }, at: { x: s.x + f.x * 1.25, y: s.y + s.seat + 0.38, z: s.z + f.z * 1.25 }, fov: 48, open: k };
 }
 
 export class SitMeal {
