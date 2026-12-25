@@ -1,8 +1,8 @@
 diff --git a/src/vehicles/lighting.ts b/src/vehicles/lighting.ts
-index a245ce656..91b3efcf3 100644
+index a245ce656..12415f254 100644
 --- a/src/vehicles/lighting.ts
 +++ b/src/vehicles/lighting.ts
-@@ -94,7 +94,7 @@ let glowTex: THREE.DataTexture | null = null;
+@@ -94,10 +94,10 @@ let glowTex: THREE.DataTexture | null = null;
   * car's width close in and opens ahead; two lamp hot spots merge a few metres out.
   * Texture space: u across (quad POOL_W m wide), v from the bumper (0) to 16 m ahead (1).
   */
@@ -10,7 +10,11 @@ index a245ce656..91b3efcf3 100644
 +const POOL_W = 12;
  export function headPoolTexture(): THREE.DataTexture {
    if (poolTex) return poolTex;
-   const W = 64, H = 128, data = new Uint8Array(W * H * 4);
+-  const W = 64, H = 128, data = new Uint8Array(W * H * 4);
++  const W = 96, H = 128, data = new Uint8Array(W * H * 4);
+   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+     const u = (i + 0.5) / W - 0.5, v = (j + 0.5) / H;
+     const x = u * POOL_W, z = v * 16 + 0.6; // metres from a point just behind the bumper
 @@ -108,13 +108,15 @@ export function headPoolTexture(): THREE.DataTexture {
      // the spill opens from the car's own width, a point 2.6 m behind the bumper, and starts at its feet: from a point
      // at the bumper it lit nothing for the first 4 m, and a car at the curb seemed to throw no light
