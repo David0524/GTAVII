@@ -9,7 +9,7 @@ A = {"8th Ave": '''
 208-210|thrift store|later|SECOND HELPING THRIFT|SOMEBODY LOVED THIS ONCE
 244|dry cleaner|later|OUT BY FIVE CLEANERS|IN BY NINE, NO PROMISES BY TEN
 246-248|drugstore and candy|later|LINDEMUTH DRUGS|PRESCRIPTIONS · CANDY · IN THAT ORDER
-280-284|bank|later|OLD GUILDER SAVINGS|A DIME FOR EVERY DOLLAR. EVENTUALLY
+280-284|supermarket|likely|FOOD UNFAIR|DOUBLE STAMPS TUESDAY · ALL CARTS PULL LEFT
 286|hardware|later|HINGE & LADDER|PAINT · KEYS · ROPE
 288|Chinese restaurant|later|NINE LANTERNS|LUNCH $1.35 · SOUP COMES WITH
 292|dry cleaner|later|PERMANENT CREASE|PANTS WHILE YOU HIDE
@@ -40,7 +40,7 @@ A = {"8th Ave": '''
 41st St NE corner|rough corner bar|firm|THE END OF THE LINE|OPEN AT 8 A.M. SO ARE THEY
 ''', "9th Ave": '''
 191|paint and hardware|later|FIRST COAT PAINT|SECOND COAT EXTRA
-W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|letters along the roof edge
+W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|A DIME FOR EVERY DOLLAR. EVENTUALLY
 235|pizza|later|TOMATO BROTHERS|THREE BROTHERS, ONE OVEN
 332|neighborhood bar|firm|THE SOFT SHOULDER|TRUCKERS PARK ON 29TH
 352-358|tires and mufflers|later|QUIET AGAIN MUFFLERS|YOU'LL HEAR THE DIFFERENCE. YOU WON'T
@@ -93,7 +93,7 @@ for st, rows in A.items():
         shops.append({"id": ("shopsign.ninth_" if a == "W 24th St" else "shopsign.") + re.sub(r"[^a-z0-9]+", "_", sign.lower().replace("'", "")).strip("_"), "street": st, "address": a, "trade": t, "sure": s, "sign": sign, "small": small})
 have = {str(x.get(k, "")).lower() for f in ("garment", "tenderloin", "fifth") for x in json.loads((C / f"signs_{f}.json").read_text())["shops"] for k in ("name", "sign")} | {b["name"].lower() for b in json.loads((C / "brands.json").read_text())["brands"]}
 seen = [x["sign"] for x in shops]
-err += [f"used: {n}" for n in seen if n.lower() in have or seen.count(n) > (2 if n == "OLD GUILDER SAVINGS" else 1)]  # a bank has branches
+err += [f"used: {n}" for n in seen if n.lower() in have or seen.count(n) > 1]
 err += [f"marquee long: {t}" for m in CINEMA["marquee"] for t in m if len(t) > 16]
 err += [f"long: {x['sign']} / {x['small']}" for x in shops if len(x["sign"]) > 24 or len(x["small"]) > 44]
 if "--real" in sys.argv:

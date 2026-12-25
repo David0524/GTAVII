@@ -1,6 +1,6 @@
 {
   "id": "dlg.amb_street_nb_three_accounts",
-  "context": "A hot noon outside a bank with air-conditioning.",
+  "context": "A hot noon outside Old Guilder Savings, which has air-conditioning.",
   "channel": "ambient",
   "priority": "ambient",
   "lines": [

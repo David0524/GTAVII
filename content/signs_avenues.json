@@ -29,13 +29,13 @@
    "small": "PRESCRIPTIONS · CANDY · IN THAT ORDER"
   },
   {
-   "id": "shopsign.old_guilder_savings",
+   "id": "shopsign.food_unfair",
    "street": "8th Ave",
    "address": "280-284",
-   "trade": "bank",
-   "sure": "later",
-   "sign": "OLD GUILDER SAVINGS",
-   "small": "A DIME FOR EVERY DOLLAR. EVENTUALLY"
+   "trade": "supermarket",
+   "sure": "likely",
+   "sign": "FOOD UNFAIR",
+   "small": "DOUBLE STAMPS TUESDAY · ALL CARTS PULL LEFT"
   },
   {
    "id": "shopsign.hinge_ladder",
@@ -305,7 +305,7 @@
    "trade": "one-story bank branch",
    "sure": "later",
    "sign": "OLD GUILDER SAVINGS",
-   "small": "letters along the roof edge"
+   "small": "A DIME FOR EVERY DOLLAR. EVENTUALLY"
   },
   {
    "id": "shopsign.tomato_brothers",

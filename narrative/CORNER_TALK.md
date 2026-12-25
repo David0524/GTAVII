@@ -30,13 +30,14 @@
 
 Fact: A flat vacated after June 30, 1971 left rent control, and the owner could set a market rent. The Emergency Tenant Protection Act of 1974 (Laws of 1974, chapter 576) put such flats back under regulation. Source: NYC Rent Guidelines Board, history of the board, https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2020/01/historyoftheboard.pdf. How sure: good on the change and the year; the day it took effect is not in that text, so nobody names one, and the talk plays all July.
 
-### W 23rd St & 8th Ave, 10:00 to 15:00, weekday
+### W 23rd St & 8th Ave, 09:00 to 19:00, 1974-07-01 to 1974-07-07
 
-*A hot noon outside a bank with air-conditioning.*
+*Two shoppers with bags, the first week of the higher city sales tax.*
 
-- It's sixty-eight degrees in that bank. I've opened three accounts.
-- How much is in them?
-- A dollar each. You can't rent a fan for that.
+- Another penny on the dollar since Monday. They say it's temporary.
+- So was my husband's cough. That was 1951.
+
+Fact: New York City's sales tax went from 3 to 4 percent on July 1, 1974, a Monday, and was promised as temporary. Source: tax.ny.gov; Gotham Gazette. How sure: good.
 
 ### W 25th St & 8th Ave, 07:00 to 10:00
 
@@ -55,14 +56,13 @@ Fact: A flat vacated after June 30, 1971 left rent control, and the owner could 
 - What won?
 - Green. They were green.
 
-### W 24th St & 9th Ave, 09:00 to 19:00, 1974-07-01 to 1974-07-07
+### W 24th St & 9th Ave, 10:00 to 15:00, weekday
 
-*The first week of the higher city sales tax.*
+*A hot noon outside Old Guilder Savings, which has air-conditioning.*
 
-- Another penny on the dollar since Monday. They say it's temporary.
-- So was my husband's cough. That was 1951.
-
-Fact: New York City's sales tax went from 3 to 4 percent on July 1, 1974, a Monday, and was promised as temporary. Source: tax.ny.gov; Gotham Gazette. How sure: good.
+- It's sixty-eight degrees in that bank. I've opened three accounts.
+- How much is in them?
+- A dollar each. You can't rent a fan for that.
 
 ### W 25th St & 9th Ave, 20:00 to 23:30
 
