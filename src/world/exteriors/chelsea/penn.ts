@@ -1,7 +1,8 @@
 /** Penn South, 1962: the towers of the garment workers' cooperative between Eighth and Ninth Avenue, W 23rd to W 28th (records: building research 747, 749, 751).
  *  By the city's 1980s photographs: crosses of dark red-brown brick standing free in planted grounds, a pale concrete line at every floor, wide metal windows, and at
  *  the corners of every arm a stack of balconies with pale slabs and dark rails, longer ones on the top three floors. Outlines and heights are the city's survey.
- *  Not known, so left plain: the doors, and what stood on the roofs beyond the lift house. */
+ *  Not known: the entrances (assumed: a glazed door under a thin concrete hood, where interiors' lobbies and the story's two homes have theirs) and what stood on the
+ *  roofs beyond the lift house. */
 import type { BuildingSpec } from '../facade';
 import { farOnly } from '../farKit';
 import type { Kit } from '../kit';
@@ -19,7 +20,13 @@ const RINGS: Record<number, [number, number[]]> = {
   3180: [59.2, [-1106.88, -368.38, -1117.72, -368.24, -1117.58, -359.3, -1118.95, -359.29, -1118.91, -357.04, -1133.34, -356.85, -1133.11, -342.96, -1121.97, -343.11, -1121.93, -340.48, -1120.81, -340.49, -1120.65, -330.73, -1123.78, -330.69, -1123.69, -324.69, -1120.79, -324.72, -1120.62, -314.42, -1122.07, -314.41, -1122.04, -312.25, -1133.06, -312.11, -1132.83, -297.96, -1118.7, -298.14, -1118.66, -295.79, -1117.53, -295.8, -1117.38, -286.57, -1106.57, -286.7, -1106.72, -295.94, -1105.34, -295.96, -1105.38, -298.42, -1093.98, -298.57, -1094.2, -312.17, -1108.45, -311.99, -1108.54, -317.82, -1107.83, -317.83, -1108.14, -337.05, -1108.59, -337.05, -1108.68, -342.72, -1094.11, -342.9, -1094.33, -356.89, -1105.45, -356.75, -1105.48, -359.07, -1106.74, -359.06]],
   1047: [59.3, [-1003.36, -409.97, -1006.81, -409.96, -1006.85, -420.28, -1005.4, -420.29, -1005.41, -422.55, -994.19, -422.56, -994.25, -436.69, -1008.51, -436.67, -1008.52, -438.88, -1009.95, -438.88, -1009.99, -447.88, -1021.05, -447.86, -1021.01, -438.87, -1022.13, -438.86, -1022.12, -436.66, -1033.17, -436.65, -1033.11, -422.42, -1018.75, -422.44, -1018.73, -416.95, -1019.6, -416.95, -1019.56, -407.25, -1003.35, -407.24]],
 };
-const N = 21, G0 = 3.0, SLAB: V3 = [0.36, 0.335, 0.29], RAIL: V3 = [0.055, 0.052, 0.048], FRAME: V3 = [0.3, 0.3, 0.29], BRICK: [number, number, number] = [0.57, 0.61, 0.63], FAR: V3 = [0.158, 0.098, 0.064];
+const N = 21, G0 = 3.0, SLAB: V3 = [0.36, 0.335, 0.29], RAIL: V3 = [0.055, 0.052, 0.048], FRAME: V3 = [0.3, 0.3, 0.29], BRICK: [number, number, number] = [0.59, 0.605, 0.635], FAR: V3 = [0.158, 0.098, 0.064];
+/** entrances by game id: middle (x, z), width and level of interiors' door (public/data/interiors/index.json). The opening is as high as theirs and holds only clear glass */
+const DOORS: Record<number, [number, number, number, number][]> = {
+  109: [[-955.34, -107.6, 0.95, -6.45]], 551: [[-909.9, -379.15, 1.6, -3.85], [-921.37, -419.78, 0.95, -3.87]], 1137: [[-916.11, -253.21, 1.6, -4.8], [-919.54, -213.95, 0.95, -5]],
+  2093: [[-1054.07, -175.7, 0.95, -6.69]], 3181: [[-1116.69, -48.05, 0.95, -7.6]], 3180: [[-1112.05, -286.63, 0.95, -5.51]],
+};
+interface Door { c: number; w: number; y0: number; y1: number }
 interface Edge { a: P2; b: P2; L: number; /** turns outward at its start and end */ ca: boolean; cb: boolean }
 function edges(ring: number[]): Edge[] {
   const n = ring.length / 2, p = Array.from({ length: n }, (_, i): P2 => [ring[i * 2], ring[i * 2 + 1]]), turn = (i: number) => { const a = p[(i + n - 1) % n], b = p[i % n], c = p[(i + 1) % n]; return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) < 0; };
@@ -36,6 +43,7 @@ function tower(id: number, joined?: number): BuildingSpec {
   const roomy = (e: Edge, st: number) => { const a = st < 0 ? 4.1 : 0.5, b = e.L - (st > 0 ? 4.1 : 0.5), n = Math.floor((b - a) / 2.9), W = (b - a) / Math.max(1, n); return b - a < 1.5 ? [] : Array.from({ length: Math.max(1, n) }, (_, i) => ({ c: a + (i + 0.5) * W, w: n > 2 && i % 3 === 1 ? 0.8 : Math.min(1.75, W - 0.7) })); };
   const lift = (k: Kit, m: 'brick' | 'paint') => { k.box(m, -5, 5, H, H + 4.6, -3.6, 3.6, ['bottom'], 0.9, 0.9); };
   const mid = (oy: number) => ({ ox: cx, oy, oz: cz, tx: 1, tz: 0, nx: 0, nz: 1 });
+  const doorsOn = (e: Edge, oy: number): Door[] => (DOORS[id] ?? []).flatMap(([x, z, w, y]) => { const tx = (e.b[0] - e.a[0]) / e.L, tz = (e.b[1] - e.a[1]) / e.L, c = (x - e.a[0]) * tx + (z - e.a[1]) * tz, d = (z - e.a[1]) * tx - (x - e.a[0]) * tz; return c > 0 && c < e.L && Math.abs(d) < 0.4 ? [{ c, w, y0: y - oy, y1: Math.min(G0 - 0.02, y - oy + 2.9) }] : []; }).sort((a, b) => a.c - b.c);
   return {
     id: `ch${id}`, name: 'Penn South', address: 'Penn South, West 23rd to 28th Street', gameId: id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, reveal: 0.12, blades: [], ownSigns: true, ownFar: true, tint: { brick: BRICK },
     faces: es.filter((e) => e.L > 0.05).map((e) => ({ a: e.a, b: e.b, kind: 'street' as const, bay: 2.9, margin: 0.4 })),
@@ -43,10 +51,17 @@ function tower(id: number, joined?: number): BuildingSpec {
       begin(k, lod, t, id);
       if (part === 'distant') { const far = farOnly(k, FAR); for (const e of es) { k.f = t.frameFor(e.a, e.b, oy).fr; k.col = FAR; k.grime = 1; if (e.L < 2.4) k.wall('paint', 0, e.L, -0.6, H, 0); else { const n = Math.max(1, Math.round(e.L / 2.9)); k.wall('paint', 0, e.L, -0.6, 0.4, 0); far.windows(0, e.L, 0.4, H - 0.4, N, n, false); k.col = SLAB; k.wall('paint', 0, e.L, H - 0.4, H, 0); } } k.col = FAR; k.f = mid(oy); lift(k, 'paint'); k.resetState(); return; }
       const P = plain();
+      const foot = (L: number, ds: Door[]) => { let q = 0; for (const o of ds) { k.wall('brick', q, o.c - o.w / 2, -1.2, 0, 0); k.wall('brick', o.c - o.w / 2, o.c + o.w / 2, -1.2, Math.min(0, o.y0), 0); q = o.c + o.w / 2; } k.wall('brick', q, L, -1.2, 0, 0); };
+      const pane = (a: number, b: number, y0: number, y1: number, d: number, on: boolean, blind: number) => { const c = (a + b) / 2; k.col = null; k.grime = 1; k.rgb = t.glassRGB(on, rnd(), (b - a) / 2, blind, 0); k.uvMap = (x, y) => [x - c, y - y0]; k.wall('glass', a, b, y0, y1, d); k.rgb = null; k.uvMap = null; };
+      const flatWins = (w: Win[]) => { for (const q of w) pane(q.c - q.w / 2, q.c + q.w / 2, q.y0, q.y1, 0.012, rnd() < 0.38, 99); };
+      const entrance = (o: Door) => { const a = o.c - o.w / 2, b = o.c + o.w / 2; k.col = null; k.grime = 1; k.wall('clearglass', a, b, Math.min(0, o.y0), o.y1, 0);
+        paint(FRAME, 0.9); for (const [p, q] of [[a - 0.12, a], [b, b + 0.12]]) k.box('paint', p, q, o.y0, o.y1, 0, 0.07, ['back'], 0.9, 0.6); k.box('paint', a - 0.12, b + 0.12, o.y1, o.y1 + 0.1, 0, 0.07, ['back'], 0.9, 0.6); k.wall('paint', a, b, o.y0 + 2.25, o.y0 + 2.33, 0.03);
+        paint(SLAB, 1); k.box('paint', o.c - 1.7, o.c + 1.7, o.y1 + 0.1, o.y1 + 0.26, 0, 1.5, ['back'], 0.95, 0.5); paint(null, 1); };
       for (const e of es) {
-        k.f = t.frameFor(e.a, e.b, oy).fr; const st = stack(e), cols = e.L < 2.4 ? [] : roomy(e, st), deep = lod === 0 ? 5 : 0, by = st < 0 ? 0.15 : e.L - 3.75;
-        const holes = (n: number): Win[] => { const w = cols.map((q): Win => ({ c: q.c, w: q.w, y0: Y(n) + (q.w < 1 ? 1.35 : 0.85), y1: Y(n) + 2.3 })); if (st && n) w.push({ c: by + 1.8, w: 2.5, y0: Y(n) + 0.14, y1: Y(n) + 2.3 }); return w; };
-        paint(null, 0.92); k.wall('brick', 0, e.L, -1.2, 0, 0); if (Y(deep) < H) k.wall('brick', 0, e.L, Y(deep), H, 0); for (let n = 0; n < deep; n++) { paint(null, 0.92); const w = holes(n); wallWith('brick', 0, e.L, Y(n), Y(n + 1), w); for (const q of w) win(q, 'brick', 0, 0.13, 0.38); }
+        k.f = t.frameFor(e.a, e.b, oy).fr; const st = stack(e), cols = e.L < 2.4 ? [] : roomy(e, st), doors = doorsOn(e, oy), deep = lod === 0 ? 5 : doors.length ? 1 : 0, by = st < 0 ? 0.15 : e.L - 3.75;
+        const holes = (n: number): Win[] => { const w = cols.map((q): Win => ({ c: q.c, w: q.w, y0: Y(n) + (q.w < 1 ? 1.35 : 0.85), y1: Y(n) + 2.3 })); if (st && n) w.push({ c: by + 1.8, w: 2.5, y0: Y(n) + 0.14, y1: Y(n) + 2.3 }); return n ? w : w.filter((q) => !doors.some((o) => Math.abs(o.c - q.c) < o.w / 2 + q.w / 2 + 0.55)); };
+        paint(null, 0.92); foot(e.L, doors); if (Y(deep) < H) k.wall('brick', 0, e.L, Y(deep), H, 0); for (let n = 0; n < deep; n++) { paint(null, 0.92); const w = holes(n); if (n || !doors.length) wallWith('brick', 0, e.L, Y(n), Y(n + 1), w); else { let q0 = 0; for (const o of [...doors, null]) { const a = q0, b = o ? o.c - o.w / 2 : e.L; wallWith('brick', a, b, 0, G0, w.filter((q) => q.c > a && q.c < b)); if (o) { k.wall('brick', b, b + o.w, o.y1, G0, 0); q0 = b + o.w; } } } if (lod < 2) for (const q of w) win(q, 'brick', 0, 0.13, 0.38); else flatWins(w); }
+        for (const o of doors) entrance(o);
         // the floor lines and the coping
         paint(SLAB, 0.85); for (let n = 1; n <= N; n++) { const y = n < N ? Y(n) : H - 0.24; k.wall(P, 0, e.L, y - 0.1, y + (n < N ? 0.12 : 0.26), 0.045); }
         // the windows: a metal frame with a rail between a fixed light and a sliding one
@@ -60,7 +75,7 @@ function tower(id: number, joined?: number): BuildingSpec {
         // the balconies
         if (st) for (let n = 1; n < N; n++) {
           const big = n >= N - 3, x0 = st < 0 ? 0.05 : Math.max(0.05, e.L - (big ? 5.6 : 3.7)), x1 = st < 0 ? Math.min(e.L - 0.05, big ? 5.6 : 3.7) : e.L - 0.05, D = big ? 1.65 : 1.4, y = Y(n), f = k.f;
-          paint(SLAB, 1); k.box(P, x0, x1, y - 0.12, y + 0.08, 0, D, ['back'], 0.95, 0.5); if (lod === 2) { paint(RAIL, 1); k.wall('paint', x0, x1, y + 0.72, y + 0.98, D - 0.05); continue; }
+          paint(SLAB, 1); k.box(P, x0, x1, y - 0.12, y + 0.08, 0, D, lod === 2 ? ['back', 'bottom'] : ['back'], 0.95, 0.5); if (lod === 2) { k.poly('paint', [[x0, y - 0.12, 0], [x1, y - 0.12, 0], [x1, y - 0.12, D], [x0, y - 0.12, D]], [0, -0.35, 0.94], 0.4); /* (shaded like a wall: parts.ts, balcony) */ paint(RAIL, 1); k.wall('paint', x0, x1, y + 0.72, y + 0.98, D - 0.05); continue; }
           for (const [p, q] of [[[x0 + 0.05, 0], [x0 + 0.05, D - 0.05]], [[x0 + 0.05, D - 0.05], [x1 - 0.05, D - 0.05]], [[x1 - 0.05, D - 0.05], [x1 - 0.05, 0]]] as [P2, P2][]) {
             const { fr, len } = sub(f, p, q); k.f = fr; paint(null, 0.9); k.wall('iron', 0, len, y + 1.0, y + 1.07, 0); k.wall('wire', 0, len, y + 0.16, y + 0.2, 0); const m = Math.max(1, Math.round(len / (lod ? (n < 8 ? 0.5 : 0.95) : n < 9 ? 0.16 : 0.45))), bw = lod ? 0.03 : 0.018; for (let i = 0; i <= m; i++) { const s = Math.min(len - bw, Math.max(0, (i * len) / m - bw / 2)); k.wall('wire', s, s + bw, y + 0.08, y + 1.0, 0); } k.f = f;
           }

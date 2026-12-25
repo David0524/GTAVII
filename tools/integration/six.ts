@@ -53,6 +53,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   perlaout: { at: [-863.1, 1.3, -159.5], to: [-900, 7, -166] },    // from its middle stool, turned round to the avenue
   perlarow: { at: [-890, 1.7, -152], to: [-862, 6.5, -170] },      // Nos. 286 to 294 from across the avenue
   penn8: { at: [-866, 1.7, -112], to: [-945, 27, -142] },          // Penn South over Eighth Avenue, W 24th to W 25th
+  penndoor: { at: [-900, 1.7, -372], to: [-910, 2.2, -379.2] },    // Delphine's entrance, the tower on W 27th
   penn23: { at: [-1012, 1.7, -22], to: [-1090, 17, -60] },         // and from W 23rd, as the city's photograph of block 747
   chelseanorth: { at: [-690, 1.7, -19.5], to: [-662, 10, -47] },   // the library and the YMCA opposite the hotel
   chw23w: { at: [-628, 1.7, -43], to: [-760, 12, -22] },           // W 23rd west from Seventh, south side
