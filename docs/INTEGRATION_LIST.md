@@ -10,7 +10,7 @@ Updated with every push. "Newest" is the newest commit on the owner's branch whe
 | 0 | Madison Square, W 23rd | exteriors-madison-sq | a83d04358 | yes, KIT 1.3 (454bda82e) | | newer work waits for KIT 1.4; clash in tests/heroInstall.test.ts |
 | 1 | Tenderloin, W 27th to W 33rd, Fifth to Seventh | exteriors-tenderloin-74 | 02e4d2bf3 | yes | 920 + 11 pass | newer ground floors on the branch wait for the kit owner |
 | 2 | Herald Square, W 34th, Penn | exteriors-herald-74 | 3b34e2609 | no; merged locally with all rooms | front tests pass; full suite not since 1d7c9d01e | waits for KIT 1.4's brick, or goes without. Open with engine: old collision above ten lowered buildings, Post Office steps |
-| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | 104fdd2f8 | no; merged locally on Herald | 3689 pass, 0 fail | its turn after Herald |
+| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | 0cc1d4211 | no; merged locally on Herald | 4905 pass, 1 fail (neck, fixed here) | its turn after Herald |
 | 4 | Fifth and Madison from W 27th, Empire State | exteriors-fifth-74 | 271dc10c7 + two patches of 3e696ab34 | no; merged locally, goes BEFORE Herald | 812 + 371 pass, 0 fail | tests and pictures; the 277 corner stays out |
 | 5 | 42nd St, Bryant Park, Fifth above 35th | exteriors-42nd-74 | e1bd12ffa | no | not given yet | after Fifth; engine: yes except FacadeMaterial.ts and meshBuilder.ts, which need Low within +2% |
 
@@ -20,7 +20,7 @@ Houses 64, 1344, 2631, 2653 (Eighth Ave, south of the middle of W 40th): built b
 
 | part | branch | newest | in the build | what blocks it |
 |---|---|---|---|---|
-| rooms, all areas, both interiors chats | interiors-herald | df272c33e | no; merged locally with Herald | goes in with Herald |
+| rooms, all areas, both interiors chats | interiors-herald | 9c1f17ab9 | no; merged locally with Herald | goes in with Herald |
 | sound, Tenderloin | audio-tenderloin-74 | b70241ca4 | no | refresh by its owner on this build |
 
 ## Baked light by block (public/data/gi/blocks.json)
@@ -47,15 +47,42 @@ Engine 9.4.3 (421f10356), loading 7086c3e65 + ce329b842's opening wait, neck fix
 door 13d09da82, ?story=0 for pictures. Fix: a tile waiting for its fronts keeps its real ground (High on WebGPU began on black). Build with `npm run build` or
 `build:fast`: a bare `vite build` leaves out loading's first files.
 
+## The light step (12-25, 5b1ace231; PASSED on both graphics systems, Low and High; only the timing numbers are still to come)
+
+Look critic's light 96cb494c9 (hues kept, a real white, brighter shade by day), bus riders (15X: 120-205 ms a bus down to about 17), car paint 78153b1f7,
+PERF's cheaper Low ground d02786bc5 (?groundlite=0 for before). Seen: New Game on High and Low (WebGL2) pass; Low at noon, in rain and at night; High at noon and
+golden hour. Tests before the Low ground: 1862 unit, 405 gameplay, all pass; 37 ground tests with it; the whole suite passed with it on the Fifth branch, but for one
+timing test that passes alone. New Game on High and the High pictures were taken before the Low ground, which High does not use.
+Seen since the push, all with ?look=hdr&gi=1: Low at noon, 19:15, in rain and at night in three places and New Game (WebGL2); High at night, in rain and in a diner; New Game on
+WebGPU High here, Low and High at oversight. The film look is still the default; the switch to HDR and baked light is its own commit, coming next.
+Known: cars look as if they hover by day; the look critic's shadow fix comes later.
+
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
 | step | commit | frame against 9.4 | main thread against 9.4 | against the step before |
 |---|---|---|---|---|
 | the stack | 029681ec6 | +32.2% (24.9 to 37.8) | +51.4% (33.1 to 70.6) | frame +0.6%, main thread -8.6%, draws -8% |
+| the Tenderloin step | 5ce7563fb | +30.4% on the walk | not split out | walk +0.9%; standing at the Corwin +22%, over the limit, being split by the timing chat |
 
-Optimizations go in as soon as they come, ahead of new content. High is not measured yet.
-Start on High, WebGL2 (loading chat): 132.7 MB before first control (goal 25), 760 MB of textures (limit 700). No build with new areas goes to players before
+Optimizations go in as soon as they come, ahead of new content. High on 5ce7563fb against 9.4: +14.9% (W 23rd +42% and +79%).
+Start on High, WebGL2 (loading chat): on dcde3ebf5 34.4 MB before first control (goal 25; it was 132.7), textures 392 to 599 MB (limit 700, met). No build with new areas goes to players before
 loading's patch is in.
+
+## Known faults in the pushed build
+
+| fault | where | owner | state |
+|---|---|---|---|
+| on Low the dark plate that closes a shop bay stops 10 to 20 cm above a sloping sidewalk | Broadway near W 29th, camera [-167, 1.7, -470] to [-182, 5, -512]; shots/integration/light/low_window_gap.jpg | exteriors 3 | told 12-25 |
+| on Low a headlight pool ends at a hard straight edge on one side | Fifth at Madison Square, 21:50, camera [-16, 1.25, 12] to [-18.5, 0.6, -40]; shots/integration/light/low_headlight_edge.jpg | vehicles | told 12-25 |
+| black teeth along the bottom of cab windshields: dashboard and glass cut into each other | Fifth at Madison Square, 19:15, High; shots/integration/light/cab_windshield.jpg | vehicles | told 12-25 |
+| leaves turn milky white in rain, High and Low | Madison Square; shots/integration/light/rain_leaves.jpg | vegetation | told 12-25 |
+
+## Next steps, in order (oversight, 12-25)
+
+1. (in, passed but for timing) Light step: look critic's light 96cb494c9, bus riders, car paint, cheaper Low ground (d02786bc5).
+2. HDR look and baked light as the default (?look=film, ?gi=0 as the way back); then Fifth, the Empire State, the park's plants 225538de, loading 9066f6653.
+3. Engine 9.4.6 (cccf36c3f), its own step: 117 new houses, 59 redrawn, 54 gone, 28 lower. 34 city tiles clash with streets' curbs and W 33rd, so its data does not go in whole; engine asked how.
+4. Herald 7594c1a42 with interiors 9c1f17ab9, food 6ff846dfd, Garment (new sha to come, on 9.4.6), sim, crowd, 42nd; then weather, characters with hair, movement, vehicles, UI.
 
 ## Waiting, not tied to an area
 

@@ -93,9 +93,9 @@ export class World {
   private queue: string[] = [];
   private pendingCount = 0;
   readonly buildingMat = createFacadeMaterial();
-  readonly groundMat = createGroundMaterial();
+  readonly groundMat: ReturnType<typeof createGroundMaterial>;
   /** covers, patches, cellar doors: everything flat that lies on the ground (world/streets/dressing.ts) */
-  readonly streetDecalMat = createStreetDecalMaterial(this.groundMat.detail);
+  readonly streetDecalMat: ReturnType<typeof createStreetDecalMaterial>;
   /** Curbstones and street decals, from now on for every chunk. Call before the first update. */
   dressStreets(streets: DressStreet[], avoid: Avoid[], marks: Mark[] = []) { for (const w of this.workers) w.postMessage({ dress: { streets, avoid, marks } }); }
   readonly propMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 });
@@ -155,6 +155,7 @@ export class World {
 
   constructor(private quality: QualitySettings, private base = import.meta.env.BASE_URL + 'data/') {
     this.root.name = 'world';
+    this.groundMat = createGroundMaterial(quality.name === 'low'); this.streetDecalMat = createStreetDecalMaterial(this.groundMat.detail);
   }
 
   async load() {
