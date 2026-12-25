@@ -38,7 +38,7 @@ export class FaceActor {
     const out: Mix = { ...this.now };
     // the lids go with the eyes: down with a lowered gaze, up a little with a raised one
     const p = eyes.length ? _e.setFromQuaternion(eyes[0].quaternion, 'YXZ').x : 0; if (Math.abs(p - this.pitch) > 0.2 && blinks && this.blinkT < 0) this.blinkAt = Math.min(this.blinkAt, this.t); this.pitch = ease(this.pitch, p, 0.1);
-    addMix(out, { eyeLookDown_: 1 }, Math.max(0, Math.min(1, p / 0.5))); addMix(out, { eyeLookUp_: 1 }, Math.max(0, Math.min(1, -p / 0.45)));
+    addMix(out, { eyeLookDown_: 1 }, Math.max(0, Math.min(1, p / 0.5))); addMix(out, { eyeLookUp_: 1 }, Math.max(0, Math.min(1.1, -p / 0.3))); // (the lid keeps its place over the iris: at a third less it stood across the pupil)
     // blinks: about every four seconds, quicker while talking; shut in 70 ms, open again in 170 ms, some only half
     if (this.blinkT < 0 && this.t > this.blinkAt) { this.blinkT = 0; this.blinkDeep = this.rnd() < 0.18 ? 0.55 : 1; }
     if (this.blinkT >= 0) { this.blinkT += dt; if (this.blinkT > 0.29) { this.blinkT = -1; this.blinkAt = this.t + (this.rnd() < 0.12 ? 0.25 : (1.4 + this.rnd() * (this.talk > 0.5 ? 3.2 : 5)) / (this.rest.blink ?? 1)); } }
