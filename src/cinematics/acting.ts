@@ -1,9 +1,9 @@
 /**
  * What a face does with a line beyond the mouth, from its words and its emotion: two or three intentions, one a phrase; the brows on the
- * words that count; eyes that come up from the work to the listener and go back; a blink where a thought turns; a breath before speaking;
+ * words that count; a blink where a thought turns; a breath before speaking;
  * a small nod on the stress. Every line gets it (performance.ts); what a scene's author keyed by hand comes first. Fixed for a line, no chance.
  */
-export interface Act { /** [seconds from the line's start, expression, weight, blend] */ expr: [number, string, number, number][]; /** eyes to the listener, from and to */ up: [number, number][]; /** [time, metres down] at the look target */ nod: [number, number][] }
+export interface Act { /** [seconds from the line's start, expression, weight, blend] */ expr: [number, string, number, number][]; /** [time, metres down] at the look target */ nod: [number, number][] }
 type Mood = Record<string, number>;
 /** the face under the whole line, and how lively it is */
 const MOOD: [RegExp, Mood, number][] = [
@@ -18,7 +18,7 @@ const cache = new Map<string, Act>();
 /** `rests`: when the voice falls silent (seconds), where known: the phrases then break where the voice does */
 export function act(text: string, emotion: string | undefined, seconds: number, rests: number[] = []): Act {
   const key = `${text}|${emotion}|${seconds.toFixed(2)}|${rests.length}`, hit = cache.get(key); if (hit) return hit;
-  const out: Act = { expr: [], up: [], nod: [] }; if (emotion === 'inner' || seconds < 0.4) return out;
+  const out: Act = { expr: [], nod: [] }; if (emotion === 'inner' || seconds < 0.4) return out;
   let h = 7; for (const c of text) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; const rnd = () => { h = (Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x297a2d39) | 0; return ((h ^ (h >>> 12)) >>> 0) / 4294967296; };
   const [, mood, live] = MOOD.find(([re]) => re.test(emotion ?? '')) ?? [null, { squint: 0.1, brow_furrow: 0.06 } as Mood, 0.8];
   // phrases, and when each is said: by length, then moved to the voice's own nearest silence
@@ -41,8 +41,6 @@ export function act(text: string, emotion: string | undefined, seconds: number, 
     // each phrase has its own weight: the mood grows and gives way, the second half of a line stronger than the first
     for (const m in mood) if (m !== 'brow_furrow' && m !== 'brow_raise') E(a + 0.05, m, mood[m] * (0.75 + 0.5 * rnd() + (last ? 0.15 : 0)), 0.5);
     raised = lifted; if (words.length > 1) out.nod.push([at, (no ? 0.03 : 0.045) * f]);
-    // the eyes come up for what is meant for the other person: a claim, a question, the last word; short beats stay with the work
-    if (words.length >= 4 || last || ask) out.up.push([a + d * (words.length >= 4 ? 0.3 : 0.05), b + (last ? 0.6 : 0.12)]);
     if (!last && (d > 0.9 || rnd() < 0.5)) { const q = b - 0.02; for (const s of ['blink_l', 'blink_r']) { E(q, s, 1, 0.07); E(q + 0.11, s, 0, 0.16); } }
   });
   for (const n of new Set(out.expr.map((e) => e[1]))) E(seconds + 0.5, n, 0, 0.8);

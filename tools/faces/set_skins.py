@@ -28,6 +28,7 @@ AGE = dict(marjorie_kell=44, mi_sook_baek=38, mei_lin_chow=45, albertine_cho=68,
            pier17_detective=40, lou_ferraro=66, myrna_pelletier=61, marty_fence=55, janos_tibor=63, augustus_kitt=58, ezekiel_barber=72, otto_krause=64, ignatz_hallisey=71, walter_feeney=63)
 for k, y in AGE.items(): L['cast_' + k]['sculpt'] = {**(L['cast_' + k].get('sculpt') or {}), 'old': round(min(1.25, max(.3 if 'cast_' + k in WOMEN else .22, (y - 30) / 34)), 2)}
 for k, o, n in (('claudette_bijou', .6, .9), ('nora_finch', .7, 1.0), ('ruth_calloway', .45, .7)): L['cast_' + k]['sculpt'].update(old=o, naso=n, undereye=n)       # (round cheeks, smooth skin: they read years too young without)
+L['cast_carl_mayhew']['tone'] = '#cf9a7e'; L['cast_carl_mayhew']['flush'] = .75     # (outdoors half his life; he read far too pale in the opening)
 L['nick_ict_a']['sculpt'] = {**(L['nick_ict_a'].get('sculpt') or {}), 'old': .4}
 out = json.dumps(L, indent=ind, ensure_ascii=False)
 open(F + '.new', 'w').write(out); os.replace(F + '.new', F)

@@ -21,7 +21,9 @@ import { execFileSync } from 'node:child_process';
 import { encodeToKTX2 } from 'ktx2-encoder';
 import { gpuBytes, type TextureKind } from '../../src/render/textureTiers';
 
-interface Entry { src: string; out: string; kind: TextureKind; /** hero close-up surface: data maps may keep the 2K tier */ hero?: boolean }
+interface Entry { src: string; out: string; kind: TextureKind; /** hero close-up surface: data maps may keep the 2K tier */ hero?: boolean;
+  /** colour as UASTC, not ETC1S: skin. ETC1S keeps one colour per 4x4 block from a small book, and on dark skin its blue was up to 11 levels of
+   *  about 28 off: violet blotches on cheeks and temples, a green cast between them (24 Dec, tools/faces). Twice the GPU bytes, 4x the file */ fine?: boolean }
 const args = process.argv.slice(2);
 const listFile = args.find((a) => !a.startsWith('--'));
 if (!listFile) { console.error('usage: tsx tools/textures/ktx2.ts <list.json> [--tiers 512,1024,2048] [--force]'); process.exit(2); }
@@ -63,14 +65,14 @@ for (const e of list) {
     if (!force && fs.existsSync(file) && fs.statSync(file).mtimeMs > fs.statSync(src).mtimeMs) {
       meta.tiers.push(t); meta.bytes[t] = fs.statSync(file).size; meta.gpuBytes[t] = gpuBytes(img.width, img.height, e.kind); continue;
     }
-    const color = e.kind === 'color';
+    const color = e.kind === 'color', small = color && !e.fine;
     const ktx = await encodeToKTX2(new Uint8Array(1), {
-      isUASTC: !color, qualityLevel: 255, compressionLevel: 2, generateMipmap: true,
-      needSupercompression: !color, isNormalMap: e.kind === 'normal', isSetKTX2SRGBTransferFunc: color, isPerceptual: color,
+      isUASTC: !small, qualityLevel: 255, ...(e.fine ? { enableRDO: true, rdoQualityLevel: 1 } : {}), compressionLevel: 2, generateMipmap: true,
+      needSupercompression: !small, isNormalMap: e.kind === 'normal', isSetKTX2SRGBTransferFunc: color, isPerceptual: color,
       imageDecoder: async () => ({ data: img.data, width: img.width, height: img.height }),
     } as never);
     fs.writeFileSync(file, ktx);
-    meta.tiers.push(t); meta.bytes[t] = ktx.length; meta.gpuBytes[t] = gpuBytes(img.width, img.height, e.kind);
+    meta.tiers.push(t); meta.bytes[t] = ktx.length; meta.gpuBytes[t] = gpuBytes(img.width, img.height, small ? e.kind : 'normal');
     total += ktx.length;
     console.log(`${path.relative(ROOT, file)}  ${img.width}x${img.height}  ${(ktx.length / 1024).toFixed(0)} KiB file, ~${(meta.gpuBytes[t] / 1048576).toFixed(1)} MiB GPU`);
   }

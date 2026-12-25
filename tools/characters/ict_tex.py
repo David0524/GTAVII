@@ -98,11 +98,11 @@ MV = 0.4313
 XC = 0.092
 xa = np.abs(u - 0.5); xl = xa / XC; inX = xl < 1; T_ = lambda *k: np.interp(xa, [0, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, XC], k)
 cU = T_(0.464, 0.4639, 0.4635, 0.462, 0.4605, 0.459, 0.4565, 0.4555, 0.461); cL = T_(0.3965, 0.3965, 0.397, 0.405, 0.415, 0.425, 0.435, 0.445, 0.457)
-jit = 0.0016 * (fbm(p, 900, 2) - 0.5)                               # the border is not a drawn line
+jit = 0.003 * (fbm(p, 900, 2) - 0.5)                               # the border is not a drawn line
 full = float(job.get('lipFull', 1.0))
 bU = cU + (T_(0.5075, 0.512, 0.511, 0.509, 0.5065, 0.503, 0.498, 0.490, 0.466) - cU) * full + jit
 bL = cL - (cL - T_(0.349, 0.350, 0.3515, 0.354, 0.359, 0.366, 0.378, 0.397, 0.452)) * full + jit
-lipU = ss(bU + 0.0022, bU - 0.0022, v) * (v > cU - 0.001); lipL = ss(bL - 0.003, bL + 0.003, v) * (v < cL + 0.001)
+lipU = ss(bU + 0.0036, bU - 0.0032, v) * (v > cU - 0.001); lipL = ss(bL - 0.0046, bL + 0.004, v) * (v < cL + 0.001)
 inner = (v <= cU) & (v >= cL)
 lipM = np.where(inner, 1.0, np.maximum(lipU, lipL)) * isF * inX
 dv = np.where(v > 0.43, v - cU, cL - v)                             # 0 where the lips meet, growing outward
@@ -164,21 +164,31 @@ col = mulc(alarM, (0.82, 0.78, 0.78))
 col = mulc(ss(0.15, 0.07, np.minimum(u, 1 - u)) * ss(0.42, 0.5, v) * ss(0.73, 0.65, v), (0.95, 0.91, 0.91))
 # lips
 bl = float(base @ np.array([0.3, 0.6, 0.1])); fair = ss(0.06, 0.3, np.array([bl]))[0]
-lipOuter = base * (np.array([0.74, 0.62, 0.68]) * (1 - fair) + np.array([0.86, 0.55, 0.57]) * fair)
+lipOuter = base * (np.array([0.66, 0.58, 0.62]) * (1 - fair) + np.array([0.86, 0.55, 0.57]) * fair)
 if job.get('lip'): lipOuter = 0.35 * lipOuter + 0.65 * lin(job['lip'])
-lipIn = base * (np.array([1.0, 0.6, 0.62]) * (1 - fair) + np.array([0.64, 0.31, 0.33]) * fair)
+lipIn = base * (np.array([0.84, 0.58, 0.60]) * (1 - fair) + np.array([0.64, 0.31, 0.33]) * fair)
 # (real lips are only a little redder than the skin round them, a man's less than a woman's; docs/refs/faces.md 1.1)
 lk_ = float(job.get('lipSat', 1.0)); lipOuter = base * (lipOuter / base) ** lk_ * (1 - .04 * (1 - lk_)); lipIn = base * (lipIn / base) ** (0.5 + 0.5 * lk_)
 lipC = lipOuter[None] * (1 - lipInner[:, None]) + lipIn[None] * lipInner[:, None]
 lipC *= (1 + 0.12 * (fbm(p + 1.7, 900, 2) - 0.5))[:, None]
+if SK_: # the upper lip darker (it faces down), the colour uneven along both, the lower one's middle paler
+    lipC *= (1 - (.10 + .10 * (1 - fair)) * lipU + .06 * blob(u, v, .5, .43, .05, .02) + .22 * (fbm(p + 13, 190, 2) - .5))[:, None]
 # a drier, lighter rim and fine upright lines
 lipC *= (1 - 0.10 * np.clip(np.sin(2 * np.pi * (u - 0.5) / 0.0026 + 3 * vnoise(p * 600)), 0, 1) * (0.4 + 0.6 * vnoise(p * 300)))[:, None]
 # blood under the skin: cheeks, nose, chin, ears, round the eyes; broken up, uneven from side to side; less seen on deep skin
 fl = float(job.get('flush', 0.35)); sideK = 1 + 0.25 * (fbm(p * np.array([1, 0, 0]) + rng_seed, 6, 1) - 0.5)
 bloodM = np.clip(0.9 * np.maximum(blob(u, v, 0.31, 0.6, 0.09, 0.075), blob(u, v, 0.69, 0.6, 0.09, 0.075)) + 0.95 * blob(u, v, 0.5, 0.59, 0.05, 0.045) + 0.45 * blob(u, v, 0.5, 0.3, 0.07, 0.04) + (1.0 if SK_ else 0.55) * ss(0.15, 0.06, np.minimum(u, 1 - u)) * ss(0.42, 0.5, v) * ss(0.73, 0.65, v) + (0.5 * noseM if SK_ else 0) + 0.3 * eyeM, 0, 1.4)
 bloodM *= (0.55 + 0.9 * fbm(p + 5.5, 90, 3)) * sideK * (isF)
-kb = (0.35 + fl) * (0.45 + 0.55 * fair) * (0.6 if SK_ else 1)
+kb = (0.35 + fl) * (0.45 + 0.55 * fair) * (0.8 if SK_ else 1)
 col *= 1 - (bloodM * kb * (.12 + .88 * fair if SK_ else 1))[:, None] * np.array([0.06, 0.40, 0.36])[None]
+if SK_:
+    # a face has zones (oversight on F7: "even over the whole face"): the forehead paler, the sockets darker and cooler, the jaw's edge and the
+    # skin round the mouth duller; on deep skin the high planes (brow, bridge, cheekbones, chin) are lighter and warmer than the hollows
+    up_ = blob(u, v, 0.5, 0.84, 0.2, 0.075) * (1 - hairM); ridge = np.maximum(blob(u, v, 0.5, 0.66, 0.02, 0.07), np.maximum(blob(u, v, 0.3, 0.63, 0.055, 0.03), blob(u, v, 0.7, 0.63, 0.055, 0.03))) + .6 * blob(u, v, .5, .36, .05, .03)
+    low_ = ss(.2, .32, np.abs(u - .5)) * ss(.62, .5, v); z_ = 1 + .25 * (fbm(p + 41, 55, 2) - .5); d_ = 1 - fair
+    zone = np.log1p((.05 + .06 * d_) * up_ + .13 * d_ * ridge) - (.10 + .08 * d_) * eyeM - (.05 + .07 * d_) * perioral - (.03 + .08 * d_) * low_
+    col = col * np.exp((zone * z_ * isF)[:, None] * np.array([1, 1.06, 1.12])[None])
+    col *= 1 - ((ridge * d_ * .5 + up_ * .15) * isF)[:, None] * np.array([0, .02, .06])[None]
 # the forehead a little yellower, the beard's area a little cooler on men; freckles and moles where asked
 col *= 1 - (blob(u, v, 0.5, 0.86, 0.22, 0.07) * isF)[:, None] * np.array([0, 0.015, 0.06])[None]
 if job.get('freckles'):
@@ -405,6 +415,7 @@ rough -= (0.09 if SK_ else 0.06) * tzone + (0.05 * noseM if SK_ else 0)
 rough += 0.04 * cheekM
 rough = rough * (1 - lipM) + (0.42 - 0.12 * lipInner) * lipM
 rough += 0.06 * (fbm(p + 9.1, 120, 2) - 0.5) * skinMask
+if SK_: rough += (.10 * (fbm(p + 77, 60, 2) - .5) - .035 * ridge + .03 * low_ + .02 * eyeM) * (1 - lipM) * isF     # (oil lies in patches, and on the high planes)
 if SK_: rough -= np.clip(0.085 * SK_['gloss'], -.12, .14) * (1 - lipM) * isF
 rough = np.where(hairM > 0.5, 0.6, rough) - 0.12 * scarM
 rough = rough * (1 - rimM) + .26 * rimM   # (under 0.12 the material takes a texel for eyeball)
