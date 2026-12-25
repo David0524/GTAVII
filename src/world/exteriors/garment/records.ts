@@ -1,5 +1,5 @@
 /**
- * Ninth Avenue and its corners as they stood, house by house, from building research 2's records (docs/research/buildings/736, 737 and 759 to 763 on
+ * Ninth and Eighth Avenue and their corners as they stood, house by house, from building research 2's records (docs/research/buildings/736, 737, 759 to 763 and 785 to 789 on
  * claude/building-research-74-west: city tax photographs of 1983 to 1988 and the National Register form of the Paddy's Market district). They replace
  * the row kit's guess for storeys, bays, wall, window heads, cornice and fire escapes. Shops and signs are not from there. Brick and
  * trim colors: photographs of today in the same form (its pages 67 to 81); a painted wall is as seen in the 1980s and may be later than 1974. `c`: how sure the record is (B a dated description and a photograph, C a 1980s photograph or the form alone).
@@ -14,7 +14,7 @@ type At = 'n' | 's' | 'e' | 'w' | 'm' | number;
 interface Rec {
   c: 'B' | 'C'; /** storeys over the shop */ up: number; /** windows across on the avenue and on the side street */ ave?: number; side?: number;
   wall: 'red' | 'darkred' | 'dark' | 'tan' | 'cream' | 'white' | 'gray' | 'pink' | 'brownstone'; heads: HeadStyle; crown: 'bracket' | 'corbel' | 'parapet';
-  /** lintels, sills and bands, as a multiplier on the kit's gray stone */ stone?: V3; /** the cornice's paint and height, if it stood out */ trim?: V3; tall?: number; /** stone bands at the lower floors */ bands?: boolean; /** window width, m */ w?: number;
+  /** lintels, sills and bands, as a multiplier on the kit's gray stone */ stone?: V3; /** the cornice's paint and height, if it stood out */ trim?: V3; tall?: number; /** stone bands at the lower floors */ bands?: boolean; /** window width, m */ w?: number; /** floors that differ, from the first over the shops up: a sheet of showroom glass, a pair, a round arch (absent: one window a bay) */ rows?: ('show' | 'pair' | 'arch' | 'one')[];
   /** fire escapes: which street, where, how many windows wide */ fe?: ['ave' | 'side', At, number][];
 }
 const WALLS: Record<Rec['wall'], [MatKey, V3 | null]> = { red: ['brick', [1, 1, 1]], darkred: ['brick', [0.76, 0.68, 0.7]], dark: ['brick_soot', null], tan: ['brick_paint', [2.6, 1.8, 1.55]], cream: ['brick_paint', PAINT[0]], white: ['brick_paint', PAINT[4]], gray: ['brick_paint', PAINT[2]], pink: ['brick_paint', [3.6, 2.2, 2.1]], brownstone: ['brownstone', [1, 1, 1]] };
@@ -59,6 +59,18 @@ export const RECORDS: Record<number, Rec> = {
   3078: { c: 'C', up: 4, ave: 4, wall: 'red', heads: 'lintel', crown: 'bracket', fe: [['ave', 'm', 2]] },
   975: { c: 'C', up: 4, ave: 4, wall: 'pink', heads: 'lintel', crown: 'bracket', fe: [['ave', 'm', 2]] },
   1072: { c: 'C', up: 4, ave: 4, wall: 'cream', heads: 'lintel', crown: 'bracket', fe: [['ave', 'm', 2]] },
+  // Eighth Avenue, W 35th to W 40th (blocks 760 to 763 and 785 to 789)
+  2794: { c: 'C', up: 5, ave: 2, side: 8, wall: 'white', heads: 'lintel', crown: 'parapet', rows: ['show', 'show', 'pair', 'pair', 'pair'] },
+  2492: { c: 'C', up: 5, ave: 3, side: 10, wall: 'white', heads: 'lintel', crown: 'bracket', trim: BLACK, tall: 1.4, rows: ['show', 'one', 'arch', 'one', 'arch'] },
+  1443: { c: 'C', up: 2, ave: 2, side: 9, wall: 'tan', heads: 'lintel', crown: 'bracket', trim: BLACK, tall: 1.5 },
+  1344: { c: 'C', up: 1, ave: 9, side: 9, wall: 'dark', heads: 'lintel', crown: 'parapet', rows: ['show'] },
+  2631: { c: 'C', up: 0, wall: 'white', heads: 'lintel', crown: 'parapet' },
+  2653: { c: 'C', up: 1, ave: 5, side: 8, wall: 'cream', heads: 'lintel', crown: 'parapet', rows: ['show'] },
+  1497: { c: 'C', up: 2, ave: 2, side: 6, wall: 'white', heads: 'frame', crown: 'parapet', rows: ['pair', 'pair'] },
+  2770: { c: 'C', up: 0, wall: 'dark', heads: 'lintel', crown: 'parapet' },
+  497: { c: 'C', up: 4, ave: 4, wall: 'cream', heads: 'lintel', crown: 'bracket', fe: [['ave', 'm', 2]] },
+  3021: { c: 'C', up: 3, ave: 3, wall: 'darkred', heads: 'lintel', crown: 'parapet', stone: [1.4, 1.35, 1.25] },
+  1711: { c: 'C', up: 4, ave: 3, side: 6, wall: 'red', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 'm', 1], ['side', 'm', 1]] },
   // blocks 736 and 737, the west side
   2985: { c: 'C', up: 4, side: 3, wall: 'dark', heads: 'lintel', crown: 'parapet' },
   879: { c: 'C', up: 3, ave: 4, side: 11, wall: 'tan', heads: 'lintel', crown: 'bracket', trim: [0.13, 0.085, 0.06], fe: [['side', 'w', 1]] },
@@ -76,7 +88,7 @@ export const RECORDS: Record<number, Rec> = {
 /** the row kit's house, set right by its record. Doors, shops and lot walls stay as they are */
 export function byRecord(s: BuildingSpec): BuildingSpec {
   const r = RECORDS[s.gameId]; if (!r) return s;
-  const [mat, tone] = WALLS[r.wall], ch = r.tall ?? (r.crown === 'parapet' ? 0.8 : 1.05), total = s.roofH, shop = Math.max(3.5, Math.min(4.4, total - ch - r.up * 2.85)), rest = total - ch - shop;
+  const [mat, tone] = WALLS[r.wall], ch0 = r.tall ?? (r.crown === 'parapet' ? 0.8 : 1.05), total = s.roofH, ch = r.up ? ch0 : Math.max(0.8, total - 4.1), shop = Math.max(3.5, Math.min(r.up > 2 ? 4.4 : 4.8, total - ch - r.up * 2.85)), rest = total - ch - shop;
   const share = Array.from({ length: r.up }, (_, i) => 1.08 - (r.up > 1 ? (0.16 * i) / (r.up - 1) : 0.08)), sum = share.reduce((a, b) => a + b, 0), way = (f: FaceSpec): 'ave' | 'side' => (Math.abs(f.b[1] - f.a[1]) > Math.abs(f.b[0] - f.a[0]) ? 'ave' : 'side');
   const faces = s.faces.map((f): FaceSpec => {
     const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), k = way(f), n = L < 4.5 ? undefined : r[k], q: FaceSpec = { ...f, fireEscape: undefined }; if (!n) return n === undefined && L > 4.5 && r[k] === undefined ? { ...f, fireEscape: undefined } : q;
@@ -86,7 +98,7 @@ export function byRecord(s: BuildingSpec): BuildingSpec {
     return { ...q, fireEscape: { bays, fromFloor: 1, span } };
   });
   const narrowest = Math.min(...faces.filter((f) => f.kind === 'street').map((f) => f.bay ?? 3));
-  const floors = [{ ...s.floors[0], h: +shop.toFixed(3) }, ...share.map((q, i) => { const h = +((rest * q) / sum).toFixed(3); return { kind: 'single' as const, h, mat, trim: 'stone' as const, w: r.w ?? Math.min(1.0, narrowest - 0.62), sill: Math.min(0.72, h * 0.25), head: +(h - Math.min(0.55, h * 0.18)).toFixed(3), surround: true, courseAbove: r.bands && i < 2 ? 0.24 : undefined }; })];
+  const floors = [{ ...s.floors[0], h: +shop.toFixed(3) }, ...share.map((q, i) => { const h = +((rest * q) / sum).toFixed(3); const row = r.rows?.[i] ?? 'one', wide = row === 'show'; return { kind: row === 'pair' ? 'paired' as const : row === 'arch' ? 'arched' as const : 'single' as const, h, mat, trim: 'stone' as const, w: r.w ?? (wide ? narrowest - 0.4 : row === 'pair' ? Math.min(1.2, narrowest / 2 - 0.45) : row === 'arch' ? Math.min(1.5, narrowest - 0.7) : Math.min(1.0, narrowest - 0.62)), sill: Math.min(0.72, h * 0.25), head: +(h - Math.min(0.55, h * 0.18)).toFixed(3), surround: true, courseAbove: r.bands && i < 2 ? 0.24 : undefined }; })];
   const tint = { ...s.tint, ...(tone ? { [mat]: tone } : {}), ...(r.trim ? { paint: r.trim } : {}), ...(r.stone ? { stone: r.stone } : {}) }, own = mat === 'brick_paint' ? 'brick_paint' as const : 'brick' as const;
   return { ...s, floors, faces, tint, heads: r.heads, crown: r.crown, cornice: { h: ch, proj: r.crown === 'parapet' ? 0.1 : 0.7, corbel: own }, piers: undefined, reveal: 0.2 };
 }
