@@ -4,7 +4,7 @@ import type { BuildingSpec, FaceSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { massWalls, type Mass } from '../mass';
 import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
-import { bank1784, NORTH34 } from './north34';
+import { bank1784, newYorkerBase, NORTH34, NY_BASE } from './north34';
 import { split } from './real34';
 import { BACK_112, NELSON, NEW_YORKER, TERMINAL, W33_130, type TowerPart } from './towerParts';
 import { STEPS } from './w34';
@@ -20,7 +20,7 @@ const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id 
 
 /** street faces with their doors [s, width, shop kind], as rowdata.ts gives them for these ids */
 type Front = [number, number, number, number, [number, number, number][]];
-interface Tower { id: string; name: string; address: string; parts: TowerPart[]; gameId: number; storey: number; bay: number; wall: MatKey; tint: V3; seed: number; fronts: Front[]; kind?: Mass['kind']; others?: Mass[]; lit?: number }
+interface Tower { id: string; name: string; address: string; parts: TowerPart[]; gameId: number; storey: number; bay: number; wall: MatKey; tint: V3; seed: number; fronts: Front[]; kind?: Mass['kind']; others?: Mass[]; lit?: number; /** its brick starts this high: a base of its own stands under it */ above?: number }
 const SHOP = 5.6;
 function tower(t: Tower): BuildingSpec[] {
   const masses: Mass[] = t.parts.map(([, h, ring]) => ({ h, ring, kind: t.kind ?? 'deco' })), pts = t.parts.flatMap(([, , r]) => r), own = t.parts.find((p) => p[0] === t.gameId)![2];
@@ -28,7 +28,7 @@ function tower(t: Tower): BuildingSpec[] {
   const walls = masses.flatMap((m) => massWalls([...masses, ...(t.others ?? [])], m)), common = { name: t.name, address: t.address, gameId: t.gameId, bbox, collapse: 'faces' as const, seat: own, blades: [], reveal: 0.24, heads: 'lintel' as const, tint: { [t.wall]: t.tint, limestone_smooth: [0.72, 0.7, 0.68] as V3, shopfront: [0.7, 0.55, 0.5] as V3 } };
   return [
     { ...common, id: t.id, floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: Math.max(...masses.map((m) => m.h)), faces: walls.map(({ a, b }): FaceSpec => ({ a, b, kind: 'street' })),
-      mass: { masses, storey: t.storey, bay: t.bay, seed: t.seed, wall: t.wall, others: t.others, lit: t.lit, above: SHOP, fronts: t.fronts.map(([a, b, c, d]) => [[a, b], [c, d]] as [P2, P2]) } },
+      mass: { masses, storey: t.storey, bay: t.bay, seed: t.seed, wall: t.wall, others: t.others, lit: t.lit, above: t.above ?? SHOP, fronts: t.fronts.map(([a, b, c, d]) => [[a, b], [c, d]] as [P2, P2]) } },
     { ...common, id: `${t.id}_street`, floors: [{ kind: 'shop', h: SHOP - 0.5, mat: 'limestone_smooth', courseAbove: 0.25, trim: 'limestone_smooth' }], cornice: { h: 0.5, proj: 0.38, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, crown: 'corbel', roofH: SHOP,
       faces: t.fronts.map(([a, b, c, d, doors]): FaceSpec => { const L = Math.hypot(c - a, d - b); return { a: [a, b], b: [c, d], kind: 'street', bay: 4.2, margin: Math.min(0.5, L * 0.06), shopBay: L < 6 ? L : 4.3, hipA: true, hipB: true, doors: doors.map(([s, w, kindId]) => ({ s, w: Math.max(0.95, w), kindId: kindId || undefined })) }; }) },
   ];
@@ -43,10 +43,13 @@ const towers = [
   tower({ id: 'nelson', name: 'Nelson Tower', address: '450 Seventh Avenue', parts: NELSON, gameId: 4731, storey: 3.72, bay: 2.9, wall: 'terracotta_buff', tint: [0.78, 0.72, 0.62], seed: 450, fronts: [
     [-659.42, -922.92, -639.15, -922.94, [[6.84, 1.6, 13], [16.7, 0.95, 0]]], [-621.5, -934.72, -621.59, -967.56, [[28.73, 0.95, 4], [17.34, 0.95, 11]]]] }),
   // closed from April 1972 to 1976: a watchman's lamp here and there, the roof sign dark (docs/refs/exteriors.md)
-  tower({ id: 'newyorker', name: 'Hotel New Yorker', address: '481 Eighth Avenue', parts: NEW_YORKER, gameId: 4798, lit: 0.008, storey: 3.15, bay: 2.55, wall: 'terracotta_buff', tint: [0.6, 0.5, 0.36], seed: 481, fronts: [
+  tower({ id: 'newyorker', name: 'Hotel New Yorker', address: '481 Eighth Avenue', parts: NEW_YORKER, gameId: 4798, above: SHOP + 12.6, lit: 0.008, storey: 3.15, bay: 2.55, wall: 'terracotta_buff', tint: [0.6, 0.5, 0.36], seed: 481, fronts: [
     [-954.53, -922.72, -894.93, -922.79, [[17.4, 0.95, 6], [28.8, 1.6, 13], [38.6, 0.95, 2]]], [-894.93, -922.79, -895.2, -982.84, [[4.6, 0.95, 8], [9.4, 0.95, 16], [13.5, 0.95, 8], [30, 1.6, 13], [42.4, 0.95, 4], [47.4, 0.95, 7], [55.9, 0.95, 21]]], [-895.2, -982.84, -954.53, -982.79, [[24.2, 0.95, 6], [30.2, 1.6, 13], [39.9, 0.95, 8], [55.5, 0.95, 2]]]] }),
   tower({ id: 'terminal', name: 'Pennsylvania Terminal Building', address: '393 Seventh Avenue', parts: TERMINAL, gameId: 5163, storey: 3.85, bay: 3.05, wall: 'terracotta_buff', tint: [0.66, 0.62, 0.55], seed: 393, fronts: [
     [-544.1, -734.84, -584.72, -734.81, [[13.76, 1.6, 13], [37.19, 0.95, 4], [27.84, 0.95, 16], [23.48, 0.95, 1], [4.2, 0.95, 10]]], [-584.72, -734.81, -584.49, -678.76, [[28, 1.6, 13]]], [-584.49, -678.76, -544.1, -678.93, []]] }),
 ];
-export const WEST: Record<string, BuildingSpec> = Object.fromEntries([...rows.flatMap((r) => (NORTH34[r.gameId!] ? split(r, NORTH34[r.gameId!]) : r.gameId === 1784 ? [bank1784(r)] : [r])), ...towers.flat()].map((s) => [s.id, s]));
-export const WEST_GROUPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, ids.flatMap((id) => [`row${id}`, `row${id}_up`, `row${id}_low`]).filter((id) => WEST[id])])), ...Object.fromEntries(towers.map(([a, b]) => [a.id, [a.id, b.id]])) };
+const nyFronts = [[-954.53, -922.72, -894.93, -922.79], [-894.93, -922.79, -895.2, -982.84], [-895.2, -982.84, -954.53, -982.79]].map(([a, b, c, d]) => ({ a: [a, b] as P2, b: [c, d] as P2, kind: 'street' as const }));
+const NYT = towers.find((t) => t[0].id === 'newyorker')!, nyBase: BuildingSpec = { ...NYT[1], id: 'newyorker_base', name: 'Hotel New Yorker, stone base', lift: SHOP, floors: [{ kind: 'single', h: 13.8 }], cornice: { h: 0, proj: 0 }, roofH: NY_BASE, reveal: 0.42, tint: { ...NYT[1].tint, paint: [0.13, 0.12, 0.1] as V3 }, faces: nyFronts, blades: [], ownFar: true, build: newYorkerBase(nyFronts),
+  proxy: (k, oy, t) => { for (const { a, b } of nyFronts) { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.box('shadow', -0.6, L + 0.6, 12.4, 13.8, -0.3, 0.6, []); } } };
+export const WEST: Record<string, BuildingSpec> = Object.fromEntries([...rows.flatMap((r) => (NORTH34[r.gameId!] ? split(r, NORTH34[r.gameId!]) : r.gameId === 1784 ? [bank1784(r)] : [r])), ...towers.flat(), nyBase].map((s) => [s.id, s]));
+export const WEST_GROUPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, ids.flatMap((id) => [`row${id}`, `row${id}_up`, `row${id}_low`]).filter((id) => WEST[id])])), ...Object.fromEntries(towers.map(([a, b]) => [a.id, [a.id, b.id, ...(a.id === 'newyorker' ? ['newyorker_base'] : [])]])) };

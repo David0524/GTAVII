@@ -165,3 +165,35 @@ export const bank1784 = (s: BuildingSpec): BuildingSpec => ({ ...s, id: 'row1784
     k.resetState(); if (part === 'distant') farOnly(k, [0.3, 0.29, 0.27]); k.grime = 0.8; k.worldPoly('roof', rect(BK.x0 - E, BK.x1 + E, BK.z0 - E, BK.z1 + E).map(([x, z]): V3 => [x, oy + BK.h, z]), [0, 1, 0]);
   },
   proxy: (k, oy, t) => { for (const [a, b] of BFACES) { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.wall('shadow', 0.1, L - 0.1, -0.6, BK.slab + 0.2, -0.5); k.box('shadow', -BK.out + 0.06, L + BK.out - 0.06, BK.slab + 0.06, BK.h - 0.05, -0.5, BK.out - 0.06, []); } } });
+
+/** The Hotel New Yorker's base over its shops (1930; NYPL photographs 710161f-a and 1558081 on OldNYC, record 758 of building research 2): pale smooth stone, seven
+ *  tall bays of two floors on each front with metal panels between the floors, a fourth floor of small windows between carved blocks, a stepped ledge. The brick starts over it.
+ *  Closed since April 1972: hardly a light. The side streets' bays are drawn like Eighth Avenue's: GUESS */
+export const NY_BASE = 13.9;
+export const newYorkerBase = (fronts: { a: P2; b: P2 }[]): BuildingSpec['build'] => (k, oy, lod, t, part) => {
+  const S = onStone(0.42, 0.375, 0.3), P: V3 = [0.09, 0.085, 0.075], D = 0.32, Y1 = 8.9, Y2 = 12.3;
+  fronts.forEach(({ a, b }, i) => {
+    begin(k, lod, t, 4798 + i * 5); const { fr, L } = t.frameFor(a, b, oy); k.f = { ...fr, ox: fr.ox + fr.nx * D, oz: fr.oz + fr.nz * D };
+    if (part === 'distant') { const c: V3 = [0.42, 0.375, 0.3], far = farOnly(k, c); k.col = c; far.windows(0, L, 0.6, Y1, 2, 7, false); k.wall('stone', 0, L, 0, 0.6); far.windows(0, L, Y1, Y2, 1, 21, false); k.box('stone', -D, L + D, Y2, NY_BASE, 0, 0.3, ['back'], 1, 0.5); k.col = null; return; }
+    const n = 7, w = L / n, bays = Array.from({ length: n }, (_, q) => (q + 0.5) * w), dark = { lit: 0.01, blinds: 0.6 }, e0 = -D, e1 = L + D;
+    paint(S, 0.96); storey(LS, L, 0, Y1, bays.map((c): Group => ({ c, w: 4.9, n: 4, y0: 0.75, y1: 7.9 })), 0.42, { ...dark, mull: 'paint' });
+    paint(S, 0.96); storey(LS, L, Y1, Y2, bays.flatMap((c) => [-1.75, 0, 1.75].map((q): Group => ({ c: c + q, w: 1.05, n: 1, y0: Y1 + 0.95, y1: Y1 + 2.55 }))), 0.26, dark);
+    paint(S, 0.5); k.poly(LS, [[e0, 0, -0.6], [e1, 0, -0.6], [e1, 0, 0], [e0, 0, 0]], [0, -1, 0]); // its underside, over the shops
+    // the two ends turn the corner to the next front
+    paint(S, 0.94); for (const [s0, s1] of [[e0, 0], [L, e1]]) k.box(LS, s0, s1, -0.02, Y2, -0.5, 0, ['back', 'top'], 1, 0.8);
+    if (lod < 2) {
+      for (const c of bays) { paint(P, 1); k.box('paint', c - 2.45, c + 2.45, 3.75, 4.85, -0.42, -0.24, ['back', 'left', 'right'], 1, 0.7); paint([0.17, 0.155, 0.125], 1); for (let q = 0; q < 4; q++) { const s = c - 1.84 + q * 1.225; for (const [r, d] of [[0.34, -0.23], [0.2, -0.22]]) k.wall('paint', s - r, s + r, 4.3 - r, 4.3 + r, d); paint(P, 1); k.wall('paint', s - 0.11, s + 0.11, 4.19, 4.41, -0.21); paint([0.17, 0.155, 0.125], 1); }
+        // carved blocks over the fourth floor's windows and a stepped frame at the tall bay's head
+        paint(S, 1); for (const q of [-1.75, 0, 1.75]) { k.box(LS, c + q - 0.7, c + q + 0.7, Y1 + 2.62, Y1 + 3.05, 0, 0.2, ['back'], 1, 0.45); k.box(LS, c + q - 0.45, c + q + 0.45, Y1 + 3.05, Y1 + 3.3, 0, 0.12, ['back'], 1, 0.5); } k.box(LS, c - 2.75, c + 2.75, 8.0, 8.22, 0, 0.16, ['back'], 1, 0.45); }
+      for (let q = 0; q <= n; q++) { const s = Math.min(L - 0.62, Math.max(0.62, q * w)); paint(S, 1); k.box(LS, s - 0.62, s + 0.62, 0.2, Y1 - 0.35, 0, 0.14, ['back', 'bottom'], 1, 0.8); paint(S, 0.72); for (let r = 0; r < 4; r++) k.wall(LS, s - 0.42 + r * 0.24, s - 0.3 + r * 0.24, 6.4, 7.8, 0.146); }
+      paint(S, 1); k.box(LS, e0, e1, Y1 - 0.3, Y1, 0, 0.24, ['back'], 1, 0.4); k.box(LS, e0, e1, 0, 0.3, 0, 0.18, ['back'], 1, 0.5);
+      for (let x = 0; x < L - 1; x += 3) { const m = Math.min(L, x + 3); k.rgb = [0.25 + rnd() * 0.4, m - x, rnd()]; k.uvMap = (s, y) => [(s - x) / (m - x), (Y2 - y) / 3]; k.wall('streak', x, m, Y2 - 3, Y2, 0.012); k.rgb = null; k.uvMap = null; }
+    }
+    paint(S, 1); for (const [y0, y1, d] of [[Y2, Y2 + 0.5, 0.42], [Y2 + 0.5, Y2 + 1.05, 0.26], [Y2 + 1.05, NY_BASE, 0.1]]) k.box(LS, e0 - d, e1 + d, y0, y1, -0.5, d, ['back'], 1, 0.4);
+    if (i === 1) { // the flagpole on its carved bracket, no flag since 1972; the long flat marquee on chains over the closed doors
+      const c = L / 2; if (lod < 2) { paint(S, 1); k.box(LS, c - 0.3, c + 0.3, 8.3, 9.0, 0, 0.55, ['back'], 1, 0.5); paint([0.3, 0.29, 0.26], 1); k.bar('paint', [c, 8.9, 0.4], [c, 12.6, 4.4], 0.07); }
+      paint([0.12, 0.1, 0.075], 0.9); k.box('roofkit', c - 8, c + 8, -0.75, 0.05, 0, 3.0, ['back'], 1, 0.6); if (lod < 2) { paint([0.26, 0.22, 0.16], 1); for (let q = 0; q < 26; q++) k.wall('roofkit', c - 7.8 + q * 0.6, c - 7.45 + q * 0.6, -0.6, -0.12, 3.01); paint(null, 0.8); for (const q of [-7.6, -2.6, 2.6, 7.6]) k.bar('iron', [c + q, 0.05, 2.8], [c + q, 3.3, 0], 0.035); }
+    }
+  });
+  k.resetState();
+};
