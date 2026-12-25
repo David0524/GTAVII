@@ -44,6 +44,13 @@ export class CachedCSM extends CSMShadowNode {
     // every cascade sees layer 0 and the shadow-only layer from its first frame (vehicles' LOD2 casters rely on it), the nearest one the
     // detailed casters and the rest their stand-ins
     (self.lights as THREE.DirectionalLight[]).forEach((l, i) => { const cl = l.shadow.camera.layers; if (!cl.isEnabled(i ? SHADOW_FAR_LAYER : SHADOW_NEAR_LAYER)) sunShadowLayers(cl, i === 0); });
+    // what keeps a lit face from striping itself, both parts measured in each cascade's own texels: along the face's normal, and toward the light. They
+    // were 0.6 m and, scaled by the light camera's depth, another 0.5 m near by and 3 m far out: whatever is lower cast no shadow on the ground, so
+    // cars, people and curbs hovered in full sun. Below 2 and 1 a fine grid shows on skin and cloth in the sun (look critic, 2026-12-25)
+    for (const l of self.lights as THREE.DirectionalLight[]) {
+      const c = l.shadow.camera as THREE.OrthographicCamera, texel = (c.right - c.left) / l.shadow.mapSize.width;
+      l.shadow.normalBias = 2 * texel; l.shadow.bias = -texel / (c.far - c.near);
+    }
     this.stats.frames++;
     const far = Math.min((cam as THREE.PerspectiveCamera).far ?? this.maxFar, this.maxFar);
     _dir.subVectors(light.target.position, light.position).normalize();

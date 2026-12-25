@@ -6,7 +6,8 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, If, Loop, abs, dot, float, int, max, smoothstep, step, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, If, Loop, abs, dot, float, int, max, smoothstep, step, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
+import { frameUniform } from './frameUniform';
 import type { PlannedSign } from '../world/storefrontText';
 import type { Lamp } from '../world/lampField';
 import { MERCURY_RGB, SODIUM_RGB } from './lampLight';
@@ -15,7 +16,7 @@ const SHOPS = 20, LAMPS = 8, REACH = 48;
 const arr = (n: number) => Array.from({ length: n }, () => new THREE.Vector4());
 const shopAt = arr(SHOPS), shopN = arr(SHOPS), shopSign = arr(SHOPS), lampAt = arr(LAMPS), lampCol = arr(LAMPS);
 const U = { at: uniformArray(shopAt, 'vec4'), n: uniformArray(shopN, 'vec4'), sign: uniformArray(shopSign, 'vec4'), lamp: uniformArray(lampAt, 'vec4'), lampC: uniformArray(lampCol, 'vec4') } as any;
-const shops = uniform(0, 'int'), lamps = uniform(0, 'int'), window = uniform(new THREE.Color(0, 0, 0));
+const shops = frameUniform(0, 'int'), lamps = frameUniform(0, 'int'), window = frameUniform(new THREE.Color(0, 0, 0));
 
 /** what a ray from P (world) along R sees of them: rgb light, a how much of the way it is a shop front rather than sky */
 export const offscreenGlow = Fn(([P, R]: any[]) => {
