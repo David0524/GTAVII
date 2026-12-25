@@ -10,7 +10,7 @@
  * Fire escapes come from fireEscape.ts. See docs/plans/exteriors_slice.md §3 for the kit list.
  */
 import { shopGroups, shopStyles, type Facing, type ShopStyle } from './shopStyle';
-import { GOODS_CAT } from '../../interiors/shopKinds';
+import { FALLBACK_KINDS, GOODS_CAT } from '../../interiors/shopKinds';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type Frame, type MatKey } from './kit';
 import { heightAt, terrainLoaded } from '../../shared/terrain';
@@ -1283,14 +1283,15 @@ export function escapesOf(spec: BuildingSpec, face: FaceSpec): EscapeLayout[] {
   return face.fireEscape.bays.filter((b) => b < n).map((b) => escapeLayout(m + (b + 0.5) * bw, bw * 0.95, escapeLevels(spec, face), spec.floors[0].h));
 }
 /** what a bay shows where neither a door, interiors' index nor the area says: trades without food (food stands only where it is sold), one or two to a kind of display */
-const MADE_UP = [5, 21, 14, 16, 17, 12, 22, 23, 11];
+const MADE_UP = FALLBACK_KINDS.includes(24) /* interiors' list, once it has the trades without a street name: wholesale, services, closing, empty */ ? [...new Set(FALLBACK_KINDS)] : [5, 21, 14, 16, 17, 12, 22, 23, 11];
 /** the shop nobody named: of those, one whose display this front has shown least, never the neighbor's */
 function madeUpKind(q: number, prev: number, had: number[]): number {
   const uses = (id: number) => had.filter((o) => GOODS_CAT[o] === GOODS_CAT[id]).length, j = Math.floor((((Math.sin(q * 12.9898 + 61) * 43758.5453) % 1) + 1) % 1 * MADE_UP.length);
   return [...MADE_UP.slice(j), ...MADE_UP.slice(0, j)].filter((id) => GOODS_CAT[id] !== GOODS_CAT[prev]).sort((x, y) => uses(x) - uses(y))[0];
 }
-/** the seed that dresses bay i's window: its eighth (floor(seed * 8), the display's version) is another for each of up to eight shops of one kind along a front */
-export const baySeed = (i: number, salt: number, kinds: (number | undefined)[]): number => { const n = kinds.slice(0, i).filter((q) => q === kinds[i]).length; return (((Math.floor(salt * 8) + n * 3) % 8) + 0.02 + 0.96 * ((i * 0.618 + salt) % 1)) / 8; };
+/** the seed that dresses bay i's window: floor(seed * 4), interiors' version of a trade's display, is another one for each of four shops of a kind in a row along a
+ *  front, floor(seed * 8) for each of eight */
+export const baySeed = (i: number, salt: number, kinds: (number | undefined)[]): number => { const n = kinds.slice(0, i).filter((q) => q === kinds[i]).length; return ((((Math.floor(salt * 4) + n) % 4) * 2 + (Math.floor(n / 4) + Math.floor(salt * 8)) % 2) + 0.02 + 0.96 * ((i * 0.618 + salt) % 1)) / 8; };
 export function bayKinds(spec: BuildingSpec, fI: number, live: BayEntry[] | null = null): number[] {
   const face = spec.faces[fI], L = Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]), e = shopEdges(face, L), salt = ((Array.from(`${spec.id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
   let prev = 0; const had: number[] = [];
