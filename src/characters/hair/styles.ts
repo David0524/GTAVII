@@ -131,14 +131,16 @@ export const STYLES: Record<StyleId, () => Style> = {
   cropman: () => coils({ line: HAIRLINES.man, front: -5, h: 0.72 }),
   // thick hair combed straight back with tonic
   back: () => ({
-    sway: 4, line: HAIRLINES.man, front: -4, shine: 0.4, coil: 0, cap: () => 0.96,
+    sway: 6, line: HAIRLINES.man, front: -4, shine: 0.4, coil: 0, cap: () => 0.96,
     flow: (s) => mix(mix(away(s.d, [norm([0, 0.2, 1])]), DOWN, 0.1 + 0.45 * smooth(75, 150, s.az) * smooth(70, -20, s.up)), DOWN, burn(s)),
     vol: (s) => (0.18 + 0.82 * smooth(0, 26, s.inside)) * (0.35 + 0.65 * smooth(-30, 60, s.up)), len: (s) => 0.4 + 0.6 * smooth(-60, 40, s.up),
     layers: [
-      { n: 440, tiles: [0, 1], len: [50, 80], w: [11, 16], h: [1.5, 4], segs: 3, jit: 0.1, depth: [0.05, 0.4], where: (s) => smooth(8, 18, s.inside), core: true },
-      { n: 470, tiles: [0, 1, 2], len: [75, 110], w: [9, 14], h: [4, 8], segs: 7, jit: 0.13, depth: [0.4, 0.8], past: 3, where: (s) => smooth(9, 19, s.inside), core: true },
-      { n: 460, tiles: [2, 3, 3, 4], len: [80, 120], w: [7, 12], h: [6.5, 10], segs: 7, jit: 0.17, wave: { a: 1.4, l: 60 }, depth: [0.75, 1], past: 4, where: (s) => smooth(12, 24, s.inside) },
-      sideburns(2800), edge(3900), fill(3900), haze(260, [7, 10.5]), flyaways(12, [7, 10], [60, 90]),
+      { n: 440, tiles: [0, 1], len: [50, 80], w: [11, 16], h: [1.5, 4], segs: 3, jit: 0.1, depth: [0.05, 0.4], where: (s) => smooth(8, 18, s.inside) * (1 - burn(s)), core: true },
+      { n: 470, tiles: [0, 1, 2], len: [75, 110], w: [9, 14], h: [4, 8], segs: 7, jit: 0.13, depth: [0.4, 0.8], past: 3, where: (s) => smooth(9, 19, s.inside) * (1 - burn(s)), core: true },
+      { n: 460, tiles: [2, 3, 3, 4], len: [80, 120], w: [7, 12], h: [6.5, 10], segs: 7, jit: 0.17, wave: { a: 1.4, l: 60 }, depth: [0.75, 1], past: 4, where: (s) => smooth(12, 24, s.inside) * (1 - burn(s)) },
+      // single hairs lying across the locks, a few of them loose: combed hair is never all parallel
+      { n: 210, soft: true, tiles: [4], len: [55, 95], w: [11, 17], h: [8, 11.5], segs: 6, jit: 0.42, tuck: 0.1, past: 5, depth: [0.9, 1], where: (s) => smooth(14, 26, s.inside) * (1 - burn(s)) },
+      sideburns(2800), edge(3900, [9, 19]), fill(3600), haze(230, [7, 10.5]), flyaways(16, [7, 11], [60, 90]),
     ],
   }),
   // bald on top: a soft white fringe round the sides and back, a few last hairs over the crown
@@ -188,9 +190,9 @@ export const STYLES: Record<StyleId, () => Style> = {
       flow: (s) => mix(mix(away(s.d, [norm([0, 0.25, 1])]), DOWN, 0.1 + 0.3 * smooth(80, 150, s.az) * smooth(70, -20, s.up)), DOWN, burn(s)),
       vol: (s) => (0.16 + 0.84 * smooth(0, 24, s.inside)) * (0.32 + 0.5 * smooth(-30, 60, s.up) + 1.35 * roll(s)), len: (s) => 0.45 + 0.55 * smooth(-60, 40, s.up),
       layers: [
-        { n: 440, tiles: [0, 1], len: [50, 80], w: [11, 16], h: [2, 5], segs: 4, jit: 0.1, depth: [0.05, 0.4], where: (s) => smooth(6, 16, s.inside), core: true },
-        { n: 480, tiles: [0, 1, 2], len: [70, 105], w: [9, 14], h: [5, 9], segs: 8, jit: 0.12, depth: [0.4, 0.8], past: 3, where: (s) => smooth(7, 18, s.inside), core: true },
-        { n: 460, tiles: [2, 3, 3], len: [75, 115], w: [8, 12], h: [8, 12], segs: 8, jit: 0.15, wave: { a: 1.6, l: 70 }, depth: [0.75, 1], past: 4, where: (s) => smooth(9, 21, s.inside) },
+        { n: 440, tiles: [0, 1], len: [50, 80], w: [11, 16], h: [2, 5], segs: 4, jit: 0.1, depth: [0.05, 0.4], where: (s) => smooth(6, 16, s.inside) * (1 - burn(s)), core: true },
+        { n: 480, tiles: [0, 1, 2], len: [70, 105], w: [9, 14], h: [5, 9], segs: 8, jit: 0.12, depth: [0.4, 0.8], past: 3, where: (s) => smooth(7, 18, s.inside) * (1 - burn(s)), core: true },
+        { n: 460, tiles: [2, 3, 3], len: [75, 115], w: [8, 12], h: [8, 12], segs: 8, jit: 0.15, wave: { a: 1.6, l: 70 }, depth: [0.75, 1], past: 4, where: (s) => smooth(9, 21, s.inside) * (1 - burn(s)) },
         sideburns(3600, [11, 18]), edge(3800), fill(3600, [18, 30]), haze(200, [8, 12]), flyaways(10, [9, 13], [60, 90]),
       ],
     };

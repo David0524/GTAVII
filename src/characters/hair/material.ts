@@ -108,7 +108,7 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   // the hairline's single hairs are thinner than a pixel: their share of it, never a cut-out chip
   const fine = smoothstep(0.13, 0.17, A.w), across = fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus(), thin = raw.mul(float(0.4).sub(A.w).div(0.2).clamp(0, 1).mul(2.1)).clamp(0, 0.95).mul(smoothstep(0.05, 0.6, across)).mul(smoothstep(1.0, 0.55, along)).mul(smoothstep(-0.02, 0.15, along));
   const ign = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))))), a0 = select(cap, scalp, mix(card, thin, fine)) as N;
-  m.opacityNode = a0.add(ign.sub(0.5).mul(select(cap, float(0.25), float(0.16))).mul(a0.mul(a0.oneMinus()).mul(4).clamp(0, 1))).clamp(0, 1);
+  m.opacityNode = a0.add(ign.sub(0.5).mul(select(cap, float(0.25), mix(float(0.05), float(0.25), fine))).mul(a0.mul(a0.oneMinus()).mul(4).clamp(0, 1))).clamp(0, 1);
   // no alphaTest: with alpha to coverage three.js turns everything just over the test value fully solid (NodeMaterial.setupDiffuseColor),
   // which threw away every part-covered edge. A mask drops the empty texels; shadows keep the solid part
   m.alphaTest = 0; m.alphaToCoverage = true; (m as N).maskNode = a0.greaterThan(0.02); (m as N).maskShadowNode = a0.greaterThan(0.4);

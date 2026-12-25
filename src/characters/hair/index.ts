@@ -4,6 +4,7 @@ import { Scalp, type HeadSurface } from './scalp';
 import { groomSteps, type Groom } from './groom';
 import { STYLES, type StyleId } from './styles';
 import { groomMaterial, wantHairAtlas, POS_SCALE, type HairLook } from './material';
+import { gustAt } from '../../world/gusts';
 import { SHADOW_ONLY_LAYER } from '../../render/warmup';
 export { loadHairAtlas, setHairAtlasBase, setHairHashed } from './material';
 
@@ -66,6 +67,9 @@ const CAST: Record<string, HairSheet> = {
 };
 /** a film rendered slower than it plays sets __filmTime (s), so the hair moves at the film's speed (tools/hair/film.ts) */
 const clock = () => (globalThis as { __filmTime?: number }).__filmTime ?? performance.now() / 1000;
+/** the street's wind (main.ts, each frame): its direction and how windy the day is, 0 indoors */
+const wind = { x: 0, z: 0, k: 0 };
+export function setHairWind(x: number, z: number, strength: number) { const l = Math.hypot(x, z) || 1; wind.x = x / l; wind.z = z / l; wind.k = strength; }
 const OLD = typeof location !== 'undefined' && /[?&]oldhair/.test(location.search);
 export function hairSheet(hero: string | undefined): HairSheet | null { return OLD || !hero ? null : CAST[hero] ?? CAST[`char.${hero}`] ?? (hero === 'delphine' ? CAST['char.delphine_moore'] : hero === 'nick' ? CAST['char.nick_varelas'] : hero === 'teddy' ? CAST['char.teddy_arce'] : null); }
 
@@ -131,7 +135,9 @@ export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts)
     if (t0 < 0 || t - t0 > 0.4 || lag.distanceTo(now) > 0.5) { lag.copy(now); vel.set(0, 0, 0); qL.copy(qN); om.set(0, 0, 0); }
     else for (let k = 0; k < 4; k++) { const s = dt / 4; f.copy(now).sub(lag).multiplyScalar(420).addScaledVector(vel, -16); vel.addScaledVector(f, s); lag.addScaledVector(vel, s);
       angle(qN, qL, er); om.addScaledVector(er, TK * s).addScaledVector(om, -TC * s); const w = om.length() * s; if (w > 1e-6) qL.premultiply(dq.setFromAxisAngle(ax.copy(om).normalize(), w)); }
-    t0 = t; f.copy(lag).sub(now).multiplyScalar(0.35); const l = max * Math.tanh(f.length() / max); // (it eases into the cut's own limit, no stop)
+    t0 = t; f.copy(lag).sub(now).multiplyScalar(0.35);
+    // the same gusts that lift papers and flags (world/gusts.ts): the tips lean downwind, up to about the cut's own limit, and flutter
+    if (wind.k > 0) { const g = gustAt(t, now.x, now.z, wind.k), w = max * 0.75 * g * (0.72 + 0.2 * Math.sin(t * 7.3 + now.x * 3) + 0.12 * Math.sin(t * 12.7 + now.z * 5)); f.x += wind.x * w; f.z += wind.z * w; f.y += w * 0.18 * Math.sin(t * 9.1); } const l = max * Math.tanh(f.length() / max); // (it eases into the cut's own limit, no stop)
     look.sway.copy(f).transformDirection(inv.copy(meshes[0].matrixWorld).invert()).multiplyScalar(l);
     // the hair is behind the head by `er`: that arc, at 10 cm from the neck's axis, no longer than the cut allows
     angle(qL, qN, er); const arc = er.length() * 0.1; if (arc > 1e-6) er.multiplyScalar((max * Math.tanh(arc / max)) / arc);

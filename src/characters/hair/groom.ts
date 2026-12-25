@@ -111,7 +111,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       const y = 1 - (k + rnd()) / n * 1.82, rr = Math.sqrt(Math.max(0, 1 - y * y)), g = k * 2.399963 + turn; const j = 1.6 / Math.sqrt(n);
       const d0 = norm([Math.cos(g) * rr + (rnd() - 0.5) * j, y + (rnd() - 0.5) * j, Math.sin(g) * rr + (rnd() - 0.5) * j]), s = spot(d0); s.rnd = rnd();
       if (s.inside < -(L.edge ?? 0) + 2.2 * field(d0, 16, 7) || (L.where && rnd() > L.where(s))) continue;
-      if (L.stand && sc.r(d0, true) - sc.r(d0) > 4 * mm) continue; // (behind an ear: hair that stands up would come through it)
+      if ((L.stand || L.rim) && sc.r(d0, true) - sc.r(d0) > 4 * mm) continue; // (behind an ear: hair that stands up, or lies loose at the edge, would come through it)
       const len = rg(L.len) * (st.len?.(s) ?? 1), H = rg(L.h) * (st.vol?.(s) ?? 1), edge0 = st.bound ? Math.min(s.inside, st.bound(s)) : s.inside,
         // locks grow narrower toward the edge: no block of hair starts there
         // and a short lock is a thin one (at full width it was a chip)
