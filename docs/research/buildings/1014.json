@@ -976,7 +976,7 @@
   "footprint": null,
   "use": "Shops and offices",
   "front": {
-   "broadway": "Three story front: above the shop two floors of very wide glazing, and at the north edge a narrow stone bay with a round window; cornice."
+   "broadway": "Three floors. Over the shop two floors of one very wide opening between dark metal pilasters, in 1970 closed with orange-brown boards or curtains; plain dark cornice; at the south edge a narrow bay with a round window. A square yellow sign with dark letters hangs in the opening. The Rialto marquee reaches in front of it."
   },
   "sides": null,
   "shops1974": [],
@@ -989,10 +989,26 @@
     "date": "1983-88",
     "shows": "Whole front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.vintag.es/2016/10/57-incredible-color-snapshots.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: 7th Avenue and 42nd Street, New York City, 1970",
+    "date": "1970",
+    "shows": "1481 to 1501 Broadway in color from the corner of W 42nd",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/245906",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 245906",
+    "date": "1978 (site caption)",
+    "shows": "The red upright sign still there; opposite the foot of One Times Square and 1500 Broadway",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "missing",
   "verdictWhy": "game_at finds no building between z -1588 and -1603 at x -640, between the Rialto (1971) and 1970. Real: a three story front.",
@@ -1015,7 +1031,8 @@
   "footprint": null,
   "use": "Shops under large billboards",
   "front": {
-   "broadway": "Low building hidden behind a very large sign wall over the shop fronts (a film maker's sign in the 1980s)."
+   "1970": "Low shop floor (hi-fi shop, small white sign boxes) under signs. At the south edge a tall red-brown upright sign with a round head and vertical lettering, still there in 1978. North of it one very large flat billboard on a steel frame, about three floors high, blank white in the picture, with lamps on a catwalk along the top.",
+   "behind": "The brown brick wall of 1501 Broadway stands directly behind."
   },
   "sides": null,
   "shops1974": [],
@@ -1028,12 +1045,28 @@
     "date": "1983-88",
     "shows": "Billboard wall close up",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.vintag.es/2016/10/57-incredible-color-snapshots.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: 7th Avenue and 42nd Street, New York City, 1970",
+    "date": "1970",
+    "shows": "1481 to 1501 Broadway in color from the corner of W 42nd",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/245906",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 245906",
+    "date": "1978 (site caption)",
+    "shows": "The red upright sign still there; opposite the foot of One Times Square and 1500 Broadway",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "What the signs showed in 1974",
+   "What the billboard showed in summer 1974.",
    "Height of the building behind the signs"
   ],
   "verdict": "not compared",
@@ -1057,7 +1090,8 @@
   "footprint": null,
   "use": "Shops under large billboards",
   "front": {
-   "broadway": "Low building hidden behind a very large sign wall over the shop fronts (a film maker's sign in the 1980s)."
+   "1970": "Low shop floor (hi-fi shop, small white sign boxes) under signs. At the south edge a tall red-brown upright sign with a round head and vertical lettering, still there in 1978. North of it one very large flat billboard on a steel frame, about three floors high, blank white in the picture, with lamps on a catwalk along the top.",
+   "behind": "The brown brick wall of 1501 Broadway stands directly behind."
   },
   "sides": null,
   "shops1974": [],
@@ -1070,12 +1104,28 @@
     "date": "1983-88",
     "shows": "Corner from across the street",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.vintag.es/2016/10/57-incredible-color-snapshots.html",
+    "archive": "Vintage Everyday",
+    "callNumber": "caption: 7th Avenue and 42nd Street, New York City, 1970",
+    "date": "1970",
+    "shows": "1481 to 1501 Broadway in color from the corner of W 42nd",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/245906",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 245906",
+    "date": "1978 (site caption)",
+    "shows": "The red upright sign still there; opposite the foot of One Times Square and 1500 Broadway",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "What the signs showed in 1974",
+   "What the billboard showed in summer 1974.",
    "Height of the building behind the signs"
   ],
   "verdict": "not compared",

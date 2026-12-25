@@ -29,6 +29,14 @@
   "changes": null,
   "photos": [
    {
+    "link": "https://cinematreasures.org/theaters/557/photos/521409",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 521409",
+    "date": "about August 1973 (films on the marquees)",
+    "shows": "From W 45th looking north in color, sharp: both sides, the stacked signs, the planters",
+    "rights": "photographer's copyright; study only"
+   },
+   {
     "link": "https://cinematreasures.org/theaters/7212/photos/313862",
     "archive": "Cinema Treasures",
     "callNumber": "photo 313862",
@@ -59,7 +67,7 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "The champagne sign may stand on the roof behind or on the next building; the photo is from above and does not settle it."
+   "The champagne sign: in the 1973 picture it stands behind the low houses south of W 46th and in front of the tower, which fits this roof; not proven to the meter."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
@@ -116,6 +124,14 @@
     "date": "1980s",
     "shows": "Whole tower",
     "rights": "city record; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/557/photos/521409",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 521409",
+    "date": "about August 1973 (films on the marquees)",
+    "shows": "From W 45th looking north in color, sharp: both sides, the stacked signs, the planters",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [

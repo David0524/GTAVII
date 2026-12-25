@@ -21,3 +21,42 @@ Taken from color photographs in daylight, by name only, never measured: the isla
 - The films on the marquees. "Lorelei" at the Palace is firm (January 27 to November 3, 1974).
 - The side of Broadway between W 47th and W 48th: no sharp picture from 1973 to 1975.
 - Billboards changed every few weeks; those of 1973 and 1975 show kind and size, not what hung there in July 1974.
+
+# Times Square south, W 42nd to W 46th: what was found for exteriors 8
+
+CT = Cinema Treasures, `https://cinematreasures.org/theaters/<theater>/photos/<photo>`. VE = [Vintage Everyday](https://www.vintag.es/2016/10/57-incredible-color-snapshots.html). WP = Wikipedia, One Times Square (text).
+
+**Best single picture of the square:** CT 557/521409, color, sharp, from W 45th looking north. The films on the marquees put it at about August 1973.
+
+## One Times Square (tower at W 42nd)
+
+- **Material:** stripped to its steel in 1963 to 1965 and clad in marble panels (WP).
+- **Lower floors, west side:** seen at the edge of a color picture of 1978 (CT 552/245906). Smooth pale stone piers, slender, with tall bays of dark bronze-colored glass between them, about two floors high; a plain pale band; then the **news band**, a projecting belt with a fine dotted face, about at the fourth floor; above it narrower pale piers and dark glass again. Shops below, with red awnings in 1978.
+- **News band:** the belt of 1965 has 11 rows of bulbs, 1,128 columns, 4 inches apart ([Forgotten New York](https://forgotten-ny.com/2018/12/times-square-modern/)). In early 1974 the new leaseholder said it would show only advertising and good news (WP). Forgotten New York says it carried news through 1971 and later ran for special occasions only. So: news in it in summer 1974 is not safe, a dark belt or an advertisement is.
+- **Name and top:** the chemical company put four signs 39 feet high on the top in 1965. A new leaseholder took the tower in October 1973 and renamed it Expo America (WP). A search extract says the company's sign came down in 1973. **What stood at the top in summer 1974 was not found.**
+- **Great advertising boards on the tower's walls** belong to the 1990s (search extract). Leave them off.
+- **Not found:** a dated picture of the whole tower, the pattern of windows and bare marble higher up, the north and south ends. Listed in BY_HAND.md.
+
+## 1481 to 1491 Broadway, west side, W 42nd to W 43rd (VE 1970; CT 552/481188, 1973; CT 552/245906, 1978)
+
+From the south: the Rialto building in pale fluted stone with a red BOWLING LANES board round the corner (1970 and 1973; another board there by about 1977) and a painted board along its roof; its marquee; 1485, a dark three-story front with a yellow sign; a tall red-brown upright sign with a round head (1970 and 1978, so there in 1974); one very large flat billboard, blank white in 1970, on a steel frame with lamps along the top; the brown brick of 1501 behind. Records: [1014](1014.md).
+
+## 1501 Broadway, foot, W 43rd to W 44th
+
+Only the southern edge is seen (VE 1970): pale stone lower floors with a carved round shield, wide windows with dark metal below them, brown brick above. The Broadway front after the arch went, its shops and boards: **not found.**
+
+## 1500 Broadway, east side, W 43rd to W 44th (CT 552/245906, 1978)
+
+About five low floors as one black wall: close black vertical ribs, dark glass, no signs on it in that picture. The tower above has pale close ribs. Shops not seen. South of it toward W 42nd nothing was found for 1482 to 1490.
+
+## Islands, planters, recruiting booth
+
+- **Planters just north of W 45th (August 1973):** pale concrete boxes, longer than wide, sides leaning outward, two or more in a row on a raised island with a rounded nose; the rim reaches a standing woman's waist to chest, about 1 to 1.1 m by eye. Bare brown earth in the first, a dark hedge in the next.
+- **At Duffy Square:** long low beds with bushes about knee to waist high (1969 to 1973), dark railing.
+- **Recruiting booth:** a white trailer-like box with one dark window on its end, on the island beside the Bond store, W 44th to W 45th, low trees in tubs next to it (VE, "Times Square, 1974" and "1975"). Size by eye about 2.5 m high and 7 to 9 m long.
+- Number and exact length of the beds: not found. A picture from above would be needed.
+
+## Loew's State and its neighbors, east side, W 45th to W 46th (CT 557/521409, 1973; CT 557/422434, 1972)
+
+Big stone office front with tall half columns; wide dark marquee with a white letter board; north of it two narrow houses under tall upright boards on both sides of a white front with close vertical ribs. That side is research 1's.
+

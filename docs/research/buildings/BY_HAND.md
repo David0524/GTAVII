@@ -18,3 +18,6 @@ Places where only a barred or paid source has the answer. For a person with a br
 | 1018, 1019, 1000 | New York Times or Village Voice film pages, June to August 1974 | Films at the DeMille, Forum, Warner Twin and Embassy; whether the Doll and Cine 1 & 2 were open |
 | 1018-28, 1557 Broadway | Any dated picture of summer 1974 | Pale front or dark siding on the Automat |
 | 776, 777, 27th Street | City Record or Board of Estimate 1967 to 1976; city traffic map of 1974; New York Times on the college | Whether W 27th was open to Seventh in summer 1974, its direction, and how far the three buildings were |
+| One Times Square | Getty Images or Alamy, "Allied Chemical Tower" 1970 to 1976, any side; New York Times, October 1973 to March 1974 on Alex Parker's plans | Windows and bare marble, what stood on top in summer 1974, whether the news band ran |
+| 1015, 1501 Broadway | Any view of the Broadway front, 1970 to 1976 | Shops and boards where the arch had been |
+| Islands, W 43rd to W 46th | Any view from above, 1972 to 1975 | Number and length of the planters, place of the recruiting booth |
