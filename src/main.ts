@@ -1427,6 +1427,8 @@ async function main() {
   const settledPed = (p: { pose?: string; booth?: boolean }) => !!p.booth || p.pose === 'sit' || p.pose === 'lie' || p.pose === 'queue';
   // and its cars: held at the set's edge, those inside stopped and not drawn (UI/oversight: a live cab ran Teddy down in M32)
   const cutHold = sim ? createCutsceneTrafficHold(sim as never) : null;
+  /** a story's brawl in the street stops the cars too: they drove through it at speed, and he was dead of a sedan with his man half beaten (M10, Sixth & 38th, twice) */
+  const brawlHold = sim ? createCutsceneTrafficHold(sim as never) : null, BRAWL_M = 16; let brawlAt: { cx: number; cz: number; r2: number } | null = null;
   // shop keepers and greetings (narrative content/shops.json); a greeting is spoken once per visit (2 min)
   const HOMES = ((Object.values(import.meta.glob('/content/homes.json', { eager: true, import: 'default' }))[0] as { homes?: { lead: string; interior: string }[] } | undefined)?.homes ?? []).filter((h) => h.lead.startsWith('char.'));
   const SHOP_TEXT = new Map(((Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; keeper?: string; greeting?: string; greetings?: string[]; everywhere?: boolean; local?: LocalGoods[] }[] } | undefined)?.shops ?? []).map((x) => [x.id, x]));
@@ -1871,6 +1873,7 @@ async function main() {
         hit: () => tackling.hit,
       }),
       saveSoon: () => saves.soon(),
+      climb: (name) => (interiors?.traversal('interior.arden_roofs') ?? []).find((t) => (t as { name?: string }).name === name) ?? null, // (the one way over the roofs a job has: M8)
       roomSlot: (room, slot) => { const q = (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).find((s) => s.role === slot); return q ? { x: q.x, y: q.y, z: q.z } : null; },
       takeTo: async (room, slot) => {
         const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 0.5s';
@@ -2562,6 +2565,8 @@ async function main() {
       sim.setCameraHeight(camera.position.y); // multi-storey heroes: occupants on the camera's floor
       if (worldClock.date !== simCalDate) { simCalDate = worldClock.date; const d = new Date(worldClock.date + 'T12:00:00Z'); sim.setCalendar(Math.max(0, Math.round((d.getTime() - Date.UTC(1974, 5, 21, 12)) / 864e5)), d.getUTCDay()); } // day count since the story's first day, weekday (paydays, weekends)
       camera.getWorldDirection(simFwd); sim.setView(camera.position.x, camera.position.z, simFwd.x, simFwd.z, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect)), simFade);
+      { const alive = !driving?.driving && !insideWhere && (gp?.g as unknown as { combatObjectiveState?(): { alive: number } | null } | undefined)?.combatObjectiveState?.()?.alive;
+        brawlAt = alive ? (brawlAt && Math.hypot(brawlAt.cx - player.pos.x, brawlAt.cz - player.pos.z) < BRAWL_M / 2 ? brawlAt : { cx: player.pos.x, cz: player.pos.z, r2: BRAWL_M ** 2 }) : null; brawlHold?.update(brawlAt, dt); }
       // blows in the roadway: drivers stop well short of it. They braked for him alone, half a metre wide, and one ran him down in the brawl at Sixth & 38th (M10)
       simActors[0].radius = !driving?.driving && (gp?.g as unknown as { combatObjectiveState?(): { alive: number } | null } | undefined)?.combatObjectiveState?.()?.alive ? 1.2 : 0.4; // (over 1.2 the sim takes him for a car)
       const a = simActors[0]; a.x = player.pos.x; a.z = player.pos.z; a.vx = player.vel.x; a.vz = player.vel.z;

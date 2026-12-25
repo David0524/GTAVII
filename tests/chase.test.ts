@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { judgeChase, planChase, refuge, type AgentSpec, type AgentState } from '../src/mission/chase';
+import { judgeChase, planChase, refuge, roofWay, type AgentSpec, type AgentState } from '../src/mission/chase';
 import { Places, type PlaceRec } from '../src/mission/places';
 import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
 import { createMissionAgents, simClass } from '../src/engine/MissionAgents';
@@ -156,4 +156,20 @@ test('the men who wait where he arrives stand eight metres off, on the sidewalk,
 test('who stands about where they can see him is boxed in: soon by men at his elbow, later by a car across the street; who keeps moving is not', () => {
   const o = { type: 'chase', target: 'npc.a', invert: true, vehicleAllowed: true, breakDistanceM: 120 }, run = (dist: number, step: number, seen = true) => { const c = plan(o); for (let t = 0; t < 60; t += 0.5) { const e = judgeChase(c, o as never, st({ distance: dist, visible: seen }), { x: t * step, z: 0 }, t, false); if (e) return [e, t]; } return null; };
   assert.deepEqual(run(10, 0), ['caught', 8]); assert.deepEqual(run(40, 0), ['caught', 20]); assert.equal(run(40, 1), null); assert.equal(run(40, 0, false), null);
+});
+
+test('over the roofs: up the ladder, up the stairs, across the gap, in at the stairhead; one who crosses elsewhere is across (M8 o4)', () => {
+  const hops = [{ a: [0, 0, 0], b: [0, 4, 0.4] }, { a: [1, 4, 1], b: [5, 17, 1] }, { a: [5, 17, 10], b: [-3, 16, 10] }, { a: [-4, 16, 12], b: [-4, 16, 14] }], go = (n: number, x: number, y: number, z: number) => roofWay(hops, n, { x, y, z });
+  assert.deepEqual(go(0, 40, 0, 0), { n: 0, next: { x: 0, y: 0, z: 0 } }, 'to its foot'); assert.deepEqual(go(0, 0.5, 0, 0.5).next, { x: 0, y: 4, z: 0.4 }, 'and up'); assert.equal(go(0, 0, 4, 0.4).n, 1); assert.equal(go(1, 5, 17, 1).n, 2);
+  assert.equal(go(1, -3, 16, 10.5).n, 3, 'a leap from elsewhere counts'); assert.deepEqual(go(3, -4, 16, 14), { n: 4, next: null }); assert.equal(go(0, 5, 0, 1).n, 0, 'under the stairs is not on them');
+});
+
+test('where the roofs stand the street door round the corner is no way out, and the marks lead over them; where they do not, it is as before (M8 o4)', () => {
+  const def = read('content/missions/back_stairs.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o4'), a = at('8th Ave & W 38th St')!, H: Record<string, { a: number[]; b: number[] }> = { 'tv.arden_fe_ladder': { a: [a.x - 50, 0, a.z - 70], b: [a.x - 50, 4, a.z - 70] }, 'tv.arden_fe_stairs': { a: [a.x - 50, 4, a.z - 70], b: [a.x - 45, 17, a.z - 70] }, 'tv.w39_shaft_gap': { a: [a.x - 55, 17, a.z - 60], b: [a.x - 60, 16, a.z - 60] }, 'tv.w39_bulkhead': { a: [a.x - 62, 16, a.z - 50], b: [a.x - 62, 16, a.z - 48] } };
+  for (const built of [true, false]) {
+    const r = rig(def, () => st({ x: a.x, z: a.z - 40, distance: 40 })), host = (r.rt as unknown as { host: MissionHost }).host; host.climb = (n) => (built ? H[n] ?? null : null); host.streetY = () => 0; host.loadDialogue = () => new Promise(() => {});
+    Object.assign(r.p, a, { inCar: false, y: 0 }); r.rt.begin(def, k); r.run(8); const q = refuge(r.rt.active!.chase!)!; Object.assign(r.p, { x: q.x, z: q.z }); r.run(3); assert.equal(r.cur(), built ? 'o4' : 'o5', `by the street, roofs ${built}`); if (!built) continue;
+    for (const h of Object.values(H)) { Object.assign(r.p, { x: h.a[0], y: h.a[1], z: h.a[2] }); r.run(1); Object.assign(r.p, { x: h.b[0], y: h.b[1], z: h.b[2] }); r.run(1); }
+    Object.assign(r.p, { x: q.x, y: 0, z: q.z }); r.run(3); assert.equal(r.cur(), 'o5', 'over the roofs and in');
+  }
 });

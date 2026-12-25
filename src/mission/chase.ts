@@ -98,3 +98,16 @@ export function offHim(p: { x: number; z: number }, at: { x: number; z: number }
   return best ?? { x: p.x + Math.sin(a0) * OFF_HIM, z: p.z + Math.cos(a0) * OFF_HIM };
 }
 const OFF_HIM = 8;
+
+/** one point of a way over the roofs that is built: where it begins and where it leaves him */
+export interface Hop { a: readonly number[]; b: readonly number[] }
+/** What of content's `traversal` has to be passed to be over the roofs: up, across and in. The cans and the tank on the way are there for the taking. */
+export const OVER_ROOFS = /^(drop_ladder|fire_escape|roof_jump|hang_drop)$/;
+/** the escape over the roofs: which mark is next (its height too), and how many he has passed. Later ones count at once: who finds another way across has been across */
+export function roofWay(hops: readonly Hop[], n: number, p: { x: number; y: number; z: number }): { n: number; next: { x: number; y: number; z: number } | null } {
+  const at = (q: readonly number[]) => Math.hypot(q[0] - p.x, q[2] - p.z) < 2.6 && Math.abs(q[1] - p.y) < 1.6;
+  for (let i = hops.length - 1; i >= n; i--) if (at(hops[i].b)) { n = i + 1; break; }
+  const h = hops[n]; if (!h) return { n, next: null };
+  // up to where it begins; from there to where it ends
+  const q = Math.hypot(h.a[0] - p.x, h.a[2] - p.z) < 2.2 && Math.abs(h.a[1] - p.y) < 1.6 ? h.b : h.a; return { n, next: { x: q[0], y: q[1], z: q[2] } };
+}
