@@ -1643,6 +1643,12 @@
     "l2": "npc.subway_rider"
    }
   },
+  "dlg.amb_street_tower_first_night": {
+   "to": {
+    "l1": "npc.evening_commuter",
+    "l2": "npc.sro_resident"
+   }
+  },
   "dlg.amb_street_tower_lights": {
    "to": {
     "l1": "other",
