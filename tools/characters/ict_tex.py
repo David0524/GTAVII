@@ -179,7 +179,9 @@ lipC *= (1 - 0.10 * np.clip(np.sin(2 * np.pi * (u - 0.5) / 0.0026 + 3 * vnoise(p
 fl = float(job.get('flush', 0.35)); sideK = 1 + 0.25 * (fbm(p * np.array([1, 0, 0]) + rng_seed, 6, 1) - 0.5)
 bloodM = np.clip(0.9 * np.maximum(blob(u, v, 0.31, 0.6, 0.09, 0.075), blob(u, v, 0.69, 0.6, 0.09, 0.075)) + 0.95 * blob(u, v, 0.5, 0.59, 0.05, 0.045) + 0.45 * blob(u, v, 0.5, 0.3, 0.07, 0.04) + (1.0 if SK_ else 0.55) * ss(0.15, 0.06, np.minimum(u, 1 - u)) * ss(0.42, 0.5, v) * ss(0.73, 0.65, v) + (0.5 * noseM if SK_ else 0) + 0.3 * eyeM, 0, 1.4)
 bloodM *= (0.55 + 0.9 * fbm(p + 5.5, 90, 3)) * sideK * (isF)
-kb = (0.35 + fl) * (0.45 + 0.55 * fair) * (0.8 if SK_ else 1)
+if SK_: # never one even patch: islands a few millimetres wide, fine broken vessels, one cheek more than the other
+    bloodM *= np.clip(.58 + .8 * ss(.25, .8, fbm(p + 61, 210, 4)), 0, 1.4) * (1 + .35 * np.clip(1 - np.abs(vnoise(p * np.array([700, 520, 700]) + 90) - .5) * 14, 0, 1)) * (1 + .3 * np.sign(u - .5) * np.sin(rng_seed))
+kb = (0.35 + fl) * (0.45 + 0.55 * fair) * (0.62 if SK_ else 1)
 col *= 1 - (bloodM * kb * (.12 + .88 * fair if SK_ else 1))[:, None] * np.array([0.06, 0.40, 0.36])[None]
 if SK_:
     # a face has zones (oversight on F7: "even over the whole face"): the forehead paler, the sockets darker and cooler, the jaw's edge and the

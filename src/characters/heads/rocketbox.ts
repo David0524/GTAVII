@@ -931,6 +931,7 @@ export function updateEyeLight(scene: THREE.Object3D, frame: number) {
 const SCLERA_MAX = 0.34;
 
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
+const CARVED = typeof location !== 'undefined' && location.search.includes('carved');
 /** every material's node that shows a head's colour map, so the map can be changed under a face on screen */
 const colourNodes = new WeakMap<HeadAsset, WeakRef<object>[]>();
 /** another size of the same colour map, put in place everywhere this head is drawn; the one before goes */
@@ -984,7 +985,12 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   const hairM = packed ? float(0) : smoothstep(0.5, 0.28, dot(tc.rgb, vec3(0.3, 0.6, 0.1)).div(skinLum + 1e-4)).mul(isCard.select(float(0), float(1)));
   const strands = texture(hairStrands(), uv().mul(vec2(70, 9))).r;
   const hairC = tc.rgb.mul(tintU).mul(mix(float(0.78), float(1.12), strands));
-  m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(cavity), hairC, hairM), seamC, fadeW));
+  // measured openness is about light from all round: all of it on the sky's and the room's fill, but under a lamp or the sun the shadow map
+  // and the relief already shade a fold, and it carved Nick's mouth and eyes (look critic, 25 December). There only what is truly closed
+  // (nostrils, inner corners, the ear) keeps it. ?carved: as before
+  const deepC: any = CARVED ? cavity : mix(cavity, float(1), smoothstep(0.28, 0.72, cavity).mul(0.8));
+  if (packed && !CARVED) (m as any).aoNode = isCard.select(float(1), mix(cavity.div(deepC.max(0.05)), float(1), fadeW));
+  m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(deepC), hairC, hairM), seamC, fadeW));
   // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
   if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
   // ?neckdbg: the head's mesh in red, fading to blue with its edge dissolve (hedge): which draw a neck fragment belongs to

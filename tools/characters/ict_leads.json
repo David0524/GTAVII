@@ -293,8 +293,8 @@
    -0.59,
    -0.17
   ],
-  "tone": "#c8a17e",
-  "iris": "#2a1a10",
+  "tone": "#c39a78",
+  "iris": "#3d2617",
   "brow": "#2a2420",
   "ownHair": true,
   "status": "candidate for user sign-off (board 48); not switched",
@@ -326,21 +326,22 @@
    "strength": 0.85
   },
   "sculpt": {
-   "naso": 1.5,
-   "undereye": 1.5,
+   "naso": 1.1,
+   "undereye": 1.2,
    "jaw": 1.2,
-   "old": 0.4
+   "old": 0.3
   },
   "lidDrop": 0.003,
   "flush": 0.6,
-  "stubble": 0.35,
+  "stubble": 1.1,
   "skin": [
    "Male_Adult_14",
    "Male_Adult_13",
    0
   ],
   "neckCut": 0.137,
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "relief": 0.8
  },
  "nick_ict_b": {
   "c": [
