@@ -40,7 +40,7 @@ const chunkOf = (gameId: number, [x0, x1, z0, z1]: number[]) => {
 const NEW = new Set((JSON.parse(fs.existsSync('docs/exteriors/north_massing.json') ? fs.readFileSync('docs/exteriors/north_massing.json', 'utf8') : '{"buildings":[]}') as { buildings: { building: number; new?: boolean }[] }).buildings.filter((b) => b.new).map((b) => b.building));
 const inRing = (r: ArrayLike<number>, x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
 /** masses whose shell goes as a whole: held to the full count */
-const WHOLE = new Set(['metnorth', 'metsouth', 'mad41']);
+const WHOLE = new Set(['metnorth', 'metsouth', 'mad41', 'nylife']);
 /** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
  *  middle of the face named here (the street slopes along it) */
 const SEATED: Record<string, [[number, number], [number, number]]> = {

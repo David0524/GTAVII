@@ -6,6 +6,7 @@
 import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { FOOTBRIDGE } from './footbridge';
+import { NYL_MASSES } from './newYorkLife';
 import { MET_NORTH } from './metlife';
 import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
 import { ENAMEL, rowSpec, type RowPrev } from './rowKit';
@@ -215,6 +216,7 @@ landmark('metsouth', 'Megapolitan Life Tower and south building', '1 Madison Ave
   { h: 51.2, kind: 'box', ring: [[166, -60.5], [258, -60.5], [258, -80], [166, -80]] },
   { h: 142, kind: 'campanile', storey: 3.75, bay: 2.65, ring: [[174.5, -106.6], [174.7, -84.1], [149, -83.9], [148.8, -106.4]] },
 ] });
+landmark('nylife', 'New York Life Building', '51 Madison Avenue', 4143, [149.5, 275.7, -342, -282.2], { storey: 3.72, bay: 2.68, seed: 51, masses: NYL_MASSES });
 landmark('mad41', '41 Madison Avenue', '41 Madison Avenue', 4223, [154.3, 211.1, -252.7, -233.5], { storey: 4.1, bay: 1.55, seed: 41, masses: [{ h: 170, kind: 'curtain', ring: [[154.6, -252.4], [210.8, -252.5], [210.9, -233.7], [154.6, -233.6]] }, { h: 176, kind: 'curtain', ring: [[166, -249.5], [198, -249.5], [198, -236.5], [166, -236.5]] }] });
 
 /** the other areas' fronts (areas.ts): their own data files, in the same lists */
@@ -222,8 +224,8 @@ Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
 
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.filter((id) => HERO_BUILDINGS[`row${id}`]).map((id) => `row${id}`)])), ...AREA_GROUPS };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], nylife: ['nylife'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.filter((id) => HERO_BUILDINGS[`row${id}`]).map((id) => `row${id}`)])), ...AREA_GROUPS };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
-export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21, lot2814: 15.2, metnorth: 60, metsouth: 150, mad41: 176, ...Object.fromEntries(ROW_FRONTS.map((f) => [`row${f.id}`, f.h])) }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
+export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21, lot2814: 15.2, metnorth: 60, metsouth: 150, mad41: 176, nylife: 188, ...Object.fromEntries(ROW_FRONTS.map((f) => [`row${f.id}`, f.h])) }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane

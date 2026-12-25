@@ -8,11 +8,12 @@
  */
 import { fract, frameFor, glassRGB, opening, wallWithHoles, LOD, type BuildingSpec } from './facade';
 import type { Kit, MatKey } from './kit';
+import { gothicCrown, gothicWall } from './newYorkLife';
 import { stripsWall, towerShaft } from './massStrips';
 import { letters } from './props';
 
 type P2 = [number, number];
-export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain' | /** Met Life's south block of the 1950s (massStrips.ts) */ 'strips' | 'steps' | 'box';
+export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain' | /** Met Life's south block of the 1950s (massStrips.ts) */ 'strips' | 'steps' | 'box' | /** New York Life (newYorkLife.ts) */ 'gothicFoot' | 'gothic' | 'gothicCrown';
 export interface Mass { ring: P2[]; h: number; kind: MassKind; storey?: number; bay?: number }
 export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** 'deco' walls with relief: the panes lie back between full piers and a band at every floor */ deep?: boolean; /** a cornice this far out (m) in place of the plain parapet */ crown?: number; /** walls that aren't on `fronts` are bare lot-line walls of this brick, with a few windows */ blank?: MatKey; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** blocks another front draws: they only hide the walls against them */ others?: Mass[]; /** share of lit windows after dark (0.13 if not given; 0.2 for curtain walls); near 0 for a closed building */ lit?: number }
 /** the building in hand's own share of lit windows */
@@ -197,6 +198,7 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
   const S = spec.mass!; let n = 0; LATE = S.lit;
   k.heightGrime = (y) => (y < 2.4 ? 0.7 + 0.125 * Math.max(0, y) : 1); // the street's splash and hands
   for (const m of S.masses) {
+    if (m.kind === 'gothicCrown') { k.f = { ox: 0, oy, oz: 0, tx: 1, tz: 0, nx: 0, nz: 1 }; gothicCrown(k, m.ring, Math.max(...S.masses.filter((q) => q !== m).map((q) => q.h)), m.h, LOD); continue; }
     for (const w0 of massWalls(S.others ? [...S.masses, ...S.others] : S.masses, m)) {
       let w = w0; k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr;
       if (S.blank && !onFront(S, w)) { blankWall(k, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), w.from, m.h, S, n++); continue; }
@@ -205,7 +207,8 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
         if (!shop) { k.resetState(); k.grime = 0.85; k.wall(S.wall ?? LIME, 0, L, w0.from < 1 ? -3 : w0.from - 0.3, S.above - 0.25); }
         if (m.h - S.above < 1) continue;
       }
- if (m.kind === 'strips' || m.kind === 'steps' || m.kind === 'box') stripsWall(k, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), w.from, m.h, m.kind, m.storey ?? S.storey, S.seed, n++); else massWall(k, w, m.h, m.kind, { ...S, storey: m.storey ?? S.storey, bay: m.bay ?? S.bay }, n++);
+ if (m.kind === 'gothicFoot' || m.kind === 'gothic') gothicWall(k, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), w.from, m.h, m.kind, n++, k.f.nx < -0.9);
+      else if (m.kind === 'strips' || m.kind === 'steps' || m.kind === 'box') stripsWall(k, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), w.from, m.h, m.kind, m.storey ?? S.storey, S.seed, n++); else massWall(k, w, m.h, m.kind, { ...S, storey: m.storey ?? S.storey, bay: m.bay ?? S.bay }, n++);
       if (m.kind === 'campanile') { // the clocks stand on every side's middle, over the 25th to 27th floors; the loggia under the shaft's cornice
         const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (L >= 15) { k.resetState(); loggiaAndClock(k, L, m.h, LOD); }
       }
