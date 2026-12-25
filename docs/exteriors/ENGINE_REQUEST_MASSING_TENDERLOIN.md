@@ -65,5 +65,10 @@ the same file as my fronts. **Order: engine and interiors first, then my fronts 
 | 420, 32 W 31st | 15.2 m | 6 storeys, 21.3 m |
 | 1438, 42-46 W 33rd | 18.7 m | 7 storeys, 22.7 m |
 
-Not to be built yet, because no source shows summer 1974: the parking lot at 1241-1251 Broadway (3978, 3979, 3980), the parking deck at 15-23 W 30th (397), the split of 1205-1227 Broadway
+**1241-1251 Broadway, opposite the Corwin (3978, 3979, 3980): remove all three, open ground at sidewalk level.** Oversight's decision of Dec 25: only a parking lot is evidenced (1980s photograph). My side
+follows once they are gone: bare side walls of the neighbors, booth, PARK sign, price board, chain, cars. Until then the three fronts and their two signs stay.
+
+West of Sixth: `docs/research/buildings/masses/803`, `804`, `805`, `806`, `807` and `829.json` on `claude/building-research-74-west`, W 28th St first.
+
+Not to be built yet, because no source shows summer 1974: the parking deck at 15-23 W 30th (397), the split of 1205-1227 Broadway
 (364 to 368), and 1910 and 1911 on W 31st.
