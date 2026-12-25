@@ -1,0 +1,31 @@
+diff --git a/src/render/CachedCSM.ts b/src/render/CachedCSM.ts
+index f7f7628a0..c1280b7a0 100644
+--- a/src/render/CachedCSM.ts
++++ b/src/render/CachedCSM.ts
+@@ -44,6 +44,13 @@ export class CachedCSM extends CSMShadowNode {
+     // every cascade sees layer 0 and the shadow-only layer from its first frame (vehicles' LOD2 casters rely on it), the nearest one the
+     // detailed casters and the rest their stand-ins
+     (self.lights as THREE.DirectionalLight[]).forEach((l, i) => { const cl = l.shadow.camera.layers; if (!cl.isEnabled(i ? SHADOW_FAR_LAYER : SHADOW_NEAR_LAYER)) sunShadowLayers(cl, i === 0); });
++    // what keeps a lit face from striping itself, both parts measured in each cascade's own texels: along the face's normal, and toward the light. They
++    // were 0.6 m and, scaled by the light camera's depth, another 0.5 m near by and 3 m far out: whatever is lower cast no shadow on the ground, so
++    // cars, people and curbs hovered in full sun. Below 2 and 1 a fine grid shows on skin and cloth in the sun (look critic, 2026-12-25)
++    for (const l of self.lights as THREE.DirectionalLight[]) {
++      const c = l.shadow.camera as THREE.OrthographicCamera, texel = (c.right - c.left) / l.shadow.mapSize.width;
++      l.shadow.normalBias = 2 * texel; l.shadow.bias = -texel / (c.far - c.near);
++    }
+     this.stats.frames++;
+     const far = Math.min((cam as THREE.PerspectiveCamera).far ?? this.maxFar, this.maxFar);
+     _dir.subVectors(light.target.position, light.position).normalize();
+diff --git a/src/world/Atmosphere.ts b/src/world/Atmosphere.ts
+index 4983205aa..b7653b14f 100644
+--- a/src/world/Atmosphere.ts
++++ b/src/world/Atmosphere.ts
+@@ -142,7 +142,7 @@ export class Atmosphere {
+     sh.mapSize.set(mapSize, mapSize);
+     const cam = sh.camera as THREE.OrthographicCamera;
+     cam.left = -80; cam.right = 80; cam.top = 80; cam.bottom = -80; cam.near = 10; cam.far = 1200;
+-    sh.bias = -0.0004; sh.normalBias = 0.6;
++    const texel = 160 / mapSize; sh.normalBias = 2 * texel; sh.bias = -texel / (cam.far - cam.near); // in the map's own texels, as CachedCSM does for its cascades
+     sunShadowLayers(cam.layers, true); // the single map sees shadow-only casters too
+     if (cascades > 1) {
+       const csm = new CachedCSM(this.sun, { cascades, maxFar, mode: 'practical', lightMargin: 250 });
