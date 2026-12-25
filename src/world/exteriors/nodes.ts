@@ -549,8 +549,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // a plain printed atlas (papers, magazines): uv chosen per face by the builder, vertex colour = grime
     const pm2 = new THREE.MeshStandardNodeMaterial({ side });
     const t: N = texture(maps.albedo, uv()).rgb;
-    pm2.colorNode = t.mul(vc); pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
-    pm2.emissiveNode = def.standLamp ? t.mul(vc).mul(ctx.lampE.add(vec3(1, 0.72, 0.42).mul(ctx.lightsOn.mul(step(0.95, vc.r)).mul(mix(float(0.3), float(3), step(0.94, uv().x).mul(step(0.5, uv().y)).mul(step(uv().y, 0.5625))))))) : t.mul(vc).mul(ctx.lampE);
+    // what hangs on a stand has red 1 and says in green how far the sun has bleached it: reds and yellows go first, blue holds out
+    const hung: N = def.standLamp ? step(0.95, vc.r) : float(0), gone: N = hung.mul(float(1).sub(vc.g)), ink: N = mix(t, vec3(dot(t, vec3(0.3, 0.55, 0.15))).mul(vec3(0.62, 0.72, 0.8)).add(vec3(0.17, 0.2, 0.22)), gone);
+    const seen: N = ink.mul(mix(vc, vec3(1), hung)); pm2.colorNode = seen; pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
+    pm2.emissiveNode = def.standLamp ? seen.mul(ctx.lampE.add(vec3(1, 0.72, 0.42).mul(ctx.lightsOn.mul(step(0.95, vc.r)).mul(mix(float(0.3), float(3), step(0.94, uv().x).mul(step(0.5, uv().y)).mul(step(uv().y, 0.5625))))))) : t.mul(vc).mul(ctx.lampE);
     return pm2;
   }
 
