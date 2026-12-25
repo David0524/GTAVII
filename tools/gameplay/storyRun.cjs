@@ -387,7 +387,12 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
             }
             // BOT_FAIR: after him on foot with the player's own keys. The camera turns to the farthest point of his trail in plain sight,
             // once a frame, as a hand on the mouse would; no teleport, no speed but the lead's own
-            if (fair && !(await left())) {
+            // behind a truck he drives, in his own car: after it by the sim's debug driver, never nearer than 16 m (M15 o7)
+            const wheels = fair && kind === 'tail' && (await state()).inCar && await ev(() => { const m = window.__T74.missions, a = m.active; return !!a?.def.objectives[a.idx].target?.startsWith('vehicle_role.'); }) === true;
+            if (wheels && !(await left())) { const g1 = await gameT(); let path = 0, near = 1e9, far2 = 0; await draw(false);
+              while (!(await left()) && (await gameT()) - g1 < 900) { const v = await ev(() => { const s = window.__T74.missions.host.agentState?.(); return s && s !== 'failed' ? { x: s.x, z: s.z, d: s.distance } : null; }); if (v && !v.__err) { near = Math.min(near, v.d); far2 = Math.max(far2, v.d); } if (v && v.d > 24) { const w = await L.drive({ x: v.x, z: v.z }, { radius: 16, budget: 9, stop: left }); path += w.path ?? 0; } else await sleep(500); }
+              const gone = await left(), on = (await state()).mission === id; notes += `AI-DRIVEN behind it in his own car: ${path} m in ${((await gameT()) - g1).toFixed(0)} game s, ${near.toFixed(0)} to ${far2.toFixed(0)} m off; ${gone ? (on ? 'FOLLOWED to the end without a jump' : 'it GOT AWAY') : 'not over'}; `; if (gone && !on) ok = false; }
+            if (fair && !wheels && !(await left())) {
               for (let i = 0; i < 6 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(1500); }
               await ev(() => { const T = window.__T74, trail = []; window.__fair = { on: true, path: 0, min: 1e9 }; let last = null; const f = () => { const F = window.__fair; if (!F.on) return; requestAnimationFrame(f);
                 const v = T.missions.host.agentState?.(), P = T.player.pos; if (!v || v === 'failed') return; const e = trail[trail.length - 1]; if (!e || Math.hypot(e.x - v.x, e.z - v.z) > 1.5) trail.push({ x: v.x, z: v.z });

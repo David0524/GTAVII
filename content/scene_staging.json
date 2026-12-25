@@ -1939,6 +1939,7 @@
         {
           "who": "char.tina_mercado",
           "spot": "at a payphone 10 m off",
+          "aside": true,
           "pose": "stand",
           "faces": "the phone"
         }

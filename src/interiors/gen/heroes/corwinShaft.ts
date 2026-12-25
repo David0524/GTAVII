@@ -120,12 +120,13 @@ export function buildCorwinShaft(s: ShaftCtx) {
     { x1: [{ s0: 0.35, s1: 1.15, y0: hatchY, y1: hatchY + 0.9 }], z0: [{ s0: 0.4, s1: 1.3, y0: my0, y1: my0 + 2.05 }] }, { trim: false });
   k.at(my0, () => {
     // the hoist machine: motor, gearbox, the drive sheave over the shaft wall, a brake drum; grease and drips
-    const hx = (mx0 + mx1) / 2 + 0.2, hz = mz0 + 1.5;
-    k.tube([hx - 0.6, 0.55, hz], [hx + 0.1, 0.55, hz], 0.32, tint(M.paintDarkGreen, '#2a3a2a', { wear: 0.7 }), 14);
-    bb(k, { x: hx + 0.45, z: hz, yaw: 0 }, -0.3, 0, -0.35, 0.3, 0.8, 0.35, tint(M.paintDarkGreen, '#2a3a2a', { wear: 0.7 }), 0.03, { collide: 'cover' });
-    k.tube([hx + 0.8, 0.95, hz - 0.18], [hx + 0.8, 0.95, hz + 0.18], 0.4, GREASE, 16);
-    k.collider({ c: [hx, 0.5, hz], h: [0.9, 0.5, 0.45], yaw: 0, cover: true });
-    k.cyl(hx, 0.001, hz + 0.6, 0.45, 0.005, { c: [0.1, 0.09, 0.08], pat: 17, p: 0, wear: 0.2 } as never, 12);
+    // lengthwise along the shaft wall, between the hatch and the switch: across the room it left 0.49 m, and the way from the hatch to the switch was over the top of it (M19)
+    const hx = mx1 - 0.5, hz = mz0 + 1.85;
+    k.tube([hx, 0.55, hz - 0.5], [hx, 0.55, hz + 0.05], 0.32, tint(M.paintDarkGreen, '#2a3a2a', { wear: 0.7 }), 14);
+    bb(k, { x: hx, z: hz + 0.3, yaw: 0 }, -0.35, 0, -0.27, 0.35, 0.8, 0.27, tint(M.paintDarkGreen, '#2a3a2a', { wear: 0.7 }), 0.03, { collide: 'cover' });
+    k.tube([hx - 0.18, 0.95, hz + 0.55], [hx + 0.18, 0.95, hz + 0.55], 0.33, GREASE, 16);
+    k.collider({ c: [hx, 0.5, hz + 0.17], h: [0.35, 0.5, 0.7], yaw: 0, cover: true });
+    k.cyl(hx - 0.55, 0.001, hz, 0.35, 0.005, { c: [0.1, 0.09, 0.08], pat: 17, p: 0, wear: 0.2 } as never, 12);
     // the controller: a slate board of relays and contactors behind a mesh guard
     k.box(mx0 + 0.02, 0.4, mz1 - 1.9, mx0 + 0.06, 2.2, mz1 - 0.3, tint(M.black, '#1e1e1a'), { occlude: false });
     for (let q = 0; q < 24; q++) k.box(mx0 + 0.06, 0.55 + Math.floor(q / 6) * 0.4, mz1 - 1.8 + (q % 6) * 0.25, mx0 + 0.14, 0.75 + Math.floor(q / 6) * 0.4, mz1 - 1.65 + (q % 6) * 0.25, tint(M.steel, '#8a8070'), { occlude: false });

@@ -110,6 +110,9 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
     if (best) return best; } return null; }, ref);
   const inRoom = (ref) => ev((r) => { const m = window.__T74.missions; return m.inInterior(r, m.host.player()); }, ref);
 
+  /** through a door the game walks him through: as long as it does (8 s of a loaded machine were 1 m of the walk, and the next key broke it off: M15) */
+  const through = async () => { for (let i = 0, still = 0; i < 240 && still < 16 && !(await where()).in; i++) { await sleep(500); if (await ev(() => !!window.__T74.player.guided) !== true) still++; else still = 0; } };
+
   /** Out of whatever building he is in, by its street door. */
   const goOut = async () => {
     let w = await where(); if (!w.in) return { ok: true }; const door = await ev((id) => { const T = window.__T74, d = T.interiors.streetDoors(id), P = T.player.pos; return d.sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0] ?? null; }, w.in.id); if (!door) return { ok: false, why: 'no street door' };
@@ -135,7 +138,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
       const door = await ev((r) => { const w = window.__T74.missions.where(r); return w ? { x: w.x, z: w.z } : null; }, ref); if (!door) return { ok: false, why: 'no door known' };
       const w = await walkTo(door, { radius: 1.1, ...opts }); path += w.path ?? 0; s += w.s ?? 0; if (!w.ok) return { ...w, why: `to the door: ${w.why}` }; if (w.early) return { ok: true, early: true, path, s, note: 'dropped, the step was over; ' };
       let act = null; for (let i = 0; i < 8 && act !== 'door'; i++) { act = await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null); if (act !== 'door') await sleep(500); }
-      const label = await ev(() => window.__T74.gameplay.g.contextAction()?.label ?? null); if (!(await where()).in) await tap('KeyE'); /* (already through it: the key would walk him out again) */ for (let i = 0; i < 16 && !(await where()).in; i++) await sleep(500);
+      const label = await ev(() => window.__T74.gameplay.g.contextAction()?.label ?? null); if (!(await where()).in) await tap('KeyE'); /* (already through it: the key would walk him out again) */ await through();
       if (!(await where()).in) { const inn = await ev((id) => window.__T74.interiors.streetDoors(id)[0] ?? null, parent); if (inn) await walkTo({ x: inn.x, z: inn.z }, { radius: 0.6, budget: 25, run: false, route: false }); }
       // the door stood open and the key shut it before his nose: once more
       if (!(await where()).in && (await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null)) === 'door') { note += 'the key shut the open door, pressed again; '; await tap('KeyE'); await sleep(2500); const inn = await ev((id) => window.__T74.interiors.streetDoors(id)[0] ?? null, parent); if (inn && !(await where()).in) await walkTo({ x: inn.x, z: inn.z }, { radius: 0.6, budget: 25, run: false, route: false }); }
@@ -143,7 +146,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
       for (let again = 0; again < 2 && !(await where()).in; again++) {
         const P = await where(), back = { x: P.x + (P.x - door.x || 0.5) * 2, z: P.z + (P.z - door.z || 0.5) * 2 }; await walkTo(back, { radius: 1, budget: 10, run: false, route: false }); await walkTo(door, { radius: 0.8, budget: 30, run: false, route: false });
         let a2 = null; for (let i = 0; i < 10 && a2?.kind !== 'door'; i++) { a2 = await ev(() => { const c = window.__T74.gameplay.g.contextAction(); return c ? { kind: c.kind, label: c.label } : null; }); if (a2?.kind !== 'door') await sleep(500); }
-        console.log(`  the door again: ${JSON.stringify(a2)} ${JSON.stringify(await where())}`); if (a2?.kind !== 'door') continue; await tap('KeyE'); for (let i = 0; i < 16 && !(await where()).in; i++) await sleep(500);
+        console.log(`  the door again: ${JSON.stringify(a2)} ${JSON.stringify(await where())}`); if (a2?.kind !== 'door') continue; await tap('KeyE'); await through();
       }
       // no door at all: an open stair down from the sidewalk (Herald Square, set 4). He walks on by himself
       if (!(await where()).in && label === null) { for (let i = 0; i < 20 && !(await roomPoint(ref)); i++) await sleep(1000); const q = await roomPoint(ref), g = q && await onFoot(q); if (g && !g.__err) { const w = await walkTo(g, { radius: 1.5, budget: 120, run: false, route: false, stop: () => inRoom(ref) }); path += w.path ?? 0; } }

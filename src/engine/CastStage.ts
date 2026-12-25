@@ -223,7 +223,7 @@ export function createCastStage(d0: CastStageDeps) {
     // 'at a payphone 10 m off': at the nearest one, the receiver at the ear and the back to everybody (Tina stood beside them, looking into the lens, while
     // Delphine said "back to us", M22)
     for (const a of s.actors) if (!a.at && /\bpay ?phone\b/i.test(a.person.spot ?? '')) {
-      const f = d.phone?.(s.at.x, s.at.z), near = f && [1.05, 1.25, 1.5].flatMap((r) => Array.from({ length: 12 }, (_, k) => on(f.x + Math.sin(k * Math.PI / 6) * r, f.z + Math.cos(k * Math.PI / 6) * r))).find((q): q is V3 => !!q && !d.street?.taken(q));
+      const f = d.phone?.(c.x, c.z) ?? d.phone?.(s.at.x, s.at.z), near = f && [1.05, 1.25, 1.5].flatMap((r) => Array.from({ length: 12 }, (_, k) => on(f.x + Math.sin(k * Math.PI / 6) * r, f.z + Math.cos(k * Math.PI / 6) * r))).find((q): q is V3 => !!q && !d.street?.taken(q));
       if (near) { a.at = { ...near, yaw: Math.atan2(f.x - near.x, f.z - near.z), wall: true, phone: true }; had.push(a.at); }
     }
     halfCircle(c, pl, n, r).forEach((q, i) => {
