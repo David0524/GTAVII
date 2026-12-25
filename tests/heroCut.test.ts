@@ -17,7 +17,7 @@ const world = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8'));
 const S = world.chunkSize as number;
 const chunkAt = (x: number, z: number) => {
   const i = Math.floor(x / S), j = Math.floor(z / S), key = `${i}_${j}`;
-  const data = readChunk(fs.readFileSync(`public/data/chunks/${key}.bin`).buffer as ArrayBuffer);
+  const data = readChunk(new Uint8Array(fs.readFileSync(`public/data/chunks/${key}.bin`)).buffer);
   const ox = (i + 0.5) * S, oz = (j + 0.5) * S;
   return { data, ox, oz, mesh: () => buildChunk(splitMassing(data, S), S, (x2, z2) => heightAt(ox + x2, oz + z2), ox, { oz }) };
 };
@@ -39,6 +39,8 @@ const chunkOf = (gameId: number, [x0, x1, z0, z1]: number[]) => {
 /** new buildings on lots the map has empty (docs/exteriors/north_massing.json, "new"): no record and no shell to cut */
 const NEW = new Set((JSON.parse(fs.existsSync('docs/exteriors/north_massing.json') ? fs.readFileSync('docs/exteriors/north_massing.json', 'utf8') : '{"buildings":[]}') as { buildings: { building: number; new?: boolean }[] }).buildings.filter((b) => b.new).map((b) => b.building));
 const inRing = (r: ArrayLike<number>, x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
+/** works of engineering that never were a building of the map: the freight viaduct at Tenth Avenue */
+NEW.add(940001);
 /** masses whose shell goes as a whole: held to the full count */
 const WHOLE = new Set(['metnorth', 'metsouth', 'mad41']);
 /** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
