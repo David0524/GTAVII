@@ -320,7 +320,7 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
   // gold-leaf loft lettering (a firm's name and trade) on ~1 in 16 upper-floor windows, floors 2–6; picked from the
   // window seed so the rest of the dressing is unchanged (upperletters atlas: wallArt.ts)
   if (G < 2 && !h.arch && win.floor !== undefined && win.floor >= 1 && win.floor <= 5 && !ac && fract(win.seed * 97.3) < 0.06 && (!life || (life.cover < COVER.paper && life.form < FORM.aluminum))) {
-    const e = goldAt(fract(Math.sin(win.seed * 9173.3) * 43758.5453)), lw = Math.min(e < 32 ? 0.95 : 1.3, (h.s1 - h.s0) - 2 * ft - 0.06), lh = lw / 2, G4 = goldTile(e);
+    const e = goldAt(fract(Math.sin(win.seed * 9173.3 + k.f.ox * 1.37 + k.f.oz * 2.11 + cx * 0.73) * 43758.5453)), lw = Math.min(e < 32 ? 0.95 : 1.3, (h.s1 - h.s0) - 2 * ft - 0.06), lh = lw / 2, G4 = goldTile(e);
     const ly0 = gy0 + Math.max(0.08, (mid - gy0 - lw / 2) / 2), lx0 = cx - lw / 2;
     if (lw > 0.4 && ly0 + lh < top - ft) {
       k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [G4[0] + ((s2 - lx0) / lw) * G4[2], G4[1] + ((y - ly0) / lh) * G4[3]];
@@ -900,7 +900,7 @@ export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec[
   k.f = { ...k.f, ox: k.f.ox + k.f.nx * 0.05, oz: k.f.oz + k.f.nz * 0.05 };
   // common brick, muted as the modern photographs show it (docs/refs/exteriors.md): red-brown, gray-brown, tan, near-gray, by drawn reflectance over the
   // set's own clean color; one tone a wall, so a row of them doesn't read as one
-  const M: MatKey = 'brick_soot', TONES: [number, number, number][] = [[0.235, 0.14, 0.1], [0.2, 0.145, 0.115], [0.27, 0.2, 0.15], [0.175, 0.145, 0.122], [0.225, 0.165, 0.132], [0.215, 0.125, 0.092]], T0 = TONES[Math.floor(h(8) * TONES.length)], v0 = 0.9 + h(9) * 0.22, C: [number, number, number] = [(T0[0] * v0) / 0.27, (T0[1] * v0) / 0.215, (T0[2] * v0) / 0.175]; // (the sooty set, even and near neutral: the red set's few dark bricks turned blue under a muted tint and drew a plaid)
+  const M: MatKey = 'brick_soot', TONES: [number, number, number][] = [[0.235, 0.14, 0.1], [0.2, 0.145, 0.115], [0.27, 0.2, 0.15], [0.19, 0.147, 0.115], [0.225, 0.165, 0.132], [0.215, 0.125, 0.092]], T0 = TONES[Math.floor(h(8) * TONES.length)], v0 = 0.9 + h(9) * 0.22, C: [number, number, number] = [(T0[0] * v0) / 0.27, (T0[1] * v0) / 0.215, (T0[2] * v0) / 0.175]; // (the sooty set, even and near neutral: the red set's few dark bricks turned blue under a muted tint and drew a plaid)
   k.col = C;
   if (LOD === 2 || L < 6 || H < 6) k.wall(M, 0, L, y0, top, 0, [0.92, 0.92, 0.8, 0.8]);
   else { // seventy years on one wall: broad uneven soot, darker under the coping and along the edges, never a flat field that shows the brick's own tile

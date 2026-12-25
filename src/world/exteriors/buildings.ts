@@ -188,8 +188,9 @@ export const ROWS: Record<string, number[]> = {
   mad: [3687, 2870], // Madison Ave
   // the player's first walk
   bwaywalk: [2049, 3601, 3760, 2240], // Broadway west side, W 26th to W 27th
-  walk26: [1577], fifth224: [617],
-  bway21: [901, 2993, 1494], // Broadway west side below 22nd
+  walk26: [3307, 1577], walk26s: [1458], fifth224: [3708, 617, 3657], fifth206: [354, 693, 3427],
+  bway26: [1109, 926, 2852], bway1140: [3603], bway21e: [3217, 1959, 3299],
+  bway21: [1346, 901, 2993, 1494], // Broadway west side below 22nd
 };
 for (const ids of Object.values(ROWS)) {
   let prev: RowPrev | undefined;
