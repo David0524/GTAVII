@@ -525,7 +525,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const scale: N = uniform(1); sp.userData.poolScale = scale; // (baked lighting turns this down when its shop light lands; per bay it is vertex red)
     // uv.y of 1000: not a window's pool but the light of the great signs, already worked out per vertex (timessq/streetLight.ts): its color is the vertex's. Asphalt
     // gives back more of it toward the eye the flatter one looks (the long streaks on a dry road), most when it is soaked
-    const sign: N = step(500, uv().y), flat: N = float(1).sub(abs(normalize(cameraPosition.sub(positionWorld)).y)), thrown: N = vc.mul(float(0.75).add(flat.pow(6).mul((wetU.wet as N).mul(2.2).add(1.1)))).mul(ctx.lightsOn).mul(power).mul(SIGNS_BAKED ? float(1).sub(bakedWeight()) : float(1));
+    const sign: N = step(500, uv().y), flat: N = float(1).sub(abs(normalize(cameraPosition.sub(positionWorld)).y)), thrown: N = vc.mul(float(0.75).add(flat.pow(6).mul((wetU.wet as N).mul(3).add(0.7)))).mul(ctx.lightsOn).mul(power).mul(SIGNS_BAKED ? float(1).sub(bakedWeight()) : float(1));
     sp.colorNode = mix(col.mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul(power).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())), thrown, sign); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
     return sp;
   }
