@@ -20,6 +20,7 @@ import { TENDERLOIN_SETBACKS } from './setbacks';
 import { BAY_KINDS } from '../bayFloors';
 import { signPart, type WallSign } from './signs';
 import { HIGHLINE, HIGHLINE_GROUPS } from './highline';
+import { CLINTON } from './clinton';
 import { LOT1241, LOT_SIGNS } from './lot1241';
 import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
 
@@ -77,11 +78,14 @@ function entrances(spec: BuildingSpec) {
     f.doors = f.doors.filter((d) => d.w < 5).map((d) => (d.w >= 1.5 && !d.kindId ? { ...d, kindId: SALON[spec.gameId ?? 0] ?? HALL } : d)); }
 }
 /** the three setback towers of the 1920s (Seventh Avenue at W 31st and at W 28th, Sixth at W 31st), each one house in place of the map's stack of footprints */
-const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 2, wall: 'terracotta_buff', baseFloors: 2 } /* (no arcade: building research 2, 807) */, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 5 }, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2 } };
-const STACKED = new Set(TENDERLOIN_SETBACKS.flatMap((q) => q.parts));
-for (const d of TENDERLOIN_SETBACKS) {
+const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 2, wall: 'terracotta_buff', baseFloors: 2 } /* (no arcade: building research 2, 807) */, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 5 }, 2525: { manner: 3, wall: 'brick', baseFloors: 1, bay: 3.6, tint: { brick: [0.86, 1.02, 1.12], limestone_smooth: [0.86, 0.84, 0.8] } } /* grayish-pink tan brick over a pale base, tall arches on the second floor */, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2 } };
+const TOWERS = [...TENDERLOIN_SETBACKS, CLINTON], STACKED = new Set(TOWERS.flatMap((q) => q.parts));
+for (const d of TOWERS) {
   const own = TENDERLOIN_FRONTS.filter((q) => d.parts.includes(q.id)), front: RowFront = { ...own.find((q) => q.id === d.id)!, faces: own.flatMap((q) => q.faces) }, { specs } = setbackSpecs(d, front, STYLE[d.id]);
-  for (const p of specs) { AREA_BUILDINGS[p.id] = p; entrances(p); if (d.id === 5155) p.tint = { ...p.tint, brick: [1.1, 1.28, 1.22] }; /* tan brick: seen behind 1261 Broadway in its 2026 photograph */ } AREA_GROUPS[`t_sb${d.id}`] = specs.map((p) => p.id);
+  for (const p of specs) { AREA_BUILDINGS[p.id] = p;
+    // a street front cut up by courts: each wing takes the doors that lie on it
+    if (d.id === 2525 && !p.lift) for (const f of p.faces) { if (f.doors?.length || f.minLod) continue; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L; f.doors = front.faces.flatMap((q) => { const M = Math.hypot(q[2] - q[0], q[3] - q[1]), ux = (q[2] - q[0]) / M, uz = (q[3] - q[1]) / M; return ux * tx + uz * tz < 0.99 ? [] : q[4].map((v) => ({ s: (q[0] + ux * v[0] - f.a[0]) * tx + (q[1] + uz * v[0] - f.a[1]) * tz, w: Math.max(0.95, v[1]), kindId: v[2] || undefined, off: Math.abs((q[0] - f.a[0]) * -tz + (q[1] - f.a[1]) * tx) })).filter((v) => v.off < 0.6 && v.s > 0.6 && v.s < L - 0.6).map(({ s, w, kindId }) => ({ s: +s.toFixed(2), w, kindId })); }); }
+    entrances(p); if (d.id === 5155) p.tint = { ...p.tint, brick: [1.1, 1.28, 1.22] }; /* tan brick: seen behind 1261 Broadway in its 2026 photograph */ } AREA_GROUPS[`t_sb${d.id}`] = specs.map((p) => p.id);
 }
 /** houses that touch no street: only their bare side walls show, over the roofs in front of them */
 const INNER = [4043].filter((id) => TENDERLOIN_FRONTS.some((q) => q.id === id));

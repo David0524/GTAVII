@@ -12,7 +12,7 @@ export const LOT_CARS: { x: number; z: number; yaw: number }[] = [-630.4, -636.6
   .concat([-642.8, -649].flatMap((z) => Array.from({ length: 13 }, (_, i) => ({ x: +(-283.4 + i * 2.65).toFixed(2), z, yaw: 0 })).filter((c) => c.x > GATE[1] + 2.4 && c.x < east(z - 3) - 1.6 && !(z < -646 && c.x < -265))));
 const noise = (a: number, b: number) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
 function lot(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
-  const y = (x: number, z: number) => (t.groundAt(x, z) ?? oy - 0.15) + 0.15, flat = (m: 'paint' | 'roofkit' | 'roof', c: V3, p: P2[], h: number) => { k.col = c; k.worldPoly(m, p.map(([x, z]): V3 => [x, y(x, z) + h, z]), [0, 1, 0]); };
+  const y = (x: number, z: number) => (t.groundAt(x, z) ?? oy - 0.15) + 0.15, flat = (m: 'paint' | 'roofkit' | 'roof', c: V3, p: P2[], h: number) => { k.rgb = c; k.worldPoly(m, p.map(([x, z]): V3 => [x, y(x, z) + h, z]), [0, 1, 0]); k.rgb = null; };
   k.resetState();
   // cinders and patched asphalt, laid in strips that never matched
   const nz = lod === 2 ? 3 : 9, nx = lod === 2 ? 2 : 8;
