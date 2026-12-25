@@ -30,6 +30,10 @@ export interface LadderDeps {
   hurt?(): number;
   /** meters climbed up, for the breath it costs, when one is off again */
   climbed?(kind: 'ladder' | 'dropLadder', meters: number): void;
+  /** looking clearly up (1) or down (-1), else 0: on a landing, where one flight ends and the next begins, it says which is meant */
+  look?(): number;
+  /** how far it is free from here that way (m), at most `most`: a rail behind the foot of a stair */
+  room?(x: number, y: number, z: number, dx: number, dz: number, most: number): number;
   /** came down through the air from this high (m) */
   landed?(height: number): void;
 }
@@ -37,6 +41,8 @@ export interface LadderDeps {
 const REACH = 0.95, LEVEL = 0.7;
 /** the body goes from where it stood to the ladder in this long (s) */
 const SETTLE = 0.4;
+/** half a body's width and a little (m) */
+const BODY = 0.34;
 
 export function specOf(m: LadderMark): LadderSpec | null {
   if ((m.kind !== 'ladder' && m.kind !== 'drop_ladder' && m.kind !== 'stair' && m.kind !== 'fe_stair') || !m.n || m.b[1] - m.a[1] < 1.2) return null;
@@ -65,14 +71,18 @@ export class Ladders {
   }
   private endsOf = new WeakMap<LadderMark, { spec: LadderSpec; foot: { x: number; y: number; z: number }; top: { x: number; y: number; z: number } } | null>();
   private near(): Near | null {
-    const p = this.d.player(); let best: Near | null = null;
+    const p = this.d.player(), at: Partial<Record<'foot' | 'top', Near>> = {};
     for (const m of this.d.marks()) {
       if ((m.flags ?? 0) & 1) continue;
       let e = this.endsOf.get(m); if (e === undefined) { const spec = specOf(m); e = spec ? { spec, ...this.ends(spec) } : null; this.endsOf.set(m, e); } if (!e) continue;
-      for (const from of ['foot', 'top'] as const) { const q = e[from], d = Math.hypot(q.x - p.x, q.z - p.z); if (d < REACH && Math.abs(q.y - p.y) < LEVEL && (!best || d < best.d)) best = { mark: m, spec: e.spec, from, d }; }
+      for (const from of ['foot', 'top'] as const) { const q = e[from], d = Math.hypot(q.x - p.x, q.z - p.z); if (d < REACH && Math.abs(q.y - p.y) < LEVEL && (!at[from] || d < at[from]!.d)) at[from] = { mark: m, spec: e.spec, from, d }; }
     }
-    return best;
+    const up = at.foot, down = at.top; if (!up || !down || Math.abs(up.d - down.d) > 0.45) return !up || (down && down.d < up.d) ? down ?? null : up;
+    // both within reach: where the player looks, else on the way he was going
+    const way = Math.sign(this.d.look?.() ?? 0) || this.went; return way < 0 ? down : up;
   }
+  /** the way of the last climb: 1 up, -1 down */
+  private went = 1;
   /** the use button's label, or null where there is no ladder */
   prompt(): string | null {
     if (this.climb) return null; const n = this.near(); if (!n) return null;
@@ -100,14 +110,20 @@ export class Ladders {
     if (this.settle >= 0.6 || this.down || c.phase === 'jump') c.update(dt, way, pace);
     const P = c.at(), r = P.root, k = 1 - (1 - this.settle) ** 2;
     if (this.settle < 1) { r.set(this.from.x + (r.x - this.from.x) * k, this.from.y + (r.y - this.from.y) * k, this.from.z + (r.z - this.from.z) * k); const w = Math.atan2(Math.sin(P.yaw - this.from.yaw), Math.cos(P.yaw - this.from.yaw)); P.yaw = this.from.yaw + w * k; for (const q of ['l', 'r'] as const) { P.hands[q].w *= Math.max(0, this.settle * 2 - 1) ** 2; P.feet[q].w *= k; } }
+    // off at the foot, a platform's rail close behind: he stands nearer the stair than on open ground, not in the rail
+    if ((c.phase === 'away' || (c.phase === 'done' && c.ended === 'foot')) && this.d.room && !c.hanging) {
+      const F = c.spec.foot, o = c.out, d = (r.x - F[0]) * o.x + (r.z - F[2]) * o.z; this.free ??= this.d.room(F[0], F[1] + 0.6, F[2], o.x, o.z, 1.2); const over = Math.max(0, d - Math.max(0, this.free - BODY));
+      const e = c.phase === 'done' ? 1 : Math.min(1, c.t / 0.45); r.x -= o.x * over * e; r.z -= o.z * over * e;
+    }
     this.low = Math.min(this.low, r.y); this.high = Math.max(this.high, r.y); this.last = { x: r.x, y: r.y, z: r.z };
     const heading = Math.atan2(Math.sin(P.yaw + Math.PI), Math.cos(P.yaw + Math.PI)); this.d.place(r.x, r.y, r.z, heading);
     if (c.phase === 'done') { if (this.fell > 0) this.d.landed?.(Math.max(0, this.fell - r.y)); this.off(); return null; }
     return P;
   }
+  private free: number | null = null;
   private release() { const c = this.climb!; this.fell = this.last.y; c.letGo(); }
   /** hit, shot or grabbed: the hands come off and the climber falls */
   knockOff() { if (this.climb && this.climb.phase !== 'drop' && this.climb.phase !== 'done') { this.down = 0; this.release(); } }
   /** off it, wherever that is (a cutscene, a loaded game) */
-  off() { if (!this.climb) return; if (this.high - this.low > 0.3 && this.climb.ended === 'top') this.d.climbed?.(this.kind, this.high - this.low); this.climb = null; this.mark = null; this.fell = 0; }
+  off() { if (!this.climb) return; if (this.high - this.low > 0.3 && this.climb.ended === 'top') this.d.climbed?.(this.kind, this.high - this.low); if (this.climb.ended) this.went = this.climb.ended === 'top' ? 1 : -1; this.free = null; this.climb = null; this.mark = null; this.fell = 0; }
 }

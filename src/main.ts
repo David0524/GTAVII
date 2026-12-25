@@ -2097,6 +2097,8 @@ async function main() {
     hurt: () => gp ? Math.max(0, 1 - gp.g.locomotion().speedMul) * 1.6 : 0,
     climbed: (k, m) => { gp?.g.traversed(k, m); },
     landed: (h) => { gp?.g.landed(h); },
+    look: () => (orbit.pitch < -0.35 ? -1 : orbit.pitch > 0.2 ? 1 : 0),
+    room: (x, y, z, dx, dz, most) => physics.ray(x, y, z, dx, 0, dz, most, player.collider) ?? most,
   });
   const ladderDebug: LadderMark[] = [];
   let ladderSpot = false;
