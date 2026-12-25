@@ -308,10 +308,10 @@ export class TreeKit {
     const Fv = faceN.mul(sign(dot(faceN, toEye)));
     const thru = max(dot(Fv, Lv).negate(), 0);
     const lobe = pow(max(dot(V, L), 0), 3.0);
-    const back = TRANS_OLD ? lobe.mul(0.55).add(0.06) : thru.mul(0.85).add(lobe.mul(0.42)).add(0.03); // a leaf lets through nearly as much green as it reflects
+    const back = TRANS_OLD ? lobe.mul(0.55).add(0.06) : thru.mul(0.66).add(lobe.mul(0.26)).add(0.03); // a leaf lets through nearly as much green as it reflects
     // transmitted light is yellower than reflected: a leaf passes little blue (chlorophyll and carotenoids absorb it twice)
     // a leaf passes about half as much red as green (0.78 on this albedo): more, and a low red sun turned June crowns yellow (2026-12-23)
-    const glow = albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.78, 1.15, 0.42)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
+    const glow = albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.8, 1.06, 0.46)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
     // and sky light through the crown: leaf masses overhead whose bent normals face down went black
     leaf.emissiveNode = TRANS_OLD ? glow : glow.add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4))).add(leafShine(faceN).mul(outer));
     leaf.positionNode = Fn(() => { passOn(); return positionLocal.add(toInstance(windOffset(true))); })();

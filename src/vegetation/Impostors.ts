@@ -214,7 +214,7 @@ export class Impostors {
     const nw = normalize(vec3(nl.x.mul(cy).add(nl.z.mul(sy)), nl.y, nl.x.negate().mul(sy).add(nl.z.mul(cy))));
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(nw, 0)).xyz);
     const V = normalize(positionWorld.sub(cameraPosition)), L = normalize(U.sunDir);
-    mat.emissiveNode = (albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.78, 1.15, 0.42)).mul(U.sunColor).mul(pow(max(dot(V, L), 0), 3).mul(0.4).add(0.04)).mul(smoothstep(0.0, 0.6, abs(nl.x).add(abs(nl.z))))
+    mat.emissiveNode = (albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.8, 1.06, 0.46)).mul(U.sunColor).mul(pow(max(dot(V, L), 0), 3).mul(0.27).add(0.03)).mul(smoothstep(0.0, 0.6, abs(nl.x).add(abs(nl.z))))
       .add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4)))).mul(isLeaf);
     this.mesh.material = mat;
   }

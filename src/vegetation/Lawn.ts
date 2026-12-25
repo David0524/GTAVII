@@ -35,7 +35,7 @@ const PATCHY = typeof location !== 'undefined' && location.search.includes('nove
 /** ?veglawnold: the lawn before the worn-turf pass (2026-12-23), for A/B */
 const WORN_OLD = typeof location !== 'undefined' && location.search.includes('veglawnold');
 const GRADE = [0.66, 0.64, 0.46] as const;
-const TURF = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vegturf') ?? 0.6) : 0.6; // shaded, trodden city turf: below the lit foliage patch
+const TURF = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vegturf') ?? 0.74) : 0.74; // shaded, trodden city turf: below the lit foliage patch
 const FILL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('vegfill') ? Number(new URLSearchParams(location.search).get('vegfill')) : 0.6;
 const skyFill = (albedo: TslNode) => {
   // driven by the engine's sky (hemisphere) level, not the sun: overcast and dusk keep their fill (eye-level pass 2026-12-17)
@@ -274,7 +274,7 @@ export class Lawns {
     const w = positionWorld.xz;
     const WORN = !WORN_OLD;
     /** trodden city soil, and how high the ground lies (for pools): the same function of place for lawn and walk */
-    const soilAt = (p: typeof w) => vec3(0.112, 0.087, 0.062).mul(clamp(dot(texture(tex.wear, p.div(1.7)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.6, 1.4));
+    const soilAt = (p: typeof w) => vec3(0.158, 0.124, 0.09).mul(clamp(dot(texture(tex.wear, p.div(1.7)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.6, 1.4));
     const lie = (p: typeof w) => mx_noise_float(vec3(p.x.mul(0.27), 51.3, p.y.mul(0.27))).mul(0.55).add(mx_noise_float(vec3(p.x.mul(1.05), 53.9, p.y.mul(1.05))).mul(0.3)).sub(0.03);
     // two scales of the lawn scan break up its tiling; worn patches where the noise dips (summer 1974: scruffy turf)
     const l1 = texture(tex.lawn, w.div(2.7)).rgb, l2 = texture(tex.lawn, w.div(11.3).add(0.37)).rgb;
@@ -331,7 +331,7 @@ export class Lawns {
     const stand = clumpA.sub(0.35).mul(0.9).add(clumpB.sub(0.35).mul(1.1)).add(0.5), worn01 = smoothstep(0.36, 1.18, wearN);
     const bald = smoothstep(-0.2, 0.2, worn01.sub(stand)), thatch = smoothstep(0.1, 0.75, wearN).max(smoothstep(0.22, 0.62, dryN).mul(0.8)); // straw round the bare ground and in sun-dried patches
     const grain = clamp(dot(worn, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.55, 1.5);
-    const earth = mix(vec3(0.125, 0.098, 0.07), vec3(0.088, 0.066, 0.046), scale2.mul(0.5).add(0.5)).mul(grain);
+    const earth = mix(vec3(0.166, 0.131, 0.095), vec3(0.122, 0.093, 0.066), scale2.mul(0.5).add(0.5)).mul(grain);
     const straw = vec3(0.15, 0.132, 0.075).mul(relLum(l1, 'lawn').mul(0.7).add(0.3));
     // the last half metre or so is the same trodden soil that lies on the walk's blocks (rim, below): both surfaces show one ground there,
     // so the line between them cannot be seen, and the soil thins out over the paving instead of being cut
@@ -396,7 +396,7 @@ export class Lawns {
       const leafCol = mix(vec3(0.17, 0.13, 0.06), vec3(0.11, 0.12, 0.05), r2).mul(r1.mul(0.4).add(0.8)); // dry plane / locust litter, dull
       // asphalt block: neutral gray, each stretch laid and patched at another time (the scan leaned green, and all blocks matched)
       const pt = texture(tex.paver, puv).rgb, pl = dot(pt, vec3(0.2126, 0.7152, 0.0722)), age = mx_noise_float(vec3(pw.x.mul(0.55), 6.6, pw.y.mul(0.55))), blk = mx_noise_float(vec3(pw.x.mul(2.7), 3.8, pw.y.mul(2.7)));
-      const paverCol = mix(vec3(pl), pt, 0.25).mul(vec3(1.035, 1.0, 0.95)).mul(float(0.97).sub(grime).add(age.mul(0.2)).add(blk.mul(0.22)));
+      const paverCol = mix(vec3(pl), pt, 0.25).mul(vec3(1.035, 1.0, 0.95)).mul(float(1.13).sub(grime).add(age.mul(0.22)).add(blk.mul(0.24)));
       pm.colorNode = mix(mix(mix(paverCol, soil, soilAmt), weedCol, weed), leafCol, leaf.mul(0.9));
       if (typeof location !== 'undefined' && location.search.includes('vegdbg=lip')) pm.colorNode = vec3(wm.b, soilAmt, weed);
       pm.roughnessNode = max(float(0.85), soilAmt.add(weed).mul(0.95));

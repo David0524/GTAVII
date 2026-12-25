@@ -35,7 +35,10 @@ for (const f of fs.readdirSync(dir)) {
     else if (g.kind === GroundKind.Road) roads.push(poly(g.rings, ox, oz));
   }
   // (outlines 3 m high are monuments and fountains the city does not build: Bryant Park's fountain left a bare green hole in the paving)
-  for (const b of c.buildings) if (b.height > 3) cuts.push({ ...poly(b.rings.slice(0, 1), ox, oz), bld: true } as Poly);
+  // nothing in Bryant Park cuts either: its restaurant and kiosks came about 1990, and three blocks there are errors in the map data; all are
+  // taken out by exteriors 4 (docs/exteriors/north_massing.json), so the ground under them is bed and path
+  const bryant = (r: Float32Array) => { let x = 0, z = 0; for (let k = 0; k < r.length; k += 2) { x += r[k]; z += r[k + 1]; } x = x / (r.length / 2) + ox; z = z / (r.length / 2) + oz; return x > -310 && x < -148 && z > -1502 && z < -1434; };
+  for (const b of c.buildings) if (b.height > 3 && !bryant(b.rings[0])) cuts.push({ ...poly(b.rings.slice(0, 1), ox, oz), bld: true } as Poly);
 }
 const inside = (p: Poly, x: number, z: number) => {
   if (x < p.minX || x > p.maxX || z < p.minZ || z > p.maxZ) return false;
