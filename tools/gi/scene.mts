@@ -94,15 +94,21 @@ function drawnTrees(d: { trees: number[][]; benches: number[][]; lamps: number[]
 }
 
 /** anything that glows after dusk as a flat rectangle, on the scale of a lit shop window (1): centre, half width and half height as vectors, the way it shines, linear rgb */
-export interface GlowRect { x: number; y: number; z: number; u: [number, number, number]; v: [number, number, number]; n: [number, number, number]; rgb: [number, number, number] }
+export interface GlowRect { x: number; y: number; z: number; u: [number, number, number]; v: [number, number, number]; n: [number, number, number]; rgb: [number, number, number]; /** a painted board lit by lamps on arms in front of it: they spill onto the wall above */ flood?: boolean }
 /** glass from 0.6 to 2.8 m above the pavement */
 const glow = (w: ShopWindow): GlowRect => ({ x: w.x, y: w.y + 1.7, z: w.z, u: [-w.nz * w.hw, 0, w.nx * w.hw], v: [0, 1.1, 0], n: [w.nx, 0, w.nz], rgb: w.rgb });
+/** the lamps' spill past a floodlit board's top edge: a strip half a metre high, 2 m out, turned to the wall above. No photograph gave its strength; it is meant to be
+ *  readable within one board height and gone after two (look critic, 2026-12-25) */
+export function spillOf(g: GlowRect): GlowRect {
+  const h = Math.hypot(...g.v), s = g.v[1] < 0 ? -1 / h : 1 / h, up = g.v.map((c) => c * s), Y = g.rgb[0] * 0.2126 + g.rgb[1] * 0.7152 + g.rgb[2] * 0.0722, at = [g.x, g.y, g.z].map((c, e) => c + up[e] * h + g.n[e] * 2), mix = (a: number, b: number, k: number) => up.map((c, e) => (c * a + g.n[e] * b) * k) as [number, number, number];
+  return { x: at[0], y: at[1], z: at[2], u: g.u, v: mix(0.8, 0.6, 0.25), n: mix(0.6, -0.8, 1), rgb: [Y * 1.05, Y, Y * 0.85] };
+}
 /** what else glows, by area: tools/gi/glows/<area>.json, a list of GlowRect in world metres, written by the area's exteriors session (lobbies, marquees, neon) */
 export function areaGlows(dir = path.join(import.meta.dirname, 'glows')): GlowRect[] {
   if (!fs.existsSync(dir)) return []; const out: GlowRect[] = [];
   for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) for (const [i, g] of (JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as GlowRect[]).entries()) {
     const ok = [g.x, g.y, g.z].every(Number.isFinite) && [g.u, g.v, g.n, g.rgb].every((v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)) && Math.abs(Math.hypot(...g.n) - 1) < 0.01 && Math.abs(g.u[0] * g.n[0] + g.u[1] * g.n[1] + g.u[2] * g.n[2]) < 0.05 * Math.hypot(...g.u) && Math.abs(g.v[0] * g.n[0] + g.v[1] * g.n[1] + g.v[2] * g.n[2]) < 0.05 * Math.hypot(...g.v) && g.rgb.every((c) => c >= 0);
-    if (!ok) throw new Error(`tools/gi/glows/${f}, entry ${i}: x, y, z numbers; u, v (half sizes) across n; n of length 1; rgb >= 0`); out.push(g);
+    if (!ok) throw new Error(`tools/gi/glows/${f}, entry ${i}: x, y, z numbers; u, v (half sizes) across n; n of length 1; rgb >= 0`); out.push(g); if (g.flood) out.push(spillOf(g));
   }
   return out;
 }

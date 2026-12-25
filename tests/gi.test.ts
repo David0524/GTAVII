@@ -8,6 +8,7 @@ import { makeTable, surfelLookup } from '../tools/gi/surfels';
 import { splice, unbake } from '../tools/gi/patch.mts';
 import { encodeFile } from '../tools/gi/encode.mts';
 import { affected } from '../tools/gi/rebake.mts';
+import { spillOf } from '../tools/gi/scene.mts';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -120,4 +121,11 @@ test('a shipped light file taken apart and written again is the same light; a pa
 test('rebake: a changed front touches the blocks beside it, a changed height those its shadow reaches', () => {
   const B = { a: [0, 100, 0, 100], b: [200, 300, 0, 100] } as Record<string, [number, number, number, number]>, at = (x: number, dh = 0) => [...affected(B, [{ id: 1, box: [x, x + 10, 40, 50], dh }]).keys()];
   assert.deepEqual(at(50), ['a']); assert.deepEqual(at(130), ['a']); assert.deepEqual(at(145), []); assert.deepEqual(at(145, 20), ['a', 'b']); assert.deepEqual(at(50, 100), ['a', 'b']); assert.deepEqual(at(30, -300), ['a']);
+});
+test('a floodlit board spills onto the wall above it, less with height, and not onto its own back', () => {
+  const g = { x: 0, y: 10, z: 0, u: [0, 0, 8] as [number, number, number], v: [0, 4, 0] as [number, number, number], n: [1, 0, 0] as [number, number, number], rgb: [0.6, 0.6, 0.6] as [number, number, number] }, s = spillOf(g);
+  assert.ok(Math.abs(Math.hypot(...s.n) - 1) < 1e-9 && Math.abs(s.v.reduce((t, c, e) => t + c * s.n[e], 0)) < 1e-9); near(s.x, 2, 1e-9); near(s.y, 14, 1e-9);
+  // on the wall (x = 0, facing +x), from the strip's middle: area x cos x cos / d2
+  const E = (y: number) => { const d = [0 - s.x, y - s.y, 0], l = Math.hypot(...d), c = (d[0] * s.n[0] + d[1] * s.n[1]) / l; return c > 0 ? ((-d[0] / l) * c * 8 * 0.6) / (l * l) : 0; };
+  assert.ok(E(16) > E(18) && E(18) > E(22) * 2 && E(16) > 0.2 && E(22) < E(16) * 0.15, `${E(16)} ${E(18)} ${E(22)}`); assert.equal(E(9), 0);
 });
