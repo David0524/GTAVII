@@ -70,9 +70,9 @@ function krumpettesShadow(i: number) {
 const MC_BASE: P2[] = [[-255.63, -893.1], [-316.52, -893.01], [-315.55, -870.86], [-307.1, -848.66], [-300.9, -832.98], [-255.35, -833.04]];
 /** the shaft's outline with its two light courts open to Broadway, reversed so that its walls face out */
 const MC_SHAFT: P2[] = ([[-255.11, -889.76], [-255.05, -877.64], [-263.16, -877.56], [-263.01, -861.8], [-254.97, -861.88], [-254.95, -851.8], [-264.85, -852.39], [-264.71, -847.08], [-254.89, -847.14], [-254.83, -832.3], [-300.34, -832.23], [-306.29, -847.66], [-278.06, -847.43], [-278.27, -854.37], [-308.74, -853.98], [-314.9, -869.94], [-278.36, -870.08], [-278.49, -876.37], [-315.91, -876.25], [-315.97, -892.27], [-255.12, -892.42]] as P2[]);
-const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: BRICK /* dark umber: 0.41 / 0.31 / 0.26 of the podium's stone, measured on four color photographs of 2020 to 2026 (oversight), a little soot: about 0.19 / 0.135 / 0.10 */, terracotta_buff: [0.88, 0.83, 0.78], limestone: [0.95, 0.94, 0.95], limestone_smooth: [0.92, 0.92, 0.95], stone: [0.95, 1.05, 1.2], shopfront: [0.2, 0.135, 0.075] /* statuary bronze (MC_METAL), not the street's green enamel */ };
+const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: BRICK /* dark umber: 0.41 / 0.31 / 0.26 of the podium's stone, measured on four color photographs of 2020 to 2026 (oversight), a little soot: about 0.19 / 0.135 / 0.10 */, terracotta_buff: [0.88, 0.83, 0.78], limestone: [0.95, 0.94, 0.95], limestone_smooth: [0.92, 0.92, 0.95], stone: [0.95, 1.05, 1.2], iron: [0.075, 0.052, 0.03], shopfront: [0.2, 0.135, 0.075] /* statuary bronze (MC_METAL), not the street's green enamel */ };
 /** the shop storey's painted iron is polished bronze here (flat color past the street's distance: the bronze has no far version) */
-const MC_METAL: BuildingSpec['swap'] = { 0: { shopfront: 'bronze' }, 1: { shopfront: 'bronze' }, 2: { shopfront: 'roofkit' } };
+const MC_METAL: BuildingSpec['swap'] = { 0: { shopfront: 'bronze', iron: 'roofkit' }, 1: { shopfront: 'bronze', iron: 'roofkit' }, 2: { shopfront: 'roofkit', iron: 'roofkit' } };
 /** What the shops sold. No photograph or list of 1974 was found: a drugstore and a candy shop stood at street level in the hotel's early photographs
  *  (Daytonian in Manhattan), the men's clothier is on the period views; the rest is a GUESS: the trades a big hotel let its street floor to. No grocery. */
 const mcDoors: Record<number, { s: number; w: number; kindId?: number }[]> = { 0: [{ s: 4.3, w: 0.95, kindId: 11 }, { s: 12.9, w: 0.95, kindId: 9 }, { s: 27.56, w: 1.6, kindId: 6 } /* the story's lunch counter (interiors' room, s 23.6 to 31.6) */, { s: 41.3, w: 0.95, kindId: 12 }, { s: 45.5, w: 0.95, kindId: 5 }, { s: 54.2, w: 0.95, kindId: 23 }], 1: [{ s: 6.9, w: 0.95, kindId: 11 }, { s: 11.8, w: 0.95, kindId: 1 }], 2: [{ s: 3, w: 0.95, kindId: 11 }, { s: 11, w: 0.95, kindId: 1 }, { s: 20.8, w: 0.95, kindId: 6 }] };
@@ -106,7 +106,7 @@ const MC_ROOF: { id: number; h: number; from: number; ring: P2[] }[] = [
 ];
 /** the band over the shops: polished dark granite between bronze beads, two slabs a bay, each shop's trade on it in raised brass letters (one alphabet along
  *  the whole hotel). The names follow what the windows show (bayKinds) */
-const TRADE: Record<number, string> = { 1: 'BAR', 3: 'BEAUTY SALON', 5: "MEN'S WEAR", 6: 'LUNCHEONETTE', 9: 'FLOWERS', 11: 'WINES AND LIQUORS', 12: 'CIGARS', 14: 'LOANS', 16: 'SHOE REPAIR', 17: 'TAILOR', 21: 'HARDWARE', 22: 'JEWELER', 23: 'DRUGS' };
+const TRADE: Record<number, string> = { 1: 'BAR', 3: 'BEAUTY SALON', 5: "MEN'S WEAR", 6: 'LUNCHEONETTE', 9: 'FLOWERS', 11: 'LIQUORS', 12: 'CIGARS', 14: 'LOANS', 16: 'SHOE REPAIR', 17: 'TAILOR', 21: 'HARDWARE', 22: 'JEWELER', 23: 'DRUGS' };
 function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   const spec = mcalpinBase(), M: MatKey = lod === 2 ? 'roofkit' : 'bronze', y0 = 3.76, y1 = 4.56;
   spec.faces.forEach((face, fI) => {
@@ -114,10 +114,13 @@ function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     for (let i = 0; i + 1 < e.length; i++) {
       const a = e[i], b = e[i + 1], m = (a + b) / 2;
       if (lod < 2) for (const [p, q] of [[a, m], [m, b]]) { const v = 0.85 + rnd() * 0.3; paint([0.034 * v, 0.031 * v, 0.031 * v], 1); k.box('bronze', p + 0.004, q - 0.004, y0, y1, 0.16, 0.185, ['back'], 1, 0.9); }
+      // a honed sill in the recess under the glass, sloping with the sidewalk (the pavement and the room's floor fought there in waves)
+      if (lod < 2) { const g = (q: number, d: number) => { const w = k.w(q, 0, d), v = t.groundAt(w[0], w[2]); return v === null ? 0 : v + 0.15 - oy; }, p = a + 0.27, q = b - 0.27, N = 3; paint([0.8, 0.8, 0.82], 0.75);
+        for (let u = 0; u < N; u++) { const s0 = p + ((q - p) * u) / N, s1 = p + ((q - p) * (u + 1)) / N, y00 = g(s0, 0) + 0.03, y11 = g(s1, 0) + 0.03; k.poly('limestone_smooth', [[s0, y00, 0.05], [s1, y11, 0.05], [s1, y11, -0.32], [s0, y00, -0.32]], [0, 1, 0]); k.poly('limestone_smooth', [[s0, y00 - 0.12, 0.05], [s1, y11 - 0.12, 0.05], [s1, y11, 0.05], [s0, y00, 0.05]], [0, 0, 1]); } }
       if (kinds[i] === kinds[i - 1]) continue; let j = i; while (kinds[j + 1] === kinds[i]) j++;
       const word = TRADE[kinds[i]]; if (!word) continue; const c = (a + e[j + 1]) / 2, h = Math.min(0.36, (0.36 * (e[j + 1] - a - 0.7)) / lettersWidth(word, 0.36, 0.16));
       const y = (y0 + y1) / 2 - h * 0.36; if (lod < 2) { paint([0.004, 0.004, 0.004], 1); letters(k, 'roofkit', word, c, y - 0.022, 0.1865, h, 0, 2, 0.16); }
-      paint([0.72, 0.5, 0.2], 1); letters(k, M, word, c, y, lod === 2 ? 0.17 : 0.2, h, 0.035, lod, 0.16);
+      paint([0.95, 0.69, 0.31], 1); letters(k, M, word, c, y, lod === 2 ? 0.17 : 0.2, h, 0.035, lod, 0.16);
     }
     if (lod < 2) { paint([0.42, 0.29, 0.13], 0.9); const s0 = e[0], s1 = e[e.length - 1]; for (const y of [y0 - 0.05, y1]) k.box('bronze', s0, s1, y, y + 0.05, 0.16, 0.215, ['back']); }
   });
@@ -141,12 +144,14 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   shopBand(k, oy, lod, t);
   const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); paint([0.09, 0.066, 0.04], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
   if (lod < 2) canopyDress(k, c, lod);
-  k.resetState(); k.col = BULB; for (const y of [3.92, 4.38]) { const n = lod ? 26 : 39; if (lod === 2) { k.wall('globe', c - 3.8, c + 3.8, y - 0.02, y + 0.02, 3.41); continue; } for (let i = 0; i < n; i++) { const q = c - 3.8 + (i * 7.6) / (n - 1), dead = y < 4 ? i === 9 || i === 31 : i === 22; k.col = dead ? [0.1, 0.085, 0.065] : BULB; k.box(dead ? 'roofkit' : 'globe', q - 0.03, q + 0.03, y - 0.03, y + 0.03, 3.4, 3.45, ['back']); } }
+  // frosted bulbs along the face and round both ends, three of them dead
+  k.resetState(); k.col = BULB; const bulb = (q: number, y: number, d: number, dir: V3, dead: boolean) => { k.col = dead ? [0.1, 0.085, 0.065] : BULB; k.lathe(dead ? 'roofkit' : 'globe', [q, y, d], dir, lod ? [[0.022, 0], [0.036, 0.03], [0, 0.066]] : [[0.018, 0], [0.034, 0.02], [0.034, 0.045], [0, 0.068]], lod ? 5 : 8, [false, false]); };
+  for (const y of [3.92, 4.38]) { if (lod === 2) { k.col = BULB; k.wall('globe', c - 3.8, c + 3.8, y - 0.02, y + 0.02, 3.41); continue; } const n = lod ? 26 : 39; for (let i = 0; i < n; i++) bulb(c - 3.8 + (i * 7.6) / (n - 1), y, 3.4, [0, 0, 1], y < 4 ? i === 9 || i === 21 : i === 17); const m = lod ? 11 : 16; for (const e of [-1, 1]) for (let i = 0; i < m; i++) bulb(c + e * 3.9, y, 0.25 + (i * 3.0) / (m - 1), [e, 0, 0], e > 0 && y > 4 && i === 4); }
   k.resetState(); k.rgb = [0.75, 3.9, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - c), 0.8 + Math.abs(d - 2.2) * 0.55]; /* no mullion, brightest under the lamps */ t.pavePool(k, c - 6, c + 6, 0.02, 5.2); k.rgb = null; k.uvMap = null; // the canopy's lamps on the sidewalk
  
   // raised brass letters 5 cm off the canopy's face on pins; behind them an amber field in their shape (a dim edge by day, lit after dark) and their shadow below
   const nm = 'HOTEL MCALPIN', hh = 0.34; if (lod < 2) { paint([0.012, 0.009, 0.006], 1); letters(k, 'roofkit', nm, c + 0.015, 3.948, 3.403, hh, 0, 2, 0.12); }
-  paint([0.36, 0.2, 0.05], 1); letters(k, 'globe', nm, c - 0.012, 3.974, 3.41, hh, 0, 2, 0.12); paint([0.86, 0.6, 0.24], 1); letters(k, lod === 2 ? 'roofkit' : 'bronze', nm, c, 3.98, 3.435, hh, 0.045, lod, 0.12); paint(null, 1);
+  paint([0.36, 0.2, 0.05], 1); letters(k, 'globe', nm, c - 0.012, 3.974, 3.41, hh, 0, 2, 0.12); paint([1, 0.74, 0.34], 1); letters(k, lod === 2 ? 'roofkit' : 'bronze', nm, c, 3.98, 3.435, hh, 0.045, lod, 0.12); paint(null, 1);
   if (lod < 2) { runner(k, c, lod); luggageCart(k, ENT1 - 0.62, 0.72, lod); }
 }
 
