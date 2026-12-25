@@ -17,6 +17,8 @@ import * as THREE from 'three/webgpu';
  *      only once complete; WebGPU awaits createRenderPipelineAsync);
  *      WebGL without the extension (SwiftShader, some old drivers): synchronous links until SYNC_BUDGET_MS has been
  *      spent, at least one a frame, so a frame carries one link's cost, not a pass's.
+ * A full-screen pass never waits: it is linked on the spot, on either backend. Left out of one frame, the last of them leaves the canvas empty (B31,
+ * playtest 25 Dec: the post chain rebuilt in play, its passes one frame in the queue, the HUD over nothing). A hitch is the lesser evil.
  * Renders outside run() (one-shot thumbnails, environment captures) keep three's synchronous links: they need a complete
  * image at once. ?asynclink=0 turns the whole thing off.
  */
@@ -30,9 +32,9 @@ export interface AsyncLinks {
   /** what a frame may spend on synchronous links (no parallel compile). 6 ms suits a playable frame; behind a card, or where a frame takes a
    *  second anyway, it is far too little: 80 programs of 14 ms each waited for more than a minute (24 Dec). frameBudget() sets it */
   syncMs: number;
-  /** pipelines someone waits for (buildBudget.ts `wanted`, for engine/nearStreet.ts): next after the full-screen passes */
+  /** pipelines someone waits for (buildBudget.ts `wanted`, for engine/nearStreet.ts): before everything else in the queue */
   first: { has(o: object): boolean } | null;
-  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
+  stats: { started: number; done: number; queued: number; pending: number; /** full-screen passes linked on the spot */ screen: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
 }
 
 type Pl = { usedTimes?: number };
@@ -51,7 +53,7 @@ export const frameBudget = (frameMs: number, hidden: boolean) => Math.max(SYNC_B
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
+  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, screen: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
   const inFlight = new Map<Promise<unknown>, { t: number; run: number }>(); let runs = 0;
   type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][] };
   const queue: Entry[] = [];
@@ -159,8 +161,6 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   const rank = (ro: unknown, pl?: object) => {
     const o = (ro as { object?: THREE.Object3D & { geometry?: THREE.BufferGeometry } }).object;
     if (!o) return 1e12;
-    // the full-screen passes before everything: without the last of them there is no picture at all (black for 50 frames behind 77 other links)
-    if ((o as { isQuadMesh?: boolean }).isQuadMesh) return -1e12;
     if (pl && links.first?.has(pl)) return -1e10;
     const pr = priority(o);
     if (pr > 0) return -1e6 * pr;
@@ -193,7 +193,9 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   }
 
   backend.createRenderPipeline = function (ro, promises) {
-    if (promises !== null || depth === 0 || draining) {
+    const screen = (ro as { object?: { isQuadMesh?: boolean } }).object?.isQuadMesh === true;
+    if (promises !== null || depth === 0 || draining || screen) {
+      if (screen && depth > 0 && promises === null) stats.screen++;
       const r = orig.call(this, ro, promises), pl = (ro as { pipeline?: Pl }).pipeline;
       if (promises === null && backend.isWebGPUBackend) setTimeout(() => refused(ro, pl), 3000); // the verdict comes later
       return r;

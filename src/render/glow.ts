@@ -50,8 +50,12 @@ export class GlowNode extends THREE.TempNode {
     for (let i = 0; i < LEVELS; i++) { w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); this.down[i].setSize(w, h); this.up[i]?.setSize(w, h); }
   }
 
+  /** false: its passes are not drawn (the caller takes its strength to 0). The chain it is part of stays as it is: a rebuild in play costs a hitch */
+  on = true;
+
   // @ts-expect-error the typings make this a property
   updateBefore(frame: any) {
+    if (!this.on) return;
     const r = frame.renderer; saved = THREE.RendererUtils.resetRendererState(r, saved);
     r.getDrawingBufferSize(size); const w = size.x, h = size.y; this.setSize(w, h);
     for (const s of this.steps) {

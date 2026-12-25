@@ -140,13 +140,10 @@ export class PostFX {
     this.build(this.glow.bloom, this.glow.halation);
   }
 
-  /** Auto-quality: drop (or restore) bloom and halation. Rebuilds the graph, so it costs one shader compile; the preset's
-   *  own setting is the ceiling. */
-  setGlow(on: boolean) {
-    const b = on && this.q.bloom, h = on && this.q.halation;
-    if (b === this.glow.bloom && h === this.glow.halation) return;
-    this.build(b, h);
-  }
+  /** Auto-quality: drop (or restore) bloom and halation. Nothing is rebuilt: the glow's passes stop and its strength goes to 0 (a rebuild here, seconds
+   *  into play, was the empty picture of B31). The preset's own setting is the ceiling. */
+  setGlow(on: boolean) { if (on === this.glowOn) return; this.glowOn = on; if (this.glowNode) this.glowNode.on = on; this.applyFilm(); }
+  private glowOn = true;
 
   private build(withBloom: boolean, withHalation: boolean) {
     const P = postUniforms, q = this.q;
@@ -159,7 +156,7 @@ export class PostFX {
     // Lens glow (and the film look's red halation) from one chain; a look without halation doesn't draw it
     const red = withHalation && this.base.halation > 0;
     if (withBloom || red) {
-      const g = this.glowNode = glow(color) as GlowNode;
+      const g = this.glowNode = glow(color) as GlowNode; g.on = this.glowOn;
       if (withBloom) hdr = hdr.add(vec4(g.wide.rgb.mul(P.bloomStrength), 0));
       if (red) hdr = hdr.add(vec4(g.tight.rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
     }
@@ -254,9 +251,9 @@ export class PostFX {
   resetFilm() { Object.assign(this.film, { ev: 0, bloom: 1, vignette: 1, halation: 1, grain: 1, grade: 'auto' }); this.applyFilm(); }
   private applyFilm() {
     const P = postUniforms, f = this.film, b = this.base;
-    P.bloomStrength.value = b.bloom * 3 * this.glowDay * f.bloom; // x3: the old chain's five levels summed to 3, this one's to 1
+    const lit = this.glowOn ? 1 : 0; P.bloomStrength.value = lit * b.bloom * 3 * this.glowDay * f.bloom; // x3: the old chain's five levels summed to 3, this one's to 1
     P.vignette.value = Math.min(0.6, b.vignette * f.vignette);
-    P.halation.value = b.halation * 1.5 * f.halation; P.grain.value = b.grain * f.grain;
+    P.halation.value = lit * b.halation * 1.5 * f.halation; P.grain.value = b.grain * f.grain;
     const g = f.grade === 'auto' ? GRADES.day : GRADES[f.grade] ?? GRADES.day;
     (P.filmTint.value as THREE.Color).setRGB(...g.tint); P.filmContrast.value = g.contrast;
   }
