@@ -10,7 +10,7 @@ export const KEEP = 1;
 /** [x, z, height, crown radius]: smaller than Madison Square's, in shallow beds over the subway */
 export const SQUARES: number[][] = [
   [-343, -975.5, 16.2, 4.6], [-342.6, -963.6, 14.6, 4.1], // Herald, east of the clock monument (the data has two on its west side)
-  [-317, -803, 13.8, 3.8], [-316.5, -794, 14.8, 4.1], [-316.5, -784.5, 15.2, 4.2], [-316.5, -764.3, 14.4, 4], // Greeley, Sixth Avenue side (the data has one more)
+  [-315.5, -797.4, 13.8, 3.8], [-315.5, -791, 14.8, 4.1], [-314.5, -784.4, 15.2, 4.2], [-315, -764.8, 14.4, 4], // Greeley, Sixth Avenue side, in the bed left by the wider sidewalk (the data has one more)
   [-310.1, -805.9, 13.6, 3.7], [-306, -796, 14.9, 4.1], [-303, -787, 15.4, 4.3], [-299.3, -776, 14.2, 4], [-300, -766.3, 14.6, 4], // Greeley, Broadway side
 ];
 /**
