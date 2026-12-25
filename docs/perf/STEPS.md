@@ -36,6 +36,20 @@ PERF, same tool and cameras: all of the Corwin's +22% came with the Tenderloin f
 The walk does not pass through the Tenderloin: only the Corwin views show that step's cost.
 Main thread on that walk: typical / 99th / longest: 9.4 15.4 / 23.7 / 51 ms; 029681ec6 15.9 / 38.0 / 885; 5ce7563fb 16.9 / 35.7 / 927; KIT 1.4 15.9 / 35.4 / 889. The bus patch is in none of them.
 
+## Low, 12-25: light step, edge streets, vehicles' newest
+| | frame | main thread |
+|---|---|---|
+| 5b1ace231 against 9.4, walk at 1.5 m/s | **+15.4%** (10.4 to 19.3) | +6.8% (-11.5 to 24.6), longest 119 ms |
+| dcde3ebf5 against 9.4, same run | +45.9% (42.4 to 52.1) | +13.7% (-2.3 to 34.6), longest 526 ms |
+| 5b1ace231 against dcde3ebf5 | -17.5% (-21.7 to -13.3) | -8.7% (-14.6 to 1.5) |
+| PERF's cheaper ground, on against ?groundlite=0 | -18.8% (-20.5 to -15.6) | |
+| Edge streets on against ?fringe=0 (dcde3ebf5): east (215, -31) | +1.6% (0.6 to 3.7) | |
+| - west (-1270, -31) | +8.8% (1.0 to 13.6) | |
+| Vehicles 5e32dfb48 in the step tree against fb39ee99, walk | **+2.0%** (0.2 to 5.4) | -19.3% (-29.5 to -15.6) |
+| - two moving cars in full detail, on against ?movpromo=0 | +5.6% (2.0 to 8.8) | |
+
+One walk of 48 or 72 poses each. In the edge pictures it is not clear how much of the new streets is in view.
+
 ## High, standing, warmed up: first figures
 **5ce7563fb against 9.4: frame +14.9% (8.5 to 31.3), main thread +6.3% (2.5 to 10.0), 33.1 -> 36.0 ms.** Draws -16%, triangles -24%. The middle hides two groups; each spot was visited four times (day and night twice):
 | spot (x, z) | frame | 9.4 -> new |
@@ -50,6 +64,9 @@ Two causes ruled out at (17, -52), and one found for (-56, -42):
 - **Not anisotropic filtering** (dear in software only): held at 1 on both sides the gap stays, +69.4% (47.6 to 79.8), against +63.7% (42.0 to 70.1) with normal filtering.
 - **Ground shader's repeated texture reads** (weather's fix, 8eccc60ca against 7ce60eca6): -16.5% (-19.7 to -10.1) at (-56, -42), nothing at (17, -52), -1.2% (-3.4 to 1.1). Both views together -5.3% (-13.0 to -2.2).
 The figures above are in today's look without baked light on both sides.
+
+- **Cause at (17, -52): the vehicles.** 029681ec6 against 9.4, one part left out at a time, by day, 3 rounds; frame ms that disappear, 9.4 -> new: vehicles about 0 -> 1056, new fronts 41 -> 133, parks 806 -> 862, sky 80 -> 131, all others no growth. The frame grew 2041 -> 3723 ms; about 0.5 s is not explained by single parts.
+- fb39ee99, the step just before vehicles, against 9.4: both views +4.3% (0.7 to 9.4), (17, -52) +7.1% (-1.7 to 22.2), (-56, -42) +2.8% (1.1 to 9.4); main thread +20.5% (17.7 to 28.2).
 
 **The look we ship, on 5b1ace231**, park's south end (48, -103) and W 23rd (17, -52), day and night:
 | | frame | main thread | park | W 23rd |
