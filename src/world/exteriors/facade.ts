@@ -14,6 +14,7 @@ import { towerFoot, type FootSpec } from './towerFoot';
 import { goldAt, goldTile, paintWall, posterRow, wallArtAt, type WallArt } from './wallArt';
 import { shopGroups, shopStyles, type Facing, type ShopStyle } from './shopStyle';
 import { EMPTY, kindOfSign } from './trades';
+import { SIGN_KINDS } from './signKinds';
 import { FALLBACK_KINDS, GOODS_CAT } from '../../interiors/shopKinds';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type Frame, type MatKey } from './kit';
@@ -1369,7 +1370,7 @@ export function bayKinds(spec: BuildingSpec, fI: number, live: BayEntry[] | null
   const face = spec.faces[fI], L = Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]), e = shopEdges(face, L), salt = ((Array.from(`${spec.id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
   let prev = 0; const had: number[] = [];
   return Array.from({ length: e.length - 1 }, (_, b) => {
-    const known = live?.[b]?.kindId ?? face.doors?.find((d) => d.s >= e[b] && d.s < e[b + 1])?.kindId ?? (kindOfSign(face.dress?.[b]?.trade ?? '') || undefined) ?? face.shopKind ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
+    const known = live?.[b]?.kindId ?? face.doors?.find((d) => d.s >= e[b] && d.s < e[b + 1])?.kindId ?? (kindOfSign(face.dress?.[b]?.trade ?? '') || undefined) ?? face.shopKind ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || SIGN_KINDS[`${spec.id}:${fI}:${b}`] || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
     prev = face.trade ?? (known || face.dress?.[b]?.kind || kindOfSign(face.dress?.[b]?.trade ?? '') || madeUpKind((b * 0.618 + salt) % 1, prev, had)); had.push(prev); return prev;
   });
 }

@@ -7,7 +7,7 @@ import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { FOOTBRIDGE } from './footbridge';
 import { flatironRoof } from './crown';
-import { RECORDED } from './recorded';
+import { NEXT_DOOR, RECORDED } from './recorded';
 import { NYL_MASSES } from './newYorkLife';
 import { MET_NORTH } from './metlife';
 import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
@@ -186,10 +186,14 @@ export const ROWS: Record<string, number[]> = {
   fifthn: [2034, 1659, 3468, 3304, 1260], // Fifth Ave and Broadway above 25th
   e26: [3990, 2789, 3410, 36], // the north side of the square
   mad: [3687, 2870], // Madison Ave
+  // the player's first walk
+  bwaywalk: [2049, 3601, 3760, 2240], // Broadway west side, W 26th to W 27th
+  walk26: [1577], fifth224: [617],
+  bway21: [901, 2993, 1494], // Broadway west side below 22nd
 };
 for (const ids of Object.values(ROWS)) {
   let prev: RowPrev | undefined;
-  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id); if (!f) continue; /* (a house the map no longer has) */ const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = RECORDED[id]?.(r.spec) ?? r.spec; }
+  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id); if (!f) continue; /* (a house the map no longer has) */ const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = RECORDED[id]?.(r.spec) ?? r.spec; if (NEXT_DOOR[id]) HERO_BUILDINGS[`row${id}b`] = NEXT_DOOR[id](r.spec); }
 }
 
 // every shop of the big corner buildings paints its own front (they all shared one dark green, with the same chips)
@@ -223,7 +227,7 @@ Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
 
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], nylife: ['nylife'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.filter((id) => HERO_BUILDINGS[`row${id}`]).map((id) => `row${id}`)])), ...AREA_GROUPS };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], nylife: ['nylife'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.filter((id) => HERO_BUILDINGS[`row${id}`]).flatMap((id) => (NEXT_DOOR[id] ? [`row${id}`, `row${id}b`] : [`row${id}`]))])), ...AREA_GROUPS };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */

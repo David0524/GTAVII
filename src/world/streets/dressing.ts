@@ -18,7 +18,7 @@ import { islandDistance } from './islands';
 export interface DressStreet { n?: string; w: number; p: number[]; g?: number; /** open asphalt, no street of its own */ field?: boolean }
 export interface Avoid { x: number; z: number; r: number }
 /** things that stain the sidewalk round them */
-export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' }
+export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' | 'bags' | 'trashcan' }
 /** decal: x picture (LAYER), y the picture's turn (radians), z metalness, w surface: 0 as drawn, 1 stony (asphalt grain is laid over it) */
 export interface DecalArrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; decal: Float32Array; index: Uint32Array }
 export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Record<string, number>; /** the manhole covers, x, z pairs in world meters (streets/covers.ts) */ covers: Float32Array }
@@ -162,7 +162,8 @@ export function dirtOf(x: number, z: number): number {
 export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: number, oz: number, o: { streets: DressStreet[]; avoid?: Avoid[]; marks?: Mark[]; drips?: number[]; /** the chunk's drawn ground */ ground?: MeshArrays; vents?: { x: number; z: number }[]; openings?: (id: number, x0: number, z0: number, x1: number, z1: number) => Span[] }): Dressing {
   const half = size / 2, counts: Record<string, number> = {}, surf = o.ground && groundSurface(o.ground), D = new Decals(hf, surf), mine = (x: number, z: number) => Math.abs(x) < half && Math.abs(z) < half;
   const avoid = (o.avoid ?? []).map((a) => ({ x: a.x - ox, z: a.z - oz, r: a.r })).filter((a) => Math.abs(a.x) < half + 6 && Math.abs(a.z) < half + 6);
-  const taken: Avoid[] = [], free = (x: number, z: number, r: number) => avoid.every((a) => Math.hypot(a.x - x, a.z - z) > a.r + r) && taken.every((a) => Math.hypot(a.x - x, a.z - z) > a.r + r);
+  // a round cover just before a heap of bags reads as its shadow, and the heap seems to float
+  const taken: Avoid[] = (o.marks ?? []).filter((m) => m.kind === 'bags' && Math.abs(m.x - ox) < half + 3 && Math.abs(m.z - oz) < half + 3).map((m) => ({ x: m.x - ox, z: m.z - oz, r: 1.5 })), free = (x: number, z: number, r: number) => avoid.every((a) => Math.hypot(a.x - x, a.z - z) > a.r + r) && taken.every((a) => Math.hypot(a.x - x, a.z - z) > a.r + r);
   const covers: number[] = [];
   const put = (what: string, x: number, z: number, r: number) => { if (what === 'manhole') covers.push(x + ox, z + oz); counts[what] = (counts[what] ?? 0) + 1; taken.push({ x, z, r }); };
   // street segments near this chunk, chunk-local
@@ -174,6 +175,17 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   const slabs = data.ground.filter((g) => g.kind === GroundKind.Sidewalk || g.kind === GroundKind.Plaza), onWalk = (x: number, z: number) => slabs.some((g) => inRing(x, z, g.rings[0]) && !g.rings.slice(1).some((r) => inRing(x, z, r)));
   const bb = data.buildings.map((b) => { const r = b.rings[0]; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < r.length; k += 2) { x0 = Math.min(x0, r[k]); x1 = Math.max(x1, r[k]); z0 = Math.min(z0, r[k + 1]); z1 = Math.max(z1, r[k + 1]); } return [x0, x1, z0, z1]; });
   const built = (x: number, z: number) => data.buildings.some((b, k) => x >= bb[k][0] && x <= bb[k][1] && z >= bb[k][2] && z <= bb[k][3] && inRing(x, z, b.rings[0]));
+
+  // ---- private plazas in slabs of their own, under everything else that lies there. A row ends where the lot does
+  const roadBase = D.base; D.base = WALK;
+  for (const q of PLACES) { if (q.kind !== 'slabs') continue; const P = q.ring, m = P.length / 2, zs = P.filter((_, i) => i % 2), z0 = Math.min(...zs), z1 = Math.max(...zs); if (z1 < oz - half || z0 > oz + half || Math.max(...P.filter((_, i) => !(i % 2))) < ox - half || Math.min(...P.filter((_, i) => !(i % 2))) > ox + half) continue;
+    const R = seq(strHash(`slabs|${P[0]}|${P[1]}`)), rows = 4 * Math.round((z1 - z0) / q.step) /* a slab in four strips, so that a slanted edge has no steps */, dz = (z1 - z0) / rows, open = (x: number, z: number) => onWalk(x, z) && !built(x, z), v0 = q.tone / 0.3, lay = (x: number, z: number, ux: number, uz: number, w: number, d: number, v: number, y: number, part = 0) => D.rect(x, z, ux, uz, [[-w / 2, 0.22], [w / 2, 0.22 + Math.min(0.56, w * 0.19)]], [[-d / 2, 0.22 + part * 0.14], [d / 2, 0.36 + part * 0.14]], y, [v, v * 1.005, v * 1.02], LAYER.patchSawn, 0, 0.35);
+    for (let r = 0; r < rows; r++) { const z = z0 + (r + 0.5) * dz, ends = (at: number): [number, number] => { const X: number[] = []; for (let i = 0; i < m; i++) { const ax = P[2 * i], az = P[2 * i + 1], bx = P[(2 * i + 2) % P.length], bz = P[(2 * i + 3) % P.length]; if (az > at !== bz > at) X.push(ax + ((bx - ax) * (at - az)) / (bz - az)); } return [Math.min(...X), Math.max(...X)]; }, za = z - dz / 2 + 0.001, zb = z + dz / 2 - (r % 4 === 3 ? 0.007 : -0.0005), [a0, b0] = ends(za), [a1, b1] = ends(Math.min(z1 - 0.001, zb)), a = Math.min(a0, a1), b = Math.max(b0, b1); if (!(b > a)) continue; const k0 = Math.floor(a / q.step), k1 = Math.ceil(b / q.step);
+      for (let k = k0; k < k1; k++) { const l = Math.max(a, k * q.step), e = Math.min(b, (k + 1) * q.step), v = v0 * (0.96 + ((strHash(`${k}|${r >> 2}`) % 100) / 100) * 0.08), x = (l + e) / 2 - ox, zz = z - oz; R(); if (e - l < 0.12 || !mine(x, zz) || !open(x, zz) || !open(l + 0.06 - ox, zz) || !open(e - 0.06 - ox, zz)) continue; const L0 = Math.max(a0, k * q.step) + 0.004, L1 = Math.max(a1, k * q.step) + 0.004, E0 = Math.min(b0, (k + 1) * q.step) - 0.004, E1 = Math.min(b1, (k + 1) * q.step) - 0.004, U = (g: number) => 0.22 + Math.min(0.56, (g - l) * 0.19), part = r % 4; // the last slab of a row is cut along the lot line
+        if (E0 > L0 && E1 > L1) D.quad([[L0 - ox, za - oz], [E0 - ox, za - oz], [E1 - ox, zb - oz], [L1 - ox, zb - oz]], [[U(L0), 0.22 + part * 0.14], [U(E0), 0.22 + part * 0.14], [U(E1), 0.36 + part * 0.14], [U(L1), 0.36 + part * 0.14]], LIFT * 0.18, [v, v * 1.005, v * 1.02], LAYER.patchSawn, 0, 0, 0.35); counts.slab = (counts.slab ?? 0) + 1; } }
+const inside = (x: number, z: number) => inRing(x, z, P);
+    for (const [ax, az, bx, bz] of q.strips) { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, n = Math.round(L / 1.1); for (let k = 0; k < n; k++) { const t = ((k + 0.5) * L) / n, X = ax + ux * t, Z = az + uz * t; if (mine(X - ox, Z - oz) && inside(X, Z) && open(X - ox, Z - oz)) lay(X - ox, Z - oz, ux, uz, L / n + 0.004, 0.2, 0.3 + R() * 0.08, LIFT * 0.22); } } }
+  D.base = roadBase;
 
   // ---- the roadway. Under 23rd Street's steam the covers are vented, where weather's plumes come up
   for (const v of o.vents ?? []) { const x = v.x - ox, z = v.z - oz; if (mine(x, z)) { D.stamp(x, z, 1, 0, 0.84, 0.84, LIFT + 0.004, IRON, LAYER.vented, 0.55); put('manhole', x, z, 0.6); } }
@@ -236,11 +248,25 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
     D.base = 0;
   }
 
+  // open asphalt where streets cross at a slant (FIELDS) belongs to no street's own run above: sixty years of digging show there most. Lanes milled and laid again
+  // in one go, trenches from curb to curb with their covers, square repairs, oil where the cars wait. Its own dice, so nothing elsewhere moves
+  for (const s of segs) {
+    if (!s.st.field || s.st.w < 9) continue; const R = seq(strHash(`field|${Math.round(s.ax + ox)}|${Math.round(s.az + oz)}`)), P = (t: number, off: number): V2 => [s.ax + s.ux * t - s.uz * off, s.az + s.uz * t + s.ux * off];
+    const all = (x: number, z: number, ux: number, uz: number, w: number, d: number, m = 0.4) => mine(x, z) && [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1]].every(([a, b]) => road(x + (ux * a * w) / 2 - (uz * b * d) / 2, z + (uz * a * w) / 2 + (ux * b * d) / 2)[0] > m), n = (k: string) => { counts[k] = (counts[k] ?? 0) + 1; };
+    const tone = (a: number, b: number): RGB => { const v = a + R() * (b - a); return [v * 0.95, v * 0.935, v * 0.91]; }, area = s.L * s.st.w, big: Avoid[] = [], apart = (x: number, z: number, r: number) => big.every((q) => Math.hypot(q.x - x, q.z - z) > q.r + r);
+    for (let k = Math.round(area / 260 + 0.4); k > 0; k--) for (let go = 0; go < 6; go++) { const l = 7 + R() * 11, w = 2.7 + R() * 0.9, [x, z] = P(R() * s.L, (R() - 0.5) * (s.st.w - w)), q = (R() - 0.5) * 0.12, c = R() < 0.5 ? tone(0.19, 0.245) : tone(0.38, 0.47), ux = s.ux - s.uz * q, uz = s.uz + s.ux * q; if (!apart(x, z, l * 0.42) || !all(x, z, ux, uz, l, w)) continue; big.push({ x, z, r: l * 0.42 }); D.patch(x, z, ux, uz, l, w, LIFT * 0.3, c, LAYER.patchSawn); n('laid'); break; }
+    for (let k = Math.max(1, Math.round(s.L / 26)); k > 0; k--) { const t = R() * s.L, a = 1.2 + R() * 0.7, ux = s.ux * Math.cos(a) - s.uz * Math.sin(a), uz = s.uz * Math.cos(a) + s.ux * Math.sin(a), l = s.st.w * (0.6 + R() * 0.35), w = 0.6 + R() * 0.45, [x, z] = P(t, 0); if (!all(x, z, ux, uz, l, w, 0.1)) continue; D.patch(x, z, ux, uz, l, w, LIFT * 0.45, R() < 0.6 ? tone(0.18, 0.26) : tone(0.4, 0.5), LAYER.patchSawn); n('cut');
+      for (const e of [-0.36, 0.3]) { const cx = x + ux * l * e, cz = z + uz * l * e, sp = R() * 6.28; if (!mine(cx, cz) || !free(cx, cz, 0.6)) continue; D.patch(cx, cz, ux, uz, 1.7 + R() * 0.5, 1.6 + R() * 0.4, LIFT * 0.8, tone(0.2, 0.42), LAYER.patch); D.stamp(cx, cz, Math.cos(sp), Math.sin(sp), 0.84, 0.84, LIFT + 0.004, IRON, R() < 0.6 ? LAYER.waffle : LAYER.vented, 0.55); put('manhole', cx, cz, 0.9); } }
+    for (let k = Math.round(area / 55); k > 0; k--) { const [x, z] = P(R() * s.L, (R() - 0.5) * (s.st.w - 2)), w = 0.7 + R() * R() * 2.6, d = 0.6 + R() * 1.3, q = (R() - 0.5) * 0.3; if (!free(x, z, 0.7) || !all(x, z, s.ux, s.uz, w, d)) continue; D.patch(x, z, s.ux - s.uz * q, s.uz + s.ux * q, w, d, LIFT * 0.6, tone(0.18, 0.5), [LAYER.patchWorn, LAYER.patchSawn, LAYER.patch][Math.floor(R() * 3)]); taken.push({ x, z, r: 0.7 }); n('patch'); }
+    for (let k = Math.round(area / 45); k > 0; k--) { const [x, z] = P(R() * s.L, (R() - 0.5) * (s.st.w - 2)), w = 0.5 + R() * 0.9, sp = R() * 6.28; if (!mine(x, z) || road(x, z)[0] < 0.6) continue; D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w * (0.6 + R() * 0.4), LIFT * 0.85, [0.5, 0.49, 0.47], LAYER.stain, 0, 0.6); n('oil'); }
+  }
   // ---- along the building line
   D.base = WALK;
   for (const m of o.marks ?? []) {
     const x = m.x - ox, z = m.z - oz; if (!mine(x, z) || !onWalk(x, z)) continue; const R = seq(Math.floor(hash(m.x, m.z) * 1e9)); let gx = road(x + 0.3, z)[0] - road(x - 0.3, z)[0], gz = road(x, z + 0.3)[0] - road(x, z - 0.3)[0]; const g = Math.hypot(gx, gz) || 1; gx /= g; gz /= g; // toward the road
     if (m.kind === 'hydrant') { const v = 0.9 + R() * 0.5; D.stamp(x, z, 1, 0, 1.3, 1.3, LIFT * 0.5, [v * 0.9, v * 0.85, v * 0.78], LAYER.stain); if (R() < 0.7) D.stamp(x + gx * 0.3, z + gz * 0.3, gx, gz, 1.1, 0.7, LIFT * 0.6, [v * 1.5, v * 1.0, v * 0.66], LAYER.stain); }
+    else if (m.kind === 'bags' || m.kind === 'trashcan') { // what leaks and rubs off under a heap put out twice a week, run a little toward the gutter; it also holds the thing to the ground
+      const v = 0.03 + R() * 0.06, big = m.kind === 'bags' ? 1.6 : 1.1; D.stamp(x + gx * 0.08, z + gz * 0.08, gx, gz, big * (1.05 + R() * 0.3), big, LIFT * 0.5, [v, v * 0.96, v * 0.9], LAYER.stain); if (m.kind === 'bags') D.stamp(x, z, gz, -gx, 1.15, 1.05, LIFT * 0.6, [v, v * 0.96, v * 0.9], LAYER.stain); }
     else for (let k = 0; k < 5; k++) { const a = x - gx * (0.5 + R() * 1.6) - gz * (R() - 0.5) * 4, b = z - gz * (0.5 + R() * 1.6) + gx * (R() - 0.5) * 4, sp = R() * 6.28; if (mine(a, b) && onWalk(a, b) && !built(a, b)) D.stamp(a, b, Math.cos(sp), Math.sin(sp), 1.3, 1.3, LIFT * 0.7, [1, 1, 1], LAYER.gum); }
     counts.marks = (counts.marks ?? 0) + 1;
   }
@@ -259,7 +285,7 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
       const R = seq(b.id * 31 + k), clear = (s: number, h: number) => s - h > 0.3 && s + h < L - 0.3 && doors.every(([ds, dw]) => Math.abs(ds - s) > dw + h + 0.35);
       // soot and mop water along the foot of the wall, between the doors
       { const d = 0.75 + R() * 0.55, v = 0.6 + R() * 0.5, cut = [...doors].sort((a, b) => a[0] - b[0]); let from = 0.02; const strip = (a: number, b: number) => { if (b - a < 0.5) return; const [x, z] = at((a + b) / 2, d / 2 + 0.008), l = b - a, n = Math.max(1, Math.ceil(l / 2.5)); if (!onWalk(x, z)) return; D.rect(x, z, ux, uz, Array.from({ length: n + 1 }, (_, q): V2 => [-l / 2 + (l * q) / n, (a + (l * q) / n) / 2]), sg > 0 ? [[-d / 2, 0], [d / 2, 1]] : [[-d / 2, 1], [d / 2, 0]], LIFT * 0.3, [v, v * 0.98, v * 0.94], LAYER.soot); counts.soot = (counts.soot ?? 0) + 1; }; for (const [s, w] of cut) { strip(from, Math.min(L, s - w)); from = Math.max(from, s + w); } strip(from, L - 0.02); }
-      for (const [s, w] of doors) { if (R() < 0.6) { const [gx, gz] = at(s + (R() - 0.5) * 1.6, 1 + R() * 1.1), sp = R() * 6.28; if (mine(gx, gz) && onWalk(gx, gz)) D.stamp(gx, gz, Math.cos(sp), Math.sin(sp), 1.2, 1.2, LIFT * 0.6, [1, 1, 1], LAYER.gum); } const deep = 1.5 + R(), [x, z] = at(s, deep / 2 + 0.05), v = 0.75 + R() * 0.5; if (mine(x, z)) { D.stamp(x, z, ux, uz, w * 2 + 0.9 + R() * 0.6, deep, LIFT * 0.5, [v, v * 0.97, v * 0.92], LAYER.stain); counts.doorstain = (counts.doorstain ?? 0) + 1; } }
+      for (const [s, w] of doors) { if (R() < 0.88) { const [gx, gz] = at(s + (R() - 0.5) * 1.2, 0.95 + R() * 0.9), sp = R() * 6.28, g = 1.3 + R() * 0.5; if (mine(gx, gz) && onWalk(gx, gz)) D.stamp(gx, gz, Math.cos(sp), Math.sin(sp), g, g, LIFT * 0.6, [1, 1, 1], LAYER.gum); } const deep = 1.5 + R(), [x, z] = at(s, deep / 2 + 0.05), v = 0.75 + R() * 0.5; if (mine(x, z)) { D.stamp(x, z, ux, uz, w * 2 + 0.9 + R() * 0.6, deep, LIFT * 0.5, [v, v * 0.97, v * 0.92], LAYER.stain); counts.doorstain = (counts.doorstain ?? 0) + 1; } }
       const loft = b.style === Style.CastIronLoft || b.style === Style.MasonryLoft, shop = loft || b.style === Style.Tenement || b.style === Style.LowCommercial || b.style === Style.Generic;
       if (!shop) continue;
       if (loft && b.year < 1915 && R() < 0.35) for (let s = 1.6; s < L - 1.6; s += 3.1) { const [x, z] = at(s, 0.75); if (clear(s, 1.35) && mine(x, z) && free(x, z, 1.2)) { D.tiled(x, z, ux, uz, 2.6, 1.05, 0.6, LIFT, [1, 0.99, 0.95], LAYER.vault, 0.1); put('vault', x, z, 1.1); } }
@@ -275,7 +301,7 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   }
   // ---- where crowds wait (streets/places.ts)
   D.base = WALK;
-  for (const p of PLACES) {
+  for (const p of PLACES) { if (p.kind === 'slabs') continue;
     const R = seq(strHash(`${p.kind}${'ax' in p ? p.ax + p.az : 'x0' in p ? p.x0 + p.z0 : p.x + p.z}`)), ok = (x: number, z: number) => mine(x, z) && onWalk(x, z) && !built(x, z) && free(x, z, 0.25) && !KEEP.some(([x0, x1, z0, z1]) => x + ox > x0 && x + ox < x1 && z + oz > z0 && z + oz < z1);
     const bit = (x: number, z: number, lift: number) => { const g = R(), k = g < 0.14 ? 1 : g < 0.42 ? 0 : g < 0.72 ? 2 : 3, t = R() * 6.28, w = 0.1375 * (0.9 + R() * 0.3), c = PAPER[Math.floor(R() * PAPER.length)], v = 0.85 + R() * 0.25, a = R() < 0.5, b = R() < 0.5; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, (k + +a) / 4], [w, (k + +!a) / 4]], [[-w * 2, +b], [w * 2, +!b]], lift, [c[0] * v, c[1] * v, c[2] * v], LAYER.scraps); counts.places = (counts.places ?? 0) + 1; };
     const leaf = (x: number, z: number) => { let q = R() * 100, i = 0; while (i < LEAVES.length - 1 && (q -= LEAVES[i][5]) > 0) i++; const [u0, v0, u1, v1, tints] = LEAVES[i], t = R() * 6.28, w = (u1 - u0) * 0.6, h = (v1 - v0) * 0.6, c = tints[Math.floor(R() * tints.length)], v = 0.7 + R() * 0.35; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, u0], [w, u1]], [[-h, 1 - v0], [h, 1 - v1]] /* the picture's top row is v 1 */, LIFT * 1.2, [c[0] * v, c[1] * v, c[2] * v], LAYER.handbills); counts.places = (counts.places ?? 0) + 1; };

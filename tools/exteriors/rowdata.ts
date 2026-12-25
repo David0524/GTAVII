@@ -8,7 +8,9 @@ const HERO = new Set([3742, 436, 4914, 4915, 4916, 4917, 4354, 669]);
 const [idsA, outA, nameA] = process.argv.slice(2);
 const ORDER = idsA ? idsA.split(',').map(Number) : [2814, 2815, 1462, 2833, 1865, 2105, 1172, 490, 2560, 3782, 357, 4000, 2790, 1830, 3665, 1395, 4355, 3554, 1350, 1197, 3242, 3715, 3651, 1923, 3367, 3272, 3409, 3751, 3714, 2442, 3587, 3001, 358, 359,
   // the streets behind, by tools/exteriors/rowrank.ts (Met Life's block and 41 Madison are landmarks, not row fronts)
-  3983, 3109, 744, 793, 3458, 2450, 3549, 3245, 1776, 1736, 2395, 3905, 2034, 1659, 3468, 3304, 1260, 3990, 2789, 3410, 36, 3687, 1359, 2356, 2870];
+  3983, 3109, 744, 793, 3458, 2450, 3549, 3245, 1776, 1736, 2395, 3905, 2034, 1659, 3468, 3304, 1260, 3990, 2789, 3410, 36, 3687, 1359, 2356, 2870,
+  // the player's first walk (docs/research OPENING_WALK): 224 Fifth, 21 W 26th, 1145 to 1153 and 929 to 933 Broadway
+  617, 1577, 2049, 3601, 3760, 2240, 901, 2993, 1494];
 const hit = (p: ArrayLike<number>, x: number, z: number) => { let c = false; for (let i = 0, j = p.length / 2 - 1; i < p.length / 2; j = i++) { const xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
 const dir = 'public/data/chunks/', D = fs.readdirSync(dir).filter((f) => (idsA ? /^-?\d+_-?\d+\.bin$/ : /^-?[0-3]_-?[0-3]\.bin$/).test(f)).map((f) => { const u = fs.readFileSync(dir + f); return readChunk(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) as ArrayBuffer); });
 const W = (d: { i: number; j: number }, r: ArrayLike<number>) => Array.from(r, (v, i) => +(v + ((i % 2 ? d.j : d.i) + 0.5) * 200).toFixed(2));

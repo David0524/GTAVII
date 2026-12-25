@@ -1,0 +1,144 @@
+{
+ "note": "Block 763: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/763.json",
+ "buildings": [
+  {
+   "building": 920017,
+   "new": true,
+   "replaces": [],
+   "lot": "763/17",
+   "name": null,
+   "address": "335 West 39th Street",
+   "built": null,
+   "storeys": "5 (counted roughly; the photo is dark)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -1041.5,
+       -1345.8
+      ],
+      [
+       -1041.5,
+       -1345.7
+      ],
+      [
+       -1041.5,
+       -1342.9
+      ],
+      [
+       -1041.5,
+       -1338.2
+      ],
+      [
+       -1041.5,
+       -1333.2
+      ],
+      [
+       -1041.5,
+       -1328.2
+      ],
+      [
+       -1041.5,
+       -1323.1
+      ],
+      [
+       -1041.5,
+       -1316.2
+      ],
+      [
+       -1049.1,
+       -1316.2
+      ],
+      [
+       -1049.1,
+       -1317.6
+      ],
+      [
+       -1049.1,
+       -1319.5
+      ],
+      [
+       -1049.1,
+       -1331.5
+      ],
+      [
+       -1049.1,
+       -1340.6
+      ],
+      [
+       -1049.1,
+       -1345.9
+      ],
+      [
+       -1048.2,
+       -1345.9
+      ],
+      [
+       -1046.4,
+       -1345.9
+      ],
+      [
+       -1045.2,
+       -1345.9
+      ],
+      [
+       -1043.9,
+       -1345.9
+      ],
+      [
+       -1041.7,
+       -1345.8
+      ],
+      [
+       -1041.5,
+       -1345.8
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "343-345 West 39th Street",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 1828,
+   "address": "341 West 39th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 1717,
+   "address": "337 West 39th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 163,
+   "address": "309-311 West 39th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 2092,
+   "address": "326 West 40th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "334-340 West 40th Street",
+   "building": [
+    3927
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

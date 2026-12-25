@@ -1,5 +1,8 @@
 /** Ground lab: the real chunks, ground material and street map under one sun and a plain sky, a few seconds a look.
  *  Not a game picture: for tuning only. Driven by lab-shot.ts through window.lab. */
+import { FIT_SITES, siteFence } from '../../src/world/streets/siteFence';
+import { WONDER_BUILDERS } from '../../src/world/streets/wonderKit';
+import { FallingSilk } from '../../src/world/streets/fallingSilk';
 import { Kit, frame } from '../../src/world/exteriors/kit'; import { ironPaint } from '../../src/world/streets/ironPaint'; import { PROP_BUILDERS } from '../../src/world/exteriors/props'; import { WORK_BUILDERS } from '../../src/world/streets/workKit'; import { FLOWER_BUILDERS, floraMaterial } from '../../src/world/streets/flowerKit';
 import { vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
@@ -8,7 +11,7 @@ import { buildChunk, type MeshArrays } from '../../src/world/meshBuilder';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 import { createGroundMaterial } from '../../src/render/GroundMaterial';
 import { createStreetDecalMaterial } from '../../src/render/streetDecals';
-import { buildDressing } from '../../src/world/streets/dressing';
+import { buildDressing, type Mark } from '../../src/world/streets/dressing';
 import { acDrips } from '../../src/world/props';
 import { STEAM_VENTS } from '../../src/world/steamVents';
 import { edgeOpenings, loadOpenings } from '../../src/world/openings';
@@ -23,7 +26,7 @@ await loadTerrain('/data/terrain.bin');
 const world = await (await get('world.json')).json(), streets = await (await get('streets.json')).json(), S = world.chunkSize;
 const ground = createGroundMaterial(), wall = new THREE.MeshStandardMaterial({ color: 0x8a7f72, roughness: 0.9 }), wet = new WetMap(streets);
 await ground.detail.load(renderer as never, 'high'); const decal = createStreetDecalMaterial(ground.detail); await decal.load(renderer as never, 'high'); await loadOpenings('/data/interiors/index.json'); ground.side = decal.side = q.has('two') ? THREE.DoubleSide : THREE.FrontSide;
-const furn = (await (await get('furniture.json')).json()).items as [string, number, number][], avoid = [...furn.map(([, x, z]) => ({ x, z, r: 0.35 })), ...((await (await get('parks.json')).json()).trees as number[][]).map(([x, z]) => ({ x, z, r: 0.9 }))], marks = furn.filter(([t]) => t === 'hydrant' || t === 'busstop').map(([kind, x, z]) => ({ x, z, kind: kind as 'hydrant' | 'busstop' }));
+const furn = (await (await get('furniture.json')).json()).items as [string, number, number][], avoid = [...furn.map(([, x, z]) => ({ x, z, r: 0.35 })), ...((await (await get('parks.json')).json()).trees as number[][]).map(([x, z]) => ({ x, z, r: 0.9 }))], marks = [...furn, ...(await (await get('curbtrash.json')).json()) as [string, number, number][]].filter(([t]) => ['hydrant', 'busstop', 'bags', 'trashcan'].includes(t)).map(([kind, x, z]) => ({ x, z, kind: kind as Mark['kind'] }));
 const have = new Set<string>(), geo = (m: MeshArrays) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); if (m.facade) g.setAttribute('facade', new THREE.BufferAttribute(m.facade, 4)); g.setIndex(new THREE.BufferAttribute(m.index, 1)); return g; };
 export const extra: ((x: number, z: number, scene: THREE.Scene, sources: { data: ReturnType<typeof readChunk>; ox: number; oz: number; key: string }[]) => Promise<void> | void)[] = [];
 const fresh: { data: ReturnType<typeof readChunk>; ox: number; oz: number; key: string }[] = [];
@@ -36,15 +39,17 @@ async function around(x: number, z: number, r = 130) {
     fresh.push({ data, ox, oz, key: c.key }); }
 }
 const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 2000);
+let silk: FallingSilk | null = null;
 (window as unknown as { lab: unknown }).lab = {
   /** mean drawn reflectance (linear r, g, b and luminance, percent) of a 10 x 6 m piece of ground seen from straight above */
-  async albedo(x: number, z: number, wetness = 0) {
+  /** `coarse`: meters a pixel covers, as seen from far (0.01 up close); lo and hi then mean nothing */
+  async albedo(x: number, z: number, wetness = 0, coarse = 0.01) { const PW = Math.round(10 / coarse), PH = Math.round(6 / coarse);
     await around(x, z); wet.update(x, z, true); wetU.wet.value = wetness;
     const flat = new THREE.MeshBasicNodeMaterial({ fog: false }); flat.colorNode = ground.colorNode; const meshes = scene.children.filter((o) => (o as THREE.Mesh).material === ground) as THREE.Mesh[]; for (const m of meshes) m.material = flat;
-    const c = new THREE.OrthographicCamera(-5, 5, 3, -3, 0.1, 50), rt = new THREE.RenderTarget(1000, 600, { type: THREE.FloatType, colorSpace: THREE.NoColorSpace }); c.position.set(x, heightAt(x, z) + 20, z); c.up.set(0, 0, -1); c.lookAt(x, 0, z);
-    renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(rt); renderer.render(scene, c); const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, 1000, 600)) as Float32Array; renderer.setRenderTarget(null); renderer.toneMapping = THREE.AgXToneMapping; for (const m of meshes) m.material = ground;
+    const c = new THREE.OrthographicCamera(-5, 5, 3, -3, 0.1, 50), rt = new THREE.RenderTarget(PW, PH, { type: THREE.FloatType, colorSpace: THREE.NoColorSpace }); c.position.set(x, heightAt(x, z) + 20, z); c.up.set(0, 0, -1); c.lookAt(x, 0, z);
+    renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(rt); renderer.render(scene, c); const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, PW, PH)) as Float32Array; renderer.setRenderTarget(null); renderer.toneMapping = THREE.AgXToneMapping; for (const m of meshes) m.material = ground;
     const s = [0, 0, 0]; let n = 0; for (let k = 0; k + 3 < px.length; k += 4) { if (px[k + 3] < 0.5) continue; for (let q = 0; q < 3; q++) s[q] += px[k + q]; n++; } const [r, g, b] = s.map((v) => (v / n) * 100);
-    const rb: number[] = []; for (let k = 0; k + 3 < px.length; k += 4) if (px[k + 3] >= 0.5) rb.push(px[k] / Math.max(px[k + 2], 1e-4)); rb.sort((a, b) => a - b); const lum: number[] = []; for (let j = 0; j < 60; j++) for (let i = 0; i < 100; i++) { let t = 0; for (let v = 0; v < 10; v++) for (let u = 0; u < 10; u++) { const k = ((j * 10 + v) * 1000 + i * 10 + u) * 4; t += 0.2126 * px[k] + 0.7152 * px[k + 1] + 0.0722 * px[k + 2]; } lum.push(t); } lum.sort((a, b) => a - b); const q = (f: number) => rb[Math.floor(f * (rb.length - 1))];
+    const rb: number[] = []; for (let k = 0; k + 3 < px.length; k += 4) if (px[k + 3] >= 0.5) rb.push(px[k] / Math.max(px[k + 2], 1e-4)); rb.sort((a, b) => a - b); const lum: number[] = []; if (coarse === 0.01) for (let j = 0; j < 60; j++) for (let i = 0; i < 100; i++) { let t = 0; for (let v = 0; v < 10; v++) for (let u = 0; u < 10; u++) { const k = ((j * 10 + v) * 1000 + i * 10 + u) * 4; t += 0.2126 * px[k] + 0.7152 * px[k + 1] + 0.0722 * px[k + 2]; } lum.push(t); } lum.sort((a, b) => a - b); const q = (f: number) => rb[Math.floor(f * (rb.length - 1))];
     return { lo: lum[600], hi: lum[5400], rbMid: q(0.5), rbHigh: q(0.95), r, g, b, y: 0.2126 * r + 0.7152 * g + 0.0722 * b };
   },
   /** 1 where the shader shows worn-through Belgian block, 24 x 24 points half a meter apart, for the check of world/streets/surface.ts */
@@ -60,10 +65,17 @@ const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 2000);
     ((await (await get('shopwork.json')).json()) as [string, number, number, number][]).forEach(([t, px, pz, yaw], i) => { if (!all[t] || Math.hypot(px - x, pz - z) > 60) return; const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); all[t](k, lod, i % 4);
       for (const [key, a] of Object.entries(k.finish())) { const g = geo(a as never), q = a as unknown as { uv: Float32Array; color: Float32Array }; g.setAttribute('uv', new THREE.BufferAttribute(q.uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(q.color, 3)); const m = new THREE.Mesh(g, key === 'flora' ? flora : plain); m.position.set(px, heightAt(px, pz) + 0.15, pz); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; scene.add(m); } });
   },
+  /** the falling silk, t seconds after the start: x, y, z of the sill, the way the wall faces, t, wind */
+  silk(q: number[]) { silk ??= new FallingSilk(); scene.add(silk.root); silk.start({ x: q[0], y: q[1] + heightAt(q[0], q[2]), z: q[2], out: [q[3], q[4]], ground: heightAt(q[0], q[2]) + 0.15 }); silk.show(q[5], q[6]); },
   /** the given kinds in a row, four seeds each, two up close and two of the middle step (`trashcan*6`: six seeds, all up close), for a look at the shapes */
+  /** a building site's fence where it will stand (siteFence.ts); `near` false: the plain skin */
+  async fence(id: string, near = true) {
+    const site = FIT_SITES.find((q) => q.id === id)!, k = new Kit(); siteFence(k, site, (x, z) => heightAt(x, z) + 0.15, near); const papers = await new THREE.TextureLoader().loadAsync('/textures/exteriors/signs/papers.png').catch(() => null); if (papers) { papers.colorSpace = THREE.SRGBColorSpace; papers.anisotropy = 8; } let tris = 0;
+    for (const [key, a] of Object.entries(k.finish())) { const g = geo(a as never), q = a as unknown as { color: Float32Array; uv: Float32Array; index: Uint32Array }; tris += q.index.length / 3; g.setAttribute('color', new THREE.BufferAttribute(q.color, 3)); g.setAttribute('uv', new THREE.BufferAttribute(q.uv, 2)); const m = new THREE.Mesh(g, key === 'paint' ? ironPaint() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, map: key === 'papers' ? papers : null })); m.castShadow = m.receiveShadow = true; scene.add(m); } return tris;
+  },
   async row(x: number, z: number, kinds: string[]) {
-    const all: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { ...PROP_BUILDERS, ...WORK_BUILDERS, ...FLOWER_BUILDERS }, plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), iron = ironPaint(), flora = await floraMaterial(renderer as never, 'high' as never);
-    kinds.forEach((kind, j) => { const [t, near] = kind.split('*'); for (let s = 0; s < (near ? +near : 4); s++) { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); all[t](k, near || s < 2 ? 0 : 1, s); for (const [key, a] of Object.entries(k.finish())) { const g = geo(a as never), q = a as unknown as { color: Float32Array; uv: Float32Array }; g.setAttribute('color', new THREE.BufferAttribute(q.color, 3)); g.setAttribute('uv', new THREE.BufferAttribute(q.uv, 2)); const m = new THREE.Mesh(g, key === 'paint' ? iron : key === 'flora' ? flora : plain); m.position.set(x + s * 1.75, heightAt(x + s * 1.75, z + j * 1.7) + 0.15, z + j * 1.7); m.castShadow = m.receiveShadow = true; scene.add(m); } } });
+    const all: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { ...PROP_BUILDERS, ...WORK_BUILDERS, ...FLOWER_BUILDERS, ...WONDER_BUILDERS }, plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), gloss = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2 }), iron = ironPaint(), flora = await floraMaterial(renderer as never, 'high' as never), print = Object.fromEntries(await Promise.all(['papers', 'propsigns'].map(async (n) => { const map = await new THREE.TextureLoader().loadAsync(`/textures/exteriors/signs/${n}.png`); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; return [n, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, map })]; })));
+    kinds.forEach((kind, j) => { const [t, near] = kind.split('*'); for (let s = 0; s < (near ? +near : 4); s++) { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); all[t](k, near || s < 2 ? 0 : 1, s); for (const [key, a] of Object.entries(k.finish())) { const g = geo(a as never), q = a as unknown as { color: Float32Array; uv: Float32Array }; g.setAttribute('color', new THREE.BufferAttribute(q.color, 3)); g.setAttribute('uv', new THREE.BufferAttribute(q.uv, 2)); const m = new THREE.Mesh(g, key === 'paint' ? iron : key === 'flora' ? flora : print[key] ?? (key === 'bag' ? gloss : plain)); m.position.set(x + s * 1.75, heightAt(x + s * 1.75, z + j * 1.7) + 0.15, z + j * 1.7); m.castShadow = m.receiveShadow = true; scene.add(m); } } });
   },
   async look(at: number[], to: number[], o: { sun?: number[]; k?: number; wet?: number; shade?: boolean; fov?: number } = {}) {
     await around(at[0], at[2]); for (const f of extra) await f(at[0], at[2], scene, fresh.splice(0));
