@@ -1,0 +1,91 @@
+{
+ "note": "Block 731: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/731.json",
+ "buildings": [
+  {
+   "building": 920087,
+   "new": true,
+   "replaces": [
+    4061
+   ],
+   "lot": "731/39",
+   "name": "Later known as the Cheyenne Diner",
+   "address": "411 Ninth Avenue, northwest corner of W 33rd",
+   "built": "1940 (Paramount Diners)",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 3.7,
+     "ring": [
+      [
+       -1182.8,
+       -838.4
+      ],
+      [
+       -1169.3,
+       -838.4
+      ],
+      [
+       -1169.3,
+       -832.4
+      ],
+      [
+       -1195.1,
+       -832.4
+      ],
+      [
+       -1195.1,
+       -838.4
+      ],
+      [
+       -1182.8,
+       -838.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "413 Ninth Avenue",
+   "building": [
+    4095
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "415-417 Ninth Avenue",
+   "building": [
+    4095
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "419 Ninth Avenue",
+   "building": [
+    4095
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "421 Ninth Avenue",
+   "building": [
+    4095
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "417-429 West 33rd Street (today lot 53), school and convent of St. Michael's",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

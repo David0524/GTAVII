@@ -1,0 +1,483 @@
+{
+ "note": "Block 778: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/778.json",
+ "buildings": [
+  {
+   "building": 920039,
+   "new": true,
+   "replaces": [
+    4036
+   ],
+   "lot": "778/25",
+   "name": null,
+   "address": "225-227 West 28th Street",
+   "built": "not known",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9.8,
+     "ring": [
+      [
+       -726.1,
+       -464.4
+      ],
+      [
+       -726.1,
+       -465.7
+      ],
+      [
+       -717.3,
+       -465.7
+      ],
+      [
+       -717.2,
+       -439.6
+      ],
+      [
+       -733.2,
+       -439.6
+      ],
+      [
+       -733.3,
+       -462.6
+      ],
+      [
+       -726.1,
+       -462.6
+      ],
+      [
+       -726.1,
+       -464.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920040,
+   "new": true,
+   "replaces": [
+    4036
+   ],
+   "lot": "778/27",
+   "name": null,
+   "address": "223 West 28th Street (number by position)",
+   "built": "not known",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9.1,
+     "ring": [
+      [
+       -710.5,
+       -465.3
+      ],
+      [
+       -710.5,
+       -459.3
+      ],
+      [
+       -710.4,
+       -439.5
+      ],
+      [
+       -717.3,
+       -439.5
+      ],
+      [
+       -717.4,
+       -465.6
+      ],
+      [
+       -717.4,
+       -469.5
+      ],
+      [
+       -710.5,
+       -469.5
+      ],
+      [
+       -710.5,
+       -465.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920041,
+   "new": true,
+   "replaces": [
+    4036
+   ],
+   "lot": "778/28",
+   "name": null,
+   "address": "221 West 28th Street (number by position)",
+   "built": "not known",
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.3,
+     "ring": [
+      [
+       -710.4,
+       -459.3
+      ],
+      [
+       -710.4,
+       -465.4
+      ],
+      [
+       -703,
+       -465.4
+      ],
+      [
+       -702.5,
+       -465.4
+      ],
+      [
+       -702.5,
+       -461.8
+      ],
+      [
+       -702.5,
+       -459.3
+      ],
+      [
+       -703.7,
+       -458.5
+      ],
+      [
+       -703.7,
+       -455.4
+      ],
+      [
+       -704.6,
+       -454.7
+      ],
+      [
+       -704.5,
+       -450.4
+      ],
+      [
+       -703.6,
+       -449.7
+      ],
+      [
+       -703.6,
+       -446.9
+      ],
+      [
+       -702.5,
+       -445.7
+      ],
+      [
+       -702.4,
+       -439.6
+      ],
+      [
+       -709.8,
+       -439.6
+      ],
+      [
+       -709.8,
+       -445.7
+      ],
+      [
+       -708.7,
+       -446.9
+      ],
+      [
+       -709.1,
+       -452.5
+      ],
+      [
+       -708.4,
+       -453.3
+      ],
+      [
+       -708.4,
+       -454.7
+      ],
+      [
+       -709.5,
+       -455.4
+      ],
+      [
+       -709.5,
+       -458.4
+      ],
+      [
+       -710.4,
+       -459.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920042,
+   "new": true,
+   "replaces": [
+    4060
+   ],
+   "lot": "778/31",
+   "name": null,
+   "address": "215 West 28th Street (number by position)",
+   "built": "not known",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.2,
+     "ring": [
+      [
+       -679.8,
+       -458.4
+      ],
+      [
+       -679.8,
+       -446
+      ],
+      [
+       -679.8,
+       -439.6
+      ],
+      [
+       -687.2,
+       -439.6
+      ],
+      [
+       -687.3,
+       -458.4
+      ],
+      [
+       -679.8,
+       -458.4
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2"
+  },
+  {
+   "building": 920043,
+   "new": true,
+   "replaces": [
+    4060
+   ],
+   "lot": "778/32",
+   "name": null,
+   "address": "213 West 28th Street (number by position)",
+   "built": "not known",
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       -671.8,
+       -466.2
+      ],
+      [
+       -671.8,
+       -460
+      ],
+      [
+       -673.1,
+       -458.8
+      ],
+      [
+       -673.1,
+       -456
+      ],
+      [
+       -674,
+       -456
+      ],
+      [
+       -674,
+       -452.5
+      ],
+      [
+       -673.1,
+       -452.5
+      ],
+      [
+       -673.1,
+       -447.2
+      ],
+      [
+       -671.8,
+       -446
+      ],
+      [
+       -671.7,
+       -439.6
+      ],
+      [
+       -679.8,
+       -439.6
+      ],
+      [
+       -679.8,
+       -446
+      ],
+      [
+       -678.7,
+       -447.2
+      ],
+      [
+       -678.8,
+       -452.5
+      ],
+      [
+       -677.6,
+       -452.5
+      ],
+      [
+       -677.6,
+       -456
+      ],
+      [
+       -678.8,
+       -456
+      ],
+      [
+       -678.8,
+       -458.8
+      ],
+      [
+       -679.8,
+       -460
+      ],
+      [
+       -679.9,
+       -466.2
+      ],
+      [
+       -671.8,
+       -466.2
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2"
+  },
+  {
+   "building": 920044,
+   "new": true,
+   "replaces": [
+    4059
+   ],
+   "lot": "778/36",
+   "name": null,
+   "address": "322-326 Seventh Avenue, corner of W 28th",
+   "built": "not known",
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22.0,
+     "ring": [
+      [
+       -619.7,
+       -454.9
+      ],
+      [
+       -619.6,
+       -439.6
+      ],
+      [
+       -648.4,
+       -439.6
+      ],
+      [
+       -648.4,
+       -454.9
+      ],
+      [
+       -619.7,
+       -454.9
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4059: about 218 of 638 m2"
+  }
+ ],
+ "open": [
+  {
+   "building": 4064,
+   "address": "247 West 28th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "241-243 West 28th Street",
+   "building": [
+    4064
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 4060,
+   "address": "219 West 28th Street (number by position)",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 4060,
+   "address": "217 West 28th Street (number by position)",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "238 West 29th Street",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 4063,
+   "address": "250 West 29th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

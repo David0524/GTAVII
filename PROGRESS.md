@@ -917,3 +917,29 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **Cars no longer blink out as they come near.** The detailed double took a passing car's place after a set number of frames, whether or not the build budget had let it be built: a shadow without a car until its turn came, 20 frames and more here. It now waits until it has been drawn whole (`staged` in buildBudget.ts). A checker had reported cars missing on 9.4.2 and engine put it down to the checker: that was wrong.
 - **Two patches of the 15x series** (4ea8d3b67): shop plugs upload only when they change (0001), seven savings in game logic (0004, fitted to the crowd's new near ring). 0002 waits for its pictures, 0003 (replay, off by default) for 0002.
 - Tests: 652, 650 pass, 0 fail, 2 TODO.
+
+## 9.4.4 (2026-12-24): the light step, behind `?look=hdr`
+- **Day:** sun half as strong again, exposure at high sun 1.8 times as wide, deep shade lifted before the tone curve (0.7, knee 0.03), contrast 1.1, saturation 1.25. **Bloom 0.05**, only what the eye itself scatters. Mercury lamps in their true color.
+- The film's passes (grade, grain, vignette, halation) are not built at all in this look. Glow is one chain for bloom and halation (`src/render/glow.ts`).
+- Switches for boards: `?noon= ?lift= ?sun= ?contrast=`.
+- Pictures: `shots/hdr_light_day.jpg` (13:00, High, WebGL2; film left, HDR right). Honest: the film look at 1 PM reads as dusk; the HDR one as day. Fronts in full shade under a dark cornice are still near black.
+- **Film stays the default** until the look critic picks. **Open:** no good night picture (a bus stood in front of the camera), WebGPU not looked at, eye adaptation and the critic's `true-color.patch` need the baked light and weather's haze from the integration branch.
+- Tests: 656, 654 pass, 0 fail, 2 TODO.
+
+## 9.4.5 (2026-12-24)
+- **The city has an end** (`src/engine/cityEdge.ts`, `?edge=0` off). Until now a car driven north fell for ever past the last street, and a man on foot sank and was put back over and over. At the line on the map the lead says it is not his part of town; 45 m on (`EDGE.RESET`) the picture cuts and he stands just inside, facing back. A car comes along, whole, engine running, on the nearest lane that does not lead out again. The line itself is still `PLAYABLE_CORE` in `shared/bounds.ts`, one number a side.
+- **A net under cars**, anywhere: more than 5 m under the street, the player's car goes back to where it last stood well; a job's car too; any other is removed.
+- **The start** (loading, 93721177d): about 25 MB before first control; the gate waits for new fronts that still show their plain shell; a jump across town is black till the street is drawn. The cars no longer fetch six maps twice.
+- **The newspaper** on the pause menu is narrative's page for the week, with yesterday's number, the one bets are paid by. Its slip takes a bet. "Drop it" works; a gun can be picked up again, without its rounds and in a new condition (gameplay's rule for guns on the ground).
+- **Plain stoops** no longer stand in front of new fronts.
+- **Open:** the things that visibly close the streets (barricades, a trench, the film shoot) are still to be built by exteriors and streets. The three lines he says are engine's; narrative may replace them (`EDGE_WORDS`), and nobody speaks them yet. Businesses, the car lot, tickets and home upgrades still answer "Not in the game yet".
+- **Checked:** 734 tests, 732 pass, 0 fail, 2 known TODO; type check and build. In the browser (Low, WebGL2) the edge on all four sides on foot and at 45 m/s by car, and a car dropped 9 m through the street. North and south with traffic, west and east by car without it (with it the car, driven blind, met another and the driver died first). **Not looked at yet:** WebGPU, High, New Game on this build, and the newspaper, the bet and Drop it on the screen.
+
+## 9.4.6 (2026-12-25)
+- **The buildings of 1974.** What the two research chats found goes into the city in one step: `npx tsx tools/pipeline/massing/research.ts [madison|chelsea|all]`, then `npm run data:shapes` (city data, rooms, room cuts). 117 new houses, 59 redrawn, 54 gone, 28 lower. Every changed id, and every group that waits and why, is in `tools/pipeline/massing/CHANGES.md`. New research: copy its files into `massing/research/east|west` and run both commands.
+- **Exteriors' own shapes** for Herald Square, 42nd Street, the Garment District and the Tenderloin come with it. W 41st Street is open past the bus terminal, with the low row on Eighth Avenue; the Royal Cafeteria moved with its corner.
+- **What it refuses:** half a group, an uncertain height or outline, a house exteriors have shaped, one with a story room, one that would stand on a place of the story. `tests/cityShapes.test.ts` checks the result: no lane, sidewalk path, door or story place in a wall, no house in another.
+- **Waiting on others:** the Hotel Pennsylvania's shape (4138; interiors' heraldFronts.ts has the ballroom's new door) and 132 W 28th St (920024: mission 10's last scene is played on its lot).
+- **Rooms:** 101 generated rooms are gone with their houses and 81 whose door lost its wall. New houses have a closed door and no rooms yet; interiors can index them.
+- `PowerGrid.cuts()`: the zones without full power, for baked light.
+- **Checked:** 741 tests, 739 pass, 0 fail, 2 known TODO; type check; build. New Game on High, WebGL2, through the opening into play, no errors (built before `cuts()` was added, which nothing calls yet). Six places looked at from the air, before and after: `shots/9.4.6/`. **Not looked at:** the new houses from the sidewalk, WebGPU, frame time.
