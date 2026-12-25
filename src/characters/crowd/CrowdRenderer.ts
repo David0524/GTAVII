@@ -229,7 +229,7 @@ const NEAR_LOD0_R = qn('nearlod0r', 4);
 const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes('nearbydist'), NEAR_SPARE = qn('nearspare', -1);
 /** Baked people beyond the tier's templates (?crowdpeople= the whole number): they bring their walks and their baked body, no template
  *  body is ever built for them, and they join when both are in */
-const MORE_PEOPLE = { low: 0, medium: 44, high: 46, ultra: 114 } as const, // 74, 90 and 167 in all (oversight, 2026-12-24)
+const MORE_PEOPLE = { low: 0, medium: 44, high: 76, ultra: 114 } as const, // 74, 120 and 167 in all (oversight: nobody twice within 25 m, 2026-12-25)
    PEOPLE = qn('crowdpeople', 0);
 /** columns of ATLAS_ROWS frames for so many bodies: about 810 frames each (their own captured walk, the core clips, a share of the rest) */
 export const atlasCols = (bodies: number) => Math.ceil((bodies * 900) / ATLAS_ROWS) + 1;

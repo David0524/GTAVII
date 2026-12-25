@@ -21,7 +21,7 @@ import { setTerrainData } from '../../src/shared/terrain.ts';
 const args = process.argv.slice(2), num = (k: string, d: number) => (args.includes(k) ? +args[args.indexOf(k) + 1] : d), ROOT = path.resolve(import.meta.dirname, '../..');
 type P = Look & { i: number };
 const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/characters/crowd/pool.json'), 'utf8')) as { people: P[] };
-const pool: P[] = [...file.people.filter((p) => !p.job).slice(0, num('--people', 90)), ...file.people.filter((p) => p.job)], street = pool.map((p, i) => (p.job ? -1 : i)).filter((i) => i >= 0);
+const pool: P[] = [...file.people.filter((p) => !p.job).slice(0, num('--people', 120)), ...file.people.filter((p) => p.job)], street = pool.map((p, i) => (p.job ? -1 : i)).filter((i) => i >= 0);
 const FAMILY_JOB: [RegExp, string][] = [[/cop|police|patrol/, 'npc.beat_cop'], [/vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/, 'npc.cart_vendor'], [/handcart|garment|worker|delivery/, 'npc.worker_handcart']];
 export interface Someone { vx?: number; vz?: number; id: number; archetype: string; variant: number; x: number; y: number; z: number }
 /** as CrowdRenderer.wantedTemplate. null: a class in uniform (nurse, usher ...), who has bodies of their own; -1: a written person */
