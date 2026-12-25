@@ -14,10 +14,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export type Parts = Map<string, Buffer>;
-/** the head (12 bytes) under '' and each section's payload under its tag, in the file's order */
-export function parts(b: Buffer): Parts { const m: Parts = new Map([['', b.subarray(0, 12)]]); for (let o = 12; o < b.length;) { const n = b.readUInt32LE(o + 4); m.set(b.toString('latin1', o, o + 4), b.subarray(o + 8, o + 8 + n)); o += 8 + n; } return m; }
-export function join(m: Parts): Buffer { const out: Buffer[] = [m.get('')!]; for (const [t, p] of m) if (t) { const h = Buffer.alloc(8); h.write(t, 0, 'latin1'); h.writeUInt32LE(p.length, 4); out.push(h, p); } return Buffer.concat(out); }
+import { join, parts, type Parts } from './tileParts';
+export { join, parts, type Parts };
+
 /** wall shadows are listed by building: the two go together */
 const GROUP: Record<string, string> = { 'WAO ': 'BLDG' };
 const same = (a?: Buffer, b?: Buffer) => (a && b ? a.equals(b) : a === b);
@@ -73,7 +72,7 @@ function main() {
   for (const f of git('ls-tree', '-r', '--name-only', ours, '--', 'public/data/interiors/index.json', 'public/data/interiors/cuts.json', 'public/data/interiors/traversal').toString().trim().split('\n')) write.set(f, at(ours, f));
   for (const [f, b] of write) { const p = path.join(root, f); if (b) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, b); } else fs.rmSync(p, { force: true }); }
   console.log(`base ${base.slice(0, 9)}, engine ${engine.slice(0, 9)}, ours ${ours.slice(0, 9)}: ${write.size} files written, ${both} changed on both sides and merged (${tiles} tiles)`); for (const n of notes) console.log('  ' + n);
-  for (const t of ['tools/pipeline/massing/houseIds.ts', 'tools/pipeline/massing/rooms.ts', 'tools/interiors/clearHeroes.ts', 'tools/interiors/bakeCuts.ts']) execFileSync(process.execPath, ['--import', 'tsx', t], { cwd: root, stdio: 'inherit' });
+  for (const t of ['tools/pipeline/massing/walls.ts', 'tools/pipeline/massing/houseIds.ts', 'tools/pipeline/massing/rooms.ts', 'tools/interiors/clearHeroes.ts', 'tools/interiors/bakeCuts.ts']) execFileSync(process.execPath, ['--import', 'tsx', t], { cwd: root, stdio: 'inherit' });
   console.log('Now: git add public/data src/world/houseIds.json, then npx tsx --test tests/cityShapes.test.ts tests/openings.test.ts');
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main();

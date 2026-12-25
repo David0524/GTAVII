@@ -9,6 +9,7 @@
 import type { BuildingRec, ChunkData } from '../shared/chunkFormat';
 import type { HeightFn, MeshArrays } from './meshBuilder';
 import { floorHeight, bayWidth, sillFrac } from '../shared/facade';
+import { isModernWall } from '../shared/wallKinds';
 
 type RGB = [number, number, number];
 class Geo {
@@ -129,12 +130,12 @@ export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, /** no a
       if (inRing(mx + wx * 0.5, mz + wz * 0.5, outer)) { wx = -wx; wz = -wz; }
       if (!openAt(mx + wx * 5, mz + wz * 5)) continue; // party wall
       const uxs = -wz, uzs = wx; // u axis such that box() 'w' = outward
-      const style = b.style;
+      const style = b.style, modern = isModernWall(b.wall?.kind);
       // cornice (facade pass, 2026-12-03): the crown that made a 1974 block read as pre-war. Tenements and lofts carry
       // pressed-metal cornices on brackets, painted dark; pre-war offices a stone-coloured crown; taxpayers and low
       // commercial a plain coping. Ends run past the wall so corners close. Post-war and setback towers have none.
       g.cat = 'cornice';
-      if (style >= 1 && style <= 4 || style === 7 || (style === 0 && b.year < 1935)) {
+      if (!modern && (style >= 1 && style <= 4 || style === 7 || (style === 0 && b.year < 1935))) {
         const metal = style === 1 || style === 2 || style === 3;
         const paint: RGB[] = [[0.12, 0.11, 0.1], [0.2, 0.15, 0.11], [0.09, 0.12, 0.1], [0.33, 0.3, 0.26], [0.42, 0.38, 0.32]];
         const col: RGB = metal ? paint[Math.floor(rand(b.id, 90) * 3)] : style === 4 ? [0.46, 0.42, 0.36] : paint[3 + Math.floor(rand(b.id, 91) * 2)];
@@ -154,7 +155,7 @@ export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, /** no a
       }
       g.cat = 'fire escape';
       // fire escape: tenements and lofts, middle of the wall, floors 2..top-1
-      if ((style === 1 || style === 2 || style === 3) && b.floors >= 4 && L > 8 && rand(b.id, 20 + k) < 0.75) {
+      if (!modern && (style === 1 || style === 2 || style === 3) && b.floors >= 4 && L > 8 && rand(b.id, 20 + k) < 0.75) {
         const ex = mx + wx * 0.65, ez = mz + wz * 0.65, half = Math.min(3.2, L * 0.25);
         for (let f = 1; f < Math.min(b.floors, 12); f++) {
           const y = gAvg + f * floorH + 0.05;
@@ -177,7 +178,7 @@ export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, /** no a
       // AC units seated in real window cells: the shader's grid (u along the whole ring, bays of bayWidth,
       // floors of floorH from the building's mean ground), resting on the sill, in grey-beige enamel
       const bay = bayWidth(style), sill = sillFrac(style);
-      if (style !== 5 && b.year < 1974) {
+      if (!modern && style !== 5 && b.year < 1974) {
         const i0 = Math.ceil(along[k] / bay - 0.5), i1 = Math.floor((along[k] + L) / bay - 0.5);
         for (let f = 1; f < Math.min(b.floors, 14); f++) for (let i = i0; i <= i1; i++) {
           const s = (i + 0.5) * bay - along[k]; if (s < 0.6 || s > L - 0.6) continue; // whole unit on this wall
