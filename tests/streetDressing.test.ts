@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { readChunk } from '../src/shared/chunkFormat';
 import { heightAt, setTerrainData } from '../src/shared/terrain';
 import { groundMesh } from '../src/world/meshBuilder';
-import { buildDressing, COVER_LAYERS, groundSurface, type Avoid, type Mark } from '../src/world/streets/dressing';
+import { HATCHES, buildDressing, COVER_LAYERS, groundSurface, type Avoid, type Mark } from '../src/world/streets/dressing';
 import { edgeOpenings, setOpeningsIndex, unitFloorsIn } from '../src/world/openings';
 import { decodeIndex } from '../src/interiors/indexFormat';
 import { coversNear, dropCovers, setCovers } from '../src/world/streets/covers';
@@ -50,4 +50,8 @@ test('the cover list for sound is the covers that are drawn', () => {
     assert.equal(d.covers.length, drawn.length * 2, c.key); setCovers(c.key, d.covers); n += drawn.length;
     for (const [x, z] of drawn) assert.ok(coversNear(x, z, 0.05).length >= 1, `${c.key}: ${x}, ${z}`); dropCovers(c.key); if (drawn.length) assert.equal(coversNear(drawn[0][0], drawn[0][1], 0.01).length, 0); }
   console.log(`${n} covers in the city`); assert.ok(n > 1000);
+});
+
+test('the cellar hatches a source names are there, before their own house', () => {
+  for (const [hx, hz] of HATCHES) assert.ok(all.some(({ d, ox, oz }) => { const D = d.decals.decal, P = d.decals.position; for (let v = 0; v < D.length / 4; v += 4) if (D[4 * v] === 3 && Math.hypot(P[3 * v] + ox - hx, P[3 * v + 2] + oz - hz) < 9) return true; return false; }), `${hx},${hz}`);
 });

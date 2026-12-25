@@ -159,6 +159,8 @@ export function dirtOf(x: number, z: number): number {
   return 1;
 }
 
+/** cellar hatches that a source names: W 37th Street's side of 484 Ninth Avenue (National Register form for Paddy's Market; where along the wall is GUESSED). [x, z] at the wall's foot */
+export const HATCHES: [number, number][] = [[-1133.2, -1158.8]];
 export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: number, oz: number, o: { streets: DressStreet[]; avoid?: Avoid[]; marks?: Mark[]; drips?: number[]; /** the chunk's drawn ground */ ground?: MeshArrays; vents?: { x: number; z: number }[]; openings?: (id: number, x0: number, z0: number, x1: number, z1: number) => Span[] }): Dressing {
   const half = size / 2, counts: Record<string, number> = {}, surf = o.ground && groundSurface(o.ground), D = new Decals(hf, surf), mine = (x: number, z: number) => Math.abs(x) < half && Math.abs(z) < half;
   const avoid = (o.avoid ?? []).map((a) => ({ x: a.x - ox, z: a.z - oz, r: a.r })).filter((a) => Math.abs(a.x) < half + 6 && Math.abs(a.z) < half + 6);
@@ -289,8 +291,9 @@ const inside = (x: number, z: number) => inRing(x, z, P);
       const loft = b.style === Style.CastIronLoft || b.style === Style.MasonryLoft, shop = loft || b.style === Style.Tenement || b.style === Style.LowCommercial || b.style === Style.Generic;
       if (!shop) continue;
       if (loft && b.year < 1915 && R() < 0.35) for (let s = 1.6; s < L - 1.6; s += 3.1) { const [x, z] = at(s, 0.75); if (clear(s, 1.35) && mine(x, z) && free(x, z, 1.2)) { D.tiled(x, z, ux, uz, 2.6, 1.05, 0.6, LIFT, [1, 0.99, 0.95], LAYER.vault, 0.1); put('vault', x, z, 1.1); } }
-      for (let s = 1.4 + R() * 3; s < L - 1.4; s += 7 + R() * 9) {
-        if (R() > 0.62) continue; const w = 1.25 + R() * 0.45, d = 1.35 + R() * 0.45, [x, z] = at(s, d / 2 + 0.12); if (!clear(s, w / 2) || !mine(x, z) || !free(x, z, 0.9) || road(x, z)[0] > -d / 2 - 1.3) continue;
+      const named = HATCHES.map(([hx, hz]) => { const px = hx - ox - x0, pz = hz - oz - z0; return Math.abs(px * nx + pz * nz) < 1 ? px * ux + pz * uz : -1; }).filter((t) => t > 1 && t < L - 1).map((t) => [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8].map((o) => t + o).find((q) => clear(q, 0.87) && free(...at(q, 1), 0.95)) ?? -1).filter((t) => t > 0);
+      for (let s = named.length ? named[0] : 1.4 + R() * 3, first = named.length > 0; s < L - 1.4; s += 7 + R() * 9, first = false) {
+        if (!first && R() > 0.62) continue; const w = 1.25 + R() * 0.45, d = 1.35 + R() * 0.45, [x, z] = at(s, d / 2 + 0.12); if (!clear(s, w / 2) || !mine(x, z) || !free(x, z, 0.9) || road(x, z)[0] > -d / 2 - 1.3) continue;
         const v = 1.2 + R() * 0.7, c: RGB = R() < 0.35 ? [v * 1.25, v * 0.85, v * 0.62] : [v, v * 0.98, v * 0.95]; // rust, or bare and painted steel
         if (R() < 0.75) { const [a, e] = at(s, d * 0.9 + 0.05); D.stamp(a, e, ux, uz, w * 1.9, d * 1.8, LIFT * 0.4, [0.9, 0.82, 0.72], LAYER.stain); } // what gets hauled up out of it
         D.rect(x, z, ux, uz, [[-w / 2 - 0.07, 0.45], [w / 2 + 0.07, 0.5]], [[-d / 2 - 0.07, 0.45], [d / 2 + 0.07, 0.5]], LIFT * 0.8, [0.5, 0.48, 0.45], LAYER.plate, 0.4); // the iron frame, then two leaves with a gap between
