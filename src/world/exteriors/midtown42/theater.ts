@@ -79,16 +79,31 @@ export function wash(k: Kit, gaps: P2[], from: number, to: number, d: number, po
 const luck = (x: number, y: number) => { const v = x * x * 0.137 + y * y * 0.241 + x * y * 0.369 + x * 0.711 + y * 0.523; return v - Math.floor(v); };
 /** the ceiling of a marquee: pressed metal lit by the bare bulbs that hang from it in rows, dark strips between the rows. `plan`: its outline, wall side first and last */
 export function underBulbs(k: Kit, plan: P2[], out: number, y: number, lod: Lod) {
-  const rows = Math.max(3, Math.round(out / 0.47)), st = out / rows, c = (plan[0][0] + plan[3][0]) / 2, seed = Math.floor(rnd() * 40), H = y + 0.06, x0 = Math.min(...plan.map((p) => p[0])), n = Math.ceil((Math.max(...plan.map((p) => p[0])) - x0) / st / 2) + 1;
-  paint([0.36, 0.27, 0.15], 1); k.uvMap = (s, _y, d) => [(s - c) / st + n + seed, 9000 + Math.min(rows - 0.001, Math.max(0.001, d / st))]; k.poly('globe', [...plan].reverse().map(([s, d]) => [s, H, d] as V3), [0, -1, 0]); k.uvMap = null; if (lod === 2) return;
-  const edge = (d: number): P2 => { const e = d / out; return [plan[0][0] + (plan[1][0] - plan[0][0]) * e, plan[3][0] + (plan[2][0] - plan[3][0]) * e]; }, r = 0.042, drop = 0.085, m = lod ? 4 : 6;
-  for (let j = 0; j < rows; j++) { const d = (j + 0.5) * st, [a, b] = edge(d); for (let i = -n; i < n; i++) { const s = c + (i + 0.5) * st; if (s < a + 0.08 || s > b - 0.08) continue; const q = luck(i + n + seed, j), dead = q < 0.09, g = 0.72 + q * 0.5; paint(dead ? DEAD : [BULB[0] * g, BULB[1] * g, BULB[2] * g], 1); k.uvMap = () => [0, dead ? 0 : 9500]; // a pear of glass, its end toward the street
-    const at = (h: number, w: number, y1: number): V3 => [s + w * Math.cos(h), y1, d + w * Math.sin(h)]; for (let v = 0; v < m; v++) { const h0 = (v / m) * Math.PI * 2, h1 = ((v + 1) / m) * Math.PI * 2, hm = (h0 + h1) / 2; k.poly('globe', [at(h0, r * 0.35, H), at(h1, r * 0.35, H), at(h1, r, H - drop * 0.62), at(h0, r, H - drop * 0.62)], [Math.cos(hm), 0, Math.sin(hm)]); k.poly('globe', [at(h0, r, H - drop * 0.62), at(h1, r, H - drop * 0.62), [s, H - drop, d]], [Math.cos(hm) * 0.4, -0.9, Math.sin(hm) * 0.4]); } } }
+  // rows along the curb about 45 cm apart, in a row a bulb every 16 cm (pictures of 1970 to 1975: W42_1972_1976.md); the metal red-brown to gold
+  const rows = Math.max(3, Math.round(out / 0.45)), st = out / rows, q = st * 0.36, c = (plan[0][0] + plan[3][0]) / 2, seed = Math.floor(rnd() * 40), H = y + 0.06, xs = plan.map((p) => p[0]), n = Math.ceil((Math.max(...xs) - Math.min(...xs)) / q / 2) + 1;
+  paint([0.36, 0.225, 0.1], 1); k.uvMap = (s, _y, d) => [(s - c) / q + n + seed, 9000 + Math.min(rows - 0.001, Math.max(0.001, d / st))]; k.poly('globe', [...plan].reverse().map(([s, d]) => [s, H, d] as V3), [0, -1, 0]); k.uvMap = null; if (lod === 2) return;
+  const edge = (d: number): P2 => { const e = d / out; return [plan[0][0] + (plan[1][0] - plan[0][0]) * e, plan[3][0] + (plan[2][0] - plan[3][0]) * e]; }, r = 0.036, drop = 0.075, m = lod ? 4 : 6;
+  for (let j = 0; j < rows; j++) { const d = (j + 0.5) * st, [a, b] = edge(d); for (let i = -n; i < n; i++) { const s = c + (i + 0.5) * q; if (s < a + 0.08 || s > b - 0.08) continue; const v0 = luck(i + n + seed, j), dead = v0 < 0.09, g = 0.72 + v0 * 0.5; paint(dead ? DEAD : [BULB[0] * g, BULB[1] * g, BULB[2] * g], 1); k.uvMap = () => [0, dead ? 0 : 9500]; // a pear of glass, its end toward the street; from farther off a point of four sides
+    const at = (h: number, w: number, y1: number): V3 => [s + w * Math.cos(h), y1, d + w * Math.sin(h)], neck = lod ? H - 0.012 : H - drop * 0.62; for (let v = 0; v < m; v++) { const h0 = (v / m) * Math.PI * 2, h1 = ((v + 1) / m) * Math.PI * 2, hm = (h0 + h1) / 2; if (!lod) k.poly('globe', [at(h0, r * 0.35, H), at(h1, r * 0.35, H), at(h1, r, neck), at(h0, r, neck)], [Math.cos(hm), 0, Math.sin(hm)]); k.poly('globe', [at(h0, r, neck), at(h1, r, neck), [s, H - drop, d]], [Math.cos(hm) * 0.4, -0.9, Math.sin(hm) * 0.4]); } } }
   k.uvMap = null;
 }
+/** the Boudoir's kind: a smooth pale metal ceiling with a few small round lamps let into it */
+function smoothUnder(k: Kit, plan: P2[], out: number, y: number, lod: Lod) {
+  const H = y + 0.05, c = (plan[0][0] + plan[3][0]) / 2, half = Math.min(plan[3][0] - plan[0][0], plan[2][0] - plan[1][0]) / 2 - 0.35; paint([0.4, 0.36, 0.29], 1); k.poly('globe', [...plan].reverse().map(([s, d]) => [s, H, d] as V3), [0, -1, 0]); if (lod === 2) return;
+  for (const d of [out * 0.25, out * 0.7]) for (let i = 0; i < 4; i++) { const s = c - half + ((i + 0.5) * 2 * half) / 4; paint([0.3, 0.3, 0.3], 1); k.poly('roofkit', hex(s, d, 0.13).map(([u, v]) => [u, H - 0.006, v] as V3), [0, -1, 0]); paint(BULB, 1); k.uvMap = () => [0, 9500]; k.poly('globe', hex(s, d, 0.09).map(([u, v]) => [u, H - 0.012, v] as V3), [0, -1, 0]); k.uvMap = null; }
+}
+/** the rim over or under a letter board: rows of small bulbs set like bricks. 'on' all lit, 'run' lit in groups that travel, 'off' dark glass */
+function rim(k: Kit, len: number, y0: number, y1: number, how: 'on' | 'run' | 'off', lod: Lod) {
+  if (lod === 2) { paint(how === 'off' ? [0.2, 0.17, 0.11] : [BULB[0] * 0.5, BULB[1] * 0.5, BULB[2] * 0.5], 1); k.wall('globe', 0.05, len - 0.05, y0 + (y1 - y0) * 0.3, y0 + (y1 - y0) * 0.7, 0.02); return; }
+  const st = lod ? 0.17 : 0.14, n = Math.max(1, Math.floor((len - 0.12) / st)), r = 0.036; for (let j = 0; j < 2; j++) for (let i = 0; i < n - j; i++) { const c = (len - n * st) / 2 + (i + 0.5 + j * 0.5) * st, y = y0 + (y1 - y0) * (0.3 + j * 0.4), dead = how === 'off' || rnd() < 0.066; paint(how === 'off' ? [0.24, 0.21, 0.15] : dead ? DEAD : BULB, 0.85 + rnd() * 0.3); k.uvMap = () => (dead ? [0, 0] : how === 'run' ? [Math.floor(i / 2), 1501] : [0, 9500]);
+    if (!lod) { const p = hex(c, y, r).map(([u, v]) => [u, v, 0.02] as V3); for (let v = 0; v < 6; v++) k.poly('globe', [p[v], p[(v + 1) % 6], [c, y, 0.055]], [0, 0, 1]); } else k.poly('globe', [[c - r, y, 0.03], [c, y - r, 0.03], [c + r, y, 0.03], [c, y + r, 0.03]], [0, 0, 1]); }
+  k.uvMap = null;
+}
+/** a yellow-gold paint, dulled by weather, on the rims of the old houses */
+const GOLD: V3 = [0.36, 0.235, 0.05];
 export interface Marquee {
   s0: number; s1: number; /** how far it reaches over the sidewalk */ out: number; /** width of its front edge: as wide as the marquee makes a box, narrower a wedge */ nose: number;
-  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[]; /** strength of the underside in the light bake: 1.5 a busy house, 0.5 a tired one */ bright?: number; /** from the wall to the curb */ curb?: number;
+  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[]; /** strength of the underside in the light bake: 1.5 a busy house, 0.5 a tired one */ bright?: number; /** the bulbs over the board (under it they always burn) */ top?: 'on' | 'run' | 'off'; /** the newer kind: dark frame, one row of big round bulbs, a smooth ceiling with sunk lamps */ smooth?: boolean; /** a board hung under the street edge in summer */ cool?: string; /** from the wall to the curb */ curb?: number;
 }
 /** the marquee; returns its underside for baked lighting */
 export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
@@ -96,14 +111,15 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   if (Math.abs(M.nose - (M.s1 - M.s0)) < 0.2) { plan[1][0] = M.s0; plan[2][0] = M.s1; }
   glow(k, [c, y0, M.out / 2], [(M.s1 - M.s0 + M.nose) / 4, 0, 0], [0, 0, M.out / 2], [0, -1, 0], [1, 0.76, 0.42], M.bright ?? 3.2); // (hundreds of bare bulbs close together over the sidewalk: the brightest ground in the city, three lit shop windows' worth)
   { const p = plans?.find((q) => !q.marquee); if (p) { p.name = M.name; p.marquee = { a: flat(k, M.s0, 0), b: flat(k, M.s1, 0), out: M.out }; } } // (a front draws its entrances first, then its marquees, in the same order)
-  underBulbs(k, plan, M.out, y0, lod);
+  if (M.smooth) smoothUnder(k, plan, M.out, y0, lod); else underBulbs(k, plan, M.out, y0, lod);
   // the roof of the box, tarred and dirty
   paint(null, 0.55); k.poly('roof', [...plan].map(([s, d]) => [s, y1, d] as V3), [0, 1, 0]);
   const sides = plan.slice(0, -1).map((p, i) => [p, plan[i + 1]] as [P2, P2]);
   sides.forEach(([p, q], i) => along(k, p, q, (len) => {
     const nose = i === 1, dark = 0.9;
-    paint(M.enamel, dark); k.wall('paint', 0, len, y0, yb, 0, [0.7, 0.7, 0.95, 0.95]); k.wall('paint', 0, len, yt, y1, 0);
-    bulbs(k, 0.05, len - 0.05, y0 + 0.17, 0.02, lod ? 0.3 : 0.24, 0.05, lod); bulbs(k, 0.05, len - 0.05, yt + 0.15, 0.02, lod ? 0.3 : 0.24, 0.05, lod);
+    paint(M.smooth ? M.enamel : GOLD, dark); k.wall('paint', 0, len, y0, yb, 0, [0.7, 0.7, 0.95, 0.95]); k.wall('paint', 0, len, yt, y1, 0);
+    if (M.smooth) bulbs(k, 0.05, len - 0.05, y0 + 0.17, 0.02, 0.28, 0.07, lod); else { rim(k, len, y0, yb, 'on', lod); rim(k, len, yt, y1, M.top ?? 'off', lod); }
+    if (nose && M.cool && len > 2) { const w = Math.min(len - 0.3, 6.2), a = (len - w) / 2; paint([0.012, 0.025, 0.13], 1); k.box('paint', a, a + w, y0 - 0.46, y0 - 0.04, -0.06, 0.02, [], 1, 0.9); paint([0.72, 0.7, 0.62], 1); if (lod < 2) { say(k, 'roofkit', M.cool, len / 2, y0 - 0.37, 0.03, 0.24, 0.045, Math.min(1, (w - 0.3) / strokeWidth(M.cool, 0.24))); for (const q of [a + 0.3, a + w - 0.3]) k.bar('iron', [q, y0, -0.02], [q, y0 - 0.05, -0.02], 0.02); } else k.wall('roofkit', a + 0.4, a + w - 0.4, y0 - 0.33, y0 - 0.18, 0.03); }
     // the board: opal glass over tubes that have aged apart
     const text = nose ? (M.front ?? (M.nose > 3 ? M.lines : [])) : M.lines, e0 = 0.16, e1 = len - 0.16;
     if (e1 - e0 < 0.5) return;
@@ -216,6 +232,7 @@ export function entrance(k: Kit, E: Entrance, lod: Lod, t: FacadeTools) {
   // cases either side of the doors, and down the porch
   const side = (d0 - E.s0) / 2, cw = Math.min(0.95, side * 2 - 0.3); if (cw > 0.5) { posterCase(k, E.s0 + side, cw, 0.75, 0.75 + cw * 1.5, D, E.seeds[0], E.titles[0] ?? '', E.metal, lod); posterCase(k, E.s1 - side, cw, 0.75, 0.75 + cw * 1.5, D, E.seeds[1], E.titles[1] ?? '', E.metal, lod); }
   if (deep && lod < 2) { const f = k.f; k.f = { ...f, ox: f.ox + f.tx * E.s0, oz: f.oz + f.tz * E.s0, tx: -f.nx, tz: -f.nz, nx: f.tx, nz: f.tz }; posterCase(k, -(-E.back) / 2, 0.9, 0.75, 2.1, 0.01, E.seeds[2] ?? 4, E.titles[2] ?? '', E.metal, lod); k.f = { ...f, ox: f.ox + f.tx * E.s1 - f.nx * E.back, oz: f.oz + f.tz * E.s1 - f.nz * E.back, tx: f.nx, tz: f.nz, nx: -f.tx, nz: -f.tz }; posterCase(k, E.back / 2, 0.9, 0.75, 2.1, 0.01, (E.seeds[2] ?? 4) + 7, E.titles[0] ?? '', E.metal, lod); k.f = f; }
+  if (lod < 2) { paint([0.86, 1.1, 1.22], 1); k.uvMap = () => [0, 9500]; for (const q of [E.s0 + 0.09, d0 - 0.1, d1 + 0.1, E.s1 - 0.09]) if (cw > 0.5) k.box('globe', q - 0.018, q + 0.018, 0.7, 2.35, D + 0.01, D + 0.045, ['back', 'top', 'bottom']); k.uvMap = null; if (cw > 0.5) for (const q of [E.s0 + side, E.s1 - side]) glow(k, [q, 1.5, D + 0.06], [side * 0.9, 0, 0], [0, 0.8, 0], [0, 0, 1], [0.86, 1.1, 1.22], 0.5); } else if (cw > 0.5) for (const q of [E.s0 + side, E.s1 - side]) glow(k, [q, 1.5, D + 0.06], [side * 0.9, 0, 0], [0, 0.8, 0], [0, 0, 1], [0.86, 1.1, 1.22], 0.5); // cold white tubes, upright beside the show cases: after the boards the brightest thing on the block (spring 1975)
   if (E.boxOffice) booth(k, (E.s0 + E.s1) / 2, Math.min(-0.1, D + 1.1), E, lod, t); paint(null, 1);
 }
 /** a glass box office on the sidewalk line: a rounded front, a lit ceiling, the price */

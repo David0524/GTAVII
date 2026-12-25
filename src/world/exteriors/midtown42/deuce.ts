@@ -90,7 +90,7 @@ const moon: Draw = (k, lod, t, len, i) => {
   paint(null, 0.95); band(TC, len, yc, 20.75, 0.8, { dent: 0.36 }); k.box(TC, -0.02, len + 0.02, 20.75, 20.95, -0.35, 0.72, ['back'], 1, 0.7); // the balustrade stands open on the cornice
   if (lod < 2) { for (let q = 0; q <= 5; q++) { const x = 0.25 + (q * (len - 0.5)) / 5; k.box(TC, x - 0.22, x + 0.22, 20.95, 21.95, 0.1, 0.45, []); } for (let x = 0.7; x < len - 0.5; x += 0.42) k.box(TC, x - 0.08, x + 0.08, 20.95, 21.75, 0.2, 0.36, ['top', 'bottom']); k.box(TC, 0, len, 21.75, 21.95, 0.14, 0.42, []); } else k.wall(TC, 0, len, 20.95, 21.9, 0.3); k.wall(TC, 0, len, 20.95, H, -0.35); runs(k, even(0.4, len - 0.4, 6).map((q): P2 => [q - 1.2, q + 1.2]), yc, 3.4, 0.55, lod);
   if (main) {
-    marquee(k, { curb: 7.7, s0: 3.9, s1: 12.7, out: 3.7, nose: 1.5, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36] }, lod, t);
+    marquee(k, { top: 'run', cool: 'AIR COOLED  MOSTLY', curb: 7.7, s0: 3.9, s1: 12.7, out: 3.7, nose: 1.5, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36] }, lod, t);
     blade(k, { s: 8.3, y0: 8.7, y1: 18.2, d0: 0.7, d1: 2.7, text: B.blade, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36], top: 'moon' }, lod);
   }
 };
@@ -117,7 +117,7 @@ const twin: Draw = (k, lod, t, len) => {
       k.lathe(LS, [c + edge, y1 + 0.35, -0.5], [0, 1, 0], [[0.5, 0], [0.5, 0.12], [0.42, 0.22], [0.42, 2.6], [0.36, y2 - y1 - 1.35], [0.34, y2 - y1 - 1.2], [0.42, y2 - y1 - 1.1], [0.5, y2 - y1 - 0.57]], lod ? 9 : 18, [false, false]); } }
   paint(null, 0.95); band(LS, len, y2, 16.3, 0.6, { dent: 0.3 }); paint(null, 0.95); k.box(LS, 0, len, 16.3, H, -0.35, 0.02, ['bottom', 'back'], 1, 0.8); if (lod < 2) { k.box(LS, -0.02, len + 0.02, H, H + 0.2, -0.4, 0.1, ['bottom', 'back']); for (const c of even(C0, C1, nb)) k.box(LS, c - 1.1, c + 1.1, 16.7, H - 0.3, 0, 0.07, ['back'], 0.92, 0.75); }
   runs(k, [[0.2, len - 0.2]], H, 1.8, 0.5, lod); paint(null, 1); wash(k, [[0.2, 1.1], [7.4, C0 - 0.1]], 6.3, 9.6, 0.02, 0.8, lod);
-  marquee(k, { s0: 0.35, s1: 8.5, out: 3.5, nose: 8.15, y: 3.65, board: 1.35, lines: W.lines, name: W.name, tube: TUBE.green, enamel: [0.02, 0.06, 0.06], trim: [0.45, 0.45, 0.43] }, lod, t);
+  marquee(k, { top: 'run', s0: 0.35, s1: 8.5, out: 3.5, nose: 8.15, y: 3.65, board: 1.35, lines: W.lines, name: W.name, tube: TUBE.green, enamel: [0.02, 0.06, 0.06], trim: [0.45, 0.45, 0.43] }, lod, t);
   marquee(k, { s0: 12.55, s1: 22.05, out: 3.8, nose: 1.6, y: 3.65, board: 1.45, lines: E.lines, name: E.name, tube: TUBE.gold, enamel: [0.13, 0.02, 0.015], trim: [0.42, 0.33, 0.16] }, lod, t);
   blade(k, { s: 4.5, y0: 6.9, y1: 17.6, d0: 0.7, d1: 2.2, text: W.blade, tube: TUBE.green, enamel: [0.02, 0.06, 0.06], trim: [0.45, 0.45, 0.43], top: 'step' }, lod);
   blade(k, { s: 23.6, y0: 6.9, y1: 15.4, d0: 0.75, d1: 2.4, text: E.blade, tube: TUBE.gold, enamel: [0.13, 0.02, 0.015], trim: [0.42, 0.33, 0.16], top: 'sun' }, lod);
@@ -149,10 +149,10 @@ const victory: Draw = (k, lod, t, len) => {
   if (lod < 2) for (let q = 0; q <= 7; q++) { const c = q === 0 ? 0.42 : q === 7 ? len - 0.42 : (cs[q - 1] + cs[q]) / 2; paint(null, 0.95); pilaster(k, M, c, 0.46, y1, y3, 0.14, lod); }
   paint(null, 0.95); band(M, len, y3, y3 + 1.5, 0.75, { dent: 0.4 }); paint(null, 0.92); k.wall(M, 0, len, y3 + 1.5, H); if (lod < 2) for (const c of even(0.9, len - 0.9, 7)) k.box(M, c - 0.95, c + 0.95, y3 + 1.95, H - 0.45, 0, 0.06, ['back'], 0.95, 0.7); k.box(M, -0.02, len + 0.02, H - 0.25, H, -0.4, 0.14, ['bottom', 'back']);
   paint(null, 1); wash(k, clear(3.2, len - 3.2, g2), 6.2, 9.6, 0.02, 0.35, lod);
-  marquee(k, { s0: 6.0, s1: 15.1, out: 3.6, nose: 1.5, y: 3.65, board: 1.45, lines: B.lines, name: B.name, tube: TUBE.red, enamel: [0.1, 0.085, 0.02], trim: [0.44, 0.44, 0.42] }, lod, t);
+  marquee(k, { top: 'on', s0: 6.0, s1: 15.1, out: 3.6, nose: 1.5, y: 3.65, board: 1.45, lines: B.lines, name: B.name, tube: TUBE.red, enamel: [0.1, 0.085, 0.02], trim: [0.44, 0.44, 0.42] }, lod, t);
   blade(k, { s: 17.4, y0: 7.4, y1: 14.2, d0: 0.65, d1: 2.2, text: B.blade, tube: TUBE.gold, enamel: [0.1, 0.02, 0.015], trim: [0.44, 0.44, 0.42], top: 'step' }, lod);
-  // the tall yellow board over the marquee, black words and a red number, in every photograph of 1971 to 1973
-  { const a = 6.2, b = 14.9, y0 = 7.5, y1 = 13.9, d = 0.6; paint([0.62, 0.43, 0.035], 0.95); k.box('roofkit', a, b, y0, y1, 0.1, d, ['back'], 1, 0.85); ink(k, '42 ST.', (a + b) / 2, y1 - 2.35, d + 0.02, 2.0, b - a - 0.8, { face: 'block', ink: [0.4, 0.04, 0.025] }, lod, 'roofkit'); ink(k, "THE WORLD'S LONGEST", (a + b) / 2, y0 + 2.5, d + 0.02, 1.05, b - a - 0.6, { face: 'gothic', ink: INK }, lod, 'roofkit'); ink(k, 'DOUBLE FEATURE', (a + b) / 2, y0 + 0.65, d + 0.02, 1.45, b - a - 0.6, { face: 'gothic', ink: INK }, lod, 'roofkit');
+  // the tall yellow board over the marquee, blue words and a red number, in every photograph of 1971 to 1973
+  { const a = 6.2, b = 14.9, y0 = 7.5, y1 = 13.9, d = 0.6; paint([0.62, 0.43, 0.035], 0.95); k.box('roofkit', a, b, y0, y1, 0.1, d, ['back'], 1, 0.85); ink(k, '42 ST.', (a + b) / 2, y1 - 2.35, d + 0.02, 2.0, b - a - 0.8, { face: 'block', ink: [0.4, 0.04, 0.025] }, lod, 'roofkit'); ink(k, "THE WORLD'S LONGEST", (a + b) / 2, y0 + 2.5, d + 0.02, 1.05, b - a - 0.6, { face: 'gothic', ink: [0.03, 0.06, 0.28] }, lod, 'roofkit'); ink(k, 'DOUBLE FEATURE', (a + b) / 2, y0 + 0.65, d + 0.02, 1.45, b - a - 0.6, { face: 'gothic', ink: INK }, lod, 'roofkit');
     glow(k, [(a + b) / 2, (y0 + y1) / 2, d + 0.05], [(b - a) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], [0.62, 0.43, 0.05], 0.55, true); if (lod < 2) for (const q of [0.15, 0.5, 0.85]) { const s = a + (b - a) * q; paint([0.08, 0.08, 0.08], 1); k.bar('iron', [s, y1, d], [s, y1 + 0.45, d + 1.2], 0.03); paint([1.35, 1.02, 0.56], 1); k.uvMap = () => [0, 9500]; k.box('globe', s - 0.15, s + 0.15, y1 + 0.34, y1 + 0.42, d + 1.1, d + 1.32, []); k.uvMap = null; } paint(null, 1); }
 };
 
@@ -168,7 +168,7 @@ const lyre: Draw = (k, lod, t, len) => {
     for (const x of [1.9, len - 1.9]) { paint(null, 0.8); k.box(M, x - 0.62, x + 0.62, y2 - 1.1, y2 - 0.7, 0, 0.3, ['back'], 1, 0.6); k.box(M, x - 0.4, x + 0.4, y2 - 3.6, y2 - 1.1, 0, 0.22, ['back'], 0.9, 0.7); k.box(M, x - 0.22, x + 0.22, y2 - 4.5, y2 - 3.6, 0, 0.16, ['back'], 0.9, 0.7); }
     for (const sd of [-1, 1]) for (const q of [0.55, 2.0]) { const x = sd < 0 ? q : len - q; paint(null, 0.95); pilaster(k, M, x, 0.6, y1, y2, 0.18, lod); } }
   paint(null, 0.98); band(M, len, y2, y2 + 1.7, 0.95, { dent: 0.4 }); paint(null, 0.95); storey(M, len, y2 + 1.7, H, even(2.4, len - 2.4, 6).map((q): Group => ({ c: q, w: 1.5, n: 1, y0: y2 + 2.0, y1: H - 0.55 })), 0.2, { lit: 0, blinds: 0.8, sill: M }); k.box(M, -0.02, len + 0.02, H - 0.25, H, -0.4, 0.14, ['bottom', 'back']);
-  marquee(k, { s0: c - 7.2, s1: c + 7.2, out: 3.8, nose: 7.5, y: 3.65, board: 1.45, lines: B.lines, name: B.name, tube: TUBE.red, enamel: [0.14, 0.015, 0.015], trim: [0.42, 0.3, 0.12] }, lod, t);
+  marquee(k, { top: 'on', cool: 'REFRIGERATED AIR  BRING A SWEATER', s0: c - 7.2, s1: c + 7.2, out: 3.8, nose: 7.5, y: 3.65, board: 1.45, lines: B.lines, name: B.name, tube: TUBE.red, enamel: [0.14, 0.015, 0.015], trim: [0.42, 0.3, 0.12] }, lod, t);
   blade(k, { s: 2.0, y0: 8.4, y1: 14.6, d0: 0.7, d1: 2.3, text: BILLS.lyre.blade, tube: TUBE.gold, enamel: [0.12, 0.02, 0.015], trim: [0.44, 0.44, 0.42], top: 'step' }, lod);
 };
 
@@ -183,7 +183,7 @@ const rotterdam: Draw = (k, lod, t, len) => {
   paint(null, 0.9); band(LS, len, y2, y2 + 0.5, 0.3);
   const n = 6, y0 = y2 + 0.5, fh = (yc - y0) / n; for (let f = 0; f < n; f++) { const y = y0 + f * fh, top = f === n - 1, gs = [c - 1.45, c + 1.45].map((q): Group => ({ c: q, w: 1.9, n: 2, y0: y + 0.9, y1: y + fh - 0.7, arch: top })); paint(null, 0.92); storey(LS, len, y, y + fh, gs, 0.26, { lit: 0.12, sill: LS }); runs(k, clear(0.1, len - 0.1, gs), y + fh, 2.6, 0.6, lod); if (lod < 2 && f % 2) { paint(null, 0.9); k.box(LS, 0, len, y + fh - 0.16, y + fh + 0.06, 0, 0.1, ['back'], 0.95, 0.5); } }
   paint(null, 0.95); band(LS, len, yc, H - 0.5, 0.8, { dent: 0.35 }); paint(green, 0.9); k.box('roofkit', -0.05, len + 0.05, H - 0.5, H, -0.5, 0.2, ['bottom', 'back']);
-  marquee(k, { s0: 0.15, s1: len - 0.15, out: 3.6, nose: len - 0.3, y: 3.65, board: 1.3, lines: B.lines, name: B.name, tube: TUBE.gold, enamel: [0.02, 0.05, 0.03], trim: [0.4, 0.3, 0.12] }, lod, t);
+  marquee(k, { top: 'off', s0: 0.15, s1: len - 0.15, out: 3.6, nose: len - 0.3, y: 3.65, board: 1.3, lines: B.lines, name: B.name, tube: TUBE.gold, enamel: [0.02, 0.05, 0.03], trim: [0.4, 0.3, 0.12] }, lod, t);
   blade(k, { s: c, y0: 12.4, y1: 27.6, d0: 0.75, d1: 2.3, text: B.blade, tube: [1.35, 0.42, 0.06], enamel: [0.5, 0.44, 0.29] /* cream, as in every photograph of 1972 to 1977 */, trim: [0.4, 0.3, 0.12], top: 'step' }, lod); wallClock(k, c, 30.2, 0.6, 2.3, lod);
 };
 
@@ -225,7 +225,7 @@ const ballyhoo: Draw = (k, lod, t, len, i) => {
       const gap = h * 0.1, w = [...text].map((c) => faceWidth('gothic', c, h) + gap), sum = w.reduce((n, q) => n + q, 0), z = Math.min(1, (all - 1) / sum); if (i === 7) word(k, text, 'painted', 'gothic', len / 2, y, d, h, sum * z, col); let s = (all - sum * z) / 2; [...text].forEach((c, q) => { const m = s + (w[q] * z) / 2; s += w[q] * z; if (c === ' ' || m < s0 || m >= s0 + len) return; const hw = (w[q] * z) / 2; ink(k, c, Math.min(len - hw * 0.4, Math.max(hw * 0.4, m - s0)), y, d + 0.03, h, w[q] * z, { face: 'gothic', ink: col }, lod, 'roofkit'); }); y -= 0.42; }
     glow(k, [len / 2, (y0 + y1) / 2, d + 0.05], [len / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], [0.36, 0.1, 0.08], 0.35, true); if (lod < 2) for (const q of [len * 0.25, len * 0.75]) { paint([0.08, 0.08, 0.08], 1); k.bar('iron', [q, y1, d], [q, y1 + 0.5, d + 1.3], 0.03); paint([1.35, 1.02, 0.56], 1); k.box('globe', q - 0.16, q + 0.16, y1 + 0.38, y1 + 0.48, d + 1.2, d + 1.42, []); } paint(null, 1); }
   if (main) {
-    marquee(k, { curb: 9.9, s0: 5.2, s1: 14.0, out: 3.8, nose: 8.8, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.red, enamel: BLACK, trim: STEEL }, lod, t);
+    marquee(k, { top: 'run', cool: 'COMFORTABLY COOL', curb: 9.9, s0: 5.2, s1: 14.0, out: 3.8, nose: 8.8, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.red, enamel: BLACK, trim: STEEL }, lod, t);
     blade(k, { s: 16.4, y0: 7.2, y1: 18.2, d0: 0.7, d1: 2.4, text: B.blade, tube: TUBE.red, enamel: BLACK, trim: STEEL, top: 'step' }, lod);
   }
 };
@@ -246,7 +246,7 @@ const harris: Draw = (k, lod, t, len) => {
   paint(null, 0.95); band(M, len, ya, ya + 0.4, 0.3); const f2 = (H - 1.6 - ya - 0.4) / 2; for (let f = 0; f < 2; f++) { const y = ya + 0.4 + f * f2; paint(null, 0.95); storey(M, len, y, y + f2, [sw(y, f2)[0], { c, w: 2.6, n: 2, y0: y + 0.85, y1: y + f2 - 0.4 }, sw(y, f2)[1]], 0.25, { lit: 0.1, blinds: 0.6, sill: M });
     if (lod < 2) { paint(null, 0.95); k.box(M, c - 1.6, c + 1.6, y + 0.12, y + 0.24, 0, 0.42, ['back'], 1, 0.6); k.box(M, c - 1.6, c + 1.6, y + 0.72, y + 0.82, 0.3, 0.42, ['back'], 1, 0.6); for (let q = 0; q < 9; q++) k.box(M, c - 1.52 + q * 0.38 - 0.05, c - 1.52 + q * 0.38 + 0.05, y + 0.24, y + 0.72, 0.32, 0.4, ['top', 'bottom'], 0.9, 0.7); } }
   band(M, len, H - 1.6, H - 0.7, 0.5, { dent: 0.35 }); paint([0.13, 0.2, 0.16], 0.9); k.box('roofkit', -0.02, len + 0.02, H - 0.7, H, -0.3, 0.42, ['back'], 1, 0.6); runs(k, [[side + 0.2, c - 1.8], [c + 1.8, len - side - 0.2]], ya, 4, 0.5, lod);
-  marquee(k, { s0: 0.5, s1: len - 0.5, out: 3.6, nose: 4.2, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.red, enamel: [0.12, 0.02, 0.02], trim: [0.44, 0.44, 0.42] }, lod, t);
+  marquee(k, { top: 'run', cool: 'COOL INSIDE', s0: 0.5, s1: len - 0.5, out: 3.6, nose: 4.2, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.red, enamel: [0.12, 0.02, 0.02], trim: [0.44, 0.44, 0.42] }, lod, t);
   blade(k, { s: 0.75, y0: 7.2, y1: 15.6, d0: 0.5, d1: 1.8, text: B.blade, tube: TUBE.red, enamel: [0.02, 0.02, 0.024], trim: [0.44, 0.44, 0.42] }, lod);
 };
 
@@ -282,7 +282,7 @@ const slot: Draw = (k, lod, t, len) => {
   paint(null, 0.6); k.wall(M, 0, e0, FOOT, G); k.wall(M, e1, len, FOOT, G); k.wall(M, e0, e1, 3.75, G); paint(null, 0.8); k.wall(M, 0, len, G, H - 1.6); k.wall(M, 0.7, len - 0.7, H - 1.6, H - 0.8); k.wall(M, 1.5, len - 1.5, H - 0.8, H); runs(k, [[0.2, len - 0.2]], H - 1.6, 5, 0.8, lod);
   const b0 = 0.75, b1 = len - 0.75, yb = 7.4, yt = 13.4, d = 0.7; paint([0.1, 0.1, 0.1], 0.9); k.box('roofkit', b0 - 0.12, b1 + 0.12, yb - 0.15, yt + 1.2, 0, d, ['back'], 1, 0.7); paint([0.62, 0.59, 0.5], 1); k.wall('globe', b0, b1, yb, yt, d + 0.015); paint([0.05, 0.09, 0.07], 1); k.wall('paint', b0, b1, yt + 0.1, yt + 1.1, d + 0.015); if (lod < 2) { paint([0.75, 0.68, 0.5], 1); say(k, 'roofkit', B.name, c, yt + 0.36, d + 0.03, 0.5, 0.08, Math.min(1, (b1 - b0 - 0.3) / strokeWidth(B.name, 0.5))); } k.poly('paint', [[b0 - 0.12, yt + 1.2, d], [b1 + 0.12, yt + 1.2, d], [c, yt + 2.3, d]], [0, 0, 1]);
   glow(k, [c, (yb + yt) / 2, d + 0.03], [(b1 - b0) / 2, 0, 0], [0, (yt - yb) / 2, 0], [0, 0, 1], [0.62, 0.59, 0.5], 0.4); ringside(k, b0, b1, yb, yt, d + 0.02, lod); if (lod < 2) { bulbs(k, b0, b1, yb - 0.07, d + 0.02, lod ? 0.4 : 0.28, 0.05, lod); }
-  marquee(k, { s0: 0.2, s1: len - 0.2, out: 3.6, nose: len - 0.4, y: 3.65, board: 1.9, lines: B.lines, name: '', tube: TUBE.white, enamel: [0.03, 0.03, 0.035], trim: [0.44, 0.44, 0.42] }, lod, t);
+  marquee(k, { top: 'off', s0: 0.2, s1: len - 0.2, out: 3.6, nose: len - 0.4, y: 3.65, board: 1.9, lines: B.lines, name: '', tube: TUBE.white, enamel: [0.03, 0.03, 0.035], trim: [0.44, 0.44, 0.42] }, lod, t);
   blade(k, { s: len - 0.5, y0: 9.2, y1: 18.2, d0: 0.85, d1: 2.2, text: 'EQUALITY', tube: TUBE.red, enamel: [0.6, 0.41, 0.03], trim: [0.3, 0.05, 0.03] }, lod); // yellow with red letters (1972, 1977)
 };
 
@@ -397,7 +397,7 @@ const loft245: Draw = (k, lod, t, len) => {
 const house249: Draw = (k, lod, t, len) => {
   const M: MatKey = 'brick', H = 16, c = len / 2, e0 = 0.55, e1 = len - 0.55, y1 = 5.4, ym = 10.3; entrance(k, { s0: e0, s1: e1, top: 3.75, pairs: 2, back: 1.9, clad: [0.05, 0.05, 0.055], metal: [0.42, 0.33, 0.12], seeds: [16, 22, 13], titles: BILLS.boudoir.lines, over: BILLS.boudoir.over }, lod, t); paint(null, 0.8); k.wall(M, 0, e0, FOOT, G); k.wall(M, e1, len, FOOT, G); k.wall(M, e0, e1, 3.75, G); k.wall(M, 0, len, G, y1);
   for (const [a, b] of [[y1, ym], [ym + 1.1, H - 0.9]]) { paint(null, 0.95); storey(M, len, a, b, [{ c, w: 3.7, n: 3, y0: a + 0.35, y1: b - 0.35, arch: true }], 0.3, { lit: 0.15, blinds: 0.4, mull: 'iron', sill: 'stone' }); } paint(null, 0.9); k.wall(M, 0, len, ym, ym + 1.1); if (lod < 2) { paint([0.42, 0.34, 0.2], 1); for (let i = 0; i < 4; i++) { const x = c + (i - 1.5) * 1.15; for (const sd of [-1, 1]) k.poly('roofkit', sd > 0 ? [[x, ym + 0.2, 0.02], [x + 0.16, ym + 0.2, 0.02], [x + 0.56, ym + 0.9, 0.02], [x + 0.4, ym + 0.9, 0.02]] : [[x - 0.16, ym + 0.2, 0.02], [x, ym + 0.2, 0.02], [x - 0.4, ym + 0.9, 0.02], [x - 0.56, ym + 0.9, 0.02]], [0, 0, 1]); } }
-  paint([0.06, 0.065, 0.06], 0.95); k.wall('roofkit', 0, len, H - 0.9, H, 0); k.box('roofkit', -0.02, len + 0.02, H - 0.35, H, -0.35, 0.45, ['back'], 1, 0.5); marquee(k, { s0: 0.15, s1: len - 0.15, out: 3.6, nose: 4.0, y: 3.65, board: 1.6, lines: BILLS.boudoir.lines, name: BILLS.boudoir.name, tube: TUBE.white, enamel: [0.02, 0.02, 0.022], trim: [0.44, 0.44, 0.42] }, lod, t);
+  paint([0.06, 0.065, 0.06], 0.95); k.wall('roofkit', 0, len, H - 0.9, H, 0); k.box('roofkit', -0.02, len + 0.02, H - 0.35, H, -0.35, 0.45, ['back'], 1, 0.5); marquee(k, { smooth: true, s0: 0.15, s1: len - 0.15, out: 3.6, nose: 4.0, y: 3.65, board: 1.6, lines: BILLS.boudoir.lines, name: BILLS.boudoir.name, tube: TUBE.white, enamel: [0.02, 0.02, 0.022], trim: [0.44, 0.44, 0.42] }, lod, t);
 };
 /** nos. 251 and 253: the tallest here, seven storeys of brown brick, broad factory windows between piers, pale caps on top */
 const loft251: Draw = (k, lod, t, len) => {

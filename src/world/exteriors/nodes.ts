@@ -483,8 +483,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // bulb, far brighter than anything it lights
     const under: N = step(9000, hi).mul(step(hi, 9400)), pu: N = vec2(uv().x, hi.sub(9000)), ce: N = floor(pu), lo: N = fract(pu).sub(0.5);
     const luck: N = fract(ce.x.mul(ce.x).mul(0.137).add(ce.y.mul(ce.y).mul(0.241)).add(ce.x.mul(ce.y).mul(0.369)).add(ce.x.mul(0.711)).add(ce.y.mul(0.523))), alive: N = step(0.09, luck).mul(luck.mul(0.5).add(0.72));
-    const rr: N = lo.dot(lo).div(0.0225).add(1), ring: N = alive.mul(2.6).div(rr.mul(rr.sqrt())), strip: N = mix(float(1), float(0.3), smoothstep(0.39, 0.42, abs(lo.y))), seam: N = mix(float(0.45), float(1), smoothstep(0.012, 0.03, abs(fract(pu.x.div(3).add(0.5)).sub(0.5))));
-    const dirt: N = sin(pu.x.mul(1.7).add(sin(pu.y.mul(2.3)).mul(1.4))).mul(sin(pu.y.mul(1.3).add(pu.x.mul(0.6)))).mul(0.16).add(0.84), tin: N = strip.mul(seam).mul(dirt);
+    const lm2: N = lo.mul(vec2(0.36, 1)) /* the bulbs stand three times closer in a row than the rows to each other */, rr: N = lm2.dot(lm2).div(0.0225).add(1), ring: N = alive.mul(2.0).div(rr.mul(rr.sqrt())), strip: N = mix(float(1), float(0.3), smoothstep(0.39, 0.42, abs(lo.y))), seam: N = mix(float(0.45), float(1), smoothstep(0.006, 0.014, abs(fract(pu.x.div(7).add(0.5)).sub(0.5))));
+    const dirt: N = sin(pu.x.mul(0.6).add(sin(pu.y.mul(2.3)).mul(1.4))).mul(sin(pu.y.mul(1.3).add(pu.x.mul(0.22)))).mul(0.16).add(0.84), tin: N = strip.mul(seam).mul(dirt);
     g.colorNode = mix(mix(vc.mul(0.6), vec3(0.3, 0.3, 0.29), tube), vc.mul(0.9).mul(tin), under);
     const bare: N = mix(float(1), float(3.4), step(9500, hi).add(step(1500, hi).mul(step(hi, 2000)))), ceil: N = mix(float(1), ring.add(0.3).mul(tin), under);
     g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(bare).mul(ceil).mul(power); // (all but bare bulbs) kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
