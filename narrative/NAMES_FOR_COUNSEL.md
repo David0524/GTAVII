@@ -2,9 +2,9 @@
 
 *Working list from the narrative team, not legal advice. "Why it should be safe" is our reasoning. Our checks were quick web searches; nobody has searched the trademark registers thoroughly.*
 
-**Our rules.** A joke name must be plainly a parody, must not contain a whole real mark, must not be a one-letter swap, and must use its own colors, lettering and slogan. When we found that an original name matched a real business, we changed it. **Read first:** the 21 rows marked ▲, then the real places at the end.
+**Our rules.** A joke name must be plainly a parody, must not contain a whole real mark, must not be a one-letter swap, and must use its own colors, lettering and slogan. When we found that an original name matched a real business, we changed it. **Read first:** the 23 rows marked ▲, then the real places at the end.
 
-## 1. Parodies of real companies (67)
+## 1. Parodies of real companies (69)
 
 Why these should be safe: each jokes on the real name in different words, does not contain it whole, and has its own artwork.
 
@@ -21,6 +21,7 @@ Why these should be safe: each jokes on the real name in different words, does n
 | ▲ Hoarder & Hart Automat | Horn & Hardart | automat chain | Same rhythm, one half nearly the same. |
 | ▲ Howard Yawnson's | Howard Johnson's | family restaurant chain | Same first name and rhythm, same trade. |
 | ▲ Johnny Loiter | Johnnie Walker | Scotch whisky | Near the same first name, same product. |
+| ▲ Life Sentence | Life Savers | roll of mints | Same first word as the real name, same product. |
 | ▲ Marlbrawl | Marlboro | cigarettes | Same first syllable; tobacco. |
 | ▲ Megapolitan Life | Metropolitan Life (MetLife) | insurer / building | Shares 'politan Life'; a live insurer. |
 | ▲ Mercy's | Macy's | department store | Rhymes, on the real store's own corner. Mercy's Corporation held US reg. 3203149 (serial 78795416, retail discount store services), registered 23 Jan 2007, cancelled under Section 8 on 30 Aug 2013. Look again before release. |
@@ -28,6 +29,7 @@ Why these should be safe: each jokes on the real name in different words, does n
 | ▲ New Yawk Life | New York Life | insurer / building | Shares 'Life'; a live insurer. NEW YAWK is registered for bags and clothing (Vox Media); different goods. Look again before release. |
 | ▲ Pep-Up Cola | Pepsi-Cola | soda | Same first syllable, same product. PEP-UP for soft drinks, US reg. 1319720 (1985), cancelled 1991; later PEP UP filings read as abandoned or cancelled. The status of PEP-UP & GO! (serial 77135278) was not established. Look again before release. |
 | ▲ Sanyawn | Sanyo | televisions and hi-fi | Same first four letters, same product. |
+| ▲ Smirkers | Snickers | caramel and peanut bar | Two letters from the real name, same product. |
 | ▲ TV Glued | TV Guide | magazine (weekly TV listings) | Same first word, same product. |
 | ▲ The Manhattan Tomes | The New York Times | newspaper | A live newspaper. |
 | ▲ Trumpet Motorcycles | Triumph | motorcycles | Same product, similar sound. |
@@ -78,12 +80,12 @@ Why these should be safe: each jokes on the real name in different words, does n
 | Whelmed Drugs | Whelan Drug Stores | drugstore chain | |
 | Winceton | Winston | cigarettes | |
 
-## 2. Names made up from nothing (136)
+## 2. Names made up from nothing (138)
 
 None was written to refer to a real business. Why they should be safe: they are invented surnames or plain descriptive words. One can still match a real firm by chance, so each needs a register search. Good Hearth, True Confidences and Tele-Week are the nearest in feel to real magazine titles.
 
 - **Shops, hotels, theaters, firms:** Ardito Novelty Co., Ashgrove Trust Company, Bodega La Esquina, Botánica San Lázaro, Corwin Residential Associates, Dorfman Dye Works, Earl's Shine, Eastbound Cigar & Pipe, Eighth Avenue Loan Office, Feld Frocks, Gate Thirty Shine, Halpern Pleating & Stitching, Hanyang House, Hotel Arden, Hotel Corwin, Kafeneio Kastoria, Kallis Fur Salon, Kaplowitz Hangers, Kettle & Crane Pictures, Krause Hardware, Last Train Liquors, Lisle & Associates, Lucky Quarter Amusements, Ludwick Opticians, Manhattan Evening Dispatch, Marlowe Import House, Moretti & Sons Wholesale Florists, Mr. Lucky's Lunch, Papadakis Pelts, Pinsky Bros. Notions, Platform Flowers, Rivkin Buttons & Trims, Royal Cafeteria, Seoul Star Imports, Seventh Avenue Carriers' Association, Silverglass Luggage, The Comet, The Commuter's Counter, The Concourse Oyster Room, The Cormorant, The Fifth Avenue Luncheonette, The Gilded Lyre, The Iron Gate Chop House, The Orbit Lounge, The Penny Lantern Diner, The Pharaoh, The Shamrock Rail, The Velvet Moon, Trackside News, Varelas & Co., West Midtown Housing Council, Zissis Cold Storage.
-- **Makers and products:** Abramowitz & Son, Akers, All-night drugstore, Arden lobby bar, Big Cyrus Franks, Boone, Corn Crunchies, Delacroix, Dominick's Red Hots, Eighth Avenue Clothing Outlet, Emberly, Ferrante Arms, Fleetshoe, Halvorsen, Hartwell Arms, Herald Square newsstand, Herald Square station newsstand, Herald Square token booth, Hot Nuts Harry, Hotel Pennsylvania cigar counter, Ketchwell, Lyle-Brandt, Mama Lucchese Italian Ices, Ninth Avenue Wines & Liquors, Ostrander Motor Car Co., Penn Station Eighth Avenue newsstand, Penn Station IND token booth, Penn Station concourse coffee shop, Penn Station concourse newsstand, Peppy's Pretzels, Radiolux, Snapwell, Sunrise Coffee & Roll, The Also-Ran, Tomasic Custom Shoes, Valmonde, Velvet Moon concession stand, Wexler Sporting Arms, Whitcomb, Zephyrtone.
+- **Makers and products:** Abramowitz & Son, Akers, All-night drugstore, Arden lobby bar, Big Cyrus Franks, Boone, Corn Crunchies, Delacroix, Dominick's Red Hots, Eighth Avenue Clothing Outlet, Emberly, Ferrante Arms, Fleetshoe, Halvorsen, Hartwell Arms, Herald Square newsstand, Herald Square station newsstand, Herald Square token booth, Hot Nuts Harry, Hotel Pennsylvania cigar counter, Ketchwell, Lockjaw, Lyle-Brandt, Mama Lucchese Italian Ices, Ninth Avenue Wines & Liquors, Ostrander Motor Car Co., Penn Station Eighth Avenue newsstand, Penn Station IND token booth, Penn Station concourse coffee shop, Penn Station concourse newsstand, Peppy's Pretzels, Radiolux, Remorse, Snapwell, Sunrise Coffee & Roll, The Also-Ran, Tomasic Custom Shoes, Valmonde, Velvet Moon concession stand, Wexler Sporting Arms, Whitcomb, Zephyrtone.
 - **Newsstand magazines:** Ballpark, Cab Driver, Casebook Detective, Chess, Cornice, Counter & Stool, Crosswords, Fire & Rescue, Garden Gate, Gloss, Good Hearth, Gotham Nights, Jazz Notes, Manhattan Now, Nest Egg, Paddock, Prize Fight, Rod & Creel, Sails, Screen Whispers, Shop & Bench, Snapshot, Speed & Spark, Stargazer, Stitch, Tele-Week, The Picture Monthly, The Saturday Courier, Truck & Haul, True Confidences, Two Wheels, Wingnut Monthly.
 - **Toys and games:** Brightwell Novelty Co., Cottontail Plush Co., Gemini Model Rockets, Halyard Sporting Goods, Maple Leaf Doll Corp., Merriweather Dolls, Paragon Puzzle Co., Pewter Drum Toys, Pinwheel Games, Ridgeway Hobby Kits, Starling Trains Inc., Whirligig Mfg. Co.
 
