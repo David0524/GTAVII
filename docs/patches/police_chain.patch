@@ -1,0 +1,311 @@
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 3f63adc94..3c80abdc5 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -431,7 +431,7 @@ export class Gameplay {
+   }
+   bindSim(sim: SimBinding) {
+     this.sim = sim;
+-    if (typeof (sim as any).setGoal === 'function') { this.port = simAgentPort(sim as unknown as SimLike); this.simLike = sim as unknown as SimLike; this.bindSimServices(this.simLike); if (this.simLike.spawnPolice) this.mirror = new PoliceMirror(this.simLike, this.policeSys, () => this.player?.id ?? 'player', () => this.suspectMotion()); sim.on('collision', (e) => this.onSimCollision(e)); return; }
++    if (typeof (sim as any).setGoal === 'function') { this.port = simAgentPort(sim as unknown as SimLike); this.simLike = sim as unknown as SimLike; this.bindSimServices(this.simLike); if (this.simLike.spawnPolice) this.mirror = new PoliceMirror(this.simLike, this.policeSys, () => this.player?.id ?? 'player', () => this.suspectMotion()); if (this.mirror) this.mirror.onAdopt = (id) => this.registerCop(id); sim.on('collision', (e) => this.onSimCollision(e)); return; }
+     this.port = {
+       peds: () => (sim.peds as readonly any[]).map(pedSnap),
+       ped: (id) => { const raw = (sim.peds as readonly any[]).find((q) => `${q.id}` === id || `ped:${q.id}` === id); return raw ? pedSnap(raw) : undefined; },
+diff --git a/src/gameplay/integration/simAdapter.ts b/src/gameplay/integration/simAdapter.ts
+index 71123adaf..e9eb807ce 100644
+--- a/src/gameplay/integration/simAdapter.ts
++++ b/src/gameplay/integration/simAdapter.ts
+@@ -2,7 +2,7 @@ import { assignPursuit, type RoleAssignment, type SuspectMotion } from '../polic
+ import type { AgentCommand, AgentPort, PedSnapshot } from '../police/ports';
+ import { TIER_HEAT, type Police, type Unit } from '../police/police';
+ import type { Cars } from '../cars/theft';
+-import { tiredMul } from '../player/stamina';
++import { makeStamina, tiredMul } from '../player/stamina';
+ 
+ /**
+  * Adapter: gameplay ⇄ the sim stream's real API (claude/nice-sagan-2jh4m2, src/sim/index.ts), typed
+@@ -15,7 +15,7 @@ import { tiredMul } from '../player/stamina';
+  *     and reports the plate soon after (gameplay).
+  */
+ export interface SimPedView { id: number; archetype: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number; nerve: number }
+-export interface SimPoliceView { id: number; kind: 'foot' | 'car'; x: number; z: number; yaw: number; speed: number; mode: string; siren: boolean; agentId: number }
++export interface SimPoliceView { id: number; kind: 'foot' | 'car'; x: number; z: number; yaw: number; speed: number; mode: string; siren: boolean; agentId: number; /** at the place it was sent to */ arrived?: boolean; /** called off, going back */ done?: boolean }
+ export type SimPedGoal = { kind: 'goto' | 'follow' | 'escort' | 'flee' | 'flagDownCar' | 'act'; name?: string; duration?: number; until?: number; urgent?: boolean; x?: number; z?: number; speed?: number };
+ export type SimPoliceGoal =
+   | { kind: 'patrol'; around: [number, number]; radius: number; maxSpeed?: number }
+@@ -25,7 +25,9 @@ export type SimPoliceGoal =
+   | { kind: 'boxIn'; target: string; maxSpeed?: number }
+   /** 1974 pursuit: drive into the suspect's rear quarter to spin him (sims that set `supportsRam`; otherwise boxIn) */
+   | { kind: 'ram'; target: string; maxSpeed?: number }
+-  | { kind: 'roadblock'; x: number; z: number; yaw?: number; maxSpeed?: number };
++  | { kind: 'roadblock'; x: number; z: number; yaw?: number; maxSpeed?: number }
++  /** on foot: stand and face this point */
++  | { kind: 'stand'; x: number; z: number; maxSpeed?: number };
+ export interface SimLike {
+   readonly peds: readonly SimPedView[];
+   readonly police?: readonly SimPoliceView[];
+@@ -36,6 +38,10 @@ export interface SimLike {
+   setPoliceGoal?(id: number, goal: SimPoliceGoal): boolean;
+   setSiren?(id: number, on: boolean): void;
+   despawnPolice?(id: number): boolean;
++  /** a radio car that has pulled in lets its officer out on the side of (x,z): his police id, or -1 */
++  officerOut?(id: number, x: number, z: number): number;
++  /** called off: he walks back to his beat or his car, nobody vanishes in sight */
++  policeLeave?(id: number): boolean;
+   takeVehicle?(vehicleId: number): { ownerPedId: number; vclass: string; variant: number; x: number; z: number; yaw: number } | null;
+   /** Street vendors (sim fb337dc): commands to the vendor's people, and notices the sim animates. */
+   vendorCommand?(id: string, c: { type: 'flee' | 'cower'; x?: number; z?: number }): void;
+@@ -129,10 +135,22 @@ export function simAgentPort(sim: SimLike): AgentPort {
+   };
+ }
+ 
++/** states in which the officer of a radio car does his work on foot, once it has pulled in */
++const ON_FOOT = new Set(['enroute', 'suspicious', 'approach', 'encounter', 'pursuit']);
++/** states in which an officer keeps his eyes on the man, whichever way he walks or stands */
++const FACING_CAR = new Set(['suspicious', 'approach', 'encounter', 'pursuit']);
++const FACING = new Set(['suspicious', 'approach', 'encounter', 'arrest']);
++/** the street's own officers become police within this distance of the suspect, and are the street's again beyond the second */
++const ADOPT = 45, ADOPT_OFF = 120;
+ /** 2. Police mirror. Call `update()` every frame after `Gameplay.update`. */
+ export class PoliceMirror {
+   private agentOf = new Map<string, number>();
+   private lastGoal = new Map<string, string>();
++  /** units called off, already on their way out of the scene on their own */
++  private gone = new Set<string>();
++  /** where the suspect is (what an officer facing him turns to) */
++  private at: [number, number] | null = null;
++  private onFoot = false;
+   /** Pursuit roles for this frame (unit id → role), recomputed by `update` when a suspect motion is supplied. */
+   roles = new Map<string, RoleAssignment>();
+   /** the sim drives a `ram` goal (sim 4a6ec45; else rams fall back to boxIn). A sim may opt out with `supportsRam: false`. */
+@@ -141,11 +159,35 @@ export class PoliceMirror {
+   unitOf(agent: number) { for (const [u, a] of this.agentOf) if (a === agent) return u; return null; }
+   constructor(private sim: SimLike, private police: Police, private player: () => string = () => 'player', private suspect?: () => SuspectMotion | null) { police.externalMovement = !!sim.spawnPolice; if ((sim as { supportsRam?: boolean }).supportsRam === false) this.supportsRam = false; }
+ 
++  /** units that are officers of the sim's own street (its beat cops and regulars), taken on as posts */
++  private own = new Set<string>();
++  /** the radio car an officer got out of (unit id -> sim id) */
++  private carOf = new Map<string, number>();
++  /** a street officer has become a unit (the facade gives him health and a body) */
++  onAdopt: (unit: string) => void = () => {};
++  private nextLook = 0;
++  /** Officers the sim has walking its streets see what happens in front of them like any other: they become posts. */
++  private adopt(views: Map<number, SimPoliceView>, s: SuspectMotion) {
++    if (this.police.time < this.nextLook) return; this.nextLook = this.police.time + 0.5;
++    const mine = new Set(this.agentOf.values());
++    if (!s.inVehicle) for (const v of views.values()) { // (a man on foot does not join a car chase)
++      if (v.kind !== 'foot' || v.mode !== 'idle' || v.done || mine.has(v.id) || Math.hypot(v.x - s.x, v.z - s.z) > ADOPT) continue;
++      const u = this.police.addUnit('foot', this.police.precinctAt(v.x, v.z).id, v.x, v.z); u.yaw = v.yaw;
++      this.agentOf.set(u.id, v.id); this.own.add(u.id); this.onAdopt(u.id);
++    }
++    for (const id of [...this.own]) {
++      const u = this.police.units.get(id), a = this.agentOf.get(id), v = a === undefined ? undefined : views.get(a);
++      if (u && v && !(u.state === 'post' && (s.inVehicle || Math.hypot(v.x - s.x, v.z - s.z) > ADOPT_OFF))) continue;
++      this.own.delete(id); if (u?.state === 'post') { this.police.units.delete(id); this.agentOf.delete(id); this.lastGoal.delete(id); }
++    }
++  }
++
+   update() {
+     const sim = this.sim; if (!sim.spawnPolice || !sim.setPoliceGoal || !sim.police) return;
+     const views = new Map(sim.police.map((v) => [v.id, v]));
+     this.roles.clear();
+-    const s = this.suspect?.();
++    const s0 = this.suspect?.() ?? null, s = s0; this.at = s0 ? [s0.x, s0.z] : null; this.onFoot = !!s0 && !s0.inVehicle;
++    if (s0 && sim.policeLeave) this.adopt(views, s0);
+     if (s) {
+       // chasers: units in pursuit, plus cars already rolling to this chase on the radio call (they get corners ahead
+       // instead of driving to where he was a minute ago). Contact survives a corner: CORNER_GRACE seconds unseen.
+@@ -158,7 +200,14 @@ export class PoliceMirror {
+     }
+     for (const u of this.police.units.values()) {
+       if (u.state === 'combat' || u.state === 'down') { this.drop(u.id); continue; }
++      if (u.state === 'leave' && sim.policeLeave) { const a = this.agentOf.get(u.id); if (a !== undefined && !this.gone.has(u.id)) { sim.policeLeave(a); this.gone.add(u.id); } continue; }
+       let id = this.agentOf.get(u.id);
++      if (this.own.has(u.id) && id !== undefined) {
++        const v = views.get(id); if (!v) { this.police.units.delete(u.id); this.agentOf.delete(u.id); continue; }
++        if (u.state === 'post') { // on his beat: the sim walks him, he only watches
++          if (this.lastGoal.delete(u.id)) sim.policeLeave!(id); u.x = v.x; u.z = v.z; u.yaw = v.yaw; u.speed = v.speed; u.post = [v.x, v.z]; continue;
++        }
++      }
+       if (id === undefined) {
+         const car = u.kind.endsWith('car') || u.kind === 'roadblock' || u.kind === 'plainclothes';
+         // a dispatched car comes in from out of sight with the siren on; gameplay already spent the dispatch delay
+@@ -171,15 +220,26 @@ export class PoliceMirror {
+       const v0 = u.inside ? views.get(id) : undefined;
+       const goal: SimPoliceGoal = u.inside ? { kind: 'goto', x: u.kind === 'foot' ? u.inside.door[0] : v0?.x ?? u.x, z: u.kind === 'foot' ? u.inside.door[1] : v0?.z ?? u.z, maxSpeed: u.kind === 'foot' ? 2 : 0.5 } : this.goalFor(u); // (he is in a room: what the sim has of him waits by the door)
+       const key = JSON.stringify(goal);
+-      if (this.lastGoal.get(u.id) !== key) { sim.setPoliceGoal(id, goal); this.lastGoal.set(u.id, key); sim.setSiren?.(id, ['enroute', 'pursuit', 'approach'].includes(u.state) && u.kind !== 'foot'); }
+-      const v = views.get(id);
+-      if (v && (!u.inside || (u.inside.leg === 0 && u.kind === 'foot'))) { u.x = v.x; u.z = v.z; u.yaw = v.yaw; u.speed = v.speed; }
++      // a radio car that has pulled in by a man on foot: the officer gets out, and it is he who looks, walks up and arrests
++      const seen = views.get(id);
++      if (sim.officerOut && s0 && !s0.inVehicle && !u.inside && seen?.kind === 'car' && seen.arrived && (u.kind === 'radio_car' || u.kind === 'sector_car' || u.kind === 'plainclothes') && ON_FOOT.has(u.state)) {
++        const t = u.lastSeen ?? u.target ?? [u.x, u.z], out = sim.officerOut(id, t[0], t[1]);
++        if (out >= 0) { id = out; this.agentOf.set(u.id, out); this.lastGoal.delete(u.id); this.carOf.set(u.id, seen.id); u.fromCar = u.kind; u.kind = 'foot'; u.stamina = makeStamina(90); u.x = seen.x; u.z = seen.z; continue; }
++      }
++      if (this.lastGoal.get(u.id) !== key && sim.setPoliceGoal(id, goal) !== false) { this.lastGoal.set(u.id, key); sim.setSiren?.(id, ['enroute', 'pursuit', 'approach'].includes(u.state) && u.kind !== 'foot'); }
++      // the man has a car now: back into his own (it takes no orders until he is in it)
++      const car = this.carOf.get(u.id);
++      if (car !== undefined && s0?.inVehicle && ['pursuit', 'enroute', 'search'].includes(u.state) && views.has(car)) { sim.policeLeave?.(id); this.agentOf.set(u.id, car); this.carOf.delete(u.id); this.lastGoal.delete(u.id); u.kind = u.fromCar ?? 'radio_car'; u.stamina = makeStamina(1e6); continue; }
++      const v = views.get(id); u.there = !!v?.arrived;
++      if (v && (!u.inside || (u.inside.leg === 0 && u.kind === 'foot'))) { u.x = v.x; u.z = v.z; if (!(u.kind === 'foot' && FACING.has(u.state))) u.yaw = v.yaw; u.speed = v.speed; } // (facing him, his eyes are on him before his shoulders have come round)
+     }
+     for (const [uid] of this.agentOf) if (!this.police.units.has(uid)) this.drop(uid);
+   }
+   private goalFor(u: Unit): SimPoliceGoal {
+     const max = u.kind === 'foot' || u.kind === 'plainclothes' ? (u.pace ?? 4.6) * tiredMul(u.stamina) : undefined;
+     const t = u.target ?? [u.x, u.z];
++    // a radio car after a man on foot: up to where he was seen, and pull in (the officer gets out there)
++    if (this.onFoot && this.sim.officerOut && (u.kind === 'radio_car' || u.kind === 'sector_car' || u.kind === 'plainclothes') && FACING_CAR.has(u.state)) { const q = u.lastSeen ?? t; return { kind: 'goto', x: Math.round(q[0] / 8) * 8, z: Math.round(q[1] / 8) * 8, urgent: true, maxSpeed: max }; }
+     switch (u.state) {
+       // a walking beat: walk to its current point (gameplay advances the point as he arrives); a fixed post: patrol round it
+       case 'post': { const b = u.beat?.[u.beatI ?? 0]; return b ? { kind: 'goto', x: b[0], z: b[1], maxSpeed: 1.4 } : { kind: 'patrol', around: u.post ?? [u.x, u.z], radius: 12, maxSpeed: 1.4 }; }
+@@ -195,11 +255,11 @@ export class PoliceMirror {
+       }
+       case 'approach': return { kind: 'pursue', target: this.player(), maxSpeed: u.kind === 'foot' ? 2.2 : 6 };
+       case 'roadblock': return { kind: 'roadblock', x: u.x, z: u.z, yaw: u.yaw };
+-      case 'suspicious': case 'encounter': case 'arrest': return { kind: 'goto', x: u.x, z: u.z, maxSpeed: 0.5 };
++      case 'suspicious': case 'encounter': case 'arrest': if (u.kind === 'foot' && this.sim.officerOut) { const p = this.at; return { kind: 'stand', x: Math.round((p?.[0] ?? t[0]) * 2) / 2, z: Math.round((p?.[1] ?? t[1]) * 2) / 2 }; } return { kind: 'goto', x: u.x, z: u.z, maxSpeed: 0.5 };
+       default: return { kind: 'goto', x: t[0], z: t[1], urgent: false, maxSpeed: max };
+     }
+   }
+-  private drop(uid: string) { const id = this.agentOf.get(uid); if (id !== undefined) { this.sim.despawnPolice?.(id); this.agentOf.delete(uid); this.lastGoal.delete(uid); } }
++  private drop(uid: string) { const id = this.agentOf.get(uid); if (id !== undefined) { if (!this.gone.delete(uid)) this.sim.despawnPolice?.(id); this.agentOf.delete(uid); this.lastGoal.delete(uid); } }
+ }
+ 
+ /** 3. Steal a sim car: it leaves the sim, gameplay keeps the record; the owner reports it shortly. */
+diff --git a/src/gameplay/police/police.ts b/src/gameplay/police/police.ts
+index 6f7382ecb..8e817e7b8 100644
+--- a/src/gameplay/police/police.ts
++++ b/src/gameplay/police/police.ts
+@@ -44,6 +44,10 @@ export interface Unit {
+   indoorCheck?: number;
+   /** he has gone into a room to look for somebody (state `inside`), or is dealing with him there; `leg` 0 to the door, 1 in, 2 to the middle, 3 looking about, 4 out */
+   inside?: PublicRoom & { leg: number; t: number }; /** when he last looked into one */ lookedIn?: number;
++  /** an officer on foot who came in this kind of car (it waits for him) */
++  fromCar?: UnitKind;
++  /** the external mover says: he is where he was sent, or as near as he can get */
++  there?: boolean;
+   /** where this unit wants to be and how fast (for an external mover) */
+   target?: [number, number] | null; pace?: number;
+   /** a stakeout: stand off this point (a subway exit) and watch it until `until` (police time) */
+@@ -156,6 +160,12 @@ export const SPEC: Record<UnitKind, { delay: number; speed: number; fast: number
+   roadblock: { delay: 45, speed: 14, fast: 16, sight: 55, fov: 160, search: 240 },
+ };
+ const THINK = 0.2;
++/** seconds a report stays as it is while the units it brought are still on their way (they take one to two minutes) */
++const FIRST_LOOK = 240;
++/** ... as long as he is still about where they were sent (who gets away from there cools off as before) */
++const STILL_THERE = 30;
++/** an officer this near knows of a blow whichever way he looks (he hears it) */
++const EARSHOT = 8;
+ 
+ export function tierOf(effHeat: number) { let t = 0; for (const h of TIER_HEAT) if (effHeat >= h) t++; return t; }
+ export function needs(tier: number, officerDown = false): Partial<Record<UnitKind, number>> {
+@@ -253,7 +263,7 @@ export class Police extends Emitter<PoliceEvents> {
+       if (u.state === 'down' || u.state === 'leave') continue;
+       const d = Math.hypot(u.x - at[0], u.z - at[2]);
+       const range = this.sightFor(u, s);
+-      if (d <= range && d < bd && this.canSee(u, s.pos, range)) { bd = d; best = u; }
++      if (d <= range && d < bd && this.canSee(u, s.pos, range, d < EARSHOT)) { bd = d; best = u; }
+     }
+     if (!best) return null;
+     const r = this.file({ witness: best.id, perp: s.id, kinds: [kind], desc: observe(s.appearance, 0.95, this.rng), lastKnown: [s.pos[0], s.pos[2]], crimeAt: [at[0], at[2]], via: 'unit', unit: best.id, time: this.time });
+@@ -359,10 +369,10 @@ export class Police extends Emitter<PoliceEvents> {
+   }
+   /** he sits in the room the case is about, or right beside it, and nobody has been in to look (they get four minutes) */
+   private unlooked(r: Report, s: SuspectCtx) { return !r.looked && !!s.room && s.indoors && !s.hiding && r.units.length > 0 && r.age < 240 && [r.crimeAt, r.lastKnown].some((q) => Math.hypot(q[0] - s.room!.door[0], q[1] - s.room!.door[1]) < 25); }
+-  canSee(u: Unit, p: [number, number, number], range = u.sight) {
++  canSee(u: Unit, p: [number, number, number], range = u.sight, anyWay = false) {
+     const dx = p[0] - u.x, dz = p[2] - u.z, d = Math.hypot(dx, dz);
+     if (d > range) return false;
+-    if (u.fov < Math.PI * 2 - 1e-3 && Math.abs(wrapAngle(Math.atan2(-dx, -dz) - u.yaw)) > u.fov / 2) return false;
++    if (!anyWay && u.fov < Math.PI * 2 - 1e-3 && Math.abs(wrapAngle(Math.atan2(-dx, -dz) - u.yaw)) > u.fov / 2) return false;
+     const eyeY = (u.inside && u.inside.leg > 0 ? u.inside.y : this.world.ground(u.x, u.z)) + (u.kind === 'foot' ? 1.65 : 1.25);
+     const o: [number, number, number] = [u.x, eyeY, u.z];
+     const tx = p[0] - o[0], ty = p[1] - o[1], tz = p[2] - o[2], L = Math.hypot(tx, ty, tz) || 1;
+@@ -417,7 +427,7 @@ export class Police extends Emitter<PoliceEvents> {
+     for (const r of [...this.reports]) {
+       r.age += dt; r.sinceSighting += dt;
+       const s = suspects.find((x) => x.id === r.perp);
+-      const chasing = r.units.some((id) => { const u = this.units.get(id); return u && (u.state === 'pursuit' || u.state === 'combat' || u.state === 'encounter'); });
++      const chasing = r.units.some((id) => { const u = this.units.get(id); return u && (u.state === 'pursuit' || u.state === 'combat' || u.state === 'encounter' || u.state === 'approach' || u.state === 'suspicious' || (u.state === 'enroute' && r.age < FIRST_LOOK && !!s && Math.hypot(s.pos[0] - r.lastKnown[0], s.pos[2] - r.lastKnown[1]) < STILL_THERE)); }); // (nobody calls them off while they are on their way, or walking up to him)
+       // no case goes cold before anybody has looked into the very place it was reported from (45 minutes of radio about the Corwin, and nobody came in: playtest)
+       if (!chasing && !(s && this.unlooked(r, s))) r.heat -= this.coolRate(r, s, r.heat, r.sinceSighting) * dt;
+       for (const p of [...r.pending]) if (this.time >= p.at) { r.pending.splice(r.pending.indexOf(p), 1); const t = tierOf(this.effHeat(r)); if (t > 0 && (needs(t, this.isCitywide(r))[p.kind] ?? 0) > (r.spawned[p.kind] ?? 0)) this.dispatch(r, p.kind); } // re-checked when it comes due: a radio car queued at tier 2 stays in the garage if it's cooled to the beat cop
+@@ -570,7 +580,7 @@ export class Police extends Emitter<PoliceEvents> {
+     let target: [number, number] | null = null, pace = spec.speed;
+     const s = suspects[0];
+     switch (u.state) {
+-      case 'enroute': target = u.searchPts[0] ?? null; pace = spec.fast; if (target && Math.hypot(target[0] - u.x, target[1] - u.z) < 4) { this.setState(u, 'search'); u.searchFor = 0; u.searchPts = []; } break;
++      case 'enroute': target = u.searchPts[0] ?? null; pace = spec.fast; if (target && (Math.hypot(target[0] - u.x, target[1] - u.z) < 4 || (u.there && u.t > 1 && u.kind === 'foot' && Math.hypot(target[0] - u.x, target[1] - u.z) < 25))) { this.setState(u, 'search'); u.searchFor = 0; u.searchPts = []; } break;
+       case 'post': {
+         // a walking beat: out and back along its points at a stroll, a pause at each end
+         if (u.beat && u.beat.length >= 2) {
+diff --git a/tools/gameplay/policeChain.ts b/tools/gameplay/policeChain.ts
+new file mode 100644
+index 000000000..4a270a13d
+--- /dev/null
++++ b/tools/gameplay/policeChain.ts
+@@ -0,0 +1,61 @@
++/**
++ * The whole chain from a reported crime to an arrest, headless: the real sim on the real streets, gameplay's own
++ * police bound to it. He is described on the radio and then stands still where it happened. A unit must be sent,
++ * find a way, arrive, look about for him, know him and take him (playtest B26: "the police never come").
++ *   npx tsx tools/gameplay/policeChain.ts [--seed 1974] [--minutes 6] [--only 0,1] [--verbose]
++ */
++import fs from 'node:fs';
++import path from 'node:path';
++import { Simulation, SIM_DT } from '../../src/sim/index.ts';
++import { setTerrainData } from '../../src/shared/terrain.ts';
++import { Gameplay } from '../../src/gameplay/index.ts';
++const ROOT = path.resolve(import.meta.dirname, '../..'), DATA = path.join(ROOT, 'public/data');
++const args = process.argv.slice(2), arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
++const VERBOSE = args.includes('--verbose'), SEED = +arg('seed', '1974'), MINUTES = +arg('minutes', '6'), ONLY = arg('only', '');
++{ const tb = fs.readFileSync(path.join(DATA, 'terrain.bin')); setTerrainData(tb.buffer.slice(tb.byteOffset, tb.byteOffset + tb.byteLength)); }
++const fetchBinary = async (p: string) => { const b = fs.readFileSync(path.join(DATA, p)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
++const D = path.join(ROOT, 'content/npc_archetypes'), archetypes = fs.readdirSync(D).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')));
++/** where he does it: a square, an avenue, cross streets, far apart, each snapped to the sidewalk there */
++const PLACES: [string, number, number][] = [['Flatiron', -8, -8], ['Herald Square', -400, -905], ['Seventh Avenue at 42nd', -625, -1540], ['W 37th St', -740, -1158], ['W 28th St', -300, -434], ['Lexington at 42nd', 330, -1520]];
++let bad = 0;
++for (let k = 0; k < PLACES.length; k++) {
++  if (ONLY && !ONLY.split(',').includes(String(k))) continue;
++  const [name, px, pz] = PLACES[k];
++  const sim = new Simulation({ seed: SEED + k, archetypes, maxVehicles: 150, maxPeds: 400, fetchBinary } as any); await sim.load(); sim.setClock(14 * 60 + 30);
++  const sp = (sim as any).sidewalkSpot?.(px, pz) ?? { x: px, z: pz }, pos: [number, number, number] = [sp.x, 0, sp.z];
++  const gp = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } });
++  gp.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [pos[0], 1.5, pos[2]], dir: [0, 0, -1] }) }); gp.bindSim(sim as any);
++  const at: Record<string, number> = {}; let t = 0; const mark = (n: string) => { if (at[n] === undefined) at[n] = +t.toFixed(0); if (VERBOSE) console.log('   ', t.toFixed(1), n); };
++  for (const e of ['dispatched', 'spotted', 'stop', 'lost', 'standDown', 'arrested', 'cleared'] as const) gp.policeSys.on(e as any, () => mark(e));
++  const step = () => { sim.setExternalActors([{ id: 'player', x: pos[0], z: pos[2], vx: 0, vz: 0, radius: 0.3, kind: 'person' } as any]); sim.update(SIM_DT, { x: pos[0], z: pos[2] }); gp.update(SIM_DT); };
++  for (let i = 0; i < 10 / SIM_DT; i++) step();
++  const s = (gp as any).suspect(); const { observe } = await import('../../src/gameplay/police/description.ts');
++  gp.policeSys.file({ witness: 'x', perp: s.id, kinds: ['assault_weapon'], desc: observe(s.appearance, 0.8, (gp as any).rng), lastKnown: [pos[0], pos[2]], crimeAt: [pos[0], pos[2]], via: 'phone', time: 0 } as any);
++  let near = Infinity, sent = 0; const was = new Map<string, string>();
++  for (let i = 0; i < MINUTES * 60 / SIM_DT && at.arrested === undefined; i++) {
++    t = i * SIM_DT; step();
++    for (const u of gp.policeSys.units.values()) { near = Math.min(near, Math.hypot(u.x - pos[0], u.z - pos[2])); if (was.get(u.id) !== u.state) { was.set(u.id, u.state); if (VERBOSE) console.log(`    ${t.toFixed(1)} ${u.id} ${u.kind} ${u.state}`); } }
++    if (VERBOSE && i % 600 === 0) console.log(`  t ${t.toFixed(0)} heat ${gp.policeSys.reports[0]?.heat.toFixed(2)} ` + [...gp.policeSys.units.values()].map((u) => { const c = gp.mirror && (gp.mirror as any).agentOf.get(u.id); return `${u.kind}:${u.state} ${Math.hypot(u.x - pos[0], u.z - pos[2]).toFixed(0)} m v${u.speed.toFixed(1)} agent ${c}`; }).join(' | '));
++    sent = Math.max(sent, gp.policeSys.units.size);
++  }
++  const ok = at.arrested !== undefined; if (!ok) bad++;
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(24)} at ${pos[0].toFixed(0)},${pos[2].toFixed(0)} nearest ${near.toFixed(1)} m ${JSON.stringify(at)}`);
++}
++// ---- a blow within a few steps of an officer of the sim's own street, whichever way he looks: he turns round and comes
++{
++  const sim = new Simulation({ seed: SEED, archetypes, maxVehicles: 150, maxPeds: 400, fetchBinary } as any); await sim.load(); sim.setClock(14 * 60 + 30);
++  const pos: [number, number, number] = [-8, 0, -8], gp = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } });
++  gp.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [pos[0], 1.5, pos[2]], dir: [0, 0, -1] }) }); gp.bindSim(sim as any);
++  const step = () => { sim.setExternalActors([{ id: 'player', x: pos[0], z: pos[2], vx: 0, vz: 0, radius: 0.3, kind: 'person' } as any]); sim.update(SIM_DT, { x: pos[0], z: pos[2] }); gp.update(SIM_DT); };
++  for (let i = 0; i < 20 / SIM_DT; i++) step();
++  const cop = sim.police.filter((v) => v.kind === 'foot').sort((a, b) => Math.hypot(a.x - pos[0], a.z - pos[2]) - Math.hypot(b.x - pos[0], b.z - pos[2]))[0]; let took = -1;
++  if (cop) {
++    pos[0] = cop.x + Math.sin(cop.yaw) * 2; pos[2] = cop.z + Math.cos(cop.yaw) * 2; // (two steps behind his back)
++    gp.policeSys.on('arrested' as any, () => { if (took < 0) took = t; }); let t = 0; for (let i = 0; i < 1 / SIM_DT; i++) step();
++    gp.crime('assault', { victim: 'ped:1', noise: 8 });
++    for (let i = 0; i < 90 / SIM_DT && took < 0; i++) { t = i * SIM_DT; step(); }
++  }
++  const ok = took >= 0; if (!ok) bad++;
++  console.log(`${ok ? 'ok  ' : 'FAIL'} a blow behind an officer's back: ${cop ? (ok ? `taken after ${took.toFixed(0)} s` : 'he walked on') : 'no officer in the street'}`);
++}
++console.log(bad ? `FAIL: nobody taken in ${bad} places` : 'PASS'); process.exit(bad ? 1 : 0);

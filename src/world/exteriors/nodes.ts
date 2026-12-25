@@ -19,6 +19,7 @@ import { shopRoomNode } from '../../interiors/windowRooms';
 import type { ExtMat } from './materials';
 import { additiveLight } from '../../render/additive';
 import { wetU } from '../../render/wetness';
+import { IN_LIGHT, lampFace, standLight } from '../streets/standLight';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
@@ -471,6 +472,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const alb: N = mix(vc.mul(crk.mul(0.35).add(0.8)), vec3(0.16, 0.15, 0.13), dust);
     bm.colorNode = alb; bm.roughnessNode = mix(float(0.18), float(0.5), crk).add(dust); bm.metalnessNode = float(0);
     bm.emissiveNode = alb.mul(ctx.lampE);
+    // the skin crumples between what pushes from inside: ridges at a hand's width and a finger's
+    const s1: N = sin(p.yzx.mul(2.1).add(sin(p.zxy.mul(1.7)).mul(2.4))), s2: N = sin(p.zxy.mul(5.3).add(sin(p.yzx.mul(3.9)).mul(2.1)));
+    bm.normalNode = normalize(T.normalView.add(T.cameraViewMatrix.transformDirection(s1.mul(0.3).add(s2.mul(0.2)).add(vec3(0.0001, 0, 0))).mul(s1.length().mul(0.3).add(s2.length().mul(0.12)))));
     return bm;
   }
   if (def.kind === 'pavespill') {
@@ -568,9 +572,14 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   if (def.png && maps && !maps.normal) {
     // a plain printed atlas (papers, magazines): uv chosen per face by the builder, vertex colour = grime
     const pm2 = new THREE.MeshStandardNodeMaterial({ side });
-    const t: N = texture(maps.albedo, uv()).rgb;
-    pm2.colorNode = t.mul(vc); pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
-    pm2.emissiveNode = t.mul(vc).mul(ctx.lampE);
+    const inLight: N = def.standLamp ? step(IN_LIGHT / 2, uv().x) : float(0), at: N = def.standLamp ? vec2(uv().x.sub(inLight.mul(IN_LIGHT)), uv().y) : uv(), t: N = texture(maps.albedo, at).rgb;
+    // what hangs on a stand has red 1 and says in green how far the sun has bleached it: reds and yellows go first, blue holds out
+    const hung: N = def.standLamp ? step(0.95, vc.r) : float(0), gone: N = hung.mul(float(1).sub(vc.g)), ink: N = mix(t, vec3(dot(t, vec3(0.3, 0.55, 0.15))).mul(vec3(0.62, 0.72, 0.8)).add(vec3(0.17, 0.2, 0.22)), gone);
+    const seen: N = ink.mul(mix(vc, vec3(1), hung)); pm2.colorNode = seen; pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
+    if (def.standLamp) { // the lamp's own face is a cell of the atlas; pages at full white, or marked by their uv, are in its light
+      const on: N = max(hung, inLight), min: N = ctx.minutes ?? uniform(720), face: N = step(0.94, at.x).mul(step(0.5, at.y)).mul(step(at.y, 0.5625));
+      pm2.emissiveNode = seen.mul(ctx.lampE.add(standLight(min, ctx.lightsOn).mul(on).mul(float(1).sub(face)))).add(lampFace(min, ctx.lightsOn).mul(face).mul(hung));
+    } else pm2.emissiveNode = t.mul(vc).mul(ctx.lampE);
     return pm2;
   }
 
@@ -716,5 +725,6 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   const alb: N = K3(def.color ?? [0.5, 0.5, 0.5]);
   m.colorNode = alb.mul(vc); m.roughnessNode = K(def.roughness ?? 0.6); m.metalnessNode = K(def.metalness ?? 0);
   m.emissiveNode = alb.mul(ctx.lampE);
+  if (def.standLamp) m.emissiveNode = (m.emissiveNode as N).add(alb.mul(vc).mul(standLight(ctx.minutes ?? uniform(720), ctx.lightsOn)).mul(step(IN_LIGHT / 2, uv().x)));
   return m;
 }
