@@ -110,8 +110,15 @@ Not taken over yet: St. Francis church, its monastery and school, the police sta
 **Windows** (`windowLife.ts`, kit): each house keeps its window habits; frames, shades, drapes, plants and machines differ by floor and tenant. Gold lettering on loft windows has 32 firms instead of 8
 (`upperletters.py`, same texture size); the trades beside the new names are mine, for narrative to change.
 
+**Boards** (`shots/exteriors/tenderloin/`), WebGL2, High, noon; the first four pictures and St. Francis on the 9.4.7 trial tree, the other two on this branch:
+- `board6_w30_lot.jpg`: station house, the High Line's end over Tenth, the lot twice.
+- `board7_odd_houses.jpg`: St. Francis (the first of its two pictures shows colors since corrected), 1158-1160 Broadway from the street and from W 27th.
+
+**After photographs, later the same day.** Corwin compared twice, second picture fits. Breslin (LP-2097), Grand (LP-1041) and Martingale (LP-1983) rebuilt in part after one comparison each; Gilsey (LP-1039) only darkened.
+1158-1160 Broadway has its brick and enamel front of 1959 (`strips1158.ts`; material sure, spacing guessed). Ten houses between Broadway and Fifth on W 27th to W 29th, drawn by nobody until now, stand.
+
 **Still wrong**
 1. The lot has no cars, and the wall behind it is black where the old house's baked shadow still lies; it goes when light is baked on the new map.
 2. 300 Seventh (3868) and 282 Seventh (896) are not started. 3452 stands 46.7 m high where research has a light three-story corner house; 554 is one front where two houses stood.
-3. Of the five portraits only the Corwin has been put beside a photograph.
+3. The Breslin, Grand, Martingale and Gilsey have not been looked at again since their changes.
 4. The lot's booth, the school's steps and other parts drawn by their own builders have no collision.
