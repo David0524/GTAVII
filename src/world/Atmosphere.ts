@@ -142,7 +142,7 @@ export class Atmosphere {
     sh.mapSize.set(mapSize, mapSize);
     const cam = sh.camera as THREE.OrthographicCamera;
     cam.left = -80; cam.right = 80; cam.top = 80; cam.bottom = -80; cam.near = 10; cam.far = 1200;
-    sh.bias = -0.0004; sh.normalBias = 0.6;
+    const texel = 160 / mapSize; sh.normalBias = 2 * texel; sh.bias = -texel / (cam.far - cam.near); // in the map's own texels, as CachedCSM does for its cascades
     sunShadowLayers(cam.layers, true); // the single map sees shadow-only casters too
     if (cascades > 1) {
       const csm = new CachedCSM(this.sun, { cascades, maxFar, mode: 'practical', lightMargin: 250 });
