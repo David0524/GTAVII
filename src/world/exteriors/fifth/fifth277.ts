@@ -33,7 +33,7 @@ const gpuHash = (n: number) => { const st = (Math.imul(n >>> 0, 747796405) + 289
 const mirrors = (v: number) => gpuHash((Math.floor(v * 997) * 2 + 1) * 3 + 21) < 0.2;
 /** A pane's number, picked for a business house: the glass shader reads from it what hangs behind (nodes.ts). Offices and lofts have plain shades and
  *  blinds in white, cream or gray, pale nets, or nothing; no colored drapes. `shaded`: one that does show its shade */
-const office = (shaded: boolean, sky = false) => { let v = 0.31; for (let i = 0; i < 240; i++) { v = Math.floor(rnd() * 997) / 997 + 0.0005; if (v < 0.99 && mirrors(v) !== sky && i < 200) continue; const clad = fr1(v * 131.7) >= 0.565, ck = fr1(v * 7.3) * 0.75 + 0.25, bk = fr1(v * 3.1), pale = bk < 0.39 || (bk > 0.66 && bk < 0.84); if (fr1(v * 83.1) < 0.06 || ck > 0.98) continue; if (shaded ? clad && pale && ck < 0.44 : !clad || (ck > 0.79 && ck < 0.89) || (pale && ck < 0.44)) break; } return v; };
+export const office = (shaded: boolean, sky = false) => { let v = 0.31; for (let i = 0; i < 240; i++) { v = Math.floor(rnd() * 997) / 997 + 0.0005; if (v < 0.99 && mirrors(v) !== sky && i < 200) continue; const clad = fr1(v * 131.7) >= 0.565, ck = fr1(v * 7.3) * 0.75 + 0.25, bk = fr1(v * 3.1), pale = bk < 0.39 || (bk > 0.66 && bk < 0.84); if (fr1(v * 83.1) < 0.06 || ck > 0.98) continue; if (shaded ? clad && pale && ck < 0.44 : !clad || (ck > 0.79 && ck < 0.89) || (pale && ck < 0.44)) break; } return v; };
 /** a window's glass: one single sheet, or with `sash` a double-hung pair (the shader draws its bars from the height it is given); drop: the share of it a shade covers */
 export const pane = (a: number, b: number, y0: number, y1: number, d: number, lit = 0.16, sash = false, drop?: number) => { const m = (a + b) / 2, h = y1 - y0, on = rnd() < lit, dr = drop ?? (rnd() < 0.42 ? 0.18 + rnd() * 0.5 : 0); K.rgb = T.glassRGB(on, office(dr > 0, !sash && dr < 0.3 && rnd() < 0.55), (b - a) / 2, dr ? h * (1 - dr) : 99, sash ? h : 0); K.uvMap = (s, y) => [s - m, y - y0]; K.wall('glass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null; };
 export const goods = (a: number, b: number, y0: number, y1: number, d: number, kind: number, seed: number, c = (a + b) / 2, hw = (b - a) / 2) => { K.rgb = T.shopRGB(true, seed, hw, kind, y1 - 0.5); K.uvMap = (s, y) => [s - c, y - 0.5]; K.wall('shopglass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null; };
@@ -76,10 +76,10 @@ export function awning(a: number, b: number, y: number, out: number, c: V3, edge
 // ---------------------------------------------------------------- rubbed limestone, drawn block by block
 /** Smooth stone close by: the limestone set has the relief of a rough wall, which at arm's length reads as plaster. So near by the blocks are plain color at the
  *  set's own average, each its own tone, with joints and soot of their own; far off the set itself. */
-const SM = (): MatKey => (L === 2 ? LIME : 'roofkit'), smooth = (c: V3): V3 => (L === 2 ? c : [c[0] * 0.541, c[1] * 0.503, c[2] * 0.422]);
-const stone = (c: V3, g = 1) => paint(smooth(c), g);
+export const SM = (): MatKey => (L === 2 ? LIME : 'roofkit'), smooth = (c: V3): V3 => (L === 2 ? c : [c[0] * 0.541, c[1] * 0.503, c[2] * 0.422]);
+export const stone = (c: V3, g = 1) => paint(smooth(c), g);
 /** joints between blocks half a meter high over a..b, y0..y1, `g` how dark; `free` false where there is no wall */
-function joints(a: number, b: number, y0: number, y1: number, tint: V3, d = 0, free: (s: number, y: number) => boolean = () => true) {
+export function joints(a: number, b: number, y0: number, y1: number, tint: V3, d = 0, free: (s: number, y: number) => boolean = () => true) {
   if (L === 2) return; const H = 0.5, W = 1.1, w = L ? 0.007 : 0.0045, c = smooth(tint); paint(c, 0.6);
   for (let r = Math.ceil(y0 / H - 1e-6); r * H < y1; r++) { const y = r * H, n = Math.max(1, Math.round((b - a) / 0.1)); if (y > y0 + 0.02) { let from = -1; for (let i = 0; i <= n; i++) { const x = a + ((b - a) * i) / n, ok = i < n && free(x + (b - a) / n / 2, y); if (ok && from < 0) from = x; if (!ok && from >= 0) { K.wall(SM(), from, x, y - w, y + w, d + 0.002); from = -1; } } } }
   for (let r = Math.floor(y0 / H); r * H < y1 - 1e-3; r++) { const u = Math.max(y0, r * H), v = Math.min(y1, (r + 1) * H), off = r % 2 ? 0 : W / 2; for (let k = Math.ceil((a - off + 0.05) / W); k * W + off < b - 0.05; k++) { const x = k * W + off; if (free(x, u + 0.05) && free(x, v - 0.05)) K.wall(SM(), x - w, x + w, u, v, d + 0.002); } }
