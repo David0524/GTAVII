@@ -175,7 +175,7 @@
       "type": "goto",
       "text": "Down to the dock. Someone's at the door",
       "to": "loc.varelas_loft",
-      "radius": 15
+      "radius": 4
     },
     {
       "id": "o10b",

@@ -69,17 +69,17 @@ test('a truck rolls up before the lens while he speaks: he is shown from elsewhe
   truck = { x: (first.eye.x + s.x) / 2, z: (first.eye.z + s.z) / 2 }; let next = first; for (let i = 0; i < 12; i++) next = go()!; assert.notEqual(next, first); const dx = s.x - next.eye.x, dz = s.z - next.eye.z, L = Math.hypot(dx, dz); assert.equal(ray(next.eye.x, 0, next.eye.z, dx / L, 0, dz / L, L - 0.35), null);
 });
 
+test('he turns round to who called him from afar: the lens goes round to his face once he stands (M9, Teddy in the ambush)', async () => {
+  const { ahead, createTalkCuts } = await import('../src/engine/talkShot'); const c = createTalkCuts(), far = { x: 0, y: 0, z: -14, head: 1.6 }; let yaw = 0, cuts = 0, last: unknown = null; const he = { x: 0, y: 0, z: 0, head: 1.6 };
+  for (let t = 0; t < 5; t += 0.1) { if (t > 0.3) yaw = Math.min(Math.PI, yaw + 0.25); const shot = c.update(0.1, 9, 'teddy', '@ahead', (w) => (w === '@ahead' ? ahead({ ...he, yaw }, far) : he), () => null, () => []); if (shot !== last) { cuts++; last = shot; } }
+  assert.equal(cuts, 2); assert.ok(c.shot!.eye.z < -0.5, 'where he looks now');
+});
+
 test('she stands right at the chair of the one who speaks: in the picture with her head, or not in it (M23, Tina)', () => {
   const sit: Talker = { x: 0, y: 0, z: 0, head: 1.1, yaw: 0 };
   for (const d of [0.5, 0.7, 1, 1.5]) for (const side of [1, -1] as const) { const l: Talker = { x: 0, y: 0, z: d, head: 1.65 }, q = talkShot(open, sit, l, side)!; assert.ok(q, `${d}`);
     const W = Math.hypot(l.x - q.eye.x, l.z - q.eye.z), S = Math.hypot(q.at.x - q.eye.x, q.at.z - q.eye.z), up = Math.atan2(1.75 - q.eye.y, W) - Math.atan2(q.at.y - q.eye.y, S), off = Math.abs(Math.atan2(Math.sin(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z)), Math.cos(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z))));
     assert.ok(up < q.fov * Math.PI / 360 + 0.03 || off > 0.6, `${d} m, side ${side}: her head is ${(up * 57.3).toFixed(0)} deg over the middle, ${(off * 57.3).toFixed(0)} aside`); }
-});
-
-test('he turns round to who called him from afar: the lens goes round to his face once he stands (M9, Teddy in the ambush)', async () => {
-  const { ahead, createTalkCuts } = await import('../src/engine/talkShot'); const c = createTalkCuts(), far = { x: 0, y: 0, z: -14, head: 1.6 }; let yaw = 0, cuts = 0, last: unknown = null; const he = { x: 0, y: 0, z: 0, head: 1.6 };
-  for (let t = 0; t < 5; t += 0.1) { if (t > 0.3) yaw = Math.min(Math.PI, yaw + 0.25); const shot = c.update(0.1, 9, 'teddy', '@ahead', (w) => (w === '@ahead' ? ahead({ ...he, yaw }, far) : he), () => null, () => []); if (shot !== last) { cuts++; last = shot; } }
-  assert.equal(cuts, 2); assert.ok(c.shot!.eye.z < -0.5, 'where he looks now');
 });
 
 test('a lamp post beside the lens does not take a third of the picture when there is another place (M26, Mrs. Pruitt)', () => {
@@ -95,4 +95,10 @@ test('she talks to herself at a locker: her face from beside it, not her back (M
   const ray: Ray = (_x, y, z, _dx, dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) if (z + dz * t > 0.45 && y + dy * t < 2) return t; return null; };
   const she = { x: 0, y: 0, z: 0, head: 1.6, yaw: 0 }, shot = talkShot(ray, she, before(she)!, 1)!; assert.ok(shot, 'no picture of her');
   assert.ok(Math.abs(Math.atan2(shot.eye.x, shot.eye.z)) < 1.96 && Math.hypot(shot.eye.x, shot.eye.z) < 2.6); assert.equal(before({ x: 0, y: 0, z: 0, head: 1.6 }), null);
+});
+
+test('bars right before him: from the side rather than from behind (M26, Teddy at the night desk)', () => {
+  // a cage from z 0.45 on, wide and high; the clerk behind it
+  const ray: Ray = (_x, _y, z, _dx, _dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) if (z + dz * t > 0.45 && z + dz * t < 0.55) return t; return null; };
+  const shot = talkShot(ray, { x: 0, y: 0, z: 0, head: 1.6 }, { x: 0, y: 0, z: 1.6, head: 1.6 }, 1)!; assert.ok(shot, 'no picture of him'); assert.ok(shot.eye.z < 0.45 && Math.abs(shot.eye.x) > 1.2);
 });

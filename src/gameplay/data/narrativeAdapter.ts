@@ -33,7 +33,9 @@ const ARCHETYPE: Record<string, { from: string; dmg?: number; mag?: number; bulk
 };
 const CALIBRE: [RegExp, string][] = [[/_25_|\.25/, 'item.ammo_25'], [/_22_|\.22/, 'item.ammo_22'], [/_38_|\.38|revolver_service/, 'item.ammo_38'], [/_45_|\.45/, 'item.ammo_45'], [/_9_|9mm/, 'item.ammo_9'], [/_12_|12-gauge|shotgun/, 'item.ammo_12ga'], [/_30_|\.30|rifle/, 'item.ammo_30']];
 const ROUNDS: Record<string, number> = { 'item.ammo_12ga': 25, 'item.ammo_30': 20 };
-const SHOP_KIND: Record<string, ShopDef['kind']> = { diner: 'diner', clothing: 'clothing', pawn: 'pawn', hardware: 'hardware', newsstand: 'newsstand', drugstore: 'pharmacy', liquor: 'liquor', guns: 'sporting', fence: 'fence' };
+const SHOP_KIND: Record<string, ShopDef['kind']> = { diner: 'diner', clothing: 'clothing', pawn: 'pawn', hardware: 'hardware', newsstand: 'newsstand', drugstore: 'pharmacy', liquor: 'liquor', guns: 'sporting', fence: 'fence', food_counter: 'diner', concession: 'diner', bar: 'diner' };
+/** what these sell is eaten or drunk, whatever it is called */
+const FOOD_SHOP = /^(food_counter|diner|concession)$/;
 const SHOP_ECON: Record<ShopDef['kind'], { markup: number; buyback: number; buys?: ItemKind[] }> = {
   diner: { markup: 1, buyback: 0 }, clothing: { markup: 1, buyback: 0 }, pawn: { markup: 1.1, buyback: 0.4, buys: ['weapon', 'armor', 'misc'] },
   fence: { markup: 1.35, buyback: 0.3, buys: ['weapon', 'ammo', 'armor', 'misc'] }, hardware: { markup: 1, buyback: 0 }, newsstand: { markup: 1, buyback: 0 },
@@ -104,14 +106,18 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
     if (kind === 'clothing') { clothing.push({ shop: s.id, sells: (s.sells ?? []).filter((x: unknown): x is string => typeof x === 'string') }); shops.push({ id: s.id, name: s.name ?? s.id.replace('shop.', '').replace(/_/g, ' '), kind, at: s.biz, markup: 1, buyback: 0, stock: [] }); continue; }
     const econ = SHOP_ECON[kind];
     const stock: ShopDef['stock'] = [];
-    for (const x of s.sells ?? []) {
-      if (typeof x !== 'string') continue;
-      if (x.startsWith('item.')) { if (items.some((i) => i.id === x)) stock.push({ item: x, qty: kind === 'diner' ? -1 : 6 }); else warn(`shop ${s.id}: unknown item ${x}`); continue; }
+    // a shop that stands for hundreds never runs out; what only some neighborhoods sell is stocked with their names (main.ts shows it there)
+    const many = !!s.everywhere, areas = new Map<string, string[]>();
+    for (const l of s.local ?? []) for (const x of l.adds ?? []) if (!(s.sells ?? []).includes(x)) areas.set(x, [...(areas.get(x) ?? []), l.area]);
+    for (const x of [...(s.sells ?? []), ...areas.keys()]) {
+      if (typeof x !== 'string') continue; const local = areas.has(x) ? { local: areas.get(x)! } : {};
+      if (x.startsWith('item.')) { if (items.some((i) => i.id === x)) stock.push({ item: x, qty: many || kind === 'diner' ? -1 : 6, ...local }); else warn(`shop ${s.id}: unknown item ${x}`); continue; }
       const m = x.match(/^(.*?)\s+\$?([\d.]+)(¢)?$/);
       if (!m) continue; // "watches", "radios": things the shop buys, not sells
-      const id = slug(m[1]);
-      add({ id, name: m[1][0].toUpperCase() + m[1].slice(1), kind: 'misc', price: m[3] ? Math.round(+m[2]) : cents(+m[2]), stack: 5, sellable: kind === 'pawn' });
-      stock.push({ item: id, qty: 8 });
+      const id = slug(m[1]), price = m[3] ? Math.round(+m[2]) : cents(+m[2]);
+      add({ id, name: m[1][0].toUpperCase() + m[1].slice(1), kind: 'misc', price, stack: 5, sellable: kind === 'pawn' });
+      const it = items.find((i) => i.id === id)!; if (FOOD_SHOP.test(s.type)) it.food = true;
+      stock.push({ item: id, qty: many ? -1 : 8, ...(it.price !== price ? { price: Math.round(price * econ.markup) } : {}) /* (a candy bar is a dime dearer at the movies) */, ...local });
     }
     // a licensed gun dealer sells firearms and ammunition only to a permit holder (New York's permit law); the fence doesn't ask
     shops.push({ id: s.id, name: s.name ?? s.id.replace('shop.', '').replace(/_/g, ' '), kind, at: s.biz, markup: econ.markup, buyback: econ.buyback, buysKinds: econ.buys, stock, ...(s.type === 'guns' ? { permit: PERMIT_FLAG } : {}) });

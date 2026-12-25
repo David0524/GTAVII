@@ -46,20 +46,21 @@ export function buildCorwinShaft(s: ShaftCtx) {
   k.box(bx1, yb, zl + 0.41, sx0, yb + 2.04, zl + 0.45, M.steel, { occlude: false }); k.box(bx1, yb, zl + 1.25, sx0, yb + 2.04, zl + 1.29, M.steel, { occlude: false }); k.box(bx1, yb + 2.0, zl + 0.41, sx0, yb + 2.04, zl + 1.29, M.steel, { occlude: false });   // the pit door's frame
   k.ceiling(stairX0 - 0.35, zl + 0.1, stairX1, zl + 4.3, 2.4, tint(M.ceilingPlaster, '#6a6458'));
   // (its first figure is the flight's right-hand edge: with the middle there it lay half beside its door, the rail across the doorway and a drop next to it)
-  k.stair(stairX1, zl + 0.15, 0, 1, stairX1 - stairX0, 0, yb, tint(M.concrete, '#6a665e'), { run: 0.25, rail: 'right', railMat: M.steel });
+  k.stair(stairX1, zl + 0.15, 0, 1, stairX1 - stairX0, 0, yb, tint(M.concrete, '#6a665e'), { run: 0.22, rail: 'right', railMat: M.steel });
   k.at(yb, () => {
     // Gus's switch room: a wall of old knife switches and fuse boxes, a cot, a hot plate, a calendar
     for (let q = 0; q < 6; q++) { const z = zl + 1.6 + q * 0.5; bb(k, { x: x0 + 0.12, z, yaw: -Math.PI / 2 }, -0.2, 1.1, -0.06, 0.2, 1.6, 0.06, tint(M.paintGrey, '#5a5a50', { wear: 0.7 }), 0.01); k.tube([x0 + 0.2, 1.35, z - 0.1], [x0 + 0.2, 1.5, z + 0.05], 0.012, M.black, 4); }
     k.tube([x0 + 0.1, 1.7, zl + 1.4], [x0 + 0.1, 1.7, zl + 4.6], 0.03, GREASE, 6);
-    bb(k, { x: bx1 - 0.6, z: bz1 - 1.2, yaw: 0 }, -0.4, 0, -0.95, 0.4, 0.4, 0.95, tint(M.fabricOlive, '#4a4a32'), 0.03, { collide: 'cover' });
-    bb(k, { x: x0 + 0.6, z: bz1 - 0.4, yaw: 0 }, -0.3, 0, -0.25, 0.3, 0.8, 0.25, tint(M.woodDark, '#3a2e22'), 0.01, { collide: 'cover' });
-    k.cyl(x0 + 0.5, 0.8, bz1 - 0.4, 0.1, 0.06, M.steel, 10);
+    // the cot across the back wall: lengthwise it shut the way from the foot of the stair to the pit door
+    bb(k, { x: bx1 - 0.99, z: bz1 - 0.42, yaw: 0 }, -0.95, 0, -0.4, 0.95, 0.4, 0.4, tint(M.fabricOlive, '#4a4a32'), 0.03, { collide: 'cover' });
+    bb(k, { x: x0 + 0.31, z: bz1 - 0.4, yaw: 0 }, -0.29, 0, -0.25, 0.3, 0.8, 0.25, tint(M.woodDark, '#3a2e22'), 0.01, { collide: 'cover' });
+    k.cyl(x0 + 0.3, 0.8, bz1 - 0.4, 0.1, 0.06, M.steel, 10);
     k.artSlot('calendar', bx1 - 0.02, 1.6, zl + 3.5, 0.26, 0.39, -1, 0, undefined, undefined, 'int.corwin_gus_calendar');   // July 1974, 1-28 crossed off, 29 ringed
     D.litter(k, x0 + 0.3, zl + 0.5, bx1 - 0.3, bz1 - 0.3, 0, 20);
   });
   P.bareBulb(k, (x0 + bx1) / 2 + 0.3, zl + 2.8, -0.05, 0.9);
-  k.slot('gus', bx1 - 0.6, yb + 0.4, bz1 - 1.6, Math.PI);
-  k.marker('wait', bx1 - 0.6, yb + 0.4, bz1 - 1.2, "Gus's cot (M19: find Gus)");
+  k.slot('gus', bx1 - 0.7, yb + 0.4, bz1 - 0.58, Math.PI);
+  k.marker('wait', bx1 - 0.7, yb + 0.4, bz1 - 0.5, "Gus's cot (M19: find Gus)");
   boilerRoom(s, base, yb, bdx0, bdx1);
   // ------------------------------------------------ the shaft
   const shaft = k.cell('interior.corwin_elevator_shaft', [sx0, yb, sz0, sx1, s.roofY, sz1], -1);
