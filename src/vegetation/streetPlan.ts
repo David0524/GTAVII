@@ -16,7 +16,8 @@ const rnd = (a: number, b: number, k: number) => { let h = Math.imul(Math.round(
 
 export function streetPlan(trees: number[][]): Pit[] {
   const old = typeof location !== 'undefined' && location.search.includes('vegstreetold');
-  return trees.filter((t) => isStreetTree(t[2])).map(([x, z, h, r, kind, flag]) => {
+  return trees.filter((t) => isStreetTree(t[2])).map(([x, z, h, r, kind, flag, keep]) => {
+    if (keep) return { x, z, guard: false, state: 'tired' as const, h, r, kind }; // placed by hand (squares.ts)
     let u = rnd(x, z, 1), state: StreetState = 'tired'; for (const [s, p] of SHARE) { if (u < p) { state = s; break; } u -= p; }
     if (old) return { x, z, guard: !!flag, state: 'tired' as const, h, r, kind };
     const v = rnd(x, z, 2), w = rnd(x, z, 3);
