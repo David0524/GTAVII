@@ -80,3 +80,10 @@ test('the map and the notebook are told where the open jobs of the story begin; 
   const b = a.rt.markers()[0]; assert.deepEqual([b.x, b.z], [corner[0].x - 31, corner[0].z + 7]);
   a.rt.begin(talk); assert.deepEqual(a.rt.markers(), []);
 });
+
+test('no small job begins by itself in the room where somebody of the story waits for this lead (M27: Rita\'s parlour game over Wurtz)', () => {
+  const talk = { id: 'mission.t', title: 'T', number: 27, playAs: 'char.teddy_arce', start: { type: 'talk', who: 'char.w', at: 'loc.arden_hotel' }, objectives: [{ id: 'o1', type: 'wait', seconds: 5, text: 'x' }] } as unknown as MissionDef;
+  const game = { id: 'activity.g', kind: 'side', title: 'G', start: { type: 'enter_interior', marker: 'interior.arden_lobby' }, objectives: [{ id: 'o1', type: 'wait', seconds: 5, text: 'g' }] } as unknown as MissionDef;
+  const go = (defs: MissionDef[]) => { const a = make({}, 1300, defs), h = (a.rt as unknown as { host: Record<string, unknown> }).host, at = a.rt.where('loc.arden_hotel')!; h.room = () => ({ x: at.x, z: at.z, exact: true }); h.player = () => ({ x: at.x, z: at.z, lead: 'char.teddy_arce', inCar: false, interior: 'hero', where: { ids: ['interior.arden_lobby', 'interior.arden_lobby', 'lobby'], units: ['interior.arden_lobby'] } }); for (let i = 0; i < 4; i++) a.rt.update(1); return a.rt.active?.def.id ?? null; };
+  assert.equal(go([game]), 'activity.g'); assert.equal(go([game, talk]), null); assert.equal(go([game, { ...talk, playAs: 'char.nick_varelas' } as MissionDef]), 'activity.g', 'another lead\'s job does not hold it up');
+});
