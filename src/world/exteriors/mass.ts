@@ -8,10 +8,11 @@
  */
 import { fract, frameFor, glassRGB, opening, wallWithHoles, LOD, type BuildingSpec } from './facade';
 import type { Kit, MatKey } from './kit';
+import { stripsWall, towerShaft } from './massStrips';
 import { letters } from './props';
 
 type P2 = [number, number];
-export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain';
+export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain' | /** Met Life's south block of the 1950s (massStrips.ts) */ 'strips' | 'steps' | 'box';
 export interface Mass { ring: P2[]; h: number; kind: MassKind; storey?: number; bay?: number }
 export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** 'deco' walls with relief: the panes lie back between full piers and a band at every floor */ deep?: boolean; /** a cornice this far out (m) in place of the plain parapet */ crown?: number; /** walls that aren't on `fronts` are bare lot-line walls of this brick, with a few windows */ blank?: MatKey; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** blocks another front draws: they only hide the walls against them */ others?: Mass[]; /** share of lit windows after dark (0.13 if not given; 0.2 for curtain walls); near 0 for a closed building */ lit?: number }
 /** the building in hand's own share of lit windows */
@@ -113,18 +114,18 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
     if (kind === 'campanile' && Math.abs(w.a[0] - w.b[0]) < 1 && w.a[0] < 152) { k.col = [0.1, 0.085, 0.06]; letters(k, 'paint', 'MEGAPOLITAN LIFE', L / 2, g + 0.72, 0, 0.72, 0.05, LOD, 0.16); k.col = null; } // cut over the Madison Avenue doors (content/landmarks.json)
   }
   if (kind === 'curtain') k.col = [0.045, 0.036, 0.028]; // bronze-anodized aluminium
-  k.grime = 1; k.wall(wall, 0, L, yl, top);
-  if (!small) for (let i = Math.max(first, Math.ceil(yl / st - 0.01)); i <= last; i++) { if (ground && i === 0 && kind !== 'curtain') continue; for (let c = 0; c < nb; c++) glass(i, c, i * st + sill, 0.012); }
+  const shaft = kind === 'campanile' && L > 15; if (shaft) towerShaft(k, L, yl, top, st, S.seed, n); else { k.grime = 1; k.wall(wall, 0, L, yl, top); }
+  if (!small && !shaft) for (let i = Math.max(first, Math.ceil(yl / st - 0.01)); i <= last; i++) { if (ground && i === 0 && kind !== 'curtain') continue; for (let c = 0; c < nb; c++) glass(i, c, i * st + sill, 0.012); }
   // piers: the wall's relief from the ground up to the parapet (as the storeys above DEEP have flush panes)
   if (LOD < 2 && !small && S.deep && kind === 'deco') { // piers 34 cm and bands 22 cm out: every window sits in a real recess, at three quads a pier and three a floor
     const pd = 0.34, yb = Math.max(yl, w.from), g2 = (bw - ww) / 2, jit = (q: number) => 0.88 + h(q) * 0.12;
     for (let c = 0; c <= nb; c++) { const a = c ? margin + c * bw - g2 : -pd, b = c < nb ? margin + c * bw + g2 : L + pd; k.grime = jit(700 + c); k.box(wall, a, b, yb, top - 0.5, 0, pd, ['back', 'bottom', 'top', ...(c ? [] : ['left']), ...(c < nb ? [] : ['right'])], 1, 0.92); }
     for (let i = first - 1; i <= last; i++) { const a = Math.max(yb, i * st + sill + wh), b = Math.min(top - 0.5, (i + 1) * st + sill); if (b - a < 0.1) continue; k.grime = jit(800 + i) * 0.96; k.box(wall, 0, L, a, b, 0, 0.22, ['back', 'left', 'right'], 1, 0.72); }
-  } else if (LOD < 2 && !small && kind !== 'office') {
+  } else if (LOD < 2 && !small && kind !== 'office' && !shaft) {
     const pw = kind === 'curtain' ? 0.12 : (bw - ww) * 0.62, pd = kind === 'curtain' ? 0.16 : 0.32, yb = Math.max(yl, w.from);
     if (kind === 'curtain') k.col = [0.06, 0.047, 0.035];
     for (let c = 0; c <= nb; c++) { const s = Math.min(L - pw / 2, Math.max(pw / 2, margin + c * bw)); k.grime = 0.95; k.box(wall, s - pw / 2, s + pw / 2, yb, top - (kind === 'curtain' ? 0 : 0.5), 0, pd, ['back', 'bottom']); }
-  } else if (LOD < 2 && !small) for (let i = Math.max(1, first); i <= last; i += 1) if (i * st > yl && i % 4 === 0) { k.grime = 0.85; k.box(wall, 0, L, i * st - 0.12, i * st + 0.12, 0, 0.12, ['back'], 1, 0.6); } // belt courses on the plain block
+  } else if (LOD < 2 && !small && !shaft) for (let i = Math.max(1, first); i <= last; i += 1) if (i * st > yl && i % 4 === 0) { k.grime = 0.85; k.box(wall, 0, L, i * st - 0.12, i * st + 0.12, 0, 0.12, ['back'], 1, 0.6); } // belt courses on the plain block
   // parapet
   if (S.crown && L > 1.8) { const o = S.crown; k.grime = 0.92; k.box(wall, 0, L, top - 2.1, top - 1.2, 0, 0.4, ['back'], 1, 0.55); k.box(LIME, -o, L + o, top - 1.2, top - 0.3, 0, o, ['back'], 1, 0.35); k.wall(wall, 0, L, top - 0.3, top + 0.5, 0); if (LOD < 2) for (let s = 0.4; s < L - 0.3; s += LOD ? 1.5 : 0.75) k.box(LIME, s, s + 0.3, top - 1.65, top - 1.2, 0.4, o * 0.75, ['back', 'top'], 0.85, 0.5); k.col = null; return; }
   k.grime = 0.9; k.box(wall, -0.04, L + 0.04, top - 0.55, top + 0.5, 0, kind === 'curtain' ? 0.1 : 0.36, kind === 'curtain' ? ['back'] : ['back'], 1, 0.6); k.wall(wall, 0, L, top, top + 0.5, 0); k.col = null;
@@ -204,7 +205,7 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
         if (!shop) { k.resetState(); k.grime = 0.85; k.wall(S.wall ?? LIME, 0, L, w0.from < 1 ? -3 : w0.from - 0.3, S.above - 0.25); }
         if (m.h - S.above < 1) continue;
       }
- massWall(k, w, m.h, m.kind, { ...S, storey: m.storey ?? S.storey, bay: m.bay ?? S.bay }, n++);
+ if (m.kind === 'strips' || m.kind === 'steps' || m.kind === 'box') stripsWall(k, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), w.from, m.h, m.kind, m.storey ?? S.storey, S.seed, n++); else massWall(k, w, m.h, m.kind, { ...S, storey: m.storey ?? S.storey, bay: m.bay ?? S.bay }, n++);
       if (m.kind === 'campanile') { // the clocks stand on every side's middle, over the 25th to 27th floors; the loggia under the shaft's cornice
         const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (L >= 15) { k.resetState(); loggiaAndClock(k, L, m.h, LOD); }
       }

@@ -207,10 +207,13 @@ const landmark = (id: string, name: string, address: string, gameId: number, b: 
 };
 landmark('metnorth', 'Megapolitan Life, north building', '11 Madison Avenue', 4693, [148.5, 277, -184.6, -125.2], { storey: 3.9, bay: 3.3, seed: 11, masses: MET_NORTH.map(([h, ring]) => ({ h, ring, kind: 'deco' })) });
 landmark('metsouth', 'Megapolitan Life Tower and south building', '1 Madison Avenue', 4211, [148.7, 278.3, -106.8, -46.4], { storey: 3.26, bay: 3.5, seed: 5, masses: [
-  // the south block of the 1950s: 14 storeys, 45.7 m, in three steps (research 853; the outlines of the steps are the map's, tools/exteriors/mapHeights.ts)
-  { h: 35.9, kind: 'office', ring: [[149, -83.9], [174.7, -84.1], [174.5, -106.6], [277.9, -106.6], [278.1, -46.7], [149.2, -46.5]] },
-  { h: 39.15, kind: 'office', ring: [[149, -83.9], [174.7, -84.1], [174.5, -100.1], [251.5, -100.5], [251.4, -106.6], [277.9, -106.6], [278.1, -46.7], [248.8, -46.6], [248.8, -51.6], [178.4, -51.3], [178.4, -46.6], [149.2, -46.5]] },
-  { h: 45.7, kind: 'office', ring: [[174.95, -57.45], [272.37, -57.6], [272.34, -77.76], [268.18, -77.75], [267.75, -91.68], [245.5, -91.66], [245.48, -98.98], [174.7, -98.71]] },
+  // the south block of the 1950s: 14 storeys, 45.7 m, plain steps over the 10th, 11th and 13th (research 853 and the photographs of 1976). How far the steps stand
+  // back from Madison Avenue and 23rd Street is read off the photograph, the top one's outline is the map's
+  { h: 33.2, kind: 'strips', ring: [[149, -83.9], [174.7, -84.1], [174.5, -106.6], [277.9, -106.6], [278.1, -46.7], [149.2, -46.5]] },
+  { h: 36.4, kind: 'steps', ring: [[152.2, -83.9], [174.7, -84.1], [174.5, -103.4], [274.7, -103.4], [274.9, -49.9], [152.4, -49.7]] },
+  { h: 42.6, kind: 'steps', ring: [[157, -83.9], [174.7, -84.1], [174.6, -100.2], [271.5, -100.2], [271.7, -53.1], [157.2, -52.9]] },
+  { h: 45.7, kind: 'steps', ring: [[162, -57], [270, -57], [270, -98], [176.4, -98], [176.4, -83], [162, -83]] },
+  { h: 51.2, kind: 'box', ring: [[166, -60.5], [258, -60.5], [258, -80], [166, -80]] },
   { h: 142, kind: 'campanile', storey: 3.75, bay: 2.65, ring: [[174.5, -106.6], [174.7, -84.1], [149, -83.9], [148.8, -106.4]] },
 ] });
 landmark('mad41', '41 Madison Avenue', '41 Madison Avenue', 4223, [154.3, 211.1, -252.7, -233.5], { storey: 4.1, bay: 1.55, seed: 41, masses: [{ h: 170, kind: 'curtain', ring: [[154.6, -252.4], [210.8, -252.5], [210.9, -233.7], [154.6, -233.6]] }, { h: 176, kind: 'curtain', ring: [[166, -249.5], [198, -249.5], [198, -236.5], [166, -236.5]] }] });
