@@ -94,7 +94,7 @@ export async function runInteriorsTest() {
       const g = new THREE.PlaneGeometry(bw, bh), m = new THREE.MeshBasicNodeMaterial();
       const uvA = T.uv(), px = uvA.x.sub(0.5).mul(bw), py = uvA.y.mul(bh);
       const V = T.normalize(T.positionWorld.sub(T.cameraPosition));
-      m.colorNode = shopRoomNode({ px, py, view: T.vec3(V.x, V.y, V.z.negate()), halfW: T.float(bw / 2), seed: T.float((i * 0.137) % 1), kind: T.float(kd), lit: T.float(open), daylight: T.float(day) });
+      m.colorNode = shopRoomNode({ px, py, view: T.vec3(V.x, V.y, V.z.negate()), halfW: T.float(bw / 2), seed: T.float(params.has('variants') ? ((i % 4) + 0.37) / 4 : (i * 0.137) % 1), kind: T.float(kd), lit: T.float(open), daylight: T.float(day) });
       const me = new THREE.Mesh(g, m); me.position.set((i - (kinds.length - 1) / 2) * (bw + 0.5), 0.55 + bh / 2, 0); scene.add(me);
       const pier = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4, 0.3), new THREE.MeshBasicMaterial({ color: 0x3a2e26 })); pier.position.set(me.position.x + (bw + 0.5) / 2, 2, 0.1); scene.add(pier);
     });
