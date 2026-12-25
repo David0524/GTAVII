@@ -80,8 +80,9 @@
       "beats": [
         "l2"
       ],
-      "durationSec": 4.6,
+      "durationSec": 7.8,
       "dialogue": [
+        "dlg.m21_bernard#l1b",
         "dlg.m21_bernard#l2"
       ],
       "cutOn": "lineEnd",
@@ -167,8 +168,8 @@
       "It's him. Every page is his voice."
     ],
     "dlg.m21_bernard#l2": [
-      "Twenty hotels, Mr. Arce. Ours is",
-      "page nine. Mrs. Pruitt is a 'unit'."
+      "Ours is page nine, Mr. Arce.",
+      "Mrs. Pruitt is a 'unit'."
     ],
     "dlg.m21_bernard#l3": [
       "Then we're not a unit. We're a page.",
@@ -177,6 +178,10 @@
     "dlg.m21_bernard#l4": [
       "And the first page is Carl's.",
       "And mine. I was in the car."
+    ],
+    "dlg.m21_bernard#l1b": [
+      "Twenty hotels. Two theaters. One massage",
+      "parlor. He filed it under Health."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

@@ -72,7 +72,7 @@
       "beats": [
         "l2"
       ],
-      "durationSec": 4,
+      "durationSec": 5.8,
       "dialogue": [
         "dlg.m17_two_bankers#l2"
       ],
@@ -173,12 +173,13 @@
   ],
   "subtitles": {
     "dlg.m17_two_bankers#l1": [
-      "Miss Moore. My agent says you're",
-      "persistent. My agent is right."
+      "Miss Moore.",
+      "My agent says you work on Eighth Avenue."
     ],
     "dlg.m17_two_bankers#l2": [
-      "Twenty women. Five dollars a week.",
-      "Seven years. Not one default."
+      "I do. Your agent knows the way.",
+      "Twenty women,",
+      "five a week, seven years. Not one default."
     ],
     "dlg.m17_two_bankers#l3": [
       "Seven years without a default.",
