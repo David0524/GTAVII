@@ -40,6 +40,7 @@ export function farCloth(c: RGB): [number, number] {
   return [best, bv];
 }
 import { cutFor } from '../face/cuts';
+import { pedSheet } from '../hair';
 import { SHELL_STYLES, headLive, stitched, tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
 import type { HandPropKind } from '../weaponRig';
@@ -739,7 +740,7 @@ export class CrowdRenderer {
   /** a pool person on a common head wears a cut that is fetched apart (face/groom.ts): not built until it is here, or they would come near bald. After 6 s without it they come as they are */
   private cutHere(who: { seed: number; headId?: string | null } | null, st: AgentState): boolean {
     if (!who?.headId?.startsWith('ict_') || !this.heads?.cutReady) return true; const app = generateAppearance(who.seed);
-    if (SHELL_STYLES.has(app.hair.style) || !cutFor('', app) || this.heads.cutReady(app)) return true;
+    if (pedSheet(app.hair, app.sex < 0.5) || SHELL_STYLES.has(app.hair.style) || !cutFor('', app) || this.heads.cutReady(app)) return true; // (pedSheet: hair grown on the spot, nothing to fetch)
     const t = performance.now(); st.cutSince ??= t; return t - st.cutSince > 6000;
   }
   private requestNear(a: AgentView, st: AgentState) {

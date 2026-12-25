@@ -253,19 +253,6 @@
    ]
   },
   {
-   "id": "mh_nick_navy",
-   "source": "own cut and drape (tools/characters/drape), shirt front and tie toigo_male_suit_3",
-   "kind": "mh",
-   "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
-   "bytes": 445484,
-   "tris": 11320,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
    "id": "mh_h_polo",
    "source": "own cut and drape (tools/characters/drape), trousers too",
    "kind": "mh",
@@ -584,6 +571,19 @@
    "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
    "bytes": 276264,
    "tris": 6236,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_nick_navy",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 478404,
+   "tris": 12152,
    "ktx2": [
     "c",
     "n",

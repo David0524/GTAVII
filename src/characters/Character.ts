@@ -28,9 +28,9 @@ import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } 
 import { KIND } from './build/MeshBuilder';
 import { hairOverClothesSteps } from './build/hairOverClothes';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
-import { beardMeshSteps, hairMeshSteps, hairSheet } from './hair';
+import { beardMeshSteps, hairMeshSteps, hairSheet, pedSheet } from './hair';
 import { BEARDS } from './hair/beard';
-import { SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { NO_JAW, jawShade, SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
@@ -412,7 +412,7 @@ export class Character {
     const packedRB = !!(rb && (rb.meta as { packed?: boolean }).packed);
     // grown hair (hair/index.ts): on this head's own scalp, in place of every older path
     // (a cast body without a head of its own, as Low's play has them, grows it on our generated head)
-    const grown = !rb || this.rbFit ? hairSheet(this.desc.hero) : null;
+    const ped = !this.desc.hero && this.lod <= 1, grown = !rb || this.rbFit ? hairSheet(this.desc.hero) ?? (ped ? pedSheet(this.appearance.hair, this.appearance.sex < 0.5) : null) : null;
     const passer = !this.desc.hero && !!rb && /^ict_/.test(rb.id);
     // a 1974 cut grown on the head's own scalp (face/groom.ts); ?oldcuts: the hair before it
     const pick = !grown && packedRB && this.rbFit && this.lod <= 1 ? cutFor(this.desc.hero ?? (passer && !SHELL_STYLES.has(this.appearance.hair.style) ? '' : undefined), this.appearance) : null, groom = pick ? readyGroom(pick.cut) : null, shapes = groom ? readyShapes() : null, cutOn = !!(pick && groom && shapes);
@@ -422,7 +422,7 @@ export class Character {
     this.skirt?.skeleton.dispose(); this.skirt = null;
     const rig = this.outfit.bottom.kind === 'skirt' && !OLD_SKIRT && !this.garmentAsset() ? rigSkirt(this.asm.main, this.asm.joints, 'near', this.asm.hang) : null;
     if (rig) { const pj = JI.pelvis * 3, J = this.asm.joints, pv = rig.skin.pivot; this.skirt = new SkirtBones(bones, skeleton, [pv[0] - J[pj], pv[1] - J[pj + 1], pv[2] - J[pj + 2]], rig.skin, 0, rig.slots, rig.low); }
-    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, grown || merge || sepHair || cutOn ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
+    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, (grown && !this.asm.scalpless) || merge || sepHair || cutOn ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
     this.skirtSeat = rig ? { rig, geo: main.geometry, sit: false, hung: { j: new Uint16Array(rig.seated.j.length), w: new Float32Array(rig.seated.w.length) } } : null;
     let hair = hair0;
     // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a
@@ -450,7 +450,7 @@ export class Character {
     yield; // (skeleton and body meshes)
     // a generated head built without its scalp hair (asm.scalpless): the authored hair, fitted to this body like the garments
     // (our head is MakeHuman's, so it sits on the scalp without a conform), pressed under a hat, with its root-to-tip depth
-    if (!rb && this.asm.scalpless && this.asm.fitBody) {
+    if (!rb && !grown && this.asm.scalpless && this.asm.fitBody) {
       const hid = mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5, !!this.outfit.glasses), mg3 = hid ? readyGarment(hid) : undefined;
       if (mg3) {
         tag('npc hair fit');
@@ -473,7 +473,7 @@ export class Character {
       const opt = { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: H, neckJ: JI.neck_01, press: this.outfit.hat ? (p: Float32Array) => { pressUnderHat(p, M, H, KIND.cloth); } : undefined }, views: ((r: unknown, c: THREE.Camera) => void)[] = [];
       if (grown) {
         tag('grown hair'); const kind = new Uint8Array(M.vertexCount); for (let v = 0; v < kind.length; v++) kind[v] = skin(v) ? 0 : 1; yield;
-        const gh = yield* hairMeshSteps({ pos: M.position, idx: M.index, skinIdx: M.index.length, kind, eyeY: (ff.eyeL[1] + ff.eyeR[1]) / 2 + up, centre: [ff.headCenter[0], ff.headCenter[1] + up, ff.headCenter[2]] }, grown, { ...opt, lite: this.lod >= 2 }); this.meshes.push(...gh.meshes); this.asm.hairNear = null; views.push(gh.view); yield;
+        const gh = yield* hairMeshSteps({ pos: M.position, idx: M.index, skinIdx: M.index.length, kind, eyeY: (ff.eyeL[1] + ff.eyeR[1]) / 2 + up, centre: [ff.headCenter[0], ff.headCenter[1] + up, ff.headCenter[2]] }, grown, { ...opt, lite: this.lod >= 2, ped }); this.meshes.push(...gh.meshes); this.asm.hairNear = null; views.push(gh.view); yield;
       }
       if (this.lod <= 1 && BEARDS.test(this.appearance.facialHair)) {
         tag('beard'); const b = yield* beardMeshSteps({ pos: M.position, nrm: M.normal, idx: M.index, skinJ: M.skinIndex, skinW: M.skinWeight, skin: (v) => Math.round(M.m1[v * 4]) === KIND.skin, face: ff, lift: up }, { kind: this.appearance.facialHair, color: this.appearance.facialHairColor, grey: Math.min(1, this.appearance.hair.grey * 1.15), coily: this.appearance.hair.texture > 0.6 }, { ...opt, press: undefined });
@@ -507,6 +507,12 @@ export class Character {
       P.needsUpdate = true;
     }
     const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair || (!!grown && !packedRB), bareScalp: !!grown, roots: passer && cutOn ? new THREE.Color(this.appearance.hair.color).lerp(new THREE.Color(0xb8b4ae), this.appearance.hair.grey * 0.8).toArray() : undefined, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
+    if (packedRB && this.rbFit && !NO_JAW) { // the jaw's shade on the neck, on the body's skin and on the head's strip alike
+      const F = this.rbFit, up = this.asm.lift, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), h = F.map(L.Head[0], L.Head[1], L.Head[2]), jaw: [number, number, number, number] = [e[1] + up - 0.11 * F.s, h[2] - 0.005, e[2], 0.5]; (hopts as { jaw?: typeof jaw }).jaw = jaw;
+      const P = main.geometry.attributes.position, M1 = main.geometry.attributes.m1, C = main.geometry.attributes.cA;
+      if (P && M1 && C) { for (let v = 0; v < P.count; v++) { if (Math.round(M1.getX(v)) !== KIND.skin) continue; const y = P.getY(v); if (y > jaw[0] + 0.02 || y < jaw[0] - 0.22) continue; const k = jawShade(jaw, y, P.getZ(v)); if (k < 0.999) C.setXYZ(v, C.getX(v) * k, C.getY(v) * k, C.getZ(v) * k); } C.needsUpdate = true; }
+      yield;
+    }
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) { tag('merged head+hair'); const hh = yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
     else if (rb && this.rbFit) {
@@ -529,7 +535,7 @@ export class Character {
         const F = this.rbFit, up = this.asm.lift, L = rb.meta.landmarks, eye = (F.map(L.LEye[0], L.LEye[1], L.LEye[2])[1] + F.map(L.REye[0], L.REye[1], L.REye[2])[1]) / 2 + up, hc = F.map(L.Head[0], L.Head[1], L.Head[2]);
         if (!packedRB) flattenBun(hm.geometry, eye, hc[0]);
         const gh = yield* hairMeshSteps({ pos: hm.geometry.attributes.position.array, idx: rb.idx, skinIdx: rb.meta.skinIdx, kind: rb.kind, hairW: rb.hair, eyeY: eye, centre: [hc[0], hc[1] + up, hc[2]] }, grown,
-          { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: JI.Head, neckJ: JI.neck_01, press: this.outfit.hat ? (p) => { pressUnderHat(p, this.asm.main, JI.Head, KIND.cloth); } : undefined });
+          { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: JI.Head, neckJ: JI.neck_01, press: this.outfit.hat ? (p) => { pressUnderHat(p, this.asm.main, JI.Head, KIND.cloth); } : undefined, ped });
         this.meshes.push(...gh.meshes); this.asm.hairNear = null;
         const br = main.onBeforeRender; main.onBeforeRender = (r, sn, cam, ...rest) => { br.call(main, r, sn, cam, ...rest); gh.view(r, cam); };
       } else if (cutOn) {
