@@ -585,7 +585,7 @@ if (LIPS) {
   await Promise.all(kWorkers.map(async (w) => { while (todo.length) { const j = todo.shift()!, r = await w.send({ id: j.key, ...kSpeak(j) }); if (!r.ok || !r.sounds) { bad++; console.warn(`${j.refs[0]}: ${r.error ?? 'no timings'}`); continue; } const seconds = r.samples / r.sampleRate, b = beatOf(j) ?? [0, 0]; if (Math.abs(seconds + b[0] + b[1] - have[j.key].dur) > 0.05) { far++; if (far < 6) console.warn(`${j.refs[0]}: ${seconds.toFixed(2)} s timed, ${have[j.key].dur} s recorded`); } writeFileSync(kLipsOf(j), JSON.stringify({ sounds: r.sounds, seconds })); if (++k % 100 === 0) console.log(`${k} of ${n} (${((Date.now() - w0) / 1000).toFixed(0)} s)`); } }));
   console.log(`${k} lines timed, ${bad} failed, ${far} whose length differs from the recording by more than 50 ms`); process.exit(bad || far ? 1 : 0);
 }
-const queue = [...jobs.values()];
+const queue = [...jobs.values()].sort((a, b) => Number(/^dlg\.m\d/.test(b.refs[0] ?? "")) - Number(/^dlg\.m\d/.test(a.refs[0] ?? ""))); // missions first
 await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await render(queue.shift()!); }));
 // ------------------------------------------------------------------ banks
 // One file per line was 14,000+ files in dist (Vercel's deploy limit is 15,000; and thousands of small requests on a
