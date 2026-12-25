@@ -5,6 +5,7 @@
  * gameplay (missionBegin/missionLines, wasted/arrested → fail, bindTalk for givers), and the characters factory
  * for givers standing at their place.
  */
+import { offHim } from '../mission/chase';
 import * as THREE from 'three/webgpu';
 import { Places, type PlaceRec, type StreetRec } from '../mission/places';
 import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState, type DialogueLine } from '../mission/MissionRuntime';
@@ -35,6 +36,8 @@ export interface MissionGlueDeps {
   player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null; vehicleId?: string | null };
   /** ground height at a world point (combat-objective anchors) */
   groundY?: (x: number, z: number) => number;
+  /** the nearest spot on a sidewalk (sim) */
+  sidewalk?: (x: number, z: number) => { x: number; z: number } | null;
   clock: () => { minutes: number; date: string; weather?: string }; setClock?: MissionHost['setClock'];
   state: () => NarrativeState;
   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
@@ -170,7 +173,8 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     combatBegin: (o, at) => {
       const g = d.gameplay() as unknown as { beginCombatObjective?(o: unknown, a: [number, number, number], yaw?: number, exact?: boolean): string | null } | null;
       if (!g?.beginCombatObjective) return false;
-      const p = d.player(), ax = at?.x ?? p.x, az = at?.z ?? p.z;
+      const p = d.player(); if (at && at.y === undefined && !p.interior && o.mode !== 'takedown') at = offHim(p, at, d.sidewalk);
+      const ax = at?.x ?? p.x, az = at?.z ?? p.z;
       const yaw = at ? Math.atan2(-(p.x - ax), -(p.z - az)) : 0; // engine heading: forward = (-sin h, -cos h)
       return g.beginCombatObjective(o, [ax, at?.y ?? d.groundY?.(ax, az) ?? 0, az], yaw, at?.y !== undefined) !== null;
     },
