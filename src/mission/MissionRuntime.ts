@@ -230,6 +230,8 @@ export interface MissionHost {
   power?(zone: import('../world/PowerGrid').PowerZone, state: 'on' | 'dim' | 'off', seconds?: number): void;
   /** the people of a scene, brought before the player gets there; the return lets them go once he is away */
   stage?(people: StagePerson[], at: { x: number; z: number }, room: string | null, cell?: string): () => void;
+  /** an elevator has him: its dark is on the screen */
+  riding?(): boolean;
   /** a scene begins: what he has in his hand goes away (he talked to Mayhew with the gun out, and the street called the police on him) */
   putAway?(): void;
   /** narrative's staging for a dialogue objective (content/scene_staging.json), if it has one */
@@ -810,7 +812,9 @@ export class MissionRuntime {
   /** What a dialogue waits for before it begins: the police off his back, and the player in the room it is set in. */
   private notYet(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
+    if (this.host.riding?.()) return true; // on the floor already and still in the elevator's dark: the whole film of M17 ran behind its dial
     if (a.gaveUp === a.idx) return false;
+    if (this.toBooth(a, o, p, dt)) return true;
     const room = this.roomHere(a.def, a.def.objectives.indexOf(o));
     if (!room && this.apart(a, p, dt)) return true;
     if (!room || !this.host.switchLead) return false; // (a host without leads and rooms: tests, tools)
@@ -886,6 +890,13 @@ export class MissionRuntime {
     if ((a.heldT ?? 0) > (here ? 60 : 12)) return false;
     if (here && a.said !== here.w) { a.said = here.w; this.host.objective({ text: a.def.objectives[a.idx].text ?? '', target: { x: here.at.x, z: here.at.z, label: this.host.nameOf?.(here.w) }, mission: a.def.id }); }
     return true;
+  }
+  /** a call from a booth is made at the booth: Nick talked with Eleni on an open sidewalk, two blocks from it (M20) */
+  private toBooth(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
+    if (o.type !== 'dialogue' || !/\b(phone booth|payphone)\b/i.test(o.text ?? '') || !this.host.nearestPhone) return false; const at = this.where(o.place ?? o.at ?? o.marker); if (!at) return false;
+    const q = this.host.nearestPhone(at.x, at.z, 60); if (!q || (!p.inCar && Math.hypot(q.x - p.x, q.z - p.z) < 2.2)) return false;
+    if (Math.hypot(q.x - p.x, q.z - p.z) < 12 && (a.heldT = (a.heldT ?? 0) + dt) > 60) { a.gaveUp = a.idx; return false; } // (one that cannot be walked up to)
+    if (a.said !== 'booth') { a.said = 'booth'; this.host.objective({ text: o.text ?? '', target: { x: q.x, z: q.z, label: 'Phone booth' }, mission: a.def.id }); } return true;
   }
   /** content's `cut` on a switch_to: the change happens by itself. Without one, or refused, the player does it. */
   private autoSwitch(a: NonNullable<MissionRuntime['active']>, o: Objective) {
