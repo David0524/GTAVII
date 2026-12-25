@@ -88,7 +88,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   globe: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.15, kind: 'globe' }, // lamp globes (alarm box, subway): glass colour in the vertex colour, lit after dusk
   hoopcard: { set: null, tile: 1, color: [0.03, 0.03, 0.03], roughness: 0.6, kind: 'hoopcard', doubleSide: true }, // park hoop fence as an alpha card (Low, distance)
   winsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/winsigns.png', roughness: 0.9, metalness: 0, kind: 'lettering' }, // hand-lettered cards taped inside shop glass
-  roofkit: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.85 }, // rooftop kit: plain vertex colour (one draw a chunk), seen from far
+  roofkit: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.85, standLamp: true }, // rooftop kit: plain vertex colour (one draw a chunk), seen from far
   rail: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.4, metalness: 0.9, kind: 'rail' }, // steel pipe handrail: polished on top by hands
   halo: { set: null, tile: 1, color: [1, 0.74, 0.45], kind: 'halo' }, // additive glow on the tile round a caged bulb
   subwaygraf: { set: null, tile: 1, png: 'textures/exteriors/signs/subwaygraf.png', roughness: 0.5, kind: 'decal' }, // tags, a torn poster, enamel signs on the stair tile
