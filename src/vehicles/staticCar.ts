@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { MODEL_BY_ID } from './models';
-import { getAsset, variantOf, oldDents, type Variant } from './assets';
+import { getAsset, getHeroModel, variantOf, oldDents, type Variant } from './assets';
 import { initialState } from './state';
 import { seesInside, CAR_FLOOR, type GeneratedModel } from './gen/body';
 import type { ModelSpec } from './gen/spec';
@@ -27,6 +27,8 @@ import { drawPlate } from './gen/decals';
  */
 export interface StaticCarOptions {
   variant?: number;
+  /** The close-up mesh (gaskets, wipers, mirror, seat seams; ~96k triangles), for a car the camera stands beside. Built at once: not during play. */
+  closeUp?: boolean;
   /** 'on' = wheels on, 'hanging' = at full droop (car lifted), 'off' = removed, bare brake drums showing. */
   wheels?: 'on' | 'hanging' | 'off';
   /** Hood opening, 0 closed .. 1 fully up. */
@@ -88,7 +90,7 @@ export function* staticCarSteps(scene: THREE.Object3D, modelId: string, pose: { 
   const spec = MODEL_BY_ID.get(modelId);
   if (!spec) throw new Error(`unknown vehicle model ${modelId}`);
   const v = variantOf(spec, o.variant ?? 0);
-  const g = getAsset(spec, v).lod0;
+  const g = o.closeUp ? getHeroModel(spec, v, 'street') : getAsset(spec, v).lod0;
   const base = staticSetOptions(spec, v, g, o.showroom ? 0 : o.dirt);
   const setOpts = o.showroom || o.paint !== undefined
     ? { ...base, paint: o.paint ?? base.paint, metallic: o.showroom ? true : base.metallic, wear: o.showroom ? { ...base.wear, age: 0, rust: 0 } : base.wear }
@@ -109,7 +111,8 @@ export function* staticCarSteps(scene: THREE.Object3D, modelId: string, pose: { 
     car.add(f.mesh, f.shadow); own.push(f); yield;
     // lettering on a door rides on that door
     const pivots = g.doors.map((d) => { const p = new THREE.Group(); p.position.set(...d.hinge); car.add(p); return p; });
-    return { ...(yield* finish(scene, root, car, spec, g, v, pose, o, mats, own, pivots)), steer: f.steer, door: (side: 1 | -1, rear: boolean, open: number) => {
+    return { ...(yield* finish(scene, root, car, spec, g, v, pose, o, mats, own, pivots)), steer: f.steer,
+      closeUp: (fine: GeneratedModel | null) => { if (fine && fine.doors.length !== g.doors.length) return; f.use(fine ?? g); }, door: (side: 1 | -1, rear: boolean, open: number) => {
       if (g.doors[0]?.turn !== undefined) { // a coach's front door: both leaves
         if (side < 0 || rear) return false;
         g.doors.forEach((d, i) => { const a = open * doorTurn(d); f.door(i, a); pivots[i].rotation.y = a; });
@@ -226,6 +229,8 @@ function* finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spe
   return {
     /** Turns the front wheels (merged cars only). */
     steer: undefined as ((angle: number) => void) | undefined,
+    /** Draws the close-up mesh of the same car (null: its own again); merged cars only. */
+    closeUp: undefined as ((fine: GeneratedModel | null) => void) | undefined,
     /** Swings a door, 0 shut .. 1 open (merged cars only); false when the model has no such door. */
     door: undefined as ((side: 1 | -1, rear: boolean, open: number) => boolean) | undefined,
     object: root,

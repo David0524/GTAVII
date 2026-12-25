@@ -63,6 +63,19 @@ function screenSeals({ b, m, screen }: PhotoCtx) {
   }
 }
 
+/** The cowl between hood and glass: a row of dark air slots with the pressed bars between them, along the foot of the windshield. */
+function cowl({ b, m, Z, halfW, topY }: PhotoCtx) {
+  if (!m.hood) return;
+  const g = m.gh, sH = m.hood[1], hw = halfW(g.sA0) * 0.72, step = 0.019, n = Math.floor(hw / step);
+  for (let k = -n; k <= n; k++) {
+    const x = k * step, xf = x / halfW(g.sA0), s1 = g.sA0 - g.bow * (1 - xf * xf) - 0.03, s0 = Math.max(sH + 0.018, s1 - 0.085);
+    if (s1 - s0 < 0.02 || k === 0) continue;
+    const s = (s0 + s1) / 2, y = topY(s) + m.crown * (1 - (x / halfW(s)) ** 2) * 0.9;
+    b.box('grille', x, y + 0.0005, Z(s), 0.0085, 0.008, s1 - s0);
+    b.box('paint', x + step / 2, y + 0.002, Z(s), 0.0075, 0.008, s1 - s0);
+  }
+}
+
 /** Wipers: a pressed arm from each cowl pivot, and a blade held just off the curved glass. */
 function wipers({ b, screen }: PhotoCtx) {
   for (const [x0, x1] of [[-0.5, 0.0], [0.12, 0.62]] as const) {
@@ -161,7 +174,7 @@ function lampTrim({ b, m, Z, halfW }: PhotoCtx) {
   }
 }
 
-export function photoDetails(c: PhotoCtx) { lampTrim(c); archLips(c); screenSeals(c); wipers(c); doorMirror(c); handles(c); badges(c); }
+export function photoDetails(c: PhotoCtx) { lampTrim(c); archLips(c); screenSeals(c); cowl(c); wipers(c); doorMirror(c); handles(c); badges(c); }
 
 /** Formed bumper section [outward, up] for a face of height h: a ledge on top, a rolled brow, a ridge, a tucked-in lower face. */
 export function bumperProfile(h: number): [number, number][] {

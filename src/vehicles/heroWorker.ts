@@ -24,7 +24,7 @@ async function side(key: string, s: Side) {
     self.postMessage({ key, side: im }, [im]);
   } catch (err) { self.postMessage({ key, error: String(err) }); }
 }
-self.onmessage = (e: MessageEvent<{ key: string; specId: string; v: { vinyl: 'none' | 'full' | 'landau'; whitewall: boolean; wheelStyle: never }; heroSub?: number; photo?: boolean; asset?: boolean; join?: boolean; side?: Side; morphs?: MorphJob }>) => {
+self.onmessage = (e: MessageEvent<{ key: string; specId: string; v: { vinyl: 'none' | 'full' | 'landau'; whitewall: boolean; wheelStyle: never }; heroSub?: number; photo?: boolean; lean?: boolean; asset?: boolean; join?: boolean; side?: Side; morphs?: MorphJob }>) => {
   const { key, specId, v } = e.data;
   if (e.data.side) { void side(key, e.data.side); return; }
   try {
@@ -54,11 +54,10 @@ self.onmessage = (e: MessageEvent<{ key: string; specId: string; v: { vinyl: 'no
       self.postMessage({ key, packed: a.packed, packed1: b.packed, ms: performance.now() - t0 }, [...a.transfer, ...b.transfer] as Transferable[]);
       return;
     }
-    const g = generate(spec, { lod: 0, hero: true, heroSub: e.data.heroSub ?? 1, photo: e.data.photo, ...v });
-    addDamageMorphs(g.body, g, strHash(spec.id) % 97);
-    if (g.hood) addDamageMorphs(g.hood, g, strHash(spec.id) % 97);
-  for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);
-    const { packed, transfer } = packModel(g, e.data.join ? slotJoin(modelParts(g), true) : undefined);
+    const g = generate(spec, { lod: 0, hero: true, heroSub: e.data.heroSub ?? 1, photo: e.data.photo, lean: e.data.lean, ...v });
+    // (the lean mesh is for cars that are never hit: no damage zones)
+    if (!e.data.lean) for (const bg of [g.body, g.hood, g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);
+    const { packed, transfer } = packModel(g, e.data.join ? slotJoin(modelParts(g), !e.data.lean) : undefined);
     self.postMessage({ key, packed, ms: performance.now() - t0 }, transfer as Transferable[]);
   } catch (err) {
     self.postMessage({ key, error: String(err) });

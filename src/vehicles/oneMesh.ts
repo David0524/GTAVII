@@ -49,6 +49,15 @@ function bound(geo: THREE.BufferGeometry, b: THREE.BufferGeometry) {
   geo.boundingSphere = b.boundingSphere!.clone(); geo.boundingSphere.radius += 1.2;
   geo.boundingBox = new THREE.Box3().setFromCenterAndSize(geo.boundingSphere.center, new THREE.Vector3().setScalar(geo.boundingSphere.radius * 2));
 }
+/**
+ * The material a car's shadow is drawn with: the first opaque one, both faces. Back faces alone let the sun through
+ * wherever the shell is one sheet thick: bright holes under the car, and a shadow that stood off from the tires.
+ */
+function casterOf(set: JoinedSet): THREE.Material {
+  const m = set.mats.find((x) => !x.transparent)!;
+  if (m.shadowSide !== THREE.DoubleSide) m.shadowSide = THREE.DoubleSide;
+  return m;
+}
 /** The same buffers without groups: one draw. */
 function shadowOf(geo: THREE.BufferGeometry) {
   const s = new THREE.BufferGeometry();
@@ -100,7 +109,7 @@ export class OneMesh {
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), set.mats);
     this.mesh.name = 'car'; this.mesh.receiveShadow = true;
     this.mesh.updateMatrixWorld = function (force?: boolean) { sync(); THREE.Mesh.prototype.updateMatrixWorld.call(this, force); };
-    this.shadow = new THREE.Mesh(this.mesh.geometry, set.mats.find((m) => !m.transparent)!);
+    this.shadow = new THREE.Mesh(this.mesh.geometry, casterOf(set));
     this.shadow.name = 'car-shadow'; this.shadow.castShadow = true; this.shadow.layers.set(SHADOW_ONLY_LAYER);
     this.mesh.userData.partM = this.shadow.userData.partM = this.partM;
     for (const m of parts.values()) m.layers.mask = 0; // still there, never drawn
@@ -191,24 +200,39 @@ export class OneMesh {
 
 /** A parked car that never moves its parts: the joined mesh and its shadow, with the parts where they were built. */
 export function fixedMeshes(g: GeneratedModel, set: JoinedSet, dualGap: number) {
-  const j = hold(g, set, false), partM = new Float32Array(MAX_PARTS * 16), T = new THREE.Matrix4();
-  const at = [...g.wheels.flatMap((w) => (w.dual ? [[w.x, w.y, w.z], [w.x - w.side * dualGap, w.y, w.z]] : [[w.x, w.y, w.z]]))];
-  let k = 0;
-  modelParts(g).forEach(([, , wheel], i) => { if (wheel) { const [x, y, z] = at[k++]; T.makeTranslation(x, y, z); } else T.identity(); T.toArray(partM, i * 16); });
-  const mesh = new THREE.Mesh(j.geo, set.mats), shadow = new THREE.Mesh(j.shadow, set.mats.find((m) => !m.transparent)!);
+  const partM = new Float32Array(MAX_PARTS * 16), T = new THREE.Matrix4();
+  let on = g, j = hold(g, set, false), front: number[] = [], doorPart: number[] = [], turned = 0;
+  const swung = new Map<number, number>();
+  const place = () => {
+    const at = [...on.wheels.flatMap((w) => (w.dual ? [[w.x, w.y, w.z], [w.x - w.side * dualGap, w.y, w.z]] : [[w.x, w.y, w.z]]))], names = modelParts(on);
+    let k = 0; front = [];
+    names.forEach(([, , wheel], i) => {
+      if (wheel) { const [x, y, z] = at[k++]; T.makeTranslation(x, y, z); if (on.wheels.some((q) => q.front && q.x === x && q.z === z)) front.push(i); } else T.identity();
+      T.toArray(partM, i * 16);
+    });
+    doorPart = on.doors.map((_, i) => names.findIndex(([n]) => n === `door${i}`));
+  };
+  place();
+  const mesh = new THREE.Mesh(j.geo, set.mats), shadow = new THREE.Mesh(j.shadow, casterOf(set));
   mesh.receiveShadow = true; shadow.castShadow = true; shadow.layers.set(SHADOW_ONLY_LAYER);
   mesh.name = 'car'; shadow.name = 'car-shadow';
   mesh.userData.partM = shadow.userData.partM = partM;
   // the front wheels turn about their own upright; no upload: the matrices go up with the car's draw anyway
-  const names = modelParts(g), front: number[] = []; let wi = 0;
-  names.forEach(([, , wheel], i) => { if (wheel) { const w = at[wi++]; if (g.wheels.some((q) => q.front && q.x === w[0] && q.z === w[2])) front.push(i); } });
-  const steer = (a: number) => { const c = Math.cos(a), s = Math.sin(a); for (const i of front) { const o = i * 16; partM[o] = c; partM[o + 2] = -s; partM[o + 8] = s; partM[o + 10] = c; } };
+  const steer = (a: number) => { turned = a; const c = Math.cos(a), s = Math.sin(a); for (const i of front) { const o = i * 16; partM[o] = c; partM[o + 2] = -s; partM[o + 8] = s; partM[o + 10] = c; } };
   // a door turns about its hinge line the same way (`angle` in radians, signed as in Vehicle: side * swing)
-  const doorPart = g.doors.map((_, i) => names.findIndex(([n]) => n === `door${i}`));
   const door = (i: number, angle: number) => {
-    const d = g.doors[i], o = doorPart[i] * 16; if (!d || o < 0) return;
+    const d = on.doors[i], o = doorPart[i] * 16; if (!d || o < 0) return;
+    swung.set(i, angle);
     const c = Math.cos(angle), s = Math.sin(angle), [hx, , hz] = d.hinge;
     partM[o] = c; partM[o + 2] = -s; partM[o + 8] = s; partM[o + 10] = c; partM[o + 12] = hx - hx * c - hz * s; partM[o + 14] = hz + hx * s - hz * c;
   };
-  return { mesh, shadow, steer, door, dispose: () => release(g, j) };
+  /** Draws another mesh of the same car (its parts and materials are the same), wheels and doors as they stand. */
+  const use = (g2: GeneratedModel) => {
+    if (g2 === on) return;
+    const was = on, old = j;
+    j = hold(g2, set, false); on = g2; place(); steer(turned); for (const [i, a] of swung) door(i, a);
+    mesh.geometry = j.geo; shadow.geometry = j.shadow;
+    release(was, old);
+  };
+  return { mesh, shadow, steer, door, use, dispose: () => release(on, j) };
 }

@@ -83,3 +83,13 @@ Studied, not shipped. A far thing (110 m and more), so shape, proportion and gri
 Still missing: a color photograph of a boxcar from the 1970s, a switcher and a caboose of that time, and footage. The green and the
 end-cab switcher are from general knowledge (a magazine summary names such switchers on the line), not from a picture.
 Road name: narrative's Penn Continental, plain stencil.
+
+### How paint, chrome and glass look in the sun (added 2026-12-25)
+
+Public domain, Carol M. Highsmith Archive, Library of Congress. Shown on our comparison boards, not shipped in the game.
+
+| Photograph | Date | What we take |
+|---|---|---|
+| [Casper, Wyoming: blue 1950s sedan at an intersection](https://tile.loc.gov/storage-services/service/pnp/highsm/38300/38354v.jpg) | 2016 | Deep color with no grey veil; a dark cabin through the glass; a solid shadow right up to the tires; dark slots in the wheel covers |
+| [Hopkinton Dam, New Hampshire: black 1940 coupe](https://tile.loc.gov/storage-services/service/pnp/highsm/45600/45646v.jpg) | 2017 | Horizon line in the flanks; chrome white where it faces the sky, dark where it faces the road |
+| [Clarksdale, Mississippi: rusted sedan](https://tile.loc.gov/storage-services/service/pnp/highsm/47000/47017v.jpg) | 2017 | How chalked paint and rust sit on a panel |

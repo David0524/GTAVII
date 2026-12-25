@@ -9,7 +9,8 @@ import { bindTex, objTextureNode } from './gen/objTex';
 import { skinAtlas, skinUV, skinPanel, seeded, skinLay, VAN_LETTER_UV, VAN_U, VAN_UV, BOX_UV } from './gen/boxSkin';
 import { DARK_PAINT, rollDoor, fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
 import { sMid } from './gen/spec';
-import { getAsset, hasAsset, requestAsset, variantOf } from './assets';
+import type { GeneratedModel } from './gen/body';
+import { getAsset, hasAsset, requestAsset, variantOf, heroModelIfReady, requestHeroModel, holdHero, releaseHero } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
 import { staticCarReady, staticCarSteps, type StaticCar } from './staticCar';
@@ -238,7 +239,7 @@ export class TrafficRenderer {
   skipped = 0;
   private lastPromo = -1e9;
   private decals: TrafficDecals | null = null;
-  private promo = new Map<string, { car: StaticCar; live: boolean; settle: number; hidden: THREE.Material[]; compiling: boolean }>();
+  private promo = new Map<string, { car: StaticCar; live: boolean; settle: number; hidden: THREE.Material[]; compiling: boolean; modelId: string; variant: number; fine: GeneratedModel | null }>();
   /**
    * Engine's async precompile (render/warmup.ts, faab24b7): compiles an object's node graphs and programs in sliced
    * steps, in the frame's own render context. When set, a promoted car waits hidden (in the scene) until it
@@ -652,6 +653,7 @@ export class TrafficRenderer {
       p.car.object.traverse((o) => { o.frustumCulled = true; });
       p.live = true;
     }
+    if (FINE_NEAR && this.closeUps(near)) return;
     if (this.building) { // begun: finished even if it is out of reach by now (the drop above takes it next frame)
       const r = this.building(); if (!r) return;
       this.building = null; r();
@@ -689,7 +691,7 @@ export class TrafficRenderer {
           const mm = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
           if (mm) for (const m of Array.isArray(mm) ? mm : [mm]) if (m.visible && !m.userData.shared && !m.userData.shareReused && !inUse.has(m)) hidden.add(m); // shared ones: other cars show them
         });
-        const entry = { car, live: false, settle: 2, hidden: [] as THREE.Material[], compiling: false };
+        const entry = { car, live: false, settle: 2, hidden: [] as THREE.Material[], compiling: false, modelId: r.modelId, variant: x.it.variant, fine: null as GeneratedModel | null };
         if (this.precompile) {
           // the engine compiles it off the frame, hidden from the frames until it resolves. compileAsync gathers what
           // to compile synchronously, as the call starts, and skips invisible objects: visible only around the call.
@@ -719,12 +721,31 @@ export class TrafficRenderer {
   }
   /** The near car being built: a step a frame; gives what puts it on stage once it is whole. */
   private building: (() => (() => void) | null) | null = null;
+  /** The one or two cars right beside the camera draw a finer mesh of themselves; true on the frame one changes over. */
+  private closeUps(near: readonly { key: string; d2: number }[]): boolean {
+    if (this.quality !== 'high' && this.quality !== 'ultra') return false;
+    let rank = 0; const keep = new Set<string>(); let want: { key: string } | null = null;
+    for (const x of near) {
+      const p = this.promo.get(x.key); if (!p?.live || !p.car.closeUp) continue;
+      const spec = MODEL_BY_ID.get(p.modelId)!; if (!spec.photo) continue;
+      if (rank < FINE_NEAR + (p.fine ? 1 : 0) && x.d2 < (p.fine ? FINE_OUT : FINE_IN) ** 2) { keep.add(x.key); if (!p.fine && !want) want = x; }
+      rank++;
+    }
+    let fine = 0;
+    for (const [k, p] of this.promo) if (p.fine) { if (keep.has(k)) { fine++; continue; } p.car.closeUp!(null); releaseHero(p.fine); p.fine = null; return true; }
+    if (!want || fine >= FINE_NEAR) return false;
+    const p = this.promo.get(want.key)!, spec = MODEL_BY_ID.get(p.modelId)!, v = variantOf(spec, p.variant), g = heroModelIfReady(spec, v, 'street');
+    if (!g) { void requestHeroModel(spec, v, 'street').catch(() => undefined); return false; }
+    holdHero(g); p.fine = g; p.car.closeUp!(g);
+    return true;
+  }
   private unpromoteAll() { for (const [k, p] of this.promo) this.dropPromo(k, p); }
   /** Dispose a promoted car; one dropped mid-staging turns its still-hidden materials back on (a later car of the same set draws them). */
-  private dropPromo(key: string, p: { car: { dispose(): void }; hidden: THREE.Material[] }) {
+  private dropPromo(key: string, p: { car: { dispose(): void }; hidden: THREE.Material[]; fine: GeneratedModel | null }) {
     for (const m of p.hidden) m.visible = true;
     p.hidden.length = 0;
     p.car.dispose(); this.promo.delete(key);
+    if (p.fine) { releaseHero(p.fine); p.fine = null; }
   }
 
   /**
@@ -1076,6 +1097,8 @@ const STEP_MS = (() => { try { return new URLSearchParams(globalThis.location?.s
 /** Runs `it` for `ms`; true at its end. */
 function runFor(it: Generator<void, unknown>, ms: number): boolean { const t0 = performance.now(); do { if (it.next().done) return true; } while (performance.now() - t0 < ms); return false; }
 const PARKED_PROMO = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('parkedpromo') === '1'; } catch { return false; } })();
+/** Cars per renderer that draw the close-up mesh, from this near (m, to the body) and until this far; High and Ultra. `?vehfine=0`: none. */
+const FINE_NEAR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehfine') !== '0' ? 2 : 0; } catch { return 2; } })(), FINE_IN = 9, FINE_OUT = 12;
 /** Near parked cars drawn as LOD0 by tier (createTrafficRenderer { parked: true }). */
 export function parkedLod0Near(q: Quality) { return q === 'low' ? 3 : q === 'medium' ? 4 : q === 'high' ? 6 : 8; }
 /** Near moving traffic drawn as LOD0 by tier (createTrafficRenderer without { parked }); `?movpromo=0` off. */

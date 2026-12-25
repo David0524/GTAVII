@@ -607,15 +607,25 @@ export function crownNormal(p: N, base: N = normalView): N {
   const lx: N = (dFdx(p) as N).xz, ly: N = (dFdy(p) as N).xz, wx: N = (dFdx(positionWorld) as N).xz, wy: N = (dFdy(positionWorld) as N).xz;
   const turn: N = vec2(lx.dot(wx).add(ly.dot(wy)), lx.x.mul(wx.y).sub(lx.y.mul(wx.x)).add(ly.x.mul(wy.y).sub(ly.y.mul(wy.x)))), t: N = turn.div(max(turn.length(), 1e-12));
   const c: N = vec2(p.x.div(3), p.z.div(12)).mul(flat), dy: N = p.y.sub(0.66);
-  const lift: N = dy.mul(1.6).mul(smoothstep(float(0.75), float(0.5), abs(dy))).mul(side);
+  const lift: N = dy.mul(float(1.6)).mul(smoothstep(float(0.75), float(0.5), abs(dy))).mul(side);
   const w: N = vec3(c.x.mul(t.x).sub(c.y.mul(t.y)), lift, c.x.mul(t.y).add(c.y.mul(t.x)));
   return base.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
 }
+/** The normal glass mirrors with: a windshield curves across the car, a side window leans out a little below its middle. */
+function paneNormal(p: N): N {
+  if (!CROWN) return normalView;
+  const lx: N = (dFdx(p) as N).xz, ly: N = (dFdy(p) as N).xz, wx: N = (dFdx(positionWorld) as N).xz, wy: N = (dFdy(positionWorld) as N).xz;
+  const turn: N = vec2(lx.dot(wx).add(ly.dot(wy)), lx.x.mul(wx.y).sub(lx.y.mul(wx.x)).add(ly.x.mul(wy.y).sub(ly.y.mul(wy.x)))), t: N = turn.div(max(turn.length(), 1e-12));
+  const end: N = smoothstep(float(0.6), float(0.3), abs(normalLocal.x)), cx: N = p.x.mul(end).mul(float(0.35)), cz: N = p.z.mul(float(1).sub(end)).mul(0.06);
+  const w: N = vec3(cx.mul(t.x).sub(cz.mul(t.y)), p.y.sub(1.15).mul(float(0.5)), cx.mul(t.y).add(cz.mul(t.x)));
+  return normalView.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
+}
+/** Chrome mirrors the open sky at its real range too: the panorama holds it near a wall's level, and bumpers came out brushed steel. */
+const chromeSky = (f0: N): N | undefined => { if (!vehEnv) return undefined; const c: N = (pmremTexture(vehEnv, reflectVector, float(0.05)) as N).rgb; return c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722)))).mul(float(2)).mul(f0).mul(lacquerK).mul(REFLECTED); };
 /** Where a view-space normal `n` mirrors the eye to, in the world. */
 const mirrored = (n: N): N => (n === normalView ? reflectVector : ((positionViewDirection as N).negate().reflect(n) as N).transformDirection(cameraViewMatrix));
 /** The panorama holds the sky near a lit wall's level (it also fills the shade): a mirror sees it at its real range. */
-const ranged = (t: N, n: N): N => { const c: N = t.rgb; return CROWN && n !== normalView ? c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722))).mul(SKY_RANGE).add(1)) : c; };
-const SKY_RANGE = 2.6;
+const ranged = (t: N, n: N): N => { const c: N = t.rgb; return CROWN && n !== normalView ? c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722))).mul(float(4)).add(1)) : c; };
 const lacquerK = frameUniform(1), dayK = frameUniform(1);
 /**
  * How much of the panorama the scene's lights let a pixel mirror: 1 in the open, less in a building's shade (the baked
@@ -657,7 +667,7 @@ export function vehicleSkyNode(): N { return dayK as N; }
 /** Extra specular-only sky gain on the High/Ultra lacquer (A/B: `?vehlacq=0`). */
 const LACQUER_GAIN = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehlacq') ?? 2.2) : 2.2;
 /** With the crown: how much more than a 4% mirror the lacquer gives (the sky's own range is put back in `ranged`). */
-export const COAT_GAIN = 2.4;
+export const COAT_GAIN = 1.4;
 /** More of it on doors and fenders. */
 const SIDE_GAIN = 3.2;
 /**
@@ -910,7 +920,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       // all. In broad patches (where it was rubbed, where it was not), worst on the tops. 0 = as delivered.
       dullN = (u.age as N).mul(float(0.35).add(blot.mul(0.75)).add(panelN.mul(0.3))).mul(float(0.75).add(up.mul(0.45)));
       const luma: N = (base as N).dot(vec3(0.3, 0.55, 0.15));
-      const chalk: N = mix(base, vec3(luma, luma, luma).mul(0.8).add(0.14), 0.45); // paler, still its own color
+      const chalk: N = mix(base, vec3(luma, luma, luma).add(float(0.03)), 0.45); // paler, still its own color (a dark paint stays dark: 0.14 of white turned every brown car pink)
       wearCol = mix(base, chalk, clamp(ageN, 0, 0.85));
       // rust: bubbling along the arch lips (a band just outside each opening) and the rockers
       const sideV: N = sideU;
@@ -1121,11 +1131,13 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       const pm = p as THREE.MeshPhysicalNodeMaterial;
       // a thin film of dust still lets the street through; only thick dirt kills the mirror
       const film: N = smoothstep(float(0.35), float(0.95), g.mask);
-      pm.clearcoatRoughnessNode = mix(float(0.035).add(dullN.mul(0.4)).add(film.mul(0.3)).add(fleetU.mul(0.24)), float(0.02).add(fleetU.mul(0.08)), wet); // new: a mirror; a hard-run cab: a broad soft sheen (0.2-0.35)
+      pm.clearcoatRoughnessNode = mix(float(0.035).add(dullN.mul(float(0.4))).add(film.mul(0.3)).add(fleetU.mul(0.24)), float(0.02).add(fleetU.mul(0.08)), wet); // new: a mirror; a hard-run cab: a broad soft sheen (0.2-0.35)
       // old lacquer is gone in patches (chalky), rust has none
       // the clearcoat carries the sharp sky and city reflection; old lacquer is gone in patches
       // (chalky), rust has none, and road dirt and spray kill it locally
       pm.clearcoatNode = coat.mul(float(1).sub(clamp(dullN.mul(0.45), 0, 0.5))).mul(float(1).sub(rustM)).mul(float(1).sub(film.mul(0.85))).mul(float(1).sub(fleetU.mul(0.5)));
+      // the pigment lies in the lacquer, with no air above it: a second 4% mirror under the coat greyed every dark color
+      pm.specularIntensityNode = mix(float(0.25), float(1), clamp(rustM.add(film), 0, 1));
       // orange peel (subtle, only in reflections) + water beads
       const peel: N = (noise(pl.mul(170)) as N).mul(0.000006).mul(near(0.8, 3));
       const blister: N = smoothstep(float(0.35), float(0.8), noise(pl.mul(140)) as N);
@@ -1147,7 +1159,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
         const dN: N = (fractal(pl.mul(9), 3) as N).mul(0.5).add(0.5);
         const dust: N = clamp((u.age as N).mul(0.5).add((u.dirt as N).mul(0.6)), 0, 0.85).mul(smoothstep(float(0.6), float(0.97), normalWorld.y))
           .mul(float(0.55).add(smoothstep(float(0.3), float(0.8), dN).mul(0.45))).mul(float(1).sub(wet.mul(0.85))).mul(float(1).sub(u.burnt as N));
-        p.colorNode = mix(p.colorNode as N, color(0x9a907f), dust.mul(0.2));
+        p.colorNode = mix(p.colorNode as N, color(0x9a907f), dust.mul(float(0.07)));
         p.roughnessNode = mix(p.roughnessNode as N, float(0.7), dust.mul(0.6));
         pm.clearcoatNode = (pm.clearcoatNode as N).mul(float(1).sub(dust.mul(0.3)));
         pm.clearcoatRoughnessNode = max(pm.clearcoatRoughnessNode as N, mix(pm.clearcoatRoughnessNode as N, float(0.14), dust));
@@ -1170,7 +1182,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       // the upright panels show the street more than a 4% mirror would: the panorama's walls are far below a lit wall's
       // real range, so doors came out one smooth color
       const upright: N = smoothstep(float(0.75), float(0.35), abs(normalWorld.y));
-      const lobe = lacquerLobe(CROWN ? float(COAT_GAIN) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), pm.clearcoatRoughnessNode as N, pm.clearcoatNode as N, crownNormal(pl));
+      const lobe = lacquerLobe(CROWN ? float(COAT_GAIN) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), max(pm.clearcoatRoughnessNode as N, float(1).sub(upright).mul(float(0.12))), pm.clearcoatNode as N, crownNormal(pl));
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
     }
     withLodMask(p); reflective(p);
@@ -1230,7 +1242,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
     })() as N;
     const crazed: N = (clamp(crack, 0, 1) as N).mul(cracked as N);
     // road film / dried rain on the glass, from the scanned grime streaks, scaled by the car's dirt
-    let film: N = physical ? (smoothstep(float(0.25), float(0.7), tri('grime', 0.8)) as N).mul(0.7).add(0.3).mul(u.dirt as N).mul(0.6) : float(0);
+    let film: N = physical ? (smoothstep(float(0.25), float(0.7), tri('grime', 0.8)) as N).mul(0.7).add(0.3).mul(u.dirt as N).mul(0.6).mul(float(0.15)) : float(0);
     if (physical) {
       // grime collects along the bottom edge of every pane (the belt seal)
       const belt: N = beltU;
@@ -1267,7 +1279,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
     // the pane mirrors the car panorama (street, sky and lamp heads), not each of the scene's lights: what direct light
     // is left on the surface is a faint glint. Cheaper too: no clearcoat per light
     if (physical) {
-      const mirror = lacquerLobe(float(1).sub(br).mul(1.9).mul(float(1).sub(part.mul(0.8))), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)));
+      const mirror = lacquerLobe(float(1).sub(br).mul(float(1.9)).mul(float(1).sub(part.mul(0.8))), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)), undefined, paneNormal(p));
       if (mirror) glass.emissiveNode = mirror;
       glass.specularIntensityNode = mix(float(0.12), float(0.6), crazed);
     }
@@ -1275,7 +1287,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
     if (seeThrough) {
       // tinted, partly transparent so the cabin reads; cracked glass goes milky, shattered is open
       glass.transparent = true; glass.depthWrite = false;
-      glass.opacityNode = mix(mix(mix(mix(mix(float(0.58), float(0.16), part), float(0.9), (u.tint as N).mul(mix(float(1), float(0.3), lam))), float(0.9), clamp(film.mul(0.9), 0, 1)), float(0.88), (cracked as N)), float(0.0), br);
+      glass.opacityNode = mix(mix(mix(mix(mix(float(0.35), float(0.16), part), float(0.9), (u.tint as N).mul(mix(float(1), float(0.3), lam))), float(0.9), clamp(film.mul(0.9), 0, 1)), float(0.88), (cracked as N)), float(0.0), br);
     }
     withLodMask(glass); reflective(glass, physical && vehEnv ? 0 : 1.15); // (the mirror above reads it instead)
     owned.push(glass);
@@ -1510,9 +1522,10 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       return {
         // what faces down mirrors the road close under it, in the car's own shade: the dark lower half of a bumper
         col: mix(mix(chromeBase, color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7)).mul(mix(float(0.45), float(1), smoothstep(float(-0.3), float(0.04), (reflectVector as N).y))),
-        rough: float(0.1).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12)).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1)))).add(dirtC.mul(0.35)).add(freck.mul(0.5)).add(buff.mul(0.06))
+        rough: float(0.03).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(float(0.05))).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1))).mul(float(0.4))).add(dirtC.mul(float(0.2))).max(0.02).add(freck.mul(0.5)).add(buff.mul(0.06))
           .add(float(1).sub(near(7, 22)).mul(0.14)), // farther off a moulding is a pixel wide: a sharp mirror there flickers
         metal: float(1), h: chromeH(pc, freck),
+        emis: chromeSky(chromeBase),
       };
     };
     // wheels: brake dust and road grime on the covers and steel wheels (wheel space: radius from
@@ -1531,7 +1544,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       };
     };
     reflOuts = [chromeOut, dustOut(1, 0.12, 0xd6d4cf, true), dustOut(0.2, 0.55, 0x1c1d1e, false)];
-    const refl = uberMaterials(reflOuts);
+    const refl = uberMaterials(reflOuts, { emissive: true });
     for (const m of refl) { withLodMask(m); reflective(m); owned.push(m); }
     [chrome, wheelChrome, wheelTrim] = refl;
     // a car without a shaped wheel: no lettering band or kerb scuffs (wheel radii 0), no dust or bloom (off)
@@ -1638,7 +1651,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       const tj = own(withLodMask(uberMaterials(outs.map(([, f]) => f), { emissive: true, look: lookV.sub(LOOK.trim - 1) })[0]), 'jtrim');
       outs.forEach(([m], i) => at.set(m, [tj, LOOK.trim + i]));
       if (reflOuts) {
-        const rj = own(reflective(withLodMask(uberMaterials(reflOuts, { look: lookV.sub(LOOK.refl - 1) })[0])), 'jchrome');
+        const rj = own(reflective(withLodMask(uberMaterials(reflOuts, { emissive: true, look: lookV.sub(LOOK.refl - 1) })[0])), 'jchrome');
         [chrome, wheelChrome!, wheelTrim!].forEach((m, i) => at.set(m, [rj, LOOK.refl + i]));
       }
       if (VEH_FAR) joinedFar = farSet([vals(paint), vals(paint2), vals(roof), vals(mismatch ?? paint)], outs, own);

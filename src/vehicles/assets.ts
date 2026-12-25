@@ -348,9 +348,9 @@ export function setHeroDensity(n: 1 | 2) { heroDensity = n; }
 let heroPhoto = false;
 export function setHeroPhoto(on: boolean) { heroPhoto = on; }
 export function heroDensityLevel() { return heroDensity; }
-/** Which hero mesh: 'near' the tier's full mesh for the car beside you, 'mid' the same at standard density. */
-export type HeroDetail = 'near' | 'mid';
-const heroBuild = (d: HeroDetail) => ({ heroSub: d === 'near' ? heroDensity : 1, photo: heroPhoto });
+/** Which hero mesh: 'near' the tier's full mesh for the car beside you, 'mid' the same at standard density, 'street' the lean one for traffic beside the camera. */
+export type HeroDetail = 'near' | 'mid' | 'street';
+const heroBuild = (d: HeroDetail) => ({ heroSub: d === 'near' ? heroDensity : d === 'mid' ? 1 : 0, photo: heroPhoto, lean: d === 'street' });
 const heroKey = (spec: ModelSpec, v: TrimKey, d: HeroDetail) => { const b = heroBuild(d); return `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}|h${b.heroSub}${b.photo && spec.photo ? 'p' : ''}`; };
 
 // ---- worker pipeline: hero meshes are built off the main thread, never during a frame
@@ -450,9 +450,7 @@ export function getHeroModel(spec: ModelSpec, v: TrimKey, d: HeroDetail = 'near'
   let g = heroCache.get(key);
   if (g) return g;
   g = generate(spec, { lod: 0, hero: true, ...heroBuild(d), ...v });
-  addDamageMorphs(g.body, g, strHash(spec.id) % 97);
-  if (g.hood) addDamageMorphs(g.hood, g, strHash(spec.id) % 97);
-  for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);
+  if (d !== 'street') for (const bg of [g.body, g.hood, g.bumperF, g.bumperR, ...g.doors.map((q) => q.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);
   heroCached(key, g);
   return g;
 }

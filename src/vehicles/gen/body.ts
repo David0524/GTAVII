@@ -59,6 +59,8 @@ export interface GenOptions {
   heroSub?: number;
   /** The reference cars' close-up detail (ModelSpec.photo, gen/photo.ts); hero meshes on High and Ultra. */
   photo?: boolean;
+  /** A hero mesh for traffic beside the camera: every part, without the extra subdivision (`heroSub` 0) and with plain seat rolls (~1/5 of the triangles). */
+  lean?: boolean;
 }
 
 /** A door cut out of the body: side, z span, hinge point (body space), its own geometry. */
@@ -76,7 +78,7 @@ interface Section { s: number; side: V3[]; top: V3[]; under: [V3, V3] }
 export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const b = new GeoBuilder();
   const hoodB = new GeoBuilder();
-  if (o.hero) { b.sub = hoodB.sub = o.heroSub ?? 1; b.tubeSegs = hoodB.tubeSegs = 6 + 2 * ((o.heroSub ?? 1) - 1); }
+  if (o.hero) { b.sub = hoodB.sub = o.heroSub ?? 1; b.tubeSegs = hoodB.tubeSegs = Math.max(5, 6 + 2 * ((o.heroSub ?? 1) - 1)); }
   const lod = o.lod;
   const ph = o.hero && o.photo ? m.photo : undefined;
   // separate panels that meet at a shallow angle (shoulder, end rolls, end faces) shade as one
@@ -403,7 +405,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
 
   // ---------------------------------------------------------------- greenhouse
   greenhouse(b, m, o, Z, halfW, lod);
-  if (lod === 0 && PASSENGER.has(m.cls)) cabin(b, m, Z, halfW, !!o.hero);
+  if (lod === 0 && PASSENGER.has(m.cls)) cabin(b, m, Z, halfW, !!o.hero, !!o.lean);
   if (lod === 0 && PASSENGER.has(m.cls) && m.hood) engineBay(b, m, Z, halfW, topY);
   if (lod === 0 && TRUCK_CAB.has(m.cls) && m.trim.doors) truckCab(b, m, Z, halfW, doorSeams);
   if (step) stepCab(b, m, Z, halfW, step, lod);
@@ -531,7 +533,15 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         }
       }
       // parking / turn lamps (amber) below the headlamps, in the grille line
-      if (lod === 0) b.rbox('indicator', sx * (centers[0] + 0.02), m.bumper.y + m.bumper.h + 0.05, faceZ(0, m.bumper.y + 0.1) - 0.015, 0.16, 0.05, 0.02, 0.008);
+      if (lod === 0) {
+        const ix = sx * (centers[0] + 0.02), iy = m.bumper.y + m.bumper.h + 0.05, iz = faceZ(0, m.bumper.y + 0.1) - 0.015;
+        b.rbox('indicator', ix, iy, iz, 0.16, 0.05, 0.02, 0.008);
+        if (ph) { // a bright bezel round the lens, and the lens's own flutes
+          b.box('chrome', ix, iy + 0.028, iz, 0.172, 0.006, 0.028); b.box('chrome', ix, iy - 0.028, iz, 0.172, 0.006, 0.028);
+          for (const e of [-1, 1]) b.box('chrome', ix + e * 0.083, iy, iz, 0.006, 0.056, 0.028);
+          for (let k = -4; k <= 4; k++) b.box('indicator', ix + k * 0.017, iy, iz - 0.0105, 0.009, 0.044, 0.003);
+        }
+      }
       else b.box('indicator', sx * (centers[0] + 0.02), m.bumper.y + m.bumper.h + 0.05, faceZ(0, m.bumper.y + 0.1) - 0.015, 0.16, 0.05, 0.02);
     }
   }
@@ -539,7 +549,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const lastCargo = bodies.length ? bodies[bodies.length - 1] : null;
   // LOD0 bumpers are their own meshes, so they can sag and come off; LOD1 keeps them in the body
   const bumpFB = lod === 0 ? new GeoBuilder() : b, bumpRB = lod === 0 ? new GeoBuilder() : b;
-  if (o.hero) { bumpFB.sub = bumpRB.sub = o.heroSub ?? 1; bumpFB.tubeSegs = bumpRB.tubeSegs = 6 + 2 * ((o.heroSub ?? 1) - 1); }
+  if (o.hero) { bumpFB.sub = bumpRB.sub = o.heroSub ?? 1; bumpFB.tubeSegs = bumpRB.tubeSegs = Math.max(5, 6 + 2 * ((o.heroSub ?? 1) - 1)); }
   bumper(bumpFB, m.bumper, 'front', m, Z, halfW, lod, undefined, !!ph);
   bumper(bumpRB, m.rearBumper ?? m.bumper, 'rear', m, Z, halfW, lod, lastCargo ? { s: lastCargo.s1, hw: lastCargo.hw } : undefined, !!ph);
 
@@ -1320,7 +1330,7 @@ export const WHEEL_UP = 0.02;
 export const CUSHION_DOWN = 0.03;
 /** A car's cabin floor above the sill's lower edge. */
 export const CAR_FLOOR = 0.03;
-function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number, hero = false) {
+function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number, hero = false, lean = false) {
   const g = m.gh, belt = m.beltY;
   const hw = halfW((g.sA0 + g.sC0) / 2) - g.beltInset - 0.06;
   const d = m.seats.driver;
@@ -1355,7 +1365,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
   // steering wheel on its column, tilted toward the driver
   const wz = hip - 0.42, wy = belt + WHEEL_UP;
   const wheelM = new THREE.Matrix4().makeTranslation(d[0], wy, wz).multiply(new THREE.Matrix4().makeRotationX(-0.45));
-  b.add('trim', new THREE.TorusGeometry(0.19, hero ? 0.018 : 0.016, hero ? 14 : 4, hero ? 64 : 12), wheelM.clone());
+  b.add('trim', new THREE.TorusGeometry(0.19, hero ? 0.018 : 0.016, lean ? 6 : hero ? 14 : 4, lean ? 32 : hero ? 64 : 12), wheelM.clone());
   const colLen = Math.hypot(wz - dashFace, 0.12) + 0.05;
   const colM = new THREE.Matrix4().makeTranslation(d[0], wy - 0.06, (wz + dashFace) / 2).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 - 0.45));
   if (hero) {
@@ -1460,7 +1470,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       }
       return geo;
     };
-    if (hero) b.add('seat', sagGeo(seamUV(soften(hw * 2, 0.15, 0.52, 0.045, 48, 6, 18).translate(0, seatY - 0.075, back - 0.27), (_x, _y, z) => clamp(1 - (back - 0.07 - z) / 0.08, 0, 1))), new THREE.Matrix4());
+    if (hero) b.add('seat', sagGeo(seamUV(soften(hw * 2, 0.15, 0.52, 0.045, lean ? 10 : 48, 6, lean ? 8 : 18).translate(0, seatY - 0.075, back - 0.27), (_x, _y, z) => clamp(1 - (back - 0.07 - z) / 0.08, 0, 1))), new THREE.Matrix4());
     else b.box('seat', 0, seatY - 0.075, back - 0.27, hw * 2, 0.15, 0.52); // cushion
     // the back's top leans 0.06 m rearward: check the glass there, keep 7 cm of clearance
     const bottom = seatY - 0.085, top = Math.min(belt + 0.33, ghTop(backTop + 0.06) - 0.07);
@@ -1474,7 +1484,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       for (let i = 0; i < p.count; i++) { const t = clamp((p.getY(i) + hb / 2) / hb, 0, 1); p.setX(i, p.getX(i) * lerp(1, kTop, t * t)); }
       p.needsUpdate = true; geo.computeVertexNormals(); return geo;
     };
-    if (hero) b.add('seat', taper(seamUV(soften(hw * 2, hb, 0.13, 0.05, 48, 10, 6), (_x, y) => clamp(1 - (y + hb / 2) / 0.08, 0, 1))), backM.clone());
+    if (hero) b.add('seat', taper(seamUV(soften(hw * 2, hb, 0.13, 0.05, lean ? 10 : 48, lean ? 8 : 10, 6), (_x, y) => clamp(1 - (y + hb / 2) / 0.08, 0, 1))), backM.clone());
     else b.add('seat', taper(new THREE.BoxGeometry(hw * 2, hb, 0.13, 6, 4, 1)), backM.clone());
     if (hero) {
       // tuck-and-roll: each passenger's panel is a row of sewn rolls running across the seat, with a
@@ -1484,7 +1494,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       // tight seam; uv carries the roll's shading terms for the seat material (uv.x: 1 at the crown,
       // -1 in the seam; uv.y: 2 + how close the roll sits to the seat-to-back crease)
       const roll = (crown: 'y' | '-z', crease: number) => {
-        const g0 = new THREE.CylinderGeometry(rollR, rollR, panelW, 16, 8).rotateZ(Math.PI / 2);
+        const g0 = new THREE.CylinderGeometry(rollR, rollR, panelW, lean ? 8 : 16, lean ? 2 : 8, lean).rotateZ(Math.PI / 2);
         const p = g0.getAttribute('position'), uv = g0.getAttribute('uv');
         for (let i = 0; i < p.count; i++) {
           const c = crown === 'y' ? p.getY(i) / rollR : -p.getZ(i) / rollR;
@@ -1519,7 +1529,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
         // the top edge, and a chrome-ended grab strap across the top
         for (const sx of [-1, 1]) for (let k = 0; k < 9; k++) {
           const xk = sx * (0.12 + k * 0.045);
-          const pl = new THREE.CylinderGeometry(0.024, 0.024, hb * 0.72, 16, 4);
+          const pl = new THREE.CylinderGeometry(0.024, 0.024, hb * 0.72, lean ? 8 : 16, lean ? 1 : 4, lean);
           { const pp = pl.getAttribute('position'), pu = pl.getAttribute('uv'); for (let i = 0; i < pp.count; i++) { pu.setXY(i, pp.getZ(i) / 0.024, 2 + clamp(1 - (pp.getY(i) + hb * 0.36) / 0.06, 0, 1) * 0.6); pp.setZ(i, pp.getZ(i) * 0.5); } }
           b.add('seat', pl.translate(0, 0, 0.065), backM.clone().multiply(new THREE.Matrix4().makeTranslation(xk, -0.02, 0)));
         }
@@ -2098,7 +2108,7 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
 function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry {
   const b = new GeoBuilder();
   const R = m.wheelR, w = m.tireW;
-  const segs = o.hero ? ((o.heroSub ?? 1) > 1 ? 64 : 48) : o.lod === 0 ? 18 : 16;
+  const segs = o.lean ? 32 : o.hero ? ((o.heroSub ?? 1) > 1 ? 64 : 48) : o.lod === 0 ? 18 : 16;
   if (o.hero) return heroWheel(b, m, o, side, segs);
   const rim = R * rimRatio(m.cls);
   const mir = side < 0;
@@ -2195,23 +2205,19 @@ function heroWheel(b: GeoBuilder, m: ModelSpec, o: GenOptions, side: 1 | -1, seg
   const style = o.wheelStyle;
   if (o.whitewall) b.latheX('white', [[rim + 0.018, face + 0.0125], [lerp(rim, R, 0.45), face + 0.0155], [R - 0.05, face + 0.0145], [R - 0.044, face + 0.011]], segs, [0, 0, 0], mir, -w);
   if (style === 'fullcover' || style === 'wire') {
-    // cover: rolled lip, fluted ring (24 flutes), recessed groove, domed cap with a centre medallion
-    const flutes = 24;
-    const ring: V3[][] = [];
-    const radii = [rim * 0.97, rim * 0.9, rim * 0.82, rim * 0.74];
-    for (let q = 0; q < radii.length; q++) {
-      const row: V3[] = [];
-      for (let k = 0; k < segs; k++) {
-        const t = (k / segs) * Math.PI * 2;
-        const fl = q === 1 || q === 2 ? 0.006 * Math.max(0, Math.cos(t * flutes)) : 0;
-        const x = face + [0.004, 0.02, 0.026, 0.014][q] + fl;
-        row.push([mir ? -x : x, Math.cos(t) * radii[q], Math.sin(t) * radii[q]]);
-      }
-      ring.push(row);
+    // a stamped cover: rolled lip, a dark slotted ring bridged by bright vanes (thin ones for wires), a stepped dish, a
+    // domed centre with a painted medallion. The dark between the vanes is what makes it read as a cover: a plain
+    // turned disc mirrors the road and comes out as a grey plate
+    const X = (x: number) => (mir ? -x : x), wire = style === 'wire', n = wire ? 36 : 24, r0 = rim * (wire ? 0.4 : 0.56), r1 = rim * 0.86;
+    b.latheX('chrome', [[rim * 0.97, face + 0.002], [rim * 0.95, face + 0.016], [rim * 0.9, face + 0.021], [r1, face + 0.012]], segs, [0, 0, 0], mir, -w);
+    b.latheX('grille', [[r1, face + 0.004], [r0, face + 0.012]], segs, [0, 0, 0], mir, -w);
+    for (let k = 0; k < n; k++) {
+      const t = (k / n) * Math.PI * 2, rr = (r0 + r1) / 2;
+      const m4 = new THREE.Matrix4().makeRotationX(t).multiply(new THREE.Matrix4().makeTranslation(X(face + 0.014), rr, 0)).multiply(new THREE.Matrix4().makeRotationX(wire ? (k % 2 ? 0.3 : -0.3) : 0.12));
+      b.add('chrome', new THREE.BoxGeometry(0.008, r1 - r0 + 0.008, wire ? 0.0045 : 0.012), m4);
     }
-    b.grid(ring, 'chrome', { closeJ: true, inside: [mir ? w : -w, 0, 0], smooth: false });
-    b.latheX('chrome', [[rim * 0.74, face + 0.014], [rim * 0.62, face + 0.03], [rim * 0.42, face + 0.042], [rim * 0.24, face + 0.054], [rim * 0.12, face + 0.06], [0.001, face + 0.062]], segs, [0, 0, 0], mir, -w);
-    b.latheX('trim', [[rim * 0.11, face + 0.0615], [0.001, face + 0.0625]], 24, [0, 0, 0], mir, -w); // medallion
+    b.latheX('chrome', [[r0, face + 0.012], [r0 * 0.97, face + 0.026], [r0 * 0.88, face + 0.03], [r0 * 0.78, face + 0.022], [r0 * 0.5, face + 0.034], [r0 * 0.45, face + 0.05], [r0 * 0.3, face + 0.058], [0.001, face + 0.061]], segs, [0, 0, 0], mir, -w);
+    b.latheX('grille', [[r0 * 0.27, face + 0.0592], [r0 * 0.2, face + 0.0612]], 20, [0, 0, 0], mir, -w); // the medallion's painted ring
   } else if (style === 'mag') {
     magFace(b, rim, face, segs, mir, w, true);
   } else if (style === 'hubcap' || style === 'dogdish') {
