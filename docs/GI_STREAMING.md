@@ -123,6 +123,11 @@ pixel, same memory. The bake fits the six axes. `tools/gi/ballTruth.mts` compare
 The texture keeps one c for three colours. Undersides paid for that: at 18:20 their red/blue was 1.0 to 1.5 where the trace says 0.9 to 1.0. `pack` now puts that
 error on the brighter of the two faces: undersides 0.9 to 1.1, faces looking up off by 0.01 to 0.04. No new bake needed.
 
+2026-12-25: at 14 random street points of the Herald block at noon the bake was 7% darker than the trace, its sun bounce 12%, though the trace shares its scene. A surface cell of a
+wall also held the shell behind the kit, backs of cornices, floors: nobody sees them, no sun reaches them, and averaged in they made sunlit walls throw back 21% too little. Cells now
+take their points and colour from what rays from the street hit (bake.mts 2b; `--check` measures it: walls -0.7%). Same points after: -1.0% on average, each within 2%. Blocks baked before
+have the old error, and with it brownstone tenements that threw back twice too much. The table is from before.
+
 | 12:00, light on a face, volume against path trace | up | down | four sides |
 |---|---|---|---|
 | shade on Broadway (-10, 0) | -3% (was -30%) | -3% | -4 to +2% (was -10 to +78%) |

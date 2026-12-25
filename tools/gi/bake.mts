@@ -85,14 +85,43 @@ const np = GRIDS.reduce((s, g) => s + probeCount(g), 0), pPos = sF(np * 3);
 const ground = new Uint8Array(GRIDS[0].dims[0] * GRIDS[0].dims[2]); { const g = GRIDS[0]; for (let k = 0; k < g.dims[2]; k++) for (let i = 0; i < g.dims[0]; i++) ground[k * g.dims[0] + i] = groundCode(heightAt(g.origin[0] + i * g.cell[0], g.origin[2] + k * g.cell[2])); }
 { let o = 0; for (const g of GRIDS) for (let k = 0; k < g.dims[2]; k++) for (let j = 0; j < g.dims[1]; j++) for (let i = 0; i < g.dims[0]; i++) { pPos[o++] = g.origin[0] + i * g.cell[0] + 0.0137; pPos[o++] = g.origin[1] + j * g.cell[1] + 0.0091 + groundAt(GRIDS[0], ground, g.origin[0] + i * g.cell[0], g.origin[2] + k * g.cell[2]); pPos[o++] = g.origin[2] + k * g.cell[2] + 0.0173; } }
 const sPoints = sF(ns * SP * 6), sCount = sU(ns), sLeaf = sU(ns), hits = new Int32Array(new SharedArrayBuffer(ns * surfelRays * 4)); sPoints.set(pts); sCount.set(cnt); sLeaf.set(leafs); pts.length = 0;
-const shared = { bvh, flags, normal, table, sPoints, sCount, sLeaf, hits, surfelRays, sSky: sF(ns), sSun: sF(ns * suns.length), suns, sLamp: sF(ns * 3), lamps, sShop: sF(ns * 3), shops: glows.map((w) => [w.x, w.y, w.z, ...w.u, ...w.v, ...w.n, ...w.rgb]), sOut: sF(ns * L * 3), sPrev: sF(ns * L * 3), direct: sF(ns * L * 3), albedo: sF(ns * 3), layers: L, missOut: [] as number[], pPos, probeRays, pSky: sF(np * 4), pA: sF(np * L * 3), pB: sF(np * L * 3), pC: sF(np * (L + 1) * 2), pValid: sU(np) };
+const LOOKS = 1 << 21, ROUNDS = final ? 12 : 3; // rays from the street that choose the surfels' points
+const shared = { bvh, flags, normal, table, sPoints, sCount, sLeaf, hits, surfelRays, sSky: sF(ns), sSun: sF(ns * suns.length), suns, sLamp: sF(ns * 3), lamps, sShop: sF(ns * 3), shops: glows.map((w) => [w.x, w.y, w.z, ...w.u, ...w.v, ...w.n, ...w.rgb]), sOut: sF(ns * L * 3), sPrev: sF(ns * L * 3), direct: sF(ns * L * 3), albedo: sF(ns * 3), layers: L, missOut: [] as number[], pPos, probeRays, pSky: sF(np * 4), pA: sF(np * L * 3), pB: sF(np * L * 3), pC: sF(np * (L + 1) * 2), pValid: sU(np),
+  lookS: new Int32Array(new SharedArrayBuffer(LOOKS * 4)), lookT: new Int32Array(new SharedArrayBuffer(LOOKS * 4)), lookP: sF(LOOKS * 3), street: probeCount(GRIDS[0]) };
+const lumOf = (a: ArrayLike<number>, i: number) => a[i * 3] * 0.2126 + a[i * 3 + 1] * 0.7152 + a[i * 3 + 2] * 0.0722;
 const pool = Array.from({ length: threads }, () => new Worker(new URL('./worker.mts', import.meta.url), { workerData: shared }));
 shared.albedo.set(alb);
-const run = (kind: 'surfels' | 'bounce' | 'probes', n: number, missOut?: number[]) => new Promise<void>((res, rej) => {
-  let next = 0, done = 0; const step = 2048, give = (w: Worker) => { if (next < n) { w.postMessage({ kind, a: next, b: Math.min(n, next + step), missOut }); next += step; } };
+const run = (kind: 'looks' | 'surfels' | 'bounce' | 'probes', n: number, missOut?: number[], from = 0) => new Promise<void>((res, rej) => {
+  let next = 0, done = 0; const step = 2048, give = (w: Worker) => { if (next < n) { w.postMessage({ kind, a: from + next, b: from + Math.min(n, next + step), missOut }); next += step; } };
   for (const w of pool) { w.removeAllListeners(); w.on('error', rej); w.on('message', (k: number) => { done += k; if (done >= n) res(); else give(w); }); give(w); }
 });
+// ---- 2b. A cell of a wall also holds what lies behind the front: the shell under the kit, backs of cornices, floors. Averaged in, they made sunlit walls throw back a
+// fifth too little (2026-12-25). So where rays from the street hit a cell, the places they hit are its points, and its colour is theirs; the rest keep their random ones.
+{
+  const seen = new Uint32Array(ns), sum = new Float64Array(ns * 3), at = new Float32Array(ns * SP * 6);
+  for (let k = 0; k < ROUNDS; k++) {
+    await run('looks', LOOKS, undefined, k * LOOKS);
+    for (let q = 0; q < LOOKS; q++) {
+      const s = shared.lookS[q]; if (s < 0) continue; const T = shared.lookT[q], t = T >> 1, sg = T & 1 ? -1 : 1; for (let e = 0; e < 3; e++) sum[s * 3 + e] += soup.albedo[t * 3 + e];
+      const n = seen[s]++, i = n < SP ? n : Math.floor(rnd() * (n + 1)); if (i >= SP) continue; const o = (s * SP + i) * 6; for (let e = 0; e < 3; e++) { at[o + e] = shared.lookP[q * 3 + e]; at[o + 3 + e] = normal[t * 3 + e] * sg; }
+    }
+  }
+  let own = 0; for (let s = 0; s < ns; s++) if (seen[s] >= SP) { own++; sPoints.set(at.subarray(s * SP * 6, (s + 1) * SP * 6), s * SP * 6); sCount[s] = SP; for (let e = 0; e < 3; e++) shared.albedo[s * 3 + e] = alb[s * 3 + e] = sum[s * 3 + e] / seen[s]; }
+  log(`${((LOOKS * ROUNDS) / 1e6).toFixed(0)} M rays from the street: ${own} surfels seen`);
+}
 await run('surfels', ns); log(`surfel rays: ${((ns * surfelRays) / 1e6).toFixed(1)} M`);
+if (argv.includes('--check')) { // do the surfels hold the sun that really falls on them? Seen from random street probes, by what the ray hits
+  const { Tracer } = await import('./bvh'), tr = new Tracer(bvh), N = 300000, bins: Record<string, [number, number, number, number]> = {}; let lostN = 0, backN = 0;
+  const d = suns[2];
+  for (let q = 0; q < N; q++) {
+    const p = Math.floor(rnd() * probeCount(GRIDS[0])) * 3, u = rnd() * 2 - 1, ph = rnd() * 6.283185, r = Math.sqrt(1 - u * u), D = [r * Math.cos(ph), u, r * Math.sin(ph)], f = tr.closest(pPos[p], pPos[p + 1], pPos[p + 2], D[0], D[1], D[2], 1e9); if (f < 0) continue;
+    const two = !!(flags[f] & TWO_SIDED), sg = tr.back ? -1 : 1; if (tr.back && !two) { backN++; continue; }
+    const n = [0, 1, 2].map((e) => normal[f * 3 + e] * sg), h = [0, 1, 2].map((e) => pPos[p + e] + D[e] * tr.t), t = tr.t, s = surfelLookup(table, h[0], h[1], h[2], n[0], n[1], n[2], !!(flags[f] & LEAF)); if (s < 0) { lostN++; continue; }
+    const c = n[0] * d[0] + n[1] * d[1] + n[2] * d[2], w = c > 0 && tr.closest(h[0] + n[0] * 0.02, h[1] + n[1] * 0.02, h[2] + n[2] * 0.02, d[0], d[1], d[2], 1e9, true) < 0 ? c : 0, ex = lumOf(soup.albedo, f) * w, su = lumOf(shared.albedo, s) * shared.sSun[s * suns.length + 2];
+    for (const k of ['all', n[1] > 0.7 ? 'ground, ledges' : n[1] < -0.7 ? 'soffits' : 'walls', t < 8 ? 'near' : t < 40 ? 'middle' : 'far']) { const b = (bins[k] ??= [0, 0, 0, 0]); b[0] += ex; b[1] += su; b[2] += w; b[3] += shared.sSun[s * suns.length + 2]; }
+  }
+  for (const [k, b] of Object.entries(bins)) console.log(`  ${k.padEnd(15)} surfels' sunlight thrown back against the exact: ${((b[1] / b[0] - 1) * 100).toFixed(1)}%, without colour ${((b[3] / b[2] - 1) * 100).toFixed(1)}%`); console.log(`  no surfel ${lostN}, backs ${backN} of ${N}`); process.exit(0);
+}
 
 // ---- bounces. direct[layer] in irradiance; out = albedo × (direct + gathered)
 const O = shared.sOut, Z = L * 3, direct = shared.direct, K = suns.length;
