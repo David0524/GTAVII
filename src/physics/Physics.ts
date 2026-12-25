@@ -115,6 +115,13 @@ export class Physics {
     }
   }
 
+  /** Fixed boxes that come and go (fire escapes near the player): returns what takes them away again. */
+  addBoxes(boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; roll?: number }[]): () => void {
+    const made = boxes.map((b) => { const cy = Math.cos(b.yaw / 2), sy = Math.sin(b.yaw / 2), cr = Math.cos((b.roll ?? 0) / 2), sr = Math.sin((b.roll ?? 0) / 2); // yaw (about y) * roll (about its own length's horizontal normal)
+      return this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation({ w: cy * cr, x: sy * sr, y: sy * cr, z: cy * sr }).setFriction(0.8).setCollisionGroups(GROUPS.world)); });
+    return () => this.drop(made);
+  }
+
   /** Advance physics; `fixed` runs once per fixed step (before world.step) for kinematic controllers. */
   update(dt: number, fixed: (h: number) => void) {
     this.acc = Math.min(this.acc + dt, 0.25);
@@ -220,8 +227,14 @@ export class Physics {
     this.stats.colliders = n; this.stats.chunksWithColliders = k; this.stats.queued = this.queue.length;
   }
 
+  private expected: readonly { i: number; j: number; key: string }[] = [];
+  /** every chunk the map has, loaded or not (the world's manifest) */
+  expect(chunks: readonly { i: number; j: number; key: string }[]) { this.expected = chunks; }
   /** True when every chunk within `r` of (x,z) has colliders (e.g. before dropping the player in). */
   readyAround(x: number, z: number, chunkSize: number, r = 60) {
+    // a chunk the map has and that is still on its way is not ready either. Only the loaded ones were asked: put down in a street nobody had been
+    // near (a change of lead, a loaded save), the player was let go over nothing, fell a metre and stood in the pavement for good
+    for (const { i, j, key } of this.expected) if (!this.chunks.has(key) && Math.hypot(Math.max(Math.abs(x - (i + 0.5) * chunkSize) - chunkSize / 2, 0), Math.max(Math.abs(z - (j + 0.5) * chunkSize) - chunkSize / 2, 0)) <= r) return false;
     for (const c of this.chunks.values()) {
       const dx = Math.max(Math.abs(x - c.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.oz) - chunkSize / 2, 0);
       if (Math.hypot(dx, dz) <= r && !c.colliders) return false;

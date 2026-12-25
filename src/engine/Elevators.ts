@@ -16,6 +16,8 @@ export interface ElevatorStop { y: number; label: string }
 export interface ElevatorBank { id: string; x: number; z: number; yaw: number; w: number; d: number; stops: ElevatorStop[] }
 
 export interface ElevatorDeps {
+  /** is there a floor under him where he stands now (absent: not asked) */
+  floor?: () => boolean;
   /** banks of the interior the player is in (world space) */
   banks(): readonly ElevatorBank[];
   player(): { x: number; y: number; z: number };
@@ -35,7 +37,7 @@ export interface ElevatorDeps {
 const STAND = 0.7; // m in front of the doors
 const REACH = 1.1; // m: how close to the stand point the prompt shows
 const FLOOR_Y = 1.0; // m: how far off a stop's level still counts as "at that stop"
-const T = { doors: 0.9, fadeOut: 0.45, perFloor: 0.4, rideMin: 1.2, rideMax: 4.0, fadeIn: 0.5 };
+const T = { doors: 0.9, fadeOut: 0.45, perFloor: 0.4, rideMin: 1.2, rideMax: 4.0, arrive: 0.4, floorMax: 3, fadeIn: 0.5 };
 
 type Phase = { k: 'idle' } | { k: 'choosing'; t: number; n: number } | { k: 'closing'; t: number; bank: ElevatorBank; from: number; to: number }
   | { k: 'riding'; t: number; dur: number; bank: ElevatorBank; from: number; to: number } | { k: 'opening'; t: number };
@@ -121,11 +123,13 @@ export class Elevators {
         const floors = Math.abs(p.to - p.from) || 1, span = Math.abs(p.bank.stops[p.to].y - p.bank.stops[p.from].y) / 3.2;
         const dur = Math.min(T.rideMax, Math.max(T.rideMin, Math.max(floors, span) * T.perFloor));
         this.phase = { k: 'riding', t: 0, dur, bank: p.bank, from: p.from, to: p.to };
-        const a = standPoint(p.bank, p.to);
-        this.d.teleport(a.x, a.y, a.z, a.heading); // move while dark; the frozen player can't drift
       }
     } else if (p.k === 'riding') {
-      p.t += dt;
+      const was = p.t; p.t += dt;
+      // upstairs only as the ride ends, still dark: whoever waits there (M2's two movers) had the whole ride to beat a
+      // frozen man nobody could see (playtest: 60 health to 17 before the picture came back)
+      const arrive = Math.max(0, p.dur - T.arrive);
+      if (p.t >= arrive && (was < arrive || was === 0)) { const a = standPoint(p.bank, p.to); this.d.teleport(a.x, a.y, a.z, a.heading); }
       // the dial sweeps through the floors between the two stops (labels for stops, numbers between)
       const f = Math.min(1, p.t / p.dur), y = p.bank.stops[p.from].y + (p.bank.stops[p.to].y - p.bank.stops[p.from].y) * f;
       if (this.d.dial) this.d.dial({ stops: p.bank.stops.map((st) => st.label), at: p.from + (p.to - p.from) * f, dir: p.to > p.from ? 1 : -1 });
@@ -134,7 +138,8 @@ export class Elevators {
         const at = f >= 1 ? p.bank.stops[p.to].label : String(Math.max(1, Math.round(y / 3.2) + 1));
         this.d.indicator(`${dir} ${at}`);
       }
-      if (p.t >= p.dur) { this.d.sound?.('ding'); this.phase = { k: 'opening', t: 0 }; }
+      // (a cold floor may still be loading: stay dark until there is something to stand on)
+      if (p.t >= p.dur && (p.t >= p.dur + T.floorMax || this.d.floor?.() !== false)) { this.d.sound?.('ding'); this.phase = { k: 'opening', t: 0 }; }
     } else if (p.k === 'opening') {
       p.t += dt;
       this.d.fade(Math.max(0, 1 - p.t / T.fadeIn));

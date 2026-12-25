@@ -22,7 +22,7 @@ def apply_one(m):
     mid = m["id"]
     if mid == "mission.yes":
         _drop(m, {"o9"})
-        _insert_after(m, "o2", [{"id": "o2b", "type": "dialogue", "script": "dlg.m07_dinner_sideways", "text": "Ma's dinner, Penn South. Company.",
+        _insert_after(m, "o2", [{"id": "o2b", "type": "dialogue", "script": "dlg.m07_dinner_sideways", "text": "Go up to Ma's apartment for dinner",
                                  "note": "Comedy beat: a set-up, a burnt roast, cousins in fur in July. Then the serious talk (o3)."}])
         m["checkpoints"] = ["o2", "o4", "o6"]; m["durationMin"] = 14
         m["variety"] = "Comedy mission (firefight cut, 2 Dec). The revolver gift stays; its first use moves to M8+ free roam."
@@ -36,12 +36,12 @@ def apply_one(m):
     elif mid == "mission.cold_storage":
         for o in m["objectives"]:
             if o["id"] == "o3":
-                o["text"] = "Getaway: bales to 39th & Ninth, dark"
+                o["text"] = "Lose any tail. Furs to 39th & Ninth"
                 o["getaway"] = {"startHeat": 2, "pursuers": "radio cars", "lights": "brownout: every signal is dark, every crossing a gamble"}
         m["variety"] = "Getaway drive through the brownout (2 Dec)."
     elif mid == "mission.rewiring":
         _drop(m, {"o2b"})
-        _insert_after(m, "o2", [{"id": "o2b", "type": "enter_interior", "marker": "interior.corwin_elevator_shaft", "text": "Climb the Corwin's dead elevator shaft",
+        _insert_after(m, "o3", [{"id": "o2b", "type": "enter_interior", "marker": "interior.corwin_elevator_shaft", "text": "Climb the shaft to the machine room",
                                  "traversal": [{"move": "ladder", "at": "the shaft's service ladder, basement to 2", "marker": "tv.corwin_shaft_ladder"},
                                                {"move": "climb", "at": "onto the stalled car's roof at 3", "marker": "tv.corwin_car_roof"},
                                                {"move": "ladder", "at": "up past 4 to the machine-room hatch", "marker": "tv.corwin_shaft_upper"},

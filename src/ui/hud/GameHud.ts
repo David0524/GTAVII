@@ -67,7 +67,7 @@ export class GameHud {
   visible = true;
   readonly cost = { frame: 0 };
 
-  private mcard = new MissionCard(() => this.host ? { input: this.host.input, retry: this.host.retryCheckpoint ? () => { this.mtitle.retry(this.lastJob); this.host.retryCheckpoint!(); } : undefined } : null);
+  private mcard = new MissionCard(() => this.host ? { input: this.host.input, retry: this.host.retryCheckpoint ? () => { this.mtitle.retry(this.lastJob); this.host.retryCheckpoint!(); } : undefined, skip: this.host.skipObjective ? () => this.host.skipObjective!() : undefined } : null);
   private lastJob: string | null = null;
   private mtitle = new MissionTitle(() => this.host?.missionMarkers?.() ?? []);
   private combat!: CombatFeedback;
@@ -127,6 +127,8 @@ export class GameHud {
     // touch: the weapon chip opens the wheel (index.ts listens; a long-press on the Weapon button still works)
     this.q('.u-weapon').addEventListener('click', () => { if (document.body.classList.contains('touch')) dispatchEvent(new CustomEvent('t74-wheel')); });
     document.body.appendChild(this.el);
+    // the bottom line keeps clear of the minimap (gta.css --mm-r): read when its size changes, never per frame
+    new ResizeObserver(() => document.documentElement.style.setProperty('--mm-r', `${Math.round(this.minimap.el.getBoundingClientRect().right)}px`)).observe(this.minimap.el);
 
     host.on('money', (e) => { this.dirtyPoll = true; if (e.lead === host.player().lead) this.cashDelta(e.delta); });
     host.on('lead', () => { this.dirtyPoll = true; });
@@ -165,6 +167,7 @@ export class GameHud {
     const m = this.mode(k);
     return m === 'on' || (m === 'dynamic' && (always || (this.shown.get(name) ?? 0) > 0));
   }
+  private text(sel: string, t: string) { if (this.last[sel] !== t) { this.last[sel] = t; this.q(sel).textContent = t; } }
   private set(sel: string, html: string) { if (this.last[sel] !== html) { this.last[sel] = html; this.q(sel).innerHTML = html; } }
   private show(sel: string, on: boolean) { const e = this.q(sel); if (e.classList.contains('off') === on) e.classList.toggle('off', !on); }
 
@@ -185,6 +188,8 @@ export class GameHud {
   }
 
   /** a failed job's card is waiting on Retry / Carry on */
+  /** a job's end card is on screen */
+  get cardUp() { return this.mcard.open; }
   get asking() { return this.mcard.asking; }
 
   update(dt: number) {
@@ -212,7 +217,7 @@ export class GameHud {
     setClass(this.el, 't-help', helpOn); setClass(this.el, 't-radio', this.radioT > 0);
 
     // heat: radio line on phase change, minimap stays up while there's any heat
-    if (heat.phase !== this.heatPhase) { this.heatPhase = heat.phase; const l = radioLine(heat); if (l) this.radio(l); }
+    if (heat.phase !== this.heatPhase) { this.heatPhase = heat.phase; const l = radioLine(heat, /delphine/i.test(String(p.lead))); if (l) this.radio(l); }
     if (heat.phase !== 'none') this.ping('minimap', 3);
     if (this.radioT > 0 && (this.radioT -= dt) <= 0) this.show('.u-radio', false);
     this.ambT = Math.max(0, this.ambT - dt);
@@ -232,7 +237,7 @@ export class GameHud {
     this.model.followObjective(obj?.target, { x: p.x, z: p.z, inVehicle: p.inVehicle }); // a job's destination pencils its route
     this.model.update(dt, p.x, p.z, p.inVehicle);
 
-    if (this.subT > 0 && (this.subT -= dt) <= 0) this.sub.style.opacity = '0';
+    if (this.subT > 0 && (this.subT -= dt) <= 0) { this.sub.style.opacity = '0'; document.body.classList.remove('u-subon'); }
     // context button prompts (never on touch: the buttons are on screen)
     const pm = this.mode('hudPrompts'), items = h.prompts?.() ?? [];
     const pk = `${h.input.promptStyle}|${items.map((i) => i.join(':')).join(',')}`;
@@ -298,9 +303,10 @@ export class GameHud {
     if (this.mode('hudLocation') !== 'off') {
       if ((this.locT -= dt) <= 0) { this.locT = 0.5; this.loc = h.location(); }
       const loc = this.loc;
+      // the words follow the player even when nothing new is announced: a prompt or a help box shows the label too
+      this.text('.u-loc .name', loc.district); this.text('.u-loc .street', loc.crossing);
       if (loc.district && loc.district !== this.last.district) {
         this.last.district = loc.district;
-        this.q('.u-loc .name').textContent = loc.district; this.q('.u-loc .street').textContent = loc.crossing;
         setClass(this.q('.u-loc'), 'show', true); this.shown.set('loc', 5);
       }
       if ((this.shown.get('loc') ?? 0) <= 0) setClass(this.q('.u-loc'), 'show', false);
@@ -418,6 +424,7 @@ export class GameHud {
     this.sub.className = `t74-sub u-sub${channel === 'ambient' ? ' ambient' : ''}${radio ? ' radio' : ''}`;
     this.sub.innerHTML = `${who}${esc(text)}${channel === 'ambient' ? '' : ''}`;
     this.sub.style.opacity = '1'; this.subT = seconds;
+    document.body.classList.add('u-subon'); document.documentElement.style.setProperty('--sub-h', `${this.sub.offsetHeight}px`); // one read a line
   }
 }
 void CATEGORIES;

@@ -1,0 +1,21 @@
+/** From narrative's content/signs_tenderloin.json (branch claude/sharp-maxwell-jnb6hr): the lettering over the street, by block. Names are narrative's; change them there. */
+export const NAMES: Record<string, [string, string][]> = {
+  w27_67: [["BLOOMQUIST RIBBON · BY THE BOLT", "ribbon"], ["DELVENTO FOLIAGE · FERNS · PALMS", "flowers"], ["QUINCELEY PAPER BOX CO.", "boxes"], ["MANDRAKE · MACHINES BOUGHT & SOLD", "machines"]],
+  w27_b6: [["HOTEL TILFORD · ROOMS", "hotel"], ["OSTERWEIL & PELL · BEADS", "beads"]],
+  w27_w7: [["HARKAVY & FUCHS · FURS", "furs"], ["TZIMAS BROS. · MINK PLATES", "furs"], ["LAPIDOW LININGS · FOR FURRIERS", "fur supplies"], ["IMPERATORE'S · COFFEE · HEROS", "lunch counter"]],
+  w28_67: [["MARCHESANO ROSES · OPEN 4 A.M.", "flowers"], ["VANDERVELDT BULB CO.", "flowers"], ["KAPSALIS ORCHIDS · CORSAGES", "flowers"], ["ROSEN & THORN · CUT FLOWERS", "flowers"], ["EVERMOURN WREATHS · SPRAYS", "flowers"], ["LUCCHESANO · POTTED PLANTS", "flowers"], ["QUILLFEATHER · VASES · BASKETS", "flower supplies"]],
+  w28_b6: [["HOTEL QUILLAN · DAY · WEEK", "hotel"], ["SCHOENBROD PIANOS · MOVING", "pianos"]],
+  w28_w7: [["DOULIS SCHOOL OF FUR CUTTING", "furs"], ["SABLE KING · 3RD FL.", "furs"], ["PINKASOVITZ · FUR GLAZING", "fur cleaning"], ["SKINNERS' LUNCH · SOUP · KASHA", "lunch counter"]],
+  w29_67: [["LUMEN CANDLE WORKS", "candles"]],
+  w29_b6: [["LADY VIVIANNE WIGS · WHOLESALE", "wigs"], ["TOPSIDE HAIR GOODS", "wigs"], ["HAEMARU TRADING · BAGS", "handbags"], ["GELBFISCH POCKETBOOKS", "handbags"], ["HOTEL ORMSLEY · TRANSIENT", "hotel"]],
+  w29_w7: [["ANAGNOS & SONS · MINK", "furs"], ["KOSSOVITZ · PERSIAN LAMB", "furs"], ["BEAVER HALL · FUR TRIMMINGS", "furs"], ["KARALIS · SCRAPS BOUGHT", "furs"]],
+  w30_67: [["HARTNAGEL COSTUME RENTAL", "costumes"], ["BLACK TULIP · BAR · OPENS 8 A.M.", "bar"]],
+  w30_b6: [["PELICAN JOKE & NOVELTY", "novelties"], ["BAUMELTIER BALLOON CO.", "novelties"], ["OLD HALYARD FLAGS · PENNANTS", "flags"], ["LIBERTY'S COUSIN · SOUVENIRS", "souvenirs"], ["HOTEL VANDELEUR", "hotel"]],
+  w30_w7: [["PAPAZIAN SKINS · RAW & DRESSED", "furs"], ["VAFIADOU & DAUGHTER · FURS", "furs"], ["PRESSMAN'S · FURRIERS' NEEDLES", "fur supplies"]],
+  w31_67: [["LOCKS & GATES · SAME DAY", "locks"]],
+  w31_b6: [["ZIEGELBAUM TROPHIES · PLAQUES", "trophies"], ["PERLOWITZ PARTY GOODS", "novelties"], ["HOTEL MERROW · WEEKLY RATES", "hotel"]],
+  w32_67: [["TRACK NINE LUGGAGE · REPAIRS", "luggage"], ["TERMINAL BARBERS · 6 CHAIRS", "barber"]],
+  w32_b6: [["FONTANELLE PERFUME OILS", "perfume"], ["BIG ENOUGH SHOES · SIZES 12-16", "shoes"], ["BANNERMOOR HATS · CLEANED", "hats"], ["BAEKDUSAN GINSENG", "ginseng"], ["LEGWORK HOSIERY · IRREGULARS", "hosiery"], ["THE DUNHAVEN · MEN ONLY", "hotel"], ["GLITTERBAUM · COSTUME JEWELRY", "costume jewelry"]],
+  w33_67: [["BUTTONWOOD UNIFORMS", "uniforms"], ["TIN PLATTER · STEAK $3.95", "restaurant"]],
+  w33_b6: [["STATIC & SON · RADIO · TV", "radio repair"], ["STRIKEWELL MATCHBOOKS", "advertising"], ["MIDWAY MIKE · CARNIVAL SUPPLY", "novelties"], ["HOTEL CORSHAM · SINGLES $8", "hotel"], ["CARRIAGE RETURN · TYPEWRITERS", "typewriters"]],
+};

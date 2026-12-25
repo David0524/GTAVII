@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m05_mayhew",
+  "context": "M5 o7b. Hotel Pennsylvania, through the lens. Teddy's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Carl. Buying lunch for the man who bought my hotel."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "He offered me the job the same night the notice went up. That's not luck. That's Carl."
+    }
+  ]
+}

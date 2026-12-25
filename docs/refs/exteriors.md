@@ -23,6 +23,8 @@ One list for all exteriors chats, by street. Rules: `docs/briefs/PHOTOREAL_STAND
 | Plate glass by day | Fresnel's equations, n = 1.52, two faces: 8% straight on, about 16% at 60 degrees, about 40% at 75 | physics | strength of the reflection in shop glass and windows (KIT 1.2) |
 | Rust on painted steel | [Coatings World on edges](https://www.coatingsworld.com/issues/2019-05-01/view_technical-papers/powder-coating-advances-for-edge-corrosion-protection): paint pulls back from sharp edges as it dries and fails there first | study | chips at edges and feet only (KIT 1.2) |
 | Limestone | wanted: modern close photographs of dressed and rusticated limestone in sun and shade | | |
+| Brick from across a square | [Poly Haven, rotes_rathaus](https://polyhaven.com/a/rotes_rathaus) (Berlin; distance judged by eye at about 100 m; opened 2026-12-24) | CC0 | plain wall, brightness spread: 16% from pixel to pixel, 14, 12 and 10% averaged over 2, 4 and 8 pixels (the hotel's end wall beside it); tone drifts over meters; dirt lies under sills and ledges |
+| Panes in old houses by day | [Poly Haven, tears_of_steel_bridge](https://polyhaven.com/a/tears_of_steel_bridge) (Amsterdam; opened 2026-12-24) | CC0 | most panes darker than the wall, trees and sky in some; shades and curtains at uneven heights |
 | Soot streaks, brick joints | wanted: modern close photographs | | |
 | Shop windows at noon and in shade | wanted: modern photographs of old shopfronts, straight on and at a slant | | |
 
@@ -170,6 +172,7 @@ Other leads and notes (not counted):
 - Nothing on Farley bronze lamps in the 1970s, or on column diameter and spacing. No HABS survey of the post office turned up.
 - Blocked (403): MCNY, Urban Archive, Getty, National Gallery of Art, Eastman Museum, CSMonitor, Washington Post. rp-digitalcollections.nypl.org did not resolve (it may need to be allowed in the session's network settings). Wikimedia search and API were rate limited, so Commons was browsed by category.
 
+
 ## Fifth Avenue, 33rd to 35th St (exteriors 6)
 
 ### Empire State Building, 350 Fifth
@@ -237,3 +240,21 @@ requests on 2026-12-24, and I did not work around that.
 | CUNY Graduate Center, Madison Avenue front, https://commons.wikimedia.org/wiki/File:B._Altman_Building_Madison_Avenue_street_facade.jpg | 2011 | CC BY-SA 4.0 | For the brick's color; not yet compared |
 
 **Not known:** the awnings of 1974. The photographs show pale ones by about 1985; dark green is narrative's choice.
+
+## W 27th to W 33rd, Fifth to Seventh Avenue (exteriors 3)
+
+| Subject | Source | License | Kind | Taken from it |
+|---|---|---|---|---|
+| Gilsey House, 1200 Broadway | [LPC report LP-1039, 1979](https://s-media.nyc.gov/agencies/lpc/lp/1039.pdf), photograph on p. 8, 1970s cars in it | city report, study only | was there | looked at: very dark, dirty iron; paired columns on pedestals, windows in three parts, an entablature that breaks forward on every floor, clock and cresting; also the Breslin's vertical sign and the corner shop's big white fascia |
+| Old Grand Hotel, 1232 Broadway | [LPC report LP-1041, 1979](https://s-media.nyc.gov/agencies/lpc/lp/1041.pdf), photograph on p. 6 | city report, study only | was there | looked at: soot-streaked pale marble, quoined pavilions, dark bracketed cornice, scalloped slate, two tall vertical signs, flat shop fascias with raised letters |
+| Hotel Breslin, Johnston and Baudouine buildings | [LPC report LP-2097](https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf) | city report, study only | was there | bays, zones, materials and roof pieces, from its text |
+| Hotel Martinique (here the Martingale) | [LPC report LP-1983, 1998](https://s-media.nyc.gov/agencies/lpc/lp/1983.pdf) | city report, study only | was there | zones, balconies at floors 5 and 14, mansard with pedimented dormers |
+| 1250 Broadway, built 1968 | [photo, about 2024](https://www.metro-manhattan.com/buildings/1250-broadway-nomad-tower/), [APOPS](https://apops.mas.org/pops/m050067/) | study only | was there (the 1968 skin) | dark spandrels, white fins in pairs, podium and slab; the 2013 lobby left out |
+| 1255 Broadway (here the Hotel Corwin), built 1909 | [photo, 2026](https://www.mannpublications.com/mannreport/2026/05/26/koeppel-rosen-arranges-five-new-office-leases-at-1261-broadway/) | study only | was there (upper floors) | chamfered corner, rusticated floors 2 and 3, red brick, buff quoins, bracketed cornice; no period picture found |
+| Heights and massing | USGS laser survey, 1 m grid, recent (`tools/exteriors/lidar_heights.py`) | US government data | second source for the map's heights | split roofs of 1250 Broadway and the Grand; 58 of 313 row buildings disagree |
+| Flower market, W 28th | [Medium, flower district](https://medium.com/nyc-flower-district/deforestation-in-manhattans-midtown-jungle-6d95ba7221a1), a later account | study only | was there | search summary only, page not opened: about 60 shops in the 1970s |
+
+Still wanted: a period view of W 28th St and of the fur blocks; modern close photographs of old painted cast iron, galvanized roll-down gates and
+sooted glazed brick. The gates' gray and the iron's brown are design values so far, not matched to a photograph. The three setback towers are the
+kit's generic 1920s loft over measured steps; no photograph of the real ones has been looked at.
+

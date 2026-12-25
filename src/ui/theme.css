@@ -159,7 +159,9 @@ body.touch .t74-legend { display: none; }
    warm Kodachrome cast, softened); lists sit straight on it with 1px rules; panels are flat dark at ~70%, never boxed in
    outlines. The 3D canvas is held (not re-rendered) while a menu is open, so the filter is applied to a static layer. */
 .t74-view, #backdrop { transition: filter .28s ease, transform .28s ease; transform-origin: 50% 50%; }
-body.u-menu .t74-view, body.u-menu #backdrop { filter: saturate(.45) sepia(.18) brightness(.5) blur(9px); transform: scale(1.04); }
+body.u-menu .t74-view, body.u-menu #backdrop { filter: saturate(.45) brightness(.5) blur(9px); transform: scale(1.04); }
+/* the hub is a see-through sheet: the title's own words must not read through Settings, Saves and Credits */
+body.u-menu .t74-letterbox > * { visibility: hidden !important; }
 :root[data-motion="reduce"] .t74-view, :root[data-motion="reduce"] #backdrop { transition: none; }
 
 /* the pause hub: a left-weighted scrim, translucent sign bands top and bottom (the NYCTA black band, at 70%) */

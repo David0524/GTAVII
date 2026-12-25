@@ -81,8 +81,8 @@ act("activity.tenant_canvass", "Tenant Canvass", T, "mission.the_address", ["P5"
 act("activity.club_rounds", "Club Rounds", D, "mission.the_club", ["P1", "P4"], ("14:00", "20:00"), ["any"],
  {"type": "talk", "who": "char.rita_haines", "at": "loc.arden_hotel"},
  [O("o1", "goto", "Dues from {memberName}", "{member}", radius=15), O("o2", "dialogue", "Collect, advance, or forgive", "dlg.act_club_{memberKey}")],
- {"member": [["loc.eighth_ave_cafeteria", "a waitress, 40th & 8th", "waitress"], ["loc.hotel_pennsylvania", "a maid at the Pennsylvania", "maid"],
-             ["8th Ave & W 38th St", "Tina, 38th & Eighth", "tina"], ["8th Ave & W 41st St", "a woman at the terminal", "terminal"], ["W 40th St & 8th Ave", "the hat-check girl, 40th", "hatcheck"]]},
+ {"member": [["loc.eighth_ave_cafeteria", "a waitress, 41st & 8th", "waitress"], ["loc.hotel_pennsylvania", "a maid at the Pennsylvania", "maid"],
+             ["8th Ave & W 38th St", "Tina, 38th & Eighth", "tina"], ["8th Ave & W 41st St", "a woman at the terminal", "terminal"], ["W 40th St & 8th Ave", "the hat-check, 40th", "hatcheck"]]},
  {"money": 0, "note": "The club balance is an inventory count. Forgiving dues helps relationships and hurts the count (the M31 gate)."},
  1440, "Walking, untimed. Each member has a short scene (N5).",
  "The women's club as a daily institution: rent day, a sick mother, a lost job. Sex work is context, never content.")
@@ -99,7 +99,7 @@ act("activity.walk_her_home", "Walk Her Home", D, "mission.back_stairs", ["P2", 
  [O("o1", "escort", "Walk {name} home", who="{npc}", pace="match", waitRadius=10, route=["loc.arden_hotel", "{dest}"]),
   O("o2", "dialogue", "Say goodnight", "dlg.act_walkhome_{key}")],
  {"walk": [["Claudette", "the 34th St subway", "W 34th St & 7th Ave", "char.claudette_bijou", "claudette"], ["a waitress", "her building", "W 41st St & 9th Ave", "npc.club_waitress", "waitress"],
-           ["Tina", "the bus terminal", "8th Ave & W 41st St", "char.tina_mercado", "tina"], ["the new girl", "the women's residence", "W 38th St & 9th Ave", "npc.club_newcomer", "newcomer"]]},
+           ["Tina", "the bus terminal", "8th Ave & W 41st St", "char.tina_mercado", "tina"], ["the newcomer", "the women's residence", "W 38th St & 9th Ave", "npc.club_newcomer", "newcomer"]]},
  {"money": 0, "relationships": "+1 club member"}, 120,
  "Walking with a pace-matching companion. If a car slows alongside, Delphine reads the plate aloud (dialogue) and it drives off. No combat.",
  "Safety as solidarity. The danger is real and implied, never shown as violence against the women.")
@@ -201,7 +201,7 @@ act("activity.payphone_calls", "Payphone Calls", [T, D, N], "mission.night_desk"
 act("activity.hot_pavement", "Hot Pavement", [T, D, N], "mission.margin_call", ["P3", "P5"], ("13:00", "18:00"), ["clear"],
  {"type": "talk", "at": "W 26th St & 8th Ave", "note": "An ice-cream driver's helper quit in the heat, and half of Chelsea is melting on its stoops."},
  [O("o1", "enter_vehicle", "Into the ice-cream truck", "vehicle_role.ice_cream_truck"), O("o2", "goto", "Next stop: {stopName}", "{stop}", radius=20)],
- {"stop": [["W 26th St & 8th Ave", "Penn South plaza"], ["W 27th St & 9th Ave", "Chelsea Park"], ["W 29th St & 9th Ave", "the hydrant on 29th"], ["Madison Ave & E 24th St", "Madison Square"]]},
+ {"stop": [["W 26th St & 8th Ave", "Penn South plaza"], ["W 28th St & 9th Ave", "Chelsea Park"], ["W 29th St & 9th Ave", "the hydrant on 29th"], ["Madison Ave & E 24th St", "Madison Square"]]},
  {"perRun": 8}, 720,
  "Slow, gentle driving through a hot crowd, with no timers. Customers are adults: heat-struck office workers, garment workers on break, park regulars, cabbies at the hydrant. Content rule: no child characters anywhere. The truck is limited to walking speed near crowds.",
  "Summer texture and a breather from the crime plot (P3).", veh=["vehicle_role.ice_cream_truck"])

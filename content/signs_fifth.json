@@ -1,0 +1,299 @@
+{
+  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. Fifth and Madison Aves and E 31st St. `sign` is the name over the shop, 16 characters or fewer; `window` is a small card in the window. The department store from Fifth to Madison, 34th to 35th, is B. Alderman & Co. (brands.json).",
+  "shops": [
+    {
+      "id": "shopsign.final_days",
+      "sign": "FINAL DAYS",
+      "trade": "cameras",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "GOING OUT OF BUSINESS SINCE 1961"
+    },
+    {
+      "id": "shopsign.lastchance_audio",
+      "sign": "LASTCHANCE AUDIO",
+      "trade": "radios, hi-fi",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "ABSOLUTELY THE LAST WEEK. AGAIN"
+    },
+    {
+      "id": "shopsign.shuttermonger",
+      "sign": "SHUTTERMONGER",
+      "trade": "cameras",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "IF THE PRICE IS SMUDGED, ASK"
+    },
+    {
+      "id": "shopsign.voltageria",
+      "sign": "VOLTAGERIA",
+      "trade": "radios, calculators",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "POCKET CALCULATOR $49. IT ADDS"
+    },
+    {
+      "id": "shopsign.must_go_radio",
+      "sign": "MUST GO RADIO",
+      "trade": "radios, televisions",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "EVERYTHING MUST GO. NOTHING HAS"
+    },
+    {
+      "id": "shopsign.perpetual_sale",
+      "sign": "PERPETUAL SALE",
+      "trade": "cameras, watches",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "LOST OUR LEASE. FOUND IT. SALE STANDS"
+    },
+    {
+      "id": "shopsign.underfoot_rugs",
+      "sign": "UNDERFOOT RUGS",
+      "trade": "Oriental rugs",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "HAND-KNOTTED. SO ARE THE PRICES"
+    },
+    {
+      "id": "shopsign.knotsfar_rugs",
+      "sign": "KNOTSFAR RUGS",
+      "trade": "Oriental rugs",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "BY APPOINTMENT OR BY WALKING IN"
+    },
+    {
+      "id": "shopsign.magic_enough",
+      "sign": "MAGIC ENOUGH",
+      "trade": "Oriental rugs",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "THEY DO NOT FLY. DON'T ASK"
+    },
+    {
+      "id": "shopsign.threadcountess",
+      "sign": "THREADCOUNTESS",
+      "trade": "linens",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "IRISH LINEN, NEW YORK MANNERS"
+    },
+    {
+      "id": "shopsign.dampworth_linens",
+      "sign": "DAMPWORTH LINENS",
+      "trade": "linens",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "TABLECLOTHS FOR EVERY SPILL"
+    },
+    {
+      "id": "shopsign.the_cold_sheet",
+      "sign": "THE COLD SHEET",
+      "trade": "linens",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "PERCALE FOR AUGUST"
+    },
+    {
+      "id": "shopsign.whoops_novelty",
+      "sign": "WHOOPS NOVELTY",
+      "trade": "novelties, wholesale",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "WHOLESALE ONLY. LAUGHS RETAIL"
+    },
+    {
+      "id": "shopsign.jack_no_box",
+      "sign": "JACK & NO BOX",
+      "trade": "toys, wholesale",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "BOX SOLD SEPARATELY"
+    },
+    {
+      "id": "shopsign.overwound_toys",
+      "sign": "OVERWOUND TOYS",
+      "trade": "toys, wholesale",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "TO THE TRADE. PLEASE STOP WINDING"
+    },
+    {
+      "id": "shopsign.baggage_claimed",
+      "sign": "BAGGAGE CLAIMED",
+      "trade": "luggage",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "NOBODY CAME BACK FOR THESE"
+    },
+    {
+      "id": "shopsign.handles_sons",
+      "sign": "HANDLES & SONS",
+      "trade": "luggage",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "GUARANTEED TO THE AIRPORT"
+    },
+    {
+      "id": "shopsign.tiny_liberty",
+      "sign": "TINY LIBERTY",
+      "trade": "souvenirs",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "SHE'S BIGGER IN PERSON"
+    },
+    {
+      "id": "shopsign.snow_globe_king",
+      "sign": "SNOW GLOBE KING",
+      "trade": "souvenirs",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "THE ONLY SNOW TILL DECEMBER"
+    },
+    {
+      "id": "shopsign.wish_you_were",
+      "sign": "WISH YOU WERE",
+      "trade": "souvenirs, cards",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "10 CARDS $1. STAMPS ARE YOUR PROBLEM"
+    },
+    {
+      "id": "shopsign.stogieworth",
+      "sign": "STOGIEWORTH",
+      "trade": "cigars",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "SMOKE IT OUTSIDE, SAYS YOUR WIFE"
+    },
+    {
+      "id": "shopsign.third_refill",
+      "sign": "THIRD REFILL",
+      "trade": "coffee shop",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "COFFEE 20¢. SIT TILL NOON"
+    },
+    {
+      "id": "shopsign.nearly_paris",
+      "sign": "NEARLY PARIS",
+      "trade": "perfume",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "SMELLS LIKE IT FROM HERE"
+    },
+    {
+      "id": "shopsign.two_hand_gloves",
+      "sign": "TWO HAND GLOVES",
+      "trade": "gloves",
+      "street": "Fifth Ave, 27th to 34th",
+      "window": "SINGLES IN THE BASEMENT"
+    },
+    {
+      "id": "shopsign.carbon_clip",
+      "sign": "CARBON & CLIP",
+      "trade": "office supplies",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "IN TRIPLICATE, BY FRIDAY"
+    },
+    {
+      "id": "shopsign.triplicate",
+      "sign": "TRIPLICATE",
+      "trade": "office supplies",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "TRIPLICATE. TRIPLICATE. TRIPLICATE"
+    },
+    {
+      "id": "shopsign.tweedlebaums",
+      "sign": "TWEEDLEBAUM'S",
+      "trade": "men's wear",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "SUITS FOR MEN WITH MEETINGS"
+    },
+    {
+      "id": "shopsign.collarsbys",
+      "sign": "COLLARSBY'S",
+      "trade": "men's shirts",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "WE REMEMBER YOUR NECK"
+    },
+    {
+      "id": "shopsign.picklebaum_deli",
+      "sign": "PICKLEBAUM DELI",
+      "trade": "delicatessen",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "LEAN ON REQUEST"
+    },
+    {
+      "id": "shopsign.sorry_again",
+      "sign": "SORRY AGAIN",
+      "trade": "florist",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "A DOZEN ROSES SAYS SOME OF IT"
+    },
+    {
+      "id": "shopsign.choose_manhattan",
+      "sign": "CHOOSE MANHATTAN",
+      "trade": "bank branch (brand Choose Manhattan Bank)",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "SAVE HERE. WE ALREADY DID"
+    },
+    {
+      "id": "shopsign.hotel_pellamore",
+      "sign": "HOTEL PELLAMORE",
+      "trade": "small hotel",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "TRANSIENT, BUT POLITE"
+    },
+    {
+      "id": "shopsign.hotel_ashwick",
+      "sign": "HOTEL ASHWICK",
+      "trade": "small hotel",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "ROOMS WITH A VIEW OF OFFICES"
+    },
+    {
+      "id": "shopsign.loomquist_cloth",
+      "sign": "LOOMQUIST CLOTH",
+      "trade": "textile showroom",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "TO THE TRADE. TOUCH WITH YOUR EYES"
+    },
+    {
+      "id": "shopsign.bolt_upright",
+      "sign": "BOLT UPRIGHT",
+      "trade": "textile showroom",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "WOOLENS, UPSTAIRS"
+    },
+    {
+      "id": "shopsign.swatchwell",
+      "sign": "SWATCHWELL",
+      "trade": "textile showroom",
+      "street": "Madison Ave, 27th to 35th",
+      "window": "TAKE ONE. ONE"
+    },
+    {
+      "id": "shopsign.kwon_tin_toy_co",
+      "sign": "KWON TIN TOY CO.",
+      "trade": "toy importer (Mrs. Kwon, side story Tin Birds)",
+      "street": "E 31st St, 5th to Madison",
+      "window": "BIRDS THAT WALK. FROGS THAT DON'T"
+    },
+    {
+      "id": "shopsign.ticking_tiger",
+      "sign": "TICKING TIGER",
+      "trade": "wind-up toy importer",
+      "street": "E 31st St, 5th to Madison",
+      "window": "MINIMUM ORDER: ONE GROSS"
+    },
+    {
+      "id": "shopsign.lucky_frog_co",
+      "sign": "LUCKY FROG CO.",
+      "trade": "novelty importer",
+      "street": "E 31st St, 5th to Madison",
+      "window": "ALL FROGS LUCKY. NO REFUNDS"
+    },
+    {
+      "id": "shopsign.one_gross_only",
+      "sign": "ONE GROSS ONLY",
+      "trade": "novelty importer",
+      "street": "E 31st St, 5th to Madison",
+      "window": "144. THAT'S A GROSS. DON'T ASK FOR 12"
+    },
+    {
+      "id": "shopsign.paper_moonrise",
+      "sign": "PAPER MOONRISE",
+      "trade": "lanterns, paper goods",
+      "street": "E 31st St, 5th to Madison",
+      "window": "FOLDS FLAT. SO DO WE IN AUGUST"
+    },
+    {
+      "id": "shopsign.squeak_sons",
+      "sign": "SQUEAK & SONS",
+      "trade": "rubber novelties",
+      "street": "E 31st St, 5th to Madison",
+      "window": "YES, THEY ALL SQUEAK"
+    }
+  ]
+}

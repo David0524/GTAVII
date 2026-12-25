@@ -19,12 +19,13 @@ export function cloudsFor(date: string): Clouds {
 }
 
 const bump = (x: number, c: number, w: number) => Math.exp(-(((x - c) / w) ** 2));
-/** The air's extinction per metre: a wall at distance d keeps exp(-d * haze) of its contrast. A clean noon 2.2e-4; the rush
- *  hours 8.1e-4, a third gone at 500 m; just after rain 1.1e-4; in heavy rain 1.4e-3. */
+/** The air's extinction per metre: a wall at distance d keeps exp(-d * haze) of its contrast. In the street: a clean
+ *  noon 1.05e-4; the rush hours 1.35e-4, a fifteenth gone at 500 m; a hot smoggy day more, 2.5e-4 at the most (oversight); just after rain 1.1e-4; in the usual
+ *  rain (0.7) 6e-4, in a cloudburst 1.1e-3 (measured: 0.3 R^0.63 per km in widespread rain, so 3 and 8 mm/h). (Halved 2026-12-24: the haze is brighter than a wall in shade, so a wall loses about three times what this says.) */
 export function hazeAt(minutes: number, wet: number, rain: number, hot = 0): number {
-  const h = minutes / 60, dry = 2.2e-4 + 5.9e-4 * Math.min(1, bump(h, 8.4, 1.4) + bump(h, 17.8, 1.9)) + 2e-4 * bump(h, 5.8, 1.5) + 2.6e-4 * hot;
+  const h = minutes / 60, dry = Math.min(2.5e-4, 1.05e-4 + 0.3e-4 * Math.min(1, bump(h, 8.4, 1.4) + bump(h, 17.8, 1.9)) + 0.3e-4 * bump(h, 5.8, 1.5) + 1.45e-4 * hot);
   const washed = Math.min(1, wet / 0.5), air = dry + (1.1e-4 - dry) * washed * washed * (3 - 2 * washed);
-  return air + (1.4e-3 - air) * Math.min(1, rain);
+  return air + (1.1e-3 - air) * Math.pow(Math.min(1, rain), 1.9);
 }
 /** 0..1 the low mist over warm wet asphalt: the first few minutes after the rain stops, most in the day's warmth */
 export const mistAt = (wet: number, rain: number, sunEl: number): number => Math.min(1, Math.max(0, (wet - 0.78) / 0.2)) * Math.max(0, 1 - rain * 4) * (0.4 + 0.6 * Math.min(1, Math.max(0, sunEl / 25)));
