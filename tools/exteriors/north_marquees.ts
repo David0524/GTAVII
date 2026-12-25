@@ -1,10 +1,11 @@
 /** The movie houses' marquees, doors and ticket booths as places for the crowd: npx tsx tools/exteriors/north_marquees.ts > content/exteriors/marquees.json
  *  Made by building the fronts, so run it again whenever a front moves. World metres; x grows to the east, z to the south. */
 import { buildHeroBuilding } from '../../src/world/exteriors/facade'; import { DEUCE } from '../../src/world/exteriors/midtown42/deuce'; import { collectPlans, type HousePlan } from '../../src/world/exteriors/midtown42/theater';
-const f = (v: number) => +v.toFixed(2), plans: HousePlan[] = Object.values(DEUCE).flatMap((h) => collectPlans(() => buildHeroBuilding(h, 0, { night: true, lod: 0 })));
+const f = (v: number) => +v.toFixed(2), plans: HousePlan[] = Object.values(DEUCE).flatMap((h) => collectPlans(() => buildHeroBuilding(h, 0, { night: true, lod: 0 })).map((p) => ({ ...p, name: p.name || (h.id === 'house234' ? 'EQUALITY' : h.id === 'loft244' ? 'ROCOCO' : h.id.toUpperCase()) })));
 /** the way a line runs along the wall: away from the nearest neighbouring marquee */
 const WAY: Record<string, '+x' | '-x'> = { 'NEW ROTTERDAM': '+x', BALLYHOO: '+x', 'LITTLE VALOR': '+x', DAPHNE: '+x', PALISADE: '-x', 'GILDED LYRE': '-x' };
-const houses = plans.map((p) => {
+for (const p of plans) if (!p.marquee) console.error('an entrance without a marquee, left out:', JSON.stringify(p.porch));
+const houses = plans.filter((p) => p.marquee).map((p) => {
   const m = p.marquee!, x = [m.a[0], m.b[0]].sort((a, b) => a - b), px = [p.porch.a[0], p.porch.b[0]].sort((a, b) => a - b), wall = (m.a[1] + m.b[1]) / 2, dir = WAY[p.name] ?? '-x', moon = p.name === 'VELVET MOON';
   // a line starts at the booth; at a house with its box office inside, at the street door (interiors' position) or the edge of the porch
   const start = moon ? { x: -731.02, z: -1565.77 } : p.booth ? { x: f(p.booth[0]), z: f(p.booth[1]) } : { x: f(dir === '+x' ? px[1] : px[0]), z: f(wall) };

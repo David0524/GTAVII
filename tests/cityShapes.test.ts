@@ -40,7 +40,9 @@ test('every door of a changed house opens onto free ground', () => {
 test('no place of the story ends up in a new wall, and none that was indoors stands in the open', () => {
   // the places that were inside a house before any of this (rooms, mostly), by position
   const FILE = 'tests/fixtures/spots_indoors.json', found = new Map<string, string>(), out = new Map<string, string>();
-  for (const { x, z, at } of storySpots()) { const b = inside(x, z, 0.5); (b ? found : out).set(`${x},${z}`, `${at}${b ? ` in ${b.id}` : ''}`); }
+  // (a movie house's doors and ticket booth stand up to 2.3 m back in an open porch: inside the outline, but in the open)
+  const porch = (x: number, z: number, at: string) => at.includes('marquees.json') && all.some((b) => inRing(x, z, b.rings[0]) && wallDist(x, z, b.rings[0]) < 2.3);
+  for (const { x, z, at } of storySpots()) { if (porch(x, z, at)) continue; const b = inside(x, z, 0.5); (b ? found : out).set(`${x},${z}`, `${at}${b ? ` in ${b.id}` : ''}`); }
   if (process.env.WRITE_SPOTS) { writeFileSync(FILE, JSON.stringify([...found.keys()].sort()) + '\n'); return; }
   const known = new Set<string>(JSON.parse(readFileSync(FILE, 'utf8')) as string[]), mine = new Set(shapes.map((e) => String(e.building)));
   assert.deepEqual([...found].filter(([k, v]) => !known.has(k) && mine.has(v.split(' in ')[1])).map(([k, v]) => `${v} (${k})`), []);
