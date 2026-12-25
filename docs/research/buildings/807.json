@@ -938,5 +938,55 @@
   "grade": 1,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807, lot not known",
+   "today": "not known"
+  },
+  "gameId": null,
+  "address": "Sixth Avenue, southwest corner of W 32nd",
+  "name": null,
+  "built": null,
+  "demolished": "before today; date not known",
+  "heightM": null,
+  "storeys": "not known; at least 2",
+  "footprint": null,
+  "use": "Hot dog and drink stand, pawnbroker upstairs",
+  "front": {
+   "sixthAvenue, 1974": "Dark front. Shop open to the sidewalk under a dark awning with white lettering (frankfurters, cold drinks, hamburgers) and a row of bare bulbs along its edge; above it a white board, black letters FRANKS, (BUR)GERS, FRESH FRUIT DRINKS, and a red soft drink disk as high as the board; a flat hanging sign LUNCH FRANKFURTERS over the corner. Second floor: dark windows with LOANS in gold letters."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Hot dog, hamburger and fruit drink stand at the corner",
+    "year": "1974 photo"
+   },
+   {
+    "what": "Pawnbroker upstairs (LOANS in the window)",
+    "year": "1974 photo"
+   }
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://www.flickr.com/photos/asterisktom/5251997513",
+    "archive": "Flickr, asterisktom",
+    "callNumber": "5251997513",
+    "date": "1974 (title)",
+    "shows": "Sixth Avenue looking north from below W 32nd, color: foot of Gimbels, its tall sign, the corner shop south of W 32nd, street furniture",
+    "rights": "all rights reserved; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Height and upper floors.",
+   "Lot and game building."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Seen at the edge of a photo; which game building stands on this corner was not checked against the map.",
+  "grade": null,
+  "visibility": null
  }
 ]
