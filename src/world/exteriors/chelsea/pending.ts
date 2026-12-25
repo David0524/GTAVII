@@ -52,7 +52,7 @@ const coping = (k: Kit, L: number, y: number, c: V3) => { paint(c, 1); k.box('pa
 /** 280-284 Eighth Avenue at W 24th, 1963: one white storey, a shop to the north, a bank branch at the corner behind dark glass, a long high window on W 24th.
  *  The bank's name belongs to narrative: only the word stands there */
 const WHITE: V3 = onBrick([0.52, 0.51, 0.47]), DARKM: V3 = [0.05, 0.048, 0.045];
-const BANK = drawn(920054, '280-284 Eighth Avenue', 4.6, [[[-862.1, -147.8], [-862, -125.3]], [[-862, -125.3], [-825.9, -125.3]]], { brick_paint: WHITE, shopfront: [1.1, 1.05, 1] }, (k, l, t, L, n) => {
+const BANK = drawn(920054, '280-284 Eighth Avenue', 4.6, [[[-862.1, -147.8], [-862, -125.3]], [[-862, -125.3], [-825.3, -125.3]]], { brick_paint: WHITE, shopfront: [1.1, 1.05, 1] }, (k, l, t, L, n) => {
   const m = 'brick_paint' as const, glass = (a: number, b: number, y0: number, y1: number, each: number) => {
     const c = Math.max(1, Math.round((b - a) / each)), w = (b - a) / c; for (let i = 0; i < c; i++) { const s0 = a + i * w, mid = s0 + w / 2; k.col = null; k.grime = 1; k.rgb = t.shopRGB(false, 0.13 * i, w / 2, 13, y1 - y0); k.uvMap = (s, y) => [s - mid, y - y0]; k.wall('shopglass', s0, s0 + w, y0, y1, l === 2 ? 0.01 : -0.3); k.rgb = null; k.uvMap = null; if (l < 2) { paint(DARKM, 1); k.box('paint', s0 - 0.035, s0 + 0.035, y0, y1, -0.3, -0.22, ['back']); } }
     if (l < 2) { paint(null, 0.55); k.poly(m, [[a, y0, 0], [a, y0, -0.3], [a, y1, -0.3], [a, y1, 0]], [1, 0, 0]); k.poly(m, [[b, y0, -0.3], [b, y0, 0], [b, y1, 0], [b, y1, -0.3]], [-1, 0, 0]); k.poly(m, [[a, y1, 0], [a, y1, -0.3], [b, y1, -0.3], [b, y1, 0]], [0, -1, 0], 0.35); k.poly('stone', [[a, y0, -0.3], [a, y0, 0], [b, y0, 0], [b, y0, -0.3]], [0, 1, 0], 0.6); }
