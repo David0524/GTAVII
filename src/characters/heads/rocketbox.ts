@@ -109,12 +109,6 @@ export class HeadLibrary {
     }
     return p;
   }
-  /** the same head again with its maps at the size wanted now (`tiered` decides by url); the old one stays until the new one is here, and its
-   *  maps go once no character holds it */
-  async reload(id: string): Promise<HeadAsset> {
-    const old = this.cache.get(id); this.cache.delete(id); const p = this.load(id);
-    try { const a = await p; if (old) old.then(retireHead, () => undefined); return a; } catch (e) { if (old) this.cache.set(id, old); throw e; }
-  }
   /** drops every cached head (leads too): each one's maps go once no character holds it (the Low cine library, releaseCine) */
   releaseAll() { const ps = [...this.cache.values()]; this.cache.clear(); for (const p of ps) p.then((a) => { this.onEvict?.(a); retireHead(a); }, () => undefined); }
   /** the lighter LOD of a head when one is indexed (lead_delphine_l1), else the head */
@@ -937,6 +931,13 @@ export function updateEyeLight(scene: THREE.Object3D, frame: number) {
 const SCLERA_MAX = 0.34;
 
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
+/** every material's node that shows a head's colour map, so the map can be changed under a face on screen */
+const colourNodes = new WeakMap<HeadAsset, WeakRef<object>[]>();
+/** another size of the same colour map, put in place everywhere this head is drawn; the one before goes */
+export function setHeadColour(h: HeadAsset, t: THREE.Texture) {
+  if (h.color === t) return; const old = h.color; h.color = t; const l = (colourNodes.get(h) ?? []).filter((r) => r.deref()); for (const r of l) (r.deref() as { value: THREE.Texture }).value = t; colourNodes.set(h, l);
+  requestAnimationFrame(() => requestAnimationFrame(() => old.dispose())); // (a frame may be on its way with the old one)
+}
 function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [number, number, number] | null, bare = false, roots?: number[]) {
   const m = new SkinNodeMaterial({ side: typeof location !== 'undefined' && location.search.includes('rbfront') ? THREE.FrontSide : THREE.DoubleSide, roughness: 0.5 });
   // ICT heads pack roughness (r), cavity (g) and skin weight (b) into the card texture's RGB on
@@ -950,7 +951,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   const packedH = !!(h.meta as { packed?: boolean }).packed;
   const irisW = packedH ? texture(h.opacity ?? h.color, uv()).r.lessThan(0.1).select(smoothstep(0.042, 0.035, uv().distance(vec2(0.125, 0.375))), float(0)) : float(0);
   const uvC: any = packedH ? (mix as any)(uv(), parallaxUV(uv(), float(0.011)), irisW) : uv();
-  const tc0 = texture(h.color, uvC), tn = texture(h.normal, uv());
+  const tc0 = texture(h.color, uvC); { const l = colourNodes.get(h) ?? []; l.push(new WeakRef(tc0 as object)); colourNodes.set(h, l); } const tn = texture(h.normal, uv());
   // bare scalp: the head's own mean skin tone, mottled like the rest of it, where the crop was painted
   const bareW: any = bare ? smoothstep(0.15, 0.85, attribute('hbare', 'float')).mul(float(1).sub(step(0.5, attribute('hkind', 'float')))) : float(0), ownT = h.meta.skinRGB.map(toLin);
   if (roots) for (let i = 0; i < 3; i++) ownT[i] = ownT[i] * 0.22 + (roots[i] * 0.78) / Math.max(0.2, tint[i]);
