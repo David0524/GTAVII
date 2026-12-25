@@ -46,6 +46,8 @@ export interface HeroHost {
   base: string; // data/ url base
   /** has everything in this group (userData.whole) been drawn together? (render/buildBudget) */
   shown?: (group: THREE.Object3D) => boolean;
+  /** hold a group whose meshes are in the scene already until it is complete (render/buildBudget.ts) */
+  hold?: (group: THREE.Object3D) => void;
 }
 
 /** hero parts that cast nothing (exteriors 2026-12-23): see-through glass and lettering (the opaque window panes do cast,
@@ -326,7 +328,7 @@ export class ExteriorHeroes {
     return (this.closeQueued ??= this.closeBuilding.then(() => { this.closeQueued = null; return (this.closeBuilding = (async () => {
       const src = new Map<string, Partial<Record<MatKey, Arrays>>>(); for (const h of this.heroes.values()) if (h.group && h.nearArrays) src.set(h.id, h.nearArrays);
       if (!src.size) return;
-      const set = await this.mergedSet(src, 0, 'exteriors_near', true); set.group.visible = false; set.group.userData.whole = true;
+      const set = await this.mergedSet(src, 0, 'exteriors_near', true); set.group.visible = false; this.hold(set.group);
       await new Promise<void>((done) => { this.closeNext = { set, ids: new Set(src.keys()), frames: 0, done }; });
     })()); }));
   }
@@ -371,7 +373,7 @@ export class ExteriorHeroes {
     const set = await this.mergedSet(src, this.standLod, 'exteriors_merged', !!this.merged), group = set.group;
     const ids = new Set([...this.heroes.values()].filter((h) => h.pending !== undefined && src.has(h.id)).map((h) => h.id));
     if (!this.host.shown || (!ids.size && !this.heroIds.size)) { this.swap(set); return; } // (no build budget, or nobody left)
-    group.userData.whole = true;
+    this.hold(group);
     await new Promise<void>((done) => { this.next = { set, ids, frames: 0, done }; });
   }
   private async mergedSet(src: ReadonlyMap<string, Partial<Record<MatKey, Arrays>>>, lod: 0 | 1 | 2, name: string, pace: boolean): Promise<MergedSet> {
@@ -390,6 +392,7 @@ export class ExteriorHeroes {
     }
     return { group, parts, shown: '\0', rev: -1 };
   }
+  private hold(g: THREE.Group) { if (this.host.hold) this.host.hold(g); else g.userData.whole = true; }
   private free(g: THREE.Group) {
     g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); (m as unknown as THREE.EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' }); });
   }
