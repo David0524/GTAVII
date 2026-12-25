@@ -17,7 +17,7 @@ const READ = {
     race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones indoors car power use stray carries spot`),
   reward: set('money moneyByLead moneyIf setFlags setRelationships items vendorPerks deferred setDate act relationships'),
   effects: set('setFlags setRelationships relationships items'),
-  line: set('id speaker emotion text pause choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice'),
+  line: set('id speaker emotion text pause choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice tell'),
   choice: set('id text goto confirm if requires disabledText setFlags setRelationships money'),
   requires: set('all any none atLeast relationship money'),
 };

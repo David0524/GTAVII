@@ -140,6 +140,7 @@ import { FirstPicture } from './engine/firstPicture';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
+import { eaten } from './gameplay/items/edible';
 import { shopDoors, onStreet, nearestDoor, nearestCounter, localArea, Greeter, type LocalGoods, type ShopDoor } from './engine/ShopDoors';
 import { variantOf } from './vehicles/assets';
 import { PrebuildPool } from './characters/prebuild';
@@ -1567,14 +1568,14 @@ async function main() {
     },
     vendorBuy: (vendor, good) => !!(gp?.g as unknown as { buyFromVendor?(v: string, g: string): boolean } | undefined)?.buyFromVendor?.(vendor, good),
     shop: (id) => {
-      const g = gp?.g as unknown as { reg: { shops: Map<string, { id: string; name: string; kind: string; stock: { item: string; qty: number; local?: string[] }[]; hours?: [string, string] }>; items: Map<string, { name: string; kind: string }> }; shops: { price(s: string, i: string): number | null }; displayName(id: string, f?: string): string } | undefined;
+      const g = gp?.g as unknown as { reg: { shops: Map<string, { id: string; name: string; kind: string; stock: { item: string; qty: number; local?: string[] }[]; hours?: [string, string] }>; items: Map<string, { name: string; kind: string; food?: boolean }> }; shops: { price(s: string, i: string): number | null }; displayName(id: string, f?: string): string } | undefined;
       const d = g?.reg.shops.get(id); if (!g || !d) return null;
       const kindMap: Record<string, string> = { clothing: 'clothes', pharmacy: 'hardware' };
       const itemKind: Record<string, string> = { consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' };
       const sc = SHOP_TEXT.get(id), extra = d.stock.some((st) => st.local) ? localArea(sc?.local ?? [], player.pos.x, player.pos.z, (ref) => missions?.resolve(ref) ?? null)?.area : undefined; // (he stands at the counter: the neighborhood is his)
       const items = d.stock.filter((st) => !st.local || st.local.includes(extra ?? '')).map((st) => {
         const it = g.reg.items.get(st.item), price = g.shops.price(id, st.item);
-        return it && price !== null ? { id: st.item, name: g.displayName(st.item, it.name), price: price / 100, kind: (itemKind[it.kind] ?? it.kind) as never, size: 'pocket' as const, stock: st.qty < 0 ? undefined : st.qty } : null;
+        return it && price !== null ? { id: st.item, name: g.displayName(st.item, it.name), price: price / 100, kind: (it.kind === 'misc' && eaten(it.name, it.food) ? 'food' : itemKind[it.kind] ?? it.kind) as never, size: 'pocket' as const, stock: st.qty < 0 ? undefined : st.qty } : null;
       }).filter((x): x is NonNullable<typeof x> => !!x);
       const open = !d.hours || ((m: number, [a, b]: [string, string]) => { const t = (h: string) => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + (mm || 0); }; return t(a) <= t(b) ? m >= t(a) && m < t(b) : m >= t(a) || m < t(b); })(worldClock.minutes, d.hours);
       const biz = SHOPS_JSON.find((q) => q.id === id)?.biz, known = open && biz && gp ? gp.g.greetedAt(biz) : null;
@@ -1902,6 +1903,7 @@ async function main() {
       waitTo: (t) => setTime(t),
       audioPlay: (script, line) => audioGlue?.audio.dialogue?.play(script, line),
       voiceDuration: (sp, text) => (audioGlue?.audio as unknown as { voiceDuration?(s: string, t: string): number | undefined } | undefined)?.voiceDuration?.(sp, text),
+      tell: (who) => { const h: Record<string, string> = { 'char.nick_varelas': 'habit_ring', 'char.delphine_moore': 'habit_bracelet' }, ch = who === party.activeId ? body : castStage.bodies().find((b) => b.who === who)?.ch, a = (ch as unknown as { animator?: { habit?(n: string): boolean } } | undefined)?.animator; return !!h[who] && !!a?.habit?.(h[who]); }, // (movement's clips)
       lineSettled: (e) => { lineLog.push({ t: +(performance.now() / 1000).toFixed(1), ...e }); if (lineLog.length > 200) lineLog.shift(); if (e.how === 'cap' || e.how === 'error') console.warn(`dialogue line ${e.script}#${e.line} ended by ${e.how} (voice never settled)`); },
       preloadDialogue: (ids) => { void (audioGlue?.audio as unknown as { preloadDialogue?(i: string[]): Promise<void> } | undefined)?.preloadDialogue?.(ids); },
       gameplay: () => (gp?.g ?? null) as never,

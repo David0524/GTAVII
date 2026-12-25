@@ -89,7 +89,7 @@ export interface Objective { /** where it happens when no marker, to or at says 
   indoors?: { room: string; gate: string; far: string; startM?: number; to?: { room: string; slot: string } };
   /** dialogue in a car: the scene's own, parked there from the step `since` (else from this one) with `driver` at the wheel; the lead sits beside him while they talk */
   car?: { id: string; vclass?: string; model?: string; x: number; z: number; yaw?: number; driver?: string; since?: string } }
-export interface DialogueLine { /** seconds of silence after it, where no voice was heard (a clip carries its own) */ pause?: number; id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
+export interface DialogueLine { /** seconds of silence after it, where no voice was heard (a clip carries its own) */ pause?: number; /** he lies: his small habit just before it (Nick's ring, Delphine's bracelet) */ tell?: boolean; id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
   requires?: Requires; ifRelationship?: Record<string, string>; ifGrade?: string; repeatOnly?: boolean; setFlags?: string[]; setRelationships?: Record<string, number>;
   choices?: DialoguePick[] }
 /** An option. Its condition not met: it stays on screen, greyed, with `disabledText`. money: cents, spent (negative) or earned. */
