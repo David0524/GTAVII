@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_week_dividend",
+  "volume": {
+    "at": "Madison Ave & E 26th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "10:00",
+      "16:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_week_dividend",
+      "at": "Madison Ave & E 26th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

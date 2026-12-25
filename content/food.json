@@ -268,6 +268,65 @@
       }
     ]
   },
+  "serves": {
+    "how": "Said as the plate is set down in front of the player, or of somebody beside them; one line, taking turns; never both at one sitting, never over a story line. Nadine names a track only when a train is about to leave. A regular's line (`regulars`) goes first.",
+    "dishes": [
+      {
+        "dish": "eggs",
+        "room": "interior.herald_lunch_counter",
+        "speaker": "the counterwoman, 50s",
+        "lines": [
+          "Two over easy. Break them yourself, it's the best part.",
+          "Rye toast. White's for people who've given up."
+        ]
+      },
+      {
+        "dish": "reuben",
+        "room": "interior.herald_lunch_counter",
+        "speaker": "the counterwoman, 50s",
+        "lines": [
+          "Both hands. And don't wear that shirt again.",
+          "The pickle's half-sour. So am I, till three."
+        ]
+      },
+      {
+        "dish": "coffee",
+        "room": "interior.herald_lunch_counter",
+        "speaker": "the counterwoman, 50s",
+        "lines": [
+          "It's fresh. That's why it's late.",
+          "I'll fill it till you put your hand over it."
+        ]
+      },
+      {
+        "dish": "porterhouse",
+        "room": "interior.iron_gate",
+        "speaker": "the waiter, 60s",
+        "lines": [
+          "Medium rare. The chef doesn't take other opinions.",
+          "The bone is yours. Nobody here is looking."
+        ]
+      },
+      {
+        "dish": "hanyang",
+        "room": "interior.hanyang_house",
+        "speaker": "the owner's sister, 40s",
+        "lines": [
+          "The small dishes are free. Finish one, another comes. That's the trap.",
+          "Turn the meat once. Once. Talk less, watch it."
+        ]
+      },
+      {
+        "dish": "frank",
+        "room": "interior.penn_station_concourse",
+        "speaker": "Nadine, 50s",
+        "lines": [
+          "Kraut's hot, mustard's hotter. Your train's on nine.",
+          "Lean forward. Everybody forgets to lean forward."
+        ]
+      }
+    ]
+  },
   "specials": {
     "how": "One special a day at the diners and lunch counters. Weather beats the weekday. `say` is what the counter answers when it's looked at.",
     "byDay": {

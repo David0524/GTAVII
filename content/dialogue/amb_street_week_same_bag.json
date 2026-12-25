@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_week_same_bag",
+  "context": "Two neighbors with shopping, comparing receipts.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hk_market",
+      "emotion": "grim",
+      "text": "Same bag. Same store. Same tomatoes. Two dollars more than Easter.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hk_market",
+      "emotion": "practical",
+      "text": "Buy less.",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.hk_market",
+      "emotion": "grim",
+      "text": "I did. That's with less.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

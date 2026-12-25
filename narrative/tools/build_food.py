@@ -371,6 +371,15 @@ REG = [
  ("biz.shamrock_rail", "What you had?", "That one's on the house. It happens twice a year.", "Look who's not dead."),
  ("biz.hanyang_house", "You again. Good. Sit there.", "This isn't on the menu. This is what we eat.", "You got thin."),
 ]
+# ---------------- one line as the plate lands (dishes the Food team has finished, src/food/places.ts; oversight, 25 Dec)
+SERVES = [  # dish, room, who says it, lines
+ ("eggs", "interior.herald_lunch_counter", "the counterwoman, 50s", "Two over easy. Break them yourself, it's the best part.", "Rye toast. White's for people who've given up."),
+ ("reuben", "interior.herald_lunch_counter", "the counterwoman, 50s", "Both hands. And don't wear that shirt again.", "The pickle's half-sour. So am I, till three."),
+ ("coffee", "interior.herald_lunch_counter", "the counterwoman, 50s", "It's fresh. That's why it's late.", "I'll fill it till you put your hand over it."),
+ ("porterhouse", "interior.iron_gate", "the waiter, 60s", "Medium rare. The chef doesn't take other opinions.", "The bone is yours. Nobody here is looking."),
+ ("hanyang", "interior.hanyang_house", "the owner's sister, 40s", "The small dishes are free. Finish one, another comes. That's the trap.", "Turn the meat once. Once. Talk less, watch it."),
+ ("frank", "interior.penn_station_concourse", "Nadine, 50s", "Kraut's hot, mustard's hotter. Your train's on nine.", "Lean forward. Everybody forgets to lean forward."),
+]
 DAYS = {"mon": ("Meat loaf", "Ask me Tuesday what was in it."), "tue": ("Chicken à la king", "It was chicken on Sunday."), "wed": ("Beef stew", "The stew's honest. It's been on since six."),
         "thu": ("Corned beef and cabbage", "Get it. It's the one day he tries."), "fri": ("Fried fish", "Fish came this morning. I saw it."), "sat": ("Reuben on rye", "Thursday's corned beef. It's had time to think."), "sun": ("Pot roast", "His mother's recipe. She'd say it's dry.")}
 WEATHER = {"heat": ("Cold plate and iced coffee", "It's too hot to cook, so he didn't."), "rain": ("Soup, whatever it is", "It's hot. That's the special."), "brownout": ("Everything in the icebox, half price", "Eat fast. So is the ice cream.")}
@@ -391,6 +400,8 @@ FILES[C / "food.json"] = {
  "sit": SIT,
  "regulars": {"how": "Counted per place in visits (a new day or 6 hours apart). `third` from the 3rd visit, `tenth` once at the 10th, `away` once after 10 days without one. Otherwise the shop's own greeting.",
               "places": [{"biz": b, "third": a, "tenth": t, "away": w} for b, a, t, w in REG]},
+ "serves": {"how": "Said as the plate is set down in front of the player, or of somebody beside them; one line, taking turns; never both at one sitting, never over a story line. Nadine names a track only when a train is about to leave. A regular's line (`regulars`) goes first.",
+            "dishes": [{"dish": d, "room": r, "speaker": w, "lines": ls} for d, r, w, *ls in SERVES]},
  "specials": {"how": "One special a day at the diners and lunch counters. Weather beats the weekday. `say` is what the counter answers when it's looked at.",
               "byDay": {k: {"dish": a, "say": b} for k, (a, b) in DAYS.items()}, "byWeather": {k: {"dish": a, "say": b} for k, (a, b) in WEATHER.items()}, "whenBad": HONEST},
  "reviews": [{"id": f"review.{k}", "dateRange": r, "masthead": "biz.evening_dispatch", "head": h, "text": t} for k, r, h, t in REVIEWS]}

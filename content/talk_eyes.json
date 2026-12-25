@@ -1737,6 +1737,88 @@
     "l3": "other"
    }
   },
+  "dlg.amb_street_week_dividend": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_grease": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_half_fare": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_hearings": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_misbegotten": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_week_muggers": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_new_man": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_pippin": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_raisin": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_week_same_bag": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_ten_days": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.stoop_wife",
+    "l3": "npc.stoop_husband"
+   }
+  },
+  "dlg.amb_street_week_the_vote": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
   "dlg.amb_street_wrap": {
    "to": {
     "l1": "npc.photo_assistant",

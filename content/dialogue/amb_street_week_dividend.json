@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_week_dividend",
+  "context": "A bench by the park. An older woman with one share certificate and a lot to say.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "indignant",
+      "text": "Eighty-nine years the electric company paid me my quarter. This spring, nothing.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "impressed",
+      "text": "You had it eighty-nine years?",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.shopper",
+      "emotion": "dignified",
+      "text": "My family. Don't be smart. And the bill went up.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}
