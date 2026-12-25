@@ -1,12 +1,78 @@
 [
  {
+  "lot": "1-01295-0001",
+  "lotToday": [
+   1
+  ],
+  "bin": [],
+  "gameId": [
+   99,
+   100,
+   101,
+   102,
+   103
+  ],
+  "address": "101 Park Avenue, E 40th to E 41st St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known",
+  "footprint": "not known",
+  "use": null,
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "E",
+  "openQuestions": [
+   "Needs a photograph of the 1970s or the tax photographs of about 1940."
+  ],
+  "verdict": "wrong building",
+  "why": "What the game has here is invented. The building there today is of 1982; what stood here in 1974 is in none of the records.",
+  "noMass": "nothing is known of 1974"
+ },
+ {
   "lot": "1-01295-0017",
   "lotToday": null,
   "bin": [
    "1036145"
   ],
   "gameId": [
-   5962
+   5962,
+   5990,
+   5963,
+   5991,
+   5964,
+   5965,
+   5989,
+   5982,
+   5971,
+   5993,
+   5972,
+   5967,
+   5981,
+   5978,
+   5975,
+   5980,
+   5987,
+   5970,
+   5973,
+   5985,
+   5988,
+   5984,
+   5968,
+   5992,
+   5976,
+   5979,
+   5974,
+   5966,
+   5969,
+   5986,
+   5983,
+   5977
   ],
   "address": "354-360 Lexington Avenue, NW corner of E 40th St",
   "name": null,
@@ -46,7 +112,12 @@
   ],
   "gameId": [
    6004,
-   6006
+   6006,
+   6005,
+   6010,
+   6008,
+   6009,
+   6007
   ],
   "address": "363 Lexington Avenue, SE corner of E 41st St",
   "name": null,
@@ -86,7 +157,14 @@
   ],
   "gameId": [
    5995,
-   5998
+   5998,
+   5999,
+   5997,
+   5996,
+   5994,
+   6003,
+   6002,
+   6001
   ],
   "address": "355 Lexington Avenue, NE corner of E 40th St",
   "name": null,
@@ -124,7 +202,8 @@
   ],
   "gameId": [
    5820,
-   5819
+   5819,
+   5821
   ],
   "address": "622 Third Avenue, NW corner of E 40th St",
   "name": null,
@@ -207,7 +286,36 @@
    "1036150"
   ],
   "gameId": [
-   5037
+   5037,
+   5048,
+   5036,
+   5063,
+   5064,
+   5062,
+   5056,
+   5052,
+   5054,
+   5043,
+   5060,
+   5049,
+   5051,
+   5040,
+   5045,
+   5039,
+   5041,
+   5059,
+   5046,
+   5042,
+   5055,
+   5061,
+   5065,
+   5053,
+   5047,
+   5038,
+   5044,
+   5050,
+   5057,
+   5058
   ],
   "address": "364-372 Lexington Avenue, SW corner of E 41st St",
   "name": null,

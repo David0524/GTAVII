@@ -7,7 +7,29 @@
   ],
   "gameId": [
    4972,
-   4973
+   4973,
+   4975,
+   4974,
+   4976,
+   4996,
+   4994,
+   4993,
+   4980,
+   4986,
+   4992,
+   4998,
+   4997,
+   4989,
+   4978,
+   4983,
+   4985,
+   4982,
+   4977,
+   4988,
+   4984,
+   4987,
+   4981,
+   4991
   ],
   "address": "521 Fifth Avenue, NE corner of E 43rd St",
   "name": null,
@@ -86,7 +108,11 @@
    "1035357"
   ],
   "gameId": [
-   5002
+   5002,
+   5003,
+   5001,
+   5000,
+   4999
   ],
   "address": "340 Madison Avenue, west side between E 43rd and E 44th Sts",
   "name": null,
@@ -126,7 +152,24 @@
    "1035360"
   ],
   "gameId": [
-   4892
+   4892,
+   4907,
+   4897,
+   4904,
+   4893,
+   4898,
+   4895,
+   4899,
+   4896,
+   4901,
+   4900,
+   4894,
+   4906,
+   4905,
+   4891,
+   4890,
+   4902,
+   4903
   ],
   "address": "333-335 Madison Avenue, whole block E 43rd to E 44th St, Madison to Vanderbilt Avenue",
   "name": "Biltmore Hotel",
@@ -365,7 +408,15 @@
    "1035365"
   ],
   "gameId": [
-   4968
+   4968,
+   4962,
+   4970,
+   4969,
+   4966,
+   4967,
+   4963,
+   4965,
+   4964
   ],
   "address": "529 Fifth Avenue, SE corner of E 44th St",
   "name": null,

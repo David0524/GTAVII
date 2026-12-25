@@ -410,20 +410,30 @@
   },
   "73#2": {
    "address": "42 West 29th Street",
-   "storeys": null,
-   "use": null,
-   "front": null,
-   "confidence": "D",
+   "storeys": 4,
+   "use": "shop, lofts above",
+   "front": "Narrow tan-brown brick loft, one bay: three upper floors of three- and four-part windows between brick piers with ornament, a stepped brick parapet with a small gable; shop with a long yellow and red sign.",
+   "confidence": "C",
    "verdict": "wrong building",
    "bins": [
     "1015742"
    ],
    "why": "The game has an invented 8-storey cast-iron loft of 29 m. The records give a building of about 16 m (demolition filing 4 storeys, 38 ft).",
    "open": [
-    "No photograph of its own; see the entry for No. 44.",
+    "The photograph is filed under the old lot 72.",
     "Records disagree on height: 38 ft in the filing, 16.2 m in the footprint."
    ],
-   "photos1980s": false
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00830/0072.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 830 lot 72",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ]
   },
   "74": {
    "address": "46-50 West 29th Street",
@@ -513,6 +523,21 @@
    "photos1980s": false,
    "heightM": 18.3,
    "why": "The game has an 18-storey, 70 m tower on this lot (game 5619). By the filing of 2015 the building had 5 storeys and 60 ft (18.3 m); the tower was added after that and must go."
+  },
+  "67": {
+   "address": "32-34 West 29th Street",
+   "storeys": 0,
+   "front": "Open parking lot with a small white booth, bare brick side walls of the neighbors.",
+   "confidence": "C",
+   "verdict": "should not exist",
+   "noRecord": true,
+   "gameIds": [
+    343
+   ],
+   "why": "The game has an invented 5-storey tenement of 18.7 m. The 1980s photograph shows an open parking lot.",
+   "open": [
+    "Open in the 1980s; 1974 not proven."
+   ]
   }
  }
 }

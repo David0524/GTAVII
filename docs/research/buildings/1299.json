@@ -78,6 +78,40 @@
   "why": null
  },
  {
+  "lot": "1-01299-0027",
+  "lotToday": [
+   27
+  ],
+  "bin": [],
+  "gameId": [
+   5749,
+   5750,
+   5751,
+   5752
+  ],
+  "address": "147 East 44th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known",
+  "footprint": "not known",
+  "use": null,
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "E",
+  "openQuestions": [
+   "Needs a photograph of the 1970s or the tax photographs of about 1940."
+  ],
+  "verdict": "wrong building",
+  "why": "What the game has here is invented. The building there today is of 1982; what stood here in 1974 is in none of the records.",
+  "noMass": "nothing is known of 1974"
+ },
+ {
   "lot": "1-01299-0033",
   "lotToday": null,
   "bin": [
@@ -85,7 +119,20 @@
   ],
   "gameId": [
    6082,
-   6081
+   6081,
+   6090,
+   6080,
+   6079,
+   6092,
+   6078,
+   6091,
+   6088,
+   6084,
+   6089,
+   6087,
+   6083,
+   6085,
+   6086
   ],
   "address": "708 Third Avenue, NW corner of E 44th St",
   "name": null,
@@ -194,7 +241,8 @@
    "1036179"
   ],
   "gameId": [
-   5937
+   5937,
+   5938
   ],
   "address": "712-714 Third Avenue",
   "name": null,
@@ -273,7 +321,9 @@
   ],
   "gameId": [
    6093,
-   6095
+   6095,
+   6094,
+   6096
   ],
   "address": "150-156 East 45th Street",
   "name": null,

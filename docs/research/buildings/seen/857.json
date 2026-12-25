@@ -36,9 +36,9 @@
   },
   "4": {
    "address": "239-241 Fifth Avenue",
-   "storeys": "4 (demolition filing)",
-   "use": "shop or offices, floors above (seen only in part)",
-   "front": "Low light-colored front with rows of dark windows over a dark ground floor; only a part of it shows, in shade, beside No. 235-237.",
+   "storeys": 4,
+   "use": "shop or offices",
+   "front": "Modern flat front, wider than high: three upper floors, each one long band of many narrow dark windows between smooth light gray bands, over a dark ground floor of glass and granite; no cornice, flat top.",
    "confidence": "C",
    "verdict": "wrong building",
    "noRecord": true,
@@ -47,8 +47,8 @@
    "heightM": 16.8,
    "why": "The game has an invented 13-storey cast-iron loft of 46.7 m. A low house of 4 storeys, about 16.8 m (55 ft in the 2008 demolition filing), stood here; the landmark record gives granite and glass.",
    "open": [
-    "Not in the building records as standing in 1974; known from the landmark record, the demolition filing and the edge of lot 2's photograph.",
-    "Bays, window type and cornice cannot be read; no photograph of its own."
+    "In deep shade in the photograph.",
+    "Not in the building records; the landmark record gives granite and glass, altered 1953."
    ],
    "photos1980s": false,
    "extraPhotos": [
@@ -59,7 +59,18 @@
      "date": "c. 1982-1987",
      "shows": "part of the front, at the left edge",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00857/0004.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 857 lot 4",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
     }
+   ],
+   "gameIds": [
+    275
    ]
   },
   "6": {
@@ -156,6 +167,10 @@
     "What stood north of it up to E 28th St (lot 46) has no record or photograph.",
     "The caption's house number is cut off; 390 is from the demolition filing.",
     "1980s sign on the side wall, not readable."
+   ],
+   "gameIds": [
+    995,
+    994
    ]
   },
   "62": {
@@ -233,6 +248,18 @@
    "open": [
     "No photograph of its own; identified by its position north of No. 72 in that photograph.",
     "Base, top and storey count not visible."
+   ]
+  },
+  "46": {
+   "address": "402-406 Park Avenue South, SW corner of E 28th St",
+   "storeys": 0,
+   "front": "Open parking lot full of cars, bare walls of the neighbors behind.",
+   "confidence": "C",
+   "verdict": "ok",
+   "noRecord": true,
+   "open": [
+    "Open in the 1980s; 1974 not proven.",
+    "The photograph's label reads 42-46 Park Avenue South; the lot number is right."
    ]
   }
  }

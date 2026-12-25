@@ -26,3 +26,17 @@ stlouis|2533/i-003.jpg|limestone=0.38,0.15,0.46,0.16;red brick=0.51,0.1,0.55,0.2
 seville|2602/i-005.jpg|limestone=0.303,0.22,0.314,0.33;red brick=0.278,0.242,0.296,0.25
 seville|2602/i-007.jpg|window frame=0.365,0.445,0.405,0.45;red brick=0.42,0.4,0.45,0.5
 mansfield|2517/i-001.jpg|limestone base=0.43,0.725,0.47,0.735;red brick=0.6,0.65,0.64,0.67
+graybar|2554/i-004.jpg|limestone=0.2,0.45,0.31,0.53;tan brick=0.29,0.05,0.36,0.14
+graybar|2554/i-007.jpg|limestone=0.24,0.49,0.34,0.56;tan brick=0.31,0.06,0.38,0.2
+yaleclub|2579/i-002.jpg|limestone=0.41,0.5,0.435,0.58;tan brick=0.43,0.25,0.475,0.28
+yaleclub|2579/i-003.jpg|limestone=0.47,0.6,0.5,0.66;tan brick=0.495,0.39,0.53,0.45
+haskins|2417/i-010.jpg|terracotta=0.115,0.55,0.155,0.66;blonde brick=0.38,0.08,0.43,0.2
+haskins|2417/i-008.jpg|terracotta=0.42,0.58,0.432,0.64;blonde brick=0.475,0.25,0.51,0.33
+burrill|2326/i-002.jpg|limestone=0.205,0.72,0.25,0.78;red brick=0.42,0.29,0.455,0.34;neighbor stone=0.02,0.3,0.04,0.38
+burrill|2326/i-000.jpg|neighbor stone=0.01,0.4,0.05,0.6;red brick=0.33,0.56,0.42,0.72
+e41_18|2581/i-006.jpg|white pier=0.33,0.3,0.36,0.37;beige spandrel=0.41,0.415,0.43,0.45
+e41_18|2581/i-007.jpg|white pier=0.47,0.6,0.54,0.85;beige spandrel=0.11,0.34,0.15,0.41
+barbey|2687/i-013.jpg|neighbor stone=0.905,0.1,0.935,0.25;red brick=0.1,0.1,0.14,0.25;red terracotta=0.17,0.1,0.33,0.115
+pennclub|2379/i-043.jpg|white terracotta=0.555,0.35,0.59,0.46;red brick=0.622,0.36,0.638,0.44
+pennclub|2379/i-044.jpg|white terracotta=0.15,0.02,0.34,0.05;red brick=0.3,0.5,0.35,0.8
+pershing|2556/i-010.jpg|granite=0.03,0.67,0.25,0.7;multicolored brick=0.1,0.015,0.19,0.05

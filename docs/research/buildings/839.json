@@ -883,6 +883,50 @@
   "why": null
  },
  {
+  "lot": "1-00839-0050",
+  "lotToday": [
+   7501
+  ],
+  "bin": [],
+  "gameId": [
+   1055
+  ],
+  "address": "about 414-420 Fifth Avenue, SW corner of W 38th St (old Franklin Simon store)",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 8",
+  "footprint": "not known",
+  "use": "department store until 1977 or earlier",
+  "front": "Large corner block with a rounded corner, long side on Fifth: two lower floors clad in white with wide windows and dark red awnings, a dark band floor between two ledges, then four floors of dark masonry, a ledge floor, a light colonnade of closely set windows on the top floor, and a deep green copper cornice, sloping out on both streets. A single column of windows runs up the round corner.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00839/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 839 lot 50",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph's label shows only the end of the number, '-20 Fifth Avenue'.",
+   "Storeys counted in a dim photograph: 8, perhaps 9. No height in any record.",
+   "How far it reached toward W 37th St, and what stood on that corner, is not known.",
+   "Store: LP-2271 puts Franklin Simon between W 37th and W 38th; published accounts disagree on when it left (early 1960s or 1977). Whether the store was open in 1974 is not proven.",
+   "The white cladding of the lower floors could be later than 1974."
+  ],
+  "verdict": "missing",
+  "why": "The game has open ground and one invented 1-storey shop along the whole west side of Fifth Avenue from W 37th to W 38th Street, across from Lord & Taylor. A large corner building of about eight storeys stood here.",
+  "noMass": "outline and height not in any record"
+ },
+ {
   "lot": "1-00839-0055",
   "lotToday": null,
   "bin": [

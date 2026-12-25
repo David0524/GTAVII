@@ -8,7 +8,10 @@
   "gameId": [
    4462,
    4467,
-   4466
+   4466,
+   4465,
+   4464,
+   4463
   ],
   "address": "1120 Avenue of the Americas, W 43rd to W 44th St",
   "name": null,
@@ -162,7 +165,21 @@
   ],
   "gameId": [
    5364,
-   5379
+   5379,
+   5362,
+   5363,
+   5376,
+   5369,
+   5375,
+   5378,
+   5374,
+   5366,
+   5367,
+   5372,
+   5365,
+   5370,
+   5373,
+   5380
   ],
   "address": "23 West 43rd Street",
   "name": null,
@@ -202,7 +219,8 @@
    5387,
    5386,
    5390,
-   5389
+   5389,
+   5388
   ],
   "address": "15 West 43rd Street",
   "name": "Princeton Club of New York",
@@ -243,7 +261,9 @@
   "gameId": [
    5384,
    5381,
-   5383
+   5383,
+   5385,
+   5382
   ],
   "address": "7 West 43rd Street",
   "name": "Century Association Clubhouse",
@@ -706,7 +726,12 @@
   "gameId": [
    4545,
    4546,
-   4547
+   4547,
+   4551,
+   4552,
+   4550,
+   4549,
+   4548
   ],
   "address": "522 Fifth Avenue, SW corner of W 44th St",
   "name": "Morgan Guaranty Trust Co.",

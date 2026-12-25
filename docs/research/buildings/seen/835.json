@@ -230,6 +230,23 @@
     "No photograph of its own (condominium lot); only the lower floors are seen at the edge of the neighbors' photographs.",
     "The Sixth Avenue front is not seen."
    ]
+  },
+  "61": {
+   "address": "32 West 34th Street",
+   "storeys": "not known",
+   "front": null,
+   "confidence": "E",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    1991
+   ],
+   "photos1980s": false,
+   "noMass": "nothing is known of 1974",
+   "why": "What the game has here is invented. The building there today is of 1978; what stood here in 1974 is in none of the records.",
+   "open": [
+    "Needs a photograph of the 1970s or the tax photographs of about 1940."
+   ]
   }
  }
 }

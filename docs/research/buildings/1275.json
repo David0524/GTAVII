@@ -64,6 +64,47 @@
   "why": "The game has an invented 5-storey tenement of 18.7 m on this corner. A big light masonry office block of about 11 storeys stood here."
  },
  {
+  "lot": "1-01275-0006",
+  "lotToday": [
+   6
+  ],
+  "bin": [],
+  "gameId": [
+   2475
+  ],
+  "address": "3 East 40th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": "not known",
+  "use": "shop or office",
+  "front": "Low black front of about two storeys, closed above a sign in white letters (seen as VARILEX), directly against the white side wall of a taller building behind.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 6",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Black front could be later than 1974.",
+   "Height not known."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 4-storey tenement. The 1980s photograph shows a low black front of about two storeys.",
+  "noMass": "height not known"
+ },
+ {
   "lot": "1-01275-0008",
   "lotToday": null,
   "bin": [
@@ -336,7 +377,16 @@
   ],
   "gameId": [
    4529,
-   4531
+   4531,
+   4530,
+   4521,
+   4528,
+   4525,
+   4523,
+   4522,
+   4527,
+   4526,
+   4524
   ],
   "address": "100 Park Avenue, west side between E 40th and E 41st Sts",
   "name": null,
@@ -418,7 +468,17 @@
   ],
   "gameId": [
    4421,
-   5712
+   5712,
+   4424,
+   4422,
+   4433,
+   5683,
+   4434,
+   4435,
+   4425,
+   4423,
+   4432,
+   5713
   ],
   "address": "295-297 Madison Avenue, SE corner of E 41st St",
   "name": "Lefcourt Colonial Building",
@@ -700,7 +760,14 @@
    "1035328"
   ],
   "gameId": [
-   5143
+   5143,
+   5141,
+   5140,
+   5145,
+   5147,
+   5146,
+   5142,
+   5144
   ],
   "address": "473-477 Fifth Avenue, SE corner of E 41st St",
   "name": null,

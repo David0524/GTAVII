@@ -1283,6 +1283,45 @@
   "why": null
  },
  {
+  "lot": "1-00830-0067",
+  "lotToday": [
+   67
+  ],
+  "bin": [],
+  "gameId": [
+   343
+  ],
+  "address": "32-34 West 29th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": "not known",
+  "use": null,
+  "front": "Open parking lot with a small white booth, bare brick side walls of the neighbors.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00830/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 830 lot 67",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Open in the 1980s; 1974 not proven."
+  ],
+  "verdict": "should not exist",
+  "why": "The game has an invented 5-storey tenement of 18.7 m. The 1980s photograph shows an open parking lot."
+ },
+ {
   "lot": "1-00830-0069",
   "lotToday": null,
   "bin": [
@@ -1452,7 +1491,7 @@
   "builtSource": null,
   "demolished": 2013,
   "heightM": 16.2,
-  "storeys": null,
+  "storeys": 4,
   "footprint": [
    {
     "bin": "1015742",
@@ -1481,15 +1520,24 @@
     ]
    }
   ],
-  "use": null,
-  "front": null,
+  "use": "shop, lofts above",
+  "front": "Narrow tan-brown brick loft, one bay: three upper floors of three- and four-part windows between brick piers with ornament, a stepped brick parapet with a small gable; shop with a long yellow and red sign.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00830/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 830 lot 72",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of its own; see the entry for No. 44.",
+   "The photograph is filed under the old lot 72.",
    "Records disagree on height: 38 ft in the filing, 16.2 m in the footprint."
   ],
   "verdict": "wrong building",
@@ -1730,7 +1778,8 @@
   "gameId": [
    5622,
    5619,
-   5620
+   5620,
+   5621
   ],
   "address": "250-252 Fifth Avenue, NW corner of W 28th St",
   "name": "Second National Bank",

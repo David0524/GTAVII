@@ -706,7 +706,11 @@
   ],
   "gameId": [
    4910,
-   4911
+   4911,
+   4913,
+   4909,
+   4912,
+   4908
   ],
   "address": "272 Fifth Avenue, NW corner of W 29th St",
   "name": "Marble Collegiate Church",
@@ -1109,7 +1113,9 @@
    "1080723"
   ],
   "gameId": [
-   4356
+   4356,
+   4358,
+   4357
   ],
   "address": "1212-1216 Broadway, SE corner of W 30th St",
   "name": null,
@@ -1185,12 +1191,413 @@
    366,
    364
   ],
-  "address": "1205-1227 Broadway, SW corner of W 30th St",
+  "address": "1205-1213 Broadway, NW corner of W 29th St",
   "name": null,
   "built": 1920,
   "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
   "demolished": 2015,
-  "heightM": 37.8,
+  "heightM": 11,
+  "storeys": 3,
+  "footprint": [
+   {
+    "bin": "1015757",
+    "areaM2": 2410,
+    "outline": [
+     [
+      -257.1,
+      -578.5
+     ],
+     [
+      -227.1,
+      -578.6
+     ],
+     [
+      -225.3,
+      -574
+     ],
+     [
+      -220.4,
+      -561.2
+     ],
+     [
+      -216,
+      -550
+     ],
+     [
+      -204.5,
+      -520.2
+     ],
+     [
+      -205.5,
+      -518.8
+     ],
+     [
+      -246.2,
+      -518.8
+     ],
+     [
+      -246.2,
+      -518.8
+     ],
+     [
+      -246.2,
+      -518.8
+     ],
+     [
+      -246.3,
+      -518.8
+     ],
+     [
+      -246.3,
+      -518.8
+     ],
+     [
+      -246.4,
+      -518.9
+     ],
+     [
+      -246.5,
+      -518.9
+     ],
+     [
+      -246.5,
+      -519
+     ],
+     [
+      -246.6,
+      -519
+     ],
+     [
+      -246.6,
+      -519.1
+     ],
+     [
+      -246.6,
+      -519.1
+     ],
+     [
+      -246.6,
+      -519.2
+     ],
+     [
+      -246.7,
+      -519.2
+     ],
+     [
+      -246.7,
+      -519.3
+     ],
+     [
+      -246.7,
+      -519.4
+     ],
+     [
+      -246.7,
+      -519.4
+     ],
+     [
+      -246.7,
+      -519.4
+     ],
+     [
+      -246.7,
+      -519.6
+     ],
+     [
+      -246.8,
+      -529.3
+     ],
+     [
+      -246.8,
+      -545.3
+     ],
+     [
+      -240.8,
+      -545.3
+     ],
+     [
+      -242.3,
+      -548.5
+     ],
+     [
+      -245.1,
+      -548.5
+     ],
+     [
+      -245.8,
+      -552.5
+     ],
+     [
+      -271.6,
+      -548
+     ],
+     [
+      -272,
+      -550.6
+     ],
+     [
+      -274.7,
+      -565.2
+     ],
+     [
+      -260.9,
+      -567.6
+     ],
+     [
+      -257.1,
+      -568.3
+     ],
+     [
+      -257.1,
+      -578.5
+     ]
+    ]
+   }
+  ],
+  "use": "shops, offices or lofts above",
+  "front": "Three storeys of smooth tan-yellow brick round a cut-off corner: wide multi-pane metal windows on the two upper floors, about five bays on W 29th St and more along Broadway, one narrow window per floor on the corner; light stone bands, a plain light parapet stepping up to the corner. Shop signs all round the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 14",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is filed under the old lot 14.",
+   "How far it reached along Broadway is not measured."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented buildings here. A low 3-storey corner building stood here (demolition filing 3 storeys, 36 ft).",
+  "noMass": "one footprint record of 37.8 m covers the three buildings of the Broadway end; their outlines are not known"
+ },
+ {
+  "lot": "1-00831-0068",
+  "lotToday": [
+   7503
+  ],
+  "bin": [
+   "1015757"
+  ],
+  "gameId": [
+   367,
+   365,
+   366,
+   364
+  ],
+  "address": "1215-1225 Broadway",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2015,
+  "heightM": 29,
+  "storeys": 9,
+  "footprint": [
+   {
+    "bin": "1015757",
+    "areaM2": 2410,
+    "outline": [
+     [
+      -257.1,
+      -578.5
+     ],
+     [
+      -227.1,
+      -578.6
+     ],
+     [
+      -225.3,
+      -574
+     ],
+     [
+      -220.4,
+      -561.2
+     ],
+     [
+      -216,
+      -550
+     ],
+     [
+      -204.5,
+      -520.2
+     ],
+     [
+      -205.5,
+      -518.8
+     ],
+     [
+      -246.2,
+      -518.8
+     ],
+     [
+      -246.2,
+      -518.8
+     ],
+     [
+      -246.2,
+      -518.8
+     ],
+     [
+      -246.3,
+      -518.8
+     ],
+     [
+      -246.3,
+      -518.8
+     ],
+     [
+      -246.4,
+      -518.9
+     ],
+     [
+      -246.5,
+      -518.9
+     ],
+     [
+      -246.5,
+      -519
+     ],
+     [
+      -246.6,
+      -519
+     ],
+     [
+      -246.6,
+      -519.1
+     ],
+     [
+      -246.6,
+      -519.1
+     ],
+     [
+      -246.6,
+      -519.2
+     ],
+     [
+      -246.7,
+      -519.2
+     ],
+     [
+      -246.7,
+      -519.3
+     ],
+     [
+      -246.7,
+      -519.4
+     ],
+     [
+      -246.7,
+      -519.4
+     ],
+     [
+      -246.7,
+      -519.4
+     ],
+     [
+      -246.7,
+      -519.6
+     ],
+     [
+      -246.8,
+      -529.3
+     ],
+     [
+      -246.8,
+      -545.3
+     ],
+     [
+      -240.8,
+      -545.3
+     ],
+     [
+      -242.3,
+      -548.5
+     ],
+     [
+      -245.1,
+      -548.5
+     ],
+     [
+      -245.8,
+      -552.5
+     ],
+     [
+      -271.6,
+      -548
+     ],
+     [
+      -272,
+      -550.6
+     ],
+     [
+      -274.7,
+      -565.2
+     ],
+     [
+      -260.9,
+      -567.6
+     ],
+     [
+      -257.1,
+      -568.3
+     ],
+     [
+      -257.1,
+      -578.5
+     ]
+    ]
+   }
+  ],
+  "use": "shops, lofts above",
+  "front": "Broad dark brick loft: a tall light stone base with flat pilasters and very large windows, a stone ledge, then six floors of brick with paired and single windows in a close grid, and a deep dark cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 64",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is filed under the old lot 64."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented buildings here. A 9-storey loft stood between two low corner buildings (demolition filing 9 storeys, 95 ft).",
+  "noMass": "one footprint record of 37.8 m covers the three buildings of the Broadway end; their outlines are not known"
+ },
+ {
+  "lot": "1-00831-0068",
+  "lotToday": [
+   7503
+  ],
+  "bin": [
+   "1015757"
+  ],
+  "gameId": [
+   367,
+   365,
+   366,
+   364
+  ],
+  "address": "1227 Broadway, SW corner of W 30th St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2015,
+  "heightM": 12.8,
   "storeys": 4,
   "footprint": [
    {
@@ -1365,12 +1772,12 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "One record (37.8 m) covers several buildings: filings give 1227 Broadway 4 storeys, 1225 9 storeys, 1205 3 storeys. Only the corner is in a photograph.",
-   "1980s shop signs, not readable."
+   "1980s shop signs, not readable.",
+   "How far it reached along Broadway is not measured."
   ],
   "verdict": "wrong building",
-  "why": "The game has invented buildings here (4 to 14 storeys). The records give one footprint for the whole Broadway end; on the corner stood a 4-storey brick building with shops (demolition filing 42 ft).",
-  "noMass": "one record of 37.8 m for several buildings of 3 to 9 storeys"
+  "why": "The game has invented buildings here. A 4-storey brick building with shops stood on the corner (demolition filing 4 storeys, 42 ft).",
+  "noMass": "one footprint record of 37.8 m covers the three buildings of the Broadway end; their outlines are not known"
  },
  {
   "lot": "1-00831-0078",

@@ -21,7 +21,7 @@ const list = mine.map((b) => {
   return {
     lot: b.lot, bin: b.bin, name: b.name, stood1974: stood, built: b.year || null, demolished: b.demolished || (b.historic ? 'yes, year unknown' : null), heightM: b.heightM || null, areaM2: Math.round(b.area),
     box: { x: [+q.minX.toFixed(1), +q.maxX.toFixed(1)], z: [+q.minZ.toFixed(1), +q.maxZ.toFixed(1)] }, outline: b.poly[0].map((p) => p.map((v) => +v.toFixed(1))),
-    game: hits.map(({ g, a }) => ({ id: g.id, coversPct: Math.round((100 * a) / b.area), heightM: +g.heightM.toFixed(1), floors: g.floors, year: g.year, style: g.style, standIn: g.standIn })),
+    game: hits.map(({ g, a }) => ({ id: g.id, coversPct: Math.round((100 * a) / b.area), insidePct: Math.round((100 * a) / g.area), heightM: +g.heightM.toFixed(1), floors: g.floors, year: g.year, style: g.style, standIn: g.standIn })),
   };
 }).sort((a, b) => a.lot - b.lot);
 const lots = [...c.pluto.entries()].filter(([k]) => +k.slice(1, 6) === block && (!only.size || only.has(+k.slice(6)))).map(([k, r]) => ({ lot: +k.slice(6), address: r.address, built: +r.yearbuilt || null, altered: [r.yearalter1, r.yearalter2].map(Number).filter(Boolean), floors: +r.numfloors || null, buildings: +r.numbldgs || 0, class: r.bldgclass, historicDistrict: r.histdist, landmark: r.landmark })).sort((a, b) => a.lot - b.lot);

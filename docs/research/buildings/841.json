@@ -7,7 +7,13 @@
   ],
   "gameId": [
    5132,
-   5139
+   5139,
+   5133,
+   5137,
+   5135,
+   5134,
+   5138,
+   5136
   ],
   "address": "1040 Sixth Avenue, NE corner of W 39th St",
   "name": null,
@@ -1066,7 +1072,12 @@
   ],
   "gameId": [
    4571,
-   4581
+   4581,
+   4584,
+   4576,
+   4583,
+   4574,
+   4577
   ],
   "address": "38-40 West 40th Street (American Radiator Building)",
   "name": "American Radiator Building",
@@ -1105,7 +1116,9 @@
    "1080744"
   ],
   "gameId": [
-   4376
+   4376,
+   4377,
+   4378
   ],
   "address": "39th Street front of 50 West 40th Street (lot 75, running through the block)",
   "name": null,

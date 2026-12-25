@@ -558,6 +558,23 @@
    "open": [
     "No photograph (condominium lot)."
    ]
+  },
+  "89": {
+   "address": "972-974 Sixth Avenue",
+   "storeys": "not known",
+   "front": null,
+   "confidence": "E",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    1496
+   ],
+   "photos1980s": false,
+   "noMass": "nothing is known of 1974",
+   "why": "What the game has here is invented. The building there today is of 1977, a 2-storey shop building; what stood here in 1974 is in none of the records.",
+   "open": [
+    "Needs a photograph of the 1970s or the tax photographs of about 1940."
+   ]
   }
  }
 }

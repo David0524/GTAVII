@@ -607,16 +607,26 @@
    }
   ],
   "use": "not known (perhaps parking)",
-  "front": null,
+  "front": "Dark brick loft of regular bays: a light ledge above the second floor, single windows above, the top floor with round-arched windows and small light keystones. A vertical PARK sign hangs next door to the east.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
    "The photograph filed under lot 35 shows a tall dark building of 10 or more storeys, probably No. 33, with a PARK sign on the building to the right; it does not show these two clearly.",
    "Not in the building records.",
-   "Height and storeys only from the filings."
+   "Height and storeys only from the filings.",
+   "In shade and steep in the photograph; storeys counted as 6 to 8, the filings give 6."
   ],
   "verdict": "wrong building",
   "why": "The game has two invented tenements of 4 and 5 storeys (15 and 19 m). The 2011 demolition filings give two 6-storey buildings of 60 ft here."
@@ -629,7 +639,8 @@
   ],
   "gameId": [
    4366,
-   4367
+   4367,
+   4368
   ],
   "address": "66 East 34th Street, on Park Avenue",
   "name": null,
@@ -988,7 +999,16 @@
   ],
   "gameId": [
    5267,
-   5276
+   5276,
+   5266,
+   5272,
+   5275,
+   5274,
+   5271,
+   5270,
+   5269,
+   5268,
+   5273
   ],
   "address": "178 Madison Avenue, SW corner of E 34th St",
   "name": null,

@@ -505,6 +505,26 @@
    "open": [
     "No photograph (condominium lot; old lot not found on disk). Storeys from the record."
    ]
+  },
+  "7503": {
+   "address": "278 Park Avenue South, E 21st to E 22nd St",
+   "storeys": "not known",
+   "front": null,
+   "confidence": "E",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    1758,
+    1759,
+    1760,
+    1761
+   ],
+   "photos1980s": false,
+   "noMass": "nothing is known of 1974",
+   "why": "What the game has here is invented. The building there today is of 1986; what stood here in 1974 is in none of the records.",
+   "open": [
+    "Needs a photograph of the 1970s or the tax photographs of about 1940."
+   ]
   }
  }
 }

@@ -1,5 +1,37 @@
 [
  {
+  "lot": "1-00838-0001",
+  "lotToday": [
+   1
+  ],
+  "bin": [],
+  "gameId": [
+   2283,
+   2284
+  ],
+  "address": "980 Sixth Avenue, W 36th to W 37th St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known",
+  "footprint": "not known",
+  "use": null,
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "E",
+  "openQuestions": [
+   "Needs a photograph of the 1970s or the tax photographs of about 1940."
+  ],
+  "verdict": "wrong building",
+  "why": "What the game has here is invented. The building there today is of about 1986, a tower already seen in the 1980s photograph; what stood here in 1974 is in none of the records.",
+  "noMass": "nothing is known of 1974"
+ },
+ {
   "lot": "1-00838-0008",
   "lotToday": null,
   "bin": [

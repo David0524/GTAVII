@@ -287,12 +287,26 @@
    "address": "294 Fifth Avenue",
    "storeys": 5,
    "use": "shop, floors above",
-   "front": "Old row house painted pink or light tan, 3 bays of double-hung windows with lintels, dark flat cornice; sign and shop front below.",
+   "front": "Old row house painted light tan: three upper floors of 3 double-hung windows with small sills, small round wall anchors between the floors, a deep dark flat cornice; second floor a light wide window of several parts, a white restaurant sign below it, plain shop front.",
    "confidence": "C",
    "verdict": "wrong building",
    "why": "The game has one invented 6-storey tenement here. No. 294 was a low 5-storey row house with 3 bays and a dark cornice.",
    "bins": [
     "1015789"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00832/0045.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 832 lot 45",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "The photograph is filed under the old lot 45."
    ]
   },
   "46": {

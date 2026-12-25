@@ -45,7 +45,7 @@ for lot, s in S['seen'].items():
     bs = [] if s.get('noRecord') else [b for b in D['buildings'] if b['lot'] == lot and b['stood1974'] != 'no' and (not s.get('bins') or b['bin'] in s['bins'])]
     assert bs or s.get('noRecord'), f'lot {lot}: no building in the records; set noRecord if a photograph alone shows it'
     assert s['confidence'] in 'ABCDE' and s['verdict'] in VERDICTS, lot
-    P = lots.get(lot, {}); ids = s.get('gameIds') or [g['id'] for b in bs for g in b['game'] if g['coversPct'] > (2 if g['standIn'] else 15)]; ids = list(dict.fromkeys(ids))
+    P = lots.get(lot, {}); ids = s.get('gameIds') or [g['id'] for b in bs for g in b['game'] if g['coversPct'] > (2 if g['standIn'] else 15) or (not g['standIn'] and g['insidePct'] > 60)]; ids = list(dict.fromkeys(ids))
     standin = [g for b in bs for g in b['game'] if g['coversPct'] > 15 and g['standIn']]
     r = {'lot': f'1-{block:05d}-{lot:04d}', 'lotToday': None if any(not b['demolished'] for b in bs) else sorted({x['lot'] for x in D['buildings'] if x['stood1974'] == 'no' and set(ids) & {g['id'] for g in x['game']}}) or None,
          'bin': [b['bin'] for b in bs], 'gameId': ids, 'address': s.get('address') or P.get('address'), 'name': s.get('name'),

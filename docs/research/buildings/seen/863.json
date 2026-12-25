@@ -114,8 +114,8 @@
    "address": "45-47 East 33rd Street",
    "storeys": "6 (demolition filings, 60 ft)",
    "use": "not known (perhaps parking)",
-   "front": null,
-   "confidence": "D",
+   "front": "Dark brick loft of regular bays: a light ledge above the second floor, single windows above, the top floor with round-arched windows and small light keystones. A vertical PARK sign hangs next door to the east.",
+   "confidence": "C",
    "verdict": "wrong building",
    "noRecord": true,
    "built": null,
@@ -152,7 +152,18 @@
    "open": [
     "The photograph filed under lot 35 shows a tall dark building of 10 or more storeys, probably No. 33, with a PARK sign on the building to the right; it does not show these two clearly.",
     "Not in the building records.",
-    "Height and storeys only from the filings."
+    "Height and storeys only from the filings.",
+    "In shade and steep in the photograph; storeys counted as 6 to 8, the filings give 6."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00863/0035.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 863 lot 35",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
    ]
   },
   "44": {

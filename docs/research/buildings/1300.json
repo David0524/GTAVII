@@ -7,7 +7,16 @@
   ],
   "gameId": [
    4349,
-   4347
+   4347,
+   4353,
+   4351,
+   4350,
+   4352,
+   4346,
+   4348,
+   4344,
+   4345,
+   4343
   ],
   "address": "230 Park Avenue, between E 45th and E 46th St",
   "name": "New York Central Building",
@@ -345,7 +354,8 @@
   ],
   "gameId": [
    5939,
-   5941
+   5941,
+   5940
   ],
   "address": "730 Third Avenue, W side from E 45th to E 46th St",
   "name": null,
@@ -596,7 +606,11 @@
   "gameId": [
    6072,
    6077,
-   6071
+   6071,
+   6075,
+   6073,
+   6074,
+   6076
   ],
   "address": "140 East 46th Street, SE corner of Lexington Avenue",
   "name": null,
@@ -866,7 +880,9 @@
   ],
   "gameId": [
    4205,
-   4204
+   4204,
+   4206,
+   4203
   ],
   "address": "237 Park Avenue, E 45th to E 46th St, toward Lexington Avenue",
   "name": null,

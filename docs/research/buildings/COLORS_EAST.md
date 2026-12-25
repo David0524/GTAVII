@@ -1,4 +1,4 @@
-# Wall colors, Broadway and east: fourteen fronts
+# Wall colors, Broadway and east: twenty-four fronts
 
 Measured in color photographs printed in the city's public landmark reports (2004 to 2025), and read in their text. Numbers are the
 wall divided by a known surface in the same picture, linear light, red / green / blue. "R:B" is how much redder than that surface.
@@ -25,7 +25,22 @@ Nobody has yet compared these numbers with the running game.
 | Hotel Mansfield, 12 W 44th | 3349 | not built by hand yet | Red brick, cream stone base, orange-brown bay windows, green copper on top (LP-2517) | its base | 0.70 / 0.32 / 0.33, R:B 2.1 | - | one picture only |
 | 47 to 55 W 28th (Tin Pan Alley) | 2501, 1402, 1411, 505, 1053 | exteriors 1 | Painted fronts, gray-beige with dark gray-green cornices in 2019 (LP-2626 to 2630). **Paint: says nothing about 1974** | - | - | - | no |
 
-**What the red brick fronts share.** Against clean limestone in the same light, the red brick of six buildings is 1.3 to 2.2 times redder and
+## Ten more, none of them built by hand yet
+
+| Building | Game | Wall, in words (source) | Measured against | Picture 1 | Picture 2 | Firm? |
+|---|---|---|---|---|---|---|
+| Graybar, 420 Lexington | 5550 | Tan brick, bricks mixed from orange-tan to gray, light gray joints; limestone base and three portals; some window strips filled with black brick; gold-colored panels over the north entrance (LP-2554) | its limestone | 0.81 / 0.68 / 0.61, R:B 1.3 | 0.93 / 0.82 / 0.76, R:B 1.2 | yes: warmer than the limestone, a fifth to a third darker |
+| Yale Club, 50 Vanderbilt | 3421 | Tan-gray brick between a limestone base and glazed terracotta on top; copper cornice; side wall to the west red brick (LP-2579) | its limestone | 1.57 / 1.62 / 1.83, stone partly soiled | 0.79 / 0.80 / 0.80, R:B 1.0 | tint yes: no redder than the limestone, so gray-beige, not yellow; brightness no |
+| Pershing Square Building, 125 Park | 5068, 5066 | Bricks of many colors, cream to brown to gray, laid in patterns, made to look old; colored terracotta; pink-gray granite at the street (LP-2556) | its granite | 0.92 / 1.01 / 1.03 | - | one picture, near the street. From across the street the brick reads warm brown-gray |
+| 18 E 41st St | 3711 | White glazed terracotta piers, beige spandrels with blue details, brown brick side walls (LP-2581) | its white piers | spandrel 0.54 / 0.41 / 0.32, R:B 1.7 | 0.66 / 0.51 / 0.41, R:B 1.6 | yes: spandrels about half as light as the piers and clearly browner |
+| Haskins & Sells, 35 W 39th | 998 | White glazed terracotta base with yellow marble and red roundels; blonde brick above, terracotta top (LP-2417) | its terracotta | 0.94 / 0.92 / 0.91 | 1.22 / 1.22 / 1.18 | yes: the brick is as light and as neutral as the terracotta |
+| Barbey Building, 15 W 38th | 1662 | Red brick frame, red terracotta grid, a little paler and more orange than the brick (LP-2687) | light stone front next door | brick 0.59 / 0.29 / 0.26, R:B 2.2; terracotta 0.72 / 0.46 / 0.39, R:B 1.8 | - | one picture only |
+| Burrill House, 36 E 38th | 3209 | Red brick, limestone base and window frames gone brown-gray, copper balustrade gone green (LP-2326) | light stone house next door | 0.50 / 0.28 / 0.27, R:B 1.8 | 0.54 / 0.30 / 0.30, R:B 1.8 | yes, color and brightness |
+| Penn Club (old Yale Club), 30-32 W 44th | 1881 | Red brick with glazed dark headers, white terracotta, green copper cornice and roof (LP-2379) | its white terracotta | 0.25 / 0.16 / 0.23 | 0.43 / 0.24 / 0.30, R:B 1.4 | red and dark: a fifth to a third of the white. The slides are faded to purple: tint not to be used |
+| 2 Park Avenue | 4751, 4749, 4750, 4745 | Gray-brown brick; ochre stone base; ochre terracotta bands on top broken by blue-green, purple-red and black (LP-2186) | - | - | - | words only: base and brick never stand in the same light |
+| 500 Fifth | none | Buff brick, limestone and terracotta of nearly the same warm gray-beige; light green metal between the windows of floors 2 to 4; black granite and gold at the entrance (LP-2427) | - | - | - | words only: the report's pictures are tinted warm |
+
+**What the red brick fronts share.** Against clean limestone in the same light, the red brick of eight buildings is 1.3 to 2.2 times redder and
 about 0.2 to 0.7 times as light. A game brick outside that range, seen beside limestone in the same light, deserves a second look.
 
 Next: the rest of the hand-built fronts that stand in pictures of other reports. Buildings not in any report wait for Wikimedia.

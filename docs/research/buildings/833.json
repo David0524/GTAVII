@@ -47,13 +47,13 @@
   "gameId": [
    1910
   ],
-  "address": "W 31st St, about No. 17 (lot 3 record, west)",
+  "address": "17 West 31st Street",
   "name": null,
   "built": null,
   "builtSource": null,
   "demolished": 2004,
   "heightM": null,
-  "storeys": "not known",
+  "storeys": 4,
   "footprint": [
    {
     "bin": "1015812",
@@ -86,19 +86,28 @@
     ]
    }
   ],
-  "use": null,
-  "front": null,
+  "use": "textile shop, floors above",
+  "front": "Narrow old loft: 3 upper floors of dark three-part metal windows between light stone corner strips, a heavy dark bracketed cornice; a wide white sign board (MAX SALKO TEXTILES) over a dark shop front, and a vertical sign of the same name up the east corner.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00833/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 833 lot 30",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "No photograph and no height in the records.",
-   "2004 demolition filings on this stretch: 17 W 31st St, 4 storeys (25 ft), and 7 W 31st St, 2 storeys (25 ft); which record they belong to is not proven."
+   "Height not known: the 2004 demolition filing gives 4 storeys but 25 ft, which cannot be right; about 15 m by the storeys.",
+   "The photograph is filed under the old lot 30."
   ],
   "verdict": "wrong building",
-  "why": "The game has an invented 1-storey commercial building here. No photograph of what stood on the lot; the game building is not based on evidence."
+  "why": "The game has an invented 1-storey commercial building here. A 4-storey loft with a cornice stood here."
  },
  {
   "lot": "1-00833-0003",
@@ -111,13 +120,13 @@
   "gameId": [
    1911
   ],
-  "address": "W 31st St, about No. 9-11 (lot 3 record, middle)",
+  "address": "9 West 31st Street",
   "name": null,
   "built": null,
   "builtSource": null,
   "demolished": 2004,
   "heightM": null,
-  "storeys": "not known",
+  "storeys": 7,
   "footprint": [
    {
     "bin": "1015813",
@@ -166,19 +175,28 @@
     ]
    }
   ],
-  "use": null,
-  "front": null,
+  "use": "shop, lofts above",
+  "front": "Tall narrow loft, cream stone frame around one bay of dark metal windows running five floors without a break; a strong cream ledge, then a top floor with three round arches and an ornamented parapet; shop with a white awning. Bare tan-brown brick side wall to the west, high above No. 17.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00833/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 833 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "No photograph and no height in the records.",
-   "2004 demolition filings on this stretch: 17 W 31st St, 4 storeys (25 ft), and 7 W 31st St, 2 storeys (25 ft); which record they belong to is not proven."
+   "Height not known: the 2004 demolition filing gives 7 storeys but 25 ft, which cannot be right; about 25 m by the storeys.",
+   "The photograph is filed under the old lot 34."
   ],
   "verdict": "wrong building",
-  "why": "The game has an invented 1-storey commercial building here. No photograph of what stood on the lot; the game building is not based on evidence."
+  "why": "The game has an invented 1-storey commercial building here. A 7-storey narrow loft with an arched top floor stood here."
  },
  {
   "lot": "1-00833-0003",
@@ -191,13 +209,13 @@
   "gameId": [
    1911
   ],
-  "address": "W 31st St, about No. 7 (lot 3 record, east)",
+  "address": "7 West 31st Street",
   "name": null,
   "built": null,
   "builtSource": null,
   "demolished": 2004,
-  "heightM": null,
-  "storeys": "not known",
+  "heightM": 7.6,
+  "storeys": 2,
   "footprint": [
    {
     "bin": "1015814",
@@ -234,19 +252,28 @@
     ]
    }
   ],
-  "use": null,
-  "front": null,
+  "use": "not known",
+  "front": "Low dark brown box, 2 storeys: a flat front of narrow vertical ribs with one group of four windows in the second floor and no opening visible below; bare walls of taller neighbors on both sides.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00833/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 833 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "No photograph and no height in the records.",
-   "2004 demolition filings on this stretch: 17 W 31st St, 4 storeys (25 ft), and 7 W 31st St, 2 storeys (25 ft); which record they belong to is not proven."
+   "The street level is hidden by cars.",
+   "The modern cladding could be later than 1974."
   ],
   "verdict": "wrong building",
-  "why": "The game has an invented 1-storey commercial building here. No photograph of what stood on the lot; the game building is not based on evidence."
+  "why": "The game has an invented 1-storey commercial building here. A 2-storey closed dark front stood here (demolition filing 2 storeys, 25 ft)."
  },
  {
   "lot": "1-00833-0006",
@@ -665,9 +692,13 @@
  },
  {
   "lot": "1-00833-0040",
-  "lotToday": null,
+  "lotToday": [
+   40
+  ],
   "bin": [],
-  "gameId": [],
+  "gameId": [
+   375
+  ],
   "address": "304 Fifth Avenue",
   "name": null,
   "built": null,

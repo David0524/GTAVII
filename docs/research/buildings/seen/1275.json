@@ -273,6 +273,24 @@
     "The game has 5 floors; 4 are counted.",
     "Tax record says altered 1995."
    ]
+  },
+  "6": {
+   "address": "3 East 40th Street",
+   "storeys": 2,
+   "use": "shop or office",
+   "front": "Low black front of about two storeys, closed above a sign in white letters (seen as VARILEX), directly against the white side wall of a taller building behind.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    2475
+   ],
+   "why": "The game has an invented 4-storey tenement. The 1980s photograph shows a low black front of about two storeys.",
+   "open": [
+    "Black front could be later than 1974.",
+    "Height not known."
+   ],
+   "noMass": "height not known"
   }
  }
 }

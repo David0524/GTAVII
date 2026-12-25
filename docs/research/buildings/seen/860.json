@@ -99,18 +99,28 @@
   },
   "12#4": {
    "address": "126 Madison Avenue",
-   "storeys": "5 (demolition filing)",
-   "use": "not known",
-   "front": null,
-   "confidence": "D",
+   "storeys": 5,
+   "use": "delicatessen, flats above",
+   "front": "Plain gray-brown brick, the twin of No. 128 beside it: two double-hung windows on each of the three top floors with light sills, low stepped parapet; a large dark show window across the second floor, a delicatessen sign and roll-down door below.",
+   "confidence": "C",
    "verdict": "wrong building",
    "photos1980s": false,
    "bins": [
     "1016974"
    ],
-   "why": "The game has an invented building here. (4 storeys, 15.2 m). A 5-storey building of about 19 m stood here; its front is not seen.",
+   "why": "The game has an invented building here (4 storeys, 15.2 m). A plain 5-storey brick building of about 19 m stood here.",
    "open": [
-    "No photograph of its own."
+    "The photograph is filed under the old lot 63."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00860/0063.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 860 lot 63",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
    ]
   },
   "15": {

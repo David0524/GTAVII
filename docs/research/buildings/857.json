@@ -81,19 +81,23 @@
  },
  {
   "lot": "1-00857-0004",
-  "lotToday": null,
+  "lotToday": [
+   7502
+  ],
   "bin": [],
-  "gameId": [],
+  "gameId": [
+   275
+  ],
   "address": "239-241 Fifth Avenue",
   "name": null,
   "built": "c. 1850, altered 1953",
   "builtSource": "landmark record (LPC)",
   "demolished": null,
   "heightM": 16.8,
-  "storeys": "4 (demolition filing)",
+  "storeys": 4,
   "footprint": "not known",
-  "use": "shop or offices, floors above (seen only in part)",
-  "front": "Low light-colored front with rows of dark windows over a dark ground floor; only a part of it shows, in shade, beside No. 235-237.",
+  "use": "shop or offices",
+  "front": "Modern flat front, wider than high: three upper floors, each one long band of many narrow dark windows between smooth light gray bands, over a dark ground floor of glass and granite; no cornice, flat top.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -105,12 +109,20 @@
     "date": "c. 1982-1987",
     "shows": "part of the front, at the left edge",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 4",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "Not in the building records as standing in 1974; known from the landmark record, the demolition filing and the edge of lot 2's photograph.",
-   "Bays, window type and cornice cannot be read; no photograph of its own."
+   "In deep shade in the photograph.",
+   "Not in the building records; the landmark record gives granite and glass, altered 1953."
   ],
   "verdict": "wrong building",
   "why": "The game has an invented 13-storey cast-iron loft of 46.7 m. A low house of 4 storeys, about 16.8 m (55 ft in the 2008 demolition filing), stood here; the landmark record gives granite and glass."
@@ -353,9 +365,15 @@
  },
  {
   "lot": "1-00857-0040",
-  "lotToday": null,
+  "lotToday": [
+   40,
+   7503
+  ],
   "bin": [],
-  "gameId": [],
+  "gameId": [
+   995,
+   994
+  ],
   "address": "390-396 Park Avenue South",
   "name": null,
   "built": null,
@@ -389,6 +407,42 @@
   ],
   "verdict": "wrong building",
   "why": "The game has an invented 8-storey loft (29.2 m, covers 65%) and an invented 5-storey tenement (10%). The real building was 8 storeys, about 29 m (96 ft in the 2010 demolition filing), with a two-storey light stone base and wide grouped windows."
+ },
+ {
+  "lot": "1-00857-0046",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [],
+  "address": "402-406 Park Avenue South, SW corner of E 28th St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": "not known",
+  "use": null,
+  "front": "Open parking lot full of cars, bare walls of the neighbors behind.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 46",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Open in the 1980s; 1974 not proven.",
+   "The photograph's label reads 42-46 Park Avenue South; the lot number is right."
+  ],
+  "verdict": "ok",
+  "why": null
  },
  {
   "lot": "1-00857-0062",

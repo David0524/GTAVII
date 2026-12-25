@@ -8,7 +8,9 @@
   "gameId": [
    5071,
    5073,
-   5072
+   5072,
+   5070,
+   4271
   ],
   "address": "479-485 Fifth Avenue, NE corner of E 41st St",
   "name": null,
@@ -48,7 +50,8 @@
   ],
   "gameId": [
    4267,
-   4270
+   4270,
+   4268
   ],
   "address": "487 Fifth Avenue",
   "name": null,
@@ -197,13 +200,66 @@
   "why": null
  },
  {
+  "lot": "1-01276-0033",
+  "lotToday": [
+   33
+  ],
+  "bin": [],
+  "gameId": [
+   1700,
+   1701
+  ],
+  "address": "118 Park Avenue, E 41st to E 42nd St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known",
+  "footprint": "not known",
+  "use": null,
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "E",
+  "openQuestions": [
+   "Needs a photograph of the 1970s or the tax photographs of about 1940."
+  ],
+  "verdict": "wrong building",
+  "why": "What the game has here is invented. The building there today is of 1981; what stood here in 1974 is in none of the records.",
+  "noMass": "nothing is known of 1974"
+ },
+ {
   "lot": "1-01276-0042",
   "lotToday": null,
   "bin": [
    "1035335"
   ],
   "gameId": [
-   4177
+   4177,
+   4186,
+   5735,
+   4183,
+   4185,
+   4182,
+   5709,
+   5728,
+   4181,
+   5710,
+   5704,
+   4180,
+   5703,
+   4179,
+   5705,
+   5695,
+   4178,
+   4184,
+   5693,
+   5694,
+   5729,
+   5736
   ],
   "address": "60 East 42nd Street (Lincoln Building)",
   "name": "Lincoln Building",
@@ -240,7 +296,16 @@
    "1035336"
   ],
   "gameId": [
-   4225
+   4225,
+   4233,
+   4234,
+   4228,
+   4231,
+   4226,
+   4230,
+   4232,
+   4229,
+   4227
   ],
   "address": "50 East 42nd Street, SE corner of Madison Avenue",
   "name": null,

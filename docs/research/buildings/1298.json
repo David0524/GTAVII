@@ -210,6 +210,39 @@
   "noMass": "One outline covers two buildings: the 6-storey No. 152 and the 3-storey No. 150."
  },
  {
+  "lot": "1-01298-0023",
+  "lotToday": [
+   23
+  ],
+  "bin": [],
+  "gameId": [
+   5801,
+   5802
+  ],
+  "address": "425 Lexington Avenue, E 43rd to E 44th St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known",
+  "footprint": "not known",
+  "use": null,
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "E",
+  "openQuestions": [
+   "Needs a photograph of the 1970s or the tax photographs of about 1940.",
+   "The 1980s photograph shows the new tower under construction or just finished."
+  ],
+  "verdict": "wrong building",
+  "why": "What the game has here is invented. The building there today is of 1987; what stood here in 1974 is in none of the records.",
+  "noMass": "nothing is known of 1974"
+ },
+ {
   "lot": "1-01298-0028",
   "lotToday": null,
   "bin": [

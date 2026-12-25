@@ -7,7 +7,9 @@
   ],
   "gameId": [
    5068,
-   5066
+   5066,
+   5067,
+   5069
   ],
   "address": "125 Park Avenue, SE corner of E 42nd St",
   "name": "Pershing Square Building",
@@ -55,7 +57,35 @@
    "1036152"
   ],
   "gameId": [
-   4496
+   4496,
+   4512,
+   4488,
+   4484,
+   4487,
+   4497,
+   4486,
+   4489,
+   4510,
+   4501,
+   4511,
+   4507,
+   4498,
+   4509,
+   4503,
+   4495,
+   4508,
+   4492,
+   4505,
+   4493,
+   4485,
+   4491,
+   4504,
+   4502,
+   4506,
+   4499,
+   4500,
+   4490,
+   4494
   ],
   "address": "122 East 42nd Street, SW corner of Lexington Avenue",
   "name": "Chanin Building",
@@ -181,7 +211,12 @@
   ],
   "gameId": [
    5824,
-   5825
+   5825,
+   5826,
+   5830,
+   5829,
+   5827,
+   5828
   ],
   "address": "150 East 42nd Street, whole block Lexington to Third Avenue, E 41st to E 42nd St",
   "name": "Socony-Mobil Building",

@@ -1,5 +1,5 @@
 {
- "intro": "Broadway and Sixth Avenue to Fifth Avenue, W 31st to W 32nd St: 34 entries, 31 from 1980s photographs (C) and 3 from records only (D). Four are wrong and two missing in the game; Nos. 304 and 316 Fifth Avenue are entered from photographs and demolition filings.",
+ "intro": "Broadway and Sixth Avenue to Fifth Avenue, W 31st to W 32nd St: 34 entries, all from 1980s photographs (C). Four are wrong and two missing in the game; Nos. 304 and 316 Fifth Avenue are entered from photographs and demolition filings.",
  "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
  "worst": [
   45,
@@ -16,55 +16,86 @@
    "verdict": "mass ok, front not compared"
   },
   "3#1": {
-   "address": "W 31st St, about No. 17 (lot 3 record, west)",
-   "storeys": "not known",
-   "use": null,
-   "front": null,
-   "confidence": "D",
+   "address": "17 West 31st Street",
+   "storeys": 4,
+   "use": "textile shop, floors above",
+   "front": "Narrow old loft: 3 upper floors of dark three-part metal windows between light stone corner strips, a heavy dark bracketed cornice; a wide white sign board (MAX SALKO TEXTILES) over a dark shop front, and a vertical sign of the same name up the east corner.",
+   "confidence": "C",
    "verdict": "wrong building",
-   "why": "The game has an invented 1-storey commercial building here. No photograph of what stood on the lot; the game building is not based on evidence.",
+   "why": "The game has an invented 1-storey commercial building here. A 4-storey loft with a cornice stood here.",
    "open": [
-    "No photograph and no height in the records.",
-    "2004 demolition filings on this stretch: 17 W 31st St, 4 storeys (25 ft), and 7 W 31st St, 2 storeys (25 ft); which record they belong to is not proven."
+    "Height not known: the 2004 demolition filing gives 4 storeys but 25 ft, which cannot be right; about 15 m by the storeys.",
+    "The photograph is filed under the old lot 30."
    ],
    "photos1980s": false,
    "bins": [
     "1015812"
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00833/0030.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 833 lot 30",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
    ]
   },
   "3#2": {
-   "address": "W 31st St, about No. 9-11 (lot 3 record, middle)",
-   "storeys": "not known",
-   "use": null,
-   "front": null,
-   "confidence": "D",
+   "address": "9 West 31st Street",
+   "storeys": 7,
+   "use": "shop, lofts above",
+   "front": "Tall narrow loft, cream stone frame around one bay of dark metal windows running five floors without a break; a strong cream ledge, then a top floor with three round arches and an ornamented parapet; shop with a white awning. Bare tan-brown brick side wall to the west, high above No. 17.",
+   "confidence": "C",
    "verdict": "wrong building",
-   "why": "The game has an invented 1-storey commercial building here. No photograph of what stood on the lot; the game building is not based on evidence.",
+   "why": "The game has an invented 1-storey commercial building here. A 7-storey narrow loft with an arched top floor stood here.",
    "open": [
-    "No photograph and no height in the records.",
-    "2004 demolition filings on this stretch: 17 W 31st St, 4 storeys (25 ft), and 7 W 31st St, 2 storeys (25 ft); which record they belong to is not proven."
+    "Height not known: the 2004 demolition filing gives 7 storeys but 25 ft, which cannot be right; about 25 m by the storeys.",
+    "The photograph is filed under the old lot 34."
    ],
    "photos1980s": false,
    "bins": [
     "1015813"
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00833/0034.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 833 lot 34",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
    ]
   },
   "3#3": {
-   "address": "W 31st St, about No. 7 (lot 3 record, east)",
-   "storeys": "not known",
-   "use": null,
-   "front": null,
-   "confidence": "D",
+   "address": "7 West 31st Street",
+   "storeys": 2,
+   "use": "not known",
+   "front": "Low dark brown box, 2 storeys: a flat front of narrow vertical ribs with one group of four windows in the second floor and no opening visible below; bare walls of taller neighbors on both sides.",
+   "confidence": "C",
    "verdict": "wrong building",
-   "why": "The game has an invented 1-storey commercial building here. No photograph of what stood on the lot; the game building is not based on evidence.",
+   "why": "The game has an invented 1-storey commercial building here. A 2-storey closed dark front stood here (demolition filing 2 storeys, 25 ft).",
    "open": [
-    "No photograph and no height in the records.",
-    "2004 demolition filings on this stretch: 17 W 31st St, 4 storeys (25 ft), and 7 W 31st St, 2 storeys (25 ft); which record they belong to is not proven."
+    "The street level is hidden by cars.",
+    "The modern cladding could be later than 1974."
    ],
    "photos1980s": false,
    "bins": [
     "1015814"
-   ]
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00833/0035.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 833 lot 35",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "heightM": 7.6
   },
   "6": {
    "address": "1255-1261 Broadway, running to Sixth Avenue",
@@ -184,6 +215,9 @@
    "heightM": 12,
    "bins": [
     "1088687"
+   ],
+   "gameIds": [
+    375
    ]
   },
   "7501": {

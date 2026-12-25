@@ -1,5 +1,5 @@
 {
- "intro": "The block between Broadway/Fifth Avenue and Park Avenue South, E 22nd to E 23rd Streets: 26 records of what stood there in 1974, 22 seen in their own 1980s photograph, one (No. 24 E 23rd, not in the records) only at the edge of its neighbours' photographs and 3 without a photograph. **The game has tall invented buildings where low houses and a coffee shop stood (Nos. 20-24 E 23rd and 41-45 E 22nd).** Filings also show a 5-storey building at 23 E 22nd (gone 2008) for which there is no record or photograph.",
+ "intro": "The block between Broadway/Fifth Avenue and Park Avenue South, E 22nd to E 23rd Streets: 26 records of what stood there in 1974, 22 seen in their own 1980s photograph, one (No. 24 E 23rd, not in the records) only at the edge of its neighbours' photographs and 3 without a photograph. **The game has tall invented buildings where low houses and a coffee shop stood (Nos. 20-24 E 23rd and 41-45 E 22nd).**",
  "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
  "worst": [
   58,
@@ -81,7 +81,7 @@
    "address": "41-45 East 22nd Street",
    "storeys": "5",
    "use": "flats, shop or institution below",
-   "front": "Row of low light-painted houses: 4 upper floors of dark single windows with plain sills, a ground floor with a dark sign board over a wide glazed entrance and side doors. A street tree hides much of the upper part.",
+   "front": "Row of low light-painted houses: 4 upper floors of dark single windows with plain sills, a ground floor with a dark sign board over a wide glazed entrance and side doors. A street tree hides much of the upper part. The eastern house, No. 45: white, 3 bays, single windows with small ledges, a heavy black cornice, a dark box-shaped restaurant front two storeys high.",
    "confidence": "C",
    "verdict": "wrong building",
    "why": "The game has one invented 11-storey masonry loft of 39.7 m. Three 5-storey houses of about 17.5 m stood here, with a plain light front and small single windows.",
@@ -89,6 +89,16 @@
     "Records do not say when the three houses were built; the photograph is the only evidence they stood in 1974.",
     "1980s sign over the ground floor entrance, not legible.",
     "Where one house ends and the next begins cannot be read."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00851/0034.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 851 lot 34",
+     "date": "c. 1982-1987",
+     "shows": "No. 45, the eastern house, with a restaurant below",
+     "rights": "City of New York; reference only"
+    }
    ]
   },
   "35": {
@@ -208,9 +218,9 @@
   },
   "57": {
    "address": "24 East 23rd Street",
-   "storeys": "6 (demolition filing); top not fully seen",
+   "storeys": 6,
    "use": "shop, floors above",
-   "front": "Light masonry loft with wide groups of windows between slim piers on each floor, carved garland ornament under one window row, and a cornice.",
+   "front": "Narrow cream stone loft, one bay: four upper floors of four large windows side by side between flat corner piers, cream bands between the floors, garland ornament above the taller second floor, a small bracketed cornice; shop with a red awning.",
    "confidence": "C",
    "verdict": "wrong building",
    "noRecord": true,
@@ -218,7 +228,21 @@
    "photos1980s": false,
    "why": "The game has invented lofts of 9 to 14 storeys here. The demolition filing gives a 6-storey building of 18.3 m, seen as a light loft with wide window groups.",
    "open": [
-    "Not in the building records used; seen only at the edge of the 1980s photographs of lots 56 and 58. Demolished by a filing of 2008."
+    "Not in the building records used. Demolished by a filing of 2008."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00851/0057.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 851 lot 57",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "gameIds": [
+    357,
+    358
    ]
   },
   "58": {
@@ -326,6 +350,42 @@
    "photos1980s": false,
    "open": [
     "No photograph under this lot number: the front is not described."
+   ]
+  },
+  "20": {
+   "address": "23 East 22nd Street",
+   "storeys": 5,
+   "use": "shop, offices or flats above",
+   "front": "White-painted house, 5 storeys: on each upper floor a wide three-part window between two narrow single ones, a ledge above the second floor, a dark bracketed cornice; ground floor hidden by awnings and a van.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    360
+   ],
+   "heightM": 15.2,
+   "heightFrom": "demolition filing of 2008: 5 storeys, 50 ft",
+   "why": "The game has an invented 6-storey tenement of 22 m. A white 5-storey house stood here (demolition filing 5 storeys, 50 ft).",
+   "open": [
+    "Not in the building records; the photograph and the 2008 demolition filing agree."
+   ]
+  },
+  "7501": {
+   "address": "5-9 East 22nd Street (Madison Green, 1985, today)",
+   "storeys": "not known",
+   "front": null,
+   "confidence": "E",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    2814,
+    2815
+   ],
+   "photos1980s": false,
+   "noMass": "nothing is known of 1974",
+   "why": "The game's two 4-storey houses are invented. The tower there today is of 1985; what stood here in 1974 is not in the records.",
+   "open": [
+    "Needs a photograph of the 1970s or the tax photographs of about 1940."
    ]
   }
  }

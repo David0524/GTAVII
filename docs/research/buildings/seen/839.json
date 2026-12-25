@@ -653,6 +653,27 @@
    "open": [
     "Storeys (5, 50 ft) are from the 1997 demolition filing; the windows cannot be counted, and the front looks no taller than the light corner building."
    ]
+  },
+  "50": {
+   "address": "about 414-420 Fifth Avenue, SW corner of W 38th St (old Franklin Simon store)",
+   "storeys": "about 8",
+   "use": "department store until 1977 or earlier",
+   "front": "Large corner block with a rounded corner, long side on Fifth: two lower floors clad in white with wide windows and dark red awnings, a dark band floor between two ledges, then four floors of dark masonry, a ledge floor, a light colonnade of closely set windows on the top floor, and a deep green copper cornice, sloping out on both streets. A single column of windows runs up the round corner.",
+   "confidence": "C",
+   "verdict": "missing",
+   "noRecord": true,
+   "gameIds": [
+    1055
+   ],
+   "noMass": "outline and height not in any record",
+   "why": "The game has open ground and one invented 1-storey shop along the whole west side of Fifth Avenue from W 37th to W 38th Street, across from Lord & Taylor. A large corner building of about eight storeys stood here.",
+   "open": [
+    "The photograph's label shows only the end of the number, '-20 Fifth Avenue'.",
+    "Storeys counted in a dim photograph: 8, perhaps 9. No height in any record.",
+    "How far it reached toward W 37th St, and what stood on that corner, is not known.",
+    "Store: LP-2271 puts Franklin Simon between W 37th and W 38th; published accounts disagree on when it left (early 1960s or 1977). Whether the store was open in 1974 is not proven.",
+    "The white cladding of the lower floors could be later than 1974."
+   ]
   }
  }
 }

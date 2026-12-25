@@ -213,6 +213,23 @@
     "The record has two buildings (BIN 1080793 and 1080792) on this lot; the photograph shows one front with two equal bays.",
     "1980s sign: partly readable, \"CHARLES ...\"."
    ]
+  },
+  "7": {
+   "address": "7 East 35th Street",
+   "storeys": "not known",
+   "front": null,
+   "confidence": "E",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    47
+   ],
+   "photos1980s": false,
+   "noMass": "nothing is known of 1974",
+   "why": "What the game has here is invented. The building there today is of 1979; what stood here in 1974 is in none of the records.",
+   "open": [
+    "Needs a photograph of the 1970s or the tax photographs of about 1940."
+   ]
   }
  }
 }

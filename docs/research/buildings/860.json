@@ -403,7 +403,7 @@
   "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
   "demolished": 2017,
   "heightM": 19.2,
-  "storeys": "5 (demolition filing)",
+  "storeys": 5,
   "footprint": [
    {
     "bin": "1016974",
@@ -452,18 +452,27 @@
     ]
    }
   ],
-  "use": "not known",
-  "front": null,
+  "use": "delicatessen, flats above",
+  "front": "Plain gray-brown brick, the twin of No. 128 beside it: two double-hung windows on each of the three top floors with light sills, low stepped parapet; a large dark show window across the second floor, a delicatessen sign and roll-down door below.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of its own."
+   "The photograph is filed under the old lot 63."
   ],
   "verdict": "wrong building",
-  "why": "The game has an invented building here. (4 storeys, 15.2 m). A 5-storey building of about 19 m stood here; its front is not seen."
+  "why": "The game has an invented building here (4 storeys, 15.2 m). A plain 5-storey brick building of about 19 m stood here."
  },
  {
   "lot": "1-00860-0015",

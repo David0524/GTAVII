@@ -220,6 +220,23 @@
    "open": [
     "Condominium lot, no photograph of its own; that the building on the left is No. 270 follows from its place, not from a caption."
    ]
+  },
+  "7501": {
+   "address": "445 Fifth Avenue, SE corner of E 40th St",
+   "storeys": "not known",
+   "front": null,
+   "confidence": "E",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    2433
+   ],
+   "photos1980s": false,
+   "noMass": "nothing is known of 1974",
+   "why": "What the game has here is invented. The building there today is of 1986; what stood here in 1974 is in none of the records.",
+   "open": [
+    "Needs a photograph of the 1970s or the tax photographs of about 1940."
+   ]
   }
  }
 }
