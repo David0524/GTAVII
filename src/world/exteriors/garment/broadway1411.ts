@@ -3,6 +3,7 @@
  * photographs and the city's plan of its plaza (docs/refs/exteriors.md): a tower and two 13-floor wings, all in concrete fins that run unbroken to
  * the roof line, a corner pier a metre wide at every corner, black metal between the windows, two black floors of machines on top, and a black
  * two-storey base set behind the fins. Under the tower the Broadway side is an open arcade on black columns.
+ * The shops are narrative's; which stood there in 1974 is not known.
  */
 import type { BuildingSpec, FaceSpec, FacadeTools } from '../facade';
 import type { Kit } from '../kit';
@@ -10,7 +11,7 @@ import type { Kit } from '../kit';
 type P2 = [number, number]; type V3 = [number, number, number];
 export const GAME_ID = 4220;
 /** the base's height, one bay of fins, a fin's width and depth, a corner pier's width, m */
-const BASE = 8.6, BAY = 1.55, FIN = 0.36, DEEP = 0.5, PIER = 0.95, STO = 3.62;
+const BASE = 8.6, BAY = 1.55, FIN = 0.36, DEEP = 0.5, PIER = 0.95, STO = 3.62, /** the show windows' floor over the shops */ SHOW = 3;
 const ring: P2[] = [[-529.5, -1375.57], [-578.77, -1375.89], [-578.86, -1362.4], [-583.7, -1362.4], [-583.68, -1329.19], [-579.13, -1329.19], [-579.23, -1316.03], [-529.96, -1315.68], [-529.86, -1329.24], [-525.15, -1329.25], [-525.14, -1362.37], [-529.59, -1362.38]];
 const tower: P2[] = [[-525.14, -1362.37], [-583.7, -1362.4], [-583.68, -1329.19], [-525.15, -1329.25]];
 const within = (r: P2[], x: number, z: number): boolean => { let h = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) h = !h; return h; };
@@ -24,6 +25,10 @@ function fins(k: Kit, faces: FaceSpec[], oy: number, y0: number, y1: number, hig
     const out = (s: number): boolean => { const p = k.w(s, 0, -0.4); return !within(r, p[0], p[2]); }, c0 = out(-0.5), c1 = out(L + 0.5); // an outer corner, or the notch between wing and tower
     const a = c0 ? PIER : 0, b = L - (c1 ? PIER : 0), n = Math.max(1, Math.round((b - a) / BAY)), w = (b - a) / n;
     k.grime = 0.75; k.wall('paint', 0, L, y0, y1, 0);
+    if (high === BASE && !(f.a[0] > -526 && f.b[0] > -526)) { // the garment houses' show windows over the shops: fixed panes, gauze drawn behind most
+      const m = Math.max(1, Math.round(L / 4.3)), v = L / m; k.wall('paint', 0, L, -SHOW, 0.02, 0); for (let i = 0; i < m; i++) { const s0 = i * v + 0.35, s1 = (i + 1) * v - 0.35, q = noise(i, 9, Math.round(f.a[1] + f.a[0])), half = (s1 - s0) / 2, H = 2.2; if (half < 0.4) continue;
+        k.rgb = t.glassRGB(q > 0.5, [0.225, 0.55, 0.875][Math.floor(q * 2.999)], half, q < 0.65 ? 0.02 : 99, 0); k.uvMap = (s, w2) => [s - s0 - half, w2 + SHOW - 0.4]; k.wall('glass', s0, s1, 0.4 - SHOW, 0.4 - SHOW + H, 0.015); k.rgb = null; k.uvMap = null;
+        if (lod < 2) { k.box('paint', s0 - 0.06, s1 + 0.06, 0.33 - SHOW, 0.4 - SHOW, 0, 0.07); if (half > 1) k.box('paint', s0 + half - 0.03, s0 + half + 0.03, 0.4 - SHOW, 0.4 - SHOW + H, 0.01, 0.05); } } }
     // windows: a sheet of gray glass in every bay
     for (let fl = 0; ; fl++) {
       const y = y0 + fl * STO, g0 = y + 1.0, g1 = y + STO - 0.62; if (g1 > y1 - crown) break; const id = Math.round((high + y) / STO), firm = noise(id, 3, 1), late = noise(id, 5, 2) < 0.16;
@@ -71,23 +76,11 @@ function arcade(k: Kit, f: FaceSpec, oy: number, lod: 0 | 1 | 2, t: FacadeTools)
   k.resetState();
 }
 
-/** the planting beds in the Broadway plaza, as the map has them (world x, z): concrete seat walls round them, and the steps the photographs show
- *  along the largest. The trees and shrubs in them are vegetation's */
-export const SEAT = 0.42, BEDS = [[[-510.82,-1316.54],[-515.29,-1316.47],[-515.32,-1318.56],[-510.85,-1318.62]],[[-523.99,-1316.64],[-526.15,-1316.64],[-526.14,-1320.46],[-523.99,-1320.46]],[[-519.62,-1316.66],[-521.74,-1316.65],[-521.74,-1318.82],[-519.64,-1318.83]],[[-507.78,-1324.78],[-507.02,-1322.03],[-509.48,-1321.35],[-510.24,-1324.08],[-510.98,-1326.73],[-508.52,-1327.42]],[[-524.09,-1327.93],[-524.13,-1323.46],[-526.22,-1323.48],[-526.17,-1327.96]],[[-516.57,-1326.71],[-516.12,-1326.49],[-515.76,-1326.15],[-515.52,-1325.71],[-515.43,-1325.22],[-515.51,-1324.72],[-515.76,-1324.25],[-516.15,-1323.89],[-516.64,-1323.67],[-517.17,-1323.64],[-517.69,-1323.79],[-518.12,-1324.1],[-518.42,-1324.54],[-518.56,-1325.05],[-518.53,-1325.58],[-518.33,-1326.04],[-518,-1326.42],[-517.56,-1326.66],[-517.07,-1326.77]],[[-509.69,-1331.21],[-512.16,-1330.52],[-512.9,-1333.15],[-510.43,-1333.84]],[[-520.5,-1335.78],[-520.54,-1332.93],[-523.08,-1332.96],[-523.05,-1335.81]],[[-513.28,-1335.24],[-515.75,-1334.54],[-516.49,-1337.17],[-514.01,-1337.86]],[[-516.95,-1358],[-519.14,-1357.35],[-521.71,-1356.59],[-522.38,-1358.78],[-519.8,-1359.56],[-517.61,-1360.21]],[[-519.03,-1364.47],[-523.23,-1363.17],[-523.72,-1364.72],[-519.52,-1366.04]],[[-520.79,-1369.05],[-523.62,-1368.22],[-524.53,-1371.29],[-521.69,-1372.12]]] as P2[][];
+/** two flagpoles toward the north end of the Broadway plaza, as in the photograph of 1970 (world x, z; to a few metres). Its pale paving in large fields is
+ *  the streets chat's, the row of small trees along the outer edge vegetation's. There were no raised beds: today's planters came in 1998 */
+export const POLES: P2[] = [[-518.6, -1356.5], [-518.9, -1364]];
 function plaza(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
-  k.resetState(); const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-  const face = (m: 'stone' | 'roofkit', p: V3[], n: V3) => { const [u, v] = [sub(p[1], p[0]), sub(p[2], p[0])], c = (u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2]; k.worldPoly(m, c > 0 ? p : [...p].reverse(), n); };
-  const side = (p: P2, q: P2, n: V3, low: number, y0: number, y1: number) => { const turn = -(q[1] - p[1]) * n[0] + (q[0] - p[0]) * n[2] < 0, { fr, L } = t.frameFor(turn ? q : p, turn ? p : q, low); k.f = fr; k.wall('stone', 0, L, y0, y1); };
-  BEDS.forEach((bed, id) => {
-    const cx = bed.reduce((n, p) => n + p[0], 0) / bed.length, cz = bed.reduce((n, p) => n + p[1], 0) / bed.length, at = (p: P2, d: number): P2 => { const l = Math.hypot(p[0] - cx, p[1] - cz) || 1, f = d / l; return [p[0] + (cx - p[0]) * f, p[1] + (cz - p[1]) * f]; }; // d m in toward the middle
-    const g = t.groundAt(cx, cz), low = g === null ? oy : g + 0.15, V = (p: P2, y: number): V3 => [p[0], y, p[1]];
-    const curb = (d0: number, d1: number, h: number, inner: boolean) => bed.forEach((p, i) => {
-      const q = bed[(i + 1) % bed.length], [a, b, c, d] = [at(p, d0), at(q, d0), at(q, d1), at(p, d1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; let n: V3 = [(q[1] - p[1]) / l, 0, -(q[0] - p[0]) / l]; if (n[0] * ((p[0] + q[0]) / 2 - cx) + n[2] * ((p[1] + q[1]) / 2 - cz) < 0) n = [-n[0], 0, -n[2]];
-      k.grime = 0.75; side(a, b, n, low, -0.4, h); k.grime = 0.95; face('stone', [V(a, low + h), V(b, low + h), V(c, low + h), V(d, low + h)], [0, 1, 0]); k.grime = 0.6; if (inner && lod < 2) side(d, c, [-n[0], 0, -n[2]], low, 0, h);
-    });
-    if (id === 3 || id === 9) curb(-0.42, 0, SEAT / 2, false); curb(0, 0.42, SEAT, true);
-    k.rgb = [0.055, 0.04, 0.028]; bed.forEach((p, i) => face('roofkit', [V([cx, cz], low + SEAT - 0.07), V(at(p, 0.4), low + SEAT - 0.09), V(at(bed[(i + 1) % bed.length], 0.4), low + SEAT - 0.09)], [0, 1, 0])); k.rgb = null;
-  });
+  k.resetState(); for (const [x, z] of POLES) { const g = t.groundAt(x, z), low = g === null ? oy : g + 0.15; k.f = t.frameFor([x, z], [x + 1, z], low).fr; k.col = [0.5, 0.5, 0.48]; k.grime = 1; k.cyl('paint', 0, 0, -0.1, 0.35, 0.2, 0.16, lod === 2 ? 5 : 10); k.cyl('paint', 0, 0, 0.35, 13, 0.085, 0.045, lod === 2 ? 4 : 8); k.col = [0.5, 0.36, 0.1]; k.cyl('paint', 0, 0, 13, 13.18, 0.09, 0.09, lod === 2 ? 4 : 8); k.col = null; }
   k.resetState();
 }
 
@@ -102,9 +95,9 @@ export function rebuild(parts: BuildingSpec[]): [string, BuildingSpec][] {
     if (high) { Object.assign(p, upper(0, high)); continue; }
     more.push([p.id, { ...p, ...upper(BASE, BASE), id: `${p.id}_fins`, lift: BASE } as BuildingSpec]);
     const open = faces.find((f) => f.a[0] > -526 && f.b[0] > -526);
-    if (open) { Object.assign(p, { ...bare, tint, seat, roofH: BASE, build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => arcade(k, open, oy, lod, t) }); more.push([p.id, { ...p, ...bare, id: 'bw1411_plaza', tint, seat, bbox: [-527, -506, -1373, -1316], faces: [], roofH: 1, build: plaza, proxy: () => { /* knee-high */ } }]); continue; }
+    if (open) { Object.assign(p, { ...bare, tint, seat, roofH: BASE, build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => arcade(k, open, oy, lod, t) }); more.push([p.id, { ...p, ...bare, id: 'bw1411_plaza', tint, seat, bbox: [-520, -517, -1365, -1355], faces: [], roofH: 13, build: plaza, proxy: () => { /* two poles */ } }]); continue; }
     // shops on the ground, show windows of the garment houses over them
-    Object.assign(p, { tint, seat, piers: undefined, blades: [], roofH: BASE, cornice: { h: 0, proj: 0 }, lit: [0.2, 0.6], floors: [{ ...p.floors[0], h: BASE - 3, mat: 'paint', trim: 'paint', courseAbove: undefined }, { kind: 'single', h: 3, mat: 'paint', trim: 'paint', surround: false, sill: 0.35, head: 2.6, w: 3.5 }], faces: faces.map((f) => ({ ...f, bay: 4.3, margin: 0.4 })) });
+    Object.assign(p, { tint, seat, piers: undefined, blades: [], roofH: BASE - SHOW, cornice: { h: 0, proj: 0 }, floors: [{ ...p.floors[0], h: BASE - SHOW, mat: 'paint', trim: 'paint', courseAbove: undefined }], ownSigns: true, faces: faces.map((f) => ({ ...f, bay: 4.3, margin: 0.4, quiet: [0, Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1])] as [number, number] })) }); // (one owner's plain base: no striped awnings, neon or gates of the kit's)
   }
   return more;
 }

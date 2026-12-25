@@ -11,6 +11,7 @@ import { GARMENT_ROWS } from './rows';
 import { ARDEN, roofThings } from './arden';
 import { byRecord, RECORDS } from './records';
 import { church, CHURCH } from './holyInnocents';
+import { parkingLot, SILK, silkWindow } from './places';
 import { GAME_ID, rebuild } from './broadway1411';
 import { tradeWindows } from './windows';
 import { NEIGHBORS, type Beat } from './neighbors';
@@ -124,6 +125,8 @@ export const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
   [1016, 'n', 'LEVELMANN CUTTING TABLES', 3], [944, 'n', 'MUSKRATSKY · FURS & SKINS', 0], [944, 'n', 'PINCUSHION PEARL · NOTIONS', 5], [371, 'n', 'FIGURE ATE · DRESS FORMS', 4], [371, 'n', 'THE STANDING ROOM · LUNCH', 2], [1593, 'n', 'ASH WEDNESDAY · CIGARS', 1],
   // the side streets toward Ninth: trucking, garages, lunch; and W 40th's grill
   [659, 's', 'LIFT & LAMENT TRUCKING', 0], [659, 's', 'RACK & VAN · RENTALS', 5], [3469, 's', "PUSHBOYS' LUNCH · NO RACKS INSIDE", 2], [3833, 's', 'TOMORROW FREIGHT', 4], [2612, 's', 'PARK & PRAY · $2 A DAY', 3], [1778, 's', 'ACHSELROD TRUCK REPAIR', 1], [1016, 'n', 'THE EXPENSE ACCOUNT · GRILL', 0],
+  // the ground floor of 1411 Broadway, where the opera house stood until 1967
+  [4220, 'w', 'BOLT & BOLTON TEXTILES', -1], [4220, 'w', "FORTY REGULAR · MEN'S", -1], [4220, 's', 'SELVAGE TRUST COMPANY', -1], [4220, 's', 'NET THIRTY FACTORS', -1], [4220, 'e', 'THE LAST ARIA · LUNCH', -1], [4220, 'e', 'BOX FIVE CIGARS · PAPERS', -1], [4220, 'n', 'SECOND ACT SHOES', -1],
   // Ninth Avenue's food shops, each on narrative's block
   [3182, 'w', 'WASH & WRING LAUNDRY', 4], [2292, 'w', 'HEEL & FAREWELL · SHOE REPAIR', 5], [3871, 'e', 'NUTZBAUM HARDWARE · KEYS', 5], [1424, 'w', 'THE EIGHTH HOUR · BAR', 2], [4079, 'e', 'SCARAMELLA PRIME MEATS', 2], [863, 'w', 'CHICKARELLI POULTRY', 3],
   [3442, 'e', 'BACCALARO FISH', 4], [3443, 'e', 'CROSTARELLA BAKERY', 1], [2799, 'w', 'TOMATO TOMMASINO · PRODUCE', 1], [763, 'e', 'PROVOLINI CHEESE', 0], [157, 'e', 'ZITELLA MACARONI', 5], [1072, 'w', 'PAPRIKAS & DAUGHTERS · SPICES', 2],
@@ -269,4 +272,10 @@ for (const [group, ids] of Object.entries(AREA_GROUPS)) {
   AREA_GROUPS[group] = keep; for (const [w, l] of Object.entries(more)) AREA_GROUPS[`${group}_${w}`] = l;
 }
 
+/** where the silk falls, for the streets chat: the middle of the sill at the wall line, y over the building's own base; (nx, nz) the way the wall faces */
+export const SILK_SILL = (() => {
+  const put = (id: string, q: BuildingSpec) => { AREA_BUILDINGS[q.id] = q; AREA_GROUPS[Object.keys(AREA_GROUPS).find((g) => AREA_GROUPS[g].includes(id))!].push(q.id); };
+  put('row863', parkingLot(863)); const id = `row${SILK.gameId}`, of = AREA_BUILDINGS[id]; of.blades = []; /* nothing in the cloth's way */ const f = of.faces.find((q) => q.kind === 'street' && Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) > 8)!, { sill, ...q } = silkWindow(of, f); put(id, q);
+  const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L]; return { x: f.a[0] + t[0] * sill.s, z: f.a[1] + t[1] * sill.s, y: sill.y, nx: -t[1], nz: t[0], seat: q.seat! };
+})();
 for (const [at, q] of rebuild(Object.values(AREA_BUILDINGS).filter((p) => p.gameId === GAME_ID))) { AREA_BUILDINGS[q.id] = q; AREA_GROUPS[Object.keys(AREA_GROUPS).find((g) => AREA_GROUPS[g].includes(at))!].push(q.id); }
