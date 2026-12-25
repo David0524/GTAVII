@@ -56,4 +56,12 @@ and 0.7 to 0.9 times as light. Read from the plans, December 25, soot not counte
 A tan close to Graybar's is about 0.87 / 0.75 / 0.68 of the limestone, so 0.34 / 0.26 / 0.19 in linear light. Limestone in the game is 0.39 / 0.34 / 0.28, `brick_paint` 0.32 / 0.27 / 0.14
 (needs a tint of about 1.0 / 0.96 / 1.3), `brick` 0.20 / 0.09 / 0.05 (would need 1.7 / 3.0 / 3.7, which would also stretch its red spots).
 
-Next: the rest of the hand-built fronts that stand in pictures of other reports. Buildings not in any report wait for Wikimedia.
+## Words only: three reports with black and white pictures
+
+| Building | Game | Wall, in words (source) |
+|---|---|---|
+| Socony-Mobil, 150 E 42nd | 5824 to 5830 | Tower of stamped stainless steel panels; base of opaque blue glass, called dark and somewhat reflective, framed in stainless steel, on granite piers (LP-2117). The steel had tarnished before a later cleaning: dull silver, not bright, is the likelier look for 1974, which is a guess |
+| Bowery Savings Bank, 110 E 42nd | 1676, 1104 | Smooth Ohio sandstone on 42nd Street, with pink granite columns and dark green marble between the windows. The 41st Street side: sandstone only on the first story, above it a matching **buff brick**, spandrels in a herringbone pattern; granite base (LP-1912) |
+| Wilbraham, 284 Fifth | 3317 | Red Philadelphia brick, warm brownstone, cast iron. Roof slate at first, copper by the time of the report of 2004; which one in 1974 is not said (LP-2153) |
+
+Every color report for this area is now used. Buildings not in any report wait for Wikimedia.
