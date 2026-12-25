@@ -11,7 +11,7 @@ import type { Kit, MatKey } from '../kit';
 import { letters, lettersWidth } from '../props';
 import { begin, inset, paint, rnd, showWindows, spread, type Front } from './mercys';
 import { MARBRIDGE_H, marbridgeShadow, marbridgeUpper } from './marbridge';
-import { BRICK, letterBand, PODIUM, podiumBuild, podiumShadow, roofSpec, SHAFT_H, shaftBuild, shaftFaces, shaftShadow } from './mcalpin';
+import { BRICK, joints, letterBand, PODIUM, podiumBuild, podiumShadow, roofSpec, SHAFT_H, shaftBuild, shaftFaces, shaftShadow } from './mcalpin';
 import { canopyDress, hotelEntrance, luggageCart, runner } from './lobby';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
@@ -125,6 +125,9 @@ function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       const y = (y0 + y1) / 2 - h * 0.36; if (lod < 2) { paint([0.004, 0.004, 0.004], 1); letters(k, 'roofkit', word, c, y - 0.022, 0.1865, h, 0, 2, tr, G); }
       paint([0.66, 0.46, 0.19], 1); letters(k, 'roofkit', word, c, y, lod === 2 ? 0.17 : 0.2, h, 0.035, lod, tr, G);
     }
+    // the limestone piers: greasy at hand height, splashed at the foot, a drip here and there from the band
+    if (lod < 2) for (const p of e) { const a = p - 0.27, b = p + 0.27, w = k.w(p, 0, 0.2), v = t.groundAt(w[0], w[2]), g = v === null ? 0 : v + 0.15 - oy; const run = (y1: number, h: number, q: number, up: boolean, d: number) => { k.rgb = [q, b - a, rnd()]; k.uvMap = (s, y) => [(s - a) / (b - a), up ? (y - y1 + h) / h : (y1 - y) / h]; k.wall('streak', a, b, y1 - h, y1, d); k.rgb = null; k.uvMap = null; };
+      run(g + 0.55 + rnd() * 0.35, 0.55 + rnd() * 0.35, 0.8 + rnd() * 0.3, true, 0.124); run(g + 1.55 + rnd() * 0.15, 0.75, 0.3 + rnd() * 0.3, false, 0.1255); run(g + 1.5, 0.6 + rnd() * 0.3, 0.25 + rnd() * 0.25, true, 0.127); if (rnd() < 0.6) run(3.68, 0.5 + rnd() * 1.4, 0.4 + rnd() * 0.4, false, 0.1285); }
     if (lod < 2) { paint([0.42, 0.29, 0.13], 0.9); const s0 = e[0], s1 = e[e.length - 1]; for (const y of [y0 - 0.05, y1]) k.box('bronze', s0, s1, y, y + 0.05, 0.16, 0.215, ['back']); }
   });
   k.resetState();
@@ -145,7 +148,7 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   if (lod < 2) { paint(null, 0.8); for (let y = y0 + 1.5; y < y1; y += 5) { k.bar('iron', [s, y, 0], [s, y, 0.5], 0.1); k.bar('iron', [s - 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); k.bar('iron', [s + 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); } }
   letterBand(k, 22, 0.35, 15.4, "MEN'S CLOTHES", lod); { const q = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = q.fr; letterBand(k, q.L, q.L - 13.2, q.L - 0.35, "MEN'S CLOTHES", lod); }
   shopBand(k, oy, lod, t);
-  const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); paint([0.05, 0.036, 0.022], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
+  const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); joints(k, 0.02, 3.74, 0.1025, () => [[ENT0 - 0.02, ENT0 + 0.75], [ENT1 - 0.75, ENT1 + 0.02]], lod, 0.62, 9); paint([0.05, 0.036, 0.022], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
   if (lod < 2) canopyDress(k, c, lod);
   // frosted bulbs along the face and round both ends, three of them dead
   k.resetState(); k.col = BULB; const bulb = (q: number, y: number, d: number, dir: V3, dead: boolean) => { k.col = dead ? [0.1, 0.085, 0.065] : BULB; k.lathe(dead ? 'roofkit' : 'globe', [q, y, d], dir, lod ? [[0.022, 0], [0.036, 0.03], [0, 0.066]] : [[0.018, 0], [0.034, 0.02], [0.034, 0.045], [0, 0.068]], lod ? 5 : 8, [false, false]); };
