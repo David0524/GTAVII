@@ -322,7 +322,8 @@ export class BakedLight {
       this.evT = 0.2; const e = cam.matrixWorld.elements, p = cam.position, L = this.last;
       // where one stands, and up to 12 m along the view
       const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]);
-      this.evWant = on && L && this.openBits && !this.pending ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * this.sunAhead(e, p))
+      // (while a new mix goes up, which is every few minutes of game time, it holds what it had: going to 0 dipped the exposure for a second each time)
+      if (!on || !this.pending) this.evWant = on && L && this.openBits ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * this.sunAhead(e, p))
         + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
