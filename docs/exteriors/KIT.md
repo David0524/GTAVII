@@ -90,6 +90,17 @@ Other clear panes fade to the stocked room between 32 and 45 m, because interior
 - recorded.ts: `RECORDED[id]` lays a front's record over what the kit drew by lot. Look at it with `CAM=x,y,z,tx,ty,tz npx tsx tools/exteriors/wall/wall.ts <out> 60 front:<id>~<part>`.
 - The shop's window follows, in this order: a live room, the door's kind, the words on its sign (`dress[i].trade`), interiors' index, a made-up trade.
 
+## Painted walls, posters, gold leaf (KIT 1.5)
+
+The user's artwork (release Images002), aged by tools/exteriors/wallads.py and upperletters.py; names and helpers in wallArt.ts. Then `atlasKtx2.ts`.
+
+- `paintWall(k, 'zissis', s0, y0, width)` on a brick wall, 9 to 13 m wide; `lots[i].ad = 'zissis'` chooses the one on a lot wall, else it goes by lot. The brick's joints show through by themselves.
+- `posterRow(k, s0, s1, y0, seed, which)` pastes a run of them. Shops that stand empty have one already.
+- `goldTile(e)`: 0 to 31 firms, 32 to 39 the artworks (`GOLD`).
+- Slots 13 to 19 of the walls and 7 to 16 of the posters wait for Images003: don't use them yet (`WALLS_DONE`, `POSTERS_DONE`).
+
+After interiors' index changes: rowdata.ts, bayfloors.ts, then `WRITE=1 npx tsx tools/exteriors/shopnames.ts` (the sign keeps the last word over its window).
+
 ## The story's signs (KIT 1.4)
 
 `src/world/exteriors/storySigns.ts` hangs the owner's sign pictures. You own the building, so you hang its sign; the sheet and the functions are shared.

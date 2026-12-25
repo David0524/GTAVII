@@ -184,7 +184,7 @@ export const ROWS: Record<string, number[]> = {
   bways: [1359, 2356], // Broadway below 22nd
   w23w: [2395, 3905], // W 23rd toward Sixth
   fifthn: [2034, 1659, 3468, 3304, 1260], // Fifth Ave and Broadway above 25th
-  e26: [3990, 2789, 3410, 36], // the north side of the square
+  e26: [3990, 2789, 3410, 245, 36], // the north side of the square
   mad: [3687, 2870], // Madison Ave
   // the player's first walk
   bwaywalk: [2049, 3601, 3760, 2240], // Broadway west side, W 26th to W 27th
