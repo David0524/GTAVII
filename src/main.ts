@@ -111,7 +111,8 @@ import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { applyLook, DEFAULT_LOOK, isLook, type LookName } from './render/look';
-import { warmLead } from './engine/warmLead';
+import { leadHead } from './engine/warmLead';
+import { keepWarm } from './render/keptWarm';
 import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
 import { LensCars } from './engine/lensCars';
 import { JumpCover } from './engine/jumpCover';
@@ -467,8 +468,8 @@ async function main() {
     chars = f;
     f.setShadowWarm?.(queueShadowWarm); // characters cb13781b: new bodies, near-ring Characters (incl. LOD 0 upgrades), crowd template meshes
     // shared warm-up (render/warmup.ts): characters spawn one of each material variant into the warm group
-    const fw = f as unknown as { warmup?(g: THREE.Group): (() => void) | Promise<() => void> };
-    if (fw.warmup) registerWarmup('characters', (g) => fw.warmup!(g));
+    // (built once and kept between the passes: they were built three times in one New Game, 25 Dec; render/keptWarm.ts)
+    if (f.warmup) registerWarmup('characters', keepWarm((g) => f.warmup!(g)));
     void Promise.resolve(f.registerCast(castEntries() as never)).catch(() => undefined).then(() => { castHeads = true; }); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
     // narrative archetypes (palette, wardrobe, props): mission squads dress as what they are (CombatantBodies)
     void Promise.all(Object.values(import.meta.glob('/content/npc_archetypes/*.json', { import: 'default' })).map((l) => l()))
@@ -477,29 +478,18 @@ async function main() {
     f.setGround((x, z) => { const top = heightAt(x, z) + 2.5, d = physics.ray(x, top, z, 0, -1, 0, 4, player.collider); return { y: d === null ? heightAt(x, z) : top - d, surface: 'concrete' }; });
     const climate = () => { const h = worldClock.minutes / 60; f.setClimate({ heat: h > 11 && h < 18 ? 0.7 : 0.35, wetness: worldClock.weather === 'rain' ? 1 : 0 }); };
     climate(); setInterval(climate, 10_000);
-    // Warm the character and crowd shaders off-scene before their first draw: linking them inside a frame
-    // stalled one frame for ~20 s headless (getProgramParameter) and held every other loader behind it.
-    // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
-    const warm = new THREE.Group();
-    if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); warm.add(crowd.object); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
-    const probe = await warmLead(f, warm, party.activeId);
-    let disposeWarm: (() => void) | null = null, warmDone = false;
-    // a warm-up that resolves after the 15 s race is disposed when it lands (it built a hidden Teddy, Delphine, pool heads
-    // and a beat cop that nothing released: heap held all session)
-    const wp = f.warmup ? f.warmup(warm).catch(() => undefined) : Promise.resolve(undefined);
-    void wp.then((d) => { if (warmDone) { try { d?.(); } catch { /* factory's own */ } warm.clear(); } else disposeWarm = d ?? null; });
-    return Promise.race([
-      wp
-        .then(() => (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(warm, camera, scene).catch(() => undefined)),
-      new Promise((r) => setTimeout(r, 15_000)), // never hold the characters back on a slow or failed warm-up
-    ]).then(() => {
-      loadReport.mark('characters-shaders');
-      warmDone = true;
-      probe.object.removeFromParent(); probe.dispose(); (disposeWarm as (() => void) | null)?.();
-      spawnLeadBody();
-      if (crowd) scene.add(crowd.object);
-      loadReport.mark('characters');
-    });
+    // The lead comes first, then the opening's cast: they are what the card waits for. Until 25 Dec all of them queued behind
+    // the warm-up's nine people, built here for their programs alone; those come with the shared warm passes. The crowd's
+    // programs are linked before it joins the scene, as ever: linking them inside a frame stalled it (20 s, software).
+    if (sim) crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
+    const cr = crowd; if (cr) {
+      const g = new THREE.Group(); g.add(cr.object);
+      void Promise.race([(renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(g, camera, scene).catch(() => undefined),
+        new Promise((r) => setTimeout(r, 15_000))]).then(() => { scene.add(cr.object); loadReport.mark('characters-shaders'); });
+    } else loadReport.mark('characters-shaders');
+    await leadHead(f, party.activeId);
+    spawnLeadBody();
+    loadReport.mark('characters');
   }).catch((e) => { charactersFailed(); loadReport.mark('characters-failed'); console.warn('characters', e); });
   /** seconds of play the player has been held for the street to load */
   let streetWait = 0;

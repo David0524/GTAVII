@@ -1,14 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as THREE from 'three/webgpu';
 import { readFileSync, readdirSync } from 'node:fs';
-import { warmLead } from '../src/engine/warmLead';
+import { leadHead } from '../src/engine/warmLead';
 
-test("the warm-up's lead waits for his head; a lost download does not hold him for ever", async () => {
-  const log: string[] = [], g = new THREE.Group(); let done!: () => void;
-  const f = { spawn: () => { log.push('spawn'); return 1; }, ensureCastHeads: () => new Promise<void>((r) => { done = () => { log.push('head'); r(); }; }) };
-  const p = warmLead(f, g, 'char.teddy_arce'); await new Promise((r) => setImmediate(r)); assert.deepEqual(log, []); done(); await p; assert.deepEqual(log, ['head', 'spawn']);
-  await warmLead({ ...f, ensureCastHeads: () => new Promise<void>(() => {}) }, g, 'x', 5); await warmLead({ ...f, ensureCastHeads: () => Promise.reject(new Error('404')) }, g, 'x'); assert.equal(log.length, 4);
+test("the lead's build waits for his head; a lost download does not hold him for ever", async () => {
+  let done!: () => void, over = false;
+  const p = leadHead({ ensureCastHeads: () => new Promise<void>((r) => { done = r; }) }, 'char.teddy_arce').then(() => { over = true; });
+  await new Promise((r) => setImmediate(r)); assert.equal(over, false); done(); await p; assert.equal(over, true);
+  await leadHead({ ensureCastHeads: () => new Promise<void>(() => {}) }, 'x', 5); await leadHead({ ensureCastHeads: () => Promise.reject(new Error('404')) }, 'x'); await leadHead({}, 'x');
+});
+test('main.ts waits for the head and then builds the lead', () => {
+  assert.match(readFileSync('src/main.ts', 'utf8'), /await leadHead\(f, party\.activeId\);\s*spawnLeadBody\(\);/);
 });
 test('the engine spawns nobody by name without waiting for the head', () => {
   const files = ['src/main.ts', ...readdirSync('src/engine').filter((n) => n.endsWith('.ts') && n !== 'warmLead.ts').map((n) => `src/engine/${n}`)];
