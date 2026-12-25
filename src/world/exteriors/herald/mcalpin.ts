@@ -67,12 +67,14 @@ function balcony(k: Kit, m: MatKey, a: number, b: number, y0: number, h: number,
 // ---------------------------------------------------------------- the podium over the shops: 4.7 to 17.6 m
 /** cut joints in a smooth ashlar wall from y0 to y1: per joint a dark line between its two worn arrises, whose tilted faces take a raking sun or the shade (no
  *  relief in the texture: it read as plaster). `free` gives the stretches of wall clear of openings at a height */
-export function joints(k: Kit, y0: number, y1: number, d: number, free: (y: number) => [number, number][], lod: Lod, course = 0.62, block = 1.36) {
+export function joints(k: Kit, y0: number, y1: number, d: number, free: (y: number) => [number, number][], lod: Lod, course = 0.62, block = 1.36, tones = true) {
   if (lod === 2) return; const g = 0.016, r = 0.013, n = Math.floor((y1 - y0) / course); k.resetState(); const N = 0.62, C = Math.sqrt(1 - N * N);
   const q = (a: number, b: number, c: number, e: number, nl: V3, v: number) => k.poly(STONE, [[a, c, d], [b, c, d], [b, e, d], [a, e, d]], nl, v);
   for (let i = 0; i <= n; i++) { const y = y0 + i * course;
     if (i) for (const [a, b] of free(y)) if (b - a > 0.05) { q(a, b, y - g / 2, y + g / 2, [0, 0, 1], 0.2); q(a, b, y + g / 2, y + g / 2 + r, [0, -N, C], 0.95); q(a, b, y - g / 2 - r, y - g / 2, [0, N, C], 1.05); }
-    if (i === n) break; for (const [a, b] of free(y + course / 2)) for (let s = Math.ceil(a / block - (i % 2) / 2) * block + ((i % 2) * block) / 2; s < b - 0.12; s += block) { if (s < a + 0.12) continue; const c = y + g / 2 + r, e = y + course - g / 2 - r; q(s - g / 2, s + g / 2, c, e, [0, 0, 1], 0.26); q(s - g / 2 - r, s - g / 2, c, e, [N, 0, C], 1); q(s + g / 2, s + g / 2 + r, c, e, [-N, 0, C], 1); } }
+    if (i === n) break; // every block a little lighter, darker, warmer or grayer than its neighbor, as they came from the quarry and took the soot
+    if (tones) for (const [a, b] of free(y + course / 2)) for (let s0 = a; s0 < b - 0.01;) { const o = ((i % 2) * block) / 2, s1 = Math.min(b, (Math.floor((s0 - o + 1e-4) / block) + 1) * block + o), v = 0.9 + rnd() * 0.17, w = (rnd() - 0.5) * 0.05; k.col = [0.92 * v * (1 + w), 0.92 * v, 0.95 * v * (1 - w)]; k.wall(STONE, s0, s1, y + g / 2, Math.min(y1, y + course - g / 2), d - 0.003); s0 = s1; }
+    k.col = null; for (const [a, b] of free(y + course / 2)) for (let s = Math.ceil(a / block - (i % 2) / 2) * block + ((i % 2) * block) / 2; s < b - 0.12; s += block) { if (s < a + 0.12) continue; const c = y + g / 2 + r, e = y + course - g / 2 - r; q(s - g / 2, s + g / 2, c, e, [0, 0, 1], 0.26); q(s - g / 2 - r, s - g / 2, c, e, [N, 0, C], 1); q(s + g / 2, s + g / 2 + r, c, e, [-N, 0, C], 1); } }
 }
 const wingArches = (from: number, len: number) => [0.21, 0.5, 0.79].map((t) => from + t * len);
 /** each front of the podium: where its arches stand, and the recess with two columns at a light court */
@@ -101,10 +103,12 @@ export const podiumBuild = (base: P2[]): BuildingSpec['build'] => (k, oy, lod, t
     }
     paint(null, 1); k.box(STONE, -0.1, L + 0.1, H - 0.95, H - 0.6, 0, 0.2, ['back'], 0.95, 0.6); k.box(STONE, -0.45, L + 0.45, H - 0.6, H, 0, 0.62, ['back'], 1, 0.35);
     { const shut = (y: number): [number, number][] => [...(y < 7.35 ? arches.map((c): [number, number] => [c - 1.56, c + 1.56]) : []), ...(y > 7.3 && y < 9.25 ? flat.map((c): [number, number] => [c - 1.22, c + 1.22]) : []), ...(y >= 9.1 && y < 11.1 ? flat.map((c): [number, number] => [c - 0.8, c + 0.8]) : []), ...(court ? [[court - 2.6, court + 2.6] as [number, number]] : [])].sort((a, b) => a[0] - b[0]);
-      joints(k, BELT, H - 0.95, 0.0045, (y) => { const o: [number, number][] = []; let s = 0; for (const [a, b] of shut(y)) { if (a > s) o.push([s, a]); s = Math.max(s, b); } if (s < L) o.push([s, L]); return o; }, lod); }
+      joints(k, BELT, H - 0.95, 0.0065, (y) => { const o: [number, number][] = []; let s = 0; for (const [a, b] of shut(y)) { if (a > s) o.push([s, a]); s = Math.max(s, b); } if (s < L) o.push([s, L]); return o; }, lod); }
     if (lod < 2) { // rain carries the soot down from the balconies' brackets and floors, the arches' sills and keystones
       const run = (a: number, b: number, y: number, h: number, e: number, d = 0.006) => { k.rgb = [e, b - a, rnd()]; k.uvMap = (s, v) => [(s - a) / (b - a), (y - v) / h]; k.wall('streak', a, b, y - h, y, d); k.rgb = null; k.uvMap = null; };
-      for (const c of flat) { for (const e of [-0.85, 0.85]) { run(c + e - 0.22, c + e + 0.22, 7.95, 1.8 + rnd() * 3.6, 0.75 + rnd() * 0.5, 0.0075); if (rnd() < 0.7) { const w = 0.25 + rnd() * 0.5; run(c + e * 1.35 - w / 2, c + e * 1.35 + w / 2, 7.95, 1 + rnd() * 4.5, 0.45 + rnd() * 0.4, 0.008); } } run(c - 1.15, c + 1.15, 7.95, 0.6 + rnd() * 0.9, 0.95, 0.0085); if (rnd() < 0.6) run(c - 0.9, c + 0.9, 9.05, 0.35, 0.6, 0.0085); }
+      for (const c of flat) { const wet = rnd() ** 1.6; // one balcony drips from one side only, the next hardly at all, a third has a broad old stain down past the arch
+        for (const e of [-0.85, 0.85]) { if (rnd() < 0.3 + wet * 0.6) { const w = 0.12 + rnd() * 0.5, x = c + e + (rnd() - 0.5) * 0.35; run(x - w / 2, x + w / 2, 7.95, 0.5 + wet * 5 * rnd() + rnd() * 1.2, 0.3 + wet * 0.7 + rnd() * 0.3, 0.0085); } if (rnd() < wet) { const w = 0.3 + rnd() * 0.9, x = c + e * (1.3 + rnd() * 0.5); run(x - w / 2, x + w / 2, 7.95 + (rnd() < 0.4 ? 0.9 : 0), 1.5 + rnd() * 5, 0.3 + rnd() * 0.55, 0.009); } }
+        if (rnd() < 0.65) { const a = c - 1.15 + rnd() * 0.8, b = c + 1.15 - rnd() * 0.8; run(a, b, 7.95, 0.3 + rnd() * 1.2, 0.45 + rnd() * 0.6, 0.0095); } if (rnd() < 0.4) run(c - 0.9, c + 0.9, 9.05, 0.35, 0.6, 0.0085); }
       for (const c of arches) run(c - 1.3, c + 1.3, BELT - 0.2, 0.5 + rnd() * 0.4, 0.7, 0.246);
       for (let s = 0.2; s < L - 2; s += 3.6) run(s, Math.min(L, s + 3.6), BELT, 0.3 + rnd() * 0.3, 0.5, 0.244);
       // soot below the cornice, on the piers
