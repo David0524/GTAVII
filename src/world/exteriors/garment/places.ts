@@ -12,9 +12,9 @@ import { line } from './signs';
 type P2 = [number, number]; type V3 = [number, number, number];
 /** world x (west, east) and z (street, back) of the lot */
 export const LOT = { x: [-1110.7, -1094.9] as P2, z: [-1159.1, -1185.6] as P2 };
-/** where cars stand, packed as an attendant packs them, three deep with no lane left (the back row first): the middle of each, facing (-sin yaw, -cos yaw);
+/** where cars stand, packed as an attendant packs them, four deep with no lane left (the back row first): the middle of each, facing (-sin yaw, -cos yaw);
  *  2.5 m wide, 5.7 m long */
-export const PARKING: { x: number; z: number; yaw: number }[] = [-1182.5, -1176.7, -1170.9].flatMap((z) => Array.from({ length: 6 }, (_, i) => ({ x: +(-1109.3 + i * 2.6).toFixed(2), z, yaw: 0 })));
+export const PARKING: { x: number; z: number; yaw: number }[] = [-1182.5, -1176.7, -1170.9].flatMap((z) => Array.from({ length: 6 }, (_, i) => ({ x: +(-1109.3 + i * 2.6).toFixed(2), z, yaw: 0 }))).concat(Array.from({ length: 5 }, (_, i) => ({ x: +(-1109.3 + i * 2.6).toFixed(2), z: -1165.1, yaw: 0 }))); // (and a front row that has to be moved first; the booth stands beside it)
 const bare = { address: '', collapse: 'faces' as const, floors: [{ kind: 'single' as const, h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [], blades: [] };
 
 export function parkingLot(gameId: number): BuildingSpec {

@@ -18,7 +18,7 @@ const CREAM: V3 = [0.86, 0.8, 0.62], RED: V3 = [0.42, 0.03, 0.028], WHITE: V3 = 
 export function fitDeli(spec: BuildingSpec): void {
   const f = spec.faces[0], L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), old = shopEdges(f, L).filter((s) => s < DELI.s0 + 0.1);
   f.shopEdges = [...old, 25.5, ...DELI.bay, DELI.s1].map((v) => +v.toFixed(2));
-  f.doors = [...(f.doors ?? []).filter((d) => d.s < DELI.s0), { s: DELI.door, w: DELI.doorW, kindId: 7 }]; f.quiet = [DELI.s0, DELI.s1]; const D: NonNullable<FaceSpec['dress']> = []; for (let i = old.length - 1; i < f.shopEdges.length - 1; i++) D[i] = { awning: 'none', kind: 7 }; f.dress = D; spec.blades = [];
+  f.doors = [...(f.doors ?? []).filter((d) => d.s < DELI.s0), { s: DELI.door, w: DELI.doorW, kindId: 7 }]; f.quiet = [DELI.s0, DELI.s1]; const D: NonNullable<FaceSpec['dress']> = []; for (let i = old.length - 1; i < f.shopEdges.length - 1; i++) D[i] = { awning: 'none', kind: 7, shop: 'zelnicks' }; f.dress = D; f.named = [...(f.named ?? []), ...Array.from({ length: f.shopEdges.length - old.length }, (_, i) => old.length - 1 + i)]; spec.blades = [];
 }
 export function zelnicks(of: BuildingSpec): BuildingSpec {
   const f: FaceSpec = of.faces[0];

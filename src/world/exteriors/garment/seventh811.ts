@@ -9,8 +9,8 @@ import type { SetbackStyle } from '../setback';
 
 type V3 = [number, number, number];
 /** 463: shop storey, the terracotta base over it, eleven storeys of brick, the arcaded corbel, two storeys over it: as high as the plain setback parts (6.2 + 16 × 3.92 + 1.1) */
-const SHOP = 6.2, BASE = 12.8, STO = 3.7, SHAFT = 11 * STO, CORBEL = 1.5, WIN = 1.42;
-const TERRA: V3 = [0.6, 0.445, 0.355], GRAYBROWN: V3 = [0.56, 0.75, 0.93], PLUM: V3 = [0.46, 0.44, 0.52], COPPER: V3 = [0.15, 0.24, 0.2];
+const SHOP = 6.2, BASE = 12.8, STO = 3.62, SHAFT = 11 * STO, CORBEL = 2.35, WIN = 1.42;
+const TERRA: V3 = [0.6, 0.445, 0.355], GRAYBROWN: V3 = [0.6, 0.72, 0.78], PLUM: V3 = [0.46, 0.44, 0.52], COPPER: V3 = [0.15, 0.24, 0.2];
 export const STYLE_811: Record<number, SetbackStyle> = {
   2017: { wall: 'brick', manner: 4, brick: 3, bay: 3.0, shopH: SHOP, sto: 3.92, baseFloors: 0, tint: { brick: GRAYBROWN } },
   276: { wall: 'brick', manner: 5, bay: 5.9, baseFloors: 2, shopH: 5.6, sto: 3.85, tint: { brick: PLUM, limestone_smooth: [0.8, 0.78, 0.72], paint: COPPER } },
@@ -68,9 +68,9 @@ function arsenalBase(k: Kit, faces: FaceSpec[], oy: number, lod: 0 | 1 | 2, t: F
 }
 /** the arcade of brick corbels under the top storeys: small round arches on hanging brackets, standing half a metre out */
 function arcade(k: Kit, faces: FaceSpec[], oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
-  const P = 0.46; for (const f of faces) {
+  const P = 0.62; for (const f of faces) {
     const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.resetState(); const n = Math.max(3, Math.round(L / 1.5)), w = L / n, r = w / 2 - 0.2, y1 = CORBEL, x0 = f.hipA ? -P : 0, x1 = f.hipB ? L + P : L;
-    k.grime = 0.34; k.wall('brick', 0, L, -0.02, y1, 0); k.grime = 0.88;
+    k.grime = 0.2; k.wall('brick', 0, L, -0.02, y1, 0.004); k.grime = 0.88;
     if (lod === 2) { for (let i = 0; i <= n; i++) k.wall('brick', Math.max(x0, i * w - 0.2), Math.min(x1, i * w + 0.2), 0, y1, P); k.box('brick', x0, x1, y1 - 0.45, y1, 0, P, ['back'], 0.9, 0.3); continue; }
     t.wallWithHoles(k, 'brick', x0, x1, 0, y1, Array.from({ length: n }, (_, i) => ({ s0: i * w + 0.2, s1: (i + 1) * w - 0.2, y0: 0, y1: y1 - 0.28 - r, arch: true })), P);
     for (const [s, x] of [[0, -1], [L, 1]] as const) { if (x < 0 ? f.hipA : f.hipB) continue; // (round the corner the other street's arcade closes it)
@@ -114,6 +114,6 @@ function storeys463(p: BuildingSpec): BuildingSpec[] {
 export function redraw481(spec: BuildingSpec): void {
   const top = spec.roofH, SH = 6.4, CR = 1.5, n = 14, h = (top - SH - CR) / n, f0 = spec.floors.find((f) => f.kind === 'shop') ?? spec.floors[0];
   spec.floors = [{ ...f0, h: SH, mat: T, trim: T, courseAbove: 0.3 }, ...Array.from({ length: n }, (_, i): FloorSpec => ({ kind: 'single', h, mat: i === 0 || i > 9 ? T : 'brick_paint', trim: T, surround: false, w: 1.15, sill: 0.75, head: h - 0.55, courseAbove: i === 0 || i === 9 ? 0.4 : undefined }))];
-  spec.tint = { ...spec.tint, brick_paint: [2.6, 1.95, 1.65], limestone_smooth: [0.86, 0.82, 0.74], paint: COPPER }; spec.piers = undefined; spec.lit = undefined; spec.crown = 'bracket'; spec.cornice = { h: CR, proj: 1.25 }; spec.heads = 'lintel';
+  spec.tint = { ...spec.tint, brick_paint: [2.65, 1.8, 1.6], limestone_smooth: [0.86, 0.82, 0.74], paint: COPPER }; spec.piers = undefined; spec.lit = undefined; spec.crown = 'bracket'; spec.cornice = { h: CR, proj: 1.25 }; spec.heads = 'lintel';
   spec.faces = spec.faces.map((f) => ({ ...f, bay: 2.35, margin: 0.8, fireEscape: undefined }));
 }

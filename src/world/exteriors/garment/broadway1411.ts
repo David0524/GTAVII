@@ -27,13 +27,13 @@ function fins(k: Kit, faces: FaceSpec[], oy: number, y0: number, y1: number, hig
     k.grime = 0.75; k.wall('paint', 0, L, y0, y1, 0);
     if (high === BASE && !(f.a[0] > -526 && f.b[0] > -526)) { // the garment houses' show windows over the shops: fixed panes, gauze drawn behind most
       const m = Math.max(1, Math.round(L / 4.3)), v = L / m; k.wall('paint', 0, L, -SHOW, 0.02, 0); for (let i = 0; i < m; i++) { const s0 = i * v + 0.35, s1 = (i + 1) * v - 0.35, q = noise(i, 9, Math.round(f.a[1] + f.a[0])), half = (s1 - s0) / 2, H = 2.2; if (half < 0.4) continue;
-        k.rgb = t.glassRGB(q > 0.5, [0.225, 0.55, 0.875][Math.floor(q * 2.999)], half, q < 0.65 ? 0.02 : 99, 0); k.uvMap = (s, w2) => [s - s0 - half, w2 + SHOW - 0.4]; k.wall('glass', s0, s1, 0.4 - SHOW, 0.4 - SHOW + H, 0.015); k.rgb = null; k.uvMap = null;
+        k.rgb = t.glassRGB(q > 0.5, [0.225, 0.55, 0.875][Math.floor(q * 2.999)], half, q < 0.22 ? 0.02 : 99, 0); k.uvMap = (s, w2) => [s - s0 - half, w2 + SHOW - 0.4]; k.wall('glass', s0, s1, 0.4 - SHOW, 0.4 - SHOW + H, 0.015); k.rgb = null; k.uvMap = null;
         if (lod < 2) { k.box('paint', s0 - 0.06, s1 + 0.06, 0.33 - SHOW, 0.4 - SHOW, 0, 0.07); if (half > 1) k.box('paint', s0 + half - 0.03, s0 + half + 0.03, 0.4 - SHOW, 0.4 - SHOW + H, 0.01, 0.05); } } }
     // windows: a sheet of gray glass in every bay
     for (let fl = 0; ; fl++) {
       const y = y0 + fl * STO, g0 = y + 1.0, g1 = y + STO - 0.62; if (g1 > y1 - crown) break; const id = Math.round((high + y) / STO), firm = noise(id, 3, 1), late = noise(id, 5, 2) < 0.16;
       for (let i = 0; i < n; i++) {
-        const s0 = a + i * w + (i ? FIN / 2 : 0), s1 = a + (i + 1) * w - (i < n - 1 ? FIN / 2 : 0), q = noise(i + Math.round(f.a[0]), id, Math.round(f.a[1])), half = (s1 - s0) / 2, H = g1 - g0, down = Math.min(1, 0.22 + firm * 0.6 + (q < 0.12 ? 0.35 : q > 0.9 ? -0.2 : (q - 0.5) * 0.05)), white = [0.212, 0.535, 0.858][Math.floor(q * 2.999)] + fl % 5 * 0.011; // one fixed sheet a bay, no sash; venetian blinds, white in every room, a floor's at about one height (seeds whose blind the glass shader draws white)
+        const s0 = a + i * w + (i ? FIN / 2 : 0), s1 = a + (i + 1) * w - (i < n - 1 ? FIN / 2 : 0), q = noise(i + Math.round(f.a[0]), id, Math.round(f.a[1])), half = (s1 - s0) / 2, H = g1 - g0, down = firm > 0.74 ? (q > 0.9 ? 0.05 : 0.45 + firm * 0.4) : q < 0.06 ? 0.55 : 0.03 /* 1970: one floor in four with its blinds down from end to end, dark glass on the others */, white = [0.212, 0.535, 0.858][Math.floor(q * 2.999)] + fl % 5 * 0.011; // one fixed sheet a bay, no sash; venetian blinds, white in every room, a floor's at about one height (seeds whose blind the glass shader draws white)
         k.rgb = t.glassRGB(late ? q < 0.9 : q > 0.93, white, half, H * (1 - Math.max(0.02, down)), 0); k.uvMap = (s, v) => [s - s0 - half, v - g0]; k.wall('glass', s0, s1, g0, g1, 0.015);
       }
       k.rgb = null; k.uvMap = null;

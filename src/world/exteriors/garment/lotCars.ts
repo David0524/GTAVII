@@ -1,5 +1,5 @@
 /** The cars in the parking lot on W 37th (places.ts PARKING), for the renderer of parked cars: docs/patches/garment_lot_cars.patch adds them to its list.
- *  Packed three deep as an attendant packs them; the front row leaves out the place before the open gate by day and is as full as the rest at noon. */
+ *  Packed four deep, as an attendant packs them. */
 import { PARKING, LOT } from './places';
 /** classes of the sim's curb parking (parked.ts), the long wagons at the back */
 const KINDS = ['sedan', 'hardtop', 'compact', 'wagon', 'sedan', 'hardtop', 'sedan', 'compact'] as const;

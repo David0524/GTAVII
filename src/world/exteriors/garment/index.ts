@@ -133,11 +133,11 @@ export const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
   // the ground floor of 1411 Broadway, where the opera house stood until 1967
   [4220, 'w', 'BOLT & BOLTON TEXTILES', -1], [4220, 'w', "FORTY REGULAR · MEN'S", -1], [4220, 's', 'SELVAGE TRUST COMPANY', -1], [4220, 's', 'NET THIRTY FACTORS', -1], [4220, 'e', 'THE LAST ARIA · LUNCH', -1], [4220, 'e', 'BOX FIVE CIGARS · PAPERS', -1], [4220, 'n', 'SECOND ACT SHOES', -1],
   // Ninth Avenue's food shops, each on narrative's block
-  [3182, 'w', 'WASH & WRING LAUNDRY', 4], [2292, 'w', 'HEEL & FAREWELL · SHOE REPAIR', 5], [3871, 'e', 'NUTZBAUM HARDWARE · KEYS', 5], [1424, 'w', 'THE EIGHTH HOUR · BAR', 2], [4079, 'e', 'SCARAMELLA PRIME MEATS', 2], [863, 'w', 'CHICKARELLI POULTRY', 3],
+  [3182, 'w', 'WASH & WRING LAUNDRY', 4], [2292, 'w', 'HEEL & FAREWELL · SHOE REPAIR', 5], [3871, 'e', 'NUTZBAUM HARDWARE · KEYS', 5], [1424, 'w', 'THE EIGHTH HOUR · BAR', 2], [4079, 'e', 'SCARAMELLA PRIME MEATS', 2], [863, 'w', 'CHICKARELLI POULTRY', 3], [863, 'w', 'FINKEL GYM · UPSTAIRS', 0],
   [3442, 'e', 'BACCALARO FISH', 4], [3443, 'e', 'CROSTARELLA BAKERY', 1], [2799, 'w', 'TOMATO TOMMASINO · PRODUCE', 1], [763, 'e', 'PROVOLINI CHEESE', 0], [157, 'e', 'ZITELLA MACARONI', 5], [1072, 'w', 'PAPRIKAS & DAUGHTERS · SPICES', 2],
 ];
 /** the window shows what the board over it says, whatever interiors' index had behind it */
-function sells(f: FaceSpec, i: number, text: string, e: number[]) { const kind = kindOfSign(text); if (!kind) return; const D = [...(f.dress ?? [])]; D[i] = { ...D[i], trade: text }; f.dress = D; f.doors = f.doors?.map((d) => (d.s >= e[i] && d.s < e[i + 1] ? { ...d, kindId: kind } : d)); }
+function sells(f: FaceSpec, i: number, text: string, e: number[]) { const kind = kindOfSign(text); if (!kind) return; const D = [...(f.dress ?? [])]; D[i] = { ...D[i], trade: text, ...(/\bGYM\b/.test(text) ? { painted: [0.045, 0.075, 0.06] as [number, number, number] } : {}) }; /* (nobody watches the boxers: a gym's glass is painted over) */ f.dress = D; f.doors = f.doors?.map((d) => (d.s >= e[i] && d.s < e[i + 1] ? { ...d, kindId: kind } : d)); }
 /** a board that hangs behind a fire escape's drop ladder moves to the wider side of it */
 function besideLadder(p: BuildingSpec, f: FaceSpec, b: FloorSign): FloorSign {
   for (const { ladder: q } of escapesOf(p, f)) { if (!q || q.s1 + 0.1 < b.s - b.w / 2 || q.s0 - 0.1 > b.s + b.w / 2) continue; const l = q.s0 - 0.12 - (b.s - b.w / 2), r = b.s + b.w / 2 - q.s1 - 0.12, w = Math.max(l, r); if (w < 1.3) continue; return { ...b, w, s: l > r ? b.s - b.w / 2 + w / 2 : b.s + b.w / 2 - w / 2 }; }
@@ -150,7 +150,7 @@ function shopNames(id: number, parts: BuildingSpec[]): FloorSign[] {
       const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (L < 5 || (-(f.b[1] - f.a[1]) * N[0] + (f.b[0] - f.a[0]) * N[1]) / L < 0.9) continue;
       const e = shopEdges(f, L), free = e.slice(0, -1).map((_, i) => i).filter((i) => e[i + 1] - e[i] > 2.6 && !f.freight?.includes(i) && !f.named?.includes(i) && !(f.quiet && e[i + 1] > f.quiet[0] + 0.1 && e[i] < f.quiet[1] - 0.1) && !(f.doors ?? []).some((d) => d.kindId === 13 && d.s > e[i] && d.s < e[i + 1])); if (!free.length) continue;
       // the names of one front stand apart, a shop with its own door first
-      const taken = f.named ?? [], far = (i: number) => Math.min(9, ...taken.map((q) => Math.abs(q - i))) + ((f.doors ?? []).some((d) => d.s > e[i] && d.s < e[i + 1]) ? 1.5 : 0), i = free.sort((a, b) => far(b) - far(a) || a - b)[0];
+      const taken = f.named ?? [], far = (i: number) => Math.min(9, ...taken.map((q) => Math.abs(q - i))) + ((f.doors ?? []).some((d) => d.s >= e[i] && d.s < e[i + 1]) ? 1.5 : 0) - (escapesOf(p, f).some((q) => q.ladder && q.ladder.s1 > e[i] + 0.3 && q.ladder.s0 < e[i + 1] - 0.3) ? 3 : 0), i = free.sort((a, b) => far(b) - far(a) || a - b)[0];
       f.named = [...taken, i]; sells(f, i, text, e); out.push(besideLadder(p, f, { a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: p.floors[0].h - 0.95, w: e[i + 1] - e[i] - 0.4, h: 0.82, text, look })); break search;
     } }
   return out;
@@ -190,6 +190,8 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec[] {
   const ways = [...new Set([...boards, ...walls, ...blades].map((g) => facing(g.a, g.b)))], on = (w: string) => <T extends { a: [number, number]; b: [number, number] }>(l: T[]) => l.filter((g) => facing(g.a, g.b) === w);
   return ways.map((w, i) => { const q = signs(i ? `gs${id}_${w}` : `gs${id}`, ground ?? parts[0], on(w)(boards), on(w)(walls), on(w)(blades)); SIDE.set(q.id, w); return q; });
 }
+/** the garage at 325 W 35th waits for the map: engine's house there still has nine floors of rooms and stairs, which would hang over its roof. True once it is one storey */
+const MAP_HAS_GARAGE = false;
 /** built so far (streets in ./rows.ts); the rest stays engine's shell until its board is judged */
 const READY = /^g_/;
 /** single houses out of runs not built yet: the low roof of the chase behind the Arden */
@@ -201,11 +203,11 @@ for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
   const ids = [...new Set(ids0.map((id) => LEAD.get(id) ?? id))].filter((id) => { if (!LEAD.has(id)) return true; if (stood.has(id)) return false; stood.add(id); return true; });
   const list = READY.test(run) ? ids : ids.filter((id) => ALSO.has(id)); if (!list.length) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
   for (const id of list) {
-    if (id === TWO_SHIFT) { const q = twoShift(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
+    if (id === TWO_SHIFT && MAP_HAS_GARAGE) { const q = twoShift(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     if (id === CHURCH) { const q = church(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     const s = GARMENT_SETBACKS.find((q) => q.id === id), one = GARMENT_FRONTS.find((q) => q.id === id), all = s?.slices ? GARMENT_FRONTS.filter((q) => s.slices!.includes(q.id)) : [], f0 = all.length ? { ...(one ?? all[0]), id, address: one?.address || all.find((q) => q.address)?.address || '', faces: all.flatMap((q) => q.faces) } : one, f = f0 && withStory(f0);
     if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; prepare811(id, r.specs); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
-    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; if (RECORDS[id]) r.spec = byRecord(r.spec); else dress(r.spec, row.length); if (id === 309) redraw481(r.spec); if (id === ZELNICKS) { fitDeli(r.spec); const z = zelnicks(r.spec); AREA_BUILDINGS[z.id] = z; }
+    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; if (RECORDS[id]) r.spec = byRecord(r.spec); else dress(r.spec, row.length); if (id === 309) redraw481(r.spec); if (id === 863) r.spec.faces.forEach((f) => { if (Math.abs(f.a[0] - f.b[0]) < 1) f.shopEdges = [0.37, 3.1, 7.11]; }); /* the shop's own door stands just past the middle of the front */ if (id === ZELNICKS) { fitDeli(r.spec); const z = zelnicks(r.spec); AREA_BUILDINGS[z.id] = z; }
       if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
         const q = r.spec.faces[0], s0 = Math.abs(BEAUTY.shop[1] - q.a[0]), s1 = Math.abs(BEAUTY.shop[0] - q.a[0]), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
         const at = (x: number) => Math.abs(x - q.a[0]), e = [0.3, at(BEAUTY.shop[0]) , at(BEAUTY.shop[1]), L - 0.3].sort((m, n) => m - n).filter((v, i, l) => !i || v - l[i - 1] > 1); q.shopEdges = e.map((v) => +v.toFixed(2)); q.quiet = [Math.min(s0, s1), Math.max(s0, s1)]; q.doors = q.doors?.map((d) => ({ ...d, kindId: d.w < 1.2 ? 13 : undefined })); r.spec.blades = [];
