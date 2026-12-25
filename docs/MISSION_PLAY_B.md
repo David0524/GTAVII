@@ -11,11 +11,14 @@ The bot now photographs every spoken line in the page itself (`line_*.jpg`, `lin
 |---|---|---|
 | M17 | d17 (b5ca14fbb), docs/bot_runs/m17_d17 | Passed: 17 of 17 steps, no jump; quit and Continue in o7. Every picture looked at; both people in all six film shots. Retry was seen in an earlier run (a17), not in this one. Small: Tina's first line plays while Delphine is still walking up, from behind; Delphine's head tilts in one line (characters) |
 | M14 | f14 (set of a99adf6fd without the chase change), docs/bot_runs/m14_f14 | Passed: 13 of 13 steps, no jump; quit and Continue in o5; every picture looked at. Retry after the lost fight seen in d14. Who is down lies there without his gun |
-| M16 | c16 | Pictures right, both choices seen; the tail could not lose him by his standing still (rule changed, not yet seen) |
-| M20 | d20 | Film complete, the call shows his face; the waiter sat in a booth (changed, not yet seen); a lost chase not yet seen |
+| M16 | h16, k16 | h16 complete without a jump, the lost chase with Retry and both choices seen; Whitlock's office was not drawn then. k16 (with the office, seen right) is running |
+| M20 | h20 | Passed: no jump; quit and Continue in o5; a real failure in o5b with Retry, then the chase won; film and call right. Small: Nick's two reading lines are said while he still walks up. Narrative has added a line for Lisle since (86548cf6e): that scene is to be looked at again |
+| M13 | k13 | Complete in one run, 12 of 12, no jump, quit and Continue in o7, pictures looked at. A failure with Retry still to be seen (n13) |
+| M22 | k22 | Complete, no jump, quit and Continue in o9. Not yet: Tina on the payphone stood beside them without one, Nick had his face to the wall during Lisle's call (both changed, not yet seen). No step of it can be lost except by death or arrest |
 | M15 | c15 | Not yet: nobody sold the ice, no ice truck stood there, the car was gone after Retry (all changed, not yet seen) |
-| M18 | c18 | Not yet: Brannock inside the house wall, Delphine not to be seen at the dock door, Nick and Wurtz not to be made out at the sedan |
-| M19 | c19 | Not yet: cellar stair and Gus's cot shut the way to the shaft (changed; the walk down is seen, the climb not yet) |
+| M18 | k18 | Not yet: o1 now shows every speaker. The talks at the dock began 7 and 14 m apart, and the photo in o8 failed: he could not get near them (being looked into); Teddy's thoughts at the dock from behind (changed, not yet seen) |
+| M19 | probe on set 44 | The way is free from the cellar to the 11th floor, on foot with the keys: past the cot (the rail's collision box stood 0.3 m into the way), up the shaft, past the hoist to the switch, up the stair tower. Full run n19 is on |
+| M21 | h21 | Not yet: the records room locked him in once the ledger was copied (changed, not yet seen) |
 
 ## Where a run begins
 
@@ -43,6 +46,12 @@ player stands 0.47 m up (on furniture, it seems) and the opponent on the floor. 
 | `main.ts` frameSpeaker | the lead turns to whom he talks with again (the line stood behind a comment) | yes |
 | `engine/sceneFrame.ts` | the camera shows the speaker from the side of its own shoulder | not yet |
 | `main.ts`, `CastStage.leadSpot` | a lead switched to in a room stands in it | not yet |
+| `interiors/runtime/Interiors.ts` letsThrough | a locked room lets out who is in it also where the room is one cell with only its name (M21's records) | not yet |
+| `interiors/runtime/Interiors.ts` cull | a room inside another is drawn (Whitlock's office) | yes, k16 |
+| `interiors/kit/Kit.ts` stair | the collision box of a stair rail ends at the foot of the flight | yes, probe |
+| `mission/MissionRuntime.ts` pursue | a truck that is to be driven behind waits until he is back in his own car, 180 s at most (M15 o7) | not yet |
+| `main.ts` cutTalk | a passer-by at a speaker's elbow is not drawn during the shot (M13, seen); no picture of him with the other: his face alone; his face to a wall: he takes a step round to the room | first yes, k13; others not yet |
+| `engine/CastStage.ts` | the payphone nearest to where the scene stands, not to the middle of the crossing (M22) | not yet |
 | `interiors/runtime/Interiors.ts` | a locked inner door opens for the job that needs the room, and from inside | not yet |
 
 On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes are looked at on Medium.
