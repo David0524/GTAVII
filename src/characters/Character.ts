@@ -34,13 +34,13 @@ import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
 import { hashString } from './util/rng';
 import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
-import { LEAD_WALK, carries } from './anim/walks';
+import { LEAD_WALK, LEAD_RESTS, carries } from './anim/walks';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { snapRim } from './heads/rimSnap';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import type { ClimbPose } from './anim/Ladder';
-import { twoBoneIK, rotateWorld, KNEE_SOFT, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
+import { twoBoneIK, rotateWorld, KNEE_SOFT, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
 import { strapOver } from './build/strapOver';
 import { clearCollar } from './build/collarClear';
 import { FaceActor, type FaceInput } from './face/FaceActor';
@@ -142,6 +142,8 @@ const NECK_SHADE = typeof location !== 'undefined' && location.search.includes('
 const hemOf = (P: Float32Array) => { let y = Infinity; for (let i = 1; i < P.length; i += 3) if (P[i] < y) y = P[i]; return y; };
 const NO_FACE = typeof location !== 'undefined' && location.search.includes('noface'), FACE_HAIR = /^groomFace$|brow|beard|moust|shell/i;
 const UNDER_HEAD = new Set(['lead_teddy_ict_a']);
+/** how far the eyes go by themselves before the head comes along (rad); how fast it comes (1/s: about half a second for a turn) */
+const GAZE_EYES = 0.19, GAZE_HEAD = 8;
 /** the most the hips are raised to straighten the leg somebody stands on (m) */
 const STAND_UP = 0.035;
 /** the fastest a knee bends with the foot in the air (rad a second), about twice what people's do */
@@ -168,7 +170,6 @@ export class Character {
   private loco: LocoInput = { velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' };
   private yaw = 0;
   private lookTarget: THREE.Vector3 | null = null;
-  private lookBlend = 0;
   private handTargets: Record<'l' | 'r', THREE.Vector3 | null> = { l: null, r: null };
   private handW: Record<'l' | 'r', number> = { l: 1, r: 1 };
   private seat: THREE.Matrix4 | null = null;
@@ -344,7 +345,7 @@ export class Character {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
     this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), weight: this.appearance.body.macro.weight, sex: this.appearance.sex > 0.5 ? 'm' : 'f', carry: carries(this.outfit.props), skirt: this.outfit.dress || this.outfit.bottom.kind === 'skirt', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
     // the leads' own walks, and the cast's from their sheets' words (cast.ts); the two with a cane wait for the cane
-    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w); }
+    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w); this.animator.restNames = LEAD_RESTS[this.desc.hero ?? ''] ?? []; }
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
@@ -881,7 +882,7 @@ export class Character {
   /** A melee blow taken on the guard: a short upper-body flinch, no limp, no head snap. */
   blockImpact() { void this.animator.play('block_impact', { blendIn: 0.04 }).catch(() => {}); }
   stop() { this.animator.stop(); }
-  lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; this.animator.glances = !target; }
+  lookAt(target: THREE.Vector3 | null) { if (target && this.lookTarget) this.lookTarget.copy(target); else this.lookTarget = target ? target.clone() : null; this.animator.glances = !target; }
   /**
    * On a ladder (anim/Ladder.ts, LadderClimb.at()): call it every frame before update; null when off it. The body goes where the climb says
    * and its hands and feet onto the rungs; while `free` grows it becomes the ordinary standing body again.
@@ -1188,7 +1189,7 @@ export class Character {
     // a teleport or warp (the root jumped > 1 m in one update, e.g. newGame moving the lead 120 m, a cine cut placing an
     // actor): drop the foot locks and IK history, or the planted feet reach back to the old spot and fold the legs
     // (engine: feet 0.61 m up, kneeling at spawn)
-    { const p = this.object.position; if (this.lastRootPos && Math.sqrt((p.x - this.lastRootPos.x) ** 2 + (p.y - this.lastRootPos.y) ** 2 + (p.z - this.lastRootPos.z) ** 2) > 1) this.resetFootLocks(); (this.lastRootPos ??= new THREE.Vector3()).copy(p); }
+    { const p = this.object.position; if (this.lastRootPos && Math.sqrt((p.x - this.lastRootPos.x) ** 2 + (p.y - this.lastRootPos.y) ** 2 + (p.z - this.lastRootPos.z) ** 2) > 1) { this.resetFootLocks(); this.lookSnap = true; } (this.lastRootPos ??= new THREE.Vector3()).copy(p); }
     const rootY = this.object.position.y;
     if (this.lastRootY !== null && this.loco.grounded && !this.seat && !this.ride && !this.climb && this.stepSmoothing) {
       const dy = rootY - this.lastRootY;
@@ -1454,11 +1455,39 @@ export class Character {
     }
   }
 
+  /**
+   * Looking at something, as people do it: the eyes jump there at once, the head follows a moment later and only when they would have to stay turned (over about ten degrees),
+   * the chest last and only for a big turn; let go, the head goes back by itself. The head's own movement in what is played (a nod, a shake) stays in it.
+   * (It was one blend for all three: head and eyes moved off together, and with nothing to look at the head jumped back.)
+   */
+  private gaze = { on: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, goalY: 0, goalP: 0, chest: 0, vc: 0, ownY: 0, ownP: 0, eye: new THREE.Quaternion(), fresh: true };
   private lookAtLayer(dt: number) {
-    this.lookBlend += ((this.lookTarget ? 1 : 0) - this.lookBlend) * Math.min(1, dt * 4);
-    if (this.lookBlend < 0.01 || !this.lookTarget) return;
-    ikLookAt([{ bone: this.bones[JI.spine_03], w: 0.2 }, { bone: this.bones[JI.neck_01], w: 0.35 }, { bone: this.bones[JI.Head], w: 0.45 }], [this.bones[JI.eye_l], this.bones[JI.eye_r]], this.bones[JI.Head], this.lookTarget, this.lookBlend);
+    const G = this.gaze, head = this.bones[JI.Head], T = this.lookTarget, still = !T && Math.abs(G.yaw) + Math.abs(G.pitch) + Math.abs(G.chest) + Math.abs(G.vy) < 0.004;
+    if (still) { G.fresh = true; G.yaw = G.pitch = G.chest = G.vy = G.vp = G.vc = 0; G.eye.identity(); return; }
+    head.updateMatrixWorld(true); const f = _v.set(0, 0, 1).applyQuaternion(head.getWorldQuaternion(_cq)), ay = wrapA(Math.atan2(f.x, f.z) - this.yaw), ap = Math.asin(Math.max(-1, Math.min(1, f.y)));
+    const slow = G.fresh ? 1 : Math.min(1, dt * 2.6); G.ownY += (ay - G.ownY) * slow; G.ownP += (ap - G.ownP) * slow;
+    if (T) {
+      const to = _v2.subVectors(T, worldPos(head, _ca)); to.y -= 0.07; const l = to.length() || 1, ty = Math.max(-1.4, Math.min(1.4, wrapA(Math.atan2(to.x, to.z) - this.yaw))), tp = Math.max(-0.6, Math.min(0.6, Math.asin(to.y / l)));
+      if (G.fresh) { G.goalY = G.ownY; G.goalP = G.ownP; }
+      const oy = ty - G.goalY, op = tp - G.goalP; if (Math.abs(oy) > GAZE_EYES) G.goalY = ty - Math.sign(oy) * 0.05; if (Math.abs(op) > GAZE_EYES * 0.7) G.goalP = tp - Math.sign(op) * 0.04;
+    }
+    const wantY = T ? G.goalY - G.ownY : 0, wantP = T ? G.goalP - G.ownP : 0, far = Math.max(0, Math.abs(wantY) - 0.35), wantC = Math.sign(wantY) * far * 0.45;
+    // springs without overshoot; small steps, for slow machines
+    if (this.lookSnap && T) { G.yaw = wantY; G.pitch = wantP; G.chest = wantC; G.vy = G.vp = G.vc = 0; }
+    else for (let n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n, k = 0; k < n; k++) { const a = GAZE_HEAD, c = GAZE_HEAD * 0.45; G.vy += (a * a * (wantY - G.yaw) - 2 * a * G.vy) * h; G.yaw += G.vy * h; G.vp += (a * a * (wantP - G.pitch) - 2 * a * G.vp) * h; G.pitch += G.vp * h; G.vc += (c * c * (wantC - G.chest) - 2 * c * G.vc) * h; G.chest += G.vc * h; }
+    this.lookSnap = false; const y = G.yaw - G.chest;
+    for (const [j, dy, dp] of [[JI.spine_03, G.chest, 0], [JI.neck_01, y * 0.42, G.pitch * 0.4], [JI.Head, y * 0.58, G.pitch * 0.6]] as const) {
+      const bone = this.bones[j], q = _cq.setFromAxisAngle(_up, dy); if (dp) q.multiply(_cq2.setFromAxisAngle(_v.set(1, 0, 0).applyQuaternion(bone.getWorldQuaternion(_cq3)), -dp)); rotateWorld(bone, q);
+    }
+    // the eyes: what is left, at once (a jump of the eye takes 30 to 60 ms), never past where eyes go
+    const L = this.bones[JI.eye_l], ef = _v.set(0, 0, 1).applyQuaternion(L.getWorldQuaternion(_cq)), inHead = _cq4.identity();
+    if (T) { const m = worldPos(L, _ca).add(worldPos(this.bones[JI.eye_r], _cb)).multiplyScalar(0.5), et = _v2.subVectors(T, m).normalize(), a = ef.angleTo(et), hq = head.getWorldQuaternion(_cq3); inHead.setFromUnitVectors(ef, et).slerp(_cq2.identity(), a > 0.55 ? 1 - 0.55 / a : 0); inHead.premultiply(hq.clone().invert()).multiply(hq); }
+    G.eye.slerp(inHead, G.fresh && T ? 1 : 1 - Math.exp(-dt / 0.022)); G.fresh = false; const hq = head.getWorldQuaternion(_cq3), w = _cq2.copy(hq).multiply(G.eye).multiply(hq.invert());
+    // (each eye on the target itself: near things are looked at with both)
+    for (const e of [L, this.bones[JI.eye_r]]) rotateWorld(e, w);
   }
+  /** the next look is taken at once (a cut in a scene) */
+  lookSnap = false;
 
   /** World position of a joint (props, cameras, audio). */
   jointWorld(name: string, out = new THREE.Vector3()) { return worldPos(this.bones[JI[name]], out); }

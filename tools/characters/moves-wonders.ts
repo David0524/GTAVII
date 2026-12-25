@@ -26,8 +26,8 @@ export const WONDERS: Choreo[] = [
     { t: 0, chest: [0, 0, 0], head: [-6, 0, 0], rh: 'hang' }, { t: 0.5, chest: [2, 2, 0], head: [6, 0, 0], rh: { at: [-0.07, 1.57, 0.2], elbow: [-0.7, -0.8, 0.1], turn: 10 } }, { t: 1.05, chest: [3, 2, 0], head: [12, 0, 0], rh: { at: [-0.05, 1.38, 0.21], elbow: [-0.7, -0.8, 0.1], turn: 10 } },
     { t: 1.4, chest: [1, 0, 0], head: [2, -4, 0], rh: { at: [-0.32, 0.98, 0.24], elbow: [-0.6, -0.7, -0.4], turn: -20 } }, { t: 1.6, rh: { at: [-0.35, 0.86, 0.18], elbow: [-0.6, -0.7, -0.4], turn: -30 } }, { t: 2.3, chest: [0, 0, 0], head: [0, 0, 0], rh: 'hang' }] },
   // on a bench, over a seat: one stroke of the bell, one tap of the right hand on the knee. Play it at each stroke
-  { name: 'count_bell', duration: 1.5, mask: 'upper', note: 'seated: the right hand taps the knee once, the head marks it', events: [{ t: 0.42, type: 'stroke', data: { hand: 'r' } }], keys: [
-    { t: 0, chest: [10, 0, 0], head: [-8, 5, 3], lh: KL, rh: KR }, { t: 0.24, chest: [10, 0, 0], head: [-10, 6, 3], rh: { ...KR, at: [-0.17, 0.99, 0.36], turn: -8 } }, { t: 0.42, chest: [11, 0, 0], head: [-6, 5, 3], rh: KR }, { t: 1.5, chest: [10, 0, 0], head: [-8, 5, 3], lh: KL, rh: KR }] },
+  { name: 'count_bell', duration: 1.24, mask: 'upper', note: 'seated: the right hand taps the knee once, the head marks it', events: [{ t: 0.42, type: 'stroke', data: { hand: 'r' } }], keys: [
+    { t: 0, chest: [10, 0, 0], head: [-8, 5, 3], lh: KL, rh: KR }, { t: 0.24, chest: [10, 0, 0], head: [-10, 6, 3], rh: { ...KR, at: [-0.17, 0.99, 0.36], turn: -8 } }, { t: 0.42, chest: [11, 0, 0], head: [-6, 5, 3], rh: KR }, { t: 1.24, chest: [10, 0, 0], head: [-8, 5, 3], lh: KL, rh: KR }] },
   // the tailor and the dress form
   { name: 'form_waltz', duration: B * 6, loop: true, fps: 20, step: 0.035, note: 'a slow waltz box with the dress form, one hand at its waist, one at its shoulder', keys: box },
   { name: 'form_pin', duration: 7, fps: 15, live: 'm-idle-neutral-01', note: 'stops, looks, bends to the waist of it, sets a pin, steps back with his eyes', keys: [
