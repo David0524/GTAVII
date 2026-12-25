@@ -48,4 +48,4 @@ for (const [g, id] of SQUARE_IDS) if (SQUARE[id]) AREA_GROUPS[g] = [...AREA_GROU
 /** every lit sign on 42nd Street for the light bake: marquees, blades, shop boxes; `oy`: the house's ground height, as the loader seats it */
 export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => [...Object.values(DEUCE), ...SIGNS.values(), ...Object.values(GIANTS), ...Object.values(SQUARE), TOWERS.chemical_tower, TOWERS.chemical_north, TERMINAL, PARK.commodore_signs, ...Object.values(EIGHTH), ...Object.values(SEVENTH), ...Object.values(EIGHTH_EAST), CLOTHIER].flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));
 /** houses on which Times Square (../timessq) hangs its signs: their groups are listed there */
-export const TO_TIMES_SQUARE: Record<string, string[]> = {}; for (const g of ['astor1515', 'astor1537', 'victoria1547', 'row1440']) { TO_TIMES_SQUARE[g] = AREA_GROUPS[g]; delete AREA_GROUPS[g]; }
+export const TO_TIMES_SQUARE: Record<string, string[]> = {}; for (const g of ['astor1515', 'astor1537', 'victoria1547', 'row1440', 'broadway1500']) { TO_TIMES_SQUARE[g] = AREA_GROUPS[g]; delete AREA_GROUPS[g]; }

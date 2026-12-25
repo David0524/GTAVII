@@ -4,7 +4,7 @@ import { chromium } from 'playwright'; import fs from 'node:fs'; import { loadTe
 type P3 = [number, number, number];
 const VIEWS: Record<string, { at: P3; to: P3 }> = {
   n43: { at: [-606, 1.65, -1668], to: [-606, 16, -1850] }, n42: { at: [-604, 1.65, -1562], to: [-600, 22, -1700] }, w43: { at: [-588, 1.65, -1655], to: [-625, 14, -1740] }, s43: { at: [-603, 1.65, -1668], to: [-587, 34, -1590] },
-  n45: { at: [-612, 1.65, -1786], to: [-622, 16, -1960] }, bridge: { at: [-598, 1.65, -1800], to: [-640, 13, -1840] }, state: { at: [-628, 1.65, -1788], to: [-592, 16, -1840] }, s47: { at: [-612, 1.65, -1935], to: [-604, 20, -1780] }, duffy: { at: [-632, 1.65, -1880], to: [-606, 16, -1940] } };
+  bland: { at: [-621, 1.65, -1708], to: [-588, 15, -1762] }, n45: { at: [-612, 1.65, -1786], to: [-622, 16, -1960] }, bridge: { at: [-598, 1.65, -1800], to: [-640, 13, -1840] }, state: { at: [-628, 1.65, -1788], to: [-592, 16, -1840] }, s47: { at: [-612, 1.65, -1935], to: [-604, 20, -1780] }, duffy: { at: [-632, 1.65, -1880], to: [-606, 16, -1940] } };
 const [out, time, names, port = '8831', tier = 'high', extra = 'gi=1', secs = '330'] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 await loadTerrain(`http://localhost:${port}/data/terrain.bin`); const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const pose = (n: string) => { const v = VIEWS[n], [x, h, z] = v.at, y = h + heightAt(x, z), dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + 1.5 - y; return [x, +y.toFixed(2), z, +((-Math.atan2(dx, -dz) * 180) / Math.PI).toFixed(2), +((Math.atan2(dy, Math.hypot(dx, dz)) * 180) / Math.PI).toFixed(2)]; };
