@@ -81,6 +81,8 @@ export function lights(xs: number[], y0: number, y1: number, d: number, drops: n
   if (L === 2) { xs.slice(1).forEach((x, i) => pane(xs[i], x, y0, y1, 0.012, on ? 0.6 : 0.1, false, drops[i])); return; }
   room(xs[0], xs[xs.length - 1], y0, y1, d, deep, on, use); xs.slice(1).forEach((x, i) => { shade(xs[i], x, y0, y1, d, drops[i] ?? 0, on); clear(xs[i], x, y0, y1, d); });
 }
+/** a line painted on the inside of a shop's glass, cream or gold, small enough to be read from the sidewalk */
+export function onGlass(text: string, c: number, y: number, max: number, d = -0.085, h = 0.13, col: V3 = [0.62, 0.55, 0.38]) { if (L < 2) sign(text, c, y, d, h, col, JOSEFIN, 0.002, 0.14, 'roofkit', [0.03, 0.03, 0.03], max); }
 /** one double-hung window: its own small room, a shade, two sheets that never lie in one plane */
 export function hung(a: number, b: number, y0: number, y1: number, d: number, mid = 0.52) { if (L === 2) { pane(a, b, y0, y1, d, 0.2, true); return; } const u = rnd(), v = rnd(), m = y0 + (y1 - y0) * mid; room(a, b, y0, y1, d, 2.4, u < 0.2, 'flat'); shade(a, b, y0, y1, d, v < 0.3 ? 0 : v * 0.75, u < 0.2); clear(a, b, m, y1, d); clear(a, b, y0, m, d + 0.012); }
 /** letters cut out or painted: the shadow they throw on the board first, thin and low to the right, then themselves */
@@ -176,7 +178,7 @@ function no279() {
   stone(WHITE, 0.95); K.wall(SM(), 0, a, -0.8, H2 - 0.2); K.wall(SM(), b, len, -0.8, H2 - 0.2); if (L < 2) { K.poly(SM(), [[a, F, 0], [a, F, D], [a, H2 - 0.9, D], [a, H2 - 0.9, 0]], [1, 0, 0], 0.5); K.poly(SM(), [[b, F, D], [b, F, 0], [b, H2 - 0.9, 0], [b, H2 - 0.9, D]], [-1, 0, 0], 0.5); }
   const cols = [[0, 0.21, 0.47, 0.72, 1], [0, 0.21, 0.47, 0.72, 1], [0, 0.24, 0.7, 1], [0, 0.25, 0.5, 0.75, 1]];
   for (let f = 0; f < 4; f++) {
-    const y0 = F + f * st + 0.06, g1 = F + f * st + [2.05, 2.15, 1.95, 1.55][f], y1 = f < 3 ? F + (f + 1) * st + 0.06 : H2 - 0.9, xs = cols[f].map((q) => a + q * w); lights(xs, y0, g1, D + 0.03, [[0.3, 0, 0.12, 0.55], [0, 0.42, 0, 0.1], [0.62, 0.05, 0.3], [0, 0.5, 0.2, 0.9]][f], f === 1, f > 1 ? 'loft' : 'office');
+    const y0 = F + f * st + 0.06, g1 = F + f * st + [2.05, 2.15, 1.95, 1.55][f], y1 = f < 3 ? F + (f + 1) * st + 0.06 : H2 - 0.9, xs = cols[f].map((q) => a + q * w); if (!f) onGlass('SOFTER ON ONE SIDE', a + 1.6, 1.95, 2.6); lights(xs, y0, g1, D + 0.03, [[0.3, 0, 0.12, 0.55], [0, 0.42, 0, 0.1], [0.62, 0.05, 0.3], [0, 0.5, 0.2, 0.9]][f], f === 1, f > 1 ? 'loft' : 'office');
     const stone = f === 0; paint(stone ? [0.3, 0.27, 0.21] : METAL, 1); K.wall(P(), a, b, g1, y1, D + 0.04); if (L === 2) continue;
     // over the second floor a stone-colored band under a molding; higher up, dark metal bands with moldings top and bottom
     if (stone) { K.box('roofkit', a, b, y1 - 0.62, y1 - 0.05, D, D + 0.2, ['back', 'left', 'right'], 1.25, 1.05); K.box('roofkit', a, b, y1 - 0.75, y1 - 0.62, D, D + 0.13, ['back', 'left', 'right'], 1, 0.7); } else { paint(METAL, 1.3); K.box('roofkit', a, b, y1 - 0.2, y1 - 0.02, D, D + 0.22, ['back', 'left', 'right']); K.box('roofkit', a, b, g1 + 0.12, g1 + 0.24, D, D + 0.15, ['back', 'left', 'right']);
@@ -290,7 +292,7 @@ function arcade(len: number) {
     paint(DARK, 1.2); K.strip('roofkit', arc(r - 0.085, D + 0.1), arc(r, D + 0.1)); K.strip('roofkit', arc(r - 0.085, D + 0.02), arc(r - 0.085, D + 0.1), true); for (const [a, b] of [[h.s0, h.s0 + 0.08], [h.s1 - 0.08, h.s1]]) K.box('roofkit', a, b, y0, y1, D + 0.02, D + 0.1, ['back']); K.box('roofkit', h.s0, h.s1, y1 - 0.05, y1 + 0.05, D + 0.02, D + 0.13, ['back']); if (i) K.box('roofkit', h.s0, h.s1, y0, y0 + 0.09, D + 0.02, D + 0.1, ['back']); for (const t of [0.52, 1.05, 1.571, 2.09, 2.62]) K.bar('roofkit', [c + Math.cos(t) * 0.14, y1 + Math.sin(t) * 0.14, D + 0.05], [c + Math.cos(t) * (r - 0.06), y1 + Math.sin(t) * (r - 0.06), D + 0.05], 0.035); K.strip('roofkit', arc(0.1, D + 0.07), arc(0.16, D + 0.07));
     if (!i) { paint(DARK, 1.3); K.box('roofkit', h.s0 + 0.08, h.s1 - 0.08, g, g + 0.4, D + 0.02, D + 0.09, ['back']); K.box('roofkit', c - 0.02, c + 0.02, g + 0.4, y1, D + 0.02, D + 0.08, ['back']); paint([0.45, 0.33, 0.15], 1.1); K.bar('roofkit', [h.s1 - 0.17, 0.95 + g, D + 0.16], [h.s1 - 0.17, 1.4 + g, D + 0.16], 0.035); }
     display(c, i, h.y0, y1, D, r); });
-  paint(BRONZE, 0.9); K.box('roofkit', -0.02, len + 0.02, H - 0.1, H + 0.12, 0, 0.3, ['back'], 1, 0.6); sign('SALAD FORKS ONLY', len / 2, 3.09, 0.01, 0.36, [0.13, 0.014, 0.04], FEDERO, 0.02, 0.09, 'roofkit', [0.27, 0.23, 0.17], len - 1.2); // (measured: midway between the ledge and the arches, which nearly touch it)
+  paint(BRONZE, 0.9); K.box('roofkit', -0.02, len + 0.02, H - 0.1, H + 0.12, 0, 0.3, ['back'], 1, 0.6); sign('SALAD FORKS ONLY', len / 2, 3.09, 0.01, 0.36, [0.13, 0.014, 0.04], FEDERO, 0.02, 0.09, 'roofkit', [0.27, 0.23, 0.17], len - 1.2); onGlass('KNIVES IN THE BACK', hs[3].s0 + 0.62, 1.98, 0.98, D + 0.035, 0.075); onGlass('OF THE SHOP', hs[3].s0 + 0.62, 1.86, 0.7, D + 0.035, 0.075); // (measured: midway between the ledge and the arches, which nearly touch it)
 
 }
 /** things that stand in a lit window, their light in their colors (lamp glass: quiet by day, glowing after dusk). glow(y): how bright it is at that height */

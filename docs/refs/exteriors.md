@@ -243,7 +243,7 @@ requests on 2026-12-24, and I did not work around that.
 | New York Public Library through OldNYC, https://www.oldnyc.org/#708650f-a | August 1979 | study only | Both fronts whole and sharp: glazed blocks, strips and their windows, flowers and hoods, slits, toothed parapet, dark band, canopy edge, cut corner |
 | Building research on claude/building-research-74, 869.md | 2026 | - | Outline, height 29 m (an estimate) |
 
-**Confidence A for the look, C for the height.** **Assumed:** the name and its letters (THE NICKEL PALACE is mine until narrative gives one; the band is bare in 1979), colors (black and white photograph), the shop windows, the back.
+**Confidence A for the look, C for the height.** **Assumed:** the name and its letters (WOOLGATHER'S is narrative's; the band is bare in 1979), colors (black and white photograph), the shop windows, the back.
 
 ### 314, 321, 329 and 335-339 Fifth Avenue (blocks 833, 862, 863)
 | Source | Date | License | What was taken |
@@ -259,7 +259,7 @@ requests on 2026-12-24, and I did not work around that.
 | Landmarks Preservation Commission, report LP-1091 (Knox Building), photograph on p. 7, https://s-media.nyc.gov/agencies/lpc/lp/1091.pdf | September 1980; the photograph is undated | city document; study only | All three fronts: the store's six window strips in pairs, fluted piers, stepped top, row of small windows and dark three-cornered panels over separate letters, three openings; the white house's four windows to a floor, ledges, bracketed cornice, balustrade and the number 446 on its sign; the dark house's six lights to a floor under a transom, carved bands, bracketed cornice |
 | Building research on claude/building-research-74, 841.md | 2026 | - | Outlines, heights 37, 29 and 22 m, estimates against the Knox (45.1 m), about 10 percent either way |
 
-**Confidence C.** The store was S. H. Kress, mid-1930s, closed in 1977; the game's letters say FIVE & TEN, a plain trade. **Assumed:** the depths, the W 39th St front, all colors (the photograph is black and white), the dark house's number and shop (covered by a sheet), what the two small houses sold. Not switched on before the lots are in the city data (900111, 900109, 900110).
+**Confidence C.** The store was S. H. Kress, mid-1930s, closed in 1977; the game's letters say EGRESS, narrative's name. **Assumed:** the depths, the W 39th St front, all colors (the photograph is black and white), the dark house's number and shop (covered by a sheet), what the two small houses sold. Not switched on before the lots are in the city data (900111, 900109, 900110).
 
 ### Department store, 355 to 371 Fifth (B. Altman in life)
 | Source | Date | License | What was taken |

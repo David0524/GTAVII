@@ -9,13 +9,13 @@ import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { JOSEFIN } from './lettersJosefin';
 import { farOnly } from '../farKit';
-import { begin, face, lights, paint, pane, pool, run, shop, sign } from './fifth277';
+import { begin, face, lights, onGlass, paint, pane, pool, run, shop, sign } from './fifth277';
 import { lend } from './fifth292';
 import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const NW: P2 = [-7.1, -1342.5], CW: P2 = [-6.9, -1320.6], CS: P2 = [-3.4, -1317], SE: P2 = [26.7, -1317.1], TOP = 29, LEDGE = 27.4, BAND: P2 = [4.5, 8.7];
-const GLAZE: V3 = [0.6, 0.57, 0.48], EDGE: V3 = [0.09, 0.08, 0.065], DARK: V3 = [0.055, 0.05, 0.047], METAL: V3 = [0.03, 0.031, 0.03], GOLD: V3 = [0.52, 0.36, 0.1], ALU: V3 = [0.4, 0.4, 0.38], BACK: V3 = [0.75, 0.78, 0.8];
+const GLAZE: V3 = [0.6, 0.57, 0.48], EDGE: V3 = [0.09, 0.08, 0.065], DARK: V3 = [0.055, 0.05, 0.047], METAL: V3 = [0.03, 0.031, 0.03], CREAM: V3 = [0.7, 0.66, 0.53], ALU: V3 = [0.4, 0.4, 0.38], BACK: V3 = [0.75, 0.78, 0.8];
 /** the strips' windows, foot and head; between them panels of the same dark metal */
 const WINS: P2[] = [[10.0, 12.35], [14.3, 16.45], [18.2, 20.5], [22.2, 24.45]], W = 1.15, LOW = 9.65, HIGH = 24.6;
 const h1 = (v: number) => { const q = Math.sin(v * 127.1) * 43758.5453; return q - Math.floor(q); }, mul = (c: V3, g: number): V3 => [c[0] * g, c[1] * g, c[2] * g], SH = (c: V3, g = 1): V3 => [(c[0] * g) / 0.19, (c[1] * g) / 0.15, (c[2] * g) / 0.11];
@@ -56,8 +56,14 @@ function street(len: number, name: number | null, bays: [number, number, number 
   glaze(DARK, 1); K.wall(G(), 0, len, BAND[0] - 0.02, BAND[1]); if (L < 2) { const n = Math.max(1, Math.round(len / 1.9)); for (let i = 0; i < n; i++) for (const [y0, y1] of [[4.75, 6.55], [6.58, 8.4]]) { const p = (i * len) / n + 0.008, q = ((i + 1) * len) / n - 0.008, t = 0.9 + h1(i * 7.1 + y0 + len) * 0.5; K.lit('sash', [[p, y0, 0.012], [q, y0, 0.012], [q, y1, 0.012], [p, y1, 0.012]], [[-0.03, 0, 1], [0.03, 0, 1], [0.03, 0, 1], [-0.03, 0, 1]], [SH(DARK, t * 1.1), SH(DARK, t), SH(DARK, t * 1.05), SH(DARK, t * 1.2)]); } }
   for (const [y0, y1, d] of [[8.42, 8.72, 0.12], [8.7, 8.8, 0.18], [4.45, 4.72, 0.1]]) { glaze(DARK, 1.3); K.box(G(), 0, len, y0, y1, 0, d, ['back'], 1.8, 0.7); } paint(ALU, 0.9); K.box(L === 2 ? 'paint' : 'bronze', 0, len, 4.2, 4.3, 0, 0.62, ['back'], 1, 0.6); glaze(DARK, 0.8); K.wall(G(), 0, len, 3.3, 4.47); if (L < 2) { paint([0.2, 0.19, 0.17], 0.6); K.poly('roofkit', [[0, 4.2, 0], [len, 4.2, 0], [len, 4.2, 0.62], [0, 4.2, 0.62]].reverse() as V3[], [0, -1, 0]); }
   let x = 0; glaze(DARK, 1.15); for (const [p, q] of bays) { if (p > x) K.wall(G(), x, p, -0.8, 3.32); x = q; } if (len > x) K.wall(G(), x, len, -0.8, 3.32); bays.forEach(([p, q, door]) => { shop(p, q, 3.3, door, 14, mul(DARK, 1.6), ALU); pool(p, q); });
-  if (name !== null) sign('THE NICKEL PALACE', name, 5.9, 0.03, 1.15, GOLD, JOSEFIN, 0.09, 0.12, 'bronze', [0.02, 0.018, 0.016], len - 3);
+  if (name !== null) sign("WOOLGATHER'S", name, 5.85, 0.03, 1.3, CREAM, JOSEFIN, 0.09, 0.2, 'roofkit', [0.02, 0.018, 0.016], len - 3);
   if (L < 2) for (let i = 0; i < Math.round(len / 2.5); i++) run(0.4 + h1(i * 2.7 + len) * (len - 0.8), 0.2 + h1(i * 4.1) * 0.6, 8.42, 0.8 + h1(i * 6.3) * 2, 0.016, 0.45);
+}
+/** a sheep asleep on the band over the corner, in cream enamel: rounds of wool, a dark face laid on its feet */
+function sheep(c: number, y: number) {
+  const Z = 1.75, FACE: V3 = [0.17, 0.13, 0.1], dome = (x0: number, v0: number, r0: number, h: number, col: V3, sx = 1) => { const x = c + (x0 - c) * Z, v = y + (v0 - y) * Z, r = r0 * Z; const n = 12, R = (q: number, d: number): V3[] => Array.from({ length: n + 1 }, (_, k) => { const t = Math.PI - (k / n) * 6.2832; return [x + Math.cos(t) * q * sx, v + Math.sin(t) * q, d]; }), a = R(r, 0.02), b = R(r * 0.72, 0.02 + h * 0.75), m: V3 = [x, v, 0.02 + h]; for (let k = 0; k < n; k++) { const t = Math.PI - ((k + 0.5) / n) * 6.2832, N: V3 = [Math.cos(t) * 0.75, Math.sin(t) * 0.75, 0.66]; paint(col, 0.75 + 0.25 * Math.max(0, Math.sin(t))); K.poly('roofkit', [a[k], b[k], b[k + 1], a[k + 1]].reverse() as V3[], N); paint(col, 1); K.poly('roofkit', [m, b[k + 1], b[k]], [Math.cos(t) * 0.25, Math.sin(t) * 0.25, 0.94]); } };
+  for (const [x, v, r] of [[-0.62, 0.42, 0.42], [-0.2, 0.62, 0.46], [0.3, 0.6, 0.44], [0.66, 0.4, 0.38], [0.05, 0.34, 0.5], [-0.4, 0.28, 0.36], [0.42, 0.26, 0.36]] as V3[]) dome(c + x, y + v + 0.35, r, 0.16, CREAM); dome(c - 1.06, y + 0.52, 0.25, 0.2, FACE, 1.25); dome(c - 0.86, y + 0.74, 0.12, 0.2, FACE, 1.7); dome(c - 0.98, y + 0.86, 0.16, 0.22, CREAM); for (const x of [-0.7, 0.35]) dome(c + x, y + 0.2, 0.1, 0.12, FACE, 3); // (its shut eye is a line of cream)
+  paint(CREAM, 1); K.box('roofkit', c - 1.17 * Z, c - 1.0 * Z, y + 0.55 * Z, y + 0.57 * Z, 0.18, 0.225, ['back']);
 }
 const FACES: { a: P2; b: P2; cs: (len: number) => number[]; seed: number }[] = [
   { a: NW, b: CW, cs: () => [3.4, 7.1, 10.8, 14.5, 18.2], seed: 1 }, { a: CW, b: CS, cs: (l) => [l / 2], seed: 41 }, { a: CS, b: SE, cs: (l) => Array.from({ length: 9 }, (_, i) => 1.9 + (i * (l - 3.8)) / 8), seed: 71 }];
@@ -69,6 +75,7 @@ export const FIFTH445: BuildingSpec = {
     K = k; L = part ? 2 : lod; begin(k, t, L, oy, 445); lend(k, t, L);
     if (part) { const c: V3 = [0.5, 0.47, 0.39], F = farOnly(k, c); for (const f of FACES) { const l = face(f.a, f.b), cs = f.cs(l); k.col = DARK; F.windows(0, l, 0, 4.5, 1, Math.max(1, cs.length), true); k.wall('paint', 0, l, 4.5, BAND[1]); k.col = c; F.windows(0, l, BAND[1], TOP, 4, cs.length, false); } k.col = [0.3, 0.24, 0.18]; for (const [a, b] of PLAIN) { const l = face(a, b); k.wall('paint', 0, l, 0, TOP); } k.col = null; return; }
     FACES.forEach((f, i) => { const len = face(f.a, f.b); noRelief(k, () => wall(len, f.cs(len), f.seed)); street(len, i === 1 ? null : len / 2, i === 1 ? [[0.9, len - 0.9, null]] : i ? [[1.2, 6.8, null], [7.8, 13.4, 12], [14.4, 20, null], [21, 26.6, null]] : [[1.0, 6.2, null], [7.0, 11.1, 9.9], [11.1, 15.2, 12.3], [16.0, 21.0, null]]); });
+    if (L < 2) { const l = face(CW, CS); sheep(l / 2 + 0.2, 5.45); face(NW, CW); for (const [c, w] of [[3.6, 3.6], [18.5, 3.4]] as P2[]) onGlass('5 · 10 · AND UP. MOSTLY UP', c, 2.85, w, -0.085, 0.2, CREAM); }
     // three reeds down each edge of the cut corner, on every side of it
     if (L < 2) for (const [f, x] of [[0, 1], [1, 0], [1, 1], [2, 0]]) { const len = face(FACES[f].a, FACES[f].b); for (let i = 0; i < 3; i++) { const s = x ? len - 0.12 - i * 0.17 : 0.12 + i * 0.17; glaze(GLAZE, 1.02); k.box('sash', s - 0.055, s + 0.055, 10.4, 25.2 - i * 0.35, 0, 0.09, ['back'], 1.05, 0.8); } }
     for (const [a, b] of PLAIN) { const l = face(a, b); paint(BACK, 0.85); k.wall('brick', 0, l, -0.8, TOP - 0.6); if (L < 2) { paint([0.3, 0.27, 0.22], 0.9); k.box('roofkit', 0, l, TOP - 0.62, TOP - 0.48, -0.3, 0.04, []); } }
