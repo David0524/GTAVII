@@ -161,6 +161,7 @@ cutters_counter|Cutters' Counter|luncheonette|7th-8th|CUTTERS' COUNTER · 6 A.M.
 W 40th St
 salesman_grill|The Expense Account|grill|7th-8th|THE EXPENSE ACCOUNT · GRILL|EXPENSE ACCOUNT/STEAKS · CHOPS/RECEIPTS WITH ANY NUMBER|neon
 W 35th St
+two_shift|Two Shift Taxi|taxi fleet garage|8th-9th|TWO SHIFT TAXI · GARAGE|TWO SHIFT TAXI/FLEET GARAGE/DRIVERS WANTED. ALWAYS|wall
 hernias_trucking|Lift & Lament Trucking|trucking|8th-9th|LIFT & LAMENT TRUCKING|LIFT & LAMENT/GARMENT TRUCKING/YOU POINT, WE GROAN|wall
 hangar_garage|Rack & Van Rentals|van rental|8th-9th|RACK & VAN · RENTALS|RACK & VAN/BY THE HOUR/BRING IT BACK WITH THE DOORS|wall
 W 36th St

@@ -699,6 +699,20 @@
       "style": "neon"
     },
     {
+      "id": "shopsign.two_shift_taxi",
+      "name": "Two Shift Taxi",
+      "trade": "taxi fleet garage",
+      "street": "W 35th St",
+      "block": "8th-9th",
+      "storefront": "TWO SHIFT TAXI · GARAGE",
+      "wallSign": [
+        "TWO SHIFT TAXI",
+        "FLEET GARAGE",
+        "DRIVERS WANTED. ALWAYS"
+      ],
+      "style": "wall"
+    },
+    {
       "id": "shopsign.lift_lament_trucking",
       "name": "Lift & Lament Trucking",
       "trade": "trucking",
