@@ -8,6 +8,7 @@ import { isShopArt, drawShopArt } from './shopCards';
 import { goodsAtlasCanvas, GOODS_W, GOODS_RH } from '../goodsAtlas';
 import * as THREE from 'three/webgpu';
 import { ART_TEXT } from '../artText';
+import { BLANK_PLATES } from './roomArt';
 
 export const isProceduralArt = (id?: string) => !!id && ART_TEXT[id]?.kind === 'letterboard';
 /** Art slots that carry `text` (ArtSlotOut.text): narrative's blank art (Grand Central board slats and gate plates) with the
@@ -37,7 +38,19 @@ export function artCardTexture(id: string, aspect: number, H = 512): THREE.Textu
  * the middle (destination and time slats), gold numerals on black for track slats and gate plates. Over the ingested
  * blank image when given. Deterministic; cached per art id, text, aspect and image presence.
  */
-export function slatCardTexture(art: string, text: string, aspect: number, image?: CanvasImageSource, H = 128): THREE.Texture {
+/** Grand Central's gate plates and train-board slats: the letters go on the owner's enamel plate. Until that small picture is in, on a drawn one. */
+const plates = new Map<string, { img: HTMLImageElement; wait: (() => void)[] | null }>();
+function plateLater(art: string, text: string, aspect: number, H: number): THREE.Texture | null {
+  if (typeof Image === 'undefined') return null;
+  let p = plates.get(art);
+  if (!p) { const q = p = { img: new Image(), wait: [] as (() => void)[] | null }; plates.set(art, q); q.img.onload = () => { const w = q.wait ?? []; q.wait = null; for (const f of w) f(); }; q.img.src = `${COVER_BASE}textures/interiors/art/blank_${art.split('.').pop()}.webp`; }
+  if (!p.wait) return slatCardTexture(art, text, aspect, p.img, H);
+  const key = `plate:${art}:${text}:${aspect.toFixed(2)}:${H}`, hit = cache.get(key); if (hit) return hit;
+  const { img } = p, t = slatCardTexture(art, text, aspect, undefined, H, true); cache.set(key, t);
+  p.wait.push(() => { if (cache.get(key) !== t) return; const c = slatCardTexture(art, text, aspect, img, H); (t.image as HTMLCanvasElement).getContext('2d')!.drawImage(c.image as HTMLCanvasElement, 0, 0); t.needsUpdate = true; });
+  return t;
+}
+export function slatCardTexture(art: string, text: string, aspect: number, image?: CanvasImageSource, H = 128, plain = false): THREE.Texture {
   if (isToyRow(art)) return toyRowTexture(text, aspect);
   if (/\.flapboard(_|$)/.test(art)) return flapBoardTexture(text, aspect);
   { const gm = /\.goods_row(\d+)/.exec(art); if (gm) return goodsRowTexture(+gm[1], text, aspect); }
@@ -51,6 +64,7 @@ export function slatCardTexture(art: string, text: string, aspect: number, image
   if (/\.lunette/.test(art)) return lunetteTexture(+text || 0, aspect);
   if (/\.clock(_|$)/.test(art)) return clockCardTexture(text);
   if (isPaperArt(art) && !image) return paperCardTexture(art, text, aspect);
+  if (!image && !plain && BLANK_PLATES.includes(art)) { const t = plateLater(art, text, aspect, H); if (t) return t; }
   const key = `slat:${art}:${text}:${aspect.toFixed(2)}:${image ? 1 : 0}:${H}`; const hit = cache.get(key); if (hit) return hit;
   const W = Math.max(32, Math.min(2048, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;

@@ -54,6 +54,8 @@ interface Copier { initTexture(t: THREE.Texture): void; copyTextureToTexture(src
 let copier: Copier | null = null;
 /** Card meshes carry this as onBeforeRender: the first one drawn (the warm-up card) hands the atlas its renderer. */
 export function atlasRenderer(this: unknown, renderer: unknown) { const c = renderer as Partial<Copier>; if (c?.copyTextureToTexture && c.initTexture) copier = c as Copier; }
+/** the renderer the cards are drawn with, once the first one was (the room pictures load through it) */
+export const cardRenderer = () => copier as unknown as THREE.Renderer | null;
 const STAGE = 512;
 let stageCv: { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture } | null = null;
 function stageOf(S: number) {

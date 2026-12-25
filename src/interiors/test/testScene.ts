@@ -42,6 +42,8 @@ import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
 import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign, paperFontsReady } from '../runtime/artCards';
+import { picOf, picVerts, acquireSheet } from '../runtime/roomArt';
+import { loadTexture } from '../../render/Textures';
 import { atlasCard, cardVerts, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
 import type { MeshArrays } from '../spec';
 import { hm, isOpen } from '../catalog';
@@ -240,10 +242,13 @@ export async function runInteriorsTest() {
         (window as unknown as { __nearStep: () => [number, boolean] }).__nearStep = () => { const t0 = performance.now(), m = nearAtlasStep(3); return [performance.now() - t0, !!m]; };
         return nearAtlasBegin(texs); })() : new Map();
       const merged = new Map<THREE.Material, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
+      const pics = new Map<string, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
       for (const a of built.art) {
         if (!shown(a.when)) continue;
         if (useAtlas) {
           if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);   // after any Interiors ctor has set its own
+          const pic = picOf(a);   // the owner's picture, as the game hangs it
+          if (pic) { let acc = pics.get(pic.page); if (!acc) pics.set(pic.page, acc = { pos: [], uv: [], nrm: [], col: [] }); picVerts(a, pic, acc, quality.name !== 'low'); continue; }
           const t = acquireCardTexture(a), at = t && atlasCard(t, isLitSign(a.art)); if (!at) continue;
           const nearAt = params.has('near') && !isLitSign(a.art) ? nearCards.get(t!) : undefined;   // &near=1: the 9.5 near page (as the runtime does inside a unit)
           const mt = (nearAt ?? at).mat; let acc = merged.get(mt); if (!acc) merged.set(mt, acc = { pos: [], uv: [], nrm: [], col: [] }); cardVerts(a, (nearAt ?? at).uv, acc);   // merged per page, as the runtime does
@@ -256,6 +261,7 @@ export async function runInteriorsTest() {
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
       }
+      await Promise.all([...pics].map(async ([page, acc]) => { merged.set(await acquireSheet(page, (b) => loadTexture(renderer, b, { quality: quality.name as never, kind: 'color', fallbackExt: [] })), acc); }));
       for (const [mt, acc] of merged) {
         const pg = new THREE.BufferGeometry(); for (const [nm, arr, n] of [['position', acc.pos, 3], ['uv', acc.uv, 2], ['normal', acc.nrm, 3], ['color', acc.col, 3]] as [string, number[], number][]) pg.setAttribute(nm, new THREE.Float32BufferAttribute(arr, n));
         const me = new THREE.Mesh(pg, mt), c0 = built.cells[0]; me.userData.cardLook = c0?.lampDay !== undefined ? dayLampLook(look, c0.lampDay, c0) : look; holder.add(me);

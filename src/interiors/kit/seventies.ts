@@ -95,11 +95,17 @@ export function paper(k: Kit, id: string, x: number, y: number, z: number, nx: n
   const style = /pen|ballpoint|marker|Odessa|Hollis,|Carmen|Gus|Teddy|Manny/i.test(p.hand ?? '') && !/^typed/.test(p.hand ?? '') ? 'hand' : /yellow/.test(p.hand ?? '') ? 'yellow' : 'typed';
   k.artSlot('notice', x, y, z, p.sizeM[0] * s, p.sizeM[1] * s, nx, nz, undefined, undefined, `int.paper_${style}`, o.flat === undefined ? undefined : { yaw: o.flat }); k.art[k.art.length - 1].text = p.text.join('|');
 }
+/** A cork notice board in an oak frame, for real sheets to be pinned on (center x, y, z at the wall; n = out of the wall) */
+export function corkBoard(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, cork = '#a67c4e') {
+  const tx = Math.abs(nz), tz = Math.abs(nx), OAK = tint(M.wood, '#6e4a28'), CORK = { ...tint(M.fabricCamel, cork), wear: 0.15 };
+  const q = (a: number, b: number, c: number, d: number, dep: number, m: Mat) => { const e = [x + tx * a, x + tx * b + nx * dep, z + tz * a, z + tz * b + nz * dep]; k.box(Math.min(e[0], e[1]), y + c, Math.min(e[2], e[3]), Math.max(e[0], e[1]), y + d, Math.max(e[2], e[3]), m, { occlude: false }); };
+  const W = w / 2, V = h / 2, t = 0.028; q(-W + t, W - t, -V + t, V - t, 0.012, CORK); q(-W, W, V - t, V, 0.022, OAK); q(-W, W, -V, -V + t, 0.022, OAK); q(-W, -W + t, -V + t, V - t, 0.022, OAK); q(W - t, W, -V + t, V - t, 0.022, OAK);
+}
 /** A framed print under glass: molded frame, a mat, the photograph (invented subjects: runtime/photoCards.ts) */
-export function framed(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, wood: Mat = tint(M.wood, '#5a3c20')) {
+export function framed(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, wood: Mat = tint(M.wood, '#5a3c20'), art?: string) {
   const tx = -nz, tz = nx, q = (a: number, b: number, c: number, d: number, dep: number) => { const p0: V3 = [x + tx * a + nx * dep, y + c, z + tz * a + nz * dep], p1: V3 = [x + tx * b, y + d, z + tz * b]; k.box(Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.min(p0[2], p1[2]), Math.max(p0[0], p1[0]), Math.max(p0[1], p1[1]), Math.max(p0[2], p1[2]), wood, { occlude: false }); };
   const W = w / 2, Hh = h / 2, t = 0.035; q(-W, W, Hh - t, Hh, 0.026); q(-W, W, -Hh, -Hh + t, 0.026); q(-W, -W + t, -Hh, Hh, 0.026); q(W - t, W, -Hh, Hh, 0.026); q(-W + t, W - t, Hh - t - 0.008, Hh - t, 0.018); q(-W + t, W - t, -Hh + t, -Hh + t + 0.008, 0.018); q(-W + t, -W + t + 0.008, -Hh + t, Hh - t, 0.018); q(W - t - 0.008, W - t, -Hh + t, Hh - t, 0.018);
-  k.artSlot('photo', x + nx * 0.008, y, z + nz * 0.008, w - 2 * t - 0.016, h - 2 * t - 0.016, nx, nz);
+  k.artSlot('photo', x + nx * 0.008, y, z + nz * 0.008, w - 2 * t - 0.016, h - 2 * t - 0.016, nx, nz, undefined, undefined, art);
 }
 
 /** Box in a piece's frame with eased edges (r) */

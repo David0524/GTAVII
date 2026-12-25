@@ -10,6 +10,7 @@
 import { M, tint } from '../../kit/materials';
 import type { Kit, V3 } from '../../kit/Kit';
 import * as P from '../../kit/props';
+import * as S70 from '../../kit/seventies';
 import * as G from '../../kit/propsGap';
 import * as D from '../../kit/dress';
 import { type GenCtx, WALL_T, PARTY, fitRect, revealBox } from '../common';
@@ -144,7 +145,7 @@ export function genHospitalER(c: GenCtx) {
   k.marker('service', (tx0 + tx1) / 2, 0, zWait - 0.9, 'triage (treatment for cash; the bill comes in an envelope)');
   k.marker('register', tx1 - 0.4, 1.05, zWait - 0.35, 'cashier window');
   k.artSlot('notice', (tx0 + tx1) / 2, 2.3, zWait - 0.06, 1.0, 0.3, 0, -1, undefined, undefined, 'int.er_triage_sign');
-  k.box(tx1 + 0.17, 1.33, zWait - 0.012, tx1 + 0.53, 1.62, zWait - 0.008, tint(M.paper, '#ece6d4'), { occlude: false }); k.artSlot('notice', tx1 + 0.35, 1.475, zWait - 0.014, 0.34, 0.27, 0, -1, undefined, undefined, 'int.pennington_triage_notice');   // ALL PATIENTS MUST REGISTER AT THE WINDOW (taped beside it)
+  k.artSlot('notice', tx1 + 0.35, 1.475, zWait - 0.004, 0.42, 0.27, 0, -1, undefined, undefined, 'int.pennington_triage_notice');   // ALL PATIENTS MUST REGISTER AT THE WINDOW (taped beside it)
   k.at(0, () => G.wallPayphone(k, { x: wx1 - 0.02, z: WALL_T + 1.2, yaw: Math.PI / 2 }, 'ER payphone'));
   k.marker('spawn', wx0 + W * 0.3, 0, WALL_T + 1.0, 'respawn after death (Pennington General)');
   k.marker('wait', wx0 + 0.9, 0.45, WALL_T + 1.2, 'waiting-room seats');
@@ -162,8 +163,7 @@ export function genHospitalER(c: GenCtx) {
   P.wallClock(k, doorX, 2.55, zWait - 0.03, 0, -1);
   k.artSlot('poster', doorX - 1.6, 1.6, zWait - 0.02, 0.5, 0.7, 0, -1, undefined, undefined, 'int.er_poster_bp');
   k.artSlot('poster', doorX + 1.25, 1.6, zWait - 0.02, 0.5, 0.7, 0, -1, undefined, undefined, 'int.er_poster_vd');
-  k.box(tx0 - 1.2, 1.2, zWait - 0.03, tx0 - 0.2, 1.9, zWait - 0.01, tint(M.woodDark, '#9a7a52'), { occlude: false });
-  for (let q = 0; q < 5; q++) k.box(tx0 - 1.12 + q * 0.18, 1.3 + (q % 2) * 0.25, zWait - 0.035, tx0 - 0.98 + q * 0.18, 1.52 + (q % 2) * 0.25, zWait - 0.031, tint(M.paper, q % 2 ? '#efe8d4' : '#d8e0e8'), { occlude: false });
+  S70.corkBoard(k, tx0 - 0.7, 1.55, zWait - 0.004, 1.06, 0.74, 0, -1);
   k.use(hall);
   k.wall(x0, zWait, x1, zWait, 0, H, PAINT, 1, hallOps, { collide: true });
   k.portalRect(wait, hall, doorX - 0.75, zWait, doorX + 0.75, zWait, 0, 2.2);
@@ -420,7 +420,7 @@ export function genHospitalER(c: GenCtx) {
   wearW(wx0 + 0.2, WALL_T + 0.006, wx1 - 0.2, WALL_T + 0.006, 0, 1, 8, 0.3, 1.0, SCUFF);
   { let n = 0; for (let z = WALL_T + 1.2; z < zWait - 1.6; z += 1.1) for (let x = wx0 + 0.6; x < wx0 + W * 0.5; x += 0.55) { if ((n++ * 7) % 5 !== 1) continue; const c2 = ['#c83a2a', '#2a5a9a', '#e8c040', '#3a8a5a'][n % 4]; k.box(x - 0.11, 0.5, z - 0.12, x + 0.09, 0.507, z + 0.06, tint(M.paper, c2), { occlude: false }); } }
   wearW(wx0, zWait - 0.1, wx0, WALL_T + 0.1, 1, 0, 8, 0.8, 0.95, SCUFF);
-  for (let q = 0; q < 5; q++) k.artSlot('notice', tx0 - 1.03 + q * 0.18, 1.41 + (q % 2) * 0.25, zWait - 0.037, 0.14, 0.22, 0, -1, undefined, undefined, `int.er_memo_${q + 1}`);
+  for (let q = 0; q < 5; q++) k.artSlot('notice', tx0 - 1.08 + q * 0.19, 1.42 + (q % 2) * 0.25 + 0.012 * Math.sin(q * 3), zWait - 0.018, 0.15, 0.235, 0, -1, undefined, undefined, `int.er_memo_${q + 1}`);
   k.at(0, () => wheelchair(wx1 - 1.3, WALL_T + 0.6, 0.4));
   // over the swing doors, a sign; gurney-bumper scars either side
   k.artSlot('notice', doorX, 2.32, zWait - 0.02, 0.9, 0.24, 0, -1, undefined, undefined, 'int.er_doors');
