@@ -101,6 +101,7 @@ import { SaveManager } from './save/SaveManager';
 import { registerSection, type SaveData } from './save/schema';
 import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
 import { poleObstacles } from './world/streets/poleObstacles';
+import { poleMaterial } from './world/streets/poleKit';
 import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
@@ -301,7 +302,7 @@ async function main() {
   let parkSpots: { x: number; z: number; r: number }[] = []; // trees, benches and park lamps
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][]; trees?: number[][]; benches?: number[][] }) => { parkSpots = [...(d.trees ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.benches ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.lamps ?? []).map(([x, z]) => ({ x, z, r: 0.3 }))]; return d; }).then((d) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
   const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
-  setLampGrid(buildLampGrid(outdoorLamps)); if (gi) gi.lamps = outdoorLamps; if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null;
+  setLampGrid(buildLampGrid(outdoorLamps)); if (gi) { gi.lamps = outdoorLamps; poleMaterial().customProgramCacheKey = () => 'under-lamps'; } if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null;
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
   const windblown = new Windblown(streets as unknown as { p: number[]; w: number }[], quality.name === 'low' ? 8 : quality.name === 'medium' ? 16 : 26, () => storefronts.list); if (params.get('wind') !== '0') scene.add(windblown.object);

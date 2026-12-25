@@ -39,6 +39,7 @@ const SHOTS: Record<string, { label: string; from: number[]; to: number[] }> = {
 const STAGE: Record<string, { car?: [string, number, number, number]; people: [string, number, number, number, number][] }> = {
   edge: { car: ['bancroft', -19.8, -21.2, 4], people: [['commuter', 42, -15.9, -20.9, 150], ['commuter', 77, -14.7, -21.0, 215]] },
   edge_low: { car: ['bancroft', -32.5, -29.3, 90], people: [['commuter', 42, -38.2, -29.2, 240], ['commuter', 77, -37.2, -28.7, 300]] },
+  lamps: { people: [['commuter', 42, -74.6, -27.2, 90], ['commuter', 77, -87, -31, 90]] },
   park: { people: [['commuter', 42, 57.6, -87.2, 130], ['commuter', 77, 56.3, -87.6, 60]] },
 };
 Object.assign(SHOTS, {
@@ -69,6 +70,7 @@ Object.assign(SHOTS, {
   b_sun: { label: 'grey ball and cube, sunlit side of 23rd', from: [-60, 1.45, -40.4], to: [-59.8, 1.35, -42] },
   b_lamp: { label: 'grey ball and cube, W 23rd', from: [-40, 1.45, -29.4], to: [-39.8, 1.35, -31] },
   s_above: { label: 'over the square', from: [30, 60, 40], to: [40, 0, -200] },
+  lamps: { label: 'W 23rd St, one under a lamp, one between two', from: [-68, 1.6, -31.5], to: [-80, 1.0, -28.6] },
   edge: { label: 'car and people on the shadow line, Fifth Ave', from: [-13.6, 1.6, -25.4], to: [-18.4, 0.95, -19.4] },
   edge_low: { label: 'the same, 23rd St with a low sun', from: [-44.5, 1.6, -32.2], to: [-34, 1.2, -28.6] },
 });
@@ -97,7 +99,7 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
     const b = G.bindFramebuffer; G.bindFramebuffer = function (...a: any[]) { return b.apply(this, a); };
     const g = globalThis as any; if (g.GPURenderPassEncoder) { for (const P of [g.GPURenderPassEncoder.prototype, g.GPURenderBundleEncoder.prototype]) for (const k of ['draw', 'drawIndexed']) { const o = P[k]; P[k] = function (...a: any[]) { C.draws++; return o.apply(this, a); }; } const e = g.GPUCommandEncoder.prototype, r = e.beginRenderPass; e.beginRenderPass = function (...a: any[]) { return r.apply(this, a); }; }
   });
-  const q = new URLSearchParams({ quality, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', seed: '1974', sim: '0', sound: '0', autoq: '0', adaptive: '0', asynclink: '0', warm: '0', look: 'hdr', time: times[0], weather: weathers[0], cam: '0,2,-30,0,0', gi: gi0, ...own, ...(gpu ? {} : { webgl: '1' }), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
+  const q = new URLSearchParams({ quality, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', seed: '1974', sim: '0', story: '0', sound: '0', autoq: '0', adaptive: '0', asynclink: '0', warm: '0', look: 'hdr', time: times[0], weather: weathers[0], cam: '0,2,-30,0,0', gi: gi0, ...own, ...(gpu ? {} : { webgl: '1' }), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
   await page.goto(`http://localhost:${PORT}/?${q}`);
   await page.waitForFunction(() => (window as any).__T74, null, { timeout: 900_000 });
   await page.evaluate(() => { const g = (window as any).__T74.gi; if (g) g.slices = 9999; }); // the fine light blends in over ~200 frames, minutes at this rig's frame rate
