@@ -1,0 +1,147 @@
+From 11ca31ccc6ca80f559b99b36dd06c5f74abc959b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 09:10:20 +0000
+Subject: [PATCH] M23: the fight on Penn's platform begins (it named another
+ station's room); the clerk is shown through his window; no cars offered
+ through the ground
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ content/missions/shoebox.json   | 3 +--
+ narrative/tools/step_places.py  | 2 +-
+ src/engine/Driving.ts           | 8 ++++----
+ src/main.ts                     | 7 ++++++-
+ tools/gameplay/missionFights.ts | 9 ++++++---
+ tools/gameplay/roomCheck.ts     | 7 +++++--
+ 6 files changed, 23 insertions(+), 13 deletions(-)
+
+diff --git a/content/missions/shoebox.json b/content/missions/shoebox.json
+index c9b576b1f..ebd102889 100644
+--- a/content/missions/shoebox.json
++++ b/content/missions/shoebox.json
+@@ -156,8 +156,7 @@
+       "enemyWeapons": [
+         "item.nightstick"
+       ],
+-      "place": "interior.penn_ind_platform",
+-      "room": "subway_platform"
++      "place": "interior.penn_ind_platform"
+     },
+     {
+       "id": "o7b",
+diff --git a/narrative/tools/step_places.py b/narrative/tools/step_places.py
+index 096762de8..1afb9ddf7 100644
+--- a/narrative/tools/step_places.py
++++ b/narrative/tools/step_places.py
+@@ -47,7 +47,7 @@ ROOM = {("mission.night_desk", "o4"): "room_1112", ("mission.night_desk", "o4b")
+         ("mission.rewiring", "o5"): "room_1112", ("mission.partners_meeting", "o3"): "interior.lisle_conference",
+         ("mission.partners_meeting", "o4"): "lisle_reception", ("mission.carbon_copy", "o8"): "interior.lisle_records",
+         ("mission.carbon_copy", "o8b"): "lisle_private_office",
+-        ("mission.tax_day", "o7"): "arden_trunk_room", ("mission.margin_call", "o8"): "lisle_private_office", ("mission.shoebox", "o2"): "arden_trunk_room", ("mission.shoebox", "o7"): "subway_platform", ("mission.side_four_pianos", "o5"): "arden_trunk_room"}
++        ("mission.tax_day", "o7"): "arden_trunk_room", ("mission.margin_call", "o8"): "lisle_private_office", ("mission.shoebox", "o2"): "arden_trunk_room", ("mission.side_four_pianos", "o5"): "arden_trunk_room"}
+ 
+ 
+ def own(o):
+diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
+index c10a567ad..863ec0e3d 100644
+--- a/src/engine/Driving.ts
++++ b/src/engine/Driving.ts
+@@ -127,15 +127,15 @@ export class Driving {
+   }
+   /** Takeable cars within `r` (edge distance), nearest first, at most `n` (vehicles request 24). */
+   private candidates(r: number, n: number): Cand[] {
+-    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [];
+-    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r) out.push({ c: { kind: 'own', o }, d: dd }); }
++    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [], here = (y: number | undefined) => y === undefined || Math.abs(y - p.y) < 2.5; // (down on Penn's platform the cars of Eighth Avenue were offered, through nine metres of ground: M23)
++    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r && here(q.y)) out.push({ c: { kind: 'own', o }, d: dd }); }
+     for (const v of this.d.sim?.vehicles ?? []) {
+       const dd = Math.hypot(v.x - p.x, v.z - p.z) - 1.2;
+-      if (dd < r && v.speed < 6 && !TWO_WHEELS.has(v.vclass) && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
++      if (dd < r && here(v.y) && v.speed < 6 && !TWO_WHEELS.has(v.vclass) && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
+     }
+     for (const q of this.d.parked()) {
+       if (this.takenParked.has(q.id) || TWO_WHEELS.has(q.vclass)) continue;
+-      const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r) out.push({ c: { kind: 'parked', p: q }, d: dd });
++      const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r && here(q.y)) out.push({ c: { kind: 'parked', p: q }, d: dd });
+     }
+     return out.sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.c);
+   }
+diff --git a/src/main.ts b/src/main.ts
+index f04bc447c..0939791f0 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -2080,6 +2080,11 @@ async function main() {
+     orbit.shot = { eye: { x: mix(mealFrom.eye.x, s.eye.x), y: mix(mealFrom.eye.y, s.eye.y), z: mix(mealFrom.eye.z, s.eye.z) }, at: { x: mix(mealFrom.at.x, s.at.x), y: mix(mealFrom.at.y, s.at.y), z: mix(mealFrom.at.z, s.at.z) }, fov: mix(mealFrom.fov, s.fov) };
+   };
+   (debug as Record<string, unknown>).meal = () => ({ at: meal.at, t: meal.t, served: meal.served, stool, plate: mealPlate });
++  /** whoever speaks sits in a booth: what is round him is one solid block, and the lens looks in at his window all the same (the token clerk, M23) */
++  const throughWindow = (by: string | null) => {
++    const at = by && by !== '@lead' ? castStage.where(by) : null; if (!at || !castStage.inBooth(at)) return aroundHim;
++    return (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => { const d = aroundHim(x, y, z, ax, ay, az, len); return d !== null && Math.hypot(x + ax * d - at.x, z + az * d - at.z) < 1.5 && Math.hypot(x - at.x, z - at.z) > 1.5 ? null : d; };
++  };
+   const cutTalk = (dt: number) => {
+     const lead = party.activeId, /* a voice on the telephone is nobody in the room (Carmen, M2: she kept the shot of his face away) */ partner = missions?.scenePartner && whereIs(missions.scenePartner) ? missions.scenePartner : null, o = missions?.active?.def.objectives[missions.active.idx], /* alone on a telephone: his own face, all through the call (in M2 the desk phone was a picture of the desk) */ phone = !partner && !!missions?.active?.busy && !!missions.speaker && !!(call.at ?? atDesk()), on = (phone || (!!partner && !call.at && !o?.voice)) && !driving?.driving && uiRef.ui?.state === 'play' && mode === 'onfoot' && Math.hypot(player.vel.x, player.vel.z) <= 0.6, me = (w: string | null | undefined) => (w && w === lead ? '@lead' : w ?? null);
+     castStage.talk((on || (!!missions?.scenePartner && !!driving?.driving && uiRef.ui?.state === 'play')) && missions!.speaker && lead ? { by: missions!.speaker, to: missions!.listener === 'player' ? lead : missions!.listener, lead } : null);
+@@ -2088,7 +2093,7 @@ async function main() {
+     const near = (q: { x: number; y: number; z: number }) => Math.abs(q.y - player.pos.y) < 2 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 9;
+     const people = () => { about.length = 0; const out: { x: number; y: number; z: number; id: number; head?: number }[] = []; if (sim) for (const list of [sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]) for (const p of list) if (near(p) && !castStage.takes(p.x, p.y, p.z)) { out.push({ x: p.x, y: p.y, z: p.z, id: about.length }); about.push(p); }
+       let k = -1; for (const b of castStage.bodies()) if (b.who !== by && b.who !== to && near(b.at)) out.push({ x: b.at.x, y: b.at.y, z: b.at.z, id: k--, head: eyesOver(b.ch) }); for (const c of companions) { const n = c.ch.object.name; if (!(by && n.startsWith(`character:${by}:`)) && !(to && n.startsWith(`character:${to}:`))) { const q = c.ch.object.position; out.push({ x: q.x, y: q.y, z: q.z, id: k--, head: eyesOver(c.ch) }); } } return out; };
+-    const was = cuts.shot, now = cuts.update(Math.max(dt, Math.min(2, (performance.now() - cutAt) / 1000)), orbit.sinceLooked, by, to, talkerFor, aroundHim, people); orbit.shot = now;
++    const was = cuts.shot, now = cuts.update(Math.max(dt, Math.min(2, (performance.now() - cutAt) / 1000)), orbit.sinceLooked, by, to, talkerFor, throughWindow(by), people); orbit.shot = now;
+     cutAt = performance.now(); if (!now) { unseen.clear(); return; } if (now !== was) { unseen.clear(); unseenT = 0; }
+     if ((unseenT -= dt) <= 0) { unseenT = 0.2; const s = by ? talkerFor(by) : null; if (s) for (const p of people()) if (p.id >= 0 && (inTheWay(p, now.eye, s, 0.42) || Math.hypot(p.x - now.eye.x, p.z - now.eye.z) < 0.6)) unseen.add(about[p.id]); } // who walks through the picture
+   };
+diff --git a/tools/gameplay/missionFights.ts b/tools/gameplay/missionFights.ts
+index 53ec9d6b0..9cc7b5cb2 100644
+--- a/tools/gameplay/missionFights.ts
++++ b/tools/gameplay/missionFights.ts
+@@ -4,6 +4,7 @@
+  *   stands     does nothing: how long he lasts (median, s)
+  *   plain      an ordinary player: after two seconds turns to the nearest, strikes twice a second, or aims and fires when he has a gun
+  *   guarded    as plain with fists or a hand weapon, but holds his guard up and strikes only when one of them has just swung
++ *   late       plain, and he raises his guard when he sees a swing coming: 0.3 s after it began, at six swings of ten, for 0.6 s (fists and hand weapons)
+  * Open floor, no cover, nobody helps him (no crew, no marchers): what the step has besides that is not in it.
+  * The items are the game's own (content/items, through adaptNarrative). GUN says what he carries:
+  *   story (default)  what the lead has in the mission's saved state (docs/mission_play_c/saves), plus what the step hands him
+@@ -34,13 +35,15 @@ const only = process.argv.slice(2).map(Number), N = Number(process.env.N ?? 24),
+ const warn = console.warn; console.warn = () => undefined; type Obj = { id: string; type: string; mode?: string; character?: string; weapons?: string[]; targets?: { count?: number; archetype?: string; character?: string }[]; durationSec?: number; protect?: string };
+ for (const f of fs.readdirSync('content/missions').sort()) { const m = JSON.parse(fs.readFileSync(`content/missions/${f}`, 'utf8')) as { number: number; playAs: string; objectives: Obj[] }; if (only.length && !only.includes(m.number)) continue; let lead = m.playAs;
+   for (const o of m.objectives) { if (o.type === 'switch_to' && o.character) lead = o.character; if (o.type !== 'combat') continue; const level = m.number <= 9 ? 'easy' : m.number >= 24 ? 'hard' : 'normal', cells: string[] = []; let arms = '';
+-    for (const style of ['stands', 'plain', 'guarded'] as const) { let won = 0; const tw: number[] = [], tl: number[] = [];
++    for (const style of ['stands', 'plain', 'late', 'guarded'] as const) { let won = 0; const tw: number[] = [], tl: number[] = [];
+       for (let n = 0; n < N; n++) { const r = rig(lead, m.number, o.weapons ?? []), g = r.g; for (let i = 0; i < n * 7 + 1; i++) g.rng.next(); let down = false; g.on('wasted', () => { down = true; });
+-        g.beginCombatObjective({ ...o, ...(WEAPON ? { enemyWeapons: [WEAPON] } : {}), ...(WAVES ? { waves: WAVES.split(",").map(Number) } : {}), protect: undefined, level }, [0, 0, 0]); const gun = () => g.reg.weapon(g.pc.weapon).class !== 'melee'; { const ld = g.inv.ensure(lead).loaded.get(g.pc.weapon), am = g.reg.weapon(g.pc.weapon).ammo; arms = String(g.pc.weapon).replace('weapon.', '') + (gun() ? ` (${ld} in it, ${am ? g.inv.count(lead, am) : 0} more)` : ''); } let t = 0, next = 2;
++        g.beginCombatObjective({ ...o, ...(WEAPON ? { enemyWeapons: [WEAPON] } : {}), ...(WAVES ? { waves: WAVES.split(",").map(Number) } : {}), protect: undefined, level }, [0, 0, 0]); const gun = () => g.reg.weapon(g.pc.weapon).class !== 'melee'; { const ld = g.inv.ensure(lead).loaded.get(g.pc.weapon), am = g.reg.weapon(g.pc.weapon).ammo; arms = String(g.pc.weapon).replace('weapon.', '') + (gun() ? ` (${ld} in it, ${am ? g.inv.count(lead, am) : 0} more)` : ''); } let t = 0, next = 2, upAt = 1e9, seen = false;
+         for (; t < CAP && !down && !g.combatObjectiveState()?.done; t += DT) { const foe = [...g.ai.agents.values()].filter((a: any) => a.alive && !a.knockedOut && !['surrender', 'flee', 'down'].includes(a.state)).sort((a: any, b: any) => Math.hypot(a.pos[0] - r.pos[0], a.pos[2] - r.pos[2]) - Math.hypot(b.pos[0] - r.pos[0], b.pos[2] - r.pos[2]))[0] as any;
+           if (foe && style !== 'stands') { const dx = foe.pos[0] - r.pos[0], dy = foe.pos[1] + 1.2 - 1.55, dz = foe.pos[2] - r.pos[2], L = Math.hypot(dx, dy, dz) || 1, near = Math.hypot(dx, dz) < 2; r.dir[0] = dx / L; r.dir[1] = dy / L; r.dir[2] = dz / L;
+             /* a man with the drop on him does not come: he walks up, as the player has to */ if (foe.gun && !gun() && !near) { r.pos[0] += dx / L * 2.2 * DT; r.pos[2] += dz / L * 2.2 * DT; }
+-            if (t >= next) { if (gun()) { g.setAiming(true); g.setFiring(true); const ld = g.inv.ensure(lead).loaded.get(g.pc.weapon); if (ld === 0) g.reload(); next = t + 0.45; } else if (style === 'plain') { if (near) g.meleeAttack('light'); next = t + CAD; } else { const open = [...g.ai.agents.values()].some((a: any) => ['recover', 'stagger'].includes(g.melee.fighters.get(a.id)?.state)); g.block(!open); if (open && near) { g.meleeAttack('light'); next = t + CAD; } } } }
++            if (style === 'late' && !gun()) { const up = [...g.ai.agents.values()].some((a: any) => { const f = g.melee.fighters.get(a.id); return a.alive && f?.state === 'windup' && Math.hypot(a.pos[0] - r.pos[0], a.pos[2] - r.pos[2]) < 2.6; });
++              if (up && !seen) { seen = true; if (g.rng.next() < 0.6) upAt = t + 0.3; } if (!up) seen = false; const on = t >= upAt && t < upAt + 0.6; g.block(on); if (on) { next = Math.max(next, upAt + 0.7); } }
++            if (t >= next) { if (gun()) { g.setAiming(true); g.setFiring(true); const ld = g.inv.ensure(lead).loaded.get(g.pc.weapon); if (ld === 0) g.reload(); next = t + 0.45; } else if (style === 'plain' || style === 'late') { if (near) g.meleeAttack('light'); next = t + CAD; } else { const open = [...g.ai.agents.values()].some((a: any) => ['recover', 'stagger'].includes(g.melee.fighters.get(a.id)?.state)); g.block(!open); if (open && near) { g.meleeAttack('light'); next = t + CAD; } } } }
+           r.step(DT, DT); }
+         if (!down && g.combatObjectiveState()?.done) { won++; tw.push(t); } else tl.push(t); }
+       cells.push(style === 'stands' ? `stands: lasts ${med(tl)} s${won ? ` (${won} of ${N} over by themselves)` : ''}` : `${style}: ${Math.round(100 * won / N)}% won${tw.length ? ` in ${med(tw)} s` : ''}${tl.length ? `, lost in ${med(tl)} s` : ''}`); }
+diff --git a/tools/gameplay/roomCheck.ts b/tools/gameplay/roomCheck.ts
+index 7309a5833..cb8e999e0 100644
+--- a/tools/gameplay/roomCheck.ts
++++ b/tools/gameplay/roomCheck.ts
+@@ -34,9 +34,12 @@ let n = 0, bad = 0; const seen = new Set<string>(), list = (d: string) => fs.rea
+ for (const m of [...(what !== 'side' ? list('missions') : []), ...(what !== 'main' ? list('side') : [])].sort((a, b) => (a.number ?? 99) - (b.number ?? 99))) {
+   let inn: string | null = m.start?.marker?.startsWith('interior.') ? m.start.marker : m.start?.at?.startsWith?.('interior.') ? m.start.at : null;
+   for (const o of m.objectives) {
+-    const st = staging.get(`${m.id}#${o.id}`), own = o.marker ?? o.at ?? o.to, scene = ['dialogue', 'combat', 'wait', 'photo'].includes(o.type); if (o.type === 'enter_interior') inn = own; else if (!scene) inn = own?.startsWith?.('interior.') ? own : null;
++    const st = staging.get(`${m.id}#${o.id}`), own = o.marker ?? o.at ?? o.to ?? (o.type === 'enter_interior' ? undefined : o.place), scene = ['dialogue', 'combat', 'wait', 'photo'].includes(o.type); if (o.type === 'enter_interior') inn = own; else if (!scene) inn = own?.startsWith?.('interior.') ? own : null;
+     const id = own ?? st?.place ?? (scene ? inn : null); if (scene && id && !id.startsWith('interior.')) inn = null; if (!id?.startsWith('interior.')) continue; n++; seen.add(id);
+-    const r = room(id, st?.mode === 'voice' ? [] : st?.people ?? [], o.type === 'dialogue'); if (r.faults.length) { bad++; console.log(`${m.number ? `M${m.number}` : m.id.replace('mission.', '')} ${o.id} ${o.type}  ${id.slice(9)}: ${r.faults.join('; ')}  [${r.text}]`); }
++    const r = room(id, st?.mode === 'voice' ? [] : st?.people ?? [], o.type === 'dialogue');
++    // the very room a step names has to be a cell of that place (M23 o7 named Herald Square's platform for Penn's, and its fight never began)
++    if (o.room) { const parent = HERO_CHILDREN[id] ?? id, B = build(parent); if (B && !B.cells.some((c) => c.name === o.room || c.unit === o.room)) r.faults.push(`names a room '${o.room}' that is not there`); }
++    if (r.faults.length) { bad++; console.log(`${m.number ? `M${m.number}` : m.id.replace('mission.', '')} ${o.id} ${o.type}  ${id.slice(9)}: ${r.faults.join('; ')}  [${r.text}]`); }
+   }
+ }
+ console.log(`${n} indoor steps in ${seen.size} rooms: ${n - bad} have the room they need, ${bad} do not`); process.exitCode = bad ? 1 : 0;
+-- 
+2.43.0
+
