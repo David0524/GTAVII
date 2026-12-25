@@ -152,7 +152,7 @@ export const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
 function sells(f: FaceSpec, i: number, text: string, e: number[]) { const kind = kindOfSign(text); if (!kind) return; const D = [...(f.dress ?? [])]; D[i] = { ...D[i], trade: text, ...(/\bGYM\b/.test(text) ? { painted: [0.045, 0.075, 0.06] as [number, number, number] } : {}) }; /* (nobody watches the boxers: a gym's glass is painted over) */ f.dress = D; f.doors = f.doors?.map((d) => (d.s >= e[i] && d.s < e[i + 1] ? { ...d, kindId: kind } : d)); }
 /** a board that hangs behind a fire escape's drop ladder moves to the wider side of it */
 function besideLadder(p: BuildingSpec, f: FaceSpec, b: FloorSign): FloorSign {
-  for (const { ladder: q } of escapesOf(p, f)) { const M = 0.45; /* (it stands a metre out: from the side it covers more than its own width) */ if (!q || q.s1 + M < b.s - b.w / 2 || q.s0 - M > b.s + b.w / 2) continue; const l = q.s0 - M - (b.s - b.w / 2), r = b.s + b.w / 2 - q.s1 - M, w = Math.max(l, r); if (w < 1.3) continue; return { ...b, w, s: l > r ? b.s - b.w / 2 + w / 2 : b.s + b.w / 2 - w / 2 }; }
+  for (const { ladder: q } of escapesOf(p, f)) { const M = b.w > 4 ? 0.2 : 0.45; /* (it stands a metre out: from the side it covers more than its own width) */ if (!q || q.s1 + M < b.s - b.w / 2 || q.s0 - M > b.s + b.w / 2) continue; const l = q.s0 - M - (b.s - b.w / 2), r = b.s + b.w / 2 - q.s1 - M, w = Math.max(l, r); if (w < 1.3) continue; return { ...b, w, s: l > r ? b.s - b.w / 2 + w / 2 : b.s + b.w / 2 - w / 2 }; }
   return b;
 }
 /** the food shops' goods on the sidewalk (foodRow.ts) */
