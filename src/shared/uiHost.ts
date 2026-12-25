@@ -321,6 +321,8 @@ export interface UiHost {
   /** Story-state decor flags raised while a cutscene plays (interiors' variants, e.g. cine.m02_crullers: the bakery box on
    *  the Corwin desk ledge); null clears them at the end. Transient: never written to the save. */
   cutsceneFlags?(flags: string[] | null): void;
+  /** a talk on foot is running in cut shots (engine/talkShot.ts): the HUD keeps out of the faces */
+  talkShot?(): boolean;
   /** Is the world drawn round the camera now (every chunk the view wants resident and drawn, shaders linked)? A cutscene
    *  holds its first frame behind black until it is (at most 20 s), so it never opens on an unstreamed grey screen. */
   sceneReady?(): boolean;

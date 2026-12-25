@@ -267,6 +267,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       // the world behind a menu: graded (theme.css body.u-menu), never hidden; in-play overlays (choices, weapons) leave it live
       document.body.classList.toggle('u-menu', hub.open || !!blocking);
       if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && Modal.current !== dial && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
+      elevator.covered = cinema.playing || blocking || hub.open; // a film may start in the cab: its dial is no part of the picture
       hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
       if (hud.visible) hud.update(dt);
     },

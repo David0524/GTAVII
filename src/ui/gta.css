@@ -1147,3 +1147,8 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
 .er-card b { font: 700 max(26px, 4vh)/1.1 var(--f-ui); } .er-card p { margin: 0; max-width: 34em; font: 400 max(18px, 2.5vh)/1.5 var(--f-ui); color: rgba(255,255,255,.85); text-wrap: balance; }
 .er-roll { position: absolute; left: 0; right: 0; top: 0; display: grid; justify-items: center; gap: 7vh; text-align: center; padding: 0 8vw; will-change: transform; }
 .er-roll img { width: min(420px, 60vw); } .er-roll h3 { margin: 0 0 14px; font: 700 max(20px, 2.8vh) var(--f-ui); letter-spacing: 0; text-transform: none; } .er-roll p { margin: 0 auto 12px; max-width: 44em; font: 400 max(15px, 1.9vh)/1.45 var(--f-ui); color: rgba(255,255,255,.8); } .er-roll p b { display: block; color: #fff; font-weight: 600; }
+
+.u-stars { transition: opacity .25s; } .u-stars.hush { opacity: 0; }
+/* the big map: which way is uptown (numbers climb), a quiet mark in the corner opposite the panel */
+.t74-uptown { position: absolute; right: max(18px, env(safe-area-inset-right)); top: 18px; display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 8px; font: 600 max(12px, 1.5vh) var(--f-ui); color: #f3eee2; background: rgba(14,14,14,.72); border-radius: 3px; pointer-events: none; }
+.t74-uptown svg { width: 10px; height: 14px; fill: var(--gta-yellow, #f2c94c); }

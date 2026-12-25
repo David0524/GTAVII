@@ -45,7 +45,8 @@ export class MapScreen {
     this.credit.className = 't74-mapcredit';
     this.credit.innerHTML = 'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL · NYC Open Data · U.S. Census Bureau';
     // DESIGN_A: one slim panel holds the selected place, the legend (filters), the tools and the data credit
-    this.el.append(this.map.canvas, this.side);
+    const up = document.createElement('div'); up.className = 't74-uptown'; up.innerHTML = '<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1 11 8H7.4V15H4.6V8H1z"/></svg>Uptown'; // which way the street numbers climb
+    this.el.append(this.map.canvas, up, this.side);
     addEventListener('resize', () => { if (this.el.offsetParent) { this.measureOccluders(); this.map.draw(true); } });
     this.map.onSelect = (s) => this.select(s);
   }

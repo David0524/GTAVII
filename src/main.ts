@@ -1471,6 +1471,7 @@ async function main() {
     choiceSet: async (ref) => (missions?.active ? missions.choiceSet(ref) : null),
     cutsceneCast: (ids) => castBodies.hide(ids),
     // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
+    talkShot: () => !!orbit.shot,
     sceneReady: () => world.idle && links.pending() === 0 && frameCount > 3,
     // a scene's picture: the room it is in, its cars, props and people and the street round the lens, each drawn whole once (engine/firstPicture.ts), and the fronts that still show their plain shell
     viewMissing: (own) => [...(world.idle ? [] : ['blocks still loading']), ...((world as { shellsNear?(x: number, z: number, m: number): string[] }).shellsNear?.(camera.position.x, camera.position.z, Infinity) ?? []),
