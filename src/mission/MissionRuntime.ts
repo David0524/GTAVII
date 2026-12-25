@@ -363,7 +363,7 @@ export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted',
 const PLACEHOLDER = new Set(['combat', 'photo']); // photo is live when the host has photoBegin; combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; /** the player has left the walk (Objective.stray): where the other waits, for how long he has seen nothing of him, what he has said; gone ahead */ stray?: { at: { x: number; z: number }; t: number; n: number; /** the player has been away from him: only then can he be back */ left?: boolean; gone?: boolean }; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
+  active: { def: MissionDef; idx: number; /** the player has left the walk (Objective.stray): where the other waits, for how long he has seen nothing of him, what he has said; gone ahead */ stray?: { at: { x: number; z: number }; t: number; n: number; /** the player has been away from him: only then can he be back */ left?: boolean; gone?: boolean }; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ /** talks of a walk still being said, and the last of them */ walkTalk?: number; walkChain?: Promise<unknown>; gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean; at?: () => { x: number; y: number; z: number } | null }>();
   private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
   checkT = 0;
@@ -1302,11 +1302,14 @@ export class MissionRuntime {
     this.host.midCheckpoint?.(o, a.t);
     // routes (escort/follow content: "a chain of goto objectives at each route point, each starting its leg's dialogue")
     if (o.route?.length) {
-      this.astray(a, o, p, dt); const leg = a.leg ?? 0, pt = this.where(o.route[leg]);
+      this.astray(a, o, p, dt); const leg = a.leg ?? 0;
+      // at the end of the way they finish what they are saying, for as long as that is about it (M28: Odessa's last question came over Delphine, two streets and a fight later)
+      if (leg >= o.route.length) { if (!a.walkTalk || (a.heldT = (a.heldT ?? 0) + dt) > 45) this.next(); return; }
+      const pt = this.where(o.route[leg]);
       if (!pt || Math.hypot(pt.x - p.x, pt.z - p.z) < (o.radius ?? 18)) {
-        const dlg = a.stray ? undefined : o.dialogue?.[leg - 1]; if (leg > 0 && dlg) void this.runDialogue(dlg, a); // talk while walking
+        const dlg = a.stray ? undefined : o.dialogue?.[leg - 1]; if (leg > 0 && dlg) { a.walkTalk = (a.walkTalk ?? 0) + 1; const after = a.walkChain ?? Promise.resolve(); a.walkChain = after.then(() => this.runDialogue(dlg, a)).catch(() => undefined).then(() => { a.walkTalk!--; }); } // talk while walking, one after the other
         a.leg = leg + 1;
-        if (a.leg >= o.route.length) { this.next(); return; }
+        if (a.leg >= o.route.length) { a.heldT = 0; if (!a.walkTalk) this.next(); return; }
         const nx = this.where(o.route[a.leg]);
         this.host.objective({ text: o.text ?? '', target: nx ? { x: nx.x, z: nx.z, label: nx.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach });
       }

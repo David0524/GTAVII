@@ -166,3 +166,11 @@ test('a place on the street is not reached twenty floors over it (M27, the loadi
   const rt = new MissionRuntime(host, { resolve: () => ({ x: 0, z: 0 }) } as never, new Map([['m', d2]]), [{ id: 'interior.hall', address: 'x' }], new Map()); rt.begin(d2); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
   await run(5); assert.equal(rt.current()?.id, 'g'); p.y = 0.2; await run(1); assert.equal(rt.current()?.id, 'a'); await run(20); assert.equal(w.said, 0, 'across the hall from it'); p.x = 11; await run(2); assert.equal(w.said, 1);
 });
+
+test('at the end of a walk they finish their talk before the next step; and it does not hold him for ever', async () => {
+  const d2 = { ...def, objectives: [{ id: 'w', type: 'escort', text: 'w', route: ['a', 'b', 'c'], dialogue: ['dlg.1', 'dlg.2'] }, def.objectives[2]] } as unknown as MissionDef; let open: (() => void)[] = []; const said: string[] = [];
+  const host = { player: () => ({ x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-08-23' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: async (s: string) => ({ lines: [{ id: s, speaker: 'char.o', text: 'x' }] }), say: (l: { id: string }) => { said.push(l.id); return new Promise<void>((r) => open.push(r)); } } as unknown as MissionHost;
+  const make = () => { open = []; said.length = 0; const rt = new MissionRuntime(host, { resolve: () => ({ x: 0, z: 0 }) } as never, new Map([['m', d2]]), [], new Map()); rt.begin(d2); return { rt, run: async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } } }; };
+  const a = make(); await a.run(10); assert.deepEqual(said, ['dlg.1'], 'one after the other'); assert.equal(a.rt.current()?.id, 'w'); open[0](); await a.run(3); assert.deepEqual(said, ['dlg.1', 'dlg.2']); assert.equal(a.rt.current()?.id, 'w'); open[1](); await a.run(2); assert.equal(a.rt.current()?.id, 'z');
+  const b = make(); await b.run(60); assert.equal(b.rt.current()?.id, 'z');
+});

@@ -368,7 +368,7 @@ M.append(mission(28, "mission.the_march", "The March", 3, 9, T, "1974-08-23", ("
   "char.odessa_pruitt", [
    O("o1", "dialogue", "Talk to Mrs. Pruitt by the lobby door", script="dlg.m28_lobby"),
    O("o2", "escort", "Walk with Odessa up Broadway", who="char.odessa_pruitt", pace="match", waitRadius=10,
-     route=["loc.corwin_hotel", "Broadway & W 32nd St", "Broadway & W 34th St"], dialogue=["dlg.m28_walk_a", "dlg.m28_walk_b"]),
+     route=["loc.corwin_hotel", "Broadway & W 32nd St", "Broadway & W 33rd St", "Broadway & W 34th St"], dialogue=["dlg.m28_walk_a", "dlg.m28_walk_b"]),
    O("o3", "switch_to", "(Delphine)", character=D, cut="transition"),
    O("o4", "dialogue", "Meet the operators, 34th & Seventh", script="dlg.m28_operators"),
    O("o5", "switch_to", "(Nick)", character=N, cut="transition"),
