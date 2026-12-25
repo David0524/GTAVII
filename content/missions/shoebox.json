@@ -156,8 +156,7 @@
       "enemyWeapons": [
         "item.nightstick"
       ],
-      "place": "interior.penn_ind_platform",
-      "room": "subway_platform"
+      "place": "interior.penn_ind_platform"
     },
     {
       "id": "o7b",

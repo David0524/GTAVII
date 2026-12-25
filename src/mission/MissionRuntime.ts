@@ -643,7 +643,7 @@ export class MissionRuntime {
   private mainTalkNear(spot: { x: number; z: number }, r: number) {
     for (const o of this.missions.values()) {
       if (o.kind === 'side' || o.start.type !== 'talk' || this.status(o.id) !== 'available') continue;
-      const at = this.where(o.start.at ?? o.start.marker); if (!at) continue;
+      if (o.playAs && o.playAs !== this.host.player().lead) continue; const at = this.startSpot(o); if (!at) continue;
       if (Math.hypot(at.x - spot.x, at.z - spot.z) < r) return true; // the giver stands inside the side piece's start radius
     }
     return false;
@@ -676,7 +676,7 @@ export class MissionRuntime {
       const m = this.freshShift(was), st = this.status(m.id);
       if (!side && isMain(m) && m.start.type !== 'phone' && this.onlyTheHour(m)) this.tooEarly(m, p); else if (this.early === m.id) this.early = null;
       if (st === 'available' && !this.opened.has(m.id)) { this.opened.add(m.id); this.host.story?.('missionOpen', m.id); }
-      const at = m.start.type === 'phone' ? (st === 'available' ? this.host.nearestPhone?.(p.x, p.z, 25) ?? null : null) : this.where(m.start.at ?? m.start.marker);
+      const at = m.start.type === 'phone' ? (st === 'available' ? this.host.nearestPhone?.(p.x, p.z, 25) ?? null : null)  : this.startSpot(m);
       const giver = this.givers.get(m.id);
       if (st !== 'available' || !at) { if (giver) { giver.remove(); this.givers.delete(m.id); } continue; }
       const d = Math.hypot(at.x - p.x, at.z - p.z);
@@ -704,7 +704,7 @@ export class MissionRuntime {
         }
         else if (giver && d > 2) { giver.x = at.x; giver.z = at.z; }
       } else if (m.start.type === 'auto' && d < 40) { if (!held && !(m.kind === 'side' && (this.askedT > 0 || this.mainTalkNear(at, 40)))) { this.sideLater(); this.begin(m); return; } }
-      else if (m.start.type === 'enter_interior' && this.inAnyInterior([m.start.marker, m.start.at], p)) { if (!held) { this.sideLater(); this.begin(m); return; } }
+      else if (m.start.type === 'enter_interior' && this.inAnyInterior([m.start.marker, m.start.at], p)) { if (!held && !(m.kind === 'side' && (this.askedT > 0 || this.mainTalkNear(at, 40)))) { this.sideLater(); this.begin(m); return; } } // (Rita's parlour game began at the Arden's door, over the man of the story who sat there: M27)
     }
   }
 
@@ -1146,6 +1146,18 @@ export class MissionRuntime {
     const o = m.objectives[0], q = o?.type === 'dialogue' ? this.host.staging?.(m.id, o.id)?.people?.find((x) => x.who === who) : undefined; return q && (room || LIT.test(q.spot ?? '')) ? q : undefined;
   }
   /** Whoever gives a job at a building's address but tells it in a room there waits in the room: Mr. Feld in his loft, not on the sidewalk below it. */
+  /** The story's jobs that are open today, for the map and the notebook: where each begins, its hours, whose it is. None while a story job runs. (Nothing told
+   *  them: the map had no story mark at all, and the notebook's "Set waypoint" was missing) */
+  markers(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string }[] {
+    if (this.active && isMain(this.active.def)) return []; const st = this.host.state().missions, out: ReturnType<MissionRuntime['markers']> = [];
+    for (const m of this.missions.values()) {
+      if (!isMain(m) || isDone(st[m.id]) || !this.requirementsMet({ ...m, requires: { ...(m.requires ?? {}), timeWindow: undefined } })) continue;
+      const at = this.startSpot(m); if (at) out.push({ id: m.id, title: m.title, x: at.x, z: at.z, ...(m.requires?.timeWindow ? { window: m.requires.timeWindow } : {}), ...(m.playAs ? { lead: m.playAs } : {}) });
+    }
+    return out;
+  }
+  /** Where a job begins: the door of the room its giver waits in. (Wurtz sits in the Arden's lobby, and the mark stood on the crossing 36 m from its door, with nobody there: M27) */
+  startSpot(m: MissionDef) { return this.where((m.start.type === 'talk' ? this.giverRoom(m) : null) ?? m.start.at ?? m.start.marker); }
   private giverRoom(m: MissionDef): string | null {
     const o = m.objectives[0], room = o?.type === 'dialogue' ? this.roomHere(m, 0) : null, st = room ? this.host.staging?.(m.id, o.id) : null, a = this.where(m.start.at), b = this.where(room ?? undefined);
     return room && this.host.room && a && b && Math.hypot(a.x - b.x, a.z - b.z) < 90 && (!st?.people || st.people.some((q) => q.who === m.start.who)) ? room : null;
