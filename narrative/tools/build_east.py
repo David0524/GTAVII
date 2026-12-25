@@ -82,19 +82,40 @@ any front, E 38th-40th St|Madison Avenue, a front without a sign|delicatessen|as
 3856|47 East 34th Street|cards and gifts|later|SOMEBODY'S BIRTHDAY|CARDS · GIFTS · LAST-MINUTE HELP|09:00-19:00|mon-sat|
 900084|49 East 34th Street|drugstore|assumed|THE OTHER ASPIRIN|WORKS ABOUT THE SAME|08:00-20:00|mon-sat|
 900087|218 Madison Avenue, E 36th St|tearoom|assumed|THE SMALL TEAPOT|SANDWICHES CUT IN FOUR|08:00-17:00|mon-sat|Madison 36
+''', "exteriors 1, W 23rd Street from Fifth to Sixth": '''
+3742|186 Fifth Avenue, W 23rd St, the corner|frankfurter and juice counter|later|FRANKLY ORANGE|EAT IT HERE. HERE IS THE SIDEWALK|07:00-01:00|daily|Fifth 23
+669|12 West 23rd Street|marbles and small toys, wholesale|assumed|LOSE YOUR MARBLES|BY THE SACK · BY THE GROSS|09:00-17:30|mon-fri|
+1197|14 West 23rd Street|upholstery cloth|assumed|THE PLUMP CUSHION|SPRINGS TIED WHILE YOU SIT|09:00-18:00|mon-sat|
+2442|16 West 23rd Street|copying and printing|later|SAME THING AGAIN|COPIES 10¢ · COPIES 10¢|08:30-18:00|mon-fri|
+1923|20 West 23rd Street|trusses and canes|assumed|STAND UP STRAIGHT|CANES · BRACES · ENCOURAGEMENT|09:00-17:30|mon-sat|
+3409|22 West 23rd Street|hamburgers|later|THE FLAT PATTY|BURGER 45¢ · PRESSED WHILE YOU WAIT|07:00-22:00|daily|
+3651|24 West 23rd Street|pianos, secondhand|assumed|MOST OF THE KEYS|UPRIGHTS FROM $90 · STOOLS EXTRA|10:00-18:00|mon-sat|
+3242|26 West 23rd Street|dance and theater shoes|assumed|TAP TWICE|TAPS PUT ON · TAPS TAKEN OFF|10:00-18:00|mon-sat|
+1462|28-30 West 23rd Street|office paper, wholesale|assumed|REAM & REASON|FIVE HUNDRED SHEETS. COUNT THEM|09:00-17:00|mon-fri|
+2395|32-46 West 23rd Street, one of its shops|bargain housewares|assumed|LIDS WITHOUT POTS|POTS WITHOUT LIDS: IN BACK|09:00-19:00|mon-sat|
+3715|23 West 23rd Street|stamps and coins|assumed|LICKED ONCE STAMPS|STAMPS · COINS · PLEASE DON'T BLOW|10:00-17:30|mon-sat|
+3272|25 West 23rd Street|bar|assumed|DOWN FOR NINE|BEER 50¢ · FIGHTS ON FRIDAY|11:00-03:00|daily|
+3782|27-33 West 23rd Street, one of its shops|luggage|assumed|SIT ON IT LUGGAGE|IT CLOSES. SIT HARDER|09:30-18:30|mon-sat|
+3675|43-47 West 23rd Street|artificial flowers|assumed|NEVER NEEDS WATER|ROSES 15¢ · DUST THEM SUNDAYS|09:00-17:30|mon-fri|
+1287|61-65 West 23rd Street|sewing machines|assumed|BOBBIN'S ON BACKWARD|REPAIRED · RENTED · FORGIVEN|09:00-18:00|mon-sat|
+3330|69 West 23rd Street|coffee shop|assumed|THE SECOND BREAKFAST|EGGS ANY WAY. PICK ONE|06:00-20:00|daily|
 '''}
-NONE = {"exteriors 1": "25 East 22nd Street (2837): offices, a plain door",
+NONE = {"exteriors 1, W 23rd Street from Fifth to Sixth": "39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research; 35-37 (3905), 48-54 (263), 49-51 (1408), 53-57 (2951) and 71 West 23rd Street (1722): office lobbies, a plain door; 18 and 67 West 23rd Street are named above",
+        "exteriors 1": "25 East 22nd Street (2837): offices, a plain door",
         "exteriors 4": "424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 42nd Street (165): offices; 23 East 39th Street (3405): a house; 136-138 West 44th Street (4115): a club or hotel; 14 West 45th Street (900116): no photograph; Lexington and Third Avenue (3950, 5748, 5818, 900120): outside the playable map",
         "exteriors 6": "281 Fifth Avenue (4030): NOSHMAN, already named; 15-19 East 30th Street (3934, 900046), 43-45 East 30th Street (237), 30 East 31st Street (3943), 20 and 22 East 31st Street (900050, 900049): offices or not known; East 35th Street houses (4090, 4091, 900085, 900086, 4092) and 56-58 Park Avenue (3835, 900108): no shops"}
+BOARD = {"FRANKLY ORANGE": {"band": "FRANKLY ORANGE · FRANKFURTERS · HAMBURGERS · COLD DRINKS", "prices": ["FRANK 35¢", "WITH KRAUT 40¢", "HAMBURGER 45¢", "ORANGE DRINK 20¢", "LARGE 30¢", "GRAPE, SAME PRICE", "COFFEE 20¢"], "cards": ["THE FRANK IS FRANK", "THE ORANGE IS MOSTLY ORANGE", "NO STOOLS. NO WAITING"],
+  "look": "A light box band runs round the corner, orange letters on cream; bulbs over an open counter, two drink tanks turning, a roller grill in the window. Its own colors: never orange with white and green, never a checkered band."}}  # a light band with Frankfurter and Hamburger ran round this corner in 1979 (building research, block 824)
 FIXED = [("Fifth", 30, "NOSHMAN")]; END = {"Fifth": (23, 43), "Madison": (26, 43)}; BLOCK = 80.5  # metres from street to street
 shops, err, food = [], [], list(FIXED)
 for who, rows in A.items():
     for l in rows.strip().split("\n"):
         ids, a, t, s, sign, win, h, days, f = l.split("|")
-        x = {"id": "shopsign.east_" + re.sub(r"[^a-z0-9]+", "_", sign.lower().replace("'", "")).strip("_"), "builder": who, "mapIds": [int(i) for i in ids.split()] if ids[0].isdigit() else [], "address": a, "trade": t, "sure": s,
-             "sign": sign, "window": win, "hours": h.split("-"), "days": days}
+        x = {"id": "shopsign.east_" + re.sub(r"[^a-z0-9]+", "_", sign.lower().replace("'", "")).strip("_"), "builder": who.split(",")[0], "mapIds": [int(i) for i in ids.split()] if ids[0].isdigit() else [], "address": a, "trade": t, "sure": s,
+             "group": who, "sign": sign, "window": win, "hours": h.split("-"), "days": days}
+        if sign in BOARD: x["board"] = BOARD[sign]
         if f: av, st = f.split(); x["food"] = True; food.append((av, int(st), sign))
-        elif re.search(r"deli|coffee|lunch|pizza|restaurant", t): x["food"] = True
+        elif re.search(r"deli|coffee|lunch|pizza|restaurant|burger", t): x["food"] = True
         shops.append(x)
 have = {str(x.get(k, "")).lower(): f for f in ("garment", "tenderloin", "fifth", "avenues") for x in json.loads((C / f"signs_{f}.json").read_text())["shops"] for k in ("name", "sign")}
 have |= {b["name"].lower(): "brands" for b in json.loads((C / "brands.json").read_text())["brands"]}
@@ -110,13 +131,13 @@ gaps = []
 for av, (a, b) in END.items():
     st = sorted({s for v, s, _ in food if v == av})
     far = max([(st[0] - a) * BLOCK, (b - st[-1]) * BLOCK] + [(q - p) * BLOCK / 2 for p, q in zip(st, st[1:])]); gaps.append((av, a, b, st, round(far)))
-out = json.dumps({"_note": "Built by narrative/tools/build_east.py; edit there. Invented shops for the new houses east of Broadway. `sure`: assumed = our guess after the block's trade; later = the trade is seen on a photograph of the 1980s. None is proven for 1974. `sign` goes over the shop, `window` is one line in the window.", "shops": shops}, ensure_ascii=False, indent=1) + "\n"
-md = ["# Shops for the new houses east of Broadway", "", "> Built by `narrative/tools/build_east.py`; don't edit by hand. For programs: `content/signs_east.json`.", "",
+out = json.dumps({"_note": "Built by narrative/tools/build_east.py; edit there. Invented shops for the new houses east of Broadway. `sure`: assumed = our guess after the block's trade; later = the trade is seen on a photograph of the 1980s. None is proven for 1974. `sign` goes over the shop, `window` is one line in the window.", "shops": [{k: v for k, v in x.items() if k != "group"} for x in shops]}, ensure_ascii=False, indent=1) + "\n"
+md = ["# Shops for the new houses east of Broadway, and W 23rd Street to Sixth", "", "> Built by `narrative/tools/build_east.py`; don't edit by hand. For programs: `content/signs_east.json`.", "",
       "Every name is invented and every shop is assumed; where it says *later*, the trade (not the name) is seen on a photograph of the 1980s. Hours and prices are our estimates.", ""]
 for who in A:
     md += [f"## {who}", "", "| Map id | Address | Trade | Sign | In the window | Open |", "|---|---|---|---|---|---|"]
-    md += [f"| {' '.join(map(str, x['mapIds'])) or 'free'} | {x['address']} | {x['trade']}{' *(later)*' if x['sure'] == 'later' else ''} | **{x['sign']}** | {x['window']} | {'-'.join(x['hours'])}, {x['days']} |" for x in shops if x["builder"] == who]
-    md += ["", f"No shop: {NONE[who]}.", ""]
+    md += [f"| {' '.join(map(str, x['mapIds'])) or 'free'} | {x['address']} | {x['trade']}{' *(later)*' if x['sure'] == 'later' else ''} | **{x['sign']}** | {x['window']} | {'-'.join(x['hours'])}, {x['days']} |" for x in shops if x["group"] == who]
+    md += [""] + [z for x in shops if x["group"] == who and "board" in x for z in (f"**{x['sign']}**, light band: {x['board']['band']}. Price board: {' · '.join(x['board']['prices'])}. Cards: {' · '.join(x['board']['cards'])}. {x['board']['look']}", "")] + [f"No shop: {NONE[who]}.", ""]
 md += ["## Something to eat", ""] + [f"- **{av} Avenue, {a}th to {b}th Street:** food at {', '.join(map(str, st))}. Farthest point from food: about {far} m, counting only these houses and Noshman." .replace("23th", "23rd").replace("43th", "43rd") for av, a, b, st, far in gaps] + [""]
 md = "\n".join(md)
 if "--check" in sys.argv: err += [f"{p.name} is out of date" for p, t in ((F, out), (P, md)) if not p.exists() or p.read_text() != t]

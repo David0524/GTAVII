@@ -1,4 +1,4 @@
-# Shops for the new houses east of Broadway
+# Shops for the new houses east of Broadway, and W 23rd Street to Sixth
 
 > Built by `narrative/tools/build_east.py`; don't edit by hand. For programs: `content/signs_east.json`.
 
@@ -98,6 +98,31 @@ No shop: 424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 4
 | 900087 | 218 Madison Avenue, E 36th St | tearoom | **THE SMALL TEAPOT** | SANDWICHES CUT IN FOUR | 08:00-17:00, mon-sat |
 
 No shop: 281 Fifth Avenue (4030): NOSHMAN, already named; 15-19 East 30th Street (3934, 900046), 43-45 East 30th Street (237), 30 East 31st Street (3943), 20 and 22 East 31st Street (900050, 900049): offices or not known; East 35th Street houses (4090, 4091, 900085, 900086, 4092) and 56-58 Park Avenue (3835, 900108): no shops.
+
+## exteriors 1, W 23rd Street from Fifth to Sixth
+
+| Map id | Address | Trade | Sign | In the window | Open |
+|---|---|---|---|---|---|
+| 3742 | 186 Fifth Avenue, W 23rd St, the corner | frankfurter and juice counter *(later)* | **FRANKLY ORANGE** | EAT IT HERE. HERE IS THE SIDEWALK | 07:00-01:00, daily |
+| 669 | 12 West 23rd Street | marbles and small toys, wholesale | **LOSE YOUR MARBLES** | BY THE SACK · BY THE GROSS | 09:00-17:30, mon-fri |
+| 1197 | 14 West 23rd Street | upholstery cloth | **THE PLUMP CUSHION** | SPRINGS TIED WHILE YOU SIT | 09:00-18:00, mon-sat |
+| 2442 | 16 West 23rd Street | copying and printing *(later)* | **SAME THING AGAIN** | COPIES 10¢ · COPIES 10¢ | 08:30-18:00, mon-fri |
+| 1923 | 20 West 23rd Street | trusses and canes | **STAND UP STRAIGHT** | CANES · BRACES · ENCOURAGEMENT | 09:00-17:30, mon-sat |
+| 3409 | 22 West 23rd Street | hamburgers *(later)* | **THE FLAT PATTY** | BURGER 45¢ · PRESSED WHILE YOU WAIT | 07:00-22:00, daily |
+| 3651 | 24 West 23rd Street | pianos, secondhand | **MOST OF THE KEYS** | UPRIGHTS FROM $90 · STOOLS EXTRA | 10:00-18:00, mon-sat |
+| 3242 | 26 West 23rd Street | dance and theater shoes | **TAP TWICE** | TAPS PUT ON · TAPS TAKEN OFF | 10:00-18:00, mon-sat |
+| 1462 | 28-30 West 23rd Street | office paper, wholesale | **REAM & REASON** | FIVE HUNDRED SHEETS. COUNT THEM | 09:00-17:00, mon-fri |
+| 2395 | 32-46 West 23rd Street, one of its shops | bargain housewares | **LIDS WITHOUT POTS** | POTS WITHOUT LIDS: IN BACK | 09:00-19:00, mon-sat |
+| 3715 | 23 West 23rd Street | stamps and coins | **LICKED ONCE STAMPS** | STAMPS · COINS · PLEASE DON'T BLOW | 10:00-17:30, mon-sat |
+| 3272 | 25 West 23rd Street | bar | **DOWN FOR NINE** | BEER 50¢ · FIGHTS ON FRIDAY | 11:00-03:00, daily |
+| 3782 | 27-33 West 23rd Street, one of its shops | luggage | **SIT ON IT LUGGAGE** | IT CLOSES. SIT HARDER | 09:30-18:30, mon-sat |
+| 3675 | 43-47 West 23rd Street | artificial flowers | **NEVER NEEDS WATER** | ROSES 15¢ · DUST THEM SUNDAYS | 09:00-17:30, mon-fri |
+| 1287 | 61-65 West 23rd Street | sewing machines | **BOBBIN'S ON BACKWARD** | REPAIRED · RENTED · FORGIVEN | 09:00-18:00, mon-sat |
+| 3330 | 69 West 23rd Street | coffee shop | **THE SECOND BREAKFAST** | EGGS ANY WAY. PICK ONE | 06:00-20:00, daily |
+
+**FRANKLY ORANGE**, light band: FRANKLY ORANGE · FRANKFURTERS · HAMBURGERS · COLD DRINKS. Price board: FRANK 35¢ · WITH KRAUT 40¢ · HAMBURGER 45¢ · ORANGE DRINK 20¢ · LARGE 30¢ · GRAPE, SAME PRICE · COFFEE 20¢. Cards: THE FRANK IS FRANK · THE ORANGE IS MOSTLY ORANGE · NO STOOLS. NO WAITING. A light box band runs round the corner, orange letters on cream; bulbs over an open counter, two drink tanks turning, a roller grill in the window. Its own colors: never orange with white and green, never a checkered band.
+
+No shop: 39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research; 35-37 (3905), 48-54 (263), 49-51 (1408), 53-57 (2951) and 71 West 23rd Street (1722): office lobbies, a plain door; 18 and 67 West 23rd Street are named above.
 
 ## Something to eat
 

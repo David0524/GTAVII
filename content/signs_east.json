@@ -1276,6 +1276,299 @@
    ],
    "days": "mon-sat",
    "food": true
+  },
+  {
+   "id": "shopsign.east_frankly_orange",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3742
+   ],
+   "address": "186 Fifth Avenue, W 23rd St, the corner",
+   "trade": "frankfurter and juice counter",
+   "sure": "later",
+   "sign": "FRANKLY ORANGE",
+   "window": "EAT IT HERE. HERE IS THE SIDEWALK",
+   "hours": [
+    "07:00",
+    "01:00"
+   ],
+   "days": "daily",
+   "board": {
+    "band": "FRANKLY ORANGE · FRANKFURTERS · HAMBURGERS · COLD DRINKS",
+    "prices": [
+     "FRANK 35¢",
+     "WITH KRAUT 40¢",
+     "HAMBURGER 45¢",
+     "ORANGE DRINK 20¢",
+     "LARGE 30¢",
+     "GRAPE, SAME PRICE",
+     "COFFEE 20¢"
+    ],
+    "cards": [
+     "THE FRANK IS FRANK",
+     "THE ORANGE IS MOSTLY ORANGE",
+     "NO STOOLS. NO WAITING"
+    ],
+    "look": "A light box band runs round the corner, orange letters on cream; bulbs over an open counter, two drink tanks turning, a roller grill in the window. Its own colors: never orange with white and green, never a checkered band."
+   },
+   "food": true
+  },
+  {
+   "id": "shopsign.east_lose_your_marbles",
+   "builder": "exteriors 1",
+   "mapIds": [
+    669
+   ],
+   "address": "12 West 23rd Street",
+   "trade": "marbles and small toys, wholesale",
+   "sure": "assumed",
+   "sign": "LOSE YOUR MARBLES",
+   "window": "BY THE SACK · BY THE GROSS",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_the_plump_cushion",
+   "builder": "exteriors 1",
+   "mapIds": [
+    1197
+   ],
+   "address": "14 West 23rd Street",
+   "trade": "upholstery cloth",
+   "sure": "assumed",
+   "sign": "THE PLUMP CUSHION",
+   "window": "SPRINGS TIED WHILE YOU SIT",
+   "hours": [
+    "09:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_same_thing_again",
+   "builder": "exteriors 1",
+   "mapIds": [
+    2442
+   ],
+   "address": "16 West 23rd Street",
+   "trade": "copying and printing",
+   "sure": "later",
+   "sign": "SAME THING AGAIN",
+   "window": "COPIES 10¢ · COPIES 10¢",
+   "hours": [
+    "08:30",
+    "18:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_stand_up_straight",
+   "builder": "exteriors 1",
+   "mapIds": [
+    1923
+   ],
+   "address": "20 West 23rd Street",
+   "trade": "trusses and canes",
+   "sure": "assumed",
+   "sign": "STAND UP STRAIGHT",
+   "window": "CANES · BRACES · ENCOURAGEMENT",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_the_flat_patty",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3409
+   ],
+   "address": "22 West 23rd Street",
+   "trade": "hamburgers",
+   "sure": "later",
+   "sign": "THE FLAT PATTY",
+   "window": "BURGER 45¢ · PRESSED WHILE YOU WAIT",
+   "hours": [
+    "07:00",
+    "22:00"
+   ],
+   "days": "daily",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_most_of_the_keys",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3651
+   ],
+   "address": "24 West 23rd Street",
+   "trade": "pianos, secondhand",
+   "sure": "assumed",
+   "sign": "MOST OF THE KEYS",
+   "window": "UPRIGHTS FROM $90 · STOOLS EXTRA",
+   "hours": [
+    "10:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_tap_twice",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3242
+   ],
+   "address": "26 West 23rd Street",
+   "trade": "dance and theater shoes",
+   "sure": "assumed",
+   "sign": "TAP TWICE",
+   "window": "TAPS PUT ON · TAPS TAKEN OFF",
+   "hours": [
+    "10:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_ream_reason",
+   "builder": "exteriors 1",
+   "mapIds": [
+    1462
+   ],
+   "address": "28-30 West 23rd Street",
+   "trade": "office paper, wholesale",
+   "sure": "assumed",
+   "sign": "REAM & REASON",
+   "window": "FIVE HUNDRED SHEETS. COUNT THEM",
+   "hours": [
+    "09:00",
+    "17:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_lids_without_pots",
+   "builder": "exteriors 1",
+   "mapIds": [
+    2395
+   ],
+   "address": "32-46 West 23rd Street, one of its shops",
+   "trade": "bargain housewares",
+   "sure": "assumed",
+   "sign": "LIDS WITHOUT POTS",
+   "window": "POTS WITHOUT LIDS: IN BACK",
+   "hours": [
+    "09:00",
+    "19:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_licked_once_stamps",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3715
+   ],
+   "address": "23 West 23rd Street",
+   "trade": "stamps and coins",
+   "sure": "assumed",
+   "sign": "LICKED ONCE STAMPS",
+   "window": "STAMPS · COINS · PLEASE DON'T BLOW",
+   "hours": [
+    "10:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_down_for_nine",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3272
+   ],
+   "address": "25 West 23rd Street",
+   "trade": "bar",
+   "sure": "assumed",
+   "sign": "DOWN FOR NINE",
+   "window": "BEER 50¢ · FIGHTS ON FRIDAY",
+   "hours": [
+    "11:00",
+    "03:00"
+   ],
+   "days": "daily"
+  },
+  {
+   "id": "shopsign.east_sit_on_it_luggage",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3782
+   ],
+   "address": "27-33 West 23rd Street, one of its shops",
+   "trade": "luggage",
+   "sure": "assumed",
+   "sign": "SIT ON IT LUGGAGE",
+   "window": "IT CLOSES. SIT HARDER",
+   "hours": [
+    "09:30",
+    "18:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_never_needs_water",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3675
+   ],
+   "address": "43-47 West 23rd Street",
+   "trade": "artificial flowers",
+   "sure": "assumed",
+   "sign": "NEVER NEEDS WATER",
+   "window": "ROSES 15¢ · DUST THEM SUNDAYS",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_bobbins_on_backward",
+   "builder": "exteriors 1",
+   "mapIds": [
+    1287
+   ],
+   "address": "61-65 West 23rd Street",
+   "trade": "sewing machines",
+   "sure": "assumed",
+   "sign": "BOBBIN'S ON BACKWARD",
+   "window": "REPAIRED · RENTED · FORGIVEN",
+   "hours": [
+    "09:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_the_second_breakfast",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3330
+   ],
+   "address": "69 West 23rd Street",
+   "trade": "coffee shop",
+   "sure": "assumed",
+   "sign": "THE SECOND BREAKFAST",
+   "window": "EGGS ANY WAY. PICK ONE",
+   "hours": [
+    "06:00",
+    "20:00"
+   ],
+   "days": "daily",
+   "food": true
   }
  ]
 }
