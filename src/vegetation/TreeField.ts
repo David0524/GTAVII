@@ -17,6 +17,7 @@ import { loadTexture } from '../render/Textures';
 import { Impostors } from './Impostors';
 import { BRYANT_HEDGES, plantBryant } from './bryant';
 import { plantSquares } from './squares';
+import { setCrowns } from './crowns';
 import { Florists, type Shop } from './Florists';
 import { streetPlan, type Pit } from './streetPlan';
 import { TreeBatch } from './TreeBatch';
@@ -48,7 +49,7 @@ export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: nu
 };
 
 const OLD_STREET = typeof location !== 'undefined' && location.search.includes('vegstreetform=0'); // A/B: street trees as shrunken park trees
-interface Inst { /** a dead street tree: bark only, at every distance it is drawn */ dead: boolean; id: number; x: number; y: number; z: number; s: number; sw: number; /** the same for its card, whose drawing may be another form's */ cs: number; csw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number; cr: number; park: boolean; cl?: Cluster }
+interface Inst { /** a dead street tree: bark only, at every distance it is drawn */ dead: boolean; id: number; x: number; y: number; z: number; s: number; sw: number; /** the same for its card, whose drawing may be another form's */ cs: number; csw: number; /** height (m) */ ht: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number; cr: number; park: boolean; cl?: Cluster }
 /** Low: 2-4 overlapping park crowns drawn far away as one widened impostor card (overdraw, oversight 2026-12-17) */
 interface Cluster { leader: Inst; x: number; z: number; sw: number; s: number }
 /** one variant at one detail level: who stands in range (seen: in the covered view), and the crown's middle and radius */
@@ -185,9 +186,10 @@ export class TreeField {
       const impVariant = bigs[Math.max(0, vs.indexOf(variant)) % Math.min(2, bigs.length)];
       // a street tree's card is a park tree's, made small: past the switch its leaves are under a pixel, and the atlas need not grow
       const cs = st ? (h * age) / big.H : s, csw = st ? (sw * sp.crownWidth * sp.H) / (big.crownWidth * big.H) : sw;
-      this.inst.push({ dead: !!dead, id: this.inst.length + 1, cr: sp.crownWidth * sp.H * sw * 0.5, park, x, y: heightAt(x, z) + CURB_HEIGHT, z, s, sw, cs, csw, yaw: hash1(z, x * 7) * Math.PI * 2, lean: hash1(x, z * 3) * 0.05, leanDir: hash1(z * 5, x) * Math.PI * 2, variant, impVariant, phase: hash1(x * 13, z * 3) * 6.283, tint: hash1(z * 11, x * 17), thick });
+      this.inst.push({ dead: !!dead, id: this.inst.length + 1, cr: sp.crownWidth * sp.H * sw * 0.5, park, x, y: heightAt(x, z) + CURB_HEIGHT, z, s, sw, cs, csw, ht: s * sp.H, yaw: hash1(z, x * 7) * Math.PI * 2, lean: hash1(x, z * 3) * 0.05, leanDir: hash1(z * 5, x) * Math.PI * 2, variant, impVariant, phase: hash1(x * 13, z * 3) * 6.283, tint: hash1(z * 11, x * 17), thick });
       count.set(`${variant}`, (count.get(`${variant}`) ?? 0) + 1);
     }
+    setCrowns(this.inst.filter((i) => !i.dead).map((i) => ({ x: i.x, y: i.y + i.ht * 0.62, z: i.z, r: Math.max(1, i.cr * 1.6), h: i.ht * 0.34 }))); // cr is half the crown's half width
     if (this.quality.name === 'low' && !(typeof location !== 'undefined' && location.search.includes('vegcluster=0'))) this.cluster();
     const lods: LodName[] = this.lod.lod0 > 0 ? ['lod0', 'lod1'] : ['lod1'];
     // every tree once, in every batch, with the same number: the passes pick from them (TreeBatch.ts)
