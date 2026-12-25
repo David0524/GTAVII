@@ -39,10 +39,10 @@ const REACH = 0.95, LEVEL = 0.7;
 const SETTLE = 0.4;
 
 export function specOf(m: LadderMark): LadderSpec | null {
-  if ((m.kind !== 'ladder' && m.kind !== 'drop_ladder' && m.kind !== 'stair') || !m.n || m.b[1] - m.a[1] < 1.2) return null;
+  if ((m.kind !== 'ladder' && m.kind !== 'drop_ladder' && m.kind !== 'stair' && m.kind !== 'fe_stair') || !m.n || m.b[1] - m.a[1] < 1.2) return null;
   const l = Math.hypot(m.n[0], m.n[1]) || 1, out: [number, number] = [m.n[0] / l, m.n[1] / l], dx = m.b[0] - m.a[0], dz = m.b[2] - m.a[2], ahead = -(dx * out[0] + dz * out[1]), aside = Math.abs(dx * out[1] - dz * out[0]);
   // a steep stair is a ladder that leans: its head is as far in as it is
-  if (m.kind === 'stair') { const lean = ahead / (m.b[1] - m.a[1]); return lean > 0.05 && lean < 0.75 && aside < 0.3 ? { foot: m.a, top: m.b[1], out, rung: m.rung, first: m.first, over: m.over ?? 0.85, land: m.land, lean } : null; }
+  if (m.kind === 'stair' || m.kind === 'fe_stair') { const lean = ahead / (m.b[1] - m.a[1]); return lean > 0.05 && lean < 0.85 && aside < 0.3 ? { foot: m.a, top: m.b[1], out, rung: m.rung, first: m.first, over: Math.max(m.over ?? 0, 0.85), land: m.land, lean, past: 0.12 } : null; }
   // straight on over the top is what the climb does by itself; a place to the side of the ladder, or on the climber's own side of it, is stepped to
   const exit = aside > 0.3 || ahead < -0.3 ? ([m.b[0], m.b[2]] as [number, number]) : undefined;
   return { foot: m.a, top: m.b[1], out, rung: m.rung, first: m.first, over: m.over, land: m.land, ground: m.ground, exit };
