@@ -407,12 +407,13 @@ export class Vendors {
     if (v.state === 'arriving' || v.state === 'leaving') { const f = 1.2; v.cx = p.x - Math.sin(p.yaw) * f; v.cz = p.z - Math.cos(p.yaw) * f; v.cyaw = p.yaw; }
   }
 
-  /** A film needs this ground: whoever waits in line on it is gone (the vendor and his cart stay). */
+  /** A film needs this ground: whoever waits in line on it is gone, and a vendor whose own pitch it is has moved on, cart and all (a newsstand stays: it is a building). */
   clearLine(on: (x: number, z: number) => boolean) {
-    for (const v of this.list.values()) {
+    for (const v of [...this.list.values()]) {
       for (const q of v.queue) if (q.alive && on(q.x, q.z)) { q.vendor = undefined; despawnPed(this.S, q); }
       if (v.serving && !v.serving.alive) { v.serving = null; if (v.state === 'serving') v.state = 'open'; }
       const n = v.queue.length; v.queue = v.queue.filter((q) => q.alive); if (v.queue.length !== n) this.placeQueue(v);
+      if (v.kind !== 'newsstand' && !this.pinned(v.spot) && (on(v.x, v.z) || on(v.cx, v.cz))) { this.closed.set(v.spot, this.S.t + 600); this.remove(v, 'movedOn'); }
     }
   }
 
