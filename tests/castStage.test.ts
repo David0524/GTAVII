@@ -255,3 +255,8 @@ test('a place made for just this scene comes before the chair with his name on i
     s.stage([{ who: 'char.marcus_teague', spot, pose: 'stand' }], { x: 0, z: 0 }, 'interior.arden_lobby'); for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } const q = s.where('char.marcus_teague')!; return [Math.round(q.x), Math.round(q.z)]; };
   assert.deepEqual(await at('at the gray service door'), [2, 3]); assert.notDeepEqual(await at('by the trunks'), [2, 3]);
 });
+
+test('whoever sits in a booth is known to, for the sight check', async () => {
+  const r = rig([{ role: 'token_clerk', x: 52, y: 1, z: 3, yaw: 1, booth: true }]); Object.assign(r.player, { x: 52, y: 1, z: 1 }); r.w.built = r.w.inside = true; r.s.stage([{ who: 'npc.token_clerk', slot: 'token_clerk', pose: 'sit' }, { who: 'char.a' }], { x: 50, z: 0 }, 'interior.r'); await r.tick();
+  const at = (w: string) => r.s.where(w)!; assert.equal(r.s.inBooth(at('npc.token_clerk')), true); assert.equal(r.s.inBooth(at('char.a')), false);
+});
