@@ -3,6 +3,7 @@
  * an ordinary spec for the shared grammar with its own foot and roof; a wall another block hides is left out. Outlines and heights: the hotel
  * from docs/exteriors/herald_massing.json (USGS laser survey), One Penn from the game's own parts.
  */
+import { pennLobby } from './pennLobby';
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { hotelPortico, porticoShadow, staffDoor } from './portico';
@@ -47,7 +48,7 @@ function curtainWall(faces: { a: P2; b: P2 }[], from: number, to: number, piers 
         for (let j = 0; j < bays; j += step) { const s0 = j * m, s1 = Math.min(L, (j + step) * m), c = (s0 + s1) / 2; k.rgb = t.glassRGB(floorLit ? rnd() < 0.8 : rnd() < 0.1, piers && rnd() < 0.9 ? [0.11, 0.115, 0.118][(i + j) % 3] : rnd(), (s1 - s0) / 2, rnd() < (piers ? 0.1 : 0.35) ? 0.5 + rnd() * 1.6 : 99); k.uvMap = (s, y) => [s - c, y - g0]; k.wall('glass', s0, s1, g0, y0 + h, D); k.rgb = null; k.uvMap = null; }
       }
       const every = lod === 2 ? 2 : 1; for (let j = 0; j <= bays; j += every) { const s = Math.min(L - half, Math.max(half, j * m)); k.grime = 0.95; if (piers) k.col = PIER; if (lod === 2) k.wall(BRONZE, s - (piers ? 0.5 : 0.11), s + (piers ? 0.5 : 0.11), foot, to - from, 0.02); else k.box(BRONZE, s - half, s + half, foot, to - from, D, out, ['back', 'top', 'bottom'], 1, 0.9); }
-      if (piers && from > 1) { k.col = [0.05, 0.043, 0.034]; k.box('roofkit', 0, L, -1.32, 0.3, 0.02, 0.24, ['back'], 1, 0.7); k.col = null; } // a plain bronze band over the lobby's glass
+      if (piers && from > 1 && !(f.a[0] === f.b[0] && f.b[1] < f.a[1]) /* Seventh Avenue has its own hall there */) { k.col = [0.05, 0.043, 0.034]; k.box('roofkit', 0, L, -1.32, 0.3, 0.02, 0.24, ['back'], 1, 0.7); k.col = null; } // a plain bronze band over the lobby's glass
       if (piers && lod < 2) { k.col = [0.045, 0.04, 0.034]; for (let j = 0; j < bays; j++) k.box(BRONZE, (j + 0.5) * m - 0.05, (j + 0.5) * m + 0.05, 0, to - from - 0.9, D, 0.1, ['back', 'top', 'bottom'], 1, 0.9); k.col = null; }
       k.grime = 0.85; if (piers) k.col = PIER; k.box(BRONZE, 0, L, to - from - 0.9, to - from + 0.9, -0.3, out + 0.04, ['left', 'right']); k.col = null;
     }
@@ -78,9 +79,9 @@ export function massSpecs(name: string, address: string, gameId: number, ms: Mas
     const faces: FaceSpec[] = F.flatMap(([a, b], i) => (shown[i] ? [{ a, b, kind: 'street' as const, bay: glass ? 1.65 : m.id === 'penn_base' ? 3.9 : 3.6, ...(glass ? { quiet: [0, 999] as P2 } : {}), ...(m.style === 'piers' ? { trade: 13 } : {}) /* Two Penn has lobbies at its foot, no shops */, ...(m.id === 'penn_base' && i === 2 ? { quiet: [STAFF - 1.9, STAFF + 1.9] as P2 } : {}), ...(m.id === 'penn_base' && i === 3 ? { quiet: [PORTICO - 10.5, PORTICO + 10.5] as P2 } : {}), margin: glass ? 0.25 : 0.8, shopBay: glass ? 6.6 : 3.9, hipA: !glass, hipB: !glass, doors: (doors[m.id] ?? []).filter((d) => d.face === i).map(({ s, w, kindId }) => ({ s, w, kindId })) }] : []));
     if (glass) { // the sidewalk storey from the grammar, the glass above it from its own builder
       const G = m.from < 1 ? 5.2 : 0, roof = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]] as P2[], wall = curtainWall(faces, m.from + G, m.to, m.style === 'piers'), common = { name, address, gameId: m.gameId ?? gameId, bbox: [x0, x1, z0, z1] as BuildingSpec['bbox'], collapse: 'faces' as const, seat, tint: PENN_TINT, blades: [], reveal: 0.1, heads: 'lintel' as const };
-      const top: BuildingSpec = { ...common, id: m.id, floors: [{ kind: 'single', h: m.from + G < 1 ? m.to - 1 : 0.12 }], cornice: { h: 0, proj: 0 }, roofH: m.to, faces, build: (k, oy, lod, t) => { wall(k, oy, lod, t); k.grime = 0.7; k.worldPoly('roof', roof.map(([x, z]) => [x, oy + m.to, z] as V3), [0, 1, 0]); if (m.id === 'twopenn') planters(k, oy, lod, t, x1, z0, z1); },
+      const top: BuildingSpec = { ...common, id: m.id, floors: [{ kind: 'single', h: m.from + G < 1 ? m.to - 1 : 0.12 }], cornice: { h: 0, proj: 0 }, roofH: m.to, faces, build: (k, oy, lod, t) => { wall(k, oy, lod, t); k.grime = 0.7; k.worldPoly('roof', roof.map(([x, z]) => [x, oy + m.to, z] as V3), [0, 1, 0]); if (m.id === 'twopenn') { planters(k, oy, lod, t, x1, z0, z1); pennLobby(k, oy, lod, t, [x1, z1], [x1, z0], G); } },
         proxy: (k, oy, t) => { for (const f of faces) { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.wall('shadow', 0.2, L - 0.2, m.from + G, m.to + 0.9, -0.2); } k.worldPoly('shadow', roof.map(([x, z]) => [x, oy + m.to - 0.05, z] as V3), [0, 1, 0]); } };
-      return G ? [top, { ...common, id: `${m.id}_street`, floors: [{ kind: 'shop', h: G - 0.35, mat: m.style === 'piers' ? BRONZE : STONE, courseAbove: 0.3, trim: m.style === 'piers' ? BRONZE : STONE }], cornice: { h: 0.35, proj: 0.12, frieze: m.style === 'piers' ? BRONZE : STONE, corbel: m.style === 'piers' ? BRONZE : STONE, cap: m.style === 'piers' ? BRONZE : STONE }, roofH: G, faces }] : [top];
+      return G ? [top, { ...common, id: `${m.id}_street`, floors: [{ kind: 'shop', h: G - 0.35, mat: m.style === 'piers' ? BRONZE : STONE, courseAbove: 0.3, trim: m.style === 'piers' ? BRONZE : STONE }], cornice: { h: 0.35, proj: 0.12, frieze: m.style === 'piers' ? BRONZE : STONE, corbel: m.style === 'piers' ? BRONZE : STONE, cap: m.style === 'piers' ? BRONZE : STONE }, roofH: G, faces: m.id === 'twopenn' ? faces.filter((f) => f.a[0] !== x1 || f.b[0] !== x1) : faces }] : [top];
     }
     // walls that look into the light courts are only glimpsed from the street, at a slant: the far version will do
     const outer = (a: P2, b: P2) => a[0] === b[0] ? a[0] === X0 || a[0] >= X1 : a[1] >= Z1 - 0.6 || a[1] === Z0;
