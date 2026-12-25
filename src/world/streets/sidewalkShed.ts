@@ -75,9 +75,10 @@ export function sidewalkShed(k: Kit, q: Shed, ground: (x: number, z: number) => 
   });
   k.resetState();
 }
-const brown: V3 = [0.12, 0.095, 0.07], green: V3 = [0.06, 0.095, 0.075], blue: V3 = [0.075, 0.105, 0.14], pale: V3 = [0.34, 0.33, 0.29];
+const brown: V3 = [0.12, 0.095, 0.07], green: V3 = [0.042, 0.066, 0.052], blue: V3 = [0.05, 0.068, 0.09], pale: V3 = [0.34, 0.33, 0.29];
 /** 340 Eighth Avenue on its three streets (SEEN: Eighth and W 28th; W 27th GUESSED the same). The other two are GUESSED after it */
 export const SHEDS: Shed[] = [
   { id: 'fit_eighth', seed: 5, line: [[-800, -421.1], [-860.1, -421.1], [-860.1, -365.5], [-756.5, -365.5]], depth: [2.3, 5, 3.2], main: 1, gate: 36, rough: [0], paint: brown, parapet: pale },
+  { id: 'fit_seventh_s', seed: 23, line: [[-659.5, -282.4], [-618.6, -282.4], [-618.6, -344.8]], depth: [1.9, 3.8], main: 1, gate: 40, rough: [0], paint: green, parapet: pale },
+  { id: 'fit_seventh_n', seed: 31, line: [[-618.6, -359], [-618.6, -421.4], [-698, -421.4]], depth: [3.8, 2], main: 0, gate: 26, rough: [1], paint: blue, parapet: [0.3, 0.33, 0.36] },
 ];
-export { green as SHED_GREEN, blue as SHED_BLUE };
