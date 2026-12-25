@@ -83,6 +83,15 @@ none hangs in the air (tools/integration/frontsOffWalls.ts). Baked light for Mad
 headlight beam without hard edges. From 15X: tools/perf/unmarked.ts (instance data written without saying so).
 Tests: 2115 unit, 405 gameplay, 0 failures. Pictures: shots/integration/houses (20 of the redrawn houses on Low, four streets on High). Not seen on High: the redrawn houses one by one.
 
+## The streets step (12-25)
+
+Streets 5250a3510 with weather (Broadway W 27th to 32nd and W 35th to 42nd, Times Square's east side, the crosswalk over W 24th, Greeley Square's sidewalk, lanes, a wet street, clear air, the
+newsstand's own light); baked light 15b9e197f; look critic: foot shade, car cabins and paint under cloud, Low's shop glass, the darkest values lifted, Medium's near sun shadows to 40 m; engine
+c98adf4cc: WebGPU Ultra no longer black. One plane in Greeley Square moved back into its bed.
+Low stays in the film look: HDR with the baked light took 2.5% (W 23rd) and 2.2% (Broadway at W 29th) longer a frame, six rounds each on the software renderer. ?look=hdr tries it.
+Tests: 2122 of 2123 unit (camera timing, passes alone), 405 gameplay. New Game with all near fronts at control on WebGPU High (alone on the machine), WebGL2 High and Low. WebGPU Ultra at three
+places: 0 errors, no wrong shader. tools/perf/unmarked.ts on Low: nothing unsaid. New Game now starts on wet asphalt. Pictures: shots/integration/streets.
+
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
 | step | commit | frame against 9.4 | main thread against 9.4 | against the step before |
@@ -99,7 +108,10 @@ loading's patch is in.
 | fault | where | owner | state |
 |---|---|---|---|
 | on Low the dark plate that closes a shop bay stops 10 to 20 cm above a sloping sidewalk | Broadway near W 29th, camera [-167, 1.7, -470] to [-182, 5, -512]; shots/integration/light/low_window_gap.jpg | exteriors 3 | told 12-25 |
-| WebGPU Ultra: black near modelled shop fronts; in New Game the corner house plain, towers in floating pieces (oversight, 044040817) | shops, bway29, flatiron, New Game | engine | c98adf4cc goes in with the streets step |
+| WebGPU Ultra: 78 stale links at three spots; New Game not seen since the fix | New Game | engine, oversight | c98adf4cc in; oversight tests |
+| on Low the corner house's shops are closed tan and gray panels at the first view, where High has lit windows | New Game, Broadway at W 23rd; shots/integration/streets/low_shops_shut.jpg (left Low, right High) | exteriors 1 | told 12-25 |
+| on Low shirts end in ragged points over the waistband near the camera | Greeley Square, camera streets' greeley; shots/integration/streets/low_ragged_shirts.jpg | characters | told 12-25; to be looked at again in the crowd step |
+| at the moment of control the near houses can still be plain for a few pictures | New Game on a very slow machine, WebGPU High | engine | told 12-25 |
 | seated guests in the diner look too small | the diner | crowd | in the making 12-25; no pictures with seated people until then |
 | leaves turn milky white in rain, High and Low | Madison Square; shots/integration/light/rain_leaves.jpg | vegetation | told 12-25 |
 
@@ -108,10 +120,10 @@ loading's patch is in.
 1. (in, passed but for timing) Light step. 2. (in, passed but for timing) Savings, camera, HDR default, shadows.
 3. (in) Fifth, the Empire State, the park's plants, loading's savings, and the fix for fronts that never came in on Low.
 4. (in) Engine 9.4.6's houses.
-5. Streets 5250a3510 with weather's ground, baked light 15b9e197f, look critic's two patches of 1552240e3 and medium-shadows, engine c98adf4cc, Low in the HDR look if it costs no time.
+5. (in) Streets with weather, baked light, look critic's patches, engine's Ultra fix.
 6. The crowd with movement, faces and hair (2a2485d84, hair 3d7e3d982): seated guests at the right height. Before KIT 1.4 (oversight).
-7. KIT 1.4 (09d4c6fc6, 64cd87d93) with Tenderloin 3572c938e and plants dd2ce2bc, engine 9475ebe76.
-8. Herald d2c5d1082 with interiors' joint rooms (7cbda1a24 or newer, fitted to 9.4.6) and food 4f6362fdf. 9. 42nd a516e7f14. 10. Garment 66d7c986a with engine 9.4.7. 11. Chelsea 0ab1107d5.
+7. KIT 1.4 (09d4c6fc6, 64cd87d93) with Tenderloin 2fcbb84be and plants b01aa98e, engine 9475ebe76.
+8. Herald d2c5d1082 with interiors' joint rooms (bdc49d277 or newer, fitted to 9.4.6) and food 4f6362fdf. 9. 42nd a516e7f14. 10. Garment 66d7c986a with engine 9.4.7. 11. Chelsea 0ab1107d5.
 12. Sim, gameplay's set, UI, the rest of weather. Then the four cutscenes.
 
 ## Waiting, not tied to an area
