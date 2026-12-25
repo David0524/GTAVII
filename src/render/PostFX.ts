@@ -261,7 +261,7 @@ export class PostFX {
   }
 
   // ---- film controls (UI PostHost.set every cutscene frame; reset at the end) -------------------------------------
-  private base = { bloom: postUniforms.bloomStrength.value, vignette: postUniforms.vignette.value, halation: postUniforms.halation.value, grain: postUniforms.grain.value };
+  private base = { grade: 1, bloom: postUniforms.bloomStrength.value, vignette: postUniforms.vignette.value, halation: postUniforms.halation.value, grain: postUniforms.grain.value };
   private film = { ev: 0, evShown: 0, bloom: 1, vignette: 1, halation: 1, grain: 1, grade: 'auto' as FilmGrade };
   private lastT = 0;
   /** contrast (a power on the display value) and saturation after the tone curve: AgX alone reads flat */
@@ -291,7 +291,8 @@ export class PostFX {
     const P = postUniforms, f = this.film, b = this.base;
     P.bloomStrength.value = b.bloom * f.bloom; P.vignette.value = Math.min(0.6, b.vignette * f.vignette);
     P.halation.value = b.halation * f.halation; P.grain.value = b.grain * f.grain;
-    const g = f.grade === 'auto' ? GRADES.day : GRADES[f.grade] ?? GRADES.day;
+    // the cutscenes' tints are film color: only with the film look. In the HDR look warm comes from the lamps in the scene and blue from the sky (oversight, 2026-12-25)
+    const g = f.grade === 'auto' || !(this.base.grade > 0) ? GRADES.day : GRADES[f.grade] ?? GRADES.day;
     (P.filmTint.value as THREE.Color).setRGB(...g.tint); P.filmContrast.value = g.contrast;
   }
 

@@ -277,7 +277,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const bk: N = fract(seed.mul(3.1));
       const blindC: N = mix(mix(mix(vec3(0.72, 0.66, 0.52), vec3(0.25, 0.34, 0.22), step(0.4, bk)), mix(vec3(0.8, 0.79, 0.74), vec3(0.42, 0.3, 0.19), step(0.85, bk)), step(0.65, bk)), mix(pick(FABRIC, L.color), vec3(0.3, 0.24, 0.16), is(L.cover, 8)), L.on);
       const blindE: N = blindC.mul(lit.mul(ctx.lightsOn).mul(temp).mul(0.1).add(vec3(0.035, 0.035, 0.035).mul(float(1).sub(ctx.lightsOn.mul(0.85)))));
-      pane = mix(pane, blindE, inBlind);
+      pane = mix(pane, blindE, inBlind); m.colorNode = mix(m.colorNode, blindC.mul(0.7), inBlind.mul(L.on)); // (lit by the street like the frame: by day a shade was as dark as the glass)
     }
     if (!isShopS) { const L = readLife(), hN: N = mix(floor(vc.b).div(20), L.H, L.on), sm: N = max(sashMask(uv().x, uv().y, L.halfW, hN, L.raise.mul(hN).mul(L.on), railOf(L)), bars(L, uv().x, uv().y, hN)), sc: N = mix(sashColour(seed), pick(SASHES, L.paint), L.on); m.colorNode = mix(m.colorNode, sc, sm); pane = pane.mul(float(1).sub(sm)); }
     m.emissiveNode = mix(pane, sky, F);
