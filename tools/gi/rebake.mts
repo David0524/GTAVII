@@ -36,14 +36,16 @@ export function differences(was: Map<number, House>, now: Map<number, House>): {
   for (const [id, a] of was) if (!now.has(id)) out.push({ id, box: a.box, dh: -a.h }); return out;
 }
 /** where the map's buildings stand and how high they are, now or in a commit; now with their detailed fronts, unless `bare` */
-function buildings(rev = '', bare = false): Map<number, House> {
+async function buildings(rev = '', bare = false): Promise<Map<number, House>> {
   const get = (f: string): Buffer | null => { if (!rev) return fs.readFileSync(path.join(DATA, f)); try { return execFileSync('git', ['show', `${rev}:public/data/${f}`], { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; } };
+  // corrections can sit in the reader itself (chunkFormat.ts: houses left out or reshaped), so an old map is read by its own reader
+  let read = readChunk; if (rev) { const f = path.join(ROOT, 'src/shared', `.since_${process.pid}.ts`); try { fs.writeFileSync(f, execFileSync('git', ['show', `${rev}:src/shared/chunkFormat.ts`], { cwd: ROOT })); read = ((await import(f)) as { readChunk: typeof readChunk }).readChunk; } finally { fs.rmSync(f, { force: true }); } }
   const m = new Map<number, House>(), text = get('world.json'); if (!text) throw new Error(`no map in '${rev}'`);
   const world = JSON.parse(text.toString('utf8')) as { chunkSize: number; chunks: { key: string; i: number; j: number }[] }, S = world.chunkSize;
   const put = (id: number, box: Box, h: number, key = '') => { const o = m.get(id); m.set(id, { box: join(o?.box, box), h: Math.max(o?.h ?? 0, h), key: (o?.key ?? '') + key }); };
   for (const c of world.chunks) {
     const b = get(`chunks/${c.key}.bin`); if (!b) continue; const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S;
-    for (const q of readChunk(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer).buildings) { const r = q.rings[0]; if (!r?.length) continue; const xs = r.filter((_, i) => !(i & 1)), zs = r.filter((_, i) => i & 1); put(q.id, [Math.min(...xs) + ox, Math.max(...xs) + ox, Math.min(...zs) + oz, Math.max(...zs) + oz], q.height, `${c.key}:${r.map((v) => Math.round(v * 20)).join()};`); }
+    for (const q of read(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer).buildings) { const r = q.rings[0]; if (!r?.length) continue; const xs = r.filter((_, i) => !(i & 1)), zs = r.filter((_, i) => i & 1); put(q.id, [Math.min(...xs) + ox, Math.max(...xs) + ox, Math.min(...zs) + oz, Math.max(...zs) + oz], q.height, `${c.key}:${r.map((v) => Math.round(v * 20)).join()};`); }
   }
   if (!rev && !bare) for (const s of Object.values(HERO_BUILDINGS)) if (s.gameId) put(s.gameId, s.bbox as Box, 0);
   return m;
@@ -54,8 +56,8 @@ if (process.argv[1]?.endsWith('rebake.mts')) {
   if (arg('blocks')) { work = new Map(arg('blocks').split(',').map((b) => { if (!blocks[b]) throw new Error(`no block '${b}' in tools/gi/blocks.json`); return [b, { ids: [], box: null }]; })); }
   else {
     const raw = arg('ids'), text = raw.startsWith('@') ? fs.readFileSync(raw.slice(1), 'utf8') : raw, since = arg('since'), list = text.split(/[^\d:.]+/).filter(Boolean).map((t) => t.split(':').map(Number)); if (!list.length && !since) throw new Error('needs --ids, --since or --blocks (see the top of this file)');
-    const all = buildings(), gone = list.filter(([id]) => !all.has(id)).map(([id]) => id), changes = list.filter(([id]) => all.has(id)).map(([id, was]) => { const b = all.get(id)!; return { id, box: b.box, dh: was === undefined ? 0 : b.h - was }; });
-    if (since) { const d = differences(buildings(since), buildings('', true)); console.log(`${d.length} houses differ from ${since}`); changes.push(...d); }
+    const all = await buildings(), gone = list.filter(([id]) => !all.has(id)).map(([id]) => id), changes = list.filter(([id]) => all.has(id)).map(([id, was]) => { const b = all.get(id)!; return { id, box: b.box, dh: was === undefined ? 0 : b.h - was }; });
+    if (since) { const d = differences(await buildings(since), await buildings('', true)); console.log(`${d.length} houses differ from ${since}`); changes.push(...d); }
     if (gone.length) console.log(`NOT ON THE MAP: ${gone.join(', ')} (taken down? then name a neighbour, or the block with --blocks)`);
     const hit = affected(blocks, changes), out = changes.filter((c) => ![...hit.values()].some((h) => h.ids.includes(c.id))); if (out.length) console.log(`in no baked block's reach: ${out.map((c) => c.id).join(', ')}`);
     work = hit;
