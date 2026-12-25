@@ -2906,3 +2906,57 @@ It now keeps a chain when cars can drive from the edge into the network (`enter(
 
 **vs GTA V / VI / RDR2:** nothing new to compare: these streets now simply carry traffic like the others. From memory, GTA V's bystanders
 film or call for help beside a body; ours gather and one kneels, which fits 1974.
+
+## W 37th St at ten in the morning, and rooms that notice a fight (24 Dec 2026)
+
+**Garment District at work** (exteriors' 223 freight entrances and their proposed numbers; a proposal for the look, not a source).
+Between Seventh and Eighth at 10:00, High, seed 7, four minutes; `sim.setLoadingBays(bays)` with exteriors' file switches it on:
+
+| | Before | Now | Exteriors' proposal |
+|---|---|---|---|
+| Racks and hand trucks moving | 3.3 | 4.6 | 8 |
+| Men at the halls and tailgates | 0 | about 10 | 8 |
+| Trucks double-parked, being unloaded | 0 | 2 | 2 |
+| Cars through to Eighth Ave in 3 min 40 s, six seeds | 9 to 20 (four seeds) | 9 to 18 | |
+
+- **Trucks** stand on the right-hand curb only, tailgate just short of the door, five to thirteen minutes. One man hands down, one wheels
+  a hand truck to the door and back. At lunch the racks thin out and more men stand about; after 18:00 and on Sundays nothing.
+- `sim.tailgates()` gives exteriors `{vehicle, bay, x, z, yaw, load}` for bales and cartons. New kind in `sim.racks()`: `cloth_cart`.
+- **Vans, trucks and buses squeeze past** a double-parked truck at walking pace if they fit. They never did, so the first one to come
+  along shut the street. People who cross in mid-block walk round a standing truck instead of stopping against its side.
+- Low has one truck a block and two in all.
+
+**Rooms and the street notice other people's trouble** (playtest, Corwin lobby). Until now only the player's gun and a blow against one of
+ours counted. Now any fight does: everyone near looks up, the timid by the door leave, more with every blow, the steadiest one standing goes
+up to the two and talks, and whoever runs the place calls for help at the second blow. A gun in anyone's hand works like the player's.
+Tested in every hero's rooms: nobody within 10 m goes on as before.
+
+**vs GTA V / VI / RDR2:** from memory, not measured. In GTA V a fight indoors empties the room or is ignored; RDR2's saloons are better:
+people stand up, back away, some join in. Ours has the stand-back and the one who steps in; nobody joins in yet, and seated people only flinch.
+
+### In the same push: the column at 23rd St, and the film of the shot
+
+- **A crowd crossing no longer moves as one block.** They step off over four seconds instead of 2.5 (half within 1.3), their own speeds
+  differ more, and from ten people on they spill up to 0.9 m over the painted lines, as crowds do; cars stop 2 m short of the paint.
+  Six busiest crossings at Fifth and 23rd, 18:20 and 19:20, seed 7: the width they use grew by 10 to 25% on most, the fullest moment fell
+  from 27 to 26 people at 18:20 and from 32 to 29 at 19:20. Those are single runs, so take the small differences as a direction only.
+- **Film:** `docs/films/sim_shot_full_sidewalk.mp4`, 20 s, W 23rd St by day, movement's clips: one shot at 1.3 s. All start, some duck by the
+  wall, some freeze and look, then they run; the block is empty after about twelve seconds while the traffic goes on. Filmed at 7.5
+  pictures a second, so it looks jerkier than the game. To better: nobody runs into a shop, and most run the same way, toward the camera.
+
+### Small moments on ordinary corners, the subway stairs, and a police car that jumped sideways
+
+- **Narrative's small wonders have a stage** (`src/sim/scenes.ts`): one table says where, when, in what weather, how many days between, and who
+  does what, step by step. Seven of the first eleven are in it: the pay phone that rings, the steam in the morning, the bronze smiths,
+  the sunset down the street, the tower's quarters, the knife grinder, the falling silk. The other four are for other streams or wait for them
+  (the hydrant needs its water and a clip; three have no people of ours). Only the phone, the sunset and the tower run without a
+  prop of somebody else's; the others wait for `sim.sceneReady(id)`. One at a time, twenty minutes of play between two, none in a mission,
+  a chase or a scare; a shot ends the one under way. Nobody marks them, and nobody waits for the player.
+- **How to use it:** `sim.setScenes({ wonders, places, more })`, `sim.sceneState({ date, quiet })`, `sim.sceneReady(id)`, event `scene`
+  {id, phase: start | cue | end, cue, ped, line, x, z}. Checked on eight seeds: whoever answers the phone goes round it, not through it, and
+  stands at its front.
+- **People come up the subway stairs at rush hour.** With the street full, everybody was turned away at the top: none or one in four
+  minutes at 17:30. Now 24 to 26, each in place of a walker nobody sees, so the crowd and its cost stay the same.
+- **A police car setting off the wrong way beside a queue** jumped 1.6 m sideways into the car next to it. It swings out from where it is.
+- **Vs GTA V / VI / RDR2:** RDR2's strength is that strangers do something particular whether or not you look; this is the place for that.
+  Behind them still: seven moments against their hundreds, and nobody has seen ours drawn yet, only tested.

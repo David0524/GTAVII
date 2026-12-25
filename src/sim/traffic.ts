@@ -647,6 +647,7 @@ export interface Obs { gap: number; vl: number; why: string; hard: number }
 /** Walks the path ahead and returns the most constraining obstacle(s); also returns hard stop limit (s on current link). */
 /** lookAhead's nearest obstacle so far: the closest gap (ties: the slower one) */
 function consider(out: Obs, gap: number, vl: number, why: string) { if (gap < out.gap || (gap === out.gap && vl < out.vl)) { out.gap = gap; out.vl = vl; out.why = why; } }
+const squeezes = (v: Vehicle, w: Vehicle, lat: number) => w.lat - w.wid / 2 - (lat + v.wid / 2) > 0.15;
 const laCells: number[] = [];
 export function lookAhead(S: SimCore, v: Vehicle, out: Obs) {
   const net = S.net;
@@ -655,16 +656,17 @@ export function lookAhead(S: SimCore, v: Vehicle, out: Obs) {
   // same link leader
   const list = S.occ[v.link];
   let passSlow = Infinity, passing = 0;
-  if (v.wid <= 2.1) for (let k = 0; k < list.length; k++) { const w = list[k]; if (w.passable && w !== v && w.s - v.s > -(w.len + v.len) / 2 - 1.5 && w.s - v.s < 30) passing = -Math.max(0, L.width / 2 - v.wid / 2 - 0.5); }
+  // (a car goes by with room to spare; a van, a truck or a bus keeps close to the far edge and creeps past with a hand's breadth or two, if it fits)
+  const wide = v.wid > 2.1, passLat = -Math.max(0, L.width / 2 - v.wid / 2 - (wide ? 0.1 : 0.5));
+  for (let k = 0; k < list.length; k++) { const w = list[k]; if (w.passable && w !== v && w.s - v.s > -(w.len + v.len) / 2 - 1.5 && w.s - v.s < 30 && (!wide || squeezes(v, w, passLat))) passing = passLat; }
   const gutter = !!v.cop?.siren && L.kind === LinkKind.Lane && Math.abs(v.lat) > L.width / 2;
   let firstAhead = Infinity;
   for (let k = 0; k < list.length; k++) { const w = list[k]; if (!(w !== v && w.s > v.s)) continue;
     // (by bumper gap, not centre: a 12 m bus's tail can be nearer than a car's whose centre is nearer)
     if (w.s - firstAhead > 8) break;
     if (gutter && Math.abs(w.lat - v.lat) > (w.wid + v.wid) / 2 + 0.3) continue; // in the gutter: lane traffic isn't in the way
-    if (w.passable && v.wid <= 2.1) {
-      const tgt = -Math.max(0, L.width / 2 - v.wid / 2 - 0.5);
-      if (w.s - v.s < 30) { passing = tgt; if (v.lat <= tgt + 0.1) { if (w.s - v.s < 16) passSlow = 3; continue; } }
+    if (w.passable && (!wide || squeezes(v, w, passLat))) {
+      if (w.s - v.s < 30) { passing = passLat; if (v.lat <= passLat + (wide ? 0.05 : 0.1)) { if (w.s - v.s < 16) passSlow = wide ? 1.6 : 3; continue; } }
     }
     consider(out, w.s - v.s - (w.len + v.len) / 2, w.v, w.state === 'drive' ? 'queue' : w.state);
     out.hard = Math.min(out.hard, w.s - (w.len + v.len) / 2 - 0.3);
