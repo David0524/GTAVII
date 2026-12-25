@@ -126,6 +126,8 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
   /** Into a room by its street door, and to its floor. */
   const goIn = async (ref, opts = {}) => {
     if (await inRoom(ref)) return { ok: true, path: 0, s: 0, note: 'already in it; ' };
+    // (a film has just ended in that very room, and the game has not looked where he is yet: M20)
+    for (let i = 0; i < 6; i++) { const w = await where(); if (!w.in || (w.in.unit !== ref && w.in.id !== ref && w.in.cell !== ref)) break; await sleep(1000); if (await inRoom(ref)) return { ok: true, path: 0, s: 0, note: 'already in it; ' }; }
     const o = await where(), parent = await ev((r) => { const T = window.__T74, m = T.missions.roomOf?.(r); return m?.id ?? r; }, ref); let note = '', path = 0, s = 0;
     const pt0 = await roomPoint(ref), same = o.in && pt0 && Math.hypot(pt0.x - o.x, pt0.z - o.z) < 70 && (await ev(([id, r]) => { const L = window.__T74.interiors.live.get(id); return !!L?.built.cells.some((c) => c.unit === r || c.name === r) || id === r; }, [o.in.id, ref]));
     if (!same) {
