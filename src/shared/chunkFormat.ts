@@ -110,6 +110,7 @@ export const RESHAPED: ReadonlyMap<number, { id: number; year?: number; floors?:
     { id: 486, year: 1922, floors: 19, height: 77.5, ring: [187, -1625.9, 187.4, -1584.2, 187.5, -1574.4, 188.3, -1574.4, 188.4, -1565.3, 186.6, -1565.3, 150.6, -1565, 145.2, -1564.9, 145.2, -1571.6, 144.8, -1605.5, 162.2, -1605.6, 162.3, -1599.5, 174.8, -1599.6, 174.7, -1605.7, 174.5, -1625.7] },
     { id: 900008, year: 1912, floors: 6, height: 27.1, ring: [199.9, -1626, 196.9, -1610.9, 197.1, -1586.5, 192.8, -1586.5, 189.2, -1565.3, 188.4, -1565.3, 188.3, -1574.4, 187.5, -1574.4, 187.4, -1584.2, 187, -1625.9, 193.5, -1625.9] }]],
   [165, [{ id: 165, height: 61 }]],
+  [3966, [{ id: 3966, year: 1946, floors: 1, height: 3.1, ring: [-594.6, -1614.9, -589.4, -1614.9, -589.4, -1621.3, -594.6, -1621.3] }]], // the recruiting station of 1946, 360 square feet; the map has the larger one of 1999
   // Loew's State building of 1921, W 45th to W 46th (timessq.json; heights by eye from photographs of 1973 and 1974)
   [2831, [{ id: 920201, year: 1921, floors: 7, height: 32, ring: [-594.7, -1803, -557, -1803, -557, -1863.6, -594.7, -1863.6] }, { id: 920202, year: 1921, floors: 16, height: 64, ring: [-594, -1804, -574, -1804, -574, -1863, -594, -1863] }]], [2832, []],
   // Broadway to the Piccadilly, W 45th to W 46th (1017.json): theaters and a hotel until 1982

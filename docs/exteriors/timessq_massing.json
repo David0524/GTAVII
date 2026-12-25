@@ -551,6 +551,32 @@
    ],
    "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
    "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
+  },
+  {
+   "building": 920220,
+   "new": true,
+   "name": "Half-price ticket booth, Duffy Square",
+   "top": 5.4,
+   "ring": [
+    [
+     -635.4,
+     -1922.1
+    ],
+    [
+     -624.4,
+     -1922.1
+    ],
+    [
+     -624.4,
+     -1928.4
+    ],
+    [
+     -635.4,
+     -1928.4
+    ]
+   ],
+   "source": "docs/research/buildings/1018.json (west branch)",
+   "certainty": "sourced (A), size by eye"
   }
  ]
 }

@@ -11,7 +11,7 @@ import { strokeWidth } from '../herald/strokes';
 import { flat, lamp, oval, turn } from './boards';
 import { bulbWord, ink, portrait, wear, faceWidth, type FaceName, type Sitter } from './lettering';
 import { frame, word } from './giants';
-import { blade, bulbs, glow, marquee, say, sheet, shopSign, INK, RED_LETTER, TUBE, type Lod, type P2, type V3 } from './theater';
+import { blade, bulbs, glow, marquee, sheet, shopSign, INK, RED_LETTER, TUBE, type Lod, type P2, type V3 } from './theater';
 
 const G: MatKey = 'globe', R: MatKey = 'roofkit', IRON: V3 = [0.08, 0.075, 0.07], CREAM: V3 = [0.7, 0.65, 0.52], DARK: V3 = [0.02, 0.02, 0.024], WINE: V3 = [0.1, 0.012, 0.014], NAVY: V3 = [0.012, 0.02, 0.06], PINE: V3 = [0.015, 0.05, 0.03], YELLOW: V3 = [0.72, 0.5, 0.06], RED: V3 = [0.5, 0.05, 0.035], BLUE: V3 = [0.06, 0.16, 0.36], BLACK: V3 = [0.03, 0.03, 0.035];
 type Pic = 'wave' | 'horn' | 'car' | 'table' | 'lamp' | 'snow' | 'coat' | 'lizard' | 'curtain' | 'stairs' | 'keys' | 'crown' | 'cap' | 'bottle';
@@ -111,16 +111,6 @@ const FRONTS: Front[] = [
   { id: 'dicey_roof', group: 'loft2980', gameId: 2980, seat: [], a: [-809, -1597.5], b: [-781, -1597.5], items: [{ t: 'open', s: [1, 27], y: [77, 86.6], roof: 70.9, lines: [['HOTEL', 2.4], ['DICEY', 5.4]], tube: TUBE.red }] },
   { id: 'sq_1970', group: 'row1970', gameId: 1970, seat: [], a: [-624, -1603.4], b: [-624, -1625.6], items: [v(7.4, [4.9, 10.6], 'BAR', TUBE.red, DARK), v(15, [4.9, 10.8], 'KEYS', TUBE.gold, [0.3, 0.28, 0.24]), { t: 'glass', s: [1, 6.4], y: 5.6, text: 'QUICK CHANGE TAILOR', ink: CREAM }, { t: 'glass', s: [8.6, 14], y: 5.6, text: 'SISTER ODESSA · READINGS', ink: RED }] },
 ];
-/** the booth on the traffic island (3966): square.tickets, 'a booth, chalkboard of shows': enamel panels, lit windows all round, boards of tonight's shows */
-const BOOTH: [P2, P2][] = [[[-596.45, -1611.25], [-587.55, -1611.25]], [[-587.55, -1611.25], [-587.55, -1625.65]], [[-587.55, -1625.65], [-596.45, -1625.65]], [[-596.45, -1625.65], [-596.45, -1611.25]]];
-const SHOWS = ['WRESTLING  $4', "BUTLER'S WIFE  $6", 'VAUDEVILLE  $3', 'ONE DOG ACT  MISSING', 'ANYTHING LOUD  $5', 'ANYTHING SAD  $2'];
-export const booth: BuildingSpec = { id: 'ticket_booth', name: 'Nosebleed Tickets', address: '', gameId: 3966, bbox: [-596.6, -587.3, -1625.8, -1611.1], collapse: 'bbox', floors: [{ kind: 'single', h: 3.4 }], cornice: { h: 0, proj: 0 }, roofH: 3.4, reveal: 0.1, tint: {}, ownSigns: true, seat: [[-592, -1618]], faces: BOOTH.map(([a, e]) => ({ a, b: e, kind: 'street' as const })),
-  build: (k, oy, lod, t) => { BOOTH.forEach(([p, q], fi) => { begin(k, lod, t, 3966 + fi); const { fr, L } = t.frameFor(p, q, oy); k.f = fr; const n = Math.round(L / 1.6), w = L / n;
-    paint([0.05, 0.11, 0.2], 0.8); k.wall('paint', 0, L, -0.6, 0.95); paint([0.05, 0.11, 0.2], 1); k.wall('paint', 0, L, 2.35, 2.95); for (let i = 0; i < n; i++) { const c = (i + 0.5) * w, show = (i + fi) % 3 === 1; if (show) { paint([0.03, 0.035, 0.03], 1); k.wall(R, i * w, (i + 1) * w, 0.95, 2.35); if (lod < 2) for (let j = 0; j < 6; j++) { paint([0.62, 0.62, 0.56], 0.8 + rnd() * 0.2); const l = SHOWS[(i + j + fi) % 6]; say(k, R, l, c, 2.12 - j * 0.2, 0.012, 0.1, 0.014, Math.min(1, (w - 0.25) / strokeWidth(l, 0.1))); } } else { k.rgb = t.glassRGB(true, rnd(), w / 2, 99, 1.4); k.uvMap = (s, y) => [s - c, y - 0.95]; k.wall('glass', i * w, (i + 1) * w, 0.95, 2.35); k.rgb = null; k.uvMap = null; } }
-    if (lod < 2) for (let i = 0; i <= n; i++) { paint([0.42, 0.42, 0.4], 1); const s = Math.min(L - 0.05, Math.max(0.05, i * w)); k.box(R, s - 0.05, s + 0.05, 0.95, 2.35, 0, 0.05, ['back', 'top', 'bottom']); }
-    paint([0.42, 0.42, 0.4], 0.9); k.box(R, 0, L, 0.88, 0.95, 0, 0.22, ['back'], 1, 0.6); shopSign(k, -0.35, L + 0.35, 3.52, ['NOSEBLEED TICKETS', 'TWO ON THE AISLE. WHICH SHOW?'], 'neon', TUBE.white, NAVY, lod); bulbs(k, 0, L, 2.6, 0.42, lod ? 0.35 : 0.25, 0.05, lod); k.resetState(); });
-    k.rgb = [0.07, 0.07, 0.068]; const c = BOOTH.map(([p]) => p); k.worldPoly(R, c.map(([x, z]) => [x, oy + 3.4, z] as V3), [0, 1, 0]); k.rgb = null; k.resetState(); },
-  proxy: (k, oy, t) => { for (const [p, q] of BOOTH) { const { fr, L } = t.frameFor(p, q, oy); k.f = fr; k.wall('shadow', 0, L, -0.5, 3.4, -0.1); } k.worldPoly('shadow', BOOTH.map(([[x, z]]) => [x, oy + 3.35, z] as V3), [0, 1, 0]); } };
 export const SQUARE_IDS: [string, string][] = FRONTS.map((f) => [f.group, f.id]);
 /** the signs' parts; `house`: the front they hang on, for its seat */
 export const squareSigns = (house: (group: string) => BuildingSpec | undefined, fronts: Front[] = FRONTS): Record<string, BuildingSpec> => Object.fromEntries(fronts.flatMap((F) => { const h = house(F.group); if (!h) return []; const top = Math.max(...F.items.map((I) => ('y' in I ? (typeof I.y === 'number' ? I.y + 2 : I.y[1]) : 6)));

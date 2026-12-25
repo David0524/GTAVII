@@ -2,13 +2,14 @@
 import { buildHeroBuilding, type BuildingSpec } from '../facade';
 import { collectLights, type SignLight } from '../midtown42/theater';
 import { AREA_BUILDINGS as NEXT, TO_TIMES_SQUARE } from '../midtown42';
+import { BOOTHS } from './booths';
 import { HOUSES, HOUSE_GROUPS } from './houses';
 import { SIGN_IDS, signs } from './signs';
 
 /** the signs hang on this area's houses, and on three of ../midtown42's */
 const SIGNS = signs((g) => HOUSES[g] ?? NEXT[g]);
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...HOUSES, ...SIGNS };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...HOUSES, ...SIGNS, ...BOOTHS };
 const GROUPS: Record<string, string[]> = { ...HOUSE_GROUPS, ...TO_TIMES_SQUARE };
-export const AREA_GROUPS: Record<string, string[]> = Object.fromEntries(Object.entries(GROUPS).map(([g, ids]) => [g, [...ids, ...SIGN_IDS.filter(([q, id]) => q === g && SIGNS[id]).map(([, id]) => id)]]));
+export const AREA_GROUPS: Record<string, string[]> = { recruiting: ['recruiting'], ticket_booth: ['ticket_booth'], ...Object.fromEntries(Object.entries(GROUPS).map(([g, ids]) => [g, [...ids, ...SIGN_IDS.filter(([q, id]) => q === g && SIGNS[id]).map(([, id]) => id)]])) };
 /** every lit sign for the light bake, as ../midtown42's signLights */
-export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => Object.values(SIGNS).flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));
+export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => [...Object.values(SIGNS), ...Object.values(BOOTHS)].flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));
