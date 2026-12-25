@@ -908,4 +908,12 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - Playtest: the gun and bandages can be used from the wheel and Pockets; he arrives upstairs as the elevator ride ends; he wakes on a sidewalk. Engine added: the elevator stays dark until the floor upstairs is there, 3 s at most.
 - The build budget's check per draw has a short cut (`?budgetfast=0`). It was not what made 9.4 slow.
 - Tests: 631, 629 pass, 0 fail, 2 TODO. New Game into play on WebGL2 High: 0 errors, nobody missing.
-- **Open:** 9.4 is still slower than 9.3.4 on High (about 51 against 40 ms here). New Game on WebGPU has not been run to the end on this build.
+- **Open:** 9.4 is still slower than 9.3.4 on High (about 51 against 40 ms here). (New Game on WebGPU High: into play in about 6 minutes here, 0 errors; run after the push.)
+
+## 9.4.3 (2026-12-24)
+- **Area power for M15 and M18** (`src/world/PowerGrid.ts`): `host.power(zone, 'off' | 'dim' | 'on', seconds?)`, zones `m15`, `m18` or a rectangle. Street and park lamps, windows, shop fronts, signs, traffic signals, rooms and the hum go after a second of flicker; headlights, fires and the moon stay. The eyes open by up to a stop and a half over about 15 s. Saved and restored (save section `power`, older saves have the lights on). By hand: `__T74.power.set('m18', 'off')`. Two zones at most at once.
+  - Seen on WebGL2, High and Low, Seventh Avenue at 22:30 and a hotel lobby. On WebGPU it compiles and draws without errors, but nobody has looked at a settled dark picture there.
+  - **Open:** the hero buildings of exteriors stay lit until they multiply their lights by `ctx.power`. Lit skylines far away and baked lamp light don't know about it either.
+- **Cars no longer blink out as they come near.** The detailed double took a passing car's place after a set number of frames, whether or not the build budget had let it be built: a shadow without a car until its turn came, 20 frames and more here. It now waits until it has been drawn whole (`staged` in buildBudget.ts). A checker had reported cars missing on 9.4.2 and engine put it down to the checker: that was wrong.
+- **Two patches of the 15x series** (4ea8d3b67): shop plugs upload only when they change (0001), seven savings in game logic (0004, fitted to the crowd's new near ring). 0002 waits for its pictures, 0003 (replay, off by default) for 0002.
+- Tests: 652, 650 pass, 0 fail, 2 TODO.

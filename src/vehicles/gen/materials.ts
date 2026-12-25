@@ -305,17 +305,19 @@ export function withLodMask<T extends THREE.Material>(m: T): T {
  * Not used on low (phone) quality.
  */
 type TexKey = 'rubberH' | 'rubberR' | 'leatherH' | 'leatherR' | 'metalR' | 'grime' | 'rust';
-let TEX: Record<TexKey, THREE.Texture> | null = null;
+const TEX = new Map<TexKey, THREE.Texture>();
+const TEX_FILE: Record<TexKey, string> = { rubberH: 'rubber_h.jpg', rubberR: 'rubber_r.jpg', leatherH: 'leather_h.jpg', leatherR: 'leather_r.jpg', metalR: 'metal_r.jpg', grime: 'grime.jpg', rust: 'rust.jpg' };
 /** Texture tier: '512' (default) or '2k' (ultra quality: the 2048² versions in public/vehicles/tex2k). */
 let texTier: '512' | '2k' = '512';
 export function textureTier() { return texTier; }
-function cc0(): Record<TexKey, THREE.Texture> {
-  if (TEX) return TEX;
-  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + (texTier === '2k' ? 'vehicles/tex2k/' : 'vehicles/tex/');
-  const L = new THREE.TextureLoader();
-  const ld = (f: string) => { const t = L.load(base + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t; };
-  TEX = { rubberH: ld('rubber_h.jpg'), rubberR: ld('rubber_r.jpg'), leatherH: ld('leather_h.jpg'), leatherR: ld('leather_r.jpg'), metalR: ld('metal_r.jpg'), grime: ld('grime.jpg'), rust: ld('rust.jpg') };
-  return TEX;
+/** One JPEG map, fetched on first use (rust alone used to fetch all seven). Rust is a chip mask: its 512 map holds 1 mm a texel, 51 KB against 364. */
+function cc0(k: TexKey): THREE.Texture {
+  let t = TEX.get(k); if (t) return t;
+  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + (texTier === '2k' && k !== 'rust' ? 'vehicles/tex2k/' : 'vehicles/tex/');
+  t = new THREE.TextureLoader().load(base + TEX_FILE[k]);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
+  TEX.set(k, t);
+  return t;
 }
 /** Triplanar sample (red channel) of a CC0 map, `scale` tiles per metre. */
 /**
@@ -344,7 +346,7 @@ export async function preloadCompressedTextures(renderer: THREE.Renderer, qualit
 export const compressedTexturesInUse = () => !!KTX;
 const tri = (k: TexKey, scale: number): N => {
   if (KTX && k !== 'rust') { const [pack, ch] = PACKED[k]; return (triplanarTexture(texture(KTX[pack]) as N, null, null, float(scale), positionLocal, normalLocal) as N)[ch]; }
-  return (triplanarTexture(texture(cc0()[k]) as N, null, null, float(scale), positionLocal, normalLocal) as N).r;
+  return (triplanarTexture(texture(cc0(k)) as N, null, null, float(scale), positionLocal, normalLocal) as N).r;
 };
 
 /** Fades high-frequency detail out with distance (it would only shimmer further away). */
@@ -779,7 +781,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const c = new THREE.Color(o.seat), sr = c.clone().convertLinearToSRGB(), mx = Math.max(sr.r, sr.g, sr.b);
     if (mx > 0.75) o = { ...o, seat: sr.multiplyScalar(0.75 / mx).convertSRGBToLinear().getHex() };
   }
-  if (q === 'ultra' && !TEX) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
+  if (q === 'ultra' && !TEX.size) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
   const s = noRec(() => sharedMats(q));
   const u: MatUniforms = { dirt: cu(o.dirt), wet: cu(0), burnt: cu(0), cracked: cu(0), age: cu(o.wear?.age ?? 0), rust: cu(o.wear?.rust ?? 0), tint: cu(0),
     dents: { p: Array.from({ length: DENT_SLOTS }, () => cu(new THREE.Vector4(0, -99, 0, 0.001))), a: [cu(new THREE.Vector4()), cu(new THREE.Vector4())] } };

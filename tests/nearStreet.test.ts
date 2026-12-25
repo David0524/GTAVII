@@ -2,13 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { HOLD_MS, NearStreet, type Track } from '../src/engine/nearStreet';
+import { HOLD_MAX_MS, HOLD_MS, NearStreet, streetLine, type Track } from '../src/engine/nearStreet';
 import { installBuildBudget } from '../src/render/buildBudget';
 
-const rig = (holdMs?: number) => {
+const rig = (holdMs?: number, coming?: () => string[], frames?: () => number) => {
   let t = 1000; const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), budget: { track?: Track | null } = {}, people: THREE.Object3D[] = [];
   const mesh = (name: string, x: number, size = 2) => { const m = new THREE.Mesh(new THREE.BoxGeometry(size, 1, 1)); m.name = name; m.position.x = x; scene.add(m); m.updateMatrixWorld(true); return m; };
-  const near = new NearStreet({ scene, camera, budget, at: () => ({ x: 0, z: 0 }), people: () => people, now: () => t, holdMs });
+  const near = new NearStreet({ scene, camera, budget, at: () => ({ x: 0, z: 0 }), people: () => people, now: () => t, holdMs, coming, frames });
   return { scene, budget, people, mesh, near, wait: (ms: number) => { t += ms; }, draw: (...ms: THREE.Object3D[]) => { for (const m of ms) { const s = budget.track?.get(m); if (s) s.ok = true; } } };
 };
 test('the street within 60 m holds; far, hidden, empty and other things do not', () => {
@@ -17,16 +17,24 @@ test('the street within 60 m holds; far, hidden, empty and other things do not',
   assert.equal(r.near.done(), false); assert.deepEqual(r.near.missing().sort(), ['buildings', 'ext_brick', 'ground']);
   assert.ok([road, front, wide].every((m) => !m.frustumCulled)); assert.ok([far, cat].every((m) => m.frustumCulled));
   r.draw(road, front); assert.equal(r.near.done(), false); r.draw(wide); assert.equal(r.near.done(), true);
-  assert.ok([road, front, wide].every((m) => m.frustumCulled)); assert.equal(r.budget.track, null); assert.equal(r.near.last.capped, false); assert.equal(r.near.last.meshes, 3);
+  assert.ok([road, front, wide].every((m) => m.frustumCulled)); assert.equal(r.budget.track, null); assert.equal(r.near.last.capped, false); assert.equal(r.near.last.meshes, 3); assert.equal(r.near.last.drawn, 3);
 });
 test('the hold ends after 5 s at most and names what was missing; the time counts from when the other gates open', () => {
   const r = rig(), road = r.mesh('ground', 0); r.mesh('ext_iron', 3); r.near.begin(); r.wait(20_000); assert.equal(r.near.done(), false); r.draw(road);
-  r.wait(HOLD_MS - 1); assert.equal(r.near.done(), false); r.wait(1); assert.equal(r.near.done(), true); assert.deepEqual(r.near.last.missing, ['ext_iron']); assert.equal(r.near.last.capped, true); assert.equal(r.near.last.heldMs, HOLD_MS);
+  r.wait(HOLD_MS - 1); assert.equal(r.near.done(), false); r.wait(1); assert.equal(r.near.done(), true); assert.deepEqual(r.near.last.missing, ['ext_iron']); assert.equal(r.near.last.capped, true); assert.ok(r.near.last.drawn < r.near.last.meshes); assert.match(streetLine('at the card', r.near.last, { nearLeft: 2, queued: 98, done: 5 }), /^\[near street\] at the card: \d+ of \d+ meshes .*missing ext_iron.*2 of the nearest still to come, 5 of 98/); assert.equal(r.near.last.heldMs, HOLD_MS);
   assert.equal(r.near.done(), false, 'the next trip gets its own 5 s');
+});
+test('few pictures in 5 s: it holds on for 40 of them, 20 s at most', () => {
+  let n = 100; const slow = rig(undefined, undefined, () => n); slow.mesh('ground', 0); assert.equal(slow.near.done(), false); slow.wait(HOLD_MS); n += 6; assert.equal(slow.near.done(), false, '6 pictures'); slow.wait(3000); n += 34; assert.equal(slow.near.done(), true); assert.equal(slow.near.last.frames, 40);
+  const still = rig(undefined, undefined, () => n); still.mesh('ground', 0); still.near.done(); still.wait(HOLD_MAX_MS - 1); assert.equal(still.near.done(), false); still.wait(1); assert.equal(still.near.done(), true);
 });
 test('what arrives meanwhile is waited for too', () => {
   const r = rig(), road = r.mesh('ground', 0); r.near.begin(); r.draw(road); r.wait(300); const hero = r.mesh('ext_glass', 8);
   assert.equal(r.near.done(), false); r.draw(hero); assert.equal(r.near.done(), true);
+});
+test('blocks that have not arrived are waited for, though nothing of theirs is on the list', () => {
+  let left = ['blocks still loading', 'lm.flatiron']; const r = rig(undefined, () => left), road = r.mesh('ground', 0); r.near.begin(); r.draw(road); assert.equal(r.near.done(), false); assert.deepEqual(r.near.missing(), left);
+  left = []; assert.equal(r.near.done(), true);
 });
 test('hidden people are drawn meanwhile and hidden again, unless they went on stage', () => {
   const r = rig(), who = ['character:char.mayhew', 'character:char.rita'].map((n) => { const g = new THREE.Group(); g.name = n; g.add(new THREE.Mesh(new THREE.BoxGeometry())); g.visible = false; r.scene.add(g); r.people.push(g); return g; });
