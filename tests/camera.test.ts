@@ -286,3 +286,27 @@ test('handoff: a post filling the left frame edge near the lens turns the camera
   const c2 = make(ph2); c2.snap(feet, 0); for (let i = 0; i < 90; i++) c2.update(DT, feet, loco());
   assert.equal(c2.debug.lensTurns, 0);
 });
+
+test('handoff: a post at the frame edge and a wall where the turn would go: nearer to him past the post, and out again when he walks (M1 at the Flatiron)', async () => {
+  const ph = await Physics.create();
+  box(ph, 0.07, 1.6, 3.9, 0.1, 1.6, 0.1);        // the post, left of the view
+  box(ph, -2.6, 1.6, 4.6, 1.6, 1.6, 0.6);         // a shop front where the turned arm would end
+  ph.world.step();
+  const cam = make(ph), feet = { x: 0, y: 0, z: 0 }; cam.snap(feet, 0);
+  const left = () => { const p = cam.camera.position, hf = Math.atan(Math.tan(cam.camera.fov * Math.PI / 360) * cam.camera.aspect) * 0.6, y = cam.yaw + hf;
+    return ph.world.castShape(p, { x: 0, y: 0, z: 0, w: 1 }, { x: -Math.sin(y), y: 0, z: -Math.cos(y) }, new RAPIER.Ball(0.12), 0, 2.5, true) !== null; };
+  cam.update(DT, feet, loco()); assert.ok(left(), 'the post starts on the left edge');
+  for (let i = 0; i < 90; i++) cam.update(DT, feet, loco());
+  assert.equal(cam.debug.lensTurns, 0, 'no room to turn'); assert.equal(cam.debug.lensPulls, 1); assert.ok(!left(), 'the post is out of the picture'); assert.ok(cam.debug.arm >= 2.4 && cam.debug.arm < 5, `arm ${cam.debug.arm.toFixed(2)}`);
+  for (let i = 0; i < 300; i++) { feet.z -= 1.4 * DT; cam.update(DT, feet, { ...loco(), velocity: [0, 0, -1.4] }); }
+  assert.ok(cam.debug.arm > 4.8, `out again: ${cam.debug.arm.toFixed(2)}`);
+});
+
+test('at a counter with a pillar behind one shoulder: the arm finds the open floor behind him, and goes back to the shoulder in the open', async () => {
+  // the Corwin's desk, in small: the wall of the cage 0.5 m to his right, a pillar 1.2 m behind his right shoulder, four metres of floor behind him
+  const ph = await Physics.create(); box(ph, 1.0, 1.5, 0, 0.5, 1.5, 3); box(ph, 0.45, 1.5, 1.6, 0.3, 1.5, 0.3); ph.world.step();
+  const cam = make(ph), at = { x: 0, y: 0, z: 0 }; cam.snap(at, 0); let last = cam.camera.position.clone(), jump = 0;
+  for (let i = 0; i < 240; i++) { cam.update(DT, at, loco()); if (i > 60) jump = Math.max(jump, cam.camera.position.distanceTo(last)); last = cam.camera.position.clone(); assert.ok(!solidAt(ph, cam.camera.position, 0.1), `the lens in something at step ${i}`); }
+  assert.ok(cam.debug.arm > 2.5, `arm ${cam.debug.arm.toFixed(2)} (${cam.debug.armBy})`); assert.ok(jump < 0.12, `a jump of ${jump.toFixed(2)} m`);
+  const open = { x: -9, y: 0, z: -9 }; for (let i = 0; i < 240; i++) cam.update(DT, open, loco()); assert.ok(cam.shoulder > 0.7, `shoulder ${cam.shoulder.toFixed(2)}`);
+});

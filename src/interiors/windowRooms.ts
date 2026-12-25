@@ -14,8 +14,9 @@
  * about one window in six (STYLE_GUIDE §3). No textures.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, attribute, uniform, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth, exp, texture } from 'three/tsl';
+import { Fn, attribute, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth, exp, texture } from 'three/tsl';
 import { goodsAtlas, goodsAtlasScale, streetStrip, streetStripWidth, GOODS_CAT, GOODS_ROWS, HERO_CELLS, FALLBACK_KINDS } from './goodsAtlas';
+import { frameUniform } from '../render/frameUniform';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -24,7 +25,7 @@ const h1 = Fn(([x]: [N]) => fract(sin(x.mul(91.345)).mul(47453.5453)));
 export interface WindowRoomUniforms { minutes: { value: number }; power: { value: number }; daylight: { value: number } }
 
 export function createWindowRoomMaterial(): { material: THREE.MeshBasicNodeMaterial; uniforms: WindowRoomUniforms } {
-  const minutes = uniform(20 * 60), power = uniform(1), daylight = uniform(0);
+  const minutes = frameUniform(20 * 60), power = frameUniform(1), daylight = frameUniform(0);
   const mat = new THREE.MeshBasicNodeMaterial();
   const wuv = attribute('wuv', 'vec2'), wtan = attribute('wtan', 'vec3'), wdat = attribute('wdat', 'vec4');
   const n0 = normalize(normalWorld), t0 = normalize(wtan);
@@ -178,6 +179,8 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     let fk: N = float(FALL[0]); for (let i = 1; i < FALL.length; i++) fk = select(fi.equal(i), float(FALL[i]), fk);
     const k = select(k0.equal(0), fk, k0);
     const pick = <T,>(arr: T[], f: (v: T) => N): N => { let r: N = f(arr[0]); for (let i = 1; i < arr.length; i++) r = select(k.equal(i), f(arr[i]), r); return r; };
+    // 13 office_lobby, a building's entrance hall (oversight: "store shelves behind hotel and lobby doors"): no stock, no counter
+    const hall = step(abs(k.sub(13)), 0.5), shop = float(1).sub(hall);
     const fluo = pick(KIND_FLUO, (v) => float(v)), hue = pick(KIND_HUE, (v) => vec3(v[0], v[1], v[2])), cz = pick(KIND_COUNTER, (v) => float(v));
     const sill = o.sill ?? float(0), gTop = o.top ?? float(2.4);
     const D = float(6).add(h1(seed.add(2)).mul(2)), HW = halfW.add(0.6), Y0 = sill.sub(0.55), Y1 = max(sill.add(2.55), gTop.add(0.15));
@@ -216,8 +219,17 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const stock = step(stockH, mix(0.45, 0.85, h)).mul(step(0.15, h));
     const stockCol = hue.mul(mix(0.55, 1.25, h1(cell.mul(3.1).add(row)))).add(vec3(h1(cell.add(1.7)), h1(cell.add(2.3)), h1(cell.add(3.9))).mul(0.18));
     const plank = step(0.9, stockH);
-    col = mix(col, mix(stockCol, vec3(0.32, 0.22, 0.14), plank), onShelfWall.mul(stock.add(plank).clamp(0, 1)));
-    col = mix(col, vec3(0.05, 0.04, 0.035), isBack.mul(step(abs(p.x), 0.5)).mul(step(shelfY, 2.1)));   // the stockroom doorway
+    col = mix(col, mix(stockCol, vec3(0.32, 0.22, 0.14), plank), onShelfWall.mul(shop).mul(stock.add(plank).clamp(0, 1)));
+    col = mix(col, vec3(0.05, 0.04, 0.035), isBack.mul(shop).mul(step(abs(p.x), 0.5)).mul(step(shelfY, 2.1)));   // the stockroom doorway
+    // the hall: marble slabs to 2.1 m with thin joints and a dark base and cap, painted plaster over them, a terrazzo floor in
+    // brass-edged squares, and on the back wall a pair of bronze elevator doors in a dark frame with the call light between them
+    const slab = floor(along.div(1.1)), vein = h1(slab.add(seed.mul(37))).mul(0.12).add(sin(along.mul(5.3).add(shelfY.mul(3.1)).add(slab.mul(9))).mul(0.03)).add(0.9);
+    const jointW = step(0.012, fract(along.div(1.1))).mul(0.35).add(0.65), marble = mix(vec3(0.5, 0.45, 0.37), vec3(0.4, 0.36, 0.33), step(0.5, h1(seed.add(29)))).mul(vein).mul(jointW);
+    const trim = step(shelfY, 0.16).add(step(2.03, shelfY).mul(step(shelfY, 2.12))).clamp(0, 1), onWall = isSide.add(isBack).mul(hall);
+    col = mix(col, mix(mix(marble, vec3(0.14, 0.11, 0.09), trim), vec3(0.5, 0.45, 0.35), step(2.12, shelfY)), onWall);
+    const ex = abs(p.x).sub(0.85), leaf = abs(ex).sub(0.42), eF = onWall.mul(isBack).mul(step(abs(ex), 0.52)).mul(step(shelfY, 2.2)), eD = eF.mul(step(leaf, 0)).mul(step(shelfY, 2.08));
+    col = mix(col, vec3(0.12, 0.09, 0.06), eF); col = mix(col, vec3(0.42, 0.29, 0.14).mul(step(0.012, abs(ex)).mul(0.6).add(0.4)).mul(mix(0.8, 1.1, step(0.5, fract(shelfY.mul(0.72))))), eD);
+    const tileE = step(0.02, fract(p.x.div(0.9))).mul(step(0.02, fract(p.z.div(0.9)))); col = mix(col, mix(vec3(0.3, 0.22, 0.1), vec3(0.42, 0.38, 0.32), tileE), isFloor.mul(hall));
     // the counter: dark wood front with a lighter top band, a register or goods on top
     const cFront = mix(vec3(0.24, 0.15, 0.09), vec3(0.4, 0.3, 0.22), step(Y0.add(0.93), pC.y)).mul(mix(0.9, 1.05, step(0.5, fract(pC.x.mul(1.4)))));
     col = mix(col, cFront, onCounter);

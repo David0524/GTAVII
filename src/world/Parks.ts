@@ -11,14 +11,16 @@
  * Instances are re-sorted by distance twice a second (a few thousand items: microseconds).
  */
 import * as THREE from 'three/webgpu';
-import { positionLocal, uniform, vec3, float, sin, instanceIndex, hash, mx_noise_float, positionWorld, mix, fract, uv, step, attribute, fwidth, smoothstep } from 'three/tsl';
+import { positionLocal, vec3, float, sin, instanceIndex, hash, mx_noise_float, positionWorld, mix, fract, uv, step, attribute, fwidth, smoothstep } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { streetLightUniforms } from './StreetLights';
 import type { QualitySettings } from '../engine/quality';
+import { powerAt } from './PowerGrid';
+import { frameUniform } from '../render/frameUniform';
 
 interface ParksData { trees: number[][]; benches: number[][]; lamps: number[][]; rails: number[][] }
-export const parkUniforms = { time: uniform(0), wind: uniform(1) };
+export const parkUniforms = { time: frameUniform(0), wind: frameUniform(1) };
 
 function lumpCanopy(lumps: number): THREE.BufferGeometry {
   // unit canopy (radius ~1, base at y=0): a cluster of low-poly lumps, merged
@@ -56,6 +58,9 @@ export class Parks {
   readonly root = new THREE.Group();
   private data!: ParksData;
   private trunks!: THREE.InstancedMesh; private canopy!: THREE.InstancedMesh; private canopyFar!: THREE.InstancedMesh;
+  /** where the benches stand (a scene told to be at one, engine/CastStage) */
+  get benches(): { x: number; z: number }[] { return (this.benchList ??= (this.data?.benches ?? []).map(([x, z]) => ({ x, z }))); }
+  private benchList?: { x: number; z: number }[];
   private t = 0;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private s = new THREE.Vector3(); private p = new THREE.Vector3();
   private ground: number[] = [];
@@ -126,7 +131,7 @@ export class Parks {
     const L = this.data.lamps, g = new THREE.Group();
     const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.1, 3.6, 6).translate(0, 1.8, 0), new THREE.MeshStandardMaterial({ color: 0x1f2420, roughness: 0.7, metalness: 0.3 }), L.length);
     const globeMat = new THREE.MeshStandardNodeMaterial({ color: 0xd8d2c0, roughness: 0.3 });
-    globeMat.emissiveNode = vec3(1.0, 0.82, 0.55).mul(streetLightUniforms.lightsOn).mul(3.0); // incandescent park globes
+    globeMat.emissiveNode = vec3(1.0, 0.82, 0.55).mul(streetLightUniforms.lightsOn).mul(powerAt()).mul(3.0); // incandescent park globes
     const globe = new THREE.InstancedMesh(new THREE.SphereGeometry(0.22, 10, 6).translate(0, 3.85, 0), globeMat, L.length);
     L.forEach(([x, z], i) => { this.m.makeTranslation(x, heightAt(x, z) + CURB_HEIGHT, z); post.setMatrixAt(i, this.m); globe.setMatrixAt(i, this.m); });
     for (const im of [post, globe]) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); }

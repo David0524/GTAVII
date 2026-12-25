@@ -230,6 +230,91 @@
       "text": "Enough! On my stoop, in my face, every day? Enough!",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "stern",
+      "text": "Whatever you did, go do it somebody else's block."
+    },
+    {
+      "context": "wanted",
+      "emotion": "nosy",
+      "text": "Marie! Marie, come to the window! It's the one from downstairs!"
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Sirens. The co-op board will want minutes."
+    },
+    {
+      "context": "bruised",
+      "emotion": "fussing",
+      "text": "Ay, look at that eye. Does your mother know?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "I raised four brothers. That's a two-day eye."
+    },
+    {
+      "context": "bruised",
+      "emotion": "kind",
+      "text": "Frozen peas. Then eat the peas. You're thin."
+    },
+    {
+      "context": "sharp",
+      "emotion": "teasing",
+      "text": "Look who found a mirror! Who is it? Is it serious?"
+    },
+    {
+      "context": "sharp",
+      "emotion": "approving",
+      "text": "Now you look like the pictures your mother shows."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Fancy. You still owe me a casserole dish."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "I know your mother! I'm calling your mother!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "The dominoes! You blew the dominoes off the table!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "I'd have that brake looked at. I'd have that head looked at."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I'm calling my sister. She's calling everybody."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Inside. We'll do the plants tomorrow."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "I know your face now. No, I don't. I don't know it."
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "The co-op board is going to hear about this. At length."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Eleven years of meetings to get this block quiet. And then you."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

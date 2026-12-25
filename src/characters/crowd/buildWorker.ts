@@ -66,7 +66,7 @@ self.onmessage = async (e: MessageEvent) => {
     const shape = model.evaluate({ ...m.appearance.body, stature: m.appearance.stature });
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
     const ict = !!m.head?.packed;
-    const asm = assemble(model, shape, m.appearance, m.outfit, m.lod, false, fit ? { headCutY: fit.cutY, headRing: fit.ringY, ...(ict ? { headBand: m.ictBand } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), keepHair: !!m.keepHair, headFace: headFaceExtents({ meta: m.head }, fit), ...(ict && m.keepHair ? { keepShape: true } : {}), ...m.mg } : m.mg);
+    const asm = assemble(model, shape, m.appearance, m.outfit, m.lod, false, fit ? { headCutY: fit.cutY, headRing: fit.ringY, ...(ict ? { headBand: m.ictBand, neckPull: { ringR: fit.ringR, axis: fit.neckAxis } } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), keepHair: !!m.keepHair, headFace: headFaceExtents({ meta: m.head }, fit), ...(ict && m.keepHair ? { keepShape: true } : {}), ...m.mg } : m.mg);
     const head = fit ? { joints: Float32Array.from(shape.joints), neck: ict ? neckProfileData(shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) : null } : null;
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair, asm.hairNear]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
@@ -74,7 +74,10 @@ self.onmessage = async (e: MessageEvent) => {
     } catch (err) { (self as unknown as Worker).postMessage({ type: 'assembleFailed', id: m.id, error: String((err as Error)?.stack ?? err).slice(0, 500) }); }
     return;
   }
-  if (m.type === 'build' && model) {
+  if (m.type === 'build') {
+    // every request gets an answer: a throw here was a person stuck at mid detail with nothing logged
+    try {
+    for (let k = 0; !model; k++) { if (initError || k > 1500) throw new Error(initError ?? 'body model not loaded in 30 s'); await new Promise((r) => setTimeout(r, 20)); }
     const app0 = generateAppearance(m.seed);
     const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, archetype: m.archetype }), appearance = dutyFit(app0, outfit.uniform);
     const shape = model.evaluate({ ...appearance.body, stature: appearance.stature });
@@ -89,10 +92,11 @@ self.onmessage = async (e: MessageEvent) => {
     // main thread has loaded (m.mhHairs): ours keeps facial hair, brows and lashes, the Character adds the authored scalp
     const hid = mhHairFor(appearance.hair.style, appearance.sex < 0.5, !!outfit.glasses), mh = !fit && m.lod <= 1 && !!hid && (m.mhHairs ?? []).includes(hid);
     const mho = mh ? { noScalpHair: true, keepShape: true } : {};
-    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.022 } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, ...mho, noStrands: true });
+    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.01 /* as Character's ICT_BAND */, neckPull: { ringR: fit.ringR, axis: fit.neckAxis } } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, ...mho, noStrands: true });
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     const head = fit ? { joints: Float32Array.from(shape.joints), neck: neckProfileData(shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) } : null;
     (self as unknown as Worker).postMessage({ type: 'built', id: m.id, asm, appearance, outfit, head }, transfer);
+    } catch (err) { (self as unknown as Worker).postMessage({ type: 'buildFailed', id: m.id, seed: m.seed, error: String((err as Error)?.stack ?? err).slice(0, 600) }); }
   }
 };

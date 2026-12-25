@@ -25,15 +25,24 @@ export class AudioRuntime {
   private resuming: Promise<void> | null = null;
   private listeners: [EventTarget, string, EventListener, AddEventListenerOptions | boolean][] = [];
   private gestureArmed = false;
+  /** Set by AudioSystem: fade the output out (false) or in (true) around a suspend. */
+  gate: ((open: boolean) => void) | null = null;
+  private suspendT: ReturnType<typeof setTimeout> | null = null;
+  /** Suspend after the output has faded (45 ms), unless something resumed it meanwhile. */
+  private fadeSuspend() {
+    if (this.offline || this.state !== 'running') return;
+    this.gate?.(false); if (this.suspendT) clearTimeout(this.suspendT);
+    this.suspendT = setTimeout(() => { this.suspendT = null; if (this.wantSuspended || this.osHidden) void (this.ctx as AudioContext).suspend(); else this.gate?.(true); }, 45);
+  }
   onStateChange: ((s: string) => void) | null = null;
   readonly log: string[] = [];
 
-  constructor(opts: { context?: AnyCtx; latencyHint?: AudioContextLatencyCategory; sampleRate?: number }) {
+  constructor(opts: { context?: AnyCtx; latencyHint?: AudioContextLatencyCategory; sampleRate?: number; renderSize?: number }) {
     if (opts.context) {
       this.ctx = opts.context;
     } else {
       const Ctor: typeof AudioContext = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      this.ctx = new Ctor({ latencyHint: opts.latencyHint ?? 'interactive', sampleRate: opts.sampleRate });
+      this.ctx = new Ctor({ latencyHint: opts.latencyHint ?? 'interactive', sampleRate: opts.sampleRate, renderSizeHint: opts.renderSize ?? 128 } as AudioContextOptions); // renderSizeHint: ignored where unsupported
     }
     this.offline = typeof OfflineAudioContext !== 'undefined' && this.ctx instanceof OfflineAudioContext;
     this.ready = this.ctx.audioWorklet.addModule(processorsUrl);
@@ -68,7 +77,8 @@ export class AudioRuntime {
   private osHidden = false;
   private osSuspend(why: string) {
     this.osHidden = true; this.log.push(`os-suspend ${why}`);
-    if (this.state === 'running') void (this.ctx as AudioContext).suspend();
+    // A frozen or closing page may never run the timer: those stop at once.
+    if (why === 'hidden') this.fadeSuspend(); else if (this.state === 'running') void (this.ctx as AudioContext).suspend();
   }
   private osResume(why: string) {
     if (document.hidden) return;
@@ -106,7 +116,7 @@ export class AudioRuntime {
   }
 
   private tryResume(): Promise<void> {
-    const ctx = this.ctx as AudioContext;
+    const ctx = this.ctx as AudioContext; this.gate?.(true);
     if (ctx.state === 'running' || ctx.state === 'closed') return Promise.resolve();
     if (!this.resuming) {
       this.resuming = ctx.resume().catch((e) => { this.log.push(`resume failed ${e}`); }).finally(() => { this.resuming = null; if (ctx.state !== 'running') this.armGesture(); });
@@ -115,7 +125,7 @@ export class AudioRuntime {
   }
 
   /** Game-requested pause (pause menu, app background handled automatically). */
-  suspend() { this.wantSuspended = true; if (!this.offline && this.state === 'running') void (this.ctx as AudioContext).suspend(); }
+  suspend() { this.wantSuspended = true; this.fadeSuspend(); }
   resume() { this.wantSuspended = false; if (!this.offline && !this.osHidden) void this.tryResume(); }
 
   setIgnoreSilentSwitch(on: boolean) {

@@ -1,5 +1,7 @@
+import { shadeInHaze } from '../render/additive';
 import * as THREE from 'three/webgpu';
 import { attribute, float, interleavedGradientNoise, screenCoordinate, texture, uv, vec2, vec4 } from 'three/tsl';
+import { onGround } from './groundQuad';
 import { groundLightMats, groundPlane, type ShadowBake } from './lighting';
 
 /**
@@ -41,12 +43,12 @@ let shadowMat: THREE.MeshBasicNodeMaterial | null = null;
 function decalShadow() {
   if (!shadowMat) {
     /* eslint-disable @typescript-eslint/no-explicit-any */
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    const m = shadeInHaze(new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }));
     const d: any = attribute('instDecal', 'vec3');
     const a: any = (texture(layers!.tex, vec2((uv() as any).x, (uv() as any).y.mul(d.z))) as any).depth(d.y.add(float(0.5)).toInt()).r;
     m.colorNode = vec4(0, 0, 0, a);
     (m as any).maskNode = (interleavedGradientNoise(screenCoordinate.xy) as any).lessThan(d.x);
-    m.name = 'veh-traffic-decal-shadow'; m.userData.pinBuilds = true;
+    onGround(m); m.name = 'veh-traffic-decal-shadow'; m.userData.pinBuilds = true;
     shadowMat = m;
   }
   return shadowMat;

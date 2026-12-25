@@ -1,0 +1,49 @@
+diff --git a/src/main.ts b/src/main.ts
+index edb440ec..444a6ab2 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1704,6 +1704,8 @@ async function main() {
+           clearTimeout(late);
+           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
+           rec.shown = performance.now();
++          // a Retry on the spot: the one it let go of may still be walking away in the picture, and there would be two of him
++          for (let i = leaving.length - 1; i >= 0; i--) if (leaving[i].ch.object.name.startsWith(`character:${castId}:`)) { const w = leaving.splice(i, 1)[0]; w.ch.object.removeFromParent(); w.ch.dispose(); }
+           const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
+           c = { ch, vx: 0, vz: 0, cast: castBodies.add(castId, ch) }; companions.push(c);
+         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index cc46e98a..0471d8cd 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -669,6 +669,7 @@ export class MissionRuntime {
+   private companionFor(m: MissionDef, idx: number): string | null {
+     const o = m.objectives[idx];
+     if (o?.type === 'combat' && o.protect?.startsWith('char.')) return o.protect; // the one to protect has to be there
++    if (o?.type === 'follow' && o.target && !o.witness && this.host.agentBegin) return null; // the man to follow walks ahead (pursue): he was at the player's shoulder as well
+     const who = o && (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : undefined;
+     if (who) return who.startsWith('char.') || (who.startsWith('npc.') && !isSystemic(o)) ? who : null;
+     // he walked here with the player and the next scene is with him: he stays at his side (he vanished, and stood on the corner anew)
+diff --git a/tests/missionCompanion.test.ts b/tests/missionCompanion.test.ts
+index 17fb0429..d011ccd6 100644
+--- a/tests/missionCompanion.test.ts
++++ b/tests/missionCompanion.test.ts
+@@ -62,3 +62,19 @@ test('M1: a fail mid-escort releases Mayhew (UI board 16: he walked on with the
+   assert.ok(!live.has(who), 'released by fail()');
+   assert.equal(st.missions[m1.id], 'available');
+ });
++
++test('the man to follow is one man: he walks ahead (the sim\'s agent) and not at the player\'s shoulder as well', () => {
++  const m4 = JSON.parse(fs.readFileSync('content/missions/surcharge.json', 'utf8')) as MissionDef, i = m4.objectives.findIndex((o) => o.type === 'follow');
++  const run = (agents: boolean) => {
++    const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }, at = places.resolve('W 37th St & 7th Ave')!, live: string[] = [], begun: string[] = [];
++    const host: MissionHost = {
++      player: () => ({ x: at.x, z: at.z, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 600, date: '1974-06-26' }), state: () => st, waitTo: () => {},
++      loadDialogue: async () => null, say: async () => {}, choose: async () => '0', objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {},
++      companion: (c) => { live.push(c); return () => { live.splice(live.indexOf(c), 1); }; },
++      ...(agents ? { agentBegin: (s: { who: string }) => { begun.push(s.who); }, agentState: () => null, agentEnd: () => {} } : {}),
++    } as unknown as MissionHost;
++    const rt = new MissionRuntime(host, places, new Map([[m4.id, m4]]), interiors, placeRecs); rt.begin(m4, i); for (let k = 0; k < 5; k++) rt.update(0.2); return { live: [...live], begun };
++  };
++  assert.deepEqual(run(true), { live: [], begun: ['char.dwayne_little'] });
++  assert.deepEqual(run(false).live, ['char.dwayne_little'], 'a build without agents: he walks with the player, as before');
++});
