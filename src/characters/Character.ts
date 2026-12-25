@@ -1472,9 +1472,38 @@ export class Character {
     const up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r], hand = this.bones[JI.hand_r], keep = hand.getWorldQuaternion(new THREE.Quaternion()), at = _ct.copy(h).addScaledVector(back, T.along).addScaledVector(f, 0.045).addScaledVector(left, -0.085); at.y += 0.02;
     twoBoneIK(up, lo, hand, at, worldPos(lo, _cg).addScaledVector(left, -0.3).addScaledVector(_up, -0.4), T.w); const p = hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); hand.quaternion.copy(p.multiply(keep)); hand.updateMatrixWorld(true);
   }
+  /** where the trousers' side is at the hip (their pockets) and the shirt's front at the breastbone, on the drawn body at rest (m) */
+  private cloth: { of: unknown; side: number; /** the front of the hip where the pocket opens */ open: number; y: number; front: number; my: number } | null = null;
+  private clothAt() {
+    const of = this.meshes[0]?.geometry; if (this.cloth?.of === of && this.cloth) return this.cloth; const J = this.asm.joints, y = J[JI.thigh_l * 3 + 1] + 0.01, z0 = J[JI.pelvis * 3 + 2], my = J[JI.neck_01 * 3 + 1] - 0.16; let side = 0.13, open = 0.05, front = J[JI.spine_03 * 3 + 2] + 0.08;
+    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P || /hair/i.test(me.name)) continue; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), v = P.getY(i), z = P.getZ(i); if (x < 0.26 && Math.abs(v - y) < 0.02 && Math.abs(z - z0) < 0.09) side = Math.max(side, x); if (x < 0.025 && Math.abs(v - my) < 0.02) front = Math.max(front, z); } }
+    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P || /hair/i.test(me.name)) continue; for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - y) < 0.025 && Math.abs(Math.abs(P.getX(i)) - side * 0.88) < 0.015) open = Math.max(open, P.getZ(i)); }
+    return (this.cloth = { of, side, open: Math.min(open, z0 + 0.16), y, front, my });
+  }
+  /** a hand turned so that its fingers point along `dir` and its knuckles, little finger to index, along `across` */
+  private turnHand(s: 'l' | 'r', dir: THREE.Vector3, across: THREE.Vector3, w: number) {
+    const hand = this.bones[JI[`hand_${s}`]]; hand.updateMatrixWorld(true); const h = worldPos(hand, _cg), basis = (d: THREE.Vector3, a: THREE.Vector3) => { const x = d.clone().normalize(), z = new THREE.Vector3().crossVectors(x, a).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, new THREE.Vector3().crossVectors(z, x), z)); };
+    const now = basis(worldPos(this.bones[JI[`middle_01_${s}`]], new THREE.Vector3()).sub(h), worldPos(this.bones[JI[`index_01_${s}`]], new THREE.Vector3()).sub(worldPos(this.bones[JI[`pinky_01_${s}`]], new THREE.Vector3()))), was = hand.getWorldQuaternion(new THREE.Quaternion()), to = basis(dir, across).multiply(now.invert()).multiply(was);
+    const p = hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); hand.quaternion.copy(p.multiply(was.slerp(to, w))); hand.updateMatrixWorld(true);
+  }
+  /** hands in the trouser pockets, and the fingers at the medal under the shirt: on this body, whatever its hips and chest are */
+  private placeHands() {
+    const P = this.animator.placed, J = this.asm.joints, k = this.object.scale.y, trousers = !this.outfit.outer && !this.outfit.dress && this.outfit.bottom.kind !== 'skirt';
+    if (trousers) for (const s of ['l', 'r'] as const) {
+      const w = P[s]; if (w < 0.01) continue; const x = s === 'l' ? 1 : -1, C = this.clothAt(), hips = this.bones[JI.pelvis], q = hips.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q);
+      const at = worldPos(hips, new THREE.Vector3()).add(rot(x * C.side * 0.9, C.y - J[JI.pelvis * 3 + 1], C.open - J[JI.pelvis * 3 + 2] - 0.01).multiplyScalar(k)), up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]];
+      twoBoneIK(up, lo, this.bones[JI[`hand_${s}`]], at, worldPos(up, new THREE.Vector3()).add(rot(x * 0.42, -0.3, -0.3)), w); /* (the fingers lie along the thigh: it swings, and the hand with it) */ this.bones[JI[`thigh_${s}`]].getWorldQuaternion(q); this.turnHand(s, rot(-x * 0.14, -1, -0.24), rot(-x * 0.5, 0, 1), w);
+    }
+    if (P.medal > 0.01) {
+      const C = this.clothAt(), chest = this.bones[JI.spine_03], q = chest.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q), up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r], dir = rot(0.8, 0.55, -0.22).normalize();
+      const at = worldPos(chest, new THREE.Vector3()).add(rot(-J[JI.spine_03 * 3], C.my - J[JI.spine_03 * 3 + 1], C.front + 0.012 - J[JI.spine_03 * 3 + 2]).multiplyScalar(k)).addScaledVector(dir, -0.15 * k);
+      twoBoneIK(up, lo, this.bones[JI.hand_r], at, worldPos(up, new THREE.Vector3()).add(rot(-0.22, -0.5, -0.05)), P.medal); this.turnHand('r', dir, rot(-0.55, 0.8, 0.1), P.medal);
+    }
+  }
   private handIK() {
     this.foldHands();
     this.touchHands();
+    this.placeHands();
     for (const side of ['l', 'r'] as const) {
       const t = this.handTargets[side]; if (!t) continue;
       const up = this.bones[JI[`upperarm_${side}`]], lo = this.bones[JI[`lowerarm_${side}`]], hand = this.bones[JI[`hand_${side}`]];

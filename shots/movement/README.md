@@ -31,5 +31,5 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 
 ## Waiting, and from the front (25 December)
 
-- `teddy_waits.mp4` (18 s): Teddy waits on the corner, for the opening (`wait_corner`): looks up the street, shifts his weight, looks at his wrist.
+- `teddy_waits.mp4` (18 s): Teddy waits on the corner, for the opening (`wait_corner`): hands to the pockets, his weight from one leg to the other, a look up the avenue, his medal between two fingers.
 - `front.mp4` (8 s): Nick, Teddy, Delphine and passers-by 24 and 3, one after the other, walking toward the camera.
