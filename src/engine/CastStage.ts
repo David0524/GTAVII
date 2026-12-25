@@ -66,7 +66,7 @@ const OFF_CORNER = 22;
 const KERB: [number, number] = [0.08, 0.4];
 const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms', phone: 'phone' };
 
-interface Actor { /** his body for the next scene, on its way: he is seen until then */ until?: Actor; /** on his way out of a scene that is over */ walk?: { t: number; yaw: number; off: number }; who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean; /** at the wheel, or beside it */ car?: boolean; /** at a payphone, its receiver in the hand */ phone?: boolean }) | null; ending: boolean; scene: Scene; /** down with his arms over his head */ ducks?: boolean; /** the way he has been told to face */ yaw?: number; /** on his way round to face the player */ turning?: boolean }
+interface Actor { /** his body for the next scene, on its way: he is seen until then */ until?: Actor; /** on his way out of a scene that is over */ walk?: { t: number; yaw: number; off: number }; who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean; /** at the wheel, or beside it */ car?: boolean; /** at a payphone, its receiver in the hand */ phone?: boolean; /** in a booth, a kiosk */ booth?: boolean }) | null; ending: boolean; scene: Scene; /** down with his arms over his head */ ducks?: boolean; /** the way he has been told to face */ yaw?: number; /** on his way round to face the player */ turning?: boolean }
 interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
 
 /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
@@ -159,7 +159,7 @@ export function createCastStage(d0: CastStageDeps) {
   /** him in that place: on its chair if he is to sit, whether or not the room says it is one; beside the furniture if he is to stand */
   const into = (a: Actor, q: StageSlot, slots: StageSlot[]): NonNullable<Actor['at']> => {
     const y = d.ground(q.x, q.z, q.y + 1.7), h = y === null ? 0 : y - q.y, sits = q.pose === 'sit' || a.person.pose === 'sit', at = { x: q.x, y: q.y, z: q.z, yaw: q.yaw };
-    if (q.booth) return at;
+    if (q.booth) return { ...at, booth: true };
     if (sits && (q.seat !== undefined || (h > 0.25 && h < 0.65))) return { ...at, seat: q.seat ?? h };
     if (h <= 0.15) return at;
     const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.5, 0.7, 0.9, 1.2, 1.6])[0]; return by ? { ...at, ...by } : at;
@@ -329,6 +329,8 @@ export function createCastStage(d0: CastStageDeps) {
     },
     /** somebody of a scene stands (or is about to) within `r` m of there, on about that floor */
     somebodyAt(q: V3, r = 0.9) { for (const a of actors) { const p = a.ch && !a.ending ? a.ch.object.position : a.at; if (p && Math.abs(p.y - q.y) < 1.5 && Math.hypot(p.x - q.x, p.z - q.z) < r) return true; } return false; },
+    /** whoever is there sits or stands in a booth: seen through its window, though what is round him is solid */
+    inBooth(q: V3) { for (const a of actors) if (a.at?.booth && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.5 && Math.abs(a.at.y - q.y) < 1.5) return true; return false; },
     /** where one of them stands; null: not in the world (yet) */
     where(who: string) { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
     /** his eyes and the way he faces, for the camera of a talk (engine/talkShot); who stands turns to whom he talks with, so only a seat fixes it */

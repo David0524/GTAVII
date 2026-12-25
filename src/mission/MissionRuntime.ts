@@ -196,6 +196,8 @@ export interface MissionHost {
   switchLead?(lead: string, to: { x: number; z: number } | null, cut: string, room?: string): Promise<boolean>;
   /** the story moves on to this date (YYYY-MM-DD) */
   setDate?(date: string): void;
+  /** the evening the calendar waits on for this job (world/calendar), or null; and back to it, when the job was left or lost */
+  eveFor?(mission: string): string | null; backToEve?(date: string): void;
   setWeather?(w: 'clear' | 'overcast' | 'rain'): void;
   /**
    * A cutscene stands in for this dialogue: play it and resolve true, or false to have the lines spoken in the world.
@@ -424,7 +426,8 @@ export class MissionRuntime {
     const w = r.timeWindow, late = !!w && hm(w[0]) > hm(w[1]) && c.minutes < hm(w[1]);
     const day = late ? new Date(Date.parse(c.date + 'T12:00:00Z') - 86_400_000).toISOString().slice(0, 10) : c.date;
     // the story's dates say "not before": a job of the main story then waits until it is played (26 of 32 have one day only)
-    if (r.dateRange && (day < r.dateRange[0] || (!isMain(m) && day > r.dateRange[1]))) return false;
+    const eve = this.host.eveFor?.(m.id); // (a day the calendar waits for: the job opens on the evening before, at its own hour, and brings its day along)
+    if (r.dateRange && !(eve && c.date >= eve) && (day < r.dateRange[0] || (!isMain(m) && day > r.dateRange[1]))) return false;
     if (r.timeWindow && !inWindow(c.minutes, r.timeWindow)) return false;
     if (r.weather && !isMain(m) && c.weather && !r.weather.includes(c.weather)) return false; // the story never waits for the sun
     if (r.dim && !isDimNight(c.date, c.minutes)) return false;
@@ -452,8 +455,8 @@ export class MissionRuntime {
       if (!isMain(m) || isDone(st.missions[m.id])) continue;
       const r = m.requires ?? {}, from = r.dateRange?.[0];
       if (!this.requirementsMet({ ...m, requires: { ...r, dateRange: undefined, timeWindow: undefined } })) continue;
-      if (!from || from <= today) return null;
-      if (!best || from < best.date) best = { date: from, minutes: r.timeWindow ? hm(r.timeWindow[0]) : 9 * 60, mission: m.id };
+      const eve = this.host.eveFor?.(m.id), day = eve ?? from; if (!day || day <= today) return null;
+      if (!best || day < best.date) best = { date: day, minutes: r.timeWindow ? hm(r.timeWindow[0]) : 9 * 60, mission: m.id };
     }
     return best;
   }
@@ -567,6 +570,7 @@ export class MissionRuntime {
     this.ended(a.def.id, 'abandoned');
   }
   private ended(id: string, how: 'passed' | 'failed' | 'abandoned') {
+    if (how !== 'passed') { const eve = this.host.eveFor?.(id); if (eve) this.host.backToEve?.(eve); }
     this.lightsBack(how === 'passed');
     this.letPeopleGo(); this.host.photoEnd?.(); this.heldAgent = null; this.host.agentEnd?.('ambient');
     this.relocated = null;
@@ -717,6 +721,7 @@ export class MissionRuntime {
     const g = this.givers.get(m.id); if (g) { this.givers.delete(m.id); this.releaseHeldGiver(); this.heldGiver = g.remove; this.heldWho = g.who; }
     this.host.state().missions[m.id] = 'active';
     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0, total: 0 };
+    { const eve = this.host.eveFor?.(m.id), day = m.requires?.dateRange?.[0]; if (eve && day && this.host.clock().date <= day) this.host.setDate?.(day); }
     this.host.missionBegin?.(m.id);
     // a story job brings its own weather (M23 and M25 are written in the rain); after New Game nothing ever changed it
     if (isMain(m) && m.requires?.weather?.length) { const w = m.requires.weather[0]; this.host.setWeather?.(w === 'rain' || w === 'overcast' ? w : 'clear'); }

@@ -39,3 +39,9 @@ test('a kerb is stepped up at the usual pace', async () => {
   const p = new PlayerController(ph, 0, 0.05, 2, 0); p.active = true; let slow = 1; for (let k = 0; k < 240; k++) { p.fixedUpdate(1 / 60, stick(0.6), 0, false); ph.world.step(); if (k > 40) slow = Math.min(slow, p.pace); }
   assert.ok(p.pos.z < -1, 'over it'); assert.ok(slow > 0.9, `pace fell to ${slow.toFixed(2)}`);
 });
+
+test('off a platform onto a track bed without a floor: back on the platform, not up on top of the ground (Herald Square, M23)', async () => {
+  const { heightAt } = await import('../src/shared/terrain'); const ph = await Physics.create(), y = heightAt(0, 0) - 6; ph.world.createCollider(RAPIER.ColliderDesc.cuboid(3, 0.5, 3).setTranslation(0, y - 0.5, 0).setCollisionGroups(GROUPS.world)); ph.world.step(); // (known to rays after a step)
+  const p = new PlayerController(ph, 0, y + 0.05, 0, 0); p.active = true; let low = 0, high = -1e9; for (let k = 0; k < 900; k++) { p.fixedUpdate(1 / 60, stick(0.6), 0, false); ph.world.step(); low = Math.min(low, p.pos.y - y); high = Math.max(high, p.pos.y - y); }
+  assert.ok(low < -0.5, `he never fell (${low.toFixed(2)})`); assert.ok(high < 1, `put up ${high.toFixed(1)} m above the platform`); assert.ok(p.pos.y > y - 12, 'and does not fall for good');
+});

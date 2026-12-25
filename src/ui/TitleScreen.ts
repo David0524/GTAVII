@@ -17,6 +17,9 @@ import { LoadingSkyline } from './LoadingSkyline';
 const LOADING = Object.values(import.meta.glob<{ lines: string[]; tips: { who: string; text: string; afterMet?: string }[] }>('/content/ui/loading.json', { eager: true, import: 'default' }))[0];
 const DRAFT_LINES = ['Opening the newsstands', 'Lighting the marquees on Broadway', 'Waking the night clerk', 'Sending the cabs out from Penn', 'Setting the late edition', 'Hosing down the Garment Center', 'Starting the coffee at the lunch counters', 'Changing shifts at the precinct'];
 
+/** the same lines for the card between the title and the opening */
+export const LOADING_LINES: readonly string[] = LOADING?.lines?.length ? LOADING.lines : DRAFT_LINES;
+
 export interface TitleChoice { kind: 'continue' | 'new' | 'load' | 'settings' | 'credits' }
 
 /** "char.delroy_tate" → "Delroy" (tips' speaker label). */

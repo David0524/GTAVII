@@ -119,6 +119,8 @@ export class Kit {
   readonly beds: { x0: number; x1: number; y: number; z0: number; z1: number; top: number }[] = [];
   /** counter stools as placed, first to last: x, z, yaw toward the counter, seat height (scenes that need a certain stool) */
   readonly stools: [number, number, number, number][] = [];
+  /** where a cash register stands on the counter: nobody is served at the stool before it */
+  readonly tills: [number, number][] = [];
   readonly markers: MarkerOut[] = [];
   readonly doors: DoorOut[] = [];
   readonly movers: MoverOut[] = [];
@@ -502,6 +504,12 @@ export class Kit {
     if (o.collide) this.addCol({ c: [cx, cy, cz], h: [hx, hy, hz], yaw, cover: o.collide === 'cover', breakable: o.breakable });
     if (o.occlude) { const rr = Math.abs(hx * c) + Math.abs(hz * s), q = Math.abs(hx * s) + Math.abs(hz * c); this.occluders.push([cx - rr, cy - hy, cz - q, cx + rr, cy + hy, cz + q]); }
     { const rr = Math.abs(hx * c) + Math.abs(hz * s), q = Math.abs(hx * s) + Math.abs(hz * c); this.contact(cx - rr, cy - hy, cz - q, cx + rr, cy + hy, cz + q, o.glass); }
+  }
+  /** A paper label hugging a round of `seg` sides (radius r, axis at x,z): sides i0 to i0 + n, uv 0..1 across and up. */
+  wrapLabel(x: number, y0: number, y1: number, z: number, r: number, seg: number, i0: number, n: number, mat: Mat) {
+    const mb = this.m, v0 = mb.vcount; y0 += this.oy; y1 += this.oy;
+    for (let i = 0; i <= n; i++) { const a = ((i0 + i) / seg) * Math.PI * 2, c = Math.cos(a), s = -Math.sin(a); for (const [y, v] of [[y0, 0], [y1, 1]]) mb.v(x + c * r, y, z + s * r, c, 0, s, i / n, v, mat); }
+    for (let i = 0; i < n; i++) { const a = v0 + i * 2; mb.tri(a, a + 2, a + 1); mb.tri(a + 1, a + 2, a + 3); }
   }
   /**
    * Smooth loft through closed rings of equal length (each ring a loop of points, rings stacked in order). Normals are

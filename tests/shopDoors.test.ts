@@ -16,7 +16,7 @@ test('shop doors: located by their own corner, or their business\'s place or cor
 });
 
 test('shop doors: every shop in narrative\'s shops.json has an address to resolve (its own at, or its business\'s where)', () => {
-  const shops = (JSON.parse(fs.readFileSync('content/shops.json', 'utf8')) as { shops: { id: string; biz?: string; at?: string }[] }).shops;
+  const shops = (JSON.parse(fs.readFileSync('content/shops.json', 'utf8')) as { shops: { id: string; biz?: string; at?: string; for?: string[] }[] }).shops.filter((s) => !s.for); // (`for`: what any shop of that kind sells, wherever it is)
   const bj = JSON.parse(fs.readFileSync('content/businesses.json', 'utf8')) as { businesses?: { id: string; where?: string }[] } | { id: string; where?: string }[];
   const biz = Array.isArray(bj) ? bj : bj.businesses ?? [];
   const { doors, missing } = shopDoors(shops, biz, () => ({ x: 0, z: 0 }));

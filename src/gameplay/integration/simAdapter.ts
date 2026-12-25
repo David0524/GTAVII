@@ -32,7 +32,8 @@ export interface SimLike {
   setGoal(pedId: number, goal: SimPedGoal | null): boolean;
   kill?(pedId: number, bodySeconds?: number): boolean;
   /** `respondTo`: the sim starts the car on a free lane about 24 s of siren driving out (x/z ignored). */
-  spawnPolice?(o: { kind: 'foot' | 'car'; x: number; z: number; precinct?: string; siren?: boolean; respondTo?: { x: number; z: number } }): number;
+  /** `ped`: this beat cop of the street, where he stands (despawnPolice gives him back to his beat); `at`: just here, not on the nearest sidewalk (an officer getting out) */
+  spawnPolice?(o: { kind: 'foot' | 'car'; ped?: number; x: number; z: number; precinct?: string; siren?: boolean; respondTo?: { x: number; z: number } }): number;
   setPoliceGoal?(id: number, goal: SimPoliceGoal): boolean;
   setSiren?(id: number, on: boolean): void;
   despawnPolice?(id: number): boolean;
@@ -138,6 +139,8 @@ export class PoliceMirror {
   /** the sim drives a `ram` goal (sim 4a6ec45; else rams fall back to boxIn). A sim may opt out with `supportsRam: false`. */
   supportsRam = true;
   /** the gameplay unit a sim police agent is, for the sim's police events (policeRam) */
+  /** the sim's car has pulled in at the scene */
+  arrived(agent: number) { const u = this.unitOf(agent), c = u ? this.police.units.get(u) : null; if (c && c.kind !== 'foot' && c.kind !== 'roadblock' && c.state !== 'pursuit') this.police.crewOut(c.id); }
   unitOf(agent: number) { for (const [u, a] of this.agentOf) if (a === agent) return u; return null; }
   constructor(private sim: SimLike, private police: Police, private player: () => string = () => 'player', private suspect?: () => SuspectMotion | null) { police.externalMovement = !!sim.spawnPolice; if ((sim as { supportsRam?: boolean }).supportsRam === false) this.supportsRam = false; }
 
@@ -158,27 +161,35 @@ export class PoliceMirror {
     }
     for (const u of this.police.units.values()) {
       if (u.state === 'combat' || u.state === 'down') { this.drop(u.id); continue; }
+      if (u.state === 'parked') continue; // (it stands where it stopped)
       let id = this.agentOf.get(u.id);
       if (id === undefined) {
         const car = u.kind.endsWith('car') || u.kind === 'roadblock' || u.kind === 'plainclothes';
         // a dispatched car comes in from out of sight with the siren on; gameplay already spent the dispatch delay
         const scene = u.target ?? this.police.reports.find((r) => r.id === u.report)?.lastKnown ?? null;
         const responding = car && u.state === 'enroute' && u.kind !== 'plainclothes' && scene;
-        id = sim.spawnPolice({ kind: car ? 'car' : 'foot', x: u.x, z: u.z, precinct: u.precinct, siren: u.state === 'enroute' || u.state === 'pursuit', ...(responding ? { respondTo: { x: scene![0], z: scene![1] } } : {}) });
+        id = sim.spawnPolice({ kind: car ? 'car' : 'foot', x: u.x, z: u.z, precinct: u.precinct, siren: u.state === 'enroute' || u.state === 'pursuit', ...(u.ped ? { ped: pedId(u.ped) } : {}), ...(responding ? { respondTo: { x: scene![0], z: scene![1] } } : {}) });
         if (id < 0) continue; // no room in the sim: gameplay keeps the unit abstract this frame
         this.agentOf.set(u.id, id);
+      }
+      if (u.kind !== 'roadblock' && !u.kind.endsWith('car')) { // the last steps: he stands at the curb and his man is out on the plaza
+        const me = views.get(id), d = s ? Math.hypot(s.x - u.x, s.z - u.z) : Infinity, busy = u.state === 'approach' || u.state === 'pursuit' || u.state === 'encounter';
+        u.heldT = busy && !u.inside && me && me.speed < 0.3 && d < 16 ? (u.heldT ?? 0) + 1 : 0;
+        const on = busy && !u.inside && u.lostFor < 0.6 && d < (u.byHand ? 20 : 16) && (u.byHand || u.heldT > 20) && !s?.inVehicle;
+        if (on !== !!u.byHand && sim.releasePed && sim.reclaimPed) { const ped = me?.agentId ?? id; if (on) { if (sim.releasePed(ped)) u.byHand = true; } else { sim.reclaimPed(ped); u.byHand = false; this.lastGoal.delete(u.id); } }
+        if (u.byHand) { sim.moveReleasedPed?.(me?.agentId ?? id, u.x, u.z, u.yaw, u.speed); continue; }
       }
       const v0 = u.inside ? views.get(id) : undefined;
       const goal: SimPoliceGoal = u.inside ? { kind: 'goto', x: u.kind === 'foot' ? u.inside.door[0] : v0?.x ?? u.x, z: u.kind === 'foot' ? u.inside.door[1] : v0?.z ?? u.z, maxSpeed: u.kind === 'foot' ? 2 : 0.5 } : this.goalFor(u); // (he is in a room: what the sim has of him waits by the door)
       const key = JSON.stringify(goal);
       if (this.lastGoal.get(u.id) !== key) { sim.setPoliceGoal(id, goal); this.lastGoal.set(u.id, key); sim.setSiren?.(id, ['enroute', 'pursuit', 'approach'].includes(u.state) && u.kind !== 'foot'); }
       const v = views.get(id);
-      if (v && (!u.inside || (u.inside.leg === 0 && u.kind === 'foot'))) { u.x = v.x; u.z = v.z; u.yaw = v.yaw; u.speed = v.speed; }
+      if (v && (!u.inside || (u.inside.leg === 0 && u.kind === 'foot' && !u.inside.hand))) { u.x = v.x; u.z = v.z; u.yaw = v.yaw; u.speed = v.speed; }
     }
     for (const [uid] of this.agentOf) if (!this.police.units.has(uid)) this.drop(uid);
   }
   private goalFor(u: Unit): SimPoliceGoal {
-    const max = u.kind === 'foot' || u.kind === 'plainclothes' ? (u.pace ?? 4.6) * tiredMul(u.stamina) : undefined;
+    const max = u.kind === 'foot' || u.kind === 'plainclothes' ? Math.round((u.pace ?? 4.6) * tiredMul(u.stamina) * 2) / 2 : undefined; // (in half meters: a new order at every breath he lost made him start from standing each time, and he crawled up Broadway at 0.5 m/s)
     const t = u.target ?? [u.x, u.z];
     switch (u.state) {
       // a walking beat: walk to its current point (gameplay advances the point as he arrives); a fixed post: patrol round it

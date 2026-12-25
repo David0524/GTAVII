@@ -326,6 +326,13 @@ export interface UiHost {
   /** Is the world drawn round the camera now (every chunk the view wants resident and drawn, shaders linked)? A cutscene
    *  holds its first frame behind black until it is (at most 20 s), so it never opens on an unstreamed grey screen. */
   sceneReady?(): boolean;
+  /** What the camera's view still lacks, by name: blocks on their way, fronts showing their plain shell, programs, things left out of the last
+   *  picture. Empty: all of it is drawn (cinematics/rehearse.ts, before the opening's first picture). */
+  viewMissing?(/** the scene's own props and people */ own: import('three/webgpu').Object3D[]): string[];
+  /** the picture is shown: nothing waits for it any more */
+  viewDone?(): void;
+  /** pictures drawn to the end so far */
+  drawnFrames?(): number;
   /** Shader programs still compiling/linking (main.ts links.pending()): the warm-up hold also lets go once few are left. */
   pendingLinks?(): number;
   /** of them, those a film's own people wait for: they are invisible until then */
