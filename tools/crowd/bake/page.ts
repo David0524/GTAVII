@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { attribute, float, mix, normalView, vec3, texture, uv } from 'three/tsl';
+import { JOINTS } from '../../../src/characters/rig';
 import { packMesh } from '../../../src/characters/crowd/bakedPool';
 import { collect, lowMesh, type Soup, type View } from './lowmesh';
 import { createCharacterFactory } from '../../../src/characters/index';
@@ -40,6 +41,21 @@ async function build(seed: number, archetype: string, paint?: [string, string]) 
   const plain = (f: object, c: string) => ({ fabric: { ...f, color: c, color2: c, pattern: 'solid' } }), ow = paint ? { ...(o.outer ? { outer: plain(o.outer.fabric, paint[0]) } : { top: plain(o.top.fabric, paint[0]) }), bottom: plain(o.bottom.fabric, paint[1]) } : {};
   const ch = await factory.spawnAsync(g, { seed, archetype, overrides: { ...ow, ...(head ? { rbHead: head, headTint: tintFor(head, app.skin.tone) } : {}), ...(k ? { modelled: { id: k.id, keep: k.keep, style: k.style } } : {}) } });
   return { ch, g, app, o, headId: id };
+}
+
+/** A skirt hangs from the hips over legs that stand; here the legs are parted, and thighs came through it: painted into the picture as holes. The
+ *  legs end `above` m over the hem (the picture: just there, so that all of the skirt is cloth; the mesh: a hand higher, for a hem that swings up).
+ *  What hangs on bones the crowd doesn't know is the skirt (lowmesh.ts collect) */
+const BONE = new Map(JOINTS.map((j, i) => [j.name, i])), LEG = new Set(['thigh_l', 'thigh_r', 'calf_l', 'calf_r'].map((n) => BONE.get(n)!));
+function endLegs(root: THREE.Object3D, above: number) {
+  root.updateMatrixWorld(true); const v = new THREE.Vector3(), parts: { m: THREE.SkinnedMesh; y: Float32Array; leg: Uint8Array }[] = []; let hem = Infinity;
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !m.visible || !m.geometry.index) return; const g = m.geometry, p = g.attributes.position, si = g.attributes.skinIndex as any, sw = g.attributes.skinWeight as any, B = m.skeleton.bones.map((b) => BONE.get(b.name) ?? -1), y = new Float32Array(p.count), leg = new Uint8Array(p.count);
+    for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k); m.applyBoneTransform(k, v); y[k] = v.applyMatrix4(m.matrixWorld).y; let loose = 0, l = 0; for (let c = 0; c < 4; c++) { const j = B[si.getComponent(k, c)] ?? -1, w = sw.getComponent(k, c); if (j < 0) loose += w; else if (LEG.has(j)) l += w; } if (loose > 0.5) hem = Math.min(hem, y[k]); leg[k] = l > 0.5 ? 1 : 0; }
+    parts.push({ m, y, leg });
+  });
+  if (hem === Infinity) return;
+  for (const { m, y, leg } of parts) { const ix = m.geometry.index!, I = ix.array as Uint32Array; for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2]; if (leg[a] && leg[b] && leg[c] && Math.min(y[a], y[b], y[c]) > hem + above) I[t + 1] = I[t + 2] = a; } ix.needsUpdate = true; }
 }
 
 async function view(yaw: number, cx: [number, number, number], half: [number, number], px: [number, number], S = 3, data = false) {
@@ -147,7 +163,7 @@ async function folds(im: ImageData, views: View[], root: THREE.Object3D, amount:
 async function clothMask(seed: number, archetype: string, views: View[], hide: THREE.Object3D) {
   const pics: ImageData[] = []; hide.visible = false;
   for (const paint of [['#20c020', '#c020c0'], ['#c020c0', '#20c020']] as [string, string][]) {
-    const { ch, g } = await build(seed, archetype, paint), undo = unlit(ch.object), body = (ch as any).meshes[0] as THREE.Mesh, ix = body.geometry.index!, I = ix.array as Uint32Array; ch.object.updateMatrixWorld(true);
+    const { ch, g } = await build(seed, archetype, paint), undo = (endLegs(ch.object, 0.005), unlit(ch.object)), body = (ch as any).meshes[0] as THREE.Mesh, ix = body.geometry.index!, I = ix.array as Uint32Array; ch.object.updateMatrixWorld(true);
     for (const r of ((ch as any).asm.carried ?? []) as { v0: number; v1: number }[]) for (let t = 0; t < I.length; t += 3) if (I[t] >= r.v0 && I[t] < r.v1) I[t + 1] = I[t + 2] = I[t]; ix.needsUpdate = true;
     const im = new ImageData(AW, AH); for (const v of views) { if (v.carry) continue; const s = (await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]])).getContext('2d')!.getImageData(0, 0, v.rect[2], v.rect[3]); for (let y = 0; y < v.rect[3]; y++) im.data.set(s.data.subarray(y * v.rect[2] * 4, (y + 1) * v.rect[2] * 4), ((v.rect[1] + y) * AW + v.rect[0]) * 4); }
     pics.push(im); undo(); g.removeFromParent(); ch.dispose();
@@ -183,7 +199,9 @@ async function lum(hp: THREE.Vector3, H: number) {
   const { ch, g, app, o, headId } = await build(seed, archetype), H = app.stature, hp = ch.jointWorld('Head') as THREE.Vector3;
   ch.object.updateMatrixWorld(true);
   const body = (ch as any).meshes[0] as THREE.Mesh, ranges = ((ch as any).asm.carried ?? []) as { v0: number; v1: number }[], held = { mesh: body, ranges };
+  endLegs(ch.object, 0.1);
   const soup = collect(ch.object, (ch.jointWorld('pelvis') as THREE.Vector3).y, (ch.jointWorld('eye_l') as THREE.Vector3).clone(), held); // before the first draw: the hair's CPU arrays are released after it
+  endLegs(ch.object, 0.005);
   await view(0, [0, H / 2, 0], [0.5, 1], [32, 64]); // links the programs
   // the person with empty hands (0), or one held thing alone
   const ix = body.geometry.index!, all = Uint32Array.from(ix.array), I = ix.array as Uint32Array, seenM = new Map<THREE.Object3D, boolean>(); ch.object.traverse((o: THREE.Object3D) => { if ((o as THREE.Mesh).isMesh) seenM.set(o, o.visible); });
