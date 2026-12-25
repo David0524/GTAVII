@@ -645,6 +645,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.rgb = shopRGB(lit2, (i * 0.618 + salt) % 1, (b - a) / 2, entries?.[i]?.kindId ?? 0, h - 1.05 - 0.55); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55]; // (the glass's real top: with the default the room's ceiling cut across it, white and black)
       // 2 cm proud of the wall line: interiors' unit fronts sit on d = 0 and z-fought this glass into white noise
       k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a - 0.01, b + 0.01, 0.0, h - 0.99, 0.02); k.rgb = null; k.uvMap = null;
+      { const foot = Math.min(footAt(k, a), footAt(k, b)); if (foot < 0) { k.grime = 0.6; k.wall('shopfront', a - 0.01, b + 0.01, foot, 0.0, 0.02); k.grime = 0.7; } } // down to the sidewalk where it slopes: the room's floor showed under the glass
       if (lit2 || entries?.[i]?.unit) { // the pavement light pool on Low too (2 tris)
         const m2 = (a + b) / 2; k.rgb = [0.7 + ((i * 0.618) % 1) * 0.5, (b - a) / 2 - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - m2, d2 - 0.02];
         pavePool(k, a - 2.2, b + 2.2, 0.02, 3.4); k.rgb = null; k.uvMap = null;
