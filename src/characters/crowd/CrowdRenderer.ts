@@ -541,10 +541,17 @@ export class CrowdRenderer {
   }
   /** Pool people have one look each: someone new takes the first person (from their own hash on) with no copy within COPY_R,
    *  else the one whose nearest copy is furthest away. Once per agent, when the renderer first sees it. */
+  /** A street that fills at once (loading, a jump across town): whoever stands nearest is chosen first, so that the doubles there have to be are far off. In the
+   *  order of the list they stood next to each other in front of the camera */
+  private casting = new Map<number, { x: number; y: number; z: number; want: number; vx: number; vz: number }>();
+  private castNearest(list: readonly AgentView[]) {
+    this.casting.clear(); if (!this.pool || !this.poolIdx.size) return; let n = 0; for (const a of list) if (!this.agents.has(a.id)) n++; if (n < 12) return;
+    const d = (a: AgentView) => Math.hypot(a.x - this.cp.x, a.z - this.cp.z); for (const a of list.filter((q) => !this.agents.has(q.id)).sort((p, q) => d(p) - d(q))) { const [vx, vz] = this.walkOf(a, undefined); this.casting.set(a.id, { x: a.x, y: a.y, z: a.z, want: this.wantedTemplate(a), vx, vz }); }
+  }
   private farthestCopy(a: AgentView, all: number[], k0: number, wide?: number[]): number {
     // a kind with a sex and an age range takes only pool people who fit it (any, if none does: the near ring then builds its own)
     const fit = KIND[a.archetype.replace(/^npc\./, '')] ? all.filter((i) => this.fits(a.archetype, this.personOf(i))) : all, ids = fit.length ? fit : all;
-    const others = function* (this: CrowdRenderer) { for (const [id, s] of this.agents) { if (s.want !== undefined && id !== a.id) yield { x: s.lastX, z: s.lastZ, y: s.y ?? a.y, want: s.want, vx: s.vx, vz: s.vz }; } }, me = this.agents.get(a.id), v = this.walkOf(a, me);
+    const others = function* (this: CrowdRenderer) { for (const [id, s] of this.agents) { if (s.want !== undefined && id !== a.id) yield { x: s.lastX, z: s.lastZ, y: s.y ?? a.y, want: s.want, vx: s.vx, vz: s.vz }; } for (const c of this.casting.values()) yield c; }, me = this.agents.get(a.id), v = this.walkOf(a, me);
     return farthest(ids, k0, a.x, a.y, a.z, others.call(this), (i) => this.personOf(i)?.headId, v[0], v[1], wide);
   }
   private dyeCache = new Map<number, Dye[]>();
@@ -979,12 +986,13 @@ export class CrowdRenderer {
     const nearCands = this.nearCands; nearCands.length = 0;
     const sphere = this.sphere;
     const states = this.frameStates; states.length = 0;
+    this.castNearest(list);
     for (const a of list) {
       let st = this.agents.get(a.id);
       // the template this agent is meant to wear, chosen over the whole PLAN (stable while the pool fills from the worker);
       // until it is built the agent borrows a ready one of its archetype/family, then switches once (it stayed on the
       // borrowed one before: with worker builds the whole street wore the first few templates)
-      const want = st?.want ?? this.wantedTemplate(a); if (st) st.want = want;
+      const want = st?.want ?? this.casting.get(a.id)?.want ?? this.wantedTemplate(a); this.casting.delete(a.id); if (st) st.want = want;
       // an interior occupant whose class template is still queued (built last: High queues ~70 before them) has it moved
       // to the head of the queue, once: a room's staff read in their work dress seconds after the pool starts, not minutes
       if (!this.templates[want] && !this.bumped.has(want) && a.archetype.includes('occupant.') && !OLD_OCC_ORDER) {
