@@ -213,7 +213,7 @@ const NEAR_LOD0_R = qn('nearlod0r', 4);
 const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes('nearbydist'), NEAR_SPARE = qn('nearspare', -1);
 /** Baked people beyond the tier's templates (?crowdpeople= the whole number): they bring their walks and their baked body, no template
  *  body is ever built for them, and they join when both are in */
-const MORE_PEOPLE = { low: 0, medium: 14, high: 46, ultra: 114 } as const, // 44, 90 and 167 in all (oversight, 2026-12-24)
+const MORE_PEOPLE = { low: 0, medium: 44, high: 46, ultra: 114 } as const, // 74, 90 and 167 in all (oversight, 2026-12-24)
    PEOPLE = qn('crowdpeople', 0);
 /** columns of ATLAS_ROWS frames for so many bodies: about 810 frames each (their own captured walk, the core clips, a share of the rest) */
 export const atlasCols = (bodies: number) => Math.ceil((bodies * 830) / ATLAS_ROWS) + 1;
@@ -820,6 +820,19 @@ export class CrowdRenderer {
     return b?.length ? b[(variant >>> 3) % b.length] : T;
   }
   private clock = 0;
+  /** Is the person drawn for this ped a woman? For voices: they must match the body on screen, and who plays whom is decided here (casting.ts), not by
+   *  the ped's numbers. null: not drawn (yet) */
+  isWoman(id: number): boolean | null {
+    const st = this.agents.get(id); if (!st) return null;
+    const app = st.near?.appearance ?? this.personOf(st.want ?? -1) ?? this.templates[st.tpl]?.appearance; return app ? app.sex < 0.5 : null;
+  }
+  /** Open umbrellas within r metres of (x, z): the middle of the canopy (rain patters on them: audio) */
+  umbrellasNear(x: number, z: number, r: number): { x: number; y: number; z: number }[] {
+    const out: { x: number; y: number; z: number }[] = [];
+    for (const id of this.umbrellaIds) { const st = this.agents.get(id); if (st && Math.hypot(st.lastX - x, st.lastZ - z) <= r) out.push({ x: st.lastX, y: (st.y ?? 0) + (this.templates[st.tpl]?.height ?? 1.7) + 0.25, z: st.lastZ }); }
+    return out;
+  }
+  private umbrellaIds = new Set<number>();
   /** A sim event's one-shot on a ped (vendorServed -> 'vendor_serve', vendorCall -> 'vendor_call', vendorShout -> 'vendor_shout', vendorAct right_cart -> 'right_cart', a paying customer -> 'pay'). */
   trigger(id: number, action: string) {
     const st = this.agents.get(id), def = VENDOR_ONE_SHOTS[action];
@@ -920,7 +933,7 @@ export class CrowdRenderer {
       if (st.dropped && this.templates[st.tpl]) this.bag(a, st, this.templates[st.tpl]);
       st.simState = a.state;
       if (dt > 0) { const k = Math.min(1, dt * 6); st.vx += ((a.x - st.lastX) / dt - st.vx) * k; st.vz += ((a.z - st.lastZ) / dt - st.vz) * k; }
-      st.lastX = a.x; st.lastZ = a.z; st.y = a.y;
+      st.lastX = a.x; st.lastZ = a.z; st.y = a.y; if (a.umbrella) this.umbrellaIds.add(a.id); else this.umbrellaIds.delete(a.id);
       { const lp = this.lastPos.get(a.id); if (lp) { lp[0] = a.x; lp[1] = a.z; } else this.lastPos.set(a.id, [a.x, a.z]); }
       const d = cam ? Math.hypot(a.x - cp.x, a.z - cp.z) : 0;
       st.d = d;
@@ -1050,7 +1063,7 @@ export class CrowdRenderer {
     }
     if (this.batch) { this.batch.commit(); const b = this.batch.drawn; if (b.people) { draws++; tris += b.tris; midTris += b.tris; } this.stats.batchShapes = b.shapes; }
     if (this.shadowBatch) { this.shadowBatch.commit(); if (!this.shadowOn) this.shadowBatch.visible = false; this.batch!.castShadow = !this.shadowOn; this.stats.shadowShapes = this.shadowBatch.drawn.shapes; this.stats.shadowTris = this.shadowBatch.drawn.tris; }
-    for (const [id, st] of this.agents) if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); }
+    for (const [id, st] of this.agents) if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); this.umbrellaIds.delete(id); }
     const instDraws = draws; let nearDraws = 0, nearTris = 0, shadowDraws = 0;
     for (const t of ready) for (const l of t.lods) if (l.count && l.mesh.castShadow) shadowDraws++;
     for (const st of this.agents.values()) if (st.near && st.nearFrame === frame) { draws += st.near.stats.draws; tris += st.near.stats.tris; nearDraws += st.near.stats.draws; nearTris += st.near.stats.tris; }
