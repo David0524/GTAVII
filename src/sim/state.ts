@@ -5,6 +5,8 @@ import type { AgentGrid, Network } from './network';
 import type { BusStop } from './laneFormat';
 import type { VehicleClass } from '../shared/traffic';
 
+/** how a called cab comes: the lane he leaves each block by and the turn he takes there, then the curb lane, how far along it, and which curb */
+export interface CabWay { lanes: number[]; conns: number[]; lane: number; stop: number; kerb: 1 | -1; pen: number }
 export interface Vehicle {
   id: number; kind: VehicleKind; vclass: VehicleClass; lights: number; arch: ArchetypeRt; variant: number; alive: boolean;
   link: number; prevLink: number; s: number; v: number; acc: number; len: number; wid: number;
@@ -28,7 +30,7 @@ export interface Vehicle {
   /** generic destination routing (player cab rides) */
   dest: { x: number; z: number } | null;
   /** player cab ride: pickup -> waiting -> riding -> arrived */
-  ride: { phase: 'pickup' | 'waiting' | 'riding' | 'arrived'; t: number } | null;
+  ride: { phase: 'pickup' | 'waiting' | 'riding' | 'arrived'; t: number; way?: CabWay } | null;
   /** service vehicles: next timed stop / chime; special role (street sweeper) */
   svcT: number; svcRole: string;
   x: number; z: number; yaw: number; px: number; pz: number; pyaw: number;
@@ -63,6 +65,8 @@ export interface Ped {
   regular?: string;
   /** seconds stalled in a knot of walkers (peds.ts: squeeze past after 6 s) */
   jamT: number;
+  /** ground really covered lately, m/s along the way (walk); where the last step began */
+  got: number; wx: number; wz: number;
   /** until when they may walk outside the walking strip, along the kerb (squeezing past something that fills it) */
   wideT: number;
   /** set by other modules (park bench, walkDirections, doors, incidents): declared so every ped has one shape */
@@ -127,6 +131,10 @@ export interface Ped {
   /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */
   turnTo?: number; turnNode?: number;
   /** looking at the player until this sim time (someone who greets or remarks on them) */ eyesT: number; /** when they last kept out of the player's way (memory.ts) */ shunT: number; /** where this ped is in the views (writePedViews) */ vi: number;
+  /** reactions (react.ts): which one ('' none), its beat, who they're gathered round; what they react to; until when they're shaken / won't take
+   *  notice of a gun again / have told someone; when they last started; a dive's sideways speed */
+  /** what shook them last: shot | punch | gun | car */ why: string;
+  rk: string; rp: number; rq: number; srcX: number; srcZ: number; shakenT: number; gunT: number; toldT: number; startT: number; diveV: number;
   /** knocked down at a run: the speed they went down at (0: not sliding), and for how long so far */ slideV: number; slideT: number;
 }
 
@@ -142,7 +150,7 @@ export interface CopState {
   block?: boolean;
   /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
   goalGroup?: number;
-  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow' | 'mission'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';
+  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow' | 'mission'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle' | 'stand';
   /** ram: earliest next attempt */
   ramCd?: number;
   x: number; z: number; cx: number; cz: number; radius: number; yaw: number; target: string | null; urgent: boolean; siren: boolean; maxSpeed: number;
@@ -154,6 +162,12 @@ export interface CopState {
   hold?: boolean; flee?: { x: number; z: number; vx: number; vz: number } | null; pace?: number; ghost?: string; /** the actor this one is after (chasedrive.ts) */ chaseId?: string;
   /** seconds left of squeezing past a standing queue (down the gutter side, as a siren would) */
   jamT?: number;
+  /** the officer who got out of this car / the car this officer got out of (-1: none); done: called off, on their way back */
+  crew?: number; car?: number; done?: boolean;
+  /** past the turn for the scene: the lane this was judged on, and whether the way round is a long one; seconds spent near the scene */
+  farL?: number; far?: boolean; nearT?: number;
+  /** the next turn on its way, this junction's or the one after's (Turn) */
+  soon?: number;
   /** passed the scene at speed with no room on that block: pull in on the next one */
   pullInNext?: boolean;
 }
@@ -193,7 +207,7 @@ export interface Stats {
 
 export interface SimCore {
   net: Network; rng: Rng; reg: ArchetypeRegistry;
-  t: number; minute: number; weather: 'clear' | 'overcast' | 'rain'; /** how hard it's raining, 0..1 (0.7: ordinary rain) */ rain: number;
+  t: number; minute: number; /** 0 = Sunday (Simulation.setDay) */ dow: number; weather: 'clear' | 'overcast' | 'rain'; /** how hard it's raining, 0..1 (0.7: ordinary rain) */ rain: number;
   vehicles: Vehicle[]; peds: Ped[];
   occ: Vehicle[][]; occDirty: number[];
   pGrid: AgentGrid; vGrid: AgentGrid;
@@ -203,6 +217,7 @@ export interface SimCore {
   parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1, parkedOnly?: boolean): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number; near(x: number, z: number, r: number): { x: number; z: number; yaw: number; len: number; wid: number }[] };
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
+  /** people's reactions (react.ts) */ react?: import('./react').Reactions;
   /** a wind gust round a corner (park.ts: the Flatiron prow): walkers within r slow into it (dx, dz: the way it blows), k 0..1 */
   gust?: { x: number; z: number; r: number; dx: number; dz: number; k: number } | null;
   /** storefront spot -> shop bay id (setShopBays) */

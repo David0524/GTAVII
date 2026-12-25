@@ -29,7 +29,7 @@ const page = await browser.newPage({ viewport: { width: +(opt.w ?? 480), height:
 page.setDefaultTimeout(BUDGET);
 const seen = new Set<string>();
 // how many of the new building fronts near the camera are really in, and how many still stand as plain shells
-const fronts = async (when: string) => say(`fronts ${when}: ${await page.evaluate(() => { const T = (window as any).__T74, H = T.world?.heroes; if (!H) return 'no heroes'; const all = [...H.heroes.values()], c = T.camera.position, d = (h: any) => { const b = h.box ?? H.boxOf(h.id); return Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[1]), Math.max(b[2] - c.z, 0, c.z - b[3])); }; const near = all.filter((h) => d(h) < 120); return `${near.filter((h) => H.heroIds.has(h.id)).length} of ${near.length} within 120 m, ${H.heroIds.size} of ${all.length} in all, frames drawn ${T.drawnFrames}, near street ${JSON.stringify(T.nearStreet?.last ?? null)}`; }).catch((e) => String(e).slice(0, 120))}`);
+const fronts = async (when: string, must = false) => { const t = String(await page.evaluate(() => { const T = (window as any).__T74, H = T.world?.heroes; if (!H) return 'no heroes'; const all = [...H.heroes.values()], c = T.camera.position, d = (h: any) => { const b = h.box ?? H.boxOf(h.id); return Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[1]), Math.max(b[2] - c.z, 0, c.z - b[3])); }; const near = all.filter((h) => d(h) < 120); return `${near.filter((h) => H.heroIds.has(h.id)).length} of ${near.length} within 120 m, ${H.heroIds.size} of ${all.length} in all, frames drawn ${T.drawnFrames}, near street ${JSON.stringify(T.nearStreet?.last ?? null)}`; }).catch((e) => String(e).slice(0, 120))); say(`fronts ${when}: ${t}`); const m = /^(\d+) of (\d+) within/.exec(t); if (must && m && m[1] !== m[2]) fail.push(`fronts ${when}: only ${m[1]} of ${m[2]} near the player`); };
 page.on('pageerror', (e) => { fail.push(`page error: ${e.message.slice(0, 300)}`); });
 let cardUp = ''; // loading's rehearsal (cinematics/rehearse.ts) says when the opening may be seen; before that all is behind the card
 page.on('console', (m) => { const t = m.text(); if (/^\[(opening|near street)\]/.test(t)) { if (t.startsWith('[opening]')) cardUp = t; say(`  ${t.slice(0, 900)}`); } if (/GL_INVALID|Device Lost|castReady did not resolve/i.test(t)) fail.push(`console: ${t.slice(0, 300)}`); if ((m.type() === 'error' || m.type() === 'warning') && !/404/.test(t) && !seen.has(t.slice(0, 80))) { seen.add(t.slice(0, 80)); say(`  ${m.type()}: ${t.slice(0, 260)}`); } });
@@ -75,7 +75,7 @@ try {
   if (!opened) fail.push('never reached the opening'); else if (!played) fail.push(`never reached play (screen ${last?.screen})`);
   if (played) {
     const f0 = await ask<number>('__T74.drawnFrames') ?? 0; await page.waitForFunction(`__T74.drawnFrames >= ${f0 + 12}`, undefined, { timeout: 600_000, polling: 1000 }).catch(() => fail.push('fewer than 12 frames drawn in 10 min of play'));
-    await fronts('at control'); await shot('play'); await fronts('after the picture'); say(`play: ${JSON.stringify(last)}`);
+    await fronts('at control'); await shot('play'); await fronts('after the picture', true); say(`play: ${JSON.stringify(last)}`);
     if (!last!.named.includes('char.carl_mayhew')) fail.push('no companion (char.carl_mayhew) in the scene 240 s into play');
     if (last!.standIn && last!.standIn !== 0) fail.push(`stand-in body seen: ${JSON.stringify(last!.standIn)}`);
     if (last!.guard) fail.push(`${last!.guard} caught frame errors: ${await ask('JSON.stringify([...__T74.frameGuard.errors].slice(0, 5))')}`);
