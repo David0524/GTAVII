@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { OPEN_COUNTERS } from '../facade';
 import { doorSides } from './doorSides';
 import { isTraced, windowLight } from './daylight';
 import { HERO_CHILDREN } from '../heroChildren';
@@ -135,7 +136,7 @@ export class Interiors {
   doorsForChunk(i: number, j: number): readonly DoorRec[] {
     const key = ckey(i, j); let d = this.doorCache.get(key);   // numeric: nearestDoor calls this 9x a query (perf 10 Dec)
     if (!d) {
-      d = (this.byChunk.get(key) ?? []).map(({ b, u }) => unitDoor(u, b));
+      d = (this.byChunk.get(key) ?? []).filter(({ u }) => !OPEN_COUNTERS.has(u.id)).map(({ b, u }) => unitDoor(u, b));
       for (const b of this.facadeByChunk.get(key) ?? []) b.facadeDoors.forEach((fd, k) => d!.push(facadeDoorRec(fd, b, k)));
       this.doorCache.set(key, d);
     }

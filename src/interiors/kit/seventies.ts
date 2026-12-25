@@ -5,6 +5,7 @@
  */
 import PAPERS from '../../../content/room_papers.json';
 import type { Kit } from './Kit';
+import type { VariantWhen } from '../spec';
 import { M, Pat, tint, type Mat } from './materials';
 type V3 = [number, number, number];
 export interface Fr { x: number; z: number; yaw: number }
@@ -90,10 +91,10 @@ export function numberPlate(k: Kit, x: number, y: number, z: number, nx: number,
   k.artSlot('sign', x, y, z, w, h, nx, nz, undefined, undefined, 'int.brass_plate'); k.art[k.art.length - 1].text = label;
 }
 /** One of narrative's papers (content/room_papers.json) on a wall; lean = pinned a little askew (degrees) */
-export function paper(k: Kit, id: string, x: number, y: number, z: number, nx: number, nz: number, o: { flat?: number; w?: number } = {}) {
+export function paper(k: Kit, id: string, x: number, y: number, z: number, nx: number, nz: number, o: { flat?: number; w?: number; /** up only while this holds */ when?: VariantWhen } = {}) {
   const p = PAPERS.papers.find((q) => q.id === `paper.${id}`); if (!p) return; const s = o.w ? o.w / p.sizeM[0] : 1;
   const style = /pen|ballpoint|marker|Odessa|Hollis,|Carmen|Gus|Teddy|Manny/i.test(p.hand ?? '') && !/^typed/.test(p.hand ?? '') ? 'hand' : /yellow/.test(p.hand ?? '') ? 'yellow' : 'typed';
-  k.artSlot('notice', x, y, z, p.sizeM[0] * s, p.sizeM[1] * s, nx, nz, undefined, undefined, `int.paper_${style}`, o.flat === undefined ? undefined : { yaw: o.flat }); k.art[k.art.length - 1].text = p.text.join('|');
+  k.artSlot('notice', x, y, z, p.sizeM[0] * s, p.sizeM[1] * s, nx, nz, undefined, undefined, `int.paper_${style}`, o.flat === undefined ? undefined : { yaw: o.flat }); k.art[k.art.length - 1].text = p.text.join('|'); if (o.when) k.art[k.art.length - 1].when = o.when;
 }
 /** A cork notice board in an oak frame, for real sheets to be pinned on (center x, y, z at the wall; n = out of the wall) */
 export function corkBoard(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, cork = '#a67c4e') {
