@@ -224,6 +224,7 @@ export class DialogueSystem {
   /** A random line of `context` from a bark pool, spoken at `at` (no-op if the pool or context is missing). */
   /** Tests: false silences ambient barks (vendors, crowd, horns' opinions...) so a measurement has a clean baseline. */
   ambientBarks = true;
+  /** How long the bark begun last takes. */ lastBarkS = 0;
   hush = new Hush(() => this.env.ctx.currentTime);
   async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[], filter?: 'pa' | 'pa_far', who?: string): Promise<boolean> {
     if (!this.ambientBarks) return false;
@@ -250,7 +251,7 @@ export class DialogueSystem {
   /** NPC bark: short positional line (archetype barks come from the narrative's barks files). */
   bark(text: string, at: Vec3 | (() => Vec3), speaker = 'npc', subtitle = false, emotion = 'neutral', buf: AudioBuffer | null = null, filter?: 'pa' | 'pa_far') {
     const line: Line = { id: `bark${++lineSerial}`, speaker, text, emotion };
-    const { duration } = this.speak(line, { at, unkeyed: true, gain: 0.9, filter, onDone: () => {} }, buf);
+    const { duration } = this.speak(line, { at, unkeyed: true, gain: 0.9, filter, onDone: () => {} }, buf); this.lastBarkS = duration;
     if (subtitle) this.fire('subtitle', { id: line.id, speaker, text, duration: Math.max(duration, readingTime(text)), channel: 'ambient', overheard: true, at: typeof at === 'function' ? at() : at });
   }
 

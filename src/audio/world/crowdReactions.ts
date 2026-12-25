@@ -15,6 +15,7 @@ import type { Footsteps } from './footsteps';
 import { setTimeoutAudio } from './ambience';
 import { hyp } from '../core/hyp';
 import { dayPart } from './dayPart';
+import type { ShotStreet } from './shotStreet';
 
 type BarkFn = (pool: string, context: string, at: () => Vec3, emotions?: readonly string[], who?: string) => Promise<boolean>;
 const BY_RESPONSE: Record<string, readonly string[]> = { angry: ['angry'], annoyed: ['annoyed', 'brisk'], frightened: ['startled', 'hurt', 'worried', 'scared'] };
@@ -29,6 +30,7 @@ export class CrowdReactions {
   stats = { bumps: 0, lines: 0, gotUp: 0, litter: 0, scatters: 0, greets: 0, ambient: 0, daily: 0, reacts: 0, screams: 0, gasps: 0, indoors: 0 };
   /** true a woman, false a man, null: not known (AudioSystem.womanOf). */
   womanOf: (id: number) => boolean | null = () => null;
+  street: ShotStreet | null = null;
 
   constructor(private env: Env, private steps: () => Footsteps | null, private bark: BarkFn, private baseUrl: string) {}
 
@@ -81,6 +83,7 @@ export class CrowdReactions {
    */
   private greet(e: { id?: number; pool?: string; context?: string; x: number; z: number; ambient?: boolean; react?: boolean; who?: string }) {
     if (e?.id !== undefined && e.id === this.cried) { this.cried = null; return; } // the one who just screamed says no words as well
+    if (/^(barks\.)?shot_street$/.test(e?.pool ?? '')) { this.street?.say(e); return; }
     // People in a room (sim decides who, how many and when; `who` staff or guest: a guest never says the desk man's line).
     if (/^(barks\.)?indoor_fear$/.test(e?.pool ?? '') && e.context) { if (!this.near(e, 25)) return; const head: Vec3 = [e.x, this.env.vm.listener.position[1], e.z]; void this.bark('indoor_fear', e.context, () => head, undefined, e.who ?? 'guest').then((ok) => { if (ok) this.stats.indoors++; }); return; }
     // A shot, a blow, a car on the sidewalk, someone down (sim/react.ts): up to three voices at once, then room for the next lot; heard farther
