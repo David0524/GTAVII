@@ -32,7 +32,7 @@ export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body
   return null;
 }
 /** Low draws a smooth face and one solid shell of hair: loose or soft hair on anyone under forty-five is put up or set there (appearance.ts streetCut) */
-export const lowCut = (a: Appearance) => (a.age < 45 && YOUNG_HAIR.test(a.hair.style) ? (a.sex >= 0.5 ? 'sidePart' : (a.seed >>> 7) & 1 ? 'updo' : 'setCurls') as const : null);
+export const lowCut = (a: Appearance): Appearance['hair']['style'] | null => (a.age < 45 && YOUNG_HAIR.test(a.hair.style) ? (a.sex >= 0.5 ? 'sidePart' : (a.seed >>> 7) & 1 ? 'updo' : 'setCurls') : null);
 const kept = new Map<string, number>();
 /** `seed`, or the person who takes their place: the same sex, and of thirty who pass the one nearest in height, build, skin and age. So a refused
  *  youth becomes somebody older of the same stature, not somebody taller, and the street keeps its short, its slight and its mix (counted in
