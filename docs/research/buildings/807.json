@@ -906,55 +906,17 @@
    "today": "1-807-not known"
   },
   "gameId": null,
-  "address": "Sixth Avenue, northwest corner of W 31st",
+  "address": "Sixth Avenue, southwest corner of W 32nd",
   "name": null,
   "built": "not known",
   "demolished": null,
   "heightM": 28.3,
   "storeys": 7,
   "footprint": null,
-  "use": "Offices over shops",
+  "use": "Offices over shops; hot dog stand and pawnbroker in 1974",
   "front": {
-   "corner": "Dark brick corner building with stone trim: round-arched windows on the top floors, grouped windows below, dark cornice; a white sign band round the second floor, shops with red and white signs below; an advertising board on the W 31st side."
-  },
-  "sides": null,
-  "shops1974": [],
-  "changes": "1980s signs: a dental center on the second floor.",
-  "photos": [
-   {
-    "link": "https://80snyc.bdon.org/photos/1/00807/0043.jpg",
-    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
-    "callNumber": "Manhattan block 807 lot 43",
-    "date": "1983-88",
-    "shows": "Front",
-    "rights": "City of New York; study only, no commercial use without permission"
-   }
-  ],
-  "records": [],
-  "confidence": "C",
-  "openQuestions": [],
-  "verdict": "missing",
-  "verdictWhy": "The map has no building at this place. The city record has three parts here, 28.3 m at the corner, 17.7 and 20.4 m behind.",
-  "grade": 1,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
- },
- {
-  "lot": {
-   "1974": "1-807, lot not known",
-   "today": "not known"
-  },
-  "gameId": null,
-  "address": "Sixth Avenue, southwest corner of W 32nd",
-  "name": null,
-  "built": null,
-  "demolished": "before today; date not known",
-  "heightM": null,
-  "storeys": "not known; at least 2",
-  "footprint": null,
-  "use": "Hot dog and drink stand, pawnbroker upstairs",
-  "front": {
-   "sixthAvenue, 1974": "Dark front. Shop open to the sidewalk under a dark awning with white lettering (frankfurters, cold drinks, hamburgers) and a row of bare bulbs along its edge; above it a white board, black letters FRANKS, (BUR)GERS, FRESH FRUIT DRINKS, and a red soft drink disk as high as the board; a flat hanging sign LUNCH FRANKFURTERS over the corner. Second floor: dark windows with LOANS in gold letters."
+   "corner": "Dark brick corner building with stone trim: round-arched windows on the top floors, grouped windows below, dark cornice; a white sign band round the second floor, shops with red and white signs below; an advertising board on the upper floors near the corner.",
+   "corner, street level, 1974": "Dark front. Shop open to the sidewalk under a dark awning with white lettering (frankfurters, cold drinks, hamburgers) and a row of bare bulbs along its edge; above it a white board, black letters FRANKS, (BUR)GERS, FRESH FRUIT DRINKS, and a red soft drink disk as high as the board; a flat hanging sign LUNCH FRANKFURTERS over the corner. Second floor: dark windows with LOANS in gold letters."
   },
   "sides": null,
   "shops1974": [
@@ -967,8 +929,16 @@
     "year": "1974 photo"
    }
   ],
-  "changes": null,
+  "changes": "1980s signs: a dental center on the second floor.",
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
    {
     "link": "https://www.flickr.com/photos/asterisktom/5251997513",
     "archive": "Flickr, asterisktom",
@@ -979,14 +949,14 @@
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Height and upper floors.",
-   "Lot and game building."
+   "That the 1974 picture shows this same house follows from the corner and the dark front; its upper floors are outside that picture."
   ],
-  "verdict": "not compared",
-  "verdictWhy": "Seen at the edge of a photo; which game building stands on this corner was not checked against the map.",
-  "grade": null,
-  "visibility": null
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this place. The city record has three parts here, 28.3 m at the corner, 17.7 and 20.4 m behind. Corrected 2026-12-25: this corner was named W 31st before; that corner is 875 Sixth. The outline was right all along.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

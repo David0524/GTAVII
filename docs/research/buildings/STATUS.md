@@ -93,7 +93,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [804](804.md) | Sixth to Seventh Avenue, W 28th to W 29th (flower market, north side): whole block | 39 | 0 | 2 | 36 | 1 | 0 | 29 | 0 |
 | [805](805.md) | Sixth to Seventh Avenue, W 29th to W 30th: whole block | 20 | 0 | 3 | 17 | 0 | 0 | 16 | 0 |
 | [806](806.md) | Sixth to Seventh Avenue, W 30th to W 31st: whole block | 23 | 0 | 4 | 19 | 0 | 0 | 18 | 0 |
-| [807](807.md) | Sixth to Seventh Avenue, W 31st to W 32nd: whole block | 20 | 0 | 5 | 14 | 1 | 0 | 16 | 0 |
+| [807](807.md) | Sixth to Seventh Avenue, W 31st to W 32nd: whole block | 19 | 0 | 6 | 12 | 1 | 0 | 16 | 0 |
 | [808](808.md) | Sixth to Seventh Avenue, W 32nd to W 33rd: whole block | 2 | 1 | 1 | 0 | 0 | 0 | 2 | 0 |
 | [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: nearly the whole block | 28 | 1 | 1 | 26 | 0 | 0 | 21 | 0 |
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: whole block | 4 | 4 | 0 | 0 | 0 | 0 | 1 | 0 |
@@ -105,7 +105,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
 | [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | | **2153** | 62 | 269 | 1717 | 71 | 34 | 728 | 0 |
+| **All** | | **2152** | 62 | 270 | 1715 | 71 | 34 | 728 | 0 |
 
 ## Checked by the lead
 
