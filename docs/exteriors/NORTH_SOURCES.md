@@ -194,3 +194,14 @@ New ids follow building research's numbers (920xxx west, 900xxx east).
 
 ### W 45th to W 46th, Broadway to the Piccadilly (1017.json; past the player's line)
 Known: the block-long billboard over both Broadway houses with shop signs under it and a marquee at W 46th (photograph of 1978); brick fronts with three tall windows (Bijou, Morosco), the glazed diamond wall at 210 W 46th, the pale flats beside it. Guessed: what the billboard showed in 1974, all of the Piccadilly's tower (no picture found), widths.
+
+## Eighth Avenue, W 41st to W 40th, east side (block 1012), and signs hung over the sidewalk (25 Dec)
+
+| What | Known from | Guess |
+|---|---|---|
+| 636 Eighth: narrow corner, three storeys of cream glazed terracotta, two upright LIQUOR signs, bar neon red and green | color photograph of about 1977, night photograph of 1975 (Flickr 44661890450, 46724682864), 80s tax photograph 1012/0061 | width on the avenue (8 m) |
+| 630-634: red brick house with fire escape and a school's roof board, dark brick houses, stucco under white boards | the same two, and 1973 from above (Flickr 29386162733) | widths, order south of the red house |
+| 620-628: bands of glass and blue-green panels, six storeys | 80s tax photograph 1012/0001 | that it stood in 1974 |
+| Boxes hung at right angles over the W 42nd sidewalk, three to five in 40 m near Eighth | color photograph of 1971 (Flickr 6859895753) | which house had which |
+| Tall WELCOME panel beside the corner house, clock over the Rotterdam's sign | photographs of 1972, 1973, 1975 (Flickr 52036346489; cinematreasures 481188, 276498, both by daylight) | the clock's height |
+| Grand Central: bare ends, narrower arches down to the terrace with close bars; Library: open porch, higher gable | 80s tax photographs 1280/0001, 1257/0001 | bar spacing |
