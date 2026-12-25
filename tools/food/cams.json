@@ -1,4 +1,5 @@
 [
+  {"unit": "interior.herald_lunch_counter", "name": "guest", "at": [2.56, 1.33, 5.02], "look": [1.72, 1.03, 5.12], "fov": 58},
   {"unit": "interior.herald_lunch_counter", "name": "sit", "at": [2.6, 1.32, 5.1], "look": [2.0, 1.03, 5.1], "fov": 40},
   {"unit": "interior.herald_lunch_counter", "name": "macro", "at": [2.3, 1.2, 4.92], "look": [2.0, 1.03, 5.1], "fov": 40},
   {"unit": "interior.herald_lunch_counter", "name": "stand", "at": [3.3, 1.62, 5.8], "look": [2.0, 1.0, 5.1], "fov": 45},

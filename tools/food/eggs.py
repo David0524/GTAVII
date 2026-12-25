@@ -20,7 +20,7 @@ h = thin + frill + (n2 - .5) * .0007 * smooth(0, .004, dist); yolk = np.zeros((N
 for x, y, r, k in YK:
     d = np.hypot(X - x, Y - y) * (1 + .05 * np.sin(np.arctan2(Y - y, X - x) * 2 + x * 90)); t = np.hypot(wx - x, wy - y) + (n2 - .5) * .004
     a = 1 - smooth(r + .0065, r + .0125, t); h += a * .0034; alb = np.maximum(alb, a)                 # the thick white stands in a ring round the yolk
-    dome = np.sqrt(np.clip(1 - (d / r) ** 2, 0, 1)); base = .0042; top = base + .0108 * k * dome ** .82; m = smooth(r * 1.015, r * .975, d)
+    dome = np.sqrt(np.clip(1 - (d / r) ** 2, 0, 1)); base = .0042; top = base + .0142 * k * dome ** .9; m = smooth(r * 1.015, r * .975, d)
     h = h * (1 - m) + np.maximum(h, top) * m; h -= .0010 * np.exp(-((d - r * 1.06) / .0011) ** 2); yolk = np.maximum(yolk, smooth(r * 1.0, r * .955, d)); veil = np.maximum(veil, smooth(r * .55, r * 1.0, d + (n1 - .5) * .012) * m)
 bub = np.zeros((N, N))                                                                               # blisters set in the thin white
 for _ in range(150):
