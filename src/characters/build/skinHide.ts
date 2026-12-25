@@ -14,6 +14,8 @@ const OLD_FOLLOW = typeof location !== 'undefined' && location.search.includes('
 export const OLD_SKIN_HIDE = typeof location !== 'undefined' && location.search.includes('oldskinhide');
 /** cloth this far in front of the skin covers it, or this far behind it (the skin already came through) */
 const OLD_COLLAR = typeof location !== 'undefined' && location.search.includes('collarflecks'), COLLAR_GAP = 0.008, WRIST_GAP = 0.024;
+const ofHand = (['l', 'r'] as const).map((s) => new Set(Object.entries(JI).filter(([n]) => new RegExp(`^(hand|thumb|index|middle|ring|pinky).*_${s}$`).test(n)).map(([, i]) => i as number)));
+const OLD_WRIST = typeof location !== 'undefined' && location.search.includes('oldwrist');
 const OVER = 0.06, BEHIND = 0.05, SIDE = 0.02;
 
 /** tint: covered skin that stays drawn (a triangle half under) takes the cloth's colour and kind (crowd templates: the shirt's simplified
@@ -112,14 +114,33 @@ let c = 0; for (const [sx, sy, sz] of [[ax, 0, az], [-ax, 0, -az], [bx, by, bz],
       if ((i & 63) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
       const gap = wrist ? WRIST_GAP : COLLAR_GAP, d = inmost(x, y, z, N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); if (d < gap || (wrist && y < hands[2][1] + 0.1 && d < 0.045)) deep.set(v, (wrist && y < hands[2][1] + 0.1 ? 0.022 : Math.min(wrist ? 0.03 : 0.02, gap - d)) * (wrist ? 1 : Math.min(1, (nj + 0.045 - y) / 0.03, kit!.seam ? (kit!.seam(x, z) - 0.02 - y) / 0.02 : 1)));
     }
+    // the wrist comes out of the cuff's own opening, narrow inside it and widening to the hand past its edge (sunk point by point it left a step
+    // where the cuff ended, and the hand's edge lay over the cuff in teeth). ?oldwrist
+    const inCuff: number[] = [];
+    if (!OLD_WRIST) for (const s of [0, 1]) {
+      const fj = s ? JI.lowerarm_r : JI.lowerarm_l, h = hands[s], D = [h[0] - joints[fj * 3], h[1] - joints[fj * 3 + 1] - up, h[2] - joints[fj * 3 + 2]], L = Math.hypot(D[0], D[1], D[2]); for (let k = 0; k < 3; k++) D[k] /= L;
+      const e1 = [D[1], -D[0], 0], l1 = Math.hypot(e1[0], e1[1]) || 1; e1[0] /= l1; e1[1] /= l1; const e2 = [D[1] * e1[2] - D[2] * e1[1], D[2] * e1[0] - D[0] * e1[2], D[0] * e1[1] - D[1] * e1[0]];
+      const at = (v: number) => { const q = [P[v * 3] - h[0], P[v * 3 + 1] - h[1], P[v * 3 + 2] - h[2]]; return [q[0] * D[0] + q[1] * D[1] + q[2] * D[2], q[0] * e1[0] + q[1] * e1[1] + q[2] * e1[2], q[0] * e2[0] + q[1] * e2[1] + q[2] * e2[2]]; };
+      const C: number[][] = []; for (const v of new Set(cloth)) { const a = at(v); if (Math.abs(a[0]) < 0.09 && Math.hypot(a[1], a[2]) < 0.075) C.push(a); } if (C.length < 16) continue;
+      const ts = C.map((a) => a[0]).sort((a, b) => a - b), end = ts[Math.floor(ts.length * 0.96)]; if (end < -0.05) continue; // (a sleeve that ends up the arm)
+      const near = C.filter((a) => a[0] > end - 0.014), c = [0, 0]; for (const a of near) { c[0] += a[1] / near.length; c[1] += a[2] / near.length; }
+      const B = 12, R = new Float32Array(B).fill(9); for (const a of near) { const b = Math.floor((Math.atan2(a[2] - c[1], a[1] - c[0]) / (2 * Math.PI) + 1.5) * B) % B; R[b] = Math.min(R[b], Math.hypot(a[1] - c[0], a[2] - c[1])); }
+      const got = [...R].filter((x) => x < 9); if (got.length < 7) continue; const mean = got.reduce((a, b) => a + b, 0) / got.length; for (let b = 0; b < B; b++) R[b] = Math.max(0.018, Math.min(R[b] < 9 ? R[b] : mean, mean * 1.25));
+      for (const v of seen) {
+        if (main.m1[v * 4] !== KIND.skin) continue; const a = at(v); if (a[0] < end - 0.075 || a[0] > end + 0.05) continue; const x = a[1] - c[0], y = a[2] - c[1], q = Math.hypot(x, y); if (q > 0.09) continue; if (a[0] < end) { deep.delete(v); inCuff.push(v); }
+        const f = (Math.atan2(y, x) / (2 * Math.PI) + 1.5) * B - 0.5, b = Math.floor(f), w = f - b, room = R[b % B] * (1 - w) + R[(b + 1) % B] * w, most = room - 0.004 + Math.max(0, a[0] - end) * 1.1; if (q <= most) continue;
+        const k = most / q - 1; for (let i = 0; i < 3; i++) main.position[v * 3 + i] += (e1[i] * x + e2[i] * y) * k; deep.delete(v);
+      }
+    }
     for (const [v, d] of deep) for (let k = 0; k < 3; k++) main.position[v * 3 + k] -= N[v * 3 + k] * d;
     // inside the cuff the wrist keeps to the forearm, as the cuff does: a bent hand pushed its heel through the sleeve
-    for (const [s, fore, hand] of [[0, JI.lowerarm_l, JI.hand_l], [1, JI.lowerarm_r, JI.hand_r]] as const) {
+    for (const [s, fore] of [[0, JI.lowerarm_l], [1, JI.lowerarm_r]] as const) {
       const h = hands[s], f = [joints[fore * 3], joints[fore * 3 + 1] + up, joints[fore * 3 + 2]], L = Math.hypot(h[0] - f[0], h[1] - f[1], h[2] - f[2]), D = [0, 1, 2].map((k) => (h[k] - f[k]) / L);
-      for (const v of deep.keys()) {
+      for (const v of [...deep.keys(), ...inCuff]) {
         const t = (P[v * 3] - h[0]) * D[0] + (P[v * 3 + 1] - h[1]) * D[1] + (P[v * 3 + 2] - h[2]) * D[2]; if (Math.abs(t) > 0.08 || Math.hypot(P[v * 3] - h[0], P[v * 3 + 1] - h[1], P[v * 3 + 2] - h[2]) > 0.09) continue;
-        const k = Math.min(1, Math.max(0, (0.055 - t) / 0.025)), J = main.skinIndex, W = main.skinWeight; let a = -1, b = -1; for (let c = 0; c < 4; c++) { if (J[v * 4 + c] === hand && W[v * 4 + c]) a = c; if (J[v * 4 + c] === fore) b = c; }
-        if (a < 0 || !k) continue; if (b < 0) { b = [0, 1, 2, 3].find((c) => !W[v * 4 + c]) ?? -1; if (b < 0) continue; J[v * 4 + b] = fore; } const w = W[v * 4 + a] * k; W[v * 4 + a] -= w; W[v * 4 + b] += w;
+        const k = Math.min(1, Math.max(0, (0.055 - t) / 0.025)), J = main.skinIndex, W = main.skinWeight; let b = -1, w = 0; for (let c = 0; c < 4; c++) if (J[v * 4 + c] === fore) b = c;
+        if (!k) continue; for (let c = 0; c < 4; c++) if (ofHand[s].has(J[v * 4 + c]) && W[v * 4 + c]) { const q = W[v * 4 + c] * k; W[v * 4 + c] -= q; w += q; if (b < 0 && !W[v * 4 + c]) { b = c; J[v * 4 + c] = fore; } } // (the thumb's share too: it held the skin by the cuff's edge)
+        if (!w) continue; if (b < 0) { b = [0, 1, 2, 3].find((c) => !W[v * 4 + c]) ?? 0; J[v * 4 + b] = fore; } W[v * 4 + b] += w;
       }
     }
   }

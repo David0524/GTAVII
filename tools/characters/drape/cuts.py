@@ -10,7 +10,8 @@ SUIT = dict(
     LP=(0.158, -0.098), outer=((0.150, -0.20), (0.075, 0.09)), collar=((0.126, -0.050), (0.040, -0.014), 0.034), stand=0.027, pockets='flap', sleeve_buttons=True, shirt_cuffs=True, vent=True, dart=True, rib=0.0, belt=False, long=False, fab=0)
 C = lambda **k: {**SUIT, **k}
 CUTS = dict(
-    suit=C(ease=(0.21, 0.245, 0.115), sleeve=(0.200, 0.170, 0.124), sleeve_len=0.072, cuff_up=0.030, arm_bend=0.22, front_bend=0.5), # (Nick is a heavy man: cut for his old body, its fronts only just met)
+    suit=C(ease=(0.21, 0.245, 0.115), sleeve=(0.200, 0.170, 0.124), sleeve_len=0.060, cuff_up=0.044, arm_bend=0.22, front_bend=0.5),
+    belly=C(ease=(0.19, 0.265, 0.33), sleeve=(0.200, 0.170, 0.124), sleeve_len=0.060, cuff_up=0.044, arm_bend=0.22, front_bend=0.5), # (Nick is a heavy man: the hem as wide as the belly, so it hangs straight)
     sportcoat=C(over=0.010, buttons=(), open=0.075, stay=2.5),
     blouson=C(ease=(0.20, 0.19, 0.12), hem=('pelvis', 0.025), G=(0.030, -0.085), over=0.0, break_=0.26, buttons=(), round=False, roll=False, roll_c=(-0.012, -0.004), sleeve=(0.196, 0.172, 0.125), sleeve_len=0.060, back_in=0.0,
         soft=2.0, stay=60.0, pad=0.004, bands=lambda c: [(c['hem'] - 1, c['hem'] + 0.05, 0.86, (0, 1, 2)), (c['cuff'] - 1, c['cuff'] + 0.05, 0.74, (3, 4))], zip=0.46, lift=0.026, LP=None, collar=((0.078, -0.118), (0.034, -0.016), 0.034), stand=0.026, pockets='slant', sleeve_buttons=False, shirt_cuffs=False, vent=False, dart=False, rib=0.048, fab=1),

@@ -582,8 +582,21 @@
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
    "licence": "own work of this project; no outside asset",
-   "bytes": 478404,
-   "tris": 12152,
+   "bytes": 475120,
+   "tris": 12104,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_nick_suit74",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 471516,
+   "tris": 12044,
    "ktx2": [
     "c",
     "n",
