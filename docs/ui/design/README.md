@@ -39,6 +39,10 @@ the letters it could belong to a good magazine rather than to this game. On the 
   too. None of it runs in the game yet, and the cost on Low has not been measured.
 - **By hand:** the interface is laid over still pictures. The marquee and its glow on the road were added to the frame. On title 1, the road was filled in where the line leaves the street.
 - **New words that narrative has to approve:** "Hold: mouth off", "Back of a TV repair", "Coffee" and "0.4 mi up Broadway" are put together from existing texts.
+- **All at once:** the play screens show health, money and the hour together so that all can be judged. In the game health appears only when hurt and money only when it changes
+  (`docs/ui/SCREENS.md`).
+- **Steam Deck:** at 1280 wide everything is two thirds the size. The smaller texts (20 to 24 px here) come out at 13 to 16 px, and the legal line at 11. They have to grow in the chosen direction.
+  The boards have not been looked at on a Deck.
 - **Not shown yet:** controller and touch, the phone layout, reduced motion, long lists.
 
 ## Lettering
