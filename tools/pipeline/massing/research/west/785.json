@@ -1,0 +1,25 @@
+{
+ "note": "Block 785: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/785.json",
+ "buildings": [],
+ "open": [
+  {
+   "address": "233-235 West 35th Street",
+   "building": [
+    3812
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "206-240 West 36th Street",
+   "building": [
+    465,
+    466,
+    467,
+    488,
+    489
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

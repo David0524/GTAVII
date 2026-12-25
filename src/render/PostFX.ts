@@ -232,12 +232,13 @@ export class PostFX {
       return vec4(c, c0.a);
     });
 
-    let out: any = q.grade ? grade(ldr) : vec4(vec4(ldr).rgb.mul(P.filmTint as any), 1);
+    // a look without the film stock (HDR) doesn't compute it either: only a cutscene's own tint and contrast stay (engine 9.4.4)
+    let out: any = q.grade && this.base.grade > 0 ? grade(ldr) : vec4(vec4(ldr).rgb.mul(P.filmTint as any).sub(0.45).mul(P.filmContrast).add(0.45).max(0), 1);
     // vignette
     const d = length(sub(screenUV, vec2(0.5))).mul(1.3);
-    out = vec4(out.rgb.mul(float(1).sub(smoothstep(0.45, 1.0, d).mul(P.vignette))), out.a);
+    if (this.base.vignette > 0) out = vec4(out.rgb.mul(float(1).sub(smoothstep(0.45, 1.0, d).mul(P.vignette))), out.a);
     // grain: luminance-weighted (strongest in mids), new pattern every frame
-    if (q.grain) {
+    if (q.grain && this.base.grain > 0) {
       const px = screenUV.mul(screenSize).floor();
       const n = hash(px.x.add(px.y.mul(1931.7)).add(P.frame.mul(7919.0))).sub(0.5); // both axes (a vec2 hash collapses to x -> stripes)
       const lm = luminance(out.rgb);

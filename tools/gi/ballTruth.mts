@@ -1,7 +1,7 @@
 /**
  * Do people get the light they should? The light on six faces of a small thing (up, down, four sides) at points where nobody stands on a baked surface: the shipped
  * volume, read as the game reads it, against a brute-force path trace of the same scene (8 bounces, no surfels, no probes). (oversight, 2026-12-24: grey balls)
- *   npx tsx tools/gi/ballTruth.mts [--time 12:00] [--at "-10,1.6,0;62,1.2,-92"] [--paths 6000] [--night]      (y above the ground)
+ *   npx tsx tools/gi/ballTruth.mts [--time 12:00] [--at "-10,1.6,0;62,1.2,-92"] [--paths 6000] [--night] [--dir 1,0,0]      (y above the ground)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +22,7 @@ const Y = (c: ArrayLike<number>) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.072
 const el = sunPosition(full.header.date, min).elevation, tint = sunTint(el), sky = clearSkyFill(el), L = sunVector(full.header.date, min), I = 4.65 * ramp(-4, 12, el) * (1 - 0.45 * (1 - ramp(2, 18, el))), sunE = tint.map((v) => v * I), skyE = sky.rgb.map((v) => v * sky.level); // the HDR look's levels, sun x1.5
 const g = full.header.grids[0], region: [number, number, number, number] = [g.origin[0] - 0.5, g.origin[0] - 0.5 + g.dims[0], g.origin[2] - 0.5, g.origin[2] - 0.5 + g.dims[2]];
 const { soup, glows } = await buildScene(region, 150, 1974), bvh = buildBvh(soup.position, soup.index), tr = new Tracer(bvh), V = soup.position, I3 = soup.index;
-const src: Record<BoxName, Block[]> = { near: [bl(full)], far: [bl(low)], walls: [bl(full)], high: [bl(low)] }, tex = new Uint8Array(TEX.w * TEX.h * TEX.d * 4);
+const src: Record<BoxName, Block[]> = { near: [bl(full)], far: [bl(low)], walls: [bl(full)], high: [bl(low)] }, tex = new Uint8Array(TEX.w * TEX.h * TEX.d * 4), texSky = new Uint8Array(tex.length);
 let s = 7; const rnd = () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const normal = (f: number, d: number[]) => { const a = I3[f * 3] * 3, b = I3[f * 3 + 1] * 3, c = I3[f * 3 + 2] * 3, u = [0, 1, 2].map((k) => V[b + k] - V[a + k]), v = [0, 1, 2].map((k) => V[c + k] - V[a + k]); let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map((q) => q / l); return n[0] * d[0] + n[1] * d[1] + n[2] * d[2] > 0 ? n.map((q) => -q) : n; };
 const lit = (P: number[], n: number[]) => { const c = n[0] * L[0] + n[1] * L[1] + n[2] * L[2]; return c > 0 && tr.closest(P[0], P[1], P[2], L[0], L[1], L[2], 1e9, true) < 0 ? c : 0; };
@@ -64,9 +64,11 @@ function truth(P0: number[], n0: number[]): [number, number, number] {
   return [a, b, C[0] / Math.max(1e-6, C[2])];
 }
 const D: [string, number[]][] = [['up', [0, 1, 0]], ['down', [0, -1, 0]], ['+x', [1, 0, 0]], ['-x', [-1, 0, 0]], ['+z', [0, 0, 1]], ['-z', [0, 0, -1]]];
+if (arg('dir', '')) { const v = arg('dir', '').split(',').map(Number), l = Math.hypot(...v); D.push(['face', v.map((q) => q / l)]); } // --dir x,y,z: one more face, turned that way
 for (const [x, y, z] of at) {
   fillBoxes(src, placeAt(x, z), { sky: night ? [0, 0, 0] : skyE, fill: [0, 0, 0], ground: [0, 0, 0], sun: night ? [0, 0, 0] : sunE, minutes: min, lamps: night ? 170 / 520 : 0, shops: night ? 2 : 0 } as never, tex); const P = [x, heightAt(x, z) + y, z];
+  if (!night) fillBoxes(src, placeAt(x, z), { sky: skyE, fill: [0, 0, 0], ground: [0, 0, 0], sun: [0, 0, 0], minutes: min, lamps: 0, shops: 0 } as never, texSky);
   console.log(`\n${arg('time', '12:00')}, ${x}, ${y} m up, ${z}: ${lit(P, [0, 1, 0]) ? 'IN THE SUN (direct sun not counted)' : 'in shade'}; level ground in full sun gets ${(Y(sunE) * L[1]).toFixed(2)}`);
-  let A = 0, B = 0; for (const [n, d] of D) { const [a, b, hue] = truth(P, d), q = sampleBox(tex, BOXES.near, x, y, z, d), v = Y(q); A += a + b; B += v; console.log(`  ${n.padEnd(5)} truth ${(a + b).toFixed(3)} (${night ? 'windows' : 'sky'} ${a.toFixed(3)}, ${night ? 'reflected' : "sun's bounce"} ${b.toFixed(3)})   volume ${v.toFixed(3)}   ${((v / (a + b) - 1) * 100).toFixed(0)}%   red/blue ${hue.toFixed(2)} / ${(q[0] / q[2]).toFixed(2)}`); }
+  let A = 0, B = 0; for (const [n, d] of D) { const [a, b, hue] = truth(P, d), q = sampleBox(tex, BOXES.near, x, y, z, d), v = Y(q); A += a + b; B += v; console.log(`  ${n.padEnd(5)} truth ${(a + b).toFixed(3)} (${night ? 'windows' : 'sky'} ${a.toFixed(3)}, ${night ? 'reflected' : "sun's bounce"} ${b.toFixed(3)})   volume ${v.toFixed(3)}${night ? '' : ` (sky ${Y(sampleBox(texSky, BOXES.near, x, y, z, d)).toFixed(3)})`}   ${((v / (a + b) - 1) * 100).toFixed(0)}%   red/blue ${hue.toFixed(2)} / ${(q[0] / q[2]).toFixed(2)}`); }
   console.log(`  mean  truth ${(A / 6).toFixed(3)}   volume ${(B / 6).toFixed(3)}   ${((B / A - 1) * 100).toFixed(0)}%`);
 }
