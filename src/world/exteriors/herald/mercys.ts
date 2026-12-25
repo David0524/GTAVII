@@ -370,6 +370,11 @@ function strips(from: number, to: number, y0: number, floors: number[], cs: numb
   }
 }
 const singles = (from: number, to: number, ys: number[], w: number, m: MatKey, c: V3 | null, sill: MatKey | null = null, top = 0.9) => { for (let i = 0; i + 1 < ys.length; i++) { paint(c, 0.95); storey(m, to, ys[i], ys[i + 1], [{ c: (from + to) / 2, w, n: 1, y0: ys[i] + 1.1, y1: ys[i + 1] - top }], 0.24, { sill, lit: 0.2 }, 0, from); } };
+/** forty years of soot and rain on pale stone: runs from under a ledge at `y`, each its own length and strength, thickest beside the piers; and blocks that were cut out and replaced */
+function runs(from: number, to: number, y: number, len: number, d: number, str = 0.6) {
+  if (L === 2) return; for (let s = from + rnd() * 0.8; s < to - 0.6; s += 0.7 + rnd() * (L ? 5 : 2.6)) { const w = Math.min(to - s, 0.35 + rnd() * 1.3), h = len * (0.35 + rnd() * 0.65), a = s; K.rgb = [str * (0.5 + rnd() * 0.5), w, rnd()]; K.uvMap = (x, v) => [(x - a) / w, (y - v) / h]; K.wall('streak', a, a + w, y - h, y, d); } K.rgb = null; K.uvMap = null;
+}
+function patches(from: number, to: number, y0: number, y1: number, n: number, /** half the width of the windows down the middle, to stay clear of */ clear = 0, d = 0.004) { if (L === 2) return; for (let i = 0; i < n; i++) { const w = 0.7 + Math.floor(rnd() * 3) * 0.35, half = (to - from) / 2 - clear, side = clear ? Math.floor(rnd() * 2) : 0, room = (clear ? half : to - from) - w, s = from + (side ? half + 2 * clear : 0) + rnd() * Math.max(0, room), y = y0 + Math.floor((rnd() * (y1 - y0 - 0.5)) / 0.5) * 0.5, v = rnd() < 0.6 ? 0.82 + rnd() * 0.08 : 1.05 + rnd() * 0.05; if (room < 0) continue; paint([ASHLAR[0] * v, ASHLAR[1] * v * 0.99, ASHLAR[2] * v * 0.96], 1); K.wall(LSM, s, s + w, y + 0.012, y + 0.488, d); } }
 /** a stretch of the 1931 front: `ends` the plain strips either side, `n` great bays between */
 function front1931(from: number, to: number, ends: [number, number], n: number) {
   const A = from + ends[0], B = to - ends[1], b = (B - A) / n, bays = Array.from({ length: n }, (_, i) => A + (i + 0.5) * b), cs = bays.flatMap((c) => [c - b * 0.215, c + b * 0.215]), w = b * 0.355;
@@ -384,6 +389,8 @@ function front1931(from: number, to: number, ends: [number, number], n: number) 
     for (const s of [...bays.map((c) => c - b / 2), B]) { K.rgb = [0.5 + rnd() * 0.3, 1, rnd()]; K.uvMap = (x, y) => [x - s + 0.5, (55.4 - y) / 14]; K.wall('streak', s - b * 0.06, s + b * 0.06, 41.4, 55.4, 0.206); K.rgb = null; K.uvMap = null; }
     paint(PIERS, 1); for (let s = from + 0.4; s < to; s += L ? 1.6 : 0.8) K.box(LSM, s - 0.2, s + 0.2, 55.65, 56.2, 0, 0.3, ['back', 'bottom'], 1, 0.6); // the carved edge
     K.box(LSM, from, to, 46.35, 46.75, 0, 0.3, ['back'], 1, 0.4); K.box(LSM, from, to, 56.2, 56.45, 0, 0.36, ['back'], 1, 0.4);
+    for (const s of Array.from({ length: n + 1 }, (_, i) => A + i * b)) { runs(s - b * 0.07, s + b * 0.07, Y.cornice1, 6, 0.288, 0.8); runs(s - b * 0.055, s + b * 0.055, 46.3, 12, 0.208, 0.8); }
+    for (const [a, z] of [[from, A], [B, to]]) if (z - a > 0.05) { for (const y of WEST.slice(0, -1)) runs((a + z) / 2 - 0.7, (a + z) / 2 + 0.7, y + 1.08, 2.4, 0.006, 0.9); runs(a, z, Y.cornice1, 5, 0.006); runs(a, z, 46.3, 9, 0.006); runs(a, z, 59.8, 6, 0.006); patches(a, z, Y.brick, 59, L ? 5 : 12, 0.75); patches(a, z, 7, 15.5, 5, 0.75); } runs(A, B, 59.8, 1.8, 0.006, 0.8);
   }
 }
 /** a stretch of the 1924 front on W 34th: from the west a bay, a slit strip, the three great bays, the plain end */
@@ -393,15 +400,27 @@ function front1924(from: number, to: number) {
   tall([(from + a) / 2], 4.6, from, a); singles(a, b, [Y.second, 9.9, 13.0, Y.cornice1], 0.6, LSM, CREAM); tall(great, 6.4, b, c);
   paint(CREAM, 0.95); storey(LSM, to, Y.second, Y.cornice1, [], 0.2, {}, 0, c); if (L < 2) for (const [y0, y1] of [[7.6, 9.5], [11.2, 13.9]]) { const s = c + 7.4; paint([0.03, 0.03, 0.032], 1); K.wall('paint', s - 0.75, s + 0.75, y0, y1, 0.01); paint([0.2, 0.2, 0.2], 1); for (let q = -3; q < 6; q++) for (const e of [-1, 1]) { const u0 = Math.max(0, -q * 0.4), u1 = Math.min(1.5, y1 - y0 - q * 0.4); if (u1 - u0 > 0.1 && !L) K.bar('paint', [s - e * 0.75 + e * u0, y0 + q * 0.4 + u0, 0.02], [s - e * 0.75 + e * u1, y0 + q * 0.4 + u1, 0.02], 0.02); } } // two windows behind diamond grilles
   if (L < 2) { paint([0.93, 0.91, 0.87], 1); for (let i = 0; i <= 3; i++) K.box(LSM, b + i * 10 - 0.75, b + i * 10 + 0.75, Y.second, Y.cornice1, 0, 0.3, ['back', 'bottom', 'top'], 1, 0.8); for (const s of great) for (const q of [-1.1, 1.1]) K.lathe(LSM, [s + q, 13.35, 0], [0, 0, 1], [[0.24, 0], [0.24, 0.06], [0.1, 0.1], [0, 0.07]], L ? 8 : 14, [false, false]); }
+  runs(from, a, Y.cornice1, 5, 0.006, 0.7); runs(a, b, Y.cornice1, 8, 0.006, 0.8); runs(c + 0.8, to, Y.cornice1, 8, 0.006, 0.8); for (let i = 0; i <= 3; i++) runs(b + i * 10 - 0.7, b + i * 10 + 0.7, Y.cornice1, 8, 0.306, 0.8); runs(from, to, 60, 9, 0.006, 0.5); patches(a, b, 7, 15.5, 4, 0.5); patches(c + 1, c + 6.4, 7, 15.5, 5); patches(c + 8.4, to, 7, 15.5, 2);
   for (let i = 0; i + 1 < WEST.length; i++) { const y0 = WEST[i], y1 = WEST[i + 1]; paint([0.48, 0.43, 0.46], 0.94); storey('brick', to, y0, y1, [...[(from + a) / 2].map((s) => ({ c: s, w: 4.2, n: 3, y0: y0 + 0.95, y1: y1 - 0.75 })), { c: (a + b) / 2, w: 0.8, n: 1, y0: y0 + 1.3, y1: y1 - 1.1 }, ...great.map((s) => ({ c: s, w: 6.0, n: 4, y0: y0 + 0.95, y1: y1 - 0.75 })), { c: c + 3.4, w: 3.2, n: 2, y0: y0 + 0.95, y1: y1 - 0.75 }, { c: c + 8, w: 0.9, n: 1, y0: y0 + 1.3, y1: y1 - 1.1 }], 0.3, { mull: 'paint', sill: LSM }, 0, from); }
   if (L < 2) { paint([0.47, 0.42, 0.45], 1); for (const s of [from + 0.5, a, b, b + 10, b + 20, c, to - 0.5]) K.box('brick', s - 0.45, s + 0.45, Y.brick, 60.4, 0, 0.16, ['back', 'bottom', 'top']); }
 }
+/** round every entrance a deep bronze surround, a carved head, a pair of lamps; along the wall a foot of dark stone (the National Register's photo 5) */
+function portals(fr: Frame, bays: P2[], at: number[]) {
+  if (L === 2) return; const ground = (s: number) => { const p = K.w(s, 0, 0.5), q = T.groundAt(p[0], p[2]); return q === null ? 0 : q + 0.15 - fr.oy; };
+  bays.forEach(([a, b], i) => { const m = (a + b) / 2, g = ground(m); if (!at.includes(i)) return; const w = Math.min(b - a - 0.9, 4.6) / 2, h = g + 3.25;
+    paint(BRONZE, 1); for (const e of [-1, 1]) { const s = m + e * (w + 0.16); K.box('roofkit', s - 0.17, s + 0.17, g - 0.4, h + 0.3, 0, 0.3, ['back', 'bottom'], 1, 0.8); paint([0.2, 0.15, 0.085], 1); K.box('roofkit', s - 0.07, s + 0.07, g + 0.3, h, 0.3, 0.34, ['back'], 1, 0.8); paint(BRONZE, 1); }
+    K.box('roofkit', m - w - 0.33, m + w + 0.33, h, h + 0.3, 0, 0.34, ['back'], 1, 0.6);
+    for (const e of [-1, 1]) { const s = m + e * (w + 0.95); paint(BRONZE, 1); K.box('roofkit', s - 0.05, s + 0.05, g + 2.2, g + 2.75, 0, 0.2, ['back']); paint([1, 0.84, 0.58], 1); K.box('globe', s - 0.13, s + 0.13, g + 2.25, g + 2.8, 0.2, 0.44, ['top', 'bottom']); paint(BRONZE, 1); K.box('roofkit', s - 0.17, s + 0.17, g + 2.8, g + 2.88, 0.16, 0.48, []); K.box('roofkit', s - 0.17, s + 0.17, g + 2.17, g + 2.25, 0.16, 0.48, []); }
+    // the searchlights that stood on the canopies
+    paint([0.05, 0.05, 0.052], 1); for (const e of [-0.55, 0.55]) { K.lathe('roofkit', [m + e * w, g + 4.75, 2.3], [0, 0.25, 1], [[0, -0.3], [0.3, -0.25], [0.36, 0.22], [0.31, 0.22], [0.29, 0.12], [0, 0.14]], L ? 10 : 18, [false, false]); K.bar('roofkit', [m + e * w, g + 4.05, 2.3], [m + e * w, g + 4.5, 2.3], 0.05); } });
+  paint(null, 1);
+}
 function west(k: Kit, oy: number, lod: Lod, t: FacadeTools, q: [P2, P2], seed: number) {
   begin(k, lod, t, seed); const { fr, L: len } = t.frameFor(q[0], q[1], oy); k.f = fr; const on34 = len > 70, small = len < 6, cut = on34 ? 31 : len;
-  if (small) { paint(ASHLAR, 0.93); k.wall(LSM, 0, len, FOOT, 60.4); }
+  if (small) { paint(ASHLAR, 0.93); k.wall(LSM, 0, len, Y.second, 60.4); paint([0.72, 0.715, 0.735], 0.93); k.wall(LSM, 0, len, FOOT, Y.second, 0, [0.6, 0.6, 1, 1]); for (const [y, h] of [[60, 9], [46.3, 10], [Y.cornice1, 7], [Y.shop, 3]]) runs(0.1, len - 0.1, y, h, 0.006, 0.7); patches(0.1, len - 0.1, Y.brick, 59, 8); }
   else {
     const ends: [number, number] = on34 ? [4.2, 4] : [4.6, 4.6], n = on34 ? 4 : 7, b = (cut - ends[0] - ends[1]) / n, own = Array.from({ length: n }, (_, i): P2 => [ends[0] + i * b, ends[0] + (i + 1) * b]), older: P2[] = on34 ? [[32.2, 37.4], [43.5, 50.5], [53.5, 60.5], [63.5, 70.5]] : [];
-    showWindows(fr, len, [...own, ...older], new Map(on34 ? [[4, 'plain'], [5, 'arch'], [6, 'arch'], [7, 'arch']] : [[3, 'plain']]), ASHLAR); front1931(0, cut, ends, n); if (on34) front1924(cut, len);
+    showWindows(fr, len, [...own, ...older], new Map(on34 ? [[4, 'plain'], [5, 'arch'], [6, 'arch'], [7, 'arch']] : [[3, 'plain']]), [0.72, 0.715, 0.735]); runs(0, len, Y.shop, 2.6, 0.006, 0.7); patches(0, len, 5.5, 6.2, L ? 5 : 11); portals(fr, [...own, ...older], on34 ? [4, 5, 6, 7] : [3]); front1931(0, cut, ends, n); if (on34) front1924(cut, len);
   }
   paint(ASHLAR, 0.95); k.col = ASHLAR; band(LSM, len, Y.cornice1, Y.brick, 0.45); paint(ASHLAR, 0.95); band(LSM, len, 59.9, 60.8, 0.4); k.box(LSM, 0, len, 60.8, 61.5, -0.35, 0.05, ['bottom']); paint(null, 1);
 }
@@ -414,10 +433,20 @@ function steps(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       begin(k, lod, t, 900 + j * 7 + fi); const { fr, L: len } = t.frameFor(q[0], q[1], oy); k.f = fr; const bays = spread(1, len - 1, 5.85), blank = fi === 1 && j > 0; // (the two lift shafts on the Herald Square side)
       for (let i = 0; i < n; i++) { const a = y0 + i * h; paint(null, 0.9); storey('brick_paint', len, a, a + h, bays.filter((b) => !blank || !shaft(len, mid(b))).map((b) => ({ c: mid(b), w: (b[1] - b[0]) * 0.42, n: 2, y0: a + 0.95, y1: a + h - 0.75 })), 0.2, { sill: lod ? null : 'stone' }); }
       if (blank && j < 3) for (const c of [len * 0.3, len * 0.7]) { paint(null, 1); k.box('brick_paint', c - 4, c + 4, y0, y1, 0, 0.5, ['back', 'bottom', 'top']); if (lod < 2 && j === 2) { paint([0.5, 0.48, 0.42], 1); [..."MERCY'S"].filter((ch) => ch !== "'").forEach((ch, i) => letters(k, 'paint', ch, c, 87.4 - i * 3.1, 0.51, 2.3, 0.02, 2)); } }
-      paint(null, 0.9); k.box('stone', -0.05, len + 0.05, y1 - 0.12, y1 + 0.1, -0.35, 0.08, ['bottom']);
+      paint(null, 0.9); k.box('brick_paint', 0, len, y1 - 0.05, y1 + 0.95, -0.35, 0, ['bottom']); k.box('stone', -0.05, len + 0.05, y1 + 0.95, y1 + 1.12, -0.42, 0.1, ['bottom']);
+      if (lod < 2) { paint(null, 0.95); for (const s of [0.4, ...bays.map((b) => b[1])]) k.box('brick_paint', Math.max(0, s - 0.4), Math.min(len, s + 0.4), y0, y1 + 0.95, 0, 0.16, ['back', 'bottom'], 1, 0.8); runs(0, len, y1 - 0.1, h * 1.6, 0.006, 0.8); }
     });
     paint(null, 0.8); k.worldPoly('roof', [[x0, oy + y1 - 0.02, z1], [x1, oy + y1 - 0.02, z1], [x1, oy + y1 - 0.02, z0], [x0, oy + y1 - 0.02, z0]], [0, 1, 0]);
   });
+  tanks(k, oy, lod);
+}
+/** two wooden water tanks and their steel legs on the highest steps */
+function tanks(k: Kit, oy: number, lod: Lod) {
+  for (const [x, z, y] of [[-566, -965, 97.6], [-558, -938, 88.8], [-520, -949, 94]] as V3[]) {
+    k.f = { ox: x, oy, oz: z, tx: 1, tz: 0, nx: 0, nz: 1 }; k.resetState(); k.col = [0.07, 0.065, 0.06]; for (const a of [-1.3, 1.3]) for (const b of [-1.3, 1.3]) k.bar('iron', [a, y - 0.5, b], [a, y + 2.4, b], 0.16); k.box('roofkit', -1.8, 1.8, y + 2.3, y + 2.5, -1.8, 1.8, []);
+    k.col = [0.15, 0.105, 0.07]; k.lathe('roofkit', [0, y + 2.5, 0], [0, 1, 0], [[1.95, 0], [1.85, 3.9]], lod ? 12 : 24, [false, false]); k.col = [0.1, 0.085, 0.07]; k.lathe('roofkit', [0, y + 6.35, 0], [0, 1, 0], [[2.1, 0], [0, 1.25]], lod ? 12 : 24, [false, false]); if (!lod) { k.col = [0.05, 0.05, 0.05]; for (const q of [0.4, 1.1, 1.9, 2.8, 3.6]) k.lathe('roofkit', [0, y + 2.5 + q, 0], [0, 1, 0], [[1.97 - q * 0.026, 0], [1.97 - q * 0.026, 0.05]], 24, [false, false]); }
+  }
+  k.resetState();
 }
 /** the steps past 260 m: plain pale walls with their windows drawn in the shader, the two lift shafts, the roofs */
 function stepsFar(k: Kit, oy: number, t: FacadeTools) {
