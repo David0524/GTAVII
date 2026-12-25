@@ -131,6 +131,42 @@ async function main() {
   }
   // --acts: the real game's street held still, and four of its people directed: near and at 20-30 m, one knocked down running and one
   // walking; a near one looks at the camera and away. The crowd's clock is stepped by hand (1/30 s), a picture at each listed moment
+  // --people i,j,...: these people of the pool on the pavement, as full bodies, four a picture at 3 m and two a picture at 1.5 m, in day shade: the hour is
+  // the first of those tried at which something stands between the sun and all of them (rays to the sun through the scene)
+  if (args.includes('--people')) {
+    const ids = arg('people', '').split(',').map(Number);
+    await page.waitForFunction(() => { const c = (window as any).__crowd; c.beginPlay?.(); if (c.toBuild.length) c.buildTemplates(6); c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 100, timeout: 2700000 });
+    const said = await page.evaluate(async () => {
+      const w = window as any, T = w.__T74, c = w.__crowd, sa = Object.getPrototypeOf(c).setAgents; let list: any[] = [];
+      c.setAgents = (l: any[]) => { list = l.map((a) => ({ ...a })); return sa.call(c, l); }; for (let k = 0; k < 600 && !list.length; k++) await new Promise((q) => setTimeout(q, 50));
+      const e = c.camera.matrixWorld.elements, n = Math.hypot(e[8], e[10]), F = [-e[8] / n, -e[10] / n], R = [-F[1], F[0]], P = [e[12], e[14]], face = Math.atan2(-F[0], -F[1]) + c.yawOff, base = list.find((a) => /commuter|shopper/.test(a.archetype)) ?? list[0], keep = list.filter((a) => Math.hypot(a.x - P[0], a.z - P[1]) > 16);
+      // the hour
+      const g0 = (x: number, z: number) => { const g = c.getGround()?.(x, z, 1); return typeof g === 'number' ? g : g?.y ?? base.y; }, V = c.camera.position.constructor, at = (d: number, s: number) => [P[0] + F[0] * d + R[0] * s, P[1] + F[1] * d + R[1] * s];
+      const solid: any[] = []; T.scene.traverseVisible((o: any) => { if (o.isMesh && !o.isSkinnedMesh && o.castShadow) solid.push(o); });
+      const shut = (x: number, y: number, z: number, d: any) => solid.some((o) => { // (own test: the game's page has no Raycaster to lend)
+        const g = o.geometry, pos = g?.attributes?.position; if (!pos || o.isInstancedMesh || o.isBatchedMesh) return false; if (!g.boundingSphere) g.computeBoundingSphere(); const inv = o.matrixWorld.clone().invert(), a = new V(x, y, z).applyMatrix4(inv), b = new V(x + d.x * 250, y + d.y * 250, z + d.z * 250).applyMatrix4(inv).sub(a), S = g.boundingSphere, t0 = Math.max(0, Math.min(1, S.center.clone().sub(a).dot(b) / b.lengthSq())); if (a.clone().addScaledVector(b, t0).distanceTo(S.center) > S.radius) return false;
+        const I = g.index, N = I ? I.count : pos.count, v = (k: number) => { const q = I ? I.getX(k) : k; return [pos.getX(q) - a.x, pos.getY(q) - a.y, pos.getZ(q) - a.z]; };
+        for (let k = 0; k + 2 < N; k += 3) { const A = v(k), B = v(k + 1), C = v(k + 2), e1 = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], e2 = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], h = [b.y * e2[2] - b.z * e2[1], b.z * e2[0] - b.x * e2[2], b.x * e2[1] - b.y * e2[0]], det = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2]; if (Math.abs(det) < 1e-12) continue;
+          const u = -(A[0] * h[0] + A[1] * h[1] + A[2] * h[2]) / det; if (u < 0 || u > 1) continue; const q = [-A[1] * e1[2] + A[2] * e1[1], -A[2] * e1[0] + A[0] * e1[2], -A[0] * e1[1] + A[1] * e1[0]], w1 = (b.x * q[0] + b.y * q[1] + b.z * q[2]) / det; if (w1 < 0 || u + w1 > 1) continue; const t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det; if (t > 0.003 && t < 1) return true; } return false; });
+      let hour = -1; const tried: string[] = [];
+      for (const h of [14, 15, 16, 13, 12, 11, 10, 17]) { T.setTime(h * 60); await new Promise((q) => setTimeout(q, 1500)); const d = T.atmosphere.sunDir, k = [[3, -1.6], [3, 1.6], [3, 0], [1.5, 0]].filter(([a, b]) => { const [x, z] = at(a, b); return shut(x, g0(x, z) + 1.5, z, d); }).length; tried.push(`${h}:${k}/4`); if (k === 4) { hour = h; break; } }
+      T.freeze(true); c.setAgents = () => {}; for (const q of document.body.querySelectorAll('*')) if (!q.querySelector('canvas') && q.tagName !== 'CANVAS' && q.tagName !== 'SCRIPT') (q as HTMLElement).style.visibility = 'hidden';
+      let cast: any[] = [];
+      w.__set = (some: number[], d: number, wide: number, id0: number) => { cast = some.map((i, k) => { const pi = c.pool.people.findIndex((p: any) => p.i === i), tpl = [...c.poolIdx].find(([, v]: any) => v === pi)?.[0], who = c.pool.people[pi], [x, z] = at(d, (k - (some.length - 1) / 2) * wide); return { a: { ...base, id: id0 + k, variant: 7919 * (id0 + k), archetype: who?.archetype ?? base.archetype, x, z, y: g0(x, z), yaw: face + (k % 2 ? -0.35 : 0.35), speed: 0, state: 'idle', carry: '', umbrella: false, lookX: NaN, lookZ: NaN, pose: undefined }, tpl }; });
+        // first far away, so that they are who we say before their full body is asked for
+        const far = cast.map(({ a }) => ({ ...a, x: a.x + F[0] * 40, z: a.z + F[1] * 40 })); c.lastT = performance.now() - 33; sa.call(c, [...keep, ...far]); for (const { a, tpl } of cast) { const st = c.agents.get(a.id); if (st && tpl !== undefined) st.want = st.tpl = tpl; } };
+      w.__go = (secs: number) => { for (let k = 0; k < Math.max(1, Math.round(secs * 30)); k++) { c.lastT = performance.now() - 1000 / 30; sa.call(c, [...keep, ...cast.map((q) => q.a)]); } return cast.map(({ a, tpl }) => { const s = c.agents.get(a.id); return [c.personOf(s.want)?.i, tpl === undefined ? 'not in the plan' : s.near && !s.pending && !s.upgrading ? 'full' : 'waiting']; }); };
+      return { hour, tried, solid: solid.length };
+    });
+    console.log(quality, 'shade', JSON.stringify(said));
+    const rows: [string, number[], number, number][] = []; for (let k = 0; k < ids.length; k += 4) rows.push([`3m_${k / 4}`, ids.slice(k, k + 4), 3, 0.8]); for (let k = 0; k < ids.length; k += 2) rows.push([`1m5_${k / 2}`, ids.slice(k, k + 2), 1.5, 0.62]);
+    let id0 = 910000; for (const [name, some, d, wide] of rows) {
+      await page.evaluate(([s, dd, ww, i]) => (window as any).__set(s, dd, ww, i), [some, d, wide, id0] as const); id0 += 10; let st: any = null;
+      for (let k = 0; k < 480; k++) { st = await page.evaluate(() => (window as any).__go(1 / 30)); if (k > 8 && st.every((q: any) => q[1] !== 'waiting')) break; await page.waitForTimeout(250); }
+      await page.evaluate(() => (window as any).__go(0.7)); const f0 = await page.evaluate(() => (window as any).__T74.drawnFrames); await page.waitForFunction((q) => (window as any).__T74.drawnFrames >= q, f0 + 3, { polling: 100, timeout: 600000 }); await snap(path.join(out, `${quality}_${name}.png`)); console.log(name, JSON.stringify(st), el());
+    }
+    console.log(logs.filter((l) => !/GL Driver|deprec|renamed|removed/.test(l)).slice(0, 8).join('\n')); await browser.close(); process.exit(0);
+  }
   // --line acts | jobs: a frozen street with a row of people doing each thing 5.5 m from the camera and again 13 m away, or with everyone who has a job; pictures half a second apart
   if (args.includes('--line')) {
     const what = arg('line', 'acts');
