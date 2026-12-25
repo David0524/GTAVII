@@ -36,6 +36,7 @@ import { hashString } from './util/rng';
 import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
 import { LEAD_WALK, carries } from './anim/walks';
 import type { AnimLibrary } from './anim/AnimLibrary';
+import { snapRim } from './heads/rimSnap';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import type { ClimbPose } from './anim/Ladder';
