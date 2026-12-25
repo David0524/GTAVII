@@ -358,6 +358,20 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const sheet = mix(c.mul(fbm(mod(wq2, float(41)).mul(2.2)).mul(0.22).add(0.86)), c.mul(1.7).add(0.05), crack.mul(smoothstep(0.5, 0.9, normalWorld.y).mul(0.4).add(0.1))).add(vec3(0.32, 0.3, 0.27).mul(shine).mul(float(1).sub(crack)));
       col.assign(select(variant.greaterThan(1.5), sheet, select(variant.greaterThan(0.5), c.mul(float(1).add(rub).add(sheen.mul(1.6))), c.mul(tuft).mul(float(1).sub(seam)).mul(float(1).add(rub).add(sheen.mul(1.6))))));
     });
+    // 41 stainless steel (oversight: "gray boxes"): the room as a brushed sheet shows it, by the reflected ray: lamps and ceiling above, the wall behind the
+    // viewer with its lit and dark places, the counter's shade below; drawn out along the grain, dulled and smeared by wear
+    If(id.equal(41), () => {
+      const sw = normalize(positionWorld.sub(cameraPosition)), sr = reflect(sw, normalize(normalWorld)), az = atan(sr.x, sr.z), pol = step(1.5, variant), plate = step(0.5, variant).mul(float(1).sub(pol));
+      const grain = noise2(vec2(uvv.x.mul(3), uvv.y.mul(720))).sub(0.5).mul(smoothstep(0.0022, 0.0007, fwidth(uvv.y))), up = sr.y.add(grain.mul(0.12).mul(float(1).sub(pol)));
+      const wallS = mix(vec3(0.42, 0.385, 0.33), vec3(0.72, 0.68, 0.6), noise2(vec2(az.mul(mix(float(1.7), float(3.4), pol)), sr.y.mul(2.2)))), dark = smoothstep(0.52, 0.66, noise2(vec2(az.mul(2.6).add(9), 3.3))).mul(0.5);
+      const lampsS = smoothstep(0.7, 0.95, noise2(vec2(az.mul(4.1).add(2), 7.7))).mul(smoothstep(0.18, 0.36, up)).mul(smoothstep(0.75, 0.5, up)).mul(mix(float(0.7), float(1.5), pol));
+      const pic0 = mix(mix(vec3(0.25, 0.245, 0.23), wallS.mul(float(1).sub(dark)), smoothstep(mix(float(-0.34), float(-0.12), pol), mix(float(0.1), float(-0.02), pol), up)), vec3(0.8, 0.78, 0.71), smoothstep(mix(float(0.16), float(0.34), pol), mix(float(0.72), float(0.46), pol), up)).add(vec3(1, 0.94, 0.82).mul(lampsS));
+      const smear = fbm(uvv.mul(vec2(26, 3.2))), film = smoothstep(0.42, 0.75, smear).mul(pat.z);
+      const steel = pic0.mul(c.mul(1.55)).mul(grain.mul(0.35).mul(float(1).sub(pol)).add(1)).mul(float(1).sub(film.mul(0.3))).add(vec3(0.05, 0.047, 0.04).mul(film));
+      // the plate: black where it is seasoned, brown and dull at the scraped edges, wet with fat in the middle
+      const burnt = fbm(uvv.mul(3.3).add(1.7)), oil = smoothstep(0.42, 0.62, fbm(uvv.mul(2.1).add(5))), dry = mix(vec3(0.026, 0.022, 0.019), vec3(0.11, 0.07, 0.038), smoothstep(0.45, 0.7, burnt)).mul(noise2(uvv.mul(vec2(140, 9))).mul(0.4).add(0.8));
+      col.assign(mix(steel, dry.add(pic0.mul(oil.mul(0.16).add(0.03))), plate));
+    });
     // 40 glazed china: plates, cups, bowls. The glaze shows the lamps above as a soft light where it curves up to them, and the room at its edges
     If(id.equal(40), () => {
       const cw = normalize(positionWorld.sub(cameraPosition)), cn = normalize(normalWorld), cr = reflect(cw, cn), cf = float(1).sub(abs(dot(cw, cn)));
@@ -368,8 +382,8 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       // v5 (oversight 10 Dec: "flat blank white, no material"): the three period patterns at real scale
       const ln = noise2(uvv.mul(120)).mul(0.05).add(0.975);
       // 1 linen: a fine woven crosshatch of slubby threads
-      const tx = sin(uvv.x.mul(900).add(noise2(uvv.mul(vec2(4, 60))).mul(6))).mul(0.5).add(0.5), ty = sin(uvv.y.mul(900).add(noise2(uvv.mul(vec2(60, 4))).mul(6))).mul(0.5).add(0.5);
-      const linen = float(1).sub(smoothstep(0.75, 1.0, tx).mul(0.07)).sub(smoothstep(0.75, 1.0, ty).mul(0.06));
+      const tx = sin(uvv.x.mul(5200).add(noise2(uvv.mul(vec2(4, 60))).mul(6))).mul(0.5).add(0.5), ty = sin(uvv.y.mul(5200).add(noise2(uvv.mul(vec2(60, 4))).mul(6))).mul(0.5).add(0.5);
+      const lpx = max(fwidth(uvv.x), fwidth(uvv.y)), linen = float(1).sub(smoothstep(0.75, 1.0, tx).mul(0.07).add(smoothstep(0.75, 1.0, ty).mul(0.06)).mul(smoothstep(0.0006, 0.0002, lpx))).mul(fbm(uvv.mul(1.6)).mul(0.1).add(0.95));   // threads 1.2 mm apart, gone before they can alias (a 7 mm grid showed on the counters)
       // 0 boomerang: scattered angled V shapes in two tones on a 9 cm cell
       const bc = floor(uvv.div(0.09)), bf = fract(uvv.div(0.09)).sub(0.5), ang = h21(bc).mul(6.283);
       const ca = cos(ang), sa = sin(ang), bq = vec2(bf.x.mul(ca).sub(bf.y.mul(sa)), bf.x.mul(sa).add(bf.y.mul(ca)));

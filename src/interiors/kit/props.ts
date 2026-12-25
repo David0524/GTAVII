@@ -6,6 +6,7 @@
  */
 import * as S70 from './seventies';
 import * as GAP from './propsGap';
+import { foodHere } from '../foodSpots';
 import { type Kit, type BoxOpts, type V3, F } from './Kit';
 import { M, Pat, type Mat, tint, hex } from './materials';
 import { seatWear, antimacassar, tableDressing, mismatch, W as WM } from './wear';
@@ -190,7 +191,7 @@ export function sofa(k: Kit, f: Frame, len = 2, mat: Mat = M.fabricPlaid) {
 // ---------------------------------------------------------------- tables & counters
 export function table(k: Kit, f: Frame, w: number, d: number, top: Mat = M.formicaCream, h = 0.75, legs: Mat = M.chrome, /** a bar's table: no cloth */ bare = false) {
   pbox(k, f, -w / 2, h - 0.03, -d / 2, w / 2, h, d / 2, top, { collide: 'cover', breakable: 'table' });
-  if (!bare || k.grade < 3) tableDressing(k, f, w, d, h);
+  if ((!bare || k.grade < 3) && !foodHere(k.id, f.x, f.z, 0.1)) tableDressing(k, f, w, d, h);
   if (w < 0.9 && d < 0.9 && !k.low) S70.ironPedestal(k, f, h - 0.03, legs);
   else if (w < 0.9 && d < 0.9) { pbox(k, f, -0.035, 0, -0.035, 0.035, h - 0.03, 0.035, legs, { occlude: false }); pbox(k, f, -0.25, 0, -0.25, 0.25, 0.02, 0.25, legs); }
   else for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) pbox(k, f, lx * (w / 2 - 0.06) - 0.025, 0, lz * (d / 2 - 0.06) - 0.025, lx * (w / 2 - 0.06) + 0.025, h - 0.03, lz * (d / 2 - 0.06) + 0.025, legs, { occlude: false });

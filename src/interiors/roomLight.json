@@ -10,5 +10,9 @@
  "interior.feld_loft": {
   "texel": 0.05,
   "hash": "e358c0f5"
+ },
+ "interior.herald_lunch_counter": {
+  "texel": 0.05,
+  "hash": "2cb89dd8"
  }
 }

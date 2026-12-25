@@ -107,7 +107,7 @@ export interface SlotOut { id: string; role: string; x: number; y: number; z: nu
 export type SlotOpts = Omit<SlotOut, 'id' | 'role' | 'x' | 'y' | 'z' | 'yaw'>;
 /** Gameplay/economy/time hooks. register/safe = robbery; burglary = apartment/office loot; stash = hidden storage;
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */
-export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop' | 'collectible' | 'camera';
+export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop' | 'collectible' | 'camera' | /** a place food is served at (foodSpots.ts) */ 'food';
 /** A ground cut-out over a below-grade opening: the street/sidewalk mesh and collider are removed inside poly. kind
  *  subway_stair: the engine adds the kiosk railings and globe lamps around it, leaving `open` (the walk-in end) clear. */
 export interface ShaftOut { cell: number; from: [number, number, number]; normal: [number, number, number]; dir: [number, number, number]; length: number; box: [number, number]; color: [number, number, number]; density: number; sunGated: boolean }

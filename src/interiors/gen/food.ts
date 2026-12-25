@@ -4,13 +4,15 @@
  * down the other, a back bar with urns and a pie case, and the kitchen or office behind.
  */
 import { fullShop } from '../slice';
-import { M, tint } from '../kit/materials';
+import { M, Pat, tint } from '../kit/materials';
 import { bodegaHero, realGoods, nearZ } from './sliceHero';
 import { coffeeHero } from './rowShops';
 import { deliDress } from './shops3';
 import type { Frame } from '../kit/props';
 import * as P from '../kit/props';
 import * as D from '../kit/dress';
+import * as LC from '../kit/lunchCounter';
+import { foodHere } from '../foodSpots';
 import * as S70 from '../kit/seventies';
 import { type GenCtx, type ShopShell, shopShell, shopLights, backGap, backRun, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
 import { smokeStain } from '../kit/wear';
@@ -31,9 +33,12 @@ export function wallFrame(s: ShopShell, side: Side, along: number, depth: number
 /** Counter run along a side wall: back bar against the wall, staff aisle, counter, stools. */
 /** The back counter is a row of cooler and cupboard doors, not a slab: panels with a gasket line, hinges and latches, louvers over the
  *  compressor, and on a diner's top the stacks a lunch rush uses. Placed by position alone, so no later roll of the room changes. */
-function backDoors(c: GenCtx, f: Frame, len: number, kind: 'diner' | 'bar' | 'deli') {
+const STAINLESS = tint({ ...M.chrome, pat: Pat.Stainless, p: 0, wear: 0.6 }, '#b3b3ad');
+/** along each back counter: where the griddle and the urn stand (their frame's x) */
+const machines = new WeakMap<ShopShell, [number, number][]>();
+function backDoors(c: GenCtx, f: Frame, len: number, kind: 'diner' | 'bar' | 'deli', s0: ShopShell) {
   const { k } = c, bar = kind === 'bar', n = Math.max(1, Math.round((len - 0.1) / (bar ? 0.62 : 0.7))), w = (len - 0.1) / n, h1 = 0.84, h = (a: number) => { const v = Math.sin(a * 127.1 + f.x * 17.3 + f.z * 7.7) * 43758.5453; return v - Math.floor(v); };
-  const PAN = bar ? tint(M.woodDark, '#4a2e1c') : tint(M.steel, '#a2a39c'), GAP = tint(M.black, '#141312'), LATCH = bar ? tint(M.chrome, '#a8864a') : tint(M.chrome, '#b4b0a6');
+  const PAN = bar ? tint(M.woodDark, '#4a2e1c') : tint(STAINLESS, '#a9a9a3'), GAP = tint(M.black, '#141312'), LATCH = bar ? tint(M.chrome, '#a8864a') : tint(M.chrome, '#b4b0a6');
   for (let q = 0; q < n; q++) {
     const x0 = 0.05 + q * w, x1 = x0 + w, m = (x0 + x1) / 2, v = h(q);
     P.pbox(k, f, x0 + 0.004, 0.14, -0.003, x1 - 0.004, h1 + 0.012, 0, GAP, { occlude: false });
@@ -47,11 +52,10 @@ function backDoors(c: GenCtx, f: Frame, len: number, kind: 'diner' | 'bar' | 'de
   }
   if (kind !== 'diner') return;
   // on the front edge of the top, clear of the machines behind: plates in stacks, bowls, glasses upside down on a towel
+  const busy = machines.get(s0) ?? [];
   for (let x = 0.4, q = 0; x < len - 0.4; x += 0.55 + h(q + 40) * 0.5, q++) {
-    const [wx, wz] = P.toWorld(f, x, 0.045), v = h(q + 70), PL = tint(M.porcelain, q % 3 ? '#e6e0d0' : '#d8dcd2');
-    if (v < 0.4) { const N = 5 + Math.floor(v * 25); for (let u = 0; u < N; u++) k.cyl(wx, 0.92 + u * 0.011, wz, 0.062, 0.006, PL, 14, { r1: 0.082 }); }
-    else if (v < 0.7) for (let u = 0; u < 4; u++) { const [gx, gz] = P.toWorld(f, x + (u % 4) * 0.075, 0.04); k.cyl(gx, 0.922, gz, 0.033, 0.11, tint(M.glass, '#dfe8e4'), 10, { glass: true, r1: 0.027 }); }
-    else if (v < 0.85) for (let u = 0; u < 4; u++) k.cyl(wx, 0.92 + u * 0.024, wz, 0.036, 0.045, PL, 14, { r1: 0.062, top: false });
+    const v = h(q + 70); if (busy.some(([a, b]) => x + 0.3 > a && x - 0.1 < b)) continue;   // the cook's hands need the front of the griddle and the taps
+    if (v < 0.45) LC.plateStack(k, f, x, 0.92, 0.12, 5 + Math.floor(v * 25)); else if (v < 0.75) LC.glassesDry(k, f, x, 0.92, 0.09); else { LC.plateStack(k, f, x, 0.92, 0.11, 6, 0.07); LC.plateStack(k, f, x + 0.17, 0.92, 0.13, 9, 0.07); }
   }
 }
 function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, zEnd: number, o: { seat: typeof M.vinylRed; top: typeof M.formicaCream; front: typeof M.formicaRed; backBar: 'diner' | 'bar' | 'deli'; aisle?: number }) {
@@ -62,9 +66,8 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   const along0 = side === 'x1' ? s.z1 - zEnd : zStart - s.z0;
   // back bar / back counter against the wall
   const bf = wallFrame(s, side, along0, backD);
-  P.counter(k, bf, len, { h: 0.92, d: backD, top: o.backBar === 'bar' ? M.woodDark : M.steel, front: o.backBar === 'bar' ? M.woodDark : M.steel, kick: M.black, overhang: 0.02 });
-  if (!k.low) backDoors(c, bf, len, o.backBar);
-  // the customer counter: front faces the room (frame z into the wall => front at frame z = 0 faces room)
+  P.counter(k, bf, len, { h: 0.92, d: backD, top: o.backBar === 'bar' ? M.woodDark : k.low ? M.steel : STAINLESS, front: o.backBar === 'bar' ? M.woodDark : M.steel, kick: M.black, overhang: 0.02 });
+    // the customer counter: front faces the room (frame z into the wall => front at frame z = 0 faces room)
   const cf = wallFrame(s, side, along0, backD + aisle + 0.62);
   const isBar = o.backBar === 'bar';
   P.counter(k, cf, len, { h: isBar ? 1.07 : 1.0, d: 0.62, top: o.top, front: o.front, overhang: isBar ? 0.28 : 0.22 });
@@ -91,13 +94,14 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   P.register(k, { x: counterFrontX - sx * 0.35, z: regZ, yaw: side === 'x1' ? Math.PI / 2 : -Math.PI / 2 }, isBar ? 1.07 : 1.0);
   // back bar dressing
   const topY = 0.92;
+  const stand = (w: number) => { const l = machines.get(s) ?? []; l.push([standX - along0, standX - along0 + w]); machines.set(s, l); }; let standX = 0;
   if (o.backBar === 'diner') {
     // coffee urns, pie case, milkshake mixer, toaster; menu board on the wall above
     let a = along0 + 0.3;
-    const place = (fn: (f: Frame) => void, w: number) => { if (a + w > along0 + len - 0.2) return; fn(wallFrame(s, side, a, backD - 0.05)); a += w + r.range(0.1, 0.4); };
+    const place = (fn: (f: Frame) => void, w: number) => { if (a + w > along0 + len - 0.2) return; standX = a; fn(wallFrame(s, side, a, backD - 0.05)); a += w + r.range(0.1, 0.4); };
     // v5 (oversight 10 Dec: "the griddle wall is grey boxes"): simple but proper equipment, steel and grease
     const ST = tint(M.steel, '#9a9a94'), CH = M.chrome, BLK = tint(M.black, '#1a1816'), GREASE = tint(M.paper, '#8a7240', { wear: 0.9 });
-    place((f) => {   // twin coffee urn: tapered bodies on a base, domed lids, gauge glasses, spigots over drip trays
+    place((f) => { if (!k.low) { LC.urn(k, f, topY); stand(0.75); return; }   // twin coffee urn: tapered bodies on a base, domed lids, gauge glasses, spigots over drip trays
       P.pbox(k, f, 0.0, topY, 0.12, 0.75, topY + 0.06, 0.5, ST);
       for (const ox of [0.18, 0.57]) {
         P.pcyl(k, f, ox, topY + 0.06, 0.3, 0.15, 0.48, CH, 16, { r1: 0.14 }); P.pcyl(k, f, ox, topY + 0.54, 0.3, 0.14, 0.06, CH, 16, { r1: 0.07 }); P.pcyl(k, f, ox, topY + 0.6, 0.3, 0.025, 0.04, BLK, 8);
@@ -106,19 +110,19 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
         P.pbox(k, f, ox - 0.07, topY + 0.06, 0.05, ox + 0.07, topY + 0.075, 0.15, ST);   // drip tray
       }
     }, 0.8);
-    place((f) => { P.pbox(k, f, 0, topY, 0.05, 0.9, topY + 0.5, 0.55, M.glass, { glass: true }); for (const y of [0.05, 0.27]) for (let q = 0; q < 3; q++) P.pcyl(k, f, 0.15 + q * 0.3, topY + y, 0.3, 0.12, 0.05, tint(M.paper, r.pick(['#c99a5a', '#b04a3a', '#e0c9a0'])), 10); }, 0.9);
-    place((f) => {   // three-spindle milkshake mixer: green enamel column, motor heads, steel cups on the rests
+    place((f) => { if (!k.low) { for (let q = 0; q < 6; q++) r.pick([0, 0, 0]); LC.pieCase(k, f, topY); return; } P.pbox(k, f, 0, topY, 0.05, 0.9, topY + 0.5, 0.55, M.glass, { glass: true }); for (const y of [0.05, 0.27]) for (let q = 0; q < 3; q++) P.pcyl(k, f, 0.15 + q * 0.3, topY + y, 0.3, 0.12, 0.05, tint(M.paper, r.pick(['#c99a5a', '#b04a3a', '#e0c9a0'])), 10); }, 0.9);
+    place((f) => { if (!k.low) { LC.maltMixer(k, f, topY); return; }   // three-spindle milkshake mixer: green enamel column, motor heads, steel cups on the rests
       P.pbox(k, f, 0.02, topY, 0.3, 0.28, topY + 0.05, 0.45, tint(M.enamelGreen, '#4a7a5a'));
       P.pbox(k, f, 0.11, topY + 0.05, 0.36, 0.19, topY + 0.42, 0.44, tint(M.enamelGreen, '#4a7a5a'));
       P.pbox(k, f, 0.0, topY + 0.42, 0.18, 0.3, topY + 0.5, 0.44, tint(M.enamelGreen, '#3e6a4c'));
       for (let q = 0; q < 3; q++) { const ox = 0.05 + q * 0.1; P.pcyl(k, f, ox, topY + 0.46, 0.22, 0.03, 0.06, CH, 10); P.pcyl(k, f, ox, topY + 0.22, 0.22, 0.004, 0.24, CH, 5); P.pcyl(k, f, ox, topY + 0.06, 0.22, 0.04, 0.18, ST, 12, { r1: 0.045, top: false }); }
     }, 0.3);
-    place((f) => {   // a two-slice chrome toaster: rounded body, the slots, the levers, the crumb tray
+    place((f) => { if (!k.low) { LC.toaster(k, f, topY); return; }   // a two-slice chrome toaster: rounded body, the slots, the levers, the crumb tray
       P.pbox(k, f, 0.03, topY, 0.15, 0.32, topY + 0.02, 0.4, BLK); P.pbox(k, f, 0.04, topY + 0.02, 0.17, 0.31, topY + 0.2, 0.38, CH);
       for (const oz of [0.22, 0.31]) P.pbox(k, f, 0.08, topY + 0.2, oz, 0.27, topY + 0.201, oz + 0.03, BLK);
       P.pbox(k, f, 0.31, topY + 0.13, 0.25, 0.33, topY + 0.15, 0.3, BLK);
     }, 0.35);
-    place((f) => {   // the flat-top griddle: steel body, knobs, a thick dark plate with burnt deposits, grease trough, backsplash, spatula
+    place((f) => { if (!k.low) { LC.griddle(k, f, topY); stand(0.9); grillAt.set(s, P.toWorld(f, 0.45, 0.3)); return; }   // the flat-top griddle: steel body, knobs, a thick dark plate with burnt deposits, grease trough, backsplash, spatula
       P.pbox(k, f, 0, topY, 0.05, 0.9, topY + 0.16, 0.55, ST);
       for (let q = 0; q < 3; q++) P.pcyl(k, f, 0.18 + q * 0.27, topY + 0.07, 0.04, 0.022, 0.02, BLK, 10);   // control knobs (on the front)
       P.pbox(k, f, 0.02, topY + 0.16, 0.08, 0.88, topY + 0.19, 0.53, tint(M.steel, '#2e2c2a', { wear: 0.8 }));   // the plate, seasoned black
@@ -129,6 +133,7 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
       P.pbox(k, f, 0.6, topY + 0.192, 0.2, 0.7, topY + 0.196, 0.3, ST); P.pbox(k, f, 0.64, topY + 0.196, 0.3, 0.66, topY + 0.205, 0.46, tint(M.woodDark, '#3a2618'));   // the spatula
       grillAt.set(s, P.toWorld(f, 0.45, 0.3));
     }, 0.9);   // dinerDress puts its grease over it
+    if (!k.low) backDoors(c, bf, len, o.backBar, s);
     // menu board with changeable letters
     let board = along0 + len * 0.15;   // clear of the hood over the griddle (dinerDress)
     { const g = grillAt.get(s), span = 2 * Math.min(1.6, (len * 0.7 - 0.2) / 2) + 0.2, ga = g ? (side === 'x1' ? s.z1 - g[1] : g[1] - s.z0) : -9; if (g && ga + 0.7 > board && ga - 0.7 < board + span) { if (ga + 0.7 + span < along0 + len) board = ga + 0.7; else if (ga - 0.7 - span > along0) board = ga - 0.7 - span; else noHood.add(s); } }
@@ -142,11 +147,13 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
         const [ax, az] = P.toWorld(mf, a0 + bw / 2, -0.012); k.artSlot('menu', ax, y0m + bh / 2, az, bw, bh, side === 'x1' ? -1 : 1, 0, undefined, undefined, id); }); }
     // shelf of cups above the back bar
     const sf = wallFrame(s, side, along0 + 0.2, 0.3);
+    if (!k.low) LC.cupShelf(k, sf, len - 0.4, 1.45); else {
     P.pbox(k, sf, 0, 1.45, 0, len - 0.4, 1.48, 0.3, M.steel, { occlude: false });
     for (let q = 0.1; q < len - 0.5; q += 0.12) { const [wx, wz] = P.toWorld(sf, q, 0.15); k.cyl(wx, 1.48, wz, 0.04, 0.08, M.porcelain, k.low ? 6 : 14); }
-    if (!k.low) for (let q = 0.16; q < len - 0.5; q += 0.12) { const [wx, wz] = P.toWorld(sf, q, 0.05); if (Math.abs(Math.sin(q * 57.1 + zStart * 9.7) * 9187.3) % 1 < 0.3) continue; k.tube([wx, 1.45, wz], [wx, 1.425, wz], 0.003, M.chrome, 5); k.cyl(wx, 1.352, wz, 0.033, 0.07, tint(M.porcelain, '#e2dccb'), 14, { r1: 0.04, top: false }); }   // cups on hooks under it
+    }
     k.slot('cook', staffX, 0, zStart + len * 0.75, side === 'x1' ? Math.PI / 2 : -Math.PI / 2);
   } else if (o.backBar === 'bar') {
+    if (!k.low) backDoors(c, bf, len, o.backBar, s);
     // mirror, tiered bottle shelves, cash register, TV on a high shelf
     const mf = wallFrame(s, side, along0 + 0.3, 0.02);
     P.pbox(k, mf, 0, topY + 0.25, 0, len - 0.6, topY + 1.25, 0.02, k.low ? M.mirror : { ...M.mirror, p: 2 }, { occlude: false });
@@ -222,7 +229,8 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   const cfx = wallX + sx * (backD + aisle + 0.62), topY = 1.0, ex = cfx + sx * 0.02;   // counter front plane; items just inside the overhang
   const CHROME = M.chrome, KETCH = tint(M.paintRed, '#a01a10'), MUST = tint(M.paintRed, '#c8a020'), CUP = M.porcelain;
   // condiment stations every ~1.8 m along the counter: napkin dispenser, sugar pourer, ketchup and mustard, salt and pepper
-  for (let z = zStart + 0.75, i = 0; z < zEnd - 0.4; z += 1.8, i++) {
+  if (!k.low) for (let z = zStart + 0.75, i = 0; z < zEnd - 0.4; z += 1.8, i++) LC.condiments(k, { x: cfx - sx * 0.49, z, yaw: -Math.PI / 2 }, topY, { ketchup: h(i, 1) > 0.3 && !foodHere(c.unit.id, cfx - sx * 0.49, z - 0.12, 0.2), mustard: h(i, 1) > 0.55 });   // on the staff's side of the top, clear of the plates
+  else for (let z = zStart + 0.75, i = 0; z < zEnd - 0.4; z += 1.8, i++) {
     k.box(ex - 0.06, topY, z - 0.07, ex + 0.06, topY + 0.13, z + 0.07, CHROME);
     k.box(ex - 0.055, topY + 0.02, z - 0.071, ex + 0.055, topY + 0.11, z - 0.07, tint(M.paper, '#f0ece0'), { occlude: false });   // the napkins showing
     k.cyl(ex + sx * 0.0, topY, z + 0.16, 0.035, 0.11, M.glass, 8, { glass: true }); k.cyl(ex, topY + 0.11, z + 0.16, 0.036, 0.035, CHROME, 8, { r1: 0.012 });   // sugar pourer
@@ -231,7 +239,8 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   }
   // cups and saucers, a plate with a fork, ashtrays: at about half the stools, set back from the edge
   for (let z = zStart + 0.45, i = 0; z < zEnd - 0.3; z += 0.6, i++) {
-    const q = h(i, 2), px = cfx - sx * 0.12;
+    const q = h(i, 2), px = cfx - sx * (k.low ? 0.12 : 0.2); if (foodHere(c.unit.id, px, z, 0.12)) continue;
+    if (!k.low && q < 0.45) { const cf = { x: px, z, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2 }; LC.lathe(k, cf, 0, 0, [[0.03, topY], [0.045, topY + 0.004], [0.07, topY + 0.014], [0.071, topY + 0.017]], M.porcelain, 22, { cap: false }); LC.lathe(k, cf, 0, 0, [[0.002, topY + 0.006], [0.045, topY + 0.007], [0.07, topY + 0.0165]].reverse() as [number, number][], M.porcelain, 22, { cap: false, inner: true }); LC.cup(k, cf, 0, topY + 0.007, 0, 0.6 + q * 9, { seg: 18 }); LC.lathe(k, cf, 0, 0, [[0.0375, topY + 0.066], [0.001, topY + 0.0661]], tint(M.paper, '#2c170c'), 18); continue; }
     if (q < 0.45) { k.cyl(px, topY, z, 0.075, 0.008, CUP, 20); k.cyl(px, topY + 0.008, z, 0.042, 0.075, CUP, 18, { r1: 0.036, top: false }); k.cyl(px, topY + 0.066, z, 0.0345, 0.004, tint(M.paper, "#3a2214"), 16); }   // coffee
     else if (q < 0.6 && !k.low) { k.cyl(px - sx * 0.05, topY, z, 0.11, 0.012, CUP, 14); k.box(px - sx * 0.08 - 0.008, topY + 0.012, z - 0.09, px - sx * 0.08 + 0.008, topY + 0.016, z + 0.06, CHROME, { occlude: false }); }   // a plate, a fork
     else if (q < 0.72) k.cyl(px, topY, z, 0.055, 0.02, tint(M.glass, '#5a4a3a'), 10, { glass: true });   // glass ashtray
