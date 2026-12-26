@@ -98,7 +98,7 @@ export interface Ped {
   /** police officer state (src/sim/police.ts) */
   cop2: CopState | null;
   /** bump reactions (bump.ts) */
-  bumpCd?: number; bumpPrev?: string; bumpResponse?: string;
+  bumpCd?: number; bumpPrev?: string; bumpResponse?: string; /** out cold until (S.t) */ outT?: number;
   /** street vendors (vendors.ts): the stall this ped works / queues at / watches; what they bought */
   /** rain level at which they put an umbrella up (9: hasn't one) */ umb: number;
   vendor?: string; carry?: string; carryUntil?: number; buyCd?: number;

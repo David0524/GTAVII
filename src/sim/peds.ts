@@ -2161,6 +2161,7 @@ function openWay(S: SimCore, ax: number, az: number, bx: number, bz: number): bo
   return true;
 }
 export function setPedGoal(S: SimCore, p: Ped, goal: PedGoal | null) {
+  if (p.state === 'down' && (p.outT ?? 0) > S.t) return; // (out cold)
   if (p.state === 'dead') return;
   p.goal = goal; p.path = [];
   if (!goal) { if (p.state === 'hold') p.state = 'walk'; if (p.state === 'act' && !p.rk) { p.state = p.actPrev === 'free' ? 'free' : 'walk'; p.actName = ''; if (p.state === 'walk' && p.shakenT > S.t && S.t - p.startT < 20) S.react?.run(p, p.srcX, p.srcZ, 3.4, 8); } return; }
@@ -2194,6 +2195,7 @@ export function setPedGoal(S: SimCore, p: Ped, goal: PedGoal | null) {
   if (p.state === 'hold') p.state = 'walk';
 }
 function threatenOne(S: SimCore, p: Ped, x: number, z: number, speed?: number) {
+  if (p.state === 'down' && (p.outT ?? 0) > S.t) return; // (out cold)
   p.fleeX = x; p.fleeZ = z; p.fleeSpeed = speed ?? S.rng.range(3.4, 4.6); p.timer = S.rng.range(6, 12);
   if (p.state === 'walk' || p.state === 'waitCross' || p.state === 'pause' || p.state === 'hold') {
     p.state = 'flee';

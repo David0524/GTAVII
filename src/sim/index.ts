@@ -13,7 +13,7 @@ import { buildSignalHeads, SignalWriter, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
 import { WalkKind, JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
 import { AgentGrid, GQ, Network, Sig } from './network';
-import { bumpReactions } from './bump';
+import { bumpReactions, knockOut as knockOutPed } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
 import { resetStepTimes, walkDirections, evictFromSolids, cullPedsBehindView, recyclePedsAtEdge, separatePeds, despawnPed, inCut, dodgeActors, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
 import { newStats, blankFront, SPOT_BLANK, SPOT_FURNITURE, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
@@ -864,6 +864,8 @@ export class Simulation {
 
   // ---------------------------------------------------------------- violence and theft (gameplay)
   /** Stop simulating a pedestrian and leave the body for `bodySeconds`. */
+  /** out cold for `seconds`, then up and away from (x,z) */
+  knockOut(pedId: number, seconds: number, x: number, z: number): boolean { const p = this.core.pedById.get(pedId); return !!p && knockOutPed(this.core, p, seconds, x, z); }
   kill(pedId: number, bodySeconds = 120, byPlayer = false): boolean {
     const p = this.core.pedById.get(pedId); if (!p || !p.alive) return false;
     if (byPlayer) this.memory.remember('killed', p.x, p.z);

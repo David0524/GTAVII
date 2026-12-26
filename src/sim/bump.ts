@@ -74,6 +74,12 @@ function react(S: SimCore, p: Ped, kind: 'brush' | 'stumble' | 'knockdown', dirX
   S.stats.bumps = (S.stats.bumps ?? 0) + 1;
 }
 
+/** Knocked out by a fist (gameplay): lies there for `seconds`, then up, and away from where the man stood who did it. */
+export function knockOut(S: SimCore, p: Ped, seconds: number, fromX: number, fromZ: number): boolean {
+  if (!p.alive || p.state === 'dead' || p.state === 'external') return false;
+  p.bumpPrev = 'walk'; p.bumpResponse = 'frightened'; p.fleeX = fromX; p.fleeZ = fromZ; p.nerve = Math.min(p.nerve, 0.2);
+  if (p.state !== 'down') { p.goal = null; p.path = []; p.v = 0; p.slideV = 0; } p.state = 'down'; p.timer = seconds; p.outT = S.t + seconds; S.react?.down(p.id, p.x, p.z, seconds + 3); return true;
+}
 /** Advance stumble/down/getUp/angry; returns true when it handled the ped this step. */
 export function stepBumpState(S: SimCore, p: Ped, dt: number): boolean {
   if (p.state !== 'stumble' && p.state !== 'down' && p.state !== 'getUp' && p.state !== 'angry') return false;
@@ -83,7 +89,7 @@ export function stepBumpState(S: SimCore, p: Ped, dt: number): boolean {
     return true;
   }
   if (p.state === 'down') { p.state = 'getUp'; p.timer = S.rng.range(2.35, 2.45); /* (the clip's 2.4 s: any less and he snaps upright) */ return true; }
-  if (p.state === 'getUp') S.emit('pedGotUp', { id: p.id, x: p.x, z: p.z });
+  if (p.state === 'getUp') { S.emit('pedGotUp', { id: p.id, x: p.x, z: p.z }); S.react?.up(p.id); }
   const resp = p.bumpResponse;
   p.bumpResponse = 'none';
   if ((p.state === 'stumble' || p.state === 'getUp') && resp === 'angry') { p.state = 'angry'; p.timer = S.rng.range(2, 3.5); return true; }

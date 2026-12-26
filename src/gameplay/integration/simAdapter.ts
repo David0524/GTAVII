@@ -35,6 +35,8 @@ export interface SimLike {
   /** `respondTo`: the sim starts the car on a free lane about 24 s of siren driving out (x/z ignored). */
   /** `ped`: this beat cop of the street, where he stands (despawnPolice gives him back to his beat); `at`: just here, not on the nearest sidewalk (an officer getting out) */
   spawnPolice?(o: { kind: 'foot' | 'car'; ped?: number; x: number; z: number; precinct?: string; siren?: boolean; respondTo?: { x: number; z: number } }): number;
+  /** out cold for so long, then up and away from (x,z) */
+  knockOut?(pedId: number, seconds: number, x: number, z: number): boolean;
   setPoliceGoal?(id: number, goal: SimPoliceGoal): boolean;
   setSiren?(id: number, on: boolean): void;
   despawnPolice?(id: number): boolean;
@@ -124,6 +126,7 @@ export function simAgentPort(sim: SimLike): AgentPort {
         case 'flee': sim.setGoal(n, { kind: 'flee', x: c.fromX, z: c.fromZ }); break;
         case 'cower': sim.setGoal(n, { kind: 'act', name: 'cower' }); break;
         case 'anim': if (c.name === 'die') { if (sim.kill) sim.kill(n); else sim.setGoal(n, { kind: 'act', name: 'die' }); } else if (c.name === 'flag_down') sim.setGoal(n, { kind: 'flagDownCar' }); else sim.setGoal(n, { kind: 'act', name: c.name }); break;
+        case 'knockOut': sim.knockOut?.(n, c.seconds, c.fromX, c.fromZ); break;
         case 'face': break; // the sim turns agents itself
         case 'release': sim.setGoal(n, null); break;
       }

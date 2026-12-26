@@ -8,7 +8,7 @@ import type { HeatView } from '../host/types';
 
 const POOL: Record<HeatView['phase'], string[]> = {
   none: [],
-  spotted: ['Unit on foot reports a possible, {d}. Checking it out.', 'Central, a {m} matching {d}. Taking a look.'],
+  spotted: ['Unit on foot reports a possible, {d}. Checking it out.', 'Central, a {m} here fits the description, {d}. Taking a look.'],
   pursuit: ['Ten-thirteen, in pursuit, {d}. All units in the vicinity.', 'Unit in pursuit, {d}. Requesting assistance.'],
   lost: ['Lost {o}. Last seen {d}. Units, set up on the avenues.', 'Central, we lost contact. {d}.'],
   searching: ['Units are canvassing. Subject described as {d}.', 'Check the doorways and the parked cars. {d}.'],

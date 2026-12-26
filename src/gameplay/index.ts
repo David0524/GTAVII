@@ -2747,6 +2747,8 @@ export class Gameplay {
     this.cover.rebuild();
     this.updatePhoto(dt);
     for (const [id, c] of this.cast) { const f = this.melee.fighters.get(id); if (f) { f.pos = c.pos(); f.yaw = c.yaw(); } }
+    // passers-by and officers are where they walk, not where they were first seen: until 25 Dec a blow at one who had gone on met nobody (the men of a fight the AI places itself)
+    for (const [id, q] of this.actors) { if ((q.kind !== 'ped' && q.kind !== 'cop') || this.ai.agents.has(id)) continue; const f = this.melee.fighters.get(id); if (!f) continue; const at = q.pos(); f.pos[0] = at[0]; f.pos[1] = at[1]; f.pos[2] = at[2]; f.yaw = q.yaw(); }
     this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + 0.5), reachable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + REACH_EYE_H) });
     // sync police units that are fighting
     for (const u of this.policeSys.units.values()) { const a = this.ai.agents.get(u.id); if (a && u.state === 'combat') { u.x = a.pos[0]; u.z = a.pos[2]; u.yaw = a.yaw; } }
@@ -2905,10 +2907,12 @@ export class Gameplay {
     // wounded, instead of dead; never a head shot, never a hit big enough to kill twice over, never twice
     const canDown = !!agent && agent.alive && !agent.wounded && agent.faction !== 'police' && d.type === 'bullet' && d.region !== 'head'
       && d.amount < before.maxHp * 0.9 && this.rng.chance(Gameplay.DOWNED.chance);
-    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(canDown ? { downAt: Gameplay.DOWNED.hp } : d.fists && agent?.alive ? { downAt: Gameplay.DOWNED.hp } : {}) });
+    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(canDown ? { downAt: Gameplay.DOWNED.hp } : d.fists && (agent?.alive || (!agent && !!this.simLike?.knockOut && this.actors.get(id)?.kind === 'ped')) ? { downAt: Gameplay.DOWNED.hp } : {}) });
     if (res.downed && agent) { if (d.fists) { this.ai.knockOut(agent.id); this.emit('notice', { kind: 'knockedOut', id: agent.id }); } else this.putDown(agent); }
     const src = d.source ? this.actors.get(d.source) : null;
     const sp = src?.pos();
+    // a passer-by whom fists put down is out cold for half a minute, not dead (four punches were a killing, and the whole precinct came with roadblocks)
+    if (res.downed && !agent && d.fists) { const q = this.actors.get(id)!.pos(); this.port.command(id, { type: 'knockOut', seconds: this.rng.range(25, 40), fromX: sp?.[0] ?? q[0], fromZ: sp?.[2] ?? q[2] }); }
     this.ai.onDamaged(id, res.dealt, before.maxHp, sp ? [sp[0], sp[2]] : null, d.source ?? null);
     // cops shot at by the player become combatants
     const u = this.policeSys.units.get(id);

@@ -58,7 +58,9 @@ export interface MeleeHit { attacker: string; target: string; kind: AttackKind; 
 export interface MeleeEvents extends Record<string, unknown> {
   windup: { id: string; kind: AttackKind; duration: number };
   hit: MeleeHit;
-  whiff: { id: string; kind: AttackKind };
+  whiff: { id: string; kind: AttackKind; /** why it met nobody, by the nearest: too far, not before him, up or down a step, stepped aside; none there */ why: 'far' | 'aside' | 'level' | 'dodged' | 'nobody'; d?: number };
+  /** a blow that never came: he was hit first */
+  broken: { id: string; by: string };
   parried: { attacker: string; defender: string };
   guardBroken: { id: string; by: string };
   stagger: { id: string; duration: number };
@@ -207,16 +209,16 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
     const spec = ATTACKS[kind];
     const reach = (kind === 'kick' ? 1.25 : kind === 'grapple' ? 0.95 : f.weapon.melee?.reach ?? 1.1);
     const multi = kind === 'heavy' && f.weapon.family === 'blunt';
-    let any = false;
+    let any = false, why: MeleeEvents['whiff']['why'] = 'nobody', far: number | undefined; const miss = (w: typeof why, d: number) => { if (far === undefined) { why = w; far = d; } };
     const targets = [...this.fighters.values()].filter((t) => t !== f && t.team !== f.team && t.state !== 'down' && !this.spares?.(f.id, t.id))
       .map((t) => ({ t, d: Math.hypot(t.pos[0] - f.pos[0], t.pos[2] - f.pos[2]) })).sort((a, b) => a.d - b.d);
     for (const { t, d } of targets) {
       // the lock-on step-in reaches only the target it was aimed at
-      if (d > reach + t.radius + (f.lungeAt === t.id ? f.lunge ?? 0 : 0)) continue;
-      if (Math.abs(t.pos[1] - f.pos[1]) > 1.2) continue;
+      if (d > reach + t.radius + (f.lungeAt === t.id ? f.lunge ?? 0 : 0)) { miss('far', d); continue; }
+      if (Math.abs(t.pos[1] - f.pos[1]) > 1.2) { miss('level', d); continue; }
       const ang = Math.abs(wrapAngle(Math.atan2(-(t.pos[0] - f.pos[0]), -(t.pos[2] - f.pos[2])) - f.yaw));
-      if (ang > (spec.arcDeg * Math.PI) / 360) continue;
-      if (this.isInvulnerable(t)) continue;
+      if (ang > (spec.arcDeg * Math.PI) / 360) { miss('aside', d); continue; }
+      if (this.isInvulnerable(t)) { miss('dodged', d); continue; }
       any = true;
       if (kind === 'grapple') {
         if (t.blocking && this.rng.chance(0.5)) { this.stagger(f, STAGGER); this.emit('guardBroken', { id: f.id, by: t.id }); break; }
@@ -258,7 +260,7 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
       }
       if (!multi) break;
     }
-    if (!any) this.emit('whiff', { id: f.id, kind });
+    if (!any) this.emit('whiff', { id: f.id, kind, why, d: far });
   }
 
   private applyHit(f: Fighter, t: Fighter, kind: AttackKind, damage: number, region: Region, push: [number, number], blocked: boolean, counter = false, poiseMul = 1, combo?: number) {
@@ -273,7 +275,7 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
     }
     if (t.state === 'grappled' || t.state === 'grappling') return;
     // a hit interrupts the target's windup (trading blows rewards the faster attack)
-    if (!blocked && t.state === 'windup') { t.state = 'idle'; t.attack = null; }
+    if (!blocked && t.state === 'windup') { t.state = 'idle'; t.attack = null; this.emit('broken', { id: t.id, by: f.id }); }
     const wasStaggered = t.state === 'stagger';
     t.poise -= spec.poise * (blocked ? 0.5 : 1) * (counter ? 1.5 : 1) * poiseMul;
     if (!blocked && kind === 'heavy' && wasStaggered) this.knockdown(t, f.id);
