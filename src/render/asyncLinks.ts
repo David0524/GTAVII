@@ -44,7 +44,7 @@ type Backend = {
 
 const PARALLEL_PER_FRAME = 12;
 const SYNC_BUDGET_MS = 6;
-const STALE_MS = 15_000;
+const STALE_MS = 15_000, STALE_RUNS = 40; // both: at 3 s a frame 15 s are 5 frames, 80 links on their way counted as done and the street's gates opened (oversight, 25 Dec)
 
 /** the share of a frame that links may take: a quarter where nobody sees it, a tenth in play, never under 6 ms nor over 250 (50 in play) */
 export const frameBudget = (frameMs: number, hidden: boolean) => Math.max(SYNC_BUDGET_MS, Math.min(hidden ? 250 : 50, frameMs * (hidden ? 0.25 : 0.1)));
@@ -52,17 +52,17 @@ export const frameBudget = (frameMs: number, hidden: boolean) => Math.max(SYNC_B
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
   const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
-  const inFlight = new Map<Promise<unknown>, number>();
+  const inFlight = new Map<Promise<unknown>, { t: number; run: number }>(); let runs = 0;
   type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][] };
   const queue: Entry[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
   const count = () => (stats.pending = inFlight.size + queue.length);
   let focus = new THREE.Vector3();
   const links: AsyncLinks = {
-    run<T>(f: () => T): T { depth++; try { if (depth === 1 || mode === 'all') drain(); return f(); } finally { depth--; } },
+    run<T>(f: () => T): T { depth++; runs++; try { if (depth === 1 || mode === 'all') drain(); return f(); } finally { depth--; } },
     pending: () => {
       const now = performance.now();
-      for (const [p, t0] of inFlight) if (now - t0 > STALE_MS) { inFlight.delete(p); stats.stale++; }
+      for (const [p, f] of inFlight) if (now - f.t > STALE_MS && runs - f.run > STALE_RUNS) { inFlight.delete(p); stats.stale++; }
       return count();
     },
     setFocus: (p) => { focus = p; },
@@ -130,7 +130,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       const ps: Promise<unknown>[] = [], pl = (ro as { pipeline?: Pl }).pipeline;
       try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); return; }
       for (const p of ps) {
-        stats.started++; inFlight.set(p, performance.now());
+        stats.started++; inFlight.set(p, { t: performance.now(), run: runs });
         p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); count(); });
       }
     } else {

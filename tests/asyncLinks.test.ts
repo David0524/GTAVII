@@ -35,3 +35,13 @@ test('asyncLinks: a program somebody waits for goes before trees and traffic tha
 test('asyncLinks: links get a share of the frame, more where nobody sees it', () => {
   assert.equal(frameBudget(16, false), 6); assert.equal(frameBudget(1000, false), 50); assert.equal(frameBudget(16, true), 6); assert.equal(frameBudget(400, true), 100); assert.equal(frameBudget(5000, true), 250);
 });
+
+test('asyncLinks: a link is given up only after 15 s AND 40 pictures', () => {
+  const { mesh } = rig(), real = performance.now; let t = 1000; performance.now = () => t;
+  try {
+    const never = new Promise(() => undefined), ro = { object: mesh('slow', 5) };
+    const b2 = { isWebGPUBackend: true, createRenderPipeline(_r: unknown, ps: Promise<unknown>[] | null) { ps?.push(never); } }, l2 = installAsyncLinks({ backend: b2 } as unknown as THREE.WebGPURenderer, 'scoped');
+    l2.run(() => b2.createRenderPipeline(ro, null)); l2.run(() => undefined); assert.equal(l2.pending(), 1);
+    t += 20_000; assert.equal(l2.pending(), 1, '20 s, but one picture'); for (let i = 0; i < 41; i++) l2.run(() => undefined); assert.equal(l2.pending(), 0); assert.equal(l2.stats.stale, 1);
+  } finally { performance.now = real; }
+});
