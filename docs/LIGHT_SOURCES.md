@@ -19,6 +19,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 |---|---|
 | `id` | made from the position; changes only if the light moves |
 | `kind` | `street_lamp_mercury`, `street_lamp_sodium`, `park_globe`, `shop_window`, `marquee_underside`, `floodlit_board`, `lit_sign`, `colored_sign`, `neon_letters`, `lightbox`, `window_neon`, `lamp_globe` |
+| `on` | when it burns in the real street: `dusk` (dusk to dawn) or `shop_hours`. Today's game has one switch for everything, dusk to dawn. Nothing is marked as blinking: the lists the signs come from don't say which do |
 | `shape` | `lamp` (a street lamp's head), `sphere` or `rectangle` |
 | `position` | middle of the light |
 | `normal`, `half_width`, `half_height` | a rectangle's direction and half sides as vectors; it shines on the normal's side only |
@@ -29,7 +30,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 | `rgb` | linear sRGB, largest part 1 |
 | `kelvin` | nearest white, or null for a color. Read from `rgb`, so it is the game's color and no lamp maker's figure |
 | `switches_on` | street lamp: its own delay at dusk, as in the game |
-| `game_strength` | the strength in today's game, for comparing |
+| `game_strength` | the strength in today's game, for comparing; never mixed into the physical fields. Windows and signs: brightness of the glow; `neon_letters` and `lightbox`: the factor on the letters' or the board's color. Street lamps have none: they share one strength, `lampUniforms.intensity` |
 
 ## Where the numbers come from
 

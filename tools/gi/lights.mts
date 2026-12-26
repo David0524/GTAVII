@@ -40,7 +40,7 @@ const lin = (hex: number) => [16, 8, 0].map((s) => { const v = ((hex >> s) & 255
 /** a shop's name board: neon letters or a lit panel; a painted board gives nothing */
 export function boardLight(s: PlannedSign) {
   if (!s.mode) return null; const neon = s.mode === 1, c = lin(neon ? s.letters : s.board), tube = 2.6 * 0.55 * s.h * s.text.replace(/\s/g, '').length, lm = neon ? tubeLumens(c) * tube : Math.PI * PANEL_NIT * s.w * s.h * 0.8, base = { id: `b_${s.x.toFixed(1)}_${s.y.toFixed(1)}_${s.z.toFixed(1)}`, kind: (neon ? 'neon_letters' : 'lightbox') as Kind, shape: 'rectangle' as const, text: s.text, position: [r(s.x), r(s.y), r(s.z)], normal: [r(s.ox, 4), 0, r(s.oz, 4)], half_width: [r((s.ax * s.w) / 2), 0, r((s.az * s.w) / 2)], half_height: [0, r(s.h / 2), 0], size: [r(s.w, 2), r(s.h, 2)] };
-  return { ...base, ...(neon ? { tube_metres: r(tube, 1) } : {}), luminance_cd_m2: r(lm / (Math.PI * s.w * s.h), 1), lumens: Math.round(lm), rgb: hue(c), kelvin: kelvin(c) };
+  return { ...base, ...(neon ? { tube_metres: r(tube, 1) } : {}), luminance_cd_m2: r(lm / (Math.PI * s.w * s.h), 1), lumens: Math.round(lm), rgb: hue(c), kelvin: kelvin(c), game_strength: neon ? 5 : 0.75 };
 }
 /** the separate pieces of a mesh: middle, size, first corner's colour and normal */
 export function pieces(a: Arrays): { at: number[]; size: number[]; rgb: number[]; n: number[] }[] {
@@ -51,6 +51,8 @@ export function pieces(a: Arrays): { at: number[]; size: number[]; rgb: number[]
   return [...g.values()].map((b) => ({ at: b.lo.map((v, e) => (v + b.hi[e]) / 2), size: b.lo.map((v, e) => b.hi[e] - v), rgb: [0, 1, 2].map((e) => a.color![b.i * 3 + e]), n: [0, 1, 2].map((e) => a.normal[b.i * 3 + e]) }));
 }
 export type Kind = 'street_lamp_mercury' | 'street_lamp_sodium' | 'park_globe' | 'shop_window' | 'marquee_underside' | 'floodlit_board' | 'lit_sign' | 'colored_sign' | 'neon_letters' | 'lightbox' | 'window_neon' | 'lamp_globe';
+/** when a source is on in the real street: lamps by their photocell from dusk to dawn, a shop's own lights while it is open. Today's game has one switch for all, dusk to dawn, and nothing blinks */
+export const onOf = (kind: Kind): 'dusk' | 'shop_hours' => (/^(street_lamp|park_globe|lamp_globe)/.test(kind) ? 'dusk' : 'shop_hours');
 export function kindOf(g: GlowRect, window: boolean): Kind { if (window) return 'shop_window'; if (g.n[1] < -0.7) return 'marquee_underside'; if (g.flood) return 'floodlit_board'; return kelvin(g.rgb) === null ? 'colored_sign' : 'lit_sign'; }
 export function areaLight(g: GlowRect, window: boolean) {
   const w = 2 * Math.hypot(...g.u), h = 2 * Math.hypot(...g.v), L = Y(g.rgb) * WINDOW_NIT;
@@ -74,6 +76,6 @@ if (process.argv[1]?.endsWith('lights.mts')) {
   const count: Record<string, { n: number; lumens: number }> = {}; for (const l of lights as { kind: string; lumens: number }[]) { const c = (count[l.kind] ??= { n: 0, lumens: 0 }); c.n++; c.lumens += l.lumens; }
   const out = path.join(ROOT, 'content/lights', `${name}.json`); fs.mkdirSync(path.dirname(out), { recursive: true });
   const head = { area: name, box_x0_x1_z0_z1: B, units: 'metres; lumens; candela; cd/m2; linear sRGB colour, largest part 1. x east along the cross streets, y up, z along the avenues, as in the game', state: 'a summer evening after dark, everything lit that the game lights', made_from: arg('from', execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim()), window_nit: WINDOW_NIT, lamp_lux_under_head: LAMP_LUX, count };
-  fs.writeFileSync(out, `{\n${Object.entries(head).map(([k, v]) => `"${k}": ${JSON.stringify(v)}`).join(',\n')},\n"lights": [\n${lights.map((l) => JSON.stringify(l)).join(',\n')}\n]\n}\n`);
+  fs.writeFileSync(out, `{\n${Object.entries(head).map(([k, v]) => `"${k}": ${JSON.stringify(v)}`).join(',\n')},\n"lights": [\n${(lights as { id: string; kind: Kind }[]).map(({ id, kind, ...l }) => JSON.stringify({ id, kind, on: onOf(kind), ...l })).join(',\n')}\n]\n}\n`);
   console.log(`${out}: ${lights.length} lights, ${(fs.statSync(out).size / 1024).toFixed(0)} KB`); console.table(count);
 }
