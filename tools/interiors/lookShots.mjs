@@ -39,6 +39,7 @@ try {
         await new Promise((q) => requestAnimationFrame(q)); await new Promise((q) => requestAnimationFrame(q)); room = roomTris = 0; for (const q in by) delete by[q]; await new Promise((q) => requestAnimationFrame(q)); const r = [room, Math.round(roomTris)]; for (const [m, f] of undo) m.onAfterRender = f;
         const i = t.renderer.info.render; return { frames: n, roomDraws: r[0], roomTris: r[1], ...(wantList ? { by } : {}), draws: i.drawCalls, tris: i.triangles, backend: t.backend, ...(window.__roomPeople ? { people: window.__roomPeople } : {}) };
       }, [world(c), +opt('settle', '4000'), A.includes('--list')]);
+      if (A.includes('--noguests')) await page.evaluate(async () => { window.__T74.scene.traverse((o) => { if (o.isSkinnedMesh || /^(crowd|people|cast|peds)/i.test(o.name)) { o.visible = false; Object.defineProperty(o, 'visible', { get: () => false, set() {} }); } }); for (let q = 0; q < 3; q++) await new Promise((r) => requestAnimationFrame(r)); });   // the room without anybody in it
       const f = path.join(out, `${c.name}_${time.replace(':', '')}_${gpu}.png`);
       if (gpu === 'webgpu') fs.writeFileSync(f, Buffer.from(await page.evaluate(() => window.__wgpu.readCanvas()), 'base64')); else await page.screenshot({ path: f });
       say(time, c.name, JSON.stringify(st));

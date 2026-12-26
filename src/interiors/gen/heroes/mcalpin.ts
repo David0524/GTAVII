@@ -28,8 +28,8 @@ export function genMcAlpinLobby(c: GenCtx) {
   const { k, unit: u } = c, W = u.w, DD = u.d, H = 14.7, low = k.low, R = rng('mcalpin');
   const x0 = PARTY, x1 = W - PARTY, z0 = 0.62, z1 = DD - PARTY, dt = u.door.t;
   const nx0 = 4.5, nx1 = W - 4.5, nz0 = 4.6, nz1 = 24.6, G = 5.2, SPR = 9.0, N = low ? 12 : 22;   // the nave, the gallery floor, the arches' springing
-  const hall = k.cell('interior.mcalpin_lobby', [0, 0, 0, W, H + 0.3, DD], 0); k.unitOf(hall, 'interior.mcalpin_lobby'); k.use(hall); k.fillOf(hall, 0.5); k.setCondition(2);
-  k.haze = 0.05;
+  const hall = k.cell('interior.mcalpin_lobby', [0, 0, 0, W, H + 0.3, DD], 0); k.unitOf(hall, 'interior.mcalpin_lobby'); k.use(hall); k.fillOf(hall, 0.2); k.setCondition(2);
+  k.haze = 0.007;   // (0.05 was a gray wall at 25 m, seen from the sidewalk)
 
   // ------------------------------------------------ floor: worn squares of two marbles, a dark border, the carpet up the middle
   k.asArch(() => {
@@ -98,8 +98,8 @@ export function genMcAlpinLobby(c: GenCtx) {
     if (fi < 2) for (let i = 0; i < f.n; i += 1) if (i !== 2 || low) { const a = (i + 0.5) * bw, o = 4.33; tapestry(k, f.at, a, 6.35, 2.7, 2.6, o, R, low); }
   } });
   // ------------------------------------------------ light: three red-and-gold chandeliers (one half dark), lamps under the gallery
-  k.asArch(() => { for (const [i, z] of [8.6, 14.6, 20.6].entries()) grandChandelier(k, W / 2, z, H - 0.42, 8.0, i === 2 ? 0.45 : 1, low);
-  for (let i = 0; i < 5; i++) for (const [x, s] of [[nx0 / 2 + 0.05, 1], [W - nx0 / 2 - 0.05, -1]] as const) { const z = nz0 + 2 + i * 4; ceilingBowl(k, x, z, G - 0.14, i === 3 && s < 0 ? 0 : 2.8); }
+  k.asArch(() => { for (const [i, z] of [8.6, 14.6, 20.6].entries()) grandChandelier(k, W / 2, z, H - 0.42, 8.0, i === 2 ? 0.28 : 1, low);
+  for (let i = 0; i < 5; i++) for (const [x, s] of [[nx0 / 2 + 0.05, 1], [W - nx0 / 2 - 0.05, -1]] as const) { const z = nz0 + 2 + i * 4; ceilingBowl(k, x, z, G - 0.14, (i === 3 && s < 0) || i === 4 ? 0 : 5.2 - i * 0.7); }
   for (const x of [cx - 3.6, cx, cx + 3.6]) { ceilingBowl(k, x, 2.6, G - 0.14, 2.2); ceilingBowl(k, x, 26.7, G - 0.14, x < cx ? 3.2 : 4.2); } });
   for (const [i, [x, z]] of cols.entries()) if (x === nx0 || x === nx1) if (i % 2 === (x === nx0 ? 0 : 1)) C.sconce(k, x + (x === nx0 ? 0.36 : -0.36), 2.55, z, x === nx0 ? 1 : -1, 0, 0.7, BRASS);
 
@@ -152,14 +152,14 @@ function grandChandelier(k: Kit, x: number, z: number, ceil: number, y: number, 
   turned(k, x, z, [[0.05, y + 1.72], [0.3, y + 1.6], [0.33, y + 1.52], [0.27, y + 1.44], [0.29, y + 1.4]], GILT, 20, false);
   turned(k, x, z, [[1.02, y + 0.12], [1.02, y + 0.42]], RED, low ? 14 : 32, false); turned(k, x, z, [[1.0, y + 0.42], [1.0, y + 0.12]], tint(RED, '#c88a5a'), low ? 14 : 32, false); ringT(1.03, y + 0.1, 0.035, GILT); ringT(1.03, y + 0.43, 0.035, GILT); ringT(0.55, y - 0.32, 0.03, GILT);
   for (let q = 0; q < 8; q++) { const a = q * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); k.tube([x + c * 0.28, y + 1.45, z + s * 0.28], [x + c * 1.02, y + 0.44, z + s * 1.02], 0.013, GILT, 4); k.tube([x + c * 1.02, y + 0.1, z + s * 1.02], [x + c * 0.55, y - 0.32, z + s * 0.55], 0.013, GILT, 4); if (!low) { k.obox(x + c * 1.045, y + 0.27, z + s * 1.045, 0.07, 0.1, 0.012, -a + Math.PI / 2, GILT, { occlude: false }); } }
-  turned(k, x, z, [[0.02, y - 0.62], [0.2, y - 0.56], [0.42, y - 0.44], [0.53, y - 0.32]], tint(M.bulb, lit > 0.7 ? '#c8803a' : '#7a5230', { e: 0.55 * lit }), 20, false); turned(k, x, z, [[0.0, y - 0.72], [0.05, y - 0.68], [0.03, y - 0.62]], GILT, 10, false);
-  const n = low ? 12 : 24; for (let q = 0; q < n; q++) { const a = (q + 0.5) / n * 6.2832, r = q % 2 ? 1.32 : 1.18, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, yy = y + (q % 2 ? 0.3 : 0.5), on = lit > 0.7 ? (q * 7) % 11 !== 3 : (q * 7) % 5 < 2; k.tube([x + Math.cos(a) * 1.03, y + 0.15, z + Math.sin(a) * 1.03], [px, yy, pz], 0.012, GILT, 4); k.cyl(px, yy, pz, 0.04, 0.02, GILT, 8); k.cyl(px, yy + 0.02, pz, 0.013, 0.1, tint(M.enamelCream, '#d8c89c'), 6); k.cyl(px, yy + 0.12, pz, 0.021, 0.075, on ? tint(M.bulb, '#ffc278', { e: 1.5 }) : tint(M.glass, '#5a5448'), 7, { r1: 0.004 }); }
-  k.light(x, y + 0.9, z, [1.0, 0.77, 0.5], 40 * lit, 'bulb', undefined, 3, true); k.light(x, y - 0.8, z, [1.0, 0.75, 0.48], 22 * lit, 'bulb', undefined, 3, true); k.light(x, y + 3.2, z, [1.0, 0.76, 0.48], 26 * lit, 'bulb', undefined, 2, true);
+  turned(k, x, z, [[0.02, y - 0.62], [0.2, y - 0.56], [0.42, y - 0.44], [0.53, y - 0.32]], tint(M.bulb, lit > 0.7 ? '#ffb468' : '#c07a3c', { e: 1.5 * lit }), 20, false); turned(k, x, z, [[0.0, y - 0.72], [0.05, y - 0.68], [0.03, y - 0.62]], GILT, 10, false);
+  const n = low ? 12 : 24; for (let q = 0; q < n; q++) { const a = (q + 0.5) / n * 6.2832, r = q % 2 ? 1.32 : 1.18, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, yy = y + (q % 2 ? 0.3 : 0.5), on = lit > 0.7 ? (q * 7) % 11 !== 3 : (q * 7) % 5 < 2; k.tube([x + Math.cos(a) * 1.03, y + 0.15, z + Math.sin(a) * 1.03], [px, yy, pz], 0.012, GILT, 4); k.cyl(px, yy, pz, 0.04, 0.02, GILT, 8); k.cyl(px, yy + 0.02, pz, 0.013, 0.1, tint(M.enamelCream, '#d8c89c'), 6); k.cyl(px, yy + 0.12, pz, 0.021, 0.075, on ? tint(M.bulb, '#ffc880', { e: 3 }) : tint(M.glass, '#5a5448'), 7, { r1: 0.004 }); }
+  k.light(x, y + 0.9, z, [1.0, 0.6, 0.29], 15 * lit, 'bulb', undefined, 3, true); k.light(x, y - 0.8, z, [1.0, 0.59, 0.28], 13 * lit, 'bulb', undefined, 3, true); k.light(x, y + 3.2, z, [1.0, 0.6, 0.29], 9 * lit, 'bulb', undefined, 2, true);
 }
 /** an alabaster bowl on three rods under the gallery */
 function ceilingBowl(k: Kit, x: number, z: number, ceil: number, I: number) {
   const y = ceil - 0.62; for (let q = 0; q < 3; q++) { const a = q * 2.094 + 0.4; k.tube([x, ceil - 0.03, z], [x + Math.cos(a) * 0.24, y + 0.13, z + Math.sin(a) * 0.24], 0.006, BRASS, 4); } k.cyl(x, ceil - 0.05, z, 0.07, 0.05, BRASS, 10);
-  turned(k, x, z, [[0.03, y], [0.15, y + 0.03], [0.23, y + 0.09], [0.26, y + 0.14]], I ? tint(M.bulb, '#e0a868', { e: 0.6 }) : tint(M.marble, '#a89a80'), 16, false); if (I) k.light(x, y - 0.1, z, [1, 0.79, 0.52], I, 'bulb', undefined, 1, true);
+  turned(k, x, z, [[0.03, y], [0.15, y + 0.03], [0.23, y + 0.09], [0.26, y + 0.14]], I ? tint(M.bulb, '#ffc07a', { e: 1.5 }) : tint(M.marble, '#a89a80'), 16, false); if (I) k.light(x, y - 0.1, z, [1, 0.62, 0.31], I, 'bulb', undefined, 1, true);
 }
 
 /** The west side: a marble counter 11 m long behind a bronze rail, four stations, keys and mail behind, the fifties' tubes over it */
@@ -195,6 +195,7 @@ function desk(k: Kit, x0: number, nx0: number, R: () => number, low: boolean) {
 
 /** The far end: four elevators in marble, dials over them, the stair door, the mail chute, phones, a day board */
 function backWall(k: Kit, cx: number, z: number, x0: number, x1: number, R: () => number, low: boolean) {
+  for (const x of [cx - 3, cx, cx + 3]) C.sconce(k, x, 2.35, z - 0.04, 0, -1, 1.9, BRASS);   // bright brass between the elevators: what the eye finds at the end of the carpet
   void R; for (const [q, x] of [cx - 4.5, cx - 1.5, cx + 1.5, cx + 4.5].entries()) {
     P.elevatorDoors(k, { x, z: z - 0.02, yaw: 0 }, 1.15, 2.3, tint(M.chrome, '#7a5c30', { wear: 0.6 }), false);
     k.box(x - 0.95, 0, z - 0.1, x - 0.74, 2.75, z, FAMOSA, { occlude: false }); k.box(x + 0.74, 0, z - 0.1, x + 0.95, 2.75, z, FAMOSA, { occlude: false }); k.box(x - 1.05, 2.75, z - 0.14, x + 1.05, 2.95, z, DARKM, { occlude: false });

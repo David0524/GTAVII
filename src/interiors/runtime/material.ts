@@ -418,6 +418,8 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const lab = l0.mul(is(0)).add(l1.mul(is(1))).add(l2.mul(is(2))).add(l3.mul(is(3))).add(l4.mul(is(4))).add(l5.mul(is(5)));
       col.assign(lab.mul(noise2(vec2(X.mul(5).add(s2.mul(40)), Y.mul(4))).mul(0.22).add(0.84)));
     });
+    // polished marble under foot: the lamps lie in it, long and warm, until the wear takes them (pat.z)
+    If(id.equal(5).and(variant.greaterThan(1.5)).and(normalWorld.y.greaterThan(0.7)), () => { col.assign(lived(col, float(1.5).sub(pat.z.mul(0.7)), vec3(1, 1, 1))); });
     // 40 glazed china: plates, cups, bowls. The glaze shows the lamps above as a soft light where it curves up to them, and the room at its edges
     If(id.equal(40), () => {
       const cw = normalize(positionWorld.sub(cameraPosition)), cn = normalize(normalWorld), cr = reflect(cw, cn), cf = float(1).sub(abs(dot(cw, cn)));
@@ -837,7 +839,10 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   // before (no brightening); smoky panes (ratio luminance under ~0.6) blend in fully
   const rG = min(attribute('color', 'vec3').div(vec3(0.624, 0.69, 0.667)), vec3(1)), tintG = mix(vec3(1), rG, float(1).sub(smoothstep(0.55, 0.75, dot(rG, vec3(0.3, 0.59, 0.11)))));
   const reflW = upright.mul(min(fres.mul(0.45).add(0.05), float(o.low ? 0.16 : 0.32))), glassColR = mix(glassCol.mul(tintG), reflC.mul(tintG.add(0.5).div(1.5)), reflW);
-  const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(gSpec.mul(0.6)).add(reflW.mul(0.35)), 0, 0.85);
+  // seen from the street an upright pane is clear head-on and mirrors the street at a flat angle; the old fixed veil (a fifth of every pane, twice
+  // over: panes are thin boxes) made each lit room behind glass look gray (oversight and look critic, the McAlpin's doors)
+  const fromStreet = upright.mul(uniform(0).onRenderUpdate(() => 1 - viewInside.value)), bare = fres.mul(0.62).add(0.018).add(dirt.mul(0.03)).add(reflW.mul(0.25));
+  const glassOp = clamp(mix(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(reflW.mul(0.35)), bare, fromStreet).add(gSpec.mul(0.6)), 0, 0.85);
   // 28 projector beam (v3): a pale shaft through the haze, brightest near the port, soft at its edges, dust motes drifting,
   // flickering with the film's 18 fps shutter. uv.x = 0 at the port .. 1 at the screen, uv.y = -1..1 across the face
   const patG = attribute('pat', 'vec4'), uvG = attribute('uv', 'vec2');

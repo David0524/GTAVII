@@ -78,10 +78,22 @@ export function chair(k: Kit, f: Frame, mat: Mat = M.wood, seat: Mat = mat) {
 }
 export function chromeChair(k: Kit, f: Frame, seat: Mat = M.vinylRed) {
   seat = mismatch(k, seat);
-  for (const [lx, lz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) pbox(k, f, lx - 0.012, 0, lz - 0.012, lx + 0.012, 0.44, lz + 0.012, M.chrome, { occlude: false });
-  pbox(k, f, -0.22, 0.44, -0.22, 0.22, 0.5, 0.22, seat);
-  pbox(k, f, -0.2, 0.58, 0.18, 0.2, 0.86, 0.24, seat, { occlude: false });
-  pbox(k, f, -0.2, 0.5, 0.2, -0.18, 0.62, 0.22, M.chrome, { occlude: false }); pbox(k, f, 0.18, 0.5, 0.2, 0.2, 0.62, 0.22, M.chrome, { occlude: false });
+  if (k.low) {
+    for (const [lx, lz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) pbox(k, f, lx - 0.012, 0, lz - 0.012, lx + 0.012, 0.44, lz + 0.012, M.chrome, { occlude: false });
+    pbox(k, f, -0.22, 0.44, -0.22, 0.22, 0.5, 0.22, seat);
+    pbox(k, f, -0.2, 0.58, 0.18, 0.2, 0.86, 0.24, seat, { occlude: false });
+    pbox(k, f, -0.2, 0.5, 0.2, -0.18, 0.62, 0.22, M.chrome, { occlude: false }); pbox(k, f, 0.18, 0.5, 0.2, 0.2, 0.62, 0.22, M.chrome, { occlude: false });
+  } else {   // bent tube, a thin padded seat with piping round its edge, a curved back (thick boxes before: oversight)
+    const W = (x: number, y: number, z: number): [number, number, number] => { const [a, b] = toWorld(f, x, z); return [a, y, b]; }, pipe = tint(seat, seat.c.map((v) => v * 0.55) as [number, number, number]), T = 0.0115;
+    const run = (pts: [number, number, number][], r: number, m: Mat, n: number) => { for (let q = 1; q < pts.length; q++) k.tube(W(...pts[q - 1]), W(...pts[q]), r, m, n); };
+    for (const s of [-1, 1]) { run([[s * 0.2, 0.012, -0.2], [s * 0.19, 0.44, -0.175], [s * 0.19, 0.452, 0.15]], T, M.chrome, 7); run([[s * 0.205, 0.012, 0.23], [s * 0.19, 0.45, 0.17], [s * 0.18, 0.84, 0.245]], T, M.chrome, 7); for (const z of [-0.2, 0.23]) k.cyl(...W(s * 0.202, 0, z), 0.015, 0.02, M.black, 7); }
+    const pad = (w: number, d: number, r: number, inset: number): [number, number][] => { const o: [number, number][] = []; for (const [cx, cz, a0] of [[w - r, d - r, 0], [-w + r, d - r, 1], [-w + r, -d + r, 2], [w - r, -d + r, 3]]) for (let q = 0; q <= 3; q++) { const a = (a0 + q / 3) * Math.PI / 2; o.push([cx + Math.cos(a) * (r - inset), cz + Math.sin(a) * (r - inset)]); } return o.reverse(); };
+    const shrink = (r: [number, number, number][]) => { const c = [0, 1, 2].map((q) => r.reduce((s, p) => s + p[q], 0) / r.length); return r.map((p) => p.map((v, q) => c[q] + (v - c[q]) * 0.02) as [number, number, number]); };   // (the last ring closes the surface: smoother than a flat cap)
+    const ringS = (inset: number, y: number) => pad(0.215, 0.205, 0.05, inset).map(([x, z]) => W(x, y, z - 0.01)), rim = ringS(0, 0.478);
+    k.loft([shrink(ringS(0.02, 0.4545)), ringS(0.012, 0.455), ringS(0, 0.466), ringS(0, 0.484), ringS(0.012, 0.496), ringS(0.045, 0.503), shrink(ringS(0.045, 0.504))], seat, { metres: true }); rim.forEach((p, q) => k.tube(p, rim[(q + 1) % rim.length], 0.004, pipe, 4));
+    const bend = (x: number) => 0.245 - 0.028 * (1 - (x / 0.21) ** 2) * -1, back = (inset: number, dz: number) => pad(0.21, 0.125, 0.045, inset).map(([x, y]) => W(x, 0.735 + y, bend(x) + dz + (y + 0.1) * 0.12));
+    k.loft([shrink(back(0.03, 0.015)), back(0.012, 0.014), back(0, 0.006), back(0, -0.008), back(0.014, -0.018), shrink(back(0.03, -0.02))], seat, { metres: true }); const br = back(0, -0.001); br.forEach((p, q) => k.tube(p, br[(q + 1) % br.length], 0.004, pipe, 4));
+  }
   seatWear(k, f, -0.2, -0.2, 0.2, 0.2, 0.5);
   k.collider({ c: [f.x, 0.25, f.z], h: [0.22, 0.25, 0.22], yaw: f.yaw, breakable: 'chair' });
 }

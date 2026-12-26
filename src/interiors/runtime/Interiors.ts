@@ -20,7 +20,7 @@ import { compassToWorld } from '../../world/Atmosphere';
 import { isLitSign } from './cardHost';
 import { cardPainter } from './cardPainter';
 import { goodsCanvas } from '../goodsPaint';
-import { cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial, cardRenderer } from './cardAtlas';
+import { atlasWaiting, cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial, cardRenderer } from './cardAtlas';
 import { picOf, picVerts, acquireSheet, releaseSheet, roomArtMaterials } from './roomArt';
 import { loadTexture } from '../../render/Textures';
 import { goodsTexCap } from '../goodsAtlas';
@@ -219,7 +219,7 @@ export class Interiors {
     if (this.camera) this.cull(this.camera);
     this.stats.cullMs = performance.now() - t0;
     if (typeof document !== 'undefined') { this.stepCards(player); syncCardAtlas(); }
-    this.stats.live = this.live.size; this.stats.pending = this.pending.size + this.queue.length + this.cardJobs.size + this.picWaits.size + this.picLoads;
+    this.stats.live = this.live.size; this.stats.pending = this.pending.size + this.queue.length + this.cardJobs.size + this.picWaits.size + this.picLoads + atlasWaiting();
     void now;
   }
 

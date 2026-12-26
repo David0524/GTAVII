@@ -24,12 +24,14 @@ const rod = (k: Kit, f: P.Frame, a: V3, b: V3, r: number, m: Mat, n = 8) => { co
 const TOP = 1.0, DEPTH = 0.75, LEN = 7.7, CASE: [number, number] = [4.4, 6.8], BOARD = 3.75, STEAM = 2.5, PICKLE = 1.55;
 
 /** a salami on its string: netted, bloomed white here and there, no two the same length */
-function salami(k: Kit, x: number, y: number, z: number, seed: number) {
-  const L = 0.3 + h2(seed, 1) * 0.24, r = 0.026 + h2(seed, 2) * 0.018, m = tint(M.vinylBrown, ['#5e2a20', '#6e3a2a', '#7a4636', '#4e241c'][Math.floor(h2(seed, 3) * 4)], { p: 0, wear: 0.7 }), top = y - 0.05 - h2(seed, 4) * 0.12;
+function salami(k: Kit, x: number, y: number, z: number, seed: number, kind: number) {
+  const [L0, r, col] = ([[0.5, 0.027, '#4e241c'], [0.34, 0.042, '#6e3a2a'], [0.24, 0.03, '#8a5a48'], [0.42, 0.034, '#5e2a20']] as [number, number, string][])[kind % 4], L = L0 * (0.93 + h2(seed, 1) * 0.14), m = tint(M.vinylBrown, col, { p: 0, wear: 0.7 }), top = y - 0.05 - h2(seed, 4) * 0.035;
   k.tube([x, y, z], [x, top, z], 0.0022, tint(M.paper, '#c9b88e'), 4);
   k.cyl(x, top - L, z, r * 0.55, 0.025, m, 9, { r1: r }); k.cyl(x, top - L + 0.025, z, r, L - 0.05, m, 9); k.cyl(x, top - 0.025, z, r, 0.025, m, 9, { r1: r * 0.4 });
   if (!k.low) for (let q = 1; q < 4; q++) k.tube([x, top - L * q / 4, z], [x, top - L * q / 4 + 0.004, z], r + 0.0016, tint(M.paper, '#c9b88e'), 9);
 }
+/** along a rail: three to eight of one kind close together, then a gap where they sold */
+function hang(a: number, b: number, seed: number, put: (at: number, i: number, kind: number) => void) { let i = 0; for (let p = a, g = 0; p < b; g++) { const n = 3 + Math.floor(h2(g, seed) * 6), kd = Math.floor(h2(g, seed + 1) * 4), step = kd === 1 ? 0.105 : 0.08; for (let q = 0; q < n && p < b; q++, i++, p += step + h2(i, seed) * 0.02) put(p, i, kd); p += 0.14 + h2(g, seed + 2) * 0.45; } }
 /** a shelf of jars and tins, label to label, price cards clipped to its edge (306 W 40th St, 1959) */
 function pantry(k: Kit, f: P.Frame, len: number, y: number, row: number) {
   bb(k, f, 0, y - 0.025, 0, len, y, 0.26, tint(M.wood, '#7a5a3a', { wear: 0.6 }), 0.004);
@@ -57,11 +59,10 @@ function deliCase(k: Kit, f: P.Frame, x0: number, x1: number) {
   if (!k.low) for (let a = x0 + 0.08, i = 0; a < x1 - 0.3; a += 0.325, i++) for (const [ty, d0, d1] of [[y + 0.031, 0.08, 0.6], [0.869, 0.12, 0.58]]) { bb(k, f, a, ty, d0, a + 0.3, ty + 0.012, d1, W, 0.004); for (const [p, q, r2, s] of [[a, d0, a + 0.3, d0 + 0.008], [a, d1 - 0.008, a + 0.3, d1], [a, d0, a + 0.008, d1], [a + 0.292, d0, a + 0.3, d1]]) bb(k, f, p, ty + 0.012, q, r2, ty + 0.024, s, tint(M.enamelWhite, '#2c3e66'), 0.002);
     for (let q = 0; q < 6; q++) { const [px, pz] = P.toWorld(f, a + 0.3125, d0 + 0.05 + q * (d1 - d0 - 0.1) / 5); k.bbox(px, ty + 0.014, pz, 0.011, 0.014 + h2(q, i) * 0.008, 0.018, h2(i, q) * 3, tint(M.fabricCamel, q % 2 ? '#33591f' : '#416b28'), 0.008); } }
 }
-/** the steam box: a deep steel well in the counter, its hinged lid leaning back, gauge and valve; Food's meat lies in the well */
+/** the steam box: a deep steel well in the counter, its lids off (they lie on the back counter), gauge and valve; Food's meat lies in the well */
 function steamBox(k: Kit, f: P.Frame, x: number) {
   const y = TOP, w = 0.5, z0 = 0.14, z1 = 0.62; for (const [a, b, c, d] of [[x - w, z0, x + w, z0 + 0.03], [x - w, z1 - 0.03, x + w, z1], [x - w, z0, x - w + 0.03, z1], [x + w - 0.03, z0, x + w, z1]]) bb(k, f, a, y, b, c, y + 0.2, d, SS, 0.006);
   bb(k, f, x - w + 0.03, y + 0.012, z0 + 0.03, x + w - 0.03, y + 0.02, z1 - 0.03, tint(SS, '#6f6d66'), 0.001); if (!k.low) for (let q = 0; q < 12; q++) rod(k, f, [x - w + 0.07 + q * 0.078, y + 0.04, z0 + 0.03], [x - w + 0.07 + q * 0.078, y + 0.04, z1 - 0.03], 0.0035, POL, 6);
-  for (const s of [-1, 1]) { const a = x + s * 0.245, c0 = [a - 0.225, a + 0.225]; k.loft([[0.0, 0.0], [0.012, 0]].map(([d]) => [[c0[0], y + 0.2, z1 + d], [c0[1], y + 0.2, z1 + d], [c0[1], y + 0.55, z1 + 0.09 + d], [c0[0], y + 0.55, z1 + 0.09 + d]].map(([lx, ly, lz]) => { const [wx, wz] = P.toWorld(f, lx, lz); return [wx, ly, wz] as V3; })), SS, { capStart: true, capEnd: true }); rod(k, f, [a - 0.06, y + 0.5, z1 + 0.05], [a + 0.06, y + 0.5, z1 + 0.05], 0.009, M.black); }
   rod(k, f, [x + 0.36, y + 0.1, z0], [x + 0.36, y + 0.1, z0 - 0.022], 0.036, POL, 16); rod(k, f, [x + 0.36, y + 0.1, z0 - 0.022], [x + 0.36, y + 0.1, z0 - 0.024], 0.031, tint(M.enamelWhite, '#e6dfcc'), 16); rod(k, f, [x - 0.36, y + 0.07, z0], [x - 0.36, y + 0.07, z0 - 0.03], 0.02, RED, 12);
 }
 /** a wall slicer on its stand: the round blade behind its guard, a sloped carriage */
@@ -89,21 +90,20 @@ export function genZelnicks(c: GenCtx) {
   { const a0 = STEAM - 0.62, a1 = BOARD + 0.6; for (const a of [a0, (a0 + a1) / 2, a1]) rod(k, f, [a, TOP, 0.03], [a, TOP + 0.4, 0.03], 0.009, POL); P.pbox(k, f, a0, TOP + 0.02, 0.028, a1, TOP + 0.38, 0.032, G, { glass: true, occlude: false }); bb(k, f, a0 - 0.02, TOP + 0.39, -0.03, a1 + 0.02, TOP + 0.41, 0.2, SS, 0.005);
     LC.plateStack(k, f, a0 + 0.2, TOP + 0.41, 0.085, 5); LC.plateStack(k, f, a0 + 0.44, TOP + 0.41, 0.085, 3); }
   bb(k, f, BOARD - 0.54, TOP, 0.13, BOARD + 0.54, TOP + 0.05, 0.63, tint(M.woodLight, '#a5825a', { wear: 0.9 }), 0.008);
-  { const y = TOP + 0.052, K = tint(POL, '#a8a8a2'); bb(k, f, BOARD - 0.44, y, 0.55, BOARD - 0.1, y + 0.002, 0.578, K, 0.0008); bb(k, f, BOARD - 0.56, y, 0.55, BOARD - 0.44, y + 0.02, 0.575, tint(M.woodDark, '#33200f'), 0.007); rod(k, f, [BOARD + 0.1, y + 0.008, 0.575], [BOARD + 0.36, y + 0.008, 0.59], 0.004, K); rod(k, f, [BOARD + 0.36, y + 0.01, 0.59], [BOARD + 0.47, y + 0.01, 0.6], 0.011, tint(M.woodDark, '#33200f')); }
   steamBox(k, f, STEAM);
   { const [rx, rz] = P.toWorld(f, Math.min(LEN, L) - 0.42, 0.4); P.register(k, { x: rx, z: rz, yaw: f.yaw + Math.PI }, TOP); const [tx, tz] = P.toWorld(f, CASE[1] + 0.14, 0.12); LC.lathe(k, { x: tx, z: tz, yaw: 0 }, 0, 0, [[0.03, TOP], [0.032, TOP + 0.05], [0.026, TOP + 0.054]], G, 14, { glass: true }); if (!k.low) for (let q = 0; q < 9; q++) { const a = q * 2.4, r = 0.006 + q * 0.002; k.tube([tx + Math.cos(a) * r * 0.6, TOP + 0.004, tz + Math.sin(a) * r * 0.6], [tx + Math.cos(a) * r * 1.6, TOP + 0.068, tz + Math.sin(a) * r * 1.6], 0.0011, M.woodLight, 4); } }
   // mustard pots and napkins at the pick-up end, a tray of forks
   for (const a of [0.35, 0.95]) { const [x, z] = P.toWorld(f, a, 0.14); LC.condiments(k, { x, z, yaw: f.yaw }, TOP, { mustard: true }); }
   // ------------------------------------------------------------------ behind it
   P.counter(k, back, L, { top: SS, front: tint(M.steel, '#9a9a92'), h: 0.92, d: 0.6, overhang: 0.02, kick: M.black });
-  slicer(k, back, L - 5.2, 0.92); LC.urn(k, { ...back, z: back.z - (L - 0.55) }, 0.92);
+  slicer(k, back, L - 5.2, 0.92); for (const q of [0, 1]) { bb(k, back, 2.5 + q * 0.05, 0.92 + q * 0.03, 0.08 + q * 0.03, 2.95 + q * 0.05, 0.935 + q * 0.03, 0.44 + q * 0.03, SS, 0.004); rod(k, back, [2.66 + q * 0.05, 0.95 + q * 0.03, 0.26], [2.8 + q * 0.05, 0.95 + q * 0.03, 0.26], 0.008, M.black); }   // the steam box's two lids LC.urn(k, { ...back, z: back.z - (L - 0.55) }, 0.92);
   for (const [n, y] of [1.62, 2.0, 2.38].entries()) pantry(k, { ...back, x: s.x1 - 0.27 }, L - (n === 2 ? 0 : 0.1), y, n * 17 + 3);
   // rye loaves in a row and a pile of butcher paper sheets
   for (let q = 0; q < 6; q++) { const [x, z] = P.toWorld(back, 1.2 + q * 0.15, 0.34); k.loft([-0.15, -0.12, 0, 0.12, 0.15].map((d, i) => Array.from({ length: 10 }, (_, j): V3 => { const a = -(j / 10) * Math.PI * 2, r = [0.02, 0.055, 0.066, 0.055, 0.02][i]; return [x + d, 0.92 + 0.05 + Math.sin(a) * r * 0.76, z + Math.cos(a) * r]; })), tint(M.paper, q % 2 ? '#7a4a22' : '#8a5a2c'), { capStart: true, capEnd: true }); }
   bb(k, back, 0.2, 0.92, 0.1, 0.62, 0.97, 0.5, tint(M.paper, '#c9b48c'), 0.002);
   // salamis: on a rail over the front of the line's view, and in the right-hand window
-  { const rx = s.x1 - 0.52, y = s.H - 0.24; for (const [z0, z1] of [[end - L + 0.3, end - 0.2]]) { k.tube([rx, y, z0], [rx, y, z1], 0.011, POL, 8); for (let z = z0 + 0.1; z < z1; z += 1.9) k.tube([rx, y, z], [rx, s.H, z], 0.006, POL, 6); let i = 0; for (let z = z0 + 0.1; z < z1 - 0.05; z += 0.12 + h2(i, 8) * 0.1, i++) if (h2(i, 31) > 0.16) salami(k, rx, y, z, i + 5); } }
-  const win = s.windows.find(([a]) => a > s.doorX); if (win) { const y = Math.min(s.H - 0.12, 2.62); k.tube([win[0] + 0.05, y, 0.5], [win[1] - 0.05, y, 0.5], 0.01, POL, 8); let i = 0; for (let x = win[0] + 0.16; x < win[1] - 0.1; x += 0.13 + h2(i, 9) * 0.07, i++) if (h2(i, 40) > 0.12) salami(k, x, y, 0.5, i + 80); }
+  { const rx = s.x1 - 0.52, y = s.H - 0.24; for (const [z0, z1] of [[end - L + 0.3, end - 0.2]]) { k.tube([rx, y, z0], [rx, y, z1], 0.011, POL, 8); for (let z = z0 + 0.1; z < z1; z += 1.9) k.tube([rx, y, z], [rx, s.H, z], 0.006, POL, 6); hang(z0 + 0.12, z1 - 0.1, 3, (z, i, kd) => salami(k, rx, y, z, i + 5, kd)); } }
+  const win = s.windows.find(([a]) => a > s.doorX); if (win) { const y = Math.min(s.H - 0.12, 2.62); k.tube([win[0] + 0.05, y, 0.5], [win[1] - 0.05, y, 0.5], 0.01, POL, 8); hang(win[0] + 0.2, win[1] - 0.15, 11, (x, i, kd) => salami(k, x, y, 0.5, i + 80, kd)); }
   // the menu board over the shelves' far end and the numbers
   for (const [z, id] of [[end + 0.75, 'int.zelnicks_menu_plates'], [end + 2.0, 'int.zelnicks_menu_sandwiches']] as [number, string][]) { bb(k, { x: s.x1 - 0.004, z, yaw: E }, -0.56, 1.62, -0.03, 0.56, 2.5, 0, tint(M.chrome, '#8f8c84'), 0.006); k.artSlot('menu', s.x1 - 0.036, 2.06, z, 1.06, 0.82, -1, 0, undefined, undefined, id); }
   { const nz = end - BOARD, nx = fx + 0.55; bb(k, { x: nx, z: nz, yaw: E }, -0.17, s.H - 0.62, -0.05, 0.17, s.H - 0.32, 0.05, M.black, 0.01); for (const z of [-0.1, 0.1]) k.tube([nx, s.H - 0.33, nz + z], [nx, s.H, nz + z], 0.004, M.black, 5); k.artSlot('sign', nx - 0.052, s.H - 0.47, nz, 0.3, 0.26, -1, 0, undefined, undefined, 'int.zelnicks.litsign_red'); k.art[k.art.length - 1].text = '47'; }
@@ -111,13 +111,15 @@ export function genZelnicks(c: GenCtx) {
   { const px = s.doorX + 1.5, pz = 1.5; LC.lathe(k, { x: px, z: pz, yaw: 0 }, 0, 0, [[0.15, 0], [0.15, 0.015], [0.03, 0.04], [0.016, 0.08], [0.016, 1.08]], tint(M.chrome, '#8f8c84'), 16); k.tube([px - 0.03, 1.2, pz], [px + 0.03, 1.2, pz], 0.1, RED, 22); bb(k, { x: px, z: pz, yaw: 0 }, -0.028, 1.07, -0.15, 0.028, 1.13, -0.03, RED, 0.008); bb(k, { x: px, z: pz, yaw: 0 }, -0.02, 1.02, -0.156, 0.02, 1.09, -0.153, tint(M.paper, '#e8dcc0'), 0.0005); k.collider({ c: [px, 0.6, pz], h: [0.12, 0.6, 0.12], yaw: 0 }); }
   // ------------------------------------------------------------------ the tables
   const TOPS = tint({ ...M.formicaRed, p: 2 }, '#b9b19a', { wear: 0.7 }), CH = tint(M.vinylRed, '#4a1814', { wear: 0.8 });
-  TABLES.forEach(([tx, tz], n) => { if (tz > s.z1 - 1.0) return; const first = n === 0;
-    k.box(tx - 0.6, 0.725, tz - 0.375, tx + 0.6, 0.755, tz + 0.375, TOPS, { collide: 'cover' }); k.box(tx - 0.604, 0.728, tz - 0.379, tx + 0.604, 0.752, tz + 0.379, POL, { occlude: false });
+  TABLES.forEach(([gx, gz], n) => { if (gz > s.z1 - 1.0) return; const first = n === 0, fed = n === 0 || n === 6 || n === 10;   // (Food's three stay where foodSpots.ts has them)
+    // pushed about by a lunch crowd: no two in line, none quite square to the wall
+    const tx = gx + (fed ? 0 : (h2(n, 70) - (gx < 2 ? 0.2 : 0.5)) * 0.2), tz = gz + (fed ? 0 : (h2(n, 71) - 0.5) * 0.24), ty = fed ? 0 : (h2(n, 72) - 0.5) * 0.14, tf: P.Frame = { x: tx, z: tz, yaw: ty };
+    P.pbox(k, tf, -0.6, 0.725, -0.375, 0.6, 0.755, 0.375, TOPS, { collide: 'cover' }); P.pbox(k, tf, -0.604, 0.728, -0.379, 0.604, 0.752, 0.379, POL, { occlude: false });
     LC.lathe(k, { x: tx, z: tz, yaw: 0 }, 0, 0, [[0.27, 0], [0.27, 0.012], [0.05, 0.05], [0.035, 0.09], [0.035, 0.7], [0.09, 0.725]], tint(M.black, '#2a2826'), 18);
     { const [x, z] = [tx < 2 ? s.x0 + 0.62 : tx + 0.44, tz]; LC.condiments(k, { x, z, yaw: tx < 2 ? -E : E }, 0.755, { mustard: true }); }
     if (!first && h2(n, 60) < 0.75) lunchLeft(k, { x: tx - 0.1, z: tz + 0.05, yaw: h2(n, 61) < 0.5 ? E : -E }, 0.755, h2(n, 62), c.unit.id);
     for (const [dx, side] of [[-0.3, -1], [0.3, -1], [-0.3, 1], [0.3, 1]] as const) { const v = h2(n * 4 + dx * 10, side + 3); if (first ? side === -1 && dx > 0 : v < 0.12) continue;
-      const out = 0.54 + v * 0.06, x = tx + dx, z = tz + side * out, yaw = side > 0 ? 0 : Math.PI, wood = h2(n, 50) < 0.3; { const cf = { x, z, yaw: yaw + (first ? 0 : (v - 0.5) * 0.3) }; if (wood && !k.low) bentwoodChair(k, cf); else P.chromeChair(k, cf, CH); }
+      const left = !first && h2(n * 7 + dx * 10, side + 90) < 0.3, out = 0.52 + v * 0.08 + (left ? 0.1 + v * 0.12 : 0), [x, z] = P.toWorld(tf, dx + (left ? (v - 0.5) * 0.12 : 0), side * out), yaw = side > 0 ? 0 : Math.PI, wood = h2(n, 50) < 0.3; { const cf = { x, z, yaw: yaw + (first ? 0 : (v - 0.5) * (left ? 1.3 : 0.35)) }; if (wood && !k.low) bentwoodChair(k, cf); else P.chromeChair(k, cf, CH); }
       const face = side > 0 ? Math.PI : 0;
       if (first && side === 1 && dx > 0) k.slot('royce_tackett', x, 0, z, face, { pose: 'sit', seat: 0.46 }); else if (!(first && side === 1) ) k.slot('public_guest', x, 0, z, face, { pose: 'sit', seat: 0.46, tag: 'eating' }); } });
   // ------------------------------------------------------------------ the walls

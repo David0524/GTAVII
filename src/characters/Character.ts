@@ -201,7 +201,7 @@ export class Character {
     this.applyOutfitOverrides();
     this.outfitCtx = opts.outfitCtx;
     this.wardrobeSets = opts.build?.wardrobeSets;
-    this.object.name = `character:${desc.hero ?? desc.archetype ?? 'ped'}:${desc.seed}`; this.object.userData.melanin = this.appearance.skin.melanin;   // (roomLight.ts)
+    this.object.name = `character:${desc.hero ?? desc.archetype ?? 'ped'}:${desc.seed}`;
     // named characters' pipelines jump the engine's link queue (src/render/asyncLinks.ts userData.linkPriority; ignored where absent)
     if (desc.hero) this.object.userData.linkPriority = 1;
     this.prebuiltHead = opts.prebuiltHead ?? null;

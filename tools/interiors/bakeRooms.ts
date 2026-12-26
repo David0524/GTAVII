@@ -81,7 +81,7 @@ for (const w of W) void w.terminate(); { const d = direct.slice(); smooth(d, 1, 
 
 // window light is evened out the way an eye does it: beside a street door it is a hundred times stronger than across the room, more than a
 // picture holds. w' = (12 w)^0.65 / 5 (runtime/daylight.ts multiplies by 5): 0.01 becomes 0.05, 2 becomes 1.6. Screen spill uses the same channel and stays as it is
-const EVEN = id === 'interior.feld_loft' ? 0.88 : 0.65;   // a deep loft lit from one side: the rows by the glass bright, the aisle dark (equal to the others at w = 0.25)
+const EVEN = id === 'interior.feld_loft' ? 0.88 : id === 'interior.zelnicks' ? 0.9 : 0.65;   // a deep loft lit from one side: the rows by the glass bright, the aisle dark (equal to the others at w = 0.25)
 if (!lamps.some((l) => l.screen)) for (let i = 0; i < N; i++) { const w = tot[4 * i + 3]; if (w <= 0) continue; const v = EVEN < 1 ? Math.pow(12 * w, EVEN) / 5 * Math.pow(3, 0.65 - EVEN) : w, f = v / w; tot[4 * i + 3] = v; for (let a = 3; a < 6; a++) dir[6 * i + a] *= f; vert[2 * i + 1] *= f; }
 
 // --- write

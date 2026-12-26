@@ -44,7 +44,7 @@ export class RoomPeople {
       this.scene.traverseVisible((o) => { if (!(o as THREE.SkinnedMesh).isSkinnedMesh) return; let r: THREE.Object3D = o; while (r.parent && r.parent !== this.scene && !/^(crowd|people|cast|peds)/i.test(r.parent.name)) r = r.parent;
         if (r.getWorldPosition(this.p).distanceToSquared(this.c) > 900) return; let s = this.all.get(r); if (!s) this.all.set(r, s = { head: (o as THREE.SkinnedMesh).skeleton?.bones.find((q) => q.name === 'head') ?? null, root: r, light: newRoomLight(), meshes: [], next: 0, want: null, seen: false });
         if (!s.meshes.length) s.head = (o as THREE.SkinnedMesh).skeleton?.bones.find((q) => q.name === 'head') ?? null;   // (a change of clothes brings new joints)
-        if (!s.meshes.length) r.traverse((m) => { if (typeof m.userData.melanin === 'number') s!.light.melanin = m.userData.melanin; if (!(m as THREE.Mesh).isMesh) return; s!.meshes.push(m as THREE.Mesh); m.userData.room = s!.light; for (const mat of [(m as THREE.Mesh).material].flat()) if (roomLit(mat)) this.stats.wrapped++; }); });
+        if (!s.meshes.length) r.traverse((m) => { if (!(m as THREE.Mesh).isMesh) return; s!.meshes.push(m as THREE.Mesh); m.userData.room = s!.light; for (const mat of [(m as THREE.Mesh).material].flat()) if (roomLit(mat)) this.stats.wrapped++; }); });
       for (const [r, s] of this.all) if (!s.meshes.length) { s.ball?.removeFromParent(); this.all.delete(r); } }
     let inn = 0;
     for (const s of this.all.values()) { const jump = s.root.getWorldPosition(this.p).distanceToSquared((s as N).at ??= this.p.clone()) > 4; (s as N).at.copy(this.p);
