@@ -1,0 +1,139 @@
+/**
+ * Street lamps with shadows: the first part of our own renderer (docs/engine/DESIGN.md, step 1). WebGPU only; ?lamps=old is the way back.
+ *
+ * Every lamp near the player owns one layer of a depth array, drawn straight down from its head with the casters the sun uses. Houses, posts and
+ * street furniture stand still, so a map is drawn once and then only looked over now and then. The nearest lamps get a second layer: a copy of the first
+ * with whoever moves drawn over it. A pixel still sums only the four lamps listed for its
+ * 8 m cell (lampLight.ts); the lamp table says which map each of them has, so there is one more texture and no more lamps to look at.
+ */
+import * as THREE from 'three/webgpu';
+import { float, samplerComparison, texture, vec4, wgslFn } from 'three/tsl';
+import type { Lamp } from '../../world/lampField';
+import { nearestLamps } from '../lampSpots';
+import { sunShadowLayers } from '../warmup';
+import { FAR, NEAR, SPREAD, freeSlot, mapCode, nextMap, stepLive, stepMaps, type MapSlot } from './lampPick';
+
+type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+/** `live`: how many of the nearest lamps show people and cars too, `redraw`: how many of those are drawn afresh a frame */
+export const LAMP_MAPS = { medium: { maps: 12, size: 512, live: 2, redraw: 1 }, high: { maps: 24, size: 1024, live: 4, redraw: 2 }, ultra: { maps: 28, size: 1024, live: 6, redraw: 3 } } as const;
+
+/**
+ * Share of a lamp's light that arrives, 0..1. `code`: lampPick.mapCode. `at`: the point from the head (y negative below it), `n` its normal.
+ * The offsets that keep a surface from shading itself are counted in the map's own texels at that distance: 2 along the normal, 1 toward the lamp.
+ * First a look at how far before the point the blockers stand: the bowl is some 0.5 m wide, so an edge is sharp at a post's foot and soft far from it.
+ */
+const seen = wgslFn(`
+fn lampSeen(t: texture_depth_2d_array, s: sampler_comparison, code: f32, at0: vec3f, n: vec3f, size: f32) -> f32 {
+  if (code < 1.0) { return 1.0; }
+  let layer = i32(floor(code)) - 1; let fade = min(1.0, fract(code) / 0.98);
+  let r0 = max(max(abs(at0.x), abs(at0.z)) / ${(SPREAD * 0.985).toFixed(4)}, max(-at0.y, ${(NEAR * 1.02).toFixed(4)}));
+  let texel = ${(2 * SPREAD).toFixed(1)} * r0 / size;
+  let at = at0 + n * (2.0 * texel) - normalize(at0) * texel;
+  let d = max(max(abs(at.x), abs(at.z)) / ${(SPREAD * 0.985).toFixed(4)}, max(-at.y, ${(NEAR * 1.02).toFixed(4)}));
+  let uv = vec2f(0.5) + at.xz / (d * ${(2 * SPREAD).toFixed(1)});
+  let z = ${(FAR / (FAR - NEAR)).toFixed(7)} - ${((FAR * NEAR) / (FAR - NEAR)).toFixed(7)} / d;
+  let look = 0.25 * (d - ${NEAR.toFixed(2)}) / (d * d * ${SPREAD.toFixed(1)});
+  var sum = 0.0; var hits = 0.0;
+  for (var i = 0; i < 8; i++) {
+    let a = 2.39996 * f32(i) + 0.6; let q = uv + vec2f(cos(a), sin(a)) * sqrt((f32(i) + 0.5) / 8.0) * look;
+    let c = clamp(vec2i(q * size), vec2i(0), vec2i(i32(size) - 1)); let b = textureLoad(t, c, layer, 0);
+    if (b < z) { sum += ${((FAR * NEAR) / (FAR - NEAR)).toFixed(7)} / (${(FAR / (FAR - NEAR)).toFixed(7)} - b); hits += 1.0; }
+  }
+  if (hits == 0.0) { return mix(1.0, textureSampleCompareLevel(t, s, uv, layer, z), fade); }
+  let before = sum / hits;
+  let wide = clamp(0.25 * (d - before) / (max(before, 0.3) * d * ${(2 * SPREAD).toFixed(1)}), 1.2 / size, 0.03);
+  var lit = 0.0;
+  for (var i = 0; i < 12; i++) {
+    let a = 2.39996 * f32(i); lit += textureSampleCompareLevel(t, s, uv + vec2f(cos(a), sin(a)) * sqrt((f32(i) + 0.5) / 12.0) * wide, layer, z);
+  }
+  return mix(1.0, lit / 12.0, fade);
+}`);
+
+let live: LampShadows | null = null;
+/** the shader's side: how much of lamp (`code` from the lamp table) reaches a point; 1 where there are no maps */
+export function lampSeen(code: N, fromHead: N, normal: N): N { return live ? live.seen(code, fromHead, normal) : float(1); }
+export const hasLampShadows = () => live !== null;
+
+interface Host { /** the lamp table's free number for a lamp */ setCode(id: number, code: number): void; /** pipelines still being linked: what waits for one is not drawn, and the map would lack it */ linking(): number }
+
+export class LampShadows {
+  readonly slots: MapSlot[];
+  readonly stats = { drawn: 0, live: 0, waiting: 0, bytes: 0 };
+  /** what stands still: only these children of the scene are drawn into the maps */
+  still: THREE.Object3D[] = [];
+  readonly size: number;
+  /** frames between two looks at a finished map */
+  refresh = 20;
+  private maps: THREE.DepthTexture;
+  private target: THREE.RenderTarget;
+  private cam = new THREE.PerspectiveCamera((2 * Math.atan(SPREAD) * 180) / Math.PI, 1, NEAR, FAR);
+  private depthOnly: THREE.NodeMaterial;
+  private want: number[] = [];
+  private codes = new Map<number, number>();
+  private clock = 0;
+  private tries = 0;
+  private frame = 0;
+  /** the live maps: which map each follows, frames since it was drawn, and whether it was */
+  readonly liveOf: number[];
+  private liveAge: number[];
+  private liveDrawn: boolean[];
+
+  constructor(private renderer: THREE.WebGPURenderer, private scene: THREE.Scene, private lamps: Lamp[], private host: Host, private conf: { readonly maps: number; readonly size: number; readonly live: number; readonly redraw: number }) {
+    const { size, maps, live: near } = conf, count = maps + near; this.size = size;
+    this.slots = Array.from({ length: maps }, freeSlot); this.liveOf = Array(near).fill(-1); this.liveAge = Array(near).fill(0); this.liveDrawn = Array(near).fill(false);
+    this.maps = new THREE.DepthTexture(size, size, THREE.UnsignedShortType, undefined, undefined, undefined, undefined, undefined, undefined, undefined, count);
+    this.maps.name = 'lamp-maps'; this.maps.compareFunction = THREE.LessEqualCompare; (this.maps as N).isArrayTexture = true;
+    this.maps.magFilter = this.maps.minFilter = THREE.LinearFilter;
+    renderer.initTexture(this.maps);
+    this.target = new THREE.RenderTarget(size, size, { format: THREE.RedFormat, generateMipmaps: false });
+    this.target.depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedShortType);
+    this.cam.up.set(0, 0, -1); sunShadowLayers(this.cam.layers, true);
+    this.depthOnly = new THREE.NodeMaterial(); this.depthOnly.name = 'lamp-depth'; this.depthOnly.colorNode = vec4(0, 0, 0, 1); (this.depthOnly as N).isShadowPassMaterial = true; this.depthOnly.fog = false; this.depthOnly.blending = THREE.NoBlending;
+    this.stats.bytes = size * size * 2 * (count + 1) + size * size;
+    live = this;
+  }
+
+  seen(code: N, fromHead: N, normal: N): N { const t: N = texture(this.maps); return (seen as N)({ t, s: samplerComparison(t), code, at0: fromHead, n: normal, size: float(this.size) }); }
+
+  /** map number and fade of a lamp for lights that are not in the lamp table (lampSpots.ts) */
+  codeOf(id: number) { return this.codes.get(id) ?? 0; }
+
+  /** once a frame, before the picture is drawn. `all`: draw every waiting map now (a cut, a new place: nobody sees the wait) */
+  update(dt: number, cam: THREE.Vector3, lightsOn: number, all = false) {
+    this.frame++;
+    if ((this.clock -= dt) <= 0) { this.clock = 0.25; this.want = lightsOn > 0 ? nearestLamps(this.lamps, cam.x, cam.z, this.slots.length, 120) : []; }
+    stepMaps(this.slots, this.want, all ? 100 : dt);
+    for (let k = nextMap(this.slots, this.want, this.frame, this.refresh), left = all ? this.slots.length : 1; k >= 0 && left > 0; left--) {
+      const s = this.slots[k], first = !s.drawn, before = this.host.linking(); this.draw(this.slots[k].id, k, false); if (first && this.host.linking() > before && this.tries++ < 200) break; // its casters are being linked: once more next frame
+      s.drawn = true; s.age = 0; if (all) s.fade = 1; if (!first) break;
+      k = nextMap(this.slots, this.want, 1, 2);
+    }
+    this.stats.waiting = this.slots.filter((s) => s.id >= 0 && !s.drawn).length;
+    // people and cars: only lamps close enough to tell
+    const close = this.want.filter((id) => { const l = this.lamps[id], dx = l.x - cam.x, dz = l.z - cam.z; return dx * dx + dz * dz < 45 * 45; }).map((id) => this.slots.findIndex((s) => s.id === id && s.drawn)).filter((k) => k >= 0).slice(0, this.liveOf.length);
+    const had = [...this.liveOf], due = stepLive(this.liveOf, this.liveAge, close, all ? this.liveOf.length : this.conf.redraw); this.liveOf.forEach((k, m) => { if (k !== had[m]) this.liveDrawn[m] = false; });
+    for (const m of due) { this.draw(this.slots[this.liveOf[m]].id, this.liveOf[m], true, this.slots.length + m); this.liveDrawn[m] = true; }
+    const now = new Map<number, number>(); this.slots.forEach((s, k) => { if (s.id < 0) return; const m = this.liveOf.indexOf(k); now.set(s.id, mapCode(m >= 0 && this.liveDrawn[m] ? this.slots.length + m : k, s.drawn ? s.fade : 0)); });
+    for (const id of this.codes.keys()) if (!now.has(id)) this.host.setCode(id, 0);
+    for (const [id, code] of now) if (this.codes.get(id) !== code) this.host.setCode(id, code);
+    this.codes = now;
+  }
+
+  /** `movers`: draw what moves over a copy of map `k`, into layer `to`; else what stands still, into `k` itself */
+  private draw(id: number, k: number, movers: boolean, to = k) {
+    const { renderer: r, scene, cam } = this, l = this.lamps[id], U = THREE.RendererUtils as N; let state: N = {}; // (three's own types for these are behind its code)
+    const still = new Set(this.still), hidden: THREE.Object3D[] = []; for (const o of scene.children) if (o.visible && still.has(o) === movers) { o.visible = false; hidden.push(o); }
+    if (movers) r.copyTextureToTexture(this.maps, this.target.depthTexture!, new THREE.Box3(new THREE.Vector3(0, 0, k), new THREE.Vector3(this.size, this.size, k + 1)) as N, null);
+    cam.position.set(l.x, l.y, l.z); cam.lookAt(l.x, l.y - 1, l.z); cam.updateMatrixWorld(); const auto = scene.matrixWorldAutoUpdate;
+    try {
+      state = U.resetRendererAndSceneState(r, scene, state);
+      scene.overrideMaterial = this.depthOnly; scene.matrixWorldAutoUpdate = false; r.setClearColor(0, 0); r.autoClear = !movers;
+      r.setRenderObjectFunction(((o: THREE.Object3D, ...a: unknown[]) => { if (o.castShadow) (r as N).renderObject(o, ...a); }) as N);
+      r.setRenderTarget(this.target); r.render(scene, cam);
+    } finally {
+      scene.matrixWorldAutoUpdate = auto; for (const o of hidden) o.visible = true;
+      U.restoreRendererAndSceneState(r, scene, state);
+    }
+    r.copyTextureToTexture(this.target.depthTexture!, this.maps, null, new THREE.Vector3(0, 0, to) as N); if (movers) this.stats.live++; else this.stats.drawn++;
+  }
+}

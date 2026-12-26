@@ -11,7 +11,9 @@
  */
 import * as THREE from 'three/webgpu';
 import { LAMP_RANGE, type Lamp } from '../world/lampField';
+import { positionWorld, normalWorld, uniform } from 'three/tsl';
 import { MERCURY_RGB, SODIUM_RGB, lampUniforms } from './lampLight';
+import { lampSeen, type LampShadows } from './own/lampShadows';
 
 export const LAMP_SPOT_BUDGET = { low: 0, medium: 4, high: 6, ultra: 8 } as const;
 export const LAMP_SPOT_MAX = 8;
@@ -53,12 +55,19 @@ export class LampSpots {
   private slots: SpotSlot[] = [];
   private pick = 0;
 
-  constructor(scene: THREE.Object3D, private lamps: Lamp[], budget: number) {
+  /** each spot's own share of the lamp maps: its lamp's head and map (own/lampShadows.ts) */
+  private heads: { at: { value: THREE.Vector3 }; code: { value: number } }[] = [];
+
+  constructor(scene: THREE.Object3D, private lamps: Lamp[], budget: number, private shadows: LampShadows | null = null) {
     this.object.name = 'lamp-spots';
     for (let i = 0; i < Math.min(budget, LAMP_SPOT_MAX); i++) {
       // angle 1.2 rad, penumbra 1: smoothstep(cos 69°, 1, cosθ), a little wider than the field's 0.05 + 0.95·cos²θ so walls just outside the pool keep light when a spot takes over
       const s = new THREE.SpotLight(0xffffff, 0, LAMP_RANGE, 1.2, 1, 2);
-      s.castShadow = false;
+      s.castShadow = !!shadows;
+      if (shadows) { // not three's shadow for a spot (a map and a texture each) but the lamp's own map, which the street uses too
+        const at = uniform(new THREE.Vector3()), code = uniform(0); this.heads.push({ at, code });
+        (s.shadow as unknown as { shadowNode: unknown }).shadowNode = lampSeen(code, positionWorld.sub(at), normalWorld);
+      }
       this.object.add(s, s.target);
       this.spots.push(s);
       this.slots.push({ id: -1, fade: 0 });
@@ -88,6 +97,7 @@ export class LampSpots {
       s.color.copy(l.kind ? SODIUM_RGB : MERCURY_RGB);
       s.intensity = lampUniforms.intensity.value * on * slot.fade;
       s.position.set(l.x, l.y, l.z);
+      if (this.shadows) { this.heads[k].at.value.set(l.x, l.y, l.z); this.heads[k].code.value = this.shadows.codeOf(slot.id); }
       s.target.position.set(l.x + l.ax * 1.2, 0, l.z + l.az * 1.2);
       s.target.updateMatrixWorld();
     });

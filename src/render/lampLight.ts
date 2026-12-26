@@ -16,6 +16,7 @@ import * as THREE from 'three/webgpu';
 import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize } from 'three/tsl';
 import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
 import { frameUniform } from './frameUniform';
+import { hasLampShadows, lampSeen } from './own/lampShadows';
 
 /** colours (linear), the 1974 mix: mercury vapour (blue-green white) on most streets, sodium on converted avenues */
 // Mercury is pre-cooled against the warm night grade and warm pavement: (0.66, 0.9, 0.84) measured B/R 0.76, G/R 0.90 on
@@ -57,6 +58,12 @@ export function setLampJitters(ids: readonly number[], jitter: (id: number) => n
   field.lamps.needsUpdate = true;
 }
 
+/** which shadow map a lamp has (own/lampShadows.ts), in the table's last free number */
+export function setLampCode(id: number, code: number) {
+  if (!field) return;
+  field.grid.lamps[id * 8 + 7] = code; field.lamps.needsUpdate = true;
+}
+
 /** the lamps' irradiance (linear RGB) at the fragment; vec3(0) before setLampGrid. `at`: the world position, where positionWorld would cost a varying too many */
 export function lampIrradiance(normal: N = normalWorld, at: N = positionWorld): N {
   if (!field) return vec3(0);
@@ -86,7 +93,7 @@ export function lampIrradiance(normal: N = normalWorld, at: N = positionWorld): 
       // a lamp that holds a real spot (lampSpots.ts) is faded out of the field by as much as its spot is faded in
       const eq = (e: N): N => float(1).sub((step as N)(0.5, e.sub(id).abs()));
       const keep: N = float(1).sub(dot(lampUniforms.exclFade[0], eq(lampUniforms.exclId[0]))).sub(dot(lampUniforms.exclFade[1], eq(lampUniforms.exclId[1])));
-      E.addAssign(tint.mul(D.mul(A).mul(ndl).mul(W.mul(W)).mul(on).mul(valid).mul(keep).div(d2)));
+      E.addAssign(tint.mul(D.mul(A).mul(ndl).mul(W.mul(W)).mul(on).mul(valid).mul(keep).div(d2)).mul(hasLampShadows() ? lampSeen(b.w.mul(valid), L.negate(), normal) : float(1)));
     }
     });
     return E.mul(lampUniforms.intensity);
@@ -110,7 +117,7 @@ export function lampGlint(n: N, V: N, rough: N): N {
     const r: N = d.div(mix(float(LAMP_RANGE), float(INCANDESCENT_RANGE), inc)), W: N = clamp(float(1).sub(r.mul(r).mul(r).mul(r)), 0, 1);
     const jit: N = b.z.mul(0.35), on: N = smoothstep(jit, jit.add(0.08), lampUniforms.on);
     const tint: N = mix(mix(vec3(mercuryU as N), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1)), vec3(INCANDESCENT_RGB.r, INCANDESCENT_RGB.g, INCANDESCENT_RGB.b), inc);
-    sum.addAssign(tint.mul(I.mul(D).mul(F).mul(down).mul(W.mul(W)).mul(on).mul(step(0, id)).div(d2.mul(4).mul(nv))));
+    sum.addAssign(tint.mul(I.mul(D).mul(F).mul(down).mul(W.mul(W)).mul(on).mul(step(0, id)).div(d2.mul(4).mul(nv))).mul(hasLampShadows() ? lampSeen(b.w.mul(step(0, id)), L.negate(), vec3(0, 1, 0)) : float(1)));
   }
   return sum.mul(lampUniforms.intensity);
 }

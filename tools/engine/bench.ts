@@ -1,0 +1,39 @@
+/**
+ * The own renderer's test bench: one browser with the built game that stays open, and short commands that talk to it.
+ *   npx tsx tools/engine/bench.ts open --dist=<dist> [--view=jam_night] [--q=extra&params] [--port=9333]     (leave it running)
+ *   npx tsx tools/engine/bench.ts eval '<javascript>'          prints what it returns
+ *   npx tsx tools/engine/bench.ts ready [--min=20]             waits until the scene is complete; 'open?' says what is missing now
+ *   npx tsx tools/engine/bench.ts state                        loaded? frames, waiting work, errors
+ *   npx tsx tools/engine/bench.ts shot --out=x.png [--size=1920x1080] [--js='<run before>'] [--frames=3]
+ * WebGPU on SwiftShader, through tools/integration/wgpuProbe.js. Pictures are the game's, times are this processor's.
+ */
+import { chromium, type Page } from 'playwright'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
+const [cmd, ...rest] = process.argv.slice(2), opt = Object.fromEntries(rest.filter((a) => a.startsWith('--')).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; })), port = Number(opt.port ?? 9333);
+const VIEWS: Record<string, { cam: number[]; time: string; weather: string }> = { jam_night: { cam: [-14.6, 1.343, -24.6, 81.976, 3.103], time: '22:30', weather: 'clear' } }; // docs/look/views.json, look critic
+if (cmd === 'open') {
+  const DIST = path.resolve(opt.dist), v = VIEWS[opt.view ?? 'jam_night'], T: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg' };
+  const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURIComponent(new URL(q.url!, 'http://x').pathname)), p = f.endsWith('/') ? f + 'index.html' : f; if (!p.startsWith(DIST) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': T[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+  await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
+  const b = await chromium.launch({ ...(opt.exe ? { executablePath: path.resolve(opt.exe) } : {}), args: [...(opt.exe ? ['--no-sandbox', '--disable-gpu-sandbox'] : []), `--remote-debugging-port=${port}`, '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 192, height: 108 }, deviceScaleFactor: 1 }); p.on('pageerror', (e) => console.log(`PAGEERROR ${e.message.slice(0, 400)}`)); const said = new Set<string>(); p.on('console', (m) => { if (said.has(m.text().slice(0, 80)) || said.size > 40) return; said.add(m.text().slice(0, 80)); if (m.type() === 'error' || (m.type() === 'warning' && !/deprecat|powerPreference/.test(m.text()))) console.log(`${m.type()}: ${m.text().slice(0, 600)}`); });
+  await p.addInitScript('globalThis.__name = (f) => f;'); await p.addInitScript({ path: path.join(import.meta.dirname, '../integration/wgpuProbe.js') });
+  const q = new URLSearchParams({ quality: opt.tier ?? 'high', look: 'hdr', gi: '1', clouds: 'clear', fresh: '1', title: '0', hud: '0', minimap: '0', sound: '0', seed: '1974', autoq: '0', adaptive: '0', warm: '0', timescale: '0', time: v.time, weather: v.weather, cam: v.cam.join(','), ...Object.fromEntries(new URLSearchParams(opt.q ?? '')) });
+  await p.goto(`http://127.0.0.1:${(srv.address() as { port: number }).port}/?${q}`); await p.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0', undefined, { timeout: 180_000 });
+  await p.evaluate((c) => { const T = (window as any).__T74; if (T.ui) T.ui.playCutscene = async (_i: string, o: any = {}) => { o.onEnd?.(true); return true; }; T.setCamera(...c); }, v.cam);
+  console.log('open'); await new Promise(() => {});
+}
+const b = await chromium.connectOverCDP(`http://127.0.0.1:${port}`), page = b.contexts()[0].pages()[0] as Page; page.setDefaultTimeout(100_000);
+const frames = async (n: number) => { const k = await page.evaluate('__T74.drawnFrames') as number; await page.waitForFunction(`__T74.drawnFrames >= ${k + n}`, undefined, { polling: 50 }); };
+/** what is still missing in the picture: TIMING's rule (tools/timing/pair.ts on claude/timing-74, from PERF's frontsready.ts); all zero = complete */
+const OPEN = `(() => { const T = __T74, H = T.world.heroes, all = H ? [...H.heroes.values()] : [], L = T.lampShadows; return { fronts: all.filter((h) => !h.gone && (!h.group || h.pending !== undefined || (H.heroIds && !H.heroIds.has(h.id)))).length, set: H?.next ? 1 : 0, close: H?.closeNext ? 1 : 0, build: H?.nextBuild || H?.closeQueued ? 1 : 0, world: T.world.idle ? 0 : 1, put: T.builds?.skipped ? 1 : 0, links: T.links?.pending?.() ?? 0, maps: L ? L.stats.waiting + L.slots.filter((s) => s.id >= 0 && s.fade < 1).length : 0 }; })()`;
+if (cmd === 'ready') { // [--min=20]: waits until nothing is open three times running
+  const end = Date.now() + Number(opt.min ?? 20) * 60000; let good = 0, last = ''; while (good < 3 && Date.now() < end) { const o = await page.evaluate(OPEN) as Record<string, number>; good = Object.values(o).some(Boolean) ? 0 : good + 1; last = JSON.stringify(o); await page.waitForTimeout(3000); } console.log(good >= 3 ? 'complete' : `NOT complete ${last}`, await page.evaluate('__T74.drawnFrames'), 'frames');
+}
+if (cmd === 'open?') console.log(JSON.stringify(await page.evaluate(OPEN)));
+if (cmd === 'eval') console.log(JSON.stringify(await page.evaluate(rest.filter((a) => !a.startsWith('--')).join(' '))));
+if (cmd === 'state') console.log(JSON.stringify(await page.evaluate(`(() => { const T = __T74, L = T.lampShadows; return { frames: T.drawnFrames, mode: T.mode, worldIdle: T.world.idle, waiting: [...(T.builds?.queue ?? [])].length, gi: T.gi?.mix, clock: T.worldClock.minutes, maps: L && { ...L.stats, shown: L.slots.filter((s) => s.fade > 0).length }, faults: T.frameGuard?.total, gpuErrors: __wgpu.errors.slice(0, 2), failed: __wgpu.failed.slice(0, 2).map((f) => [f.label, f.message]), draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }; })()`)));
+if (cmd === 'shot') {
+  const [w, h] = (opt.size ?? '960x540').split('x').map(Number); if (opt.js) await page.evaluate(opt.js); await page.setViewportSize({ width: w, height: h }); await page.waitForFunction(`__T74.renderer.domElement.width === ${w}`); await frames(Number(opt.frames ?? 3));
+  await page.evaluate('(() => { const g = __T74.gi; if (g && g.evWant !== undefined) g.ev = g.evWant; })()'); await frames(1); fs.writeFileSync(opt.out, Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64')); if (!opt.stay) await page.setViewportSize({ width: 192, height: 108 }); console.log(opt.out);
+}
+await b.close(); process.exit(0);
