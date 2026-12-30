@@ -35,10 +35,11 @@ for (const v of names) {
     const a = await idle(); await page.setViewportSize({ width: w, height: h });
     await page.evaluate((fov) => { const c = (window as any).__T74.camera; if (fov) { c.fov = fov; c.updateProjectionMatrix(); } }, s.fov ?? 0);
     const b = await idle(), f0 = (await page.evaluate('__T74.drawnFrames')) as number; await page.waitForFunction(`__T74.drawnFrames >= ${f0 + 4}`, undefined, { polling: 200 });
+    const lit = await page.waitForFunction('(__T74.gi?.mix ?? 1) >= 1', undefined, { polling: 500, timeout: 300_000 }).then(() => true, () => false); // the light off walls and ground fades in
     const at = await page.evaluate('(({x,y,z}) => [x,y,z].map((v) => +v.toFixed(1)))(__T74.camera.position)') as number[];
     await page.addStyleTag({ content: 'body *{visibility:hidden!important}canvas{visibility:visible!important}' });
     await page.screenshot({ path: path.join(out, `${v}.png`), timeout: 240_000 });
-    console.log(v, a && b ? 'settled' : 'NOT SETTLED', `${((Date.now() - t0) / 1000).toFixed(0)} s, camera ${at.join(' ')}${Math.hypot(at[0] - s.at[0], at[2] - s.at[2]) > 1 ? ' MOVED' : ''}`);
+    console.log(v, a && b && lit ? 'settled' : 'NOT SETTLED', `${((Date.now() - t0) / 1000).toFixed(0)} s, camera ${at.join(' ')}${Math.hypot(at[0] - s.at[0], at[2] - s.at[2]) > 1 ? ' MOVED' : ''}`);
   } catch (e) { failed = 1; console.log(v, 'FAILED', (e as Error).message.slice(0, 300)); }
   await page.close();
 }

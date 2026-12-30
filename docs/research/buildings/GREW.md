@@ -27,10 +27,14 @@ Made by `tools/research/grew.ts` from the city's alteration filings (since about
 | 796/7504 | 655 6 AVENUE | 196 | 31.1 | 5 st, 25.3 | 7 st, 30.8 | 31.1 | 03/17/2004 | 1887 |
 | 803/38 | 801 6 AVENUE | 2976 | 19.5 | 4 st, 13.7 | 5 st, 20.1 | 19.5 | 12/03/1999 | 1910 |
 | 803/37 | 799 6 AVENUE | 2977 | 19.5 | 4 st, 13.7 | 5 st, 20.1 | 19.5 | 12/03/1999 | 1915 |
-| 824/49 | 18 WEST 23 STREET | 3587 | 20.6 | 5 st, 15.2 | 6 st, 18.9 | 20.6 | 05/19/2006 | 1857 |
+| 824/49 | 18 WEST 23 STREET | 3587 | 20.6 | 5 st, **about 20.2** at the front (corrected; filing: 15.2) | 6 st, 18.9 | 20.6 | 05/19/2006 | 1857 |
 | 826/7501 | 1107 BROADWAY | 4355 | 71.5 | 16 st, 66.4 | 24 st, 101.5 | 91.4 | 11/20/2006 | 2015 |
 | 804/69 | 156 WEST 29TH STREET | 567 | 15.5 | 3 st, 11.0 | 4 st, 17.4 | 15.5 | 06/29/2009 | 1915 |
 | 828/25 | 1141 BROADWAY | 2852 | 41.1 | 9 st, 37.5 | 11 st, 41.1 | 41.1 | 02/06/2009 | 1927 |
 | 865/1 | 373 FIFTH AVENUE | 3137 | 32.1 | 8 st, 29.0 | 9 st, 31.7 | 32.1 | 06/23/2005 | 1906 |
 
 Corrected by hand, December 25, 2026 (keep when this is made again): 168 Fifth Avenue has five full floors in the 1980s photograph, which cannot fit into 12.2 m; 21.0 m for six floors gives about 17.5 m for five, an estimate. 1115 Broadway shows twelve floors, not fourteen.
+
+Corrected by hand, December 30, 2026 (keep when this is made again): **18 W 23rd must not be lowered.** In the 1980s photographs, taken before the storey was added, its front stands about 1 m above No. 20 (19.2 m) and about 0.7 m below No. 16 (21.0 m), so about 20.2 m to the parapet, the peak in the middle a little more. The filing's 15.2 m (3 m a floor) is the owner's figure and wrong; the later storey is set back from the front.
+
+**Rule: take a filing's old height only if it gives at least about 3.4 m a floor, and if the photograph with the neighbors agrees.** By that rule these are doubtful, use the storey count and not the height: 180 Madison (23 floors in 73.2 m; by floors about 80 m), 214 W 39th (13 floors in 36.6 m; by floors about 46 m), 410 Eighth (4 floors in 12.2 m; by floors about 15.7 m), 485 Seventh (15 floors in 45.7 m; by floors about 47.6 m). The "by floors" figures are estimates: today's measured height times old floors over new floors.
