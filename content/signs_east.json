@@ -1688,6 +1688,53 @@
     "18:00"
    ],
    "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_second_place",
+   "builder": "exteriors 6",
+   "mapIds": [
+    3325
+   ],
+   "address": "255-257 Fifth Avenue, left shop",
+   "trade": "trophies and cups",
+   "sure": "assumed",
+   "sign": "SECOND PLACE",
+   "window": "ENGRAVED: YOU NEARLY HAD IT",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_shouldnt_have",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "255-257 Fifth Avenue, right shop",
+   "trade": "small gifts and novelties",
+   "sure": "assumed",
+   "sign": "SHOULDN'T HAVE",
+   "window": "GIFTS · NOVELTIES · RECEIPTS",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_tally_tally",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "255-257 Fifth Avenue, second floor, gold on the glass",
+   "trade": "bookkeepers",
+   "sure": "assumed",
+   "sign": "TALLY & TALLY",
+   "window": "BOOKKEEPERS",
+   "hours": [
+    "09:00",
+    "17:00"
+   ],
+   "days": "mon-fri"
   }
  ]
 }

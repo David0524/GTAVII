@@ -124,7 +124,7 @@ No shop: 281 Fifth Avenue (4030): NOSHMAN, already named; 15-19 East 30th Street
 
 No shop: 39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research; 35-37 (3905), 48-54 (263), 49-51 (1408), 53-57 (2951) and 71 West 23rd Street (1722): office lobbies, a plain door; 18 and 67 West 23rd Street are named above.
 
-## exteriors 6, seven more on Fifth
+## exteriors 6, ten more on Fifth
 
 | Map id | Address | Trade | Sign | In the window | Open |
 |---|---|---|---|---|---|
@@ -135,6 +135,9 @@ No shop: 39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research
 | 536 | 386-390 Fifth Avenue, W 36th St | ladies' coats and suits | **DART & LAPEL** | LADIES' COATS · JULY PRICES | 09:30-18:00, mon-sat |
 | 3317 | 282 Fifth Avenue, W 30th St; one name over two boards: FULL SET and LESS ONE | china and crystal | **FULL SET LESS ONE** | SERVICE FOR ELEVEN, $48 | 09:00-17:30, mon-sat |
 | 2655 | 290 Fifth Avenue | handbags | **KEYS IN THERE** | SOMEWHERE. KEEP LOOKING | 09:30-18:00, mon-sat |
+| 3325 | 255-257 Fifth Avenue, left shop | trophies and cups | **SECOND PLACE** | ENGRAVED: YOU NEARLY HAD IT | 09:00-17:30, mon-fri |
+| free | 255-257 Fifth Avenue, right shop | small gifts and novelties | **SHOULDN'T HAVE** | GIFTS · NOVELTIES · RECEIPTS | 09:30-18:00, mon-sat |
+| free | 255-257 Fifth Avenue, second floor, gold on the glass | bookkeepers | **TALLY & TALLY** | BOOKKEEPERS | 09:00-17:00, mon-fri |
 
 No shop: the two five-and-tens at E 39th and W 39th Street are brands, WOOLGATHER'S (2433) and EGRESS (900111), in content/brands.json. The small shops beside LOOK UP GIFTS (4130) keep plain trade boards: LUGGAGE, NECKTIES, CHINA, STATIONERY.
 
