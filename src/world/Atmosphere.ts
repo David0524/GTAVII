@@ -3,6 +3,9 @@ import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CachedCSM } from '../render/CachedCSM';
 import { HdriSky } from '../render/HdriSky';
 import { preetham, hemisphereMean, sunTint, clearSkyFill, duskSky, sunOverSky } from './skyModel';
+import { moonAt, type Moon } from './moon';
+/** a street lamp gives its foot some 30 lux and 2.46 here: the brightest night of that summer (0.09 lux) is 0.01, seen on roofs and in the park, never beside a lamp */
+const MOON_PER_LUX = 0.11;
 const LOWSUN = typeof location === 'undefined' || !/[?&]lowsun=0/.test(location.search);
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
@@ -74,6 +77,8 @@ export class Atmosphere {
   /** Twilight dome: the sky model renders black once the sun is below the horizon, but blue hour is a
    *  luminous deep-blue sky (lighter and slightly violet at the horizon, a warm glow toward the set sun).
    *  An additive gradient sphere drawn over the sky, scaled by the blue-hour factor. */
+  /** tonight's */
+  moon: Moon = { azimuth: 0, elevation: -90, lit: 0, lux: 0 }; readonly moonDir = new THREE.Vector3(0, -1, 0);
   private readonly twilight = (() => {
     const amount = uniform(0), sunDir = uniform(new THREE.Vector3(0, -1, 0));
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending, fog: false });
@@ -182,7 +187,9 @@ export class Atmosphere {
     // light switches to the moon.
     compassToWorld(azimuth, el, this.sunDir);
     this.sky.sunPosition.value.copy(this.sunDir);
-    if (moonUp > 0.5) compassToWorld(160, 42, this.lightDir); // moonlight from the south-east, high
+    // the calendar's own moon (world/moon.ts): new on June 20, 1974, full on July 4, never higher than 26 degrees at half past ten
+    const moon = this.moon = moonAt(worldClock.date, exactMinutes()); compassToWorld(moon.azimuth, moon.elevation, this.moonDir);
+    if (moonUp > 0.5) compassToWorld(moon.azimuth, Math.max(moon.elevation, 0.5), this.lightDir);
     else compassToWorld(azimuth, Math.max(el, 0.5), this.lightDir);
     this.sun.position.copy(this.lightDir).multiplyScalar(1000);
     const lumOf = (c: THREE.Color) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
@@ -190,7 +197,7 @@ export class Atmosphere {
     lerpC(C(1.0, 0.95, 0.86), C(1.0, 0.62, 0.36), golden, this.sun.color);
     if (this.neutralFill) this.sun.color.setRGB(...sunTint(el)); // HDR look: warm from the air the light crosses, not a film cast
     if (moonUp > 0.5) this.sun.color.set(0.55, 0.62, 0.85);
-    this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * this.sunK * day * (1 - 0.45 * golden);
+    this.sun.intensity = moonUp > 0.5 ? MOON_PER_LUX * moon.lux * moonUp * (1 - this.overcast) : 3.1 * this.sunK * day * (1 - 0.45 * golden);
     // street bounce from the anti-sun side (moonlight bounces too little to matter): a lower sun lights more wall
     // area across the street (cos el), a higher one more pavement, which the slight upward tilt carries
     const hx = -this.sunDir.x, hz = -this.sunDir.z, hl = Math.hypot(hx, hz) || 1;
@@ -241,6 +248,7 @@ export class Atmosphere {
     this.weatherT = wNow;
     if (Math.abs(oTarget - this.overcast) < 1e-3) this.overcast = oTarget;
     const oc = this.overcast * (moonUp > 0.5 ? 0 : 1);
+    { const rest = moonUp > 0.5 && this.sun.intensity < 0.003; if (rest) this.sun.intensity = 0; if (this.csm) this.csm.asleep = rest; else this.sun.shadow.autoUpdate = !rest; } // no moon worth a shadow: no shadow map either
     // full cloud: no direct sun at all (oversight 2026-12-23: crisp sun patches under an overcast sky). The quarter of it
     // that used to stay goes into the sky fill instead, as the light it gave a level surface.
     const clearSun = this.sun.intensity, clearSky = this.hemi.intensity;
@@ -277,6 +285,7 @@ export class Atmosphere {
       // the twilight dome makes up what the analytic sky lacks of the evening's level, no more (skyModel.duskSky)
       if (dusk.hold > 0 && this.domeMean > 0) this.twilight.amount.value += (Math.max(0, dusk.level / seen - this.bareMean) / this.domeMean - this.twilight.amount.value) * dusk.hold;
       this.hdri.sunDir.value.copy(this.sunDir);
+      this.hdri.moonDir.value.copy(this.moonDir); this.hdri.moonK.value = this.moon.elevation > -1 && this.moon.lit > 0.01 ? 0.9 / seen * (1 - this.overcast) * Math.min(1, 0.25 + Math.max(0, this.moon.elevation) / 12) : 0;
       // by day the photograph alone (the analytic noon is bleached); at twilight and night 45% of the analytic sky's
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
       this.hdri.maxAmount = 0.55 + 0.45 * Math.max(smooth(-1, 10, el), this.overcast); // (a cloud deck hides the open evening behind it)

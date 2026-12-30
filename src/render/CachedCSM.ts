@@ -27,6 +27,10 @@ export class CachedCSM extends CSMShadowNode {
   cachedFrom = 1;
   /** a cached cascade i re-renders at least every maxAgeFrames × i frames (cascade 1: ~0.5 s, cascade 2: ~1 s at 60 Hz) */
   maxAgeFrames = 30;
+  /** no light worth a shadow (the moon down or thin, weather): no map is drawn. The last ones stay bound, so no material changes */
+  get asleep() { return this.sleep; }
+  set asleep(v: boolean) { if (v === this.sleep) return; this.sleep = v; if (!v) this.invalidate(); }
+  private sleep = false;
   /** refresh counters (perf overlay / smoke) */
   readonly stats = { refreshes: 0, frames: 0 };
   private cascadeCache: { x: number; z: number; dir: THREE.Vector3; pos: THREE.Vector3; tgt: THREE.Vector3; valid: boolean; age: number }[] = [];
@@ -52,6 +56,9 @@ export class CachedCSM extends CSMShadowNode {
       l.shadow.normalBias = 2 * texel; l.shadow.bias = -texel / (c.far - c.near);
     }
     this.stats.frames++;
+    const rest = this.sleep && this.stats.frames > 8; // (every map is drawn once first)
+    for (let i = 0; i < this.cachedFrom && i < self.lights.length; i++) self.lights[i].shadow.autoUpdate = !rest; // (a warm-up may still ask for one with needsUpdate)
+    if (rest) return undefined;
     const far = Math.min((cam as THREE.PerspectiveCamera).far ?? this.maxFar, this.maxFar);
     _dir.subVectors(light.target.position, light.position).normalize();
     const cp = cam.position;

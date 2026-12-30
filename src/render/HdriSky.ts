@@ -13,7 +13,7 @@
  * The same sphere is what Atmosphere.updateEnvironment captures into the PMREM, so reflections and IBL follow it.
  */
 import * as THREE from 'three/webgpu';
-import { uniform, texture, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI, positionWorld, cameraPosition, fract } from 'three/tsl';
+import { uniform, texture, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI, positionWorld, cameraPosition, fract, Fn, If } from 'three/tsl';
 import { hazeTint } from './haze';
 import { cloudAtSun } from './cloudShade';
 import { flashSky, shelf } from './flash';
@@ -54,6 +54,8 @@ export class HdriSky {
   readonly lowSun = uniform(0);
   /** 1: a sun is up (or just down), and round it the photograph covers the analytic sky altogether */
   readonly ownSun = uniform(0);
+  /** the moon: where, and how bright its lit part stands on the screen (0: none) */
+  readonly moonDir = uniform(new THREE.Vector3(0, -1, 0)); readonly moonK = uniform(0);
   /** the light the air round it scatters, added to the photograph */
   readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 4; discK = 14;
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
@@ -129,7 +131,16 @@ export class HdriSky {
     const gold: any = vec3(this.goldC as any).mul(max(cosT, 0).pow(900).mul(0.55).add(max(cosT, 0).pow(70).mul(0.45))).mul(max(d.y, 0).mul(-5).exp());
     // gold over blue makes green, which no evening sky has: between the two green stays between red and blue, a pale cream
     const lit: any = held.mul(float(1).sub(max(cosT, 0).pow(120).mul(this.lowSun as any).mul(0.75))).add(gold).add(vec3(this.sunDisc as any).mul(glow).mul(cl.z)).toVar(), eve: any = vec3(lit.r, mix(lit.g, min(lit.g, lit.r.mul(0.65).add(lit.b.mul(0.35))), (this.lowSun as any).mul(2).min(1).mul(smoothstep(0.75, 0.93, cosT))), lit.b);
-    return { rgb: mix(eve, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc).mul(cl.z)), band };
+    // the moon's disc, a quarter of a degree in radius, lit from where the sun really is
+    const moon: any = Fn(() => {
+      const k: any = float(0).toVar(), m: any = vec3(this.moonDir as any), c: any = dot(d, m);
+      If((this.moonK as any).greaterThan(0).and(c.greaterThan(0.99998)), () => {
+        const o: any = d.sub(m.mul(c)).div(0.00465), r2: any = dot(o, o), n: any = o.sub(m.mul(max(float(1).sub(r2), 0).sqrt()));
+        k.assign(smoothstep(1, 0.85, r2).mul(smoothstep(-0.03, 0.12, dot(n, normalize(vec3(this.sunDir))))).mul(this.moonK as any));
+      });
+      return k;
+    })();
+    return { rgb: mix(eve, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc).mul(cl.z)).add(vec3(1, 0.96, 0.87).mul(moon)), band };
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private nodeA: any; private nodeB: any; private none: THREE.Texture;

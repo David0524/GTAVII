@@ -8,7 +8,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Break, Fn, If, Loop, clamp, dot, exp, float, getViewPosition, int, ivec2, max, min, mix, normalize, passTexture, pow, screenCoordinate, smoothstep, sqrt, texture3D, uniform, uniformArray, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { Break, abs, Fn, If, Loop, clamp, dot, exp, float, getViewPosition, int, ivec2, max, min, mix, normalize, passTexture, pow, screenCoordinate, smoothstep, sqrt, texture3D, uniform, uniformArray, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STEAM_VENTS, STACK_H, steamAmount, type SteamVent } from '../world/steamVents';
 import { heightAt } from '../shared/terrain';
@@ -76,7 +76,11 @@ export class SteamNode extends (THREE.Node as any) {
         const C: any = a.xyz.add(vec3(wind.x.mul(0.5), H.mul(0.5), wind.y.mul(0.5))), R: any = sqrt(H.mul(H).mul(0.25).add(dot(wind, wind).mul(0.25))).add(a.w.add(H.mul(0.42)));
         const oc: any = eye.sub(C), b: any = dot(oc, D), q: any = b.mul(b).sub(dot(oc, oc)).add(R.mul(R));
         If(q.greaterThan(0), () => {
-          const h: any = sqrt(q), t0: any = max(b.negate().sub(h), 0.05), t1: any = min(b.negate().add(h), far);
+          // the ball, and in it the column itself: a leaning cone. The steps fall where steam is, not in the air round it (look critic)
+          const h: any = sqrt(q), flat: any = max(D.xz.length(), 0.05), g0: any = eye.xz.sub(a.xz), tc: any = dot(g0, D.xz).negate().div(flat.mul(flat)), yc: any = clamp(eye.y.add(D.y.mul(tc)).sub(a.y).div(H), 0, 1);
+          const g1: any = g0.sub(wind.mul(pow(yc, 1.25))), tm: any = dot(g1, D.xz).negate().div(flat.mul(flat)), top: any = clamp(yc.add(abs(D.y).div(flat).mul(3).div(H)), 0, 1);
+          const cone: any = a.w.add(top.mul(H).mul(0.21)).mul(1.7).mul(float(1).add(top.mul(wind.length().mul(0.45).min(1.6)))).add(top.mul(1.7)).add(0.35).div(flat);
+          const t0: any = max(max(b.negate().sub(h), tm.sub(cone)), 0.05), t1: any = min(min(b.negate().add(h), tm.add(cone)), far);
           If(t1.greaterThan(t0), () => {
             const dt: any = t1.sub(t0).div(steps), g: any = U.glow.element(i).toVar(), L: any = U.side.element(i).toVar(), sunHead: any = g.a, sunFoot: any = L.w, p4: any = U.push.element(i).toVar(), W2: any = wind.div(max(wind.length(), 0.05)).toVar(), stretch: any = wind.length().mul(0.45).min(1.6), from: any = t0.toVar(), step_: any = dt.toVar();
             (Loop as any)({ start: int(0), end: int(steps), type: 'int', condition: '<', name: 'march' }, ({ march: k }: any) => {
