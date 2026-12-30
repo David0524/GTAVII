@@ -67,7 +67,7 @@ export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, 
       const bl = sunBlend(h.sunKeys, L.minutes), li = (n: string) => h.layers.findIndex((l) => l.name === n), use: [number, number, number, number, boolean][] = []; let first = 99; // from here on: lamps and windows
       const add = (n: string, r: number, gg: number, bb: number, sun = false) => { const i = li(n); if (i >= 0 && layers[i]) use.push([i, r, gg, bb, sun]); };
       if (L.sun[1] > 1e-5) { add(`sun${bl.i}`, L.sun[0] * (1 - bl.t), L.sun[1] * (1 - bl.t), L.sun[2] * (1 - bl.t), true); if (bl.t > 0) add(`sun${bl.j}`, L.sun[0] * bl.t, L.sun[1] * bl.t, L.sun[2] * bl.t, true); }
-      first = use.length; if (L.lamps > 0) add('lamps', L.lamps, L.lamps, L.lamps); if (L.shops) add('shops', L.shops, L.shops, L.shops);
+      first = use.length; if (L.lamps > 0) add('lamps', L.lamps, L.lamps, L.lamps); if (L.shops) { add('shops', L.shops, L.shops, L.shops); const d = L.shops * (L.shopsDirect ?? 1); if (d > 0) add('shopsDirect', d, d, d); }
       const skyB = li('skyB'), pk = use.map((u) => h.layers[u[0]].peak / 65025), skyPk = skyB >= 0 && layers[skyB] ? h.layers[skyB].peak / 65025 : 0;
       const rank = ranks(mask, gx * gy), power = L.dark?.length ? Float32Array.from({ length: gx * gz }, (_, q) => powerOf(L.dark, g.origin[0] + (q % gx) * g.cell[0], g.origin[2] + Math.floor(q / gx) * g.cell[2])) : null;
       for (let k = k0; k < k1; k++) for (let j = 0; j < Math.min(gy, ny); j++) {

@@ -42,8 +42,9 @@ const BLEND: [number, number] = [6.6, 7.9];
 class GiLightSource extends THREE.Light { constructor(readonly gi: BakedLight) { super(0xffffff, 1); this.name = 'baked-light'; } }
 
 /**
- * People, vehicles and the lamp posts get lamp light from the few real spots round the camera alone (render/lampSpots.ts); two blocks on they stood dark in a lit pool. They read
- * the same field the street does: a lamp that holds a spot is faded out of it by as much as the spot is in, so nothing counts twice. Nine reads, at night only.
+ * People, vehicles and the lamp posts get lamp light from the few real spots round the camera alone (render/lampSpots.ts); two blocks on they stood dark in a lit pool.
+ * (three shares one compiled shader between materials it can't tell apart, so what decides here must show in the material's cache key: main.ts gives the posts' one.)
+ * They read the same field the street does: a lamp that holds a spot is faded out of it by as much as the spot is in, so nothing counts twice. Nine reads, at night only.
  */
 const underLamps = (o: THREE.Object3D | null | undefined): boolean => { for (let q = o; q; q = q.parent) if ((q as THREE.SkinnedMesh).isSkinnedMesh || q.name === 'crowd' || q.name === 'vehicle-traffic' || q.name === 'vehicle-parked' || q.userData.underLamps) return true; return false; };
 
@@ -122,6 +123,8 @@ export class BakedLight {
 
   /** radiance of a lit shop window at night (scene units): about 1.2 on the pavement a metre out, half a lamp's pool */
   shopGain = 2;
+  /** 0 takes the windows' and signs' direct light out of the volume and leaves what they bounce (blocks baked from 2026-12-30 on): for a renderer that lights with them itself */
+  shopsDirect = 1;
 
   private constructor(private atmosphere: Atmosphere, private base: string, readonly blocks: BlockInfo[]) {
     this.light = new GiLightSource(this);
@@ -183,8 +186,8 @@ export class BakedLight {
     const rgb: N = e(n).toVar(), back: N = r ? dot(e(r), vec3(...LUM)) : float(0);
     return vec4(rgb, back);
   }
-  /** ?peoplelamps=1, off until it has been seen in the game: off, people have the spots alone */
-  readonly lampPeople = new URLSearchParams(globalThis.location?.search ?? '').get('peoplelamps') === '1';
+  /** ?peoplelamps=0: people have the spots alone, as before 2026-12-25 */
+  readonly lampPeople = new URLSearchParams(globalThis.location?.search ?? '').get('peoplelamps') !== '0';
   /** the lamp field on someone out of doors; the field knows no walls, so whoever stands inside a building near the player gets none of it */
   lampsOnPeople(): N {
     return Fn(() => {
@@ -238,17 +241,19 @@ export class BakedLight {
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
-    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-2 - A.state.sunElevation) / 9), shops: this.shopGain * A.state.lightsOn, dark: this.powerCuts?.() };
+    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-2 - A.state.sunElevation) / 9), shops: this.shopGain * A.state.lightsOn, shopsDirect: this.shopsDirect, dark: this.powerCuts?.() };
   }
   /**
    * Which parts of town are without power now (engine's PowerGrid; main.ts sets it): rectangles with the level they end at, not the flicker's.
    * What changes goes up in one piece as soon as the worker has it, not over a second of slices.
    */
   powerCuts: (() => readonly { readonly rect: readonly [number, number, number, number]; readonly level: number }[]) | null = null;
+  /** how far the eye is already open for a street without power, 0..1 (PowerGrid.adapted, which opens it by 1.5 stops itself): the night's own opening gives way to it */
+  eyeOpen: (() => number) | null = null;
   private dark = ''; private snap = false;
   private moved(a: GiLight, b: GiLight) {
     const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
-    return Math.max(d(a.sky, b.sky, 1), d(a.sun, b.sun, 0.15), Math.abs(a.lamps - b.lamps) * 0.1, Math.abs((a.skyFade ?? 0) - (b.skyFade ?? 0)) * b.sky[1]) / lv > this.threshold || (b.sun[1] > 1e-3 && Math.abs(a.minutes - b.minutes) > 3);
+    return Math.max(d(a.sky, b.sky, 1), d(a.sun, b.sun, 0.15), Math.abs(a.lamps - b.lamps) * 0.1, a.shopsDirect !== b.shopsDirect ? 1e3 : 0, Math.abs((a.skyFade ?? 0) - (b.skyFade ?? 0)) * b.sky[1]) / lv > this.threshold || (b.sun[1] > 1e-3 && Math.abs(a.minutes - b.minutes) > 3);
   }
   /** mix again now, whatever has changed (after a gain or a new bake: tools/gi) */
   refresh() { this.last = null; }
@@ -327,7 +332,7 @@ export class BakedLight {
         + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
-    return 2 ** this.ev;
+    return 2 ** (this.ev * (1 - (this.eyeOpen?.() ?? 0) * this.atmosphere.state.lightsOn));
   }
   private evWant = 0;
   /** a slab of the pending volume straight into the texture (three only uploads a 3D texture whole: 14 MB in one frame) */

@@ -72,7 +72,8 @@ export function lampIrradiance(normal: N = normalWorld, at: N = positionWorld): 
     const P: N = at;
     const c: N = clamp(floor(P.xz.sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1));
     const E: N = vec3(0).toVar();
-    If(lampUniforms.enabled.greaterThan(0.5), () => {
+    // by day every lamp's own switch is exactly 0 (jitter >= 0): nine reads and four lamps' sums for nothing, in nearly every material
+    If(lampUniforms.enabled.greaterThan(0.5).and(lampUniforms.on.greaterThan(0)), () => {
     const ids: N = textureLoad(cells, ivec2(c));
     const comps = ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS);
     for (const k of comps) {
