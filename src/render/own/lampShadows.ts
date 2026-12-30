@@ -27,7 +27,8 @@ const oneMap = wgslFn(`
 fn lampOneMap(t: texture_depth_2d_array, s: sampler_comparison, layer: i32, at0: vec3f, n: vec3f, size: f32) -> f32 {
   let r0 = max(max(abs(at0.x), abs(at0.z)) / ${(SPREAD * 0.985).toFixed(4)}, max(-at0.y, ${(NEAR * 1.02).toFixed(4)}));
   let texel = ${(2 * SPREAD).toFixed(1)} * r0 / size;
-  let at = at0 + n * (2.0 * texel) - normalize(at0) * texel;
+  let up = sqrt(max(1.0 - n.y * n.y, 0.0)); // the map looks straight down: level ground has one depth all over and needs no offset (a crate at the curb floated), a wall the most
+  let at = at0 + n * (texel * (0.25 + 1.75 * up)) - normalize(at0) * (texel * (0.1 + 0.9 * up));
   let d = max(max(abs(at.x), abs(at.z)) / ${(SPREAD * 0.985).toFixed(4)}, max(-at.y, ${(NEAR * 1.02).toFixed(4)}));
   let uv = vec2f(0.5) + at.xz / (d * ${(2 * SPREAD).toFixed(1)});
   let z = ${(FAR / (FAR - NEAR)).toFixed(7)} - ${((FAR * NEAR) / (FAR - NEAR)).toFixed(7)} / d;
@@ -57,6 +58,9 @@ fn lampSeen(t: texture_depth_2d_array, s: sampler_comparison, code: f32, at0: ve
   if (much > 0.0) { lit += much * lampOneMap(t, s, i32(maps) + i32(live) - 1, at0, n, size); }
   return mix(1.0, lit, min(1.0, fract(code) / 0.98));
 }`, [oneMap as unknown as Parameters<typeof wgslFn>[1] extends (infer U)[] | undefined ? U : never]);
+
+/** things that throw none in the sun for its cost there, but lie right under a lamp */
+const ALSO = new Set(['furniture.bag']);
 
 let live: LampShadows | null = null;
 /** the shader's side: how much of lamp (`code` from the lamp table) reaches a point; 1 where there are no maps */
@@ -139,7 +143,7 @@ export class LampShadows {
       // Both sides of every wall. For shadows three draws a one-sided wall's back; the sun reaches that, a lamp with 24 m does not: the far wall of a
       // tower lies beyond its map, and the light went straight in (found by tools/engine/leaks.js at -869, -1143)
       r.setRenderObjectFunction(((o: THREE.Object3D, s: unknown, c: unknown, g: unknown, m: THREE.Material, ...a: unknown[]) => {
-        if (!o.castShadow) return; const side = m.shadowSide; m.shadowSide = THREE.DoubleSide; try { (r as N).renderObject(o, s, c, g, m, ...a); } finally { m.shadowSide = side; }
+        if (!o.castShadow && !ALSO.has(o.name)) return; const side = m.shadowSide; m.shadowSide = THREE.DoubleSide; try { (r as N).renderObject(o, s, c, g, m, ...a); } finally { m.shadowSide = side; }
       }) as N);
       r.setRenderTarget(this.target); r.render(scene, cam);
     } finally {

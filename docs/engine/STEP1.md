@@ -26,6 +26,12 @@
 
 **The pairs to judge now:** `shots/engine/step1/pairs/{side,high,lead}_{A,B}.png`, 1920x1080, build 6e3f6b37c, softer shadow ends, with the baked light in at last. `side`: on the sidewalk, toward people under a lamp; `high`: the critic's corner from 3 m up; `lead`: the critic's camera. The order was drawn by lot for each view. Pixels changed by more than 4 of 255: side 1.20%, high 1.03%, lead 0.69%.
 
-**Next:** the critic's word on these three, TIMING's figures.
+**Look critic, blind (December 30), all three pairs:** the version with shadows is better every time: `side` and `high` at a glance, `lead` on second look; the softness toward the end is right now. (With shadows: side A, high B, lead B.) Still wrong:
+| | |
+|---|---|
+| The taxi's shadow is nearly black with a sharp corner | the middle of the road has hardly any light but the lamp's until step 2 brings the windows; look again then |
+| Shadows on the sidewalk are brown against greenish concrete | right in kind: what is left there is shop light. The shader multiplies the lamp's share only |
+| The crate floats a finger's width | level ground was offset by 10 to 15 cm; now by one or two |
+| No shadow: carton, garbage bags, far parked cars, steel hoop | open |
 
-Bench: `tools/engine/bench.ts` (stays open, short commands), `leaks.js`, `pairs.js`, `freeze.js`, `fastcard/`.
+**Next:** TIMING's figures, the bags. Asked for later: lamp shadows on a wet street at 22:30.

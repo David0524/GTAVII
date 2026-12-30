@@ -326,7 +326,7 @@ async function main() {
   let cityVersion = 0; world.onChunkReady.add(() => { cityVersion += 1e4; }); world.onChunkUnload.add(() => { cityVersion += 1e4; });
   // step 2 (docs/engine/STEP2.md): shop windows and signs as real lights, in the baked light's own node, which then leaves their direct part out. Not on by itself yet: ?shoplights=1
   const shopLight = backend === 'webgpu' && gi && quality.name !== 'low' && params.get('shoplights') === '1' ? new ShopLight(`${import.meta.env.BASE_URL}data/`) : null;
-  const lampMaps = LAMP_MAPS[quality.name as keyof typeof LAMP_MAPS], lampShadows = backend === 'webgpu' && lampMaps && params.get('lamps') !== 'old' ? new LampShadows(renderer, scene, outdoorLamps, { setCode: setLampCode, linking: () => links.pending(), version: () => cityVersion + (world.heroes ? (world.heroes as unknown as { rev: number }).rev : 0) }, lampMaps) : null;
+  const lampMaps = LAMP_MAPS[quality.name as keyof typeof LAMP_MAPS], lampShadows = backend === 'webgpu' && lampMaps && params.get('lamps') !== 'old' ? new LampShadows(renderer, scene, outdoorLamps, { setCode: setLampCode, linking: () => links.pending(), version: () => cityVersion + (world.heroes ? (world.heroes as unknown as { rev: number }).rev : 0) + /* parked cars came, went or were taken */ (driving?.takenParked.size ?? 0) * 0.001 + parkedAt.q * 1e-6 + (parkedAt.x + parkedAt.z) * 1e-9 }, lampMaps) : null;
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
   const windblown = new Windblown(streets as unknown as { p: number[]; w: number }[], quality.name === 'low' ? 8 : quality.name === 'medium' ? 16 : 26, () => storefronts.list); if (params.get('wind') !== '0') scene.add(windblown.object);
@@ -2311,7 +2311,7 @@ async function main() {
     storefronts.update(dt, camera.position, lightsOnLevel);
     setStreetLightsOn(light.lightsOn);
     if (shopLight) guard.run('shop lights', () => { shopLight.update(camera.position.x, camera.position.z, light.lightsOn, exactMinutes()); if (gi) gi.shopsDirect = shopLight.ready ? 0 : 1; });
-    if (lampShadows) guard.run('lamp shadows', () => { lampShadows.still = [world.root, streetLights, parks.root, furniture.root, storefronts.root, ...(signals ? [signals.root] : [])]; lampShadows.update(dt, camera.position, light.lightsOn); });
+    if (lampShadows) guard.run('lamp shadows', () => { lampShadows.still = [world.root, streetLights, parks.root, furniture.root, storefronts.root, ...(signals ? [signals.root] : []), ...(parked ? [parked.object] : [])]; lampShadows.update(dt, camera.position, light.lightsOn); });
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
     updateStreetLightShadows(streetLights, camera.position, dt);
     // in a street without power the eyes open slowly, by a stop and a half at the most (PowerGrid.adapted)
