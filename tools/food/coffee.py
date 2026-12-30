@@ -72,5 +72,7 @@ for name, z in (('cup_held', .058), ('cup_held_half', .041), ('cup_held_end', .0
     for k in range(3): o = scene(k)[:4]; right(o[0]); right(o[1], True); t = bvh(o); [set_co(q, co(q) @ np.array([[cc, ss, 0], [-ss, cc, 0], [0, 0, 1]]) - ORG) for q in o]; t = bvh(o); res.append(join([arrays(q, (.75, .25, .25), t, w, s) for q, (w, s) in zip(o, PR)]))
     write_dish(f'{out}/{name}.bin', name, res, '*', dict(feet=[]))
 res = []
-for k in range(3): o = scene(k)[4:]; t = bvh(o); res.append(join([arrays(q, (.75, .25, .25), t, w, s) for q, (w, s) in zip(o, PR[4:])]))
+for k in range(3):
+    o = scene(k)[4:]; t = bvh(o); l = o[1].data.uv_layers[0]; q = (uvs(o[1]) - [.75, .8]) / .185; g_ = np.clip(np.hypot(q[:, 0], q[:, 1]), .76, 1); l.data.foreach_set('uv', np.c_[.75 - .185 * g_, np.full(len(g_), .8)].ravel())          # the picture has the standing cup's shadow in it: read only its clean left side, all the way round
+    res.append(join([arrays(q, (.75, .25, .25), t, w, s) for q, (w, s) in zip(o, PR[4:])]))
 write_dish(f'{out}/saucer.bin', 'saucer', res, '*', {})
