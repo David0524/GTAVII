@@ -9,6 +9,7 @@ import type { FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { paint, rnd } from '../herald/mercys';
 import { strokes, strokeWidth } from '../herald/strokes';
+import { NAMED } from './named';
 
 export type P2 = [number, number]; export type V3 = [number, number, number]; export type Lod = 0 | 1 | 2;
 
@@ -30,6 +31,8 @@ export interface Word { text: string; how: 'tube' | 'painted' | 'hung' | 'bulbs'
 let words: Word[] | null = null;
 export function collectWords(fn: () => void): Word[] { const o: Word[] = []; words = o; try { fn(); } finally { words = null; } return o; }
 export function word(k: Kit, text: string, how: Word['how'], face: string, s: number, y: number, d: number, h: number, w: number, rgb?: V3) { if (!words || !text.trim()) return; const p = k.w(s, y + h / 2, d); words.push({ text, how, face, x: p[0], y: p[1], z: p[2], n: k.wd(0, 0, 1), h, w, rgb: rgb ?? (k.col as V3 | null) ?? [1, 1, 1] }); }
+/** the house whose front is being built (index.ts sets it): its shops may have names of their own */
+let house = 0; export const setHouse = (id: number) => { house = id; };
 let plans: HousePlan[] | null = null;
 export function collectPlans(fn: () => void): HousePlan[] { const o: HousePlan[] = []; plans = o; try { fn(); } finally { plans = null; } return o; }
 const flat = (k: Kit, s: number, d: number): P2 => { const p = k.w(s, 0, d); return [p[0], p[2]]; };
@@ -243,7 +246,8 @@ function booth(k: Kit, c: number, d: number, E: Entrance, lod: Lod, t: FacadeToo
 }
 
 /** a lit box sign over a shop bay: enamel with tubes, or opal glass with painted letters */
-export function shopSign(k: Kit, a: number, b: number, top: number, text: readonly [string, string], look: 'neon' | 'opal', col: V3, field: V3, lod: Lod) {
+export function shopSign(k: Kit, a: number, b: number, top: number, trade: readonly [string, string], look: 'neon' | 'opal', col: V3, field: V3, lod: Lod) {
+  const text = NAMED[house]?.[trade[0]] ?? trade;
   const y0 = top - 0.98, y1 = top - 0.06, c = (a + b) / 2, w = b - a - 0.3, d = 0.4; paint(field, 0.9); k.box('paint', a, b, y0, y1, 0.1, d, ['back', 'bottom'], 1, 0.7); k.poly('roofkit', [[a, y0, 0.1], [b, y0, 0.1], [b, y0, d], [a, y0, d]], [0, -1, 0], 0.5);
   if (look === 'opal') { paint([OPAL[0] * 0.9, OPAL[1] * 0.9, OPAL[2] * 0.95], 1); k.wall('globe', a + 0.06, b - 0.06, y0 + 0.06, y1 - 0.06, d + 0.01); }
   glow(k, [c, (y0 + y1) / 2, d + 0.03], [(b - a) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], look === 'opal' ? OPAL : col, look === 'opal' ? 0.6 : 0.35);
@@ -255,7 +259,10 @@ export function shopSign(k: Kit, a: number, b: number, top: number, text: readon
 /** a two-sided box on irons at right angles to the wall, over the sidewalk: the color photographs of 1971 near Eighth Avenue show three to five of them in
  *  40 m. `field` lights the whole face behind dark letters; `neon` instead is tubes on a dark field. `dark`: its lamps are out */
 export interface Hung { s: number; y: number; h: number; w: number; l: string[]; ink: V3; field: V3; neon?: boolean; dark?: boolean; out?: number }
-export function hung(k: Kit, H: Hung, lod: Lod) {
+/** the box of a shop with a name of its own: the name in lines of up to nine letters, the trade under it */
+const named = (H: Hung): Hung => { const q = NAMED[house]?.[H.l[0]]; if (!q || H.l.length > 2) return H; const l: string[] = []; for (const w of q[0].split(' ')) if (l.length && l[l.length - 1].length + w.length < 9) l[l.length - 1] += ' ' + w; else l.push(w); return { ...H, l: [...l, H.l[0]], h: Math.max(H.h, (l.length + 1) * 0.55) }; };
+export function hung(k: Kit, box: Hung, lod: Lod) {
+  const H = named(box);
   const f = k.f, d0 = H.out ?? 0.55, y1 = H.y + H.h, m: MatKey = H.neon ? 'globe' : 'roofkit', lit: V3 = H.dark ? [H.field[0] * 0.4, H.field[1] * 0.4, H.field[2] * 0.4] : H.field, row = (H.h - 0.24) / H.l.length;
   for (const sd of [1, -1]) {
     const s = H.s + sd * 0.17, o = sd > 0 ? d0 + H.w : d0; k.f = { ...f, ox: f.ox + f.tx * s + f.nx * o, oz: f.oz + f.tz * s + f.nz * o, tx: -sd * f.nx, tz: -sd * f.nz, nx: sd * f.tx, nz: sd * f.tz };

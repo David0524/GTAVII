@@ -30,7 +30,8 @@ import { TOWERS, TOWER_GROUPS } from './towers';
 import { VANDERBILT_BLOCK, VANDERBILT_GROUPS } from './vanderbilt';
 import { rowSigns } from './rowSigns';
 import { standIn } from './shadows';
-import { collectLights, type SignLight } from './theater';
+import { collectLights, setHouse, type SignLight } from './theater';
+import { NAMED } from './named';
 
 // (794, 813, 1971, 3962 and 3963 are houses of deuce.ts; 3239 keeps its W 41st St back beside the New Rotterdam's front)
 /** side walls that run on in one line over the same roof, as one wall (the footprint has a point wherever a neighbour's corner touches it) */
@@ -46,6 +47,7 @@ const HOUSES: Record<string, BuildingSpec> = { ...DEUCE, ...TOWERS, [WHITE_SIGNS
 const SQUARE = squareSigns((g) => HOUSES[g === 'chemical' ? 'chemical_north' : g]);
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...HOUSES, ...SQUARE, ticket_booth: booth };
 for (const s of [...Object.values(DEUCE), ...Object.values(TOWERS), ...Object.values(PARK), ...Object.values(FIFTH)]) if (s.build && !s.proxy && s.faces.length) { s.proxy = standIn(s); if (s.id === 'pan_amity') s.keepFar = true; } // (signs alone cast next to nothing)
+for (const s of Object.values(AREA_BUILDINGS)) if (s.build && NAMED[s.gameId!]) { const own = s.build; s.build = (k, oy, lod, t) => { setHouse(s.gameId!); try { own(k, oy, lod, t); } finally { setHouse(0); } }; }
 export const AREA_GROUPS: Record<string, string[]> = { ...DEUCE_GROUPS, ...TOWER_GROUPS, ...TERMINAL_GROUPS, ...LIBRARY_GROUPS, ...PARK_GROUPS, ...FIFTH_GROUPS, ...BRYANT_GROUPS, ...EAST_GROUPS, ...LOFT_GROUPS, ...MODERN_GROUPS, ...CORNER_GROUPS, ...VANDERBILT_GROUPS, ...BILTMORE_GROUPS, ...EIGHTH_GROUPS, ...SEVENTH_GROUPS, ...PLAYHOUSE_GROUPS, ...EIGHTH_EAST_GROUPS, ...EIGHTH_TERMINAL_GROUPS, ...FILLED_GROUPS, row1440: ['row1440'], ticket_booth: ['ticket_booth'], ...Object.fromEntries(ROWS.map((s) => [s.id, [s.id, ...(SIGNS.has(s.id) ? [SIGNS.get(s.id)!.id] : [])]])) };
 AREA_GROUPS.white_base = [...AREA_GROUPS.white_base, WHITE_SIGNS.id];
 for (const [g, id] of SQUARE_IDS) if (SQUARE[id]) AREA_GROUPS[g] = [...AREA_GROUPS[g], id];

@@ -9,6 +9,7 @@ import { NORTH_ROWS_2 } from './rows2';
 import { NORTH_ROWS_3 } from './rows3';
 import { LOFTS as ALL } from './towerParts';
 import type { V3 } from './theater';
+import { banded } from './banded';
 
 /** drawn by the neighbors' areas: the Garment District (Sixth to Ninth, 35th to 40th) and Fifth Avenue's first block */
 export const THEIRS = new Set([992, 3800, 586, 1568]);
@@ -30,4 +31,5 @@ const built = LOFTS.map((part) => {
 });
 export const LOFT_IDS = new Set(LOFTS.map((p) => p[0]));
 export const LOFT: Record<string, BuildingSpec> = Object.fromEntries(built.flat().map((s) => [s.id, s]));
+LOFT.loft72 = banded(LOFT.loft72, LOFTS.find((p) => p[0] === 72)![2] as [number, number][], 56.7, LOFT.loft72_street.roofH);
 export const LOFT_GROUPS: Record<string, string[]> = Object.fromEntries(built.map((p) => [p[0].id, p.map((s) => s.id)]));
