@@ -5,7 +5,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { texture, vec3, wgslFn } from 'three/tsl';
+import { float, positionWorld, step, texture, vec3, wgslFn } from 'three/tsl';
 import { heightAt } from '../../shared/terrain';
 import { frameUniform } from '../frameUniform';
 import { SHOP_H, SHOP_W, ShopFiller, levelsAt, readShops, type ShopFile } from './shopFile';
@@ -21,6 +21,11 @@ const W = SHOP_W, H = SHOP_H;
 const AREAS: Record<string, [number, number, number, number]> = { fifth_w23: [-300, 60, -130, 40], w42nd: [-1004, -560, -1600, -1480], times_square: [-720, -520, -2052, -1600] };
 
 const lit = wgslFn(SHOP_LIT, SHOP_PARTS.map((s) => wgslFn(s)) as any);
+
+/** x0, z0, x1, z1 of the streets whose windows and signs are real lights now; empty without */
+const cover: N = frameUniform(new THREE.Vector4(1, 1, 0, 0));
+/** 0 where the real lights are, 1 elsewhere: for the pools painted on the sidewalk in their place */
+export const unlessShopLit = (P: N = positionWorld): N => float(1).sub(step(cover.x, P.x).mul(step(cover.y, P.z)).mul(step(P.x, cover.z)).mul(step(P.z, cover.w)));
 
 let live: ShopLight | null = null;
 export const hasShopLight = () => live !== null;
@@ -50,7 +55,7 @@ export class ShopLight {
     }
     if (this.fill) {
       const F = this.fill, t0 = performance.now(), ms = this.budget * (this.shown ? 1 : 8), done = F.step(() => performance.now() - t0 >= ms); this.stats.frames++; this.stats.fillMs += performance.now() - t0;
-      if (done) { [this.data, this.next] = [this.next, this.data]; (this.t.image as { data: Uint32Array }).data = this.data; this.t.needsUpdate = true; const L = F.f.lists; this.grid.value.set(L.ox, L.oz, L.nx, L.nz); this.more.value.y = F.cells; this.more.value.z = F.rest; this.shown = { file: F.f, level: F.level }; this.fill = null; this.stats.fills++; this.stats.lights = F.level.length; this.stats.burning = F.level.filter((v) => v === 1).length; }
+      if (done) { [this.data, this.next] = [this.next, this.data]; (this.t.image as { data: Uint32Array }).data = this.data; this.t.needsUpdate = true; const L = F.f.lists; this.grid.value.set(L.ox, L.oz, L.nx, L.nz); this.more.value.y = F.cells; this.more.value.z = F.rest; { const [x0, x1, z0, z1] = AREAS[this.stats.area]; cover.value.set(x0, z0, x1, z1); } this.shown = { file: F.f, level: F.level }; this.fill = null; this.stats.fills++; this.stats.lights = F.level.length; this.stats.burning = F.level.filter((v) => v === 1).length; }
     }
     this.more.value.x = this.shown ? (on * this.gain) / LUX : 0;
   }

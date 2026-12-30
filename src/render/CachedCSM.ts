@@ -31,6 +31,16 @@ export class CachedCSM extends CSMShadowNode {
   readonly stats = { refreshes: 0, frames: 0 };
   private cascadeCache: { x: number; z: number; dir: THREE.Vector3; pos: THREE.Vector3; tgt: THREE.Vector3; valid: boolean; age: number }[] = [];
 
+  /** a filter for each cascade in place of three's five taps (own/sunSoft.ts); set before the first lit material is compiled */
+  filter: (() => unknown) | null = null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  _init(builder: any) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (CSMShadowNode.prototype as any)._init.call(this, builder);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (this.filter) for (const l of (this as any).lights as THREE.DirectionalLight[]) (l.shadow as unknown as { filterNode: unknown }).filterNode = this.filter();
+  }
+
   /** Force the far cascades to re-render next frame (time skip, teleport, interior exit). */
   invalidate() { for (const c of this.cascadeCache) if (c) c.valid = false; } // sparse: cascade 0 is never cached
 

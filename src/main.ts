@@ -141,6 +141,7 @@ import { mirrorSky } from './render/WetReflections';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
 import { LampShadows, LAMP_MAPS } from './render/own/lampShadows';
 import { ShopLight } from './render/own/shopLight';
+import { sunSoftFilter } from './render/own/sunSoft';
 import { Locator } from './world/Districts';
 import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
@@ -271,6 +272,8 @@ async function main() {
     const ulSmall = ultraLadder && params.get('autoq') !== '0' && rememberedLevel(autoqKey()) >= mapsRung;
     const ul = quality.name === 'ultra' && !ulSmall, hi = quality.name === 'high' || quality.name === 'ultra', csm = params.get('csm') !== '0';
     atmosphere.enableShadows(renderer, ul ? 4096 : hi ? 2048 : 1024, csm ? (ul ? 4 : hi ? 3 : 2) : 1, ul ? 800 : hi ? 600 : 320);
+    // our own renderer: the shadow's edge as wide as the sun makes it (own/sunSoft.ts). High and Ultra on WebGPU. ?sunsoft=0: without
+    if (atmosphere.csm && hi && (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend && params.get('sunsoft') !== '0') atmosphere.csm.filter = () => sunSoftFilter(atmosphere.lightDir);
     if (atmosphere.csm && params.get('csmcache') === '0') atmosphere.csm.cachedFrom = 99; // stock CSM (every cascade every frame), for comparison
   }
 
