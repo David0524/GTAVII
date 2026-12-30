@@ -5,7 +5,7 @@
 import fs from 'node:fs'; import { readChunk } from '../../src/shared/chunkFormat'; import { heightAt, setTerrainData } from '../../src/shared/terrain'; import { project } from '../../src/shared/geo'; void project;
 setTerrainData(fs.readFileSync('public/data/terrain.bin').buffer as ArrayBuffer);
 type V3 = [number, number, number]; interface Lit { x: number; y: number; z: number; u: V3; v: V3; n: V3; rgb: V3; flood?: boolean }
-const C = 2.5, X0 = -672.5, X1 = -540, REACH = 60, GAIN = +(process.argv[2] ?? 8), ROAD = 0.045, WALK = 0.085, FULL = 0.12;
+const C = 2.5, X0 = -672.5, X1 = -540, REACH = 60, GAIN = +(process.argv[2] ?? 5.5), ROAD = 0.045, WALK = 0.085, FULL = 0.12;
 const lit = ['timessq', 'midtown42'].flatMap((f) => JSON.parse(fs.readFileSync(`tools/gi/glows/${f}.json`, 'utf8')) as Lit[]).filter((q) => q.n[1] > -0.5 /* (the undersides of marquees and lintels have their own pools) */ && q.x > X0 - REACH && q.x < X1 + REACH && q.z > -2090 && q.z < -1480);
 // what stands in the way: the map's houses, and ours past its end
 interface House { r: number[]; h: number; b: [number, number, number, number] } const houses: House[] = []; const add = (r: number[], h: number) => { const xs = r.filter((_, i) => !(i % 2)), zs = r.filter((_, i) => i % 2); houses.push({ r, h, b: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }); };
