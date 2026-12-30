@@ -4,10 +4,12 @@
  *  Sixth Avenue, flickr.com/photos/asterisktom/5251997513, described by building research 2; the awnings, the lanterns and the hours under the sign are from it too); a dark metal cornice; a low storey; six rows of wide windows; a top floor with cartouches, a cresting on the cornice. Bronze canopies: ours */
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
+import { GLYPHS } from '../glyphs';
 import { GLYPHS_SLAB } from '../glyphsSlab';
 import { letters } from '../props';
 import { begin, canopy, paint, storey, type Group } from './mercys';
 import { upright } from './ninth34';
+import { flag } from './portico';
 import { split, streaks, type Real } from './real34';
 
 type P2 = [number, number]; type V3 = [number, number, number];
@@ -39,6 +41,13 @@ const upper = (i: number): Real => ({ out: 1.4, far: () => ({ c: [0.45, 0.42, 0.
   streaks(c, 37.5, 7, 0.13); streaks(c, 10.9, 3, 0.012); if (i < 2) { const s = i ? 8.5 : L - 14; upright(c, s, 7.5, 24, 'FUMBELS', [0.02, 0.035, 0.12], [0.025, 0.045, 0.16], [0.85, 0.24, 0.03], 1.5);
     // a field of its own under the name: the hours
     paint([0.02, 0.035, 0.12], 1); k.box('roofkit', s - 0.16, s + 0.16, 6.1, 7.4, 0.3, 1.9, [], 1, 0.75); for (const sd of [1, -1]) { const p = k.w(s + sd * 0.165, 0, sd > 0 ? 1.9 : 0.3), keep = k.f; k.f = { ox: p[0], oy: keep.oy, oz: p[2], tx: -sd * keep.nx, tz: -sd * keep.nz, nx: sd * keep.tx, nz: sd * keep.tz }; paint([0.75, 0.73, 0.66], 1); k.wall('roofkit', 0.1, 1.5, 6.18, 7.32, 0.006); paint([0.02, 0.035, 0.12], 1); letters(k, 'roofkit', 'OPEN', 0.8, 6.86, 0.012, 0.36, 0.02, 2); letters(k, 'roofkit', 'TILL SIX', 0.8, 6.4, 0.012, 0.225, 0.02, 2); k.f = keep; } }
+  if (i === 1 && lod < 2) { for (const q of [2, 4, 5, 7]) flag(k, 1.6 + q * b, 11.7, 0.4, lod); k.resetState(); } // flags on slanted poles over the ledge (the same aerial; how many is a GUESS)
+  if (i === 1) { // the name on the wall toward the square, a letter to a bay in the seven middle ones of nine, on the third row of windows: open tubes, orange-red after dark, thin dull red
+    // outlines by day (a color aerial, a postcard of about 1969, lit in a photograph of Christmas 1974: building research 2, HERALD_SIGNS.md)
+    const y = 11.5 + 2 * h + 0.2, H1 = 3.95, u = H1 / 1000; k.resetState(); [...'FUMBELS'].forEach((ch, q) => { const [adv, p, , loops] = GLYPHS[ch], s = cs[q + 1] - (adv * u) / 2; let o = 0;
+      for (const m of loops) { const st = lod && m > 12 ? 2 : 1, P: V3[] = []; for (let e = 0; e < m; e += st) P.push([s + p[(o + e) * 2] * u, y + p[(o + e) * 2 + 1] * u, 0.42]); o += m;
+        P.forEach((A, e) => { const B = P[(e + 1) % P.length]; k.col = [0.24, 0.045, 0.03]; k.bar('roofkit', A, B, 0.1); if (lod < 2) { k.col = [1.7, 0.36, 0.1]; k.uvMap = () => [0, 2500]; k.bar('globe', [A[0], A[1], 0.49], [B[0], B[1], 0.49], 0.075); k.uvMap = null; } }); }
+      if (lod < 2) { k.col = [0.06, 0.05, 0.045]; for (const e of [0.7, H1 - 0.7]) k.bar('iron', [s - 0.1, y + e, 0.36], [s + adv * u + 0.1, y + e, 0.36], 0.05); for (const e of [s - 0.1, s + adv * u + 0.1]) for (const v of [0.7, H1 - 0.7]) k.bar('iron', [e, y + v, 0], [e, y + v, 0.36], 0.05); } }); k.resetState(); }
   if (i === 1) upright(c, 1.3, 0.2, 5.6, 'LIQUOR', [0.03, 0.035, 0.035], [0.035, 0.04, 0.04], [0.3, 0.62, 0.55], 0.55); // the tall sign: 1968 and about 1980
 } });
 const front = (i: number): BuildingSpec[] => {
