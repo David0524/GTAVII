@@ -1838,17 +1838,6 @@
    "clear": 4
   },
   {
-   "id": "bay_3925_1",
-   "gameId": 3925,
-   "x": -989.26,
-   "z": -1219.03,
-   "yaw": 0.002,
-   "width": 3.14,
-   "floor": 0,
-   "building": "",
-   "clear": 4
-  },
-  {
    "id": "bay_512_1",
    "gameId": 512,
    "x": -1059.67,
@@ -2489,17 +2478,6 @@
    "clear": 4
   },
   {
-   "id": "bay_1664_1",
-   "gameId": 1664,
-   "x": -103.72,
-   "z": -1002.48,
-   "yaw": -3.1363,
-   "width": 3.33,
-   "floor": 0,
-   "building": "9 WEST 35 STREET",
-   "clear": 4
-  },
-  {
    "id": "bay_1333_1",
    "gameId": 1333,
    "x": -76.45,
@@ -2711,17 +2689,6 @@
    "width": 3.05,
    "floor": 0,
    "building": "1 WEST 37 STREET",
-   "clear": 4
-  },
-  {
-   "id": "bay_248_1",
-   "gameId": 248,
-   "x": -276.8,
-   "z": -1219.46,
-   "yaw": 0.0012,
-   "width": 3.04,
-   "floor": 0,
-   "building": "",
    "clear": 4
   },
   {

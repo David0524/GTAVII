@@ -37,7 +37,7 @@ const T: Record<number, E> = {
   1107: { up: 5, side: 1, all: three, rows: [three, three, three, three, arches], wall: 'stone' }, 2011: { up: 11, side: 4, all: pair, rows: [show, show, arches], wall: 'buff', base: 2 },
   1391: { up: 15, side: 4, all: pair, piers: true, wall: 'tan', base: 1 }, 2304: { up: 7, side: 3, rows: [arch], wall: 'stone', crown: 'bracket' }, 15: { up: 5, side: 3, wall: 'stone', crown: 'corbel' },
   69: { up: 15, side: 4, all: three, piers: true, wall: 'brown', base: 2 },
-  156: { min: 12, up: 4, side: 6, wall: 'tan', crown: 'bracket', fe: [['side', 'e', 2]] }, // 3 and 5: two houses of five and six floors; the map has a low shed
+  156: { up: 5, side: 3, wall: 'brown', heads: 'lintel', crown: 'corbel' }, 900073: { up: 4, side: 3, rows: ['show', 'one', 'one', 'arch'], wall: 'tan', crown: 'bracket', fe: [['side', 'm', 2]] }, // 3 and 5
   // W 37th, south side
   3390: { up: 4, side: 3, rows: [show], wall: 'darkred', heads: 'brick', crown: 'bracket', trim: BLACK, fe: [['side', 'm', 1]] },
   965: { up: 17, side: 7, all: pair, wall: 'tan', base: 1 },
@@ -55,7 +55,7 @@ const T: Record<number, E> = {
   3006: { up: 15, side: 7, all: pair, piers: true, wall: 'red', base: 2 }, 370: { up: 4, side: 1, all: three, wall: 'dark', base: 1 },
   1436: { up: 11, side: 5, all: pair, wall: 'stone', base: 2, crown: 'corbel' }, 2437: { up: 10, side: 4, all: pair, wall: 'stone', base: 1, crown: 'bracket', tall: 1.7 },
   // W 38th, south side
-  248: { max: 20, up: 4, side: 5, all: three, wall: 'darkred' }, // 66 to 70: a loft of four floors and one of five; the map has 32.7 m
+  248: { up: 3, side: 3, all: three, wall: 'darkred' }, 900082: { up: 4, side: 1, all: three, wall: 'brown', tall: 1.3 }, // 66 and 68-70
   2385: { up: 5, side: 3, all: three, piers: true, wall: 'tan' }, 2374: { up: 3, side: 1, all: three, wall: 'tan' }, 869: { up: 1, side: 1, all: three, wall: 'tan' },
   2487: { up: 11, side: 7, all: pair, piers: true, wall: 'brown', base: 1 }, 2878: { up: 11, side: 5, all: pair, wall: 'dark', crown: 'corbel' }, 1255: { up: 5, side: 1, all: three, wall: 'dark' }, 3015: { up: 4, side: 1, all: three, wall: 'dark' },
   369: { up: 5, side: 1, all: three, wall: 'stone' }, 900080: { up: 5, side: 2, all: three, piers: true, wall: 'brown' }, 900081: { up: 3, side: 1, all: three, wall: 'dark', crown: 'corbel' },
@@ -86,10 +86,10 @@ export const EAST_RECORDS: Record<number, Rec> = Object.fromEntries(Object.entri
 export const EAST_ROWS: Record<string, number[]> = {
   g_w35n_56: [667, 1967, 1229, 1367, 2355, 2575, 561, 2579, 448, 950, 1664, 1333],
   g_w36s_56: [3175, 2427, 548, 223, 900093, 2891, 2073, 900092, 900091, 900090, 2467, 786, 3178, 2879, 2055, 1261, 2143],
-  g_w36n_56: [1302, 3391, 2708, 2860, 927, 717, 3032, 3128, 1107, 2011, 1391, 2304, 15, 69, 156],
+  g_w36n_56: [1302, 3391, 2708, 2860, 927, 717, 3032, 3128, 1107, 2011, 1391, 2304, 15, 69, 900073, 156],
   g_w37s_56: [3390, 965, 900078, 1432, 2010, 533, 658, 760, 2780, 2039, 1206, 3075, 1892, 1817, 900077, 3592],
   g_w37n_56: [1542, 2943, 2186, 2741, 2944, 1900, 1845, 2464, 900079, 3006, 370, 1436, 2437],
-  g_w38s_56: [248, 2385, 2374, 869, 2487, 2878, 1255, 3015, 369, 900080, 900081, 2880, 1343, 6, 2999, 1397, 34],
+  g_w38s_56: [900082, 248, 2385, 2374, 869, 2487, 2878, 1255, 3015, 369, 900080, 900081, 2880, 1343, 6, 2999, 1397, 34],
   g_w38n_56: [671, 265, 96, 1915, 900094, 900095, 3194, 1219, 2913, 3942, 900096, 35, 900097, 1662, 143],
   g_w39s_56: [16, 4101, 1057, 2162, 3044, 2145, 2522, 2537, 900101, 2679, 900100, 900098, 900099, 4058, 1073, 1139],
   g_w39n_56: [652, 2515, 655, 585, 700, 998, 3026, 2227, 820, 1304, 2023],
