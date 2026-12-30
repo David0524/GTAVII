@@ -951,6 +951,14 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **The wait for the near street** never gives up before 12 pictures (60 s at the very most). For 60 pictures after giving up, builds get half of each picture's time instead of 15 %.
 - **Openings in the ground** past a chunk's edge count for a room's floor laid across it (interiors' patch, Grand Central's ticket offices).
 
+## 9.5.1 (2026-12-30): records of the last days; every frame has a picture
+- **Empty picture in play:** auto-quality's "no glow" step rebuilt the post passes in play and they waited in the link queue. A full-screen pass never waits now, and the glow switches without a rebuild (loading's fix, 8c61db540). Proof: loading 8 starts on High, 0 empty frames; here on the joined game 6 more, 0 empty (`tools/load/emptyFrame.ts`).
+- **A link counts as given up** only after 15 s and 40 pictures: slow machines gave up fronts that were still linking.
+- **Map:** 439 Seventh, 738 Eighth, 523-529 Eighth (fills its front now), 412 Eighth (5 floors) and 334 Ninth (1 floor) by the records, the last two estimated. 2815 (E 22nd St), 3461 and 3462 are gone: open ground in 1974. 2814 stays. New wall colors where the records changed.
+- **Not taken:** 1023 and 2811 on Ninth, empty in the 1980s but unproven for 1974; new numbers for the houses beside the Kress store, which exteriors draw under the old ones.
+- **`tools/pipeline/massing/keepMine.ts`:** the public map sources drift, so a build today moves 20 tiles nobody touched. This keeps only one's own change. `data:graft` now joins a tile's houses one by one when both sides changed some.
+- **Checked:** 779 tests, 777 pass, 0 fail, 2 known TODO. **Not looked at:** the changed houses in the game.
+
 ## 9.5.0 (2026-12-25): real walls, third batch of houses
 
 - **1,502 recorded houses wear their real walls** (`src/shared/wallKinds.ts`, `tools/pipeline/massing/walls.ts`): 505 tan, 272 brown and 177 red brick, 204 pale and 159 gray stone, 92 with ribbon windows, 61 glass curtain walls, 32 white or gray brick; 208 with a pale stone base. From research's list of wall families, only its sure ones. Before, a plain house took its color from its style alone. `npm run data:walls` fills any tree's tiles.

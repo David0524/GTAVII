@@ -9,12 +9,12 @@
   },
   {
    "id": 3461,
-   "certain": false,
+   "certain": true,
    "why": "The game has an invented 14-storey loft (50 m) and a 6-storey tenement here. The photograph and the district report show a through-block parking lot."
   },
   {
    "id": 3462,
-   "certain": false,
+   "certain": true,
    "why": "The game has an invented 14-storey loft (50 m) and a 6-storey tenement here. The photograph and the district report show a through-block parking lot."
   }
  ],
@@ -31,7 +31,7 @@
    "address": "41 West 21st Street",
    "built": "1948",
    "storeys": 1,
-   "confidence": "C",
+   "confidence": "B",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
    "heightCertain": true,

@@ -1,6 +1,6 @@
 # Buildings changed from the research (batch: all)
 
-Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new height.
+Written by research.ts. 93 gone, 185 new, 60 with a new outline, 37 with a new height.
 
 | Block | Building | Address | Change |
 |---|---|---|---|
@@ -169,6 +169,8 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 822 | 317 |  | gone |
 | 822 | 3449 |  | gone |
 | 823 | 3109 | 168 5 AVENUE | height 17.5 m, 5 storeys |
+| 823 | 3461 |  | gone |
+| 823 | 3462 |  | gone |
 | 823 | 3823 |  | gone |
 | 823 | 3824 |  | gone |
 | 823 | 3825 | 41 West 21st Street | new outline, 4.5 m |
@@ -245,15 +247,10 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 841 | 4243 |  | gone |
 | 841 | 4244 |  | gone |
 | 841 | 4245 |  | gone |
-| 841 | 4246 |  | gone |
-| 841 | 4247 |  | gone |
-| 841 | 4248 |  | gone |
 | 841 | 900104 | 1050 Sixth Avenue | new, 14.5 m, in place of 3941 |
-| 841 | 900109 | Fifth Avenue between W 39th and W 40th St, next to the Kress store (number probably 446 or 448, not certain) | new, 29 m, in place of 4246 |
-| 841 | 900110 | Fifth Avenue between W 39th and W 40th St, next to the Knox Building | new, 22 m, in place of 4246 |
-| 841 | 900111 | Fifth Avenue, NW corner of W 39th St | new, 37 m, in place of 4246 |
 | 849 | 331 |  | gone |
 | 850 | 3029 | 41 EAST 21 ST | height 18.3 m, 5 storeys |
+| 851 | 2815 |  | gone |
 | 851 | 2837 | 25 EAST 22 STREET | height 17.1 m, 4 storeys |
 | 851 | 3972 | 41-45 East 22nd Street | new outline, 17.7 m |
 | 851 | 900052 | 41-45 East 22nd Street | new, 17.7 m, in place of 3972 |
@@ -423,8 +420,7 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 822 | 900112 | 10 West 21st Street, west end of the parking lot: height and outline not certain |
 | 822 | 2371 | 16 West 21st Street: height not certain; exteriors gave 2371 a shape |
 | 822 | 4068 | 34 West 21st Street: height and outline not certain |
-| 823 | 3461 | building 3461: not proven open in 1974 |
-| 823 | 3462 | building 3462: not proven open in 1974 |
+| 824 | 3862, 900124 | Sixth Avenue, SE corner of W 23rd St (north half of 696-712 Sixth Avenue): height and outline not certain; Sixth Avenue, NE corner of W 22nd St (south half of 696-712 Sixth Avenue): height and outline not certain |
 | 826 | 1369 | building 1369: not proven open in 1974 |
 | 826 | 1370 | building 1370: not proven open in 1974 |
 | 826 | 2596 | building 2596: not proven open in 1974 |
@@ -454,6 +450,7 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 839 | 3935 | building 3935: not proven open in 1974 |
 | 839 | 3917 | building 3917: not proven open in 1974 |
 | 839 | 248, 900082 | 66 West 38th Street: height and outline not certain; 68-70 West 38th Street: height and outline not certain |
+| 841 | 4246, 4247, 4248, 900111, 900121, 900122, 900123 | 448 Fifth Avenue, between the Kress store and No. 450: height and outline not certain; 450 Fifth Avenue (number by position), next to the Knox Building: height and outline not certain; 4-6 West 40th Street, between the Knox Building and No. 8: height and outline not certain |
 | 841 | 4251 | exteriors gave 4251 a shape |
 | 851 | 358, 359, 357 | 20 East 23rd Street: height not certain; exteriors gave 358, 359, 357 a shape |
 | 859 | 304, 900004 | 11-13 East 29th Street: height not certain; 20-22 East 30th Street: height not certain |
@@ -462,6 +459,7 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 861 | 379, 900059 | 13 East 31st Street: height and outline not certain |
 | 862 | 3483, 3482, 900061, 900062, 900063, 900064, 900065, 900066, 900067 | 158 Madison Avenue: outline not certain; 160 Madison Avenue: outline not certain; 162 Madison Avenue: outline not certain; 164 Madison Avenue: outline not certain; 166 Madison Avenue: outline not certain; 168 Madison Avenue, SW corner of E 33rd St: outline not certain |
 | 863 | 204, 231 | 45-47 East 33rd Street: outline not certain |
+| 869 | 2433 | Fifth Avenue, NE corner of E 39th St (today 445 Fifth Avenue): height and outline not certain |
 | 994 | 2363 | 1451-1455 Broadway, NW corner of W 41st St: outline not certain |
 | 994 | 2362 | 1457-1463 Broadway: height and outline not certain |
 | 995 | 3910 | 1472-1480 Broadway, NE corner of W 42nd St: height and outline not certain |
