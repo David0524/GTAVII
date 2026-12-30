@@ -1,5 +1,8 @@
 # A lit sign has to light its street
 
+> **On hold since 30 December 2026, 11:30.** Baked light now bakes lit signs, name boards and neon themselves (f9ed40a71 on `claude/baked-light-74`): own colors, shadows, closing hours. Blocks with a bake use only the bake. This recipe is for the two or three
+> biggest signs of a block WITHOUT a bake, and goes out again when the bake comes. Point 1 (the sign itself bright) holds everywhere: the bake follows the sign's own strength.
+
 Look critic, 30 December 2026. Tried on FRANKLY ORANGE, 186 Fifth: [before above, after below](band_light.jpg), patch `patches/band-light.patch`.
 
 A sign that shines and lights nothing looks pasted on. The cure uses the shared lamp list (`world/lampField.ts`) that already lights ground, walls, people and cars: a few entries more, **no light, no draw, no pass**.
