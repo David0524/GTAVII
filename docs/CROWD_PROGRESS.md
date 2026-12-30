@@ -405,3 +405,23 @@ The bake can paint how much sky each fold of the full-detail cloth sees into the
   `npx tsx tools/crowd/castcheck.ts --offices` compares. 12:30, ours / film: men in suits 47 / 49%, men in jeans 6 / 6%, strong colours on men 10 / 12%; women in a
   dress or skirt 64 / 66%, strong colours on women 13 / 29% (first copies wear what they were photographed in; the dyes have 32%), slim 5 / 4%, heavy 13 / 21%.
 - `tools/crowd/bake/order.ts` puts heavier people and suits first and slim people last, for the pool being baked: of the first 120, 20 heavy, 7 slim, 19 of 60 men with a suit.
+
+## 30 December: who may be on the street, skin, rain
+
+**Nobody who could be taken for a child, from any side** (`body/adult.ts`, `crowd/behind.ts`; `tests/crowd-adults.test.ts` runs the rules over every baked person, every written one and 20,000 made up):
+- nobody under 1.62 m but women of 55 up with gray hair, bare-headed, no jeans, with a handbag; men under 45 from 1.68 m;
+- every head at least a seventh of the height; with the hair counted as head (`tools/crowd/bake/silhouette.ts`) slight women without gray hair at least 5.9 heads;
+- no short dress or skirt without a bag, coat or cardigan on a woman under 1.70 m without gray hair; no shoes in the colour of the skin;
+- at adult places (W 42nd Street, Eighth Avenue 40th to 50th, round bars, the trade: `crowd/casting.ts` atDeuce, adultTrade) nobody under 1.68 m, nobody with a smooth face. Open: somebody short who walks in from outside changes only once out of view.
+
+**Skin**: the crowd's darkest tone was L* 16, half the light real skin gives back; now 51 to 30, measured as the cast's (`face/skinTone.ts`). The darkest scans may be brightened up to 2.4 times (`tintFor`). Faces' table (`skinTones.json`) ends at 32: take it at the next bake.
+
+**The pool**: 206 people (164 for the street, 42 with a job, of those 14 in raincoats for `npc.rain_pedestrian`). High draws 120 of the street people. `run.ts --heads file.json` keeps the faces people have; without it another skin tone picks other faces.
+
+**Clothes**: navy and denim stay blue (`navyNotPurple`; a chance shift had made 9 of 110 trousers purple). Men: light quarter against dark quarter of the cloth 4.5 : 1, women 5.4 : 1.
+
+**Poses**: three ways to lean at a counter, sitting and lying on the grass (`act:sitGrass`, `act:lieGrass`), sellers upright with both hands on the cart, one in three watchers bends in.
+
+**Umbrellas**: ribs, sagging cloth, wet; two in five not black, one in fifteen a clear plastic dome.
+
+**Open**: folds in the middle distance (behind `?clothfolds`), a paper held over the head (waits for sim's sign), plates and cups in the hands of eaters (waits for interiors' positions), knots and lumps of people (sim).
