@@ -23,8 +23,8 @@ export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' | 'bag
 export interface DecalArrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; decal: Float32Array; index: Uint32Array }
 export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Record<string, number>; /** the manhole covers, x, z pairs in world meters (streets/covers.ts) */ covers: Float32Array }
 /** cover pictures, in the order of tools/streets/coverArt.py */
-export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20, cloth: 21, handbills: 22 } as const;
-export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift', '21_cloth', '22_handbills'];
+export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20, cloth: 21, handbills: 22, laneOil: 23, laneWheel: 24 } as const;
+export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift', '21_cloth', '22_handbills', '23_lane_oil', '24_lane_wheel'];
 /** facade.x of the curbstones in the ground material: y meters along its stone plus ten times a random number, z meters round the profile from the back of the top, w the stone's own number, over 0.95 a cement repair, < 0 steel-nosed */
 export const CURB_STONE = 11;
 export const CURB_TOP = 0.17;
@@ -161,6 +161,10 @@ export function dirtOf(x: number, z: number): number {
 
 /** crossings that surely have a trench along the avenue: x, z, how far east of the middle (GUESSED). Fifth and W 23rd */
 const TRENCHES: [number, number, number][] = [[-18.5, -31.3, -4.4]];
+/** tarred cracks that start at a given point (x, z, heading, meters): the ones that run out of the bottom of the lead picture (camera -14.6, -24.6) */
+const SEALED: [number, number, number, number][] = [[-15.6, -25.9, 3.35, 9], [-19.4, -22.9, 2.9, 5]];
+/** repairs at a given point (x, z, long side, short side): over the smallest of three look-alike islands of old paving in the lead picture */
+const MENDED: [number, number, number, number][] = [[-19.2, -27.95, 1.9, 1.35]];
 /** cellar hatches that a source names: W 37th Street's side of 484 Ninth Avenue (National Register form for Paddy's Market; where along the wall is GUESSED). [x, z] at the wall's foot */
 export const HATCHES: [number, number][] = [[-1133.2, -1158.8]];
 export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: number, oz: number, o: { streets: DressStreet[]; avoid?: Avoid[]; marks?: Mark[]; drips?: number[]; /** the chunk's drawn ground */ ground?: MeshArrays; vents?: { x: number; z: number }[]; openings?: (id: number, x0: number, z0: number, x1: number, z1: number) => Span[] }): Dressing {
@@ -200,9 +204,20 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     const t = ((b.ax - a.ax) * b.uz - (b.az - a.az) * b.ux) / det, q = ((b.ax - a.ax) * a.uz - (b.az - a.az) * a.ux) / det; if (t < -1 || t > a.L + 1 || q < -1 || q > b.L + 1) continue;
     const cx = a.ax + a.ux * t, cz = a.az + a.uz * t; if (Math.max(Math.abs(cx), Math.abs(cz)) > half + 24 || met.some(([x, z]) => Math.hypot(x - cx, z - cz) < 7)) continue; met.push([cx, cz]);
     const R = seq(strHash(`crossing|${Math.round((cx + ox) / 4)}|${Math.round((cz + oz) / 4)}`)), paved = (x: number, z: number, m: number) => road(x, z)[0] > m, tone = (d: number): RGB => { const v = d < 0.6 ? 0.2 + d * 0.1 : 0.36 + (d - 0.6) * 0.2; return [v * 0.92, v * 0.9, v * 0.875]; };
-    // the wheels keep to their lanes across it: two paths a lane, rubbed pale, oil between them; the avenue's strong, the street's faint
-    for (const l of [a, b]) { const o = l === a ? b : a, nx = -l.uz, nz = l.ux, n = Math.max(1, Math.round(l.st.w / 3.5)), wide_ = l.st.w / n, reach = o.h + 1.5, str = l === a ? 1 : 0.55; for (let k = 0; k < n; k++) { const off = (k + 0.5) * wide_ - l.h; if (Math.abs(off) > l.h - 2.4 && l.st.w > 9) continue;
-      for (const h of [-0.78, 0, 0.78]) { if (!h && R() > str) continue; for (let u = -reach; u < reach; u += 2.9) { if (R() > 0.6 + str * 0.35) continue; const j = off + h + (R() - 0.5) * 0.2, x = cx + l.ux * (u + 1.45) + nx * j, z = cz + l.uz * (u + 1.45) + nz * j, v = h ? 1.02 + R() * 0.2 * str : 0.5 + R() * 0.25, w = h ? 0.34 : 0.3; if (!mine(x, z) || !paved(x, z, 0.8) || !free(x, z, 0.4)) continue; D.rect(x, z, l.ux, l.uz, [[-1.65, 0.12], [1.65, 0.88]], [[-w, 0], [w, 1]], LIFT * 0.4, [v, v * 0.99, v * 0.965], LAYER.stain); counts.path = (counts.path ?? 0) + 1; } } } }
+    // the wheels keep to their lanes across it: two paths a lane, rubbed pale, oil between them; of the street's only the oil, faint, or the crossing is plaid
+    for (const l of [a, b]) { const o = l === a ? b : a, nx = -l.uz, nz = l.ux, n = Math.max(1, Math.round(l.st.w / 3.5)), wide_ = l.st.w / n, reach = o.h + 1.5; for (let k = 0; k < n; k++) { const off = (k + 0.5) * wide_ - l.h; if (Math.abs(off) > l.h - 2.4 && l.st.w > 9) continue;
+      // one drawing a line, laid once over the whole crossing and cut every 2.4 m to follow the ground: a band is unbroken, or it reads as blots
+      for (const h of l === a ? [-0.78, 0.78, 0] : [0]) { const e = reach + 1.5 + R() * 2, flip = R() < 0.5, side = R() < 0.5, bend = 0.05 + R() * 0.07, ph = R() * 6.28, w = h ? 0.375 : 0.65, v = h ? 0.95 + R() * 0.12 : l === a ? 0.85 + R() * 0.3 : 1.3 + R() * 0.4, n = Math.ceil((2 * e) / 2.4), sway = (u: number) => off + h + Math.sin(u * 0.23 + ph) * bend;
+        for (let q = 0; q < n; q++) { const u0 = -e + (2 * e * q) / n, u1 = -e + (2 * e * (q + 1)) / n, um = (u0 + u1) / 2, x = cx + l.ux * um + nx * sway(um), z = cz + l.uz * um + nz * sway(um); if (!mine(x, z) || !paved(x, z, 0.8)) continue;
+          const P = (u: number, d: number): V2 => [cx + l.ux * u + nx * (sway(u) + d), cz + l.uz * u + nz * (sway(u) + d)], U = (u: number) => (flip ? e - u : u + e) / (2 * e), V = side ? [1, 0] : [0, 1];
+          D.quad([P(u0, -w), P(u1, -w), P(u1, w), P(u0, w)], [[U(u0), V[0]], [U(u1), V[0]], [U(u1), V[1]], [U(u0), V[1]]], LIFT * (h ? 0.4 : 0.45), [v, v * 0.99, v * 0.97], h ? LAYER.laneWheel : LAYER.laneOil, Math.atan2(l.uz, l.ux), 0, h ? 0.8 : 0.3); counts.path = (counts.path ?? 0) + 1; } } } }
+    // repairs of other years, one to three meters, square to the avenue; each its own gray
+    for (let k = 3 + Math.floor(R() * 4); k > 0; k--) { const x = cx + (R() - 0.5) * (a.uz ? a.h * 1.7 : b.h * 1.7), z = cz + (R() - 0.5) * (a.uz ? b.h * 1.9 : a.h * 1.7), w = 0.9 + R() * R() * 2.4, d = 0.7 + R() * 1.1, turn = (R() - 0.5) * 0.12, dark = R() < 0.6; if (!mine(x, z) || !paved(x, z, 1.4) || !free(x, z, 1)) continue; D.patch(x, z, a.ux - a.uz * turn, a.uz + a.ux * turn, w, d, LIFT * 0.55, tone(dark ? R() * 0.45 : 0.65 + R() * 0.35), R() < 0.6 ? LAYER.patchSawn : LAYER.patchWorn); counts.repair = (counts.repair ?? 0) + 1; }
+    for (const [x, z, w, d] of MENDED) if (Math.hypot(x - ox - cx, z - oz - cz) < 14 && mine(x - ox, z - oz)) D.patch(x - ox, z - oz, a.ux, a.uz, w, d, LIFT * 0.55, [0.225, 0.22, 0.214], LAYER.patchSawn);
+    // cracks poured shut with tar: a hand-held ladle's line, wandering, its thickness never the same
+    const seal = (x: number, z: number, g0: number, len: number) => { let g = g0, sway = 0; for (let s = 0; s < len; s += 0.17) { sway = sway * 0.82 + (R() - 0.5) * 0.36; g = g0 + sway + (R() - 0.5) * 0.35; const e = 0.17, nx = x + Math.cos(g) * e, nz = z + Math.sin(g) * e, thin = Math.min(1, (len - s) / 1.5, 0.3 + s); if (mine(x, z) && paved(x, z, 0.5)) { tarred(x + Math.cos(g) * e / 2, z + Math.sin(g) * e / 2, Math.cos(g), Math.sin(g), e + 0.02, (0.016 + R() * 0.02) * thin, [0.15, 0.147, 0.142]); counts.sealed = (counts.sealed ?? 0) + 1; } x = nx; z = nz; } };
+    for (const [x, z, g, len] of SEALED) if (Math.hypot(x - ox - cx, z - oz - cz) < 14) seal(x - ox, z - oz, g, len);
+    for (let k = Math.floor(R() * 3); k > 0; k--) seal(cx + (R() - 0.5) * a.h * 1.4, cz + (R() - 0.5) * b.h * 1.4, Math.atan2(a.uz, a.ux) + (R() < 0.35 ? 1.57 : 0) + (R() - 0.5) * 0.5, 4 + R() * 7);
     // one utility's trench straight through, 60 to 90 cm, sawn, filled in another year's asphalt, tar poured along both edges
     const fixed = TRENCHES.find(([x, z]) => Math.hypot(x - ox - cx, z - oz - cz) < 9); // the ones a picture is taken of
     if (R() < 0.62 || fixed) {

@@ -66,12 +66,12 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const inLane: any = V(abs(fract(kerb.div(laneW)).sub(0.5)).mul(laneW)); // 0 mid-lane .. half a lane at the line
   const wander: any = mid.g.sub(0.5).mul(0.5);
   const travel: any = smoothstep(2.6, 3.4, kerb).mul(inside).mul(B(isRoad)).mul(smoothstep(0, 2.4, st.a)); // not the parking lane, nor a crossing
-  const track: any = V(smoothstep(0.5, 0.12, abs(inLane.add(wander.mul(0.3)).sub(0.78))).mul(travel));
+  const track: any = V(smoothstep(0.42, 0.2, abs(inLane.add(wander.mul(0.3)).sub(0.78))).mul(travel));
   /** how pale the tires have rubbed them: from hardly at all to half again as bright, by stretches of the city's slowest noise */
-  const polish: any = V(float(0.1).add(smoothstep(0.36, 0.64, big.r.mul(0.7).add(mid.b.mul(0.3))).mul(0.42)));
+  const polish: any = V(float(0.16).add(smoothstep(0.36, 0.64, big.r.mul(0.7).add(mid.b.mul(0.3))).mul(0.42)));
   /** the same wheel lines on paint, crossings included: there they wear the crosswalks through */
   const tread: any = smoothstep(0.62, 0.14, abs(inLane.add(wander.mul(0.6)).sub(0.78))).mul(smoothstep(2.4, 3.4, kerb)).mul(inside);
-  const oilHere: any = V(smoothstep(0.6, 0.05, inLane.add(wander.mul(0.6))).mul(smoothstep(0.24, 0.6, mid.b.mul(0.6).add(low.g.mul(0.4)))).mul(travel));
+  const oilHere: any = V(smoothstep(0.46, 0.2, inLane.add(wander.mul(0.45))).mul(smoothstep(0.24, 0.6, mid.b.mul(0.6).add(low.g.mul(0.4)))).mul(travel));
   const drips: any = smoothstep(0.6, 0.76, low.b.mul(0.6).add(mid.a.mul(0.22)).add(bit.b.mul(0.18))).mul(smoothstep(2.9, 2.2, kerb)).mul(B(isRoad)); // under the parked cars
   const gutter: any = V(smoothstep(0.62, 0.0, kerb.add(low.g.sub(0.5).mul(0.9))).mul(inside).mul(B(isRoad)));
   // where the asphalt has worn through to the old Belgian block: a few worn places, more in the tracks
@@ -128,7 +128,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const newer: any = smoothstep(0.34, 0.66, big.g.mul(0.75).add(mid.g.mul(0.25)));
   const roadTone: any = mix(float(1.34), float(0.96), newer).mul(float(0.93).add(big.r.mul(0.14))).mul(float(0.95).add(n2.mul(0.1)));
   const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(polish))), vec3(0.106, 0.104, 0.1), bare.mul(0.8))
-    .mul(float(1).sub(oil.mul(0.34))).mul(float(1).sub(drips.mul(0.4)))
+    .mul(float(1).sub(oil.mul(0.42))).mul(float(1).sub(drips.mul(0.4)))
     .mul((mix(vec3(1), mix(vec3(0.61, 0.6, 0.575), vec3(1.23, 1.2, 1.14), smoothstep(0.5, 0.75, low.a)), gutter) as any));
   // dirt lies in the pores and along the joints and thins out over a hand's width: a hard edge on soft noise reads as camouflage
   const pores: any = clamp(float(1.15).sub(height.mul(1.1)), 0.25, 1);
