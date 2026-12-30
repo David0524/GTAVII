@@ -16,6 +16,14 @@ test('every shop unit wide enough gets a sign with text, none blank (no empty si
   assert.ok(new Set(signs.map((s) => s.text)).size <= MAX_SIGN_TEXTS, 'atlas fits');
 });
 
+test('no shop name hangs twice on one house, and none is a story shop\'s', () => {
+  let i = 0; const twice: string[] = [];
+  for (const b of idx.b as unknown[][]) { const seen = new Set<string>(); for (const u of b[14] as number[][]) { if (u[11] & GONE || !KIND_SIGNS[idx.kinds[u[0]]] || u[4] < 2.6) continue; const t = signs[i++].text; if (seen.has(t)) twice.push(`${b[0]}: ${t}`); seen.add(t); } }
+  assert.equal(i, signs.length); assert.deepEqual(twice, []);
+  // the kit's stock boards (tools/exteriors/storesigns.py) hang over any unnamed shop: Krause Hardware, a place of the story, hung four times in the opening film
+  assert.doesNotMatch(readFileSync('tools/exteriors/storesigns.py', 'utf8').split('BOARDS = [')[1].split('\n]')[0], /Krause/);
+});
+
 test('signs sit on the fascia above the storefront glass, within their unit, facing the street', () => {
   let i = 0;
   for (const b of idx.b as unknown[][]) for (const u of b[14] as number[][]) { if (u[11] & GONE) continue; // filled by a story room

@@ -70,7 +70,7 @@ export interface WireIndexLike { kinds: string[]; b: unknown[][] }
 export function planStorefrontSigns(idx: WireIndexLike): PlannedSign[] {
   const out: PlannedSign[] = [];
   for (const b of idx.b) {
-    const fh = b[7] as number, units = b[14] as number[][];
+    const fh = b[7] as number, units = b[14] as number[][], hung = new Set<string>(); // no name twice on one house
     for (const u of units) {
       const kind = idx.kinds[u[0]], spec = KIND_SIGNS[kind];
       if (!spec) continue;            // homes, offices, lofts, churches, heroes: no shop sign
@@ -80,12 +80,15 @@ export function planStorefrontSigns(idx: WireIndexLike): PlannedSign[] {
       const ux = Math.cos(ang), uz = Math.sin(ang);
       const left = (flags & 4) !== 0;
       const nx = left ? -uz : uz, nz = left ? ux : -ux;   // inward normal
-      const k = Math.floor(hash(seed, 11) * spec.words.length);
-      const word = spec.words[k], mode = spec.modes[k] ?? 0;
-      // two owner names per wording (fixed by the wording): enough variety on a block, and the atlas stays ≤ 256 cells
-      const oi = (strHash(word) + (hash(seed, 13) < 0.5 ? 0 : 7)) % OWNERS.length;
-      const owner = hash(seed, 12) < spec.owner ? OWNERS[oi] : '';
-      const text = owner && (owner + ' ' + word).length <= 24 ? `${owner} ${word}` : word;
+      const k0 = Math.floor(hash(seed, 11) * spec.words.length), n = spec.words.length, own = hash(seed, 12) < spec.owner, half = hash(seed, 13) < 0.5 ? 0 : 7;
+      // the wording drawn for this shop, else the trade's next one, else the same with an owner's name (or the other owner's)
+      let text = '', mode: SignMode = 0;
+      for (let t = 0; t < n * 3; t++) {
+        const k = (k0 + t) % n, word = spec.words[k], owner = t < n ? own : true, oi = (strHash(word) + (t < 2 * n ? half : 7 - half)) % OWNERS.length, long = `${OWNERS[oi]} ${word}`;
+        const q = owner && long.length <= 24 ? long : word, free = !hung.has(q); if (!t || free) { text = q; mode = spec.modes[k] ?? 0; } if (free) break;
+      }
+      hung.add(text);
+      // (two owner names per wording, fixed by the wording: enough variety on a block, and the atlas stays ≤ 256 cells)
       const [board, letters] = pick(SCHEMES[mode], hash(seed, 14));
       // above the storefront glass (interiors' window top) on the fascia band, below the second-floor sills
       const H = groundCeiling(fh), winTop = Math.min(H - 0.35, 2.9);

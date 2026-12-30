@@ -557,7 +557,7 @@ let HUNG = new Set<string>();
 const once = (k: string): boolean => (HUNG.has(k) ? false : (HUNG.add(k), true));
 const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefined => { const kd = SLICE_KIND.get(`${spec.id}:${fI}:${i}`); return kd ? BLADE_BY_KIND[kd] : [5, 1, 4, 0, 6, 7, 3][(i * 3 + fI) % 7]; };
 /** painted fascia boards (fascia atlas, tools/exteriors/storesigns.py: 0 Nadine's 1 Chock Full 2 Hoarder & Hart 3 Mr. Lucky's
- *  4 Krause Hardware 5 CUT RATE DRUGS 6 LIQUORS 7 CAMERAS) by kind. A known shop with no board of its trade gets none (the
+ *  4 HARDWARE (Krause's own board is a story sign: storySigns.ts) 5 CUT RATE DRUGS 6 LIQUORS 7 CAMERAS) by kind. A known shop with no board of its trade gets none (the
  *  green frieze shows; engine's shop sign names it): Krause Hardware hung over the live beauty salon. Kind 0: any board */
 const FASCIA_BY_KIND: Record<number, number[]> = { 6: [3], 7: [3], 8: [3, 2], 11: [6], 21: [4], 23: [5] };
 const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };

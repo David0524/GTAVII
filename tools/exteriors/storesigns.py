@@ -1,7 +1,7 @@
 """Storefront signage atlases for the slice's shop floors (lived-in block, item 4).
   fascia.png  1024x1024: 8 painted fascia boards (1024x128 each, 8:1), sign-writer's enamel on sheet steel, weathered.
               Generic trades plus the game's parodies and originals (content/brands.json): Nadine's Infamous,
-              Chock Full o' Nerves, Hoarder & Hart Automat, Mr. Lucky's Lunch, Krause Hardware.
+              Chock Full o' Nerves, Hoarder & Hart Automat, Mr. Lucky's Lunch, and plain trades.
   neon.png    1024x1024: 8 window neons (2 x 4 tiles of 512x256): white tube strokes with a soft halo in ALPHA; the
               colour comes from the vertex colour so one atlas serves red, blue, pink, green and amber tubes.
               BAR, BEER, OPEN, LIQUORS, COFFEE SHOP, Rhinegilt, Shuffler, PIZZA (parodies: brands.json).
@@ -20,7 +20,7 @@ BOARDS = [  # text, sub, bg, fg, font
     ("Chock Full o' Nerves", 'COFFEE · DONUTS', (24, 22, 20), (240, 196, 40), 'DejaVuSerif-Bold.ttf'),
     ('Hoarder & Hart', 'AUTOMAT', (196, 192, 180), (30, 30, 34), 'DejaVuSans-Bold.ttf'),
     ("Mr. Lucky's Lunch", 'BREAKFAST · LUNCH · SANDWICHES', (176, 30, 26), (244, 238, 222), 'DejaVuSerif-Bold.ttf'),
-    ('Krause Hardware', 'PAINTS · KEYS MADE · LOCKSMITH', (30, 48, 96), (240, 236, 222), 'DejaVuSans-Bold.ttf'),
+    ('HARDWARE', 'PAINTS · KEYS MADE · LOCKSMITH', (30, 48, 96), (240, 236, 222), 'DejaVuSans-Bold.ttf'),
     ('CUT RATE DRUGS', 'PRESCRIPTIONS · COSMETICS', (240, 236, 222), (170, 30, 26), 'DejaVuSans-Bold.ttf'),
     ('LIQUORS', 'WINES · CORDIALS', (20, 20, 22), (226, 228, 230), 'DejaVuSans-Bold.ttf'),
     ('CAMERAS · RADIOS · TV', 'DISCOUNT · WE BUY & SELL', (232, 196, 40), (24, 22, 20), 'DejaVuSans-Bold.ttf'),
