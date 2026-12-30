@@ -6,7 +6,7 @@
 export interface FoodSpot { x: number; y: number; z: number; yaw: number; w: number; d: number }
 const E = Math.PI / 2, at = (x: number, y: number, z: number, yaw: number, w = 0.6, d = 0.4): FoodSpot => ({ x, y, z, yaw, w, d });
 export const FOOD_SPOTS: Record<string, FoodSpot[]> = {
-  'interior.herald_lunch_counter': [3.75, 5.1, 5.66, 6.7, 8.35, 9.1].map((z) => at(2.0, 1.0, z, E, 0.5)),
+  'interior.herald_lunch_counter': [3.45, 5.25, 5.85, 6.45, 8.25, 8.85].map((z) => at(2.17, 1.0, z, E, 0.5)),
   'interior.zelnicks': [at(1.35, 0.755, 2.13, 0, 0.5, 0.36), at(3.7, 0.755, 4.93, 0, 0.5, 0.36), at(5.45, 0.755, 6.12, Math.PI, 0.5, 0.36)],   // the first is Royce Tackett's (Mayonnaise)
   'interior.royal_cafeteria': [at(6.52, 0.75, 2.56, 0), at(6.52, 0.75, 4.76, 0)],
   'interior.iron_gate': [at(5.6, 0.75, 2.47, 0, 0.7, 0.5)],
