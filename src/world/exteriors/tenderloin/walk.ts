@@ -9,7 +9,7 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { bell, corniceJoint, cresting, mansard, roofOf, shadowOf, withFar, type Lod, type P2, type V3 } from './roofs';
+import { bell, corniceJoint, cresting, litRooms, mansard, roofOf, shadowOf, withFar, type Lod, type P2, type V3 } from './roofs';
 import { hooded } from './grand';
 import { pierced, rect, type Skin } from './mason';
 import { drawSign, line } from './signs';
@@ -24,7 +24,7 @@ type Build = NonNullable<BuildingSpec['build']>;
 /** `cut`: a round corner's own segments, listed as street walls: the shell cutter only follows those, and left the old corner standing */
 const part = (id: string, of: BuildingSpec, roofH: number, build: Build, cut: P2[] = []): BuildingSpec => ({ ...none, faces: cut.slice(0, -1).map((a, i) => ({ a, b: cut[i + 1], kind: 'street' as const })), id, name: `${of.name}, top and signs`, address: of.address, gameId: of.gameId, bbox: of.bbox, collapse: of.collapse, seat: of.seat, tint: of.tint, roofH, build: withFar(build), ownFar: true, proxy: shadowOf(build) });
 /** a sheet-metal blade with its letters stacked, standing out from a front at s */
-function blade(k: Kit, t: FacadeTools, oy: number, lod: Lod, a: P2, b: P2, s: number, y0: number, y1: number, word: string, ground: V3, ink: V3, wide = 1.35) {
+export function blade(k: Kit, t: FacadeTools, oy: number, lod: Lod, a: P2, b: P2, s: number, y0: number, y1: number, word: string, ground: V3, ink: V3, wide = 1.35) {
   const { fr } = t.frameFor(a, b, oy), d0 = 0.5, d1 = d0 + wide, n = word.length, pitch = (y1 - y0 - 0.6) / n; k.f = fr; k.resetState(); k.col = ground; k.box('roofkit', s - 0.13, s + 0.13, y0, y1, d0, d1, ['left', 'right'], 0.95, 0.8);
   for (const e of [-1, 1]) { const dd = e > 0 ? d1 : d0; k.f = { ox: fr.ox + fr.tx * (s + e * 0.13) + fr.nx * dd, oy: fr.oy, oz: fr.oz + fr.tz * (s + e * 0.13) + fr.nz * dd, tx: -e * fr.nx, tz: -e * fr.nz, nx: e * fr.tx, nz: e * fr.tz }; k.col = ground; k.grime = 0.9; k.wall('roofkit', 0, wide, y0, y1, 0); k.col = ink; k.grime = 1; [...word].forEach((c, i) => { if (c !== ' ') line(k, c, wide / 2, y1 - 0.3 - (i + 0.86) * pitch, 0.012, pitch * 0.72, wide * 0.8, 0.19); }); }
   k.f = fr; k.resetState(); if (lod < 2) for (let y = y0 + 1; y < y1; y += 4.5) { k.grime = 0.7; k.bar('iron', [s, y, 0], [s, y, d0], 0.07); for (const e of [-0.9, 0.9]) k.bar('iron', [s + e, y + 0.8, 0], [s, y, d1 * 0.8], 0.03); }
@@ -35,7 +35,7 @@ const GA: P2 = [-185.69, -536.27], GB: P2 = [-179.86, -521.29], GC: P2 = [-176.3
 const GR: P2[] = [GA, GB, GC, GD, GE, GF, GG, GH, GI], GH_: number[] = [4.9, 4.3, 4.2, 4.1, 3.9], G_WALL = GH_.reduce((a, b) => a + b, 0), G_CORN = 1.3, G_MAN = 8.8, G_TOP = G_WALL + G_CORN + G_MAN;
 const RUST: V3 = [0.096, 0.077, 0.064], G_TINT: BuildingSpec['tint'] = { paint: RUST, slate: [0.75, 0.72, 0.72], stone: [0.4, 0.4, 0.42], shopfront: [0.6, 0.5, 0.45], brick: [0.55, 0.66, 0.78], brick_paint: [0.75, 0.62, 0.6] };
 const gilsey: BuildingSpec = {
-  id: 'tl_gilsey', name: 'Gilsey House', address: '1200 Broadway', gameId: 3313, bbox: boxOf(GR), seat: GR, tint: G_TINT, heads: 'hood', crown: 'bracket', blades: [], phase: 1, reveal: 0.36,
+  id: 'tl_gilsey', name: 'Gilsey House', address: '1200 Broadway', gameId: 3313, bbox: boxOf(GR), seat: GR, tint: G_TINT, heads: 'hood', crown: 'bracket', blades: [], phase: 1, reveal: 0.36, lit: litRooms(5),
   floors: [{ kind: 'shop', h: GH_[0], mat: 'brick_paint', trim: 'paint', courseAbove: 0.35 }, ...[1, 2, 3].map((i): FloorSpec => ({ kind: 'single', h: GH_[i], mat: 'paint', trim: 'paint', w: 2.5, sill: 0.6, head: GH_[i] - 0.95, surround: false })), { kind: 'arched', h: GH_[4], mat: 'paint', trim: 'paint', w: 2.2, sill: 0.55, head: GH_[4] - 0.45, surround: false }],
   cornice: { h: G_CORN, proj: 1.0 }, roofH: G_TOP,
   faces: [st(GA, GB, { bay: 3.65, shopBay: 5, doors: [door(15.15, 8)] }), st(GB, GC, { bay: 3.6, margin: 0.5, shopBay: 4.8 }), st(GC, GD, { bay: 3.4, shopBay: 4.3 }), st(GD, GE, { bay: 4.6, margin: 0.6, shopBay: 5.9 }), st(GE, GF, { bay: 3.5, shopBay: 4.4, doors: [door(3.86, 0)] })],
@@ -76,9 +76,9 @@ const gilseyTop = part('tl_gilsey_top', gilsey, G_TOP, (k, oy, lod, t) => {
 
 // ---------------------------------------------------------------- Hotel Breslin
 const BA: P2 = [-141.45, -499.94], BB: P2 = [-166.9, -499.94], BC: P2 = [-169.87, -494.73], BD: P2 = [-160.34, -469.88], BR: P2[] = [BB, [-168.58, -500.32], [-169.79, -499.69], [-170.71, -498.92], [-171.15, -497.27], [-170.83, -495.97], BC];
-const B_H = 49.1, bf = (B_H - 4.6 - 4.1 - 1.9) / 10, B_TINT: BuildingSpec['tint'] = { brick: [0.9, 0.82, 0.8], limestone: [0.84, 0.82, 0.78], [LIME]: [0.82, 0.8, 0.76], stone: [1.75, 1.95, 2.25], paint: [0.2, 0.24, 0.2], shopfront: [0.55, 0.45, 0.5] };
+const B_H = 49.1, bf = (B_H - 4.6 - 4.1 - 1.9) / 10, B_TINT: BuildingSpec['tint'] = { brick: [0.7, 0.72, 0.76] /* (building research 1: purple-gray in the shade, a duller, darker red-brown) */, limestone: [0.84, 0.82, 0.78], [LIME]: [0.82, 0.8, 0.76], stone: [1.75, 1.95, 2.25], paint: [0.2, 0.24, 0.2], shopfront: [0.55, 0.45, 0.5] };
 const bFloors = (wall: MatKey): FloorSpec[] => [{ kind: 'shop', h: 4.6, mat: 'stone', trim: LIME, courseAbove: 0.3 }, { kind: 'single', h: 4.1, mat: 'limestone', trim: LIME, w: 1.35, sill: 0.8, head: 3.3, surround: false, courseAbove: 0.45 }, ...Array.from({ length: 10 }, (_, i): FloorSpec => ({ kind: 'single', h: bf, mat: i === 9 ? LIME : wall, trim: LIME, w: 1.2, sill: 0.75, head: bf - 0.66, surround: false, ...(i === 8 ? { courseAbove: 0.45 } : i === 1 ? { courseAbove: 0.3 } : {}) }))];
-const bBase = { address: '1186 Broadway', gameId: 3348, collapse: 'faces' as const, seat: [BA, ...BR, BD], tint: B_TINT, heads: 'frame' as const, crown: 'corbel' as const, cornice: { h: 1.9, proj: 1.05, frieze: LIME, corbel: LIME, cap: 'paint' as MatKey }, roofH: B_H, reveal: 0.24, blades: [], phase: 3 };
+const bBase = { address: '1186 Broadway', gameId: 3348, collapse: 'faces' as const, seat: [BA, ...BR, BD], tint: B_TINT, heads: 'frame' as const, crown: 'corbel' as const, cornice: { h: 1.9, proj: 1.05, frieze: LIME, corbel: LIME, cap: 'paint' as MatKey }, roofH: B_H, reveal: 0.24, blades: [], phase: 3, lit: litRooms(9) };
 const breslin: BuildingSpec = { ...bBase, id: 'tl_breslin', name: 'Hotel Breslin', bbox: boxOf([BA, ...BR, BD]), floors: bFloors('brick'),
   faces: [st(BA, BB, { bay: 2.42, shopBay: 4.2, doors: [door(2.68, 3), door(9.8, 6), door(17.02, 13, 1.6)] }), st(BC, BD, { bay: 2.8, shopBay: 4.3, doors: [door(3.32, 4), door(16.63, 8), door(25.69, 2)] })],
   lots: [{ a: [-141.44, -497.55], b: BA, from: 10.6 }, { a: [-119, -470.53], b: [-119.09, -497.56], from: 20 }] };

@@ -247,7 +247,7 @@ export const DESCRIBED: Record<number, Described> = {
 };
 
 /** houses whose storeys nobody has described but whose wall is known (research west's MISSION_WAYS_WEST.md, 1980s photographs): the row kit's front in the right color */
-const REPAINT: Record<number, Wall> = { 1484: 'buffgray', 1289: 'brown', 921: 'brown', 3880: 'orange', 500: 'buffgray', 3810: 'granite', 5123: 'white', 364: 'brown', 367: 'brown', 2672: 'brown' };
+const REPAINT: Record<number, Wall> = { 1484: 'buffgray', 1289: 'brown', 921: 'brown', 3880: 'orange', 500: 'buffgray', 3810: 'granite', 5123: 'white', 364: 'brown', 2672: 'brown' };
 export function repaint(spec: BuildingSpec, id: number) {
   const w = REPAINT[id]; if (!w || DESCRIBED[id]) return; const [mat, tint] = WALLS[w], main = spec.floors[spec.floors.length >> 1].mat ?? 'brick'; spec.tint = { ...spec.tint, [mat]: tint }; spec.floors = spec.floors.map((f, i) => (i && (f.mat ?? 'brick') === main ? { ...f, mat } : f)); if (spec.piers && !Array.isArray(spec.piers) && spec.piers.mat === main) spec.piers = { ...spec.piers, mat };
 }

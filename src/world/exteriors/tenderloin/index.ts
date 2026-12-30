@@ -29,6 +29,7 @@ import { STRIPS, stripPart, strips } from './strips1158';
 import { FRAMES, FRAME_GROUPS } from './frame340';
 import { LOT1241, LOT_SIGNS } from './lot1241';
 import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
+import { NW29, NW29_BUILDINGS, NW29_GROUPS } from './nw29';
 
 /** seventy years of soot fell unevenly: the kit's red brick as it comes, plum, brown, liver-gray, near-black by turns, so a block isn't one color */
 const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.62, 0.66, 0.78], [0.72, 0.86, 0.86], [0.5, 0.62, 0.72], [0.84, 0.74, 0.76], [0.62, 0.8, 0.95]];
@@ -37,7 +38,7 @@ const FACES: Record<number, RowFront['faces']> = { 2989: [[-285.23, -657.27, -29
 const LOTS: Record<number, BuildingSpec['lots']> = { 2140: [{ a: [-206.87, -626.87], b: [-220.36, -626.8], from: 24.6 }] };
 /** walls that carry a sign from narrative's list instead of the kit's stock ad: building -> wall index in its lots */
 export const LOT_OPEN = !TENDERLOIN_FRONTS.some((q) => q.id === 3978); // (map.ts)
-const PLAIN: Record<number, number[]> = { 3978: [0], 3975: LOT_OPEN ? [4] : [], 365: [3], 2425: [4], 2182: [5] };
+const PLAIN: Record<number, number[]> = { 3978: [0], 3975: LOT_OPEN ? [4] : [], 2425: [4], 2182: [5] };
 const SIGNS: Record<string, { gameId: number; list: WallSign[] }> = {
   t_w31s_b6a: { gameId: 3978, list: [
     { a: [-285.58, -656.98], b: [-285.29, -637.94], s: 8.6, y: 13, w: 14, h: 9.5, lines: ['DRIZZLEMAN', 'UMBRELLAS · CANES', 'PRAY FOR US'], style: 'ghost', ground: [0.3, 0.29, 0.25], ink: [0.05, 0.05, 0.07] },
@@ -53,14 +54,13 @@ if (LOT_OPEN) { // the houses that carried these three are a parking lot (lot124
 }
 /** narrative's painted wall ads (content/wall_ads.json), each on a blank wall that stands clear of its neighbor */
 const ADS: Record<string, { gameId: number; list: WallSign[] }> = {
-  t_w30s_b6b: { gameId: 365, list: [{ a: [-239.4, -519.41], b: [-239.4, -573.89], s: 42.5, y: 25.6, w: 19, h: 15, lines: ['KODGER COLOR', 'LOOKS BETTER THAN IT WAS'], style: 'wall', ground: [0.42, 0.29, 0.05], ink: [0.33, 0.035, 0.025], snapshot: true }] },
   t_w27n_67d: { gameId: 2425, list: [{ a: [-387.56, -362.44], b: [-387.61, -375.13], s: 6.3, y: 28, w: 11.4, h: 6.6, lines: ['UNANIMOUS CIGARS', 'NOBODY OBJECTED. 5¢'], style: 'ghost', ground: [0.3, 0.2, 0.08], ink: [0.55, 0.52, 0.44] }] },
   t_w32s_67c: { gameId: 2182, list: [{ a: [-389.59, -708.87], b: [-389.68, -734.01], s: 20, y: 15, w: 9.2, h: 5, lines: ['FUMBELS', 'WE DROPPED THE PRICE'], style: 'ghost', ground: [0.11, 0.07, 0.055], ink: [0.55, 0.53, 0.47] }] },
 };
 /** Fifth Avenue's own fronts are the sixth exteriors chat's (738, 1508 and 2740 stay here, their side-street fronts) */
 const READY = /^t_(?!fifth|w3[0123][ns]_5b)/, /* (762, 500, 2680: stfrancis.ts, 3737: station.ts) */ NOT_MINE = new Set([3868, 762, 500, 2680, 3737, 152, 434, 444, 645, 1368, 1390, 1482, 2068, 2460, 3704, 4910]);
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...GRAND, ...WALK, ...MARTINGALE, ...HIGHLINE, ...FRAMES, STATION, ...STFRANCIS, ...(LOT_OPEN ? [LOT1241] : [])].map((s) => [s.id, s]));
-export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...GRAND_GROUPS, ...WALK_GROUPS, ...MARTINGALE_GROUPS, ...HIGHLINE_GROUPS, ...FRAME_GROUPS, ...STFRANCIS_GROUPS, t_station30: ['tl_station30'], ...(LOT_OPEN ? { t_lot1241: ['tl_lot1241'] } : {}) };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...NW29_BUILDINGS, ...GRAND, ...WALK, ...MARTINGALE, ...HIGHLINE, ...FRAMES, STATION, ...STFRANCIS, ...(LOT_OPEN ? [LOT1241] : [])].map((s) => [s.id, s]));
+export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...NW29_GROUPS, ...GRAND_GROUPS, ...WALK_GROUPS, ...MARTINGALE_GROUPS, ...HIGHLINE_GROUPS, ...FRAME_GROUPS, ...STFRANCIS_GROUPS, t_station30: ['tl_station30'], ...(LOT_OPEN ? { t_lot1241: ['tl_lot1241'] } : {}) };
 /** the trades' boards over the second floor: narrative's names in turn along a block, on about every other house, then plain trades as those blocks had */
 const PLAIN_TRADES: Record<string, string[]> = { w28_67: ['CUT FLOWERS', 'PLANTS · FERNS', 'FLORISTS SUPPLIES', 'ROSES', 'WREATHS · RIBBON'], w27_67: ['PALMS · PLANTS', 'CUT FLOWERS'], w30_67: ['FURS', 'RAW SKINS', 'FUR STORAGE'], w29_67: ['FURS', 'FUR TRIMMINGS', 'LININGS'], w29_b6: ['WIGS', 'IMPORTS'], w30_b6: ['NOVELTIES', 'TOYS · GIFTS'], w32_b6: ['HANDBAGS', 'JEWELRY'] };
 const BOARDS: [V3, V3][] = [[[0.5, 0.47, 0.38], [0.05, 0.09, 0.05]], [[0.05, 0.1, 0.07], [0.58, 0.52, 0.38]], [[0.26, 0.05, 0.04], [0.58, 0.54, 0.44]], [[0.045, 0.06, 0.11], [0.56, 0.54, 0.48]], [[0.52, 0.4, 0.1], [0.05, 0.045, 0.04]], [[0.45, 0.45, 0.43], [0.3, 0.04, 0.035]]];
@@ -105,7 +105,7 @@ const whole = new Map<number, BuildingSpec>(), SHOP_BOARDS = new Map<string, Ret
 for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   if (!READY.test(run)) continue; let prev: RowPrev | undefined, escapes = 0; const ids: string[] = [], built: { id: number; spec: BuildingSpec; i: number }[] = [];
   for (const [id, i] of list) {
-    if (NOT_MINE.has(id) || STACKED.has(id) ) continue;
+    if (NOT_MINE.has(id) || STACKED.has(id) || NW29.has(id)) continue;
     let spec = whole.get(id);
     if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? []), ...(RETURNS[id] ?? []).map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: true }))]; if (SIDE[id]) for (const w of r.spec.lots) w.tone = SIDE[id]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ describe(r.spec, id); repaint(r.spec, id); if (BAYS28[id]) r.spec.blades = []; /* (a hanging sign went through the bay) */ if (STRIPS.has(id)) strips(r.spec); entrances(r.spec); whole.set(id, (spec = r.spec)); }
     const f = spec.faces[i], pid = `tl${id}_${i}`;
@@ -131,4 +131,4 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   AREA_GROUPS[run] = ids;
 }
 /** bays over whose window the board of the shop next door would be seated (tools/exteriors/shopnames.ts): they carry none */
-for (const [id, face, bay] of [['tl_1250', 0, 2], ['tl_grand', 1, 0], ['tl_martingale', 3, 1], ['sb5163_g_25_0', 1, 8], ['tl3452_1', 0, 1], ['sb2525_g_3_0', 1, 0], ['sb2525_g_3_0', 1, 1], ['sb2525_g_3_0', 0, 0], ['sb2525_g_3_0', 0, 1], ['sb2525_g_17_0', 1, 4], ['sb2525_g_17_0', 2, 2]] as [string, number, number][]) { const f = AREA_BUILDINGS[id]?.faces[face]; if (f) f.named = [...(f.named ?? []), bay]; }
+for (const [id, face, bay] of [['tl_1215', 0, 1], ['tl_1250', 0, 2], ['tl_grand', 1, 0], ['tl_martingale', 3, 1], ['sb5163_g_25_0', 1, 8], ['tl3452_1', 0, 1], ['sb2525_g_3_0', 1, 0], ['sb2525_g_3_0', 1, 1], ['sb2525_g_3_0', 0, 0], ['sb2525_g_3_0', 0, 1], ['sb2525_g_17_0', 1, 4], ['sb2525_g_17_0', 2, 2]] as [string, number, number][]) { const f = AREA_BUILDINGS[id]?.faces[face]; if (f) f.named = [...(f.named ?? []), bay]; }

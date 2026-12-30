@@ -7,7 +7,7 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { mansard, roofOf, shadowOf, tower, withFar, type P2 } from './roofs';
+import { litRooms, mansard, roofOf, shadowOf, tower, withFar, type P2 } from './roofs';
 import { strokes, strokeWidth } from '../herald/strokes';
 
 const A: P2 = [-280.8, -780.31], B: P2 = [-271.14, -756.53], C: P2 = [-268.54, -754.14], D: P2 = [-232.87, -754.15], E: P2 = [-243.11, -814.09], F: P2 = [-263.28, -814.09];
@@ -27,7 +27,7 @@ const BWAY = [2.05, 5.4, 8.85, 14.1, 18.6, 23.2];
 const face = (a: P2, b: P2, o: Partial<FaceSpec>): FaceSpec => ({ a, b, kind: 'street', margin: 0.8, hipA: true, hipB: true, ...o });
 const door = (s: number, kindId: number, w = 0.95) => ({ s, w, kindId });
 const main: BuildingSpec = {
-  id: 'tl_martingale', name: 'Hotel Martingale', address: '1260 Broadway', gameId: 3690, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], seat: LOT, floors, heads: 'frame', crown: 'corbel', blades: [], phase: 3,
+  id: 'tl_martingale', name: 'Hotel Martingale', address: '1260 Broadway', gameId: 3690, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], seat: LOT, floors, heads: 'frame', crown: 'corbel', blades: [], phase: 3, lit: litRooms(14),
   tint: { limestone: [0.8, 0.78, 0.75], limestone_smooth: [0.78, 0.76, 0.72], terracotta_buff: [0.86, 0.82, 0.76], stone: [1.7, 1.9, 2.2], paint: [0.1, 0.095, 0.085], slate: [0.95, 0.85, 0.82], shopfront: [0.55, 0.42, 0.42] },
   cornice: { h: CORN, proj: 1.1, frieze: LIME, corbel: LIME, cap: LIME }, mansard: undefined, roofH: TOP, reveal: 0.28,
   faces: [face(A, B, { at: BWAY, shopBay: 4.2, doors: [door(4.27, 17), door(12.83, 11), door(21.39, 7)] }), face(B, C, { bay: 2.6, margin: 0.45, shopBay: 3.4 }), face(C, D, { bay: 3.8, shopBay: 4.4, doors: [door(7.81, 13, 1.6), door(17.7, 11), door(27.56, 7), door(34.75, 4)] }), face(E, F, { bay: 3.7, shopBay: 4.4, doors: [door(3.36, 12), door(10.09, 7), door(19.25, 8)] })],

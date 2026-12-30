@@ -86,3 +86,5 @@ export const withFar = (build: NonNullable<BuildingSpec['build']>, least = 0.5):
       k.rgb = pane ? [0.05, 0.055, 0.06] : [0, 1, 2].map((j) => Math.min(0.7, a[j] * (d.tint?.[j] ?? 1) * C[c + j] * 0.82)) as V3; k.uvMap = () => [0, -5]; k.worldPoly('farwall', v, [N[c], N[c + 1], N[c + 2]]); } }
   k.rgb = null; k.uvMap = null;
 };
+/** rooms lit after dark in a hotel or a house of flats, storey by storey (BuildingSpec.lit): about a third, never the same on two floors running */
+export const litRooms = (seed: number): number[] => [0.21, ...Array.from({ length: 16 }, (_, i) => { const v = Math.sin((seed + i) * 12.9898) * 43758.5453; return +(0.22 + 0.24 * (v - Math.floor(v))).toFixed(2); })];

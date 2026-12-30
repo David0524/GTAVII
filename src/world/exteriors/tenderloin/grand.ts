@@ -7,13 +7,13 @@
  */
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { roofOf, shadowOf, tower, withFar, type P2 } from './roofs';
+import { litRooms, roofOf, shadowOf, tower, withFar, type P2 } from './roofs';
 import { drawSign, line } from './signs';
 
 const E1: P2 = [-195.24, -656.61], N0: P2 = [-230.42, -656.41], W0: P2 = [-231.31, -655.2], W1: P2 = [-220.32, -626.84], S1: P2 = [-206.87, -626.92], S2: P2 = [-206.89, -629.15], S3: P2 = [-195.17, -629.21];
 const RING: P2[] = [W0, W1, S1, S2, S3, E1, N0], SEAT = RING, BOX: BuildingSpec['bbox'] = [-231.31, -179.9, -657.41, -626.84];
 const MARBLE: MatKey = 'limestone_smooth', F = [4.9, 3.95, 3.85, 3.7, 3.6, 3.5], WALL_H = F.reduce((a, b) => a + b, 0), CORN = 1.25, MANS = 5.6, INSET = 1.5, TOP = WALL_H + CORN + MANS;
-const TINT: BuildingSpec['tint'] = { limestone_smooth: [0.98, 1.0, 1.06], stone: [0.85, 0.92, 1.05], paint: [0.075, 0.07, 0.062], slate: [1.3, 1.28, 1.3], terracotta: [0.35, 0.9, 1.6], brick: [0.45, 0.6, 0.75], shopfront: [0.7, 0.55, 0.6] };
+const TINT: BuildingSpec['tint'] = { limestone_smooth: [1.06, 1.08, 1.12], stone: [0.85, 0.92, 1.05], paint: [0.075, 0.07, 0.062], slate: [1.3, 1.28, 1.3], terracotta: [0.35, 0.9, 1.6], brick: [0.45, 0.6, 0.75], shopfront: [0.7, 0.55, 0.6] };
 const floors: FloorSpec[] = [
   { kind: 'shop', h: F[0], mat: 'brick_paint', trim: MARBLE, courseAbove: 0.25 },
   ...[1, 2, 3, 4].map((i): FloorSpec => ({ kind: 'single', h: F[i], mat: MARBLE, trim: MARBLE, w: 1.05, sill: 0.55, head: F[i] - 0.6, courseAbove: 0.18, surround: false })),
@@ -22,7 +22,7 @@ const floors: FloorSpec[] = [
 const BWAY = [1.7, 3.9, 6.6, 8.55, 10.5, 13.15, 15.25, 17.35, 19.95, 21.9, 23.85, 26.5, 28.7], W31 = [1.9, 4.4, 7.45, 9.65, 12.63, 15.09, 17.55, 20.01, 22.47, 25.5, 27.6, 30.7, 33.25];
 const face = (a: P2, b: P2, o: Partial<FaceSpec>): FaceSpec => ({ a, b, kind: 'street', margin: 0.8, hipA: true, hipB: true, ...o });
 const main: BuildingSpec = {
-  id: 'tl_grand', name: 'Old Grand Hotel', address: '1232 Broadway', gameId: 3743, bbox: BOX, seat: SEAT, floors, heads: 'lintel', crown: 'bracket', tint: TINT, blades: [], phase: 4,
+  id: 'tl_grand', name: 'Old Grand Hotel', address: '1232 Broadway', gameId: 3743, bbox: BOX, seat: SEAT, floors, heads: 'lintel', crown: 'bracket', tint: TINT, blades: [], phase: 4, lit: litRooms(20),
   cornice: { h: CORN, proj: 0.95 }, mansard: { h: MANS, inset: INSET, dormers: false, open: true }, roofH: TOP, reveal: 0.26,
   faces: [
     face(W0, W1, { /* the photograph of LP-1041: two windows, three, the middle's, three, two */ at: BWAY, hipB: false, shopBay: 4.7, doors: [{ s: 5.16, w: 0.95, kindId: 11 }, { s: 7, w: 0.95, kindId: 6 }, { s: 17.33, w: 0.95, kindId: 1 }, { s: 21.29, w: 0.95, kindId: 14 }, { s: 25.25, w: 0.95, kindId: 4 }] }),
@@ -59,12 +59,12 @@ function extras(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
     for (const s0 of at) { const s = Math.min(q.L - 0.36, s0); if (lod === 2) { k.grime = 0.8; k.wall(MARBLE, s - 0.3, s + 0.3, F[0], WALL_H, 0.02); continue; } for (let y = F[0]; y < WALL_H - 0.2; y += 0.62) { k.grime = 0.84; k.box(MARBLE, s - 0.34, s + 0.34, y, y + 0.56, 0, 0.17, ['back', 'top']); } }
   }
   // the pavilions stand forward: an entablature over each storey of theirs, columns between their windows on the first two, a pediment at the middle
-  for (const [a, b, spans] of [[W0, W1, [[0.05, 5.55, 2, 0], [11.55, 18.95, 3, 1], [24.85, 30.35, 2, 0]]], [E1, N0, [[0.05, 6.25, 2, 0], [10.85, 24.25, 5, 1], [28.85, 35.1, 2, 0]]]] as [P2, P2, number[][]][]) {
+  for (const [a, b, cs, spans] of [[W0, W1, BWAY, [[0.05, 5.55, 2, 0], [11.55, 18.95, 3, 1], [24.85, 30.35, 2, 0]]], [E1, N0, W31, [[0.05, 6.25, 2, 0], [10.85, 24.25, 5, 1], [28.85, 35.1, 2, 0]]]] as [P2, P2, number[], number[][]][]) {
     const q = t.frameFor(a, b, oy); k.f = q.fr; k.resetState(); let y = F[0];
-    for (let i = 1; i < F.length; i++) { for (const [s0, s1, n, mid] of spans) {
+    for (let i = 1; i < F.length; i++) { for (const [s0, s1, , mid] of spans) {
       const e1 = Math.min(q.L, s1); k.grime = 0.88; k.box(MARBLE, s0, e1, y + F[i] - 0.42, y + F[i], 0, 0.42, ['back'], 1, 0.45); k.box(MARBLE, s0, e1, y, y + 0.34, 0, 0.3, ['back', 'bottom']);
-      if (lod < 2 && i < 3 && n === 2) for (let c = 0; c <= n; c++) { const s = s0 + 0.55 + ((e1 - s0 - 1.1) * c) / n; k.cyl(MARBLE, s, 0.22, y + 0.34, y + F[i] - 0.42, 0.17, 0.14, 7, [false, false]); }
-      if (mid && i === 2) { const m = (s0 + e1) / 2, w = 1.9, y2 = y + F[i]; k.poly(MARBLE, [[m - w, y2, 0.4], [m + w, y2, 0.4], [m, y2 + 0.85, 0.4]], [0, 0, 1]); k.strip(MARBLE, [[m - w, y2, 0], [m, y2 + 0.85, 0]], [[m - w, y2, 0.4], [m, y2 + 0.85, 0.4]], true); k.strip(MARBLE, [[m, y2 + 0.85, 0], [m + w, y2, 0]], [[m, y2 + 0.85, 0.4], [m + w, y2, 0.4]], true); }
+      if (lod < 2 && i < 3) for (let c = 0, w = cs.filter((v) => v > s0 && v < e1); c <= w.length; c++) { const s = !c ? s0 + 0.55 : c === w.length ? e1 - 0.55 : (w[c - 1] + w[c]) / 2; k.cyl(MARBLE, s, 0.22, y + 0.34, y + F[i] - 0.42, 0.17, 0.14, 7, [false, false]); }
+      if (i === 2) { const m = (s0 + e1) / 2, w = mid ? 1.9 : 1.45, y2 = y + F[i]; k.poly(MARBLE, [[m - w, y2, 0.4], [m + w, y2, 0.4], [m, y2 + 0.85, 0.4]], [0, 0, 1]); k.strip(MARBLE, [[m - w, y2, 0], [m, y2 + 0.85, 0]], [[m - w, y2, 0.4], [m, y2 + 0.85, 0.4]], true); k.strip(MARBLE, [[m, y2 + 0.85, 0], [m + w, y2, 0]], [[m, y2 + 0.85, 0.4], [m + w, y2, 0.4]], true); }
     } y += F[i]; }
   }
   // thin architraves on a flat wall; the third and fourth rows' openings end in a shallow curve, the top row's in a full arch with a molded rim

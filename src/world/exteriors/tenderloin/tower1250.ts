@@ -47,7 +47,7 @@ function finWall(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, a: P2, b: P
 const SLAB_L = Math.hypot(SLAB[1][0] - SLAB[0][0], SLAB[1][1] - SLAB[0][1]), HY = 17.31, HY0 = HY - 3.5, HY1 = HY + 3.5, HY_H = 4.3, on = (q: number): P2 => [SLAB[0][0] + ((SLAB[1][0] - SLAB[0][0]) * q) / SLAB_L, SLAB[0][1] + ((SLAB[1][1] - SLAB[0][1]) * q) / SLAB_L];
 const HA = on(HY0), HB = on(HY1), HBOX: BuildingSpec['bbox'] = [HB[0], HA[0], HA[1], HB[1]];
 const hanyang: BuildingSpec = { ...none, id: 'tl_1250_hanyang', name: 'Hanyang House', address: '1250 Broadway, W 32nd St', gameId: 470, bbox: HBOX, seat: SEAT, tint: { paint: [0.11, 0.035, 0.028], shopfront: [0.5, 0.3, 0.26], brick_paint: [0.35, 0.16, 0.14] }, blades: [], crown: 'parapet', roofH: HY_H, ownSigns: true, phase: 3,
-  floors: [{ kind: 'shop', h: HY_H - 0.1, mat: 'brick_paint', trim: DARK }], cornice: { h: 0.1, proj: 0.04 }, reveal: 0.2, faces: [{ a: HA, b: HB, kind: 'street', margin: 0.3, shopEdges: [0.3, 6.7], doors: [{ s: 3.5, w: 1.6, kindId: 8 }], named: [0], dress: [{ awning: 'none' }] }] };
+  floors: [{ kind: 'shop', h: HY_H - 0.1, mat: 'brick_paint', trim: DARK }], cornice: { h: 0.1, proj: 0.04 }, reveal: 0.2, faces: [{ a: HA, b: HB, kind: 'street', margin: 0.3, shopEdges: [0.3, 6.7], doors: [{ s: 3.5, w: 1.6, kindId: 8 }], named: [0], quiet: [0, 7], dress: [{ awning: 'none' }] }] };
 /** one stroke of a brush letter, on a cell of 10 by 10 */
 const HANGUL: [number, number, number, number][][] = [
   [[2.4, 9.6, 3.8, 9.6], [0.9, 8.4, 5.3, 8.4], [2, 7.2, 4.2, 7.2], [4.2, 7.2, 4.9, 6.3], [4.9, 6.3, 4.2, 5.2], [4.2, 5.2, 2, 5.2], [2, 5.2, 1.3, 6.3], [1.3, 6.3, 2, 7.2], [7, 9.8, 7, 3.6], [7, 6.8, 9, 6.8], [2, 3.4, 2, 0.8], [2, 0.8, 8, 0.8]],

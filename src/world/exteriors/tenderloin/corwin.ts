@@ -9,7 +9,7 @@
 import type { BuildingSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { corniceMitre, shadowOf, withFar } from './roofs';
+import { corniceMitre, litRooms, shadowOf, withFar } from './roofs';
 import { strokes, strokeWidth } from '../herald/strokes';
 import { drawSign, line } from './signs';
 
@@ -34,7 +34,7 @@ const floors: FloorSpec[] = [
 ];
 const pale = floors.map((f, i): FloorSpec => (f.kind === 'shop' ? f : { ...f, mat: i > 2 ? LIME : 'limestone', trim: LIME, surround: false, w: 1.3 }));
 const base = (id: string, name: string): Omit<BuildingSpec, 'faces' | 'bbox'> => ({
-  id, name, address: '1255 Broadway', gameId: 1385, collapse: 'faces', floors, heads: 'lintel', crown: 'bracket', reveal: 0.24, roofH: SHOP_H + H * 10, tint: TINT, blades: [], phase: 1, wash: 0.4,
+  id, name, address: '1255 Broadway', gameId: 1385, collapse: 'faces', floors, heads: 'lintel', crown: 'bracket', reveal: 0.24, roofH: SHOP_H + H * 10, tint: TINT, blades: [], phase: 1, wash: 0.4, lit: litRooms(1),
   cornice: { h: 1.9, proj: 1.35 },
 });
 const box = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
