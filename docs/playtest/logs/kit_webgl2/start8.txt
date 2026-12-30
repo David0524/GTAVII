@@ -1,0 +1,102 @@
+title {"b":"webgl2","gl":true,"q":"high","hook":null}
+t00 13.3s title
+t01 32.8s title
+t02 68.2s title
+t03 87.0s title
+t04 112.0s title
+t05 167.6s cutscene
+f06 184.6s cutscene
+f07 202.9s cutscene
+f08 214.1s cutscene
+f09 230.7s cutscene
+control after 247s, screen play
+p10 267.3s play
+p11 282.1s play
+p12 291.8s play
+p13 300.9s play
+p14 310.7s play
+p15 319.7s play
+p16 329.2s play
+p17 338.5s play
+p18 347.6s play
+p19 356.4s play
+p20 365.2s play
+p21 374.3s play
+p22 383.4s play
+hook object
+EMPTY 0
+   quality level undefined -> 0 @g0.00 frame 0
+   glow undefined -> {"bloom":true,"halation":true} frame 0 @g0.00
+   quality level 0 -> 1 @g0.70 frame 81
+   quality level 1 -> 2 @g1.30 frame 87
+   quality level 2 -> 3 @g1.90 frame 93
+   quality level 3 -> 4 @g2.50 frame 99
+   glow {"bloom":true,"halation":true} -> {"bloom":false,"halation":false} frame 99 @g2.50
+   quality level 4 -> 5 @g3.10 frame 105
+   quality level 5 -> 6 @g3.70 frame 111
+   quality level 6 -> 7 @g4.30 frame 117
+   quality level 7 -> 8 @g4.90 frame 123
+PLAY FRAMES 61
+76 play 0.1 5115 clear1 draw1 blit0  1
+77 play 0.2 2501 clear1 draw1 blit0  0
+78 play 0.3 2442 clear1 draw1 blit0  0
+79 play 0.4 2619 clear1 draw1 blit0  0
+80 play 0.5 3110 clear1 draw1 blit0  5
+81 play 0.6 4025 clear1 draw1 blit0  4
+82 play 0.7 3761 clear1 draw1 blit0  3
+83 play 0.8 3578 clear1 draw1 blit0  0
+84 play 0.9 2639 clear1 draw1 blit0  0
+85 play 1 3271 clear1 draw1 blit0  0
+86 play 1.1 2191 clear1 draw1 blit0  0
+87 play 1.2 2269 clear1 draw1 blit0  2
+88 play 1.3 2480 clear1 draw1 blit0  0
+89 play 1.4 2407 clear1 draw1 blit0  0
+90 play 1.5 2554 clear1 draw1 blit0  0
+91 play 1.6 2601 clear1 draw1 blit0  0
+92 play 1.7 2383 clear1 draw1 blit0  0
+93 play 1.8 2415 clear1 draw1 blit0  0
+94 play 1.9 2427 clear1 draw1 blit0  0
+95 play 2 2430 clear1 draw1 blit0  0
+96 play 2.1 2448 clear1 draw1 blit0  0
+97 play 2.2 2278 clear1 draw1 blit0  0
+98 play 2.3 2214 clear1 draw1 blit0  0
+99 play 2.4 2250 clear1 draw1 blit0  0
+100 play 2.5 3219 clear1 draw1 blit0  0
+101 play 2.6 2267 clear1 draw1 blit0  0
+102 play 2.7 2102 clear1 draw1 blit0  0
+103 play 2.8 2153 clear1 draw1 blit0  0
+104 play 2.9 2224 clear1 draw1 blit0  0
+105 play 3 2257 clear1 draw1 blit0  0
+106 play 3.1 2165 clear1 draw1 blit0  0
+107 play 3.2 2379 clear1 draw1 blit0  0
+108 play 3.3 2225 clear1 draw1 blit0  0
+109 play 3.4 2585 clear1 draw1 blit0  0
+110 play 3.5 2299 clear1 draw1 blit0  0
+111 play 3.6 2326 clear1 draw1 blit0  0
+112 play 3.7 2396 clear1 draw1 blit0  0
+113 play 3.8 2432 clear1 draw1 blit0  0
+114 play 3.9 2288 clear1 draw1 blit0  0
+115 play 4 2295 clear1 draw1 blit0  0
+116 play 4.1 2284 clear1 draw1 blit0  0
+117 play 4.2 2190 clear1 draw1 blit0  0
+118 play 4.3 2174 clear1 draw1 blit0  0
+119 play 4.4 2364 clear1 draw1 blit0  0
+120 play 4.5 2237 clear1 draw1 blit0  0
+121 play 4.6 2166 clear1 draw1 blit0  0
+122 play 4.7 2241 clear1 draw1 blit0  0
+123 play 4.8 2166 clear1 draw1 blit0  0
+124 play 4.9 2139 clear1 draw1 blit0  0
+125 play 5 2253 clear1 draw1 blit0  0
+126 play 5.1 2173 clear1 draw1 blit0  0
+127 play 5.2 2227 clear1 draw1 blit0  0
+128 play 5.3 2240 clear1 draw1 blit0  0
+129 play 5.4 2255 clear1 draw1 blit0  0
+130 play 5.5 2291 clear1 draw1 blit0  0
+131 play 5.6 2332 clear1 draw1 blit0  0
+132 play 5.7 2254 clear1 draw1 blit0  0
+133 play 5.8 2391 clear1 draw1 blit0  0
+134 play 5.9 2244 clear1 draw1 blit0  0
+135 play 6 2232 clear1 draw1 blit0  0
+136 play 6.1 2503 clear1 draw1 blit0  0
+ERRORS ["[0s] warning: [fronts] 1 left out, their house is no longer in the city data: tl_highline (990001)","[0s] error: Failed to load resource: the server responded with a status of 404 (Not Found)","[4s] warning: THREE.TSL: Vertex attribute \"normal\" not found on geometry. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.","[163s] warning: [characters] character:char.teddy_arce:74: staged build still running after 6000 ms (sliced, 19 stages so far)","[191s] warning: [characters] character:char.carl_mayhew:11: staged build still running after 6000 ms (sliced, 25 stages so far)","[200s] warning: THREE.TSL: Vertex attribute \"normal\" not found on geometry. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.","[314s] error: Failed to load resource: the server responded with a status of 404 (Not Found)","[321s] error: Failed to load resource: the server responded with a status of 404 (Not Found)"]
+(459.6 s)
