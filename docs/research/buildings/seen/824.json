@@ -193,8 +193,8 @@
    "address": "32-46 West 23rd Street / 21-35 West 22nd Street",
    "storeys": "5 on W 22nd St (photograph); 6, with a 7-storey centre, on W 23rd St (district report)",
    "use": "former department store, lofts and offices",
-   "front": "W 22nd St front: long red-brown brick wall with light stone courses, three floors of round or segmental arched windows in a continuous row, the top one in small paired arches, over a tall dark cast-iron ground storey; dark bracketed cornice.",
-   "confidence": "C",
+   "front": "W 22nd St front: long red-brown brick wall with light stone courses, three floors of round or segmental arched windows in a continuous row, the top one in small paired arches, over a tall dark cast-iron ground storey; dark bracketed cornice. Report, W 23rd: cast iron, about 53 m wide, six storeys; a middle pavilion of seven storeys, slightly forward, with a two-storey arched entrance; wings of three bays with an arcade of seven arched windows on the second storey, square-headed on the third, segment-arched on the fourth, paired arches on the fifth; western wing a sixth arcaded storey; on the eastern wing instead a two-storey glass and steel greenhouse. Paneled parapet on the pavilion, gas-lamp copies and bluestone paving on the street are of the 1980s: not in 1974.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "bins": [
     "1080673"
@@ -203,15 +203,22 @@
    "built": "1878-1892",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Only the W 22nd St rear front is photographed. Report for W 23rd St: cast-iron front, projecting centre pavilion with a two-storey arched entrance, arcaded windows, a glass greenhouse on top of the east wing."
-   ]
+    "Only the W 22nd St rear front is photographed. Report for W 23rd St: cast-iron front, projecting centre pavilion with a two-storey arched entrance, arcaded windows, a glass greenhouse on top of the east wing.",
+    "Paint of the W 23rd front in 1974; state before the renovation of the 1980s.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: fronts of 1878-92; greenhouse on the roof of the east wing of 1914-15; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 922-924",
+    "lastChange": "fronts of 1878-92; greenhouse on the roof of the east wing of 1914-15"
+   }
   },
   "28#2": {
    "address": "28-30 West 23rd Street / 9-19 West 22nd Street",
    "storeys": 12,
    "use": "lofts, offices",
-   "front": "Tall light-coloured building seen obliquely at a distance behind the Stern store, with regular rows of small windows. District report: limestone front with giant Ionic columns on W 23rd St, brick above a three-storey limestone base on W 22nd St.",
-   "confidence": "C",
+   "front": "Tall light-coloured building seen obliquely at a distance behind the Stern store, with regular rows of small windows. District report: limestone front with giant Ionic columns on W 23rd St, brick above a three-storey limestone base on W 22nd St. Report, W 23rd: limestone, 12 storeys, two giant fluted Ionic columns between pilasters carry the ledge over the two-storey shop base; third storey under a balcony on big brackets; seven storeys of five windows; at the top a two-storey segmental arch under a curved pediment. Above the third storey the front is PAINTED. Red brick side and rear walls. W 22nd: three-storey limestone base, brick above.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "bins": [
     "1080672"
@@ -220,8 +227,15 @@
    "built": "1910-1911",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "No close view: neither street front is photographed. The 12 storeys come from the district report."
-   ]
+    "No close view: neither street front is photographed. The 12 storeys come from the district report.",
+    "Color of the paint in 1974.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: built 1910-11, no later change listed; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 919-921",
+    "lastChange": "built 1910-11, no later change listed"
+   }
   },
   "32": {
    "address": "3-7 West 22nd Street",
@@ -251,166 +265,253 @@
    "address": "172 Fifth Avenue, NW corner of W 22nd St",
    "storeys": 6,
    "use": "apartments, shops below",
-   "front": "Red-brown brick with light stone trim. Narrow Fifth Ave end with small double-hung windows in 2 bays; long W 22nd St side with two fire escapes across five upper floors; shopfronts with signs in the ground storey; arched stone entrance in a one-storey bay at the west end.",
-   "confidence": "C",
+   "front": "Red-brown brick with light stone trim. Narrow Fifth Ave end with small double-hung windows in 2 bays; long W 22nd St side with two fire escapes across five upper floors; shopfronts with signs in the ground storey; arched stone entrance in a one-storey bay at the west end. Report: red brick; two bays on Fifth of eight-over-eight windows, iron balconies at the second-storey windows, small arcade on white blocks over the third and fifth storeys, arcaded brick band under the parapet; two fire escapes on W 22nd.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1928-1930",
-   "builtSource": "LPC Ladies' Mile district report"
+   "builtSource": "LPC Ladies' Mile district report",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 301-302",
+    "lastChange": "built 1928-30, no later change listed"
+   },
+   "open": [
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: built 1928-30, no later change listed; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ]
   },
   "37": {
    "address": "174-176 Fifth Avenue",
    "storeys": 6,
    "use": "offices, showrooms, shops below",
-   "front": "Flat light cast-stone front, 3 wide bays of dark three-part windows on five upper floors, the second floor windows tallest; thin cornice at the top; dark glossy shopfront band.",
-   "confidence": "C",
+   "front": "Flat light cast-stone front, 3 wide bays of dark three-part windows on five upper floors, the second floor windows tallest; thin cornice at the top; dark glossy shopfront band. Report: four piers from the second storey up, ending in small capitals; paneled spandrels; simple projecting cornice and paneled parapet.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1927-1928",
-   "builtSource": "LPC Ladies' Mile district report"
+   "builtSource": "LPC Ladies' Mile district report",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 303",
+    "lastChange": "built 1927-28; storefront of 1940 (stainless steel and glass, reflective tiles)"
+   },
+   "open": [
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: built 1927-28; storefront of 1940 (stainless steel and glass, reflective tiles); the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ]
   },
   "39": {
    "address": "178-180 Fifth Avenue",
    "storeys": "4, with small attic windows in the top frieze",
    "use": "shops below, floors above",
-   "front": "Brownstone front painted or weathered dark, two house halves of 2 bays each (4 windows across): tall projecting metal bay windows on the second floor, two floors of framed double-hung windows with hoods above, a dentilled cornice and a triangular pediment over the left (southern) half; shopfronts with signs.",
-   "confidence": "C",
+   "front": "Brownstone front painted or weathered dark, two house halves of 2 bays each (4 windows across): tall projecting metal bay windows on the second floor, two floors of framed double-hung windows with hoods above, a dentilled cornice and a triangular pediment over the left (southern) half; shopfronts with signs. Report: brownstone; 178 (south half) has pediments over the third-storey windows and a pediment on the roofline, 180 (north half) is set back a little and plainer; two small windows in the top frieze of each half.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "about 1862, altered 1872",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "The game has 7 floors at 21.9 m; the photograph shows 4 storeys and a low attic."
-   ]
+    "The game has 7 floors at 21.9 m; the photograph shows 4 storeys and a low attic.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: shop and copper second-storey bay windows of 1902; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 304-305",
+    "lastChange": "shop and copper second-storey bay windows of 1902"
+   }
   },
   "41": {
    "address": "182 Fifth Avenue",
    "storeys": 4,
    "use": "shop below, floors above",
-   "front": "Light painted cast-iron front, 4 bays of arched openings between slim columns on three upper floors; black fire escape over the right-hand (northern) bays; bracketed cornice with a curved pediment above. Ground floor hidden by a truck.",
-   "confidence": "C",
+   "front": "Light painted cast-iron front, 4 bays of arched openings between slim columns on three upper floors; black fire escape over the right-hand (northern) bays; bracketed cornice with a curved pediment above. Ground floor hidden by a truck. Report: cast iron above the first storey, four-bay arcade with three columns on each floor, arched pediment over the cornice, fire escape over the northern bays.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1858, iron front 1871",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "The game has 6 floors at 20.5 m; the photograph and report show 4 storeys."
-   ]
+    "The game has 6 floors at 20.5 m; the photograph and report show 4 storeys.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: iron front of 1871; storefront of stainless steel and structural glass of 1953; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 306-307",
+    "lastChange": "iron front of 1871; storefront of stainless steel and structural glass of 1953"
+   }
   },
   "42": {
    "address": "184 Fifth Avenue",
    "storeys": 8,
    "use": "offices, lofts, shop below",
-   "front": "Narrow white terracotta front: one wide bay between two plain piers, on each of seven upper floors a band of five double-hung windows, ornamented spandrels between; no cornice, flat top; plain light shopfront.",
-   "confidence": "C",
+   "front": "Narrow white terracotta front: one wide bay between two plain piers, on each of seven upper floors a band of five double-hung windows, ornamented spandrels between; no cornice, flat top; plain light shopfront. Report: white terracotta, five one-over-one windows a floor, decorated spandrels; cornice removed (date not given); blank brick south wall seen over No. 182.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1873, refronted and raised 1911",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "The piers and spandrels look light gray in the photograph."
-   ]
+    "The piers and spandrels look light gray in the photograph.",
+    "Whether the cornice was already gone in 1974.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: terracotta front of 1911; storefront 1966, entrance 1969; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 307-308",
+    "lastChange": "terracotta front of 1911; storefront 1966, entrance 1969"
+   }
   },
   "46": {
    "address": "12 West 23rd Street",
    "storeys": 5,
    "use": "shops below, floors above",
-   "front": "Cast-iron front painted dark green-gray with light columns and end piers, 3 bays on three upper floors, bracketed cornice with a curved pediment; second floor covered by a plain dark panel and a sign; glass shopfront.",
-   "confidence": "C",
+   "front": "Cast-iron front painted dark green-gray with light columns and end piers, 3 bays on three upper floors, bracketed cornice with a curved pediment; second floor covered by a plain dark panel and a sign; glass shopfront. Report: Corinthian pilasters on a slightly forward middle bay, banded end piers, bracketed cornice with a curved pediment; all sash replaced lately; water tank on the roof.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1859, iron front 1874-1875",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
     "1980s signs: 'Fortune Star Products' and a second white sign, not fully legible.",
-    "Was the second floor already covered in 1974?"
-   ]
+    "Was the second floor already covered in 1974?",
+    "First and second storey in 1974.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: iron front of 1874-75; first two storeys changed in 1904, 1908 and again shortly before 1989; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 906-907",
+    "lastChange": "iron front of 1874-75; first two storeys changed in 1904, 1908 and again shortly before 1989"
+   }
   },
   "47": {
    "address": "14 West 23rd Street",
    "storeys": 5,
    "use": "shop below, lofts",
-   "front": "White painted cast-iron front, a row of 5 narrow windows between pilasters on each of four upper floors, the second floor the tallest; dark cornice; black shopfront.",
-   "confidence": "C",
+   "front": "White painted cast-iron front, a row of 5 narrow windows between pilasters on each of four upper floors, the second floor the tallest; dark cornice; black shopfront. Report: five windows a floor between pilaster strips, many-paned transoms on the second storey, cast-iron cornice with small brackets.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "about 1857, iron front 1892",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "The game has 6 floors at 22.3 m; the photograph and report show 5 storeys."
-   ]
+    "The game has 6 floors at 22.3 m; the photograph and report show 5 storeys.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: iron front of 1892; shop and second-storey windows of 1907; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 908-909",
+    "lastChange": "iron front of 1892; shop and second-storey windows of 1907"
+   }
   },
   "48": {
    "address": "16 West 23rd Street",
    "storeys": 5,
    "use": "shop below, floors above",
-   "front": "Light weathered front: three upper floors each with a band of three windows, flat with no cornice; second floor an older iron front with pilasters and a round-headed centre window; wide white shop sign over the ground floor.",
-   "confidence": "C",
+   "front": "Light weathered front: three upper floors each with a band of three windows, flat with no cornice; second floor an older iron front with pilasters and a round-headed centre window; wide white shop sign over the ground floor. Report: stucco; three windows a floor on one sill; second storey: three pivoting windows, the middle one round-headed, between iron pilasters; cornice removed (date not given).",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1857, altered 1881 and 1913",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "1980s sign: 'Wonder Copy Center Co.', printing."
-   ]
+    "1980s sign: 'Wonder Copy Center Co.', printing.",
+    "Whether the cornice was already gone in 1974.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: window openings of 1913; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 910",
+    "lastChange": "window openings of 1913"
+   }
   },
   "49": {
    "address": "18 West 23rd Street",
    "storeys": 5,
    "use": "shop below, floors above",
-   "front": "White stucco front, three upper floors each with a wide three-part window; second floor a dark-banded metal front with a three-part window, arched at the sides, under a small hood; low peaked parapet; awnings and a projecting sign at street level.",
-   "confidence": "C",
+   "front": "White stucco front, three upper floors each with a wide three-part window; second floor a dark-banded metal front with a three-part window, arched at the sides, under a small hood; low peaked parapet; awnings and a projecting sign at street level. Report: hoods covered with red Mediterranean tile over the second storey and at the top, scored stucco, peaked parapet; second storey: a show window between two arched side windows.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1857, refronted 1902 and 1924",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "The game and tax record have 6 floors; the photograph shows 5. A 2006 filing (signed off) raised 5 storeys, 50 ft, to 6 storeys, 62 ft. The game height of 20.6 m matches the neighbours in the photograph, so the front height is left as it is."
-   ]
+    "The game and tax record have 6 floors; the photograph shows 5. A 2006 filing (signed off) raised 5 storeys, 50 ft, to 6 storeys, 62 ft. The game height of 20.6 m matches the neighbours in the photograph, so the front height is left as it is.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: front of 1902 (second storey) and 1924 (above); the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 911-912",
+    "lastChange": "front of 1902 (second storey) and 1924 (above)"
+   }
   },
   "50": {
    "address": "20 West 23rd Street",
    "storeys": 5,
    "use": "shops on two floors, floors above",
-   "front": "Light painted stone front, 3 bays of double-hung windows with projecting hoods on three upper floors, the top ones shorter; bracketed cornice; two-storey modern shopfront with a white panel, second-floor windows and a gray awning.",
-   "confidence": "C",
+   "front": "Light painted stone front, 3 bays of double-hung windows with projecting hoods on three upper floors, the top ones shorter; bracketed cornice; two-storey modern shopfront with a white panel, second-floor windows and a gray awning. Report: brownstone ashlar; hoods with keystones over the windows of the third and fourth storeys, simpler on the fifth; metal cornice with big brackets.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "about 1854",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Report calls it brownstone; in the 1980s photograph it is light."
-   ]
+    "Report calls it brownstone; in the 1980s photograph it is light.",
+    "The shopfront is that of 1969: its look in 1974 can be read from the 1980s photograph if it was not changed again.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: house front of about 1854; new shopfront of 1969; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 913-914",
+    "lastChange": "house front of about 1854; new shopfront of 1969"
+   }
   },
   "51": {
    "address": "22 West 23rd Street",
    "storeys": 5,
    "use": "shop below, lofts",
-   "front": "Cream painted cast-iron front, 5 bays: top floor a row of 5 small arched windows, two floors of 5 windows between tall pilasters, a second floor of 5 tall windows; bracketed cornice; shopfront with a wide sign.",
-   "confidence": "C",
+   "front": "Cream painted cast-iron front, 5 bays: top floor a row of 5 small arched windows, two floors of 5 windows between tall pilasters, a second floor of 5 tall windows; bracketed cornice; shopfront with a wide sign. Report: second storey five pivoting windows under a frieze with garlands; two-storey Ionic pilasters at the third and fourth; five-arched arcade on the fifth.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1854, iron front 1898",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "1980s sign: a fast food shop, name only partly legible."
-   ]
+    "1980s sign: a fast food shop, name only partly legible.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: iron front of 1898; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 915-916",
+    "lastChange": "iron front of 1898"
+   }
   },
   "52": {
    "address": "24 West 23rd Street",
    "storeys": 4,
    "use": "shops and medical office below, floors above",
-   "front": "Light painted stone, 3 bays of double-hung windows on the two top floors, bracketed cornice; a tall second floor filled by one wide dark show window in an ornamented iron frame; shopfront with sign and a small street tree in front.",
-   "confidence": "C",
+   "front": "Light painted stone, 3 bays of double-hung windows on the two top floors, bracketed cornice; a tall second floor filled by one wide dark show window in an ornamented iron frame; shopfront with sign and a small street tree in front. Report: painted ashlar above; second storey one show window between slender columns with acanthus leaves, frieze with escutcheon; three windows a floor with hoods.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "about 1854, iron front 1889",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "1980s sign: a medical center, name only partly legible."
-   ]
+    "1980s sign: a medical center, name only partly legible.",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: iron front of the first two storeys of 1889 (the report also says 1898); the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 916-917",
+    "lastChange": "iron front of the first two storeys of 1889 (the report also says 1898)"
+   }
   },
   "53": {
    "address": "26 West 23rd Street",
    "storeys": "7 counted in the photograph; 6 in the district report and tax record",
    "use": "shop below, offices",
-   "front": "White terracotta front, one wide bay: five floors of continuous dark window strips between white spandrels, a lower dark strip on the second floor, shopfront with canopy.",
-   "confidence": "C",
+   "front": "White terracotta front, one wide bay: five floors of continuous dark window strips between white spandrels, a lower dark strip on the second floor, shopfront with canopy. Report: six storeys, crenellated parapet with Tudor details; aluminum windows are replacements of unknown date.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1853, refronted 1919",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
     "Storeys: the photograph shows five window bands above the second-floor strip and ground floor (7 levels); records say 6 (two-storey base, top storey added 1919).",
-    "Report: crenellated Tudor parapet; the top is cut off or not distinct in the photograph."
-   ]
+    "Report: crenellated Tudor parapet; the top is cut off or not distinct in the photograph.",
+    "Window frames in 1974 (the aluminum ones may be later).",
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: terracotta front of 1919; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 918",
+    "lastChange": "terracotta front of 1919"
+   }
   },
   "7501": {
    "address": "186 Fifth Avenue (2-10 West 23rd Street), SW corner of W 23rd St",

@@ -17,7 +17,12 @@
   "storeys": "19",
   "footprint": "as in the game",
   "use": "Masonic building: offices and halls",
-  "front": "Tall tower: light stone base of about three storeys with large openings, a long dark brick shaft of single windows in close rows, a taller ornamented top under a projecting cornice. The white columned Masonic Hall on W 24th Street shows at the edge of the lot 71 picture.",
+  "front": "Tall tower: light stone base of about three storeys with large openings, a long dark brick shaft of single windows in close rows, a taller ornamented top under a projecting cornice. The white columned Masonic Hall on W 24th Street shows at the edge of the lot 71 picture. Report: 19 storeys; two-storey limestone base with Doric pilasters, metal shop fronts pushed forward; one limestone storey, then red-brown brick with white headers in a pattern, two windows a bay; crown of five storeys in terracotta with segmental arches and a balustrade.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 903-904",
+   "lastChange": "built 1911-13; cornice over the 18th storey gone by 1989 (date not given)"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -31,9 +36,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The front of the Masonic Hall on 24th Street is seen only at a steep angle."
+   "The front of the Masonic Hall on 24th Street is seen only at a steep angle.",
+   "Whether the cornice was still there in 1974.",
+   "Grade B: by the filings in LP-1609 the front above the shop was not changed after: built 1911-13; cornice over the 18th storey gone by 1989 (date not given); the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -56,7 +63,12 @@
   "storeys": "4 (district report), with a two-level shop front",
   "footprint": "as in the game",
   "use": "shops, floors above",
-  "front": "Tan to red brick front, 4 window bands: a tall glazed wall on the second floor and a wide band of windows on each floor above, pale parapet with a small ornament; low shop front with striped awnings and signs.",
+  "front": "Tan to red brick front, 4 window bands: a tall glazed wall on the second floor and a wide band of windows on each floor above, pale parapet with a small ornament; low shop front with striped awnings and signs. Report: red brick, four windows a floor, white brick parapet; the two-level shop front is recent.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 901-902",
+   "lastChange": "front of 1926"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -70,10 +82,12 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The records give 5 floors; the report counts 4 storeys.",
-   "1980s sign: a film developing shop."
+   "1980s sign: a film developing shop.",
+   "Shop front in 1974.",
+   "Grade B: by the filings in LP-1609 the front above the shop was not changed after: front of 1926; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -180,7 +194,12 @@
   "storeys": "7",
   "footprint": "as in the game",
   "use": "shop, offices and lofts",
-  "front": "White cast-iron front: rows of closely set windows between small columns, a strong cornice over each floor and a deep top cornice; rusticated white end pier; dark shop front with \"65\" on it.",
+  "front": "White cast-iron front: rows of closely set windows between small columns, a strong cornice over each floor and a deep top cornice; rusticated white end pier; dark shop front with \"65\" on it. Report: cast iron, seven storeys, nine windows a floor between engaged columns on floors 2 to 5, two narrow windows a bay on 6 and 7 (round-headed on 7); cornice forward over the middle bays. A photograph is in Gayle and Gillon, Cast-Iron Architecture in New York (1974), p. 116.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 898-899",
+   "lastChange": "fronts of 1886 and 1894; storefronts changed several times, last shortly before 1989"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -194,8 +213,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: by the filings in LP-1609 the front above the shop was not changed after: fronts of 1886 and 1894; storefronts changed several times, last shortly before 1989; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -217,7 +238,12 @@
   "storeys": "12",
   "footprint": "as in the game",
   "use": "loft building",
-  "front": "Tall loft: light stone base of about three storeys with wide windows and a blank light panel over the ground floor; above, dark brick and terra cotta shaft with close light piers and many paired windows.",
+  "front": "Tall loft: light stone base of about three storeys with wide windows and a blank light panel over the ground floor; above, dark brick and terra cotta shaft with close light piers and many paired windows. Report: twelve storeys, three bays; limestone base with three openings three storeys high with curved corners; shaft in terracotta with piers ending in small pinnacles.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 895-897",
+   "lastChange": "built 1916-17, no later change listed"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -231,10 +257,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The top and cornice are cut off or seen at a steep angle.",
-   "Which of the three records of lot 12 is this front is inferred from the address caption."
+   "Which of the three records of lot 12 is this front is inferred from the address caption.",
+   "Grade B: by the filings in LP-1609 the front above the shop was not changed after: built 1916-17, no later change listed; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -257,7 +284,12 @@
   "storeys": "12 (records)",
   "footprint": "as in the game",
   "use": "loft building",
-  "front": null,
+  "front": "Twelve storeys, 15.2 m wide. Three-storey limestone base; brick shaft of nine storeys, each with a middle band of five one-over-one windows and a single window at either side; terracotta spandrel panels; top storey under terracotta arches, one wide flat arch over the middle; diamond-patterned parapet rising in a shallow curve. Brick east wall.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 894-895",
+   "lastChange": "built 1911-12, no later change listed"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -265,7 +297,8 @@
   "confidence": "D",
   "openQuestions": [
    "No photograph of this front; see the district report for its design.",
-   "The match of this footprint record to the address is inferred from its position."
+   "The match of this footprint record to the address is inferred from its position.",
+   "Color of the brick. No photograph found: known from the words of 1989 only."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -319,7 +352,12 @@
   "storeys": "8",
   "footprint": "as in the game",
   "use": "store and loft building",
-  "front": "Pale limestone front, 3 wide bays between piers: two-storey base, tall middle storeys, round arches near the top and a dark projecting cornice; flags over the entrance; plain white side wall.",
+  "front": "Pale limestone front, 3 wide bays between piers: two-storey base, tall middle storeys, round arches near the top and a dark projecting cornice; flags over the entrance; plain white side wall. Report: limestone, eight storeys; lions heads with shields on the two-storey piers; two-storey Ionic columns, a round arch in the middle bay; three-storey arcade at the top; iron cornice with cresting. Plain brick east wall, seen over the parking lot.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 891-893",
+   "lastChange": "built 1893-94, no later change listed on W 23rd"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -333,8 +371,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: by the filings in LP-1609 the front above the shop was not changed after: built 1893-94, no later change listed on W 23rd; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -357,6 +397,11 @@
   "footprint": "not known",
   "use": "parking lot",
   "front": "Open lot through the block with parked cars and a small light booth at the left; the bare dark brick side wall of the western neighbor, fire escapes and water tanks behind.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 890-891",
+   "lastChange": "both houses taken down in 1966 (Demo 189-1966 and 224-1966), a parking lot since then: open in 1974"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -393,7 +438,12 @@
   "storeys": "6",
   "footprint": "as in the game",
   "use": "store and loft building",
-  "front": "Wide dark brick and brownstone front in 6 bays: piers and colonnettes on every floor, paired windows, a heavy cornice with cresting; modern shop fronts with green signs.",
+  "front": "Wide dark brick and brownstone front in 6 bays: piers and colonnettes on every floor, paired windows, a heavy cornice with cresting; modern shop fronts with green signs. Report: six storeys, six bays; banded brick and brownstone piers on the second storey, two-storey pilasters at the third and fourth, segment arches on the fifth, three windows a bay on the sixth; cornice with a band of consoles and wheels, cresting, balustrades at the second and fifth bays. Plain brick east wall.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 885-887",
+   "lastChange": "built 1880-81, no later change listed"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -407,8 +457,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: by the filings in LP-1609 the front above the shop was not changed after: built 1880-81, no later change listed; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -430,7 +482,12 @@
   "storeys": "4",
   "footprint": "as in the game",
   "use": "shop, floors above",
-  "front": "Old light stuccoed house front: two upper floors with round-arched windows (one single, one paired bay), stone quoins and a dark bracketed cornice; a two-storey dark shop front with a row of windows and a large blue awning sign.",
+  "front": "Old light stuccoed house front: two upper floors with round-arched windows (one single, one paired bay), stone quoins and a dark bracketed cornice; a two-storey dark shop front with a row of windows and a large blue awning sign. Report: brick, stuccoed or painted; narrow western bay with one round-headed window, wide eastern bay with a pair; stone corner blocks, panels with interlocked rings.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 884",
+   "lastChange": "house front of about 1860; two-storey shop of the 1880s"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -444,9 +501,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign: \"The Food Park\"."
+   "1980s sign: \"The Food Park\".",
+   "Stucco or bare painted brick in 1974.",
+   "Grade B: by the filings in LP-1609 the front above the shop was not changed after: house front of about 1860; two-storey shop of the 1880s; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -469,7 +528,12 @@
   "storeys": "4",
   "footprint": "as in the game",
   "use": "shop, floors above",
-  "front": "Narrow converted house: a shallow bowed window of four lights on the second floor, a row of four windows on each of the two floors above with moulded cornices between, ornate bracketed top cornice; white shop sign.",
+  "front": "Narrow converted house: a shallow bowed window of four lights on the second floor, a row of four windows on each of the two floors above with moulded cornices between, ornate bracketed top cornice; white shop sign. Report: bowed row of four pivoting windows on the second storey, four windows a floor above with ledges between, bracketed cornice; the old brick shows only at the edges.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 882-883",
+   "lastChange": "upper front of 1903"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -483,9 +547,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign on the shop, not legible for certain."
+   "1980s sign on the shop, not legible for certain.",
+   "Grade B: by the filings in LP-1609 the front above the shop was not changed after: upper front of 1903; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -512,7 +577,12 @@
   "storeys": 14,
   "footprint": "as in the game",
   "use": "toy showrooms, shops",
-  "front": "Light limestone. Two-storey base: simple flat pilasters two storeys high between the shop fronts; on Fifth three middle bays stand forward, with granite half-columns framing the arched entrance; second storey with three metal windows per bay between small columns. Nine-storey shaft of paired one-over-one windows, corners with quoins except on the 3rd and 11th storeys. Three-storey top: piers and round arches over every bay, windows in threes, the 14th-storey window inside the arch; cornice with dentils and brackets, balustrade above. W 23rd: 11 bays, no projection; W 24th: 13 bays.",
+  "front": "Light limestone. Two-storey base: simple flat pilasters two storeys high between the shop fronts; on Fifth three middle bays stand forward, with granite half-columns framing the arched entrance; second storey with three metal windows per bay between small columns. Nine-storey shaft of paired one-over-one windows, corners with quoins except on the 3rd and 11th storeys. Three-storey top: piers and round arches over every bay, windows in threes, the 14th-storey window inside the arch; cornice with dentils and brackets, balustrade above. W 23rd: 11 bays, no projection; W 24th: 13 bays. Report: nine storeys of paired one-over-one windows, stone corner blocks at the edges of the shaft; three-storey top with piers and round arches over every bay, windows in threes; cornice on brackets and dentils, balustrade. W 23rd: eleven bays, an arched entrance between pilasters, several shop fronts of 1909 pushed forward with grilled bulkheads and doors in the middle. Brick west wall with limestone returns.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 313-317",
+   "lastChange": "built 1908-09; footbridge at the ninth storey of 1968; storefronts on Fifth all replaced"
+  },
   "sides": "West wall: plain brick with limestone returns.",
   "shops1974": [],
   "changes": "1934: some windows on W 24th replaced. By 1989 all shop fronts on Fifth and the entrance doors were newer; several old projecting shop fronts survived on W 23rd and seven on W 24th. The sidewalk clock of 1909 stands in front on Fifth.",
@@ -534,9 +604,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Shop fronts and signs of 1974."
+   "Shop fronts and signs of 1974.",
+   "Grade B: by the filings in LP-1609 the front above the shop was not changed after: built 1908-09; footbridge at the ninth storey of 1968; storefronts on Fifth all replaced; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -787,7 +858,12 @@
   "storeys": "5 (district report)",
   "footprint": "as in the game",
   "use": "store, floors above",
-  "front": null,
+  "front": "Five storeys, about 13.7 m wide, stuccoed brick. Shop of metal and glass of 1953: doors in the middle between large show windows, entry at the right. Second storey under an old metal ledge with palmette leaves: three windows in each side bay, one in the narrow middle; the same pattern on the three floors above, between incised piers; on the fifth each side bay under a flat dentiled arch. Iron cornice with leaves and sunflowers and the date 1879 in the middle. West wall stuccoed, two windows.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 888-889",
+   "lastChange": "front of 1880; storefront of 1953"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -795,7 +871,8 @@
   "confidence": "D",
   "openQuestions": [
    "No photograph under this lot number.",
-   "The game has 7 floors (23.2 m); the district report describes a five-storey stuccoed brick store: check."
+   "The game has 7 floors (23.2 m); the district report describes a five-storey stuccoed brick store: check.",
+   "Color. No photograph found: the front is known from the words of 1989 only."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
