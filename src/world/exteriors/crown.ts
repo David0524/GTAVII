@@ -92,3 +92,12 @@ export function roofLife(k: Kit, y: number, things: RoofThing[], lod: 0 | 1 | 2,
     else if (lod < 2 && t === 'p') { k.col = i % 2 ? [0.035, 0.033, 0.032] : [0.1, 0.096, 0.09]; k.poly(M, [[-a / 2, 0.03, b / 2], [a / 2, 0.03, b / 2], [a / 2, 0.03, -b / 2], [-a / 2, 0.03, -b / 2]], [0, 1, 0]); }
   }); k.col = null; k.grime = 1;
 }
+/** The Fifth Avenue middle of 200 Fifth: three bays that stand forward two storeys high between granite half-columns, an arch over the entrance in the middle one. `s` are the columns' places
+ *  along the wall (on the shop storey's own piers), `H` the height of the two storeys */
+export function forwardBays(k: Kit, s: [number, number, number, number], H: number, M: MatKey, lod: 0 | 1 | 2) {
+  const D = 0.55, r = 0.42, G: [number, number, number] = [0.33, 0.32, 0.31], seg = lod === 2 ? 6 : lod ? 10 : 16; k.resetState();
+  for (const c of s) { k.grime = 0.95; k.box(M, c - 0.62, c + 0.62, -0.5, 1.0, 0, D + 0.32, ['back', 'bottom'], 1, 0.75); k.col = G; k.lathe('paint', [c, 1.0, D - 0.12], [0, 1, 0], [[r * 1.18, 0], [r * 1.18, 0.12], [r, 0.3], [r * 0.98, H * 0.35], [r * 0.85, H - 2.75]], seg, [false, false]); k.col = null; k.grime = 0.95; k.box(M, c - 0.56, c + 0.56, H - 1.75, H - 1.25, 0, D + 0.36, ['back'], 1, 0.6); if (lod < 2) k.box(M, c - 0.48, c + 0.48, H - 2.0, H - 1.75, 0, D + 0.24, ['back', 'top'], 0.95, 0.6); }
+  const a = s[0] - 0.7, b = s[3] + 0.7; k.grime = 0.95; k.box(M, a, b, H - 1.25, H - 0.35, 0, D + 0.28, ['back'], 1, 0.55); k.box(M, a - 0.15, b + 0.15, H - 0.35, H, 0, D + 0.6, ['back'], 1, 0.45); if (lod < 2) for (let q = a + 0.1; q < b - 0.2; q += 0.55) k.box(M, q, q + 0.28, H - 0.55, H - 0.35, 0, D + 0.46, ['back', 'top'], 0.95, 0.6);
+  if (lod === 2) return; const c = (s[1] + s[2]) / 2, R = (s[2] - s[1]) / 2 - 0.55, y = H - 2.0 - R - 0.35, N = 12, arc = (q: number, d: number): [number, number, number][] => [[c - q, y - 1.5, d], ...Array.from({ length: N + 1 }, (_, v): [number, number, number] => [c - q * Math.cos((v / N) * Math.PI), y + q * Math.sin((v / N) * Math.PI), d]), [c + q, y - 1.5, d]];
+  k.grime = 0.98; k.strip(M, arc(R, 0.3), arc(R + 0.38, 0.3)); k.grime = 0.8; k.strip(M, arc(R + 0.38, 0.3), arc(R + 0.38, 0)); k.grime = 0.5; k.strip(M, arc(R, 0), arc(R, 0.3)); k.grime = 1; k.box(M, c - 0.24, c + 0.24, y + R - 0.1, y + R + 0.75, 0, 0.46, ['back'], 1, 0.65);
+}

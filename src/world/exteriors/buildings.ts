@@ -6,7 +6,8 @@
 import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { FOOTBRIDGE } from './footbridge';
-import { flatironRoof, roofLife } from './crown';
+import { flatironRoof, forwardBays, roofLife } from './crown';
+import { frame } from './kit';
 import { corner186 } from './corner186';
 import type { MatKey } from './kit';
 import { NEXT_DOOR, RECORDED } from './recorded';
@@ -119,13 +120,13 @@ HERO_BUILDINGS.f200 = {
     { kind: 'arched', h: 4.25, mat: 'limestone_smooth', w: 4.1, sill: 0.35, head: 3.75, frame: { mat: 'limestone_smooth', band: 0.3, bars: 2 } },
   ],
   cornice: { h: 3.1, proj: 1.35, cap: 'limestone_smooth', deep: { pitch: 1.1, rail: 1.25, bay: 6.4 } },
-  onRoof: (k, oy, lod, shadow) => { roofLife(k, oy + 61, [['h', -80, -56, 14, 7, 4.4], ['t', -63, -55.5, 2.6], ['t', -56.8, -55.5, 2.6], ['c', -97, -61.5, 1.6, 0, 9], ['h', -93, -53, 5, 4.5, 2.9], ['h', -70, -97.5, 16, 7.5, 4.6], ['t', -53, -98, 2.7], ['h', -100, -98, 6, 5, 3], ['c', -115, -90, 1.8, 0, 10], ['d', -86, -101, 9, 1.1, 1], ['v', -72, -49.5], ['v', -88, -60], ['v', -49, -101], ['v', -92, -93], ['v', -110, -100], ['p', -70, -61, 6, 3], ['p', -101, -57, 4, 6], ['p', -60, -103, 9, 2.4], ['p', -106, -95, 3, 5]], lod, shadow); roofLife(k, oy + 62, [['h', -40.5, -73, 5, 7, 3], ['v', -36, -66], ['p', -36.5, -80, 2.6, 5]], lod, shadow); },
+  onRoof: (k, oy, lod, shadow) => { k.f = frame(-32.44, oy, -46.01, -0.0036, -1, 1, -0.0036); forwardBays(k, [11.7, 18.88, 22.47, 29.65], 10.2, 'limestone_smooth', lod); roofLife(k, oy + 61, [['h', -80, -56, 14, 7, 4.4], ['t', -63, -55.5, 2.6], ['t', -56.8, -55.5, 2.6], ['c', -97, -61.5, 1.6, 0, 9], ['h', -93, -53, 5, 4.5, 2.9], ['h', -70, -97.5, 16, 7.5, 4.6], ['t', -53, -98, 2.7], ['h', -100, -98, 6, 5, 3], ['c', -115, -90, 1.8, 0, 10], ['d', -86, -101, 9, 1.1, 1], ['v', -72, -49.5], ['v', -88, -60], ['v', -49, -101], ['v', -92, -93], ['v', -110, -100], ['p', -70, -61, 6, 3], ['p', -101, -57, 4, 6], ['p', -60, -103, 9, 2.4], ['p', -106, -95, 3, 5]], lod, shadow); roofLife(k, oy + 62, [['h', -40.5, -73, 5, 7, 3], ['v', -36, -66], ['p', -36.5, -80, 2.6, 5]], lod, shadow); },
   roofH: 61.79, reveal: 0.28,
   piers: [{ fromFloor: 1, toFloor: 1, mat: 'limestone_smooth', w: 1.1, proj: 0.26, order: true }, { fromFloor: 11, toFloor: 12, mat: 'limestone_smooth', w: 0.95, proj: 0.22, order: true }],
   faces: [
     // 23rd St (south) from the west end to the Fifth Ave corner; Fifth Ave (east) from the corner north
     { a: [-105.13, -45.96], b: [-32.44, -46.01], kind: 'street', bay: 6.4, shopBay: 3.7, margin: 0.9, hipB: true },
-    { a: [-32.44, -46.01], b: [-32.59, -87.35], kind: 'street', bay: 6.4, shopBay: 3.7, margin: 0.9, hipA: true },
+    { a: [-32.44, -46.01], b: [-32.59, -87.35], kind: 'street', bay: 5.65, quiet: [11, 30.4], shopBay: 3.7, margin: 0.9, hipA: true },
     // the Broadway front (the block's NE diagonal) and the 24th St front: in the canonical wedge view's framing
     { a: [-32.59, -87.35], b: [-39.92, -106.68], kind: 'street', bay: 6.4, shopBay: 3.6, margin: 0.8, minLod: 1 },
     { a: [-39.92, -106.68], b: [-121.0, -106.04], kind: 'street', bay: 6.4, shopBay: 3.7, margin: 0.9, minLod: 1 },
