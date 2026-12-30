@@ -3,7 +3,7 @@ import fs from 'node:fs'; import { readChunk } from '../../src/shared/chunkForma
 import { buildRectLists, luminance, type Rect, type V3 } from '../../src/render/own/areaLight'; import { packShops } from '../../src/render/own/shopFile';
 const t = fs.readFileSync('public/data/terrain.bin'); setTerrainData(t.buffer.slice(t.byteOffset, t.byteOffset + t.byteLength) as ArrayBuffer);
 interface Light { id: string; kind: string; shape: string; on: string; closes?: string | null; after_closing?: number; position: V3; half_width: V3; half_height: V3; normal: V3; rgb: V3; luminance_cd_m2: number }
-for (const area of process.argv[2] ? [process.argv[2]] : ['fifth_w23', 'w42nd', 'times_square']) {
+for (const area of process.argv[2] ? [process.argv[2]] : ['blocks_south', 'blocks_north', 'w42nd', 'times_square']) {
   const t0 = Date.now(), d = JSON.parse(fs.readFileSync(`content/lights/${area}.json`, 'utf8')) as { lights: Light[]; box_x0_x1_z0_z1: number[] };
   const rects: Rect[] = d.lights.filter((l) => l.shape === 'rectangle' && l.luminance_cd_m2 > 0).map((l) => ({ id: l.id, p: l.position, u: l.half_width, v: l.half_height, n: l.normal, on: l.on, ...(l.closes ? { closes: (+l.closes.slice(0, 2) * 60 + +l.closes.slice(3) + 720) % 1440, after: l.after_closing ?? 0 } : {}), rgb: l.rgb.map((c) => (c * l.luminance_cd_m2) / luminance(l.rgb)) as unknown as V3 }));
   // the houses' outlines as walls with a height, sorted into 8 m squares; a ray walks the squares it crosses

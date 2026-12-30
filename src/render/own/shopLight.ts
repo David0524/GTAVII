@@ -18,7 +18,7 @@ export const LUX = 30 / (170 / 69);
  *  4 texels a rectangle, then one a cell (six numbers of 16 bits, its block and the ground's height), then 12 a block (a direction each at two heights, its four corners as rgb9e5) */
 const W = SHOP_W, H = SHOP_H;
 /** areas with a light list: x0, x1, z0, z1 */
-const AREAS: Record<string, [number, number, number, number]> = { fifth_w23: [-300, 60, -130, 40], w42nd: [-1004, -560, -1600, -1480], times_square: [-720, -520, -2052, -1600] };
+const AREAS: Record<string, [number, number, number, number]> = { blocks_south: [-440, 184, -284, 80], blocks_north: [-440, -120, -808, -284], w42nd: [-1004, -560, -1600, -1480], times_square: [-720, -520, -2052, -1600] };
 
 const lit = wgslFn(SHOP_LIT, SHOP_PARTS.map((s) => wgslFn(s)) as any);
 
@@ -35,14 +35,15 @@ export const shopIrradiance = (P: N, n: N): N => (live ? live.at(P, n) : vec3(0)
 export class ShopLight {
   private data = new Uint32Array(W * H * 4); private next = new Uint32Array(W * H * 4); private t = new THREE.DataTexture(this.data, W, H, THREE.RGBAIntegerFormat, THREE.UnsignedIntType);
   private grid: N = frameUniform(new THREE.Vector4(0, 0, 0, 0)); private more: N = frameUniform(new THREE.Vector4(0, 0, 0, 0));
-  private asked = ''; private file: ShopFile | null = null; private fill: ShopFiller | null = null; private shown: { file: ShopFile; level: Float32Array } | null = null; private clock = 0;
+  private asked = ''; private showing = ''; private file: ShopFile | null = null; private fill: ShopFiller | null = null; private shown: { file: ShopFile; level: Float32Array } | null = null; private clock = 0;
   /** 1: as bright as the list says beside the street lamps */ gain = 1;
   /** what filling the lists may take of a frame, ms; the first time, before anything is seen, eight times that */ budget = 1;
+  /** false: the painted pools and the bake's direct light are back, for a comparison in one page */ enabled = true;
   readonly stats = { area: '', lights: 0, burning: 0, fills: 0, frames: 0, fillMs: 0 };
   readonly mb = (W * H * 16) / 1048576;
   constructor(private base: string) { live = this; this.t.minFilter = this.t.magFilter = THREE.NearestFilter; this.t.needsUpdate = true; this.t.name = 'own:shops'; }
   at(P: N, n: N): N { return (lit as N)({ t: texture(this.t), P, n, grid: this.grid, more: this.more }); }
-  get ready() { return this.shown !== null; }
+  get ready() { return this.shown !== null && this.enabled; }
   /** nothing being filled */
   get settled() { return this.shown !== null && this.fill === null && this.shown.file === this.file; }
   /** `on`: 0..1, how far the street's lights are up; `minutes` of the day: shops close one by one */
@@ -55,8 +56,9 @@ export class ShopLight {
     }
     if (this.fill) {
       const F = this.fill, t0 = performance.now(), ms = this.budget * (this.shown ? 1 : 8), done = F.step(() => performance.now() - t0 >= ms); this.stats.frames++; this.stats.fillMs += performance.now() - t0;
-      if (done) { [this.data, this.next] = [this.next, this.data]; (this.t.image as { data: Uint32Array }).data = this.data; this.t.needsUpdate = true; const L = F.f.lists; this.grid.value.set(L.ox, L.oz, L.nx, L.nz); this.more.value.y = F.cells; this.more.value.z = F.rest; { const [x0, x1, z0, z1] = AREAS[this.stats.area]; cover.value.set(x0, z0, x1, z1); } this.shown = { file: F.f, level: F.level }; this.fill = null; this.stats.fills++; this.stats.lights = F.level.length; this.stats.burning = F.level.filter((v) => v === 1).length; }
+      if (done) { [this.data, this.next] = [this.next, this.data]; (this.t.image as { data: Uint32Array }).data = this.data; this.t.needsUpdate = true; const L = F.f.lists; this.grid.value.set(L.ox, L.oz, L.nx, L.nz); this.more.value.y = F.cells; this.more.value.z = F.rest; this.shown = { file: F.f, level: F.level }; this.fill = null; this.showing = this.stats.area; this.stats.fills++; this.stats.lights = F.level.length; this.stats.burning = F.level.filter((v) => v === 1).length; }
     }
-    this.more.value.x = this.shown ? (on * this.gain) / LUX : 0;
+    const box = this.shown && this.enabled ? AREAS[this.showing] : null; if (box) cover.value.set(box[0], box[2], box[1], box[3]); else cover.value.set(1, 1, 0, 0);
+    this.more.value.x = this.ready ? (on * this.gain) / LUX : 0;
   }
 }
