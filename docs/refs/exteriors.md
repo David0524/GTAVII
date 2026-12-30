@@ -231,6 +231,11 @@ kit's generic 1920s loft over measured steps; no photograph of the real ones has
 - 481 Seventh: the same photograph of 1926 and building research 2's record (B). Storeys counted to within one.
 - Zelnick's stands at 209 W 38th, where a kosher restaurant and delicatessen was from 1917 to 1996: https://nyneon.blogspot.com/2015/01/seagulls-on-38th-street.html (its signs of about 1925, 1936 and 1962). Name, words, lettering and mark are the game's own. Guess: how windows and door were divided.
 
+## W 35th to W 39th between Fifth and Sixth, and fronts newer than 1974 (exteriors 5, December 30, 2026; study only, nothing copied into the repository)
+- 132 fronts (src/world/exteriors/garment/east.ts) after building research 1's records, docs/research/buildings/837 to 841 and NEW_HOUSES_EAST.md on claude/building-research-74; each record links the city tax photograph it was read from (about 1982 to 1987). Confidence C: one side of 1974 only. B: 15-17 W 38th (Barbey Building) and 35-37 W 39th (Haskins & Sells), by landmark reports. D, no picture, bays and wall guessed: 70 W 36th, 35 W 36th, 8 W 38th.
+- Guesses, marked in the code: 21 W 39th (its glass front may be of 1984; a plain loft front instead); shops and signs everywhere; setbacks of the tall lofts are not built, the map has plain blocks.
+- 150 W 36th after a 1920s street view, 552-554 Seventh, 152-156 and 314-318 W 36th, 327 W 35th, 236-238 W 40th, 507 to 517 Ninth: FRONTS_AFTER_1974.md and records 736, 759, 789, 811 on claude/building-research-74-west. 556 Seventh is the house of 1929, guessed on to 1974. The dark brick of 152-156 W 36th and 236-238 W 40th is a choice: dark about 1930, pale in the 1980s.
+
 ## Fifth Avenue, 33rd to 35th St (exteriors 6)
 
 ### Empire State Building, 350 Fifth
