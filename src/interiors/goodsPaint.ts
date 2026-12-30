@@ -7,7 +7,7 @@ export const GOODS_ROWS = 11;
 /** row 0 holds one hero piece per category, in HERO_CELLS cells across (cell c = category c; 0 unused) */
 export const HERO_CELLS = 11;
 export const GOODS_W = 1024, GOODS_RH = 160; const W = GOODS_W, RH = GOODS_RH, PAD = 10;
-const BRANDS = ['PEP-UP', 'COLA-COMA', 'RHINEGILT', 'SHUFFLER', 'OLD CRONY', 'GLENFUDDLE', 'KETCHWELL', 'EMBERLY', 'DEL VISTA', 'CORN CRUNCHIES', 'ZEPHYRTONE', 'RADIOLUX', 'SNAPWELL', 'BUSTLE BROGUES', 'FLEETSHOE'];   // registered in brands.json (narrative e93b39d94); some are deliberate parodies
+const BRANDS = ['PEP-UP', 'COLA-COMA', 'RHINEGILT', 'SHUFFLER', 'OLD CRONY', 'GLENFUDDLE', 'KETCHWELL', 'EMBERLY', 'DEL VISTA', 'CORN RUBBLE', 'ZEPHYRTONE', 'BUZZWELL', 'SNAPWELL', 'BUSTLE BROGUES', 'FLEETSHOE'];   // registered in brands.json (narrative e93b39d94); some are deliberate parodies
 
 let done: HTMLCanvasElement | null = null;
 /** the full-size picture, painted once (50 ms) */
@@ -81,7 +81,7 @@ export function goodsCanvas(): HTMLCanvasElement | null {
         const mw = px(0.2) * sx, mh = px(0.27);
         for (const tier of [0, 1]) { const col = pick(['#c8281e', '#1e3e78', '#f0c020', '#2a6a3a', '#e05a18', '#f4ecd8', '#101010']), yy = base - mh - tier * (mh + px(0.08));
           g.fillStyle = col; g.fillRect(x, yy, mw, mh); g.fillStyle = col === '#f4ecd8' || col === '#f0c020' ? '#1a1a1a' : '#f4f0e8';
-          g.font = `900 ${Math.round(mh * 0.16)}px "Arial Narrow", Helvetica, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(pick(['GLOSS', 'TELE-WEEK', 'PRIZE FIGHT', 'BALLPARK', 'STARGAZER', 'GOTHAM']), x + 2, yy + 2, mw - 4);
+          g.font = `900 ${Math.round(mh * 0.16)}px "Arial Narrow", Helvetica, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(pick(['GLOSS', 'TELE-WEEK', 'PRIZE FIGHT', 'BALLPARK', 'SATURN DID IT', 'GOTHAM']), x + 2, yy + 2, mw - 4);
           g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x + mw * 0.15, yy + mh * 0.35, mw * 0.7, mh * 0.45); g.strokeStyle = '#8a8a80'; g.strokeRect(x, yy + mh - 2, mw, 2); }
         x += mw + gap * 0.4;
       } else if (r === 7) {   // tabletop radios and a camera or two

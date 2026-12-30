@@ -20,7 +20,7 @@ export function genTelegraph(c: GenCtx) {
   const cell = k.cell('interior.western_reunion', [0.05, 0, WALL_T, x1, H, D0], 0); k.fillOf(cell, 0.5, 0.9);
   const FLOOR = { ...tint(M.terrazzo, '#b09574', { p: 4 }), wear: 0.55 } as Mat;
   k.floor(0, WALL_T, W, D0, 0, FLOOR); k.ceiling(0, WALL_T, W, D0, H, tint(M.ceilingPlaster, '#cfc3a8'));
-  sliceFront(c, cell, H, CREAM, BRASS);
+  sliceFront(c, cell, H, CREAM, OAK);
   k.wall(0.05, D0, 0.05, WALL_T, 0, H, CREAM, 1, [], { collide: true });
   k.wall(x1, WALL_T, x1, D0, 0, H, CREAM, 1, [], { collide: true });
   k.wall(x1, D0, 0.05, D0, 0, H, CREAM, 1, [], { collide: true });
@@ -35,7 +35,10 @@ export function genTelegraph(c: GenCtx) {
   for (let x = cx0 + 0.1; x < cx1 - 0.1; x += 0.6) k.box(x, 0.2, cz - 0.015, x + 0.4, 0.85, cz, tint(OAK, '#6a4428'), { occlude: false });   // panels
   const wins = [cx0 + cl * 0.2, cx0 + cl * 0.5, cx0 + cl * 0.8];
   for (let x = cx0; x <= cx1 + 0.01; x += k.low ? 0.16 : 0.08) { const inWin = wins.some((w) => Math.abs(x - w) < 0.4), bw = k.low ? 0.014 : 0.008; k.box(x - bw, inWin ? 1.85 : 1.05, cz + 0.08, x + bw, 2.3, cz + 0.095, BRASS, { occlude: false }); }   // Low: half as many, thicker (oversight reshoot v3: 'no bars on Low')   // grille bars
-  k.box(cx0, 2.3, cz + 0.05, cx1, 2.42, cz + 0.12, BRASS, { occlude: false });
+  k.box(cx0, 2.3, cz + 0.05, cx1, 2.34, cz + 0.12, BRASS, { occlude: false }); k.box(cx0 - 0.03, 2.34, cz + 0.03, cx1 + 0.03, 2.37, cz + 0.14, BRASS, { occlude: false }); k.box(cx0 - 0.015, 2.37, cz + 0.045, cx1 + 0.015, 2.385, cz + 0.125, BRASS, { occlude: false });
+  // square posts carry it at the ends and beside each window, with a turned ball on the two outer ones
+  for (const x of [cx0 + 0.02, cx1 - 0.02, ...wins.flatMap((w) => [w - 0.42, w + 0.42])]) { const e = x < cx0 + 0.1 || x > cx1 - 0.1, q = e ? 0.02 : 0.013; k.box(x - q, 1.05, cz + 0.085 - q, x + q, 2.3, cz + 0.085 + q, BRASS, { occlude: false }); k.box(x - q * 1.9, 1.05, cz + 0.085 - q * 1.9, x + q * 1.9, 1.065, cz + 0.085 + q * 1.9, BRASS, { occlude: false });
+    if (e) k.loft([[0.014, 0], [0.012, 0.02], [0.03, 0.045], [0.034, 0.065], [0.026, 0.09], [0.004, 0.1]].map(([r1, h]) => Array.from({ length: k.low ? 8 : 14 }, (_, i): [number, number, number] => { const a = i / (k.low ? 8 : 14) * Math.PI * 2; return [x + Math.cos(a) * r1, 2.385 + h, cz + 0.085 - Math.sin(a) * r1]; })), BRASS, { capEnd: true }); }
   for (const w of wins) { k.box(w - 0.42, 1.05, cz + 0.05, w + 0.42, 1.1, cz + 0.12, BRASS, { occlude: false }); k.box(w - 0.42, 1.8, cz + 0.05, w + 0.42, 1.86, cz + 0.12, BRASS, { occlude: false }); }
   ['TELEGRAMS', 'WIRE MONEY HOME', 'MONEY ORDERS'].forEach((t, i) => { k.artSlot('sign', wins[i], 2.55, cz + 0.04, 0.8, 0.18, 0, -1, undefined, undefined, 'int.mad.telegraph_window'); const a = k.art[k.art.length - 1]; if (a) a.text = t; });
   k.artSlot('sign', W / 2, 3.35, D0 - 0.02, 3.6, 0.5, 0, -1, undefined, undefined, 'int.mad.telegraph_sign'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'WESTERN REUNION · TELEGRAMS · MONEY ORDERS'; }
@@ -79,11 +82,12 @@ export function genTelegraph(c: GenCtx) {
   // the customers' side: slant-top writing stands with blank forms and a chained pen, a bench, the wall map, a clock
   SL.writingStand(k, { x: 2.7, z: 1.75, yaw: 0 }, 1.8, OAK);
   SL.standAshtray(k, 1.5, 1.8);
-  k.model('cash_register', wins[1] - 0.1, 1.05, cz + 0.42, Math.PI);
+  k.model('cash_register', wins[1] - 0.1, 1.05, cz + 0.36, 0);
   if (!k.low) { SL.ashtray(k, wins[0] + 0.3, 1.05, cz - 0.05); k.model('notepads', wins[0] - 0.2, 1.05, cz - 0.08, 0.1, 0.2); k.model('notepads', wins[2] - 0.2, 1.05, cz - 0.08, -0.1, 0.2); }
   P.bench(k, { x: 0.45, z: 3.4, yaw: Math.PI / 2 }, 2.0, OAK);
   if (!k.low) D.paperStacks(k, 0.45, 0.47, 2.3, 1);   // a left newspaper
-  k.artSlot('poster', x1 - 0.02, 2.25, 3.05, 1.9, 1.2, -1, 0, undefined, undefined, 'int.mad.telegraph_map'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'TELEGRAMS · CABLEGRAMS · MONEY ORDERS'; }
+  k.artSlot('poster', x1 - 0.02, 2.25, 3.0, 1.75, 1.15, -1, 0, undefined, undefined, 'int.mad.usmap'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'WESTERN REUNION TELEGRAPH SYSTEM|Principal relay offices and trunk circuits'; }
+  for (const [y, q] of [[2.84, 0.018], [1.66, 0.016]]) k.tube([x1 - 0.03, y, 2.08], [x1 - 0.03, y, 3.92], q, tint(OAK, '#3a2414'), 8);   // the map's rollers
   k.model('wall_clock', x1 - 0.01, 3.6, 3.05, -Math.PI / 2, 1.7);   // over the map
   // the door to the back office and the messengers' stair
   { const g = SL.officeDoor(k, { x: x1 - 1.0, z: D0, yaw: 0 }, 0.95, 2.2, OAK, tint(M.paper, '#d4ccb6'));
@@ -91,15 +95,18 @@ export function genTelegraph(c: GenCtx) {
   // light: two rows of fluorescent tubes on the old ceiling, the counter's green-shaded lamps
   for (let z = 1.7; z < D0 - 0.8; z += 2.5) for (const x of [W * 0.3, W * 0.7]) P.fluorescent(k, x, z, H, 1.22, 2.2, Math.PI / 2, r.chance(0.12) ? 1 : 0);
   if (!k.low) for (const w of wins) C.bankersLamp(k, w + 0.3, cz + 0.5, 1.05, 0.6);
-  P.trashCan(k, 3.95, 1.8); P.trashCan(k, 0.4, cz + 2.4);
+  P.trashCan(k, 0.45, 1.15); P.trashCan(k, 0.4, cz + 2.4);
   // (oversight mad_v7: "still sparse") a wall rack of blank forms by the door, a fern in the front corner, the wall calendar
   // and a greeting-rates card by the stair door; the counter front and the floor take scuffs
   { const fx = x1 - 0.02, fz = 0.95;
-    k.box(fx - 0.14, 1.0, fz, fx, 1.75, fz + 0.9, tint(OAK, '#5a3a20'), { collide: true });
+    for (const [a, b, d, e] of [[1.0, 1.02, 0, 0.9], [1.73, 1.75, 0, 0.9], [1.0, 1.75, 0, 0.02], [1.0, 1.75, 0.88, 0.9]]) k.box(fx - 0.14, a, fz + d, fx, b, fz + e, tint(OAK, '#5a3a20'), { collide: a === 1.0 && e === 0.9 && b > 1.1 });
     for (let r2 = 0; r2 < 3; r2++) for (let c2 = 0; c2 < 3; c2++) { const y = 1.04 + r2 * 0.24, z = fz + 0.04 + c2 * 0.28;
       k.box(fx - 0.135, y, z, fx - 0.005, y + 0.012, z + 0.26, tint(OAK, '#3a2410'), { occlude: false });
       if (!k.low) k.box(fx - 0.12, y + 0.012, z + 0.03, fx - 0.02, y + 0.05 + 0.03 * ((r2 + c2) % 3), z + 0.23, tint(M.paper, ['#f0e8d0', '#e8d8b8', '#f4d8c8'][(r2 + c2) % 3]), { occlude: false }); }
     k.artSlot('sign', fx - 0.15, 1.85, fz + 0.45, 0.8, 0.14, -1, 0, undefined, undefined, 'int.mad.telegraph_window'); const a = k.art[k.art.length - 1]; if (a) a.text = 'TELEGRAM BLANKS'; }
+  // the left wall: what the company wants to sell you, in frames, over the bench
+  for (const [z, w, t] of [[2.95, 0.62, "SAY IT IN|FEWER WORDS|They will|read it twice"], [2.05, 0.62, "MONEY|BY WIRE|Coast to coast|in 15 minutes*||*on a good day"], [1.15, 0.5, "TO OUR PATRONS|Kindly print.|Our operators have|no time to guess."]] as [number, number, string][]) { const h = w * 1.35; for (const [a, b, d, e] of [[-w / 2 - 0.03, w / 2 + 0.03, -h / 2 - 0.03, -h / 2], [-w / 2 - 0.03, w / 2 + 0.03, h / 2, h / 2 + 0.03], [-w / 2 - 0.03, -w / 2, -h / 2, h / 2], [w / 2, w / 2 + 0.03, -h / 2, h / 2]]) k.box(0.05, 2.0 + d, z + a, 0.075, 2.0 + e, z + b, tint(M.woodDark, '#3a2414'), { occlude: false });
+    k.artSlot('sign', 0.062, 2.0, z, w, h, 1, 0, undefined, undefined, 'int.mad.notice_house'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
   C.pottedPalm(k, x1 - 0.45, WALL_T + 0.45, tint(M.chrome, '#8a6a3a'), 1.3);
   k.artSlot('sign', 0.95, 1.85, D0 - 0.02, 0.42, 0.58, 0, -1, undefined, undefined, 'int.mad.notice_cal'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'JUNE 1974|S M T W T F S|. . . . . . 1|2 3 4 5 6 7 8|9 10 11 12 13 14 15|16 17 18 19 20 21 22|23 24 25 26 27 28 29|30'; }
   k.artSlot('sign', 4.1, 1.95, D0 - 0.02, 0.5, 0.62, 0, -1, undefined, undefined, 'int.mad.notice_holiday'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'SAY IT TO THE GRADUATE|Greeting telegram|on a decorated blank|15 words $1.95|Ask at any window'; }

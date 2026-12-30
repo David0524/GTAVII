@@ -238,7 +238,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   k.floor(cx0, cz0, L.x1, cz1, y0, s.finishes.hallFloor); k.ceiling(cx0, cz0, L.x1, cz1, y0 + H, M.ceilingPlaster);
   k.box(cx0, y0 - 0.25, cz0, L.x1, y0, cz1, M.concrete, { collide: true, faces: 0b000100 });
   k.wall(cx0, cz0, L.x1, cz0, y0, y0 + H, s.finishes.hall, 1, [{ s0: doorX - 0.45 - cx0, s1: doorX + 0.45 - cx0, y0, y1: y0 + 2.05, depth: 0.12 }]);
-  k.wall(L.x1, cz1, cx0, cz1, y0, y0 + H, s.finishes.hall, 1, [{ s0: L.x1 - (dx0 + 0.9), s1: L.x1 - dx0, y0, y1: y0 + 2.1, depth: 0 }]);
+  k.wall(L.x1, cz1, cx0, cz1, y0, y0 + H, s.finishes.hall, 1, [{ s0: L.x1 - (dx0 + 0.9), s1: L.x1 - dx0, y0, y1: y0 + 2.1, depth: 0 }], { thick: 0.12 });   // (0.2 m thick it stood 5 cm out on the stair's landing: 69 cm between it and the rail, and the player is 70 wide; Teddy never got to dinner by the stairs, M7)
   k.wall(cx0, cz1, cx0, cz0, y0, y0 + H, s.finishes.hall, 1); k.wall(L.x1, cz0, L.x1, cz1, y0, y0 + H, s.finishes.hall, 1);
   for (let x = cx0 + 1.2; x < L.x1; x += 3.5) P.globeLight(k, x, (cz0 + cz1) / 2, y0 + H, 1.4);
   if (ex > cx0 + 0.6 && ex < L.x1 - 0.6) k.at(y0, () => P.elevatorDoors(k, { x: ex, z: cz1 - 0.02, yaw: 0 }, 1.0, 2.2, doorMat));

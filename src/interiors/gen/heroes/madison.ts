@@ -36,7 +36,7 @@ export function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMa
   k.portalRect(cell, -1, d.s0, 0, d.s1, 0, 0, d.y1);
   if (!pair) k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: cell, cellB: -1, mat: doorMat });
   else { const J = 0.055, a = d.s0 + J, b = d.s1 - J, m = (a + b) / 2, top = d.y1 - J, B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => k.box(x0, y0, z0, x1, y1, z1, pair, { occlude: false });
-    B(d.s0 - 0.03, 0, -0.03, a, d.y1 + 0.02, 0.2); B(b, 0, -0.03, d.s1 + 0.03, d.y1 + 0.02, 0.2); B(a, top, -0.03, b, d.y1 + 0.02, 0.2); B(d.s0 - 0.03, 0, -0.06, d.s1 + 0.03, 0.016, 0.24); if (t) { B(t.s0 - 0.03, t.y0, 0, t.s0 + 0.03, Math.min(t.y1, H - 0.05), 0.14); B(t.s1 - 0.03, t.y0, 0, t.s1 + 0.03, Math.min(t.y1, H - 0.05), 0.14); }
+    B(d.s0 - 0.03, 0, -0.03, a, d.y1 + 0.02, 0.2); B(b, 0, -0.03, d.s1 + 0.03, d.y1 + 0.02, 0.2); B(a, top, -0.03, b, d.y1 + 0.02, 0.2); B(d.s0 - 0.03, 0, -0.06, d.s1 + 0.03, 0.016, 0.24); if (t) { const up = Math.min(t.y1 + 0.15, H - 0.05); /* into the front's bar over the glass */ B(t.s0 - 0.03, t.y0, 0, t.s0 + 0.03, up, 0.14); B(t.s1 - 0.03, t.y0, 0, t.s1 + 0.03, up, 0.14); }
     k.door(`${u.id}:street`, a, 0.016, 0.12, m - a, top - 0.02, 0, -1, { street: true, glazed: true, push: true, cellA: cell, cellB: -1, mat: doorMat }); k.door(`${u.id}:street_b`, b, 0.016, 0.12, b - m, top - 0.02, Math.PI, 1, { glazed: true, push: true, cellA: cell, cellB: -1, mat: doorMat }); }
   return fo;
 }
@@ -207,7 +207,7 @@ export function genProwCigar(c: GenCtx) {
     SL.humidor(k, { x: C[0] - X[0] * hw - Z[0] * hd, z: C[1] - X[1] * hw - Z[1] * hd, yaw }, hw * 2, hd * 2, 2.0, MAHOG); }
   const rack = { x: fB[0] - 0.4, z: 0.6, yaw: Math.PI };
   P.shelves(k, rack, 1.4, { h: 1.6, d: 0.3, levels: 4, goods: 'boxes', fill: 0, mat: tint(M.steel, '#5a5a52') });
-  { const MAGS = ['SATURDAY COURIER|Fall Fashion Issue|Inside the Garden', 'SHOP & BENCH|Build a Hi-Fi|The 1975 Cars', "SCREEN WHISPERS|Hollywood's New Faces", 'TELE-WEEK|Fall Season Preview', 'CASEBOOK DETECTIVE|The Bowery Ripper', 'ROD & CREEL|Stripers in the Sound', 'MOTOR SPORT MONTHLY|Watkins Glen Report', 'GOTHAM NIGHTS|Where to Dance Now', 'HOME & HEARTH|Thanksgiving Menus', 'SPORT PAGES|Knicks Repeat?', 'THE WEEKLY LEDGER|Gas Lines Ahead', 'STARGAZER|Your 1975 Stars', 'PICTURE WEEK|The Moon, Five Years On', 'COUNTRY & TOWN|Autumn in Vermont'];
+  { const MAGS = ['SATURDAY COURIER|Fall Fashion Issue|Inside the Garden', 'SHOP & BENCH|Build a Hi-Fi|The 1975 Cars', "SCREEN WHISPERS|Hollywood's New Faces", 'TELE-WEEK|Fall Season Preview', 'CASEBOOK DETECTIVE|The Bowery Ripper', 'ROD & CREEL|Stripers in the Sound', 'MOTOR SPORT MONTHLY|Watkins Glen Report', 'GOTHAM NIGHTS|Where to Dance Now', 'HOME & HEARTH|Thanksgiving Menus', 'SPORT PAGES|Knicks Repeat?', 'THE WEEKLY LEDGER|Gas Lines Ahead', 'SATURN DID IT|Your 1975 Stars', 'PICTURE WEEK|The Moon, Five Years On', 'COUNTRY & TOWN|Autumn in Vermont'];
     for (let l = 0; l < 4; l++) { const y = 0.12 + (l * (1.6 - 0.25)) / 4; for (let q = 0; q < 5; q++) { if (k.low && q % 2) continue; const wx = rack.x - 0.12 - q * 0.27, wz = rack.z - 0.2;
       k.box(wx - 0.105, y, wz - 0.008, wx + 0.105, y + 0.28, wz + 0.006, tint(M.paper, '#e8e0cc'), { occlude: false });   // the magazine on its shelf
       k.artSlot('sign', wx, y + 0.14, wz + 0.0065, 0.2, 0.27, 0, 1, undefined, undefined, 'int.mad.mag'); const a = k.art[k.art.length - 1]; if (a) a.text = MAGS[(q + l * 5) % MAGS.length]; } }

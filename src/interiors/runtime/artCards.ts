@@ -3,6 +3,7 @@
  * not image-pack art). Engine: for an art slot whose id is in ART_TEXT with kind 'letterboard' (isProceduralArt), use
  * artCardTexture(id, w / h) instead of looking for an image. Main thread (canvas). Cached per id and aspect.
  */
+import { drawUsMap } from './usMap';
 import { photoTexture, releasePhotos } from './photoCards';
 import { isShopArt, drawShopArt } from './shopCards';
 import { goodsCanvas, GOODS_W, GOODS_RH } from '../goodsPaint';
@@ -88,11 +89,11 @@ export function slatCardTexture(art: string, text: string, aspect: number, image
 
 /** Printed paper slots with their copy in ArtSlotOut.text (the Madison Sq rooms, oversight mad_v2): magazine covers
  *  ("MASTHEAD|cover line|cover line"), posted notices and rate cards ("TITLE|row|row"), price cards ("$1.98"). */
-export const isPaperArt = (art: string) => /\.(mag|notice|ratecard|price|dir|turncard)(_|$)/.test(art);
+export const isPaperArt = (art: string) => /\.(mag|notice|ratecard|price|dir|turncard|usmap)(_|$)/.test(art);
 function paperCardTexture(art: string, text: string, aspect: number): THREE.Texture {
-  const kind = /\.mag/.test(art) ? 'mag' : /\.price/.test(art) ? 'price' : /\.dir/.test(art) ? 'dir' : /\.turncard/.test(art) ? 'turncard' : 'notice', H = kind === 'price' ? 64 : kind === 'dir' ? 512 : 256;
+  const kind = /\.mag/.test(art) ? 'mag' : /\.price/.test(art) ? 'price' : /\.dir/.test(art) ? 'dir' : /\.turncard/.test(art) ? 'turncard' : /\.usmap/.test(art) ? 'usmap' : 'notice', H = kind === 'price' ? 64 : kind === 'usmap' ? 768 : kind === 'dir' || /\.ratecard/.test(art) ? 512 : 256;
   const key = `paper:${art}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
-  const W = Math.max(32, Math.min(1024, Math.round(H * aspect)));
+  const W = Math.max(32, Math.min(kind === 'usmap' ? 1280 : 1024, Math.round(H * aspect)));
   const cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   let h = 0; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8) / 16777216; };
   const [title, ...rows] = text.split('|');
@@ -104,6 +105,7 @@ function paperCardTexture(art: string, text: string, aspect: number): THREE.Text
     const lay = coverLayout(title);
     if (lay === 'photo' && canPaint) { const img = newImage(); img.onload = () => { drawCover(g, W, H, title, rows, mkRnd(title), img); tex.needsUpdate = true; }; img.src = `${base.url}textures/interiors/covers/c${hashStr(title) % 8}.jpg`; }
     return tex;
+  } else if (kind === 'usmap') { drawUsMap(g, W, H, title, rows[0] ?? '', rnd);
   } else if (kind === 'dir') {
     // a lobby directory: grooved black felt, the building's name in gold, white push-in letters for the tenants and floors
     g.fillStyle = '#121210'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 1; for (let y = 0; y < H; y += H / 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
@@ -126,7 +128,8 @@ function paperCardTexture(art: string, text: string, aspect: number): THREE.Text
     { const e = Math.floor(rnd() * 4), cg = e < 2 ? g.createLinearGradient(e ? W : 0, 0, e ? W * 0.82 : W * 0.18, 0) : g.createLinearGradient(0, e > 2 ? H : 0, 0, e > 2 ? H * 0.85 : H * 0.15); cg.addColorStop(0, 'rgba(70,50,20,0.35)'); cg.addColorStop(1, 'rgba(70,50,20,0)'); g.fillStyle = cg; g.fillRect(0, 0, W, H); }
     g.fillStyle = '#18161a'; g.textAlign = 'center'; g.textBaseline = 'top'; const tp = fit(title, H * 0.12, W * 0.9, 'bold'); g.fillText(title, W / 2, H * 0.06);
     g.fillRect(W * 0.08, H * 0.08 + tp * 1.15, W * 0.84, Math.max(1, H * 0.008));
-    g.font = `${Math.round(Math.min(H * 0.065, (H * 0.7) / Math.max(1, rows.length) * 0.8))}px "Courier New", Courier, monospace`; g.textAlign = 'left';
+    let rp = Math.min(H * 0.065, (H * 0.7) / Math.max(1, rows.length) * 0.8); const rf = () => { g.font = `${rp.toFixed(1)}px "Courier New", Courier, monospace`; }; rf(); g.textAlign = 'left';
+    const rw = Math.max(1, ...rows.map((r) => g.measureText(r).width)); if (rw > W * 0.84) { rp *= W * 0.84 / rw; rf(); }   // the longest line fits the sheet
     rows.forEach((r, i) => g.fillText(r, W * 0.08, H * 0.12 + tp * 1.3 + i * (H * 0.72 / Math.max(6, rows.length))));
     g.fillStyle = 'rgba(214,200,150,0.55)'; for (const sx of [0, 1]) { g.save(); g.translate(sx ? W * 0.88 : W * 0.12, H * 0.03); g.rotate((sx ? 0.5 : -0.5) + (rnd() - 0.5) * 0.3); g.fillRect(-W * 0.1, -H * 0.025, W * 0.2, H * 0.06); g.restore(); }   // tape
     if (rnd() < 0.3) { g.save(); g.globalCompositeOperation = 'destination-out'; const c = rnd() < 0.5; g.beginPath(); g.moveTo(c ? 0 : W, H); g.lineTo(c ? W * (0.15 + rnd() * 0.15) : W * (0.85 - rnd() * 0.15), H); g.lineTo(c ? 0 : W, H * (0.8 - rnd() * 0.12)); g.fill(); g.restore(); }   // torn corner
@@ -507,7 +510,7 @@ function goodsRowTexture(row: number, text: string, aspect: number): THREE.Textu
 function drawFacings(g: CanvasRenderingContext2D, W: number, H: number, seed: number) {
   let h = seed || 1; const rnd = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; };
   const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
-  const GROCERY = ['PEP-UP', 'COLA-COMA', 'KETCHWELL', 'EMBERLY', 'DEL VISTA', 'CORN CRUNCHIES'];   // grocery names from goodsAtlas.BRANDS (registered)
+  const GROCERY = ['PEP-UP', 'COLA-COMA', 'KETCHWELL', 'EMBERLY', 'DEL VISTA', 'CORN RUBBLE'];   // grocery names from goodsAtlas.BRANDS (registered)
   const COLS = ['#c8281e', '#e8c040', '#2a5a9a', '#3a8a4a', '#e07020', '#f4f0e0', '#7a1a4a', '#1e3e78', '#d8c060', '#8a1a1a'];
   const side = (x: number, y: number, w: number, hh: number, col: string) => {
     g.fillStyle = col; g.fillRect(x, y, w, hh);
