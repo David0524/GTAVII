@@ -74,6 +74,22 @@
     "date": "2022 to 2025",
     "shows": "The whole front in color from both sides, balconies, entrance",
     "rights": "photographers' own: study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/paulwrightuk/7865651030/",
+    "archive": "Flickr, Paul Wright",
+    "callNumber": "7865651030",
+    "date": "November 1983 (caption)",
+    "shows": "The entrance from the sidewalk looking west, black and white: canopy with broad dark and white stripes, dark edge with HOTEL CHELSEA in large white serif capitals, thin poles at the curb; porch columns pale, slender, in groups on tall paneled dark pedestals; restaurant canopy beyond",
+    "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/scalleja/642546549",
+    "archive": "Flickr",
+    "callNumber": "642546549",
+    "date": "June 18, 2007",
+    "shows": "Middle pavilion and west run from below: even deep red front, narrow pale bands, black vertical sign",
+    "rights": "CC BY-SA 2.0; study only"
    }
   ],
   "records": [
@@ -91,7 +107,8 @@
   "openQuestions": [
    "Shop fronts, awnings and canopy in 1974 (is the red and white striped canopy that old?)",
    "Color of the brick, bands and window frames in 1974, before the repairs of 1990",
-   "To look up by hand: city landmark photographs of 1966, https://nyclandmarks.lunaimaging.com/luna/servlet/detail/NYClandmarks~2~2~384~24441:Chelsea-Apartments (the site asks for an access check)"
+   "To look up by hand: city landmark photographs of 1966, https://nyclandmarks.lunaimaging.com/luna/servlet/detail/NYClandmarks~2~2~384~24441:Chelsea-Apartments (the site asks for an access check)",
+   "Canopy of 1974: striped as in November 1983, or another? 1983 is the nearest picture found."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Right place, height and depth, but the game draws a flat beige slab with even windows, no balconies, gables, chimneys, roof or sign.",
