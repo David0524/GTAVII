@@ -20,6 +20,9 @@ stop | sentimental | You still take it light? Some things they can't take off a 
 resume | dry | Like I was saying, before you got hungry.
 resume | wry | Where was I. Doesn't matter. Walk.
 resume | patient | You done shopping? Good. So.
+late | wry | Past midnight, kid. You had a desk at eleven. I only mention it.
+late | dry | Two in the morning. I've had marriages shorter than this walk.
+late | patient | You hear that? That's the milk trucks. That's how long we've been going to Thirty-First.
 mission.the_address#o6b | char.tina_mercado
 wrong | quick | Del. Thirty-Ninth is that way. My feet know it and they hate you.
 wrong | wry | Is this the scenic route? I've seen it. It's got Lonnie in it.
@@ -54,6 +57,7 @@ HOW = {
  "hit": "The player knocks down, strikes, robs or drives into somebody who did nothing, with the companion in sight. At most once in 12 s; three hits in a minute: the third line, then silence.",
  "stop": "Only where there is one. The player goes into a shop or buys from a cart while the companion walks along: one line, as the door opens or the thing is paid for. Not twice in 60 s.",
  "resume": "Only where there is one. A piece of the walk's talk was cut off because the player went into a shop, a fight or out of earshot (over 15 m). The line being spoken ends; the rest of the piece waits. Back within 12 m for 2 s: one `resume` line, then the piece goes on with its next line. Nothing of the piece is lost, nothing is said twice.",
+ "late": "Only where there is one, and in order, each once in the mission: the first after midnight, the second after 2 a.m., the third after 4 a.m., while the companion is within 12 m and nobody else is speaking. If one was missed, it is dropped, never said late.",
  "both": "Waits for a story line that is playing and never cuts one off. One shuffle bag per kind; the bag's first line is never the last one heard. Never in a fight or a chase the story started. In M22 a detour that puts distance between Tina and Lonnie's crew is not the wrong way: count `wrong` only when nobody follows.",
  "cab": "npc.cab_fare: any fare in the player's cab, together with the pool barks.cab_fare. `hit` is a pedestrian or another car.",
 }
@@ -78,7 +82,7 @@ def main():
     for p in (C / "missions").glob("*.json"):
         d = json.loads(p.read_text())
         err += [f"no lines: {d['id']}#{o['id']}" for o in d["objectives"] if o["type"] == "escort" and f"{d['id']}#{o['id']}" not in out]
-    t = [l["text"] for v in out.values() for k in ("wrong", "hit", "stop", "resume") for l in v.get(k, [])]; err += [f"twice: {x}" for x in set(t) if t.count(x) > 1]
+    t = [l["text"] for v in out.values() for k in ("wrong", "hit", "stop", "resume", "late") for l in v.get(k, [])]; err += [f"twice: {x}" for x in set(t) if t.count(x) > 1]
     s = json.dumps({"id": "companions", "note": "Built by narrative/tools/companions.py; edit there. What somebody at the player's side says when the player goes the wrong way or hits people.", "how": HOW, "lines": out}, ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text() != s: err.append("out of date")

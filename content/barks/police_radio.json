@@ -1,7 +1,7 @@
 {
   "id": "barks.police_radio",
   "core": false,
-  "note": "Dispatch ('Central') and car chatter: the main heat cue (CORE_SYSTEMS). Plain-English period style; no real call signs. {placeholders} are filled by Gameplay from the witness description.",
+  "note": "Dispatch ('Central') and car chatter: the main heat cue (CORE_SYSTEMS). Plain-English period style; no real call signs. {placeholders} are filled by Gameplay from the witness description. pursuit_foot fits any street; pursuit_fence only when he has just climbed over something, pursuit_roof only when he was last seen on a roof.",
   "lines": [
     {
       "context": "report",
@@ -196,13 +196,13 @@
       "voice": "dispatcher"
     },
     {
-      "context": "pursuit_foot",
+      "context": "pursuit_fence",
       "emotion": "breathless",
       "text": "Car six, on foot! He's going {direction} on {street}! Over the fence!",
       "voice": "car"
     },
     {
-      "context": "pursuit_foot",
+      "context": "pursuit_roof",
       "emotion": "breathless",
       "text": "Central, I lost him on the roofs. He's up top somewhere. Send a car to {street}.",
       "voice": "car"
@@ -326,6 +326,24 @@
       "emotion": "grave",
       "text": "Sergeant to all cars: you see him, you call it in. You don't go alone. Understood?",
       "voice": "sergeant"
+    },
+    {
+      "context": "pursuit_foot",
+      "emotion": "breathless",
+      "text": "Central, foot pursuit, {street}! This one runs like the rent's due!",
+      "voice": "car"
+    },
+    {
+      "context": "pursuit_foot",
+      "emotion": "breathless",
+      "text": "On foot, {street}! Lost my hat, Central! Not the suspect. Just the hat!",
+      "voice": "car"
+    },
+    {
+      "context": "pursuit_foot",
+      "emotion": "breathless",
+      "text": "I'm on foot, {street}! This one's younger than me, Central! Send somebody younger!",
+      "voice": "car"
     }
   ],
   "audio": {

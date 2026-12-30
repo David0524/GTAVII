@@ -27,7 +27,7 @@
       "lensMm": 28,
       "move": "static",
       "framing": "The prow; Nick's sedan parked on the sidewalk; Delphine arriving on foot",
-      "blocking": "",
+      "blocking": "Nick waits by his car with a street pretzel in wax paper and a fat envelope beside him on the fender. The envelope lies there the whole scene and nobody touches it. On Delphine's 'No.' he picks up the pretzel instead and tears it once",
       "beats": [
         "l1",
         "l2b",
@@ -92,12 +92,34 @@
       ]
     },
     {
+      "id": "s3p",
+      "type": "insert",
+      "lensMm": 100,
+      "move": "static",
+      "framing": "Nick's hands over the fender: the half pretzel torn a second time, salt falling on the envelope with the eighteen thousand",
+      "blocking": "Three pieces, none of them even. Delphine's hand comes in from the left and takes the biggest. Teddy's hand stays out of frame",
+      "beats": [
+        "No line. The only thing that night anybody divides three ways"
+      ],
+      "durationSec": 3,
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "out of frame",
+          "eyes": "out of frame",
+          "body": "hands only: tears slowly, a furrier's thumbs",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
       "id": "s4",
       "type": "two-shot",
       "lensMm": 50,
       "move": "static",
       "framing": "Delphine and Nick",
-      "blocking": "",
+      "blocking": "Each of them has a piece. Nick eats while Delphine speaks; Delphine takes her one clear bite while Nick speaks. If flag.ledger_kept: Teddy never took his, and Nick is left holding two pieces",
       "beats": [
         "l4a/l4b/l4c/l4d by resolution",
         "l5a/l5b/l5c by resolution"
@@ -182,7 +204,7 @@
           "who": "char.teddy_arce",
           "face": "the opening's line, older",
           "eyes": "up at the Flatiron",
-          "body": "hands in pockets, the same hip as the opening",
+          "body": "hands in pockets, the same hip as the opening; the pretzel is gone",
           "lipSync": "full"
         }
       ]
