@@ -26,7 +26,10 @@ const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches||/reduce/.te
 function even(p){const d=[0];for(let i=1;i<p.length;i++)d.push(d[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const o=[];let j=0;for(let i=0;i<N;i++){const t=d[d.length-1]*i/(N-1);while(j<d.length-2&&d[j+1]<t)j++;const k=(t-d[j])/(d[j+1]-d[j]||1);o.push([mix(p[j][0],p[j+1][0],k),mix(p[j][1],p[j+1][1],k),mix(p[j][2],p[j+1][2],k)])}return o}
 const arc=(cx,cy,r,a,b,w,n=70)=>Array.from({length:n+1},(_,i)=>{const t=(a+(b-a)*i/n)*Math.PI/180;return[cx+r*Math.cos(t),cy+r*Math.sin(t),w]});
 const bez=(p,q,r,s,w,n=70)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[0,1].map(k=>u*u*u*p[k]+3*u*u*t*q[k]+3*u*t*t*r[k]+t*t*t*s[k]).concat(w)});
-const TITLE=()=>{const s=Math.max(W/1920,H/1080),q=(x,y)=>[(x-960)*s+W/2,(y-540)*s+H/2],c=W-770,a=q(1004,731),d=(c-a[0])/146;return even([...bez(q(930,700),q(950,709),q(980,721),a,45*s,12),...bez(a,[a[0]+114*d,a[1]+44],[c,a[1]+11],[c,a[1]-91],45),[c,-60,45]])};
+// the picture behind the title can be changed: the road's end of the line (where it leaves the paint) is all the line needs to know. ?title=park shows the older one
+const VIEWS={rain:{src:'a/title_rain.jpg',road:[[985,880],[994,880],[1002,880],[1010,880]],up:[84,0,0,-90,-210]},park:{src:'a/title.jpg',leaves:1,road:[[930,700],[950,709],[980,721],[1004,731]],up:[114,44,0,11,-91]}},VIEW=VIEWS[(location.search.match(/title=(\w+)/)||[])[1]]||VIEWS.rain;
+const ZOOM=()=>1.03-Math.min(S.t,8)*.003;   // the picture's slow move; the end of the line goes with it
+const TITLE=()=>{const s=Math.max(W/1920,H/1080)*ZOOM(),q=([x,y])=>[(x-960)*s+W/2,(y-540)*s+H/2],c=W-770,r=VIEW.road.map(q),a=r[3],u=VIEW.up,k=VIEW.leaves?(c-a[0])/146:1;return even([...bez(...r,45*s,12),...bez(a,[a[0]+(VIEW.leaves?u[0]*k:(c-a[0])*.62),a[1]+u[1]],[c,a[1]+u[3]*(VIEW.leaves?1:.42)],[c,a[1]+u[4]],45).map((p,i,l)=>[p[0],p[1],45*mix(s,1,i/(l.length-1))]),[c,-60,45]])};
 // the way through the city stays on the picture, the row of pages stays at the foot of the screen
 const CITY=p=>p.map(([x,y,w])=>{const t=clamp((912-y)/186),k=t*t*(3-2*t);return[x<0?x:x+CX*mix(clamp(x/1220),1,k),mix(y+H-1080,y+CY,k),w]});
 const cam=(()=>{const e=[0,-.98,1],f=[0,1.12,-1],n=Math.hypot(...f),F=f.map(v=>v/n),U=[0,-F[2],F[1]];return(x,y,z=0)=>{const d=[x-e[0],y-e[1],z-e[2]],q=d[1]*F[1]+d[2]*F[2],k=1920/q;return[960+d[0]*k,540-(d[1]*U[1]+d[2]*U[2])*k]}})();   // the lens of the counter's picture: 36 mm
@@ -55,6 +58,7 @@ D.forEach(([n,c],i)=>{word('shop',n,84,914,i===2?124:176,{big:1,foot:1,at:0,on:(
 word('shop','Egg cream<br><span class=y>35¢</span>',1072,578,36,{pic:1,at:.36,on:()=>S.dish!==1});word('shop','Blue-plate<br>special<br><span class=y>$1.75</span>',1640,390,36,{pic:1,at:.4,on:()=>S.dish!==2});
 word('shop','<span class=y>Mrs. Halloran</span>&ensp; Sit anywhere that isn’t sticky. Tuna’s fresh. Fresh-ish.',84,74,27,{c:'b',at:.45});
 word('play','Walk up Broadway<br>with Mayhew',404,868,60,{foot:1,c:'h sh',at:.35,st:'line-height:.9'});word('play','2 blocks · Broadway &amp; W 26th St',408,980,28,{foot:1,c:'b sh',at:.42});word('play','8:43',0,104,88,{c:'h sh',right:84,at:.3});
+if(!VIEW.leaves)$('leaves').style.display='none';$('b_title').src=VIEW.src;
 const M=['title','map','shop','play'].map(()=>0)&&word('*','',0,0,56,{c:'h y sh',right:84,at:.3});
 M.e.innerHTML='$'+[0,1].map(i=>`<span class=roll data-i=${i}>${Array.from({length:10},(_,k)=>`<i>${k}</i>`).join('')}</span>`).join('')+'.'+[2,3].map(i=>`<span class=roll data-i=${i}>${Array.from({length:10},(_,k)=>`<i>${k}</i>`).join('')}</span>`).join('');
 const wheels=[4,3,1,5].map(x=>new Sp(x,120,17));
@@ -76,7 +80,7 @@ function frame(dt){S.t+=dt;const on=S.t-S.since;S.go=REDUCE?1:Math.min(1,S.go+dt
   for(const k in vis){vis[k].to=S.screen===k?1:0;vis[k].step(dt)}
   const v=k=>clamp(vis[k].x),set=(id,o,tr)=>{const e=$(id);e.style.opacity=o;e.style.visibility=o<.004?'hidden':'';if(tr!==undefined)e.style.transform=tr};
   const z=(k,a)=>`scale(${1+(1-v(k))*a})`,intro=clamp(S.t/.8);
-  set('b_title',v('title')*intro,`scale(${1.03-Math.min(S.t,8)*.003+(1-v('title'))*.05})`);set('leaves',v('title')*intro,$('b_title').style.transform);set('sh_title',v('title')*intro);
+  set('b_title',v('title')*intro,`scale(${ZOOM()+(1-v('title'))*.05*(S.screen==='title'?0:1)})`);set('leaves',v('title')*intro,$('b_title').style.transform);set('sh_title',v('title')*intro);
   set('b_map',v('map'),z('map',.10));set('sh_map',v('map'));
   set('b_shop',v('shop'),z('shop',.03));set('shadow',v('shop')*clamp((on-.25)/.2)*(S.screen==='shop'));set('dishes',v('shop'),z('shop',.03));set('b_play',v('play'));set('sh_play',v('play'));
   set('mini',S.screen==='play'?clamp((on-.32)/.16):0,`scale(${S.screen==='play'?.8+.2*ease(clamp((on-.3)/.35)):1})`);

@@ -46,5 +46,5 @@ for i,n in enumerate(N):
     b+=f'<div class=a style="left:{ox}px;top:{oy}px;width:950px;height:505px;overflow:hidden"><img src="../{"day_hud" if i in (1,4) else "p4/fight0"}.png" style="position:absolute;left:-970px;top:0;width:1920px"><svg style="position:absolute;left:0;top:0" width=950 height=505>{BAR}{s}</svg><div class="a sp sh" style="right:84px;top:122px;font-size:56px">{n[0].upper()+n[1:]}</div></div>'
 out('n_police',b)
 # --- the two older ones in the final letters
-for a,z in (('line_phone','n_phone'),('t_failed','n_failed')):
+for a,z in (('line_phone','n_phone'),('t_failed2','n_failed')):
     s=open(f'ui/{a}.html').read(); open(f'ui/{z}.html','w').write(s.replace('</style>','</style>'+FR,1).replace('a call</div>','a call</div>'))

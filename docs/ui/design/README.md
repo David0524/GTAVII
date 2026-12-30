@@ -5,6 +5,10 @@ The current state is [line4_board.jpg](line4_board.jpg), with the decisions of t
 it is not in the game yet. Teddy walks alone there although the words name Mayhew.
 Everything below the rule at the end of this section is the way there.
 
+## The title picture
+A street after rain (the look critic's picture of the game, claude/look-critic-74 a31a66549). The line is a stripe painted on the wet road in the picture's own perspective (`tools/ui/design/titlerain.py`) and lifts off into the menu.
+The picture can be changed: a view is a file and the four points where the line leaves the road (`VIEWS` in the prototype; `?title=park` shows the first one).
+
 ## Screen shapes ([line6_sizes.jpg](line6_sizes.jpg))
 The prototype fills every shape without bars: Steam Deck (16:10), 21:9 and 4:3. One unit is a 1920th of the width or a 1080th of the height, whichever is less. Words and the line hang on the edges and corners;
 names on the map and prices at the counter hang on their thing in the picture. The map and the counter are rendered with a margin (2560x1440). The smallest words are 25 px at 1080p and 16.7 px on a Deck
@@ -14,7 +18,8 @@ names on the map and prices at the counter hang on their thing in the picture. T
 - **Record:** the groups are stops; the share of the city is the one large number. **Custody:** the yellow line runs into the police's sawhorse. **Hospital:** the line is the heartbeat. **Cut** and **phone** in the final letters.
 - **Police:** five square stops that fill from the edge of the screen, with gameplay's own words. When they have lost you the stripes turn gray and a ring empties beside them.
 - **Words** are the game's; the figures are samples. The headline alphabet still lacks a percent sign, so Libre Franklin stands in for it.
-- The pause menu opens on the map, which is in the film. Pockets and Business are not drawn yet.
+- The pause menu opens on the map, which is in the film. **Pockets:** each place to carry things is a stop, with who can see it. **Business:** the line is the take of the last eight weeks.
+- **By day over a cloud**, at 1280x800, the police words keep about 7.4 to 1 at the edge of the letters and 3.7 five pixels further out; their dark rim does the work.
 
 ## Cost
 Measured in the prototype at 1280x800, without a graphics card and while another program was busy: the script of one frame takes about 1 ms (median), 1 to 7 ms at the 95th percentile. Pictures, letters and code of the four screens weigh 1.9 MB.
