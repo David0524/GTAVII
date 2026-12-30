@@ -629,7 +629,9 @@ const mirrored = (n: N): N => (n === normalView ? reflectVector : ((positionView
 /** The panorama holds the sky near a lit wall's level (it also fills the shade): a mirror sees it at its real range. */
 const ranged = (t: N, n: N, top: N = float(4)): N => { const c: N = t.rgb; return CROWN && n !== normalView ? c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722))).mul(top).add(1)) : c; };
 /** The same for glass: a window shows the sky once, not five times over (at 19:40 rear windows stood white and shut). */
-export const GLASS_RANGE = 0.6;
+export const GLASS_RANGE = 0.15;
+/** Glass over a 4% mirror: 6% face on. At 7.6% and the range above, side windows at 19:40 were a white film over the driver. */
+export const GLASS_WEIGHT = 1.5;
 const lacquerK = frameUniform(1), dayK = frameUniform(1);
 /**
  * How much of the panorama the scene's lights let a pixel mirror: 1 in the open, less in a building's shade (the baked
@@ -1291,7 +1293,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
     // the pane mirrors the car panorama (street, sky and lamp heads), not each of the scene's lights: what direct light
     // is left on the surface is a faint glint. Cheaper too: no clearcoat per light
     if (physical) {
-      const mirror = lacquerLobe(float(1).sub(br).mul(float(1.9)).mul(float(1).sub(part.mul(0.8))), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)), undefined, paneNormal(p), float(GLASS_RANGE));
+      const mirror = lacquerLobe(float(1).sub(br).mul(float(GLASS_WEIGHT)).mul(float(1).sub(part.mul(0.8))), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)), undefined, paneNormal(p), float(GLASS_RANGE));
       if (mirror) glass.emissiveNode = mirror;
       glass.specularIntensityNode = mix(float(0.12), float(0.6), crazed);
     }

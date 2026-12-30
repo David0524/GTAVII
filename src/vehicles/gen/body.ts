@@ -412,7 +412,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   if (REAR_DOORS.has(m.cls)) rearDoors(b, m, Z, halfW, lod);
 
   // ---------------------------------------------------------------- cargo modules
-  for (const c of m.cargo ?? []) cargo(b, c, Z, lod, m.cls === 'boxtruck');
+  for (const c of m.cargo ?? []) { cargo(b, c, Z, lod, m.cls === 'boxtruck'); if (c.skirt !== undefined) boxSkirt(b, m, c, c.skirt, Z, lod); }
   // mud flaps behind the rear wheels of trucks with a body on the frame
   if (lod === 0 && m.cargo?.some((c) => c.kind === 'box' || c.kind === 'packer' || c.kind === 'flatbed' || c.kind === 'tank')) {
     const sR = m.sF + m.wheelbase + m.wheelR + 0.14, xR = (m.trackR ?? m.track) / 2;
@@ -1827,6 +1827,26 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
 export const FLAT_STAKE = 0.55;
 /** Height of a box body's rub rail above its floor: clear below the side lettering (fleet decal). */
 export function boxRubRail(c: CargoSpec): number { const h = c.y1 - c.y0, w = (c.s1 - c.s0) * 0.8, dh = Math.min(w / 4, h * 0.6); return Math.max(0.2, h / 2 + 0.1 - dh / 2 - 0.08); }
+/** The lower body of a walk-in box: side panels down to `low`, a flat-topped opening at the rear wheel, the tail closed. */
+function boxSkirt(b: GeoBuilder, m: ModelSpec, c: CargoSpec, low: number, Z: (s: number) => number, lod: 0 | 1) {
+  const sR = m.sF + m.wheelbase, R = m.wheelR, r = R + 0.085, top = c.y0 + 0.004, x = c.hw, lid = c.y0 - 0.012, n = lod === 0 ? 20 : 8;
+  // the lower edge from the front corner to the tail, round the wheel
+  const a0 = Math.asin(Math.max(-1, Math.min(1, (low - R) / r))), edge: [number, number][] = [[c.s0, low]];
+  for (let k = 0; k <= n; k++) { const t = Math.PI - a0 - (Math.PI - 2 * a0) * (k / n); edge.push([sR + Math.cos(t) * r, Math.min(lid, R + Math.sin(t) * r)]); }
+  edge.push([c.s1, low]);
+  for (const sx of [1, -1]) {
+    const line = (xx: number, y?: number) => edge.map(([s, e]) => [sx * xx, y ?? e, Z(s)] as V3);
+    b.grid([line(x, top), line(x)], c.slot, { facing: [sx, 0, 0] });
+    b.grid([line(x), line(x - 0.03)], c.slot, { facing: [0, -1, 0] }); // the folded edge
+    // the wheel box: dark, so nothing is seen through the body
+    const arch = edge.slice(1, -1), rim = (xx: number) => arch.map(([s, e]) => [sx * xx, e, Z(s)] as V3);
+    b.grid([rim(x - 0.03), rim(x - 0.42)], 'under', { facing: [0, -1, 0] });
+    b.grid([rim(x - 0.42), arch.map(([s]) => [sx * (x - 0.42), low - 0.1, Z(s)] as V3)], 'under', { facing: [sx, 0, 0] });
+    for (const [s0, s1] of [[c.s0, edge[1][0]], [edge[edge.length - 2][0], c.s1]]) if (s1 - s0 > 0.15) b.box('trim', sx * (x + 0.004), low + 0.02, Z((s0 + s1) / 2), 0.016, 0.03, s1 - s0 - 0.02); // rub strip
+  }
+  for (const [s, f] of [[c.s0, -1], [c.s1, 1]] as const) b.grid([[[-x, top, Z(s)], [x, top, Z(s)]], [[-x, low, Z(s)], [x, low, Z(s)]]], c.slot, { facing: [0, 0, f] });
+}
+
 function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1, rollUp = false) {
   if (c.kind === 'ladder') {
     // two rails with rungs, rising from y0 at s1 (base) to y1 at s0 (tip)
