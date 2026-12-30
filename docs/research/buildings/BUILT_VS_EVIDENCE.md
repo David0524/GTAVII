@@ -63,3 +63,20 @@ Game: my own pictures from exteriors-garment-74 (1d51f169e), 13:00, high: `shots
 | 16 | 326-328 (378) | brick house of five floors with a fire escape | 1966: two old tenements, high stoops, fire escapes. 1980s: parking | open which holds for 1974; the house may stay, better as two with stoops |
 
 Right there: the white corner house on the north side with its arches, the gray corner on the south side, 332 with its fire escapes, the big loft at 336-342, the car lot on the north side toward Ninth, the trucks.
+
+## 7. Times Square, W 46th to W 49th
+
+Game: `timessq/duffy_square_1300.jpg`, `broadway_w46_1300.jpg` (December 30, 11:13) and the same two at 21:30 (15:50), exteriors-timessq-74; code of 5fed00fbd where a picture is older. Evidence: the dated pictures named in [1018](1018.md), [1019](1019.md), [1020](1020.md), [999](999.md), [1000](1000.md).
+
+**Settled since [the list of this morning](IN_GAME_42_TIMES.md):** items 2, 3 and 4. The five houses W 46th to 47th are now five different houses with the right signs in the right places. Items 5, 7 and 8 stand in the code; no picture of them yet.
+
+| # | House | In the game | In the pictures | How sure |
+|---|---|---|---|---|
+| 14 | **1579-1589 Broadway, west side, W 47th to 48th (920218)** | pale plain office front, small even windows; no sign of any kind in the code | **gray, sooted**; tall flat pillars over the upper floors with rows of small windows between, heavy cornice. A **tall white board at the W 47th corner** from the second floor to above the roof, a theater marquee in the middle of the block, a large red and white restaurant board on the roof toward W 48th | B: before and after agree |
+| 15 | **1572-1576 Broadway, the dark island house (920207), long sides** | upper floors a blank brown wall | **two rows of wide windows in pairs** between slim pillars, small dark cornices, lettered cards in the panes; blue, red and yellow boards on the roof of the long sides | A: 1972, 1973 |
+| 16 | the same, south end | white board with script and a picture: right | also a **tall white upright sign** with black letters at the corner. The landscape of August 1974 has trees along the left side; a beach is free invention | A: August 1974 |
+| 17 | 1600 Broadway (920208) | clean orange-brown brick; the drink's name in block letters | **dark** red-brown, wide grouped windows, round arches in the upper part; the drink's name in white script with a white wave below | A: August 1974 |
+| 18 | planters on the square | low green | small trees | A |
+| 19 | two marquees, 1564 and 1560 Broadway | read PALACE and EMBASSY | these are the **real names** of the two houses; every name in the game is to be invented | from the code, `signs.ts` |
+
+Right: the whole west side from W 46th to 47th; the three signs one above the other on 1600 Broadway with the white board in front; the record board round the W 47th corner; the statues, stone cross behind, the other in front; the white booth; the pale tower. The board over the second marquee was gray-green in the summer of 1974 and carried a musical's name; a painted picture there is invention, not an error of the period.
