@@ -20,6 +20,11 @@ export function faceOf(ch: Joints): Face | null {
   const s = x * (eye[0] - h[0]) + z * (eye[2] - h[2]) < 0 ? -1 : 1; return { eye, fwd: [(s * x) / L, (s * z) / L], skin: skinOf(ch.appearance?.skin?.tone) };
 }
 interface Room { fillUp: number[]; fillDown: number[]; key: number[] }
+/** a room's main light on him, as a source: where its light really comes from (people without the room's own light, characters/render/roomPeople.ts: Delphine in Rita's bar was a black shape, M27). Null: no light there */
+export function roomSource(l: { key: ArrayLike<number>; dir: ArrayLike<number> }, eye: readonly number[]): Source | null {
+  const p = Math.max(l.key[0], l.key[1], l.key[2]); if (!(p > 1e-4)) return null;
+  return { at: [eye[0] + l.dir[0] * 3, eye[1] + l.dir[1] * 3, eye[2] + l.dir[2] * 3], colour: [l.key[0] / p, l.key[1] / p, l.key[2] / p], power: p };
+}
 const lum = (c: ArrayLike<number>) => 0.21 * c[0] + 0.72 * c[1] + 0.07 * c[2];
 /** a room's light on who speaks: as much more of its main light, and half of that of the soft one, as his face lacks; at most `max` times */
 export function liftSpeaker(l: Room, skin: number, exposure: number, max = 2.6): number {
@@ -30,10 +35,10 @@ export function createTalkLight() {
   let shot: Shot | null = null, src: Source | null = null, az: { az: number; el: number } | null = null, t = 0;
   return {
     /** each frame, after the lights' owner has set them. `now`: the shot of the talk, null when there is none */
-    update(dt: number, now: Shot | null, who: Joints | null, lights: readonly THREE.PointLight[], scene: THREE.Object3D, exposure: number): boolean {
+    update(dt: number, now: Shot | null, who: Joints | null, lights: readonly THREE.PointLight[], scene: THREE.Object3D, exposure: number, /** indoors: the light of the room where his eyes are */ room: ((eye: [number, number, number]) => Source | null) | null = null): boolean {
       if (!now || !who || lights.length === 0) { shot = null; t = 0; return false; }
       const f = faceOf(who); if (!f) return false; const lens: [number, number, number] = [now.eye.x, now.eye.y, now.eye.z];
-      if (shot !== now || !az) { shot = now; src = strongestSource(scene, f.eye, lights); az = keyAngle(f, lens, src?.at ?? null); t = src ? t : 0; } if (!src) return false; // chosen once a shot: a lamp doesn't walk with him
+      if (shot !== now || !az) { shot = now; src = room ? room(f.eye) : strongestSource(scene, f.eye, lights); az = keyAngle(f, lens, src?.at ?? null); t = src ? t : 0; } if (!src) return false; // chosen once a shot: a lamp doesn't walk with him
       t = Math.min(1, t + dt / 0.35); const lit = faceLights([f], lens, az, src?.colour ?? [1, 0.93, 0.84], exposure, TALK_EV); // it comes up with the first shot, not in one frame
       [lit.key, lit.fill].forEach((q, i) => { const l = lights[i]; if (!l) return; l.position.set(...q.at); l.color.setRGB(...q.colour); l.intensity = q.candela * t; l.distance = REACH; l.decay = 2; });
       return true;

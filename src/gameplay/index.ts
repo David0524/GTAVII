@@ -34,7 +34,7 @@ import { eaten } from './items/edible';
 import { Regulars, type FoodFile } from './meta/regulars';
 import { CityAnswers, type DeedKind, type NextDay } from './meta/cityAnswers';
 import type { GunState } from './items/guns';
-import { BLADE, FIGHT, FAIR_START_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
+import { BLADE, FIGHT, FAIR_START_S, WARD_HURT, WAVE_BREATH_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
@@ -637,11 +637,14 @@ export class Gameplay {
   private clearSpotsAhead(n: number, wave = 0): V3[] {
     const p = this.player!.position(), a = this.player!.aim(), L = Math.hypot(a.dir[0], a.dir[2]);
     const fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1, base = Math.atan2(fx, fz);
-    const out: V3[] = [], free: { ang: number; r: number }[] = [];
+    // who comes later comes from farther off, where the place allows it, and is not suddenly there
+    const far = wave ? 14 : 5, out: V3[] = [], free: { ang: number; r: number }[] = [];
     for (const off of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, Math.PI, Math.PI - 0.6, -(Math.PI - 0.6)]) {
       const ang = base + off, dx = Math.sin(ang), dz = Math.cos(ang);
-      let t = 5.8; for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [dx, 0, dz], 5.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
-      if (t >= 2.4) free.push({ ang, r: Math.min(5, t - 0.8) - (wave % 2) * 0.4 });
+      let t = far + 0.8; for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [dx, 0, dz], far + 0.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
+      let R = Math.min(far, t - 0.8) - (wave % 2) * 0.4;
+      while (wave && R > 5 && this.bodyRoom(p[0] + dx * R, p[1], p[2] + dz * R) === null) R -= 0.7; // (not on a bench, and not over a stairwell)
+      if (t >= 2.4) free.push({ ang, r: R });
     }
     for (let i = 0; i < n; i++) {
       const f = free[i % Math.max(1, free.length)];
@@ -1062,7 +1065,7 @@ export class Gameplay {
    * (the movers beat Teddy from 60 to 17 behind the elevator's black). The engine sets it every frame.
    */
   setUnseen(on: boolean) { if (on === this.unseen) return; this.unseen = on; if (!on) { this.fairUntil = Math.max(this.fairUntil, this.time + Gameplay.BACK_S); if (this.combatObj) this.ai.freshFight(Gameplay.BACK_S); } }
-  private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
+  private combatObj: { /** the next wave comes at this time */ breathT?: number; o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
   /** narrative's archetype combat blocks (id → {weapon, hp, nerve, surrender, style}); the loader passes them in content */
   readonly archetypeCombat = new Map<string, NarrativeCombat>();
   loadArchetypeCombat(m: Record<string, unknown>) { for (const [id, v] of Object.entries(m)) if (v && typeof v === 'object') this.archetypeCombat.set(id, v as NarrativeCombat); }
@@ -1093,7 +1096,7 @@ export class Gameplay {
       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
       a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) { a.holdUp = true; a.patience = (C.o as { tutorial?: unknown }).tutorial ? PATIENCE_LEARN : PATIENCE; if ((C.o as { tutorial?: unknown }).tutorial) a.warnAt = LEARN_WARN; }
       // they have come for him: they face him and know he is there (M2's movers stood with their backs to him, and let him stand)
-      { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < (marked ? 30 : 9) && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
+      { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < (marked || C.wave ? 30 : 9) && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
       if (f.noSurrender) a.noSurrender = true;
       C.ids.push(id);
@@ -1243,7 +1246,10 @@ export class Gameplay {
     }
     if (!C.done && !C.failed) {
       if (C.o.protect && (this.healthSys.state(C.o.protect)?.dead)) C.failed = 'protect_down';
-      else if (alive === 0 && C.wave + 1 < C.waves.length) { C.wave++; this.spawnWave(); }
+      else if (alive === 0 && C.wave + 1 < C.waves.length && !(C.o.mode === 'survive' && C.o.durationSec && elapsed >= C.o.durationSec)) {
+        // a breath before the next ones come, and they take a moment to find him, like the first (M27: the next man stood 5 m before her, firing, as the last one fell)
+        if (this.time >= (C.breathT ??= this.time + WAVE_BREATH_S)) { C.breathT = undefined; C.wave++; this.ai.freshFight(FAIR_START_S); this.fairUntil = this.time + FAIR_START_S; this.spawnWave(); }
+      }
       else if (alive === 0 || (C.o.mode === 'survive' && C.o.durationSec && elapsed >= C.o.durationSec)) {
         C.done = true; this.emit('notice', { kind: 'combatObjectiveDone', squad: C.squad, objective: C.o.id ?? null });
       }
@@ -2901,6 +2907,8 @@ export class Gameplay {
   }
 
   private applyDamage(id: string, d: { amount: number; region?: string; source?: string; type: DamageType; bleed?: number; power?: number; /** bare hands: he is out cold, not dead */ fists?: boolean }) {
+    // whom the step says to protect goes down in a quarter of a minute, not in four seconds: he has to have the time to come between (M28: two movers had Mrs. Pruitt down before the first was out)
+    if (this.combatObj?.o.protect === id && this.cast.has(id) && d.source !== this.player?.id) d = { ...d, amount: d.amount * WARD_HURT };
     { const ag = this.ai.agents.get(id); if (ag && ag.holdUp) ag.holdUp = false; }
     if (this.childPeds.has(id) || (id === this.player?.id && (this.unseen || (this.time < this.fairUntil && d.source && this.ai.agents.has(d.source))))) return null;
     // a story fight, and somebody of the scene stands in it (Yiannis between his coats, M14): the other side's stray shots do not kill him, before the

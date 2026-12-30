@@ -1,0 +1,391 @@
+commit bd752623ff0cb4fd7151df13f34ce26533ec8db9
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 10:48:49 2026 +0000
+
+    M28: the march comes to Nick and is in the square before him, with its signs, banner and bedsheet; whom he protects lasts a quarter of a minute
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+
+diff --git a/content/missions/the_march.json b/content/missions/the_march.json
+index 5ebae40c0..bc33fa1cf 100644
+--- a/content/missions/the_march.json
++++ b/content/missions/the_march.json
+@@ -128,7 +128,7 @@
+       "text": "Switch to Nick",
+       "character": "char.nick_varelas",
+       "cut": "transition",
+-      "at": "W 32nd St & 6th Ave, NW corner",
++      "at": "Broadway & W 32nd St, NW corner",
+       "march": {
+         "walk": 1.15,
+         "route": [
+@@ -136,7 +136,8 @@
+           "Broadway & W 32nd St",
+           "Broadway & W 33rd St",
+           "Broadway & W 34th St"
+-        ]
++        ],
++        "ahead": 26
+       }
+     },
+     {
+@@ -145,7 +146,7 @@
+       "text": "Watch the marchers go by",
+       "script": "dlg.m28_sign",
+       "note": "Two marchers cross in front of him with the bedsheet THE CORWIN IS OUR HOME (street_text). The line starts as it becomes readable.",
+-      "place": "W 32nd St & 6th Ave",
++      "place": "Broadway & W 32nd St",
+       "march": {
+         "walk": 1.15,
+         "route": [
+@@ -153,7 +154,9 @@
+           "Broadway & W 32nd St",
+           "Broadway & W 33rd St",
+           "Broadway & W 34th St"
+-        ]
++        ],
++        "near": 16,
++        "ahead": 26
+       }
+     },
+     {
+@@ -169,7 +172,9 @@
+           "Broadway & W 32nd St",
+           "Broadway & W 33rd St",
+           "Broadway & W 34th St"
+-        ]
++        ],
++        "ahead": 26,
++        "meet": true
+       }
+     },
+     {
+diff --git a/content/scene_staging.json b/content/scene_staging.json
+index 2c9e6193e..183467557 100644
+--- a/content/scene_staging.json
++++ b/content/scene_staging.json
+@@ -2447,7 +2447,7 @@
+       "objective": "o5b",
+       "script": "dlg.m28_sign",
+       "lead": "char.nick_varelas",
+-      "place": "W 32nd St & 6th Ave",
++      "place": "Broadway & W 32nd St",
+       "mode": "voice",
+       "people": [],
+       "placeNotEntered": true
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index a3aebb0f3..7c400a5ed 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -43,7 +43,7 @@ export interface MissionGlueDeps {
+   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
+   addMoney: (cents: number) => void;
+   money?: () => number;
+-  payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; eveFor?: MissionHost['eveFor']; backToEve?: MissionHost['backToEve']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; power?: MissionHost['power']; riding?: MissionHost['riding']; inDoorway?: MissionHost['inDoorway']; markSpot?: MissionHost['markSpot']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; /** the game is saved shortly */ saveSoon?: () => void; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
++  payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; eveFor?: MissionHost['eveFor']; backToEve?: MissionHost['backToEve']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; power?: MissionHost['power']; riding?: MissionHost['riding']; inDoorway?: MissionHost['inDoorway']; markSpot?: MissionHost['markSpot']; marchDistance?: MissionHost['marchDistance']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; /** the game is saved shortly */ saveSoon?: () => void; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+   /** play the cutscene that stands in for a dialogue objective (UI) */
+   scene?: MissionHost['scene'];
+   waitTo: (hhmm: string) => void;
+@@ -162,7 +162,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+       if (d.stage && d.staged && (room || as || castId.startsWith('npc.'))) return Object.assign(d.stage([as ?? { who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
+       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
+     } : undefined,
+-    stagedAt: d.staged, inDoorway: d.inDoorway, inPicture: d.inPicture, putBack: d.putBack, roomSlot: d.roomSlot, takeTo: d.takeTo, cellSpot: d.cellSpot, deskSpot: d.deskSpot, markSpot: d.markSpot, streetY: d.streetY, holdUpSpot: d.holdUpSpot, fightSpots: d.fightSpots, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
++    stagedAt: d.staged, inDoorway: d.inDoorway, inPicture: d.inPicture, putBack: d.putBack, roomSlot: d.roomSlot, takeTo: d.takeTo, cellSpot: d.cellSpot, deskSpot: d.deskSpot, markSpot: d.markSpot, marchDistance: d.marchDistance, streetY: d.streetY, holdUpSpot: d.holdUpSpot, fightSpots: d.fightSpots, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
+     hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
+     questState: (id, st) => d.gameplay()?.questState?.(id, st),
+     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
+diff --git a/src/engine/marchGlue.ts b/src/engine/marchGlue.ts
+index 294028dff..eb7a537af 100644
+--- a/src/engine/marchGlue.ts
++++ b/src/engine/marchGlue.ts
+@@ -2,27 +2,47 @@
+  * The march up Broadway (M28; sim/march.ts) as the story's steps want it: an objective's `march` says who leads the column, or that it walks by on its own, or
+  * round whom it gathers. Steps with the same way go on with the same column; a step without `march` has none, and so has the end of the job.
+  */
+-export interface MarchWish { /** the way it goes: places, start to end */ route: string[]; /** it follows this person */ lead?: string; /** it walks on its own at this pace (m/s) */ walk?: number; /** it comes together round this person */ gather?: string; /** how wide the half circle is (m) */ r?: number }
+-export interface MarchSim { begin(o: { route: { x: number; z: number }[] }): number; lead(x: number, z: number): void; walk(speed: number): void; gather(x: number, z: number, r?: number, yaw?: number): void; end(): void; readonly running: boolean }
+-type At = { x: number; z: number } | null;
+-export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: string): At; who(id: string): At }) {
+-  let way = '', gathered = '', tryAt = 0;
++type P = { x: number; z: number };
++export interface MarchWish {
++  /** the way it goes: places, start to end */ route: string[];
++  /** it follows this person */ lead?: string;
++  /** it walks on its own at this pace (m/s) */ walk?: number;
++  /** its head begins this far (m) short of the player instead of at the start of its way: he sees it come */ ahead?: number;
++  /** a talk of the step waits until its head is this near him (m) */ near?: number;
++  /** he hurries on to where it ends: once he is well before it, it is there already */ meet?: boolean;
++  /** it comes together round this person */ gather?: string; /** how wide the half circle is (m) */ r?: number }
++export interface MarchSim { begin(o: { route: P[] }): number; lead(x: number, z: number): void; walk(speed: number): void; gather(x: number, z: number, r?: number, yaw?: number): void; end(): void; view?(): { front: P }; readonly running: boolean }
++const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z);
++/** how far along the line the point nearest to q is, and the length of all */
++function along(R: P[], q: P) { let s = 0, best = 0, bd = Infinity; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], L = dist(a, b) || 1, t = Math.max(0, Math.min(1, ((q.x - a.x) * (b.x - a.x) + (q.z - a.z) * (b.z - a.z)) / (L * L))), d = Math.hypot(q.x - a.x - (b.x - a.x) * t, q.z - a.z - (b.z - a.z) * t); if (d < bd) { bd = d; best = s + t * L; } s += L; } return { s: best, total: s }; }
++/** the line from `from` m on */
++export function rest(R: P[], from: number): P[] { let s = 0; for (let i = 1; i < R.length; i++) { const L = dist(R[i - 1], R[i]); if (s + L > from) { const k = Math.max(0, (from - s) / L); return [{ x: R[i - 1].x + (R[i].x - R[i - 1].x) * k, z: R[i - 1].z + (R[i].z - R[i - 1].z) * k }, ...R.slice(i)]; } s += L; } return R.slice(-2); }
++/** the player is this far before its head: he will be there first */
++const BEFORE = 30, STOP_SHORT = 12;
++export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: string): P | null; who(id: string): P | null; player(): P }) {
++  let way = '', gathered = '', tryAt = 0, met = false;
++  const head = () => { const m = d.sim(); return way && m?.running ? m.view?.().front ?? null : null; };
+   return {
++    /** how far its head is from the player (m); Infinity: there is none */
++    distance() { const h = head(); return h ? dist(h, d.player()) : Infinity; },
+     /** each frame: the active step's wish and its key; null when no job runs or the step has none */
+     update(dt: number, key: string, wish: MarchWish | null | undefined) {
+-      const m = d.sim(); if (!m) return; tryAt -= dt;
+-      if (!wish) { if (way) { m.end(); way = gathered = ''; } return; }
+-      // a column that has gathered does not form up again by itself: the next way, or the same one tried again, is a new one
+-      const w = wish.route.join('|'); if (way && (w !== way || !m.running || (gathered && !wish.gather))) { m.end(); way = gathered = ''; }
++      const m = d.sim(); if (!m) return; tryAt -= dt; const off = () => { m.end(); way = gathered = ''; met = false; };
++      if (!wish) { if (way) off(); return; }
++      const w = wish.route.join('|'), all = wish.route.map((r) => d.place(r)).filter((q): q is P => !!q);
++      // a column that has gathered does not form up again by itself: the next way, or the same one tried again, is a new one. And one that is still far off when it is to stand round her is brought there
++      const late = !!wish.gather && gathered !== key && !!head() && all.length > 1 && dist(head()!, all[all.length - 1]) > 45;
++      if (way && (w !== way || !m.running || (gathered && !wish.gather) || late)) off();
+       if (!way) {
+-        if (tryAt > 0) return; tryAt = 1; let at = wish.route.map((r) => d.place(r)).filter((q): q is { x: number; z: number } => !!q); if (at.length < 2) return;
+-        // gathering from a saved game or after Retry: they come the last few steps, not the whole way
+-        if (wish.gather) { const b = at[at.length - 1], a = at[at.length - 2], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, k = Math.min(1, 14 / L); at = [{ x: b.x + (a.x - b.x) * k, z: b.z + (a.z - b.z) * k }, b]; }
++        if (tryAt > 0) return; tryAt = 1; let at = all; if (at.length < 2) return; const T = along(at, d.player());
++        if (wish.gather) at = rest(at, T.total - 14); // from a saved game or after Retry: they come the last few steps, not the whole way
++        else if (wish.ahead) at = rest(at, Math.max(0, Math.min(T.total - 14, T.s - wish.ahead)));
+         if (!m.begin({ route: at })) return; way = w;
+       }
+       if (wish.gather) { const q = d.who(wish.gather); if (q && gathered !== key) { gathered = key; m.gather(q.x, q.z, wish.r ?? 12); } return; }
+       if (wish.lead) { const q = d.who(wish.lead); if (q) m.lead(q.x, q.z); return; }
+-      m.walk(wish.walk ?? 0);
++      if (wish.meet && !met) { const h = head(), T = along(all, d.player()); if (h && T.s - along(all, h).s > BEFORE) { met = true; const e = rest(all, T.total - STOP_SHORT)[0]; m.lead(e.x, e.z); } }
++      m.walk(met ? 0 : wish.walk ?? 0);
+     },
+   };
+ }
+diff --git a/src/engine/marchSigns.ts b/src/engine/marchSigns.ts
+new file mode 100644
+index 000000000..456132399
+--- /dev/null
++++ b/src/engine/marchSigns.ts
+@@ -0,0 +1,68 @@
++/**
++ * What the marchers of M28 carry (content/march_signs.json, content/street_text.json's bedsheet): house paint on cardboard and cloth, drawn once on one
++ * canvas, one draw for all of them, held up on poles over their heads and turned the way they walk. The sim says who carries what (Ped.carry).
++ */
++import * as THREE from 'three/webgpu';
++import SIGNS from '../../content/march_signs.json';
++
++export interface Bearer { x: number; y: number; z: number; yaw: number; carry?: string }
++interface Board { id: string; text: string[]; w: number; h: number; cloth: boolean }
++/** the sheet two of them carry past Nick (content/street_text.json) */
++const SHEET: Board = { id: 'march.sheet', text: ['THE CORWIN', 'IS OUR HOME'], w: 2.2, h: 1.1, cloth: true };
++export const BOARDS: Board[] = [{ id: SIGNS.banner.id, text: SIGNS.banner.text, w: SIGNS.banner.sizeM[0], h: SIGNS.banner.sizeM[1], cloth: true }, SHEET, ...SIGNS.signs.map((s) => ({ id: s.id, text: s.text, w: s.sizeM[0], h: s.sizeM[1], cloth: false }))];
++export interface Held { board: Board; /** middle of it */ x: number; y: number; z: number; yaw: number }
++/** how high its middle is over the pavement (m) */
++const UP = 2.25, CLOTH_UP = 1.35, OUT = 0.32;
++/** where each thing is, from those who walk: a sign over its bearer, a cloth between its two; `row` the second row's middle pair, who carry the sheet */
++export function held(walkers: readonly Bearer[], sheet: readonly [Bearer, Bearer] | null): Held[] {
++  const out: Held[] = [], pair: Bearer[] = []; const fwd = (b: Bearer) => ({ x: -Math.sin(b.yaw) * OUT, z: -Math.cos(b.yaw) * OUT });
++  const cloth = (board: Board, a: Bearer, b: Bearer) => { const f = fwd(a); out.push({ board, x: (a.x + b.x) / 2 + f.x, y: (a.y + b.y) / 2 + CLOTH_UP, z: (a.z + b.z) / 2 + f.z, yaw: a.yaw }); };
++  for (const w of walkers) { if (w.carry === SIGNS.banner.id) { pair.push(w); continue; } const board = w.carry ? BOARDS.find((q) => q.id === w.carry) : undefined; if (!board) continue; const f = fwd(w); out.push({ board, x: w.x + f.x, y: w.y + UP, z: w.z + f.z, yaw: w.yaw }); }
++  if (pair.length === 2 && Math.hypot(pair[0].x - pair[1].x, pair[0].z - pair[1].z) < 4.5) cloth(BOARDS[0], pair[0], pair[1]);
++  if (sheet && Math.hypot(sheet[0].x - sheet[1].x, sheet[0].z - sheet[1].z) < 4) cloth(SHEET, sheet[0], sheet[1]);
++  return out;
++}
++
++const CELL = 256, COLS = 4;
++function paint(): { map: THREE.CanvasTexture; uv: Map<string, [number, number, number, number]> } {
++  const rows = Math.ceil((BOARDS.length + 6) / COLS), c = document.createElement('canvas'); c.width = CELL * COLS; c.height = CELL * rows; const g = c.getContext('2d')!, uv = new Map<string, [number, number, number, number]>(); let slot = 0;
++  g.fillStyle = '#6b5a45'; g.fillRect(0, 0, c.width, c.height); // (the poles take their brown from the free corner)
++  for (const [k, b] of BOARDS.entries()) {
++    const span = b.w > 2.5 ? 4 : b.w > 1 ? 2 : 1; if ((slot % COLS) + span > COLS) slot += COLS - (slot % COLS); const x = (slot % COLS) * CELL, y = Math.floor(slot / COLS) * CELL, W = CELL * span, H = Math.min(CELL, Math.round((W * b.h) / b.w)); slot += span;
++    g.fillStyle = b.cloth ? '#e6e0d2' : ['#c9a878', '#e9e4d6', '#d8c49a'][k % 3]; g.fillRect(x, y, W, H); const n = b.text.length, line = H / (n + 0.5);
++    g.fillStyle = ['#1c1c22', '#7a1a16', '#1d2f5a'][k % 3]; g.textAlign = 'center'; g.textBaseline = 'middle';
++    b.text.forEach((t, i) => { // uneven capitals, letter by letter
++      let px = line * 0.86; g.font = `400 ${px}px "Patrick Hand", "Comic Sans MS", sans-serif`; const fit = (W * 0.9) / Math.max(1, g.measureText(t).width); if (fit < 1) { px *= fit; g.font = `400 ${px}px "Patrick Hand", "Comic Sans MS", sans-serif`; }
++      g.lineWidth = px * 0.07; g.strokeStyle = g.fillStyle as string; let at = x + W / 2 - g.measureText(t).width / 2; const cy = y + line * (i + 0.78);
++      for (const [j, ch] of [...t].entries()) { const w = g.measureText(ch).width, r = Math.sin(j * 12.9 + k * 7.3 + i * 3.1); g.save(); g.translate(at + w / 2, cy + r * px * 0.05); g.rotate(r * 0.05); g.fillText(ch, 0, 0); g.strokeText(ch, 0, 0); g.restore(); at += w; }
++    });
++    uv.set(b.id, [x / c.width, 1 - (y + H) / c.height, (x + W) / c.width, 1 - y / c.height]);
++  }
++  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return { map, uv };
++}
++
++/** one mesh for all the boards and their poles, built anew each frame while they march; nothing when they don't */
++export class MarchSigns {
++  private mesh: THREE.Mesh | null = null; private uv = new Map<string, [number, number, number, number]>(); private asked = false;
++  constructor(private scene: THREE.Object3D) {}
++  private build() {
++    const { map, uv } = paint(); this.uv = uv; const N = 24 * 4 * 5, geo = new THREE.BufferGeometry(); for (const [n, k] of [['position', 3], ['normal', 3], ['uv', 2]] as const) { const a = new THREE.BufferAttribute(new Float32Array(N * k), k); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, a); }
++    const ix: number[] = []; for (let q = 0; q < N / 4; q++) ix.push(q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3); geo.setIndex(ix);
++    this.mesh = new THREE.Mesh(geo, new THREE.MeshStandardNodeMaterial({ map, roughness: 0.95, metalness: 0, side: THREE.DoubleSide })); this.mesh.name = 'march-signs'; this.mesh.frustumCulled = false; this.mesh.castShadow = false; this.scene.add(this.mesh);
++  }
++  update(list: readonly Held[]) {
++    if (!list.length) { if (this.mesh) this.mesh.visible = false; return; }
++    if (!this.mesh) { if (!this.asked) { this.asked = true; void document.fonts.load('400 72px "Patrick Hand"').catch(() => undefined).then(() => this.build()); } return; }
++    const G = this.mesh.geometry, P = G.getAttribute('position') as THREE.BufferAttribute, M = G.getAttribute('normal') as THREE.BufferAttribute, U = G.getAttribute('uv') as THREE.BufferAttribute; let n = 0;
++    const quad = (c: Held, x0: number, x1: number, y0: number, y1: number, out: number, uv: [number, number, number, number]) => {
++      if (n + 4 > P.count) return; const rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw);
++      // read from the front: their left is the reader's right
++      for (const [x, y, u, v] of [[x1, y0, uv[0], uv[1]], [x0, y0, uv[2], uv[1]], [x0, y1, uv[2], uv[3]], [x1, y1, uv[0], uv[3]]]) { P.setXYZ(n, c.x + rx * x + fx * out, c.y + y, c.z + rz * x + fz * out); M.setXYZ(n, fx, 0, fz); U.setXY(n, u, v); n++; }
++    };
++    const wood: [number, number, number, number] = [0.99, 0.002, 0.998, 0.01];
++    for (const c of list) { const { w, h, cloth } = c.board, uv = this.uv.get(c.board.id)!, foot = cloth ? -0.75 : -1.25;
++      quad(c, -w / 2, w / 2, -h / 2, h / 2, 0.02, uv); quad(c, -w / 2, w / 2, -h / 2, h / 2, -0.02, wood);
++      for (const x of cloth ? [-w / 2, w / 2] : [0]) quad(c, x - 0.018, x + 0.018, foot, cloth ? h / 2 + 0.08 : h / 2 - 0.05, 0, wood); }
++    G.setDrawRange(0, (n / 4) * 6); P.needsUpdate = M.needsUpdate = U.needsUpdate = true; this.mesh.visible = true;
++  }
++}
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 4efa2a66d..c481d462a 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -34,7 +34,7 @@ import { eaten } from './items/edible';
+ import { Regulars, type FoodFile } from './meta/regulars';
+ import { CityAnswers, type DeedKind, type NextDay } from './meta/cityAnswers';
+ import type { GunState } from './items/guns';
+-import { BLADE, FIGHT, FAIR_START_S, WAVE_BREATH_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
++import { BLADE, FIGHT, FAIR_START_S, WARD_HURT, WAVE_BREATH_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
+ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+ import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
+ import { CoverSystem, type CoverPoint } from './combat/cover';
+@@ -2895,6 +2895,8 @@ export class Gameplay {
+   }
+ 
+   private applyDamage(id: string, d: { amount: number; region?: string; source?: string; type: DamageType; bleed?: number; power?: number; /** bare hands: he is out cold, not dead */ fists?: boolean }) {
++    // whom the step says to protect goes down in a quarter of a minute, not in four seconds: he has to have the time to come between (M28: two movers had Mrs. Pruitt down before the first was out)
++    if (this.combatObj?.o.protect === id && this.cast.has(id) && d.source !== this.player?.id) d = { ...d, amount: d.amount * WARD_HURT };
+     { const ag = this.ai.agents.get(id); if (ag && ag.holdUp) ag.holdUp = false; }
+     if (this.childPeds.has(id) || (id === this.player?.id && (this.unseen || (this.time < this.fairUntil && d.source && this.ai.agents.has(d.source))))) return null;
+     // a story fight, and somebody of the scene stands in it (Yiannis between his coats, M14): the other side's stray shots do not kill him, before the
+diff --git a/src/gameplay/missions/combat.ts b/src/gameplay/missions/combat.ts
+index fd93a4c98..9985b928f 100644
+--- a/src/gameplay/missions/combat.ts
++++ b/src/gameplay/missions/combat.ts
+@@ -35,6 +35,8 @@ export const FIGHT: Record<FightLevel, { pause: [number, number]; damage: number
+ export const BLADE = 1.6;
+ /** nobody of theirs can hurt him for this long after a fight, or a Retry, begins (s) */
+ export const FAIR_START_S = 1.2;
++/** what whom the player protects takes of a blow */
++export const WARD_HURT = 0.33;
+ /** between one wave down and the next (s) */
+ export const WAVE_BREATH_S = 2;
+ export interface Archetype { faction: Faction; gun: string | null; melee: string; hp: number; ammo?: number }
+diff --git a/src/gameplay/tests/cast_bodies.test.ts b/src/gameplay/tests/cast_bodies.test.ts
+index 296a363a1..65469c068 100644
+--- a/src/gameplay/tests/cast_bodies.test.ts
++++ b/src/gameplay/tests/cast_bodies.test.ts
+@@ -37,7 +37,9 @@ test('the enemy goes for the one the player must protect, and only then', () =>
+   assert.ok(!r.g.combatTargets().some((t) => t.id === ODESSA));
+   r.g.beginCombatObjective({ id: 'o2b', mode: 'defend', protect: ODESSA, targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [0, 0, 0], 0);
+   assert.equal(r.g.combatTargets().find((t) => t.id === ODESSA)?.team, 'player');
+-  for (let i = 0; i < 9; i++) hurt(r.g, ODESSA, 60);
++  for (let i = 0; i < 8; i++) hurt(r.g, ODESSA, 60);
++  assert.equal(r.g.combatObjectiveState()?.failed, null, 'eight blows: he has had time to come between (M28)');
++  for (let i = 0; i < 6; i++) hurt(r.g, ODESSA, 60);
+   assert.ok(!r.g.combatTargets().some((t) => t.id === ODESSA), 'not once she is dead');
+   assert.equal(r.g.combatObjectiveState()?.failed, 'protect_down');
+ });
+diff --git a/src/main.ts b/src/main.ts
+index ae03eeabf..76dd24207 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -45,6 +45,7 @@ import { followStep } from './engine/companionFollow';
+ import { npcSeed } from './engine/npcSeed';
+ import { ahead, before, createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
+ import { createTalkLight, liftSpeaker, roomSource } from './engine/talkLight';
++import { held, MarchSigns, type Bearer } from './engine/marchSigns';
+ import { createMarchGlue, type MarchSim } from './engine/marchGlue';
+ import { waitForFloor, type FloorWait } from './engine/floorWait';
+ import { skinOf } from './cinematics/faceLight';
+@@ -1865,6 +1866,7 @@ async function main() {
+       setWeather: (w) => { worldClock.weather = w; },
+       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
+       power: (zone, state, seconds) => power.set(zone, state, seconds), riding: () => elevators.busy,
++      marchDistance: () => marchGlue.distance(),
+       stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), fightSpots: (r, who) => castStage.fightSpots(r, who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { if (castStage.inBooth(at)) return true; /* behind his window: the booth is solid, and nobody would ever have sold a token (M23) */ const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return eyeToEye(ray, player.pos, at) && frameSide(ray, player.pos, at, orbit.yaw, [], orbit.shoulder).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), markSpot: (r, what) => { const q = (interiors?.markers(HERO_CHILDREN[r] ?? r) ?? []).find((m) => m.type === what || (m as { name?: string }).name?.includes(what)); return q ? { x: q.x, y: q.y, z: q.z } : null; }, streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
+         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
+@@ -2084,8 +2086,10 @@ async function main() {
+   };
+   // "Press F to get out": the car stands where a step goes on on foot (a help card that nobody had ever asked for)
+   /** the march of M28 as its steps want it (engine/marchGlue) */
+-  const marchGlue = createMarchGlue({ sim: () => (sim as unknown as { march?: MarchSim } | null)?.march, place: (r) => { const q = missions?.where(r); return q ? { x: q.x, z: q.z } : null; }, who: (w) => whereIs(w) });
+-  const marchTick = (dt: number) => { const a = missions?.active, o = a?.def.objectives[a.idx]; marchGlue.update(dt, a && o ? `${a.def.id}#${o.id}` : '', o?.march); };
++  const marchGlue = createMarchGlue({ sim: () => (sim as unknown as { march?: MarchSim } | null)?.march, place: (r) => { const q = missions?.where(r); return q ? { x: q.x, z: q.z } : null; }, who: (w) => whereIs(w), player: () => player.pos });
++  const marchTick = (dt: number) => { const a = missions?.active, o = a?.def.objectives[a.idx]; marchGlue.update(dt, a && o ? `${a.def.id}#${o.id}` : '', o?.march);
++    const M = (sim as unknown as { march?: { running: boolean; list: { p: Bearer & { alive: boolean }; row: number; col: number }[] } } | null)?.march, L = M?.running ? M.list.filter((q) => q.p.alive) : []; const two = L.filter((q) => q.row === 2 && (q.col === 2 || q.col === 4)).map((q) => bearer(q.p)); marchSigns.update(L.length ? held(L.map((q) => bearer(q.p)), two.length === 2 ? [two[0], two[1]] : null) : []); };
++  const bearer = (q: Bearer): Bearer => ({ x: q.x, y: surfaceAt(q.x, q.z), z: q.z, yaw: q.yaw, carry: q.carry }), marchSigns = new MarchSigns(scene);
+   const exitCard = () => { const T = gp?.g.teach as { need(v: string): void; did(v: string): void } | undefined, a = missions?.active, o = a?.def.objectives[a.idx], q = objective?.target; if (!T) return; if (!driving?.driving) { if (exitAsked) { exitAsked = false; T.did('exit'); } return; }
+     if (driving.car && Math.abs(driving.car.v.speed) < 1 && o && q && !/^(drive|deliver|chase|race|evade|enter_vehicle|follow|escort)/.test(o.type) && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 25) { exitAsked = true; T.need('exit'); } }; let exitAsked = false;
+   let filmsFor = ''; const nextFilm = () => { const m = missions?.active, key = m ? `${m.def.id}#${m.idx}` : ''; if (key === filmsFor) return; filmsFor = key; if (!m || !chars || quality.name === 'low') return;
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 870966f92..d75a135ee 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -163,6 +163,8 @@ export interface MissionHost {
+   /** open floor in front of a room's desk: where one answers its telephone; null: no desk */
+   deskSpot?(room: string): { x: number; z: number } | null;
+   /** a thing of the room by interiors' marker, by its type or a word of its name: 'stash', 'coin locker' */
++  /** how far off the head of the march is (m) */
++  marchDistance?(): number;
+   markSpot?(room: string, what: string): { x: number; y?: number; z: number } | null;
+   /** the height of the street door of the building he is in */
+   streetY?(): number;
+@@ -867,6 +869,10 @@ export class MissionRuntime {
+     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
+     if (this.host.riding?.()) return true; // on the floor already and still in the elevator's dark: the whole film of M17 ran behind its dial
+     if (a.gaveUp === a.idx) return false;
++    // he watches them go by: the line comes when they are there (M28 o5b), after 45 s all the same
++    if (o.type === 'dialogue' && o.march?.near && (this.host.marchDistance?.() ?? 0) > o.march.near) {
++      if ((a.heldT = (a.heldT ?? 0) + dt) > 45) { a.gaveUp = a.idx; return false; } if (a.said !== 'march') { a.said = 'march'; this.host.objective({ text: o.text ?? '', mission: a.def.id }); } return true;
++    }
+     if (this.toBooth(a, o, p, dt)) return true;
+     const room = this.roomHere(a.def, a.def.objectives.indexOf(o));
+     if (!room && this.apart(a, p, dt)) return true;
+diff --git a/tests/marchGlue.test.ts b/tests/marchGlue.test.ts
+index 2e55bcbbf..da975fcf8 100644
+--- a/tests/marchGlue.test.ts
++++ b/tests/marchGlue.test.ts
+@@ -5,10 +5,10 @@ import fs from 'node:fs';
+ import { createMarchGlue, type MarchWish } from '../src/engine/marchGlue';
+ 
+ const rig = () => {
+-  const log: string[] = []; let on = false, odessa: { x: number; z: number } | null = { x: 0, z: 0 };
+-  const g = createMarchGlue({ sim: () => ({ begin: (o) => { log.push(`begin ${o.route.map((q) => Math.round(q.z)).join(' ')}`); on = true; return 40; }, lead: (_x, z) => { log.push(`lead ${z}`); }, walk: (v) => { log.push(`walk ${v}`); }, gather: (_x, z, r) => { log.push(`gather ${z} ${r}`); }, end: () => { log.push('end'); on = false; }, get running() { return on; } }),
+-    place: (r) => ({ x: 0, z: Number(r) }), who: () => odessa });
+-  return { g, log, move: (z: number | null) => { odessa = z === null ? null : { x: 0, z }; } };
++  const log: string[] = []; let on = false, front = 0, odessa: { x: number; z: number } | null = { x: 0, z: 0 }; const pl = { x: 0, z: 0 };
++  const g = createMarchGlue({ sim: () => ({ begin: (o) => { log.push(`begin ${o.route.map((q) => Math.round(q.z)).join(' ')}`); on = true; front = o.route[0].z; return 40; }, view: () => ({ front: { x: 0, z: front } }), lead: (_x, z) => { log.push(`lead ${z}`); front = z; }, walk: (v) => { log.push(`walk ${v}`); }, gather: (_x, z, r) => { log.push(`gather ${z} ${r}`); }, end: () => { log.push('end'); on = false; }, get running() { return on; } }),
++    place: (r) => ({ x: 0, z: Number(r) }), who: () => odessa, player: () => pl });
++  return { g, log, pl, at: (z: number) => { front = z; }, move: (z: number | null) => { odessa = z === null ? null : { x: 0, z }; } };
+ };
+ const route = ['0', '-80', '-160'], lead: MarchWish = { route, lead: 'char.odessa_pruitt' };
+ 
+@@ -16,9 +16,14 @@ test('it begins once, follows her, stands with her in the fight, and is gone in
+   const r = rig(); r.g.update(0.1, 'o2', lead); r.move(-30); r.g.update(0.1, 'o2', lead); r.g.update(0.1, 'o2b', lead); r.g.update(0.1, 'o3', null); r.g.update(0.1, 'o3', null);
+   assert.deepEqual(r.log, ['begin 0 -80 -160', 'lead 0', 'lead -30', 'lead -30', 'end']);
+ });
+-test('it walks by on its own, and gathers round her once', () => {
+-  const r = rig(), walk = { route, walk: 1.2 }, end = { route, gather: 'char.odessa_pruitt', r: 11 }; r.move(-160); r.g.update(0.1, 'o5b', walk); r.g.update(0.1, 'o6', walk); r.g.update(0.1, 'o7', end); r.g.update(0.1, 'o7', end); r.g.update(0.1, '', null);
+-  assert.deepEqual(r.log, ['begin 0 -80 -160', 'walk 1.2', 'walk 1.2', 'gather -160 11', 'end']);
++test('it comes to where he stands, walks by, and gathers round her once', () => {
++  const r = rig(), walk = { route, walk: 1.2, ahead: 26 }, end = { route, gather: 'char.odessa_pruitt', r: 11 }; r.move(-160); r.pl.z = -80; r.g.update(0.1, 'o5b', walk); assert.equal(Math.round(r.g.distance()), 26);
++  r.at(-150); r.g.update(0.1, 'o6', walk); r.g.update(0.1, 'o7', end); r.g.update(0.1, 'o7', end); r.g.update(0.1, '', null); assert.equal(r.g.distance(), Infinity);
++  assert.deepEqual(r.log, ['begin -54 -80 -160', 'walk 1.2', 'walk 1.2', 'gather -160 11', 'end']);
++});
++test('he runs ahead: it is there before him; and whatever is still a street away is brought to her', () => {
++  const r = rig(), go = { route, walk: 1.2, ahead: 26, meet: true }; r.pl.z = -80; r.g.update(0.1, 'o6', go); r.at(-80); r.pl.z = -100; r.g.update(0.1, 'o6', go); assert.ok(!r.log.some((q) => q.startsWith('lead')), 'beside it: it walks on');  r.pl.z = -115; r.g.update(0.1, 'o6', go); assert.deepEqual(r.log.slice(-2), ['lead -148', 'walk 0']);
++  const q = rig(); q.move(-160); q.pl.z = -80; q.g.update(0.1, 'o5b', { route, walk: 1.2, ahead: 26 }); q.g.update(0.1, 'o7', { route, gather: 'char.odessa_pruitt' }); assert.deepEqual(q.log.slice(-3), ['end', 'begin -146 -160', 'gather -160 12']);
+ });
+ test('continued in the square: they come the last steps only; she not there yet: they wait', () => {
+   const r = rig(), end = { route, gather: 'char.odessa_pruitt' }; r.move(null); r.g.update(0.1, 'o7', end); assert.deepEqual(r.log, ['begin -146 -160']); r.move(-160); r.g.update(0.1, 'o7', end); assert.equal(r.log.at(-1), 'gather -160 12');
+@@ -27,3 +32,9 @@ test('the job has it from the walk with Mrs. Pruitt to the square', () => {
+   const d = JSON.parse(fs.readFileSync('content/missions/the_march.json', 'utf8')) as { objectives: { id: string; march?: MarchWish }[] }, m = (id: string) => d.objectives.find((o) => o.id === id)!.march;
+   assert.equal(m('o2')!.lead, 'char.odessa_pruitt'); assert.ok(m('o2b')!.lead); assert.ok(m('o5b')!.walk! > 0.8); assert.ok(m('o7')!.gather); assert.equal(m('o4'), undefined);
+ });
++
++test('who carries what: a sign over its bearer, the banner between the two in front, the sheet between two behind them', async () => {
++  const { held, BOARDS } = await import('../src/engine/marchSigns'); const b = (x: number, carry?: string) => ({ x, y: 0, z: 0, yaw: 0, carry });
++  const h = held([b(-1.5, 'march.banner'), b(1.5, 'march.banner'), b(4, 'march.hollis'), b(6), b(8, 'nothing.such')], [b(-1), b(1)]); assert.deepEqual(h.map((q) => q.board.id), ['march.hollis', 'march.banner', 'march.sheet']);
++  assert.deepEqual([h[1].x, h[0].x], [0, 4]); assert.ok(h[0].y > 2 && h[0].z < 0, 'before and above him'); assert.equal(new Set(BOARDS.map((q) => q.id)).size, BOARDS.length);
++});

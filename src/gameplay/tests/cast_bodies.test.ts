@@ -37,7 +37,9 @@ test('the enemy goes for the one the player must protect, and only then', () => 
   assert.ok(!r.g.combatTargets().some((t) => t.id === ODESSA));
   r.g.beginCombatObjective({ id: 'o2b', mode: 'defend', protect: ODESSA, targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [0, 0, 0], 0);
   assert.equal(r.g.combatTargets().find((t) => t.id === ODESSA)?.team, 'player');
-  for (let i = 0; i < 9; i++) hurt(r.g, ODESSA, 60);
+  for (let i = 0; i < 8; i++) hurt(r.g, ODESSA, 60);
+  assert.equal(r.g.combatObjectiveState()?.failed, null, 'eight blows: he has had time to come between (M28)');
+  for (let i = 0; i < 6; i++) hurt(r.g, ODESSA, 60);
   assert.ok(!r.g.combatTargets().some((t) => t.id === ODESSA), 'not once she is dead');
   assert.equal(r.g.combatObjectiveState()?.failed, 'protect_down');
 });

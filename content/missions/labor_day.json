@@ -81,10 +81,6 @@
         {
           "archetype": "npc.plainclothes",
           "count": 3
-        },
-        {
-          "archetype": "npc.lisle_driver",
-          "count": 1
         }
       ],
       "nonLethalAllowed": true,
@@ -95,7 +91,6 @@
         "item.mercer_38_pocketbook"
       ],
       "waves": [
-        1,
         1,
         1,
         1

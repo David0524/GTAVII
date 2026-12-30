@@ -1,0 +1,115 @@
+From 5c6df8ccfc047120a8e29c0a499a34ef47cea555 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 14:19:17 +0000
+Subject: [PATCH] M26: a fire engine with its lights on before the Corwin
+ (staging's car can have lights)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ content/scene_staging.json       | 10 +++++++++-
+ narrative/tools/scene_staging.py |  2 +-
+ src/engine/Driving.ts            |  2 +-
+ src/main.ts                      |  2 +-
+ src/mission/MissionRuntime.ts    |  4 ++--
+ src/mission/staging.ts           |  2 +-
+ 6 files changed, 15 insertions(+), 7 deletions(-)
+
+diff --git a/content/scene_staging.json b/content/scene_staging.json
+index 908ba0b9e..5aaed777e 100644
+--- a/content/scene_staging.json
++++ b/content/scene_staging.json
+@@ -2269,7 +2269,15 @@
+       "placeNotEntered": true,
+       "offstage": [
+         "char.delphine_moore"
+-      ]
++      ],
++      "car": {
++        "vclass": "fire_engine",
++        "model": "pumper",
++        "lights": [
++          "beacon",
++          "head"
++        ]
++      }
+     },
+     {
+       "mission": "mission.fire_watch",
+diff --git a/narrative/tools/scene_staging.py b/narrative/tools/scene_staging.py
+index e77ae4887..013d77f2c 100644
+--- a/narrative/tools/scene_staging.py
++++ b/narrative/tools/scene_staging.py
+@@ -179,7 +179,7 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
+ # watched, not spoken to (missions 2, 24 Dec): the lead stops this many meters off; a car stands at the curb until the job ends
+ # lead_slot: the seat the player's own character takes for the talk (missions 3, 24 Dec); within 4 m of where they stand
+ EXTRA = {(31, "o5"): {"lead_slot": "kye_guest"}, (30, "o6"): {"lead_slot": "resident_lobby"}, (31, "o1"): {"lead_slot": "public_guest_lobby"},
+-         (9, "o7"): {"watch": 16},
++         (9, "o7"): {"watch": 16}, (26, "o7"): {"car": {"vclass": "fire_engine", "model": "pumper", "lights": ["beacon", "head"]}},
+          (18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
+          (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black
+ 
+diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
+index a36b810c0..be712f515 100644
+--- a/src/engine/Driving.ts
++++ b/src/engine/Driving.ts
+@@ -229,7 +229,7 @@ export class Driving {
+    * A car that belongs to a scene (gameplay, M25 "Get in the car"): parked at the free kerb place nearest (x, z), or exactly there with `yaw`. It is
+    * nobody's to take and stays till `sceneCarGone`. Who sits in it: `scenePose`; the player: `ride` and `getOut`.
+    */
+-  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number; paint?: number } = {}): string | null { const v = this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); if (v && o.paint !== undefined) this.roleCars.get(SCENE + id)?.v.respray(o.paint); return v; }
++  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number; paint?: number; lights?: string[] } = {}): string | null { const v = this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); if (v && o.lights?.length) this.roleCars.get(SCENE + id)?.v.setLights(Object.fromEntries(o.lights.map((l) => [l, true]))); if (v && o.paint !== undefined) this.roleCars.get(SCENE + id)?.v.respray(o.paint); return v; }
+   sceneCarGone(id: string) { if (this.riding(id)) this.getOut(); this.releaseRole(SCENE + id); }
+   private isScene(o: Owned) { return !!this.roleOf.get(o)?.startsWith(SCENE); }
+   /**
+diff --git a/src/main.ts b/src/main.ts
+index 37f9f944f..aa4f9dba5 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1842,7 +1842,7 @@ async function main() {
+       releaseMissionVehicle: (role) => driving?.releaseRole(role),
+       missionVehicle: (role) => driving?.roleState(role) ?? null,
+       // a scene's own parked car (M25): not to be taken, nor of the sim's; people of the scene in its seats; the player beside the driver, no controls
+-      sceneCar: (c) => { const r = c.role ? VEHICLE_ROLES[c.role] : undefined, model = c.model ?? r?.model, paint = c.paint ?? (r?.paint ? parseInt(r.paint.slice(1), 16) : undefined); return driving?.sceneCar(c.id, c.vclass ?? r?.class ?? 'sedan', c.x, c.z, { model: model && MODEL_BY_ID.has(model) ? model : undefined, yaw: c.yaw, paint }) ?? null; },
++      sceneCar: (c) => { const r = c.role ? VEHICLE_ROLES[c.role] : undefined, model = c.model ?? r?.model, paint = c.paint ?? (r?.paint ? parseInt(r.paint.slice(1), 16) : undefined); return driving?.sceneCar(c.id, c.vclass ?? r?.class ?? 'sedan', c.x, c.z, { model: model && MODEL_BY_ID.has(model) ? model : undefined, yaw: c.yaw, paint, lights: c.lights }) ?? null; },
+       sceneCarAt: (id) => { const m = driving?.scenePose(id, 'driver'); return m ? { x: m.elements[12], z: m.elements[14] } : null; },
+       watchSpot: (x, z, m) => castStage.watchSpot(x, z, m),
+       sceneCarGone: (id) => { for (const [w, q] of carSeats) if (q.car === id) carSeats.delete(w); if (driving?.riding(id)) { driving.getOut(); orbit.snap(player.pos, player.heading); } driving?.sceneCarGone(id); },
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 0ec52f6f2..5bfa32a70 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -256,7 +256,7 @@ export interface MissionHost {
+   /** a placed mission car: where it is and whether it can still be driven; null when it no longer exists */
+   missionVehicle?(role: string): MissionCar | null;
+   /** A scene's own car, parked at the free kerb place nearest (x, z), or exactly there when `yaw` is given; nobody can take it. Its id, or null. Stays till sceneCarGone. */
+-  sceneCar?(c: { id: string; /** the car of this role (content/vehicle_roles.json) */ role?: string; vclass?: string; model?: string; x: number; z: number; yaw?: number; paint?: number }): string | null;
++  sceneCar?(c: { id: string; /** the car of this role (content/vehicle_roles.json) */ role?: string; vclass?: string; model?: string; x: number; z: number; yaw?: number; paint?: number; /** switched on: 'beacon', 'head', 'hazard' */ lights?: string[] }): string | null;
+   /** a place on the sidewalk about `m` metres from (x, z) with a clear view of it: where a lead stands who watches somebody there */
+   watchSpot?(x: number, z: number, m: number): { x: number; z: number } | null;
+   sceneCarGone?(id: string): void;
+@@ -1016,7 +1016,7 @@ export class MissionRuntime {
+         : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
+       this.letPeopleGo();
+       if (st?.car?.role) this.standCar(st.car.role, at); else if (st?.car && !this.sceneCars.has(key)) {
+-        const id = this.host.sceneCar?.({ id: key, vclass: st.car.vclass ?? 'sedan', model: st.car.model, x: at.x, z: at.z, ...(st.car.paint ? { paint: parseInt(st.car.paint.slice(1), 16) } : {}) });
++        const id = this.host.sceneCar?.({ id: key, vclass: st.car.vclass ?? 'sedan', model: st.car.model, x: at.x, z: at.z, ...(st.car.paint ? { paint: parseInt(st.car.paint.slice(1), 16) } : {}), ...(st.car.lights ? { lights: st.car.lights } : {}) });
+         if (id) { this.sceneCars.add(key); for (const [w, seat] of Object.entries(st.car.seats ?? {})) this.host.seatInCar?.(w, key, seat); }
+       }
+       // nobody is there twice: who waits hereabouts with a job of his own to offer belongs to the scene now (M10: two Mrs. Baeks at the shop door)
+diff --git a/src/mission/staging.ts b/src/mission/staging.ts
+index 5c8d19e03..9c142fe6b 100644
+--- a/src/mission/staging.ts
++++ b/src/mission/staging.ts
+@@ -8,7 +8,7 @@ export interface StagePerson { who: string; /** the room's own place for them (i
+ export interface SceneStaging { mission: string; objective: string; place?: string; /** voice: a telephone or a radio, nobody to see */ mode?: string; people?: StagePerson[]; offstage?: string[];
+   /** the room's place the lead takes for the talk, if it is a seat: "Sit and eat with Mi-sook" (interiors' slot role) */ lead_slot?: string;
+   /** the lead watches them from this far off (m) and does not come up to them: a stakeout */ watch?: number;
+-  /** a car that stands at the kerb there, and who sits in it; it stays until the job is over */ car?: { /** a car of the job (content/vehicle_roles.json): it is the same one in the steps after */ role?: string; vclass?: string; model?: string; /** '#2f4a35' */ paint?: string; seats?: Record<string, 'driver' | 'passenger'> } }
++  /** a car that stands at the kerb there, and who sits in it; it stays until the job is over */ car?: { /** a car of the job (content/vehicle_roles.json): it is the same one in the steps after */ role?: string; vclass?: string; model?: string; /** '#2f4a35' */ paint?: string; /** switched on: 'beacon' (a fire engine at the curb), 'head', 'hazard' */ lights?: string[]; seats?: Record<string, 'driver' | 'passenger'> } }
+ 
+ const isPerson = (id: string | undefined): id is string => !!id && (id.startsWith('char.') || id.startsWith('npc.'));
+ 
+-- 
+2.43.0
+
