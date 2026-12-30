@@ -66,6 +66,7 @@ Object.assign(SPOTS, {
   herald_eve: { label: 'Hotel McAlpin from Herald Square, 18:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '18:30', weather: 'clear' },
   chelsea_dusk: { label: 'Hotel Chelsea, W 23rd, 20:30', at: [-668, 1.7, -43.5], to: [-706, 20, -16], time: '20:30', weather: 'clear' }, // exteriors 7's camera
   // candidates for a first picture that passes
+  near_dusk: { label: 'Fifth and W 23rd at dusk, two steps nearer', at: [-16.2, 1.5, -24.8], to: [-60, 6.6, -30.2], time: '20:45', weather: 'clear', clear: 11.5 }, // less empty road: sign and people fill more (oversight)
   jam_noon: { label: 'Fifth and W 23rd, 13:00', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '13:00', weather: 'clear' },
   jam_eve: { label: 'Fifth and W 23rd into the low sun, 19:40', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '19:40', weather: 'clear', clear: 11.5 },
   after_rain: { label: 'Fifth and W 23rd after rain, 18:10', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '18:10', weather: 'clear', wet: 0.8, clear: 11.5 },
