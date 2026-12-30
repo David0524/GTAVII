@@ -37,8 +37,8 @@ export interface SliceUnit {
 export interface SliceHero { building: number; faces: Record<number, SliceFace>; units: SliceUnit[] }
 
 export const SLICE: Record<string, SliceHero> = {
-  /** 186 Fifth Ave (Western Union Building, 1884): the telegraph office takes the Fifth Ave front and the corner, its side
-   *  windows the first three 23rd St bays; then a bar, the pool hall's stair and a liquor store along 23rd. */
+  /** 186 Fifth Ave (Western Union Building, 1884): Frankly Orange takes the Fifth Ave front and the corner, its side
+   *  windows the first three 23rd St bays; then the telegraph office, the pool hall's stair and a liquor store along 23rd. */
   wu186: {
     building: 3742,
     faces: {
@@ -47,7 +47,7 @@ export const SLICE: Record<string, SliceHero> = {
     },
     units: [
       { id: 'interior.mad_telegraph', face: 1, from: -1, to: 2, kind: 'hero', hero: 'interior.mad_telegraph', door: 1, doorW: 1.6, depth: 11.66, sees: [{ face: 0, from: 0, to: 2 }] },
-      { id: 'b3742s1', face: 0, from: 3, to: 4, kind: 'bar', door: 3 },
+      { id: 'interior.western_reunion', face: 0, from: 3, to: 4, kind: 'hero', hero: 'interior.western_reunion', door: 3 },
       { id: 'b3742s2', face: 0, from: 5, to: 5, kind: 'pool_hall', door: 5 },
       { id: 'b3742s3', face: 0, from: 6, to: 8, kind: 'liquor', door: 7 },
     ],

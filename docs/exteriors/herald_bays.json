@@ -1339,33 +1339,30 @@
    "id": "row920170",
    "building": 920170,
    "address": "439 7 AVENUE",
-   "shopHeight": 4,
+   "shopHeight": 4.402,
    "glass": {
     "setback": 0.35,
     "sill": 0.55,
-    "transomBottom": 2.25,
-    "head": 2.95
+    "transomBottom": 2.652,
+    "head": 3.352
    },
    "pier": 0.55,
    "faces": [
     {
      "a": [
-      -567.8,
+      -578.9,
       -892.7
      ],
      "b": [
       -590.6,
       -892.7
      ],
-     "length": 22.8,
+     "length": 11.7,
      "pierCentres": [
       0.45,
-      4.1,
-      7.75,
-      11.4,
-      15.05,
-      18.7,
-      22.35
+      4.05,
+      7.65,
+      11.25
      ],
      "doors": []
     },
@@ -1376,16 +1373,28 @@
      ],
      "b": [
       -590.6,
-      -882.5
+      -884.9
      ],
-     "length": 10.2,
+     "length": 7.8,
      "pierCentres": [
-      0.45,
-      3.55,
-      6.65,
-      9.75
+      0.3,
+      1.95,
+      7.5
      ],
-     "doors": []
+     "doors": [
+      {
+       "s": 1.125,
+       "w": 1,
+       "h": 2.25,
+       "kindId": 13
+      },
+      {
+       "s": 4.725,
+       "w": 1,
+       "h": 2.25,
+       "kindId": 0
+      }
+     ]
     }
    ]
   },
@@ -1404,19 +1413,38 @@
    "faces": [
     {
      "a": [
+      -567.8,
+      -892.7
+     ],
+     "b": [
+      -578.9,
+      -892.7
+     ],
+     "length": 11.1,
+     "pierCentres": [
+      0.45,
+      3.85,
+      7.25,
+      10.65
+     ],
+     "doors": []
+    },
+    {
+     "a": [
       -590.6,
-      -882.5
+      -884.9
      ],
      "b": [
       -590.6,
       -870.5
      ],
-     "length": 12,
+     "length": 14.4,
      "pierCentres": [
       0.45,
-      4.15,
-      7.85,
-      11.55
+      3.825,
+      7.2,
+      10.575,
+      13.95
      ],
      "doors": []
     }
@@ -4958,12 +4986,12 @@
    "id": "row1452",
    "building": 1452,
    "address": "412 8 AVENUE",
-   "shopHeight": 4.9,
+   "shopHeight": 4.3,
    "glass": {
     "setback": 0.35,
     "sill": 0.55,
-    "transomBottom": 3.15,
-    "head": 3.85
+    "transomBottom": 2.55,
+    "head": 3.25
    },
    "pier": 0.55,
    "faces": [
@@ -4978,14 +5006,20 @@
      ],
      "length": 8.46,
      "pierCentres": [
-      0.45,
-      4.231,
-      8.012
+      0.3,
+      1.95,
+      8.162
      ],
      "doors": [
       {
-       "s": 3.08,
-       "w": 0.95,
+       "s": 1.125,
+       "w": 1,
+       "h": 2.25,
+       "kindId": 13
+      },
+      {
+       "s": 5.056,
+       "w": 1,
        "h": 2.25,
        "kindId": 0
       }
@@ -5089,12 +5123,12 @@
    "id": "row1735",
    "building": 1735,
    "address": "404 8 AVENUE",
-   "shopHeight": 4.49,
+   "shopHeight": 4.685,
    "glass": {
     "setback": 0.35,
     "sill": 0.55,
-    "transomBottom": 2.74,
-    "head": 3.44
+    "transomBottom": 2.935,
+    "head": 3.635
    },
    "pier": 0.55,
    "faces": [

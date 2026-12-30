@@ -214,6 +214,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     k.portalRect(main, -1, a0, 0.0, a1, 0.0, 0, doorH);
   }
   k.door(`${u.id}:street`, dt - dw / 2, 0, doorZ + 0.03, dw, doorH, 0, -1, { street: true, glazed: true, locked: u.locked, cellA: main, cellB: -1, mat: c.era === 'modern' ? tint(M.chrome, '#a8a49a') : M.woodDark });
+  if (!u.locked) for (const shut of [false, true]) { k.artSlot('notice', dt, Math.min(1.62, doorH - 0.45), doorZ - 0.012, 0.27, 0.17, 0, -1, undefined, undefined, 'int.shop.turncard'); Object.assign(k.art[k.art.length - 1], { text: shut ? 'CLOSED|PLEASE CALL AGAIN' : 'OPEN|COME IN', when: { shut } }); }
   k.marker('spawn', dt, 0, doorZ + 1.2, 'entry');
   // room shell (facade wall built above)
   // architecture layer: pre-war shops get a dado (tile for food, beadboard or panelled wainscot elsewhere)

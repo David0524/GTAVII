@@ -12,7 +12,7 @@ import type { Frame } from '../kit/props';
 import * as P from '../kit/props';
 import * as D from '../kit/dress';
 import * as LC from '../kit/lunchCounter';
-import { barLight, dinerLife, specials } from './lunchLife';
+import { barLight, dinerLife, hooks, sheet, specials } from './lunchLife';
 import { foodHere } from '../foodSpots';
 import * as S70 from '../kit/seventies';
 import { type GenCtx, type ShopShell, shopShell, shopLights, backGap, backRun, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
@@ -29,6 +29,37 @@ export function wallFrame(s: ShopShell, side: Side, along: number, depth: number
   if (side === 'z1') return { x: s.x0 + along, z: s.z1 - depth, yaw: 0 };
   if (side === 'x1') return { x: s.x1 - depth, z: s.z1 - along, yaw: Math.PI / 2 };
   return { x: s.x0 + depth, z: s.z0 + along, yaw: -Math.PI / 2 };
+}
+
+/** A shallow room (181 of 1,423 had no counter at all, 30 Dec): the counter stands across it before the back wall, the staff's lane and the back
+ *  counter behind, open at the end away from `side`. Nothing where even that has no room between the door's path and the wall */
+function crossCounter(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', o: { seat: typeof M.vinylRed; top: typeof M.formicaCream; front: typeof M.formicaRed; backBar: 'diner' | 'bar' | 'deli' }) {
+  const { k } = c, bar = o.backBar === 'bar', W = s.x1 - s.x0, dp = doorPath(s), most = Math.min(3.6, W - (W >= 6.9 ? 2.95 : 2.1)), beside = Math.min(most, side === 'x1' ? s.x1 - dp.x1 - 0.05 : dp.x0 - s.x0 - 0.05);
+  // the usual depths, then a tight lunch stand's; where the door's path reaches the counter it keeps to one side of it
+  let zf = 0, len = 0, BD = 0.55, CD = 0.55; for (const [b, lane, d] of [[0.55, 0.8, 0.55], [0.42, 0.68, 0.48]]) { const z = s.z1 - b - lane - d, l = z >= dp.z - 0.02 ? most : z >= s.z0 + 0.95 ? beside : 0; if (l >= 1.3 && l > len + 0.4) { zf = z; len = l; BD = b; CD = d; } } if (len < 1.3) return;
+  const a0 = side === 'x1' ? W - len - 0.03 : 0.03, x0 = s.x0 + a0, h = bar ? 1.07 : 1.0, cf: Frame = { x: x0, z: zf, yaw: 0 };
+  P.counter(k, cf, len, { h, d: CD, top: o.top, front: o.front, overhang: 0.2 });
+  // the back counter, stopping short of the back room's door
+  let b0 = 0, b1 = len; if (s.backDoorX !== null) { const d0 = s.backDoorX - 0.62 - x0, d1 = s.backDoorX + 0.62 - x0; if (d1 > 0 && d0 < len) { if (d0 > len - d1) b1 = d0; else b0 = d1; } }
+  const bl = b1 - b0, bf: Frame = { x: x0 + b0, z: s.z1 - BD, yaw: 0 }, at = (a: number, z: number): [number, number] => P.toWorld(bf, a, z);
+  if (bl > 0.6) {
+    P.counter(k, bf, bl, { h: 0.92, d: BD, top: bar ? M.woodDark : k.low ? M.steel : STAINLESS, front: bar ? M.woodDark : M.steel, kick: M.black, overhang: 0.02 });
+    if (bar) D.backBar(k, { x: bf.x + 0.05, z: s.z1 - 0.22, yaw: 0 }, bl - 0.1, 3);
+    else {
+      let a = 0.12; const put = (w: number, fn: (f: Frame) => void) => { if (a + w > bl - 0.05) return; const [x, z] = at(a, BD - 0.57); fn({ x, z, yaw: 0 }); a += w + 0.14; };
+      if (!k.low) { put(0.75, (f) => LC.urn(k, f, 0.92)); put(0.9, (f) => LC.pieCase(k, f, 0.92)); put(0.35, (f) => LC.maltMixer(k, f, 0.92)); const [x, z] = at(0.1, BD - 0.31); if (bl > 1) LC.cupShelf(k, { x, z, yaw: 0 }, bl - 0.2, 1.55); }
+      else { put(0.7, (f) => P.pbox(k, f, 0, 0.92, 0.12, 0.7, 1.5, 0.45, M.chrome)); put(0.8, (f) => P.pbox(k, f, 0, 0.92, 0.1, 0.8, 1.4, 0.5, M.glass, { glass: true })); P.pbox(k, bf, 0.1, 1.55, BD - 0.3, bl - 0.1, 1.58, BD - 0.02, M.steel, { occlude: false }); }
+      const bw = Math.min(1.5, bl - 0.2), m = b0 + bl / 2, y = 2.24; P.pbox(k, { x: x0, z: s.z1, yaw: 0 }, m - bw / 2 - 0.04, y - 0.4, -0.04, m + bw / 2 + 0.04, y + 0.4, 0, tint(M.chrome, '#a8a49a'), { occlude: false }); k.artSlot('menu', x0 + m, y, s.z1 - 0.045, bw, 0.72, 0, -1, undefined, undefined, 'int.diner_menu_lunch');
+    }
+  }
+  // stools where the door's path leaves them room; what stands on the counter
+  const free = zf - 0.42 - 0.24 > dp.z; let first: number | null = null;
+  for (let a = 0.35; a < len - 0.2; a += 0.62) { const x = x0 + a; if (!free && x + 0.24 > dp.x0 && x - 0.24 < dp.x1) continue; const seated = P.stool(k, x, zf - 0.42, o.seat, bar ? 0.78 : 0.72); if (!seated) continue; first ??= x; k.stools.push([x, zf - 0.42, 0, bar ? 0.78 : 0.72]); if (Math.round(a / 0.62) % 3 === 1) k.slot('customer_counter', x, 0, zf - 0.42, 0, { pose: 'sit', seat: bar ? 0.78 : 0.72 }); }
+  if (!bar && !k.low) { LC.condiments(k, { x: x0 + len * 0.42, z: zf + 0.33, yaw: 0 }, h, { ketchup: true, mustard: true }); LC.coffee(k, { x: x0 + 0.35, z: zf + 0.06, yaw: 0 }, 0, h, 0, 1.3); if (len > 2.2) LC.coffee(k, { x: x0 + len - 0.8, z: zf + 0.04, yaw: 0 }, 0, h, 0, 4.1); }
+  if (bar) D.barTopClutter(k, { x: x0 + 0.1, z: zf + 0.12, yaw: 0 }, len - 0.8, h);
+  P.register(k, { x: side === 'x1' ? x0 + 0.32 : x0 + len - 0.32, z: zf + 0.3, yaw: Math.PI }, h);
+  k.slot(bar ? 'bartender' : 'counterman', x0 + len / 2, 0, (zf + CD + s.z1 - BD) / 2, Math.PI); k.marker('shop', x0 + len / 2, 0, zf - 0.7, bar ? 'bar' : 'counter'); if (first !== null) k.marker('wait', first, 0.72, zf - 0.42, bar ? 'bar stool' : 'counter stool');
+  if (bar) { P.pendant(k, x0 + len * 0.3, zf + 0.2, s.H, Math.min(1.4, s.H - 2.2), 1.2, tint(M.enamelCream, '#b07a3a')); if (len > 2) P.pendant(k, x0 + len * 0.75, zf + 0.2, s.H, Math.min(1.4, s.H - 2.2), 1.2, tint(M.enamelCream, '#b07a3a')); }
 }
 
 /** Counter run along a side wall: back bar against the wall, staff aisle, counter, stools. */
@@ -62,7 +93,7 @@ function backDoors(c: GenCtx, f: Frame, len: number, kind: 'diner' | 'bar' | 'de
 function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, zEnd: number, o: { seat: typeof M.vinylRed; top: typeof M.formicaCream; front: typeof M.formicaRed; backBar: 'diner' | 'bar' | 'deli'; aisle?: number }) {
   const { k, r } = c;
   { const wx = side === 'x1' ? s.x1 : s.x0, reach = (o.backBar === 'bar' ? 0.5 : 0.62) + (o.aisle ?? 0.85) + 0.62 + 0.25; if (inDoorPath(s, wx, wx + (side === 'x1' ? -reach : reach))) zStart = Math.max(zStart, doorPath(s).z); }   // the run starts behind the door's path
-  const len = zEnd - zStart; if (len < 2) return;
+  const len = zEnd - zStart; if (len < 1.2) { if (o.backBar !== 'deli') crossCounter(c, s, side, o); return; }
   const aisle = o.aisle ?? 0.85, backD = o.backBar === 'bar' ? 0.5 : 0.62;
   const along0 = side === 'x1' ? s.z1 - zEnd : zStart - s.z0;
   // back bar / back counter against the wall
@@ -92,7 +123,7 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   k.marker('wait', stoolX, 0.72, zStart + 0.45, isBar ? 'bar stool' : 'counter stool');
   // register at the door end of the counter
   const regZ = side === 'x1' ? zStart + 0.5 : zStart + 0.5;
-  P.register(k, { x: counterFrontX - sx * 0.35, z: regZ, yaw: side === 'x1' ? Math.PI / 2 : -Math.PI / 2 }, isBar ? 1.07 : 1.0);
+  k.tills.push([counterFrontX - sx * 0.35, regZ]); P.register(k, { x: counterFrontX - sx * 0.35, z: regZ, yaw: side === 'x1' ? Math.PI / 2 : -Math.PI / 2 }, isBar ? 1.07 : 1.0);
   // back bar dressing
   const topY = 0.92;
   const stand = (w: number) => { const l = machines.get(s) ?? []; l.push([standX - along0, standX - along0 + w]); machines.set(s, l); }; let standX = 0;
@@ -220,7 +251,11 @@ export function genDiner(c: GenCtx, coffee = false) {
   backRoom(c, s, s.backCell !== null ? 'kitchen' : 'storage');
   c.k.slot('waitress', freeW < 2.6 ? bx + (side === 'x1' ? 0.62 : -0.62) : side === 'x1' ? Math.min((s.x0 + s.x1) / 2, s.x1 - 3.2) : Math.max((s.x0 + s.x1) / 2, s.x0 + 3.2), 0, (s.z0 + s.z1) / 2, 0);   // past the stools in a narrow room
   k.marker('hide', s.x0 + 0.5, 0, s.z1 - 0.5, 'restroom');
-  if (!k.low && !slice) dinerLife(k, s, { unit: c.unit.id, side, booths, boothX: bx + (side === 'x1' ? 0.6 : -0.6), tables });
+  if (!k.low && (!slice || booths.length)) dinerLife(k, s, { unit: c.unit.id, side, booths, boothX: bx + (side === 'x1' ? 0.6 : -0.6), tables });
+  if (slice && booths.length && !k.low) {   // the back wall: coats, the health card, what people ask to have taped up, a calendar
+    const bz = s.z1 - 0.014, a0 = side === 'x1' ? s.x0 + 1.5 : s.x1 - 2.6, q = backRun(s, a0 - s.x0, 1.1); const h = (a: number, b = 0) => { const v = Math.sin(a * 12.9898 + b * 78.233 + s.z1 * 3.1) * 43758.5453; return v - Math.floor(v); };
+    if (q && q[1] > 0.9) { const x = s.x0 + q[0]; hooks(k, { x, z: bz, yaw: 0 }, q[1], 1.66, h, 3); for (const [i, t] of ['LUNCH CLUB|PAY FRIDAY', 'WAITRESS|WANTED|6 TO 2'].entries()) sheet(k, x + 0.25 + i * 0.42, 2.12 + i * 0.04, bz, 0, -1, t, 0.24, 0.3); }
+  }
   if (slice) coffeeHero(c, s, side, zStart, zEnd, freeW >= 2.6);
 }
 
@@ -242,12 +277,13 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     k.box(ex - 0.06, topY, z - 0.07, ex + 0.06, topY + 0.13, z + 0.07, CHROME);
     k.box(ex - 0.055, topY + 0.02, z - 0.071, ex + 0.055, topY + 0.11, z - 0.07, tint(M.paper, '#f0ece0'), { occlude: false });   // the napkins showing
     k.cyl(ex + sx * 0.0, topY, z + 0.16, 0.035, 0.11, M.glass, 8, { glass: true }); k.cyl(ex, topY + 0.11, z + 0.16, 0.036, 0.035, CHROME, 8, { r1: 0.012 });   // sugar pourer
-    k.cyl(ex - sx * 0.08, topY, z + 0.26, 0.028, 0.17, KETCH, 8, { r1: 0.012 }); if (h(i, 1) > 0.4) k.cyl(ex - sx * 0.14, topY, z + 0.27, 0.026, 0.15, MUST, 8, { r1: 0.012 });
+    k.cyl(ex, topY, z + 0.235, 0.028, 0.17, KETCH, 8, { r1: 0.012 }); if (h(i, 1) > 0.4) k.cyl(ex, topY, z + 0.295, 0.026, 0.15, MUST, 8, { r1: 0.012 });
     for (const dz of [-0.2, -0.26]) k.cyl(ex, topY, z + dz, 0.016, 0.07, dz < -0.22 ? tint(M.glass, '#6a6a6a') : M.glass, 6, { glass: true });
   }
   // cups and saucers, a plate with a fork, ashtrays: at about half the stools, set back from the edge
-  for (let z = zStart + 0.45, i = 0; z < zEnd - 0.3; z += 0.6, i++) {
-    const q = h(i, 2), px = cfx - sx * (k.low ? 0.12 : 0.2); if (foodHere(c.unit.id, px, z, 0.36)) continue;   // a clear arm's length from a guest's setting
+  // (to the sitter's left: straight before him a plate can be set down, gameplay's meal)
+  for (let z = zStart + 0.45 + sx * 0.21, i = 0; i < Math.ceil((zEnd - 0.3 - zStart - 0.45) / 0.6); z += 0.6, i++) {
+    const q = h(i, 2), px = cfx - sx * (k.low ? 0.12 : 0.2); if (foodHere(c.unit.id, px, z, 0.12)) continue;
     if (!k.low && q < 0.45) { const cf = { x: px, z, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2 }; LC.coffee(k, cf, 0, topY, 0, 0.6 + q * 9); continue; }
     if (q < 0.45) { k.cyl(px, topY, z, 0.075, 0.008, CUP, 20); k.cyl(px, topY + 0.008, z, 0.042, 0.075, CUP, 18, { r1: 0.036, top: false }); k.cyl(px, topY + 0.066, z, 0.0345, 0.004, tint(M.paper, "#3a2214"), 16); }   // coffee
     else if (q < 0.6 && !k.low) { k.cyl(px - sx * 0.05, topY, z, 0.11, 0.012, CUP, 14); k.box(px - sx * 0.08 - 0.008, topY + 0.012, z - 0.09, px - sx * 0.08 + 0.008, topY + 0.016, z + 0.06, CHROME, { occlude: false }); }   // a plate, a fork
@@ -278,7 +314,7 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   // odd tiles: a few replacement squares a shade off, one cracked (the floor was re-laid piecemeal)
   for (let i = 0; i < (k.low ? 4 : 10); i++) {
     const tx = s.x0 + 0.3 + Math.floor(h(i, 4) * ((s.x1 - s.x0 - 0.6) / 0.3)) * 0.3, tz = s.z0 + 0.3 + Math.floor(h(i, 5) * ((s.z1 - s.z0 - 0.6) / 0.3)) * 0.3;
-    k.quad([tx, 0.0008, tz], [0.3, 0, 0], [0, 0, 0.3], [0, 1, 0], tint(M.enamelCream, h(i, 6) > 0.5 ? '#d8cfb8' : '#2a2a28'), { tess: 99 });
+    k.quad([tx, 0.0008, tz], [0.3, 0, 0], [0, 0, 0.3], [0, 1, 0], s.floor.pat === M.lino.pat ? { ...s.floor, c: s.floor.c.map((v) => v * (h(i, 6) > 0.5 ? 1.22 : 0.74)) as [number, number, number] } : tint(M.enamelCream, h(i, 6) > 0.5 ? '#d8cfb8' : '#2a2a28'), { tess: 99 });   // (on linoleum a patch from another roll, not a white square)
     if (i === 3 && !k.low) k.quad([tx + 0.04, 0.001, tz + 0.15], [0.22, 0, 0.03], [0, 0, 0.004], [0, 1, 0], M.black, { tess: 99 });   // the crack
   }
   // dust and mop-line grime along the wall bases
@@ -376,7 +412,8 @@ export function genDeli(c: GenCtx, bodega = false) {
     if (bodega) goodsStrips(k, wallFrame(s, side, side === 'x1' ? D - 2.6 : 0.4, 0.35), 2.2, { h: 2.0, d: 0.3, levels: 6, row: 11, seed: `${c.unit.id}c` });   // oversight: strips, not tiny cubes
     k.slot('counterman', side === 'x1' ? s.x1 - 0.6 : s.x0 + 0.6, 0, s.z0 + 1.6, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
     k.marker('shop', side === 'x1' ? s.x1 - 2.0 : s.x0 + 2.0, 0, s.z0 + 1.6, 'counter');
-    P.cooler(k, wallFrame(s, side, side === 'x1' ? 0.3 : D - 0.3 - Math.min(3, D - 3.5), 0.72), Math.min(3, D - 3.5), { goods: 'beer' });
+    { const by = s.backDoorX !== null && (s.backDoorX > (s.x0 + s.x1) / 2) === (side === 'x1'), gap = by ? 0.95 : 0.3, cl = Math.min(3, D - 3.2 - gap);   // it ends short of the back room's door
+      P.cooler(k, wallFrame(s, side, side === 'x1' ? gap : D - gap - cl, 0.72), cl, { goods: 'beer' }); }
   }
   const slice = fullShop(c.unit), from = slice ? nearZ(k, s) : undefined, shelfMat = slice ? tint(M.enamelGreen, '#8a9078') : undefined;   // painted steel shelving
   // grocery shelving: wall shelves on the other side + a gondola down the middle if wide enough

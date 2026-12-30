@@ -305,7 +305,8 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
     k.stair(L.x1 - fw, zBackL, 0, -1, fw, yb, yc, st.tread, { run: L.run / Math.ceil(Math.round(L.fh / 0.19) / 2), stringer: st.stringer, rail: 'right', railMat: st.rail });
     wellGuard(k, L.x0 + fw, L.x1 - fw, f > 0 ? [[ya, zFront + L.landing - 0.03]] : [], [[yb, zBackL + 0.03]], st.rail);
     // newel post + bulb on the landing, half-landing window light
-    k.box(L.x0 + fw - 0.06, ya, zFront + L.landing - 0.06, L.x0 + fw + 0.06, ya + 1.1, zFront + L.landing + 0.06, st.rail, { collide: true });
+    const nx = Math.max(L.x0 + fw, Math.min(L.x0 + fw + 0.05, (L.x0 + L.x1) / 2));   // (in the well, out of the way up)
+    k.box(nx - 0.06, ya, zFront + L.landing - 0.06, nx + 0.06, ya + 1.1, zFront + L.landing + 0.06, st.rail, { collide: true });
     if (narrow) {   // pools down the corridor: a bulb by the landing and one at the street end (a dead one now and then), dark between
       const dim = r.chance(0.12) ? 0.25 : 1, hxm = (Lh.x0 + Lh.x1) / 2;
       P.bareBulb(k, hxm, L.zs - 1.0, y0 + L.fh - 0.25, st.bulbI * 1.25 * dim);

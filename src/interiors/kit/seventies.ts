@@ -167,7 +167,7 @@ export function woodChair(k: Kit, f: Fr, mat: Mat, seat: Mat | null, broken = fa
 /** A mechanical cash register: an enameled case on its drawer, a raked bank of round keys, the crank, amount flags behind glass */
 export function cashRegister(k: Kit, f: Fr, y: number) {
   const p = (x: number, h: number, z: number): V3 => { const [wx, wz] = at(f, x, z); return [wx, y + h, wz]; }, bb: Bb = (x0, y0, z0, x1, y1, z1, m, r, o) => boxes(k, f)(x0, y + y0, z0, x1, y + y1, z1, m, r, o);
-  const CASE = tint(M.paintGrey, '#4b4a40', { wear: 0.6 }), TRIM = tint(M.chrome, '#a39c86'), INK = tint(M.black, '#1a1816'), IVORY = tint(M.enamelWhite, '#d8d0b8'), RED = tint(M.enamelWhite, '#8a3226');
+  const CASE = tint(M.paintGrey, '#8d8871', { wear: 0.6 }), TRIM = tint(M.chrome, '#a39c86'), INK = tint(M.black, '#1a1816'), IVORY = tint(M.enamelWhite, '#d8d0b8'), RED = tint(M.enamelWhite, '#8a3226');
   bb(-0.21, 0, -0.21, 0.21, 0.095, 0.2, CASE, 0.008, { occlude: true }); bb(-0.195, 0.012, -0.217, 0.195, 0.083, -0.205, TRIM, 0.004); bb(-0.03, 0.036, -0.228, 0.03, 0.052, -0.214, INK, 0.004); k.tube(p(0.14, 0.048, -0.216), p(0.14, 0.048, -0.221), 0.009, INK, 8);   // drawer, pull, lock
   bb(-0.2, 0.095, -0.03, 0.2, 0.33, 0.19, CASE, 0.02, { occlude: true }); bb(-0.2, 0.095, -0.17, -0.183, 0.17, 0.0, CASE, 0.006); bb(0.183, 0.095, -0.17, 0.2, 0.17, 0.0, CASE, 0.006);
   // the raked key bed: seven columns of five
@@ -176,6 +176,9 @@ export function cashRegister(k: Kit, f: Fr, y: number) {
   k.tube(p(0.2, 0.2, 0.06), p(0.232, 0.2, 0.06), 0.012, TRIM, 8); k.tube(p(0.226, 0.2, 0.06), p(0.226, 0.27, -0.02), 0.007, TRIM, 6); k.tube(p(0.226, 0.27, -0.02), p(0.262, 0.27, -0.02), 0.011, INK, 8);   // crank
   bb(-0.17, 0.325, 0.03, 0.17, 0.435, 0.13, CASE, 0.016); bb(-0.15, 0.345, 0.022, 0.15, 0.418, 0.034, INK, 0.004); for (const [x, m] of [[-0.09, IVORY], [-0.03, IVORY], [0.035, IVORY], [0.1, RED]] as [number, Mat][]) bb(x - 0.024, 0.352, 0.018, x + 0.024, 0.405, 0.0225, m, 0.002);   // amount flags
   for (const [x, h] of [[-0.09, 1], [-0.03, 0], [0.035, 1]]) bb(x - (h ? 0.003 : 0.011), 0.362, 0.0165, x + (h ? 0.003 : 0.011), 0.395, 0.0182, INK, 0.0005);
+  // the customer's side: the same amount behind glass, a brass plate, two bright moldings, a darker plinth
+  bb(-0.15, 0.345, 0.126, 0.15, 0.418, 0.138, INK, 0.004); for (const [x, m, h] of [[0.09, IVORY, 1], [0.03, IVORY, 0], [-0.035, IVORY, 1], [-0.1, RED, 2]] as [number, Mat, number][]) { bb(x - 0.024, 0.352, 0.1375, x + 0.024, 0.405, 0.142, m, 0.002); if (h < 2) bb(x - (h ? 0.003 : 0.011), 0.362, 0.1418, x + (h ? 0.003 : 0.011), 0.395, 0.1435, INK, 0.0005); }
+  for (const h of [0.3, 0.118]) bb(-0.185, h, 0.187, 0.185, h + 0.012, 0.196, TRIM, 0.003); bb(-0.1, 0.175, 0.187, 0.1, 0.25, 0.195, tint(M.chrome, '#8a7440'), 0.004); bb(-0.082, 0.19, 0.194, 0.082, 0.235, 0.197, INK, 0.002); bb(-0.205, 0.004, 0.196, 0.205, 0.03, 0.204, INK, 0.003);
   bb(-0.185, 0.3, -0.036, 0.185, 0.312, -0.028, TRIM, 0.003); bb(-0.07, 0.22, -0.034, 0.07, 0.26, -0.029, tint(M.chrome, '#8a7440'), 0.003);   // trim, maker's plate
 }
 
@@ -238,4 +241,33 @@ export function clerkStool(k: Kit, x: number, z: number, yaw: number, h = 0.74):
   for (const a of [-1, 1]) k.tube([x + sx * a * 0.12 + bx * 0.14, h - 0.02, z + sz * a * 0.12 + bz * 0.14], [x + sx * a * 0.14 + bx * 0.21, h + 0.3, z + sz * a * 0.14 + bz * 0.21], 0.01, S, n);
   k.tube([x - sx * 0.17 + bx * 0.215, h + 0.27, z - sz * 0.17 + bz * 0.215], [x + sx * 0.17 + bx * 0.215, h + 0.27, z + sz * 0.17 + bz * 0.215], 0.035, O, k.low ? 5 : 10);
   return h;
+}
+
+/** A velvet stage curtain on the wall plane z, seen from -z: full folds of uneven width that open toward the hem, dark in their depths and lit on
+ *  their ridges, under a valance of swags with a gold fringe. Heights are the room's own (no floor offset); no dice. */
+export function stageCurtain(k: Kit, x0: number, x1: number, z: number, y0: number, y1: number, mat: Mat, gold: Mat) {
+  const mb = k.cells[k.cur].opaque, L = x1 - x0, pitch = 0.34, folds = Math.max(3, Math.round(L / pitch)), per = k.low ? 4 : 10, rows = k.low ? [0, 1] : [0, 0.04, 0.3, 0.65, 1], N = folds * per;
+  const sheet = (n: number, m: number, at: (i: number, j: number) => V3, shade: (i: number, j: number) => number, M: Mat) => {
+    const v0 = mb.vcount; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
+      const a = at(Math.max(0, i - 1), j), b = at(Math.min(n, i + 1), j), c = at(i, Math.max(0, j - 1)), d = at(i, Math.min(m, j + 1)), u = b.map((v, q) => v - a[q]), w = d.map((v, q) => v - c[q]);
+      const q = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], s = q[2] > 0 ? -1 : 1, l = Math.hypot(q[0], q[1], q[2]) || 1, p = at(i, j); mb.v(p[0], p[1], p[2], q[0] / l * s, q[1] / l * s, q[2] / l * s, p[0], p[1], M, shade(i, j)); }
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = v0 + j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; mb.tri(a, c, d); mb.tri(a, d, b); } };
+  // a fold's middle wanders and its depth differs from its neighbor's; the cloth turns back sharply in the valleys
+  const wave = (i: number, r: number) => { const f = i / per, n = Math.floor(f), deep = 0.7 + 0.3 * roll(n, 5), c = 0.5 - 0.5 * Math.cos((f + 0.16 * Math.sin(f * 2.3 + r)) * Math.PI * 2); return Math.pow(c, 0.75) * deep; };
+  sheet(N, rows.length - 1, (i, j) => { const r = rows[j], d = wave(i, r * 0.5); return [x0 + L * i / N + (r < 0.5 ? 0.02 * Math.sin(i * 0.9) * (1 - r) : 0), y0 + (y1 - y0) * r + (j ? 0 : 0.012 * d), z - 0.03 - d * (0.15 - 0.05 * r)]; },
+    (i, j) => { const d = wave(i, rows[j] * 0.5); return (0.16 + 0.84 * Math.pow(d, 1.3)) * (j === 0 ? 0.75 : 1); }, mat);
+  // the swags: each hangs in an arc between two gathers, its folds following the arc
+  const S = Math.max(2, Math.round(L / 1.5)), sw = L / S, H = Math.min(0.75, (y1 - y0) * 0.24), nx = k.low ? 6 : 14, ny = k.low ? 3 : 12;
+  for (let s = 0; s < S; s++) { const a = x0 + s * sw, drop = (t: number) => H * (0.42 + 0.58 * Math.sin(Math.PI * t)), rip = (v: number) => 0.5 + 0.5 * Math.cos(v * Math.PI * 2 * 5);
+    const P = (i: number, j: number): V3 => { const t = i / nx, v = j / ny, m = Math.sin(Math.PI * t); return [a + sw * t, y1 + 0.02 - drop(t) * v, z - 0.2 - 0.05 * m * Math.sin(Math.PI * v) - 0.035 * rip(v) * (0.3 + 0.7 * m)]; };
+    sheet(nx, ny, P, (i, j) => (0.35 + 0.65 * rip(j / ny)) * (0.7 + 0.3 * Math.sin(Math.PI * i / nx)), mat);
+    for (let i = 0; i < nx; i++) { const p = P(i, ny), q = P(i + 1, ny); k.tube([p[0], p[1] - 0.012, p[2]], [q[0], q[1] - 0.012, q[2]], 0.02, gold, k.low ? 4 : 6); } // the bullion fringe's cord
+    const n = k.low ? 0 : 26; for (let i = 0; i < n; i++) { const p = P(i / n * nx, ny); k.box(p[0], p[1] - 0.09, p[2] - 0.004, p[0] + sw / n * 0.72, p[1] - 0.015, p[2] + 0.004, gold, { occlude: false }); } }
+  for (let s = 0; s <= S; s++) { const x = Math.min(x1 - 0.06, Math.max(x0 + 0.06, x0 + s * sw)); for (const [r, h] of [[0.055, 0.62], [0.035, 0.7]]) k.cyl(x, y1 - H * h, z - 0.24, r, H * h + 0.02, mat, k.low ? 6 : 10); } // the gathers between them
+}
+/** Footlights along a stage's front edge: bulbs behind a tin hood, open to the stage (+z). y: the stage floor */
+export function footlights(k: Kit, x0: number, x1: number, z: number, y: number) {
+  const tin = tint(M.steel, '#3c3a34'), n = Math.max(3, Math.round((x1 - x0) / 0.42));
+  k.box(x0, y, z - 0.02, x1, y + 0.13, z, tin, { occlude: false }); k.box(x0, y + 0.12, z, x1, y + 0.135, z + 0.06, tin, { occlude: false }); k.box(x0, y, z, x1, y + 0.012, z + 0.16, tint(M.steel, '#8a8474'), { occlude: false });
+  for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * (i + 0.5) / n; k.cyl(x, y + 0.012, z + 0.07, 0.014, 0.03, tint(M.chrome, '#a08850'), 8); k.cyl(x, y + 0.04, z + 0.07, 0.026, 0.055, tint(M.bulb, '#ffdca0', { e: 0.9 }), k.low ? 6 : 10); }
 }

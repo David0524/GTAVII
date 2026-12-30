@@ -45,10 +45,10 @@ const served = (k: Kit, x: number, y: number, z: number) => { k.box(x - 0.09, y,
 
 export function genFrankly(c: GenCtx) {
   const { k, unit: u } = c, low = k.low, W = u.w, D0 = Math.min(u.d, 11.66), H = 4.4, x1 = W - 0.12, zb = D0 - 0.02;
-  const cell = k.cell('interior.mad_telegraph', [0.05, 0, WALL_T, x1, H, D0], 0); k.fillOf(cell, 0.42, 0.7); k.haze = 0.014;
+  const cell = k.cell('interior.mad_telegraph', [0.05, 0, WALL_T, x1, H, D0], 0); k.fillOf(cell, 0.3, 0.6); k.haze = 0.014;
   k.floor(0, WALL_T, W, D0, 0, { ...tint(M.terrazzo, '#8d6a50', { p: 4 }), wear: 0.8 } as Mat); k.ceiling(0, WALL_T, W, D0, H, tint(M.ceilingPlaster, '#b9a888'));
   const WALLC = tint(M.plasterCream, '#c9b488', { wear: 1 });
-  sliceFront(c, cell, H, WALLC, SS); sideGlass(k, cell, [0.05, D0], [0.05, WALL_T], H, WALLC, seesBays(c).map((q) => ({ a: q.a, b: q.b })), 3.6);
+  sliceFront(c, cell, H, WALLC, SSD, SS); sideGlass(k, cell, [0.05, D0], [0.05, WALL_T], H, WALLC, seesBays(c).map((q) => ({ a: q.a, b: q.b })), 3.6);
   k.wall(x1, WALL_T, x1, D0, 0, H, WALLC, 1, [], { collide: true }); k.wall(x1, D0, 0.05, D0, 0, H, WALLC, 1, [], { collide: true });
   // cream tile to two meters on the counter's wall and the back, a brown band over it, the old plaster cornice of 1884 painted shut above
   for (const [ax, az, bx, bz, nx, nz] of [[x1, WALL_T, x1, D0, -1, 0], [x1, D0, 0.05, D0, 0, -1]] as number[][]) { const T = tint(M.subway, '#d9c9a2', { wear: 0.8 });
@@ -74,7 +74,7 @@ export function genFrankly(c: GenCtx) {
   for (let q = 0; q < (low ? 3 : 8); q++) { const z = cz0 + 0.55 + q * 0.21; bb(k, x1 - 0.42, 0.9, z, x1 - 0.12, 1.0 + (q % 3) * 0.05, z + 0.17, tint(M.paper, q % 2 ? '#e8d8ac' : '#d8b888'), 0.02); }   // rolls in their wrappers
   // ---------------------------------------------------------------- over it: the lit price board in boxes, the row of bulbs under its lip
   const PR = ['FRANK|35¢', 'WITH KRAUT|40¢', 'HAMBURGER|45¢', 'ORANGE DRINK|20¢', 'LARGE|30¢', 'GRAPE|SAME PRICE', 'COFFEE|20¢'], bw = (cz1 - cz0) / PR.length, bz = x1 - 0.36;
-  k.box(bz, 2.74, cz0 - 0.02, x1, 3.36, cz1 + 0.02, SSD, { occlude: false }); PR.forEach((t, q) => { const m = cz0 + (q + 0.5) * bw; k.box(bz - 0.012, 2.79, m - bw / 2 + 0.02, bz, 3.31, m + bw / 2 - 0.02, tint(M.tube, '#f2e2b4', { e: q === 4 ? 0.32 : 0.62 }), { occlude: false }); k.box(bz - 0.02, 2.74, m + bw / 2 - 0.02, bz, 3.36, m + bw / 2 + 0.02, SS, { occlude: false }); sign(k, bz - 0.016, 3.05, m, bw - 0.06, 0.5, -1, 0, 'int.frankly.litsign_cream', t); k.light(bz - 0.35, 2.9, m, [1, 0.9, 0.68], q === 4 ? 0.7 : 1.35, 'tube'); });
+  k.box(bz, 2.74, cz0 - 0.02, x1, 3.36, cz1 + 0.02, SSD, { occlude: false }); PR.forEach((t, q) => { const m = cz0 + (q + 0.5) * bw; k.box(bz - 0.012, 2.79, m - bw / 2 + 0.02, bz, 3.31, m + bw / 2 - 0.02, tint(M.tube, '#f2e2b4', { e: q === 4 ? 0.32 : 0.62 }), { occlude: false }); k.box(bz - 0.02, 2.74, m + bw / 2 - 0.02, bz, 3.36, m + bw / 2 + 0.02, SS, { occlude: false }); sign(k, bz - 0.016, 3.05, m, bw - 0.06, 0.5, -1, 0, 'int.frankly.litsign_cream', t); k.light(bz - 0.35, 2.9, m, [1, 0.9, 0.68], q === 4 ? 0.55 : 1.05, 'tube'); });
   k.box(cx - 0.02, 2.62, cz0 - 0.1, cx + 0.12, 2.7, cz1 + 0.1, BROWN, { occlude: false }); for (const z of [cz0, (cz0 + cz1) / 2, cz1]) k.tube([cx + 0.05, 2.7, z], [cx + 0.05, H, z], 0.012, BROWN, 6);
   for (let z = cz0 + 0.15, q = 0; z < cz1; z += 0.46, q++) { const on = q !== 5 && q !== 12; k.cyl(cx + 0.05, 2.585, z, 0.02, 0.035, tint(M.chrome, '#a08a50'), 8); LC.lathe(k, f0, cx + 0.05, z, [[0.006, 2.462], [0.03, 2.475], [0.041, 2.505], [0.034, 2.54], [0.019, 2.575], [0.019, 2.59]], on ? tint(M.bulb, '#ffd894', { e: 1.0 }) : tint(M.glass, '#8a8270'), 14); if (on && q % 3 === 1) k.light(cx + 0.02, 2.42, z, [1, 0.78, 0.46], 1.5, 'bulb'); }
   // ---------------------------------------------------------------- the glass: shelves to eat at, napkins, what was left, cards in the window facing out
@@ -91,10 +91,10 @@ export function genFrankly(c: GenCtx) {
   { const X = 1.35, W2 = 0.47; bb(k, X - W2 - 0.09, 0, zb - 0.05, X - W2, 2.2, zb, BROWN, 0.006); bb(k, X + W2, 0, zb - 0.05, X + W2 + 0.09, 2.2, zb, BROWN, 0.006); bb(k, X - W2 - 0.09, 2.12, zb - 0.05, X + W2 + 0.09, 2.21, zb, BROWN, 0.006); k.box(X - W2, 0.01, zb - 0.025, X + W2, 2.12, zb - 0.004, tint(M.paintBrown, '#5a3c26', { wear: 1 }), { occlude: false }); for (const [a, b] of [[0.2, 0.95], [1.08, 1.98]]) bb(k, X - W2 + 0.11, a, zb - 0.034, X + W2 - 0.11, b, zb - 0.024, tint(M.paintBrown, '#64452c', { wear: 1 }), 0.008); LC.lathe(k, { x: 0, z: 0, yaw: 0 }, X + W2 - 0.07, zb - 0.06, [[0.022, 1.0], [0.028, 1.02], [0.022, 1.045]], tint(M.chrome, '#a08a50'), 12); sign(k, X, 1.66, zb - 0.038, 0.4, 0.13, 0, -1, 'int.frankly.price', 'EMPLOYEES'); }
   { const X = 4.3; k.box(X - 1.62, 2.5, zb - 0.16, X + 1.62, 3.12, zb, SSD, { occlude: false }); sign(k, X, 2.81, zb - 0.166, 3.14, 0.54, 0, -1, 'int.frankly.litsign_cream', 'FRANKLY ORANGE'); k.light(X, 2.8, zb - 0.55, [1, 0.86, 0.6], 0.7, 'tube'); }
   P.wallClock(k, 0.05 + (x1 - 0.05) * 0.5 - 2.6, 2.75, zb - 0.01, 0, -1);
-  P.fluorescent(k, 2.9, 5.6, H, 1.22, 1.1, 0, 0); P.fluorescent(k, 2.6, zb - 1.3, H, 1.22, 0.55, 0, 1);
+  P.fluorescent(k, 2.9, 5.6, H, 1.22, 0.7, 0, 0); P.fluorescent(k, 2.6, zb - 1.3, H, 1.22, 0.55, 0, 1);
   if (!low) { wornLane(k, dx, WALL_T + 0.4, cx - 0.7, cz0 + 1.4, 1.2, 0.002); wornLane(k, cx - 0.6, cz0 + 0.3, cx - 0.6, cz1, 1.0, 0.002); let s = 0; for (const [x, z] of [[1.5, 3.2], [3.6, 5.4], [2.2, 6.6], [4.7, 2.4], [1.2, 7.4]]) if (h(s++, 9) < 0.9) paperLitter(k, x, 0.004, z); }
   // ---------------------------------------------------------------- people: two behind, some before; nobody sits
-  const HRS = { hours: ['07:00', '01:00'] as [string, string] }; k.slot('counterman', cx + 1.0, 0, cz0 + 1.1, -Math.PI / 2, { ...HRS, prio: 1 }); k.slot('counterman', cx + 0.98, 0, cz0 + 4.4, -Math.PI / 2, { ...HRS, prio: 2 });
+  const HRS = { hours: ['07:00', '01:00'] as [string, string] }; k.slot('counterman', cx + 0.95, 0, cz0 + 2.05, -Math.PI / 2, { ...HRS, prio: 1 }); k.slot('counterman', cx + 0.98, 0, cz0 + 4.4, -Math.PI / 2, { ...HRS, prio: 2 });
   for (const [x, z, a] of [[cx - 0.5, cz0 + 0.95, Math.PI / 2], [cx - 0.5, cz0 + 3.1, Math.PI / 2], [cx - 0.48, cz0 + 5.2, Math.PI / 2], [1.0, 2.9, -Math.PI / 2], [1.02, 5.9, -Math.PI / 2], [2.75, 4.62, Math.PI], [3.0, 6.36, 0]]) k.slot('customer', x, 0, z, a, { ...HRS, tag: 'eating' });
   k.marker('shop', cx - 0.5, 0, cz0 + 2.55, 'frankfurter counter', { yaw: Math.PI / 2 }); k.marker('register', cx + 0.34, T, cz0 + 2.55, 'cash register'); for (const z of [cz0 + 2.9, cz0 + 4.9]) k.marker('food', cx + 0.02, T, z, 'counter place, standing', { yaw: Math.PI / 2 }); void D;
 }

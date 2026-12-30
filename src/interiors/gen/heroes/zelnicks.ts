@@ -23,6 +23,19 @@ const rod = (k: Kit, f: P.Frame, a: V3, b: V3, r: number, m: Mat, n = 8) => { co
 /** along the counter, from its far end toward the street (local x), all on the frame of its face */
 const TOP = 1.0, DEPTH = 0.75, LEN = 7.7, CASE: [number, number] = [4.4, 6.8], BOARD = 3.75, STEAM = 2.5, PICKLE = 1.55;
 
+/** the open top of a pickle tub: cloudy brine and the cucumbers in it, some lying, some standing out */
+function tub(k: Kit, x: number, y: number, z: number, r: number, seed: number) {
+  k.cyl(x, y - 0.012, z, r, 0.012, tint(M.vinylBrown, '#6a6a34', { p: 0 }), 16); if (k.low) return;
+  for (let q = 0; q < 11; q++) { const a = q * 2.4 + seed, d = r * 0.68 * Math.sqrt((q + 0.4) / 11), L = 0.05 + h2(q, seed) * 0.022, R = 0.0165 + h2(q, seed + 3) * 0.005, up = q % 4 === 1 ? 0.7 : 0.08 + h2(q, seed + 5) * 0.2, b = a * 1.7, c = [x + Math.cos(a) * d, y + R * 0.35 + up * 0.03, z + Math.sin(a) * d], u: V3 = [Math.cos(b) * Math.cos(up), Math.sin(up), Math.sin(b) * Math.cos(up)], s: V3 = [-Math.sin(b), 0, Math.cos(b)], t: V3 = [u[1] * s[2], u[2] * s[0] - u[0] * s[2], -u[1] * s[0]];
+    k.loft([[-1, 0.3], [-0.85, 0.75], [-0.3, 1], [0.35, 0.97], [0.88, 0.7], [1, 0.25]].map(([o, w]) => Array.from({ length: 8 }, (_, j): V3 => { const g = -(j / 8) * Math.PI * 2, e = Math.cos(g) * R * w, h = Math.sin(g) * R * w, B = 0.008 * (1 - o * o); return [c[0] + u[0] * o * L + s[0] * (e + B) + t[0] * h, c[1] + u[1] * o * L + t[1] * h, c[2] + u[2] * o * L + s[2] * (e + B) + t[2] * h]; })), tint(M.vinylBrown, ['#4f5c20', '#66702c', '#5a5f24', '#747a38'][q % 4], { p: 0 }), { capStart: true, capEnd: true }); }
+}
+/** what a table keeps from the last lunch: balled napkins, a soda bottle with its straw, caraway and crumbs; no two alike */
+function crumbs(k: Kit, f: P.Frame, y: number, n: number) {
+  const W = tint(M.paper, '#e6e0d0');
+  for (let q = 0, m = Math.floor(h2(n, 40) * 3); q < m; q++) { const [x, z] = P.toWorld(f, (h2(n, 41 + q) - 0.5) * 0.9, (h2(n, 44 + q) - 0.5) * 0.5); LC.footShade(k, { x, z, yaw: f.yaw }, 0, 0, 0.11, 0.1, y); k.loft([0, 1, 2, 3].map((i) => Array.from({ length: 9 }, (_, j): V3 => { const a = -(j / 9) * Math.PI * 2, r = [0.026, 0.036, 0.029, 0.008][i] * (0.7 + h2(j + i * 9, n + q) * 0.65); return [x + Math.cos(a) * r, y + 0.001 + [0, 0.013, 0.027, 0.034][i] + h2(j, i + n) * 0.007 * (i ? 1 : 0), z + Math.sin(a) * r]; })), W, { capEnd: true }); }
+  if (h2(n, 47) < 0.45) { const [x, z] = P.toWorld(f, -0.2 + h2(n, 48) * 0.5, 0.18), C = { ...tint(M.glass, h2(n, 49) < 0.5 ? '#c8d0cc' : '#4a8a62'), pat: Pat.Bottle, p: 0, wear: 0.1 }; LC.footShade(k, { x, z, yaw: f.yaw }, 0, 0, 0.11, 0.11, y); k.cyl(x, y, z, 0.03, 0.12, C, 14); k.cyl(x, y + 0.12, z, 0.03, 0.055, C, 14, { r1: 0.0125 }); k.cyl(x, y + 0.175, z, 0.0125, 0.03, C, 12, { r1: 0.0135 }); k.tube([x, y + 0.17, z], [x + 0.022, y + 0.262, z + 0.008], 0.0028, W, 6); }
+  for (let q = 0, m = Math.floor(h2(n, 51) * 14); q < m; q++) { const [x, z] = P.toWorld(f, (h2(n + q, 52) - 0.5) * 0.7, (h2(n + q, 53) - 0.5) * 0.5); k.cyl(x, y, z, 0.0022 + (q % 3) * 0.0012, 0.0025, tint(M.paper, q % 3 ? '#a87840' : '#4a2c18'), 5); }
+}
 /** a salami on its string: netted, bloomed white here and there, no two the same length */
 function salami(k: Kit, x: number, y: number, z: number, seed: number, kind: number) {
   const [L0, r, col] = ([[0.5, 0.027, '#4e241c'], [0.34, 0.042, '#6e3a2a'], [0.24, 0.03, '#8a5a48'], [0.42, 0.034, '#5e2a20']] as [number, number, string][])[kind % 4], L = L0 * (0.93 + h2(seed, 1) * 0.14), m = tint(M.vinylBrown, col, { p: 0, wear: 0.7 }), top = y - 0.05 - h2(seed, 4) * 0.035;
@@ -32,6 +45,13 @@ function salami(k: Kit, x: number, y: number, z: number, seed: number, kind: num
 }
 /** along a rail: three to eight of one kind close together, then a gap where they sold */
 function hang(a: number, b: number, seed: number, put: (at: number, i: number, kind: number) => void) { let i = 0; for (let p = a, g = 0; p < b; g++) { const n = 3 + Math.floor(h2(g, seed) * 6), kd = Math.floor(h2(g, seed + 1) * 4), step = kd === 1 ? 0.105 : 0.08; for (let q = 0; q < n && p < b; q++, i++, p += step + h2(i, seed) * 0.02) put(p, i, kd); p += 0.14 + h2(g, seed + 2) * 0.45; } }
+const PRICES = ['39', '29', '49', '59', '79', '89', '69', '45', '98', '35'], SEG = ['1110111', '0010010', '1011101', '1011011', '0111010', '1101011', '1101111', '1010010', '1111111', '1111011'];
+/** a price in red or black brush strokes on a shelf card: two figures and a small cent mark (strokes: top, upper left, upper right, middle, lower left, lower right, bottom) */
+function price(k: Kit, f: P.Frame, m: number, y: number, t: string) {
+  const ink = tint(M.paper, h2(m, y * 9) < 0.6 ? '#7a1410' : '#1c1a18'), n: V3 = [Math.sin(f.yaw) * -1, 0, Math.cos(f.yaw) * -1], bar = (x0: number, y0: number, x1: number, y1: number) => { const [ax, az] = P.toWorld(f, 2 * m - x1, -0.0046), [bx, bz] = P.toWorld(f, 2 * m - x0, -0.0046); k.quad([ax, y0, az], [bx - ax, 0, bz - az], [0, y1 - y0, 0], n, ink, { tess: 99 }); };
+  const W = 0.013, H = 0.029, S = 0.0032, yb = y - 0.035, digit = (c: number, x: number) => { const s = SEG[c], r = x + W, mid = yb + H / 2, on = (i: number) => s[i] === '1'; if (on(0)) bar(x, yb + H - S, r, yb + H); if (on(1)) bar(x, mid, x + S, yb + H); if (on(2)) bar(r - S, mid, r, yb + H); if (on(3)) bar(x, mid - S / 2, r, mid + S / 2); if (on(4)) bar(x, yb, x + S, mid); if (on(5)) bar(r - S, yb, r, mid); if (on(6)) bar(x, yb, r, yb + S); };
+  digit(+t[0], m - 0.025); digit(+t[1], m - 0.007); bar(m + 0.013, yb + H - 0.011, m + 0.0215, yb + H - 0.0088); bar(m + 0.013, yb + H - 0.002, m + 0.0215, yb + H); bar(m + 0.013, yb + H - 0.011, m + 0.0155, yb + H); bar(m + 0.0165, yb + H - 0.014, m + 0.0185, yb + H + 0.003);
+}
 /** a shelf of jars and tins, label to label, price cards clipped to its edge (306 W 40th St, 1959) */
 function pantry(k: Kit, f: P.Frame, len: number, y: number, row: number) {
   bb(k, f, 0, y - 0.025, 0, len, y, 0.26, tint(M.wood, '#7a5a3a', { wear: 0.6 }), 0.004);
@@ -42,7 +62,7 @@ function pantry(k: Kit, f: P.Frame, len: number, y: number, row: number) {
       else { k.cyl(x, y, z, r, tall - 0.02, k.low ? tint(M.paper, JAR[c]) : { ...tint(M.glass, JAR[c]), pat: Pat.Bottle, p: 0, wear: 0.1 }, S); k.cyl(x, y + tall - 0.02, z, r * 0.92, 0.018, tint(M.chrome, i % 2 ? '#c8b060' : '#b8b8b0'), S);
         if (!k.low) k.wrapLabel(x, y + 0.025, y + tall * 0.66, z, r + 0.001, S, Math.round(((f.yaw + Math.PI / 2) / (Math.PI * 2)) * S) - 2, 4, { ...tint(M.paper, '#e2d8bc'), pat: Pat.Label, p: (i + row * 3) % 6 + 0.02 + h2(i, 17) * 0.94, wear: 0.2 }); }
     }
-    if (!k.low) { const m = a - n * r - 0.02; bb(k, f, m - 0.032, y - 0.045, -0.004, m + 0.032, y + 0.008, -0.001, tint(M.paper, '#e9e0c4'), 0.0005); for (const d of [-0.012, 0.006]) bb(k, f, m + d, y - 0.032, -0.0052, m + d + 0.008, y - 0.006, -0.004, M.black, 0.0002); }
+    if (!k.low) { const m = a - n * r - 0.02; bb(k, f, m - 0.032, y - 0.045, -0.004, m + 0.032, y + 0.008, -0.001, tint(M.paper, '#e9e0c4'), 0.0005); price(k, f, m, y, PRICES[Math.floor(h2(a * 7 + y * 31, 23) * PRICES.length)]); }
     a += 0.02; }
 }
 /** the glass case: enamel base, a slanted front, two decks of white trays with parsley between, the scale on top; empty of meat until Food fills it */
@@ -117,7 +137,7 @@ export function genZelnicks(c: GenCtx) {
     P.pbox(k, tf, -0.6, 0.725, -0.375, 0.6, 0.755, 0.375, TOPS, { collide: 'cover' }); P.pbox(k, tf, -0.604, 0.728, -0.379, 0.604, 0.752, 0.379, POL, { occlude: false });
     LC.lathe(k, { x: tx, z: tz, yaw: 0 }, 0, 0, [[0.27, 0], [0.27, 0.012], [0.05, 0.05], [0.035, 0.09], [0.035, 0.7], [0.09, 0.725]], tint(M.black, '#2a2826'), 18);
     { const [x, z] = [tx < 2 ? s.x0 + 0.62 : tx + 0.44, tz]; LC.condiments(k, { x, z, yaw: tx < 2 ? -E : E }, 0.755, { mustard: true }); }
-    if (!first && h2(n, 60) < 0.75) lunchLeft(k, { x: tx - 0.1, z: tz + 0.05, yaw: h2(n, 61) < 0.5 ? E : -E }, 0.755, h2(n, 62), c.unit.id);
+    if (!first && h2(n, 60) < 0.75) lunchLeft(k, { x: tx - 0.1, z: tz + 0.05, yaw: h2(n, 61) < 0.5 ? E : -E }, 0.755, h2(n, 62), c.unit.id); if (!fed && !k.low) crumbs(k, tf, 0.755, n);
     for (const [dx, side] of [[-0.3, -1], [0.3, -1], [-0.3, 1], [0.3, 1]] as const) { const v = h2(n * 4 + dx * 10, side + 3); if (first ? side === -1 && dx > 0 : v < 0.12) continue;
       const left = !first && h2(n * 7 + dx * 10, side + 90) < 0.3, out = 0.52 + v * 0.08 + (left ? 0.1 + v * 0.12 : 0), [x, z] = P.toWorld(tf, dx + (left ? (v - 0.5) * 0.12 : 0), side * out), yaw = side > 0 ? 0 : Math.PI, wood = h2(n, 50) < 0.3; { const cf = { x, z, yaw: yaw + (first ? 0 : (v - 0.5) * (left ? 1.3 : 0.35)) }; if (wood && !k.low) bentwoodChair(k, cf); else P.chromeChair(k, cf, CH); }
       const face = side > 0 ? Math.PI : 0;
@@ -136,7 +156,7 @@ export function genZelnicks(c: GenCtx) {
   for (const [x, t, w, h] of [[5.5, 'UNION|MEETING|LOCAL 22|TUES 5:30', 0.3, 0.38], [5.95, 'CUTTER|WANTED|ASK SAM 3 FL', 0.24, 0.3], [6.35, 'LOST|ONE GLOVE|BROWN', 0.2, 0.26], [6.75, 'LUNCH CLUB|PAY FRIDAY', 0.3, 0.24]] as [number, string, number, number][]) { k.artSlot('notice', x, 1.8 + h2(x, 3) * 0.12, bz - 0.006, w, h, 0, -1, undefined, undefined, 'int.paper_hand'); k.art[k.art.length - 1].text = t; }
   // the ledge of the big window: seltzer crates, pickle tubs, a rubber plant, yesterday's papers
   { const [w0, w1] = s.windows[0], y = 0.55, zc = 0.62, WO = tint(M.wood, '#8a6238', { wear: 0.8 }), n = k.low ? 6 : 12; for (let q = 0; q < 3; q++) { const x = w0 + 0.5 + q * 0.5; for (const [a, b, c2, d] of [[-0.21, -0.16, 0.21, -0.145], [-0.21, 0.145, 0.21, 0.16], [-0.21, -0.16, -0.195, 0.16], [0.195, -0.16, 0.21, 0.16]]) k.box(x + a, y, zc + b, x + c2, y + 0.16, zc + d, WO, { occlude: false }); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if (h2(i + q * 5, j) > 0.12) { const bx = x - 0.14 + i * 0.094, bz2 = zc - 0.095 + j * 0.094, C = { ...tint(M.glass, ['#4f8f9a', '#c8d0cc', '#4a8a62'][(q + j) % 3]), pat: Pat.Bottle, p: 0, wear: 0.1 }; k.cyl(bx, y + 0.01, bz2, 0.041, 0.2, C, n); k.cyl(bx, y + 0.21, bz2, 0.041, 0.05, C, n, { r1: 0.017 }); if (!k.low) k.cyl(bx, y + 0.26, bz2, 0.018, 0.045, POL, 8); } }
-    for (const x of [w1 - 0.5, w1 - 0.98]) { LC.lathe(k, { x, z: zc, yaw: 0 }, 0, 0, [[0.17, y], [0.2, y + 0.16], [0.19, y + 0.33]], WO, 18, { cap: false }); for (const h of [0.05, 0.27]) LC.lathe(k, { x, z: zc, yaw: 0 }, 0, 0, [[0.186 + h * 0.03, y + h], [0.19 + h * 0.03, y + h + 0.025]], tint(M.steel, '#5a544c'), 18, { cap: false }); k.cyl(x, y + 0.29, zc, 0.183, 0.012, tint(M.vinylBrown, '#5f6a26', { p: 0 }), 16); }
+    for (const x of [w1 - 0.5, w1 - 0.98]) { LC.lathe(k, { x, z: zc, yaw: 0 }, 0, 0, [[0.17, y], [0.2, y + 0.16], [0.19, y + 0.33]], WO, 18, { cap: false }); for (const h of [0.05, 0.27]) LC.lathe(k, { x, z: zc, yaw: 0 }, 0, 0, [[0.186 + h * 0.03, y + h], [0.19 + h * 0.03, y + h + 0.025]], tint(M.steel, '#5a544c'), 18, { cap: false }); tub(k, x, y + 0.27, zc, 0.182, x * 9); }
     k.box((w0 + w1) / 2 - 0.35, y, zc - 0.15, (w0 + w1) / 2 + 0.02, y + 0.11, zc + 0.14, tint(M.newsprint, '#cfc8b2'), { occlude: false }); }
   // where the line has worn the floor, from the door to the board and along the case
   if (!k.low) { wornLane(k, s.doorX, s.z0 + 0.3, fx - 0.7, 2.6, 0.9, 0.002, [0.3, 0.25, 0.2]); wornLane(k, fx - 0.62, 2.2, fx - 0.62, end - 0.4, 0.8, 0.002, [0.3, 0.25, 0.2]); wornLane(k, 4.58, 2.0, 4.58, s.z1 - 0.8, 0.5, 0.002, [0.34, 0.29, 0.24]); }
