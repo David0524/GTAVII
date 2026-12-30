@@ -34,7 +34,7 @@ function loadSheet(n: string, low: boolean) {
 function dropSheet(key: string) { const e = sheets.get(key); if (e && --e.users <= 0) { sheets.delete(key); void e.t.then((t) => t.dispose(), () => undefined); } }
 
 /** clear glasses: radius at the foot and the rim, height, and where the wall above the foot begins (tools/food/more.py) */
-const GLASSES: Record<string, readonly [number, number, number, number]> = { highball: [0.0275, 0.0315, 0.138, 0.01], beer_short: [0.0265, 0.0335, 0.098, 0.01] };
+const GLASSES: Record<string, readonly [number, number, number, number, number?]> = { cake_stand: [0.128, 0.128, 0.180, 0.0985, 0.034], highball: [0.0275, 0.0315, 0.138, 0.01], beer_short: [0.0265, 0.0335, 0.098, 0.01] };
 /** what steams: where the steam leaves the dish (its own frame), how wide, how high it is seen (m) */
 const HOT: Record<string, readonly [number, number, number, number, number]> = { coffee: [0, 0.072, 0, 0.046, 0.125], cup_held: [0, 0.018, 0.05, 0.046, 0.115], beef_soup: [0.048, 0.058, -0.006, 0.075, 0.17], coffee_paper: [0, 0.076, 0, 0.042, 0.12], steam_meats: [0, 0.10, 0, 0.30, 0.30], well_franks: [0, 0.02, 0, 0.13, 0.20] };
 export class FoodSet {
@@ -76,7 +76,8 @@ export class FoodSet {
   private steam: THREE.Mesh | null = null; /** all sets share the material's clock: the one that runs ahead sets it */ private steamT = foodUniforms.steam.value;
   /** clear walls of the bar glasses, one mesh for the set */
   private walls() {
-    const parts = this.placed.flatMap((p) => { const g = GLASSES[p.dish]; if (!g) return []; const [r0, r1, h, from] = g, r = r0 + (r1 - r0) * from / h, c = new THREE.CylinderGeometry(r1, r, h - from, this.o.low ? 12 : 32, 1, true); c.translate(p.x, p.y + from + (h - from) / 2, p.z); return [c]; }); if (!parts.length) return;
+    const parts = this.placed.flatMap((p) => { const g = GLASSES[p.dish]; if (!g) return []; const [r0, r1, h, from, dome] = g, r = r0 + (r1 - r0) * from / h, sg = this.o.low ? 12 : 32, n = this.o.low ? 3 : 8;
+      const c = dome ? new THREE.LatheGeometry([new THREE.Vector2(r, from), ...Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI / 2; return new THREE.Vector2(0.009 + (r1 - 0.009) * Math.cos(a) ** 0.7, h + dome * Math.sin(a)); })], sg) : new THREE.CylinderGeometry(r1, r, h - from, sg, 1, true).translate(0, from + (h - from) / 2, 0); c.translate(p.x, p.y, p.z); return [c]; }); if (!parts.length) return;
     this.glass = new THREE.Mesh(mergeGeometries(parts), glassMaterial(this.card)); this.glass.name = 'food_glass'; this.glass.renderOrder = 3; this.glass.matrixAutoUpdate = false; this.glass.visible = false; this.object.add(this.glass); parts.forEach((c) => c.dispose());
   }
   private glass: THREE.Mesh | null = null; private card = { value: new THREE.Color() };

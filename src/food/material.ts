@@ -46,8 +46,8 @@ export function steamMaterial(light: { value: THREE.Color }): THREE.MeshBasicNod
 /** the wall of a bar glass: nothing seen straight on, a pale edge where it turns away. `light`: a white card in this place */
 export function glassMaterial(light: { value: THREE.Color }): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), V: N = normalize(cameraPosition.sub(positionWorld)), n: N = normalize(varying(modelWorldMatrix.mul(vec4(normalLocal, 0)).xyz)), f: N = float(1).sub(dot(n, V).abs()), l: N = uniform(light.value);
-  const streak: N = smoothstep(0.985, 0.998, dot(normalize(vec3(n.x, 0, n.z)), normalize(vec3(V.x.add(0.5), 0, V.z.add(0.2)))));   // one upright light on the wall, moving with you
-  m.colorNode = l.mul(0.95); m.opacityNode = f.mul(f).mul(f).mul(0.62).add(0.035).add(streak.mul(0.30)); m.name = 'food_glass'; return m;
+  const streak: N = smoothstep(0.991, 0.999, dot(normalize(vec3(n.x, 0, n.z)), normalize(vec3(V.x.add(0.5), 0, V.z.add(0.2)))));   // one upright light on the wall, moving with you
+  m.colorNode = l.mul(0.95); m.opacityNode = f.mul(f).mul(f).mul(0.62).add(0.018).add(streak.mul(0.30)); m.name = 'food_glass'; return m;
 }
 
 export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: { low?: boolean } = {}): THREE.MeshBasicNodeMaterial {

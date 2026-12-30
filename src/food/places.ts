@@ -8,6 +8,8 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
     { dish: 'reuben', x: 2.15, y: 1.0, z: 5.85, yaw: E + 0.2 }, { dish: 'eggs_end', x: 2.15, y: 1.0, z: 6.45, yaw: E - 0.3 }, { dish: 'coffee_half', x: 1.99, y: 1.0, z: 5.62, yaw: E + 0.4 },
     { dish: 'tuna', x: 2.17, y: 1.0, z: 3.45, yaw: E }, { dish: 'tuna_half', x: 2.15, y: 1.0, z: 8.25, yaw: E + 0.2 }, { dish: 'tuna_end', x: 2.15, y: 1.0, z: 8.85, yaw: E - 0.2 },
   ],
+  // the layer cake under its glass, and a slice of it
+  'interior.herald_lunch_counter#cake': [{ dish: 'cake_stand', x: 1.79, y: 1.0, z: 4.81, yaw: E + 0.2 }, { dish: 'cake_slice', x: 1.99, y: 1.0, z: 4.62, yaw: E - 0.2 }],
   // the Royal: pie and coffee at one table, what is left of them at the next
   'interior.royal_cafeteria': [
     { dish: 'pie', x: 6.52, y: 0.75, z: 2.56, yaw: 0 }, { dish: 'coffee', x: 6.71, y: 0.75, z: 2.44, yaw: 0.5 },
@@ -22,6 +24,8 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
     { dish: 'pastrami_board', x: 11.47, y: 1.05, z: 5.3, yaw: -E }, { dish: 'steam_meats', x: 11.49, y: 1.044, z: 6.5, yaw: -E },
     { dish: 'pickle_bowl', x: 11.47, y: 1.0, z: 7.3, yaw: 0.4 }, { dish: 'pickle_bowl', x: 11.49, y: 1.0, z: 7.6, yaw: 2.6 },
   ],
+  // on top of the glass case, at the eye of who waits: bagels, seeded rolls, ryes, dried sausages
+  'interior.zelnicks#bread': [{ dish: 'deli_bagels', x: 11.63, y: 1.28, z: 4.31, yaw: -E }, { dish: 'deli_rolls', x: 11.63, y: 1.28, z: 3.86, yaw: -E }, { dish: 'deli_loaves', x: 11.64, y: 1.28, z: 3.21, yaw: -E }, { dish: 'deli_sausages', x: 11.62, y: 1.28, z: 2.48, yaw: -E }],
   // and at two of its tables
   'interior.zelnicks#tables': [{ dish: 'pastrami', x: 3.7, y: 0.755, z: 4.93, yaw: 0 }, { dish: 'pastrami_half', x: 5.45, y: 0.755, z: 6.12, yaw: Math.PI }],
   'interior.penn_station_concourse': [{ dish: 'frank', x: 26.74, y: -3.95, z: 23.45, yaw: -E + 0.12 }, { dish: 'frank', x: 26.76, y: -3.95, z: 24.5, yaw: -E - 0.25 }],   // Nadine's counter

@@ -60,7 +60,7 @@ A room's second group (`'interior.zelnicks#tables'`) has its own sheet. Royce Ta
 
 ## The `more` sheet
 
-`grilled_cheese`, `ham_rye`, `ham_roll`, `cruller`, `doughnut`, `potato_salad`, `pickled_egg`, `cold_noodles`, `beef_soup` (seolleongtang: white ox-bone broth, brisket, thin noodles, scallion; its rice in a steel bowl, the lid behind it: 0.26 wide, 0.23 deep), `mung_pancake`, `barley_tea`, `highball` (half full, ice), `beer_short` (half full): one stage each. All of one sheet, so any of them may share a call of `place`. Food can't be seen through: the two bar glasses are the drink, the foot, the rim and a few lights on the wall. Fine from a stool or further, not for a close-up. Item pictures for the eleven foods: `public/food/items/<name>.webp`.
+`grilled_cheese`, `ham_rye`, `ham_roll`, `cruller`, `potato_salad`, `pickled_egg`, `cold_noodles`, `beef_soup` (seolleongtang: white ox-bone broth, brisket, thin noodles, scallion; its rice in a steel bowl, the lid behind it: 0.26 wide, 0.23 deep), `mung_pancake`, `barley_tea`, `highball` (half full, ice), `beer_short` (half full): one stage each. All of one sheet, so any of them may share a call of `place`. Food can't be seen through: the two bar glasses are the drink, the foot, the rim and a few lights on the wall. Fine from a stool or further, not for a close-up. Item pictures for the foods: `public/food/items/<name>.webp`.
 
 The light swung to the eater's side is one switch: `SIDE_LIGHT.on` in `src/food/light.ts`, `?foodside=0` in the address.
 
@@ -68,8 +68,12 @@ Outdoors a piece from `hold` takes the sky's light, given `sky` and `shut` when 
 
 Steam rises by itself over `coffee`, `cup_held`, `coffee_paper`, `beef_soup`, `steam_meats` and `well_franks` (the table HOT in FoodSet.ts), one draw a set; half-drunk cups have gone cold.
 
-`found_bagel`, `found_donut`, `found_cake` (each on a small plate), `found_shaker`, `found_pot`, `found_pan`: NVIDIA's models on the `found` sheet, a trial (board 39), not placed anywhere yet.
+`found_shaker`, `found_pot`, `found_pan`: NVIDIA's models on the `found` sheet, a trial (board 39), not placed anywhere yet.
 
 ## Dinner at Ma's (M7)
 
 `pernil` (the burnt shoulder on its platter, 0.40 x 0.27 m, carved at one end), `pernil_plate` (served: pork, crackling, rice with pigeon peas, three tostones), `pernil_plate_end` (eaten), `tostones` (a dish of ten, 0.20 m). All on the `sunday` sheet: one call. The table in `interior.carmen_apartment`: top y 11.586, x -1.02 to -0.02, z 6.05 to 6.80.
+
+## Bakery (sheet `bakery`)
+
+`doughnut`, `bagel`, `cake_slice` on a small plate (with item pictures), `cake_stand` (six slices of eight under glass, 0.30 across, 0.24 high), and Zelnick's `deli_bagels`, `deli_rolls`, `deli_loaves`, `deli_sausages`. NVIDIA's models, CC-BY 4.0. They stand in their own groups: `interior.herald_lunch_counter#cake`, `interior.zelnicks#bread`. `doughnut` moved here from `more`: it no longer shares a call with that sheet.

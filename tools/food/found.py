@@ -7,8 +7,7 @@ import bmesh          # (only there once bpy is)
 src, out = sys.argv[1:3]
 PLs = [(r * .0790 / .1232, z * .72) for r, z in RESTAURANT]; PF = float(plate_z(.02, PLs)) - .0006
 # package, dish, where its picture lies in the sheet (x, y, size in 2048ths), triangles, on a plate?, thin (light through)
-SET = [('food_prepared_bagel_h01', 'found_bagel', (0, 0, 512), (3200, 700, 170), True, .25), ('food_prepared_donut_p01', 'found_donut', (512, 0, 512), (2600, 600, 150), True, .30), ('food_prepared_cake_a01', 'found_cake', (0, 512, 512), (2800, 600, 140), True, .20),
-       ('kitchenware_shaker_c01', 'found_shaker', (512, 512, 512), (2600, 500, 120), False, .05), ('kitchenware_kettle_v01', 'found_pot', (1024, 512, 512), (6000, 1200, 250), False, 0), ('cookware_pan_aged_a01', 'found_pan', (0, 1024, 1024), (4200, 900, 240), False, 0)]
+SET = [('kitchenware_shaker_c01', 'found_shaker', (512, 512, 512), (2600, 500, 120), False, .05), ('kitchenware_kettle_v01', 'found_pot', (1024, 512, 512), (6000, 1200, 250), False, 0), ('cookware_pan_aged_a01', 'found_pan', (0, 1024, 1024), (4200, 900, 240), False, 0)]
 PLATE = (1024, 0, 512); sheet = np.ones((2048, 2048, 3)) * .5; tile = lambda t: (t[0] / 2048, t[1] / 2048, t[2] / 2048)
 def put(t, im): sheet[t[1]:t[1] + t[2], t[0]:t[0] + t[2]] = np.asarray(im.convert('RGB').resize((t[2], t[2]), Image.LANCZOS), float) / 255.
 def load(pkg):

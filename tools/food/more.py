@@ -1,4 +1,4 @@
-"""The rest of what the counters sell: grilled cheese, ham on rye, ham on a roll, cruller, doughnut, potato salad, pickled eggs, Hanyang's cold noodles, beef soup
+"""The rest of what the counters sell: grilled cheese, ham on rye, ham on a roll, cruller, potato salad, pickled eggs, Hanyang's cold noodles, beef soup
 with rice, mung bean pancake and barley tea; and two bar glasses left standing, a highball and a short beer. One picture sheet. All our own.   more.py - out"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from foodlib import *
@@ -68,10 +68,6 @@ def vessel(O, I, sg, uvo, uvi, wet, wi=None):
     an = np.linspace(0, 2 * math.pi, sg + 1); f = lambda pr, uv: grid([np.stack([r * np.cos(an), r * np.sin(an), np.full(sg + 1, z)], -1) for r, z in pr], [uv(np.linspace(0, 1, sg + 1), np.full(sg + 1, (i + .5) / len(pr))) for i in range(len(pr))], 'ware'); o = f(O, uvo); weld(o, 1e-5); outward(o, (0, 0, O[0][1] * .5 + O[-1][1] * .5)); i = f(I, uvi); weld(i, 1e-5); m = np.array([(p.center[0], p.center[1]) for p in i.data.polygons]); n = np.array([p.normal[:2] for p in i.data.polygons]); i.data.flip_normals() if (m * n).sum() > 0 else 0; return [(o, ALL, wet, 0), (i, ALL, wi if wi is not None else wet, 0)]
 def pond(R, z, sg, uv, wet, sss=.1, name='water'):
     an = np.linspace(0, 2 * math.pi, sg + 1)[:-1]; V = [(0, 0, z)] + [(R * q * math.cos(a), R * q * math.sin(a), z) for q in (.55, 1.) for a in an]; F = [(0, 1 + j, 1 + (j + 1) % sg) for j in range(sg)] + [(1 + j, 1 + sg + j, 1 + sg + (j + 1) % sg, 1 + (j + 1) % sg) for j in range(sg)]; w = np.array(V); return (upward(new_mesh(name, V, F, uv(.5 + .5 * w[:, 0] / R, .5 + .5 * w[:, 1] / R))), ALL, wet, sss)
-def tube(P, r, b, uv, name='tube'):
-    P = np.asarray(P, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; R, T = [], []; s = np.linspace(0, 2 * math.pi, b + 1)
-    for i, p in enumerate(P): sd = np.cross([0, 0, 1], d[i]); sd /= np.linalg.norm(sd) + 1e-9; up = np.cross(d[i], sd); rr = r * (.3 if i in (0, len(P) - 1) else 1); R.append(p + rr * (np.cos(s)[:, None] * sd + np.sin(s)[:, None] * up)); T.append(uv(np.full(b + 1, i / (len(P) - 1)), s / 6.2832))
-    o = grid(R, T, name); f = np.array([q.center[:] for q in o.data.polygons]); n = np.array([q.normal[:] for q in o.data.polygons]); j = ((f[:, None] - P[None]) ** 2).sum(2).argmin(1); o.data.flip_normals() if (n * (f - P[j])).sum() < 0 else 0; return o
 def egg_half(k):
     """half an egg, cut side up: white, and the yolk a little proud of it"""
     a, b = pk(k, 8, 4, 2), pk(k, 22, 10, 6); an = np.linspace(0, 2 * math.pi, b + 1); ry = lambda t: 1 + .10 * np.cos(an); P = [np.stack([.027 * math.sin(t) * np.cos(an) * ry(0), .0205 * math.sin(t) * np.sin(an), np.full(b + 1, .0190 - .0190 * math.cos(t))], -1) for t in np.linspace(math.pi / 2, .15, a + 1)]; o = outward(grid(P, [EGG(an / 6.2832, np.full(b + 1, i / a)) for i in range(a + 1)], 'egg'), (0, 0, .0185)); r = [(o, ALL, .72, .5)]
@@ -99,13 +95,6 @@ def ham_roll(k):
     r.append(leafy(P, z + .0006, k, LEAF, 79, .0080, .0030, .0010, .45, .6)) if k < 2 else 0; swirl = lambda q, an: .0060 + .0330 * np.clip(1 - q ** 2.6, 0, 1) ** .62 + .0016 * np.cos(an * 5 + q * 7.2) * q * (1 - q) * 4; r.append((spun(dome(.055, .053, pk(k, 12, 5, 3), b, swirl, c['roll'], 'top', .012, 732), (0, 0, z + .0006)), ALL, .42, .15)); return r, 'paper'
 def cruller(k):
     a, b = pk(k, 150, 44, 16), pk(k, 26, 10, 5); f = lambda q, s: .0165 * (1 + (.17 * np.sign(np.cos(6 * s + 9 * q)) * abs(np.cos(6 * s + 9 * q)) ** .7 if k < 2 else 0) + .03 * math.sin(q * 3 + 1)); return [(paper(.150, .145, k, 741, WAX, .006), ALL, .60, .4), (spun(ringy(.0300, f, k, c['dough'], a, b, .86), (.002, 0, .0030), .3), ALL, .78, .25)], 'paper'
-def doughnut(k):
-    a, b = pk(k, 64, 24, 10), pk(k, 24, 10, 5); f = lambda q, s: .0178 * (1 + .025 * np.sin(q * 5 + 1) + .02 * np.sin(q * 11) + .05 * np.sin(s) ** 2); r = [(paper(.150, .145, k, 742, WAX, .006), ALL, .60, .4), (spun(ringy(.0265, f, k, c['dough'], a, b, .80), (0, 0, .0030), .9), ALL, .30, .2)]
-    if k < 2:
-        q = np.random.default_rng(745); V, F, T = [], [], []
-        for _ in range(pk(k, 420, 60)): t, s = q.uniform(0, 6.283), q.uniform(.25, 2.9); d = .0178 * 1.03; x, y, z = (.0265 + d * math.cos(s)) * math.cos(t), (.0265 + d * math.cos(s)) * math.sin(t), .0030 + (.0178 * .80 * 1.03) + d * math.sin(s) * .80; e = q.uniform(.0005, .0009) * (1 if k == 0 else 1.8); n0 = len(V); V += [(x + e * math.cos(w), y + e * math.sin(w), z - e * .3) for w in (0, 2.1, 4.2)] + [(x, y, z + e * .8)]; T += np.tile(WHITE(.5, .5), (4, 1)).tolist(); F += [(n0, n0 + 1, n0 + 3), (n0 + 1, n0 + 2, n0 + 3), (n0 + 2, n0, n0 + 3)]
-        r.append((upward(new_mesh('salt', V, F, T)), ALL, .5, .4))
-    return r, 'paper'
 def potato_salad(k):
     a = np.linspace(0, 2 * math.pi, pk(k, 40, 16, 8), endpoint=False); P = np.c_[.050 * np.cos(a), .047 * np.sin(a)]; hz = lambda q, an: .003 + .033 * np.clip(1 - q ** 2.4, 0, 1) ** .7 + (.0042 * np.sin(q * np.cos(an) * 13 + 1) * np.sin(q * np.sin(an) * 12 + 2) + .0020 * np.sin(q * np.cos(an) * 29 + 3) * np.sin(q * np.sin(an) * 27)) * (1 - q ** 4) * (k < 2)
     return [small_plate(k), leafy(P, PF + .0050, k, LEAF, 95, .012, .0050, .0010, .45, .6), (spun(dome(.043, .040, pk(k, 26, 9, 3), pk(k, 52, 20, 8), hz, c['potato'], 'heap', .05, 96), (0, 0, PF + .0020)), ALL, .72, .45)], None
@@ -164,7 +153,7 @@ def glass(k, r0, r1, h, fill, drink, foam=0, ice=0):
     rim = lambda z, t: ringy(rr(z) - .0006, lambda q, s: np.full(len(s), t), k, ICE, sg, pk(k, 6, 4, 3), 1., 'rim'); o = rim(h, .0010); r.append((spun(o, (0, 0, h - .0010)), ALL, .97, .5))
     qn = np.random.default_rng(int(h * 1e4)); r += [(spun(outward(ball(.0125, pk(k, 4, 3, 2), pk(k, 8, 6, 4), ICE, 1100 + m, (1, .95, .85), .06, 'ice')), (.010 * math.cos(m * 2.2), .010 * math.sin(m * 2.2), top - .003 + .002 * m), m), ALL, .95, .8) for m in range(pk(k, ice, ice, 1 if ice else 0))]; return r
 highball = lambda k: (glass(k, .0275, .0315, .138, .066, RYEW, 0, 3), None); beer_short = lambda k: (glass(k, .0265, .0335, .098, .046, BEER, .0060), None)
-D_ = dict(grilled_cheese=grilled_cheese, ham_rye=ham_rye, ham_roll=ham_roll, cruller=cruller, doughnut=doughnut, potato_salad=potato_salad, pickled_egg=pickled_egg, cold_noodles=noodles, beef_soup=beef_soup, mung_pancake=mung_pancake, barley_tea=barley_tea, highball=highball, beer_short=beer_short)
+D_ = dict(grilled_cheese=grilled_cheese, ham_rye=ham_rye, ham_roll=ham_roll, cruller=cruller, potato_salad=potato_salad, pickled_egg=pickled_egg, cold_noodles=noodles, beef_soup=beef_soup, mung_pancake=mung_pancake, barley_tea=barley_tea, highball=highball, beer_short=beer_short)
 for name in sys.argv[3:] or D_:
     res = []; skip = ('salt', 'scallion', 'noodle', 'shine', 'plate')
     for k in range(3): it, on = D_[name](k); own = [q[0] for q in it if not q[0].name.startswith(skip)]; t = bvh(own); res.append(join([arrays(o, tl, t, w, s, (lambda P, N_, q=o.name.split('.')[0]: np.maximum(openness(t, P, N_), .45 if q in ('water', 'yolk') else .06))) for o, tl, w, s in it]))

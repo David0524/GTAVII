@@ -345,9 +345,14 @@ placed on one sheet, a printed maker's name removed from the coffee pot, two pin
 
 | What | Source | Licence (file read) | Files / where | Shipped to players? | Attribution |
 |---|---|---|---|---|---|
-| Baked bagel | huggingface.co/datasets/nvidia/simready-assets, package `food_prepared_bagel_h01` | CC-BY 4.0 | public/food/found_bagel.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
-| Glazed doughnut | huggingface.co/datasets/nvidia/simready-assets, package `food_prepared_donut_p01` | CC-BY 4.0 | public/food/found_donut.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
-| Chocolate layer cake | huggingface.co/datasets/nvidia/simready-assets, package `food_prepared_cake_a01` | CC-BY 4.0 | public/food/found_cake.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
+| Baked bagel | huggingface.co/datasets/nvidia/simready-assets, package `food_prepared_bagel_h01` | CC-BY 4.0 | public/food/bagel.bin, deli_bagels.bin, bakery.webp | yes | NVIDIA, docs/CREDITS.md |
+| Glazed doughnut | huggingface.co/datasets/nvidia/simready-assets, package `food_prepared_donut_p01` | CC-BY 4.0 | public/food/doughnut.bin, bakery.webp | yes, once sold | NVIDIA, docs/CREDITS.md |
+| Chocolate layer cake | huggingface.co/datasets/nvidia/simready-assets, package `food_prepared_cake_a01` | CC-BY 4.0 | public/food/cake_stand.bin, cake_slice.bin, bakery.webp | yes | NVIDIA, docs/CREDITS.md |
+| Sesame bagel | huggingface.co/datasets/nvidia/simready-assets, package `food_prepared_bagel_b01` | CC-BY 4.0 | public/food/deli_bagels.bin, bakery.webp | yes | NVIDIA, docs/CREDITS.md |
+| Seeded knot roll | huggingface.co/datasets/nvidia/simready-assets, package `food_packaged_bread_danish_c01` | CC-BY 4.0 | public/food/deli_rolls.bin, bakery.webp | yes | NVIDIA, docs/CREDITS.md |
+| Rye loaf | huggingface.co/datasets/nvidia/simready-assets, package `grocery_bakery_bread_a01` | CC-BY 4.0 | public/food/deli_loaves.bin, bakery.webp | yes | NVIDIA, docs/CREDITS.md |
+| Half a pumpernickel | huggingface.co/datasets/nvidia/simready-assets, package `grocery_bakery_bread_cutted_b01` | CC-BY 4.0 | public/food/deli_loaves.bin, bakery.webp | yes | NVIDIA, docs/CREDITS.md |
+| Dried sausages | huggingface.co/datasets/nvidia/simready-assets, package `food_sausage_cured_a01` | CC-BY 4.0 | public/food/deli_sausages.bin, bakery.webp | yes | NVIDIA, docs/CREDITS.md |
 | Salt shaker | huggingface.co/datasets/nvidia/simready-assets, package `kitchenware_shaker_c01` | CC-BY 4.0 | public/food/found_shaker.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
 | Steel coffee pot | huggingface.co/datasets/nvidia/simready-assets, package `kitchenware_kettle_v01` | CC-BY 4.0 | public/food/found_pot.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
 | Worn frying pan | huggingface.co/datasets/nvidia/simready-assets, package `cookware_pan_aged_a01` | CC-BY 4.0 | public/food/found_pan.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
