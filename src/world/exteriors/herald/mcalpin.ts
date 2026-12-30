@@ -123,8 +123,8 @@ export const podiumBuild = (base: P2[]): BuildingSpec['build'] => (k, oy, lod, t
       for (const c of flat) { const wet = rnd() ** 1.6; // one balcony drips from one side only, the next hardly at all, a third has a broad old stain down past the arch
         for (const e of [-0.85, 0.85]) { if (rnd() < 0.3 + wet * 0.6) { const w = 0.12 + rnd() * 0.5, x = c + e + (rnd() - 0.5) * 0.35; run(x - w / 2, x + w / 2, 7.95, 0.5 + wet * 5 * rnd() + rnd() * 1.2, 0.3 + wet * 0.7 + rnd() * 0.3, 0.0085); } if (rnd() < wet) { const w = 0.3 + rnd() * 0.9, x = c + e * (1.3 + rnd() * 0.5); run(x - w / 2, x + w / 2, 7.95 + (rnd() < 0.4 ? 0.9 : 0), 1.5 + rnd() * 5, 0.3 + rnd() * 0.55, 0.009); } }
         if (rnd() < 0.65) { const a = c - 1.15 + rnd() * 0.8, b = c + 1.15 - rnd() * 0.8; run(a, b, 7.95, 0.3 + rnd() * 1.2, 0.45 + rnd() * 0.6, 0.0095); } if (rnd() < 0.4) run(c - 0.9, c + 0.9, 9.05, 0.35, 0.6, 0.0085); }
-      for (const c of arches) run(c - 1.3, c + 1.3, BELT - 0.2, 0.5 + rnd() * 0.4, 0.7, 0.246);
-      for (let s = 0.2; s < L - 2; s += 3.6) run(s, Math.min(L, s + 3.6), BELT, 0.3 + rnd() * 0.3, 0.5, 0.244);
+      for (const c of arches) for (const e of [-1, 1]) { const w = 0.2 + rnd() * 0.35, a = c + e * 0.97; run(Math.min(a, a + e * w), Math.max(a, a + e * w), BELT - 0.2, 0.5 + rnd() * 0.4, 0.55 + rnd() * 0.3, 0.246); } // (beside the niches: across them it hung as a veil before the balusters)
+      for (let s = 0.2; s < L - 2; s += 3.6) run(s, Math.min(L, s + 3.6), BELT, 0.23, 0.5, 0.244);
       // soot below the cornice, on the piers
       const xs = [0, ...over.flatMap((g) => [g.c - 0.8, g.c + 0.8]), L]; for (let q = 0; q < xs.length; q += 2) { const a = xs[q], b = xs[q + 1]; if (b - a < 0.3) continue; const h = 1 + rnd() * 1.5; k.rgb = [0.4 + rnd() * 0.4, b - a, rnd()]; k.uvMap = (s, y) => [(s - a) / (b - a), (H - 0.95 - y) / h]; k.wall('streak', a, b, H - 0.95 - h, H - 0.95, 0.006); k.rgb = null; k.uvMap = null; }
     }
