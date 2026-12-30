@@ -57,6 +57,24 @@
       "text": "Starting tomorrow. Tonight Mr. Lefkowitz and I mind the desk. We're awake now."
     },
     {
+      "id": "l5b",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "gruff",
+      "text": "The third floor passed a hat. Eight dollars and a button. Get yourself some supper."
+    },
+    {
+      "id": "l5c",
+      "speaker": "char.teddy_arce",
+      "emotion": "moved",
+      "text": "I turned down a thousand tonight, Mrs. Pruitt."
+    },
+    {
+      "id": "l5d",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "dry",
+      "text": "That was his money. This is ours. The button is Mr. Lefkowitz's."
+    },
+    {
       "id": "l6",
       "speaker": "char.odessa_pruitt",
       "emotion": "warm",

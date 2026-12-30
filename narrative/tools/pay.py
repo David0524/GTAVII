@@ -10,7 +10,7 @@ Figures are a proposal to Gameplay (economy owner) and may be tuned by their sim
 T, D, N = "char.teddy_arce", "char.delphine_moore", "char.nick_varelas"
 
 PAY = {
- "mission.dusk_on_broadway": ({}, [], "Exception: Teddy refuses the offer. Nothing is paid."),
+ "mission.dusk_on_broadway": ({T: 8}, [], "The residents passed a hat after the stick-up: eight dollars and a button. Teddy refused Mayhew's thousand a week and takes this."),
  "mission.night_desk": ({T: 120}, [], "A week's wages at the night desk, in an envelope from Prentiss."),
  "mission.hack": ({T: 380}, [], "Delroy's cab: fares and tips, after Delroy's cut. Half the locks: $240."),
  "mission.surcharge": ({T: 450}, [], "Feld pays $400 for the two deliveries; Augie slips him $50 to see nothing."),
