@@ -62,6 +62,7 @@ test('survive is won on the clock; defend is lost if the one you protect goes do
   q.g.beginCombatObjective({ mode: 'defend', targets: [{ archetype: 'npc.prentiss_mover', count: 4 }], protect: 'char.odessa_pruitt', waves: [2, 2] }, [0, 0, 0]);
   const s = q.g.combatObjectiveState()!; assert.equal(s.waves, 2); assert.equal(s.alive, 2, 'the first wave');
   for (const a of q.g.ai.agents.values()) q.g.ai.knockOut(a.id);
+  { const b = q.g.combatObjectiveState()!; assert.deepEqual([b.wave, b.alive, b.done], [1, 0, false], 'a breath first'); q.step(2.1); }
   const s2 = q.g.combatObjectiveState()!; assert.equal(s2.wave, 2); assert.equal(s2.alive, 2, 'the second wave is in');
   q.g.healthSys.state('char.odessa_pruitt')!.dead = true;
   assert.equal(q.g.combatObjectiveState()!.failed, 'protect_down');
