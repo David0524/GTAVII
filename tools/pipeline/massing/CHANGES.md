@@ -161,7 +161,7 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 807 | 920139 | Sixth Avenue, southwest corner of W 32nd | new, 28.3 m, on an empty lot |
 | 809 | 2598 |  | gone |
 | 809 | 920169 | 433-435 Seventh Avenue, next to the corner house | new, 22 m, in place of 2598 |
-| 809 | 920170 | 439 Seventh Avenue, corner of W 34th | new, 11.5 m, in place of 2598 |
+| 809 | 920170 | 439 Seventh Avenue, corner of W 34th | new, 14 m, in place of 2598 |
 | 812 | 309 | 485 SEVENTH AVENUE | height 45.7 m, 15 storeys |
 | 812 | 2231 |  | gone |
 | 812 | 920027 | 126-128 West 37th Street | new, 25.4 m, in place of 2231 |
@@ -337,7 +337,7 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 1014 | 920035 | about 259 West 42nd Street | new, 9 m, in place of 278 |
 | 1014 | 920036 | 660-666 Eighth Avenue with the corner of West 42nd Street | new, 8 m, on an empty lot |
 | 1017 | 920109 | 724 Eighth Avenue, corner of W 45th (today part of lot 1, 740 Eighth Avenue) | new, 13.4 m, on an empty lot |
-| 1017 | 920110 | 738 Eighth Avenue (now part of lot 1) | new, 8 m, on an empty lot |
+| 1017 | 920110 | 738 Eighth Avenue (now part of lot 1) | new, 13 m, on an empty lot |
 | 1017 | 920111 | about 263 West 45th Street (number partly cut off in the caption) | new, 14 m, on an empty lot |
 | 1017 | 920112 | about 259 West 45th Street (number partly cut off in the caption) | new, 14 m, on an empty lot |
 | 1017 | 920121 | 726 Eighth Avenue | new, 13.4 m, on an empty lot |
