@@ -31,7 +31,7 @@ try {
     const vs = Object.entries(g.views).filter(([n]) => !only || only.includes(n)); if (!vs.length) continue;
     const pose = (v: View) => { const [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y; return [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)]; };
     const p = await b.newPage({ viewport: { width: VW, height: VH } }); p.setDefaultTimeout(1_200_000); if (GPU) { await p.addInitScript('globalThis.__name = (f) => f;'); await p.addInitScript({ path: new URL('./wgpuProbe.js', import.meta.url).pathname }); }
-    await p.goto(`http://localhost:${PORT}/?${GPU ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
+    await p.goto(`http://localhost:${PORT}/?${GPU ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&story=0&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
     await p.waitForFunction('window.__T74');
 await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' }); // the HUD off, as photo mode would
     for (const [name, v] of vs) {
@@ -41,7 +41,9 @@ await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.ad
       // and no block nearby still shows its plain shells: it does until the last of its fronts stands (loading's finding, 605e86c92)
       const bare = `(() => { const t = window.__T74, w = t.world, c0 = t.scene && w.manifest.chunkSize, x = ${v.at[0]}, z = ${v.at[2]}; return [...w.chunks.values()].filter((c) => c.status === 'ready' && Math.hypot(Math.max(Math.abs(x - c.cx) - c0 / 2, 0), Math.max(Math.abs(z - c.cz) - c0 / 2, 0)) < 130).flatMap((c) => (c.heroCut ?? []).filter((id) => !w.heroes?.heroIds.has(id))); })()`;
       await p.waitForFunction(`${bare}.length === 0`, null, { timeout: 900000, polling: 2000 }).catch(async () => console.log('plain shells still in', name, String(await p.evaluate(bare)).slice(0, 200)));
-      const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + 5}`);
+      // the baked light is all the way in and the eye has settled (look critic, 30 Dec: at one sixth of it a night came out three times too bright)
+      await p.waitForFunction('!(window.__T74.gi && window.__T74.gi.mix < 1)', null, { timeout: 600000, polling: 1000 }).catch(() => console.log('baked light not in for', name));
+      const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + 24}`);
       // and interiors' rooms near the camera have their goods on the shelves
       await p.waitForFunction('!(window.__T74.interiors?.stats?.pending > 0)', null, { timeout: 180000, polling: 1000 }).catch(() => console.log('rooms still loading in', name));
       // three frames a few seconds of street life apart, to pick one without a truck across the lens (say so in the caption)

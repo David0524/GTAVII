@@ -64,7 +64,7 @@ export class Kit {
   /** A planar polygon with its own normal and finished color at every corner (show windows: the light is baked in). */
   lit(m: MatKey, pts: V3[], nl: V3[], colors: V3[]) {
     const b = this.buf(m), v0 = b.vc;
-    pts.forEach(([s, y, d], k) => { b.p.push(...this.w(s, y, d)); b.n.push(...this.wd(...nl[k])); b.uv.push(s, y); b.c.push(...colors[k]); });
+    pts.forEach(([s, y, d], k) => { b.p.push(...this.w(s, y, d)); b.n.push(...this.wd(...nl[k])); b.uv.push(...(this.uvMap ? this.uvMap(s, y, d) : [s, y])); b.c.push(...colors[k]); });
     for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
   }
 
