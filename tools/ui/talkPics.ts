@@ -7,7 +7,7 @@ let bad = 0;
 await withServer(async (base) => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(900_000);
   p.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 200))); p.on('console', (m) => { if (/\[mission\]/.test(m.text())) console.log('  ', m.text().slice(0, 200)); });
-  await p.addInitScript('Element.prototype.requestPointerLock = async function () {}; globalThis.__name = (f) => f;'); await p.goto(`${base}/?title=0&autoq=0&quality=${arg('--quality', 'low')}&look=hdr&time=22:40`);
+  await p.addInitScript('Element.prototype.requestPointerLock = async function () {}; globalThis.__name = (f) => f;'); await p.goto(`${base}/?title=0&autoq=0&quality=${arg('--quality', 'low')}&look=hdr&time=${arg('--time', '21:00')}`);
   await p.waitForFunction(() => { const T = (window as any).__T74; return T?.missions?.missions && T.ui?.cinema?.host?.actors && (T.ui.cinema.playing || T.ui.state === 'play'); }, null, { polling: 1000 }); await p.waitForTimeout(4000);
   await p.evaluate(() => { const T = (window as any).__T74; if (T.ui.cinema.playing) T.ui.cinema.stop(true); const h = T.missions.host, say = h.say; (window as any).__line = null; h.say = (l: any, s: string) => { (window as any).__line = { id: `${s}#${l.id}`, by: l.speaker, text: l.text }; return say.call(h, l, s); }; });
   const snap = async (n: string) => { await p.screenshot({ path: path.join(OUT, `${n}.png`), timeout: 240_000 }); };
