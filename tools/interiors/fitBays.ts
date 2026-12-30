@@ -33,10 +33,14 @@ const DEEP: Record<string, number> = { diner: 18, bar: 18, laundromat: 18, offic
 /** doors where the shop on the sign does not fit behind them (building:meters along the face) */
 const ODD = new Set(['2006:9', '2005:4', '1438:15']);
 const live: Record<string, SliceHero> = {}; let made = 0, halls = 0, off = 0, none = 0, tight = 0, nostreet = 0, away = 0; const lost: string[] = [];
+const STREETS = JSON.parse(fs.readFileSync(path.join(DATA, 'streets.json'), 'utf8')) as { n: string; p: number[] }[], named = new Map<string, number[][]>(); for (const { n, p } of STREETS) named.set(n, [...(named.get(n) ?? []), p]);
+/** how far the middle of a named street is (running along `t`, if given) */
+const toStreet = (n: string, x: number, z: number, t?: V) => { let d = Infinity; for (const p of named.get(n) ?? []) for (let k = 2; k < p.length; k += 2) { const ex = p[k] - p[k - 2], ez = p[k + 1] - p[k - 1], l = Math.hypot(ex, ez) || 1; if (t && Math.abs((ex * t[1] - ez * t[0]) / l) > 0.2) continue; const q = Math.max(0, Math.min(1, ((x - p[k - 2]) * ex + (z - p[k - 1]) * ez) / (l * l))); d = Math.min(d, Math.hypot(p[k - 2] + ex * q - x, p[k - 1] + ez * q - z)); } return d; };
 /** trades of the painted windows that have no room of their own: the nearest one */
 const ROOM_FOR: Record<string, string> = { wholesale: 'garment_showroom', drugstore: 'newsstand', jewelry: 'pawn', services: 'tailor', empty: '', closing: 'clothing', books: 'newsstand', records: 'newsstand' };
 /** a house with several fronts (a corner, a tower's records): its old units, the rooms its earlier fronts have, their number */
-const done = new Map<number, { old: U[]; n: number; hall: boolean; taken: Rect[] }>();
+let stay = 0;
+const done = new Map<number, { old: U[]; n: number; hall: boolean; taken: Rect[]; faces: [V, V][] }>();
 for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[] } | Front[]) => (Array.isArray(q) ? q : q.fronts))(JSON.parse(fs.readFileSync(list, 'utf8')))) {
   if (SLICE_OWN.has(f.id)) continue;   // Madison Square's first fronts are laid out by hand in slice.ts
   const b = byId.get(f.building), rg = b && ring(b); if (!b || !rg || live[f.id]) { if (!b || !rg) lost.push(`${f.id} (${f.building})`); continue; }
@@ -62,7 +66,7 @@ for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[]
     if (!door.length) continue; const near0 = old.concat(heroes).find((u) => Math.abs(((u[1] as number) - face.a[0]) * tz - ((u[2] as number) - face.a[1]) * tx) < 1.5 && Math.abs(Math.cos(u[3] as number) * tx + Math.sin(u[3] as number) * tz) > 0.9), mx = (face.a[0] + face.b[0]) / 2, mz = (face.a[1] + face.b[1]) / 2; let st = near0 ? near0[10] as number : -1, bs = 45;
     // no old unit on this front: the street of the nearest frontage in line with it
     if (st < 0) for (const o of I.b as unknown[][]) { const F = o[13] as number[]; for (let k = 0; k < F.length; k += 5) { const ex = F[k + 2] - F[k], ez = F[k + 3] - F[k + 1], l = Math.hypot(ex, ez) || 1; if (Math.abs((ex * tz - ez * tx) / l) > 0.12 || Math.abs((F[k] - face.a[0]) * tz - (F[k + 1] - face.a[1]) * tx) > 4) continue; const m = Math.hypot((F[k] + F[k + 2]) / 2 - mx, (F[k + 1] + F[k + 3]) / 2 - mz); if (m < bs) { bs = m; st = F[k + 4]; } } }
-    if (near0 === undefined && bs > 28) st = -1;   // a wall on the open middle of a block
+    { const far = st < 0 ? Infinity : toStreet(I.streets[st], mx, mz); if (far >= 29) { let b = 29; st = -1; for (const s of STREETS) { const i = I.streets.indexOf(s.n), d = i < 0 ? 99 : toStreet(s.n, mx, mz, [tx, tz]); if (d < b) { b = d; st = i; } } } }   // the label was that of a street round the corner; a wall in the middle of a block has none
     if (st < 0) { nostreet++; continue; }
     h.faces[fi] = { a: face.a, b: face.b, margin: P[0], bay: 0, street: I.streets[st], edges: P, head: f.glass.head, doorH: 2.25 };
     const spans = door.map((d, k) => { let i0 = d.i, i1 = d.i; while (own[i0 - 1] === k) i0--; while (own[i1 + 1] === k) i1++; return { k, from: i0 === 0 ? -1 : i0, to: i1 === nb - 1 ? nb : i1, s0: i0 === 0 ? 0 : P[i0], s1: i1 === nb - 1 ? L : P[i1 + 1], moved: false }; }).sort((p, q) => p.s0 - q.s0);
@@ -87,10 +91,15 @@ for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[]
   h.units = h.units.filter((q) => keep.some((a) => a.u[16] === q.id)); if (!h.units.length) { none++; continue; }
   // place on the outer ring, as buildIndex.ts counts it
   for (const a of keep) { let acc = 0, best = Infinity; for (let k = 0; k < rg.length; k++) { const A = rg[k], B = rg[(k + 1) % rg.length], l = Math.hypot(B[0] - A[0], B[1] - A[1]); if (l < 0.001) continue; const ex = (B[0] - A[0]) / l, ez = (B[1] - A[1]) / l, dx = (a.u[1] as number) - A[0], dz = (a.u[2] as number) - A[1], t = dx * ex + dz * ez, o = Math.abs(dx * ez - dz * ex); if (t > -0.05 && t < l + 0.05 && o < best) { best = o; a.u[14] = r2(acc + Math.max(0, Math.min(l, t))); a.u[15] = ex * a.q.u[0] + ez * a.q.u[1] >= 0 ? 1 : -1; } acc += l; } }
-  if (!was) for (const u of old) { u[11] = (u[11] as number) | GONE; off++; }
-  done.set(f.building, { old, n, hall, taken: [...(was?.taken ?? []), ...keep.map((a) => a.q)] });
+  done.set(f.building, { old, n, hall, taken: [...(was?.taken ?? []), ...keep.map((a) => a.q)], faces: [...(was?.faces ?? []), ...f.faces.map((q) => [q.a, q.b] as [V, V])] });
   units.push(...keep.map((a) => a.u)); live[f.id] = h; made += keep.filter((a) => !a.core).length; halls += keep.filter((a) => a.core).length;
 }
+// the old units go where a new front stands or a new room needs the place; those on the house's other streets stay (until 30 Dec all of a house's went)
+for (const { old, taken, faces } of done.values()) for (const u of old) {
+  const q: Rect = { o: [u[1], u[2]] as V, u: [Math.cos(u[3] as number), Math.sin(u[3] as number)], w: u[4] as number, d: u[5] as number }, left = ((u[11] as number) & 4) !== 0;
+  const P = (s: number, t: number) => at(q, s, left ? t : -t), front = [0.1, 0.5, 0.9].some((s) => { const p = P(q.w * s, 0); return faces.some(([a, b]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, along = (p[0] - a[0]) * tx + (p[1] - a[1]) * tz; return Math.abs((p[0] - a[0]) * tz - (p[1] - a[1]) * tx) < 2.2 && along > 0.2 && along < L - 0.2 && Math.abs(q.u[0] * tx + q.u[1] * tz) > 0.9; }); });
+  let meets = false; for (let i = 0; i <= 8 && !meets; i++) for (let j = 0; j <= 12 && !meets; j++) { const p = P(0.15 + (q.w - 0.3) * i / 8, 0.15 + (q.d - 0.3) * j / 12); meets = taken.some((t) => holds(t, p)); }
+  if (front || meets) { u[11] = (u[11] as number) | GONE; off++; } else stay++; }
 fs.writeFileSync(OUT, JSON.stringify(live)); fs.writeFileSync(FILE, JSON.stringify(I) + (raw.endsWith('\n') ? '\n' : ''));
 for (const h of Object.values(live)) for (const fc of Object.values(h.faces)) { fc.a = [r2(fc.a[0]), r2(fc.a[1])]; fc.b = [r2(fc.b[0]), r2(fc.b[1])]; }
-console.log(`${Object.keys(live).length} fronts: ${made} shops and ${halls} halls behind their doors, ${off} old units taken out, ${tight} doors without room for one, ${none} fronts without any, ${away} not on their building's wall, ${nostreet} without a street${lost.length ? `; not in the index: ${lost.join(', ')}` : ''}`);
+console.log(`${Object.keys(live).length} fronts: ${made} shops and ${halls} halls behind their doors, ${off} old units taken out, ${stay} on other sides of those houses stay, ${tight} doors without room for one, ${none} fronts without any, ${away} not on their building's wall, ${nostreet} without a street${lost.length ? `; not in the index: ${lost.join(', ')}` : ''}`);

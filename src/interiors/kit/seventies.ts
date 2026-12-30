@@ -167,7 +167,7 @@ export function woodChair(k: Kit, f: Fr, mat: Mat, seat: Mat | null, broken = fa
 /** A mechanical cash register: an enameled case on its drawer, a raked bank of round keys, the crank, amount flags behind glass */
 export function cashRegister(k: Kit, f: Fr, y: number) {
   const p = (x: number, h: number, z: number): V3 => { const [wx, wz] = at(f, x, z); return [wx, y + h, wz]; }, bb: Bb = (x0, y0, z0, x1, y1, z1, m, r, o) => boxes(k, f)(x0, y + y0, z0, x1, y + y1, z1, m, r, o);
-  const CASE = tint(M.paintGrey, '#4b4a40', { wear: 0.6 }), TRIM = tint(M.chrome, '#a39c86'), INK = tint(M.black, '#1a1816'), IVORY = tint(M.enamelWhite, '#d8d0b8'), RED = tint(M.enamelWhite, '#8a3226');
+  const CASE = tint(M.paintGrey, '#8d8871', { wear: 0.6 }), TRIM = tint(M.chrome, '#a39c86'), INK = tint(M.black, '#1a1816'), IVORY = tint(M.enamelWhite, '#d8d0b8'), RED = tint(M.enamelWhite, '#8a3226');
   bb(-0.21, 0, -0.21, 0.21, 0.095, 0.2, CASE, 0.008, { occlude: true }); bb(-0.195, 0.012, -0.217, 0.195, 0.083, -0.205, TRIM, 0.004); bb(-0.03, 0.036, -0.228, 0.03, 0.052, -0.214, INK, 0.004); k.tube(p(0.14, 0.048, -0.216), p(0.14, 0.048, -0.221), 0.009, INK, 8);   // drawer, pull, lock
   bb(-0.2, 0.095, -0.03, 0.2, 0.33, 0.19, CASE, 0.02, { occlude: true }); bb(-0.2, 0.095, -0.17, -0.183, 0.17, 0.0, CASE, 0.006); bb(0.183, 0.095, -0.17, 0.2, 0.17, 0.0, CASE, 0.006);
   // the raked key bed: seven columns of five
@@ -176,6 +176,9 @@ export function cashRegister(k: Kit, f: Fr, y: number) {
   k.tube(p(0.2, 0.2, 0.06), p(0.232, 0.2, 0.06), 0.012, TRIM, 8); k.tube(p(0.226, 0.2, 0.06), p(0.226, 0.27, -0.02), 0.007, TRIM, 6); k.tube(p(0.226, 0.27, -0.02), p(0.262, 0.27, -0.02), 0.011, INK, 8);   // crank
   bb(-0.17, 0.325, 0.03, 0.17, 0.435, 0.13, CASE, 0.016); bb(-0.15, 0.345, 0.022, 0.15, 0.418, 0.034, INK, 0.004); for (const [x, m] of [[-0.09, IVORY], [-0.03, IVORY], [0.035, IVORY], [0.1, RED]] as [number, Mat][]) bb(x - 0.024, 0.352, 0.018, x + 0.024, 0.405, 0.0225, m, 0.002);   // amount flags
   for (const [x, h] of [[-0.09, 1], [-0.03, 0], [0.035, 1]]) bb(x - (h ? 0.003 : 0.011), 0.362, 0.0165, x + (h ? 0.003 : 0.011), 0.395, 0.0182, INK, 0.0005);
+  // the customer's side: the same amount behind glass, a brass plate, two bright moldings, a darker plinth
+  bb(-0.15, 0.345, 0.126, 0.15, 0.418, 0.138, INK, 0.004); for (const [x, m, h] of [[0.09, IVORY, 1], [0.03, IVORY, 0], [-0.035, IVORY, 1], [-0.1, RED, 2]] as [number, Mat, number][]) { bb(x - 0.024, 0.352, 0.1375, x + 0.024, 0.405, 0.142, m, 0.002); if (h < 2) bb(x - (h ? 0.003 : 0.011), 0.362, 0.1418, x + (h ? 0.003 : 0.011), 0.395, 0.1435, INK, 0.0005); }
+  for (const h of [0.3, 0.118]) bb(-0.185, h, 0.187, 0.185, h + 0.012, 0.196, TRIM, 0.003); bb(-0.1, 0.175, 0.187, 0.1, 0.25, 0.195, tint(M.chrome, '#8a7440'), 0.004); bb(-0.082, 0.19, 0.194, 0.082, 0.235, 0.197, INK, 0.002); bb(-0.205, 0.004, 0.196, 0.205, 0.03, 0.204, INK, 0.003);
   bb(-0.185, 0.3, -0.036, 0.185, 0.312, -0.028, TRIM, 0.003); bb(-0.07, 0.22, -0.034, 0.07, 0.26, -0.029, tint(M.chrome, '#8a7440'), 0.003);   // trim, maker's plate
 }
 

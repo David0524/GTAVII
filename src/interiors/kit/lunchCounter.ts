@@ -145,11 +145,17 @@ export function griddle(k: Kit, f: Frame, y0: number) {
 }
 /** a sugar pourer, a squeeze bottle, salt and pepper, a napkin holder with its napkins: what stands along a counter, seen from a foot away */
 export function condiments(k: Kit, f: Frame, y: number, o: { ketchup?: boolean; mustard?: boolean } = {}) {
+  if (!k.low) { footShade(k, f, 0, 0.012, 0.19, 0.2, y); footShade(k, f, 0.15, 0.01, 0.12, 0.12, y); footShade(k, f, 0.225, 0.015, 0.08, 0.13, y); if (o.ketchup) footShade(k, f, -0.115, 0.018, 0.1, 0.1, y); if (o.mustard) footShade(k, f, -0.185, 0.018, 0.1, 0.1, y); }
   bb(k, f, -0.055, y, -0.06, 0.055, y + 0.135, 0.06, POL, 0.012); for (const s of [-1, 1]) bb(k, f, -0.042, y + 0.02, s * 0.0605 - 0.002, 0.042, y + 0.118, s * 0.0605 + 0.002, tint(M.paper, '#f2eee2'), 0.001);
   const g = tint(M.glass, '#e0e8e4'); lathe(k, f, 0.15, 0, [[0.03, y + 0.004], [0.031, y + 0.07]], tint(M.enamelWhite, '#eeeae0'), 16); lathe(k, f, 0.15, 0, [[0.034, y], [0.036, y + 0.02], [0.034, y + 0.1], [0.028, y + 0.115]], g, 18, { glass: true, cap: false }); lathe(k, f, 0.15, 0, [[0.03, y + 0.112], [0.031, y + 0.124], [0.022, y + 0.138], [0.007, y + 0.143]], POL, 18); rod(k, f, [0.158, y + 0.138, 0], [0.172, y + 0.158, 0], 0.005, POL, 7);
   for (const [z, col] of [[0.035, '#efe9da'], [-0.02, '#4a4038']] as [number, string][]) { lathe(k, f, 0.225, z, [[0.015, y + 0.003], [0.014, y + 0.045]], tint(M.paper, col), 12); lathe(k, f, 0.225, z, [[0.018, y], [0.0165, y + 0.055]], g, 14, { glass: true, cap: false }); lathe(k, f, 0.225, z, [[0.0175, y + 0.054], [0.0175, y + 0.064], [0.01, y + 0.073]], POL, 14); }
   const sq = (x: number, col: string) => { const m = tint(M.vinylRed, col); lathe(k, f, x, 0.01, [[0.027, y], [0.029, y + 0.006], [0.029, y + 0.118], [0.024, y + 0.132], [0.012, y + 0.14], [0.0095, y + 0.146], [0.003, y + 0.19]], { ...m, pat: Pat.Vinyl, p: 2, wear: 0 }, 18); };
   if (o.ketchup) sq(-0.115, '#a3150d'); if (o.mustard) sq(-0.185, '#cc9a12');
+}
+/** the soft shade a small thing keeps round its foot, a little to the eater's side; w, d: how far it reaches */
+export function footShade(k: Kit, f: Frame, x: number, z: number, w: number, d: number, y: number) {
+  const [ax, az] = toWorld(f, x - w / 2, z - d / 2), [bx, bz] = toWorld(f, x + w / 2, z - d / 2), [cx, cz] = toWorld(f, x - w / 2, z + d / 2);
+  k.quad([ax, y + 0.0012, az], [bx - ax, 0, bz - az], [cx - ax, 0, cz - az], [0, 1, 0], { c: [0.2, 0.17, 0.13], pat: Pat.FootShade, p: d / 2, wear: 0, e: w } as Mat, { glass: true, tess: 99, uv0: [0, -d / 2] });
 }
 /** plates in a stack, n of them: one turned shape with a groove at every rim, the well of the top one */
 export function plateStack(k: Kit, f: Frame, x: number, y: number, z: number, n: number, r = 0.095) {

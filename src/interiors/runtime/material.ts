@@ -880,7 +880,8 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   // (half-width in pat.y). A wide Gaussian across the lane whose centre line and width wander with low-frequency noise,
   // broken up by mid-frequency noise, faded at the ends; darker and matte, and stronger at grazing angles where it
   // cancels the floor's polish (reduced sheen where worn)
-  const isWear = floor(patG.x.add(0.5)).equal(30);
+  const isWear = floor(patG.x.add(0.5)).equal(30), isFoot = floor(patG.x.add(0.5)).equal(44);
+  const footOp = float(1).sub(smoothstep(0.3, 1.0, vec2(uvG.x.div(patG.w.mul(0.5).max(0.001)).sub(1), uvG.y.div(patG.y.max(0.001))).length())).mul(0.5);
   const wHw = max(patG.y, float(0.2)), wLen = max(patG.w, float(0.5));
   const nLo = (Fn(() => fbm(wq.mul(0.22)))()), nMid = (Fn(() => fbm(wq.mul(0.9).add(7.3)))());
   const wAcross = uvG.y.div(wHw).add(nLo.sub(0.5).mul(0.9)).div(nMid.mul(0.5).add(0.75));
@@ -961,11 +962,11 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const inside = uniform(0).onRenderUpdate(() => viewInside.value), winL = dot(streetG, vec3(0.3, 0.59, 0.11)), byDay = smoothstep(0.25, 1.1, winL).mul(inside);
   const isPane = floor(patG.x.add(0.5)).equal(39).and(byDay.greaterThan(0.001)), soot = (Fn(() => { const q = mod(positionWorld.xy.add(positionWorld.zy), float(23)); return fbm(q.mul(vec2(2.2, 0.8))).mul(0.6).add(fbm(q.mul(9)).mul(0.4)); }))();
   const paneOp = clamp(byDay.mul(soot.mul(0.3).add(0.6)), 0, 0.85) /* one face: the pane is a thin box, so two lie over each other */, paneCol = streetG.div(max(winL, float(0.05))).mul(vec3(1.04, 0.99, 0.93)).mul(soot.mul(2.2).add(0.75)).mul(roomLevel);
-  mat.colorNode = select(isPane, paneCol, select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR))))))))));
-  mat.opacityNode = select(isPane, max(paneOp, glassOp), select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp))))))))));
+  mat.colorNode = select(isPane, paneCol, select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isFoot, attribute('color', 'vec3').mul(litG).mul(0.12), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR)))))))))));
+  mat.opacityNode = select(isPane, max(paneOp, glassOp), select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isFoot, footOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp)))))))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   // engine SSR: panes and puddles reflect (0.05); decals (wear lanes, stains, peel, halos, beams, glints) write matte
-  if (o.ssrMRT) mat.mrtNode = mrt({ metalrough: vec2(0, select(isWear.or(isSmoke).or(isPeel).or(isNeon).or(isHalo).or(isBeam).or(isGlint).or(isPlastic), float(1), float(0.05))) });
+  if (o.ssrMRT) mat.mrtNode = mrt({ metalrough: vec2(0, select(isWear.or(isFoot).or(isSmoke).or(isPeel).or(isNeon).or(isHalo).or(isBeam).or(isGlint).or(isPlastic), float(1), float(0.05))) });
   void vec4; void min;
   return mat;
 }
