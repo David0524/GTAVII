@@ -5,14 +5,14 @@ import { letters } from './props';
 const WS: MatKey = 'limestone_smooth';
 export function corner186(k: Kit, oy: number, lod: 0 | 1 | 2) {
   const w23 = frame(-32.74, oy, -16.3, -1, 0, 0, -1), fifth = frame(-32.73, oy, -7.6, 0, -1, 1, 0), y0 = 3.92, y1 = 5.08, P = 0.42;
-  const cream: [number, number, number] = [1.0, 0.86, 0.6], orange: [number, number, number] = [0.72, 0.17, 0.02], ink: [number, number, number] = [0.12, 0.06, 0.03];
+  const cream: [number, number, number] = [0.66, 0.55, 0.36], ink: [number, number, number] = [0.12, 0.06, 0.03];
   for (const [f, a, b, big] of [[w23, -P, 8.2, 4.1], [fifth, 0.35, 8.7 + P, 4.7]] as const) {
     k.f = f; k.resetState(); k.col = [0.32, 0.31, 0.29]; k.grime = 0.9; k.box('paint', a, b, y0 - 0.06, y1 + 0.06, 0, P - 0.03, ['back', 'front'], 1, 0.6);
     for (const [q0, q1] of [[y0 - 0.06, y0], [y1, y1 + 0.06]]) k.wall('paint', a, b, q0, q1, P);
     k.col = cream; k.uvMap = () => [0, 0]; const n = Math.round((b - a) / 1.4); for (let i = 0; i < n; i++) k.wall('globe', a + ((b - a) * i) / n + 0.015, a + ((b - a) * (i + 1)) / n - 0.015, y0, y1, P); // (boxes of milk glass, a dark joint between)
     k.uvMap = null; k.col = [0.1, 0.1, 0.1]; k.wall('paint', a, b, y0, y1, P - 0.02);
-    k.col = orange; letters(k, 'paint', 'FRANKLY ORANGE', big, y0 + 0.44, P + 0.012, 0.56, 0.02, lod, 0.1);
-    k.col = ink; letters(k, 'paint', 'FRANKFURTERS', big - 2.75, y0 + 0.12, P + 0.012, 0.19, 0.012, lod, 0.12); letters(k, 'paint', 'HAMBURGERS', big, y0 + 0.12, P + 0.012, 0.19, 0.012, lod, 0.12); letters(k, 'paint', 'COLD DRINKS', big + 2.6, y0 + 0.12, P + 0.012, 0.19, 0.012, lod, 0.12);
+    k.col = [1, 0.24, 0.02]; k.uvMap = () => [0, 0]; letters(k, 'globe', 'FRANKLY ORANGE', big, y0 + 0.46, P + 0.012, 0.5, 0.012, lod, 0.08); k.uvMap = null;
+    k.col = ink; letters(k, 'paint', 'FRANKFURTERS', big - 2.6, y0 + 0.12, P + 0.012, 0.17, 0.012, lod, 0.1); letters(k, 'paint', 'HAMBURGERS', big, y0 + 0.12, P + 0.012, 0.17, 0.012, lod, 0.1); letters(k, 'paint', 'COLD DRINKS', big + 2.5, y0 + 0.12, P + 0.012, 0.17, 0.012, lod, 0.1);
   }
   // the gable: brick between stone edges, a pair of windows and the tablet
   k.f = fifth; k.resetState(); const g0 = 26.4, top = 31.6, c = 4.35, steps: [number, number, number][] = [[3.5, g0, 28.3], [2.5, 28.3, 30.1], [1.35, 30.1, top]];
