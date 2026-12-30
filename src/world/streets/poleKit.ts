@@ -292,18 +292,7 @@ function visorRings(y: number, seg: number, r = 0.113): V3[][] {
 let HEAD_PAINT = YELLOW;
 const housing = (wear: number) => weathered(HEAD_PAINT, wear * 0.55, 0.01);
 
-function vehicleNear() {
-  const m = new Mesher(), S = 10, olive = weathered(OLIVE, 1);
-  // cast foot, bolted
-  m.paint = olive;
-  m.loft([ringY(0, 0.17, S), ringY(0.035, 0.17, S)]); m.loft([ringY(0.035, 0.17, S), ringY(0.05, 0.158, S), ringY(0.1, 0.13, S), ringY(0.26, 0.113, S), ringY(0.28, 0.104, S)]);
-  for (let i = 0; i < 4; i++) { const a = (i + 0.5) * Math.PI / 2; m.paint = flat([0.1, 0.06, 0.04]); m.loft([ringY(0.03, 0.016, 5, Math.cos(a) * 0.145, Math.sin(a) * 0.145), ringY(0.075, 0.016, 5, Math.cos(a) * 0.145, Math.sin(a) * 0.145)], { hard: true }); disc(m, 0.075, 0.016, 5, Math.cos(a) * 0.145, Math.sin(a) * 0.145); }
-  m.paint = olive; m.loft([0.26, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.4, 3.2, 4.4].map((y) => ringY(y, vehR(y), S)));
-  m.loft([ringY(4.4, 0.08, S), ringY(4.43, 0.07, S)]); m.tip(ringY(4.43, 0.07, S), [0, 4.455, 0]);
-  // hand hole on the back, two scraps of paper
-  const cover = (u: number, a: number, b: number, off: number) => [onFlat(2, 8, -u, a, vehR(a) * 1.05, off), onFlat(2, 8, u, a, vehR(a) * 1.05, off), onFlat(2, 8, u, b, vehR(b) * 1.05, off), onFlat(2, 8, -u, b, vehR(b) * 1.05, off)];
-  m.loft([cover(0.036, 0.42, 0.6, -0.012), cover(0.033, 0.425, 0.595, 0.012)], { hard: true }); m.poly(cover(0.033, 0.425, 0.595, 0.012), flatDir(2, 8));
-  scrap(m, 0, S, vehR, 1.42, 1.6, 0.062, PAPER[0], true, 31); scrap(m, 4, S, vehR, 1.3, 1.42, 0.056, PAPER[2], true, 32);
+function headNear(m: Mesher) {
   // three sections: body, door, hinge lugs, the dark dish round the lens, the visor
   for (const y of LENS_Y) {
     m.paint = housing(1);
@@ -317,6 +306,34 @@ function vehicleNear() {
     for (let i = 0; i < 16; i++) { const j = (i + 1) % 16; m.poly([a[i], a[j], b[j], b[i]], [0, 0, -1]); }
     const v = visorRings(y, 12); m.paint = housing(1); m.loft(v, { open: true }); m.paint = flat(BLACK); m.loft(v.map((r) => r.map(([x, q, z]): V3 => [x * 0.985, y + (q - y) * 0.985, z])), { open: true, inside: true });
   }
+}
+function headMid(m: Mesher) {
+  for (const y of LENS_Y) {
+    m.paint = housing(0.6); m.box(-HX, HX, y - 0.16, y + 0.16, DOOR_F, BODY_K, y === LENS_Y[0] ? 'b' : y === LENS_Y[2] ? 't' : 'bt');
+    const v = visorRings(y, 6); m.loft(v, { open: true }); m.paint = flat(BLACK); m.loft(v, { open: true, inside: true });
+  }
+}
+function headFar(m: Mesher) {
+  m.paint = weathered(HEAD_PAINT, 0); m.box(-HX, HX, LENS_Y[2] - SEC, LENS_Y[0] + SEC, DOOR_F, BODY_K, 'bt');
+  // one gabled hood per lens, dark underneath
+  for (const y of LENS_Y) {
+    const top: V3[] = [[0, y + 0.12, DOOR_F], [0, y + 0.11, DOOR_F - 0.2]];
+    for (const s of [-1, 1]) m.sheet([top[0], top[1], [s * 0.12, y - 0.03, DOOR_F - 0.08], [s * 0.12, y - 0.03, DOOR_F]], [s, 0.8, 0], weathered(HEAD_PAINT, 0), flat(BLACK));
+  }
+}
+function vehicleNear() {
+  const m = new Mesher(), S = 10, olive = weathered(OLIVE, 1);
+  // cast foot, bolted
+  m.paint = olive;
+  m.loft([ringY(0, 0.17, S), ringY(0.035, 0.17, S)]); m.loft([ringY(0.035, 0.17, S), ringY(0.05, 0.158, S), ringY(0.1, 0.13, S), ringY(0.26, 0.113, S), ringY(0.28, 0.104, S)]);
+  for (let i = 0; i < 4; i++) { const a = (i + 0.5) * Math.PI / 2; m.paint = flat([0.1, 0.06, 0.04]); m.loft([ringY(0.03, 0.016, 5, Math.cos(a) * 0.145, Math.sin(a) * 0.145), ringY(0.075, 0.016, 5, Math.cos(a) * 0.145, Math.sin(a) * 0.145)], { hard: true }); disc(m, 0.075, 0.016, 5, Math.cos(a) * 0.145, Math.sin(a) * 0.145); }
+  m.paint = olive; m.loft([0.26, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.4, 3.2, 4.4].map((y) => ringY(y, vehR(y), S)));
+  m.loft([ringY(4.4, 0.08, S), ringY(4.43, 0.07, S)]); m.tip(ringY(4.43, 0.07, S), [0, 4.455, 0]);
+  // hand hole on the back, two scraps of paper
+  const cover = (u: number, a: number, b: number, off: number) => [onFlat(2, 8, -u, a, vehR(a) * 1.05, off), onFlat(2, 8, u, a, vehR(a) * 1.05, off), onFlat(2, 8, u, b, vehR(b) * 1.05, off), onFlat(2, 8, -u, b, vehR(b) * 1.05, off)];
+  m.loft([cover(0.036, 0.42, 0.6, -0.012), cover(0.033, 0.425, 0.595, 0.012)], { hard: true }); m.poly(cover(0.033, 0.425, 0.595, 0.012), flatDir(2, 8));
+  scrap(m, 0, S, vehR, 1.42, 1.6, 0.062, PAPER[0], true, 31); scrap(m, 4, S, vehR, 1.3, 1.42, 0.056, PAPER[2], true, 32);
+  headNear(m);
   // brackets: pipe elbows from the head back to clamps on the pole
   m.paint = housing(1);
   for (const [y0, y1] of [[4.325, 4.372], [3.375, 3.322]]) {
@@ -331,22 +348,14 @@ function vehicleMid() {
   m.paint = weathered(OLIVE, 0.7);
   m.loft([ringY(0, 0.17, S), ringY(0.05, 0.16, S), ringY(0.26, 0.11, S)]); m.loft([0.26, 1.3, 4.4].map((y) => ringY(y, vehR(y), S))); m.tip(ringY(4.4, 0.08, S), [0, 4.45, 0]);
   scrap(m, 0, S, vehR, 1.42, 1.6, 0.062, PAPER[0], false, 0);
-  for (const y of LENS_Y) {
-    m.paint = housing(0.6); m.box(-HX, HX, y - 0.16, y + 0.16, DOOR_F, BODY_K, y === LENS_Y[0] ? 'b' : y === LENS_Y[2] ? 't' : 'bt');
-    const v = visorRings(y, 6); m.loft(v, { open: true }); m.paint = flat(BLACK); m.loft(v, { open: true, inside: true });
-  }
+  headMid(m);
   m.paint = housing(0.6); m.box(-0.024, 0.024, 4.328, 4.396, -0.18, -0.07); m.box(-0.024, 0.024, 3.298, 3.372, -0.18, -0.07);
   return m.finish('signal:mid');
 }
 function vehicleFar() {
   const m = new Mesher();
   m.paint = weathered(OLIVE, 0); m.loft([ringY(0, 0.12, 4), ringY(4.43, 0.08, 4)]);
-  m.paint = weathered(HEAD_PAINT, 0); m.box(-HX, HX, LENS_Y[2] - SEC, LENS_Y[0] + SEC, DOOR_F, BODY_K, 'bt');
-  // one gabled hood per lens, dark underneath
-  for (const y of LENS_Y) {
-    const top: V3[] = [[0, y + 0.12, DOOR_F], [0, y + 0.11, DOOR_F - 0.2]];
-    for (const s of [-1, 1]) m.sheet([top[0], top[1], [s * 0.12, y - 0.03, DOOR_F - 0.08], [s * 0.12, y - 0.03, DOOR_F]], [s, 0.8, 0], weathered(HEAD_PAINT, 0), flat(BLACK));
-  }
+  headFar(m);
   return m.finish('signal:far');
 }
 
@@ -430,6 +439,20 @@ function signFar() {
 export const buildLampPole = (): PoleSteps => ({ near: lampNear(), mid: lampMid(), far: lampFar() });
 /** `dark`: the older olive heads, as they hang at Fifth, Broadway and 23rd in the photograph of 1974 (docs/research/buildings/LEAD_VIEW.md, section 1) */
 export const buildVehicleSignal = (dark = false): PoleSteps => { HEAD_PAINT = dark ? OLIVE : YELLOW; try { return { near: vehicleNear(), mid: vehicleMid(), far: vehicleFar() }; } finally { HEAD_PAINT = YELLOW; } };
+/** the long thin arm over the road with a second head at its end (the same photograph): from two thirds up a taller pole, bent out, held by two wires. `side` 1 toward +x. The head hangs `ARM_OUT` out and `ARM_UP` above the one on the pole */
+export const ARM_OUT = 5, ARM_UP = 1.3;
+export function buildSignalArm(side: 1 | -1): PoleSteps {
+  const PATH: V3[] = [[0, 5.02, 0], [0.35, 5.3, 0], [0.95, 5.56, 0], [2, 5.75, 0], [3.4, 5.86, 0], [ARM_OUT + 0.12, 5.9, 0]], tube = (m: Mesher, pts: V3[], r0: number, r1: number, seg: number) => m.loft(pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), r = mix(r0, r1, i / (pts.length - 1)); return Array.from({ length: seg }, (_, k): V3 => { const g = (k / seg) * Math.PI * 2, u = Math.cos(g) * r; return [side * (p[0] - ((b[1] - a[1]) / l) * u), p[1] + ((b[0] - a[0]) / l) * u, p[2] + Math.sin(g) * r]; }); }));
+  const step = (name: PoleStep, seg: number, wire: number, head: (m: Mesher) => void) => {
+    const m = new Mesher(), olive = weathered(OLIVE, name === 'near' ? 1 : name === 'mid' ? 0.7 : 0); HEAD_PAINT = OLIVE;
+    try { head(m); for (let i = 0; i < m.p.length; i += 3) { m.p[i] += side * ARM_OUT; m.p[i + 1] += ARM_UP; } } finally { HEAD_PAINT = YELLOW; }
+    m.paint = olive; m.loft([4.38, 5.6, 6.75].map((y) => ringY(y, mix(0.08, 0.062, (y - 4.38) / 2.37), seg))); m.tip(ringY(6.75, 0.062, seg), [0, 6.82, 0]); tube(m, PATH, 0.046, 0.03, Math.max(4, seg - 2));
+    const hx = side * ARM_OUT, z = (BODY_F + BODY_K) / 2; m.box(hx - 0.02, hx + 0.02, LENS_Y[0] + ARM_UP + SEC - 0.01, 5.93, z - 0.02, z + 0.02); m.box(hx - 0.02, hx + 0.02, 5.87, 5.92, z, 0.02);
+    m.paint = flat([0.05, 0.05, 0.048]); if (wire) for (const [x, y] of [[2.3, 5.8], [4.6, 5.9]]) tube(m, [[0.05, 6.68, 0], [x, y, 0]], wire, wire, 3);
+    return m.finish(`signalArm:${name}`);
+  };
+  return { near: step('near', 10, 0.0055, headNear), mid: step('mid', 7, 0.0075, headMid), far: step('far', 4, 0, headFar) };
+}
 export const darkHeads = (x: number, z: number) => Math.hypot(x + 3, z + 32) < 48;
 export const buildPedSignal = (): PoleSteps => ({ near: pedNear(), mid: pedMid(), far: pedFar() });
 export const buildSignPole = (): PoleSteps => ({ near: signNear(), mid: signMid(), far: signFar() });
