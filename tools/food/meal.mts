@@ -25,6 +25,6 @@ const run=async(until:string,n:number)=>p.evaluate(([u,n]:any)=>{ const M=(windo
 
 const N=+(process.argv[5]??0); if (N) { // film: every second step (15 pictures a second), the camera drifting in
   for (let i=0;i<N;i++){ const a=i/N, e=a*a*(3-2*a); await p.evaluate(()=>{ const M=(window as any).__M; M.step(); M.step(); }); const u=await p.evaluate(([a,l,f]:any)=>(window as any).__M.film(a,l,f),[[1.35+0.10*e,1.52-0.04*e,4.38+0.04*e],[2.2,1.20,5.03],50-12*e] as any); fs.writeFileSync(`${out}/f${String(i).padStart(4,'0')}.jpg`,Buffer.from(u,'base64')); if(i%60===0) say(i, await p.evaluate(()=>(window as any).__M.told.join(' '))); }
-} else {for (const [u,n,name] of [['bite',1,'bite'],['mouth',1,'mouth'],['bite',2,'bite2'],['sip',1,'sip']] as const){ const s:any=await run(u,n); say(name,JSON.stringify(s)); await shot(name+'_wide',...wide as any); const h=u==='sip'?s.cup:s.fork; await shot(name+'_close',[h[0]-0.34,h[1]+0.20,h[2]-0.22],h,42); }
+} else {for (const [u,n,name] of [['bite',1,'bite'],['mouth',1,'mouth'],['bite',2,'bite2'],['sip',1,'sip']] as const){ const s:any=await run(u,n); say(name,JSON.stringify(s)); await shot(name+'_wide',[...wide[0]],[...wide[1]],wide[2]); const h=u==='sip'?s.cup:s.fork; await shot(name+'_close',[h[0]-0.34,h[1]+0.20,h[2]-0.22],h,42); }
 }
 } finally { await b.close(); }

@@ -60,3 +60,5 @@ A room's second group (`'interior.zelnicks#tables'`) has its own sheet. Royce Ta
 ## The `more` sheet
 
 `grilled_cheese`, `ham_rye`, `ham_roll`, `cruller`, `doughnut`, `potato_salad`, `pickled_egg`, `cold_noodles`, `beef_soup` (with its rice), `mung_pancake`, `barley_tea`, `highball` (half full, ice), `beer_short` (half full): one stage each. All of one sheet, so any of them may share a call of `place`. Food can't be seen through: the two bar glasses are the drink, the foot, the rim and a few lights on the wall. Fine from a stool or further, not for a close-up. Item pictures for the eleven foods: `public/food/items/<name>.webp`.
+
+The light swung to the eater's side is one switch: `SIDE_LIGHT.on` in `src/food/light.ts`, `?foodside=0` in the address.
