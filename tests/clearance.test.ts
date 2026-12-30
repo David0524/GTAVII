@@ -1,0 +1,21 @@
+/** Nobody gets stuck: every door, stair, landing and fire escape of the story's rooms is wide enough for the player (0.70 m), and he walks every stair and round
+ *  every landing, both ways, by his own controller (oversight, 30 Dec: two landings of 69 and 51 cm had shut missions' ways). A slice of the city's shops with
+ *  them; all of it by hand: npx tsx tools/interiors/clearance.ts --city */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildRoom, everyRoom, pinches } from '../tools/interiors/clearance';
+import { walk } from '../tools/gameplay/walkRoom';
+
+const all = everyRoom(), story = all.filter((e) => e.u.kind === 'hero');
+test('the ways through the story rooms are wide enough, and he walks every stair', async () => {
+  const bad: string[] = []; let n = 0, walked = 0;
+  for (const e of story) { const r = pinches(e.u.id, e.u.kind, buildRoom(e)); n += r.n; for (const f of r.found) bad.push(`${f.width} m ${f.unit} ${f.what} ${f.name}, ${f.cell} at ${f.at.join()} (${f.by})`);
+    for (const q of r.routes) for (const P of [q.path, [...q.path].reverse()]) { walked++; const no = await walk(e.u.id, P); if (no) bad.push(`${e.u.id} ${q.name}: ${no.split('\n')[0]}`); } }
+  assert.ok(n > 1500 && walked > 400, `${n} ways, ${walked} walks`); assert.deepEqual(bad, []);
+});
+/** bars, diners and lunch counters with a chair in the way to the back room (interiors 2 has the list, 30 Dec) */
+const KNOWN = /\((bar|diner|coffee_shop)\) way from the street to back/;
+test('one unit in thirty of the ordinary shops and halls', () => {
+  const bad: string[] = []; let n = 0; for (const e of all.filter((q, i) => q.u.kind !== 'hero' && i % 30 === 0)) { const r = pinches(e.u.id, e.u.kind, buildRoom(e)); n += r.n; for (const f of r.found) { const t = `${f.width} m ${f.unit} (${f.kind}) ${f.what} ${f.name}`; if (!KNOWN.test(t.replace(' way way', ' way'))) bad.push(t); } }
+  assert.ok(n > 1000, `${n} ways`); assert.deepEqual(bad, []);
+});

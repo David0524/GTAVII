@@ -26,20 +26,23 @@ export function room(name: string, quality = 'low') {
   const B = buildInterior({ unit: u, building: b, quality, ring: ringOf(b as never), street: '', noBake: true } as never) as never; built.set(id + quality, B); return built.get(id + quality)!;
 }
 const n = (v: number[]) => v.map((q) => +q.toFixed(2)).join(' ');
+const worlds = new Map<string, { ph: Physics; of: Map<number, Box> }>(); // one world a room: a test walks hundreds of ways through it
 /** from P[0] to each next point; what is said about the first he does not get to (null: he got everywhere) */
 export async function walk(name: string, P: number[][], o: { quality?: string; pull?: number; nearby?: boolean; log?: (s: string) => void } = {}): Promise<string | null> {
   const B = room(name, o.quality), log = o.log ?? (() => undefined), said: string[] = [];
-  const ph = await Physics.create(), pull = o.pull ?? 0, of = new Map<number, Box>(), up = -1000; // far under the city's ground, so that its safety net (heightAt) never lifts him: here the floor is up + y
+  const pull = o.pull ?? 0, wk = `${name}|${o.quality ?? ''}|${pull}`, have = worlds.get(wk), ph = have?.ph ?? await Physics.create(), of = have?.of ?? new Map<number, Box>(), up = -1000; // far under the city's ground, so that its safety net (heightAt) never lifts him: here the floor is up + y
   const lift = 1000 + up + 500;
+  if (!have) { worlds.set(wk, { ph, of });
   for (const q of B.colliders) { const r = new THREE.Quaternion().setFromEuler(new THREE.Euler(-(q.pitch ?? 0), q.yaw, 0, 'YXZ')), h = q.h.map((v) => (v < 0.03 && pull ? Math.max(0.004, v - pull) : v)); const c = ph.world.createCollider(RAPIER.ColliderDesc.cuboid(h[0], h[1], h[2]).setTranslation(q.c[0], q.c[1] + lift, q.c[2]).setRotation({ x: r.x, y: r.y, z: r.z, w: r.w }).setCollisionGroups(GROUPS.world)); of.set(c.handle, q); }
   for (const d of B.doors) if (d.locked) ph.world.createCollider(RAPIER.ColliderDesc.cuboid(d.w / 2, d.h / 2, 0.05).setTranslation(d.hinge[0] + Math.cos(d.yaw) * d.w / 2, d.hinge[1] + d.h / 2 + lift, d.hinge[2] - Math.sin(d.yaw) * d.w / 2).setRotation({ x: 0, y: Math.sin(d.yaw / 2), z: 0, w: Math.cos(d.yaw / 2) }).setCollisionGroups(GROUPS.world));
+  }
   const p = new PlayerController(ph, P[0][0], P[0][1] + 0.05 + lift, P[0][2], 0); p.active = true; for (let k = 0; k < 20; k++) { p.fixedUpdate(1 / 60, stick(false), 0, false); ph.world.step(); }
-  for (const t of P.slice(1)) {
+  try { for (const t of P.slice(1)) {
     let k = 0, d = 9; for (; k < 60 * 15; k++) { d = Math.hypot(t[0] - p.pos.x, t[2] - p.pos.z); if (d < 0.15) break; p.fixedUpdate(1 / 60, stick(true), Math.atan2(-(t[0] - p.pos.x), -(t[2] - p.pos.z)), false); ph.world.step(); }
     const at = [p.pos.x, p.pos.y - lift, p.pos.z], ok = d < 0.15 && Math.abs(at[1] - t[1]) < 0.6; (ok ? log : (t: string) => said.push(t))(`${ok ? 'there' : 'NOT THERE'}: to ${t.join(',')} in ${(k / 60).toFixed(1)} s, stands at ${n(at)}`);
     if (!ok) { for (const h of [0.15, 0.6, 1.2, 1.7]) { const dir = { x: (t[0] - p.pos.x) / (d || 1), y: 0, z: (t[2] - p.pos.z) / (d || 1) }; for (const side of [0, 0.3, -0.3]) { const hit = ph.world.castRay(new RAPIER.Ray({ x: p.pos.x + dir.z * side, y: p.pos.y + h, z: p.pos.z - dir.x * side }, dir), 1, true, undefined, undefined, p.collider); if (hit) { const q = of.get(hit.collider.handle); said.push(`   at ${h} m up, ${side} beside: ${hit.timeOfImpact.toFixed(2)} m to ${q ? `box at ${n(q.c)}, half ${n(q.h)}, yaw ${q.yaw.toFixed(2)}, pitch ${(q.pitch ?? 0).toFixed(2)}` : 'a locked door'}`); } } } return said.join('\n'); }
   }
-  return null;
+  return null; } finally { ph.world.removeCollider(p.collider, false); }
 }
 
 async function main() {

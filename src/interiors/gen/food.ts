@@ -376,7 +376,8 @@ export function genDeli(c: GenCtx, bodega = false) {
     if (bodega) goodsStrips(k, wallFrame(s, side, side === 'x1' ? D - 2.6 : 0.4, 0.35), 2.2, { h: 2.0, d: 0.3, levels: 6, row: 11, seed: `${c.unit.id}c` });   // oversight: strips, not tiny cubes
     k.slot('counterman', side === 'x1' ? s.x1 - 0.6 : s.x0 + 0.6, 0, s.z0 + 1.6, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
     k.marker('shop', side === 'x1' ? s.x1 - 2.0 : s.x0 + 2.0, 0, s.z0 + 1.6, 'counter');
-    P.cooler(k, wallFrame(s, side, side === 'x1' ? 0.3 : D - 0.3 - Math.min(3, D - 3.5), 0.72), Math.min(3, D - 3.5), { goods: 'beer' });
+    { const by = s.backDoorX !== null && (s.backDoorX > (s.x0 + s.x1) / 2) === (side === 'x1'), gap = by ? 0.95 : 0.3, cl = Math.min(3, D - 3.2 - gap);   // it ends short of the back room's door
+      P.cooler(k, wallFrame(s, side, side === 'x1' ? gap : D - gap - cl, 0.72), cl, { goods: 'beer' }); }
   }
   const slice = fullShop(c.unit), from = slice ? nearZ(k, s) : undefined, shelfMat = slice ? tint(M.enamelGreen, '#8a9078') : undefined;   // painted steel shelving
   // grocery shelving: wall shelves on the other side + a gondola down the middle if wide enough

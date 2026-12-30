@@ -2,7 +2,7 @@
  * Can he get through? The player is 70 cm wide (0.32 m radius and the controller's 3 cm skin a side); two landings of 69 and 51 cm shut missions' ways
  * (oversight, 30 Dec). Measured on every unit's own colliders, open or locked doors alike: the clear width through each door, up each flight, across the
  * landing from each flight to every flight and door beside it, and on the widest way from the street door to each of them.
- *   npx tsx tools/interiors/clearance.ts [unit ids | --story | --city] [--under 0.8] [--walk] [--part 0/4]
+ *   npx tsx tools/interiors/clearance.ts [unit ids | --story | --city] [--under 0.76] [--walk] [--part 0/4]
  *   --walk: the game's own player (tools/gameplay/walkRoom.ts) walks each place found, both ways, and says where he stops.   exit 1 if anything is found
  */
 import fs from 'node:fs';
@@ -69,12 +69,15 @@ export function ways(B: BuiltInterior): Way[] {
   let n = 0; for (const q of B.colliders) if (q.pitch && Math.abs(q.pitch) > 0.2 && Math.abs(q.pitch) < 0.95 && q.h[0] >= 0.3 && q.h[2] >= 0.35 && q.h[1] > 0.04) { const s = Math.sin(q.pitch), c = Math.cos(q.pitch), fx = Math.sin(q.yaw), fz = Math.cos(q.yaw), e = (k: number): P3 => [q.c[0] + fx * k * (q.h[2] * c + 0.25), q.c[1] + q.h[1] * c + k * q.h[2] * s, q.c[2] + fz * k * (q.h[2] * c + 0.25)]; W.push({ name: `flight${n++}`, what: 'flight', a: e(-1), b: e(1) }); }
   return W;
 }
-export function pinches(unit: string, kind: string, B: BuiltInterior, under = 0.8, start?: P3): { found: Pinch[]; n: number; shut: string[] } {
-  const F = new Field(B.colliders), W = ways(B), out: Pinch[] = [], shut: string[] = [], had = new Set<string>(); let n = 0;
+/** The narrowest that passes: 80 cm in the drawings; the grid can lie 2 or 3 cm beside the middle of a gap. */
+export const NARROW = 0.76;
+export function pinches(unit: string, kind: string, B: BuiltInterior, under = NARROW, start?: P3): { found: Pinch[]; n: number; shut: string[]; /** up and down each flight and round each landing, for the game's own player */ routes: { name: string; path: P3[] }[] } {
+  const dead = B.doors.filter((d) => d.locked && !d.street && (d.cellA < 0 || d.cellB < 0)).map((d): ColliderOut => ({ c: [d.hinge[0] + Math.cos(d.yaw) * d.w / 2, d.hinge[1] + d.h / 2, d.hinge[2] - Math.sin(d.yaw) * d.w / 2], h: [d.w / 2, d.h / 2, 0.05], yaw: d.yaw })); // locked for good, nothing behind
+  const F = new Field([...B.colliders, ...dead]), W = ways(B), out: Pinch[] = [], shut: string[] = [], routes: { name: string; path: P3[] }[] = [], had = new Set<string>(); let n = 0;
   const cell = (p: P3) => B.cells.find((c) => !c.outdoor && p[0] > c.box[0] - 0.05 && p[0] < c.box[3] + 0.05 && p[2] > c.box[2] - 0.05 && p[2] < c.box[5] + 0.05 && p[1] > c.box[1] - 0.3 && p[1] < c.box[4])?.name ?? 'outside';
   const add = (what: Pinch['what'], name: string, s: Spot) => { const L = trail(s), w = Math.min(...L.map((q) => q.c)), m = L.find((q) => q.c <= w + 1e-6)!; if (w * 2 >= under - 1e-6) return; const at = pos(m), k = `${at.map((v) => Math.round(v * 2)).join()}`; if (had.has(k)) return; had.add(k); const i = L.indexOf(m); out.push({ unit, kind, what, name, width: +(w * 2).toFixed(2), at, cell: cell(at), path: L.slice(Math.max(0, i - 15), i + 16).filter((_, q, a) => q % 5 === 0 || q === a.length - 1).map(pos), by: F.beside(...at) }); };
   /** from p to q without leaving their surroundings */
-  const local = (p: P3, q: P3, pad: number, what: Pinch['what'], name: string) => { n++; const R = F.spread([p], [Math.min(p[0], q[0]) - pad, Math.min(p[1], q[1]) - 0.7, Math.min(p[2], q[2]) - pad, Math.max(p[0], q[0]) + pad, Math.max(p[1], q[1]) + 0.7, Math.max(p[2], q[2]) + pad]), s = R.at(...q); if (s) add(what, name, s); return !!s; };
+  const local = (p: P3, q: P3, pad: number, what: Pinch['what'], name: string) => { n++; const R = F.spread([p], [Math.min(p[0], q[0]) - pad, Math.min(p[1], q[1]) - 0.7, Math.min(p[2], q[2]) - pad, Math.max(p[0], q[0]) + pad, Math.max(p[1], q[1]) + 0.7, Math.max(p[2], q[2]) + pad]), s = R.at(...q); if (s) { add(what, name, s); if (what !== 'door') { const L = trail(s); routes.push({ name, path: L.filter((_, i) => i % 4 === 0 || i === L.length - 1).map(pos) }); } } return !!s; };
   for (const w of W) if (w.name !== 'street') { const f = F.floor(...w.a), g = F.floor(...w.b); if (f === null || g === null) continue; /* one side is the street, or a void */ if (!local(w.a, w.b, 0.45, w.what, w.name)) shut.push(`${w.name} (${w.what}) ${w.a.map((v) => v.toFixed(1)).join()}`); }
   const ends = W.flatMap((w) => [w.a, w.b].map((p, k) => ({ w, p, k })));
   for (let i = 0; i < ends.length; i++) if (ends[i].w.what === 'flight') for (let j = 0; j < ends.length; j++) { const A = ends[i], C = ends[j]; if (A.w === C.w || C.w.what === 'flight' && j < i || Math.abs(A.p[1] - C.p[1]) > 0.35 || Math.hypot(A.p[0] - C.p[0], A.p[2] - C.p[2]) > 3.2) continue; if (F.floor(...C.p) === null) continue; local(A.p, C.p, 0.6, 'landing', `${A.w.name} to ${C.w.name}`); }
@@ -82,7 +85,7 @@ export function pinches(unit: string, kind: string, B: BuiltInterior, under = 0.
   const s = start ?? (() => { const d = B.doors.find((q) => q.street); return d ? [d.hinge[0] + Math.cos(d.yaw) * d.w / 2, d.hinge[1], 0.9] as P3 : null; })();
   if (s) { const rode = new Set<string>(), R = F.spread([s], undefined, (p, go) => { for (const m of B.movers ?? []) { const x = m.x - Math.sin(m.yaw) * (m.d / 2 + 0.7), z = m.z - Math.cos(m.yaw) * (m.d / 2 + 0.7); if (rode.has(m.id) || Math.hypot(p[0] - x, p[2] - z) > 0.5 || !m.stops.some((y) => Math.abs(y - p[1]) < 0.5)) continue; rode.add(m.id); for (const y of m.stops) go([x, y, z]); } });
     for (const e of ends) { if (F.floor(...e.p) === null) continue; n++; const q = R.at(...e.p); if (q) add('way', `from the street to ${e.w.name}`, q); } }
-  return { found: out, n, shut };
+  return { found: out, n, shut, routes };
 }
 
 type Rec = { b: ReturnType<typeof decodeIndex>['buildings'][number]; u: ReturnType<typeof decodeIndex>['buildings'][number]['units'][number] };
@@ -90,7 +93,7 @@ export const everyRoom = (): Rec[] => decodeIndex(JSON.parse(fs.readFileSync('pu
 export const buildRoom = (e: Rec, quality: 'low' | 'high' = 'low'): BuiltInterior => buildInterior({ unit: e.u, building: e.b, quality, ring: ringOf(e.b as never), street: '', noBake: true } as unknown as Parameters<typeof buildInterior>[0]);
 
 async function main() {
-  const A = process.argv.slice(2), opt = (k: string) => (A.includes(k) ? A[A.indexOf(k) + 1] : undefined), under = +(opt('--under') ?? 0.8), [part, of] = (opt('--part') ?? '0/1').split('/').map(Number), ids = A.filter((a, i) => !a.startsWith('--') && !['--under', '--part'].includes(A[i - 1]));
+  const A = process.argv.slice(2), opt = (k: string) => (A.includes(k) ? A[A.indexOf(k) + 1] : undefined), under = +(opt('--under') ?? NARROW), [part, of] = (opt('--part') ?? '0/1').split('/').map(Number), ids = A.filter((a, i) => !a.startsWith('--') && !['--under', '--part'].includes(A[i - 1]));
   let L = everyRoom(); if (ids.length) L = L.filter((e) => ids.includes(e.u.id)); else if (!A.includes('--city')) L = L.filter((e) => e.u.kind === 'hero'); L = L.filter((_, i) => i % of === part);
   let n = 0, bad = 0; const by = new Map<string, number>(); for (const e of L) { let r; try { r = pinches(e.u.id, e.u.kind, buildRoom(e), under); } catch (x) { console.log(`${e.u.id}: ${(x as Error).message}`); continue; } n += r.n; bad += r.found.length;
     for (const f of r.found) { const k = `${f.kind} ${f.what} ${f.name.replace(/\d+/g, '#')}`; by.set(k, (by.get(k) ?? 0) + 1); let no = ''; if (A.includes('--walk')) { const { walk } = await import('../gameplay/walkRoom'); const a = await walk(f.unit, f.path), b = await walk(f.unit, [...f.path].reverse()); no = a || b ? `   HE STOPS ${(a ?? b)!.split('\n')[0]}` : '   he gets through'; } console.log(`${f.width.toFixed(2)} m  ${f.unit} (${f.kind}) ${f.what} ${f.name}, ${f.cell} at ${f.at.join(',')}${no}${A.includes('--why') ? `\n        ${f.by}` : ''}`); }
