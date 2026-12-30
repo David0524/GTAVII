@@ -489,8 +489,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const beacon: N = ctx.tower ? mix(float(1), ctx.tower, rng(8000)) : float(1);
     // 9000: a script that writes itself, stroke after stroke, stands a while and goes dark, its last word (9200) a moment after the rest (uv.x: where in the eight seconds a point lights up); 9500: burns without moving. Both
     // burn by day too, as dated pictures of 1974 show (timessq/signs.ts)
-    const wt: N = fract(T.time.div(8)).mul(1.5), writes: N = mix(float(1), step(uv().x.mul(0.8).add(0.03), wt).mul(step(wt, mix(float(1.22), float(1.44), step(9200, hi)))).mul(0.96).add(0.04), step(9000, hi).mul(step(hi, 9400))), byDay: N = step(9000, hi).mul(0.62);
-    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), max(ctx.lightsOn, byDay))).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(writes).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    const wt: N = fract(T.time.div(8)).mul(1.5), writes: N = mix(float(1), step(uv().x.mul(0.8).add(0.03), wt).mul(step(wt, mix(float(1.22), float(1.44), step(9200, hi)))).mul(0.96).add(0.04), step(9000, hi).mul(step(hi, 9400))), byDay: N = step(9000, hi).mul(step(hi, 9650)).mul(0.62);
+    // 9700: paint on a board under lamps (or lit from behind). By day it is dull paint in its own color; after dusk uv.x is how much of the lamps' light it gives back
+    const board: N = step(9650, hi); g.colorNode = mix(g.colorNode as N, vc.mul(0.8), board); g.roughnessNode = mix(g.roughnessNode as N, float(0.8), board); const back: N = mix(float(1), uv().x.max(0).mul(ctx.lightsOn), board);
+    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), max(ctx.lightsOn, byDay))).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(writes).mul(back).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {

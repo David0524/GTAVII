@@ -70,7 +70,7 @@ export function wash(k: Kit, gaps: P2[], from: number, to: number, d: number, po
 
 export interface Marquee {
   s0: number; s1: number; /** how far it reaches over the sidewalk */ out: number; /** width of its front edge: as wide as the marquee makes a box, narrower a wedge */ nose: number;
-  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[]; /** strength of the underside in the light bake: 1.5 a busy house, 0.5 a tired one */ bright?: number; /** from the wall to the curb */ curb?: number; /** on Low: the end (0 or 2) that looks away from where anyone walks keeps a blank board */ blind?: 0 | 2;
+  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[]; /** strength of the underside in the light bake: 1.5 a busy house, 0.5 a tired one */ bright?: number; /** from the wall to the curb */ curb?: number; /** on Low: the end (0 or 2) that looks away from where anyone walks keeps a blank board */ blind?: 0 | 2; /** how much brighter than 1 the metal between the bulbs shines */ under?: number; /** the same for the glass of the letter boards */ face?: number;
 }
 /** the marquee; returns its underside for baked lighting */
 export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
@@ -80,9 +80,9 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   { const p = plans?.find((q) => !q.marquee); if (p) { p.name = M.name; p.marquee = { a: flat(k, M.s0, 0), b: flat(k, M.s1, 0), out: M.out }; } } // (a front draws its entrances first, then its marquees, in the same order)
   // underside: a pressed-metal ceiling full of bulbs, the metal round them lit by them
   const at = (q: number, e: number): P2 => { const l = [plan[0][0] + (plan[1][0] - plan[0][0]) * e, M.out * e], r = [plan[3][0] + (plan[2][0] - plan[3][0]) * e, M.out * e]; return [l[0] + (r[0] - l[0]) * q, l[1]]; };
-  paint([0.34, 0.25, 0.135], 1); k.poly('globe', [...plan].reverse().map(([s, d]) => [s, y0 + 0.05, d] as V3), [0, -1, 0]);
+  { const u = M.under ?? 1; paint([0.34 * u, 0.25 * u, 0.135 * u], 1); } k.poly('globe', [...plan].reverse().map(([s, d]) => [s, y0 + 0.05, d] as V3), [0, -1, 0]);
   if (lod < 2) { const st = lod ? 0.62 : 0.46, rows = Math.max(2, Math.round((M.out - 0.3) / st)); for (let j = 0; j < rows; j++) { const e = (j + 0.5) / rows, a = at(0, e)[0], b = at(1, e)[0], n = Math.max(1, Math.round((b - a) / st));
-    for (let i = 0; i < n; i++) { const s = a + ((i + 0.5) * (b - a)) / n, d = M.out * e, r = 0.05; paint(rnd() < 0.09 ? DEAD : BULB, 1); k.poly('globe', hex(s, d, r).map(([u, v]) => [u, y0 + 0.02, v] as V3), [0, -1, 0]); } } }
+    for (let i = 0; i < n; i++) { const s = a + ((i + 0.5) * (b - a)) / n, d = M.out * e, r = 0.05; paint(rnd() < 0.09 ? DEAD : BULB, M.under ? 1.5 : 1); k.poly('globe', hex(s, d, r).map(([u, v]) => [u, y0 + 0.02, v] as V3), [0, -1, 0]); } } }
   // the roof of the box, tarred and dirty
   paint(null, 0.55); k.poly('roof', [...plan].map(([s, d]) => [s, y1, d] as V3), [0, 1, 0]);
   const sides = plan.slice(0, -1).map((p, i) => [p, plan[i + 1]] as [P2, P2]);
@@ -93,9 +93,9 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
     // the board: opal glass over tubes that have aged apart
     const text = nose ? (M.front ?? (M.nose > 3 ? M.lines : [])) : M.lines, e0 = 0.16, e1 = len - 0.16;
     if (e1 - e0 < 0.5) return;
-    glow(k, [len / 2, (yb + yt) / 2, 0], [(e1 - e0) / 2, 0, 0], [0, (yt - yb) / 2, 0], [0, 0, 1], OPAL, 1.1);
+    glow(k, [len / 2, (yb + yt) / 2, 0], [(e1 - e0) / 2, 0, 0], [0, (yt - yb) / 2, 0], [0, 0, 1], OPAL, 1.1 * (M.face ?? 1));
     paint(M.trim, 0.9); k.wall('roofkit', 0, e0, yb, yt, 0.012); k.wall('roofkit', e1, len, yb, yt, 0.012);
-    const cells = lod === 2 ? 1 : Math.max(1, Math.round((e1 - e0) / 1.5)); for (let j = 0; j < cells; j++) { const a = e0 + ((e1 - e0) * j) / cells, b = e0 + ((e1 - e0) * (j + 1)) / cells, v = rnd() < 0.08 ? 0.4 : 0.8 + rnd() * 0.2, m = (yb + yt) / 2; void m;
+    const cells = lod === 2 ? 1 : Math.max(1, Math.round((e1 - e0) / 1.5)); for (let j = 0; j < cells; j++) { const a = e0 + ((e1 - e0) * j) / cells, b = e0 + ((e1 - e0) * (j + 1)) / cells, v = (rnd() < 0.08 ? 0.4 : 0.8 + rnd() * 0.2) * (M.face ?? 1), m = (yb + yt) / 2; void m;
       paint([OPAL[0] * v, OPAL[1] * v, OPAL[2] * v], 1); if (lod === 2) k.wall('globe', a, b, yb, yt, 0); else for (let r = 0; r < 3; r++) { // three tubes behind the glass, one above the other: soft bands, darker between and in the corners, one length in fourteen dead
         const hr = (yt - yb) / 3, p = yb + r * hr, on = rnd() < 0.07 ? 0.42 : 1, e = (q: number) => (q < e0 + 0.02 || q > e1 - 0.02 ? 0.74 : 1), lo = (r ? 0.7 : 0.56) * on, hi = (r < 2 ? 0.7 : 0.56) * on; k.wall('globe', a, b, p, p + hr / 2, 0, [lo * e(a), lo * e(b), on * e(b), on * e(a)]); k.wall('globe', a, b, p + hr / 2, p + hr, 0, [on * e(a), on * e(b), hi * e(b), hi * e(a)]); } }
     if (lod === 2) { if (M.blind !== i) text.forEach((l, j) => { const row = M.board / text.length, h = row * 0.68, y = yt - (j + 1) * row + row * 0.16; paint(j === 1 ? RED_LETTER : INK, 1); say(k, 'roofkit', l, len / 2, y, 0.01, h, h * 0.24, Math.min(1, (e1 - e0 - 0.2) / strokeWidth(l, h))); }); return; } // (Low has no nearer step than this one: plain letters, not bars)
