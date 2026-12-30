@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m01_walk_desk",
+  "context": "M1 o2, W 25th St. What Mayhew got for talking.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carl_mayhew",
+      "emotion": "wry",
+      "text": "Know what I got for keeping mine? A desk by the toilet."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.carl_mayhew",
+      "emotion": "low",
+      "text": "I walk in, the room goes quiet. Like church. Only nobody's praying for me."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.teddy_arce",
+      "emotion": "even",
+      "text": "You got a pension, Carl."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.carl_mayhew",
+      "emotion": "tired",
+      "text": "Two more years. I count 'em like a guy upstate."
+    }
+  ]
+}

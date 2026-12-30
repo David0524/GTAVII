@@ -286,6 +286,27 @@ S("dlg.m09_concourse", "M9 o10. Penn Station concourse, under the Garden. Firewo
   {"id": "l_end2", "speaker": T, "emotion": "warm", "text": "Teddy. Happy Fourth, Delphine."})
 
 # ---------------- COMBAT REWORK additions (26 Nov 2026)
+# The walk up Broadway, 30 Dec 2026 (playtest: a minute and a half without a word). Four short pieces between the older walk_a, _b and _c, one per block.
+S("dlg.m01_walk_start", "M1 o2, as the walk begins at the prow. The badge.",
+  (MAY, "warm", "Your first week on this corner, that badge was so clean I could see me in it."),
+  (T, "dry", "My mother shined it. Sundays. With toothpaste."),
+  (MAY, "careful", "She still got it?"),
+  (T, "flat", "They kept the badge, Carl. She kept the shirt."))
+S("dlg.m01_walk_desk", "M1 o2, W 25th St. What Mayhew got for talking.",
+  (MAY, "wry", "Know what I got for keeping mine? A desk by the toilet."),
+  (MAY, "low", "I walk in, the room goes quiet. Like church. Only nobody's praying for me."),
+  (T, "even", "You got a pension, Carl."),
+  (MAY, "tired", "Two more years. I count 'em like a guy upstate."))
+S("dlg.m01_walk_songs", "M1 o2, W 26th St. The block ahead where the songs were written once.",
+  (MAY, "sentimental", "Up at Twenty-Eighth they used to write songs. A piano in every window."),
+  (T, "dry", "Now it's wigs."),
+  (MAY, "wry", "Nobody ever hummed a wig, kid."))
+S("dlg.m01_walk_asked", "M1 o2, W 29th St. Somebody has asked about Teddy.",
+  (MAY, "casual", "Fella asked me about you last week. Nice manners. Clean desk."),
+  (T, "wary", "Asked what?"),
+  (MAY, "casual", "If you can still keep your mouth shut. I said it's your one talent."),
+  (T, "flat", "What fella, Carl?"),
+  (MAY, "evasive", "The kind that doesn't walk. That's why he's got me. Two more blocks."))
 S("dlg.m01_stray", "M1 o2. The player has left the walk. One line at a time, each a while after the one before; with the last he goes on alone.",
   {"id": "l1", "speaker": "char.carl_mayhew", "emotion": "dry", "text": "Take your time. It's only my evening."},
   {"id": "l2", "speaker": "char.carl_mayhew", "emotion": "gruff", "text": "Broadway's this way, kid. It hasn't moved."},
@@ -298,7 +319,13 @@ S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b).
   {"id": "l2s", "speaker": T, "emotion": "inner", "text": "No call box, no description, no report. For the record, there is no record.", "if": "flag.m01_witness_stopped"},
   {"id": "l3", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central.", "if": "!flag.m01_witness_stopped"},
   {"id": "l3s", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. I put him on the crosstown bus. Minus the gun.", "if": "flag.m01_witness_stopped"},
-  {"id": "l4", "speaker": ODE, "emotion": "dry", "text": "And you'll sleep it off behind the glass. Master keys. Manny has days, and no memory."})
+  {"id": "l4", "speaker": ODE, "emotion": "dry", "text": "And you'll sleep it off behind the glass. Master keys. Manny has days, and no memory."},
+  # the night off (30 Dec): the hours till Mission 2 are a gift, and three people's worth of places to spend them
+  {"id": "l5", "speaker": ODE, "emotion": "firm", "text": "Starting tomorrow. Tonight Mr. Lefkowitz and I mind the desk. We're awake now."},
+  {"id": "l6", "speaker": ODE, "emotion": "warm", "text": "Your mother rang at nine. There's rice on her stove, any hour. She didn't say please."},
+  {"id": "l7", "speaker": "npc.sro_resident", "emotion": "eager", "text": "Or Takis, Ninth and Twenty-Third. Some fella squeezes him nights. Help him, you eat."},
+  {"id": "l8", "speaker": ODE, "emotion": "firm", "text": "Or your own bed, nine floors up. Be at this desk by nine tomorrow night. Go."},
+  {"id": "l9", "speaker": T, "emotion": "inner", "text": "Twenty hours with nobody's name on them. I forgot they made those."})
 S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 'movers' have been thrown down the stairs.",
   (HOL, "cheerful", "Shipmate! Two of 'em! Like the old days in Marseille!"),
   (T, "breathless", "They said they were moving your furniture, Mr. Hollis."),

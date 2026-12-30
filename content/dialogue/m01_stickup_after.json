@@ -49,6 +49,36 @@
       "speaker": "char.odessa_pruitt",
       "emotion": "dry",
       "text": "And you'll sleep it off behind the glass. Master keys. Manny has days, and no memory."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "firm",
+      "text": "Starting tomorrow. Tonight Mr. Lefkowitz and I mind the desk. We're awake now."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "warm",
+      "text": "Your mother rang at nine. There's rice on her stove, any hour. She didn't say please."
+    },
+    {
+      "id": "l7",
+      "speaker": "npc.sro_resident",
+      "emotion": "eager",
+      "text": "Or Takis, Ninth and Twenty-Third. Some fella squeezes him nights. Help him, you eat."
+    },
+    {
+      "id": "l8",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "firm",
+      "text": "Or your own bed, nine floors up. Be at this desk by nine tomorrow night. Go."
+    },
+    {
+      "id": "l9",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Twenty hours with nobody's name on them. I forgot they made those."
     }
   ]
 }

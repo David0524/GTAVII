@@ -1,0 +1,315 @@
+{
+ "_note": "Built by narrative/tools/old_names.py",
+ "names": [
+  {
+   "was": "Chess",
+   "now": "Queen Takes Pawn",
+   "whole": true
+  },
+  {
+   "was": "Boone",
+   "now": "Tuckett",
+   "whole": true
+  },
+  {
+   "was": "Botánica San Lázaro",
+   "now": "Botánica Siete Velas",
+   "whole": false
+  },
+  {
+   "was": "Ninth Avenue Wines & Liquors",
+   "now": "Bent Cork Wines & Liquors",
+   "whole": false
+  },
+  {
+   "was": "The Orbit Lounge",
+   "now": "The Re-Entry Lounge",
+   "whole": false
+  },
+  {
+   "was": "Corn Crunchies",
+   "now": "Corn Rubble",
+   "whole": false
+  },
+  {
+   "was": "Dominick's Red Hots",
+   "now": "Little Brother Red Hots",
+   "whole": false
+  },
+  {
+   "was": "Lockjaw",
+   "now": "Jaw Duty",
+   "whole": true
+  },
+  {
+   "was": "Radiolux",
+   "now": "Buzzwell",
+   "whole": false
+  },
+  {
+   "was": "Smirkers",
+   "now": "Snorters",
+   "whole": true
+  },
+  {
+   "was": "Sunrise Coffee & Roll",
+   "now": "Sunrise, Regardless",
+   "whole": false
+  },
+  {
+   "was": "The Manhattan Tomes",
+   "now": "The Gotham Tomes",
+   "whole": false
+  },
+  {
+   "was": "Two Wheels",
+   "now": "Kickstand Weekly",
+   "whole": true
+  },
+  {
+   "was": "Hobart's Museum",
+   "now": "Humdinger's Museum",
+   "whole": false
+  },
+  {
+   "was": "Slice of Naples",
+   "now": "Mount Mozzarella",
+   "whole": false
+  },
+  {
+   "was": "Teletrack",
+   "now": "Telehoof",
+   "whole": false
+  },
+  {
+   "was": "SUNDAY PANTS",
+   "now": "CHURCH PANTS",
+   "whole": true
+  },
+  {
+   "was": "Bellwether",
+   "now": "China Swan",
+   "whole": true
+  },
+  {
+   "was": "Marigold",
+   "now": "Brass Tulip",
+   "whole": true
+  },
+  {
+   "was": "Nosebleed Tickets",
+   "now": "Row ZZ Tickets",
+   "whole": false
+  },
+  {
+   "was": "Small Change",
+   "now": "Nickels & Sense",
+   "whole": true
+  },
+  {
+   "was": "Spin Cycle Records",
+   "now": "Skip & Repeat",
+   "whole": false
+  },
+  {
+   "was": "The B Side",
+   "now": "Flip It Over",
+   "whole": true
+  },
+  {
+   "was": "Two Left Feet Ballroom",
+   "now": "Step On Mine Ballroom",
+   "whole": false
+  },
+  {
+   "was": "Well Heeled",
+   "now": "Laced & Lost",
+   "whole": true
+  },
+  {
+   "was": "FOUR WINDS COFFEE & TEA",
+   "now": "DOWNWIND COFFEE & TEA",
+   "whole": false
+  },
+  {
+   "was": "HOOK & CLEAVER",
+   "now": "THUMB & CLEAVER",
+   "whole": false
+  },
+  {
+   "was": "JUST FRUIT",
+   "now": "BRUISED BUT SWEET",
+   "whole": true
+  },
+  {
+   "was": "OUT OF FOCUS CAMERA",
+   "now": "BLURRED VISION CAMERA",
+   "whole": false
+  },
+  {
+   "was": "SECOND HELPING THRIFT",
+   "now": "THIRD OWNER THRIFT",
+   "whole": false
+  },
+  {
+   "was": "TOMATO BROTHERS",
+   "now": "THREE SALVATORES",
+   "whole": false
+  },
+  {
+   "was": "The Toll Collector",
+   "now": "Exact Change Only",
+   "whole": false
+  },
+  {
+   "was": "EXTRA BUTTER",
+   "now": "BUTTER FIRST",
+   "whole": true
+  },
+  {
+   "was": "WET PAINT",
+   "now": "STILL TACKY",
+   "whole": true
+  },
+  {
+   "was": "JUST ONE MORE ROW",
+   "now": "MOSTLY KNOTS",
+   "whole": true
+  },
+  {
+   "was": "Candlewick Lane Press",
+   "now": "Snuffer Lane Press",
+   "whole": false
+  },
+  {
+   "was": "Chromogloss Company",
+   "now": "Sheenochrome Company",
+   "whole": false
+  },
+  {
+   "was": "Porch Swing Restaurant",
+   "now": "Squeaky Porch Restaurant",
+   "whole": false
+  },
+  {
+   "was": "West Side Ballrooms",
+   "now": "Stag Line Ballrooms",
+   "whole": false
+  },
+  {
+   "was": "Garden Gate",
+   "now": "Mostly Weeds",
+   "whole": true
+  },
+  {
+   "was": "Elsewhere Travel",
+   "now": "Not Here Travel",
+   "whole": true
+  },
+  {
+   "was": "Silver Lining Co.",
+   "now": "Nobody Sees It Co.",
+   "whole": false
+  },
+  {
+   "was": "The Long Pour",
+   "now": "The Heavy Hand",
+   "whole": true
+  },
+  {
+   "was": "The Refill",
+   "now": "Cup & Complaint",
+   "whole": true
+  },
+  {
+   "was": "Tick & Talk Watches",
+   "now": "Slow by Five Watches",
+   "whole": false
+  },
+  {
+   "was": "Ballpark",
+   "now": "Ballpark Figure",
+   "whole": true
+  },
+  {
+   "was": "Fire & Rescue",
+   "now": "Bells & Ladders",
+   "whole": true
+  },
+  {
+   "was": "Gotham Nights",
+   "now": "Second Show",
+   "whole": false
+  },
+  {
+   "was": "Jazz Notes",
+   "now": "Fourth Set",
+   "whole": true
+  },
+  {
+   "was": "Snapshot",
+   "now": "Say Cheddar",
+   "whole": true
+  },
+  {
+   "was": "Stargazer",
+   "now": "Saturn Did It",
+   "whole": true
+  },
+  {
+   "was": "Stitch",
+   "now": "Thimble Monthly",
+   "whole": true
+  },
+  {
+   "was": "Whirligig Mfg. Co.",
+   "now": "Wobbledy Mfg. Co.",
+   "whole": false
+  },
+  {
+   "was": "ELBOW ROOM LUNCH",
+   "now": "ELBOWS IN LUNCH",
+   "whole": false
+  },
+  {
+   "was": "Bent Nail Hardware",
+   "now": "Third Thumb Hardware",
+   "whole": false
+  },
+  {
+   "was": "Plain Goods",
+   "now": "Dull & Durable",
+   "whole": true
+  },
+  {
+   "was": "Terminal Barbers",
+   "now": "Trim Before Train",
+   "whole": false
+  },
+  {
+   "was": "The Standing Room",
+   "now": "Eat Upright",
+   "whole": true
+  },
+  {
+   "was": "Who's Next Barbers",
+   "now": "Mind the Ears Barbers",
+   "whole": false
+  },
+  {
+   "was": "HOTEL TUCKAWAY",
+   "now": "HOTEL TIPTOE",
+   "whole": false
+  },
+  {
+   "was": "THE FLAT PATTY",
+   "now": "SQUASHED & SERVED",
+   "whole": false
+  },
+  {
+   "was": "THE SPARE BUTTON",
+   "now": "POPPED OFF BUTTONS",
+   "whole": true
+  }
+ ]
+}
