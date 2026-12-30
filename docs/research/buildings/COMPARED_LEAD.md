@@ -1,0 +1,43 @@
+# The game beside the evidence: lead corner, W 23rd, Broadway, Herald Square
+
+Rendered December 30, 2026 at 13:00, clear sky, with `tools/research/game_view.ts` and `views_lead.json`, `views_ways.json`. J = joined copy f8328bb0c, F = exteriors-fifth-74 ea20ba662,
+H = exteriors-herald-74 9d5b4eea4, T = exteriors-tenderloin-74 557e8abb8. Pictures and photographs stay on the machine of the research chat, they are not in the repository.
+Shop names in the game are inventions and were not judged.
+
+## Must change, most visible first
+
+| House | Game | Seen in | What is wrong | Evidence |
+|---|---|---|---|---|
+| **178-180 Fifth** | 3554 | J | plain red brick, four windows on five floors. Was a dark brownstone double house of four storeys and an attic frieze: two tall projecting metal bay windows on floor 2, hooded windows above, toothed cornice, a triangular pediment over the southern half | 824, B |
+| **182 Fifth** | 3367 | J | square windows between iron posts. Was four ARCHED openings a floor between slim columns on three floors, a curved pediment over the cornice, black fire escape over the northern bays; lighter than now | 824, B |
+| **174-176 Fifth** | 1395 | J | four single windows a floor with an arched top row. Was three wide bays of three-part windows on five floors, nothing arched, floor 2 tallest, thin cornice, flat pale stone | 824, B |
+| **184 Fifth** | 3665 | J | rough gray stone blocks, windows with heavy posts. Was smooth white terracotta, on each floor ONE band of five sashes between two plain piers, ornament bands between; the lightest of the row | 824, A |
+| **Wilson Building, 1270-1280 Broadway** | 2808 | T, H | cream and smooth. Was sooty gray, striped by ledges, paired windows, tall arches on top, deep cornice | 834, A |
+| **Broadway, west side, W 29th to W 30th** | 367, 365, 366 | T | one invented block for three houses of 3, 9 and 4 storeys | 831, C |
+| **18 W 23rd** | 3587 | J | 5 m too low by an error of ours, wrong front (white stucco, tile hoods, peaked parapet) | 824, B |
+| **49-51 W 23rd** | 1408 | J | tan with three equal bays. Was a DARK brick shaft: a middle band of five sashes with one single window at each side; light base and light arched top | 825, B |
+| **43-47 W 23rd** | 3675 | J | two bays. Was three, the round arches in a row over all three; two-storey base with piers | 825, B |
+| Greeley Square, south end | 3821, 3875 | H | brick blocks; was a dark newsstand and an open subway stair | 834, C |
+| 39-41 W 23rd | - | J | a shop (LIQUORS) as wide as a house stands on the parking lot; there was only a small light booth at the left | 825, A |
+| 32-46 W 23rd | 2395 | J | arcade on the wrong floor: floor 2 had the arches, 3 square heads, 4 flat arches, 5 pairs of small arches; seven-storey middle pavilion missing | 824, report |
+| 28-30 W 23rd | 1462 | J | two giant fluted columns over a two-storey shop base are missing | 824, report |
+| 27-33 W 23rd | 3782 | J | top two floors exchanged: floor 5 had flat arches, floor 6 three small windows a bay | 825, report |
+| 25 W 23rd | 3272 | J | two equal bays. Narrow left bay with one round-headed window, wide right bay with a pair | 825, B |
+| 23 W 23rd | 3715 | J | floor 2: a gently bowed row of four windows over the whole width; the game has a blank panel there | 825, B |
+| 53-57 W 23rd | 2951 | J | base: three openings, each three storeys high with rounded corners, are missing | 825, report |
+| 69 W 23rd | 3330 | J | white brick parapet missing | 825, B |
+| 1145, 1147 Broadway | 2049, 3601 | J | read as blue-violet; were a flat dark gray with hardly any violet. The two houses should differ a little (No. 1145 has hoods and the bigger cornice) | 828, B |
+| 1151 Broadway | 2240 | J | gray-blue brick; was white glazed tile, a wide window band on each floor, stepped parapet | 828, B |
+| 1263 Broadway | 954 | T | two upper floors; were three, a light balustrade on top, sign boards between all floors | 833, C |
+| 1265-1269 Broadway | 1361 | T | too dark and plain; light terracotta with ornament bands, arched heads on top | 833, C |
+| 16, 14, 22 W 23rd; 273 Fifth | 2442, 1197, 3409, 4080 | J, F | window form and paint, see the records | 824, 859 |
+
+## Fits
+
+186 Fifth, 200 Fifth, 20, 24 and 48-54 W 23rd, 61-65 W 23rd (white iron), 1149 and 1153 Broadway, the Grand, 1218 Broadway, 1240-1254 Broadway (tower), Martinique (shape), McAlpin on H, 271 to 281 Fifth on F.
+The parking lot at Broadway and E 23rd is open, with the right bare walls behind it.
+
+## Not decided
+
+- **Soot on red brick.** The photograph dated 1974 shows the brick round the corner nearly black, but black and white film darkens red. No color picture of a red brick corner nearby of 1970 to 1976 was found that may be fetched. 186 Fifth was cleaned and repointed only in 2007. Do not darken a whole wall because of this.
+- 1200 to 1216 Broadway: hidden by a truck. 1140 to 1160 Broadway, east side: pictures still to come.
