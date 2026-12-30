@@ -2,11 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { lowCut, readsYoung, adultSeed, grayFromBehind, grownClothes, smoothFace, SHORT, TALL, YOUNG_HEADS } from '../src/characters/body/adult';
+import { lowCut, readsYoung, adultSeed, girlishFromBehind, grayFromBehind, grownClothes, slightUnderHair, smoothFace, SEEN_MIN, SHORT, TALL, YOUNG_HEADS } from '../src/characters/body/adult';
 import { generateAppearance, streetCut } from '../src/characters/body/appearance';
 import { setCardHair, shapeOf } from '../src/characters/build/hair';
 import { personSeed, KIND, ONE } from '../src/characters/persons';
+import { grownSeed, outfitOf } from '../src/characters/crowd/behind';
 import { atDeuce, castRoom, fitsAdultPlace, streetMix, wearOf, type Look } from '../src/characters/crowd/casting';
+import { silhouette } from '../tools/crowd/bake/silhouette';
 import { crowdHeads } from '../tools/characters/cast-heads';
 import { streetShape, LIMITS } from '../tools/characters/adult-shape';
 
@@ -45,6 +47,15 @@ test('nobody short can be taken for a child from behind: the whole pool, every w
   for (let k = 1; k <= 20000; k++) { const s = adultSeed(Math.imul(k, 2246822519) >>> 0), a = generateAppearance(s); assert.ok(a.stature >= SHORT, `${s}: ${a.stature}`); }
   for (let k = 1; k <= 1500; k++) { const { s } = streetShape(adultSeed(Math.imul(k, 3266489917) >>> 0)); assert.ok(s.heads >= 6.88, `${k}: ${s.heads}`); }
   for (const kind of Object.keys(KIND)) for (let k = 1; k < 200; k++) assert.ok(generateAppearance(personSeed(kind, k * 104729)).stature >= (KIND[kind].tall ? TALL : SHORT), kind);
+});
+test('with the hair counted as head: nobody slight and without gray hair stands under 5.9 heads tall', async () => {
+  for (const p of pool as unknown as { i: number; seed: number; verts: number; headId: string | null }[]) { const a = generateAppearance(p.seed), q = await silhouette(p); assert.ok(q.seen >= SEEN_MIN || !slightUnderHair(a), `${p.i}: ${q.seen.toFixed(2)} with ${a.hair.style}, ${a.stature.toFixed(2)} m`); }
+});
+test('no short dress without a bag on a small woman without gray hair, and nobody seems barefoot: the pool, and every archetype made up', async () => {
+  const { apart, linOf } = await import('../src/characters/wardrobe/dye'), bare = (s: number, o: ReturnType<typeof outfitOf>) => o.bottom.kind === 'skirt' && apart(linOf(o.shoes.color), linOf(generateAppearance(s).skin.tone)) < 16;
+  for (const p of pool as unknown as { i: number; seed: number; archetype: string }[]) { const o = outfitOf(p.seed, p.archetype); assert.ok(!girlishFromBehind(generateAppearance(p.seed), o), `${p.i}`); assert.ok(!bare(p.seed, o), `${p.i} seems barefoot`); }
+  const kinds = fs.readdirSync('content/npc_archetypes').filter((f) => f.endsWith('.json')).map((f) => `npc.${f.slice(0, -5)}`); let feet = 0, n = 0;
+  for (const a of [...kinds, 'npc.occupant.public_bar', 'npc.occupant.customer_counter', undefined]) for (let k = 1; k <= 60; k++) { const s = grownSeed(Math.imul(k, 2246822519) >>> 0, a), o = outfitOf(s, a); if (!ONE[(a ?? '').slice(4)]) { n++; assert.ok(!girlishFromBehind(generateAppearance(s), o), `${a} ${s}`); if (bare(s, o)) feet++; } } assert.ok(feet < 0.003 * n, `${feet} of ${n} seem barefoot`);
 });
 test('at an adult place nobody under 1.68 m and nobody with a smooth face', () => {
   for (const how of ['scan', 'own'] as const) for (let k = 1; k <= 1500; k++) { const a = generateAppearance(adultSeed(Math.imul(k, 2246822519) >>> 0, how)); assert.ok(a.stature >= TALL, `${a.seed}`); if (how === 'own') assert.ok(!smoothFace({ sex: a.sex, age: a.age, headId: null }), `${a.seed}`); }

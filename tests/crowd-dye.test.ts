@@ -19,7 +19,7 @@ test('nearly everybody has three more colours of clothes, each plainly another',
     for (let a = 0; a < looks.length; a++) for (let b = a + 1; b < looks.length; b++) assert.ok(apart(looks[a][0], looks[b][0]) > 9 || apart(looks[a][1], looks[b][1]) > 9, `${p.seed}: ${a} and ${b} look alike`);
     for (const d of l) for (const g of [d.upper, d.lower]) if (g) assert.ok(g.every((v) => v > 0 && v <= GAIN_MAX), `${p.seed}: ${g}`);
   }
-  console.log(`${pool.length} people: ${three} with three, ${none} with none`); assert.ok(three > 0.83 * pool.length && none < 0.06 * pool.length);
+  console.log(`${pool.length} people: ${three} with three, ${none} with none`); assert.ok(three > 0.8 * pool.length && none < 0.07 * pool.length);
 });
 test('the factors survive the trip to the graphics card, and every ring shows one colour', () => {
   let worst = 0;

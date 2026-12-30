@@ -28,11 +28,11 @@ const Q = new URLSearchParams(location.search);
 const hemi = new THREE.HemisphereLight(0xffffff, Q.has('softbake') ? 0x9a9a9a : 0xffffff, Math.PI); scene.add(hemi);
 export const DIRS: [string, number][] = [['front', 0], ['right', Math.PI / 2], ['back', Math.PI], ['left', -Math.PI / 2]];
 
-async function build(seed: number, archetype: string, paint?: [string, string]) {
+async function build(seed: number, archetype: string, paint?: [string, string], /** this scanned head (null: our own face); left out: the one that fits best */ headId?: string | null) {
   const app = generateAppearance(seed), o = generateOutfit(seed ^ 0x5bd1e995, { sex: app.sex, age: app.age, archetype });
   // (a common head is only offered once the cut that goes on it is here)
   if (!SHELL_STYLES.has(app.hair.style) && cutFor('', app)) for (let k = 0; k < 300 && !factory.heads?.cutReady?.(app); k++) await new Promise((r) => setTimeout(r, 50));
-  const id = factory.heads?.pick(app, new Set(YOUNG_HEADS)) ?? null, head = id ? await factory.heads.load(id) : null;
+  const id = headId !== undefined ? headId : factory.heads?.pick(app, new Set(YOUNG_HEADS)) ?? null, head = id ? await factory.heads.load(id) : null;
   const hid = !head && NPC_MH_HAIR ? mhHairFor(app.hair.style, app.sex < 0.5, !!o.glasses) : null; if (hid) await loadMhHair(hid);
   const g = new THREE.Group(); scene.add(g);
   // the garment the near ring puts on this person (buildWorker.ts), at full detail: without it the bake wore our generated pieces, another cut
@@ -195,8 +195,8 @@ async function lum(hp: THREE.Vector3, H: number) {
   return out;
 }
 
-(window as any).bake = async (seed: number, archetype: string, preview: number[]) => {
-  const { ch, g, app, o, headId } = await build(seed, archetype), H = app.stature, hp = ch.jointWorld('Head') as THREE.Vector3;
+(window as any).bake = async (seed: number, archetype: string, preview: number[], keep?: string | null) => {
+  const { ch, g, app, o, headId } = await build(seed, archetype, undefined, keep), H = app.stature, hp = ch.jointWorld('Head') as THREE.Vector3;
   ch.object.updateMatrixWorld(true);
   const body = (ch as any).meshes[0] as THREE.Mesh, ranges = ((ch as any).asm.carried ?? []) as { v0: number; v1: number }[], held = { mesh: body, ranges };
   endLegs(ch.object, 0.1);
@@ -246,7 +246,7 @@ async function lum(hp: THREE.Vector3, H: number) {
   const hp = ch.jointWorld('Head') as THREE.Vector3, L = lights(); hemi.visible = false; scene.add(L); renderer.setClearColor(0x8b9096, 1); const c = new OffscreenCanvas(512, 256), x = c.getContext('2d')!; x.fillStyle = '#8b9096'; x.fillRect(0, 0, 512, 256);
   // ?pose=seat_7: doing that, the upper body in view
   const pose = Q.get('pose'); if (pose) { void ch.play(pose, { loop: true, blendIn: 0.01 }); for (let f = 0; f < 40; f++) ch.update(1 / 60, cam); ch.object.updateMatrixWorld(true); }
-  const at = Q.get('at'), mid = pose ? (ch.jointWorld(at ?? 'spine_03') as THREE.Vector3) : hp, half = pose ? (at ? 0.16 : 0.48) : 0.3; // &at=lowerarm_l: that joint, close
+  const at = Q.get('at'), mid = pose ? (ch.jointWorld(at ?? 'spine_03') as THREE.Vector3) : hp, half = pose ? +(Q.get('half') ?? (at ? 0.16 : 0.48)) : 0.3; // &at=lowerarm_l: that joint, close; &half=0.7: this much round it
   for (const [k, yaw] of [0, 0.8].entries()) x.drawImage(await view(yaw, [mid.x, mid.y - (pose ? 0 : 0.02), mid.z], [half, half], [256, 256]), k * 256, 0);
   hemi.visible = true; L.removeFromParent(); g.removeFromParent(); ch.dispose(); return { png: await b64(c), age: app.age, H: app.stature, hair: app.hair.style };
 };

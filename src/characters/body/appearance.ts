@@ -66,8 +66,9 @@ const BROWN_EYES: [string, number][] = [['#3a2414', 5], ['#5a3a1e', 2], ['#20140
 const BACKGROUNDS: Background[] = [
   // European-descended New Yorkers (Irish, Italian, Jewish, Greek, Polish …)
   { w: 50, tone: ['#d6b09a', '#b8896a'], anc: [0.03, 0.02, 0.95], texture: [0, 0.45], hairCols: [['#2a1e16', 3], ['#4a3222', 3], ['#6a4a30', 2], ['#8a6a44', 1], ['#b89060', 0.6], ['#7a3a1e', 0.5], ['#1a1412', 2]], eyes: [['#3a2414', 3], ['#5a6a7a', 2], ['#4a6a4a', 1], ['#6a5a3a', 1]] },
-  // Black New Yorkers (African American, Caribbean)
-  { w: 24, tone: ['#8a5a3c', '#3a2216'], anc: [0.85, 0.02, 0.13], texture: [0.75, 1], hairCols: DARK_HAIR, eyes: BROWN_EYES },
+  // Black New Yorkers (African American, Caribbean). What skin reflects, L* 51 to 30 (face/skinTone.ts: measured arms and the colour chart's patches, as the cast has it). From #8a5a3c down to
+  // #3a2216 (L* 43 to 16) the darkest gave back half the light real skin does and read as black in a room (oversight, 30 Dec)
+  { w: 24, tone: ['#99715a', '#5d4033'], anc: [0.85, 0.02, 0.13], texture: [0.75, 1], hairCols: DARK_HAIR, eyes: BROWN_EYES },
   // Puerto Rican, Dominican and other Latin American New Yorkers (a wide, mixed range)
   { w: 18, tone: ['#c9a07e', '#6a4428'], anc: [0.3, 0.05, 0.65], texture: [0.2, 0.95], hairCols: [['#1a1412', 4], ['#2a1e16', 3], ['#4a3222', 1.5]], eyes: BROWN_EYES },
   // Chinese and other East Asian New Yorkers

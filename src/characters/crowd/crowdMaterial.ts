@@ -76,7 +76,10 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
     const tint = opts.people ? cl.w.mul(255) : null, plain = tint ? (uniformArray(TINTS.map((c) => new THREE.Color(c)), 'color') as any).element(int(tint.add(0.5).max(1)).sub(1)) : null;
     // (a tenth of dead band: the packed alpha is not exactly a half where there is no cloth)
     const side = px.a.sub(0.5).mul(2), much = (q: any) => q.sub(0.1).div(0.8).clamp(0, 1), own = dye ? px.rgb.mul(mix(vec3(1), dye.upper, much(side))).mul(mix(vec3(1), dye.lower, much(side.negate()))) : px.rgb; m.colorNode = tint ? tint.greaterThan(0.5).select(plain, own) : own; m.opacityNode = mix(float(1), px.a, cut); m.alphaTest = 0.45;
-    m.roughnessNode = mix(float(0.8), float(1), cut); (m as THREE.MeshPhysicalNodeMaterial).specularIntensityNode = mix(float(1), float(0.15), cut); m.metalnessNode = float(0);
+    
+    // the skin of the face (the head's pictures, where they aren't hair) shines as skin does up close: a dark face is read by its highlights
+    const face = opts.people ? cl.z.lessThan(0.1).select(float(1).sub(px.a), float(0)).mul(float(1).sub(cut)) : float(0);
+    const rough: any = mix(mix(float(0.8), float(1), cut), float(0.52), face); m.roughnessNode = tint ? tint.greaterThan(0.5).select(float(0.3), rough) : rough; // (an open umbrella is wet) (m as THREE.MeshPhysicalNodeMaterial).specularIntensityNode = mix(float(1), float(0.15), cut); m.metalnessNode = float(0);
     return m;
   }
   // per-instance colour per garment slot (1 top, 2 bottom, 3 coat): a 1974 palette colour (CROWD_PALETTE, picked by

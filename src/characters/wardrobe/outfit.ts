@@ -3,6 +3,8 @@
  * docs/WARDROBE_1974.md §5 (reference ids there); "P" values there are period knowledge.
  * Everything is generic: no brands, no logos, no real insignia.
  */
+import { hexToLab, labToHex } from '../face/skinTone';
+import { generateAppearance } from '../body/appearance';
 import { Rng } from '../util/rng';
 import { writtenPerson } from '../persons';
 import { outfitFromText } from '../cast';
@@ -182,7 +184,7 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   const male = ctx.sex >= 0.5, age = ctx.age;
   const season = ctx.season ?? 'summer';
   const warm = season === 'summer';
-  const rain = ctx.weather === 'rain';
+  const wet = /rain_pedestrian/.test(ctx.archetype ?? ''), rain = wet || ctx.weather === 'rain'; // (who is only out when it rains has a coat on, whoever asks)
   const grit = ctx.grit ?? rng.range(0, 0.5);
   const arch = (ctx.archetype ?? '').toLowerCase();
   const brief = (ctx.wardrobe ?? '').toLowerCase();
@@ -195,10 +197,10 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   if (ctx.modest && o.top.kind === 'tank') { o.top.kind = 'tee'; o.top.sleeve = 0.32; o.top.collar = 'crew'; }
 
   // weather layers
-  if (!o.outer && (rain || (!warm && rng.chance(0.8)))) {
+  if (wet ? !/trench|raincoat|overcoat/.test(o.outer?.kind ?? '') : !o.outer && (rain || (!warm && rng.chance(0.8)))) {
     o.outer = coatFor(rng, male, age, warm, rain);
   }
-  if (rain && !o.props.includes('umbrella') && rng.chance(0.5)) o.props.push('umbrella');
+  if (rain && !wet && !o.props.includes('umbrella') && rng.chance(0.5)) o.props.push('umbrella');
 
   // narrative archetype palette drives the main colours. Uniform presets (police, sanitation, transit, doorman,
   // construction, vendors) keep theirs: npc.beat_cop's palette [navy, white, black] turned the NYPD trousers white,
@@ -246,6 +248,12 @@ function quiet(rng: Rng, hex: string): string {
     : g < 0.5 * r ? ['burgundy', 'suitBrown', 'navy', 'chocolate'] : light ? ['cream', 'beige', 'khaki', 'offWhite'] : ['brownTan', 'khaki', 'suitBrown', 'beige'];
   return jitter(rng, C(rng.pick(pick)), 0.05);
 }
+/** Navy and denim lean to green, not to red: a chance shift of a few points made the trousers of one man in twelve purple, and in a low sun five of fourteen people on one sidewalk
+ *  (oversight, 30 Dec). A strong blue comes down to a work shirt's */
+export function navyNotPurple(hex: string): string {
+  const [L, a, b] = hexToLab(hex); if (!/^#/.test(hex) || b > -5 || a > -b * 1.4) return hex; // (plum and wine stay what they are)
+  const k = Math.min(1, (L < 30 ? 15 : 20) / Math.hypot(a, b)), A = Math.min(a, -b * 0.12); return a === A && k === 1 ? hex : labToHex(L, A * k, b * k);
+}
 /**
  * Everyday 1974: one loud outfit in ten at most, and then one loud piece with quiet ones; half of the shirts that give up their colour
  * become stripes, checks or plaids on a quiet ground. Shoes go with the clothes: no sneakers or work boots under dress trousers or a jacket,
@@ -264,6 +272,7 @@ function calm(o: Outfit, seed: number, age: number, male: boolean) {
     }
     if (f.pattern !== 'solid' && loudness(f.color2) > LOUD && !kept) f.color2 = quiet(rng, f.color2);
   }
+  for (const f of fs) if (f !== o.top.fabric || male) f.color = navyNotPurple(f.color);
   // a business suit is never denim (the draw gave young men's suits their jeans' cloth)
   if (o.outer && o.outer.kind === 'suitJacket' && o.outer.fabric.pattern === 'denim') { Object.assign(o.outer.fabric, { pattern: 'solid', color: jitter(rng, C(rng.pick(['navy', 'charcoal', 'suitBrown', 'suitGrey', 'olive'] as ClothKey[])), 0.04), rough: 0.8, scale: 0.02 }); o.bottom = { ...o.bottom, kind: 'trousers', fabric: o.outer.fabric, flare: CUT.straight }; }
   const s = o.shoes, denim = o.bottom.kind === 'jeans' || o.bottom.kind === 'shorts', dressy = !denim || !!o.outer && o.outer.kind !== 'windbreaker' && o.outer.kind !== 'workJacket' || !!o.tie;
@@ -277,6 +286,8 @@ function calm(o: Outfit, seed: number, age: number, male: boolean) {
   if (loudness(s.color) > 0.12) s.color = s.kind === 'sneaker' ? rng.pick([CLOTH.navy, LEATHER.white, '#2c2a2a']) : rng.pick([LEATHER.oxblood, LEATHER.brown]);
   // belts: a third of the men's dress trousers and most women's slacks have none (tab or elastic waists)
   if (!o.dress && o.bottom.belt && o.bottom.kind === 'trousers' && rng.chance(male ? 0.33 : 0.5)) o.bottom.belt = null;
+  // shoes the colour of the skin over them look like bare feet from across the street (oversight, 30 Dec): such a pair is black. (The body's seed is this one's: every caller mixes it so)
+  { const t = hexToLab(generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone), q = hexToLab(s.color); if (Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]) < 18) s.color = LEATHER.black; }
 }
 
 function shoesMen(rng: Rng, age: number, formal: boolean): ShoesDesc {

@@ -12,7 +12,7 @@ import { refused, TALL, YOUNG_HAIR } from './body/adult';
 export interface WrittenPerson { seed: number; sex: 0 | 1; /** the ages the text allows */ age: [number, number]; wear?: string }
 const F = 0, M = 1;
 export const ONE: Record<string, WrittenPerson> = {
-  fit_model: { seed: 59941, sex: F, age: [34, 34] }, club_newcomer: { seed: 56254, sex: F, age: [34, 36] },
+  fit_model: { seed: 59941, sex: F, age: [34, 34] }, club_newcomer: { seed: 59134, sex: F, age: [34, 36] },
   fare_runner: { seed: 5038, sex: M, age: [30, 48], wear: 'white short-sleeve shirt, grey trousers, worn oxfords' },
   lisle_driver: { seed: 5072, sex: M, age: [32, 45], wear: 'charcoal suit, white shirt, black tie, black oxfords' },
   kallis_driver: { seed: 5138, sex: M, age: [30, 50], wear: 'black suit, white shirt, no tie, sunglasses, black loafers' },
@@ -36,13 +36,13 @@ export const ONE: Record<string, WrittenPerson> = {
   cab_mechanic: { seed: 6687, sex: M, age: [40, 49], wear: 'navy work shirt, navy trousers, black work boots' },
   cartoonist: { seed: 6750, sex: M, age: [50, 59], wear: 'white shirt with rolled sleeves, brown trousers, brown loafers' },
   chess_hustler: { seed: 7593, sex: M, age: [70, 72], wear: 'brown cardigan, white shirt, grey trousers, cigar, brown oxfords' },
-  chess_shill: { seed: 7665, sex: F, age: [40, 49], wear: 'cream blouse, navy slacks, sunglasses, tan sandals' },
+  chess_shill: { seed: 10107, sex: F, age: [40, 49], wear: 'cream blouse, navy slacks, sunglasses, tan sandals' },
   doorman: { seed: 7780, sex: M, age: [60, 69] },
   fashion_photographer: { seed: 7869, sex: M, age: [50, 59], wear: 'black turtleneck, black trousers, black boots' },
-  importer: { seed: 21003, sex: F, age: [50, 59], wear: 'blue smock, white blouse, black slacks, black loafers' },
+  importer: { seed: 38078, sex: F, age: [50, 59], wear: 'blue smock, white blouse, black slacks, black loafers' },
   laundry_customer: { seed: 8021, sex: M, age: [40, 49], wear: 'blue work shirt, brown trousers, brown work boots' },
   laundry_swapper: { seed: 37594, sex: F, age: [36, 36], wear: 'black turtleneck, navy slacks, red scarf over hair, tan sandals' },
-  librarian: { seed: 8286, sex: F, age: [40, 49], wear: 'grey cardigan, white blouse, brown skirt, glasses, brown loafers' },
+  librarian: { seed: 24150, sex: F, age: [40, 49], wear: 'grey cardigan, white blouse, brown skirt, glasses, brown loafers' },
   milliner: { seed: 8341, sex: F, age: [60, 69], wear: 'navy dress, black oxfords' },
   photo_assistant: { seed: 39426, sex: F, age: [35, 35], wear: 'white t-shirt, denim jeans, sneakers' },
   plumber_visitor: { seed: 8415, sex: M, age: [30, 39], wear: 'grey work shirt, grey trousers, brown work boots' },

@@ -48,7 +48,8 @@ import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
-import { CLOTHS, umbrellaMesh } from './umbrella';
+import { grownSeed } from './behind';
+import { CLOTHS, SHAPES, umbrellaMesh } from './umbrella';
 import { JOINT_INDEX as JI } from '../rig';
 import { BakedPool, CROWD_BAKE, JOBS_MAX, onSkirtBones, type BakedMesh, type PictureLoader } from './bakedPool';
 import { CrowdBatch, peopleTexture, EMPTY_HANDS } from './crowdBatch';
@@ -124,6 +125,8 @@ export function propFor(action: string, carry?: string | null): HandPropKind | n
   return null;
 }
 const HOLD_CROWD: Record<string, string> = { shine_shoes: 'shine', shine_customer: 'shine_customer', monte_shuffle: 'shuffle', deal_cards: 'deal', duck_cart: 'duck', queue: 'queue', watch: 'watch' };
+/** bending in to watch is for something low and close (a card game, a hydrant): one in three does it, the others stand and look. Two at a window bent the same way side by side (look critic, 30 Dec) */
+const watcher = (a: AgentView) => hash2(a.variant, 0x3a7) % 3 === 0;
 export function stateAction(kind: string, a: AgentView): { crowd: string; near: string } | null {
   const s = a.state.toLowerCase(), arch = a.archetype.toLowerCase(), moving = a.speed > 0.15;
   const bump = /^down/.test(s) || /getup|get_up|stumble|angry/.test(s);
@@ -131,6 +134,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
     if (/cower|duck|hide/.test(s)) return { crowd: 'duck', near: 'duck_cart' };
     if (moving && /vendor|cart|push|arriv|clos/.test(s + arch) && /cart|vendor|grocer|news|flower/.test(arch)) return { crowd: 'push', near: 'push_cart' };
     if (!moving && /monte_dealer/.test(arch)) return { crowd: 'deal', near: 'deal_cards' };
+    if (!moving && /^(vendor|serving)$/.test(s) && /cart_vendor|news_vendor|flower|grocer|npc\.vendor/.test(arch)) return { crowd: 'tend', near: 'vendor' };
   }
   // on a chair or a bench: the person's own way of sitting (the near name is completed from the template: does())
   if (a.pose === 'sit' && !bump && /^(bench|idle|act:sitstoop|vendor|serving)$/.test(s)) { const w = tableWay(a); return w ? { crowd: 'sit_high', near: `seat_${w}` } : { crowd: 'sit', near: 'seat' }; }
@@ -148,19 +152,20 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
     const ACT: Record<string, { crowd: string; near: string }> = {
       inspect: { crowd: 'inspect', near: 'inspect' }, argue: { crowd: 'argue', near: 'argue' }, shove: { crowd: 'shove', near: 'shove' },
       stagger: { crowd: 'stumble', near: 'stumble' }, exchangedetails: { crowd: 'details', near: 'exchange_details' },
-      sitstoop: { crowd: 'stoop', near: 'sit_stoop' }, playcards: { crowd: 'cards', near: 'play_cards' }, watch: { crowd: 'watch', near: 'watch' },
+      sitstoop: { crowd: 'stoop', near: 'sit_stoop' }, playcards: { crowd: 'cards', near: 'play_cards' }, watch: watcher(a) ? { crowd: 'watch', near: 'watch' } : { crowd: 'idle', near: '' },
+      sitgrass: { crowd: 'sit_grass', near: 'sit_grass' }, liegrass: { crowd: 'lie_bed', near: 'lie_bed' },
       cooloff: { crowd: 'cooloff', near: 'cooloff' }, slumped: { crowd: 'slumped', near: 'slumped' }, sweep: { crowd: 'sweep', near: 'sweep' },
       pickup: { crowd: 'pick_up', near: 'pick_up' }, smoke: { crowd: 'smoke', near: 'smoke' }, talk: { crowd: 'talk', near: 'talk:neutral' }, // (readPaper: when there is a paper to hold; lean: sim has no distance to the wall)
       // how bystanders take a shot, a gun, a blow, a car, somebody lying there (sim's list of 24 December)
       flinch: { crowd: 'flinch', near: 'flinch' }, hands_up: { crowd: 'hands_up', near: 'hands_up_still' }, cower: { crowd: 'cower', near: 'cower' }, duck: { crowd: 'crouch', near: 'duck' }, hit: { crowd: 'flinch', near: 'hit_head_front' }, hold_face: { crowd: 'hold_face', near: 'hold_face' },
-      back_off: { crowd: 'walk_back', near: 'back_off' }, dive: { crowd: 'dive', near: 'dive' }, stare: { crowd: 'watch', near: 'watch' }, point: { crowd: 'point', near: 'point' }, shout: { crowd: 'argue', near: 'shout_at' }, kneel: { crowd: 'kneel', near: 'kneel_by' }, gawk: { crowd: 'gawk', near: 'gawk' }, tell: { crowd: 'talk', near: 'tell' }, listen: { crowd: 'idle', near: 'listen' },
+      back_off: { crowd: 'walk_back', near: 'back_off' }, dive: { crowd: 'dive', near: 'dive' }, stare: { crowd: 'idle', near: '' }, point: { crowd: 'point', near: 'point' }, shout: { crowd: 'argue', near: 'shout_at' }, kneel: { crowd: 'kneel', near: 'kneel_by' }, gawk: { crowd: 'gawk', near: 'gawk' }, tell: { crowd: 'talk', near: 'tell' }, listen: { crowd: 'idle', near: 'listen' },
     };
     if (ACT[act]) return ACT[act];
   }
   if (s === 'hail' && !moving) return { crowd: 'hail', near: 'hail_cab' };
   if (a.umbrella && a.speed < 2.4) return { crowd: moving ? 'walk_umb' : 'idle_umb', near: 'umbrella' };
   if (s === 'drunk' && moving) return { crowd: 'walk_drunk', near: '' };
-  if (/^watch/.test(s) || /monte/.test(s)) return { crowd: 'watch', near: 'watch' };
+  if (/monte/.test(s) || (/^watch/.test(s) && watcher(a))) return { crowd: 'watch', near: 'watch' };
   if (moving && a.speed < 2.0 && a.carry) {
     if (EAT.test(a.carry)) return { crowd: 'walk_eat', near: 'eat_walk' };
     if (DRINK.test(a.carry)) return { crowd: 'walk_sip', near: 'sip_walk' };
@@ -172,7 +177,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
 /** What someone with a bag in the right hand does: nobody smokes or hails with a briefcase before their face (they stand); under an umbrella, eating
  *  or drinking the bag is put away (`tuck`) */
 const RIGHT_BAG = new Set(['briefcase', 'shoppingBag', 'paperBag', 'umbrella', 'envelope', 'book', 'lunchPail', 'lunchBag', 'rolledPaper', 'parcel', 'coffee', 'jacketOverArm']);
-export const withBag = (crowd: string | undefined, bag: boolean): 'no' | 'tuck' | null => (!bag || !crowd ? null : /^(smoke|hail)$/.test(crowd) ? 'no' : /^(walk_umb|idle_umb|walk_eat|walk_sip|sit|sit_high|stoop)$/.test(crowd) ? 'tuck' : null);
+export const withBag = (crowd: string | undefined, bag: boolean): 'no' | 'tuck' | null => (!bag || !crowd ? null : /^(smoke|hail)$/.test(crowd) ? 'no' : /^(walk_umb|idle_umb|walk_eat|walk_sip|sit|sit_high|stoop|sit_grass|lie_bed)$/.test(crowd) ? 'tuck' : null);
 
 interface Template {
   /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number; /** the baked body holds something */ holds?: boolean; /** in the right hand: a bag */ bag?: boolean; /** its body in the shadow batch, and how much taller or shorter it is */ shadow?: number; shadowScale?: number;
@@ -449,7 +454,7 @@ export class CrowdRenderer {
   /** open umbrellas in the batch, by cloth; where each template's fist is in each frame of its umbrella clips; the atlas's one frame at rest */
   private umbrellas: number[] = []; private grips = new Map<number, { f0: number; xyz: Float32Array }>(); private restFrame = -1;
   private umbrellaAt(id: number, x: number, y: number, z: number) { const s = this.umbrellas; if (s.length) this.batch!.push(s[hash2(id, 0x0b) % s.length], x, y, z, (hash2(id, 7) % 628) / 100, this.restFrame, this.restFrame, 0, 1); }
-  private does(T: Template, a: AgentView) { const r = a.id === this.pusher && a.speed > 0.15 && !/^down|get_?up|stumble/i.test(a.state) ? { crowd: 'push', near: 'push_rack' } : stateAction(T.kind, a); return r && withBag(r.crowd, !!T.bag) === 'no' ? null : r?.near === 'seat' ? { crowd: r.crowd, near: `seat_${T.seat}` } : r?.crowd === 'sit_high' ? { crowd: r.crowd, near: `seat_${+r.near.slice(5) + 2 * leanOf(T.appearance.seed)}` } : r; }
+  private does(T: Template, a: AgentView) { const r = a.id === this.pusher && a.speed > 0.15 && !/^down|get_?up|stumble/i.test(a.state) ? { crowd: 'push', near: 'push_rack' } : stateAction(T.kind, a); return r && (withBag(r.crowd, !!T.bag) === 'no' || (r.crowd === 'sit_grass' && T.outfit.bottom.kind === 'skirt')) ? null : r?.near === 'seat' ? { crowd: r.crowd, near: `seat_${T.seat}` } : r?.crowd === 'sit_high' ? { crowd: r.crowd, near: `seat_${+r.near.slice(5) + 2 * leanOf(T.appearance.seed)}` } : r; }
   private umbrellaOf(a: AgentView, T: Template, f0: number, f1: number, t: number) {
     const g = this.grips.get(T.index); if (!g) return; const at = (f: number, c: number) => g.xyz[(T.frameBase + f - g.f0) * 3 + c], m = (c: number) => at(f0, c) + (at(f1, c) - at(f0, c)) * t, w = a.yaw + this.yawOff, s = Math.sin(w), k = Math.cos(w), x = m(0), z = m(2);
     this.umbrellaAt(a.id, a.x + x * k + z * s, a.y + m(1), a.z + z * k - x * s);
@@ -475,7 +480,7 @@ export class CrowdRenderer {
       for (const st of this.agents.values()) st.want = undefined; // (who stands for whom is decided over the people who are there now)
       this.poolWait = false; // (the templates only need to know who they are)
       await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = roomLitCrowd(crowdMaterial(this.atlas, { baked: pool.texture! }));
-      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = [1, 2, 3, 4].map(umbrellaMesh); this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[c - 1]); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1, false); } this.object.add(this.batch); shadowWarm(this.batch); }
+      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = SHAPES.map(umbrellaMesh); this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[SHAPES.indexOf(c)]); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1, false); } this.object.add(this.batch); shadowWarm(this.batch); }
       // everyone's shadow comes from a few simple bodies on the engine's shadow-only layer: a sixth of the triangles, six draws a pass
       if (this.batch && pool.shadows.length && !FULL_SHADOWS) {
         const people = peopleTexture(this.max), S = pool.shadows, b = (this.shadowBatch = new CrowdBatch(this.max, 3 + S.reduce((t, s) => t + s.body.verts, 0), 3 + S.reduce((t, s) => t + s.body.tris * 3, 0), crowdMaterial(this.atlas, { people, shadow: true }), people));
@@ -569,7 +574,7 @@ export class CrowdRenderer {
   /** the colours a pool person's clothes come in, their own first; only for people baked with the mask of their cloth */
   private dyesFor(i: number): Dye[] {
     let l = this.dyeCache.get(i); if (l) return l; const p = this.personOf(i);
-    l = p?.cloth && !p.job && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed, p.sex < 0.5) : []; this.dyeCache.set(i, l); return l;
+    l = p?.cloth && (!p.job || p.job === 'npc.rain_pedestrian') && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed, p.sex < 0.5) : []; this.dyeCache.set(i, l); return l;
   }
   /** copies of one person near each other wear different colours */
   private loudCache = new Map<number, string[]>();
@@ -618,7 +623,7 @@ export class CrowdRenderer {
     const street = this.registry?.all.filter((d) => !d.scripted && (d.density?.day ?? 0) + (d.density?.night ?? 0) > 0) ?? [];
     if (fam.kind === 'general' && street.length && !fam.archetype) arch = street[i % street.length].id;
     const ctx = (this.registry?.outfitContext(arch) ?? { archetype: arch }) as Record<string, unknown>;
-    return { i, seed: arch && KIND[arch.replace(/^npc\./, '')] ? personSeed(arch, seed) : seed, kind: fam.kind, ctx, police: fam.kind === 'police', actions: this.q.actions, kits: this.kits, arch: arch ?? fam.kind };
+    return { i, seed: grownSeed(seed, arch), kind: fam.kind, ctx, police: fam.kind === 'police', actions: this.q.actions, kits: this.kits, arch: arch ?? fam.kind };
   }
 
   /**
@@ -788,9 +793,8 @@ export class CrowdRenderer {
     let seed = who ? who.seed : personSeed(a.archetype, own), sig = CrowdRenderer.outfitSig(seed, who?.archetype ?? a.archetype);
     if (!who && !fixed) for (let k = 1; k < 6 && sig && taken.has(sig); k++) { seed = hash2(a.variant, 0xc0ffee + k * 7919); sig = CrowdRenderer.outfitSig(seed, a.archetype); }
     // the kinds (muggers, movers...) keep a body each, of the right sex and age: after the re-roll, which could undo it
-    if (!who && !fixed) { const k = personSeed(a.archetype, seed); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
-    // nobody anyone would take for under 25 (body/adult.ts): the next person of the same sex who isn't
-    if (!who && !fixed && !KIND[a.archetype.replace(/^npc\./, '')]) { const k = adultSeed(seed, this.adultPlace(a) ? (this.heads ? 'scan' : 'own') : undefined); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
+    // and nobody anyone would take for under 25, or for a girl from behind (body/adult.ts, behind.ts): the next person of the same sex who isn't
+    if (!who && !fixed) { const k = grownSeed(seed, a.archetype, this.adultPlace(a) ? (this.heads ? 'scan' : 'own') : undefined); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
     if (sig && who && st.dyeK) sig += `|${st.dyeK}`;
     if (!this.cutHere(who, st)) { st.pending = false; st.retryAt = performance.now() + 250; return; }
     st.outfitSig = sig; st.seed = seed; this.stats.nearAsked++;
