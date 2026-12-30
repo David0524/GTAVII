@@ -254,6 +254,15 @@ Guessed: height (16.5 m, building research, within about 1.5 m), shops and signs
 
 Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
+### 375, 377, 379 Fifth Avenue (block 865, lots 2 to 4; game houses 1556, 1925, 662)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| 1980s color tax photographs, Municipal Archives, https://80snyc.bdon.org/photos/1/00865/0002.jpg to 0004.jpg | 1980s | study only | 379: cream, two wide bays, pale panels, a steel gable over the shop (1980s only, left out). 377: cream, narrow-wide-narrow, many-paned windows, small pediment, two knobs. 375: dark metal bay between pale piers, row of small windows, dark cornice |
+| Building research, block 865 | 2026 | our own | 18, 23.4 and 23.7 m; floors |
+
+**Confidence C.** **Assumed:** shops, trades, floor heights (scaled), backs. 349 Fifth (block 863, lot 81) is gray light stone, no longer dark brick (same archive, 00863/0081.jpg).
+
 ### 384 Fifth Avenue (block 837, lot 45; game house 1441)
 
 | Source | Date | License | What it shows |

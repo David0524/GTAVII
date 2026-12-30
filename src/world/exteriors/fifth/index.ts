@@ -17,6 +17,7 @@ import { FIFTH314 } from './fifth314';
 import { FIFTH445 } from './fifth445';
 import { GORHAM } from './gorham';
 import { MARBLE } from './marble';
+import { FIFTH375 } from './fifth375';
 import { FIFTH384 } from './fifth384';
 import { FIFTH385 } from './fifth385';
 import { FIFTH392 } from './fifth392';
@@ -38,14 +39,14 @@ export const LISLE_DOOR = false;
 export const MAP_953 = false;
 export const CORNER_37: number | null = MAP_953 ? 940064 : null;
 const NEW = new Set([900031, 2834, 900109, 900110, 900111]), LATER = [...FIFTH314, ...FIFTH262, ...FIFTH444].filter((s) => MAP_952 || !NEW.has(s.gameId)), S38 = MAP_952 ? { ...STORE38, gameId: 940001 } : STORE38;
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, fifth277: FIFTH277, fifth290: FIFTH290, wilbraham: WILBRAHAM, store38: S38, fifth445: FIFTH445, gorham: GORHAM, marble: MARBLE, ...(LISLE_DOOR ? { fifth385: FIFTH385 } : {}), ...(CORNER_37 ? { fifth406: fifth406(CORNER_37) } : {}), fifth384: FIFTH384, fifth392: FIFTH392, fifth292: FIFTH292, ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, s])), ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
-export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth277: ['fifth277'], fifth290: ['fifth290'], wilbraham: ['wilbraham'], store38: ['store38'], fifth445: ['fifth445'], gorham: ['gorham'], marble: ['marble'], ...(LISLE_DOOR ? { fifth385: ['fifth385'] } : {}), ...(CORNER_37 ? { fifth406: ['fifth406'] } : {}), fifth384: ['fifth384'], fifth392: ['fifth392'], fifth292: ['fifth292'], ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, [s.id]])), ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, fifth277: FIFTH277, fifth290: FIFTH290, wilbraham: WILBRAHAM, store38: S38, fifth445: FIFTH445, gorham: GORHAM, marble: MARBLE, ...(LISLE_DOOR ? { fifth385: FIFTH385 } : {}), ...(CORNER_37 ? { fifth406: fifth406(CORNER_37) } : {}), fifth375: FIFTH375, fifth384: FIFTH384, fifth392: FIFTH392, fifth292: FIFTH292, ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, s])), ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
+export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth277: ['fifth277'], fifth290: ['fifth290'], wilbraham: ['wilbraham'], store38: ['store38'], fifth445: ['fifth445'], gorham: ['gorham'], marble: ['marble'], ...(LISLE_DOOR ? { fifth385: ['fifth385'] } : {}), ...(CORNER_37 ? { fifth406: ['fifth406'] } : {}), fifth375: ['fifth375'], fifth384: ['fifth384'], fifth392: ['fifth392'], fifth292: ['fifth292'], ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, [s.id]])), ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
 
 /** the kit's red brick as it comes, brown, plum, liver-gray, tan by turns, so a block is not one color */
 const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.7, 0.84, 0.86], [0.62, 0.66, 0.78], [0.86, 1.02, 1.1], [0.52, 0.64, 0.74], [0.84, 0.76, 0.78]];
 /** walls whose color family is known from photographs (building research's WALLS.md on claude/building-research-74), where the row kit's dice said another */
-const WALLS: Record<number, 'gray' | 'tan' | 'brown' | 'red' | 'stone' | 'dark'> = { 2154: 'stone', 1390: 'stone', 2922: 'brown', 999: 'dark', 2740: 'gray', 428: 'gray', 2139: 'gray', 696: 'tan', 319: 'tan', 735: 'brown', 2218: 'brown', 2099: 'brown', 2002: 'brown', 3415: 'red', 3416: 'red', 3750: 'red' };
-const SETS = ['brownstone', 'brick_paint', 'brick', 'brick_soot', 'paint', 'limestone_smooth', 'terracotta_buff'] as const, FAMILY: Record<string, { set: MatKey; tint: [number, number, number] }> = { gray: { set: 'brick_paint', tint: [2.55, 2.3, 2.95] }, tan: { set: 'terracotta_buff', tint: [0.66, 0.57, 0.45] }, brown: { set: 'brick', tint: [0.66, 0.8, 0.82] }, red: { set: 'brick', tint: [1, 0.92, 0.9] }, stone: { set: 'limestone_smooth', tint: [0.86, 0.83, 0.77] }, dark: { set: 'paint', tint: [0.05, 0.042, 0.036] } };
+const WALLS: Record<number, 'pale' | 'gray' | 'tan' | 'brown' | 'red' | 'stone' | 'dark'> = { 2154: 'stone', 1390: 'stone', 2922: 'brown', 999: 'dark', 2740: 'gray', 428: 'gray', 2139: 'pale', 696: 'tan', 319: 'tan', 735: 'brown', 2218: 'brown', 2099: 'brown', 2002: 'brown', 3415: 'red', 3416: 'red', 3750: 'red' };
+const SETS = ['brownstone', 'brick_paint', 'brick', 'brick_soot', 'paint', 'limestone_smooth', 'terracotta_buff'] as const, FAMILY: Record<string, { set: MatKey; tint: [number, number, number] }> = { pale: { set: 'limestone_smooth', tint: [0.86, 0.885, 0.92] }, gray: { set: 'brick_paint', tint: [2.6, 2.28, 2.5] }, tan: { set: 'terracotta_buff', tint: [0.66, 0.57, 0.45] }, brown: { set: 'brick', tint: [0.66, 0.8, 0.82] }, red: { set: 'brick', tint: [1, 0.92, 0.9] }, stone: { set: 'limestone_smooth', tint: [0.86, 0.83, 0.77] }, dark: { set: 'paint', tint: [0.05, 0.042, 0.036] } };
 /** (the shared kit takes one row of piers, later kits a list of them) */
 const repier = (p: any, sw: <M extends MatKey | undefined>(m: M) => M): any => (Array.isArray(p) ? p.map((q: any) => ({ ...q, mat: sw(q.mat) })) : { ...p, mat: sw(p.mat) });
 /** the same front in another wall: its upper floors, piers and cornice brick; stone floors of a tower stay stone */
