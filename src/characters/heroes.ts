@@ -88,7 +88,7 @@ function delphine(): CharacterBuild {
     o.outer = { kind: 'raincoat', length: 0.55, lapel: 0.09, open: 0.6, sleeve: 1.97, belted: true, fabric: fab(CLOTH.trench) };
     o.shoes = { kind: 'sandal', color: LEATHER.tan, color2: '#3a2a1e', sole: 0.01, heel: 0.012, wear: 0.4 };
     o.props = ['shoulderBag']; o.bagColor = '#5a3422';
-    o.modelled = HUNG ? { id: 'mh_h_wcoat_slacks', style: { skirt: 1 } } : { id: 'mh_delphine_coat', keep: [1, 2], style: { flare: 0.03, legEase: 0.035, torsoEase: 0.018, skirt: 1 } };
+    o.modelled = HUNG ? { id: 'mh_delphine_trench74', style: { skirt: 1 } } : { id: 'mh_delphine_coat', keep: [1, 2], style: { flare: 0.03, legEase: 0.035, torsoEase: 0.018, skirt: 1 } };
     return o;
   };
   const act3 = (): Outfit => {
@@ -99,7 +99,7 @@ function delphine(): CharacterBuild {
     o.outer = { kind: 'suitJacket', length: 0.22, lapel: 0.1, open: 0, sleeve: 1.97, belted: false, fabric: camel };
     o.shoes = { kind: 'pump', color: LEATHER.brown, color2: '#1a1614', sole: 0.012, heel: 0.05, wear: 0.1 };
     o.props = ['handbag'];
-    o.modelled = { id: 'mh_delphine_suit', style: { flare: 0.04, lapel: 1.7, vDepth: 0.03, collarPoint: 0.018 } };
+    o.modelled = HUNG ? { id: 'mh_delphine_suit74', style: { flare: 0.06, legEase: 0.009, skirt: 1 } } : { id: 'mh_delphine_suit', style: { flare: 0.04, lapel: 1.7, vDepth: 0.03, collarPoint: 0.018 } };
     return o;
   };
   const scarf = (): Outfit => { const o = act2(); o.hat = { kind: 'headscarf', fabric: fab(CLOTH.rust, { pattern: 'paisley', scale: 0.06, color2: CLOTH.mustard, sheen: 0.5 }) }; return o; };

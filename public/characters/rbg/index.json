@@ -602,6 +602,32 @@
     "n",
     "r"
    ]
+  },
+  {
+   "id": "mh_delphine_trench74",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_slacks",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 326800,
+   "tris": 7663,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_delphine_suit74",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 392592,
+   "tris": 9767,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   }
  ]
 }

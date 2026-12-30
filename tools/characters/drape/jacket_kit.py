@@ -2,10 +2,10 @@
 the shirt, tie and trousers of his old kit.  python jacket_kit.py <export dir> <drape.npz> <kit id> [coat triangles]"""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0]); from finish import *
 d, f, KIT = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3]; target = int(sys.argv[4]) if len(sys.argv) > 4 else 3800; o = Lead(d); z = np.load(f); tmp = f'{d}/kit'; os.makedirs(tmp, exist_ok=True); idle = o.M['idle']; E = {k: z[k] for k in z.files if k[0] == 'e'}
-flat, tri, panel = z['flat'], z['tri'], z['panel']; hps, hem, wl, cuff, nx, sx, sy = (float(z[k]) for k in ('hps', 'hem', 'wl', 'cuff', 'nx', 'sx', 'sy')); GP, BP = z['G'], z['B']; from cuts import CUTS; cut = CUTS[str(z['cut'])]; HW, WW, ov = (float(z[k]) for k in ('HW', 'WW', 'ov')); SUIT = str(z['cut']) in ('suit', 'belly'); FAB = cut['fab']
+flat, tri, panel = z['flat'], z['tri'], z['panel']; hps, hem, wl, cuff, nx, sx, sy = (float(z[k]) for k in ('hps', 'hem', 'wl', 'cuff', 'nx', 'sx', 'sy')); GP, BP = z['G'], z['B']; from cuts import CUTS; cut = CUTS[str(z['cut'])]; HW, WW, ov = (float(z[k]) for k in ('HW', 'WW', 'ov')); SUIT = str(z['cut']) in ('suit', 'belly', 'pantsuit'); FAB = cut['fab']
 ids = sew_ids(len(flat), z['seams']); x = together(z['x'], ids); sewn = together(z['sewn'], ids); body = skin(idle, o.pos, o.sj, o.sw); bodyS = skin(z['start'], o.pos, o.sj, o.sw)
 unit = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12); sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1)); NJ = len(o.J); full = lambda j, w: sum(np.eye(NJ)[j[:, c]] * w[:, c][:, None] for c in range(4))
-FD = float(os.environ.get('FD', 0.02)); ADD = float(os.environ.get('ADD', 1)); HEMGAP = float(os.environ.get('HEMGAP', 0.018)); GAP = float(os.environ.get('GAP', 0.022 if str(z['cut']) in ('belly', 'suit') else 0.014)); IT = int(os.environ.get('IT', 20)); LEG = float(os.environ.get('LEG', 0.5 if str(z['cut']) in ('belly', 'suit') else 1))
+FD = float(os.environ.get('FD', 0.02)); ADD = float(os.environ.get('ADD', 1)); HEMGAP = float(os.environ.get('HEMGAP', 0.018)); GAP = float(os.environ.get('GAP', 0.022 if str(z['cut']) in ('belly', 'suit') else 0.007 if str(z['cut']) == 'pantsuit' else 0.014)); IT = int(os.environ.get('IT', 20)); LEG = float(os.environ.get('LEG', 0.5 if str(z['cut']) in ('belly', 'suit', 'pantsuit') else 1))
 # ---- what is worn under it: the export's kit, its trousers a part of their own ----
 full = lambda j, w: sum(np.eye(len(o.J))[j[:, c]] * w[:, c][:, None] for c in range(4))
 KUV = np.fromfile(f'{d}/kit_uv.u16', 'u2').reshape(-1, 2) / 65535.; KFAB = np.fromfile(f'{d}/kit_fab.u8', 'u1'); KVC = np.fromfile(f'{d}/kit_vcol.u8', 'u1').reshape(-1, 3); UNDER = o.meta['gmeta']['id']
@@ -19,6 +19,8 @@ def worn():
     keep = o.ktri[(o.kslot[o.ktri[:, 0]] != 3) & (abs(o.kpos[o.ktri[:, 0], 0]) < np.where(o.kslot[o.ktri[:, 0]] == 2, 0.4, 9))]
     return dict(x=skin(idle, o.kpos, o.ksj, o.ksw), tri=keep, w=full(o.ksj, o.ksw), slot=o.kslot, role=o.krole, uv=uv_, fab=fab_, vcol=vc_)
 KU = worn(); kidle = KU['x']
+if os.environ.get('NOCOLLAR'): # (a blouse of women_kit.py worn as a collarless shell: its collar's strip of the picture)
+    c_ = KUV * 2048; isC = (KU['slot'] == 1) & (c_[:, 0] >= 8) & (c_[:, 0] <= 628) & (c_[:, 1] >= 1032) & (c_[:, 1] <= 1162); q_ = KU['tri']; KU['tri'] = q_[~isC[q_].all(1)]; print('collar left out', len(q_) - len(KU['tri']))
 if SUIT: q_ = KU['tri']; KU['tri'] = q_[~(np.isin(KU['slot'][q_[:, 0]], (1, 5)) & (kidle[q_][:, :, 1].max(1) < hps + BP[1] - 0.012))] # (the shirt and the tie end behind the top button)
 if SUIT: v_ = np.unique(KU['tri'][np.isin(KU['slot'][KU['tri'][:, 0]], (1, 5))]); lim = hps + BP[1] - 0.012; v_ = v_[kidle[v_][:, 1] < lim]; v_ = v_[abs(kidle[v_][:, 0] - body[o.used][:, 0].mean()) < 0.12]; kidle[v_, 1] = lim; kidle[v_, 2] -= 0.012 # (their long triangles ran on down past it: red slivers on Nick's belly)
 ktri_, kslot_ = KU['tri'], KU['slot']
@@ -188,8 +190,12 @@ for v in kv:
     if h[0] is None or kslot_[v] == 5 or (kslot_[v] == 1 and kidle[v][1] > hps - 0.06): continue
     dd = do.query(np.array(h[0]))[0]; cov[v] = dd; a = max(sm(dd / FD + ADD), behind(kidle[v]) if kslot_[v] == 1 else 0); W2[v] = W2[v] * (1 - a) + coat_at(h) * a
 # (the shirt's chest is kept further in than the rest: seen aslant past the lapel it had holes)
-W2 /= W2.sum(1, keepdims=True); kt = kt[~(cov[kt] > np.where(np.isin(kslot_[kt[:, 0]], (2, 4)), 0.13 if cut['open'] or cut['rib'] else 0.075, np.where(kidle[kt][:, :, 1].min(1) > hps - 0.30, 0.13, 0.06))[:, None]).all(1)]; 
+W2 /= W2.sum(1, keepdims=True); kt = kt[~(cov[kt] > np.where(np.isin(kslot_[kt[:, 0]], (2, 4)), 0.17 if str(z['cut']) == 'pantsuit' else 0.13 if cut['open'] or cut['rib'] else 0.075, np.where(kidle[kt][:, :, 1].min(1) > hps - 0.30, 0.13, 0.06))[:, None]).all(1)]; 
 if SUIT: sd_ = (kslot_ == 1) & (kidle[:, 1] < hps - 0.18) & (abs(kidle[:, 0] - body[o.used][:, 0].mean()) > 0.15); print('shirt left out at the sides', sd_[kt].any(1).sum()); kt = kt[~sd_[kt].any(1)] # (a buttoned coat never shows it there: under the arms it came out white)
+if os.environ.get('NOCOLLAR'): # (the coat was hung without the shell, which stands out of it where it is fuller: only what shows in the opening stays, and a hand's breadth under the edge)
+    Tq, Wq, _ = closest(x, tri[panel[tri[:, 0]] < 3], kidle); tq = tri[panel[tri[:, 0]] < 3][Tq]; on_ = (x[tq] * Wq[:, :, None]).sum(1); nn_ = (nrm[tq] * Wq[:, :, None]).sum(1); far2 = do.query(on_)[0]; near2 = np.linalg.norm(on_ - kidle, axis=1) < 0.05
+    sd_ = (kslot_ == 1) & near2 & (far2 > 0.07); n0_ = len(kt); kt = kt[~sd_[kt].any(1)]; print('shell under the coat left out', n0_ - len(kt))
+    m_ = (kslot_ == 1) & near2 & (far2 > 0.004); e_ = ((kidle - on_) * nn_).sum(1); g_ = 0.007 * sm(far2 / 0.02); p_ = m_ & (e_ > -g_); kidle[p_] -= ((e_ + g_)[:, None] * nn_)[p_]
 kv = np.unique(kt); kr = np.full(len(kidle), -1); kr[kv] = np.arange(len(kv)); kj, kw = top4(W2[kv]); kx = kidle[kv].copy()
 inside_ = cov[kv] > 0.004 # (a covered point sits at least 4 mm under the coat)
 Pt_ = np.concatenate([side_[k][0] for k in range(3)]); Nt_ = np.concatenate([side_[k][1] for k in range(3)]); far_, i = cKDTree(Pt_).query(kx); dd = ((kx - Pt_[i]) * Nt_[i]).sum(1); gap = np.where(kslot_[kv] == 2, GAP, np.where(kidle[kv][:, 1] > hps - 0.06, 0.004, 0.010)) * sm((cov[kv] + 0.005) / 0.02); mv = inside_ & (dd > -gap) & (dd < 0.03) & ((far_ < 0.03) & (abs(kidle[kv][:, 0]) > 0.075) | (kslot_[kv] != 1) | (kidle[kv][:, 1] < hps - 0.12)); # (the collar's front beside the open lapel is not under it)
@@ -230,5 +236,5 @@ def shirted(p, n):
     t1 = np.cross(n, [0, 1, 0.01]); t1 /= np.linalg.norm(t1) + 1e-9; t2 = np.cross(n, t1); return all((lambda h_: h_[0] is not None)(bs.ray_cast((p + a_ * t1 + b_ * t2 - n * 0.012).tolist(), n.tolist(), 0.045)) for a_, b_ in ((0, 0), (0.01, 0), (-0.01, 0), (0, 0.01), (0, -0.01)))
 und = [v_ for v_ in u if aw_[v_] < 0.3 and v_ not in throat and hps + BP[1] - 0.2 < body[v_][1] < hps + 0.06 and shirted(body[v_], bN[v_])]; print('skin under the shirt', len(und))
 fr_ = lambda v: (lambda b: round(float(b[(abs(b[:, 0]) < 0.03) & (b[:, 2] > jp('neck_01')[2])][:, 1].max(initial=0)), 3))(body[np.asarray(v, int)]); print('throat skin hidden up to: under the shirt', fr_(und), 'coat', fr_(u[inn]), 'old', fr_(oh), 'neck', fr_(nh), 'chest', fr_(chest_), 'collar', round(float(cN[(abs(cN[:, 0]) < 0.02) & (cN[:, 2] > jp('neck_01')[2])][:, 1].max(initial=0)), 3))
-hid = np.concatenate([np.array(und, int), u[inn], oh, chest_, np.array(nh, int)] + ([o.tr['hide']] if TR else [])); hid = np.setdiff1d(hid, u[(aw_[u] > 0.5) & (cv_ < 0.085)]) if cut['shirt_cuffs'] else hid; print('neck hidden', len(nh)); 
+hid = np.concatenate([np.array(und, int), u[inn], oh, chest_, np.array(nh, int)] + ([o.tr['hide']] if TR else [])); hid = np.setdiff1d(hid, u[(aw_[u] > 0.5) & (cv_ < 0.085)]) if SUIT else hid; print('neck hidden', len(nh)); 
 write_kit(tmp, o, meta, parts, UV, hid); print('coat', len(parts[0]['tri']), 'extras', sum(len(p['tri']) for p in parts[1:-1]), 'under', len(kt)); np.savez(f'{tmp}/look.npz', x=np.concatenate([p['x'] for p in parts[:-2]]), tri=allt, top=float(z['top']))

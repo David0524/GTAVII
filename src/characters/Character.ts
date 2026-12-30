@@ -589,7 +589,7 @@ export class Character {
         this.meshes.splice(1, 0, hair);
         if (this.asm.hairNear) { this.asm.hairNear = yield* conformHairToSteps(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight); yield; } // (near conform)
         // the opaque cap on the head's own scalp, under both hair LODs (?nocap to compare)
-        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { tag('cap'); const cm = yield* scalpCapMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } yield; /* (cap) */ tag('wisps'); const wm = yield* hairlineWispsMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
+        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { tag('cap'); const cm = yield* scalpCapMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; cm.receiveShadow = true; this.meshes.push(cm); } yield; /* (cap) */ tag('wisps'); const wm = yield* hairlineWispsMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
       }
     }
     // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)
@@ -649,7 +649,7 @@ export class Character {
       let uniformTrims: THREE.SkinnedMesh | null = null;
       // uniform kits (build/dutyBelt.ts): the duty belt (police with holster and cuff case), the tie ended at the belt, its knot and
       // the collar points; before the kit's mesh, which takes the tucked tie
-      if ((this.outfit.uniform === 'police' || this.outfit.uniform === 'guard') && ga.slot) { tag('duty belt'); const b = dutyBelt(fit.pos, ga.slot, this.asm.lift, this.outfit.uniform === 'police', [fb.joints[JI.pelvis * 3], fb.joints[JI.pelvis * 3 + 2]], { shirt: this.outfit.top.fabric.color, tie: this.outfit.tie?.color ?? null }, fb.joints, !!ga.hung); if (b) { const bm = new THREE.SkinnedMesh(toGeometry(b), characterMaterial()); bm.bind(skeleton, main.bindMatrix); bm.frustumCulled = false; bm.castShadow = true; bm.name = 'dutyBelt'; uniformTrims = bm; } }
+      if ((this.outfit.uniform === 'police' || this.outfit.uniform === 'guard') && ga.slot) { tag('duty belt'); const b = dutyBelt(fit.pos, ga.slot, this.asm.lift, this.outfit.uniform === 'police', [fb.joints[JI.pelvis * 3], fb.joints[JI.pelvis * 3 + 2]], { shirt: this.outfit.top.fabric.color, tie: this.outfit.tie?.color ?? null }, fb.joints, !!ga.hung); if (b) { const bm = new THREE.SkinnedMesh(toGeometry(b), characterMaterial()); bm.bind(skeleton, main.bindMatrix); bm.frustumCulled = false; bm.castShadow = bm.receiveShadow = true; bm.name = 'dutyBelt'; uniformTrims = bm; } }
       tag('kit mesh'); yield;
       this.meshes.push(yield* garmentMeshSteps(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit), this.outfit.modelled?.ownColour ? null : beltLook(this.outfit)));
       this.garmentFit = fit.stats;

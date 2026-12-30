@@ -8,6 +8,7 @@ import { JOINT_INDEX as JI } from '../rig';
 import { PART } from './fields';
 import type { FaceFrame } from './face';
 import { nightstick } from './beltGear';
+import { waistApron } from './waistApron';
 import { fabricMat, lin, torsoRadius, torsoSkin, type GarmentCtx } from './garments';
 import { KIND, MeshBuilder, type MatData } from './MeshBuilder';
 
@@ -115,6 +116,14 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
     case 'nurseCap':
       lathe(mb, [c[0], c[1] + 0.05, c[2] - 0.035], rx * 0.5, rz * 0.42, [[1.0, -0.004], [1.12, 0.012], [1.22, 0.026], [1.18, 0.03], [0.6, 0.032], [0, 0.033]], seg, m, J);
       break;
+    case 'paperCap': {
+      // a counterman's paper cap: a tall band all round, creased to a point before and behind, the crown folded down flat inside it
+      const paper = fabricMat({ ...h.fabric, pattern: 'solid', rough: 0.95, sheen: 0 }), pt = (a: number): number => Math.pow(Math.abs(Math.cos(a)), 5), t2 = 0.0016 / rx;
+      const crease = (a: number, _r: number, y: number): V3 => { const k = pt(a), f = Math.sign(Math.cos(a)); return [0, y > 0.03 ? 0.010 * k : 0, f * 0.010 * k]; }, pc: V3 = [c[0], c[1] - 0.014, c[2]];
+      lathe(mb, pc, rx * 0.985, rz * 0.985, fit([[0.99 - t2, 0.0], [1.0, 0.0], [1.0, 0.004], [0.985, 0.062], [0.985 - t2, 0.062], [0.95, 0.05], [0.5, 0.053], [0, 0.054]]), seg * 2, paper, J, crease);
+      lathe(mb, pc, rx * 0.985, rz * 0.985, [[1.012, 0.001], [1.016, 0.002], [1.012, 0.036], [1.004, 0.0365]], seg * 2, paper, J, crease); // (the turned-up fold)
+      break;
+    }
     case 'pillbox':
       // a small felt pillbox worn toward the back of the crown: ~3.5 cm tall (it read as a tall drum)
       // felt is blocked round: a soft shoulder and a slightly domed top (the flat drum with a hard rim read as a black box
@@ -387,6 +396,7 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
   const paper: MatData = { cA: lin('#cfc8b4'), cB: lin('#3a3632'), m0: [0, 0.01, 0.9, 0], m1: [KIND.paper, 0.2, 0.2, 0] };
   const leather = (hex: string): MatData => ({ cA: lin(hex), cB: lin(hex), m0: [0, 0, 0.45, 0.3], m1: [KIND.leather, 0.1, 0.2, 0] });
   switch (id) {
+    case 'waistApron': waistApron(ctx, mb); break;
     case 'newspaper': { // folded twice, carried low in the left hand by its long edge (Character.applyHands: a grip)
       // (tucked under the arm it was built square to the T-pose and turned with the arm: lowered, it stood at 45 degrees through
       // the chest and the back: the crowd session, seed 1621942346)

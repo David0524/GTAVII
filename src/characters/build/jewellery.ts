@@ -13,7 +13,7 @@ const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot =
 const nrm = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 /** P: the body's points; joints; skin: four bones and weights (0..255) a point */
-export function jewellery(mb: MeshBuilder, list: Jewel[], P: ArrayLike<number>, J: ArrayLike<number>, skinJ: ArrayLike<number>, skinW: ArrayLike<number>, count: number) {
+export function jewellery(mb: MeshBuilder, list: Jewel[], P: ArrayLike<number>, J: ArrayLike<number>, skinJ: ArrayLike<number>, skinW: ArrayLike<number>, count: number, /** a long coat's cuff lies over the wrist: the bangle sits close under it, or it comes through */ cuffed = false) {
   const jp = (n: string): V3 => { const j = JI[n as never] as number; return [J[j * 3], J[j * 3 + 1], J[j * 3 + 2]]; }, N = 24, gold = metalOf(GOLD, 0.24);
   for (const id of list) {
     const s = id.slice(-1), wrist = id.startsWith('bracelet'), bones = wrist ? [`lowerarm_${s}`, `hand_${s}`] : id.startsWith('signet') ? [`pinky_01_${s}`, `pinky_02_${s}`] : [`ring_01_${s}`, `ring_02_${s}`];
@@ -29,7 +29,7 @@ export function jewellery(mb: MeshBuilder, list: Jewel[], P: ArrayLike<number>, 
     let cx = 0, cy = 0; for (const p of pts) { cx += p[0] / pts.length; cy += p[1] / pts.length; }
     // the outline's reach in each direction (its hull, so the band never cuts in)
     const reach = Array.from({ length: N }, (_, i) => { const t = (i / N) * 2 * Math.PI, c = Math.cos(t), z = Math.sin(t); return Math.max(...pts.map((p) => (p[0] - cx) * c + (p[1] - cy) * z)); });
-    const R = reach.map((r, i) => (r + reach[(i + 1) % N] + reach[(i + N - 1) % N]) / 3 + (wrist ? 0.0035 : 0.0004));
+    const R = reach.map((r, i) => (r + reach[(i + 1) % N] + reach[(i + N - 1) % N]) / 3 + (wrist ? (cuffed ? -0.0012 : 0.0035) : 0.0004));
     const ring = (t: number, out: number, grow: (i: number) => number = () => 0): V3[] => R.map((r, i) => { const g = (i / N) * 2 * Math.PI, c = Math.cos(g), z = Math.sin(g), k = r + out + grow(i); return [0, 1, 2].map((e) => a[e] + D[e] * (mid * L + t) + X[e] * (cx + c * k) + Y[e] * (cy + z * k)) as V3; });
     mb.slot = 5;
     // [half width, thickness]: a thin bangle; a plain band; the signet's shank, broad under its face

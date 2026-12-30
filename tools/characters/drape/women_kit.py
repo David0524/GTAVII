@@ -1,6 +1,6 @@
 """Women's hung clothes (women.py) as a kit.
   python women_kit.py <export dir> <kit id> <top.npz> [--skirt skirt.npz] [--slacks [trp.npz of trousers_kit.py]] [--tris n]
-  python women_kit.py <export dir made with --kit K> <kit id> <outer.npz> --inner     (a cardigan, coat, jacket or smock over kit K)"""
+  python women_kit.py <export dir made with --kit K> <kit id> <outer.npz> --inner [--nocollar]     (a cardigan, coat, jacket or smock over kit K)"""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0]); from finish import *
 A = sys.argv[1:]; opt = lambda k, d=None: A[A.index('--' + k) + 1] if '--' + k in A and A.index('--' + k) + 1 < len(A) else d
 d, KIT = os.path.abspath(A[0]), A[1]; o = Lead(d); tmp = f'{d}/{KIT}'; os.makedirs(tmp, exist_ok=True); idle = o.M['idle']; NJ = len(o.J); ji = o.ji
@@ -187,6 +187,8 @@ if IN: # ---- what she has on under it: what is well covered goes, what stays mo
     # (sleeves under the outer sleeve go wholly: only a cuff would show)
     gone = (cov_[it] > 0.032).all(1) | (armk[it] > 0.35).all(1)
     if what == 'coat': gone |= (kidle[it][:, :, 1] < float(tp.z['WI'])).all(1) & (legk[it] < 0.05).all(1) # (a coat longer than the skirt under it)
+    if '--nocollar' in A: # (a blouse of women_kit.py worn as a collarless shell: under the outer collar its own was crushed to tatters)
+        cu = np.fromfile(f'{d}/kit_uv.u16', 'u2').reshape(-1, 2) / 65535. * 2048; c0 = PATCH['collar']; isC = (o.kslot == 1) & (cu[:, 0] >= c0[0]) & (cu[:, 0] <= c0[0] + c0[2]) & (cu[:, 1] >= 1024 + c0[1]) & (cu[:, 1] <= 1024 + c0[1] + c0[3]); gone |= isC[it].all(1); print('collar left out', isC[it].all(1).sum())
     it = it[~gone]; kv = np.unique(it); kr = np.full(len(kidle), -1); kr[kv] = np.arange(len(kv)); kj, kw = top4(W2[kv]); f = lambda n, t: np.fromfile(f'{d}/{n}', t)
     parts.append(dict(x=kx[kv], rest=unskin(idle, kx[kv], kj, kw / 255.), tri=kr[it], sj=kj, sw=kw, slot=o.kslot[kv], fab=f('kit_fab.u8', 'u1')[kv], piece=1, role=0, hung=np.where((o.kslot[kv] == 2) & (kx[kv][:, 1] > tp.x[:, 1].min() + float(opt('under', 0.012))), 3, 2) if what == 'jacket' and os.path.basename(d.rstrip('/')).endswith('slacks') else 2, vcol=f('kit_vcol.u8', 'u1').reshape(-1, 3)[kv])); UV = np.concatenate([UV, f('kit_uv.u16', 'u2').reshape(-1, 2)[kv] / 65535. * [1, 0.5]]); lum0 = list(g0['slotLum']); lum0[3] = base; slum = lum0; print('under it', len(it), 'of', len(o.ktri))
 u = o.used; bS = skin(tp.start, o.pos, o.sj, o.sw); hid = []

@@ -55,5 +55,11 @@ export function strapOver(body: THREE.BufferGeometry, cloth: Float32Array, idx: 
       up1.forEach((_, i) => { if (i < 2 || i > n - 3) return; const d = Math.max(up1[i], (up1[i - 1] + 2 * up1[i] + up1[i + 1]) / 4); if (d > 0) shift(i, dir[i * K].map((x) => x * d)); });
     }
   }
+  // and its bones: taken point by point from the scrap of cloth under each, they pulled it into a zigzag once she moved. One set a ring, eased along it
+  const rings = S.length / K; if (sj && sw && Number.isInteger(rings) && rings > 6) {
+    let R = Array.from({ length: rings }, (_, i) => { const m = new Map<number, number>(); for (let k = 0; k < K; k++) for (let c = 0; c < 4; c++) { const w = bw.getComponent(S[i * K + k], c); if (w) { const j = bj.getComponent(S[i * K + k], c); m.set(j, (m.get(j) ?? 0) + w / K); } } return m; });
+    for (let it = 0; it < 10; it++) { const B = R; R = B.map((m, i) => { if (i < 1 || i > rings - 2) return m; const o = new Map<number, number>(); for (const [q, f] of [[B[i - 1], 0.25], [m, 0.5], [B[i + 1], 0.25]] as const) for (const [j, w] of q) o.set(j, (o.get(j) ?? 0) + w * f); return o; }); }
+    R.forEach((m, i) => { const top = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), s = top.reduce((a, b) => a + b[1], 0) || 1; for (let k = 0; k < K; k++) for (let c = 0; c < 4; c++) { bj.setComponent(S[i * K + k], c, top[c]?.[0] ?? 0); bw.setComponent(S[i * K + k], c, (top[c]?.[1] ?? 0) / s); } });
+  }
   if (moved) P.needsUpdate = bj.needsUpdate = bw.needsUpdate = true; return moved;
 }
