@@ -51,11 +51,11 @@ test('no girlish dress: no boots, flats or sneakers with a skirt under 60, no po
   }
 });
 
-test('the written strangers are the people their sheets describe: women of 27 to 29, in a dress, no handcart', async () => {
+test('the written strangers are the people their sheets describe: women of 34 to 36, in a dress, no handcart', async () => {
   const { personSeed } = await import('../src/characters/archetypes');
-  for (const [id, wardrobe] of [['npc.fit_model', 'Carla, fit model (27): a sample dress, one shoe, a garment-district pace.'], ['npc.club_newcomer', 'A woman in her late twenties in a cheap summer dress, one suitcase.']]) {
+  for (const [id, wardrobe] of [['npc.fit_model', 'Carla, fit model (34): a sample dress, one shoe, a garment-district pace.'], ['npc.club_newcomer', 'A woman of about 35 in a cheap summer dress, one suitcase; new to the city and the job, not young.']]) {
     const s = personSeed(id, 12345), a = generateAppearance(s), o = generateOutfit(s ^ 0x5bd1e995, { sex: a.sex, age: a.age, archetype: id.slice(4), wardrobe } as never);
-    assert.ok(a.sex < 0.5 && a.age >= 27 && a.age <= 29 && o.dress && !o.props.includes('handcart'), `${id}: ${a.sex} ${a.age} ${o.dress} ${o.props}`);
+    assert.ok(a.sex < 0.5 && a.age >= 34 && a.age <= 36 && o.dress && !o.props.includes('handcart'), `${id}: ${a.sex} ${a.age} ${o.dress} ${o.props}`);
   }
   assert.equal(personSeed('npc.shopper', 77), 77);
 });
