@@ -75,23 +75,24 @@
   },
   "lidDrop": 0.0019,
   "sculpt": {
-   "cheek": 0.45,
-   "naso": 0.45,
-   "undereye": 0.5,
+   "cheek": 0.5,
+   "naso": 0.55,
+   "undereye": 0.65,
    "asym": 0.6,
-   "old": 0.17
+   "old": 0.25,
+   "woman": 1.0
   },
   "flush": 0.25,
   "moles": 5,
   "lipFull": 1.15,
-  "lip": "#6b3431",
+  "lip": "#5e2826",
   "skin": [
    "Female_Adult_06",
    "Female_Party_02",
    0,
    0.9
   ],
-  "lipSat": 0.75,
+  "lipSat": 0.95,
   "neckCut": 0.137
  },
  "teddy_ict_a": {

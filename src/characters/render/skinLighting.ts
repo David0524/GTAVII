@@ -98,7 +98,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     // skin shows as soft form in the shade rather than a red edge). Without it Odessa's shadow side went flat black
     // while the lit side was fine (oversight on board 113/114). Weighted to dark albedo: light skin is unchanged
     const darkW = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(sw);
-    const wrap = c01.mul(c01).mul(OLD_EDGE ? vec3(0.12, 0.04, 0.015) : vec3(0.13, 0.08, 0.06)).add((OLD_EDGE ? vec3(0.05, 0.018, 0.008) : vec3(0.11, 0.075, 0.06)).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.8, 0.66).mul(darkW).mul(DEEP_WRAP));
+    const wrap = c01.mul(c01).mul(OLD_EDGE ? vec3(0.12, 0.04, 0.015) : vec3(0.13, 0.08, 0.06)).add((OLD_EDGE ? vec3(0.05, 0.018, 0.008) : vec3(0.11, 0.075, 0.06)).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.9, 0.81).mul(darkW).mul(DEEP_WRAP));
     const pre = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
