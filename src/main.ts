@@ -559,6 +559,7 @@ async function main() {
   let castPeds: ReturnType<typeof createCastPeds> | null = null;
   /** witnesses with a name out on the street (sim id): back in the scene, he is off the street */
   const ranOut = new Map<number, string>();
+  let clockWas: number | null = null;
   /** The walkable surface at (x, z): kerb top on a sidewalk, asphalt in the road. `heightAt + SIDEWALK_H` put things
    *  15 cm in the air over every road. A short ray from just above the kerb, under awnings and car roofs. */
   const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
@@ -2990,6 +2991,8 @@ async function main() {
     guard.run('combatants', () => combatants?.update(dt));
     // the mission's named man out on the street is drawn as himself (engine/CastPeds.ts), not as a passer-by
     if (!castPeds && chars && sim && simReady) castPeds = createCastPeds({ build: (who, signal) => castBody(who, 11, signal), player: () => player.pos, elsewhere: (who) => castStage.where(who) !== null });
+    // hours have gone by behind the dark (the next job, a night's sleep, a wait at the desk): nobody of a scene that is over still stands there (M1's tenant stood in Mr. Ostrow the evening after, M2)
+    { const t = Date.parse(`${worldClock.date}T00:00:00Z`) / 6e4 + worldClock.minutes; if (clockWas !== null && Math.abs(t - clockWas) >= 45) { castStage.sweep(); for (const c of leaving.splice(0)) { c.ch.object.removeFromParent(); c.ch.dispose(); } } clockWas = t; }
     if (ranOut.size && sim) for (const [id, who] of ranOut) if (castStage.where(who) !== null) { ranOut.delete(id); sim.despawnPedById?.(id); }
     if (castPeds && sim) guard.run('cast peds', () => castPeds!.update(dt, sim!.peds, cutSet ? (p) => inCutSet(p.x, p.z) : undefined));
     if (!gunFx && gp) { gunFx = createGunplayFx({ lights: fxLights, scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel }); const fx = gunFx; registerWarmup('gunplay-fx', (g) => fx.warmup(g)); }
