@@ -49,6 +49,14 @@ export function shadeOf(hex: number, h: number): number {
   return _sc.getHex(THREE.SRGBColorSpace);
 }
 
+/** A cab's own yellow: one paint code, but two years of sun, polish and touch-up between one cab and the next. */
+export function cabPaint(hex: number, age: number, h: number): number {
+  const u = (k: number) => (((h >>> (k * 8)) & 255) / 255) * 2 - 1, hsl = { h: 0, s: 0, l: 0 };
+  _sc.setHex(hex, THREE.SRGBColorSpace).getHSL(hsl, THREE.SRGBColorSpace);
+  _sc.setHSL(hsl.h + u(0) * 0.005, Math.max(0, hsl.s * (1 - age * 0.13 + u(1) * 0.04)), Math.max(0, hsl.l * (1 - age * 0.06 + u(2) * 0.1)), THREE.SRGBColorSpace);
+  return _sc.getHex(THREE.SRGBColorSpace);
+}
+
 /**
  * HDR audit (oversight): body paint base colour at most sRGB 214 per channel (~0.67 linear). Real white and cream car
  * paint sits near 0.6-0.7 linear; the palette's near-whites (sRGB 240) rendered near clip on every face at night.
@@ -105,6 +113,7 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   const paintBase = paint;
   const LIVERY = ['taxi', 'police', 'bus', 'garbage', 'ambulance', 'fire', 'ladder', 'mail', 'icecream'];
   if (!LIVERY.includes(spec.cls)) paint = shadeOf(paintBase, (variant * 2654435761 + strHash(spec.id) * 40503) >>> 0);
+  if (spec.cls === 'taxi') paint = cabPaint(paintBase, age, (variant * 2654435761 + strHash(spec.id) * 40503) >>> 0);
   // a firm that paints its own vans: Moretti's are dark green
   if (spec.cls === 'van' && FLEET_LIVERIES[fleetLiveryIndex(variant)] === 'brand.moretti_sons_wholesale_florists') paint = 0x1f3d2b;
   if (!wearEnabled) return { seed: variant, paint, paintBase, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 }, interior };

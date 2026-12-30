@@ -18,3 +18,9 @@ test('figures: under the headliner, in one mesh, never more than there is room f
 test('the material leaves the instance placement alone', () => {
   const f = new DriverFigures(1); assert.equal((f.mesh.material as THREE.MeshStandardNodeMaterial).positionNode, null); f.dispose();
 });
+test('cabs: every one yellow, no two in a row the same', async () => {
+  const { variantOf } = await import('../src/vehicles/assets'); const { MODEL_BY_ID } = await import('../src/vehicles/models');
+  const spec = [...MODEL_BY_ID.values()].find((m) => m.cls === 'taxi')!, paints = Array.from({ length: 12 }, (_, k) => variantOf(spec, k).paint);
+  for (const p of paints) { const r = p >> 16, g = (p >> 8) & 255, b = p & 255; assert.ok(r > g && g > b * 1.6, p.toString(16)); }
+  assert.ok(new Set(paints).size >= 11);
+});

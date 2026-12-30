@@ -931,7 +931,10 @@ const VEH_LEAN = (() => { try { return new URLSearchParams(globalThis.location?.
 let LEAN = false;
 /** On Low the paint's tone, its dust and the grime's edge read one noise (three elsewhere): `own` is the place each reads otherwise. */
 let DUST: any = null; // eslint-disable-line @typescript-eslint/no-explicit-any
-const dust = (own: any): any => (LEAN ? (DUST ??= grit((posC() as any).mul(2.6))) : grit(own)); // eslint-disable-line @typescript-eslint/no-explicit-any
+/** Where in the noise this car's dirt lies: without it a row of cabs carried the same stain on the same door. `?vehsame=1` as before. */
+const OWN_DIRT = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehsame') !== '1'; } catch { return true; } })();
+const own1 = (): any => (OWN_DIRT ? (at('instWear', 'vec3') as any).dot(vec3(61.7, 43.3, 87.1)) : float(0)); // eslint-disable-line @typescript-eslint/no-explicit-any
+const dust = (own: any): any => (LEAN ? (DUST ??= grit((posC() as any).mul(2.6).add(vec3(0, 0, own1())))) : grit(own.add(vec3(0, 0, own1())))); // eslint-disable-line @typescript-eslint/no-explicit-any
 function grit(at: any): any { // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!LEAN) return mx_noise_float(at);
   const near: any = smoothstep(float(-26), float(-18), (positionView as any).z); // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -1364,7 +1367,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false, movingU
 function lod1Weather(amount: any): any {
   const p: any = posC(), n: any = nrmC();
   const upright: any = smoothstep(float(0.55), float(0.85), (n.x as any).abs());
-  const streak: any = (smoothstep(float(0.5), float(0.85), grit(vec3(p.z.mul(6.5), p.y.mul(0.35), p.x.sign().mul(3.1))) as any) as any)
+  const streak: any = (smoothstep(float(0.5), float(0.85), grit(vec3(p.z.mul(6.5).add(own1()), p.y.mul(0.35), p.x.sign().mul(3.1))) as any) as any)
     .mul(smoothstep(float(0.4), float(1.4), p.y)).mul(upright);
   const broad: any = (dust(p.mul(0.9).add(5.3)) as any).mul(0.15);
   // value breakup that carries at 20-40 m (oversight): the roof catches the sky, the sides run lighter at the top,
