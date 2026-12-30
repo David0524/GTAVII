@@ -12,11 +12,12 @@ const T: Record<number, E> = {
   // W 35th, north side
   667: { up: 4, side: 5, wall: 'dark' }, 1967: { up: 4, side: 3, wall: 'dark' },
   1229: { up: 11, side: 9, wall: 'stone', rows: [show, show, arch], crown: 'bracket', trim: BLACK, tall: 1.8 },
-  1367: { up: 3, side: 1, all: three, wall: 'dark' },
+  1367: { up: 3, side: 1, all: three, wall: 'black' },
   2355: { up: 11, side: 7, wall: 'stone', base: 1 }, 2575: { up: 11, side: 4, all: pair, piers: true, wall: 'stone' },
-  561: { up: 3, side: 1, all: three, wall: 'dark' }, 2579: { up: 3, side: 1, all: three, wall: 'dark', crown: 'bracket' }, 448: { up: 3, side: 1, all: three, wall: 'dark', crown: 'bracket' }, // 23 and 25, near twins
-  950: { up: 4, side: 3, rows: [show], wall: 'cream', crown: 'bracket' }, // its top floor was a mansard with dormers
-  1664: { up: 2, side: 4, all: show, wall: 'stone' }, // a parking garage of 1963: long decks between concrete bands
+  // (their black and dark gray paint is of the 1980s, assumed for 1974)
+  561: { up: 3, side: 1, all: three, wall: 'black' }, 2579: { up: 3, side: 1, all: three, wall: 'black', crown: 'bracket', trim: BLACK, stone: [2.2, 2.15, 2] }, 448: { up: 3, side: 1, all: three, wall: 'black', crown: 'bracket', trim: BLACK, stone: [2.2, 2.15, 2] }, // 25 and 23, near twins, their window surrounds white
+  950: { up: 3, side: 3, rows: [show], wall: 'cream', crown: 'bracket', trim: [0.36, 0.33, 0.26], mansard: 2.3 },
+  1664: { up: 2, side: 4, all: show, wall: 'stone' }, // the open parking deck: decks.ts draws it
   1333: { up: 12, side: 9, wall: 'buff', base: 2, crown: 'corbel' },
   // W 36th, south side
   3175: { up: 1, side: 2, wall: 'white' }, 2427: { up: 4, side: 2, wall: 'white' }, 548: { up: 2, side: 3, wall: 'white' }, // 72: three parts of one white house
