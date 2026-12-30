@@ -1,7 +1,18 @@
 {
  "note": "Block 851: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
  "source": "docs/research/buildings/851.json",
- "remove": [],
+ "remove": [
+  {
+   "id": 2814,
+   "certain": true,
+   "why": "The game's two 4-storey houses are invented: the photograph dated 1974 and the one of 1979 show an open parking lot. But a story place of the game is in 2814: do not take it away before that is decided."
+  },
+  {
+   "id": 2815,
+   "certain": true,
+   "why": "The game's two 4-storey houses are invented: the photograph dated 1974 and the one of 1979 show an open parking lot. But a story place of the game is in 2814: do not take it away before that is decided."
+  }
+ ],
  "buildings": [
   {
    "building": 3972,

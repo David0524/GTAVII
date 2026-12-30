@@ -296,7 +296,15 @@
    "lastChange": "fronts of 1878-92; greenhouse on the roof of the east wing of 1914-15"
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "place": "32-46 West 23rd Street",
+    "name": "New York Merchandise Company",
+    "trade": "merchandise company (wholesale)",
+    "source": "title of a photograph in a museum catalog, seen only as a search result; its date is not read",
+    "certain": false
+   }
+  ],
   "changes": null,
   "photos": [
    {
@@ -635,7 +643,7 @@
   "storeys": 8,
   "footprint": "as in the game",
   "use": "offices, lofts, shop below",
-  "front": "Narrow white terracotta front: one wide bay between two plain piers, on each of seven upper floors a band of five double-hung windows, ornamented spandrels between; no cornice, flat top; plain light shopfront. Report: white terracotta, five one-over-one windows a floor, decorated spandrels; cornice removed (date not given); blank brick south wall seen over No. 182.",
+  "front": "Narrow white terracotta front: one wide bay between two plain piers, on each of seven upper floors a band of five double-hung windows, ornamented spandrels between; no cornice, flat top; plain light shopfront. Report: white terracotta, five one-over-one windows a floor, decorated spandrels; cornice removed (date not given); blank brick south wall seen over No. 182. In 1979: no cornice, a low rough parapet, small raised ornaments (four a floor) on the spandrels, four wooden tanks and brick sheds on the roof.",
   "report": {
    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 307-308",
@@ -652,14 +660,18 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/79001603_photos",
+    "archive": "National Park Service, National Register of Historic Places",
+    "callNumber": "79001603",
+    "date": "1979",
+    "rights": "US government file; reference only",
+    "shows": "most of the front, behind the Flatiron"
    }
   ],
-  "confidence": "B",
-  "openQuestions": [
-   "The piers and spandrels look light gray in the photograph.",
-   "Whether the cornice was already gone in 1974.",
-   "Grade B: by the filings in LP-1609 the front above the shop was not changed after: terracotta front of 1911; storefront 1966, entrance 1969; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
-  ],
+  "confidence": "A",
+  "openQuestions": [],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -1049,7 +1061,15 @@
   "use": "offices, shops below",
   "front": "Queen Anne: painted red brick, white painted stone, red terracotta ornament. Fifth Avenue, 27.5 ft wide, two bays: upper part of a stone arch over the old entrance at the second storey under a terracotta band; paired windows with stone edges, segment-arched on the 3rd, square-headed on the 4th and 5th with half-round raised brick above the 4th; stone band; one arched window per bay on the 6th; 7th in a gable with a white tablet \"1883\". Fire escape in the south bay.",
   "sides": "W 23rd, 100 ft: six bays of large arched second-storey windows, brick piers with carved faces, paired windows above, white stone band over the 5th, white panels between the 6th-storey windows, a gabled dormer over every bay; a seventh bay at the west end set back, with a chimney. West wall blank brick, about a storey above the roof.",
-  "shops1974": [],
+  "shops1974": [
+   {
+    "place": "corner shop",
+    "name": "not known",
+    "trade": "snack bar: light sign band with \"...Frankfurter, Hamburger\" and a soft drink sign",
+    "source": "1979 only",
+    "certain": false
+   }
+  ],
   "changes": "Shop fronts and some windows were new by 1989. Two-globed old street lamp at the corner.",
   "photos": [
    {
@@ -1071,8 +1091,8 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "Shop fronts and signs of 1974. In 1979 a light sign band ran round the corner: \"...Frankfurter, Hamburger\", and a soft drink sign.",
-   "Color of the brick in 1974: the picture is black and white; the wall is dark with light stone frames."
+   "Shop of 1974: the snack bar is proven for 1979 only.",
+   "Paint: the picture of 1979 already shows a dark wall with white window frames, as in color in the 1980s and in the words of 1989. That the red was paint in 1974 is not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

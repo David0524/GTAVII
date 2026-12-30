@@ -201,7 +201,15 @@
    "lastChange": "fronts of 1886 and 1894; storefronts changed several times, last shortly before 1989"
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "place": "61-65 West 23rd Street",
+    "name": "Plaidland",
+    "trade": "not known",
+    "source": "title of a photograph by Edmund V. Gillon in a museum catalog, seen only as a search result; his pictures of this street are dated about 1974 and 1975",
+    "certain": false
+   }
+  ],
   "changes": null,
   "photos": [
    {
@@ -415,7 +423,7 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "should not exist",
   "why": "The game has an invented 6-storey house. The Ladies' Mile report gives a parking lot from 1966 on, and the 1980s photograph shows it."
@@ -865,7 +873,15 @@
    "lastChange": "front of 1880; storefront of 1953"
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "place": "ground floor",
+    "name": "Roberts Furniture Clearance Center",
+    "trade": "second-hand office and home furniture",
+    "source": "history of the house at daytoninmanhattan.blogspot.com (December 31, 2014): \"in the 1970s\"",
+    "certain": false
+   }
+  ],
   "changes": null,
   "photos": [],
   "confidence": "D",

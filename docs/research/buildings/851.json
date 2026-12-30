@@ -19,7 +19,21 @@
   "use": "offices, shops below",
   "front": "Three-storey limestone base with smooth and rough-textured bands; terracotta and buff brick above. 18 windows on Fifth. Fourth storey richly ornamented under a cornice with roundels; 5th and 6th plainer, then a Greek key frieze; 7th to 14th buff brick with three projecting bays of three windows each, in terracotta; 16th with arched windows and a cornice; 17th with lion heads; 18th and 19th under nine two-storey arches; 20th between stylized triglyphs, bracketed cornice, balustrade. Prow 6 ft wide: one window between two narrow ones. Corners on E 22nd with curved glass.",
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "place": "one-storey shop at the prow",
+    "name": "ASTRA TRADING CORPORATION",
+    "trade": "not known (trading company)",
+    "source": "sign read whole in 1979; its last two letters stand on the same shop in the photograph dated 1974",
+    "certain": true
+   },
+   {
+    "place": "Broadway side",
+    "name": "newsstand on the sidewalk, sign NEWSSTAND",
+    "source": "1979 only",
+    "certain": false
+   }
+  ],
   "changes": "One-storey metal and glass extension at the prow since 1902; shop windows set back 1912. In 1979 the stone was darkest on the lower floors and at the cornice; air conditioners in many windows; plain dark shop windows; small sign \"Copies\" at the south end; a tall upright PARK sign stood on the parking ground across.",
   "photos": [
    {
@@ -45,6 +59,13 @@
     "date": "1989",
     "shows": "description of every front, pages 295 to 299",
     "rights": "City report; reference only"
+   },
+   {
+    "link": "http://guns.filminspector.com/2019/08/then-and-now-broadway-and-23rd-street.html",
+    "archive": "web page, photographer and source not named",
+    "date": "1974 (caption of the page; not confirmed by an archive)",
+    "rights": "reference only",
+    "shows": "the glass and metal shop at the prow, dark, with the letters ...RA"
    }
   ],
   "confidence": "A",
@@ -1180,7 +1201,7 @@
   "storeys": "6",
   "footprint": "as in the game",
   "use": "shops, offices above",
-  "front": "Wide cream-white loft front: 4 floors of closely set windows in groups between thin piers, a top floor of many small round arches, projecting cornice; black fire escape down the middle; dark shop fronts.",
+  "front": "Wide cream-white loft front: 4 floors of closely set windows in groups between thin piers, a top floor of many small round arches, projecting cornice; black fire escape down the middle; dark shop fronts. West side: a bare brown brick wall, windowless, with two long dark ledges and patches, fully open over the parking lot; roof edge with small brick sheds behind.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1192,9 +1213,16 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "http://guns.filminspector.com/2019/08/then-and-now-broadway-and-23rd-street.html",
+    "archive": "web page, photographer and source not named",
+    "date": "1974 (caption of the page; not confirmed by an archive)",
+    "rights": "reference only",
+    "shows": "pale front at a slant and the whole west wall"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1209,27 +1237,43 @@
    2814,
    2815
   ],
-  "address": "5-9 East 22nd Street (Madison Green, 1985, today)",
+  "address": "SE corner of Broadway and E 23rd Street, through to E 22nd (Madison Green, 1985, today)",
   "name": null,
   "built": null,
   "builtSource": null,
   "demolished": null,
   "heightM": null,
-  "storeys": "not known",
+  "storeys": 0,
   "footprint": "not known",
-  "use": null,
-  "front": null,
+  "use": "parking lot",
+  "front": "Open parking lot over the whole corner from Broadway to the bare west walls of 10 E 23rd and 11 E 22nd: low fence, a few cars, a booth, small price boards at the fence; two tall upright PARK signs, a dark-lettered narrow one against the wall of 10 E 23rd and a larger one on a post near the Broadway corner with a price below. In 1979 still so: wire fence, trucks, the large PARK sign with an arrow.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "E",
-  "openQuestions": [
-   "Needs a photograph of the 1970s or the tax photographs of about 1940."
+  "photos": [
+   {
+    "link": "http://guns.filminspector.com/2019/08/then-and-now-broadway-and-23rd-street.html",
+    "archive": "web page, photographer and source not named",
+    "date": "1974 (caption of the page; not confirmed by an archive)",
+    "rights": "reference only",
+    "shows": "the crossing from the northwest, looking east along E 23rd: the whole lot and the walls behind it"
+   },
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/79001603_photos",
+    "archive": "National Park Service, National Register of Historic Places",
+    "callNumber": "79001603",
+    "date": "1979",
+    "rights": "US government file; reference only",
+    "shows": "fence, trucks and PARK sign of the lot, from the Broadway side"
+   }
   ],
-  "verdict": "wrong building",
-  "why": "The game's two 4-storey houses are invented. The tower there today is of 1985; what stood here in 1974 is not in the records.",
-  "noMass": "nothing is known of 1974"
+  "confidence": "A",
+  "openQuestions": [
+   "The date 1974 is the caption of a web page without a named source; cars and the 1979 picture fit it.",
+   "Exact edges of the lot: read from the picture, not from a map."
+  ],
+  "verdict": "should not exist",
+  "why": "The game's two 4-storey houses are invented: the photograph dated 1974 and the one of 1979 show an open parking lot. But a story place of the game is in 2814: do not take it away before that is decided."
  },
  {
   "lot": "1-00851-7502",
@@ -1280,11 +1324,19 @@
   "storeys": "9 (game and records; not seen)",
   "footprint": "as in the game",
   "use": "loft building",
-  "front": null,
+  "front": "Front not seen. West side seen over the parking lot: a high bare brown brick wall, darker at the bottom where a lower house once stood against it, one narrow slit of small windows, two or three wooden water tanks on the roof.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
+  "photos": [
+   {
+    "link": "http://guns.filminspector.com/2019/08/then-and-now-broadway-and-23rd-street.html",
+    "archive": "web page, photographer and source not named",
+    "date": "1974 (caption of the page; not confirmed by an archive)",
+    "rights": "reference only",
+    "shows": "west wall and roof tanks"
+   }
+  ],
   "confidence": "D",
   "openQuestions": [
    "No photograph under this lot number: the front is not described."

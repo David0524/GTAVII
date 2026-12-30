@@ -83,6 +83,15 @@
    },
    "open": [
     "Grade B: by the filings in LP-1609 the front above the shop was not changed after: fronts of 1886 and 1894; storefronts changed several times, last shortly before 1989; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+   ],
+   "shops1974": [
+    {
+     "place": "61-65 West 23rd Street",
+     "name": "Plaidland",
+     "trade": "not known",
+     "source": "title of a photograph by Edmund V. Gillon in a museum catalog, seen only as a search result; his pictures of this street are dated about 1974 and 1975",
+     "certain": false
+    }
    ]
   },
   "12#1": {
@@ -358,14 +367,23 @@
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 888-889",
     "lastChange": "front of 1880; storefront of 1953"
-   }
+   },
+   "shops1974": [
+    {
+     "place": "ground floor",
+     "name": "Roberts Furniture Clearance Center",
+     "trade": "second-hand office and home furniture",
+     "source": "history of the house at daytoninmanhattan.blogspot.com (December 31, 2014): \"in the 1970s\"",
+     "certain": false
+    }
+   ]
   },
   "20": {
    "address": "39-41 West 23rd Street, through to West 24th Street",
    "storeys": 0,
    "use": "parking lot",
    "front": "Open lot through the block with parked cars and a small light booth at the left; the bare dark brick side wall of the western neighbor, fire escapes and water tanks behind.",
-   "confidence": "B",
+   "confidence": "A",
    "verdict": "should not exist",
    "why": "The game has an invented 6-storey house. The Ladies' Mile report gives a parking lot from 1966 on, and the 1980s photograph shows it.",
    "noRecord": true,
