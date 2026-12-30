@@ -119,7 +119,7 @@ COVER = [  # (path pattern, the words of the credit line that covers it) or (pat
  (r"public/characters/(rb|rbg|rbh|crowd|hair)/", "Microsoft Rocketbox"), (r"public/characters/moves\.bin", "100STYLE"), (r"public/characters/anims\w*\.bin", "Quaternius"),
  (r"public/characters/fabric_", "Poly Haven fabric scans"), (r"public/characters/body\w*\.bin|public/characters/hair_(locks|clumps)", "MakeHuman"), (r"public/characters/(skins_|hair_strands|[^/]+\.(json|md|txt)$)", "ours: made by our own tools"),
  (r"public/characters/", "MakeHuman"),
- (r"public/data/(chunks/|streets\.json|world\.json|skyline\.bin|parks\.json|furniture\.json|lanes\.bin|curbtrash\.json|shopwork\.json|ui/places\.json|roadnoise\.bin|interiors/)", "OpenStreetMap"),
+ (r"public/data/(chunks/|streets\.json|world\.json|skyline\.bin|parks\.json|furniture\.json|lanes\.bin|busstops\.json|curbtrash\.json|shopwork\.json|ui/places\.json|roadnoise\.bin|interiors/)", "OpenStreetMap"),
  (r"public/data/terrain\.bin", "NYC Open Data"), (r"public/data/(gi/|ui/licences\.json)", "ours: light baked from our own scene; the license texts themselves"), (r"public/map/", "OpenStreetMap"),
  (r"public/fonts/T74(Heros|HerosCn|Schola|Cursor)-", "TeX Gyre"), (r"public/fonts/LibreFranklin-", "Libre Franklin"), (r"public/fonts/PatrickHand-", "Patrick Hand"), (r"public/fonts/Caveat-", "Caveat"), (r"public/fonts/CedarvilleCursive-", "Cedarville Cursive"),
  (r"public/fonts/[^/]+\.(txt|md|css)$", "ours: license texts and our own style sheet"),

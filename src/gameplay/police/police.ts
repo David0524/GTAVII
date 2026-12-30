@@ -65,7 +65,7 @@ export interface Report {
   /** somebody has looked into the room it was reported from */
   looked?: boolean;
   /** whoever was sent has been there */
-  reached?: boolean;
+  reached?: boolean; /** since when (police time) */ reachedAt?: number;
   /** when the others last heard on the radio where he is */
   toldAt?: number;
   /** the way he was going when he was last seen (unit vector), and the point it was taken from */
@@ -175,6 +175,8 @@ const THINK = 0.2;
 const NOTICE = 5;
 /** seconds between two calls of the man who runs behind him */
 const RADIO_EVERY = 7;
+/** seconds the first man there looks about before a small case may go cold */
+const LOOK_ROUND = 20;
 /** out of breath an officer falls into a jog, and which jog depends on the man (his wind is 70 to 110): the heavy one drops behind a lead who is winded himself (3.2 m/s), the fit one gains on him */
 const JOG = [2.8, 3.8] as const;
 /** ... and on the man they want: nobody runs his heart out over a bloody nose, everybody does after a shooting (by level) */
@@ -468,8 +470,8 @@ export class Police extends Emitter<PoliceEvents> {
       const chasing = r.units.some((id) => { const u = this.units.get(id); return u && (u.state === 'pursuit' || u.state === 'combat' || u.state === 'encounter' || ((u.state === 'approach' || u.state === 'suspicious') && u.lostFor < 5)); }); // (nor while somebody who sees him is on the way over: two men stood across Broadway from him until the case was closed)
       // no case goes cold before anybody has looked into the very place it was reported from (45 minutes of radio about the Corwin, and nobody came in: playtest)
       // nor while the first man they sent is still on his way: he gets there and looks about (three minutes at most)
-      r.reached ||= r.units.some((id) => { const u = this.units.get(id); return !!u && u.state !== 'enroute' && u.state !== 'post' && u.state !== 'leave'; });
-      const coming = !r.reached && r.age < 180 && this.payoffOf(r.precinct) < 0.5 && /* (a house on the pad has other things to do) */ (r.pending.length > 0 || r.units.some((id) => this.units.get(id)?.state === 'enroute'));
+      r.reached ||= r.units.some((id) => { const u = this.units.get(id); return !!u && u.state !== 'enroute' && u.state !== 'post' && u.state !== 'leave' && u.state !== 'parked'; }); if (r.reached) r.reachedAt ??= this.time; // (a car that has pulled in is not yet a man on the spot)
+      const coming = (!r.reached || this.time - r.reachedAt! < LOOK_ROUND) && r.age < 180 && this.payoffOf(r.precinct) < 0.5 && /* (a house on the pad has other things to do) */ (r.pending.length > 0 || r.units.some((id) => this.units.get(id)?.state === 'enroute'));
       if (!chasing && !(s && this.unlooked(r, s))) { const cooler = r.heat - this.coolRate(r, s, r.heat, r.sinceSighting) * dt; r.heat = coming ? Math.max(cooler, Math.min(r.heat, TIER_HEAT[0])) : cooler; }
       // two cars and more on a case: whoever has him in sight says every few seconds where he runs, and the rest come there, not to where it began
       if (s && tierOf(this.effHeat(r)) >= 2 && r.sinceSighting < 1 && this.time - (r.toldAt ?? -1e9) > RADIO_EVERY && r.units.some((id) => this.units.get(id)?.state === 'pursuit')) { r.toldAt = this.time; this.relays.push({ at: this.time + this.relayDelay, r: r.id, pos: [...s.pos] as [number, number, number], who: '' }); }
