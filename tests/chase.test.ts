@@ -186,3 +186,9 @@ test('the dark waits till he has said his say on the drive (M15 o7, the ice is t
   host.carryTo = () => { dark++; return new Promise(() => {}); }; host.loadDialogue = (q: string) => { if (q === 'dlg.m15_ice_drive') asked++; return new Promise(() => {}); }; Object.assign(r.p, from, { inCar: true }); r.rt.begin(def, k); r.run(4); assert.equal(asked, 0);
   r.set(st({ x: end.x, z: end.z - 180, distance: 12, visible: true })); Object.assign(r.p, { z: end.z - 192 }); r.run(2); assert.equal(asked, 1, 'on the way'); r.set(st({ ...end, distance: 12, visible: true, state: 'arrived' })); Object.assign(r.p, { z: end.z - 12 }); r.run(10); assert.equal(dark, 0, 'he is still speaking'); r.run(30); assert.equal(dark, 1, 'but not for ever');
 });
+
+test('a truck that waits for him is not lost before he has caught up with it; after that it is (M15 o7, his car a block away)', () => {
+  const o = { type: 'follow', target: 'vehicle_role.ice_truck', keepWithinM: 80 } as never, c = { kind: 'tail', dest: null, safe: [], spec: { who: 'vehicle_role.ice_truck', role: 'driver', body: 'car', x: 0, z: 0, waits: 40, route: [{ x: 0, z: 400 }] } } as never;
+  const s = (distance: number) => ({ x: 0, z: 0, distance, visible: false, state: 'going', notice: 0, unseenS: 30, closeS: 0 }) as never, j = (d: number) => judgeChase(c, o, s(d), { x: 0, z: -d }, 5, false);
+  assert.equal(j(66), null); assert.equal(j(140), null, 'round the block'); assert.equal(j(400), 'lost', 'he drove away'); assert.equal(j(30), null); assert.equal(j(140), 'lost', 'he had it and let it go');
+});
