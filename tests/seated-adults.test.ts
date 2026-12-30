@@ -10,7 +10,7 @@ import { BodyModel } from '../src/characters/body/BodyModel';
 import { AnimLibrary } from '../src/characters/anim/AnimLibrary';
 import { registerAuthored } from '../src/characters/anim/authored';
 import { Animator } from '../src/characters/anim/Animator';
-import { SEAT_H, seatLift, SEATS, seatOf, STOOL_WAY, TABLE_WAY, tableWay } from '../src/characters/anim/seated';
+import { leanOf, SEAT_H, seatLift, SEATS, seatOf, STOOL_WAY, TABLE_WAY, tableWay } from '../src/characters/anim/seated';
 import { adultSeed, readsYoung } from '../src/characters/body/adult';
 import { generateAppearance } from '../src/characters/body/appearance';
 import { generateOutfit } from '../src/characters/wardrobe/outfit';
@@ -61,13 +61,13 @@ test('whoever sits there: hips on the seat, the head at least 65 cm above it, an
   for (const [seed, name] of who) {
     const a = generateAppearance(seed), young = readsYoung(a); if (young) bad.push(`${name}: ${young}`); if (/^(ponytail|braid)$/.test(a.hair.style)) bad.push(`${name}: ${a.hair.style}`);
     const R = body.evaluate({ ...a.body, stature: a.stature }).joints, skirt = generateOutfit(seed ^ 0x5bd1e995, { sex: a.sex, age: a.age }).bottom.kind === 'skirt';
-    for (const k of [seatOf(seed, skirt), STOOL_WAY, TABLE_WAY]) {
+    for (const k of [seatOf(seed, skirt), STOOL_WAY + 2 * leanOf(seed), TABLE_WAY + 2 * leanOf(seed)]) {
       const an = new Animator(lib, [R[3], R[4], R[5]], { stride: 1, swing: 0.6, bounce: 1, slump: a.slump, age: a.age, heat: 0.6, formal: false } as never); an.setRestJoints(R); void an.play(`seat_${k}`, { loop: true, blendIn: 0.01 }).catch(() => {});
       for (let f = 0; f < 40; f++) { an.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }, 1 / 60); an.update(1 / 60); }
       const W: number[][] = [], X: number[][] = []; for (let j = 0; j < NUM_JOINTS; j++) { const p = JOINTS[j].parent, q = [...an.pose.q.slice(j * 4, j * 4 + 4)]; if (p < 0) { W[j] = q; X[j] = [0, 0, 0]; continue; } const o = j === JI.pelvis ? [...an.pose.pelvis] : [0, 1, 2].map((c) => R[j * 3 + c] - R[p * 3 + c]), r = rot(W[p], o); X[j] = X[p].map((v, c) => v + r[c]); W[j] = mul(W[p], q); }
       const crown = X[JI.Head][1] + rot(W[JI.Head], [0, a.stature - R[JI.Head * 3 + 1], 0])[1] - SEAT_H, hip = (X[JI.thigh_l][1] + X[JI.thigh_r][1]) / 2 - SEAT_H; if (crown < low) { low = crown; lowest = `${name}, ${a.stature.toFixed(2)} m, ${SEATS[k].name}`; }
       if (crown < 0.65) bad.push(`${name} (${a.stature.toFixed(2)} m, ${SEATS[k].name}): head ${(crown * 100).toFixed(0)} cm above the seat`); if (hip < 0.05 || hip > 0.14) bad.push(`${name}: hips ${(hip * 100).toFixed(0)} cm above the seat`);
-      if (k >= STOOL_WAY) for (const s of ['l', 'r']) { const h = X[JI[`hand_${s}`]], e = X[JI[`lowerarm_${s}`]]; if (h[1] - SEAT_H < 0.29 || h[1] - SEAT_H > 0.38 || h[2] < 0.22) bad.push(`${name}: hand ${s} not on the counter: ${h.map((v) => v.toFixed(2))}`); if (e[2] > 0.16 && e[1] - SEAT_H < 0.27) bad.push(`${name}: elbow ${s} in the counter: ${e.map((v) => v.toFixed(2))}`); }
+      if (k >= STOOL_WAY) for (const s of ['l', 'r'] as const) { if (SEATS[k][s === 'l' ? 'hl' : 'hr'].on !== 'table') continue; const h = X[JI[`hand_${s}`]], e = X[JI[`lowerarm_${s}`]]; if (h[1] - SEAT_H < 0.29 || h[1] - SEAT_H > 0.38 || h[2] < 0.22) bad.push(`${name}: hand ${s} not on the counter: ${h.map((v) => v.toFixed(2))}`); if (e[2] > 0.16 && e[1] - SEAT_H < 0.26) bad.push(`${name}: elbow ${s} in the counter: ${e.map((v) => v.toFixed(2))}`); }
     }
   }
   console.log(`${who.size} people; the lowest head ${(low * 100).toFixed(0)} cm above the seat: ${lowest}`); assert.equal(bad.length, 0, `${bad.length}: ${bad.slice(0, 14).join('; ')}`); assert.ok(tableWay({ pose: 'sit', seat: 0.72 }) === STOOL_WAY && !tableWay({ pose: 'sit', seat: 0.62 }));

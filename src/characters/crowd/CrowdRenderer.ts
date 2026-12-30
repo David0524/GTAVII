@@ -72,8 +72,8 @@ import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/h
 import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
-import { seatLift, tableWay } from '../anim/seated';
-import { castStreet, castRoom, FACE_R, streetMix, farthest, otherClothes, roomRole, twinsSoon } from './casting';
+import { isLeaning, leanOf, seatLift, tableWay } from '../anim/seated';
+import { adultTrade, atDeuce, castStreet, castRoom, FACE_R, fitsAdultPlace, isBar, streetMix, farthest, otherClothes, roomRole, twinsSoon } from './casting';
 import { adultSeed, SMOOTH_HEADS, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
@@ -185,7 +185,7 @@ interface AgentState { /** waiting for the cut on their head since */ cutSince?:
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
-  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; /** a colour of theirs that shows from afar */ loud?: string; /** their near body put its bag away for the table */ atTable?: boolean; nearAction?: string; startled?: boolean; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground; the sim has been told where; it means them to fetch it */ dropped?: boolean; bagTold?: boolean; fetching?: boolean; picking?: boolean;
+  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; /** a colour of theirs that shows from afar */ loud?: string; /** their near body put its bag away for the table; and looked at it */ atTable?: boolean; ate?: boolean; nearAction?: string; startled?: boolean; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground; the sim has been told where; it means them to fetch it */ dropped?: boolean; bagTold?: boolean; fetching?: boolean; picking?: boolean;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
   /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean; /** the archetype its near body was built as */ arch?: string; /** the sim's state last frame */ simState?: string;
@@ -402,6 +402,16 @@ export class CrowdRenderer {
   private planCache = new Map<string, number[]>();
   private looks: ReturnType<CrowdRenderer['personOf']>[] | null = null;
   /** Template index for an agent over the full plan: its archetype's templates, else its family's, else general. */
+  /** bars seen so far, by squares of 25 m: whoever is at the bar shows where one is, and it stays one */
+  private bars = new Set<string>();
+  private noteBars(list: readonly AgentView[]) { for (const a of list) if (isBar(a.archetype)) (this.bars ??= new Set()).add(`${Math.floor(a.x / 25)},${Math.floor(a.z / 25)}`); }
+  /** by the movie houses, on Eighth Avenue, round a bar, or in the trade (casting.ts): nobody short, nobody with a smooth face */
+  private adultPlace(a: AgentView): boolean {
+    if (adultTrade(a.archetype) || atDeuce(a.x, a.z)) return true; if (!this.bars?.size) return false;
+    const i = Math.floor(a.x / 25), k = Math.floor(a.z / 25); for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) if (this.bars.has(`${i + u},${k + v}`)) return true; return false;
+  }
+  private tallCache = new Map<number, boolean>();
+  private templateTall(i: number) { let t = this.tallCache.get(i); if (t === undefined) { const s = this.templateSpec(i).seed; this.tallCache.set(i, (t = adultSeed(s, this.heads ? 'scan' : 'own') === s)); } return t; }
   private wantedTemplate(a: AgentView): number {
     let ids = this.planCache.get(a.archetype);
     if (!ids && a.archetype.includes('occupant.')) {
@@ -426,6 +436,7 @@ export class CrowdRenderer {
     // people in a room fit what they do there (casting.ts); the classes in uniform have their own bodies above
     const role = this.pool && roomRole(a.archetype); if (role && !occupantClass(a.archetype) && !this.personOf(ids[0])?.job) { const l = castRoom(role, a.variant, this.looks ??= this.plan.map((_, i) => this.personOf(i))); if (l.length) ids = l; }
     let wide: number[] | undefined; if (!role && this.pool && /^(npc\.)?(commuter|gc_commuter|shopper|loiterer)$/.test(a.archetype)) { wide = ids; ids = castStreet(ids, a.variant, this.looks ??= this.plan.map((_, i) => this.personOf(i)), streetMix(a.x, a.z, this.hour)); }
+    if (this.adultPlace(a)) { const fit = (l: number[]) => l.filter((i) => { const p = this.personOf(i); return p ? fitsAdultPlace(p) : this.templateTall(i); }), l = fit(ids), w = wide && fit(wide); if (l.length) ids = l; else if (w?.length) ids = w; else { const any = fit(this.plan.map((_, i) => i).filter((i) => !this.personOf(i)?.job && this.plan[i].kind === 'general')); if (any.length) ids = any; } wide = w; }
     const k0 = hash2(a.variant, 0x51) % ids.length;
     return this.pool && ids.some((i) => this.poolIdx.has(i)) ? this.farthestCopy(a, ids, k0, wide) : ids[k0];
   }
@@ -438,7 +449,7 @@ export class CrowdRenderer {
   /** open umbrellas in the batch, by cloth; where each template's fist is in each frame of its umbrella clips; the atlas's one frame at rest */
   private umbrellas: number[] = []; private grips = new Map<number, { f0: number; xyz: Float32Array }>(); private restFrame = -1;
   private umbrellaAt(id: number, x: number, y: number, z: number) { const s = this.umbrellas; if (s.length) this.batch!.push(s[hash2(id, 0x0b) % s.length], x, y, z, (hash2(id, 7) % 628) / 100, this.restFrame, this.restFrame, 0, 1); }
-  private does(T: Template, a: AgentView) { const r = a.id === this.pusher && a.speed > 0.15 && !/^down|get_?up|stumble/i.test(a.state) ? { crowd: 'push', near: 'push_rack' } : stateAction(T.kind, a); return r && withBag(r.crowd, !!T.bag) === 'no' ? null : r?.near === 'seat' ? { crowd: r.crowd, near: `seat_${T.seat}` } : r; }
+  private does(T: Template, a: AgentView) { const r = a.id === this.pusher && a.speed > 0.15 && !/^down|get_?up|stumble/i.test(a.state) ? { crowd: 'push', near: 'push_rack' } : stateAction(T.kind, a); return r && withBag(r.crowd, !!T.bag) === 'no' ? null : r?.near === 'seat' ? { crowd: r.crowd, near: `seat_${T.seat}` } : r?.crowd === 'sit_high' ? { crowd: r.crowd, near: `seat_${+r.near.slice(5) + 2 * leanOf(T.appearance.seed)}` } : r; }
   private umbrellaOf(a: AgentView, T: Template, f0: number, f1: number, t: number) {
     const g = this.grips.get(T.index); if (!g) return; const at = (f: number, c: number) => g.xyz[(T.frameBase + f - g.f0) * 3 + c], m = (c: number) => at(f0, c) + (at(f1, c) - at(f0, c)) * t, w = a.yaw + this.yawOff, s = Math.sin(w), k = Math.cos(w), x = m(0), z = m(2);
     this.umbrellaAt(a.id, a.x + x * k + z * s, a.y + m(1), a.z + z * k - x * s);
@@ -537,7 +548,7 @@ export class CrowdRenderer {
 
   /** the pool person, if the archetype could be them: written kinds (persons.ts KIND) say which sex and ages */
   private fits<P extends { sex: number; age: number }>(archetype: string, p: P | null): P | null {
-    const k = KIND[archetype.replace(/^npc\./, '')]; return p && (!k || ((k.sex === undefined || (p.sex >= 0.5 ? 1 : 0) === k.sex) && p.age >= k.age[0] && p.age <= k.age[1])) ? p : null;
+    const k = KIND[archetype.replace(/^npc\./, '')]; return p && (!k || ((k.sex === undefined || (p.sex >= 0.5 ? 1 : 0) === k.sex) && p.age >= k.age[0] && p.age <= k.age[1] && (!k.tall || fitsAdultPlace(p as never)))) ? p : null;
   }
   /** Pool people have one look each: someone new takes the first person (from their own hash on) with no copy within COPY_R,
    *  else the one whose nearest copy is furthest away. Once per agent, when the renderer first sees it. */
@@ -545,7 +556,7 @@ export class CrowdRenderer {
    *  order of the list they stood next to each other in front of the camera */
   private casting = new Map<number, { x: number; y: number; z: number; want: number; vx: number; vz: number }>();
   private castNearest(list: readonly AgentView[]) {
-    this.casting.clear(); if (!this.pool || !this.poolIdx.size) return; let n = 0; for (const a of list) if (!this.agents.has(a.id)) n++; if (n < 12) return;
+    this.casting.clear(); this.noteBars(list); if (!this.pool || !this.poolIdx.size) return; let n = 0; for (const a of list) if (!this.agents.has(a.id)) n++; if (n < 12) return;
     const d = (a: AgentView) => Math.hypot(a.x - this.cp.x, a.z - this.cp.z); for (const a of list.filter((q) => !this.agents.has(q.id)).sort((p, q) => d(p) - d(q))) { const [vx, vz] = this.walkOf(a, undefined); this.casting.set(a.id, { x: a.x, y: a.y, z: a.z, want: this.wantedTemplate(a), vx, vz }); }
   }
   private farthestCopy(a: AgentView, all: number[], k0: number, wide?: number[]): number {
@@ -591,7 +602,7 @@ export class CrowdRenderer {
       if (frame - (st.seen ?? -1e9) < 90) continue;
       const me = this.personOf(st.want); if (!me || writtenPerson(a.archetype)) continue;
       let twin = false; for (const [id, s] of this.agents) { if (id === a.id || s.want === undefined) continue; const same = s.want === st.want, dx = s.lastX - a.x, dz = s.lastZ - a.z; if (same ? twinsSoon(dx, dz, s.vx - st.vx, s.vz - st.vz) : !!me.headId && Math.hypot(dx, dz) < FACE_R && this.personOf(s.want)?.headId === me.headId) { twin = true; break; } }
-      if (!twin) continue;
+      if (!twin && !(this.adultPlace(a) && !me.job && !fitsAdultPlace(me))) continue;
       const w = this.wantedTemplate(a); if (w !== st.want && this.templates[w]) { if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; st.upgrading = false; } st.want = w; st.kOk = false; st.seed = undefined; this.stats.parted++; } return;
     }
   }
@@ -779,7 +790,7 @@ export class CrowdRenderer {
     // the kinds (muggers, movers...) keep a body each, of the right sex and age: after the re-roll, which could undo it
     if (!who && !fixed) { const k = personSeed(a.archetype, seed); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
     // nobody anyone would take for under 25 (body/adult.ts): the next person of the same sex who isn't
-    if (!who && !fixed && !KIND[a.archetype.replace(/^npc\./, '')]) { const k = adultSeed(seed); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
+    if (!who && !fixed && !KIND[a.archetype.replace(/^npc\./, '')]) { const k = adultSeed(seed, this.adultPlace(a) ? (this.heads ? 'scan' : 'own') : undefined); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
     if (sig && who && st.dyeK) sig += `|${st.dyeK}`;
     if (!this.cutHere(who, st)) { st.pending = false; st.retryAt = performance.now() + 250; return; }
     st.outfitSig = sig; st.seed = seed; this.stats.nearAsked++;
@@ -803,7 +814,7 @@ export class CrowdRenderer {
       this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: OLD_NEAR_ID ? a.id : id0, req, seed, dye: who ? st.dye : null, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
     };
     if (!this.heads) { post(null); return; }
-    const used = new Set<string>(roomRole(a.archetype) ? [...YOUNG_HEADS, ...SMOOTH_HEADS] : YOUNG_HEADS);
+    const used = new Set<string>(roomRole(a.archetype) || this.adultPlace(a) ? [...YOUNG_HEADS, ...SMOOTH_HEADS] : YOUNG_HEADS);
     for (const s of this.agents.values()) if (s.headId && (s.near || s.pending)) used.add(s.headId);
     const id = who ? who.headId : this.heads.pick(generateAppearance(seed), used);
     st.headId = id;
@@ -1089,13 +1100,16 @@ export class CrowdRenderer {
               void st.near.animator.play(act, { loop: !once, blendIn: want === 'get_up_prone' ? 0.2 : once && !want.startsWith('get_up') ? 0.08 : 0.3 }).catch(() => {});
             }
             st.nearAction = want;
-            st.near.holdProp(propFor(want, a.carry)); const table = /^seat_[67]$/.test(want); if ((T.bag || T.holds || table || st.atTable) && !st.dropped) st.near.setCarried(!(table || (T.bag && /^(umbrella|eat_walk|sip_walk|sit_stoop|seat_\d)$/.test(want)))); /* (at a table both arms lie on it: a bag in either hand hung in the air over the counter) */ st.atTable = table;
+            st.near.holdProp(propFor(want, a.carry)); const table = isLeaning(want); st.near.animator.tableUp = table && a.sitting?.table !== undefined ? a.sitting.table - a.sitting.top : undefined; if ((T.bag || T.holds || table || st.atTable) && !st.dropped) st.near.setCarried(!(table || (T.bag && /^(umbrella|eat_walk|sip_walk|sit_stoop|seat_\d)$/.test(want)))); /* (at a table both arms lie on it: a bag in either hand hung in the air over the counter) */ st.atTable = table;
           }
           if (a.startled && !st.startled) void st.near.animator.play('startle', { loop: false, blendIn: 0.06 }).catch(() => {}); st.startled = a.startled; st.near.animator.scared = a.speed > 1.5 && /flee|panic|scared/.test(a.state);
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
           // the head turns to whoever the sim says (not lying down, falling or getting up)
           const facing = a.yaw + this.yawOff, g0 = st.gaze ?? 0, g1 = (st.gaze = gazeStep(g0, (st.oneShot && this.clock < st.oneShot.until) || /^down|get_?up|dead/i.test(a.state) || a.pose === 'lie' ? null : gazeAngle(a.x, a.z, facing, a.lookX, a.lookZ), dt));
-          if (g1) st.near.lookAt(GAZE.set(a.x + Math.sin(facing + g1) * 4, a.y + T.height * 0.93, a.z + Math.cos(facing + g1) * 4)); else if (g0) st.near.lookAt(null);
+          // at a table with nobody to look at: most of the time the eyes are down on what stands there, now and then up at the room (everybody stared ahead: oversight, 30 Dec)
+          const own = !g1 && st.atTable && a.sitting?.table !== undefined, up = own && (this.clock * 0.11 + st.phase * 7) % 1 > 0.72, side = (((st.phase * 97) | 0) % 2 ? 0.45 : -0.45);
+          if (own) st.near.lookAt(up ? GAZE.set(a.x + Math.sin(facing + side) * 3, a.sitting!.top + 0.72, a.z + Math.cos(facing + side) * 3) : GAZE.set(a.x + Math.sin(facing) * 0.42, a.sitting!.table!, a.z + Math.cos(facing) * 0.42));
+          else if (g1) st.near.lookAt(GAZE.set(a.x + Math.sin(facing + g1) * 4, a.y + T.height * 0.93, a.z + Math.cos(facing + g1) * 4)); else if (g0 || st.ate) st.near.lookAt(null); st.ate = own;
           if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; if (a.umbrella && st.nearAction === 'umbrella' && this.batch) { const h = st.near.jointWorld('hand_r'), m = st.near.jointWorld('middle_01_r'); this.umbrellaAt(a.id, h.x * 0.35 + m.x * 0.65, h.y * 0.35 + m.y * 0.65, h.z * 0.35 + m.z * 0.65); } }
           st.near.object.visible = visible;
           near++; if (visible) shown++;

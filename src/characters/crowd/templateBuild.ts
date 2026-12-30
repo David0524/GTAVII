@@ -6,7 +6,7 @@
 import type { BodyModel } from '../body/BodyModel';
 import type { AnimLibrary } from '../anim/AnimLibrary';
 import { generateAppearance, dutyFit } from '../body/appearance';
-import { seatOf } from '../anim/seated';
+import { leanOf, seatOf } from '../anim/seated';
 import { generateOutfit } from '../wardrobe/outfit';
 import { assemble } from '../build/assemble';
 import { kitFor } from '../wardrobe/kits';
@@ -45,7 +45,7 @@ export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSp
   const rig = outfit.bottom.kind === 'skirt' && !OLD_SKIRT ? rigSkirt(lod2.main, lod2.joints, 'crowd', kg?.meta.hang) : null;
   if (rig && lod3) rigSkirt(lod3.main, lod3.joints, 'crowd', kg?.meta.hang);
   const seat = seatOf(s.seed, outfit.bottom.kind === 'skirt');
-  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: crowdSwing(appearance.gait.swing), bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance), weight: appearance.body.macro.weight, sex: appearance.sex > 0.5 ? 'm' : 'f', carry: carries(outfit.props), skirt: outfit.dress || outfit.bottom.kind === 'skirt' }, s.kind, { index: s.i, extra: s.actions }, rig, seat);
+  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: crowdSwing(appearance.gait.swing), bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance), weight: appearance.body.macro.weight, sex: appearance.sex > 0.5 ? 'm' : 'f', carry: carries(outfit.props), skirt: outfit.dress || outfit.bottom.kind === 'skirt' }, s.kind, { index: s.i, extra: s.actions }, rig, seat, leanOf(s.seed));
   return { appearance, outfit, seat, kit: !!(kc && kg),
     /** where the right fist closes, at rest (umbrella.ts) */
     grip: [0, 1, 2].map((c) => lod2.joints[JI.hand_r * 3 + c] * 0.35 + lod2.joints[JI.middle_01_r * 3 + c] * 0.65) as [number, number, number],

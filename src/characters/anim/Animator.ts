@@ -127,6 +127,7 @@ export class Animator {
   setHands(l: 'relaxed' | 'grip' | 'pinch', r: 'relaxed' | 'grip' | 'pinch') { this.hands = { l, r }; this.buildHandPose(); }
   /** Rest joint positions (character space) for anatomically correct finger curl axes. */
   restJoints: Float32Array | null = null;
+  /** seated: how far the table or counter stands above the seat (m); undefined: as most do (seated.ts TABLE_UP) */ tableUp?: number;
   private fistPose = new Pose();
   /** the axis each wrist bends about, toward the palm */
   private wrist = { l: [0, 0, 0], r: [0, 0, 0] };
@@ -751,7 +752,7 @@ export class Animator {
     // a jacket over the arm, a cup of coffee: that arm holds it, walking or standing, and gives a little with the step
     { const h = HOLDS[this.p.carry ?? ''], i = h ? lib.byName.get(h.clip) : undefined; if (h && i !== undefined && !crouch && this.grounded) { let f = 1; for (const a of this.actions) if (!a.said) f *= 1 - Math.min(1, a.w); blendInto(out, this.sampleAbs(i, this.time % 2), 0.93 * f * (1 - sm(2.4, 3.4, Math.abs(this.vz))), ARM_MASK[h.s]); } }
     if (!OLD_FLOOR && this.restJoints) this.keepOnFloor(out);
-    if (this.restJoints) for (const a of this.actions) if (a.w > 0.01 && a.name.startsWith('seat_')) sitDown(out.q, out.pelvis, this.restJoints, +a.name.slice(5), Math.min(1, a.w));
+    if (this.restJoints) for (const a of this.actions) if (a.w > 0.01 && a.name.startsWith('seat_')) sitDown(out.q, out.pelvis, this.restJoints, +a.name.slice(5), Math.min(1, a.w), this.tableUp);
   }
   private stanceW = 1; private restW = 1; private turnW = 0;
 
