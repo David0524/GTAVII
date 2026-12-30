@@ -56,3 +56,7 @@ The carts themselves are drawn by engine (src/engine/vendorCarts.ts, 1f28867a0).
 
 `case_corned`, `case_beef`, `case_turkey`, `case_tongue`, `case_salami` (sliced, a tray each), `case_slaw`, `case_potato`, `case_liver`, `case_knish`, `case_whole` (two pastramis, two corned beefs), `steam_meats` (the box full), `pastrami_board`, `pickle_bowl`: all on the `case` sheet, so the counter is one draw and one for shade, 24,000 triangles at most. Places: `interior.zelnicks` in `places.ts`, for the room as in interiors-look-74 f21b4ec55 (the counter's face at x 11.11). If the room's width changes, they move with it by hand.
 A room's second group (`'interior.zelnicks#tables'`) has its own sheet. Royce Tackett's place stays empty until the scene calls `place`.
+
+## The `more` sheet
+
+`grilled_cheese`, `ham_rye`, `ham_roll`, `cruller`, `doughnut`, `potato_salad`, `pickled_egg`, `cold_noodles`, `beef_soup` (with its rice), `mung_pancake`, `barley_tea`, `highball` (half full, ice), `beer_short` (half full): one stage each. All of one sheet, so any of them may share a call of `place`. Food can't be seen through: the two bar glasses are the drink, the foot, the rim and a few lights on the wall. Fine from a stool or further, not for a close-up. Item pictures for the eleven foods: `public/food/items/<name>.webp`.
