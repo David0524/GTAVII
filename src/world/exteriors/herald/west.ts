@@ -21,7 +21,10 @@ const ROW: Record<string, number[]> = {
 };
 /** walls the color photographs show painted, on houses the row kit draws (building research, MISSION_WAYS_WEST.md: sure, paint of the 1980s): wall, cornice */
 const PAINTED: Record<number, [V3, V3]> = { 979: [[0.41, 0.4, 0.375], [0.02, 0.02, 0.021]], 834: [[0.56, 0.545, 0.5], [0.5, 0.485, 0.445]], 1735: [[0.15, 0.105, 0.085], [0.05, 0.043, 0.038]] /* 404 Eighth: dark, five floors, a head over its neighbors (photographs of 1923 and 1927, building research 2) */ };
-const painted = (s: BuildingSpec): BuildingSpec => { const p = PAINTED[s.gameId!]; if (!p) return s; const BP = 'brick_paint' as const; return { ...s, floors: s.floors.map((f, i) => (i ? { ...f, mat: BP } : f)), tint: { ...s.tint, brick_paint: [p[0][0] / 0.095, p[0][1] / 0.105, p[0][2] / 0.08], paint: p[1] }, cornice: { ...s.cornice, frieze: 'paint', corbel: 'paint', cap: 'paint' } }; };
+/** storeys counted in a photograph where the kit's rule by height gives another number: the heights from the shop up */
+const STOREYS: Record<number, number[]> = { 1735: [4.3, 3.05, 3.0, 2.95, 2.9] };
+const counted = (s: BuildingSpec): BuildingSpec => { const h = STOREYS[s.gameId!]; return h ? { ...s, floors: h.map((v, i) => ({ ...s.floors[i === 0 ? 0 : i === h.length - 1 ? s.floors.length - 1 : 1], h: v })) } : s; };
+const painted = (s0: BuildingSpec): BuildingSpec => { const s = counted(s0), p = PAINTED[s.gameId!]; if (!p) return s; const BP = 'brick_paint' as const; return { ...s, floors: s.floors.map((f, i) => (i ? { ...f, mat: BP } : f)), tint: { ...s.tint, brick_paint: [p[0][0] / 0.095, p[0][1] / 0.105, p[0][2] / 0.08], paint: p[1] }, cornice: { ...s.cornice, frieze: 'paint', corbel: 'paint', cap: 'paint' } }; };
 const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const f = WEST_FRONTS.find((q) => q.id === id); if (!f || !f.faces.length) continue; const q0 = rowSpec(f, prev), r = { ...q0, spec: painted(q0.spec) }; prev = q0; const n = id % ENAMEL.length; rows.push(f.faces.some((q) => Math.hypot(q[2] - q[0], q[3] - q[1]) > 16) ? { ...r.spec, enamels: [...ENAMEL.slice(n), ...ENAMEL.slice(0, n)] } : r.spec); } }
 
 /** street faces with their doors [s, width, shop kind], as rowdata.ts gives them for these ids */
