@@ -258,6 +258,15 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 Guessed: colors and pictures of the glass, west end, annex, that the fence of 1908 still stood in 1974, door color, the clock's time (it does not run). The city data's stages (28, 35, 46, 65 m) fit the print of 1900 within about 2 m.
 
+### 392 to 398 Fifth Avenue, west side from W 36th St (block 838, lots 42, 45, 46; all gone since 2006)
+
+| Source | Date | Rights | Used for |
+|---|---|---|---|
+| New York Public Library, https://www.oldnyc.org/#708601f-a | 4 February 1929 | study only | The eleven-story corner (floors, window groups, brackets, ledges), the narrow plain house, the upper part of 396 |
+| Municipal Archives, https://80snyc.bdon.org/photos/1/00838/0042.jpg, 0045.jpg, 0046.jpg | c. 1982-87 | study only | The corner without its gable, on a dark modern base; the twin 396 and 398: banded piers, dark bays, arched and square small windows, gabled dormers, roof posts |
+
+Guessed: the lots' widths (shared out of the block's 26.1 m by the photographs), the twin's height, the base as early as 1974, the shops (plain trades until narrative names them), backs and roofs. The city data has other houses there (947, 948); this set takes the place of both.
+
 ### Gorham Building, 390 Fifth Avenue, southwest corner of W 36th St (block 837, lot 48; still stands)
 | Source | Date | License | What was taken |
 |---|---|---|---|
