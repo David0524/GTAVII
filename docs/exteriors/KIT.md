@@ -86,6 +86,10 @@ Other clear panes fade to the stocked room between 32 and 45 m, because interior
 - `cornice.deep = { pitch, rail?, bay? }` with `proj` 0.8 to 2 m and `h` 2 to 4 m: brackets, dentils, a lip, on request a balustrade `rail` m high (crown.ts). It miters round corners.
   Two lofts of three have one from `rowSpec`.
 - `floor.balcony`: a small balcony under each window. `floor.arch`: round heads on a pair. `floor.giant`: an arch through two storeys. `piers` may be a list; `order` gives them base and capital, `every: 2` skips lines.
+- `floor.frame = { mat, band, seg?, post?, roll?, bars?, every? }` (stoneFrame.ts): stone round every window at High too, where the plain surround leaves only the sill; flat or round arches, a post between a
+  pair, bars in a wide window, only every so many-th bay. Windows over 1.7 m wide never get a blind drawn all the way down.
+- `roofLife(k, y, things, lod, shadow)` (crown.ts): machine houses, tanks, stacks, ducts, vents, patches on a big flat roof, in map coordinates, called from `onRoof`.
+- `face.quiet = [s0, s1]`: no awnings, boards, cards or gates there. Shops close by themselves after dark, each at its own hour and with its own white (nodes.ts `shopHours`); a live room does not.
 - `spec.onRoof(k, y, lod, shadow)`: what stands on a part's roof. Anything seen from the air (the opening) wants it.
 - recorded.ts: `RECORDED[id]` lays a front's record over what the kit drew by lot. Look at it with `CAM=x,y,z,tx,ty,tz npx tsx tools/exteriors/wall/wall.ts <out> 60 front:<id>~<part>`.
 - The shop's window follows, in this order: a live room, the door's kind, the words on its sign (`dress[i].trade`), interiors' index, a made-up trade.
