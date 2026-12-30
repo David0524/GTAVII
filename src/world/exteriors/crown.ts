@@ -130,3 +130,13 @@ export function tileHoods(k: Kit, f: Kit['f'], L: number, at: number[], top: num
   k.col = null; k.resetState(); k.tint = { ...k.tint, brick_paint: wall }; const m = L / 2; k.poly('brick_paint', [[m - 1.7, top - 0.02, 0.05], [m + 1.7, top - 0.02, 0.05], [m, top + 0.75, 0.05]], [0, 0, 1], 0.9); k.poly('brick_paint', [[m + 1.7, top - 0.02, -0.25], [m - 1.7, top - 0.02, -0.25], [m, top + 0.75, -0.25]], [0, 0, -1], 0.8);
   k.poly('brick_paint', [[m - 1.7, top - 0.02, 0.05], [m, top + 0.75, 0.05], [m, top + 0.75, -0.25], [m - 1.7, top - 0.02, -0.25]], [-0.4, 0.9, 0], 0.9); k.poly('brick_paint', [[m, top + 0.75, 0.05], [m + 1.7, top - 0.02, 0.05], [m + 1.7, top - 0.02, -0.25], [m, top + 0.75, -0.25]], [0.4, 0.9, 0], 0.9);
 }
+
+/** a pediment on top of a cornice between s0 and s1: a triangle, or a flat arch (`curved`), its field set back behind a molded edge, in the paint `col` */
+export function pediment(k: Kit, f: Kit['f'], s0: number, s1: number, y: number, rise: number, curved: boolean, col: [number, number, number], lod: 0 | 1 | 2) {
+  k.f = f; k.resetState(); k.col = col; const n = curved ? (lod === 2 ? 4 : 10) : 2, F = 0.12, B = -0.25, E = 0.45, T = 0.16, top = (i: number): [number, number] => [s0 + ((s1 - s0) * i) / n, y + rise * (curved ? Math.sin((Math.PI * i) / n) ** 0.8 : 1 - Math.abs(1 - i))];
+  for (let i = 0; i < n; i++) { const [a, ya] = top(i), [b, yb] = top(i + 1), l = Math.hypot(b - a, yb - ya), nl: [number, number, number] = [-(yb - ya) / l, (b - a) / l, 0];
+    k.poly('paint', [[a, y, F], [b, y, F], [b, yb, F], [a, ya, F]], [0, 0, 1], 0.75); k.poly('paint', [[b, y, B], [a, y, B], [a, ya, B], [b, yb, B]], [0, 0, -1], 0.7);
+    k.poly('paint', [[a, ya + T, E], [b, yb + T, E], [b, yb + T, B], [a, ya + T, B]], nl, 0.95); k.poly('paint', [[a, ya, E], [b, yb, E], [b, yb + T, E], [a, ya + T, E]], [0, 0, 1], 0.9); k.poly('paint', [[a, ya, F], [b, yb, F], [b, yb, E], [a, ya, E]], [-nl[0], -nl[1], 0], 0.4); k.poly('paint', [[b, yb, B], [a, ya, B], [a, ya + T, B], [b, yb + T, B]], [0, 0, -1], 0.7); }
+  for (const [s, d] of [[s0, -1], [s1, 1]] as const) k.poly('paint', d < 0 ? [[s, y, B], [s, y, E], [s, y + T, E], [s, y + T, B]] : [[s, y, E], [s, y, B], [s, y + T, B], [s, y + T, E]], [d, 0, 0], 0.8);
+  k.col = null; k.resetState();
+}

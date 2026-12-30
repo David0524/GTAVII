@@ -7,7 +7,8 @@
  * painted boards (unlit), neon letters on a dark backing (glow at night), lightboxes (the panel glows, letters dark).
  */
 import * as THREE from 'three/webgpu';
-import { attribute, float, max, mix, step, texture, uv, vec2, vec3, min } from 'three/tsl';
+import { attribute, float, max, mix, step, texture, toneMappingExposure, uv, vec2, vec3, min } from 'three/tsl';
+import { facadeUniforms } from '../render/FacadeMaterial';
 import { MAX_SIGN_TEXTS, planStorefrontSigns, type PlannedSign, type WireIndexLike } from './storefrontText';
 import { heroSlots, seatHeroSigns } from './heroSigns';
 import { powerAt } from './PowerGrid';
@@ -127,9 +128,11 @@ export class Storefronts {
     const ink = max(a, keyline);
     mat.colorNode = mix(board, lett, ink);
     const night = storefrontUniforms.night;
+    // light boxes are switched on an hour before sunset, not with the street lamps (as strong against the daylight as FRANKLY ORANGE's, exteriors/nodes.ts)
+    const early = step(1165, facadeUniforms.minutes).mul(night.oneMinus()).mul(min(float(1), float(1.4).div(max(toneMappingExposure as any, float(0.01))))).mul(0.32);
     const neon = step(0.5, cell.w).mul(step(cell.w, 1.5)), box = step(1.5, cell.w);
     mat.emissiveNode = (vec3(lett).mul(a).mul(neon).mul(night).mul(5) as any)
-      .add(vec3(board).mul(ink.oneMinus()).mul(face).mul(box).mul(night).mul(0.75)).mul(powerAt());
+      .add(vec3(board).mul(ink.oneMinus()).mul(face).mul(box).mul(max(night.mul(0.75), early))).mul(powerAt());
 
     const mesh = new THREE.InstancedMesh(body, mat, n);
     mesh.count = 0; mesh.frustumCulled = false; mesh.name = 'storefrontSigns';

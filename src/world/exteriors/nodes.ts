@@ -546,9 +546,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const beacon: N = ctx.tower ? mix(float(1), ctx.tower, step(8000, hi).mul(step(hi, 9000))) : float(1);
     // 9000: a light box, milk plastic with tubes behind it: pale by day, soft by night
     // it burns from an hour before sunset; its plastic is one color by day whatever the tubes do behind it, dirt lies thin along the lower edge (uv.x: 0 there, 1 on top)
-    const boxed: N = step(9000, hi), hue: N = vc.div(max(vc.r, max(vc.g, vc.b)).max(0.001)), dust: N = float(1).sub(smoothstep(0.14, 0, uv().x).mul(0.3)), mB: N = ctx.minutes ?? uniform(1230), early: N = max(step(1165, mB), step(mB, 360)).mul(boxed).mul(float(1).sub(ctx.lightsOn));
+    // 10000 and up: a big store's show window, lit all day long at its night strength
+    const show: N = step(10000, hi), boxed: N = step(9000, hi).sub(show), hue: N = vc.div(max(vc.r, max(vc.g, vc.b)).max(0.001)), dust: N = float(1).sub(smoothstep(0.14, 0, uv().x).mul(0.3)), mB: N = ctx.minutes ?? uniform(1230), early: N = max(max(step(1165, mB), step(mB, 360)), step(0.35, wetU.wet as N)) /* (and all day in the rain) */.mul(boxed).mul(float(1).sub(ctx.lightsOn));
     g.colorNode = mix(g.colorNode as N, hue.mul(0.74).mul(dust), boxed); g.roughnessNode = mix(g.roughnessNode as N, float(0.45), boxed);
-    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(mix(float(1), dust.mul(1.12), boxed)).add(vc.mul(dust).mul(early).mul(dayLevel).mul(0.32)).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), max(ctx.lightsOn, show.mul(0.8)))).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(mix(float(1), dust.mul(1.12), boxed)).add(vc.mul(dust).mul(early).mul(dayLevel).mul(0.32)).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {
@@ -703,7 +704,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     } else pm2.emissiveNode = t.mul(vcA).mul(ctx.lampE);
     if (boxSign) { // the upright signs over the shops: tubes inside, on till their shop closes, then dark; stronger in the middle than at the ends
       const hrsB = shopHours(T, clamp(vc.r.sub(2).div(0.98), 0, 1), vc.b, ctx.minutes ?? uniform(1230)), lum: N = dot(t, vec3(0.3, 0.59, 0.11));
-      pm2.emissiveNode = (pm2.emissiveNode as N).add(t.mul(max(step(0.5, hrsB.open), float(1).sub(vc.g))).mul(lum.mul(0.35).add(0.6)).mul(ctx.lightsOn).mul(power).mul(wired));
+      pm2.emissiveNode = (pm2.emissiveNode as N).add(t.mul(max(step(0.5, hrsB.open), float(1).sub(vc.g))).mul(lum.mul(0.35).add(0.6)).mul(max(ctx.lightsOn, step(vc.r.sub(2).mul(50).add(1180), ctx.minutes ?? uniform(1230)).mul(dayLevel).mul(0.45))).mul(power).mul(wired));
     }
     return pm2;
   }

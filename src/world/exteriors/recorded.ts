@@ -1,6 +1,6 @@
 /** Row houses whose 1974 front is on record (docs/exteriors, building research): what the record says goes over what the kit drew by lot. Keyed by the map's id. */
 import type { BuildingSpec, FloorSpec } from './facade';
-import { domeTower, roofLife, tileHoods } from './crown';
+import { domeTower, pediment, roofLife, tileHoods } from './crown';
 import { frame, type MatKey } from './kit';
 const LIME: MatKey = 'limestone_smooth', PAINTED: MatKey = 'brick_paint';
 type V3 = [number, number, number];
@@ -118,13 +118,30 @@ const inWall = (s: BuildingSpec, mat: MatKey, tint: BuildingSpec['tint'], base =
 Object.assign(RECORDED, {
   1776: (s) => inWall(s, 'terracotta_buff', { terracotta_buff: [0.68, 0.55, 0.39], limestone_smooth: [0.82, 0.78, 0.68] }, 3), // 149-151 Fifth: limestone on three floors, buff brick on the ten above
   3687: (s) => inWall(s, LIME, { limestone_smooth: [0.98, 1.0, 1.04] }), // the Appellate Court: white marble gone gray
-  3367: (s) => iron(s, [0.3, 0.3, 0.29], [0.36, 0.36, 0.345], 2.2, [1.15, 1, 1, 0.85]), // 182 Fifth: painted iron, middle gray
   3983: (s) => ({ ...inWall(s, 'terracotta_buff', { terracotta_buff: [0.84, 0.81, 0.73] }), name: 'Sohmer Building', floors: inWall(s, 'terracotta_buff', {}).floors.map((f, i) => (i > 1 && i % 2 ? { ...f, courseAbove: 0.4 } : f)), onRoof: (k, oy, lod, shadow) => domeTower(k, -35.9, oy + s.roofH, 66.7, lod, shadow) }), // 170 Fifth, the Sohmer building: pale front, a ledge over every second floor, the domed tower on its corner
-  1395: (s) => inWall(s, LIME, { limestone_smooth: [0.93, 0.92, 0.87] }), // 174-176 Fifth: light cast stone
   3304: (s) => inWall(s, LIME, { limestone_smooth: [0.88, 0.84, 0.74] }), // 1121-1127 Broadway: limestone, warm pale
   1172: (s) => inWall(s, 'brick', { brick: [0.86, 0.8, 0.8], limestone_smooth: [0.96, 0.95, 0.92] }), // 172 Fifth: red brick with white cast stone
   2450: (s) => inWall(s, 'brick_paint', { brick_paint: coat([0.36, 0.36, 0.35]) }), // 160 Fifth: brick painted light gray
-  3665: (s) => ({ ...inWall(s, 'terracotta_buff', { terracotta_buff: [0.94, 0.95, 0.97] }), crown: 'parapet', cornice: { h: s.cornice.h, proj: 0.12 }, onRoof: (k, oy, lod, shadow) => roofLife(k, oy + s.roofH, [['t', -41, -2.2, 1.7], ['t', -45.2, -2.2, 1.7], ['t', -41, 2, 1.7], ['t', -45.2, 2, 1.7], ['h', -54, 0, 4, 3.4, 2.7]], lod, shadow) }), // 184 Fifth: white terracotta, its cornice gone, four tanks on the roof
+} satisfies Record<number, (s: BuildingSpec) => BuildingSpec>);
+/** the front's own frame, for what stands on it (its one street face; s runs from the face's start) */
+const onFront = (s: BuildingSpec, oy: number) => { const f = s.faces[0], L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), x = (f.b[0] - f.a[0]) / L, z = (f.b[1] - f.a[1]) / L; return { f: frame(f.a[0], oy, f.a[1], x, z, -z, x), L }; };
+/** Fifth Avenue from 174 to 184, the four beside No. 186 (docs/research 824: city photographs of the 1980s and report LP-1609 agree; B, No. 184 A) */
+Object.assign(RECORDED, {
+  /** 174-176: flat pale cast stone of 1928, three wide three-part windows on five floors, the second tallest, four thin piers with small capitals, a thin cornice */
+  1395: (s) => ({ ...s, heads: 'lintel', crown: 'corbel', reveal: 0.24, tint: { ...s.tint, limestone_smooth: [1.02, 1.0, 0.94], paint: [0.09, 0.09, 0.09] }, faces: faces(s, 4.0, 0.4), ...stack(s, 4.4, [1.2, 1, 1, 1, 0.95].map((q) => ({ q, mat: LIME, trim: LIME, kind: 'triple' as const, w: 1.08, sill: 0.8, top: 0.55, surround: false })), { h: 1.0, proj: 0.32, frieze: LIME, corbel: LIME, cap: LIME }, LIME, LIME),
+    piers: { fromFloor: 1, toFloor: 5, mat: LIME, w: 0.5, proj: 0.14, order: true } }),
+  /** 178-180: a double house of 1862 in dark brownstone: a tall metal bay window in each half on the second floor (1902), two floors of hooded windows, low attic windows in the frieze, a toothed
+   *  cornice, a pediment over the southern half */
+  3554: (s) => ({ ...s, heads: 'hood', crown: 'bracket', reveal: 0.26, orielDepth: 0.7, orielCant: 0.55, tint: { ...s.tint, brownstone: [0.4, 0.375, 0.365], stone: [0.5, 0.4, 0.34], paint: [0.085, 0.07, 0.058] }, faces: faces(s, 5.4, 0.3).map((f) => ({ ...f, gap: 1.25, oriels: [0, 1] })),
+    ...stack(s, 4.4, [{ q: 1.25, mat: 'paint', trim: 'paint', kind: 'triple', w: 0.95, sill: 0.55, top: 0.6, surround: false, oriel: true, courseAbove: 0.25 }, { q: 1.1, kind: 'paired', w: 1.15 }, { q: 1, kind: 'paired', w: 1.15 }, { q: 0.4, kind: 'paired', w: 0.8, sill: 0.4, top: 0.4, surround: false }], { h: 1.15, proj: 0.7 }, 'brownstone', 'brownstone'),
+    onRoof: (k, oy, lod) => { const { f } = onFront(s, oy); pediment(k, f, 0.15, 5.6, s.roofH, 1.35, false, [0.085, 0.07, 0.058], lod); } }),
+  /** 182: painted cast iron of 1871, light gray: four arches a floor between slim columns on three floors, a bracketed cornice with a curved pediment, a black fire escape over the two northern bays */
+  3367: (s) => { const o = iron(s, [0.47, 0.47, 0.45], [0.53, 0.53, 0.51], 2.05, [1.05, 1, 0.95], { lit: [0, 0, 0.05, 0] }); return { ...o, faces: o.faces!.map((f) => ({ ...f, fireEscape: { bays: [2], fromFloor: 1, span: 2 } })), floors: o.floors!.map((f, i) => (i ? { ...f, kind: 'arched' as const, w: 1.5, head: f.h - 0.45 } : f)),
+    onRoof: (k, oy, lod) => { const { f, L } = onFront(s, oy); pediment(k, f, L / 2 - 1.9, L / 2 + 1.9, s.roofH, 0.95, true, [0.47, 0.47, 0.45], lod); } }; },
+  /** 184: smooth white terracotta of 1911, the lightest of the row: on seven floors one band of five sashes between two plain piers, a thin ornament band under each; its cornice gone; four tanks */
+  3665: (s) => ({ ...s, heads: 'lintel', crown: 'parapet', reveal: 0.22, tint: { ...s.tint, limestone_smooth: [1.36, 1.37, 1.34], paint: [0.3, 0.3, 0.28] }, faces: faces(s, 1.82, 1.0), ...stack(s, 4.6, [1, 2, 3, 4, 5, 6, 7].map((i) => ({ q: i === 7 ? 0.95 : 1, mat: LIME, trim: LIME, w: 1.56, sill: 0.95, top: 0.45, surround: false })), { h: 0.75, proj: 0.08, frieze: LIME, corbel: LIME, cap: LIME }, LIME, LIME),
+    onRoof: (k, oy, lod, shadow) => { const { f, L } = onFront(s, oy), rest = s.roofH - 4.6 - 0.75, sum = 6.95; k.f = f; k.resetState(); if (lod < 2 && !shadow) for (let i = 0, y = 4.6; i < 7; i++) { for (const q of [0.12, 0.66]) { k.grime = 0.9; k.box(LIME, 1.05, L - 1.05, y + q, y + q + 0.07, 0, 0.05, ['back', 'left', 'right'], 1, 0.6); } for (let j = 1; j < 5; j++) { const c = 1 + ((L - 2) * j) / 5; k.box(LIME, c - 0.13, c + 0.13, y + 0.26, y + 0.6, 0, 0.07, ['back'], 1, 0.7); } y += (rest * (i === 6 ? 0.95 : 1)) / sum; }
+      k.resetState(); roofLife(k, oy + s.roofH, [['t', -41, -2.2, 1.7], ['t', -45.2, -2.2, 1.7], ['t', -41, 2, 1.7], ['t', -45.2, 2, 1.7], ['h', -54, 0, 4, 3.4, 2.7]], lod, shadow); } }),
 } satisfies Record<number, (s: BuildingSpec) => BuildingSpec>);
 /** West 23rd Street from Fifth to Sixth, both sides: every front its own (docs/research 824 and 825; mostly confidence C, colors of the 1980s photographs) */
 Object.assign(RECORDED, {
