@@ -12,3 +12,6 @@ const RULES: [RegExp, Eaten][] = [
 ];
 /** `food`: it came over a food counter, so it is eaten even where no rule knows its name (alcapurria, souvlaki, a dill pickle) */
 export function eaten(name: string, food = false): Eaten | null { const n = name.toLowerCase(); for (const [re, e] of RULES) if (re.test(n)) return e; return food ? { heal: 8, stamina: 10, how: 'eat' } : null; }
+
+/** the word when it is gone (he drank his coffee and nothing told him so) */
+export function downWord(name: string, how: Eaten['how']): string { const n = name.replace(/\s*\(.*\)$/, '').replace(/^(a|an|the)\s+/i, ''), low = /^[A-Z][a-z]/.test(n) ? n[0].toLowerCase() + n.slice(1) : n; return `You ${{ eat: 'ate', drink: 'drank', smoke: 'smoked', chew: 'chewed', take: 'took' }[how]} the ${low}.`; }

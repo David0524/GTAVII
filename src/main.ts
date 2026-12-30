@@ -187,7 +187,7 @@ import { DIMS as VEHICLE_DIMS } from './sim/traffic';
 import { ContactShade, type Mover } from './render/gi/ContactShade';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
-import { eaten } from './gameplay/items/edible';
+import { downWord, eaten } from './gameplay/items/edible';
 import { shopDoors, onStreet, nearestDoor, nearestCounter, localArea, Greeter, refusal, closedSign, COUNTER_REACH, type LocalGoods, type ShopDoor } from './engine/ShopDoors';
 import { variantOf } from './vehicles/assets';
 import { PrebuildPool } from './characters/prebuild';
@@ -974,6 +974,7 @@ async function main() {
         if (e.kind === 'lunge' && e.distance && e.yaw !== undefined && !driving?.driving) player.lunge(e.yaw, e.distance, 0.2); // melee lock-on step (gameplay adc969d5)
         if (e.kind === 'photoTaken' || e.kind === 'photoMissed') (audioGlue?.audio as unknown as { camera?(kind: 'slr' | 'instant'): void } | undefined)?.camera?.('slr'); // audio 26: a missed picture clicks too
         if (e.kind === 'photoTaken' || e.kind === 'photoMissed') uiEvents.emit('photo', { ok: e.kind === 'photoTaken', reason: (e as { why?: 'far' | 'frame' | 'blocked' }).why });
+        if (e.kind === 'ate' || e.kind === 'drink') { const q = e as unknown as { item?: string; how?: 'eat' }, d = q.item ? x.g.reg.items.get(q.item) : null; if (d && q.how) uiEvents.emit('notify', { kind: 'toast', text: downWord(x.g.displayName(d.id, d.name), q.how) }); }
         if (e.kind === 'jammed' || e.kind === 'downed' || e.kind === 'spared' || e.kind === 'cleared' || e.kind === 'revived') uiEvents.emit('combatNotice', { kind: e.kind, onPlayer: e.target === undefined || e.target === 'player' });
       });
       x.g.melee.on('windup', (e) => { if (e.id === (x.g as unknown as { player: { id: string } | null }).player?.id) showBlow(body as never, clubOf(heldWeapon) ? 'heavy' : e.kind, e.duration); }); // the blow as the rules time it (opponents: CombatantBodies)
