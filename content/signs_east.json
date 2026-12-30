@@ -1735,6 +1735,68 @@
     "17:00"
    ],
    "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_never_sweats",
+   "builder": "exteriors 6",
+   "mapIds": [
+    947
+   ],
+   "address": "392 Fifth Avenue, W 36th St",
+   "trade": "ladies' sportswear",
+   "sure": "assumed",
+   "sign": "NEVER SWEATS",
+   "window": "SPORTSWEAR FOR SITTING",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_leg_room",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "394 Fifth Avenue, a very narrow house",
+   "trade": "hosiery",
+   "sure": "assumed",
+   "sign": "LEG ROOM",
+   "window": "STOCKINGS · 3 PAIRS $2",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_heads_cut_off",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "396 Fifth Avenue",
+   "trade": "cameras",
+   "sure": "assumed",
+   "sign": "HEADS CUT OFF",
+   "window": "CAMERAS · FILM · ADVICE",
+   "hours": [
+    "09:30",
+    "18:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_break_them_in",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "398 Fifth Avenue",
+   "trade": "ladies' shoes",
+   "sure": "assumed",
+   "sign": "BREAK THEM IN",
+   "window": "LADIES' SHOES · BANDAGES",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
   }
  ]
 }

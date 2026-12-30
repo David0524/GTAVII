@@ -124,7 +124,7 @@ No shop: 281 Fifth Avenue (4030): NOSHMAN, already named; 15-19 East 30th Street
 
 No shop: 39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research; 35-37 (3905), 48-54 (263), 49-51 (1408), 53-57 (2951) and 71 West 23rd Street (1722): office lobbies, a plain door; 18 and 67 West 23rd Street are named above.
 
-## exteriors 6, ten more on Fifth
+## exteriors 6, fourteen more on Fifth
 
 | Map id | Address | Trade | Sign | In the window | Open |
 |---|---|---|---|---|---|
@@ -138,6 +138,10 @@ No shop: 39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research
 | 3325 | 255-257 Fifth Avenue, left shop | trophies and cups | **SECOND PLACE** | ENGRAVED: YOU NEARLY HAD IT | 09:00-17:30, mon-fri |
 | free | 255-257 Fifth Avenue, right shop | small gifts and novelties | **SHOULDN'T HAVE** | GIFTS · NOVELTIES · RECEIPTS | 09:30-18:00, mon-sat |
 | free | 255-257 Fifth Avenue, second floor, gold on the glass | bookkeepers | **TALLY & TALLY** | BOOKKEEPERS | 09:00-17:00, mon-fri |
+| 947 | 392 Fifth Avenue, W 36th St | ladies' sportswear | **NEVER SWEATS** | SPORTSWEAR FOR SITTING | 09:30-18:00, mon-sat |
+| free | 394 Fifth Avenue, a very narrow house | hosiery | **LEG ROOM** | STOCKINGS · 3 PAIRS $2 | 09:30-18:00, mon-sat |
+| free | 396 Fifth Avenue | cameras | **HEADS CUT OFF** | CAMERAS · FILM · ADVICE | 09:30-18:30, mon-sat |
+| free | 398 Fifth Avenue | ladies' shoes | **BREAK THEM IN** | LADIES' SHOES · BANDAGES | 09:30-18:00, mon-sat |
 
 No shop: the two five-and-tens at E 39th and W 39th Street are brands, WOOLGATHER'S (2433) and EGRESS (900111), in content/brands.json. The small shops beside LOOK UP GIFTS (4130) keep plain trade boards: LUGGAGE, NECKTIES, CHINA, STATIONERY.
 
