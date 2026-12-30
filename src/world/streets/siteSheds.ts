@@ -1,4 +1,4 @@
-/** The sidewalk sheds in the game (sidewalkShed.ts has their shape): one mesh a material near by, two plain ones from afar, nothing beyond FAR. */
+/** The sidewalk sheds in the game (sidewalkShed.ts has their shape), Duffy Square's island and the old twin lamps: one mesh a material near by, two plain ones from afar, nothing beyond FAR. */
 import * as THREE from 'three/webgpu';
 import { heightAt, CURB_HEIGHT } from '../../shared/terrain';
 import { Kit, type MatKey } from '../exteriors/kit';
@@ -6,13 +6,14 @@ import { plywood } from './plywood';
 import { DECK, SHEDS, shedLamps, shedPosts, sidewalkShed } from './sidewalkShed';
 import type { Lamp } from '../lampField';
 import { duffyIsland } from './duffyIsland';
+import { TWIN_LAMPS, twinBulbs, twinLamp, twinPosts } from './twinLamps';
 
 const NEAR = 75, FAR = 420, ground = (x: number, z: number) => heightAt(x, z) + CURB_HEIGHT;
-export const shedObstacles = (): { x: number; z: number; r: number }[] => SHEDS.flatMap(shedPosts);
-export const shedSolids = (): { x: number; y: number; z: number; r: number; h: number }[] => shedObstacles().map((p) => ({ ...p, y: ground(p.x, p.z), h: DECK }));
+export const shedObstacles = (): { x: number; z: number; r: number }[] => [...SHEDS.flatMap(shedPosts), ...twinPosts().map(({ x, z, r }) => ({ x, z, r }))];
+export const shedSolids = (): { x: number; y: number; z: number; r: number; h: number }[] => [...SHEDS.flatMap(shedPosts).map((p) => ({ ...p, y: ground(p.x, p.z), h: DECK })), ...twinPosts().map((p) => ({ ...p, y: ground(p.x, p.z) }))];
 
 /** for the shared lamp list (render/lampLight.ts), as dim warm lamps of the parks' kind; they come on with the first street lamps */
-export const shedLampList = (): Lamp[] => SHEDS.flatMap(shedLamps).map((l) => ({ x: l.x, y: ground(l.x, l.z) + l.up, z: l.z, ax: 1, az: 0, kind: 2 as const, jitter: 0.05 }));
+export const shedLampList = (): Lamp[] => [...SHEDS.flatMap(shedLamps), ...twinBulbs()].map((l) => ({ x: l.x, y: ground(l.x, l.z) + l.up, z: l.z, ax: 1, az: 0, kind: 2 as const, jitter: 0.05 }));
 
 export class SiteSheds {
   readonly root = new THREE.Group();
@@ -21,7 +22,7 @@ export class SiteSheds {
   constructor(private readonly material: (key: MatKey) => Promise<THREE.Material>, private readonly low: boolean) { this.root.name = 'siteSheds'; }
   async load() {
     /** Duffy Square's island goes the same way: one model, seen from afar only */
-    const pieces: { id: string; line: [number, number][]; build(k: Kit, g: (x: number, z: number) => number, near: boolean): void }[] = [...SHEDS.map((q) => ({ id: q.id, line: q.line, build: (k: Kit, g: (x: number, z: number) => number, near: boolean) => sidewalkShed(k, q, g, near) })), { id: 'duffy', line: [[-628, -1885], [-630, -1944]], build: (k, g) => duffyIsland(k, g) }];
+    const pieces: { id: string; line: [number, number][]; build(k: Kit, g: (x: number, z: number) => number, near: boolean): void }[] = [...SHEDS.map((q) => ({ id: q.id, line: q.line, build: (k: Kit, g: (x: number, z: number) => number, near: boolean) => sidewalkShed(k, q, g, near) })), { id: 'duffy', line: [[-628, -1885], [-630, -1944]], build: (k, g) => duffyIsland(k, g) }, ...TWIN_LAMPS.map((q) => ({ id: `twin_${q.id}`, line: [[q.x, q.z], [q.x, q.z + 0.1]] as [number, number][], build: (k: Kit, g: (x: number, z: number) => number, near: boolean) => twinLamp(k, q, g, near) }))];
     for (const shed of pieces) {
       const y0 = ground(...shed.line[0]), step = async (near: boolean) => {
         const k = new Kit(), g = new THREE.Group(); shed.build(k, (x, z) => ground(x, z) - y0, near); g.position.y = y0; g.visible = false; g.name = `shed.${shed.id}.${near ? 'near' : 'far'}`;
