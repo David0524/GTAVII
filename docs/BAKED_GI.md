@@ -89,3 +89,9 @@ chunk data and the exteriors/vegetation builders. Output: KTX2 (UASTC HDR where 
    sessions.
 3. Sun keyframes and the night layer, the probe grid for movers, and tier packaging (KTX2). About 2 sessions.
 4. Full board and the PERF A/B. About 1 session.
+
+## Lamp light on people, cars and posts (`?peoplelamps=0` turns it off)
+
+Real spot lights exist only for the nearest lamps (Medium 4, High 6, Ultra 8). Everything beyond them takes the lamps from the same field as the ground. Boards with the spots switched off, so the field stands alone: `shots/gi/lamps_gl.jpg` (WebGL2) and `lamps_gpu.jpg` (WebGPU, d5ed9544c). The clothes match the spots within 2 levels of 255 and the lamp posts are lit in both.
+
+Limit: the field is plain light from all sides of the normal. Skin and hair get none of the extra terms they have under a real spot (wrap, light through the skin, shine), so dark skin and hair stay nearly black where a spot shows them brown. It concerns only people beyond the nearest lamps. The own renderer's lamps replace this field.
