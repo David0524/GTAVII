@@ -1,6 +1,6 @@
 # Buildings changed from the research (batch: all)
 
-Written by research.ts. 93 gone, 185 new, 60 with a new outline, 37 with a new height.
+Written by research.ts. 96 gone, 188 new, 60 with a new outline, 37 with a new height.
 
 | Block | Building | Address | Change |
 |---|---|---|---|
@@ -247,7 +247,13 @@ Written by research.ts. 93 gone, 185 new, 60 with a new outline, 37 with a new h
 | 841 | 4243 |  | gone |
 | 841 | 4244 |  | gone |
 | 841 | 4245 |  | gone |
+| 841 | 4246 |  | gone |
+| 841 | 4247 |  | gone |
+| 841 | 4248 |  | gone |
 | 841 | 900104 | 1050 Sixth Avenue | new, 14.5 m, in place of 3941 |
+| 841 | 900109 | Fifth Avenue between W 39th and W 40th St, next to the Kress store (number probably 446 or 448, not certain) | new, 29 m, in place of 4246 |
+| 841 | 900110 | Fifth Avenue between W 39th and W 40th St, next to the Knox Building | new, 22 m, in place of 4246 |
+| 841 | 900111 | Fifth Avenue, NW corner of W 39th St | new, 37 m, in place of 4246 |
 | 849 | 331 |  | gone |
 | 850 | 3029 | 41 EAST 21 ST | height 18.3 m, 5 storeys |
 | 851 | 2815 |  | gone |
@@ -389,7 +395,7 @@ Written by research.ts. 93 gone, 185 new, 60 with a new outline, 37 with a new h
 | 734 | 4103, 920090 | 432 West 37th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4103: about 443 of 713 m2 |
 | 735 | 4104, 920093 | 438 West 38th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4104: about 126 of 261 m2 |
 | 735 | 3873, 3874, 920125 | West 37th Street, old lot 7 (number cut off): ground under the replaced building stays empty, its other houses are not outlined yet: 3873: about 828 of 989 m2; 3874: about 256 of 305 m2 |
-| 736 | 3443, 920096, 920097 | 511 Ninth Avenue: ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2; 513 Ninth Avenue: ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2 |
+| 736 | 3443, 920096, 920097 | 511 Ninth Avenue: ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2; 513 Ninth Avenue: ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2; exteriors gave 3443 a shape |
 | 745 | 1837 | 225-227 Eighth Avenue: height 11.5 m is assumed |
 | 745 | 1837 | 229 Eighth Avenue: height 11.5 m is assumed |
 | 762 | 139, 140, 3393, 3394, 920016 | 351-353 West 38th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 139: about 411 of 575 m2 |
@@ -450,7 +456,6 @@ Written by research.ts. 93 gone, 185 new, 60 with a new outline, 37 with a new h
 | 839 | 3935 | building 3935: not proven open in 1974 |
 | 839 | 3917 | building 3917: not proven open in 1974 |
 | 839 | 248, 900082 | 66 West 38th Street: height and outline not certain; 68-70 West 38th Street: height and outline not certain |
-| 841 | 4246, 4247, 4248, 900111, 900121, 900122, 900123 | 448 Fifth Avenue, between the Kress store and No. 450: height and outline not certain; 450 Fifth Avenue (number by position), next to the Knox Building: height and outline not certain; 4-6 West 40th Street, between the Knox Building and No. 8: height and outline not certain |
 | 841 | 4251 | exteriors gave 4251 a shape |
 | 851 | 358, 359, 357 | 20 East 23rd Street: height not certain; exteriors gave 358, 359, 357 a shape |
 | 859 | 304, 900004 | 11-13 East 29th Street: height not certain; 20-22 East 30th Street: height not certain |

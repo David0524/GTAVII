@@ -957,6 +957,8 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **New game:** near fronts at control 16 of 16 on Ultra (1 of 15 on c96fa64fc) and 16 of 16 on High; the first picture seen has 6 of 6 on both.
 - **Open:** on High at New game WebGPU refused `veh-shared-signs` (a buffer where the layout has a sampler): lettering and plates of near cars not drawn there. Once in one run; not on Ultra, not on the trips. Dry ground under an awning in rain has too hard an edge.
 - **Map:** 511 to 517 Ninth three floors, 11.5 m (were 22 and 15 m); outlines not proven, still one per pair.
+- **Map, twelve more by their photographs** (exteriors 5 and 7, heights estimated): 319 W 35th 17.5 m (was 76), 333 W 38th, 592 Eighth, 314 to 318 W 36th, 502-504 Ninth (one story), 258-278 Eighth (8.2 m, was up to 50), 204 and 350-352 W 23rd.
+- **Mended:** 9.5.1 had lost the three houses beside the Kress store on Fifth and put the 122 m tower of today back: the combined list was built from research's newer file, where they have other numbers. A test now holds every house taken on request.
 - **Shop boards** take the name from interiors' `shopfronts.json` when it is there.
 
 ## 9.5.1 (2026-12-30): records of the last days; every frame has a picture
