@@ -46,7 +46,7 @@ export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 import { lightInVolume, softLimit, type PersonLight } from './peopleLight';
 import { camPanes, frontPanes } from './camGlass';
 import { GROUPS } from '../../shared/physicsGroups';
-import { pickCell, WantList, type CellLike } from './locate';
+import { cameraCell, pickCell, WantList, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
 const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 20 : 20) || 20;
@@ -899,8 +899,7 @@ export class Interiors {
     for (const L of this.live.values()) {
       const local = cam.clone().applyMatrix4(L.inv);
       const visible = new Set<number>();
-      let start = -1;
-      for (const c of L.built.cells) { if (c.variant) continue; const b = c.box; if (local.x >= b[0] - 0.05 && local.x <= b[3] + 0.05 && local.y >= b[1] - 0.05 && local.y <= b[4] + 0.05 && local.z >= b[2] - 0.05 && local.z <= b[5] + 0.05) { start = c.id; break; } }
+      const start = cameraCell(L.built.cells, local);
       const mvp = vp.clone().multiply(L.matrix);
       let streetVisible = false;
       const walk = (cell: number, rect: Rect, depth: number) => {

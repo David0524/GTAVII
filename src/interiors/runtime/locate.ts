@@ -83,3 +83,15 @@ export function pickCell(cells: CellLike[], p: [number, number, number]): { cell
   }
   return best;
 }
+
+/** The room the camera looks from (local frame): where the walk through the portals begins; -1: none. A roof's own cell (outdoor) spans the building under it
+ *  and counts only where no room does, else the stair and the hall below are not drawn while he stands in them (the Arden's back stairs, M8). */
+export function cameraCell(cells: readonly (CellLike & { id: number })[], p: { x: number; y: number; z: number }): number {
+  let out = -1;
+  for (const c of cells) {
+    if (c.variant) continue; const b = c.box, m = 0.05;
+    if (!(p.x >= b[0] - m && p.x <= b[3] + m && p.y >= b[1] - m && p.y <= b[4] + m && p.z >= b[2] - m && p.z <= b[5] + m)) continue;
+    if (!c.outdoor) return c.id; if (out < 0) out = c.id;
+  }
+  return out;
+}
