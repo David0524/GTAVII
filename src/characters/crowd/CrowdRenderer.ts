@@ -48,7 +48,7 @@ import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
-import { CLOTHS, umbrellaMesh } from './umbrella';
+import { CLOTHS, SHAPES, umbrellaMesh } from './umbrella';
 import { JOINT_INDEX as JI } from '../rig';
 import { BakedPool, CROWD_BAKE, JOBS_MAX, onSkirtBones, type BakedMesh, type PictureLoader } from './bakedPool';
 import { CrowdBatch, peopleTexture, EMPTY_HANDS } from './crowdBatch';
@@ -478,7 +478,7 @@ export class CrowdRenderer {
       for (const st of this.agents.values()) st.want = undefined; // (who stands for whom is decided over the people who are there now)
       this.poolWait = false; // (the templates only need to know who they are)
       await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = roomLitCrowd(crowdMaterial(this.atlas, { baked: pool.texture! }));
-      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = [1, 2, 3, 4].map(umbrellaMesh); this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[c - 1]); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1, false); } this.object.add(this.batch); shadowWarm(this.batch); }
+      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = SHAPES.map(umbrellaMesh); this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[SHAPES.indexOf(c)]); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1, false); } this.object.add(this.batch); shadowWarm(this.batch); }
       // everyone's shadow comes from a few simple bodies on the engine's shadow-only layer: a sixth of the triangles, six draws a pass
       if (this.batch && pool.shadows.length && !FULL_SHADOWS) {
         const people = peopleTexture(this.max), S = pool.shadows, b = (this.shadowBatch = new CrowdBatch(this.max, 3 + S.reduce((t, s) => t + s.body.verts, 0), 3 + S.reduce((t, s) => t + s.body.tris * 3, 0), crowdMaterial(this.atlas, { people, shadow: true }), people));

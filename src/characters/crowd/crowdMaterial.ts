@@ -79,7 +79,7 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
     
     // the skin of the face (the head's pictures, where they aren't hair) shines as skin does up close: a dark face is read by its highlights
     const face = opts.people ? cl.z.lessThan(0.1).select(float(1).sub(px.a), float(0)).mul(float(1).sub(cut)) : float(0);
-    m.roughnessNode = mix(mix(float(0.8), float(1), cut), float(0.52), face); (m as THREE.MeshPhysicalNodeMaterial).specularIntensityNode = mix(float(1), float(0.15), cut); m.metalnessNode = float(0);
+    const rough: any = mix(mix(float(0.8), float(1), cut), float(0.52), face); m.roughnessNode = tint ? tint.greaterThan(0.5).select(float(0.3), rough) : rough; // (an open umbrella is wet) (m as THREE.MeshPhysicalNodeMaterial).specularIntensityNode = mix(float(1), float(0.15), cut); m.metalnessNode = float(0);
     return m;
   }
   // per-instance colour per garment slot (1 top, 2 bottom, 3 coat): a 1974 palette colour (CROWD_PALETTE, picked by
