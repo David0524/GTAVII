@@ -33,6 +33,15 @@ if (cmd === 'ready') { // [--min=20]: waits until nothing is open three times ru
   const end = Date.now() + Number(opt.min ?? 20) * 60000; let good = 0, last = ''; while (good < 3 && Date.now() < end) { const o = await page.evaluate(OPEN) as Record<string, number>; good = Object.values(o).some(Boolean) ? 0 : good + 1; last = JSON.stringify(o); await real(); await page.waitForTimeout(3000); } console.log(good >= 3 ? 'complete' : `NOT complete ${last}`, await page.evaluate('__T74.drawnFrames'), 'frames');
 }
 if (cmd === 'open?') console.log(JSON.stringify(await page.evaluate(OPEN)));
+if (cmd === 'leaks') { // [--from=0] [--to=10] [--min=6]: at each crossing wait until complete, then leaks.js; one line each
+  const list = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'crossings.json'), 'utf8')).at as [number, number][], js = fs.readFileSync(path.join(import.meta.dirname, 'leaks.js'), 'utf8');
+  for (let k = Number(opt.from ?? 0); k < Math.min(list.length, Number(opt.to ?? 10)); k++) {
+    const [x, z] = list[k]; await page.evaluate(`(() => { const T = __T74; T.setCamera(${x}, (T.surfaceAt(${x}, ${z}) ?? 0) + 1.65, ${z}, 0, 0); })()`); await frames(4); const end = Date.now() + Number(opt.min ?? 6) * 60000; let good = 0, o: Record<string, number> = {};
+    while (good < 3 && Date.now() < end) { o = await page.evaluate(OPEN) as Record<string, number>; good = Object.values(o).some(Boolean) ? 0 : good + 1; await real(); await page.waitForTimeout(2000); }
+    const r = await page.evaluate(js) as { points: number; behindWalls: number; leaks: number; worst: number[][] }[], sum = (f: 'points' | 'behindWalls' | 'leaks') => r.reduce((n, q) => n + q[f], 0);
+    console.log(JSON.stringify({ crossing: k, at: [x, z], complete: good >= 3, ...(good >= 3 ? {} : { open: o }), lamps: r.length, points: sum('points'), behindWalls: sum('behindWalls'), leaks: sum('leaks'), worst: r.flatMap((q) => q.worst).slice(0, 4) }));
+  }
+}
 if (cmd === 'eval') console.log(JSON.stringify(await page.evaluate(rest.filter((a) => !a.startsWith('--')).join(' '))));
 if (cmd === 'state') console.log(JSON.stringify(await page.evaluate(`(() => { const T = __T74, L = T.lampShadows; return { backend: T.backend, frames: T.drawnFrames, mode: T.mode, worldIdle: T.world.idle, waiting: [...(T.builds?.queue ?? [])].length, gi: T.gi?.mix, clock: T.worldClock.minutes, maps: L && { ...L.stats, shown: L.slots.filter((s) => s.fade > 0).length }, faults: T.frameGuard?.total, gpuErrors: __wgpu.errors.slice(0, 2), failed: __wgpu.failed.slice(0, 2).map((f) => [f.label, f.message]), draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }; })()`)));
 if (cmd === 'shot') {
