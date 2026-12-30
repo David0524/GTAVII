@@ -3083,6 +3083,7 @@ Tests: `npx tsx tools/sim/hotel.ts`, `reactions.ts`, `newsstands.ts`, `strip.ts`
 | W 29th | 11 / 6 / 3 | 11 / 9 / 5 | 10 / 6 / 4 | 9 / 4 / 1 |
 
 Each street has its own number by the hour (districts.ts, `sidewalkFull`). Quiet streets no longer fill up with the pool; where the streets want more people than the 500 it holds, they gather within 45 m of the player and thin out past 80 m. Herald at lunch would take about 800 people for its one block, so it stays short of the table.
+**Found on the way**: people crossing in mid-block stopped 30 cm from a standing car's bumper and stood in the road for good, with the street behind them (W 37th at 10:00, cars through in 220 s on six seeds: 5, 9, 15, 6, 17, 11 before, 14, 18, 17, 16, 17, 19 now). A police car on the wrong side of the road took itself for somebody alongside and crept the block at 0.4 m/s (the slowest first unit at the Flatiron: 104 s before, 42 s now). Open: in one run on seed 1974 one person walked through a film's picture; twelve seeds since are clean, and the cause isn't found.
 **Evening**: no box trucks or vans parked outside the Garment District from seven at night to six in the morning; cars stand in their places. Nobody crosses in mid-block through a march.
 
 **vs GTA V / VI / RDR2** (from memory, not measured): GTA V also fills streets by zone and hour, with far fewer people than a Midtown lunch hour. RDR2's Saint Denis has the contrast between market and back street that we're after, and ours has it now in numbers. It hasn't been watched in the game yet.

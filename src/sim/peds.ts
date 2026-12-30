@@ -1491,6 +1491,7 @@ function roundStanding(S: SimCore, p: Ped, step: number): boolean {
     else if (v === hit && v.v < 0.1 && Math.abs(al) < v.len / 2 + 0.3) { t = v; a = al; } // (a car standing in a queue: along it to the nearer bumper, and through between the two)
     else if (v.v > 0.3 && si < v.wid / 2 + 0.5 && al > 0 && al < v.len / 2 + 2 + v.v * 1.5) return false; // (one coming by: against the truck till it's past)
   }
+  if (!t && hit && hit.v < 0.1) { t = hit; a = (p.x - hit.x) * -Math.sin(hit.yaw) + (p.z - hit.z) * -Math.cos(hit.yaw); } // (whatever stands in the way, however far from its bumper they stopped: they stood in the road for good, a street's traffic behind them)
   if (!t) return false;
   if (t === hit && t.v < 0.1 && Math.abs(a) > t.len / 2 + 0.02) { // at its bumper: across behind it (or before it), a little away from it; not along it and back again, a step each way, on the spot
     const o = a >= 0 ? 0.5 : -0.5, fx = -Math.sin(t.yaw), fz = -Math.cos(t.yaw), c = (p.tx - p.x) * -fz + (p.tz - p.z) * fx >= 0 ? 0.866 : -0.866, mx = fx * o - fz * c, mz = fz * o + fx * c;
