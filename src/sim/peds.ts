@@ -161,6 +161,10 @@ const FIXED = new Set(['vendor', 'dead', 'external', 'act', 'hold', 'bench', 'st
 /** doesn't move over for anybody (someone who stopped to stare or hold their face does: they're on the sidewalk like the rest) */
 const fixed = (p: Ped) => FIXED.has(p.state) && !(p.state === 'act' && p.rk !== '' && p.rk !== 'gather' && p.actName !== 'dive');
 /** Push one person (mx, mz) metres, keeping them on their sidewalk band (separatePeds). */
+/** a push that doesn't take them farther off the sidewalk (x, z: the nearest place on it from where the push would put them): in a line at a cart, never on into a wall */
+function nearer(S: SimCore, p: Ped, x: number, z: number, mx: number, mz: number): boolean {
+  const d = hyp(x - p.x - mx, z - p.z - mz), o = onSidewalk(S, p.x, p.z); return !Number.isNaN(o[0]) && d <= hyp(o[0] - p.x, o[1] - p.z) + 0.005;
+}
 export function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
   const net = S.net;
   if (p.state === 'act') {
@@ -189,7 +193,7 @@ export function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
     } else {
       const sw = onSidewalk(S, p.x + mx, p.z + mz), x = sw[0], z = sw[1];
       if (Number.isNaN(x)) return;
-      if (p.state === 'free' && hyp(x - p.x, z - p.z) > hyp(mx, mz) + 0.3) { if (!inSolid(S, p.x + mx, p.z + mz) && (p.onRoad || kerbside(S, p.x + mx, p.z + mz) || roadway(S, p.x, p.z))) { p.x += mx; p.z += mz; } return; } // (out behind a car or in a doorway, on their way back: a brush doesn't set them down on the sidewalk)
+      if (p.state === 'free' && hyp(x - p.x, z - p.z) > hyp(mx, mz) + 0.3) { if (!inSolid(S, p.x + mx, p.z + mz) && (p.onRoad || kerbside(S, p.x + mx, p.z + mz) || roadway(S, p.x, p.z) || nearer(S, p, x, z, mx, mz))) { p.x += mx; p.z += mz; } return; } // (out behind a car or in a doorway, on their way back: a brush doesn't set them down on the sidewalk)
       p.x = x; p.z = z;
       if (p.state === 'free' && !p.jaywalking && p.rk !== 'gather') { const sw = onSidewalk(S, p.tx + mx, p.tz + mz), tx = sw[0], tz = sw[1]; if (!Number.isNaN(tx)) { p.tx = tx; p.tz = tz; } } // two stepping to one point: give them two (a place in a ring stays: pushed along, it ended on the one lying there)
     }
@@ -1472,6 +1476,10 @@ function roundStanding(S: SimCore, p: Ped, step: number): boolean {
     else if (v.v > 0.3 && si < v.wid / 2 + 0.5 && al > 0 && al < v.len / 2 + 2 + v.v * 1.5) return false; // (one coming by: against the truck till it's past)
   }
   if (!t) return false;
+  if (t === hit && t.v < 0.1 && Math.abs(a) > t.len / 2 + 0.02) { // at its bumper: across behind it (or before it), a little away from it; not along it and back again, a step each way, on the spot
+    const o = a >= 0 ? 0.5 : -0.5, fx = -Math.sin(t.yaw), fz = -Math.cos(t.yaw), c = (p.tx - p.x) * -fz + (p.tz - p.z) * fx >= 0 ? 0.866 : -0.866, mx = fx * o - fz * c, mz = fz * o + fx * c;
+    p.x += mx * step; p.z += mz * step; p.yaw = Math.atan2(-mx, -mz); return true;
+  }
   const k = a >= 0 ? 1 : -1; p.x -= Math.sin(t.yaw) * k * step; p.z -= Math.cos(t.yaw) * k * step; p.yaw = Math.atan2(Math.sin(t.yaw) * k, Math.cos(t.yaw) * k); return true;
 }
 function stepFree(S: SimCore, p: Ped, every: number) {
