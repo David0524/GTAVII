@@ -131,7 +131,7 @@ export const MARBLE: BuildingSpec = {
     if (part) { const c: V3 = [0.52, 0.5, 0.45]; void farOnly; k.col = c; for (const [a, b, h] of [[S0, S1, EAVE], [S1, N1, EAVE + 1], [N1, N0, EAVE], [N0, S0, EAVE], [TA, TB, TOP], [TB, TC, TOP], [TC, TD, TOP], [TD, TA, TOP]] as [P2, P2, number][]) { const l = face(a, b); k.col = c; k.wall('paint', 0, l, 0, h); } face(TA, TB); prismFar(HT, -HT, TOP, LAN, 3.1, 3.1, c); prismFar(HT, -HT, LAN, TIP, 2.7, 0, c); k.col = [0.13, 0.135, 0.15]; const y = oy + EAVE, r = oy + RIDGE + 1; k.resetState(0.35); k.worldPoly('paint', [[XW, y, ZS], [XE, y, ZS], [XE, r, ZC], [XW, r, ZC]], [0, 0.95, 0.3]); k.worldPoly('paint', [[XW, r, ZC], [XE, r, ZC], [XE, y, ZN], [XW, y, ZN]], [0, 0.95, -0.3]); k.resetState(); return; }
     noRelief(k, () => {
       side(S0, S1, false); far = true; away(() => side(N1, N0, true)); far = false;
-      const len = face(S1, N1), m = len / 2; front(0, m - HT, true); front(m + HT, len, false); for (const s of [0.15, len - 0.15]) turret(s, -0.15, -0.8, 19.4, 26.4, 1.32);
+      const len = face(S1, N1), m = len / 2; front(0, m - HT, true); front(m + HT, len, false); stone(W, 0.5); K.wall(SM(), m - HT, m + HT, -0.8, GABLE); /* (behind the tower) */ for (const s of [0.15, len - 0.15]) turret(s, -0.15, -0.8, 19.4, 26.4, 1.32);
       shaft(TA, TB, true, -0.8, 11); shaft(TB, TC, false, -0.8, 23); shaft(TC, TD, false, 17, 31); shaft(TD, TA, false, -0.8, 43); crown();
       // the far end: a plain gable, a turret at each corner
       const w = face(N0, S0); away(() => wall(W, w, -0.8, EAVE, [], 0.85)); stone(W, 0.85); K.poly(SM(), [[0, EAVE, 0], [w, EAVE, 0], [w / 2, RIDGE + 1.6, 0]], [0, 0, 1]); for (const s of [0.15, w - 0.15]) turret(s, -0.15, -0.8, 19.4, 25.4, 1.1);
