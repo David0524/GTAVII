@@ -494,7 +494,7 @@ grudges|GRUDGE'S/A NICKEL, IF WE MUST|Roof of 1515 Broadway: lit capitals 6 m hi
 mono|MONO/STEREO NEXT YEAR|Roof of 1600 Broadway, behind the north end: four white capitals on black, again upright on both sides. The second line only small.
 gold_squeal|GOLD SQUEAL/ALMOST FRENCH|Seventh Ave at W 46th, over the shoe store: rose script tubes, bottle, saucer glass. The bubbles go down.
 sheep_board|SHEEP BOARD OF AMERICA/IT ITCHES BECAUSE IT CARES|Broadway at W 46th, beside the Victoria: black board, white capitals, one unamused sheep.
-winceton|WINCETON/SOMEBODY HAD TO|A painted face 9 m high, mouth in an O. Nothing comes out: the ring machine has been broken for years. Spare: the hotel with the real smoking sign was gone by 1974, so put it elsewhere or leave it out.
+winceton|WINCETON/SOMEBODY HAD TO|A painted face 9 m high, mouth in an O. A steam box behind it blows a ragged white ring about once a minute, which drifts off over the square; one in five is only a cough. Over the clothier, W 44th St: a real smoking sign still worked there around 1974 (building research 2).
 marlbrawl|MARLBRAWL/SMOKE FIRST, SWING LATER|A cowboy with a black eye, cut out against the sky. The hat brim is outlined in bulbs, four of them dead.
 ghoul|GHOUL MENTHOLS/COLDER THAN YOU|Pale green neon round a pale man, smiling. The smile flickers.
 seagrumps|SEAGRUMP'S CANADIAN/NORTH OF SORRY|Top of the north end at W 47th: script tubes drawn fresh on blue-gray. A moose looks away; every minute its eye moves back.
