@@ -9,6 +9,7 @@ import { GLYPHS_SLAB } from '../glyphsSlab';
 import { letters } from '../props';
 import { begin, canopy, paint, storey, type Group } from './mercys';
 import { upright } from './ninth34';
+import { flag } from './portico';
 import { split, streaks, type Real } from './real34';
 
 type P2 = [number, number]; type V3 = [number, number, number];
@@ -40,6 +41,7 @@ const upper = (i: number): Real => ({ out: 1.4, far: () => ({ c: [0.45, 0.42, 0.
   streaks(c, 37.5, 7, 0.13); streaks(c, 10.9, 3, 0.012); if (i < 2) { const s = i ? 8.5 : L - 14; upright(c, s, 7.5, 24, 'FUMBELS', [0.02, 0.035, 0.12], [0.025, 0.045, 0.16], [0.85, 0.24, 0.03], 1.5);
     // a field of its own under the name: the hours
     paint([0.02, 0.035, 0.12], 1); k.box('roofkit', s - 0.16, s + 0.16, 6.1, 7.4, 0.3, 1.9, [], 1, 0.75); for (const sd of [1, -1]) { const p = k.w(s + sd * 0.165, 0, sd > 0 ? 1.9 : 0.3), keep = k.f; k.f = { ox: p[0], oy: keep.oy, oz: p[2], tx: -sd * keep.nx, tz: -sd * keep.nz, nx: sd * keep.tx, nz: sd * keep.tz }; paint([0.75, 0.73, 0.66], 1); k.wall('roofkit', 0.1, 1.5, 6.18, 7.32, 0.006); paint([0.02, 0.035, 0.12], 1); letters(k, 'roofkit', 'OPEN', 0.8, 6.86, 0.012, 0.36, 0.02, 2); letters(k, 'roofkit', 'TILL SIX', 0.8, 6.4, 0.012, 0.225, 0.02, 2); k.f = keep; } }
+  if (i === 1 && lod < 2) { for (const q of [2, 4, 5, 7]) flag(k, 1.6 + q * b, 11.7, 0.4, lod); k.resetState(); } // flags on slanted poles over the ledge (the same aerial; how many is a GUESS)
   if (i === 1) { // the name on the wall toward the square, a letter to a bay in the seven middle ones of nine, on the third row of windows: open tubes, orange-red after dark, thin dull red
     // outlines by day (a color aerial, a postcard of about 1969, lit in a photograph of Christmas 1974: building research 2, HERALD_SIGNS.md)
     const y = 11.5 + 2 * h + 0.2, H1 = 3.95, u = H1 / 1000; k.resetState(); [...'FUMBELS'].forEach((ch, q) => { const [adv, p, , loops] = GLYPHS[ch], s = cs[q + 1] - (adv * u) / 2; let o = 0;
