@@ -625,11 +625,15 @@
       "id": "loc.penn_south_delphine",
       "name": "Delphine's building, Penn South",
       "at": "W 27th St",
+      "world": [
+        -908.0,
+        -379.2
+      ],
       "between": [
         "8th Ave",
         "9th Ave"
       ],
-      "side": "south",
+      "side": "north",
       "invented": false,
       "kind": "residence",
       "discovery": {

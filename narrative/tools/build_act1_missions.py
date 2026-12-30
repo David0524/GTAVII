@@ -36,7 +36,7 @@ M.append({
  "fail": [],
  "checkpoints": ["o2", "o4"],
  "rewards": {"money": 8, "setFlags": [], "unlock": ["mission.night_desk"]},
- "npcs": ["char.carl_mayhew", "char.odessa_pruitt"], "archetypes": ["npc.wholesaler", "npc.park_sleeper", "npc.evening_commuter"], "vehicles": [],
+ "npcs": ["char.carl_mayhew", "char.odessa_pruitt", "char.mr_lefkowitz"], "archetypes": ["npc.wholesaler", "npc.park_sleeper", "npc.evening_commuter"], "vehicles": [],
  "locations": ["loc.flatiron_prow", "Broadway & W 26th St", "Broadway & W 28th St", "Broadway & W 31st St", "loc.corwin_hotel"],
  "mobile": "No fail states. The escort matches the player's pace and waits, so there's no exact pacing on touch. Dialogue segments are gated by route leg. Objective text names real corners. One untimed choice (3 options). Long dusk light keeps the walk readable on small screens.",
  "design": "Earns the spawn shot. The streetlights come on as the pair walk north (the engine dusk cycle at 20:31 sunset). Mayhew's 'Not anymore' about W 35th St seeds the 1971 secret."

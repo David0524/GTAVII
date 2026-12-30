@@ -72,7 +72,7 @@
           "faces": "player"
         },
         {
-          "who": "npc.sro_resident",
+          "who": "char.mr_lefkowitz",
           "spot": "in his slippers beside her chair",
           "pose": "stand",
           "faces": "player"

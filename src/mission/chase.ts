@@ -15,7 +15,7 @@ export interface ChaseObjective {
   /** how it ends: 'tackle' (he must be brought down); else getting within reach is enough */ finish?: string;
   safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown }; race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
 }
-export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** the one who is to shake them off: where he stood when, until he moves on */ me?: Pt & { t: number }; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
+export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** the one who is to shake them off: where he stood when, until he moves on */ me?: Pt & { t: number }; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number; /** a tail: he has been close behind him */ had?: boolean }
 
 /** how far off he starts (m), by kind: far enough not to be caught at once, near enough to be seen */
 // shake: 28 was six seconds to look round and set off, and M9 was lost twice on it. He runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
@@ -29,6 +29,8 @@ const SHUT_M = 35, REOPEN_M = 60;
 const GRABBED_M = 2.5;
 /** a tail: this much past `keepWithinM`, or out of sight beyond it for this long, and he is lost */
 const TAIL_SLACK = 1.6, TAIL_UNSEEN_S = 10;
+/** ... and one not yet caught up with: this many times `keepWithinM` when he waits, half of it when he walks on */
+const LEFT = 4;
 /** a tail content gives no end to: this long on his heels will do */
 const TAIL_S = 75;
 /** a tail ends where he was going (14 m round it), once he has stood still this long in plain sight, or is this near. It does not hang on either: a car that
@@ -81,6 +83,9 @@ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: P
   }
   const keep = o.keepWithinM ?? 60;
   if (minds && (s.state === 'made' || s.notice >= 1)) return 'spotted';
+  // a driver who waits for him (M15's ice truck) set off from wherever it stood, his own car a block away and a one-way street between them: until he has
+  // been behind him once he is not lost, only left; the same for a man on foot, who starts 18 m ahead (after Continue the player may stand anywhere)
+  if (!c.had) { if (s.distance <= (c.spec.waits ? c.spec.waits * 1.2 : keep * 0.6)) c.had = true; else return s.distance > keep * (c.spec.waits ? LEFT : LEFT / 2) ? 'lost' : null; }
   if (s.distance > keep * TAIL_SLACK || (s.distance > keep && s.unseenS > TAIL_UNSEEN_S)) return 'lost';
   if (!c.last || Math.hypot(c.last.x - s.x, c.last.z - s.z) > 0.6) c.last = { x: s.x, z: s.z, t };
   if (s.state === 'arrived' || (c.dest && Math.hypot(c.dest.x - s.x, c.dest.z - s.z) < 14)) c.thereT ??= t;

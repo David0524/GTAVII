@@ -63,7 +63,7 @@ import { arrivalYaw, carTalk, driverTalk, eyeToEye, firstPole, frameSide, hides,
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
-const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string; paint?: string }> } | undefined)?.roles ?? {});
+const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string; paint?: string; variant?: number }> } | undefined)?.roles ?? {});
 const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
 /** what the city says the day after (gameplay/meta/cityAnswers.ts) */
 const AFTER_TALK = Object.values(import.meta.glob('/content/after_talk.json', { eager: true, import: 'default' }))[0];
@@ -557,6 +557,9 @@ async function main() {
   let crowd: ReturnType<CharacterFactory['createCrowdRenderer']> | null = null;
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
   let castPeds: ReturnType<typeof createCastPeds> | null = null;
+  /** witnesses with a name out on the street (sim id): back in the scene, he is off the street */
+  const ranOut = new Map<number, string>();
+  let clockWas: number | null = null;
   /** The walkable surface at (x, z): kerb top on a sidewalk, asphalt in the road. `heightAt + SIDEWALK_H` put things
    *  15 cm in the air over every road. A short ray from just above the kerb, under awnings and car roofs. */
   const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
@@ -2001,7 +2004,7 @@ async function main() {
         // narrative's role table (class + exact model id, read by id so a models.ts reorder cannot swap cars); a role
         // missing from it, or a model id vehicles no longer has, falls back to a class car
         const r = VEHICLE_ROLES[role], model = r?.model && MODEL_BY_ID.has(r.model) ? r.model : undefined;
-        return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model) ?? null;
+        return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model, undefined, { variant: r?.variant, paint: r?.paint ? parseInt(r.paint.slice(1), 16) : undefined }) ?? null;
       },
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
       missionVehicle: (role) => driving?.roleState(role) ?? null,
@@ -2093,8 +2096,10 @@ async function main() {
       // M1.7 witness: a walker 10-30 m from the lead (content: "about 15 m start"), nearest the place he flees from
       // (the lobby door); never one inside the catch distance (gameplay fh2: an elbow ped was caught at t=0).
       // Widens to 6-45 m, then to anyone beyond 3.5 m. Sim request stands: a scripted spawnPedAt for cast witnesses.
-      witnessPed: (x, z) => {
+      witnessPed: (x, z, who) => {
         if (!sim) return null;
+        // one with a name comes out of the door himself (Mr. Lefkowitz was whoever stood nearest, M1), and is drawn as himself (engine/CastPeds)
+        if (who?.startsWith('char.') && sim.spawnPedAt) { const q = sim.sidewalkSpot(x, z, 12) ?? { x, z }, id = sim.spawnPedAt(q.x, q.z, { id: `witness:${who}`, castId: who }); if (id >= 0) { ranOut.set(id, who); return `${id}`; } }
         const lx = player.pos.x, lz = player.pos.z;
         const peds = (sim.peds as readonly { id: number; x: number; z: number; alive?: boolean; inVehicle?: unknown }[]).filter((p) => p.alive !== false && !p.inVehicle);
         for (const [lo, hi] of [[10, 30], [6, 45], [3.5, 60]] as const) {
@@ -2987,6 +2992,9 @@ async function main() {
     guard.run('combatants', () => combatants?.update(dt));
     // the mission's named man out on the street is drawn as himself (engine/CastPeds.ts), not as a passer-by
     if (!castPeds && chars && sim && simReady) castPeds = createCastPeds({ build: (who, signal) => castBody(who, 11, signal), player: () => player.pos, elsewhere: (who) => castStage.where(who) !== null });
+    // hours have gone by behind the dark (the next job, a night's sleep, a wait at the desk): nobody of a scene that is over still stands there (M1's tenant stood in Mr. Ostrow the evening after, M2)
+    { const t = Date.parse(`${worldClock.date}T00:00:00Z`) / 6e4 + worldClock.minutes; if (clockWas !== null && Math.abs(t - clockWas) >= 45) { castStage.sweep(); for (const c of leaving.splice(0)) { c.ch.object.removeFromParent(); c.ch.dispose(); } } clockWas = t; }
+    if (ranOut.size && sim) for (const [id, who] of ranOut) if (castStage.where(who) !== null) { ranOut.delete(id); sim.despawnPedById?.(id); }
     if (castPeds && sim) guard.run('cast peds', () => castPeds!.update(dt, sim!.peds, cutSet ? (p) => inCutSet(p.x, p.z) : undefined));
     if (!gunFx && gp) { gunFx = createGunplayFx({ lights: fxLights, scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel }); const fx = gunFx; registerWarmup('gunplay-fx', (g) => fx.warmup(g)); }
     guard.run('march', () => marchTick(dt));

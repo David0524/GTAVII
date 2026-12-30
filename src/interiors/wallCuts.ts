@@ -4,11 +4,14 @@
  * is nothing to put in a hole between two buildings: the room's own walls close it. One that shows from a yard gets a cover quad.
  */
 export interface CutsFile { v: 1; /** building id -> [x0, z0, x1, z1, y0, y1, unit] in world metres, along one edge of its ring; unit: the room, where the hole can be
-   *  seen from outdoors and needs a cover until that room streams in ('' between two buildings) */ b: Record<string, [number, number, number, number, number, number, string][]> }
-let cuts: CutsFile['b'] = {}, loading: Promise<void> | null = null;
-export const loadWallCuts = (url: string): Promise<void> => (loading ??= fetch(url).then((r) => (r.ok ? r.json() : null)).then((f: CutsFile | null) => { cuts = f?.b ?? {}; }).catch(() => undefined));
+   *  seen from outdoors and needs a cover until that room streams in ('' between two buildings) */ b: Record<string, [number, number, number, number, number, number, string][]>;
+  /** building id -> holes in its flat roof, x and z in turn in world metres: where a stair of a story room comes up through it */ r?: Record<string, number[][]> }
+let cuts: CutsFile['b'] = {}, roofs: NonNullable<CutsFile['r']> = {}, loading: Promise<void> | null = null;
+export const loadWallCuts = (url: string): Promise<void> => (loading ??= fetch(url).then((r) => (r.ok ? r.json() : null)).then((f: CutsFile | null) => { cuts = f?.b ?? {}; roofs = f?.r ?? {}; }).catch(() => undefined));
 /** Test hook: install a table directly. */
-export const setWallCuts = (f: CutsFile) => { cuts = f.b; };
+export const setWallCuts = (f: CutsFile) => { cuts = f.b; roofs = f.r ?? {}; };
+/** the holes in the roof of building `id` */
+export const roofCuts = (id: number): readonly number[][] => roofs[id] ?? [];
 /** Spans to remove along the edge (x0,z0)->(x1,z1) of building `id`: s in metres from the first point, y absolute. */
 export function wallCuts(id: number, x0: number, z0: number, x1: number, z1: number): { s0: number; s1: number; y0: number; y1: number; kind: 'through'; unit: string }[] {
   const list = cuts[id]; if (!list) return [];

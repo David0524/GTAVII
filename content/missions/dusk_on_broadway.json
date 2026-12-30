@@ -136,7 +136,7 @@
     {
       "id": "o7b",
       "type": "chase",
-      "target": "npc.sro_resident",
+      "target": "char.mr_lefkowitz",
       "catchDistanceM": 3,
       "vehicleAllowed": false,
       "text": "Stop Mr. Lefkowitz, or let him call",
@@ -171,7 +171,7 @@
             "Mr. Arce! Lefkowitz is running for the police box! They'll want your name!"
           ],
           "run": [
-            "npc.sro_resident",
+            "char.mr_lefkowitz",
             "Police! I'm getting the police! In my own lobby!"
           ],
           "intimidate": [
@@ -183,11 +183,11 @@
             "Here. Buy yourself new slippers. You were asleep."
           ],
           "caught": [
-            "npc.sro_resident",
+            "char.mr_lefkowitz",
             "All right! All right! I was going for the newspaper."
           ],
           "called": [
-            "npc.sro_resident",
+            "char.mr_lefkowitz",
             "Yes, the Corwin. The night man hit him. Hit him good."
           ]
         }
@@ -248,7 +248,8 @@
   },
   "npcs": [
     "char.carl_mayhew",
-    "char.odessa_pruitt"
+    "char.odessa_pruitt",
+    "char.mr_lefkowitz"
   ],
   "archetypes": [
     "npc.wholesaler",

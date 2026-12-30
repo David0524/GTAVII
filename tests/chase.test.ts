@@ -48,7 +48,9 @@ test('how each ends', () => {
     const two = { type: 'evade', from: ['char.g'], safeZones: ['E', 'F'] }, d = planChase(two as never, { x: 100, z: 0 }, (r) => ({ E: { x: 100, z: 0 }, F: { x: 100, z: 200 } })[r as 'E'] ?? null, null, false)!, at2 = (x: number, z: number) => judgeChase(d, two as never, st({}), { x, z }, 5, false);
     assert.equal(at2(100, 2), null, 'at its door as it begins'); assert.deepEqual(refuge(d), { x: 100, z: 200 }, 'the marker shows the one that is open'); assert.equal(at2(100, 100), null); assert.equal(at2(100, 3), 'done', 'back again, after he had been away'); assert.equal(at2(100, 195), 'done');
   }
-  const f = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }; assert.deepEqual([j(f, { x: 95, distance: 30, state: 'arrived' }), j(f, { x: 95, distance: 70, state: 'arrived' }), j(f, { distance: 100 }), j(f, { distance: 70, unseenS: 11 }), j(f, { notice: 1 }), j(f, { notice: 1 }, O, 5, true)], ['done', null, 'lost', 'lost', null, 'spotted']);
+  const f = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }, after = (q: Partial<AgentState>) => { const c = plan(f), go = (z: Partial<AgentState>) => judgeChase(c, f as never, st(z), O, 5, false); assert.equal(go({ distance: 30 }), null); return go(q); }; // (he has been behind him once: before that he is not lost so soon)
+  assert.deepEqual([after({ distance: 100 }), after({ distance: 70, unseenS: 11 }), j(f, { distance: 100 }), j(f, { distance: 130 })], ['lost', 'lost', null, 'lost']);
+  assert.deepEqual([j(f, { x: 95, distance: 30, state: 'arrived' }), j(f, { x: 95, distance: 70, state: 'arrived' }), j(f, { notice: 1 }), j(f, { notice: 1 }, O, 5, true)], ['done', null, null, 'spotted']);
   const race = { type: 'chase', target: 'npc.c', race: { to: 'E' } }; assert.deepEqual([j(race, {}, { x: 85, z: 0 }), j(race, { state: 'arrived' }), j(race, {})], ['done', 'rivalFirst', null]);
 });
 
@@ -185,4 +187,10 @@ test('the dark waits till he has said his say on the drive (M15 o7, the ice is t
   const def = read('content/missions/brownout.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o7'), end = at('W 33rd St & 9th Ave')!, from = { x: end.x, z: end.z - 345 }; const r = rig(def, () => st({ ...from, distance: 12, visible: true })), host = (r.rt as unknown as { host: MissionHost }).host; let dark = 0, asked = 0;
   host.carryTo = () => { dark++; return new Promise(() => {}); }; host.loadDialogue = (q: string) => { if (q === 'dlg.m15_ice_drive') asked++; return new Promise(() => {}); }; Object.assign(r.p, from, { inCar: true }); r.rt.begin(def, k); r.run(4); assert.equal(asked, 0);
   r.set(st({ x: end.x, z: end.z - 180, distance: 12, visible: true })); Object.assign(r.p, { z: end.z - 192 }); r.run(2); assert.equal(asked, 1, 'on the way'); r.set(st({ ...end, distance: 12, visible: true, state: 'arrived' })); Object.assign(r.p, { z: end.z - 12 }); r.run(10); assert.equal(dark, 0, 'he is still speaking'); r.run(30); assert.equal(dark, 1, 'but not for ever');
+});
+
+test('a truck that waits for him is not lost before he has caught up with it; after that it is (M15 o7, his car a block away)', () => {
+  const o = { type: 'follow', target: 'vehicle_role.ice_truck', keepWithinM: 80 } as never, c = { kind: 'tail', dest: null, safe: [], spec: { who: 'vehicle_role.ice_truck', role: 'driver', body: 'car', x: 0, z: 0, waits: 40, route: [{ x: 0, z: 400 }] } } as never;
+  const s = (distance: number) => ({ x: 0, z: 0, distance, visible: false, state: 'going', notice: 0, unseenS: 30, closeS: 0 }) as never, j = (d: number) => judgeChase(c, o, s(d), { x: 0, z: -d }, 5, false);
+  assert.equal(j(66), null); assert.equal(j(140), null, 'round the block'); assert.equal(j(400), 'lost', 'he drove away'); assert.equal(j(30), null); assert.equal(j(140), 'lost', 'he had it and let it go');
 });
