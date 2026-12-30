@@ -638,7 +638,8 @@
   "footprint": null,
   "use": "Shops, upper floor let",
   "front": {
-   "all": "Two-story yellow painted brick: a row of wide dark windows above a shop front, plain flat parapet."
+   "all": "Two-story yellow painted brick: a row of wide dark windows above a shop front, plain flat parapet.",
+   "1931": "New then (built after 1927): pale smooth front, low parapet raised a little in the middle, upstairs three window groups of one broad pane between two narrow ones, a dark sign band and a striped awning the full width. In the 1980s photo the groups are plain wide windows."
   },
   "sides": null,
   "shops1974": [],
@@ -651,12 +652,30 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713108f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "713108f-a",
+    "date": "10 January 1931",
+    "shows": "Whole front from the southwest",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713107f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "713107f-a",
+    "date": "1927",
+    "shows": "The older five-story house, about to come down",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Game match is by position only"
+   "Game match is by position only",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "When the window groups were changed"
   ],
   "verdict": "wrong building",
   "verdictWhy": "The map has 15 m and 19 m tenement stand-ins here. Real: a two-story building, about 8.5 m (demolition filing, 28 ft).",
@@ -680,7 +699,8 @@
   "footprint": null,
   "use": "Shops and rooms",
   "front": {
-   "all": "White painted brick corner house, three window bays on the avenue and a long side on 42nd, plain lintels, a light cornice, shop front with a signboard round the corner."
+   "all": "White painted brick corner house, three window bays on the avenue and a long side on 42nd, plain lintels, a light cornice, shop front with a signboard round the corner.",
+   "1931": "Same four stories, already painted pale: light cornice with chimneys on the W 42nd side, plain lintels, windows in uneven spacing toward the corner, lettering painted round the wall between the second and third floors."
   },
   "sides": null,
   "shops1974": [],
@@ -693,11 +713,21 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713108f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "713108f-a",
+    "date": "10 January 1931",
+    "shows": "W 42nd side of the corner house",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws one brown brick row of 7 bays each way, three floors. Real: a white painted house of four stories, narrower than the drawn block; 584-586 beside it is a separate house.",
   "grade": 2,
@@ -800,7 +830,8 @@
   "footprint": null,
   "use": "Tenement over a shop",
   "front": {
-   "all": "Cream painted brick, three bays, stone lintels, shop below with a pizza sign."
+   "all": "Cream painted brick, three bays, stone lintels, shop below with a pizza sign.",
+   "1940": "Same four stories: cornice on small brackets, light stone lintels and sills. A pawnbroker then, with a tall sign LOANS under three balls over the middle bay."
   },
   "sides": null,
   "shops1974": [],
@@ -813,11 +844,21 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710398f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710398f-b",
+    "date": "1940",
+    "shows": "Front from the elevated station",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 13.9 m here, without a front of its own yet. Four stories are seen, which fits.",
   "grade": null,

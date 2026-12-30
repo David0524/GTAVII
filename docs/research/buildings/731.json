@@ -316,7 +316,8 @@
   "use": "Roman Catholic church with rectory, school and convent",
   "front": {
    "west34th": "Church of rock-faced pale stone: a tall gable with a small rose window, three tall round-arched windows over three arched doors, lower gabled wings at both sides.",
-   "west33rd": "Brick school (six stories), convent (five) and vestry (three) with stone trim and dormers, from the study's text."
+   "west33rd": "Brick school (six stories), convent (five) and vestry (three) with stone trim and dormers, from the study's text.",
+   "1932": "The same front, stone and openings unchanged; cross on the gable."
   },
   "sides": null,
   "shops1974": [],
@@ -329,6 +330,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712193f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712193f-a",
+    "date": "1932",
+    "shows": "Whole front",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712196f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712196f-a",
+    "date": "1932",
+    "shows": "In the row, from the northwest",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -337,8 +354,10 @@
     "says": "Built 1905-06 by the Pennsylvania Railroad to replace the church on W 31st; Napoleon LeBrun and Sons"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 26.6 m here, without a front of its own yet. It has the church in several parts.",
   "grade": null,
@@ -361,7 +380,8 @@
   "footprint": null,
   "use": "Church rectory",
   "front": {
-   "all": "Five stories with the top one in a steep slate roof with three stone dormers; dark brick over a pale stone ground floor with an arched doorway up a stoop; stone window hoods and a corbelled cornice."
+   "all": "Five stories with the top one in a steep slate roof with three stone dormers; dark brick over a pale stone ground floor with an arched doorway up a stoop; stone window hoods and a corbelled cornice.",
+   "1932": "The same front: steep slate roof with three dormers, stone hoods, arched doorway up a stoop."
   },
   "sides": null,
   "shops1974": [],
@@ -374,6 +394,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712196f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712196f-a",
+    "date": "1932",
+    "shows": "Whole front from the northwest",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -382,8 +410,10 @@
     "says": "Five-story brick rectory, part of the 1905-06 church complex"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 20.3 m here, without a front of its own yet. Height fits.",
   "grade": null,

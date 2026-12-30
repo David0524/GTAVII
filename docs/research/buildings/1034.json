@@ -738,7 +738,8 @@
   "footprint": null,
   "use": "Shop",
   "front": {
-   "all": "One-story corner shop in painted brick with signboards on both sides."
+   "all": "One-story corner shop in painted brick with signboards on both sides.",
+   "1941": "Another house or a taller one: four stories of brick with stone lintels and a bracketed cornice, a drugstore round the corner."
   },
   "sides": null,
   "shops1974": [],
@@ -751,11 +752,21 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710402f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710402f-a",
+    "date": "18 April 1941",
+    "shows": "The corner house then standing (northeast corner by the caption)",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "Four stories in 1941, one story in the 1980s: when it changed is not found, so one story in 1974 is likely, not proven."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 3.0 m here, without a front of its own yet. One story fits.",
   "grade": null,

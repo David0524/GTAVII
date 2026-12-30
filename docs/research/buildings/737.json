@@ -836,7 +836,8 @@
    "windows": "Wide sash in the bays; six narrow on floor 5",
    "cornice": "Plain in the photo; today's bracketed cornice is 2013",
    "base": "Central cast-iron pier, brick piers, door openings",
-   "architect": "James W. Cole; builders Gillespie Bros."
+   "architect": "James W. Cole; builders Gillespie Bros.",
+   "1934": "Same front: three bays under round arches on the fourth floor, small windows on the fifth. A deep cornice stood on top then; in the 1980s photo the top is flat."
   },
   "sides": "East side wall with windows toward the rear.",
   "shops1974": [],
@@ -849,6 +850,14 @@
     "date": "1983-88",
     "shows": "Whole front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712582f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712582f-b",
+    "date": "30 August 1934",
+    "shows": "North side of W 39th, from the southeast",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -858,10 +867,12 @@
     "page": "37"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Occupant in 1974",
-   "Today's footprint height (24.3 m) includes the 2013 addition"
+   "Today's footprint height (24.3 m) includes the 2013 addition",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "When the cornice was taken off (between 1934 and the 1980s)"
   ],
   "verdict": "not compared",
   "verdictWhy": "No spec for this lot in the game data.",
@@ -1001,7 +1012,8 @@
    "windows": "Double-hung; arched heads",
    "cornice": "Pressed metal with single and paired scrolled brackets",
    "base": "Door with molded surround up a few steps; small arched door at the west; arched center window with a grille",
-   "architect": "not known"
+   "architect": "not known",
+   "1934": "Same four stories and bracketed cornice. A high stoop led to the parlor floor then; in the 1980s photo the stoop is gone and the door is at the street."
   },
   "sides": "Against the church.",
   "shops1974": [],
@@ -1014,6 +1026,14 @@
     "date": "1983-88",
     "shows": "Whole front with cornice",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712688f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712688f-a",
+    "date": "1934",
+    "shows": "In the row, with 404",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -1023,9 +1043,11 @@
     "page": "39"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Use of the house in summer 1974"
+   "Use of the house in summer 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "When the stoop was taken away (between 1934 and the 1980s)"
   ],
   "verdict": "wrong front",
   "verdictWhy": "Game: 3 stories, 2 bays, painted brick, no cornice. Real: 4 stories, 3 bays, arched windows, bracketed cornice. Match is by position.",
@@ -1053,7 +1075,8 @@
    "windows": "Pointed, square and lancet; stone mullions",
    "cornice": "Stone string course and crenelated pediment",
    "base": "Stairs to the sanctuary over a ground-floor hall",
-   "architect": "Frederick J. Schwartz"
+   "architect": "Frederick J. Schwartz",
+   "1934": "The same front. Both corner towers end in low eight-sided tiled spires, the eastern one higher, with a louvered pointed opening in each face."
   },
   "sides": "East side of seven bays along a ramp.",
   "shops1974": [],
@@ -1066,6 +1089,14 @@
     "date": "1983-88",
     "shows": "Whole front with stairs and towers",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712688f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712688f-a",
+    "date": "1934",
+    "shows": "Whole front from the northeast",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -1075,10 +1106,11 @@
     "page": "40"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Use of the building in summer 1974",
-   "State of the towers in 1974"
+   "State of the towers in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "No spec for this lot in the game data.",

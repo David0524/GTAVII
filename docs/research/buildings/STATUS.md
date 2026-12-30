@@ -17,7 +17,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [1019](1019.md) | West side of Broadway and the island, W 47th to W 48th: avenue fronts | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [1020](1020.md) | 1600 Broadway, W 48th to W 49th: the house that closes the view | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [1032](1032.md) | Port Authority Bus Terminal, and W 41st to W 42nd, Eighth to Ninth: terminal, 42nd Street, Ninth Avenue | 11 | 2 | 0 | 8 | 0 | 1 | 5 | 0 |
-| [1033](1033.md) | Eighth to Ninth Avenue, W 42nd to W 43rd: whole block | 27 | 3 | 5 | 18 | 1 | 0 | 13 | 0 |
+| [1033](1033.md) | Eighth to Ninth Avenue, W 42nd to W 43rd: whole block | 27 | 3 | 8 | 15 | 1 | 0 | 13 | 0 |
 | [1034](1034.md) | Eighth to Ninth Avenue, W 43rd to W 44th: whole block | 33 | 5 | 0 | 22 | 4 | 2 | 7 | 0 |
 | [1035](1035.md) | Eighth to Ninth Avenue, W 44th to W 45th: whole block | 25 | 0 | 0 | 25 | 0 | 0 | 1 | 0 |
 | [1036](1036.md) | Eighth to Ninth Avenue, W 45th to W 46th: whole block | 42 | 0 | 0 | 40 | 1 | 1 | 4 | 0 |
@@ -38,13 +38,13 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [727](727.md) | Ninth to Tenth Avenue, W 29th to W 30th: whole block | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [728](728.md) | Ninth to Tenth Avenue, W 30th to W 31st: whole block | 8 | 0 | 0 | 8 | 0 | 0 | 4 | 0 |
 | [729](729.md) | Ninth to Tenth Avenue, W 31st to W 33rd (rail cut): whole block | 4 | 0 | 0 | 4 | 0 | 0 | 1 | 0 |
-| [731](731.md) | Ninth to Tenth Avenue, W 33rd to W 34th: whole block | 17 | 0 | 0 | 16 | 1 | 0 | 6 | 0 |
-| [732](732.md) | Ninth to Tenth Avenue, W 34th to W 35th: whole block | 14 | 0 | 0 | 12 | 2 | 0 | 4 | 0 |
+| [731](731.md) | Ninth to Tenth Avenue, W 33rd to W 34th: whole block | 17 | 0 | 2 | 14 | 1 | 0 | 6 | 0 |
+| [732](732.md) | Ninth to Tenth Avenue, W 34th to W 35th: whole block | 14 | 0 | 1 | 11 | 2 | 0 | 4 | 0 |
 | [733](733.md) | Ninth to Tenth Avenue, W 35th to W 36th: whole block | 29 | 0 | 4 | 25 | 0 | 0 | 7 | 0 |
 | [734](734.md) | Ninth to Tenth Avenue, W 36th to W 37th: whole block | 16 | 0 | 3 | 12 | 1 | 0 | 6 | 0 |
 | [735](735.md) | Ninth to Tenth Avenue, W 37th to W 38th: whole block | 22 | 0 | 0 | 19 | 3 | 0 | 10 | 0 |
 | [736](736.md) | Ninth to Tenth Avenue, W 38th to W 39th: two houses on W 39th | 12 | 0 | 0 | 12 | 0 | 0 | 5 | 0 |
-| [737](737.md) | Ninth to Tenth Avenue, W 39th to W 40th: Ninth Avenue front, W 39th and W 40th near it | 18 | 0 | 8 | 9 | 1 | 0 | 12 | 0 |
+| [737](737.md) | Ninth to Tenth Avenue, W 39th to W 40th: Ninth Avenue front, W 39th and W 40th near it | 18 | 0 | 11 | 6 | 1 | 0 | 12 | 0 |
 | [744](744.md) | Eighth to Ninth Avenue, W 20th to W 21st: whole block | 44 | 0 | 18 | 26 | 0 | 0 | 2 | 0 |
 | [745](745.md) | Eighth to Ninth Avenue, W 21st to W 22nd: whole block | 58 | 0 | 0 | 58 | 0 | 0 | 4 | 0 |
 | [746](746.md) | Eighth to Ninth Avenue, W 22nd to W 23rd: nearly the whole block | 50 | 0 | 0 | 49 | 0 | 1 | 4 | 0 |
@@ -105,7 +105,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 13 | 13 | 0 | 0 | 20 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
 | [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | | **2152** | 80 | 305 | 1664 | 70 | 33 | 729 | 0 |
+| **All** | | **2152** | 80 | 314 | 1655 | 70 | 33 | 729 | 0 |
 
 ## Checked by the lead
 

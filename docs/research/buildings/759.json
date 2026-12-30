@@ -20,7 +20,8 @@
    "windows": "not known for 1974",
    "cornice": "Tile coping today; the old cornice is not described",
    "base": "Shopfront",
-   "architect": "not known"
+   "architect": "not known",
+   "1941": "Three stories of brick, a light cornice, few windows toward the avenue and a big painted or pasted advertisement at the corner, fire escape on W 35th, low shops below. If the upper floors still stood in summer 1974, this is what they looked like."
   },
   "sides": "Party wall with 452.",
   "shops1974": [],
@@ -33,6 +34,22 @@
     "date": "2020 or 2021",
     "shows": "Corner of W 35th: 450 to 456",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710383f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710383f-a",
+    "date": "17 April 1941",
+    "shows": "The corner house, three stories",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710383f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710383f-b",
+    "date": "17 April 1941",
+    "shows": "452 to 456 beside it",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
