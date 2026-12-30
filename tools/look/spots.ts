@@ -74,6 +74,8 @@ const place = (n: string) => page.evaluate(async (S) => {
   const y1 = S.room ? y0 : S.at[1] < 0 ? y0 : g(S.to[0], S.to[2]), dx = S.to[0] - S.at[0], dz = S.to[2] - S.at[2], dy = y1 + S.to[1] - y0 - S.at[1];
   const dist = Math.hypot(dx, dz), pitch = Math.atan2(dy, dist) * 180 / Math.PI, yaw = Math.atan2(-dx, -dz) * 180 / Math.PI;
   T.setCamera(S.at[0], y0 + S.at[1], S.at[2], yaw, pitch); if (T.contact) T.contact.staged = [];
+  // houses are solid only within 320 m of the player, and the eye by day asks them what lies in the sun: he goes along, 8 m behind the lens (baked light, 2026-12-30)
+  if (!S.room && T.player?.teleport) { const px = S.at[0] - dx / dist * 8, pz = S.at[2] - dz / dist * 8; T.player.teleport(px, g(px, pz) + 0.05, pz, yaw * Math.PI / 180); }
   for (const c of Object.values(C.cars) as any[]) c.object.position.y = -50;
   for (const b of Object.values(C.people) as any[]) b.object.position.y = -50;
   if (S.car) {
