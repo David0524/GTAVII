@@ -148,7 +148,7 @@ index 000000000..883cc43c3
 +  }
 +}
 diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
-index 3981b0398..a2ec53fa3 100644
+index 3981b0398..6db2a946e 100644
 --- a/src/engine/Driving.ts
 +++ b/src/engine/Driving.ts
 @@ -21,6 +21,7 @@ import type { Gameplay } from '../gameplay';
@@ -249,7 +249,7 @@ index 3981b0398..a2ec53fa3 100644
      const c = this.candidate(); if (!c) return false;
      let owned: Owned, id: string, vclass: string, driver: string | null = null;
      if (c.kind === 'own') { owned = c.o; id = owned.v.id; vclass = owned.vclass; }
-@@ -368,28 +399,57 @@ export class Driving {
+@@ -368,28 +399,58 @@ export class Driving {
        if (res && (res as { needsHotwire?: boolean }).needsHotwire) { const h = g.hotwire(); if (h && h.ok) owned.v.hotwire(); else this.hotwiring = true; }
        if (method === 'smash') owned.v.breakWindow('left');
      }
@@ -305,8 +305,10 @@ index 3981b0398..a2ec53fa3 100644
      this.car = null;
      this.d.wheel?.(null, 0);
 -    this.d.seat(null);
+-    const y = heightAt(door.x, door.z) + 0.2;
 +    if (!shown) this.d.seat(null);
-     const y = heightAt(door.x, door.z) + 0.2;
++    // (stepping out he stands on the road already: put down 20 cm over it he fell for a tenth of a second, arms out)
++    const road = shown ? this.d.ground?.(door.x, door.z) : undefined, y = road === undefined ? heightAt(door.x, door.z) + 0.2 : road + 0.02;
      this.d.player.collider.setEnabled(true);
 -    this.d.player.teleport(door.x, y, door.z, o.v.object.rotation.y);
 +    this.d.player.teleport(door.x, y, door.z, heading);
@@ -315,7 +317,7 @@ index 3981b0398..a2ec53fa3 100644
    }
  
    /** behind a black picture (a jump): the car stands, whatever the player is holding */
-@@ -417,7 +477,8 @@ export class Driving {
+@@ -417,7 +478,8 @@ export class Driving {
    fixed(h: number) {
      const i = this.d.input;
      for (const o of this.cars) {
@@ -325,7 +327,7 @@ index 3981b0398..a2ec53fa3 100644
          const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
          o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
        } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
-@@ -427,16 +488,17 @@ export class Driving {
+@@ -427,16 +489,17 @@ export class Driving {
  
    /** Every frame after physics: seat, player position, actors, gameplay context, camera, hero ring, despawn. */
    update(dt: number, night: number, cam: THREE.PerspectiveCamera) {
@@ -348,7 +350,7 @@ index 3981b0398..a2ec53fa3 100644
          const w = o.v.steeringWheelPose();
          this.d.wheel({ center: w.centre, axis: w.axis, up: w.up, radius: w.radius }, Math.max(-1, Math.min(1, this.d.input.move.x)));
        }
-@@ -475,6 +537,8 @@ export class Driving {
+@@ -475,6 +538,8 @@ export class Driving {
  
    /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
    talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
@@ -357,7 +359,7 @@ index 3981b0398..a2ec53fa3 100644
    private chase(dt: number, cam: THREE.PerspectiveCamera, v = this.car!.v) {
      const p = v.object.position;
      this.fwd.set(0, 0, -1).applyQuaternion(v.object.quaternion); this.fwd.y = 0; this.fwd.normalize();
-@@ -486,8 +550,9 @@ export class Driving {
+@@ -486,8 +551,9 @@ export class Driving {
      if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
      const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + 1.1;
      if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
