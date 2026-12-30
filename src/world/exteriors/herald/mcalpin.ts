@@ -31,7 +31,7 @@ export const PODIUM = 17.4;
  *  (nodes.ts: ck, fab, kind, bright), the windows of the 1949 photograph */
 const SEEDS = (() => { const fr = (v: number) => v - Math.floor(v), dark: number[] = [], lit: number[] = [];
   for (let i = 1; i < 2000; i++) { const s = i / 2000, ck = fr(s * 7.3) * 0.75 + 0.25, fab = fr(s * 13.7), kind = fr(s * 37.13), drapes = ck > 0.47 && ck < 0.63 && fab > 0.62 && fab < 0.83, net = ck > 0.8 && ck < 0.88;
-    if (!drapes && !net) continue; dark.push(s); if ((kind < 0.6 || (kind > 0.9 && i % 5 === 0)) && fr(s * 91.7) > 0.68) lit.push(s); } return { dark, lit }; })();
+    if (!drapes && !net) continue; dark.push(s); if ((kind < 0.6 || (kind > 0.66 && kind < 0.85 && i % 3 === 0) /* a cool tube */ || (kind > 0.88 && i % 2 === 0) /* only the television */) && fr(s * 91.7) > (kind > 0.88 ? 0 : 0.5)) lit.push(s); } return { dark, lit }; })();
 const seed = (on: boolean) => { const p = on ? SEEDS.lit : SEEDS.dark; return p[Math.floor(rnd() * p.length)]; };
 /** the big rooms behind the arches (lobby, lounge, dining room): bulbs, never tubes, a shaded lamp somewhere; two in three with only a few lamps on */
 const HALL = (() => { const fr = (v: number) => v - Math.floor(v), all = Array.from({ length: 3999 }, (_, i) => (i + 1) / 4000).filter((s) => fr(s * 37.13) < 0.6 && fr(s * 5.9) > 0.45 && s < 0.8), of = (a: number, b: number) => all.filter((s) => fr(s * 91.7) > a && fr(s * 91.7) < b); return { low: of(0.3, 0.52), high: of(0.64, 0.9) }; })();
@@ -47,7 +47,8 @@ function drapes(k: Kit, c: number, y0: number, y1: number, d: number) {
     const x = c + e * 1.06, n = 5; for (let i = 0; i + 1 < P.length; i++) for (let q = 0; q < n; q++) { const [t0, w0] = P[i], [t1, w1] = P[i + 1], v = [1, 0.62, 0.9, 0.55, 0.8][q], at = (r: number, tt: number, ww: number): V3 => [x - e * ww * (r / n), y0 + tt * h, d + 0.002]; // (the cloth's folds)
       const z: V3[] = [at(q, t0, w0), at(q + 1, t0, w0), at(q + 1, t1, w1), at(q, t1, w1)]; paint(deep, v); k.poly('roofkit', e < 0 ? z : [...z].reverse(), [0, 0, 1]); } }
 }
-const ROOMS = { lit: 0.6, blinds: 0.42, seed };
+/** (the sashes stand 11 cm in: at 22 cm the flat view along W 34th lost every window behind its own jamb) */
+const ROOMS = { lit: 0.42, blinds: 0.42, seed, glow: 2.6 }, SASH = 0.11;
 
 /** window columns along a front, P for a pair. North: metres from the Broadway corner, off the plate with its perspective taken out; the last four are the extension's */
 type Col = { c: number; pair: boolean };
@@ -151,13 +152,13 @@ export const shaftBuild = (ring: P2[]): BuildingSpec['build'] => (k, oy, lod, t,
     if (front) { paint(null, 1); k.box(STONE, -0.14, len + 0.14, Y.brick - 0.3, Y.brick, 0, 0.24, ['back'], 1, 0.4); if (l < 2) for (let q = 0; q <= cols.length; q++) { const a = q ? cols[q - 1].c + (cols[q - 1].pair ? 1.9 : 1.1) : 0.5, b = q < cols.length ? cols[q].c - (cols[q].pair ? 1.9 : 1.1) : len - 0.5; if (b - a > 0.7) { paint(null, 0.8); for (const [s0, s1, y0, y1] of [[a, b, 0.8, 0.86], [a, b, 2.84, 2.9], [a, a + 0.06, 0.86, 2.84], [b - 0.06, b, 0.86, 2.84]]) k.wall(STONE, s0, s1, y0, y1, 0.012); } } }
     // thirteen storeys of brick: a white sill with an ear at each end, a frame of raised brick round every opening
     for (let q = 0; q < 13; q++) {
-      const y0 = Y.brick + q * FL, high = PODIUM + y0 > 30; k.resetState(); gs = row(cols, y0 + 0.7, y0 + 2.82, 1.16, 0.78); paint(null, 0.95); storey('brick', len, y0, y0 + FL, gs, 0.2, ROOMS); if (l === 2) continue;
+      const y0 = Y.brick + q * FL, high = PODIUM + y0 > 30; k.resetState(); gs = row(cols, y0 + 0.7, y0 + 2.82, 1.16, 0.78); paint(null, 0.95); storey('brick', len, y0, y0 + FL, gs, SASH, ROOMS); if (l === 2) continue;
       for (const g of gs) { k.grime = 0.95; const a = g.c - g.w / 2 - 0.12, b = g.c + g.w / 2 + 0.12; k.box(STONE, a, b, g.y0 - 0.15, g.y0, 0, 0.1, high ? ['back', 'top', 'left', 'right'] : ['back'], 1, 0.8); if (!high) for (const s of [a, b - 0.18]) k.wall(STONE, s, s + 0.18, g.y0 - 0.26, g.y0 - 0.13, 0.05); if (rnd() < (high ? 0.4 : 0.7)) soot(a, b, g.y0 - 0.14, 0.5 + rnd() * 1.1, 0.35 + rnd() * 0.5);
         if (rnd() < 0.09 && PODIUM + y0 < 55) { const s = g.c; paint(null, 0.8); k.box('acunit', s - 0.33, s + 0.33, g.y0 + 0.03, g.y0 + 0.45, -0.16, 0.3, ['back', 'top'], 0.9, 0.6); k.grime = 0.35; k.wall('acunit', s - 0.28, s + 0.28, g.y0 + 0.08, g.y0 + 0.4, 0.302); } }
       if (l === 0 || PODIUM + y0 < 46) for (const q2 of cols) { const hw = (q2.pair ? 0.78 : 0) + 0.58 + 0.3, a = q2.c - hw, b = q2.c + hw, c = y0 + 0.38, d = y0 + 3.08; paint(lighter(1.18), 0.95); k.wall('brick', a, b, d - 0.2, d, 0.022); k.wall('brick', a, a + 0.2, c, d - 0.2, 0.022); k.wall('brick', b - 0.2, b, c, d - 0.2, 0.022); paint(null, 0.5); k.wall('brick', a, b, d - 0.25, d - 0.2, 0.01); if (rnd() < 0.06) { paint(lighter(1.1 + rnd() * 0.14), 0.95); k.wall('brick', a - 0.4, b + 0.3, d, d + 0.35, 0.008); } }
     }
     // the white frieze: windows between shells on brick panels, a running wave below, a corbelled balustrade over it
-    k.resetState(); paint(null, 0.97); storey(TERRA, len, Y.white, Y.belt, row(cols, Y.white + 0.65, Y.white + 2.5, 1.05, 0.74), 0.24, ROOMS);
+    k.resetState(); paint(null, 0.97); storey(TERRA, len, Y.white, Y.belt, row(cols, Y.white + 0.65, Y.white + 2.5, 1.05, 0.74), 0.14, ROOMS);
     if (l < 2) { k.box(TERRA, -0.08, len + 0.08, Y.white, Y.white + 0.32, 0, 0.1, ['back'], 1, 0.5); for (let q = 0; q <= cols.length; q++) { const a = q ? cols[q - 1].c + (cols[q - 1].pair ? 1.45 : 0.72) : 0.3, b = q < cols.length ? cols[q].c - (cols[q].pair ? 1.45 : 0.72) : len - 0.3, c = (a + b) / 2, w = Math.min(1.1, (b - a) / 2 - 0.08); if (w < 0.35) continue; paint(null, 0.8); k.wall('brick', c - w, c + w, Y.white + 0.75, Y.white + 2.4, 0.012); paint(null, 1); k.poly(TERRA, Array.from({ length: 9 }, (_, e): V3 => { const g = Math.PI * (1 + e / 8); return [c + Math.min(0.62, w - 0.1) * Math.cos(g), Y.white + 1.95 + 0.72 * Math.sin(g), 0.07]; }), [0, 0, 1]); disc(k, TERRA, c, Y.white + 2.05, 0.075, Math.min(0.5, w - 0.12), 0.17, 8); } }
     if (front) { paint(null, 1); k.box(TERRA, -0.55, len + 0.55, Y.belt + 0.2, Y.belt + 0.5, 0, 0.75, ['back'], 1, 0.35); if (l < 2) { const n = Math.round(len / 0.95); for (let q = 0; q < n; q++) { const s = ((q + 0.5) * len) / n; k.box(TERRA, s - 0.14, s + 0.14, Y.belt, Y.belt + 0.2, 0, 0.62, ['back', 'top'], 0.85, 0.5); } } k.box(TERRA, -0.2, len + 0.2, Y.belt + 0.5, Y.arcade, 0, 0.4, ['back'], 1, 0.7); } 
     k.wall(TERRA, 0, len, Y.belt, Y.arcade);
@@ -166,7 +167,7 @@ export const shaftBuild = (ring: P2[]): BuildingSpec['build'] => (k, oy, lod, t,
     // the garland band with its bosses, the storey of white scales, the storey between the consoles
     k.resetState(); paint(null, 0.95); k.wall(TERRA, 0, len, Y.garland, Y.scales); if (front) { paint(null, 1); k.box(TERRA, -0.1, len + 0.1, Y.garland, Y.garland + 0.16, 0, 0.12, ['back'], 1, 0.5); k.box(TERRA, -0.22, len + 0.22, Y.scales - 0.28, Y.scales, 0, 0.24, ['back'], 1, 0.45); }
     if (l < 2) { const n = Math.max(2, Math.round(len / 2.9)); for (let q = 0; q < n; q++) disc(k, TERRA, ((q + 0.5) * len) / n, Y.garland + 0.62, 0.09, 0.27, 0.38, l ? 8 : 14); paint(null, 0.72); for (let q = 0; q < n; q++) k.wall(TERRA, ((q + 0.18) * len) / n + 0.35, ((q + 0.82) * len) / n - 0.35 + 0.35, Y.garland + 0.34, Y.garland + 0.86, 0.008); }
-    const wg = row(cols, Y.scales + 0.45, Y.scales + 1.85, 0.98, 0.74); paint(null, 0.95); storey(TERRA, len, Y.scales, Y.consoles, wg, 0.24, ROOMS);
+    const wg = row(cols, Y.scales + 0.45, Y.scales + 1.85, 0.98, 0.74); paint(null, 0.95); storey(TERRA, len, Y.scales, Y.consoles, wg, 0.14, ROOMS);
     if (l < 2) { const xs = [0.15, ...wg.flatMap((g) => [g.c - 0.68, g.c + 0.68]), len - 0.15]; for (let q = 0; q < xs.length; q += 2) { const a = xs[q], b = xs[q + 1]; if (b - a < 0.4) continue; paint(null, 0.8); k.wall(TERRA, a, b, Y.scales + 0.25, Y.consoles - 0.25, 0.008); if (l === 0) { paint(null, 0.42); const n = Math.floor((b - a) / 0.4); for (let r = 0; r < 5; r++) for (let e = 0; e < n - (r % 2); e++) { const s = a + (b - a - n * 0.4) / 2 + (e + 0.5 + (r % 2) * 0.5) * 0.4, y = Y.scales + 0.42 + r * 0.33; k.poly(TERRA, [[s - 0.13, y + 0.1, 0.014], [s - 0.09, y, 0.014], [s + 0.09, y, 0.014], [s + 0.13, y + 0.1, 0.014]], [0, 0, 1]); } } } }
     paint(null, 0.85); k.wall(TERRA, 0, len, Y.consoles, Y.cornice);
     if (!front) { paint(null, 1); k.wall(TERRA, 0, len, Y.cornice, Y.top); return; }

@@ -38,7 +38,7 @@ export const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
 export interface Group { c: number; w: number; n: number; y0: number; y1: number; arch?: boolean }
 const hole = (g: Group): Hole => ({ s0: g.c - g.w / 2, s1: g.c + g.w / 2, y0: g.y0, y1: g.arch ? g.y1 - g.w / 2 : g.y1, arch: !!g.arch });
 /** the reveal, the panes and the mullions of a group. One pane is one quad (the glass shader draws its sash); 11 to 14 triangles a window */
-export function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: MatKey; sill?: MatKey | null; blinds?: number; /** inside a taller recess: no ledge at the foot, no soffit at the head */ noFoot?: boolean; noHead?: boolean; /** picks a pane's seed (its curtains, shades and lamp) */ seed?: (lit: boolean) => number; /** one big room behind the whole opening: its lights are on or off together, and its seed is shared */ whole?: boolean } = {}) {
+export function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: MatKey; sill?: MatKey | null; blinds?: number; /** inside a taller recess: no ledge at the foot, no soffit at the head */ noFoot?: boolean; noHead?: boolean; /** picks a pane's seed (its curtains, shades and lamp) */ seed?: (lit: boolean) => number; /** one big room behind the whole opening: its lights are on or off together, and its seed is shared */ whole?: boolean; /** a lit room's light on the window's own jambs (strength): at a flat angle it is all one sees of the window */ glow?: number } = {}) {
   const h = hole(g), mw = g.n > 1 ? 0.2 : 0, pw = (g.w - mw * (g.n - 1)) / g.n, r = g.w / 2, back = L === 2 ? -0.015 : depth;
   const wallCol = K.col, g0 = K.grime;
   if (L < 2) {
@@ -52,6 +52,7 @@ export function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; 
   for (let i = 0; i < g.n; i++) {
     const a = h.s0 + i * (pw + mw), b = a + pw, m = (a + b) / 2, lit = on ?? rnd() < (o.lit ?? 0.3), blind = rnd() < (o.blinds ?? 0.35) ? tall * (0.3 + rnd() * 0.6) : 99;
     K.rgb = T.glassRGB(lit, on !== null ? room : o.seed ? o.seed(lit) : rnd(), pw / 2, blind, h.y1 - h.y0); K.uvMap = (s, y) => [s - m, y - g.y0]; K.wall('glass', a - 0.01, b + 0.01, h.y0, h.y1 + (g.arch ? 0.02 : 0), -back + 0.005); K.rgb = null; K.uvMap = null;
+    if (o.glow && lit && L < 2) { K.rgb = [o.glow * (0.55 + rnd() * 0.6), 1, rnd() < 0.12 ? 1 : 0]; K.uvMap = () => [0, 0.6]; if (i === 0) K.poly('pavespill', [[h.s0 + 0.003, h.y0, 0], [h.s0 + 0.003, h.y0, -depth], [h.s0 + 0.003, h.y1, -depth], [h.s0 + 0.003, h.y1, 0]], [1, 0, 0]); if (i === g.n - 1) K.poly('pavespill', [[h.s1 - 0.003, h.y0, -depth], [h.s1 - 0.003, h.y0, 0], [h.s1 - 0.003, h.y1, 0], [h.s1 - 0.003, h.y1, -depth]], [-1, 0, 0]); K.rgb = null; K.uvMap = null; }
   }
   if (g.arch) { // the lunette: one pane under the arch, a transom bar at the springing
     const N = 10, arc: V3[] = [], base: V3[] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([g.c + r * Math.cos(t), h.y1 + r * Math.sin(t), -back + 0.005]); base.push([g.c + r * Math.cos(t), h.y1, -back + 0.005]); }
