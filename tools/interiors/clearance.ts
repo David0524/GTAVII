@@ -12,7 +12,7 @@ import type { BuiltInterior, ColliderOut } from '../../src/interiors/spec';
 import { ringOf } from '../gameplay/ringOf';
 
 export type P3 = [number, number, number];
-export interface Pinch { unit: string; kind: string; what: 'door' | 'flight' | 'landing' | 'way'; name: string; /** clear width, m */ width: number; at: P3; cell: string; /** the walk that shows it */ path: P3[] }
+export interface Pinch { unit: string; kind: string; what: 'door' | 'flight' | 'landing' | 'way'; name: string; /** clear width, m */ width: number; at: P3; cell: string; /** the walk that shows it */ path: P3[]; /** what stands on either side */ by: string }
 const G = 0.1, CAP = 0.6, HS = [0.5, 0.8, 1.1, 1.4, 1.7];
 
 class Field {
@@ -43,6 +43,8 @@ class Field {
     const k = (Math.round(x * 50) + 32768) * 4294967296 + (Math.round(z * 50) + 32768) * 65536 / 2 + Math.round((y + 60) * 20) % 32768, had = this.clr.get(k); if (had !== undefined) return had;
     let d = CAP; for (const n of this.near(x, z)) for (const h of HS) { const o = this.off(this.c[n], x, y + h, z); if (o < d) d = o; if (d <= 0) break; } this.clr.set(k, d); return d;
   }
+  /** the two boxes that make it narrow */
+  beside(x: number, y: number, z: number): string { return this.near(x, z).map((n) => ({ q: this.c[n], d: Math.min(...HS.map((h) => this.off(this.c[n], x, y + h, z))) })).sort((a, b) => a.d - b.d).slice(0, 2).map(({ q, d }) => `${d.toFixed(2)} m to ${q.c.map((v) => v.toFixed(2)).join()} half ${q.h.map((v) => v.toFixed(2)).join()}${q.pitch ? ' tilted' : ''}`).join(' | '); }
   /** as clear(), but the grid may lie a few cm beside the middle of a gap */
   best(x: number, y: number, z: number): number { let d = this.clear(x, y, z); if (d < 0.5) for (const [a, b] of [[0.04, 0], [-0.04, 0], [0, 0.04], [0, -0.04]]) d = Math.max(d, this.clear(x + a, y, z + b)); return d; }
   /** the widest way from the seeds: every spot with the clear radius of the narrowest place on it, and where that was */
@@ -63,14 +65,14 @@ const pos = (s: Spot): P3 => [+(s.i * G).toFixed(2), +s.y.toFixed(2), +(s.j * G)
 interface Way { name: string; what: 'door' | 'flight'; /** both ends */ a: P3; b: P3 }
 /** every door and every flight of the unit */
 export function ways(B: BuiltInterior): Way[] {
-  const W: Way[] = []; for (const d of B.doors) { if (/:street_b$|_b$/.test(d.id) || d.w < 0.45) continue; const x = d.hinge[0] + Math.cos(d.yaw) * d.w / 2, z = d.hinge[2] - Math.sin(d.yaw) * d.w / 2, nx = Math.sin(d.yaw), nz = Math.cos(d.yaw), y = d.hinge[1]; W.push({ name: d.id.replace(/^.*?:/, ''), what: 'door', a: [x - nx * 0.55, y, z - nz * 0.55], b: [x + nx * 0.55, y, z + nz * 0.55] }); }
+  const W: Way[] = []; for (const d of B.doors) { if (/:street_b$|_b$/.test(d.id) || d.w < 0.45 || d.locked && !d.street && (d.cellA < 0 || d.cellB < 0) /* a painted door: nothing behind it */) continue; const x = d.hinge[0] + Math.cos(d.yaw) * d.w / 2, z = d.hinge[2] - Math.sin(d.yaw) * d.w / 2, nx = Math.sin(d.yaw), nz = Math.cos(d.yaw), y = d.hinge[1]; W.push({ name: d.id.replace(/^.*?:/, ''), what: 'door', a: [x - nx * 0.55, y, z - nz * 0.55], b: [x + nx * 0.55, y, z + nz * 0.55] }); }
   let n = 0; for (const q of B.colliders) if (q.pitch && Math.abs(q.pitch) > 0.2 && Math.abs(q.pitch) < 0.95 && q.h[0] >= 0.3 && q.h[2] >= 0.35 && q.h[1] > 0.04) { const s = Math.sin(q.pitch), c = Math.cos(q.pitch), fx = Math.sin(q.yaw), fz = Math.cos(q.yaw), e = (k: number): P3 => [q.c[0] + fx * k * (q.h[2] * c + 0.25), q.c[1] + q.h[1] * c + k * q.h[2] * s, q.c[2] + fz * k * (q.h[2] * c + 0.25)]; W.push({ name: `flight${n++}`, what: 'flight', a: e(-1), b: e(1) }); }
   return W;
 }
 export function pinches(unit: string, kind: string, B: BuiltInterior, under = 0.8, start?: P3): { found: Pinch[]; n: number; shut: string[] } {
   const F = new Field(B.colliders), W = ways(B), out: Pinch[] = [], shut: string[] = [], had = new Set<string>(); let n = 0;
   const cell = (p: P3) => B.cells.find((c) => !c.outdoor && p[0] > c.box[0] - 0.05 && p[0] < c.box[3] + 0.05 && p[2] > c.box[2] - 0.05 && p[2] < c.box[5] + 0.05 && p[1] > c.box[1] - 0.3 && p[1] < c.box[4])?.name ?? 'outside';
-  const add = (what: Pinch['what'], name: string, s: Spot) => { const L = trail(s), w = Math.min(...L.map((q) => q.c)), m = L.find((q) => q.c <= w + 1e-6)!; if (w * 2 >= under - 1e-6) return; const at = pos(m), k = `${at.map((v) => Math.round(v * 2)).join()}`; if (had.has(k)) return; had.add(k); const i = L.indexOf(m); out.push({ unit, kind, what, name, width: +(w * 2).toFixed(2), at, cell: cell(at), path: [L[0], ...L.slice(Math.max(1, i - 12), i + 12).filter((_, q) => q % 6 === 0), L[L.length - 1]].map(pos) }); };
+  const add = (what: Pinch['what'], name: string, s: Spot) => { const L = trail(s), w = Math.min(...L.map((q) => q.c)), m = L.find((q) => q.c <= w + 1e-6)!; if (w * 2 >= under - 1e-6) return; const at = pos(m), k = `${at.map((v) => Math.round(v * 2)).join()}`; if (had.has(k)) return; had.add(k); const i = L.indexOf(m); out.push({ unit, kind, what, name, width: +(w * 2).toFixed(2), at, cell: cell(at), path: L.slice(Math.max(0, i - 15), i + 16).filter((_, q, a) => q % 5 === 0 || q === a.length - 1).map(pos), by: F.beside(...at) }); };
   /** from p to q without leaving their surroundings */
   const local = (p: P3, q: P3, pad: number, what: Pinch['what'], name: string) => { n++; const R = F.spread([p], [Math.min(p[0], q[0]) - pad, Math.min(p[1], q[1]) - 0.7, Math.min(p[2], q[2]) - pad, Math.max(p[0], q[0]) + pad, Math.max(p[1], q[1]) + 0.7, Math.max(p[2], q[2]) + pad]), s = R.at(...q); if (s) add(what, name, s); return !!s; };
   for (const w of W) if (w.name !== 'street') { const f = F.floor(...w.a), g = F.floor(...w.b); if (f === null || g === null) continue; /* one side is the street, or a void */ if (!local(w.a, w.b, 0.45, w.what, w.name)) shut.push(`${w.name} (${w.what}) ${w.a.map((v) => v.toFixed(1)).join()}`); }
@@ -91,7 +93,7 @@ async function main() {
   const A = process.argv.slice(2), opt = (k: string) => (A.includes(k) ? A[A.indexOf(k) + 1] : undefined), under = +(opt('--under') ?? 0.8), [part, of] = (opt('--part') ?? '0/1').split('/').map(Number), ids = A.filter((a, i) => !a.startsWith('--') && !['--under', '--part'].includes(A[i - 1]));
   let L = everyRoom(); if (ids.length) L = L.filter((e) => ids.includes(e.u.id)); else if (!A.includes('--city')) L = L.filter((e) => e.u.kind === 'hero'); L = L.filter((_, i) => i % of === part);
   let n = 0, bad = 0; const by = new Map<string, number>(); for (const e of L) { let r; try { r = pinches(e.u.id, e.u.kind, buildRoom(e), under); } catch (x) { console.log(`${e.u.id}: ${(x as Error).message}`); continue; } n += r.n; bad += r.found.length;
-    for (const f of r.found) { const k = `${f.kind} ${f.what} ${f.name.replace(/\d+/g, '#')}`; by.set(k, (by.get(k) ?? 0) + 1); let no = ''; if (A.includes('--walk')) { const { walk } = await import('../gameplay/walkRoom'); const a = await walk(f.unit, f.path), b = await walk(f.unit, [...f.path].reverse()); no = a || b ? `   HE STOPS ${(a ?? b)!.split('\n')[0]}` : '   he gets through'; } console.log(`${f.width.toFixed(2)} m  ${f.unit} (${f.kind}) ${f.what} ${f.name}, ${f.cell} at ${f.at.join(',')}${no}`); }
+    for (const f of r.found) { const k = `${f.kind} ${f.what} ${f.name.replace(/\d+/g, '#')}`; by.set(k, (by.get(k) ?? 0) + 1); let no = ''; if (A.includes('--walk')) { const { walk } = await import('../gameplay/walkRoom'); const a = await walk(f.unit, f.path), b = await walk(f.unit, [...f.path].reverse()); no = a || b ? `   HE STOPS ${(a ?? b)!.split('\n')[0]}` : '   he gets through'; } console.log(`${f.width.toFixed(2)} m  ${f.unit} (${f.kind}) ${f.what} ${f.name}, ${f.cell} at ${f.at.join(',')}${no}${A.includes('--why') ? `\n        ${f.by}` : ''}`); }
     if (process.env.SHUT) for (const s of r.shut) console.log(`shut  ${e.u.id} ${s}`); }
   console.log(`${L.length} rooms, ${n} ways measured, ${bad} narrower than ${under} m`); for (const [k, v] of [...by].sort((a, b) => b[1] - a[1]).slice(0, 30)) console.log(`  ${v} x ${k}`); if (bad) process.exitCode = 1;
 }

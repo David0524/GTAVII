@@ -204,7 +204,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   // ------------------------------------------------ the IND platform and mezzanine
   k.use(g.plat);
   const { yp, px0, px1, isl0, isl1 } = g, sxm = (isl0 + isl1) / 2;
-  k.at(yp, () => { for (let x = px0 + 12; x < px1 - 4; x += 12) stationBin(k, x, sxm + 0.9); });
+  k.at(yp, () => { for (let x = px0 + 12; x < px1 - 4; x += 12) stationBin(k, x, sxm + 1.05); });
   litterAt(k, px0 + 1, isl0 + 0.35, px1 - 1, isl0 + 1.2, yp, 0.12);
   litterAt(k, px0 + 1, isl1 - 1.2, px1 - 1, isl1 - 0.35, yp, 0.12);
   litterAt(k, px0 + 1, isl0 + 1.2, px1 - 1, isl1 - 1.2, yp, 0.04);

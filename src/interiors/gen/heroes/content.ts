@@ -184,9 +184,18 @@ const DRESS: Record<string, Dress> = {
     const x = b[3] - 1.4, z = b[2] + 1.6;
     Hl.boothWalls(k, x - 1.0, z - 1.0, x + 1.0, z + 1.0, M.paneling, b[1]);
     k.box(x - 1.0, b[1] + 1.0, z - 1.0, x + 1.0, b[1] + 2.3, z - 0.98, M.glass, { glass: true, occlude: false });
-    k.box(x - 1.02, b[1] + 2.3, z - 1.02, x + 1.02, b[1] + 2.45, z + 1.02, M.woodDark, { collide: true });
+    // (a painted roof on four posts: in dark walnut, hung on nothing, its underside read as a hole in the garage's ceiling, M24)
+    k.box(x - 1.02, b[1] + 2.3, z - 1.02, x + 1.02, b[1] + 2.4, z + 1.02, tint(M.plasterCream, '#cfc6a8'), { collide: true });
+    for (const [px, pz] of [[-0.99, -0.99], [0.93, -0.99], [-0.99, 0.93], [0.93, 0.93]]) k.box(x + px, b[1] + 1.0, z + pz, x + px + 0.06, b[1] + 2.3, z + pz + 0.06, M.paintGrey, { occlude: false });
     k.slot('dispatcher', x, b[1], z, Math.PI);
     k.marker('service', x, b[1], z - 1.5, 'glass dispatch booth');
+    // "See that board? Every truck, every block, in my chalk" (M24): on the wall behind him, a grid of blocks, a line of chalk in most of them, one eraser on the ledge
+    { const wx = b[3] - 0.012, y = b[1] + 1.12, z0 = b[2] + 0.75, z1 = b[2] + 3.15, H = 1.12, CH = tint(M.paper, '#dcdcd2'), t = (y0: number, y1: number, a: number, c: number, m = CH) => k.box(wx - 0.022, y0, a, wx - 0.018, y1, c, m, { occlude: false });
+      k.box(wx - 0.018, y, z0, wx, y + H, z1, tint(M.black, '#1d2a23'), { occlude: false });
+      for (const [a, c, u, v] of [[z0 - 0.04, z1 + 0.04, y - 0.04, y], [z0 - 0.04, z1 + 0.04, y + H, y + H + 0.04], [z0 - 0.04, z0, y, y + H], [z1, z1 + 0.04, y, y + H]]) k.box(wx - 0.03, u, a, wx, v, c, M.woodDark, { occlude: false });
+      for (let q = 1; q < 8; q++) t(y + 0.02, y + H - 0.02, z0 + q * 0.3 - 0.003, z0 + q * 0.3 + 0.003); for (let q = 1; q < 7; q++) t(y + q * 0.16 - 0.003, y + q * 0.16 + 0.003, z0 + 0.02, z1 - 0.02);
+      for (let r = 0; r < 7; r++) for (let q = 0; q < 8; q++) { const n = (r * 5 + q * 7) % 9; if (n > 6) continue; const a = z0 + q * 0.3 + 0.04, h = y + r * 0.16 + 0.06; t(h, h + 0.035, a, a + 0.05); t(h, h + 0.035, a + 0.07, a + 0.085 + n * 0.018); if (n % 3 === 0) t(h + 0.055, h + 0.07, a, a + 0.16); }
+      k.box(wx - 0.08, y - 0.06, z0 + 0.2, wx, y - 0.045, z1 - 0.2, M.woodDark, { occlude: false }); k.box(wx - 0.07, y - 0.045, z1 - 0.75, wx - 0.02, y - 0.01, z1 - 0.6, tint(M.fabricCamel, '#6b6458'), { occlude: false }); }
   },
   // Kallis salon (fur showroom): Kallis's desk
   'interior.kallis_salon': (k, b) => {

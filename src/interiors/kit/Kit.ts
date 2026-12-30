@@ -119,6 +119,8 @@ export class Kit {
   readonly beds: { x0: number; x1: number; y: number; z0: number; z1: number; top: number }[] = [];
   /** counter stools as placed, first to last: x, z, yaw toward the counter, seat height (scenes that need a certain stool) */
   readonly stools: [number, number, number, number][] = [];
+  /** where a cash register stands on the counter: nobody is served at the stool before it */
+  readonly tills: [number, number][] = [];
   readonly markers: MarkerOut[] = [];
   readonly doors: DoorOut[] = [];
   readonly movers: MoverOut[] = [];
