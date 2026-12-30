@@ -13,6 +13,7 @@ import { strokeWidth } from '../herald/strokes';
 import { bulbWord, faceWidth, ink, neon, wear, writes, type FaceName } from '../midtown42/lettering';
 import { board as plate } from '../midtown42/shadows';
 import { arcades, backRoom, ballroom, burlesque, littleMidnight, row3910, tallHeel } from './trade';
+import { halfPastVeal, looseLaces, mattress, underTheWall } from './shops';
 import { bulbs, glow, marquee, say, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
 
 const G: MatKey = 'globe', R: MatKey = 'roofkit';
@@ -88,7 +89,7 @@ const champagne: Draw = (k, L, lod) => {
   k.uvMap = () => [0, 0]; const n = lod === 2 ? 10 : 22; flat(k, L * 0.2, 21.2, oval(0, 0, 1.9, 1.5, n).filter(([, v]) => v <= 0.3), 0.3, [1.0, 0.72, 0.3]); flat(k, L * 0.2, 18, [[-0.12, 0], [0.12, 0], [0.12, 2], [-0.12, 2]], 0.3, WHITE); flat(k, L * 0.72, 21, [[-3, -0.9], [0.8, -0.9], [1.2, -0.5], [3, -0.35], [3, 0.35], [1.2, 0.5], [0.8, 0.9], [-3, 0.9]], 0.3, [0.05, 0.22, 0.09]); flat(k, L * 0.72, 21, [[-1.8, -0.8], [0.2, -0.8], [0.2, 0.8], [-1.8, 0.8]], 0.32, [0.7, 0.6, 0.35]); k.uvMap = null; bulbWord(k, 'ALMOST FRENCH', L / 2, 16.4, 0.3, 1.1, L - 1, [1.3, 0.7, 0.6], lod);
 };
 /** the watchmaker's lamp field, white rim, a clock */
-const clock: Draw = (k, L, lod) => { field(k, 0.1, L - 0.1, 7.2, 19.5, 0.5, [0.012, 0.013, 0.015], 0.05); rim(k, 0, L, 7.1, 19.6, 0.5, 0.42, WHITE); bulbWord(k, '8:19', L / 2, 10.9, 0.7, 1.7, L - 1.8, [1.5, 0.62, 0.3], lod); tubes(k, 'TARDEX', L / 2, 8.9, 1.35, L - 1.8, [1.05, 0.95, 0.75], lod, 'deco', 0.7); if (lod < 2) line(k, 'LATE, BUT EXACTLY', L / 2, 7.9, 0.6, L - 1.8, 'gothic', CREAM, lod, 0.7); };
+const clock: Draw = (k, L, lod) => { field(k, 0.1, L - 0.1, 7.2, 19.5, 0.5, [0.012, 0.013, 0.015], 0.05); rim(k, 0, L, 7.1, 19.6, 0.5, 0.42, WHITE); k.uvMap = (s, y) => [((s - 0.7) / (L - 1.4)) * 56, 4000 + ((y - 13.1) / 5.7) * 40]; paint([1, 1, 1], 1); k.wall(G, 0.7, L - 0.7, 13.1, 18.8, 0.56); k.uvMap = null; glow(k, [L / 2, 16, 0.6], [L / 2 - 0.8, 0, 0], [0, 2.8, 0], [0, 0, 1], AMBER, 0.45); /* pictures in orange lamps */ bulbWord(k, '8:19', L / 2, 10.9, 0.7, 1.7, L - 1.8, [1.5, 0.62, 0.3], lod); tubes(k, 'TARDEX', L / 2, 8.9, 1.35, L - 1.8, [1.05, 0.95, 0.75], lod, 'deco', 0.7); if (lod < 2) line(k, 'LATE, BUT EXACTLY', L / 2, 7.9, 0.6, L - 1.8, 'gothic', CREAM, lod, 0.7); };
 /** 1515 Broadway's roof: capitals 6 m high */
 const grudges = (seen: boolean): Draw => (k, L, lod) => { if (lod === 2 && !seen) return; if (lod < 2) lattice(k, 2, L - 2, 205, 206.4, 0, lod); word(k, "GRUDGE'S", L / 2, 206.4, 6.1, L - 5, [0.7, 0.68, 0.62], [1.3, 1.22, 1.05], 0.24, lod); glow(k, [L / 2, 209.4, 0.2], [L / 2 - 2, 0, 0], [0, 3, 0], [0, 0, 1], [1.2, 1.1, 0.95], 1); };
 /** W 47th, a record: a guitarist bent over his guitar, his face behind his hair */
@@ -146,8 +147,13 @@ const BWAY: P2[] = [[-633, -1806], [-638.2, -1833.8]];
 const LIST: Sign[] = [
   { id: 'ts_sign_arcades', group: 'row1970', game: 1970, name: 'Quarter Past, Movies 25¢, Tranquil Acres', a: [-623.6, -1607.8], b: [-623.6, -1622.3], y: [0, 7.3], draw: arcades },
   { id: 'ts_sign_row3910', group: 'row3910', game: 3910, name: 'The Warm Towel, The Copper Garter, The Peacock Row', a: [-557.8, -1615.9], b: [-550.2, -1588.7], y: [0, 8], draw: row3910 },
-  { id: 'ts_sign_burlesk', group: 'ts_w46b', game: 920210, name: 'Burlesk', a: [-653.6, -1897], b: [-655.4, -1904], y: [0, 14], draw: burlesque },
+  { id: 'ts_sign_burlesk', group: 'ts_w46b', game: 920210, name: 'Last Glove', a: [-653.6, -1897], b: [-655.4, -1904], y: [0, 14], draw: burlesque },
   { id: 'ts_sign_ballroom', group: 'ts_w46c', game: 920211, name: 'Two Left Feet Ballroom', a: [-655.4, -1904], b: [-660.4, -1924], y: [5, 11], draw: ballroom },
+  { id: 'ts_sign_shops1440', group: 'row1440', game: 1440, name: 'Small Change, Last Gasp Cameras, Well Heeled', a: [-589.91, -1781.75], b: [-581.91, -1733.76], y: [2.9, 6.3], draw: underTheWall },
+  { id: 'ts_sign_laces_w', group: 'ts_1552', game: 920203, name: 'Loose Laces', a: [-595, -1891], b: [-595, -1882.5], y: [0.9, 4.9], draw: looseLaces },
+  { id: 'ts_sign_laces_s', group: 'ts_1552', game: 920203, name: 'Loose Laces', a: [-595, -1882.5], b: [-579, -1882.5], y: [0.9, 4.9], draw: looseLaces },
+  { id: 'ts_sign_mattress', group: 'ts_1568', game: 920214, name: 'Mattress Savings Bank', a: [-595, -1945.5], b: [-595, -1920], y: [1, 5.5], draw: mattress },
+  { id: 'ts_sign_veal', group: 'ts_w46a', game: 920209, name: 'Half Past Veal', a: [-681, -1882.5], b: [-650, -1882.5], y: [0.9, 11.8], draw: halfPastVeal },
   { id: 'ts_sign_heel', group: 'ts_711', game: 920215, name: 'The Tall Heel', a: [-594, -2024], b: [-594, -2016], y: [0, 9], draw: tallHeel },
   { id: 'ts_sign_midnight', group: 'ts_711', game: 920215, name: 'The Little Midnight, Sweden on Seventh', a: [-594, -2008], b: [-594, -1993], y: [0, 11.3], draw: littleMidnight },
   { id: 'ts_sign_backroom', group: 'ts_island', game: 920219, name: 'Back Room Books', a: [-625, -1990], b: [-625, -2023], y: [0, 4.6], draw: backRoom },
