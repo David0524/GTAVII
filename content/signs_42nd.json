@@ -352,13 +352,13 @@
    "small": "EMPLOYMENT AGENCY"
   },
   {
-   "id": "shopsign.42_sunday_pants",
+   "id": "shopsign.42_church_pants",
    "mapIds": [
     920001
    ],
    "address": "620 Eighth Avenue",
    "replaces": "MEN'S WEAR",
-   "sign": "SUNDAY PANTS",
+   "sign": "CHURCH PANTS",
    "small": "MEN'S WEAR"
   },
   {

@@ -935,6 +935,1554 @@
    "name": "LET IT OUT",
    "verdict": "clear",
    "query": "\"LET IT OUT\" tailor seats rewoven New York"
+  },
+  {
+   "name": "The Little Valor",
+   "verdict": "clear",
+   "query": "\"The Little Valor\" New York"
+  },
+  {
+   "name": "The Madrigal",
+   "verdict": "clear",
+   "query": "\"The Madrigal\" New York"
+  },
+  {
+   "name": "The New Rotterdam",
+   "verdict": "clear",
+   "query": "\"The New Rotterdam\" New York"
+  },
+  {
+   "name": "SORRY, DEAR",
+   "verdict": "clear",
+   "query": "\"SORRY, DEAR\" flowers New York"
+  },
+  {
+   "name": "Scratch 'n' Save",
+   "verdict": "clear",
+   "query": "\"Scratch 'n' Save\" record shop New York"
+  },
+  {
+   "name": "Arnold Cummerbund",
+   "verdict": "clear",
+   "query": "\"Arnold Cummerbund\" New York"
+  },
+  {
+   "name": "Back Issue Books",
+   "verdict": "clear",
+   "query": "\"Back Issue Books\" bookshop New York"
+  },
+  {
+   "name": "Dead-Eye Gallery",
+   "verdict": "clear",
+   "query": "\"Dead-Eye Gallery\" arcade New York"
+  },
+  {
+   "name": "Discos Ritmo Alto",
+   "verdict": "clear",
+   "query": "\"Discos Ritmo Alto\" record shop New York"
+  },
+  {
+   "name": "Dunkmore Donuts",
+   "verdict": "near",
+   "found": "Dunkin' (Dunkin' Donuts), donut and coffee chain, New York area locations, active",
+   "link": "https://www.doordash.com/en-US/store/dunkin-2416076/",
+   "query": "\"Dunkmore Donuts\" cafeteria New York"
+  },
+  {
+   "name": "Four for a Quarter",
+   "verdict": "clear",
+   "query": "\"Four for a Quarter\" arcade New York"
+  },
+  {
+   "name": "Frugal Savings Bank",
+   "verdict": "clear",
+   "query": "\"Frugal Savings Bank\" bank New York"
+  },
+  {
+   "name": "Golden Ladle",
+   "verdict": "clear",
+   "query": "\"Golden Ladle\" cafeteria New York"
+  },
+  {
+   "name": "Gristlock's Grill",
+   "verdict": "clear",
+   "query": "\"Gristlock's Grill\" grill New York"
+  },
+  {
+   "name": "Hoarder & Hart",
+   "verdict": "clear",
+   "query": "\"Hoarder & Hart\" New York"
+  },
+  {
+   "name": "Hobart's Museum",
+   "verdict": "clear",
+   "query": "\"Hobart's Museum\" museum New York"
+  },
+  {
+   "name": "Hotel Fennimont",
+   "verdict": "clear",
+   "query": "\"Hotel Fennimont\" hotel New York"
+  },
+  {
+   "name": "Lordling & Tailor",
+   "verdict": "near",
+   "found": "Lords of Tailoring, tailoring shop, 798 Nostrand Ave, Brooklyn, active per listing",
+   "link": "https://startpage.mapquest.com/us/new-york/lords-of-tailoring-375358232",
+   "query": "\"Lordling & Tailor\" New York"
+  },
+  {
+   "name": "Lucky Alley",
+   "verdict": "clear",
+   "query": "\"Lucky Alley\" arcade New York"
+  },
+  {
+   "name": "Overexposed Cameras",
+   "verdict": "clear",
+   "query": "\"Overexposed Cameras\" camera shop New York"
+  },
+  {
+   "name": "Papaya Pete's",
+   "verdict": "clear",
+   "query": "\"Papaya Pete's\" cafeteria New York"
+  },
+  {
+   "name": "Plain Brown Books",
+   "verdict": "clear",
+   "query": "\"Plain Brown Books\" bookshop New York"
+  },
+  {
+   "name": "Rococo Burlesk",
+   "verdict": "clear",
+   "found": "Rococo Rouge, 2014 Off-Broadway burlesque-style show by Company XIV, New York, run closed Nov 2014, past",
+   "link": "https://www.tdf.org/shows/13189/rococo-rouge",
+   "query": "\"Rococo Burlesk\" burlesque New York"
+  },
+  {
+   "name": "Singed Steak",
+   "verdict": "clear",
+   "query": "\"Singed Steak\" grill New York"
+  },
+  {
+   "name": "Mount Mozzarella",
+   "verdict": "clear",
+   "was": "Slice of Naples",
+   "oldVerdict": "real",
+   "found": "A Slice of Naples, pizza al metro shop, 334B Bowery, East Village, Manhattan, closed, past",
+   "link": "https://timeout.com/newyork/restaurants/a-slice-of-naples-closed",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Soul Shelf",
+   "verdict": "clear",
+   "query": "\"Soul Shelf\" record shop New York"
+  },
+  {
+   "name": "Steam Table Sam's",
+   "verdict": "clear",
+   "query": "\"Steam Table Sam's\" cafeteria New York"
+  },
+  {
+   "name": "Teletrack",
+   "verdict": "clear",
+   "query": "\"Teletrack\" betting office New York"
+  },
+  {
+   "name": "The Boudoir",
+   "verdict": "near",
+   "found": "Boudoir, bar and lounge, 127 8th Ave, Chelsea, Manhattan, closed, past; also Le Boudoir cocktail bar, 135 Atlantic Ave, Brooklyn Heights, listed open",
+   "link": "https://www.timeout.com/newyork/bars/boudoir-closed",
+   "query": "\"The Boudoir\" New York"
+  },
+  {
+   "name": "The Daphne",
+   "verdict": "near",
+   "found": "Daphne, disco nightclub under Hotel 50 Bowery, Chinatown, Manhattan, opened 2022, active per listing",
+   "link": "https://www.timeout.com/newyork/news/daphne-is-a-new-disco-club-hidden-inside-a-chinatown-hotel-031422",
+   "query": "\"The Daphne\" New York"
+  },
+  {
+   "name": "The Equality",
+   "verdict": "clear",
+   "query": "\"The Equality\" New York"
+  },
+  {
+   "name": "The Glee 42nd",
+   "verdict": "clear",
+   "query": "\"The Glee 42nd\" New York"
+  },
+  {
+   "name": "The Grandee Cafeteria",
+   "verdict": "clear",
+   "query": "\"The Grandee Cafeteria\" cafeteria New York"
+  },
+  {
+   "name": "The Playtorium",
+   "verdict": "clear",
+   "query": "\"The Playtorium\" arcade New York"
+  },
+  {
+   "name": "The Silver Flipper",
+   "verdict": "clear",
+   "query": "\"The Silver Flipper\" arcade New York"
+  },
+  {
+   "name": "The Spindle",
+   "verdict": "clear",
+   "query": "\"The Spindle\" record shop New York"
+  },
+  {
+   "name": "The Wax Drawer",
+   "verdict": "clear",
+   "query": "\"The Wax Drawer\" record shop New York"
+  },
+  {
+   "name": "Tilt City",
+   "verdict": "near",
+   "found": "Tilt (Tilt Studio), chain of mall video arcades, mostly outside New York, most locations closed, past",
+   "link": "https://www.wikipedia.com/wiki/Tilt_Studio",
+   "query": "\"Tilt City\" arcade New York"
+  },
+  {
+   "name": "West Soochow",
+   "verdict": "clear",
+   "query": "\"West Soochow\" restaurant bar New York"
+  },
+  {
+   "name": "BACK BY SIX",
+   "verdict": "clear",
+   "query": "\"Back by Six\" parcels New York"
+  },
+  {
+   "name": "BIG HEAD HATS",
+   "verdict": "clear",
+   "query": "\"Big Head Hats\" hats New York"
+  },
+  {
+   "name": "Blinked Again",
+   "verdict": "clear",
+   "query": "\"Blinked Again\" cameras film New York"
+  },
+  {
+   "name": "Brown Bag",
+   "verdict": "clear",
+   "query": "\"Brown Bag\" wines liquors New York"
+  },
+  {
+   "name": "Burnt Roof",
+   "verdict": "clear",
+   "query": "\"Burnt Roof\" pizza New York"
+  },
+  {
+   "name": "Cuffed",
+   "verdict": "clear",
+   "query": "\"Cuffed\" men's wear hems New York"
+  },
+  {
+   "name": "Down at Heel",
+   "verdict": "clear",
+   "query": "\"Down at Heel\" shoe repair New York"
+  },
+  {
+   "name": "Eat It Walking",
+   "verdict": "clear",
+   "query": "\"Eat It Walking\" heroes New York"
+  },
+  {
+   "name": "EIGHTY PROOF",
+   "verdict": "clear",
+   "query": "\"Eighty Proof\" liquor store New York"
+  },
+  {
+   "name": "FRESH TIE",
+   "verdict": "clear",
+   "query": "\"Fresh Tie\" men's clothing New York"
+  },
+  {
+   "name": "GREETINGS FROM",
+   "verdict": "clear",
+   "query": "\"Greetings From\" souvenirs New York"
+  },
+  {
+   "name": "HALF A SIZE UP",
+   "verdict": "clear",
+   "query": "\"Half A Size Up\" shoes New York"
+  },
+  {
+   "name": "LENS CAP ON",
+   "verdict": "clear",
+   "query": "\"Lens Cap On\" cameras New York"
+  },
+  {
+   "name": "MOSTLY STATIC",
+   "verdict": "clear",
+   "query": "\"Mostly Static\" radio repair New York"
+  },
+  {
+   "name": "NEW BOTTOMS",
+   "verdict": "clear",
+   "query": "\"New Bottoms\" shoe repair New York"
+  },
+  {
+   "name": "NINTH REFILL",
+   "verdict": "clear",
+   "query": "\"Ninth Refill\" coffee shop New York"
+  },
+  {
+   "name": "ONE LEG FIRST",
+   "verdict": "clear",
+   "query": "\"One Leg First\" tailor New York"
+  },
+  {
+   "name": "ONE STRAP LEFT",
+   "verdict": "clear",
+   "query": "\"One Strap Left\" luggage New York"
+  },
+  {
+   "name": "PACK & REGRET",
+   "verdict": "clear",
+   "query": "\"Pack & Regret\" luggage New York"
+  },
+  {
+   "name": "PAGE MISSING",
+   "verdict": "clear",
+   "query": "\"Page Missing\" used books New York"
+  },
+  {
+   "name": "PLAID ON PLAID",
+   "verdict": "clear",
+   "query": "\"Plaid On Plaid\" men's wear New York"
+  },
+  {
+   "name": "ROUND & SQUARE",
+   "verdict": "clear",
+   "query": "\"Round & Square\" pizza New York"
+  },
+  {
+   "name": "SAINT NOBODY'S",
+   "verdict": "clear",
+   "query": "\"Saint Nobody's\" bar cafe New York"
+  },
+  {
+   "name": "SAUCE ON TIE",
+   "verdict": "clear",
+   "query": "\"Sauce On Tie\" pizza New York"
+  },
+  {
+   "name": "SLOW ELEVATOR",
+   "verdict": "clear",
+   "query": "\"Slow Elevator\" bar New York"
+  },
+  {
+   "name": "SOMETHING TEMPORARY",
+   "verdict": "clear",
+   "query": "\"Something Temporary\" employment agency New York"
+  },
+  {
+   "name": "SPARE COLLAR",
+   "verdict": "clear",
+   "query": "\"Spare Collar\" haberdasher New York"
+  },
+  {
+   "name": "STILL MOOING",
+   "verdict": "clear",
+   "query": "\"Still Mooing\" steakhouse New York"
+  },
+  {
+   "name": "STOOL PIGEON",
+   "verdict": "clear",
+   "query": "\"Stool Pigeon\" luncheonette New York"
+  },
+  {
+   "name": "CHURCH PANTS",
+   "verdict": "clear",
+   "was": "SUNDAY PANTS",
+   "oldVerdict": "real",
+   "found": "Mack Weldon, men's apparel brand; product \"Sunday Pant\" (brushed-cotton trousers); location not shown in results",
+   "link": "https://gearmoose.com/mack-weldon-sunday-pant",
+   "query": "new name + trade"
+  },
+  {
+   "name": "THE OTHER BAG",
+   "verdict": "clear",
+   "query": "\"The Other Bag\" luggage trunks New York"
+  },
+  {
+   "name": "TRY THE KNOB",
+   "verdict": "clear",
+   "query": "\"Try The Knob\" locks gates New York"
+  },
+  {
+   "name": "TWO-STOP NOVEL",
+   "verdict": "clear",
+   "query": "\"Two-Stop Novel\" books New York"
+  },
+  {
+   "name": "WIND'S FAULT",
+   "verdict": "clear",
+   "query": "\"Wind's Fault\" hats New York"
+  },
+  {
+   "name": "WISH I WASN'T",
+   "verdict": "clear",
+   "query": "\"Wish I Wasn't\" souvenirs New York"
+  },
+  {
+   "name": "QUARTER PAST",
+   "verdict": "clear",
+   "query": "\"Quarter Past\" arcade Times Square New York"
+  },
+  {
+   "name": "LUNCH, PERIOD",
+   "verdict": "clear",
+   "query": "\"Lunch, Period\" restaurant New York"
+  },
+  {
+   "name": "SWEDEN ON SEVENTH",
+   "verdict": "clear",
+   "query": "\"Sweden On Seventh\" massage New York"
+  },
+  {
+   "name": "THE COPPER GARTER",
+   "verdict": "clear",
+   "query": "\"Copper Garter\" go-go bar New York"
+  },
+  {
+   "name": "THE TALL HEEL",
+   "verdict": "clear",
+   "query": "\"Tall Heel\" go-go bar New York"
+  },
+  {
+   "name": "THE WARM TOWEL",
+   "verdict": "clear",
+   "query": "\"Warm Towel\" massage New York"
+  },
+  {
+   "name": "TRANQUIL ACRES",
+   "verdict": "clear",
+   "query": "\"Tranquil Acres\" health club New York"
+  },
+  {
+   "name": "The Glass Elevators",
+   "verdict": "clear",
+   "query": "\"Glass Elevators\" bar Times Square New York"
+  },
+  {
+   "name": "Back Room Books",
+   "verdict": "clear",
+   "query": "\"Back Room Books\" Times Square New York"
+  },
+  {
+   "name": "Bellwether",
+   "verdict": "near",
+   "found": "Bellwether Productions, theatrical producer; co-producer credit on The Last Five Years (2025); city not shown in results",
+   "link": "https://playbill.com/person/bellwether-productions",
+   "query": "\"Bellwether\" theater Times Square New York"
+  },
+  {
+   "name": "Big Applesauce Gifts",
+   "verdict": "near",
+   "found": "Big Apple Souvenirs & Gifts, souvenir and gift shop, 840 7th Ave Manhattan; active status not shown",
+   "link": "https://www.atly.com/location/Big-Apple-Souvenirs-Gifts",
+   "query": "\"Big Applesauce Gifts\" New York"
+  },
+  {
+   "name": "Bumpers",
+   "verdict": "clear",
+   "query": "\"Bumpers\" shop Times Square New York"
+  },
+  {
+   "name": "Collar & Holler",
+   "verdict": "clear",
+   "query": "\"Collar & Holler\" shop New York"
+  },
+  {
+   "name": "Flapjack Flats",
+   "verdict": "clear",
+   "query": "\"Flapjack Flats\" Times Square New York"
+  },
+  {
+   "name": "Flash In The Pan",
+   "verdict": "clear",
+   "query": "\"Flash In The Pan\" shop Times Square New York"
+  },
+  {
+   "name": "Flatted Fifth · Sheet Music",
+   "verdict": "clear",
+   "query": "\"Flatted Fifth\" sheet music New York"
+  },
+  {
+   "name": "Grand Finale Radio",
+   "verdict": "clear",
+   "query": "\"Grand Finale Radio\" New York"
+  },
+  {
+   "name": "Half Past Veal",
+   "verdict": "clear",
+   "query": "\"Half Past Veal\" shop New York"
+  },
+  {
+   "name": "Hall Of Warm Wax",
+   "verdict": "clear",
+   "query": "\"Hall Of Warm Wax\" wax museum New York"
+  },
+  {
+   "name": "Hargreave Scenery Co.",
+   "verdict": "clear",
+   "query": "\"Hargreave Scenery Co\" scenery New York"
+  },
+  {
+   "name": "Headline Job Printing",
+   "verdict": "clear",
+   "query": "\"Headline Job Printing\" New York"
+  },
+  {
+   "name": "Heel Thyself",
+   "verdict": "clear",
+   "query": "\"Heel Thyself\" shoe store New York"
+  },
+  {
+   "name": "Hot Cashew Harriet",
+   "verdict": "clear",
+   "query": "\"Hot Cashew Harriet\" shop New York"
+  },
+  {
+   "name": "Iron Slipper Karate",
+   "verdict": "clear",
+   "found": "Iron Fist Karate, New York karate school (martial arts); active status not shown",
+   "link": "https://www.localgymsandfitness.com/US/New-York/456717947515277/Iron-Fist-Karate",
+   "query": "\"Iron Slipper Karate\" New York"
+  },
+  {
+   "name": "Last Gasp Cameras",
+   "verdict": "clear",
+   "query": "\"Last Gasp Cameras\" camera store New York"
+  },
+  {
+   "name": "Last Glove",
+   "verdict": "clear",
+   "query": "\"Last Glove\" shop New York"
+  },
+  {
+   "name": "Learn To Tap",
+   "verdict": "clear",
+   "query": "\"Learn To Tap\" dance classes New York"
+  },
+  {
+   "name": "Little Encore",
+   "verdict": "clear",
+   "found": "Little Engine Theater, New York theater venue; status not shown",
+   "link": "https://www.broadwayworld.com/theatre/LITTLE-ENGINE-THEATER",
+   "query": "\"Little Encore\" theater New York"
+  },
+  {
+   "name": "Loose Laces",
+   "verdict": "clear",
+   "query": "\"Loose Laces\" shop New York"
+  },
+  {
+   "name": "Madame Orlova · Voice",
+   "verdict": "clear",
+   "query": "\"Madame Orlova\" voice New York"
+  },
+  {
+   "name": "Marigold",
+   "verdict": "clear",
+   "found": "Marisa Michelson's Marigold Chor Ensemble, dance/theater piece with the same title, New York premiere Oct 2016 (a production, not a venue; past)",
+   "link": "https://www.broadwayworld.com/article/Crowded-Outlet-Announces-New-York-Premiere-of-Marisa-Michelsons-Marigold-Chor-Ensemble-20161012",
+   "query": "\"Marigold\" theater New York"
+  },
+  {
+   "name": "Mattress Savings Bank",
+   "verdict": "clear",
+   "query": "\"Mattress Savings Bank\" New York"
+  },
+  {
+   "name": "Missing: One Dog Act",
+   "verdict": "clear",
+   "query": "\"One Dog Act\" New York"
+  },
+  {
+   "name": "Movies 25¢",
+   "verdict": "clear",
+   "query": "\"Movies 25 cents\" New York"
+  },
+  {
+   "name": "Nosebleed Tickets",
+   "verdict": "clear",
+   "found": "Nosebleed Exchange, mobile app for resale of used sports seats in New York City and Miami; active",
+   "link": "https://apps.apple.com/ml/app/nosebleed/id1460341035",
+   "query": "\"Nosebleed Tickets\" shop New York"
+  },
+  {
+   "name": "Old Crony Bourbon",
+   "verdict": "near",
+   "found": "Old Crow, Kentucky straight bourbon brand made by Beam Suntory, poured in NYC bars; active",
+   "link": "https://Www.Wikipedia.org/wiki/Old_Crow",
+   "query": "\"Old Crony\" bourbon New York"
+  },
+  {
+   "name": "One Way Luggage",
+   "verdict": "clear",
+   "query": "\"One Way Luggage\" shop New York"
+  },
+  {
+   "name": "Out Of Town Papers",
+   "verdict": "clear",
+   "found": "Out-of-Town News, newsstand in Cambridge, Massachusetts (far-off place; sells out-of-town papers since 1955); active status not shown",
+   "query": "\"Out of Town Papers\" newsstand New York"
+  },
+  {
+   "name": "Papaya Baron",
+   "verdict": "clear",
+   "query": "\"Papaya Baron\" New York"
+  },
+  {
+   "name": "Passports",
+   "verdict": "clear",
+   "query": "\"Passports\" shop New York"
+  },
+  {
+   "name": "Quick Change Tailor",
+   "verdict": "clear",
+   "query": "\"Quick Change Tailor\" New York"
+  },
+  {
+   "name": "Roundtree Costume",
+   "verdict": "clear",
+   "query": "\"Roundtree Costume\" New York"
+  },
+  {
+   "name": "Sid Lowenthal · Theatrical Agent",
+   "verdict": "clear",
+   "query": "\"Sid Lowenthal\" theatrical agent New York"
+  },
+  {
+   "name": "Sister Odessa · Readings",
+   "verdict": "clear",
+   "query": "\"Sister Odessa\" readings New York"
+  },
+  {
+   "name": "Small Change",
+   "verdict": "near",
+   "found": "Small Change, children's clothing shop, 1196 Lexington Ave, Upper East Side, New York; status not shown",
+   "link": "https://www.timeout.com/new-york-kids/shopping/small-change",
+   "query": "\"Small Change\" shop New York"
+  },
+  {
+   "name": "Sneeze & Sons Novelties",
+   "verdict": "clear",
+   "query": "\"Sneeze & Sons Novelties\" New York"
+  },
+  {
+   "name": "Solitaire",
+   "verdict": "near",
+   "found": "Solitaire, theater production: 1971 Broadway double bill at the John Golden Theatre, and a 2015 New York run by Joria Productions; both past",
+   "link": "https://www.ibdb.com/broadway-production/solitaire-3613",
+   "query": "\"Solitaire\" theater New York"
+  },
+  {
+   "name": "Skip & Repeat",
+   "verdict": "clear",
+   "was": "Spin Cycle Records",
+   "oldVerdict": "real",
+   "found": "Spin Cycle Records, Seattle record shop and indie label (Capitol Hill), far-off place; a Spin Cycle Records in Cleveland does music production; none found in New York",
+   "link": "https://theticket.seattletimes.com/top-picks/where-to-buy-records-in-seattle-spin-cycle-capitol-hill/",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Stage Door Answering Service",
+   "verdict": "clear",
+   "query": "\"Stage Door Answering Service\" New York"
+  },
+  {
+   "name": "The B Side",
+   "verdict": "near",
+   "found": "B Sides, New York based denim and clothing label (reworks vintage denim); no storefront shown",
+   "link": "https://www.shopenauer.com/en/vbrand/b-sides/new-york",
+   "query": "\"The B Side\" shop New York"
+  },
+  {
+   "name": "The Butler's Other Wife · A Play in Three Acts",
+   "verdict": "clear",
+   "query": "\"The Butler's Other Wife\" play"
+  },
+  {
+   "name": "The Flea Circuit",
+   "verdict": "clear",
+   "found": "The Flea Theater, off-off-Broadway venue in Tribeca, Manhattan; active",
+   "link": "https://www.timeout.com/newyork/theater/the-flea-theater",
+   "query": "\"The Flea Circuit\" New York"
+  },
+  {
+   "name": "The Long Straw",
+   "verdict": "clear",
+   "found": "Last Straw, Etsy shop for reusable straws and poly mailers; location not shown",
+   "link": "https://www.etsy.com/shop/LastStrawShop",
+   "query": "\"The Long Straw\" shop New York"
+  },
+  {
+   "name": "Today's Shows · Half Price",
+   "verdict": "clear",
+   "query": "\"Today's Shows\" half price tickets New York"
+  },
+  {
+   "name": "Two Left Feet Ballroom",
+   "verdict": "near",
+   "found": "Two Left Feet, dance performance by the Bang Group in the New York Theatre Ballet Dance on a Shoestring series; a performance, not a studio",
+   "link": "https://www.timeout.com/newyork/dance/dance-on-a-shoestring-the-bang-group-pepper-fajans",
+   "query": "\"Two Left Feet Ballroom\" New York"
+  },
+  {
+   "name": "Two Tongues Dubbing",
+   "verdict": "clear",
+   "query": "\"Two Tongues Dubbing\" New York"
+  },
+  {
+   "name": "Vaudeville · 12 Acts",
+   "verdict": "clear",
+   "query": "\"Vaudeville\" theater New York"
+  },
+  {
+   "name": "Well Heeled",
+   "verdict": "clear",
+   "query": "\"Well Heeled\" shoe store New York"
+  },
+  {
+   "name": "Wrestling · The Dentist vs. Big Mercy",
+   "verdict": "clear",
+   "query": "\"The Dentist vs. Big Mercy\" wrestling New York"
+  },
+  {
+   "name": "Old Guilder Savings",
+   "verdict": "clear",
+   "query": "\"Old Guilder Savings\" bank New York"
+  },
+  {
+   "name": "Leaving Town Clothes",
+   "verdict": "clear",
+   "query": "\"Leaving Town Clothes\" clothes shop New York"
+  },
+  {
+   "name": "The Soft Shoulder",
+   "verdict": "clear",
+   "query": "\"The Soft Shoulder\" bar New York"
+  },
+  {
+   "name": "All Sizes Almost",
+   "verdict": "clear",
+   "found": "All Almost New Clothing Inc., vintage clothing store, 68 St Marks Ave, Brooklyn; status not shown",
+   "link": "https://www.atly.com/location/All-Almost-New-Clothing-Inc",
+   "query": "\"All Sizes Almost\" clothing New York"
+  },
+  {
+   "name": "Ash & Rye",
+   "verdict": "clear",
+   "query": "\"Ash & Rye\" deli New York"
+  },
+  {
+   "name": "Better Late Heels",
+   "verdict": "clear",
+   "query": "\"Better Late Heels\" shoe repair New York"
+  },
+  {
+   "name": "Block & Tackley Meats",
+   "verdict": "clear",
+   "query": "\"Block & Tackley Meats\" butcher New York"
+  },
+  {
+   "name": "Bodega Mi Primo",
+   "verdict": "clear",
+   "query": "\"Bodega Mi Primo\" New York"
+  },
+  {
+   "name": "Cork & Consequence",
+   "verdict": "clear",
+   "query": "\"Cork & Consequence\" wine liquor New York"
+  },
+  {
+   "name": "CORNER OF THE PIE",
+   "verdict": "clear",
+   "query": "\"Corner of the Pie\" pizza New York"
+  },
+  {
+   "name": "DRY BEANS & SONS",
+   "verdict": "clear",
+   "query": "\"Dry Beans & Sons\" grocery New York"
+  },
+  {
+   "name": "DUNLEARY'S CORNER",
+   "verdict": "clear",
+   "query": "\"Dunleary's Corner\" bar restaurant New York"
+  },
+  {
+   "name": "FILO & FATHER",
+   "verdict": "clear",
+   "query": "\"Filo & Father\" Greek pastry New York"
+  },
+  {
+   "name": "FINBAR TULLY'S",
+   "verdict": "clear",
+   "query": "\"Finbar Tully's\" Irish bar New York"
+  },
+  {
+   "name": "FIRST COAT PAINT",
+   "verdict": "clear",
+   "query": "\"First Coat Paint\" hardware New York"
+  },
+  {
+   "name": "FLAT TOP BURGER",
+   "verdict": "near",
+   "found": "Flat Top, American bistro serving hamburgers, 1241 Amsterdam Ave, Manhattan; status not shown",
+   "link": "https://menupages.com/flat-top/1241-amsterdam-ave-new-york",
+   "query": "\"Flat Top Burger\" hamburgers New York"
+  },
+  {
+   "name": "FOOD UNFAIR",
+   "verdict": "clear",
+   "query": "\"Food Unfair\" supermarket New York"
+  },
+  {
+   "name": "FORNO SANTORELLA",
+   "verdict": "clear",
+   "query": "\"Forno Santorella\" Italian bakery New York"
+  },
+  {
+   "name": "DOWNWIND COFFEE & TEA",
+   "verdict": "clear",
+   "was": "FOUR WINDS COFFEE & TEA",
+   "oldVerdict": "real",
+   "found": "Four Winds Coffee and Tea, coffee and tea shop, Grand Junction, Colorado (far-off place); status not shown",
+   "link": "https://mycoffeeexplorer.com/shops/four-winds-coffee-and-tea-grand-junction-co",
+   "query": "new name + trade"
+  },
+  {
+   "name": "HANGER NINE",
+   "verdict": "clear",
+   "query": "\"Hanger Nine\" dry cleaner New York"
+  },
+  {
+   "name": "HEEL OF THE LOAF",
+   "verdict": "clear",
+   "query": "\"Heel of the Loaf\" delicatessen New York"
+  },
+  {
+   "name": "HINGE & LADDER",
+   "verdict": "clear",
+   "query": "\"Hinge & Ladder\" hardware New York"
+  },
+  {
+   "name": "THUMB & CLEAVER",
+   "verdict": "clear",
+   "was": "HOOK & CLEAVER",
+   "oldVerdict": "real",
+   "found": "Hook & Cleaver, steakhouse (meat trade, neighboring to butcher), Greenpoint, Brooklyn; closed (past)",
+   "link": "https://timeout.com/newyork/restaurants/hook-cleaver-closed",
+   "query": "new name + trade"
+  },
+  {
+   "name": "HOTEL ORLEY",
+   "verdict": "clear",
+   "query": "\"Hotel Orley\" small hotel New York"
+  },
+  {
+   "name": "HOUND & BARREL",
+   "verdict": "clear",
+   "query": "\"Hound & Barrel\" bar grill New York"
+  },
+  {
+   "name": "JADE CRULLER",
+   "verdict": "clear",
+   "query": "\"Jade Cruller\" Chinese restaurant donuts New York"
+  },
+  {
+   "name": "JUST FRUIT",
+   "verdict": "clear",
+   "query": "\"Just Fruit\" fruit market New York"
+  },
+  {
+   "name": "KATZENBACH-ROSE DRUGS",
+   "verdict": "clear",
+   "query": "\"Katzenbach-Rose Drugs\" drugstore New York"
+  },
+  {
+   "name": "KINSELLA'S LAST STOP",
+   "verdict": "clear",
+   "found": "Kinsale Tavern, Irish pub, Upper East Side, New York; status not shown",
+   "link": "https://pancakesandwhiskey.com/?p=12293",
+   "query": "\"Kinsella's Last Stop\" bar New York | \"Kinsella's\" bar sports New York"
+  },
+  {
+   "name": "LATTICINI MARZOLINA",
+   "verdict": "clear",
+   "query": "\"Latticini Marzolina\" Italian cheese New York"
+  },
+  {
+   "name": "LINDEMUTH DRUGS",
+   "verdict": "clear",
+   "query": "\"Lindemuth Drugs\" drugstore candy New York"
+  },
+  {
+   "name": "LONG KNIFE MEATS",
+   "verdict": "clear",
+   "query": "\"Long Knife Meats\" butcher New York"
+  },
+  {
+   "name": "MATINEE DELI",
+   "verdict": "clear",
+   "query": "\"Matinee Deli\" delicatessen New York"
+  },
+  {
+   "name": "MRS. ANASTOS",
+   "verdict": "clear",
+   "found": "Anassa Taverna, Greek restaurant, Upper East Side and Astoria, New York; active per listings",
+   "link": "https://www.nyctourism.com/places/anassa-taverna-astoria/",
+   "query": "\"Mrs. Anastos\" restaurant New York"
+  },
+  {
+   "name": "NINE LANTERNS",
+   "verdict": "clear",
+   "query": "\"Nine Lanterns\" Chinese restaurant New York"
+  },
+  {
+   "name": "NINTH AVENUE JUNGLE",
+   "verdict": "clear",
+   "query": "\"Ninth Avenue Jungle\" plant nursery New York"
+  },
+  {
+   "name": "OUT BY FIVE CLEANERS",
+   "verdict": "clear",
+   "query": "\"Out By Five Cleaners\" dry cleaner New York"
+  },
+  {
+   "name": "BLURRED VISION CAMERA",
+   "verdict": "clear",
+   "was": "OUT OF FOCUS CAMERA",
+   "oldVerdict": "real",
+   "found": "Focus Camera, photography retailer founded 1966, 895 McDonald Ave, Brooklyn; active per company site",
+   "link": "https://focuscamera.com/pages/about-us",
+   "query": "new name + trade"
+  },
+  {
+   "name": "OVEN ON NINTH",
+   "verdict": "clear",
+   "query": "\"Oven on Ninth\" pizza New York"
+  },
+  {
+   "name": "PANETTERIA ALBADORO",
+   "verdict": "clear",
+   "query": "\"Panetteria Albadoro\" Italian bakery New York"
+  },
+  {
+   "name": "PAPER & FLOUNDER",
+   "verdict": "clear",
+   "query": "\"Paper & Flounder\" grocery stationery fish New York"
+  },
+  {
+   "name": "PEPPER ALLEY PRODUCE",
+   "verdict": "clear",
+   "query": "\"Pepper Alley Produce\" fruit vegetables New York"
+  },
+  {
+   "name": "PERMANENT CREASE",
+   "verdict": "clear",
+   "query": "\"Permanent Crease\" dry cleaner New York"
+  },
+  {
+   "name": "PINS & POWDER",
+   "verdict": "clear",
+   "query": "\"Pins & Powder\" beauty New York"
+  },
+  {
+   "name": "PIPE & PEPPERONI",
+   "verdict": "clear",
+   "query": "\"Pipe & Pepperoni\" pizza hardware New York"
+  },
+  {
+   "name": "PLUM CORNER",
+   "verdict": "clear",
+   "query": "\"Plum Corner\" fruit store New York"
+  },
+  {
+   "name": "POPPY & CRUMB",
+   "verdict": "near",
+   "found": "Poppy's, bakery with several Brooklyn locations (Cobble Hill third shop); status not shown",
+   "link": "https://new.patch.com/new-york/brooklyn/popular-bakery-poppy-expands-new-brooklyn-outpost",
+   "query": "\"Poppy & Crumb\" bakery New York"
+  },
+  {
+   "name": "POTS WITHOUT LIDS",
+   "verdict": "clear",
+   "query": "\"Pots Without Lids\" housewares New York"
+  },
+  {
+   "name": "QUIET AGAIN MUFFLERS",
+   "verdict": "clear",
+   "query": "\"Quiet Again Mufflers\" tires mufflers New York"
+  },
+  {
+   "name": "ROOM FOR ONE MORE",
+   "verdict": "clear",
+   "query": "\"Room for One More\" adult entertainment New York"
+  },
+  {
+   "name": "SALUMERIA BONACORTE",
+   "verdict": "clear",
+   "query": "\"Salumeria Bonacorte\" Italian grocery New York"
+  },
+  {
+   "name": "SECOND HELPING THRIFT",
+   "verdict": "clear",
+   "query": "\"Second Helping Thrift\" thrift store New York"
+  },
+  {
+   "name": "SIX COLD ONES",
+   "verdict": "clear",
+   "query": "\"Six Cold Ones\" grocery beer New York"
+  },
+  {
+   "name": "SPOTLESS REPUTATION",
+   "verdict": "clear",
+   "query": "\"Spotless Reputation\" dry cleaner New York"
+  },
+  {
+   "name": "SPRING BACK SOFAS",
+   "verdict": "clear",
+   "query": "\"Spring Back Sofas\" furniture New York"
+  },
+  {
+   "name": "STAGEHANDS' DELI",
+   "verdict": "near",
+   "found": "Stage Deli, delicatessen, 834 7th Ave, Manhattan; closed Nov 2012 (past)",
+   "link": "https://www.wikiwand.com/en/Stage_Deli",
+   "query": "\"Stagehands' Deli\" delicatessen New York"
+  },
+  {
+   "name": "THALASSINOS & NEPHEW",
+   "verdict": "clear",
+   "query": "\"Thalassinos & Nephew\" Greek grocery butcher New York"
+  },
+  {
+   "name": "THE BLUE PLATE SPECIAL",
+   "verdict": "near",
+   "found": "The Blue Plate, restaurant in Chatham NY (upstate, Columbia County); dinner service; current status not shown",
+   "link": "https://ruralintelligence.com/food/the_blue_plate",
+   "query": "\"THE BLUE PLATE SPECIAL\" restaurant New York"
+  },
+  {
+   "name": "THE CARVED ROAST",
+   "verdict": "clear",
+   "found": "Carversteak, steakhouse with a front bar in Midtown Manhattan (Theater District); opened 2026 per BroadwayWorld",
+   "link": "https://www.nyctourism.com/restaurant-week/carversteak/",
+   "query": "\"THE CARVED ROAST\" bar New York"
+  },
+  {
+   "name": "THE COLD SCALE",
+   "verdict": "clear",
+   "query": "\"THE COLD SCALE\" fish market New York"
+  },
+  {
+   "name": "THE END OF THE LINE",
+   "verdict": "clear",
+   "found": "End of the Century Bar, cocktail bar in Forest Hills, Queens; listed by Time Out as closed",
+   "link": "https://www.timeout.com/newyork/bars/end-of-the-century-bar",
+   "query": "\"THE END OF THE LINE\" bar New York"
+  },
+  {
+   "name": "THE FLY LOFT",
+   "verdict": "clear",
+   "found": "The Fly, wine bar and rotisserie chicken restaurant, 549 Classon Ave, Bed-Stuy Brooklyn; opened 2023; active per reviews",
+   "link": "https://theinfatuation.com/new-york/reviews/the-fly",
+   "query": "\"THE FLY LOFT\" bar and grill New York"
+  },
+  {
+   "name": "THE LATE CONNECTION",
+   "verdict": "clear",
+   "found": "The Late Late Bar and Spirit Grocer, Irish-inspired bar, 159 E Houston St, Lower East Side; Foursquare and Gayot list it as closed",
+   "link": "https://www.gayot.com/restaurants/late-late-new-york-ny-10002_1ny150410.html",
+   "query": "\"THE LATE CONNECTION\" bar New York"
+  },
+  {
+   "name": "THE LONG STAND",
+   "verdict": "clear",
+   "query": "\"THE LONG STAND\" fruit stand New York"
+  },
+  {
+   "name": "THE RIGHT WRENCH",
+   "verdict": "clear",
+   "found": "Wright Tool, wrench manufacturer (place not shown in results)",
+   "link": "https://www.wrighttool.com/",
+   "query": "\"THE RIGHT WRENCH\" hardware New York"
+  },
+  {
+   "name": "THE SECOND SLICE",
+   "verdict": "clear",
+   "query": "\"THE SECOND SLICE\" pizza New York"
+  },
+  {
+   "name": "THE WRAPAROUND",
+   "verdict": "clear",
+   "query": "\"THE WRAPAROUND\" bar restaurant New York"
+  },
+  {
+   "name": "THIN SLICED DELI",
+   "verdict": "clear",
+   "query": "\"THIN SLICED DELI\" delicatessen New York"
+  },
+  {
+   "name": "THREE PENNY NAIL",
+   "verdict": "clear",
+   "query": "\"THREE PENNY NAIL\" hardware paint New York"
+  },
+  {
+   "name": "TIDEWATER NINTH",
+   "verdict": "clear",
+   "query": "\"TIDEWATER NINTH\" fish market New York"
+  },
+  {
+   "name": "TINDAHAN NI ALING NENA",
+   "verdict": "clear",
+   "query": "\"TINDAHAN NI ALING NENA\" grocery New York"
+  },
+  {
+   "name": "TOMATO BROTHERS",
+   "verdict": "clear",
+   "query": "\"TOMATO BROTHERS\" pizza New York"
+  },
+  {
+   "name": "TRE SALSICCE PORK STORE",
+   "verdict": "clear",
+   "query": "\"TRE SALSICCE\" pork store New York"
+  },
+  {
+   "name": "TRIPLE CHEESE CHARLIE",
+   "verdict": "clear",
+   "query": "\"TRIPLE CHEESE CHARLIE\" pizza coffee New York"
+  },
+  {
+   "name": "TWO CRATES FRUIT",
+   "verdict": "clear",
+   "query": "\"TWO CRATES FRUIT\" grocery New York"
+  },
+  {
+   "name": "Lobby Card Larry",
+   "verdict": "clear",
+   "query": "\"Lobby Card Larry\" movie posters New York"
+  },
+  {
+   "name": "Brain Won't Move Out",
+   "verdict": "clear",
+   "found": "The Brain That Wouldn't Die, 1962 US sci-fi horror film (similar title)",
+   "link": "https://www.acmi.net.au/works/87624--the-brain-that-wouldnt-die/",
+   "query": "\"Brain Won't Move Out\" film"
+  },
+  {
+   "name": "Death Takes The Local",
+   "verdict": "clear",
+   "found": "The Local, 2008 US action-drama film by Dan Eberle (similar title)",
+   "link": "https://en.wikipedia.com/wiki/The_Local_(film)",
+   "query": "\"Death Takes The Local\" film"
+  },
+  {
+   "name": "Dragon Meets Dentist",
+   "verdict": "clear",
+   "found": "The Dragon Dentist (Ryuu no Haisha), Japanese animated film, 2016-2017 (similar title)",
+   "link": "https://www.wikiwand.com/en/The_Dragon_Dentist",
+   "query": "\"Dragon Meets Dentist\" film"
+  },
+  {
+   "name": "Sheriff Of Paramus",
+   "verdict": "clear",
+   "query": "\"Sheriff Of Paramus\" film"
+  },
+  {
+   "name": "Swedish Filing Clerks",
+   "verdict": "clear",
+   "query": "\"Swedish Filing Clerks\" film"
+  },
+  {
+   "name": "The Giant Clam",
+   "verdict": "clear",
+   "query": "\"The Giant Clam\" film"
+  },
+  {
+   "name": "The Mummy's Landlord",
+   "verdict": "clear",
+   "query": "\"The Mummy's Landlord\" film"
+  },
+  {
+   "name": "Exact Change Only",
+   "verdict": "clear",
+   "was": "The Toll Collector",
+   "oldVerdict": "real",
+   "found": "The Toll Collector, 2003 Czech-US animated short, 10 minutes (same title)",
+   "link": "https://movie-land-omega.vercel.app/movie/332723-the-toll-collector",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Turnpike Nuns",
+   "verdict": "clear",
+   "query": "\"Turnpike Nuns\" film"
+  },
+  {
+   "name": "THE HARLAN TILLER",
+   "verdict": "clear",
+   "query": "\"THE HARLAN TILLER\" adult movie house New York"
+  },
+  {
+   "name": "THE LITTLE MIDNIGHT",
+   "verdict": "clear",
+   "query": "\"THE LITTLE MIDNIGHT\" adult movie house New York"
+  },
+  {
+   "name": "THE PEACOCK ROW",
+   "verdict": "clear",
+   "query": "\"THE PEACOCK ROW\" adult movie house New York"
+  },
+  {
+   "name": "A Coffin Full Of Lira",
+   "verdict": "near",
+   "found": "Coffin Full of Dollars (1971), Italian western film (similar title)",
+   "link": "https://themoviedb.org/movie/109456",
+   "query": "\"A Coffin Full Of Lira\" film"
+  },
+  {
+   "name": "Accountant With One Fist",
+   "verdict": "clear",
+   "found": "The Accountant, 2016 US film directed by Gavin O'Connor (similar title)",
+   "link": "https://en.Wikipedia.com/wiki/The_Accountant_(2016_film)",
+   "query": "\"Accountant With One Fist\" film"
+  },
+  {
+   "name": "Atlantic City Vampires",
+   "verdict": "clear",
+   "query": "\"Atlantic City Vampires\" film"
+  },
+  {
+   "name": "Big Leon Pays The Rent",
+   "verdict": "clear",
+   "found": "Pay the Rent, 2017 one-minute US short (similar title)",
+   "link": "https://pro.imdb.com/title/tt27551571",
+   "query": "\"Big Leon Pays The Rent\" film"
+  },
+  {
+   "name": "Bullets Don't Tip",
+   "verdict": "near",
+   "found": "Bullets Don't Argue, 1964 Italian-language Western (similar title)",
+   "link": "https://nuxt-movies.nuxt.dev/movie/129062",
+   "query": "\"Bullets Don't Tip\" film"
+  },
+  {
+   "name": "Cop With Two Badges",
+   "verdict": "clear",
+   "query": "\"Cop With Two Badges\" film"
+  },
+  {
+   "name": "Fist Of The Paper Tiger",
+   "verdict": "near",
+   "found": "The Paper Tigers, 2020 US martial arts comedy by Bao Tran (similar title)",
+   "link": "https://www.wikiwand.com/en/The_Paper_Tigers",
+   "query": "\"Fist Of The Paper Tiger\" film"
+  },
+  {
+   "name": "Gravediggers Local 12",
+   "verdict": "clear",
+   "found": "The Gravediggers, film on IMDb (tt0455508) (similar title)",
+   "link": "https://www.imdb.com/title/tt0455508",
+   "query": "\"Gravediggers Local 12\" film"
+  },
+  {
+   "name": "Hell Has No Hubcaps",
+   "verdict": "clear",
+   "found": "Hubcap, 2021 US horror film by Dick Mays (similar title)",
+   "link": "https://moriareviews.com/horror/hubcap-2021.htm",
+   "query": "\"Hell Has No Hubcaps\" film"
+  },
+  {
+   "name": "Hotel Manager No. 9",
+   "verdict": "clear",
+   "query": "\"Hotel Manager No. 9\" film"
+  },
+  {
+   "name": "House Calls Only",
+   "verdict": "clear",
+   "found": "House Calls, 1978 US comedy film (similar title)",
+   "link": "https://en.wikipedia.com/wiki/House_Calls_(1978_film)",
+   "query": "\"House Calls Only\" film"
+  },
+  {
+   "name": "House Of The Wax Saint",
+   "verdict": "near",
+   "found": "House of Wax (2005 film, Warner Bros.; remake of the 1953 House of Wax, also Warner Bros.), feature film, past",
+   "link": "https://en.wikipedia.com/wiki/House_of_Wax_(2005_film)",
+   "query": "\"House Of The Wax Saint\" film"
+  },
+  {
+   "name": "Husbands By The Hour",
+   "verdict": "clear",
+   "query": "\"Husbands By The Hour\" film"
+  },
+  {
+   "name": "Love In A Walk-up",
+   "verdict": "clear",
+   "query": "\"Love In A Walk-up\" film"
+  },
+  {
+   "name": "Mantis Knee Cobra Elbow",
+   "verdict": "clear",
+   "query": "\"Mantis Knee Cobra Elbow\" film"
+  },
+  {
+   "name": "Motorcycle Widows",
+   "verdict": "clear",
+   "query": "\"Motorcycle Widows\" film"
+  },
+  {
+   "name": "My Landlord's Other Hat",
+   "verdict": "clear",
+   "query": "\"My Landlord's Other Hat\" film"
+  },
+  {
+   "name": "No Parking On Sunday",
+   "verdict": "clear",
+   "found": "No Parking (1938 British comedy, dir. Jack Raymond; lost film), past",
+   "link": "https://www.Wikipedia.org/wiki/No_Parking",
+   "query": "\"No Parking On Sunday\" film"
+  },
+  {
+   "name": "One-lung Boxer Of Nyack",
+   "verdict": "clear",
+   "found": "One-Armed Boxer (1972 Hong Kong martial arts film, dir. and starring Jimmy Wang Yu), past",
+   "link": "https://en.wikipedia.com/wiki/One_Armed_Boxer",
+   "query": "\"One-lung Boxer Of Nyack\" film"
+  },
+  {
+   "name": "Overtime At The Office",
+   "verdict": "clear",
+   "query": "\"Overtime At The Office\" film"
+  },
+  {
+   "name": "Overtime For Wanda",
+   "verdict": "clear",
+   "query": "\"Overtime For Wanda\" film"
+  },
+  {
+   "name": "Renaldo Collects",
+   "verdict": "clear",
+   "found": "Renaldo and Clara (1978 film, dir. Bob Dylan), past",
+   "link": "https://en.Wikipedia.com/wiki/Renaldo_and_Clara",
+   "query": "\"Renaldo Collects\" film"
+  },
+  {
+   "name": "Room With A Draft",
+   "verdict": "clear",
+   "query": "\"Room With A Draft\" film"
+  },
+  {
+   "name": "Seven Fists Over Hoboken",
+   "verdict": "clear",
+   "query": "\"Seven Fists Over Hoboken\" film"
+  },
+  {
+   "name": "Stockholm Night School",
+   "verdict": "clear",
+   "found": "Stockholmsnatt (1987 Swedish film, English title Stockholm Night, dir. Staffan Hildebrand), past",
+   "link": "https://www.wikipedia.com/wiki/Stockholmsnatt",
+   "query": "\"Stockholm Night School\" film"
+  },
+  {
+   "name": "The 37th Bucket",
+   "verdict": "clear",
+   "query": "\"The 37th Bucket\" film"
+  },
+  {
+   "name": "The Crawling Laundry",
+   "verdict": "clear",
+   "query": "\"The Crawling Laundry\" film"
+  },
+  {
+   "name": "The Elevator Waltz",
+   "verdict": "clear",
+   "found": "The Elevator (1996/1998 anthology comedy-drama, dirs. Borman, Dick, Zielinski; stars Martin Landau), past",
+   "link": "https://www.wikiwand.com/en/The_Elevator_(1996_film)",
+   "query": "\"The Elevator Waltz\" film"
+  },
+  {
+   "name": "The Landlady Knows",
+   "verdict": "clear",
+   "found": "The Landlady (1998 horror-thriller, dir. Rob Malenfant, stars Talia Shire), past",
+   "link": "https://pro.imdb.com/title/tt0300441/websites",
+   "query": "\"The Landlady Knows\" film"
+  },
+  {
+   "name": "The Landlady's Afternoon",
+   "verdict": "clear",
+   "found": "The Landlady (short horror film, dir. Cameron Thom, 2022 per one listing), past",
+   "link": "https://www.imdb.com/title/tt3179064",
+   "query": "\"The Landlady's Afternoon\" film"
+  },
+  {
+   "name": "The Lodger From Malmo",
+   "verdict": "clear",
+   "found": "The Lodger (1927 Hitchcock silent film; other versions 1932, 1944, 2009), past",
+   "link": "https://en.wikipedia.com/wiki/The_Lodger_(1927_film)",
+   "query": "\"The Lodger From Malmo\" film"
+  },
+  {
+   "name": "The Naughty Notary",
+   "verdict": "clear",
+   "query": "\"The Naughty Notary\" film"
+  },
+  {
+   "name": "The Night Plumber",
+   "verdict": "clear",
+   "found": "The Plumber (1979 Australian psychological thriller, dir. Peter Weir), past",
+   "link": "https://aso.gov.au/titles/tv/plumber/",
+   "query": "\"The Night Plumber\" film"
+  },
+  {
+   "name": "The Office Christmas",
+   "verdict": "clear",
+   "found": "The Office: The Christmas Special (2003 UK TV special, sequel-free finale of The Office), past",
+   "link": "https://www.filmaffinity.com/us/film299565.html",
+   "query": "\"The Office Christmas\" film"
+  },
+  {
+   "name": "The Plumber Stayed",
+   "verdict": "clear",
+   "found": "The Plumber (1979 Australian TV film, dir. Peter Weir), past",
+   "link": "https://aso.gov.au/titles/tv/plumber/",
+   "query": "\"The Plumber Stayed\" film"
+  },
+  {
+   "name": "The Wrong Robe",
+   "verdict": "clear",
+   "query": "\"The Wrong Robe\" film"
+  },
+  {
+   "name": "Thing In The Gowanus",
+   "verdict": "clear",
+   "query": "\"Thing In The Gowanus\" film"
+  },
+  {
+   "name": "Thunder Of Silver Fist",
+   "verdict": "clear",
+   "found": "The Thunderbolt Fist (1972 Shaw Brothers Hong Kong martial arts film, dir. Chang I Hu), past",
+   "link": "https://www.filmaffinity.com/us/film201975.html",
+   "query": "\"Thunder Of Silver Fist\" film"
+  },
+  {
+   "name": "Two Wives In Yonkers",
+   "verdict": "clear",
+   "query": "\"Two Wives In Yonkers\" film"
+  },
+  {
+   "name": "Widow Of Weehawken",
+   "verdict": "clear",
+   "query": "\"Widow Of Weehawken\" film"
+  },
+  {
+   "name": "Badge In His Boot",
+   "verdict": "clear",
+   "query": "\"Badge In His Boot\" film board New York"
+  },
+  {
+   "name": "Crane Owes Tiger",
+   "verdict": "clear",
+   "query": "\"Crane Owes Tiger\" film board New York"
+  },
+  {
+   "name": "Dynamite In D Minor",
+   "verdict": "clear",
+   "query": "\"Dynamite In D Minor\" film New York"
+  },
+  {
+   "name": "Eleven Angry Cousins",
+   "verdict": "clear",
+   "query": "\"Eleven Angry Cousins\" film New York"
+  },
+  {
+   "name": "Ferry To Nowhere",
+   "verdict": "clear",
+   "query": "\"Ferry To Nowhere\" film New York"
+  },
+  {
+   "name": "Five Bows Of The Mantis",
+   "verdict": "clear",
+   "query": "\"Five Bows Of The Mantis\" film board New York"
+  },
+  {
+   "name": "Intermission For Murder",
+   "verdict": "clear",
+   "query": "\"Intermission For Murder\" film New York"
+  },
+  {
+   "name": "Lizard Was Innocent",
+   "verdict": "clear",
+   "query": "\"Lizard Was Innocent\" film New York"
+  },
+  {
+   "name": "Mister Tremont",
+   "verdict": "clear",
+   "query": "\"Mister Tremont\" film New York"
+  },
+  {
+   "name": "My Aunt The Getaway",
+   "verdict": "clear",
+   "found": "Travels with My Aunt (1972 film, dir. George Cukor), past",
+   "link": "https://wikiwand.com/EN/Travels_with_My_Aunt_(film)",
+   "query": "\"My Aunt The Getaway\" film New York"
+  },
+  {
+   "name": "Seven Slow Punches",
+   "verdict": "clear",
+   "query": "\"Seven Slow Punches\" film board New York"
+  },
+  {
+   "name": "Snow On The Parkway",
+   "verdict": "clear",
+   "query": "\"Snow On The Parkway\" film New York"
+  },
+  {
+   "name": "Swell, Swell, Swell",
+   "verdict": "clear",
+   "found": "Swell (2019 drama and 1996 documentary shot in Santa Cruz; film), past",
+   "link": "https://rmwfilm.org/films/swell/",
+   "query": "\"Swell, Swell, Swell\" film board New York"
+  },
+  {
+   "name": "The Basement Knows Latin",
+   "verdict": "clear",
+   "query": "\"The Basement Knows Latin\" film board New York"
+  },
+  {
+   "name": "The Bridge That Left Town",
+   "verdict": "clear",
+   "query": "\"The Bridge That Left Town\" film board New York"
+  },
+  {
+   "name": "The Long Invoice",
+   "verdict": "clear",
+   "query": "\"The Long Invoice\" film board New York"
+  },
+  {
+   "name": "The Man From Floor Nine",
+   "verdict": "clear",
+   "found": "The Man on the Fifth Floor (documentary on the Chelsea Hotel, New York), past",
+   "query": "\"The Man From Floor Nine\" film New York"
+  },
+  {
+   "name": "The Senator Is Asleep",
+   "verdict": "clear",
+   "found": "The Senator Was Indiscreet (1947 film, partly shot in New York City), past",
+   "link": "https://catalog.afi.com/Film/25342-THE-SENATOR-WAS-INDISCREET?cxt=filmography",
+   "query": "\"The Senator Is Asleep\" film New York"
+  },
+  {
+   "name": "Willa Storm Collects",
+   "verdict": "clear",
+   "found": "WILLA (production and distribution company, Sundance-supported, Forbes 30 Under 30 recognized), active",
+   "link": "https://willa.org/about/",
+   "query": "\"Willa Storm Collects\" film board New York"
   }
  ]
 }

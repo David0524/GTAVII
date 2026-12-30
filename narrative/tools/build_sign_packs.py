@@ -237,7 +237,7 @@ TURNPIKE NUNS|Exact change. No mercy.|biker|new_rotterdam
 HELL HAS NO HUBCAPS|He went to Newark for parts. He came back in them.|car chase|little_valor
 RENALDO COLLECTS|God forgives. Renaldo has a list.|western|little_valor
 A COFFIN FULL OF LIRA|Everybody digs for something.|western|little_valor
-THE TOLL COLLECTOR|Fifty cents. Or else.|thriller|new_rotterdam
+EXACT CHANGE ONLY|Fifty cents. Or else.|thriller|new_rotterdam
 SWEDISH FILING CLERKS|They put everything in order. Slowly.|foreign|pharaoh
 STOCKHOLM NIGHT SCHOOL|The class nobody cuts.|foreign|pharaoh
 THE MUMMY'S LANDLORD|Three thousand years behind on the rent.|horror|comet
@@ -268,7 +268,7 @@ ballyhoo|HOT ASPHALT/SWITCHYARD/MOTORCYCLE WIDOWS|FIRST RUN · SECOND THOUGHTS
 little_valor|HELL HAS NO HUBCAPS/RENALDO COLLECTS/A COFFIN FULL OF LIRA|ACTION · WESTERNS · ALL SEATS $1
 madrigal|THE BRASS FIST/THE 37TH BUCKET/DRAGON MEETS DENTIST|3 KUNG FU HITS · CONTINUOUS
 daphne|BLOOD MOON OVER BAYONNE/WIDOW OF WEEHAWKEN/THE CRAWLING LAUNDRY|3 HORROR HITS · NURSE ON DUTY
-new_rotterdam|SHERIFF OF PARAMUS/TURNPIKE NUNS/THE TOLL COLLECTOR|BALCONY OPEN · MOSTLY
+new_rotterdam|SHERIFF OF PARAMUS/TURNPIKE NUNS/EXACT CHANGE ONLY|BALCONY OPEN · MOSTLY
 palisade|THE GIANT CLAM/BRAIN WON'T MOVE OUT/ACCOUNTANT WITH ONE FIST|3 FEATURES · SLEEP AT OWN RISK
 equality|ONE-LUNG BOXER OF NYACK/BULLETS DON'T TIP/NO PARKING ON SUNDAY|SECOND RUN · SAME BULLETS
 glee|THE NIGHT PLUMBER/OVERTIME AT THE OFFICE/HOUSE CALLS ONLY|ADULTS ONLY · NO REFUNDS
@@ -317,7 +317,7 @@ grandee_cafeteria|The Grandee Cafeteria|cafeteria|GRANDEE CAFETERIA · ALL NIGHT
 steam_table|Steam Table Sam's|cafeteria|STEAM TABLE SAM'S · HOT MEALS|ROAST BEEF $1.65/IT WAS WARM AT NOON
 deuce_donut|Dunkmore Donuts|cafeteria|DUNKMORE DONUTS · COFFEE|COFFEE 20¢/HOLES FREE WITH ATTITUDE
 papaya_pete|Papaya Pete's|cafeteria|PAPAYA PETE'S · FRANKS 35¢|GOOD FOR THE STOMACH/WHOSE, WE DON'T SAY
-slice_heaven|Slice of Naples|cafeteria|SLICE OF NAPLES · PIZZA|SLICE 35¢/FOLD IT LIKE AN ADULT
+slice_heaven|Mount Mozzarella|cafeteria|MOUNT MOZZARELLA · PIZZA|SLICE 35¢/FOLD IT LIKE AN ADULT
 chop_suey_loft|Golden Ladle|cafeteria|GOLDEN LADLE · CHOW MEIN · 2ND FL.|LUNCH $1.35/STAIRS ARE THE APPETIZER
 wax_drawer|The Wax Drawer|record shop|THE WAX DRAWER · 45s · LPs|45s 79¢/NO, WE WON'T HUM IT
 soul_shelf|Soul Shelf|record shop|SOUL SHELF · R&B · GOSPEL|SPEAKER'S OUTSIDE/CASH IS INSIDE
@@ -623,7 +623,7 @@ newspapers|OUT OF TOWN PAPERS|YOUR HOMETOWN. STILL THERE|racks to the curb, one 
 shirts|COLLAR & HOLLER|LOUD, LOUDER, FINAL SALE|wide collars on headless forms
 cameras|FLASH IN THE PAN|IF IT'S IN THE WINDOW, IT WORKED|price cards on every camera
 nuts|HOT CASHEW HARRIET|SHE ROASTS. YOU PAY|copper kettle in the window, steam
-records|SPIN CYCLE RECORDS|NOW PLAYING: TOO LOUD|speaker over the door
+records|SKIP & REPEAT|NOW PLAYING: TOO LOUD|speaker over the door
 books|BACK ROOM BOOKS|ADULTS ONLY. THE FRONT IS COOKBOOKS|painted-over glass, a plain card
 juice_stand|THE LONG STRAW|COCONUT 30¢. NO COCONUTS SEEN|a counter open to the street, paper palm trees
 burlesk_house|LAST GLOVE|LIVE ON STAGE · IT TAKES HOURS|1555 Broadway (game house 920210), live burlesque; upright sign BURLESK. Bulbs round the name, letters and a long glove in neon, no figure
