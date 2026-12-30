@@ -31,9 +31,12 @@ So, in this order: **1.** do it at build time, **2.** do it once at first start 
 - **Held is what counts.** The game's 187 real pipelines (High, New game and 20 s of play) take 34 s to make here. Made ahead on the same graphics device and held in
   memory, the game then gets all of them in 0.3 s; let go of, 32 to 33 s again (T, 3 starts each, 30 Dec; src/engine/preparePipelines.ts).
 - What the shell keeps on disk between starts brought little here: 37 s, then 32 (33 MB). The software card cannot show what a real driver keeps; not to be counted on.
-- So they are made at **every** start, from a recorded list, beside everything else, from the first moment on; the page stays free (longest gap between two pictures 30 ms).
-  The **first start** of a version waits for them behind a card that says so and shows how far it is; later starts go to the menu and prepare on. If the player is
-  quicker, the rest follows. Not tested yet: how much that takes from the other work of a start on four cores.
+- **It moves the work, it does not take it away** (T, 30 Dec, WebGPU, High, 10 s at the menu, first round): menu after 16 s and play 47 s after the click without the list; 47
+  and 16 at a first start that waits for it; 19 and 51 at a later start that prepares alongside. In sum 73, 73 and 80 s. On four slow cores and a software card the
+  compiling is the bottleneck, whoever asks for it. A real driver compiles elsewhere and may keep its work; nobody has measured that.
+- The **first start** of a version therefore waits behind a card that says so and shows how far it is (firstStart.ts); it makes an honest wait of a hidden one. Whether
+  later starts should prepare alongside is open until the rounds are in.
+- What would really shorten it: fewer and shorter shaders (180 of about 32,000 characters each), and those the opening needs first in the list.
 - The list is recorded from the game, not typed (tools/load/pipelines.ts). Shader texts are the same word for word in every start: 310 of 310 (T). It must be recorded
   anew for each version and tier; a stale list does no harm, the game makes what is missing.
 - **Own engine's shaders should be finished text files.** three builds a graph for every material at every start, and no cache helps that. Each part own engine takes over
