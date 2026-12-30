@@ -19,7 +19,10 @@ export function bill(k: Kit, s: number, y: number, w: number, h: number, d: numb
   const pts: V3[] = [at(-0.5, 0, 1), at(-0.12, 0.01, 2), at(0.22, -0.01, 3), at(0.5, 0, 4), at(0.51, 0.5, 5), ...(corner ? [at(0.5, 1 - corner, 6), at(0.5 - corner * 0.4, 1 - corner * 0.55, 7), at(0.5 - corner * 1.1, 1, 8)] : [at(0.5, 1, 6)]), at(-0.1, 1.01, 10), at(-0.5, 1, 11)];
   k.col = [paper[0] * fade, paper[1] * fade, paper[2] * fade]; k.poly(M, pts, [0, 0, 1], pts.map((p) => 0.82 + 0.18 * rnd(p[0], p[1])));
   if (lod === 2) return; const f = 0.55 + 0.45 * fade, t = WORDS[Math.floor(rnd(print, 5) * WORDS.length)]; k.col = [ink[0] * f + paper[0] * (1 - f) * 0.5, ink[1] * f + paper[1] * (1 - f) * 0.5, ink[2] * f + paper[2] * (1 - f) * 0.5];
-  const x = s - (corner ? w * 0.05 : 0); line(k, t[0], x, y + h * 0.6, d + 0.003, h * 0.2, w * (corner ? 0.7 : 0.84), 0.2); line(k, t[1], x, y + h * 0.37, d + 0.003, h * 0.13, w * 0.8, 0.17); if (w > 0.44) line(k, t[2], x, y + h * 0.17, d + 0.003, h * 0.07, w * 0.76, 0.14);
+  const x = s - (corner ? w * 0.05 : 0); line(k, t[0], x, y + h * 0.6, d + 0.003, h * 0.2, w * (corner ? 0.7 : 0.84), 0.2); line(k, t[1], x, y + h * 0.37, d + 0.003, h * 0.13, w * 0.8, 0.17); if (w <= 0.44) return;
+  // the small print, 4 cm high: a dash a word reads the same from two steps away and costs a tenth of the letters; on Ultra it is lettered
+  if (lod === 0) { line(k, t[2], x, y + h * 0.17, d + 0.003, h * 0.07, w * 0.76, 0.14); return; }
+  const n = t[2].length, u = Math.min(w * 0.76, n * h * 0.06) / n; let c = x - (n * u) / 2; for (const q of t[2].split(' ')) { k.wall(M, c, c + q.length * u, y + h * 0.18, y + h * 0.225, d + 0.003); c += (q.length + 1) * u; }
 }
 /** what is left of an older sheet: a ragged scrap, the paper's gray back or a strip of its color */
 function scrap(k: Kit, s: number, y: number, r: number, d: number, q: number) {
