@@ -231,14 +231,15 @@ export function authoredClips(): ClipDef[] {
       base: merge(R, { spine_01: [x * 0.4, y * 0.4, z * 0.5], spine_02: [x * 0.35, y * 0.35, z * 0.5], spine_03: [x * 0.25, y * 0.25, 0], neck_01: [a * 0.6, b / 2, c / 2], Head: [a * 0.4, b / 2, c / 2] }),
       keys: [{ t: 0, ...move(0, 0, 0) }, { t: 2, ...move(0.8, 1, 5 * g) }, { t: 3.6, ...move(0, -1, 14 * g) }, { t: 5.4, ...move(0.8, 4, -4 * g) }, { t: 8, ...move(0, 0, 0) }] });
   });
-  defs.push({
-    name: 'vendor_work', duration: 4, loop: true, mask: MASKS.upper, base: R,
-    events: [{ t: 1.0, type: 'contact', data: { hand: 'both', what: 'counter' } }, { t: 3.0, type: 'contact', data: { hand: 'r', what: 'counter' } }],
+  defs.push({ // behind a cart or a counter: upright, both hands resting on its edge (1 m), a look along the street, now and then down into it with one hand (look critic, 30 Dec: he
+    // stood bent double over the ices with no arms to be seen)
+    name: 'vendor_work', duration: 9, loop: true, mask: MASKS.upper,
+    base: merge(R, { spine_01: [3, 0, 0], spine_02: [2, 0, 0], neck_01: [-1, 0, 0], upperarm_l: [-9, 43, 21], upperarm_r: [-9, -43, -21], lowerarm_l: [-6, -90, 0], lowerarm_r: [-6, 90, 0] }),
+    events: [{ t: 5.6, type: 'contact', data: { hand: 'r', what: 'counter' } }],
     keys: [
-      { t: 0, j: { spine_01: [8, 0, 0], spine_02: [10, 0, 0], upperarm_l: [-40, 10, 0], upperarm_r: [-40, -10, 0], lowerarm_l: [0, -50, 0], lowerarm_r: [0, 50, 0], neck_01: [15, 0, 0] } },
-      { t: 1.0, j: { spine_01: [14, 0, 0], spine_02: [14, 0, 0], upperarm_l: [-55, 10, 0], upperarm_r: [-55, -10, 0], lowerarm_l: [0, -30, 0], lowerarm_r: [0, 30, 0], neck_01: [18, 0, 0] } },
-      { t: 2.0, j: { spine_01: [6, -10, 0], spine_02: [6, -10, 0], upperarm_r: [-30, -30, 0], lowerarm_r: [0, 70, 0], neck_01: [5, -20, 0] } },
-      { t: 3.0, j: { spine_01: [12, 0, 0], spine_02: [12, 0, 0], upperarm_r: [-60, -5, 0], lowerarm_r: [0, 25, 0], neck_01: [16, 0, 0] } },
+      { t: 0, j: {} }, { t: 1.6, j: { neck_01: [0, 16, 0], Head: [0, 12, 0] } }, { t: 3.4, j: { neck_01: [1, -10, 0], Head: [0, -8, 0] } }, { t: 4.4, j: {} },
+      { t: 5.3, j: { spine_01: [5, 0, 0], spine_02: [5, 0, 0], neck_01: [10, -4, 0], Head: [6, 0, 0], upperarm_r: [-12, 6, 0], lowerarm_r: [6, -14, 0] } }, { t: 6.4, j: { spine_01: [5, 0, 0], spine_02: [5, 0, 0], neck_01: [11, -5, 0], Head: [6, 0, 0], upperarm_r: [-6, 12, 0], lowerarm_r: [10, -20, 0] } },
+      { t: 7.4, j: {} }, { t: 9, j: {} },
     ],
   });
   // --- street vendors and their customers (sim: docs/SIM_PROGRESS.md "Street vendors") ------------

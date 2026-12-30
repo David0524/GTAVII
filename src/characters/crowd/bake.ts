@@ -83,6 +83,7 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'shine_customer', kind: 'action', action: 'shine_customer', seconds: 6, fps: 4 },
   // street vendors' work (vendor templates only)
   { name: 'shuffle', kind: 'action', action: 'monte_shuffle', seconds: 1.6, fps: 15, only: ['vendor'] },
+  { name: 'tend', kind: 'action', action: 'vendor', seconds: 9, fps: 3, only: ['vendor'] }, // standing behind the cart, the hands on it
   { name: 'serve', kind: 'action', action: 'vendor_serve', seconds: 3, fps: 12, only: ['vendor'] },
   { name: 'call', kind: 'action', action: 'vendor_call', seconds: 2.4, fps: 12, only: ['vendor'] },
   { name: 'shout', kind: 'action', action: 'vendor_shout', seconds: 2, fps: 12, only: ['vendor'] },

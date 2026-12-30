@@ -133,6 +133,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
     if (/cower|duck|hide/.test(s)) return { crowd: 'duck', near: 'duck_cart' };
     if (moving && /vendor|cart|push|arriv|clos/.test(s + arch) && /cart|vendor|grocer|news|flower/.test(arch)) return { crowd: 'push', near: 'push_cart' };
     if (!moving && /monte_dealer/.test(arch)) return { crowd: 'deal', near: 'deal_cards' };
+    if (!moving && /^(vendor|serving)$/.test(s) && /cart_vendor|news_vendor|flower|grocer|npc\.vendor/.test(arch)) return { crowd: 'tend', near: 'vendor' };
   }
   // on a chair or a bench: the person's own way of sitting (the near name is completed from the template: does())
   if (a.pose === 'sit' && !bump && /^(bench|idle|act:sitstoop|vendor|serving)$/.test(s)) { const w = tableWay(a); return w ? { crowd: 'sit_high', near: `seat_${w}` } : { crowd: 'sit', near: 'seat' }; }
