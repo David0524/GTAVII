@@ -585,7 +585,9 @@ for (const w of ways) {
   const insideShare = pts.filter((p) => parkUnion.some((q) => pointInPoly(p, q))).length / pts.length;
   if (insideShare >= 0.5) parkPathLines.push({ pts, half: hw === 'pedestrian' ? 2.5 : 1.6 });
 }
-const parkPaths = parkPathLines.length ? intersect(bufferLines(parkPathLines), parkUnion) : [];
+/** paved although no path of the map crosses them, [x0, z0, x1, z1]; no bench stands on them: Greeley Square's south end round the newsstand and the covered stair (1965 slide; exteriors 2, streets) */
+const PAVED = [[-316.5, -761, -309.5, -752.5]], onPaved = (p: P) => PAVED.some((r) => p[0] > r[0] && p[0] < r[2] && p[1] > r[1] && p[1] < r[3]);
+const parkPaths = intersect(union([...(parkPathLines.length ? bufferLines(parkPathLines) : []), ...PAVED.map(([a, b, c, d]): Poly => [[[a, b], [c, b], [c, d], [a, d]]])]), parkUnion);
 const parksJson = { trees: [] as number[][], benches: [] as number[][], lamps: [] as number[][], rails: [] as number[][] };
 {
   const rnd = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
@@ -626,7 +628,7 @@ const parksJson = { trees: [] as number[][], benches: [] as number[][], lamps: [
   // benches and lamps along park paths
   const segDist = (p: P, r: number[]) => { const dx = r[2] - r[0], dz = r[3] - r[1], L2 = dx * dx + dz * dz || 1; const t = Math.max(0, Math.min(1, ((p[0] - r[0]) * dx + (p[1] - r[1]) * dz) / L2)); return Math.hypot(p[0] - r[0] - dx * t, p[1] - r[1] - dz * t); };
   const benchClear = (p: P, ux: number, uz: number) => [-0.9, 0, 0.9].every((s) => {
-    const q: P = [p[0] + ux * s, p[1] + uz * s];
+    const q: P = [p[0] + ux * s, p[1] + uz * s]; if (onPaved(q)) return false;
     return stairClearance(q[0], q[1]) >= 1.2 && parksJson.rails.every((r) => Math.abs(r[0] - q[0]) > 8 && Math.abs(r[2] - q[0]) > 8 || segDist(q, r) >= 1.2);
   });
   for (const l of parkPathLines) {

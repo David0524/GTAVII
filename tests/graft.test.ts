@@ -22,10 +22,21 @@ test('the engine a height, this tree an outline; and wall shadows changed at two
   const e = swap(0, (b) => { b.writeUInt16LE(123, 10); return b; }), o = swap(1, (b) => { b.writeInt16LE(b.readInt16LE(18) + 5, 18); return b; }), m = [...houses(parts(mergeTile(tile, e, o)).get('BLDG')!).values()];
   assert.equal(m[0].readUInt16LE(10), 123); assert.equal(m[1].readInt16LE(18), H[1].readInt16LE(18) + 5);
   const W = p0.get('WAO ')!, wao = (at: number, v: number) => { const w = Buffer.from(W); w[at] = v; return join(new Map(p0).set('WAO ', w)); }, last = W.length - 1, a = (W[4] + 9) & 255, z = (W[last] + 9) & 255, w = parts(mergeTile(tile, wao(4, a), wao(last, z))).get('WAO ')!;
-  assert.deepEqual([w[4], w[last]], [a, z]); assert.throws(() => mergeTile(tile, wao(4, a), wao(4, (a + 1) & 255)), /BLDG/);
+  assert.deepEqual([w[4], w[last]], [a, z]); // both gave the same corner another shadow (each saw other neighbors go): the engine's stands
+  assert.equal(parts(mergeTile(tile, wao(4, a), wao(4, (a + 1) & 255))).get('WAO ')![4], a);
 });
-test('a part both changed stops it, and so do walls here with wall shadows there', () => {
-  assert.throws(() => mergeTile(tile, edit(tile, 'GRND'), edit(tile, 'GRND', 9)), /GRND/); assert.throws(() => mergeTile(tile, edit(tile, 'WAO '), edit(tile, 'BLDG')), /BLDG/);
+test('a part both changed stops it, and so does a house both changed', () => {
+  assert.throws(() => mergeTile(tile, edit(tile, 'GRND'), edit(tile, 'GRND', 9)), /GRND/); 
+  const p0 = parts(tile), B = p0.get('BLDG')!, H = [...houses(B).values()], high = (dm: number) => join(new Map(p0).set('BLDG', Buffer.concat([B.subarray(0, 4), ...H.map((h, i) => { const c = Buffer.from(h); if (!i) c.writeUInt16LE(dm, 10); return c; })])));
+  assert.throws(() => mergeTile(tile, high(101), high(102)), /BLDG/);
+});
+test('here a house went, there another: both are gone, with their shadows, doors and walls, and the rest is as it was', () => {
+  const p0 = parts(tile), ids = [...houses(p0.get('BLDG')!).keys()], without = (gone: number[]) => { const p = new Map(p0), B = p0.get('BLDG')!, W = p0.get('WAO ')!, keep = [...houses(B)].filter(([id]) => !gone.includes(id)), n = (k: number) => { const b = Buffer.alloc(4); b.writeUInt32LE(k); return b; }, ao: Buffer[] = []; let at = 4;
+    for (const [id, h] of houses(B)) { let c = 0; for (let r = h.readUInt16LE(14), q = 16; r > 0; r--) { c += 2 * h.readUInt16LE(q); q += 2 + 4 * h.readUInt16LE(q); } if (!gone.includes(id)) ao.push(W.subarray(at, at + c)); at += c; }
+    p.set('BLDG', Buffer.concat([n(keep.length), ...keep.map((k) => k[1])])); p.set('WAO ', Buffer.concat([n(keep.length), ...ao]));
+    for (const [t, s] of [['DOOR', 16], ['WALL', 8]] as const) { const D = p0.get(t); if (!D) continue; const l: Buffer[] = []; for (let q = 4; q < D.length; q += s) if (!gone.includes(D.readUInt32LE(q))) l.push(D.subarray(q, q + s)); p.set(t, Buffer.concat([n(l.length), ...l])); } return join(p); };
+  const m = parts(mergeTile(tile, without([ids[0]]), without([ids[2]]))), want = parts(without([ids[0], ids[2]])); for (const t of ['BLDG', 'WAO ']) assert.ok(m.get(t)!.equals(want.get(t)!), t);
+  for (const t of ['DOOR', 'WALL']) if (want.has(t)) assert.deepEqual(m.get(t)!.length, want.get(t)!.length, t);
 });
 test('lists: ours in its order, less what went, plus what came; a second time changes nothing', () => {
   const r = mergeList([1, 2, 3, 3, 4], [1, 3, 5, 5], [4.5, 3, 2, 1, 3]); assert.deepEqual(r.list, [4.5, 1, 3, 5, 5]); assert.deepEqual(r.kept, ['4']); // 3 once fewer

@@ -1,6 +1,6 @@
 # Buildings changed from the research (batch: all)
 
-Written by research.ts. 96 gone, 189 new, 63 with a new outline, 29 with a new height.
+Written by research.ts. 95 gone, 190 new, 65 with a new outline, 29 with a new height.
 
 | Block | Building | Address | Change |
 |---|---|---|---|
@@ -124,9 +124,7 @@ Written by research.ts. 96 gone, 189 new, 63 with a new outline, 29 with a new h
 | 797 | 920063 | 201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 3 of 4 | new, 14.9 m, on an empty lot |
 | 797 | 920064 | 201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 4 of 4 | new, 15.8 m, on an empty lot |
 | 799 | 1233 |  | gone |
-| 799 | 1917 |  | gone |
 | 799 | 920168 | 229-233 Seventh Avenue | new, 25.5 m, in place of 1233 |
-| 799 | 920173 | 137-153 West 23rd Street | new, 34.4 m, in place of 1917 |
 | 800 | 3395 |  | gone |
 | 800 | 3451 |  | gone |
 | 800 | 920060 | 112-118 West 25th Street | new, 13.1 m, in place of 3395 |
@@ -214,19 +212,23 @@ Written by research.ts. 96 gone, 189 new, 63 with a new outline, 29 with a new h
 | 837 | 900091 | 42 West 36th Street | new, 14 m, in place of 2467 |
 | 837 | 900092 | 44 West 36th Street | new, 14 m, in place of 2467 |
 | 837 | 900093 | 60 West 36th Street | new, 17.1 m, on an empty lot |
+| 838 | 156 | 3 West 36th Street | new outline, 22 m |
 | 838 | 1432 | 44 West 37th Street | new outline, 15.8 m |
 | 838 | 3032 | 29-33 West 36th Street | new outline, 58 m |
 | 838 | 3390 | 62 West 37th Street | new outline, 17.1 m |
 | 838 | 3391 | 59-61 West 36th Street | new outline, 6.7 m |
 | 838 | 3592 | 4 West 37th Street | new outline, 23.2 m |
+| 838 | 900073 | 5 West 36th Street | new, 18.5 m, in place of 156 |
 | 838 | 900077 | 6 West 37th Street | new, 23.8 m, in place of 3592 |
 | 838 | 900078 | 46 West 37th Street | new, 16.5 m, in place of 1432 |
+| 839 | 248 | 66 West 38th Street | new outline, 15 m |
 | 839 | 369 | 36 West 38th Street | new outline, 23.8 m |
 | 839 | 370 | 11 West 37th Street | new outline, 19.5 m |
 | 839 | 422 |  | gone |
 | 839 | 900079 | 25 West 37th Street | new, 21.3 m, in place of 422 |
 | 839 | 900080 | 34 West 38th Street | new, 23.5 m, in place of 369 |
 | 839 | 900081 | 32 West 38th Street | new, 16.8 m, in place of 369 |
+| 839 | 900082 | 68-70 West 38th Street | new, 18.5 m, in place of 248 |
 | 840 | 1850 | 424 FIFTH AVENUE | height 50.6 m, 12 storeys |
 | 840 | 3942 | 27 West 38th Street | new outline, 19.2 m |
 | 840 | 4058 | 24 West 39th Street | new outline, 16.8 m |
@@ -410,6 +412,7 @@ Written by research.ts. 96 gone, 189 new, 63 with a new outline, 29 with a new h
 | 788 | 3493 | 214 W 39th: 36.6 m is too low for its floors and no photograph shows the front (research 2); the map's height until then |
 | 798 | 240, 920107, 920108 | 143-145 West 22nd Street (now part of 133 West 22nd): ground under the replaced building stays empty, its other houses are not outlined yet: 240: about 122 of 598 m2; 139-141 West 22nd Street (now part of 133 West 22nd): ground under the replaced building stays empty, its other houses are not outlined yet: 240: about 122 of 598 m2 |
 | 798 | 2435 | about 125 West 22nd Street (now part of 125 West 22nd): height 4.5 m is assumed |
+| 799 | 1917, 920173 | exteriors gave 1917 a shape |
 | 799 | 4037 | 140 West 24th Street (old lot 63): height 11.5 m is assumed |
 | 800 | 1630, 920059 | Sixth Avenue, corner of W 25th (now part of 101 West 24th Street): ground under the replaced building stays empty, its other houses are not outlined yet: 1630: about 279 of 465 m2 |
 | 803 | 288, 3810, 920023 | 114 West 28th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 288: about 228 of 228 m2 |
@@ -454,12 +457,10 @@ Written by research.ts. 96 gone, 189 new, 63 with a new outline, 29 with a new h
 | 837 | 158 | 52-56 West 36th Street: outline not certain |
 | 837 | 1767 | 960 6TH AVENUE: old height 61 m waits with its group or exteriors' shape |
 | 838 | 4007 | building 4007: not proven open in 1974 |
-| 838 | 156, 900073 | 3 West 36th Street: height and outline not certain; 5 West 36th Street: height and outline not certain |
 | 838 | 947, 948, 900074, 900075 | 392-394 Fifth Avenue, NW corner of W 36th St: height not certain; 396 Fifth Avenue: height not certain; 398 Fifth Avenue: height not certain |
 | 838 | 900076 | 400 Fifth Avenue: height not certain |
 | 839 | 3935 | building 3935: not proven open in 1974 |
 | 839 | 3917 | building 3917: not proven open in 1974 |
-| 839 | 248, 900082 | 66 West 38th Street: height and outline not certain; 68-70 West 38th Street: height and outline not certain |
 | 841 | 4251 | exteriors gave 4251 a shape |
 | 851 | 358, 359, 357 | 20 East 23rd Street: height not certain; exteriors gave 358, 359, 357 a shape |
 | 859 | 304, 900004 | 11-13 East 29th Street: height not certain; 20-22 East 30th Street: height not certain |

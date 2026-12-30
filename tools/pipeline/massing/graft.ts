@@ -42,6 +42,29 @@ function mergeShadows(lists: [Buffer, Buffer, Buffer], shades: [Buffer, Buffer, 
   for (const [id, o] of O) { const b = B.get(id), e = E.get(id); if (!b || !e || b.ao.equals(e.ao)) continue; if (!o.rings.equals(e.rings)) return null; if (!o.ao.equals(b.ao) && !o.ao.equals(e.ao)) return null; e.ao.copy(out, o.at); }
   return out;
 }
+/** house by house, three ways: what only one side changed, added or took away is as that side has it; null where both changed the same house differently. Ours keeps its order */
+function mergeById(b: Map<number, Buffer>, e: Map<number, Buffer>, o: Map<number, Buffer>): Map<number, Buffer> | null {
+  const out = new Map<number, Buffer>(); for (const id of new Set([...o.keys(), ...e.keys()])) { const B = b.get(id), E = e.get(id), O = o.get(id), v = same(B, E) ? O : same(B, O) || same(E, O) ? E : null; if (v === null) return null; if (v) out.set(id, v); }
+  return out;
+}
+/** doors (16 bytes) and walls (8): the house's number first, a count before them all */
+const RECORD: Record<string, number> = { DOOR: 16, WALL: 8 };
+function byHouse(b: Buffer, size: number): Map<number, Buffer> {
+  if (b.length !== 4 + size * b.readUInt32LE(0)) throw new Error('records not understood'); const m = new Map<number, Buffer>();
+  for (let at = 4; at < b.length; at += size) { const id = b.readUInt32LE(at), r = b.subarray(at, at + size), was = m.get(id); m.set(id, was ? Buffer.concat([was, r]) : r); } return m;
+}
+const counted = (n: number, l: Iterable<Buffer>) => { const c = Buffer.alloc(4); c.writeUInt32LE(n); return Buffer.concat([c, ...l]); };
+/** a house's shadows are listed by corner, so they go with its outline: taken as one with it */
+function shaded(list: Buffer, ao: Buffer): Map<number, Buffer> {
+  const m = new Map<number, Buffer>(); let at = 4; for (const [id, h] of houses(list)) { let n = 0; for (let r = h.readUInt16LE(14), q = 16; r > 0; r--) { const c = h.readUInt16LE(q); n += 2 * c; q += 2 + 4 * c; } m.set(id, Buffer.concat([h.subarray(16), ao.subarray(at, at + n)])); at += n; }
+  if (at !== ao.length) throw new Error('wall shadows not understood'); return m;
+}
+/** houses with their shadows. Shadows alone may differ on both sides (each saw other neighbors come or go): the engine's stand then, if it has the outline */
+function mergeAll(b: Parts, e: Parts, o: Parts): [Buffer, Buffer] | null {
+  const P = [b, e, o]; if (!P.every((x) => x.has('BLDG') && x.has('WAO '))) return null; const [Hb, He, Ho] = P.map((x) => houses(x.get('BLDG')!)), [Sb, Se, So] = P.map((x) => shaded(x.get('BLDG')!, x.get('WAO ')!)), H = mergeById(Hb, He, Ho); if (!H) return null;
+  const ao: Buffer[] = []; for (const [id, h] of H) { const own = [same(Sb.get(id), Se.get(id)) ? So : Se, Se, So].map((x) => x.get(id)).find((x) => x && x.subarray(0, h.length - 16).equals(h.subarray(16))); if (!own) return null; ao.push(own.subarray(h.length - 16)); }
+  return [counted(H.size, H.values()), counted(H.size, ao)];
+}
 const same = (a?: Buffer, b?: Buffer) => (a && b ? a.equals(b) : a === b);
 /** one tile; throws with the names of the parts both sides changed differently */
 export function mergeTile(base: Buffer, engine: Buffer, ours: Buffer): Buffer {
@@ -53,6 +76,10 @@ export function mergeTile(base: Buffer, engine: Buffer, ours: Buffer): Buffer {
     // the other way round: the engine changed only years, heights or uses, this tree the outlines (keepMine.ts: what drifted in the public sources)
     if (g === 'BLDG' && same(b.get('WAO '), e.get('WAO '))) { const h = mergeHouses(b.get(g)!, o.get(g)!, e.get(g)!); if (h) { out.set(g, h); continue; } }
     if (g === 'BLDG' && same(b.get(g), e.get(g)) && [b, e, o].every((x) => x.has('WAO '))) { const w = mergeShadows([b, e, o].map((x) => x.get(g)!) as [Buffer, Buffer, Buffer], [b, e, o].map((x) => x.get('WAO ')!) as [Buffer, Buffer, Buffer]); if (w) { out.set('WAO ', w); continue; } }
+    if (!ts.every((t) => same(b.get(t), o.get(t)))) { // both sides
+      if (g === 'BLDG') { const m = mergeAll(b, e, o); if (m) { out.set(g, m[0]); out.set('WAO ', m[1]); continue; } }
+      else if (RECORD[g] && [b, e, o].every((x) => x.has(g))) { const n = RECORD[g], m = mergeById(byHouse(b.get(g)!, n), byHouse(e.get(g)!, n), byHouse(o.get(g)!, n)); if (m) { const l = [...m.values()]; out.set(g, counted(l.reduce((a, r) => a + r.length / n, 0), l)); continue; } }
+    }
     if (!ts.every((t) => same(b.get(t), o.get(t)))) { bad.push(g || 'head'); continue; }
     for (const t of ts) { const p = e.get(t); if (p) out.set(t, p); else out.delete(t); }
   }
