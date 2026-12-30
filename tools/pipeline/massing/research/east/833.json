@@ -179,7 +179,7 @@
    "address": "314 Fifth Avenue",
    "built": 1910,
    "storeys": 5,
-   "confidence": "C",
+   "confidence": "B",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
    "heightCertain": true,

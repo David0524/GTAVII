@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import RAPIER from '@dimforge/rapier3d-compat';
-import { FRONT_SOLIDS, frontBoxes, frontOpen, frontPosts, openShell, type Box } from '../src/world/frontSolids';
+import { FORECOURT, raisedAt, FRONT_SOLIDS, frontBoxes, frontOpen, frontPosts, openShell, type Box } from '../src/world/frontSolids';
 import { applyHeroCuts, type Rect } from '../src/world/heroCut';
 import { buildChunk } from '../src/world/meshBuilder';
 import { readChunk } from '../src/shared/chunkFormat';
@@ -36,3 +36,15 @@ test('1411 Broadway: one walks in under the house as far as the glass, between t
   w.free();
 });
 test('every box has a size', () => { for (const s of Object.values(FRONT_SOLIDS)) for (const b of s.boxes?.(() => 0) ?? []) assert.ok(b.hx > 0 && b.hy > 0 && b.hz > 0); });
+
+test("Two Penn's forecourt: the ground one walks on follows exteriors' plan on the real slope of Seventh, and nothing stands there while it is off", async () => {
+  await RAPIER.init(); setTerrainData(buf('public/data/terrain.bin')); assert.equal(frontBoxes(() => false, heightAt).length, 0); assert.equal(raisedAt(-640, -740, heightAt), null);
+  FORECOURT.live = true; try {
+    const P = JSON.parse(readFileSync('docs/exteriors/raised_ground.json', 'utf8')).places[0] as { sidewalkX: number; walk: { what: string; x: number[]; z: number[]; h: number }[]; solid: { x: number[]; z: number[]; h: number }[] }, w = new RAPIER.World({ x: 0, y: -9.81, z: 0 }); put(w, frontBoxes(() => false, heightAt)); w.step();
+    for (const [list, tol] of [[P.walk, 0.17], [P.solid, 0.1]] as const) for (const r of list) for (const u of [0.1, 0.5, 0.9]) for (const v of [0.05, 0.5, 0.95]) {
+      const x = r.x[0] + (r.x[1] - r.x[0]) * u, z = r.z[0] + (r.z[1] - r.z[0]) * v, want = heightAt(P.sidewalkX, z) + 0.15 + r.h, got = down(w, x, want + 5, z); if (list === P.walk && P.solid.some((q) => x >= q.x[0] && x <= q.x[1] && z >= q.z[0] && z <= q.z[1])) continue;
+      assert.ok(got !== null && Math.abs(got - want) < tol, `${x.toFixed(2)}, ${z.toFixed(2)}: ${got}, wanted ${want}`);
+      if (list === P.walk) assert.ok(Math.abs(raisedAt(x, z, heightAt)! - got) < 0.06, `people at ${x.toFixed(2)}, ${z.toFixed(2)}`); }
+    let last = down(w, -626, 30, -743) ?? heightAt(-625.4, -743) + 0.15; for (let x = -626.1; x > -644; x -= 0.05) { const y = down(w, x, 30, -743) ?? last; assert.ok(Math.abs(y - last) < 0.05, `a jump of ${(y - last).toFixed(2)} m at ${x.toFixed(2)}`); last = y; } w.free();
+  } finally { FORECOURT.live = false; }
+});

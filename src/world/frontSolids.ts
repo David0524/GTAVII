@@ -37,8 +37,29 @@ export const FRONT_SOLIDS: Record<string, Solids> = {
   garment_lot761: { boxes: (g) => { const y = g(-1096.2, -1159.2); return [block(-1097.1, -1095.4, y - 0.3, y + 2.65, -1160.3, -1158.2), block(-1110.6, -1105.6, y - 0.3, y + 1.15, -1159.15, -1159.05), block(-1100, -1097.1, y - 0.3, y + 1.15, -1159.15, -1159.05)]; } },
 };
 
+/** Two Penn Plaza's forecourt on Seventh (exteriors 2, docs/exteriors/raised_ground.json): a platform 0.9 m over the sidewalk, three flights of 3 + 3 steps with
+ *  a landing, planters between. A slope over each three steps carries the feet. Heights are over the sidewalk at the same z, so it is made in slices.
+ *  `live` turns drawing (herald/pennPlaza.ts PLAZA_LIVE), physics and the ground people are put on over together. */
+export const FORECOURT = { live: false, sidewalkX: -625.4, back: -644.75, edge: -632.06, front: -626.6, z: [-798.8, -687.8], up: 0.9, half: 0.45, tread: 0.36, landing: [-630.98, -627.68], planter: -629.33, low: 1.02, high: 1.72,
+  flights: [[-718.3, -702.3], [-752.3, -734.3], [-784.3, -768.3]] };
+function forecourt(g: Ground): Box[] {
+  const F = FORECOURT, out: Box[] = [], walk = (z: number) => g(F.sidewalkX, z) + 0.15;
+  const over = (z0: number, z1: number, make: (a: number, b: number, y: number) => void) => { const n = Math.ceil((z1 - z0) / 4), d = (z1 - z0) / n; for (let i = 0; i < n; i++) make(z0 + i * d, z0 + (i + 1) * d, walk(z0 + (i + 0.5) * d)); };
+  over(F.z[0], F.z[1], (a, b, y) => out.push(block(F.back, F.edge, y - 1.5, y + F.up, a, b)));
+  const t = F.tread; for (const [z0, z1] of F.flights) over(z0, z1, (a, b, y) => out.push(
+    slope(F.front + t, y, F.landing[1] + t, y + F.half, a, b), block(F.landing[0] + t, F.landing[1] + t, y - 1, y + F.half, a, b), slope(F.landing[0] + t, y + F.half, F.edge + t, y + F.up, a, b), block(F.edge, F.edge + t, y - 1, y + F.up, a, b)));
+  const ends = [F.z[0], ...[...F.flights].reverse().flat(), F.z[1]]; for (let i = 0; i < ends.length; i += 2) over(ends[i], ends[i + 1], (a, b, y) => out.push(block(F.planter, F.front, y - 1, y + F.low, a, b), block(F.edge - 0.4, F.planter, y - 1, y + F.high, a, b)));
+  return out;
+}
+/** the raised ground of a front here, or null: people, things and shadows are put down by a ray from just over the terrain, which begins inside a platform */
+export function raisedAt(x: number, z: number, g: Ground): number | null {
+  const F = FORECOURT; if (!F.live || x < F.back || x > F.front + F.tread || z < F.z[0] || z > F.z[1]) return null;
+  const y = g(F.sidewalkX, z) + 0.15; if (x <= F.edge) return y + F.up; if (!F.flights.some(([a, b]) => z >= a && z <= b)) return null; // (a planter: nobody stands there)
+  const up = (from: number) => Math.min(1, Math.max(0, (from + F.tread - x) / (3 * F.tread))) * F.half; return y + up(F.front) + up(F.landing[0]);
+}
+
 const present = (has: (id: string) => boolean) => Object.entries(FRONT_SOLIDS).filter(([id]) => has(id)).map(([, s]) => s);
-export const frontBoxes = (has: (id: string) => boolean, g: Ground): Box[] => present(has).flatMap((s) => s.boxes?.(g) ?? []);
+export const frontBoxes = (has: (id: string) => boolean, g: Ground): Box[] => [...present(has).flatMap((s) => s.boxes?.(g) ?? []), ...(FORECOURT.live ? forecourt(g) : [])];
 export const frontPosts = (has: (id: string) => boolean, g: Ground): Post[] => present(has).flatMap((s) => s.posts?.(g) ?? []);
 export const frontOpen = (has: (id: string) => boolean): [number, number, number, number][] => present(has).flatMap((s) => s.open ?? []);
 

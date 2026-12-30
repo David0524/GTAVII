@@ -2,7 +2,7 @@ import { GONE } from '../src/interiors/indexFormat';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planStorefrontSigns, KIND_SIGNS, OWNERS, MAX_SIGN_TEXTS } from '../src/world/storefrontText';
+import { planStorefrontSigns, KIND_SIGNS, OWNERS, MAX_SIGN_TEXTS, TextCells } from '../src/world/storefrontText';
 import { groundCeiling } from '../src/interiors/facade';
 
 const idx = JSON.parse(readFileSync('public/data/interiors/index.json', 'utf8'));
@@ -35,4 +35,14 @@ test('sign wording is generic: trade words and common names only', () => {
     const rest = OWNERS.find((o) => s.text.startsWith(o + ' '));
     assert.ok(words.has(rest ? s.text.slice(rest.length + 1) : s.text), `"${s.text}" is a trade word (with an owner's name)`);
   }
+});
+
+test('a room with a name in the shop list has it on its board; the others keep their trade words', () => {
+  const unit = `b${idx.b.find((b: unknown[]) => (b[14] as number[][]).some((u, k) => k === 1 && !(u[11] & GONE) && !u[13] && KIND_SIGNS[idx.kinds[u[0]]] && u[4] >= 2.6))[0]}u1`, named = planStorefrontSigns(idx, (u) => (u === unit ? 'MOLNAR LOCKSMITH' : undefined));
+  assert.equal(named.length, signs.length); assert.deepEqual(named.filter((s, i) => s.text !== signs[i].text).map((s) => s.text), ['MOLNAR LOCKSMITH']);
+});
+test('lettering layers: what is near keeps its layer, the text unused longest goes, never one in use', () => {
+  const c = new TextCells(3); assert.deepEqual(c.want(['a', 'b', 'c']).map((w) => w.layer), [0, 1, 2]);
+  assert.deepEqual(c.want(['b', 'c']), []); assert.deepEqual(c.want(['c', 'd']), [{ text: 'd', layer: 0 }]); assert.equal(c.get('a'), undefined); assert.equal(c.get('c'), 2);
+  assert.deepEqual(c.want(['c', 'd', 'e', 'f']), [{ text: 'e', layer: 1 }]); assert.equal(c.get('f'), undefined, 'the farthest waits'); assert.equal(c.want(['x', 'y', 'z'], 2).length, 2);
 });
