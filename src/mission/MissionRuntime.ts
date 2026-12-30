@@ -1118,6 +1118,8 @@ export class MissionRuntime {
     // up on the ironwork or the roof nobody has him from the sidewalk under it (how far off he is is counted flat)
     if (end === 'caught' && a.roofs) { const y = this.host.player().y, g = this.host.streetY?.(); if (y !== undefined && g !== undefined && y > g + 1.8) end = null; }
     if (over && end === 'done' && a.chaseT < ROOFS_S) end = null; // the way is over the roofs, not in by the door round the corner; if it cannot be climbed, that will do in the end
+    // across, and in at the stairhead: he is too heavy for the gap and shouts after her from the other roof (narrative's note). Down the stair and out she is by herself (M8)
+    if (a.roofs && (a.hops ?? 0) >= a.roofs.length) end = 'done';
     if (end === 'rivalFirst') { if (!this.applied.has(`${a.def.id}|${o.id} race`)) { this.apply(`${o.id} race`, { ...o.race?.onLose, items: [] }); this.applied.set(`${a.def.id}|${o.id} race`, { flags: o.race?.onLose?.setFlags ?? [], rel: {}, items: [], money: 0, at: a.idx }); this.host.notify('They got there first'); } a.lostRace = true; this.host.agentEnd?.('ambient'); /* he does not stand in the lane before the finish: whoever came second could not reach it (M3) */ }
     else if (end === 'done') {
       const nx = a.def.objectives[a.idx + 1], stays = c.kind !== 'race' && c.kind !== 'shake' && c.spec.body === 'foot' && (nx?.type === 'dialogue' || nx?.type === 'photo');

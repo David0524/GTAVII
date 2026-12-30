@@ -65,7 +65,7 @@ export class WantList {
     return want;
   }
 }
-export interface CellLike { name: string; box: number[]; variant?: unknown; unit?: string }
+export interface CellLike { name: string; box: number[]; variant?: unknown; unit?: string; outdoor?: boolean }
 /**
  * Pick the cell containing a local point: never a variant (it duplicates its parent's volume), and when cells or
  * interiors overlap, the one whose floor is highest at or below the point, then the smallest box (the most specific).

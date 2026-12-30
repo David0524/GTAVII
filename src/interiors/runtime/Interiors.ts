@@ -285,6 +285,7 @@ export class Interiors {
     for (const L of this.live.values()) {
       p.set(x, y + 0.9, z).applyMatrix4(L.inv);
       const hit = pickCell(L.built.cells, [p.x, p.y, p.z]);
+      if (hit?.cell.outdoor && p.z < 0 && p.y < 3) continue; // before the house front, at street height: that is the street (the sidewalk under the Arden's fire escape, M8)
       if (hit && (!best || hit.score < best.score)) best = { L, c: hit.cell, score: hit.score };
     }
     if (!best) return null;
