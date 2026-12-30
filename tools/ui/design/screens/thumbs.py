@@ -16,7 +16,7 @@ b=f'<style>@font-face{{font-family:Fr;src:url(f/LibreFranklin-500-900.woff2);fon
 b+=svg(f'<path d="M130 -20V900C130 980 170 1010 240 1010H700" stroke="{Y}" stroke-width="40" fill="none"/><path d="M590 948C640 880 690 868 800 868" stroke="{Y}" stroke-width="0" fill="none"/>'+stop(130,300,1)+stop(130,420)+stop(130,510))
 b+=f'<div class=pp><div style="display:flex;justify-content:space-between;font:700 24px Fr;border-bottom:4px solid;padding-bottom:10px"><span>Friday, June 21, 1974</span><span>15¢</span></div><div style="{H}font-size:104px;letter-spacing:-.055em;line-height:1;text-align:center;padding:12px 0 14px;border-bottom:4px solid;white-space:nowrap">The Daily Ticker</div><div style="{H}font-size:164px;letter-spacing:-.065em;line-height:.84;margin:30px 0 24px">LONGEST DAY, SHORTEST FUSE</div><div style="font:700 36px/1.15 Fr;letter-spacing:-.02em">Heat, a broke city and hotels changing hands on Broadway</div><div style="columns:2;column-gap:34px;margin-top:26px;font:400 30px/1.3 Sc"><b style="font:800 34px/1.1 Fr">Night clerk foils stick-up at W 31st St hotel</b><br><br><b style="font:800 34px/1.1 Fr">City borrows again to meet payroll, comptroller warns</b><br><br><b style="font:800 34px/1.1 Fr">SRO row: three Broadway hotels sold in a month</b></div></div>'
 b+=T(196,70,84,'Paper','sp')+T(196,268,64,'Front<br>page','sp')+T(196,403,34,'Results &amp; the number','sp dim')+T(196,493,34,'Classifieds','sp dim')
-b+='<div class="a sp" style="left:1620px;top:84px;font-size:96px">834</div><div class="a s" style="left:1624px;top:180px;font-size:26px">Belmar Downs</div>'
+b+='<div class="a sp" style="left:1620px;top:84px;font-size:96px">834</div><div class="a s" style="left:1624px;top:180px;font-size:26px">Yesterday’s<br>number</div>'
 out('t_paper',b+keys(('Esc','Back')))
 # --- passed: the line closes on itself. failed: it is cut
 bg='<img class=bg src="../{}"><div class=a style="inset:0;background:linear-gradient(0deg,#0a0f18f0,#0a0f18a0 52%,#0a0f1800 80%)"></div>'
@@ -28,5 +28,5 @@ b+=T(80,520,260,'Cut','sp','letter-spacing:-.065em')+T(90,770,60,'Hack','sp')+T(
 out('t_failed',b+'<div class="h sh" style="bottom:auto;top:600px"><span><i class=k style="font-style:normal">Enter</i>Retry</span><span><i class=k style="font-style:normal">Esc</i>Carry on</span></div>')
 # --- the camera: ten pictures in the pack are ten stops
 b='<img class=bg src="../p2/flat2.png">'+svg(f'<path fill-rule="evenodd" d="M0 0H1920V1080H0ZM300 70H1620Q1660 70 1660 110V840Q1660 880 1620 880H300Q260 880 260 840V110Q260 70 300 70Z" fill="#090c12" fill-opacity=".86"/><path d="M-20 980H1940" stroke="{Y}" stroke-width="34"/>'+''.join((f'<circle cx="{420+120*i}" cy="980" r="13" fill="{K}"/>' if i<6 else f'<circle cx="{420+120*i}" cy="980" r="13" fill="{Y}" stroke="{K}" stroke-width="5"/>') for i in range(10))+f'<path d="M930 475h-36M990 475h36M960 445v-36M960 505v36" stroke="{C}" stroke-width="6" stroke-linecap="round"/>')
-b+=T(84,890,84,'6','sp sh')
+b+=T(84,900,62,'6 exposures','sp sh')
 out('t_photo',b+'<div class="h sh" style="bottom:22px;top:auto"><span><i class=k style="font-style:normal">P</i>Photo</span></div>')

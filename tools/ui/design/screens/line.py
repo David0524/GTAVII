@@ -35,7 +35,7 @@ b+=T(216,72,84,'Saves','sp')
 for i,((sl,t,d,p),q) in enumerate(zip(S,q0)):
     if i==0: b+=T(216,q-36,96,t,'sp')+T(220,q+50,28,f'{d} &nbsp;·&nbsp; {p} &nbsp;·&nbsp; {sl}','s')+T(220,q+104,34,'<span class="sp y" style="margin-right:44px">Load</span><span class=sp style="margin-right:44px">Save</span><span class=sp>Export</span>')
     else: b+=T(216,q-20,48,t,'sp')+T(220,q+28,26,f'{d} &nbsp;·&nbsp; {p} &nbsp;·&nbsp; {sl}','r')
-b+=T(216,884,34,'Slot 4 &nbsp;·&nbsp; Empty','sp','font-weight:700;letter-spacing:-.03em')
+b+=T(216,884,34,'Slot 4 &nbsp;·&nbsp; Nothing yet','sp','font-weight:700;letter-spacing:-.03em')
 out('line_saves',b+'<style>.h{bottom:22px!important}.h.sh{color:#14100a;text-shadow:none;bottom:auto!important;top:1032px;color:#fff6e4}</style>'+'<div class="h sh"><span><i class=k style="font-style:normal">Enter</i>Load</span><span><i class=k style="font-style:normal">Esc</i>Back</span></div>')
 # HUD
 cx,cy,Rr=214,838,128; TT=22; r=Rr+TT/2+3
