@@ -8,6 +8,8 @@ export interface VendorSide { livery: 'icecream' | 'coffee'; hatch: boolean }
 const BOX = { icecream: { L: 3.68, HGT: 1.8, axle: 1.83 }, coffee: { L: 3.08, HGT: 1.7, axle: 1.53 } };
 /** The hatch in it, from the front edge and the bottom (gen/body.ts serviceWindow). */
 const HATCH = { x: 0.5, w: 1.3, y: 0.65, h: 0.6 };
+/** Where the serving hatch sits in the kerb side's picture: x, y (down), width, height as shares of it. */
+export function hatchRect(livery: VendorSide['livery']): [number, number, number, number] { const { L, HGT } = BOX[livery]; return [(L - HATCH.x - HATCH.w) / L, 1 - (HATCH.y + HATCH.h) / HGT, HATCH.w / L, HATCH.h / HGT]; }
 type G = CanvasRenderingContext2D;
 
 export function paintVendorSide(o: VendorSide, r: () => number, font: string, canvas: (w: number, h: number) => HTMLCanvasElement): HTMLCanvasElement {

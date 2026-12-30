@@ -1,5 +1,5 @@
 import { DARK_PAINT, FACES, GOTHIC, GROT, fleetLivery, paintFleetSide, signWriterWear } from './fleetSide';
-import { paintVendorSide } from './vendorSide';
+import { hatchRect, paintVendorSide } from './vendorSide';
 import { takeSide } from '../sidePaint';
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
@@ -547,9 +547,11 @@ export function rearOpenTexture(): THREE.Texture {
 }
 const atlases = new Map<number, THREE.CanvasTexture>();
 /** Slots in the fleet atlas, top to bottom in canvas space (one per FLEET_LIVERIES entry). */
-export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length + 1;
+export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length + 3;
 /** The atlas slot after the box trucks' liveries: the cab's door roundel, in the middle quarter of the 4:1 strip. */
 export const CAB_ROUNDEL_SLOT = FLEET_LIVERIES.length;
+/** Then the ice cream and the coffee van: the street side in the left half, the kerb side with its hatch in the right. */
+export const VENDOR_SLOT = CAB_ROUNDEL_SLOT + 1;
 /** The cab's roof sign face in the same strip (of 1024 x 256, y down), right of the roundel. */
 export const CAB_SIGN = { x: 680, y: 87, w: 336, h: 81, /** share of the width each OFF DUTY lamp takes */ lamp: 66 / 256 } as const;
 /**
@@ -565,6 +567,11 @@ export function fleetAtlas(half = false): THREE.CanvasTexture {
     g.clearRect(0, 0, W, H * FLEET_ATLAS_SLOTS);
     FLEET_LIVERIES.forEach((id, k) => { g.save(); g.translate(0, k * H); g.scale(W / 1024, H / 256); fleetLivery(g, id, rng(k * 131 + 17)); g.restore(); });
     g.save(); g.translate(0, CAB_ROUNDEL_SLOT * H); g.scale(W / 1024, H / 256); g.translate(384, 0); cabRoundel(g); g.translate(CAB_SIGN.x - 384, CAB_SIGN.y); g.scale(CAB_SIGN.w / 256, CAB_SIGN.h / 62); cabSignStrip(g); g.restore();
+    (['icecream', 'coffee'] as const).forEach((id, k) => {
+      const y = (VENDOR_SLOT + k) * H, w = W / 2, [hx, hy, hw, hh] = hatchRect(id);
+      g.drawImage(draw(id, 3).c, 0, y, w, H); g.drawImage(draw(`${id}Hatch`, 3).c, w, y, w, H);
+      g.drawImage(draw(id === 'coffee' ? 'hatchCoffee' : 'hatchIce', 3).c, w + hx * w, y + hy * H, hw * w, hh * H);
+    });
   };
   paint();
   const atlas = new THREE.CanvasTexture(c);

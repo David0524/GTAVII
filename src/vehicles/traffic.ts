@@ -9,7 +9,7 @@ import { busPane } from './gen/busInterior';
 import { cabinTone, carPane } from './gen/cabin';
 import { bindTex, objTextureNode } from './gen/objTex';
 import { skinAtlas, skinUV, skinPanel, seeded, skinLay, VAN_LETTER_UV, VAN_U, VAN_UV, BOX_UV } from './gen/boxSkin';
-import { DARK_PAINT, rollDoor, fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
+import { DARK_PAINT, rollDoor, fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, VENDOR_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
 import { sMid } from './gen/spec';
 import type { GeneratedModel } from './gen/body';
 import { getAsset, hasAsset, requestAsset, variantOf, heroModelIfReady, requestHeroModel, holdHero, releaseHero } from './assets';
@@ -431,7 +431,7 @@ export class TrafficRenderer {
       const v = spec ? variantOf(spec, variant) : null;
       const paint = new THREE.Color(x.paint);
       const boxed = !!spec && !!skinPanel(spec);
-      r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0], livery: boxed && v ? fleetLiveryIndex(v.seed) + LAY_STEP * skinLay(v.seed) : spec?.cls === 'taxi' ? CAB_ROUNDEL_SLOT : v?.whitewall ? WHITEWALL : -1 };
+      r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0], livery: boxed && v ? fleetLiveryIndex(v.seed) + LAY_STEP * skinLay(v.seed) : spec?.cls === 'taxi' ? CAB_ROUNDEL_SLOT : spec?.cls === 'icecream' ? VENDOR_SLOT + (spec.livery === 'coffee' ? 1 : 0) : v?.whitewall ? WHITEWALL : -1 };
       byV.set(variant, r);
     }
     return r;
@@ -1193,6 +1193,8 @@ function rearDoorQuad(spec: ModelSpec): THREE.BufferGeometry | null {
 const OFF_DUTY = 256;
 /** 'instLivery' of a car on whitewalls (a livery is >= 0, none is -1). */
 const WHITEWALL = -2;
+/** A vendor hatch's own light, as on the detailed van (gen/decals `practical`). */
+const HATCH_GLOW = 0.55;
 /** A cab's door roundels (two 16-sided discs just off the doors) and roof sign faces (two quads), on the trim mesh, textured from the livery atlas. */
 function withCabDecals(fixed: THREE.BufferGeometry, decals: { kind: string; pos: number[]; normal: number[]; w: number; h: number }[]): THREE.BufferGeometry {
   const P: number[] = [], N: number[] = [], L: number[] = [], S = 16;
@@ -1229,6 +1231,7 @@ function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   if (spec && kind && PASSENGER.has(spec.cls)) for (let i = 0; i < pos.count; i++) if (kind.getX(i) === 1) { uv[i * 2] = GLASS_UV + pos.getZ(i) - spec.seats.driver[2]; uv[i * 2 + 1] = GLASS_UV + pos.getY(i) - spec.beltY; }
   if (spec && kind && CABS.has(spec.cls)) for (let i = 0; i < pos.count; i++) { const z = pos.getZ(i) - spec.seats.driver[2]; if (kind.getX(i) === 1 && z < 0.9) { uv[i * 2] = GLASS_UV + TRUCK_UV + z; uv[i * 2 + 1] = GLASS_UV + pos.getY(i) - spec.seats.driver[1] - 0.27; } }
   if (spec?.cls === 'bus' && kind) for (let i = 0; i < pos.count; i++) if (kind.getX(i) === 1) { uv[i * 2] = BUS_UV + pos.getZ(i); uv[i * 2 + 1] = BUS_UV + pos.getY(i) - spec.beltY; }
+  if (nrm) vendorUV(geo, spec, uv, 0, 0.012); // the hatch: what is seen through it
   const c = spec?.cls === 'boxtruck' ? spec.cargo?.[0] : undefined;
   if (c && c.kind === 'box' && nrm && kind) {
     const mid = sMid(spec!), zc = (c.s0 + c.s1) / 2 - mid, w = (c.s1 - c.s0) * 0.8, h = Math.min(w / 4, (c.y1 - c.y0) * 0.6), yc = (c.y0 + c.y1) / 2 + 0.1;
@@ -1242,10 +1245,29 @@ function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   geo.setAttribute('livUV', new THREE.Float32BufferAttribute(uv, 2));
 }
 
+/** 'vbox' offset of a vendor van's sides: their pictures share the fleet atlas (gen/decals VENDOR_SLOT). */
+const VEND_U = -20;
+/** A vendor van's box sides (or its hatch, `out` meters outside them) laid on their picture. Triangle soup. */
+function vendorUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined, uv: Float32Array, off: number, out: number) {
+  const c = spec?.cls === 'icecream' ? spec.cargo?.find((k) => k.kind === 'box') : undefined; if (!c || geo.index) return;
+  const pos = geo.getAttribute('position'), nrm = geo.getAttribute('normal'), mid = sMid(spec!), z0 = c.s0 - mid, z1 = c.s1 - mid, hatch = spec!.extras.includes('serviceWindow');
+  for (let t = 0; t + 2 < pos.count; t += 3) {
+    let y = 0, on = true;
+    for (let i = t; i < t + 3; i++) { y += pos.getY(i) / 3; if (Math.abs(nrm.getX(i)) < 0.7 || Math.abs(Math.abs(pos.getX(i)) - c.hw - out) > 0.003 || pos.getZ(i) < z0 - 0.01 || pos.getZ(i) > z1 + 0.01) on = false; }
+    if (!on || y < c.y0 || y > c.y1) continue;
+    for (let i = t; i < t + 3; i++) {
+      const f = (pos.getZ(i) - z0) / (z1 - z0), kerb = pos.getX(i) > 0;
+      uv[i * 2] = off + 0.5 * (kerb ? 1 - f : f) + (kerb && hatch ? 0.5 : 0); uv[i * 2 + 1] = (pos.getY(i) - c.y0) / (c.y1 - c.y0);
+    }
+  }
+}
+
 /** 'vbox' on the instanced geometry: the truck skin's atlas uv (gen/boxSkin) on the sheet it covers, (-1, -1) elsewhere. */
 function boxAttr(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   const kind = geo.getAttribute('kind'), part = geo.getAttribute('part'), box = spec?.cls === 'boxtruck';
-  geo.setAttribute('vbox', new THREE.Float32BufferAttribute(skinUV(geo, spec, (i) => (box ? !!kind && Math.abs(kind.getX(i) - 4) < 0.5 : !!part && part.getX(i) < 0.5)), 2));
+  const uv = skinUV(geo, spec, (i) => (box ? !!kind && Math.abs(kind.getX(i) - 4) < 0.5 : !!part && part.getX(i) < 0.5));
+  if (part) vendorUV(geo, spec, uv, VEND_U, 0);
+  geo.setAttribute('vbox', new THREE.Float32BufferAttribute(uv, 2));
 }
 /** A truck's 'instLivery' is its livery slot plus LAY_STEP times its skin lay; these read them back (negatives pass through). */
 const LAY_STEP = 64;
@@ -1267,11 +1289,11 @@ function skinned(col: any, half: boolean): any {
 /** A van's lettering on its own paint: the fleet atlas's slot, in cream on dark paint as gen/decals draws it. */
 function vanLetters(col: any, luma: any, half: boolean): any {
   const vb: any = at('vbox', 'vec2'), li: any = liveryOf(at('instLivery', 'float')), [x, y, w, h] = VAN_LETTER_UV, N = FLEET_ATLAS_SLOTS;
-  const u: any = vb.sub(vec2(x + VAN_U, y)).div(vec2(w, h));
+  const vend: any = step(vb.x, float(VEND_U / 2)), u: any = mix(vb.sub(vec2(x + VAN_U, y)).div(vec2(w, h)), vb.sub(vec2(VEND_U, 0)), vend);
   const on: any = (step(float(0), u.x) as any).mul(step(u.x, float(1))).mul(step(float(0), u.y)).mul(step(u.y, float(1))).mul(step(float(-0.5), li));
   const t: any = texture(fleetAtlas(half), vec2(u.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(u.y.clamp(0.01, 0.99)) as any).div(N)));
   const cream: any = mix(vec3(0.82, 0.74, 0.51), vec3(0.01, 0.009, 0.006), step(float(0.5), t.g));
-  return over(col, step(float(VAN_U - 0.5), vb.x), (c) => mix(c, mix(t.rgb, cream, step(luma, float(DARK_PAINT))), t.a.mul(on)));
+  return over(col, step(float(VAN_U - 0.5), vb.x).max(vend), (c) => mix(c, mix(t.rgb, cream, step(luma, float(DARK_PAINT))), t.a.mul(on)));
 }
 
 function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false, movingU?: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -1352,7 +1374,8 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false, movingU
     const sg: any = at('instSign', 'vec3');
     const across: any = lu.x.sub(CAB_SIGN.x / 1024).div(CAB_SIGN.w / 1024), number: any = step(float(CAB_SIGN.lamp), float(0.5).sub(float(0.5).sub(across).abs())); // 1 on the medallion number, 0 on the OFF DUTY lamps
     const lamp: any = mix(number, float(1).sub(number), step(sg.z, float(0)));
-    m.emissiveNode = lt.rgb.mul(sg.abs()).mul(lamp).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li))
+    m.emissiveNode = lt.rgb.mul(sg.abs()).mul(lamp).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li)).mul(step(li, float(CAB_ROUNDEL_SLOT + 0.5)))
+      .add(lt.rgb.mul(inR).mul(step(float(VENDOR_SLOT - 0.5), li)).mul(HATCH_GLOW)) // the bulb in a vendor's hatch is always on
       .add(select(coach, inCoach('glow'), vec3(0, 0, 0)).mul(step(float(1), (at('instHead', 'vec3') as any).x)));
   }
   m.aoNode = lod1AO();
