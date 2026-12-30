@@ -194,7 +194,7 @@ export interface BuildingSpec {
   /** oriel projection (m), default 0.55 */
   orielDepth?: number;
   /** oriels with slanted sides this wide along the wall (m), a narrow window in each */
-  orielCant?: number;
+  orielCant?: number; /** three windows side by side in an oriel's front, not one */ orielRow?: boolean;
 }
 
 /** Frame for a face from a to b: s runs a → b, the outward normal is on the right of the viewer facing the wall... we
@@ -1138,7 +1138,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         }
       }
       const cant = f.oriel && spec.orielCant ? spec.orielCant : 0;
-      if (cant) for (const b of face.oriels ?? []) { const own = hs.findIndex((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]); if (own < 0) continue; const w = Math.min(1.5, edges[b + 1] - edges[b] - 0.5 - 2 * cant - 0.5), c = centers[b]; hs.splice(own, hs.filter((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]).length, { s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head, arch: false }); }
+      if (cant) for (const b of face.oriels ?? []) { const own = hs.findIndex((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]); if (own < 0) continue; const w = Math.min(1.5, edges[b + 1] - edges[b] - 0.5 - 2 * cant - 0.5), c = centers[b]; hs.splice(own, hs.filter((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]).length, ...(spec.orielRow ? [-1, 0, 1].map((q) => { const W = edges[b + 1] - edges[b] - 0.5 - 2 * cant - 0.3, w3 = (W - 0.3) / 3; return { s0: c + q * (w3 + 0.15) - w3 / 2, s1: c + q * (w3 + 0.15) + w3 / 2, y0: sill, y1: head, arch: false }; }) : [{ s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head, arch: false }])); }
       topHoles = hs;
       LOD = faceLod === 1 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > FLUSH_Y ? 2 : faceLod;
       const WM: MatKey = f.mat ?? 'brick'; WALL = WM; HIGH = LOD < 2 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > HIGH_Y; RELIEF = !!opts.relief && (spec.base ?? 0) + (spec.lift ?? 0) + y0 < 16; // (higher up a reveal's own shadow is under a pixel or two from the street)
