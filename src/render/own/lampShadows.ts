@@ -11,7 +11,7 @@ import { float, samplerComparison, texture, vec4, wgslFn } from 'three/tsl';
 import type { Lamp } from '../../world/lampField';
 import { nearestLamps } from '../lampSpots';
 import { sunShadowLayers } from '../warmup';
-import { FAR, NEAR, SPREAD, freeSlot, mapCode, nextMap, stepLive, stepMaps, type MapSlot } from './lampPick';
+import { FAR, NEAR, SPREAD, freeLive, freeSlot, mapCode, nextMap, stepLive, stepMaps, type LiveMap, type MapSlot } from './lampPick';
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 /** `live`: how many of the nearest lamps show people and cars too, `redraw`: how many of those are drawn afresh a frame */
@@ -23,10 +23,8 @@ export const LAMP_MAPS = { medium: { maps: 12, size: 512, live: 2, redraw: 1 }, 
  * First a look at how far before the point the blockers stand: the bowl is some 0.7 m long, so an edge is as sharp as the map allows at a shoe
  * and about 10 cm soft at the end of a person's shadow.
  */
-const seen = wgslFn(`
-fn lampSeen(t: texture_depth_2d_array, s: sampler_comparison, code: f32, at0: vec3f, n: vec3f, size: f32) -> f32 {
-  if (code < 1.0) { return 1.0; }
-  let layer = i32(floor(code)) - 1; let fade = min(1.0, fract(code) / 0.98);
+const oneMap = wgslFn(`
+fn lampOneMap(t: texture_depth_2d_array, s: sampler_comparison, layer: i32, at0: vec3f, n: vec3f, size: f32) -> f32 {
   let r0 = max(max(abs(at0.x), abs(at0.z)) / ${(SPREAD * 0.985).toFixed(4)}, max(-at0.y, ${(NEAR * 1.02).toFixed(4)}));
   let texel = ${(2 * SPREAD).toFixed(1)} * r0 / size;
   let at = at0 + n * (2.0 * texel) - normalize(at0) * texel;
@@ -40,15 +38,25 @@ fn lampSeen(t: texture_depth_2d_array, s: sampler_comparison, code: f32, at0: ve
     let c = clamp(vec2i(q * size), vec2i(0), vec2i(i32(size) - 1)); let b = textureLoad(t, c, layer, 0);
     if (b < z) { sum += ${((FAR * NEAR) / (FAR - NEAR)).toFixed(7)} / (${(FAR / (FAR - NEAR)).toFixed(7)} - b); hits += 1.0; }
   }
-  if (hits == 0.0) { return mix(1.0, textureSampleCompareLevel(t, s, uv, layer, z), fade); }
+  if (hits == 0.0) { return textureSampleCompareLevel(t, s, uv, layer, z); }
   let before = sum / hits;
   let wide = clamp(0.35 * (d - before) / (max(before, 0.3) * d * ${(2 * SPREAD).toFixed(1)}), 0.6 / size, 0.03);
   var lit = 0.0;
   for (var i = 0; i < 12; i++) {
     let a = 2.39996 * f32(i); lit += textureSampleCompareLevel(t, s, uv + vec2f(cos(a), sin(a)) * sqrt((f32(i) + 0.5) / 12.0) * wide, layer, z);
   }
-  return mix(1.0, lit / 12.0, fade);
+  return lit / 12.0;
 }`);
+/** a lamp's map, and over it, faded in and out by itself, its live map with people and cars; both only while the live one is coming or going */
+const seen = wgslFn(`
+fn lampSeen(t: texture_depth_2d_array, s: sampler_comparison, code: f32, at0: vec3f, n: vec3f, size: f32, maps: f32) -> f32 {
+  if (code < 1.0) { return 1.0; }
+  let whole = u32(floor(code)); let live = (whole >> 6u) & 7u; let much = f32(whole >> 9u) / 63.0;
+  var lit = 0.0;
+  if (much < 1.0) { lit += (1.0 - much) * lampOneMap(t, s, i32(whole & 63u) - 1, at0, n, size); }
+  if (much > 0.0) { lit += much * lampOneMap(t, s, i32(maps) + i32(live) - 1, at0, n, size); }
+  return mix(1.0, lit, min(1.0, fract(code) / 0.98));
+}`, [oneMap as unknown as Parameters<typeof wgslFn>[1] extends (infer U)[] | undefined ? U : never]);
 
 let live: LampShadows | null = null;
 /** the shader's side: how much of lamp (`code` from the lamp table) reaches a point; 1 where there are no maps */
@@ -75,14 +83,11 @@ export class LampShadows {
   private tries = 0;
   private version = -1;
   private frame = 0;
-  /** the live maps: which map each follows, frames since it was drawn, and whether it was */
-  readonly liveOf: number[];
-  private liveAge: number[];
-  private liveDrawn: boolean[];
+  readonly lives: LiveMap[];
 
   constructor(private renderer: THREE.WebGPURenderer, private scene: THREE.Scene, private lamps: Lamp[], private host: Host, private conf: { readonly maps: number; readonly size: number; readonly live: number; readonly redraw: number }) {
     const { size, maps, live: near } = conf, count = maps + near; this.size = size;
-    this.slots = Array.from({ length: maps }, freeSlot); this.liveOf = Array(near).fill(-1); this.liveAge = Array(near).fill(0); this.liveDrawn = Array(near).fill(false);
+    this.slots = Array.from({ length: maps }, freeSlot); this.lives = Array.from({ length: near }, freeLive);
     this.maps = new THREE.DepthTexture(size, size, THREE.UnsignedShortType, undefined, undefined, undefined, undefined, undefined, undefined, undefined, count);
     this.maps.name = 'lamp-maps'; this.maps.compareFunction = THREE.LessEqualCompare; (this.maps as N).isArrayTexture = true;
     this.maps.magFilter = this.maps.minFilter = THREE.LinearFilter;
@@ -95,7 +100,7 @@ export class LampShadows {
     live = this;
   }
 
-  seen(code: N, fromHead: N, normal: N): N { const t: N = texture(this.maps); return (seen as N)({ t, s: samplerComparison(t), code, at0: fromHead, n: normal, size: float(this.size) }); }
+  seen(code: N, fromHead: N, normal: N): N { const t: N = texture(this.maps); return (seen as N)({ t, s: samplerComparison(t), code, at0: fromHead, n: normal, size: float(this.size), maps: float(this.slots.length) }); }
 
   /** map number and fade of a lamp for lights that are not in the lamp table (lampSpots.ts) */
   codeOf(id: number) { return this.codes.get(id) ?? 0; }
@@ -113,10 +118,10 @@ export class LampShadows {
     }
     this.stats.waiting = this.slots.filter((s) => s.id >= 0 && (!s.drawn || s.stale)).length;
     // people and cars: only lamps close enough to tell
-    const close = this.want.filter((id) => { const l = this.lamps[id], dx = l.x - cam.x, dz = l.z - cam.z; return dx * dx + dz * dz < 45 * 45; }).map((id) => this.slots.findIndex((s) => s.id === id && s.drawn)).filter((k) => k >= 0).slice(0, this.liveOf.length);
-    const had = [...this.liveOf], due = stepLive(this.liveOf, this.liveAge, close, all ? this.liveOf.length : this.conf.redraw); this.liveOf.forEach((k, m) => { if (k !== had[m]) this.liveDrawn[m] = false; });
-    for (const m of due) { this.draw(this.slots[this.liveOf[m]].id, this.liveOf[m], true, this.slots.length + m); this.liveDrawn[m] = true; }
-    const now = new Map<number, number>(); this.slots.forEach((s, k) => { if (s.id < 0) return; const m = this.liveOf.indexOf(k); now.set(s.id, mapCode(m >= 0 && this.liveDrawn[m] ? this.slots.length + m : k, s.drawn ? s.fade : 0)); });
+    const close = this.want.filter((id) => { const l = this.lamps[id], dx = l.x - cam.x, dz = l.z - cam.z; return dx * dx + dz * dz < 45 * 45; }).map((id) => this.slots.findIndex((s) => s.id === id && s.drawn)).filter((k) => k >= 0).slice(0, this.lives.length);
+    for (const m of this.lives) if (m.of >= 0 && !this.slots[m.of].drawn) { m.of = -1; m.drawn = false; m.fade = 0; } // its lamp's map went to another lamp
+    for (const m of stepLive(this.lives, close, all ? this.lives.length : this.conf.redraw, all ? 100 : dt)) { const k = this.lives[m].of; this.draw(this.slots[k].id, k, true, this.slots.length + m); }
+    const now = new Map<number, number>(); this.slots.forEach((s, k) => { if (s.id < 0) return; const m = this.lives.findIndex((q) => q.of === k && q.drawn); now.set(s.id, mapCode(k, s.drawn ? s.fade : 0, m, m < 0 ? 0 : this.lives[m].fade)); });
     for (const id of this.codes.keys()) if (!now.has(id)) this.host.setCode(id, 0);
     for (const [id, code] of now) if (this.codes.get(id) !== code) this.host.setCode(id, code);
     this.codes = now;

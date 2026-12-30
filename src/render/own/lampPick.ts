@@ -27,17 +27,22 @@ export function nextMap(slots: readonly MapSlot[], want: readonly number[], fram
   return best;
 }
 
-/** The nearest lamps also show people and cars: which of the few live maps follows which lamp's map. A pair stays together while it can.
- *  `of[m]`: the map that live map m follows, -1 none. Returns the live maps to redraw now: newcomers first, then the longest unseen, `most` at a time */
-export function stepLive(of: number[], ages: number[], near: readonly number[], most: number): number[] {
-  const want = new Set(near); of.forEach((k, m) => { ages[m]++; if (k >= 0 && !want.has(k)) { of[m] = -1; ages[m] = 0; } });
-  for (const k of near) { if (of.includes(k)) continue; const m = of.indexOf(-1); if (m < 0) break; of[m] = k; ages[m] = 1e9; }
-  const due = of.map((k, m) => ({ k, m })).filter((q) => q.k >= 0).sort((a, b) => ages[b.m] - ages[a.m]).slice(0, most).map((q) => q.m); for (const m of due) ages[m] = 0;
-  return due;
+/** a live map: the copy of a nearby lamp's map with people and cars in it. `of`: the map it follows, -1 free; `fade`: how much of its own it shows */
+export interface LiveMap { of: number; drawn: boolean; fade: number; age: number }
+export const freeLive = (): LiveMap => ({ of: -1, drawn: false, fade: 0, age: 0 });
+/** Live maps follow the nearest lamps (`near`: their maps, nearest first). One that is no longer near fades out before it is handed on, a new one fades in
+ *  once drawn: people's shadows would jump some 15 m from the eye otherwise. Returns those to redraw now, newcomers first, then the longest unseen */
+export function stepLive(live: LiveMap[], near: readonly number[], most: number, dt: number, rate = 2.5): number[] {
+  const want = new Set(near);
+  for (const m of live) { m.age++; if (m.of < 0) continue; if (want.has(m.of)) { if (m.drawn) m.fade = Math.min(1, m.fade + dt * rate); } else { m.fade = Math.max(0, m.fade - dt * rate); if (m.fade === 0) { m.of = -1; m.drawn = false; } } }
+  for (const k of near) { if (live.some((m) => m.of === k)) continue; const m = live.find((q) => q.of < 0); if (!m) break; m.of = k; m.drawn = false; m.fade = 0; m.age = 1e9; }
+  const due = live.map((m, k) => ({ m, k })).filter((q) => q.m.of >= 0).sort((a, b) => b.m.age - a.m.age).slice(0, most); for (const q of due) { q.m.age = 0; q.m.drawn = true; }
+  return due.map((q) => q.k);
 }
 
-/** what the lamp table carries for a lamp: 0 no map, else map + 1 + fade (never a whole step up) */
-export const mapCode = (map: number, fade: number) => (map < 0 || fade <= 0 ? 0 : map + 1 + Math.min(1, fade) * 0.99);
+/** What the lamp table carries for a lamp, in one number: 0 no map; else map + 1, 64 x (live map + 1), 512 x the live map's fade in 63 steps, and after the
+ *  point the fade (never a whole step up). `live` counts from 0 among the live maps. Fits a 32 bit float */
+export const mapCode = (map: number, fade: number, live = -1, liveFade = 0) => (map < 0 || fade <= 0 ? 0 : map + 1 + (live >= 0 && liveFade > 0 ? 64 * (live + 1) + 512 * Math.round(Math.min(1, liveFade) * 63) : 0) + Math.min(1, fade) * 0.99);
 
 /** the map looks straight down from the head: half its width is this many times the drop, so its rim is 71.6 degrees off the vertical */
 export const SPREAD = 3;

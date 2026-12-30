@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { FAR, NEAR, SPREAD, freeSlot, mapCode, mapPoint, nextMap, stepLive, stepMaps } from '../src/render/own/lampPick';
+import { FAR, NEAR, SPREAD, freeLive, freeSlot, mapCode, mapPoint, nextMap, stepLive, stepMaps } from '../src/render/own/lampPick';
 
 test('maps go to the nearest wanted lamps and are drawn in that order', () => {
   const s = [freeSlot(), freeSlot()]; stepMaps(s, [7, 3, 9], 0.016);
@@ -30,10 +30,15 @@ test('a point above the rim is judged by the walls before it: nothing behind a h
   const rim = 6 / SPREAD, wall = mapPoint(6, rim, 0).depth;
   assert.ok(mapPoint(10, 0.1, 0).depth > wall); assert.ok(mapPoint(5, 0.1, 0).depth < wall); const p = mapPoint(10, -4, 0); assert.ok(p.u < 1 && p.u > 0.98);
 });
-test('live maps follow the nearest lamps, stay with them, and take turns', () => {
-  const of = [-1, -1, -1], ages = [0, 0, 0]; assert.deepEqual(stepLive(of, ages, [4, 9, 2], 2), [0, 1]); assert.deepEqual(of, [4, 9, 2]);
-  assert.equal(stepLive(of, ages, [9, 4, 2], 2)[0], 2); assert.deepEqual(of, [4, 9, 2]);
-  stepLive(of, ages, [9, 7, 2], 1); assert.deepEqual(of, [7, 9, 2]); const seen = new Set<number>(); for (let k = 0; k < 3; k++) for (const m of stepLive(of, ages, [9, 7, 2], 1)) seen.add(m); assert.equal(seen.size, 3);
+test('live maps follow the nearest lamps, fade in once drawn, fade out before they are handed on, and take turns', () => {
+  const live = [freeLive(), freeLive()]; assert.deepEqual(stepLive(live, [4, 9], 2, 0.016), [0, 1]); assert.equal(live[0].fade, 0);
+  for (let k = 0; k < 60; k++) stepLive(live, [9, 4], 1, 0.016); assert.deepEqual(live.map((m) => [m.of, m.fade]), [[4, 1], [9, 1]]);
+  let last = 1; for (let k = 0; k < 200 && live[0].of === 4; k++) { stepLive(live, [9, 7], 1, 0.016); if (live[0].of === 4) { assert.ok(last - live[0].fade < 0.05); last = live[0].fade; } } assert.ok(last < 0.05); assert.equal(live[0].of, 7); assert.ok(live[0].fade < 0.05);
+  const seen = new Set<number>(); for (let k = 0; k < 2; k++) for (const m of stepLive(live, [9, 7], 1, 0.016)) seen.add(m); assert.equal(seen.size, 2);
+});
+test('one number holds map, live map and both fades', () => {
+  for (const map of [0, 27]) for (const live of [0, 5]) for (const f of [0.2, 1]) for (const g of [0.02, 0.5, 1]) { const c = Math.fround(mapCode(map, f, live, g)), w = Math.floor(c); assert.equal((w & 63) - 1, map); assert.equal(((w >> 6) & 7) - 1, live); assert.ok(Math.abs((w >> 9) / 63 - g) < 0.01); assert.ok(Math.abs((c % 1) / 0.99 - f) < 0.004); }
+  assert.equal(Math.floor(mapCode(3, 1, 2, 0)), 4);
 });
 test('when houses arrive, finished maps are drawn again at once, nearest first, and keep their shadow until then', () => {
   const s = [freeSlot(), freeSlot()]; stepMaps(s, [1, 2], 0.1); s.forEach((q) => { q.drawn = true; q.fade = 1; q.stale = true; });
