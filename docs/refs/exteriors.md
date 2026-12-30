@@ -237,6 +237,18 @@ requests on 2026-12-24, and I did not work around that.
 
 **Confidence C for the look, D for the size.** Tenant in 1974: **probable**, W. & J. Sloane, furniture (no source gives the year it moved in); the game uses an invented name. **Assumed:** height 39 m from the stories in the photograph, 22 m on W 38th from its colonnade, 45 m on Fifth (a guess), the white cladding's date, the south end.
 
+### Marble Collegiate Church, 272 Fifth Avenue, northwest corner of W 29th St (block 831, lot 33; still stands)
+
+| Source | Date | Rights | Used for |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-0234, https://s-media.nyc.gov/agencies/lpc/lp/0234.pdf | 1967 | city document; study only | Marble; tower in four stages (belfry, clock, lantern, spire with weathervane); octagonal turrets; graduated buttresses; side doors at the east end; five round-arched windows a side; octagonal towers at the west end |
+| New York Public Library, https://www.oldnyc.org/#708466f-a and #708465f-a | c. 1900, 1908 | study only | All heights (upright lines are parallel in the first), window rows, parapets, iron fence with its posts, side door |
+| Flatiron NoMad Partnership, https://flatironnomad.nyc/history/marble-collegiate-church/ | recent | study only | Stone color after cleaning, moldings, hanging arches, pierced parapets, diamond clock frames, leaded panes |
+| Municipal Archives, https://80snyc.bdon.org/photos/1/00831/0042.jpg | c. 1982-87 | study only | The tower near our year: gray, not white |
+| Vertical Access, https://vertical-access.com/wp-content/uploads/2016/06/Marble-Collegiate.pdf | 2010s | study only | Tuckahoe marble, spire 205 ft, stained glass from inside |
+
+Guessed: colors and pictures of the glass, west end, annex, that the fence of 1908 still stood in 1974, door color, the clock's time (it does not run). The city data's stages (28, 35, 46, 65 m) fit the print of 1900 within about 2 m.
+
 ### Gorham Building, 390 Fifth Avenue, southwest corner of W 36th St (block 837, lot 48; still stands)
 | Source | Date | License | What was taken |
 |---|---|---|---|

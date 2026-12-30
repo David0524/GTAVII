@@ -15,11 +15,12 @@ import { FIFTH290, FIFTH292 } from './fifth292';
 import { FIFTH314 } from './fifth314';
 import { FIFTH445 } from './fifth445';
 import { GORHAM } from './gorham';
+import { MARBLE } from './marble';
 import { STORE38 } from './store38';
 import { WILBRAHAM } from './wilbraham';
 
 // (fifth262.ts, 262 and 264 Fifth, waits for its lots: games 900031 and 900032 come with engine 9.4.7; so do fifth444.ts's three houses beside the Knox, 900111, 900109, 900110. The store at W 38th is 940001 there, 1055 until then)
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, fifth277: FIFTH277, fifth290: FIFTH290, wilbraham: WILBRAHAM, store38: STORE38, fifth445: FIFTH445, gorham: GORHAM, fifth292: FIFTH292, ...Object.fromEntries([...FIFTH271, ...FIFTH314].map((s) => [s.id, s])), ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, fifth277: FIFTH277, fifth290: FIFTH290, wilbraham: WILBRAHAM, store38: STORE38, fifth445: FIFTH445, gorham: GORHAM, marble: MARBLE, fifth292: FIFTH292, ...Object.fromEntries([...FIFTH271, ...FIFTH314].map((s) => [s.id, s])), ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
 export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth277: ['fifth277'], fifth290: ['fifth290'], wilbraham: ['wilbraham'], store38: ['store38'], fifth445: ['fifth445'], gorham: ['gorham'], fifth292: ['fifth292'], ...Object.fromEntries([...FIFTH271, ...FIFTH314].map((s) => [s.id, [s.id]])), ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
 
 /** the kit's red brick as it comes, brown, plum, liver-gray, tan by turns, so a block is not one color */
@@ -38,7 +39,7 @@ function big(spec: BuildingSpec): BuildingSpec {
   const up = floors.reduce((n, q) => n + q.h, 0), cornice = { h: Math.max(1.6, 60.4 - up), proj: 1.5, frieze: S, corbel: S, cap: 'paint' as MatKey }; return { ...spec, floors, cornice, crown: 'corbel', roofH: 60.4, tint: { ...spec.tint, brick: [0.74, 0.8, 0.78], limestone_smooth: [0.72, 0.7, 0.68], paint: [0.1, 0.12, 0.1] }, piers: { fromFloor: 3, toFloor: 12, mat: B, w: 0.85, proj: 0.16 }, faces: spec.faces.map((q) => ({ ...q, bay: 4.7, shopBay: 4.7 })) };
 }
 /** built elsewhere (chat 3 keeps the two corners of W 32nd it has already) or a landmark of its own to come */
-const SKIP = new Set([738, 1508, 4030, 494, 3981, 3317, /* gone, moved or redrawn in engine 9.4.6, not fitted yet: */ 2834, 4130, 319, 3934, 2835]), /** one face of a building: chat 3 draws 276 Fifth's W 30th St side */ SKIP_FACE = new Set(['2740_1']);
+const SKIP = new Set([738, 1508, 4030, 494, 3981, 3317, 4908, 4910, /* gone, moved or redrawn in engine 9.4.6, not fitted yet: */ 2834, 4130, 319, 3934, 2835]), /** one face of a building: chat 3 draws 276 Fifth's W 30th St side */ SKIP_FACE = new Set(['2740_1']);
 const whole = new Map<number, BuildingSpec>();
 for (const [run, list] of Object.entries(FIFTH_ROWS)) {
   let prev: RowPrev | undefined; const ids: string[] = [], built: { id: number; spec: BuildingSpec; i: number }[] = [];
