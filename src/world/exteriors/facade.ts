@@ -37,6 +37,7 @@ export interface FloorSpec {
   /** false: no applied stone surround (terracotta-clad shafts) */
   surround?: boolean;
   /** 'paired': round heads on both windows */ arch?: boolean;
+  /** a storey of show windows: never painted over, boarded or bricked up */ show?: boolean;
   /** painted stone round every window, on High too (stoneFrame.ts); it takes the place of `surround` */ frame?: FrameSpec;
   /** a small balcony under every window: a slab on two brackets, an iron rail (crown.ts); 'long': one unbroken from end to end */ balcony?: boolean | 'long';
   /** 'arched': a giant arch through two storeys, with its metalwork, between decorated piers (crown.ts) */ giant?: boolean;
@@ -1159,6 +1160,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       belt(0, L);
       for (const h of mainHoles) {
         const D = dress(hs.indexOf(h));
+        if (f.show && D.life) { D.life = { ...D.life, cover: D.life.cover > COVER.net ? COVER.bare : D.life.cover, brick: false }; }
         if (spec.late) { const q = spec.late.find((v) => v.face === spec.faces.indexOf(face) && v.floor === fi && hs.indexOf(h) >= v.cols[0] && hs.indexOf(h) <= v.cols[1]); D.lit = false; D.work = q ? (q.tubes ? 3 : 1) + (q.late ? 1 : 0) : 0;
           if (q && D.life) D.life = { ...D.life, cover: q.tubes && D.seed < 0.5 ? COVER.bare : COVER.venetian, color: D.seed < 0.4 ? 0 : 1, drop: q.tubes ? 0.15 + D.seed * 0.3 : 0.3 + D.seed * 0.3, brick: false }; }
         if (h.s1 - h.s0 > 1.7) { D.life = undefined; D.ac = false; D.blind = D.seed < 0.4 ? 0.12 + D.seed : 0; } // (a wide window: a blind drawn all the way down was one flat gray sheet)
