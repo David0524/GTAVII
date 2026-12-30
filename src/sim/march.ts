@@ -19,6 +19,7 @@ export interface MarchSpec {
   abreast?: number; count?: number;
   /** who marches (default npc.marcher) */
   archetype?: string;
+  /** a mixed crowd: these in turn, the first `once` of them only one time each (M28: one clergyman, not three) */ mix?: string[]; once?: number;
 }
 interface Marcher { p: Ped; row: number; col: number; jit: number; s: number; l: number; v: number; /** gathering: where to, and when they set off */ tx: number; tz: number; go: number; there: boolean }
 /** ahead of the first row (m), between rows, side by side at the most, how fast they can go */
@@ -49,10 +50,12 @@ export class March {
     this.lay(R, Math.ceil(n / abreast) * ROW + GAP + 4);
     this.clear(); this.makeRoom(n);
     const w = Math.min(ABREAST_W, (this.half * 2 - 1.6) / Math.max(1, abreast - 1));
+    const byId = (id: string) => S.reg.list.find((a) => a.def.id === id), solo = (o.mix ?? []).slice(0, o.once ?? 0).map(byId).filter((a) => !!a), rest = (o.mix ?? []).slice(o.once ?? 0).map(byId).filter((a) => !!a);
+    const who = (i: number) => (i >= 4 && (i - 4) % 5 === 0 && solo[(i - 4) / 5]) || (rest.length && i % 5 !== 0 ? rest[Math.floor(h01(i, 17) * rest.length)] : null) || arch;
     for (let i = 0; i < n; i++) {
       // two carry the banner between them in front; everybody else in rows behind it
       const k = i - 2, row = i < 2 ? 0 : 1 + Math.floor(k / abreast), col = i < 2 ? i : k % abreast, inRow = i < 2 ? 2 : Math.min(abreast, n - 2 - (row - 1) * abreast), jit = h01(i, 3), s = this.s - GAP - row * ROW - (i < 2 ? 0 : (jit - 0.5) * 0.7), l = i < 2 ? (i ? 1 : -1) * SIGNS.banner.sizeM[0] / 2 : (col - (inRow - 1) / 2) * w + (h01(i, 5) - 0.5) * 0.35;
-      this.at(s, l); const x = o4[0], z = o4[1], p = spawnPedNear(S, x, z, arch, 60); if (!p) break;
+      this.at(s, l); const x = o4[0], z = o4[1], p = spawnPedNear(S, x, z, who(i), 60); if (!p) break;
       p.scriptId = 'march'; p.state = 'external'; p.goal = null; p.x = p.px = x; p.z = p.pz = z; p.y = 0; p.onRoad = true; p.yaw = p.pyaw = Math.atan2(-o4[2], -o4[3]); p.v = 0;
       p.carry = i < 2 ? SIGNS.banner.id : this.signFor(i - 2, n - 2); p.carryUntil = Infinity;
       this.list.push({ p, row, col, jit, s, l, v: 0, tx: x, tz: z, go: 0, there: false });

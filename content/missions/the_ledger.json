@@ -110,7 +110,8 @@
       "text": "The Corwin boiler. Open the door.",
       "marker": "interior.corwin_basement",
       "if": "flag.ledger_burned",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "room": "corwin_boiler_room"
     },
     {
       "id": "o4",
