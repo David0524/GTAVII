@@ -105,7 +105,7 @@ Pictures: shots/integration/kit/high.jpg, low.jpg, new_game.jpg, ultra.jpg.
 WebGPU Ultra at noon in four places from W 23rd to Times Square: 0 graphics errors, 0 refused, 0 wrong shaders. Broadway north of Greeley Square, where fronts stayed away on Low after a visit to the
 square: complete in all four visits. The empty picture at the start: loading's test says cured; not called so before playtest's eight High starts.
 The parking lot at Broadway and W 31st is not in yet: its houses go with engine's third batch.
-Low against c96fa64fc in six pictures here (software renderer, not a timing): draws 215 to 254 against 221 to 259, triangles -4% to +6%, main-thread drawing no slower. Timing of Low and High: to come.
+Low against c96fa64fc in six pictures here (software renderer, not a timing): draws 215 to 254 against 221 to 259, triangles -4% to +6%, main-thread drawing no slower. Timing (timing chat, against c96fa64fc): Low standing -2.2% a frame, -3.0% main thread, on a walk -1.6% and -1.6%: passes. High -0.4% and +1.0%: passes; Sixth Avenue at W 30th on High main thread +5.0%, two visits only, to be measured again.
 
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
