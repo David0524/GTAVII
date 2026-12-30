@@ -21,7 +21,7 @@ let shade: THREE.MeshBasicNodeMaterial | null = null;
  * Long ones (uv.y from 3 at the foot to 4 at the end): what a bottle or a glass throws, fading and widening with its length.
  */
 export function shadowMaterial() {
-  if (shade) return shade; const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), r: N = attribute('uv', 'vec2').length()   /* 1 = a quarter of the plate's radius outside its rim */;
+  if (shade) return shade; const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }), r: N = attribute('uv', 'vec2').length()   /* 1 = a quarter of the plate's radius outside its rim */;
   m.colorNode = vec3(0); const q: N = attribute('uv', 'vec2'), t: N = clamp(q.y.sub(3), 0, 1), wide: N = float(1).sub(q.x.abs()).div(mix(float(0.45), float(0.95), t)), long: N = clamp(wide, 0, 1).mul(float(1).sub(t.mul(t))).mul(0.80);
   const round: N = max(smoothstep(0.75, 0.45, r).mul(0.78), smoothstep(1.0, 0.70, r).pow(1.5).mul(0.46)), near: N = smoothstep(0.87, 0.78, vec2(q.x.sub(10), q.y).length()).mul(0.30); m.opacityNode = mix(mix(round, long, smoothstep(1.9, 2.1, q.y)), near, smoothstep(5, 6, q.x)); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; m.name = 'food_shade'; return (shade = m);
 }
@@ -31,7 +31,7 @@ export function shadowMaterial() {
  * veil: across (-1..1), up (0..1), half width at the foot and height (m); seed: each its own.
  */
 export function steamMaterial(light: { value: THREE.Color }): THREE.MeshBasicNodeMaterial {
-  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), v: N = attribute('veil', 'vec4'), s: N = varying(attribute('seed', 'float')), t: N = foodUniforms.steam;
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }), v: N = attribute('veil', 'vec4'), s: N = varying(attribute('seed', 'float')), t: N = foodUniforms.steam;
   const foot: N = modelWorldMatrix.mul(vec4(positionLocal, 1)).xyz, to: N = cameraPosition.sub(foot), flat: N = normalize(vec3(to.x, 0, to.z)), right = vec3(flat.z, 0, flat.x.negate());
   const off: N = right.mul(v.x.mul(v.z).mul(v.y.mul(0.9).add(1))).add(vec3(0, v.y.mul(v.w), 0));
   m.positionNode = positionLocal.add(vec4(off, 0).mul(modelWorldMatrix).xyz);   // (the set is only turned, never scaled: its inverse is the matrix read the other way)
@@ -45,7 +45,7 @@ export function steamMaterial(light: { value: THREE.Color }): THREE.MeshBasicNod
 
 /** the wall of a bar glass: nothing seen straight on, a pale edge where it turns away. `light`: a white card in this place */
 export function glassMaterial(light: { value: THREE.Color }): THREE.MeshBasicNodeMaterial {
-  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), V: N = normalize(cameraPosition.sub(positionWorld)), n: N = normalize(varying(modelWorldMatrix.mul(vec4(normalLocal, 0)).xyz)), f: N = float(1).sub(dot(n, V).abs()), l: N = uniform(light.value);
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }), V: N = normalize(cameraPosition.sub(positionWorld)), n: N = normalize(varying(modelWorldMatrix.mul(vec4(normalLocal, 0)).xyz)), f: N = float(1).sub(dot(n, V).abs()), l: N = uniform(light.value);
   const streak: N = smoothstep(0.991, 0.999, dot(normalize(vec3(n.x, 0, n.z)), normalize(vec3(V.x.add(0.5), 0, V.z.add(0.2)))));   // one upright light on the wall, moving with you
   m.colorNode = l.mul(0.95); m.opacityNode = f.mul(f).mul(f).mul(0.62).add(0.018).add(streak.mul(0.30)); m.name = 'food_glass'; return m;
 }
