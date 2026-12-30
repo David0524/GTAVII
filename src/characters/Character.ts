@@ -1123,6 +1123,8 @@ export class Character {
     this.lastRootY = rootY;
     // exact critically damped step (stable at any dt): the explicit form diverged once w*dt > 1, i.e.
     // on any 70+ ms frame (load hitches, software rendering), flinging the skinned body ~1e11 m up
+    // seated, the clip places him and the foot IK is off: what it had lowered his hips by a moment before must not stay (M7: Teddy sat 35 cm under his chair)
+    if (this.seat || this.sitBlend >= 0.5) this.pelvisDrop *= Math.max(0, 1 - dt * 10);
     [this.stepOff, this.stepVel] = criticalSpring(this.stepOff, this.stepVel, 14, dt);
     this.stairT = Math.max(0, this.stairT - dt / 0.9);
     this.animator.stair = this.stairT * this.stairSign;
