@@ -7,13 +7,13 @@
 | | frame | main thread |
 |---|---|---|
 | walk at 1.5 m/s round Madison Square, clear, fronts complete in all blocks | **-8.0%** (-9.4 to -1.8) | -4.5% (-14.5 to -0.2) |
-| standing, clear: Times Square +2.5% (-1.2 to 5.3), Greeley Square -3.7% (-9.4 to -1.1) | -1.7% (-3.5 to 0.3) | -3.0% (-7.9 to 1.5) |
-| standing, rain: Times Square +1.3% (-1.2 to 3.1), Greeley Square -5.3% (-7.9 to -0.6) | -1.7% (-4.1 to 1.3) | +1.8% (-1.7 to 5.0) |
+| standing, clear: Broadway W 37th -17.8% (-24.6 to -6.3), Times Square +2.5% (-1.2 to 5.3), Greeley Square -3.7% (-9.4 to -1.1) | -3.1% (-6.9 to -1.0) | Broadway -6.7%, Greeley -11.4%, **Times Square +14.8%** (7.2 to 18.8): 16 cars near instead of none |
+| standing, rain: Broadway -1.4% (-8.2 to 8.8), Times Square +1.3% (-1.2 to 3.1), Greeley Square -5.3% (-7.9 to -0.6) | -1.3% (-3.9 to 2.1) | Broadway +3.4% (-0.8 to 10.3), Greeley -6.0%, **Times Square +11.4%** (5.9 to 15.2): 15 cars instead of none |
 | **c96fa64fc against 9.4**, same walk, clear | **+10.2%** (6.9 to 15.6) | -3.0% (-13.0 to 22.6), 99th percentile 17.3 against 13.3 ms |
 | 9bcaf1b92 against 9.4, same walk, clear | +16.6% (14.4 to 20.3) | -2.9% (-8.9 to 43.8) |
 
 Passes on Low (limit +5%). One walk of 48 poses; on 12-25 the same walk, weather not fixed, gave 9bcaf1b92 +27.3% against 9.4, so runs differ by more than their ranges say.
-**Broadway at W 37th does not count:** in 5 of 6 visits a merged set of fronts was still waiting after two minutes, on both builds, clear and rain. That is a fault of the game to look at, not only of the timing.
+Broadway at W 37th counts after all: the set of fronts that "waited" there is a smaller one that waits on purpose after fronts have left, and held nothing back (engine, 12-30; my records show no front pending or missing). The check knows that case now.
 **High** (12-30, look we ship, clear, standing, four visits a place, fronts complete in all 16 blocks; baked light not checked):
 | | frame | main thread | cars within 60 m |
 |---|---|---|---|
