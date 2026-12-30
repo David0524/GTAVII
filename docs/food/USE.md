@@ -74,9 +74,11 @@ Steam rises by itself over `coffee`, `cup_held`, `coffee_paper`, `beef_soup`, `s
 
 `pernil` (the burnt shoulder on its platter, 0.40 x 0.27 m, carved at one end), `pernil_plate` (served: pork, crackling, rice with pigeon peas, three tostones), `pernil_plate_end` (eaten), `tostones` (a dish of ten, 0.20 m). All on the `sunday` sheet: one call. The table in `interior.carmen_apartment`: top y 11.586, x -1.02 to -0.02, z 6.05 to 6.80.
 
-## Bakery (sheet `bakery`)
+## Bakery and cake
 
-`doughnut`, `bagel`, `cake_slice` on a small plate (with item pictures), `cake_stand` (six slices of eight under glass, 0.30 across, 0.24 high), and Zelnick's `deli_bagels`, `deli_rolls`, `deli_loaves`, `deli_sausages`. NVIDIA's models, CC-BY 4.0. They stand in their own groups: `interior.herald_lunch_counter#cake`, `interior.zelnicks#bread`. `doughnut` moved here from `more`: it no longer shares a call with that sheet.
+Sheet `bakery` (NVIDIA's models, CC-BY 4.0): `doughnut`, `bagel` on a small plate, with item pictures, and Zelnick's `deli_bagels`, `deli_rolls`, `deli_loaves`, `deli_sausages`, in the group `interior.zelnicks#bread`.
+Sheet `counter` (our own): `cake_slice` on a small plate, `cake_stand` (three quarters of the cake under glass, 0.30 across, 0.24 high), at Mercy's in the counter's own draw.
+`FOOD_BUDGET` in places.ts: how many triangles a group may draw at once, where it is not the usual 24,000.
 
 ## The pretzel torn in three (M32)
 

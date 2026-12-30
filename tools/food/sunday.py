@@ -44,10 +44,12 @@ def toston(k, seed, r=.0235):
     """a smashed plantain round: its rim split where it was pressed, coarse salt on it"""
     n = pk(k, 32, 12, 6); q = np.random.default_rng(seed); p = q.uniform(0, 6.28, 3); a = np.linspace(0, 2 * math.pi, n, endpoint=False); R = r * (1 + .07 * np.sin(a * 3 + p[0]) + .05 * np.sin(a * 7 + p[1]) + .03 * np.sin(a * 13 + p[2]))
     if k < 2: R = R * (1 - sum(q.uniform(.08, .20) * np.exp(-(((a - t + math.pi) % 6.2832 - math.pi) / .11) ** 2) for t in q.uniform(0, 6.28, 4)))
-    o = [(o, ALL, .50, .22) for o in M.slab(np.c_[R * np.cos(a), R * np.sin(a) * .93], 0, .0072, k, c['tost'], lambda u, v, cut: c['tost'](.95, .5 + .3 * np.sin(np.asarray(u) * 6.28)), .0008, seed, None, None, 'toston')]
+    m = pk(k, 6, 3, 1); an = np.r_[a, 6.2832]; RR_ = np.r_[R, R[:1]]; P, T = [], []          # its top: a rough rim, sunken where the press sat, the fruit's fibers standing up
+    for f in np.linspace(.02, 1, m + 1): x, y = RR_ * f * np.cos(an), RR_ * f * np.sin(an) * .93; z = .0066 + .0016 * math.exp(-((f - .80) / .16) ** 2) - .0014 * (1 - f) - .0012 * f ** 8 + (k == 0) * (.0005 * np.sin(x * 900 + p[0] + 2 * np.sin(y * 300)) * np.sin(y * 420 + p[1]) + .0004 * np.sin(x * 1700 + y * 1100 + p[2])) * min(1, f * 2); P.append(np.stack([x, y, z + 0 * x], -1)); T.append(c['tost'](.5 + .47 * f * np.cos(an), .5 + .47 * f * np.sin(an)))
+    P.append(P[-1] * [1.02, 1.02, .45]); T.append(c['tost'](.96, .5 + .3 * np.sin(an))); P.append(P[-1] * [.96, .96, 0] + [0, 0, .0002]); T.append(T[-1]); o = grid(P, T, 'toston'); weld(o, 1e-5); outward(o, (0, 0, .003)); o = [(o, ALL, .50, .22)]
     if k == 0:
         V, F, T = [], [], []
-        for _ in range(11): f, t, e = math.sqrt(q.random()) * r * .8, q.uniform(0, 6.28), q.uniform(.0004, .0008); x, y, n0 = f * math.cos(t), f * math.sin(t), len(V); V += [(x + e * math.cos(w), y + e * math.sin(w), .0078) for w in (0, 2.1, 4.2)] + [(x, y, .0082 + e)]; T += [c['fat'](.1, .1)] * 4; F += [(n0, n0 + 1, n0 + 3), (n0 + 1, n0 + 2, n0 + 3), (n0 + 2, n0, n0 + 3)]
+        for _ in range(11): f, t, e = math.sqrt(q.random()) * r * .8, q.uniform(0, 6.28), q.uniform(.0005, .0010); x, y, n0 = f * math.cos(t), f * math.sin(t), len(V); V += [(x + e * math.cos(w), y + e * math.sin(w), .0060) for w in (0, 2.1, 4.2)] + [(x, y, .0072 + e)]; T += [c['fat'](.1, .1)] * 4; F += [(n0, n0 + 1, n0 + 3), (n0 + 1, n0 + 2, n0 + 3), (n0 + 2, n0, n0 + 3)]
         o.append((upward(new_mesh('salt', V, F, T)), ALL, .4, .5))
     return o
 def pulled(k, n, rx, ry, h, seed):
@@ -59,10 +61,11 @@ def pulled(k, n, rx, ry, h, seed):
     return r
 mv = M.move
 def heap(k, rx, ry, h, seed):
-    r = [(dome(rx, ry, pk(k, 16, 6, 2), pk(k, 40, 16, 8), lambda q, an: .002 + h * np.clip(1 - q ** 2.3, 0, 1) ** .8 + (.0011 * np.sin(q * 46 + an * 5) * np.sin(an * 19 + q * 8) if k == 0 else 0), c['rice'], 'rice', .07, seed), ALL, .55, .45)]; q = np.random.default_rng(seed + 1); V, F, T = [], [], []
-    for _ in range(pk(k, 540, 40, 0)): a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * 1.08; x, y = rx * f * math.cos(a), ry * f * math.sin(a); z = .002 + h * max(0, 1 - min(1, f) ** 2.3) ** .8 + q.uniform(0, .0012); t = q.uniform(0, 6.28); l, w = q.uniform(.0028, .0038) * pk(k, 1, 1.9), .0010 * pk(k, 1, 1.9); ct, st = math.cos(t), math.sin(t); n0 = len(V); V += [(x - ct * l, y - st * l, z), (x - st * w, y + ct * w, z), (x + ct * l, y + st * l, z), (x + st * w, y - ct * w, z), (x, y, z + .0016)]; g0 = GRAIN(q.random(), q.random()); T += [g0] * 5; F += [(n0 + i, n0 + (i + 1) % 4, n0 + 4) for i in range(4)]
+    top = lambda f, a: .0015 + h * 1.06 * np.clip(1 - (np.hypot(f * np.cos(a) - .13, f * np.sin(a) - .10) / 1.16) ** 2.1, 0, 1) ** .85 * np.clip(1 - np.asarray(f) ** 3.2, 0, 1) * (1 + .10 * np.sin(f * 5 + a * 2 + seed) + .07 * np.sin(a * 5 + f * 9))          # as it fell off the spoon: it leans, one side runs out
+    r = [(dome(rx, ry, pk(k, 16, 6, 2), pk(k, 40, 16, 8), lambda q, an: top(q, an) + (.0011 * np.sin(q * 46 + an * 5) * np.sin(an * 19 + q * 8) if k == 0 else 0), c['rice'], 'rice', .12, seed), ALL, .55, .45)]; q = np.random.default_rng(seed + 1); V, F, T = [], [], []
+    for _ in range(pk(k, 530, 36, 0)): a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * 1.06; a, f = (q.normal(2.7, .45), q.uniform(.95, 1.55)) if _ % 9 == 0 else (a, f); x, y = rx * f * math.cos(a), ry * f * math.sin(a); z = (float(top(f, a)) if f < 1 else .0012) + q.uniform(0, .0010); t = q.uniform(0, 6.28); l, w = q.uniform(.0028, .0038) * pk(k, 1, 1.9), .0010 * pk(k, 1, 1.9); ct, st = math.cos(t), math.sin(t); n0 = len(V); V += [(x - ct * l, y - st * l, z), (x - st * w, y + ct * w, z), (x + ct * l, y + st * l, z), (x + st * w, y - ct * w, z), (x, y, z + .0016)]; g0 = GRAIN(q.random(), q.random()); T += [g0] * 5; F += [(n0 + i, n0 + (i + 1) % 4, n0 + 4) for i in range(4)]
     if V: r.append((upward(new_mesh('salt_grains', V, F, T)), ALL, .55, .45))
-    for _ in range(pk(k, 22, 9, 0)): a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * .9; r.append((spun(ball(.0034, pk(k, 5, 3), pk(k, 8, 5), PEA, int(q.integers(1e6)), (1.1, .95, .85), .03, 'pea'), (rx * f * math.cos(a), ry * f * math.sin(a), .0012 + h * max(0, 1 - f ** 2.3) ** .8), a), ALL, .45, .25))
+    for _ in range(pk(k, 22, 9, 0)): a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * .9; r.append((spun(ball(.0034, pk(k, 5, 3), pk(k, 8, 5), PEA, int(q.integers(1e6)), (1.1, .95, .85), .03, 'pea'), (rx * f * math.cos(a), ry * f * math.sin(a), float(top(f, a)) - .0006), a), ALL, .45, .25))
     return r
 pe = L(flat_(146, 122, 78), C(108, 88, 50), smooth(.3, .7, ns(9, 1270))); PEA = box(0, .5, .25, .25); sheet[1024:1536, 0:512] = pe; gr = L(flat_(236, 182, 92), C(214, 146, 58), V_); GRAIN = box(.25, .5, .25, .25); sheet[1024:1536, 512:1024] = gr; save_png(f'{out}/sunday.png', sheet)
 Z = .0045 - .0004

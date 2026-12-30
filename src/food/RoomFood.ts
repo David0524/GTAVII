@@ -3,7 +3,7 @@ import * as THREE from 'three/webgpu';
 import { FoodSet } from './FoodSet';
 import type { DishLight } from './light';
 import type { Placed } from './dish';
-import { FOOD_PLACES } from './places';
+import { FOOD_BUDGET, FOOD_PLACES } from './places';
 import { skyLight, type OutdoorLight } from './CartFood';
 
 interface Frame { ox: number; oy: number; oz: number; ux: number; uz: number; nx: number; nz: number }
@@ -31,11 +31,11 @@ export class RoomFood {
   }
   private fading: { set: FoodSet; room: string; name: string; left: number }[] = [];
   update(dt: number, eye: THREE.Vector3) {
-    for (const r of this.rooms.values()) for (const [name, b] of r.batches) {
+    for (const [id, r] of this.rooms) for (const [name, b] of r.batches) {
       const e = this.v.copy(eye).applyMatrix4(r.inv); let d = Infinity; for (const p of b.places) d = Math.min(d, Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z));
       if (!b.set) {
         if (d > LOAD || (b.pause -= dt) > 0) continue; const w = new THREE.Vector3();
-        const set = b.set = new FoodSet(b.places, (x, y, z) => { w.set(x, y, z).applyMatrix4(r.at); if (!this.lightAt(w.x, w.y, w.z, this.l as never)) return null; w.set(this.l.dir[0], this.l.dir[1], this.l.dir[2]).transformDirection(r.inv); return { fillUp: this.l.fillUp, fillDown: this.l.fillDown, key: this.l.key, dir: [w.x, w.y, w.z] }; }, this.o);
+        const set = b.set = new FoodSet(b.places, (x, y, z) => { w.set(x, y, z).applyMatrix4(r.at); if (!this.lightAt(w.x, w.y, w.z, this.l as never)) return null; w.set(this.l.dir[0], this.l.dir[1], this.l.dir[2]).transformDirection(r.inv); return { fillUp: this.l.fillUp, fillDown: this.l.fillDown, key: this.l.key, dir: [w.x, w.y, w.z] }; }, { ...this.o, budget: FOOD_BUDGET[id + name] });
         set.object.matrixAutoUpdate = false; set.object.matrix.copy(r.at); set.object.updateMatrixWorld(true); this.scene.add(set.object);
         set.ready.catch((err) => { console.warn('[food]', name, err); if (b.set === set) { set.dispose(); b.set = null; b.pause = 20; } });   // a lost download: try again later, the table stays empty
       } else if (d > DROP) { b.set.dispose(); b.set = null; } else b.set.update(dt, eye);

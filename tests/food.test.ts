@@ -1,6 +1,6 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as THREE from 'three/webgpu'; import { RoomFood } from '../src/food/RoomFood';
-import { mergeDishes, readDish } from '../src/food/dish'; import { shapeLight, sideLight } from '../src/food/light'; import { FOOD_PLACES } from '../src/food/places'; import { BUDGET, STEPS_HIGH, chooseSteps, reachOf } from '../src/food/FoodSet';
+import { mergeDishes, readDish } from '../src/food/dish'; import { shapeLight, sideLight } from '../src/food/light'; import { FOOD_BUDGET, FOOD_PLACES } from '../src/food/places'; import { BUDGET, STEPS_HIGH, chooseSteps, reachOf } from '../src/food/FoodSet';
 import { CART_FOOD, underUmbrella } from '../src/food/CartFood';
 const load = (n: string) => { const b = fs.readFileSync(`public/food/${n}.bin`); return readDish(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
 const names = [...new Set(Object.values(FOOD_PLACES).flat().map((p) => p.dish))];
@@ -37,7 +37,7 @@ test('a turned dish keeps its shape and its shadows turn with it', () => {
 });
 test('near dishes are drawn in full while the budget lasts, the nearest first; none beyond the last band', () => {
   const T = [12000, 1500, 200], small = [2000, 500, 300]; assert.deepEqual(chooseSteps([0.9, 0.5, 3, 9, 40, 1.0], [-1, -1, -1, -1, -1, -1], STEPS_HIGH, [T, T, T, T, T, small]), [1, 0, 1, 2, -1, 0]);
-  for (const list of Object.values(FOOD_PLACES)) for (let k = 0; k < 40; k++) { const t = list.map((p) => load(p.dish).steps.map((s) => s.index.length / 3)), s = chooseSteps(list.map((_, i) => ((i * 7 + k * 3) % 11) / 4), list.map(() => -1), STEPS_HIGH, t); assert.ok(s.reduce((n, q, i) => n + (q < 0 ? 0 : t[i][q]), 0) <= BUDGET); }
+  for (const [key, list] of Object.entries(FOOD_PLACES)) for (let k = 0; k < 40; k++) { const t = list.map((p) => load(p.dish).steps.map((s) => s.index.length / 3)), s = chooseSteps(list.map((_, i) => ((i * 7 + k * 3) % 11) / 4), list.map(() => -1), STEPS_HIGH, t, FOOD_BUDGET[key]); assert.ok(s.reduce((n, q, i) => n + (q < 0 ? 0 : t[i][q]), 0) <= (FOOD_BUDGET[key] ?? BUDGET), key); }
 });
 test('measured light passes unchanged; a room without a direction gets lamps from above', () => {
   const m = { fillUp: [0.3, 0.3, 0.3], fillDown: [0.2, 0.2, 0.2], key: [0.5, 0.5, 0.5], dir: [1, 0, 0] }; assert.equal(shapeLight(m), m); const q = shapeLight({ ...m, key: [0, 0, 0] }); assert.ok(q.dir[1] > 0.7 && q.key[0] > 0.1);
@@ -46,7 +46,7 @@ test('measured light passes unchanged; a room without a direction gets lamps fro
 test('whoever sits down in front of a plate sees that plate in full', () => {
   for (const [room, list] of Object.entries(FOOD_PLACES)) list.forEach((p, i) => {
     const d = list.map((q) => load(q.dish)), t = d.map((q) => q.steps.map((s) => s.index.length / 3)); if (t[i][0] < 6000 || /^(case|steam)_/.test(p.dish)) return;   // cups, forks and scraps may give way; nobody sits before a tray in the glass case
-    const x = p.x + Math.sin(p.yaw) * 0.56, z = p.z + Math.cos(p.yaw) * 0.56, y = p.y + 0.33, s = chooseSteps(list.map((q, k) => reachOf(q, d[k], x, y, z)), list.map(() => -1), STEPS_HIGH, t);
+    const x = p.x + Math.sin(p.yaw) * 0.56, z = p.z + Math.cos(p.yaw) * 0.56, y = p.y + 0.33, s = chooseSteps(list.map((q, k) => reachOf(q, d[k], x, y, z)), list.map(() => -1), STEPS_HIGH, t, FOOD_BUDGET[room]);
     assert.equal(s[i], 0, `${room} ${p.dish}: ${s.join(' ')}`);
   });
 });

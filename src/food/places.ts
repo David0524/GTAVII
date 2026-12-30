@@ -7,9 +7,8 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
     { dish: 'eggs', x: 2.17, y: 1.0, z: 5.25, yaw: E }, { dish: 'setting', x: 2.2, y: 1.0, z: 5.25, yaw: E }, { dish: 'coffee', x: 2.03, y: 1.0, z: 5.03, yaw: E + 0.5 }, { dish: 'ketchup', x: 1.9, y: 1.0, z: 5.42, yaw: E + 0.95 },
     { dish: 'reuben', x: 2.15, y: 1.0, z: 5.85, yaw: E + 0.2 }, { dish: 'eggs_end', x: 2.15, y: 1.0, z: 6.45, yaw: E - 0.3 }, { dish: 'coffee_half', x: 1.99, y: 1.0, z: 5.62, yaw: E + 0.4 },
     { dish: 'tuna', x: 2.17, y: 1.0, z: 3.45, yaw: E }, { dish: 'tuna_half', x: 2.15, y: 1.0, z: 8.25, yaw: E + 0.2 }, { dish: 'tuna_end', x: 2.15, y: 1.0, z: 8.85, yaw: E - 0.2 },
+    { dish: 'cake_stand', x: 1.79, y: 1.0, z: 4.81, yaw: E + 0.2 }, { dish: 'cake_slice', x: 1.99, y: 1.0, z: 4.62, yaw: E - 0.2 },   // the layer cake under its glass, and a slice of it
   ],
-  // the layer cake under its glass, and a slice of it
-  'interior.herald_lunch_counter#cake': [{ dish: 'cake_stand', x: 1.79, y: 1.0, z: 4.81, yaw: E + 0.2 }, { dish: 'cake_slice', x: 1.99, y: 1.0, z: 4.62, yaw: E - 0.2 }],
   // the Royal: pie and coffee at one table, what is left of them at the next
   'interior.royal_cafeteria': [
     { dish: 'pie', x: 6.52, y: 0.75, z: 2.56, yaw: 0 }, { dish: 'coffee', x: 6.71, y: 0.75, z: 2.44, yaw: 0.5 },
@@ -30,3 +29,5 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
   'interior.zelnicks#tables': [{ dish: 'pastrami', x: 3.7, y: 0.755, z: 4.93, yaw: 0 }, { dish: 'pastrami_half', x: 5.45, y: 0.755, z: 6.12, yaw: Math.PI }],
   'interior.penn_station_concourse': [{ dish: 'frank', x: 26.74, y: -3.95, z: 23.45, yaw: -E + 0.12 }, { dish: 'frank', x: 26.76, y: -3.95, z: 24.5, yaw: -E - 0.25 }],   // Nadine's counter
 };
+/** triangles a group may draw at once, where it is not FoodSet's own limit: at Zelnick's case two groups are seen together, 30,000 in all; Mercy's long counter may have 28,000, glass and steam with it */
+export const FOOD_BUDGET: Record<string, number> = { 'interior.herald_lunch_counter': 27000, 'interior.zelnicks': 18000, 'interior.zelnicks#bread': 12000 };

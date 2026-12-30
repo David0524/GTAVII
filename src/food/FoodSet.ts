@@ -15,9 +15,9 @@ export const BUDGET = 24000;
 /** from the eye to the nearest part of a dish, not its middle: a big plate in front of you is nearer than the cup behind it */
 export const reachOf = (p: Placed, d: Pick<Dish, 'min' | 'max'>, x: number, y: number, z: number) => Math.max(0.05, Math.hypot(p.x - x, p.y - y, p.z - z) - Math.min(d.max[0] - d.min[0], d.max[2] - d.min[2]) / 2);
 /** the step of each dish for the eye's distances; a little slack stops flicker at the borders. `tris[i]` = its triangles at each step */
-export function chooseSteps(dist: readonly number[], was: readonly number[], bands: readonly number[], tris: readonly (readonly number[])[]): number[] {
+export function chooseSteps(dist: readonly number[], was: readonly number[], bands: readonly number[], tris: readonly (readonly number[])[], budget = BUDGET): number[] {
   const out: number[] = dist.map((d, i) => { const k = (q: number) => bands[q] * (was[i] >= 0 && was[i] <= q ? 1.12 : 1); return d < k(0) ? 0 : d < k(1) ? 1 : d < k(2) ? 2 : -1; }), at = (i: number, s: number) => (s < 0 ? 0 : tris[i][Math.min(s, tris[i].length - 1)]);
-  let left = BUDGET - out.reduce((n, s, i) => n + at(i, s), 0) + out.reduce((n, s, i) => n + (s === 0 ? at(i, 0) - at(i, 1) : 0), 0);   // as if every near dish were at its middle step
+  let left = budget - out.reduce((n, s, i) => n + at(i, s), 0) + out.reduce((n, s, i) => n + (s === 0 ? at(i, 0) - at(i, 1) : 0), 0);   // as if every near dish were at its middle step
   const near = out.map((s, i) => (s === 0 ? i : -1)).filter((i) => i >= 0).sort((p, q) => dist[p] * (was[p] === 0 ? 0.85 : 1) - dist[q] * (was[q] === 0 ? 0.85 : 1));
   for (const i of near) { const more = at(i, 0) - at(i, 1); if (more <= left) left -= more; else out[i] = 1; } return out;
 }
@@ -42,7 +42,7 @@ export class FoodSet {
   private mesh: THREE.Mesh | null = null; private shade: THREE.Mesh | null = null; private steps: number[]; private table = lightTable(); private dish: Dish[] = []; private sheet = ''; private gone = false; private lightAge = 1; private eye = new THREE.Vector3(); private tmp = new THREE.Vector3();
   ready: Promise<void>;
   /** `light` answers for a point in this set's own frame, in that frame's directions */
-  constructor(readonly placed: readonly Placed[], private light: (x: number, y: number, z: number) => DishLight | null, private o: { low?: boolean; /** in a hand: no shade on a table */ held?: boolean; /** under the sky: the sun stays where the street's shadows say it is */ outdoors?: boolean } = {}) {
+  constructor(readonly placed: readonly Placed[], private light: (x: number, y: number, z: number) => DishLight | null, private o: { low?: boolean; /** triangles for the whole set, BUDGET if not said */ budget?: number; /** in a hand: no shade on a table */ held?: boolean; /** under the sky: the sun stays where the street's shadows say it is */ outdoors?: boolean } = {}) {
     if (placed.length > LIGHT_ROWS) throw new Error('food: too many dishes in one set'); this.object.name = 'food'; this.steps = placed.map(() => -1); this.ready = this.load();
   }
   private async load() {
@@ -84,7 +84,7 @@ export class FoodSet {
   /** once per frame; `eye` in world space. Rebuilds the one mesh only when a dish changes step. */
   update(dt: number, eye: THREE.Vector3) {
     if (!this.mesh) return; if (this.steam) foodUniforms.steam.value = Math.max(foodUniforms.steam.value, this.steamT += dt); if ((this.lightAge += dt) > 0.3) { this.lightAge = 0; this.readLight(); }
-    this.object.worldToLocal(this.eye.copy(eye)); const e = this.eye, want = chooseSteps(this.placed.map((p, i) => reachOf(p, this.dish[i], e.x, e.y, e.z)), this.steps, this.o.low ? STEPS_LOW : STEPS_HIGH, this.dish.map((d) => d.steps.map((q) => q.index.length / 3)));
+    this.object.worldToLocal(this.eye.copy(eye)); const e = this.eye, want = chooseSteps(this.placed.map((p, i) => reachOf(p, this.dish[i], e.x, e.y, e.z)), this.steps, this.o.low ? STEPS_LOW : STEPS_HIGH, this.dish.map((d) => d.steps.map((q) => q.index.length / 3)), this.o.budget);
     if (want.every((s, i) => s === this.steps[i])) return; this.steps = want; const old = this.mesh.geometry;
     this.mesh.visible = want.some((s) => s >= 0); this.shade!.visible = !this.o.held && want.some((s) => s === 0 || s === 1); if (this.steam) this.steam.visible = this.placed.some((p, i) => p.dish in HOT && (want[i] === 0 || want[i] === 1)); if (this.glass) this.glass.visible = this.placed.some((p, i) => p.dish in GLASSES && (want[i] === 0 || want[i] === 1)); if (this.mesh.visible) { this.mesh.geometry = geometryOf(mergeDishes(this.dish.map((d, i) => ({ d, p: this.placed[i], step: want[i] })))); old.dispose(); }
   }

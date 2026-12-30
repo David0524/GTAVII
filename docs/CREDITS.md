@@ -64,7 +64,6 @@ Made from scans of real food, changed by us (plates removed, recolored, thinned,
 | Grilled beef (its grain) | "Beef for sukiyaki" (sketchfab.com/3d-models/beef-for-sukiyaki-59c298074dd744a487445284e6bdfa9d) | seirogan | CC-BY 4.0 |
 | Baked bagel | "food_prepared_bagel_h01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Glazed doughnut | "food_prepared_donut_p01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
-| Chocolate layer cake | "food_prepared_cake_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Sesame bagel | "food_prepared_bagel_b01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Seeded knot roll | "food_packaged_bread_danish_c01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Rye loaf | "grocery_bakery_bread_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
