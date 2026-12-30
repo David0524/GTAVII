@@ -111,6 +111,8 @@ export const RECORDS: Record<number, Rec> = {
   268: { c: 'C', max: 8, up: 0, wall: 'red', heads: 'lintel', crown: 'parapet' }, // the carriers' garage of the story, one storey; here stood a fenced plant yard in 1977
   1122: { c: 'C', stone: [1.2, 1.12, 0.95], up: 3, ave: 12, side: 14, wall: 'brown', heads: 'lintel', crown: 'bracket', trim: [0.13, 0.085, 0.06], tall: 1.4 }, // 541 to 547 Ninth: four houses under one wooden cornice (National Register form)
   3941: { c: 'C', up: 4, ave: 3, rows: ['show', 'arch', 'arch', 'one'], wall: 'cream', heads: 'hood', crown: 'parapet' }, 900104: { c: 'C', up: 3, ave: 3, rows: ['show'], wall: 'cream', heads: 'lintel', crown: 'bracket' }, // 1052 and 1050 Sixth
+  // 310 to 328 W 38th: one long low garage of dark brick, a part of it painted white
+  3925: { c: 'C', max: 12, up: 1, side: 8, wall: 'dark', heads: 'lintel', crown: 'parapet', w: 1.7 }, 3926: { c: 'C', max: 12, up: 1, side: 2, wall: 'white', heads: 'lintel', crown: 'parapet', w: 1.7 },
   // blocks 736 and 737, the west side
   2985: { c: 'C', up: 4, side: 3, wall: 'dark', heads: 'lintel', crown: 'parapet' },
   879: { c: 'C', up: 3, ave: 4, side: 11, wall: 'tan', heads: 'lintel', crown: 'bracket', trim: [0.13, 0.085, 0.06], fe: [['side', 'w', 1]] },

@@ -134,8 +134,9 @@ function storeys463(p: BuildingSpec): BuildingSpec[] {
 }
 /** 481, 1906: a stone base, tan brick, the top four storeys in pale terracotta over a course, a deep copper cornice */
 export function redraw481(spec: BuildingSpec): void {
-  const top = spec.roofH, SH = 6.4, CR = 1.5, n = 14, h = (top - SH - CR) / n, f0 = spec.floors.find((f) => f.kind === 'shop') ?? spec.floors[0];
-  spec.floors = [{ ...f0, h: SH, mat: T, trim: T, courseAbove: 0.3 }, ...Array.from({ length: n }, (_, i): FloorSpec => ({ kind: 'single', h, mat: i === 0 || i > 9 ? T : 'brick_paint', trim: T, surround: false, w: 1.15, sill: 0.75, head: h - 0.55, courseAbove: i === 0 || i === 9 ? 0.4 : undefined }))];
+  // from the 1926 photograph, bottom to top (record 812): a banded stone base of two levels, a row in banded stone, eight brick rows, a belt, one brick row, a belt, three in pale terracotta, a row of short windows under the cornice
+  const top = spec.roofH, SH = 7.6, CR = 1.6, n = 14, h = (top - SH - CR) / (n - 0.3), f0 = spec.floors.find((f) => f.kind === 'shop') ?? spec.floors[0];
+  spec.floors = [{ ...f0, h: SH, mat: T, trim: T, courseAbove: 0.3 }, ...Array.from({ length: n }, (_, i): FloorSpec => { const q = i === n - 1 ? h * 0.7 : h; return { kind: 'single', h: q, mat: i === 0 || i > 9 ? T : 'brick_paint', trim: T, surround: false, w: 1.15, sill: i === n - 1 ? 0.55 : 0.75, head: q - 0.55, courseAbove: i === 0 || i === 8 || i === 9 ? 0.4 : undefined }; })];
   spec.tint = { ...spec.tint, brick_paint: [2.65, 1.8, 1.6], limestone_smooth: [0.86, 0.82, 0.74], paint: COPPER }; spec.piers = undefined; spec.lit = undefined; spec.crown = 'bracket'; spec.cornice = { h: CR, proj: 1.25 }; spec.heads = 'lintel';
   spec.faces = spec.faces.map((f) => ({ ...f, bay: 2.35, margin: 0.8, fireEscape: undefined }));
 }

@@ -9,15 +9,15 @@ import type { Kit } from '../kit';
 import { line } from './signs';
 
 type V3 = [number, number, number];
-interface Lot { /** the map's house that stood here, hidden while this stands */ gameId: number; /** east and west end, the street line, the back wall */ x: [number, number]; z: number; back: number; /** the hut: meters from the east end and from the street, its paint */ hut: { s: number; d: number; col: V3; trim: V3 }; /** the gate: from, to (m from the east end) */ gate: [number, number]; pole: number; gas?: boolean; rates: [string, string][] }
+interface Lot { /** the map's house that stood here until engine took it away (a front only stands beside a house the map has) */ old: number; /** the neighbor it stands with */ gameId: number; /** east and west end, the street line, the back wall */ x: [number, number]; z: number; back: number; /** the hut: meters from the east end and from the street, its paint */ hut: { s: number; d: number; col: V3; trim: V3 }; /** the gate: from, to (m from the east end) */ gate: [number, number]; pole: number; gas?: boolean; rates: [string, string][] }
 export const LOTS: Lot[] = [
-  { gameId: 453, x: [-951.35, -979.75], z: -1140.5, back: -1110.6, hut: { s: 17.2, d: 1.1, col: [0.06, 0.048, 0.036], trim: [0.3, 0.26, 0.19] }, gate: [10.2, 16.8], pole: 9.6, rates: [['1 HOUR', '.95'], ['2 HOURS', '1.50'], ['ALL DAY', '2.75']] },
-  { gameId: 351, x: [-1079.4, -1109.4], z: -1140.5, back: -1110.6, hut: { s: 9.4, d: 1.4, col: [0.44, 0.42, 0.34], trim: [0.07, 0.13, 0.1] }, gate: [12.6, 19.2], pole: 20.2, gas: true, rates: [['1 HOUR', '.85'], ['ALL DAY', '2.25'], ['MONTH', 'ASK MANNY']] },
+  { old: 453, gameId: 1298, x: [-951.35, -979.75], z: -1140.5, back: -1110.6, hut: { s: 17.2, d: 1.1, col: [0.06, 0.048, 0.036], trim: [0.3, 0.26, 0.19] }, gate: [10.2, 16.8], pole: 9.6, rates: [['1 HOUR', '.95'], ['2 HOURS', '1.50'], ['ALL DAY', '2.75']] },
+  { old: 351, gameId: 920128, x: [-1079.4, -1109.4], z: -1140.5, back: -1110.6, hut: { s: 9.4, d: 1.4, col: [0.44, 0.42, 0.34], trim: [0.07, 0.13, 0.1] }, gate: [12.6, 19.2], pole: 20.2, gas: true, rates: [['1 HOUR', '.85'], ['ALL DAY', '2.25'], ['MONTH', 'ASK MANNY']] },
 ];
 /** where cars stand: three rows packed to the back wall, and a short row in front that has to be moved first. Facing (-sin yaw, -cos yaw): the street */
 export const LOT_ROWS: { x: number; z: number; yaw: number }[] = LOTS.flatMap((l) => {
   const W = Math.abs(l.x[1] - l.x[0]), n = Math.floor((W - 1.4) / 2.32), at = (s: number, d: number) => ({ x: +(l.x[0] - s).toFixed(2), z: +(l.z + d).toFixed(2), yaw: 0 }), out: { x: number; z: number; yaw: number }[] = [];
-  for (const d of [26.6, 21.1, 15.6]) for (let i = 0; i < n; i++) if ((i * 7 + Math.round(d) * 3 + l.gameId) % 11) out.push(at(1.9 + i * 2.32, d));
+  for (const d of [26.6, 21.1, 15.6]) for (let i = 0; i < n; i++) if ((i * 7 + Math.round(d) * 3 + l.old) % 11) out.push(at(1.9 + i * 2.32, d));
   for (let i = 0; i < n; i++) { const s = 1.9 + i * 2.32; if ((s < l.gate[0] - 1.6 && Math.abs(s - l.hut.s) > 2.6) || s > Math.max(l.gate[1], l.hut.s + 2) + 1.6) out.push(at(s, 9.2)); }
   return out;
 });
@@ -26,12 +26,12 @@ export const LOT_CIRCLES = LOTS.flatMap((l) => [{ x: l.x[0] - l.hut.s - 1, z: l.
 
 export function openLot(l: Lot): BuildingSpec {
   const [xe, xw] = l.x, W = xe - xw, X = (s: number) => xe - s, Z = (d: number) => l.z + d;
-  return { address: '', collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [], blades: [], id: `garment_lot${l.gameId}`, name: 'parking lot, W 37th', gameId: l.gameId, bbox: [xw, xe, l.z, l.back], roofH: 6, seat: [[xe, l.z], [xw, l.z]], proxy: () => { /* a hut and a fence */ },
+  return { address: '', collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [], blades: [], id: `garment_lot${l.old}`, name: 'parking lot, W 37th', gameId: l.gameId, bbox: [xw, xe, l.z, l.back], roofH: 6, seat: [[xe, l.z], [xw, l.z]], proxy: () => { /* a hut and a fence */ },
     build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
       const y = (s: number, d: number) => (t.groundAt(X(s), Z(d)) ?? oy - 0.15) + 0.15, P = (s: number, d: number, h: number): V3 => [X(s), y(s, d) + h, Z(d)];
       // frames: facing the street (s runs west), and across it, seen from the east or from the west
       const front = (s: number, d: number) => { k.f = t.frameFor([X(s), Z(d)], [X(s) - 1, Z(d)], y(s, d)).fr; }, side = (s: number, d: number, east: boolean) => { const g = y(s, d); k.f = (east ? t.frameFor([X(s), Z(d)], [X(s), Z(d) - 1], g) : t.frameFor([X(s), Z(d)], [X(s), Z(d) + 1], g)).fr; };
-      const flat = (pts: [number, number][], h: number, c: V3) => { k.rgb = c; k.worldPoly('roofkit', pts.map(([s, d]) => P(s, d, h)).reverse(), [0, 1, 0]); }, D = l.back - l.z, seed = l.gameId;
+      const flat = (pts: [number, number][], h: number, c: V3) => { k.rgb = c; k.worldPoly('roofkit', pts.map(([s, d]) => P(s, d, h)).reverse(), [0, 1, 0]); }, D = l.back - l.z, seed = l.old;
       k.resetState();
       // the ground: old asphalt in patches, oil under every car, wheel ruts at the gate
       const nx = lod === 2 ? 2 : 6, nz = lod === 2 ? 2 : 6; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = (W * i) / nx, b = (W * (i + 1)) / nx, c = (D * j) / nz, d = (D * (j + 1)) / nz; k.grime = 0.72 + ((i * 7 + j * 5 + seed) % 5) * 0.06; k.worldPoly('roof', [P(a, d, 0.025), P(b, d, 0.025), P(b, c, 0.025), P(a, c, 0.025)], [0, 1, 0]); }
