@@ -638,7 +638,27 @@
         "HALF PAST VEAL"
       ],
       "small": "SCHNITZEL · BEER · CLOCK",
-      "look": "1551 Broadway's side on W 46th St (game house 920209): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late"
+      "look": "Broadway, beside the Embassy (exteriors 8, after a picture of 1975): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late"
+    },
+    {
+      "id": "square.bumpers_arcade",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "BUMPERS"
+      ],
+      "small": "SOUVENIRS · SKILL · CHANGE",
+      "look": "1565 Broadway (game house 920216), amusement arcade; the name three times side by side in outlined letters with bulbs"
+    },
+    {
+      "id": "square.heel_thyself",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "HEEL THYSELF"
+      ],
+      "small": "TWO FLOORS OF SHOES",
+      "look": "1567 Broadway, W 47th St corner (game house 920212), a shoe shop, the name on two dark bands"
     },
     {
       "id": "square.lost_dog_act",

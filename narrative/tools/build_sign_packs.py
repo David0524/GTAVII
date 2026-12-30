@@ -631,7 +631,9 @@ five_and_ten_square|SMALL CHANGE|5 · 10 · 25 · IT ADDS UP|1514 Broadway (game
 dead_shoe_store|WELL HEELED|GONE. LETTERS STAYED|game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the first E fallen off
 shoe_corner|LOOSE LACES|PAIRS $9.95. SINGLES, ASK|1552 Broadway, W 46th St corner, under the champagne sign (game house 920203), blue neon
 savings_corner|MATTRESS SAVINGS BANK|NOW WITHOUT THE LUMPS. 5 1/4%|1568 Broadway, W 47th St corner (game house 920214), bronze capitals on stone
-cuckoo_house|HALF PAST VEAL|SCHNITZEL · BEER · CLOCK|1551 Broadway's side on W 46th St (game house 920209): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late
+cuckoo_house|HALF PAST VEAL|SCHNITZEL · BEER · CLOCK|Broadway, beside the Embassy (exteriors 8, after a picture of 1975): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late
+bumpers_arcade|BUMPERS|SOUVENIRS · SKILL · CHANGE|1565 Broadway (game house 920216), amusement arcade; the name three times side by side in outlined letters with bulbs
+heel_thyself|HEEL THYSELF|TWO FLOORS OF SHOES|1567 Broadway, W 47th St corner (game house 920212), a shoe shop, the name on two dark bands
 wall poster
 lost_dog_act|MISSING: ONE DOG ACT/4 POODLES, 1 LADDER/ASK AT STAGE DOOR|hand-lettered, taped|on hoardings and stage doors
 revival_bill|THE BUTLER'S OTHER WIFE/A PLAY IN THREE ACTS/STAY FOR TWO|two-color window card|on hoardings
