@@ -1,0 +1,12 @@
+diff --git a/src/render/gi/window.ts b/src/render/gi/window.ts
+index 3b46c66c4..911e3ff15 100644
+--- a/src/render/gi/window.ts
++++ b/src/render/gi/window.ts
+@@ -197,6 +197,7 @@ export function nightStops(tex: Uint8Array, at: Place, points: number[][], lamps
+   const B = BOXES.near, f = footprint(at, 'near'); let sum = 0, n = 0;
+   for (const [x, , z] of points) {
+     if (x < f[0] || x > f[2] || z < f[1] || z > f[3]) continue; const g = sampleGround(tex, B, x, z), c = sampleBox(tex, B, x, 0.5, z, [0, 1, 0]); let E = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
++    if (!(E > 0)) continue; // no bake here: the light round the place isn't known, and that is not the same as dark (Herald Square stood 1.5 stops open)
+     for (const l of lamps) { const dx = l.x - x, dz = l.z - z, R = l.kind === 2 ? INCANDESCENT_RANGE : LAMP_RANGE; if (dx * dx + dz * dz > R * R) continue; const h = Math.max(0.5, l.y - g), d2 = dx * dx + dz * dz + h * h, c2 = (h * h) / d2, w = Math.max(0, 1 - (d2 / (R * R)) ** 2) ** 2; E += (k * (l.kind === 2 ? INCANDESCENT_GAIN * (0.5 + 0.5 * c2) : 0.05 + 0.95 * c2) * Math.sqrt(c2) * w) / d2; }
+     sum += Math.log2(Math.max(E, 1e-3)); n++;
+   }
