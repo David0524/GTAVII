@@ -204,7 +204,7 @@
    "storeys": "26 (records; the top is not seen)",
    "use": "hotel or flats, shops below",
    "front": "Hotel McAlpin, 26 storeys, light and dark in three parts. BASE: pale banded stone, shops, then a row of very tall round-arched windows, pale floors above to about the sixth storey, closed by a ledge. SHAFT: dark red-brown brick, close even rows of single and paired windows, long narrow light balconies with railings across several bays at two or three heights, deep upright court between the wings on Broadway. TOP: from about the 21st storey pale again, richly ornamented, with a row of two-storey round arches, patterned dark brick panels at the corners, two strong light ledges, then set-back roof storeys. No single big cornice. In a color postcard of the 1950s the shaft is dark red-brown, the base pale tan-gray, flags stand out over the base.",
-   "confidence": "B",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "name": "Hotel McAlpin",
    "photos1980s": false,
@@ -245,13 +245,28 @@
      "date": "1950s (caption of the page; cars of the middle of the decade)",
      "rights": "reference only",
      "shows": "Broadway side from the south, color: base, shaft, flags, upright sign at the W 34th corner"
+    },
+    {
+     "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+     "archive": "postcard on a page about Gimbels",
+     "date": "about 1969 (file name; after 1967, because Korvettes white front stands)",
+     "rights": "reference only",
+     "shows": "Broadway side from the south, color"
+    },
+    {
+     "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+     "archive": "postcard on a page about Gimbels",
+     "date": "1965 and 1968 (years of the page)",
+     "rights": "reference only",
+     "shows": "two views of the upright sign"
     }
    ],
    "open": [
     "No photograph of its own (condominium lot); only the lower floors are seen at the edge of the neighbors' photographs.",
     "The Sixth Avenue front is not seen.",
     "Grade B: the lower floors in the 1980s photographs of the neighbors agree with 1929; the top is proven for 1929 only.",
-    "Upright sign: in the 1950s tall single letters \"McAlpin\", one under the other, stood out from the corner at W 34th, from just over the pale base up about four or five floors, dark against the light. No picture of 1960 to 1980 found. The hotel was called Sheraton-Atlantic from October 1959 and Hotel McAlpin again from July 1968 to 1976, so the old sign can hardly have stayed unchanged; a sign for 1974 is assumed, and red is not supported."
+    "Upright sign at the W 34th corner, by pictures: 1950s single letters McAlpin, one under the other; 1965 a gray-white panel with dark slanted letters SHERATON-ATLANTIC, nine to ten floors high from just over the pale base; 1968 the same panel red with white letters; about 1969, after the old name came back, the panel is GONE and single dark letters hang there again under a light bracket. The letters cannot be read in the small picture; McAlpin fits their number and the name of July 1968 to 1976. No picture of 1970 to 1978 found.",
+    "Grade A for shaft, base and sign corner (picture of about 1969); the ornamented top is proven for 1929."
    ]
   },
   "61": {
