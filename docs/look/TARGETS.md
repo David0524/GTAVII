@@ -127,3 +127,17 @@ Share of light given back, for base color textures without baked light or shade.
 1. A white, a gray (0.18) and a black card, a light and a dark face, and a taxi, on the sidewalk in sun and in shade. If these seven are right, the street will be.
 2. Turn off all but one light, one after the other, and compare with sections 1 and 2. Every lamp and window must fit the same exposure.
 3. Take the same frame at 13:00, 19:15, 20:45, 22:30, under cloud and in rain without touching a single number in between.
+
+## Street in open shade by day (30 December, Fifth and W 23rd after rain, 18:10, sun 24 degrees)
+
+Middle value of the street band (44 to 67 % of the picture's height) in 17 daylight reference photographs: mostly 90 to 145 of 255. The game: 69.
+The same street with the eye opened further (light only, nothing else changed; the sky stays as it is; board `day_shade_eye.jpg`, top +0, bottom +1.1):
+
+| stops more | street band 5/25/50/75/95 % | wall in the sun | sidewalk in shade |
+| --- | --- | --- | --- |
+| 0 | 28 48 69 92 145 | 176 167 148 | 72 |
+| 0.5 | 32 54 76 99 157 | 192 182 162 | 80 |
+| 0.8 | 33 58 80 102 159 | 201 192 170 | 87 |
+| 1.1 | 36 62 87 110 169 | 210 200 178 | not measured, a cab in the way |
+
+Wanted: one stop more when the ground ahead lies in shade by day. The traffic moved between the four, so the band's numbers are good to a few steps only.
