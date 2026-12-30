@@ -859,6 +859,8 @@ export class Animator {
    * which pushed the shoulders out under every shirt and jacket (tools/characters/arm-hang.ts). Sideways angle only: the swing stays.
    * Not over an action, a weapon, a jog, a crouch or a posed idle (hands behind, in the pockets). ?oldarms
    */
+  /** the side of this person's hips as dressed, from the middle (m); 0: not measured yet (Character) */
+  hipSide = 0;
   private hangArms(out: Pose, moveW: number, crouch: boolean, girth: number) {
     const J = this.restJoints!, gait = this.uprightW, still = this.idleName === 'idle_relaxed' || this.idleClip === this.c.idle_relaxed || this.idleClip === this.c.idle_heat;
     let w = this.grounded && !crouch ? (1 - moveW) * (still && !this.stands ? 1 : 0) + Math.max(0, moveW - gait.jog - gait.sprint - this.natural) : 0;
@@ -870,7 +872,7 @@ export class Animator {
     // and no free arm hangs into the hips: with narrow shoulders the filmed one ended in the thigh, hand and all. From the shoulder to a hand's breadth outside the hip, at least this far out
     const held = this.walk >= 0 && (this.lib.clips[this.walk].info as { arms?: string }).arms === 'held' ? 1 - moveW : 1 - this.restHeld * (1 - moveW), out0 = this.walk >= 0 && this.grounded && !crouch ? free * held : 0;
     // (the upper arm gives the room, as elbows do; the forearm goes on hanging within 6 degrees of straight down)
-    const bone = (a: number, b: number) => Math.hypot(J[a * 3] - J[b * 3], J[a * 3 + 1] - J[b * 3 + 1], J[a * 3 + 2] - J[b * 3 + 2]), room = J[JI.thigh_l * 3] + HIP_FLESH - 0.014 * (1 - moveW) + girth * 0.1 - J[JI.upperarm_l * 3];
+    const bone = (a: number, b: number) => Math.hypot(J[a * 3] - J[b * 3], J[a * 3 + 1] - J[b * 3 + 1], J[a * 3 + 2] - J[b * 3 + 2]), room = (this.hipSide > 0 ? this.hipSide + HAND_ROOM : J[JI.thigh_l * 3] + HIP_FLESH + girth * 0.1) - 0.006 * (1 - moveW) - J[JI.upperarm_l * 3];
     const leastFore = Math.min(0.088, Math.max(0.02, room)), leastUp = Math.min(0.229 + Math.max(0, girth - 0.05) * 1.2, Math.max(0.05, (room - bone(JI.lowerarm_l, JI.hand_l) * leastFore) / bone(JI.upperarm_l, JI.lowerarm_l)));
     if (w < 0.01 && this.liftW < 0.01 && clear < 0.01 && out0 < 0.01) return;
     for (let i = 0; i < 4; i++) QT[i] = out.q[JI.pelvis * 4 + i];
@@ -884,9 +886,11 @@ export class Animator {
       const cl = s > 0 ? JI.clavicle_l : JI.clavicle_r, up = s > 0 ? JI.upperarm_l : JI.upperarm_r, lo = s > 0 ? JI.lowerarm_l : JI.lowerarm_r, ha = s > 0 ? JI.hand_l : JI.hand_r;
       // (the collarbones let down a little: raised, they put the shoulders level with the chin; oversight on board 184)
       rotLocal(out, cl, 0, 0, s * ARM_HANG.lift * this.liftW); const bag = s > 0 ? clear : 0; if (w < 0.01 && bag < 0.01 && out0 < 0.01) continue; mulQ(QP, QT, 0, out.q, cl * 4); let gave = 0; // (how far the upper arm was moved out: the forearm does not go with it)
+      // walking, the hand needs its room only while it goes past the thigh: ahead of it and behind it the arm is the filmed one, and the forward hand comes in toward the middle
+      let past = 1; if (moveW > 0.01) { mulQ(QC, QP, 0, out.q, up * 4); rotV(VD, QC, J[lo * 3] - J[up * 3], J[lo * 3 + 1] - J[up * 3 + 1], J[lo * 3 + 2] - J[up * 3 + 2]); let dz = VD[2]; mulQ(QC, QC, 0, out.q, lo * 4); rotV(VD, QC, J[ha * 3] - J[lo * 3], J[ha * 3 + 1] - J[lo * 3 + 1], J[ha * 3 + 2] - J[lo * 3 + 2]); dz += VD[2]; past = 1 - moveW * sm(0.11, 0.24, Math.abs(dz)); }
       for (const [j, child, want, off, least0] of [[up, lo, ARM_HANG.upper + girth * 0.6, 0.27, leastUp], [lo, ha, ARM_HANG.fore + girth * 0.3, 0.16, leastFore]] as const) {
         mulQ(QC, QP, 0, out.q, j * 4); rotV(VD, QC, J[child * 3] - J[j * 3], J[child * 3 + 1] - J[j * 3 + 1], J[child * 3 + 2] - J[j * 3 + 2]);
-        const least = j === up ? least0 + sway(s) : least0, side = Math.atan2(VD[0] * s, Math.max(0.02, -VD[1])), own = (want - side) * w, clearBag = Math.max(0, off + girth * 0.4 - side - own) * bag, loose = side - least - 0.03, /* (standing, an arm that hung farther out than it must comes in to the body: performers stood like gunslingers) */ rule = (j === up ? (loose > 0 ? -0.85 * loose * (1 - moveW) : Math.max(0, least - side - own)) : Math.max(least, Math.min(side - gave, moveW > 0.5 ? 9 : least + 0.03)) - side - own) * out0, add = bag > 0.01 ? Math.max(clearBag, rule) : rule, d = (own + add) * s; if (j === up) gave = add - Math.min(add, clearBag); // (+ = away from the body)
+        const least = j === up ? least0 + sway(s) : least0, side = Math.atan2(VD[0] * s, Math.max(0.02, -VD[1])), /* (walkers hold the upper arm 6.4 degrees out, 0.6 to 12.8 in 36 people (PMC6935151); a performer in a suit with markers up to 21: what is past 8 comes in by four fifths) */ tight = j === up ? 0.8 * Math.max(0, side - 0.14 - girth * 0.5) * moveW : 0, own = (want - side) * w, clearBag = Math.max(0, off + girth * 0.4 - side - own) * bag, loose = side - least - 0.03, /* (standing, an arm that hung farther out than it must comes in to the body: performers stood like gunslingers) */ rule = (j === up ? (loose > 0 && moveW < 0.5 ? -0.85 * loose * (1 - moveW * 2) : Math.max(0, least - side - own + tight) * past - tight) : Math.max(least * past - 0.12 * (1 - past), Math.min(side - gave, moveW > 0.5 ? 9 : least + 0.03)) - side - own) * out0, add = bag > 0.01 ? Math.max(clearBag, rule) : rule, d = (own + add) * s; if (j === up) gave = add - Math.min(add, clearBag); // (+ = away from the body)
         // turned about the body's forward axis: local' = parent^-1 . Rz(d) . parent . local
         const c = Math.cos(d / 2), n = Math.sin(d / 2); rotV(VD, [-QP[0], -QP[1], -QP[2], QP[3]], 0, 0, 1);
         QR[0] = VD[0] * n; QR[1] = VD[1] * n; QR[2] = VD[2] * n; QR[3] = c;
@@ -945,7 +949,7 @@ export class Animator {
    * moves at exactly the ground's speed and the knees keep their own bend. The hips come down where a longer step needs it.
    */
   private stepOut(p: Pose, k: number, ci: number) {
-    const lift = ci === this.run ? Math.min(1, Math.pow(k, 1.6)) : Math.sqrt(k), m = this.lib.mean(ci), ka = Math.min(1.35, Math.max(0.5, k)) * this.armSwing * (1 + 0.1 * Math.sin(this.time * 0.61 + this.p.age) + 0.07 * Math.sin(this.time * 0.23 + this.p.stride * 40)); // (nobody swings two strides alike)
+    const lift = ci === this.run ? Math.min(1, Math.pow(k, 1.6)) : Math.sqrt(k), m = this.lib.mean(ci), ka = Math.min(1.35, Math.max(0.5, k)) * this.armSwing * (ci !== this.run && this.lib.clips[ci].info.name === 'walk_reserved' ? 2 : 1) /* (its performer all but held them still: 5 to 15 degrees; 36 measured walkers 24.5, never under 10.8 (PMC6935151)) */ * (1 + 0.1 * Math.sin(this.time * 0.61 + this.p.age) + 0.07 * Math.sin(this.time * 0.23 + this.p.stride * 40)); // (nobody swings two strides alike)
     for (let i = 0; i < WARP_ARMS.length; i++) extrapolate(m.q, p.q, WARP_ARMS[i], ka);
     if (!this.restJoints || Math.abs(k - 1) < 0.01) return;
     this.fkLegs(p); const z0 = this.restPelvis[2]; let drop = 0, rise = 1;
@@ -1096,7 +1100,7 @@ const SAID_ARMS = [JI.upperarm_l, JI.lowerarm_l, JI.upperarm_r, JI.lowerarm_r];
 const ARMS = (s: 'l' | 'r') => { const m = new Uint8Array(NUM_JOINTS); JOINTS.forEach((_, i) => { let k: number = i; while (k > 0 && k !== JI[`clavicle_${s}`]) k = JOINTS[k].parent; if (k === JI[`clavicle_${s}`]) m[i] = 255; }); return m; };
 const HEAD1 = new Uint8Array(NUM_JOINTS);
 const ARM_MASK = { l: ARMS('l'), r: ARMS('r') }, TRUNK_MASK = (() => { const m = new Uint8Array(NUM_JOINTS); for (const n of MASKS.upper) if (!ARM_MASK.l[JI[n]] && !ARM_MASK.r[JI[n]]) m[JI[n]] = 255; return m; })();
-const /** how fast the beat of the steps slows, at most (strides a second, each second) */ BEAT_FALL = 0.3, TOGETHER = 0.85, WRIST_IN = 0.24, /** how far a heavy man leans his chest back (rad) */ BELLY = 0.12, /** from the hip joint out past the thigh's flesh to the middle of a hand (m) */ HIP_FLESH = 0.168;
+const /** how fast the beat of the steps slows, at most (strides a second, each second) */ BEAT_FALL = 0.3, TOGETHER = 0.85, WRIST_IN = 0.24, /** how far a heavy man leans his chest back (rad) */ BELLY = 0.12, /** from the hip joint out past the thigh's flesh to the middle of a hand (m) */ HIP_FLESH = 0.168, /** from the cloth over the hip to the middle of the hand beside it (m) */ HAND_ROOM = 0.02;
 /** p.q[j] = p.q[j] * rotation by a about the unit axis ax */
 const rotLocalAfter = (p: Pose, j: number, ax: number[], a: number) => { const n = Math.sin(a / 2); QI[0] = ax[0] * n; QI[1] = ax[1] * n; QI[2] = ax[2] * n; QI[3] = Math.cos(a / 2); mulQ(QC, p.q, j * 4, QI, 0); for (let c = 0; c < 4; c++) p.q[j * 4 + c] = QC[c]; };
 /** knee flexion for a hip-to-ankle distance L, thigh A and shin B */

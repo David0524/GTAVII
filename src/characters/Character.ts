@@ -1236,6 +1236,7 @@ export class Character {
     this.stairT = Math.max(0, this.stairT - dt / 0.9);
     this.animator.stair = this.stairT * this.stairSign;
     this.reloadStep(dt); this.guardStep(dt);
+    if (!this.animator.hipSide && this.meshes.length) this.animator.hipSide = this.hipSide();
     this.animator.update(dt);
     // apply pose
     const pose = this.animator.pose;
@@ -1505,6 +1506,12 @@ export class Character {
   }
   /** where the trousers' side is at the hip (their pockets) and the shirt's front at the breastbone, on the drawn body at rest (m) */
   private cloth: { of: unknown; side: number; /** the front of the hip where the pocket opens */ open: number; y: number; front: number; my: number } | null = null;
+  /** how far out the hips go as dressed, from the thigh's joint down to where the fingers hang (jacket and skirt included), for the arms to pass beside them */
+  private hipSide() {
+    const J = this.asm.joints, y = J[JI.thigh_l * 3 + 1], z0 = J[JI.pelvis * 3 + 2], far = J[JI.lowerarm_l * 3] - 0.06; let side = 0;
+    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P || /hair/i.test(me.name)) continue; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), v = P.getY(i); if (x < far && v < y + 0.05 && v > y - 0.17 && Math.abs(P.getZ(i) - z0) < 0.07) side = Math.max(side, x); } }
+    return side;
+  }
   private clothAt() {
     const of = this.meshes[0]?.geometry; if (this.cloth?.of === of && this.cloth) return this.cloth; const J = this.asm.joints, y = J[JI.thigh_l * 3 + 1] + 0.01, z0 = J[JI.pelvis * 3 + 2], my = J[JI.neck_01 * 3 + 1] - 0.16; let side = 0.13, open = 0.05, front = J[JI.spine_03 * 3 + 2] + 0.08;
     for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P || /hair/i.test(me.name)) continue; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), v = P.getY(i), z = P.getZ(i); if (x < 0.26 && Math.abs(v - y) < 0.02 && Math.abs(z - z0) < 0.09) side = Math.max(side, x); if (x < 0.025 && Math.abs(v - my) < 0.02) front = Math.max(front, z); } }

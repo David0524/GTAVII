@@ -449,3 +449,9 @@ No filmed take of either is among the sources we may ship, so `Character.sitDown
 - How long: healthy young adults 1.51 to 2.42 s on average in one review, 3.3 s in another study that counts from the first sign of movement to standing quite still. Ours: 1.7 s and up to 0.9 s more for the old and the very heavy, plus the time the feet need.
 - When the seat is left and how far the trunk leans then: about 27 to 33% of the time; 59 degrees of trunk flexion (plus or minus 18) in one study. Ours: the hips leave at about a third, the trunk leans 38 to 48 degrees on top of how the person sits.
 - Sitting down is not the same film backward: the thighs brake the fall ([PMC11112120](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11112120/)). Ours leans a little less, the hips go back before they go down, and the feet find their place only once the seat has the weight.
+
+## 10. The arms in walking, seen from the front
+
+Measured on 36 healthy adults at their own pace, 1.27 m/s ([PMC6935151](https://pmc.ncbi.nlm.nih.gov/articles/PMC6935151), table 2; read on 30 December 2026): upper arm out from the body 6.4 ± 3.1 degrees on average (0.6 to 12.8), at most 9.4 ± 3.3; front to back 24.5 ± 8.5 degrees (10.8 to 54.6); elbow bent 11.9 ± 6.0 on average, 27.4 ± 7.9 at most.
+
+Ours stood 13 to 16 degrees out on everybody: a rule that kept hands out of the hips guessed the hips too wide and held for the whole stride. Now the room is each person's own clothed width, only while the hand goes past the thigh, and a performer's arm that hung too far out comes in: Teddy 10.7, Delphine 9.0, passer-by 12 7.0, passer-by 5 12.5 (narrow shoulders, wide hips), Nick 13.0 (heavy). `npx tsx tools/characters/arm-hang.ts`, `arm-clear.ts`.
