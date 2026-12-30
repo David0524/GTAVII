@@ -2078,10 +2078,10 @@ async function main() {
   /** (ms) voices run by the real clock, and so do the cuts to them: on a slow machine the short last line was over before the picture had changed */
   let cutAt = performance.now();
   const cuts = createTalkCuts(), unseen = new Set<unknown>(); let unseenT = 0;
-  const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body) : who === '@ahead' ? { x: player.pos.x - Math.sin(player.heading) * 1.4, y: player.pos.y, z: player.pos.z - Math.cos(player.heading) * 1.4, head: 1.5 } : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5, phone: true }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
+  const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body, chair.at?.yaw) : who === '@ahead' ? { x: player.pos.x - Math.sin(player.heading) * 1.4, y: player.pos.y, z: player.pos.z - Math.cos(player.heading) * 1.4, head: 1.5 } : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5, phone: true }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
   const talkLight = createTalkLight(), speakerBody = (who: string) => (who === '@lead' ? body : castStage.bodies().find((b) => b.who === who)?.ch ?? companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`))?.ch ?? null) as Parameters<typeof talkLight.update>[2];
   /** "Sit and eat with Mi-sook": he sits for that talk (staging's `lead_slot`), and stands again where he stood before it */
-  const chair = { key: '', at: null as { x: number; y: number; z: number; yaw: number; seat: number } | null, from: null as { x: number; y: number; z: number } | null };
+  const chair = { looks: false, look: new THREE.Vector3(), key: '', at: null as { x: number; y: number; z: number; yaw: number; seat: number } | null, from: null as { x: number; y: number; z: number } | null };
   // the people of the next film load while he walks to it, one after the other (oversight, 25 Dec: the real cure for black before a scene). Low keeps its own cutscene heads apart, for memory
   /** what somebody at his side says to the wrong way and to a stranger struck (engine/companionTalk) */
   let besideLeg = -1; const besideTick = () => {
@@ -2107,6 +2107,9 @@ async function main() {
       chair.at = key === 'meal' ? meal.at : key ? castStage.leadSeat(room!, role!, (q) => !sim || !([sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]).some((l) => l.some((n) => Math.abs(n.y - q.y) < 1.4 && Math.hypot(n.x - q.x, n.z - q.z) < 0.45))) : null; chair.from = chair.at ? { x: player.pos.x, y: player.pos.y, z: player.pos.z } : null;
       if (chair.at) { const q = chair.at; body3.setSeat?.(new THREE.Matrix4().makeRotationY(q.yaw).setPosition(q.x, q.y + q.seat, q.z), { hip: true, clip: 'sit' }); }
     }
+    // sitting, he can't turn to whom he talks with: his head does (he told the pot on the table about Carl's money, M7)
+    { const by = missions?.speaker, to = missions?.listener, lead = party.activeId, w = !chair.at || key === 'meal' ? null : by && by !== lead ? by : to && /^(char|npc)\./.test(to) && to !== lead ? to : missions?.scenePartner ?? null, q = w ? talkerFor(w) : null;
+      if (q) { (body as unknown as { lookAt?(p: THREE.Vector3 | null): void }).lookAt?.(chair.look.set(q.x, q.y + q.head, q.z)); chair.looks = true; } else if (chair.looks) { chair.looks = false; (body as unknown as { lookAt?(p: THREE.Vector3 | null): void }).lookAt?.(null); } }
     if (chair.at) player.teleport(chair.at.x, chair.at.y, chair.at.z, chair.at.yaw + Math.PI); // (a player's heading looks down -z, a seat's yaw down +z)
   };
   // sitting down to eat at a counter (engine/sitMeal; content/food.json `sit`): a free stool of a diner that is open, nothing else going on
