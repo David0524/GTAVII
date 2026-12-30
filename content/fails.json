@@ -2,7 +2,7 @@
  "id": "fails",
  "note": "What is said when the player fails and tries again. Built by narrative/tools/build_fails.py.",
  "how": {
-  "own": "own['<mission id>#<objective id>'].fail: play line 1 on the first fail, line 2 on the second, then the pool. .retry works the same way when the player starts again.",
+  "own": "own['<mission id>#<objective id>'].fail: play line 1 on the first fail, line 2 on the second, then the pool. .retry works the same way when the player starts again. .hurt, where there is one, is played instead of .fail when the person the player protects goes down: line 1 the first time, line 2 the second.",
   "pools": "pools[<lead>].fail.<lost|spotted|photo|late> and .retry.<combat|any>; one shuffle bag each, no line twice until the bag is empty.",
   "silent": "wasted or arrested outside a fight: street.down or street.arrested. In a fight, own.fail is somebody else's line, so it plays over the fall.",
   "speaker": "A speaker who isn't there is heard as a shout from the direction he left in; '(Payphone)' lines play on the phone filter."
@@ -16,7 +16,8 @@
   "wasted": "You went down.",
   "arrested": "You were arrested.",
   "{who} died": "{who} is dead.",
-  "{who} went down": "{who} went down."
+  "{who} went down": "{who} went down.",
+  "{who} got hurt": "{who} got hurt."
  },
  "own": {
   "mission.dusk_on_broadway#o7": {
@@ -1191,6 +1192,20 @@
      "speaker": "char.teddy_arce",
      "emotion": "firm",
      "text": "They came to break up a walk. On Broadway. With Odessa in it."
+    }
+   ],
+   "hurt": [
+    {
+     "id": "h1",
+     "speaker": "char.odessa_pruitt",
+     "emotion": "fierce",
+     "text": "I'm down. I'm not done. Somebody pick up my sign."
+    },
+    {
+     "id": "h2",
+     "speaker": "npc.marcher",
+     "emotion": "shaken",
+     "text": "They knocked down Mrs. Pruitt! Make room! Let her breathe!"
     }
    ]
   },

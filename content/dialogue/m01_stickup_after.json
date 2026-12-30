@@ -57,16 +57,34 @@
       "text": "Starting tomorrow. Tonight Mr. Lefkowitz and I mind the desk. We're awake now."
     },
     {
+      "id": "l5b",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "gruff",
+      "text": "The third floor passed a hat. Eight dollars and a button. Get yourself some supper."
+    },
+    {
+      "id": "l5c",
+      "speaker": "char.teddy_arce",
+      "emotion": "moved",
+      "text": "I turned down a thousand tonight, Mrs. Pruitt."
+    },
+    {
+      "id": "l5d",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "dry",
+      "text": "That was his money. This is ours. The button is Mr. Lefkowitz's."
+    },
+    {
       "id": "l6",
       "speaker": "char.odessa_pruitt",
       "emotion": "warm",
-      "text": "Your mother rang at nine. There's rice on her stove, any hour. She didn't say please."
+      "text": "Your mother rang at nine. She says eat something. She didn't say please."
     },
     {
       "id": "l7",
       "speaker": "npc.sro_resident",
       "emotion": "eager",
-      "text": "Or Takis, Ninth and Twenty-Third. Some fella squeezes him nights. Help him, you eat."
+      "text": "Takis is open, Ninth and Twenty-Third. Some fella squeezes him nights. Help him, you eat."
     },
     {
       "id": "l8",
