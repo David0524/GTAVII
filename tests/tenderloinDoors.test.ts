@@ -6,7 +6,7 @@ import { buildHeroBuilding, frameFor, shopEdges } from '../src/world/exteriors/f
 /** the glass carries its shop kind in the fraction of vertex blue: 0.5 + kindId / 64 (facade.ts shopRGB). 13 = a building's entrance hall */
 const HALL = 13, kindOf = (b: number) => Math.round((b - Math.floor(b) - 0.5) * 64);
 test('behind the glass beside a hotel, lobby or office door stands an entrance hall, never a shop', () => {
-  let doors = 0; const wrong: string[] = [], SALON = new Set(['tl2291_0']); // (Kallis' fur salon: a clothing window until its live room opens)
+  let doors = 0; const wrong: string[] = [], SALON = new Set(['tl2291_0', 'tl_1250_hanyang' /* a restaurant with a double door of its own */]); // (Kallis' fur salon: a clothing window until its live room opens)
   for (const spec of Object.values(AREA_BUILDINGS)) {
     if (spec.build || spec.floors[0]?.kind !== 'shop' || !spec.faces.some((f) => f.doors?.some((d) => d.w >= 1.5 || d.kindId === HALL))) continue;
     for (const lod of [0, 1, 2] as const) {
