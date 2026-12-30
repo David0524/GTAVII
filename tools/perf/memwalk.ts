@@ -34,12 +34,14 @@ await page.addInitScript(() => { const G = WebGL2RenderingContext.prototype as a
 /** MB by kind of process, of this browser only */
 const proc = () => { const up = new Map<number, number>(), info: { pid: number; mb: number; type: string }[] = []; for (const l of execSync('ps -eo pid=,ppid=,rss=,args=', { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n')) { const m = l.trim().match(/^(\d+)\s+(\d+)\s+(\d+)\s+(.*)$/); if (!m) continue; up.set(+m[1], +m[2]); info.push({ pid: +m[1], mb: +m[3] / 1024, type: m[4].match(/--type=([\w-]+)/)?.[1] ?? 'browser' }); }
   const mine = (p: number) => { for (let k = 0; p && k < 12; k++) { if (p === root) return true; p = up.get(p) ?? 0; } return false; }, o: Record<string, number> = {}; for (const i of info) if (mine(i.pid)) o[i.type] = Math.round((o[i.type] ?? 0) + i.mb); return o; };
-const cdp = await page.context().newCDPSession(page), rows: Record<string, unknown>[] = [];
+const cdp = await page.context().newCDPSession(page), rows: Record<string, unknown>[] = []; let had = new Map<string, number>();
 const sample = async (where: string, gc = false) => {
   if (gc) { await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage'); await new Promise((r) => setTimeout(r, 3000)); }
   const h = await cdp.send('Runtime.getHeapUsage') as { usedSize: number; backingStorageSize?: number }, p = proc();
   const g = await page.evaluate(() => { const w = window as any, G = w.__perf.gl, I = w.__T74.renderer.info.memory, live = (k: string) => (G.created[k] ?? 0) - (G.deleted[k] ?? 0); return { glTex: Math.round(G.texBytes / 1048576), glBuf: Math.round(G.bufBytes / 1048576), textures: live('Texture'), buffers: live('Buffer'), programs: live('Program'), geometries: I?.geometries }; });
   const r = { s: Math.round((Date.now() - t0) / 1000), where, gc, page: p.renderer, gpu: p['gpu-process'], heap: Math.round(h.usedSize / 1048576), arrays: Math.round((h.backingStorageSize ?? 0) / 1048576), ...g }; rows.push(r); say(JSON.stringify(r)); fs.writeFileSync(path.join(OUT, 'rows.json'), JSON.stringify(rows));
+  if (gc) { const t = await page.evaluate(() => { const G = (window as any).__perf.gl; return { t: G.tex2d, a: G.arrayList() }; }) as { t: Record<string, [number, number]>; a: Record<string, [number, number]> }, now = new Map(Object.entries({ ...t.t, ...t.a }).map(([k, v]) => [k, v[0]])); // which textures came or went since the last end
+    const d = [...new Set([...now.keys(), ...had.keys()])].map((k) => [k, (now.get(k) ?? 0) - (had.get(k) ?? 0)] as const).filter((e) => e[1]); if (had.size) say('textures since the last end: ' + d.map(([k, n]) => `${n > 0 ? '+' : ''}${n} ${k}`).join('; ')); had = now; }
 };
 const fronts = async () => { const end = Date.now() + 300_000; for (let n = 0; n < 3;) { const f = await page.evaluate(FRONTS) as { ready: boolean }; n = f.ready ? n + 1 : 0; if (Date.now() > end) { say('fronts not complete after 5 min ' + JSON.stringify(f).slice(0, 300)); return false; } await new Promise((r) => setTimeout(r, 1000)); } return true; };
 let failed = false;

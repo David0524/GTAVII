@@ -176,7 +176,7 @@ const geoBytes = (g: number) => { let b = 0; const seen = new Set<number>(); con
 for (const r of groups.values()) for (const g of r.geos) r.s += geoBytes(g);
 let det = 0, detN = 0; for (const [k, r] of groups) if (k.startsWith('DETACHED')) { det += r.s; detN += r.n; }
 out.push('## three RenderObjects by object (DETACHED = the object is no longer under the Scene: removed without geometry.dispose())', '', `Detached: ${detN} render objects, ${MB(det)} MB of geometry buffers (each geometry counted once per group).`, '');
-out.push(...[...groups].sort((a, b) => b[1].s - a[1].s).slice(0, 18).map(([k, r]) => `- ${MB(r.s)} MB · ${r.n} RO · ${r.geos.size} geometries · ${k}`), '');
+out.push(...[...groups].sort((a, b) => b[1].s - a[1].s).slice(0, Math.max(18, TOP)).map(([k, r]) => `- ${MB(r.s)} MB · ${r.n} RO · ${r.geos.size} geometries · ${k}`), '');
 fs.writeFileSync(path.join(path.dirname(file), 'heap.md'), out.join('\n') + '\n');
 fs.writeFileSync(path.join(path.dirname(file), 'heap.json'), JSON.stringify({ totalMB: +MB(total), arrayBuffersMB: +MB(totalAb), unattributedMB: +MB(un.s), streams: Object.fromEntries(streams), owners: rows }, null, 1));
 console.log(out.slice(0, 40).join('\n'));

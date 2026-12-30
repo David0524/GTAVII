@@ -1,0 +1,39 @@
+# High's memory over a longer walk: KIT ec4861d42 (12-30)
+
+`tools/perf/memwalk.ts`: one page on High, camera at 2.5 m/s from Madison Square up Fifth to W 34th and over to the Corwin (842 m), back, and the same again: 3.4 km in 24 minutes.
+Draws dropped, uploads kept. At each end garbage was collected and the fronts were complete. No page errors. Software rendering, 960x540.
+
+## Level, or growing?
+
+| MB, after garbage collection | start | far end 1 | home 1 | far end 2 | home 2 |
+|---|---|---|---|---|---|
+| page + drawing process | 6114 | 6717 | 7016 | 7376 | 7034 |
+| page | 2695 | 2823 | 3079 | 3327 | 2888 |
+| drawing process | 3419 | 3894 | 3937 | 4049 | 4146 |
+| JS heap | 145 | 182 | 185 | 199 | 224 |
+| arrays in the page | 1337 | 1495 | 1423 | 1924 | 1452 |
+| GL buffers | 729 | 910 | 783 | 764 | 799 |
+| GL textures, count | 214 | 258 | 263 | 264 | 280 |
+
+It rises by 0.9 GB on the first round, while streets load for the first time, and then stays about level: 7016 and 7034 MB at home. **No large leak.** Two things still creep on the second round:
+the drawing process (+209 MB, with 17 textures more) and the JS heap (+39 MB). Two rounds cannot tell whether that stops; a run of four rounds follows.
+The highest reading was 8.2 GB, on the second way back at 205 m. The peaks (0.5 GB of arrays more, for 15 to 30 s) fit a new merged set of fronts standing beside the old one.
+
+## The five largest parts (home 2)
+
+| | part | MB | where |
+|---|---|---|---|
+| 1 | what the software renderer adds: compressed textures unpacked, compiled shaders, its own copies | about 2700 | drawing process; the remainder, not measured by itself. A graphics card does not have most of it |
+| 2 | **the modelled fronts' geometry** | **877 in the page** + about 411 of GL buffers | 466 as each building's own arrays, 411 as the merged set, kept after it is uploaded |
+| 3 | textures, in their real formats | 570 | GL; the largest: material arrays 1024x1024x21 (84), people's heads 512x512 uncompressed (49) |
+| 4 | JS heaps | 473 | page 237, workers 236 |
+| 5 | all other GL buffers | about 390 | vehicles, vegetation, furniture, people, chunks |
+
+What the game itself puts on a graphics card is thus about 1.5 GB: buffers 799, textures 570, render targets 93 (at 960x540; these grow with the window).
+In the page after the fronts: vehicles' arrays about 185 MB, people's about 100 MB.
+
+## What to do about the largest
+
+1. **Let go of the merged set's vertex arrays once they are uploaded**, as `World.releaseUploaded` does for the chunks. `src/world/ExteriorHeroes.ts`, `mergedSet`: the arrays stay held twice over, by the
+   geometry's attributes and by `parts` (`MergedHeroes.arrays`). Only the index is rewritten later. Expected: about 330 MB less in the page (411 less the index), and 330 less at each rebuild's peak. Not tried.
+2. **Smaller vertices**: normal and colour are 3 floats each (`meshes()`: 44 bytes a vertex). As 4 bytes each: 28, a third less in the page, on the card and in every upload. Not tried.
