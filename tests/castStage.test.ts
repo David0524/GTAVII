@@ -291,3 +291,11 @@ test('his back to a wall, and spoken to from beside it: off the wall and round t
   const beside = await run(0.2, 1.8); assert.ok(Math.abs(beside.y0 + Math.PI / 2) < 0.1, `leans: ${beside.y0}`); assert.deepEqual(beside.stopped, ['lean_wall']); assert.ok(beside.off < 0.2, `turned to him, ${beside.off}`);
   const front = await run(-1.8, 0.3); assert.deepEqual(front.stopped, [], 'from the front he stays as he is');
 });
+
+test('he who was talking fights now: his standing copy is gone as soon as the fighter is there, the other one stays (M8, two Lonnies)', async () => {
+  const here = new Set<string>(); let fights = false; const s = createCastStage({ ready: () => true, player: () => ({ x: 0, y: 0, z: 4 }), road: () => 0, ground: (x) => ground(x), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, bind: () => ({ down: false, release: () => {} }), fights: (w) => fights && w === 'char.lonnie_gage',
+    spawn: async (who) => { const o = new THREE.Object3D(); here.add(who); return { object: o, setDowned() {}, ...turns(o), dispose() { here.delete(who); }, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
+  const tick = async () => { for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  const go = s.stage([{ who: 'char.lonnie_gage' }, { who: 'char.jimmy_brannock' }], { x: 0, z: 0 }, null); await tick(); assert.equal(here.size, 2);
+  fights = true; go(); await tick(); assert.deepEqual([...here], ['char.jimmy_brannock']); fights = false; await tick(); assert.equal(here.has('char.lonnie_gage'), false, 'nor does he come back beside the one on the ground');
+});

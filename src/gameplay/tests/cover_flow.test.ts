@@ -40,3 +40,9 @@ test('slide along the car, round its corner, then cover to cover to the newsstan
   assert.equal(r.g.takeCoverAt(target!.id)!.obj, 'stand');
   assert.equal(r.g.coverState()!.height, 'high');
 });
+
+test('he walks off, or climbs up from it: no longer in cover, and he may fire again', () => {
+  const r = street(); assert.ok(r.g.toggleCover()); r.g.update(0.05); assert.ok(r.g.pc.cover, 'beside the car');
+  r.pos[1] = 3; r.g.update(0.05); assert.equal(r.g.pc.cover, null, 'up a ladder'); r.pos[1] = 0;
+  assert.ok(r.g.toggleCover()); r.pos[0] = 9; r.g.update(0.05); assert.equal(r.g.pc.cover, null, 'eight metres off');
+});

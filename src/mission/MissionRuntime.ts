@@ -254,6 +254,8 @@ export interface MissionHost {
   stage?(people: StagePerson[], at: { x: number; z: number }, room: string | null, cell?: string): () => void;
   /** an elevator has him: its dark is on the screen */
   riding?(): boolean;
+  /** a short dip to black before this talk, in which who has said goodbye goes (M7: the nurse, before Ma hears about Carl's money). True while it lasts */
+  interval?(mission: string, objective: string): boolean;
   /** a scene begins: what he has in his hand goes away (he talked to Mayhew with the gun out, and the street called the police on him) */
   putAway?(): void;
   /** narrative's staging for a dialogue objective (content/scene_staging.json), if it has one */
@@ -930,6 +932,9 @@ export class MissionRuntime {
 
   /** What a dialogue waits for before it begins: the police off his back, and the player in the room it is set in. */
   private notYet(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
+    return this.waits(a, o, p, dt) || (o.type === 'dialogue' && !!this.host.interval?.(a.def.id, o.id));
+  }
+  private waits(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
     if (this.host.riding?.()) return true; // on the floor already and still in the elevator's dark: the whole film of M17 ran behind its dial
     if (a.gaveUp === a.idx) return false;
@@ -974,7 +979,7 @@ export class MissionRuntime {
     const cell = p.where?.ids[2], home = this.roomHere(a.def, a.idx), want = this.cellOf(a.def, a.idx); if (!want || !cell || cell === want || p.where!.ids.includes(want)) return false;
     if (home && this.otherFloor(a, home, want, p, dt)) return true;
     if ( (a.heldT = (a.heldT ?? 0) + dt) > 90) return false;
-    { const w = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who].find((x) => this.host.stagedAt?.(x)) : undefined; this.marks(o, w ? 'person' : 'thing', w ? this.host.stagedAt!(w) : this.host.cellSpot?.(this.roomHere(a.def, a.idx) ?? '', o.room), w && this.host.nameOf?.(w), false); } // (through the wall: which door it is)
+    { const w = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who].find((x) => this.host.stagedAt?.(x)) : undefined; this.marks(o, w ? 'person' : 'thing', w ? this.host.stagedAt!(w) : this.host.cellSpot?.(this.roomHere(a.def, a.idx) ?? '', want), w && this.host.nameOf?.(w), false); } // (through the wall: which door it is)
     if (a.said !== want) { a.said = want; const w = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who].map((x) => ({ x, at: this.host.stagedAt?.(x) })).find((q) => q.at) : undefined; this.host.objective({ text: o.text ?? '', target: w?.at ? { x: w.at.x, z: w.at.z, label: this.host.nameOf?.(w.x) } : this.host.cellSpot?.(this.roomHere(a.def, a.idx) ?? '', want) ?? undefined, mission: a.def.id }); }
     return true;
   }
@@ -1227,7 +1232,10 @@ export class MissionRuntime {
   private overRoofs(a: NonNullable<MissionRuntime['active']>, o: Objective) {
     if (!o.traversal || !this.host.climb) return null; const p = this.host.player(); if (p.y === undefined) return null;
     const names = o.traversal.filter((t) => t.marker && OVER_ROOFS.test(t.move ?? '')), found = names.map((t) => this.host.climb!(t.marker!)); if (names.length && found.every((h) => h)) a.roofs = found as Hop[];
-    if (!a.roofs) return null; const w = roofWay(a.roofs, a.hops ?? 0, { x: p.x, y: p.y, z: p.z }); a.hops = w.n; return w.next;
+    if (!a.roofs) return null; const w = roofWay(a.roofs, a.hops ?? 0, { x: p.x, y: p.y, z: p.z });
+    // who falls from up here begins again on the last ledge he reached, not down at the corner
+    if (w.n > (a.hops ?? 0) && this.stood.id === a.def.id) { const [x, y, z] = a.roofs[w.n - 1].b, c = this.host.clock(); this.stood.at.set(a.idx, { x, y, z, clock: { date: c.date, minutes: c.minutes } }); }
+    a.hops = w.n; return w.next;
   }
   /** M23's passage: a dead end under the street, where no one of the sim's can walk. The men after him are fighters of gameplay's, and the far end is the way out */
   private shakeIndoors(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number; y?: number }) {
@@ -1506,7 +1514,9 @@ export class MissionRuntime {
           if (!this.combatLive && (a.spawnT === undefined || this.retryDue(a))) {
             a.spawnT ??= a.t + SPAWN_RETRY_S;
             const room = this.roomHere(a.def, a.idx), spot = room && o.mode === 'takedown' && !a.spawnTries ? this.host.holdUpSpot?.(room) ?? null : null;
-            const spots = room && !a.spawnTries ? this.host.fightSpots?.(room, (o.targets ?? []).map((q) => (q as { archetype?: string }).archetype ?? '')) ?? [] : [];
+            // whoever has just been talking to him fights from where he stands (M8: a second Lonnie came up the street, and the first looked on)
+            const named = (o.targets ?? []).map((q) => { const w = (q as { character?: string }).character, at = w ? this.host.stagedAt?.(w) : null; return at ? [at.x, at.y, at.z] as [number, number, number] : null; });
+            const spots = !a.spawnTries && named.length && named.every((q) => q) ? named as [number, number, number][] : room && !a.spawnTries ? this.host.fightSpots?.(room, (o.targets ?? []).map((q) => (q as { archetype?: string }).archetype ?? '')) ?? [] : [];
             this.combatLive = this.host.combatBegin({ ...o, level: this.fightLevel(a.def, a.idx), ...(spots.length ? { spots } : {}) } as Objective, spot ?? this.nudged(a, room ? p : tgt));
           }
           const cs = this.combatLive ? this.host.combatState?.() : null;

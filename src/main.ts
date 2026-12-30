@@ -57,6 +57,7 @@ import { createMarchGlue, type MarchSim } from './engine/marchGlue';
 import { waitForFloor, type FloorWait } from './engine/floorWait';
 import { skinOf } from './cinematics/faceLight';
 import { createSweep } from './engine/sweep';
+import { createInterval } from './engine/interval';
 import { arrivalYaw, carTalk, driverTalk, eyeToEye, firstPole, frameSide, hides, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
@@ -631,6 +632,8 @@ async function main() {
   const startY = heightAt(start.x, start.z) + SIDEWALK_H;
   const party = new Party({ x: start.x, y: startY, z: start.z, heading: start.heading });
   const player = new PlayerController(physics, start.x, startY, start.z, start.heading);
+  // A fall hurts (gameplay's landed(): free up to 2.9 m, from about 14 m nobody gets up). Not while the street or a floor under him may still be on its way
+  let letGoAt = 0; player.onFall = (drop) => { if (mode !== 'onfoot' || !gp || drop < 2.5 || performance.now() - letGoAt < 3000 || !physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) return; gp.g.landed(drop); };
   // The stand-in shows until the characters factory resolves (it loads in the background, never gating
   // the title), then the active lead's real body replaces it. Lead switches respawn the body.
   // never drawn here (?standin=1 shows it), except as the fallback when the characters cannot load (charactersFailed)
@@ -1500,6 +1503,7 @@ async function main() {
   /** who sits in which scene car (seatInCar) */
   const carSeats = new Map<string, { car: string; seat: 'driver' | 'passenger' }>();
   const castStage = createCastStage({
+    sits: () => !!chair.at, fights: (who) => combatants?.fights(who) ?? false,
     ready: () => !!chars,
     spawn: (who, signal) => (noTwin(who), who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
     bind: (who, ch) => castBodies.add(who, ch),
@@ -2020,7 +2024,7 @@ async function main() {
       eveFor: (id) => eveFor(DAYS_THAT_WAIT, id), backToEve: (eve) => { if (worldClock.date > eve) worldClock.date = eve; }, // (but for the day a job brought along)
       setWeather: (w) => { worldClock.weather = w; },
       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
-      power: (zone, state, seconds) => power.set(zone, state, seconds), riding: () => elevators.busy,
+      power: (zone, state, seconds) => power.set(zone, state, seconds), riding: () => elevators.busy, interval: (m, o) => interval.ask(`${m}#${o}`),
       marchDistance: () => marchGlue.distance(),
       stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), fightSpots: (r, who) => castStage.fightSpots(r, who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); } /* (Retry at the wheel left him where he had lost the truck, and the job's car stood a block away: M15) */ player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { if (castStage.inBooth(at)) return true; /* behind his window: the booth is solid, and nobody would ever have sold a token (M23) */ const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return eyeToEye(ray, player.pos, at) && frameSide(ray, player.pos, at, orbit.yaw, [], orbit.shoulder).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), deskAt: (r) => castStage.deskAt(r), markSpot: (r, what) => { const q = (interiors?.markers(HERO_CHILDREN[r] ?? r) ?? []).find((m) => m.type === what || (m as { name?: string }).name?.includes(what)); return q ? { x: q.x, y: q.y, z: q.z } : null; }, streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
@@ -2246,10 +2250,10 @@ async function main() {
   /** (ms) voices run by the real clock, and so do the cuts to them: on a slow machine the short last line was over before the picture had changed */
   let cutAt = performance.now();
   const cuts = createTalkCuts(), unseen = new Set<unknown>(); let unseenT = 0, /** s with his face to a wall; below 0: he has just turned */ walled = 0, /** s without a picture of him with the one he talks to */ lone = 0;
-  const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body) : who === '@ahead' ? { x: player.pos.x - Math.sin(player.heading) * 1.4, y: player.pos.y, z: player.pos.z - Math.cos(player.heading) * 1.4, head: 1.5 } : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5, phone: true }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
+  const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body, chair.at?.yaw) : who === '@ahead' ? { x: player.pos.x - Math.sin(player.heading) * 1.4, y: player.pos.y, z: player.pos.z - Math.cos(player.heading) * 1.4, head: 1.5 } : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5, phone: true }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
   const talkLight = createTalkLight(), speakerBody = (who: string) => (who === '@lead' ? body : castStage.bodies().find((b) => b.who === who)?.ch ?? companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`))?.ch ?? null) as Parameters<typeof talkLight.update>[2];
   /** "Sit and eat with Mi-sook": he sits for that talk (staging's `lead_slot`), and stands again where he stood before it */
-  const chair = { key: '', at: null as { x: number; y: number; z: number; yaw: number; seat: number } | null, from: null as { x: number; y: number; z: number } | null };
+  const chair = { looks: false, look: new THREE.Vector3(), key: '', at: null as { x: number; y: number; z: number; yaw: number; seat: number } | null, from: null as { x: number; y: number; z: number } | null };
   // the people of the next film load while he walks to it, one after the other (oversight, 25 Dec: the real cure for black before a scene). Low keeps its own cutscene heads apart, for memory
   /** what somebody at his side says to the wrong way and to a stranger struck (engine/companionTalk) */
   let besideLeg = -1; const besideTick = () => {
@@ -2273,13 +2277,16 @@ async function main() {
   let filmsFor = ''; const nextFilm = () => { const m = missions?.active, key = m ? `${m.def.id}#${m.idx}` : ''; if (key === filmsFor) return; filmsFor = key; if (!m || !chars || quality.name === 'low') return;
     void (async () => { for (const id of scenesAhead(SCENE_TRIGGERS, m.def.id, m.def.objectives, m.idx)) for (const c of await cutsceneCastIds(id)) { if (filmsFor !== key) return; if (c.startsWith('char.')) await chars!.preloadCine([c]).catch(() => undefined); } })(); };
   const sitLead = () => {
-    const a = missions?.active, o = a?.def.objectives[a.idx], role = o && a!.busy && o.type === 'dialogue' && missions!.scenePartner && !driving?.driving && mode === 'onfoot' && uiRef.ui?.state !== 'cutscene' ? missions!.stagingNow?.lead_slot ?? (missions!.stagingNow?.people?.some((q) => /^bartender/.test(q.slot ?? '')) ? 'public_bar' : undefined) /* (with who keeps the bar he talks from a stool, not from among her bottles: M8, M11) */ : undefined, room = role ? missions!.roomWanted : null, key = role && room ? `${a!.def.id}#${a!.idx}` : meal.at ? 'meal' : '';
+    const a = missions?.active, o = a?.def.objectives[a.idx], role = o && a!.busy && o.type === 'dialogue' && missions!.scenePartner && !driving?.driving && mode === 'onfoot' && uiRef.ui?.state !== 'cutscene' ? missions!.stagingNow?.lead_slot ?? (missions!.stagingNow?.people?.some((q) => /^bartender/.test(q.slot ?? '')) ? 'public_bar' : /^sit\b/i.test(o.text ?? '') && missions!.roomWanted ? interiors?.slots(missions!.roomWanted).find((q) => /_visitor$/.test(q.role))?.role /* "Sit down. Eat. Talk to Ma": he stood by the set place through the whole dinner (M7) */ : undefined) /* (with who keeps the bar he talks from a stool, not from among her bottles: M8, M11) */ : undefined, room = role ? missions!.roomWanted : null, key = role && room ? `${a!.def.id}#${a!.idx}` : meal.at ? 'meal' : '';
     const body3 = body as unknown as { setSeat?(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void };
     if (key !== chair.key) {
       chair.key = key; if (chair.at) { body3.setSeat?.(null); const f = chair.from!; player.teleport(f.x, f.y, f.z, player.heading); }
       chair.at = key === 'meal' ? meal.at : key ? castStage.leadSeat(room!, role!, (q) => !sim || !([sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]).some((l) => l.some((n) => Math.abs(n.y - q.y) < 1.4 && Math.hypot(n.x - q.x, n.z - q.z) < 0.45))) : null; chair.from = chair.at ? { x: player.pos.x, y: player.pos.y, z: player.pos.z } : null;
       if (chair.at) { const q = chair.at; body3.setSeat?.(new THREE.Matrix4().makeRotationY(q.yaw).setPosition(q.x, q.y + q.seat, q.z), { hip: true, clip: 'sit' }); }
     }
+    // sitting, he can't turn to whom he talks with: his head does (he told the pot on the table about Carl's money, M7)
+    { const by = missions?.speaker, to = missions?.listener, lead = party.activeId, w = !chair.at || key === 'meal' ? null : by && by !== lead ? by : to && /^(char|npc)\./.test(to) && to !== lead ? to : missions?.scenePartner ?? null, q = w ? talkerFor(w) : null;
+      if (q) { (body as unknown as { lookAt?(p: THREE.Vector3 | null): void }).lookAt?.(chair.look.set(q.x, q.y + q.head, q.z)); chair.looks = true; } else if (chair.looks) { chair.looks = false; (body as unknown as { lookAt?(p: THREE.Vector3 | null): void }).lookAt?.(null); } }
     if (chair.at) player.teleport(chair.at.x, chair.at.y, chair.at.z, chair.at.yaw + Math.PI); // (a player's heading looks down -z, a seat's yaw down +z)
   };
   // sitting down to eat at a counter (engine/sitMeal; content/food.json `sit`): a free stool of a diner that is open, nothing else going on
@@ -2462,12 +2469,14 @@ async function main() {
   // in-view spawns stay beyond this (sim fe9ba45); traffic dithers in over 0.4 s (vehicles 028f6e3), so it can be close
   const simFade = 45;
   const oneBtn = new SharedButton(), useIsFirst = () => !!elevPrompt || !carFirst(gp?.g.contextAction()?.kind), useFirst = (a: [ButtonAction, string], b: [ButtonAction, string]) => (!input.sharesButton('use', 'vehicle') || !useIsFirst() ? 0 : a[0] === 'use' ? -1 : b[0] === 'use' ? 1 : 0);
+  let useTaken = false;
   let gpContext: string | null = null, ctxT = 0, carPrompt: string | null = null, elevPrompt: string | null = null, /** beside "Shop", on the other key */ sitPrompt: string | null = null, /** at the door of a shut shop */ shutAt: string | null = null;
   // Elevators (stage 1: fade ride; src/engine/Elevators.ts). Banks are interiors' movers in the interior the
   // player is in; the fade and the floor dial are an engine overlay (the UI's HUD stays as it is).
   const elevFade = Object.assign(document.createElement('div'), { className: 't74-elevator-fade' });
   elevFade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;display:flex;align-items:center;justify-content:center;font:600 42px/1 "T74 Heros", system-ui, sans-serif;color:#d8b46a;letter-spacing:.08em;transition:none';
   document.body.appendChild(elevFade);
+  const interval = createInterval({ fade: (x) => { elevFade.style.opacity = String(x); }, gone: () => castStage.sweep() });
   const elevators = new Elevators({
     banks: () => {
       if (elevDebug.length) return elevDebug; // __T74.elevatorBanks: test banks for smoke runs
@@ -2695,7 +2704,7 @@ async function main() {
       if (ready || lost) {
         // saved under the street, with no floor there (a save from when he could sink into it): on top of it, or he is stuck in the ground for good
         const g = player.pos, sunk = landY !== null && landT > 4 && !interiors?.inside(g.x, g.y, g.z) && g.y < surfaceAt(g.x, g.z) - 0.4; if (sunk) { player.teleport(g.x, surfaceAt(g.x, g.z) + 0.02, g.z, player.heading); orbit.snap(player.pos, player.heading); }
-        player.active = true; landY = null; nearStreet.end(); cover.lift();
+        player.active = true; letGoAt = performance.now(); landY = null; nearStreet.end(); cover.lift();
         // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
       }
@@ -2762,7 +2771,7 @@ async function main() {
       // car actions fire on the press; gameplay's context runs every frame (tap = main verb, 0.45 s hold = alternate)
       if (player.onLadder !== onRungs) { onRungs = player.onLadder; const b = body as unknown as { act?(n: string): void; stopAct?(n: string): void }; if (onRungs) b.act?.('ladder'); else b.stopAct?.('ladder'); }
       if (playing) {
-        elevators.update(dt);
+        elevators.update(dt); { const a = missions?.active; interval.update(dt, a ? `${a.def.id}#${a.def.objectives[a.idx]?.id}` : ''); }
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
         if ((elevT -= dt) <= 0) {
           elevT = 0.2; nextFilm(); besideTick(); exitCard(); sweep.update(0.2, sweeping()); const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); if (gp) { const o = missions?.active?.def.objectives[missions.active.idx]; gp.g.noTravel = companions.length > 0 || !!missions?.active?.busy || /^(follow|escort|chase|race|protect)$/.test(o?.type ?? ''); } elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
@@ -2808,7 +2817,8 @@ async function main() {
         // F (car) and E (interact) are separate, so a car nearby no longer swallows E; on a controller one button serves both
         // a tap faster than a frame (key down and up between two frames: gameplay's bot, a quick finger at low fps) is
         // only in the latched `pressed`, never in isHeld: count it as one held frame so the tap reaches the context
-        if (gp && !inCar && !elevPrompt && !(carPrompt && input.isTouch)) guard.run('gameplay use', () => { if (!two) gp!.g.useButton(!oneBtn.spent && (input.isHeld('use') || input.pressed('use')), dt); else { gp!.g.useButton(false, 0); if (goUse) gp!.g.doContextAction(null); } });
+        if (rungsAt || player.onLadder) useTaken = true; else if (!input.isHeld('use')) useTaken = false; // the press that starts up a ladder is not one for cover as well (M8)
+        if (gp && !inCar && !elevPrompt && !useTaken && !(carPrompt && input.isTouch)) guard.run('gameplay use', () => { if (!two) gp!.g.useButton(!oneBtn.spent && (input.isHeld('use') || input.pressed('use')), dt); else { gp!.g.useButton(false, 0); if (goUse) gp!.g.doContextAction(null); } });
       }
       if (gp && playing && !frozen) {
         gp.g.setUnseen(ui.covered || elevators.busy || isBlack() || !!cutSet || !!meal.at);
