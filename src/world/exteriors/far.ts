@@ -11,6 +11,7 @@ import { buildHeroBuilding, frameFor, lotWall, shopEdges, type BuildingSpec, typ
 import { Kit, type Arrays, type MatKey } from './kit';
 import { EXT_MATS } from './materials';
 import { MEAN } from './heroMerge';
+import { gothicCrown } from './newYorkLife';
 import { campanileTop, earclip, loggiaAndClock, massWalls } from './mass';
 
 type V3 = [number, number, number];
@@ -33,6 +34,7 @@ export function buildFar(spec: BuildingSpec, oy0: number): Partial<Record<MatKey
   if (spec.lot) return {}; // (the fire site is low walls and weeds: its own LOD2 is as light)
   if (spec.mass) {
     for (const m of spec.mass.masses) {
+      if (m.kind === 'gothicCrown') { k.f = { ox: 0, oy, oz: 0, tx: 1, tz: 0, nx: 0, nz: 1 }; gothicCrown(k, m.ring, Math.max(...spec.mass.masses.filter((q) => q !== m).map((q) => q.h)), m.h, 2); continue; }
       const st = m.storey ?? spec.mass.storey, bay = m.bay ?? spec.mass.bay, c: V3 = m.kind === 'curtain' ? [0.05, 0.042, 0.035] : tone(spec.mass.wall ?? 'limestone_smooth', spec.tint);
       for (const w of massWalls(spec.mass.masses, m)) { const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); k.f = fr; face++; const mg = Math.min(1.1, L * 0.08); quad(c, L, w.from < 1 ? -3 : w.from - 0.3, m.h + 0.5, 0, Math.round((L - 2 * mg) / bay), mg, (w.from < 1 ? -3 : w.from - 0.3) / st + 400, (m.h + 0.5) / st + 400);
         if (m.kind === 'campanile' && L > 15) { k.resetState(); loggiaAndClock(k, L, m.h, 2); } }

@@ -46,6 +46,8 @@ export class Kit {
   /** per-building colour multipliers by material (painted brick, shopfront enamel, trim): vertex colour, so no new material,
    *  program or texture */
   tint: Partial<Record<MatKey, [number, number, number]>> | null = null;
+  /** one building's own metal or stone in place of a stock material (a hotel's bronze shop frames for the street's painted iron) */
+  swap: Partial<Record<MatKey, MatKey>> | null = null;
   /** building-scale soot: a factor by local height multiplied into the grime of every non-rgb vertex (reads at 20–30 m) */
   heightGrime: ((y: number) => number) | null = null;
   f: Frame = frame(0, 0, 0, 1, 0, 0, 1);
@@ -53,7 +55,7 @@ export class Kit {
    *  missed reset can't leak packed glass colours or uv mappers onto the next piece (the prow bug, c31431dd). */
   resetState(grime = 1) { this.rgb = null; this.uvMap = null; this.col = null; this.grime = grime; }
   /** a material's raw buffers, for a builder with its own smooth surfaces */
-  buf(m: MatKey) { let b = this.bufs.get(m); if (!b) this.bufs.set(m, (b = new Buf())); return b; }
+  buf(m: MatKey) { m = this.swap?.[m] ?? m; let b = this.bufs.get(m); if (!b) this.bufs.set(m, (b = new Buf())); return b; }
   /** local (s, y, d) → world */
   w(s: number, y: number, d: number): V3 { const f = this.f; return [f.ox + f.tx * s + f.nx * d, f.oy + y, f.oz + f.tz * s + f.nz * d]; }
   /** local direction (ds, dy, dd) → world */

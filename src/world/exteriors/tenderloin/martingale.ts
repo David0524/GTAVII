@@ -4,8 +4,8 @@
  * studded with ornament, a balcony at the fourteenth floor and a tall mansard with rows of pedimented dormers and square towers. By 1974 it let rooms to the
  * city for families with nowhere to go. The name is narrative's (docs/narrative/NAMING_RULINGS.md, R2).
  */
-import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
-import type { MatKey } from '../kit';
+import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
+import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { mansard, roofOf, shadowOf, tower, withFar, type P2 } from './roofs';
 import { strokes, strokeWidth } from '../herald/strokes';
@@ -19,18 +19,36 @@ const floors: FloorSpec[] = [
   ...[0, 1, 2].map((i): FloorSpec => ({ kind: 'single', h: 4.1, mat: 'limestone', trim: LIME, w: 1.5, sill: 0.7, head: 3.4, surround: false, ...(i === 2 ? { courseAbove: 0.55 } : {}) })),
   ...Array.from({ length: 7 }, (_, i): FloorSpec => ({ kind: 'single', h: 3.75, mat: GLAZE, trim: LIME, w: 1.35, sill: 0.75, head: 3.1, ...(i === 6 ? { courseAbove: 0.6 } : {}) })),
   ...[0, 1].map((i): FloorSpec => ({ kind: 'single', h: 3.7, mat: LIME, trim: LIME, w: 1.35, sill: 0.75, head: 3.05, surround: false, ...(i === 1 ? { courseAbove: 0.55 } : {}) })),
-  { kind: 'arched', h: 3.65, mat: LIME, trim: LIME, w: 1.5, sill: 0.6, head: 3.2, surround: false },
+  { kind: 'single', h: 3.65, mat: LIME, trim: LIME, w: 1.35, sill: 0.6, head: 2.95, surround: false },
 ];
 const WALL = floors.reduce((n, f) => n + f.h, 0), TOP = WALL + CORN + MANS, xs = LOT.map((p) => p[0]), zs = LOT.map((p) => p[1]);
+/** Broadway's windows, three close together and three wide apart, scaled off the Commission's photograph */
+const BWAY = [2.05, 5.4, 8.85, 14.1, 18.6, 23.2];
 const face = (a: P2, b: P2, o: Partial<FaceSpec>): FaceSpec => ({ a, b, kind: 'street', margin: 0.8, hipA: true, hipB: true, ...o });
 const door = (s: number, kindId: number, w = 0.95) => ({ s, w, kindId });
 const main: BuildingSpec = {
   id: 'tl_martingale', name: 'Hotel Martingale', address: '1260 Broadway', gameId: 3690, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], seat: LOT, floors, heads: 'frame', crown: 'corbel', blades: [], phase: 3,
   tint: { limestone: [0.8, 0.78, 0.75], limestone_smooth: [0.78, 0.76, 0.72], terracotta_buff: [0.86, 0.82, 0.76], stone: [1.7, 1.9, 2.2], paint: [0.1, 0.095, 0.085], slate: [0.95, 0.85, 0.82], shopfront: [0.55, 0.42, 0.42] },
   cornice: { h: CORN, proj: 1.1, frieze: LIME, corbel: LIME, cap: LIME }, mansard: undefined, roofH: TOP, reveal: 0.28,
-  faces: [face(A, B, { bay: 4.0, shopBay: 4.2, doors: [door(4.27, 17), door(12.83, 11), door(21.39, 7)] }), face(B, C, { bay: 2.6, margin: 0.45, shopBay: 3.4 }), face(C, D, { bay: 3.8, shopBay: 4.4, doors: [door(7.81, 13, 1.6), door(17.7, 11), door(27.56, 7), door(34.75, 4)] }), face(E, F, { bay: 3.7, shopBay: 4.4, doors: [door(3.36, 12), door(10.09, 7), door(19.25, 8)] })],
+  faces: [face(A, B, { at: BWAY, shopBay: 4.2, doors: [door(4.27, 17), door(12.83, 11), door(21.39, 7)] }), face(B, C, { bay: 2.6, margin: 0.45, shopBay: 3.4 }), face(C, D, { bay: 3.8, shopBay: 4.4, doors: [door(7.81, 13, 1.6), door(17.7, 11), door(27.56, 7), door(34.75, 4)] }), face(E, F, { bay: 3.7, shopBay: 4.4, doors: [door(3.36, 12), door(10.09, 7), door(19.25, 8)] })],
   lots: LOT.map((a, i) => ({ a, b: LOT[(i + 1) % LOT.length], from: [0, 0, 0, 46, 10, 10, 0, 46, 46, 46, 46, 46, 46][i] })).filter((_, i) => ![0, 1, 2, 6].includes(i)),
 };
+/** what the photographs of LP-1983 show on the shaft: glazed brick laid in deep courses like stone, a molded frame round every window, cartouches over the third storey's, two storeys studded with
+ *  small pyramids, and a slit of a bathroom window beside every other room */
+function dress(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
+  if (lod === 2) return; const Y = (i: number) => floors.slice(0, i).reduce((n, f) => n + f.h, 0);
+  for (const [a, b, at] of [[A, B, BWAY], [B, C, null], [C, D, 3.8], [E, F, 3.7]] as [P2, P2, number[] | number | null][]) {
+    const { fr, L } = t.frameFor(a, b, oy), n = typeof at === 'number' ? Math.round((L - 1.6) / at) : 1, cs = Array.isArray(at) ? at : at === null ? [L / 2] : Array.from({ length: n }, (_, i) => 0.8 + ((i + 0.5) * (L - 1.6)) / n); k.f = fr; k.resetState();
+    const small = cs.slice(0, -1).map((c, i) => (c + cs[i + 1]) / 2).filter((_, i) => (Array.isArray(at) ? i > 2 : i % 2 === 1)), gaps = (half: number): [number, number][] => { const e: [number, number][] = []; let s = 0; for (const c of [...cs]) { e.push([s, c - half]); s = c + half; } e.push([s, L]); return e.filter(([p, q]) => q - p > 0.1); };
+    for (let i = 4; i <= 12; i++) { const f = floors[i], y = Y(i), brick = i < 11;
+      if (brick) { k.grime = 0.5; for (const [p, q] of gaps(0.92)) for (let v = y + 0.375; v < y + f.h - (f.courseAbove ?? 0); v += 0.75) k.wall(GLAZE, p, q, v, v + 0.055, 0.008); }
+      else { k.grime = 0.95; const m = Math.round(L / 0.8), rows = 4; for (let j = 0; j < rows; j++) for (let u = 0; u < m; u++) { const s = ((u + (j % 2 ? 1 : 0.5)) * L) / m, v = y + 0.4 + (j * (f.h - 0.9)) / (rows - 1), z = 0.13; if (s > L - 0.2 || cs.some((c) => Math.abs(s - c) < 1.05) || small.some((c) => Math.abs(s - c) < 0.42)) continue; const P: [number, number, number][] = [[s - z, v, 0], [s, v - z, 0], [s + z, v, 0], [s, v + z, 0]], o: [number, number, number] = [s, v, 0.11], N: [number, number, number][] = [[-0.6, -0.6, 0.53], [0.6, -0.6, 0.53], [0.6, 0.6, 0.53], [-0.6, 0.6, 0.53]]; for (let e = 0; e < 4; e++) k.poly(LIME, [P[e], P[(e + 1) % 4], o], N[e]); } }
+      const w = 0.675, y0 = y + f.sill!, y1 = y + f.head!; for (const c of cs) { k.grime = 0.97; for (const e of [-1, 1]) k.box(LIME, c + e * (w + 0.11) - 0.11, c + e * (w + 0.11) + 0.11, y0, y1, 0, 0.09, ['back', 'top', 'bottom']); k.box(LIME, c - w - 0.34, c + w + 0.34, y1, y1 + 0.24, 0, 0.13, ['back'], 1, 0.6); k.box(LIME, c - w - 0.28, c + w + 0.28, y0 - 0.17, y0, 0, 0.17, ['back'], 1, 0.6); }
+      for (const c of small) { const v = y0 + 0.75; k.grime = 0.85; k.box(LIME, c - 0.33, c + 0.33, v - 0.12, v, 0, 0.1, ['back']); k.col = [0.1, 0.09, 0.075]; k.wall('paint', c - 0.27, c + 0.27, v, v + 1.2, 0.012); k.col = null; k.rgb = t.glassRGB(false, Math.abs(Math.sin(c * 3.1 + i * 7.7)), 0.22, 99, 0); k.uvMap = (q, z) => [q - c, z - v]; k.wall('glass', c - 0.22, c + 0.22, v + 0.05, v + 1.15, 0.02); k.rgb = null; k.uvMap = null; } }
+    { const y = Y(2) + floors[2].head!; for (const c of cs) { k.grime = 0.95; k.box(LIME, c - 0.95, c + 0.95, y, y + 0.2, 0, 0.22, ['back'], 1, 0.6); k.poly(LIME, [[c - 0.62, y + 0.2, 0.14], [c + 0.62, y + 0.2, 0.14], [c + 0.45, y + 0.62, 0.14], [c, y + 0.85, 0.14], [c - 0.45, y + 0.62, 0.14]], [0, 0, 1]); k.box(LIME, c - 0.2, c + 0.2, y + 0.16, y + 0.6, 0.1, 0.26, ['back'], 1, 0.7); } }
+  }
+  k.resetState();
+}
 const top: BuildingSpec & { build: NonNullable<BuildingSpec['build']> } = { id: 'tl_martingale_top', name: 'Hotel Martingale, roof and signs', address: main.address, gameId: 3690, bbox: main.bbox, seat: LOT, tint: main.tint, floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [], roofH: TOP + 5,
   build: (k, oy, lod, t) => {
     const y0 = WALL + CORN, run = [A, B, C, D], q = mansard(k, oy, lod, t, run, y0, MANS, 1.7, { every: 3.9, rows: 2, w: 2.0, tall: 2.6, skip: (e) => e === 1 }), r = mansard(k, oy, lod, t, [E, F], y0, MANS, 1.7, { every: 3.7, rows: 2, w: 2.0, tall: 2.6 });
@@ -41,8 +59,9 @@ const top: BuildingSpec & { build: NonNullable<BuildingSpec['build']> } = { id: 
     for (const y of [4.9 + 3 * 4.1, WALL - 3.65]) for (const [a, b] of [[A, B], [B, C], [C, D], [E, F]]) {
       const f = t.frameFor(a, b, oy); k.f = f.fr; k.resetState(); k.grime = 0.85; k.box(LIME, -0.3, f.L + 0.3, y - 0.3, y, 0, 0.95, ['back'], 1, 0.4); k.box(LIME, -0.3, f.L + 0.3, y + 0.72, y + 0.86, 0.75, 0.95, []);
       if (lod === 2) continue; const n = Math.round(f.L / 0.62); for (let i = 0; i <= n; i++) { const s = (f.L * i) / n; k.box(LIME, s - 0.07, s + 0.07, y, y + 0.72, 0.79, 0.91, ['top', 'bottom']); }
-      if (lod < 2 && y < 20) for (let s = 1; s < f.L; s += 3.9) k.box(LIME, s - 0.16, s + 0.16, y - 1.0, y - 0.3, 0, 0.6, ['back', 'top'], 0.8, 0.5);
+      if (lod < 2) for (let i = 0, m = Math.max(2, Math.round(f.L / 1.35)); i < m; i++) { const s = ((i + 0.5) * f.L) / m; k.box(LIME, s - 0.14, s + 0.14, y - 1.0, y - 0.3, 0, 0.6, ['back', 'top'], 0.8, 0.5); }
     }
+    dress(k, oy, lod, t);
     // the roof sign over 32nd St: red sheet-metal letters on an iron frame, a neon tube down each
     const f = t.frameFor(C, D, oy), m = 15.5, h = 2.5, y = TOP + 1.3, d = -3.2; k.f = f.fr; k.resetState(); k.col = [0.36, 0.05, 0.04]; letters(k, 'roofkit', 'HOTEL MARTINGALE', m, y, d, h, 0.1, lod ? 2 : 0, 0.12);
     { const T = 'HOTEL MARTINGALE', w = strokeWidth(T, h - 0.2), wide = 25.5; k.col = [0.95, 0.12, 0.06]; k.uvMap = () => [0, 2500]; strokes(T, h - 0.2, 0.09, (c) => k.poly('globe', c.map(([u, v]) => [m + (u - w / 2) * (wide / w), y + 0.1 + v, d + 0.16] as [number, number, number]), [0, 0, 1])); k.uvMap = null; }

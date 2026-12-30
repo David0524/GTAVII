@@ -11,11 +11,12 @@ const set = (t: string) => t.replace(/·/g, '-').replace(/,/g, '');
 export function line(k: Kit, text: string, s: number, y: number, d: number, h: number, max: number, pen: number, mat: 'roofkit' | 'globe' = 'roofkit') {
   const T = set(text), w = strokeWidth(T, h), q = Math.min(1, max / w); strokes(T, h, h * pen, (c) => k.poly(mat, c.map(([u, v]) => [s + (u - w / 2) * q, y + v, d] as V3), [0, 0, 1]));
 }
-export interface WallSign { /** the wall, as a face: a to b with the street on its outer side */ a: P2; b: P2; /** the sign's box on it */ s: number; y: number; w: number; h: number; lines: string[]; style: 'wall' | 'ghost' | 'board'; ground: V3; ink: V3; /** how far its face stands from the wall (a board over projecting piers) */ out?: number; /** a painted snapshot under the words: a nicer street, in flat color */ snapshot?: boolean }
+export interface WallSign { /** the wall, as a face: a to b with the street on its outer side */ a: P2; b: P2; /** the sign's box on it */ s: number; y: number; w: number; h: number; lines: string[]; style: 'wall' | 'ghost' | 'board'; ground: V3; ink: V3; /** how far its face stands from the wall (a board over projecting piers) */ out?: number; /** a painted snapshot under the words: a nicer street, in flat color */ snapshot?: boolean; /** letters straight on the brick, no painted ground */ bare?: boolean }
 export function drawSign(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, g: WallSign) {
   const { fr } = t.frameFor(g.a, g.b, oy); k.f = fr; k.resetState(); const s0 = g.s - g.w / 2, s1 = g.s + g.w / 2, board = g.style === 'board', D = g.out ?? (board ? 0.16 : 0.066) /* (a lot wall's brick stands 5 cm out) */, worn = (c: V3, q: number): V3 => (g.style === 'ghost' ? [c[0] * q + 0.075, c[1] * q + 0.05, c[2] * q + 0.04] : c);
   // painted ground: laid in patches that weathered unevenly, so the panel has no hard flat look
   if (board) { k.col = g.ground; k.box('roofkit', s0, s1, g.y, g.y + g.h, 0, D, ['back'], 0.95, 0.75); }
+  else if (g.bare) { /* only the letters */ }
   else if (lod === 2) { k.col = worn(g.ground, 0.55); k.wall('roofkit', s0, s1, g.y, g.y + g.h, D); }
   else { const n = Math.max(3, Math.round(g.w / 1.1)), m = Math.max(3, Math.round(g.h / 1.1)), v = (i: number, j: number) => { const q = Math.sin(i * 12.9 + j * 78.2 + g.s) * 43758.5; return 0.78 + 0.22 * (q - Math.floor(q)); }; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { k.col = worn(g.ground, 0.55); k.wall('roofkit', s0 + (g.w * i) / n, s0 + (g.w * (i + 1)) / n, g.y + (g.h * j) / m, g.y + (g.h * (j + 1)) / m, D, [v(i, j), v(i + 1, j), v(i + 1, j + 1), v(i, j + 1)]); } }
   const lines = g.snapshot ? g.h * 0.36 : g.h; // the words' share of the height

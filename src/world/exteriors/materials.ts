@@ -22,7 +22,7 @@ export interface ExtMat {
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
-  kind?: 'clockhand' | 'farwall' | 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
+  kind?: 'clockhand' | 'farwall' | 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'trim' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
   /** a plain RGBA image (atlas) instead of a KTX2 set: the master, and loadTexture's last fallback */
   png?: string;
   /** what is printed at full white hangs under a newsstand's lamp and takes its light after dusk */
@@ -45,7 +45,7 @@ export function extAtlas<T extends { name: string }>(def: ExtMat, load: (base: s
  *  brick 22%, limestone 49%, brownstone 17%, dark stone 22%, enamel and painted piers 10 to 11%, slate 9%, iron 7%. Soot is applied once,
  *  as streaks and patches (nodes.ts weather, the streak decals). Too dark on screen is exposure's or the light's business, not paint's. */
 export const EXT_MATS: Record<MatKey, ExtMat> = {
-  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.86, 2.49, 2.62], normalScale: 1.2, weather: 1, grain: [0.215, 0.0725], grainAmp: 1, mean: [0.199, 0.0862, 0.0513] },
+  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.77, 2.5, 2.88], normalScale: 1.2, weather: 1, grain: [0.215, 0.0725], grainAmp: 1, mean: [0.199, 0.0862, 0.0513] },
   brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 1, grain: [0.215, 0.0725], grainAmp: 0.85, mean: [0.0957, 0.0558, 0.0443] },
   stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05, normalScale: 0.5 },
   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
@@ -63,7 +63,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.293, 0.389, 0.555], roughMul: 0.95, weather: 0.6, grain: [0.215, 0.0725], grainAmp: 0.35 },
   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
   limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, weather: 0.5, grain: [1.2, 0.55], grainAmp: 0.45, mean: [0.3864, 0.3448, 0.2759], tint: [1.37, 1.43, 1.53], roughMul: 1.0, normalScale: 0.35, kind: 'rustic' },
-  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, weather: 0.45, grain: [1.1, 0.5], grainAmp: 0.4, mean: [0.3864, 0.3448, 0.2759], blocks: 0.32, tint: [1.4, 1.46, 1.53], roughMul: 1.0, normalScale: 0.35 },
+  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, weather: 0.45, grain: [1.1, 0.5], grainAmp: 0.4, mean: [0.3864, 0.3448, 0.2759], blocks: 0.32, tint: [1.4, 1.46, 1.53], roughMul: 1.0, normalScale: 0.08 }, // honed Indiana limestone is smooth: the set's fine relief read as printed plaster at a doorway (oversight)
   terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, weather: 0.8, grain: [0.96, 0.48], grainAmp: 0.4, mean: [0.7414, 0.6788, 0.4762], tint: [0.78, 0.8, 0.96], roughness: 0.55, blocks: 0.55 }, // cream to light buff glaze, clean 0.58 / 0.54 / 0.46 (red/blue 1.27, beside the limestone's 1.29); it was ochre at 2.4
   roadgrime: { set: null, tile: 1, color: [0.025, 0.022, 0.02], kind: 'roadgrime' },
   roadpatch: { set: 'textures/exteriors/asphalt_patched', tile: 2.2, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
@@ -86,14 +86,14 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   shadowiron: { set: null, tile: 1, color: [0, 0, 0] }, // casters only: fire escapes as a few slats and rails, for fronts farther off
   spikes: { set: null, tile: 1, color: [0.22, 0.22, 0.21], roughness: 0.35, metalness: 0.8, kind: 'spikes', doubleSide: true },
   paint: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.74, metalness: 0.1, kind: 'paint' }, // painted cast iron and sheet steel: colour × grime in the vertex colour, chips to rust and primer
-  upperletters: { set: null, tile: 1, png: 'textures/exteriors/signs/upperletters.png', roughness: 0.3, metalness: 0.75, kind: 'lettering' }, // loft gold leaf, inside the glass
+  upperletters: { set: null, tile: 1, png: 'textures/exteriors/signs/upperletters.png', roughness: 0.38, metalness: 0.35, kind: 'lettering' }, // loft gold leaf, inside the glass
   fascia: { set: null, tile: 1, png: 'textures/exteriors/signs/fascia.png', roughness: 0.55 }, // painted shop fascia boards
   neon: { set: null, tile: 1, png: 'textures/exteriors/signs/neon.png', kind: 'neon' }, // window neon: tube mask in alpha, colour in the vertex colour
   globe: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.15, kind: 'globe' }, // lamp globes (alarm box, subway): glass colour in the vertex colour, lit after dusk
   hoopcard: { set: null, tile: 1, color: [0.03, 0.03, 0.03], roughness: 0.6, kind: 'hoopcard', doubleSide: true }, // park hoop fence as an alpha card (Low, distance)
   winsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/winsigns.png', roughness: 0.9, metalness: 0, kind: 'lettering' }, // hand-lettered cards taped inside shop glass
   storysign: { set: null, tile: 1, png: 'textures/exteriors/signs/story.png', roughness: 0.6, metalness: 0, kind: 'lettering' }, // the story's own signs, whole pictures (storySigns.ts); vertex red over 2: it lights up after dark
-  bronze: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.34, metalness: 0.85 }, // polished bronze or steel at a door: the vertex color is the metal's own
+  bronze: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.34, metalness: 0.85, kind: 'trim' }, // polished bronze or steel at a door: the vertex color is the metal's own; shop fronts' facings by a code in uv.y (shopStyle.ts TRIM)
   roofkit: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.85, standLamp: true }, // rooftop kit: plain vertex colour (one draw a chunk), seen from far
   rail: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.4, metalness: 0.9, kind: 'rail' }, // steel pipe handrail: polished on top by hands
   halo: { set: null, tile: 1, color: [1, 0.74, 0.45], kind: 'halo' }, // additive glow on the tile round a caged bulb
