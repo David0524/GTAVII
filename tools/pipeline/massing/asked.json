@@ -28,4 +28,5 @@
   {"building": 3548, "top": 17, "floors": 4, "why": "322-324 W 23rd: about 17 m (research 2, grade C)"},
   {"building": 1023, "remove": true, "why": "342-350 Ninth: the lot is empty in the 1980s, so the house is later (research 2); what stood in 1974 is not known"},
   {"building": 2811, "remove": true, "why": "365 Ninth: house of 1992 (research 2); what stood in 1974 is not known"},
-  {"building": 160, "remove": true, "why": "401-409 W 22nd: house of 1999; 407 and 409 were torn down in 1974, the lots stand empty in the 1980s (research 2)"}]}
+  {"building": 160, "remove": true, "why": "401-409 W 22nd: house of 1999; 407 and 409 were torn down in 1974, the lots stand empty in the 1980s (research 2)"},
+  {"building": 940064, "add": true, "like": 940001, "address": "Fifth Avenue, northwest corner of W 37th St", "parts": [{"id": "body", "keepsId": true, "top": 15.2, "floors": 3, "year": 1920, "ring": [[-37.2, -1160.68], [-37.2, -1175], [-81.3, -1175], [-81.3, -1160.68]]}], "why": "a small white store in a photograph of about 1940 (NYPL 1558197, exteriors 6); that it still stood in 1974, its size and its year are assumed"}]}
