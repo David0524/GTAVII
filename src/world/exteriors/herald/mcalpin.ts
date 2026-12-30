@@ -250,7 +250,7 @@ export function roofSpec(o: { id: number; h: number; ring: P2[] }, tint: Buildin
   return { id: `mcalpin_roof_${o.id}`, name: 'Hotel McAlpin, roof', address: '50 West 34th Street', gameId: o.id, bbox: bboxOf(outward(o.ring)), collapse: 'faces', seat, lift: 86.8, floors: [{ kind: 'single', h: R.h }], cornice: { h: 0, proj: 0 }, roofH: R.h, reveal: 0.2, tint, faces, blades: [], ownFar: true,
     cut: { ring: o.ring.flat(), h: o.h }, build: (k, oy, lod, t, part) => R.parts(k, oy, part === 'distant' ? 2 : lod, t, part === 'distant'), proxy: (k, oy, t) => { for (const f of faces) { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.wall('shadow', 0, L, -0.3, R.h - 0.1, -0.25); } } };
 }
-/** the letter band of the corner store on its white ground (ppmsca 70777 shows one there): the trade, no real name */
+/** the letter band of the corner store on its white ground (ppmsca 70777 shows one there, and a color postcard of the 1950s a pale band with a clothier's letters round the W 33rd corner): the trade, no real name */
 export function letterBand(k: Kit, len: number, a: number, b: number, text: string, lod: Lod) {
-  const y0 = 4.78, y1 = 5.98; void len; k.resetState(); paint([0.62, 0.58, 0.48], 0.95); k.box('roofkit', a, b, y0, y1, 0.2, 0.44, ['back'], 1, 0.6); paint([0.05, 0.04, 0.035], 1); letters(k, 'roofkit', text, (a + b) / 2, y0 + 0.22, 0.45, 0.76, 0.1, lod ? 2 : 0, 0.24); k.resetState();
+  const y0 = 4.78, y1 = 5.98; void len; k.resetState(); paint([0.4, 0.365, 0.295], 0.95); k.box('roofkit', a, b, y0, y1, 0.2, 0.44, ['back'], 0.8, 0.95); /* the stone's own tone, sooted from above */ paint([0.05, 0.04, 0.035], 1); letters(k, 'roofkit', text, (a + b) / 2, y0 + 0.22, 0.45, 0.76, 0.1, lod ? 2 : 0, 0.24); k.resetState();
 }
