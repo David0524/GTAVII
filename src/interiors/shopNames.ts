@@ -43,7 +43,7 @@ const hash = (seed: number, k: number) => { let x = Math.imul(seed ^ (k * 0x9e37
 const street = (s = '') => s.split(/[,\/]/)[0].toLowerCase().replace(/\bstreet\b|\bst\b\.?/g, '').replace(/\bavenue\b|\bave\b\.?/g, 'av').replace(/\bwest\b|\bw\b/g, 'w').replace(/\beast\b|\be\b/g, 'e').replace(/fifth/g, '5th').replace(/sixth|avenue of the americas/g, '6th').replace(/seventh/g, '7th').replace(/eighth/g, '8th').replace(/ninth/g, '9th').replace(/tenth/g, '10th').replace(/[^a-z0-9]+/g, ' ').trim();
 const SHOP = (k: string) => k in WORDS && k !== 'cinema_lobby';
 
-export function planShopfronts(buildings: BuildingIdx[], streets: string[], written: WrittenShop[], story: Map<string, string>): { fronts: Shopfront[]; unplaced: WrittenShop[] } {
+export function planShopfronts(buildings: BuildingIdx[], streets: string[], written: WrittenShop[], story: Map<string, string>, /** the names given last time, by room: kept while they still fit, so that one new shop does not rename the city */ prior = new Map<string, string>()): { fronts: Shopfront[]; unplaced: WrittenShop[] } {
   const fronts: Shopfront[] = [], hung: { name: string; x: number; z: number }[] = [], done = new Set<string>(), used = new Set<string>();
   const free = (name: string, x: number, z: number) => !hung.some((h) => h.name === name && Math.hypot(h.x - x, h.z - z) < APART);
   const text = (w: WrittenShop) => (w.sign ?? w.storefront ?? w.name ?? '').trim();
@@ -53,7 +53,7 @@ export function planShopfronts(buildings: BuildingIdx[], streets: string[], writ
     const hours = w?.hours ?? u.hours; fronts.push({ unit: u.id, b: b.id, kind, name, ...(w?.window ? { window: w.window } : {}), ...(hours ? { hours } : {}), ...(w?.days ? { days: w.days } : {}), x: +x.toFixed(2), z: +z.toFixed(2), yaw: +Math.atan2(-u.nx, -u.nz).toFixed(4), w: u.w, door: [+(u.ox + u.ux * u.door.t).toFixed(2), +(u.oz + u.uz * u.door.t).toFixed(2)], ...(bays.length ? { bays } : {}), from }); };
   const shops = buildings.flatMap((b) => b.units.filter((u) => u.kind === 'hero' || SHOP(u.kind)).map((u) => ({ b, u })));
   // 1 the story's rooms
-  for (const { b, u } of shops) if (u.kind === 'hero') { const id = (u as { hero?: string }).hero ?? u.id, w = written.find((q) => q.mapIds?.includes(b.id) && STORY_SIGN[id] === q.id); if (w) { add(b, u, 'hero', text(w), w.id, w); used.add(w.id); } else { const n = story.get(id); if (n) add(b, u, 'hero', n.toUpperCase(), 'story'); } }
+  for (const { b, u } of shops) if (u.kind === 'hero') { const id = (u as { hero?: string }).hero ?? u.id, w = written.find((q) => q.mapIds?.includes(b.id) && STORY_SIGN[id] === q.id); if (w) { add(b, u, 'hero', text(w), w.id, w); used.add(w.id); } else { const o = STORY_SHOP[id], n = o?.name ?? story.get(id); if (n) add(b, u, 'hero', n.toUpperCase(), 'story', o); } }
   // 2 what narrative put into a house, 3 what it wrote for a street
   const place = (w: WrittenShop, list: typeof shops) => { const k = kindOfTrade(w.trade), name = text(w); if (!k || !name || used.has(w.id)) return; for (const kinds of [[k], NEAR[k] ?? []]) { const at = list.filter(({ u }) => !done.has(u.id) && kinds.includes(u.kind) && free(name, u.ox, u.oz)).sort((p, q) => hash(p.u.seed, 3) - hash(q.u.seed, 3))[0]; if (at) { add(at.b, at.u, at.u.kind, name, w.id, w); used.add(w.id); return; } } };
   const inHouse = new Map<number, typeof shops>(); for (const s of shops) (inHouse.get(s.b.id) ?? inHouse.set(s.b.id, []).get(s.b.id)!).push(s);
@@ -61,6 +61,8 @@ export function planShopfronts(buildings: BuildingIdx[], streets: string[], writ
   const onStreet = new Map<string, typeof shops>(); for (const s of shops) { const q = street(streets[s.u.street]); (onStreet.get(q) ?? onStreet.set(q, []).get(q)!).push(s); }
   for (const w of written) if (!w.mapIds?.length && w.street) place(w, onStreet.get(street(w.street)) ?? []);
   // 4 the rest: a proprietor and a trade, tried until the name is free within APART
+  const near = (name: string, x: number, z: number) => hung.some((h) => (h.name === name && name.includes(' ') || h.name.split(' ')[0] === name.split(' ')[0] && OWNER_NAMES.has(name.split(' ')[0])) && Math.hypot(h.x - x, h.z - z) < APART);
+  for (const { b, u } of shops) { const n = prior.get(u.id); if (!n || done.has(u.id) || u.kind === 'hero') continue; const w = WORDS[u.kind].find((q) => n === q || n.endsWith(' ' + q) && OWNER_NAMES.has(n.slice(0, -q.length - 1))); if (w && (n === w || !near(n, u.ox + u.ux * u.w / 2, u.oz + u.uz * u.w / 2))) add(b, u, u.kind, n, 'made'); }
   for (const { b, u } of shops) if (!done.has(u.id) && u.kind !== 'hero') { const W = WORDS[u.kind], x = u.ox + u.ux * u.w / 2, z = u.oz + u.uz * u.w / 2, k0 = Math.floor(hash(u.seed, 11) * W.length), o0 = Math.floor(hash(u.seed, 13) * OWNERS.length); let name = W[k0];
     if (hash(u.seed, 12) < 0.72) for (let q = 0; q < OWNERS.length; q++) { const t = `${OWNERS[(o0 + q) % OWNERS.length]} ${W[k0]}`; if (t.length <= 24 && !hung.some((h) => h.name.split(' ')[0] === t.split(' ')[0] && Math.hypot(h.x - x, h.z - z) < APART)) { name = t; break; } }
     add(b, u, u.kind, name, 'made'); }
@@ -70,4 +72,6 @@ export function planShopfronts(buildings: BuildingIdx[], streets: string[], writ
 }
 /** story rooms narrative wrote a new board for */
 export const STORY_SIGN: Record<string, string> = { 'interior.mad_telegraph': 'shopsign.east_frankly_orange' };
+/** story rooms whose board narrative gave in a message, until it stands in content/signs_*.json */
+export const STORY_SHOP: Record<string, WrittenShop> = { 'interior.western_reunion': { id: 'story', name: 'WESTERN REUNION', window: 'TELEGRAMS · MONEY ORDERS · KEEP IT TO TEN WORDS', days: 'mon-sat' } };
 export const OWNER_NAMES = new Set(OWNERS);

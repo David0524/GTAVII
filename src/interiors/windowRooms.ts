@@ -151,7 +151,7 @@ export const SHOP_KIND_ID: Record<string, number> = {
   bar: 1, barber: 2, beauty: 3, bodega: 4, clothing: 5, coffee_shop: 6, deli: 7, diner: 8, florist: 9, laundromat: 10, liquor: 11,
   newsstand: 12, office_lobby: 13, pawn: 14, pool_hall: 15, shoe_repair: 16, tailor: 17, 'interior.mad_telegraph': 18,
   'interior.mad_toy_center': 19, 'interior.mad_prow_cigar': 20, hardware: 21, jewelry: 22, drugstore: 23,
-  wholesale: 24, services: 25, empty: 26, closing: 27, books: 28, records: 29,   // 30 and 31 are free; above that the vertex color has no room
+  wholesale: 24, services: 25, 'interior.western_reunion': 25, empty: 26, closing: 27, books: 28, records: 29,   // 30 and 31 are free; above that the vertex color has no room
 };
 // per kind: fluorescent (1) or incandescent (0); stock hue (rgb); counter depth (m); 0 = no counter (lobbies)
 const KIND_FLUO = [0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1];

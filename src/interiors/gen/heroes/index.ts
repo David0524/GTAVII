@@ -21,6 +21,7 @@ import { genGardenLobby } from './garden';
 import { genFeldLoft } from './feldLoft';
 import { genShamrock } from './shamrock';
 import { genHanyang } from './hanyang';
+import { genTelegraph } from './telegraph';
 import { genFrankly } from './frankly';
 import { genToyCenter, genProwCigar } from './madison';
 import { genSeoulStar, genKafeneio, genLuckyQuarter } from './neighborRooms';
@@ -47,7 +48,7 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.varelas_office': genVarelasCo,
   'interior.herald_sq_station': genHeraldSquare,
   'interior.grand_central_concourse': genGrandCentral,
-  'interior.mad_telegraph': genFrankly,
+  'interior.mad_telegraph': genFrankly, 'interior.western_reunion': genTelegraph,
   'interior.mad_toy_center': genToyCenter,
   'interior.mad_prow_cigar': genProwCigar,
   ...Object.fromEntries(Object.keys(CONTENT_HEROES).map((id) => [id, genContentHero])),

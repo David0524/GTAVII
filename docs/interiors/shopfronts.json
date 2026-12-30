@@ -1,4 +1,5 @@
 {"v":1,"fronts":[{"unit":"interior.mad_telegraph","b":3742,"kind":"hero","name":"FRANKLY ORANGE","window":"EAT IT HERE. HERE IS THE SIDEWALK","hours":["07:00","01:00"],"days":"daily","x":-32.73,"z":-11.95,"yaw":1.572,"w":8.7,"door":[-32.74,-13.75],"bays":[["wu186",1,0,1],["wu186",0,0,2]],"from":"shopsign.east_frankly_orange"},
+{"unit":"interior.western_reunion","b":3742,"kind":"hero","name":"WESTERN REUNION","window":"TELEGRAMS · MONEY ORDERS · KEEP IT TO TEN WORDS","hours":["08:00","20:00"],"days":"mon-sat","x":-48.01,"z":-16.3,"yaw":3.1416,"w":7.21,"door":[-46.2,-16.3],"bays":[["wu186",0,3,4]],"from":"story"},
 {"unit":"interior.bank_branch","b":514,"kind":"hero","name":"ASHGROVE TRUST, 34TH ST BRANCH","x":-36.63,"z":-942.68,"yaw":1.5769,"w":16,"door":[-36.63,-942.68],"from":"story"},
 {"unit":"interior.fifth_ave_tower","b":3102,"kind":"hero","name":"OFFICE TOWER: LOBBY AND ELEVATOR MACHINE ROOM","x":-36.8,"z":-970.57,"yaw":1.577,"w":9,"door":[-36.8,-970.57],"from":"story"},
 {"unit":"interior.seoul_star","b":343,"kind":"hero","name":"SEOUL STAR IMPORTS","x":-235.17,"z":-492.56,"yaw":3.1337,"w":6.34,"door":[-232.93,-492.55],"from":"story"},
@@ -219,7 +220,6 @@
 {"unit":"b3675u5","b":3675,"kind":"deli","name":"LOPEZ DELI · HEROS","hours":["06:30","21:00"],"x":-182.11,"z":-107.01,"yaw":-3.1398,"w":5.69,"door":[-180.19,-107.01],"from":"made"},
 {"unit":"b3714s1","b":3714,"kind":"diner","name":"O'NEILL'S RESTAURANT","hours":["05:30","01:00"],"x":-125.27,"z":-106.78,"yaw":-3.1403,"w":7.42,"door":[-125.27,-106.78],"bays":[["row3714",0,0,1]],"from":"made"},
 {"unit":"b3715s1","b":3715,"kind":"bodega","name":"FRUITS & VEGETABLES","hours":["07:00","23:00"],"x":-111,"z":-46.68,"yaw":0.0026,"w":4.64,"door":[-110.33,-46.69],"bays":[["row3715",0,0,0]],"from":"made"},
-{"unit":"b3742s1","b":3742,"kind":"bar","name":"NICK'S TAVERN","hours":["08:00","04:00"],"x":-48.01,"z":-16.3,"yaw":3.1416,"w":7.21,"door":[-46.2,-16.3],"bays":[["wu186",0,3,4]],"from":"made"},
 {"unit":"b3742s3","b":3742,"kind":"liquor","name":"ROSA'S LIQUORS","hours":["09:00","22:00"],"x":-59.24,"z":-16.3,"yaw":3.1416,"w":8.06,"door":[-60.62,-16.3],"bays":[["wu186",0,6,7]],"from":"made"},
 {"unit":"b3782s1","b":3782,"kind":"bodega","name":"GROCERY","hours":["07:00","23:00"],"x":-137.92,"z":-46.64,"yaw":0.0017,"w":10.92,"door":[-137.84,-46.64],"bays":[["row3782",0,2,4]],"from":"made"},
 {"unit":"b3905s1","b":3905,"kind":"coffee_shop","name":"DELIA'S LUNCHEONETTE","hours":["06:00","20:00"],"x":-162.29,"z":-46.61,"yaw":0.0015,"w":4.66,"door":[-163.7,-46.6],"bays":[["row3905",0,0,0]],"from":"made"},
