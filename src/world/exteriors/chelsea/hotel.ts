@@ -8,6 +8,7 @@
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit } from '../kit';
 import { letters } from '../props';
+import { GLYPHS } from '../glyphs';
 import { script, soot, balcony, begin, chimney, cornice, fit, flowerRail, OUT, paint, plain, ring, rnd, sub, wallWith, win, type Lod, type P2, type V3, type Win } from './parts';
 
 const X0 = -678.6, X1 = -731.97, Z0 = -15.8, LEN = X0 - X1;
@@ -140,13 +141,28 @@ function carved(k: Kit, l: Lod, c: number, y0: number, y1: number, d: number) {
 /** each tenant's own paint on his door and frames, as multiples of the kit's green enamel: brown, black, blue, oxblood, worn cream, ochre (no colors of 1974 are known) */
 const SHOP_PAINT: V3[] = [[1.25, 0.46, 0.36], [0.36, 0.23, 0.29], [0.5, 0.58, 1.25], [1.55, 0.34, 0.33], [3.3, 1.95, 1.75], [2.9, 1.35, 0.6]];
 /** what tenants keep on the balconies. A photograph for each thing there is not: people lived here for years, and the National Register pictures show plants on the rails */
-type Thing = 'pot' | 'pots' | 'chair' | 'line' | 'towel' | 'bike';
+type Thing = 'pot' | 'pots' | 'chair' | 'line' | 'towel' | 'bike' | 'curtain' | 'canvas' | 'crates';
 function thing(k: Kit, l: Lod, what: Thing, s: number, y: number, d0: number, out: number) {
   const m = plain(), rail = d0 + out - 0.05, mid = d0 + out * 0.6;
   const pot = (x: number, d: number, h: number, w: number) => { paint([0.2, 0.085, 0.045], 0.9); k.box(m, x - 0.13, x + 0.13, y, y + 0.24, d - 0.13, d + 0.13, ['bottom']); const G: V3[] = [[0.045, 0.085, 0.025], [0.06, 0.1, 0.03], [0.035, 0.065, 0.02]];
     for (let i = 0; i < (l ? 7 : 14); i++) { const a = i * 2.4, q = w * (0.5 + rnd() * 0.5), t = y + 0.24 + h * (0.35 + rnd() * 0.65); paint(G[i % 3], 0.8 + rnd() * 0.4); const e: V3 = [x + Math.cos(a) * q, t, d + Math.sin(a) * q * 0.6], b: V3 = [x + Math.cos(a) * 0.03, y + 0.24, d]; for (const z of [1, -1]) k.poly(m, z > 0 ? [b, [e[0] + 0.07, e[1] - h * 0.3, e[2]], e, [e[0] - 0.07, e[1] - h * 0.25, e[2]]] : [b, [e[0] - 0.07, e[1] - h * 0.25, e[2]], e, [e[0] + 0.07, e[1] - h * 0.3, e[2]]], [0, 0.4 * z, 0.92 * z]); } };
   const cloth = (x: number, w: number, y1: number, h: number, d: number, c: V3) => { paint(c, 0.9); const n = 3; for (let i = 0; i < n; i++) { const a = x + (i * w) / n, b = a + w / n, z = (i % 2 ? 0.02 : -0.02); k.poly(m, [[a, y1 - h, d + z], [b, y1 - h, d - z], [b, y1, d], [a, y1, d]], OUT); k.poly(m, [[b, y1 - h, d - z], [a, y1 - h, d + z], [a, y1, d], [b, y1, d]], [0, 0, -1]); } };
-  if (what === 'pot') pot(s, rail - 0.2, 0.75, 0.32);
+  if (what === 'curtain') {
+    // an open window's curtain drawn out by the wind: held at the head, thrown out over the sill, folds across it; seen from both sides
+    const nx = l ? 4 : 8, ny = l ? 4 : 7, w = 0.62, y1 = y + 2.1, h = 1.55 + rnd() * 0.3, reach = 0.42 + rnd() * 0.3, lean = (rnd() - 0.5) * 0.5, c = ([[0.5, 0.48, 0.42], [0.46, 0.38, 0.22], [0.42, 0.44, 0.42], [0.4, 0.16, 0.1]] as V3[])[Math.floor(rnd() * 4)];
+    const at = (i: number, j: number): V3 => { const u = i / nx, v = j / ny, out = reach * Math.sin(Math.min(1, v * 1.12) * 1.75) * (0.55 + 0.45 * Math.sin(u * 3.0 + 0.3)); return [s + (u - 0.5) * w * (1 + 0.25 * v) + lean * v * v, y1 - h * v * (1 - 0.12 * v) + 0.05 * Math.sin(u * 5) * v, d0 - 0.16 + out + 0.035 * Math.sin(u * 19) * (0.3 + v)]; };
+    const cloths = m; paint(c, 0.95);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const A = at(i, j + 1), B = at(i + 1, j + 1), C = at(i + 1, j), E = at(i, j), p = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], q = [E[0] - A[0], E[1] - A[1], E[2] - A[2]], n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], m = Math.hypot(...n) || 1, N: V3 = [n[0] / m, n[1] / m, n[2] / m]; k.poly(cloths, [A, B, C, E], N); k.poly(cloths, [B, A, E, C], [-N[0], -N[1], -N[2]]); }
+  } else if (what === 'canvas') {
+    // a painter's canvas put out to dry against the wall
+    const w = 0.9, h = 1.15, z = (v: number) => d0 + 0.3 - 0.24 * v, C: V3[] = [[0.42, 0.33, 0.12], [0.1, 0.16, 0.3], [0.4, 0.1, 0.05], [0.09, 0.09, 0.09]]; paint([0.52, 0.5, 0.45], 1); k.poly(m, [[s - w / 2, y, z(0)], [s + w / 2, y, z(0)], [s + w / 2, y + h, z(1)], [s - w / 2, y + h, z(1)]], [0, 0.2, 0.98]);
+    for (let i = 0; i < 5; i++) { const a = s - w / 2 + 0.08 + rnd() * 0.4, b = a + 0.14 + rnd() * 0.26, u = 0.08 + rnd() * 0.45, v = u + 0.12 + rnd() * 0.3; paint(C[(i + Math.floor(rnd() * 2)) % 4], 1); k.poly(m, [[a, y + u * h, z(u) + 0.006 + i * 0.002], [b, y + u * h * 1.05, z(u) + 0.006 + i * 0.002], [b - 0.03, y + v * h, z(v) + 0.006 + i * 0.002], [a + 0.05, y + v * h, z(v) + 0.006 + i * 0.002]], [0, 0.2, 0.98]); }
+  } else if (what === 'crates') {
+    // two milk crates and a coffee can of cigarette ends: a seat for the evening
+    for (const [x, d, c] of [[s, mid, [0.16, 0.05, 0.03]], [s + 0.46, mid - 0.08, [0.05, 0.09, 0.17]]] as [number, number, V3][]) { paint(c, 0.9); k.box(m, x - 0.17, x + 0.17, y, y + 0.28, d - 0.17, d + 0.17, ['bottom']); paint([0.02, 0.02, 0.02], 1); for (const q of [0.07, 0.17]) k.wall(m, x - 0.13, x + 0.13, y + q, y + q + 0.055, d + 0.173); }
+    paint([0.4, 0.06, 0.03], 1); k.box(m, s + 0.72, s + 0.86, y, y + 0.16, rail - 0.2, rail - 0.06, ['bottom']);
+  }
+  else if (what === 'pot') pot(s, rail - 0.2, 0.75, 0.32);
   else if (what === 'pots') { pot(s - 0.45, rail - 0.2, 0.5, 0.26); pot(s, rail - 0.24, 0.95, 0.36); pot(s + 0.42, rail - 0.2, 0.42, 0.24); }
   else if (what === 'towel') cloth(s, 0.62, y + 1.1, 0.72, rail + 0.03, [[0.34, 0.12, 0.08], [0.42, 0.4, 0.34], [0.1, 0.18, 0.26]][Math.floor(rnd() * 3)] as V3);
   else if (what === 'line') { paint([0.3, 0.29, 0.26], 1); k.bar(m, [s - 1.3, y + 1.72, mid], [s + 1.3, y + 1.72, mid], 0.012); const C: V3[] = [[0.5, 0.49, 0.45], [0.14, 0.2, 0.3], [0.45, 0.4, 0.3], [0.36, 0.1, 0.08]]; let x = s - 1.15; for (let i = 0; i < 4; i++) { const w = 0.36 + rnd() * 0.24; cloth(x, w, y + 1.71, 0.5 + rnd() * 0.4, mid, C[(i + Math.floor(s)) % 4]); x += w + 0.1; } }
@@ -154,7 +170,9 @@ function thing(k: Kit, l: Lod, what: Thing, s: number, y: number, d0: number, ou
   else { const R = 0.32, w0 = s - 0.5, w1 = s + 0.5, d = d0 + 0.2, seg = l ? 10 : 18; paint([0.05, 0.05, 0.05], 1); for (const c of [w0, w1]) for (let i = 0; i < seg; i++) { const p = (i * 2 * Math.PI) / seg, q = ((i + 1) * 2 * Math.PI) / seg; k.bar(m, [c + R * Math.cos(p), y + R + R * Math.sin(p), d], [c + R * Math.cos(q), y + R + R * Math.sin(q), d], 0.025); } paint([0.3, 0.05, 0.03], 1); const bar = (a: [number, number], b: [number, number]) => k.bar(m, [s + a[0], y + a[1], d], [s + b[0], y + b[1], d], 0.03); bar([-0.5, R], [-0.05, 0.28]); bar([-0.05, 0.28], [-0.17, 0.85]); bar([-0.17, 0.78], [0.36, 0.8]); bar([-0.05, 0.28], [0.38, 0.8]); bar([0.36, 0.92], [0.5, R]); bar([-0.5, R], [-0.17, 0.78]); }
 }
 /** where: place along the front, storey, wall and depth of the balcony */
-const THINGS: [Thing, number, number][] = [['pots', PAV + 2.2, 2], ['chair', PAV + 9.6, 3], ['pot', PAV + 5.4, 3], ['towel', PAV + 12.1, 4], ['line', PAV + 4.6, 5], ['pots', PAV + 11.2, 5], ['bike', PAV + 7.8, 6], ['pot', PAV + 1.6, 7], ['towel', PAV + 6.4, 8], ['pot', M1 + 3.4, 2], ['line', M1 + 9.2, 3], ['pots', M1 + 5.1, 4], ['chair', M1 + 11.7, 4], ['towel', M1 + 2.6, 5], ['pots', M1 + 8.8, 6], ['pot', M1 + 12.6, 7], ['bike', M1 + 4.2, 8]];
+const THINGS: [Thing, number, number][] = [['pots', PAV + 2.2, 2], ['chair', PAV + 9.6, 3], ['pot', PAV + 5.4, 3], ['towel', PAV + 12.1, 4], ['line', PAV + 4.6, 5], ['pots', PAV + 11.2, 5], ['bike', PAV + 7.8, 6], ['pot', PAV + 1.6, 7], ['towel', PAV + 6.4, 8], ['pot', M1 + 3.4, 2], ['line', M1 + 9.2, 3], ['pots', M1 + 5.1, 4], ['chair', M1 + 11.7, 4], ['towel', M1 + 2.6, 5], ['pots', M1 + 8.8, 6], ['pot', M1 + 12.6, 7], ['bike', M1 + 4.2, 8],
+  ['curtain', PAV + 9.665, 2], ['curtain', PAV + 2.695, 3], ['curtain', PAV + 11.635, 4], ['curtain', PAV + 8.135, 5], ['curtain', PAV + 1.165, 6], ['curtain', PAV + 9.665, 7], ['curtain', M1 + 6.195, 2], ['curtain', M1 + 2.695, 3], ['curtain', M1 + 4.665, 4], ['curtain', M1 + 11.635, 5], ['curtain', M1 + 2.695, 6], ['curtain', M1 + 8.135, 7],
+  ['chair', PAV + 3.4, 2], ['pots', PAV + 12.6, 2], ['canvas', PAV + 7.2, 3], ['pots', PAV + 1.9, 4], ['crates', PAV + 8.7, 4], ['pot', PAV + 9.0, 5], ['pot', PAV + 12.4, 6], ['chair', PAV + 10.8, 7], ['pots', M1 + 7.2, 2], ['chair', M1 + 10.6, 2], ['pot', M1 + 2.0, 3], ['crates', M1 + 5.3, 3], ['canvas', M1 + 10.7, 5], ['pots', M1 + 5.4, 5], ['towel', M1 + 11.0, 6], ['chair', M1 + 7.1, 7]];
 /** the street floor: dark cast iron with clustered columns between the shops, a continuous cornice that carries the first balcony; the porch in the middle */
 const SHOPS: [number, number][] = [[0.75, 7.35], [8.35, 14.95], [15.95, 22.1], [M1 + 0.35, 37.35], [38.35, 45.0], [46.0, LEN - 0.75]];
 function street(k: Kit, l: Lod, t: FacadeTools) {
@@ -210,17 +228,53 @@ function canopy(k: Kit, l: Lod) {
   if (l < 2) { paint(BONE, 1); letters(k, 'roofkit', '222', c, y + 0.36, d1 + 0.004, 0.26, 0.004, 2, 0.12); const f0 = k.f; for (const e of [-1, 1]) { const { fr, len } = e < 0 ? sub(f0, [c - w - 0.004, d0], [c - w - 0.004, d1]) : sub(f0, [c + w + 0.004, d1], [c + w + 0.004, d0]); k.f = fr; paint(BONE, 1); letters(k, 'roofkit', 'HOTEL CHELSEA', len / 2, y + 0.09, 0, 0.17, 0.004, 2, 0.16); } k.f = f0; }
   k.resetState();
 }
-/** the neon sign of 1949: a dark box edge-on to the street, HOTEL stacked in white, CHELSEA in red across a wider foot */
+/** the bent glass of each letter, as strokes in the glyphs' own units (a thousandth of the height): `twin` strokes run as two tubes side by side */
+const arc = (cx: number, cy: number, rx: number, ry: number, a: number, b: number, n: number): P2[] => Array.from({ length: n + 1 }, (_, i) => { const q = ((a + ((b - a) * i) / n) * Math.PI) / 180; return [cx + rx * Math.cos(q), cy + ry * Math.sin(q)]; });
+const TUBES: Record<string, P2[][]> = {
+  H: [[[202, 70], [202, 930]], [[847, 70], [847, 930]], [[250, 515], [800, 515]]], O: [arc(565, 500, 400, 415, 0, 360, 14)], T: [[[90, 919], [798, 919]], [[444, 70], [444, 850]]],
+  E: [[[840, 81], [202, 81], [202, 919], [815, 919]], [[250, 506], [770, 506]]], L: [[[202, 930], [202, 81], [775, 81]]], C: [arc(550, 500, 385, 415, 42, 318, 12)], A: [[[130, 60], [524, 900], [917, 60]], [[290, 335], [757, 335]]],
+  S: [[[828, 750], [735, 880], [565, 932], [370, 912], [240, 830], [208, 700], [290, 590], [480, 525], [690, 460], [815, 370], [820, 220], [720, 110], [510, 68], [300, 100], [170, 200], [130, 290]]],
+};
+/** the glow a tube throws on what is behind it: a soft fan, bright in the middle and gone at the rim, in the gas's own color (the window-neon material at a solid spot of its mask) */
+function glow(k: Kit, c: V3, power: number, at: (x: number, y: number) => V3, n: V3, seg = 10) {
+  const R = [[0, 1], [0.3, 0.62], [0.62, 0.2], [1, 0]]; k.rgb = null; k.col = c; k.uvMap = () => [132 / 1024, 1 - 638 / 1024];
+  for (let r = 0; r < 3; r++) for (let i = 0; i < seg; i++) { const p = (i * 2 * Math.PI) / seg, q = ((i + 1) * 2 * Math.PI) / seg, [r0, g0] = R[r], [r1, g1] = R[r + 1], v = (o: number, a: number) => at(o * Math.cos(a), o * Math.sin(a));
+    if (r) k.poly('neon', [v(r0, p), v(r1, p), v(r1, q), v(r0, q)], n, [g0, g1, g1, g0].map((g) => g * power) as never); else k.poly('neon', [v(0, 0), v(r1, p), v(r1, q)], n, [g0, g1, g1].map((g) => g * power) as never); }
+  k.uvMap = null; k.col = null;
+}
+const WHITE_GAS: V3 = [1.0, 0.82, 0.6], RED_GAS: V3 = [1.0, 0.1, 0.035];
+/** the neon sign of 1949: a dark box edge-on to the street, HOTEL stacked in white, CHELSEA in red across a wider foot; painted letters with bent tubes standing on them */
 function sign(k: Kit, l: Lod) {
   const s = MC + 1.95, t = 0.2, d0 = 1.55, d1 = 2.85, y0 = 13.2, y1 = 25.2, f0 = k.f, dark: V3 = [0.022, 0.026, 0.032]; paint(dark, 1);
   k.box('paint', s - t, s + t, y0, y1, d0, d1, []); paint(RED, 0.8); k.box('paint', s - t - 0.06, s + t + 0.06, y0 - 1.3, y0, d0 - 0.25, d1 + 0.85, []);
   if (l < 2) { k.col = null; for (const y of [y0 + 0.6, y0 + 4.2, y0 + 7.8, y1 - 0.6]) { k.bar('iron', [s, y, 1.1], [s, y, d0], 0.07); k.bar('iron', [s - 0.9, y + 0.1, 1.1], [s, y, d0 + 0.3], 0.035); k.bar('iron', [s + 0.1, y + 0.9, 1.1], [s, y, d0 + 0.3], 0.035); } }
   for (const e of [-1, 1]) for (const foot of [false, true]) {
-    const o = foot ? t + 0.06 : t, q0 = foot ? d0 - 0.25 : d0, q1 = foot ? d1 + 0.85 : d1, { fr, len } = e < 0 ? sub(f0, [s - o, q0], [s - o, q1]) : sub(f0, [s + o, q1], [s + o, q0]); k.f = fr;
-    const put = (text: string, y: number, h: number, body: V3, tube: V3, track = 0.06, narrow = 1) => { k.f = { ...fr, tx: fr.tx * narrow, tz: fr.tz * narrow }; paint(body, 1); letters(k, plain(), text, len / 2 / narrow, y, 0.004, h, 0.03, 2, track); paint(tube, 1); k.uvMap = () => [0, 2500]; letters(k, 'globe', text, len / 2 / narrow, y + (text.length > 1 ? h * 0.04 : h * 0.13), 0.05, text.length > 1 ? h * 0.92 : h * 0.74, 0.012, 2, text.length > 1 ? track + 0.055 : track); k.uvMap = null; };
-    if (foot) put('CHELSEA', y0 - 0.99, 0.68, [0.5, 0.42, 0.32], [1.6, 0.16, 0.08], 0.04, 0.5); else [...'HOTEL'].forEach((ch, i) => put(ch, y1 - 2.25 - i * 2.33, 1.62, [0.6, 0.57, 0.48], [1.5, 1.32, 1.0]));
+    const o = foot ? t + 0.06 : t, q0 = foot ? d0 - 0.25 : d0, q1 = foot ? d1 + 0.85 : d1, { fr, len } = e < 0 ? sub(f0, [s - o, q0], [s - o, q1]) : sub(f0, [s + o, q1], [s + o, q0]);
+    const put = (text: string, y: number, h: number, body: V3, gas: V3, tube: V3, track: number, narrow: number, twin: number) => {
+      k.f = { ...fr, tx: fr.tx * narrow, tz: fr.tz * narrow }; const mid = len / 2 / narrow, q = h / 1000; paint(body, 1); letters(k, plain(), text, mid, y, 0.004, h, 0.03, 2, track);
+      const wide = [...text].reduce((n, ch) => n + GLYPHS[ch][0] * q + track * h, 0) - track * h; let x = mid - wide / 2;
+      for (const ch of text) {
+        if (l < 2) { const cx = x + (GLYPHS[ch][0] * q) / 2; glow(k, gas, foot ? 0.1 : 0.12, (a, b) => [cx + (a * h * (foot ? 0.95 : 0.72)) , y + h / 2 + b * h * (foot ? 0.62 : 0.74), 0.037], OUT, 8); }
+        k.rgb = null; k.col = tube; k.grime = 1; k.uvMap = () => [0, 2500];
+        for (const run of TUBES[ch]) for (const off of twin ? [-twin, twin] : [0]) {
+          // each point moves along the mean normal of its two pieces, so the pair stays parallel round the bends
+          const closed = run.length > 3 && Math.hypot(run[0][0] - run[run.length - 1][0], run[0][1] - run[run.length - 1][1]) < 1, N = run.length;
+          const P = run.map((p, i): V3 => { const a = run[i ? i - 1 : closed ? N - 2 : 0], b = run[i < N - 1 ? i + 1 : closed ? 1 : N - 1], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [x + (p[0] - ((b[1] - a[1]) / m) * off) * q, y + (p[1] + ((b[0] - a[0]) / m) * off) * q, 0.075]; });
+          for (let i = 0; i < N - 1; i++) if (l < 2) k.bar('globe', P[i], P[i + 1], foot ? 0.03 : 0.034); else { const [A, B] = [P[i], P[i + 1]], m = Math.hypot(B[0] - A[0], B[1] - A[1]), nx = (-(B[1] - A[1]) / m) * 0.03, ny = ((B[0] - A[0]) / m) * 0.03; k.poly('globe', [[A[0] - nx, A[1] - ny, 0.05], [B[0] - nx, B[1] - ny, 0.05], [B[0] + nx, B[1] + ny, 0.05], [A[0] + nx, A[1] + ny, 0.05]], OUT); }
+        }
+        k.uvMap = null; k.col = null; x += GLYPHS[ch][0] * q + track * h;
+      }
+    };
+    if (foot) put('CHELSEA', y0 - 0.99, 0.68, [0.5, 0.42, 0.32], RED_GAS, [2.6, 0.24, 0.1], 0.04, 0.5, 0); else [...'HOTEL'].forEach((ch, i) => put(ch, y1 - 2.25 - i * 2.33, 1.62, [0.34, 0.32, 0.27], WHITE_GAS, [2.4, 2.1, 1.65], 0.06, 1, 46));
   }
-  k.f = f0; k.resetState();
+  k.f = f0;
+  // the light on the brick beside it: white the height of the shaft, red low down by the foot, on both sides of the bay and on the bay itself
+  if (l < 2) {
+    for (const [c, p, sm, ym, w, h] of [[WHITE_GAS, 0.15, M1 + 1.5, 19.4, 4.2, 7.4], [RED_GAS, 0.17, M1 + 1.1, 12.7, 3.6, 3.2]] as [V3, number, number, number, number, number][]) { glow(k, c, p, (a, b) => [Math.max(M1 + 0.02, sm + a * w), ym + b * h, D + 0.03], OUT, 14); glow(k, c, p, (a, b) => [Math.min(M1 - 0.02, Math.max(BAY[3][0] + 0.02, BAY[3][0] + 0.4 + a * 3)), ym + b * h, 0.03], OUT, 14); }
+    const { fr, len } = sub(f0, BAY[2], BAY[3]); k.f = fr; for (const [c, p, ym, h] of [[WHITE_GAS, 0.2, 19.4, 7.2], [RED_GAS, 0.2, 12.8, 2.8]] as [V3, number, number, number][]) glow(k, c, p, (a, b) => [Math.min(len, Math.max(0, len / 2 + a * 1.6)), ym + b * h, 0.035], OUT, 14); k.f = f0;
+    const g = sub(f0, BAY[1], BAY[2]); k.f = g.fr; for (const [c, p, ym, h] of [[WHITE_GAS, 0.16, 19.4, 7.2], [RED_GAS, 0.18, 12.8, 2.8]] as [V3, number, number, number][]) glow(k, c, p, (a, b) => [Math.min(g.len, Math.max(0, g.len - 0.3 + a * 2.6)), ym + b * h, 0.035], OUT, 14); k.f = f0;
+  }
+  k.resetState();
 }
 
 /** the west wall over the synagogue and the back, common brick with a few windows; the flat roof */
