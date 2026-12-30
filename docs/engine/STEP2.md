@@ -30,3 +30,5 @@ So the baked light needs a night layer **without** the direct light of windows a
 **Order**: the formula with tests; the cell list with tests; windows on ground and walls; people and cars; signs; colors and white balance; headlights. After each a picture at the critic's camera. Way back: `?shoplights=old`. Low and WebGL2 stay as they are.
 
 **Proof**: blind pair at 22:30 and 20:45; no light behind houses at ten crossings; memory; TIMING.
+
+**Right after, asked for by the look critic:** soft sun shadows. At 19:40 the roofs' shadow edge on the road is 0.25 m wide; with the sun 0.53 degrees wide and a roof 150 to 225 m off along the ray it should be 1.4 to 2.1 m: about 1 cm for each meter to what casts it. A foot's shadow stays sharp. Search only in the band around an edge; report the cost. Blind pair at the critic's camera, 19:40.

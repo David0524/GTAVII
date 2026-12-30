@@ -1,5 +1,5 @@
 /** npx tsx tools/engine/shopGrid.mts [area]: content/lights/<area>.json -> public/data/lights/<area>.bin, the lists by cell that src/render/own/shopLight.ts reads. Houses standing between count */
-import fs from 'node:fs'; import { DataUtils } from 'three'; import { readChunk } from '../../src/shared/chunkFormat'; import { CHUNK_SIZE as C } from '../../src/shared/geo'; import { heightAt, setTerrainData } from '../../src/shared/terrain';
+import fs from 'node:fs'; import { readChunk } from '../../src/shared/chunkFormat'; import { CHUNK_SIZE as C } from '../../src/shared/geo'; import { heightAt, setTerrainData } from '../../src/shared/terrain';
 import { buildRectGrid, luminance, type Rect, type V3 } from '../../src/render/own/areaLight'; import { packShopGrid } from '../../src/render/own/shopFile';
 const t = fs.readFileSync('public/data/terrain.bin'); setTerrainData(t.buffer.slice(t.byteOffset, t.byteOffset + t.byteLength) as ArrayBuffer);
 interface Light { id: string; kind: string; shape: string; on: string; closes?: number; position: V3; half_width: V3; half_height: V3; normal: V3; rgb: V3; luminance_cd_m2: number }
@@ -17,7 +17,7 @@ for (const area of process.argv[2] ? [process.argv[2]] : ['fifth_w23', 'w42nd', 
     for (let s = 0; s <= steps; s++) { const key = `${Math.floor((ax + (dx * s) / steps) / S)},${Math.floor((az + (dz * s) / steps) / S)}`; if (key === last) continue; last = key;
       for (const id of squares.get(key) ?? []) { const [bx, bz, cx, cz, top] = W[id], ex = cx - bx, ez = cz - bz, q = dx * ez - dz * ex; if (Math.abs(q) < 1e-9) continue; const k = ((bx - ax) * ez - (bz - az) * ex) / q, m = ((bx - ax) * dz - (bz - az) * dx) / q; if (k > 0 && k < 1 && m >= 0 && m <= 1 && ay + (to[1] - ay) * k < top) return false; } }
     return true; };
-  const g = buildRectGrid(rects, { ground: heightAt, least: 0.05, sees }), out = packShopGrid(g, rects, (v) => DataUtils.toHalfFloat(Math.min(v, 65000)));
+  const g = buildRectGrid(rects, { ground: heightAt, least: 0.05, sees }), out = packShopGrid(g, rects);
   fs.mkdirSync('public/data/lights', { recursive: true }); fs.writeFileSync(`public/data/lights/${area}.bin`, new Uint8Array(out));
   let used = 0, full = 0; for (let c = 0; c < g.nx * g.nz; c++) { if (g.cells[c * 6] >= 0) used++; if (g.cells[c * 6 + 5] >= 0) full++; }
   console.log(area, rects.length, 'rectangles,', W.length, 'walls,', g.nx * g.nz, 'cells,', used, 'lit,', full, 'full,', (out.byteLength / 1024).toFixed(0), 'KB,', Date.now() - t0, 'ms');
