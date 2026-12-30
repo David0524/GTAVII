@@ -9,6 +9,7 @@ export const FOOD_SPOTS: Record<string, FoodSpot[]> = {
   'interior.herald_lunch_counter': [3.45, 5.25, 5.85, 6.45, 8.25, 8.85].map((z) => at(2.17, 1.0, z, E, 0.5)),
   'interior.zelnicks': [at(1.35, 0.755, 2.13, 0, 0.5, 0.36), at(3.7, 0.755, 4.93, 0, 0.5, 0.36), at(5.45, 0.755, 6.12, Math.PI, 0.5, 0.36)],   // the first is Royce Tackett's (Mayonnaise)
   'interior.royal_cafeteria': [at(6.52, 0.75, 2.56, 0), at(6.52, 0.75, 4.76, 0)],
+  'interior.carmen_apartment': [at(-0.88, 11.586, 6.43, -E, 0.24, 0.24), at(-0.6, 11.586, 6.68, Math.PI, 0.24, 0.24), at(-0.6, 11.586, 6.18, 0, 0.24, 0.24)],   // dinner at Ma's (M7); her roast stands at -0.27, 6.43
   'interior.iron_gate': [at(5.6, 0.75, 2.47, 0, 0.7, 0.5)],
   'interior.hanyang_house': [at(6.42, 0.75, 2.92, 0, 0.7, 0.7), at(3.8, 0.75, 6.8, 0, 0.7, 0.7)],
 };

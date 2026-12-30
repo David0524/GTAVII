@@ -13,7 +13,8 @@
  * flat (loc_2018728524/-522), panelled living room with a grand piano and a library (loc_2018727227/-228, 2018733682),
  * doorman lobbies (loc_2018732479, 2018727973).
  */
-import { M, type Mat, tint } from '../../kit/materials';
+import { M, Pat, type Mat, tint } from '../../kit/materials';
+import * as LC from '../../kit/lunchCounter';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as DM from '../../kit/domestic';
@@ -408,16 +409,28 @@ function diningRoom(k: Kit, d: R4, y0: number, H: number, fin: HomeSpec['finishe
   void fin;
 }
 
+/** A maple hutch, 1.2 m wide, its back to the wall at frame z = 0 and the room at -z: drawers and doors below, plates standing on two open shelves above */
+function hutch(k: Kit, f: P.Frame, W: Mat) {
+  const D = 0.42, bb = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: Mat, r = 0.004, o = {}) => G.bb(k, f, x0, y0, z0, x1, y1, z1, m, r, { occlude: false, ...o }), DK = tint(W, '#4e2f1a'), KN = tint(M.chrome, '#a8864a');
+  bb(-0.58, 0.07, -D + 0.02, 0.58, 0.84, 0, W, 0.004, { collide: 'cover', occlude: true }); bb(-0.55, 0, -D + 0.05, 0.55, 0.07, 0, DK); bb(-0.6, 0.84, -D, 0.6, 0.87, 0.0, W, 0.008);
+  for (const s of [-1, 1]) { const a = s < 0 ? -0.56 : 0.012, b = a + 0.548; bb(a, 0.66, -D + 0.004, b, 0.82, -D + 0.022, W, 0.006); bb(a, 0.1, -D + 0.004, b, 0.64, -D + 0.022, W, 0.006); bb(a + 0.07, 0.17, -D - 0.002, b - 0.07, 0.57, -D + 0.006, tint(W, '#9a683e'), 0.005); for (const [x, y] of [[(a + b) / 2, 0.74], [s < 0 ? b - 0.035 : a + 0.035, 0.42]]) { const [px, pz] = P.toWorld(f, x, -D + 0.004), [qx, qz] = P.toWorld(f, x, -D - 0.022); k.tube([px, y, pz], [qx, y, qz], 0.012, KN, 9); } }
+  bb(-0.57, 0.87, -0.012, 0.57, 1.78, 0, tint(W, '#75492a')); for (const s of [-1, 1]) bb(s < 0 ? -0.58 : 0.556, 0.87, -0.26, s < 0 ? -0.556 : 0.58, 1.78, 0, W); bb(-0.6, 1.78, -0.285, 0.6, 1.815, 0, W, 0.01); bb(-0.556, 1.7, -0.262, 0.556, 1.78, -0.246, W, 0.003);
+  for (const y of [1.2, 1.49]) { bb(-0.556, y, -0.25, 0.556, y + 0.02, -0.012, W, 0.003); bb(-0.556, y + 0.05, -0.236, 0.556, y + 0.06, -0.228, W, 0.002); }
+  // plates on edge behind the rail, leaning back; cups under the shelf; glasses
+  const PL = tint(M.porcelain, '#e2ddcc'), BL = tint(M.porcelain, '#3a5a8a'), at = (x: number, y: number, z: number): [number, number, number] => { const [wx, wz] = P.toWorld(f, x, z); return [wx, y, wz]; };
+  if (k.low) { for (const y of [1.33, 1.62]) for (let q = 0; q < 4; q++) k.tube(at(-0.4 + q * 0.27, y, -0.09), at(-0.4 + q * 0.27, y + 0.004, -0.075), 0.105, PL, 12); return; }
+  for (const [y, r, n] of [[1.22, 0.118, 4], [1.51, 0.098, 5]]) for (let q = 0; q < n; q++) { const x = -0.43 + (q * 0.86) / (n - 1) + (q % 2) * 0.012, disc = (z0: number, z1: number, R: number, m: Mat) => k.tube(at(x, y + 0.002 + r, z0), at(x, y + 0.002 + r, z1), R, m, 26); disc(-0.09, -0.102, r, PL); disc(-0.09, -0.1026, r * 0.9, BL); disc(-0.09, -0.1032, r * 0.865, PL); disc(-0.09, -0.1038, r * 0.62, tint(PL, '#d6d1bf')); }
+}
+
 /** A modest dining alcove (co-op flats): a chrome dinette for four, a maple hutch with the good dishes, a calendar, a globe light. */
 const alcoveTable = (d: R4): [number, number] => [d[0] + Math.min(1.6, (d[2] - d[0]) * 0.35), (d[1] + d[3]) / 2];
 function diningAlcove(k: Kit, d: R4, y0: number, H: number, oldCal = false, cloth: Mat = tint(M.fabricCamel, '#e8e0d0')) {
   const [x0, , , z1] = d, [cx, cz] = alcoveTable(d);
   k.at(y0, () => {
     G.dinetteTable(k, { x: cx, z: cz, yaw: 0 }, 1.0, 0.75, tint(M.formicaCream, '#d8c8a0'));
-    SG.drapedCloth(k, cx - 0.5, cz - 0.375, cx + 0.5, cz + 0.375, 0.76, 0.16, cloth);   // a cloth over the formica
-    for (const [dx, dz, yaw] of [[0, -0.6, Math.PI], [0, 0.6, 0], [-0.75, 0, -Math.PI / 2], [0.75, 0, Math.PI / 2]] as number[][]) G.dinetteChair(k, { x: cx + dx, z: cz + dz, yaw }, tint(M.vinylGreen, '#5a7a5a'));
-    G.bb(k, { x: x0 + 0.27, z: cz, yaw: Math.PI / 2 }, -0.6, 0, -0.22, 0.6, 1.8, 0.22, tint(M.woodLight, '#b08a5a'), 0.02, { collide: 'cover' });
-    for (let q = 0; q < 4; q++) k.cyl(x0 + 0.27, 1.8, cz - 0.42 + q * 0.28, 0.1, 0.01, tint(M.enamelWhite, '#e8e4d8'), 12);   // the good plates stacked on the hutch
+    SG.tableCloth(k, cx - 0.5, cz - 0.375, cx + 0.5, cz + 0.375, 0.76, 0.2, cloth);   // a cloth over the formica
+    for (const [dx, dz, yaw] of [[0, -0.6, Math.PI], [0, 0.6, 0], [-0.75, 0, -Math.PI / 2], [0.75, 0, Math.PI / 2]] as number[][]) (k.low ? G.dinetteChair : P.chromeChair)(k, { x: cx + dx, z: cz + dz, yaw }, tint(M.vinylGreen, '#5a7a5a'));
+    hutch(k, { x: x0 + 0.05, z: cz, yaw: -Math.PI / 2 }, tint(M.wood, '#8a5a34', { wear: 0.5 }));
   });
   // a giveaway calendar from the automat (parody brand HOARDER & HART AUTOMAT). oldCal (Delphine, narrative 9 Dec): an
   // old one never taken down, still on December 1973, its lower pages curling up off the wall (her notes are on the
@@ -650,7 +663,7 @@ export function genCarmen(c: GenCtx) {
   genHomeTower(c, {
     floor: 4, label: '5D', lobby: 'coop1960',
     v4: { calendar: 'int.carmen_calendar', fridge: 'int.carmen_fridge', mail: 'int.carmen_mail', tv: 'int.carmen_tv' },
-    finishes: { floor: tint(M.lino, '#9a8a6a'), wall: tint(M.plasterYellow, '#e4d4a4'), bedWall: tint(M.plasterBlue, '#b4c0c8'), ceiling: M.ceilingPlaster, hall: tint(M.subway, '#d0c8ae'), hallFloor: M.terrazzo, kitchenTable: tint(M.formicaCream, '#c84a3a') },   // the red oilcloth table
+    finishes: { floor: { ...tint(M.lino, '#5e7a6a'), pat: Pat.LinoPrint, p: 0.85 }, wall: tint(M.plasterYellow, '#e4d4a4'), bedWall: tint(M.plasterBlue, '#b4c0c8'), ceiling: M.ceilingPlaster, hall: tint(M.subway, '#d0c8ae'), hallFloor: M.terrazzo, kitchenTable: { ...tint(M.formicaCream, '#b4281e'), pat: Pat.Oilcloth, wear: 0.9 } },   // the red oilcloth table
     dress: (k, p) => {
       const { living: Lr, bed: Br, y0 } = p;
       const cell = (n: string) => k.cells.findIndex((cc) => cc.name === n);
@@ -680,9 +693,19 @@ export function genCarmen(c: GenCtx) {
         if (p.dining) {
           k.use(cell('home_dining'));
           k.slot('carmen_table', tx - 0.75, y0, tz, Math.PI / 2, sit); k.slot('carmen_guest', tx, y0, tz + 0.6, Math.PI, sit); k.slot('carmen_visitor', tx, y0, tz - 0.6, 0, sit);
-          const PLATE = tint(M.enamelWhite, '#e8e4d8'), y = y0 + 0.767;   // three places laid, the rice dish in the middle
-          for (const [dx, dz, nx, nz] of [[-0.35, 0, 0, 1], [0.05, 0.24, 1, 0], [0.05, -0.24, 1, 0]]) { k.cyl(tx + dx, y, tz + dz, 0.115, 0.014, PLATE, 16, { r1: 0.125 }); k.cyl(tx + dx + nx * 0.19, y, tz + dz + nz * 0.19, 0.03, 0.1, tint(M.glass, '#d8e0e0'), 8); for (const s of [-0.15, 0.145]) k.box(tx + dx + nx * s - (nx ? 0.007 : 0.08), y, tz + dz + nz * s - (nz ? 0.007 : 0.08), tx + dx + nx * s + (nx ? 0.007 : 0.08), y + 0.003, tz + dz + nz * s + (nz ? 0.007 : 0.08), tint(M.chrome, '#b8b8b0'), { occlude: false }); }
-          k.cyl(tx + 0.31, y, tz, 0.1, 0.07, tint(M.enamelWhite, '#3a6a8a'), 14, { r1: 0.13 }); k.cyl(tx + 0.31, y + 0.05, tz, 0.11, 0.025, tint(M.paper, '#e8d8a0'), 12, { r1: 0.07 });
+          // Food's plates and the roast stand where foodSpots.ts says; the room lays the cutlery, napkins and glasses round them, a pitcher, salt and pepper
+          const y = y0 + 0.7652, T: P.Frame = { x: tx, z: tz, yaw: 0 };
+          for (const [px, pz, yaw, gx, gz] of [[-0.28, 0, -Math.PI / 2, -0.415, 0.29], [0, 0.25, 0, 0.19, 0.3], [0, -0.25, Math.PI, 0.19, -0.3]]) { const [wx, wz] = [tx + px, tz + pz], F: P.Frame = { x: wx, z: wz, yaw };
+            if (!k.low) { const u = 0.142; LC.napkin(k, F, -u, y, 0.02, 0.12 + px); LC.cutlery(k, F, -u, y + 0.005, 0, 'fork', 0.05); LC.cutlery(k, F, u - 0.006, y, 0.005, 'knife', -0.04); LC.footShade(k, T, gx, gz + 0.008, 0.1, 0.1, y); }
+            LC.tumbler(k, T, gx, y, gz, 0.35 + gz, '#cfdcdc'); }
+          if (!k.low) { LC.footShade(k, T, 0.42, 0.3, 0.19, 0.17, y); LC.footShade(k, T, 0.44, -0.24, 0.09, 0.13, y); }
+          LC.pitcher(k, T, 0.42, y, 0.29, 2.4); for (const [z, col] of [[-0.265, '#efe9da'], [-0.215, '#4a4038']] as [number, string][]) { LC.lathe(k, T, 0.44, z, [[0.0155, y + 0.003], [0.0145, y + 0.045]], tint(M.paper, col), 12); LC.lathe(k, T, 0.44, z, [[0.018, y], [0.0165, y + 0.055]], tint(M.glass, '#e0e8e4'), 14, { glass: true, cap: false }); LC.lathe(k, T, 0.44, z, [[0.0175, y + 0.054], [0.0175, y + 0.064], [0.01, y + 0.073]], tint(M.chrome, '#b8b8b0'), 14); }
+          DR.wallFrames(k, { x: tx - 0.75, z: p.dining[3] - 0.02, yaw: 0 }, 1.5, y0 + 1.62, 2);
+          // on the hutch: the radio, a candle to the saint, oranges in a bowl, letters behind the bowl
+          { const D0 = p.dining, H: P.Frame = { x: D0[0] + 0.05, z: tz, yaw: -Math.PI / 2 }, hy = y0 + 0.87, w = (x: number, z: number) => P.toWorld(H, x, z), [rx, rz] = w(-0.33, -0.2), [bx, bz] = w(0.3, -0.24), [vx, vz] = w(0.02, -0.2);
+            P.tableRadio(k, rx, hy, rz, H.yaw); LC.lathe(k, { x: bx, z: bz, yaw: 0 }, 0, 0, [[0.05, hy], [0.055, hy + 0.012], [0.11, hy + 0.05], [0.13, hy + 0.075], [0.126, hy + 0.076], [0.1, hy + 0.05], [0.001, hy + 0.02]], tint(M.porcelain, '#4a7a86'), 22, { cap: false });
+            for (let q = 0; q < 5; q++) { const a = q * 1.57, r = q < 4 ? 0.055 : 0, oy = hy + (q < 4 ? 0.062 : 0.108), R = 0.036; LC.lathe(k, { x: bx + Math.cos(a) * r, z: bz + Math.sin(a) * r, yaw: 0 }, 0, 0, [[0.002, oy - R], [R * 0.7, oy - R * 0.72], [R, oy], [R * 0.72, oy + R * 0.7], [0.004, oy + R * 0.96]], tint(M.vinylRed, q === 2 ? '#c87a1c' : '#d08a26', { p: 0 }), 12); }
+            LC.lathe(k, { x: vx, z: vz, yaw: 0 }, 0, 0, [[0.03, hy + 0.004], [0.031, hy + 0.05], [0.001, hy + 0.051]], tint(M.paper, '#efe6cc', { e: 0.25 }), 14); LC.lathe(k, { x: vx, z: vz, yaw: 0 }, 0, 0, [[0.033, hy], [0.035, hy + 0.09]], tint(M.glass, '#c03a2a'), 16, { glass: true, cap: false }); k.tube([vx, hy + 0.052, vz], [vx, hy + 0.074, vz], 0.004, tint(M.bulb, '#ffc070', { e: 1.6 }), 6); k.light(vx, hy + 0.12, vz, [1, 0.66, 0.34], 0.16, 'bulb', 0.6); }
           k.use(cell('home_kitchen'));
         }
         k.slot('carmen_stove', K[2] - 1.68, y0, K[3] - 1.05, 0); }

@@ -152,6 +152,31 @@ export function condiments(k: Kit, f: Frame, y: number, o: { ketchup?: boolean; 
   const sq = (x: number, col: string) => { const m = tint(M.vinylRed, col); lathe(k, f, x, 0.01, [[0.027, y], [0.029, y + 0.006], [0.029, y + 0.118], [0.024, y + 0.132], [0.012, y + 0.14], [0.0095, y + 0.146], [0.003, y + 0.19]], { ...m, pat: Pat.Vinyl, p: 2, wear: 0 }, 18); };
   if (o.ketchup) sq(-0.115, '#a3150d'); if (o.mustard) sq(-0.185, '#cc9a12');
 }
+/** knife, fork or spoon of stamped steel, its handle toward +z, the head at -z; about 19 cm */
+export function cutlery(k: Kit, f: Frame, x: number, y: number, z: number, kind: 'knife' | 'fork' | 'spoon', turn = 0) {
+  const c = Math.cos(turn), s = Math.sin(turn), m = tint({ ...M.chrome, pat: Pat.Stainless, p: 2, wear: 0.3 }, '#b9b8b0'), P = (a: number, h: number, l: number): V3 => at(f, x + a * c + l * s, y + h, z - a * s + l * c);
+  const ring = (l: number, w: number, h: number, t: number): V3[] => [P(-w, h, l), P(-w * 0.6, h + t, l), P(w * 0.6, h + t, l), P(w, h, l), P(w * 0.6, h - t * 0.4, l), P(-w * 0.6, h - t * 0.4, l)];
+  const body: [number, number, number, number][] = kind === 'knife' ? [[0.095, 0.006, 0.002, 0.002], [0.07, 0.0085, 0.002, 0.003], [0.0, 0.005, 0.0022, 0.003], [-0.012, 0.0085, 0.002, 0.0016], [-0.08, 0.009, 0.002, 0.001], [-0.108, 0.003, 0.002, 0.0008]]
+    : [[0.093, 0.005, 0.0015, 0.0018], [0.075, 0.0095, 0.002, 0.002], [0.03, 0.005, 0.005, 0.0022], [-0.02, 0.0034, 0.007, 0.0024], [-0.036, 0.005, 0.0055, 0.002], ...(kind === 'fork' ? [[-0.046, 0.0115, 0.003, 0.0014], [-0.06, 0.012, 0.0025, 0.0013]] : [[-0.05, 0.017, 0.003, 0.0014], [-0.07, 0.02, 0.002, 0.0012], [-0.088, 0.013, 0.003, 0.0014], [-0.095, 0.004, 0.0045, 0.0012]]) as [number, number, number, number][]];
+  k.loft(body.map(([l, w, h, t]) => ring(l, w, h, t)).reverse(), m, { capStart: true, capEnd: true });
+  if (kind === 'fork') for (let q = 0; q < 4; q++) { const a = -0.0095 + q * 0.00633; k.tube(P(a, 0.0028, -0.058), P(a * 0.94, 0.0062, -0.097), 0.0014, m, 4); }
+}
+/** a straight drinking glass with a thick foot; fill: 0 to 1, col what is in it */
+export function tumbler(k: Kit, f: Frame, x: number, y: number, z: number, fill = 0, col = '#c8d4d4', h = 0.115) {
+  const g = tint(M.glass, '#dfe8e4'), S = k.low ? 10 : 20, r = (t: number) => 0.028 + 0.006 * t; lathe(k, f, x, z, [[0.001, y + 0.001], [0.027, y + 0.001], [r(0), y + 0.006], [r(0.5), y + h * 0.5], [r(1), y + h], [r(1) - 0.0022, y + h], [r(0.5) - 0.0024, y + h * 0.5], [r(0.1) - 0.003, y + 0.013], [0.001, y + 0.012]], g, S, { glass: true, cap: false });
+  if (fill > 0) { const t = 0.12 + fill * 0.8; lathe(k, f, x, z, [[r(0.12) - 0.004, y + 0.0135], [r(t) - 0.0035, y + h * t], [0.001, y + h * t]], tint(M.glass, col), S, { glass: true, cap: false }); }
+}
+/** a paper napkin folded to a triangle, the upper leaf lifting a little */
+export function napkin(k: Kit, f: Frame, x: number, y: number, z: number, turn: number, col = '#ece8dc') {
+  const c = Math.cos(turn), s = Math.sin(turn), P = (a: number, h: number, l: number): V3 => at(f, x + a * c + l * s, y + h, z - a * s + l * c), m = tint(M.paper, col), L = 0.085;
+  for (const [h, up, d] of [[0.0012, 0, 0], [0.0032, 0.007, 0.006]]) { const r = [P(-L + d, h, 0.04), P(L - d * 0.4, h + up * 0.3, 0.04 - d), P(0, h + up, -L + 0.03 + d)]; k.loft([r, r.map((p) => [p[0], p[1] + 0.0012, p[2]] as V3)], m, { capStart: true, capEnd: true, flip: true }); }
+}
+/** an enamel water pitcher, its rim and handle dark blue */
+export function pitcher(k: Kit, f: Frame, x: number, y: number, z: number, turn = 0) {
+  const E = tint(M.porcelain, '#e6e2d4'), B = tint(M.porcelain, '#23365a'), S = k.low ? 10 : 22, c = Math.cos(turn), s = Math.sin(turn), p = (a: number, h: number): V3 => at(f, x + a * c, y + h, z - a * s);
+  lathe(k, f, x, z, [[0.045, y], [0.052, y + 0.006], [0.06, y + 0.06], [0.056, y + 0.11], [0.042, y + 0.15], [0.044, y + 0.178], [0.05, y + 0.19]], E, S, { cap: false }); lathe(k, f, x, z, [[0.05, y + 0.19], [0.0525, y + 0.194], [0.05, y + 0.197], [0.047, y + 0.193], [0.04, y + 0.15], [0.05, y + 0.1]], B, S, { cap: false });
+  k.rod([p(-0.044, 0.18), p(-0.075, 0.178), p(-0.092, 0.155), p(-0.093, 0.115), p(-0.08, 0.08), p(-0.058, 0.062)], 0.0062, B, 7); k.loft([[p(0.04, 0.165), at(f, x + 0.046 * c + 0.014 * s, y + 0.192, z - 0.046 * s + 0.014 * c), p(0.073, 0.2), at(f, x + 0.046 * c - 0.014 * s, y + 0.192, z - 0.046 * s - 0.014 * c)], [p(0.042, 0.166), p(0.047, 0.193), p(0.069, 0.201), p(0.047, 0.193)]], E, { capEnd: true });
+}
 /** the soft shade a small thing keeps round its foot, a little to the eater's side; w, d: how far it reaches */
 export function footShade(k: Kit, f: Frame, x: number, z: number, w: number, d: number, y: number) {
   const [ax, az] = toWorld(f, x - w / 2, z - d / 2), [bx, bz] = toWorld(f, x + w / 2, z - d / 2), [cx, cz] = toWorld(f, x - w / 2, z + d / 2);

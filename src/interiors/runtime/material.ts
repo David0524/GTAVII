@@ -444,6 +444,27 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       col.assign(select(variant.lessThan(0.5), boomCol, select(variant.lessThan(1.5), c.mul(linen), speck)).mul(ln));
       If(normalWorld.y.greaterThan(0.7), () => { col.assign(lived(col, float(0.55), vec3(0.62, 0.47, 0.32))); });
     });
+    // 45 printed oilcloth, 46 printed linoleum: both soften themselves with distance
+    If(id.equal(45), () => {
+      const near = float(1).sub(smoothstep(0.004, 0.016, length(fwidth(uvv)))), q = uvv.div(0.05).add(100.25), e = fract(q), a = smoothstep(0.02, 0.06, e.x).mul(smoothstep(0.54, 0.5, e.x)), b = smoothstep(0.02, 0.06, e.y).mul(smoothstep(0.54, 0.5, e.y)), white = vec3(0.78, 0.74, 0.63);
+      const rib = sin(uvv.x.add(uvv.y).mul(2600)).mul(0.12).add(0.88), chk = mix(white, c, a.add(b).mul(0.5).mul(mix(float(1), rib, near))), mean = mix(white, c, 0.52);
+      // in every fourth white square a sprig: two leaves and a small round flower
+      const cl = floor(q), w = e.sub(vec2(0.78, 0.78)), has = step(mod(cl.x, 2).add(mod(cl.y, 2)), 0.5), fl = smoothstep(0.1, 0.07, length(w.sub(vec2(0, 0.05)))), lf = smoothstep(0.06, 0.035, length(vec2(w.x.abs().sub(0.08), w.y.add(0.07)).mul(vec2(0.62, 1))));
+      const pr = mix(mix(chk, vec3(0.09, 0.2, 0.07), lf.mul(has)), mix(c.mul(0.9), vec3(0.8, 0.6, 0.12), smoothstep(0.045, 0.025, length(w.sub(vec2(0, 0.05))))), fl.mul(has));
+      const cr = abs(fract(uvv.div(vec2(0.31, 0.27)).add(0.5)).sub(0.5)).mul(vec2(0.31, 0.27)), fold = smoothstep(0.004, 0.0008, min(cr.x, cr.y)), ridge = smoothstep(0.016, 0.0, min(cr.x, cr.y));
+      const rub = smoothstep(0.5, 0.78, fbm(uvv.mul(4.3).add(7.7)).add(ridge.mul(0.1))).mul(pat.z), weave = sin(uvv.x.mul(3800)).mul(sin(uvv.y.mul(3800))).mul(0.1).mul(near).add(0.92);
+      const o2 = mix(mix(mean, pr, near.mul(0.85).add(0.15)), vec3(0.62, 0.57, 0.46).mul(weave), rub.mul(0.8).add(fold.mul(0.4).mul(near)).clamp(0, 0.9));
+      col.assign(o2.mul(fbm(uvv.mul(2.1)).mul(0.16).add(0.92)).mul(float(1).sub(ridge.sub(fold).mul(0.1).clamp(0, 1))));
+    });
+    If(id.equal(46), () => {
+      const px = length(fwidth(uvv)), near = float(1).sub(smoothstep(0.006, 0.03, px)), q = uvv.div(0.2286).add(64), cl = floor(q), e = abs(fract(q).sub(0.5)), odd = mod(cl.x.add(cl.y), 2), hq = h21(cl.add(0.7));
+      const dirq = select(odd.greaterThan(0.5), uvv, uvv.yx), marb = smoothstep(0.42, 0.72, fbm(dirq.mul(vec2(7, 13)).add(hq.mul(31)))), pale = mix(vec3(0.3, 0.27, 0.19), c, 0.45), blk = mix(mix(c, c.mul(0.8), marb), mix(pale, pale.mul(0.86), marb), odd).mul(hq.mul(0.12).add(0.94));
+      const m = max(e.x, e.y), line = smoothstep(0.012, 0.004, abs(m.sub(0.4))), dia = smoothstep(0.1, 0.085, e.x.oneMinus().sub(0.5).add(e.y.oneMinus().sub(0.5))), pr = mix(mix(blk, vec3(0.2, 0.075, 0.04), line.mul(0.55).mul(near)), vec3(0.22, 0.07, 0.04), dia.mul(near.mul(0.6).add(0.4)));
+      // the print walks off: down to the brown body in patches, scuffs of heels, dirt where nobody mops; sheets meet every 1.83 m
+      const lane = fbm(uvv.mul(0.62).add(4.4)), bare = smoothstep(0.52, 0.8, lane.mul(0.62).add(fbm(uvv.mul(5.2)).mul(0.4))).mul(pat.y), scuff = smoothstep(0.74, 0.86, noise2(uvv.mul(vec2(9, 46)).add(lane.mul(20)))).mul(near), seam = smoothstep(0.005, 0.0015, abs(fract(uvv.x.div(1.83)).sub(0.5)).mul(1.83));
+      const body = vec3(0.17, 0.125, 0.08).mul(noise2(uvv.mul(70)).mul(0.3).mul(near).add(0.85)), o2 = mix(pr, body, bare.mul(0.85));
+      col.assign(o2.mul(smoothstep(0.3, 0.75, fbm(uvv.mul(1.3).add(9.1))).mul(-0.28).add(1.05)).mul(float(1).sub(scuff.mul(0.2))).mul(float(1).sub(seam.mul(0.6))));
+    });
     // 43 a bar's top: grain under varnish
     If(id.equal(43), () => {
       const gr = noise2(uvv.mul(vec2(2.2, 46))).mul(0.5).add(noise2(uvv.mul(vec2(7, 170))).mul(0.3)), wood = c.mul(gr.mul(0.75).add(0.68)).mul(fbm(uvv.mul(vec2(0.9, 2.4))).mul(0.3).add(0.85));
@@ -568,7 +589,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
     feat = select(id.equal(10).and(variant.lessThan(1.5)), float(0.022), feat); feat = select(id.equal(7).and(variant.lessThan(0.5)), float(0.02), feat);
     feat = select(id.equal(21).and(variant.equal(1)), float(0.05), feat);   // a newspaper filters its own small print
     feat = select(id.equal(3).and(variant.greaterThan(0.5)), float(0.03), feat);   // the strip floor keeps its strips to mid distance
-    feat = select(id.greaterThan(37.5).and(id.lessThan(43.5)), float(99), feat);   // bottles, china, steel and labels: uv 0..1 or none, they soften themselves
+    feat = select(id.greaterThan(37.5).and(id.lessThan(46.5)), float(99), feat);   // bottles, china, steel and labels: uv 0..1 or none, they soften themselves
     const fade = float(1).sub(smoothstep(feat.mul(0.3), feat.mul(1.1), fw));
     col.assign(mix(c.mul(0.84), col, fade));
     // a hex floor walked on for sixty years (wear over 0.8): every tile its own shade, dirt in the joints, squares laid again in a lighter
@@ -875,7 +896,7 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   // broken up by mid-frequency noise, faded at the ends; darker and matte, and stronger at grazing angles where it
   // cancels the floor's polish (reduced sheen where worn)
   const isWear = floor(patG.x.add(0.5)).equal(30), isFoot = floor(patG.x.add(0.5)).equal(44);
-  const footOp = float(1).sub(smoothstep(0.3, 1.0, vec2(uvG.x.div(patG.w.mul(0.5).max(0.001)).sub(1), uvG.y.div(patG.y.max(0.001))).length())).mul(0.5);
+  const footOp = float(1).sub(smoothstep(0.3, 1.0, vec2(uvG.x.div(patG.w.mul(0.5).max(0.001)).sub(1), uvG.y.div(patG.y.max(0.001))).length())).mul(0.55);
   const wHw = max(patG.y, float(0.2)), wLen = max(patG.w, float(0.5));
   const nLo = (Fn(() => fbm(wq.mul(0.22)))()), nMid = (Fn(() => fbm(wq.mul(0.9).add(7.3)))());
   const wAcross = uvG.y.div(wHw).add(nLo.sub(0.5).mul(0.9)).div(nMid.mul(0.5).add(0.75));
@@ -954,7 +975,7 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const inside = uniform(0).onRenderUpdate(() => viewInside.value), winL = dot(streetG, vec3(0.3, 0.59, 0.11)), byDay = smoothstep(0.25, 1.1, winL).mul(inside);
   const isPane = floor(patG.x.add(0.5)).equal(39).and(byDay.greaterThan(0.001)), soot = (Fn(() => { const q = mod(positionWorld.xy.add(positionWorld.zy), float(23)); return fbm(q.mul(vec2(2.2, 0.8))).mul(0.6).add(fbm(q.mul(9)).mul(0.4)); }))();
   const paneOp = clamp(byDay.mul(soot.mul(0.3).add(0.6)), 0, 0.85) /* one face: the pane is a thin box, so two lie over each other */, paneCol = streetG.div(max(winL, float(0.05))).mul(vec3(1.04, 0.99, 0.93)).mul(soot.mul(2.2).add(0.75)).mul(roomLevel);
-  mat.colorNode = select(isPane, paneCol, select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isFoot, attribute('color', 'vec3').mul(litG).mul(0.12), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR)))))))))));
+  mat.colorNode = select(isPane, paneCol, select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isFoot, vec3(0.012, 0.01, 0.008), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR)))))))))));
   mat.opacityNode = select(isPane, max(paneOp, glassOp), select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isFoot, footOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp)))))))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   // engine SSR: panes and puddles reflect (0.05); decals (wear lanes, stains, peel, halos, beams, glints) write matte

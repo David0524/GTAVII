@@ -40,8 +40,8 @@ function crumbs(k: Kit, f: P.Frame, y: number, n: number) {
 function salami(k: Kit, x: number, y: number, z: number, seed: number, kind: number) {
   const [L0, r, col] = ([[0.5, 0.027, '#4e241c'], [0.34, 0.042, '#6e3a2a'], [0.24, 0.03, '#8a5a48'], [0.42, 0.034, '#5e2a20']] as [number, number, string][])[kind % 4], L = L0 * (0.93 + h2(seed, 1) * 0.14), m = tint(M.vinylBrown, col, { p: 0, wear: 0.7 }), top = y - 0.05 - h2(seed, 4) * 0.035;
   k.tube([x, y, z], [x, top, z], 0.0022, tint(M.paper, '#c9b88e'), 4);
-  k.cyl(x, top - L, z, r * 0.55, 0.025, m, 9, { r1: r }); k.cyl(x, top - L + 0.025, z, r, L - 0.05, m, 9); k.cyl(x, top - 0.025, z, r, 0.025, m, 9, { r1: r * 0.4 });
-  if (!k.low) for (let q = 1; q < 4; q++) k.tube([x, top - L * q / 4, z], [x, top - L * q / 4 + 0.004, z], r + 0.0016, tint(M.paper, '#c9b88e'), 9);
+  k.cyl(x, top - L, z, r * 0.55, 0.025, m, 9, { r1: r, top: false }); k.cyl(x, top - L + 0.025, z, r, L - 0.05, m, 9, { top: false }); k.cyl(x, top - 0.025, z, r, 0.025, m, 9, { r1: r * 0.4 });
+  if (!k.low) for (let q = 1; q < 4; q++) k.tube([x, top - L * q / 4, z], [x, top - L * q / 4 + 0.004, z], r + 0.0016, tint(M.paper, '#c9b88e'), 9, false, false);
 }
 /** along a rail: three to eight of one kind close together, then a gap where they sold */
 function hang(a: number, b: number, seed: number, put: (at: number, i: number, kind: number) => void) { let i = 0; for (let p = a, g = 0; p < b; g++) { const n = 3 + Math.floor(h2(g, seed) * 6), kd = Math.floor(h2(g, seed + 1) * 4), step = kd === 1 ? 0.105 : 0.08; for (let q = 0; q < n && p < b; q++, i++, p += step + h2(i, seed) * 0.02) put(p, i, kd); p += 0.14 + h2(g, seed + 2) * 0.45; } }

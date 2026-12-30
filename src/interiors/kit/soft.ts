@@ -14,6 +14,21 @@ import { toWorld, type Frame } from './props';
 
 const lowSeg = (k: Kit, n: number) => (k.low ? Math.max(2, Math.round(n / 2)) : n);
 
+/** A cloth on a table: over the edge in a soft round, hanging in shallow folds that differ along each side, a full fold standing out at every
+ *  corner where the cloth has too much of itself. One skin: the sides meet at the corners. y: the table's top */
+export function tableCloth(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, drop: number, mat: Mat) {
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, W = (x1 - x0) / 2, D = (z1 - z0) / 2, T = k.low ? [0, 0.05, 0.5, 1] : [0, 0.05, 0.25, 0.5, 0.75, 1], nT = T.length, yt = y + 0.004;
+  /** side: 0 -x, 1 +x, 2 -z, 3 +z; a: along it from the middle, meters; t: 0 at the edge, 1 at the hem */
+  const hang = (side: number, a: number, t: number): V3 => { const half = side < 2 ? D : W, s = side % 2 ? 1 : -1, e = half - Math.abs(a), w = Math.exp(-((e / 0.055) ** 2)), v = side * 2.1 + x0 * 3, wave = 0.5 + 0.5 * Math.sin(a * 19 + v + Math.sin(a * 7.3 + v * 2) * 1.6);
+    if (t <= 0) return side < 2 ? [cx + s * W, yt, cz + a] : [cx + a, yt, cz + s * D];
+    const rnd = Math.min(1, t / 0.05), corner = 0.005 * rnd + 0.036 * t, out = (0.006 * rnd + t * (0.004 + 0.022 * wave)) * (1 - w) + corner * w, sl = Math.sign(a) * corner * w, h = yt - (t < 0.05 ? 0.006 * rnd : 0.006 + (drop - 0.006) * (t - 0.05) / 0.95) + (1 - w) * 0.004 * Math.sin(a * 11 + v) * t;
+    return side < 2 ? [cx + s * (W + out), h, cz + a + sl] : [cx + a + sl, h, cz + s * (D + out)]; };
+  const n = (L: number) => Math.max(4, Math.round(L / (k.low ? 0.16 : 0.036)) + 1), nz = n(D * 2), nx = k.low ? 2 : 4, dense = (N: number, half: number) => (j: number) => { const u = (j / N) * 2 - 1; return half * (Math.sign(u) * (1 - (1 - Math.abs(u)) ** 1.25)); };
+  const az = dense(nz, D); k.surface(nx, 2, (i, j) => [x0 + (i / nx) * 2 * W, yt, z0 + j * D], [cx, y + 9, cz], mat);
+  for (const q of [0, 1]) k.surface(nT - 1, nz, (i, j) => hang(q, az(j), T[i]), [cx + (q ? 9 : -9), y, cz], mat);
+  const NX = n(W * 2), ax = dense(NX, W); for (const s of [2, 3]) k.surface(NX, nT - 1, (i, j) => hang(s, ax(i), T[j]), [cx, y, cz + (s === 2 ? -9 : 9)], mat);
+}
+
 /** One strip of quads through a list of points (each point a column bottom/top pair). */
 function strip(k: Kit, cols: [V3, V3][], n: V3, m: Mat, glass = false, alt?: Mat) {
   for (let i = 0; i < cols.length - 1; i++) {

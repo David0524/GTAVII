@@ -7,7 +7,7 @@ import { M, type Mat, tint } from './materials';
 import { toWorld, type Frame } from './props';
 export function bentwoodChair(k: Kit, f: Frame, mat: Mat = tint(M.woodDark, '#4a2a18', { wear: 0.7 })) {
   const n = k.low ? 4 : 7, P = (lx: number, y: number, lz: number): [number, number, number] => { const [x, z] = toWorld(f, lx, lz); return [x, y, z]; };
-  const [sx, sz] = toWorld(f, 0, 0), run = (pts: [number, number, number][], r: number) => { for (let q = 1; q < pts.length; q++) k.tube(pts[q - 1], pts[q], r, mat, n); };
+  const [sx, sz] = toWorld(f, 0, 0), run = (pts: [number, number, number][], r: number) => k.rod(pts, r, mat, n);
   k.cyl(sx, 0.435, sz, 0.205, 0.028, mat, k.low ? 10 : 20);
   if (!k.low) k.cyl(sx, 0.463, sz, 0.178, 0.004, tint(mat, '#8a6038', { wear: 0.9 }), 20);   // the seat worn pale
   for (const s of [-1, 1]) run([P(s * 0.15, 0.44, -0.13), P(s * 0.165, 0.22, -0.15), P(s * 0.19, 0, -0.185)], 0.014);   // front legs

@@ -547,7 +547,14 @@ export class Kit {
     if (o.capStart) cap(rings[0], false);
   }
   /** Cylinder between two points (rolled sofa arms, piping, rails, pipes), capped. */
-  tube(a: V3, b: V3, r: number, mat: Mat, seg = 10) {
+  /** a rod bent along points: the ends inside a soft bend are left open, nobody sees them (they were half of a chair's triangles) */
+  rod(pts: V3[], r: number, mat: Mat, seg = 10, closed = false) {
+    const N = pts.length - 1, dir = (q: number): V3 => { const a = pts[q], b = pts[q + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l]; };
+    // how far two pieces run into each other at a point, so that no slit opens on the outside of the bend; -1: a sharp corner or an end, capped
+    const over = (q: number) => { if (!closed && (q === 0 || q === N)) return -1; const u = dir((q - 1 + N) % N), v = dir(q % N), c = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]; return c > 0.8 ? r * Math.sqrt(Math.max(0, (1 - c) / (1 + c))) * 1.05 : -1; };
+    for (let q = 0; q < N; q++) { const d = dir(q), a = over(q), b = over(q + 1), A = Math.max(0, a), B = Math.max(0, b), p = pts[q], e = pts[q + 1]; this.tube([p[0] - d[0] * A, p[1] - d[1] * A, p[2] - d[2] * A], [e[0] + d[0] * B, e[1] + d[1] * B, e[2] + d[2] * B], r, mat, seg, a < 0, b < 0); }
+  }
+  tube(a: V3, b: V3, r: number, mat: Mat, seg = 10, capA = true, capB = true) {
     this.countProp();
     if (this.oy) { a = [a[0], a[1] + this.oy, a[2]]; b = [b[0], b[1] + this.oy, b[2]]; }
     if (this.low && seg > 4) seg = Math.max(5, Math.round(seg * 0.6));   // 3- and 4-sided tubes (fronds, wire) stay as asked
@@ -565,7 +572,7 @@ export class Kit {
     }
     for (let k = 0; k < seg; k++) { const q = v0 + k * 2; mb.tri(q, q + 3, q + 1); mb.tri(q, q + 2, q + 3); }
     for (const [p, sgn] of [[a, -1], [b, 1]] as [V3, number][]) {
-      const c0 = mb.vcount; mb.v(p[0], p[1], p[2], w[0] * sgn, w[1] * sgn, w[2] * sgn, 0, 0, mat);
+      if (!(sgn < 0 ? capA : capB)) continue; const c0 = mb.vcount; mb.v(p[0], p[1], p[2], w[0] * sgn, w[1] * sgn, w[2] * sgn, 0, 0, mat);
       for (let k = 0; k <= seg; k++) { const t = (k / seg) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); mb.v(p[0] + (u[0] * c + v[0] * s) * r, p[1] + (u[1] * c + v[1] * s) * r, p[2] + (u[2] * c + v[2] * s) * r, w[0] * sgn, w[1] * sgn, w[2] * sgn, c * r, s * r, mat); }
       for (let k = 0; k < seg; k++) { if (sgn > 0) mb.tri(c0, c0 + 1 + k, c0 + 2 + k); else mb.tri(c0, c0 + 2 + k, c0 + 1 + k); }
     }
