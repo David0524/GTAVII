@@ -16,7 +16,7 @@ test('it waits, with the marker on him, and begins when the player is there', as
   const r = rig({}); await r.run(20); assert.equal(r.w.said, 0); assert.deepEqual(r.w.marks, ['Augie']); r.p.x = 14; await r.run(2); assert.equal(r.w.said, 0, 'six metres off is not a talk'); r.p.x = 17.2; await r.run(2); assert.equal(r.w.said, 1);
 });
 test('whom he is to talk to is marked, and the key begins it though he stands no nearer (M1: Mrs. Pruitt three metres off, half a minute of nothing)', async () => {
-  const r = rig({}); await r.run(3); assert.deepEqual([r.rt.wantsTalk?.label, r.rt.wantsTalk?.d], ['Talk to Augie', 20]); r.p.x = 16; await r.run(1); assert.equal(r.rt.wantsTalk?.d, 4); assert.equal(r.w.said, 0); assert.ok(r.rt.talkNow()); await r.run(1); assert.equal(r.w.said, 1); assert.equal(r.rt.wantsTalk, null); assert.equal(r.rt.talkNow(), false);
+  const r = rig({}); await r.run(3); assert.deepEqual([r.rt.wantsMark?.label, r.rt.wantsMark?.d], ['Talk to Augie', 20]); r.p.x = 16; await r.run(1); assert.equal(r.rt.wantsMark?.d, 4); assert.equal(r.w.said, 0); assert.ok(r.rt.talkNow()); await r.run(1); assert.equal(r.w.said, 1); assert.equal(r.rt.wantsMark, null); assert.equal(r.rt.talkNow(), false);
 });
 test('from a car he need not get out; indoors nothing changes', async () => {
   const c = rig({ at: { x: 10, z: 0 }, inCar: true }); await c.run(4); assert.equal(c.w.said, 1); const f = rig({ at: { x: 10, z: 0 } }); await f.run(4); assert.equal(f.w.said, 0); const i = rig({ interior: 'hero' }); await i.run(4); assert.equal(i.w.said, 1);

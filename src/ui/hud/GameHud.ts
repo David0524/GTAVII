@@ -116,7 +116,7 @@ export class GameHud {
     this.minimap = new MiniMap(model, host.streets);
     this.el.appendChild(this.minimap.el);
     // GTA's two bars sit under the minimap: health (left, wide) and stamina (right) in place of armor
-    this.bars.className = 'u-bars'; this.bars.innerHTML = '<i class="hp"><b></b></i><i class="st"><b></b></i>'; this.minimap.el.appendChild(this.bars);
+    this.bars.className = 'u-bars'; this.bars.innerHTML = '<i class="hp"><b></b></i><i class="st"><b></b></i>'; this.minimap.el.appendChild(this.bars); this.why.className = 'u-why'; this.minimap.el.appendChild(this.why);
     this.el.appendChild(this.mtitle.el);
     this.ctx = new ContextPrompt(host); this.el.appendChild(this.ctx.el);
     this.combat = new CombatFeedback(host); this.el.appendChild(this.combat.el);
@@ -135,7 +135,7 @@ export class GameHud {
     host.on('subtitle', (e) => this.subtitle(e.speaker, e.text, e.channel, e.seconds));
     host.on('notify', (e) => this.note(e.kind === 'help' ? 'NOTE' : '', esc(e.text)));
     host.on('inventory', () => { this.dirtyPoll = true; this.ping('weapon', 6); });
-    host.on('damage', () => { this.dirtyPoll = true; this.ping('injuries', 8); });
+    host.on('damage', (e) => { this.dirtyPoll = true; this.ping('injuries', 8); if (e?.why) { this.ping('minimap', 4); this.why.textContent = e.why; this.why.classList.add('on'); this.whyT = 3; } });
     host.on('heat', (e) => { if (e.radio) this.radio(e.radio); });
     window.addEventListener('t74-retry', () => this.mtitle.retry(this.lastJob)); // the hospital card's Retry
     host.on('missionEnd', (e) => { this.lastJob = host.objective()?.mission ?? this.lastJob; this.mtitle.ended(); this.mcard.show(e); });
@@ -223,6 +223,7 @@ export class GameHud {
     if (heat.phase !== 'none') this.ping('minimap', 3);
     if (this.radioT > 0 && (this.radioT -= dt) <= 0) this.show('.u-radio', false);
     this.ambT = Math.max(0, this.ambT - dt);
+    if (this.whyT > 0 && (this.whyT -= dt) <= 0) this.why.classList.remove('on');
 
     // DOM elements (clock, cash, weapon, health, location, route call-outs) update at 30 Hz; the
     // minimap below stays at full rate so the map never judders against the camera.
@@ -249,6 +250,8 @@ export class GameHud {
     this.cost.frame = this.cost.frame ? this.cost.frame * 0.95 + ms * 0.05 : ms;
   }
 
+  /** beside the health bar: what has just cost him some, when it was no fight */
+  private why = document.createElement('div'); private whyT = 0;
   private frameN = 0; private slowDt = 0;
   private slowUpdate(dt: number, h: UiHost, p: ReturnType<UiHost['player']>, heat: HeatView, obj: ObjectiveView | null, moved: boolean) {
     void moved; void heat;

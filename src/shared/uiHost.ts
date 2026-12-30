@@ -382,7 +382,7 @@ export interface UiHost {
   cutsceneCast?(castIds: string[] | null): void;
   /** missionEnd's `canSkip`: restore as Retry does, then carry on from the objective after the one that kept failing. */
   skipObjective?(): void;
-  /** somebody the job sends him to talk to stands there and is waiting (feet): a mark over the head; null when he is near enough for the key */
+  /** the person or thing the step of the job asks for (feet, or as far under it as feet are under a head): a mark over it; null when he is near enough for the key */
   talkMark?(): { x: number; y: number; z: number } | null;
   /** a place as content names it ('interior.corwin_lobby', 'W 41st St & 8th Ave') */
   placeAt?(ref: string): { x: number; z: number } | null;

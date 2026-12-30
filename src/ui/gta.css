@@ -1157,3 +1157,7 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
 /* the big map: which way is uptown (numbers climb), a quiet mark in the corner opposite the panel */
 .t74-uptown { position: absolute; right: max(18px, env(safe-area-inset-right)); top: 18px; display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 8px; font: 600 max(12px, 1.5vh) var(--f-ui); color: #f3eee2; background: rgba(14,14,14,.72); border-radius: 3px; pointer-events: none; }
 .t74-uptown svg { width: 10px; height: 14px; fill: var(--gta-yellow, #f2c94c); }
+
+/* why health went down, over its bar (GameHud `why`) */
+.u-hud .u-why { position: absolute; left: 4px; bottom: 15px; z-index: 6; font: 700 15px/1.2 var(--f-ui); color: #fff1d8; text-shadow: 0 0 2px #0c0c0b, 0 0 4px #0c0c0b, 0 1px 6px #0c0c0b; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.u-hud .u-why.on { opacity: 1; }

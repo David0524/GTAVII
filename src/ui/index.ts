@@ -28,6 +28,7 @@ import { HelpTab } from './screens/HelpTab';
 import { EndRoll } from './screens/EndRoll';
 import { BoothDial, SlipView } from './screens/Phone';
 import { WaitPrompt, SleepMenu, GapPrompt, clock12, toHHMM } from './screens/TimeScreens';
+import { MouseBack } from './mouseBack';
 import { GapOffer, gapWords, type Gap } from './storyGap';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
 import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
@@ -161,6 +162,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const weapons = new WeaponSelect(input, host);
   const choices = new Choices(input);
   const waitPrompt = new WaitPrompt(input, host), gapPrompt = new GapPrompt(input), gap = new GapOffer(() => host.storyGap?.() ?? null);
+  const mouseBack = new MouseBack();
   host.on('missionEnd', (e) => { if (e.result === 'passed') gap.jobDone(); });
   const sleep = new SleepMenu(input, host); sleep.onToast = toast; sleep.onSlept = () => gap.woke();
   const carLot = new CarLot(input, host); carLot.onToast = toast;
@@ -249,6 +251,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     // the opening's own cast loads while the title is up, so New game does not wait for it
     titleReady: (l) => { title?.setReady(l); if (!openingAsked && hasCutscene('m01_opening')) { openingAsked = true; void cinema.prepare('m01_opening'); } },
     update(dt) {
+      mouseBack.update(dt, { free: (root.state === 'play' || root.state === 'cutscene') && !Modal.current && !hub.open && !tool, held: !!document.pointerLockElement, kbm: input.activeDevice === 'kbm' }, () => { if (document.hasFocus()) input.capture(); });
       if (tool) { tool.update(dt); hud.setVisible(false); return; }
       if (root.state !== 'play') touch?.setVisible(false);
       if (root.state === 'cutscene') { cinema.update(dt); choices.update(dt); hud.setVisible(false); return; }
