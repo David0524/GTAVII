@@ -5,7 +5,12 @@ import { preparePipelines, type Held, type PipelineDevice, type PipelineList } f
  * stays until they are done, says why, and its line shows how far it is. Any other start prepares beside the rest and nobody waits.
  * The list is made after each build: `npx tsx tools/load/pipelines.ts --dist=dist --into=dist`. Without one all is as before. ?prepare=0: off.
  */
-export const FIRST_WORDS = 'Getting the city ready. This happens once.', SKIP_WORDS = 'Press any key to start now', SKIP_MS = 10_000;
+export const SKIP_MS = 10_000;
+/** narrative's words (content/ui/loading.json, `firstStart`): built into the program, so that they are there before anything is read */
+export interface FirstWords { title: string; skipKeys: string; skipPad: string; skipTouch: string }
+export const skipLine = (w: FirstWords, by: 'keys' | 'pad' | 'touch') => ({ keys: w.skipKeys, pad: w.skipPad, touch: w.skipTouch })[by];
+/** what he has in hand, as far as one can tell before he has touched anything */
+export const inHand = (): 'keys' | 'pad' | 'touch' => (navigator.getGamepads?.().some((g) => !!g) ? 'pad' : matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys');
 const MARK = 't74.shaders';
 
 export interface FirstStartHost {
@@ -14,6 +19,7 @@ export interface FirstStartHost {
   store: Pick<Storage, 'getItem' | 'setItem'>;
   /** the opening picture */ card: HTMLElement | null;
   /** calls back at the next key, click or controller button; returns how to stop listening */ onKey(f: () => void): () => void;
+  words: FirstWords; by?(): 'keys' | 'pad' | 'touch';
   /** the player wants less motion */ still?(): boolean;
   /** longest wait for the list itself, ms */ listMs?: number; skipMs?: number;
 }
@@ -34,9 +40,9 @@ export class FirstStart {
     this.line?.style.setProperty('transform', `scaleX(${Math.min(1, (this.done + (this.h.still?.() ? 0 : 0.9)) / this.all)})`);
   }
   private show() {
-    const c = this.h.card; if (!c) return () => undefined; const say = c.querySelector('span'); c.classList.add('first'); if (say) say.textContent = FIRST_WORDS;
+    const c = this.h.card; if (!c) return () => undefined; const say = c.querySelector('span'); c.classList.add('first'); if (say) say.textContent = this.h.words.title;
     this.line = c.querySelector('b'); this.count = c.querySelector('em'); this.draw(); let stop = () => {};
-    const t = setTimeout(() => { if (say) say.innerHTML = `${FIRST_WORDS}<br>${SKIP_WORDS}`; stop = this.h.onKey(this.go); }, this.h.skipMs ?? SKIP_MS);
+    const t = setTimeout(() => { if (say) say.innerText = `${this.h.words.title}\n${skipLine(this.h.words, this.h.by?.() ?? 'keys')}`; stop = this.h.onKey(this.go); }, this.h.skipMs ?? SKIP_MS);
     return () => { clearTimeout(t); stop(); };
   }
   /** before the menu: at once, but at a version's first start when the shaders are done, or the player has gone on (the rest follows by itself) */
