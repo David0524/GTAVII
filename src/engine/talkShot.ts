@@ -15,6 +15,8 @@ export function ahead(s: Talker, l: Talker): Talker | null {
   if (s.yaw === undefined || Math.hypot(l.x - s.x, l.z - s.z) < FAR_OFF) return null;
   return { x: s.x + Math.sin(s.yaw) * 1.8, y: s.y, z: s.z + Math.cos(s.yaw) * 1.8, head: 1.6 };
 }
+/** He talks to himself at a thing he stands before (a locker, a desk): the thing in the place of a listener, so that his face is seen from beside it. */
+export function before(s: Talker): Talker | null { return s.yaw === undefined ? null : { x: s.x + Math.sin(s.yaw) * 1.1, y: s.y, z: s.z + Math.cos(s.yaw) * 1.1, head: 1.5, phone: true }; }
 const FAR_OFF = 7;
 /** how far a face may be turned from the lens and still be a face (rad) */
 const TURN = 1.25, PROFILE = 1.95;
@@ -46,33 +48,38 @@ const OVER = 0.16;
 /** room for the lens, not in a wall and not grazing one */
 const room = (ray: Ray, q: P) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => ray(q.x, q.y, q.z, Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4), LENS) === null) && ray(q.x, q.y, q.z, 0, 1, 0, LENS) === null;
 
+/** a post or a wall's end close before the lens, beside the face: it takes a third of the picture (M26: the lamp post under which Mrs. Pruitt stands). How many sides */
+const post = (ray: Ray, q: P, s: P) => { const y = Math.atan2(s.x - q.x, s.z - q.z), near = (a: number) => ray(q.x, q.y, q.z, Math.sin(y + a), 0, Math.cos(y + a), 1.1) !== null; return (near(0.16) || near(0.3) ? 1 : 0) + (near(-0.16) || near(-0.3) ? 1 : 0); };
+
 /**
  * The shot for a line of `s` to `l`. `side`: the one the talk has had so far. `crowd`: everybody else who is about, the scene's own people with id < 0: nobody
  * may take those away. Null: his face can't be shown from anywhere (the camera stays with the player).
  */
 export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: readonly (P & { id: number; head?: number })[] = []): Shot | null {
-  const dx = l.x - s.x, dz = l.z - s.z, D = Math.hypot(dx, dz) || 1, ux = dx / D, uz = dz / D, toL = Math.atan2(dx, dz), /* on a chair he turns his head to whom he talks with, as far as a neck goes */ facing = s.yaw === undefined ? toL : s.still ? s.yaw : s.yaw + Math.max(-0.9, Math.min(0.9, wrap(toL - s.yaw))), cand: { q: P; over: boolean; side: 1 | -1; cost: number }[] = [];
+  const dx = l.x - s.x, dz = l.z - s.z, D = Math.hypot(dx, dz) || 1, ux = dx / D, uz = dz / D, toL = Math.atan2(dx, dz), /* on a chair he turns his head to whom he talks with, as far as a neck goes */ facing = s.yaw === undefined ? toL : s.still ? s.yaw : s.yaw + Math.max(-0.9, Math.min(0.9, wrap(toL - s.yaw))), cand: { q: P; over: boolean; side: 1 | -1; cost: number; turn?: number }[] = [];
   // one sits, one stands: him alone must not have the other in it without a head (M23, Tina at the table and Delphine beside her)
   const tall = l.y + l.head - s.y - s.head, cut = (q: P) => { if (tall < 0.25) return false; const vx = s.x - q.x, vz = s.z - q.z, wx = l.x - q.x, wz = l.z - q.z, W = Math.hypot(wx, wz) || 1; return Math.abs(wrap(Math.atan2(wx, wz) - Math.atan2(vx, vz))) < 0.62 && (tall + 0.12) / W > 0.3; };
   // she stands right at his chair: looking down to the one who sits, the picture's upper edge took her head off (M23, Tina, from 0.7 m)
   const headless = (q: P) => { const W = Math.hypot(l.x - q.x, l.z - q.z) || 1, S = Math.hypot(s.x - q.x, s.z - q.z) || 1; return Math.atan2(l.y + l.head + 0.12 - q.y, W) - Math.atan2(s.y + s.head - 0.1 - q.y, S) > 0.33; };
   /* who sits is looked at from a standing man's eyes: at his own height the typewriter, the bottles or the next booth's back stood before the face (Kearney, M25; Delphine, M9) */
   const down = s.head < SITS ? s.y + 1.52 : -1e9;
+  // he sits behind a desk and the other stands before it: over the other's shoulder a typewriter or a tray is before his face, and no ray feels them (Kearney, M25). From the side of the desk
+  const desk = s.head < SITS && l.head >= SITS && [0.45, 0.65, 0.85].some((k) => ray(s.x + Math.sin(facing) * k, s.y + s.head, s.z + Math.cos(facing) * k, 0, -1, 0, Math.max(0.1, s.head - 0.4)) !== null), best0 = desk ? 1.1 : 0.5;
   for (const sg of [side, -side as 1 | -1]) {
     const turned = sg === side ? 0 : 1.2;
     // he stands over her chair: from above his shoulder down to her, wide enough of him to see past (M1, Mrs. Pruitt and Teddy without his head)
-    if (tall >= 0.25 && D > 0.3 && D < 2) for (const [b, o] of [[0.75, 0.75], [0.6, 0.85], [0.95, 0.85], [0.5, 1], [1.2, 1], [1.5, 0.9], [1.7, 1.1]]) { const q = { x: l.x + ux * b + uz * o * sg, y: l.y + l.head + 0.08, z: l.z + uz * b - ux * o * sg }; cand.push({ q, over: true, side: sg, cost: turned + 0.1 + Math.abs(b - 0.75) * 0.5 + (headless(q) ? 2 : 0) }); }
-    if (D > 0.7 && D < 2.75) for (const [b, o] of [[0.75, 0.5], [0.95, 0.62], [0.55, 0.45], [1.2, 0.75], [0.6, 0.8]]) if (D + b <= FAR && D + b >= NEAR) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: Math.max(l.y + l.head + 0.06, s.y + s.head - 0.1, down), z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + Math.abs(b - 0.75) * 0.5 + (tall >= 0.25 && headless({ x: l.x + ux * b + uz * o * sg, y: l.y + l.head, z: l.z + uz * b - ux * o * sg }) ? 2 : 0) });
+    if (tall >= 0.25 && D > 0.3 && D < 2) for (const [b, o] of [[0.75, 0.75], [0.6, 0.85], [0.95, 0.85], [0.5, 1], [1.2, 1], [1.5, 0.9], [1.7, 1.1]]) { const q = { x: l.x + ux * b + uz * o * sg, y: l.y + l.head + 0.08, z: l.z + uz * b - ux * o * sg }; cand.push({ q, over: true, side: sg, cost: turned + (desk ? 1.6 : 0.1) + Math.abs(b - 0.75) * 0.5 + (headless(q) ? 2 : 0) }); }
+    if (D > 0.7 && D < 2.75) for (const [b, o] of [[0.75, 0.5], [0.95, 0.62], [0.55, 0.45], [1.2, 0.75], [0.6, 0.8]]) if (D + b <= FAR && D + b >= NEAR) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: Math.max(l.y + l.head + 0.06, s.y + s.head - 0.1, down), z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + (desk ? 1.6 : 0) + Math.abs(b - 0.75) * 0.5 + (tall >= 0.25 && headless({ x: l.x + ux * b + uz * o * sg, y: l.y + l.head, z: l.z + uz * b - ux * o * sg }) ? 2 : 0) });
     // him alone: from beside the line to the other, or straight on to the way he faces
-    for (const base of [Math.atan2(ux, uz), facing]) for (const [a, r] of [[0.5, 1.9], [0.5, 1.6], [0.8, 1.8], [0.25, 1.8], [0.8, 1.45], [0.5, 2.5], [1.1, 1.7], /* between two coat racks (M14): straight at him, from before the other */ [0.08, 1.8], [0.08, 1.45], ...(tall >= 0.25 ? [[1.1, 2.7], [1.1, 2.45], [0.8, 2.7]] : [])]) { const y = base + a * sg; cand.push({ q: { x: s.x + Math.sin(y) * r, y: Math.max(s.y + s.head + 0.02, down), z: s.z + Math.cos(y) * r }, over: false, side: sg, cost: turned + 0.9 + (cut({ x: s.x + Math.sin(y) * r, y: s.y + s.head, z: s.z + Math.cos(y) * r }) ? 0.7 : 0) + Math.abs(a - 0.5) * 0.4 + Math.abs(r - 1.9) * 0.3 + (base === facing ? 0.05 : 0) }); }
+    for (const base of [Math.atan2(ux, uz), facing]) for (const [a, r] of [[0.5, 1.9], [0.5, 1.6], [0.8, 1.8], [0.25, 1.8], [0.8, 1.45], [0.5, 2.5], [1.1, 1.7], /* between two coat racks (M14): straight at him, from before the other */ [0.08, 1.8], [0.08, 1.45], ...(tall >= 0.25 ? [[1.1, 2.7], [1.1, 2.45], [0.8, 2.7]] : [])]) { const y = base + a * sg; cand.push({ q: { x: s.x + Math.sin(y) * r, y: Math.max(s.y + s.head + 0.02, down), z: s.z + Math.cos(y) * r }, over: false, side: sg, cost: turned + 0.9 + (cut({ x: s.x + Math.sin(y) * r, y: s.y + s.head, z: s.z + Math.cos(y) * r }) ? 0.7 : 0) + Math.abs(a - best0) * 0.4 + Math.abs(r - 1.9) * 0.3 + (base === facing ? 0.05 : 0) }); }
   }
-  if (l.phone) for (const sg of [side, -side as 1 | -1]) for (const [a, r] of [[1.35, 1.9], [1.35, 1.6], [1.6, 1.9], [1.6, 1.6], [1.85, 1.9], [1.6, 2.5], [1.85, 1.6]]) cand.push({ q: { x: s.x + Math.sin(facing + a * sg) * r, y: s.y + s.head + 0.02, z: s.z + Math.cos(facing + a * sg) * r }, over: false, side: sg, cost: (sg === side ? 2.2 : 2.4) + a * 0.4 + Math.abs(r - 1.9) * 0.3 });
+  /* (bars, a counter or a wall right before him: from the side after all, when nothing else will do. M26, Teddy at the night desk's cage) */ for (const sg of [side, -side as 1 | -1]) for (const [a, r] of [[1.35, 1.9], [1.35, 1.6], [1.6, 1.9], [1.6, 1.6], [1.85, 1.9], [1.6, 2.5], [1.85, 1.6]]) cand.push({ q: { x: s.x + Math.sin(facing + a * sg) * r, y: s.y + s.head + 0.02, z: s.z + Math.cos(facing + a * sg) * r }, over: false, side: sg, turn: PROFILE, cost: (l.phone ? 0 : 2) + (sg === side ? 2.2 : 2.4) + a * 0.4 + Math.abs(r - 1.9) * 0.3 });
   cand.sort((a, b) => a.cost - b.cost); let best: Shot | null = null, bc = 1e9; const face = { x: s.x, y: s.y + s.head, z: s.z };
   for (const c of cand) {
     if (c.cost >= bc) break; const own = crowd.filter((q) => q.id < 0), others = crowd.filter((q) => q.id >= 0);
     const blocks = (q: P & { head?: number }, r: number) => inTheWay(q, c.q, s, r);
-    if (own.some((q) => blocks(q, 0.34)) || own.some((q) => close(q, c.q)) || blocks(l, !c.over || tall >= 0.25 ? 0.3 : OVER) || !room(ray, c.q) || !faceSeen(ray, s, c.q, facing, l.phone ? PROFILE : TURN)) continue;
-    const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35 + (bodySeen(ray, s, c.q) ? 0 : 0.5) + shouldersHid(ray, s, c.q); if (cost >= bc) continue;
+    if (own.some((q) => blocks(q, 0.34)) || own.some((q) => close(q, c.q)) || blocks(l, !c.over || tall >= 0.25 ? 0.3 : OVER) || !room(ray, c.q) || !faceSeen(ray, s, c.q, facing, c.turn ?? (l.phone ? PROFILE : TURN))) continue;
+    const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35 + (bodySeen(ray, s, c.q) ? 0 : 0.5) + shouldersHid(ray, s, c.q) + post(ray, c.q, s) * 1.3; if (cost >= bc) continue;
     bc = cost; const d = Math.hypot(c.q.x - s.x, c.q.z - s.z), a = c.over ? 0.1 : 0.04; // a hand's breadth towards the other: he looks into the picture
     best = { eye: c.q, at: { x: s.x + ux * a * d, y: face.y - (c.over ? 0.1 : 0.08), z: s.z + uz * a * d }, fov: c.over ? 40 : 36, over: c.over, side: c.side, hide };
   }

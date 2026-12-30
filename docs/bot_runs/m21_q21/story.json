@@ -1,0 +1,162 @@
+[
+ {
+  "t": 89,
+  "step": "Continue from before_M21_wire.json",
+  "ok": true,
+  "notes": "debug handles {\"missions\":true,\"player\":true,\"party\":true,\"driving\":true,\"interiors\":true,\"gameplay\":true,\"sim\":true,\"physics\":true,\"orbit\":true,\"worldClock\":true}",
+  "shot": "002_Continue_from_before_M21_wire_json.jpg",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "mb": 2928
+ },
+ {
+  "t": 108,
+  "step": "M21 play as teddy_arce",
+  "ok": true,
+  "notes": "as the lead picker does",
+  "shot": "003_M21_play_as_teddy_arce.jpg",
+  "errors": [],
+  "mb": 2709
+ },
+ {
+  "t": 163,
+  "step": "M21 carbon_copy begins",
+  "ok": true,
+  "notes": "waypoint on the map; to its start: WALKED 118 m in 24 game s; bernard_ostrow stands 14.3 m off; into corwin_lobby; in by the door (\"Go in\"); WALKED up to him, 8 m; context talk; available, act 2, 1974-08-06",
+  "shot": "004_M21_carbon_copy_begins.jpg",
+  "errors": [],
+  "mb": 3265
+ },
+ {
+  "t": 191,
+  "step": "M21.o1 dialogue: Talk to Bernard at the lobby table",
+  "ok": true,
+  "notes": "char.bernard_ostrow 1.6 m; room corwin_lobby (interior.corwin_lobby): 96 m2, 10 places, 0 m above the street;  [9 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 2904
+ },
+ {
+  "t": 356,
+  "step": "M21.o2 goto: Lisle's building, Fifth & 36th",
+  "ok": true,
+  "notes": "to loc.lisle_office: WALKED 662 m in 145 game s; HUD \"Talk to Marjorie at the street door\" [154 game s]; HIT by ice_cream at 2.5 m/s, its own 0, at -281.6,-669.6, he -282.1,-671, stops held 0",
+  "shot": "007_M21_o2_goto_Lisle_s_building_Fifth_36th.jpg",
+  "errors": [],
+  "mb": 3132
+ },
+ {
+  "t": 398,
+  "step": "M21.o3 dialogue: Talk to Marjorie at the street door",
+  "ok": true,
+  "notes": "the scene waited; walked up from 15 m; char.marjorie_kell 2.5 m;  [14 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 2858
+ },
+ {
+  "t": 413,
+  "step": "M21.o4 switch_to: Switch to Nick",
+  "ok": true,
+  "notes": "char.nick_varelas → char.nick_varelas by itself in 8 s, at -675,-1090 [9 game s]",
+  "shot": "010_M21_o4_switch_to_Switch_to_Nick.jpg",
+  "errors": [],
+  "mb": 2951
+ },
+ {
+  "t": 442,
+  "step": "M21.o5 dialogue: Keep Lisle at dinner. Order dessert.",
+  "ok": true,
+  "notes": "char.howard_lisle 1.5 m; room shop (interior.iron_gate): 88 m2, 8 places, 0 m above the street;  [10 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 2997
+ },
+ {
+  "t": 460,
+  "step": "M21.o6 switch_to: Switch to Teddy",
+  "ok": true,
+  "notes": "char.teddy_arce → char.teddy_arce by itself in 5 s, at -8,-1055 [6 game s]",
+  "shot": "013_M21_o6_switch_to_Switch_to_Teddy.jpg",
+  "errors": [],
+  "mb": 2858
+ },
+ {
+  "t": 546,
+  "step": "M21.o7 QUIT and Continue",
+  "ok": true,
+  "notes": "Continue \"ContinueE 36th St & 5th Ave — Tue Aug 6, 9:07 PM\"; before {\"mission\":\"mission.carbon_copy\",\"step\":\"o7\",\"at\":[-8,-1055],\"inCar\":false,\"indoors\":false,\"clock\":\"1974-08-06 21:13\",\"money\":1399000}; after {\"mission\":\"mission.carbon_copy\",\"step\":\"o7\",\"at\":[-8,-1055],\"inCar\":false,\"indoors\":false,\"clock\":\"1974-08-06 21:09\",\"money\":1399000}",
+  "shot": "016_M21_o7_QUIT_and_Continue.jpg",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "mb": 3066
+ },
+ {
+  "t": 566,
+  "step": "M21.o7 enter_interior: Into Lisle's office, 11th floor",
+  "ok": true,
+  "notes": "to interior.lisle_office: WALKED in 1 m in 0 game s; in by the door (\"Go in\"); ; \"Copy the ledger. Put it back.\": elevator to 11; HUD \"Copy the ledger. Put it back.\" [15 game s]",
+  "shot": "017_M21_o7_enter_interior_Into_Lisle_s_office_11th_f.jpg",
+  "errors": [],
+  "mb": 2745
+ },
+ {
+  "t": 590,
+  "step": "M21.o8 dialogue: Copy the ledger. Put it back.",
+  "ok": true,
+  "notes": "spoken to on the way there; HUD \"Copy the ledger. Put it back.\"; WALKED in 0 m in 0 game s; already in it; nobody to see; room interior.lisle_records (interior.lisle_office): 32 m2, 1 places, 43.4 m above the street;  [15 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 2568
+ },
+ {
+  "t": 603,
+  "step": "M21.o9 combat: Fight Lisle's guards, freight stairs",
+  "ok": true,
+  "notes": "3 of them, firefight; FOUGHT with the gun: 5 shots and 0 blows in 4 game s, health 45;  [5 game s]",
+  "shot": "020_M21_o9_combat_Fight_Lisle_s_guards_freight_stair.jpg",
+  "errors": [],
+  "mb": 2713
+ },
+ {
+  "t": 611,
+  "step": "M21 looks after himself",
+  "ok": true,
+  "notes": "BLEEDING at 42 health: gauze put on; ",
+  "shot": "021_M21_looks_after_himself.jpg",
+  "errors": [],
+  "mb": 2725
+ },
+ {
+  "t": 1068,
+  "step": "M21.o10 cutscene: m21_page_nine",
+  "ok": true,
+  "notes": "watched to the end, 6 of 6 shots photographed, 41 s long; REPORTED to the police: shots_fired+shots_fired (callbox), shots_fired+shots_fired+shots_fired+shots_fired+shots_fired (callbox)",
+  "shot": null,
+  "errors": [
+   "warn characters: char.teddy_arce never got his own head"
+  ],
+  "mb": 3335
+ },
+ {
+  "t": 1071,
+  "step": "M21.o10 dialogue: Show Bernard, the Corwin lobby table",
+  "ok": true,
+  "notes": "HUD \"Go into Hotel Corwin\"; WALKED in 608 m in 221 game s; elevator to L; in by the door (\"Go in\"); the scene waited; walked up from 3 m; played as a cutscene",
+  "shot": null,
+  "errors": [],
+  "mb": 3374
+ },
+ {
+  "t": 1082,
+  "step": "M21 carbon_copy ends",
+  "ok": true,
+  "notes": "PLAYED; 0 of 23 lines with somebody in the wrong place; before anyone has looked at the pictures; {\"status\":\"done\",\"act\":3}",
+  "shot": "028_M21_carbon_copy_ends.jpg",
+  "errors": [],
+  "mb": 3247
+ }
+]

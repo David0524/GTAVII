@@ -33,3 +33,15 @@ test('somebody talks at the window: the cab rolls out and stands, for half a min
   const free = run(false, false); assert.ok(free.way > 20, `it creeps: ${free.way.toFixed(1)} m`);
   for (const back of [false, true]) { const r = run(true, back); assert.ok(r.way < 8 && r.last < 0.15 && r.gear > 0, `${back ? 'from reverse' : 'rolling'}: ${r.way.toFixed(1)} m, then ${r.last.toFixed(2)}, gear ${r.gear}`); }
 });
+
+test('F in a car that rolls: it brakes to a stand and he is out; gas, or F again, and he drives on (M10: the key was ignored above 3 m/s, and he sat in the van while they beat it)', async () => {
+  await RAPIER.init(); const { Vehicle } = await import('../src/vehicles/Vehicle'); const spec = MODEL_BY_ID.get('bancroft_cab')!, h = 1 / 60;
+  const run = (after: 'nothing' | 'gas' | 'again') => {
+    const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 }), variant = variantOf(spec, 3); world.timestep = h; world.createCollider(RAPIER.ColliderDesc.cuboid(300, 0.5, 300).setTranslation(0, -0.5, 0).setFriction(0.8));
+    const v = new Vehicle(world, new THREE.Scene(), getAsset(spec, variant), variant, { x: 0, y: 0.4, z: 0, yaw: 0 }, 'medium'); v.ignition(true); v.isPlayer = true; let out = 0, gas = 0;
+    const input = { isTouch: false, activeDevice: 'kbm', get gas() { return gas; }, brake: 0, move: { x: 0, y: 0 }, isHeld: () => false }, d = new Driving({ input, player: { pos: { x: 0, z: 0 }, teleport() {}, collider: { setEnabled() {} } }, sim: null, parked: () => [], gameplay: () => null, seat() {} } as never), D = d as unknown as { car: unknown; cars: unknown[]; fixed(h: number): void; tryExit(): unknown; leaving: boolean };
+    D.car = { v, vclass: 'taxi' }; D.cars.push(D.car); const step = (s: number) => { for (let t = 0; t < s; t += h) { D.fixed(h); world.step(); v.sync?.(); if (d.leaving && gas > 0.05) d.leaving = false; else if (d.leaving && Math.abs(v.speed) < 1 && D.tryExit()) out++; } };
+    gas = 1; step(4); gas = 0; const was = v.speed; assert.ok(was > 5, `${was}`); assert.equal(d.useInCar(), 'moving'); step(0.2); if (after === 'gas') { gas = 0.6; step(1); gas = 0; } if (after === 'again') d.useInCar(); step(5); const r = { out, there: !!D.car }; world.free(); return r;
+  };
+  assert.deepEqual(run('nothing'), { out: 1, there: false }); assert.deepEqual(run('gas'), { out: 0, there: true }); assert.deepEqual(run('again'), { out: 0, there: true });
+});

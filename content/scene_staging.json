@@ -1439,7 +1439,7 @@
         },
         {
           "who": "char.yiannis_doukas",
-          "spot": "beside her with the lantern",
+          "slot": "beside_eleni",
           "pose": "stand",
           "faces": "player"
         }
@@ -1548,8 +1548,8 @@
       "people": [
         {
           "who": "char.delphine_moore",
-          "spot": "in the dock door with her bag",
-          "pose": "lean",
+          "spot": "on the sidewalk outside the dock door with her bag",
+          "pose": "stand",
           "faces": "player"
         }
       ],
@@ -1596,8 +1596,8 @@
       "people": [
         {
           "who": "char.gus_wilkie",
-          "spot": "beside the main panel",
-          "pose": "stand",
+          "slot": "gus",
+          "pose": "sit",
           "faces": "player"
         }
       ]
@@ -1939,6 +1939,7 @@
         {
           "who": "char.tina_mercado",
           "spot": "at a payphone 10 m off",
+          "aside": true,
           "pose": "stand",
           "faces": "the phone"
         }
@@ -2269,7 +2270,15 @@
       "placeNotEntered": true,
       "offstage": [
         "char.delphine_moore"
-      ]
+      ],
+      "car": {
+        "vclass": "fire_engine",
+        "model": "pumper",
+        "lights": [
+          "beacon",
+          "head"
+        ]
+      }
     },
     {
       "mission": "mission.fire_watch",
@@ -2355,10 +2364,9 @@
       "objective": "o7",
       "script": "dlg.m27_locker",
       "lead": "char.delphine_moore",
-      "place": "loc.penn_station_lockers",
+      "place": "interior.penn_station_concourse",
       "mode": "voice",
       "people": [],
-      "placeNotEntered": true,
       "offstage": [
         "char.claudette_bijou"
       ]
@@ -2440,7 +2448,7 @@
       "objective": "o5b",
       "script": "dlg.m28_sign",
       "lead": "char.nick_varelas",
-      "place": "W 32nd St & 6th Ave",
+      "place": "Broadway & W 32nd St",
       "mode": "voice",
       "people": [],
       "placeNotEntered": true
@@ -2512,14 +2520,14 @@
       "objective": "o4",
       "script": "dlg.m29_handover",
       "lead": "char.teddy_arce",
-      "place": "by branch",
       "mode": "live",
       "people": [
         {
           "who": "char.ruth_calloway",
-          "spot": "driver's seat of her car at Fifth & 33rd",
-          "pose": "sit",
-          "faces": "player"
+          "spot": "beside her parked sedan",
+          "pose": "stand",
+          "faces": "player",
+          "if": "flag.ledger_to_prosecutor"
         },
         {
           "who": "char.nora_finch",
@@ -2550,7 +2558,13 @@
           "if": "flag.ledger_burned"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "car": {
+        "if": "flag.ledger_to_prosecutor",
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#b59a72"
+      }
     },
     {
       "mission": "mission.closing",

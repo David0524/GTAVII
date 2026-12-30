@@ -18,7 +18,7 @@
  */
 import { linePlays, lineIf, meets, type Requires, type WalkState } from './dialogueWalk';
 import { LIT, peopleFor, speakersOf, type SceneStaging, type StagePerson } from './staging';
-import { ESCAPE_RUN, judgeChase, planChase, refuge, type AgentSpec, type AgentState, type Chase } from './chase';
+import { ESCAPE_RUN, OVER_ROOFS, judgeChase, planChase, refuge, roofWay, type Hop, type AgentSpec, type AgentState, type Chase } from './chase';
 import type { Places, PlaceRec } from './places';
 import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
 import { buildShift, isDimNight, LATE_SHARE, specialEditions, type ActivityDef } from './activities';
@@ -53,7 +53,7 @@ export interface Effects { setFlags?: string[]; setRelationships?: Record<string
 /** A chase whose quarry is a witness heading to report (M1 o7b): it resolves to exactly one outcome. */
 export interface WitnessSpec { name?: string; from?: string; to?: string; resolve?: string[]; timeoutS?: number; onStopped?: { setFlags?: string[] }; onCalled?: { setFlags?: string[]; heat?: number } }
 export interface Power { zone: import('../world/PowerGrid').PowerZone; state: 'off' | 'on' | 'dim'; /** 'HH:MM': the job passed, it stays so until that hour of the night */ until?: string }
-export interface Objective { /** where it happens when no marker, to or at says so: a room, a place, a corner, or 'here' (wherever the player is) */ place?: string; /** the part of that building, by interiors' cell name */ room?: string; witness?: WitnessSpec; /** a thing carried, handed over at the end of it */ item?: string; /** jobs: the clock it is paid by */ timeLimitSec?: number; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
+export interface Objective { /** a climb or a leap on the way, by the names of interiors' traversal marks */ traversal?: { move?: string; marker?: string; at?: string }[]; /** where it happens when no marker, to or at says so: a room, a place, a corner, or 'here' (wherever the player is) */ place?: string; /** the part of that building, by interiors' cell name */ room?: string; witness?: WitnessSpec; /** a thing carried, handed over at the end of it */ item?: string; /** jobs: the clock it is paid by */ timeLimitSec?: number; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
   /** systemic objectives run by a host system (gameplay's horse: herd, a `wait` with `calm`, an `escort` of an npc) */
   herd?: { from?: string; to?: string; radius?: number; lines?: Record<string, [string, string]>; [k: string]: unknown }; calm?: { target?: string; withinM?: number; [k: string]: unknown };
   /** a walk together: what the other says, one line at a time, when the player has left the way (M1, Mayhew). With the last he goes on alone and waits at the end of it */
@@ -76,7 +76,9 @@ export interface Objective { /** where it happens when no marker, to or at says 
   /** the job goes on without it: walking away from it is an answer */
   optional?: boolean;
   /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
-  offstage?: string[]; seats?: Record<string, string>; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
+  /** how hard this fight is, where the mission's number would make it harder or easier than it is meant (M28: fists against crowbars, and somebody to protect) */ level?: 'easy' | 'normal' | 'hard';
+  /** the march up Broadway in this step (engine/marchGlue.ts) */ march?: import('../engine/marchGlue').MarchWish;
+  offstage?: string[]; seats?: Record<string, string>; /** the thing in the room at which this scene plays (interiors' marker): he has to have walked up to it. 'coin locker' */ beside?: string; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
   /** dialogue: all of it on the telephone */
   voice?: boolean;
   /** switch_to: the change of lead happens by itself, as this kind of cut */
@@ -161,6 +163,10 @@ export interface MissionHost {
   cellSpot?(room: string, cell: string): { x: number; z: number } | null;
   /** open floor in front of a room's desk: where one answers its telephone; null: no desk */
   deskSpot?(room: string): { x: number; z: number } | null;
+  /** a thing of the room by interiors' marker, by its type or a word of its name: 'stash', 'coin locker' */
+  /** how far off the head of the march is (m) */
+  marchDistance?(): number;
+  markSpot?(room: string, what: string): { x: number; y?: number; z: number } | null;
   /** the height of the street door of the building he is in */
   streetY?(): number;
   /** the name people call somebody by */
@@ -208,6 +214,10 @@ export interface MissionHost {
   money?(): number;
   /** the grade of the rhythm game just played, for lines with ifGrade */
   rhythmGrade?(): string | undefined;
+  /** the way on foot, as the map shows it */
+  wayOnFoot?(from: { x: number; z: number }, to: { x: number; z: number }): { x: number; z: number }[] | null;
+  /** the player stands out in the roadway, among the cars */
+  roadway?(): boolean;
   /** skip the clock forward to HH:MM (a fade, as in "Wait until 21:30") */
   waitTo?(hhmm: string): void;
   /** "Wait until 21:30?" (UI waitPrompt); resolves true to skip ahead */
@@ -254,7 +264,7 @@ export interface MissionHost {
   /** a placed mission car: where it is and whether it can still be driven; null when it no longer exists */
   missionVehicle?(role: string): MissionCar | null;
   /** A scene's own car, parked at the free kerb place nearest (x, z), or exactly there when `yaw` is given; nobody can take it. Its id, or null. Stays till sceneCarGone. */
-  sceneCar?(c: { id: string; /** the car of this role (content/vehicle_roles.json) */ role?: string; vclass?: string; model?: string; x: number; z: number; yaw?: number; paint?: number }): string | null;
+  sceneCar?(c: { id: string; /** the car of this role (content/vehicle_roles.json) */ role?: string; vclass?: string; model?: string; x: number; z: number; yaw?: number; paint?: number; /** switched on: 'beacon', 'head', 'hazard' */ lights?: string[] }): string | null;
   /** a place on the sidewalk about `m` metres from (x, z) with a clear view of it: where a lead stands who watches somebody there */
   watchSpot?(x: number, z: number, m: number): { x: number; z: number } | null;
   sceneCarGone?(id: string): void;
@@ -299,6 +309,8 @@ export interface MissionHost {
   putBack?(at: { x: number; y: number; z: number }): void;
   /** where a slot of a room is, by its role; null: the room is not built, or has none */
   roomSlot?(room: string, slot: string): { x: number; y: number; z: number } | null;
+  /** a named point of a climb (interiors' traversal marks), when the building it is on stands and is loaded */
+  climb?(name: string): Hop | null;
   /** through a way the city does not have between two buildings: black, and he stands at that slot of the other room. False: it could not be built */
   takeTo?(room: string, slot: string): Promise<boolean>;
   /** gameplay retry (request 20): a checkpoint at mission start, cleared on pass; mid-objective saves gameplay throttles */
@@ -360,10 +372,14 @@ const WAIT_NEAR_M = 25;
 /** fails at the same objective before the card offers to skip it */
 export const SKIP_AFTER = 3;
 export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died', 'timer', 'spotted', 'target_lost', 'caught']);
+/** an escape over the roofs goes on till he is over them, this long at most */
+const ROOFS_S = 300;
+/** so far from a small job's talk he has left it */
+const LEFT_M = 60;
 const PLACEHOLDER = new Set(['combat', 'photo']); // photo is live when the host has photoBegin; combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; /** the player has left the walk (Objective.stray): where the other waits, for how long he has seen nothing of him, what he has said; gone ahead */ stray?: { at: { x: number; z: number }; t: number; n: number; /** the player has been away from him: only then can he be back */ left?: boolean; gone?: boolean }; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
+  active: { def: MissionDef; idx: number; /** the player has left the walk (Objective.stray): where the other waits, for how long he has seen nothing of him, what he has said; gone ahead */ stray?: { at: { x: number; z: number }; t: number; n: number; /** the player has been away from him: only then can he be back */ left?: boolean; gone?: boolean }; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ /** talks of a walk still being said, and the last of them */ walkTalk?: number; walkChain?: Promise<unknown>; gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; /** where he stood when the talk began */ talkAt?: { x: number; z: number }; /** s he has not been at the wheel yet, the car he is to drive after waiting */ wheelT?: number; heldT?: number; /** how long he has been on his way up or down to them */ climbT?: number; /** over the roofs (M8): points passed; built, as last seen */ hops?: number; roofs?: Hop[]; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean; at?: () => { x: number; y: number; z: number } | null }>();
   private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
   checkT = 0;
@@ -616,17 +632,18 @@ export class MissionRuntime {
     if (d > 14 || p.inCar || this.early || this.host.covered?.() || this.host.wanted?.() || !this.host.askWait || !this.host.waitTo || (m.playAs && m.playAs !== p.lead)) return;
     this.early = m.id; void this.host.askWait(m.id, m.title, w[0], w[1]).then((ok) => { if (ok && !this.active && this.onlyTheHour(m)) this.host.waitTo!(w[0]); });
   }
-  private startAt(m: MissionDef) { const room = this.giverRoom(m); return (room ? this.where(room) : null) ?? this.where(m.start.at ?? m.start.marker); }
+  private startAt(m: MissionDef) { return this.startSpot(m); }
 
   /** Givers to show and talk to (gameplay.bindTalk). */
   nearestTalkable(x: number, z: number, r: number) {
-    let best: { id: string; name: string; x: number; z: number } | null = null, bd = r; const y = this.host.player().y, street = this.host.streetY?.();
+    let best: { id: string; name: string; x: number; z: number } | null = null, bd = r, main = false; const y = this.host.player().y, street = this.host.streetY?.();
     for (const [id, g] of this.givers) {
       // only whom talk() would answer for: in a story job nobody offers another, and his useless "Talk" took the key from the door he stood by (M14, the vault)
       if (g.down || (this.active && (this.active.def.kind !== 'side' || this.missions.get(id)?.kind === 'side'))) continue;
       if (g.at) { const w = g.at(); if (!w) continue; g.x = w.x; g.z = w.z; if (y !== undefined && w.y !== undefined && Math.abs(w.y - y) > 2.5) continue; } // in a room: where he really stands, and on that floor (Mr. Feld on the ninth was talked to from the diner below)
       else if (y !== undefined && street !== undefined && y > street + 2.5) continue; // somebody on the sidewalk, and he is upstairs
-      const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; best = { id, name: this.missions.get(id)?.title ?? id, x: g.x, z: g.z }; }
+      // of two within reach the story's has the word: Mrs. Pruitt stood between Teddy and Bernard's table, and nobody could begin M21 but by her red rice
+      const m = this.missions.get(id), first = !!m && isMain(m), d = Math.hypot(g.x - x, g.z - z); if (d < r && (first !== main ? first : d < bd)) { main = first; bd = d; best = { id, name: m?.title ?? id, x: g.x, z: g.z }; }
     }
     return best;
   }
@@ -642,6 +659,12 @@ export class MissionRuntime {
 
   /** A main mission's talk start is available within `r` of a side piece's start spot (gameplay dr3: an auto side piece at the same
    *  spot as a main mission's giver would start before the player could talk; main missions win there). */
+  /** a place out of doors, and he is right over it, floors up (or down in the cellar): not there yet. Nick was at the loading dock on the twentieth floor (M27) */
+  private floorsOver(o: Objective, p: ReturnType<MissionHost['player']>): boolean {
+    const y = p.interior && p.y !== undefined && !(o.to ?? o.at ?? o.marker ?? '').startsWith('interior.') ? this.host.streetY?.() : undefined; return y !== undefined && y < 1e8 && Math.abs(p.y! - y) > 3.5;
+  }
+  /** a main job of this lead whose man waits within `r` m of here */
+  waitsHere(r = 25): boolean { const p = this.host.player(); return !(this.active && isMain(this.active.def)) && this.mainTalkNear(p, r); }
   private mainTalkNear(spot: { x: number; z: number }, r: number) {
     for (const o of this.missions.values()) {
       if (o.kind === 'side' || o.start.type !== 'talk' || this.status(o.id) !== 'available') continue;
@@ -667,7 +690,9 @@ export class MissionRuntime {
     if (this.darkTill && this.absMinute() >= this.darkTill.at) { this.host.power?.(this.darkTill.zone, 'on'); this.darkTill = null; } // he slept, or went on to the next job
     const p = this.host.player();
     // an open side job never keeps the story from beginning (oversight; M11 and M12: nobody stood at the door while a cart burned round the corner)
-    if (this.active) { this.tick(dt, p); if (!this.active || isMain(this.active.def) || this.active.busy) return; }
+    if (this.active) { this.tick(dt, p); if (!this.active || isMain(this.active.def)) return;
+      // a talk of the street he has walked away from goes on without him, and as long as it did nobody of the story came (two cart vendors waited for his word 700 m off, and Earl was not at his stand: M13)
+      if (this.active.busy) { const w = this.active.talkAt; if (w && !this.current()?.voice && Math.hypot(w.x - p.x, w.z - p.z) > LEFT_M) this.sideLater(); return; } }
     const side = !!this.active;
     this.askedT = Math.max(0, this.askedT - dt);
     if ((this.checkT -= dt) > 0) return; this.checkT = 0.5;
@@ -786,7 +811,7 @@ export class MissionRuntime {
     const st = this.host.state();
     if (!this.applies(o)) { a.idx++; this.enter(); return; } // and gameplay's `when` (flags / dialogue choices)
     this.outOfCar = false; if (o.protect?.startsWith('vehicle_role.')) this.standCar(o.protect, this.where(o.place) ?? this.host.player());
-    a.t = 0; a.asked = false; a.leg = 0; a.stray = undefined; a.sysTried = false; a.witTried = false; a.witLive = false; a.spawnT = undefined; a.spawnTries = 0; a.anchor = undefined; a.said = undefined;
+    a.t = 0; a.asked = false; a.leg = 0; a.stray = undefined; a.sysTried = false; a.witTried = false; a.witLive = false; a.spawnT = undefined; a.spawnTries = 0; a.wheelT = undefined; a.anchor = undefined; a.said = undefined;
     a.photoLive = false; a.met = 0; a.thought = false; a.from = undefined; a.wasNear = false; a.chase = undefined; a.chaseT = undefined; a.hudT = 0;
     this.setCompanion(this.companionFor(a.def, a.idx));
     this.bringPeople(a);
@@ -797,7 +822,7 @@ export class MissionRuntime {
     let script = o.script;
     const pool = a.def.repeatable?.rotate;
     if (o.type === 'dialogue' && pool?.length && a.def.objectives.find((x) => x.type === 'dialogue') === o) script = rotate(pool, st.visits?.[a.def.id] ?? 0)?.item ?? script;
-    a.held = undefined; a.heldT = 0; a.used = false;
+    a.held = undefined; a.heldT = 0; a.climbT = 0; a.hops = 0; a.roofs = undefined; a.used = false;
     if (o.type === 'dialogue' && script) { if (this.notYet(a, o, this.host.player(), 0)) a.held = script; else this.startScene(a, o, script); }
     if (o.type === 'switch_to') this.autoSwitch(a, o);
     if (o.type === 'sneak' || o.type === 'disguise') this.host.stealthBegin?.(o, tgt ? { id: o.to ?? o.at ?? 'zone', x: tgt.x, z: tgt.z, r: o.radius ?? 12 } : null, a.def.id);
@@ -858,7 +883,12 @@ export class MissionRuntime {
     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
     if (this.host.riding?.()) return true; // on the floor already and still in the elevator's dark: the whole film of M17 ran behind its dial
     if (a.gaveUp === a.idx) return false;
+    // he watches them go by: the line comes when they are there (M28 o5b), after 45 s all the same
+    if (o.type === 'dialogue' && o.march?.near && (this.host.marchDistance?.() ?? 0) > o.march.near) {
+      if ((a.heldT = (a.heldT ?? 0) + dt) > 45) { a.gaveUp = a.idx; return false; } if (a.said !== 'march') { a.said = 'march'; this.host.objective({ text: o.text ?? '', mission: a.def.id }); } return true;
+    }
     if (this.toBooth(a, o, p, dt)) return true;
+    const of = this.host.stage && this.host.stagedAt ? this.thinksOf(a.def, a.idx) : null; if (of && !this.host.stagedAt!(of) && (a.heldT = (a.heldT ?? 0) + dt) < 8) return true; // (not for ever)
     const room = this.roomHere(a.def, a.def.objectives.indexOf(o));
     if (!room && this.apart(a, p, dt)) return true;
     if (!room || !this.host.switchLead) return false; // (a host without leads and rooms: tests, tools)
@@ -878,7 +908,7 @@ export class MissionRuntime {
   /** That room is on another floor: up (or down) first, and the words and the marker say so; given ten minutes of trying, it goes on all the same. (M21:
    *  "Into Lisle's office, 11th floor" was over in the street lobby, where the ledger was copied and the guards came) */
   private otherFloor(a: NonNullable<MissionRuntime['active']>, room: string, cell: string | undefined, p: ReturnType<MissionHost['player']>, dt: number): boolean {
-    const at = cell ? this.host.cellSpot?.(room, cell) as { x: number; y?: number; z: number } | null | undefined : null; if (!at || at.y === undefined || p.y === undefined || Math.abs(at.y - p.y) < 2.5 || (a.heldT = (a.heldT ?? 0) + dt) > 600) return false;
+    const at = cell ? this.host.cellSpot?.(room, cell) as { x: number; y?: number; z: number } | null | undefined : null; if (!at || at.y === undefined || p.y === undefined || Math.abs(at.y - p.y) < 2.5 || (a.climbT = (a.climbT ?? 0) + dt) > 600) return false;
     const up = at.y > p.y, said = `${room}#${up ? 'up' : 'down'}`; if (a.said !== said) { a.said = said; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: goInto(name).replace(/^Go into/, up ? 'Go up to' : 'Go down to').replace(/^Go (in|inside)$/, up ? 'Go up' : 'Go down'), target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
     return true;
   }
@@ -895,15 +925,18 @@ export class MissionRuntime {
    *  on him. Three quarters of a minute of that and it plays (a man behind a grille, a sofa in the way). A fight waits only for the door. */
   private across(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     // the desk's telephone rings at the desk, and one waits there too: up to it first, with the marker on it
-    if (o.type === 'wait' || (o.type === 'dialogue' && !this.staged)) {
-      const desk = /\bdesk\b/i.test(o.text ?? '') ? this.host.deskSpot?.(this.roomHere(a.def, a.idx) ?? '') : null; if (!desk || Math.hypot(desk.x - p.x, desk.z - p.z) < 1.8) return false;
-      if ((a.heldT = (a.heldT ?? 0) + dt) > 60) { a.gaveUp = a.idx; return false; } if (a.said !== 'desk') { a.said = 'desk'; this.host.objective({ text: o.text ?? '', target: { ...desk, label: 'Desk' }, mission: a.def.id }); } return true;
+    if (o.type === 'wait' || (o.type === 'dialogue' && (!this.staged || o.beside))) {
+      const desk = o.beside ? this.host.markSpot?.(this.roomHere(a.def, a.idx) ?? '', o.beside) ?? null : /\bdesk\b/i.test(o.text ?? '') ? this.host.deskSpot?.(this.roomHere(a.def, a.idx) ?? '') : null; if (!desk || (Math.hypot(desk.x - p.x, desk.z - p.z) < 1.8 && Math.abs(((desk as { y?: number }).y ?? p.y ?? 0) - (p.y ?? 0)) < 2.5)) return false;
+      if ((a.heldT = (a.heldT ?? 0) + dt) > 60) { a.gaveUp = a.idx; return false; } if (a.said !== 'desk') { a.said = 'desk'; this.host.objective({ text: o.text ?? '', target: { ...desk, label: o.beside ? undefined : 'Desk' }, mission: a.def.id }); } return true;
     }
     const who = o.type === 'dialogue' && this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.near] : [], door = !!this.host.inDoorway?.();
     const near = who.map((w) => ({ w, at: this.host.stagedAt?.(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at && (p.y === undefined || Math.abs(q.at.y - p.y) < 2.5)).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
+    // brought, but not in the world yet: a moment (Wurtz said his first line to a room without him, right after the change to Nick, M27)
+    if (who.length && this.host.stagedAt && !who.some((w) => this.host.stagedAt!(w)) && (a.heldT ?? 0) < 12) { a.heldT = (a.heldT ?? 0) + dt; return true; }
     // near enough, and with her in sight: Mrs. Pruitt talked from behind the lobby's pillar, three metres off (the camera's own question, engine/sceneFrame)
     if (!door && (!near || (near.d <= TALK_M.room && this.host.inPicture?.(near.at) !== false))) return false;
-    if ((a.heldT = (a.heldT ?? 0) + dt) > 45) { a.gaveUp = a.idx; return false; }
+    // the short clock is for whoever stands by them and is not seen to; from farther off he is still on his way (Ma's dinner began on the fire stairs' landing, eleven metres and two walls from her table: M7)
+    if (near && near.d > 8 ? (a.climbT = (a.climbT ?? 0) + dt) > 600 : (a.heldT = (a.heldT ?? 0) + dt) > 45) { a.gaveUp = a.idx; return false; }
     const said = `across#${near?.w ?? ''}`; if (a.said !== said) { a.said = said; this.host.objective({ text: o.text ?? '', target: near ? { x: near.at.x, z: near.at.z, label: this.host.nameOf?.(near.w) } : undefined, mission: a.def.id }); }
     return true;
   }
@@ -912,7 +945,7 @@ export class MissionRuntime {
   private floorsApart(a: NonNullable<MissionRuntime['active']>, room: string, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.near] : this.heldWho ? [this.heldWho] : []; if (p.y === undefined || !this.host.stagedAt) return false;
     const at = who.map((w) => this.host.stagedAt!(w)).filter((q): q is { x: number; y: number; z: number } => !!q), dy = at.length ? at.map((q) => q.y - p.y!).sort((u, v) => Math.abs(u) - Math.abs(v))[0] : 0;
-    if (Math.abs(dy) < 2.5 || (a.heldT = (a.heldT ?? 0) + dt) > 600) return false;
+    if (Math.abs(dy) < 2.5 || (a.climbT = (a.climbT ?? 0) + dt) > 600) return false; // (a clock of its own: four flights up, and the three quarters of a minute to walk to the table were gone. Teddy had his dinner on the fire stairs, M7)
     const said = `${room}#${dy > 0 ? 'up' : 'down'}`; if (a.said !== said) { a.said = said; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: goInto(name).replace(/^Go into/, dy > 0 ? 'Go up to' : 'Go down to').replace(/^Go (in|inside)$/, dy > 0 ? 'Go up' : 'Go down'), target: { x: at[0].x, z: at[0].z, label: name }, mission: a.def.id }); }
     return true;
   }
@@ -929,7 +962,8 @@ export class MissionRuntime {
     if (!rolls && here && here.d <= Math.max(p.inCar ? TALK_M.car : TALK_M.foot, (this.host.staging?.(a.def.id, a.def.objectives[a.idx].id)?.watch ?? 0) * 1.4)) return false;
     // indoors with them it goes ahead; but he may only have stepped into some lobby on his way to them (M26: Prentiss' last scene, ninety metres from Prentiss)
     const st = this.host.staging?.(a.def.id, a.def.objectives[a.idx].id), spot = here ? null : this.where(a.def.objectives[a.idx].place ?? st?.place), off = here?.d ?? (spot ? Math.hypot(spot.x - p.x, spot.z - p.z) : 0);
-    if (this.host.player().interior && off < 30) return false;
+    // (a scene that is set on the street is not begun from the hall of the house either: Brannock on the dock, nine metres off through a wall, M27)
+    if (this.host.player().interior && off < 30 && !this.where(a.def.objectives[a.idx].place ?? st?.place)) return false;
     if (off < 45) a.heldT = (a.heldT ?? 0) + dt;
     if ((a.heldT ?? 0) > (here ? 60 : 12)) return false;
     if (here && a.said !== here.w) { a.said = here.w; this.host.objective({ text: a.def.objectives[a.idx].text ?? '', target: { x: here.at.x, z: here.at.z, label: this.host.nameOf?.(here.w) }, mission: a.def.id }); }
@@ -954,8 +988,8 @@ export class MissionRuntime {
   }
   private startScene(a: NonNullable<MissionRuntime['active']>, o: Objective, script: string) {
     this.facing = (this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who][0] : null) ?? this.heldWho ?? this.companionWho;
-    a.busy = true; const idx = a.idx; this.host.putAway?.();
-    void this.playScene(script, a, o.id).then(() => { this.facing = null; this.voice = null; if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
+    a.busy = true; { const p = this.host.player(); a.talkAt = { x: p.x, z: p.z }; } const idx = a.idx; this.host.putAway?.();
+    void this.playScene(script, a, o.id).then(() => { this.facing = null; this.voice = null; a.talkAt = undefined; if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
   }
 
   private systemPlaces(o: Objective) {
@@ -977,6 +1011,7 @@ export class MissionRuntime {
     if (!this.host.stage) return;
     const O = a.def.objectives; let i = a.idx;
     while (i < Math.min(O.length, a.idx + 3) && O[i].type !== 'dialogue' && O[i].type !== 'photo') { if (O[i].type === 'switch_to' && i > a.idx) return; i++; }
+    if (this.thinksOf(a.def, i)) i++;
     const o = O[i]; if (!o || i >= a.idx + 3 || (o.type !== 'dialogue' && o.type !== 'photo')) return;
     const key = `${a.def.id}#${i}`; if (this.staged?.key === key) return;
     if (o.voice || (o.type === 'photo' && !/^(char|npc)\./.test(o.subject ?? ''))) return; // on the telephone; a building
@@ -1004,16 +1039,25 @@ export class MissionRuntime {
       const list: StagePerson[] = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away', ...(o.carries ? { carries: o.carries } : {}), ...(o.spot ? { spot: o.spot } : {}) }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
         : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
       this.letPeopleGo();
-      if (st?.car?.role) this.standCar(st.car.role, at); else if (st?.car && !this.sceneCars.has(key)) {
-        const id = this.host.sceneCar?.({ id: key, vclass: st.car.vclass ?? 'sedan', model: st.car.model, x: at.x, z: at.z, ...(st.car.paint ? { paint: parseInt(st.car.paint.slice(1), 16) } : {}) });
+      const its = !!st?.car && lineIf(st.car.if, this.walkState(a).flags);
+      if (its && st?.car?.role) this.standCar(st.car.role, at); else if (its && st?.car && !this.sceneCars.has(key)) {
+        const id = this.host.sceneCar?.({ id: key, vclass: st.car.vclass ?? 'sedan', model: st.car.model, x: at.x, z: at.z, ...(st.car.paint ? { paint: parseInt(st.car.paint.slice(1), 16) } : {}), ...(st.car.lights ? { lights: st.car.lights } : {}) });
         if (id) { this.sceneCars.add(key); for (const [w, seat] of Object.entries(st.car.seats ?? {})) this.host.seatInCar?.(w, key, seat); }
       }
+      const off = (p: StagePerson) => p.aside || /\bat the window\b/i.test(p.spot ?? ''); // not whom he goes up to
       // nobody is there twice: who waits hereabouts with a job of his own to offer belongs to the scene now (M10: two Mrs. Baeks at the shop door)
       for (const [id, g] of [...this.givers]) if (g.who && list.some((q) => q.who === g.who)) { g.remove(); this.givers.delete(id); }
-      if (list.length) this.staged = { key, who: new Set(list.map((p) => p.who)), near: new Set((list.some((p) => !p.aside) ? list.filter((p) => !p.aside) : list).map((p) => p.who)), release: this.host.stage!(list, { x: at.x, z: at.z }, place?.startsWith('interior.') ? place : null, o.room) };
+      if (list.length) this.staged = { key, who: new Set(list.map((p) => p.who)), near: new Set((list.some((p) => !off(p)) ? list.filter((p) => !off(p)) : list).map((p) => p.who)), release: this.host.stage!(list, { x: at.x, z: at.z }, place?.startsWith('interior.') ? place : null, o.room) };
     };
     if (o.type === 'photo' || st?.people || !o.script) go([]);
     else void this.host.loadDialogue(o.script).then((d) => go(d ? speakersOf(d.lines, this.walkState(a)) : []));
+  }
+  /** Alone with a thought, right before a picture of somebody at the same place: that is who it is about, so he is there already (M12: "There's my new
+   *  collector", and he sat down only after it). The one to photograph, or null. */
+  private thinksOf(def: MissionDef, i: number): string | null {
+    const o = def.objectives[i], n = def.objectives[i + 1]; if (o?.type !== 'dialogue' || n?.type !== 'photo' || o.voice || !/^(char|npc)\./.test(n.subject ?? '')) return null;
+    const st = this.host.staging?.(def.id, o.id), here = this.where(o.place ?? o.at ?? o.marker ?? st?.place), there = this.where(n.at ?? n.place ?? n.marker);
+    return st?.people && !st.people.length && here && there && Math.hypot(here.x - there.x, here.z - there.z) < 5 ? n.subject! : null;
   }
   /** the one just caught or followed, standing there for the scene after it */
   private heldAgent: string | null = null;
@@ -1044,6 +1088,9 @@ export class MissionRuntime {
   get roomWanted(): string | null { const a = this.active, o = a ? this.current() : null; if (!a || !o) return null; const e = o.type === 'enter_interior' ? o.marker ?? o.to ?? o.at : null; return e?.startsWith('interior.') ? e : this.roomHere(a.def, a.idx); }
   /** how hard its chases and its fights are */
   private levelOf(m: MissionDef): 'easy' | 'normal' | 'hard' { const n = m.number; return n === undefined || m.kind === 'side' ? (m.acts?.includes(1) ? 'easy' : 'normal') : n <= 9 ? 'easy' : n >= 24 ? 'hard' : 'normal'; }
+  /** how often the step he is at has been lost: the next try is a little easier (a level down), from the third two (oversight, 25 Dec) */
+  private lost = { key: '', n: 0 };
+  private fightLevel(m: MissionDef, idx: number): 'easy' | 'normal' | 'hard' { const L = ['easy', 'normal', 'hard'] as const, n = this.lost.key === `${m.id}#${idx}` ? this.lost.n : 0; return L[Math.max(0, L.indexOf(m.objectives[idx]?.level ?? this.levelOf(m)) - n)]; }
   /**
    * A chase, tail, escape or race with someone really in it. False: there can be nobody (a hat, a build without the
    * sim's agents), and the old rules hold.
@@ -1052,9 +1099,11 @@ export class MissionRuntime {
     if (!this.host.agentBegin || o.witness) return false;
     const minds = !!o.onSpotted || !!a.def.fail?.some((f) => f.type === 'spotted' && (!f.by || f.by === o.target));
     const level = this.levelOf(a.def); // the first act forgives, the last does not
-    const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds); if (c) c.spec.level = level; if (c?.kind === 'shake' && c.spec.body === 'foot') { c.spec.speed = ESCAPE_RUN[level];
+    const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds, (to) => this.host.wayOnFoot?.(this.nudged(a, p)!, to) ?? null); if (c) c.spec.level = level; if (c?.kind === 'shake' && c.spec.body === 'foot') { c.spec.speed = ESCAPE_RUN[level];
       // out of a door she has to see first where she is: he begins a quarter farther behind (M11: in the cafeteria's door Lonnie had her within a second)
-      if (a.heldT) { const at = this.nudged(a, p)!; c.spec.x = at.x + (c.spec.x - at.x) * 1.25; c.spec.z = at.z + (c.spec.z - at.z) * 1.25; } } return c; };
+      // and out in the roadway he has to get from between the cars before he can run at all (M5: he photographs from the middle of Seventh Avenue, and was taken there
+      // three times): half as far again, and no luck in it
+      const far = this.host.roadway?.() ? 1.5 : a.heldT ? 1.25 : 1; if (far > 1) { const at = this.nudged(a, p)!; c.spec.x = at.x + (c.spec.x - at.x) * far; c.spec.z = at.z + (c.spec.z - at.z) * far; } } return c; };
     // it is out on the street and he is still in the building (nine floors up in Feld's loft, and Dwayne was lost in half a minute): it sets off
     // when he comes out, with the marker on the door. A build that never says he is out gives it five minutes
     const inn = a.chase === undefined ? this.host.player() : null; if (inn?.interior && (a.heldT = (a.heldT ?? 0) + dt) < 300) {
@@ -1062,6 +1111,14 @@ export class MissionRuntime {
       a.t = 0; return true;
     }
     if (a.said === 'street') { a.said = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id, hint: o.hint, teach: o.teach }); }
+    // a truck to drive back with: it stands there with its driver until he is in a car himself (M15: his own stood 38 m off, and the ice was 66 m away before he had
+    // his hand on the door). It does not wait for ever: who goes after it on foot is let
+    const mine = a.chase === undefined && o.type === 'follow' && o.target?.startsWith('vehicle_role.') && !this.host.player().inCar ? a.def.objectives.slice(0, a.idx).reverse().find((q) => q.type === 'enter_vehicle' && q.vehicle)?.vehicle : undefined, wheel = mine ? this.host.missionVehicle?.(mine) : null;
+    if (wheel?.state === 'ok' && (a.wheelT = (a.wheelT ?? 0) + dt) < 180) {
+      if (a.said !== 'wheel') { a.said = 'wheel'; this.standCar(o.target!, p); this.host.objective({ text: `Get back in the ${carWord(mine!)}`, target: { x: wheel.x, z: wheel.z }, mission: a.def.id }); }
+      a.t = 0; return true;
+    }
+    if (a.said === 'wheel') { a.said = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id, hint: o.hint, teach: o.teach }); }
     if (a.chase === undefined) { a.chase = plan(); a.spawnTries = 0; if (a.chase) { const q = this.sceneCars.has(a.chase.spec.who) ? this.host.sceneCarAt?.(a.chase.spec.who) : null; if (q) { a.chase.spec.x = q.x; a.chase.spec.z = q.z; } /* it sets off from where it stood */ this.host.agentBegin(a.chase.spec); a.spawnT = a.t + AGENT_WAIT_S; } }
     const c = a.chase; if (!c) return false;
     // the other one got there first and has driven on: it goes on till he is there himself
@@ -1077,19 +1134,34 @@ export class MissionRuntime {
     if (s && this.sceneCars.delete(c.spec.who)) this.host.sceneCarGone?.(c.spec.who);
     if (!s) { this.fail('lost'); return true; } // he was here and is no more: run over, shot, gone
     a.chaseT = (a.chaseT ?? 0) + dt;
-    if ((a.hudT = (a.hudT ?? 0) - dt) <= 0) { a.hudT = 1; const mark = c.kind === 'race' || c.kind === 'shake' ? c.dest ?? refuge(c) : s; this.host.objective({ text: o.text ?? '', target: mark ? { x: mark.x, z: mark.z } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach }); }
+    const over = c.kind === 'shake' ? this.overRoofs(a, o) : null;
+    if ((a.hudT = (a.hudT ?? 0) - dt) <= 0) { a.hudT = 1; const mark = over ?? (c.kind === 'race' || c.kind === 'shake' ? c.dest ?? refuge(c) : s); this.host.objective({ text: o.text ?? '', target: mark ? { x: mark.x, z: mark.z } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach }); }
     // on a long walk behind somebody a thought on the way, once, when he has come so far; nobody stops for it (M12, M5)
     if (c.kind === 'tail' && !a.thought && o.dialogue?.length && !o.route?.length) {
       a.from ??= { x: s.x, z: s.z }; const all = c.dest ? Math.hypot(c.dest.x - a.from.x, c.dest.z - a.from.z) : 0, left = c.dest ? Math.hypot(c.dest.x - s.x, c.dest.z - s.z) : 0;
       if (all > 40 && 1 - left / all >= Number((o.midCheckpoint as { atProgress?: number } | undefined)?.atProgress ?? 0.5)) { a.thought = true; void this.runDialogue(o.dialogue[0], a); }
     }
-    const end = judgeChase(c, o, s, p, a.chaseT, minds);
+    // and one who runs: half way to safety, or well off the ground (M8: from the Arden's fire escape she sees them walked to the wagon)
+    if (c.kind === 'shake' && !a.thought && o.dialogue?.length && a.chaseT > 4) {
+      a.from ??= { x: p.x, z: p.z }; const q = refuge(c), from = a.from, all = q ? Math.hypot(q.x - from.x, q.z - from.z) : 0, y = this.host.player().y, up = y !== undefined && y > (this.host.streetY?.() ?? Infinity) + 5;
+      if (up || (q && all > 30 && Math.hypot(q.x - p.x, q.z - p.z) < all * 0.6)) { a.thought = true; void this.runDialogue(o.dialogue[0], a); }
+    }
+    let end = judgeChase(c, o, s, p, a.chaseT, minds);
+    // up on the ironwork or the roof nobody has him from the sidewalk under it (how far off he is is counted flat)
+    if (end === 'caught' && a.roofs) { const y = this.host.player().y, g = this.host.streetY?.(); if (y !== undefined && g !== undefined && y > g + 1.8) end = null; }
+    if (over && end === 'done' && a.chaseT < ROOFS_S) end = null; // the way is over the roofs, not in by the door round the corner; if it cannot be climbed, that will do in the end
     if (end === 'rivalFirst') { if (!this.applied.has(`${a.def.id}|${o.id} race`)) { this.apply(`${o.id} race`, { ...o.race?.onLose, items: [] }); this.applied.set(`${a.def.id}|${o.id} race`, { flags: o.race?.onLose?.setFlags ?? [], rel: {}, items: [], money: 0, at: a.idx }); this.host.notify('They got there first'); } a.lostRace = true; this.host.agentEnd?.('ambient'); /* he does not stand in the lane before the finish: whoever came second could not reach it (M3) */ }
     else if (end === 'done') {
       const nx = a.def.objectives[a.idx + 1], stays = c.kind !== 'race' && c.kind !== 'shake' && c.spec.body === 'foot' && (nx?.type === 'dialogue' || nx?.type === 'photo');
       this.host.agentEnd?.(stays ? 'hold' : c.kind === 'catch' ? 'remove' : 'ambient'); this.heldAgent = stays ? c.spec.who : null; a.chase = undefined; this.next();
     } else if (end) this.fail(end === 'spotted' ? 'Spotted' : end);
     return true;
+  }
+  /** the next point of the way over the roofs, while there is one: null when it is behind him, or not built */
+  private overRoofs(a: NonNullable<MissionRuntime['active']>, o: Objective) {
+    if (!o.traversal || !this.host.climb) return null; const p = this.host.player(); if (p.y === undefined) return null;
+    const names = o.traversal.filter((t) => t.marker && OVER_ROOFS.test(t.move ?? '')), found = names.map((t) => this.host.climb!(t.marker!)); if (names.length && found.every((h) => h)) a.roofs = found as Hop[];
+    if (!a.roofs) return null; const w = roofWay(a.roofs, a.hops ?? 0, { x: p.x, y: p.y, z: p.z }); a.hops = w.n; return w.next;
   }
   /** M23's passage: a dead end under the street, where no one of the sim's can walk. The men after him are fighters of gameplay's, and the far end is the way out */
   private shakeIndoors(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number; y?: number }) {
@@ -1150,12 +1222,14 @@ export class MissionRuntime {
     const o = m.objectives[0], q = o?.type === 'dialogue' ? this.host.staging?.(m.id, o.id)?.people?.find((x) => x.who === who) : undefined; return q && (room || LIT.test(q.spot ?? '')) ? q : undefined;
   }
   /** Whoever gives a job at a building's address but tells it in a room there waits in the room: Mr. Feld in his loft, not on the sidewalk below it. */
+  /** Where a job begins: the door of the room its giver waits in. (Wurtz sits in the Arden's lobby, and the mark stood on the crossing 36 m from its door, with nobody there: M27) */
+  startSpot(m: MissionDef) { return this.where((m.start.type === 'talk' ? this.giverRoom(m) : null) ?? m.start.at ?? m.start.marker); }
   private giverRoom(m: MissionDef): string | null {
     const o = m.objectives[0], room = o?.type === 'dialogue' ? this.roomHere(m, 0) : null, st = room ? this.host.staging?.(m.id, o.id) : null, a = this.where(m.start.at), b = this.where(room ?? undefined);
     return room && this.host.room && a && b && Math.hypot(a.x - b.x, a.z - b.z) < 90 && (!st?.people || st.people.some((q) => q.who === m.start.who)) ? room : null;
   }
   private placeBefore(m: MissionDef, i: number): string | undefined {
-    for (let k = i - 1; k >= 0; k--) { const q = m.objectives[k], w = q.type === 'enter_interior' ? q.marker ?? q.to ?? q.at : q.route?.at(-1) ?? q.to ?? q.at ?? q.marker; if (w && this.where(w)) return w; }
+    for (let k = i - 1; k >= 0; k--) { const q = m.objectives[k]; if (q.if && !this.host.state().flags[q.if]) continue; /* (another ending's step: M29 had four, and Lisle sat in the street) */ const w = q.type === 'enter_interior' ? q.marker ?? q.to ?? q.at : q.route?.at(-1) ?? q.to ?? q.at ?? q.marker; if (w && this.where(w)) return w; }
     return [m.start.marker?.startsWith('interior.') ? m.start.marker : undefined, m.start.at, m.start.marker].find((r) => this.where(r));
   }
 
@@ -1296,17 +1370,20 @@ export class MissionRuntime {
     this.host.midCheckpoint?.(o, a.t);
     // routes (escort/follow content: "a chain of goto objectives at each route point, each starting its leg's dialogue")
     if (o.route?.length) {
-      this.astray(a, o, p, dt); const leg = a.leg ?? 0, pt = this.where(o.route[leg]);
+      this.astray(a, o, p, dt); const leg = a.leg ?? 0;
+      // at the end of the way they finish what they are saying, for as long as that is about it (M28: Odessa's last question came over Delphine, two streets and a fight later)
+      if (leg >= o.route.length) { if (!a.walkTalk || (a.heldT = (a.heldT ?? 0) + dt) > 45) this.next(); return; }
+      const pt = this.where(o.route[leg]);
       if (!pt || Math.hypot(pt.x - p.x, pt.z - p.z) < (o.radius ?? 18)) {
-        const dlg = a.stray ? undefined : o.dialogue?.[leg - 1]; if (leg > 0 && dlg) void this.runDialogue(dlg, a); // talk while walking
+        const dlg = a.stray ? undefined : o.dialogue?.[leg - 1]; if (leg > 0 && dlg) { a.walkTalk = (a.walkTalk ?? 0) + 1; const after = a.walkChain ?? Promise.resolve(); a.walkChain = after.then(() => this.runDialogue(dlg, a)).catch(() => undefined).then(() => { a.walkTalk!--; }); } // talk while walking, one after the other
         a.leg = leg + 1;
-        if (a.leg >= o.route.length) { this.next(); return; }
+        if (a.leg >= o.route.length) { a.heldT = 0; if (!a.walkTalk) this.next(); return; }
         const nx = this.where(o.route[a.leg]);
         this.host.objective({ text: o.text ?? '', target: nx ? { x: nx.x, z: nx.z, label: nx.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach });
       }
       return;
     }
-    const tgt = this.where(o.to ?? o.at ?? o.marker), near = (r: number) => !!tgt && Math.hypot(tgt.x - p.x, tgt.z - p.z) < r;
+    const tgt = this.where(o.to ?? o.at ?? o.marker), near = (r: number) => !!tgt && Math.hypot(tgt.x - p.x, tgt.z - p.z) < r && !this.floorsOver(o, p);
     let done = false;
     if (isSystemic(o)) {
       if (!this.sysLive && (!a.sysTried || (this.host.systemBegin && a.t < SPAWN_GIVE_UP_S && this.retryDue(a)))) { a.sysTried = true; this.sysLive = !!this.host.systemBegin?.(o, this.systemPlaces(o)); }
@@ -1348,11 +1425,13 @@ export class MissionRuntime {
       case 'combat':
         if (this.host.combatBegin) {
           if (!this.combatLive && a.spawnT === undefined && this.outside(a, o, p, dt)) return; // the fight at the desk is at the desk
+          // a fist fight begins when he is out of his car: they beat him in the van's door before he had both feet on the ground (M10, lost twice so). Not for ever
+          if (!this.combatLive && a.spawnT === undefined && o.mode === 'melee' && !o.protect && p.inCar && a.t < 30) return;
           if (!this.combatLive && (a.spawnT === undefined || this.retryDue(a))) {
             a.spawnT ??= a.t + SPAWN_RETRY_S;
             const room = this.roomHere(a.def, a.idx), spot = room && o.mode === 'takedown' && !a.spawnTries ? this.host.holdUpSpot?.(room) ?? null : null;
             const spots = room && !a.spawnTries ? this.host.fightSpots?.(room, (o.targets ?? []).map((q) => (q as { archetype?: string }).archetype ?? '')) ?? [] : [];
-            this.combatLive = this.host.combatBegin({ ...o, level: this.levelOf(a.def), ...(spots.length ? { spots } : {}) } as Objective, spot ?? this.nudged(a, room ? p : tgt));
+            this.combatLive = this.host.combatBegin({ ...o, level: this.fightLevel(a.def, a.idx), ...(spots.length ? { spots } : {}) } as Objective, spot ?? this.nudged(a, room ? p : tgt));
           }
           const cs = this.combatLive ? this.host.combatState?.() : null;
           if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ? this.host.nameOf?.(o.protect) ?? o.protect : 'They'} went down` : 'Failed'); return; }
@@ -1514,6 +1593,7 @@ export class MissionRuntime {
     this.active = null;
     // retry from the last checkpoint reached (the player chooses to start it again by walking back to it; MVP: restart there)
     if (cp) { const idx = a.def.objectives.findIndex((o) => o.id === cp); this.resumeAt = { id: a.def.id, idx }; }
+    { const key = `${a.def.id}#${a.idx}`; this.lost = { key, n: this.lost.key === key ? this.lost.n + 1 : 1 }; }
     this.lastFailed = a.def.id; if (isMain(a.def)) this.askedT = 25;
     this.retrying = false; // retry() and skip() set it again; carried on from here, the next job starts fresh (its own checkpoint)
     { const p = this.host.player(); this.carryOn.decline(a.def.id, p.x, p.z, this.absMinute()); } // retry() → begin() clears it
@@ -1638,7 +1718,7 @@ export class MissionRuntime {
     if (a.skipped) lines.push({ label: 'Not yet playable', value: `${a.skipped} scene${a.skipped > 1 ? 's' : ''} skipped` });
     this.host.missionEnd({ result: passed ? 'passed' : 'failed', side: a.def.kind === 'side' || undefined, title: a.def.title, cash: cash || undefined, lines });
     this.host.objective(null);
-    this.active = null;
+    this.active = null; if (isMain(a.def)) this.askedT = Math.max(this.askedT, 25); // (the street waits until his card is gone: two cart vendors asked him to choose over the end card of M5)
     this.ended(a.def.id, passed ? 'passed' : 'failed');
     this.freshShift(a.def);
   }

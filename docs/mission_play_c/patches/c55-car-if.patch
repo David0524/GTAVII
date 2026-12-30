@@ -1,0 +1,66 @@
+commit 3d9a5a18296f98851bdc960abc317e61790b73bf
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 11:19:49 2026 +0000
+
+    M29: Calloway beside her sedan, and only in that ending; a staged car can depend on a flag
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+
+diff --git a/content/scene_staging.json b/content/scene_staging.json
+index 183467557..b9873d3dd 100644
+--- a/content/scene_staging.json
++++ b/content/scene_staging.json
+@@ -2524,8 +2524,8 @@
+       "people": [
+         {
+           "who": "char.ruth_calloway",
+-          "spot": "driver's seat of her car at Fifth & 33rd",
+-          "pose": "sit",
++          "spot": "beside her parked sedan",
++          "pose": "stand",
+           "faces": "player",
+           "if": "flag.ledger_to_prosecutor"
+         },
+@@ -2558,7 +2558,13 @@
+           "if": "flag.ledger_burned"
+         }
+       ],
+-      "placeNotEntered": true
++      "placeNotEntered": true,
++      "car": {
++        "if": "flag.ledger_to_prosecutor",
++        "vclass": "sedan",
++        "model": "bancroft",
++        "paint": "#b59a72"
++      }
+     },
+     {
+       "mission": "mission.closing",
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index d75a135ee..9aafd0aa0 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -1022,7 +1022,8 @@ export class MissionRuntime {
+       const list: StagePerson[] = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away', ...(o.carries ? { carries: o.carries } : {}), ...(o.spot ? { spot: o.spot } : {}) }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
+         : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
+       this.letPeopleGo();
+-      if (st?.car?.role) this.standCar(st.car.role, at); else if (st?.car && !this.sceneCars.has(key)) {
++      const its = !!st?.car && lineIf(st.car.if, this.walkState(a).flags);
++      if (its && st?.car?.role) this.standCar(st.car.role, at); else if (its && st?.car && !this.sceneCars.has(key)) {
+         const id = this.host.sceneCar?.({ id: key, vclass: st.car.vclass ?? 'sedan', model: st.car.model, x: at.x, z: at.z, ...(st.car.paint ? { paint: parseInt(st.car.paint.slice(1), 16) } : {}), ...(st.car.lights ? { lights: st.car.lights } : {}) });
+         if (id) { this.sceneCars.add(key); for (const [w, seat] of Object.entries(st.car.seats ?? {})) this.host.seatInCar?.(w, key, seat); }
+       }
+diff --git a/src/mission/staging.ts b/src/mission/staging.ts
+index 9c142fe6b..93e163b85 100644
+--- a/src/mission/staging.ts
++++ b/src/mission/staging.ts
+@@ -8,7 +8,7 @@ export interface StagePerson { who: string; /** the room's own place for them (i
+ export interface SceneStaging { mission: string; objective: string; place?: string; /** voice: a telephone or a radio, nobody to see */ mode?: string; people?: StagePerson[]; offstage?: string[];
+   /** the room's place the lead takes for the talk, if it is a seat: "Sit and eat with Mi-sook" (interiors' slot role) */ lead_slot?: string;
+   /** the lead watches them from this far off (m) and does not come up to them: a stakeout */ watch?: number;
+-  /** a car that stands at the kerb there, and who sits in it; it stays until the job is over */ car?: { /** a car of the job (content/vehicle_roles.json): it is the same one in the steps after */ role?: string; vclass?: string; model?: string; /** '#2f4a35' */ paint?: string; /** switched on: 'beacon' (a fire engine at the curb), 'head', 'hazard' */ lights?: string[]; seats?: Record<string, 'driver' | 'passenger'> } }
++  /** a car that stands at the kerb there, and who sits in it; it stays until the job is over */ car?: { /** only then is it there (M29: Calloway's, when the ledger goes to her) */ if?: string; /** a car of the job (content/vehicle_roles.json): it is the same one in the steps after */ role?: string; vclass?: string; model?: string; /** '#2f4a35' */ paint?: string; /** switched on: 'beacon' (a fire engine at the curb), 'head', 'hazard' */ lights?: string[]; seats?: Record<string, 'driver' | 'passenger'> } }
+ 
+ const isPerson = (id: string | undefined): id is string => !!id && (id.startsWith('char.') || id.startsWith('npc.'));
+ 

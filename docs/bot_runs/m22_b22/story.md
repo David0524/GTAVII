@@ -1,0 +1,20 @@
+Story run: missions 22 to 22, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 90 | Continue from before_M22_burned.json | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found) | 2741 |
+| 114 | M22 the_address begins | PASS | waypoint on the map; to its start: WALKED 80 m in 14 game s; available, act 3, 1974-08-08 |  | 3313 |
+| 325 | M22.o1 cutscene: m22_the_address | PASS | watched to the end, 5 of 5 shots photographed, 34 s long | warn [characters] char.teddy_arce: head lead_teddy was released before this build: our generated head; warn characters: char.teddy_arce never got his own head | 3049 |
+| 330 | M22.o1 dialogue: Listen to the radio at the lobby desk | PASS | HUD ""; WALKED in 42 m in 12 game s; in by the door ("Go in"); the scene waited; walked up from 2 m; played as a cutscene |  | 3064 |
+| 520 | M22.o2 enter_interior: Mayhew's at the Shamrock Rail | PASS | to interior.shamrock_rail: WALKED in 578 m in 146 game s; in by the door ("Go in"); HUD "Talk to Mayhew at the bar" [156 game s]; HIT by taxi at 3.4 m/s, its own 0, at -286.8,-669.9, he -283.8,-671.2, stops held 0 |  | 3317 |
+| 565 | M22.o3 dialogue: Talk to Mayhew at the bar | FAIL | HUD "Talk to Mayhew at the bar"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 8 m; char.carl_mayhew 2.3 m; NOT IN ANY ROOM; NOT THE ROOM IT SHOULD BE;  [17 game s] |  | 3319 |
+| 581 | M22.o4 switch_to: Switch to Delphine | PASS | char.delphine_moore → char.delphine_moore by itself in 4 s, at -600,-1393 [5 game s] |  | 3176 |
+| 620 | M22.o5 goto: The radio crowd, 42nd & Seventh | PASS | to W 42nd St & 7th Ave: WALKED 130 m in 29 game s; HUD "Listen to the cab radio with Rita" [30 game s] |  | 3444 |
+| 653 | M22.o6 dialogue: Listen to the cab radio with Rita | PASS | the scene waited; walked up from 6 m; char.rita_haines 2.1 m, char.tina_mercado 8.3 m;  [12 game s] |  | 3267 |
+| 810 | M22.o6b escort: Lose any tail. Tina to 39th & Eighth | PASS | to W 39th St & 8th Ave: WALKED 468 m in 139 game s; HUD "Switch to Nick" [140 game s]; HIT by pickup at 3.4 m/s, its own 0, at -607.1,-1337.3, he -605.8,-1340.4, stops held 0; HIT by wagon at 3.4 m/s, its own 0, at -607,-1329.9, he -606.1,-1333, stops held 0; HIT by taxi at 3.4 m/s, its own 0, at -607,-1322.4, he -606.5,-1325.4, stops held 0 |  | 3424 |
+| 839 | M22.o7 switch_to: Switch to Nick | PASS | char.nick_varelas → char.nick_varelas by itself in 8 s, at -463,-622 [10 game s] |  | 3359 |
+| 844 | M22.o8 dialogue: Take Lisle's call in the office | PASS | heard, over by itself |  | 3129 |
+| 928 | M22.o9 QUIT and Continue | PASS | Continue "ContinueW 30th St & 6th Ave — Thu Aug 8, 11:58 PM"; before {"mission":"mission.the_address","step":"o9","at":[-463,-622],"inCar":false,"indoors":true,"clock":"1974-08-09 0:04","money":3080000}; after {"mission":"mission.the_address","step":"o9","at":[-463,-622],"inCar":false,"indoors":true,"clock":"1974-08-08 23:58","money":3080000} | Failed to load resource: the server responded with a status of 404 (Not Found) | 3153 |
+| 1037 | M22.o9 goto: Get to the Pennsylvania, 33rd & 7th | PASS | to loc.hotel_pennsylvania: WALKED 352 m in 75 game s; HUD "Talk to Augie under the hotel marquee" [96 game s] |  | 3214 |
+| 1079 | M22.o10 dialogue: Talk to Augie under the hotel marquee | PASS | the scene waited; walked up from 30 m; char.augie_lomax 3.6 m, char.ray_bauer 3.2 m, char.nora_finch 2.6 m;  [20 game s] |  | 3189 |
+| 1085 | M22 the_address ends | PASS | PLAYED; steps with a fault: M22.o3 dialogue:; 5 of 19 lines with somebody in the wrong place; before anyone has looked at the pictures; {"status":"done","act":3} |  | 3024 |

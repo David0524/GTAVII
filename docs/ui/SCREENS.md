@@ -48,19 +48,18 @@ Lab, no city needed: `npx vite`, then `/uilab.html?screen=shop&shop=newsstand`. 
 |---|---|---|
 | walk, look | WASD, mouse | left stick, right stick |
 | run, jump | Shift, Space | L3, A |
-| use, get in | E, F | Y for both |
+| use, get in | E, F | Y for both: where both are offered a tap takes the first, holding takes the second, and the prompt says so |
 | aim, fire | right button, left button | LT, RT |
 | reload, hit | R, V | X, B |
 | cover, crouch | Q, Ctrl | RB, D-pad left |
-| lock on, look behind, shoulder | T, B, C | none, none, D-pad right |
+| lock on, look behind, shoulder | T, B, C | R3 while aiming, hold R3, D-pad right |
 | weapon wheel | hold Tab | hold LB |
 | pockets, map, pause | I, M, Esc | D-pad down, View, Menu |
-| photo, waypoint | P, X | R3, X |
+| free camera (developers), waypoint | P, X | none, X |
 | menus | arrows, Enter, Backspace, [ ] for tabs | D-pad or stick, A, B, LB and RB |
 | skip a film | hold Enter or Space | hold A |
 
 All keys but the menus' can be changed. There are three controller layouts: standard, classic, left-handed.
 
 **Open for Steam, seen while writing this list:**
-- Lock on and look behind have no controller button.
 - Text on a Steam Deck (1280x800): not looked at yet.

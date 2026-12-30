@@ -6,11 +6,14 @@ export type P3 = [number, number, number];
 export interface LadderMark { kind: string; a: P3; b: P3; n?: [number, number] }
 export interface LadderRun { pts: P3[]; yaw: number }
 
+/** a fire escape's ladder hangs this far over the sidewalk at most: a jump, and the hands have the lowest rung */
+const HANGS = 3.2;
 /** m from the wall's rungs to the middle of who hangs on them */
 const OFF = 0.36;
 const flat = (p: P3, q: P3) => Math.hypot(p[0] - q[0], p[2] - q[2]);
 
-export function ladderRuns(marks: readonly LadderMark[]): LadderRun[] {
+/** `ground`: the sidewalk's height, for a ladder that hangs over it (M8, the Arden's rear wing) */
+export function ladderRuns(marks: readonly LadderMark[], ground?: (x: number, z: number) => number): LadderRun[] {
   const L = marks.filter((m) => m.kind === 'ladder').sort((p, q) => p.a[1] - q.a[1]), used = new Set<LadderMark>(), out: LadderRun[] = [];
   for (const m of L) {
     if (used.has(m)) continue; used.add(m); let top = m.b[1];
@@ -19,6 +22,10 @@ export function ladderRuns(marks: readonly LadderMark[]): LadderRun[] {
     const h = marks.find((q) => q.kind === 'hatch' && Math.abs(q.a[1] - top) < 0.6 && flat(q.a, m.a) < 1.2);
     if (h) pts.push([h.a[0], h.a[1], h.a[2]], [h.b[0], h.a[1], h.b[2]], [h.b[0], h.b[1], h.b[2]]); else pts.push([m.a[0] - n[0] * 0.4, top, m.a[2] - n[1] * 0.4]);
     out.push({ pts, yaw: Math.atan2(n[0], n[1]) }); // he faces the wall: forward is (-sin, -cos)
+  }
+  for (const m of marks) {
+    if (m.kind !== 'drop_ladder' || !ground) continue; const n = m.n ?? [0, 1], x = m.a[0] + n[0] * OFF, z = m.a[2] + n[1] * OFF, g = ground(x, z); if (m.a[1] - g > HANGS || m.a[1] - g < 0) continue;
+    out.push({ pts: [[x, g, z], [x, m.b[1], z], [m.b[0], m.b[1], m.b[2]]], yaw: Math.atan2(n[0], n[1]) });
   }
   return out;
 }

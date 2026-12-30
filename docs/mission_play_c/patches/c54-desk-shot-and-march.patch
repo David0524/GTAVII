@@ -1,0 +1,99 @@
+commit 57e52472d1a5358d95924a0ddac8f587e9439e26
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 11:07:20 2026 +0000
+
+    Who sits behind a desk is shown from its side; a march left behind forms up anew
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+
+diff --git a/src/engine/marchGlue.ts b/src/engine/marchGlue.ts
+index 556cbf377..c74c0fac3 100644
+--- a/src/engine/marchGlue.ts
++++ b/src/engine/marchGlue.ts
+@@ -11,14 +11,14 @@ export interface MarchWish {
+   /** a talk of the step waits until its head is this near him (m) */ near?: number;
+   /** he hurries on to where it ends: once he is well before it, it is there already */ meet?: boolean;
+   /** it comes together round this person */ gather?: string; /** how wide the half circle is (m) */ r?: number }
+-export interface MarchSim { begin(o: { route: P[] }): number; lead(x: number, z: number): void; walk(speed: number): void; gather(x: number, z: number, r?: number, yaw?: number): void; end(): void; view?(): { front: P }; readonly running: boolean }
++export interface MarchSim { begin(o: { route: P[] }): number; lead(x: number, z: number): void; walk(speed: number): void; gather(x: number, z: number, r?: number, yaw?: number): void; end(): void; view?(): { front: P }; readonly running: boolean; /** how many there are; those too far from the player are taken away */ readonly size?: number }
+ const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z);
+ /** how far along the line the point nearest to q is, how far q is off it, and the length of all */
+ function along(R: P[], q: P) { let s = 0, best = 0, bd = Infinity; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], L = dist(a, b) || 1, t = Math.max(0, Math.min(1, ((q.x - a.x) * (b.x - a.x) + (q.z - a.z) * (b.z - a.z)) / (L * L))), d = Math.hypot(q.x - a.x - (b.x - a.x) * t, q.z - a.z - (b.z - a.z) * t); if (d < bd) { bd = d; best = s + t * L; } s += L; } return { s: best, total: s, off: bd }; }
+ /** the line from `from` m on */
+ export function rest(R: P[], from: number): P[] { let s = 0; for (let i = 1; i < R.length; i++) { const L = dist(R[i - 1], R[i]); if (s + L > from) { const k = Math.max(0, (from - s) / L); return [{ x: R[i - 1].x + (R[i].x - R[i - 1].x) * k, z: R[i - 1].z + (R[i].z - R[i - 1].z) * k }, ...R.slice(i)]; } s += L; } return R.slice(-2); }
+ /** the player is this far before its head: he will be there first */
+-const BEFORE = 30, STOP_SHORT = 12;
++const BEFORE = 30, STOP_SHORT = 12, /** nearer than this to the end when they are moved there: people farther off are not kept */ SEEN = 80;
+ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: string): P | null; who(id: string): P | null; player(): P }) {
+   let way = '', gathered = '', tryAt = 0, met = false;
+   const head = () => { const m = d.sim(); return way && m?.running ? m.view?.().front ?? null : null; };
+@@ -32,7 +32,7 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
+       const w = wish.route.join('|'), all = wish.route.map((r) => d.place(r)).filter((q): q is P => !!q);
+       // a column that has gathered does not form up again by itself: the next way, or the same one tried again, is a new one. And one that is still far off when it is to stand round her is brought there
+       const late = !!wish.gather && gathered !== key && !!head() && all.length > 1 && dist(head()!, all[all.length - 1]) > 45;
+-      if (way && (w !== way || !m.running || (gathered && !wish.gather) || late)) off();
++      if (way && (w !== way || !m.running || m.size === 0 /* (he went too far from them) */ || (gathered && !wish.gather) || late)) off();
+       if (!way) {
+         if (tryAt > 0) return; tryAt = 1; let at = all; if (at.length < 2) return; const T = along(at, d.player());
+         if (wish.gather) at = rest(at, T.total - 14); // from a saved game or after Retry: they come the last few steps, not the whole way
+@@ -43,7 +43,7 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
+       }
+       if (wish.gather) { const q = d.who(wish.gather); if (q && gathered !== key) { gathered = key; m.gather(q.x, q.z, wish.r ?? 12); } return; }
+       if (wish.lead) { const q = d.who(wish.lead); if (q) m.lead(q.x, q.z); return; }
+-      if (wish.meet && !met) { const h = head(), T = along(all, d.player()); if (h && T.s - along(all, h).s > BEFORE) { met = true; const e = rest(all, T.total - STOP_SHORT)[0]; m.lead(e.x, e.z); } }
++      if (wish.meet && !met) { const h = head(), T = along(all, d.player()); if (h && T.s - along(all, h).s > BEFORE && T.total - T.s < SEEN) { met = true; const e = rest(all, T.total - STOP_SHORT)[0]; m.lead(e.x, e.z); } }
+       m.walk(met ? 0 : wish.walk ?? 0);
+     },
+   };
+diff --git a/src/engine/talkShot.ts b/src/engine/talkShot.ts
+index 478f54747..e70923aee 100644
+--- a/src/engine/talkShot.ts
++++ b/src/engine/talkShot.ts
+@@ -54,13 +54,15 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
+   const headless = (q: P) => { const W = Math.hypot(l.x - q.x, l.z - q.z) || 1, S = Math.hypot(s.x - q.x, s.z - q.z) || 1; return Math.atan2(l.y + l.head + 0.12 - q.y, W) - Math.atan2(s.y + s.head - 0.1 - q.y, S) > 0.33; };
+   /* who sits is looked at from a standing man's eyes: at his own height the typewriter, the bottles or the next booth's back stood before the face (Kearney, M25; Delphine, M9) */
+   const down = s.head < SITS ? s.y + 1.52 : -1e9;
++  // he sits behind a desk and the other stands before it: over the other's shoulder a typewriter or a tray is before his face, and no ray feels them (Kearney, M25). From the side of the desk
++  const fx = s.x + Math.sin(facing) * 0.5, fz = s.z + Math.cos(facing) * 0.5, desk = s.head < SITS && tall >= 0.25 && ray(fx, s.y + s.head, fz, 0, -1, 0, Math.max(0.1, s.head - 0.55)) !== null, best0 = desk ? 1.1 : 0.5;
+   for (const sg of [side, -side as 1 | -1]) {
+     const turned = sg === side ? 0 : 1.2;
+     // he stands over her chair: from above his shoulder down to her, wide enough of him to see past (M1, Mrs. Pruitt and Teddy without his head)
+-    if (tall >= 0.25 && D > 0.3 && D < 2) for (const [b, o] of [[0.75, 0.75], [0.6, 0.85], [0.95, 0.85], [0.5, 1], [1.2, 1], [1.5, 0.9], [1.7, 1.1]]) { const q = { x: l.x + ux * b + uz * o * sg, y: l.y + l.head + 0.08, z: l.z + uz * b - ux * o * sg }; cand.push({ q, over: true, side: sg, cost: turned + 0.1 + Math.abs(b - 0.75) * 0.5 + (headless(q) ? 2 : 0) }); }
+-    if (D > 0.7 && D < 2.75) for (const [b, o] of [[0.75, 0.5], [0.95, 0.62], [0.55, 0.45], [1.2, 0.75], [0.6, 0.8]]) if (D + b <= FAR && D + b >= NEAR) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: Math.max(l.y + l.head + 0.06, s.y + s.head - 0.1, down), z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + Math.abs(b - 0.75) * 0.5 + (tall >= 0.25 && headless({ x: l.x + ux * b + uz * o * sg, y: l.y + l.head, z: l.z + uz * b - ux * o * sg }) ? 2 : 0) });
++    if (tall >= 0.25 && D > 0.3 && D < 2) for (const [b, o] of [[0.75, 0.75], [0.6, 0.85], [0.95, 0.85], [0.5, 1], [1.2, 1], [1.5, 0.9], [1.7, 1.1]]) { const q = { x: l.x + ux * b + uz * o * sg, y: l.y + l.head + 0.08, z: l.z + uz * b - ux * o * sg }; cand.push({ q, over: true, side: sg, cost: turned + (desk ? 1.6 : 0.1) + Math.abs(b - 0.75) * 0.5 + (headless(q) ? 2 : 0) }); }
++    if (D > 0.7 && D < 2.75) for (const [b, o] of [[0.75, 0.5], [0.95, 0.62], [0.55, 0.45], [1.2, 0.75], [0.6, 0.8]]) if (D + b <= FAR && D + b >= NEAR) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: Math.max(l.y + l.head + 0.06, s.y + s.head - 0.1, down), z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + (desk ? 1.6 : 0) + Math.abs(b - 0.75) * 0.5 + (tall >= 0.25 && headless({ x: l.x + ux * b + uz * o * sg, y: l.y + l.head, z: l.z + uz * b - ux * o * sg }) ? 2 : 0) });
+     // him alone: from beside the line to the other, or straight on to the way he faces
+-    for (const base of [Math.atan2(ux, uz), facing]) for (const [a, r] of [[0.5, 1.9], [0.5, 1.6], [0.8, 1.8], [0.25, 1.8], [0.8, 1.45], [0.5, 2.5], [1.1, 1.7], /* between two coat racks (M14): straight at him, from before the other */ [0.08, 1.8], [0.08, 1.45], ...(tall >= 0.25 ? [[1.1, 2.7], [1.1, 2.45], [0.8, 2.7]] : [])]) { const y = base + a * sg; cand.push({ q: { x: s.x + Math.sin(y) * r, y: Math.max(s.y + s.head + 0.02, down), z: s.z + Math.cos(y) * r }, over: false, side: sg, cost: turned + 0.9 + (cut({ x: s.x + Math.sin(y) * r, y: s.y + s.head, z: s.z + Math.cos(y) * r }) ? 0.7 : 0) + Math.abs(a - 0.5) * 0.4 + Math.abs(r - 1.9) * 0.3 + (base === facing ? 0.05 : 0) }); }
++    for (const base of [Math.atan2(ux, uz), facing]) for (const [a, r] of [[0.5, 1.9], [0.5, 1.6], [0.8, 1.8], [0.25, 1.8], [0.8, 1.45], [0.5, 2.5], [1.1, 1.7], /* between two coat racks (M14): straight at him, from before the other */ [0.08, 1.8], [0.08, 1.45], ...(tall >= 0.25 ? [[1.1, 2.7], [1.1, 2.45], [0.8, 2.7]] : [])]) { const y = base + a * sg; cand.push({ q: { x: s.x + Math.sin(y) * r, y: Math.max(s.y + s.head + 0.02, down), z: s.z + Math.cos(y) * r }, over: false, side: sg, cost: turned + 0.9 + (cut({ x: s.x + Math.sin(y) * r, y: s.y + s.head, z: s.z + Math.cos(y) * r }) ? 0.7 : 0) + Math.abs(a - best0) * 0.4 + Math.abs(r - 1.9) * 0.3 + (base === facing ? 0.05 : 0) }); }
+   }
+   /* (bars, a counter or a wall right before him: from the side after all, when nothing else will do. M26, Teddy at the night desk's cage) */ for (const sg of [side, -side as 1 | -1]) for (const [a, r] of [[1.35, 1.9], [1.35, 1.6], [1.6, 1.9], [1.6, 1.6], [1.85, 1.9], [1.6, 2.5], [1.85, 1.6]]) cand.push({ q: { x: s.x + Math.sin(facing + a * sg) * r, y: s.y + s.head + 0.02, z: s.z + Math.cos(facing + a * sg) * r }, over: false, side: sg, turn: PROFILE, cost: (l.phone ? 0 : 2) + (sg === side ? 2.2 : 2.4) + a * 0.4 + Math.abs(r - 1.9) * 0.3 });
+   cand.sort((a, b) => a.cost - b.cost); let best: Shot | null = null, bc = 1e9; const face = { x: s.x, y: s.y + s.head, z: s.z };
+diff --git a/tests/marchGlue.test.ts b/tests/marchGlue.test.ts
+index 591bb6cc0..cdf87015c 100644
+--- a/tests/marchGlue.test.ts
++++ b/tests/marchGlue.test.ts
+@@ -42,3 +42,8 @@ test('who carries what: a sign over its bearer, the banner between the two in fr
+ test('the player is still somebody else, streets away: it waits until he stands where he is to see it (M28 run 3)', () => {
+   const r = rig(), walk = { route, walk: 1.2, ahead: 26 }; r.pl.x = 300; r.pl.z = -160; r.g.update(0.1, 'o5', walk); assert.deepEqual(r.log, []); r.pl.x = 12; r.pl.z = -80; r.g.update(0.1, 'o5', walk); assert.equal(r.log[0], 'begin -54 -80 -160');
+ });
++
++test('he went so far that they were taken away: it forms up anew', () => {
++  let n = 40; const log: string[] = [], g = createMarchGlue({ sim: () => ({ begin: () => { log.push('begin'); n = 40; return 40; }, lead: () => {}, walk: () => {}, gather: () => { log.push('gather'); }, end: () => { log.push('end'); }, running: true, get size() { return n; }, view: () => ({ front: { x: 0, z: -150 } }) }), place: (r) => ({ x: 0, z: Number(r) }), who: () => ({ x: 0, z: -160 }), player: () => ({ x: 0, z: -150 }) });
++  g.update(0.1, 'o6', { route, walk: 1 }); n = 0; g.update(0.1, 'o7', { route, gather: 'char.odessa_pruitt' }); assert.deepEqual(log, ['begin', 'end', 'begin', 'gather']);
++});
+diff --git a/tests/talkShot.test.ts b/tests/talkShot.test.ts
+index a7dcb1a0e..cd468a994 100644
+--- a/tests/talkShot.test.ts
++++ b/tests/talkShot.test.ts
+@@ -102,3 +102,10 @@ test('bars right before him: from the side rather than from behind (M26, Teddy a
+   const ray: Ray = (_x, _y, z, _dx, _dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) if (z + dz * t > 0.45 && z + dz * t < 0.55) return t; return null; };
+   const shot = talkShot(ray, { x: 0, y: 0, z: 0, head: 1.6 }, { x: 0, y: 0, z: 1.6, head: 1.6 }, 1)!; assert.ok(shot, 'no picture of him'); assert.ok(shot.eye.z < 0.45 && Math.abs(shot.eye.x) > 1.2);
+ });
++
++test('behind a desk, spoken to by somebody who stands before it: from the side of the desk, not over the typewriter (M25, Kearney)', () => {
++  // the desk top, 0.8 m high, from 0.3 to 1.0 m before him
++  const ray: Ray = (_x, y, z, _dx, dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) { const Y = y + dy * t, Z = z + dz * t; if (Z > 0.3 && Z < 1 && Y < 0.8 && Y > 0.74) return t; } return null; };
++  const s = { x: 0, y: 0, z: 0, head: 1.2, yaw: 0 }, shot = talkShot(ray, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!; assert.ok(shot); assert.equal(shot.over, false); assert.ok(Math.abs(Math.atan2(shot.eye.x, shot.eye.z)) > 0.9);
++  assert.equal(talkShot(() => null, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, true, 'no desk: over the shoulder as ever');
++});

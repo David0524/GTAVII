@@ -34,7 +34,7 @@ import { eaten } from './items/edible';
 import { Regulars, type FoodFile } from './meta/regulars';
 import { CityAnswers, type DeedKind, type NextDay } from './meta/cityAnswers';
 import type { GunState } from './items/guns';
-import { BLADE, FIGHT, FAIR_START_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
+import { BLADE, FIGHT, FAIR_START_S, WARD_HURT, WAVE_BREATH_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
@@ -637,11 +637,14 @@ export class Gameplay {
   private clearSpotsAhead(n: number, wave = 0): V3[] {
     const p = this.player!.position(), a = this.player!.aim(), L = Math.hypot(a.dir[0], a.dir[2]);
     const fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1, base = Math.atan2(fx, fz);
-    const out: V3[] = [], free: { ang: number; r: number }[] = [];
+    // who comes later comes from farther off, where the place allows it, and is not suddenly there
+    const far = wave ? 14 : 5, out: V3[] = [], free: { ang: number; r: number }[] = [];
     for (const off of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, Math.PI, Math.PI - 0.6, -(Math.PI - 0.6)]) {
       const ang = base + off, dx = Math.sin(ang), dz = Math.cos(ang);
-      let t = 5.8; for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [dx, 0, dz], 5.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
-      if (t >= 2.4) free.push({ ang, r: Math.min(5, t - 0.8) - (wave % 2) * 0.4 });
+      let t = far + 0.8; for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [dx, 0, dz], far + 0.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
+      let R = Math.min(far, t - 0.8) - (wave % 2) * 0.4;
+      while (wave && R > 5 && this.bodyRoom(p[0] + dx * R, p[1], p[2] + dz * R) === null) R -= 0.7; // (not on a bench, and not over a stairwell)
+      if (t >= 2.4) free.push({ ang, r: R });
     }
     for (let i = 0; i < n; i++) {
       const f = free[i % Math.max(1, free.length)];
@@ -1062,7 +1065,7 @@ export class Gameplay {
    * (the movers beat Teddy from 60 to 17 behind the elevator's black). The engine sets it every frame.
    */
   setUnseen(on: boolean) { if (on === this.unseen) return; this.unseen = on; if (!on) { this.fairUntil = Math.max(this.fairUntil, this.time + Gameplay.BACK_S); if (this.combatObj) this.ai.freshFight(Gameplay.BACK_S); } }
-  private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
+  private combatObj: { /** the next wave comes at this time */ breathT?: number; o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
   /** narrative's archetype combat blocks (id → {weapon, hp, nerve, surrender, style}); the loader passes them in content */
   readonly archetypeCombat = new Map<string, NarrativeCombat>();
   loadArchetypeCombat(m: Record<string, unknown>) { for (const [id, v] of Object.entries(m)) if (v && typeof v === 'object') this.archetypeCombat.set(id, v as NarrativeCombat); }
@@ -1093,7 +1096,7 @@ export class Gameplay {
       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
       a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) { a.holdUp = true; a.patience = (C.o as { tutorial?: unknown }).tutorial ? PATIENCE_LEARN : PATIENCE; if ((C.o as { tutorial?: unknown }).tutorial) a.warnAt = LEARN_WARN; }
       // they have come for him: they face him and know he is there (M2's movers stood with their backs to him, and let him stand)
-      { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < (marked ? 30 : 9) && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
+      { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < (marked || C.wave ? 30 : 9) && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
       if (f.noSurrender) a.noSurrender = true;
       C.ids.push(id);
@@ -1243,7 +1246,10 @@ export class Gameplay {
     }
     if (!C.done && !C.failed) {
       if (C.o.protect && (this.healthSys.state(C.o.protect)?.dead)) C.failed = 'protect_down';
-      else if (alive === 0 && C.wave + 1 < C.waves.length) { C.wave++; this.spawnWave(); }
+      else if (alive === 0 && C.wave + 1 < C.waves.length && !(C.o.mode === 'survive' && C.o.durationSec && elapsed >= C.o.durationSec)) {
+        // a breath before the next ones come, and they take a moment to find him, like the first (M27: the next man stood 5 m before her, firing, as the last one fell)
+        if (this.time >= (C.breathT ??= this.time + WAVE_BREATH_S)) { C.breathT = undefined; C.wave++; this.ai.freshFight(FAIR_START_S); this.fairUntil = this.time + FAIR_START_S; this.spawnWave(); }
+      }
       else if (alive === 0 || (C.o.mode === 'survive' && C.o.durationSec && elapsed >= C.o.durationSec)) {
         C.done = true; this.emit('notice', { kind: 'combatObjectiveDone', squad: C.squad, objective: C.o.id ?? null });
       }
@@ -2433,6 +2439,13 @@ export class Gameplay {
   }
   /** is the player in a fight now? (his guard is up: engine/fightShow) */
   get inFight(): boolean { return !!this.player && this.fightOn(this.player.position()); }
+  /** Somebody has him in reach with his fists or an iron: no car is offered then, nor taken by a second press of the key that got him out of it (M10; oversight, 30 Dec).
+   *  A step or two away from them it is: driving off is a way out of a fight. Men with guns do not count, a car is cover from those */
+  get atGrips(): boolean {
+    const p = this.player?.position(); if (!p) return false;
+    for (const a of this.ai.agents.values()) if (a.alive && !a.knockedOut && !a.wounded && !['surrender', 'flee', 'idle', 'down'].includes(a.state) && Math.abs(a.pos[1] - p[1]) < 1.5 && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 3 && !a.gun) return true;
+    return false;
+  }
   /** somebody of a fight is on his feet, on this floor and near, and knows of the player */
   private fightOn(p: readonly number[]): boolean {
     for (const a of this.ai.agents.values()) if (a.alive && !a.knockedOut && !a.wounded && a.faction !== 'muscle' && a.state !== 'surrender' && a.state !== 'flee' && !this.ai.unaware(a.id) && Math.abs(a.pos[1] - p[1]) < 2.5 && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 12) return true;
@@ -2894,6 +2907,8 @@ export class Gameplay {
   }
 
   private applyDamage(id: string, d: { amount: number; region?: string; source?: string; type: DamageType; bleed?: number; power?: number; /** bare hands: he is out cold, not dead */ fists?: boolean }) {
+    // whom the step says to protect goes down in a quarter of a minute, not in four seconds: he has to have the time to come between (M28: two movers had Mrs. Pruitt down before the first was out)
+    if (this.combatObj?.o.protect === id && this.cast.has(id) && d.source !== this.player?.id) d = { ...d, amount: d.amount * WARD_HURT };
     { const ag = this.ai.agents.get(id); if (ag && ag.holdUp) ag.holdUp = false; }
     if (this.childPeds.has(id) || (id === this.player?.id && (this.unseen || (this.time < this.fairUntil && d.source && this.ai.agents.has(d.source))))) return null;
     // a story fight, and somebody of the scene stands in it (Yiannis between his coats, M14): the other side's stray shots do not kill him, before the
@@ -2907,8 +2922,12 @@ export class Gameplay {
     // wounded, instead of dead; never a head shot, never a hit big enough to kill twice over, never twice
     const canDown = !!agent && agent.alive && !agent.wounded && agent.faction !== 'police' && d.type === 'bullet' && d.region !== 'head'
       && d.amount < before.maxHp * 0.9 && this.rng.chance(Gameplay.DOWNED.chance);
-    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(canDown ? { downAt: Gameplay.DOWNED.hp } : d.fists && (agent?.alive || (!agent && !!this.simLike?.knockOut && this.actors.get(id)?.kind === 'ped')) ? { downAt: Gameplay.DOWNED.hp } : {}) });
-    if (res.downed && agent) { if (d.fists) { this.ai.knockOut(agent.id); this.emit('notice', { kind: 'knockedOut', id: agent.id }); } else this.putDown(agent); }
+    // somebody of the story in a fight (Lonnie, Brannock) has scenes to come, and content fails the job if he dies: a blade or a blow puts him out, alive, and he does
+    // not bleed to death on the sidewalk while the job goes on (M8: a homicide on the radio, and it was Lonnie). A bullet in the head is the player's own doing
+    const named = !!agent && agent.alive && id.startsWith('char.');
+    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(named ? { bleed: 0 } : {}), ...(canDown || named || (d.fists && (agent?.alive || (!agent && !!this.simLike?.knockOut && this.actors.get(id)?.kind === 'ped'))) ? { downAt: Gameplay.DOWNED.hp } : {}) });
+    if (named) { const h = this.healthSys.state(id); if (h) h.bleeds = []; }
+    if (res.downed && agent) { if (d.fists || named) { this.ai.knockOut(agent.id); this.emit('notice', { kind: 'knockedOut', id: agent.id }); } else this.putDown(agent); }
     const src = d.source ? this.actors.get(d.source) : null;
     const sp = src?.pos();
     // a passer-by whom fists put down is out cold for half a minute, not dead (four punches were a killing, and the whole precinct came with roadblocks)
@@ -3438,7 +3457,7 @@ export class Gameplay {
         this.onVehicleImpact({ vehicleId: v.id, ped: q.id, speed: this.pc.speed, driver: pl.id });
     }
   }
-  private onSimCollision(e: { a?: string; b?: string; speed?: number; ped?: string; x?: number; z?: number; vehicle?: string | number; actor?: string | number }) {
+  private onSimCollision(e: { a?: string; b?: string; speed?: number; /** the car's own */ own?: number; ped?: string; x?: number; z?: number; vehicle?: string | number; actor?: string | number }) {
     if (e.ped && this.childPeds.has(`${e.ped}`)) return;
     if (e.ped && e.speed) { this.onVehicleImpact({ ped: `${e.ped}`, speed: e.speed, vehicleId: e.vehicle !== undefined ? `${e.vehicle}` : undefined }); return; }
     // sim traffic.ts: a traffic car against an external actor {vehicle, actor, speed}; the engine names both the
@@ -3448,7 +3467,8 @@ export class Gameplay {
     const pl = this.player;
     if (e.actor === undefined || !pl || `${e.actor}` !== pl.id || !e.speed || e.speed <= 1) return;
     const vid = e.vehicle !== undefined ? `sim:${e.vehicle}` : undefined;
-    if (!this.pc.vehicle) this.onVehicleImpact({ ped: pl.id, speed: e.speed, vehicleId: vid });
+    // on foot only the car's own speed hurts: who runs into one that stands has walked into a door, and was not run over (M10: 13 to 18 of health at every crossing he ran across, 68 in the brawl)
+    if (!this.pc.vehicle) { const speed = Math.min(e.speed, e.own ?? e.speed); if (speed > 1) this.onVehicleImpact({ ped: pl.id, speed, vehicleId: vid }); }
     else if (this.time - this.lastCarImpactAt > 0.3) { this.onVehicleImpact({ occupant: pl.id, dv: e.speed * 0.5, vehicleId: this.pc.vehicle.id }); this.emit('notice', { kind: 'trafficCrash', vehicle: vid, speed: e.speed }); }
   }
   /** The engine reports a fall from height (m) for any actor. */

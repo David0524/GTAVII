@@ -351,7 +351,7 @@ M.append(mission(27, "mission.exposure", "Exposure", 3, 9, D, "1974-08-22", ("20
    O("o3", "dialogue", "Talk to Wurtz by the mink rack", script="dlg.m27_wurtz_showroom"),
    O("o4", "dialogue", "Buy a locker key from Brannock", script="dlg.m27_brannock_key"),
    O("o5", "switch_to", "(Delphine)", character=D, cut="transition"),
-   O("o6", "goto", "Penn Station lockers, Eighth Ave", to="loc.penn_station_lockers", radius=15),
+   O("o6", "enter_interior", "Penn Station lockers, Eighth Ave", marker="interior.penn_station_concourse"),
    O("o7", "dialogue", "Open Wurtz's locker", script="dlg.m27_locker"),
    O("o8", "photo", "Photograph Lisle's guest at the hotel", subject="npc.editor_brother_in_law", **{"with": "char.howard_lisle"}, minScreenFraction=0.06,
      optional=True, onComplete={"setFlags": ["flag.editor_neutralised"], "items": ["item.print_editor_lisle"]}),
@@ -368,7 +368,7 @@ M.append(mission(28, "mission.the_march", "The March", 3, 9, T, "1974-08-23", ("
   "char.odessa_pruitt", [
    O("o1", "dialogue", "Talk to Mrs. Pruitt by the lobby door", script="dlg.m28_lobby"),
    O("o2", "escort", "Walk with Odessa up Broadway", who="char.odessa_pruitt", pace="match", waitRadius=10,
-     route=["loc.corwin_hotel", "Broadway & W 32nd St", "Broadway & W 34th St"], dialogue=["dlg.m28_walk_a", "dlg.m28_walk_b"]),
+     route=["loc.corwin_hotel", "Broadway & W 32nd St", "Broadway & W 33rd St", "Broadway & W 34th St"], dialogue=["dlg.m28_walk_a", "dlg.m28_walk_b"]),
    O("o3", "switch_to", "(Delphine)", character=D, cut="transition"),
    O("o4", "dialogue", "Meet the operators, 34th & Seventh", script="dlg.m28_operators"),
    O("o5", "switch_to", "(Nick)", character=N, cut="transition"),

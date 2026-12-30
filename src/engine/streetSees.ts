@@ -25,6 +25,7 @@ export function bindStreetSees(g: Game, tell: (e: StreetEvent) => void, indoors:
   g.on('shot', ((e: { origin: V3; shooter?: string; player?: boolean }) => { const by = e.shooter ?? me(); tell({ type: 'gunfire', x: e.origin[0], y: e.origin[1], z: e.origin[2], byPlayer: e.player ?? by === me(), ...(indoors() ? { indoors: true } : {}) }); }) as never);
   g.on('hit', ((e: { target?: string; shooter?: string; from: V3 | null; melee?: string; blocked?: boolean; killed?: boolean; downed?: boolean }) => {
     if (!e.target || e.blocked) return; const by = e.shooter ?? me(); if (e.melee && e.from) tell({ type: 'punch', x: e.from[0], z: e.from[2], byPlayer: by === me(), ...pedOf(e.target) });
+    if (e.downed && !e.killed && e.melee && pedOf(e.target).pedId !== undefined) return; // (a passer-by put out by a fist: the sim lays him down, and up again after half a minute)
     if (e.killed || e.downed) falls(e.target, OUT);
   }) as never);
   g.on('melee', ((e: { kind: string; id?: string }) => { if (e.kind === 'knockdown' && e.id) falls(e.id, FLOORED); }) as never);

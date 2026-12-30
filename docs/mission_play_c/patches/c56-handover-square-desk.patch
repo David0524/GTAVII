@@ -1,0 +1,106 @@
+commit 7d8e2130133f96d434f623da5265e4e5418be3c5
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 15:32:58 2026 +0000
+
+    M29: the handover is in the room of the ending he chose; M28: the crowd gathers round Mrs. Pruitt where she stands; the desk sergeant from the side
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+
+diff --git a/content/missions/the_ledger.json b/content/missions/the_ledger.json
+index f4a3846d7..a3e82db15 100644
+--- a/content/missions/the_ledger.json
++++ b/content/missions/the_ledger.json
+@@ -121,8 +121,7 @@
+       "seats": {
+         "char.howard_lisle": "nick_varelas",
+         "char.teddy_arce": "nick_guest"
+-      },
+-      "place": "here"
++      }
+     }
+   ],
+   "fail": [
+diff --git a/content/scene_staging.json b/content/scene_staging.json
+index b9873d3dd..099f248b9 100644
+--- a/content/scene_staging.json
++++ b/content/scene_staging.json
+@@ -2519,7 +2519,6 @@
+       "objective": "o4",
+       "script": "dlg.m29_handover",
+       "lead": "char.teddy_arce",
+-      "place": "by branch",
+       "mode": "live",
+       "people": [
+         {
+diff --git a/src/engine/marchGlue.ts b/src/engine/marchGlue.ts
+index c74c0fac3..aee3065e7 100644
+--- a/src/engine/marchGlue.ts
++++ b/src/engine/marchGlue.ts
+@@ -20,7 +20,7 @@ export function rest(R: P[], from: number): P[] { let s = 0; for (let i = 1; i <
+ /** the player is this far before its head: he will be there first */
+ const BEFORE = 30, STOP_SHORT = 12, /** nearer than this to the end when they are moved there: people farther off are not kept */ SEEN = 80;
+ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: string): P | null; who(id: string): P | null; player(): P }) {
+-  let way = '', gathered = '', tryAt = 0, met = false;
++  let way = '', gathered = '', tryAt = 0, met = false, round: P | null = null;
+   const head = () => { const m = d.sim(); return way && m?.running ? m.view?.().front ?? null : null; };
+   return {
+     /** how far its head is from the player (m); Infinity: there is none */
+@@ -41,7 +41,7 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
+         else if (wish.ahead) at = rest(at, Math.max(0, Math.min(T.total - 14, T.s - wish.ahead)));
+         if (!m.begin({ route: at })) return; way = w;
+       }
+-      if (wish.gather) { const q = d.who(wish.gather); if (q && gathered !== key) { gathered = key; m.gather(q.x, q.z, wish.r ?? 12); } return; }
++      if (wish.gather) { const q = d.who(wish.gather); /* (she is put on the sidewalk a moment later than the step begins, and not where its place is) */ if (q && (gathered !== key || !round || dist(q, round) > 3)) { gathered = key; round = { x: q.x, z: q.z }; m.gather(q.x, q.z, wish.r ?? 12); } return; }
+       if (wish.lead) { const q = d.who(wish.lead); if (q) m.lead(q.x, q.z); return; }
+       if (wish.meet && !met) { const h = head(), T = along(all, d.player()); if (h && T.s - along(all, h).s > BEFORE && T.total - T.s < SEEN) { met = true; const e = rest(all, T.total - STOP_SHORT)[0]; m.lead(e.x, e.z); } }
+       m.walk(met ? 0 : wish.walk ?? 0);
+diff --git a/src/engine/talkShot.ts b/src/engine/talkShot.ts
+index e70923aee..5973ebe85 100644
+--- a/src/engine/talkShot.ts
++++ b/src/engine/talkShot.ts
+@@ -55,7 +55,7 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
+   /* who sits is looked at from a standing man's eyes: at his own height the typewriter, the bottles or the next booth's back stood before the face (Kearney, M25; Delphine, M9) */
+   const down = s.head < SITS ? s.y + 1.52 : -1e9;
+   // he sits behind a desk and the other stands before it: over the other's shoulder a typewriter or a tray is before his face, and no ray feels them (Kearney, M25). From the side of the desk
+-  const fx = s.x + Math.sin(facing) * 0.5, fz = s.z + Math.cos(facing) * 0.5, desk = s.head < SITS && tall >= 0.25 && ray(fx, s.y + s.head, fz, 0, -1, 0, Math.max(0.1, s.head - 0.55)) !== null, best0 = desk ? 1.1 : 0.5;
++  const desk = s.head < SITS && l.head >= SITS && [0.45, 0.65, 0.85].some((k) => ray(s.x + Math.sin(facing) * k, s.y + s.head, s.z + Math.cos(facing) * k, 0, -1, 0, Math.max(0.1, s.head - 0.4)) !== null), best0 = desk ? 1.1 : 0.5;
+   for (const sg of [side, -side as 1 | -1]) {
+     const turned = sg === side ? 0 : 1.2;
+     // he stands over her chair: from above his shoulder down to her, wide enough of him to see past (M1, Mrs. Pruitt and Teddy without his head)
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 9aafd0aa0..b94ae2340 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -1179,7 +1179,7 @@ export class MissionRuntime {
+     return room && this.host.room && a && b && Math.hypot(a.x - b.x, a.z - b.z) < 90 && (!st?.people || st.people.some((q) => q.who === m.start.who)) ? room : null;
+   }
+   private placeBefore(m: MissionDef, i: number): string | undefined {
+-    for (let k = i - 1; k >= 0; k--) { const q = m.objectives[k], w = q.type === 'enter_interior' ? q.marker ?? q.to ?? q.at : q.route?.at(-1) ?? q.to ?? q.at ?? q.marker; if (w && this.where(w)) return w; }
++    for (let k = i - 1; k >= 0; k--) { const q = m.objectives[k]; if (q.if && !this.host.state().flags[q.if]) continue; /* (another ending's step: M29 had four, and Lisle sat in the street) */ const w = q.type === 'enter_interior' ? q.marker ?? q.to ?? q.at : q.route?.at(-1) ?? q.to ?? q.at ?? q.marker; if (w && this.where(w)) return w; }
+     return [m.start.marker?.startsWith('interior.') ? m.start.marker : undefined, m.start.at, m.start.marker].find((r) => this.where(r));
+   }
+ 
+diff --git a/tests/marchGlue.test.ts b/tests/marchGlue.test.ts
+index cdf87015c..a220d0abe 100644
+--- a/tests/marchGlue.test.ts
++++ b/tests/marchGlue.test.ts
+@@ -47,3 +47,7 @@ test('he went so far that they were taken away: it forms up anew', () => {
+   let n = 40; const log: string[] = [], g = createMarchGlue({ sim: () => ({ begin: () => { log.push('begin'); n = 40; return 40; }, lead: () => {}, walk: () => {}, gather: () => { log.push('gather'); }, end: () => { log.push('end'); }, running: true, get size() { return n; }, view: () => ({ front: { x: 0, z: -150 } }) }), place: (r) => ({ x: 0, z: Number(r) }), who: () => ({ x: 0, z: -160 }), player: () => ({ x: 0, z: -150 }) });
+   g.update(0.1, 'o6', { route, walk: 1 }); n = 0; g.update(0.1, 'o7', { route, gather: 'char.odessa_pruitt' }); assert.deepEqual(log, ['begin', 'end', 'begin', 'gather']);
+ });
++
++test('she stands somewhere else than the step said at first: they come round her, not round an empty spot (M28 runs 2 to 5)', () => {
++  const r = rig(), end = { route, gather: 'char.odessa_pruitt' }; r.move(-160); r.g.update(0.1, 'o7', end); r.move(-190); r.g.update(0.1, 'o7', end); r.g.update(0.1, 'o7', end); assert.deepEqual(r.log.slice(-2), ['gather -160 12', 'gather -190 12']);
++});
+diff --git a/tests/talkShot.test.ts b/tests/talkShot.test.ts
+index cd468a994..0b9f39da4 100644
+--- a/tests/talkShot.test.ts
++++ b/tests/talkShot.test.ts
+@@ -107,5 +107,6 @@ test('behind a desk, spoken to by somebody who stands before it: from the side o
+   // the desk top, 0.8 m high, from 0.3 to 1.0 m before him
+   const ray: Ray = (_x, y, z, _dx, dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) { const Y = y + dy * t, Z = z + dz * t; if (Z > 0.3 && Z < 1 && Y < 0.8 && Y > 0.74) return t; } return null; };
+   const s = { x: 0, y: 0, z: 0, head: 1.2, yaw: 0 }, shot = talkShot(ray, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!; assert.ok(shot); assert.equal(shot.over, false); assert.ok(Math.abs(Math.atan2(shot.eye.x, shot.eye.z)) > 0.9);
++  assert.equal(talkShot(ray, { ...s, y: 0.35, head: 1.2 }, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, false, 'his chair stands on a platform, as the desk sergeant\'s does');
+   assert.equal(talkShot(() => null, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, true, 'no desk: over the shoulder as ever');
+ });

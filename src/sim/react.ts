@@ -309,6 +309,7 @@ export class Reactions {
   /** `ped` was hit by someone at (x, z). `down`: the blow put them on the ground (gameplay's knock-down plays; this follows it). */
   punch(ped: number, x: number, z: number, byPlayer: boolean): boolean {
     const S = this.S, p = S.pedById.get(ped); if (!p || owned(p)) return false;
+    if (p.state === 'down' && (p.outT ?? 0) > S.t) { this.stats.hit++; this.fight(x, z, p); return true; } // (out cold: the blow that did it must not stand him up again)
     this.stats.hit++; p.srcX = x; p.srcZ = z; this.shake(p, 300, 'punch'); p.startT = S.t;
     if (!stallKeeper(p)) {
       const again = p.rk === 'hit'; p.rk = 'hit'; p.rp = again && p.rp > 0 ? 4 : 0; // (hit twice: no more talking)
