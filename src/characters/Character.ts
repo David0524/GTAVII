@@ -129,6 +129,8 @@ export const SIT_CLIP = /^(Sitting_|sit_)/;
 /** seated: the hips this far behind the seat point (m), and the recline per bone (rad; + leans back), the neck and head
  * turning the other way so the head ends upright (tools/characters/scratch/sitprobe.ts measured the clips) */
 const SIT_BACK = 0.11;
+/** the finger bones that close round a grip (gripHand) */
+const GRIP_JOINTS: { l?: number[]; r?: number[] } = {};
 const SIT_RECLINE: [number, number][] = [[JI.spine_01, -0.2], [JI.spine_02, -0.2], [JI.spine_03, -0.17], [JI.neck_01, 0.26], [JI.Head, 0.2]];
 
 /** Foot IK ignores ground hits more than this above the character's base (m). */
@@ -997,6 +999,8 @@ export class Character {
    * The hand gets there in a fifth of a second and leaves in a third, and only as far as the arm goes; `what` names the grip: from one to another it goes over in 0.28 s.
    */
   setGrip(side: 'l' | 'r', at: THREE.Vector3 | null, what = '') { const g = this.grips[side]; if (!at) { if (g.on) { g.on = false; worldPos(this.bones[JI.spine_03], g.off); g.off.subVectors(g.at, g.off); } return; } if (!g.on && g.w > 0.001) g.what = '?'; g.on = true; if (g.w < 0.001) { g.off.set(0, 0, 0); g.t = 1; } else if (what !== g.what) { g.off.copy(g.at).sub(at); g.t = 0; } g.what = what; g.goal.copy(at); }
+  /** both hands have the wheel (setWheel) */
+  private get wheelOn() { return !!this.wheel; }
   private grips = { l: { on: false, w: 0, t: 1, lean: 0, what: '', at: new THREE.Vector3(), goal: new THREE.Vector3(), off: new THREE.Vector3() }, r: { on: false, w: 0, t: 1, lean: 0, what: '', at: new THREE.Vector3(), goal: new THREE.Vector3(), off: new THREE.Vector3() } };
   private gripHand(dt: number) {
     for (const s of ['l', 'r'] as const) {
@@ -1005,11 +1009,16 @@ export class Character {
       const up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], ha = this.bones[JI[`hand_${s}`]], sh = worldPos(up, new THREE.Vector3()), el = worldPos(lo, new THREE.Vector3()), arm = sh.distanceTo(el) + el.distanceTo(worldPos(ha, new THREE.Vector3())), palm = 0.085 * this.object.scale.y;
       // what the arm lacks the trunk gives: he leans to it, up to 35 degrees
       { const low = this.bones[JI.spine_01], turn = sh.clone().sub(worldPos(low, new THREE.Vector3())).cross(g.at.clone().sub(sh).normalize()), lever = turn.length(), lack = sh.distanceTo(g.at) - palm - arm * 0.97, want = lever > 0.08 ? Math.min(0.62, Math.max(0, lack / lever)) * g.w : 0; g.lean += (want - g.lean) * Math.min(1, dt * 12);
-        if (g.lean > 0.002 && lever > 0.08) { turn.divideScalar(lever); for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) { const b = this.bones[j], pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(turn.clone().applyQuaternion(pq.invert()), g.lean / 2.3)); b.updateMatrixWorld(true); } worldPos(up, sh); worldPos(lo, el); } }
+        if (g.lean > 0.002 && lever > 0.08) { turn.divideScalar(lever); for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) { const b = this.bones[j], pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(turn.clone().applyQuaternion(pq.invert()), g.lean / 2.3)); b.updateMatrixWorld(true); } worldPos(up, sh); worldPos(lo, el);
+          // the other arm goes on hanging while he leans
+          const other = this.bones[JI[`upperarm_${s === 'l' ? 'r' : 'l'}`]], pq = other.parent!.getWorldQuaternion(new THREE.Quaternion()); if (!this.grips[s === 'l' ? 'r' : 'l'].on && !this.wheelOn) { other.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(turn.clone().applyQuaternion(pq.invert()), -g.lean * 0.9)); other.updateMatrixWorld(true); } } }
       const dir = g.at.clone().sub(sh), far = dir.length() - palm; dir.normalize(); const e = g.w * g.w * (3 - 2 * g.w) * Math.min(1, Math.max(0, 1 - (far - arm) / 0.4)); if (e <= 0) continue; // out of reach: let go
       const q = ha.getWorldQuaternion(new THREE.Quaternion()), down = new THREE.Vector3(0, -0.35, 0).add(el);
       twoBoneIK(up, lo, ha, g.at.clone().addScaledVector(dir, -palm), down, e);
-      ha.quaternion.copy(ha.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); ha.updateMatrixWorld(true); this.turnHand(s, dir, new THREE.Vector3(0, -1, 0), e * 0.7);
+      ha.quaternion.copy(ha.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); ha.updateMatrixWorld(true); 
+      // the fingers go over the grip and close, the thumb's side up and in
+      const body = this.object.getWorldQuaternion(new THREE.Quaternion()), out = s === 'l' ? 1 : -1, F = this.animator.fistPose.q; this.turnHand(s, dir, new THREE.Vector3(-0.75 * out, 0.66, 0).applyQuaternion(body), e * 0.8);
+      for (const j of (GRIP_JOINTS[s] ??= Object.keys(JI).filter((n) => new RegExp(`^(index|middle|ring|pinky|thumb)_0[123]_${s}$`).test(n)).map((n) => (JI as Record<string, number>)[n]))) { const k = j * 4; this.bones[j].quaternion.slerp(new THREE.Quaternion(F[k], F[k + 1], F[k + 2], F[k + 3]), e * 0.72); this.bones[j].updateMatrixWorld(true); }
     }
   }
   private seatHip = false; private seatFloor: number | null = null; private floorW = 0;
