@@ -264,7 +264,9 @@ export function describe(spec: BuildingSpec, id: number): boolean {
   if (!D.up) { spec.floors = [shop]; spec.cornice.h = +(spec.roofH - shop.h).toFixed(3); spec.piers = undefined; for (const f of spec.faces) delete f.fireEscape; return true; }
   const len = spec.faces.map((f) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1])), wide = len.indexOf(Math.max(...len)), margin = Math.min(0.45, len[wide] * 0.06);
   const bay = (len[wide] - 2 * margin) / (D.n ?? Math.max(1, Math.round((len[wide] - 2 * margin) / 2.5))), least = Math.min(...len.map((L) => { const m = Math.min(0.45, L * 0.06); return (L - 2 * m) / Math.max(1, Math.round((L - 2 * m) / bay)); }));
-  spec.faces.forEach((f, i) => { f.bay = bay; if (f.shopBay === undefined && !f.shopEdges) f.shopBay = 3.7; if (D.fe && i === 0) f.fireEscape = { bays: D.fe, fromFloor: 1 }; else delete f.fireEscape; });
+  // the escape hangs on the first front, or on the widest where the first has too few bays for it (two stood nowhere)
+  const fits = (i: number) => { const m = Math.min(0.45, len[i] * 0.06), k = Math.max(1, Math.round((len[i] - 2 * m) / bay)); return (D.fe ?? []).every((b) => b < k); }, escape = fits(0) ? 0 : wide;
+  spec.faces.forEach((f, i) => { f.bay = bay; if (f.shopBay === undefined && !f.shopEdges) f.shopBay = 3.7; if (D.fe && i === escape) f.fireEscape = { bays: D.fe, fromFloor: 1 }; else delete f.fireEscape; });
   const rest = spec.roofH - shop.h - spec.cornice.h, w0 = Array.from({ length: D.up }, (_, i) => (D.up > 6 ? 1 : 1.1 - (0.18 * i) / Math.max(1, D.up - 1))), sum = w0.reduce((a, b) => a + b, 0);
   spec.floors = [shop, ...w0.map((q, i): FloorSpec => {
     const h = +((rest * q) / sum).toFixed(3), s: Storeys = { ...D, ...(D.at?.[i + 1] ?? D.at?.[i - D.up]) }, b = least, kind = s.k === 'triple' && b < 2.6 ? 'single' : s.k ?? 'single', /* (three sashes in a narrow bay would be slits) */ narrow = kind === 'single' || kind === 'arched' ? 1.35 : 0.6;
