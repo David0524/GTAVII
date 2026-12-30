@@ -11,6 +11,7 @@ import { Fn, abs, attribute, cameraPosition, cameraViewMatrix, clamp, cross, dot
 import type { QualityName } from '../render/textureTiers';
 import { SPRAY } from './gen/tree';
 import { TARGET } from './foliage';
+import { applyLampLight } from '../render/lampLight';
 import { whereBaked } from './gi';
 import { SKY_THRU, nearLeaves, treeHue, vegUniforms } from './TreeKit';
 import { leafShine, soak } from './wet';
@@ -125,5 +126,6 @@ function material(kind: Kind) {
   const V = unit(positionWorld.sub(cameraPosition)), L = unit(U.sunDir), seen = nW.mul(step(dot(nW, V), 0).mul(2).sub(1)), thru = max(dot(seen, L).negate(), 0), back = thru.add(pow(max(dot(V, L), 0), 3).mul(0.26)).add(0.03), leafy = wood.oneMinus();
   const glow = albedo.mul(blend(v3(0.72, 1, 0.44), v3(1, 1.08, 0.34), outer)).mul(U.sunColor).mul(back).mul(outer.mul(outer).mul(outer)).mul(blend(float(1), float(0.55), rib));
   m.emissiveNode = glow.mul(clamp(dot(facing, bent).mul(0.6).add(0.55), 0.55, 1.15)).add(albedo.mul(v3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4) as any)).add((leafShine(unit((cameraViewMatrix as any).mul(v4(seen, 0)).xyz) as any, 0.6) as any).mul(outer)).mul(leafy);
+  applyLampLight(m as never);
   return m;
 }

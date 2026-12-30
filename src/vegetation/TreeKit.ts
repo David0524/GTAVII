@@ -21,6 +21,7 @@ import { assembleArray } from '../render/MaterialLibrary';
 import { whereBaked } from './gi';
 import { barkWet, leafShine, soak } from './wet';
 import type { QualityName } from '../render/textureTiers';
+import { applyLampLight } from '../render/lampLight';
 import { frameUniform } from '../render/frameUniform';
 
 /** Shared uniforms: time and wind come from Parks (parkUniforms) when hooked; sun is refreshed by TreeField. */
@@ -276,6 +277,8 @@ export class TreeKit {
     // per-tree girth: widen the trunk (and the limb bases with it) about the axis, fading out up into the crown
     const girth = mix(iVar.z, float(1), smoothstep(0, uBase, p.y)).sub(1);
     bark.positionNode = Fn(() => { passOn(); return positionLocal.add(toInstance(windOffset(false).add(vec3(p.x.mul(girth), 0, p.z.mul(girth))))); })();
+
+    if (this.quality !== 'low') applyLampLight(bark as never); // a park lamp lights the trunks round it
 
     // ---- leaves
     // Lambert: diffuse only. GGX on bent-normal cards gives a white Fresnel sheen at grazing back-lit angles (all

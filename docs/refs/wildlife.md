@@ -14,7 +14,13 @@ Facts, shape and motion only; nothing from these ships. Read 2026-12-24.
 | Photograph | [iNaturalist 66171836](https://www.inaturalist.org/observations/66171836), 2020-12-06 | CC BY, Swarochi Tathagath | neck sheen, eye, cere |
 | Photograph | [iNaturalist 40073559](https://www.inaturalist.org/observations/40073559), 2019-06-08 | CC BY, Vladimir Kharuk | pied bird |
 
+| Gray squirrel | [UW Stevens Point](https://www3.uwsp.edu/biology/VertebrateCollection/Pages/Vertebrates/Mammals%20of%20Wisconsin/Sciurus%20carolinensis/Sciurus%20carolinensis.aspx), [Texas Tech](https://www.depts.ttu.edu/nsrl/mammals-of-texas-online-edition/Accounts_Rodentia/Sciurus_carolinensis.php) (search summary, 2026-12-30) | - | 38 to 52 cm in all, tail 15 to 25 cm |
+| Gray squirrel's bounds | [Missouri Department of Conservation](https://mdc.mo.gov/discover-nature/field-guide/eastern-gray-squirrel-eastern-fox-squirrel) (search summary, 2026-12-30) | - | 40 cm between bounds, 75 cm on the run |
+| House sparrow | [Wikipedia](https://en.wikipedia.org/wiki/House_sparrow), [Natural History Museum](https://www.nhm.ac.uk/discover/house-sparrow-passer-domesticus.html) (search summary, 2026-12-30) | - | 15 to 17 cm, 19 to 25 cm across the wings; cock with gray cap, black bib, white wing bar; hen plain brown |
+
 ## From general knowledge, not sourced
+Squirrels, rats, cats and dogs: proportions, coats, gaits and speeds; how near a person may come (squirrel 4 m, sparrow 3 m); sparrows' hops, wing beats (14 a second) and flocks of 6 to 10. That Madison Square had gray squirrels in 1974 is assumed, not found in a source.
+
 Wing beats (9 a second at take-off, 6 in level flight), step length (9.5 cm), peck timing, and the mix of plumages (about 44% blue-bar, 30% checkered, 12% near black, 7% rust, 7% pied).
 
 ## Missing

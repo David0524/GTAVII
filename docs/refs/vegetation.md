@@ -63,3 +63,7 @@ From general knowledge, not sourced: small trees up to 1.8 times quicker, twigs 
 - Footage of plane and elm crowns moving in light and gusty wind (two pieces at least).
 - Photographs of worn city lawns, and of lamps along Madison Square's inner paths in the early 1970s.
 - Measured reflectance for wet leaves and bark.
+
+## The park at 18:00 (2026-12-30)
+- Worn lawn, about half bare, flat tufts, bare strips of 1 to 2 m along paths and behind benches, benches end to end with their backs to the grass: two photographs of Washington Square Park, 1974, as described by research 2 (SIX_PAIRS.md, pair 7, claude/building-research-74-west). We have not seen a photograph of Madison Square itself at eye level from those years.
+- Leaf sizes: plane 12 to 18 cm (look critic's figure); ours 10 to 17 cm. Blade lengths (3 to 6 cm) and clover are from general knowledge.

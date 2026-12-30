@@ -56,12 +56,12 @@ export class SurfaceRoots {
     const mat = new THREE.MeshLambertNodeMaterial();
     const tip = attribute('tip', 'float'); // 0 at the trunk .. 1 at the buried end
     // the bark's pattern, not its hue: soiled grey-brown that sits with any species' trunk base
-    const b = vec3(0.42, 0.35, 0.28).mul(dot(texture(bark, uv()).rgb, vec3(0.2126, 0.7152, 0.0722)).mul(1.1));
+    const b = vec3(0.42, 0.35, 0.28).mul(dot(texture(bark, uv()).rgb, vec3(0.2126, 0.7152, 0.0722)).mul(1.5).pow(1.25));
     const soil = vec3(0.145, 0.118, 0.087);
     const grime = smoothstep(0.35, 1.0, tip.add(mx_noise_float(vec3(positionWorld.x.mul(3), 1.7, positionWorld.z.mul(3))).mul(0.25)));
     // underside and lower flanks pick up soil too (the root sits in the dirt)
     const low = smoothstep(0.06, 0.0, attribute('position', 'vec3').y.sub(attribute('gy', 'float')));
-    mat.colorNode = mix(b, soil, grime.max(low.mul(0.7)).mul(0.85)).mul(soak(0.55));
+    mat.colorNode = mix(b, soil, grime.max(low.mul(0.7)).mul(0.6)).mul(soak(0.55));
     applyLampLight(mat as never);
     this.items.sort((a, b) => a.v - b.v); // equal shapes side by side
     const mats = new Float32Array(this.items.length * 16);
@@ -79,7 +79,7 @@ export class SurfaceRoots {
     let a0 = rnd() * 6.28;
     for (let r = 0; r < nRoots; r++) {
       a0 += (6.28 / nRoots) * (0.45 + rnd() * 1.1); // uneven spacing: no star
-      const len = 0.8 + rnd() * 1.1, w0 = 0.06 + rnd() * 0.085, h0 = 0.09 + rnd() * 0.13, bend = (rnd() - 0.5) * 0.7, ph = rnd() * 6.28;
+      const len = 0.8 + rnd() * 1.1, w0 = 0.035 + rnd() * 0.05, h0 = 0.09 + rnd() * 0.13, bend = (rnd() - 0.5) * 0.7, ph = rnd() * 6.28;
       const base = pos.length / 3;
       for (let j = 0; j <= nl; j++) {
         const t = j / nl, d = 0.12 + t * len, a = a0 + bend * t + 0.07 * Math.sin(t * 6 + ph);

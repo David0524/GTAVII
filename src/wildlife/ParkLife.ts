@@ -29,7 +29,8 @@ export class ParkLife {
   /** trees: trunks of the parks · lawn: grass here? · y: height of the ground */
   plant(trees: Trunk[], lawn: Ground, y: (x: number, z: number) => number) {
     this.trees = trees; this.lawn = lawn; this.y = y; this.all = []; this.groups = []; const homes: Trunk[] = [], walks: Trunk[] = []; let id = 1;
-    for (const t of trees) {
+    // from the big plane in the middle of Madison Square's west lawn outward, so that it surely has its squirrel
+    for (const t of [...trees].sort((a, b) => Math.hypot(a.x - 53, a.z + 152) - Math.hypot(b.x - 53, b.z + 152))) {
       if (t.top > 3 && this.grassy(t) && homes.every((h) => Math.hypot(h.x - t.x, h.z - t.z) > 17)) {
         homes.push(t); const a = this.span(0, TAU), n = this.rnd() < 0.3 ? 2 : 1; for (let k = 0; k < n; k++) this.all.push({ id: id++, species: 'squirrel', x: t.x + Math.cos(a + k * 2) * 2, y: 0, z: t.z + Math.sin(a + k * 2) * 2, yaw: this.span(0, TAU), speed: 0, state: 'forage', variant: this.rnd() < 0.06 ? 2 : Math.floor(this.rnd() * 2), climb: 0, spin: 0, home: t, a, h: 0, tx: 0, tz: 0, toH: 0, t: this.span(0, 4), pause: 0 });
       }
@@ -40,6 +41,9 @@ export class ParkLife {
     }
     for (const s of this.all) s.y = y(s.x, s.z);
   }
+  private list: unknown[] = [];
+  /** the sim's animals and these in one list (the same array every frame) */
+  with(sim: readonly unknown[]): readonly unknown[] { const L = this.list; L.length = 0; for (const a of sim) L.push(a); for (const s of this.squirrels) L.push(s); for (const s of this.sparrows) L.push(s); return L; }
   get counts() { return { squirrels: this.all.length, flocks: this.groups.length, sparrows: this.groups.reduce((n, g) => n + g.birds.length, 0) }; }
   private grassy(t: Trunk) { let n = 0; for (let k = 0; k < 8; k++) if (this.lawn(t.x + Math.cos(k * 0.785) * 5, t.z + Math.sin(k * 0.785) * 5)) n++; return n >= 5; }
   /** a spot of pavement beside the tree, a meter and a half clear of the grass all round */

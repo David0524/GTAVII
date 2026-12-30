@@ -29,8 +29,8 @@ for (const v of views) {
   await p.screenshot({ path: B, timeout: 300_000 });
   for (let i = 0; i < 6 && d > 2.5; i++) { await p.waitForTimeout(6000); await p.screenshot({ path: A, timeout: 300_000 }); d = diff(B, A); fs.copyFileSync(A, B); }
   fs.rmSync(B, { force: true });
-  const s = await p.evaluate(`(() => { let f = null; window.__T74.scene.traverse((o) => { if (o.userData?.field) f = o.userData.field; }); const i = window.__T74.renderer.info; return { draws: i.render.drawCalls, tris: i.render.triangles, veg: f?.stats }; })()`);
+  const s = await p.evaluate(`(() => { let f = null; window.__T74.scene.traverse((o) => { if (o.userData?.field) f = o.userData.field; }); const i = window.__T74.renderer.info; return { draws: i.render.drawCalls, tris: i.render.triangles, veg: f?.stats, animals: (() => { const o = {}; window.__T74.scene.traverse((m) => { if (m.name?.startsWith('wildlife:') && m.geometry?.instanceCount) o[m.name.slice(9)] = m.geometry.instanceCount; }); return o; })() }; })()`);
   const eye = await p.evaluate('(() => { const g = window.__T74.gi; return g ? `eye ${(+g.ev).toFixed(2)} busy ${g.busy} exposure ${window.__T74.renderer.toneMappingExposure.toFixed(2)}` : "no bake"; })()');
-  console.log(name, eye, `${((Date.now() - t0) / 1000).toFixed(0)}s settle ${d.toFixed(2)}`, JSON.stringify(s).slice(0, 420));
+  console.log(name, eye, `${((Date.now() - t0) / 1000).toFixed(0)}s settle ${d.toFixed(2)}`, JSON.stringify((s as { animals: unknown }).animals), JSON.stringify(s).slice(0, 420));
 }
 await b.close();

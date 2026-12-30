@@ -145,6 +145,8 @@ import { wantsBake } from './render/gi/wantsBake';
 import { setWetFloor, setWetSource } from './vegetation/wet';
 import { crownLight } from './vegetation/crowns';
 import { Pigeons } from './wildlife/Pigeons';
+import { Beasts } from './wildlife/Beasts';
+import { parkLife } from './wildlife/ParkLife';
 import { warmLead } from './engine/warmLead';
 import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
 import { JumpCover } from './engine/jumpCover';
@@ -392,6 +394,7 @@ async function main() {
   // views, each bound to audio's hooves (audio 0486db79 bindHorse) while it exists. Rats aren't drawn yet.
   const horseViews = sim ? new HorseViews(scene, { quality: quality.name as never, tackOf: (v) => (/police/.test(v.state) ? 'police' : 'halter') as never }) : null;
   const pigeons = sim ? new Pigeons(quality.name as never) : null; if (pigeons) scene.add(pigeons.root); // vegetation: drawn from sim.wildlife's pigeons
+  const beasts = sim ? new Beasts(quality.name as never) : null; if (beasts) scene.add(beasts.root); // vegetation: the sim's dogs, cats and rats, the squares' squirrels; their sparrows go with the pigeons
   const horseAudio = new Map<number, () => void>();
   const syncHorses = (hdt: number) => {
     horseViews!.sync(sim!.wildlife as never, hdt, camera.position);
@@ -2461,7 +2464,7 @@ async function main() {
     }
     prof.mark('sim');
     if (horseViews && sim && simReady) syncHorses(wdt);
-    if (pigeons && sim && simReady) guard.run('pigeons', () => pigeons.sync(sim!.wildlife, wdt, camera.position));
+    if (pigeons && sim && simReady) guard.run('animals', () => { parkLife.update(wdt, camera.position, sim!.peds as never, worldClock.minutes / 60, weather.rain); const L = parkLife.with(sim!.wildlife); pigeons.sync(L as never, wdt, camera.position); beasts?.sync(L as never, wdt, camera.position); });
     if (traffic && sim && simReady) {
       setGroundLightLevel(light.lightsOn);
       if (carLights) updateCarLights(carLights, driving?.cars.map((c) => c.v) ?? [], camera.position, cineBeams.length ? cineBeams.concat(traffic.lightCandidates(sim.vehicles, camera.position)) : traffic.lightCandidates(sim.vehicles, camera.position));
