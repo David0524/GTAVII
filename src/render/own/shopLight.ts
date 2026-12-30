@@ -40,7 +40,7 @@ export class ShopLight {
   /** what filling the lists may take of a frame, ms; the first time, before anything is seen, eight times that */ budget = 1;
   readonly stats = { area: '', lights: 0, burning: 0, fills: 0, frames: 0, fillMs: 0 };
   readonly mb = (W * H * 16) / 1048576;
-  constructor(private base: string) { live = this; this.t.internalFormat = 'RGBA32UI'; this.t.minFilter = this.t.magFilter = THREE.NearestFilter; this.t.needsUpdate = true; this.t.name = 'own:shops'; }
+  constructor(private base: string) { live = this; this.t.minFilter = this.t.magFilter = THREE.NearestFilter; this.t.needsUpdate = true; this.t.name = 'own:shops'; }
   at(P: N, n: N): N { return (lit as N)({ t: texture(this.t), P, n, grid: this.grid, more: this.more }); }
   get ready() { return this.shown !== null; }
   /** nothing being filled */

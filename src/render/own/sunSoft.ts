@@ -8,11 +8,13 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, float, interleavedGradientNoise, normalWorld, reference, renderGroup, samplerComparison, screenCoordinate, texture, uniform, wgslFn } from 'three/tsl';
+import { Fn, interleavedGradientNoise, normalWorld, reference, renderGroup, samplerComparison, screenCoordinate, texture, uniform, wgslFn } from 'three/tsl';
 import { SUN_SOFT } from './sunWgsl';
 
 type N = any;
 const soft = wgslFn(SUN_SOFT);
+/** 1: the sun's true width; 0: three's own narrow edge */
+export const sunWidth: N = (uniform as N)(1).setGroup(renderGroup);
 
 /** a filter for one cascade of `light` (LightShadow.filterNode). `toSun`: unit vector to the light */
 export function sunSoftFilter(toSun: THREE.Vector3): N {
@@ -20,6 +22,6 @@ export function sunSoftFilter(toSun: THREE.Vector3): N {
   return Fn(({ depthTexture, shadowCoord, shadow }: N) => {
     const t: N = texture(depthTexture), cam = shadow.camera as THREE.OrthographicCamera, size: N = reference('mapSize', 'vec2', shadow).setGroup(renderGroup);
     const span: N = (uniform as N)(new THREE.Vector2()).setGroup(renderGroup).onRenderUpdate((_: unknown, self: N) => { self.value.set(cam.right - cam.left, cam.far - cam.near); });
-    return (soft as N)({ t, s: samplerComparison(t), at: shadowCoord, size: size.x, span, facing: (normalWorld as N).dot(L), turn: (interleavedGradientNoise as N)((screenCoordinate as N).xy).mul(6.28318530718), wide: float(1) });
+    return (soft as N)({ t, s: samplerComparison(t), at: shadowCoord, size: size.x, span, facing: (normalWorld as N).dot(L), turn: (interleavedGradientNoise as N)((screenCoordinate as N).xy).mul(6.28318530718), wide: sunWidth });
   });
 }
