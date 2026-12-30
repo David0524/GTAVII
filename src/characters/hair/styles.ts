@@ -73,10 +73,14 @@ const setCurls = (h: number, r: [number, number], shine: number, smoothK = 0): S
   sway: 4, line: HAIRLINES.woman, front: -4, shine, coil: smoothK ? 0 : 0.15, cap: () => 0.97,
   flow: (s) => mix(away(s.d, [norm([0, 0.42, 1])]), DOWN, 0.15 + 0.5 * smooth(70, 130, s.az) * smooth(60, 0, s.up)),
   vol: (s) => h * (0.4 + 0.6 * smooth(0, 22, s.inside)) * (0.7 + 0.5 * smooth(-50, 60, s.up)), len: (s) => 0.7 + 0.3 * smooth(-40, 50, s.up),
+  // (a roller set brushed over: soft round curls on a surface that rises and falls with them)
+  ...(smoothK ? {} : { roll: { a: 5, l: 40, from: norm([0, 0.42, 1]) as V3 } }),
   layers: [
     { n: 460, tiles: [0, 1], len: [40, 62], w: [13, 18], h: [3, 7], segs: 4, jit: 0.2, depth: [0.05, 0.35], core: true, where: (s) => smooth(6, 16, s.inside) },
-    { n: 560, tiles: [0, 1, 2], len: smoothK ? [90, 130] : [48, 72], w: [10, 15], h: [7, 14], segs: 8, tuck: smoothK ? 0.75 : 0.35, jit: 0.3 - 0.2 * smoothK, ...(smoothK ? { wave: { a: 3, l: 60 } } : { ring: { r, pitch: [44, 62] as [number, number] } }), depth: [0.45, 0.9], past: 6, over: true, core: true, where: (s) => smooth(8, 18, s.inside) },
-    { n: 380, tiles: [2, 3], len: smoothK ? [95, 140] : [44, 70], w: [8, 12], h: [11, 17], segs: 8, tuck: smoothK ? 0.8 : 0.35, jit: 0.35 - 0.2 * smoothK, ...(smoothK ? { wave: { a: 4, l: 60 } } : { ring: { r, pitch: [44, 62] as [number, number] } }), depth: [0.75, 1], past: 7, over: true, where: (s) => smooth(12, 24, s.inside) },
+    { n: smoothK ? 560 : 540, tiles: smoothK ? [0, 1, 2] : [1, 12, 2], len: smoothK ? [90, 130] : [42, 60], w: smoothK ? [10, 15] : [8, 12], h: smoothK ? [7, 14] : [6, 12], segs: 8, tuck: smoothK ? 0.75 : 0.35, jit: smoothK ? 0.1 : 0.3, ...(smoothK ? { wave: { a: 3, l: 60 } } : { ring: { r: [r[0] * 0.7, r[1] * 0.75] as [number, number], pitch: [32, 44] as [number, number] } }), depth: [0.45, 0.9], past: 6, over: true, core: true, where: (s) => smooth(8, 18, s.inside) },
+    { n: smoothK ? 380 : 330, tiles: smoothK ? [2, 3] : [12, 13, 3], len: smoothK ? [95, 140] : [40, 58], w: smoothK ? [8, 12] : [6, 10], h: smoothK ? [11, 17] : [9, 14], segs: 8, tuck: smoothK ? 0.8 : 0.35, jit: smoothK ? 0.15 : 0.38, ...(smoothK ? { wave: { a: 4, l: 60 } } : { ring: { r: [r[0] * 0.7, r[1] * 0.8] as [number, number], pitch: [32, 46] as [number, number] } }), depth: [0.75, 1], past: 7, over: true, where: (s) => smooth(12, 24, s.inside) },
+    // the turned-under ends, round the face and at the nape
+    ...(smoothK ? [] : [{ n: 180, tiles: [12, 3], len: [30, 42] as [number, number], w: [8, 12] as [number, number], h: [7, 11] as [number, number], segs: 8, jit: 0.25, ring: { r, pitch: [30, 42] as [number, number] }, depth: [0.7, 1] as [number, number], past: 6, over: true, where: (s: Spot) => smooth(8, 16, s.inside) * smooth(34, 22, s.inside) }]),
     edge(4000), fill(2800, [14, 24]), ...(smoothK ? [] : [haze(260, [12, 18]), flyaways(12, [12, 18], [40, 60])]),
   ],
 });
@@ -226,7 +230,7 @@ export const STYLES: Record<StyleId, () => Style> = {
   // a wig: thick, glossy, exact, to the shoulders
   wig: () => falling({ x: 0.3, len: [170, 215], h: 1.15, shine: 0.6, jit: 0.05 }),
   // layered and feathered
-  shag: () => falling({ x: 0.1, len: [110, 200], h: 1.1, shine: 0.25, wave: { a: 5, l: 80 }, jit: 0.2, layered: 0.45 }),
+  shag: () => falling({ x: 0.1, len: [110, 200], h: 1.5, shine: 0.25, wave: { a: 5, l: 80 }, jit: 0.2, layered: 0.45 }),
   // neat rows straight back, plaited close to the scalp
   cornrows: () => ({
     line: HAIRLINES.natural, front: -4, shine: 0.3, coil: 0.35, cap: () => 0.42, tone: [-3, 12], flow: (s) => mad([0, 0, -1], s.d, 0.2), rows: { gap: 7.8, w: 9.2, h: 4.6, pitch: 5.6 },

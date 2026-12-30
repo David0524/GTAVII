@@ -36,6 +36,7 @@ export interface Style {
   /** scalp tone's cover, 0..1 */ cap: (s: Spot) => number; capH?: number; /** a big round shape: the tone stands this high inside it, mm times `vol`, so no sky shows through */ capUp?: number; /** the tone starts and is full this far inside the edge, mm */ tone?: [number, number];
   /** pulled together at a tie: a knot (radius `r`, mm) or a tail (`len`, mm); comb the layers toward it (styles.ts `toTie`) */ gather?: { d: V3; kind: 'bun' | 'tail'; r: number; len?: number };
   /** cornrows: braids lying on the scalp from the front hairline to the nape. Degrees from row to row, a braid's width and height and the length of one crossing, mm */ rows?: { gap: number; w: number; h: number; pitch: number };
+  /** a set: the whole surface rises and falls in waves `l` mm apart and `a` high, counted from `from`, every lock in step */ roll?: { a: number; l: number; from: V3 };
   part?: Part; layers: Layer[]; /** 0 dry .. 1 pomade */ shine: number; /** 0 straight .. 1 tight coil: the highlight breaks up */ coil: number; /** how far the tips may trail the head, mm */ sway?: number;
 }
 export interface Groom {
@@ -135,7 +136,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
         if (stand > 0) { const up = stand * (1 - 0.35 * t1); p = mad(p, norm([f[0] * (1 - up) + N[0] * up, f[1] * (1 - up) + N[1] * up, f[2] * (1 - up) + N[2] * up]), step); }
         else {
           const m = mad(p, f, step), dm = sc.dir(m); if (st.gather && dot(dm, st.gather.d) > 0.993 && i >= 1) { sN = i; break; }
-          const hh = H * smooth(0, 0.32, t1) * (1 - (L.tuck ?? 0.35) * t1 * t1) + lie + 0.1;
+          const hh = H * smooth(0, 0.32, t1) * (1 - (L.tuck ?? 0.35) * t1 * t1) + lie + 0.1 + (st.roll && !L.soft ? st.roll.a * (0.5 + 0.5 * Math.sin((Math.acos(clamp(dot(dm, st.roll.from), -1, 1)) * 88 / st.roll.l) * 6.283 + 2.6 * field(dm, 2.6, 51))) * smooth(0, 0.3, t1) * smooth(4, 22, sc.inside(dm)) : 0);
           // it ends where the haircut does
           if (sc.inside(dm) < -past && i >= 1) { sN = i; break; }
           // over the rim of an ear it bridges the step, as hair does, instead of folding down it

@@ -13,8 +13,7 @@
 import * as THREE from 'three/webgpu';
 import {
   attribute, texture, uv, uniform, float, vec2, vec3, vec4, mix, smoothstep, exp, sqrt, asin, cos, abs, max, pow, fwidth, log2, exp2, floor, fract, sin, dot, normalize, select,
-  normalView, normalViewGeometry, normalWorldGeometry, positionWorld, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float,
-} from 'three/tsl';
+  normalView, normalViewGeometry, normalWorldGeometry, positionWorld, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float, min } from 'three/tsl';
 
 import { charUniforms } from '../render/materials';
 
@@ -116,9 +115,13 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   m.alphaTest = 0; m.alphaToCoverage = true; (m as N).maskNode = a0.greaterThan(0.02); (m as N).maskShadowNode = a0.greaterThan(0.4);
   // ---- colour: strand tone, locks a shade apart, darker at the root and deep inside, single grey strands
   const id = t.b.add(streak.mul(0.42)).clamp(0, 1), w = mip.mul(0.14).add(0.05), temple = smoothstep(0.045, 0.062, P.x.mul(POS_SCALE).abs()).mul(smoothstep(0.05, 0.012, P.y.mul(POS_SCALE))).mul(smoothstep(-0.035, 0.015, P.z.mul(POS_SCALE))), g = uL.x.add(uL.w.mul(temple)).clamp(0, 1) as N, gk = smoothstep(g.oneMinus().sub(w), g.oneMinus().add(w), id.mul(0.98)).mul(smoothstep(0, 0.03, g));
-  const grey = select(cap, g, gk) as N, body = mix(uC, uG.mul(mix(0.9, 1.08, fract(id.mul(7.3)))), grey);
+  const grey = select(cap, g, gk) as N, 
+    // blond, sandy and red hair is never one colour: darker, browner strands between the light ones, and darker toward the root
+    mean = mix(uC, uG, uL.x) as N, top_ = max(mean.x, max(mean.y, mean.z)) as N, chroma = top_.sub(min(mean.x, min(mean.y, mean.z))).div(top_.add(0.001)) as N, fair = chroma.mul(smoothstep(0.045, 0.13, mean.dot(vec3(0.3, 0.6, 0.1)))).clamp(0, 1) as N,
+    low_ = smoothstep(0.35, 0.8, fract(id.mul(3.7).add(rnd.mul(0.6)))).mul(0.62).max(smoothstep(0.5, 0.0, along).mul(0.7)).mul(fair) as N,
+    body = mix(uC, uG.mul(mix(0.9, 1.08, fract(id.mul(7.3)))), grey).mul(select(cap, mix(vec3(1), vec3(0.55, 0.5, 0.47), fair), mix(vec3(1), vec3(0.42, 0.38, 0.35), low_)));
   // light hair carries light from strand to strand and fills its own shadows: the paler, the less any of this shows
-  const pale: N = (mix(uC, uG, uL.x) as N).dot(vec3(0.3, 0.6, 0.1)).mul(2.6).clamp(0, 0.8), toneP = mix(tone, float(0.6), pale.mul(0.2)), underP = mix(under, float(0.95), pale.mul(0.72)), lock = fract(sin(rnd.mul(91.7)).mul(437.5)).sub(0.5).mul(mix(0.26, 0.04, pale.mul(1.25))).add(1), rooty = mix(pale.mul(0.45).add(0.62), float(1), smoothstep(0, 0.35, along));
+  const pale: N = mean.dot(vec3(0.3, 0.6, 0.1)).mul(2.6).clamp(0, 0.8).mul(chroma.mul(-0.7).add(1)), toneP = mix(tone, float(0.6), pale.mul(0.2)), underP = mix(under, float(0.95), pale.mul(0.72)), lock = fract(sin(rnd.mul(91.7)).mul(437.5)).sub(0.5).mul(mix(0.26, 0.04, pale.mul(1.25))).add(1), rooty = mix(pale.mul(0.45).add(0.62), float(1), smoothstep(0, 0.35, along));
   const deepen = mix(mix(uL.z.mul(0.25).add(0.42), float(1.08), dep), float(1.06), pale.mul(0.85));
   m.colorNode = body.mul(wet.mul(-0.45).add(1)).mul(select(cap, float(0.55).add(pale.mul(0.5)), toneP.add(0.45).mul(underP.mul(0.75).add(0.42)).mul(lock).mul(rooty).mul(deepen)) as N);
   // both sides of a strip are lit as the outside of the hair: turned with the face, a strip seen from behind took the baked light from inside
