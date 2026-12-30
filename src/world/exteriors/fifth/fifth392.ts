@@ -19,7 +19,7 @@ import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const X = -37.2, XW = -75.1, Z: number[] = [-1080.5, -1088.9, -1094.0, -1100.3, -1106.6], H = [36.6, 14.8, 17.2, 17.2];
-const PALE: V3 = [1.02, 0.98, 0.88], WHITE: V3 = [1.2, 1.18, 1.1], PLAIN: V3 = [0.95, 0.93, 0.86], DARK: V3 = [0.03, 0.03, 0.03], WOOD: V3 = [0.06, 0.055, 0.05], ALU: V3 = [0.34, 0.35, 0.34];
+const PALE: V3 = [1.05, 1.08, 1.12], WHITE: V3 = [1.2, 1.23, 1.28], PLAIN: V3 = [0.95, 0.965, 0.98], DARK: V3 = [0.03, 0.03, 0.03], WOOD: V3 = [0.06, 0.055, 0.05], ALU: V3 = [0.34, 0.35, 0.34];
 /** the corner's rows of windows over its base */
 const ROWS: P2[] = [[10.95, 13.0], [14.0, 16.0], [17.0, 19.0], [20.0, 22.0], [23.1, 25.1], [26.2, 28.3], [29.9, 31.9], [32.7, 34.9]], BASE = 10.4;
 let K: Kit, T: FacadeTools, L: Lod;

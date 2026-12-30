@@ -17,6 +17,7 @@ import { FIFTH314 } from './fifth314';
 import { FIFTH445 } from './fifth445';
 import { GORHAM } from './gorham';
 import { MARBLE } from './marble';
+import { FIFTH384 } from './fifth384';
 import { FIFTH385 } from './fifth385';
 import { FIFTH392 } from './fifth392';
 import { fifth406 } from './fifth406';
@@ -32,12 +33,13 @@ export const MAP_952 = false;
 /** 381-387 Fifth: true once interiors' index has the Lisle office's door where this front has its own (house 1364: from the party wall 2.0 m, today 7.16 m, the
  *  middle of the front) and none of the five other shop bays of 1364, 1036 and 1623. Before that the story's door would stand in a shop window. */
 export const LISLE_DOOR = false;
-/** the white store at the northwest corner of W 37th St: the ground is open on every map so far, and a front without a house can be walked through. The engine's id for it
- *  goes here (asked for: outline (-37.2, -1160.68) to (-81.3, -1174.98), 15.2 m high) */
-export const CORNER_37: number | null = null;
+/** engine's map from de886e5e7 on: a house for the white store at the northwest corner of W 37th St (940064; a front without a house can be walked through) and
+ *  295 Fifth (152) at its true 70.7 m. Set true with that map */
+export const MAP_953 = false;
+export const CORNER_37: number | null = MAP_953 ? 940064 : null;
 const NEW = new Set([900031, 2834, 900109, 900110, 900111]), LATER = [...FIFTH314, ...FIFTH262, ...FIFTH444].filter((s) => MAP_952 || !NEW.has(s.gameId)), S38 = MAP_952 ? { ...STORE38, gameId: 940001 } : STORE38;
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, fifth277: FIFTH277, fifth290: FIFTH290, wilbraham: WILBRAHAM, store38: S38, fifth445: FIFTH445, gorham: GORHAM, marble: MARBLE, ...(LISLE_DOOR ? { fifth385: FIFTH385 } : {}), ...(CORNER_37 ? { fifth406: fifth406(CORNER_37) } : {}), fifth392: FIFTH392, fifth292: FIFTH292, ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, s])), ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
-export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth277: ['fifth277'], fifth290: ['fifth290'], wilbraham: ['wilbraham'], store38: ['store38'], fifth445: ['fifth445'], gorham: ['gorham'], marble: ['marble'], ...(LISLE_DOOR ? { fifth385: ['fifth385'] } : {}), ...(CORNER_37 ? { fifth406: ['fifth406'] } : {}), fifth392: ['fifth392'], fifth292: ['fifth292'], ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, [s.id]])), ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, fifth277: FIFTH277, fifth290: FIFTH290, wilbraham: WILBRAHAM, store38: S38, fifth445: FIFTH445, gorham: GORHAM, marble: MARBLE, ...(LISLE_DOOR ? { fifth385: FIFTH385 } : {}), ...(CORNER_37 ? { fifth406: fifth406(CORNER_37) } : {}), fifth384: FIFTH384, fifth392: FIFTH392, fifth292: FIFTH292, ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, s])), ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
+export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth277: ['fifth277'], fifth290: ['fifth290'], wilbraham: ['wilbraham'], store38: ['store38'], fifth445: ['fifth445'], gorham: ['gorham'], marble: ['marble'], ...(LISLE_DOOR ? { fifth385: ['fifth385'] } : {}), ...(CORNER_37 ? { fifth406: ['fifth406'] } : {}), fifth384: ['fifth384'], fifth392: ['fifth392'], fifth292: ['fifth292'], ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, [s.id]])), ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
 
 /** the kit's red brick as it comes, brown, plum, liver-gray, tan by turns, so a block is not one color */
 const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.7, 0.84, 0.86], [0.62, 0.66, 0.78], [0.86, 1.02, 1.1], [0.52, 0.64, 0.74], [0.84, 0.76, 0.78]];
@@ -53,8 +55,8 @@ function rewall(spec: BuildingSpec, wall: number, to: string): BuildingSpec { co
  *  floor in the middle, arches at the top), so the grid does not run unbroken over seventeen stories: that part is a guess */
 function big(spec: BuildingSpec): BuildingSpec {
   const S: MatKey = 'limestone_smooth', B: MatKey = 'brick', f = (kind: BuildingSpec['floors'][number]['kind'], h: number, mat: MatKey, w: number, sill: number, head: number, courseAbove?: number) => ({ kind, h, mat, trim: S, w, sill, head, surround: false, ...(courseAbove ? { courseAbove } : {}) });
-  const floors: BuildingSpec['floors'] = [{ ...spec.floors[0], h: 5.2 }, f('arched', 6.1, S, 2.5, 0.7, 5.3, 0.45), f('triple', 3.6, S, 0.95, 0.75, 2.95, 0.6), ...[3.45, 3.45, 3.45, 3.45].map((h) => f('triple', h, B, 0.95, 0.75, 2.75)), f('paired', 3.45, B, 1.25, 0.75, 2.75, 0.35), ...[3.4, 3.4].map((h) => f('triple', h, B, 0.95, 0.75, 2.7)), f('paired', 3.4, B, 1.25, 0.75, 2.7, 0.35), ...[3.35, 3.35].map((h) => f('triple', h, B, 0.95, 0.75, 2.65)), f('triple', 3.6, S, 0.95, 0.75, 2.85, 0.5), f('arched', 5.3, S, 2.3, 0.7, 4.6)];
-  const up = floors.reduce((n, q) => n + q.h, 0), cornice = { h: Math.max(1.6, 60.4 - up), proj: 1.5, frieze: S, corbel: S, cap: 'paint' as MatKey }; return { ...spec, floors, cornice, crown: 'corbel', roofH: 60.4, lots: spec.lots?.map((q) => ({ ...q, plain: true })) /* (its walls toward the block: seen from no street close by) */, tint: { ...spec.tint, brick: [0.74, 0.8, 0.78], limestone_smooth: [0.72, 0.7, 0.68], paint: [0.1, 0.12, 0.1] }, piers: { fromFloor: 3, toFloor: 12, mat: B, w: 0.85, proj: 0.16 }, faces: spec.faces.map((q) => ({ ...q, bay: 4.7, shopBay: 4.7 })) };
+  const floors: BuildingSpec['floors'] = [{ ...spec.floors[0], h: 5.2 }, f('arched', 6.1, S, 2.5, 0.7, 5.3, 0.45), f('triple', 3.6, S, 0.95, 0.75, 2.95, 0.6), ...[3.45, 3.45, 3.45, 3.45].map((h) => f('triple', h, B, 0.95, 0.75, 2.75)), f('paired', 3.45, B, 1.25, 0.75, 2.75, 0.35), ...[3.4, 3.4].map((h) => f('triple', h, B, 0.95, 0.75, 2.7)), f('paired', 3.4, B, 1.25, 0.75, 2.7, 0.35), ...(MAP_953 ? [3.4, 3.4, 3.4] : []).map((h) => f('triple', h, B, 0.95, 0.75, 2.7)), ...[3.35, 3.35].map((h) => f('triple', h, B, 0.95, 0.75, 2.65)), f('triple', 3.6, S, 0.95, 0.75, 2.85, 0.5), f('arched', 5.3, S, 2.3, 0.7, 4.6)];
+  const top = MAP_953 ? 70.7 : 60.4, up = floors.reduce((n, q) => n + q.h, 0), cornice = { h: Math.max(1.6, top - up), proj: 1.5, frieze: S, corbel: S, cap: 'paint' as MatKey }; return { ...spec, floors, cornice, crown: 'corbel', roofH: top, lots: spec.lots?.map((q) => ({ ...q, plain: true })) /* (its walls toward the block: seen from no street close by) */, tint: { ...spec.tint, brick: [0.74, 0.8, 0.78], limestone_smooth: [0.72, 0.7, 0.68], paint: [0.1, 0.12, 0.1] }, piers: { fromFloor: 3, toFloor: MAP_953 ? 15 : 12, mat: B, w: 0.85, proj: 0.16 }, faces: spec.faces.map((q) => ({ ...q, bay: 4.7, shopBay: 4.7 })) };
 }
 /** built elsewhere (chat 3 keeps the two corners of W 32nd it has already) or a landmark of its own to come */
 const SKIP = new Set([738, 1508, 4030, 494, 3981, 3317, 3325, 4908, 4910, /* gone, moved or redrawn in engine 9.4.6, not fitted yet: */ 2834, 4130, 319, 3934, 2835]), /** one face of a building: chat 3 draws 276 Fifth's W 30th St side */ SKIP_FACE = new Set(['2740_1']);

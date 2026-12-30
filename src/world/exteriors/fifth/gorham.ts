@@ -16,7 +16,7 @@ import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const X0: P2 = [-37.4, -1042.3], X1: P2 = [-37.6, -1062.8], XW: P2 = [-88, -1062.5], TOP = 43.4, MAIN = 46.7;
-const LIME: MatKey = 'limestone_smooth', STONE: V3 = [0.8, 0.75, 0.66], NEW: V3 = [0.95, 0.91, 0.82], GRAY: V3 = [0.3, 0.3, 0.3], COPPER: V3 = [0.1, 0.19, 0.14], UNDER: V3 = [0.055, 0.075, 0.06], ALU: V3 = [0.42, 0.42, 0.4], PANEL: V3 = [0.46, 0.48, 0.45], DARK: V3 = [0.05, 0.05, 0.05], BRONZE: V3 = [0.07, 0.06, 0.035];
+const LIME: MatKey = 'limestone_smooth', STONE: V3 = [0.93, 0.955, 1.0], NEW: V3 = [1.02, 1.04, 1.08], GRAY: V3 = [0.3, 0.3, 0.3], COPPER: V3 = [0.1, 0.19, 0.14], UNDER: V3 = [0.055, 0.075, 0.06], ALU: V3 = [0.42, 0.42, 0.4], PANEL: V3 = [0.46, 0.48, 0.45], DARK: V3 = [0.05, 0.05, 0.05], BRONZE: V3 = [0.07, 0.06, 0.035];
 /** levels: the base's cornice, the four floors' windows, the band under the loggia, the columns, the entablature */
 const BASE = 12.7, MID = 14.6, WINS: P2[] = [[14.75, 17.45], [19.4, 21.9], [23.7, 26.1], [28.0, 30.3]], BAND = 31.1, COL: P2 = [33.3, 38.9], ENT = 41.2, OUT = 2.4;
 let K: Kit, T: FacadeTools, L: Lod;
@@ -92,7 +92,7 @@ export const GORHAM: BuildingSpec = {
   cut: { ring: [-37.4, -1042.3, -75, -1042.1, -74.9, -1032.4, -82.3, -1032.4, -82.3, -1035.5, -87.8, -1035.5, -88, -1060.4, -88, -1062.5, -37.6, -1062.8], h: TOP }, seat: [X0, X1, XW], faces: STREET.map(([a, b]) => ({ a, b, kind: 'street' as const })), ownFar: true,
   build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => {
     K = k; T = t; L = part ? 2 : lod; begin(k, t, L, oy, 536); lend(k, t, L); masonry(k, t, L);
-    if (part) { const c: V3 = [0.4, 0.36, 0.29], F = farOnly(k, c); STREET.forEach(([a, b], i) => { const l = face(a, b), n = i ? 15 : 6; k.col = mul(c, 0.7); F.windows(0, l, 0, BASE, 2, Math.round(n / 2), true); k.wall('paint', 0, l, BASE, MID, 0.2); k.col = c; F.windows(0, l, MID, BAND, 4, n, false); F.windows(0, l, BAND, ENT, 1, n, false); k.col = COPPER; k.wall('paint', 0, l, ENT, TOP, 1.6); }); k.col = [0.3, 0.24, 0.18]; for (const [a, b] of PLAIN) { const l = face(a, b); k.wall('paint', 0, l, 0, TOP); } k.col = null; return; }
+    if (part) { const c: V3 = [0.48, 0.455, 0.4], F = farOnly(k, c); STREET.forEach(([a, b], i) => { const l = face(a, b), n = i ? 15 : 6; k.col = mul(c, 0.7); F.windows(0, l, 0, BASE, 2, Math.round(n / 2), true); k.wall('paint', 0, l, BASE, MID, 0.2); k.col = c; F.windows(0, l, MID, BAND, 4, n, false); F.windows(0, l, BAND, ENT, 1, n, false); k.col = COPPER; k.wall('paint', 0, l, ENT, TOP, 1.6); }); k.col = [0.3, 0.24, 0.18]; for (const [a, b] of PLAIN) { const l = face(a, b); k.wall('paint', 0, l, 0, TOP); } k.col = null; return; }
     STREET.forEach(([a, b], i) => {
       const len = face(a, b), five = i === 0, body = five ? len : MAIN, xs = five ? [-7.28, -4.37, -1.46, 1.46, 4.37, 7.28].map((x) => len / 2 + x) : Array.from({ length: 14 }, (_, j) => 2.97 + (j * (MAIN - 5.94)) / 13); upper(body, xs, five);
       // the base: bronze frieze, stone cornice with teeth, over both fronts

@@ -254,6 +254,15 @@ Guessed: height (16.5 m, building research, within about 1.5 m), shops and signs
 
 Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
+### 384 Fifth Avenue (block 837, lot 45; game house 1441)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| 1980s color tax photograph, Municipal Archives, https://80snyc.bdon.org/photos/1/00837/0045.jpg | 1980s | study only | All-glass front between two stone houses: six panes across, eight floors of a tall over a short pane, light metal, black sign band (a record shop) |
+| Building research, block 837 | 2026 | our own | House of 1906, 32.3 m; an alteration of 1984 is on record |
+
+**Confidence C.** **Assumed:** that the glass was there in 1974, trade (RECORDS, TAPES), window words, colors.
+
 ### 381 to 387 Fifth Avenue, southeast corner of E 36th St (game houses 1364, 1036, 1623; the story's Lisle & Associates are on 385's 11th floor)
 
 | Source | Date | License | What it shows |
