@@ -55,7 +55,7 @@
   "storeys": "30 (tax record)",
   "footprint": "as in the game",
   "use": "offices",
-  "front": "Smooth light gray stone, no classical ornament: a large round-arched open entrance hall several storeys high cut into the corner of E 25th St, wall above in tall flat piers with recessed window strips, many setbacks, plain blocky top.",
+  "front": "Smooth pale gray-white stone, upright all over: piers of full height with windows between them, mostly in pairs, dark, small ribs between the floors. FOUR CORNER HALLS: at every corner facing Madison (and by the plan at the back too, not seen) a low shoulder block with a great round arch on each street, about 15 m high, open and dark inside; above the arch a carved panel and three short upright strips. Between the two corner blocks on Madison: at the street a row of very wide dark show windows with a fine metal grid, over them a row of small round-headed windows in pairs behind carved stone grilles; five tall piers run from there to the first crest. Every step ends in the same crest: flat flutes of slightly different height, like a cut-off organ pipe row. Flagpoles slant out over the middle piers at about the fourth floor. Plain blocky top, no spire.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -67,12 +67,34 @@
     "date": "c. 1982-1987",
     "shows": "one corner from Madison Avenue, half hidden by trees, courthouse at the left",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://npgallery.nps.gov/GetAsset/d1ddb8d8-88e5-48c1-a6dc-8b4d190aa3f3",
+    "archive": "National Register file, National Park Service",
+    "date": "1964",
+    "shows": "Whole west front from the park side, straight on",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://npgallery.nps.gov/GetAsset/d1ddb8d8-88e5-48c1-a6dc-8b4d190aa3f3",
+    "archive": "National Register file, National Park Service",
+    "date": "about 1950",
+    "shows": "From the northwest: north and west side, corner hall with both arches",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://npgallery.nps.gov/GetAsset/d1ddb8d8-88e5-48c1-a6dc-8b4d190aa3f3",
+    "archive": "National Register file, National Park Service",
+    "date": "November 1976",
+    "shows": "From the east, upper part",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "Rebuilt inside and changed in the 1990s (records: 1994): compare present-day pictures with care.",
-   "Only one corner seen; the other three corners and the top still need a picture."
+   "Only one corner seen; the other three corners and the top still need a picture.",
+   "Color of the inside of the halls and of the ceiling lamps in 1974 not seen."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

@@ -9,8 +9,8 @@
    "address": "11-13 East 26th Street (6-8 East 27th Street)",
    "storeys": 21,
    "use": "offices, lofts",
-   "front": null,
-   "confidence": "D",
+   "front": "Twenty-one floors, a little taller than its eastern neighbor and clearly DARKER: brown-gray brick above a four-floor pale limestone base. Five bays of paired windows, many thin upright brick piers, narrow pale bands across at three levels in the lower half. Base with tall thin iron columns on floors 2 and 3 and small carved gables. About four floors below the top a thin ledge and pale fluted pier heads with little gables; over the last windows pale carved arches; no cornice, the piers rise a little over a flat parapet.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1912-1913",
    "builtSource": "LPC landmark record",
@@ -23,11 +23,20 @@
      "date": "c. 1982-1987",
      "shows": "view along E 26th St; this building cannot be picked out",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=200",
+     "archive": "NYC Landmarks Preservation Commission, LP-2097 (photograph Carl Forster)",
+     "date": "2001",
+     "shows": "E 26th front beside its neighbor",
+     "rights": "reference only"
     }
    ],
    "open": [
     "The photograph captioned lot 9 looks along the street past several tall fronts and a tree; which of them is this building is not certain. 21 storeys is from the record.",
-    "LPC record: neo-Gothic, limestone; architects Rouse & Goldstone."
+    "LPC record: neo-Gothic, limestone; architects Rouse & Goldstone.",
+    "Height against No. 15-19.",
+    "Grade B: LP-2097 lists alterations of the shops only, and its plates of 2001 agree with the 1980s photograph; no picture of the 1970s itself."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -69,16 +78,17 @@
    "name": "Neptune Building",
    "storeys": 12,
    "use": "offices, lofts",
-   "front": "Light gray stone corner loft: a three-storey base with tall shop windows, a floor of wide segment-arched windows and one of triple windows, then a cornice; a shaft of paired double-hung windows between continuous piers; a richly carved top of arched window groups and keystones under a toothed cornice.",
+   "front": "Twelve floors and a brick penthouse with a wooden tank. PALE GRAY stone below, light gray brick above. E 26th three bays, Madison and E 27th five. Base: segment arches two floors high with big keystones, then a floor of three-part windows on bracketed sills, then a ledge. Shaft: pairs of windows, every one with a strong bracketed sill, so the wall is full of short shadows. Floor 10: small balconies with gables; floor 11: arches with scroll keystones; floor 12 small windows; toothed cornice.",
    "sides": "The E 27th St face is long and continues the same scheme.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1909-1910",
    "builtSource": "LPC landmark record (Maynicke & Franke)",
    "open": [
     "About 12 storeys counted in the photograph; records give 12.5 to 13.",
     "A dark roof structure stands at the far end of the Madison Avenue side.",
-    "The E 26th St front is not photographed. 2015 and 2017 alteration years: later changes possible."
+    "The E 26th St front is not photographed. 2015 and 2017 alteration years: later changes possible.",
+    "Grade B: LP-2097 lists alterations of the shops only, and its plates of 2001 agree with the 1980s photograph; no picture of the 1970s itself."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -86,7 +96,23 @@
     "date": "1909-10",
     "storeys": "12 and penthouse",
     "materials": "Steel frame with limestone, brick and terra-cotta facing"
-   }
+   },
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00856/0058.jpg",
+     "archive": "80s.nyc",
+     "date": "c. 1982-1987",
+     "shows": "front",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=201",
+     "archive": "NYC Landmarks Preservation Commission, LP-2097 (photograph Carl Forster)",
+     "date": "2001",
+     "shows": "E 26th front",
+     "rights": "reference only"
+    }
+   ]
   },
   "7501": {
    "address": "50 Madison Avenue, NW corner of E 26th St",
@@ -115,9 +141,9 @@
   "7502": {
    "address": "213-231 Fifth Avenue (1-9 East 26th Street, 2-4 East 27th Street), whole Fifth Ave front from E 26th to E 27th St",
    "name": "Brunswick Building",
-   "storeys": 13,
+   "storeys": "12 (report); 11 rows of windows counted on the plate of 2001",
    "use": "offices, showrooms",
-   "front": "Whole front on Fifth, 13 storeys: base of two or three storeys in light stone with tall piers, dark red-brown brick shaft with a close grid of single windows, a band of small balconies near the top and a very deep cornice.",
+   "front": "NOT thirteen floors: the report says twelve, in the sharp 2001 picture I count ELEVEN rows of windows (two in the base, one pale, seven brick, one arched); the twelfth may be a half floor over the shops. Fifth: eleven bays, 26th and 27th nine each. Floors 1 and 2: pale limestone, banded piers, wide openings two floors high with carved panels and thin iron columns. Floor 3: pale, banded piers, garlands. From there a red-brown brick wall with windows IN PAIRS, each with a pale splayed lintel. Every few bays the paired windows of rows 8 to 10 stand in tall pale carved frames, with a small stone balcony under row 8. Pale garlands and big brackets over row 10 carry one unbroken thin iron balcony the whole length. Behind it the top row: ROUND ARCHED windows in pale surrounds, two by two. Then a dark metal cornice, very deep.",
    "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1906-1907",
@@ -125,7 +151,8 @@
    "photos1980s": false,
    "open": [
     "LPC record: Beaux-Arts, limestone on a steel frame.",
-    "The photograph is filed under the old lot 1."
+    "The photograph is filed under the old lot 1.",
+    "Shop fronts of 1974."
    ],
    "extraPhotos": [
     {
@@ -143,6 +170,20 @@
      "date": "received March 1968, taken before",
      "shows": "both fronts, whole, sharp",
      "rights": "NYPL; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#708446f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "received March 1968",
+     "shows": "front",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=210",
+     "archive": "NYC Landmarks Preservation Commission, LP-2097 (photograph Carl Forster)",
+     "date": "2001",
+     "shows": "Fifth and E 26th, sharp",
+     "rights": "reference only"
     }
    ],
    "report": {
@@ -158,8 +199,8 @@
    "name": "Madison Square Building",
    "storeys": 20,
    "use": "offices, lofts",
-   "front": "E 27th St side: tall tower of tan-brown brick with rows of windows and light stone vertical strips, and a dark projecting cornice near the top.",
-   "confidence": "C",
+   "front": "Twenty floors. The eastern, PALER one of the two towers on the park side. Base of three floors: limestone, pointed-looking hoods over the entrances, flat segment arches on floor 3, small beasts under the ledge. Shaft: three wide bays of two windows and a narrow one-window bay at each end, between strong pale upright piers that run unbroken to about floor 17, where a flat arch closes each wide bay. There a ledge with dark carved brackets. Above it three more floors between tall slim piers, three narrow windows in each wide bay, closed by arches; then a copper cornice, far out, dark in the black and white picture.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1910-1912",
    "builtSource": "LPC landmark record (Maynicke & Franke)",
@@ -172,11 +213,19 @@
      "date": "c. 1982-1987",
      "shows": "upper part of the E 27th St side, behind the Neptune Building at the right",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=200",
+     "archive": "NYC Landmarks Preservation Commission, LP-2097 (photograph Carl Forster)",
+     "date": "2001",
+     "shows": "E 26th front beside its neighbor",
+     "rights": "reference only"
     }
    ],
    "open": [
-    "No photograph of its own (condominium lot); only the upper part of the E 27th St side is seen in the lot 58 photograph. The E 26th St front is not seen.",
-    "20 storeys is from the record. A 2005 filing raises the height from 240 to 260 ft at 20 storeys; the game has 84.6 m: check the height."
+    "20 storeys is from the record. A 2005 filing raises the height from 240 to 260 ft at 20 storeys; the game has 84.6 m: check the height.",
+    "The report lists nothing changed but the shops, so the 2001 state is taken for 1974.",
+    "Grade B: LP-2097 lists alterations of the shops only, and its plates of 2001 agree with the 1980s photograph; no picture of the 1970s itself."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",

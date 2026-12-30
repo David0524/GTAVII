@@ -126,15 +126,32 @@
    "address": "47 West 28th Street",
    "storeys": 5,
    "use": "shop, floors above",
-   "front": "Cream or light gray painted row house, 3 upper floors of 3 windows with flat hoods, dark cornice. The second floor is covered by a flat light gray panel front; shop and a dark doorway at street level.",
-   "confidence": "C",
+   "front": "The middle bay stands FORWARD of the wall, floors 2 to 4, with fluted half columns beside every window and ledges with garlands between the floors; one wide window in it, one narrow at each side. Dark bracketed cornice, the middle part forward too. Painted cream or gray in the 1980s. By the report the front is of 1892, unchanged above the shop but for the parapet (gone before 1940) and paint.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1852",
    "builtSource": "landmark record (LPC)",
    "name": "Tin Pan Alley",
    "open": [
     "The photograph shows 5 levels; records and game have 4.",
-    "1980s shop sign in blue, not fully readable."
+    "1980s shop sign in blue, not fully readable.",
+    "Paint of 1974."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00830/0011.jpg",
+     "archive": "80s.nyc",
+     "date": "c. 1982-1987",
+     "shows": "front",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2626.pdf#page=44",
+     "archive": "NYC LPC, LP-2626",
+     "date": "December 2019",
+     "shows": "Front, color",
+     "rights": "reference only"
+    }
    ]
   },
   "12": {
@@ -153,9 +170,19 @@
    "address": "43 West 28th Street",
    "storeys": 5,
    "use": "shops, floors above",
-   "front": "Light painted brick row house: 2 upper floors of 3 windows with dark hoods, dark cornice; below them a projecting angled bay window one storey high, then a dark shop storey and a sunken or ground shop, with steps at the right.",
+   "front": "Unchanged. The bay window over the shop is wide, almost the whole front, with slanting cream sides and dark wood; under it a dark shop floor and stairs at the right.",
    "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00830/0013.jpg",
+     "archive": "80s.nyc",
+     "date": "c. 1982-1987",
+     "shows": "front",
+     "rights": "reference only"
+    }
+   ],
+   "open": []
   },
   "14": {
    "address": "41 West 28th Street",

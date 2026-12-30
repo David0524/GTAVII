@@ -17,7 +17,7 @@
   "storeys": 16,
   "footprint": "as in the game",
   "use": "offices and lofts, shops below",
-  "front": "Tall corner loft of light limestone and buff brick: a three-storey base of wide piers with large windows under a cornice, a ten-storey shaft of closely spaced windows, a three-storey top with pilasters and a projecting cornice.",
+  "front": "Tan to yellow-tan stone and brick, warmer than \"light limestone\" says; brown in shade.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -29,6 +29,13 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00850/0001.jpg",
+    "archive": "80s.nyc",
+    "date": "c. 1982-1987",
+    "shows": "front",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",

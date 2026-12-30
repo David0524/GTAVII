@@ -349,7 +349,7 @@
   "storeys": "6 and a set-back roof storey (counted); 7 (records)",
   "footprint": "as in the game",
   "use": "offices, shop below",
-  "front": "Light masonry corner building: narrow Fifth Ave end with 3 windows per floor on five floors, long W 25th St side with wide dark window bands between light spandrels; heavy projecting cornice and a set-back roof storey; white hoarding around the ground floor.",
+  "front": "Six floors in cream-gray terracotta. W 25th: broad plain wall at both ends, in the middle five rows of three wide window groups, one ledge under each row; heavy cornice; behind it a plain high parapet. The ground floor in the 1980s picture is a closed white wall with small openings; the granite front and the canopy are of 1991.",
   "report": {
    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
    "title": "Madison Square North Historic District, LP-2097 (2001)",
@@ -368,11 +368,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=202",
+    "archive": "NYC Landmarks Preservation Commission, LP-2097 (photograph Carl Forster)",
+    "date": "2001",
+    "shows": "W 25th front",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Was the ground floor front different in 1974? The hoarding hides it."
+   "Ground floor and lettering on the parapet in 1974. The letters of 2001 are later than the photograph of the 1980s shows.",
+   "Grade B holds for the upper floors, not for the ground floor."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -524,7 +532,7 @@
   "storeys": "11 (records); at least 9 visible, top cut off",
   "footprint": "as in the game",
   "use": "offices, lofts, shop below",
-  "front": "Very narrow Beaux-Arts tower front of light stone and terracotta with one central curved bay of dark metal windows running up the upper floors between ornamented piers; dark cornice and balcony bands below; large second-floor window and shop sign.",
+  "front": "Eleven floors with a steep dark mansard and curved gable. Very narrow. One dark metal bay window, curved, runs up the middle from floor 5 to 9; brick piers with pale corner stones at both sides, small windows with carved frames on floors 3 and 4. Dark curved iron balconies on big scroll brackets over floor 2 and at floor 10. South side: brick under cement and paint.",
   "report": {
    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
    "title": "Madison Square North Historic District, LP-2097 (2001)",
@@ -543,11 +551,26 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0043.jpg",
+    "archive": "80s.nyc",
+    "date": "c. 1982-1987",
+    "shows": "front",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=204",
+    "archive": "NYC Landmarks Preservation Commission, LP-2097 (photograph Carl Forster)",
+    "date": "2001",
+    "shows": "Fifth and Broadway fronts",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s shop sign, not legible."
+   "1980s shop sign, not legible.",
+   "Grade B: LP-2097 lists alterations of the shops only, and its plates of 2001 agree with the 1980s photograph; no picture of the 1970s itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -881,10 +904,10 @@
   "builtSource": "landmark building database (LPC)",
   "demolished": null,
   "heightM": 90.7,
-  "storeys": "24 (records)",
+  "storeys": "20 (report, and about 20 rows on the plate of 2001); 24 in the city record",
   "footprint": "as in the game",
   "use": "offices, lofts",
-  "front": "Only a part is visible beside No. 210: light terracotta lower floors with paired windows and a lighter brick shaft with regular windows above.",
+  "front": "TWENTY floors by the report (the city record says 24). White terracotta front on Fifth, three bays: a deep round-arched entrance at the left with a carved frame, a base of about four floors with wide windows between tall pale piers, then paired and grouped windows with bracketed sills and thin moldings, pale from bottom to top; a rich pointed parapet. The bare south side, high over its neighbors and seen from the whole square: brick with pale terracotta bands and panels and some windows. A small two-story tower of brick and terracotta on the roof.",
   "report": {
    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
    "title": "Madison Square North Historic District, LP-2097 (2001)",
@@ -903,11 +926,19 @@
     "date": "c. 1982-1987",
     "shows": "part of the front beside No. 210",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf#page=205",
+    "archive": "NYC Landmarks Preservation Commission, LP-2097 (photograph Carl Forster)",
+    "date": "2001",
+    "shows": "Fifth Avenue, whole height",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "No photograph of its own (old lot 44). Storeys, top and base not seen."
+   "20 or 24 floors.",
+   "Grade B: LP-2097 lists alterations of the shops only, and its plates of 2001 agree with the 1980s photograph; no picture of the 1970s itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
