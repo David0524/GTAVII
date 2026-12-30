@@ -17,11 +17,21 @@
    "address": "479-485 Fifth Avenue, NE corner of E 41st St",
    "storeys": "14 (records); 9 window levels can be counted at the corner",
    "use": "offices, shops below",
-   "front": "Chamfered corner block: shaft of very dark brick with a light sill band at every floor and paired double-hung windows, under a dark top cornice; below it a white base of two floors with tall windows, a cornice between them, and an orange sign band over the shop glazing. The left edge is cut off, so the bays cannot be counted.",
-   "confidence": "C",
+   "front": "Chamfered corner block: shaft of very dark brick with a light sill band at every floor and paired double-hung windows, under a dark top cornice; below it a white base of two floors with tall windows, a cornice between them, and an orange sign band over the shop glazing. The left edge is cut off, so the bays cannot be counted. In 1936 the base windows were divided by slim white colonnettes and the chamfer carried a '485' sign.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "The photograph gives 9 window levels from the shop glazing to the top; the records and the game have 14 (62.5 m): check the height against another picture."
+    "The photograph gives 9 window levels from the shop glazing to the top; the records and the game have 14 (62.5 m): check the height against another picture.",
+    "Grade B: same front in the picture (1936) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708707f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1936",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "4": {
@@ -176,10 +186,20 @@
    "storeys": "21 (records); about 20 can be counted, upper floors blur",
    "use": "offices, bank-like base",
    "front": "Slender white tower with punched windows, several grouped under small arches low on the shaft; tall base of white stone with high round-arched windows (4 visible on the left face, 3 on the right), small pedimented doors or windows at the corner, and a heavy cornice above.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "The use of the arched base cannot be read from the photograph."
+    "The use of the arched base cannot be read from the photograph.",
+    "Grade B: same front in the picture (August, 1929) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712990f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "August, 1929",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "999": {

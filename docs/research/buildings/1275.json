@@ -40,7 +40,7 @@
    }
   ],
   "use": "offices, shops",
-  "front": "Large light masonry corner block: regular rows of single windows on both fronts, the top two storeys drawn together in tall round-headed arches under a projecting cornice, a plain stone band and shop fronts at the bottom.",
+  "front": "Large light masonry corner block: regular rows of single windows on both fronts, the top two storeys drawn together in tall round-headed arches under a projecting cornice, a plain stone band and shop fronts at the bottom. Original base: tall arched windows on both Fifth Avenue and 40th Street, a carved cornice above, and F. W. Woolworth's shop at street level in 1936.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -52,13 +52,21 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708668f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "July 17, 1936",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The city records list only the 1988 building on this lot.",
    "11 storeys counted at a slant, so about; height is estimated from that.",
-   "The outline is assumed."
+   "The outline is assumed.",
+   "Grade B for the upper shaft (picture of about 1928 and the 1980s agree). TRAP below: the tall arched base of 1936 was gone by the 1980s, year not known."
   ],
   "verdict": "wrong building",
   "why": "The game has an invented 5-storey tenement of 18.7 m on this corner. A big light masonry office block of about 11 storeys stood here."

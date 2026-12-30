@@ -221,8 +221,8 @@
    "address": "424-434 Fifth Avenue, between W 38th and W 39th Sts (Lord & Taylor Building)",
    "storeys": 12,
    "use": "department store",
-   "front": "Gray brick and terra cotta Italian Renaissance Revival block: light stone two-storey base with wide show windows, a band cornice, a shaft of paired windows, a tall arched top stage and a very deep projecting cornice.",
-   "confidence": "C",
+   "front": "Gray brick and terra cotta Italian Renaissance Revival block: light stone two-storey base with wide show windows, a band cornice, a shaft of paired windows, a tall arched top stage and a very deep projecting cornice. In 1931 the Fifth Avenue base had a tall round-arched central entrance and a balustraded ledge above the show windows.",
+   "confidence": "B",
    "verdict": "wrong front",
    "name": "Lord & Taylor Building",
    "built": "1913-1914",
@@ -231,7 +231,17 @@
    "why": "A 2019 filing raised the building from 12 storeys (166 ft) to 13 (197 ft); the game's 61.4 m and 14 floors are at or above the later height. In 1974 it was about 50.6 m.",
    "open": [
     "The filing may never have been built, and the footprint height of 61.4 m may include roof structures: check before lowering.",
-    "The photograph allows about 11-12 storeys; a dark object hides the lower left."
+    "The photograph allows about 11-12 storeys; a dark object hides the lower left.",
+    "Grade B: same front in the picture (May 31, 1931) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708653f-b",
+     "archive": "OldNYC, New York Public Library",
+     "date": "May 31, 1931",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "58": {

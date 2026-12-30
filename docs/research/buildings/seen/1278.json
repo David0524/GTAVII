@@ -10,11 +10,21 @@
    "storeys": 38,
    "use": "offices, shops",
    "front": "Light brick setback skyscraper: base of about four storeys with wide windows between stone piers, shaft of small paired windows, many setbacks near the top and a slender upper tower.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
     "Storeys not counted.",
-    "Tax record says altered 2019: the lower floors today may differ."
+    "Tax record says altered 2019: the lower floors today may differ.",
+    "Grade B: same front in the picture (About 1929) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708809f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "About 1929",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "8": {

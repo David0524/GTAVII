@@ -21,7 +21,7 @@
   "storeys": "14 (records); 9 window levels can be counted at the corner",
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Chamfered corner block: shaft of very dark brick with a light sill band at every floor and paired double-hung windows, under a dark top cornice; below it a white base of two floors with tall windows, a cornice between them, and an orange sign band over the shop glazing. The left edge is cut off, so the bays cannot be counted.",
+  "front": "Chamfered corner block: shaft of very dark brick with a light sill band at every floor and paired double-hung windows, under a dark top cornice; below it a white base of two floors with tall windows, a cornice between them, and an orange sign band over the shop glazing. The left edge is cut off, so the bays cannot be counted. In 1936 the base windows were divided by slim white colonnettes and the chamfer carried a '485' sign.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -33,11 +33,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708707f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1936",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The photograph gives 9 window levels from the shop glazing to the top; the records and the game have 14 (62.5 m): check the height against another picture."
+   "The photograph gives 9 window levels from the shop glazing to the top; the records and the game have 14 (62.5 m): check the height against another picture.",
+   "Grade B: same front in the picture (1936) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -693,11 +701,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712990f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "August, 1929",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The use of the arched base cannot be read from the photograph."
+   "The use of the arched base cannot be read from the photograph.",
+   "Grade B: same front in the picture (August, 1929) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

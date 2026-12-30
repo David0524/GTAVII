@@ -1115,7 +1115,7 @@
   "storeys": 5,
   "footprint": "as in the game",
   "use": "house converted to shops and offices",
-  "front": "Narrow red-brown brick and brownstone house front with a projecting bay over the lower floors, rows of windows above and a cornice with a small top floor; a sidewalk shed with signs covers the ground floor.",
+  "front": "Narrow red-brown brick and brownstone house front with a projecting bay over the lower floors, rows of windows above and a cornice with a small top floor; a sidewalk shed with signs covers the ground floor. In 1936 the front ended in a stone balustrade, and the entrance at the left of the bay had a latticed balcony above it.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1127,11 +1127,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712641f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "July 13, 1936",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Records: 4.5 storeys, altered 1983."
+   "Records: 4.5 storeys, altered 1983.",
+   "Grade B: same front in the picture (July 13, 1936) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1178,11 +1186,19 @@
     "date": "2011",
     "shows": "description of the front and side walls; view c. 1905 and c. 1936, tax photograph c. 1939, photographs of 2011",
     "rights": "City report; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712641f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "July 13, 1936",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "B",
   "openQuestions": [
-   "Grade B: base, balcony of the 11th storey and cornices were repaired with copies much later; the form is unchanged."
+   "Grade B: base, balcony of the 11th storey and cornices were repaired with copies much later; the form is unchanged.",
+   "Also seen in a dated old picture."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1205,7 +1221,7 @@
   "storeys": "6 (records; the photograph agrees roughly)",
   "footprint": "as in the game",
   "use": "flats or offices",
-  "front": "Dark brown brick front with regular square windows and a black fire escape; flat top; a sidewalk shed hides the ground floor.",
+  "front": "Dark brown brick front with regular square windows and a black fire escape; flat top; a sidewalk shed hides the ground floor. In 1936: three upper floors of three windows each, a polygonal oriel at the middle of the second floor and a wide glazed shop front.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1217,11 +1233,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712643f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "July 13, 1936",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "An alteration of 1981 is on record; the game has 7 floors."
+   "An alteration of 1981 is on record; the game has 7 floors.",
+   "TRAP: the front changed between the old picture (July 13, 1936) and the 1980s photograph, year not known: which state stood in 1974 is not proven. In 1936 No. 36 was a stone-fronted house with hooded windows, a carved top cornice and a second-floor oriel over a shop, while the 1980s picture shows a plain brick front with a black fire escape and no cornice or oriel."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1266,12 +1290,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713003f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "About 1928",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "B",
   "openQuestions": [
    "The gilt ornament and the crown cannot be made out in this photograph.",
-   "Grade B: words of November 1974 and the 1980s photograph agree."
+   "Grade B: words of November 1974 and the 1980s photograph agree.",
+   "Also seen in a dated old picture."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

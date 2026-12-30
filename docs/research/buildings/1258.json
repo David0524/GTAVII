@@ -143,11 +143,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708775f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "October 1, 1930",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Alterations of 1981 and 1997 are on record; the lower floors may differ from 1974."
+   "Alterations of 1981 and 1997 are on record; the lower floors may differ from 1974.",
+   "Grade B: same front in the picture (October 1, 1930) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -202,11 +210,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708775f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "October 1, 1930",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Seen through bare trees from Bryant Park side of the street; storeys not countable, 33 is the record's number."
+   "Seen through bare trees from Bryant Park side of the street; storeys not countable, 33 is the record's number.",
+   "Grade B: same front in the picture (October 1, 1930) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -282,13 +298,21 @@
     "date": "2010",
     "shows": "description of the Fifth Avenue, 42nd Street, west and north fronts; photographs of 2010",
     "rights": "City report; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708782f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "January 16, 1931",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "B",
   "openQuestions": [
    "Storeys are the record's; the photograph shows the tower from far off and the street front only in part.",
    "Storeys: the report's summary says 59, the records 58.",
-   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself."
+   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself.",
+   "Also seen in a dated old picture."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

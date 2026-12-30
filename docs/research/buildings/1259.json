@@ -522,7 +522,7 @@
    }
   ],
   "use": "shops, floors above",
-  "front": "Narrow light front of one wide bay: three upper floors each with a three-part window in a thin frame, a dark projecting cornice above, a second floor with one wide shop window and the shop front below, with sign bands.",
+  "front": "Narrow light front of one wide bay: three upper floors each with a three-part window in a thin frame, a dark projecting cornice above, a second floor with one wide shop window and the shop front below, with sign bands. In 1927: a fourth upper storey with three windows under a mansard roof, and a wide shallow arch over the two-level shop front.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -534,12 +534,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708827f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "December 14, 1927",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
    "1980s shop signs not legible.",
-   "Five levels are visible; the 2012 filing says 6 storeys and 90 ft."
+   "Five levels are visible; the 2012 filing says 6 storeys and 90 ft.",
+   "TRAP: the front changed between the old picture (December 14, 1927) and the 1980s photograph, year not known: which state stood in 1974 is not proven. Both show the narrow front with three floors of three-part windows (middle light wider) beside an eight-storey neighbour, but the 1927 top storey, mansard roof and wide arched base are gone by the 1980s."
   ],
   "verdict": "missing",
   "why": "The game has nothing here. A light 5- to 6-storey shop building, 24.1 m, stood here."
