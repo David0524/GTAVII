@@ -7,7 +7,7 @@ import ROWS from './side_houses.json';
 import { begin, paint, plain, win, type V3 } from './parts';
 import { house, onBrick } from './w23south';
 
-interface Row { id: number; address: string; street: number; storeys: number; wall: string; conf: string; bays?: number; raised?: boolean; attic?: boolean; stoop?: boolean; fire?: string; crown: string; trim: string; heads: string; wide?: boolean; shop?: boolean; base?: string; north: boolean; h: number; f: number[][] }
+interface Row { ave?: number; id: number; address: string; street: number; storeys: number; wall: string; conf: string; bays?: number; raised?: boolean; attic?: boolean; stoop?: boolean; fire?: string; crown: string; trim: string; heads: string; wide?: boolean; shop?: boolean; base?: string; north: boolean; h: number; f: number[][] }
 const rand = (n: number, q: number) => { const v = Math.sin(n * 12.9898 + q * 78.233) * 43758.5453; return v - Math.floor(v); };
 /** wall by its word in the record: the set and its reflectance */
 const WALLS: Record<string, [MatKey, V3]> = {
@@ -19,12 +19,13 @@ const TRIM: Record<string, V3> = { dark: [0.055, 0.05, 0.047], black: [0.04, 0.0
 const DOORS: V3[] = [[0.1, 0.05, 0.03], [0.05, 0.08, 0.055], [0.04, 0.04, 0.045], [0.16, 0.03, 0.025], [0.06, 0.07, 0.12], [0.19, 0.12, 0.06]], SILLS: V3[] = [[1.1, 1.05, 0.95], [0.85, 0.8, 0.75], [0.6, 0.5, 0.45]];
 
 function make(r: Row): BuildingSpec[] {
-  const [mat, c0] = WALLS[r.wall] ?? WALLS.brick, v = 0.93 + rand(r.id, 1) * 0.14, c = c0.map((q, i) => q * v * (1 + (rand(r.id, 2 + i) - 0.5) * 0.05)) as V3, loft = !!r.wide && r.storeys >= 5, L = Math.max(...r.f.map((q) => Math.hypot(q[2] - q[0], q[3] - q[1])));
+  const [mat, c0] = WALLS[r.wall] ?? WALLS.brick, v = 0.93 + rand(r.id, 1) * 0.14, c = c0.map((q, i) => q * v * (1 + (rand(r.id, 2 + i) - 0.5) * 0.05)) as V3, loft = !!r.wide && r.storeys >= 5, L = Math.max(...r.f.filter((q) => !q[4]).map((q) => Math.hypot(q[2] - q[0], q[3] - q[1])));
   const ch = r.crown === 'bracket' ? Math.min(1.25, r.h * 0.075) : r.crown === 'plain' ? 0.75 : 0.85, attic = r.attic && L > 4.5 ? Math.min(3.0, r.h * 0.2) : 0, body = r.h - ch - attic;
   const shop = !!r.shop || (loft && r.storeys >= 6), foot = shop ? Math.min(4.6, Math.max(3.5, body / r.storeys * 1.15)) : r.raised ? Math.min(2.5, body / (r.storeys + 0.6) * 0.75) : body / r.storeys, up = Math.max(1, r.raised && !shop ? r.storeys : r.storeys - 1), p = (body - foot) / up;
   const base: MatKey = r.base === 'stone' ? 'limestone' : r.base ? 'brick_paint' : mat, two = (r.base === 'brownstone' || r.base === 'painted') && mat !== 'brick_paint';
-  const faces = r.f.map((q): FaceSpec => { const l = Math.hypot(q[2] - q[0], q[3] - q[1]), m = l < 3 ? 0.2 : 0.4, share = l / L, n = Math.max(1, Math.round((r.bays ?? Math.max(loft ? 1 : 2, Math.round(L / (loft ? 4.5 : L > 11 ? 2.7 : 2.15)))) * share)); return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', margin: m, bay: (l - 2 * m) / n, shopBay: l < 9 ? (l - 2 * m) / Math.max(1, Math.round(l / 3.6)) : 4.3, ...(r.fire && l === L ? { fireEscape: { bays: r.fire === 'wide' ? Array.from({ length: n }, (_, j) => j) : n > 6 ? [1, n - 2] : [Math.floor(n / 2)], fromFloor: 1 } } : {}) }; });
-  const bay = faces[0].bay!, w = loft ? Math.max(0.7, bay * 0.27) : Math.min(bay - 0.75, 0.92 + rand(r.id, 6) * 0.2), kind = loft ? (rand(r.id, 7) < 0.45 && bay > 2.6 ? 'paired' : 'triple') : r.heads === 'arched' ? 'arched' : 'single';
+  const meet = (a: number[], b: number[]) => Math.hypot(a[2] - b[0], a[3] - b[1]) < 0.05;
+  const faces = r.f.map((q): FaceSpec => { const l = Math.hypot(q[2] - q[0], q[3] - q[1]), m = l < 3 ? 0.2 : 0.4, share = l / L, n = q[4] ? Math.max(1, Math.round(l / (loft ? 4.5 : 3.1))) : Math.max(1, Math.round((r.bays ?? Math.max(loft ? 1 : 2, Math.round(L / (loft ? 4.5 : L > 11 ? 2.7 : 2.15)))) * share)); return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', margin: m, bay: (l - 2 * m) / n, shopBay: l < 9 ? (l - 2 * m) / Math.max(1, Math.round(l / 3.6)) : 4.3, ...(r.f.some((o) => o !== q && meet(o, q) && o[4] !== q[4]) ? { hipA: true } : {}), ...(r.f.some((o) => o !== q && meet(q, o) && o[4] !== q[4]) ? { hipB: true } : {}), ...(r.fire && l === L ? { fireEscape: { bays: r.fire === 'wide' ? Array.from({ length: n }, (_, j) => j) : n > 6 ? [1, n - 2] : [Math.floor(n / 2)], fromFloor: 1 } } : {}) }; });
+  const bay = Math.min(...faces.filter((_, i) => !r.f[i][4]).map((q) => q.bay!)), w = loft ? Math.max(0.7, bay * 0.27) : Math.min(bay - 0.75, 0.92 + rand(r.id, 6) * 0.2), kind = loft ? (rand(r.id, 7) < 0.45 && bay > 2.6 ? 'paired' : 'triple') : r.heads === 'arched' ? 'arched' : 'single';
   const floor = (i: number): FloorSpec => ({ kind, h: p, mat, w: kind === 'paired' ? Math.min(1.25, bay * 0.3) : Math.max(0.6, w), sill: !loft && i === 0 && r.raised ? 0.4 : Math.min(0.8, p * 0.24), head: Math.max(p * 0.72, p - (i === up - 1 && !loft ? 0.75 : 0.55)) - (kind === 'arched' ? 0.35 : 0), ...(loft ? { surround: false } : {}), ...(loft && (i === 0 || i === up - 2) ? { courseAbove: 0.3 } : {}) }) as FloorSpec;
   const floors: FloorSpec[] = [shop ? { kind: 'shop', h: foot, mat: base === 'limestone' ? 'limestone' : mat, courseAbove: 0.2 } : { kind: 'single', h: foot, mat: base, w: Math.max(0.6, Math.min(w, 1.0)), sill: r.raised ? foot * 0.42 : 0.95, head: foot - (r.raised ? 0.4 : 0.6), courseAbove: 0.18, surround: false } as FloorSpec, ...Array.from({ length: up }, (_, i) => floor(i))];
   const paintT = mat === 'brick_paint' ? onBrick(c) : two ? onBrick(r.base === 'brownstone' ? [0.215, 0.14, 0.1] : [0.3, 0.29, 0.26]) : onBrick([0.2, 0.17, 0.14]), stone = r.wall === 'white' || r.wall === 'pale' || r.wall === 'gray' ? SILLS[0] : SILLS[Math.floor(rand(r.id, 8) * 3)];
@@ -48,5 +49,5 @@ function make(r: Row): BuildingSpec[] {
   return [spec, door];
 }
 const GROUPS: Record<string, string[]> = {}, ALL: BuildingSpec[] = [];
-for (const r of ROWS as unknown as Row[]) { const s = make(r); ALL.push(...s); const x = r.f[0][0]; (GROUPS[`cs_${r.street}${r.north ? 'n' : 's'}_${Math.floor(-x / 45)}`] ??= []).push(...s.map((q) => q.id)); }
+for (const r of ROWS as unknown as Row[]) { const s = make(r); ALL.push(...s); const x = r.f[0][0]; (GROUPS[r.ave ? `cs_a${r.ave}${r.f[0][0] < ({ 6: -398, 7: -602, 8: -877, 9: -1150 } as Record<number, number>)[r.ave] ? 'w' : 'e'}_${Math.floor(r.f[0][1] / 45)}` : `cs_${r.street}${r.north ? 'n' : 's'}_${Math.floor(-x / 45)}`] ??= []).push(...s.map((q) => q.id)); }
 export const SIDE: BuildingSpec[] = ALL, SIDE_GROUPS: Record<string, string[]> = GROUPS;

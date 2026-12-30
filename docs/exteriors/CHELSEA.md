@@ -52,9 +52,13 @@ Not drawn yet: the church at W 28th and Ninth (4849 to 4852, the engine's own sh
 and those too high on the map (LOWER_IN for 136-140; 124-128, 322-324, 336, 350-352, 204). 252 Seventh (the Veterans Administration, 5669 and 5663) is a guess but for outline, height and use: two photo sets of 1973 at NYU are still to be seen.
 
 ## Side streets (12-30)
-`side.ts` builds 409 houses of W 21st to W 27th (and W 23rd west of Ninth) from one table, `side_houses.json`, which `tools/exteriors/chelsea/side.py` and `side_faces.ts` write from building research 2's records and the city data. Each row says what the record
+`side.ts` builds 454 houses of W 21st to W 27th, W 23rd west of Ninth and Eighth and Ninth Avenue (45, `ave`: shop at the foot, corner houses with their side street wall) from one table, `side_houses.json`, which `tools/exteriors/chelsea/side.py` and `side_faces.ts` write from building research 2's records and the city data. Each row says what the record
 leaves open (`guess`: wall 49, bays about 300, crown about 130 of them). Shops are the kit's, without names. Not in it: houses with a front of their own, shapes of their own (chapels, garages), and those whose height on the map does not fit (chelsea_side_left.txt).
 The stoops stand up to 1.9 m on the walk and have no collision yet. To write the table again: `git fetch`, then the two commands at the head of `side.py`; do it after every new map.
+
+## London Terrace (12-30)
+`terrace.ts`, record 721 (B), photograph https://80snyc.bdon.org/photos/1/00721/0007.jpg. 71 pieces of the map (`terrace_rings.json`, written by `tools/exteriors/chelsea/terrace.ts`), in eight groups. Guessed: window widths and rhythm, where the porches on W 24th stand, all shops and
+the gardens' sides. A piece that stands on a lower roof starts there, and walls two pieces share are drawn by one or neither: `TERRACE_FROM` says from which height the gap check has to count.
 
 ## Names (12-30)
 `names.ts` hangs narrative's boards from content/signs_chelsea.json (its copy here is narrative's file, change it there): by game id, wall and first bay. A house in that file carries no stock board.

@@ -1,0 +1,6 @@
+/** The outlines of London Terrace's 72 pieces out of the city data: npx tsx tools/exteriors/chelsea/terrace.ts > src/world/exteriors/chelsea/terrace_rings.json */
+import fs from 'node:fs'; import path from 'node:path'; import { readChunk } from '../../../src/shared/chunkFormat';
+const D = path.resolve('public/data/chunks'), out: { id: number; h: number; p: number[] }[] = [];
+for (const f of fs.readdirSync(D)) { const m = /^(-?\d+)_(-?\d+)\.bin$/.exec(f); if (!m || +m[1] > -5 || +m[1] < -8 || +m[2] !== -1) continue; const [i, j] = [+m[1], +m[2]], b = fs.readFileSync(path.join(D, f));
+  for (const q of readChunk(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer).buildings) if ((q.id >= 4303 && q.id <= 4333) || (q.id >= 5277 && q.id <= 5316)) { const r = q.rings[0] as unknown as number[], p: number[][] = []; for (let k = 0; k < r.length; k += 2) p.push([+(r[k] + (i + 0.5) * 200).toFixed(2), +(r[k + 1] + (j + 0.5) * 200).toFixed(2)]); let A = 0; p.forEach((a, n) => { const c = p[(n + 1) % p.length]; A += a[0] * c[1] - c[0] * a[1]; }); if (A > 0) p.reverse(); out.push({ id: q.id, h: +q.height.toFixed(1), p: p.flat() }); } }
+process.stdout.write('[\n' + out.sort((a, b) => a.id - b.id).map((o) => JSON.stringify(o)).join(',\n') + '\n]\n');

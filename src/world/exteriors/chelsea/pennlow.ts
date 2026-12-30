@@ -14,8 +14,8 @@ const NO315 = house({ id: 1177, name: '315 West 23rd Street', h: 50.5, cornice: 
   floors: [{ kind: 'shop', h: 4.6, mat: 'limestone_smooth', courseAbove: 0.35 }, { kind: 'arched', h: 4.2, mat: 'limestone_smooth', w: 1.9, sill: 0.4, head: 3.5, courseAbove: 0.3 }, ...up(10, { kind: 'single', h: 3.58, mat: 'brick_paint', w: 1.35, sill: 0.8, head: 2.75, surround: false }), { kind: 'arched', h: 4.0, mat: 'brick_paint', w: 1.35, sill: 0.8, head: 2.9 }] });
 
 /** a wall-by-wall builder on the map's own outline: edges run so that the outward side is (-tz, tx) */
-type Wall = (k: Kit, l: Lod, t: FacadeTools, L: number, i: number) => void;
-const outlined = (id: number, name: string, h: number, ring: P2[], tint: BuildingSpec['tint'], draw: Wall, after?: (k: Kit, oy: number, l: Lod, t: FacadeTools) => void): BuildingSpec => {
+export type Wall = (k: Kit, l: Lod, t: FacadeTools, L: number, i: number) => void;
+export const outlined = (id: number, name: string, h: number, ring: P2[], tint: BuildingSpec['tint'], draw: Wall, after?: (k: Kit, oy: number, l: Lod, t: FacadeTools) => void): BuildingSpec => {
   const E = ring.map((a, i): [P2, P2] => [a, ring[(i + 1) % ring.length]]), xs = ring.map((q) => q[0]), zs = ring.map((q) => q[1]);
   return { id: `ch${id}`, name, address: name, gameId: id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: h - 0.1 }], cornice: { h: 0, proj: 0 }, roofH: h, reveal: 0.2, blades: [], ownSigns: true, tint,
     faces: E.map(([a, b]) => ({ a, b, kind: 'street' })),
