@@ -28,11 +28,14 @@ So, in this order: **1.** do it at build time, **2.** do it once at first start 
   and the tracing tree (files made at build time), textures. Own engine reads no files by itself.
 
 ## Shaders: prepared once, kept
-- The shell keeps WebGPU's compiled pipelines between starts, with the overlay switch too: 60 pipelines took 1.6 to 1.9 s at the first start, 1.1 to 1.4 at the
-  next ones; 5 MB on disk (T, three rounds, tools/load/desktop/pipelinesKept.mjs). The rest is not compiling: building the same 60 again within one start takes as long.
-- So at **first start** all kinds are made behind a card that says so and shows how far it is; later starts find them. Made again only when the game, the shell or the
-  graphics driver is new. If the player goes on early, the rest follows at the menu. A program that is still missing in play is made alongside, never in the picture's way.
-- The list of kinds is read off the game, not typed: people's 11 are done that way (characters' warmLayouts.json); world, cars and rooms need the same.
+- **Held is what counts.** The game's 187 real pipelines (High, New game and 20 s of play) take 34 s to make here. Made ahead on the same graphics device and held in
+  memory, the game then gets all of them in 0.3 s; let go of, 32 to 33 s again (T, 3 starts each, 30 Dec; src/engine/preparePipelines.ts).
+- What the shell keeps on disk between starts brought little here: 37 s, then 32 (33 MB). The software card cannot show what a real driver keeps; not to be counted on.
+- So they are made at **every** start, from a recorded list, beside everything else, from the first moment on; the page stays free (longest gap between two pictures 30 ms).
+  The **first start** of a version waits for them behind a card that says so and shows how far it is; later starts go to the menu and prepare on. If the player is
+  quicker, the rest follows. Not tested yet: how much that takes from the other work of a start on four cores.
+- The list is recorded from the game, not typed (tools/load/pipelines.ts). Shader texts are the same word for word in every start: 310 of 310 (T). It must be recorded
+  anew for each version and tier; a stale list does no harm, the game makes what is missing.
 - **Own engine's shaders should be finished text files.** three builds a graph for every material at every start, and no cache helps that. Each part own engine takes over
   removes its share: nothing yet from its first step, the large part with the houses. It keeps one list of all its pipelines from its first own pass on.
 - A full-screen pass never waits in a queue (EMPTY_FRAME.md).
@@ -54,7 +57,7 @@ Reached: the farthest textures go first, down to their smaller levels, never off
 | Start to menu | 14 s | 5 s |
 | Click to control, after 10 s at the menu | 20 to 22 s, draw calls off | 5 s |
 | Click to control, at once | 40 to 48 s | 10 s |
-| First start, shaders | not tested | 60 s, with a card that moves |
+| First start, shaders | 34 s for 187 | 60 s at most, with a card that moves |
 | Jump across the city | not tested for the desktop | 3 s |
 
 Nobody has measured this game on a real card. The goals are wishes until somebody does; nothing is asked of the owner's laptop.
