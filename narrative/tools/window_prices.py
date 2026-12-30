@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Small hand-lettered price cards that fill a shop window in rows, ten common trades (oversight, 30 Dec). The bigger single cards are window_cards.py.
+"""Small hand-lettered price cards for shop windows, 17 trades (oversight, 30 Dec), after building research 2 (SHOP_WINDOWS_1974.md on claude/building-research-74-west). The bigger single cards are window_cards.py.
 Writes content/window_prices.json.   --check
 Row: item | price | small line under it, optional. A leading * marks a card twice as wide, for the middle of the window."""
 import json, re, sys
 from pathlib import Path
 C = Path(__file__).resolve().parents[2] / "content"; F = C / "window_prices.json"
-KIND = dict(bar=1, bodega=4, clothing=5, coffee_shop=6, deli=7, liquor=11, newsstand=12, shoe_repair=16, hardware=21, drugstore=23)
+KIND = dict(bar=1, barber=2, pawn=14, pizza=None, cleaners=None, hats=None, fabric=None, records=None, bodega=4, clothing=5, coffee_shop=6, deli=7, liquor=11, newsstand=12, shoe_repair=16, hardware=21, drugstore=23)
 LOOK = {"bar": "few cards, propped on the sill among dead plants and a beer light", "bodega": "cards everywhere, stuck to the glass between stacked cans, black and red marker on white and yellow",
         "clothing": "a card pinned on each garment, red on white", "coffee_shop": "a column of cards down each side of the glass, brush, black with red prices", "deli": "rows across the top third of the glass, brush, red and black on white butcher paper",
-        "liquor": "a card on the neck of each bottle, a row of larger ones above", "newsstand": "small cards clipped to the edge of the counter", "shoe_repair": "one column by the door, faded, corners curled",
-        "hardware": "a card wired to each thing, marker on brown cardboard", "drugstore": "printed cards on easels among faded boxes, a few in pen"}
+        "liquor": "INSIDE ONLY: tags on the shelves. No price may be read from the street", "newsstand": "hand-sized cards in rows, one to each box, the figure large and the cent sign small", "shoe_repair": "one column by the door, faded, corners curled",
+        "hardware": "a card wired to each thing, marker on brown cardboard", "drugstore": "printed cards on easels among faded boxes, a few in pen",
+        "barber": "framed cards on the ledge under a half curtain", "pawn": "tiny tags on strings, the price in pen", "pizza": "a board over the counter hatch, one card on the glass", "cleaners": "one printed list by the door, one card over it",
+        "hats": "postcard-sized cards in small handwriting on the hat stands", "fabric": "a card pinned to each bolt, a stick with a card in the bin outside", "records": "cards between the covers, marker, one word underlined"}
+MANY = {"newsstand", "hardware", "clothing", "liquor", "pawn", "fabric"}  # a card or tag on each thing; the other windows show few
 TEXT = """
 # coffee_shop
 *SPECIAL TODAY|$1.75|SAME AS YESTERDAY
@@ -179,6 +182,64 @@ SHINE|50¢|
 POLISH|45¢|
 LACES|35¢|
 SHOES LEFT 90 DAYS|$5|YOUR SIZE?
+# barber
+*OPEN|COME IN!|SIT. WE START
+LADIES' HAIRCUT|$3.50|
+RAZOR HAIRCUT|$4.00|
+SHAVE|$1.75|HOT TOWEL
+MUSTACHE TRIM|75¢|BOTH SIDES
+SIDEBURNS|50¢|EVEN: 75¢
+# pawn
+WATCH|$9|RUNS
+WATCH, GOLD FILL|$22|RUNS FAST
+WEDDING RING|$18|SLIGHTLY MARRIED
+GUITAR|$25|FIVE STRINGS
+TRUMPET|$40|
+RADIO|$7|AM ONLY
+CAMERA|$30|LAST ROLL INSIDE
+TOASTER|$4|BOTH SLOTS
+CUFF LINKS|$6|INITIALS NOT YOURS
+# pizza
+*SLICE|40¢|FOLD IT
+PIE, LARGE|$2.75|
+SICILIAN|50¢|THE SQUARE ONE
+CALZONE|85¢|
+EXTRA CHEESE|10¢|
+SODA|25¢|
+ICES|25¢|
+# cleaners
+*IN BY 9|OUT BY 5|SOME DAY
+PANTS|85¢|
+SUIT|$1.90|
+DRESS, PLAIN|$1.95|PLEATS BY COUNT
+SHIRT|30¢|
+RAINCOAT|$2.75|
+NECKTIE|50¢|WE KNOW IT'S SOUP
+# hats
+*TO THE TRADE|AND TO YOU|IF YOU BUY SIX
+STRAW BODY|$1.25|
+FELT BODY|$2.10|
+VEILING, YARD|60¢|
+CLOTH ROSES|45¢|SMELL LIKE GLUE
+FEATHER, PLAIN|20¢|THE BIRD IS FINE
+HAT PINS|3 FOR 25¢|
+# fabric
+*REMNANTS|3 YDS $2|DIG
+DOUBLE-KNIT|$1.98 YD|
+COTTON PRINT|89¢ YD|
+LINING|59¢ YD|
+CORDUROY|$1.79 YD|YOU'LL HEAR IT
+VELVET|$4.95 YD|DON'T TOUCH
+ZIPPERS|15¢|
+PATTERNS|75¢|TRUST THEM
+# records
+*NEW THIS WEEK|$5.19|OLD NEXT WEEK
+LPS|$5.19|LIST $5.98
+DOUBLE ALBUMS|$6.99|
+45S|79¢|
+CUTOUTS|99¢|DESERVE BETTER
+8-TRACKS|$5.95|
+NEEDLES|$2.50|
 """
 trades, k, err, prices = {}, None, [], {}
 for row in TEXT.strip().split("\n"):
@@ -189,12 +250,12 @@ for row in TEXT.strip().split("\n"):
     if wide: c["wide"] = True
     if [x for x in trades[k] if x["item"] == item]: err.append(f"{k}: twice {item}")
     if len(item) > 18 or len(price) > 14 or len(small) > 18: err.append(f"{k}: long: {item} / {price} / {small}")
-    if re.search(r"[^A-Z0-9 ¢$&'.,?%/É-]", item + price + small): err.append(f"{k}: odd character: {row}")
+    if re.search(r"[^A-Z0-9 ¢$&'.,!:?%/É-]", item + price + small): err.append(f"{k}: odd character: {row}")
     trades[k].append(c)
-err += [f"{t}: no kind or look" for t in trades if t not in KIND or t not in LOOK] + ([] if len(trades) == 10 else [f"{len(trades)} trades"])
-doc = {"_note": "Small price cards that fill a shop window in rows, summer 1974. Built by narrative/tools/window_prices.py; edit there. No brands. Prices match content/shops.json and content/window_cards.json where the same thing is sold there; all others are our estimates, not read from an ad.",
-       "_use": "`kindId` is interiors' SHOP_KIND_ID. Item in the upper half, price large, `small` under it. One `wide` card near the middle of a window, never two. Take the others in order from a start chosen per shop, so two shops of a trade don't match; leave gaps and hang a few crooked. `look` says how they sit. The single joke cards of window_cards.json go beside these, one to a window.",
-       "trades": [{"trade": t, "kindId": KIND[t], "look": LOOK[t], "cards": cs} for t, cs in trades.items()]}
+err += [f"{t}: no kind or look" for t in trades if t not in KIND or t not in LOOK] + ([] if len(trades) == 17 else [f"{len(trades)} trades"])
+doc = {"_note": "Small price cards for shop windows, summer 1974. Built by narrative/tools/window_prices.py; edit there. No brands. Prices match content/shops.json and content/window_cards.json where the same thing is sold there; all others are our estimates, not read from an ad.",
+       "_use": "`kindId` is interiors' SHOP_KIND_ID where the trade has one. Where `many` is true, each thing has its own small card or tag. Everywhere else a window shows three to six cards in all, scattered and a little crooked, stuck inside the glass: one `wide` card and two to five others, from a start chosen per shop, so two shops of a trade don't match. Capitals, marker or brush, white or yellowed card, one word underlined. `inside`: the cards hang in the shop and must not be readable from the street. Read in a source for these years: the 15¢ candy bar and, less surely, LPs at $5.19 to $6.99 and a slice near 35¢. All other prices are our invention.",
+       "trades": [{"trade": t, **({"kindId": KIND[t]} if KIND[t] else {}), "look": LOOK[t], **({"many": True} if t in MANY else {}), **({"inside": True} if t == "liquor" else {}), "cards": cs} for t, cs in trades.items()]}
 s = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
 if "--check" in sys.argv: err += [] if F.exists() and F.read_text() == s else ["window_prices.json is out of date"]
 elif not err: F.write_text(s)

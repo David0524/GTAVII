@@ -1,6 +1,6 @@
 {
- "_note": "Small price cards that fill a shop window in rows, summer 1974. Built by narrative/tools/window_prices.py; edit there. No brands. Prices match content/shops.json and content/window_cards.json where the same thing is sold there; all others are our estimates, not read from an ad.",
- "_use": "`kindId` is interiors' SHOP_KIND_ID. Item in the upper half, price large, `small` under it. One `wide` card near the middle of a window, never two. Take the others in order from a start chosen per shop, so two shops of a trade don't match; leave gaps and hang a few crooked. `look` says how they sit. The single joke cards of window_cards.json go beside these, one to a window.",
+ "_note": "Small price cards for shop windows, summer 1974. Built by narrative/tools/window_prices.py; edit there. No brands. Prices match content/shops.json and content/window_cards.json where the same thing is sold there; all others are our estimates, not read from an ad.",
+ "_use": "`kindId` is interiors' SHOP_KIND_ID where the trade has one. Where `many` is true, each thing has its own small card or tag. Everywhere else a window shows three to six cards in all, scattered and a little crooked, stuck inside the glass: one `wide` card and two to five others, from a start chosen per shop, so two shops of a trade don't match. Capitals, marker or brush, white or yellowed card, one word underlined. `inside`: the cards hang in the shop and must not be readable from the street. Read in a source for these years: the 15¢ candy bar and, less surely, LPs at $5.19 to $6.99 and a slice near 35¢. All other prices are our invention.",
  "trades": [
   {
    "trade": "coffee_shop",
@@ -374,7 +374,9 @@
   {
    "trade": "liquor",
    "kindId": 11,
-   "look": "a card on the neck of each bottle, a row of larger ones above",
+   "look": "INSIDE ONLY: tags on the shelves. No price may be read from the street",
+   "many": true,
+   "inside": true,
    "cards": [
     {
      "id": "price.liquor.1",
@@ -561,6 +563,7 @@
    "trade": "clothing",
    "kindId": 5,
    "look": "a card pinned on each garment, red on white",
+   "many": true,
    "cards": [
     {
      "id": "price.clothing.1",
@@ -659,6 +662,7 @@
    "trade": "hardware",
    "kindId": 21,
    "look": "a card wired to each thing, marker on brown cardboard",
+   "many": true,
    "cards": [
     {
      "id": "price.hardware.1",
@@ -759,7 +763,8 @@
   {
    "trade": "newsstand",
    "kindId": 12,
-   "look": "small cards clipped to the edge of the counter",
+   "look": "hand-sized cards in rows, one to each box, the figure large and the cent sign small",
+   "many": true,
    "cards": [
     {
      "id": "price.newsstand.1",
@@ -932,6 +937,340 @@
      "item": "SHOES LEFT 90 DAYS",
      "price": "$5",
      "small": "YOUR SIZE?"
+    }
+   ]
+  },
+  {
+   "trade": "barber",
+   "kindId": 2,
+   "look": "framed cards on the ledge under a half curtain",
+   "cards": [
+    {
+     "id": "price.barber.1",
+     "item": "OPEN",
+     "price": "COME IN!",
+     "small": "SIT. WE START",
+     "wide": true
+    },
+    {
+     "id": "price.barber.2",
+     "item": "LADIES' HAIRCUT",
+     "price": "$3.50"
+    },
+    {
+     "id": "price.barber.3",
+     "item": "RAZOR HAIRCUT",
+     "price": "$4.00"
+    },
+    {
+     "id": "price.barber.4",
+     "item": "SHAVE",
+     "price": "$1.75",
+     "small": "HOT TOWEL"
+    },
+    {
+     "id": "price.barber.5",
+     "item": "MUSTACHE TRIM",
+     "price": "75¢",
+     "small": "BOTH SIDES"
+    },
+    {
+     "id": "price.barber.6",
+     "item": "SIDEBURNS",
+     "price": "50¢",
+     "small": "EVEN: 75¢"
+    }
+   ]
+  },
+  {
+   "trade": "pawn",
+   "kindId": 14,
+   "look": "tiny tags on strings, the price in pen",
+   "many": true,
+   "cards": [
+    {
+     "id": "price.pawn.1",
+     "item": "WATCH",
+     "price": "$9",
+     "small": "RUNS"
+    },
+    {
+     "id": "price.pawn.2",
+     "item": "WATCH, GOLD FILL",
+     "price": "$22",
+     "small": "RUNS FAST"
+    },
+    {
+     "id": "price.pawn.3",
+     "item": "WEDDING RING",
+     "price": "$18",
+     "small": "SLIGHTLY MARRIED"
+    },
+    {
+     "id": "price.pawn.4",
+     "item": "GUITAR",
+     "price": "$25",
+     "small": "FIVE STRINGS"
+    },
+    {
+     "id": "price.pawn.5",
+     "item": "TRUMPET",
+     "price": "$40"
+    },
+    {
+     "id": "price.pawn.6",
+     "item": "RADIO",
+     "price": "$7",
+     "small": "AM ONLY"
+    },
+    {
+     "id": "price.pawn.7",
+     "item": "CAMERA",
+     "price": "$30",
+     "small": "LAST ROLL INSIDE"
+    },
+    {
+     "id": "price.pawn.8",
+     "item": "TOASTER",
+     "price": "$4",
+     "small": "BOTH SLOTS"
+    },
+    {
+     "id": "price.pawn.9",
+     "item": "CUFF LINKS",
+     "price": "$6",
+     "small": "INITIALS NOT YOURS"
+    }
+   ]
+  },
+  {
+   "trade": "pizza",
+   "look": "a board over the counter hatch, one card on the glass",
+   "cards": [
+    {
+     "id": "price.pizza.1",
+     "item": "SLICE",
+     "price": "40¢",
+     "small": "FOLD IT",
+     "wide": true
+    },
+    {
+     "id": "price.pizza.2",
+     "item": "PIE, LARGE",
+     "price": "$2.75"
+    },
+    {
+     "id": "price.pizza.3",
+     "item": "SICILIAN",
+     "price": "50¢",
+     "small": "THE SQUARE ONE"
+    },
+    {
+     "id": "price.pizza.4",
+     "item": "CALZONE",
+     "price": "85¢"
+    },
+    {
+     "id": "price.pizza.5",
+     "item": "EXTRA CHEESE",
+     "price": "10¢"
+    },
+    {
+     "id": "price.pizza.6",
+     "item": "SODA",
+     "price": "25¢"
+    },
+    {
+     "id": "price.pizza.7",
+     "item": "ICES",
+     "price": "25¢"
+    }
+   ]
+  },
+  {
+   "trade": "cleaners",
+   "look": "one printed list by the door, one card over it",
+   "cards": [
+    {
+     "id": "price.cleaners.1",
+     "item": "IN BY 9",
+     "price": "OUT BY 5",
+     "small": "SOME DAY",
+     "wide": true
+    },
+    {
+     "id": "price.cleaners.2",
+     "item": "PANTS",
+     "price": "85¢"
+    },
+    {
+     "id": "price.cleaners.3",
+     "item": "SUIT",
+     "price": "$1.90"
+    },
+    {
+     "id": "price.cleaners.4",
+     "item": "DRESS, PLAIN",
+     "price": "$1.95",
+     "small": "PLEATS BY COUNT"
+    },
+    {
+     "id": "price.cleaners.5",
+     "item": "SHIRT",
+     "price": "30¢"
+    },
+    {
+     "id": "price.cleaners.6",
+     "item": "RAINCOAT",
+     "price": "$2.75"
+    },
+    {
+     "id": "price.cleaners.7",
+     "item": "NECKTIE",
+     "price": "50¢",
+     "small": "WE KNOW IT'S SOUP"
+    }
+   ]
+  },
+  {
+   "trade": "hats",
+   "look": "postcard-sized cards in small handwriting on the hat stands",
+   "cards": [
+    {
+     "id": "price.hats.1",
+     "item": "TO THE TRADE",
+     "price": "AND TO YOU",
+     "small": "IF YOU BUY SIX",
+     "wide": true
+    },
+    {
+     "id": "price.hats.2",
+     "item": "STRAW BODY",
+     "price": "$1.25"
+    },
+    {
+     "id": "price.hats.3",
+     "item": "FELT BODY",
+     "price": "$2.10"
+    },
+    {
+     "id": "price.hats.4",
+     "item": "VEILING, YARD",
+     "price": "60¢"
+    },
+    {
+     "id": "price.hats.5",
+     "item": "CLOTH ROSES",
+     "price": "45¢",
+     "small": "SMELL LIKE GLUE"
+    },
+    {
+     "id": "price.hats.6",
+     "item": "FEATHER, PLAIN",
+     "price": "20¢",
+     "small": "THE BIRD IS FINE"
+    },
+    {
+     "id": "price.hats.7",
+     "item": "HAT PINS",
+     "price": "3 FOR 25¢"
+    }
+   ]
+  },
+  {
+   "trade": "fabric",
+   "look": "a card pinned to each bolt, a stick with a card in the bin outside",
+   "many": true,
+   "cards": [
+    {
+     "id": "price.fabric.1",
+     "item": "REMNANTS",
+     "price": "3 YDS $2",
+     "small": "DIG",
+     "wide": true
+    },
+    {
+     "id": "price.fabric.2",
+     "item": "DOUBLE-KNIT",
+     "price": "$1.98 YD"
+    },
+    {
+     "id": "price.fabric.3",
+     "item": "COTTON PRINT",
+     "price": "89¢ YD"
+    },
+    {
+     "id": "price.fabric.4",
+     "item": "LINING",
+     "price": "59¢ YD"
+    },
+    {
+     "id": "price.fabric.5",
+     "item": "CORDUROY",
+     "price": "$1.79 YD",
+     "small": "YOU'LL HEAR IT"
+    },
+    {
+     "id": "price.fabric.6",
+     "item": "VELVET",
+     "price": "$4.95 YD",
+     "small": "DON'T TOUCH"
+    },
+    {
+     "id": "price.fabric.7",
+     "item": "ZIPPERS",
+     "price": "15¢"
+    },
+    {
+     "id": "price.fabric.8",
+     "item": "PATTERNS",
+     "price": "75¢",
+     "small": "TRUST THEM"
+    }
+   ]
+  },
+  {
+   "trade": "records",
+   "look": "cards between the covers, marker, one word underlined",
+   "cards": [
+    {
+     "id": "price.records.1",
+     "item": "NEW THIS WEEK",
+     "price": "$5.19",
+     "small": "OLD NEXT WEEK",
+     "wide": true
+    },
+    {
+     "id": "price.records.2",
+     "item": "LPS",
+     "price": "$5.19",
+     "small": "LIST $5.98"
+    },
+    {
+     "id": "price.records.3",
+     "item": "DOUBLE ALBUMS",
+     "price": "$6.99"
+    },
+    {
+     "id": "price.records.4",
+     "item": "45S",
+     "price": "79¢"
+    },
+    {
+     "id": "price.records.5",
+     "item": "CUTOUTS",
+     "price": "99¢",
+     "small": "DESERVE BETTER"
+    },
+    {
+     "id": "price.records.6",
+     "item": "8-TRACKS",
+     "price": "$5.95"
+    },
+    {
+     "id": "price.records.7",
+     "item": "NEEDLES",
+     "price": "$2.50"
     }
    ]
   }

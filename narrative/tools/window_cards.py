@@ -109,8 +109,8 @@ SOAP 10¢/BLEACH 15¢|m-B-b
 SHIRTS 30¢/ON HANGERS|p-W-k
 UNCLAIMED SOCKS/IN THE BOX|m-P-k
 # liquor
-RYE $4.50 QT|p-W-r
-WINE $2.50/GALLON $4.95|p-Y-k
+WINES & LIQUORS/ASK THE PRICE/INSIDE|p-W-r
+RYE. GIN. RUM/ADVICE|p-Y-k
 CLOSED SUNDAYS/IT'S THE LAW|t-W-k
 CHILLED WINE/NO CHARGE/FOR THE CHILL|m-W-b
 CASE DISCOUNT|p-O-k
@@ -273,7 +273,7 @@ COLOR SETS/$20 DOWN|p-O-r
 REPAIRS/WE KNOW/YOU KICKED IT|m-W-k
 CALCULATORS/$39.95/WAS $79|p-W-r
 # records
-LPs $4.44|p-Y-k
+LPs $5.19|p-Y-k
 45s 79¢|p-P-k
 SALSA/IN THE REAR|m-O-k
 CUTOUTS 99¢|m-W-r
@@ -360,7 +360,7 @@ for t, cs in trades.items():
             if re.search(r"[^A-Z0-9 ¢$&'.,?%-]", l.replace("LPs", "LPS").replace("45s", "45S")): err.append(f"{c['id']}: odd character in '{l}'")
 n = sum(map(len, trades.values()))
 doc = {"_note": "Cards taped inside shop windows, summer 1974, by trade. Built by narrative/tools/window_cards.py; edit there. No two cards have the same words. All text is ours: no brand, no telephone number. "
-       "Prices follow content/shops.json and content/items where the thing is sold in the game (coffee 20¢, beer 50¢, blue plate $1.75, rye $4.50, film $4.50, fan $16); the others are estimates.",
+       "Prices follow content/shops.json and content/items where the thing is sold in the game (coffee 20¢, beer 50¢, blue plate $1.75, film $4.50, fan $16); the others are estimates.",
        "_use": "`kindId` is interiors' SHOP_KIND_ID; a trade without one has no number yet. To keep a block from repeating: go along the block front in order, both sides of a corner, and give each window the next card of its trade "
        "that this block has not used; when a trade runs out, take one from `any`. Start each block at a different card (hash of the block). A window shows one card, a third of them two. "
        "In each trade the cards stand in order of use, so a smaller sheet takes the first ones.",
