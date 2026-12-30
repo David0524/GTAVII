@@ -1,7 +1,7 @@
 /** Where the look critic's pictures are taken from (spots.ts takes them, views.ts writes them out for any engine). */
 type V3 = [number, number, number];
 export interface Person { arch: string; seed: number; at: [number, number]; yaw: number; hero?: string }
-export interface Spot { label: string; at: V3; to: V3; time: string; clear?: number; weather: 'clear' | 'overcast' | 'rain'; fov?: number; people?: Person[]; car?: { cls: string; variant: number; at: [number, number]; yaw: number }; room?: string; horse?: { at: [number, number]; yaw: number } }
+export interface Spot { label: string; at: V3; to: V3; time: string; clear?: number; /** story day, e.g. 1974-07-13 */ date?: string; /** 0..1: how wet the street is, whatever the weather (after rain) */ wet?: number; weather: 'clear' | 'overcast' | 'rain'; fov?: number; people?: Person[]; car?: { cls: string; variant: number; at: [number, number]; yaw: number }; room?: string; horse?: { at: [number, number]; yaw: number } }
 /** at, to: world x, height above the drawn ground, z (rooms: above the street door's floor). */
 export const SPOTS: Record<string, Spot> = {
   street_noon: { label: 'W 23rd St, looking west', at: [-29, 1.65, -42], to: [-75, 4, -31], time: '13:00', weather: 'clear' },
@@ -68,6 +68,8 @@ Object.assign(SPOTS, {
   // candidates for a first picture that passes
   jam_noon: { label: 'Fifth and W 23rd, 13:00', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '13:00', weather: 'clear' },
   jam_eve: { label: 'Fifth and W 23rd into the low sun, 19:40', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '19:40', weather: 'clear', clear: 12 },
+  after_rain: { label: 'Fifth and W 23rd after rain, 18:10', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '18:10', weather: 'clear', wet: 0.8, clear: 12 },
+  sunset_34: { label: 'W 34th St west, July 13, 20:17', at: [-560, 1.65, -909.4], to: [-640, 7, -909.4], time: '20:17', date: '1974-07-13', weather: 'clear', clear: 12 },
   park_across: { label: 'Madison Square across the light, 18:00', at: [88, 1.6, -160], to: [84, 3.0, -100], time: '18:00', weather: 'clear' },
   park_lit: { label: 'Madison Square with the sun behind, 18:00', at: [40, 1.7, -150], to: [139.6, 8.7, -141.3], time: '18:00', weather: 'clear' },
   // views for the best frames of a build: nothing placed by this script, only what the game itself shows

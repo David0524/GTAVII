@@ -48,6 +48,8 @@ const settle = async (ms: number) => {
   for (const end = Date.now() + ms; !ok && Date.now() < end;) await page.waitForTimeout(300);
   if (!ok) return false;
   const w = async (js: string) => page.waitForFunction(js, undefined, { polling: 200, timeout: ms }).then(() => true, () => false);
+  /* whenIdle does not know of old houses that still stand in front of new ones (seen beside the Hotel Chelsea after a jump, 2026-12-30) */
+  if (!(await w('!__T74.world?.shellsNear || !__T74.world.shellsNear(__T74.camera.position.x, __T74.camera.position.z, 300).length'))) return false;
   return (await w('!__T74.atmosphere.hdri || __T74.atmosphere.hdri.amount.value >= __T74.atmosphere.hdri.maxAmount - 0.01'))
     && (await w('!__T74.gi || ((__T74.gi.slices = 9999), (__T74.gi.settled ?? (__T74.gi.mix === 1 && !__T74.gi.busy)) === true)'))
     && (await w(`((o) => o === (__T74.worldClock.weather === 'clear' ? 0 : 1))(__T74.atmosphere.overcast)`));
@@ -60,9 +62,10 @@ const place = (n: string) => page.evaluate(async (S) => {
   // no story scenes: the opening one starts by itself in a long run and flies the camera round the Flatiron
   if (T.ui && !W.__noScenes) { W.__noScenes = true; T.ui.playCutscene = async (_id: string, o: any = {}) => { o.onEnd?.(true); return true; }; }
   if (T.screen === 'cutscene') T.ui.cinema.stop(true);
+  W.__day ??= T.worldClock.date; T.worldClock.date = S.date ?? W.__day;
   T.worldClock.weather = S.weather; if (T.setTime) T.setTime(S.time); else T.worldClock.minutes = h * 60 + m;
   // rain eases in and streets soak for 90 s of real time: go straight to where this weather ends up, or two runs differ
-  T.weather.rain = S.weather === 'rain' ? T.weather.intensity : 0; T.weather.wet = S.weather === 'rain' ? Math.min(1, T.weather.rain * 2.5) : 0;
+  T.weather.rain = S.weather === 'rain' ? T.weather.intensity : 0; T.weather.wet = S.weather === 'rain' ? Math.min(1, T.weather.rain * 2.5) : 0; if ('pinWet' in T.weather) T.weather.pinWet = S.wet ?? null; if (S.wet !== undefined) T.weather.wet = S.wet;
   const g = (x: number, z: number) => T.surfaceAt(x, z) ?? 0;
   let y0 = g(S.at[0], S.at[2]);
   if (S.room) { let best = 1e9; for (const x of T.interiors.allUnits()) { const u = x.u ?? x; const d = Math.hypot(u.ox + u.ux * u.door.t - S.at[0], u.oz + u.uz * u.door.t - S.at[2]); if (u.kind === S.room && d < best) { best = d; y0 = u.y; C.unit = u.id; } } await Promise.race([T.interiors.ensure(C.unit), new Promise((r) => setTimeout(r, 60000))]); }
