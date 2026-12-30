@@ -131,7 +131,11 @@ export class LampShadows {
     try {
       state = U.resetRendererAndSceneState(r, scene, state);
       scene.overrideMaterial = this.depthOnly; scene.matrixWorldAutoUpdate = false; r.setClearColor(0, 0); r.autoClear = !movers;
-      r.setRenderObjectFunction(((o: THREE.Object3D, ...a: unknown[]) => { if (o.castShadow) (r as N).renderObject(o, ...a); }) as N);
+      // Both sides of every wall. For shadows three draws a one-sided wall's back; the sun reaches that, a lamp with 24 m does not: the far wall of a
+      // tower lies beyond its map, and the light went straight in (found by tools/engine/leaks.js at -869, -1143)
+      r.setRenderObjectFunction(((o: THREE.Object3D, s: unknown, c: unknown, g: unknown, m: THREE.Material, ...a: unknown[]) => {
+        if (!o.castShadow) return; const side = m.shadowSide; m.shadowSide = THREE.DoubleSide; try { (r as N).renderObject(o, s, c, g, m, ...a); } finally { m.shadowSide = side; }
+      }) as N);
       r.setRenderTarget(this.target); r.render(scene, cam);
     } finally {
       scene.matrixWorldAutoUpdate = auto; for (const o of hidden) o.visible = true;
