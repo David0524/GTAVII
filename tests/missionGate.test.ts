@@ -202,3 +202,12 @@ test('a job has just been passed where the next one begins: no card comes up ove
   rt.begin(one as never); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await Promise.resolve(); } };
   await run(30); assert.equal(ends.length, 1); assert.deepEqual(asked, []); assert.ok(rt.waitHere()); assert.deepEqual(asked, ['next']); p.x = 60; await run(2); p.x = 5; await run(2); assert.equal(asked.length, 2); p.x = 90; assert.equal(rt.waitHere(), false);
 });
+
+test('the talk of a walk waits while he is in a shop: the line ends, a word when he is back two seconds, then the next line; nothing lost, nothing twice', async () => {
+  const st = { act: 1, flags: {}, missions: {} as Record<string, string>, relationships: {} }, said: string[] = []; let apart = false, x = 0; const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
+  const host = { walkApart: () => apart, walkResume: async () => { said.push('resume'); }, say: async (l: { id: string }) => { said.push(l.id); if (l.id === 'l2') apart = true; }, player: () => ({ x, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-10' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, placeGiver: () => () => {},
+    loadDialogue: async () => ({ id: 'dlg.w', lines: ['l1', 'l2', 'l3', 'l4'].map((id) => ({ id, speaker: 'char.b', text: id })) }) };
+  const def = { id: 'mission.w', title: 'W', number: 1, requires: {}, start: { type: 'talk', at: 'loc.p0' }, objectives: [{ id: 'o1', type: 'goto', route: ['loc.p0', 'loc.p0', 'loc.p900'], dialogue: ['dlg.w'] }] }, places = Object.assign(Object.create(new Places([] as never, new Map(), new Map())), { resolve: (r: string) => ({ id: r, name: r, x: r === 'loc.p900' ? 900 : 0, z: 0 }) });
+  const rt = new MissionRuntime(host as never, places as never, new Map([[def.id, def]]) as never, [], new Map()) as unknown as { begin(m: unknown): void; update(dt: number): void }; rt.begin(def);
+  for (let i = 0; i < 10; i++) { rt.update(0.5); await flush(); } assert.deepEqual(said, ['l1', 'l2']); apart = false; rt.update(0.5); await flush(); assert.equal(said.length, 2, 'not at once'); for (let i = 0; i < 6; i++) { rt.update(0.5); await flush(); } assert.deepEqual(said, ['l1', 'l2', 'resume', 'l3', 'l4']); void x;
+});

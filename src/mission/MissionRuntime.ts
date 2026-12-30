@@ -286,6 +286,10 @@ export interface MissionHost {
   /** story beats for gameplay's pocketbook (g.storyEvent, 2cb4c6d3): a mission offered, a side piece found, a mission done */
   /** a small case with the police is laid aside between two jobs of the story */
   settleLaw?(): void;
+  /** the talk of a walk: he is in a shop, in a fight or out of earshot of whom he walks with (`far`: m that count as out of earshot) */
+  walkApart?(far: number): boolean;
+  /** a word of the other's when the talk goes on (companions.json `resume`) */
+  walkResume?(): Promise<void>;
   story?(kind: 'missionOpen' | 'missionDone' | 'sideFound', id: string): void;
   /** gameplay g.questState: a side piece discovered (player near its place) / resolved */
   questState?(id: string, state: 'discovered' | 'after'): void;
@@ -380,6 +384,8 @@ const SPAWN_RETRY_S = 2, SPAWN_GIVE_UP_S = 14;
 const SPAWN_NUDGE: readonly [number, number][] = [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [16, 0], [0, 16]];
 /** a `wait` counts while the player stays within this of where it began (m) */
 const WAIT_NEAR_M = 25;
+/** m to whom he walks with: beyond this a talk stops, and within this it goes on */
+const EARSHOT_M = 15, BACK_M = 12;
 /** fails at the same objective before the card offers to skip it */
 export const SKIP_AFTER = 3;
 export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died', 'timer', 'spotted', 'target_lost', 'caught']);
@@ -736,7 +742,7 @@ export class MissionRuntime {
   }
   /** Each frame (cheap; the availability scan runs twice a second). */
   update(dt: number) {
-    this.wantsMark = null;
+    this.wantsMark = null; this.walkTogether(dt);
     if (this.darkTill && this.absMinute() >= this.darkTill.at) { this.host.power?.(this.darkTill.zone, 'on'); this.darkTill = null; } // he slept, or went on to the next job
     const p = this.host.player();
     // an open side job never keeps the story from beginning (oversight; M11 and M12: nobody stood at the door while a cart burned round the corner)
@@ -1459,7 +1465,7 @@ export class MissionRuntime {
       if (leg >= o.route.length) { if (!a.walkTalk || (a.heldT = (a.heldT ?? 0) + dt) > 45) this.next(); return; }
       const pt = this.where(o.route[leg]);
       if (!pt || Math.hypot(pt.x - p.x, pt.z - p.z) < (o.radius ?? 18)) {
-        const dlg = a.stray ? undefined : o.dialogue?.[leg - 1]; if (leg > 0 && dlg) { a.walkTalk = (a.walkTalk ?? 0) + 1; const after = a.walkChain ?? Promise.resolve(); a.walkChain = after.then(() => this.runDialogue(dlg, a)).catch(() => undefined).then(() => { a.walkTalk!--; }); } // talk while walking, one after the other
+        const dlg = a.stray ? undefined : o.dialogue?.[leg - 1]; if (leg > 0 && dlg) { a.walkTalk = (a.walkTalk ?? 0) + 1; const after = a.walkChain ?? Promise.resolve(); a.walkChain = after.then(() => this.runDialogue(dlg, a, false, true)).catch(() => undefined).then(() => { a.walkTalk!--; }); } // talk while walking, one after the other
         a.leg = leg + 1;
         if (a.leg >= o.route.length) { a.heldT = 0; a.closeT = 0; if (!a.walkTalk) this.next(); return; }
         const nx = this.where(o.route[a.leg]);
@@ -1618,7 +1624,14 @@ export class MissionRuntime {
     try { await this.runDialogue(script, run, shown); } finally { if (in1) this.host.ride!(null); } this.scenePicks.clear();
   }
   /** `run`: the mission run that started this dialogue; once it ends (fail, retry, another mission) the rest is dropped */
-  private async runDialogue(script: string, run: MissionRuntime['active'] = this.active, silent = false) {
+  /** The talk of a walk waits while he is in a shop, in a fight or more than 15 m off; back within 12 m for two seconds it goes on, after a word about it if it had begun */
+  private async together(run: MissionRuntime['active'], begun: boolean): Promise<void> {
+    if (!this.host.walkApart?.(EARSHOT_M)) return; await new Promise<void>((r) => { this.talkWaits = { t: 0, go: r }; }); if (this.active === run && begun) await this.host.walkResume?.();
+  }
+  private talkWaits: { t: number; go: () => void } | null = null;
+  private walkTogether(dt: number) { const w = this.talkWaits; if (!w) return; w.t = this.active && this.host.walkApart?.(BACK_M) ? 0 : w.t + dt; if (w.t >= 2 || !this.active) { this.talkWaits = null; w.go(); } }
+  private async runDialogue(script: string, run: MissionRuntime['active'] = this.active, silent = false, walking = false) {
+    let begun = false;
     const live = () => this.active === run;
     const d = await this.host.loadDialogue(script); if (!live()) return; if (!d) { this.host.notify(`(missing dialogue ${script})`); return; }
     const byId = new Map(d.lines.map((l, i) => [l.id, i]));
@@ -1640,6 +1653,7 @@ export class MissionRuntime {
       if (l.text && !silent) {
         const key = `${script}/${l.id}`;
         if (!(this.retrying && this.host.skip?.(key))) { // heard before the fail: skip on the retry (its goto still counts)
+          if (walking) { await this.together(run, begun); if (!live()) return; begun = true; }
           this.host.heard?.(key);
           if (l.speaker && l.speaker !== this.host.player().lead) this.facing = l.speaker;
           this.voice = l.speaker ?? null; this.toWhom = this.host.saidTo?.(script, l.id) ?? null; this.saying++; try { await this.host.say(l, script); } finally { this.saying--; }
