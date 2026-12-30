@@ -14,7 +14,7 @@ import { bulbWord, faceWidth, ink, neon, wear, writes, type FaceName } from '../
 import { board as plate } from '../midtown42/shadows';
 import { arcades, backRoom, littleMidnight, row3910, tallHeel } from './trade';
 import { arcade, arms, automat, blindArches, cornerSouth, cornerWest, lastCorner, lastCornerNorth, oldThree, oneBay, quoins, saleHouse, stepped, upstairs } from './west46';
-import { tipper } from './tipper';
+import { cone, tipper, trousers } from './tipper';
 import { halfPastVeal, looseLaces, mattress, underTheWall } from './shops';
 import { bulbs, glow, marquee, say, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
 
@@ -28,8 +28,8 @@ interface Sign { id: string; group: string; game: number; name: string; a: P2; b
 /** a board under lamps on arms: everything painted on it takes their light, a pool under each, dim between them and far from them, one lamp in fifteen out.
  *  [from, to, foot, head, distance from the wall]; `below`: the lamps stand at its foot */
 let cell = 2.4, far = false;
-const lit = (draw: Draw, box: (L: number) => [number, number, number, number, number], below = false, worn?: V3): Draw => (k, L, lod, t) => { const [x0, x1, y0, y1, d] = box(L), F = flood(x0, x1, y0, y1, below, rnd);
-  cell = lod === 2 ? 6 : 1.25; lamp.at = F.at; try { draw(k, L, lod, t); if (worn) wear(k, x0, x1, y0, y1, d + 0.012, worn, lod); } finally { lamp.at = null; } arms(k, F, below ? y0 : y1, below, d, lod); };
+const lit = (draw: Draw, box: (L: number) => [number, number, number, number, number], below = false, worn?: V3, /** a tall board: lamps at its head and its foot */ both = false): Draw => (k, L, lod, t) => { const [x0, x1, y0, y1, d] = box(L), F = flood(x0, x1, y0, y1, below, rnd), E = both ? flood(x0, x1, y0, y1, !below, rnd) : null;
+  cell = lod === 2 ? 6 : 1.25; lamp.at = E ? (s, y) => Math.min(2.05, F.at(s, y) + E.at(s, y) - 0.3) : F.at; try { draw(k, L, lod, t); if (worn) wear(k, x0, x1, y0, y1, d + 0.012, worn, lod); } finally { lamp.at = null; } arms(k, F, below ? y0 : y1, below, d, lod); if (E) arms(k, E, below ? y1 : y0, !below, d, lod); };
 /** a painted or lit field with its emitter */
 const field = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, c: V3, lit: number) => { k.uvMap = () => [0, 0]; const n = Math.max(1, Math.round((x1 - x0) / (lamp.at ? cell : 6))), m = Math.max(1, Math.round((y1 - y0) / (lamp.at ? cell : 5))); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, p = y0 + ((y1 - y0) * j) / m, q = y0 + ((y1 - y0) * (j + 1)) / m, v = 1; flat(k, 0, 0, [[a, p], [b, p], [b, q], [a, q]], d, [c[0] * v, c[1] * v, c[2] * v]); } k.uvMap = null; glow(k, [(x0 + x1) / 2, (y0 + y1) / 2, d + 0.1], [(x1 - x0) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], c.map((q) => q + 0.03) as V3, lit, true); };
 const rim = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, w: number, c: V3) => { paint(c, 1); for (const [a, b, p, q] of [[x0, x1, y0, y0 + w], [x0, x1, y1 - w, y1], [x0, x0 + w, y0, y1], [x1 - w, x1, y0, y1]]) if (far) k.wall(R, a, b, p, q, d + 0.16); else k.box(R, a, b, p, q, d, d + 0.18, ['back'], 1, 0.85); };
@@ -102,7 +102,7 @@ const record: Draw = (k, L, lod) => {
 const sheep: Draw = (k, L, lod) => { lattice(k, 0.6, L - 0.6, 12.2, 26, 0, lod); field(k, 0.4, L - 0.4, 15.6, 27, 0.4, BLACK, 0.1); rim(k, 0.3, L - 0.3, 15.5, 27.1, 0.3, 0.2, IRON); k.uvMap = () => [0, 0]; const m = L / 2, n = lod === 2 ? 7 : 20, F = (p: P2[], c: V3, e: number) => flat(k, m, 22.6, p, 0.45 + e * 0.02, c); for (let i = 0; i < 9; i++) F(oval(Math.cos(i * 0.7) * 2, Math.sin(i * 0.7) * 1.7 + 0.4, 1, 1, n), WHITE, 1); F(oval(0, 0, 2.2, 1.9, n), WHITE, 2); F(oval(0, -0.4, 1.15, 1.7, n), [0.12, 0.11, 0.1], 3); for (const q of [-1, 1]) { F(oval(q * 0.45, 0.2, 0.26, 0.13, n), WHITE, 4); F(oval(q * 0.45, 0.16, 0.1, 0.1, 8), BLACK, 5); F(oval(q * 1.6, 0.35, 0.65, 0.24, n), [0.12, 0.11, 0.1], 2); } k.uvMap = null; line(k, 'SHEEP BOARD OF AMERICA', m, 17.9, 1.5, L - 2, 'gothic', WHITE, lod, 0.6); line(k, 'IT ITCHES BECAUSE IT CARES', m, 16.4, 0.95, L - 2, 'gothic', WHITE, lod, 0.6); };
 const embassy: Draw = (k, _L, lod, t) => { marquee(k, { s0: 0.3, s1: 7.2, out: 3.4, nose: 6.9, y: 3.7, board: 1.9, lines: lines(lod, 'SEVEN SLOW PUNCHES', 'CRANE OWES TIGER'), blind: 0, name: 'EMBASSY', tube: TUBE.white, enamel: [0.5, 0.49, 0.46], trim: [0.4, 0.4, 0.38], bright: 1.4 }, lod, t); };
 /** two narrow painted boards, five storeys high, on the actors' union's house */
-const tall = (x: number, words: string[], c: V3, pen: V3): Draw => (k, _L, lod) => { field(k, x, x + 4, 12, 34, 0.4, c, 0.35); rim(k, x, x + 4, 12, 34, 0.35, 0.18, IRON); if (lod < 2) words.forEach((w, i) => line(k, w, x + 2, 31 - i * 2.1, 1.35, 3.4, 'gothic', pen, lod, 0.5)); };
+const tall = (x: number, words: string[], c: V3, pen: V3, foot: typeof cone): Draw => (k, _L, lod) => { field(k, x, x + 4, 12, 34, 0.4, c, 0.35); rim(k, x, x + 4, 12, 34, 0.35, 0.18, IRON); if (lod < 2) words.forEach((w, i) => line(k, w, x + 2, 31 - i * 2.1, 1.35, 3.4, 'gothic', pen, lod, 0.5)); foot(k, x, 12.4, 0.46, lod); };
 const palace: Draw = (k, L, lod, t) => { marquee(k, { s0: 0.6, s1: L - 0.6, out: 3.8, nose: L - 1.2, y: 3.8, board: 1.9, lines: lines(lod, 'BIG TIPPER'), blind: 0, name: 'PALACE', tube: TUBE.gold, enamel: [0.2, 0.13, 0.03], trim: [0.42, 0.34, 0.16], bright: 1.8 }, lod, t); };
 const bigTipper: Draw = (k, L, lod) => { tipper(k, 0.5, L - 0.5, 9.5, 30, 0.4, lod); rim(k, 0.4, L - 0.4, 9.4, 30.1, 0.35, 0.2, [0.4, 0.33, 0.15]); glow(k, [L / 2, 19.7, 0.5], [L / 2 - 0.5, 0, 0], [0, 10.2, 0], [0, 0, 1], [0.6, 0.2, 0.09], 0.5, true); };
 /** Howard Yawnson's at the corner of W 46th: tomato and cream */
@@ -194,9 +194,9 @@ const LIST: Sign[] = [
   { id: 'ts_sign_sheep', group: 'ts_w46a', game: 920209, name: 'Sheep Board of America', a: [-667, -1882.5], b: [-650, -1882.5], y: [15.5, 27], draw: sheep },
   { id: 'ts_sign_yawnson', group: 'ts_w46a', game: 920209, name: "Howard Yawnson's", a: [-681, -1882.5], b: [-650, -1882.5], y: [4.3, 6.3], draw: yawnson },
   { id: 'ts_sign_embassy', group: 'ts_1560', game: 920204, name: 'Embassy', a: [-595, -1905], b: [-595, -1891], y: [3.7, 34], draw: embassy },
-  { id: 'ts_sign_union1', group: 'ts_1560', game: 920204, name: 'Shrink to Fit', a: [-595, -1905], b: [-595, -1891], y: [12, 34], draw: lit(tall(1, ['SHRINK', 'TO', 'FIT.', 'THEN', 'SHRINK', 'AGAIN'], [0.5, 0.4, 0.14], [0.05, 0.08, 0.2]), () => [1, 5, 12, 34, 0.4], false, [0.5, 0.4, 0.14]) },
-  { id: 'ts_sign_union2', group: 'ts_1560', game: 920204, name: "Howard Yawnson's", a: [-595, -1905], b: [-595, -1891], y: [12, 34], draw: lit(tall(6.2, ['HOWARD', "YAWNSON'S", 'ONE', 'FLAVOR,', 'MANY', 'COLORS'], [0.56, 0.5, 0.38], [0.5, 0.05, 0.03]), () => [6.2, 10.2, 12, 34, 0.4], false, [0.56, 0.5, 0.38]) },
-  { id: 'ts_sign_tipper', group: 'ts_palace', game: 920205, name: 'Big Tipper', a: [-595, -1920], b: [-595, -1905], y: [9.4, 30.1], draw: lit(bigTipper, (L) => [0.5, L - 0.5, 9.5, 30, 0.44], false, [0.36, 0.022, 0.028]) },
+  { id: 'ts_sign_union1', group: 'ts_1560', game: 920204, name: 'Shrink to Fit', a: [-595, -1905], b: [-595, -1891], y: [12, 34], draw: lit(tall(1, ['SHRINK', 'TO', 'FIT.', 'THEN', 'SHRINK', 'AGAIN'], [0.5, 0.4, 0.14], [0.05, 0.08, 0.2], trousers), () => [1, 5, 12, 34, 0.4], false, [0.5, 0.4, 0.14], true) },
+  { id: 'ts_sign_union2', group: 'ts_1560', game: 920204, name: "Howard Yawnson's", a: [-595, -1905], b: [-595, -1891], y: [12, 34], draw: lit(tall(6.2, ['HOWARD', "YAWNSON'S", 'ONE', 'FLAVOR,', 'MANY', 'COLORS'], [0.56, 0.5, 0.38], [0.5, 0.05, 0.03], cone), () => [6.2, 10.2, 12, 34, 0.4], false, [0.56, 0.5, 0.38], true) },
+  { id: 'ts_sign_tipper', group: 'ts_palace', game: 920205, name: 'Big Tipper', a: [-595, -1920], b: [-595, -1905], y: [9.4, 30.1], draw: lit(bigTipper, (L) => [0.5, L - 0.5, 9.5, 30, 0.44], false, [0.36, 0.022, 0.028], true) },
   { id: 'ts_sign_palace', group: 'ts_palace', game: 920205, name: 'Palace', a: [-595, -1920], b: [-595, -1905], y: [3.8, 30], draw: palace },
 ];
 export const SIGN_IDS: [string, string][] = LIST.map((s) => [s.group, s.id]);
