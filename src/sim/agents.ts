@@ -50,6 +50,8 @@ export interface AgentSpec {
   level?: ChaseLevel; temper?: number;
   /** driver by car on a route: racing the player there. Drives harder when behind, eases off when well ahead */
   race?: boolean;
+  /** driver by car on a route: he goes with the player and slows down when that one is farther off than this (m) */
+  waits?: number;
   /** tail: never suspects anything */
   oblivious?: boolean;
   /** top speed, m/s */
@@ -407,6 +409,7 @@ export class MissionAgents {
       a.planT = 0; c.x = r[a.leg].x; c.z = r[a.leg].z;
     }
     c.pace = w.state === 'wary' ? 1.15 : 0.95;
+    if (a.spec.waits && a.hasT) { const d = hyp(a.tx - v.x, a.tz - v.z); c.pace = d > a.spec.waits ? 0.2 : d > a.spec.waits * 0.6 ? 0.55 : 0.85; }
     if (a.spec.race && a.hasT) { // who's nearer the finish, and by how much (along the streets: both ways summed)
       const e = r[r.length - 1], lead = Math.abs(a.tx - e.x) + Math.abs(a.tz - e.z) - Math.abs(v.x - e.x) - Math.abs(v.z - e.z);
       c.pace = lead > 120 ? 0.4 : lead > 60 ? 0.5 : lead > 25 ? 0.55 : lead > 0 ? 0.65 : lead > -40 ? 1.05 : lead > -120 ? 1.25 : 1.4;

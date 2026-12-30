@@ -41,6 +41,8 @@ export interface CastStageDeps {
   fight?(): boolean;
   /** a point is in a built room, not out on the street before its open door */
   indoors?(x: number, y: number, z: number): boolean;
+  /** nothing of a house over that place: false inside one, built or not */
+  sky?(q: { x: number; y: number; z: number }): boolean;
   /** nothing solid between two points a person could stand at */
   clear(a: V3, b: V3): boolean;
   player(): V3;
@@ -67,7 +69,7 @@ const KERB: [number, number] = [0.08, 0.4];
 const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms', phone: 'phone' };
 
 interface Actor { /** his body for the next scene, on its way: he is seen until then */ until?: Actor; /** on his way out of a scene that is over */ walk?: { t: number; yaw: number; off: number }; who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean; /** at the wheel, or beside it */ car?: boolean; /** at a payphone, its receiver in the hand */ phone?: boolean; /** in a booth, a kiosk */ booth?: boolean }) | null; ending: boolean; scene: Scene; /** down with his arms over his head */ ducks?: boolean; /** the way he has been told to face */ yaw?: number; /** on his way round to face the player */ turning?: boolean }
-interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
+interface Scene { at: { x: number; z: number }; /** when it first found no sidewalk by the place */ far?: number; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
 
 /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
 /** `from`: no nearer than this, and then the one nearest to `to` at that distance */
@@ -229,6 +231,8 @@ export function createCastStage(d0: CastStageDeps) {
     // at night people stop to talk where there is light (Earl, Navarro and Delphine were 15 to 20 m from the nearest lamp, black faces: M3, M9)
     const bright = !atBench && d.dark?.() && s.actors.every((a) => !!a.person.spot && !TIED.test(a.person.spot)) ? lampsNear(d.lamps?.() ?? [], s.at).map((l) => underLamp(l, pl, (x, z) => { const q = on(x, z); return q && !d.street?.taken(q) ? q : null; })).find((q) => q) ?? null : null;
     const c = stays ? { x: stays.x, y: stays.y, z: stays.z } : bright ? { ...bright } : lit ? { ...lit } : (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z, d.crossing?.(s.at.x, s.at.z) ? OFF_CORNER : 0, pl); if (!c) return false;
+    // the street comes in piece by piece: with no sidewalk yet the nearest floor of its height was that of a house, twelve metres off (Brannock, M18). It may still come
+    if (!stays && !atBench && !bright && !lit && !d.crossing?.(s.at.x, s.at.z) && Math.hypot(c.x - s.at.x, c.z - s.at.z) > 8 && performance.now() - (s.far ??= performance.now()) < 8000) return false;
     // (who is still here from another scene counts too, where he stands now: M6, Tina was put inside Brannock)
     const had: { x: number; z: number }[] = [...actors].filter((a) => a.ch && !a.scene.room && (a.at || a.scene !== s)).map((a) => (a.scene === s ? a.at! : a.ch!.object.position)), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
     // a step and a half from one to the next: the driver and Mr. Baek argued across two and a half metres
@@ -246,7 +250,7 @@ export function createCastStage(d0: CastStageDeps) {
       const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
       // first where nothing stands between him and the place, or him and the player: the floor of a loading bay is as high as the sidewalk, and while its house is not
       // built nothing tells that it is indoors (Brannock and Yiannis stood in there, 7 and 14 m from Teddy: M18)
-      const open = (v: V3 | null): v is V3 => free(v) && (d.clear({ x: s.at.x, y: v.y, z: s.at.z }, v) || d.clear(pl, v));
+      const open = (v: V3 | null): v is V3 => free(v) && d.sky?.(v) !== false && (d.clear({ x: s.at.x, y: v.y, z: s.at.z }, v) || d.clear(pl, v));
       let to = on(q.x, q.z); for (const ok of [open, free]) { for (let r = 0.8; !ok(to) && r <= 4; r += 0.4) for (let k = 0; k < 16 && !ok(to); k++) to = on(c.x + Math.sin(k * Math.PI / 8) * r, c.z + Math.cos(k * Math.PI / 8) * r); if (ok(to)) break; to = on(q.x, q.z); }
       a.at = free(to) ? { ...to, yaw: 0 } : { x: c.x + (i - (s.actors.length - 1) / 2) * 0.8, y: c.y, z: c.z, yaw: 0 }; had.push(a.at);
     });
@@ -340,10 +344,11 @@ export function createCastStage(d0: CastStageDeps) {
     sweep() { for (const a of [...actors]) if (a.ending) leave(a); },
     /** a sidewalk place about `m` metres from (x, z), in the open, from which a man standing there is seen */
     watchSpot(x: number, z: number, m: number): V3 | null {
-      const c = sidewalkNear(d, x, z); if (!c) return null; let best: V3 | null = null, bc = 1e9;
+      // under the open sky: she watched from the loading bay's dark, whose floor is as high as the sidewalk (Delphine, M18). An awning is no roof, 7 m up is
+      const sky = (q: V3) => d.sky?.(q) !== false, c = sidewalkNear(d, x, z); if (!c) return null; let best: V3 | null = null, bc = 1e9;
       for (const r of [m, m - 2, m + 2, m - 4, m + 4]) for (let k = 0; k < 32; k++) {
         const px = c.x + Math.sin(k * Math.PI / 16) * r, pz = c.z + Math.cos(k * Math.PI / 16) * r, road = d.road(px, pz), y = d.ground(px, pz, road + 40); if (y === null || y - road < KERB[0] || y - road > KERB[1]) continue;
-        const q = { x: px, y, z: pz }; if (d.street?.taken(q) || !d.clear(q, c)) continue; const cost = Math.abs(r - m) + Math.abs(y - c.y) * 5; if (cost < bc) { bc = cost; best = q; }
+        const q = { x: px, y, z: pz }; if (d.street?.taken(q) || !d.clear(q, c) || !sky(q)) continue; const cost = Math.abs(r - m) + Math.abs(y - c.y) * 5; if (cost < bc) { bc = cost; best = q; }
       }
       return best;
     },

@@ -7,7 +7,7 @@ import { chaseOutcome } from '../gameplay/missions/runtime';
 export type Pt = { x: number; z: number };
 /** catch: get hold of him. tail: stay with him, unseen where content says so. shake: get away from him. race: be there first. */
 export type ChaseKind = 'catch' | 'tail' | 'shake' | 'race';
-export interface AgentSpec { who: string; role: 'quarry' | 'tail' | 'pursuer' | 'driver'; body: 'foot' | 'car'; x: number; z: number; route?: Pt[]; /** m/s at a run (else the sim's own) */ speed?: number; /** closer than this he grows suspicious (0: he does not mind) */ noticeM?: number; /** he drives to win, not carefully */ race?: boolean; /** how good he is (sim 23703d97): easy in the first act */ level?: 'easy' | 'normal' | 'hard' }
+export interface AgentSpec { who: string; role: 'quarry' | 'tail' | 'pursuer' | 'driver'; body: 'foot' | 'car'; x: number; z: number; route?: Pt[]; /** m/s at a run (else the sim's own) */ speed?: number; /** closer than this he grows suspicious (0: he does not mind) */ noticeM?: number; /** he drives to win, not carefully */ race?: boolean; /** he drives with the player: slows down when that one is farther off (m) */ waits?: number; /** how good he is (sim 23703d97): easy in the first act */ level?: 'easy' | 'normal' | 'hard' }
 export interface AgentState { x: number; z: number; distance: number; visible: boolean; unseenS: number; closeS: number; notice: number; state: string; /** the player has brought him down; undefined: nobody here can be tackled */ tackled?: boolean }
 export interface ChaseObjective {
   type: string; to?: string; target?: string; from?: string | string[]; radius?: number; seconds?: number; vehicleAllowed?: boolean; invert?: boolean;
@@ -52,7 +52,7 @@ export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt
   const to = lead ?? open ?? route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
   const off = kind === 'shake' ? -(car ? START.shakeCar : START.shake) : START[kind];
   return { kind, dest, safe: (o.safeZones ?? []).map((r) => where(r)).filter((p): p is Pt => !!p),
-    spec: { who, ...(kind === 'race' ? { race: true } : {}), body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
+    spec: { who, ...(kind === 'race' ? { race: true } : {}), body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && car ? { waits: (o.keepWithinM ?? 60) * 0.5 } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
 }
 
 /** where a way first gets `m` metres from here (as the crow flies: its first steps may go back to the corner he has just passed) */

@@ -1379,6 +1379,8 @@ async function main() {
     clear: (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1; return physics.ray(a.x, a.y + 0.9, a.z, dx / L, 0, dz / L, L + 0.35, player.collider) === null && physics.ray(b.x, b.y + 1, b.z, 0, -1, 0, 1.4, player.collider) !== null; },
     // the room he is in, not `units` (every room of the building): Mr. Hollis was put in the lobby, not on eleven
     inside: (room) => !!insideWhere?.ids.includes(room), indoors: (x, y, z) => !!interiors?.inside(x, y, z),
+    // an awning overhead, and the sky over that: outside. Two floors over each other, or a roof high up: a house, its rooms built or not
+    sky: (q) => { const up = (y: number) => physics.ray(q.x, y, q.z, 0, 1, 0, 120, player.collider), h = up(q.y + 1); return h === null || (h < 7 && up(q.y + 1.4 + h) === null); },
     fight: () => { const a = missions?.active; return a?.def.objectives[a.idx]?.type === 'combat' && !!(gp?.g as unknown as { combatObjectiveState?(): { alive: number } | null } | undefined)?.combatObjectiveState?.()?.alive; },
     player: () => player.pos, road: (x, z) => heightAt(x, z),
     ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
