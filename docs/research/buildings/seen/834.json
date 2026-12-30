@@ -6,29 +6,41 @@
  ],
  "seen": {
   "1#1": {
-   "address": "Avenue of the Americas near W 32nd St, west structure",
+   "address": "Greeley Square, south end at W 32nd St, west side: newsstand and subway stair",
    "storeys": "1 (record)",
-   "use": null,
-   "front": null,
-   "confidence": "D",
-   "verdict": "mass ok, front not compared",
+   "use": "newsstand and subway entrance",
+   "front": "Not a brick block. Newsstand of wood and sheet metal painted dark olive or black-green, about as high as a man and a half: flat roof with a wide overhang, a scalloped valance under its edge and a second canvas flap, a light tube inside, rows of colored magazines hung in the back, papers on a low sloping counter over a closed base. Beside and behind it an open subway stair under a thin flat dark canopy on slim posts with three bare bulbs, dark boards with white letters INDEPENDENT SUBWAY and a white board with red letters H. & M. TUBES (the Hudson Tubes were already PATH since 1962). Along the Sixth Avenue sidewalk a plain iron rail fence at waist to chest height, trees and shrubs behind it.",
+   "confidence": "C",
+   "verdict": "wrong building",
    "open": [
-    "Tiny 41 m2 structure of 3.7 m; the lot 1 photograph shows the open square and traffic and does not let it be identified."
+    "Seen in 1965 only; whether the same stand was there in 1974 is not known. Exact place and size are read from one picture.",
+    "Which name the board had by 1974 (H. & M. TUBES or PATH) is not known."
    ],
    "photos1980s": false,
    "bins": [
     "1015842"
-   ]
+   ],
+   "why": "The game has a windowless red brick block of 41 m2 and 3.7 m with posters. The photograph of 1965 shows a dark newsstand and an open stair with a canopy here.",
+   "extraPhotos": [
+    {
+     "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+     "archive": "color slide on a page about Gimbels",
+     "date": "1965 (file name)",
+     "rights": "reference only",
+     "shows": "the south end of Greeley Square at W 32nd, newsstand and subway stair"
+    }
+   ],
+   "noMass": "the city outline is of a later structure or of the stair as a whole; the newsstand and the canopy are smaller"
   },
   "1#2": {
-   "address": "Avenue of the Americas near W 32nd St, east structure",
+   "address": "Greeley Square, south end at W 32nd St, east side",
    "storeys": "1 (record)",
    "use": null,
    "front": null,
    "confidence": "D",
    "verdict": "mass ok, front not compared",
    "open": [
-    "Tiny 41 m2 structure of 3.7 m; the lot 1 photograph shows the open square and traffic and does not let it be identified."
+    "Not seen: the 1965 picture of the west side does not show it. Its twin outline (41 m2) suggests the second stair of the same station, a guess. A brick block has no evidence."
    ],
    "photos1980s": false,
    "bins": [
