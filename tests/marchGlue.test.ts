@@ -38,3 +38,7 @@ test('who carries what: a sign over its bearer, the banner between the two in fr
   const h = held([b(-1.5, 'march.banner'), b(1.5, 'march.banner'), b(4, 'march.hollis'), b(6), b(8, 'nothing.such')], [b(-1), b(1)]); assert.deepEqual(h.map((q) => q.board.id), ['march.hollis', 'march.banner', 'march.sheet']);
   assert.deepEqual([h[1].x, h[0].x], [0, 4]); assert.ok(h[0].y > 2 && h[0].z < 0, 'before and above him'); assert.equal(new Set(BOARDS.map((q) => q.id)).size, BOARDS.length);
 });
+
+test('the player is still somebody else, streets away: it waits until he stands where he is to see it (M28 run 3)', () => {
+  const r = rig(), walk = { route, walk: 1.2, ahead: 26 }; r.pl.x = 300; r.pl.z = -160; r.g.update(0.1, 'o5', walk); assert.deepEqual(r.log, []); r.pl.x = 12; r.pl.z = -80; r.g.update(0.1, 'o5', walk); assert.equal(r.log[0], 'begin -54 -80 -160');
+});

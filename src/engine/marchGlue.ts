@@ -13,8 +13,8 @@ export interface MarchWish {
   /** it comes together round this person */ gather?: string; /** how wide the half circle is (m) */ r?: number }
 export interface MarchSim { begin(o: { route: P[] }): number; lead(x: number, z: number): void; walk(speed: number): void; gather(x: number, z: number, r?: number, yaw?: number): void; end(): void; view?(): { front: P }; readonly running: boolean }
 const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z);
-/** how far along the line the point nearest to q is, and the length of all */
-function along(R: P[], q: P) { let s = 0, best = 0, bd = Infinity; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], L = dist(a, b) || 1, t = Math.max(0, Math.min(1, ((q.x - a.x) * (b.x - a.x) + (q.z - a.z) * (b.z - a.z)) / (L * L))), d = Math.hypot(q.x - a.x - (b.x - a.x) * t, q.z - a.z - (b.z - a.z) * t); if (d < bd) { bd = d; best = s + t * L; } s += L; } return { s: best, total: s }; }
+/** how far along the line the point nearest to q is, how far q is off it, and the length of all */
+function along(R: P[], q: P) { let s = 0, best = 0, bd = Infinity; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], L = dist(a, b) || 1, t = Math.max(0, Math.min(1, ((q.x - a.x) * (b.x - a.x) + (q.z - a.z) * (b.z - a.z)) / (L * L))), d = Math.hypot(q.x - a.x - (b.x - a.x) * t, q.z - a.z - (b.z - a.z) * t); if (d < bd) { bd = d; best = s + t * L; } s += L; } return { s: best, total: s, off: bd }; }
 /** the line from `from` m on */
 export function rest(R: P[], from: number): P[] { let s = 0; for (let i = 1; i < R.length; i++) { const L = dist(R[i - 1], R[i]); if (s + L > from) { const k = Math.max(0, (from - s) / L); return [{ x: R[i - 1].x + (R[i].x - R[i - 1].x) * k, z: R[i - 1].z + (R[i].z - R[i - 1].z) * k }, ...R.slice(i)]; } s += L; } return R.slice(-2); }
 /** the player is this far before its head: he will be there first */
@@ -36,6 +36,8 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
       if (!way) {
         if (tryAt > 0) return; tryAt = 1; let at = all; if (at.length < 2) return; const T = along(at, d.player());
         if (wish.gather) at = rest(at, T.total - 14); // from a saved game or after Retry: they come the last few steps, not the whole way
+        // (the lead is being switched: the player is still the one before, at 34th and Seventh, and the column began past Nick)
+        else if (wish.ahead && T.off > 45) { tryAt = 0; return; }
         else if (wish.ahead) at = rest(at, Math.max(0, Math.min(T.total - 14, T.s - wish.ahead)));
         if (!m.begin({ route: at })) return; way = w;
       }
