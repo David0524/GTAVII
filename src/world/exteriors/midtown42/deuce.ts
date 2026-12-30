@@ -30,7 +30,7 @@ const HUNG: Record<string, Hung[]> = {
   loft251: [{ s: 0.6, y: 5.0, h: 2.0, w: 1.9, l: ['TRAVEL', 'BUS & AIR'], ink: BLUE_INK, field: MILK }, { s: 6.2, y: 5.1, h: 1.6, w: 2.1, l: ['FILM', '1 DAY'], ink: RED_LETTER, field: YELLOW }],
   loft245: [{ s: 11.6, y: 5.2, h: 1.6, w: 1.9, l: ['LUGGAGE', 'SALE'], ink: INK, field: MILK, dark: true }, { s: 0.7, y: 5.3, h: 2.2, w: 2.0, l: ['FLAME', 'STEAK', '$1.79'], ink: RUST, field: MILK }],
   shop243: [{ s: 3.0, y: 5.6, h: 1.8, w: 1.7, l: ['ARMY', 'NAVY'], ink: MILK, field: [0.05, 0.13, 0.05] }],
-  loft233: [{ s: 0.8, y: 5.3, h: 1.5, w: 2.0, l: ['HOTEL', 'ROOMS'], ink: TUBE.red, field: [0.02, 0.02, 0.024], neon: true }, { s: 12.2, y: 5.3, h: 1.9, w: 2.1, l: ['HOT', 'PIZZA', 'BY SLICE'], ink: RED_LETTER, field: MILK }, { s: 23.4, y: 5.2, h: 1.4, w: 1.8, l: ['RADIOS', 'TAPES'], ink: INK, field: YELLOW }],
+  loft233: [{ s: 0.8, y: 5.3, h: 1.5, w: 2.0, l: ['HOTEL', 'ROOMS'], ink: TUBE.red, field: [0.02, 0.02, 0.024], neon: true }, { s: 12.2, y: 5.3, h: 1.9, w: 2.1, l: ['PIZZA', 'BY SLICE'], ink: RED_LETTER, field: MILK }, { s: 23.4, y: 5.2, h: 1.4, w: 1.8, l: ['RADIOS', 'TAPES'], ink: INK, field: YELLOW }],
   // (the boxes of the floors above stand higher)
   // the tall panel beside the corner house's marquee (WELCOME TO 42ND ST. in every photograph of 1972 to 1975)
   ballyhoo: [{ s: 3.2, y: 6.2, h: 7.4, w: 2.3, l: ['WELCOME', '42 ST.', 'MOVIES', 'ALL', 'NIGHT'], ink: [0.42, 0.07, 0.01], field: [0.72, 0.62, 0.38], out: 1.1 }],
