@@ -13,6 +13,21 @@ Shared by PERF (measures, claude/perf-74) and 15X (builds, claude/fifteen-x-74).
 | graphics work (software figure) | about 1.7x (M, one unpaired run each: 1,672 -> 986 ms) | U, no real card | U |
 | download to first play | 1.06x (M: 131 -> 124 MB) | U | no |
 
+## Where we stand, 12-25: start against today (M)
+6d3aa28f against 7784d54da plus the shared-value savings, in turn on one machine, WebGL2, four standing places. **About 1.0x on Low and 0.7x for High's main thread: 15x is not near.** The city grew a lot in between, so this is not the value of the savings.
+
+| | Low, start -> today | High, start -> today |
+|---|---|---|
+| frame (software drawing) | -1.5% (-3.8 to +2.4) | +5.1% (-1.6 to +20.8) |
+| main thread | 5.9 -> 5.8 ms | 13.5 -> 20.3 ms (+46%) |
+| processor time of the drawing process | +3% | +5% |
+| draws | 354 -> 251 | 694 -> 517 |
+| triangles | 1.79M -> 0.93M | 5.26M -> 3.05M |
+
+**Provisional:** neither build has 92ea0336e, without which a detailed front can be drawn over its plain building. To be redone on a build that has it.
+
+**Tried and dropped:** sharing the texture flip flags cut the values sent per object from 11,528 to 2,419 on High, but time moved only -1 to -3% there and +1 to +2% on Low. Noise in shaders: at most -5% on Low and -3% on High (`NOISE.md`).
+
 ## 1. Main thread, one frame (start, 14:00, on foot, sim and crowd running)
 | system | today, ms | |
 |---|---|---|

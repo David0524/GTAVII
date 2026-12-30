@@ -1,0 +1,6 @@
+async (a) => { // every fragment shader in use, once: its text and which objects draw it with how many pixels-worth of draws
+  const T = __T74, R = T.renderer, raf = () => new Promise((r) => requestAnimationFrame(r)), D = R.backend.draw, M = new Map();
+  R.backend.draw = function (ro, i) { const st = ro.getNodeBuilderState(), m = ro.material, sh = !!m.isShadowPassMaterial; let e = M.get(st); if (!e) M.set(st, e = { fs: st.fragmentShader, vs: st.vertexShader, names: new Set(), mat: m.name || m.type, shadow: sh, ctx: ro.context.id, n: 0 }); e.n++; let t = ro.object; while (t.parent && !t.parent.isScene) t = t.parent; if (e.names.size < 40) e.names.add(`${(t.name || t.type)}/${ro.object.name || ro.object.type}`.replace(/-?\d+/g, '#')); return D.call(this, ro, i); };
+  const st = [[-118, 3.5, -42, -90], [45, 3.5, -76, -60], [-29, 3.5, -105, 0], ...(a.more ?? [])]; for (const [x, y, z, yaw] of st) { T.setCamera(x, y, z, yaw, 0); const t = performance.now(); while (performance.now() - t < a.ms) { await raf(); if (performance.now() - t > 6000 && T.world.idle && T.links.pending() === 0 && !T.builds?.skipped) break; } }
+  delete R.backend.draw; if (R.backend.draw !== D) R.backend.draw = D;
+  return { __png: { [a.out]: btoa(unescape(encodeURIComponent(JSON.stringify([...M.values()].map((e) => ({ ...e, names: [...e.names] })))))) }, programs: M.size }; }

@@ -1,0 +1,160 @@
+/**
+ * Two builds (or one build with two switches) timed against each other on one machine, frame for frame.
+ * Both pages load at once; then short blocks alternate (A B, B A, ...) with the other page frozen, so timed work never overlaps
+ * and machine drift falls on both. Same poses both sides: the result is the median of per-pose ratios with a 95% bootstrap range.
+ *
+ *   npx tsx tools/timing/pair.ts --a=<dist> --b=<dist> [--qa=..] [--qb=..] --tier=low --frames=120 --out=<json>
+ *   more than two, each against the first: --sides='<dist>;<dist>?vehinst=0;<dist>?vehone=0'  (up to 4 on Low, 2 on High: memory)
+ *   --stations=4 stands still at 4 spots instead of walking, each warmed first: use it on High, where a walk of few frames streams and builds all the time
+ *   --spots='x,z,yaw;x,z,yaw' stands at given spots instead (yaw in degrees); cars within 60 m are counted
+ *   --warm=60 seconds of running with draws dropped after loading. The replay's own check (__T74.lean.fault) is printed for every side.
+ *   --reps=2 runs every block twice; a side may end in #spin=10,gpu=100 for a known extra load
+ *   proof: --spinB=10 (ms of main thread a frame on B), --gpuB=200 (extra pixel work on B)
+ *
+ * Three measures, no hook on GL while pictures are drawn:
+ *   frame  wall ms between drawn frames. The renderer draws while the main thread goes on, so this is NOT main + pixels.
+ *   main   ms in the frame callbacks with every GL draw dropped (PERF's method), blocks of their own.
+ *   pix    CPU ms a frame of the GPU process, read from /proc: all its threads, so it can exceed the wall time.
+ * Software rendering: compares builds, says nothing about frame rates. Load times are not reported, as the pages load side by side.
+ */
+import { chromium, type Page } from 'playwright';
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
+import { loadTerrain, heightAt } from '../../src/shared/terrain';
+
+const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
+const TIER = opt.tier ?? 'low', N = opt.stations || opt.spots ? 2 * (opt.spots?.split(';').length ?? +opt.stations) * +(opt.seg ?? 4) : +(opt.frames ?? 120), SPOTS = opt.spots?.split(';').map((p) => p.split(',').map(Number)), ST = SPOTS?.length ?? +(opt.stations ?? 0), SEG = +(opt.seg ?? (ST ? 4 : 12)), MAIN = +(opt.mainrounds ?? 3), REPS = +(opt.reps ?? 1), HALF = Math.ceil(N / 2);
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.svg': 'image/svg+xml' };
+const serve = async (dir: string) => {
+  const DIST = path.resolve(dir);
+  const srv = http.createServer((q, r) => {
+    const f = path.join(DIST, decodeURIComponent(new URL(q.url!, 'http://x').pathname)), p = f.endsWith('/') ? f + 'index.html' : f;
+    if (!p.startsWith(DIST) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404).end(); return; }
+    r.writeHead(200, { 'content-type': TYPES[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
+  });
+  await new Promise<void>((r) => srv.listen(0, r)); return `http://localhost:${(srv.address() as { port: number }).port}`;
+};
+// split.ts's route
+const ROUTE: [number, number, number][] = [[-140, -42, 1.7], [-60, -42, 1.7], [-29, -42, 1.7], [11, -48, 1.7], [28, -60, 1.7], [62, -92, 1.7], [40, -110, 1.7], [-8, -67, 1.7], [-29, -70, 1.7], [-29, -140, 1.7]];
+const at = (t: number) => { const u = Math.min(t, 0.99999) * (ROUTE.length - 1), i = Math.floor(u), f = u - i, a = ROUTE[i], b = ROUTE[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2]]; };
+
+type Side = { name: string; page: Page; gpu: number; close: () => Promise<void>; errors: string[] };
+type Frame = { cars?: number; k: number; night: boolean; ms: number; cpu: number; draws: number; tris: number };
+const ticks = (pid: number) => { const s = fs.readFileSync(`/proc/${pid}/stat`, 'utf8'), f = s.slice(s.lastIndexOf(')') + 2).split(' '); return (+f[11] + +f[12]) * 10; }; // user + system, ms at 100 Hz
+const gpuOf = (root: number) => {
+  const ps = fs.readdirSync('/proc').filter((d) => /^\d+$/.test(d)).map((d) => { try { const s = fs.readFileSync(`/proc/${d}/stat`, 'utf8'); return { pid: +d, up: +s.slice(s.lastIndexOf(')') + 2).split(' ')[1], cmd: fs.readFileSync(`/proc/${d}/cmdline`, 'utf8') }; } catch { return null; } }).filter((p) => p !== null);
+  const mine = new Set([root]); for (let grew = true; grew;) { grew = false; for (const p of ps) if (mine.has(p.up) && !mine.has(p.pid)) { mine.add(p.pid); grew = true; } }
+  const g = ps.find((p) => mine.has(p.pid) && p.cmd.includes('--type=gpu-process')); if (!g) throw new Error('no GPU process found'); return g.pid;
+};
+let opened = 0; const open = async (name: string, dir: string, q: string, spin: number, gpu: number): Promise<Side> => { const nth = opened++;
+  const base = await serve(dir); await loadTerrain(`${base}/data/terrain.bin`);
+  const server = await chromium.launchServer({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), browser = await chromium.connect(server.wsEndpoint());
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); page.setDefaultTimeout(900_000);
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push((e.stack ?? e.message).slice(0, 300)));
+  await page.addInitScript('globalThis.__name = (f) => f;'); if (nth === 1 && opt.initB) await page.addInitScript({ path: opt.initB });
+  await page.addInitScript('Element.prototype.requestPointerLock = function () { return Promise.resolve(); };'); // a locked mouse floods headless frames (PERF)
+  await page.addInitScript(({ spin, gpu }) => {
+    const g = globalThis as any, E = (g.__ev = { cpu: 0, frozen: false, held: [] as FrameRequestCallback[], proof: false }), raf = g.requestAnimationFrame.bind(g);
+    const run = (f: FrameRequestCallback) => raf((t: number) => { if (E.frozen) { E.held.push(f); return; } const a = performance.now(); try { f(t); } finally { E.cpu += performance.now() - a; } });
+    g.requestAnimationFrame = (f: FrameRequestCallback) => run(f);
+    const DR = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements'];
+    g.__drop = (on: boolean) => { const G = WebGL2RenderingContext.prototype as any; if (on && !g.__own) { g.__own = {}; for (const m of DR) { g.__own[m] = G[m]; G[m] = () => undefined; } } else if (!on && g.__own) { for (const m of DR) G[m] = g.__own[m]; g.__own = null; } };
+    g.__freeze = (on: boolean) => { E.frozen = on; if (!on) for (const f of E.held.splice(0)) run(f); };
+    let gl: WebGL2RenderingContext | null = null;
+    g.__proof = () => { // the known extra load, once a drawn frame
+      if (spin) { const a = performance.now(); while (performance.now() - a < spin); E.cpu += spin; }
+      if (gpu) {
+        if (!gl) { const c = document.createElement('canvas'); c.width = c.height = 512; gl = c.getContext('webgl2')!; const p = gl.createProgram()!; const sh = (t: number, s: string) => { const x = gl!.createShader(t)!; gl!.shaderSource(x, s); gl!.compileShader(x); gl!.attachShader(p, x); };
+          sh(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}');
+          sh(gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float;out vec4 o;void main(){vec2 v=gl_FragCoord.xy;for(int i=0;i<${gpu};i++)v=sin(v.yx*1.1+float(i));o=vec4(v,0,1);}`); gl.linkProgram(p); gl.useProgram(p); }
+        gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush();
+      }
+    };
+  }, { spin, gpu });
+  const [x, y, z, yaw, p] = poses(0);
+  await page.goto(`${base}/?webgl=1&quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${q ? '&' + q : ''}`);
+  await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('__T74.whenIdle()');
+  if (opt.warm) { await page.evaluate('__drop(true)'); await new Promise((r) => setTimeout(r, +opt.warm * 1000)); await page.evaluate('__drop(false)'); }
+  await page.evaluate('__freeze(true)');
+  return { name, page, gpu: gpuOf(server.process().pid!), errors, close: async () => { await Promise.race([server.kill(), new Promise((r) => setTimeout(r, 10_000))]); } };
+};
+const poses = (k: number) => { if (SPOTS) { const [x, z, yaw] = SPOTS[Math.floor((k % HALF) / SEG)]; return [x, +(1.85 + heightAt(x, z)).toFixed(2), z, yaw, 2]; } const t = ST ? (Math.floor((k % HALF) / SEG) + 0.5) / ST : (k % HALF) / HALF, [x0, z0, h] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)), go = ((k % SEG) * +(opt.step ?? 0)) / (Math.hypot(x2 - x0, z2 - z0) || 1), x = x0 + (x2 - x0) * go, z = z0 + (z2 - z0) * go; return [x, +(h + heightAt(x, z) + 0.15).toFixed(2), z, +(-Math.atan2(x2 - x0, -(z2 - z0)) * 180 / Math.PI).toFixed(1), 2]; };
+/** one block: thaw, two frames thrown away, the timed frames, wait for the renderer to finish, freeze */
+const block = async (s: Side, ks: number[], night: boolean, real: boolean, settleN = real ? 3 : 6) => {
+  const settle = await s.page.evaluate(async ({ pose, night, real, settleN }) => {
+    const g = globalThis as any, T = g.__T74; g.__freeze(false); T.worldClock.minutes = night ? 22 * 60 + 30 : 13 * 60; T.setCamera(...pose);
+    g.__drop(!real);
+    g.__wait = async (n: number) => { for (let k = 0; k < n; k++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
+    g.__finish = () => { const gl = T.renderer.backend?.gl ?? T.renderer.getContext?.(); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return !!gl; };
+    if (settleN > 20) await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(settleN); return g.__finish();
+  }, { pose: poses(ks[0]), night, real, settleN });
+  if (!real && settleN < 20 && opt.prof && !opt.noprofiler) { const c = (s as any).cdp ??= await s.page.context().newCDPSession(s.page); if (!(s as any).on) { (s as any).on = true; await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 250 }); (s as any).profs = []; } await c.send('Profiler.start'); }
+  const p0 = ticks(s.gpu);
+  const F = await s.page.evaluate(async ({ ks, P, night }) => {
+    const g = globalThis as any, T = g.__T74, E = g.__ev, out: Frame[] = []; let last = performance.now(), cpu = E.cpu;
+    for (let i = 0; i < ks.length; i++) { T.setCamera(...P[i]); g.__proof(); await g.__wait(1); const now = performance.now(); const c = P[i]; out.push({ cars: (T.sim?.vehicles ?? []).filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, k: ks[i], night, ms: now - last, cpu: E.cpu - cpu, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }); last = now; cpu = E.cpu; }
+    g.__finish(); g.__drop(false);
+    g.__freeze(true); return out;
+  }, { ks, P: ks.map(poses), night });
+  if (!real && settleN < 20 && opt.prof && !opt.noprofiler) { const { profile } = await (s as any).cdp.send('Profiler.stop'); (s as any).profs.push({ night, n: ks.length, profile }); }
+  return { F, pix: (ticks(s.gpu) - p0) / ks.length, settle };
+};
+const med = (l: number[]) => { const a = [...l].sort((x, y) => x - y); return a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2; };
+let seedR = 7; const rnd = () => ((seedR = (seedR * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+/** median ratio B/A - 1 in %, with a 95% range from resampling */
+const cmp = (a: number[], b: number[]) => { const r = a.map((x, i) => b[i] / x), bs = Array.from({ length: 1000 }, () => med(r.map(() => r[Math.floor(rnd() * r.length)]))).sort((x, y) => x - y), pc = (x: number) => +((x - 1) * 100).toFixed(1); return { a: +med(a).toFixed(1), b: +med(b).toFixed(1), diff: +med(a.map((x, i) => b[i] - x)).toFixed(1), pct: pc(med(r)), lo: pc(bs[25]), hi: pc(bs[975]) }; };
+
+const t0 = Date.now();
+const specs = opt.sides ? opt.sides.split(';').map((x) => { const [u, load = ''] = x.split('#'), i = u.indexOf('?'), n = (k: string) => +(new RegExp(`${k}=(\\d+)`).exec(load)?.[1] ?? 0); return { dir: i < 0 ? u : u.slice(0, i), q: i < 0 ? '' : u.slice(i + 1), spin: n('spin'), gpu: n('gpu') }; })
+  : [{ dir: opt.a, q: opt.qa ?? '', spin: +(opt.spinA ?? 0), gpu: +(opt.gpuA ?? 0) }, { dir: opt.b ?? opt.a, q: opt.qb ?? '', spin: +(opt.spinB ?? 0), gpu: +(opt.gpuB ?? 0) }];
+const label = (x: (typeof specs)[0]) => `${path.basename(x.dir)}${x.q ? '?' + x.q : ''}${x.spin ? ` +${x.spin} ms spin` : ''}${x.gpu ? ` +gpu ${x.gpu}` : ''}`;
+const S = await Promise.all(specs.map((x) => open(label(x), x.dir, x.q, x.spin, x.gpu)));
+const loaded = (Date.now() - t0) / 1000, freeGB = +(+/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))![1] / 1048576).toFixed(1);
+// what the frozen pages still burn (workers, timers): it must be near nothing
+const cpus = () => fs.readFileSync('/proc/stat', 'utf8').split('\n')[0].split(/\s+/).slice(1).map(Number); const c0 = cpus(); await new Promise((r) => setTimeout(r, 2000)); const c1 = cpus();
+const busy = +(1 - (c1[3] + c1[4] - c0[3] - c0[4]) / c1.reduce((s, v, i) => s + v - c0[i], 0)).toFixed(3);
+type Rec = { real: Frame[]; main: Frame[]; pix: number[] };
+const w0 = cpus();
+const R: Rec[] = S.map(() => ({ real: [], main: [], pix: [] }));
+let turn = 0, finished = true;
+/** every side goes first equally often, and the direction flips */
+const order = () => { const n = S.length, t = turn++, l = S.map((_, i) => (i + (t >> 1)) % n); return t % 2 ? l.reverse() : l; };
+for (const night of [false, true]) {
+  const segs = Array.from({ length: Math.ceil(HALF / SEG) }, (_, i) => Array.from({ length: Math.min(SEG, HALF - i * SEG) }, (_, j) => i * SEG + j));
+  if (ST) { // stand: warm every side at the spot, then its real and its main blocks, before moving on
+    for (const ks of segs) {
+      for (const i of order()) await block(S[i], ks.slice(0, 1), night, false, +(opt.settle ?? 60));
+      for (let n = 0; n < (opt.prof ? 0 : REPS); n++) for (const i of order()) { const r = await block(S[i], ks, night, true, 2); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
+      const mk = opt.step ? ks : Array.from({ length: 30 }, (_, j) => ks[0] + (j % ks.length)); // ten frames a round at the same spot
+      for (let m = 0; m < MAIN; m++) for (const i of order()) R[i].main.push(...(await block(S[i], mk, night, false, 3)).F.map((f, j) => ({ ...f, k: ks[0] * 1000 + j })));
+    }
+    continue;
+  }
+  if (!opt.prof) for (let n = 0; n < REPS; n++) for (const ks of segs) for (const i of order()) { const r = await block(S[i], ks, night, true); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
+  for (let m = 0; m < MAIN; m++) for (const ks of segs) for (const i of order()) R[i].main.push(...(await block(S[i], ks, night, false)).F);
+}
+const w1 = cpus(), stolen = +(((w1[7] - w0[7]) / w1.slice(0, 8).reduce((s, v, i) => s + v - w0[i], 0)) * 100).toFixed(1); // % of CPU time the host gave to others
+if (opt.prof) {
+  if (!opt.noprofiler) S.forEach((x, i) => fs.writeFileSync(`${opt.prof}-${i}.json`, JSON.stringify((x as any).profs)));
+  const mo = (o: Rec, night: boolean) => { const m = new Map<number, number[]>(); for (const f of o.main) if (f.night === night) (m.get(f.k) ?? m.set(f.k, []).get(f.k)!).push(f.cpu); return [...m.keys()].sort((a, b) => a - b).map((k) => med(m.get(k)!)); };
+  for (const night of [false, true]) { const a = mo(R[0], night); S.forEach((x, i) => { const b = mo(R[i], night), c = cmp(a, b); console.log(`${night ? 'night' : 'day'} ${x.name}: main median ${c.b} mean ${(b.reduce((p, q) => p + q, 0) / b.length).toFixed(1)} ms, ${c.pct}% (${c.lo} to ${c.hi}); draws ${med(R[i].main.filter((f) => f.night === night).map((f) => f.draws))}`); }); }
+  S.forEach((x, i) => { const f = R[i].main.map((q) => q.cpu); console.log(x.name, 'mean of all frames', (f.reduce((a, b) => a + b, 0) / f.length).toFixed(1), 'over 100 ms:', f.filter((q) => q > 100).length, 'worst', Math.max(...f).toFixed(0)); }); if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(R.map((r) => r.main)));
+  console.log('faults', await Promise.all(S.map((s) => s.page.evaluate(() => String((globalThis as any).__T74.lean?.fault ?? null)))), 'errors', S.map((s) => s.errors.slice(0, 2)), 'stolen', stolen, 'busy frozen', busy, 'GB free', freeGB);
+  await Promise.all(S.map((s) => s.close())); process.exit(0);
+}
+/** each block's own ratio against the first side: a real cost shows in all, a disturbance in one */
+const blocks = (a: Rec, b: Rec) => Array.from({ length: Math.ceil(a.real.length / SEG) }, (_, i) => +med(a.real.slice(i * SEG, (i + 1) * SEG).map((f, j) => b.real[i * SEG + j].ms / f.ms)).toFixed(2));
+// main: the median over rounds for each pose first
+const mainOf = (o: Rec, night?: boolean) => { const m = new Map<string, number[]>(); for (const f of o.main) if (night === undefined || f.night === night) { const k = `${f.night}${f.k}`; (m.get(k) ?? m.set(k, []).get(k)!).push(f.cpu); } return [...m.keys()].sort().map((k) => med(m.get(k)!)); };
+const msOf = (o: Rec, night?: boolean) => o.real.filter((f) => night === undefined || f.night === night).map((f) => f.ms);
+const against = (a: Rec, b: Rec) => { const h = a.pix.length / 2; return {
+  frame: cmp(msOf(a), msOf(b)), frameDay: cmp(msOf(a, false), msOf(b, false)), frameNight: cmp(msOf(a, true), msOf(b, true)),
+  main: cmp(mainOf(a), mainOf(b)), mainDay: cmp(mainOf(a, false), mainOf(b, false)), mainNight: cmp(mainOf(a, true), mainOf(b, true)),
+  pix: cmp(a.pix, b.pix), pixDay: cmp(a.pix.slice(0, h), b.pix.slice(0, h)), pixNight: cmp(a.pix.slice(h), b.pix.slice(h)),
+  cars: cmp(a.real.map((f) => f.cars! + 1e-6), b.real.map((f) => f.cars! + 1e-6)), draws: cmp(a.real.map((f) => f.draws), b.real.map((f) => f.draws)), tris: cmp(a.real.map((f) => f.tris), b.real.map((f) => f.tris)) }; };
+if (opt.initB) console.log('emptied', await S[1].page.evaluate(() => JSON.stringify([(globalThis as any).__emptied, (globalThis as any).__seen])));
+const faults = await Promise.all(S.map((s) => s.page.evaluate(() => { const l = (globalThis as any).__T74.lean; return l ? String(l.fault ?? null) : 'no lean'; })));
+const res = { faults, stations: ST, sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, stolenPct: stolen, reps: REPS, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, blocks: blocks(R[0], R[i + 1]), ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), raw: R };
+if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(res));
+console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, host took ${stolen}%, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}, replay fault ${faults.join('/')}`);
+for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}\n  frame ratio by block: ${c.blocks.join(' ')}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'mainDay', 'mainNight', 'pix', 'cars', 'draws', 'tris'] as const) { const x = c[k]; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
+await Promise.all(S.map((s) => s.close())); process.exit(finished && res.errors.every((e) => !e.length) ? 0 : 1);
