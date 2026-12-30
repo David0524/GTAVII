@@ -13,6 +13,7 @@
  * The poles are streets/poleKit's lamp in three distance steps (streets/poleSet): at most three draws and one shadow
  * caster, plus one draw each for the bowls and the glare. Fixtures switch on in a wave at dusk (per-fixture jitter, shared with the field).
  */
+import { squareLampsOwn } from './streets/squareLamp';
 import * as THREE from 'three/webgpu';
 import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
 import type { StreetRec } from '../ui/Minimap';
@@ -57,7 +58,7 @@ export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
       const ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
       for (let t = carry; t < L; t += spacing) {
         let x = ax + ux * t + nx * off * side, z = az + uz * t + nz * off * side;
-        if (!inModelled(x, z) && !inNorth(x, z)) { side = -side; continue; }
+        if ((!inModelled(x, z) && !inNorth(x, z)) || squareLampsOwn(x, z)) { side = -side; continue; }
         if (curb(x, z) < 0.25) {
           // out of the crossing and 2.6 m on, past the corner's own signal and sign; free along those meters means it is back at its curb
           const free = (m: number) => curb(x + ux * m, z + uz * m) > 0.45, to = [1, -1].flatMap((g) => { for (let m = 1; m < 24; m += 0.5) if (free(m * g)) return free((m + 2.6) * g) ? [(m + 2.6) * g] : []; return []; }).sort((a, b) => Math.abs(a) - Math.abs(b)).find((m) => pts.every((q) => Math.hypot(q.x - x - ux * m, q.z - z - uz * m) > 4));
@@ -75,7 +76,7 @@ export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
       if (carry < 0) carry = spacing / 2;
     }
   }
-  placed.set(streets, pts); return pts;
+  const own = pts.filter((p) => !squareLampsOwn(p.x, p.z)); placed.set(streets, own); return own; // one that slid there
 }
 
 /** the lamp field's lamps: head positions, arm direction, kind, switch-on jitter (index-aligned with the poles) */

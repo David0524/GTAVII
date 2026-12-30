@@ -1,5 +1,5 @@
 """Heaps of fruit and vegetables for the stand on Ninth Avenue: a sheet of 4 x 3 crates, each 0.465 m wide and 0.30 m deep, seen square on.
-  python3 -I tools/streets/produceArt.py <out folder> [scans.npz from scanPoints.py]   ->  produce_color.png, produce_normal.png (2048 x 1024), produce_heights.json (24 x 16 a crate, for the mesh)
+  python3 -I tools/streets/produceArt.py <out folder> [scans.npz from scanPoints.py]   ->  produce_color.png, produce_normal.png (2048 x 1024), produce_heights.json (40 x 27 a crate, for the mesh)
 Pieces are NVIDIA's SimReady scans (CC-BY 4.0) turned every way; corn in the husk, lettuce and cabbage, which that set lacks or has only peeled, are drawn: a round body of its own size, turn and color, laid in three loose layers; the highest wins the pixel; what lies between two of them is dark.
 Order: oranges, red apples, tomatoes, corn, potatoes, peaches, lettuce, lemons, onions, eggplants, cabbages, peppers (produceKit.ts GOODS)."""
 import json, sys
@@ -75,7 +75,7 @@ for t, (fn, ax, vary, gap, layers) in enumerate(KIND):
     for s, k in ((3, 40), (8, 34), (20, 14)): dark *= np.exp(-k * np.maximum(0, blur(z, s) - z))
     c *= (.22 + .78 * np.clip(dark, 0, 1))[..., None]; zs = blur(z, .8); gx, gy = np.gradient(zs, 1 / PX, axis=1), -np.gradient(zs, 1 / PX, axis=0); n = np.stack([-gx, -gy, np.ones((H, W))], -1); n[..., :2] = np.clip(n[..., :2], -2.2, 2.2); n /= np.linalg.norm(n, axis=-1, keepdims=True)
     r, q = t // 4, t % 4; COL[r * H:(r + 1) * H, q * W:(q + 1) * W] = c; NOR[r * H:(r + 1) * H, q * W:(q + 1) * W] = n
-    zb = .3 * blur(z, 9) + .7 * blur(z, 30); g = np.linspace(0, 1, 24), np.linspace(0, 1, 16); I, J = np.clip((g[1] * (H - 1)).astype(int), 0, H - 1), np.clip((g[0] * (W - 1)).astype(int), 0, W - 1); HGT.append([int(v) for v in np.clip(zb[H - 1 - I][:, J] * 1000, 0, 255).ravel()]) # rows from the front, in mm
+    zb = .85 * blur(z, 5) + .15 * blur(z, 20); g = np.linspace(0, 1, 40), np.linspace(0, 1, 27); I, J = np.clip((g[1] * (H - 1)).astype(int), 0, H - 1), np.clip((g[0] * (W - 1)).astype(int), 0, W - 1); HGT.append([int(v) for v in np.clip(zb[H - 1 - I][:, J] * 1000, 0, 255).ravel()]) # rows from the front, in mm
     print(t, len(laid), 'pieces, mean reflectance', (c.mean((0, 1)) * 100).round(1), 'height mm', int(zb.min() * 1000), int(zb.max() * 1000))
 COL[3 * H:] = COL[3 * H - 1]; NOR[3 * H:] = (0, 0, 1); enc = np.where(COL <= .0031308, COL * 12.92, 1.055 * np.maximum(COL, 1e-6) ** (1 / 2.4) - .055)
 Image.fromarray((enc * 255 + .5).astype(np.uint8)).save(sys.argv[1] + '/produce_color.png'); Image.fromarray(((NOR * .5 + .5) * 255 + .5).astype(np.uint8)).save(sys.argv[1] + '/produce_normal.png'); json.dump(HGT, open(sys.argv[1] + '/produce_heights.json', 'w'), separators=(',', ':'))

@@ -236,3 +236,8 @@ More on wet surfaces:
 - **Seen in a search extract, 30 December 2026:** the city's [Standard Details of Construction, 2010](https://www.nyc.gov/assets/ddc/downloads/publications/infrastructure/hwy_std_constr_details_100701.pdf) also turn corner curbs at 12'-0". No Department of Highways sheet from the 1960s or 1970s was found.
 - **Guessed:** that it was the same in 1974, on avenues and side streets alike. No dated drawing or photograph measured yet. No dropped curbs are built.
 - `tools/streets/corners.ts` rounds any stretch, or the whole map, by one rule. Laid so far: Fifth Avenue and W 23rd only.
+
+### Times Square's own lamps (30 December 2026)
+
+- **Seen by building research 2** (docs/research/buildings/TIMES_SQUARE_SIGNS_1972_1976.md on its branch, section 4) in a street photograph of 1973 and one from above of 1974: a tapering silver pole on a square white foot, two arms like a flat V, long heads with a brownish glass bowl, in the middle of the thin island at W 45th. I have not seen the two photographs myself.
+- **Guessed:** 9 m high, arms of 2.3 m, a second post 18 m south of it, mercury light. They replace three usual lamps there (`src/world/streets/squareLamp.ts`).
