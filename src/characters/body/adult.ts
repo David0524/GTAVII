@@ -38,6 +38,8 @@ export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body
   if (H < (man && a.age < 45 ? TALL : SHORT) && !(H >= 1.53 && grayFromBehind(a))) return 'small';
   // a soft bob with no grey in it, on the smooth face of a generated woman, reads as a girl at any age (the Arden's guest: 49, 1.66 m, average build)
   if (!man && a.age < 62 && /^(bob|pageboy|pixie|shag)$/.test(a.hair.style) && a.hair.grey < 0.4) return `soft cut (${a.hair.style}), no grey`;
+  // from behind neither the face nor the age helps: a slight small woman without gray hair stays a girl at fifty (the board of 30 Dec)
+  if (!man && H < 1.66 && weight < 0.38 && a.hair.grey < 0.5) return 'slight and small, no gray';
   if (a.age >= 45) return null;
   // a round body has a round face, and on it even thirty-six years look smooth and childlike when she is small as well (oversight, 25 Dec: a guest on Kaplan's stool, 1.63 m)
   if (!man && a.age < 42 && weight > 0.57 && H < 1.67) return 'small and round-faced';
