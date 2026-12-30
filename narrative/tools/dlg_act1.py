@@ -256,6 +256,7 @@ S("dlg.m09_envelope", "M9 o4. Royal Cafeteria, Eighth & 41st. The woman in the o
   (D, "cool", "You're new. The old collector smelled like aftershave and debt."),
   (T, "flat", "Mayhew sent me. I don't like it any more than you do."),
   (D, "cool", "I have something for whoever Mayhew sends. Tonight, apparently, a gentleman."),
+  {"id": "l3b", "speaker": D, "emotion": "wry", "text": "Let me finish. It's the Fourth, and it's apple. I'm being patriotic."},
   (D, "cool", "Fifty. In an envelope I'd like back. Rule four: never give them the envelope."),
   C(ch("Count it in front of her.", "l_count", setRelationships=rel(T, D, -1)),
     ch("Take it without counting.", "l_trust", setRelationships=rel(T, D, 1))),

@@ -31,6 +31,12 @@
       "speaker": "char.nick_varelas",
       "emotion": "alarmed",
       "text": "…The lights are applauding all over Thirtieth Street. Excuse me."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.stavros_kallis",
+      "emotion": "cutting",
+      "text": "Go, Niko. I'll finish your chicken. One of us should get something out of tonight."
     }
   ]
 }

@@ -2996,6 +2996,7 @@
     "l1": "char.teddy_arce",
     "l2": "char.delphine_moore",
     "l3": "char.teddy_arce",
+    "l3b": "char.teddy_arce",
     "l4": "char.teddy_arce",
     "l_count": "char.teddy_arce",
     "l_trust": "char.teddy_arce",
@@ -3214,7 +3215,8 @@
     "l2": "char.stavros_kallis",
     "l3": "char.nick_varelas",
     "l4": "char.stavros_kallis",
-    "l5": "char.stavros_kallis"
+    "l5": "char.stavros_kallis",
+    "l6": "char.nick_varelas"
    }
   },
   "dlg.m15_compressors": {

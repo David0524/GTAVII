@@ -210,7 +210,8 @@ S("dlg.m15_ballroom", "M15 o1. Hotel Pennsylvania ballroom, a furriers' trade di
   (N, "expansive", "I am a beaver. You are all beavers. We work. Somebody else gets warm."),
   (KAL, "cutting", "Niko, the lights. Even the hotel is losing faith in you."),
   (N, "joking", "The lights are applauding, Stavros. In Morse code."),
-  (N, "alarmed", "…The lights are applauding all over Thirtieth Street. Excuse me."))
+  (N, "alarmed", "…The lights are applauding all over Thirtieth Street. Excuse me."),
+  (KAL, "cutting", "Go, Niko. I'll finish your chicken. One of us should get something out of tonight."))
 S("dlg.m15_compressors", "M15 o4. Varelas vaults, emergency lantern. Yiannis with a thermometer. Silence where the hum should be.",
   (YIA, "urgent", "Compressors stopped twenty minutes ago. Forty-one degrees. Climbing."),
   (N, "urgent", "How long before damage?"),
