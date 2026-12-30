@@ -209,7 +209,9 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   };
   groundShape(float(1).sub(water.x.mul(0.45)).mul(float(1).sub(water.y)), float(1).sub(water.y), h1, h2);
   // what the reflection pass reads back: 1 dry .. 1 - FILM_MASK a shiny film .. 0 standing water
-  const mask: any = max(water.x.mul(water.z).mul(FILM_MASK), water.y).mul(shine).mul(step(0.5, normalWorld.y)).mul(wetU.ssr);
+  // close by one sees the stones stand out of the film, matt, and the water between them shine
+  const grit: any = mix(float(1), smoothstep(0.72, 0.36, height).mul(1.5), fine.mul(near).mul(select(onRoad, float(0.8), float(0.45))));
+  const mask: any = max(water.x.mul(water.z).mul(grit).min(1).mul(FILM_MASK), water.y).mul(shine).mul(step(0.5, normalWorld.y)).mul(wetU.ssr);
   if (!lite) m.outputNode = vec4((output as any).rgb, float(1).sub(mask)); // (Low never has the pass)
   // the lamps' own highlight, broken by the grit standing out of the film; a puddle leaves it to the mirror image
   const glint: any = Fn(() => {
