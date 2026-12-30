@@ -309,7 +309,7 @@ export function createCastStage(d0: CastStageDeps) {
     /** Where the lead stands who is switched to in a room: by the place that is his there ('nick_desk'), else by the first one a person has; on bare floor.
      *  Null: not built yet, or nowhere. */
     leadSpot(room: string, who: string): (V3 & { yaw: number }) | null {
-      const slots = d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], own = slots.filter((s) => s.role.split('_')[0] === first), rest = slots.filter((s) => !own.includes(s) && !s.booth && !/^(resident_stoop|sunbather|sleeper|vehicle_|staff_|counterman)/.test(s.role));
+      /* (the room itself before what belongs to it: Delphine fought Brannock's men on the subway platform under the concourse, and fell on the tracks, M32) */ const itself = d.slots(room, room), slots = itself.length ? itself : d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], own = slots.filter((s) => s.role.split('_')[0] === first), rest = slots.filter((s) => !own.includes(s) && !s.booth && !/^(resident_stoop|sunbather|sleeper|vehicle_|staff_|counterman|\w+_clerk)/.test(s.role));
       // not only the first one: in Penn Station that was the man in the newsstand, with no floor beside him, and Delphine was left at the street door (M32)
       for (const q of [...own, ...rest].slice(0, 12)) { const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; if (by) return { ...by, yaw: q.yaw }; }
       return null;
