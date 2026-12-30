@@ -90,7 +90,8 @@ Tests: 2115 unit, 405 gameplay, 0 failures. Pictures: shots/integration/houses (
 Streets 5250a3510 with weather (Broadway W 27th to 32nd and W 35th to 42nd, Times Square's east side, the crosswalk over W 24th, Greeley Square's sidewalk, lanes, a wet street, clear air, the
 newsstand's own light); baked light 15b9e197f; look critic: foot shade, car cabins and paint under cloud, Low's shop glass, the darkest values lifted, Medium's near sun shadows to 40 m; engine
 c98adf4cc: WebGPU Ultra no longer black. One plane in Greeley Square moved back into its bed.
-Low stays in the film look: HDR with the baked light took 2.5% (W 23rd) and 2.2% (Broadway at W 29th) longer a frame, six rounds each on the software renderer. ?look=hdr tries it.
+Low stayed in the film look in this step. Correction (12-30): commit c39f3d1ff says HDR with baked light costs Low 2.2 to 2.5% a frame. That was a rough measurement of mine that never checked whether
+the baked light had finished loading; do not use it. Valid is the timing chat's: +21.5% with baked light, +1.8% (within noise) without, on 9bcaf1b92. ?look=hdr tries it.
 Tests: 2122 of 2123 unit (camera timing, passes alone), 405 gameplay. New Game with all near fronts at control on WebGPU High (alone on the machine), WebGL2 High and Low. WebGPU Ultra at three
 places: 0 errors, no wrong shader. tools/perf/unmarked.ts on Low: nothing unsaid. New Game now starts on wet asphalt. Pictures: shots/integration/streets.
 
