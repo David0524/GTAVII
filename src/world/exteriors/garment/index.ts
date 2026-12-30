@@ -117,7 +117,7 @@ const COFFEE = { id: 1896, x0: -684.25, x1: -677.7, text: 'CUPPA & CRUST · COFF
 function coffeeShop(id: number, parts: BuildingSpec[]): void {
   if (id !== COFFEE.id) return; for (const p of parts) if (!p.lift && p.floors[0].kind === 'shop') for (const f of p.faces) {
     if (Math.abs(f.a[1] + 1141.1) > 1 || f.a[0] < f.b[0]) continue; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), s0 = f.a[0] - COFFEE.x1, s1 = f.a[0] - COFFEE.x0, e = [...shopEdges(f, L).filter((s) => s < s0 - 1.4 || s > s1 + 1.4), s0, s1].sort((a, b) => a - b).map((v) => +v.toFixed(2)), at = e.indexOf(+s0.toFixed(2));
-    f.shopEdges = e; f.named = [at]; const D: NonNullable<FaceSpec['dress']> = []; D[at] = { trade: 'COFFEE SHOP', open: true, awning: 'stripe' }; f.dress = D;
+    f.shopEdges = e; f.named = [at]; const D: NonNullable<FaceSpec['dress']> = []; D[at] = { trade: 'COFFEE SHOP', awning: 'stripe' }; f.dress = D;
   }
 }
 /** where each of narrative's plain shops hangs */
@@ -210,7 +210,7 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec[] {
     f.quiet = [e[i], e[i + 1]]; boards.push({ a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: p.floors[0].h - 0.95, w: e[i + 1] - e[i] - 0.15, h: 0.84, text: own.text, look: own.look });
     if (own.upper) { const k = own.upper.floor, y = p.floors.slice(0, k).reduce((n, q) => n + q.h, 0), m = f.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * m) / (f.bay ?? 3.7))), bw = (L - 2 * m) / n, under = p.floors[k - 1], gap = under.h - (under.head ?? under.h - 0.7), room = gap + (p.floors[k].sill ?? 0.75), h = Math.min(0.95, room - 0.3); boards.push({ a: f.a, b: f.b, s: m + bw * Math.min(n / 2, 1.5), y: y - gap + (room - h) / 2, w: Math.min(n, 3) * bw - 0.5, h, text: own.upper.text, look: own.look }); }
   }
-  if (id === COFFEE.id) for (const p of parts) if (!p.lift) for (const f of p.faces) { const at = f.dress?.findIndex((d) => d?.open) ?? -1; if (at < 0 || !f.shopEdges) continue; const [a, b] = [f.shopEdges[at], f.shopEdges[at + 1]]; boards.push({ a: f.a, b: f.b, s: (a + b) / 2, y: p.floors[0].h - 0.95, w: b - a - 0.5, h: 0.82, text: COFFEE.text, look: COFFEE.look }); }
+  if (id === COFFEE.id) for (const p of parts) if (!p.lift) for (const f of p.faces) { const at = f.dress?.findIndex((d) => d?.trade === 'COFFEE SHOP') ?? -1; if (at < 0 || !f.shopEdges) continue; const [a, b] = [f.shopEdges[at], f.shopEdges[at + 1]]; boards.push({ a: f.a, b: f.b, s: (a + b) / 2, y: p.floors[0].h - 0.95, w: b - a - 0.5, h: 0.82, text: COFFEE.text, look: COFFEE.look }); }
   boards.push(...shopNames(id, parts), ...freightWords(parts));
   const ways = [...new Set([...boards, ...walls, ...blades].map((g) => facing(g.a, g.b)))], on = (w: string) => <T extends { a: [number, number]; b: [number, number] }>(l: T[]) => l.filter((g) => facing(g.a, g.b) === w);
   return ways.map((w, i) => { const q = signs(i ? `gs${id}_${w}` : `gs${id}`, ground ?? parts[0], on(w)(boards), on(w)(walls), on(w)(blades)); SIDE.set(q.id, w); return q; });
