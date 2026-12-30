@@ -13,7 +13,7 @@ await withServer(async (base) => {
   await p.waitForFunction((s) => { const c = (window as any).__T74.ui.cinema; return c.playing && c.tl && c.cam && c.scene?.id === `cut.${s}` && !c.holding; }, id, { polling: 200 }); // (while it is held behind black the street is not drawn: every picture showed the first shot)
   await p.evaluate(() => { const c = (window as any).__T74.ui.cinema; (window as any).__at = 0; c.update = () => c.seek((window as any).__at); }); // the scene's clock is ours; not a pause: a paused film is not drawn again (main.ts, heldFrames)
   for (const q of arg('--pick', '').split(',').filter(Boolean)) { const i = q.lastIndexOf(':'); await p.evaluate(([r, k]) => (window as any).__T74.ui.cinema.pick(r, Number(k)), [q.slice(0, i), q.slice(i + 1)]); }
-  console.log('ready', await p.evaluate(() => (window as any).__T74.ui.cinema.tl.shots.map((s: { id: string }) => s.id).join(' ')));
+  console.log('ready', await p.evaluate(() => (window as any).__T74.ui.cinema.tl.shots.map((s: { id: string }, i: number) => `${s.id}@${(window as any).__T74.ui.cinema.tl.shotStart[i].toFixed(1)}`).join(' ')));
   for (const s of arg('--shots', '').split(',')) {
     const [shot, t] = s.split('@'), r = await p.evaluate(async ([shot, t]) => {
       const T = (window as any).__T74, C = T.ui.cinema, i = C.tl.shots.findIndex((q: { id: string }) => q.id === shot); if (i < 0) return null; const at = C.tl.shotStart[i] + Number(t), t0 = performance.now(), f0 = T.drawnFrames; let ok = 0;

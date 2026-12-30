@@ -52,7 +52,7 @@ export interface MissionGlueDeps {
   voiceDuration?: (speakerId: string, text: string) => number | undefined;
   /** each line as it ends: by its voice, its reading time, the cap (a held voice) or a voice error */
   /** the speaker's small habit before a lie; false: no such move, or nobody to see it on */
-  tell?: (who: string) => boolean;
+  tell?: (who: string) => boolean; covered?: () => boolean;
   lineSettled?: (e: { script: string; line: string; how: LineEnd; readingSecs: number; clipSecs?: number }) => void;
   gameplay: () => {
     missionBegin(id: string): void; missionLines(): { label: string; value: string }[];
@@ -140,7 +140,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     saidTo: (script, line) => eyesFile?.scripts?.[script]?.to?.[line] ?? null,
     stage: d.stage, power: d.power, riding: d.riding, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
     photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
-    wanted: d.wanted, switchLead: d.switchLead,
+    wanted: d.wanted, covered: d.covered, switchLead: d.switchLead,
     sideRewards: (r) => { (d.gameplay() as unknown as { sideRewards?(r: unknown, where: (p: string) => { x: number; z: number; r: number } | null): void } | null)?.sideRewards?.(r, (p) => { const w = P.resolve(p); return w ? { x: w.x, z: w.z, r: 60 } : null; }); }, waitTo: d.waitTo,
     missionBegin: (id) => { d.gameplay()?.missionBegin(id); const m = missions.get(id); if (m && d.preloadDialogue) d.preloadDialogue(dialogueIds(m)); },
     missionLines: () => d.gameplay()?.missionLines() ?? [],
