@@ -18,7 +18,7 @@ const CLOCK = `(() => { const real = performance.now.bind(performance), raf = re
   const F = window.__film = { sT, real, hold() { base = real(); frames = []; }, raf,
     step(ms) { const end = base + ms; for (let k = 0; k < 500; k++) { const t = timers.filter((q) => q.at <= end).sort((x, y) => x.at - y.at)[0]; if (!t) break; base = Math.max(base, t.at); if (t.every) t.at += t.every; else timers = timers.filter((q) => q !== t); try { t.f(...t.a); } catch (e) { console.error(e); } } base = end; const q = frames; frames = []; for (const f of q) try { f(base); } catch (e) { console.error(e); } } };
   // the sound: the game's one context is an offline one that stops where we say
-  const AC = window.AudioContext; let made = null; const LEN = ${(+arg("room", "1500") + SECONDS) * SR};
+  const AC = window.AudioContext; let made = null; const LEN = ${(+arg("room", "420") + SECONDS) * SR};
   window.AudioContext = function (o) { if (made) return new AC(o); const c = made = new OfflineAudioContext({ numberOfChannels: 2, length: LEN, sampleRate: ${SR} }); Object.defineProperty(c, 'outputLatency', { value: 0 }); Object.defineProperty(c, 'baseLatency', { value: 0 }); c.close = async () => {};
     const susp = OfflineAudioContext.prototype.suspend.bind(c), res = OfflineAudioContext.prototype.resume.bind(c); let at = 0, started = false; c.suspend = async () => {}; c.resume = async () => {};
     F.ctx = c; F.audio = async (s) => { at += s; const p = susp(at); if (!started) { started = true; F.done = c.startRendering(); } else void res(); await p; }; F.finish = () => { void res(); return F.done; };

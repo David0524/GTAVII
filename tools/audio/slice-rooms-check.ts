@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import ffmpegPath from 'ffmpeg-static';
 
 let page: Page; let fails = 0; const fail = (m: string) => { fails++; console.log(`  FAIL: ${m}`); };
-const ROOMS = [['telegraph office', 'interior.mad_telegraph', 'office'], ['Toy Center lobby', 'interior.mad_toy_center', 'office_lobby'], ['prow cigar store', 'interior.mad_prow_cigar', 'shop']] as const;
+const ROOMS = [['telegraph office', 'interior.western_reunion', 'office'], ['Toy Center lobby', 'interior.mad_toy_center', 'office_lobby'], ['prow cigar store', 'interior.mad_prow_cigar', 'shop']] as const;
 async function render(o: Record<string, unknown>, seconds: number) {
   const r = await page.evaluate(([oo, s]) => (window as any).__T74AUDIO.render('side_3am', { seconds: s, still: true, profile: 'homeTheatre', quality: 'high', content: true, clockAt: 900, ...(oo as object) }), [o, seconds] as const);
   const b = Buffer.from(r.pcm, 'base64'); const f = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); const n = f.length / 2;
@@ -47,7 +47,7 @@ async function main() {
   if (!(T['prow cigar store'] >= 0.3 && T['prow cigar store'] <= 0.7)) fail('cigar store tail out of 0.3-0.7 s'); if (!(T['telegraph office'] >= 0.8 && T['telegraph office'] <= 1.6)) fail('telegraph office tail out of 0.8-1.6 s');
   if (!(T['Toy Center lobby'] >= 1.8 && T['Toy Center lobby'] <= 3 && T['Toy Center lobby'] > T['telegraph office'] && T['telegraph office'] > T['prow cigar store'])) fail('tails out of order or range (Toy Center 1.8-3 s > telegraph > cigar)');
   console.log('B. the teleprinter (60 s in the telegraph office)');
-  { const r = await render({ interior: 'office', interiorId: 'interior.mad_telegraph' }, 60); const s = r.stats.roomTone ?? {}; console.log(`  ${s.tpChars} characters, ${s.tpReturns} carriage returns, ${s.tpMessages} message ends`);
+  { const r = await render({ interior: 'office', interiorId: 'interior.western_reunion' }, 60); const s = r.stats.roomTone ?? {}; console.log(`  ${s.tpChars} characters, ${s.tpReturns} carriage returns, ${s.tpMessages} message ends`);
     if (!(s.tpChars >= 100 && s.tpReturns >= 1 && s.tpMessages >= 1)) fail('the teleprinter does not print in messages'); }
   const L: number[] = [], R: number[] = []; const key: string[] = ['Madison Square slice interiors, 3 p.m. Full mix, home theatre, High.', '']; let t = 0, sr = 48000;
   for (const [name, id, kind] of ROOMS) { const r = await render({ interior: kind, interiorId: id }, 14); sr = r.sr; for (let i = 0; i < r.L.length; i++) { L.push(r.L[i]); R.push(r.R[i]); } for (let i = 0; i < Math.round(0.8 * sr); i++) { L.push(0); R.push(0); } key.push(`${t.toFixed(1).padStart(5)} s  ${name} (${id})`); t += 14.8; }

@@ -1,0 +1,12 @@
+/**
+ * A traced street (street-trace.ts) played again through the audio system in minutes, whole or one layer at a time, to see what makes it loud and what
+ * makes it flat.   npx tsx tools/audio/street-replay.ts <trace.json> <out dir> [name=regex ...]    (default: all, traffic mass, engines, beds, ...)
+ */
+import { createServer } from 'vite'; import { chromium } from 'playwright'; import { readFileSync, mkdirSync } from 'node:fs'; import { join, basename } from 'node:path'; import { writeWavFloat } from './wav';
+const [file, out, ...rest] = process.argv.slice(2), PORT = +(process.env.PORT ?? 5231), LAYERS: [string, string][] = rest.length ? rest.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)]) : [['all', '.'], ['mass', '^traffic\\.sector|^sector'], ['engines', '^traffic\\.\\d'], ['roar', '^bed\\.(roar|wash)'], ['walla', '^bed\\.(walla|crowd|bench|parkTalk)'], ['otherbeds', '^bed\\.(?!roar|wash|walla)'], ['events', '^(?!bed|traffic|sector)']];
+const tr = JSON.parse(readFileSync(file, 'utf8')), S = +(process.env.SECONDS ?? Math.min(200, Math.floor(tr.cars.at(-1)[0]))), min = process.env.TIME ? process.env.TIME.split(':').map(Number) : [14, 0]; mkdirSync(out, { recursive: true });
+const server = await createServer({ server: { port: PORT, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen(); const b = await chromium.launch();
+await Promise.all([0, 1, 2].map(async () => { const p = await b.newPage(); p.setDefaultTimeout(1_200_000); await p.route('**/__trace.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(tr) })); await p.goto(`http://127.0.0.1:${PORT}/?audio=offline`); await p.waitForFunction(() => (window as any).__T74AUDIO?.ready);
+  while (LAYERS.length) { const [n, re] = LAYERS.shift()!; const r = await p.evaluate(([s, only, at]) => (window as any).__T74AUDIO.render('avenue_2pm', { seconds: s, still: true, trace: '/__trace.json', only: only === '.' ? undefined : only, profile: 'homeTheatre', clockAt: at }), [S, re, min[0] * 60 + min[1]] as const);
+    const u = Buffer.from(r.pcm, 'base64'), f = new Float32Array(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength)), k = f.length / 2, L = new Float32Array(k), R = new Float32Array(k); for (let i = 0; i < k; i++) { L[i] = f[2 * i]; R[i] = f[2 * i + 1]; } writeWavFloat(join(out, `${basename(file, '.json')}.${n}.wav`), L, R, r.sr); console.log(`${n}: ${Object.keys(r.plays ?? {}).length} kinds of sound`); } }));
+await b.close(); await server.close(); process.exit(0);

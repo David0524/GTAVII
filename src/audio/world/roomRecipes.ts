@@ -95,10 +95,14 @@ export const HEROES: Record<string, Recipe> = {
   // Grand Central (interiors Phase 2): the crowd, footsteps, board and PA come from world/grandCentral.ts; the recipe is
   // the room's air (the vault's slow draught, the ventilation) and its acoustics.
   // The Madison Square slice heroes (interiors' gen/heroes/madison.ts):
-  // 186 Fifth: a public telegraph counter under an old plaster ceiling, teleprinters running behind the brass grilles.
-  'interior.mad_telegraph': { note: 'telegraph office: teleprinters behind the counter, fluorescents, the counter bell, forms', reverb: 'telegraph', machine: 'teleprinter',
+  // Next door on W 23rd: a public telegraph counter under an old plaster ceiling, teleprinters running behind the brass grilles.
+  'interior.western_reunion': { note: 'telegraph office: teleprinters behind the counter, fluorescents, the counter bell, forms', reverb: 'telegraph', machine: 'teleprinter',
     layers: [{ t: 'hum', gain: 0.8 }, { t: 'tex', noise: 'brown', f: 62, q: 1.2, am: 0.2, depth: 0.15, gain: 0.07 }, { t: 'walla', talkers: 2, density: 0.25, gain: 0.18 }],
     events: [['vendor.bell', 45, 0.22, 1.6, 1.7], ['paper.crumple', 16, 0.14, 1.0, 1.25], DOOR] },
+  // 186 Fifth on the corner (interiors, 30 December): Frankly Orange, frankfurters and juice, two street doors.
+  'interior.mad_telegraph': { note: 'Frankly Orange: frankfurters on the griddle, the juice bubblers, a cooler, people eating on their feet, two street doors', reverb: 'diner',
+    layers: [{ ...FRIDGE, gain: 0.09 }, { t: 'tex', noise: 'white', f: 5200, q: 0.8, am: 9, depth: 0.6, gain: 0.05 }, { t: 'tex', noise: 'pink', f: 620, q: 1.6, am: 3.2, depth: 0.75, gain: 0.07 }, { t: 'walla', talkers: 4, density: 0.5, excite: 0.35, gain: 0.55 }],
+    events: [['food.scrape', 8, 0.26, 0.93, 1.08], ['food.pour', 9, 0.3, 1.1, 1.25], ['paper.crumple', 11, 0.2, 1, 1.2], ['vendor.change', 17, 0.28, 0.95, 1.05], REGISTER, ['door.slam', 26, 0.2, 0.95, 1.15]] },
   // 200 Fifth, the International Toy Center: a terrazzo and marble lobby, two elevator banks, a guard's desk.
   'interior.mad_toy_center': { note: 'Toy Center lobby: terrazzo heels that ring, the elevator banks, a guard\'s murmur', reverb: 'toy_lobby',
     layers: [{ t: 'hum', gain: 0.45 }, { t: 'walla', talkers: 3, density: 0.2, gain: 0.16 }],

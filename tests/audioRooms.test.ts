@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { existsSync, readFileSync } from 'node:fs';
 import { HEROES, RECIPES, recipeFor } from '../src/audio/world/roomRecipes'; import { INTERIORS } from '../src/audio/acoustics/canyon'; import { smallTalk } from '../src/audio/world/hush'; import { CrowdReactions } from '../src/audio/world/crowdReactions';
-const bank = readFileSync('src/audio/assets/bank.ts', 'utf8'), fams = new Set([...bank.matchAll(/'([a-z]+(?:\.[a-z_A-Z0-9]+)+)'/g)].map((m) => m[1]));
+const bank = readFileSync('src/audio/assets/bank.ts', 'utf8'), fams = new Set([...bank.matchAll(/'([a-z]+(?:\.[a-z_A-Z0-9]+)*)'/g)].map((m) => m[1]));
 test('every sound a room asks for is one we bake, and every room echoes like a room we know', () => {
   for (const [id, r] of [...Object.entries(RECIPES), ...Object.entries(HEROES)]) { for (const e of r.events ?? []) assert.ok(fams.has(e[0]), `${id}: ${e[0]}`); if (r.reverb) assert.ok(INTERIORS[r.reverb], `${id}: ${r.reverb}`); }
 });
