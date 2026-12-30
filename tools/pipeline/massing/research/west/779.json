@@ -1,0 +1,12 @@
+{
+ "note": "Block 779: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/779.json",
+ "buildings": [],
+ "open": [
+  {
+   "building": 3948,
+   "address": "211 West 29th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

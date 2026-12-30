@@ -67,7 +67,7 @@ function react(S: SimCore, p: Ped, kind: 'brush' | 'stumble' | 'knockdown', dirX
     p.slideV = kind !== 'stumble' && p.v > 2.5 ? Math.min(p.v, 7) : 0; p.slideT = 0; // (went down at a run: carried on a little, peds.ts slide)
     p.v = 0;
   }
-  p.bumpResponse = response;
+  p.bumpResponse = response; p.eyesT = S.t + 1.6; // (whoever it was gets a look)
   p.fleeX = p.x - dirX * 2; p.fleeZ = p.z - dirZ * 2; // where the bump came from
   // only the player's actor bumps people (NPCs avoid each other), so every pedBumped is player-caused
   S.emit('pedBumped', { id: p.id, kind, response, x: p.x, z: p.z, dirX, dirZ, by: 'player', actor: by, byPlayer: true, archetype: p.arch.def.id });

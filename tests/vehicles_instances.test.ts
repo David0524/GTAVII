@@ -22,3 +22,9 @@ test('only the cars in use are uploaded, and only when shown again', () => {
   assert.notEqual(data(m).usage, THREE.DynamicDrawUsage, 'three uploads a dynamic buffer at every draw');
   const v = data(m).version; m.show(0); assert.equal(m.visible, false); assert.equal(data(m).version, v);
 });
+test('the headlight pool has no line down the middle', async () => {
+  const { headPoolTexture } = await import('../src/vehicles/lighting');
+  const im = headPoolTexture().image as { data: Uint8Array; width: number; height: number };
+  let worst = 0; for (let j = 0; j < im.height; j++) for (let i = 1; i < im.width; i++) worst = Math.max(worst, Math.abs(im.data[(j * im.width + i) * 4] - im.data[(j * im.width + i - 1) * 4]));
+  assert.ok(worst < 26, `a step of ${worst} of 255 between neighbors`);
+});

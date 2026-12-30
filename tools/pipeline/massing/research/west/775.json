@@ -1,0 +1,276 @@
+{
+ "note": "Block 775: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/775.json",
+ "buildings": [
+  {
+   "building": 920055,
+   "new": true,
+   "replaces": [],
+   "lot": "775/4",
+   "name": null,
+   "address": "306 Eighth Avenue (now part of the new 306)",
+   "built": "not known",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.5,
+     "ring": [
+      [
+       -831.7,
+       -233.6
+      ],
+      [
+       -831.6,
+       -226.4
+      ],
+      [
+       -838,
+       -226.4
+      ],
+      [
+       -858.8,
+       -226.3
+      ],
+      [
+       -862.3,
+       -226.3
+      ],
+      [
+       -862.3,
+       -233.6
+      ],
+      [
+       -862,
+       -233.6
+      ],
+      [
+       -847,
+       -233.6
+      ],
+      [
+       -831.7,
+       -233.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920056,
+   "new": true,
+   "replaces": [],
+   "lot": "775/79",
+   "name": null,
+   "address": "320 Eighth Avenue, corner of W 26th (now part of 306)",
+   "built": "not known",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9.8,
+     "ring": [
+      [
+       -853.8,
+       -264.3
+      ],
+      [
+       -843.9,
+       -264.3
+      ],
+      [
+       -843.9,
+       -258.5
+      ],
+      [
+       -862.8,
+       -258.5
+      ],
+      [
+       -862.8,
+       -258.5
+      ],
+      [
+       -862.8,
+       -264.3
+      ],
+      [
+       -853.8,
+       -264.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920057,
+   "new": true,
+   "replaces": [
+    301
+   ],
+   "lot": "775/77",
+   "name": null,
+   "address": "West 26th Street near Eighth Avenue, old lot 77 (now part of 306 Eighth Avenue)",
+   "built": "not known",
+   "storeys": "4 (dark photo)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11,
+     "ring": [
+      [
+       -832.1,
+       -263.9
+      ],
+      [
+       -832.1,
+       -258.5
+      ],
+      [
+       -832,
+       -248.8
+      ],
+      [
+       -835.7,
+       -248.8
+      ],
+      [
+       -835.7,
+       -252.8
+      ],
+      [
+       -837.9,
+       -252.8
+      ],
+      [
+       -838,
+       -252.8
+      ],
+      [
+       -838.1,
+       -264.3
+      ],
+      [
+       -832.1,
+       -264.3
+      ],
+      [
+       -832.1,
+       -263.9
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2"
+  },
+  {
+   "building": 920058,
+   "new": true,
+   "replaces": [
+    301
+   ],
+   "lot": "775/78",
+   "name": null,
+   "address": "West 26th Street near Eighth Avenue, old lot 78 (now part of 306 Eighth Avenue)",
+   "built": "not known",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11,
+     "ring": [
+      [
+       -838.1,
+       -264.3
+      ],
+      [
+       -838,
+       -252.8
+      ],
+      [
+       -843.8,
+       -252.8
+      ],
+      [
+       -843.9,
+       -258.5
+      ],
+      [
+       -843.9,
+       -264.3
+      ],
+      [
+       -838.1,
+       -264.3
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2"
+  }
+ ],
+ "open": [
+  {
+   "address": "318 Eighth Avenue (now part of 306)",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "West 25th Street near Eighth Avenue, old lot 5 (now part of 261)",
+   "building": [
+    228
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "West 25th Street near Eighth Avenue, old lot 6 (now part of 261)",
+   "building": [
+    228
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "West 25th Street near Eighth Avenue, old lot 8 (now part of 261)",
+   "building": [
+    228
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "276-278 Seventh Avenue, corner of W 26th (tax address 200 W 26th)",
+   "building": [
+    2409
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 595,
+   "address": "220 West 26th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

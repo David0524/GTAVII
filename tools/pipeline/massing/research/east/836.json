@@ -1,0 +1,187 @@
+{
+ "note": "Block 836: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/836.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 626,
+   "new": false,
+   "replaces": [
+    626
+   ],
+   "lot": "836/15",
+   "name": null,
+   "address": "29 West 34th Street",
+   "built": null,
+   "storeys": 12,
+   "confidence": "C",
+   "outlineFrom": "city footprint record BIN 1015870",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 45.7,
+     "ring": [
+      [
+       -204.5,
+       -951.4
+      ],
+      [
+       -204.3,
+       -924.1
+      ],
+      [
+       -204.3,
+       -923.8
+      ],
+      [
+       -211.2,
+       -923.8
+      ],
+      [
+       -211.2,
+       -927.5
+      ],
+      [
+       -211.4,
+       -951.4
+      ],
+      [
+       -204.5,
+       -951.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 112,
+   "new": false,
+   "replaces": [
+    626,
+    112
+   ],
+   "lot": "836/16",
+   "name": null,
+   "address": "25-27 West 34th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 19.8,
+     "ring": [
+      [
+       -189,
+       -953.1
+      ],
+      [
+       -188.8,
+       -923.9
+      ],
+      [
+       -203.3,
+       -923.8
+      ],
+      [
+       -204.3,
+       -923.8
+      ],
+      [
+       -204.3,
+       -924.1
+      ],
+      [
+       -204.5,
+       -951.4
+      ],
+      [
+       -204.5,
+       -953.1
+      ],
+      [
+       -189,
+       -953.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900089,
+   "new": true,
+   "replaces": [
+    112
+   ],
+   "lot": "836/18",
+   "name": null,
+   "address": "21-23 West 34th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record BIN 1015872",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.9,
+     "ring": [
+      [
+       -179.9,
+       -953.1
+      ],
+      [
+       -179.9,
+       -951.8
+      ],
+      [
+       -179.9,
+       -948
+      ],
+      [
+       -177,
+       -948
+      ],
+      [
+       -173.4,
+       -948
+      ],
+      [
+       -173.4,
+       -944.4
+      ],
+      [
+       -173.3,
+       -923.9
+      ],
+      [
+       -188.8,
+       -923.9
+      ],
+      [
+       -189,
+       -953.1
+      ],
+      [
+       -181,
+       -953.1
+      ],
+      [
+       -179.9,
+       -953.1
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

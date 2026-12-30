@@ -1,0 +1,262 @@
+{
+ "note": "Block 735: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/735.json",
+ "buildings": [
+  {
+   "building": 920091,
+   "new": true,
+   "replaces": [],
+   "lot": "735/30",
+   "name": null,
+   "address": "407 West 37th Street (house number partly covered on the caption)",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -1190.7,
+       -1181.8
+      ],
+      [
+       -1190.4,
+       -1181.8
+      ],
+      [
+       -1190.3,
+       -1175.8
+      ],
+      [
+       -1190.3,
+       -1168.6
+      ],
+      [
+       -1190.2,
+       -1164.7
+      ],
+      [
+       -1190.1,
+       -1159.2
+      ],
+      [
+       -1195.8,
+       -1159.2
+      ],
+      [
+       -1196,
+       -1175.9
+      ],
+      [
+       -1195.2,
+       -1175.9
+      ],
+      [
+       -1195.2,
+       -1176.7
+      ],
+      [
+       -1195.3,
+       -1181.7
+      ],
+      [
+       -1190.7,
+       -1181.8
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920092,
+   "new": true,
+   "replaces": [
+    4112
+   ],
+   "lot": "735/59",
+   "name": null,
+   "address": "436 West 38th Street",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -1315.6,
+       -1219.1
+      ],
+      [
+       -1315.6,
+       -1216.3
+      ],
+      [
+       -1315.7,
+       -1207.7
+      ],
+      [
+       -1315.7,
+       -1200.8
+      ],
+      [
+       -1315.7,
+       -1199.1
+      ],
+      [
+       -1315.7,
+       -1189.4
+      ],
+      [
+       -1323.3,
+       -1189.5
+      ],
+      [
+       -1323.2,
+       -1197.4
+      ],
+      [
+       -1323.2,
+       -1202.9
+      ],
+      [
+       -1323.2,
+       -1206.1
+      ],
+      [
+       -1323.2,
+       -1214.7
+      ],
+      [
+       -1323.2,
+       -1219.1
+      ],
+      [
+       -1315.6,
+       -1219.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920093,
+   "new": true,
+   "replaces": [
+    4104
+   ],
+   "lot": "735/60",
+   "name": null,
+   "address": "438 West 38th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.2,
+     "ring": [
+      [
+       -1323.2,
+       -1219.1
+      ],
+      [
+       -1323.2,
+       -1214.7
+      ],
+      [
+       -1323.2,
+       -1206.1
+      ],
+      [
+       -1323.2,
+       -1202.9
+      ],
+      [
+       -1331.9,
+       -1203
+      ],
+      [
+       -1331.9,
+       -1203.8
+      ],
+      [
+       -1331.9,
+       -1204.4
+      ],
+      [
+       -1331.9,
+       -1208.4
+      ],
+      [
+       -1331.9,
+       -1211.1
+      ],
+      [
+       -1331.9,
+       -1212.9
+      ],
+      [
+       -1331.9,
+       -1219.2
+      ],
+      [
+       -1323.2,
+       -1219.1
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4104: about 126 of 261 m2"
+  }
+ ],
+ "open": [
+  {
+   "address": "485 Ninth Avenue, northwest corner of W 37th (four buildings demolished 2016)",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "About 431 West 37th Street",
+   "building": [
+    3969
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 3968,
+   "address": "433-439 West 37th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3969,
+   "address": "433-439 West 37th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "441 West 37th Street",
+   "building": [
+    886
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}
