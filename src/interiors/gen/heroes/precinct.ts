@@ -190,6 +190,8 @@ export function genStationHouse(c: GenCtx) {
     D.typewriter(k, cx + 0.9, ty, cz, Math.PI);
     for (const px of [cx - 1.0, cx + 1.6]) { k.bbox(px, ty + 0.035, cz, 0.1, 0.035, 0.12, 0, M.black, 0.02, { occlude: false }); k.tube([px - 0.12, ty + 0.08, cz], [px + 0.12, ty + 0.08, cz], 0.022, M.black, 6); }
     D.paperStacks(k, cx - 1.6, ty, cz, 3);
+    // solid, for the camera of a talk: it looked for Kearney's face straight through the radio, the typewriter and the rail (M7)
+    for (const [x, y, z, a, b, c] of [[dx0 + 0.45, ty + 0.14, cz + 0.05, 0.3, 0.14, 0.2], [cx + 0.9, ty + 0.16, cz, 0.24, 0.16, 0.15], [(dx0 + dx1) / 2, 1.82, zDesk - 0.14, (dx1 - dx0) / 2, 0.02, 0.02]]) k.collider({ c: [x, y, z], h: [a, b, c], yaw: 0 });
     k.cyl(cx - 0.75, ty, cz + 0.2, 0.04, 0.01, BRASS, 8); k.cyl(cx - 0.75, ty + 0.01, cz + 0.2, 0.003, 0.16, M.steel, 4);
     for (let q = 0; q < 6; q++) k.box(cx - 0.76, ty + 0.03 + q * 0.012, cz + 0.17, cx - 0.66, ty + 0.032 + q * 0.012, cz + 0.25, tint(M.paper, q % 2 ? '#f0e8d0' : '#e8d8c8'), { occlude: false });
     k.box(cx + 0.35, ty, cz - 0.1, cx + 0.6, ty + 0.03, cz + 0.05, tint(M.woodDark, '#5a3a24'), { occlude: false });

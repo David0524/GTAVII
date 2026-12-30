@@ -180,7 +180,7 @@ export function genHospitalER(c: GenCtx) {
   // curved nurses' station (a ring of bevelled counter segments), chart rack, a telephone
   const FW = x1 - x0;
   const ncx = x0 + FW * 0.65, ncz = zHall1 - 0.2;
-  for (let q = 0; q < 7; q++) { const a = Math.PI * (0.1 + q * 0.8 / 6), sx = ncx + Math.cos(a) * 1.4, sz = ncz - Math.sin(a) * 0.9; k.bbox(sx, 0.55, sz, 0.32, 0.55, 0.12, Math.PI / 2 - a, tint(M.formicaCream, '#d0c8b0'), 0.02, { collide: 'cover' }); }
+  for (let q = 0; q < 7; q++) { const a = Math.PI * (0.1 + q * 0.8 / 6), sx = ncx + Math.cos(a) * 1.4, sz = ncz - Math.sin(a) * 0.82; k.bbox(sx, 0.55, sz, 0.32, 0.55, 0.12, Math.PI / 2 - a, tint(M.formicaCream, '#d0c8b0'), 0.02, { collide: 'cover' }); }
   const nurseId = k.slot('staff_nurse', ncx, 0, ncz - 0.1, 0, { tag: 'phone' });   // the charge nurse; her rounds (walk) are set once the bays exist
   k.marker('service', ncx, 0, ncz - 1.4, "nurses' station");
   P.fluorescent(k, ncx, ncz - 0.4, H, 1.22, 2.6, Math.PI / 2);
