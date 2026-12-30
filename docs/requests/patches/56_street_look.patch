@@ -1,0 +1,68 @@
+From 3a9d3f9aacde9bf7273153c2b4a08b4a0ccf1a8e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 18:27:17 +0000
+Subject: [PATCH] Patch 56: one look for shops and street, both quiet while the
+ story speaks (sim.setPlayerLook, once it is there)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/main.ts                   | 9 ++++++---
+ src/mission/MissionRuntime.ts | 5 ++++-
+ 2 files changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/src/main.ts b/src/main.ts
+index 052251fa..97aee10a 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1721,7 +1721,7 @@ async function main() {
+   let dimT = 0, dimNow = false;
+   // what the people in shops say (engine/ShopTalk.ts): heard lines are kept with the story, so in the save
+   const barkFile = (n: string) => ((Object.values(import.meta.glob('/content/barks/{shops,service,passerby}.json', { eager: true, import: 'default' })) as { id: string; lines: Bark[] }[]).find((f) => f.id === `barks.${n}`)?.lines ?? []);
+-  let shopTalk: ShopTalk | null = null, shopTalkFor: unknown = null, shopT = 0, lookT = 0, look: Look = null, drove = -1e9, drivenHp = 1;
++  let shopTalk: ShopTalk | null = null, shopTalkFor: unknown = null, shopT = 0, lookT = 0, look: Look = null, drove = -1e9, drivenHp = 1, streetLook = '';
+   const looks = (): Look => {
+     const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string }; healthSys?: { state(id: string): { hp: number; max?: number; maxHp?: number } | undefined }; wardrobe?: { wearing(l: string): string }; reg?: { outfits: Map<string, { price: number }> } } | undefined;
+     if (!g?.player) return null;
+@@ -1744,10 +1744,13 @@ async function main() {
+     const want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / L))), off = Math.atan2(Math.sin(to - orbit.yaw), Math.cos(to - orbit.yaw)); if (Math.abs(off) > want + 0.15 || Math.abs(off) < want - 0.15) orbit.yaw = turn(orbit.yaw, to + (off > 0 ? -want : want), 1.5);
+   };
+   const talkShop = (dt: number) => {
+-    if (driving?.driving) { drove = performance.now(); drivenHp = 1 - (driving.car?.v.damage ?? 0); return; }
++    if (driving?.driving) { drove = performance.now(); drivenHp = 1 - (driving.car?.v.damage ?? 0); }
++    if ((lookT -= dt) <= 0) { lookT = 1; look = looks(); }
++    // the street's remarks are the sim's, the shops' are ours: one look for both, and nobody talks over the story
++    const q = !!missions?.speaking, key = `${look}|${q}`; if (key !== streetLook && sim) { streetLook = key; (sim as unknown as { setPlayerLook?(l: Look, quiet: boolean): void }).setPlayerLook?.(look, q); }
++    if (driving?.driving) return;
+     if (!sim?.occupants.length || !insideWhere) return;
+     if (!shopTalk || shopTalkFor !== narrativeState) { shopTalkFor = narrativeState; shopTalk = new ShopTalk(barkFile('shops'), barkFile('service'), barkFile('passerby'), ((narrativeState as { heard?: Record<string, string[]> }).heard ??= {})); }
+-    if ((lookT -= dt) <= 0) { lookT = 1; look = looks(); }
+     const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || a.busy));
+     if (!l) return;
+     const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean; emotion?: string }): Promise<void> } | undefined;
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index b86fee4d..cb740ad5 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -778,6 +778,9 @@ export class MissionRuntime {
+   /** the one just caught or followed, standing there for the scene after it */
+   private heldAgent: string | null = null;
+   private facing: string | null = null;
++  private saying = 0;
++  /** a line of the story is being said, in a scene or on a walk: the street and the shops keep quiet */
++  get speaking(): boolean { return this.saying > 0 || !!this.active?.busy; }
+   /** Who a running scene is with: whoever is speaking, or while the lead speaks, whoever spoke last. The camera turns to him. */
+   get scenePartner(): string | null { return this.active?.busy ? this.facing : null; }
+   /** The room the running job needs the player in now: its door stays open to him whatever the hour. */
+@@ -1128,7 +1131,7 @@ export class MissionRuntime {
+         if (!(this.retrying && this.host.skip?.(key))) { // heard before the fail: skip on the retry (its goto still counts)
+           this.host.heard?.(key);
+           if (l.speaker && l.speaker !== this.host.player().lead) this.facing = l.speaker;
+-          await this.host.say(l, script);
++          this.saying++; try { await this.host.say(l, script); } finally { this.saying--; }
+           if (!live()) return;
+         }
+       }
+-- 
+2.43.0
+

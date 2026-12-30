@@ -79,8 +79,9 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
     if (c.variant || c.outdoor || Math.abs(c.box[1]) <= 0.3 || /shaft|lift|void|atrium/i.test(c.name)) continue;
     const [x0, y0, z0, x1, y1, z1] = c.box, mx = (x1 - x0) * 0.3, mz = (z1 - z0) * 0.3, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     const held = (x: number, z: number) => b.colliders.some((k) => { const dx = x - k.c[0], dz = z - k.c[2], cy = Math.cos(k.yaw || 0), sy = Math.sin(k.yaw || 0); const ax = dx * cy - dz * sy, az = dx * sy + dz * cy; if (Math.abs(ax) > k.h[0] + 0.02 || Math.abs(az) > k.h[2] + 0.02) return false; const hy = k.h[1] + Math.abs(Math.sin(k.pitch ?? 0)) * k.h[2]; return k.c[1] + hy >= y0 - 0.25 && k.c[1] + hy <= y1 - 1.0; });
-    const miss = [...(/stair/i.test(c.name) ? [] : [[cx, cz]]), [x0 + mx, z0 + mz], [x1 - mx, z0 + mz], [x0 + mx, z1 - mz], [x1 - mx, z1 - mz]].filter(([x, z]) => !held(x, z));
-    if (miss.length) out.push({ kind: 'support', cell: c.name, at: [+miss[0][0].toFixed(2), +y0.toFixed(2), +miss[0][1].toFixed(2)], detail: `${miss.length}/5 floor samples have no collider under them (the player falls through)` });
+    // a roof stairhead ('bulkhead') has its floor at the door end only: the rest is the well the stair comes up through
+    const pts = c.name === 'bulkhead' ? [[cx, z0 + 0.3], [x0 + mx, z0 + 0.3], [x1 - mx, z0 + 0.3]] : [...(/stair/i.test(c.name) ? [] : [[cx, cz]]), [x0 + mx, z0 + mz], [x1 - mx, z0 + mz], [x0 + mx, z1 - mz], [x1 - mx, z1 - mz]], miss = pts.filter(([x, z]) => !held(x, z));
+    if (miss.length) out.push({ kind: 'support', cell: c.name, at: [+miss[0][0].toFixed(2), +y0.toFixed(2), +miss[0][1].toFixed(2)], detail: `${miss.length}/${pts.length} floor samples have no collider under them (the player falls through)` });
   }
   const dbg = b.debug; if (!dbg) return out;
   // glass boxes (shelves, case tops) are supports but are not checked themselves: they follow the props, index >= nP
@@ -161,7 +162,8 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
         const sc = cellOf(s.x, s.y + 0.1, s.z), fy = floorAt(s.x, s.y, s.z, sc ? sc.box[1] : s.y);
         const onSeat = tops(s.x, s.z, 0.12).find((c) => c[4] > s.y - 0.1 && c[4] < s.y + 0.1 && c[4] > fy + 0.25 && c[1] > fy + 0.05 - 1);
         if (onSeat && s.y > fy + 0.25) { out.push({ kind: 'slot', cell: sc?.name ?? '-', at: at0(s), detail: `${s.role} (sit) root at seat height ${(s.y - fy).toFixed(2)} m: it must be the floor at the seat` }); continue; }
-        const seat = tops(s.x, s.z, 0.35).find((c) => c[4] >= s.y + 0.33 && c[4] <= s.y + 0.65)
+        const lo = s.seat && s.seat > 0.65 ? s.seat - 0.12 : 0.33, top = s.seat && s.seat > 0.65 ? s.seat + 0.08 : 0.65;   // a bar stool: the slot says how high its seat is
+        const seat = tops(s.x, s.z, 0.35).find((c) => c[4] >= s.y + lo && c[4] <= s.y + top)
           ?? dbg.records.find((q) => /sofa|chair|bench|stool|seat/.test(q.type) && s.x > q.box[0] - 0.2 && s.x < q.box[3] + 0.2 && s.z > q.box[2] - 0.2 && s.z < q.box[5] + 0.2 && Math.abs(q.box[1] - s.y) < 0.15)?.box;   // CC0 model furniture: a record, no contact boxes
         if (!seat) { const hi = s.y > fy + 0.2 ? 1 : 0; out.push({ kind: 'slot', cell: cellOf(s.x, s.y + 0.1, s.z)?.name ?? '-', at: at0(s), detail: `${s.role} (sit) has no seat 0.33-0.65 m above its root${hi ? ' (the root is at seat height: it must be the floor)' : ''}` }); continue; }
         const bx = s.x - Math.sin(s.yaw) * 0.1, bz = s.z - Math.cos(s.yaw) * 0.1;

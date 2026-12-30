@@ -41,8 +41,9 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Night desk. A rumor about tonight.",
-      "script": "dlg.m26_rumour"
+      "text": "Talk to Manny at the night desk",
+      "script": "dlg.m26_rumour",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
@@ -54,9 +55,10 @@
     {
       "id": "o3",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "W 33rd St & 6th Ave, SW corner"
     },
     {
       "id": "o4",
@@ -70,20 +72,26 @@
       "type": "photo",
       "text": "Photograph the man with the cans",
       "subject": "npc.hired_firebug",
-      "minScreenFraction": 0.06
+      "minScreenFraction": 0.06,
+      "at": "W 31st St & 6th Ave, SW corner"
     },
     {
       "id": "o6",
       "type": "switch_to",
-      "text": "(Teddy)",
+      "text": "Switch to Teddy",
       "character": "char.teddy_arce",
-      "cut": "hard"
+      "cut": "hard",
+      "at": "loc.corwin_hotel"
     },
     {
       "id": "o7",
       "type": "dialogue",
-      "text": "A false alarm empties the lobby",
-      "script": "dlg.m26_false_alarm"
+      "text": "Talk to Mrs. Pruitt on the sidewalk",
+      "script": "dlg.m26_false_alarm",
+      "offstage": [
+        "char.delphine_moore"
+      ],
+      "place": "loc.corwin_hotel"
     },
     {
       "id": "o8",
@@ -93,8 +101,9 @@
       "keepWithinM": 70,
       "midCheckpoint": {
         "atProgress": 0.5,
-        "at": "W 31st St & 7th Ave"
-      }
+        "at": "W 31st St & Broadway"
+      },
+      "to": "W 31st St & 5th Ave"
     },
     {
       "id": "o8b",
@@ -111,11 +120,12 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "The firebug's crew turns on you",
+      "text": "Fight off the firebug's crew",
       "weapons": [
         "item.revolver_service"
       ],
-      "note": "In the alley off W 31st; no fire is ever lit (content rule). Cops among the targets are ordinary killable police (heat only)."
+      "note": "In the alley off W 31st; no fire is ever lit (content rule). Cops among the targets are ordinary killable police (heat only).",
+      "place": "W 31st St & 5th Ave"
     },
     {
       "id": "o8c",
@@ -167,14 +177,16 @@
         }
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
-      "checkpointAfterMarker": "tv.w31_fe_stairs"
+      "checkpointAfterMarker": "tv.w31_fe_stairs",
+      "place": "W 31st St & 5th Ave"
     },
     {
       "id": "o9",
       "type": "dialogue",
-      "text": "Prentiss, in his car, with the money",
+      "text": "Stop Prentiss at his car, W 31st St",
       "script": "dlg.m26_prentiss",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "W 31st St & 5th Ave"
     }
   ],
   "fail": [
@@ -221,7 +233,7 @@
       "char.teddy_arce": 2000,
       "char.delphine_moore": 1500
     },
-    "payNote": "The tenants' collection and the Corwin's fire insurer's reward."
+    "payNote": "The firebug's pay, taken from Prentiss: Teddy's share and Delphine's."
   },
   "npcs": [
     "char.odessa_pruitt",
@@ -244,7 +256,7 @@
     "loc.corwin_hotel",
     "W 31st St & 6th Ave"
   ],
-  "mobile": "Content rule: **there's no fire.** Failing resets to the checkpoint. The false alarm brings real fire engines (ambience), and the tenants are walked out safely by Inez and Odessa. Inez's children are at her sister's (dialogue says so). Gus helps or hinders based on his relationship with Teddy (−3 means he leaves the service door open). The wait is a skippable time-advance.",
+  "mobile": "Content rule: **there's no fire.** Failing resets to the checkpoint. The false alarm brings real fire engines (ambience), and the tenants are walked out safely by Inez and Odessa. Inez's mother is walked out first. Gus helps or hinders based on his relationship with Teddy (−3 means he leaves the service door open). The wait is a skippable time-advance.",
   "design": "Prentiss's plan, stopped. Delphine's photo plus the tail give Teddy leverage over Prentiss. The relationship gates from N3 §5 pay off visibly: Manny unlocks the service door at +3, and Gus at −3 is the risk. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
   "timeOfDay": "night",
   "essential": [

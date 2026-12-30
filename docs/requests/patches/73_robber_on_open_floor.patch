@@ -1,0 +1,87 @@
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index e5e433b1..ca7a7a45 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -80,12 +80,16 @@ export function roomSpots(d: Pick<CastStageDeps, 'ground' | 'clear'>, c: V3, doo
+   return out;
+ }
+ 
+-/** One man holding up a room: open floor 3 to 6 m from the player and in his sight, as near the desk (or counter, or till) as there is. */
++/** One man holding up a room: open floor 3 to 6 m from the player and in his sight, as near the desk (or counter, or till) as there is; behind a
++ *  pillar or in a corner a little nearer to him, before he gets none (then he stood in the Corwin's counter, and no blow reached him). */
+ export function holdUpSpot(d: Pick<CastStageDeps, 'ground' | 'clear'>, pl: V3, door: V3 | null, slots: StageSlot[]): V3 | null {
+   const desk = slots.filter((s) => Math.abs(s.y - pl.y) < 1.5 && /desk|counter|clerk|cashier|bartender|shopkeeper/.test(s.role)).sort((a, b) => Math.hypot(a.x - pl.x, a.z - pl.z) - Math.hypot(b.x - pl.x, b.z - pl.z))[0]; if (!desk) return null;
+-  let best: V3 | null = null, bd = 1e9;
+-  for (const r of [3, 3.8, 4.6, 5.4, 6.2]) for (const q of roomSpots(d, pl, door, slots, 16, false, [r])) { const e = Math.hypot(q.x - desk.x, q.z - desk.z); if (e < bd) { bd = e; best = q; } }
+-  return bd < 5 ? best : null;
++  for (const [rings, most, byDoor] of [[[3, 3.8, 4.6, 5.4, 6.2], 5, door], [[3, 3.8, 4.6, 5.4, 6.2], 9, door], [[2.6, 2.2, 1.9], 9, door], [[3.8, 3, 2.6, 2.2, 1.9], 12, null]] as [number[], number, V3 | null][]) {
++    let best: V3 | null = null, bd = most;
++    for (const r of rings) for (const q of roomSpots(d, pl, byDoor, slots, 16, false, [r])) { const e = Math.hypot(q.x - desk.x, q.z - desk.z); if (e < bd) { bd = e; best = q; } }
++    if (best) return best;
++  }
++  return null;
+ }
+ 
+ export function createCastStage(d: CastStageDeps) {
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 6b25abeb..ba4e44ad 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -617,12 +617,17 @@ export class Gameplay {
+    */
+   private inFrontOfPlayer(reach: number, takedown: boolean): { anchor: V3; yaw: number } {
+     const p = this.player!.position(), a = this.player!.aim(), L = Math.hypot(a.dir[0], a.dir[2]);
+-    const fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1;
++    let fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1, r = 0;
+     // chest and knee height: a wall, and a counter between them (first-hour bot on Low: the stick-up man spawned
+-    // behind the Corwin's desk, over a chest-high ray, and the player couldn't reach him)
+-    let t = Infinity;
+-    for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [fx, 0, fz], reach + 0.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
+-    const r = Number.isFinite(t) ? Math.max(1.6, Math.min(reach, t - 0.8)) : reach;
++    // behind the Corwin's desk, over a chest-high ray, and the player couldn't reach him). Straight ahead if there is room,
++    // else the nearest side that has it: facing the counter he was put 1.6 m on, which was in it (run pl12)
++    const base = Math.atan2(fx, fz);
++    for (const off of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.9, -1.9, 2.5, -2.5, Math.PI]) {
++      const dx = Math.sin(base + off), dz = Math.cos(base + off); let t = Infinity;
++      for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [dx, 0, dz], reach + 0.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
++      const free = Number.isFinite(t) ? Math.min(reach, t - 0.8) : reach; if (free > r + 0.1) { r = free; fx = dx; fz = dz; } if (r >= Math.min(1.35, reach)) break;
++    }
++    r = Math.max(r, 0.9);
+     if (takedown) return { anchor: [p[0] + fx * (r - 3), p[1], p[2] + fz * (r - 3)], yaw: Math.atan2(-fx, -fz) };
+     // the ring sits behind the anchor as seen along yaw: face the anchor back toward the player
+     return { anchor: [p[0] + fx * r, p[1], p[2] + fz * r], yaw: Math.atan2(fx, fz) };
+diff --git a/src/gameplay/tests/combat_objective.test.ts b/src/gameplay/tests/combat_objective.test.ts
+index 022c313e..778cd439 100644
+--- a/src/gameplay/tests/combat_objective.test.ts
++++ b/src/gameplay/tests/combat_objective.test.ts
+@@ -218,6 +218,14 @@ test('a counter between them: the gunman spawns on the near side of it, not behi
+   assert.ok(a.pos[0] < 2.0, `this side of the desk, got x ${a.pos[0].toFixed(2)}`);
+ });
+ 
++test('close up to the counter and facing it: the gunman gets open floor to one side, not a place in the counter', () => {
++  // run pl12: Teddy at the Corwin's desk, 0.9 m from it; the man stood 1.6 m on, inside it, and 362 blows did not reach him
++  const r = rig(); r.dir[0] = 1; r.dir[1] = 0; r.dir[2] = 0;
++  r.g.world.add({ id: 'desk', c: [1.3, 0.5, 0], h: [0.4, 0.5, 2], yaw: 0, material: 'wood' });
++  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0); const a = [...r.g.ai.agents.values()][0];
++  assert.ok(!(a.pos[0] > 0.6 && a.pos[0] < 2 && Math.abs(a.pos[2]) < 2.2), `in the desk: ${a.pos.map((v) => v.toFixed(2))}`); assert.ok(Math.hypot(a.pos[0], a.pos[2]) > 1.3);
++});
++
+ test('a nervous stick-up man still holds you up: low morale does not send him off to cover', () => {
+   const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear();
+   r.g.addCover('outside', [0, 0.65, -9], [2.3, 0.65, 0.9], 0); // cover he could reach, away from the player
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+index 00c238cb..4c709774 100644
+--- a/tests/castStage.test.ts
++++ b/tests/castStage.test.ts
+@@ -70,6 +70,11 @@ test('a hold-up is at the desk: open floor in his sight, a few steps off, as nea
+   const pl = { x: 0, y: 0, z: 0 }, d = { ground: (x: number) => (x > 7 ? 1.1 : 0), clear: () => true }, desk = { role: 'staff_desk_clerk', x: 8, y: 0, z: 0, yaw: 0 };
+   const q = holdUpSpot(d, pl, { x: -2, y: 0, z: 0 }, [desk])!; assert.ok(Math.hypot(q.x, q.z) >= 3 && Math.hypot(q.x - 8, q.z) < 2.2, JSON.stringify(q)); assert.equal(holdUpSpot(d, pl, null, [{ ...desk, role: 'resident_lobby' }]), null, 'no desk: as before');
+ });
++test('a hold-up where there is little room: he comes nearer, or stands by the door, before he gets no place', () => {
++  // a lobby 4 m by 4 m with the player in the middle of it and the desk far off across a pillar
++  const pl = { x: 0, y: 0, z: 0 }, desk = { role: 'desk_clerk', x: 6, y: 0, z: 0, yaw: 0 }, d = { ground: () => 0, clear: (_a: unknown, b: { x: number; z: number }) => Math.abs(b.x) < 2 && Math.abs(b.z) < 2 };
++  for (const door of [{ x: 0, y: 0, z: -2 }, { x: 0.5, y: 0, z: 0 }]) { const q = holdUpSpot(d, pl, door, [desk])!; assert.ok(q, 'a place'); const r = Math.hypot(q.x, q.z); assert.ok(r >= 1.8 && r < 3.4, `${r}`); assert.ok(d.clear(pl, q)); }
++});
+ test('who the scene seats takes the place from whoever the room had there', async () => {
+   const r = rig([{ role: 'odessa_pruitt', x: 52, y: 1, z: 3, yaw: 0, pose: 'sit', seat: 0.4 }]); Object.assign(r.player, { x: 48, z: 2 }); r.w.built = r.w.inside = true;
+   r.s.stage([{ who: 'char.odessa_pruitt' }], { x: 50, z: 0 }, 'interior.lobby'); await r.tick(); assert.equal(r.s.takes(52.3, 1, 3), true); assert.equal(r.s.takes(53.2, 1, 3), false);

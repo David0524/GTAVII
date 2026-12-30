@@ -26,7 +26,7 @@ function play(m: MissionDef) {
     loadDialogue: async (id) => { const f = `content/dialogue/${id.replace(/^dlg\./, '')}.json`; if (!fs.existsSync(f)) { missingDialogue.push(id); return null; } return JSON.parse(fs.readFileSync(f, 'utf8')); },
     say: async () => {}, choose: async () => '0',
     objective: (o) => { target = o?.target; if (o) log.push(o.text); }, notify: () => {}, discover: () => {},
-    missionEnd: (e) => { end = e.result; }, addMoney: () => {},
+    rhythmState: () => 'done' /* played */, missionEnd: (e) => { end = e.result; }, addMoney: () => {},
   };
   const rt = new MissionRuntime(host, places, new Map([[m.id, m]]), interiors, placeRecs);
   rt.begin(m);

@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "RIZO's photo request",
-      "script": "dlg.side_rizo_147_1"
+      "script": "dlg.side_rizo_147_1",
+      "place": "interior.herald_sq_station"
     },
     {
       "id": "o2",
@@ -27,20 +28,23 @@
       "id": "o3",
       "type": "wait",
       "text": "Time the train's arrival",
-      "seconds": 20
+      "seconds": 20,
+      "place": "interior.penn_ind_platform"
     },
     {
       "id": "o4",
       "type": "photo",
       "text": "Photograph the whole-car piece",
       "subject": "npc.subway_rider",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "interior.penn_ind_platform"
     },
     {
       "id": "o5",
       "type": "dialogue",
       "text": "Show RIZO the print",
-      "script": "dlg.side_rizo_147_2"
+      "script": "dlg.side_rizo_147_2",
+      "place": "interior.penn_ind_platform"
     }
   ],
   "fail": [],
@@ -73,5 +77,8 @@
     "type": "talk",
     "at": "interior.herald_sq_station",
     "who": "char.rizo_147"
-  }
+  },
+  "blockedOn": [
+    "prop.rizo_painted_car"
+  ]
 }

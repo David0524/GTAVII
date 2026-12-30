@@ -1289,3 +1289,24 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - Steam: `audio.setSteamVents(STEAM_VENTS, steamAmount)` goes in right after `audio.load()` resolves, next to `followWeather`, when claude/weather-74 is merged.
   - Umbrellas: engine wires `audio.umbrella(open, [x, y, z])` for walkers within 15 m and `audio.setUmbrella(open)` for the player once characters and the crowd have umbrellas. Nothing in the engine opens one today, so this half waits for them.
 - **Flags for the user:** none. No architecture change and no scope cut.
+
+## 2026-12-24 (b) — audio 30 and 31
+
+- **Audio 30: more from the player's car. ACCEPTED-PARTIAL**, target the step after the look block.
+  - `brake` and `indicator` come from Driving's own input and `setLights` state: `brake: () => driving.car ? pedal : 0`, `indicator: () => -1 | 0 | 1`.
+  - `surface`: `'wet'` from the weather step's road wetness and `'steel'` on the plates streets places; otherwise `'asphalt'`. Cobble waits until the streets chat has data for it.
+- **Audio 31: doors. REDIRECTED** to interiors for the calls (`Interiors.update` is theirs): `onDoor?(state, [x, y, z], { material, old, bell })`. Engine passes it to `audio.door` in main.ts, and adds the car door on `tryEnter`, `tryExit`, `ride` and `getOut`.
+- **Flags for the user:** none. No architecture change and no scope cut.
+
+## 2026-12-24 (c) — audio 32 and 33
+
+- **Audio 30, car doors: SHIPPED by audio.** `attachAudio` hears every door that swings (claude/audio-hooks-74), so engine adds no calls of its own for them.
+- **Audio 32: road surface and manhole covers. ACCEPTED**, in the same step as claude/streets-74. In `src/engine/AudioGlue.ts`, once `audio.load()` has resolved: `loadRoadNoise(...).then(() => audio.setRoadBlocks(blockShowing))` and `audio.setManholes(coversNear)`. This replaces the "cobble waits" of audio 30.
+- **Audio 33: pigeons and umbrellas. REDIRECTED.** Umbrellas to the crowd chat, which now draws them: it exposes the open ones as `umbrellasNear(x, z, r)` and engine passes that to `audio.followUmbrellas`. Pigeons to whoever draws them; engine passes on `audio.flock` once a flock exists.
+- **Flags for the user:** none. No architecture change and no scope cut.
+
+## 2026-12-24 (d) — audio 34, and what audio changed in 30 to 33
+
+- **Audio 30, cars: SHIPPED by audio.** Nothing to call; `attachAudio` passes `doorOpen` (claude/audio-hooks-74). It comes in with that branch.
+- **Audio 34: theatre fronts and the flower market. ACCEPTED**, in the same step as audio 32, once the fronts of 42nd Street and claude/streets-74 are in. In `src/engine/AudioGlue.ts`, after `audio.load()` has resolved: `audio.setMarquees(fronts, lit)` from the list the light bake uses, and `audio.setMarket({ rows, open: marketOpen })`. `lit` also asks the power (`power.level(x, z)`), so a marquee falls silent in a blackout.
+- **Flags for the user:** none. No architecture change and no scope cut.

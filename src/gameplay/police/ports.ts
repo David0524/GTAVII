@@ -15,6 +15,10 @@ export type AgentCommand =
 export interface AgentPort {
   peds(): Iterable<PedSnapshot>;
   ped(id: string): PedSnapshot | undefined;
+  /** Where a ped is, without a snapshot: read it at once and don't keep or write it (it may be the sim's own live view). */
+  at?(id: string): Readonly<{ x: number; y: number; z: number; yaw: number }> | undefined;
+  /** How many living peds are closer than r metres (flat distance), without snapshots. */
+  countNear?(x: number, z: number, r: number): number;
   command(id: string, c: AgentCommand): void;
 }
 

@@ -11,6 +11,7 @@ import {
 } from './types';
 import type { Input } from '../../input/Input';
 import type { SaveManager } from '../../save/SaveManager';
+import type { TravelStop } from '../../shared/uiHost';
 import type { StreetRec } from '../map/grid';
 import { Locator } from '../../world/Districts';
 
@@ -348,6 +349,21 @@ export class MockHost implements UiHost {
     slips: () => [],
   };
 
+  /** ?travel=subway|cab (=broke: no tokens and no money). */
+  travelMode: 'subway' | 'cab' = 'subway'; tokens = 2;
+  travel: UiHost['travel'] = {
+    offer: () => {
+      const S = (id: string, name: string, x: number, z: number, minutes: number, cents: number, o: Partial<TravelStop> = {}): TravelStop => ({ id, name, x, z, minutes, cents, ...o });
+      const six = { line: 'sixth', lineName: 'Sixth Avenue line', nextMin: 3 }, bw = { line: 'broadway', lineName: 'Broadway line', nextMin: 6 };
+      return this.travelMode === 'subway' ? { mode: 'subway', from: { name: '34th St–Herald Square', x: -330, z: -900 }, tokens: this.tokens, tokenCents: 35, stops: [
+        S('s42', '42nd St', -270, -1560, 6, 35, six), S('s23', '23rd St', -430, 130, 7, 35, six), S('b42', 'Times Square–42nd St', -520, -1560, 9, 35, bw), S('b28', '28th St', -190, -330, 8, 35, bw), S('b23', '23rd St', -60, 60, 9, 35, bw)] }
+        : { mode: 'cab', skip: true, from: { name: 'W 28th St', x: this.pos.x, z: this.pos.z }, stops: [
+          S('wp', 'Broadway & W 38th St', -430, -1200, 9, 130, { note: 'The mark on your map' }), S('home', 'Hotel Corwin', -278, -680, 5, 90, { note: 'Your room' }), S('orbit', 'The Orbit Room', -610, -520, 6, 100), S('penn', 'Penn Station', -700, -830, 8, 120), S('gct', 'Grand Central', 180, -1500, 14, 190)] };
+    },
+    go: (id: string) => { const s = this.travel!.offer()!.stops.find((q) => q.id === id)!; this.pos = { ...this.pos, x: s.x, z: s.z }; if (this.travelMode === 'subway' && this.tokens) this.tokens--; return { ok: true }; },
+    cancel: () => undefined,
+  };
+
   vendorBuy(_vendor: string, good: string) {
     const c = ({ 'hot_dog.frank': 35, 'hot_dog.knish': 40, 'hot_dog.soda': 25 } as Record<string, number>)[good] ?? 30, lead = this.lead;
     if (this.cash[lead] * 100 < c) return false;
@@ -498,6 +514,8 @@ export class MockHost implements UiHost {
       return true;
     },
   };
+  skipObjective() { this.emit('notify', { kind: 'toast', text: 'On to the next part of the job' }); }
+  gapState: { date: string; minutes: number; mission: string } | null = null; storyGap() { return this.gapState; } skipToStory() { this.gapState = null; this.emit('notify', { kind: 'toast', text: 'On to the next job' }); }
   retryCheckpoint() { this.emit('notify', { kind: 'toast', text: 'Retry from the checkpoint' }); }
   /** lab ?ctx=greet: the greet/antagonize context (alt verb on hold). */
   greet = false;

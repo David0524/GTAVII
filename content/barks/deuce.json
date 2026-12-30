@@ -336,7 +336,7 @@
     {
       "context": "player_running",
       "emotion": "wry",
-      "text": "Slow down, you'll miss the sign that says 'Live Girls.' It's lying anyway."
+      "text": "Slow down, you'll miss the sign that says 'Live Show.' It's lying anyway."
     },
     {
       "context": "player_running",
@@ -450,6 +450,191 @@
       "text": "You keep testing me, man. Test's over.",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "brownout",
+      "emotion": "dry",
+      "text": "Three features, no ending. I want a third of my dollar back."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "We're cool. We're all cool. I'm the coolest one here."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Get in the lobby. Buy a ticket. Any ticket."
+    },
+    {
+      "context": "fear",
+      "emotion": "startled",
+      "text": "Hey, hey! I'm just waiting on the late show!"
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Give that one room. All the room there is."
+    },
+    {
+      "context": "fear",
+      "emotion": "shaken",
+      "text": "I'm walking away. This is me, walking away."
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "Now even the troublemakers got troublemakers."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "This block had a bad name before. Now it earned it."
+    },
+    {
+      "context": "wanted",
+      "emotion": "amused",
+      "text": "Ooh, somebody's got fans."
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "Back door of the theater. Sticky, but it opens."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Relax. They come through every hour. It's like a parade."
+    },
+    {
+      "context": "bruised",
+      "emotion": "amused",
+      "text": "You should see the other fella? Everybody says that. Nobody ever does."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Kung fu's on at eight. You could've just watched."
+    },
+    {
+      "context": "bruised",
+      "emotion": "friendly",
+      "text": "Ice is a nickel. For you, still a nickel."
+    },
+    {
+      "context": "sharp",
+      "emotion": "sly",
+      "text": "Dressed like that on this block? I got three things to sell you."
+    },
+    {
+      "context": "sharp",
+      "emotion": "amused",
+      "text": "Somebody took a wrong turn out of a wedding."
+    },
+    {
+      "context": "sharp",
+      "emotion": "impressed",
+      "text": "Now that's an outfit. That outfit owes nobody nothing."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "amused",
+      "text": "Hey! Do it again! We missed the first show!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Whoa! Whoa! The hot dogs never hurt anybody!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Ten years I been watching car chases for a dollar. That was free."
+    },
+    {
+      "context": "wanted",
+      "emotion": "hushed",
+      "text": "Cool it, cool it. Everybody watch the marquee."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Relax. On this block they need a number, like a bakery."
+    },
+    {
+      "context": "wanted",
+      "emotion": "tense",
+      "text": "Side door of the theater. It's never locked. Nothing locks."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Line starts behind the one who's asleep."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Don't tell me the ending. I've slept through it four times."
+    },
+    {
+      "context": "idle",
+      "emotion": "moved",
+      "text": "The Toll Collector. Two hours of exact change. I wept."
+    },
+    {
+      "context": "idle",
+      "emotion": "sly",
+      "text": "I only come for the clam."
+    },
+    {
+      "context": "idle",
+      "emotion": "dry",
+      "text": "Nurse on duty, the sign says. She's watching the picture."
+    },
+    {
+      "context": "idle",
+      "emotion": "helpful",
+      "text": "Balcony's open. Mostly. Bring a hat."
+    },
+    {
+      "context": "idle",
+      "emotion": "pleased",
+      "text": "They ran the reels out of order. It was better."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Popcorn's from Tuesday. Which Tuesday, they won't say."
+    },
+    {
+      "context": "idle",
+      "emotion": "dry",
+      "text": "Death Takes the Local. Should've taken the express."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "First run, second thoughts. That's the Ballyhoo for you."
+    },
+    {
+      "context": "idle",
+      "emotion": "helpful",
+      "text": "Front row's sticky, back row's snoring. Sit in the middle."
+    },
+    {
+      "context": "idle",
+      "emotion": "knowing",
+      "text": "Brain Won't Move Out. I had a roommate like that."
+    },
+    {
+      "context": "idle",
+      "emotion": "proud",
+      "text": "Sheriff of Paramus! He gets 'em all at the mall!"
+    },
+    {
+      "context": "idle",
+      "emotion": "dry",
+      "text": "Triple feature. One plot. They share it."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

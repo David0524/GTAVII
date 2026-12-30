@@ -22,6 +22,7 @@ export interface Patch {
   /** crossings that slide along the other street: from x, z to x, z */ nodes?: [number, number, number, number][];
   /** where today's paint goes */ wipe?: Poly[];
   /** today's park beds and paths that were plain sidewalk; what public/data/parks.json has there goes too */ flat?: Poly[];
+  /** a park's fence, trees, benches and lamps that step back from a strip made sidewalk: the place, and how far in x and z */ back?: [Poly, number, number][];
   /** open asphalt besides the streets' own strips */ pave?: Poly[];
   /** kept as sidewalk inside the new roadway */ islands?: Poly[];
 }
@@ -75,7 +76,10 @@ export const PATCHES: Record<string, Patch> = {
   },
   // Herald Square before 2009: Broadway from W 35th past the park's west side over W 34th, across Sixth 30 m south of it, along the slanted house front to W 33rd.
   // Curbs and the park's south tip after the aerial of 1996 (SEEN there; GUESSED the same in 1974)
+  // Greeley Square's sidewalk on Sixth Avenue, where the bus stops; today's lawn runs to the curb there. GUESSED: 3 m; the fence and what stands by it step back
+  greeley: { streets: [], flat: [box(-319.6, -816, -315.8, -750)], back: [[box(-319.6, -816, -315.6, -762.3), 2.9, 0]] },
   herald: {
+    moves: [[-341.3, -919.78, -366.5, -919.2]], // a street sign, to the northwest corner of W 34th
     flat: [[[[-353.4, -951], [-340, -951], [-339.6, -922], [-347, -922]]]], pave: [[[[-353.4, -951], [-340, -951], [-339, -918], [-352, -918]]]],
     streets: [
       { n: 'Broadway', c: 'secondary', w: 15, o: 1, p: [-379.6, -993.5, -360.8, -950, -343.1, -909.5] },
@@ -94,6 +98,11 @@ export const PATCHES: Record<string, Patch> = {
     wipe: [[[[-598.2, -1786], [-598.2, -1729], [-583, -1729], [-583, -1786]]]], dashes: [[[-601.5, -1776], [-599.8, -1754], [-594.5, -1732]]],
     lines: [{ w: 0.3, at: [[-598.6, -1783.2], [-598, -1783.2]] }, { w: 0.3, at: [[-598.6, -1780], [-597.5, -1780]] }],
   },
+  // its curb by W 44th 1 m further out, onto the roadway's edge, and the crosswalks cut to it
+  timessq_corner: { streets: [], close: [[[[-590.6, -1741.3], [-586.6, -1722.8], [-585.9, -1719.5], [-584, -1719.5], [-584, -1741.3]]]], wipe: [box(-593.2, -1726.3, -592.2, -1722.4), box(-598.7, -1784, -597.9, -1779.5)],
+    lines: [{ w: 0.3, at: [[-600.2, -1725.3], [-587.6, -1726.2]] }, { w: 0.3, at: [[-600.1, -1722.3], [-587, -1723.3]] }] },
+  // The crosswalk over the mouth of W 24th at Broadway, which the Madison patch forgot. GUESSED: two plain lines like all the others
+  madison24: { streets: [], wipe: [box(-43, -121, -39, -111.2)], lines: [-42.4, -39.4].map((x) => ({ w: 0.3, at: [[x, -121.1], [x, -111.1]] as P[] })) },
   // Madison Square as it was before 2008. Curbs traced from the city's aerial photo of 1996, laid over this map by its coordinates (Worth Square's lawn falls
   // on ours to 1 m). SEEN: the two islands above 23rd stand in a photograph of 1979. GUESSED: that they stood in 1974; paint kept to dashes, plain crosswalks
   // and the lines that close on the islands' noses, without 1996's chevrons and ladder bars.
@@ -173,7 +182,7 @@ export function apply(given: Patch, dir = 'public/data') {
   if (patch.nodes && add.length) for (const q of streets) for (let k = 0; k < q.p.length; k += 2) for (const [a, b, c, d] of patch.nodes) if (Math.hypot(q.p[k] - a, q.p[k + 1] - b) < 0.12 && !patch.drop?.some(([n, x, z]) => q.n === n && Math.hypot(q.p[0] - x, q.p[1] - z) < 0.2)) { q.p[k] = c; q.p[k + 1] = d; break; }
   if (patch.nodes && add.length) for (const q of streets) for (let k = 2; k < q.p.length; k += 2) if (q.p.length > 4 && q.p[k] === q.p[k - 2] && q.p[k + 1] === q.p[k - 1]) { q.p.splice(k, 2); k -= 2; }
   const drop = (q: Street) => !!patch.drop?.some(([n, x, z]) => q.n === n && Math.hypot(q.p[0] - x, q.p[1] - z) < 0.2), kept = streets.filter((q) => !drop(q)), close = patch.close ?? [];
-  const laid = union([...bufferLines(lines), ...(patch.pave ?? [])]), strip = patch.islands?.length ? difference(laid, patch.islands) : laid, touched = patch.close || patch.pave || patch.wipe ? union([...bufferClose([...(patch.pave ?? []), ...close]), ...(patch.wipe ?? [])]) : [], strokes = add.length ? [...paintOf(add, kept), ...drawn(patch)] : [], chunks = new Map<string, Uint8Array>(); let paved = 0;
+  const laid = union([...bufferLines(lines), ...(patch.pave ?? [])]), strip = patch.islands?.length ? difference(laid, patch.islands) : laid, touched = patch.close || patch.pave || patch.wipe ? union([...bufferClose([...(patch.pave ?? []), ...close]), ...(patch.wipe ?? [])]) : [], strokes = add.length ? [...paintOf(add, kept), ...drawn(patch)] : patch.streets.length ? [] : drawn(patch) /* paint alone: its `wipe` takes away what an earlier run drew */, chunks = new Map<string, Uint8Array>(); let paved = 0;
   for (const c of world.chunks as { key: string; i: number; j: number }[]) {
     const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S, h = S / 2, square: Poly = [[[ox - h, oz - h], [ox + h, oz - h], [ox + h, oz + h], [ox - h, oz + h]]], here = intersect(strip, [square]), shut = close.length ? intersect(close, [square]) : [], isles = patch.islands?.length ? intersect(patch.islands, [square]) : [], flat = patch.flat?.length ? intersect(patch.flat, [square]) : [], rub = patch.wipe?.length ? intersect(patch.wipe, [square]) : []; if (!here.length && !shut.length && !flat.length && !rub.length) continue;
     const bytes = new Uint8Array(fs.readFileSync(`${dir}/chunks/${c.key}.bin`)), d = readChunk(bytes.buffer.slice(0)), polys = (kind: number): Poly[] => d.ground.filter((g) => g.kind === kind).map((g) => g.rings.map((r) => Array.from({ length: r.length / 2 }, (_, k) => [r[2 * k] + ox, r[2 * k + 1] + oz] as P)));
@@ -184,7 +193,9 @@ export function apply(given: Patch, dir = 'public/data') {
     chunks.set(c.key, splice(bytes, ground, paint, c.i, c.j));
   }
   const fields = () => `/** GENERATED by tools/streets/plan1974.ts: open asphalt wider than its streets' strips, and the raised islands in it. For the ground's looks, curbs, dirt and lamps; routes and lanes know nothing of it. */\nexport const FIELDS: { w: number; p: number[]; x?: 1 /** traffic crosses here every way: no wheel tracks */ }[] = ${JSON.stringify(patch.fields)};\nexport const ISLANDS: number[][] = ${JSON.stringify((patch.islands ?? []).map((p) => p[0].flat()))};\n`;
-  return { add, streets: [...kept, ...add.map(({ n, c, w, o, p, np }) => ({ n, c, w, o, p, ...(np ? { np } : {}) }))], chunks, paved, strokes: strokes.length, write() { if (patch.flat) { const F = `${dir}/parks.json`, k = JSON.parse(fs.readFileSync(F, 'utf8')) as Record<string, unknown>; for (const n of ['trees', 'benches', 'lamps']) k[n] = (k[n] as number[][]).filter((q) => !within([q[0], q[1]], patch.flat!));
+  return { add, streets: [...kept, ...add.map(({ n, c, w, o, p, np }) => ({ n, c, w, o, p, ...(np ? { np } : {}) }))], chunks, paved, strokes: strokes.length, write() { if (patch.flat) { const F = `${dir}/parks.json`, k = JSON.parse(fs.readFileSync(F, 'utf8')) as Record<string, unknown>;
+      for (const [at, dx, dz] of patch.back ?? []) for (const n of ['trees', 'benches', 'lamps', 'rails']) for (const q of k[n] as number[][]) if (within(n === 'rails' ? [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2] : [q[0], q[1]], [at])) { q[0] += dx; q[1] += dz; if (n === 'rails') { q[2] += dx; q[3] += dz; } }
+      for (const n of ['trees', 'benches', 'lamps']) k[n] = (k[n] as number[][]).filter((q) => !within([q[0], q[1]], patch.flat!));
       k.rails = (k.rails as number[][]).map((q) => within([(q[0] + q[2]) / 2, (q[1] + q[3]) / 2], patch.flat!) ? [q[0], q[1], q[0], q[1]] : q); /* blank in place, no length: vegetation's railsides.bin and hedges count them */ fs.writeFileSync(F, JSON.stringify(k)); }
     if (patch.follow && add.length) { const F = `${dir}/furniture.json`, f = JSON.parse(fs.readFileSync(F, 'utf8')) as { items: [string, number, number, number][]; signals: number[][]; signs: number[][] }, now = add.flatMap((s) => Array.from({ length: s.p.length / 2 }, (_, i): P => [s.p[2 * i], s.p[2 * i + 1]])).sort((a, b) => b[1] - a[1]), was = [...patch.follow].sort((a, b) => b[1] - a[1]);
       const x = (l: P[], z: number) => { for (let i = 1; i < l.length; i++) if (z <= l[i - 1][1] && z >= l[i][1] && l[i - 1][1] > l[i][1]) return l[i - 1][0] + ((l[i][0] - l[i - 1][0]) * (z - l[i - 1][1])) / (l[i][1] - l[i - 1][1]); return NaN; }; let n = 0;

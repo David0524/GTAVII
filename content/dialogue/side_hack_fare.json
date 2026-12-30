@@ -6,7 +6,19 @@
       "id": "l1",
       "speaker": "npc.cab_fare_businessman",
       "emotion": "brisk",
-      "text": "Left on Thirty-Fourth. Down Eighth. Here. Keep the change, you know the streets."
+      "text": "Left on Thirty-Fourth. Down Eighth. Here. No. Wait. This is my old address."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_fare_businessman",
+      "emotion": "quiet",
+      "text": "I moved out Tuesday. She kept the place. Forty years, I just say it."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.cab_fare_businessman",
+      "emotion": "wry",
+      "text": "Keep the change. I'll walk. I should learn where I live."
     }
   ]
 }

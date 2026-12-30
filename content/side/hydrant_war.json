@@ -22,19 +22,22 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Hear the cop and the block",
-      "script": "dlg.side_hydrant_war_1"
+      "script": "dlg.side_hydrant_war_1",
+      "place": "W 28th St & 9th Ave"
     },
     {
       "id": "o3",
       "type": "wait",
       "text": "Fit the spray cap, or not",
-      "seconds": 15
+      "seconds": 15,
+      "place": "W 28th St & 9th Ave"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "Settle it with the cop",
-      "script": "dlg.side_hydrant_war_2"
+      "script": "dlg.side_hydrant_war_2",
+      "place": "W 28th St & 9th Ave"
     }
   ],
   "fail": [],

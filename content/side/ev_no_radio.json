@@ -30,7 +30,8 @@
       "lawful": true,
       "traversalMobile": "One context button (climb/vault/tackle), auto-aligned. No precise timing. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.chase_bystander",
-      "note": "If the player walks up quietly (crouch), the thief doesn't notice until 3 m: o2 completes on the spot."
+      "note": "If the player walks up quietly (crouch), the thief doesn't notice until 3 m: o2 completes on the spot.",
+      "place": "here"
     },
     {
       "id": "o3",

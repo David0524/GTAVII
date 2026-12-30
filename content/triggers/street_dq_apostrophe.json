@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_dq_apostrophe",
+  "volume": {
+    "at": "W 42nd St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "18:00",
+      "21:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_dq_apostrophe",
+      "at": "W 42nd St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

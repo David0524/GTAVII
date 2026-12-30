@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+"""Street names, 42nd Street bills and room papers. Writes content/signs_tenderloin.json, content/signs_deuce.json,
+content/room_papers.json. --check validates without writing. Every name is invented; see each file's _note."""
+import json, re, sys, os
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+
+# id | name | trade | block | storefront | wall sign lines, '/' between | style
+SHOPS = '''
+W 27th St
+bloomquist_ribbon|Bloomquist Ribbon|ribbon|6th-7th|BLOOMQUIST RIBBON · BY THE BOLT|BLOOMQUIST/RIBBON/SATIN · VELVET · GROSGRAIN|wall
+harkavy_fox|Harkavy & Fuchs|furs|7th-8th|HARKAVY & FUCHS · FURS|HARKAVY & FUCHS/FOX · RACCOON/THE FOX KNEW THE RISKS|wall
+tzimas_brothers|Tzimas Brothers|furs|7th-8th|TZIMAS BROS. · MINK PLATES|TZIMAS BROS./MINK PLATES/4TH FLOOR · RING TWICE|wall
+lapidow_linings|Lapidow Linings|fur supplies|7th-8th|LAPIDOW LININGS · FOR FURRIERS|LAPIDOW/FUR LININGS/THE PART YOU DON'T SEE|wall
+delmonte_foliage|Delvento Foliage|flowers|6th-7th|DELVENTO FOLIAGE · FERNS · PALMS|DELVENTO/FERNS · PALMS · MOSS|awning
+quincey_boxes|Quinceley Paper Box|boxes|6th-7th|QUINCELEY PAPER BOX CO.|QUINCELEY/HAT BOXES · SUIT BOXES/BOXES FOR BOXES|ghost
+wolfe_tone_press|Tannenholz Press|printer|8th-9th|TANNENHOLZ PRESS · JOB PRINTING|TANNENHOLZ/PRINTING/YESTERDAY IF YOU CALLED TODAY|wall
+adler_sinks|Mandrake Sewing Machines|machines|6th-7th|MANDRAKE · MACHINES BOUGHT & SOLD|MANDRAKE/SEWING MACHINES/BOUGHT · SOLD · FORGIVEN|wall
+hotel_tilford|Hotel Tilford|hotel|Broadway-6th|HOTEL TILFORD · ROOMS|HOTEL TILFORD/200 ROOMS/140 BATHS|ghost
+gracie_beads|Osterweil & Pell Beads|beads|5th-Broadway|OSTERWEIL & PELL · BEADS|OSTERWEIL & PELL/BEADS · PEARLS/BY THE POUND|wall
+imperatore_coffee|Imperatore's|lunch counter|7th-8th|IMPERATORE'S · COFFEE · HEROS|HEROS/HOT & COLD|awning
+sutphen_scales|Sutphin Scale Repair|scales|8th-9th|SUTPHIN SCALE REPAIR|SUTPHIN SCALES/HONEST SINCE 1931/ASK ABOUT BEFORE|ghost
+W 28th St
+marchetti_roses|Marchesano Roses|flowers|6th-7th|MARCHESANO ROSES · OPEN 4 A.M.|MARCHESANO/ROSES/LONG STEM · SHORT TEMPER|awning
+vandersluis_bulb|Vanderveldt Bulb Co.|flowers|6th-7th|VANDERVELDT BULB CO.|VANDERVELDT/BULBS FROM HOLLAND/PLANT POINTY SIDE UP|wall
+katsaros_orchids|Kapsalis Orchids|flowers|6th-7th|KAPSALIS ORCHIDS · CORSAGES|KAPSALIS/ORCHIDS/WE REMEMBERED. DID YOU?|awning
+rosen_and_thorne|Rosen & Thorn|flowers|6th-7th|ROSEN & THORN · CUT FLOWERS|ROSEN & THORN/CUT FLOWERS/YES, THOSE ARE OUR NAMES|wall
+everlast_wreath|Evermourn Wreath Co.|flowers|6th-7th|EVERMOURN WREATHS · SPRAYS|EVERMOURN/FUNERAL WREATHS/SAME-DAY SORROW|wall
+lucchini_plants|Lucchesano Plants|flowers|6th-7th|LUCCHESANO · POTTED PLANTS|LUCCHESANO/OFFICE PLANTS/IF IT DIES WE NEVER MET|awning
+pell_street_vase|Quillfeather Vase & Basket|flower supplies|6th-7th|QUILLFEATHER · VASES · BASKETS|QUILLFEATHER/VASES · WIRE · FOAM/WHOLESALE|wall
+greek_fur_school|Doulis Fur School|furs|7th-8th|DOULIS SCHOOL OF FUR CUTTING|LEARN FUR CUTTING/DOULIS SCHOOL/EVENINGS · BRING A THUMB|wall
+sable_king|Sable King|furs|7th-8th|SABLE KING · 3RD FL.|SABLE KING/THE KING IS IN/3RD FLOOR|wall
+pincus_glaze|Pinkasovitz Glazing|fur cleaning|7th-8th|PINKASOVITZ · FUR GLAZING|PINKASOVITZ/FURS CLEANED · GLAZED/FORGIVEN BY OCTOBER|wall
+moonan_bar|Moonahan's|bar|8th-9th|MOONAHAN'S · BAR · GRILL|MOONAHAN'S/STEAKS · CHOPS · SILENCE|neon
+hotel_quillan|Hotel Quillan|hotel|Broadway-6th|HOTEL QUILLAN · DAY · WEEK|HOTEL QUILLAN/FIREPROOF/SO FAR|ghost
+tin_pan_pianos|Schoenbrod Pianos|pianos|Broadway-6th|SCHOENBROD PIANOS · MOVING|SCHOENBROD/PIANOS TUNED · MOVED/WE DO STAIRS. WE HATE STAIRS|ghost
+W 29th St
+anagnos_mink|Anagnos & Sons|furs|7th-8th|ANAGNOS & SONS · MINK|ANAGNOS & SONS/MINK/THE SONS ARE UPSTAIRS|wall
+kossoff_persian|Kossovitz Persian Lamb|furs|7th-8th|KOSSOVITZ · PERSIAN LAMB|KOSSOVITZ/PERSIAN LAMB/COLLARS · CUFFS · HATS|wall
+beaver_hall|Beaver Hall Trimmings|furs|7th-8th|BEAVER HALL · FUR TRIMMINGS|BEAVER HALL/TRIMMINGS/A LITTLE GOES ON EVERYTHING|wall
+karras_scraps|Karalis Fur Pieces|furs|7th-8th|KARALIS · SCRAPS BOUGHT|WE BUY FUR SCRAPS/KARALIS/PAWS · TAILS · REGRETS|wall
+lady_vivienne|Lady Vivianne Wigs|wigs|Broadway-6th|LADY VIVIANNE WIGS · WHOLESALE|LADY VIVIANNE/WIGS · FALLS · WIGLETS/BE SOMEBODY BY FIVE|wall
+crowning_touch|Topside Hair Goods|wigs|Broadway-6th|TOPSIDE HAIR GOODS|TOPSIDE/WIGS · TOUPEES/HE'LL NEVER ASK|wall
+hangang_trading|Haemaru Trading|handbags|Broadway-6th|해마루 HAEMARU TRADING · BAGS|해마루/HAEMARU TRADING/HANDBAGS · BELTS|awning
+gelb_pocketbook|Gelbfisch Pocketbooks|handbags|5th-Broadway|GELBFISCH POCKETBOOKS|GELBFISCH/POCKETBOOKS/ROOM FOR THE WHOLE STORY|wall
+abernathy_litho|Aberdour Lithographers|printer|8th-9th|ABERDOUR LITHO · 5TH FL.|ABERDOUR LITHO/POSTERS · LABELS/FOUR COLORS, SOMETIMES FIVE|wall
+union_linotype|Slugline Typesetters|printer|8th-9th|SLUGLINE TYPESETTERS · DAY & NIGHT|SLUGLINE/TYPESETTING/WE CAN SPEL|wall
+hotel_ormsley|Hotel Ormsley|hotel|5th-Broadway|HOTEL ORMSLEY · TRANSIENT|HOTEL ORMSLEY/STEAM HEAT/MOSTLY IN JULY|ghost
+church_candle|Lumen Candle Works|candles|6th-7th|LUMEN CANDLE WORKS|LUMEN/CANDLES/CHURCH · TABLE · BLACKOUT|wall
+W 30th St
+pelican_novelty|Pelican Joke & Novelty|novelties|Broadway-6th|PELICAN JOKE & NOVELTY|PELICAN/JOKES · MASKS · TRICKS/NO REFUNDS, NO KIDDING|wall
+baumel_balloon|Baumeltier Balloon|novelties|Broadway-6th|BAUMELTIER BALLOON CO.|BAUMELTIER/BALLOONS PRINTED/PRICES INFLATED|wall
+grand_union_flags|Old Halyard Flag Co.|flags|5th-Broadway|OLD HALYARD FLAGS · PENNANTS|OLD HALYARD/FLAGS OF ALL NATIONS/SOME DISCONTINUED|wall
+zippy_souvenir|Liberty's Cousin Souvenirs|souvenirs|5th-Broadway|LIBERTY'S COUSIN · SOUVENIRS|LIBERTY'S COUSIN/SOUVENIRS WHOLESALE/STATUES BY THE GROSS|wall
+hartung_costume|Hartnagel Costume|costumes|6th-7th|HARTNAGEL COSTUME RENTAL|HARTNAGEL/COSTUMES RENTED/GORILLA IS OUT TILL FRIDAY|wall
+steiner_skins|Papazian Skins|furs|7th-8th|PAPAZIAN SKINS · RAW & DRESSED|PAPAZIAN/SKINS/RAW · DRESSED · SHOCKED|wall
+vafiadis_mink|Vafiadou & Daughter|furs|7th-8th|VAFIADOU & DAUGHTER · FURS|VAFIADOU/& DAUGHTER/THE SONS WENT TO LAW|wall
+needle_exchange|Pressman's Needle Co.|fur supplies|7th-8th|PRESSMAN'S · FURRIERS' NEEDLES|PRESSMAN'S/NEEDLES · KNIVES · THREAD/WE GET THE POINT|wall
+castle_card|Castellane Card & Tag|printer|8th-9th|CASTELLANE CARD & TAG|CASTELLANE/TAGS · CARDS · TICKETS/PRICED TO MOVE. SO ARE WE|wall
+ben_day_press|Inkwell & Daughters|printer|8th-9th|INKWELL & DAUGHTERS · PRINTERS|INKWELL/& DAUGHTERS/MENUS · FLYERS · APOLOGIES|wall
+black_tulip_bar|Black Tulip|bar|6th-7th|BLACK TULIP · BAR · OPENS 8 A.M.|BLACK TULIP/THE FLOWER MEN DRINK HERE|neon
+hotel_vandeleur|Hotel Vandeleur|hotel|5th-Broadway|HOTEL VANDELEUR|HOTEL VANDELEUR/A MAN IN THE LOBBY/AT ALL HOURS|ghost
+W 31st St
+ziegelman_trophy|Ziegelbaum Trophies|trophies|5th-Broadway|ZIEGELBAUM TROPHIES · PLAQUES|ZIEGELBAUM/TROPHIES/SECOND PLACE HALF PRICE|wall
+silk_rose|Neverfade Flowers|artificial flowers|Broadway-6th|NEVERFADE · SILK FLOWERS|NEVERFADE/ARTIFICIAL FLOWERS/28TH ST HATES US|wall
+magda_wigs|Madame Orlanda Wigs|wigs|Broadway-6th|MADAME ORLANDA · WIGS|MADAME ORLANDA/HUMAN HAIR WIGS/DON'T ASK WHICH HUMAN|wall
+hub_umbrella|Drizzleman Umbrellas|umbrellas|Broadway-6th|DRIZZLEMAN UMBRELLAS|DRIZZLEMAN/UMBRELLAS · CANES/PRAY FOR US|ghost
+sixth_ave_locks|Locks & Gates|locks|6th-7th|LOCKS & GATES · SAME DAY|LOCKS/WINDOW GATES/YOU'LL BE BACK|wall
+perlow_party|Perlowitz Party Goods|novelties|5th-Broadway|PERLOWITZ PARTY GOODS|PERLOWITZ/HATS · HORNS · CONFETTI/SWEEP UP YOURSELF|wall
+hotel_marlin|Hotel Merrow|hotel|5th-Broadway|HOTEL MERROW · WEEKLY RATES|HOTEL MERROW/WE HAVE RADIO/IN SOME ROOMS|ghost
+W 32nd St
+sangster_perfume|Fontanelle Perfume Oils|perfume|Broadway-6th|FONTANELLE PERFUME OILS|FONTANELLE/PERFUME OILS/SMELLS LIKE THE REAL ONE|wall
+wee_men_shoes|Big Enough Shoes|shoes|Broadway-6th|BIG ENOUGH SHOES · SIZES 12-16|BIG ENOUGH SHOES/SIZES 12 TO 16/WE KNOW. WE KNOW.|wall
+commuter_hats|Bannermoor Hats|hats|Broadway-6th|BANNERMOOR HATS · CLEANED|BANNERMOOR/HATS BLOCKED/MEN STILL WEAR THEM|ghost
+penn_luggage|Track Nine Luggage|luggage|6th-7th|TRACK NINE LUGGAGE · REPAIRS|TRACK NINE LUGGAGE/HANDLES · LOCKS · STRAPS/YOU HAVE SIX MINUTES|wall
+korean_ginseng|Baekdusan Ginseng|ginseng|5th-Broadway|BAEKDUSAN GINSENG · 인삼|인삼/BAEKDUSAN GINSENG/ASK MY MOTHER-IN-LAW|awning
+hosiery_row|Legwork Hosiery|hosiery|Broadway-6th|LEGWORK HOSIERY · IRREGULARS|LEGWORK/STOCKINGS · IRREGULARS/ONE LEG LONGER? SO ARE YOU|wall
+terminal_barber|Terminal Barbers|barber|6th-7th|TERMINAL BARBERS · 6 CHAIRS|TERMINAL BARBERS/SHAVE · HAIRCUT · SHINE/IT'S THE STATION WE MEAN|wall
+sleepwell|The Dunhaven|hotel|5th-Broadway|THE DUNHAVEN · MEN ONLY|THE DUNHAVEN/BEDS · LOCKERS/BRING A LOCK|ghost
+costume_jewel|Glitterbaum Jewelry|costume jewelry|5th-Broadway|GLITTERBAUM · COSTUME JEWELRY|GLITTERBAUM/COSTUME JEWELRY/WHO'S GOING TO CHECK?|wall
+W 33rd St
+radio_salvage|Static & Son Radio Repair|radio repair|5th-Broadway|STATIC & SON · RADIO · TV|STATIC & SON/RADIO · TV REPAIR/HIT IT FIRST|wall
+rosetti_uniform|Buttonwood Uniforms|uniforms|6th-7th|BUTTONWOOD UNIFORMS|BUTTONWOOD/UNIFORMS/WAITER · MAID · ADMIRAL|wall
+matchbook_ad|Strikewell Matchbooks|advertising|Broadway-6th|STRIKEWELL MATCHBOOKS|STRIKEWELL/YOUR NAME ON A MATCH/CLOSE COVER, OPEN BUSINESS|wall
+colossal_toy|Midway Mike|novelties|5th-Broadway|MIDWAY MIKE · CARNIVAL SUPPLY|MIDWAY MIKE/PRIZES · PLASTER DOGS/EVERY ONE A WINNER, ALMOST|wall
+steak_brew|Tin Platter|restaurant|6th-7th|TIN PLATTER · STEAK $3.95|TIN PLATTER/STEAK · POTATO · SALAD/PLEASE DON'T ASK WHAT CUT|neon
+hotel_corsair|Hotel Corsham|hotel|5th-Broadway|HOTEL CORSHAM · SINGLES $8|HOTEL CORSHAM/SINGLES · DOUBLES/PEOPLE WITH QUESTIONS|ghost
+typewriter_row|Carriage Return Typewriters|typewriters|5th-Broadway|CARRIAGE RETURN · TYPEWRITERS|CARRIAGE RETURN/TYPEWRITERS RENTED/QWICK REPAIRS|wall
+Broadway
+lampkin_lamps|Lampkowitz Lamps|lamps|27th-28th|LAMPKOWITZ LAMPS & SHADES|LAMPKOWITZ/LAMPS · SHADES/COME IN, WE'RE ON|wall
+rex_watch|Tick & Talk Watches|watches|28th-29th|TICK & TALK · WATCHES WHOLESALE|TICK & TALK/WATCHES BY THE DOZEN/RIGHT TWICE A DAY|wall
+oriental_brass|Caravanette Imports|imports|29th-30th|CARAVANETTE IMPORTS · RATTAN|CARAVANETTE/RATTAN · BRASS · BAMBOO/FELL OFF A BOAT, LEGALLY|wall
+dollar_doll|Madigan Dolls|dolls|30th-31st|MADIGAN DOLLS · WHOLESALE|MADIGAN DOLLS/SHELF DOLLS · GLASS EYES/THEY SEE YOU SAVING|wall
+sunglass_sam|Shady Sam|sunglasses|31st-32nd|SHADY SAM · SUNGLASSES|SHADY SAM/SUNGLASSES/WHOLESALE. MOSTLY|wall
+W 28th St
+fur_workers_lunch|Skinners' Lunch|lunch counter|7th-8th|SKINNERS' LUNCH · SOUP · KASHA|SKINNERS' LUNCH/SOUP · KASHA/EAT, THEN CUT|awning
+'''
+
+# Garment Center, W 35th to W 40th, 6th to 9th: same fields as SHOPS. Wall line 1 = name, 2 = trade, 3 = the painter's extra line
+GARMENT = '''
+7th Ave
+abelmar_dress|Abelmar Dress Co.|dresses|36th-37th|ABELMAR DRESS CO.|ABELMAR/DRESSES/SIZES 8 TO HOPEFUL|wall
+miss_priscilla|Miss Prudence Juniors|dresses|36th-37th|MISS PRUDENCE JUNIORS|MISS PRUDENCE/JUNIOR DRESSES/SHE'S FORTY-ONE|wall
+lustgarden_coats|Lustgarden Coats|coats|36th-37th|LUSTGARDEN COATS|LUSTGARDEN/COATS/MADE IN JULY. THINK ABOUT IT|wall
+three_cousins|Three Cousins Suits|suits|36th-37th|THREE COUSINS SUITS|THREE COUSINS/LADIES' SUITS/TWO ARE SPEAKING|wall
+regalette|Regalette Gowns|evening gowns|36th-37th|REGALETTE GOWNS|REGALETTE/EVENING GOWNS/WORN ONCE, PAID FOR TWICE|wall
+fishbein_mode|Fischbaum Modes|dresses|36th-37th|FISCHBAUM MODES|FISCHBAUM/HALF SIZES/THE OTHER HALF IS UPSTAIRS|wall
+carousel_casuals|Carousella Casuals|sportswear|36th-37th|CAROUSELLA CASUALS|CAROUSELLA/SPORTSWEAR/NO SPORT REQUIRED|wall
+wexelman|Wexelblum & Wexelblum|coats|36th-37th|WEXELBLUM & WEXELBLUM|WEXELBLUM/& WEXELBLUM/COATS · WANT THE OTHER ONE?|wall
+bridal_tower|Happily Ever Bridal|bridal gowns|36th-37th|HAPPILY EVER BRIDAL|HAPPILY EVER/BRIDAL GOWNS/ALTERATIONS. NO ANNULMENTS|wall
+sample_king|Model's Own Samples|sample dresses|36th-37th|MODEL'S OWN SAMPLES · 2ND FL.|MODEL'S OWN/SAMPLE DRESSES/ONE SIZE. HERS|wall
+gottesfeld_blouse|Gottesblum Blouse|blouses|37th-38th|GOTTESBLUM BLOUSE|GOTTESBLUM/BLOUSES/BOWS ARE BACK. WE NEVER LEFT|wall
+knockoff_house|Paris by Tuesday|dresses|37th-38th|PARIS BY TUESDAY|PARIS BY TUESDAY/DRESSES/WE SAW IT MONDAY|wall
+rosalba_knits|Rosalba Knitwear|knitwear|37th-38th|ROSALBA KNITWEAR|ROSALBA/KNITWEAR/PULL A THREAD, YOU BOUGHT IT|wall
+manny_moe_suits|Plotnitsky Suits|suits|37th-38th|PLOTNITSKY SUITS|PLOTNITSKY/SUITS & SEPARATES/SEPARATED SINCE 1958|wall
+duchess_robes|Duchess of Canarsie|robes|37th-38th|DUCHESS OF CANARSIE · ROBES|DUCHESS OF CANARSIE/ROBES · HOUSECOATS|wall
+sweetbriar|Sweet Spite Dresses|dresses|37th-38th|SWEET SPITE DRESSES|SWEET SPITE/PARTY DRESSES/HE SHOULD SEE YOU NOW|wall
+polyester_palace|Polyester Pavilion|double-knits|37th-38th|POLYESTER PAVILION|POLYESTER PAVILION/DOUBLE-KNITS/KEEP FROM OPEN FLAME|wall
+raincoat_co|Mackinlow Rainwear|raincoats|37th-38th|MACKINLOW RAINWEAR|MACKINLOW/RAINWEAR/SAMPLES NOT WATERPROOF|wall
+uptown_uplift|Grand Illusion Foundations|girdles|37th-38th|GRAND ILLUSION FOUNDATIONS|GRAND ILLUSION/GIRDLES · FOUNDATIONS/ENGINEERS ON STAFF|ghost
+buyers_office|Tri-State Buying Office|buyers' office|37th-38th|TRI-STATE BUYING OFFICE · 11TH FL.|TRI-STATE BUYERS/ALL LINES SEEN/NO FREE LUNCH AFTER ONE|wall
+W 35th St
+buttonhole_ben|Buttonhole Benny|buttonholes|7th-8th|BUTTONHOLE BENNY|BUTTONHOLE BENNY/BUTTONHOLES WHILE YOU WAIT/BUTTONS NEXT DOOR|wall
+next_door_buttons|Next Door Buttons|buttons|7th-8th|NEXT DOOR BUTTONS|NEXT DOOR/BUTTONS · BUCKLES/WHOLESALE ONLY|wall
+pressing_matter|Pressing Matters|pressing equipment|8th-9th|PRESSING MATTERS|PRESSING MATTERS/STEAM IRONS · BOILERS/STAND BACK|wall
+W 36th St
+zipperman|Zuckerbraun Zippers|zippers|7th-8th|ZUCKERBRAUN ZIPPERS|ZUCKERBRAUN/ZIPPERS/UPS AND DOWNS SINCE 1939|wall
+spool_house|Spoolman Thread|thread|7th-8th|SPOOLMAN THREAD|SPOOLMAN/THREAD/900 COLORS. 40 ARE BEIGE|wall
+belt_buckle|Belkowitz Belts|belts|6th-7th|BELKOWITZ BELTS|BELKOWITZ/BELTS · BUCKLES/ONE MORE HOLE, NO CHARGE|wall
+W 37th St
+lace_place|Valenciano Lace|lace|7th-8th|VALENCIANO LACE|VALENCIANO/LACE · VEILING/PRICED BY THE HOLE|wall
+pattern_makers|Tracewell Patterns|patterns|7th-8th|TRACEWELL PATTERNS · 4TH FL.|TRACEWELL/PATTERNS · GRADING/CUT ONCE. PRAY TWICE|wall
+machine_mart|Bobbin & Sons|sewing machines|8th-9th|BOBBIN & SONS · MACHINES|BOBBIN & SONS/SEWING MACHINES/REPAIRED BY EAR|wall
+W 38th St
+lining_man|Silver Lining Co.|linings|7th-8th|SILVER LINING CO.|SILVER LINING/LININGS · INTERFACING/EVERY COAT HAS ONE|wall
+wool_exchange|Baaker Woolens|woolens|7th-8th|BAAKER WOOLENS|BAAKER/WOOLENS/NO SHEEP WAS CONSULTED|wall
+sequin_mile|Dazzelman Sequins|sequins|6th-7th|DAZZELMAN SEQUINS|DAZZELMAN/SEQUINS · RHINESTONES/YOU'LL FIND THEM FOR YEARS|wall
+shoulder_pads|Broadshoulder Pads|shoulder pads|7th-8th|BROADSHOULDER PADS|BROADSHOULDER/PADS/THEY'LL BE BACK|ghost
+W 39th St
+remnant_ridge|Remnant Rabinoff|fabric|7th-8th|REMNANT RABINOFF · FABRIC|REMNANT RABINOFF/FABRIC BY THE YARD/ENOUGH FOR ONE SLEEVE|wall
+label_maker|Labelle Label Co.|labels|8th-9th|LABELLE LABELS · WOVEN|LABELLE/WOVEN LABELS/BE PARISIAN BY NOON|wall
+W 36th St
+steam_iron_lunch|The Hot Iron|luncheonette|7th-8th|THE HOT IRON · LUNCHEONETTE|HOT IRON/EGGS · FRANKS · COFFEE|awning
+pushboys_lunch|Pushboys' Lunch|luncheonette|8th-9th|PUSHBOYS' LUNCH · NO RACKS INSIDE|PUSHBOYS' LUNCH/SOUP 45¢|awning
+W 37th St
+pastrami_loft|Mendelbloom's Deli|deli|7th-8th|MENDELBLOOM'S DELI · PASTRAMI|MENDELBLOOM'S/PASTRAMI $1.60/LEAN COSTS EXTRA, SO DOES FAT|neon
+bobbin_coffee|The Dropped Stitch|coffee shop|6th-7th|THE DROPPED STITCH · COFFEE|DROPPED STITCH/COFFEE 20¢/SIT DOWN BEFORE YOU FALL DOWN|awning
+W 38th St
+models_salad|The Thin Model|coffee shop|6th-7th|THE THIN MODEL · SALADS|THE THIN MODEL/SALADS · BLACK COFFEE/PIE FOR EVERYONE ELSE|awning
+czars_dairy|Blintz Brothers|dairy restaurant|7th-8th|BLINTZ BROTHERS · DAIRY|BLINTZ BROTHERS/BLINTZES · SOUR CREAM/THE THIRD ONE IS A MISTAKE|awning
+W 39th St
+cutters_counter|Cutters' Counter|luncheonette|7th-8th|CUTTERS' COUNTER · 6 A.M.|CUTTERS' COUNTER/HAM & EGG 65¢/NINE FINGERS, TEN PERCENT OFF|awning
+W 40th St
+salesman_grill|The Expense Account|grill|7th-8th|THE EXPENSE ACCOUNT · GRILL|EXPENSE ACCOUNT/STEAKS · CHOPS/RECEIPTS WITH ANY NUMBER|neon
+W 35th St
+hernias_trucking|Lift & Lament Trucking|trucking|8th-9th|LIFT & LAMENT TRUCKING|LIFT & LAMENT/GARMENT TRUCKING/YOU POINT, WE GROAN|wall
+hangar_garage|Rack & Van Rentals|van rental|8th-9th|RACK & VAN · RENTALS|RACK & VAN/BY THE HOUR/BRING IT BACK WITH THE DOORS|wall
+W 36th St
+overnight_freight|Tomorrow Freight|freight|8th-9th|TOMORROW FREIGHT|TOMORROW FREIGHT/OVERNIGHT TO BOSTON/THE NAME IS THE PROMISE|wall
+W 38th St
+park_and_pray|Park & Pray Garage|garage|8th-9th|PARK & PRAY · $2 A DAY|PARK & PRAY/$2 ALL DAY/NOT RESPONSIBLE. NEVER WERE|wall
+W 39th St
+axle_brothers|Achselrod Truck Repair|truck repair|8th-9th|ACHSELROD TRUCK REPAIR|ACHSELROD/TRUCKS REPAIRED/IT WAS LIKE THAT|wall
+9th Ave
+prime_cut|Scaramella Prime Meats|butcher|37th-38th|SCARAMELLA PRIME MEATS|SCARAMELLA/VEAL · LAMB · TRIPE/POINT, DON'T TOUCH|awning
+fish_hook|Baccalaro Fish|fish|38th-39th|BACCALARO FISH|BACCALARO/FISH · CLAMS · EELS/IT WAS SWIMMING WHEN WE MET|awning
+produce_king|Tomato Tommasino|produce|38th-39th|TOMATO TOMMASINO · PRODUCE|TOMATO TOMMASINO/3 LBS. $1/SQUEEZE YOUR OWN HUSBAND|awning
+spice_house|Paprikas & Daughters|spices|39th-40th|PAPRIKAS & DAUGHTERS · SPICES|PAPRIKAS/& DAUGHTERS/SPICES · OLIVES · FETA|awning
+bread_street|Crostarella Bakery|bakery|38th-39th|CROSTARELLA BAKERY|CROSTARELLA/BREAD · RINGS · BISCOTTI/SOLD OUT BY TEN|awning
+longshore_bar|The Eighth Hour|bar|36th-37th|THE EIGHTH HOUR · BAR|EIGHTH HOUR/BAR · GRILL/OPENS AT EIGHT. A.M.|neon
+nuts_bolts|Nutzbaum Hardware|hardware|36th-37th|NUTZBAUM HARDWARE · KEYS|NUTZBAUM/KEYS · PAINT · ROPE/WE DON'T ASK ABOUT THE ROPE|awning
+wash_wring|Wash & Wring Laundry|laundry|35th-36th|WASH & WRING LAUNDRY|WASH & WRING/SHIRTS 30¢/WE RETURN MOST BUTTONS|awning
+cheese_cave|Provolini Cheese|cheese|39th-40th|PROVOLINI CHEESE|PROVOLINI/CHEESE · SALAMI/FOLLOW YOUR NOSE|awning
+live_poultry|Chickarelli Poultry|poultry|37th-38th|CHICKARELLI POULTRY|CHICKARELLI/POULTRY · EGGS/THEY KNEW NOTHING|awning
+pasta_shop|Zitella Macaroni|macaroni|39th-40th|ZITELLA MACARONI|ZITELLA/FRESH MACARONI/41 SHAPES. ONE TASTE|awning
+flophouse_shoes|Heel & Farewell|shoe repair|35th-36th|HEEL & FAREWELL · SHOE REPAIR|HEEL & FAREWELL/SHOES REPAIRED/30 DAYS, THEN THEY'RE MINE|awning
+'''
+
+# title | poster line | genre | theater
+FILMS = '''
+FIST OF THE PAPER TIGER|Fold him once and he folds you twice.|kung fu|velvet_moon
+HOUSE OF THE WAX SAINT|Pray she doesn't melt.|horror|velvet_moon
+THUNDER OF SILVER FIST|You hear it after it hits you.|kung fu|velvet_moon
+THE LODGER FROM MALMO|He came for a week. He stayed for the sauna.|foreign|pharaoh
+SHERIFF OF PARAMUS|The law ends at the mall.|western|new_rotterdam
+WIDOW OF WEEHAWKEN|She buried three husbands. The fourth is digging.|horror|daphne
+SEVEN FISTS OVER HOBOKEN|One ferry. Seven fists. No refunds.|kung fu|cormorant
+THING IN THE GOWANUS|They dumped it there in '38. It remembers.|monster|cormorant
+ONE-LUNG BOXER OF NYACK|He can't breathe. Neither will they.|kung fu|spare
+THE 37TH BUCKET|Thirty-six buckets made him strong. This one's personal.|kung fu|madrigal
+DRAGON MEETS DENTIST|Open wide. Fight dirty.|kung fu|madrigal
+THE CRAWLING LAUNDRY|You left it too long.|monster|daphne
+DEATH TAKES THE LOCAL|Next stop: nobody.|thriller|gilded_lyre
+BIG LEON PAYS THE RENT|They wanted it on the first. He brought it on the roof.|action|gilded_lyre
+COP WITH TWO BADGES|One was real. Neither was clean.|crime|gilded_lyre
+TURNPIKE NUNS|Exact change. No mercy.|biker|new_rotterdam
+HELL HAS NO HUBCAPS|He went to Newark for parts. He came back in them.|car chase|little_valor
+RENALDO COLLECTS|God forgives. Renaldo has a list.|western|little_valor
+A COFFIN FULL OF LIRA|Everybody digs for something.|western|little_valor
+THE TOLL COLLECTOR|Fifty cents. Or else.|thriller|new_rotterdam
+SWEDISH FILING CLERKS|They put everything in order. Slowly.|foreign|pharaoh
+STOCKHOLM NIGHT SCHOOL|The class nobody cuts.|foreign|pharaoh
+THE MUMMY'S LANDLORD|Three thousand years behind on the rent.|horror|comet
+BRAIN WON'T MOVE OUT|It pays nothing. It wants everything.|horror|palisade
+GRAVEDIGGERS LOCAL 12|On strike. And now so are the dead.|horror|comet
+ATLANTIC CITY VAMPIRES|The house always drinks.|horror|comet
+THE GIANT CLAM|It opened. Brooklyn closed.|monster|palisade
+MANTIS KNEE COBRA ELBOW|Two masters. Four joints. One bus station.|kung fu|cormorant
+ACCOUNTANT WITH ONE FIST|He was good with figures. He broke most of them.|kung fu|palisade
+MOTORCYCLE WIDOWS|They got the insurance. They bought the bikes.|biker|ballyhoo
+'''
+# theater | marquee face (at most 24 characters a row: capitals, digits, ' & - . only) | small board
+MARQUEES = '''
+velvet_moon|FIST OF THE PAPER TIGER/HOUSE OF THE WAX SAINT/THUNDER OF SILVER FIST|3 FEATURES · CONTINUOUS · $1
+cormorant|SEVEN FISTS OVER HOBOKEN/THING IN THE GOWANUS/MANTIS KNEE COBRA ELBOW|KUNG FU · HORROR · CONTINUOUS
+gilded_lyre|BIG LEON PAYS THE RENT/DEATH TAKES THE LOCAL/COP WITH TWO BADGES|2 HITS · AIR COOLED
+pharaoh|SWEDISH FILING CLERKS/STOCKHOLM NIGHT SCHOOL/THE LODGER FROM MALMO|24 HRS · 99¢ · NO ONE UNDER 18
+comet|THE MUMMY'S LANDLORD/ATLANTIC CITY VAMPIRES/GRAVEDIGGERS LOCAL 12|LATE SHOW · 3 FEATURES
+ballyhoo|HOT ASPHALT/SWITCHYARD/MOTORCYCLE WIDOWS|FIRST RUN · SECOND THOUGHTS
+little_valor|HELL HAS NO HUBCAPS/RENALDO COLLECTS/A COFFIN FULL OF LIRA|ACTION · WESTERNS · ALL SEATS $1
+madrigal|THE BRASS FIST/THE 37TH BUCKET/DRAGON MEETS DENTIST|3 KUNG FU HITS · CONTINUOUS
+daphne|BLOOD MOON OVER BAYONNE/WIDOW OF WEEHAWKEN/THE CRAWLING LAUNDRY|3 HORROR HITS · NURSE ON DUTY
+new_rotterdam|SHERIFF OF PARAMUS/TURNPIKE NUNS/THE TOLL COLLECTOR|BALCONY OPEN · MOSTLY
+palisade|THE GIANT CLAM/BRAIN WON'T MOVE OUT/ACCOUNTANT WITH ONE FIST|3 FEATURES · SLEEP AT OWN RISK
+'''
+# six more houses: id | name | sign | where
+HOUSES = '''
+ballyhoo|The Ballyhoo|BALLYHOO|north side, corner of 7th Ave (plain 1930s front)
+little_valor|The Little Valor|LITTLE VALOR|north side, no. 207 (narrow)
+madrigal|The Madrigal|MADRIGAL|north side, no. 213 (narrow)
+daphne|The Daphne|DAPHNE|north side, nos. 215 to 223, sharing the limestone front with The Cormorant
+new_rotterdam|The New Rotterdam|NEW ROTTERDAM|south side, no. 214 (grand 1903 house)
+palisade|The Palisade|PALISADE|south side, no. 254, near 8th Ave
+'''
+# side.marquee_letters: the message the player picks | menu text | rows
+MESSAGES = '''
+live_here|"We live here"|WE LIVE HERE/THIS IS NOT A DETOUR
+mother|"Call your mother"|CALL YOUR MOTHER/THEN COME IN
+for_rent|"City for rent"|FOR RENT/ONE CITY/SOME WATER DAMAGE
+clock|"The clock is wrong"|THE CLOCK IS WRONG/THE BEER IS COLD
+heat|"Hot out, cool in"|HOT OUT THERE/LESS HOT IN HERE/WE ARE NOT MONSTERS
+thief|"To the thief"|TO THE THIEF/YOU MISSED AN APOSTROPHE/IT'S HERE
+myrna|"Let Myrna pick"|MYRNA WAS RIGHT/ABOUT EVERYTHING/SINCE 1944
+blank|"Leave it blank"|.
+'''
+# buildings on 42nd St and Fifth Ave: real | in game | sign | note
+STORES = '''
+Hotel Commodore, E 42nd St|Hotel Commodore|HOTEL COMMODORE|place name kept; the hotel closed in 1976 and no longer trades
+Lord and Taylor, 424 Fifth Ave|Lordling & Tailor|LORDLING & TAILOR|motto: Clothes above your station
+Arnold Constable, Fifth Ave at 40th St|Arnold Cummerbund|ARNOLD CUMMERBUND & CO.|still open in summer 1974 on the lower floors, a public library branch above; window card: OLDEST STORE IN TOWN. ASK THE CARPET
+Horn and Hardart, W 42nd St|Hoarder & Hart|HOARDER & HART|existing brand.hoarder_hart
+'''
+# id | name | kind | sign | window lines
+DEUCE = '''
+tilt_city|Tilt City|arcade|TILT CITY · PINBALL · 24 HRS|3 PLAYS 25¢/KICK THE MACHINE, MEET EDDIE
+silver_flipper|The Silver Flipper|arcade|SILVER FLIPPER · AMUSEMENTS|NO ONE UNDER 18/NO ONE OVER IT EITHER
+sharpshooters|Dead-Eye Gallery|arcade|DEAD-EYE · SHOOTING GALLERY|10 SHOTS 25¢/RIFLES PULL LEFT. SO DO WE
+playtorium|The Playtorium|arcade|PLAYTORIUM · SKILL GAMES|CHANGE MADE/NOT ADVICE
+photo_booth_row|Four for a Quarter|arcade|FOUR FOR A QUARTER · PHOTOS|ONE FOR HIM, ONE FOR HER/TWO FOR THE LAWYERS
+empire_skeeball|Lucky Alley|arcade|LUCKY ALLEY · ROLL A BALL|WIN A LAMP/EVERYBODY GETS THE LAMP
+grandee_cafeteria|The Grandee Cafeteria|cafeteria|GRANDEE CAFETERIA · ALL NIGHT|FRANKS & BEANS 85¢/ONE HOUR PER COFFEE
+steam_table|Steam Table Sam's|cafeteria|STEAM TABLE SAM'S · HOT MEALS|ROAST BEEF $1.65/IT WAS WARM AT NOON
+deuce_donut|Dunkmore Donuts|cafeteria|DUNKMORE DONUTS · COFFEE|COFFEE 20¢/HOLES FREE WITH ATTITUDE
+papaya_pete|Papaya Pete's|cafeteria|PAPAYA PETE'S · FRANKS 35¢|GOOD FOR THE STOMACH/WHOSE, WE DON'T SAY
+slice_heaven|Slice of Naples|cafeteria|SLICE OF NAPLES · PIZZA|SLICE 35¢/FOLD IT LIKE AN ADULT
+chop_suey_loft|Golden Ladle|cafeteria|GOLDEN LADLE · CHOW MEIN · 2ND FL.|LUNCH $1.35/STAIRS ARE THE APPETIZER
+wax_drawer|The Wax Drawer|record shop|THE WAX DRAWER · 45s · LPs|45s 79¢/NO, WE WON'T HUM IT
+soul_shelf|Soul Shelf|record shop|SOUL SHELF · R&B · GOSPEL|SPEAKER'S OUTSIDE/CASH IS INSIDE
+ritmo_discos|Discos Ritmo Alto|record shop|DISCOS RITMO ALTO · SALSA|LO ÚLTIMO DE LA ISLA/IF YOU DANCE, YOU BUY
+scratch_n_save|Scratch 'n' Save|record shop|SCRATCH 'N' SAVE · USED RECORDS|LPs $1.50/B SIDES ARE NOBODY'S FAULT
+spindle_hole|The Spindle|record shop|THE SPINDLE · 8-TRACKS · TAPES|8-TRACKS $4.95/THEY CLICK. THEY ALL CLICK
+hotel_fennimont|Hotel Fennimont|hotel|HOTEL FENNIMONT · ROOMS|WEEKLY RATES/HOURLY REGRETS
+gristlocks_grill|Gristlock's Grill|grill|GRISTLOCK'S GRILL · STEAKS|SIRLOIN $2.95/KNIFE ON REQUEST
+'''
+# id | room | kind | where | w x h m | lines | when | hand
+PAPERS = '''
+corwin.notice_sale|interior.corwin_lobby|legal notice|taped over the mailboxes|0.22x0.36|NOTICE/TO ALL RESIDENTS OF/THE CORWIN HOTEL/THE PREMISES HAVE BEEN ACQUIRED BY/CORWIN RESIDENTIAL ASSOCIATES./NOTWITHSTANDING ANY PRIOR ARRANGEMENT,/ALL TENANCIES ARE UNDER REVIEW./INQUIRIES TO H. LISLE, COUNSEL.|M1 o4 to M7|typed
+corwin.notice_30days|interior.corwin_lobby|legal notice|yellow; under every door and in Prentiss's stack|0.22x0.36|THIRTY-DAY NOTICE/THE OCCUPANT IS REQUESTED TO/VACATE BY JULY 31, 1974./RELOCATION ASSISTANCE: $500/FOR EARLY DEPARTURE./CORWIN RESIDENTIAL ASSOCIATES/H. LISLE, COUNSEL|M7|typed on yellow
+corwin.notice_mail|interior.corwin_lobby|house notice|beside the mailboxes|0.22x0.28|MAIL/COMES AT TEN. OR IT DOESN'T./WE DO NOT READ IT./WE DO NOT HOLD IT FOR THE DEAD./— MGMT.|always|typed card
+corwin.notice_water|interior.corwin_floor11|house notice|corridor wall|0.22x0.28|HOT WATER/6 TO 9 A.M./RUN IT TWO MINUTES./BROWN IS NORMAL. GREEN, TELL GUS.|always|typed card
+corwin.notice_fans|interior.corwin_lobby|house notice|corridor by the stairs|0.22x0.28|FANS/ONE PER ROOM./NO AIR CONDITIONERS WITHOUT PERMISSION./NOBODY HAS EVER HAD PERMISSION.|always|typed card
+corwin.notice_fire|interior.corwin_floor11|house notice|stair door|0.22x0.28|IN CASE OF FIRE/WALK DOWN. DO NOT RUN./KNOCK ON EVERY DOOR YOU PASS.|always|typed card; Odessa underlined the last line
+corwin.notice_chairs|interior.corwin_lobby|house notice|over the lobby chairs|0.22x0.28|LOBBY CHAIRS/ARE FOR RESIDENTS./SLEEPING IS DONE UPSTAIRS./THE ONE BY THE RADIATOR IS TAKEN.|always|typed card
+corwin.counter_sign|interior.corwin_lobby|handwritten sign|on the counter|0.18x0.12|BACK IN 5 MIN./(LOOK FOR ME ON 11)|always|Teddy, pen
+corwin.photo_opening|interior.corwin_lobby|photo caption|framed photograph behind the desk|0.14x0.03|OPENING NIGHT, 1911. BOTH ELEVATORS WORKING.|always|brass plate; staff on the front steps, faces small
+corwin.photo_band|interior.corwin_lobby|photo caption|framed photograph behind the desk|0.14x0.03|THE CORWIN ROOF BAND, 1926|always|brass plate; six invented musicians by the roof tank
+corwin.photo_snow|interior.corwin_lobby|photo caption|framed photograph behind the desk|0.14x0.03|W 31ST ST, THE BIG SNOW, 1947|always|brass plate; the street buried, nobody recognizable
+corwin.photo_staff|interior.corwin_lobby|photo caption|framed photograph behind the desk|0.14x0.03|STAFF PICNIC, 1953. IT RAINED.|always|brass plate; adults under a tarpaulin
+corwin.desk_rates|interior.corwin_lobby|rate card|behind the desk glass|0.25x0.30|ROOMS/DAY $6 · WEEK $28/MONTH $95/KEY DEPOSIT $1/LOST KEY $2/LOST GUEST, ASK DESK|always|painted card
+corwin.desk_bell|interior.corwin_lobby|card|beside the desk bell|0.12x0.08|RING ONCE./HE HEARD YOU.|always|Teddy, pen
+corwin.phone_card|interior.corwin_lobby|card|on the pay phone|0.12x0.16|3 MINUTES./OTHERS HAVE FAMILIES TOO./— O. PRUITT, 1104|always|Odessa, careful capitals
+corwin.mail_tags|interior.corwin_lobby|name tags|on the mailboxes|0.06x0.02|OSTROW 703/PRUITT 1104/HOLLIS 1112/RIVERA 612/ARCE 9F/WILKIE BSMT/OCCUPANT/DECEASED — RETURN|always|mixed hands, one per box
+corwin.radio_note|interior.corwin_lobby|note|on the lobby radio|0.12x0.10|DO NOT TOUCH THE DIAL./SHIPPING NEWS AT 11:05./— W. HOLLIS|always|Hollis, shaky
+corwin.manny_note|interior.corwin_lobby|shift note|desk blotter|0.14x0.20|TEDDY —/614 SAYS WATER. 902 SAYS NO WATER./I THINK IS THE SAME WATER./FAN IS FOR HOLLIS. — MANNY|M2|Manny, ballpoint
+corwin.calendar|interior.corwin_lobby|calendar|wall behind the desk|0.30x0.45|KRAUSE HARDWARE/JUNE 1974/SMTWTFS · 1-30 · THE 1ST IS A SATURDAY/MONDAYS CIRCLED: RENT|June|printed, red circles
+corwin.f11_window|interior.corwin_floor11|notice|by the hall window|0.20x0.14|THIS WINDOW OPENS./DO NOT PROVE IT.|always|Gus, marker
+corwin.f11_ladies|interior.corwin_floor11|sign-up sheet|shared bathroom door|0.20x0.28|BATH — SATURDAY/6:00 PRUITT/6:20 PRUITT (HAIR)/6:40 HOLLIS/7:00 WHOEVER IS LEFT|always|Odessa
+corwin.hollis_pension|interior.corwin_floor11|letter|1112, propped on the radio|0.21x0.28|MERCHANT SEAMEN'S PENSION FUND/DEAR MR. HOLLIS:/OUR RECORDS SHOW YOU DECEASED/AS OF MARCH 1971./PLEASE CONFIRM IN WRITING.|always|typed; Hollis has written STILL AFLOAT across it
+corwin.hollis_menu|interior.corwin_floor11|old ship's menu|1112, framed|0.18x0.26|S.S. ALMA THORNE/CHRISTMAS DINNER, 1951/ROAST HAM · YAMS/PLUM DUFF/COOK: W. HOLLIS|always|printed
+corwin.gus_boiler|interior.corwin_basement|card|on the boiler|0.24x0.18|BOILER, 1911./TALK NICE TO HER./IF SHE KNOCKS TWICE, LEAVE.|always|Gus, marker
+corwin.gus_panel|interior.corwin_basement|label|main panel door|0.20x0.12|FUSE 7 IS ALL OF 7./DO NOT BE CLEVER.|always|Gus, marker
+corwin.teddy_letter|interior.corwin_9f|letter|under the St. Christopher|0.21x0.28|TAXI COMMISSION, LICENSE DIVISION/YOUR HACK LICENSE HAS EXPIRED./RENEWAL FEE $20./BRING FORMS 1 THROUGH 7./FORM 5 IS NO LONGER ISSUED.|always|typed form letter
+corwin.teddy_carmen|interior.corwin_9f|note|taped on the tupperware lid|0.10x0.08|MIJO, WASH IT./BRING IT BACK./SUNDAY AT TWO. — MA|M2 on|Carmen
+hack.rates|loc.penn_hack_stand|cab door and dash card|Stalemate cab, both rear doors|0.20x0.14|60¢ FIRST 1/5 MILE/10¢ EACH ADDITIONAL 1/5/WAITING 10¢ PER 72 SECONDS|always|decal
+hack.delroy_dash|loc.penn_hack_stand|dash card|Delroy's cab|0.12x0.08|DRIVER HAS CHANGE FOR A FIVE./DRIVER HAS HEARD THE JOKE.|M3|Delroy
+hack.stand_sign|loc.penn_hack_stand|street sign|cab line at Penn|0.45x0.60|TAXI STAND/6 CABS/FORM ONE LINE/THIS MEANS YOU|always|enamel
+hack.trip_sheet|loc.penn_hack_stand|trip sheet|clipboard on the seat|0.20x0.30|TRIP SHEET · JUNE 24 1974/PENN TO 23RD & 7TH/23RD TO HERALD SQ/34TH & 6TH TO 42ND & 8TH/TOTAL ______|M3|Delroy, pencil
+feld.time_clock|interior.feld_loft|notice|over the time clock|0.30x0.22|PUNCH YOUR OWN CARD./I KNOW YOUR HANDWRITING./AND YOUR COUSIN'S. — S. FELD|always|typed, signed
+feld.piece_rates|interior.feld_loft|rate sheet|by the cutting table|0.28x0.40|PIECE RATES — WEEK OF JUNE 24/SET SLEEVE, PAIR . . . 14¢/ZIPPER . . . 11¢/SIDE SEAMS . . . 9¢/COLLAR . . . 16¢/HEM . . . 8¢|always|typed
+feld.shop_steward|interior.feld_loft|union notice|cork board|0.22x0.28|THE LOCAL/OPERATORS' MEETING/THURSDAY, AFTER THE BELL/BRING YOUR CARD AND A COMPLAINT/SEE C. ARCE, ROW 3|always|mimeograph
+feld.freight|interior.feld_loft|notice|freight elevator|0.30x0.20|FREIGHT CLOSES 5:30./RACKS FIRST. PEOPLE SECOND./DRESSES BEFORE PEOPLE.|always|stencil
+feld.orders|interior.feld_loft|order slip|clipped to the first rack|0.14x0.22|FELD FROCKS INC./6/26/74 · RUSH/2 RACKS — STORE DOCK, W 35TH/1 BOX SAMPLE BAGS — W 29TH/BUYERS LEAVE TODAY!!|M4|Feld, pencil
+feld.lunch|interior.feld_loft|collection tin|Mei-lin's table|0.10x0.10|COFFEE 10¢/HONOR SYSTEM/WE ARE COUNTING|always|ballpoint
+baek.price_list|loc.baek_wholesale|price list|inside the door|0.30x0.45|SEOUL STAR IMPORTS/WHOLESALE ONLY · 도매/SHAG WIG . . . $48 DOZ./LONG FALL . . . $60 DOZ./EVENING BAG . . . $30 DOZ./MINIMUM ONE DOZEN/NOBODY HAS TWELVE HEADS. PLAN AHEAD|always|typed
+baek.receipt|loc.baek_wholesale|receipt|counter pad|0.10x0.16|RECEIPT/RECEIVED: $20/FOR: PROTECTION/FROM: ______/PLEASE EXPLAIN|M4|Mr. Baek, very neat
+baek.calendar|loc.baek_wholesale|calendar|behind the counter|0.30x0.45|달빛은행 · 서울/1974년 6월/MOONLIGHT BANK · SEOUL|June|printed
+baek.kye_note|loc.baek_wholesale|note|by the phone|0.10x0.12|계 — 일요일/KYE — SUNDAY/HANYANG HOUSE|always|Mi-sook
+baek.truck_log|loc.baek_wholesale|list|taped inside the gate|0.14x0.20|TRUCKS THAT ASKED FOR MONEY/JUNE 3 · JUNE 10 · JUNE 17/UNIT 4. ALWAYS UNIT 4.|M4|Mr. Baek
+lunch.menu|loc.lisle_luncheonette|menu board|over the counter|1.60x0.60|TUNA ON RYE . . . 85¢/EGG SALAD . . . 75¢/GRILLED CHEESE . . . 70¢/BLT . . . 95¢/SOUP OF THE DAY . . . 45¢/EGG CREAM . . . 35¢/COFFEE . . . 20¢ · PIE . . . 40¢|always|slot letters
+lunch.special|loc.lisle_luncheonette|chalkboard|by the register|0.40x0.60|FRIDAY/TUNA CASSEROLE $1.35/YES IT IS THE SAME TUNA|M5|chalk
+lunch.counter|loc.lisle_luncheonette|notice|counter mirror|0.30x0.14|12 TO 2: EAT. PAY. GRIEVE OUTSIDE.|always|Mrs. Halloran
+lunch.check|loc.lisle_luncheonette|guest check|beside Lisle's plate|0.09x0.16|TUNA RYE  .85/COFFEE  .20/TAX  .07/TOTAL  1.12/WANTED A RECEIPT|M5|waitress, pencil
+penn.events|loc.hotel_pennsylvania|events board|lobby|0.60x0.80|TODAY — FRIDAY, JUNE 28/BUTTON & BUCKLE MEN — PARLOR A/LADIES' BRIDGE, OHIO — PARLOR C/ALUMINUM SIDING — BALLROOM/PLEASE DO NOT MIX|M5|slot letters
+penn.menu|loc.hotel_pennsylvania|menu|Carmine Room tables|0.22x0.34|THE CARMINE ROOM/SHRIMP COCKTAIL . . . $2.25/CHICKEN À LA KING . . . $4.50/SIRLOIN . . . $6.95/COFFEE . . . 50¢/DANCING NIGHTLY · LEW DARROW ORCH.|always|printed
+penn.tent_card|loc.hotel_pennsylvania|table card|lobby tables|0.12x0.16|THIS TABLE IS RESERVED/FOR GUESTS OF THE HOTEL./WE CAN TELL.|always|printed
+penn.staff_door|loc.hotel_pennsylvania|notice|staff entrance, W 33rd|0.30x0.40|EMPLOYEES ONLY/BAGS WILL BE LOOKED IN/SMILE BEGINS AT THIS DOOR|M6|stencil
+penn.staff_rota|loc.hotel_pennsylvania|rota|inside the staff entrance|0.28x0.40|HOUSEKEEPING — SUN. JUNE 30/FL. 6 . . . CLAUDETTE/FL. 7 . . . BERNICE/FL. 8 . . . CLAUDETTE/FL. 9 . . . SEE CLAUDETTE|M6|typed
+arden.prices|interior.arden_lobby|bar prices|behind the bar|0.40x0.50|BEER 50¢/WHISKEY $1/HIGHBALL $1.25/CLUB SODA 50¢/OPINIONS EXTRA|always|chalk, Rita
+arden.no_credit|interior.arden_lobby|sign|over the register|0.30x0.14|NO CREDIT — RITA/NOT YOU EITHER|always|Rita, lipstick pencil
+arden.back_table|interior.arden_lobby|reserved card|the back table|0.12x0.08|RESERVED/SUNDAYS/SEWING CIRCLE|M6|Rita
+arden.jukebox|interior.arden_lobby|notice|on the jukebox|0.16x0.10|3 PLAYS 25¢/NO SAD ONES BEFORE NINE|always|Rita
+arden.service_door|interior.arden_lobby|sign|service door|0.30x0.12|PORTER ONLY/KNOCK AND WAIT. — M. TEAGUE|M6|Marcus, neat brush
+arden.calendar|interior.arden_lobby|calendar|beside the till|0.30x0.45|LAST TRAIN LIQUORS/JUNE 1974/EVERY SUNDAY CIRCLED, NO NOTE|June|printed, pencil circles
+arden.house_rules|interior.arden_lobby|notice|front desk|0.24x0.32|HOTEL ARDEN/PAY FIRST./CHECKOUT 11 A.M. SHARP./THE ELEVATOR IS AN OPINION./NO COOKING, NO PETS, NO FIRES.|always|typed
+'''
+FIFTH = '''
+Fifth Ave, 27th to 34th
+FINAL DAYS|cameras|GOING OUT OF BUSINESS SINCE 1961
+LASTCHANCE AUDIO|radios, hi-fi|ABSOLUTELY THE LAST WEEK. AGAIN
+SHUTTERMONGER|cameras|IF THE PRICE IS SMUDGED, ASK
+VOLTAGERIA|radios, calculators|POCKET CALCULATOR $49. IT ADDS
+MUST GO RADIO|radios, televisions|EVERYTHING MUST GO. NOTHING HAS
+PERPETUAL SALE|cameras, watches|LOST OUR LEASE. FOUND IT. SALE STANDS
+UNDERFOOT RUGS|Oriental rugs|HAND-KNOTTED. SO ARE THE PRICES
+KNOTSFAR RUGS|Oriental rugs|BY APPOINTMENT OR BY WALKING IN
+MAGIC ENOUGH|Oriental rugs|THEY DO NOT FLY. DON'T ASK
+THREADCOUNTESS|linens|IRISH LINEN, NEW YORK MANNERS
+DAMPWORTH LINENS|linens|TABLECLOTHS FOR EVERY SPILL
+THE COLD SHEET|linens|PERCALE FOR AUGUST
+WHOOPS NOVELTY|novelties, wholesale|WHOLESALE ONLY. LAUGHS RETAIL
+JACK & NO BOX|toys, wholesale|BOX SOLD SEPARATELY
+OVERWOUND TOYS|toys, wholesale|TO THE TRADE. PLEASE STOP WINDING
+BAGGAGE CLAIMED|luggage|NOBODY CAME BACK FOR THESE
+HANDLES & SONS|luggage|GUARANTEED TO THE AIRPORT
+TINY LIBERTY|souvenirs|SHE'S BIGGER IN PERSON
+SNOW GLOBE KING|souvenirs|THE ONLY SNOW TILL DECEMBER
+WISH YOU WERE|souvenirs, cards|10 CARDS $1. STAMPS ARE YOUR PROBLEM
+STOGIEWORTH|cigars|SMOKE IT OUTSIDE, SAYS YOUR WIFE
+THIRD REFILL|coffee shop|COFFEE 20¢. SIT TILL NOON
+NEARLY PARIS|perfume|SMELLS LIKE IT FROM HERE
+TWO HAND GLOVES|gloves|SINGLES IN THE BASEMENT
+Madison Ave, 27th to 35th
+CARBON & CLIP|office supplies|IN TRIPLICATE, BY FRIDAY
+TRIPLICATE|office supplies|TRIPLICATE. TRIPLICATE. TRIPLICATE
+TWEEDLEBAUM'S|men's wear|SUITS FOR MEN WITH MEETINGS
+COLLARSBY'S|men's shirts|WE REMEMBER YOUR NECK
+PICKLEBAUM DELI|delicatessen|LEAN ON REQUEST
+SORRY AGAIN|florist|A DOZEN ROSES SAYS SOME OF IT
+CHOOSE MANHATTAN|bank branch (brand Choose Manhattan Bank)|SAVE HERE. WE ALREADY DID
+HOTEL PELLAMORE|small hotel|TRANSIENT, BUT POLITE
+HOTEL ASHWICK|small hotel|ROOMS WITH A VIEW OF OFFICES
+LOOMQUIST CLOTH|textile showroom|TO THE TRADE. TOUCH WITH YOUR EYES
+BOLT UPRIGHT|textile showroom|WOOLENS, UPSTAIRS
+SWATCHWELL|textile showroom|TAKE ONE. ONE
+E 31st St, 5th to Madison
+KWON TIN TOY CO.|toy importer (Mrs. Kwon, side story Tin Birds)|BIRDS THAT WALK. FROGS THAT DON'T
+TICKING TIGER|wind-up toy importer|MINIMUM ORDER: ONE GROSS
+LUCKY FROG CO.|novelty importer|ALL FROGS LUCKY. NO REFUNDS
+ONE GROSS ONLY|novelty importer|144. THAT'S A GROSS. DON'T ASK FOR 12
+PAPER MOONRISE|lanterns, paper goods|FOLDS FLAT. SO DO WE IN AUGUST
+SQUEAK & SONS|rubber novelties|YES, THEY ALL SQUEAK
+'''
+def rows(s, n):
+    out = []
+    for l in s.strip().splitlines():
+        p = l.split('|')
+        if len(p) == n: out.append(p)
+        elif len(p) == 1: out.append(p[0])
+        else: raise SystemExit(f'bad row ({len(p)} fields, want {n}): {l}')
+    return out
+
+NOTE = 'Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. '
+shops, garment = [], []
+for out, r in [(shops, r) for r in rows(SHOPS, 7)] + [(garment, r) for r in rows(GARMENT, 7)]:
+    if isinstance(r, str): street = r; continue
+    i, name, trade, block, front, wall, style = r
+    # the painted name is the display name; keep them the same
+    out.append(dict(id='shopsign.' + re.sub(r'[^a-z0-9]+', '_', name.lower()).strip('_'), name=name, trade=trade, street=street, block=block,
+                      storefront=front, wallSign=wall.split('/'), style=style))
+OLD = {'velvet_moon', 'cormorant', 'gilded_lyre', 'pharaoh', 'comet'}
+theater = lambda t: None if t == 'spare' else ('biz.' if t in OLD else 'house.') + t
+POSTER_ONLY = {'HOT ASPHALT', 'SWITCHYARD', 'THE BRASS FIST', 'BLOOD MOON OVER BAYONNE'}  # finished one-sheets exist
+films = [dict(id='film.' + re.sub(r'[^a-z0-9]+', '_', t.lower().replace("'", '')).strip('_'), title=t, posterLine=p, genre=g, theater=theater(th)) for t, p, g, th in rows(FILMS, 4)]
+marq = [dict(theater=theater(t), face=f.split('/'), board=b) for t, f, b in rows(MARQUEES, 3)]
+houses = [dict(id='house.' + i, name=n, sign=g, where=w) for i, n, g, w in rows(HOUSES, 4)]
+messages = [dict(id='marqueeMessage.' + i, choice=c.strip('"'), rows=[] if r == '.' else r.split('/')) for i, c, r in rows(MESSAGES, 3)]
+BLOCK = dict(id='sign.deuce_block', kind='tall painted sign', where='over the marquees, W 42nd St, 7th to 8th Aves', text=['42ND STREET', f'{len(marq)} THEATERS', '100 FISTS', 'NO WAITING', 'NO SLEEPING'],
+             look='1950s paint, cream and red on brick, first line largest, one line under another. The number is the count of working marquees.')
+stores = [dict(real=r, name=n, sign=g, note=w) for r, n, g, w in rows(STORES, 4)]
+deuce = [dict(id='shopsign.' + i, name=n, kind=k, sign=s, window=w.split('/')) for i, n, k, s, w in rows(DEUCE, 5)]
+papers = []
+for i, room, kind, where, size, text, when, hand in rows(PAPERS, 8):
+    w, h = map(float, size.split('x'))
+    papers.append(dict(id='paper.' + i, room=room, kind=kind, where=where, sizeM=[w, h], text=[t.replace('1∕', '1/') for t in re.split(r'(?<!\d)/|/(?!\d)', text)], when=when, hand=hand))
+
+fifth, st = [], None
+for l in FIFTH.strip().split('\n'):
+    p = l.split('|')
+    if len(p) == 1: st = l; continue
+    fifth.append(dict(id='shopsign.' + re.sub(r'[^a-z0-9]+', '_', p[0].lower().replace("'", '')).strip('_'), sign=p[0], trade=p[1], street=st, window=p[2]))
+
+OUT = {
+ 'signs_fifth.json': dict(_note=NOTE + 'Fifth and Madison Aves and E 31st St. `sign` is the name over the shop, 16 characters or fewer; `window` is a small card in the window. The department store from Fifth to Madison, 34th to 35th, is B. Alderman & Co. (brands.json).', shops=fifth),
+ 'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
+ 'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small.', shops=garment),
+ 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: six more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, blockSign=BLOCK, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
+ 'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the rooms of M1 to M6. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
+}
+err = []
+def load(p): return json.load(open(os.path.join(ROOT, p)))
+known = {b['name'].lower() for b in load('content/businesses.json')['businesses']}
+names = [s['name'] for s in shops + garment + deuce] + [x['sign'] for x in fifth]
+err += [f"sign long: {x['sign']}" for x in fifth if len(x['sign']) > 16] + [f"window long: {x['window']}" for x in fifth if len(x['window']) > 40]
+err += [f"name used twice: {x['sign']}" for x in fifth if x['sign'].lower() in {s['name'].lower() for s in shops + garment + deuce}]
+for n in names:
+    if names.count(n) > 1 or n.lower() in known: err.append(f'name used twice: {n}')
+ids = [x['id'] for x in fifth + shops + garment + deuce + films + papers]
+err += [f'id used twice: {i}' for i in set(ids) if ids.count(i) > 1]
+for s in shops + garment:
+    if len(s['storefront']) > 36: err.append(f"storefront long: {s['storefront']}")
+    err += [f'wall line long: {l}' for l in s['wallSign'] if len(l) > 30]
+    key = re.sub(r"[^A-Z]", '', s['name'].upper())[:5]
+    if key not in re.sub(r'[^A-Z]', '', s['storefront'].upper()): err.append(f"name not on storefront: {s['name']} / {s['storefront']}")
+for m in marq:
+    for f in m['face']:
+        if f not in {x['title'] for x in films} | POSTER_ONLY: err.append(f'marquee title unknown: {f}')
+faces = [f for m in marq for f in m['face']]
+err += [f'marquee row will not fit: {f}' for f in faces + [r for m in messages for r in m['rows']] if len(f) > 24 or re.search(r"[^A-Z0-9'&. -]", f)]
+err += [f'on two marquees: {f}' for f in set(faces) if faces.count(f) > 1]
+err += [f"menu text long: {m['choice']}" for m in messages if len(m['choice']) > 40]
+rooms = {x['id'] for x in load('content/interiors.json')['interiors']}
+places = json.dumps(load('content/places.json')) + json.dumps(load('content/landmarks.json'))
+for p in papers:
+    if p['room'] not in rooms and p['room'] not in places: err.append(f"room unknown: {p['room']}")
+    err += [f"paper line long: {l}" for l in p['text'] if len(l) > 44]
+    err += [f'two lines run together: {l}' for l in p['text'] if re.search(r'\d/\d', l) and not re.search(r'1/5|6/26/74', l)]
+for e in err: print('  !', e)
+print(f'sign packs: {len(shops)} street names, {len(garment)} Garment Center names, {len(films)} films, {len(marq)} marquees, {len(houses)} new houses, {len(messages)} messages, {len(deuce)} Deuce storefronts, {len(papers)} papers; {len(err)} errors')
+if '--check' not in sys.argv and not err:
+    for f, d in OUT.items():
+        with open(os.path.join(ROOT, 'content', f), 'w') as h: json.dump(d, h, ensure_ascii=False, indent=2); h.write('\n')
+sys.exit(1 if err else 0)

@@ -1233,8 +1233,8 @@
   "n": 126,
   "id": "lm.kodiak_sign",
   "owner": "narrative",
-  "verdict": "PASS",
-  "issues": "",
+  "verdict": "FAIL",
+  "issues": "letter-perfect, but KOMODO is a current camera name; brand renamed Kodger Color 23 Dec, re-prompted",
   "read": "KOMODO COLOR · CAPTURE THE CITY",
   "path": "art/landmarks/kodiak_sign.jpg",
   "aspect": "aspect 3.00:1 vs slot 8.00:1 (-62%); shipped 1536×512"

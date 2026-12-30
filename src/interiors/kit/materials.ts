@@ -3,12 +3,13 @@
  * vertex carries an albedo, a pattern id and a parameter. Colours come from 1970s interiors as
  * photographed and from STYLE_GUIDE §2 (warm, chalky, nothing pristine).
  */
+/** Plain: variant 0 paint on wood and metal, 1 painted plaster (cracks, patches, flakes on High). */
 /** Pattern param convention: integer part = variant, fractional part = scale (0 = pattern default). */
 export const enum Pat {
   Plain = 0, Checker = 1, HexTile = 2, Planks = 3, Linoleum = 4, Terrazzo = 5, Wallpaper = 6, SubwayTile = 7,
   Dado = 8, TinCeiling = 9, Brick = 10, Paneling = 11, AcousticTile = 12, Chrome = 13, Vinyl = 14, Formica = 15,
   Emissive = 16, Mirror = 17, Baize = 18, Tar = 19, GlassBlock = 20, Lettering = 21, Carpet = 22, Concrete = 23,
-  Fabric = 24, Paper = 25, Wood = 26, Film = 27, Beam = 28, Glint = 29, Wear = 30, Puddle = 31, Smoke = 32, Plastic = 33, SunPatch = 34, Peel = 35, NeonWash = 36, Halo = 37,
+  Fabric = 24, Paper = 25, Wood = 26, Film = 27, Beam = 28, Glint = 29, Wear = 30, Puddle = 31, Smoke = 32, Plastic = 33, SunPatch = 34, Peel = 35, NeonWash = 36, Halo = 37, /** a filled glass bottle in the opaque pass: dark in the middle, light through its edges, tall highlights */ Bottle = 38,
 }
 export type RGB = [number, number, number];
 export interface Mat { c: RGB; pat: Pat; p?: number; wear?: number; e?: number }
@@ -32,15 +33,16 @@ export const M = {
   carpetGreen: m('#3e4a32', Pat.Carpet, 1, 0.5),
   tar: m('#2a2624', Pat.Tar, 0, 0.6),
   // walls
-  plasterCream: m('#cdbf9f', Pat.Plain, 0, 0.45),
-  plasterGreen: m('#8f9a7a', Pat.Plain, 0, 0.5),
-  plasterBlue: m('#8c9aa0', Pat.Plain, 0, 0.5),
-  plasterYellow: m('#c8b273', Pat.Plain, 0, 0.5),
+  plasterCream: m('#cdbf9f', Pat.Plain, 1, 0.45),
+  plasterGreen: m('#8f9a7a', Pat.Plain, 1, 0.5),
+  plasterBlue: m('#8c9aa0', Pat.Plain, 1, 0.5),
+  plasterYellow: m('#c8b273', Pat.Plain, 1, 0.5),
   dadoTenement: m('#c7bc98', Pat.Dado, 0, 0.65), // institutional two-tone: brown-green below, cream above
   dadoHall: m('#cfc4a2', Pat.Dado, 1, 0.55),
   wallpaper: m('#a8906a', Pat.Wallpaper, 0, 0.5),
   wallpaperGreen: m('#7f8a62', Pat.Wallpaper, 1, 0.5),
   subway: m('#e0d9c8', Pat.SubwayTile, 0, 0.45),
+  guastavino: m('#b7a582', Pat.SubwayTile, 1, 0.5),   // glazed 6 x 12 in vault tile in diagonal herringbone (Grand Central's whispering gallery)
   brick: m('#7a3b2c', Pat.Brick, 0, 0.5),
   brickPainted: m('#b9ab8c', Pat.Brick, 1, 0.5),
   ashlar: m('#b8a688', Pat.Brick, 2, 0.4),   // dressed stone blocks 1.2 x 0.6 m (Grand Central's cast Caen stone)
@@ -51,7 +53,7 @@ export const M = {
   // ceilings
   tin: m('#d4ccb7', Pat.TinCeiling, 0, 0.5),
   acoustic: m('#d6d1c3', Pat.AcousticTile, 0, 0.45),
-  ceilingPlaster: m('#d2c8b0', Pat.Plain, 0, 0.55),
+  ceilingPlaster: m('#d2c8b0', Pat.Plain, 1, 0.55),
   // furniture
   wood: m('#6a4529', Pat.Wood, 0, 0.35),
   woodDark: m('#3e2818', Pat.Wood, 0, 0.35),

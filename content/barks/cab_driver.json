@@ -240,6 +240,66 @@
       "text": "You again? Out of my face before I get out of this cab.",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "You want to lose 'em? That's double. Triple, if they shoot."
+    },
+    {
+      "context": "wanted",
+      "emotion": "nervous",
+      "text": "Not in my cab. I just did the seats."
+    },
+    {
+      "context": "wanted",
+      "emotion": "bored",
+      "text": "Cops? They still owe me a fare from sixty-eight."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "What does the other cab look like?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "flat",
+      "text": "You bleed in here, there's a cleaning charge."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Lemme guess. You told a New Yorker how to merge."
+    },
+    {
+      "context": "sharp",
+      "emotion": "hopeful",
+      "text": "Now there's an airport fare. Please be an airport fare."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Dressed like that, you tip like the quarter's glued to your hand."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Nice threads. I'll take the bumps slow. Two bucks."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "Even I don't drive like that! And I'm paid to!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "impressed",
+      "text": "That was the worst turn I ever saw. I'm keeping it."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "yelling",
+      "text": "Pick a lane! Any lane! They're free!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

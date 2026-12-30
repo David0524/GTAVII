@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_dq_clam",
+  "context": "The Palisade's ticket line, two people reading the marquee.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "curious",
+      "text": "The Giant Clam. What's it about?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "flat",
+      "text": "There's a clam.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "curious",
+      "text": "How giant?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

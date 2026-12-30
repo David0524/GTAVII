@@ -14,12 +14,13 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Seven forms, says the clerk",
-      "script": "dlg.side_hack_license_1"
+      "script": "dlg.side_hack_license_1",
+      "place": "interior.taxi_bureau"
     },
     {
       "id": "o2",
       "type": "goto",
-      "text": "Taxi bureau, W 31st & 7th",
+      "text": "A notary's stamp, W 31st & 7th",
       "to": "W 31st St & 7th Ave",
       "radius": 20
     },
@@ -40,8 +41,9 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "File the forms with Kehoe",
-      "script": "dlg.side_hack_license_2"
+      "text": "File with Kehoe, W 33rd & 7th",
+      "script": "dlg.side_hack_license_2",
+      "place": "loc.lawyer_office"
     }
   ],
   "fail": [],

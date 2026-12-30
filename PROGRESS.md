@@ -899,3 +899,47 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
   - **Not verified.** The benchmark itself never finished here: title frames under SwiftShader take seconds, and 18 frames counted in 150 s. The thresholds need the user's GPU.
 - Fixed along the way: `CachedCSM.invalidate()` threw on its sparse cache (cascade 0 is never cached). It had no callers yet; the ladder is the first.
 - **Warm passes are sliced** (9.3, oversight + PERF: the High arrival pass drew 205 classes in one frame, which on hardware is a frozen card for seconds). Each pass draws its class representatives a few per frame, sized to about 12 ms of CPU per frame (the slice doubles under 12 ms and halves over 24 ms, starting at 4, capped at 64). Then one frame draws all of them, cheap once linked, to catch variants made on second sight. The load mark now reads `warm-<tag> N classes in M slices`. Low title: 41 classes in 4 slices.
+
+## 9.4.2 (2026-12-24)
+- **Near people stopped changing places all the time** (crowd's step 1b, 3d05a4610). Only the ten nearest had full bodies, with no margin, and a group about 6 m away swapped the tenth place about once a second. Two minutes with a still player, High, WebGL2, same build: bodies started 131 to 41, shader graphs built 149 to 60. Main-thread script about 60 to 51 ms a frame (medians 59.7 before; 50.8 and 52.1 with it).
+- **Unused shader graphs are kept** for the next user (`src/render/keepShaders.ts`, the last 96, `?keepshaders=0`). 48 of the 60 left are still repeats: each person gets a new material with its own nodes. That needs shared materials in characters.
+- **One mesh per car** (vehicles 353bc314 through integration's a70061cd): cars upload only what changed.
+- **The near street is drawn before the card lifts** (loading 0e402316, `?nearhold=0`), 5 s at most.
+- Playtest: the gun and bandages can be used from the wheel and Pockets; he arrives upstairs as the elevator ride ends; he wakes on a sidewalk. Engine added: the elevator stays dark until the floor upstairs is there, 3 s at most.
+- The build budget's check per draw has a short cut (`?budgetfast=0`). It was not what made 9.4 slow.
+- Tests: 631, 629 pass, 0 fail, 2 TODO. New Game into play on WebGL2 High: 0 errors, nobody missing.
+- **Open:** 9.4 is still slower than 9.3.4 on High (about 51 against 40 ms here). (New Game on WebGPU High: into play in about 6 minutes here, 0 errors; run after the push.)
+
+## 9.4.3 (2026-12-24)
+- **Area power for M15 and M18** (`src/world/PowerGrid.ts`): `host.power(zone, 'off' | 'dim' | 'on', seconds?)`, zones `m15`, `m18` or a rectangle. Street and park lamps, windows, shop fronts, signs, traffic signals, rooms and the hum go after a second of flicker; headlights, fires and the moon stay. The eyes open by up to a stop and a half over about 15 s. Saved and restored (save section `power`, older saves have the lights on). By hand: `__T74.power.set('m18', 'off')`. Two zones at most at once.
+  - Seen on WebGL2, High and Low, Seventh Avenue at 22:30 and a hotel lobby. On WebGPU it compiles and draws without errors, but nobody has looked at a settled dark picture there.
+  - **Open:** the hero buildings of exteriors stay lit until they multiply their lights by `ctx.power`. Lit skylines far away and baked lamp light don't know about it either.
+- **Cars no longer blink out as they come near.** The detailed double took a passing car's place after a set number of frames, whether or not the build budget had let it be built: a shadow without a car until its turn came, 20 frames and more here. It now waits until it has been drawn whole (`staged` in buildBudget.ts). A checker had reported cars missing on 9.4.2 and engine put it down to the checker: that was wrong.
+- **Two patches of the 15x series** (4ea8d3b67): shop plugs upload only when they change (0001), seven savings in game logic (0004, fitted to the crowd's new near ring). 0002 waits for its pictures, 0003 (replay, off by default) for 0002.
+- Tests: 652, 650 pass, 0 fail, 2 TODO.
+
+## 9.4.4 (2026-12-24): the light step, behind `?look=hdr`
+- **Day:** sun half as strong again, exposure at high sun 1.8 times as wide, deep shade lifted before the tone curve (0.7, knee 0.03), contrast 1.1, saturation 1.25. **Bloom 0.05**, only what the eye itself scatters. Mercury lamps in their true color.
+- The film's passes (grade, grain, vignette, halation) are not built at all in this look. Glow is one chain for bloom and halation (`src/render/glow.ts`).
+- Switches for boards: `?noon= ?lift= ?sun= ?contrast=`.
+- Pictures: `shots/hdr_light_day.jpg` (13:00, High, WebGL2; film left, HDR right). Honest: the film look at 1 PM reads as dusk; the HDR one as day. Fronts in full shade under a dark cornice are still near black.
+- **Film stays the default** until the look critic picks. **Open:** no good night picture (a bus stood in front of the camera), WebGPU not looked at, eye adaptation and the critic's `true-color.patch` need the baked light and weather's haze from the integration branch.
+- Tests: 656, 654 pass, 0 fail, 2 TODO.
+
+## 9.4.5 (2026-12-24)
+- **The city has an end** (`src/engine/cityEdge.ts`, `?edge=0` off). Until now a car driven north fell for ever past the last street, and a man on foot sank and was put back over and over. At the line on the map the lead says it is not his part of town; 45 m on (`EDGE.RESET`) the picture cuts and he stands just inside, facing back. A car comes along, whole, engine running, on the nearest lane that does not lead out again. The line itself is still `PLAYABLE_CORE` in `shared/bounds.ts`, one number a side.
+- **A net under cars**, anywhere: more than 5 m under the street, the player's car goes back to where it last stood well; a job's car too; any other is removed.
+- **The start** (loading, 93721177d): about 25 MB before first control; the gate waits for new fronts that still show their plain shell; a jump across town is black till the street is drawn. The cars no longer fetch six maps twice.
+- **The newspaper** on the pause menu is narrative's page for the week, with yesterday's number, the one bets are paid by. Its slip takes a bet. "Drop it" works; a gun can be picked up again, without its rounds and in a new condition (gameplay's rule for guns on the ground).
+- **Plain stoops** no longer stand in front of new fronts.
+- **Open:** the things that visibly close the streets (barricades, a trench, the film shoot) are still to be built by exteriors and streets. The three lines he says are engine's; narrative may replace them (`EDGE_WORDS`), and nobody speaks them yet. Businesses, the car lot, tickets and home upgrades still answer "Not in the game yet".
+- **Checked:** 734 tests, 732 pass, 0 fail, 2 known TODO; type check and build. In the browser (Low, WebGL2) the edge on all four sides on foot and at 45 m/s by car, and a car dropped 9 m through the street. North and south with traffic, west and east by car without it (with it the car, driven blind, met another and the driver died first). **Not looked at yet:** WebGPU, High, New Game on this build, and the newspaper, the bet and Drop it on the screen.
+
+## 9.4.6 (2026-12-25)
+- **The buildings of 1974.** What the two research chats found goes into the city in one step: `npx tsx tools/pipeline/massing/research.ts [madison|chelsea|all]`, then `npm run data:shapes` (city data, rooms, room cuts). 117 new houses, 59 redrawn, 54 gone, 28 lower. Every changed id, and every group that waits and why, is in `tools/pipeline/massing/CHANGES.md`. New research: copy its files into `massing/research/east|west` and run both commands.
+- **Exteriors' own shapes** for Herald Square, 42nd Street, the Garment District and the Tenderloin come with it. W 41st Street is open past the bus terminal, with the low row on Eighth Avenue; the Royal Cafeteria moved with its corner.
+- **What it refuses:** half a group, an uncertain height or outline, a house exteriors have shaped, one with a story room, one that would stand on a place of the story. `tests/cityShapes.test.ts` checks the result: no lane, sidewalk path, door or story place in a wall, no house in another.
+- **Waiting on others:** the Hotel Pennsylvania's shape (4138; interiors' heraldFronts.ts has the ballroom's new door) and 132 W 28th St (920024: mission 10's last scene is played on its lot).
+- **Rooms:** 101 generated rooms are gone with their houses and 81 whose door lost its wall. New houses have a closed door and no rooms yet; interiors can index them.
+- `PowerGrid.cuts()`: the zones without full power, for baked light.
+- **Checked:** 741 tests, 739 pass, 0 fail, 2 known TODO; type check; build. New Game on High, WebGL2, through the opening into play, no errors (built before `cuts()` was added, which nothing calls yet). Six places looked at from the air, before and after: `shots/9.4.6/`. **Not looked at:** the new houses from the sidewalk, WebGPU, frame time.

@@ -1,0 +1,101 @@
+diff --git a/src/world/World.ts b/src/world/World.ts
+index acbeb9ae..8a2ed7be 100644
+--- a/src/world/World.ts
++++ b/src/world/World.ts
+@@ -13,6 +13,7 @@ import { createPlugMaterial } from '../render/PlugMaterial';
+ import type { ExteriorHeroes } from './ExteriorHeroes';
+ import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor, positionWorld, abs, Discard, If, Fn } from 'three/tsl';
+ import { SLICE_SUBWAYS, STAIR } from './exteriors/props';
++import { cutSheet, indoorHoles, type GroundHole } from './groundSink';
+ 
+ export interface WorldManifest {
+   region: { minX: number; maxX: number; minZ: number; maxZ: number };
+@@ -140,6 +141,7 @@ export class World {
+   }
+ 
+   async load() {
++    const below = fetch(this.base + 'interiors/below.json').then((q) => (q.ok ? q.json() : null)).then(indoorHoles).catch(() => [] as GroundHole[]);
+     const r = await fetch(this.base + 'world.json');
+     this.manifest = await r.json();
+     const S = this.manifest.chunkSize;
+@@ -152,7 +154,7 @@ export class World {
+       w.onmessage = (ev: MessageEvent<ChunkResponse>) => this.onWorker(k, ev.data);
+       this.workers.push(w); this.busy.push(0);
+     }
+-    this.root.add(this.buildTerrainBase());
++    this.root.add(this.buildTerrainBase(await below));
+   }
+ 
+   /**
+@@ -160,7 +162,7 @@ export class World {
+    * data edge), a little below road level. Hides any gap at the modelled-region edge and reads as
+    * distant ground; a huge flat plane catches the rest of the horizon.
+    */
+-  private buildTerrainBase(): THREE.Object3D {
++  private buildTerrainBase(holes: GroundHole[] = []): THREE.Object3D {
+     const g = new THREE.Group(); g.name = 'terrainBase';
+     const R = this.manifest.region, pad = 3000, step = terrainLoaded() ? 40 : 1000;
+     const x0 = R.minX - pad, z0 = R.minZ - pad, nx = Math.ceil((R.maxX - R.minX + 2 * pad) / step), nz = Math.ceil((R.maxZ - R.minZ + 2 * pad) / step);
+@@ -170,6 +172,8 @@ export class World {
+       const x = pos.getX(k) + x0 + (nx * step) / 2, z = pos.getZ(k) + z0 + (nz * step) / 2;
+       pos.setXYZ(k, x, heightAt(x, z) - 0.35, z);
+     }
++    // and none over the stairs, ramps and sunken halls inside buildings: it hid Delphine up to the hair on the way down to Herald Square station (M23)
++    if (holes.length) { const cut = cutSheet(pos.array, geo.index!.array, holes); geo.deleteAttribute('uv'); geo.deleteAttribute('normal'); geo.setAttribute('position', new THREE.BufferAttribute(cut.position, 3)); geo.setIndex(new THREE.BufferAttribute(cut.index, 1)); }
+     geo.computeVertexNormals(); geo.computeBoundingSphere();
+     const mat = new THREE.MeshStandardMaterial({ color: 0x1a1816, roughness: 1 });
+     // the BMT stair wells (exteriors 7b) go down through it: no base under their rects, or it lids the stairs at -0.35
+diff --git a/src/world/groundSink.ts b/src/world/groundSink.ts
+index 8a769cec..105dccf6 100644
+--- a/src/world/groundSink.ts
++++ b/src/world/groundSink.ts
+@@ -20,6 +20,8 @@ export const SINK = 0.12;
+ 
+ /** An opening down (interiors' below.json): four corners, world x and z in pairs. */
+ export type GroundHole = number[];
++/** below.json's openings inside buildings (not the one in the open pavement: openings.ts) */
++export const indoorHoles = (w: { cutouts: { kind: string; poly: [number, number][] }[] } | null): GroundHole[] => (w?.cutouts ?? []).filter((c) => c.kind === 'interior' && c.poly.length === 4).map((c) => c.poly.flat());
+ 
+ /** `holes`: stairs, ramps and sunken floors. The ground is cut there as in a unit, but no panel takes its place: with one, nobody
+  *  could go down into Herald Square station or Grand Central's main hall (M23, M24; ENGINE_REQUESTS 12). */
+@@ -79,3 +81,18 @@ export function outsideSinks(tri: number[], sinks: SinkQuad[]): number[][] {
+ export function sinkPanels(sinks: SinkQuad[]): { poly: number[]; top: number }[] {
+   return sinks.flatMap((s, k) => s.top === -Infinity ? [] : [[0, 2, 1], [0, 3, 2]].flatMap((t) => outsideSinks(t.flatMap((v) => [s.q[2 * v], s.q[2 * v + 1]]), sinks.slice(0, k)).map((poly) => ({ poly, top: s.top }))));
+ }
++
++/** A triangle sheet (positions x, y, z; index) with the holes cut out of it; heights stay on each triangle's own plane. The same arrays when no
++ *  hole touches it. The dark terrain base under the city is such a sheet: it lay over the stairs of Herald Square station (M23). */
++export function cutSheet(pos: ArrayLike<number>, index: ArrayLike<number>, holes: GroundHole[]): { position: Float32Array; index: Uint32Array } {
++  const sinks = sinkQuads([], 0, 0, holes), P = Array.from(pos), I: number[] = [];
++  for (let t = 0; t < index.length; t += 3) {
++    const [a, b, c] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3], ax = pos[a], ay = pos[a + 1], az = pos[a + 2], bx = pos[b], by = pos[b + 1], bz = pos[b + 2], cx = pos[c], cy = pos[c + 1], cz = pos[c + 2], tri = [ax, az, bx, bz, cx, cz];
++    const parts = outsideSinks(tri, sinks); if (parts.length === 1 && parts[0] === tri) { I.push(index[t], index[t + 1], index[t + 2]); continue; }
++    const det = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
++    for (const p of parts) { const v = P.length / 3, n = p.length / 2;
++      for (let k = 0; k < n; k++) { const x = p[2 * k], z = p[2 * k + 1], u = ((x - ax) * (cz - az) - (cx - ax) * (z - az)) / det, w = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / det; P.push(x, ay + (by - ay) * u + (cy - ay) * w, z); }
++      for (let k = 2; k < n; k++) I.push(v, v + k - 1, v + k); }
++  }
++  return { position: new Float32Array(P), index: new Uint32Array(I) };
++}
+diff --git a/src/world/openings.ts b/src/world/openings.ts
+index 9b5e412a..fa30177c 100644
+--- a/src/world/openings.ts
++++ b/src/world/openings.ts
+@@ -7,7 +7,7 @@
+ import { decodeIndex, type BuildingIdx, type WireIndex } from '../interiors/indexFormat';
+ import { facadeOpenings } from '../interiors/facade';
+ import { loadWallCuts, wallCuts } from '../interiors/wallCuts';
+-import type { GroundHole, UnitFloor } from './groundSink';
++import { indoorHoles, type GroundHole, type UnitFloor } from './groundSink';
+ 
+ export interface Span { s0: number; s1: number; y0: number; y1: number; /** 'through': a story room runs through this wall (interiors' cuts.json); unit '' when nothing outdoors can see the hole */ kind: 'door' | 'alcove' | 'window' | 'transom' | 'through'; unit: string }
+ export type OpeningsFn = (buildingId: number, x0: number, z0: number, x1: number, z1: number) => Span[];
+@@ -48,7 +48,7 @@ export function unitFloorsIn(x0: number, z0: number, x1: number, z1: number): Un
+ let holes: GroundHole[] = [];
+ /** interiors' openings down inside buildings. The one in the open pavement (Penn Station's 7th Ave stair, kind subway_stair) stays shut until
+  *  it has its kiosk and railings: nobody is to fall into it from the street. */
+-export function setGroundHoles(w: { cutouts: { kind: string; poly: [number, number][] }[] } | null) { holes = (w?.cutouts ?? []).filter((c) => c.kind === 'interior' && c.poly.length === 4).map((c) => c.poly.flat()); }
++export function setGroundHoles(w: { cutouts: { kind: string; poly: [number, number][] }[] } | null) { holes = indoorHoles(w); }
+ export function groundHolesIn(x0: number, z0: number, x1: number, z1: number): GroundHole[] {
+   return holes.filter((h) => Math.max(h[0], h[2], h[4], h[6]) > x0 && Math.min(h[0], h[2], h[4], h[6]) < x1 && Math.max(h[1], h[3], h[5], h[7]) > z0 && Math.min(h[1], h[3], h[5], h[7]) < z1);
+ }

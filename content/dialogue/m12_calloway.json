@@ -90,7 +90,7 @@
       "id": "l_wire2",
       "speaker": "char.ruth_calloway",
       "emotion": "relieved",
-      "text": "It goes under the undershirt. You'll sweat. Everybody sweats.",
+      "text": "A thousand, for expenses. It goes under the undershirt. You'll sweat. Everybody sweats.",
       "goto": "l_end"
     },
     {

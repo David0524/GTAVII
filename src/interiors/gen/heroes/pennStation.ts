@@ -20,13 +20,14 @@ import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
-import { type GenCtx, WALL_T } from '../common';
-import { dressPenn, dressPennV3, pennCopy, graffiti, waterStreaks } from './pennDress';
+import { type GenCtx, WALL_T, aroundWell } from '../common';
+import { stairShaft } from './subway';
+import { dressPenn, dressPennV3, pennCopy, stationBench, stationBin, shoeshineStand, luggageSits, floorBed, carDisplay, fashionBank, graffiti, waterStreaks } from './pennDress';
 
-const TERRAZZO = tint(M.terrazzo, '#948e80', { p: 1 });   // v4: the muted terrazzo (finer, quieter chips); m09: a step darker, so the tube pools and the glints read on it
+const TERRAZZO = tint(M.terrazzo, '#8a7a64', { p: 1 });   // photoreal pass: darker again so the scan's aggregate and the pools read   // v4: the muted terrazzo (finer, quieter chips); m09: a step darker, so the tube pools and the glints read on it
 const WALLTILE = tint(M.subway, '#cfc6ae');          // 1968 buff glazed tile
 const PLASTER = tint(M.plasterCream, '#c8c0a8');
-const EGGCRATE = tint(M.acoustic, '#b8b4a8');
+const EGGCRATE = tint(M.acoustic, '#6e665c');   // photoreal pass: the dark 1968 ceiling of the DOCUMERICA photos
 const CLAD = tint(M.terrazzo, '#8a847a');            // clad square columns
 const IND_TILE = tint(M.subway, '#d8d2c0');
 const IND_BAND = tint(M.subway, '#2a5a8a');           // IND blue band
@@ -34,7 +35,7 @@ const GRIME = tint(M.concrete, '#6a665e');
 const BEAM = tint(M.paintDarkGreen, '#3e4a3a');
 
 /** Where the 7th Ave stair meets the sidewalk (local; d = 7th Ave west sidewalk, y = sidewalk above the 8th Ave floor). */
-export const PENN_7TH = { s0: 15.6, s1: 26.4, d0: 247.2, d1: 249.2, y: 2.73 };   // north of 392 7th Ave's face (ends s = 9.4), kerb at d ≈ 250–251 here
+export const PENN_7TH = { s0: 15.6, s1: 26.4, d0: 247.2, d1: 249.2, y: 2.73 };   // on the sidewalk clear of 392 7th Ave and the kerb, from the 8th Ave door of building 4188 (tests/interiorsPins.test.ts)
 
 function squareColumn(k: Kit, x: number, z: number, y0: number, y1: number, h = 0.32) {
   k.box(x - h, y0, z - h, x + h, y1, z + h, CLAD, { collide: true });
@@ -54,12 +55,18 @@ function troffers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: num
   const blockDead = (i: number, j: number) => { const h = Math.sin(Math.floor(i / 3) * 127.1 + Math.floor(j / 2) * 311.7) * 43758.5453; return h - Math.floor(h) < dead * 1.4; };
   for (let x = x0 + step / 2, i = 0; x < x1; x += step, i++) for (let z = z0 + step / 2, j = 0; z < z1; z += step, j++) {
     const q = k.rng.next();
-    if (blockDead(i, j)) { k.box(x - 0.61, y - 0.08, z - 0.15, x + 0.61, y, z + 0.15, M.enamelWhite, { occlude: false }); k.box(x - 0.57, y - 0.1, z - 0.1, x + 0.57, y - 0.08, z + 0.1, tint(M.enamelWhite, '#8a8a84'), { occlude: false }); }
+    if (blockDead(i, j)) { k.cyl(x, y - 0.05, z, 0.38, 0.05, tint(M.black, '#2a2622'), 16, { occlude: false }); k.box(x - 0.26, y - 0.062, z - 0.26, x + 0.26, y - 0.052, z + 0.26, tint(M.enamelWhite, '#6a6258'), { occlude: false }); }   // a dead can
     else {
-      P.fluorescent(k, x, z, y, 1.22, 1.55, 0, !k.low && q < 0.02 ? 0.35 : 0);   // one or two ballast-sick tubes, a slow subtle flicker (High)
+      // photoreal pass v2 (DOCUMERICA 1974 refs, NARA 556684/556685/556703: round recessed lights in a dark ceiling, a warm
+      // tungsten cast, pools mirrored in a polished floor): a round can per fixture, warm, its strength varying by hash, a
+      // few flickering; one light per fixture as before, so the shared rolls stay where they were
+      const hv = hash2(x * 1.7, z * 0.9);
+      k.cyl(x, y - 0.05, z, 0.38, 0.05, tint(M.black, '#2a2622'), 16, { occlude: false });   // the can's trim ring
+      k.box(x - 0.26, y - 0.062, z - 0.26, x + 0.26, y - 0.052, z + 0.26, tint(M.bulb, hv < 0.15 ? '#d8b080' : '#fff0d0', { e: 2.6 + hv * 1.2 }), { occlude: false });   // the lens (a flat face below the trim)   // the lens
+      k.light(x, y - 0.12, z, [1.0, 0.7, 0.4], 4.4 + hv * 1.6, 'shade', !k.low && (q < 0.02 || hv < 0.06) ? 0.35 : 0);
       // m09 (oversight: "no specular on the terrazzo"): the tube's streaked reflection in the polished floor (Pat.Glint), duller
       // where the traffic has worn the polish off (pat.z), none on Low
-      if (floorY !== undefined && !k.low) { const R = 1.5; k.quad([x - R, floorY + 0.007, z - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.45 + 0.4 * hash2(x, z) }, { glass: true, tess: 99, uv0: [-R, -R] }); }
+      if (floorY !== undefined && !k.low) { const R = 2.2; k.quad([x - R, floorY + 0.007, z - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.15 + 0.4 * hash2(x, z) }, { glass: true, tess: 99, uv0: [-R, -R] }); }
     }
   }
 }
@@ -74,8 +81,8 @@ function genPennStationBody(c: GenCtx) {
   const vx0 = -12.4, vx1 = Math.min(12, u.w), vz0 = WALL_T, vz1 = 2.9;
   const ent = k.cell('penn_8th_ave_entrance', [vx0, yC - 0.2, vz0, vx1, 3.2, vz1], 0);
   const door = { s0: u.door.t - 1.6, s1: u.door.t + 1.6 };     // a double pair of doors
-  k.room(-0.2, vz0, vx1, vz1, 0, 3.2, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 0, y1: 2.3 }] }, { collide: true, skip: ['x0'] });
-  k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 0, 2.3);
+  k.room(-0.2, vz0, vx1, vz1, 0, 3.2, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 0, y1: 2.3 }, { s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 2.68, y1: 3.1 }] }, { collide: true, skip: ['x0'] });
+  k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 0, 2.3); k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 2.68, 3.1); k.box(door.s0, 2.68, vz0 - 0.03, door.s1, 3.1, vz0 - 0.015, M.glass, { glass: true, occlude: false });   // the transom
   k.door(`${u.id}:street_a`, door.s0, 0, vz0 + 0.05, 1.6, 2.3, 0, -1, { street: true, glazed: true, cellA: ent, cellB: -1, mat: tint(M.steel, '#8a8a82') });
   k.door(`${u.id}:street_b`, door.s1, 0, vz0 + 0.05, 1.6, 2.3, Math.PI, 1, { cellA: ent, cellB: -1, glazed: true, mat: tint(M.steel, '#8a8a82') });
   k.artSlot('sign', u.door.t, 2.65, vz1 - 0.02, 2.4, 0.4, 0, -1, undefined, undefined, 'int.penn_station_sign');   // PENNSYLVANIA STATION · TRAINS · SUBWAY ▼
@@ -114,26 +121,27 @@ function genPennStationBody(c: GenCtx) {
   k.at(yC, () => G.wallPayphone(k, { x: jx0 - 0.58, z: cz0 + 2.0, yaw: -Math.PI / 2 }, 'passage payphone'));
   // ------------------------------------------------ main concourse
   const mx0 = -14, mx1 = 30, mz0 = cz1, mz1 = 64;
-  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1); k.fillOf(main, 0.3);   // v4: low enough that the dead runs go dim; m09 (oversight: "flat and grey"): lower still, the live tubes up, so each run pools
+  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1); k.fillOf(main, 0.6);   // v4: low enough that the dead runs go dim; m09 (oversight: "flat and grey"): lower still, the live tubes up, so each run pools
   k.portalRect(con, main, jx0 - 0.6, mz0, jx1 + 0.6, mz0, yC, yC + 2.8);
   const pass = { x0: 17.5, x1: 26.5 };                                        // the 7th Ave passage leaves the far wall here
   k.room(mx0, mz0, mx1, mz1, yC, yC + HC, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE },
     { z0: [{ s0: jx0 - 0.6 - mx0, s1: jx1 + 0.6 - mx0, y0: yC, y1: yC + 2.8 }], z1: [{ s0: mx1 - pass.x1, s1: mx1 - pass.x0, y0: yC, y1: yC + 2.8 }] }, { collide: true, dado: PLASTER });
   for (let x = mx0 + 7; x < mx1 - 3; x += 8) for (let z = mz0 + 9; z < mz1 - 4; z += 9) squareColumn(k, x, z, yC, yC + HC);
   troffers(k, mx0, mz0, mx1, mz1, yC + HC, 4.5, 0.18, yC);
-  // the split-flap departures board hung from the ceiling over the middle, facing the ticket windows (-z)
+  // photoreal pass (oversight 11:26: "departures board: not in your refs"): the hanging board is now the backlit route map
+  // the 1974 concourse did have (NARA 556704, Pickerell, Apr 1974), double-faced, 4.4 x 1.2 m, a big glowing panel over
+  // the middle that throws light on the floor (ref 556684). The old flap rows' rolls are still drawn so later rolls hold
   const bx = (mx0 + mx1) / 2, bz = mz0 + 20;
-  // v5.1 (oversight 10 Dec: the image was an island in a wide placeholder flap board, its top row clipped by the troffers):
-  // the board is built to the ingested image (3:1), 2.85 x 0.95 m, its top under the troffers (yC + 3.22) and its bottom at
-  // 2.2 m clearance. The old flap rows' rolls are drawn so every later roll is unchanged
-  const dw = 2.85, dh = 0.95, dy1 = yC + 3.15, dy0 = dy1 - dh;
-  k.box(bx - dw / 2 - 0.1, dy0 - 0.08, bz - 0.15, bx + dw / 2 + 0.1, dy1 + 0.05, bz + 0.15, tint(M.black, '#141414'), { occlude: false });   // the housing
-  k.box(bx - dw / 2 - 0.1, dy0 - 0.08, bz - 0.16, bx + dw / 2 + 0.1, dy0 - 0.05, bz - 0.15, tint(M.chrome, '#8a8a82'), { occlude: false });   // its chrome sill
+  const dw = 4.4, dh = 1.2, dy1 = yC + 3.15, dy0 = dy1 - dh;
+  k.box(bx - dw / 2 - 0.08, dy0 - 0.08, bz - 0.16, bx + dw / 2 + 0.08, dy1 + 0.06, bz + 0.16, tint(M.chrome, '#9a968a'), { occlude: false });   // the brushed frame
+  k.box(bx - dw / 2, dy0, bz - 0.17, bx + dw / 2, dy1, bz + 0.17, tint(M.bulb, '#ffd898', { e: 1.4 }), { occlude: false });   // the lit diffuser (~3200 K, yellowed acrylic)
   for (let row = 0; row < 6; row++) for (let q = 0; q < 24; q++) r.chance(0.7);
-  for (const sx of [-1.25, 1.25]) k.tube([bx + sx, dy1 + 0.05, bz], [bx + sx, yC + HC, bz], 0.02, M.steel, 4);
-  k.artSlot('sign', bx, (dy0 + dy1) / 2, bz - 0.18, dw, dh, 0, -1, undefined, undefined, 'int.penn_departures_board');
-  // m09: the board is lettered both faces (the 7th Ave side reads ARRIVALS), and a double-faced clock hangs beside it
-  k.artSlot('sign', bx, (dy0 + dy1) / 2, bz + 0.18, dw, dh, 0, 1, undefined, undefined, 'int.penn.litsign_board'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'AMBLETRAK · LI RAILWAY   ARRIVALS|10:38~FROM WASHINGTON · PHILADELPHIA~ON TIME|10:44~FROM BABYLON (LI RWY)~18|10:59~FROM BOSTON · NEW HAVEN~20 LATE|11:12~FROM RONKONKOMA (LI RWY)~17|11:30~FROM HARRISBURG~11|11:47~FROM HUNTINGTON (LI RWY)~19|12:15~FROM WASHINGTON (NIGHT HERON)~40 LATE|12:40~FROM BAY SHORE (LI RWY)~20'; }
+  for (const sx of [-1.8, 1.8]) k.tube([bx + sx, dy1 + 0.06, bz], [bx + sx, yC + HC, bz], 0.02, M.steel, 4);
+  for (const nz of [-1, 1]) {
+    k.artSlot('sign', bx, (dy0 + dy1) / 2, bz + nz * 0.175, dw - 0.06, dh - 0.06, 0, nz, undefined, undefined, 'int.penn.litsign_map');
+    const a = k.art[k.art.length - 1]; if (a) a.text = nz < 0 ? 'AMBLETRAK|ROUTES FROM PENNSYLVANIA STATION' : 'AMBLETRAK · LI RAILWAY|WHERE THE TRAINS GO';
+    for (const sx of [-1.4, 1.4]) k.light(bx + sx, dy0 - 0.25, bz + nz * 0.6, [1.0, 0.8, 0.55], 1.6, 'bulb', undefined, undefined, true);   // the panel's spill on the floor
+  }
   { const cx = bx + dw / 2 + 1.4, cy = yC + 2.55;
     k.tube([cx, cy + 0.34, bz], [cx, yC + HC, bz], 0.012, M.steel, 4);
     k.box(cx - 0.36, cy - 0.36, bz - 0.07, cx + 0.36, cy + 0.36, bz + 0.07, tint(M.black, '#1a1a18'), { occlude: false });
@@ -145,7 +153,27 @@ function genPennStationBody(c: GenCtx) {
     if (t1 - t0 < 1.2) continue;   // m09: the Amtrak run has no room on this frontage (it drew a negative-width sign)
     k.at(yC, () => G.bb(k, { x: (t0 + t1) / 2, z: mz0 + 0.4, yaw: 0 }, -(t1 - t0) / 2, 0, -0.35, (t1 - t0) / 2, 1.05, 0.35, tint(M.formicaCream, '#b8ae96'), 0.02, { collide: 'cover' }));
     k.box(t0, yC + 1.05, mz0 + 0.74, t1, yC + 2.3, mz0 + 0.76, M.glass, { glass: true, occlude: false });
-    for (let x = t0 + 0.6; x < t1; x += 1.6) { for (let q = 0; q < 8; q += k.low ? 2 : 1) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, M.steel, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, Math.PI, art.includes('lirr') ? { serves: 'penn_lirr' } : {}); }
+    // photoreal pass (oversight 17 Dec: "brass grilles, worn counters, stacked timetables"): each window a brass frame and
+    // grille, a brass money trough let into the counter, the Formica rubbed pale where elbows and coins go, timetable
+    // folders stacked beside it and a pamphlet rack on the pier between windows (local hash: the shared rolls stay put)
+    const BRASS = tint(M.chrome, '#a8884a'), hz = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+    for (let x = t0 + 0.6; x < t1; x += 1.6) {
+      k.box(x - 0.36, yC + 1.08, mz0 + 0.77, x + 0.36, yC + 1.11, mz0 + 0.8, BRASS, { occlude: false }); k.box(x - 0.36, yC + 1.6, mz0 + 0.77, x + 0.36, yC + 1.64, mz0 + 0.8, BRASS, { occlude: false });
+      for (const dx of [-0.36, 0.33]) k.box(x + dx, yC + 1.08, mz0 + 0.77, x + dx + 0.03, yC + 1.64, mz0 + 0.8, BRASS, { occlude: false });
+      k.box(x - 0.16, yC + 1.045, mz0 + 0.62, x + 0.16, yC + 1.052, mz0 + 0.76, BRASS, { occlude: false });   // the money trough
+      // photoreal pass 3 (refs NARA 556685/556706): the booth behind the glass lit warm, the wall between windows panelled in
+      // dark wood, a fare card taped inside the glass, a chrome speak-hole at mouth height
+      k.box(x - 0.34, yC + 1.11, mz0 + 0.02, x + 0.34, yC + 1.62, mz0 + 0.03, tint(M.bulb, '#f0d6a0', { e: 0.45 }), { occlude: false });   // the lit booth back
+      k.box(x + 0.4, yC + 1.05, mz0 + 0.76, x + 1.2, yC + 2.3, mz0 + 0.765, tint(M.wood, '#5a3422'), { occlude: false });   // wood panel on the pier
+      k.artSlot('notice', x + 0.2, yC + 1.42, mz0 + 0.73, 0.14, 0.18, 0, 1, undefined, undefined, 'int.penn.ratecard'); { const a = k.art[k.art.length - 1]; if (a) a.text = FARES[(((Math.floor(x)) % FARES.length) + FARES.length) % FARES.length]; }
+      k.box(x - 0.09, yC + 1.36, mz0 + 0.766, x - 0.01, yC + 1.44, mz0 + 0.772, M.chrome, { occlude: false });   // the speak-hole plate on the glass
+      k.box(x - 0.42, yC + 1.0505, mz0 + 0.15, x + 0.42, yC + 1.0515, mz0 + 0.7, tint(M.formicaCream, '#cfc6ae'), { occlude: false });   // rubbed pale in front of the window
+      if (!k.low) for (let q = 0; q < 2; q++) { const sx2 = x + (q ? 0.5 : -0.62), n = 3 + Math.floor(hz(x, q) * 4); for (let t = 0; t < n; t++) k.box(sx2, yC + 1.052 + t * 0.006, mz0 + 0.3 + hz(x + t, q) * 0.02, sx2 + 0.1, yC + 1.057 + t * 0.006, mz0 + 0.52, tint(M.paper, ['#e8e0cc', '#d8c890', '#c8d8e8', '#e8c8b8'][Math.floor(hz(x * 3, q + t) * 4)]), { occlude: false }); }   // stacked timetable folders
+      if (x + 1.6 < t1) { const rx = x + 0.8;   // a wire leaflet rack on the pier between windows: printed timetables and route folders (oversight: "real leaflets, not colour blocks")
+        k.box(rx - 0.18, yC + 1.15, mz0 + 0.765, rx + 0.18, yC + 1.75, mz0 + 0.775, tint(M.steel, '#3a3a36'), { occlude: false });
+        for (let rr = 0; rr < 3; rr++) { k.box(rx - 0.18, yC + 1.17 + rr * 0.19, mz0 + 0.775, rx + 0.18, yC + 1.18 + rr * 0.19, mz0 + 0.83, tint(M.chrome, '#9a9a92'), { occlude: false });   // the wire pocket lip
+          for (let cc = 0; cc < 2; cc++) { k.artSlot('notice', rx - 0.085 + cc * 0.17, yC + 1.27 + rr * 0.19, mz0 + 0.79, 0.15, 0.17, 0, 1, undefined, undefined, 'int.penn.mag'); const a = k.art[k.art.length - 1]; if (a) a.text = LEAFLETS[(((rr * 2 + cc + Math.floor(x)) % LEAFLETS.length) + LEAFLETS.length) % LEAFLETS.length]; } } }
+      { for (let q = 0; q < 8; q += k.low ? 2 : 1) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, BRASS, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, 0, art.includes('lirr') ? { serves: 'penn_lirr' } : {}); } }
     k.box(t0, yC + 2.3, mz0 + 0.02, t1, yC + 2.75, mz0 + 0.8, tint(M.steel, '#3a3a36'), { collide: true });
     // m09 (oversight: "a blank band reads as greybox"): the whole fascia is lettered, the operator over the middle windows
     // and route boards over the rest, one lit panel per pair of windows
@@ -153,15 +181,28 @@ function genPennStationBody(c: GenCtx) {
       const ROUTES = ['WINDOWS 1 · 2 · COMMUTATION', 'PORT WASHINGTON · GREAT NECK', 'BABYLON · MONTAUK · PATCHOGUE', 'HUNTINGTON · PORT JEFFERSON', 'RONKONKOMA · GREENPORT', 'HEMPSTEAD · WEST HEMPSTEAD', 'FAR ROCKAWAY · LONG BEACH', 'REFUNDS · LOST TICKETS', 'WINDOWS 15 · 16 · RESERVATIONS'];
       for (let q = 0; q < n; q++) {
         if (q === mid) { k.artSlot('sign', t0 + (q + 0.5) * pitch, yC + 2.52, mz0 + 0.81, Math.min(pitch - 0.3, 4), 0.36, 0, 1, undefined, undefined, art); continue; }
-        k.artSlot('sign', t0 + (q + 0.5) * pitch, yC + 2.52, mz0 + 0.81, pitch - 0.3, 0.32, 0, 1, undefined, undefined, 'int.penn.litsign');
+        k.artSlot('sign', t0 + (q + 0.5) * pitch, yC + 2.52, mz0 + 0.81, pitch - 0.3, 0.32, 0, 1, undefined, undefined, 'int.penn.litsign_amber');
+        k.light(t0 + (q + 0.5) * pitch, yC + 2.25, mz0 + 1.3, [1.0, 0.86, 0.62], 0.45, 'bulb', undefined, undefined, true);   // photoreal pass: warm signage glow spilling on the counter
         const a = k.art[k.art.length - 1]; if (a) a.text = ROUTES[(q - (q > mid ? 1 : 0)) % ROUTES.length];
       } }
     k.marker('shop', (t0 + t1) / 2, yC, mz0 + 1.6, art.includes('lirr') ? 'Long Isle Railway ticket windows' : 'Ambletrak ticket windows');
   }
   // waiting area: rows of benches under the board (the M09 o10 breather), sleepers on two of them
-  k.at(yC, () => { for (let row = 0; row < 3; row++) for (const sx of [-1, 1]) P.bench(k, { x: bx + sx * 3.0, z: bz + 3.0 + row * 2.2, yaw: 0 }, 3.2, tint(M.wood, '#6a5038')); });
+  // photoreal pass (oversight 11:26: "your refs show people sitting on luggage, not benches"): one row of benches stays;
+  // rows 2 and 3 become luggage islands with people sitting on their cases, and the sleepers lie on cardboard on the floor
+  k.at(yC, () => { for (const sx of [-1, 1]) stationBench(k, { x: bx + sx * 3.0, z: bz + 3.0, yaw: 0 }, 3.2, tint(M.wood, '#6a5038')); });
+  k.at(yC, () => { for (let row = 1; row < 3; row++) for (const sx of [-1, 1]) {
+    const x = bx + sx * 3.0 + 1.6, z = bz + 3.0 + row * 2.2;   // the middle of where the bench stood
+    if ((sx > 0 && row === 1) || (sx < 0 && row === 2)) floorBed(k, x, z); else luggageSits(k, x, z, row * 2 + (sx > 0 ? 1 : 0));
+  } });
   k.marker('wait', bx - 3.0, yC + 0.45, bz + 3.0, 'waiting-room bench under the board (catch your breath)');
-  k.slot('sleeper', bx + 3.0, yC + 0.45, bz + 5.2, Math.PI / 2, { pose: 'lie', tag: 'sleeper', hours: ['22:00', '05:30'], prio: 1 }); k.slot('sleeper', bx - 3.0, yC + 0.45, bz + 7.4, -Math.PI / 2, { pose: 'lie', tag: 'sleeper', hours: ['22:00', '05:30'], prio: 1 });   // stretched out on the benches (root = the seat top)
+  // photoreal pass: wire litter baskets between the waiting rows and by the gates, half full, a paper or two on top
+  k.at(yC, () => { for (const [wx, wz] of [[bx + 1.6, bz + 4.1], [bx - 4.2, bz + 6.3], [bx + 7.2, bz + 5.2], [mx0 + 8.5, mz1 - 11.2], [mx0 + 26.5, mz1 - 11.2]] as [number, number][]) {
+    k.cyl(wx, 0, wz, 0.22, 0.74, tint(M.paintDarkGreen, '#2a3a2c'), 12, { collide: 'cover' }); k.cyl(wx, 0.74, wz, 0.235, 0.03, tint(M.steel, '#4a5048'), 12);
+    k.cyl(wx, 0.7, wz, 0.2, 0.01, tint(M.black, '#141210'), 12);
+    k.box(wx - 0.08, 0.71, wz - 0.05, wx + 0.06, 0.8, wz + 0.04, tint(M.newsprint, '#d8d0bc'), { occlude: false }); k.box(wx + 0.02, 0.71, wz - 0.1, wx + 0.12, 0.76, wz, tint(M.paper, '#c8281e'), { occlude: false });
+  } });
+  k.slot('sleeper', bx + 4.6, yC + 0.04, bz + 5.2, Math.PI / 2, { pose: 'lie', tag: 'sleeper', hours: ['22:00', '05:30'], prio: 1 }); k.slot('sleeper', bx - 1.4, yC + 0.04, bz + 7.4, -Math.PI / 2, { pose: 'lie', tag: 'sleeper', hours: ['22:00', '05:30'], prio: 1 });   // stretched out on cardboard on the floor (root = the cardboard top)
   // track gates on the far wall: stair heads down to the platforms, closed off by folding gates at night
   for (let q = 0; q < 3; q++) {
     const gx = mx0 + 4 + q * 9, gz = mz1 - 3.4;
@@ -192,7 +233,8 @@ function genPennStationBody(c: GenCtx) {
   k.light(hx - 0.4, yC + 2.4, hz, [1.0, 0.85, 0.6], 1.4, 'tube');
   k.slot('counterman', hx + 0.3, yC, hz, -Math.PI / 2, { booth: true }); k.marker('shop', hx - 1.4, yC, hz, "Nadine's Infamous hot dogs", { yaw: Math.PI / 2, shop: 'shop.penn_nadine_franks' });
   const shx = mx1 - 1.2, shz = mz0 + 26;
-  k.at(yC, () => { k.box(shx - 0.8, 0, shz - 1.4, shx + 0.8, 0.45, shz + 1.4, tint(M.wood, '#5a3a24'), { collide: 'cover' }); for (const dz of [-0.8, 0, 0.8]) { k.at(yC + 0.45, () => P.chair(k, { x: shx + 0.2, z: shz + dz, yaw: -Math.PI / 2 }, tint(M.woodDark, '#3a2616'), tint(M.vinylBrown, '#6a2a1a'))); } });
+  k.at(yC, () => shoeshineStand(k, shx, shz)); k.light(shx - 0.4, yC + 2.6, shz - 0.3, [1.0, 0.78, 0.5], 1.6, 'bulb', undefined, undefined, true);
+  k.artSlot('notice', mx1 - 0.03, yC + 1.55, shz - 1.15, 0.5, 0.36, -1, 0, undefined, undefined, 'int.penn.ratecard'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'SHINE|SHOES 50c|BOOTS 75c|SUEDE 75c'; }
   k.slot('shoeshine', shx - 1.1, yC, shz, Math.PI / 2); k.marker('shop', shx - 1.3, yC, shz, 'shoeshine stand (loc.poole_shine)');
   k.at(yC, () => { for (let q = 0; q < 4; q++) G.wallPayphone(k, { x: mx1 - 0.02, z: mz0 + 33 + q * 1.1, yaw: Math.PI / 2 }, `concourse payphone ${q + 1}`); });
   const pbx = (mx0 + mx1) / 2 + 9, pbz = mz0 + 6;
@@ -201,28 +243,38 @@ function genPennStationBody(c: GenCtx) {
   k.artSlot('sign', pbx, yC + 2.1, pbz - 0.93, 1.2, 0.22, 0, -1, undefined, undefined, 'int.penn_police_post');   // POLICE · TRANSIT AUTHORITY
   k.slot('transit_cop', pbx, yC, pbz - 1.3, 0);
   // porters, holiday strollers, sleepers; posters and the transit dressing kit
-  for (let q = 0; q < 3; q++) k.slot('penn_porter', mx0 + 6 + q * 12, yC, mz0 + 6 + r.range(0, 30), r.range(0, 6.28));
+  for (let q = 0; q < 3; q++) {   // on open floor: past any bench, kiosk or column in the way
+    const x = mx0 + 6 + q * 12; let z = mz0 + 6 + r.range(0, 30); const hit = () => k.colliders.some((c) => c.c[1] + c.h[1] > yC + 0.3 && c.c[1] - c.h[1] < yC + 1.7 && Math.abs(c.c[0] - x) < Math.max(c.h[0], c.yaw ? c.h[2] : 0) + 0.45 && Math.abs(c.c[2] - z) < Math.max(c.h[2], c.yaw ? c.h[0] : 0) + 0.45);
+    for (let n = 0; n < 30 && hit(); n++) z += 0.5;
+    k.slot('penn_porter', x, yC, z, r.range(0, 6.28));
+  }
   for (let q = 0; q < 6; q++) k.slot('commuter', r.range(mx0 + 3, mx1 - 3), yC, r.range(mz0 + 4, mz1 - 6), r.range(0, 6.28));
   // m09 (oversight 17 Dec: "the hall is empty"): seated travellers on the waiting rows (not the sleepers' benches), a queue
   // at the LIRR windows, two at the hot-dog counter, browsers at the concourse newsstand; prio 2-3 so sim can thin them on
   // Low, and the cut set (UI) keeps the hero sightline clear
   k.at(yC, () => {
-    for (let row = 0; row < 3; row++) for (const sx of [-1, 1]) {
-      if ((sx > 0 && row === 1) || (sx < 0 && row === 2)) continue;   // the sleepers' benches
+    for (let row = 0; row < 1; row++) for (const sx of [-1, 1]) {   // the one bench row left (the luggage islands carry their own sit slots)
       const ids = k.benchSlots('traveler', { x: bx + sx * 3.0, z: bz + 3.0 + row * 2.2, yaw: 0 }, 3.2, { prio: row === 0 ? 2 : 3 });
       void ids;
     }
     k.queueSlots('traveler', 'penn_lirr', jx1 + 2.4, mz0 + 1.4, 0, 1, 4, { prio: 2 });
     for (const q of [0, 2]) k.slot('diner', hx - 1.0, 0, hz - 1.5 + q * 1.0, Math.PI / 2, { pose: 'sit', seat: 0.45, prio: 2, hours: ['06:00', '01:00'] });
   });
-  for (let z = mz0 + 10; z < mz1 - 6; z += 8) k.artSlot('poster', mx1 - 0.03, yC + 1.5, z, 1.1, 1.5, -1, 0, undefined, r.pick(S.AMBIENT));
+  // photoreal pass (oversight 11:26): the east wall's posters are big backlit lightboxes (refs 556703/556706); the roll
+  // the old poster drew is still drawn so later rolls hold. The car display stands in the open bay between the columns
+  for (let z = mz0 + 10; z < mz1 - 6; z += 8) r.pick(S.AMBIENT);   // the rolls the old wall posters drew
+  // photoreal pass (oversight v4: "one continuous bright fashion bank, edge to edge, above the shopfronts", ref 556703):
+  // the east wall carries a high run of 2 m backlit fashion panels from end to end, broken only over Nadine's counter sign
+  fashionBank(k, mx1, yC + 2.22, yC + 3.12, mz0 + 1.2, mz1 - 1.2, [[hz - 2.8, hz + 2.8]]);
+  k.at(yC, () => carDisplay(k, 21, 32.5, 0));
   // m09 (oversight: "posters, timetables"): the west wall between the ticket windows and the lockers gets two backlit ad frames
   // and a glazed timetable board
   for (const [z, kind] of [[mz0 + 4.2, 'ad'], [mz0 + 7.4, 'tt'], [mz0 + 10.6, 'ad']] as [number, string][]) {
     if (kind === 'ad') {
       k.box(mx0, yC + 0.9, z - 0.62, mx0 + 0.07, yC + 2.4, z + 0.62, tint(M.steel, '#2a2a28'), { occlude: false });
       k.box(mx0 + 0.07, yC + 0.94, z - 0.58, mx0 + 0.074, yC + 2.36, z + 0.58, tint(M.bulb, '#f4eedc', { e: 0.55 }), { occlude: false });
-      k.artSlot('poster', mx0 + 0.076, yC + 1.65, z, 1.04, 1.34, 1, 0, undefined, S.AMBIENT[Math.round(z) % S.AMBIENT.length]);
+      k.artSlot('poster', mx0 + 0.076, yC + 1.65, z, 1.04, 1.34, 1, 0, undefined, undefined, 'int.penn.litsign_poster'); { const a = k.art[k.art.length - 1]; if (a) a.text = z < mz0 + 6 ? "MERCY'S|The world's largest store, give or take|sun" : 'KOMODO COLOR|It bites the light|sun'; }
+      k.light(mx0 + 0.8, yC + 1.8, z, [1.0, 0.9, 0.74], 1.1, 'bulb', undefined, undefined, true);
     } else {
       k.box(mx0, yC + 1.0, z - 0.75, mx0 + 0.06, yC + 2.1, z + 0.75, tint(M.steel, '#3a3a36'), { occlude: false });
       for (const [dz, t] of [[-0.37, 'LI RAILWAY|LAST TRAINS|BABYLON 1:40A|HUNTINGTON 12:49A|PT WASH 2:10A'], [0.37, 'AMBLETRAK|TO WASHINGTON|METROFLYER|HOURLY 6A-9P|NIGHT HERON 12:05A']] as [number, string][]) {
@@ -235,10 +287,10 @@ function genPennStationBody(c: GenCtx) {
   const ibx = bx + 7, ibz = bz - 4;
   k.at(yC, () => { k.cyl(ibx, 0, ibz, 1.3, 1.05, tint(M.formicaCream, '#b8a888'), 16, { collide: true }); k.cyl(ibx, 1.05, ibz, 1.35, 0.05, M.chrome, 16); k.cyl(ibx, 1.1, ibz, 0.05, 1.3, M.chrome, 6); k.cyl(ibx, 2.4, ibz, 0.6, 0.35, tint(M.enamelWhite, '#e8e4d8'), 12); });
   k.artSlot('sign', ibx, yC + 2.58, ibz - 0.61, 1.0, 0.25, 0, -1, undefined, undefined, 'int.penn_information');
-  k.slot('info_clerk', ibx, yC, ibz, 0, { booth: true, prio: 1 }); k.marker('service', ibx, yC, ibz - 1.7, 'information booth');
+  k.slot('info_clerk', ibx, yC, ibz, Math.PI, { booth: true, prio: 1 }); k.marker('service', ibx, yC, ibz - 1.7, 'information booth');
   for (const [t0, t1] of [[mx0 + 1.0, jx0 - 1.8], [jx1 + 1.8, mx1 - 6.0]] as [number, number][]) for (let x = t0 + 0.6; x < t1; x += 1.6) for (const dz of [1.4, 2.6]) { k.cyl(x - 0.4, yC, mz0 + dz, 0.12, 0.02, M.chrome, 8); k.cyl(x - 0.4, yC + 0.02, mz0 + dz, 0.025, 0.95, M.chrome, 6); k.cyl(x + 0.4, yC, mz0 + dz, 0.12, 0.02, M.chrome, 8); k.cyl(x + 0.4, yC + 0.02, mz0 + dz, 0.025, 0.95, M.chrome, 6); k.box(x - 0.4, yC + 0.85, mz0 + dz - 0.015, x + 0.4, yC + 0.92, mz0 + dz + 0.015, tint(M.fabricRust, '#7a1a1a'), { occlude: false }); }
   for (let q = 0; q < 4; q++) { const cx = r.range(mx0 + 4, mx1 - 8), cz = r.range(mz0 + 8, mz1 - 10); k.at(yC, () => { G.bb(k, { x: cx, z: cz, yaw: r.range(0, 3) }, -0.5, 0.35, -0.9, 0.5, 0.42, 0.9, tint(M.steel, '#5a5a52'), 0.01, { collide: 'cover' }); for (const [lx, lz] of [[-0.4, -0.8], [0.4, -0.8], [-0.4, 0.8], [0.4, 0.8]]) k.cyl(cx + lx, 0, cz + lz, 0.08, 0.35, M.rubber, 8); if (r.chance(0.6)) G.bb(k, { x: cx, z: cz + 0.2, yaw: 0 }, -0.35, 0.42, -0.25, 0.35, 0.82, 0.25, tint(M.vinylBrown, r.pick(['#4a2a1a', '#2a3a4a', '#6a5a3a'])), 0.04); }); }
-  for (let x = mx0 + 7; x < mx1 - 3; x += 16) for (let z = mz0 + 9; z < mz1 - 4; z += 18) k.at(yC, () => P.trashCan(k, x + 0.7, z));
+  for (let x = mx0 + 7; x < mx1 - 3; x += 16) for (let z = mz0 + 9; z < mz1 - 4; z += 18) k.at(yC, () => stationBin(k, x + 0.7, z));
   for (const [sx2, sz2, art] of [[jx0 + 2, mz0 + 4, 'int.penn_wayfinding'], [bx - 8, bz + 10, 'int.penn_7th_ave_exit'], [bx + 8, mz1 - 8, 'int.penn_wayfinding']] as [number, number, string][]) { k.box(sx2 - 1.0, yC + 2.6, sz2 - 0.04, sx2 + 1.0, yC + 3.0, sz2 + 0.04, tint(M.black, '#1a1a1a'), { occlude: false }); for (const sx3 of [-0.8, 0.8]) k.tube([sx2 + sx3, yC + 3.0, sz2], [sx2 + sx3, yC + HC, sz2], 0.012, M.steel, 4); k.artSlot('sign', sx2, yC + 2.8, sz2 - 0.05, 1.9, 0.36, 0, -1, undefined, undefined, art); }
   k.at(yC, () => { for (let q = 0; q < 5; q++) G.bb(k, { x: ibx + 1.6 + q * 0.1, z: ibz + 0.6, yaw: r.range(0, 0.4) }, -0.2, q * 0.06, -0.15, 0.2, q * 0.06 + 0.055, 0.15, M.newsprint, 0.003); });
   // density (v2): a retail island between the columns (coffee shop, lunch counter, florist), glass fronts on the long
@@ -329,7 +381,8 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   k.portalRect(ent, mez, jx0 + 0.4, WALL_T, jx1 - 0.4, WALL_T, yC, yC + 2.5);
   const isl0 = -17.5, isl1 = -12.5, sx = (isl0 + isl1) / 2;
   const sTop = ix0 + 1.2, nR = Math.round(4.6 / 0.19), sLen = nR * 0.27;
-  k.room(ix0, zx0, ix1, zx1, yC, yC + Hm, { floor: GRIME, wall: IND_TILE, ceiling: tint(M.ceilingPlaster, '#9a968a') }, { z1: [{ s0: ix1 - (jx1 - 0.4), s1: ix1 - (jx0 + 0.4), y0: yC, y1: yC + 2.5 }] }, { collide: true });
+  aroundWell([ix0 - 0.06, zx0 - 0.06, ix1 + 0.06, zx1 + 0.06], [sTop, isl0 + 1.0, sTop + sLen, isl1 - 1.0], (a, b, p, q) => k.floor(a, b, p, q, yC, GRIME));   // round the platform stair's well
+  k.room(ix0, zx0, ix1, zx1, yC, yC + Hm, { floor: null, wall: IND_TILE, ceiling: tint(M.ceilingPlaster, '#9a968a') }, { z1: [{ s0: ix1 - (jx1 - 0.4), s1: ix1 - (jx0 + 0.4), y0: yC, y1: yC + 2.5 }] }, { collide: true });
   for (const [ax, az, bx, bz, nx, nz] of [[ix0, zx0, ix1, zx0, 0, 1], [ix1, zx0, ix1, zx1, -1, 0], [ix0, zx1, ix0, zx0, 1, 0]] as number[][]) k.quad([ax + nx * 0.005, yC + 1.95, az + nz * 0.005], [bx - ax, 0, bz - az], [0, 0.22, 0], [nx, 0, nz], IND_BAND);
   // token booth and the turnstile line across the mezzanine (free side toward the 8th Ave stair, paid side west)
   const tz = -7.0, tbx = ix1 - 1.6;
@@ -354,7 +407,7 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   }
   // stair down from the paid side onto the island platform (runs -z... along x toward the far end)
   k.portalFloor(mez, -1, sTop, isl0 + 1.0, sTop + sLen, isl1 - 1.0, yC);
-  k.stair(sTop, sx, 1, 0, 2.4, yC, yC - 4.6, GRIME, { run: 0.27, rail: 'both', railMat: M.steel });
+  k.stair(sTop, sx - 1.2, 1, 0, 2.4, yC, yC - 4.6, GRIME, { run: 0.27, rail: 'both', railMat: M.steel });
   for (const wz of [isl0 + 1.0, isl1 - 1.0]) k.box(sTop, yC, wz - 0.03, sTop + sLen, yC + 1.0, wz + 0.03, M.steel, { collide: true });
   k.artSlot('sign', ix0 + 0.03, yC + 2.3, (zx0 + zx1) / 2, 2.4, 0.4, 1, 0, undefined, undefined, 'int.penn_ind_tablet');   // 34 ST · PENN STATION (IND blue)
   for (let x = ix0 + 2; x < ix1; x += 4) P.fluorescent(k, x, -4, yC + Hm, 1.22, 1.5, 0, r.chance(0.3) ? 1 : 0);
@@ -385,7 +438,9 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
     for (let x = px0 + 8; x < px1 - 4; x += 15) k.artSlot('poster', x, yp + 1.5, (side < 0 ? tz0 : tz1) - side * 0.04, 1.1, 1.4, 0, -side, undefined, r.pick(S.AMBIENT));
   }
   k.tess = tessT;
-  k.ceiling(px0, isl0 - tw, px1, isl1 + tw, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
+  const well: [number, number, number, number] = [sTop, isl0 + 1.0, sTop + sLen, isl1 - 1.0];   // open round the stair, tiled up to the mezzanine
+  aroundWell([px0, isl0 - tw, px1, isl1 + tw], well, (a, b, p, q) => k.ceiling(a, b, p, q, yp + Hp, tint(M.ceilingPlaster, '#8a867a')));
+  stairShaft(k, well, yp + Hp, yC, IND_TILE);
   // v4: tag clusters across both track walls, dim work lights along the beds (rails and ties catch light), a signal head
   // with red and green points at each tunnel mouth; the cell's bounce fill cut so the platform tubes pool
   k.fillOf(plat, 0.65);
@@ -419,8 +474,14 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   }
   for (let x = px0 + 2; x < px1; x += 4) P.fluorescent(k, x, sx, yp + Hp, 1.22, 1.6, 0, r.chance(0.25) ? 1 : 0);
   for (const sz of [isl0 - tw + 0.03, isl1 + tw - 0.03]) k.artSlot('sign', (px0 + px1) / 2, yp + 1.6, sz, 2.4, 0.5, 0, sz < sx ? 1 : -1, undefined, undefined, 'int.penn_ind_tablet');
+  k.slot('platform_one', px1 - 12, yp, sx, -Math.PI / 2); k.slot('platform_two', px1 - 13.4, yp, sx + 0.2, Math.PI / 2);   // two people talking, clear of the stair (scenes only: RIZO, the commuter)
   k.marker('wait', px0 + 6, yp + 0.45, sx, 'IND platform bench');
   k.marker('hide', px0 + 1.0, yp, isl1 - 0.6, 'the dark end of the platform');
   S.transitFloor(k, [px0 + 0.4, yp, isl0 + 0.35, px1 - 0.4, yp + Hp, isl1 - 0.35]);
   return plat;
 }
+
+/** Leaflets in the ticket-window racks and fare cards inside the glass (invented operators; real places). */
+const LEAFLETS = ['AMBLETRAK|NORTHEAST CORRIDOR|TIMETABLE', 'LI RAILWAY|BABYLON BRANCH|WEEKDAYS', 'AMBLETRAK|METROFLYER|RESERVED SEATS', 'LI RAILWAY|PORT WASHINGTON|SCHEDULE', 'AMBLETRAK|NIGHT HERON|SLEEPING CARS', 'LI RAILWAY|HUNTINGTON|PORT JEFFERSON', 'AMBLETRAK|CHICAGO|ST. LOUIS', 'LI RAILWAY|SUMMER|TO THE BEACHES'];
+const FARES = ['FARES|NEW HAVEN 6.50|PHILA 7.75|WASH 15.50', 'FARES|BABYLON 2.25|HUNTINGTON 2.60|RONK 3.10', 'FARES|BOSTON 14.00|PROV 12.25|HARTFORD 8.40', 'FARES|PT WASH 1.60|GREAT NECK 1.45|MONTAUK 5.05'];
+

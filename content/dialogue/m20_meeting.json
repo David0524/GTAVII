@@ -37,6 +37,12 @@
       "speaker": "char.howard_lisle",
       "emotion": "soft",
       "text": "Notwithstanding the lieutenant's metaphors. Yes. Every hotel."
+    },
+    {
+      "id": "l7",
+      "speaker": "char.howard_lisle",
+      "emotion": "soft",
+      "text": "And your fee, Nicholas. Six thousand. For the use of the name."
     }
   ]
 }

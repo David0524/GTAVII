@@ -1,6 +1,6 @@
 {
   "id": "dlg.m26_prentiss",
-  "context": "M26 o9. A parked car on W 31st & Fifth. Prentiss counting cash for the firebug. Teddy opens the passenger door.",
+  "context": "M26 o9. A parked car on W 31st & Fifth. Prentiss stands by it, counting cash for the firebug. Teddy steps between him and the driver's door.",
   "lines": [
     {
       "id": "l1",
@@ -25,6 +25,12 @@
       "speaker": "char.teddy_arce",
       "emotion": "cold",
       "text": "I don't need to prove it, Vic. I need you to never come back to Thirty-First."
+    },
+    {
+      "id": "l4b",
+      "speaker": "char.teddy_arce",
+      "emotion": "cold",
+      "text": "And his pay stays here. Thirty-five hundred. The lady with the camera gets hers."
     },
     {
       "id": "l5",

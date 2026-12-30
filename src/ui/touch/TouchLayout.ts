@@ -37,6 +37,9 @@ interface Def {
   in: TouchMode[]; when?: () => boolean;
 }
 
+/** Buttons whose lower edge is under this height share the bottom band with the subtitle (four lines and its margin). */
+const SUB_BAND = 110;
+
 export const STATES: TouchMode[] = ['foot', 'combat', 'drive'];
 
 export class TouchLayout {
@@ -289,11 +292,26 @@ export class TouchLayout {
     this.refresh();
   }
   private refresh() {
-    const st = this.editing?.state ?? this.mode;
+    const st = this.editing?.state ?? this.mode; let moved = false;
     for (const d of this.defs) {
       const on = d.in.includes(st) && (this.editing ? true : d.when?.() ?? true);
-      this.els.get(d.id)!.classList.toggle('off', !on);
+      const c = this.els.get(d.id)!.classList; if (c.contains('off') === on) { c.toggle('off', !on); moved = true; }
     }
+    if (moved) this.reach();
+  }
+  /** How far the shown bottom buttons reach in from each side (gta.css --tc-l / --tc-r), so the subtitle keeps clear of
+   *  them wherever the player moved or resized them. From the slots, not the DOM: no layout read. */
+  private reach() {
+    const lay = settings.get('touchLayout'), lefty = settings.get('touchLeftHanded'), sc = settings.get('touchButtonSize');
+    const st = this.editing?.state ?? this.mode; let l = 0, r = 0;
+    for (const d of this.defs) {
+      if (d.slot === 'menu' || this.els.get(d.id)!.classList.contains('off')) continue;
+      const o = lay[st]?.[d.id] ?? lay['*']?.[d.id] ?? { dx: 0, dy: 0, s: 1 }, k = d.kind === 'small' ? 1 : sc, b = SLOTS[d.slot];
+      const x = b.x * k + o.dx, y = b.y * k + o.dy, w = d.w * o.s * k, h = (d.h ?? d.w) * o.s * k;
+      if (y - h / 2 > SUB_BAND) continue;
+      const e = Math.abs(x) + w / 2; if ((x < 0) !== lefty) l = Math.max(l, e); else r = Math.max(r, e);
+    }
+    const s = document.documentElement.style; s.setProperty('--tc-l', `${Math.round(l)}px`); s.setProperty('--tc-r', `${Math.round(r)}px`);
   }
   setVisible(v: boolean) {
     if (v === this.visible) return; this.visible = v; this.root.classList.toggle('hidden', !v); this.fs.style.display = 'none'; // moved into the Menu sheet
@@ -397,6 +415,7 @@ export class TouchLayout {
       else if (x < 0) { el.style.setProperty(other, `calc(${-x}px + var(--safe-${other[0]}))`); el.style.bottom = `calc(${y}px + var(--safe-b))`; }
       else { el.style.setProperty(side, `calc(${x}px + var(--safe-${side[0]}))`); el.style.bottom = `calc(${y}px + var(--safe-b))`; }
     }
+    this.reach();
   }
 
   // ------------------------------------------------------------------ layout editor

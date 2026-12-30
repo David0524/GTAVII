@@ -15,7 +15,7 @@ const KEEP = 0.6;
 const Y = (c: V3) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
 /** linear mean of each scan's opaque texels (masters under tools/vegetation/masters) */
 export const SCAN_MEAN = {
-  plane: [0.073, 0.157, 0.008], elm: [0.101, 0.184, 0.027], locust: [0.124, 0.186, 0.031], pinoak: [0.105, 0.197, 0.025],
+  plane: [0.073, 0.157, 0.008], elm: [0.096, 0.172, 0.026], locust: [0.102, 0.148, 0.026], pinoak: [0.1, 0.183, 0.023],
   privet: [0.092, 0.17, 0.026], lawn: [0.116, 0.219, 0.022], tuft: [0.042, 0.08, 0.009],
 } as const satisfies Record<string, V3>;
 /** targets, linear: around the measured foliage patch (0.095, 0.150, 0.056), species kept apart by hue and value */
@@ -34,5 +34,8 @@ export function natural(rgb: THREE.Node, key: keyof typeof SCAN_MEAN, shared = f
   const c = rgb as Vec3Node;
   return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, float(KEEP)).mul(shared ? uniform(new THREE.Vector3(g[0], g[1], g[2])) : vec3(g[0], g[1], g[2])) as never as Vec3Node;
 }
+/** the gain natural() applies for a species: for materials that look it up per tree */
+export const naturalGain = (key: keyof typeof SCAN_MEAN): V3 => { if (LEAF_OLD) return [1, 1, 1]; const m = SCAN_MEAN[key], l = Y(m), t = TARGET[key]; return m.map((c, i) => t[i] / (l + (c - l) * KEEP)) as never as V3; };
+export const naturalBy = (rgb: THREE.Node, gain: THREE.Node): Vec3Node => (LEAF_OLD ? rgb as Vec3Node : mix(vec3(dot(rgb as Vec3Node, vec3(0.2126, 0.7152, 0.0722))), rgb as Vec3Node, float(KEEP)).mul(gain as Vec3Node) as never as Vec3Node);
 /** luminance of a scan texel over its mean (~1): a second octave of detail that does not square the colour */
 export const relLum = (rgb: THREE.Node, key: keyof typeof SCAN_MEAN) => dot(rgb as Vec3Node, vec3(0.2126, 0.7152, 0.0722)).div(Y(SCAN_MEAN[key]));

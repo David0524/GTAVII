@@ -5,11 +5,6 @@
   "kind": "color"
  },
  {
-  "src": "tools/vegetation/masters/leaf_plane_normal.png",
-  "out": "public/vegetation/tex/leaf_plane_normal",
-  "kind": "normal"
- },
- {
   "src": "tools/vegetation/masters/bark_plane_albedo.png",
   "out": "public/vegetation/tex/bark_plane_albedo",
   "kind": "color"
@@ -23,11 +18,6 @@
   "src": "tools/vegetation/masters/leaf_elm_albedo.png",
   "out": "public/vegetation/tex/leaf_elm_albedo",
   "kind": "color"
- },
- {
-  "src": "tools/vegetation/masters/leaf_elm_normal.png",
-  "out": "public/vegetation/tex/leaf_elm_normal",
-  "kind": "normal"
  },
  {
   "src": "tools/vegetation/masters/bark_elm_albedo.png",
@@ -45,11 +35,6 @@
   "kind": "color"
  },
  {
-  "src": "tools/vegetation/masters/leaf_locust_normal.png",
-  "out": "public/vegetation/tex/leaf_locust_normal",
-  "kind": "normal"
- },
- {
   "src": "tools/vegetation/masters/bark_locust_albedo.png",
   "out": "public/vegetation/tex/bark_locust_albedo",
   "kind": "color"
@@ -63,11 +48,6 @@
   "src": "tools/vegetation/masters/leaf_pinoak_albedo.png",
   "out": "public/vegetation/tex/leaf_pinoak_albedo",
   "kind": "color"
- },
- {
-  "src": "tools/vegetation/masters/leaf_pinoak_normal.png",
-  "out": "public/vegetation/tex/leaf_pinoak_normal",
-  "kind": "normal"
  },
  {
   "src": "tools/vegetation/masters/bark_pinoak_albedo.png",
@@ -133,5 +113,25 @@
   "src": "tools/vegetation/masters/leaf_privet_albedo.png",
   "out": "public/vegetation/tex/leaf_privet_albedo",
   "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_plane_normal.png",
+  "out": "public/vegetation/tex/leaf_plane_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_elm_normal.png",
+  "out": "public/vegetation/tex/leaf_elm_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_locust_normal.png",
+  "out": "public/vegetation/tex/leaf_locust_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_pinoak_normal.png",
+  "out": "public/vegetation/tex/leaf_pinoak_normal",
+  "kind": "normal"
  }
 ]

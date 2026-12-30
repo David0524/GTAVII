@@ -1,0 +1,10 @@
+/** The Skip button after three fails: the failed card, the hospital card, the custody screen (phone and desktop), and what each does. */
+import { capture, type Shot } from './shots';
+const done: string[] = [];
+const focus = async (p: import('playwright').Page, sel: string) => { await p.waitForTimeout(2600); const n = await p.locator(sel).count(); if (n !== 1) throw new Error(`${sel}: ${n} buttons`); };
+const S = (name: string, q: string, sel: string): Shot => ({ name, q: `screen=hud&canskip=1&${q}`, sizes: ['phone', 'hd'], act: (p) => focus(p, sel) });
+await capture([S('skip_failed', 'mission=fail', '.mc-skip'), S('skip_hospital', 'outcome=hospitalRetry', '.rl-skip'), S('skip_custody', 'outcome=custody', '.cu-skip'),
+  // keys: right once, confirm: Skip runs, not Retry
+  { name: 'skip_failed_keys', q: 'screen=hud&canskip=1&mission=fail', sizes: ['hd'], act: async (p) => { await focus(p, '.mc-skip'); await p.evaluate("window.__sk = []; const h = window.__UI.host; const a = h.skipObjective.bind(h), b = h.retryCheckpoint.bind(h); h.skipObjective = () => { window.__sk.push('skip'); a(); }; h.retryCheckpoint = () => { window.__sk.push('retry'); b(); };"); await p.keyboard.press('ArrowRight', { delay: 80 }); await p.waitForTimeout(250); await p.screenshot({ path: 'shots/ui/skip_focus.png' }); await p.keyboard.press('Enter', { delay: 80 }); await p.waitForTimeout(400); done.push(await p.evaluate('window.__sk.join()')); } },
+  { name: 'skip_failed_default', q: 'screen=hud&canskip=1&mission=fail', sizes: ['hd'], act: async (p) => { await focus(p, '.mc-skip'); await p.evaluate("window.__sk = []; const h = window.__UI.host; h.skipObjective = () => window.__sk.push('skip'); h.retryCheckpoint = () => window.__sk.push('retry');"); await p.keyboard.press('Enter', { delay: 80 }); await p.waitForTimeout(400); done.push(await p.evaluate('window.__sk.join()')); } }]);
+console.log('right + confirm ->', done[0], '| confirm ->', done[1]); process.exit(done[0] === 'skip' && done[1] === 'retry' ? 0 : 1);

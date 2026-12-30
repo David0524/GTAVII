@@ -96,7 +96,7 @@ for (const c of world.chunks as { i: number; j: number }[]) {
   if (!fs.existsSync(f)) continue;
   const buf = fs.readFileSync(f);
   const d = readChunk(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
-  const ox = c.i * world.chunkSize, oz = c.j * world.chunkSize;
+  const ox = (c.i + 0.5) * world.chunkSize, oz = (c.j + 0.5) * world.chunkSize; // POIs are local to the chunk's centre (they were 100 m out both ways)
   for (const p of d.pois) if (p.kind === 2) ents.push([ox + p.x, oz + p.z]);
 }
 // cluster entrances within 140 m into stations
@@ -109,7 +109,8 @@ for (const e of ents) {
 stations.forEach((st, si) => {
   const cx = st.pts.reduce((s, p) => s + p[0], 0) / st.pts.length, cz = st.pts.reduce((s, p) => s + p[1], 0) / st.pts.length;
   const sn = idx.nearest(cx, cz, (r) => /Street$/.test(r.n)).name;
-  const num = sn.match(/(\d+)/)?.[1] ?? '';
+  // a station is named for its street, not for the middle of its entrances (42nd St's run from 40th to 43rd)
+  const near = Number(sn.match(/(\d+)/)?.[1] ?? 0), num = [14, 18, 23, 28, 34, 42].reduce((p, q) => (Math.abs(q - near) < Math.abs(p - near) ? q : p));
   st.pts.forEach((p, k) => places.push({
     id: `ui.subway.${si}.${k}`, name: `${num} St station`, cat: 'subway', x: +p[0].toFixed(1), z: +p[1].toFixed(1), address: addressOf(p[0], p[1]),
     blurb: 'Token 35¢. Stairs down to the mezzanine.', reveal: ['sight', 'enter', 'tip'], sightM: 45, source: 'chunks',

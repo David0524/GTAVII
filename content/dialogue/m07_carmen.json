@@ -1,6 +1,6 @@
 {
   "id": "dlg.m07_carmen",
-  "context": "M7 o3. Carmen's kitchen, Penn South. Rice, beans, the fan on high. She sees everything.",
+  "context": "M7 o3. Carmen's table, Penn South. Rice, beans, the fan on high. She sees everything.",
   "lines": [
     {
       "id": "l1",
@@ -30,13 +30,13 @@
       "id": "l5",
       "speaker": "char.teddy_arce",
       "emotion": "quiet",
-      "text": "Carl's offering work. Two hundred a week. Carrying."
+      "text": "Carl's offering work. A thousand a week. Carrying."
     },
     {
       "id": "l6",
       "speaker": "char.carmen_arce",
       "emotion": "quiet",
-      "text": "Carrying what, Teodoro?"
+      "text": "For a thousand a week? Carrying what, Teodoro?"
     },
     {
       "id": "l7",

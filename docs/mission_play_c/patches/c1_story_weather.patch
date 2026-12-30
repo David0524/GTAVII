@@ -1,0 +1,55 @@
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index 6606c13d..15a052f5 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -40,7 +40,7 @@ export interface MissionGlueDeps {
+   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
+   addMoney: (cents: number) => void;
+   money?: () => number;
+-  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
++  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+   /** play the cutscene that stands in for a dialogue objective (UI) */
+   scene?: MissionHost['scene'];
+   waitTo: (hhmm: string) => void;
+@@ -125,7 +125,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
+     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
+     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', { ...e, cash: e.cash === undefined ? undefined : e.cash / 100 }); }, // the runtime counts cents, the card dollars ("Your cut $38,000" for M3's $380)
+-    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how),
++    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, setWeather: d.setWeather, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how),
+     stage: d.stage, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
+     photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
+     wanted: d.wanted, switchLead: d.switchLead,
+diff --git a/src/main.ts b/src/main.ts
+index 9fe9bb59..cc4fff0c 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1666,6 +1666,7 @@ async function main() {
+       payLead,
+       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+       setDate: (date) => { worldClock.date = date; },
++      setWeather: (w) => { worldClock.weather = w; },
+       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
+       stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return frameSide(ray, player.pos, at, orbit.yaw).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 0471d8cd..76cd4cd0 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -180,6 +180,7 @@ export interface MissionHost {
+   switchLead?(lead: string, to: { x: number; z: number } | null, cut: string): Promise<boolean>;
+   /** the story moves on to this date (YYYY-MM-DD) */
+   setDate?(date: string): void;
++  setWeather?(w: 'clear' | 'overcast' | 'rain'): void;
+   /**
+    * A cutscene stands in for this dialogue: play it and resolve true, or false to have the lines spoken in the world.
+    * Its choices go through choiceSet(), so a lock or an effect works the same in both.
+@@ -609,6 +610,8 @@ export class MissionRuntime {
+     this.host.state().missions[m.id] = 'active';
+     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0, total: 0 };
+     this.host.missionBegin?.(m.id);
++    // a story job brings its own weather (M23 and M25 are written in the rain); after New Game nothing ever changed it
++    if (isMain(m) && m.requires?.weather?.length) { const w = m.requires.weather[0]; this.host.setWeather?.(w === 'rain' || w === 'overcast' ? w : 'clear'); }
+     // a retry from before a change of lead: back to the one who plays that part
+     const lead = fromObjective > 0 ? leadAt(m, fromObjective) : undefined;
+     if (lead && this.host.switchLead && this.host.player().lead !== lead && m.objectives[fromObjective]?.type !== 'switch_to') void this.host.switchLead(lead, null, 'hard').catch(() => false);

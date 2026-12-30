@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { installBuildBudget } from '../src/render/buildBudget';
+import { installBuildBudget, staged } from '../src/render/buildBudget';
 import { warmClasses } from '../src/render/warmup';
 
 const obj = <T extends object>(p: T) => Object.assign(new THREE.Object3D(), p);
@@ -92,6 +92,19 @@ test('a building marked whole builds part by part, draws nothing until all have 
   for (let n = 0; n < 6; n++) { seen.length = 0; const was = b.shown(hero); b.frame(0, () => { for (const o of hero.children) (r._handleObjectFunction as (o: unknown) => void)(o); }); per.push(seen.length); if (was) assert.equal(seen.length, 4); }
   assert.ok(per.every((n) => n === 0 || n === 4), per.join()); assert.equal(per[5], 4); assert.ok(b.shown(hero));
 });
+test('a set whose meshes were met before it was marked whole is still reported complete, and draws nothing until then', () => {
+  // the merged fronts wait in the scene, drawing nothing, while the set is put together; only then does it become a set
+  const f = fake(10), ready = new Set<string>(), P = { isReady: (o: { name: string }) => ready.has(o.name) }, seen: string[] = [], r = f.r as unknown as Record<string, unknown> & typeof f.r; r._pipelines = P;
+  r._objects = { get: (o: { name: string }) => Object.assign(o, { object: o }) as never };
+  const build = r._renderObjectDirect; r._renderObjectDirect = (o) => { build(o); if ((P.isReady as (o: unknown) => boolean)(o)) seen.push(o.name); }; r._handleObjectFunction = r._renderObjectDirect;
+  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, f.now), set = new THREE.Group(), names = ['wall', 'glass', 'roof'];
+  set.add(...names.map((n) => Object.assign(new THREE.Mesh(), { name: n })));
+  const frame = () => { seen.length = 0; b.frame(100, () => { for (const o of set.children) (r._handleObjectFunction as (o: unknown) => void)(o); }); return seen.length; };
+  ready.add('wall').add('glass'); frame(); frame(); assert.equal(b.shown(set), false); // two of them linked for the set before
+  b.hold(set); for (let n = 0; n < 4; n++) { assert.equal(frame(), 0, 'drawn in part'); assert.equal(b.shown(set), false); }
+  ready.add('roof'); for (let n = 0; n < 4; n++) frame();
+  assert.ok(b.shown(set)); assert.equal(seen.length, 3);
+});
 test('what is put off is served by nearness and size, people and cars first, not in drawing order', () => {
   const f = fake(10), eye = new THREE.PerspectiveCamera(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'player', eye);
   const at = (o: THREE.Object3D, x: number) => { o.position.x = x; o.updateMatrixWorld(true); return o; };
@@ -134,4 +147,26 @@ test("the warm pass draws its providers' classes first", () => {
   const s = new THREE.Scene(), g = new THREE.Group(), geo = new THREE.BoxGeometry(), mk = (n: string) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial()); m.name = n; return m; };
   s.add(mk('world')); g.add(mk('car')); s.add(g);
   assert.match(warmClasses(s, 400, g).classes[0], /car/); assert.equal(warmClasses(s, 400, g).count, 2);
+});
+
+test('an object drawn complete once goes straight to three, until something its shader depends on changes', () => {
+  const f = fake(10); let looked = 0, env = 1; const get = f.r._objects.get, ro = new Map<object, object>();
+  const r = f.r as unknown as { _objects: { get: (o: object) => unknown }; _nodes: Record<string, unknown>; _pipelines: { isReady: (x: { object: THREE.Object3D }) => boolean }; _renderObjectDirect: (...a: unknown[]) => void; _handleObjectFunction: unknown };
+  r._objects.get = (o) => { looked++; let q = ro.get(o); if (!q) ro.set(o, (q = { object: o, name: (o as { name: string }).name, camera: undefined })); void get; return q; };
+  r._nodes.getCacheKey = () => env; const linked = new Set<unknown>();
+  r._pipelines = { isReady: (x) => linked.has(x.object) }; const plain = r._renderObjectDirect; r._renderObjectDirect = (o, ...a) => { plain(o, ...a); r._pipelines.isReady(ro.get(o as object) as { object: THREE.Object3D }); }; r._handleObjectFunction = r._renderObjectDirect;
+  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, f.now), h = r._handleObjectFunction as (...a: unknown[]) => void, mat = new THREE.MeshBasicMaterial(), wall = obj({ name: 'wall' }), draw = () => { looked = 0; b.frame(5, () => h(wall, mat)); return looked; };
+  draw(); assert.equal(draw(), 1, 'built, not linked: still checked'); linked.add(wall); draw();
+  assert.equal(draw(), 0, 'complete: no second look'); assert.equal(f.drawn.length, 4, 'and drawn every time');
+  mat.version++; assert.equal(draw(), 1, 'the material changed'); assert.equal(draw(), 0);
+  env = 2; assert.equal(draw(), 1, 'the lights or the environment changed'); assert.equal(draw(), 0);
+});
+
+test('a staged double is reported ready once it has been drawn whole, or once it is gone', async () => {
+  const root = new THREE.Group(), o = new THREE.Object3D(), gone = new THREE.Object3D(); root.add(o, gone); o.visible = false;
+  let drawn = false, ready = 0; const frames: (() => void)[] = [], tick = (f: () => void) => { frames.push(f); }, step = async () => { for (const f of frames.splice(0)) f(); await Promise.resolve(); await Promise.resolve(); };
+  void staged(o, { shown: () => drawn }, tick).then(() => { ready++; }); let left = 0; void staged(gone, { shown: () => false }, tick).then(() => { left++; });
+  for (let k = 0; k < 5; k++) await step();
+  assert.equal(ready, 0); assert.equal(o.visible, true, 'it has to be drawn to get ready'); assert.ok(o.userData.whole);
+  drawn = true; gone.removeFromParent(); await step(); assert.equal(ready, 1); assert.equal(left, 1); assert.equal(frames.length, 0);
 });

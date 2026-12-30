@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_dq_poet",
+  "context": "Two fight fans sharing a slice after midnight.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.bookie_runner",
+      "emotion": "sure",
+      "text": "Okoro in six. I read his poem about it.",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "doubtful",
+      "text": "He rhymed 'canvas'? With what?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.bookie_runner",
+      "emotion": "sure",
+      "text": "'Kansas.' That's where he's sending the other fella.",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    }
+  ]
+}

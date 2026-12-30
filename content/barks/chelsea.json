@@ -1,7 +1,7 @@
 {
   "id": "barks.chelsea",
   "core": true,
-  "note": "Chelsea, W 22nd–29th between 7th and 9th: brownstones and ivy, London Terrace, the hotel on 23rd, the seminary, retired seamen, Puerto Rican families from the Ninth Ave projects, painters. Genteel and nosy.",
+  "note": "Chelsea, W 22nd–29th between 7th and 9th: brownstones and ivy, London Terrace, the hotel on 23rd, the seminary, retired seamen, Puerto Rican neighbors from the Ninth Ave projects, painters. Genteel and nosy.",
   "lines": [
     {
       "context": "greet",
@@ -365,6 +365,81 @@
       "text": "Enough! Off this block! I'm calling the precinct, the councilman, everyone!",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "anxious",
+      "text": "They're looking at everybody. I haven't done anything interesting in years."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Police. On a brownstone block. The petition will be fierce."
+    },
+    {
+      "context": "wanted",
+      "emotion": "helpful",
+      "text": "The garden gate sticks. Lift and push. You didn't hear it from me."
+    },
+    {
+      "context": "bruised",
+      "emotion": "concerned",
+      "text": "You need witch hazel and a chair. I have both."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Is that from a fight, or from the new sidewalk?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "How brave. How stupid, but how brave."
+    },
+    {
+      "context": "sharp",
+      "emotion": "impressed",
+      "text": "Look at that. Somebody in this city still owns an iron."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Off to the opera? The laundromat's the other way."
+    },
+    {
+      "context": "sharp",
+      "emotion": "admiring",
+      "text": "That color! In this light! I'm going to be sick."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "There's ivy on that wall! It's older than your car!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "One way! It's one way! We fought for that sign!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "I'm writing to the block association. Again. With a diagram."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Curtains. Close the curtains. Slowly."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I'm a retired cook. There's nothing in here but recipes."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Go through the garden. The gate sticks. Kick it."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

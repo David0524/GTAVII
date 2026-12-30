@@ -1,0 +1,26 @@
+{
+  "id": "npc.chop_house_waiter",
+  "behaviour": "loiterer",
+  "palette": [
+    "#FFFFFF",
+    "#000000"
+  ],
+  "wardrobe": "Adult, 50s: white jacket, black bow tie, a long apron, a towel over one arm.",
+  "props": [],
+  "schedule": [
+    {
+      "from": "09:00",
+      "to": "20:00",
+      "area": "The Iron Gate Chop House",
+      "activity": "socialize"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Side-activity speaker (N5).",
+  "pronouns": "he"
+}

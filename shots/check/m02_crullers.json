@@ -1,0 +1,966 @@
+{
+ "id": "m02_crullers",
+ "out": [
+  {
+   "shot": "s1",
+   "t": 2.2,
+   "type": "wide",
+   "faults": [
+    "lens moved 2.9 m off its mark",
+    "something at the lens covers 100% (buildings)"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -3,
+    "pulled": 2.93,
+    "lum": 0.304,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": -0.8,
+      "y": 0.25,
+      "size": 0.15,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 2.2
+     },
+     "odessa": {
+      "inside": true,
+      "x": 0.52,
+      "y": 0.08,
+      "size": 0.07,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.108,
+      "d": 4.4
+     },
+     "prentiss": {
+      "inside": false,
+      "x": 7.43,
+      "y": 1.93,
+      "size": 0.12,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 2.8
+     }
+    }
+   },
+   "waited": 8143
+  },
+  {
+   "shot": "s2",
+   "t": 2.45,
+   "type": "medium",
+   "line": "Folks! Vic Prentiss. New management. I brought crullers. Who's the desk man?",
+   "speaker": "prentiss",
+   "faults": [
+    "something at the lens covers 100% (buildings)",
+    "prentiss speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -1,
+    "pulled": 0,
+    "lum": 0.339,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": -1.77,
+      "y": -0.66,
+      "size": 0.21,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 2.6
+     },
+     "odessa": {
+      "inside": false,
+      "x": 7.57,
+      "y": -1.19,
+      "size": 0.13,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.1
+     },
+     "prentiss": {
+      "inside": true,
+      "x": 0.33,
+      "y": 0.12,
+      "size": 0.29,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.085,
+      "d": 1.9
+     }
+    }
+   },
+   "waited": 7316
+  },
+  {
+   "shot": "s2",
+   "t": 2.3,
+   "type": "medium",
+   "line": "Folks! Vic Prentiss. New management. I brought crullers. Who's the desk man?",
+   "speaker": "prentiss",
+   "faults": [
+    "something at the lens covers 100% (buildings)",
+    "prentiss speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -1,
+    "pulled": 0,
+    "lum": 0.334,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": -1.74,
+      "y": -0.65,
+      "size": 0.2,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 2.6
+     },
+     "odessa": {
+      "inside": false,
+      "x": 7.4,
+      "y": -1.16,
+      "size": 0.13,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.1
+     },
+     "prentiss": {
+      "inside": true,
+      "x": 0.34,
+      "y": 0.12,
+      "size": 0.28,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.09,
+      "d": 1.9
+     }
+    }
+   },
+   "waited": 5561
+  },
+  {
+   "shot": "s3",
+   "t": 1.78,
+   "type": "close",
+   "line": "I am. Desk opens at eleven.",
+   "speaker": "teddy",
+   "faults": [
+    "lens moved 0.5 m off its mark",
+    "teddy speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -1,
+    "pulled": 0.52,
+    "lum": 0.223,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": true,
+      "x": -0.47,
+      "y": 0.46,
+      "size": 0.83,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.218,
+      "d": 1.4
+     },
+     "odessa": {
+      "inside": false,
+      "x": -2.28,
+      "y": -0.07,
+      "size": 0.25,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.5
+     },
+     "prentiss": {
+      "inside": false,
+      "x": -9.39,
+      "y": -8.35,
+      "size": 1.04,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 1.1
+     }
+    }
+   },
+   "waited": 7199
+  },
+  {
+   "shot": "s3",
+   "t": 1.45,
+   "type": "close",
+   "line": "I am. Desk opens at eleven.",
+   "speaker": "teddy",
+   "faults": [
+    "lens moved 0.5 m off its mark",
+    "teddy speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -1,
+    "pulled": 0.52,
+    "lum": 0.223,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": true,
+      "x": -0.48,
+      "y": 0.45,
+      "size": 0.83,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.218,
+      "d": 1.4
+     },
+     "odessa": {
+      "inside": false,
+      "x": -2.3,
+      "y": -0.07,
+      "size": 0.25,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.5
+     },
+     "prentiss": {
+      "inside": false,
+      "x": -8.69,
+      "y": -7.98,
+      "size": 1.01,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 1.1
+     }
+    }
+   },
+   "waited": 5320
+  },
+  {
+   "shot": "s4",
+   "t": 3.3,
+   "type": "medium",
+   "line": "Teddy, right? Can I call you Teddy? Manny told me all about you.",
+   "speaker": "prentiss",
+   "faults": [
+    "something at the lens covers 100% (buildings)",
+    "prentiss speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": 0,
+    "pulled": 0,
+    "lum": 0.385,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": -1.6,
+      "y": -0.61,
+      "size": 0.22,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 3.1
+     },
+     "odessa": {
+      "inside": false,
+      "x": 4.95,
+      "y": -0.75,
+      "size": 0.15,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.5
+     },
+     "prentiss": {
+      "inside": true,
+      "x": 0.31,
+      "y": 0.07,
+      "size": 0.26,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.088,
+      "d": 2.6
+     }
+    }
+   },
+   "waited": 7879
+  },
+  {
+   "shot": "s4",
+   "t": 7.57,
+   "type": "medium",
+   "line": "Big changes. Good changes. Anybody here ever dream about Florida? We help. Cash help.",
+   "speaker": "prentiss",
+   "faults": [
+    "something at the lens covers 100% (buildings)",
+    "prentiss speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": 0,
+    "pulled": 0,
+    "lum": 0.384,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": -1.58,
+      "y": -0.61,
+      "size": 0.22,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 3.1
+     },
+     "odessa": {
+      "inside": false,
+      "x": 4.95,
+      "y": -0.75,
+      "size": 0.15,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.5
+     },
+     "prentiss": {
+      "inside": true,
+      "x": 0.31,
+      "y": 0.08,
+      "size": 0.26,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.088,
+      "d": 2.6
+     }
+    }
+   },
+   "waited": 5778
+  },
+  {
+   "shot": "s4",
+   "t": 4.7,
+   "type": "medium",
+   "line": "Teddy, right? Can I call you Teddy? Manny told me all about you.",
+   "speaker": "prentiss",
+   "faults": [
+    "something at the lens covers 100% (buildings)",
+    "prentiss speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": 0,
+    "pulled": 0,
+    "lum": 0.383,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": -1.58,
+      "y": -0.61,
+      "size": 0.22,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 3.1
+     },
+     "odessa": {
+      "inside": false,
+      "x": 4.98,
+      "y": -0.76,
+      "size": 0.15,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.5
+     },
+     "prentiss": {
+      "inside": true,
+      "x": 0.34,
+      "y": 0.11,
+      "size": 0.26,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.087,
+      "d": 2.6
+     }
+    }
+   },
+   "waited": 7403
+  },
+  {
+   "shot": "s5",
+   "t": 2.66,
+   "type": "medium close",
+   "line": "I've seen Florida, Mr. Prentiss. It's where they send you to die.",
+   "speaker": "odessa",
+   "faults": [
+    "odessa speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -1,
+    "pulled": 0,
+    "lum": 0.473,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": 11.11,
+      "y": -0.09,
+      "size": 0.12,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 5.4
+     },
+     "odessa": {
+      "inside": true,
+      "x": -0.3,
+      "y": 0.3,
+      "size": 0.41,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.124,
+      "d": 1.7
+     },
+     "prentiss": {
+      "inside": false,
+      "x": -77.19,
+      "y": 18.02,
+      "size": 0.19,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 3.6
+     }
+    }
+   },
+   "waited": 8087
+  },
+  {
+   "shot": "s5",
+   "t": 2.3,
+   "type": "medium close",
+   "line": "I've seen Florida, Mr. Prentiss. It's where they send you to die.",
+   "speaker": "odessa",
+   "faults": [
+    "odessa speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -1,
+    "pulled": 0,
+    "lum": 0.474,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": 11.07,
+      "y": -0.09,
+      "size": 0.12,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 5.4
+     },
+     "odessa": {
+      "inside": true,
+      "x": -0.3,
+      "y": 0.3,
+      "size": 0.41,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.123,
+      "d": 1.7
+     },
+     "prentiss": {
+      "inside": false,
+      "x": -74.58,
+      "y": 17.4,
+      "size": 0.19,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 3.6
+     }
+    }
+   },
+   "waited": 7305
+  },
+  {
+   "shot": "s6",
+   "t": 2.66,
+   "type": "two-shot",
+   "line": "Odessa! Can I call you Odessa? Everybody wants something. Here's my card.",
+   "speaker": "prentiss",
+   "faults": [
+    "something at the lens covers 100% (buildings)",
+    "prentiss speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0.1,
+    "pitch": -4,
+    "pulled": 0,
+    "lum": 0.378,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": -4.23,
+      "y": -0.07,
+      "size": 0.09,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 5.3
+     },
+     "odessa": {
+      "inside": true,
+      "x": 0.57,
+      "y": 0.04,
+      "size": 0.19,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.131,
+      "d": 2.5
+     },
+     "prentiss": {
+      "inside": true,
+      "x": -0.53,
+      "y": 0.56,
+      "size": 0.21,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.113,
+      "d": 2.2
+     }
+    }
+   },
+   "waited": 9138
+  },
+  {
+   "shot": "s6",
+   "t": 2.3,
+   "type": "two-shot",
+   "line": "Odessa! Can I call you Odessa? Everybody wants something. Here's my card.",
+   "speaker": "prentiss",
+   "faults": [
+    "something at the lens covers 100% (buildings)",
+    "prentiss speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0.1,
+    "pitch": -4,
+    "pulled": 0,
+    "lum": 0.378,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": -4.23,
+      "y": -0.06,
+      "size": 0.09,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 5.3
+     },
+     "odessa": {
+      "inside": true,
+      "x": 0.57,
+      "y": 0.04,
+      "size": 0.19,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.138,
+      "d": 2.5
+     },
+     "prentiss": {
+      "inside": true,
+      "x": -0.5,
+      "y": 0.53,
+      "size": 0.21,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.103,
+      "d": 2.2
+     }
+    }
+   },
+   "waited": 10702
+  },
+  {
+   "shot": "s7",
+   "t": 2.3,
+   "type": "choice hold",
+   "faults": [],
+   "m": {
+    "roll": 0,
+    "pitch": -39,
+    "pulled": 0,
+    "lum": 0.299,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": -1.12,
+      "y": 1.72,
+      "size": 0.28,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 2.4
+     },
+     "odessa": {
+      "inside": false,
+      "x": -5.39,
+      "y": 9.33,
+      "size": 0.18,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 3.7
+     },
+     "prentiss": {
+      "inside": false,
+      "x": 1.42,
+      "y": 0.37,
+      "size": 0.65,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 1
+     }
+    }
+   },
+   "waited": 5035
+  },
+  {
+   "shot": "s8a",
+   "t": 2.15,
+   "type": "close",
+   "line": "I'll keep it by the phone. In case of fire.",
+   "speaker": "teddy",
+   "faults": [
+    "lens moved 0.5 m off its mark",
+    "teddy speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -1,
+    "pulled": 0.52,
+    "lum": 0.223,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": true,
+      "x": -0.47,
+      "y": 0.46,
+      "size": 0.84,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.218,
+      "d": 1.4
+     },
+     "odessa": {
+      "inside": false,
+      "x": -2.31,
+      "y": -0.07,
+      "size": 0.25,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.5
+     },
+     "prentiss": {
+      "inside": false,
+      "x": -8.89,
+      "y": -8.11,
+      "size": 1.02,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 1.1
+     }
+    }
+   },
+   "waited": 7052
+  },
+  {
+   "shot": "s8a",
+   "t": 2,
+   "type": "close",
+   "line": "I'll keep it by the phone. In case of fire.",
+   "speaker": "teddy",
+   "faults": [
+    "lens moved 0.5 m off its mark",
+    "teddy speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -1,
+    "pulled": 0.52,
+    "lum": 0.223,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": true,
+      "x": -0.45,
+      "y": 0.46,
+      "size": 0.84,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.218,
+      "d": 1.4
+     },
+     "odessa": {
+      "inside": false,
+      "x": -2.31,
+      "y": -0.07,
+      "size": 0.25,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.5
+     },
+     "prentiss": {
+      "inside": false,
+      "x": -8.89,
+      "y": -7.99,
+      "size": 1.02,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 1.1
+     }
+    }
+   },
+   "waited": 6600
+  },
+  {
+   "shot": "s9",
+   "t": 3.01,
+   "type": "wide",
+   "line": "Ha! I like him. I like you, Teddy. We're gonna be friends.",
+   "speaker": "prentiss",
+   "faults": [
+    "something at the lens covers 100% (buildings)",
+    "prentiss speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -5,
+    "pulled": 0,
+    "lum": 0.314,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": 1.45,
+      "y": -0.29,
+      "size": 0.14,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 2.7
+     },
+     "odessa": {
+      "inside": false,
+      "x": -1.71,
+      "y": -0.04,
+      "size": 0.08,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.7
+     },
+     "prentiss": {
+      "inside": true,
+      "x": 0,
+      "y": 0.33,
+      "size": 0.07,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.229,
+      "d": 5.6
+     }
+    }
+   },
+   "waited": 8214
+  },
+  {
+   "shot": "s9",
+   "t": 2.7,
+   "type": "wide",
+   "line": "Ha! I like him. I like you, Teddy. We're gonna be friends.",
+   "speaker": "prentiss",
+   "faults": [
+    "something at the lens covers 100% (buildings)",
+    "prentiss speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -5,
+    "pulled": 0,
+    "lum": 0.313,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": false,
+      "x": 1.45,
+      "y": -0.29,
+      "size": 0.14,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 2.7
+     },
+     "odessa": {
+      "inside": false,
+      "x": -1.71,
+      "y": -0.04,
+      "size": 0.08,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.7
+     },
+     "prentiss": {
+      "inside": true,
+      "x": -0.01,
+      "y": 0.32,
+      "size": 0.07,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.121,
+      "d": 5.3
+     }
+    }
+   },
+   "waited": 8458
+  },
+  {
+   "shot": "s8b",
+   "t": 2.45,
+   "type": "close",
+   "line": "Put it with the crullers, Mr. Prentiss. Somewhere you can find it.",
+   "speaker": "teddy",
+   "faults": [
+    "lens moved 0.5 m off its mark",
+    "teddy speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -1,
+    "pulled": 0.52,
+    "lum": 0.222,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": true,
+      "x": -0.49,
+      "y": 0.45,
+      "size": 0.83,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.218,
+      "d": 1.4
+     },
+     "odessa": {
+      "inside": false,
+      "x": -2.34,
+      "y": -0.07,
+      "size": 0.25,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.5
+     },
+     "prentiss": {
+      "inside": false,
+      "x": -8.98,
+      "y": -8.15,
+      "size": 1.03,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 1.1
+     }
+    }
+   },
+   "waited": 6600
+  },
+  {
+   "shot": "s8b",
+   "t": 2.3,
+   "type": "close",
+   "line": "Put it with the crullers, Mr. Prentiss. Somewhere you can find it.",
+   "speaker": "teddy",
+   "faults": [
+    "lens moved 0.5 m off its mark",
+    "teddy speaks behind buildings"
+   ],
+   "m": {
+    "roll": 0,
+    "pitch": -1,
+    "pulled": 0.52,
+    "lum": 0.223,
+    "near": 15,
+    "people": {
+     "teddy": {
+      "inside": true,
+      "x": -0.47,
+      "y": 0.46,
+      "size": 0.83,
+      "covered": 5,
+      "by": "buildings",
+      "face": 0.217,
+      "d": 1.4
+     },
+     "odessa": {
+      "inside": false,
+      "x": -2.32,
+      "y": -0.07,
+      "size": 0.25,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 4.5
+     },
+     "prentiss": {
+      "inside": false,
+      "x": -8.9,
+      "y": -8,
+      "size": 1.02,
+      "covered": 0,
+      "by": "",
+      "face": -1,
+      "d": 1.1
+     }
+    }
+   },
+   "waited": 7086
+  }
+ ],
+ "errors": []
+}

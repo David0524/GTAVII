@@ -1,0 +1,28 @@
+From 61eb5d216c207676da376ad94319fcc0bdb4641f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:35:53 +0000
+Subject: [PATCH] Test: the headless player plays the rhythm game (it no longer
+ finishes by itself)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ tests/missions.test.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/missions.test.ts b/tests/missions.test.ts
+index 574ffdb1..8997510d 100644
+--- a/tests/missions.test.ts
++++ b/tests/missions.test.ts
+@@ -26,7 +26,7 @@ function play(m: MissionDef) {
+     loadDialogue: async (id) => { const f = `content/dialogue/${id.replace(/^dlg\./, '')}.json`; if (!fs.existsSync(f)) { missingDialogue.push(id); return null; } return JSON.parse(fs.readFileSync(f, 'utf8')); },
+     say: async () => {}, choose: async () => '0',
+     objective: (o) => { target = o?.target; if (o) log.push(o.text); }, notify: () => {}, discover: () => {},
+-    missionEnd: (e) => { end = e.result; }, addMoney: () => {},
++    rhythmState: () => 'done' /* played */, missionEnd: (e) => { end = e.result; }, addMoney: () => {},
+   };
+   const rt = new MissionRuntime(host, places, new Map([[m.id, m]]), interiors, placeRecs);
+   rt.begin(m);
+-- 
+2.43.0
+

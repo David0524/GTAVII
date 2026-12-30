@@ -43,6 +43,12 @@
       "speaker": "char.rita_haines",
       "emotion": "low",
       "text": "Ten years behind this bar, sugar. I don't see a thing till you show me."
+    },
+    {
+      "id": "l8",
+      "speaker": "char.rita_haines",
+      "emotion": "warm",
+      "text": "The club passed a hat. Six hundred, for film. Don't stop at one picture."
     }
   ]
 }

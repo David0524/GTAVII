@@ -1,0 +1,781 @@
+{
+ "note": "Block 1051: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/1051.json",
+ "buildings": [
+  {
+   "building": 920076,
+   "new": true,
+   "replaces": [
+    3471
+   ],
+   "lot": "1051/36",
+   "name": null,
+   "address": "581 Ninth Avenue / 400 West 42nd Street, southwest corner",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.8,
+     "ring": [
+      [
+       -1171.9,
+       -1527.6
+      ],
+      [
+       -1184.2,
+       -1527.5
+      ],
+      [
+       -1184.2,
+       -1521.6
+      ],
+      [
+       -1184.2,
+       -1518
+      ],
+      [
+       -1196.3,
+       -1518
+      ],
+      [
+       -1196.4,
+       -1533.8
+      ],
+      [
+       -1186,
+       -1533.9
+      ],
+      [
+       -1171.9,
+       -1533.9
+      ],
+      [
+       -1171.9,
+       -1532.7
+      ],
+      [
+       -1171.9,
+       -1527.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3471: about 189 of 800 m2"
+  },
+  {
+   "building": 920077,
+   "new": true,
+   "replaces": [
+    3471
+   ],
+   "lot": "1051/138",
+   "name": null,
+   "address": "406 West 42nd Street",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.5,
+     "ring": [
+      [
+       -1196.4,
+       -1533.8
+      ],
+      [
+       -1196.3,
+       -1518
+      ],
+      [
+       -1196.3,
+       -1515.7
+      ],
+      [
+       -1196.3,
+       -1509.6
+      ],
+      [
+       -1202.2,
+       -1509.6
+      ],
+      [
+       -1202.2,
+       -1515.3
+      ],
+      [
+       -1202.3,
+       -1533.8
+      ],
+      [
+       -1196.4,
+       -1533.8
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3471: about 189 of 800 m2"
+  },
+  {
+   "building": 920078,
+   "new": true,
+   "replaces": [
+    1653
+   ],
+   "lot": "1051/43",
+   "name": null,
+   "address": "420 West 42nd Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -1270.2,
+       -1503.3
+      ],
+      [
+       -1270.2,
+       -1506.9
+      ],
+      [
+       -1271.2,
+       -1506.9
+      ],
+      [
+       -1271.3,
+       -1533.8
+      ],
+      [
+       -1263.4,
+       -1533.7
+      ],
+      [
+       -1263.6,
+       -1506.6
+      ],
+      [
+       -1262.4,
+       -1506.6
+      ],
+      [
+       -1262,
+       -1503.3
+      ],
+      [
+       -1270.2,
+       -1503.3
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 1653: about 463 of 689 m2"
+  },
+  {
+   "building": 920079,
+   "new": true,
+   "replaces": [
+    184
+   ],
+   "lot": "1051/49",
+   "name": null,
+   "address": "432 West 42nd Street, corner of Dyer Avenue",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -1302.2,
+       -1503.2
+      ],
+      [
+       -1310.1,
+       -1503.3
+      ],
+      [
+       -1310.2,
+       -1513.8
+      ],
+      [
+       -1313.5,
+       -1513.8
+      ],
+      [
+       -1313.9,
+       -1516.7
+      ],
+      [
+       -1301.9,
+       -1518.8
+      ],
+      [
+       -1301.8,
+       -1527.1
+      ],
+      [
+       -1301.7,
+       -1533.7
+      ],
+      [
+       -1293.6,
+       -1533.6
+      ],
+      [
+       -1293.9,
+       -1513.8
+      ],
+      [
+       -1294,
+       -1503
+      ],
+      [
+       -1302.2,
+       -1503.2
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 184: about 171 of 736 m2"
+  },
+  {
+   "building": 920080,
+   "new": true,
+   "replaces": [
+    184
+   ],
+   "lot": "1051/50",
+   "name": null,
+   "address": "434 West 42nd Street",
+   "built": null,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -1302,
+       -1526.8
+      ],
+      [
+       -1312.1,
+       -1527.1
+      ],
+      [
+       -1312.5,
+       -1533.7
+      ],
+      [
+       -1301.8,
+       -1533.6
+      ],
+      [
+       -1302,
+       -1526.8
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 184: about 171 of 736 m2"
+  },
+  {
+   "building": 920081,
+   "new": true,
+   "replaces": [
+    184
+   ],
+   "lot": "1051/51",
+   "name": null,
+   "address": "436 West 42nd Street",
+   "built": null,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -1310.2,
+       -1513.8
+      ],
+      [
+       -1310.1,
+       -1503.3
+      ],
+      [
+       -1314.3,
+       -1503.4
+      ],
+      [
+       -1316.7,
+       -1503.4
+      ],
+      [
+       -1316.7,
+       -1516.2
+      ],
+      [
+       -1313.9,
+       -1516.7
+      ],
+      [
+       -1313.5,
+       -1513.8
+      ],
+      [
+       -1310.2,
+       -1513.8
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 184: about 171 of 736 m2"
+  },
+  {
+   "building": 920082,
+   "new": true,
+   "replaces": [
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    450,
+    451,
+    452
+   ],
+   "lot": "1051/1",
+   "name": null,
+   "address": "454-468 Tenth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -1331.8,
+       -1503.5
+      ],
+      [
+       -1324.4,
+       -1503.5
+      ],
+      [
+       -1324.5,
+       -1517.9
+      ],
+      [
+       -1324.5,
+       -1533.7
+      ],
+      [
+       -1316.8,
+       -1533.7
+      ],
+      [
+       -1316.7,
+       -1516.2
+      ],
+      [
+       -1316.7,
+       -1503.4
+      ],
+      [
+       -1314.3,
+       -1503.4
+      ],
+      [
+       -1310.1,
+       -1503.3
+      ],
+      [
+       -1302.2,
+       -1503.2
+      ],
+      [
+       -1294,
+       -1503
+      ],
+      [
+       -1294.1,
+       -1496.5
+      ],
+      [
+       -1324.4,
+       -1497
+      ],
+      [
+       -1361.1,
+       -1488.4
+      ],
+      [
+       -1367.8,
+       -1488.4
+      ],
+      [
+       -1400.2,
+       -1488.2
+      ],
+      [
+       -1408,
+       -1482.4
+      ],
+      [
+       -1409.1,
+       -1484
+      ],
+      [
+       -1415.5,
+       -1484.1
+      ],
+      [
+       -1415.6,
+       -1493.7
+      ],
+      [
+       -1415.8,
+       -1533.5
+      ],
+      [
+       -1361.1,
+       -1533.6
+      ],
+      [
+       -1361.1,
+       -1521.6
+      ],
+      [
+       -1361.1,
+       -1503.7
+      ],
+      [
+       -1346.4,
+       -1503.6
+      ],
+      [
+       -1331.8,
+       -1503.5
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 180: about 161 of 1196 m2; 181: about 537 of 1324 m2; 182: about 667 of 736 m2; 450: about 320 of 460 m2; 451: about 234 of 300 m2; 452: about 180 of 240 m2"
+  },
+  {
+   "building": 920083,
+   "new": true,
+   "replaces": [
+    3471
+   ],
+   "lot": "1051/135",
+   "name": null,
+   "address": "579 Ninth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.8,
+     "ring": [
+      [
+       -1171.9,
+       -1527.6
+      ],
+      [
+       -1171.8,
+       -1521.6
+      ],
+      [
+       -1184.2,
+       -1521.6
+      ],
+      [
+       -1184.2,
+       -1527.5
+      ],
+      [
+       -1171.9,
+       -1527.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3471: about 189 of 800 m2"
+  },
+  {
+   "building": 920084,
+   "new": true,
+   "replaces": [
+    3471,
+    3472
+   ],
+   "lot": "1051/35",
+   "name": null,
+   "address": "577 Ninth Avenue",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9.4,
+     "ring": [
+      [
+       -1171.8,
+       -1521.6
+      ],
+      [
+       -1171.8,
+       -1515.7
+      ],
+      [
+       -1184.2,
+       -1515.7
+      ],
+      [
+       -1184.2,
+       -1518
+      ],
+      [
+       -1184.2,
+       -1521.6
+      ],
+      [
+       -1171.8,
+       -1521.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3471: about 189 of 800 m2; 3472: about 144 of 492 m2"
+  },
+  {
+   "building": 920085,
+   "new": true,
+   "replaces": [
+    3471,
+    3472
+   ],
+   "lot": "1051/33",
+   "name": null,
+   "address": "573-575 Ninth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.8,
+     "ring": [
+      [
+       -1184.2,
+       -1515.7
+      ],
+      [
+       -1171.8,
+       -1515.7
+      ],
+      [
+       -1171.7,
+       -1503.7
+      ],
+      [
+       -1202.1,
+       -1503.6
+      ],
+      [
+       -1202.2,
+       -1509.6
+      ],
+      [
+       -1196.3,
+       -1509.6
+      ],
+      [
+       -1196.3,
+       -1515.7
+      ],
+      [
+       -1184.2,
+       -1515.7
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3471: about 189 of 800 m2; 3472: about 144 of 492 m2"
+  },
+  {
+   "building": 920086,
+   "new": true,
+   "replaces": [
+    3472
+   ],
+   "lot": "1051/32",
+   "name": null,
+   "address": "571 Ninth Avenue",
+   "built": null,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 3.7,
+     "ring": [
+      [
+       -1171.7,
+       -1503.7
+      ],
+      [
+       -1171.7,
+       -1503.6
+      ],
+      [
+       -1171.7,
+       -1497.9
+      ],
+      [
+       -1178,
+       -1497.9
+      ],
+      [
+       -1201.6,
+       -1497.9
+      ],
+      [
+       -1202.1,
+       -1497.9
+      ],
+      [
+       -1202.1,
+       -1503.6
+      ],
+      [
+       -1171.7,
+       -1503.7
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3472: about 144 of 492 m2"
+  }
+ ],
+ "open": [
+  {
+   "address": "416-418 West 42nd Street",
+   "building": [
+    173
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "422 West 42nd Street",
+   "building": [
+    1653
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "424 West 42nd Street, corner of Dyer Avenue",
+   "building": [
+    1653
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "440-442 West 42nd Street",
+   "building": [
+    182
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "444-450 West 42nd Street",
+   "why": "height not known"
+  },
+  {
+   "address": "567-569 Ninth Avenue",
+   "building": [
+    3473
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "420 West 41st Street (photo captioned 563 West 41st)",
+   "building": [
+    3841
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

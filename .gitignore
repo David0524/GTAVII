@@ -63,3 +63,15 @@ shots/perf/
 tools/gi/out/
 shots/gi/.*
 shots/gi/gpu*
+shots/cine/luma/
+shots/ui/scenes*/
+shots/ui/subaudit/
+
+# mission play: raw run folders (every frame, traces); the board (shots/missions/*.jpg) and the record (docs/bot_runs/) are committed
+shots/missions/*/
+
+# tools/load/first.ts (build step)
+*.first.ktx2
+*.low.ktx2
+/public/textures/interiors/*/256/
+/public/textures/first.json

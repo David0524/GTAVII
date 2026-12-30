@@ -125,6 +125,7 @@ test('tackle: the context button finishes a foot chase on the quarry; non-lethal
   for (let i = 0; i < 6 && !got.some((e) => e.hit); i++) { r.step(1); r.g.tackle(); }
   assert.ok(got.some((e) => e.hit && e.target === 'snatcher' && e.quarry), JSON.stringify(got));
   assert.ok(r.g.ai.agents.get('snatcher')!.alive, 'non-lethal');
+  { const hit = got.find((e) => e.hit); assert.ok(!r.g.ai.agents.get('snatcher')!.knockedOut, 'he does not fall before he is touched'); assert.ok(hit.run.touchIn >= TACKLE.handsUpS && hit.run.touchIn < 0.5 && hit.run.speed <= 9, JSON.stringify(hit.run)); r.step(hit.run.touchIn + 0.05); }
   assert.ok(r.g.ai.agents.get('snatcher')!.knockedOut, 'down and pinned');
   assert.ok(!r.g.policeSys.reports.length, 'a citizen\'s arrest is no crime');
   r.step(TACKLE.stun + 1);
@@ -136,7 +137,7 @@ test('tackle: the context button finishes a foot chase on the quarry; non-lethal
   r2.g.spawnCombatant({ id: 'bystander', faction: 'hood', squad: 'b', pos: [0, 0, -1.5], weapon: null, hp: 40 });
   r2.g.setContext({ speed: 6, sprinting: true });
   const crimes: string[] = []; r2.g.on('crimeWitnessed', (e: any) => crimes.push(JSON.stringify(e)));
-  r2.g.tackle();
+  r2.g.tackle(); r2.step(0.6);
   assert.ok(crimes.some((c) => c.includes('assault')), 'tackling a bystander is an assault');
   r2.step(TACKLE.stun + 1);
   assert.notEqual(r2.g.ai.agents.get('bystander')!.state, 'down', 'a bystander gets up and runs');

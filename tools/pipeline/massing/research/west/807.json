@@ -1,0 +1,170 @@
+{
+ "note": "Block 807: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/807.json",
+ "buildings": [
+  {
+   "building": 920050,
+   "new": true,
+   "replaces": [],
+   "lot": "807/48",
+   "name": null,
+   "address": "108 West 32nd Street (caption partly cut off)",
+   "built": "not found",
+   "storeys": "about 7 (counted in the 1980s photo)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 23.5,
+     "ring": [
+      [
+       -377,
+       -735.7
+      ],
+      [
+       -376.9,
+       -708.9
+      ],
+      [
+       -389.6,
+       -708.9
+      ],
+      [
+       -389.7,
+       -735.7
+      ],
+      [
+       -377,
+       -735.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920051,
+   "new": true,
+   "replaces": [],
+   "lot": "807/58",
+   "name": null,
+   "address": "130-132 West 32nd Street (caption cut off; lot now under 132 West 32nd)",
+   "built": "not found",
+   "storeys": "about 3 (signs hide the lower floors)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -452.1,
+       -735.9
+      ],
+      [
+       -445.5,
+       -735.9
+      ],
+      [
+       -445.3,
+       -708.3
+      ],
+      [
+       -452.1,
+       -708.4
+      ],
+      [
+       -452.1,
+       -735.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920052,
+   "new": true,
+   "replaces": [],
+   "lot": "807/59",
+   "name": null,
+   "address": "134-136 West 32nd Street (lot now under 132 West 32nd)",
+   "built": "not found",
+   "storeys": "about 7 (counted in the 1980s photo)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 25.5,
+     "ring": [
+      [
+       -467,
+       -735.9
+      ],
+      [
+       -452.1,
+       -735.9
+      ],
+      [
+       -452.1,
+       -708.4
+      ],
+      [
+       -457.2,
+       -708.5
+      ],
+      [
+       -457.2,
+       -706.3
+      ],
+      [
+       -468.5,
+       -706.4
+      ],
+      [
+       -468.4,
+       -710
+      ],
+      [
+       -468.5,
+       -719.7
+      ],
+      [
+       -467.1,
+       -719.8
+      ],
+      [
+       -467,
+       -735.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "building": 5157,
+   "address": "109-111 West 31st Street (lot later part of 1-807-7502)",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "128 West 32nd Street (lot now under 132 West 32nd)",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

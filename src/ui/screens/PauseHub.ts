@@ -81,7 +81,7 @@ export class PauseHub {
     if (t.group) this.lastInGroup.set(t.group, t.id);
     // header (DESIGN_A): the screen's name large on the left, where/when under it; tabs with icons; money and resume on the right
     const title = (t.group && !this.only ? this.entries.find((e) => e.group === t.group)?.label : t.label) ?? t.label;
-    const stt = this.status?.();
+    const stt = this.only ? undefined : this.status?.(); // before a game there is no street, clock or money
     const sentence = (x: string) => x.charAt(0) + x.slice(1).toLowerCase();
     this.tabsEl.innerHTML = `<div class="hub-title"><b>${esc(sentence(title))}</b>${stt ? `<small>${esc(stt.place)}<i></i>${esc(stt.time)}</small>` : ''}</div>`
       + `<nav class="hub-tabs">${st === 'touch' ? '' : `<span class="hint">${glyph('tabPrev', st)}</span>`}${this.entries.map((e) => `<button data-t="${e.id}" class="${(e.group ? t.group === e.group : e.id === t.id) ? 'active' : ''}"><span>${esc(sentence(e.label))}</span></button>`).join('')}${st === 'touch' ? '' : `<span class="hint">${glyph('tabNext', st)}</span>`}</nav>`
@@ -97,7 +97,7 @@ export class PauseHub {
     t.open((items, keep, focus) => { this.nav.set(items, keep); if (focus != null) this.nav.focus(Math.min(focus, items.length - 1)); });
     this.foot.innerHTML = st === 'touch'
       ? `<span>Tap to choose</span>${t.hint ? `<span>${t.hint}</span>` : ''}`
-      : `<span>${glyph('confirm', st)} Select</span><span>${glyph('back', st)} Back</span><span>${glyph('pause', st)} Resume</span>${t.hint ? `<span>${t.hint}</span>` : ''}`;
+      : `<span>${glyph('confirm', st)} Select</span><span>${glyph('back', st)} Back</span>${this.only ? '' : `<span>${glyph('pause', st)} Resume</span>`}${t.hint ? `<span>${t.hint}</span>` : ''}`;
   }
 
   update(dt: number) {
@@ -105,6 +105,11 @@ export class PauseHub {
     if (this.input.pressed('tabPrev')) this.cycle(-1);
     if (this.input.pressed('tabNext')) this.cycle(1);
     if (this.input.pressed('pause')) { this.hide(); return; }
+    // the key that opened a screen closes it again; from another tab it goes there (GTA's M). Not on the title's short menu
+    if (!this.only) for (const [action, tab] of [['map', 'map'], ['inventory', 'pockets']] as const) if (this.input.pressed(action)) {
+      if (this.active === tab) { this.hide(); return; }
+      this.select(tab); break;
+    }
     const t = this.tabs.find((x) => x.id === this.active);
     t?.update?.(dt);
     if (this.nav.update(dt) === 'back' && !t?.back?.()) this.hide();

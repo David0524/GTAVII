@@ -1,0 +1,28 @@
+From 9a67b9857fb55277e19f417935f72053d3a83a00 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 17:08:46 +0000
+Subject: [PATCH] Down or arrested at speed: out of the car first, then the
+ hospital
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/main.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/main.ts b/src/main.ts
+index 1907b619..b991baf4 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -834,7 +834,7 @@ async function main() {
+       // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
+       type Spot = { x: number; z: number; heading?: number; name?: string };
+       const respawnAt = (p: Spot, hours: number) => {
+-        if (driving?.driving) driving.tryExit();
++        if (driving?.driving) driving.tryExit(true); // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
+         player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
+         if (hours > 0) advanceClock(hours * 60);
+       };
+-- 
+2.43.0
+

@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m08_tina",
+  "context": "M8 o0. Outside the Arden, night. Tina, the bruise showing under the streetlight.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.tina_mercado",
+      "emotion": "low",
+      "text": "It wasn't the door, Del. I told Brannock fifty was too much. He disagreed."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "cold",
+      "text": "Thank you, honey. That's all I needed to hear."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.tina_mercado",
+      "emotion": "scared",
+      "text": "You can't hit a cop."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.delphine_moore",
+      "emotion": "brisk",
+      "text": "No. But I can take his picture. He'll be at his car, getting paid."
+    }
+  ]
+}

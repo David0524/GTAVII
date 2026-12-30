@@ -18,6 +18,8 @@ export const SAVE_VERSION = 4;
 export interface SaveV1 { characters: Record<string, { money: number; inventory: string[]; at?: unknown; wardrobe?: string }>; activeCharacter?: string }
 export interface SaveV2 { v: 2; leads: Record<string, { money: number; items: { id: string; qty: number }[]; outfits: string[]; wearing: string }>; payoffs?: Record<string, number> }
 export interface SaveV3 {
+  /** the lead whose health and wanted state were the player's when saved (optional: older saves mean the lead being played) */
+  stateLead?: string;
   /** the 1974 phone: call cooldowns and uses, slips waiting, who's in the cage (optional: older saves have none) */
   phone?: unknown;
   /** story missions completed (ends the new-game grace for random encounters) */

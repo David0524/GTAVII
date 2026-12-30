@@ -35,13 +35,15 @@
         "item.straight_razor"
       ],
       "lawful": true,
-      "note": "Uses the combat driver: they surrender or flee at low nerve (archetype combat block). Running at them shouting also scatters them (intimidate)."
+      "note": "Uses the combat driver: they surrender or flee at low nerve (archetype combat block). Running at them shouting also scatters them (intimidate).",
+      "place": "here"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "text": "Check on the man",
-      "script": "dlg.ev_mugging_after"
+      "script": "dlg.ev_mugging_after",
+      "place": "here"
     }
   ],
   "fail": [],

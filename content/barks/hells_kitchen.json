@@ -365,6 +365,81 @@
       "text": "That's it! You're done on this block! Done!",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "brownout",
+      "emotion": "dry",
+      "text": "Get the ice cream out of the icebox. Everybody eats. No arguing."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Not on this stoop. My mother sits on this stoop."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Upstairs. Lock it, then lock the other one."
+    },
+    {
+      "context": "wanted",
+      "emotion": "flat",
+      "text": "I saw nothing. I've been seeing nothing since 1951."
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "Through the alley, over the fence. Mind the tomatoes."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "They're not from the neighborhood. The cops, I mean."
+    },
+    {
+      "context": "bruised",
+      "emotion": "approving",
+      "text": "Good. Somebody finally hit back at something."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "That's nothing. That's a christening around here."
+    },
+    {
+      "context": "bruised",
+      "emotion": "gruff",
+      "text": "Raw onion. Don't ask, just hold it there."
+    },
+    {
+      "context": "sharp",
+      "emotion": "suspicious",
+      "text": "Who died? And did they leave anything?"
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Lovely clothes. I'd walk faster in them, on this block."
+    },
+    {
+      "context": "sharp",
+      "emotion": "gruff",
+      "text": "You're dressed like the landlord. Fix my sink."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "That's my stoop! I'm sitting on it!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "You drive like my husband, God rest the hydrant."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "gruff",
+      "text": "Do that again and I'll finish my coffee on your windshield."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

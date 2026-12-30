@@ -11,7 +11,7 @@ CREAM, WHITE, OCHRE, RED, BLACK = (222, 210, 180), (214, 210, 200), (205, 160, 6
 ADS = [
   (BLACK, 215, 0.35, [('SHUFFLER', SB, 0.36, CREAM), ('BEER', SS, 0.2, OCHRE), ('ONE MORE WON’T HURT', SS, 0.1, CREAM)]),
   ((40, 62, 92), 190, 0.45, [('ZISSIS', SB, 0.3, WHITE), ('COLD STORAGE', SS, 0.17, WHITE), ('FURS STORED · KLondike 5-0158', SS, 0.095, OCHRE)]),
-  (None, 0, 0.5, [('GAMBLES', SB, 0.34, WHITE), ('DRY GOODS · NOTIONS', SS, 0.13, WHITE), ('SEVEN FLOORS', S, 0.13, WHITE)]),
+  (None, 0, 0.5, [('FUMBELS', SB, 0.34, WHITE), ('DRY GOODS · NOTIONS', SS, 0.13, WHITE), ('SEVEN FLOORS', S, 0.13, WHITE)]),
   ((62, 34, 24), 200, 0.4, [('CHOCK FULL O’ NERVES', SB, 0.2, OCHRE), ('COFFEE', SB, 0.32, CREAM), ('SLEEP LATER', SS, 0.11, CREAM)]),
   (None, 0, 0.45, [('HALPERN', SS, 0.28, WHITE), ('PLEATING & STITCHING', SS, 0.13, WHITE), ('TUCKING · BINDING · HEMMING', SS, 0.1, WHITE)]),
   (RED, 185, 0.5, [('MORIBUND', SB, 0.3, CREAM), ('OIL', SB, 0.26, CREAM), ('GOES A LITTLE FARTHER', SS, 0.1, CREAM)]),
@@ -22,6 +22,7 @@ rnd = random.Random(1911); out = Image.new('RGBA', (W * 2, H * 4), (0, 0, 0, 0))
 def noise(cell):  # smooth noise tile at (W Q, H Q)
     n = Image.new('L', (max(2, W * Q // cell), max(2, H * Q // cell))); n.putdata([rnd.randrange(256) for _ in range(n.width * n.height)]); return n.resize((W * Q, H * Q), Image.BICUBIC)
 for i, (bg, ga, wear, lines) in enumerate(ADS):
+    wear *= 0.6  # (noon sun and haze flatten them: at 100 m the name still has to read)
     t = Image.new('RGBA', (W * Q, H * Q), (*(bg or WHITE), 0)); d = ImageDraw.Draw(t)
     if bg: d.rectangle([12, 12, W * Q - 13, H * Q - 13], fill=(*bg, ga)); d.rectangle([26, 26, W * Q - 27, H * Q - 27], outline=(*lines[0][3], 200), width=5)
     tot = sum(l[2] for l in lines); gap = (1 - 0.16 - tot) / (len(lines) + 1); y = 0.08 + gap

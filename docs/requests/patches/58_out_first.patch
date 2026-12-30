@@ -1,0 +1,94 @@
+From f6e91e7c4b382dd71656fff880b97bf8dbac578d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 18:42:02 +0000
+Subject: [PATCH] Patch 58: a chase or tail on the street sets off when the
+ player is out of the building
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/MissionGlue.ts     | 4 ++--
+ src/main.ts                   | 2 +-
+ src/mission/MissionRuntime.ts | 9 +++++++++
+ tests/chase.test.ts           | 6 ++++++
+ 4 files changed, 18 insertions(+), 3 deletions(-)
+
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index 8df45a55..506e64d3 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -40,7 +40,7 @@ export interface MissionGlueDeps {
+   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
+   addMoney: (cents: number) => void;
+   money?: () => number;
+-  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
++  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+   /** play the cutscene that stands in for a dialogue objective (UI) */
+   scene?: MissionHost['scene'];
+   waitTo: (hhmm: string) => void;
+@@ -147,7 +147,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+       if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
+       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
+     } : undefined,
+-    stagedAt: d.staged, inDoorway: d.inDoorway, holdUpSpot: d.holdUpSpot, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
++    stagedAt: d.staged, inDoorway: d.inDoorway, streetY: d.streetY, holdUpSpot: d.holdUpSpot, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
+     hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
+     questState: (id, st) => d.gameplay()?.questState?.(id, st),
+     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
+diff --git a/src/main.ts b/src/main.ts
+index 97aee10a..30e9e74c 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1639,7 +1639,7 @@ async function main() {
+       payLead,
+       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+       setDate: (date) => { worldClock.date = date; },
+-      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => castStage.holdUpSpot(id), inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
++      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => castStage.holdUpSpot(id), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
+         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
+         hit: () => tackling.hit,
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index cb740ad5..34c1e4a3 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -140,6 +140,8 @@ export interface MissionHost {
+   stagedAt?(who: string): { x: number; y: number; z: number } | null;
+   /** the player is still in the street doorway of the building he is in: not in the room yet */
+   inDoorway?(): boolean;
++  /** the height of the street door of the building he is in */
++  streetY?(): number;
+   /** the name people call somebody by */
+   nameOf?(id: string): string;
+   /** a room of this build by its id: the sidewalk at its street door, and whether being in it can be told; null: not built */
+@@ -794,6 +796,13 @@ export class MissionRuntime {
+     const minds = !!o.onSpotted || !!a.def.fail?.some((f) => f.type === 'spotted' && (!f.by || f.by === o.target));
+     const n = a.def.number, level = n === undefined || a.def.kind === 'side' ? (a.def.acts?.includes(1) ? 'easy' : 'normal') : n <= 9 ? 'easy' : n >= 24 ? 'hard' : 'normal'; // the first act forgives, the last does not
+     const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds); if (c) c.spec.level = level; return c; };
++    // it is out on the street and he is still in the building (nine floors up in Feld's loft, and Dwayne was lost in half a minute): it sets off
++    // when he comes out, with the marker on the door. A build that never says he is out gives it five minutes
++    const inn = a.chase === undefined ? this.host.player() : null; if (inn?.interior && (a.heldT = (a.heldT ?? 0) + dt) < 300) {
++      if (a.said !== 'street') { a.said = 'street'; const w = this.roomOf(inn.where?.ids[0] ?? ''); this.host.objective({ text: (inn.y ?? 0) > (this.host.streetY?.() ?? 1e9) + 2.5 ? 'Down to the street' : 'Out to the street', target: w ? { x: w.x, z: w.z } : undefined, mission: a.def.id }); }
++      a.t = 0; return true;
++    }
++    if (a.said === 'street') { a.said = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id, hint: o.hint, teach: o.teach }); }
+     if (a.chase === undefined) { a.chase = plan(); a.spawnTries = 0; if (a.chase) { this.host.agentBegin(a.chase.spec); a.spawnT = a.t + AGENT_WAIT_S; } }
+     const c = a.chase; if (!c) return false;
+     const s = this.host.agentState?.() ?? null;
+diff --git a/tests/chase.test.ts b/tests/chase.test.ts
+index e1b337c5..131c4557 100644
+--- a/tests/chase.test.ts
++++ b/tests/chase.test.ts
+@@ -84,3 +84,9 @@ test('a chase that ends in a tackle: reach is not enough, bringing him down is;
+   assert.equal((m.state() as AgentState).tackled, false); m.state(); assert.deepEqual(calls, [77], 'marked once'); hit = true; assert.equal((m.state() as AgentState).tackled, true);
+   m.end('hold'); assert.deepEqual(calls, [77, null]); m.begin(plan({ type: 'follow', target: 'char.l' }).spec); views = [{ id: 'mission2', agentId: 5, ...st({}) }]; assert.equal((m.state() as AgentState).tackled, undefined, 'a man to follow is not one to tackle');
+ });
++
++test('it is on the street and he is still upstairs: it sets off when he comes out, not nine floors below him', () => {
++  const r = rig(hack, () => st({ distance: 8 })), w = at('W 42nd St & 8th Ave')!; Object.assign(r.p, w, { interior: 'hero' }); r.rt.begin(hack, i('o6b')); r.run(120);
++  assert.equal(r.cur(), 'o6b'); assert.equal(r.specs.length, 0, 'nobody runs yet'); assert.deepEqual(r.ends, []); Object.assign(r.p, { interior: null }); r.run(1); assert.equal(r.specs.length, 1);
++  const q = rig(hack, () => st({ distance: 8 })); Object.assign(q.p, w, { interior: 'hero' }); q.rt.begin(hack, i('o6b')); q.run(310); assert.equal(q.specs.length, 1, 'not for ever');
++});
+-- 
+2.43.0
+

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { plantBryant, BRYANT_HEDGES } from '../src/vegetation/bryant';
+import { plantSquares, SQUARES } from '../src/vegetation/squares';
 import { Lawns } from '../src/vegetation/Lawn';
 import { hedgePlan } from '../src/vegetation/Shrubs';
 
@@ -19,4 +20,11 @@ test('Bryant Park: planes in rows on the lawn sides, the middle open, other tree
 test('Bryant Park: every hedge line grows, clear of the trunks', () => {
   const t = plantBryant(trees);
   for (const h of BRYANT_HEDGES) { const p = hedgePlan([h], lawnAt, t.map((q) => [q[0], q[1]]), true); assert.ok(p.length > Math.hypot(h[2] - h[0], h[3] - h[1]) / 2.4, `${h}: ${p.length} shrubs`); }
+});
+test('Herald and Greeley Squares: planes in the planting beds, clear of benches and of each other', () => {
+  const out = plantSquares(trees), added = out.slice(trees.length), benches = JSON.parse(fs.readFileSync('public/data/parks.json', 'utf8')).benches as number[][]; assert.equal(added.length, SQUARES.length);
+  for (const [x, z] of added) {
+    assert.ok(lawnAt(x, z), `(${x}, ${z}) stands on soil`); assert.ok(benches.every((q) => Math.hypot(q[0] - x, q[1] - z) > 1.2), `(${x}, ${z}) clears the benches`);
+    assert.ok(out.every((t) => (t[0] === x && t[1] === z) || Math.hypot(t[0] - x, t[1] - z) > 6), `(${x}, ${z}) has room`);
+  }
 });

@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m17_tina",
+  "context": "M17 o0. Outside the Arden, morning. Delphine in her good dress. Tina with coffee.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.tina_mercado",
+      "emotion": "teasing",
+      "text": "Look at you. Who died?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "bright",
+      "text": "There's a shop empty on Thirty-Seventh. Two chairs, a sink, and a door that locks."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.tina_mercado",
+      "emotion": "worried",
+      "text": "And Brannock?"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.delphine_moore",
+      "emotion": "brisk",
+      "text": "He taxes women for standing on the sidewalk. Let him tax me for standing in my shop."
+    }
+  ]
+}

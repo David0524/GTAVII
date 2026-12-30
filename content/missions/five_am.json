@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-08",
       "1974-07-08"
+    ],
+    "missionsDone": [
+      "mission.independence_day"
     ]
   },
   "start": {
@@ -35,6 +38,13 @@
     "note": "Phone call to the night desk at 04:15: 'Flowers first. They open early.'"
   },
   "objectives": [
+    {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Talk to Mayhew outside the Corwin",
+      "script": "dlg.m10_mayhew",
+      "place": "loc.corwin_hotel"
+    },
     {
       "id": "o1",
       "type": "goto",
@@ -46,7 +56,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Collect from Anna Moretti",
-      "script": "dlg.m10_moretti"
+      "script": "dlg.m10_moretti",
+      "place": "loc.moretti_flowers"
     },
     {
       "id": "o2c",
@@ -63,12 +74,13 @@
           "note": "No fail. The Carriers' truck gets there first and takes Moretti's envelope; Teddy has to take it back (o2d)."
         }
       },
-      "text": "Race the Carriers to Moretti's, W 28th",
+      "text": "Beat the Carriers to Sixth Avenue",
       "note": "Dawn race through the Flower District in Moretti's van; one-ways and loading docks. No timer: the rival rubber-bands. Lose and Moretti pays the Carriers' surcharge (story beat, not a fail).",
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "W 28th St & 7th Ave"
-      }
+      },
+      "place": "loc.moretti_flowers"
     },
     {
       "id": "o2d",
@@ -82,11 +94,12 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Take Moretti's envelope back",
+      "text": "Take Moretti's cash box back",
       "note": "Only if the race was lost (the brawl five_am's note promised). Cops among the targets are ordinary killable police (heat only).",
       "enemyWeapons": [
         "item.tire_iron"
-      ]
+      ],
+      "place": "here"
     },
     {
       "id": "o3",
@@ -99,7 +112,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Collect from Mr. Baek. Again.",
-      "script": "dlg.m10_baek"
+      "script": "dlg.m10_baek",
+      "place": "loc.baek_wholesale"
     },
     {
       "id": "o5",
@@ -111,7 +125,8 @@
       "id": "o6",
       "type": "dialogue",
       "text": "Watch Mayhew count",
-      "script": "dlg.m10_count"
+      "script": "dlg.m10_count",
+      "place": "interior.shamrock_rail"
     }
   ],
   "fail": [
@@ -148,7 +163,7 @@
     "moneyByLead": {
       "char.teddy_arce": 1500
     },
-    "payNote": "The bagman's skim on the dawn collections."
+    "payNote": "What Mayhew pays Teddy for the dawn round."
   },
   "npcs": [
     "char.anna_moretti",

@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Tina's barber offer",
-      "script": "dlg.side_practice_chair_1"
+      "script": "dlg.side_practice_chair_1",
+      "place": "interior.moss_barbers"
     },
     {
       "id": "o2",
@@ -37,19 +38,22 @@
       ],
       "noFail": true,
       "gradeTo": "rhythm.grade",
-      "note": "gameplay f34b8b8: startRhythm() -> rhythmDone {grade}"
+      "note": "gameplay f34b8b8: startRhythm() -> rhythmDone {grade}",
+      "place": "interior.moss_barbers"
     },
     {
       "id": "o3b",
       "type": "dialogue",
       "text": "Zeke checks the work in the mirror",
-      "script": "dlg.side_practice_chair_grade"
+      "script": "dlg.side_practice_chair_grade",
+      "place": "interior.moss_barbers"
     },
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "The regulars talk",
-      "script": "dlg.side_practice_chair_2"
+      "text": "Listen to the regulars",
+      "script": "dlg.side_practice_chair_2",
+      "place": "interior.moss_barbers"
     }
   ],
   "fail": [],

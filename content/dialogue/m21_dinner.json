@@ -31,6 +31,18 @@
       "speaker": "char.nick_varelas",
       "emotion": "charming",
       "text": "Then I'll tell it better. Waiter! Two coffees. Greek. It takes a long time."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.howard_lisle",
+      "emotion": "patient",
+      "text": "August's fee, Nicholas. Fifteen hundred. Now may I stand?"
+    },
+    {
+      "id": "l7",
+      "speaker": "char.nick_varelas",
+      "emotion": "charming",
+      "text": "With this? Now I'm buying. Waiter! The cheesecake!"
     }
   ]
 }

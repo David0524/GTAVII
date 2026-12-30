@@ -28,6 +28,9 @@
     "dateRange": [
       "1974-07-02",
       "1974-07-03"
+    ],
+    "missionsDone": [
+      "mission.yes"
     ]
   },
   "start": {
@@ -36,6 +39,13 @@
     "cut": "transition"
   },
   "objectives": [
+    {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Talk to Tina outside the Arden",
+      "script": "dlg.m08_tina",
+      "place": "loc.arden_hotel"
+    },
     {
       "id": "o1",
       "type": "goto",
@@ -49,13 +59,22 @@
       "subject": "char.jimmy_brannock",
       "with": "char.lonnie_gage",
       "minScreenFraction": 0.06,
-      "text": "Photograph the handoff"
+      "text": "Photograph the handoff",
+      "at": "8th Ave & W 38th St, SE corner"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m08_spotted",
-      "text": "Brannock saw the flash"
+      "text": "Talk your way past Brannock",
+      "place": "8th Ave & W 38th St"
+    },
+    {
+      "id": "o3a",
+      "type": "dialogue",
+      "text": "Face Lonnie, Eighth & 38th",
+      "script": "dlg.m08_stairwell",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o3b",
@@ -67,11 +86,12 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie blocks the stairwell",
+      "text": "Fight past Lonnie, Eighth & 38th",
       "weapons": [
         "item.straight_razor"
       ],
-      "note": "Lonnie is essential here (he has an Act 3 arc); the mission fails if he dies. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Lonnie is essential here (he has an Act 3 arc); the mission fails if he dies. Cops among the targets are ordinary killable police (heat only).",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o4",
@@ -91,44 +111,45 @@
           "move": "crowd_push",
           "at": "8th Ave & W 38th St, the Saturday-night sidewalk",
           "marker": "tv.8th_38_sidewalk",
-          "note": "Shoulder through; Brannock bulls through behind."
+          "note": "Shoulder through; Brannock bulls through behind. Then up Eighth and left on W 39th."
         },
         {
           "move": "vault",
-          "at": "a garbage-can row at the alley mouth, W 38th St",
-          "marker": "tv.w38_alley_cans"
+          "at": "the garbage cans at the mouth of the 2 m shaft beside the Arden's rear wing, W 39th St",
+          "marker": "tv.w39_shaft_cans"
         },
         {
           "move": "drop_ladder",
-          "at": "the Arden's rear fire escape: jump and pull the counterweighted ladder down",
+          "at": "the fire escape on the Arden's five-floor rear wing, W 39th St: jump and pull the counterweighted ladder down",
           "marker": "tv.arden_fe_ladder"
         },
         {
           "move": "fire_escape",
-          "at": "the Arden's fire escape, four landings up, past lit windows (an argument; a card game; a radio)",
+          "at": "the wing's fire escape, four landings up, past lit windows (an argument; a card game; a radio)",
           "marker": "tv.arden_fe_stairs"
         },
         {
           "move": "roof_jump",
-          "at": "the Arden's parapet to the lower walk-up next door, over a 2 m air shaft",
-          "marker": "tv.w38_airshaft_gap",
+          "at": "the wing's roof west to the slightly lower roof next door, over the 2 m shaft",
+          "marker": "tv.w39_shaft_gap",
           "note": "Ledge grab on a near miss."
         },
         {
           "move": "climb",
-          "at": "a water-tank platform, to break line of sight",
-          "marker": "tv.w38_watertank"
+          "at": "a water-tank platform on that same low roof, to break line of sight",
+          "marker": "tv.w39_watertank"
         },
         {
           "move": "hang_drop",
-          "at": "into the back stairwell bulkhead: the Arden's back stairs",
-          "marker": "tv.arden_bulkhead",
-          "note": "Brannock is too heavy for the gap; he shouts from the far roof."
+          "at": "into that building's stair bulkhead; its stairs come out on W 39th, a few doors from the Arden's service door",
+          "marker": "tv.w39_bulkhead",
+          "note": "Brannock is too heavy for the gap; he shouts from the wing's roof while she walks out below."
         }
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.traversal",
-      "checkpointAfterMarker": "tv.arden_fe_stairs"
+      "checkpointAfterMarker": "tv.arden_fe_stairs",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o5",
@@ -141,8 +162,9 @@
       "id": "o6",
       "type": "dialogue",
       "script": "dlg.m08_rita",
-      "text": "Let Rita cover for you",
-      "requireNoHeat": true
+      "text": "Talk to Rita at her bar",
+      "requireNoHeat": true,
+      "place": "interior.arden_lobby"
     }
   ],
   "fail": [
@@ -182,7 +204,7 @@
     "moneyByLead": {
       "char.delphine_moore": 600
     },
-    "payNote": "Delphine sells a print of Brannock collecting to a scandal sheet, with no name attached."
+    "payNote": "The club passes a hat for film."
   },
   "npcs": [
     "char.jimmy_brannock",

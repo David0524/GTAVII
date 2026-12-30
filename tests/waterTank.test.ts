@@ -42,7 +42,7 @@ test('every tank in the city stands whole on its roof', () => {
     const hf = (x: number, z: number) => heightAt(ox + x, oz + z);
     const topOf = (o: (typeof data.buildings)[number]) => { const r = o.rings[0]; let s = 0; for (let k = 0; k < r.length; k += 2) s += hf(r[k], r[k + 1]); return s / (r.length / 2) + o.height; };
     let tops: number[] | null = null;
-    buildProps(data, hf, false, (b, top, bulkhead, specs) => {
+    buildProps(data, hf, false, undefined, (b, top, bulkhead, specs) => {
       if (!specs.length) return;
       tops ??= data.buildings.map(topOf); roofs++; tanks += specs.length; perRoof[specs.length] = (perRoof[specs.length] ?? 0) + 1;
       const taller = data.buildings.filter((o, k) => o !== b && tops![k] > top + 0.1);

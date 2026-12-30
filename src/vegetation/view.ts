@@ -45,7 +45,7 @@ export class ViewSet {
 
 /** the widest-spread sun cascade seen lately is not the near one: `near` tells the every-frame, finest map from the cached far ones */
 let finest = Infinity, finestAt = 0;
-const nearShadow = (sc: THREE.Camera) => {
+export const nearShadow = (sc: THREE.Camera) => {
   const o = sc as THREE.OrthographicCamera; if (!o.isOrthographicCamera) return true; // lamp spots
   const w = o.right - o.left, t = performance.now(); if (w <= finest * 1.02 || t - finestAt > 2000) { finest = w; finestAt = t; return true; }
   return false;

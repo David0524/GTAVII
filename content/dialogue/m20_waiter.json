@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m20_waiter",
+  "context": "M20 o5a. The Iron Gate, after lunch alone. The waiter takes the plate and brings no bill. (Plants Lisle's 7:15 dinner for M21.)",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chop_house_waiter",
+      "emotion": "polite",
+      "text": "No check, Mr. Varelas. It goes on your account, same as Mr. Lisle's dinners."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.nick_varelas",
+      "emotion": "puzzled",
+      "text": "I don't have an account here."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.chop_house_waiter",
+      "emotion": "polite",
+      "text": "Since March, sir. Seven-fifteen, every night. He never takes dessert."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.nick_varelas",
+      "emotion": "dry",
+      "text": "So I own his hotels and I buy his steak. Bring him a dessert. On me. It's all on me."
+    }
+  ]
+}

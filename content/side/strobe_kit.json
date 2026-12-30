@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The assistant and the strobe case",
-      "script": "dlg.enc_strobe_kit_1"
+      "script": "dlg.enc_strobe_kit_1",
+      "place": "W 23rd St & 6th Ave"
     },
     {
       "id": "o2",
@@ -32,13 +33,15 @@
       "type": "wait",
       "text": "Hold the reflector on her",
       "seconds": 20,
-      "note": "Keep the bounce on the model: hold the stick toward the gold glow on her face; drifting only slows the count."
+      "note": "Keep the bounce on the model: hold the stick toward the gold glow on her face; drifting only slows the count.",
+      "place": "W 23rd St & 6th Ave"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "The photographer's verdict",
-      "script": "dlg.enc_strobe_kit_2"
+      "script": "dlg.enc_strobe_kit_2",
+      "place": "W 23rd St & 6th Ave"
     }
   ],
   "fail": [],

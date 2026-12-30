@@ -15,12 +15,13 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The sale terms",
-      "script": "dlg.side_own_business_1"
+      "script": "dlg.side_own_business_1",
+      "place": "loc.baek_wholesale"
     },
     {
       "id": "o2",
       "type": "goto",
-      "text": "Look over Hanyang House, W 35th",
+      "text": "Look over Hanyang House, W 32nd",
       "to": "loc.korean_restaurant",
       "radius": 20
     },
@@ -28,7 +29,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Sign for the share",
-      "script": "dlg.side_own_business_2"
+      "script": "dlg.side_own_business_2",
+      "place": "loc.korean_restaurant"
     },
     {
       "id": "o4",

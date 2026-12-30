@@ -1,0 +1,276 @@
+From 2932e53f33db074c07fe6b05fad8561e51804819 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:11:16 +0000
+Subject: [PATCH] Story rooms at their real doors, and only that room counts;
+ tackles end chases; the rival drives to win
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/MissionAgents.ts        | 14 ++++++++-----
+ src/engine/MissionGlue.ts          |  4 ++--
+ src/interiors/runtime/Interiors.ts |  5 +++++
+ src/main.ts                        | 10 ++++++++--
+ src/mission/MissionRuntime.ts      | 27 +++++++++++++++++++++++--
+ src/mission/chase.ts               |  9 +++++----
+ tests/chase.test.ts                | 11 ++++++++++
+ tests/storyRooms.test.ts           | 32 ++++++++++++++++++++++++++++++
+ 8 files changed, 97 insertions(+), 15 deletions(-)
+ create mode 100644 tests/storyRooms.test.ts
+
+diff --git a/src/engine/MissionAgents.ts b/src/engine/MissionAgents.ts
+index 2320b656..a6deac52 100644
+--- a/src/engine/MissionAgents.ts
++++ b/src/engine/MissionAgents.ts
+@@ -13,20 +13,24 @@ export interface AgentSim {
+ export interface MissionAgents { begin(s: AgentSpec): void; state(): AgentState | 'failed' | null; end(how: 'hold' | 'ambient' | 'remove'): void }
+ 
+ /** null when this sim has no agents. `vclass`: the class of a mission car role; `held`: he is the sim's ped from now on (null: no more). */
+-export function createMissionAgents(sim: AgentSim | null, vclass: (role: string) => string, held: (who: string, ped: number | null) => void = () => {}): MissionAgents | undefined {
++export function createMissionAgents(sim: AgentSim | null, vclass: (role: string) => string, held: (who: string, ped: number | null) => void = () => {},
++  /** gameplay's tackle: `on` marks him as one to bring down (null: no more); `hit` says whether that has been done */
++  tackle?: { on(ped: number | null): void; hit(): boolean }): MissionAgents | undefined {
+   if (!sim?.startAgent) return undefined;
+-  let who: string | null = null, failed = false, gone = false, n = 0;
++  let who: string | null = null, failed = false, gone = false, n = 0, quarry = false, marked = false;
+   sim.on?.('missionAgent', (e) => { if (e.id !== `${ID}${n}`) return; if (e.what === 'failed') { failed = true; console.info(`[agents] ${who}: ${e.reason ?? 'not placed'}`); } else if (e.what === 'gone') gone = true; });
+   const view = () => sim.agentStates?.find((v) => v.id === `${ID}${n}`) ?? null;
+   return {
+     begin(s) {
+       if (who) { sim.stopAgent!(`${ID}${n}`, 'remove'); held(who, null); }
++      if (marked) tackle?.on(null); marked = false; quarry = s.role === 'quarry' && s.body === 'foot';
+       who = s.who; failed = gone = false; n++; // a new handle each time: a late word about the last one is not about this one
+       const role = s.who.startsWith('vehicle_role.');
+-      sim.startAgent!({ id: `${ID}${n}`, role: s.role, body: s.body, x: s.x, z: s.z, route: s.route, ...(s.noticeM === 0 ? { oblivious: true, noticeM: 0.01 } : { noticeM: s.noticeM }), // oblivious: sim cd626033 on; the tiny reach is for one before it
++      sim.startAgent!({ id: `${ID}${n}`, role: s.role, body: s.body, ...(s.race ? { race: true } : {}), x: s.x, z: s.z, route: s.route, ...(s.noticeM === 0 ? { oblivious: true, noticeM: 0.01 } : { noticeM: s.noticeM }), // oblivious: sim cd626033 on; the tiny reach is for one before it
+         ...(s.body === 'car' ? { vclass: role ? vclass(s.who) : /cab/.test(s.who) ? 'taxi' : /truck/.test(s.who) ? 'truck' : 'sedan' } : { cast: s.who }) });
+     },
+-    state() { if (!who) return null; if (failed) return 'failed'; return gone ? null : view(); },
+-    end(how) { if (!who) return; const v = view(); if (how === 'hold' && v) held(who, v.agentId); else held(who, null); sim.stopAgent!(`${ID}${n}`, how); if (how !== 'hold') who = null; },
++    state() { if (!who) return null; if (failed) return 'failed'; if (gone) return null; const v = view(); if (!v || !quarry || !tackle) return v;
++      if (!marked) { marked = true; tackle.on(v.agentId); } return { ...v, tackled: tackle.hit() }; },
++    end(how) { if (!who) return; if (marked) tackle?.on(null); marked = quarry = false; const v = view(); if (how === 'hold' && v) held(who, v.agentId); else held(who, null); sim.stopAgent!(`${ID}${n}`, how); if (how !== 'hold') who = null; },
+   };
+ }
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index 95db9bf3..7eb87c9f 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -38,7 +38,7 @@ export interface MissionGlueDeps {
+   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
+   addMoney: (cents: number) => void;
+   money?: () => number;
+-  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
++  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+   /** play the cutscene that stands in for a dialogue objective (UI) */
+   scene?: MissionHost['scene'];
+   waitTo: (hhmm: string) => void;
+@@ -145,7 +145,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+       if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
+       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
+     } : undefined,
+-    hasItem: d.hasItem, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
++    hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
+     questState: (id, st) => d.gameplay()?.questState?.(id, st),
+     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
+     stealthBegin: (o, zone) => {
+diff --git a/src/interiors/runtime/Interiors.ts b/src/interiors/runtime/Interiors.ts
+index 63fc15fc..5c92a570 100644
+--- a/src/interiors/runtime/Interiors.ts
++++ b/src/interiors/runtime/Interiors.ts
+@@ -218,6 +218,11 @@ export class Interiors {
+     const hy = this.frameYaw(L);
+     return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
+   }
++  /** The sidewalk just outside a unit's street door, built or not (missions send the player there); null: no such unit. */
++  entrance(unitId: string): { x: number; y: number; z: number } | null {
++    const e = this.units.get(unitId); if (!e) return null;
++    const d = unitDoor(e.u, e.b); return { x: d.x - e.u.nx * 1.5, y: d.y, z: d.z - e.u.nz * 1.5 };
++  }
+   /** World floor points just inside each street door (0.6 m in from the closed leaf's middle): where served customers
+    *  walk out and arrivals walk in (sim occupancy). */
+   streetDoors(interiorId: string): { id: string; x: number; y: number; z: number }[] {
+diff --git a/src/main.ts b/src/main.ts
+index 2d96fde1..75e1ceaf 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -738,6 +738,7 @@ async function main() {
+         x.g.on('wasted', () => M.fail('Wasted')); x.g.on('arrested', () => M.fail('Arrested')); // the respawn itself is below, mission or not
+         // stealth objectives: detected → the objective's onSpotted (fail unless it says otherwise); a bluff is
+         // offered as a choice (talk your way out / give it up) until narrative scripts bluff dialogue
++        x.g.on('tackle', (e: { target: string | null; hit: boolean }) => { if (e.hit && e.target && e.target === tackling.id) tackling.hit = true; });
+         x.g.on('stealth', (e: { kind: string; resolution?: string }) => {
+           if (e.kind !== 'spotted') return;
+           if (e.resolution === 'detected') M.fail('Spotted');
+@@ -1196,6 +1197,8 @@ async function main() {
+     player: () => player.pos, road: (x, z) => heightAt(x, z),
+     ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
+   });
++  /** the man a mission has the player chasing, for gameplay's tackle */
++  const tackling: { id: string | null; hit: boolean } = { id: null, hit: false };
+   let openChoice: ((id: string | null) => void) | null = null;
+   uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
+   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
+@@ -1604,8 +1607,11 @@ async function main() {
+       payLead,
+       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+       setDate: (date) => { worldClock.date = date; },
+-      stage: (people, at, room) => castStage.stage(people, at, room), staged: (who) => castStage.where(who), hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+-      agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`)),
++      stage: (people, at, room) => castStage.stage(people, at, room), staged: (who) => castStage.where(who), room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
++      agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
++        on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
++        hit: () => tackling.hit,
++      }),
+       switchLead: async (lead, to, cut) => {
+         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
+         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index f2efccfc..7eb04d35 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -131,6 +131,8 @@ export interface MissionHost {
+   clock(): { minutes: number; date: string; weather?: string };
+   /** has the active lead got this on him */
+   hasItem?(item: string): boolean;
++  /** a room of this build by its id: the sidewalk at its street door, and whether being in it can be told; null: not built */
++  room?(id: string): { x: number; z: number; exact: boolean } | null;
+   /** the payphone nearest to a point */
+   nearestPhone?(x: number, z: number, r: number): { x: number; z: number } | null;
+   state(): NarrativeState;
+@@ -388,7 +390,10 @@ export class MissionRuntime {
+     const tgt = this.where(ref), near = !tgt || Math.hypot(tgt.x - p.x, tgt.z - p.z) < 60;
+     if (!ref || !p.where) return near;
+     if (p.where.ids.includes(ref)) return true;
+-    if (p.where.units.includes(ref) || p.where.ids.some((id) => this.interiorsById.has(id))) return false;
++    if (p.where.units.includes(ref)) return false;
++    // a room this build has is that room and no other: a diner at Feld's address is not his loft on nine (story run, M4)
++    const room = this.roomOf(ref); if (room) return !room.exact && p.where.ids.includes(room.id);
++    if (p.where.ids.some((id) => this.interiorsById.has(id))) return false;
+     return near;
+   }
+ 
+@@ -415,7 +420,25 @@ export class MissionRuntime {
+ 
+   private where(ref?: string) {
+     if (ref && this.relocated && ref === this.relocated.from) return { x: this.relocated.x, z: this.relocated.z, name: this.places.resolve(ref)?.name ?? ref };
+-    return ref ? this.places.resolve(this.interiorsById.get(ref)?.address ?? ref) : null;
++    if (!ref) return null;
++    const p = this.places.resolve(this.interiorsById.get(ref)?.address ?? ref);
++    // the room's own street door, not the middle of the block its address names (up to 120 m apart, and across an avenue)
++    const door = this.roomOf(ref.startsWith('loc.') ? `interior.${ref.slice(4)}` : ref);
++    return door ? { x: door.x, z: door.z, name: p?.name ?? this.interiorsById.get(ref)?.name ?? ref } : p;
++  }
++  private rooms = new Map<string, { x: number; z: number; exact: boolean; id: string }>();
++  /** Where the build has this room: its street door; `exact`: it can tell when the player is in it. A room inside another
++   *  (the Arden's back stairs, the Varelas vault) has the door of the one at the same address. Null: the build has neither. */
++  private roomOf(ref: string) {
++    if (!this.host.room || !ref.startsWith('interior.')) return null;
++    const had = this.rooms.get(ref); if (had) return had;
++    let r = this.host.room(ref), id = ref;
++    if (!r) {
++      const base = (a?: string) => a?.split('(')[0].trim(), mine = base(this.interiorsById.get(ref)?.address); if (!mine) return null;
++      for (const [k, v] of this.interiorsById) if (k !== ref && base(v.address) === mine && (r = this.host.room(k))) { id = k; r = { ...r, exact: false }; break; }
++    }
++    if (!r) return null;
++    const out = { ...r, id }; this.rooms.set(ref, out); return out;
+   }
+ 
+   // ---- encounters a trigger starts (gameplay request 25: narrative's content/triggers, run by gameplay's RandomEvents)
+diff --git a/src/mission/chase.ts b/src/mission/chase.ts
+index 5c0b09d2..2332ee13 100644
+--- a/src/mission/chase.ts
++++ b/src/mission/chase.ts
+@@ -7,11 +7,12 @@ import { chaseOutcome } from '../gameplay/missions/runtime';
+ export type Pt = { x: number; z: number };
+ /** catch: get hold of him. tail: stay with him, unseen where content says so. shake: get away from him. race: be there first. */
+ export type ChaseKind = 'catch' | 'tail' | 'shake' | 'race';
+-export interface AgentSpec { who: string; role: 'quarry' | 'tail' | 'pursuer' | 'driver'; body: 'foot' | 'car'; x: number; z: number; route?: Pt[]; /** closer than this he grows suspicious (0: he does not mind) */ noticeM?: number }
+-export interface AgentState { x: number; z: number; distance: number; visible: boolean; unseenS: number; closeS: number; notice: number; state: string }
++export interface AgentSpec { who: string; role: 'quarry' | 'tail' | 'pursuer' | 'driver'; body: 'foot' | 'car'; x: number; z: number; route?: Pt[]; /** closer than this he grows suspicious (0: he does not mind) */ noticeM?: number; /** he drives to win, not carefully */ race?: boolean }
++export interface AgentState { x: number; z: number; distance: number; visible: boolean; unseenS: number; closeS: number; notice: number; state: string; /** the player has brought him down; undefined: nobody here can be tackled */ tackled?: boolean }
+ export interface ChaseObjective {
+   type: string; to?: string; target?: string; from?: string | string[]; radius?: number; seconds?: number; vehicleAllowed?: boolean; invert?: boolean;
+   catchDistanceM?: number; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; avoidSpottedM?: number;
++  /** how it ends: 'tackle' (he must be brought down); else getting within reach is enough */ finish?: string;
+   safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown }; race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
+ }
+ export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; }
+@@ -35,7 +36,7 @@ export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt
+   const to = route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
+   const off = kind === 'shake' ? -(car ? START.shakeCar : START.shake) : START[kind];
+   return { kind, dest, safe: (o.safeZones ?? []).map((r) => where(r)).filter((p): p is Pt => !!p),
+-    spec: { who, body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
++    spec: { who, ...(kind === 'race' ? { race: true } : {}), body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
+ }
+ 
+ export type ChaseEnd = 'done' | 'lost' | 'caught' | 'spotted' | 'rivalFirst' | null;
+@@ -43,7 +44,7 @@ export type ChaseEnd = 'done' | 'lost' | 'caught' | 'spotted' | 'rivalFirst' | n
+ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: Pt, t: number, minds: boolean): ChaseEnd {
+   const near = (p: Pt, r: number) => Math.hypot(p.x - player.x, p.z - player.z) < r;
+   if (c.kind === 'race') return c.dest && near(c.dest, o.radius ?? 20) ? 'done' : s.state === 'arrived' ? 'rivalFirst' : null;
+-  if (c.kind === 'catch') { const r = chaseOutcome({ ...o, type: 'chase', invert: false, catchDistanceM: o.catchDistanceM ?? 3 } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS }); return r === 'caught_him' ? 'done' : r === 'lost_him' ? 'lost' : null; }
++  if (c.kind === 'catch') { const r = chaseOutcome({ ...o, type: 'chase', invert: false, catchDistanceM: o.catchDistanceM ?? 3 } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS }); const down = o.finish === 'tackle' && s.tackled !== undefined ? s.tackled : r === 'caught_him'; return down || s.tackled ? 'done' : r === 'lost_him' ? 'lost' : null; }
+   if (c.kind === 'shake') {
+     if (s.state === 'lost' || (o.seconds && t >= o.seconds) || (c.safe.some((p) => near(p, 14)) && s.distance > GRABBED_M)) return 'done';
+     const r = chaseOutcome({ ...o, type: 'chase', invert: true, caughtDistanceM: o.caughtDistanceM ?? GRABBED_M } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS });
+diff --git a/tests/chase.test.ts b/tests/chase.test.ts
+index b15e0a68..e1b337c5 100644
+--- a/tests/chase.test.ts
++++ b/tests/chase.test.ts
+@@ -73,3 +73,14 @@ test('the bridge to the sim: a refusal is heard, a late word about the last one
+   a.begin({ who: 'vehicle_role.ice_truck', role: 'driver', body: 'car', x: 0, z: 0 }); cb({ id: 'mission1', what: 'failed' }); assert.equal(a.state(), null); views.push({ id: 'mission2', agentId: 7 }); assert.ok(a.state());
+   a.end('hold'); assert.deepEqual(held.at(-1), ['vehicle_role.ice_truck', 7]); assert.deepEqual(calls, ['mission1 npc.x', 'mission1 remove', 'mission2 truck', 'mission2 hold']); assert.equal(createMissionAgents({}, () => ''), undefined, 'a sim without agents');
+ });
++
++test('a chase that ends in a tackle: reach is not enough, bringing him down is; without a tackle in the build, reach will do', () => {
++  const o = { type: 'chase', target: 'npc.a', catchDistanceM: 3, loseDistanceM: 120, finish: 'tackle' }, j = (s: Partial<AgentState>, q: object = o) => judgeChase(plan(q), q as never, st(s), O, 5, false);
++  assert.deepEqual([j({ distance: 1, tackled: false }), j({ distance: 1, tackled: true }), j({ distance: 1 }), j({ distance: 130, tackled: false })], [null, 'done', 'done', 'lost']);
++  assert.equal(j({ distance: 5, tackled: true }, { ...o, finish: undefined }), 'done', 'a tackle ends any chase'); assert.equal(plan({ type: 'chase', race: { to: 'E' }, target: 'npc.cab_driver' }).spec.race, true);
++  const calls: (number | null)[] = []; let hit = false, views: object[] = [];
++  const m = createMissionAgents({ startAgent: () => 1, stopAgent: () => true, get agentStates() { return views as never; } }, () => 'sedan', () => {}, { on: (p) => { calls.push(p); hit = false; }, hit: () => hit })!;
++  m.begin(plan(o).spec); assert.equal(m.state(), null); assert.deepEqual(calls, []); views = [{ id: 'mission1', agentId: 77, ...st({}) }];
++  assert.equal((m.state() as AgentState).tackled, false); m.state(); assert.deepEqual(calls, [77], 'marked once'); hit = true; assert.equal((m.state() as AgentState).tackled, true);
++  m.end('hold'); assert.deepEqual(calls, [77, null]); m.begin(plan({ type: 'follow', target: 'char.l' }).spec); views = [{ id: 'mission2', agentId: 5, ...st({}) }]; assert.equal((m.state() as AgentState).tackled, undefined, 'a man to follow is not one to tackle');
++});
+diff --git a/tests/storyRooms.test.ts b/tests/storyRooms.test.ts
+new file mode 100644
+index 00000000..d439f2cd
+--- /dev/null
++++ b/tests/storyRooms.test.ts
+@@ -0,0 +1,32 @@
++/**
++ * Story rooms: the marker is at the room's real street door, and only being in that room counts as being in it. Read from
++ * the interiors index the game ships (public/data/interiors/index.json), so a room that moves moves its marker.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { Places, type PlaceRec } from '../src/mission/places';
++import { MissionRuntime, type MissionHost } from '../src/mission/MissionRuntime';
++import { decodeIndex, unitDoor } from '../src/interiors/indexFormat';
++import { HERO_CHILDREN } from '../src/interiors/heroChildren';
++
++const C = process.env.STORY_CONTENT ?? 'content', read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
++const recs = new Map((read(`${C}/places.json`).places as PlaceRec[]).map((p) => [p.id, p])), interiors = read(`${C}/interiors.json`).interiors as { id: string; address: string }[];
++const places = new Places(read('public/data/streets.json'), recs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
++const doors = new Map<string, { x: number; z: number }>();
++for (const b of decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings) for (const u of b.units) if (u.id.startsWith('interior.')) { const d = unitDoor(u, b); doors.set(u.id, { x: d.x - u.nx * 1.5, z: d.z - u.nz * 1.5 }); }
++const room = (id: string) => { const d = doors.get(HERO_CHILDREN[id] ?? id); return d ? { ...d, exact: true } : null; };
++const rt = new MissionRuntime({ room } as unknown as MissionHost, places, new Map(), interiors, recs);
++const used = new Set<string>(); for (const d of ['missions', 'side']) for (const f of fs.readdirSync(`${C}/${d}`)) for (const m of fs.readFileSync(`${C}/${d}/${f}`, 'utf8').matchAll(/"(interior\.[a-z0-9_]+)"/g)) used.add(m[1]);
++
++test('every room the story uses has its marker at a real door', () => {
++  let n = 0; for (const id of used) { const w = rt.resolve(id); if (id === 'interior.gc_whispering_gallery' || id === 'interior.gc_lower_level') continue; assert.ok(w, `${id}: nowhere`); assert.ok([...doors.values()].some((d) => d.x === w.x && d.z === w.z), `${id}: no door at its marker`); n++; }
++  assert.ok(n > 30, `${n}`); assert.deepEqual({ ...rt.resolve('loc.feld_loft'), name: 0 }, { ...rt.resolve('interior.feld_loft'), name: 0 }, 'a place that is a room: its door');
++});
++
++test('only being in it counts: not the diner downstairs, not another floor; a room the build cannot tell apart takes its building', () => {
++  const at = rt.resolve('interior.feld_loft')!, p = (ids: string[], units: string[] = []) => ({ x: at.x, z: at.z, lead: '', inCar: false, interior: 'x', where: { ids, units } });
++  assert.equal(rt.inInterior('interior.feld_loft', p(['u.1489_0'])), false, 'a shop at the same address'); assert.equal(rt.inInterior('interior.feld_loft', p(['interior.feld_loft'])), true);
++  assert.equal(rt.inInterior('interior.corwin_floor11', p(['interior.corwin_lobby'], ['interior.corwin_floor11'])), false); assert.equal(rt.inInterior('interior.corwin_floor11', p(['interior.corwin_floor11'], ['interior.corwin_floor11'])), true);
++  assert.equal(rt.inInterior('interior.arden_back_stairs', p(['interior.arden_lobby'])), true); assert.equal(rt.inInterior('interior.arden_back_stairs', p(['u.9_0'])), false);
++});
+-- 
+2.43.0
+

@@ -18,7 +18,7 @@ export interface ShotList { beats: Beat[]; camera?: { min: number; max: number; 
 export interface TakeResult { printed: boolean; beats: { kind: Beat['kind']; label?: string; ok: boolean }[]; crashed: boolean; inFrame: number | null; seconds: number }
 
 export const STUNT = { markR: 6, skidR: 10, stopR: 6, minSlipDeg: 25, stopSpeed: 0.5, timeLimit: 120 } as const;
-const wrap = (a: number) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)); // (taking turns off one by one never ended for an endless angle)
 
 export class Take {
   private i = 0; private t = 0; private hold = 0; private crashed = false;

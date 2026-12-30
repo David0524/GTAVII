@@ -22,8 +22,9 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Read them together",
-      "script": "dlg.side_postcards"
+      "text": "Read them with Mrs. Pruitt",
+      "script": "dlg.side_postcards",
+      "place": "interior.corwin_lobby"
     }
   ],
   "fail": [],

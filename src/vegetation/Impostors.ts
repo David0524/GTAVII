@@ -9,13 +9,14 @@
  */
 import * as THREE from 'three/webgpu';
 import { mixSig } from './view';
+import { soak } from './wet';
 import {
   attribute, vec2, vec3, vec4, float, texture, cameraPosition, normalize, atan, fract, floor, mod, hash,
   screenCoordinate, varying, mix, select, cos, sin, cameraViewMatrix, max, length, dFdx, dFdy, log2, dot, pow,
-  positionWorld, smoothstep, abs, uniformArray, int,
+  positionWorld, smoothstep, abs, int, ivec2, textureLoad,
 } from 'three/tsl';
 import type { TreeKit } from './TreeKit';
-import { vegUniforms, treeHue, SKY_THRU } from './TreeKit';
+import { leafSpeck, vegUniforms, treeHue, SKY_THRU } from './TreeKit';
 import { LEAF_OLD } from './foliage';
 import { whereBaked } from './gi';
 import type { QualityName } from '../render/textureTiers';
@@ -39,7 +40,7 @@ export class Impostors {
   private albedoRT!: THREE.RenderTarget; private normalRT!: THREE.RenderTarget;
   count = 0;
   /** per atlas row: K+1 half-widths (card units, 0..0.5) at levels j/K of the card's used height, then that height */
-  private ext = new Float32Array(0);
+  private ext = new Float32Array(0); private extTex: THREE.DataTexture | null = null;
 
   constructor(private kit: TreeKit, private quality: QualityName, capacity: number) {
     // a ladder of K bands (2(K+1) vertices): the vertex shader sets each level's half-width from the variant's
@@ -49,8 +50,8 @@ export class Impostors {
     for (let j = 0; j < K; j++) { const a = 2 * j; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
     this.geo = new THREE.InstancedBufferGeometry();
     this.geo.setIndex(idx); this.geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); this.geo.setAttribute('slot', new THREE.Float32BufferAttribute(slot, 1));
-    this.iPos = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); this.iPos.setUsage(THREE.DynamicDrawUsage);
-    this.iSize = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); this.iSize.setUsage(THREE.DynamicDrawUsage);
+    this.iPos = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); // not DynamicDrawUsage: three sends such a buffer again every frame, changed or not
+    this.iSize = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
     this.geo.setAttribute('iPos', this.iPos); this.geo.setAttribute('iSize', this.iSize);
     this.geo.instanceCount = 0;
     this.mesh = new THREE.Mesh(this.geo, new THREE.MeshLambertNodeMaterial());
@@ -146,7 +147,7 @@ export class Impostors {
     const sp = new Impostors(this.kit, this.quality, capacity);
     sp.albedoRT = this.albedoRT; sp.normalRT = this.normalRT;
     for (const [k, v] of this.rows) sp.rows.set(k, v);
-    sp.ext = this.ext;
+    sp.ext = this.ext; sp.extTex = this.extTex;
     sp.buildMaterial(this.rowsN, this.pxN);
     const m = sp.mesh.material as THREE.Material;
     m.colorWrite = false; m.depthWrite = false;
@@ -160,8 +161,9 @@ export class Impostors {
     const ip = attribute('iPos', 'vec4'), is = attribute('iSize', 'vec4');
     // the silhouette card: level j of the ladder at height j/K of the variant's used height, half-width from the bake
     const sl = attribute('slot', 'float'), lvl = floor(sl.div(2)), side = sl.sub(lvl.mul(2)).mul(2).sub(1);
-    const E = uniformArray(Array.from(this.ext), 'float'), base = is.z.mul(K + 2);
-    const topV = float(E.element(int(base.add(K + 1))) as never), halfW = float(E.element(int(base.add(lvl))) as never);
+    // the outlines in a small texture, sent once: a uniform array is a buffer three sends whole again with every draw
+    const E = this.extTex ??= new THREE.DataTexture(this.ext as never, K + 2, this.ext.length / (K + 2), THREE.RedFormat, THREE.FloatType); E.needsUpdate = true; E.name = 'vegetation:outlines';
+    const at = (i: unknown) => textureLoad(E, ivec2(int((i as ReturnType<typeof vec2>['x']).add(0.5)), int(is.z.add(0.5)))).r, topV = at(float(K + 1)), halfW = at(lvl);
     const p = vec3(side.mul(halfW), lvl.div(K).mul(topV), 0);
     const cardUv = varying(vec2(p.x.add(0.5), p.y), 'v_impUv');
     // billboard around the trunk axis, tilted toward an elevated camera about mid-crown: from a rooftop an upright card is
@@ -192,7 +194,9 @@ export class Impostors {
     const mip = log2(max(dUV, 1)).max(0);
     const ta = texture(this.albedoRT.texture, auv).level(mip), tn = texture(this.normalRT.texture, auv).level(mip);
     // keep holes in far crowns: weaker mip boost and a higher cut than the 0.5 alpha test (sky shows through the silhouette)
-    mat.opacityNode = ta.a.mul(float(1).add(mip.mul(0.12))).sub(0.08);
+    // leaf-sized specks, as on the near cards (16 cm cells)
+    const speck = leafSpeck(u.mul(varying(is.x, 'v_impSize').div(0.16)), yaw);
+    mat.opacityNode = ta.a.mul(float(1).add(mip.mul(0.12))).sub(0.08).add(speck.x.mul(0.6).mul(smoothstep(0.98, 0.7, ta.a)));
     mat.maskShadowNode = ta.a.greaterThan(0.5);
     const hue = treeHue(tint);
     // tone match to LOD1 at the switch distance (vegUniforms.impTone, fitted with tools/vegetation/deltae.py)
@@ -202,7 +206,7 @@ export class Impostors {
     const leafAlb = mix(vec3(lum), raw, U.impTone.x).mul(U.impTone.y).mul(LEAF_OLD ? 1 : TIER_GAIN[this.quality]);
     // the leaf tone, tint and glow are for leaves: bark (red as strong as green) keeps its own colour
     const isLeaf = LEAF_OLD ? float(1) : smoothstep(1.06, 1.25, ta.g.div(ta.r.max(0.004)));
-    const albedo = mix(ta.rgb, leafAlb, isLeaf);
+    const albedo = mix(ta.rgb.mul(soak(0.62)), leafAlb.mul(speck.y).mul(soak(0.8)), isLeaf);
     mat.colorNode = albedo;
     // tree-space normal -> world (yaw about Y) -> view
     const nl = tn.xyz.mul(2).sub(1);
@@ -210,7 +214,7 @@ export class Impostors {
     const nw = normalize(vec3(nl.x.mul(cy).add(nl.z.mul(sy)), nl.y, nl.x.negate().mul(sy).add(nl.z.mul(cy))));
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(nw, 0)).xyz);
     const V = normalize(positionWorld.sub(cameraPosition)), L = normalize(U.sunDir);
-    mat.emissiveNode = (albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.78, 1.15, 0.42)).mul(U.sunColor).mul(pow(max(dot(V, L), 0), 3).mul(0.4).add(0.04)).mul(smoothstep(0.0, 0.6, abs(nl.x).add(abs(nl.z))))
+    mat.emissiveNode = (albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.8, 1.06, 0.46)).mul(U.sunColor).mul(pow(max(dot(V, L), 0), 3).mul(0.27).add(0.03)).mul(smoothstep(0.0, 0.6, abs(nl.x).add(abs(nl.z))))
       .add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4)))).mul(isLeaf);
     this.mesh.material = mat;
   }

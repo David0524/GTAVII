@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-06",
       "1974-08-06"
+    ],
+    "missionsDone": [
+      "mission.partners_meeting"
     ]
   },
   "start": {
@@ -37,8 +40,9 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Bernard has a plan. And a stopwatch.",
-      "script": "dlg.m21_plan"
+      "text": "Talk to Bernard at the lobby table",
+      "script": "dlg.m21_plan",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
@@ -50,36 +54,44 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Marjorie, in the lobby, with keys",
+      "text": "Talk to Marjorie at the street door",
       "script": "dlg.m21_marjorie",
-      "if": "flag.branch_a_wire"
+      "if": "flag.branch_a_wire",
+      "place": "loc.lisle_office"
     },
     {
       "id": "o3b",
       "type": "dialogue",
-      "text": "Delroy knows the night man's habits",
+      "text": "Talk to Delroy by his cab",
       "script": "dlg.m21_delroy",
-      "if": "flag.branch_a_burned"
+      "if": "flag.branch_a_burned",
+      "place": "loc.lisle_office"
     },
     {
       "id": "o4",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "interior.iron_gate"
     },
     {
       "id": "o5",
       "type": "dialogue",
       "text": "Keep Lisle at dinner. Order dessert.",
-      "script": "dlg.m21_dinner"
+      "script": "dlg.m21_dinner",
+      "seats": {
+        "char.howard_lisle": "nick_guest"
+      },
+      "marker": "interior.iron_gate"
     },
     {
       "id": "o6",
       "type": "switch_to",
-      "text": "(Teddy)",
+      "text": "Switch to Teddy",
       "character": "char.teddy_arce",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "loc.lisle_office"
     },
     {
       "id": "o7",
@@ -94,14 +106,18 @@
       "type": "dialogue",
       "text": "Copy the ledger. Put it back.",
       "script": "dlg.m21_copy",
-      "if": "flag.branch_a_wire"
+      "if": "flag.branch_a_wire",
+      "place": "interior.lisle_office",
+      "room": "lisle_corridor"
     },
     {
       "id": "o8b",
       "type": "dialogue",
       "text": "Take the ledger. All of it.",
       "script": "dlg.m21_steal",
-      "if": "flag.branch_a_burned"
+      "if": "flag.branch_a_burned",
+      "place": "interior.lisle_office",
+      "room": "lisle_private_office"
     },
     {
       "id": "o9",
@@ -118,18 +134,20 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lisle's security on the freight stairs",
+      "text": "Fight Lisle's guards, freight stairs",
       "weapons": [
         "item.revolver_service"
       ],
-      "note": "The watchman is non-lethal; the driver's men are hired guns. Converted from the exit goto. Cops among the targets are ordinary killable police (heat only)."
+      "note": "The watchman is non-lethal; the driver's men are hired guns. Converted from the exit goto. Cops among the targets are ordinary killable police (heat only).",
+      "place": "interior.lisle_office"
     },
     {
       "id": "o10",
       "type": "dialogue",
-      "text": "Bernard reads it on the lobby table",
+      "text": "Show Bernard, the Corwin lobby table",
       "script": "dlg.m21_bernard",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "marker": "interior.corwin_lobby"
     }
   ],
   "fail": [
@@ -179,7 +197,7 @@
         "why": "the stolen ledger's cash drawer"
       }
     ],
-    "payNote": "Mayhew's last envelope to Teddy; Nick's kickback from Marjorie's carbons."
+    "payNote": "Mayhew's last envelope to Teddy; Lisle's August fee to Nick, paid over dinner."
   },
   "npcs": [
     "char.bernard_ostrow",

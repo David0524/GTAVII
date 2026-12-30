@@ -53,6 +53,9 @@ const OLD_NECK_TOP = typeof location !== 'undefined' && location.search.includes
 const OLD_HEAD_CULL = typeof location !== 'undefined' && location.search.includes('oldheadcull');
 const OLD_SLEEVE = typeof location !== 'undefined' && location.search.includes('oldsleeve');
 const OLD_NECK_NRM = typeof location !== 'undefined' && location.search.includes('necknrm0');
+/** how far under the head's ring our wider neck eases in to it (m) */
+const NECK_PULL = typeof location !== 'undefined' && location.search.includes('neckpull=') ? +new URLSearchParams(location.search).get('neckpull')! / 1000 : 0.04;
+const NRM_R = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('nrmr') ?? 0) || 120) / 1000; // (how far below the ring our neck's normals turn level: over 15 mm the shading broke at the join, 15 dE on an open collar; over 120 it is 1 to 4)
 const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.includes('oldneck');
 /** the strand hair LOD (hairNear) at LOD 0: off on Low (perf: 49-97 MB retained, the heap budget's largest new holder); set by the
  *  factory on the main thread and by its workers' init message */
@@ -60,7 +63,7 @@ let STRAND_LOD = true;
 export function setStrandLod(on: boolean) { STRAND_LOD = on; }
 const OLD_MID_HEAD = typeof location !== 'undefined' && location.search.includes('oldmidhead');
 const OLD_UNDER = typeof location !== 'undefined' && location.search.includes('oldunder');
-export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** a kit draped for its wearer: its hide list is exact */ hung?: boolean; /** card hair on any tier and LOD (cutscene cast on Low) */ cards?: boolean; /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; /** authored hair draws the scalp (Character, build/mhHair.ts): our hair keeps facial hair, brows, lashes */ noScalpHair?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
+export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** a kit draped for its wearer: its hide list is exact */ hung?: boolean; /** card hair on any tier and LOD (cutscene cast on Low) */ cards?: boolean; /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; /** authored hair draws the scalp (Character, build/mhHair.ts): our hair keeps facial hair, brows, lashes */ noScalpHair?: boolean; /** an ICT head's neck radius round its axis: ours eases in to it */ neckPull?: { ringR: (x: number, z: number) => number; axis: [number, number] }; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
   /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
    *  (null keeps the kit's own colour, e.g. a patterned tie); lod picks the kit's simplified index set */
   kit?: { g: GarmentAsset; lod: number; keep?: number[]; style?: GarmentStyle; colour: (slot: number) => [number, number, number] | null } } = {}): Assembled {
@@ -80,6 +83,16 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       if (w <= 0 || py >= ry + 0.03) continue;
       const tr = ringR(px, pz) - 0.003, dx = px - ax[0], dz = pz - ax[1], d = Math.hypot(dx, dz) || 1;
       if (tr > 0.02) { const ww = w * w * (3 - 2 * w), nd = d + (tr - d) * ww; pos[k * 3] = ax[0] + (dx / d) * nd; pos[k * 3 + 2] = ax[1] + (dz / d) * nd; }
+    }
+    return { ...shape1, pos };
+  })() : opts.neckPull && opts.headRing && NECK_PULL > 0 ? (() => {
+    // an ICT head's neck is thinner than ours at the join, and an open collar shows the step (Mi-sook's back): where ours is wider it eases in to the
+    // head's over the last centimetres below the ring, a slope and not a ledge. ?neckpull=0: as it was
+    const pos = Float32Array.from(shape1.pos), { ringR, axis } = opts.neckPull!;
+    for (let k = 0; k < pos.length / 3; k++) {
+      const px = pos[k * 3], py = pos[k * 3 + 1], pz = pos[k * 3 + 2], ry = opts.headRing!(px, pz), w = Math.min(1, (py - ry + NECK_PULL) / NECK_PULL); if (w <= 0 || py > ry + 0.03) continue;
+      const dx = px - axis[0], dz = pz - axis[1], d = Math.hypot(dx, dz) || 1, tr = ringR(px, pz) - 0.005; if (tr < 0.02 || d <= tr || d > tr + 0.05) continue;
+      const nd = d + (tr - d) * w * w * (3 - 2 * w); pos[k * 3] = axis[0] + dx / d * nd; pos[k * 3 + 2] = axis[1] + dz / d * nd;
     }
     return { ...shape1, pos };
   })() : shape1;
@@ -303,7 +316,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     for (let s = 0; s < used.length; s++) {
       const v = used[s]; if (v < skinStart) continue;
       const k = model.splitSrc[s], x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
-      const t = Math.min(1, Math.max(0, (y - ring(x, z) + 0.015) / 0.012));
+      const t = Math.min(1, Math.max(0, (y - ring(x, z) + NRM_R) / (NRM_R - 0.003)));
       if (t <= 0) continue;
       const dx = pa[v * 3] - ax, dz = pa[v * 3 + 2] - az, d = Math.hypot(dx, dz) || 1;
       let nx = arr[v * 3] + (dx / d - arr[v * 3]) * t, ny = arr[v * 3 + 1] * (1 - t), nz = arr[v * 3 + 2] + (dz / d - arr[v * 3 + 2]) * t;

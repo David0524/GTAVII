@@ -27,6 +27,11 @@ export interface AsyncLinks {
   pending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
+  /** what a frame may spend on synchronous links (no parallel compile). 6 ms suits a playable frame; behind a card, or where a frame takes a
+   *  second anyway, it is far too little: 80 programs of 14 ms each waited for more than a minute (24 Dec). frameBudget() sets it */
+  syncMs: number;
+  /** pipelines someone waits for (buildBudget.ts `wanted`, for engine/nearStreet.ts): next after the full-screen passes */
+  first: { has(o: object): boolean } | null;
   stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
 }
 
@@ -40,6 +45,9 @@ type Backend = {
 const PARALLEL_PER_FRAME = 12;
 const SYNC_BUDGET_MS = 6;
 const STALE_MS = 15_000;
+
+/** the share of a frame that links may take: a quarter where nobody sees it, a tenth in play, never under 6 ms nor over 250 (50 in play) */
+export const frameBudget = (frameMs: number, hidden: boolean) => Math.max(SYNC_BUDGET_MS, Math.min(hidden ? 250 : 50, frameMs * (hidden ? 0.25 : 0.1)));
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
@@ -58,6 +66,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       return count();
     },
     setFocus: (p) => { focus = p; },
+    syncMs: SYNC_BUDGET_MS, first: null,
     stats,
   };
   if (mode === 'off' || !backend || typeof backend.createRenderPipeline !== 'function') { stats.mode = 'off'; return links; }
@@ -147,9 +156,12 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     for (let n = 0; o && n < 32; o = o.parent, n++) { const p = o.userData?.linkPriority; if (typeof p === 'number') return p; }
     return 0;
   };
-  const rank = (ro: unknown) => {
+  const rank = (ro: unknown, pl?: object) => {
     const o = (ro as { object?: THREE.Object3D & { geometry?: THREE.BufferGeometry } }).object;
     if (!o) return 1e12;
+    // the full-screen passes before everything: without the last of them there is no picture at all (black for 50 frames behind 77 other links)
+    if ((o as { isQuadMesh?: boolean }).isQuadMesh) return -1e12;
+    if (pl && links.first?.has(pl)) return -1e10;
     const pr = priority(o);
     if (pr > 0) return -1e6 * pr;
     if (o.frustumCulled === false) return -1;
@@ -163,7 +175,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     return _v.setFromMatrixPosition(o.matrixWorld).distanceTo(focus);
   };
   function sortNearestFirst() {
-    const keyed = queue.map((e, i) => ({ e, i, k: rank(e.ro) }));
+    const keyed = queue.map((e, i) => ({ e, i, k: rank(e.ro, e.pl) }));
     keyed.sort((a, b) => a.k - b.k || a.i - b.i);
     for (let i = 0; i < keyed.length; i++) queue[i] = keyed[i].e;
   }
@@ -174,7 +186,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       const t0 = performance.now();
       if (queue.length > 1) sortNearestFirst();
       for (let n = 0; queue.length; n++) {
-        if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= SYNC_BUDGET_MS) break;
+        if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= links.syncMs) break;
         issue(queue.shift()!);
       }
     } finally { draining = false; count(); }

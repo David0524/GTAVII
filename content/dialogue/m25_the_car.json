@@ -78,13 +78,19 @@
       "id": "l_cal",
       "speaker": "char.teddy_arce",
       "emotion": "cold",
-      "text": "Start the car, Carl. Fifth and Thirty-Sixth. She's always parked there."
+      "text": "Start the car, Carl. Fifth and Thirty-Third. She's always parked there."
     },
     {
       "id": "l_cal2",
       "speaker": "char.carl_mayhew",
       "emotion": "hollow",
-      "text": "…Yeah. Okay. I always liked driving you.",
+      "text": "…Yeah. Okay. I always liked driving you."
+    },
+    {
+      "id": "l_cal3",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "She had the back door open before he'd stopped. I got out and walked.",
       "goto": "l_end"
     },
     {

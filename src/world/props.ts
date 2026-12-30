@@ -110,8 +110,7 @@ class UVGeo {
 /** Window air conditioners of the last chunk built, chunk-local [x, z, outward x, outward z]*: the street under them is dripped on (streets/dressing.ts). */
 export const acDrips: number[] = [];
 
-/** `roof` hears what was put on each roof (tests, tools). */
-export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, roof?: (b: BuildingRec, top: number, bulkhead: Bulkhead | null, tanks: TankSpec[]) => void): { props: MeshArrays; detail: MeshArrays[]; spill: MeshArrays; marquee: MeshArrays; windows: Float32Array } {
+export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, /** no awning on this stretch of wall (chunk-local) */ noAwning?: (id: number, x0: number, z0: number, x1: number, z1: number) => boolean, /** hears what was put on each roof (tests, tools) */ roof?: (b: BuildingRec, top: number, bulkhead: Bulkhead | null, tanks: TankSpec[]) => void): { props: MeshArrays; detail: MeshArrays[]; spill: MeshArrays; marquee: MeshArrays; windows: Float32Array } {
   const g = new Geo(); acDrips.length = 0;
   /** residential street windows, floors 2-5, on the shader's grid (sim's leaning peds): [x, y, z, yaw, buildingId, floor] chunk-local */
   const win: number[] = [];
@@ -219,8 +218,10 @@ export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, roof?: (
         const col = AWNINGS[Math.floor(rand(b.id, 50 + k) * AWNINGS.length)];
         const len = Math.min(L - 1, 4 + rand(b.id, 60 + k) * 6), s = L / 2 + (rand(b.id, 70 + k) - 0.5) * (L - len) * 0.8;
         const ax = x0 + ux * s + wx * 0.7, az = z0 + uz * s + wz * 0.7;
-        g.box(ax, gAvg + 2.95, az, len / 2, 0.05, 0.7, uxs, uzs, col);
-        g.box(ax + wx * 0.68, gAvg + 2.75, az + wz * 0.68, len / 2, 0.2, 0.02, uxs, uzs, col); // valance
+        if (!noAwning?.(b.id, x0 + ux * (s - len / 2), z0 + uz * (s - len / 2), x0 + ux * (s + len / 2), z0 + uz * (s + len / 2))) {
+          g.box(ax, gAvg + 2.95, az, len / 2, 0.05, 0.7, uxs, uzs, col);
+          g.box(ax + wx * 0.68, gAvg + 2.75, az + wz * 0.68, len / 2, 0.2, 0.02, uxs, uzs, col); // valance
+        }
       }
     }
   }

@@ -1,0 +1,90 @@
+{
+  "id": "dlg.m32_call",
+  "context": "M32 o0. (Nick.) Varelas office, Labor Day night. The telephone. Eleni in the doorway.",
+  "lines": [
+    {
+      "id": "l1a",
+      "speaker": "char.teddy_arce",
+      "emotion": "low",
+      "text": "Wurtz knows I'm testifying. He'd like me not to. He'll go through you two.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor"
+        ]
+      },
+      "if": "flag.ledger_to_prosecutor"
+    },
+    {
+      "id": "l1b",
+      "speaker": "char.teddy_arce",
+      "emotion": "low",
+      "text": "Paper's out. Wurtz is on page two. He's looking for whoever talked.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_press"
+        ]
+      },
+      "if": "flag.ledger_to_press"
+    },
+    {
+      "id": "l1c",
+      "speaker": "char.teddy_arce",
+      "emotion": "cold",
+      "text": "Wurtz works for me now. Tonight he'd like to discuss it. With all of us.",
+      "requires": {
+        "all": [
+          "flag.ledger_kept"
+        ]
+      },
+      "if": "flag.ledger_kept"
+    },
+    {
+      "id": "l1d",
+      "speaker": "char.teddy_arce",
+      "emotion": "tired",
+      "text": "Wurtz won't believe I burned it. He thinks one of us has the book.",
+      "requires": {
+        "all": [
+          "flag.ledger_burned"
+        ]
+      },
+      "if": "flag.ledger_burned"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "low",
+      "text": "The Flatiron. The point. Don't stop for anybody."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.nick_varelas",
+      "emotion": "tired",
+      "text": "There's eighteen thousand left from July. It's bad money. We'll split it three ways."
+    },
+    {
+      "id": "l4s",
+      "speaker": "char.eleni_varelas",
+      "emotion": "quiet",
+      "text": "My sister's train is Tuesday, Nikos. I left the adding machine.",
+      "requires": {
+        "all": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "flag.corwin_sold_on"
+    },
+    {
+      "id": "l4u",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "I unpacked. Don't make a speech. Take the good car, and bring it back.",
+      "requires": {
+        "none": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "!flag.corwin_sold_on"
+    }
+  ]
+}

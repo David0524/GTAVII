@@ -6,13 +6,22 @@
       "id": "l1",
       "speaker": "char.lou_ferraro",
       "emotion": "warm",
-      "text": "Midnight, Mrs. Cho. Four hundred and fifty seats, and every one of them's yours."
+      "text": "Midnight, Mrs. Cho. Four hundred and fifty seats, and every one of them's yours.",
+      "if": "flag.harold_on_screen"
     },
     {
       "id": "l2",
       "speaker": "char.albertine_cho",
       "emotion": "soft",
-      "text": "Harold sat on the aisle. In case he had to leave early. He never left early."
+      "text": "Harold sat on the aisle. In case he had to leave early. He never left early.",
+      "if": "flag.harold_on_screen"
+    },
+    {
+      "id": "l_solo0",
+      "speaker": "char.lou_ferraro",
+      "emotion": "warm",
+      "text": "Coffee. It's from Tuesday. Sit anywhere, they're all bad.",
+      "if": "!flag.harold_on_screen"
     },
     {
       "id": "l3",
@@ -48,37 +57,43 @@
       "id": "l8",
       "speaker": "char.albertine_cho",
       "emotion": "whisper",
-      "text": "That I can do."
+      "text": "That I can do.",
+      "if": "flag.harold_on_screen"
     },
     {
       "id": "l9",
       "speaker": "char.albertine_cho",
       "emotion": "fond",
-      "text": "He came home and did that line at supper for a month. Every night. I let him."
+      "text": "He came home and did that line at supper for a month. Every night. I let him.",
+      "if": "flag.harold_on_screen"
     },
     {
       "id": "l10",
       "speaker": "char.lou_ferraro",
       "emotion": "gentle",
-      "text": "Same time next year, Mrs. Cho?"
+      "text": "Same time next year, Mrs. Cho?",
+      "if": "flag.harold_on_screen"
     },
     {
       "id": "l11",
       "speaker": "char.albertine_cho",
       "emotion": "steady",
-      "text": "Save the aisle seat, Mr. Ferraro."
+      "text": "Save the aisle seat, Mr. Ferraro.",
+      "if": "flag.harold_on_screen"
     },
     {
       "id": "l_solo1",
       "speaker": "char.lou_ferraro",
       "emotion": "wistful",
-      "text": "Forty-Second Street, forty-nine. Ties, hats, and the Moon was first run."
+      "text": "Forty-Second Street, forty-nine. Ties, hats, and the Moon was first run.",
+      "if": "!flag.harold_on_screen"
     },
     {
       "id": "l_solo2",
       "speaker": "char.lou_ferraro",
       "emotion": "gentle",
-      "text": "That waiter. Cho. Nice fella. Two lines. Good lines. His widow still comes in."
+      "text": "That waiter. Cho. Nice fella. Two lines. Good lines. His widow still comes in.",
+      "if": "!flag.harold_on_screen"
     }
   ]
 }

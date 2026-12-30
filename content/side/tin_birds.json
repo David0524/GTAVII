@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The importer's split carton",
-      "script": "dlg.enc_tin_birds_1"
+      "script": "dlg.enc_tin_birds_1",
+      "place": "E 31st St & Madison Ave"
     },
     {
       "id": "o2",
@@ -42,8 +43,9 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "She counts them",
-      "script": "dlg.enc_tin_birds_2"
+      "text": "Let the importer count them",
+      "script": "dlg.enc_tin_birds_2",
+      "place": "E 31st St & Madison Ave"
     }
   ],
   "fail": [],

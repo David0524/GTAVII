@@ -44,14 +44,18 @@ class Acc {
 }
 
 /** GroundMaterial's mid tones by facade.x kind */
-export const GROUND: Record<number, [number, number, number]> = { 0: [0.0865, 0.083, 0.0793], 1: [0.31, 0.297, 0.276], 2: [0.09, 0.085, 0.05], 3: [0.035, 0.03, 0.027], 4: [0.31, 0.297, 0.276], 10: [0.16, 0.15, 0.14], 20: [0.3, 0.285, 0.26], 21: [0.3, 0.22, 0.07] };
+export const GROUND: Record<number, [number, number, number]> = { 0: [0.1065, 0.105, 0.1025], 1: [0.31, 0.297, 0.276], 2: [0.09, 0.085, 0.05], 3: [0.035, 0.03, 0.027], 4: [0.31, 0.297, 0.276], 10: [0.16, 0.15, 0.14], 20: [0.3, 0.285, 0.26], 21: [0.3, 0.22, 0.07] };
 /** FacadeMaterial by style: window coverage winFrac × (head − sill) × 0.85, glass and shades average ~0.12 */
 const COVER: Record<number, number> = { 1: 0.23, 2: 0.44, 3: 0.44, 6: 0.38, 9: 0.19, 10: 0.27 };
 function facadeAlbedo(m: MeshArrays, v: number): [number, number, number] {
   if (m.normal[v * 3 + 1] > 0.6) return [0.112, 0.103, 0.099]; // tar
   const c = COVER[Math.round(m.facade![v * 4])] ?? 0.23, dirt = (4 - m.facade![v * 4 + 1]) / 4, k = 0.9 * (1 - 0.35 * dirt) * (1 - c);
-  return [m.color[v * 3] * k + 0.12 * c, m.color[v * 3 + 1] * k + 0.12 * c, m.color[v * 3 + 2] * k + 0.12 * c];
+  // three tenements in ten are drawn as brownstone, whatever their brick colour (FacadeMaterial `brown`)
+  const seed = Math.floor(m.facade![v * 4 + 3] * 65521 + 0.5), brown = Math.round(m.facade![v * 4]) === 1 && pcg(seed + 911) < 0.3, t = pcg(seed + 77) * 0.35 + 0.8, w = brown ? [0.15 * t, 0.085 * t, 0.06 * t] : [m.color[v * 3], m.color[v * 3 + 1], m.color[v * 3 + 2]];
+  return [w[0] * k + 0.12 * c, w[1] * k + 0.12 * c, w[2] * k + 0.12 * c];
 }
+/** three's TSL hash() */
+function pcg(seed: number): number { const s = (Math.imul(seed, 747796405) + 2891336453) >>> 0, w = Math.imul((s >>> ((s >>> 28) + 4)) ^ s, 277803737) >>> 0; return ((w >>> 22) ^ w) / 4294967296 + ((((w >>> 22) ^ w) < 0) ? 1 : 0); }
 /** films, glows and lettering that block no light */
 const SKIP = new Set<MatKey>(['streak', 'lettering', 'roadgrime', 'roadpatch', 'manhole', 'walkgrime', 'papers', 'wire', 'spikes', 'ghostad', 'upperletters', 'neon', 'hoopcard', 'winsigns', 'spill', 'pavespill', 'halo', 'subwaygraf', 'shadow', 'signs', 'fascia', 'propsigns', 'rail']);
 const SETS = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'albedo.json'), 'utf8')) as Record<string, [number, number, number]>;
@@ -90,9 +94,24 @@ function drawnTrees(d: { trees: number[][]; benches: number[][]; lamps: number[]
 }
 
 /** anything that glows after dusk as a flat rectangle, on the scale of a lit shop window (1): centre, half width and half height as vectors, the way it shines, linear rgb */
-export interface GlowRect { x: number; y: number; z: number; u: [number, number, number]; v: [number, number, number]; n: [number, number, number]; rgb: [number, number, number] }
+export interface GlowRect { x: number; y: number; z: number; u: [number, number, number]; v: [number, number, number]; n: [number, number, number]; rgb: [number, number, number]; /** a painted board lit by lamps on arms in front of it: they spill onto the wall above */ flood?: boolean }
 /** glass from 0.6 to 2.8 m above the pavement */
 const glow = (w: ShopWindow): GlowRect => ({ x: w.x, y: w.y + 1.7, z: w.z, u: [-w.nz * w.hw, 0, w.nx * w.hw], v: [0, 1.1, 0], n: [w.nx, 0, w.nz], rgb: w.rgb });
+/** the lamps' spill past a floodlit board's top edge: a strip half a metre high, 2 m out, turned to the wall above. No photograph gave its strength; it is meant to be
+ *  readable within one board height and gone after two (look critic, 2026-12-25) */
+export function spillOf(g: GlowRect): GlowRect {
+  const h = Math.hypot(...g.v), s = g.v[1] < 0 ? -1 / h : 1 / h, up = g.v.map((c) => c * s), Y = g.rgb[0] * 0.2126 + g.rgb[1] * 0.7152 + g.rgb[2] * 0.0722, at = [g.x, g.y, g.z].map((c, e) => c + up[e] * h + g.n[e] * 2), mix = (a: number, b: number, k: number) => up.map((c, e) => (c * a + g.n[e] * b) * k) as [number, number, number];
+  return { x: at[0], y: at[1], z: at[2], u: g.u, v: mix(0.8, 0.6, 0.25), n: mix(0.6, -0.8, 1), rgb: [Y * 1.05, Y, Y * 0.85] };
+}
+/** what else glows, by area: tools/gi/glows/<area>.json, a list of GlowRect in world metres, written by the area's exteriors session (lobbies, marquees, neon) */
+export function areaGlows(dir = path.join(import.meta.dirname, 'glows')): GlowRect[] {
+  if (!fs.existsSync(dir)) return []; const out: GlowRect[] = [];
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) for (const [i, g] of (JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as GlowRect[]).entries()) {
+    const ok = [g.x, g.y, g.z].every(Number.isFinite) && [g.u, g.v, g.n, g.rgb].every((v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)) && Math.abs(Math.hypot(...g.n) - 1) < 0.01 && Math.abs(g.u[0] * g.n[0] + g.u[1] * g.n[1] + g.u[2] * g.n[2]) < 0.05 * Math.hypot(...g.u) && Math.abs(g.v[0] * g.n[0] + g.v[1] * g.n[1] + g.v[2] * g.n[2]) < 0.05 * Math.hypot(...g.v) && g.rgb.every((c) => c >= 0);
+    if (!ok) throw new Error(`tools/gi/glows/${f}, entry ${i}: x, y, z numbers; u, v (half sizes) across n; n of length 1; rgb >= 0`); out.push(g); if (g.flood) out.push(spillOf(g));
+  }
+  return out;
+}
 /** a lit shop window: middle of the glass at the pavement, half width, outward normal, light colour x strength (exteriors' pavespill quads:
  *  there is one only for a bay that is lit; uv = metres from the bay's middle and out from the glass, r strength, g half width - 0.1, b cool share) */
 export interface ShopWindow { x: number; y: number; z: number; hw: number; nx: number; nz: number; rgb: [number, number, number] }
@@ -136,7 +155,10 @@ export async function buildScene(region: [number, number, number, number], conte
   let n0 = acc.f.length;
   for (const parts of Object.values(HERO_GROUPS)) {
     const oy = heroBaseY(HERO_BUILDINGS[parts[0]]);
-    for (const pid of parts) { const kit = buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish(); addKit(acc, kit); shopWindows(kit.pavespill, shops); }
+    for (const pid of parts) {
+      // (until 2026-12-25 every block carried the detailed buildings of the whole city: 6.7 M triangles)
+      const [bx0, bx1, bz0, bz1] = HERO_BUILDINGS[pid].bbox; if (Math.hypot(Math.max(x0 - bx1, bx0 - x1, 0), Math.max(z0 - bz1, bz0 - z1, 0)) > context + 100) continue;
+      const kit = buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish(); addKit(acc, kit); shopWindows(kit.pavespill, shops); }
   }
   log.push(`heroes: ${acc.f.length - n0} triangles, ${shops.size} lit shop windows`); n0 = acc.f.length;
   // street furniture big enough to shade its surroundings on the grid's scale
@@ -185,5 +207,7 @@ export async function buildScene(region: [number, number, number, number], conte
     acc.add(new Float32Array(V.flat()), new Uint32Array(Q.flatMap(([a, b, d, e]) => [a, b, d, a, d, e])), 0, 0, 0, () => [0.06, 0.09, 0.035], TWO_SIDED);
   }
   log.push(`${bushes} tall bushes`);
-  return { soup: acc.finish(), log, glows: [...shops.values()].map(glow) };
+  const extra = areaGlows().filter((g) => g.x > x0 - 90 && g.x < x1 + 90 && g.z > z0 - 90 && g.z < z1 + 90); if (extra.length) log.push(`${extra.length} glowing rectangles from tools/gi/glows`);
+  const lit = [...shops.values()].filter((w) => w.x > x0 - 100 && w.x < x1 + 100 && w.z > z0 - 100 && w.z < z1 + 100); log.push(`${lit.length} of them close enough`);
+  return { soup: acc.finish(), log, glows: [...lit.map(glow), ...extra] };
 }

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_dq_morning",
+  "context": "First show of the day. Four people in line, all yawning.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.subway_rider",
+      "emotion": "sleepy",
+      "text": "What's playing?",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "sleepy",
+      "text": "Air-conditioning. Some kind of picture in front of it.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

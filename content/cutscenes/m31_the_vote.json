@@ -15,7 +15,8 @@
       "framing": "The closed beauty shop: two salon chairs and a dryer hood under dust sheets, a shampoo sink, FOR LEASE soaped on the window; the club's women on folding chairs and standing along the walls",
       "blocking": "Delphine at the front by the sink, a fresh cut on her cheekbone from Lonnie's last try",
       "beats": [
-        "Breath shot: afternoon light through the soaped letters, falling backwards across the floor"
+        "Breath shot: afternoon light through the soaped letters, falling backwards across the floor",
+        "l0 (inner)"
       ],
       "durationSec": 6,
       "notes": "audio: street noise through the glass; folding chairs creaking; someone shushing someone | lighting: late-afternoon sun through soaped glass; dust in the air | film: grain; warm",
@@ -28,6 +29,9 @@
           "body": "standing by the sink",
           "lipSync": "none"
         }
+      ],
+      "dialogue": [
+        "dlg.m31_lease#l0"
       ]
     },
     {
@@ -51,7 +55,7 @@
       "framing": "Delphine faces the room, holds up the key, then the club ledger",
       "blocking": "She asks for the vote without a word",
       "beats": [
-        "Claudette and Tina in the front row; Mi-sook Baek at the back with her own ledger"
+        "Claudette in the front row, Tina beside her if she stayed; Mi-sook Baek at the back with her own ledger"
       ],
       "durationSec": 4,
       "cutOn": "action",
@@ -234,6 +238,10 @@
     "dlg.m31_lease#l_end": [
       "The women voted. I didn't decide for them.",
       "That's the rule that matters."
+    ],
+    "dlg.m31_lease#l0": [
+      "Lonnie said everybody on this avenue works",
+      "for somebody. He can tell the ambulance."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

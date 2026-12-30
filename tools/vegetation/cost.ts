@@ -26,7 +26,7 @@ for (const a of args) {
     B.draw = function (ro, info) {
       const g = ro.getDrawParameters(); if (g) {
         const cam = ro.camera, pass = cam.isOrthographicCamera ? 'sun ' + Math.round(cam.right - cam.left) + ' m' : cam === T.camera ? 'main' : 'other', k = part(ro.object) + '|' + pass;
-        const t = (tally[k] ??= [0, 0]); t[0]++; t[1] += (g.vertexCount / 3) * g.instanceCount;
+        const t = (tally[k] ??= [0, 0]); if (ro.object.isBatchedMesh) { const o = ro.object; if (!o._multiDrawCount) return draw.call(this, ro, info); t[0]++; for (let i = 0; i < o._multiDrawCount; i++) t[1] += o._multiDrawCounts[i] / 3; } else { t[0]++; t[1] += (g.vertexCount / 3) * g.instanceCount; }
       }
       return draw.call(this, ro, info);
     };

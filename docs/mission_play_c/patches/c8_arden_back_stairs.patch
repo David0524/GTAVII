@@ -1,0 +1,18 @@
+diff --git a/src/interiors/gen/heroes/arden.ts b/src/interiors/gen/heroes/arden.ts
+index 6b62d301..536653b7 100644
+--- a/src/interiors/gen/heroes/arden.ts
++++ b/src/interiors/gen/heroes/arden.ts
+@@ -125,9 +125,10 @@ export function genArden(c: GenCtx) {
+   k.marker('service', (sx0 + sx1) / 2, 0, sz0 + 0.6, 'door to the lobby bar (staff)');
+   // the back stairs: a service flight up along the corridor's far wall to a locked landing door (the hotel floors)
+   k.use(svc);
+-  const stW = 0.95, flightL = Math.min(sz1 - sz0 - 1.2, 3.4), rise = Math.min(H - 0.3, flightL * 0.68);
+-  k.stair(sx1 - stW / 2 - 0.05, sz0 + 1.0, 0, 1, stW, 0, rise, M.concrete, { run: 0.26, rail: 'left', railMat: M.steel });
+-  k.box(sx1 - stW - 0.05, rise - 0.15, sz0 + 1.0 + flightL, sx1 - 0.05, rise, sz1, M.concrete, { collide: true });
++  // its foot stood 10 cm of play from the door's wall and its rail 8 cm from the trunk room's opening, for a player 0.64 m wide (M23 o2)
++  const stW = 0.85, foot = 1.5, flightL = Math.min(sz1 - sz0 - foot - 0.2, 3.4), rise = Math.min(H - 0.3, flightL * 0.68);
++  k.stair(sx1 - stW / 2 - 0.05, sz0 + foot, 0, 1, stW, 0, rise, M.concrete, { run: 0.26, rail: 'left', railMat: M.steel });
++  k.box(sx1 - stW - 0.05, rise - 0.15, sz0 + foot + flightL, sx1 - 0.05, rise, sz1, M.concrete, { collide: true });
+   k.door(`${u.id}:back_stairs_up`, sx1 - stW - 0.05, rise, sz1 - 0.05, stW, 2.05, 0, 1, { locked: true, cellA: svc, cellB: -1, mat: tint(M.steel, '#5a5a52'), key: 'key.arden.back' });
+   k.marker('hide', sx0 + 0.4, 0, sz1 - 0.5, 'under the back stairs');
+   trunkRoom(k, svc, sx0, sz0, H);

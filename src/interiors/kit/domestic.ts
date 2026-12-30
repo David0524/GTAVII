@@ -4,6 +4,7 @@
  * local z depth into the wall (+z = toward the wall), the piece faces local -z. Beds are the exception: as P.bed, the
  * head is at local z = 0 and the mattress runs toward +z.
  */
+import { lampShade } from './seventies';
 import type { Kit } from './Kit';
 import { pleatedCurtain } from './soft';
 import { M, type Mat, tint } from './materials';
@@ -67,6 +68,7 @@ export function tableLamp(k: Kit, x: number, y: number, z: number, base: Mat, sh
 /** A floor lamp: a weighted base, a brass pole, a drum shade, a warm light. */
 export function floorLamp(k: Kit, x: number, z: number, y = 0, shade: Mat = tint(M.paper, '#e8dcc0', { e: 0.55 }), power = 1.1) {
   const brass = tint(M.chrome, '#a08850');
+  if (!k.low) { k.cyl(x, y, z, 0.145, 0.014, brass, 22); k.cyl(x, y + 0.014, z, 0.12, 0.018, brass, 22, { r1: 0.03 }); k.cyl(x, y + 0.03, z, 0.011, 1.3, brass, 10); k.cyl(x, y + 0.9, z, 0.022, 0.035, brass, 12); k.cyl(x, y + 0.45, z, 0.017, 0.025, brass, 12); k.record('lamp_shade', x - 0.22, y + 1.3, z - 0.22, x + 0.22, y + 1.56, z + 0.22); lampShade(k, x, y + 1.3, z, 0.22, 0.26, 0.8, power * 1.5); return; }
   k.cyl(x, y, z, 0.15, 0.03, brass, 12); k.cyl(x, y + 0.03, z, 0.012, 1.35, brass, 6); k.cyl(x, y + 0.9, z, 0.025, 0.04, brass, 8);
   k.cyl(x, y + 1.3, z, 0.22, 0.26, shade, 14, { r1: 0.18 });
   k.record('lamp_shade', x - 0.22, y + 1.3, z - 0.22, x + 0.22, y + 1.56, z + 0.22);

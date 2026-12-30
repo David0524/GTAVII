@@ -15,5 +15,6 @@ import { Interiors, type InteriorsOpts } from './runtime/Interiors';
 
 export { Interiors };
 export type { DoorRec } from './indexFormat';
+export { useLightBlocks } from './runtime/lightmaps';   // before createInteriors: compressed light maps where the card has them
 export { facadeOpenings, groundCeiling, unitEra } from './facade';
 export function createInteriors(opts: InteriorsOpts): Interiors { return new Interiors(opts); }

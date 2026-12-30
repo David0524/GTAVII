@@ -220,8 +220,14 @@ export class Physics {
     this.stats.colliders = n; this.stats.chunksWithColliders = k; this.stats.queued = this.queue.length;
   }
 
+  private expected: readonly { i: number; j: number; key: string }[] = [];
+  /** every chunk the map has, loaded or not (the world's manifest) */
+  expect(chunks: readonly { i: number; j: number; key: string }[]) { this.expected = chunks; }
   /** True when every chunk within `r` of (x,z) has colliders (e.g. before dropping the player in). */
   readyAround(x: number, z: number, chunkSize: number, r = 60) {
+    // a chunk the map has and that is still on its way is not ready either. Only the loaded ones were asked: put down in a street nobody had been
+    // near (a change of lead, a loaded save), the player was let go over nothing, fell a metre and stood in the pavement for good
+    for (const { i, j, key } of this.expected) if (!this.chunks.has(key) && Math.hypot(Math.max(Math.abs(x - (i + 0.5) * chunkSize) - chunkSize / 2, 0), Math.max(Math.abs(z - (j + 0.5) * chunkSize) - chunkSize / 2, 0)) <= r) return false;
     for (const c of this.chunks.values()) {
       const dx = Math.max(Math.abs(x - c.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.oz) - chunkSize / 2, 0);
       if (Math.hypot(dx, dz) <= r && !c.colliders) return false;

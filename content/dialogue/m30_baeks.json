@@ -11,7 +11,8 @@
         "all": [
           "flag.baek_bought_building"
         ]
-      }
+      },
+      "if": "flag.baek_bought_building"
     },
     {
       "id": "l1b",
@@ -22,7 +23,8 @@
         "none": [
           "flag.baek_bought_building"
         ]
-      }
+      },
+      "if": "!flag.baek_bought_building"
     },
     {
       "id": "c1",

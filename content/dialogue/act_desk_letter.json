@@ -11,7 +11,8 @@
         "none": [
           "flag.hollis_dead"
         ]
-      }
+      },
+      "if": "!flag.hollis_dead"
     },
     {
       "id": "l2",
@@ -22,7 +23,8 @@
         "none": [
           "flag.hollis_dead"
         ]
-      }
+      },
+      "if": "!flag.hollis_dead"
     },
     {
       "id": "l3",
@@ -33,7 +35,8 @@
         "all": [
           "flag.hollis_dead"
         ]
-      }
+      },
+      "if": "flag.hollis_dead"
     },
     {
       "id": "l4",
@@ -44,7 +47,8 @@
         "all": [
           "flag.hollis_dead"
         ]
-      }
+      },
+      "if": "flag.hollis_dead"
     }
   ]
 }

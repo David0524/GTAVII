@@ -120,10 +120,10 @@ test('regression (L5 subway cap): a visible gun underground is not "seen"; a cop
   assert.ok(rep.kinds.filter((k) => k === 'menacing').length <= 1, rep.kinds.join(','));
 });
 
-test('regression (first-hour bot: a new game started wanted): a holstered gun that shows is not a drawn gun', () => {
+test('regression (first-hour bot: a new game started wanted): a gun put away is neither seen nor a drawn gun', () => {
   const r = rig(); const lead = 'char.teddy_arce';
-  r.g.giveItem(lead, 'weapon.service', 1); r.g.setContext({ tempF: 84 }); // shirt-sleeves: it shows
-  assert.ok(r.g.concealment()!.visible.includes('weapon.service'));
+  r.g.giveItem(lead, 'weapon.service', 1); r.g.setContext({ tempF: 84 }); // shirt-sleeves: tucked away under them
+  assert.deepEqual(r.g.concealment()!.visible, []); r.sim.add('looker', 3, 0, { nerve: 0.9 }); let seen = 0; r.g.on('crimeWitnessed', (e: any) => { if (JSON.stringify(e).includes('weapon_seen')) seen++; }); r.step(12); assert.equal(seen, 0, 'nobody calls the police for it');
   assert.equal(r.g.suspect()!.weaponDrawn, false, 'on his belt, not in his hand');
   const cop = r.g.registerPolice('foot', r.g.policeSys.precinctAt(0, 0).id, 0, -12, { corrupt: 0 }); cop.yaw = Math.PI;
   let menacing = 0; r.g.policeSys.on('reportFiled', (e: any) => { if (e.report.kinds.includes('menacing')) menacing++; });

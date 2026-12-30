@@ -1,0 +1,18 @@
+{
+  "id": "dlg.side_three_am_phone_2",
+  "context": "A payphone on the corner of W 36th & 9th rings while the camera's still warm.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_cleaner",
+      "emotion": "whisper",
+      "text": "(Payphone) You took the picture. Good. He counts the paper clips. He never counts me."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_cleaner",
+      "emotion": "tired",
+      "text": "(Payphone) Go to bed. One of us should."
+    }
+  ]
+}

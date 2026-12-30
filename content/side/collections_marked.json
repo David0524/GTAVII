@@ -14,20 +14,23 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Calloway marks the bills",
-      "script": "dlg.side_collections_marked_1"
+      "script": "dlg.side_collections_marked_1",
+      "at": "loc.calloway_car",
+      "note": "Teddy finds Calloway in the tan sedan on 5th Ave, never at Mayhew's table."
     },
     {
       "id": "o2",
       "type": "goto",
-      "text": "First collection stop, W 35th",
-      "to": "W 35th St & 8th Ave",
+      "text": "First stop: Moretti's, W 28th",
+      "to": "loc.moretti_flowers",
       "radius": 20
     },
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "The stop's quiet scene",
-      "script": "dlg.side_collections_marked_2"
+      "text": "Collect from Anna Moretti",
+      "script": "dlg.side_collections_marked_2",
+      "place": "loc.moretti_flowers"
     },
     {
       "id": "o4",
@@ -37,10 +40,18 @@
       "radius": 20
     },
     {
+      "id": "o4b",
+      "type": "goto",
+      "text": "Back to Calloway's car, Fifth & 33rd",
+      "to": "loc.calloway_car",
+      "radius": 10
+    },
+    {
       "id": "o5",
       "type": "dialogue",
       "text": "Report to Calloway",
-      "script": "dlg.side_collections_marked_3"
+      "script": "dlg.side_collections_marked_3",
+      "place": "loc.calloway_car"
     }
   ],
   "fail": [],

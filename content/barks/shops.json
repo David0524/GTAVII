@@ -1,0 +1,1132 @@
+{
+  "id": "barks.shops",
+  "core": false,
+  "note": "People sim staffs in shops, lobbies and halls (npc.occupant.<role>). Context is \"<role>.<greet|idle|wanted|bruised|sharp|bad_driving>\". Speaker for the voice: npc.occupant.<role>. When a bag runs dry fall back to barks.service (staff) or barks.passerby (the public), plain context.",
+  "lines": [
+    {
+      "context": "counterman.greet",
+      "emotion": "gruff",
+      "text": "What'll it be? And don't say \"the usual.\" I never saw you before."
+    },
+    {
+      "context": "counterman.greet",
+      "emotion": "brisk",
+      "text": "Next! You're next. There's nobody else, but you're next."
+    },
+    {
+      "context": "counterman.idle",
+      "emotion": "weary",
+      "text": "Coffee went up a nickel. I didn't do it. They look at me like I did it."
+    },
+    {
+      "context": "counterman.idle",
+      "emotion": "dry",
+      "text": "Man orders a BLT, hold the B, hold the T. I handed him a lettuce sandwich."
+    },
+    {
+      "context": "counterman.idle",
+      "emotion": "gruff",
+      "text": "Sugar's up again. I count the packets now. I know who you people are."
+    },
+    {
+      "context": "counterman.wanted",
+      "emotion": "low",
+      "text": "Sit at the end. Face the pie. You've been here an hour."
+    },
+    {
+      "context": "counterman.bruised",
+      "emotion": "dry",
+      "text": "Steak for the eye's two-ten. Steak for eating's two-ten."
+    },
+    {
+      "context": "counterman.sharp",
+      "emotion": "wary",
+      "text": "Watch the ketchup. It's got a mind of its own."
+    },
+    {
+      "context": "counterman.bad_driving",
+      "emotion": "dry",
+      "text": "That was you? You parked on my delivery. On it."
+    },
+    {
+      "context": "beautician.greet",
+      "emotion": "warm",
+      "text": "Sit, sit. Who did this to you? Don't tell me, I'd know them."
+    },
+    {
+      "context": "beautician.greet",
+      "emotion": "brisk",
+      "text": "Wash, set, or confession? They all take an hour."
+    },
+    {
+      "context": "beautician.idle",
+      "emotion": "gossipy",
+      "text": "She said it was natural. I've got the bottle right here, hon."
+    },
+    {
+      "context": "beautician.idle",
+      "emotion": "weary",
+      "text": "Three divorces under one dryer. I only charged for the set."
+    },
+    {
+      "context": "beautician.idle",
+      "emotion": "dry",
+      "text": "Hair spray's up forty percent. My cough's free."
+    },
+    {
+      "context": "beautician.wanted",
+      "emotion": "low",
+      "text": "Under the dryer, head down, magazine up. Nobody disturbs a dryer."
+    },
+    {
+      "context": "beautician.bruised",
+      "emotion": "concerned",
+      "text": "Oh, sweetheart. I can cover that. I can't cover the story."
+    },
+    {
+      "context": "beautician.sharp",
+      "emotion": "delighted",
+      "text": "Finally! Somebody who came in already finished!"
+    },
+    {
+      "context": "beautician.bad_driving",
+      "emotion": "alarmed",
+      "text": "I jumped so hard I gave my two o'clock bangs!"
+    },
+    {
+      "context": "waitress.greet",
+      "emotion": "brisk",
+      "text": "Sit anywhere, hon. Not there. Not there either."
+    },
+    {
+      "context": "waitress.greet",
+      "emotion": "wry",
+      "text": "Coffee? You look like coffee."
+    },
+    {
+      "context": "waitress.idle",
+      "emotion": "weary",
+      "text": "He left me a dime and a Bible verse. The verse was about thrift."
+    },
+    {
+      "context": "waitress.idle",
+      "emotion": "dry",
+      "text": "Soup of the day is yesterday's."
+    },
+    {
+      "context": "waitress.idle",
+      "emotion": "wry",
+      "text": "Nine hours on my feet. My feet want their own union."
+    },
+    {
+      "context": "waitress.wanted",
+      "emotion": "calm",
+      "text": "Kitchen's through there, hon. Alley's through the kitchen. Take a roll."
+    },
+    {
+      "context": "waitress.bruised",
+      "emotion": "kind",
+      "text": "I'll bring ice. And pie. The pie's not medical."
+    },
+    {
+      "context": "waitress.sharp",
+      "emotion": "teasing",
+      "text": "Bib, hon? I'd hate to see that end in gravy."
+    },
+    {
+      "context": "waitress.bad_driving",
+      "emotion": "dry",
+      "text": "You almost had the corner booth. With the car."
+    },
+    {
+      "context": "desk_clerk.greet",
+      "emotion": "flat",
+      "text": "Room's nine dollars. Key's a two-dollar deposit. Smiling's extra."
+    },
+    {
+      "context": "desk_clerk.greet",
+      "emotion": "dry",
+      "text": "Checking in, checking out, or just checking?"
+    },
+    {
+      "context": "desk_clerk.idle",
+      "emotion": "weary",
+      "text": "Four says it's too hot. Five says it's too loud. Four's the one making the noise."
+    },
+    {
+      "context": "desk_clerk.idle",
+      "emotion": "dry",
+      "text": "Hot water's between two and four. I don't know which day."
+    },
+    {
+      "context": "desk_clerk.idle",
+      "emotion": "flat",
+      "text": "Every third guest is named Smith. We're a very popular family."
+    },
+    {
+      "context": "desk_clerk.wanted",
+      "emotion": "flat",
+      "text": "Sign the book. Any name. That one's taken. So is that one."
+    },
+    {
+      "context": "desk_clerk.bruised",
+      "emotion": "dry",
+      "text": "No bleeding on the register. It's a legal document."
+    },
+    {
+      "context": "desk_clerk.sharp",
+      "emotion": "suspicious",
+      "text": "You sure you want this hotel?"
+    },
+    {
+      "context": "desk_clerk.bad_driving",
+      "emotion": "flat",
+      "text": "The awning was up when I came on shift."
+    },
+    {
+      "context": "salesman.greet",
+      "emotion": "eager",
+      "text": "Welcome, welcome! Try it on! Trying's free! Leaving's hard!"
+    },
+    {
+      "context": "salesman.greet",
+      "emotion": "smooth",
+      "text": "That one? You've got an eye. Two eyes. It suits both."
+    },
+    {
+      "context": "salesman.idle",
+      "emotion": "confiding",
+      "text": "\"Going out of business\" sale. Sixth year. Best thing we ever did."
+    },
+    {
+      "context": "salesman.idle",
+      "emotion": "dry",
+      "text": "He asked for something under ten dollars. I showed him the street."
+    },
+    {
+      "context": "salesman.idle",
+      "emotion": "weary",
+      "text": "Polyester. It never wrinkles, it never breathes. Like my manager."
+    },
+    {
+      "context": "salesman.wanted",
+      "emotion": "nervous",
+      "text": "Fitting room! Curtain! Stay till I say the word \"corduroy\"!"
+    },
+    {
+      "context": "salesman.bruised",
+      "emotion": "tactful",
+      "text": "Something in a dark red, perhaps? In case it continues?"
+    },
+    {
+      "context": "salesman.sharp",
+      "emotion": "deflated",
+      "text": "Well. I've got nothing to teach you, have I?"
+    },
+    {
+      "context": "salesman.bad_driving",
+      "emotion": "alarmed",
+      "text": "You were nearly in my window! We just did the window!"
+    },
+    {
+      "context": "cashier.greet",
+      "emotion": "flat",
+      "text": "That everything? It's never everything."
+    },
+    {
+      "context": "cashier.greet",
+      "emotion": "bored",
+      "text": "Exact change makes me happy. Nobody's ever made me happy."
+    },
+    {
+      "context": "cashier.idle",
+      "emotion": "dry",
+      "text": "Everything went up at noon. I'm only the one with the stickers."
+    },
+    {
+      "context": "cashier.idle",
+      "emotion": "weary",
+      "text": "Somebody paid in pennies. For a lamp."
+    },
+    {
+      "context": "cashier.idle",
+      "emotion": "flat",
+      "text": "They count my drawer twice. They don't count the back room at all."
+    },
+    {
+      "context": "cashier.wanted",
+      "emotion": "low",
+      "text": "I press this button, they come. So I'm not touching the button. Go on."
+    },
+    {
+      "context": "cashier.bruised",
+      "emotion": "flat",
+      "text": "Bandages, aisle two. They went up at noon, too."
+    },
+    {
+      "context": "cashier.sharp",
+      "emotion": "dry",
+      "text": "And will that be cash, charge, or trust fund?"
+    },
+    {
+      "context": "cashier.bad_driving",
+      "emotion": "flat",
+      "text": "Is that your car? In the display?"
+    },
+    {
+      "context": "concession.greet",
+      "emotion": "bored",
+      "text": "Popcorn, candy, soda. It's a movie. You know how it works."
+    },
+    {
+      "context": "concession.greet",
+      "emotion": "wry",
+      "text": "Butter? It isn't, but do you want it?"
+    },
+    {
+      "context": "concession.idle",
+      "emotion": "dry",
+      "text": "I've heard the ending four hundred times. He did it. With the car."
+    },
+    {
+      "context": "concession.idle",
+      "emotion": "weary",
+      "text": "That hot dog's been turning since the matinee. It's got seniority."
+    },
+    {
+      "context": "concession.idle",
+      "emotion": "flat",
+      "text": "Large is the small with a better cup."
+    },
+    {
+      "context": "concession.wanted",
+      "emotion": "low",
+      "text": "House is dark. Third row. Nobody ever looks in the third row."
+    },
+    {
+      "context": "concession.bruised",
+      "emotion": "dry",
+      "text": "Picture's not till eight, and you already had the fight scene."
+    },
+    {
+      "context": "concession.sharp",
+      "emotion": "wry",
+      "text": "You know it's a dollar show, right? The seats bite."
+    },
+    {
+      "context": "concession.bad_driving",
+      "emotion": "dry",
+      "text": "Next time, park like you're staying for the credits."
+    },
+    {
+      "context": "cobbler.greet",
+      "emotion": "gruff",
+      "text": "Shoe on the counter. Foot on the floor. Thank you."
+    },
+    {
+      "context": "cobbler.greet",
+      "emotion": "thoughtful",
+      "text": "You walk on the outside of your heel. You're hiding something."
+    },
+    {
+      "context": "cobbler.idle",
+      "emotion": "proud",
+      "text": "A good sole outlives the marriage. I've got three to prove it."
+    },
+    {
+      "context": "cobbler.idle",
+      "emotion": "gruff",
+      "text": "Platforms. Four inches. I'm not a cobbler now, I'm a carpenter."
+    },
+    {
+      "context": "cobbler.idle",
+      "emotion": "dry",
+      "text": "Forty years I've looked at feet. Nobody ever looks up at me, either."
+    },
+    {
+      "context": "cobbler.wanted",
+      "emotion": "calm",
+      "text": "Rubber heels. Quieter. Dollar fifty while you hide."
+    },
+    {
+      "context": "cobbler.bruised",
+      "emotion": "gruff",
+      "text": "I fix leather. That's leather. But it's yours."
+    },
+    {
+      "context": "cobbler.sharp",
+      "emotion": "approving",
+      "text": "That's a real welt. Shoes like that, a person goes places."
+    },
+    {
+      "context": "cobbler.bad_driving",
+      "emotion": "dry",
+      "text": "You people keep driving like that, and I go out of business."
+    },
+    {
+      "context": "tailor.greet",
+      "emotion": "precise",
+      "text": "Stand straight. Straighter. That's as straight as you go? Fine."
+    },
+    {
+      "context": "tailor.greet",
+      "emotion": "dry",
+      "text": "Take it in or let it out? It's always let it out."
+    },
+    {
+      "context": "tailor.idle",
+      "emotion": "proud",
+      "text": "I cut for a judge and the man he sent up. Same shoulders."
+    },
+    {
+      "context": "tailor.idle",
+      "emotion": "weary",
+      "text": "Double knit. I went to school for this. In two countries."
+    },
+    {
+      "context": "tailor.idle",
+      "emotion": "dry",
+      "text": "He says he's a thirty-four. I have a tape. The tape says otherwise."
+    },
+    {
+      "context": "tailor.wanted",
+      "emotion": "low",
+      "text": "Arms out. You're being fitted. Nobody arrests a person full of pins."
+    },
+    {
+      "context": "tailor.bruised",
+      "emotion": "precise",
+      "text": "The jacket I can save. The eye, wear it with gray."
+    },
+    {
+      "context": "tailor.sharp",
+      "emotion": "reverent",
+      "text": "Who made that? Don't tell me. He's dead. They're all dead."
+    },
+    {
+      "context": "tailor.bad_driving",
+      "emotion": "dry",
+      "text": "You took that corner like a bad hem."
+    },
+    {
+      "context": "attendant.greet",
+      "emotion": "flat",
+      "text": "Towel's a quarter. Dignity's on your own."
+    },
+    {
+      "context": "attendant.greet",
+      "emotion": "dry",
+      "text": "Fill it up? Ha. Odd plates only. I'm kidding. That was February."
+    },
+    {
+      "context": "attendant.idle",
+      "emotion": "weary",
+      "text": "I sweep it, they walk on it, I sweep it. That's called a career."
+    },
+    {
+      "context": "attendant.idle",
+      "emotion": "dry",
+      "text": "The sign says \"Out of Order.\" They try it to make sure."
+    },
+    {
+      "context": "attendant.idle",
+      "emotion": "flat",
+      "text": "You'd be amazed what people leave behind. I'm wearing some of it."
+    },
+    {
+      "context": "attendant.wanted",
+      "emotion": "low",
+      "text": "Last door. It locks if you lift it. I'm mopping. I'm always mopping."
+    },
+    {
+      "context": "attendant.bruised",
+      "emotion": "flat",
+      "text": "Sink's there. Cold's the one that works."
+    },
+    {
+      "context": "attendant.sharp",
+      "emotion": "dry",
+      "text": "Don't touch the wall. That's not paint. It was never paint."
+    },
+    {
+      "context": "attendant.bad_driving",
+      "emotion": "dry",
+      "text": "You left some of your car on the ramp. Want it?"
+    },
+    {
+      "context": "rack_man.greet",
+      "emotion": "low",
+      "text": "Table six. Dollar an hour. No masse. I just had 'em recovered."
+    },
+    {
+      "context": "rack_man.greet",
+      "emotion": "dry",
+      "text": "You play? No? Good. The ones who say yes cost me a cue a week."
+    },
+    {
+      "context": "rack_man.idle",
+      "emotion": "dry",
+      "text": "He shoots like he's stirring soup."
+    },
+    {
+      "context": "rack_man.idle",
+      "emotion": "flat",
+      "text": "Everybody's a shark in here. I've never once seen a fish."
+    },
+    {
+      "context": "rack_man.idle",
+      "emotion": "weary",
+      "text": "Clock runs whether you're shooting or lying about shooting."
+    },
+    {
+      "context": "rack_man.wanted",
+      "emotion": "flat",
+      "text": "Grab a cue. Miss a few. You'll look like everybody else."
+    },
+    {
+      "context": "rack_man.bruised",
+      "emotion": "dry",
+      "text": "That's a cue-stick bruise. I know the brand."
+    },
+    {
+      "context": "rack_man.sharp",
+      "emotion": "amused",
+      "text": "You came to play in that? The chalk's gonna love you."
+    },
+    {
+      "context": "rack_man.bad_driving",
+      "emotion": "dry",
+      "text": "That's what we call a scratch."
+    },
+    {
+      "context": "cigar_stand.greet",
+      "emotion": "gravelly",
+      "text": "Cigars, papers, mints. Mints for after the cigars."
+    },
+    {
+      "context": "cigar_stand.greet",
+      "emotion": "dry",
+      "text": "Read it or buy it. I got eyes in the magazine rack."
+    },
+    {
+      "context": "cigar_stand.idle",
+      "emotion": "sly",
+      "text": "Seven-forty-two's been hot all week. I'm only talking about the elevator."
+    },
+    {
+      "context": "cigar_stand.idle",
+      "emotion": "dry",
+      "text": "Forty years by this door. I know who's fired before they do."
+    },
+    {
+      "context": "cigar_stand.idle",
+      "emotion": "gravelly",
+      "text": "He buys the paper for the crossword and does it in ink. In pencil's a cry for help."
+    },
+    {
+      "context": "cigar_stand.wanted",
+      "emotion": "gravelly",
+      "text": "Side door, past the shoeshine. I'd be reading the funnies if they ask."
+    },
+    {
+      "context": "cigar_stand.bruised",
+      "emotion": "gravelly",
+      "text": "You should see what the headline looks like."
+    },
+    {
+      "context": "cigar_stand.sharp",
+      "emotion": "sly",
+      "text": "That's a fifty-cent cigar if I ever saw one. Sixty, for you."
+    },
+    {
+      "context": "cigar_stand.bad_driving",
+      "emotion": "dry",
+      "text": "Came through the revolving door on two wheels. Didn't you."
+    },
+    {
+      "context": "doorman.greet",
+      "emotion": "formal",
+      "text": "Good evening. Are you expected? Is anyone, really?"
+    },
+    {
+      "context": "doorman.greet",
+      "emotion": "dry",
+      "text": "Mind the brass. I did the brass."
+    },
+    {
+      "context": "doorman.idle",
+      "emotion": "dry",
+      "text": "The fourth floor has two wives. I have never said a word. Until just now."
+    },
+    {
+      "context": "doorman.idle",
+      "emotion": "weary",
+      "text": "Three hundred \"good mornings\" a day. I mean about eleven."
+    },
+    {
+      "context": "doorman.idle",
+      "emotion": "proud",
+      "text": "Wool coat, gold braid, ninety-four degrees. It's called standards."
+    },
+    {
+      "context": "doorman.wanted",
+      "emotion": "formal",
+      "text": "The service entrance is on the side. I shall be looking at the sky."
+    },
+    {
+      "context": "doorman.bruised",
+      "emotion": "tactful",
+      "text": "Another taxi accident, was it? Quite so."
+    },
+    {
+      "context": "doorman.sharp",
+      "emotion": "approving",
+      "text": "At last. Somebody the awning deserves."
+    },
+    {
+      "context": "doorman.bad_driving",
+      "emotion": "pained",
+      "text": "That was the potted tree. We were very fond of the tree."
+    },
+    {
+      "context": "starter.greet",
+      "emotion": "barking",
+      "text": "Going up! Step in, face front, think your thoughts!"
+    },
+    {
+      "context": "starter.greet",
+      "emotion": "brisk",
+      "text": "Express to twenty! Locals on the left! Lovers take the stairs!"
+    },
+    {
+      "context": "starter.idle",
+      "emotion": "proud",
+      "text": "Six cars, thirty-one floors. I'm the conductor. They're the orchestra. They stink."
+    },
+    {
+      "context": "starter.idle",
+      "emotion": "weary",
+      "text": "Car three's stuck again. They're singing. That's how you know it's been an hour."
+    },
+    {
+      "context": "starter.idle",
+      "emotion": "dry",
+      "text": "Everybody wants up. I spend the whole day sending 'em down."
+    },
+    {
+      "context": "starter.wanted",
+      "emotion": "brisk",
+      "text": "Car four. Doors closing. It's going to be very slow to come back."
+    },
+    {
+      "context": "starter.bruised",
+      "emotion": "brisk",
+      "text": "Next car, please. This one's got white gloves in it."
+    },
+    {
+      "context": "starter.sharp",
+      "emotion": "impressed",
+      "text": "Top floor? No? Well, it should be."
+    },
+    {
+      "context": "starter.bad_driving",
+      "emotion": "dry",
+      "text": "We have a lobby. It doesn't have a lane."
+    },
+    {
+      "context": "dispatcher.greet",
+      "emotion": "barking",
+      "text": "You driving or complaining? Same line, either way."
+    },
+    {
+      "context": "dispatcher.greet",
+      "emotion": "gruff",
+      "text": "Nothing on the board. Sit. Don't sit there."
+    },
+    {
+      "context": "dispatcher.idle",
+      "emotion": "weary",
+      "text": "Got nineteen cabs, eleven drivers, and six of the drivers are actors."
+    },
+    {
+      "context": "dispatcher.idle",
+      "emotion": "gruff",
+      "text": "He says he's at the airport. I can hear the ballgame and a beer."
+    },
+    {
+      "context": "dispatcher.idle",
+      "emotion": "dry",
+      "text": "\"Traffic.\" They all say traffic. I should have it printed."
+    },
+    {
+      "context": "dispatcher.wanted",
+      "emotion": "flat",
+      "text": "I got a scanner. You're very popular tonight. Garage door's open."
+    },
+    {
+      "context": "dispatcher.bruised",
+      "emotion": "gruff",
+      "text": "Fender or fare? If it's the fender, I'm crying too."
+    },
+    {
+      "context": "dispatcher.sharp",
+      "emotion": "suspicious",
+      "text": "You from the owner? We're all working. Look. Working."
+    },
+    {
+      "context": "dispatcher.bad_driving",
+      "emotion": "impressed",
+      "text": "You ever want a job, I'd have to refuse you."
+    },
+    {
+      "context": "mechanic.greet",
+      "emotion": "gruff",
+      "text": "Leave the keys. Don't tell me what's wrong. You'll be wrong."
+    },
+    {
+      "context": "mechanic.greet",
+      "emotion": "dry",
+      "text": "It'll be Thursday. It's always Thursday."
+    },
+    {
+      "context": "mechanic.idle",
+      "emotion": "dry",
+      "text": "She said it makes a noise like money. It was the transmission. She was right."
+    },
+    {
+      "context": "mechanic.idle",
+      "emotion": "gruff",
+      "text": "Eight miles to the gallon. Downhill. Being towed."
+    },
+    {
+      "context": "mechanic.idle",
+      "emotion": "weary",
+      "text": "I fix the brakes, they find a new way not to use 'em."
+    },
+    {
+      "context": "mechanic.wanted",
+      "emotion": "low",
+      "text": "Get in the pit. Hand me a wrench now and then."
+    },
+    {
+      "context": "mechanic.bruised",
+      "emotion": "dry",
+      "text": "I can bang that out. Hold still."
+    },
+    {
+      "context": "mechanic.sharp",
+      "emotion": "wary",
+      "text": "Don't touch the car. Don't touch me. Don't touch the air in here."
+    },
+    {
+      "context": "mechanic.bad_driving",
+      "emotion": "delighted",
+      "text": "Do that twice a week and I can send my wife to Florida."
+    },
+    {
+      "context": "priest.greet",
+      "emotion": "gentle",
+      "text": "Come in. It's cool in here, and nobody's selling anything."
+    },
+    {
+      "context": "priest.greet",
+      "emotion": "wry",
+      "text": "Haven't seen you Sunday. I haven't seen anybody Sunday."
+    },
+    {
+      "context": "priest.idle",
+      "emotion": "wry",
+      "text": "Lord, I asked for a new roof. You sent another pigeon."
+    },
+    {
+      "context": "priest.idle",
+      "emotion": "weary",
+      "text": "Collection plate had two buttons and a subway token. I kept the token."
+    },
+    {
+      "context": "priest.idle",
+      "emotion": "dry",
+      "text": "Everyone lights a candle in the brownout. I'd like to think it's faith."
+    },
+    {
+      "context": "priest.wanted",
+      "emotion": "calm",
+      "text": "These doors have been open since 1887. I've never once asked why someone ran."
+    },
+    {
+      "context": "priest.bruised",
+      "emotion": "gentle",
+      "text": "I won't ask about the other fellow. Unless you'd like to."
+    },
+    {
+      "context": "priest.sharp",
+      "emotion": "wry",
+      "text": "You're either marrying, burying, or lost. All welcome."
+    },
+    {
+      "context": "priest.bad_driving",
+      "emotion": "stern",
+      "text": "I gave last rites to a mailbox this morning. Was that yours?"
+    },
+    {
+      "context": "speaker.greet",
+      "emotion": "booming",
+      "text": "Come in, brother, sister, whoever! Take a chair! The chairs are union!"
+    },
+    {
+      "context": "speaker.greet",
+      "emotion": "gruff",
+      "text": "Sign the sheet. Motion's on the floor. It's been there since May."
+    },
+    {
+      "context": "speaker.idle",
+      "emotion": "booming",
+      "text": "They say there's no money! I've seen the lobby! There's marble in the lobby!"
+    },
+    {
+      "context": "speaker.idle",
+      "emotion": "weary",
+      "text": "All in favor? All opposed? All asleep? Motion carries."
+    },
+    {
+      "context": "speaker.idle",
+      "emotion": "fierce",
+      "text": "Two percent! I asked for ten, they gave me two and a calendar!"
+    },
+    {
+      "context": "speaker.wanted",
+      "emotion": "booming",
+      "text": "Point of order! Nobody saw nobody come in!"
+    },
+    {
+      "context": "speaker.bruised",
+      "emotion": "respectful",
+      "text": "Picket line? No? Well, sit up front anyway."
+    },
+    {
+      "context": "speaker.sharp",
+      "emotion": "suspicious",
+      "text": "Is that management? Check that jacket for management."
+    },
+    {
+      "context": "speaker.bad_driving",
+      "emotion": "booming",
+      "text": "That's a scab's parking if I ever saw it!"
+    },
+    {
+      "context": "trainer.greet",
+      "emotion": "gruff",
+      "text": "Gloves are in the box. The smell comes with 'em."
+    },
+    {
+      "context": "trainer.greet",
+      "emotion": "barking",
+      "text": "Hands up! That's hello in here!"
+    },
+    {
+      "context": "trainer.idle",
+      "emotion": "barking",
+      "text": "Jab! Jab! That's not a jab, that's a wave! Who are you waving at?"
+    },
+    {
+      "context": "trainer.idle",
+      "emotion": "weary",
+      "text": "Told him stay off the ropes. He thinks they're there to hold him up."
+    },
+    {
+      "context": "trainer.idle",
+      "emotion": "dry",
+      "text": "He's got a great chin. I wish he'd stop showing it to people."
+    },
+    {
+      "context": "trainer.wanted",
+      "emotion": "gruff",
+      "text": "Get in the ring. Dance around. Nobody arrests a guy mid-round."
+    },
+    {
+      "context": "trainer.bruised",
+      "emotion": "appraising",
+      "text": "Dropped your left. Everybody in the city drops their left."
+    },
+    {
+      "context": "trainer.sharp",
+      "emotion": "gruff",
+      "text": "Take that off before you sweat on it. I'm not a dry cleaner."
+    },
+    {
+      "context": "trainer.bad_driving",
+      "emotion": "barking",
+      "text": "That's how you duck! No, not you! The guy in the crosswalk!"
+    },
+    {
+      "context": "customer_counter.idle",
+      "emotion": "dry",
+      "text": "I asked for rye. This is a rumor of rye."
+    },
+    {
+      "context": "customer_counter.idle",
+      "emotion": "weary",
+      "text": "Pie's the only thing in here that ever keeps its promise."
+    },
+    {
+      "context": "customer_counter.wanted",
+      "emotion": "nervous",
+      "text": "Finish your coffee and look at the wall. That's what I'm doing."
+    },
+    {
+      "context": "customer_counter.bruised",
+      "emotion": "dry",
+      "text": "You want my ice? It's mostly melted. So am I."
+    },
+    {
+      "context": "customer_counter.sharp",
+      "emotion": "wry",
+      "text": "Stool's got a spring loose. In those clothes, I'd stand."
+    },
+    {
+      "context": "customer_counter.bad_driving",
+      "emotion": "dry",
+      "text": "I felt that in my soup."
+    },
+    {
+      "context": "customer_booth.idle",
+      "emotion": "low",
+      "text": "So I told her, it's me or the parrot. Nice bird. Good listener."
+    },
+    {
+      "context": "customer_booth.idle",
+      "emotion": "wry",
+      "text": "We came for the air conditioning. We ordered so they'd stop looking at us."
+    },
+    {
+      "context": "customer_booth.wanted",
+      "emotion": "whispering",
+      "text": "Don't turn around. I said don't turn around. Well, now they've seen you."
+    },
+    {
+      "context": "customer_booth.bruised",
+      "emotion": "whispering",
+      "text": "Is that ketchup? Tell me that's ketchup."
+    },
+    {
+      "context": "customer_booth.sharp",
+      "emotion": "nosy",
+      "text": "That's money. Or credit. You can never tell till the check comes."
+    },
+    {
+      "context": "customer_booth.bad_driving",
+      "emotion": "alarmed",
+      "text": "We moved AWAY from the window because of people like that!"
+    },
+    {
+      "context": "parishioner.idle",
+      "emotion": "whispering",
+      "text": "I lit three candles. One's for the landlord. It's not a nice one."
+    },
+    {
+      "context": "parishioner.idle",
+      "emotion": "muttering",
+      "text": "Forty years I pray for a two-bedroom."
+    },
+    {
+      "context": "parishioner.wanted",
+      "emotion": "whispering",
+      "text": "Kneel down, for heaven's sake. Look sorry."
+    },
+    {
+      "context": "parishioner.bruised",
+      "emotion": "whispering",
+      "text": "Offer it up, dear. Then see a doctor."
+    },
+    {
+      "context": "parishioner.sharp",
+      "emotion": "whispering",
+      "text": "Easter clothes. In summer. Somebody's got a guilty conscience."
+    },
+    {
+      "context": "parishioner.bad_driving",
+      "emotion": "tart",
+      "text": "I crossed myself AND the street. You only respected one of them."
+    },
+    {
+      "context": "moviegoer.idle",
+      "emotion": "whispering",
+      "text": "That's the twin brother. No, the other twin."
+    },
+    {
+      "context": "moviegoer.idle",
+      "emotion": "dry",
+      "text": "This is where he gets it. Wait. Wait. There. He got it."
+    },
+    {
+      "context": "moviegoer.wanted",
+      "emotion": "whispering",
+      "text": "Down in front! And keep it down with the sirens!"
+    },
+    {
+      "context": "moviegoer.bruised",
+      "emotion": "whispering",
+      "text": "Great makeup. Oh. Oh, I'm sorry."
+    },
+    {
+      "context": "moviegoer.sharp",
+      "emotion": "whispering",
+      "text": "You're blocking the picture. But nicely."
+    },
+    {
+      "context": "moviegoer.bad_driving",
+      "emotion": "dry",
+      "text": "The car chase in here cost four million. Yours was better."
+    },
+    {
+      "context": "pool_player.idle",
+      "emotion": "cocky",
+      "text": "Eight ball, corner pocket. Other corner. Other pocket. I meant that."
+    },
+    {
+      "context": "pool_player.idle",
+      "emotion": "dry",
+      "text": "I don't hustle. I lose honestly."
+    },
+    {
+      "context": "pool_player.wanted",
+      "emotion": "flat",
+      "text": "I've been here all night. So have you. Write that down."
+    },
+    {
+      "context": "pool_player.bruised",
+      "emotion": "sympathetic",
+      "text": "Lost a bet or won one? Looks the same."
+    },
+    {
+      "context": "pool_player.sharp",
+      "emotion": "sly",
+      "text": "Friendly game? Dollar a ball? I'm terrible. Ask anybody."
+    },
+    {
+      "context": "pool_player.bad_driving",
+      "emotion": "dry",
+      "text": "Hit the rail before the pocket. Classic mistake."
+    },
+    {
+      "context": "member.idle",
+      "emotion": "gruff",
+      "text": "Point of order: the coffee's a disgrace. Seconded."
+    },
+    {
+      "context": "member.idle",
+      "emotion": "weary",
+      "text": "Twenty-two years of dues, and I've got a jacket and a cough."
+    },
+    {
+      "context": "member.wanted",
+      "emotion": "gruff",
+      "text": "Close ranks, fellas. Somebody's having a grievance outside."
+    },
+    {
+      "context": "member.bruised",
+      "emotion": "respectful",
+      "text": "Management do that?"
+    },
+    {
+      "context": "member.sharp",
+      "emotion": "suspicious",
+      "text": "Nobody on my shift dresses like that. Whose side are you on?"
+    },
+    {
+      "context": "member.bad_driving",
+      "emotion": "indignant",
+      "text": "That's a union curb! We poured that curb!"
+    },
+    {
+      "context": "guest_lounge.idle",
+      "emotion": "confiding",
+      "text": "The brochure said \"steps from the park.\" It didn't say how many."
+    },
+    {
+      "context": "guest_lounge.idle",
+      "emotion": "weary",
+      "text": "I've been waiting on my luggage since Cleveland."
+    },
+    {
+      "context": "guest_lounge.wanted",
+      "emotion": "thrilled",
+      "text": "A chase! Harold, the brochure didn't mention a chase! Harold!"
+    },
+    {
+      "context": "guest_lounge.bruised",
+      "emotion": "alarmed",
+      "text": "Good heavens. Was that the room service?"
+    },
+    {
+      "context": "guest_lounge.sharp",
+      "emotion": "whispering",
+      "text": "Don't stare, Harold. That's a personage."
+    },
+    {
+      "context": "guest_lounge.bad_driving",
+      "emotion": "faint",
+      "text": "We'll walk to the show, Harold. On second thought, we'll stay in."
+    },
+    {
+      "context": "boxer.idle",
+      "emotion": "winded",
+      "text": "Three more rounds. He said that three rounds ago."
+    },
+    {
+      "context": "boxer.idle",
+      "emotion": "cocky",
+      "text": "Undefeated. Two draws, a no-show and a flood."
+    },
+    {
+      "context": "boxer.wanted",
+      "emotion": "winded",
+      "text": "Cops? Nobody tell my manager. No, tell him. He owes me."
+    },
+    {
+      "context": "boxer.bruised",
+      "emotion": "admiring",
+      "text": "Nice shiner. Who's your trainer?"
+    },
+    {
+      "context": "boxer.sharp",
+      "emotion": "amused",
+      "text": "What do you fight at, about a hundred sixty, in cuff links?"
+    },
+    {
+      "context": "boxer.bad_driving",
+      "emotion": "impressed",
+      "text": "I been hit by a car. That was closer to a hug."
+    },
+    {
+      "context": "lobby_wait.idle",
+      "emotion": "weary",
+      "text": "He said five minutes. He didn't say whose."
+    },
+    {
+      "context": "lobby_wait.idle",
+      "emotion": "dry",
+      "text": "I've read this magazine. We win the war."
+    },
+    {
+      "context": "lobby_wait.wanted",
+      "emotion": "nervous",
+      "text": "I'm just waiting for somebody. I was never so glad to be boring."
+    },
+    {
+      "context": "lobby_wait.bruised",
+      "emotion": "tactful",
+      "text": "Excuse me. You've got a little... everything."
+    },
+    {
+      "context": "lobby_wait.sharp",
+      "emotion": "envious",
+      "text": "They'll see you right away. They've been \"just finishing up\" on me since ten."
+    },
+    {
+      "context": "lobby_wait.bad_driving",
+      "emotion": "dry",
+      "text": "I was hoping something would come through that door. Not that."
+    }
+  ]
+}

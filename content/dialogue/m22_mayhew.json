@@ -31,6 +31,12 @@
       "if": "flag.branch_a_burned"
     },
     {
+      "id": "l0",
+      "speaker": "char.carl_mayhew",
+      "emotion": "panicked",
+      "text": "Take this. Two thousand. Anybody asks, I never paid you a dime."
+    },
+    {
       "id": "l1",
       "speaker": "char.carl_mayhew",
       "emotion": "frightened",

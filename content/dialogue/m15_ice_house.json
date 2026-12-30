@@ -1,6 +1,6 @@
 {
   "id": "dlg.m15_ice_house",
-  "context": "M15 o6. The ice house, W 37th St & Tenth. Steam off the blocks. A foreman with a ledger and a smile.",
+  "context": "M15 o6. The ice house, W 37th St & Ninth. Steam off the blocks. A foreman with a ledger and a smile.",
   "lines": [
     {
       "id": "l1",
@@ -12,7 +12,7 @@
       "id": "l2",
       "speaker": "char.nick_varelas",
       "emotion": "charming",
-      "text": "Three hundred, cash, and your wife gets a fox stole in October. Wholesale."
+      "text": "Three thousand, cash, and your wife gets a fox stole in October. Wholesale."
     },
     {
       "id": "l3",

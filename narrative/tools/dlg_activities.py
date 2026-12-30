@@ -106,7 +106,7 @@ for key, who, open_line in [
       {"id": "c1", "choices": [ch("Collect.", "l_col"),
                                ch("Advance her next week's.", "l_adv", setRelationships=r((D, target, 1))),
                                ch("Forgive it this week.", "l_fgv", setRelationships=r((D, target, 2)))]},
-      L("l_col", D, "brisk", "Five dollars. Counted. Rule one.", goto="l_end"),
+      L("l_col", D, "brisk", "Five dollars. Counted. Rule two.", goto="l_end"),
       L("l_adv", D, "warm", "Pay me next week. I'll carry it. I always carry it.", goto="l_end"),
       L("l_fgv", D, "warm", "Not this week. The club's for weeks like this.", goto="l_end"),
       L("l_end", D, "inner", "Twenty women, twenty weeks a year that go wrong. The club's for those."))

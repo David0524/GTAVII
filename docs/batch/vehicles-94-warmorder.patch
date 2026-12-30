@@ -1,0 +1,55 @@
+From 81db36e6496de428699a2d73b13a64a1cf19b8e5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:13:06 +0000
+Subject: [PATCH] Vehicles: warm-up builds the passenger static cars right
+ after the player-car models (engine 9.4: static-car:tiverton linked in play)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ51q9zJhE3T3n4Hw3M
+---
+ src/vehicles/index.ts | 19 +++++++++++++------
+ 1 file changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/src/vehicles/index.ts b/src/vehicles/index.ts
+index efdb69a33..47236f36d 100644
+--- a/src/vehicles/index.ts
++++ b/src/vehicles/index.ts
+@@ -326,7 +326,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
+       // Most important first, so whatever the budget cuts is the least likely to show:
+       //   1. passenger models in both paints: the cabin, see-through glass and morphed LOD0 panels a car-enter shows
+       //   2. one car per (class, paint) for the rest of the roster (same class and paint: the same programs)
+-      //   3. bikes; 4. the parked LOD0 static cars (only drawn where an engine tier turns lod0Near on)
++      //   3. bikes; 4. the other static cars (the passenger ones go before 2 on the share tiers)
+       // Past WARM_BUDGET_MS no new work starts; what was built is finished and returned.
+       // No yields: the engine starts this provider first, and in the arrival pass a yield (setTimeout 0) came back
+       // 11.5 s later behind the other providers' work, past the cap (PERF 09932958: 1 of 52 built, then aborted). So it
+@@ -337,14 +337,21 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
+       let slot = 0;
+       const at = () => { const k = slot++; return { x: (k % 8) * 7, y: 0.4, z: Math.floor(k / 8) * 9, yaw: 0 }; };
+       const car = (m: (typeof MODELS)[number], v: number) => () => { try { cars.push(make(world, room, m.id, at(), v, { warm: true })); } catch (e) { console.warn('[vehicles] warmup', m.id, e); } };
+-      for (const [id, v] of warmPlan(q)) { const m = MODEL_BY_ID.get(id); if (m) jobs.push(car(m, v)); }
++      // share tiers: the passenger static cars go right after the hero-warm models. Promoted traffic and parked cars draw
++      // them all the time, a truck's or a bike's set only when one is entered; at the end of the list the budget cut
++      // them (engine 9.4: static-car:tiverton linked 4 programs in play)
++      const statics0 = staticWarmPlan(q);
++      const staticJob = ([id, v]: [string, number], i: number) => () => {
++        try { statics.push(createStaticCar(room, id, { x: 70 + (i % 4) * 7, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: v, quality: q, merged: true, onGround: true, share: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
++      };
++      const first = (id: string) => PASSENGER.has(MODEL_BY_ID.get(id)!.cls);
++      const plan = warmPlan(q), pushCars = (hero: boolean) => { for (const [id, v] of plan) { const m = MODEL_BY_ID.get(id); if (m && HERO_WARM.includes(id) === hero) jobs.push(car(m, v)); } };
++      if (statics0.length) { pushCars(true); statics0.forEach((s, i) => { if (first(s[0])) jobs.push(staticJob(s, i)); }); pushCars(false); }
++      else for (const [id, v] of plan) { const m = MODEL_BY_ID.get(id); if (m) jobs.push(car(m, v)); }
+       BIKES.forEach((b, i) => jobs.push(() => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } }));
+       // parked cars promoted to LOD0 (TrafficRenderer.lod0Near) are merged static cars: their own programs (no morph
+       // targets, see-through glass). Share tiers: one per shared structure (staticWarmPlan); else per model, both paints
+-      const statics0 = staticWarmPlan(q);
+-      statics0.forEach(([id, v], i) => jobs.push(() => {
+-        try { statics.push(createStaticCar(room, id, { x: 70 + (i % 4) * 7, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: v, quality: q, merged: true, onGround: true, share: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
+-      }));
++      statics0.forEach((s, i) => { if (!first(s[0])) jobs.push(staticJob(s, i)); });
+       const staticIds = new Set<string>(); // other tiers: by the parked classes' models
+       if (!statics0.length) for (const vc of ['sedan', 'hardtop', 'compact', 'wagon', 'taxi', 'step_van', 'box_truck'] as const) for (let k = 0; k < 4; k++) {
+         try { staticIds.add(this.resolve(vc, k).modelId); } catch { /* class not on this roster */ }
+-- 
+2.43.0
+

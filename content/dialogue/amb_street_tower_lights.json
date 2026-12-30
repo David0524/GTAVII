@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_tower_lights",
+  "context": "Fifth Avenue at night, two people looking up at the lit tower.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "pleased",
+      "text": "They lit the Empire State again. First time since November.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "curious",
+      "text": "Fuel shortage is over?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.evening_commuter",
+      "emotion": "wry",
+      "text": "No. They just missed it.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

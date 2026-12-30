@@ -615,6 +615,19 @@ export function authoredClips(): ClipDef[] {
       { t: 0.85, j: PRONE, pelvis: PRONE_P },
     ],
   });
+  defs.push({ // M4: the pursuer catches a runner at arm's length and shoves him between the shoulders; the contact ('shove') is the touch, when the runner's
+    // fall_run starts. Two stumbling steps after it, on his feet. The caller slows the root from the run to a stop over 1.1 s
+    name: 'shove_run', duration: 1.35, loop: false, base: R, events: [{ t: 0.2, type: 'contact', data: { hand: 'both', what: 'shove' } }],
+    keys: [
+      { t: 0, j: { spine_01: [8, 0, 0], thigh_r: [-34, 0, 0], calf_r: [48, 0, 0], thigh_l: [16, 0, 0], calf_l: [50, 0, 0], upperarm_l: [-30, 0, 8], upperarm_r: [-30, 0, -8], lowerarm_l: [0, -70, 0], lowerarm_r: [0, 70, 0] }, pelvis: [0, -0.02, 0] },
+      { t: 0.2, j: { pelvis: [8, 0, 0], spine_01: [10, 0, 0], spine_02: [6, 0, 0], neck_01: [-12, 0, 0], thigh_r: [-42, 0, 0], calf_r: [30, 0, 0], thigh_l: [26, 0, 0], calf_l: [34, 0, 0], clavicle_l: [0, -10, 0], clavicle_r: [0, 10, 0], upperarm_l: [-70, 0, 14], upperarm_r: [-70, 0, -14], lowerarm_l: [0, -44, 0], lowerarm_r: [0, 44, 0], hand_l: [0, 0, 48], hand_r: [0, 0, -48], ...fingers('l', 6), ...fingers('r', 6) }, pelvis: [0, -0.06, 0.02] },
+      { t: 0.4, j: { pelvis: [16, 0, 0], spine_01: [14, 0, 0], spine_02: [8, 0, 0], neck_01: [-20, 0, 0], thigh_r: [-26, 0, 0], calf_r: [34, 0, 0], thigh_l: [12, 0, 0], calf_l: [66, 0, 0], clavicle_l: [0, -16, 0], clavicle_r: [0, 16, 0], upperarm_l: [-90, 0, 7], upperarm_r: [-90, 0, -7], lowerarm_l: [0, -10, 0], lowerarm_r: [0, 10, 0], hand_l: [0, 0, 42], hand_r: [0, 0, -42], ...fingers('l', 4), ...fingers('r', 4) }, pelvis: [0, -0.09, 0.05] },
+      { t: 0.62, j: { pelvis: [18, 0, 3], spine_01: [16, 0, 0], neck_01: [-18, 0, 0], thigh_l: [-52, 0, 3], calf_l: [52, 0, 0], thigh_r: [18, 0, 0], calf_r: [26, 0, 0], upperarm_l: [-62, 0, 26], upperarm_r: [-50, 0, -30], lowerarm_l: [0, -34, 0], lowerarm_r: [0, 40, 0] }, pelvis: [0, -0.12, 0.04] },
+      { t: 0.9, j: { pelvis: [12, 0, -3], spine_01: [12, 0, 0], neck_01: [-12, 0, 0], thigh_r: [-44, 0, -3], calf_r: [46, 0, 0], thigh_l: [12, 0, 0], calf_l: [24, 0, 0], upperarm_l: [-24, 0, 30], upperarm_r: [-34, 0, -26], lowerarm_l: [0, -40, 0], lowerarm_r: [0, 36, 0] }, pelvis: [0, -0.1, 0.02] },
+      { t: 1.12, j: { spine_01: [12, 0, 0], neck_01: [-6, 0, 0], thigh_r: [-20, 0, -2], calf_r: [30, 0, 0], thigh_l: [-14, 0, 2], calf_l: [30, 0, 0], upperarm_l: [-8, 0, 16], upperarm_r: [-10, 0, -16], lowerarm_l: [0, -20, 0], lowerarm_r: [0, 20, 0] }, pelvis: [0, -0.05, 0] },
+      { t: 1.35, j: {} },
+    ],
+  });
   defs.push({ // winded: the back heaves, a hand gathers under him late
     name: 'down_prone', duration: 2.6, loop: true, base: R,
     keys: [0, 0.65, 1.3, 1.95, 2.6].map((t, i) => { const b = i % 2; return { t, j: { ...PRONE, spine_01: [-4 - b * 2.2, 0, 0] as Euler, spine_02: [-3 - b * 2.6, 0, 0] as Euler, spine_03: [-b * 1.6, 0, 0] as Euler, neck_01: [-14 + b * 2, 38, 0] as Euler }, pelvis: [0, -0.845 + b * 0.004, 0] as [number, number, number] }; }),

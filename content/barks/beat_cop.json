@@ -286,6 +286,116 @@
       "text": "That's it. One more word and you're eating sidewalk.",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Whatever it is, it closes later than you think."
+    },
+    {
+      "context": "player_running",
+      "emotion": "gruff",
+      "text": "Slow it down before I have to run too. I hate running."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Somebody better be giving away money."
+    },
+    {
+      "context": "collision",
+      "emotion": "flat",
+      "text": "That's one. I count."
+    },
+    {
+      "context": "collision",
+      "emotion": "gruff",
+      "text": "Whole sidewalk, and you want my part of it."
+    },
+    {
+      "context": "collision",
+      "emotion": "dry",
+      "text": "You apologize to the badge or to me? I take either."
+    },
+    {
+      "context": "brownout",
+      "emotion": "weary",
+      "text": "Every alarm on the avenue's ringing and none of them mean it."
+    },
+    {
+      "context": "brownout",
+      "emotion": "gruff",
+      "text": "Keep moving. Lights'll be back before my relief is."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Back up. Back up and keep those hands where they are."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Central, where's that car? Where's my car?"
+    },
+    {
+      "context": "fear",
+      "emotion": "steady",
+      "text": "Nobody needs to be a hero. That goes for me, too."
+    },
+    {
+      "context": "bruised",
+      "emotion": "weary",
+      "text": "You want to report that, or is it your turn next time?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "flat",
+      "text": "You fall down? Good. Falling down's no paperwork."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Emergency room's got a three-hour wait. Buy a paper."
+    },
+    {
+      "context": "sharp",
+      "emotion": "respectful",
+      "text": "Evening. Watch your wallet around here. No, really."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Dressed like that, you're either going to court or coming from it."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Nice clothes. I got two of these. Both blue."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "barking",
+      "text": "Hey! Is that a car or a complaint?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "weary",
+      "text": "I'm off in ten minutes. Please don't make me write you."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "stern",
+      "text": "Slow it down! I had to jump, and I don't jump!"
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "I had a nice quiet post. I had it an hour ago."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "One more report and my pen quits before I do."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

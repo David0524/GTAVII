@@ -11,7 +11,7 @@ import { glyph } from '../Prompts';
 import type { ButtonAction } from '../../input/Input';
 import { esc, setClass } from '../util';
 
-export type PromptView = TouchContext & { key?: ButtonAction };
+export type PromptView = TouchContext & { key?: ButtonAction; /** a second thing here, on another key */ also?: { key: ButtonAction; label: string } };
 /**
  * What the context prompt shows right now, or null: gameplay's one answer (nearestInteractable), else the touch context,
  * else an older host's 'use' prompt. Every verb gameplay offers gets a prompt, whether or not it has a place in the world
@@ -19,15 +19,21 @@ export type PromptView = TouchContext & { key?: ButtonAction };
  * pad (GTA never prompts it; touch has its Exit button). Exported for tests/contextPrompt.test.ts (oversight P1, fh23).
  */
 export function contextPromptFor(h: UiHost, style: string): PromptView | null {
-  const c0 = current(h);
+  const c0 = style === 'touch' ? currentUse(h) : current(h);
   return c0 && c0.kind === 'exitVehicle' && style !== 'touch' ? null : c0;
 }
+/** A car in reach is always offered, on its own key, above whatever else the spot has (M3: at Delroy's cab the only words were "Take cover"). */
 function current(h: UiHost): PromptView | null {
+  const c = currentUse(h); if (h.player().inVehicle || (c && (c.key ?? 'use') === 'vehicle')) return c;
+  const car = h.prompts?.().find(([a]) => a === 'vehicle'); if (!car) return c;
+  return { kind: 'enterVehicle', label: car[1], key: 'vehicle', ...(c ? { also: { key: (c.key ?? 'use') as ButtonAction, label: c.label } } : {}) };
+}
+function currentUse(h: UiHost): PromptView | null {
   // gameplay's nearestInteractable: one answer, priority resolved, with a position for anything in the world
   const ni = h.interactable?.();
   if (ni !== undefined) {
     if (!ni) return null;
-    const key = ((ni as { key?: string }).key ?? ni.keyAction ?? 'use') as ButtonAction; // 'use' (E) or 'vehicle' (F), per verb
+    const key = (ni.keyAction ?? (ni as { key?: string }).key ?? 'use') as ButtonAction; // 'use' (E) or 'vehicle' (F), per verb
     return { kind: ni.verb, label: ni.label, key, alt: ni.alt ? { kind: ni.alt.verb, label: ni.alt.label } : undefined, at: ni.worldPos ? { x: ni.worldPos[0], y: ni.worldPos[1], z: ni.worldPos[2] } : undefined };
   }
   const c = (h.touch?.context?.() ?? null) as TouchContext | null;
@@ -60,10 +66,10 @@ export class ContextPrompt {
     const h = this.host, c = contextPromptFor(h, h.input.promptStyle);
     if (!c) { setClass(this.el, 'on', false); this.key = ''; return; }
     const style = h.input.promptStyle, touch = style === 'touch';
-    const k = `${c.kind}|${c.label}|${c.alt?.label ?? ''}|${c.key ?? ''}|${style}`;
+    const k = `${c.kind}|${c.label}|${c.alt?.label ?? ''}|${c.also?.label ?? ''}|${c.key ?? ''}|${style}`;
     if (k !== this.key) {
       this.key = k;
-      const ka = c.key ?? 'use'; this.plate.innerHTML = touch ? '' : `<div class="ln">${glyph(ka, style)}<span>${esc(c.label)}</span></div>${c.alt ? `<div class="ln alt"><em>Hold</em>${glyph(ka, style)}<span>${esc(c.alt.label)}</span></div>` : ''}`;
+      const ka = c.key ?? 'use'; this.plate.innerHTML = touch ? '' : `<div class="ln">${glyph(ka, style)}<span>${esc(c.label)}</span></div>${c.alt ? `<div class="ln alt"><em>Hold</em>${glyph(ka, style)}<span>${esc(c.alt.label)}</span></div>` : ''}${c.also ? `<div class="ln">${glyph(c.also.key, style)}<span>${esc(c.also.label)}</span></div>` : ''}`;
     }
     const p = c.at ? h.project?.(c.at.x, c.at.y + 0.45, c.at.z) ?? null : null;
     const W = innerWidth, H = innerHeight;

@@ -91,7 +91,7 @@ piece(17, "numbers_runner", "Earl's Runner", "job", [D, T], [2, 3], "Earl's stan
 piece(18, "hill_races", "Murray Hill Wagers", "job", [N, T], [1, 2, 3], "Races within the core: Madison Ave hills, the 34th St two-way, Fifth's downhill",
       "Cabbies bet Nick's sedan can't beat them, on a small map.", "Short sprints that use the real relief (terrain on) and the 1974 one-ways. Wrong-way driving forfeits. Each race is a block-scale puzzle, not distance.",
       ["terrain", "one-ways", "driving"], "$20–100 stakes", "Route choice wins, not reflexes; no rubber-banding.", upgrades="activity.gentlemens_wager")
-piece(19, "corner_pocket", "Corner Pocket", "job", [ANY], [1, 2, 3], "Corner Pocket Billiards, over a W 41st St storefront (invented)", "A pool hall where the regulars hustle each other.",
+piece(19, "corner_pocket", "Corner Pocket", "job", [ANY], [1, 2, 3], "Corner Pocket Billiards, over a W 40th St storefront (invented)", "A pool hall where the regulars hustle each other.",
       "Read the hustler (Delphine's tells), or be the hustler (Nick's money). Pool itself is a simple aim-assisted shot game.",
       ["interiors", "betting", "Read the Room tells"], "Stakes", "Aim assist on; one-touch shots.")
 piece(20, "otb_tips", "The Teletrack Tip", "job", [ANY], [2, 3], "Eighth Avenue Teletrack (invented OTB parlor)", "Cab fares and barflies whisper tips on invented races.",
@@ -171,7 +171,7 @@ piece(45, "pigeon_bands", "Leg Bands", "collectible", [ANY], [1, 2, 3], "Pigeons
 piece(46, "wanted_1971", "The Posters of '71", "collectible", [T], [2, 3], "Station-house corridors, post office walls", "Old wanted posters from 1971 are still pinned up.",
       "Collect 8. Together they show who was on the street the night of Mayhew's meet, adding lore to M25.", ["interiors", "Teddy's past"], "Lore; a hidden line in M25", "Tap to read.")
 piece(47, "marquee_letters", "Marquee Letters", "collectible", [ANY], [1, 2, 3], "Around the Deuce", "Someone stole the Velvet Moon's marquee letters.",
-      "Find 20 letters; the owner spells a message on the marquee chosen by you (from a list), visible for the rest of the game.", ["street text", "the Deuce"], "A marquee message of your choice", "Letters glint.")
+      "Find 20 letters; the owner spells a message on the marquee chosen by you (from marqueeMessages in content/signs_deuce.json), visible for the rest of the game.", ["street text", "the Deuce"], "A marquee message of your choice", "Letters glint.")
 piece(48, "club_ious", "The Club's Last IOUs", "collectible", [D], [3], "Bus terminal lockers, a church, a train station", "Women who left the city left IOUs with the club.",
       "Find their last addresses and send their savings home by money order. Bittersweet, and it changes the club's vote.", ["items", "post office"], "Club trust; epilogue postcards", "Short walks.")
 piece(49, "fire_escape_gardens", "Fire-Escape Gardens", "collectible", [ANY], [1, 2], "Fire escapes across the core", "Tomato plants on fire escapes all over the West Side.",
@@ -199,7 +199,7 @@ SPECS = {
  "side.night_rate_stunts": [O("o1", "dialogue", "The first A.D. needs a driver", script="dlg.side_stunt_1"),
                             O("o2", "enter_vehicle", "Into the picture car", vehicle="vehicle_role.picture_car"),
                             O("o3", "goto", "Hit your mark on W 41st St", to="W 41st St & 9th Ave", radius=8),
-                            O("o4", "dialogue", "'Cut! Print it!'", script="dlg.side_stunt_2")],
+                            O("o4", "dialogue", "Talk to the first A.D.", script="dlg.side_stunt_2")],
  "side.photo_night_desk": [O("o1", "dialogue", "The night editor's rates", script="dlg.side_ticker_1"),
                            O("o2", "goto", "Beat the press car to the scene", to="W 34th St & 7th Ave", radius=25),
                            O("o3", "photo", "Get the shot before the tape goes up", subject="npc.beat_cop", minScreenFraction=0.05),
@@ -209,18 +209,20 @@ SPECS = {
                      O("o3", "goto", "Follow the fare's directions", to="W 23rd St & 8th Ave", radius=20, routeCalledBy="passenger"),
                      O("o4", "dialogue", "Collect the fare", script="dlg.side_hack_fare")],
  "side.hollis_postcards": [O("o1", "deliver", "Bring Mrs. Pruitt the postcards", item="item.hollis_postcard", to="interior.corwin_lobby"),
-                           O("o2", "dialogue", "Read them together", script="dlg.side_postcards")]}
+                           O("o2", "dialogue", "Read them with Mrs. Pruitt", script="dlg.side_postcards")]}
 DLG = {
  "dlg.side_pigeon_1": [("char.ignatz_hallisey", "conspiratorial", "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."),
                        ("char.ignatz_hallisey", "proud", "That's Admiral Nelson. Blue bar, white band. Follow him. Don't lose him at the tanks.")],
  "dlg.side_pigeon_2": [("char.ignatz_hallisey", "triumphant", "The roof with the green door! I knew it. That's Murphy's coop. He's been at it since '61."),
-                       ("char.ignatz_hallisey", "warm", "Twenty dollars and a bird named after you. Don't argue.")],
- "dlg.side_stunt_1": [("npc.film_ad", "bullhorn", "You! You drive? Our stunt man quit. Hundred-dollar day, fifty a take."),
+                       ("char.ignatz_hallisey", "warm", "Two hundred dollars and a bird named after you. Don't argue.")],
+ "dlg.side_stunt_1": [("npc.film_ad", "bullhorn", "You! You drive? Our stunt man quit. Twelve hundred, cash, for the night."),
                       ("npc.film_ad", "bullhorn", "Hit the mark, skid on cue, miss the camera car. That's the whole job. Picture's up!")],
  "dlg.side_stunt_2": [("npc.film_ad", "bullhorn", "Cut! Print it! Who are you? Never mind. Same time tomorrow!")],
- "dlg.side_ticker_1": [("npc.ticker_editor", "rapid", "Ten bucks a print. Seventy-five if you beat the press car. Never the dead. I mean it."),
+ "dlg.side_ticker_1": [("npc.ticker_editor", "rapid", "Six hundred a night if you beat the press car. Never the dead. I mean it."),
                        ("npc.ticker_editor", "rapid", "Radio's on. Listen to the cops. They'll tell you where the news is.")],
- "dlg.side_hack_fare": [("npc.cab_fare_businessman", "brisk", "Left on Thirty-Fourth. Down Eighth. Here. Keep the change, you know the streets.")],
+ "dlg.side_hack_fare": [("npc.cab_fare_businessman", "brisk", "Left on Thirty-Fourth. Down Eighth. Here. No. Wait. This is my old address."),
+  ("npc.cab_fare_businessman", "quiet", "I moved out Tuesday. She kept the place. Forty years, I just say it."),
+  ("npc.cab_fare_businessman", "wry", "Keep the change. I'll walk. I should learn where I live.")],
  "dlg.side_postcards": [("char.odessa_pruitt", "quiet", "'Marseille, 1921. Now I put garlic in everything. Sorry, crew.' That's Walter."),
                         ("char.odessa_pruitt", "moved", "Put it on the wall, Mr. Arce. Next to the radio. He'd like the company.")]}
 for x in P:

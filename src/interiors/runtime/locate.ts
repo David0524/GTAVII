@@ -42,6 +42,29 @@ export function streamRank(u: UnitRec, b: { fh: number; top: number }, p: { x: n
   if (inY && inFootprint(u, p.x, p.z)) return -1;
   return inY ? doorDist : doorDist + 100;
 }
+export interface Placed { b: { fh: number; top: number }; u: UnitRec }
+/**
+ * Units within `range` of the player by streamRank, nearest first, from the player's 200 m chunk and its neighbours.
+ * The answer depends on the player's exact position and on what `unitsAt` holds for those chunks (fixed once the index has
+ * loaded: call `reset` when it is filled), so while the player stands still the last list is returned: read-only.
+ */
+export class WantList {
+  private x = NaN; private y = NaN; private z = NaN; private list: readonly { id: string; d: number }[] = [];
+  constructor(private readonly unitsAt: (i: number, j: number) => readonly Placed[] | undefined, private readonly range: number) {}
+  reset() { this.x = NaN; }
+  at(p: { x: number; y: number; z: number }): readonly { id: string; d: number }[] {
+    if (p.x === this.x && p.y === this.y && p.z === this.z) return this.list; // (NaN never matches: worked out afresh)
+    const ci = Math.floor(p.x / 200), cj = Math.floor(p.z / 200), want: { id: string; d: number }[] = [];
+    for (let a = ci - 1; a <= ci + 1; a++) for (let c = cj - 1; c <= cj + 1; c++) for (const { b, u } of this.unitsAt(a, c) ?? []) {
+      const dx = u.ox + u.ux * u.door.t - p.x, dz = u.oz + u.uz * u.door.t - p.z;
+      const d = streamRank(u, b, p, Math.hypot(dx, dz));   // the unit the player stands in first; storeys that can't hold them out
+      if (d < this.range) want.push({ id: u.id, d });
+    }
+    want.sort((q, r) => q.d - r.d);
+    this.x = p.x; this.y = p.y; this.z = p.z; this.list = want;
+    return want;
+  }
+}
 export interface CellLike { name: string; box: number[]; variant?: unknown; unit?: string }
 /**
  * Pick the cell containing a local point: never a variant (it duplicates its parent's volume), and when cells or

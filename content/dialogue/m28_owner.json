@@ -33,7 +33,7 @@
           "text": "Walk with them.",
           "goto": "l_walk",
           "setRelationships": {
-            "char.nick_varelas/char.odessa_pruitt": 2
+            "char.nick_varelas/char.odessa_pruitt": 3
           }
         },
         {

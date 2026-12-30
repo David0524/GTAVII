@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-22",
       "1974-07-22"
+    ],
+    "missionsDone": [
+      "mission.brownout"
     ]
   },
   "start": {
@@ -35,6 +38,13 @@
   },
   "objectives": [
     {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Talk to Eleni outside the loft",
+      "script": "dlg.m16_eleni",
+      "place": "loc.varelas_loft"
+    },
+    {
       "id": "o1",
       "type": "enter_interior",
       "text": "Ashgrove Trust, 34th St branch",
@@ -43,8 +53,9 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Whitlock loves you less in July",
-      "script": "dlg.m16_whitlock"
+      "text": "Talk to Whitlock at the bank",
+      "script": "dlg.m16_whitlock",
+      "place": "interior.bank_branch"
     },
     {
       "id": "o3",
@@ -56,7 +67,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Hear Kallis's 'fair' price",
-      "script": "dlg.m16_kallis"
+      "script": "dlg.m16_kallis",
+      "place": "interior.kallis_salon"
     },
     {
       "id": "o4b",
@@ -72,7 +84,8 @@
       },
       "breakDistanceM": 120,
       "caughtDistanceM": 6,
-      "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if they box you in (6 m, car stopped 3 s)."
+      "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if they box you in (6 m, car stopped 3 s).",
+      "place": "loc.kallis_furs"
     },
     {
       "id": "o5",
@@ -84,8 +97,9 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "The Baeks want to buy your building",
-      "script": "dlg.m16_baeks"
+      "text": "Hear the Baeks' offer at their shop",
+      "script": "dlg.m16_baeks",
+      "place": "loc.baek_wholesale"
     },
     {
       "id": "o7",
@@ -97,8 +111,9 @@
     {
       "id": "o8",
       "type": "dialogue",
-      "text": "Lisle has paper for you to sign",
-      "script": "dlg.m16_lisle"
+      "text": "Talk to Lisle in his office",
+      "script": "dlg.m16_lisle",
+      "place": "interior.lisle_office"
     }
   ],
   "fail": [
@@ -139,7 +154,7 @@
     "moneyByLead": {
       "char.nick_varelas": 4000
     },
-    "payNote": "Kallis's bridge money, with strings that M24 pulls."
+    "payNote": "The first of Lisle's bridge loan."
   },
   "npcs": [
     "char.gordon_whitlock",

@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Kearney's off-book ask",
-      "script": "dlg.side_old_beat_1"
+      "script": "dlg.side_old_beat_1",
+      "place": "interior.station_house_desk"
     },
     {
       "id": "o2",
@@ -29,7 +30,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Hear the favor's story",
-      "script": "dlg.side_old_beat_2"
+      "script": "dlg.side_old_beat_2",
+      "place": "W 30th St & 8th Ave"
     },
     {
       "id": "o4",
@@ -37,6 +39,13 @@
       "text": "Back to Kearney at Midtown Central",
       "to": "loc.station_house",
       "radius": 20
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Talk to Kearney at the desk",
+      "script": "dlg.side_old_beat_3",
+      "marker": "interior.station_house_desk"
     }
   ],
   "fail": [],

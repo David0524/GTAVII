@@ -6,7 +6,7 @@
       "id": "l1",
       "speaker": "char.anna_moretti",
       "emotion": "loud",
-      "text": "Five a.m. I've got gladiolus, roses and a cop who wants twenty. One of those wilts."
+      "text": "Five a.m. I've got gladiolus, roses and a cop who wants two hundred. One of those wilts."
     },
     {
       "id": "l2",
@@ -40,6 +40,9 @@
         {
           "text": "Let it slide this week.",
           "goto": "l_slide",
+          "setFlags": [
+            "flag.moretti_let_slide"
+          ],
           "setRelationships": {
             "char.teddy_arce/char.anna_moretti": 2,
             "char.teddy_arce/char.carl_mayhew": -1
@@ -51,7 +54,7 @@
       "id": "l_press",
       "speaker": "char.teddy_arce",
       "emotion": "tired",
-      "text": "Twenty, Mrs. Moretti. Or next week they send somebody who isn't polite."
+      "text": "Two hundred, Mrs. Moretti. Or next week they send somebody who isn't polite."
     },
     {
       "id": "l_press2",
@@ -78,6 +81,12 @@
       "speaker": "char.anna_moretti",
       "emotion": "low",
       "text": "Ask the Carriers' boys about my tires. Ask the one with the radio voice."
+    },
+    {
+      "id": "l_end2",
+      "speaker": "char.anna_moretti",
+      "emotion": "urgent",
+      "text": "There goes their truck. My cash box is down at Sixth. Take the van. Get there first!"
     }
   ]
 }

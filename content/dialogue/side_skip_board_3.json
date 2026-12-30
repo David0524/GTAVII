@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_skip_board_3",
+  "context": "Abend's office. Vinnie in cuffs on the bench.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.bondsman_rizzo",
+      "emotion": "gruff",
+      "text": "Vinnie! Your mother called. She says happy birthday, and don't run with your asthma."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.park_dealer",
+      "emotion": "wounded",
+      "text": "She told you where I was."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.bondsman_rizzo",
+      "emotion": "dry",
+      "text": "She wanted the ten percent. I said, lady, there's a line. Seventy-five hundred, yours."
+    }
+  ]
+}

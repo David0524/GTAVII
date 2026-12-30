@@ -81,6 +81,7 @@ async function main() {
   // ?outcome=receipt|custody|hospital|hospitalRetry|released: gameplay's after-the-fact screens
   const outcome = q.get('outcome');
   if (outcome) setTimeout(() => {
+    if (q.get('canskip') === '1') host.emit('missionEnd', { result: 'failed', title: 'Walk with Me', reason: outcome === 'custody' ? 'Arrested' : 'Wasted', canSkip: true });
     const lead = 'char.teddy_arce';
     if (outcome === 'receipt') host.emit('receipt', { shop: 'shop.chock_nerves', shopName: 'Chock Full o\' Nerves', lines: [{ name: 'Coffee, regular', qty: 1, cents: 20 }, { name: 'Cruller', qty: 2, cents: 30 }, { name: 'Evening Dispatch', qty: 1, cents: 15 }], total: 65, day: 1, minutes: 8 * 60 + 14 });
     else if (outcome === 'custody') {
@@ -113,13 +114,18 @@ async function main() {
     : slip === 'underDoor' ? { id: 'u1', channel: 'underDoor', text: 'Burn this. Then come.', time: '' }
     : { id: 'd1', channel: 'desk', from: 'Your mother', time: '2:15 PM', text: 'Your mother called. 2:15. Says you know what about. — M.' },
     { id: 'd2', channel: 'desk', from: 'No name', time: '6:40 PM', text: "Man called, wouldn't leave name. Called again. Said 'the bench.' — M." }].slice(0, slip === 'desk' ? 2 : 1) as never }), 400);
+  // ?travel=subway / cab / broke
+  const tr = q.get('travel');
+  if (tr) { host.travelMode = tr === 'cab' ? 'cab' : 'subway'; if (tr === 'broke') { host.tokens = 0; for (const k of Object.keys(host.cash)) host.cash[k] = 0.2; } setTimeout(() => host.emit('travel', { mode: host.travelMode }), 400); }
   // ?cart=1 (a hot-dog cart; =closed / =refuses / =regular for the other states)
   const cart = q.get('cart');
   if (cart) setTimeout(() => host.emit('vendorMenu', { vendor: 'v1', kind: 'hot_dog', open: cart !== 'closed', refuses: cart === 'refuses', regular: cart === 'regular',
     goods: [{ id: 'hot_dog.frank', name: 'Frank, mustard and onions', cents: 35 }, { id: 'hot_dog.knish', name: 'Potato knish', cents: 40, listCents: 50, perk: cart === 'regular' }, { id: 'hot_dog.soda', name: 'Celery soda', cents: 25 }, { id: 'hot_dog.two', name: 'Two franks and a soda', cents: 9500 /* deliberately unaffordable: the short row */ }] }), 400);
+  // ?gap=5: nothing of the story opens for that many days (with &mission=pass: the offer after the card)
+  if (q.get('gap')) host.gapState = { date: new Date(Date.parse(`${host.clock().date}T00:00:00Z`) + Number(q.get('gap')) * 86_400_000).toISOString().slice(0, 10), minutes: 1230, mission: 'mission.x' };
   const mEnd = q.get('mission');
   if (mEnd) setTimeout(() => host.emit('missionEnd', mEnd === 'fail'
-    ? { result: 'failed', title: 'Walk with Me', reason: 'Mayhew got into a cab without you.' }
+    ? { result: 'failed', title: 'Walk with Me', reason: 'Mayhew got into a cab without you.', ...(q.get('canskip') === '1' ? { canSkip: true } : {}) }
     : { result: 'passed', title: 'Walk with Me', cash: 120, lines: [{ label: 'Time', value: '14:22' }, { label: 'Witnesses', value: 'None' }] }), 300);
   if (titleMode) { if (q.get('load')) ui.titleProgress(Number(q.get('load'))); else ui.titleReady('Fri Jun 21, 8:41 PM · Broadway & W 23 St'); }
   else ui.show(screen, Object.fromEntries(q));

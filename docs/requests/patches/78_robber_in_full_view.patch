@@ -1,0 +1,120 @@
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index fc33ceb9..4960b08a 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -82,11 +82,11 @@ export function roomSpots(d: Pick<CastStageDeps, 'ground' | 'clear'>, c: V3, doo
+ 
+ /** One man holding up a room: open floor 3 to 6 m from the player and in his sight, as near the desk (or counter, or till) as there is; behind a
+  *  pillar or in a corner a little nearer to him, before he gets none (then he stood in the Corwin's counter, and no blow reached him). */
+-export function holdUpSpot(d: Pick<CastStageDeps, 'ground' | 'clear'>, pl: V3, door: V3 | null, slots: StageSlot[]): V3 | null {
++export function holdUpSpot(d: Pick<CastStageDeps, 'ground' | 'clear'>, /** the camera can show somebody there: a place that is not half behind a pillar comes first */ seen: ((q: V3) => boolean) | null, pl: V3, door: V3 | null, slots: StageSlot[]): V3 | null {
+   const desk = slots.filter((s) => Math.abs(s.y - pl.y) < 1.5 && /desk|counter|clerk|cashier|bartender|shopkeeper/.test(s.role)).sort((a, b) => Math.hypot(a.x - pl.x, a.z - pl.z) - Math.hypot(b.x - pl.x, b.z - pl.z))[0]; if (!desk) return null;
+-  for (const [rings, most, byDoor] of [[[3, 3.8, 4.6, 5.4, 6.2], 5, door], [[3, 3.8, 4.6, 5.4, 6.2], 9, door], [[2.6, 2.2, 1.9], 9, door], [[3.8, 3, 2.6, 2.2, 1.9], 12, null]] as [number[], number, V3 | null][]) {
++  for (const ask of seen ? [seen, null] : [null]) for (const [rings, most, byDoor] of [[[3, 3.8, 4.6, 5.4, 6.2], 5, door], [[3, 3.8, 4.6, 5.4, 6.2], 9, door], [[2.6, 2.2, 1.9], 9, door], [[3.8, 3, 2.6, 2.2, 1.9], 12, null]] as [number[], number, V3 | null][]) {
+     let best: V3 | null = null, bd = most;
+-    for (const r of rings) for (const q of roomSpots(d, pl, byDoor, slots, 16, false, [r])) { const e = Math.hypot(q.x - desk.x, q.z - desk.z); if (e < bd) { bd = e; best = q; } }
++    for (const r of rings) for (const q of roomSpots(d, pl, byDoor, slots, 16, false, [r])) { const e = Math.hypot(q.x - desk.x, q.z - desk.z); if (e < bd && (!ask || ask(q))) { bd = e; best = q; } }
+     if (best) return best;
+   }
+   return null;
+@@ -190,7 +190,7 @@ export function createCastStage(d: CastStageDeps) {
+     },
+     /** where one of them stands; null: not in the world (yet) */
+     where(who: string) { for (const a of actors) if (a.who === who && a.ch && !a.ending) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
+-    holdUpSpot: (room: string) => (d.inside(room) ? holdUpSpot(d, d.player(), d.streetDoors(room)[0] ?? null, d.slots(room)) : null),
++    holdUpSpot: (room: string, seen: ((q: V3) => boolean) | null = null) => (d.inside(room) ? holdUpSpot(d, seen, d.player(), d.streetDoors(room)[0] ?? null, d.slots(room)) : null),
+     /** open floor in front of the room's desk, on the side people come to it, and with room behind him for the camera: a pillar at his back had the
+      *  lens in his neck, and he was not in the picture of his own telephone call */
+     deskSpot(room: string): V3 | null {
+diff --git a/src/engine/sceneFrame.ts b/src/engine/sceneFrame.ts
+index 0cc3aeee..9dd8afec 100644
+--- a/src/engine/sceneFrame.ts
++++ b/src/engine/sceneFrame.ts
+@@ -16,6 +16,12 @@ export function look(ray: Ray, p: P, at: P, to: number, k: number): Side {
+   // a short arm turned far round looks past him (room 1112: Mr. Hollis at arm's length and the picture full of wallpaper)
+   const off = Math.atan2(-vx, -vz) - y; return { k, arm, clear: Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < IN_FRAME && ray(lx, p.y + 1.6, lz, vx / V, -0.25 / V, vz / V, Math.max(0.1, V - 0.5)) === null };
+ }
++/** all of him to be seen at the place `at`, not a shoulder past a pillar: from the lead's own eyes, and from a camera that has room behind the lead */
++export function inFull(ray: Ray, p: P, at: P): boolean {
++  const dx = at.x - p.x, dz = at.z - p.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, sees = (x: number, z: number) => [-0.3, 0, 0.3].every((o) => { const vx = at.x - uz * o - x, vz = at.z + ux * o - z, V = Math.hypot(vx, vz) || 1; return ray(x, p.y + 1.3, z, vx / V, 0, vz / V, V) === null; });
++  if (!sees(p.x, p.z)) return false; const g = frameSide(ray, p, at, Math.atan2(-dx, -dz)); if (g.arm < 1.5) return false;
++  const y = Math.atan2(-dx, -dz) + g.k, r = Math.min(g.arm, 2.8) - 0.2; return sees(p.x + Math.sin(y) * r, p.z + Math.cos(y) * r);
++}
+ /** `yaw`: where the camera is now (the nearer side wins a draw); `bad`: sides already tried and jammed */
+ export function frameSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly number[] = []): Side {
+   const dx = at.x - p.x, dz = at.z - p.z, to = Math.atan2(-dx, -dz), want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / (Math.hypot(dx, dz) || 1)))), s = Math.atan2(Math.sin(to - yaw), Math.cos(to - yaw)) > 0 ? -1 : 1;
+diff --git a/src/main.ts b/src/main.ts
+index b7eb7f92..f5a7ed49 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -34,7 +34,7 @@ import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './en
+ import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
+ import { followStep } from './engine/companionFollow';
+ import { npcSeed } from './engine/npcSeed';
+-import { frameSide } from './engine/sceneFrame';
++import { frameSide, inFull } from './engine/sceneFrame';
+ import { FrameGuard } from './engine/FrameGuard';
+ import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
+ /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
+@@ -1647,7 +1647,7 @@ async function main() {
+       payLead,
+       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+       setDate: (date) => { worldClock.date = date; },
+-      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return frameSide(ray, player.pos, at, orbit.yaw).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
++      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return frameSide(ray, player.pos, at, orbit.yaw).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
+         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
+         hit: () => tackling.hit,
+@@ -1756,7 +1756,7 @@ async function main() {
+     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < 0.5 || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
+     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };
+     orbit.talking = L < 6; player.heading = turn(player.heading, to, 3);
+-    if (orbit.sinceLooked < 2) return;
++    if (orbit.sinceLooked < (at === desk.at && missions?.active?.def.objectives[missions.active.idx]?.type === 'wait' ? 0.4 : 2)) return; // (the wait at the desk is over in two seconds)
+     // far enough round that a man at arm's length stands beside him in the picture and not behind him; on the side, and as far round, as there is
+     // room for the lens (against the lobby wall it showed the sofa next to her)
+     if (framed.who !== (who ?? 'glance')) { framed.bad.length = 0; framed.tight = 0; }
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+index cd654a12..d5105078 100644
+--- a/tests/castStage.test.ts
++++ b/tests/castStage.test.ts
+@@ -68,12 +68,16 @@ test('standing about in a lobby: on the bare floor, not in a chair, clear of the
+ 
+ test('a hold-up is at the desk: open floor in his sight, a few steps off, as near the clerk as there is', () => {
+   const pl = { x: 0, y: 0, z: 0 }, d = { ground: (x: number) => (x > 7 ? 1.1 : 0), clear: () => true }, desk = { role: 'staff_desk_clerk', x: 8, y: 0, z: 0, yaw: 0 };
+-  const q = holdUpSpot(d, pl, { x: -2, y: 0, z: 0 }, [desk])!; assert.ok(Math.hypot(q.x, q.z) >= 3 && Math.hypot(q.x - 8, q.z) < 2.2, JSON.stringify(q)); assert.equal(holdUpSpot(d, pl, null, [{ ...desk, role: 'resident_lobby' }]), null, 'no desk: as before');
++  const q = holdUpSpot(d, null, pl, { x: -2, y: 0, z: 0 }, [desk])!; assert.ok(Math.hypot(q.x, q.z) >= 3 && Math.hypot(q.x - 8, q.z) < 2.2, JSON.stringify(q)); assert.equal(holdUpSpot(d, null, pl, null, [{ ...desk, role: 'resident_lobby' }]), null, 'no desk: as before');
+ });
+ test('a hold-up where there is little room: he comes nearer, or stands by the door, before he gets no place', () => {
+   // a lobby 4 m by 4 m with the player in the middle of it and the desk far off across a pillar
+   const pl = { x: 0, y: 0, z: 0 }, desk = { role: 'desk_clerk', x: 6, y: 0, z: 0, yaw: 0 }, d = { ground: () => 0, clear: (_a: unknown, b: { x: number; z: number }) => Math.abs(b.x) < 2 && Math.abs(b.z) < 2 };
+-  for (const door of [{ x: 0, y: 0, z: -2 }, { x: 0.5, y: 0, z: 0 }]) { const q = holdUpSpot(d, pl, door, [desk])!; assert.ok(q, 'a place'); const r = Math.hypot(q.x, q.z); assert.ok(r >= 1.8 && r < 3.4, `${r}`); assert.ok(d.clear(pl, q)); }
++  for (const door of [{ x: 0, y: 0, z: -2 }, { x: 0.5, y: 0, z: 0 }]) { const q = holdUpSpot(d, null, pl, door, [desk])!; assert.ok(q, 'a place'); const r = Math.hypot(q.x, q.z); assert.ok(r >= 1.8 && r < 3.4, `${r}`); assert.ok(d.clear(pl, q)); }
++});
++test('a hold-up: a place where he is seen comes before one nearer the desk; with none in sight, the old one', () => {
++  const pl = { x: 0, y: 0, z: 0 }, d = { ground: (x: number) => (x > 7 ? 1.1 : 0), clear: () => true }, desk = { role: 'staff_desk_clerk', x: 8, y: 0, z: 0, yaw: 0 }, door = { x: -2, y: 0, z: 0 };
++  const near = holdUpSpot(d, null, pl, door, [desk])!, q = holdUpSpot(d, (p) => p.z > 2, pl, door, [desk])!; assert.ok(q.z > 2, JSON.stringify(q)); assert.deepEqual(holdUpSpot(d, () => false, pl, door, [desk]), near);
+ });
+ test('who the scene seats takes the place from whoever the room had there', async () => {
+   const r = rig([{ role: 'odessa_pruitt', x: 52, y: 1, z: 3, yaw: 0, pose: 'sit', seat: 0.4 }]); Object.assign(r.player, { x: 48, z: 2 }); r.w.built = r.w.inside = true;
+diff --git a/tests/sceneFrame.test.ts b/tests/sceneFrame.test.ts
+index 68a69b1e..29b02fb8 100644
+--- a/tests/sceneFrame.test.ts
++++ b/tests/sceneFrame.test.ts
+@@ -1,7 +1,7 @@
+ /** The scene camera's side: room for the lens, sight of the other, and him inside the picture. */
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { frameSide } from '../src/engine/sceneFrame';
++import { frameSide, inFull } from '../src/engine/sceneFrame';
+ 
+ const lead = { x: 0, y: 0, z: 0 }, other = { x: 0, y: 0, z: -1.3 };
+ test('open floor: a little to one side, the nearer one, with room and sight', () => { const a = frameSide(() => null, lead, other, 0.3), b = frameSide(() => null, lead, other, -0.3); assert.ok(a.clear && a.arm === 3 && a.k > 0.2 && a.k < 0.9, JSON.stringify(a)); assert.ok(b.k < 0); });
+@@ -9,3 +9,7 @@ test('a wall behind on that side: the other side; a side that jammed is not take
+   const wall = (x: number, _y: number, _z: number, dx: number, _dy: number, _dz: number, len: number) => (dx > 0.05 ? Math.min(len, 0.4) : null) as number | null; assert.ok(frameSide(wall, lead, other, 0.3).k < 0); const k = frameSide(() => null, lead, other, 0.3).k; assert.notEqual(frameSide(() => null, lead, other, 0.3, [k]).k, k);
+ });
+ test('a tiny room, half a metre behind him everywhere: he is still in the picture, not out of it to the side', () => { const q = frameSide((_x, _y, _z, _dx, dy, _dz, len) => (dy > 0 ? Math.min(len, 0.6) : null), lead, other, 0.3); assert.ok(q.clear, JSON.stringify(q)); assert.ok(Math.abs(q.k) < 1); });
++test('in full: on open floor yes; half behind a pillar, or past one the lead looks round, no', () => {
++  const post = (x0: number, x1: number, z0: number, z1: number) => (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => { let t0 = 0, t1 = len; for (const [o, d, a, b] of [[x, dx, x0, x1], [z, dz, z0, z1]]) { if (Math.abs(d) < 1e-9) { if (o < a || o > b) return null; continue; } let p = (a - o) / d, q = (b - o) / d; if (p > q) [p, q] = [q, p]; t0 = Math.max(t0, p); t1 = Math.min(t1, q); } return t0 <= t1 ? t0 : null; };
++  const him = { x: 0, y: 0, z: -3 }; assert.ok(inFull(() => null, lead, him)); assert.ok(!inFull(post(0.1, 0.6, -1.8, -1.3), lead, him)); assert.ok(!inFull(post(-0.3, 0.3, -1.8, -1.3), lead, him)); assert.ok(inFull(post(4, 5, -1.8, -1.3), lead, him));
++});

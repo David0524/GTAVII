@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { playedLines, type SceneLine } from '../src/cinematics/playedLines';
 import { Timeline, readingTime } from '../src/cinematics/Timeline';
 import { validateCutscene, lensToFov, fovToLens, applyLayout, extractLayout, type Cutscene, type CutsceneLayout, type DialogueLine } from '../src/cinematics/schema';
 
@@ -13,7 +14,7 @@ const dlg = (ref: string) => { const [s, l] = ref.split('#'); return s === prow.
 test('M1 opening validates and every dialogue ref resolves', () => {
   assert.deepEqual(validateCutscene(m01), []);
   const tl = new Timeline(m01, dlg);
-  assert.ok(Math.abs(tl.duration - 46) < 0.01, String(tl.duration));
+  assert.ok(Math.abs(tl.duration - 47) < 0.01, String(tl.duration));
   assert.ok(tl.lines.length === 5 && tl.lines.every((l) => !l.text.startsWith('[')), 'all five prow lines found');
 });
 
@@ -34,7 +35,8 @@ test('camera is continuous inside shots (no jumps between frames)', () => {
     let prev = tl.camera(s0 + 0.001);
     for (let t = s0 + 1 / 60; t < s0 + d - 0.01; t += 1 / 60) {
       const c = tl.camera(t), jump = Math.hypot(c.pos[0] - prev.pos[0], c.pos[1] - prev.pos[1], c.pos[2] - prev.pos[2]);
-      assert.ok(jump < 1.2, `shot ${m01.shots[i].id}: ${jump.toFixed(2)} m in one frame at t=${t.toFixed(2)}`);
+      const cut = m01.shots[i].camera?.keys?.some((k) => k.ease === 'hold' && Math.abs(k.t - (t - s0)) < 1 / 30); // a cut to whoever answers is a cut
+      assert.ok(jump < 1.2 || cut, `shot ${m01.shots[i].id}: ${jump.toFixed(2)} m in one frame at t=${t.toFixed(2)}`);
       prev = c;
     }
   }
@@ -115,14 +117,16 @@ test('branch shots (showIf) play only for the picked option, and timing before t
   assert.ok(validateCutscene(bad).some((e) => /not an earlier choice hold/.test(e)));
 });
 
-test('the screening plays its full version when Mrs. Cho\'s quest is done, solo when it isn\'t (showIf sideComplete)', () => {
+test('the screening plays its full version when Mrs. Cho\'s quest is done, solo when it isn\'t (line conditions)', () => {
   const sc = JSON.parse(fs.readFileSync('content/cutscenes/side_screening.json', 'utf8')) as Cutscene;
   assert.deepEqual(validateCutscene(sc), []);
-  const ids = (done: boolean) => new Timeline(structuredClone(sc), () => null, (s) => s, new Map(), () => null, () => undefined, (m) => m === 'mission.side_the_lost_husband' && done).shots.map((s) => s.id);
+  const { lines } = JSON.parse(fs.readFileSync('content/dialogue/side_screening.json', 'utf8')) as { lines: SceneLine[] };
+  const ids = (done: boolean) => { const on = playedLines('dlg.side_screening', lines, { flags: { 'flag.harold_on_screen': done } }); return new Timeline(structuredClone(sc), () => null, (s) => s, new Map(), () => null, () => undefined, () => false, () => undefined, (r) => on.has(r)).shots.map((s) => s.id); };
   const full = ids(true), solo = ids(false);
   assert.ok(full.includes('s2') && full.includes('s7') && full.includes('s9') && !full.includes('s2b'));
   assert.ok(solo.includes('s2b') && solo.includes('s9b') && !solo.includes('s7'));
   assert.ok(full.includes('s4') && solo.includes('s4'), 'the film plays in both');
+  assert.equal(solo[0], 's2b'); assert.equal(solo.at(-1), 's10'); assert.equal(full.at(-1), 's10');
 });
 
 test('a layout shot can turn a cinema projector off (projector: false reaches the merged shot)', async () => {

@@ -20,7 +20,9 @@ export function learn(s: Skills, event: keyof typeof TEACH | string, times = 1):
   const [k, amt] = t;
   const before = s[k];
   let xp = amt * times;
-  while (xp > 0 && s[k] < 100) { const c = costAt(s[k]); const step = Math.min(xp / c, 1); s[k] = Math.min(100, s[k] + step); xp -= step * c; }
+  // the last bit is spent whole, not divided and taken off: what rounding left of it shrank to 5e-324, whose share of a point is 0, and the game
+  // stood still for good (some two frames of sprinting in a thousand; it froze M15's walk)
+  while (xp > 0 && s[k] < 100) { const c = costAt(s[k]); if (xp <= c) { s[k] = Math.min(100, s[k] + xp / c); break; } s[k] = Math.min(100, s[k] + 1); xp -= c; }
   return s[k] - before;
 }
 /** Effects on play. */

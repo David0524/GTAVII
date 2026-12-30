@@ -1,0 +1,24 @@
+{
+  "id": "dlg.m24_message",
+  "context": "M24 o0. (Nick.) The Varelas loft, morning. Eleni with a telephone message.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "A Miss Calloway telephoned. Grand Central, under the clock. She said bring nobody."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.nick_varelas",
+      "emotion": "weary",
+      "text": "Another lawyer."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.eleni_varelas",
+      "emotion": "cold",
+      "text": "This one asked how you were, Nikos. Go."
+    }
+  ]
+}

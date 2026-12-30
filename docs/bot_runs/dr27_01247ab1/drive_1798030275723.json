@@ -1,0 +1,154 @@
+{
+ "target": [
+  -602.1,
+  -31.7
+ ],
+ "d0": 631.3053477873219,
+ "trace": [
+  {
+   "g": 1,
+   "x": -605,
+   "z": -662,
+   "d": 630,
+   "sp": 1,
+   "spW": 0,
+   "body": 0,
+   "aim": [
+    -605,
+    -647
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0,
+    "stage": "intact",
+    "eng": 1,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "g": 7,
+   "x": -605,
+   "z": -608,
+   "d": 576,
+   "sp": 11.7,
+   "spW": 11.7,
+   "body": 0.02,
+   "aim": [
+    -604,
+    -593
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0,
+    "stage": "intact",
+    "eng": 1,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "g": 11,
+   "x": -603,
+   "z": -557,
+   "d": 525,
+   "sp": 11.3,
+   "spW": 11.3,
+   "body": 0.04,
+   "aim": [
+    -604,
+    -542
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0,
+    "stage": "intact",
+    "eng": 1,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "g": 17,
+   "x": -605,
+   "z": -502,
+   "d": 471,
+   "sp": 12.3,
+   "spW": 12.3,
+   "body": -0.01,
+   "aim": [
+    -604,
+    -487
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0,
+    "stage": "intact",
+    "eng": 1,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "g": 21,
+   "x": -605,
+   "z": -458,
+   "d": 426,
+   "sp": 14.4,
+   "spW": 14.4,
+   "body": 0.01,
+   "aim": [
+    -604,
+    -443
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0,
+    "stage": "intact",
+    "eng": 1,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "g": 25,
+   "x": -604,
+   "z": -414,
+   "d": 382,
+   "sp": 11,
+   "spW": 11,
+   "body": 0.03,
+   "aim": [
+    -604,
+    -399
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0,
+    "stage": "intact",
+    "eng": 1,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  }
+ ],
+ "impacts": []
+}

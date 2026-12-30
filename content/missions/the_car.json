@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-16",
       "1974-08-16"
+    ],
+    "missionsDone": [
+      "mission.the_address"
     ]
   },
   "start": {
@@ -43,8 +46,9 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Kearney opens his desk drawer",
-      "script": "dlg.m25_kearney"
+      "text": "Talk to Kearney at the front desk",
+      "script": "dlg.m25_kearney",
+      "place": "interior.station_house_desk"
     },
     {
       "id": "o3",
@@ -52,14 +56,15 @@
       "text": "Mayhew's car, 35th St off Eighth",
       "to": "W 35th St & 8th Ave",
       "radius": 20,
-      "timeLimitSec": 90,
+      "timeLimitSec": 150,
       "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "Get in the car. Same seat as 1971.",
-      "script": "dlg.m25_the_car"
+      "script": "dlg.m25_the_car",
+      "place": "W 35th St & 8th Ave"
     },
     {
       "id": "o5",
@@ -72,7 +77,9 @@
   "fail": [
     {
       "type": "timer",
-      "note": "Mayhew drove off. Retry from the checkpoint."
+      "note": "Mayhew drove off. Retry from the checkpoint.",
+      "objective": "o3",
+      "seconds": 150
     },
     {
       "type": "player_down",

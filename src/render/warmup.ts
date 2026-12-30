@@ -92,6 +92,17 @@ export const SHADOW_WARM_LAYER = 30;
  *  (CachedCSM enables it on every cascade from the first shadowed frame, Atmosphere on the single map); the main camera
  *  and the probe/cube/thumbnail cameras (layer 0 only) never do */
 export const SHADOW_ONLY_LAYER = SHADOW_WARM_LAYER;
+/**
+ * Casters that differ by distance (the Herald Square fronts): the detailed one goes on SHADOW_NEAR_LAYER (the nearest
+ * cascade, and the one map of the tiers without cascades), its plain stand-in on SHADOW_FAR_LAYER (every cascade beyond).
+ * Give each pair both, or the shadow ends at the cascade's edge.
+ */
+export const SHADOW_NEAR_LAYER = 29;
+export const SHADOW_FAR_LAYER = 28;
+/** What one of the sun's shadow cameras sees: everything casting, the shadow-only casters and its own distance's. */
+export function sunShadowLayers(layers: THREE.Layers, near: boolean) {
+  layers.enable(0); layers.enable(SHADOW_ONLY_LAYER); layers.enable(near ? SHADOW_NEAR_LAYER : SHADOW_FAR_LAYER); layers.disable(near ? SHADOW_FAR_LAYER : SHADOW_NEAR_LAYER);
+}
 type ShadowCaster = THREE.Object3D & { isMesh?: boolean; castShadow: boolean };
 interface ShadowJob { root: WeakRef<THREE.Object3D>; meshes: WeakRef<ShadowCaster>[]; inScene: boolean; urgent: boolean; seq: number }
 interface CascadeHost { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] }

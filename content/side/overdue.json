@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The librarian on the back steps",
-      "script": "dlg.enc_overdue_1"
+      "script": "dlg.enc_overdue_1",
+      "place": "E 41st St & Madison Ave"
     },
     {
       "id": "o2",
@@ -26,13 +27,15 @@
       "catchDistanceM": 3,
       "finish": "talk",
       "lawful": true,
-      "note": "He shuffles; the chase is a walk through lunch crowds. No tackle: closing in starts o3."
+      "note": "He shuffles; the chase is a walk through lunch crowds. No tackle: closing in starts o3.",
+      "place": "E 41st St & Madison Ave"
     },
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Page forty",
-      "script": "dlg.enc_overdue_2"
+      "text": "Hear the thief out, with the librarian",
+      "script": "dlg.enc_overdue_2",
+      "place": "here"
     }
   ],
   "fail": [],

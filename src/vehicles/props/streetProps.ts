@@ -130,6 +130,13 @@ function buildRack(lod: 0 | 1, variant: number, brokenLock: boolean): THREE.Buff
   return b.build();
 }
 
+/** A rolling rack to look at only, without a body (engine/Burden.ts pushes it along with somebody). Its length is x. */
+export function rackMesh(quality: Quality, variant = 0): THREE.Mesh {
+  const v = variant % 4, mats = createMaterialSet(quality, { ...rackPaint(v), metallic: false, dirt: 0.35, seat: ROPE });
+  const mesh = new THREE.Mesh(buildRack(0, v, false), mats.array); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'pushed rack'; return mesh;
+}
+const rackPaint = (v: number) => ({ paint: [0x2a2a30, 0x6a2a2a, 0x3a4a6a, 0x8a7a5a][v], paint2: [0xb83a3a, 0xd8c8a0, 0x2a5a3a, 0x4a3a5a][v], roof: [0x7a6a5a, 0x1a1a1a, 0xc8b890, 0x9a3a5a][v], vinyl: [0xc8c0b0, 0x5a6a4a, 0x8a5a3a, 0x2a3a5a][v] });
+
 function buildBundle(lod: 0 | 1): THREE.BufferGeometry {
   const b = new GeoBuilder();
   const { w, l, h } = DIM.bundle;

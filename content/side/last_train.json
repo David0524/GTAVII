@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The worker asks for a lift home",
-      "script": "dlg.side_last_train_1"
+      "script": "dlg.side_last_train_1",
+      "place": "interior.penn_station_concourse"
     },
     {
       "id": "o2",
@@ -35,8 +36,9 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "The right stop, and goodbye",
-      "script": "dlg.side_last_train_2"
+      "text": "Say goodbye at her stop",
+      "script": "dlg.side_last_train_2",
+      "place": "W 34th St & 6th Ave"
     }
   ],
   "fail": [],

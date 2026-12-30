@@ -21,6 +21,7 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   herald: { at: [-331, 1.7, -912], to: [-331, 3, -945] },
   sky: { at: [-16, 1.7, -135], to: [2, 34, -5] },            // down Fifth to the Flatiron, open sky
   sunward: { at: [30, 75, -120], to: [-251, 248, 33] },       // from a roof towards the sun at 17:00 on June 21
+  over: { at: [30, 60, 40], to: [40, 0, -200] },                 // integration's 'above': over the square, lower
   above: { at: [30, 170, 60], to: [70, 0, -330] },            // over Madison Square, for cloud shadows
   // single manholes
   v36: { at: [-903, 1.7, -1040], to: [-903, 3, -1069] }, v31: { at: [-75, 1.7, -667], to: [-47, 3, -667] }, v30: { at: [-540, 1.7, -117], to: [-569, 3, -117] },
@@ -31,6 +32,12 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   sunset: { at: [-16, 1.7, -31], to: [-90, 12, -31] },        // west down 23rd
   // the Flatiron from the kerb at the park's south-west corner
   flatiron: { at: [21, 1.6, -57], to: [7, 20, 0] },
+  gold: { at: [-30, 1.7, -14], to: [4, 26, 16] },             // the Flatiron's west side, from across Fifth
+  towers: { at: [22, 1.7, -130], to: [140, 38, -110] },       // the west fronts over the park
+  bryant: { at: [-262, 1.7, -1498.4], to: [-228, 1.4, -1498] },
+  foot: { at: [-92, 1.7, -40.5], to: [-101, 1, -46] },        // the flags before the lit shop windows
+  heraldwest: { at: [-322, 1.7, -905], to: [-392, 20, -948] }, // Herald Square, almost into the evening sun
+  w30: { at: [-335, 1.7, -587], to: [-280, 9, -592] },
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
@@ -56,12 +63,13 @@ const run = async (states: string[]) => {
     await p.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf((t) => { const d = (globalThis as never as { __wgpu?: { dev?: { queue: { onSubmittedWorkDone(): Promise<void> } } } }).__wgpu?.dev; if (d) void d.queue.onSubmittedWorkDone().then(() => cb(t), () => cb(t)); else cb(t); }); });
   }
   const [, time0, weather0, wet0] = states[0].split('@');
-  await p.goto(`${base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time0}&weather=${weather0}${wet0 ? `&wetness=${wet0}` : ''}&seed=1974&autoq=0&warm=0&look=hdr&clearhold=0&cam=${poseOf(viewOf(states[0]))}${opt.q ? '&' + opt.q : ''}`);
+  await p.goto(`${base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time0}&weather=${weather0 === 'storm' ? 'rain' : weather0}${wet0 ? `&wetness=${wet0}` : ''}&seed=1974&autoq=0&warm=0&look=hdr&gi=1&clearhold=0&cam=${poseOf(viewOf(states[0]))}${opt.q ? '&' + opt.q : ''}`);
   await p.waitForFunction('window.__T74'); console.log(at(), 'game up');
   await p.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
   await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`);
   let idle = false; void p.evaluate('window.__T74.whenIdle()').then(() => { idle = true; }, () => undefined);
   while (!idle) { await p.waitForTimeout(5000); if (opt.v) console.log(at(), await p.evaluate(`(() => { const T = window.__T74; return JSON.stringify({ frames: T.drawnFrames, ...T.world.stats, idle: T.world.idle, mode: T.mode }) })()`)); if (Date.now() - T0 > 400_000) throw new Error('the city never settled'); }
+  if (!opt.nogi && !(await p.evaluate('!!window.__T74.gi'))) { console.error('NO BAKED LIGHT (gi is null): these pictures would not show the real light. --nogi=1 to take them anyway'); process.exit(1); }
   await p.waitForFunction('!window.__T74.gi || ((window.__T74.gi.slices = 9999), window.__T74.gi.settled ?? window.__T74.gi.mix === 1)'); // baked light blends its full bake in over ~200 frames; here in as few as it takes
   console.log(at(), 'city in');
   await p.waitForTimeout(+(opt.settle ?? 8000)); // the crowd and the cars are built after the city
@@ -71,12 +79,14 @@ const run = async (states: string[]) => {
     const [name, time, weather, wet] = state.split('@');
     const have = await p.evaluate(({ time, weather, wet, first }) => {
       const T = (window as never as { __T74: Dbg }).__T74; if (!T.weather) return false;
-      if (!first) { T.setTime(time); T.worldClock.weather = weather; }
-      T.weather.pinRain = weather === 'rain' ? 0.7 : 0; T.weather.pinWet = wet ? +wet : weather === 'rain' ? 1 : 0; return true;
+      if (!first) { T.setTime(time); T.worldClock.weather = weather === 'storm' ? 'rain' : weather; }
+      T.weather.pinRain = weather === 'storm' ? 1 : weather === 'rain' ? 0.7 : 0; T.weather.pinWet = wet ? +wet : weather === 'rain' || weather === 'storm' ? 1 : 0; return true;
     }, { time, weather, wet, first: i === 0 });
     if (i && have) await p.evaluate(`window.__T74.setCamera(${poseOf(viewOf(state))})`);
     if (opt.slide) await p.evaluate(`window.__T74.cloudSlide.set(${+opt.slide.split(',')[i] || 0}, 0)`); // cloud shadows: metres of drift, one per state
     if (!have && i) { console.log('this build has no weather handle: one state a page'); break; }
+    if (opt.eval && !i) await p.evaluate(opt.eval); // a debugging switch, before the first picture
+    if (opt.strike) await p.evaluate(`(() => { const s = window.__T74.storm, d = ${+opt.strike.split(',')[i] || 0}; if (!d) { s.hold = null; s.strike = null; s.flash = 0; return; } const k = s.make(7 + ${i}); k.distance = d; k.ground = ${(opt.bolt ?? '').split(',')[i] === '1'}; const e = window.__T74.camera.matrixWorld.elements; k.bearing = Math.atan2(-e[10], -e[8]) + 0.35; s.hold = k; })()`); // a strike held at its first instant, this many metres off in front
     // the sky eases in over ~3 s of game time, at most 0.25 s a frame
     await frames(i ? 60 : 4);
     // --wait=taxi|clear|-,...: one a state. Nothing is placed: it waits for the traffic to do it, four minutes at most

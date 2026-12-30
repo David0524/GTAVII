@@ -4,13 +4,22 @@
 import { sunPatches } from './kit/sun';
 import { UNIT_TELLS } from './gen/heroes/foreshadow';
 import { Kit } from './kit/Kit';
-import type { UnitRec } from './indexFormat';
+import { isCoreKind, type UnitRec } from './indexFormat';
 import type { BuiltInterior, MeshArrays } from './spec';
 import { bake, bakeLightmap, lightmapSteps, type Lightmap } from './bake';
 import { makeCtx, type BuildingInfo, type GenCtx } from './gen/common';
 import { GENERATORS, genGenericShop } from './gen/registry';
 import { dressCells } from './kit/wear';
+import { windowDisplay, shopAge } from './gen/windowDisplay';
+import { fullShop } from './slice';
+import { HERO_SHOPS } from './gen/sliceHero';
+import { shadeArtCards } from './kit/artShade';
 import { KINDS } from './catalog';
+
+/** Daylight in the slice shops (oversight: "by day the front 2-3 m should get cool sky light, falling off into the lamp-lit
+ *  back"): the lamps' level against daylight, the sky's tint and gain on the baked window light, and a little bounce. The one
+ *  place to tune on engine's HDR head. */
+const DAY = { lamps: 0.5, sky: [2.7, 3.3, 4.2] as [number, number, number], fill: 0.012 };
 
 export interface BuildRequest {
   unit: UnitRec;
@@ -19,6 +28,10 @@ export interface BuildRequest {
   /** footprint outer ring, world x/z interleaved */
   ring: number[] | null;
   street: string;
+  /** tools that only read the plan (reachRooms.ts): no light is baked, which is most of a build */
+  noBake?: boolean;
+  /** record every flat face as a lightmap chart (traced room light: roomLight.ts); the charts stay on the meshes */
+  charts?: boolean;
   /** collectibles resolved to this unit (public/data/interiors/collectibles.json, buildIndex): a marker each */
   collectibles?: { id: string; hint: string; near?: string }[];
   /** story-state tells resolved to this unit (foreshadow.ts UNIT_TELLS keys with the quest key), buildIndex */
@@ -28,6 +41,8 @@ export interface BuildRequest {
   /** Ultra streaming (perf 10 Dec): bake the vertex light at High cost and leave the lightmap to a follow-up job
    *  (buildInteriorDeferred), so the interior goes live at High latency and its atlas arrives after */
   deferLightmap?: boolean;
+  /** the card reads compressed light maps: the worker sends blocks (lightBlocks.ts) */
+  lightBlocks?: boolean;
 }
 /** The deferred Ultra lightmap: run to completion (it yields after every chart), then the atlas and each cell's uv2. */
 export type LightmapJob = Generator<void, { lightmap: Lightmap; uv2: (Float32Array | null)[] } | null, void>;
@@ -54,7 +69,7 @@ function placeCollectibles(k: Kit, list: { id: string; hint: string; near?: stri
 export function buildInterior(req: BuildRequest): BuiltInterior {
   const t0 = performance.now();
   const u = req.unit;
-  const k = new Kit(u.seed, u.id, req.quality);
+  const k = new Kit(u.seed, u.id, req.quality); if (req.charts) k.charts = true;
   // footprint into unit-local coordinates
   let ring: Float64Array | null = null;
   if (req.ring) {
@@ -68,6 +83,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const ctx: GenCtx = makeCtx(k, u, req.building, req.quality, ring, req.street);
   (GENERATORS[u.kind] ?? genGenericShop)(ctx);
   if (u.kind !== 'hero') dressCells(k); // heroes are hand-dressed
+  if (fullShop(u)) { windowDisplay(ctx); shopAge(ctx); if (HERO_SHOPS.has(u.kind)) k.lampDayOf(0, k.cells[0].lampDay ?? DAY.lamps, { tint: DAY.sky, amb: DAY.fill }); if (HERO_SHOPS.has(u.kind)) shadeArtCards(k, 0, k.cells[0].box, 0.34, 0.62); }   // slice shopfronts: a lit window display behind the glass (local hashes only)
   if (req.collectibles?.length) placeCollectibles(k, req.collectibles);
   if (req.tells?.length) { const pv = k.cur; k.use(0); for (const t of req.tells) UNIT_TELLS[t.tell]?.(k, t.key, u.w, u.d); k.use(pv); }
   sunPatches(k);   // floor decals the runtime sun lights through each street window (kit/sun.ts)
@@ -77,7 +93,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const box: [number, number, number, number, number, number] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   for (const c of cells) for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], c.box[a]); box[a + 3] = Math.max(box[a + 3], c.box[a + 3]); }
   const defer = req.quality === 'ultra' && !!req.deferLightmap;
-  const bst = bake(cells, k.lights, k.portals, { quality: defer ? 'high' : req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts.concat(k.modelBoxes) });
+  const bst = req.noBake ? bake(cells, [], k.portals, { quality: 'low', occluders: k.occluders, bounds: box, contacts: [], meshes: false }) : bake(cells, k.lights, k.portals, { quality: defer ? 'high' : req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts.concat(k.modelBoxes) });
   // Ultra: the lightmap atlas replaces the vertex bake on every planar quad (cylinders and corners keep their vertex light)
   const lightmap = req.quality === 'ultra' && !defer ? bakeLightmap(cells, bst) : null;
   if (defer) {
@@ -93,19 +109,21 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
       return lm ? { lightmap: lm, uv2: prox.map((p) => p.opaque.uv2 ?? null) } : null;
     })();
   }
-  for (const c of cells) if (c.opaque) delete c.opaque.charts;
+  if (!req.charts) for (const c of cells) if (c.opaque) delete c.opaque.charts;
   // door leaves get a flat ambient light (they move, so they can't be baked in place)
   for (const d of k.doors) fillLight(d.mesh, 0.35);
   for (const m of k.movers) fillLight(m.mesh, 0.8);
   const t2 = performance.now();
   let verts = 0, tris = 0;
   for (const c of cells) for (const m of [c.opaque, c.glass]) if (m) { verts += m.position.length / 3; tris += m.index.length / 3; }
+  // nobody stands in a shut shop: a slot without hours of its own keeps the shop's (sim fills slots by the hour; the cinema's house staff have sim's showing hours)
+  if (u.kind !== 'hero' && u.kind !== 'cinema_lobby' && !isCoreKind(u.kind)) { const h = KINDS[u.kind].hours; if (h) for (const s of k.slots) s.hours ??= h; }
   let volume = 0; for (const c of cells) if (!c.variant) volume += (c.box[3] - c.box[0]) * (c.box[4] - c.box[1]) * (c.box[5] - c.box[2]);
   return {
     id: u.id, kind: u.kind, buildingId: req.building.id,
     frame: { ox: u.ox, oy: u.y, oz: u.oz, ux: u.ux, uz: u.uz, nx: u.nx, nz: u.nz },
     ...(k.shop ? { shop: k.shop } : {}), ...(lightmap ? { lightmap } : {}), sunBoxes: k.sunBoxes, cells, portals: k.portals, colliders: k.colliders, doors: k.doors, slots: k.slots, markers: k.markers, lights: k.lights, movers: k.movers, art: k.art, traversal: k.traversal, below: k.below, ...(k.shafts.length ? { shafts: k.shafts } : {}), models: k.models, stealth: k.stealth,
-    volume: Math.round(volume), haze: k.haze, reverb: u.kind === 'hero' ? 'hall' : KINDS[u.kind].reverb, box,
+    volume: Math.round(volume), haze: k.haze, tv: k.tv, reverb: u.kind === 'hero' ? 'hall' : KINDS[u.kind].reverb, box,
     stats: { verts, tris, genMs: +(t1 - t0).toFixed(2), bakeMs: +(t2 - t1).toFixed(2), cells: cells.length, props: cells.map((c) => k.props[c.id] ?? 0) },
     ...(req.debug ? { debug: { contacts: k.contacts, glass: k.glassContacts, records: k.records, rails: k.rails } } : {}),
   };

@@ -36,3 +36,9 @@ test('boxing gym: training costs a buck an hour and builds the skill; a bout end
   assert.equal(r.g.inv.ensure(T).money, m0 + 2000);
   assert.ok(!r.has('crimeWitnessed'), 'a sanctioned bout is no crime');
 });
+
+test('usable: only what does something when used; a token or a roll of film is not eaten by "Use it"', () => {
+  const r = rig('char.teddy_arce'), t = (id: string) => r.g.usable(id);
+  assert.ok(t('item.bandage') && t('item.sandwich') && t('item.whiskey') && t('item.vest'));
+  for (const id of ['item.subway_token', 'item.dime', 'item.film_pack', 'item.candles', 'weapon.fists', 'item.nothing']) assert.ok(!t(id), id);
+});

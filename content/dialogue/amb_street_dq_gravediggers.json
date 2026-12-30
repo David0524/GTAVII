@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_dq_gravediggers",
+  "context": "Two men in work shirts at the Comet's poster case.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "skeptical",
+      "text": "Gravediggers on strike. That's a horror picture?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.truck_driver",
+      "emotion": "dry",
+      "text": "My brother-in-law's in that local. That's a home movie.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

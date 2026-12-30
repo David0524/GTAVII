@@ -1,0 +1,16 @@
+[
+ {
+  "mission": "M25",
+  "step": "o4",
+  "place": "W 35th St & 8th Ave",
+  "kind": "seat",
+  "what": "carl_mayhew is to sit (driver's seat of his car) and stands"
+ },
+ {
+  "mission": "M26",
+  "step": "o7",
+  "place": "loc.corwin_hotel",
+  "kind": "lens",
+  "what": "gus_wilkie is mostly out of the picture (coming from 1 of 4 sides)"
+ }
+]

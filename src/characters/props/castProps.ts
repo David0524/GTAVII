@@ -13,12 +13,12 @@ import { handAxes } from '../weaponRig';
 
 export type CastPropId =
   | 'bills' | 'potted_palm' | 'hose_nozzle' | 'wristwatch' | 'notice' | 'bank_envelope' | 'magnifier'
-  | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string';
-export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 'wristwatch', 'notice', 'bank_envelope', 'magnifier', 'spectacles', 'ledger_open', 'ledger_closed', 'phone_handset', 'newspaper', 'key_on_string'];
+  | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string' | 'sample_bag';
+export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 'wristwatch', 'notice', 'bank_envelope', 'magnifier', 'spectacles', 'ledger_open', 'ledger_closed', 'phone_handset', 'newspaper', 'key_on_string', 'sample_bag'];
 /** where each prop goes when the caller names no bone */
 export const PROP_DEFAULT_BONE: Record<CastPropId, string> = {
   bills: 'hand_r', potted_palm: 'spine_03', hose_nozzle: 'hand_r', wristwatch: 'hand_l', notice: 'spine_03', bank_envelope: 'hand_r', magnifier: 'hand_r',
-  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r',
+  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r', sample_bag: 'hand_r',
 };
 
 const MATS = new Map<string, THREE.Material>();
@@ -112,6 +112,14 @@ function build(id: CastPropId): THREE.Group {
       add('keybow', () => { const t = new THREE.TorusGeometry(0.011, 0.003, 6, 14); t.translate(0, -0.11, 0); return t; }, mat('keybrass', 0xb89a52, 0.35, 0.9));
       add('keyblade', () => box(0.006, 0.042, 0.0025, 0, -0.142, 0), mat('keybrass', 0xb89a52, 0.35, 0.9));
       break;
+    case 'sample_bag': { // a garment house's sample case: canvas over board, leather corners, a strap handle in the fist; hangs along the fingers (+z)
+      const canvas = mat('bagCanvas', 0x6b6248, 0.95), leather = mat('bagLeather', 0x3b2417, 0.6);
+      add('sbbody', () => box(0.44, 0.15, 0.33, 0, 0.02, 0.27), canvas);
+      add('sblid', () => box(0.45, 0.16, 0.035, 0, 0.02, 0.115), leather);
+      for (const s of [-1, 1]) { add(`sbcorner${s}`, () => box(0.05, 0.158, 0.05, s * 0.2, 0.02, 0.412), leather); add(`sbstrap${s}`, () => box(0.03, 0.155, 0.332, s * 0.12, 0.02, 0.271), leather); add(`sbear${s}`, () => box(0.02, 0.022, 0.075, s * 0.07, 0.02, 0.065), leather); }
+      add('sbhandle', () => box(0.16, 0.024, 0.02, 0, 0.02, 0.022), leather);
+      break;
+    }
   }
   return g;
 }

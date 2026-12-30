@@ -28,7 +28,7 @@
           "goto": "l_yes"
         },
         {
-          "text": "Yes. For two hundred a week.",
+          "text": "Yes. For the thousand a week.",
           "goto": "l_money"
         },
         {
@@ -45,7 +45,7 @@
       "id": "l_photo",
       "speaker": "char.teddy_arce",
       "emotion": "cold",
-      "text": "Before I say anything. You and H. Lisle, counsel. Pennsylvania lobby. Friday."
+      "text": "Before I say anything. You and H. Lisle, counsel. The Pennsylvania. Lunchtime."
     },
     {
       "id": "l_photo2",
@@ -77,14 +77,14 @@
       "id": "l_money",
       "speaker": "char.teddy_arce",
       "emotion": "flat",
-      "text": "Yes. Two hundred. In advance, Carl. Cash, not coffee.",
+      "text": "Yes. A thousand. Half of it now, Carl. Cash, not coffee.",
       "goto": "l_end"
     },
     {
       "id": "l_end",
       "speaker": "char.carl_mayhew",
       "emotion": "relieved",
-      "text": "Here's the first week and the list. Collect Thursday. Fourth of July, nice and quiet."
+      "text": "Here's half the week, and the list. Collect Thursday. Fourth of July, nice and quiet."
     }
   ]
 }

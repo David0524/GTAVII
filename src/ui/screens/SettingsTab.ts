@@ -1,6 +1,6 @@
 /**
  * Settings (about 75 options plus remapping), grouped like a period instruction booklet. Every row
- * says whether it's live today or waits on another stream ("Takes effect in a later update"), so nothing
+ * says whether it's live today or waits on another stream (hidden until it does), so nothing
  * pretends to work. Per-group "Restore defaults". Remapping: keyboard and controller per action,
  * with conflict swap and per-action reset; menu navigation is not rebindable, so a bad binding can
  * always be undone. Layout presets (Standard / Classic / Left-handed) stay as named bundles.
@@ -20,7 +20,7 @@ type Row =
   | { key: keyof SettingsData; label: string; help?: string; kind: 'bool' }
   | { key: keyof SettingsData; label: string; help?: string; kind: 'range'; min: number; max: number; step: number; fmt?: (v: number) => string };
 
-/** Keys whose consumer reads them today. Everything else says "Takes effect in a later update" (player words, not which team it waits on). */
+/** Keys whose consumer reads them today. Everything else is not listed until it does something. */
 const WIRED = new Set<keyof SettingsData>([
   'controlPreset', 'buttonPrompts', 'padLookSensitivity', 'padLookCurve', 'padDeadzone', 'padInvertY', 'padVibration', 'padVibrationStrength',
   'mouseSensitivity', 'mouseInvertY', 'touchLookSensitivity', 'fov', 'hud', 'subtitles', 'subtitleScale', 'bindings',
@@ -163,7 +163,6 @@ export class SettingsTab implements Tab {
     // phone: the pane is short, so the line opens right under the row it describes instead of covering the list
     if (row && innerHeight <= 480 && pv.previousElementSibling !== row) row.after(pv);
     const g = <K extends keyof SettingsData>(k: K) => settings.get(k);
-    const live = this.live(r.key);
     let sample = '';
     if (/^subtitle|^textScale$/.test(r.key)) {
       const mode = g('subtitleMode'), on = g('subtitles') && mode !== 'off';
@@ -176,7 +175,7 @@ export class SettingsTab implements Tab {
     } else if (r.key === 'touchButtonSize' || r.key === 'touchOpacity') {
       sample = `<div class="st-pv-touch"><i style="transform:scale(${g('touchButtonSize')});opacity:${g('touchOpacity')}">Jump</i><i style="transform:scale(${g('touchButtonSize')});opacity:${g('touchOpacity')}">Use</i></div>`;
     }
-    pv.innerHTML = `<div class="st-pv-text"><b>${esc(r.label)}</b><span>${esc(r.help ?? '')}${live ? '' : `${r.help ? ' ' : ''}<em>Takes effect in a later update.</em>`}</span></div>${sample}`;
+    pv.innerHTML = `<div class="st-pv-text"><b>${esc(r.label)}</b><span>${esc(r.help ?? '')}</span></div>${sample}`;
     pv.classList.toggle('has-sample', !!sample);
     if (row && innerHeight <= 480) requestAnimationFrame(() => pv.scrollIntoView({ block: 'nearest' }));
   }
@@ -223,7 +222,7 @@ export class SettingsTab implements Tab {
   private render() {
     const items: NavItem[] = [];
     // DESIGN_A: a section rail (views, then the groups with their counts) beside one group's rows at a time
-    const groups = ROWS.filter((r): r is Extract<Row, { group: string }> => 'group' in r);
+    const groups = ROWS.filter((r): r is Extract<Row, { group: string }> => 'group' in r).filter((g) => !g.keys || g.keys.some((k) => this.live(k)));
     const cur = groups.find((g) => g.group === this.section) ?? groups[0];
     this.el.innerHTML = `<aside class="st-nav"><div class="np-pages st-views"><button data-v="options" class="${this.view === 'options' ? 'on' : ''}">Options</button><button data-v="remap" class="${this.view === 'remap' ? 'on' : ''}">Buttons &amp; keys</button></div>
       ${this.view === 'options' ? `<nav class="st-groups">${groups.map((g) => `<button data-g="${esc(g.group)}" class="${g === cur ? 'on' : ''}"><span>${esc(g.group)}</span><i>${g.keys?.length ?? 0}</i></button>`).join('')}</nav>` : ''}
@@ -283,9 +282,9 @@ export class SettingsTab implements Tab {
     for (const r of ROWS) {
       if ('group' in r) { inGroup = r.group === only; continue; }
       if (!inGroup) continue;
+      if (!this.live(r.key)) continue;
       const el = document.createElement('div'); el.className = 't74-row';
-      const live = this.live(r.key);
-      el.innerHTML = `<div class="k">${esc(r.label)}${r.help ? `<small>${esc(r.help)}</small>` : ''}${live ? '' : `<small class="wait">Takes effect in a later update</small>`}</div><div class="v"></div>`;
+      el.innerHTML = `<div class="k">${esc(r.label)}${r.help ? `<small>${esc(r.help)}</small>` : ''}</div><div class="v"></div>`;
       const v = el.querySelector('.v') as HTMLElement;
       const key = r.key;
       const paint = () => {

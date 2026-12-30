@@ -23,19 +23,22 @@
       "id": "o2",
       "type": "wait",
       "text": "Watch the crowd and the shills",
-      "seconds": 15
+      "seconds": 15,
+      "place": "W 42nd St & 8th Ave"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "text": "Play, or call the shill",
-      "script": "dlg.side_monte_1"
+      "script": "dlg.side_monte_1",
+      "place": "W 42nd St & 8th Ave"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "Collect or take the aftermath",
-      "script": "dlg.side_monte_2"
+      "script": "dlg.side_monte_2",
+      "place": "W 42nd St & 8th Ave"
     }
   ],
   "fail": [],

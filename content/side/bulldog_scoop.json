@@ -16,13 +16,15 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Teddy collects the bulldog bundles",
-      "script": "dlg.side_bulldog_scoop_1"
+      "script": "dlg.side_bulldog_scoop_1",
+      "place": "W 34th St & 7th Ave"
     },
     {
       "id": "o2",
       "type": "enter_vehicle",
       "text": "Into the delivery van at Penn",
-      "vehicle": "vehicle_role.van"
+      "vehicle": "vehicle_role.van",
+      "place": "W 34th St & 7th Ave"
     },
     {
       "id": "o3",
@@ -52,7 +54,8 @@
       "id": "o6",
       "type": "dialogue",
       "text": "Tell the desk you beat the rival truck",
-      "script": "dlg.side_bulldog_scoop_2"
+      "script": "dlg.side_bulldog_scoop_2",
+      "place": "interior.ticker_bureau"
     }
   ],
   "fail": [],

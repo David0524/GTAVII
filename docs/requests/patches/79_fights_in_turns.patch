@@ -1,0 +1,93 @@
+diff --git a/src/gameplay/combat/ai.ts b/src/gameplay/combat/ai.ts
+index 9f5fc245..d2ea37b8 100644
+--- a/src/gameplay/combat/ai.ts
++++ b/src/gameplay/combat/ai.ts
+@@ -354,7 +354,7 @@ export class CombatAI extends Emitter<AiEvents> {
+         a.stance = 'stand';
+         const d = Math.hypot(tgt.pos[0] - a.pos[0], tgt.pos[2] - a.pos[2]);
+         if (d > 1.3) this.moveTo(a, [tgt.pos[0], tgt.pos[2]], 5.2 * F.speed * legMul, dt, ctx);
+-        else { this.face(a, tgt.pos, dt); const f = ctx.melee.fighters.get(a.id); if (f) { f.pos = a.pos; f.yaw = a.yaw; if ((a.swingIn = (a.swingIn ?? (a.level ? this.rng.next() * 0.8 : 0)) - dt) <= 0 && ctx.melee.canAct(f)) { if (a.level) { const [lo, hi] = FIGHT[a.level].pause; a.swingIn = lo + this.rng.next() * (hi - lo); } const roll = this.rng.next(); ctx.melee.attack(a.id, roll < 0.55 ? 'light' : roll < 0.8 ? 'heavy' : roll < 0.92 ? 'kick' : 'grapple'); this.emit('meleeStart', { id: a.id }); } } }
++        else { this.face(a, tgt.pos, dt); const f = ctx.melee.fighters.get(a.id); if (f) { f.pos = a.pos; f.yaw = a.yaw; if ((a.swingIn = (a.swingIn ?? (a.level ? this.rng.next() * 0.8 : 0)) - dt) <= 0 && ctx.melee.canAct(f)) { if (a.level) { const [lo, hi] = FIGHT[a.level].pause; a.swingIn = lo + this.rng.next() * (hi - lo); let q = 0; for (const b of this.agents.values()) if (b !== a && b.squad === a.squad && b.alive && b.level) { q++; b.swingIn = Math.max(b.swingIn ?? 0, FIGHT[a.level].turn * (q > 1 ? 1 + (q - 1) * 0.5 : 1)); } } const roll = this.rng.next(); ctx.melee.attack(a.id, roll < 0.55 ? 'light' : roll < 0.8 ? 'heavy' : roll < 0.92 ? 'kick' : 'grapple'); this.emit('meleeStart', { id: a.id }); } } }
+         break;
+       }
+       case 'flee': {
+diff --git a/src/gameplay/combat/melee.ts b/src/gameplay/combat/melee.ts
+index 7bf80d62..271d9fa8 100644
+--- a/src/gameplay/combat/melee.ts
++++ b/src/gameplay/combat/melee.ts
+@@ -198,13 +198,15 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
+   isInvulnerable(f: Fighter) { return f.state === 'dodge' && f.t < f.profile.dodgeIframes; }
+ 
+   /** Find targets in reach/arc at the active frame and apply. */
++  /** a blow of the first passes over the second: somebody of the scene who is not in the fight */
++  spares: ((attacker: string, target: string) => boolean) | null = null;
+   private resolveAttack(f: Fighter) {
+     const kind = f.attack!;
+     const spec = ATTACKS[kind];
+     const reach = (kind === 'kick' ? 1.25 : kind === 'grapple' ? 0.95 : f.weapon.melee?.reach ?? 1.1);
+     const multi = kind === 'heavy' && f.weapon.family === 'blunt';
+     let any = false;
+-    const targets = [...this.fighters.values()].filter((t) => t !== f && t.team !== f.team && t.state !== 'down')
++    const targets = [...this.fighters.values()].filter((t) => t !== f && t.team !== f.team && t.state !== 'down' && !this.spares?.(f.id, t.id))
+       .map((t) => ({ t, d: Math.hypot(t.pos[0] - f.pos[0], t.pos[2] - f.pos[2]) })).sort((a, b) => a.d - b.d);
+     for (const { t, d } of targets) {
+       // the lock-on step-in reaches only the target it was aimed at
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 5e62ce91..e66e7ce7 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -1355,7 +1355,7 @@ export class Gameplay {
+     if (f) {
+       const A = Gameplay.MELEE_ASSIST; let best: { id: string; yaw: number; score: number } | null = null;
+       for (const [id, t] of this.melee.fighters) {
+-        if (t === f || t.team === f.team || t.state === 'down') continue;
++        if (t === f || t.team === f.team || t.state === 'down' || this.melee.spares?.(f.id, id)) continue;
+         const d = Math.hypot(t.pos[0] - f.pos[0], t.pos[2] - f.pos[2]); if (d > A.reach || Math.abs(t.pos[1] - f.pos[1]) > 1.2) continue;
+         const yaw = Math.atan2(-(t.pos[0] - f.pos[0]), -(t.pos[2] - f.pos[2])), off = Math.abs(wrapAngle(yaw - f.yaw));
+         if (off > A.arcRad && d > A.closeAnyAngle) continue;
+@@ -2748,6 +2748,8 @@ export class Gameplay {
+       this.melee.remove(e.id);
+     });
+     this.healthSys.on('injured', (e) => this.emit('notice', { kind: 'injured', ...e }));
++    // in a story fight the blows find those who fight: the movers' swings at Teddy killed Mr. Hollis, who stood in his door beside them ('Walter is dead'). Whom the job says to protect can still be hurt
++    this.melee.spares = (a, t) => { const C = this.combatObj; return !!C && this.cast.has(t) && !C.ids.includes(t) && (a === this.player?.id || C.o.protect !== t); };
+     this.melee.on('hit', (h) => {
+       const t = this.actors.get(h.target);
+       // a blow on a gunman who has you held up rocks him: the tutorial's 'stagger, then a heavy knocks the gun out'
+diff --git a/src/gameplay/missions/combat.ts b/src/gameplay/missions/combat.ts
+index ea37ba8f..d5f7863a 100644
+--- a/src/gameplay/missions/combat.ts
++++ b/src/gameplay/missions/combat.ts
+@@ -27,7 +27,7 @@ export interface CombatObjective {
+ }
+ export type FightLevel = 'easy' | 'normal' | 'hard';
+ /** M2's two movers knocked a man out in under six seconds; the first act leaves openings, the last does not. No level: as anybody fights in the street. */
+-export const FIGHT: Record<FightLevel, { pause: [number, number]; damage: number }> = { easy: { pause: [1.3, 2.3], damage: 0.6 }, normal: { pause: [0.6, 1.2], damage: 0.8 }, hard: { pause: [0, 0.2], damage: 1 } };
++export const FIGHT: Record<FightLevel, { pause: [number, number]; damage: number; /** seconds the rest of them wait after one has swung: they take turns */ turn: number }> = { easy: { pause: [1.8, 2.9], damage: 0.45, turn: 1.4 }, normal: { pause: [0.8, 1.5], damage: 0.65, turn: 0.9 }, hard: { pause: [0.2, 0.6], damage: 0.8, turn: 0.6 } };
+ export interface Archetype { faction: Faction; gun: string | null; melee: string; hp: number; ammo?: number }
+ 
+ /** What narrative's archetypes fight with, until narrative's archetype data carries it (asked 2026-12-02). */
+diff --git a/src/gameplay/tests/combat_objective.test.ts b/src/gameplay/tests/combat_objective.test.ts
+index 2010c52a..e775ed66 100644
+--- a/src/gameplay/tests/combat_objective.test.ts
++++ b/src/gameplay/tests/combat_objective.test.ts
+@@ -226,6 +226,19 @@ test('close up to the counter and facing it: the gunman gets open floor to one s
+   assert.ok(!(a.pos[0] > 0.6 && a.pos[0] < 2 && Math.abs(a.pos[2]) < 2.2), `in the desk: ${a.pos.map((v) => v.toFixed(2))}`); assert.ok(Math.hypot(a.pos[0], a.pos[2]) > 1.3);
+ });
+ 
++test('Mr. Hollis in his door beside the movers: their swings at Teddy do not kill him, and those of Teddy pass him by; whom the job protects can be hurt', () => {
++  const beaten = (protect?: string) => { const r = rig(), at: [number, number, number] = [0.5, 0, -0.6]; r.g.bindCast('char.walter_hollis', { pos: () => at, yaw: () => 0 }); const hp = () => r.g.healthSys.state('char.walter_hollis')?.hp ?? 0, full = hp();
++    r.g.beginCombatObjective({ id: 'o4b', mode: protect ? 'defend' : 'melee', ...(protect ? { protect, durationSec: 40 } : {}), targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]);
++    for (let i = 0; i < 30; i++) { r.g.healthSys.heal('player', 100); r.g.meleeAttack('light'); r.step(0.6); } return full - hp(); };
++  assert.equal(beaten(), 0); assert.ok(beaten('char.walter_hollis') > 0, 'the one to protect is in danger');
++});
++test('two of them take turns, and the first fights of the story can be won by one who is slow to begin', () => {
++  let won = 0; for (let n = 0; n < 10; n++) { const r = rig('char.teddy_arce', { armed: false }); for (let i = 0; i < n * 7; i++) r.g.rng.next(); let down = false; r.g.on('wasted', () => { down = true; }); const swings: number[] = []; let t = 0;
++    r.g.beginCombatObjective({ id: 'x', mode: 'melee', level: 'easy', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]); r.g.ai.on('meleeStart', () => swings.push(t));
++    for (let next = 3; t < 60 && !down && !r.g.combatObjectiveState()!.done; t += 1 / 30) { const f = [...r.g.ai.agents.values()].filter((a) => a.alive && !a.knockedOut).sort((a, b) => Math.hypot(a.pos[0] - r.pos[0], a.pos[2] - r.pos[2]) - Math.hypot(b.pos[0] - r.pos[0], b.pos[2] - r.pos[2]))[0]; if (f) { const L = Math.hypot(f.pos[0], f.pos[2]) || 1; r.dir[0] = f.pos[0] / L; r.dir[2] = f.pos[2] / L; if (t >= next && L < 2) { r.g.meleeAttack('light'); next = t + 1; } } r.step(1 / 30); }
++    if (!down) won++; for (let i = 1; i < swings.length; i++) assert.ok(swings[i] - swings[i - 1] > 1.2, `turns: ${(swings[i] - swings[i - 1]).toFixed(2)} s apart`); }
++  assert.ok(won >= 9, `won ${won} of 10`);
++});
+ test('the net: a man shut in a counter, whom no blow reaches, is out on open floor after 20 s; one who can be fought is left alone', () => {
+   const r = rig(); r.g.beginCombatObjective({ id: 'x', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 1 }] }, [0, 0, 0]); const a = [...r.g.ai.agents.values()][0]; let freed = 0; r.g.on('notice', (e) => { if (e.kind === 'fighterFreed') freed++; });
+   // four walls round him, 2.6 m off

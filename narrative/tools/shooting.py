@@ -32,7 +32,7 @@ PERF = {
   "s1": ("action", []),
   "s2": ("lineEnd", [pf(M, "voice drops, the grin goes flat", "on the street both ways before he speaks", "leans in under the awning", "full")]),
   "s3": ("lineEnd", [pf(T, "no expression; the word lands like a fact", "straight at Mayhew", "", "full")]),
-  "s4": ("lineEnd", [pf(M, "selling now; eyebrows up on 'favor'", "on Teddy", "counts 'two hundred' on his fingers", "full"),
+  "s4": ("lineEnd", [pf(M, "selling now; eyebrows up on 'favor'", "on Teddy", "rubs thumb and finger together on 'a thousand'", "full"),
                      pf(T, "jaw set", "on the fingers", "", "none")]),
   "s5": ("beat", [pf(T, "held; let the player read him", "down, then up at Mayhew", "", "none")]),
   "s5a": ("lineEnd", [pf(T, "hard; the old cop voice", "on Mayhew", "doesn't step back", "full"), pf(M, "unbothered, almost fond", "on Teddy", "", "full")]),

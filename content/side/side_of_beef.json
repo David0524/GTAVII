@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The butcher's truck",
-      "script": "dlg.enc_side_of_beef_1"
+      "script": "dlg.enc_side_of_beef_1",
+      "place": "W 43rd St & 9th Ave"
     },
     {
       "id": "o2",
@@ -31,8 +32,9 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Into the cooler",
-      "script": "dlg.enc_side_of_beef_2"
+      "text": "Talk to the butcher in the cooler",
+      "script": "dlg.enc_side_of_beef_2",
+      "place": "W 43rd St & 9th Ave"
     }
   ],
   "fail": [],

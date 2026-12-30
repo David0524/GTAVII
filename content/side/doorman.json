@@ -16,20 +16,23 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The doorman's racing form",
-      "script": "dlg.enc_doorman_1"
+      "script": "dlg.enc_doorman_1",
+      "place": "W 24th St & 9th Ave"
     },
     {
       "id": "o2",
       "type": "wait",
       "text": "Mind the door",
-      "seconds": 60,
-      "note": "Tenants come and go (barks.service); hold the door with the context button for a tip. At 40 s the 'plumber' walks up."
+      "seconds": 40,
+      "note": "Tenants come and go (barks.service); hold the door with the context button for a tip. The 'plumber' walks up as the wait ends.",
+      "place": "W 24th St & 9th Ave"
     },
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "The plumber with no toolbox",
-      "script": "dlg.enc_doorman_2"
+      "text": "Question the plumber with no toolbox",
+      "script": "dlg.enc_doorman_2",
+      "place": "W 24th St & 9th Ave"
     }
   ],
   "fail": [],

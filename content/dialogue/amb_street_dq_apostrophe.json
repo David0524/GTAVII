@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_dq_apostrophe",
+  "context": "A sign painter on a ladder, a box of marquee letters below.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sign_painter",
+      "emotion": "annoyed",
+      "text": "Who took the apostrophe out of The Mummy's Landlord?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sign_painter",
+      "emotion": "dry",
+      "text": "Same thief who's got my K's. Use a comma. Hang it high.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

@@ -300,6 +300,76 @@
       "text": "Enough! I don't care who you are! Out, out!",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "Gate's half down. Under you go. You owe me a favor."
+    },
+    {
+      "context": "wanted",
+      "emotion": "nervous",
+      "text": "I pay my permits! I got 'em framed!"
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Police. Finally. I called about the truck in March."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Factory second. I could move you at forty percent off."
+    },
+    {
+      "context": "bruised",
+      "emotion": "sympathetic",
+      "text": "I got ice, I got string, I got a gross of aspirin."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Damaged in transit, huh? File a claim. See you in two years."
+    },
+    {
+      "context": "sharp",
+      "emotion": "appraising",
+      "text": "That's import. I know the boat it came in on."
+    },
+    {
+      "context": "sharp",
+      "emotion": "hopeful",
+      "text": "Buyer? You're a buyer. You look like a buyer. Come in."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Dressed like that, I start the price at double. Nothing personal."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "Eleven cartons! Fragile! It says fragile in four languages!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "My gate! It only goes up because of that dent!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "You break it, you bought it. You bought a lamp post."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Cash is in the back. The back's in Brooklyn."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Pull the gate down. Pull it, pull it!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

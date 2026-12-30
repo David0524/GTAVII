@@ -8,6 +8,7 @@
  *   draws    2 (soil, plants); hidden when the camera is far from the park. ?novegflowers turns it off.
  */
 import * as THREE from 'three/webgpu';
+import { soak } from './wet';
 import { texture, uv, vec2, vec3, float, attribute, mx_noise_float, positionWorld, normalize, cameraViewMatrix, vec4, smoothstep } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
@@ -50,7 +51,7 @@ export class FlowerBeds {
     const soilGeo = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2);
     const soilMat = new THREE.MeshLambertNodeMaterial({ polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     const sn = mx_noise_float(vec3(positionWorld.x.mul(3.0), 1.7, positionWorld.z.mul(3.0))).mul(0.5).add(0.5);
-    soilMat.colorNode = vec3(0.07, 0.052, 0.036).mul(sn.mul(0.35).add(0.8));
+    soilMat.colorNode = vec3(0.07, 0.052, 0.036).mul(sn.mul(0.35).add(0.8)).mul(soak(0.55));
     applyLampLight(soilMat as never);
     const soil = new THREE.InstancedMesh(soilGeo, soilMat, beds.length);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -81,7 +82,7 @@ export class FlowerBeds {
     // atlas 2x2; flipped at encode (tools/textures/ktx2.ts): image row 0 at the top (v near 1)
     const col = t.mod(2), row = t.div(2).floor();
     const tx = texture(tex, vec2(col.add(u0.x).div(2), float(1).sub(row.add(1).div(2)).add(u0.y.div(2))));
-    mat.colorNode = tx.rgb.mul(smoothstep(0.0, 0.45, u0.y).mul(0.35).add(0.65)); // darker at the base (self-shade)
+    mat.colorNode = tx.rgb.mul(smoothstep(0.0, 0.45, u0.y).mul(0.35).add(0.65)).mul(soak(0.85)); // darker at the base (self-shade)
     mat.opacityNode = tx.a;
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz);
     applyLampLight(mat as never);

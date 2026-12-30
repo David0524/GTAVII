@@ -22,20 +22,22 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Pick a skip from the wall",
-      "script": "dlg.side_skip_board_1"
+      "script": "dlg.side_skip_board_1",
+      "place": "interior.abend_bail"
     },
     {
       "id": "o3",
       "type": "goto",
-      "text": "Ask around at the pool hall, W 41st",
-      "to": "W 41st St & 8th Ave",
+      "text": "Ask around at the pool hall, W 40th",
+      "to": "W 40th St & 8th Ave",
       "radius": 20
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "Ask the skip's regulars",
-      "script": "dlg.side_skip_board_2"
+      "script": "dlg.side_skip_board_2",
+      "place": "interior.corner_pocket"
     },
     {
       "id": "o5",
@@ -55,7 +57,7 @@
       "traversal": [
         {
           "move": "cellar_doors",
-          "at": "he bolts out through the sidewalk cellar doors of the pool hall",
+          "at": "he bolts a block up Eighth and down a pair of sidewalk cellar doors on W 41st",
           "marker": "tv.w41_cellar"
         },
         {
@@ -80,7 +82,8 @@
         "restrain": true,
         "loadIntoCar": true,
         "doneOn": "notice quarryLoaded (Gameplay 67724f1)"
-      }
+      },
+      "place": "W 41st St & 8th Ave"
     },
     {
       "id": "o6",
@@ -88,6 +91,14 @@
       "text": "Hand him in at Abend's",
       "to": "loc.bail_bonds",
       "radius": 20
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Collect your ten percent",
+      "script": "dlg.side_skip_board_3",
+      "marker": "interior.abend_bail",
+      "requireNoHeat": true
     }
   ],
   "fail": [],
@@ -113,7 +124,14 @@
   "heat": 3,
   "discoveryNotify": "toast",
   "start": {
-    "type": "enter_interior",
-    "at": "interior.abend_bail"
+    "type": "talk",
+    "at": "interior.abend_bail",
+    "who": "char.bondsman_rizzo"
+  },
+  "requires": {
+    "timeWindow": [
+      "10:00",
+      "02:00"
+    ]
   }
 }

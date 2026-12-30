@@ -80,7 +80,7 @@ def apply_one(m):
             i = m["objectives"].index(o7)
             m["objectives"].insert(i + 1, dict(WITNESS))
         o8 = _o(m, "o8")
-        o8["text"] = "Back behind the desk"
+        o8["text"] = "Check on Mrs. Pruitt in the lobby"
         for a in ("npc.stickup_man", "npc.sro_resident"):
             if a not in m["archetypes"]:
                 m["archetypes"].append(a)

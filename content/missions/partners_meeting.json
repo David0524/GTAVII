@@ -26,15 +26,25 @@
     "dateRange": [
       "1974-08-01",
       "1974-08-01"
+    ],
+    "missionsDone": [
+      "mission.rewiring"
     ]
   },
   "start": {
     "type": "talk",
-    "who": "char.howard_lisle",
+    "who": "char.eleni_varelas",
     "at": "loc.varelas_loft",
-    "note": "A telegram-style note from Lisle's office: 'Partners, 11 a.m.'"
+    "note": "Eleni hands Nick the note from Lisle's office: 'Partners' meeting, eleven o'clock.'"
   },
   "objectives": [
+    {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Talk to Eleni outside the loft",
+      "script": "dlg.m20_eleni_note",
+      "place": "loc.varelas_loft"
+    },
     {
       "id": "o1",
       "type": "goto",
@@ -52,14 +62,18 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "The partners' meeting",
-      "script": "dlg.m20_meeting"
+      "text": "Meet the partners, conference room",
+      "script": "dlg.m20_meeting",
+      "place": "interior.lisle_office",
+      "room": "interior.lisle_conference"
     },
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Marjorie leaves the ledger open",
-      "script": "dlg.m20_marjorie"
+      "text": "Talk to Marjorie at reception",
+      "script": "dlg.m20_marjorie",
+      "place": "interior.lisle_office",
+      "room": "lisle_reception"
     },
     {
       "id": "o5",
@@ -68,12 +82,19 @@
       "marker": "interior.iron_gate"
     },
     {
+      "id": "o5a",
+      "type": "dialogue",
+      "text": "Ask the waiter for the check",
+      "script": "dlg.m20_waiter",
+      "place": "interior.iron_gate"
+    },
+    {
       "id": "o5b",
       "type": "chase",
       "target": "npc.plainclothes",
       "vehicleAllowed": true,
       "invert": true,
-      "text": "Wurtz's green sedan is behind you.",
+      "text": "Lose Wurtz's green sedan",
       "note": "Inverted chase in the sedan; ends at a brownout-dark signal if lost.",
       "midCheckpoint": {
         "atProgress": 0.5,
@@ -81,13 +102,18 @@
       },
       "breakDistanceM": 120,
       "caughtDistanceM": 6,
-      "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if the green sedan boxes you in."
+      "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if the green sedan boxes you in.",
+      "place": "loc.steakhouse"
     },
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Call Eleni from the booth",
-      "script": "dlg.m20_eleni_call"
+      "text": "Call Eleni: phone booth, 36th & 7th",
+      "script": "dlg.m20_eleni_call",
+      "offstage": [
+        "char.eleni_varelas"
+      ],
+      "place": "W 36th St & 7th Ave"
     }
   ],
   "fail": [
@@ -137,7 +163,8 @@
     "char.hector_villalba"
   ],
   "archetypes": [
-    "npc.office_lunch_crowd"
+    "npc.office_lunch_crowd",
+    "npc.chop_house_waiter"
   ],
   "vehicles": [
     "vehicle_role.nick_sedan"

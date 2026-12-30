@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The telegraph office's rush order",
-      "script": "dlg.side_telegrams_1"
+      "script": "dlg.side_telegrams_1",
+      "place": "interior.telegraph_office"
     },
     {
       "id": "o2",

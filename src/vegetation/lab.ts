@@ -67,7 +67,7 @@ scene.add(field.root);
 let hedge: Shrubs | null = null; // ?hedge: a run of the park's hedges along z = 0 (the park is far from the lab's origin: shifted here)
 if (P.has('hedge')) {
   const lt = (p: string) => loadTexture(renderer, p, { quality }); hedge = new Shrubs(quality);
-  hedge.build([[50, -100, 62, -100], [62, -100, 74, -100]], await lt('vegetation/tex/leaf_privet_albedo'), (_x, z) => z > -100, [], await lt('vegetation/tex/ground_dirt_albedo'));
+  const hv = new ViewSet(); hedge.build([[50, -100, 62, -100], [62, -100, 74, -100]], await lt('vegetation/tex/leaf_privet_albedo'), (_x, z) => z > -100, [], await lt('vegetation/tex/ground_dirt_albedo'), [], hv); hedge.root.userData.view = hv;
   hedge.root.position.set(-62, 0, 100); scene.add(hedge.root); field.root.visible = P.get('hedge') === 'trees';
 }
 if (P.get('vegdbg')?.startsWith('atlas') && field.impostors) {
@@ -99,7 +99,7 @@ renderer.setAnimationLoop(() => {
   const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (Number.isFinite(spin)) { spin += dt * 10; placeCam(spin); }
   field.update(dt, camera.position);
-  hedge?.update(dt, camera.position.clone().add(new THREE.Vector3(62, 0, -100)), new ViewSet());
+  hedge?.update(dt, camera.position.clone().add(new THREE.Vector3(62, 0, -100)), hedge.root.userData.view as ViewSet);
   renderer.render(scene, camera);
   frames++; acc += dt; if (acc > 1) { ft = (acc / frames) * 1000; frames = 0; acc = 0; }
   const info = renderer.info.render as unknown as { calls?: number; drawCalls?: number; triangles?: number };

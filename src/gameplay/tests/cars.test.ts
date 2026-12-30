@@ -141,3 +141,10 @@ test('carjacked drivers: a gun gets compliance, bare hands get a fight from a ne
   for (let i = 0; i < 200 && !retry; i++) { const c = new Cars(new R2(i)); c.add({ id: 'c', vclass: 'sedan', colour: 'tan', locked: false, keysIn: false }); const a = c.enter('c', 'char.teddy_arce', 'hotwire', { tempF: 95 }); if (a.stalled) { first = a.seconds; retry = c.enter('c', 'char.teddy_arce', 'hotwire', { tempF: 95 }).seconds; } }
   assert.ok(retry > 0 && Math.abs(retry - first / 2) < 1e-9, `${first} → ${retry}`);
 });
+
+test("a job's car is the lead's to drive: getting in is no crime, nobody reports it, and it needs no wires", () => {
+  const r = rig('char.teddy_arce', { armed: false }); r.sim.add('w1', 4, 0, { nerve: 0.9 }); const lead = 'char.teddy_arce';
+  const c = r.g.cars.add({ id: 'cab', vclass: 'taxi', colour: 'yellow', locked: false, x: 1, z: 0 }); c.owner = lead; c.keysIn = true; // as engine/Driving.placeRole registers it
+  assert.deepEqual(r.g.cars.methods('cab', lead), ['keys']); const res = r.g.enterCar('cab', 'keys')!;
+  assert.ok(res.ok && !res.needsHotwire); assert.equal(c.stolenBy, null); assert.ok(!r.g.cars.isHot('cab')); for (let i = 0; i < 600; i++) r.step(0.1); assert.ok(!r.has('crimeWitnessed') && !r.has('reportFiled'));
+});

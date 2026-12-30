@@ -1,0 +1,85 @@
+From 2cfd8f91cb97bfb994cfae81ec1f087b151b5013 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 17:44:10 +0000
+Subject: [PATCH] The right building is not enough: a scene upstairs waits
+ until the player is on its floor
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/main.ts                   |  2 +-
+ src/mission/MissionRuntime.ts | 14 ++++++++++++--
+ tests/sceneNear.test.ts       |  9 +++++++++
+ 3 files changed, 22 insertions(+), 3 deletions(-)
+
+diff --git a/src/main.ts b/src/main.ts
+index 95b05ef6..8557193b 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1618,7 +1618,7 @@ async function main() {
+   void afterTitle.then(() => {
+     missions = createMissions({
+       streets, heroes: world.manifest.heroes, ui: uiEvents,
+-      player: () => ({ x: player.pos.x, z: player.pos.z, lead: party.activeId, inCar: !!driving?.driving, vehicleId: driving?.drivingId ?? null, interior: insideKind, where: insideWhere }),
++      player: () => ({ x: player.pos.x, z: player.pos.z, y: player.pos.y, lead: party.activeId, inCar: !!driving?.driving, vehicleId: driving?.drivingId ?? null, interior: insideKind, where: insideWhere }),
+       // mission cars (gameplay/narrative dr3: "Get in Delroy's cab"): the role's class parked at the nearest kerb spot;
+       placeMissionVehicle: (role, x, z) => {
+         // narrative's role table (class + exact model id, read by id so a models.ts reorder cannot swap cars); a role
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 4f44b81d..8e9fbd98 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -130,7 +130,7 @@ export function legVehicle(m: MissionDef, idx: number): string | null {
+ export interface MissionHost {
+   /** interior: the kind (null outdoors). where: the ids the point is in (hero id, tagged child unit, cell) and the child
+    *  units tagged anywhere in that build, so 'interior.corwin_floor11' only counts on the 11th floor, not on 9F or the lobby */
+-  player(): { x: number; z: number; lead: string; inCar: boolean; interior: string | null; where?: { ids: string[]; units: string[] }; /** the car being driven (enter_vehicle with a role) */ vehicleId?: string | null };
++  player(): { x: number; z: number; /** feet */ y?: number; lead: string; inCar: boolean; interior: string | null; where?: { ids: string[]; units: string[] }; /** the car being driven (enter_vehicle with a role) */ vehicleId?: string | null };
+   clock(): { minutes: number; date: string; weather?: string };
+   /** has the active lead got this on him */
+   hasItem?(item: string): boolean;
+@@ -661,13 +661,23 @@ export class MissionRuntime {
+     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
+     const room = this.roomHere(a.def, a.def.objectives.indexOf(o));
+     if (!room && this.apart(a, p, dt)) return true;
+-    if (!room || !this.host.switchLead || this.inInterior(room, p)) return false; // (a host without leads and rooms: tests, tools)
++    if (!room || !this.host.switchLead) return false; // (a host without leads and rooms: tests, tools)
++    if (this.inInterior(room, p)) return this.floorsApart(a, room, p, dt);
+     const at = this.where(room); if (!at) return false;
+     // at its door for a good while and still not in: this build may not have the room. The scene plays; the story never stops here
+     if (Math.hypot(at.x - p.x, at.z - p.z) < 30 && (a.heldT = (a.heldT ?? 0) + dt) > 60) { console.warn(`[mission] ${a.def.id} ${o.id}: could not get into ${room}; played outside`); return false; }
+     if (a.said !== room) { a.said = room; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: name ? `Go into ${name}` : 'Go in', target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
+     return true;
+   }
++  /** In the right building but not on their floor: Mr. Feld is on nine, and the hall below is "his loft" by name. Up (or down) first; given ten
++   *  minutes of trying, it plays all the same. */
++  private floorsApart(a: NonNullable<MissionRuntime['active']>, room: string, p: ReturnType<MissionHost['player']>, dt: number): boolean {
++    const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : this.heldWho ? [this.heldWho] : []; if (p.y === undefined || !this.host.stagedAt) return false;
++    const at = who.map((w) => this.host.stagedAt!(w)).filter((q): q is { x: number; y: number; z: number } => !!q), dy = at.length ? at.map((q) => q.y - p.y!).sort((u, v) => Math.abs(u) - Math.abs(v))[0] : 0;
++    if (Math.abs(dy) < 2.5 || (a.heldT = (a.heldT ?? 0) + dt) > 600) return false;
++    const said = `${room}#${dy > 0 ? 'up' : 'down'}`; if (a.said !== said) { a.said = said; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: `Go ${dy > 0 ? 'up' : 'down'}${name ? ` to ${name}` : ''}`, target: { x: at[0].x, z: at[0].z, label: name }, mission: a.def.id }); }
++    return true;
++  }
+   /**
+    * Out on the street, nobody talks across an avenue: the scene waits until the player has come up to one of its people
+    * (nearer on foot than at a car window), with the marker on him. Not for ever: a while close by, or nobody to be seen, and
+diff --git a/tests/sceneNear.test.ts b/tests/sceneNear.test.ts
+index aab4bc43..9c33c970 100644
+--- a/tests/sceneNear.test.ts
++++ b/tests/sceneNear.test.ts
+@@ -22,3 +22,12 @@ test('never stuck: nobody to be seen, or no way to him, and it plays after a whi
+   const n = rig({ at: null }); await n.run(8); assert.equal(n.w.said, 0); await n.run(10); assert.equal(n.w.said, 1);
+   const b = rig({}); await b.run(70); assert.equal(b.w.said, 1); const f = rig({ at: { x: 200, z: 0 } }); await f.run(200); assert.equal(f.w.said, 0);
+ });
++
++test('the right building but the wrong floor: up first, with the marker on them', async () => {
++  const d2 = { ...def, objectives: [def.objectives[0], { ...def.objectives[1], marker: 'interior.loft' }, def.objectives[2]] } as unknown as MissionDef, p = { x: 0, y: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: 'hero', where: { ids: ['interior.loft', 'interior.loft', 'hall'], units: [] } }, hud: string[] = []; let said = 0;
++  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective: (h: { text: string } | null) => { if (h) hud.push(h.text); }, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, switchLead: async () => true, room: () => ({ x: 0, z: 0, exact: true }),
++    loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.sam', text: 'Arce.' }] }), say: async () => { said++; }, stage: () => () => {}, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.sam' }] }), stagedAt: () => ({ x: 4, y: 30.6, z: 0 }) } as unknown as MissionHost;
++  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d2]]), [{ id: 'interior.loft', address: 'x', name: 'Feld Frocks' }], new Map()); rt.begin(d2);
++  const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
++  await run(60); assert.equal(said, 0, 'in the street hall'); assert.equal(hud.at(-1), 'Go up to Feld Frocks'); p.y = 30.6; await run(2); assert.equal(said, 1);
++});
+-- 
+2.43.0
+

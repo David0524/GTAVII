@@ -1,0 +1,237 @@
+From 7acc693d734d319c0dda89ae24aa424b98b8616a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:40:46 +0000
+Subject: [PATCH] The people in shops talk; every tail of the story walked in
+ the real sim (tests/tailLive.test.ts)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/cinematics/content.ts |  3 ++-
+ src/engine/ShopTalk.ts    | 48 ++++++++++++++++++++++++++++++++++++
+ src/main.ts               | 25 +++++++++++++++++++
+ tests/shopTalk.test.ts    | 27 ++++++++++++++++++++
+ tests/tailLive.test.ts    | 52 +++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 154 insertions(+), 1 deletion(-)
+ create mode 100644 src/engine/ShopTalk.ts
+ create mode 100644 tests/shopTalk.test.ts
+ create mode 100644 tests/tailLive.test.ts
+
+diff --git a/src/cinematics/content.ts b/src/cinematics/content.ts
+index e8396838..a35006fd 100644
+--- a/src/cinematics/content.ts
++++ b/src/cinematics/content.ts
+@@ -56,13 +56,14 @@ const NAMES = new Map<string, string>();
+ for (const list of Object.values(CAST)) for (const c of Array.isArray(list) ? list : []) NAMES.set(c.id, c.name);
+ /** People without a name are called what they are to someone who doesn't know them; most ids say it, these don't. */
+ const ROLES: Record<string, string> = {
++  customer_counter: 'Customer', customer_booth: 'Customer', customer_desk: 'Customer', customer_chair: 'Customer', customer_queue: 'Customer', guest_lounge: 'Guest', guest_lobby: 'Guest', lobby_wait: 'Man waiting', cigar_stand: 'Cigar man', concession: 'Concession', rack_man: 'Rack man', resident_stoop: 'Neighbor', resident_lobby: 'Resident', starter: 'Elevator starter', counterman: 'Counterman',
+   sro_resident: 'Resident', evening_commuter: 'Commuter', gc_commuter: 'Commuter', deuce_crowd: 'Man in the crowd', radio_crowd: 'Voice in the crowd', brownout_crowd: 'Neighbor', office_lunch_crowd: 'Office worker', stickup_man: 'Stickup man',
+   cab_fare_tourist: 'Tourist', cab_fare_night_worker: 'Fare', cab_fare_businessman: 'Fare', fare_runner: 'Fare', trade_dinner_guest: 'Guest', hotel_bar_regular: 'Bar regular', lunch_counter_regular: 'Regular', stoop_husband: 'Husband', stoop_wife: 'Wife',
+   chelsea_stoop: 'Neighbor', chelsea_resident: 'Neighbor', penn_south_neighbor: 'Neighbor', window_neighbor: 'Neighbor', hk_tenant: 'Tenant', hk_market: 'Market man', film_ad: 'Assistant director', first_ad: 'Assistant director', atlas_thief: 'Thief', laundry_swapper: 'Customer',
+   laundry_customer: 'Customer', served_man: 'Man', mug_victim: 'Victim', passerby_witness: 'Passer-by', kafeneio_widow: 'Widow', plumber_visitor: 'Plumber', garment_pushboy: 'Pushboy', club_waitress: 'Waitress', club_hatcheck: 'Hat-check girl', club_maid: 'Maid', club_newcomer: 'New girl', penn_porter: 'Porter',
+   chess_shill: 'Chess player', strip_worker: 'Club worker', holiday_stroller: 'Passer-by', parish_priest: 'Priest', hotel_bellhop: 'Bellhop', beat_cop: 'Patrolman', off_duty_cop: 'Off-duty cop', ticker_editor: 'Editor', park_sleeper: 'Man on the bench', night_reader: 'Reader',
+ };
+-export function roleName(id: string) { const k = id.replace(/^npc\./, ''), w = ROLES[k] ?? k.replace(/_/g, ' '); return w[0].toUpperCase() + w.slice(1); }
++export function roleName(id: string) { const k = id.replace(/^npc\.(occupant\.)?/, '').replace(/^(staff|public)_/, ''), w = ROLES[k] ?? k.replace(/_/g, ' '); return w[0].toUpperCase() + w.slice(1); }
+ /** Subtitle speaker label: the name people call them ("Teddy", "Mayhew"). */
+ export function speakerName(castId: string) {
+   if (castId.startsWith('npc.')) return roleName(castId);
+diff --git a/src/engine/ShopTalk.ts b/src/engine/ShopTalk.ts
+new file mode 100644
+index 00000000..27b6a2d0
+--- /dev/null
++++ b/src/engine/ShopTalk.ts
+@@ -0,0 +1,48 @@
++/**
++ * The people in shops, lobbies and halls talk (narrative's content/barks/shops.json: '<role>.<greet|idle|wanted|bruised|
++ * sharp|bad_driving>'). One who serves greets the player coming up to him; in between, somebody near says something. What
++ * the player looks like comes first: with the police after him, hurt, or well dressed. No line of a bag comes again until
++ * all of it has been heard. Pure but for the clock it is given; main.ts supplies the people and plays the line.
++ */
++import { draw, type Heard } from '../mission/failLines';
++
++export interface ShopPerson { id: number; role: string; pose: string; x: number; y: number; z: number }
++export interface Bark { context?: string; emotion?: string; text: string }
++export interface ShopLine { id: number; role: string; speaker: string; text: string; emotion: string; at: [number, number, number] }
++export type Look = 'wanted' | 'bruised' | 'sharp' | 'bad_driving' | null;
++
++const GREET_M = 3.2, HEAR_M = 7, GAP_S = 7, IDLE_S: [number, number] = [16, 34], AGAIN_S = 600, FLOOR_M = 1.8;
++const isStaff = (role: string) => role.startsWith('staff_') || !/^(public_|customer|guest|lobby_wait|moviegoer|member|parishioner|pool_player|boxer|sleeper|resident|browser|buyer|visitor|diner|hotel_guest|waiting|bettor|commuter|traveler)/.test(role);
++/** the role as the lines name it: the sim's staff_cashier is their cashier */
++const plain = (role: string) => role.replace(/^(staff|public)_/, '');
++
++export class ShopTalk {
++  private bags = new Map<string, { id: string; text: string; emotion?: string }[]>();
++  private greeted = new Map<number, number>();
++  private last = -Infinity; private nextIdle = 0; private t = 0; private lastWho = -1;
++  constructor(shops: readonly Bark[], service: readonly Bark[], passerby: readonly Bark[], private heard: Heard = {}, private rnd: () => number = Math.random) {
++    const add = (pre: string, L: readonly Bark[]) => L.forEach((l, i) => { const k = pre + (l.context ?? ''); (this.bags.get(k) ?? this.bags.set(k, []).get(k)!).push({ id: `${i}`, text: l.text, emotion: l.emotion }); });
++    add('', shops); add('service.', service); add('passerby.', passerby);
++  }
++  private line(p: ShopPerson, what: string) {
++    const k = [`${plain(p.role)}.${what}`, isStaff(p.role) ? `service.${what}` : `passerby.${what}`].find((x) => this.bags.has(x));
++    return k ? draw(this.bags.get(k), `shop.${k}`, this.heard, this.rnd) as { text: string; emotion?: string } | null : null;
++  }
++  /** `quiet`: a scene, a choice or a chase is on, and nobody chats. Null: nothing to say now. */
++  update(dt: number, people: readonly ShopPerson[], me: { x: number; y: number; z: number }, look: Look, quiet: boolean): ShopLine | null {
++    this.t += dt; if (quiet) { this.nextIdle = Math.max(this.nextIdle, this.t + 5); return null; }
++    if (this.t - this.last < GAP_S) return null;
++    const near = people.filter((p) => p.pose !== 'lie' && p.role !== 'sleeper' && Math.abs(p.y - me.y) < FLOOR_M).map((p) => ({ p, d: Math.hypot(p.x - me.x, p.z - me.z) })).filter((q) => q.d < HEAR_M).sort((a, b) => a.d - b.d);
++    if (!near.length) { this.nextIdle = Math.max(this.nextIdle, this.t + 4); return null; }
++    const g = near.find((q) => q.d < GREET_M && isStaff(q.p.role) && this.t - (this.greeted.get(q.p.id) ?? -Infinity) > AGAIN_S);
++    if (g) { this.greeted.set(g.p.id, this.t); const l = (look && this.line(g.p, look)) || this.line(g.p, 'greet'); if (l) return this.say(g.p, l); }
++    if (this.t < this.nextIdle) return null;
++    const who = near.find((q) => q.p.id !== this.lastWho) ?? near[0], l = (look && this.rnd() < 0.35 && this.line(who.p, look)) || this.line(who.p, 'idle'); this.wait();
++    return l ? this.say(who.p, l) : null;
++  }
++  private wait() { this.nextIdle = this.t + IDLE_S[0] + this.rnd() * (IDLE_S[1] - IDLE_S[0]); }
++  private say(p: ShopPerson, l: { text: string; emotion?: string }): ShopLine {
++    this.last = this.t; this.lastWho = p.id; this.wait(); if (this.greeted.size > 400) this.greeted.clear();
++    return { id: p.id, role: p.role, speaker: `npc.occupant.${p.role}`, text: l.text, emotion: l.emotion ?? 'neutral', at: [p.x, p.y + (p.pose === 'sit' ? 1.15 : 1.6), p.z] };
++  }
++}
+diff --git a/src/main.ts b/src/main.ts
+index 75e1ceaf..1907b619 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -46,6 +46,7 @@ import { lightPropsByVolume } from './render/irradianceVolume';
+ import { createCombatantBodies } from './engine/CombatantBodies';
+ import { createCastBodies, type CastHandle } from './engine/CastBodies';
+ import { createCastStage, type StageBody } from './engine/CastStage';
++import { ShopTalk, type Bark, type Look } from './engine/ShopTalk';
+ import { isDimNight } from './mission/activities';
+ import { HERO_CHILDREN } from './interiors/heroChildren';
+ import { createMissionAgents } from './engine/MissionAgents';
+@@ -1687,6 +1688,29 @@ async function main() {
+   const flat = world.manifest.heroes.find((h) => h.id === 'lm.flatiron') ?? { x: 0, z: 0 };
+   let titleT = 0;
+   let dimT = 0, dimNow = false;
++  // what the people in shops say (engine/ShopTalk.ts): heard lines are kept with the story, so in the save
++  const barkFile = (n: string) => ((Object.values(import.meta.glob('/content/barks/{shops,service,passerby}.json', { eager: true, import: 'default' })) as { id: string; lines: Bark[] }[]).find((f) => f.id === `barks.${n}`)?.lines ?? []);
++  let shopTalk: ShopTalk | null = null, shopTalkFor: unknown = null, shopT = 0, lookT = 0, look: Look = null, drove = -1e9, drivenHp = 1;
++  const looks = (): Look => {
++    const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string }; healthSys?: { state(id: string): { hp: number; max?: number; maxHp?: number } | undefined }; wardrobe?: { wearing(l: string): string }; reg?: { outfits: Map<string, { price: number }> } } | undefined;
++    if (!g?.player) return null;
++    const ph = g.policeSys?.phase(g.player.id), h = g.healthSys?.state(g.player.id);
++    if (ph && ph !== 'none' && ph !== 'cooling') return 'wanted';
++    if (h && h.hp < 0.55 * (h.maxHp ?? h.max ?? 100)) return 'bruised';
++    if (performance.now() - drove < 120_000 && drivenHp < 0.7) return 'bad_driving';
++    return (g.reg?.outfits.get(g.wardrobe?.wearing(party.activeId) ?? '')?.price ?? 0) >= 6000 ? 'sharp' : null;
++  };
++  const talkShop = (dt: number) => {
++    if (driving?.driving) { drove = performance.now(); drivenHp = 1 - (driving.car?.v.damage ?? 0); return; }
++    if (!sim?.occupants.length || !insideWhere) return;
++    if (!shopTalk || shopTalkFor !== narrativeState) { shopTalkFor = narrativeState; shopTalk = new ShopTalk(barkFile('shops'), barkFile('service'), barkFile('passerby'), ((narrativeState as { heard?: Record<string, string[]> }).heard ??= {})); }
++    if ((lookT -= dt) <= 0) { lookT = 1; look = looks(); }
++    const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || a.busy));
++    if (!l) return;
++    const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean; emotion?: string }): Promise<void> } | undefined;
++    if (A?.say) void A.say(l.speaker, l.text, l.at, { subtitle: false, emotion: l.emotion }).catch(() => undefined);
++    uiEvents.emit('subtitle', { speaker: speakerName(l.speaker), text: l.text, channel: 'ambient' as never, seconds: Math.max(2, l.text.length / 14) });
++  };
+   let lastRenderT = -1e9;
+   const TITLE_RADIUS = 300; // m around the title camera's target
+   let shaderWarm: Promise<void> | null = null, shadersReady = false;
+@@ -1977,6 +2001,7 @@ async function main() {
+     }
+     prof.mark('interiors');
+     if (missions && playing && !frozen) guard.run('missions', () => missions!.update(dt));
++    if (playing && !frozen && (shopT += dt) >= 0.25) { const t = shopT; shopT = 0; guard.run('shop talk', () => talkShop(t)); }
+     // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second
+     if (missions && sim && (keepClearT -= dt) <= 0) {
+       keepClearT = 0.5;
+diff --git a/tests/shopTalk.test.ts b/tests/shopTalk.test.ts
+new file mode 100644
+index 00000000..48852d26
+--- /dev/null
++++ b/tests/shopTalk.test.ts
+@@ -0,0 +1,27 @@
++/** The people in shops: who speaks, when, and that no line comes again until its bag is empty. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { ShopTalk, type Bark, type Look, type ShopPerson } from '../src/engine/ShopTalk';
++
++const L = (context: string, n = 3): Bark[] => Array.from({ length: n }, (_, i) => ({ context, text: `${context} ${i}` }));
++const shops = [...L('cashier.greet', 2), ...L('cashier.idle'), ...L('cashier.wanted', 1), ...L('customer_booth.idle', 2)], service = [...L('greet'), ...L('idle')], street = L('idle');
++const P = (o: Partial<ShopPerson> = {}): ShopPerson => ({ id: 1, role: 'staff_cashier', pose: 'stand', x: 2, y: 0, z: 0, ...o }), me = { x: 0, y: 0, z: 0 };
++const run = (t: ShopTalk, s: number, people: ShopPerson[], look: Look = null, quiet = false, at = me) => { const out: { t: number; text: string; id: number }[] = []; for (let k = 0; k < s * 4; k++) { const l = t.update(0.25, people, at, look, quiet); if (l) out.push({ t: k / 4, text: l.text, id: l.id }); } return out; };
++
++test('one who serves greets him once, then only now and then; never on top of one another', () => {
++  const out = run(new ShopTalk(shops, service, street), 300, [P(), P({ id: 2, role: 'customer_booth', x: 4 })]);
++  assert.match(out[0].text, /^cashier.greet/); assert.equal(out.filter((l) => /greet/.test(l.text)).length, 1); assert.ok(out.length >= 7 && out.length <= 20, `${out.length} in five minutes`);
++  for (let i = 1; i < out.length; i++) assert.ok(out[i].t - out[i - 1].t >= 7); assert.ok(new Set(out.map((l) => l.id)).size === 2, 'they take turns');
++});
++
++test('how he looks comes first; a role without lines borrows them; upstairs, asleep, far off or in a scene: silence', () => {
++  assert.equal(run(new ShopTalk(shops, service, street), 5, [P()], 'wanted')[0].text, 'cashier.wanted 0');
++  assert.match(run(new ShopTalk(shops, service, street), 5, [P({ role: 'staff_teller' })])[0].text, /^greet/); assert.match(run(new ShopTalk(shops, service, street), 60, [P({ role: 'public_detainee' })])[0].text, /^idle/);
++  for (const p of [P({ y: 3.4 }), P({ pose: 'lie' }), P({ x: 9 })]) assert.deepEqual(run(new ShopTalk(shops, service, street), 90, [p]), []);
++  assert.deepEqual(run(new ShopTalk(shops, service, street), 90, [P()], null, true), []);
++});
++
++test('a bag is heard to its end, and the save remembers', () => {
++  const heard = {}, t = new ShopTalk(shops, service, street, heard), idle = run(t, 400, [P()]).filter((l) => /idle/.test(l.text)).map((l) => l.text); for (let i = 0; i + 3 <= idle.length; i += 3) assert.equal(new Set(idle.slice(i, i + 3)).size, 3, `${idle.slice(i, i + 3)}`);
++  assert.ok(Object.keys(heard).some((k) => k.startsWith('shop.cashier')));
++});
+diff --git a/tests/tailLive.test.ts b/tests/tailLive.test.ts
+new file mode 100644
+index 00000000..9a5f2e4f
+--- /dev/null
++++ b/tests/tailLive.test.ts
+@@ -0,0 +1,52 @@
++/**
++ * Every tail of the main story on foot, in the real street: the real MissionRuntime and the sim's mission agents, with a
++ * player who walks along behind him. He has to set off, go where the job goes, and get there. Skipped without sim agents.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { Simulation, SIM_DT } from '../src/sim/index';
++import { setTerrainData } from '../src/shared/terrain';
++import { Places, type PlaceRec } from '../src/mission/places';
++import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
++import { createMissionAgents } from '../src/engine/MissionAgents';
++import { decodeIndex, unitDoor } from '../src/interiors/indexFormat';
++import { HERO_CHILDREN } from '../src/interiors/heroChildren';
++
++const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')), C = process.env.STORY_CONTENT ?? 'content', interiors = read(`${C}/interiors.json`).interiors;
++const recs = new Map((read(`${C}/places.json`).places as PlaceRec[]).map((p) => [p.id, p])), places = new Places(read('public/data/streets.json'), recs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
++const doors = new Map<string, { x: number; z: number }>(); for (const b of decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings) for (const u of b.units) if (u.id.startsWith('interior.')) { const d = unitDoor(u, b); doors.set(u.id, { x: d.x - u.nx * 1.5, z: d.z - u.nz * 1.5 }); }
++const bin = async (p: string) => { const b = fs.readFileSync(path.join('public/data', p)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
++const has = typeof (Simulation.prototype as unknown as { startAgent?: unknown }).startAgent === 'function';
++const TAILS = fs.readdirSync(`${C}/missions`).filter((f) => f.endsWith('.json')).map((f) => read(`${C}/missions/${f}`) as MissionDef).sort((a, b) => a.number! - b.number!).flatMap((m) => m.objectives.map((o, idx) => ({ m, o, idx })).filter(({ o }) => o.type === 'follow' && /^(char|npc)\./.test(o.target ?? '')));
++
++async function follow({ m, o, idx }: (typeof TAILS)[number], seed: number) {
++  const sim = new Simulation({ seed, maxVehicles: 120, maxPeds: 350, fetchBinary: bin }); await sim.load(); sim.setClock(13 * 60);
++  const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }, ends: (string | undefined)[] = [], agents = createMissionAgents(sim as never, () => 'sedan')!;
++  const p = { x: 0, z: 0, lead: o.character ?? m.playAs ?? 'char.teddy_arce', inCar: false, vehicleId: null, interior: null };
++  const host = { player: () => p, clock: () => ({ minutes: 780, date: '1974-06-26' }), state: () => st, loadDialogue: () => new Promise(() => {}), say: async () => {}, choose: async () => '0', objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e: { reason?: string }) => ends.push(e.reason), addMoney: () => {},
++    room: (id: string) => { const d = doors.get(HERO_CHILDREN[id] ?? id); return d ? { ...d, exact: true } : null; }, agentBegin: (s: never) => agents.begin(s), agentState: () => agents.state(), agentEnd: (h: never) => agents.end(h) } as unknown as MissionHost;
++  const rt = new MissionRuntime(host, places, new Map([[m.id, m]]), interiors, recs);
++  let at: { x: number; z: number } | null = null; for (let k = idx - 1; k >= 0 && !at; k--) { const q = m.objectives[k]; at = rt.resolve(q.route?.at(-1) ?? q.to ?? q.at ?? q.marker ?? ''); } at ??= rt.resolve(m.start.at ?? m.start.marker ?? ''); Object.assign(p, { x: at!.x, z: at!.z });
++  let vx = 0, vz = 0; const step = () => { sim.setExternalActors([{ id: 'player', x: p.x, z: p.z, vx, vz, radius: 0.4, kind: 'player' }]); sim.setView(p.x, p.z, 0, 1); sim.update(SIM_DT, { x: p.x, z: p.z }); };
++  for (let t = 0; t < 6; t += SIM_DT) step();
++  rt.begin(m, idx); let t = 0, walked = 0, last: { x: number; z: number } | null = null, still = 0, stood = 0, far = 0; const track: [number, number][] = [];
++  for (; t < 900 && rt.active?.idx === idx; t += SIM_DT) {
++    const a = agents.state(), q = a && a !== 'failed' ? a : null; vx = vz = 0;
++    if (q) {
++      if (last) { const d = Math.hypot(q.x - last.x, q.z - last.z); walked += d; still = d < 0.004 ? still + SIM_DT : 0; stood = Math.max(stood, still); } last = { x: q.x, z: q.z }; far = Math.max(far, q.distance);
++      const l = track.at(-1); if (!l || Math.hypot(l[0] - q.x, l[1] - q.z) > 1) track.push([q.x, q.z]); while (track.length > 1 && Math.hypot(track[0][0] - p.x, track[0][1] - p.z) < 1.2) track.shift();
++      if (q.distance > 15 && track.length) { const d = Math.hypot(track[0][0] - p.x, track[0][1] - p.z) || 1, sp = q.distance > 24 ? 3.4 : 1.6; vx = (track[0][0] - p.x) / d * sp; vz = (track[0][1] - p.z) / d * sp; p.x += vx * SIM_DT; p.z += vz * SIM_DT; }
++    }
++    step(); rt.update(SIM_DT);
++  }
++  return { ok: !!rt.active && rt.active.idx !== idx, t: Math.round(t), walked: Math.round(walked), stood: Math.round(stood), far: Math.round(far), ends };
++}
++
++test('every tail of the main story sets off and arrives, with a player walking behind', { skip: !has && 'this sim has no mission agents' }, async () => {
++  setTerrainData(await bin('terrain.bin')); assert.ok(TAILS.length > 3); const bad: string[] = [], only = process.env.TAIL;
++  for (const T of TAILS) { const name = `M${T.m.number} ${T.o.id} ${T.o.target}`; if (only && !name.startsWith(only)) continue;
++    const r = await follow(T, 1974); console.log(`# ${name}: ${r.ok ? 'there' : `NOT there (${r.ends})`} after ${r.t} s; he walked ${r.walked} m, stood still ${r.stood} s at most, up to ${r.far} m off`); if (!r.ok) bad.push(name); }
++  assert.deepEqual(bad, []);
++});
+-- 
+2.43.0
+

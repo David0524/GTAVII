@@ -29,6 +29,9 @@
     "dateRange": [
       "1974-07-15",
       "1974-07-15"
+    ],
+    "missionsDone": [
+      "mission.tax_day"
     ]
   },
   "start": {
@@ -47,22 +50,25 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "The woman from the parked car",
-      "script": "dlg.m12_calloway"
+      "text": "Talk to the woman at the counter",
+      "script": "dlg.m12_calloway",
+      "place": "interior.herald_lunch_counter"
     },
     {
       "id": "o3",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "interior.herald_lunch_counter"
     },
     {
       "id": "o4",
       "type": "photo",
       "text": "Photograph who Teddy's talking to",
       "subject": "char.ruth_calloway",
-      "minScreenFraction": 0.06
+      "minScreenFraction": 0.06,
+      "at": "interior.herald_lunch_counter"
     },
     {
       "id": "o5",
@@ -73,7 +79,8 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "Fifth Ave & W 35th St"
-      }
+      },
+      "to": "loc.calloway_car"
     },
     {
       "id": "o5b",
@@ -86,16 +93,18 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Two of Wurtz's men jump Calloway",
+      "text": "Get the two men off Calloway",
       "protect": "char.ruth_calloway",
-      "note": "Plainclothes cops: ordinary killable police (heat only). Calloway is essential. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Plainclothes cops: ordinary killable police (heat only). Calloway is essential. Cops among the targets are ordinary killable police (heat only).",
+      "place": "loc.calloway_car"
     },
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Ask her what she wants with him",
+      "text": "Ask Calloway what she wants with him",
       "script": "dlg.m12_delphine_calloway",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.calloway_car"
     }
   ],
   "fail": [

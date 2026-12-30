@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-12",
       "1974-08-12"
+    ],
+    "missionsDone": [
+      "mission.the_address"
     ]
   },
   "start": {
@@ -36,15 +39,18 @@
     {
       "id": "o1",
       "type": "enter_interior",
-      "text": "The Arden boiler room. Get the box.",
+      "text": "Get the box: the Arden, W 39th St",
       "marker": "interior.arden_back_stairs",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "at": "interior.arden_lobby"
     },
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Marcus: Ricky talked. They know.",
-      "script": "dlg.m23_marcus"
+      "text": "Talk to Marcus by the back stairs",
+      "script": "dlg.m23_marcus",
+      "place": "interior.arden_back_stairs",
+      "room": "arden_trunk_room"
     },
     {
       "id": "o3",
@@ -55,8 +61,9 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "A token, a turnstile, and Brannock",
-      "script": "dlg.m23_token_booth"
+      "text": "Buy a token at the booth",
+      "script": "dlg.m23_token_booth",
+      "place": "interior.herald_sq_station"
     },
     {
       "id": "o5",
@@ -117,7 +124,8 @@
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.traversal",
-      "checkpointAfterMarker": "tv.passage_fixtures"
+      "checkpointAfterMarker": "tv.passage_fixtures",
+      "place": "interior.passage_33rd"
     },
     {
       "id": "o7",
@@ -129,7 +137,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Brannock catches up on the platform",
+      "text": "Fight Brannock on the platform",
       "hazards": [
         "platform edge",
         "an arriving train (timed, telegraphed)"
@@ -137,7 +145,8 @@
       "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only).",
       "enemyWeapons": [
         "item.nightstick"
-      ]
+      ],
+      "place": "interior.penn_ind_platform"
     },
     {
       "id": "o8",
@@ -162,9 +171,10 @@
     {
       "id": "o10",
       "type": "dialogue",
-      "text": "Mi-sook opens the back room",
+      "text": "Talk to Mi-sook in the back room",
       "script": "dlg.m23_mi_sook",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "marker": "interior.hanyang_house"
     },
     {
       "id": "o11",
@@ -176,8 +186,9 @@
     {
       "id": "o12",
       "type": "dialogue",
-      "text": "Tina tells you everything",
-      "script": "dlg.m23_tina"
+      "text": "Talk to Tina at the end of the bar",
+      "script": "dlg.m23_tina",
+      "place": "interior.arden_lobby"
     }
   ],
   "fail": [
@@ -213,7 +224,7 @@
     "moneyByLead": {
       "char.delphine_moore": 4000
     },
-    "payNote": "Delphine's fee for carrying the club money underground. The club's $18,000 is moved, not earned."
+    "payNote": "The club votes Delphine $4,000 for seven years of counting. The club's $18,000 is moved, not earned."
   },
   "npcs": [
     "char.marcus_teague",

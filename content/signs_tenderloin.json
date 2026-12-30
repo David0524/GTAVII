@@ -1,0 +1,1093 @@
+{
+  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team's choice within `block` (avenues; streets for Broadway). Joke lines are small print.",
+  "shops": [
+    {
+      "id": "shopsign.bloomquist_ribbon",
+      "name": "Bloomquist Ribbon",
+      "trade": "ribbon",
+      "street": "W 27th St",
+      "block": "6th-7th",
+      "storefront": "BLOOMQUIST RIBBON · BY THE BOLT",
+      "wallSign": [
+        "BLOOMQUIST",
+        "RIBBON",
+        "SATIN · VELVET · GROSGRAIN"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.harkavy_fuchs",
+      "name": "Harkavy & Fuchs",
+      "trade": "furs",
+      "street": "W 27th St",
+      "block": "7th-8th",
+      "storefront": "HARKAVY & FUCHS · FURS",
+      "wallSign": [
+        "HARKAVY & FUCHS",
+        "FOX · RACCOON",
+        "THE FOX KNEW THE RISKS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.tzimas_brothers",
+      "name": "Tzimas Brothers",
+      "trade": "furs",
+      "street": "W 27th St",
+      "block": "7th-8th",
+      "storefront": "TZIMAS BROS. · MINK PLATES",
+      "wallSign": [
+        "TZIMAS BROS.",
+        "MINK PLATES",
+        "4TH FLOOR · RING TWICE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.lapidow_linings",
+      "name": "Lapidow Linings",
+      "trade": "fur supplies",
+      "street": "W 27th St",
+      "block": "7th-8th",
+      "storefront": "LAPIDOW LININGS · FOR FURRIERS",
+      "wallSign": [
+        "LAPIDOW",
+        "FUR LININGS",
+        "THE PART YOU DON'T SEE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.delvento_foliage",
+      "name": "Delvento Foliage",
+      "trade": "flowers",
+      "street": "W 27th St",
+      "block": "6th-7th",
+      "storefront": "DELVENTO FOLIAGE · FERNS · PALMS",
+      "wallSign": [
+        "DELVENTO",
+        "FERNS · PALMS · MOSS"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.quinceley_paper_box",
+      "name": "Quinceley Paper Box",
+      "trade": "boxes",
+      "street": "W 27th St",
+      "block": "6th-7th",
+      "storefront": "QUINCELEY PAPER BOX CO.",
+      "wallSign": [
+        "QUINCELEY",
+        "HAT BOXES · SUIT BOXES",
+        "BOXES FOR BOXES"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.tannenholz_press",
+      "name": "Tannenholz Press",
+      "trade": "printer",
+      "street": "W 27th St",
+      "block": "8th-9th",
+      "storefront": "TANNENHOLZ PRESS · JOB PRINTING",
+      "wallSign": [
+        "TANNENHOLZ",
+        "PRINTING",
+        "YESTERDAY IF YOU CALLED TODAY"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.mandrake_sewing_machines",
+      "name": "Mandrake Sewing Machines",
+      "trade": "machines",
+      "street": "W 27th St",
+      "block": "6th-7th",
+      "storefront": "MANDRAKE · MACHINES BOUGHT & SOLD",
+      "wallSign": [
+        "MANDRAKE",
+        "SEWING MACHINES",
+        "BOUGHT · SOLD · FORGIVEN"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.hotel_tilford",
+      "name": "Hotel Tilford",
+      "trade": "hotel",
+      "street": "W 27th St",
+      "block": "Broadway-6th",
+      "storefront": "HOTEL TILFORD · ROOMS",
+      "wallSign": [
+        "HOTEL TILFORD",
+        "200 ROOMS",
+        "140 BATHS"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.osterweil_pell_beads",
+      "name": "Osterweil & Pell Beads",
+      "trade": "beads",
+      "street": "W 27th St",
+      "block": "5th-Broadway",
+      "storefront": "OSTERWEIL & PELL · BEADS",
+      "wallSign": [
+        "OSTERWEIL & PELL",
+        "BEADS · PEARLS",
+        "BY THE POUND"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.imperatore_s",
+      "name": "Imperatore's",
+      "trade": "lunch counter",
+      "street": "W 27th St",
+      "block": "7th-8th",
+      "storefront": "IMPERATORE'S · COFFEE · HEROS",
+      "wallSign": [
+        "HEROS",
+        "HOT & COLD"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.sutphin_scale_repair",
+      "name": "Sutphin Scale Repair",
+      "trade": "scales",
+      "street": "W 27th St",
+      "block": "8th-9th",
+      "storefront": "SUTPHIN SCALE REPAIR",
+      "wallSign": [
+        "SUTPHIN SCALES",
+        "HONEST SINCE 1931",
+        "ASK ABOUT BEFORE"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.marchesano_roses",
+      "name": "Marchesano Roses",
+      "trade": "flowers",
+      "street": "W 28th St",
+      "block": "6th-7th",
+      "storefront": "MARCHESANO ROSES · OPEN 4 A.M.",
+      "wallSign": [
+        "MARCHESANO",
+        "ROSES",
+        "LONG STEM · SHORT TEMPER"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.vanderveldt_bulb_co",
+      "name": "Vanderveldt Bulb Co.",
+      "trade": "flowers",
+      "street": "W 28th St",
+      "block": "6th-7th",
+      "storefront": "VANDERVELDT BULB CO.",
+      "wallSign": [
+        "VANDERVELDT",
+        "BULBS FROM HOLLAND",
+        "PLANT POINTY SIDE UP"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.kapsalis_orchids",
+      "name": "Kapsalis Orchids",
+      "trade": "flowers",
+      "street": "W 28th St",
+      "block": "6th-7th",
+      "storefront": "KAPSALIS ORCHIDS · CORSAGES",
+      "wallSign": [
+        "KAPSALIS",
+        "ORCHIDS",
+        "WE REMEMBERED. DID YOU?"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.rosen_thorn",
+      "name": "Rosen & Thorn",
+      "trade": "flowers",
+      "street": "W 28th St",
+      "block": "6th-7th",
+      "storefront": "ROSEN & THORN · CUT FLOWERS",
+      "wallSign": [
+        "ROSEN & THORN",
+        "CUT FLOWERS",
+        "YES, THOSE ARE OUR NAMES"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.evermourn_wreath_co",
+      "name": "Evermourn Wreath Co.",
+      "trade": "flowers",
+      "street": "W 28th St",
+      "block": "6th-7th",
+      "storefront": "EVERMOURN WREATHS · SPRAYS",
+      "wallSign": [
+        "EVERMOURN",
+        "FUNERAL WREATHS",
+        "SAME-DAY SORROW"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.lucchesano_plants",
+      "name": "Lucchesano Plants",
+      "trade": "flowers",
+      "street": "W 28th St",
+      "block": "6th-7th",
+      "storefront": "LUCCHESANO · POTTED PLANTS",
+      "wallSign": [
+        "LUCCHESANO",
+        "OFFICE PLANTS",
+        "IF IT DIES WE NEVER MET"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.quillfeather_vase_basket",
+      "name": "Quillfeather Vase & Basket",
+      "trade": "flower supplies",
+      "street": "W 28th St",
+      "block": "6th-7th",
+      "storefront": "QUILLFEATHER · VASES · BASKETS",
+      "wallSign": [
+        "QUILLFEATHER",
+        "VASES · WIRE · FOAM",
+        "WHOLESALE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.doulis_fur_school",
+      "name": "Doulis Fur School",
+      "trade": "furs",
+      "street": "W 28th St",
+      "block": "7th-8th",
+      "storefront": "DOULIS SCHOOL OF FUR CUTTING",
+      "wallSign": [
+        "LEARN FUR CUTTING",
+        "DOULIS SCHOOL",
+        "EVENINGS · BRING A THUMB"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.sable_king",
+      "name": "Sable King",
+      "trade": "furs",
+      "street": "W 28th St",
+      "block": "7th-8th",
+      "storefront": "SABLE KING · 3RD FL.",
+      "wallSign": [
+        "SABLE KING",
+        "THE KING IS IN",
+        "3RD FLOOR"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.pinkasovitz_glazing",
+      "name": "Pinkasovitz Glazing",
+      "trade": "fur cleaning",
+      "street": "W 28th St",
+      "block": "7th-8th",
+      "storefront": "PINKASOVITZ · FUR GLAZING",
+      "wallSign": [
+        "PINKASOVITZ",
+        "FURS CLEANED · GLAZED",
+        "FORGIVEN BY OCTOBER"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.moonahan_s",
+      "name": "Moonahan's",
+      "trade": "bar",
+      "street": "W 28th St",
+      "block": "8th-9th",
+      "storefront": "MOONAHAN'S · BAR · GRILL",
+      "wallSign": [
+        "MOONAHAN'S",
+        "STEAKS · CHOPS · SILENCE"
+      ],
+      "style": "neon"
+    },
+    {
+      "id": "shopsign.hotel_quillan",
+      "name": "Hotel Quillan",
+      "trade": "hotel",
+      "street": "W 28th St",
+      "block": "Broadway-6th",
+      "storefront": "HOTEL QUILLAN · DAY · WEEK",
+      "wallSign": [
+        "HOTEL QUILLAN",
+        "FIREPROOF",
+        "SO FAR"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.schoenbrod_pianos",
+      "name": "Schoenbrod Pianos",
+      "trade": "pianos",
+      "street": "W 28th St",
+      "block": "Broadway-6th",
+      "storefront": "SCHOENBROD PIANOS · MOVING",
+      "wallSign": [
+        "SCHOENBROD",
+        "PIANOS TUNED · MOVED",
+        "WE DO STAIRS. WE HATE STAIRS"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.anagnos_sons",
+      "name": "Anagnos & Sons",
+      "trade": "furs",
+      "street": "W 29th St",
+      "block": "7th-8th",
+      "storefront": "ANAGNOS & SONS · MINK",
+      "wallSign": [
+        "ANAGNOS & SONS",
+        "MINK",
+        "THE SONS ARE UPSTAIRS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.kossovitz_persian_lamb",
+      "name": "Kossovitz Persian Lamb",
+      "trade": "furs",
+      "street": "W 29th St",
+      "block": "7th-8th",
+      "storefront": "KOSSOVITZ · PERSIAN LAMB",
+      "wallSign": [
+        "KOSSOVITZ",
+        "PERSIAN LAMB",
+        "COLLARS · CUFFS · HATS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.beaver_hall_trimmings",
+      "name": "Beaver Hall Trimmings",
+      "trade": "furs",
+      "street": "W 29th St",
+      "block": "7th-8th",
+      "storefront": "BEAVER HALL · FUR TRIMMINGS",
+      "wallSign": [
+        "BEAVER HALL",
+        "TRIMMINGS",
+        "A LITTLE GOES ON EVERYTHING"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.karalis_fur_pieces",
+      "name": "Karalis Fur Pieces",
+      "trade": "furs",
+      "street": "W 29th St",
+      "block": "7th-8th",
+      "storefront": "KARALIS · SCRAPS BOUGHT",
+      "wallSign": [
+        "WE BUY FUR SCRAPS",
+        "KARALIS",
+        "PAWS · TAILS · REGRETS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.lady_vivianne_wigs",
+      "name": "Lady Vivianne Wigs",
+      "trade": "wigs",
+      "street": "W 29th St",
+      "block": "Broadway-6th",
+      "storefront": "LADY VIVIANNE WIGS · WHOLESALE",
+      "wallSign": [
+        "LADY VIVIANNE",
+        "WIGS · FALLS · WIGLETS",
+        "BE SOMEBODY BY FIVE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.topside_hair_goods",
+      "name": "Topside Hair Goods",
+      "trade": "wigs",
+      "street": "W 29th St",
+      "block": "Broadway-6th",
+      "storefront": "TOPSIDE HAIR GOODS",
+      "wallSign": [
+        "TOPSIDE",
+        "WIGS · TOUPEES",
+        "HE'LL NEVER ASK"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.haemaru_trading",
+      "name": "Haemaru Trading",
+      "trade": "handbags",
+      "street": "W 29th St",
+      "block": "Broadway-6th",
+      "storefront": "해마루 HAEMARU TRADING · BAGS",
+      "wallSign": [
+        "해마루",
+        "HAEMARU TRADING",
+        "HANDBAGS · BELTS"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.gelbfisch_pocketbooks",
+      "name": "Gelbfisch Pocketbooks",
+      "trade": "handbags",
+      "street": "W 29th St",
+      "block": "5th-Broadway",
+      "storefront": "GELBFISCH POCKETBOOKS",
+      "wallSign": [
+        "GELBFISCH",
+        "POCKETBOOKS",
+        "ROOM FOR THE WHOLE STORY"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.aberdour_lithographers",
+      "name": "Aberdour Lithographers",
+      "trade": "printer",
+      "street": "W 29th St",
+      "block": "8th-9th",
+      "storefront": "ABERDOUR LITHO · 5TH FL.",
+      "wallSign": [
+        "ABERDOUR LITHO",
+        "POSTERS · LABELS",
+        "FOUR COLORS, SOMETIMES FIVE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.slugline_typesetters",
+      "name": "Slugline Typesetters",
+      "trade": "printer",
+      "street": "W 29th St",
+      "block": "8th-9th",
+      "storefront": "SLUGLINE TYPESETTERS · DAY & NIGHT",
+      "wallSign": [
+        "SLUGLINE",
+        "TYPESETTING",
+        "WE CAN SPEL"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.hotel_ormsley",
+      "name": "Hotel Ormsley",
+      "trade": "hotel",
+      "street": "W 29th St",
+      "block": "5th-Broadway",
+      "storefront": "HOTEL ORMSLEY · TRANSIENT",
+      "wallSign": [
+        "HOTEL ORMSLEY",
+        "STEAM HEAT",
+        "MOSTLY IN JULY"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.lumen_candle_works",
+      "name": "Lumen Candle Works",
+      "trade": "candles",
+      "street": "W 29th St",
+      "block": "6th-7th",
+      "storefront": "LUMEN CANDLE WORKS",
+      "wallSign": [
+        "LUMEN",
+        "CANDLES",
+        "CHURCH · TABLE · BLACKOUT"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.pelican_joke_novelty",
+      "name": "Pelican Joke & Novelty",
+      "trade": "novelties",
+      "street": "W 30th St",
+      "block": "Broadway-6th",
+      "storefront": "PELICAN JOKE & NOVELTY",
+      "wallSign": [
+        "PELICAN",
+        "JOKES · MASKS · TRICKS",
+        "NO REFUNDS, NO KIDDING"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.baumeltier_balloon",
+      "name": "Baumeltier Balloon",
+      "trade": "novelties",
+      "street": "W 30th St",
+      "block": "Broadway-6th",
+      "storefront": "BAUMELTIER BALLOON CO.",
+      "wallSign": [
+        "BAUMELTIER",
+        "BALLOONS PRINTED",
+        "PRICES INFLATED"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.old_halyard_flag_co",
+      "name": "Old Halyard Flag Co.",
+      "trade": "flags",
+      "street": "W 30th St",
+      "block": "5th-Broadway",
+      "storefront": "OLD HALYARD FLAGS · PENNANTS",
+      "wallSign": [
+        "OLD HALYARD",
+        "FLAGS OF ALL NATIONS",
+        "SOME DISCONTINUED"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.liberty_s_cousin_souvenirs",
+      "name": "Liberty's Cousin Souvenirs",
+      "trade": "souvenirs",
+      "street": "W 30th St",
+      "block": "5th-Broadway",
+      "storefront": "LIBERTY'S COUSIN · SOUVENIRS",
+      "wallSign": [
+        "LIBERTY'S COUSIN",
+        "SOUVENIRS WHOLESALE",
+        "STATUES BY THE GROSS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.hartnagel_costume",
+      "name": "Hartnagel Costume",
+      "trade": "costumes",
+      "street": "W 30th St",
+      "block": "6th-7th",
+      "storefront": "HARTNAGEL COSTUME RENTAL",
+      "wallSign": [
+        "HARTNAGEL",
+        "COSTUMES RENTED",
+        "GORILLA IS OUT TILL FRIDAY"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.papazian_skins",
+      "name": "Papazian Skins",
+      "trade": "furs",
+      "street": "W 30th St",
+      "block": "7th-8th",
+      "storefront": "PAPAZIAN SKINS · RAW & DRESSED",
+      "wallSign": [
+        "PAPAZIAN",
+        "SKINS",
+        "RAW · DRESSED · SHOCKED"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.vafiadou_daughter",
+      "name": "Vafiadou & Daughter",
+      "trade": "furs",
+      "street": "W 30th St",
+      "block": "7th-8th",
+      "storefront": "VAFIADOU & DAUGHTER · FURS",
+      "wallSign": [
+        "VAFIADOU",
+        "& DAUGHTER",
+        "THE SONS WENT TO LAW"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.pressman_s_needle_co",
+      "name": "Pressman's Needle Co.",
+      "trade": "fur supplies",
+      "street": "W 30th St",
+      "block": "7th-8th",
+      "storefront": "PRESSMAN'S · FURRIERS' NEEDLES",
+      "wallSign": [
+        "PRESSMAN'S",
+        "NEEDLES · KNIVES · THREAD",
+        "WE GET THE POINT"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.castellane_card_tag",
+      "name": "Castellane Card & Tag",
+      "trade": "printer",
+      "street": "W 30th St",
+      "block": "8th-9th",
+      "storefront": "CASTELLANE CARD & TAG",
+      "wallSign": [
+        "CASTELLANE",
+        "TAGS · CARDS · TICKETS",
+        "PRICED TO MOVE. SO ARE WE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.inkwell_daughters",
+      "name": "Inkwell & Daughters",
+      "trade": "printer",
+      "street": "W 30th St",
+      "block": "8th-9th",
+      "storefront": "INKWELL & DAUGHTERS · PRINTERS",
+      "wallSign": [
+        "INKWELL",
+        "& DAUGHTERS",
+        "MENUS · FLYERS · APOLOGIES"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.black_tulip",
+      "name": "Black Tulip",
+      "trade": "bar",
+      "street": "W 30th St",
+      "block": "6th-7th",
+      "storefront": "BLACK TULIP · BAR · OPENS 8 A.M.",
+      "wallSign": [
+        "BLACK TULIP",
+        "THE FLOWER MEN DRINK HERE"
+      ],
+      "style": "neon"
+    },
+    {
+      "id": "shopsign.hotel_vandeleur",
+      "name": "Hotel Vandeleur",
+      "trade": "hotel",
+      "street": "W 30th St",
+      "block": "5th-Broadway",
+      "storefront": "HOTEL VANDELEUR",
+      "wallSign": [
+        "HOTEL VANDELEUR",
+        "A MAN IN THE LOBBY",
+        "AT ALL HOURS"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.ziegelbaum_trophies",
+      "name": "Ziegelbaum Trophies",
+      "trade": "trophies",
+      "street": "W 31st St",
+      "block": "5th-Broadway",
+      "storefront": "ZIEGELBAUM TROPHIES · PLAQUES",
+      "wallSign": [
+        "ZIEGELBAUM",
+        "TROPHIES",
+        "SECOND PLACE HALF PRICE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.neverfade_flowers",
+      "name": "Neverfade Flowers",
+      "trade": "artificial flowers",
+      "street": "W 31st St",
+      "block": "Broadway-6th",
+      "storefront": "NEVERFADE · SILK FLOWERS",
+      "wallSign": [
+        "NEVERFADE",
+        "ARTIFICIAL FLOWERS",
+        "28TH ST HATES US"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.madame_orlanda_wigs",
+      "name": "Madame Orlanda Wigs",
+      "trade": "wigs",
+      "street": "W 31st St",
+      "block": "Broadway-6th",
+      "storefront": "MADAME ORLANDA · WIGS",
+      "wallSign": [
+        "MADAME ORLANDA",
+        "HUMAN HAIR WIGS",
+        "DON'T ASK WHICH HUMAN"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.drizzleman_umbrellas",
+      "name": "Drizzleman Umbrellas",
+      "trade": "umbrellas",
+      "street": "W 31st St",
+      "block": "Broadway-6th",
+      "storefront": "DRIZZLEMAN UMBRELLAS",
+      "wallSign": [
+        "DRIZZLEMAN",
+        "UMBRELLAS · CANES",
+        "PRAY FOR US"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.locks_gates",
+      "name": "Locks & Gates",
+      "trade": "locks",
+      "street": "W 31st St",
+      "block": "6th-7th",
+      "storefront": "LOCKS & GATES · SAME DAY",
+      "wallSign": [
+        "LOCKS",
+        "WINDOW GATES",
+        "YOU'LL BE BACK"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.perlowitz_party_goods",
+      "name": "Perlowitz Party Goods",
+      "trade": "novelties",
+      "street": "W 31st St",
+      "block": "5th-Broadway",
+      "storefront": "PERLOWITZ PARTY GOODS",
+      "wallSign": [
+        "PERLOWITZ",
+        "HATS · HORNS · CONFETTI",
+        "SWEEP UP YOURSELF"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.hotel_merrow",
+      "name": "Hotel Merrow",
+      "trade": "hotel",
+      "street": "W 31st St",
+      "block": "5th-Broadway",
+      "storefront": "HOTEL MERROW · WEEKLY RATES",
+      "wallSign": [
+        "HOTEL MERROW",
+        "WE HAVE RADIO",
+        "IN SOME ROOMS"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.fontanelle_perfume_oils",
+      "name": "Fontanelle Perfume Oils",
+      "trade": "perfume",
+      "street": "W 32nd St",
+      "block": "Broadway-6th",
+      "storefront": "FONTANELLE PERFUME OILS",
+      "wallSign": [
+        "FONTANELLE",
+        "PERFUME OILS",
+        "SMELLS LIKE THE REAL ONE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.big_enough_shoes",
+      "name": "Big Enough Shoes",
+      "trade": "shoes",
+      "street": "W 32nd St",
+      "block": "Broadway-6th",
+      "storefront": "BIG ENOUGH SHOES · SIZES 12-16",
+      "wallSign": [
+        "BIG ENOUGH SHOES",
+        "SIZES 12 TO 16",
+        "WE KNOW. WE KNOW."
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.bannermoor_hats",
+      "name": "Bannermoor Hats",
+      "trade": "hats",
+      "street": "W 32nd St",
+      "block": "Broadway-6th",
+      "storefront": "BANNERMOOR HATS · CLEANED",
+      "wallSign": [
+        "BANNERMOOR",
+        "HATS BLOCKED",
+        "MEN STILL WEAR THEM"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.track_nine_luggage",
+      "name": "Track Nine Luggage",
+      "trade": "luggage",
+      "street": "W 32nd St",
+      "block": "6th-7th",
+      "storefront": "TRACK NINE LUGGAGE · REPAIRS",
+      "wallSign": [
+        "TRACK NINE LUGGAGE",
+        "HANDLES · LOCKS · STRAPS",
+        "YOU HAVE SIX MINUTES"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.baekdusan_ginseng",
+      "name": "Baekdusan Ginseng",
+      "trade": "ginseng",
+      "street": "W 32nd St",
+      "block": "5th-Broadway",
+      "storefront": "BAEKDUSAN GINSENG · 인삼",
+      "wallSign": [
+        "인삼",
+        "BAEKDUSAN GINSENG",
+        "ASK MY MOTHER-IN-LAW"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.legwork_hosiery",
+      "name": "Legwork Hosiery",
+      "trade": "hosiery",
+      "street": "W 32nd St",
+      "block": "Broadway-6th",
+      "storefront": "LEGWORK HOSIERY · IRREGULARS",
+      "wallSign": [
+        "LEGWORK",
+        "STOCKINGS · IRREGULARS",
+        "ONE LEG LONGER? SO ARE YOU"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.terminal_barbers",
+      "name": "Terminal Barbers",
+      "trade": "barber",
+      "street": "W 32nd St",
+      "block": "6th-7th",
+      "storefront": "TERMINAL BARBERS · 6 CHAIRS",
+      "wallSign": [
+        "TERMINAL BARBERS",
+        "SHAVE · HAIRCUT · SHINE",
+        "IT'S THE STATION WE MEAN"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.the_dunhaven",
+      "name": "The Dunhaven",
+      "trade": "hotel",
+      "street": "W 32nd St",
+      "block": "5th-Broadway",
+      "storefront": "THE DUNHAVEN · MEN ONLY",
+      "wallSign": [
+        "THE DUNHAVEN",
+        "BEDS · LOCKERS",
+        "BRING A LOCK"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.glitterbaum_jewelry",
+      "name": "Glitterbaum Jewelry",
+      "trade": "costume jewelry",
+      "street": "W 32nd St",
+      "block": "5th-Broadway",
+      "storefront": "GLITTERBAUM · COSTUME JEWELRY",
+      "wallSign": [
+        "GLITTERBAUM",
+        "COSTUME JEWELRY",
+        "WHO'S GOING TO CHECK?"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.static_son_radio_repair",
+      "name": "Static & Son Radio Repair",
+      "trade": "radio repair",
+      "street": "W 33rd St",
+      "block": "5th-Broadway",
+      "storefront": "STATIC & SON · RADIO · TV",
+      "wallSign": [
+        "STATIC & SON",
+        "RADIO · TV REPAIR",
+        "HIT IT FIRST"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.buttonwood_uniforms",
+      "name": "Buttonwood Uniforms",
+      "trade": "uniforms",
+      "street": "W 33rd St",
+      "block": "6th-7th",
+      "storefront": "BUTTONWOOD UNIFORMS",
+      "wallSign": [
+        "BUTTONWOOD",
+        "UNIFORMS",
+        "WAITER · MAID · ADMIRAL"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.strikewell_matchbooks",
+      "name": "Strikewell Matchbooks",
+      "trade": "advertising",
+      "street": "W 33rd St",
+      "block": "Broadway-6th",
+      "storefront": "STRIKEWELL MATCHBOOKS",
+      "wallSign": [
+        "STRIKEWELL",
+        "YOUR NAME ON A MATCH",
+        "CLOSE COVER, OPEN BUSINESS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.midway_mike",
+      "name": "Midway Mike",
+      "trade": "novelties",
+      "street": "W 33rd St",
+      "block": "5th-Broadway",
+      "storefront": "MIDWAY MIKE · CARNIVAL SUPPLY",
+      "wallSign": [
+        "MIDWAY MIKE",
+        "PRIZES · PLASTER DOGS",
+        "EVERY ONE A WINNER, ALMOST"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.tin_platter",
+      "name": "Tin Platter",
+      "trade": "restaurant",
+      "street": "W 33rd St",
+      "block": "6th-7th",
+      "storefront": "TIN PLATTER · STEAK $3.95",
+      "wallSign": [
+        "TIN PLATTER",
+        "STEAK · POTATO · SALAD",
+        "PLEASE DON'T ASK WHAT CUT"
+      ],
+      "style": "neon"
+    },
+    {
+      "id": "shopsign.hotel_corsham",
+      "name": "Hotel Corsham",
+      "trade": "hotel",
+      "street": "W 33rd St",
+      "block": "5th-Broadway",
+      "storefront": "HOTEL CORSHAM · SINGLES $8",
+      "wallSign": [
+        "HOTEL CORSHAM",
+        "SINGLES · DOUBLES",
+        "PEOPLE WITH QUESTIONS"
+      ],
+      "style": "ghost"
+    },
+    {
+      "id": "shopsign.carriage_return_typewriters",
+      "name": "Carriage Return Typewriters",
+      "trade": "typewriters",
+      "street": "W 33rd St",
+      "block": "5th-Broadway",
+      "storefront": "CARRIAGE RETURN · TYPEWRITERS",
+      "wallSign": [
+        "CARRIAGE RETURN",
+        "TYPEWRITERS RENTED",
+        "QWICK REPAIRS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.lampkowitz_lamps",
+      "name": "Lampkowitz Lamps",
+      "trade": "lamps",
+      "street": "Broadway",
+      "block": "27th-28th",
+      "storefront": "LAMPKOWITZ LAMPS & SHADES",
+      "wallSign": [
+        "LAMPKOWITZ",
+        "LAMPS · SHADES",
+        "COME IN, WE'RE ON"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.tick_talk_watches",
+      "name": "Tick & Talk Watches",
+      "trade": "watches",
+      "street": "Broadway",
+      "block": "28th-29th",
+      "storefront": "TICK & TALK · WATCHES WHOLESALE",
+      "wallSign": [
+        "TICK & TALK",
+        "WATCHES BY THE DOZEN",
+        "RIGHT TWICE A DAY"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.caravanette_imports",
+      "name": "Caravanette Imports",
+      "trade": "imports",
+      "street": "Broadway",
+      "block": "29th-30th",
+      "storefront": "CARAVANETTE IMPORTS · RATTAN",
+      "wallSign": [
+        "CARAVANETTE",
+        "RATTAN · BRASS · BAMBOO",
+        "FELL OFF A BOAT, LEGALLY"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.madigan_dolls",
+      "name": "Madigan Dolls",
+      "trade": "dolls",
+      "street": "Broadway",
+      "block": "30th-31st",
+      "storefront": "MADIGAN DOLLS · WHOLESALE",
+      "wallSign": [
+        "MADIGAN DOLLS",
+        "SHELF DOLLS · GLASS EYES",
+        "THEY SEE YOU SAVING"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.shady_sam",
+      "name": "Shady Sam",
+      "trade": "sunglasses",
+      "street": "Broadway",
+      "block": "31st-32nd",
+      "storefront": "SHADY SAM · SUNGLASSES",
+      "wallSign": [
+        "SHADY SAM",
+        "SUNGLASSES",
+        "WHOLESALE. MOSTLY"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.skinners_lunch",
+      "name": "Skinners' Lunch",
+      "trade": "lunch counter",
+      "street": "W 28th St",
+      "block": "7th-8th",
+      "storefront": "SKINNERS' LUNCH · SOUP · KASHA",
+      "wallSign": [
+        "SKINNERS' LUNCH",
+        "SOUP · KASHA",
+        "EAT, THEN CUT"
+      ],
+      "style": "awning"
+    }
+  ]
+}

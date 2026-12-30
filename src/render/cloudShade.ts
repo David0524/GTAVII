@@ -2,15 +2,16 @@
  *  sun lights gets it (streets, walls, people, cars) with no pass and no texture. No clouds: one compare. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, If, cameraPosition, clamp, dot, float, max, min, mix, mx_noise_float, positionWorld, sin, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, If, cameraPosition, clamp, dot, float, max, min, mix, mx_noise_float, positionWorld, sin, smoothstep, vec2, vec3, vec4 } from 'three/tsl';
+import { frameUniform } from './frameUniform';
 import { flashLight } from './flash';
 import { CLOUD_SHADE, type Clouds } from '../world/air';
 
 /** how far the clouds have drifted (m): a rig may move it */
-export const slide = uniform(new THREE.Vector2());
-const light = uniform(new THREE.Color()), depth = uniform(0), edge = uniform(0), slant = uniform(new THREE.Vector2());
+export const slide = frameUniform(new THREE.Vector2());
+const light = frameUniform(new THREE.Color()), depth = frameUniform(0), edge = frameUniform(0), slant = frameUniform(new THREE.Vector2());
 /** how wide an edge is in the pattern: a cumulus' passes in about three seconds, thin high cloud has hardly any */
-const soft = uniform(0.16);
+const soft = frameUniform(0.16);
 /** the pattern, about -1..1, patches 100 to 500 m across: folded sines, so that the CPU gets the same number as the GPU */
 const cover = (px: any, py: any, s: (v: any) => any): any => {
   const cpu = typeof px === 'number', add = (...v: any[]): any => v.reduce((a, b) => (cpu ? a + b : a.add(b))), mul = (a: any, b: any): any => (cpu ? a * b : a.mul(b));
@@ -21,7 +22,7 @@ const cover = (px: any, py: any, s: (v: any) => any): any => {
 };
 /** where the pattern passes `share` of the ground (its quantiles, measured) */
 const edgeFor = (share: number) => 0.094 - (share - 0.38) * 0.92 - soft.value / 2;
-const sunAt = uniform(new THREE.Vector3(0, 1, 0)), DECK = 900;
+const sunAt = frameUniform(new THREE.Vector3(0, 1, 0)), DECK = 900;
 /** The clouds of this same pattern as they stand in the sky round the sun, seen from the camera along `d`: when the street goes dark, this is
  *  what slid over the sun. x how much of the sky behind they hide, y what light comes through, z how much sun disc is left, w their relief.
  *  They fade into the photographed sky some 25 degrees away from the sun. */
@@ -37,8 +38,11 @@ export const cloudAtSun = (d: any): any => Fn(() => {
 })();
 /** 0..1 how much of the direct sun the clouds take over the block round the camera, averaged over some seconds: for the baked bounce */
 export const blockShade = { value: 0 };
-/** call once, before anything is compiled */
-export function attachCloudShade(sun: THREE.DirectionalLight): void {
+let whole = false;
+/** call once, before anything is compiled. `perBlock` (Low): the whole street darkens as a cloud passes over it, all worked out here on the
+ *  CPU, and the materials read one uniform as they did before there were clouds */
+export function attachCloudShade(sun: THREE.DirectionalLight, perBlock = false): void {
+  if (whole = perBlock) { (sun as any).colorNode = vec3(light as any); return; }
   (sun as any).colorNode = Fn(() => {
     const c: any = vec3(light as any).toVar();
     If(depth.greaterThan(0.001), () => {
@@ -49,19 +53,21 @@ export function attachCloudShade(sun: THREE.DirectionalLight): void {
     return c.add(flashLight as any); // lightning borrows this light and its shadows
   })();
 }
-let shown = 0;
+const nine = new Float64Array(9); let turn = 0;
+let shown = 0, overEye = 0, over: Clouds = 'clear';
 /** per frame, after Atmosphere.update(): `k` 0..1 how much of this sky is out (0 under overcast) */
 export function updateCloudShade(sun: THREE.DirectionalLight, dir: THREE.Vector3, clouds: Clouds, k: number, dt: number, wind: THREE.Vector2, eye: THREE.Vector3): number {
   (light.value as THREE.Color).copy(sun.color).multiplyScalar(sun.intensity);
+  if (clouds !== over) { if (shown > 0) k = 0; else over = clouds; } clouds = over; // one pattern goes before the next comes
   const s = CLOUD_SHADE[clouds]; shown += (s.depth * k - shown) * Math.min(1, dt / 4); if (shown < 1e-3) shown = 0;
   depth.value = dir.y > 0.05 ? shown : 0; soft.value = clouds === 'high' ? 0.7 : 0.16; edge.value = edgeFor(s.cover); sunAt.value.copy(dir);
   (slide.value as THREE.Vector2).x -= wind.x * dt * 9; (slide.value as THREE.Vector2).y -= wind.y * dt * 9; // aloft it blows ~9 m/s
   (slant.value as THREE.Vector2).set(dir.x, dir.z).divideScalar(Math.max(0.12, dir.y));
-  let sum = 0;
-  if (depth.value > 0) for (let i = 0; i < 9; i++) {
-    const n = cover(eye.x + ((i % 3) - 1) * 45 + (slide.value as THREE.Vector2).x, eye.z + (Math.floor(i / 3) - 1) * 45 + (slide.value as THREE.Vector2).y, Math.sin), t = Math.min(1, Math.max(0, (n - edge.value) / soft.value));
-    sum += (depth.value * t * t * (3 - 2 * t)) / 9;
-  }
+  // nine points round the eye for the block's mean: the middle one each frame, the others in turn
+  const at = (i: number) => { const n = cover(eye.x + ((i % 3) - 1) * 45 + (slide.value as THREE.Vector2).x, eye.z + (Math.floor(i / 3) - 1) * 45 + (slide.value as THREE.Vector2).y, Math.sin), t = Math.min(1, Math.max(0, (n - edge.value) / soft.value)); return t * t * (3 - 2 * t); };
+  let here = 0, sum = 0;
+  if (depth.value > 0) { here = depth.value * (nine[4] = at(4)); turn = (turn + 1) % 9; if (turn !== 4) nine[turn] = at(turn); for (const v of nine) sum += (depth.value * v) / 9; }
+  if (whole) { overEye += (here - overEye) * Math.min(1, dt / 1.5); const c = light.value as THREE.Color, l = flashLight.value as THREE.Color; c.multiplyScalar(1 - overEye); c.r += l.r; c.g += l.g; c.b += l.b; }
   blockShade.value += (sum - blockShade.value) * Math.min(1, dt / 8);
   return shown;
 }

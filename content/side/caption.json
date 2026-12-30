@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The cartoonist at the bar",
-      "script": "dlg.enc_caption_1"
+      "script": "dlg.enc_caption_1",
+      "place": "W 43rd St & 6th Ave"
     },
     {
       "id": "o2",
@@ -56,7 +57,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Pick the caption",
-      "script": "dlg.enc_caption_2"
+      "script": "dlg.enc_caption_2",
+      "place": "W 43rd St & 6th Ave"
     }
   ],
   "fail": [],

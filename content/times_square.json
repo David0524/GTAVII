@@ -1,0 +1,264 @@
+{
+  "_note": "Built by narrative/tools/build_event_ads.py; edit there. newsBand: show a headline once mission `after` is finished and until mission `until` is finished (null = no limit), and only if `requires` holds. Never show HEAT WAVE BREAKS earlier: it is the paper of one ending.",
+  "giantSigns": [
+    {
+      "id": "giantsign.confused_ed",
+      "brand": "Confused Edison",
+      "where": "Appalled Chemical Tower, blank panel under the news band, about 18 x 7 m",
+      "text": [
+        "CONFUSED EDISON",
+        "USE LESS POWER"
+      ],
+      "moves": "4,000 bulbs. Every 40 seconds the lower line and the word EDISON go dark, leaving CONFUSED; five seconds later all of it comes back with a flicker. In a brownout it stays on CONFUSED."
+    },
+    {
+      "id": "giantsign.nerves",
+      "brand": "Chock Full o' Nerves",
+      "where": "a roof on the west side of Broadway, facing the square",
+      "text": [
+        "CHOCK FULL O' NERVES",
+        "SLEEP IS FOR JERSEY"
+      ],
+      "moves": "A giant coffee cup in a giant hand. The hand trembles and the cup rattles on its saucer. No steam, no smoke."
+    },
+    {
+      "id": "giantsign.zephyrtone",
+      "brand": "Zephyrtone",
+      "where": "a roof on the east side of Seventh Ave, facing the square",
+      "text": [
+        "ZEPHYRTONE COLOR TV",
+        "IT'S NOT YOUR EYES"
+      ],
+      "moves": "A giant television set. The picture, a sunset made of bulbs, slowly rolls upward like a set that needs a smack."
+    }
+  ],
+  "newsBand": [
+    {
+      "text": "CITY FACES $1.5 BILLION GAP",
+      "after": null,
+      "until": null,
+      "requires": null
+    },
+    {
+      "text": "SUBWAY STILL 35¢ - MAYOR WON'T SAY MORE",
+      "after": null,
+      "until": null,
+      "requires": null
+    },
+    {
+      "text": "GRAFFITI ARRESTS UP - SO IS GRAFFITI",
+      "after": null,
+      "until": null,
+      "requires": null
+    },
+    {
+      "text": "HOT TODAY - HOT TONIGHT - HOT TOMORROW",
+      "after": null,
+      "until": "mission.labor_day",
+      "requires": null
+    },
+    {
+      "text": "CONFUSED EDISON SAYS CONSERVE",
+      "after": null,
+      "until": "mission.brownout",
+      "requires": null
+    },
+    {
+      "text": "CLERK FOILS STICK-UP AT W 31 ST HOTEL",
+      "after": "mission.dusk_on_broadway",
+      "until": "mission.yes",
+      "requires": null
+    },
+    {
+      "text": "SRO ROW - 3 BROADWAY HOTELS SOLD",
+      "after": "mission.night_desk",
+      "until": "mission.cold_room",
+      "requires": null
+    },
+    {
+      "text": "TENANTS GET 30 DAYS ON W 31 ST",
+      "after": "mission.yes",
+      "until": "mission.rewiring",
+      "requires": null
+    },
+    {
+      "text": "SHOTS ON EIGHTH AVE ON THE FOURTH",
+      "after": "mission.independence_day",
+      "until": "mission.cold_room",
+      "requires": null
+    },
+    {
+      "text": "FLOWER TRUCKS SLASHED ON 28TH",
+      "after": "mission.five_am",
+      "until": "mission.brownout",
+      "requires": null
+    },
+    {
+      "text": "WHO OWNS THE OLD HOTELS?",
+      "after": "mission.cold_room",
+      "until": "mission.carbon_copy",
+      "requires": null
+    },
+    {
+      "text": "LIGHTS OUT - BROWNOUT IN FUR DISTRICT",
+      "after": "mission.brownout",
+      "until": "mission.rewiring",
+      "requires": null
+    },
+    {
+      "text": "CONFUSED EDISON - IT WAS NOT A SHORTAGE",
+      "after": "mission.brownout",
+      "until": "mission.carbon_copy",
+      "requires": null
+    },
+    {
+      "text": "FURRIER'S TRUCK HIJACKED - SHOTS FIRED",
+      "after": "mission.cold_storage",
+      "until": "mission.carbon_copy",
+      "requires": null
+    },
+    {
+      "text": "OLD SEAMAN DIES IN HOTEL HEAT",
+      "after": "mission.rewiring",
+      "until": "mission.the_address",
+      "requires": null
+    },
+    {
+      "text": "DRESS HOUSE QUITS 37TH ST OVERNIGHT",
+      "after": "mission.rewiring",
+      "until": "mission.shoebox",
+      "requires": null
+    },
+    {
+      "text": "CAPITAL ON THE BRINK",
+      "after": "mission.partners_meeting",
+      "until": "mission.the_address",
+      "requires": null
+    },
+    {
+      "text": "MAN WALKS WIRE BETWEEN TWIN TOWERS",
+      "after": "mission.carbon_copy",
+      "until": "mission.shoebox",
+      "requires": null
+    },
+    {
+      "text": "WIRE WALKER ARRESTED - CITY APPLAUDS",
+      "after": "mission.carbon_copy",
+      "until": "mission.shoebox",
+      "requires": null
+    },
+    {
+      "text": "PRESIDENT RESIGNS",
+      "after": "mission.the_address",
+      "until": "mission.fire_watch",
+      "requires": null
+    },
+    {
+      "text": "NEW PRESIDENT SWORN IN AT NOON",
+      "after": "mission.the_address",
+      "until": "mission.the_car",
+      "requires": null
+    },
+    {
+      "text": "FIRE SCARE EMPTIES W 31 ST HOTEL",
+      "after": "mission.fire_watch",
+      "until": "mission.the_march",
+      "requires": null
+    },
+    {
+      "text": "TENANTS MARCH ON HERALD SQ",
+      "after": "mission.the_march",
+      "until": "mission.labor_day",
+      "requires": null
+    },
+    {
+      "text": "WHO OWNS THE TENDERLOIN?",
+      "after": "mission.the_march",
+      "until": null,
+      "requires": null
+    },
+    {
+      "text": "PROSECUTOR WIDENS HOTEL PROBE",
+      "after": "mission.labor_day",
+      "until": null,
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor"
+        ]
+      }
+    },
+    {
+      "text": "THE LEDGER - READ IT ON PAGE ONE",
+      "after": "mission.labor_day",
+      "until": null,
+      "requires": {
+        "all": [
+          "flag.ledger_to_press"
+        ]
+      }
+    },
+    {
+      "text": "HEAT WAVE BREAKS",
+      "after": "mission.labor_day",
+      "until": null,
+      "requires": {
+        "all": [
+          "flag.ledger_kept"
+        ]
+      }
+    },
+    {
+      "text": "HOTELS SOLD FOR CONVERSION",
+      "after": "mission.labor_day",
+      "until": null,
+      "requires": {
+        "all": [
+          "flag.ledger_burned"
+        ]
+      }
+    }
+  ],
+  "grandCentral": [
+    {
+      "id": "gc.air_rights",
+      "kind": "painted board",
+      "where": "scaffold fence at the 42nd St curb, west of the main doors",
+      "text": [
+        "AIR RIGHTS AVAILABLE",
+        "55 STORIES OF OPPORTUNITY",
+        "PENN CONTINENTAL · AIR NOT INCLUDED"
+      ],
+      "note": "The railroad wants an office tower on top of the station; the courts are deciding. Clean, new and much too big."
+    },
+    {
+      "id": "gc.air_rights_chalk",
+      "kind": "chalk on the same fence",
+      "where": "under the board",
+      "text": [
+        "IT HAS A ROOF ALREADY"
+      ],
+      "note": "One hand, neat capitals."
+    },
+    {
+      "id": "gc.petition",
+      "kind": "handbill, pasted in a row",
+      "where": "columns by the main doors",
+      "text": [
+        "SAVE THE STATION",
+        "WE ALREADY LOST ONE",
+        "SIGN INSIDE, UNDER THE CLOCK"
+      ],
+      "note": "The one they lost is the old Penn Station."
+    },
+    {
+      "id": "gc.clock_card",
+      "kind": "small card",
+      "where": "inside the glass of the main doors",
+      "text": [
+        "MEET ME UNDER THE CLOCK",
+        "BE SPECIFIC. THERE ARE MANY"
+      ],
+      "note": "Railroad lettering on cream card."
+    }
+  ]
+}

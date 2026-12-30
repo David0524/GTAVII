@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-06-24",
       "1974-07-04"
+    ],
+    "missionsDone": [
+      "mission.night_desk"
     ]
   },
   "start": {
@@ -38,7 +41,8 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m03_delroy",
-      "text": "Talk to Delroy, Penn Station cab line"
+      "text": "Talk to Delroy, Penn Station cab line",
+      "place": "loc.penn_hack_stand"
     },
     {
       "id": "o2",
@@ -47,7 +51,8 @@
       "text": "Get in Delroy's cab",
       "teach": [
         "enter_car"
-      ]
+      ],
+      "place": "loc.penn_hack_stand"
     },
     {
       "id": "o3",
@@ -71,7 +76,7 @@
       "vehicleAllowed": true,
       "race": {
         "to": "W 34th St & 6th Ave",
-        "rival": "a Checkmate cab after the same fare",
+        "rival": "a Stalemate cab after the same fare",
         "onLose": {
           "note": "No fail. The rival takes the fare; Delroy laughs; no tip on this leg."
         }
@@ -82,7 +87,8 @@
       "id": "o5",
       "type": "dialogue",
       "script": "dlg.m03_navarro",
-      "text": "Navarro's waving you down"
+      "text": "Pull over for the cop, 34th & Sixth",
+      "place": "W 34th St & 6th Ave"
     },
     {
       "id": "o6",
@@ -98,20 +104,22 @@
       "target": "npc.fare_runner",
       "catchDistanceM": 4,
       "vehicleAllowed": true,
-      "text": "Catch the fare who took the cash box",
+      "text": "Run down the fare who took the cash box",
       "note": "He runs down the 1974 one-ways; the route-knowledge shortcut is 41st St westbound.",
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "8th Ave & W 38th St"
       },
       "loseDistanceM": 120,
-      "loseNote": "He vanishes into the 42nd St crowd. Retry from the mid-checkpoint."
+      "loseNote": "He vanishes into the 42nd St crowd. Retry from the mid-checkpoint.",
+      "place": "W 42nd St & 8th Ave"
     },
     {
       "id": "o6c",
       "type": "dialogue",
       "script": "dlg.m03_runner_caught",
-      "text": "Get Delroy's cash box back"
+      "text": "Get Delroy's cash box back",
+      "place": "W 41st St & 8th Ave"
     },
     {
       "id": "o7",
@@ -124,7 +132,8 @@
       "id": "o8",
       "type": "dialogue",
       "script": "dlg.m03_payout",
-      "text": "Square up with Delroy"
+      "text": "Square up with Delroy",
+      "place": "loc.penn_hack_stand"
     }
   ],
   "fail": [

@@ -17,7 +17,7 @@
     "notFlags": [],
     "act": 1,
     "timeWindow": [
-      "07:00",
+      "08:00",
       "15:00"
     ],
     "weather": [
@@ -27,20 +27,24 @@
     "dateRange": [
       "1974-06-25",
       "1974-07-04"
+    ],
+    "missionsDone": [
+      "mission.hack"
     ]
   },
   "start": {
     "type": "talk",
     "who": "char.sam_feld",
     "at": "loc.feld_loft",
-    "note": "Carmen set it up: twenty dollars for a day's carrying."
+    "note": "Carmen set it up: four hundred dollars, because his buyers leave today."
   },
   "objectives": [
     {
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m04_feld",
-      "text": "See Mr. Feld, W 37th St loft"
+      "text": "See Mr. Feld, W 37th St loft",
+      "marker": "interior.feld_loft"
     },
     {
       "id": "o2",
@@ -50,11 +54,12 @@
       "text": "Follow Dwayne and the racks",
       "midCheckpoint": {
         "atProgress": 0.5,
-        "at": "W 36th St & 7th Ave"
+        "at": "W 37th St & 7th Ave"
       },
       "teach": [
         "follow"
-      ]
+      ],
+      "to": "W 36th St & 7th Ave"
     },
     {
       "id": "o3",
@@ -85,8 +90,9 @@
       "id": "o5",
       "type": "dialogue",
       "script": "dlg.m04_baek_envelope",
-      "text": "Watch the truck at the Baeks'",
-      "note": "A Carriers' driver demands the surcharge from Baek. Choice: step in, or walk on."
+      "text": "See what's wrong at Mr. Baek's door",
+      "note": "A Carriers' driver demands the surcharge from Baek. Choice: step in, or walk on.",
+      "place": "loc.baek_wholesale"
     },
     {
       "id": "o5b",
@@ -104,7 +110,8 @@
       "if": "flag.teddy_stepped_in_baek",
       "enemyWeapons": [
         "item.tire_iron"
-      ]
+      ],
+      "place": "loc.baek_wholesale"
     },
     {
       "id": "o5c",
@@ -112,7 +119,8 @@
       "script": "dlg.m04_brawl_after",
       "text": "Help Mr. Baek up",
       "if": "flag.teddy_stepped_in_baek",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.baek_wholesale"
     },
     {
       "id": "o6",
@@ -125,7 +133,8 @@
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m04_augie",
-      "text": "Augie Lomax wants a word"
+      "text": "Talk to Augie Lomax, 37th & Seventh",
+      "place": "W 37th St & 7th Ave"
     }
   ],
   "fail": [
@@ -168,7 +177,7 @@
     "moneyByLead": {
       "char.teddy_arce": 450
     },
-    "payNote": "Feld's day rate, plus what Augie slips him to keep quiet."
+    "payNote": "Feld pays $400 for the two deliveries; Augie slips him $50 to see nothing."
   },
   "npcs": [
     "char.sam_feld",

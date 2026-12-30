@@ -200,7 +200,7 @@ test('real intersections: pursuit corners and roadblocks come from the sim\'s la
   assert.ok(Math.abs(cps[0].x - 185) < 1e-6 && Math.abs(cps[0].z - -5) < 1e-6, `on the arm facing the suspect: ${JSON.stringify(cps[0])}`);
 });
 
-test('sidewalk bumps: an angry pedestrian sometimes shoves back; knockdowns are reckless, three in 30 s an assault', () => {
+test('sidewalk bumps: an angry pedestrian sometimes shoves back; two people knocked over in passing are no crime, three in 30 s are reckless, six an assault', () => {
   const { sim, g, pos } = serviceRig();
   sim.peds.push({ id: 31, archetype: 'npc.commuter', x: 6, y: 0, z: -3, yaw: Math.PI / 2, speed: 0, state: 'walk', variant: 1, nerve: 0.9 });
   g.addProp('box', 'call_box', 30, 0, -10);
@@ -209,8 +209,8 @@ test('sidewalk bumps: an angry pedestrian sometimes shoves back; knockdowns are 
   assert.ok(shoves >= 6 && shoves <= 24, `about a third shove back (${shoves}/40)`);
   const kinds: string[] = []; g.on('crimeWitnessed', (e: any) => kinds.push(JSON.stringify(e)));
   const crimesBefore = (g as any).crimeSeq ?? 0;
-  for (let i = 0; i < 3; i++) sim.fire('pedBumped', { id: 90 + i, kind: 'knockdown', response: 'frightened', x: pos[0] + 1, z: pos[2], dirX: 1, dirZ: 0, by: 'player' });
-  g.update(0.5);
+  const over = (n: number, from: number) => { for (let i = 0; i < n; i++) sim.fire('pedBumped', { id: from + i, kind: 'knockdown', response: 'frightened', x: pos[0] + 1, z: pos[2], dirX: 1, dirZ: 0, by: 'player' }); g.update(0.5); };
+  over(2, 90); assert.equal(kinds.length, 0, 'an accident'); over(4, 92);
   assert.ok(kinds.some((k) => k.includes('reckless')) && kinds.some((k) => k.includes('assault')), `reckless, then assault: ${kinds.length} witnessed (${crimesBefore})`);
 });
 
@@ -299,6 +299,14 @@ test('greet: the context button says hello to a passer-by; the answer comes from
   // a block that resents you: a steady one complains
   (g as any).rapport.clear(); sim.rep = -5; g.greet('ped:7'); assert.equal(replies.at(-1).context, 'complain');
   assert.equal(sim.mem.length, 0, 'a hello is not a favour: nothing remembered');
+});
+
+test('a street fight ends when it puts him down: the hospital may be round the corner, and nobody waits at its door swinging', () => {
+  const { sim, g } = handoffRig();
+  sim.peds.push({ id: 51, archetype: 'npc.dockworker', x: 1.2, y: 0, z: 0, yaw: 0, speed: 0, state: 'angry', variant: 1, nerve: 0.9 });
+  assert.ok(g.startBrawl(51, 'shoved')); g.update(0.1); assert.ok(g.brawls.has('brawl:51'));
+  g.outcomes.wasted('char.teddy_arce', [0, 0], 'brawl:51'); g.update(0.1); // he wakes where he stood
+  assert.ok(!g.brawls.size && sim.reclaimed.includes(51), 'the man is the street\'s again');
 });
 
 test('antagonize: a steady one gives it back, then shoves, then squares up (they start it: no crime); the street remembers', () => {

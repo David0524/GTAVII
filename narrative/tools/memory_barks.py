@@ -52,7 +52,7 @@ M = {
  "garment": [
   ("greet_known", None, "cocky", "Hey, it's the guy who keeps walking into my racks."),
   ("greet_known", "helped", "grateful", "You pushed my rack all the way to Thirty-Eighth. You want a job?"),
-  ("greet_known", "robbed", "angry", "You! You stole a whole rack of coats! Feld's docking me for it!"),
+  ("greet_known", "robbed", "angry", "You! You stole a whole rack of coats! The boss is docking me for it!"),
   ("antagonize", None, "annoyed", "Watch it! These dresses cost more than your shoes!"),
   ("antagonize", "violence", "cold", "After what you did on Seventh, nobody's pushing anything near you."),
   ("fear", "violence", "scared", "Take the rack! Take it! It's all yours, it's polyester!"),
@@ -118,7 +118,7 @@ M = {
   ("fear", "violence", "scared", "Whoa, whoa! No piece, no piece! We was just talking!")],
  "strip": [
   ("greet_known", None, "dry", "You again, sugar. Looking or just looking?"),
-  ("greet_known", "helped", "warm", "You ran off that creep who hit Tina. Every girl on Eighth knows."),
+  ("greet_known", "helped", "warm", "You ran off that creep who hit Tina. Every woman on Eighth knows."),
   ("greet_known", "robbed", "cold", "You took from one of us. Eighth Avenue don't forget a face."),
   ("antagonize", None, "cold", "Walk on, mister. Nothing here for you tonight."),
   ("antagonize", "violence", "bitter", "Guns on our corner. Like we didn't have enough trouble."),

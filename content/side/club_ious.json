@@ -14,7 +14,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Delphine finds the club's IOUs",
-      "script": "dlg.side_club_ious_1"
+      "script": "dlg.side_club_ious_1",
+      "place": "interior.penn_south_delphine"
     },
     {
       "id": "o2",

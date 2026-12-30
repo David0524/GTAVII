@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Hear Mrs. Cho out",
-      "script": "dlg.side_the_lost_husband_1"
+      "script": "dlg.side_the_lost_husband_1",
+      "place": "interior.velvet_moon_lobby"
     },
     {
       "id": "o2",
@@ -35,14 +36,38 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Ask the projectionist about the reel",
-      "script": "dlg.side_the_lost_husband_2"
+      "script": "dlg.side_the_lost_husband_2",
+      "place": "interior.velvet_moon_auditorium"
     },
     {
       "id": "o5",
       "type": "goto",
       "text": "Back to Mrs. Cho, W 38th & 9th",
       "to": "W 38th St & 9th Ave",
-      "radius": 20
+      "radius": 20,
+      "onComplete": {
+        "setFlags": [
+          "flag.harold_on_screen"
+        ]
+      }
+    },
+    {
+      "id": "o6",
+      "type": "wait",
+      "until": "00:00",
+      "text": "Lou runs the reel at midnight",
+      "place": "interior.velvet_moon_auditorium"
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Sit with Mrs. Cho",
+      "script": "dlg.side_screening",
+      "marker": "interior.velvet_moon_auditorium",
+      "offstage": [
+        "char.pier17_detective",
+        "char.harold_cho"
+      ]
     }
   ],
   "fail": [],
@@ -63,10 +88,9 @@
   "mobile": "No timers; marquees are readable from the sidewalk.",
   "rank": 6,
   "slice": false,
-  "parts": 3,
+  "parts": 2,
   "laterParts": [
-    "Part 2: Match marquees to reels across the Deuce cinemas and persuade the projectionist to run the scene.",
-    "Part 3: Give Mrs. Cho one more evening watching him on screen; the Velvet Moon midnight screening opens."
+    "Part 2: Match marquees to reels across the Deuce cinemas and persuade the projectionist to run the scene."
   ],
   "durationMin": 30,
   "heat": 0,

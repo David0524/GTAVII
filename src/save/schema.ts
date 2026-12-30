@@ -5,7 +5,9 @@
  *     tests/save-fixtures/vN.json (a real save of that version); the test suite loads every fixture.
  *  3. migrate() runs on every load and import, so old saves upgrade transparently.
  */
-export const SAVE_VERSION = 2;
+import { relocateSaved } from '../interiors/movedRooms';
+
+export const SAVE_VERSION = 3;
 
 export interface LeadSave {
   money: number;
@@ -42,7 +44,11 @@ export interface SaveV2 extends Omit<SaveV1, 'version'> {
   sections: Record<string, SectionBlob>;
 }
 
-export type SaveData = SaveV2; // the current version
+/** v3: same shape. Some rooms moved to another building (interiors/movedRooms.ts), so a lead saved inside an old one is
+ *  put at the new one's door, once: the old spots belong to other rooms now. */
+export interface SaveV3 extends Omit<SaveV2, 'version'> { version: 3 }
+
+export type SaveData = SaveV3; // the current version
 
 export interface SectionDef<T = unknown> {
   name: string;           // e.g. 'ui', 'gameplay', 'economy'
@@ -75,6 +81,7 @@ export function migrateSections(sections: Record<string, SectionBlob>): Record<s
 /** vN -> vN+1 upgrade functions (input is the raw object of version N). */
 export const MIGRATIONS: Record<number, (s: any) => any> = {
   1: (s) => ({ ...s, version: 2, sections: {} }),
+  2: (s) => ({ ...s, version: 3, party: { ...s.party, characters: Object.fromEntries(Object.entries(s.party?.characters ?? {}).map(([id, c]: [string, any]) => [id, c?.at ? { ...c, at: relocateSaved(c.at) } : c])) } }),
 };
 
 export class SaveFormatError extends Error {}

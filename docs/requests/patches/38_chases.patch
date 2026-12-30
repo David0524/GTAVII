@@ -1,0 +1,714 @@
+From 01f4b9a3de02cd7c9072df3224b7870baa7c2db3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:26:53 +0000
+Subject: [PATCH] Missions: chases, tails, escapes and races have someone in
+ them
+
+- 33 chase, follow and evade objectives finished by themselves. mission/chase.ts turns content's words into one of four
+  kinds (catch, tail, shake off, race) and judges them with gameplay's chaseOutcome, which nothing called until now.
+  engine/MissionAgents.ts puts the man or the car on the street through the sim's mission agents (sim c06539af; a sim
+  without them keeps the old behaviour).
+- target_lost, caught and spotted (tails) fail the job. Someone who can't be placed is tried at other spots, then the
+  job is called off; never a silent pass. Whoever was caught or followed stands there for the scene after.
+- A lost race sets its flag (five_am's fight). Side pieces with blockedOn, or a rhythm game without a screen, wait.
+- UiEvents.photo (taken, or why not); MissionRuntime.dialogueState() for cutscenes.
+- tests/chaseLive.test.ts plays hack o6b in the real sim: caught on five seeds, lost by a player who stands still.
+- Mission gate: 47 down to 5 (1 with narrative's current content). Unread fields 39 down to 30.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/MissionAgents.ts      | 32 ++++++++++++++
+ src/engine/MissionGlue.ts        |  6 ++-
+ src/gameplay/index.ts            |  8 +++-
+ src/main.ts                      |  3 ++
+ src/mission/MissionRuntime.ts    | 73 ++++++++++++++++++++++++++++---
+ src/mission/chase.ts             | 57 ++++++++++++++++++++++++
+ src/shared/uiEvents.ts           |  2 +
+ tests/chase.test.ts              | 75 ++++++++++++++++++++++++++++++++
+ tests/chaseLive.test.ts          | 56 ++++++++++++++++++++++++
+ tests/contentFields.test.ts      |  3 +-
+ tests/fixtures/field_debt.json   |  9 ----
+ tests/fixtures/mission_debt.json | 42 ------------------
+ tests/missionGate.test.ts        |  9 ++--
+ 13 files changed, 309 insertions(+), 66 deletions(-)
+ create mode 100644 src/engine/MissionAgents.ts
+ create mode 100644 src/mission/chase.ts
+ create mode 100644 tests/chase.test.ts
+ create mode 100644 tests/chaseLive.test.ts
+
+diff --git a/src/engine/MissionAgents.ts b/src/engine/MissionAgents.ts
+new file mode 100644
+index 00000000..5697c15b
+--- /dev/null
++++ b/src/engine/MissionAgents.ts
+@@ -0,0 +1,32 @@
++/**
++ * The sim's mission agents (sim.startAgent, docs/SIM_PROGRESS.md) for the mission runtime: one man or one car to chase,
++ * tail, shake off or race. The sim may run in a worker, so the answer to begin() is an event or silence, never the return.
++ */
++import type { AgentSpec, AgentState } from '../mission/chase';
++
++const ID = 'mission';
++interface View extends AgentState { id: string; agentId: number }
++export interface AgentSim {
++  startAgent?(s: object): number; stopAgent?(id: string, how?: 'remove' | 'ambient' | 'hold'): boolean; readonly agentStates?: readonly View[];
++  on?(type: 'missionAgent', cb: (e: { id: string; what: string; reason?: string }) => void): unknown;
++}
++export interface MissionAgents { begin(s: AgentSpec): void; state(): AgentState | 'failed' | null; end(how: 'hold' | 'ambient' | 'remove'): void }
++
++/** null when this sim has no agents. `vclass`: the class of a mission car role; `held`: he is the sim's ped from now on (null: no more). */
++export function createMissionAgents(sim: AgentSim | null, vclass: (role: string) => string, held: (who: string, ped: number | null) => void = () => {}): MissionAgents | undefined {
++  if (!sim?.startAgent) return undefined;
++  let who: string | null = null, failed = false, gone = false, n = 0;
++  sim.on?.('missionAgent', (e) => { if (e.id !== `${ID}${n}`) return; if (e.what === 'failed') { failed = true; console.info(`[agents] ${who}: ${e.reason ?? 'not placed'}`); } else if (e.what === 'gone') gone = true; });
++  const view = () => sim.agentStates?.find((v) => v.id === `${ID}${n}`) ?? null;
++  return {
++    begin(s) {
++      if (who) { sim.stopAgent!(`${ID}${n}`, 'remove'); held(who, null); }
++      who = s.who; failed = gone = false; n++; // a new handle each time: a late word about the last one is not about this one
++      const role = s.who.startsWith('vehicle_role.');
++      sim.startAgent!({ id: `${ID}${n}`, role: s.role, body: s.body, x: s.x, z: s.z, route: s.route, noticeM: s.noticeM === 0 ? 0.01 : s.noticeM, // 0 reads as "default" to a sim that uses ||
++        ...(s.body === 'car' ? { vclass: role ? vclass(s.who) : /cab/.test(s.who) ? 'taxi' : /truck/.test(s.who) ? 'truck' : 'sedan' } : { cast: s.who }) });
++    },
++    state() { if (!who) return null; if (failed) return 'failed'; return gone ? null : view(); },
++    end(how) { if (!who) return; const v = view(); if (how === 'hold' && v) held(who, v.agentId); else held(who, null); sim.stopAgent!(`${ID}${n}`, how); if (how !== 'hold') who = null; },
++  };
++}
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index d1953e2d..ebd97d58 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -8,6 +8,7 @@
+ import * as THREE from 'three/webgpu';
+ import { Places, type PlaceRec, type StreetRec } from '../mission/places';
+ import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState, type DialogueLine } from '../mission/MissionRuntime';
++import type { MissionAgents } from './MissionAgents';
+ import type { SceneStaging } from '../mission/staging';
+ import { speakerName } from '../cinematics/content';
+ import { readingTime } from '../cinematics/Timeline';
+@@ -35,7 +36,7 @@ export interface MissionGlueDeps {
+   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
+   addMoney: (cents: number) => void;
+   money?: () => number;
+-  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; stage?: MissionHost['stage']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
++  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+   /** play the cutscene that stands in for a dialogue objective (UI) */
+   scene?: MissionHost['scene'];
+   waitTo: (hhmm: string) => void;
+@@ -118,7 +119,8 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
+     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
+     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', e); },
+-    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, stage: d.stage, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
++    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how),
++    stage: d.stage, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
+     photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
+     wanted: d.wanted, switchLead: d.switchLead,
+     sideRewards: (r) => { (d.gameplay() as unknown as { sideRewards?(r: unknown, where: (p: string) => { x: number; z: number; r: number } | null): void } | null)?.sideRewards?.(r, (p) => { const w = P.resolve(p); return w ? { x: w.x, z: w.z, r: 60 } : null; }); }, waitTo: d.waitTo,
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index f4208be2..1a421e6a 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -1171,7 +1171,13 @@ export class Gameplay {
+   endPhoto() { this.photo = null; }
+   /** a photo objective is on (UI's camera button) */
+   photoReady() { return this.photo?.state === 'pending' && !this.pc.vehicle; }
+-  private photoFind(id: string) { const c = this.cast.get(id); return c && !this.healthSys.state(id)?.dead ? { id, pos: c.pos() } : null; }
++  /** a story character who is one of the sim's people now (caught, or followed here): he can be photographed all the same */
++  private castAlias = new Map<string, string>();
++  aliasCast(id: string, actor: string | null) { if (actor) this.castAlias.set(id, actor); else this.castAlias.delete(id); }
++  private photoFind(id: string) {
++    const al = this.castAlias.get(id), who = al ? this.actors.get(al) : undefined; if (who && !this.healthSys.state(who.id)?.dead) return { id, pos: who.pos() };
++    const c = this.cast.get(id); return c && !this.healthSys.state(id)?.dead ? { id, pos: c.pos() } : null;
++  }
+   private photoClear = (a: V3, b: V3) => { const d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], hit = this.world.ray(a, norm(d), Math.hypot(...d) - 0.4); return !hit || hit.material === 'glass'; };
+   /** What is wrong with the picture he would take now; null: nothing. */
+   private photoMiss() { return this.photo && this.player ? judgePhoto(this.photo.o, this.player.aim(), (id) => this.photoFind(id), this.photoClear) : 'gone'; }
+diff --git a/src/main.ts b/src/main.ts
+index 40fe8483..86ddba0f 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -47,6 +47,7 @@ import { createCombatantBodies } from './engine/CombatantBodies';
+ import { createCastBodies, type CastHandle } from './engine/CastBodies';
+ import { createCastStage, type StageBody } from './engine/CastStage';
+ import { HERO_CHILDREN } from './interiors/heroChildren';
++import { createMissionAgents } from './engine/MissionAgents';
+ import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
+ import { itemThumb } from './render/itemThumb';
+ import { doorWalk, findDoor } from './engine/DoorSteer';
+@@ -721,6 +722,7 @@ async function main() {
+       });
+       x.g.on('notice', (e: { kind: string; target?: string; distance?: number; yaw?: number }) => {
+         if (e.kind === 'lunge' && e.distance && e.yaw !== undefined && !driving?.driving) player.lunge(e.yaw, e.distance, 0.2); // melee lock-on step (gameplay adc969d5)
++        if (e.kind === 'photoTaken' || e.kind === 'photoMissed') uiEvents.emit('photo', { ok: e.kind === 'photoTaken', reason: (e as { why?: 'far' | 'frame' | 'blocked' }).why });
+         if (e.kind === 'jammed' || e.kind === 'downed' || e.kind === 'spared' || e.kind === 'cleared' || e.kind === 'revived') uiEvents.emit('combatNotice', { kind: e.kind, onPlayer: e.target === undefined || e.target === 'player' });
+       });
+       x.g.on('shot', (e: { player?: boolean; jammed?: boolean }) => { if (e.player && !e.jammed) (body as Partial<ArmedBody>).fire?.(); }); // recoil on the player's body only
+@@ -1596,6 +1598,7 @@ async function main() {
+       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+       setDate: (date) => { worldClock.date = date; },
+       stage: (people, at, room) => castStage.stage(people, at, room),
++      agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`)),
+       switchLead: async (lead, to, cut) => {
+         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
+         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 7edd3a95..57d4d7be 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -18,6 +18,7 @@
+  */
+ import { linePlays, lineIf, meets, type Requires, type WalkState } from './dialogueWalk';
+ import { peopleFor, speakersOf, type SceneStaging, type StagePerson } from './staging';
++import { judgeChase, planChase, type AgentSpec, type AgentState, type Chase } from './chase';
+ import type { Places, PlaceRec } from './places';
+ import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
+ import { CarryOnGuard } from '../gameplay/integration/carryOn';
+@@ -28,6 +29,8 @@ export interface MissionDef {
+   start: { type: 'talk' | 'auto' | 'enter_interior'; who?: string; at?: string; marker?: string };
+   /** side pieces (content/side): no `start`; they begin on walking up to `where` (normalized by normalizeSide) */
+   kind?: string; where?: string; leads?: string[]; acts?: number[];
++  /** something it needs that the game does not have yet: not offered until this is gone from content */
++  blockedOn?: string[];
+   repeatable?: { weekday?: string; rotate?: string[] };
+   objectives: Objective[];
+   checkpoints?: string[];
+@@ -62,7 +65,9 @@ export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hin
+   /** switch_to: the change of lead happens by itself, as this kind of cut */
+   cut?: string;
+   /** a chase that is a race to a place (gameplay race.ts) */
+-  race?: { to?: string; [k: string]: unknown } }
++  race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
++  /** chase, follow, evade: mission/chase.ts */
++  from?: string | string[]; vehicleAllowed?: boolean; invert?: boolean; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown } }
+ export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
+   requires?: Requires; ifRelationship?: Record<string, string>; ifGrade?: string; repeatOnly?: boolean; setFlags?: string[]; setRelationships?: Record<string, number>;
+   choices?: DialoguePick[] }
+@@ -159,6 +164,14 @@ export interface MissionHost {
+   companion?(castId: string): () => void;
+   /** giver standing at a place, talkable; returns a remover */
+   placeGiver?(castId: string, x: number, z: number): () => void;
++  /** Someone to chase, tail, shake off or race (the sim's mission agents). One at a time; begin again replaces him. */
++  agentBegin?(spec: AgentSpec): void;
++  /** where he is and how it stands; 'failed': he could not be placed; null: on his way */
++  agentState?(): AgentState | 'failed' | null;
++  /** hold: he stands where he is, for the scene that follows; ambient: he goes about his business */
++  agentEnd?(how: 'hold' | 'ambient' | 'remove'): void;
++  /** the rhythm game has a screen: 'done' once it has been played */
++  rhythmState?(): 'done' | 'playing' | null;
+   /** the people of a scene, brought before the player gets there; the return lets them go once he is away */
+   stage?(people: StagePerson[], at: { x: number; z: number }, room: string | null): () => void;
+   /** narrative's staging for a dialogue objective (content/scene_staging.json), if it has one */
+@@ -223,10 +236,12 @@ const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b =
+ /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
+ const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && !!o.calm) || (o.type === 'escort' && !!o.target?.startsWith('npc.'));
+ /** the `fail` types content declares that something acts on. player_down and busted: main.ts (wasted, arrested);
+- *  vehicle_destroyed: lostCar. essential_died: castDied. timer: outOfTime. spotted: sneaking (main.ts) and photographs (photograph). tests/missionGate.test.ts holds content to this list. */
++ *  vehicle_destroyed: lostCar. essential_died: castDied. timer: outOfTime. spotted: sneaking (main.ts) photographs (photograph) and tails (pursue), as target_lost and caught. tests/missionGate.test.ts holds content to this list. */
+ /** a fight or a scene whose people can't be placed: how often to try again, and for how long before the job is called off */
+ /** a body takes a while to build on a slow machine: a photo waits this long for its people */
+ const PHOTO_GIVE_UP_S = 45;
++/** no word of a chase's man this long (s): he was not placed */
++const AGENT_WAIT_S = 5;
+ const SPAWN_RETRY_S = 2, SPAWN_GIVE_UP_S = 14;
+ /** where a refused spawn tries next, round the place it was meant for (m) */
+ const SPAWN_NUDGE: readonly [number, number][] = [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [16, 0], [0, 16]];
+@@ -234,11 +249,11 @@ const SPAWN_NUDGE: readonly [number, number][] = [[0, 0], [8, 0], [-8, 0], [0, 8
+ const WAIT_NEAR_M = 25;
+ /** fails at the same objective before the card offers to skip it */
+ export const SKIP_AFTER = 3;
+-export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died', 'timer', 'spotted']);
++export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died', 'timer', 'spotted', 'target_lost', 'caught']);
+ const PLACEHOLDER = new Set(['combat', 'photo']); // photo is live when the host has photoBegin; combat is live when the host has combatBegin (gameplay d005b28a)
+ 
+ export class MissionRuntime {
+-  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; wasNear?: boolean } | null = null;
++  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
+   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean }>();
+   private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
+   checkT = 0;
+@@ -283,6 +298,7 @@ export class MissionRuntime {
+     if (r.dateRange && (day < r.dateRange[0] || (!isMain(m) && day > r.dateRange[1]))) return false;
+     if (r.timeWindow && !inWindow(c.minutes, r.timeWindow)) return false;
+     if (m.acts?.length && !m.acts.includes(st.act)) return false;
++    if (m.blockedOn?.length || (!this.host.rhythmState && m.objectives.some((o) => o.type === 'rhythm'))) return false;
+     if (m.repeatable?.weekday && WEEKDAYS[new Date(c.date + 'T12:00:00Z').getUTCDay()] !== m.repeatable.weekday) return false;
+     return true;
+   }
+@@ -372,7 +388,7 @@ export class MissionRuntime {
+     this.ended(a.def.id, 'abandoned');
+   }
+   private ended(id: string, how: 'passed' | 'failed' | 'abandoned') {
+-    this.letPeopleGo(); this.host.photoEnd?.();
++    this.letPeopleGo(); this.host.photoEnd?.(); this.heldAgent = null; this.host.agentEnd?.('ambient');
+     this.relocated = null;
+     for (const role of this.roleCars.keys()) this.host.releaseMissionVehicle?.(role);
+     this.roleCars.clear();
+@@ -485,7 +501,7 @@ export class MissionRuntime {
+     if (!objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} })) { a.idx++; this.enter(); return; }
+     this.outOfCar = false;
+     a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false; a.spawnT = undefined; a.spawnTries = 0; a.anchor = undefined; a.said = undefined;
+-    a.photoLive = false; a.wasNear = false;
++    a.photoLive = false; a.wasNear = false; a.chase = undefined; a.chaseT = undefined; a.hudT = 0;
+     this.setCompanion(this.companionFor(a.def, a.idx));
+     this.bringPeople(a);
+     if (o.type !== 'dialogue') this.releaseHeldGiver();
+@@ -578,7 +594,9 @@ export class MissionRuntime {
+     const go = (speakers: string[]) => {
+       if (this.active !== a || this.staged?.key === key) return;
+       const lead = leadAt(a.def, i) ?? this.host.player().lead, who = this.companionFor(a.def, i);
+-      const present = new Set([lead, this.heldWho, who].filter((x): x is string => !!x));
++      // whoever is being chased or followed until then comes along himself
++      const chased = O.slice(a.idx, i).filter((x) => x.type === 'chase' || x.type === 'follow').map((x) => x.target);
++      const present = new Set([lead, this.heldWho, who, this.heldAgent, ...(this.host.agentBegin ? chased : [])].filter((x): x is string => !!x));
+       const list = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away' }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
+         : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
+       this.letPeopleGo();
+@@ -587,6 +605,42 @@ export class MissionRuntime {
+     if (o.type === 'photo' || st?.people || !o.script) go([]);
+     else void this.host.loadDialogue(o.script).then((d) => go(d ? speakersOf(d.lines, this.walkState(a)) : []));
+   }
++  /** the one just caught or followed, standing there for the scene after it */
++  private heldAgent: string | null = null;
++  /**
++   * A chase, tail, escape or race with someone really in it. False: there can be nobody (a hat, a build without the
++   * sim's agents), and the old rules hold.
++   */
++  private pursue(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number }, dt: number): boolean {
++    if (!this.host.agentBegin || o.witness) return false;
++    const minds = !!o.onSpotted || !!a.def.fail?.some((f) => f.type === 'spotted' && (!f.by || f.by === o.target));
++    const plan = () => planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds);
++    if (a.chase === undefined) { a.chase = plan(); a.spawnTries = 0; if (a.chase) { this.host.agentBegin(a.chase.spec); a.spawnT = a.t + AGENT_WAIT_S; } }
++    const c = a.chase; if (!c) return false;
++    const s = this.host.agentState?.() ?? null;
++    if (s === 'failed' || (!s && a.chaseT === undefined)) {
++      if (s === 'failed' || a.t >= (a.spawnT ?? 0)) { // refused, or no word of him: another spot
++        if ((a.spawnTries = (a.spawnTries ?? 0) + 1) >= SPAWN_NUDGE.length) { console.warn(`[mission] ${a.def.id} ${o.id}: ${c.spec.who} could not be placed`); this.fail('They never showed'); return true; }
++        const again = plan(); if (again) { a.chase = again; this.host.agentBegin(again.spec); } a.spawnT = a.t + AGENT_WAIT_S;
++      }
++      return true;
++    }
++    if (!s) { this.fail('lost'); return true; } // he was here and is no more: run over, shot, gone
++    a.chaseT = (a.chaseT ?? 0) + dt;
++    if ((a.hudT = (a.hudT ?? 0) - dt) <= 0) { a.hudT = 1; const mark = c.kind === 'race' || c.kind === 'shake' ? c.dest ?? c.safe[0] : s; this.host.objective({ text: o.text ?? '', target: mark ? { x: mark.x, z: mark.z } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach }); }
++    const end = judgeChase(c, o, s, p, a.chaseT, minds);
++    if (end === 'rivalFirst') { if (!this.applied.has(`${a.def.id}|${o.id} race`)) { this.apply(`${o.id} race`, { ...o.race?.onLose, items: [] }); this.applied.set(`${a.def.id}|${o.id} race`, { flags: o.race?.onLose?.setFlags ?? [], rel: {}, items: [], money: 0, at: a.idx }); this.host.notify('They got there first'); } }
++    else if (end === 'done') {
++      const nx = a.def.objectives[a.idx + 1], stays = c.kind !== 'race' && c.kind !== 'shake' && c.spec.body === 'foot' && (nx?.type === 'dialogue' || nx?.type === 'photo');
++      this.host.agentEnd?.(stays ? 'hold' : c.kind === 'catch' ? 'remove' : 'ambient'); this.heldAgent = stays ? c.spec.who : null; a.chase = undefined; this.next();
++    } else if (end) this.fail(end === 'spotted' ? 'Spotted' : end);
++    return true;
++  }
++  /** where the job goes after objective `i`, up to three steps on */
++  private placeAfter(m: MissionDef, i: number) {
++    for (let k = i + 1; k <= Math.min(i + 3, m.objectives.length - 1); k++) { const q = m.objectives[k]; if (q.type === 'switch_to') return null; const w = this.where(q.at) ?? this.where(q.marker) ?? this.where(q.to); if (w) return w; }
++    return null;
++  }
+   private letPeopleGo() { const s = this.staged; this.staged = null; s?.release(); }
+   /** where the job is by objective `i`: the last place an objective before it went to, else its start */
+   private placeBefore(m: MissionDef, i: number): string | undefined {
+@@ -683,6 +737,7 @@ export class MissionRuntime {
+     this.endSystem(o);
+     if (o?.type === 'goto' && o.pickup) this.host.pickup?.(o.pickup);
+     if (o?.type === 'photo') this.host.photoEnd?.();
++    if (this.heldAgent && (o?.type === 'dialogue' || o?.type === 'photo')) { const nx = a.def.objectives[a.idx + 1]; if (nx?.type !== 'dialogue' && nx?.type !== 'photo') { this.heldAgent = null; this.host.agentEnd?.('ambient'); } }
+     if (o?.onComplete && effects) this.apply(`${o.id} done`, o.onComplete);
+     a.idx++; this.enter();
+   }
+@@ -725,6 +780,7 @@ export class MissionRuntime {
+       if (done) this.next();
+       return;
+     }
++    if ((o.type === 'chase' || o.type === 'follow' || o.type === 'evade') && this.pursue(a, o, p, dt)) return;
+     if (o.type === 'photo' && this.host.photoBegin && o.subject) { this.photograph(a, o, p); return; }
+     if (!this.inLegCar(a, o, p)) return;
+     switch (o.type) {
+@@ -760,6 +816,7 @@ export class MissionRuntime {
+         }
+         done = tgt ? near(o.radius ?? 25) : a.t > 3; if (done) a.skipped++; break;
+       default:
++        if (o.type === 'rhythm') { done = this.host.rhythmState?.() === 'done'; break; }
+         if (PLACEHOLDER.has(o.type)) { done = tgt ? near(o.radius ?? 25) : a.t > 3; if (done) a.skipped++; }
+         else done = a.t > 3; // unknown type: never hard-block a mission
+     }
+@@ -800,6 +857,8 @@ export class MissionRuntime {
+   private regrant(id: string, idx: number) {
+     for (const [k, e] of this.applied) if (k.startsWith(`${id}|`) && e.at < idx) { for (const it of e.items) this.host.giveItem?.(it); if (e.money) this.host.addMoney(e.money); }
+   }
++  /** what the running job's lines are judged by now (a cutscene speaks only the lines this walk would) */
++  dialogueState(): WalkState { return this.walkState(this.active); }
+   private walkState(run: MissionRuntime['active']): WalkState {
+     const st = this.host.state(), id = run?.def.id;
+     return { flags: st.flags, relationships: st.relationships, money: this.host.money?.(), grade: this.host.rhythmGrade?.(), repeat: !!id && (st.visits?.[id] ?? 0) > 0 };
+diff --git a/src/mission/chase.ts b/src/mission/chase.ts
+new file mode 100644
+index 00000000..5c0b09d2
+--- /dev/null
++++ b/src/mission/chase.ts
+@@ -0,0 +1,57 @@
++/**
++ * Chases, tails, escapes and races (objective types chase, follow, evade): who has to be on the street for one, where he
++ * starts and heads, and how it ends. The sim moves him and measures (sim.startAgent); this decides. Pure.
++ */
++import { chaseOutcome } from '../gameplay/missions/runtime';
++
++export type Pt = { x: number; z: number };
++/** catch: get hold of him. tail: stay with him, unseen where content says so. shake: get away from him. race: be there first. */
++export type ChaseKind = 'catch' | 'tail' | 'shake' | 'race';
++export interface AgentSpec { who: string; role: 'quarry' | 'tail' | 'pursuer' | 'driver'; body: 'foot' | 'car'; x: number; z: number; route?: Pt[]; /** closer than this he grows suspicious (0: he does not mind) */ noticeM?: number }
++export interface AgentState { x: number; z: number; distance: number; visible: boolean; unseenS: number; closeS: number; notice: number; state: string }
++export interface ChaseObjective {
++  type: string; to?: string; target?: string; from?: string | string[]; radius?: number; seconds?: number; vehicleAllowed?: boolean; invert?: boolean;
++  catchDistanceM?: number; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; avoidSpottedM?: number;
++  safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown }; race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
++}
++export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; }
++
++/** how far off he starts (m), by kind: far enough not to be caught at once, near enough to be seen */
++const START = { catch: 12, tail: 18, shake: 18, shakeCar: 45, race: 12 } as const;
++/** an escape on foot: this near for CHASE.caughtSec and they have him */
++const GRABBED_M = 2.5;
++/** a tail: this much past `keepWithinM`, or out of sight beyond it for this long, and he is lost */
++const TAIL_SLACK = 1.6, TAIL_UNSEEN_S = 10;
++/** a tail content gives no end to: this long on his heels will do */
++const TAIL_S = 75;
++
++/** `after`: where the job goes next; `minds`: being noticed matters here. Null: nobody who could be on the street (a hat, a pigeon). */
++export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt | null, after: Pt | null, minds: boolean): Chase | null {
++  const from = Array.isArray(o.from) ? o.from[0] : o.from, kind: ChaseKind = o.race ? 'race' : o.type === 'evade' || o.invert ? 'shake' : o.type === 'follow' ? 'tail' : 'catch';
++  const who = o.target ?? from ?? (kind === 'shake' ? 'npc.plainclothes' : undefined); if (!who || !/^(char|npc|vehicle_role)\./.test(who) || /pigeon/.test(who)) return null;
++  const mid = where(o.midCheckpoint?.at), dest = where(o.race?.to ?? o.to) ?? (kind === 'tail' ? after : null), route = [mid, dest].filter((p): p is Pt => !!p);
++  const car = kind === 'race' || who.startsWith('vehicle_role.') || (kind === 'shake' && !!o.vehicleAllowed);
++  // he starts on the side he is heading for (a pursuer: on the side the player is coming from)
++  const to = route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
++  const off = kind === 'shake' ? -(car ? START.shakeCar : START.shake) : START[kind];
++  return { kind, dest, safe: (o.safeZones ?? []).map((r) => where(r)).filter((p): p is Pt => !!p),
++    spec: { who, body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
++}
++
++export type ChaseEnd = 'done' | 'lost' | 'caught' | 'spotted' | 'rivalFirst' | null;
++/** How it stands. `t`: seconds since he appeared. rivalFirst: the race is lost, not the job. */
++export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: Pt, t: number, minds: boolean): ChaseEnd {
++  const near = (p: Pt, r: number) => Math.hypot(p.x - player.x, p.z - player.z) < r;
++  if (c.kind === 'race') return c.dest && near(c.dest, o.radius ?? 20) ? 'done' : s.state === 'arrived' ? 'rivalFirst' : null;
++  if (c.kind === 'catch') { const r = chaseOutcome({ ...o, type: 'chase', invert: false, catchDistanceM: o.catchDistanceM ?? 3 } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS }); return r === 'caught_him' ? 'done' : r === 'lost_him' ? 'lost' : null; }
++  if (c.kind === 'shake') {
++    if (s.state === 'lost' || (o.seconds && t >= o.seconds) || (c.safe.some((p) => near(p, 14)) && s.distance > GRABBED_M)) return 'done';
++    const r = chaseOutcome({ ...o, type: 'chase', invert: true, caughtDistanceM: o.caughtDistanceM ?? GRABBED_M } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS });
++    return r === 'shook_them' ? 'done' : r === 'caught' ? 'caught' : null;
++  }
++  const keep = o.keepWithinM ?? 60;
++  if (minds && (s.state === 'made' || s.notice >= 1)) return 'spotted';
++  if (s.distance > keep * TAIL_SLACK || (s.distance > keep && s.unseenS > TAIL_UNSEEN_S)) return 'lost';
++  if (s.distance <= keep && (s.state === 'arrived' || (c.dest && Math.hypot(c.dest.x - s.x, c.dest.z - s.z) < 14) || (!c.spec.route && t >= TAIL_S))) return 'done';
++  return null;
++}
+diff --git a/src/shared/uiEvents.ts b/src/shared/uiEvents.ts
+index 0c3ef491..c71d466a 100644
+--- a/src/shared/uiEvents.ts
++++ b/src/shared/uiEvents.ts
+@@ -48,6 +48,8 @@ export interface UiEvents {
+    *  when the player performs it. `text` overrides UI's default copy. */
+   teach: { verb: string; text?: string; done?: boolean };
+   /** A mission ended: the end card (src/ui/hud/MissionCard.ts). `cash` = the player's cut; `lines` = extra label/value rows. */
++  /** the shutter on a photo objective: taken, or what was wrong with the picture (gone: nobody there to photograph) */
++  photo: { ok: boolean; reason?: 'far' | 'frame' | 'blocked' | 'gone' };
+   missionEnd: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[]; /** failed three times at one objective: offer UiHost.skipObjective() beside Retry */ canSkip?: boolean };
+ }
+ 
+diff --git a/tests/chase.test.ts b/tests/chase.test.ts
+new file mode 100644
+index 00000000..b15e0a68
+--- /dev/null
++++ b/tests/chase.test.ts
+@@ -0,0 +1,75 @@
++/** Chases, tails, escapes and races: the plan from content's words, how each ends, and the runner with someone in it. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { judgeChase, planChase, type AgentSpec, type AgentState } from '../src/mission/chase';
++import { Places, type PlaceRec } from '../src/mission/places';
++import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
++import { createMissionAgents } from '../src/engine/MissionAgents';
++
++const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
++const recs = new Map((read('content/places.json').places as PlaceRec[]).map((p) => [p.id, p]));
++const places = new Places(read('public/data/streets.json'), recs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
++const at = (r?: string) => (r ? places.resolve(r) : null), O = { x: 0, z: 0 };
++const st = (o: Partial<AgentState>): AgentState => ({ x: 0, z: 0, distance: 20, visible: true, unseenS: 0, closeS: 0, notice: 0, state: 'x', ...o });
++const plan = (o: object, after: { x: number; z: number } | null = null, minds = false) => planChase(o as never, O, (r) => (r === 'E' ? { x: 100, z: 0 } : null), after, minds)!;
++
++test('content\'s words become a man on the street', () => {
++  const c = plan({ type: 'chase', target: 'npc.fare_runner', midCheckpoint: { at: 'E' } }); assert.deepEqual([c.kind, c.spec.role, c.spec.body, c.spec.x, c.spec.route], ['catch', 'quarry', 'foot', 12, [{ x: 100, z: 0 }]]);
++  const t = plan({ type: 'follow', target: 'char.lisle' }, { x: 0, z: 200 }, true); assert.deepEqual([t.kind, t.spec.role, t.spec.z, t.spec.noticeM, t.dest], ['tail', 'tail', 18, 9, { x: 0, z: 200 }]); assert.equal(plan({ type: 'follow', target: 'char.dwayne' }).spec.noticeM, 0);
++  const s = plan({ type: 'evade', from: ['char.gage'], safeZones: ['E'] }, { x: 100, z: 0 }); assert.deepEqual([s.kind, s.spec.role, s.spec.body, s.spec.x < 0, s.safe.length], ['shake', 'pursuer', 'foot', true, 1]);
++  assert.deepEqual([plan({ type: 'chase', invert: true, vehicleAllowed: true, target: 'npc.kallis_driver' }).spec.body, plan({ type: 'chase', race: { to: 'E' }, target: 'npc.cab_driver' }).kind, plan({ type: 'follow', target: 'vehicle_role.ice_truck', to: 'E' }).spec.role], ['car', 'race', 'driver']);
++  for (const who of ['prop.sample_hat', 'npc.pigeon_flock']) assert.equal(plan({ type: 'follow', target: who }), null);
++});
++
++test('how each ends', () => {
++  const j = (o: object, s: Partial<AgentState>, p = O, t = 5, minds = false) => judgeChase(plan(o, null, minds), o as never, st(s), p, t, minds);
++  const run = { type: 'chase', target: 'npc.a', catchDistanceM: 4, loseDistanceM: 120 }; assert.deepEqual([j(run, { distance: 3.9 }), j(run, { distance: 60 }), j(run, { distance: 121 })], ['done', null, 'lost']);
++  const inv = { type: 'chase', invert: true, target: 'npc.a', breakDistanceM: 80, caughtDistanceM: 6 }; assert.deepEqual([j(inv, { distance: 90, visible: false }), j(inv, { distance: 90 }), j(inv, { distance: 5, closeS: 3 }), j(inv, { distance: 5, closeS: 1 }), j(inv, { state: 'lost' })], ['done', null, 'caught', null, 'done']);
++  const ev = { type: 'evade', from: ['char.g'], safeZones: ['E'], seconds: 30 }; assert.deepEqual([j(ev, {}, { x: 95, z: 0 }), j(ev, {}, O), j(ev, {}, O, 30)], ['done', null, 'done']);
++  const f = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }; assert.deepEqual([j(f, { x: 95, distance: 30 }), j(f, { x: 95, distance: 70 }), j(f, { distance: 100 }), j(f, { distance: 70, unseenS: 11 }), j(f, { notice: 1 }), j(f, { notice: 1 }, O, 5, true)], ['done', null, 'lost', 'lost', null, 'spotted']);
++  const race = { type: 'chase', target: 'npc.c', race: { to: 'E' } }; assert.deepEqual([j(race, {}, { x: 85, z: 0 }), j(race, { state: 'arrived' }), j(race, {})], ['done', 'rivalFirst', null]);
++});
++
++function rig(def: MissionDef, begin: (s: AgentSpec) => AgentState | 'failed' | null) {
++  const p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: true, vehicleId: 'veh' as string | null, interior: null }, state: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
++  const log: string[] = [], ends: (string | undefined)[] = [], specs: AgentSpec[] = [], staged: string[] = []; let now: AgentState | 'failed' | null = null;
++  const host: MissionHost = { player: () => p, clock: () => ({ minutes: 720, date: '1974-06-24' }), state: () => state, loadDialogue: () => new Promise(() => {}), say: async () => {}, choose: async () => '0', objective: () => {}, notify: (t) => log.push(t), discover: () => {}, missionEnd: (e) => ends.push(e.reason), addMoney: () => {},
++    placeMissionVehicle: () => 'veh', stage: (q) => { staged.push(...q.map((x) => x.who)); return () => {}; }, staging: () => ({ mission: '', objective: '', people: [{ who: 'npc.fare_runner' }] }),
++    agentBegin: (s) => { specs.push(s); now = begin(s); }, agentState: () => now, agentEnd: (h) => log.push(h) };
++  const rt = new MissionRuntime(host, places, new Map([[def.id, def]]), [], recs);
++  return { rt, p, log, ends, specs, staged, state, set: (s: typeof now) => { now = s; }, run: (s: number) => { for (let t = 0; t < s; t += 0.5) rt.update(0.5); }, cur: () => rt.active?.def.objectives[rt.active.idx].id ?? null };
++}
++const hack = read('content/missions/hack.json') as MissionDef, i = (id: string) => hack.objectives.findIndex((o) => o.id === id);
++
++test('hack o6b, the reference: he runs, he is caught, and he is the one in the scene after it', () => {
++  const r = rig(hack, () => st({ distance: 8 })), w = at('W 42nd St & 8th Ave')!; Object.assign(r.p, w); r.rt.begin(hack, i('o6b')); r.run(30);
++  assert.equal(r.cur(), 'o6b', 'it no longer ends by itself'); assert.equal(r.specs.length, 1); const s = r.specs[0], mid = at('8th Ave & W 38th St')!;
++  assert.deepEqual([s.who, s.role, s.body], ['npc.fare_runner', 'quarry', 'foot']); assert.ok(Math.hypot(s.x - mid.x, s.z - mid.z) < Math.hypot(w.x - mid.x, w.z - mid.z), 'on the downtown side'); assert.ok(Math.hypot(s.x - w.x, s.z - w.z) >= 6);
++  r.set(st({ distance: 3 })); r.run(1); assert.equal(r.cur(), 'o6c'); assert.deepEqual(r.log, ['hold']); assert.deepEqual(r.staged, [], 'no second one of him');
++});
++
++test('he gets away: the job fails, and can be tried again', () => {
++  const r = rig(hack, () => st({ distance: 8 })); r.rt.begin(hack, i('o6b')); r.run(2); r.set(st({ distance: 130 })); r.run(1); assert.deepEqual(r.ends, ['lost']);
++  assert.ok(r.rt.retry({ objective: 'o6b', elapsed: 0 })); r.run(5); assert.equal(r.cur(), 'o6b'); assert.equal(r.specs.length, 2); r.set(null); r.run(1); assert.deepEqual(r.ends, ['lost', 'lost'], 'run over by a truck: he is no more');
++});
++
++test('refused, or no word of him: other spots, then the job is called off; never a silent pass', () => {
++  const warn = console.warn; console.warn = () => {};
++  for (const answer of ['failed', null] as const) { const r = rig(hack, () => answer); r.rt.begin(hack, i('o6b')); r.run(60); assert.deepEqual(r.ends, ['They never showed'], String(answer)); assert.ok(new Set(r.specs.map((s) => `${s.x.toFixed(0)},${s.z.toFixed(0)}`)).size >= 5); }
++  let n = 0; const r = rig(hack, () => (++n < 3 ? 'failed' : st({ distance: 8 }))); r.rt.begin(hack, i('o6b')); r.run(60); console.warn = warn; assert.equal(r.cur(), 'o6b'); assert.equal(r.ends.length, 0);
++});
++
++test('a race lost is not a job lost, but its flag is set, once', () => {
++  const five = { ...read('content/missions/five_am.json') } as MissionDef, k = five.objectives.findIndex((o) => o.id === 'o2c'), r = rig(five, () => st({}));
++  r.rt.begin(five, k); r.run(3); assert.equal(r.cur(), 'o2c'); r.set(st({ state: 'arrived' })); r.run(5); assert.ok(r.state.flags['flag.five_am_race_lost']); assert.equal(r.log.filter((x) => /first/.test(x)).length, 1); assert.equal(r.cur(), 'o2c');
++  Object.assign(r.p, at('W 28th St & 6th Ave')!); r.run(1); assert.equal(r.cur(), 'o2d', 'the fight that only a lost race brings');
++});
++
++test('the bridge to the sim: a refusal is heard, a late word about the last one is not', () => {
++  let cb!: (e: { id: string; what: string }) => void; const calls: string[] = [], views: { id: string; agentId: number }[] = [], held: unknown[] = [];
++  const a = createMissionAgents({ startAgent: (s) => { calls.push(`${(s as { id: string }).id} ${(s as { vclass?: string }).vclass ?? (s as { cast: string }).cast}`); return -1; }, stopAgent: (id, how) => { calls.push(`${id} ${how}`); return true; }, get agentStates() { return views as never; }, on: (_t, f) => { cb = f; } }, () => 'truck', (w, p) => held.push([w, p]))!;
++  a.begin({ who: 'npc.x', role: 'quarry', body: 'foot', x: 0, z: 0 }); assert.equal(a.state(), null); cb({ id: 'mission1', what: 'failed' }); assert.equal(a.state(), 'failed');
++  a.begin({ who: 'vehicle_role.ice_truck', role: 'driver', body: 'car', x: 0, z: 0 }); cb({ id: 'mission1', what: 'failed' }); assert.equal(a.state(), null); views.push({ id: 'mission2', agentId: 7 }); assert.ok(a.state());
++  a.end('hold'); assert.deepEqual(held.at(-1), ['vehicle_role.ice_truck', 7]); assert.deepEqual(calls, ['mission1 npc.x', 'mission1 remove', 'mission2 truck', 'mission2 hold']); assert.equal(createMissionAgents({}, () => ''), undefined, 'a sim without agents');
++});
+diff --git a/tests/chaseLive.test.ts b/tests/chaseLive.test.ts
+new file mode 100644
+index 00000000..aa4a5b00
+--- /dev/null
++++ b/tests/chaseLive.test.ts
+@@ -0,0 +1,56 @@
++/**
++ * hack o6b and what follows it, in the real street: the real MissionRuntime, the sim with its mission agents, and a player
++ * who runs as gameplay's stamina lets him. Skipped with a sim that has no agents yet.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { Simulation, SIM_DT } from '../src/sim/index';
++import { setTerrainData } from '../src/shared/terrain';
++import { Places, type PlaceRec } from '../src/mission/places';
++import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
++import { createMissionAgents } from '../src/engine/MissionAgents';
++
++const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')), C = process.env.STORY_CONTENT ?? 'content';
++const recs = new Map((read(`${C}/places.json`).places as PlaceRec[]).map((p) => [p.id, p])), places = new Places(read('public/data/streets.json'), recs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
++const bin = async (p: string) => { const b = fs.readFileSync(path.join('public/data', p)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
++const has = typeof (Simulation.prototype as unknown as { startAgent?: unknown }).startAgent === 'function';
++
++/** `chase`: he runs where the other ran, sprinting while he has wind (11 a second; again from 30%). Else he stands there. */
++async function play(seed: number, chase: boolean, seconds: number) {
++  const def = read(`${C}/missions/hack.json`) as MissionDef, idx = def.objectives.findIndex((o) => o.id === 'o6b'), from = places.resolve('W 42nd St & 8th Ave')!;
++  const sim = new Simulation({ seed, maxVehicles: 150, maxPeds: 500, fetchBinary: bin }); await sim.load(); sim.setClock(20 * 60);
++  const p = { x: from.x + 10, z: from.z + 9, vx: 0, vz: 0, lead: 'char.teddy_arce', inCar: false, vehicleId: null, interior: null }, st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
++  const step = (q?: { x: number; z: number }) => { sim.setExternalActors([{ id: 'player', x: p.x, z: p.z, vx: p.vx, vz: p.vz, radius: 0.4, kind: 'player' }]); sim.setView(p.x, p.z, q ? q.x - p.x : 0, q ? q.z - p.z : 1); sim.update(SIM_DT, { x: p.x, z: p.z }); };
++  for (let t = 0; t < 8; t += SIM_DT) step();
++  const agents = createMissionAgents(sim as never, () => 'sedan')!, ends: (string | undefined)[] = [], staged: string[] = [];
++  const host: MissionHost = { player: () => p, clock: () => ({ minutes: 1200, date: '1974-06-24' }), state: () => st, loadDialogue: () => new Promise(() => {}), say: async () => {}, choose: async () => '0', objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e) => ends.push(e.reason), addMoney: () => {}, stage: (q) => { staged.push(...q.map((x) => x.who)); return () => {}; },
++    agentBegin: (s) => agents.begin(s), agentState: () => agents.state(), agentEnd: (h) => agents.end(h) };
++  const rt = new MissionRuntime(host, places, new Map([[def.id, def]]), [], recs); rt.begin(def, idx);
++  let wind = 100, spent = false, t = 0, first: number | null = null; const track: [number, number][] = [];
++  for (; t < seconds && rt.active?.idx === idx; t += SIM_DT) {
++    const a = agents.state(), q = a && a !== 'failed' ? a : null; if (q) first ??= q.distance;
++    if (q && chase && t > 1.5) {
++      const l = track.at(-1); if (!l || Math.hypot(l[0] - q.x, l[1] - q.z) > 1) track.push([q.x, q.z]);
++      const direct = q.distance < 9; while (track.length > 1 && (direct || Math.hypot(track[0][0] - p.x, track[0][1] - p.z) < 1.5)) track.shift();
++      const [x, z] = direct ? [q.x, q.z] : track[0], d = Math.hypot(x - p.x, z - p.z) || 1, sp = Math.min(spent ? 3.4 : 6, d / SIM_DT);
++      wind += spent ? 2 * SIM_DT : -11 * SIM_DT; if (wind <= 0) spent = true; else if (wind >= 30) spent = false;
++      p.vx = (x - p.x) / d * sp; p.vz = (z - p.z) / d * sp; p.x += p.vx * SIM_DT; p.z += p.vz * SIM_DT;
++    } else p.vx = p.vz = 0;
++    step(q ?? undefined); rt.update(SIM_DT);
++  }
++  const held = agents.state();
++  return { t: +t.toFixed(1), at: rt.active?.def.objectives[rt.active.idx].id ?? null, ends, first, held: held && held !== 'failed' ? held : null, staged, rt, step, agents };
++}
++
++test('hack o6b: a player who chases well catches him, and he is standing there for the scene after', { skip: !has && 'this sim has no mission agents' }, async () => {
++  setTerrainData(await bin('terrain.bin'));
++  for (const seed of [1974, 7, 23, 5, 11]) {
++    const r = await play(seed, true, 180); console.log(`# seed ${seed}: started ${r.first?.toFixed(1)} m ahead, ${r.at ?? `ended (${r.ends})`} after ${r.t} s`);
++    assert.equal(r.at, 'o6c', `seed ${seed}`); assert.ok(r.first! > 4 && r.t > 4, 'not caught at the start'); assert.deepEqual(r.staged, []);
++    const q = r.held!; for (let i = 0; i < 90; i++) r.step(); const n = r.agents.state(); assert.ok(n && n !== 'failed' && Math.hypot(n.x - q.x, n.z - q.z) < 3, 'he stays put');
++  }
++});
++
++test('hack o6b: a player who stands there loses him', { skip: !has && 'this sim has no mission agents' }, async () => { const r = await play(1974, false, 150); console.log(`# lost after ${r.t} s`); assert.deepEqual(r.ends, ['lost']); });
+diff --git a/tests/contentFields.test.ts b/tests/contentFields.test.ts
+index 38082415..63b3f52a 100644
+--- a/tests/contentFields.test.ts
++++ b/tests/contentFields.test.ts
+@@ -13,7 +13,8 @@ const set = (s: string) => new Set(s.trim().split(/\s+/));
+ const READ = {
+   objective: set(`id type text to at marker radius hint teach script if when route dialogue who target character protect mode targets weapons
+     enemyWeapons waves requireNoHeat durationSec witness catchDistanceM vehicle vehicleOptional seconds until calm herd pickup item
+-    onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut subject with minScreenFraction avoidSpottedM optional offstage seats`),
++    onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut subject with minScreenFraction avoidSpottedM optional offstage seats
++    race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones`),
+   reward: set('money moneyByLead moneyIf setFlags setRelationships items vendorPerks deferred setDate act relationships'),
+   effects: set('setFlags setRelationships relationships items'),
+   line: set('id speaker emotion text choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice'),
+diff --git a/tests/fixtures/field_debt.json b/tests/fixtures/field_debt.json
+index 37589126..9307e086 100644
+--- a/tests/fixtures/field_debt.json
++++ b/tests/fixtures/field_debt.json
+@@ -2,21 +2,15 @@
+  "choice.bluffOk",
+  "objective.barks",
+  "objective.bpm",
+- "objective.breakDistanceM",
+- "objective.caughtDistanceM",
+  "objective.checkpointAfterMarker",
+  "objective.collect",
+  "objective.cover",
+  "objective.fallback",
+  "objective.fallbackType",
+  "objective.finish",
+- "objective.from",
+  "objective.getaway",
+  "objective.gradeTo",
+- "objective.invert",
+- "objective.keepWithinM",
+  "objective.lawful",
+- "objective.loseDistanceM",
+  "objective.noFail",
+  "objective.nonLethalAllowed",
+  "objective.onLose",
+@@ -24,16 +18,13 @@
+  "objective.pace",
+  "objective.passenger",
+  "objective.phases",
+- "objective.race",
+  "objective.routeCalledBy",
+- "objective.safeZones",
+  "objective.softTimerS",
+  "objective.speed",
+  "objective.then",
+  "objective.time",
+  "objective.timeLimitSec",
+  "objective.traversal",
+- "objective.vehicleAllowed",
+  "objective.waitRadius",
+  "objective.watch",
+  "objective.weekday",
+diff --git a/tests/fixtures/mission_debt.json b/tests/fixtures/mission_debt.json
+index 70bec11c..b9c30d28 100644
+--- a/tests/fixtures/mission_debt.json
++++ b/tests/fixtures/mission_debt.json
+@@ -1,49 +1,7 @@
+ [
+- "mission.back_stairs o4 evade: finishes by itself",
+- "mission.brownout fail target_lost: nothing reads it",
+- "mission.brownout o7 follow: finishes on reaching the marker",
+- "mission.cold_storage fail target_lost: nothing reads it",
+- "mission.contact_sheet fail target_lost: nothing reads it",
+- "mission.contact_sheet o3 follow: finishes by itself",
+- "mission.contact_sheet o6 follow: finishes by itself",
+- "mission.contact_sheet o8 evade: finishes by itself",
+- "mission.fire_watch fail target_lost: nothing reads it",
+- "mission.fire_watch o8 follow: finishes by itself",
+- "mission.fire_watch o8c chase: finishes by itself",
+- "mission.five_am o2c chase: finishes by itself",
+- "mission.hack fail target_lost: nothing reads it",
+- "mission.hack o4 chase: finishes on reaching the marker",
+- "mission.hack o6b chase: finishes by itself",
+- "mission.independence_day fail target_lost: nothing reads it",
+- "mission.independence_day o6 follow: finishes by itself",
+- "mission.independence_day o9 evade: finishes by itself",
+- "mission.lunch_counter fail target_lost: nothing reads it",
+- "mission.lunch_counter o5 follow: finishes by itself",
+- "mission.margin_call fail caught: nothing reads it",
+- "mission.margin_call o4b chase: finishes by itself",
+- "mission.partners_meeting fail caught: nothing reads it",
+- "mission.partners_meeting o5b chase: finishes by itself",
+- "mission.shoebox o6 evade: finishes by itself",
+  "mission.side_brownout_relief o3 deliver: finishes by itself",
+- "mission.side_cart_racket o3 follow: finishes by itself",
+- "mission.side_coop_thief o2 chase: finishes by itself",
+- "mission.side_ev_bike_snatch o1 chase: finishes by itself",
+- "mission.side_ev_light_fingers o2 follow: finishes by itself",
+- "mission.side_ev_light_fingers o3 chase: finishes by itself",
+- "mission.side_ev_no_radio o2 chase: finishes by itself",
+  "mission.side_garden_runaway o6 escort: finishes when its spawn is refused",
+  "mission.side_hat_wind o2 follow: finishes by itself",
+- "mission.side_lost_tourists o3 follow: finishes by itself",
+- "mission.side_numbers_runner o4 evade: finishes by itself",
+- "mission.side_overdue o2 chase: finishes by itself",
+  "mission.side_pigeon_commodore o3 follow: finishes by itself",
+- "mission.side_platform_dip o2 chase: finishes by itself",
+- "mission.side_practice_chair o3 rhythm: finishes by itself",
+- "mission.side_purse_snatch o2 chase: finishes by itself",
+- "mission.side_runaway_rack o2 follow: finishes by itself",
+- "mission.side_tar_beach o3 chase: finishes by itself",
+- "mission.surcharge fail target_lost: nothing reads it",
+- "mission.surcharge o2 follow: finishes by itself",
+- "mission.tax_day o4 evade: finishes by itself",
+  "mission.the_car fail timer: has no seconds"
+ ]
+diff --git a/tests/missionGate.test.ts b/tests/missionGate.test.ts
+index 9afdc4ba..2a89f808 100644
+--- a/tests/missionGate.test.ts
++++ b/tests/missionGate.test.ts
+@@ -33,20 +33,21 @@ const places = new Places(read('public/data/streets.json'), placeRecs, new Map(r
+ const interiors = read(`${C}/interiors.json`).interiors as { id: string; address: string; kind?: string }[];
+ type Def = MissionDef;
+ const defs = [`${C}/missions`, `${C}/side`].flatMap((dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
+-  .map((f) => read(`${dir}/${f}`) as Def).filter((m) => m.id && Array.isArray(m.objectives) && m.objectives.length));
++  .map((f) => read(`${dir}/${f}`) as Def).filter((m) => m.id && Array.isArray(m.objectives) && m.objectives.length && !m.blockedOn?.length)); // blockedOn: not offered to anyone yet
+ 
+ /** does objective i finish within two minutes? */
+ function finishes(def: Def, i: number, how: 'idle' | 'refused' | 'arrived' | 'early' | 'walkedOff'): boolean {
+   // conditions off: every branch has to be playable, whichever flags lead to it
+   const m = normalizeSide({ ...def, objectives: def.objectives.map((o) => ({ ...o, if: undefined, when: undefined })) } as Def), ok = how !== 'refused', o = m.objectives[i];
+-  let passed = false;
++  let passed = false, role = '', since = 0;
+   const p = { x: 1e5, z: 1e5, lead: 'nobody', inCar: false, vehicleId: null, interior: null };
+   const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
+   const host: MissionHost = {
+     player: () => p, clock: () => ({ minutes: 240, date: '1974-06-21' }), state: () => st, loadDialogue: () => new Promise(() => {}),
+     say: async () => {}, choose: () => new Promise(() => {}), objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e) => { passed = e.result === 'passed'; }, addMoney: () => {},
+     combatBegin: () => ok, combatState: () => ({ done: false, failed: null }), systemBegin: () => ok, systemState: () => ({ done: false, failed: null }),
+-    stage: () => () => {}, photoBegin: () => ok, photoState: () => 'pending', witnessBegin: () => ok, witnessOutcome: () => 'pending', witnessInfo: () => ({ timeoutS: 600 }),
++    // someone who does not wait for a player who does nothing: he is off at a walk, or, if he is the one after him, on him
++    agentBegin: (a) => { role = a.role; since = 0; }, agentState: () => { since += 0.5; const on = role === 'pursuer'; return ok ? { x: 5e4, z: 5e4, distance: on ? Math.max(1, 18 - since * 3) : 18 + since * 1.4, visible: true, unseenS: 0, closeS: on ? Math.max(0, since - 5) : 0, notice: 0, state: 'walk' } : 'failed'; }, stage: () => () => {}, photoBegin: () => ok, photoState: () => 'pending', witnessBegin: () => ok, witnessOutcome: () => 'pending', witnessInfo: () => ({ timeoutS: 600 }),
+   };
+   const rt = new MissionRuntime(host, places, new Map([[m.id, m]]), interiors, placeRecs);
+   if (how === 'arrived') { const w = rt.resolve(o.to ?? o.at ?? o.marker ?? ''); if (!w) return false; p.x = w.x; p.z = w.z; }
+@@ -69,7 +70,7 @@ test('every objective needs the player, and every declared fail type is read', (
+           if (finishes(m, i, 'walkedOff')) found.push(key('finishes with the player gone'));
+         } else if (finishes(m, i, 'idle')) found.push(key('finishes by itself'));
+         else if (finishes(m, i, 'refused')) found.push(key('finishes when its spawn is refused'));
+-        else if (NOT_BY_ARRIVING.has(o.type) && !o.witness && finishes(m, i, 'arrived')) found.push(key('finishes on reaching the marker'));
++        else if (NOT_BY_ARRIVING.has(o.type) && !o.witness && !o.race && finishes(m, i, 'arrived')) found.push(key('finishes on reaching the marker'));
+       });
+       for (const f of m.fail ?? []) {
+         if (f.type === 'timer' ? !f.seconds : !FAILS_READ.has(f.type)) found.push(`${m.id} fail ${f.type}: ${f.type === 'timer' ? 'has no seconds' : 'nothing reads it'}`);
+-- 
+2.43.0
+

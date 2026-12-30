@@ -23,7 +23,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Settle it: permit, seniority or cash",
-      "script": "dlg.side_permit_fight_1"
+      "script": "dlg.side_permit_fight_1",
+      "place": "W 34th St & 6th Ave"
     },
     {
       "id": "o3",
@@ -38,8 +39,9 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "The corner's settled",
-      "script": "dlg.side_permit_fight_2"
+      "text": "Talk to the vendor who won",
+      "script": "dlg.side_permit_fight_2",
+      "place": "W 34th St & 6th Ave"
     },
     {
       "id": "o5",
@@ -54,11 +56,12 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Two brothers, one umbrella",
+      "text": "Show the brothers their father's permit",
       "script": "dlg.side_permit_fight_3",
       "when": {
         "choice": "dlg.side_permit_fight_1/l_pop"
-      }
+      },
+      "place": "W 34th St & 6th Ave"
     }
   ],
   "fail": [],

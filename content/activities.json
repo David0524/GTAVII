@@ -155,7 +155,8 @@
           "id": "o2",
           "type": "dialogue",
           "text": "Collect, count, or let it slide",
-          "script": "dlg.act_collection_{stopKey}"
+          "script": "dlg.act_collection_{stopKey}",
+          "place": "{stop}"
         }
       ],
       "pool": {
@@ -234,7 +235,8 @@
           "id": "o1",
           "type": "dialogue",
           "text": "Answer the desk bell",
-          "script": "dlg.act_desk_{requestKey}"
+          "script": "dlg.act_desk_{requestKey}",
+          "place": "interior.corwin_lobby"
         },
         {
           "id": "o2",
@@ -321,7 +323,8 @@
           "id": "o1",
           "type": "enter_vehicle",
           "text": "Into the newspaper truck",
-          "vehicle": "vehicle_role.news_truck"
+          "vehicle": "vehicle_role.news_truck",
+          "place": "W 34th St & 7th Ave"
         },
         {
           "id": "o2",
@@ -473,7 +476,8 @@
           "id": "o1",
           "type": "enter_vehicle",
           "text": "Moretti's flower truck",
-          "vehicle": "vehicle_role.flower_truck"
+          "vehicle": "vehicle_role.flower_truck",
+          "place": "loc.moretti_flowers"
         },
         {
           "id": "o2",
@@ -552,7 +556,8 @@
           "id": "o2",
           "type": "dialogue",
           "text": "Knock. Ask. Listen.",
-          "script": "dlg.act_canvass_{hotelKey}"
+          "script": "dlg.act_canvass_{hotelKey}",
+          "place": "{hotel}"
         }
       ],
       "pool": {
@@ -628,14 +633,15 @@
           "id": "o2",
           "type": "dialogue",
           "text": "Collect, advance, or forgive",
-          "script": "dlg.act_club_{memberKey}"
+          "script": "dlg.act_club_{memberKey}",
+          "place": "{member}"
         }
       ],
       "pool": {
         "member": [
           {
             "member": "loc.eighth_ave_cafeteria",
-            "memberName": "a waitress, 40th & 8th",
+            "memberName": "a waitress, 41st & 8th",
             "memberKey": "waitress"
           },
           {
@@ -655,7 +661,7 @@
           },
           {
             "member": "W 40th St & 8th Ave",
-            "memberName": "the hat-check girl, 40th",
+            "memberName": "the hat-check, 40th",
             "memberKey": "hatcheck"
           }
         ]
@@ -711,7 +717,8 @@
           "type": "photo",
           "text": "Get the picture",
           "subject": "{subject}",
-          "minScreenFraction": 0.06
+          "minScreenFraction": 0.06,
+          "place": "{subjectAt}"
         }
       ],
       "pool": {
@@ -793,13 +800,15 @@
           "route": [
             "loc.arden_hotel",
             "{dest}"
-          ]
+          ],
+          "place": "loc.arden_hotel"
         },
         {
           "id": "o2",
           "type": "dialogue",
           "text": "Say goodnight",
-          "script": "dlg.act_walkhome_{key}"
+          "script": "dlg.act_walkhome_{key}",
+          "place": "here"
         }
       ],
       "pool": {
@@ -826,7 +835,7 @@
             "key": "tina"
           },
           {
-            "name": "the new girl",
+            "name": "the newcomer",
             "destName": "the women's residence",
             "dest": "W 38th St & 9th Ave",
             "npc": "npc.club_newcomer",
@@ -947,13 +956,15 @@
           "id": "o1",
           "type": "dialogue",
           "text": "Watch the bar. Who's the cop?",
-          "script": "dlg.act_read_room_{round}"
+          "script": "dlg.act_read_room_{round}",
+          "place": "interior.arden_lobby"
         },
         {
           "id": "o2",
           "type": "dialogue",
           "text": "Tell Rita",
-          "script": "dlg.act_read_room_answer"
+          "script": "dlg.act_read_room_answer",
+          "place": "interior.arden_lobby"
         }
       ],
       "pool": {
@@ -1310,7 +1321,8 @@
           "id": "o1",
           "type": "enter_vehicle",
           "text": "The delivery sedan",
-          "vehicle": "vehicle_role.nick_sedan"
+          "vehicle": "vehicle_role.nick_sedan",
+          "place": "loc.varelas_loft"
         },
         {
           "id": "o2",
@@ -1385,7 +1397,8 @@
           "id": "o1",
           "type": "enter_vehicle",
           "text": "Your sedan, 36th & Seventh",
-          "vehicle": "vehicle_role.nick_sedan"
+          "vehicle": "vehicle_role.nick_sedan",
+          "place": "loc.steakhouse"
         },
         {
           "id": "o2",
@@ -1469,7 +1482,8 @@
           "id": "o1",
           "type": "dialogue",
           "text": "Read the request",
-          "script": "dlg.act_patronage_{reqKey}"
+          "script": "dlg.act_patronage_{reqKey}",
+          "place": "loc.varelas_loft"
         },
         {
           "id": "o2",
@@ -1552,7 +1566,8 @@
           "id": "o1",
           "type": "enter_vehicle",
           "text": "Your sedan on Seventh",
-          "vehicle": "vehicle_role.nick_sedan"
+          "vehicle": "vehicle_role.nick_sedan",
+          "place": "loc.hotel_pennsylvania"
         },
         {
           "id": "o2",
@@ -1565,7 +1580,8 @@
           "id": "o3",
           "type": "dialogue",
           "text": "Sell them the city",
-          "script": "dlg.act_buyers_{sightKey}"
+          "script": "dlg.act_buyers_{sightKey}",
+          "place": "{sight}"
         }
       ],
       "pool": {
@@ -1641,7 +1657,8 @@
           "type": "photo",
           "text": "Photograph {landmarkName}",
           "subject": "{landmark}",
-          "minScreenFraction": 0.25
+          "minScreenFraction": 0.25,
+          "place": "{landmark}"
         }
       ],
       "pool": {
@@ -1812,7 +1829,8 @@
           "id": "o1",
           "type": "dialogue",
           "text": "Answer the payphone",
-          "script": "dlg.act_payphone_{callerKey}"
+          "script": "dlg.act_payphone_{callerKey}",
+          "place": "here"
         },
         {
           "id": "o2",
@@ -1897,7 +1915,8 @@
           "id": "o1",
           "type": "enter_vehicle",
           "text": "Into the ice-cream truck",
-          "vehicle": "vehicle_role.ice_cream_truck"
+          "vehicle": "vehicle_role.ice_cream_truck",
+          "place": "W 26th St & 8th Ave"
         },
         {
           "id": "o2",
@@ -1914,7 +1933,7 @@
             "stopName": "Penn South plaza"
           },
           {
-            "stop": "W 27th St & 9th Ave",
+            "stop": "W 28th St & 9th Ave",
             "stopName": "Chelsea Park"
           },
           {

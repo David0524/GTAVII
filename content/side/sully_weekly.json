@@ -38,7 +38,8 @@
       "type": "dialogue",
       "text": "Sit with Sully a while",
       "script": "dlg.side_sully_week_1",
-      "note": "Rotates week to week through side_sully_week_1-3, then repeats week 3's tip line only."
+      "note": "Rotates week to week through side_sully_week_1-3, then repeats week 3's tip line only.",
+      "place": "W 41st St & 6th Ave"
     }
   ],
   "fail": [],

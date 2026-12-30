@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The man at the grate",
-      "script": "dlg.enc_ring_grate_1"
+      "script": "dlg.enc_ring_grate_1",
+      "place": "E 33rd St & Madison Ave"
     },
     {
       "id": "o2",
@@ -31,13 +32,15 @@
       "type": "wait",
       "text": "Fish out the ring",
       "seconds": 15,
-      "note": "Hold steady over the grate; a passing train shakes the string (the count pauses, never resets)."
+      "note": "Hold steady over the grate; a passing train shakes the string (the count pauses, never resets).",
+      "place": "W 34th St & 5th Ave"
     },
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "He runs for the elevator",
-      "script": "dlg.enc_ring_grate_2"
+      "text": "Give the man his ring",
+      "script": "dlg.enc_ring_grate_2",
+      "place": "W 34th St & 5th Ave"
     }
   ],
   "fail": [],

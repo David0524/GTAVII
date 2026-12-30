@@ -12,6 +12,10 @@ export class Modal {
   open = false;
   onClose?: () => void;
   static current: Modal | null = null;
+  /** a screen let go of the mouse itself: the browser says so a moment later, and that is not the player's Esc (a quick tap
+   *  of the weapon wheel opened the map) */
+  static letGo = false;
+  private tookMouse = false;
 
   constructor(protected input: Input, cls: string) {
     this.nav = new MenuNav(input);
@@ -22,12 +26,14 @@ export class Modal {
   protected show() {
     Modal.current?.hide(true);
     Modal.current = this; this.open = true; this.root.style.display = ''; this.root.classList.add('modal-open'); document.body.classList.add('u-modal');
-    if (document.pointerLockElement) document.exitPointerLock?.();
+    if (document.pointerLockElement) { Modal.letGo = true; this.tookMouse = true; document.exitPointerLock?.(); }
   }
   hide(silent = false) {
     if (!this.open) return;
     this.open = false; this.root.style.display = 'none'; this.root.classList.remove('modal-open'); document.body.classList.remove('u-modal');
     if (Modal.current === this) Modal.current = null;
+    // the mouse goes back to the game with the screen that took it (allowed without a click: the page let go, not the player)
+    if (this.tookMouse) { this.tookMouse = false; if (!silent) this.input.capture(); }
     if (!silent) this.onClose?.();
   }
   setNav(items: NavItem[], keep = false) { this.nav.set(items, keep); }

@@ -15,13 +15,15 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The first A.D. needs a driver",
-      "script": "dlg.side_stunt_1"
+      "script": "dlg.side_stunt_1",
+      "place": "W 41st St & 9th Ave"
     },
     {
       "id": "o2",
       "type": "enter_vehicle",
       "text": "Into the picture car",
-      "vehicle": "vehicle_role.picture_car"
+      "vehicle": "vehicle_role.picture_car",
+      "place": "W 41st St & 9th Ave"
     },
     {
       "id": "o3",
@@ -33,8 +35,9 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "'Cut! Print it!'",
-      "script": "dlg.side_stunt_2"
+      "text": "Talk to the first A.D.",
+      "script": "dlg.side_stunt_2",
+      "place": "W 41st St & 9th Ave"
     }
   ],
   "fail": [],

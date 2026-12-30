@@ -280,6 +280,61 @@
       "context": "stealth_searching",
       "emotion": "hard",
       "text": "One of you isn't ice crew. I can smell cologne from here."
+    },
+    {
+      "context": "bruised",
+      "emotion": "smooth",
+      "text": "Ouch. You should be more careful who you disappoint."
+    },
+    {
+      "context": "bruised",
+      "emotion": "cold",
+      "text": "That's a shame. Somebody could've done a better job."
+    },
+    {
+      "context": "bruised",
+      "emotion": "amused",
+      "text": "Need a friend? Friends are twenty-five a week."
+    },
+    {
+      "context": "sharp",
+      "emotion": "smooth",
+      "text": "Business is good, I see. Let's talk about that."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Nice clothes. I'll remember them."
+    },
+    {
+      "context": "sharp",
+      "emotion": "cold",
+      "text": "Expensive. On what, exactly?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "smooth",
+      "text": "That's four violations. Or one lunch."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "amused",
+      "text": "I ought to pull you over. I'm just enjoying it too much."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "flat",
+      "text": "I got your plate. I collect them."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Easy. I'm on the job. Think about what that means."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Nobody told me about this one. Nobody tells me anything."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

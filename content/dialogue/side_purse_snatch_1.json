@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_purse_snatch_1",
+  "context": "The owner of the purse, W 34th & 7th. She isn't worried.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "kind",
+      "text": "Oh, you're sweet. That's the decoy, honey. The real one's in my girdle."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "matter-of-fact",
+      "text": "There's nothing in it but a sandwich. He looked thin. They all look thin."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.shopper",
+      "emotion": "brisk",
+      "text": "Fifty for your trouble. If you see him again, tell him it's egg salad."
+    }
+  ]
+}

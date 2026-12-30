@@ -40,16 +40,18 @@ const TOUCH_COPY: Record<string, string> = {
 };
 /** Pads and keys: the same beats, the control named by its prompt glyph where it helps. */
 const PAD_COPY: Record<string, string> = {
-  sprint: 'Hold Sprint to run.',
-  talk: 'Press Use to talk.',
-  alt_talk: 'Hold Use to mouth off.',
-  melee: 'Press Melee to punch.',
-  heavy: 'Hold Melee for a heavy blow.',
+  move: '{move} to walk.',
+  look: '{look} to look around.',
+  sprint: 'Hold {sprint} to run.',
+  talk: 'Press {use} to talk.',
+  alt_talk: 'Hold {use} to mouth off.',
+  melee: 'Press {melee} to punch.',
+  heavy: 'Hold {melee} for a heavy blow.',
   lock_on: 'Aim to lock on. Then Fire.',
-  cover: 'Press Cover by a wall or a car.',
-  enter_car: 'Press Use by the door to get in.',
+  cover: 'Press {cover} by a wall or a car.',
+  enter_car: 'Press {vehicle} by the door to get in.',
   drive: 'Squeeze to drive.',
-  crouch: 'Press Crouch to stay out of sight.',
+  crouch: 'Press {crouch} to stay out of sight.',
   photo: 'Free camera to frame him, then hold the shutter.',
 };
 /** Earlier names for the same verbs (UI d96c056f), kept so either spelling works. */
@@ -94,11 +96,19 @@ export class TeachCards {
     this.queue.push(e);
   }
 
+  /** "{use}" → the key or button the player has for it now, so the card never names a control he can't find. */
+  private named(text: string) {
+    const inp = this.host.input, pad = inp.activeDevice !== 'kbm';
+    return text.replace(/\{(\w+)\}/g, (_m, a: string) => a === 'move' ? (pad ? 'Left stick' : 'W A S D') : a === 'look' ? (pad ? 'Right stick' : 'Move the mouse')
+      : inp.glyph(a as Parameters<typeof inp.glyph>[0], pad ? 'pad' : 'mouse') ?? a.charAt(0).toUpperCase() + a.slice(1));
+  }
+
   private open(e: UiEvents['teach']) {
     const touch = this.host.input.activeDevice === 'touch';
     const v = ALIAS[e.verb] ?? e.verb;
     const aside = TOUCH_COPY[v]?.split('\n')[1];
-    const text = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
+    const copy = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
+    const text = copy && this.named(copy);
     if (!text) return;
     this.last.set(e.verb, performance.now());
     if (!e.verb.startsWith('say:')) { const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s); }
@@ -155,6 +165,13 @@ export class WitnessMarks {
   update() {
     const ws = this.host.witnesses?.() ?? [];
     const seen = new Set<string>();
+    // where they are running to: one mark for each phone or radio car, the three nearest, a word only where it has room (eight
+    // witnesses wrote PAYPHONE over PAYPHONE), and nothing at the frame's edge: the minimap has those (a lone red square sat
+    // under the subtitles and said nothing)
+    const me = this.host.player(), taken = new Set<string>(), words: { x: number; y: number }[] = [], marked = new Set<string>();
+    for (const w of ws.filter((q) => q.to).sort((p, q) => Math.hypot(p.to!.x - me.x, p.to!.z - me.z) - Math.hypot(q.to!.x - me.x, q.to!.z - me.z))) {
+      const k = `${Math.round(w.to!.x)},${Math.round(w.to!.z)}`; if (taken.has(k) || taken.size >= 3) continue; taken.add(k); marked.add(w.id);
+    }
     for (const w of ws) {
       seen.add(w.id);
       let m = this.marks.get(w.id);
@@ -164,18 +181,18 @@ export class WitnessMarks {
         this.el.append(who, ...(box ? [box] : [])); m = { who, box }; this.marks.set(w.id, m);
       }
       this.place(m.who, w.x, w.y + 2.05, w.z);
-      if (m.box && w.to) { this.place(m.box, w.to.x, (w.to.y ?? w.y) + 1.6, w.to.z, true); m.box.classList.toggle('calling', w.state === 'calling'); }
+      if (m.box && w.to) {
+        const at = marked.has(w.id) ? this.place(m.box, w.to.x, (w.to.y ?? w.y) + 1.6, w.to.z) : null;
+        m.box.classList.toggle('hid', !at); if (at) { const room = !words.some((q) => Math.abs(q.x - at.x) < 110 && Math.abs(q.y - at.y) < 18); m.box.classList.toggle('mute', !room); if (room) words.push(at); }
+         m.box.classList.toggle('calling', w.state === 'calling'); }
     }
     for (const [id, m] of this.marks) if (!seen.has(id)) { m.who.remove(); m.box?.remove(); this.marks.delete(id); }
   }
-  /** Over the point when on screen; clamped to the frame edge (pointing at it) when not. */
-  private place(el: HTMLElement, x: number, y: number, z: number, edge = false) {
-    const p = this.host.project?.(x, y, z) ?? null;
-    const W = innerWidth, H = innerHeight, pad = 28;
-    if (p && p.x > pad && p.x < W - pad && p.y > pad && p.y < H - pad) { el.style.transform = `translate(${p.x}px, ${p.y}px)`; el.classList.remove('off'); return; }
-    if (!edge && !p) { el.classList.add('off'); el.style.transform = 'translate(-100px,-100px)'; return; }
-    const cx = W / 2, cy = H / 2, dx = (p?.x ?? cx) - cx, dy = (p?.y ?? H) - cy, k = Math.min((W / 2 - pad) / Math.abs(dx || 1), (H / 2 - pad) / Math.abs(dy || 1));
-    el.style.transform = `translate(${cx + dx * k}px, ${cy + dy * k}px)`; el.classList.add('off');
+  /** Over the point when it is on screen; else out of sight. */
+  private place(el: HTMLElement, x: number, y: number, z: number) {
+    const p = this.host.project?.(x, y, z) ?? null, pad = 28;
+    if (!p || p.x < pad || p.x > innerWidth - pad || p.y < pad || p.y > innerHeight - pad) { el.style.transform = 'translate(-100px,-100px)'; return null; }
+    el.style.transform = `translate(${p.x}px, ${p.y}px)`; return p;
   }
 }
 

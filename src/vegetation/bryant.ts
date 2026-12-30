@@ -1,6 +1,7 @@
 /**
  * Bryant Park as it stood in 1974 (vegetation stream, 2026-12-24): the 1934 formal plan, forty years on and neglected. An open lawn,
- * double rows of tall London planes down its north and south sides, and overgrown hedges that shut it off from the street. The
+ * double rows of tall London planes down its north and south sides, and overgrown hedges on three sides that hid it from the
+ * street (Bryant Park Corporation, SAH Archipedia and NYPL accounts agree on lawn, plane promenades, hedge and fence). The
  * pipeline scatters trees over any park at random; here they are replanted at load, so the map data stays as it is.
  * ?vegbryantold: the scattered trees.
  */
@@ -24,9 +25,10 @@ export function plantBryant(trees: number[][]): number[][] {
   return out;
 }
 
-/** hedge lines [x, z, x, z] round the lawn, outside the tree rows, with a gap at the middle of each side to walk in */
+/** hedge lines [x, z, x, z] on the lawn's north, west and south, outside the tree rows, with a gap in the middle of each to walk in
+ *  (the east side, toward the library, was open) */
 export const BRYANT_HEDGES: number[][] = OLD ? [] : [
   [-272, -1490, -239, -1490], [-231, -1490, -198.5, -1490],
   [-275, -1442.6, -239, -1442.6], [-231, -1442.6, -198.5, -1442.6],
-  [-197.2, -1488, -197.2, -1469], [-197.2, -1461, -197.2, -1444],
+  [-266, -1487.5, -264.2, -1470], [-263, -1461.5, -265, -1453],
 ];

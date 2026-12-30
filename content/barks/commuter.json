@@ -405,6 +405,136 @@
       "text": "Every day, you! Every single day! Enough!",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "brownout",
+      "emotion": "weary",
+      "text": "The clock stopped. So I'm not late. Nobody can prove I'm late."
+    },
+    {
+      "context": "brownout",
+      "emotion": "dry",
+      "text": "They dimmed the whole city and still didn't lower the fare."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Don't look up. Read the paper. Read the shipping news."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I've got a train. I've got any train. I'm on it."
+    },
+    {
+      "context": "wanted",
+      "emotion": "weary",
+      "text": "If they stop the trains for this, I'm confessing to it."
+    },
+    {
+      "context": "wanted",
+      "emotion": "nervous",
+      "text": "Keep walking. We have a five-eighteen to not catch."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Sirens. Good, somebody's getting somewhere."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Took the local, huh?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "sympathetic",
+      "text": "Sit, take my seat. Kidding. But I thought about it."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Rush hour got you. Lead with the briefcase next time."
+    },
+    {
+      "context": "sharp",
+      "emotion": "envious",
+      "text": "Dressed like that and on foot? The divorce must be recent."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Don't touch the railing in that. Don't touch anything in that."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "That's a cab person. That's a person who takes cabs."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "Forty minutes late every day and THIS is how I go?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Curb! That's the curb! We live on the curb!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "And they tell me the train's dangerous."
+    },
+    {
+      "context": "wanted",
+      "emotion": "wry",
+      "text": "Police everywhere. And still nobody to ask about the trains."
+    },
+    {
+      "context": "wanted",
+      "emotion": "hushed",
+      "text": "Paper up, eyes down. That's how I got to Jersey for twenty years."
+    },
+    {
+      "context": "bruised",
+      "emotion": "concerned",
+      "text": "You need a doctor or a bar? One's closer."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "I've seen suitcases come out of baggage looking better."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "That outfit has never met a turnstile."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wistful",
+      "text": "I dressed like that once. Then I bought a monthly ticket."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "shaken",
+      "text": "I missed my bus and the car didn't miss me by much."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "indignant",
+      "text": "You drive like you're late for my train!"
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Next bus. Any bus. I don't care where it goes."
+    },
+    {
+      "context": "fear",
+      "emotion": "shaken",
+      "text": "I'll walk to Jersey. People have walked to Jersey."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

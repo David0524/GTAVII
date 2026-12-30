@@ -152,6 +152,10 @@ export class HealthSystem extends Emitter<HealthEvents> {
     for (const s of this.states.values()) {
       if (s.dead) continue;
       s.sinceDamage += dt;
+      // unhurt (nearly everyone on the street): every step below would leave them as they are
+      const w = s.wear;
+      if (s.hp === s.maxHp && s.penalty === 0 && s.regenCeiling <= 1 && !s.bleeds.length && !(s.burning > 0) && !(s.penaltyT > 0)
+        && !(w.head > 0 || w.torso > 0 || w.arm_l > 0 || w.arm_r > 0 || w.leg_l > 0 || w.leg_r > 0)) continue;
       // bleeding
       if (s.bleeds.length) {
         for (const b of s.bleeds) b.age += dt;

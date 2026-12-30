@@ -12,10 +12,10 @@
       "type": "wide",
       "lensMm": 24,
       "move": "static",
-      "framing": "Room 1112 from the doorway: bed, a seaman's chest, postcards pinned round the mirror, the jammed window",
-      "blocking": "Hollis in his armchair, radio on his knee",
+      "framing": "Room 1112 from the doorway: bed, a seaman's chest, postcards pinned to the wall, the jammed window, no armchair",
+      "blocking": "Hollis on the edge of his bed, radio on his knee. His armchair is out in the corridor by his door, for the breeze",
       "beats": [
-        "The heat is visible: a damp shirt on the chair, the curtain dead still"
+        "The heat is visible: a damp shirt on the bed rail, the curtain dead still"
       ],
       "durationSec": 4,
       "notes": "audio: radio ballgame, low; a fly | lighting: one lamp; street glow through the stuck window",
@@ -84,7 +84,7 @@
       "type": "insert",
       "lensMm": 100,
       "move": "static",
-      "framing": "The postcards round the mirror: ports, years",
+      "framing": "The postcards on the wall: ports, years; Hollis gets up and stands by them",
       "blocking": "",
       "beats": [
         "Foreshadow: Hollis's Postcards side arc"
@@ -172,15 +172,17 @@
       "type": "two-shot",
       "lensMm": 35,
       "move": "static, long hold",
-      "framing": "Both men, the radio between them",
-      "blocking": "Teddy at the door",
+      "framing": "Both men, the radio between them; through the open door, two men lift the armchair in the corridor",
+      "blocking": "Teddy at the door, opening it to go; Hollis by the radio",
       "beats": [
         "l7",
-        "Breath shot: Hollis turns the radio up a notch"
+        "Breath shot: Hollis turns the radio up a notch, looks past Teddy into the corridor",
+        "l8"
       ],
-      "durationSec": 5,
+      "durationSec": 9,
       "dialogue": [
-        "dlg.m02_hollis#l7"
+        "dlg.m02_hollis#l7",
+        "dlg.m02_hollis#l8"
       ],
       "notes": "film: hold 1.0 s after l7",
       "cutOn": "beat",
@@ -229,6 +231,10 @@
     "dlg.m02_hollis#l7": [
       "I'll bring a fan up from the basement.",
       "Gus owes me."
+    ],
+    "dlg.m02_hollis#l8": [
+      "Say, shipmate. Who are those two",
+      "fellas carrying off my chair?"
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

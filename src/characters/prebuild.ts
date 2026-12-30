@@ -32,6 +32,8 @@ export class PrebuildPool<B extends PrebuildBody> {
   has(id: string) { return this.entries.has(id); }
   tag(id: string) { return this.entries.get(id)?.tag; }
   get size() { return this.entries.size; }
+  /** the bodies that have landed and are still nobody's */
+  bodies(): B[] { return [...this.entries.values()].flatMap((e) => (e.body ? [e.body] : [])); }
   /** every pooled build has landed or failed */
   get settled() { return [...this.entries.values()].every((e) => e.settled); }
   /** ms since the first start() (the card's wall-clock cap reads this) */

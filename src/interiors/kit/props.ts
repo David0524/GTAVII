@@ -4,9 +4,12 @@
  * No modern fixtures (STYLE_GUIDE §10): incandescent and fluorescent light only, rotary
  * phones, mechanical registers, console TVs, chrome-and-vinyl seating.
  */
+import * as S70 from './seventies';
 import { type Kit, type BoxOpts, type V3, F } from './Kit';
-import { M, type Mat, tint, hex } from './materials';
+import { M, Pat, type Mat, tint, hex } from './materials';
 import { seatWear, antimacassar, tableDressing, mismatch, W as WM } from './wear';
+/** the city's incandescent lamp color (linear), the engine's INCANDESCENT_RGB (render/lampLight.ts at d6e07f26): one tungsten white for hero lamps */
+export const TUNGSTEN: [number, number, number] = [1.0, 0.72, 0.42];
 
 export interface Frame { x: number; z: number; yaw: number }
 /** Box in a prop frame (axis-aligned in the frame). */
@@ -42,22 +45,27 @@ export const toWorld = (f: Frame, x: number, z: number): [number, number] => {
 };
 
 // ---------------------------------------------------------------- seating
-export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 0.72) {
+/** Returns false when the seat is torn off its post (nobody can sit there). */
+export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 0.72): boolean {
   k.cyl(x, 0, z, 0.2, 0.03, M.chrome, 10);
   k.cyl(x, 0.03, z, 0.035, h - 0.1, M.chrome, 6, { top: false });
   // derelict/worn: a seat torn off its post; otherwise tape or splits on the vinyl
-  if (k.wr.chance([0.25, 0.07, 0, 0, 0][k.grade])) k.cyl(x, h - 0.1, z, 0.06, 0.02, M.steel, 8);
+  const torn = k.wr.chance([0.25, 0.07, 0, 0, 0][k.grade]);
+  if (torn) k.cyl(x, h - 0.1, z, 0.06, 0.02, M.steel, 8);
   else { k.cyl(x, h - 0.08, z, 0.19, 0.08, mismatch(k, seat), 12); seatWear(k, { x, z, yaw: k.wr.range(0, 6.28) }, -0.12, -0.12, 0.12, 0.12, h); }
   k.collider({ c: [x, h / 2, z], h: [0.18, h / 2, 0.18], yaw: 0 });
+  return !torn;
 }
 export function chair(k: Kit, f: Frame, mat: Mat = M.wood, seat: Mat = mat) {
   recordFrame(k, 'chair', f, -0.21, -0.21, 0.21, 0.21, 0, 0.9);
   if (k.grade <= 1 && k.wr.chance(k.grade === 0 ? 0.4 : 0.28)) { mat = k.wr.pick([M.wood, M.woodDark, M.woodLight, M.paintGrey]); seat = mismatch(k, mat); }
   const broken = k.wr.chance([0.3, 0.06, 0, 0, 0][k.grade]);
+  if (!k.low) S70.woodChair(k, f, mat, seat === mat || seat.pat === Pat.Wood ? null : seat, broken); else {
   for (const [lx, lz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) pbox(k, f, lx - 0.02, 0, lz - 0.02, lx + 0.02, 0.45, lz + 0.02, mat, { occlude: false });
   pbox(k, f, -0.23, 0.45, -0.23, 0.23, 0.49, 0.23, seat, { breakable: 'chair' });
   if (broken) pbox(k, f, -0.22, 0.49, 0.19, -0.18, 0.75, 0.23, mat, { occlude: false }); // back snapped off, one upright left
   else pbox(k, f, -0.22, 0.49, 0.19, 0.22, 0.92, 0.23, mat, { occlude: false });
+  }
   if (seat !== mat) seatWear(k, f, -0.2, -0.2, 0.2, 0.2, 0.49);
   k.collider({ c: [f.x, 0.25, f.z], h: [0.22, 0.25, 0.22], yaw: f.yaw, breakable: 'chair' });
 }
@@ -97,19 +105,19 @@ export function armchair(k: Kit, f: Frame, mat: Mat = M.fabricBrown) {
   // club/lobby armchair: skirted base, seat cushion with piping, rolled arms, a slightly reclined back, short tapered legs
   const W = (x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
   pbox(k, f, -0.4, 0.12, -0.38, 0.4, 0.36, 0.38, mat, { collide: 'cover' });
-  pbox(k, f, -0.41, 0.115, -0.385, 0.41, 0.125, 0.385, M.woodDark, { occlude: false });
+  if (k.low) pbox(k, f, -0.41, 0.115, -0.385, 0.41, 0.125, 0.385, M.woodDark, { occlude: false }); else { S70.legs(k, f, 0.33, 0.31); S70.nails(k, f, -0.36, 0.36, 0.145, -0.38); }
   // derelict: the seat cushion is gone (springs and hessian showing); worn: sagging and taped
   if (k.wr.chance([0.5, 0.1, 0, 0, 0][k.grade])) pbox(k, f, -0.27, 0.34, -0.34, 0.27, 0.36, 0.2, tint(WM.stuffing, '#8a7a5a'), { occlude: false });
   else {
     const sag = k.grade <= 1 ? 0.035 : 0;
-    pbox(k, f, -0.27, 0.36, -0.36, 0.27, 0.47 - sag, 0.2, mat, { occlude: false });
-    k.tube(W(-0.27, 0.47 - sag, -0.36), W(0.27, 0.47 - sag, -0.36), 0.012, tint(mat, mat.c.map((c) => c * 0.7) as [number, number, number]), 6);
+    if (k.low) pbox(k, f, -0.27, 0.36, -0.36, 0.27, 0.47 - sag, 0.2, mat, { occlude: false }); else { S70.cushion(k, f, -0.272, 0.35, -0.385, 0.272, 0.462 - sag, 0.2, mat, 'y', 0.014); S70.welt(k, f, -0.27, 0.27, 0.452 - sag, -0.378, mat); S70.welt(k, f, -0.27, 0.27, 0.362, -0.378, mat); }
+    if (k.low) k.tube(W(-0.27, 0.47 - sag, -0.36), W(0.27, 0.47 - sag, -0.36), 0.012, tint(mat, mat.c.map((c) => c * 0.7) as [number, number, number]), 6);
     seatWear(k, f, -0.25, -0.34, 0.25, 0.18, 0.47 - sag);
   }
-  pbox(k, f, -0.26, 0.47, 0.18, 0.26, 0.88, 0.3, mat, { occlude: false });                                   // back cushion
+  if (k.low) pbox(k, f, -0.26, 0.47, 0.18, 0.26, 0.88, 0.3, mat, { occlude: false }); else S70.cushion(k, f, -0.268, 0.45, 0.17, 0.268, 0.9, 0.32, mat, 'z', 0.014);                                   // back cushion
   antimacassar(k, f, -0.18, 0.18, 0.95, 0.3, 0.38);
-  pbox(k, f, -0.4, 0.36, 0.3, 0.4, 0.95, 0.38, mat, { occlude: false });
-  for (const sx of [-1, 1]) { pbox(k, f, sx * 0.335 - 0.065, 0.36, -0.36, sx * 0.335 + 0.065, 0.58, 0.36, mat, { occlude: false }); k.tube(W(sx * 0.335, 0.6, -0.38), W(sx * 0.335, 0.6, 0.34), 0.075, mat, 10); }
+  if (k.low) pbox(k, f, -0.4, 0.36, 0.3, 0.4, 0.95, 0.38, mat, { occlude: false }); else S70.cushion(k, f, -0.4, 0.3, 0.28, 0.4, 0.955, 0.385, mat, 'z', 0.004);
+  if (!k.low) { for (const sx of [-1, 1]) S70.rolledArm(k, f, sx * 0.335, -0.39, 0.33, 0.68, 0.135, 0.14, mat); } else for (const sx of [-1, 1]) { pbox(k, f, sx * 0.335 - 0.065, 0.36, -0.36, sx * 0.335 + 0.065, 0.58, 0.36, mat, { occlude: false }); k.tube(W(sx * 0.335, 0.6, -0.38), W(sx * 0.335, 0.6, 0.34), 0.075, mat, 10); }
   for (const [lx, lz] of [[-0.33, -0.3], [0.33, -0.3], [-0.33, 0.3], [0.33, 0.3]]) { const [wx, wz] = toWorld(f, lx, lz); k.cyl(wx, 0, wz, 0.02, 0.12, M.woodDark, 6, { r1: 0.028 }); }
 }
 export function sofa(k: Kit, f: Frame, len = 2, mat: Mat = M.fabricPlaid) {
@@ -118,24 +126,25 @@ export function sofa(k: Kit, f: Frame, len = 2, mat: Mat = M.fabricPlaid) {
   const W = (x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
   const arm = 0.17, inner = len / 2 - arm;
   pbox(k, f, -len / 2 + 0.02, 0.12, -0.4, len / 2 - 0.02, 0.36, 0.4, mat, { collide: 'cover' });             // base / skirt
-  pbox(k, f, -len / 2 + 0.03, 0.115, -0.405, len / 2 - 0.03, 0.125, 0.405, M.woodDark, { occlude: false });  // skirt hem
+  if (k.low) pbox(k, f, -len / 2 + 0.03, 0.115, -0.405, len / 2 - 0.03, 0.125, 0.405, M.woodDark, { occlude: false });  // skirt hem
+  else { S70.legs(k, f, len / 2 - 0.09, 0.33); S70.nails(k, f, -len / 2 + 0.06, len / 2 - 0.06, 0.145, -0.4); S70.welt(k, f, -len / 2 + 0.02, len / 2 - 0.02, 0.35, -0.402, mat); }
   const n = len > 1.6 ? 3 : 2, cw = (2 * inner) / n;
   for (let q = 0; q < n; q++) {
     const x0 = -inner + q * cw + 0.01, x1 = x0 + cw - 0.02;
     if (k.wr.chance([0.45, 0.08, 0, 0, 0][k.grade])) pbox(k, f, x0, 0.34, -0.36, x1, 0.36, 0.2, tint(WM.stuffing, '#8a7a5a'), { occlude: false }); // cushion gone
     else {
       const sag = k.grade <= 1 ? k.wr.range(0.01, 0.045) : 0;
-      pbox(k, f, x0, 0.36, -0.38, x1, 0.47 - sag, 0.2, mat, { occlude: false });                             // seat cushion
-      k.tube(W(x0, 0.47 - sag, -0.38), W(x1, 0.47 - sag, -0.38), 0.012, tint(mat, mat.c.map((c) => c * 0.7) as [number, number, number]), 6); // piping
+      if (k.low) pbox(k, f, x0, 0.36, -0.38, x1, 0.47 - sag, 0.2, mat, { occlude: false }); else { S70.cushion(k, f, x0 - 0.004, 0.35, -0.4, x1 + 0.004, 0.462 - sag, 0.2, mat, 'y', 0.012); S70.welt(k, f, x0, x1, 0.452 - sag, -0.392, mat); S70.welt(k, f, x0, x1, 0.362, -0.392, mat); }   // seat cushion
+      if (k.low) k.tube(W(x0, 0.47 - sag, -0.38), W(x1, 0.47 - sag, -0.38), 0.012, tint(mat, mat.c.map((c) => c * 0.7) as [number, number, number]), 6); // piping
       seatWear(k, f, x0 + 0.04, -0.36, x1 - 0.04, 0.18, 0.47 - sag);
     }
-    pbox(k, f, x0 + 0.02, 0.47, 0.18, x1 - 0.02, 0.86, 0.34, mat, { occlude: false });                       // back cushion
+    if (k.low) pbox(k, f, x0 + 0.02, 0.47, 0.18, x1 - 0.02, 0.86, 0.34, mat, { occlude: false }); else S70.cushion(k, f, x0 + 0.004, 0.45, 0.185, x1 - 0.004, 0.87, 0.35, mat, 'z', 0.012);   // back cushion
     antimacassar(k, f, (x0 + x1) / 2 - 0.15, (x0 + x1) / 2 + 0.15, 0.9, 0.32, 0.42);
   }
-  pbox(k, f, -len / 2 + 0.02, 0.36, 0.32, len / 2 - 0.02, 0.9, 0.42, mat, { occlude: false });                 // frame back
+  if (k.low) pbox(k, f, -len / 2 + 0.02, 0.36, 0.32, len / 2 - 0.02, 0.9, 0.42, mat, { occlude: false }); else S70.cushion(k, f, -len / 2 + 0.02, 0.34, 0.31, len / 2 - 0.02, 0.905, 0.42, mat, 'z', 0.004);   // frame back
   if (k.grade >= 4) for (const sx of [-1, 1]) { const [wx, wz] = toWorld(f, sx * (inner - 0.2), 0.08); k.obox(wx, 0.62, wz, 0.18, 0.15, 0.06, f.yaw + sx * 0.25, k.wr.pick([M.fabricRust, M.fabricCamel, M.fabricOlive]), {}); } // throw cushions
   for (const sx of [-1, 1]) {
-    const ax = sx * (len / 2 - arm / 2);
+    const ax = sx * (len / 2 - arm / 2); if (!k.low) { S70.rolledArm(k, f, ax, -0.41, 0.36, 0.695, arm, 0.14, mat); continue; }
     pbox(k, f, ax - arm / 2, 0.36, -0.38, ax + arm / 2, 0.58, 0.4, mat, { occlude: false });
     k.tube(W(ax, 0.6, -0.4), W(ax, 0.6, 0.38), arm / 2 + 0.01, mat, 12);                                      // rolled arm
   }
@@ -146,7 +155,8 @@ export function sofa(k: Kit, f: Frame, len = 2, mat: Mat = M.fabricPlaid) {
 export function table(k: Kit, f: Frame, w: number, d: number, top: Mat = M.formicaCream, h = 0.75, legs: Mat = M.chrome) {
   pbox(k, f, -w / 2, h - 0.03, -d / 2, w / 2, h, d / 2, top, { collide: 'cover', breakable: 'table' });
   tableDressing(k, f, w, d, h);
-  if (w < 0.9 && d < 0.9) { pbox(k, f, -0.035, 0, -0.035, 0.035, h - 0.03, 0.035, legs, { occlude: false }); pbox(k, f, -0.25, 0, -0.25, 0.25, 0.02, 0.25, legs); }
+  if (w < 0.9 && d < 0.9 && !k.low) S70.ironPedestal(k, f, h - 0.03, legs);
+  else if (w < 0.9 && d < 0.9) { pbox(k, f, -0.035, 0, -0.035, 0.035, h - 0.03, 0.035, legs, { occlude: false }); pbox(k, f, -0.25, 0, -0.25, 0.25, 0.02, 0.25, legs); }
   else for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) pbox(k, f, lx * (w / 2 - 0.06) - 0.025, 0, lz * (d / 2 - 0.06) - 0.025, lx * (w / 2 - 0.06) + 0.025, h - 0.03, lz * (d / 2 - 0.06) + 0.025, legs, { occlude: false });
 }
 /** Long counter with a kick plate and an overhanging top; front face toward -z of the frame. */
@@ -164,10 +174,12 @@ export function counter(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
 }
 export function register(k: Kit, f: Frame, y: number) {
   // mechanical cash register: a stepped chrome-and-enamel body with a key bank and pop-up flags
+  if (!k.low) S70.cashRegister(k, f, y); else {
   pbox(k, f, -0.2, y, -0.2, 0.2, y + 0.15, 0.2, M.paintGrey);
   pbox(k, f, -0.18, y + 0.15, -0.05, 0.18, y + 0.35, 0.2, M.chrome);
   pbox(k, f, -0.17, y + 0.15, -0.19, 0.17, y + 0.22, -0.05, M.black);
   pbox(k, f, -0.14, y + 0.35, 0.02, 0.14, y + 0.43, 0.08, M.sign);
+  }
   const [wx, wz] = toWorld(f, 0, 0); k.marker('register', wx, y + 0.3, wz);
 }
 export function payphone(k: Kit, f: Frame, label = 'payphone') {
@@ -251,16 +263,22 @@ function goodsColour(r: number, kind: string): Mat {
 }
 
 /** Glass-fronted display case / counter (pawn, deli, bakery), goods inside. */
-export function displayCase(k: Kit, f: Frame, len: number, o: { h?: number; d?: number; goods?: 'jewelry' | 'deli' | 'pastry' | 'watches' | 'candy' | 'cigars'; base?: Mat } = {}) {
+export function displayCase(k: Kit, f: Frame, len: number, o: { h?: number; d?: number; goods?: 'jewelry' | 'deli' | 'pastry' | 'watches' | 'candy' | 'cigars' | 'none'; base?: Mat } = {}) {
   const h = o.h ?? 1.0, d = o.d ?? 0.65, base = o.base ?? M.woodDark;
   pbox(k, f, 0, 0, 0, len, 0.55, d, base, { collide: 'cover' });
-  pbox(k, f, 0, 0.55, 0.02, len, 0.58, d - 0.02, M.paper);
+  const jewel = (o.goods ?? 'jewelry') === 'jewelry' || o.goods === 'watches';
+  pbox(k, f, 0, 0.55, 0.02, len, 0.58, d - 0.02, jewel ? tint(M.fabricBrown, '#3a1018') : M.paper);   // jewelry/watches on dark velvet
+  if (jewel && len > 0.5) {   // slice sidewalk review ("the cases are empty grey slabs"): the painted goods atlas's jewelry row standing at the back of the case, under the glass
+    const [cx, cz] = toWorld(f, len / 2, d - 0.1);
+    k.artSlot('packaging', cx, 0.58 + 0.16, cz, len - 0.1, 0.3, -Math.sin(f.yaw), -Math.cos(f.yaw), undefined, undefined, 'int.case.goods_row10'); { const a = k.art[k.art.length - 1]; if (a) a.text = `${f.x.toFixed(1)}:${f.z.toFixed(1)}`; }
+  }
   // glass front (sloped look via a front pane + top pane), chrome edges
   pbox(k, f, 0, 0.58, 0, len, h, 0.012, M.glass, { glass: true, occlude: false });
   pbox(k, f, 0, h - 0.012, 0, len, h, d, M.glass, { glass: true, occlude: false });
   pbox(k, f, 0, 0.58, d - 0.04, len, h, d, base, { occlude: false });
   for (const x of [0, len - 0.03]) pbox(k, f, x, 0.55, 0, x + 0.03, h, d, M.chrome, { occlude: false });
   k.collider({ c: [toWorld(f, len / 2, d / 2)[0], h / 2, toWorld(f, len / 2, d / 2)[1]], h: [len / 2, h / 2, d / 2], yaw: f.yaw, cover: true, breakable: 'glass' });
+  if (o.goods === 'none') return;   // the caller fills it
   const r = k.rng, g = o.goods ?? 'jewelry';
   for (let x = 0.08; x < len - 0.12; x += r.range(0.12, 0.28)) {
     if (g === 'deli') { pbox(k, f, x, 0.58, 0.15, x + 0.22, 0.58 + r.range(0.06, 0.16), 0.5, r.pick([tint(M.paper, '#b0574a'), tint(M.paper, '#c9a27a'), tint(M.paper, '#e8d7b0'), tint(M.paper, '#8a4a3a')])); x += 0.12; }
@@ -337,9 +355,19 @@ export function neonSign(k: Kit, x: number, y: number, z: number, w: number, mat
 }
 
 // ---------------------------------------------------------------- appliances & fixtures
-export function radiator(k: Kit, f: Frame, len = 0.9) {
-  for (let x = 0; x < len; x += k.low ? 0.14 : 0.07) pbox(k, f, x, 0.08, 0, x + (k.low ? 0.1 : 0.05), 0.7, 0.18, M.enamelCream, { occlude: false });   // Low: half the fins, twice as wide
-  pbox(k, f, 0, 0, 0.02, len, 0.08, 0.16, M.enamelCream, { occlude: false });
+export function radiator(k: Kit, f: Frame, len = 0.9, paint: Mat = tint(M.enamelCream, '#a8a08c', { wear: 1 })) {
+  // cast-iron column radiator (oversight Arden v3: "a flat white block"): rounded columns in relief between top and bottom
+  // hubs, painted and chipped, on two feet, a dark contact smudge on the floor under it
+  const step = k.low ? 0.14 : 0.07, iron = tint(M.black, '#2a2622');
+  const B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: Mat, r: number) => { const [wx, wz] = toWorld(f, (x0 + x1) / 2, (z0 + z1) / 2); k.bbox(wx, (y0 + y1) / 2, wz, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, f.yaw, m, r); };
+  for (let x = 0; x < len; x += step) {
+    B(x, 0.12, 0.03, x + step * 0.72, 0.66, 0.15, paint, k.low ? 0.01 : 0.022);
+    B(x + step * 0.1, 0.18, 0.0, x + step * 0.62, 0.6, 0.18, paint, k.low ? 0.01 : 0.02);   // the column's front and back bulge
+  }
+  B(-0.01, 0.62, 0.05, len, 0.7, 0.13, paint, 0.03); B(-0.01, 0.1, 0.05, len, 0.16, 0.13, paint, 0.03);   // hubs
+  for (const fx of [0.04, len - 0.08]) pbox(k, f, fx, 0, 0.05, fx + 0.05, 0.1, 0.13, iron, { occlude: false });          // feet
+  pbox(k, f, -0.05, 0.001, -0.06, len + 0.05, 0.003, 0.24, tint(M.black, '#1a1612'), { occlude: false });                // contact smudge
+  pbox(k, f, len * 0.3, 0.4, -0.001, len * 0.3 + 0.03, 0.46, 0.0005, tint(M.black, '#3a3028'), { occlude: false });     // a chip
 }
 export function cigaretteMachine(k: Kit, f: Frame) {
   // 1960s pull-knob vendor: cabinet, lit marquee header, a window of pack faces in rows, a chrome knob under each column,
@@ -357,10 +385,12 @@ export function cigaretteMachine(k: Kit, f: Frame) {
   pbox(k, f, -0.35, 0, -0.26, 0.35, 0.15, -0.25, tint(M.steel, '#6a6a66'), { occlude: false });                    // kick plate
 }
 export function jukebox(k: Kit, f: Frame) {
+  if (!k.low) S70.phonograph(k, f); else {
   pbox(k, f, -0.42, 0, -0.3, 0.42, 1.0, 0.3, M.woodDark, { collide: 'cover' });
   pbox(k, f, -0.42, 1.0, -0.2, 0.42, 1.45, 0.3, M.chrome);
   pbox(k, f, -0.36, 0.6, -0.31, 0.36, 0.95, -0.3, tint(M.neonPink, '#ffb070', { e: 1.2 }), { occlude: false });
   pbox(k, f, -0.3, 1.05, -0.21, 0.3, 1.38, -0.2, M.glass, { glass: true, occlude: false });
+  }
   const [wx, wz] = toWorld(f, 0, -0.5); k.light(wx, 0.9, wz, [1.0, 0.6, 0.35], 0.5, 'neon');
 }
 export function cooler(k: Kit, f: Frame, len: number, o: { h?: number; goods?: 'beer' | 'soda' | 'milk' } = {}) {
@@ -384,9 +414,9 @@ export function sink(k: Kit, f: Frame) {
   pbox(k, f, -0.04, 0, 0.0, 0.04, 0.7, 0.08, M.porcelain, { occlude: false });
   pbox(k, f, -0.03, 0.85, 0.12, 0.03, 1.0, 0.16, M.chrome, { occlude: false });
 }
-export function mirror(k: Kit, f: Frame, w: number, h: number, y: number) {
+export function mirror(k: Kit, f: Frame, w: number, h: number, y: number, glass: Mat = M.mirror) {
   pbox(k, f, -w / 2 - 0.04, y - 0.04, 0.0, w / 2 + 0.04, y + h + 0.04, 0.03, M.woodDark, { occlude: false });
-  pbox(k, f, -w / 2, y, -0.005, w / 2, y + h, 0.0, M.mirror, { occlude: false });
+  pbox(k, f, -w / 2, y, -0.005, w / 2, y + h, 0.0, glass, { occlude: false });
 }
 /** Round schoolroom wall clock (steel rim, white face, hour ticks, hands at ten past ten), face along (nx, nz). */
 export function wallClock(k: Kit, x: number, y: number, z: number, nx: number, nz: number) {
@@ -412,10 +442,10 @@ export function consoleTV(k: Kit, f: Frame, on: boolean) {
   B(-0.36, 0.26, -0.262, 0.16, 0.72, -0.25, M.woodDark, 0.03);                                  // bezel
   // CRT face: shallow dome lofted out of the bezel opening (rounded-rectangle rings)
   const ringAt = (s: number, zf: number): V3[] => { const out: V3[] = []; const n = 16; for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, c = Math.cos(t), si = Math.sin(t); const px = -0.1 + Math.sign(c) * Math.pow(Math.abs(c), 0.6) * 0.21 * s, py = 0.49 + Math.sign(si) * Math.pow(Math.abs(si), 0.6) * 0.18 * s; const [wx, wz] = toWorld(f, px, zf); out.push([wx, py, wz]); } return out; };
-  k.loft([ringAt(1, -0.263), ringAt(0.85, -0.278), ringAt(0.5, -0.288)], on ? M.tvGlow : tint(M.glass, '#2a3230'), { capEnd: true, flip: true });
+  k.loft([ringAt(1, -0.263), ringAt(0.85, -0.278), ringAt(0.5, -0.288), ringAt(0.22, -0.291), ringAt(0.01, -0.292)], on ? M.tvGlow : tint(M.glass, '#2a3230'), { capEnd: true, flip: true });
   B(0.2, 0.3, -0.262, 0.46, 0.68, -0.25, tint(M.fabricBrown, '#6a5a40'), 0.01);                // speaker cloth
   for (const ky of [0.62, 0.52]) { const [ax, az] = toWorld(f, 0.33, -0.25), [bx, bz] = toWorld(f, 0.33, -0.285); k.tube([ax, ky, az], [bx, ky, bz], 0.022, M.chrome, 8); }
-  if (on) { const [wx, wz] = toWorld(f, -0.05, -0.9); k.light(wx, 0.5, wz, [0.6, 0.75, 1.0], 0.35, 'neon', 2); }
+  if (on) { const [sx, sz] = toWorld(f, -0.1, -0.3), [ox, oz] = toWorld(f, -0.1, -1.3); k.tv = [sx, 0.49 + k.oy, sz, ox - sx, oz - sz]; const [wx, wz] = toWorld(f, -0.05, -0.9); k.light(wx, 0.5, wz, [0.6, 0.75, 1.0], 0.35, 'neon', 2); }
 }
 export function bed(k: Kit, f: Frame, w = 1.35, len = 1.95, spread: Mat = M.fabricRust) {
   recordFrame(k, 'bed', f, -w / 2, 0, w / 2, len, 0, 0.65);
@@ -457,13 +487,19 @@ export function mailboxes(k: Kit, f: Frame, cols: number, rows: number) {
     for (let r = 1; r < rows; r++) pbox(k, f, 0.03, 1.165 + (r - 1) * 0.16, -0.007, cols * 0.14 + 0.03, 1.205 + (r - 1) * 0.16, -0.004, tint(M.chrome, '#5a4426'), { occlude: false });
     return;
   }
-  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) pbox(k, f, 0.04 + c * 0.14, 1.04 + r * 0.16, -0.005, 0.15 + c * 0.14, 1.17 + r * 0.16, 0, tint(M.chrome, '#8a6a3a'), { occlude: false });
+  // a door a box: beaded brass edge, a glazed slot with mail behind it, the name card in its holder, a lock
+  const dr = tint(M.chrome, '#8a6a3a'), bead = tint(M.chrome, '#a8854c'), hole = tint(M.black, '#0e0b08');
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) { const x = 0.04 + c * 0.14, y = 1.04 + r * 0.16, h = (c * 7 + r * 13) % 11; pbox(k, f, x, y, -0.005, x + 0.11, y + 0.13, 0, dr, { occlude: false });
+    pbox(k, f, x, y + 0.122, -0.01, x + 0.11, y + 0.13, -0.005, bead, { occlude: false }); pbox(k, f, x, y, -0.01, x + 0.11, y + 0.008, -0.005, bead, { occlude: false }); pbox(k, f, x, y, -0.01, x + 0.008, y + 0.13, -0.005, bead, { occlude: false }); pbox(k, f, x + 0.102, y, -0.01, x + 0.11, y + 0.13, -0.005, bead, { occlude: false });
+    pbox(k, f, x + 0.02, y + 0.074, -0.0062, x + 0.09, y + 0.108, -0.005, h < 5 ? tint(M.paper, h & 1 ? '#cfc6b0' : '#b8b4a4') : hole, { occlude: false }); pbox(k, f, x + 0.03, y + 0.046, -0.0065, x + 0.08, y + 0.062, -0.005, tint(M.paper, '#d8d0b8'), { occlude: false }); pbox(k, f, x + 0.05, y + 0.02, -0.008, x + 0.06, y + 0.032, -0.005, hole, { occlude: false }); }
 }
 export function elevatorDoors(k: Kit, f: Frame, w = 1.1, h = 2.2, mat: Mat = tint(M.chrome, '#8a7a5a'), indicator = true) {
+  if (!k.low) S70.hoistwayDoors(k, f, w, h, mat, indicator, M.marble); else {
   pbox(k, f, -w / 2 - 0.15, 0, -0.05, w / 2 + 0.15, h + 0.18, 0, M.marble, { occlude: false });
   pbox(k, f, -w / 2, 0, -0.06, 0, h, -0.05, mat, { occlude: false }); pbox(k, f, 0.003, 0, -0.06, w / 2, h, -0.05, mat, { occlude: false });
   if (indicator) { pbox(k, f, -0.35, h + 0.22, -0.04, 0.35, h + 0.4, 0.02, tint(M.chrome, '#b08a4a'), { occlude: false }); pbox(k, f, -0.3, h + 0.25, -0.045, 0.3, h + 0.37, -0.04, tint(M.bulb, '#ffb060', { e: 0.8 }), { occlude: false }); }
   pbox(k, f, w / 2 + 0.25, 1.05, -0.04, w / 2 + 0.33, 1.25, 0.02, tint(M.chrome, '#b08a4a'), { occlude: false });   // indicator and call button sit on the wall (frames may stand 2 cm proud of it)
+  }
   k.collider({ c: [toWorld(f, 0, -0.03)[0], h / 2, toWorld(f, 0, -0.03)[1]], h: [w / 2 + 0.15, h / 2, 0.06], yaw: f.yaw });
 }
 export function poolTable(k: Kit, f: Frame) {
@@ -478,7 +514,51 @@ export function rollingRack(k: Kit, f: Frame, len = 1.5, fill = 0.85) {
   for (const x of [0, len]) { pbox(k, f, x - 0.015, 0.1, -0.015, x + 0.015, 1.7, 0.015, M.chrome, { occlude: false }); pbox(k, f, x - 0.02, 0, -0.3, x + 0.02, 0.1, 0.3, M.chrome, { occlude: false }); }
   pbox(k, f, 0, 1.68, -0.015, len, 1.71, 0.015, M.chrome, { occlude: false });
   const r = k.rng, col = r.pick([M.fabricCamel, M.fabricRust, M.fabricBrown, M.fabricPlaid, M.fabricDenim, M.fabricOlive, tint(M.fabricBrown, '#c9b48a'), tint(M.fabricBrown, '#2a2a3a')]);
-  for (let x = 0.05; x < len - 0.04; x += 0.05) if (r.next() < fill) pbox(k, f, x, r.range(0.55, 0.9), -0.24, x + 0.035, 1.66, 0.24, r.chance(0.8) ? col : r.pick([M.fabricRust, M.paper]), { occlude: false });
+  // garments, v3 (oversight: "narrow coats: uniform width and spacing; vary the types per rail, let them bunch and overlap,
+  // turn some"). Each one is a lofted shell on a wire hanger, drawn from a hash of its slot, so the shared rolls are those of
+  // the old boards. Types: a coat, a dress (pinched waist, flared hem), a blouse or shirt (short, short sleeves), trousers
+  // folded over the hanger bar, and a shirt in a dry-cleaner's bag. Hems are curved and folds deepen toward them; each
+  // garment swings from its hook, is pushed along the rail into bunches and gaps, and some are turned on their hooks.
+  const hsh = (q: number) => { const v = Math.sin(q * 127.1 + f.x * 3.17 + f.z * 1.71) * 43758.5453; return v - Math.floor(v); };
+  const PAL = [M.fabricCamel, M.fabricRust, M.fabricBrown, M.fabricPlaid, M.fabricDenim, M.fabricOlive, tint(M.fabricBrown, '#c9b48a'), tint(M.fabricBrown, '#2a2a3a'), tint(M.fabricCamel, '#e8e0cc'), tint(M.fabricDenim, '#7a96b8'), tint(M.fabricRust, '#a8324a'), tint(M.fabricOlive, '#3a5a4a')];
+  const BAG = tint(M.glass, '#dfe6e8'), rackMix = hsh(len * 7.7);
+  for (let x = 0.05; x < len - 0.04; x += 0.05) if (r.next() < fill) {
+    const bot0 = r.range(0.55, 0.9), m0 = r.chance(0.8) ? col : r.pick([M.fabricRust, M.paper]), lean = ((x * 37.1) % 1 - 0.5) * 0.012;
+    const h1 = hsh(x), h2 = hsh(x + 0.31), h3 = hsh(x + 0.77);
+    const type = rackMix < 0.3 ? (h1 < 0.75 ? 0 : h1 < 0.9 ? 3 : 4) : rackMix < 0.6 ? (h1 < 0.5 ? 1 : h1 < 0.85 ? 2 : 4) : Math.floor(h1 * 4.99);   // coat racks, dress-and-blouse racks, mixed racks
+    const m = h2 < 0.55 ? m0 : PAL[Math.floor(h3 * PAL.length)];   // runs of the rail's colour, broken by others
+    const cx = x + 0.0175 + (h2 - 0.5) * 0.035, turn = h3 < 0.35 ? (h3 - 0.175) * 3.2 : (h3 - 0.5) * 0.25;   // bunched along the rail; a third turned on the hook
+    const ct = Math.cos(turn), st = Math.sin(turn);
+    const at = (lx: number, z: number, y: number): [number, number, number] => { const dx = lx - cx, [wx, wz] = toWorld(f, cx + dx * ct - z * st, dx * st + z * ct); return [wx, y, wz]; };
+    const [hx, , hz] = at(cx, 0, 0); k.tube([hx, 1.69, hz], [hx, 1.62, hz], 0.003, M.chrome, 4);   // the hook
+    if (!k.low) { k.tube(at(cx, -0.2, 1.56), [hx, 1.62, hz], 0.003, M.chrome, 3); k.tube(at(cx, 0.2, 1.56), [hx, 1.62, hz], 0.003, M.chrome, 3); if (type === 3) k.tube(at(cx, -0.2, 1.5), at(cx, 0.2, 1.5), 0.003, M.chrome, 3); }   // wire shoulders (and the trouser bar)
+    const sw = lean * 4 + Math.sin(x * 91.7) * 0.012, ph = (x * 13.37) % 6.283;
+    const bot = type === 1 ? Math.max(0.38, bot0 - 0.2) : type === 2 || type === 4 ? 0.98 + h2 * 0.12 : type === 3 ? 0.92 + h2 * 0.1 : bot0;
+    const prof: [number, number, number][] =
+      type === 1 ? [[bot, 0.25, 0.014], [bot + 0.22, 0.2, 0.018], [1.16, 0.13, 0.02], [1.3, 0.15, 0.024], [1.5, 0.19, 0.02], [1.585, 0.11, 0.012]]
+      : type === 2 || type === 4 ? [[bot, 0.19, 0.016], [bot + 0.12, 0.185, 0.02], [1.4, 0.19, 0.024], [1.53, 0.2, 0.02], [1.585, 0.12, 0.013]]
+      : type === 3 ? [[bot, 0.17, 0.02], [(bot + 1.46) / 2, 0.17, 0.024], [1.46, 0.17, 0.022], [1.505, 0.16, 0.01]]
+      : [[bot, 0.205, 0.017], [bot + 0.14, 0.198, 0.022], [(bot + 1.48) / 2, 0.19, 0.026], [1.44, 0.2, 0.026], [1.53, 0.215, 0.022], [1.585, 0.125, 0.015]];
+    const S = k.low ? 6 : 12;
+    const shell = (pr: [number, number, number][], grow: number, mat: Mat, glass: boolean) => {
+      const use = k.low && pr.length > 4 ? [pr[0], pr[2], pr[pr.length - 2], pr[pr.length - 1]] : pr;
+      k.loft(use.map(([y, W, T], i) => {
+        const fold = Math.max(0, (1.3 - y) / Math.max(0.2, 1.3 - bot)), ring: [number, number, number][] = [];
+        for (let j = 0; j < S; j++) {
+          const a = (j / S) * Math.PI * 2, s2 = Math.sin(a), z = (W + grow) * (1 + fold * 0.06) * s2;
+          const yy = i === 0 ? y - 0.012 * Math.abs(s2) + 0.008 * Math.sin(ph + s2 * 3) : y;   // the hem: sides a touch lower, a little uneven
+          ring.push(at(cx + sw * (1.6 - yy) + (T + grow) * Math.cos(a) * (1 + (glass ? 0.2 : 0.7) * fold * Math.sin(s2 * 7.5 + ph)), z, yy));
+        }
+        return ring;
+      }), mat, { capStart: true, capEnd: true, flip: true, glass });
+    };
+    shell(prof, 0, m, false);
+    if (type === 4 && !k.low) shell([[0.84, 0.215, 0.03], [1.2, 0.21, 0.032], [1.53, 0.215, 0.028], [1.6, 0.11, 0.01]], 0.012, BAG, true);   // the cleaner's bag, longer than the shirt
+    if (!k.low && (type === 0 || type === 2)) for (const sz of [-1, 1]) {   // sleeves: long on coats, short on blouses
+      const sy0 = type === 0 ? Math.max(bot + 0.1, 0.95) : 1.28, sl = sw * (1.6 - (sy0 + 1.5) / 2), zc = sz * (type === 0 ? 0.215 : 0.2);
+      const p = at(cx + sl, zc, 0); k.obox(p[0], (sy0 + 1.5) / 2, p[2], 0.01, (1.5 - sy0) / 2, 0.028, f.yaw + turn, m, { occlude: false });
+    }
+  }
   k.collider({ c: [toWorld(f, len / 2, 0)[0], 0.85, toWorld(f, len / 2, 0)[1]], h: [len / 2, 0.85, 0.28], yaw: f.yaw, cover: true });
 }
 export function sewingMachine(k: Kit, f: Frame) {

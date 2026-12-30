@@ -198,8 +198,8 @@ export function genBank(c: GenCtx) {
   k.artSlot('sign', ox1 + 0.06, 2.3, odz0 + 0.45, 0.4, 0.1, 1, 0, undefined, undefined, 'int.ashgrove_whitlock_nameplate');   // G. R. WHITLOCK · BRANCH MANAGER (Gordon Whitlock, content/cast/secondary.json)
   k.at(0, () => {
     C.pedestalDesk(k, { x: (x0 + ox1) / 2, z: WALL_T + 1.6, yaw: Math.PI }, 1.7, 0.85, WALNUT, { leather: tint(M.vinylBrown, '#1e3a2a') });
-    P.armchair(k, { x: (x0 + ox1) / 2, z: WALL_T + 0.9, yaw: 0 }, tint(M.vinylBrown, '#3a1a10'));
-    for (const dx of [-0.5, 0.5]) P.chair(k, { x: (x0 + ox1) / 2 + dx, z: WALL_T + 2.6, yaw: Math.PI }, WALNUT, tint(M.vinylBrown, '#5a2a1a'));
+    P.armchair(k, { x: (x0 + ox1) / 2, z: WALL_T + 0.8, yaw: Math.PI }, tint(M.vinylBrown, '#3a1a10'));
+    for (const dx of [-0.5, 0.5]) P.chair(k, { x: (x0 + ox1) / 2 + dx, z: WALL_T + 2.6, yaw: 0 }, WALNUT, tint(M.vinylBrown, '#5a2a1a'));
     C.bookcase(k, { x: x0 + 0.25, z: oz1 - 1.1, yaw: -Math.PI / 2 }, 1.4, WALNUT, 2.0);
     C.rug(k, x0 + 0.6, WALL_T + 0.5, ox1 - 0.4, oz1 - 0.4, 0.012, tint(M.carpetRed, '#7a2a2a'), tint(M.carpetRed, '#2a2a3a'));
     G.bb(k, { x: (x0 + ox1) / 2, z: oz1 - 0.3, yaw: 0 }, -0.7, 0, -0.22, 0.7, 0.8, 0.22, WALNUT, 0.02, { collide: 'cover' });   // credenza
@@ -214,7 +214,7 @@ export function genBank(c: GenCtx) {
   P.globeLight(k, (x0 + ox1) / 2, (WALL_T + oz1) / 2, 3.2, 2.6);
   // the banker's lamp on the desk: brass stem, green glass shade, a warm pool on the blotter
   { const lx = (x0 + ox1) / 2 + 0.55, lz = WALL_T + 1.45; k.cyl(lx, 0.775, lz, 0.07, 0.02, BRONZE, 8); k.cyl(lx, 0.795, lz, 0.012, 0.3, BRONZE, 5); k.tube([lx - 0.16, 1.1, lz], [lx + 0.16, 1.1, lz], 0.07, tint(M.glass, '#2a6a3a'), 10); k.light(lx, 1.0, lz - 0.1, [1.0, 0.86, 0.6], 1.2, 'shade', 0, 2); }
-  k.slot('whitlock', (x0 + ox1) / 2, 0, WALL_T + 0.9, 0);
+  k.slot('whitlock', (x0 + ox1) / 2, 0, WALL_T + 0.8, 0, { pose: 'sit', seat: 0.46 });
   k.marker('service', (x0 + ox1) / 2, 0, WALL_T + 2.6, "Whitlock's desk (M16 o2)");
   k.use(hall);
   k.marker('spawn', d.s0 + 0.5, 0, WALL_T + 1.2, 'Ashgrove Trust lobby');

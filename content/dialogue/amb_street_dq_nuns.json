@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_dq_nuns",
+  "context": "The New Rotterdam's box office, a couple of latecomers.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "hurried",
+      "text": "Did we miss the start of Turnpike Nuns?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "dry",
+      "text": "You missed the turnpike. You're in time for the nuns.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}
