@@ -1,7 +1,7 @@
 # Loading on the desktop
 
 For docs/PLAN.md: our own engine in the desktop shell, all files on the player's disk, no download limit. **T** = tested here (no graphics card, 4 slow
-cores), **C** = calculated, **G** = goal, never measured. Proposal by loading, to be agreed with own engine. Rule for all of it: never black or still for more than 3 s.
+cores), **C** = calculated, **G** = goal, never measured. Agreed with own engine on 30 Dec 2026. Rule for all of it: never black or still for more than 3 s.
 
 ## What decides the time: work, not reading
 - Files as from a disk instead of 100 Mbit: menu after 13.6 to 14.2 s instead of 14.0 to 17.0; click to play 44.7, 47.5, 48.3 s instead of 46.2, 39.5, 41.3. **No gain** (T).
@@ -24,6 +24,9 @@ So, in this order: **1.** do it at build time, **2.** do it once at first start 
 - **Textures** should lie on disk as the card reads them (BC7, BC5): no transcoding at start. Bigger on disk, sharper than today's. To be tested: size of the whole game, time saved.
 - **Files stay loose** for now. One pack for a block's files only if a hard disk really needs it (6 s of seeking is a calculation). Steam updates favor files that change alone.
 
+- **One order for each block**, handed out by engine's streaming: houses, then lamp shadows (they are drawn from the houses, and again when a house changes), light links
+  and the tracing tree (files made at build time), textures. Own engine reads no files by itself.
+
 ## Shaders: prepared once, kept
 - The shell keeps WebGPU's compiled pipelines between starts, with the overlay switch too: 60 pipelines took 1.6 to 1.9 s at the first start, 1.1 to 1.4 at the
   next ones; 5 MB on disk (T, three rounds, tools/load/desktop/pipelinesKept.mjs). The rest is not compiling: building the same 60 again within one start takes as long.
@@ -31,16 +34,18 @@ So, in this order: **1.** do it at build time, **2.** do it once at first start 
   graphics driver is new. If the player goes on early, the rest follows at the menu. A program that is still missing in play is made alongside, never in the picture's way.
 - The list of kinds is read off the game, not typed: people's 11 are done that way (characters' warmLayouts.json); world, cars and rooms need the same.
 - **Own engine's shaders should be finished text files.** three builds a graph for every material at every start, and no cache helps that. Each part own engine takes over
-  removes its share. Asked of own engine: few kinds, differences as data, one list of all pipelines.
+  removes its share: nothing yet from its first step, the large part with the houses. It keeps one list of all its pipelines from its first own pass on.
 - A full-screen pass never waits in a queue (EMPTY_FRAME.md).
 
-## Memory ceiling (proposal)
+## Memory ceiling
 | | Low | High | Ultra |
 |---|---|---|---|
 | Textures on the card | 0.5 GB (now 0.1) | 2 GB (now 0.6) | 3.5 GB |
 | Everything on the card, own engine's lamp maps and light included | 1 GB | 3.5 GB | 6 GB |
 | The game's own memory, peak (PERF's budget) | 1 GB | 1 GB | 1.5 GB |
 
+Own engine's share on High: at most 300 MB, picture buffers not counted (lamp maps 62 MB, 74 on Ultra; light links about 20, estimated; the tree for
+tracing 82 for a stretch of 700 x 290 m).
 Reached: the farthest textures go first, down to their smaller levels, never off. Which cards players have, we have not looked up yet.
 
 ## Times
@@ -64,4 +69,5 @@ Nobody has measured this game on a real card. The goals are wishes until somebod
 ## Not proven
 The shell was started here on Linux only, never on Windows or with Steam. Its start took 78 to 90 s with the overlay switch, but its window is four times
 the browser test's, so that says nothing about the switch. Without the switch the page started over by itself in 3 of 5 starts on this software
-machine (it seems the graphics were lost; not looked into); with it, in none of 6.
+machine (not looked into; own engine saw the same when the browser's graphics
+process died, and the game then restarts itself on WebGL2 on purpose); with it, in none of 6.
