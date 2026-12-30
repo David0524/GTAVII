@@ -25,7 +25,8 @@ const PEL = CROWD_INDEX[JI.pelvis], TL = CROWD_INDEX[JI.thigh_l], TR = CROWD_IND
 const P = pool.people.map((p) => {
   const m = unpackMesh(buf(`${p.i}.bin`), p.verts), n = p.verts; let H = 0, cloth = 0, hem = 9; for (let v = 0; v < n; v++) if (!m.held![v]) H = Math.max(H, m.pos[v * 3 + 1]);
   const f = new Float32Array(N * 2); for (let v = 0; v < n; v++) { const o = v * 4; if (m.ji[o] === PEL && m.ji[o + 1] === TL && m.ji[o + 2] === TR && m.ji[o + 3] === PEL && m.jw[o + 1] + m.jw[o + 2] > 0.05) { cloth++; hem = Math.min(hem, m.pos[v * 3 + 1]); } let a = 0; for (let c = 1; c < 4; c++) if (m.jw[o + c] > m.jw[o + a]) a = c; if (m.held![v] || ARM.has(m.ji[o + a])) continue; const k = Math.min(N - 1, Math.floor(m.pos[v * 3 + 1] / H * N)); f[k] = Math.max(f[k], Math.abs(m.pos[v * 3]) / H); f[N + k] = Math.max(f[N + k], Math.abs(m.pos[v * 3 + 2]) / H); }
-  return { m, H, f, skirt: cloth > 30 && hem < 0.42 * H }; // (a man's jacket swings on such bones too, and ends at the hip)
+  const a = generateAppearance(p.seed), o = generateOutfit(p.seed ^ 0x5bd1e995, { sex: a.sex, age: a.age, archetype: p.archetype }), coat = /trench|raincoat|overcoat/.test(o.outer?.kind ?? '');
+  return { m, H, f, skirt: cloth > 30 && hem < 0.42 * H && !(coat && o.bottom.kind !== 'skirt') }; // (a long coat over trousers has a skirt's outline and trousers' legs) // (a man's jacket swings on such bones too, and ends at the hip)
 });
 const dist = (a: number, b: number) => { if (P[a].skirt !== P[b].skirt) return 1e3; let s = 0; for (let k = 0; k < N * 2; k++) s += (P[a].f[k] - P[b].f[k]) ** 2; return Math.sqrt(s / (N * 2)); };
 // k-medoids: half the groups for trousers, half for skirts; the best of 60 starts (seeded: the same pool gives the same bodies)

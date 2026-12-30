@@ -12,7 +12,7 @@ import { refused, TALL, YOUNG_HAIR } from './body/adult';
 export interface WrittenPerson { seed: number; sex: 0 | 1; /** the ages the text allows */ age: [number, number]; wear?: string }
 const F = 0, M = 1;
 export const ONE: Record<string, WrittenPerson> = {
-  fit_model: { seed: 59941, sex: F, age: [34, 34] }, club_newcomer: { seed: 61360, sex: F, age: [34, 36] },
+  fit_model: { seed: 59941, sex: F, age: [34, 34] }, club_newcomer: { seed: 59134, sex: F, age: [34, 36] },
   fare_runner: { seed: 5038, sex: M, age: [30, 48], wear: 'white short-sleeve shirt, grey trousers, worn oxfords' },
   lisle_driver: { seed: 5072, sex: M, age: [32, 45], wear: 'charcoal suit, white shirt, black tie, black oxfords' },
   kallis_driver: { seed: 5138, sex: M, age: [30, 50], wear: 'black suit, white shirt, no tie, sunglasses, black loafers' },
