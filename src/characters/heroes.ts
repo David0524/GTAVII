@@ -65,6 +65,7 @@ function delphine(): CharacterBuild {
     a.body.head = LEAD_HEAD.delphine;
     a.stature = 1.78;
     a.skin = { ...a.skin, tone: skinAlbedo('#5a3825'), melanin: 0.78, freckles: 0, redness: 0.08, ageSpots: 0 };
+    a.jewels = ['bracelet_l'];
     a.hair = { ...a.hair, style: 'afroShort', color: '#141010', texture: 0.95, grey: 0, recession: 0, thinning: 0, volume: 0.4 };
     a.facialHair = 'none'; a.eyeColor = '#2a1a10'; a.slump = 0.0;
     a.gait = { stride: 1.12, swing: 0.9, bounce: 0.85, speed: 1.08 };
@@ -114,6 +115,7 @@ function nick(): CharacterBuild {
     a.body.locals = { ...a.body.locals, 'measure/measure-neck-circ-incr': -0.3, 'neck/neck-scale-vert-incr': NECK_UP, 'measure/measure-waist-circ-incr': 1, 'measure/measure-underbust-circ-incr': 0.45, 'measure/measure-bust-circ-incr': 0.05, 'stomach/stomach-tone-incr': -1, 'stomach/stomach-navel-out': 1, 'torso/torso-scale-depth-incr': 0.8, 'torso/torso-scale-horiz-incr': 0.6, 'torso/torso-vshape-incr': -0.8, 'measure/measure-shoulder-dist-incr': 0.45, 'measure/measure-hips-circ-incr': 0.1, 'hip/hip-scale-depth-incr': 0.3, 'armslegs/lr-hand-scale-incr': 0.3, 'head/head-scale-horiz-incr': 0.3, 'eyebrows/eyebrows-trans-forward': 0.4 };
     a.stature = 1.68;
     a.skin = { ...a.skin, tone: skinAlbedo('#c8a17e'), melanin: 0.28, redness: 0.45, ageSpots: 0.15, freckles: 0 };
+    a.jewels = ['signet_l', 'band_r'];
     a.hair = { ...a.hair, style: 'slick', color: '#7a7570', texture: 0.35, grey: 0.6, recession: 0.25, thinning: 0, volume: 1.15 };
     a.facialHair = 'none'; a.facialHairColor = '#2a2420'; a.eyeColor = '#2a1a10'; a.slump = 0.05;
     a.gait = { stride: 0.9, swing: 0.75, bounce: 1.15, speed: 0.85 };

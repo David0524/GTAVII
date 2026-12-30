@@ -18,6 +18,7 @@ import { KIND, MeshBuilder, type GeoArrays, type MatData } from './MeshBuilder';
 import { CARD_STYLES } from './hairCards';
 import { buildHair, scalpField } from './hair';
 import { layerPieces } from './layering';
+import { jewellery } from './jewellery';
 import { buildAccessories, type CarriedRange } from './accessories';
 import { heelRise, pitchFeet, planShoes } from './shoes';
 import { fitGarment, type GarmentAsset, type GarmentStyle } from './garmentFit';
@@ -458,6 +459,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   // --- hats, glasses, props ---
   mb.slot = 5;
   const carried = buildAccessories({ ...ctx, face: ff, app, subHead: opts.headFace }, mb);
+  if (app.jewels && lod <= 1) jewellery(mb, app.jewels, shape.pos, shape.joints, model.skinJ, model.skinW, F.n);
 
   // white/grey hair over an ICT head: no root shell under strands (it read as white sheets, a flap at the nape: Odessa);
   // the head's own scalp between thin white strands is right at her age

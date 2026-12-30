@@ -55,6 +55,8 @@ export interface Appearance {
   slump: number;
   /** Gait character: stride scale, arm swing, bounce. */
   gait: { stride: number; swing: number; bounce: number; speed: number; /** a captured walk (anim/walks.ts), from the sheet's words */ walk?: string };
+  /** what they never take off (build/jewellery.ts) */
+  jewels?: ('signet_l' | 'band_r' | 'bracelet_l')[];
 }
 
 interface Background { w: number; tone: [string, string]; anc: [number, number, number]; texture: [number, number]; hairCols: [string, number][]; eyes: [string, number][] }
