@@ -40,7 +40,7 @@ if (cmd === 'leaks') { // [--from=0] [--to=10] [--min=6]: at each crossing wait 
     const [x, z] = list[k]; await page.evaluate(`(() => { const T = __T74; T.setCamera(${x}, (T.surfaceAt(${x}, ${z}) ?? 0) + 1.65, ${z}, 0, 0); })()`); await frames(4); const end = Date.now() + Number(opt.min ?? 6) * 60000; let good = 0, o: Record<string, number> = {};
     while (good < 3 && Date.now() < end) { o = await page.evaluate(OPEN) as Record<string, number>; good = Object.values(o).some(Boolean) ? 0 : good + 1; await real(); await page.waitForTimeout(2000); }
     const r = await page.evaluate(js) as { points: number; behindWalls: number; leaks: number; worst: number[][] }[], sum = (f: 'points' | 'behindWalls' | 'leaks') => r.reduce((n, q) => n + q[f], 0);
-    console.log(JSON.stringify({ crossing: k, at: [x, z], complete: good >= 3, ...(good >= 3 ? {} : { open: o }), lamps: r.length, points: sum('points'), behindWalls: sum('behindWalls'), leaks: sum('leaks'), worst: r.flatMap((q) => q.worst).slice(0, 4) }));
+    console.log(JSON.stringify({ crossing: k, at: [x, z], complete: good >= 3, ...(good >= 3 ? {} : { open: o }), lamps: r.length, points: sum('points'), behindWalls: sum('behindWalls'), leaks: sum('leaks'), worst: r.flatMap((q) => q.worst) }));
   }
 }
 if (cmd === 'go') { await page.evaluate(`__T74.setCamera(${opt.cam})`); await frames(2); console.log('there'); } // --cam=x,y,z,yaw,pitch

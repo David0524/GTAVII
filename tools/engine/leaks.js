@@ -17,7 +17,7 @@
       const solid = () => [[0.5, 0, 0], [-0.5, 0, 0], [0, 0, 0.5], [0, 0, -0.5], [0, 0.5, 0]].every(([a1, a2, a3]) => { const X = dx + a1, Y = dy + a2 + 0.3, Z = dz + a3, q = Math.hypot(X, Y, Z), h = T.physics.ray(l.x, l.y - 0.3, l.z, X / q, Y / q, Z / q, q); return h !== null && h < q - 0.6; });
       const m = Math.max(Math.abs(dx), Math.abs(dz)), D = Math.max(-dy, m / (SP * 0.985), NEAR * 1.02), u = Math.min(S - 1, Math.floor((0.5 + dx / (D * SP) / 2) * S)), v = Math.min(S - 1, Math.floor((0.5 + dz / (D * SP) / 2) * S));
       const lit = z[v * S + u] / 65535 >= FAR / (FAR - NEAR) - (FAR * NEAR) / ((FAR - NEAR) * D); n++; if (!wall) open++;
-      if (wall && lit && solid()) { leak++; if (worst.length < 3) worst.push([x, y, zz, hit].map((q) => +q.toFixed(1))); } if (!wall && !lit) dark++;
+      if (wall && lit && solid()) { leak++; if (worst.length < 8) worst.push([x, y, zz, hit].map((q) => +q.toFixed(1))); } if (!wall && !lit) dark++;
     }
     out.push({ lamp: s.id, at: [l.x, l.z].map(Math.round), points: n, underRoofs: rooms, behindWalls: n - open, leaks: leak, shadowPhysicsLacks: dark, worst }); buf.unmap(); buf.destroy();
   }
