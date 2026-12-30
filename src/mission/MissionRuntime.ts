@@ -366,10 +366,12 @@ export const SKIP_AFTER = 3;
 export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died', 'timer', 'spotted', 'target_lost', 'caught']);
 /** an escape over the roofs goes on till he is over them, this long at most */
 const ROOFS_S = 300;
+/** so far from a small job's talk he has left it */
+const LEFT_M = 60;
 const PLACEHOLDER = new Set(['combat', 'photo']); // photo is live when the host has photoBegin; combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; /** the player has left the walk (Objective.stray): where the other waits, for how long he has seen nothing of him, what he has said; gone ahead */ stray?: { at: { x: number; z: number }; t: number; n: number; /** the player has been away from him: only then can he be back */ left?: boolean; gone?: boolean }; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; /** s he has not been at the wheel yet, the car he is to drive after waiting */ wheelT?: number; heldT?: number; /** how long he has been on his way up or down to them */ climbT?: number; /** over the roofs (M8): points passed; built, as last seen */ hops?: number; roofs?: Hop[]; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
+  active: { def: MissionDef; idx: number; /** the player has left the walk (Objective.stray): where the other waits, for how long he has seen nothing of him, what he has said; gone ahead */ stray?: { at: { x: number; z: number }; t: number; n: number; /** the player has been away from him: only then can he be back */ left?: boolean; gone?: boolean }; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; /** where he stood when the talk began */ talkAt?: { x: number; z: number }; /** s he has not been at the wheel yet, the car he is to drive after waiting */ wheelT?: number; heldT?: number; /** how long he has been on his way up or down to them */ climbT?: number; /** over the roofs (M8): points passed; built, as last seen */ hops?: number; roofs?: Hop[]; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean; at?: () => { x: number; y: number; z: number } | null }>();
   private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
   checkT = 0;
@@ -674,7 +676,9 @@ export class MissionRuntime {
     if (this.darkTill && this.absMinute() >= this.darkTill.at) { this.host.power?.(this.darkTill.zone, 'on'); this.darkTill = null; } // he slept, or went on to the next job
     const p = this.host.player();
     // an open side job never keeps the story from beginning (oversight; M11 and M12: nobody stood at the door while a cart burned round the corner)
-    if (this.active) { this.tick(dt, p); if (!this.active || isMain(this.active.def) || this.active.busy) return; }
+    if (this.active) { this.tick(dt, p); if (!this.active || isMain(this.active.def)) return;
+      // a talk of the street he has walked away from goes on without him, and as long as it did nobody of the story came (two cart vendors waited for his word 700 m off, and Earl was not at his stand: M13)
+      if (this.active.busy) { const w = this.active.talkAt; if (w && !this.current()?.voice && Math.hypot(w.x - p.x, w.z - p.z) > LEFT_M) this.sideLater(); return; } }
     const side = !!this.active;
     this.askedT = Math.max(0, this.askedT - dt);
     if ((this.checkT -= dt) > 0) return; this.checkT = 0.5;
@@ -962,8 +966,8 @@ export class MissionRuntime {
   }
   private startScene(a: NonNullable<MissionRuntime['active']>, o: Objective, script: string) {
     this.facing = (this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who][0] : null) ?? this.heldWho ?? this.companionWho;
-    a.busy = true; const idx = a.idx; this.host.putAway?.();
-    void this.playScene(script, a, o.id).then(() => { this.facing = null; this.voice = null; if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
+    a.busy = true; { const p = this.host.player(); a.talkAt = { x: p.x, z: p.z }; } const idx = a.idx; this.host.putAway?.();
+    void this.playScene(script, a, o.id).then(() => { this.facing = null; this.voice = null; a.talkAt = undefined; if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
   }
 
   private systemPlaces(o: Objective) {

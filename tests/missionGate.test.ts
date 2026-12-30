@@ -164,3 +164,13 @@ test('he stands where a story job begins, hours too soon: he is asked once wheth
   r.p.x = 60; r.rt.update(0.6); r.p.x = 5; r.rt.update(0.6); assert.equal(r.asked.length, 2, 'he came back');
   assert.deepEqual((await run(65, { x: 30 })).asked, []); assert.deepEqual((await run(65, { x: 5, inCar: true })).asked, []); assert.deepEqual((await run(1150, { x: 5 })).asked, []);
 });
+
+test('a talk of the street he has walked away from keeps nobody of the story waiting (M13: the cart vendors talked on, and Earl was not at his stand)', async () => {
+  const { MissionRuntime } = await import('../src/mission/MissionRuntime'), { Places } = await import('../src/mission/places'), p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }, put: string[] = [], said: string[] = [];
+  const host = { player: () => p, clock: () => ({ minutes: 800, date: '1974-07-10' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify: (t: string) => said.push(t), discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: () => new Promise(() => {}), placeGiver: (w: string) => { put.push(w); return () => {}; } };
+  const side = { id: 's', title: 'S', kind: 'side', start: { type: 'auto', at: 'nowhere' }, requires: {}, objectives: [{ id: 'o1', type: 'dialogue', script: 'dlg.x', text: 'a' }] }, main = { id: 'm', title: 'M', number: 13, start: { type: 'talk', who: 'char.earl_poole', at: 'stand' }, requires: {}, objectives: [] };
+  const rt = new MissionRuntime(host as never, new Places([] as never, new Map(), new Map()), new Map([['s', side], ['m', main]]) as never, [], new Map()) as unknown as { begin(m: unknown): void; update(dt: number): void; active: { busy: boolean } | null; where(r?: string): unknown };
+  rt.where = (r?: string) => (r === 'stand' ? { x: 700, z: 0, name: '' } : null); rt.begin(side); for (let i = 0; i < 6; i++) rt.update(0.6);
+  assert.equal(rt.active?.busy, true); p.x = 40; for (let i = 0; i < 4; i++) rt.update(0.6); assert.ok(rt.active, 'a few steps aside: it goes on'); p.x = 698; for (let i = 0; i < 6; i++) rt.update(0.6);
+  assert.deepEqual([rt.active, said, put], [null, ['S: later'], ['char.earl_poole']]);
+});

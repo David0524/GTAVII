@@ -14,11 +14,11 @@ The bot now photographs every spoken line in the page itself (`line_*.jpg`, `lin
 | M16 | k16, docs/bot_runs/m16_k16 | Passed: no jump, every speaker in the picture, Whitlock's office drawn; the chase lost by standing still, Retry, then won. Retry sets him down where the step began, at the salon's door, 14 m from where he had waited. Quit and Continue seen in z16a, the other choice in h16 |
 | M20 | h20 | Passed: no jump; quit and Continue in o5; a real failure in o5b with Retry, then the chase won; film and call right. Small: Nick's two reading lines are said while he still walks up. Narrative has added a line for Lisle since (86548cf6e): that scene is to be looked at again |
 | M13 | k13 | Complete in one run, 12 of 12, no jump, quit and Continue in o7, pictures looked at. A failure with Retry still to be seen (n13) |
-| M22 | k22 | Complete, no jump, quit and Continue in o9. Not yet: Tina on the payphone stood beside them without one, Nick had his face to the wall during Lisle's call (both changed, not yet seen). No step of it can be lost except by death or arrest |
+| M22 | q22, burned branch b22 | Passed: no jump, quit and Continue in o9; Tina at the payphone, Nick's face during Lisle's call. The bot's one FAIL (o3, 'not in any room') is its own mistake: the pictures show the bar. No step can be lost except by death or arrest. Small: Rita half behind Delphine in one line, Ray partly behind a lamp post |
 | M15 | n15 | Ballroom, vault, ice house, the fight lost and retried, quit and Continue in o7: seen. Not yet: the drive behind the truck (bot and Retry changed, p15) |
 | M18 | o18 | Complete, no jump; the dock scenes are right (Brannock and Yiannis had stood inside the loading bay in k18). Not yet: in o10b Delphine stood in Nick, two of her lines without a shot (changed, p18 is to show it) |
-| M19 | n19, docs/bot_runs/m19_n19 | Complete, 13 of 13, no jump, quit and Continue in o4; cellar, shaft, hoist, switch and stair tower by the keys. The other choice is still to be played (p19). No step of it can be lost except by death or arrest |
-| M21 | n21 | Complete but for its start (Mrs. Pruitt stood nearer and answered; the bot now steps up to Bernard). He gets out of the records room. Not yet: his face at the copier (changed, p21) |
+| M19 | n19, other choice p19 | Passed: 13 of 13 both times, no jump, quit and Continue in o4; cellar, shaft, hoist, switch and stair tower by the keys. No step can be lost except by death or arrest. Small, only in p19: a slab of the cellar before Teddy for one line, Vic's one line from behind |
+| M21 | q21, burned branch b21 | Passed: 17 of 17 and 16 of 16, no jump, quit and Continue in o7; Teddy's face at the copier and at the ledger. The lost fight with Retry was seen in p21. Small: Nick's first line at dinner from behind his head |
 
 ## Where a run begins
 
