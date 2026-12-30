@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { FarRooms, farQuads } from './farRooms';
 import { OPEN_COUNTERS } from '../facade';
 import { doorSides } from './doorSides';
 import { isTraced, windowLight } from './daylight';
@@ -49,7 +50,7 @@ const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 20 : 20) || 20;
 
 interface LiveDoor { out: DoorOut; /** the rooms it can be seen from */ sides: number[]; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; near?: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
-interface Live {
+interface Live { /** a shop outside its hours */ shut?: boolean;
   id: string; unit: UnitRec; b: BuildingIdx; built: BuiltInterior;
   group: THREE.Group; matrix: THREE.Matrix4; inv: THREE.Matrix4;
   cells: { opaque: THREE.Mesh; glass: THREE.Mesh | null; visible: boolean }[];
@@ -125,6 +126,7 @@ export class Interiors {
       const ci = Math.floor((u.ox + u.ux * u.door.t) / 200), cj = Math.floor((u.oz + u.uz * u.door.t) / 200);
       const key = ckey(ci, cj); (this.byChunk.get(key) ?? this.byChunk.set(key, []).get(key)!).push({ b, u });
     }
+    { const q = farQuads(this.index.buildings.flatMap((b) => b.units)); if (q.length) { const far = new FarRooms(q); this.object.add(far.mesh); this.onBuilt.add((id) => far.live(id, true)); this.onUnloaded.add((id) => far.live(id, false)); } }
     this.wanted.reset(); // (updates may have run since the index landed, before the chunks were filled)
     const n = Math.max(1, Math.min(this.opts.workers ?? (this.opts.quality === 'low' ? 1 : 2), (navigator.hardwareConcurrency || 4) - 1));
     for (let k = 0; k < n; k++) {
@@ -348,7 +350,7 @@ export class Interiors {
   markers(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     const hy = this.frameYaw(L);
-    return L.built.markers.map((m) => { const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix); return { id: m.id, type: m.type, x: v.x, y: v.y, z: v.z, name: m.name, ...(m.type === 'camera' && m.yaw !== undefined ? { yaw: this.toWorldHeading(L, m.yaw, hy), pitch: m.pitch ?? 0 } : {}) }; });
+    return L.built.markers.map((m) => { const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix); return { id: m.id, type: m.type, x: v.x, y: v.y, z: v.z, name: m.name, ...(m.shop ? { shop: m.shop } : {}), ...(m.type === 'camera' && m.yaw !== undefined ? { yaw: this.toWorldHeading(L, m.yaw, hy), pitch: m.pitch ?? 0 } : {}) }; });
   }
   /**
    * The cinema screen (Velvet Moon; any interior with a Pat.Film surface): feed it a texture (e.g. a render target from a
@@ -818,9 +820,12 @@ export class Interiors {
     let lamp = shop ? (open ? 1 : day < 0.5 ? L.built.cells[0]?.lampShut ?? 0.35 : 0.12) : (m > 23 * 60 || m < 6 * 60 ? 0.75 : 1);
     if (pw === 'dim') lamp *= 0.45; else if (pw === 'off') lamp = 0;
     setDayLights(L.group.userData.dayLights, day);
+    // shut for the night: one light left burning at the back (a room that keeps its window lit, lampShut, stays as it is)
+    L.shut = shop && !open; { const c0 = L.built.cells[0], n = L.shut && day < 0.5 && c0 && c0.lampShut === undefined ? 1 : 0; if (n) (L.look.shut ??= new THREE.Vector4()).set((c0.box[0] + c0.box[3]) / 2, c0.box[4] - 0.6, c0.box[5] - 1.4, 1); else L.look.shut?.setW(0); }
     L.look.day = day; L.look.lampPower = lamp; L.look.flicker = pw === 'dim' ? 1 : 0;
     // window light: daylight (warm, low-key per STYLE_GUIDE) or night street light (sodium)
     windowLight(L.look.window, day, L.look.traced ??= isTraced(L.built.cells), pw === 'off' ? 0.35 : 1);
+    if (L.look.shut?.w) L.look.window.multiplyScalar(0.4);   // only what falls in from the street lamp
     L.look.ambient = 0.004 + day * 0.02;
     // direct sun for the window sun patches (kit/sun.ts): the game date and clock, into this interior's frame
     { const sp = sunPosition(worldClock.date, m), w = compassToWorld(sp.azimuth, sp.elevation, this.tmpSun).transformDirection(L.inv);
@@ -917,7 +922,7 @@ export class Interiors {
         if (c.glass) { if (c.glass.userData.sharedGlass) { if (on) c.glass.visible = true; } else c.glass.visible = on; }
         if (on) { vis++; draws += 1; if (c.glass && !seenGlass.has(c.glass)) { seenGlass.add(c.glass); draws++; } }
       }
-      for (const o of L.group.children) if (o.userData.when) o.visible = this.variantOn(o.userData.when as VariantWhen);   // dated cards
+      for (const o of L.group.children) if (o.userData.when) { const w = o.userData.when as VariantWhen; o.visible = (w.shut === undefined || w.shut === !!L.shut) && this.variantOn(w); }   // dated cards
       const anyVis = visible.size > 0;
       const doorSeen = (d: LiveDoor) => d.out.street || !d.sides.length || d.sides.some((i) => visible.has(i) || !!L.built.cells[i]?.outdoor);   // a door shows with any room beside it (doorSides.ts)
       for (const d of L.doors) { d.obj.visible = anyVis && doorSeen(d); d.obj.children[0].visible = true; if (d.obj.visible) draws += d.obj.children.length; }

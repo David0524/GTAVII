@@ -442,7 +442,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     });
   } else if (scene === 'seeds') {
     // plain generated pedestrians by seed (&s=299,366): the crowd's near-ring look for a given seed
-    for (const sd of (qp.get('s') ?? '1').split(',').map(Number)) chars.push(factory.spawn(world, { seed: sd }));
+    for (const sd of (qp.get('s') ?? '1').split(',').map(Number)) chars.push(factory.spawn(world, { seed: sd, ...(qp.get('arch') ? { archetype: qp.get('arch')! } : {}) })); // (&arch=npc.beat_cop: in that role)
   } else if (scene === 'cast') {
     // narrative's supporting cast (fixtures copied from content/cast), in the close-up set: pool heads + garment kits
     // (&ids=char.x,char.y picks; &plain=1: the old path, our generated head and pieces)

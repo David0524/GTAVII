@@ -12,6 +12,7 @@
  * vs GTA V / VI / RDR2: GTA V hotels are lobby shells; RDR2's Saint Denis ballroom is the closest bar for a lit,
  * populated function room. This one is built for a social-stealth beat: seating, a station to watch, a quiet corridor.
  */
+import { footlights, stageCurtain } from '../../kit/seventies';
 import { M, tint, Pat } from '../../kit/materials';
 import { W as WEAR, smokeStain } from '../../kit/wear';
 import type { Kit } from '../../kit/Kit';
@@ -203,8 +204,10 @@ export function genPennsylvanian(c: GenCtx) {
     k.cyl(dx + 0.7, 0, dz + 0.3, 0.012, 1.1, M.chrome, 5); k.cyl(dx + 0.7, 1.1, dz + 0.3, 0.22, 0.005, GILT, 12);
     G.bb(k, { x: bsx - bw / 2 + 1.2, z: bz1 - 0.45, yaw: 0 }, -0.75, 0, -0.3, 0.75, 1.3, 0.3, tint(M.black, '#141210'), 0.02, { collide: 'cover' });
   });
-  k.artSlot('sign', bsx, 3.35, bz1 - 0.27, 3.6, 0.6, 0, -1, undefined, undefined, 'int.pennsylvanian_cafe_rouge'); k.box(bsx - 0.94, 3.03, bz1 - 0.26, bsx + 0.94, 3.67, bz1 - 0.2, tint(M.black, '#120e0c'), { occlude: false }); for (const sx of [-0.7, 0.7]) k.tube([bsx + sx, 3.67, bz1 - 0.23], [bsx + sx, 5.2, bz1 - 0.23], 0.006, M.steel, 4);    // The Carmine Room (red neon script) over the bandstand
+  k.artSlot('sign', bsx, 3.35, bz1 - 0.37, 3.6, 0.6, 0, -1, undefined, undefined, 'int.pennsylvanian_cafe_rouge'); k.box(bsx - 0.94, 3.03, bz1 - 0.36, bsx + 0.94, 3.67, bz1 - 0.31, tint(M.black, '#120e0c'), { occlude: false }); for (const sx of [-0.7, 0.7]) k.tube([bsx + sx, 3.67, bz1 - 0.335], [bsx + sx, 5.2, bz1 - 0.335], 0.006, M.steel, 4);    // The Carmine Room (red neon script) over the bandstand
   for (const lx of [bsx - bw / 3, bsx, bsx + bw / 3]) k.light(lx, Hb - 0.6, bz1 - bd / 2, [1.0, 0.86, 0.62], 1.6, 'shade', 0, 2);
+  footlights(k, bsx - bw / 2 + 0.1, bsx - 0.7, bz1 - bd + 0.03, 0.6); footlights(k, bsx + 0.7, bsx + bw / 2 - 0.1, bz1 - bd + 0.03, 0.6);
+  for (const lx of [-0.33, 0.33]) k.light(bsx + bw * lx, 0.95, bz1 - 0.95, [1.0, 0.76, 0.46], 0.95, 'bulb');   // what the footlights throw up the curtain
   k.slot('bandleader', bsx, 0.6, bz1 - bd + 0.6, 0);
   // parquet dance floor in the middle, ten round tables around it, chandeliers
   const dfx0 = bsx - 2.6, dfx1 = bsx + 2.6, dfz0 = bz1 - bd - 5.2, dfz1 = bz1 - bd - 0.4;
@@ -330,9 +333,8 @@ function hpDress(k: Kit, g: { x0: number; x1: number; W: number; H: number; zl: 
     for (const [ya, yb] of [[1.5, 1.545], [Hb - 1.3, Hb - 1.255]]) k.box(xa, ya, za, xb, yb, zb, GILT, { occlude: false });
     for (const zz of [za, zb - 0.045]) k.box(xa, 1.5, zz, xb, Hb - 1.255, zz + 0.045, GILT, { occlude: false });
   }
-  // a pleated red velvet drape behind the bandstand (alternating depth reads as folds)
-  coarse(k, 99, () => { for (let x = bsx - bw / 2, q = 0; x < bsx + bw / 2 - 0.01; x += k.low ? 0.5 : 0.25, q++) k.box(x, 0.6, bz1 - 0.14 - (q % 2) * 0.06, Math.min(x + (k.low ? 0.5 : 0.25), bsx + bw / 2), Hb - 0.55, bz1 - 0.06, tint(M.fabricRust, q % 2 ? '#7a1414' : '#8e1c1a'), { occlude: false }); });
-  k.box(bsx - bw / 2 - 0.1, Hb - 0.85, bz1 - 0.22, bsx + bw / 2 + 0.1, Hb - 0.5, bz1 - 0.04, tint(M.fabricRust, '#6a1010'), { occlude: false });   // the valance
+  // a red velvet stage curtain behind the bandstand, lit from below by the footlights
+  stageCurtain(k, bsx - bw / 2, bsx + bw / 2, bz1 - 0.04, 0.6, Hb - 0.52, tint(M.fabricRust, '#8e1c1a'), tint(M.fabricCamel, '#c49a48'));
   // a waiter's sideboard with stacked plates and folded napkins near the service doors; corner plants
   k.at(0, () => {
     const sbz = svc.z1 + 1.6, sbx = xb1 - 0.35;

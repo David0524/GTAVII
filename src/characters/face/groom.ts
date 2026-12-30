@@ -37,6 +37,7 @@ export interface GroomLook { colour: string; grey: number; gloss?: number; curly
 const lookOf = (k: GroomLook): Look => ({ hair: new THREE.Vector3(...(natural(lin(k.colour)) as [number, number, number])), grey: k.grey, rough: 0.34 + 0.3 * (k.curly ?? 0), spec: 0.55 + 0.6 * (k.gloss ?? 0) });
 let shared: HairNodeMaterial | null = null;
 /** one for everybody's grown hair: colour, grey, gloss and curl come from the mesh (userData.look) */
+export const groomKind = () => (sheet ? material() : null); // (the warm-up's: its graph is built round the sheet, so not before that is in)
 function material() {
   if (shared) return shared;
   const m = new HairNodeMaterial({ side: THREE.DoubleSide }), t = texture(sheet!, uv()), a = attribute('gm', 'vec4'); // gm: along the lock, over the scalp, the lock's own number, hairline weight

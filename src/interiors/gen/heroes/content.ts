@@ -4,6 +4,7 @@
  * resolver from narrative's address like every hero. Built with the same kit; lighting comes with the PBR foundation.
  * Imports go to the kind modules directly (not gen/registry) to avoid an import cycle.
  */
+import { genHanyang } from './hanyang';
 import { genVelvetMoon } from './velvetMoon';
 import { M, tint } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
@@ -200,15 +201,6 @@ const DRESS: Record<string, Dress> = {
   'interior.herald_lunch_counter': (k, b) => { k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.0, (b[2] + b[5]) / 2, 'U-shaped counter (the fur salon is one floor up)');
     // M12: Ruth on the second stool from the end, Teddy beside her (Delphine photographs the two); empty unless a scene fills them
     const st = k.stools, n = st.length; if (n > 3) for (const [role, q] of [['ruth_calloway', st[n - 2]], ['teddy_arce', st[n - 3]]] as const) k.slot(role, q[0], b[1], q[1], q[2], { pose: 'sit', seat: q[3] }); },
-  // Hanyang House: dining room and the back room for the kye meetings
-  'interior.hanyang_house': (k, b) => { k.marker('wait', b[3] - 1.2, b[1] + 0.5, b[5] - 0.8, 'back room (kye meetings)');
-    // the back room: Mrs. Baek's table for the kye, four chairs, and the gray steel cabinet with the ledger at her elbow (M23, M31)
-    const bi = k.cells.findIndex((c) => c.name === 'back'); if (bi < 0) return; const prev = k.cur, B = k.cells[bi].box, y = B[1], tx = B[0] + 1.75, tz = (B[2] + B[5]) / 2; k.use(bi);
-    P.table(k, { x: tx, z: tz, yaw: 0 }, 1.1, 0.75, tint(M.formicaCream, '#c9c2b0'));
-    for (const [dx, dz, a] of [[-0.86, 0, Math.PI / 2], [0.86, 0, -Math.PI / 2], [0.1, -0.72, 0], [0.1, 0.72, Math.PI]]) P.chair(k, { x: tx + dx, z: tz + dz, yaw: a + Math.PI }, M.wood);
-    P.fileCabinet(k, { x: B[0] + 0.69, z: tz + 0.85, yaw: -Math.PI / 2 }); k.bbox(tx - 0.2, y + 0.77, tz + 0.05, 0.16, 0.02, 0.11, 0.1, tint(M.paper, '#3c2a22'), 0.004);
-    k.slot('mi_sook_baek', tx - 0.86, y, tz, Math.PI / 2, { pose: 'sit', seat: 0.46 }); k.slot('kye_guest', tx + 0.86, y, tz, -Math.PI / 2, { pose: 'sit', seat: 0.46 });
-    k.marker('prop', B[0] + 0.3, y + 1.0, tz + 0.85, 'the steel cabinet (the kye ledger)'); k.use(prev); },
   // Shamrock Rail (8th Ave bar): the bar kind; Royal Cafeteria: the diner kind (self-service line marker)
   'interior.shamrock_rail': (k, b) => { k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.6, b[5] - 0.05, 1.4, 0.35, 0, -1); },
   'interior.royal_cafeteria': (k, b) => { k.shop = 'shop.royal_cafeteria'; k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 1.5, 'cafeteria line (trays, steam table)', { yaw: 0, shop: 'shop.royal_cafeteria' });
@@ -234,7 +226,7 @@ export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: 
   'interior.kallis_salon': { base: (c) => R.genClothing(c, 'fur_showroom'), width: 8, cond: 3 },
   'interior.iron_gate': { base: (c) => genDiner(c, false), width: 8, cond: 2 },
   'interior.herald_lunch_counter': { base: (c) => genDiner(c, false), width: 8, cond: 2 },
-  'interior.hanyang_house': { base: (c) => genDiner(c, false), width: 7, cond: 3 },
+  'interior.hanyang_house': { base: genHanyang, width: 7, cond: 3 },
   'interior.shamrock_rail': { base: genBar, width: 7, cond: 1 },
   'interior.royal_cafeteria': { base: (c) => genDiner(c, true), width: 9, cond: 2 },
   'interior.feld_loft': { base: genLoft, width: 10, cond: 1, minFloors: 6 },
@@ -246,7 +238,7 @@ const SET_OF: Record<string, SetKind> = {
   'interior.marty_back_room': 'shop', 'interior.krause_hardware': 'shop', 'interior.dukes_garage': 'workshop', 'interior.taxi_bureau': 'office',
   'interior.ticker_bureau': 'office', 'interior.telegraph_office': 'office', 'interior.beauty_shop': 'shop',
   'interior.carriers_garage': 'workshop', 'interior.kallis_salon': 'shop', 'interior.iron_gate': 'bar', 'interior.herald_lunch_counter': 'bar',
-  'interior.hanyang_house': 'bar', 'interior.shamrock_rail': 'bar', 'interior.royal_cafeteria': 'bar', 'interior.feld_loft': 'workshop',
+  'interior.shamrock_rail': 'bar', 'interior.royal_cafeteria': 'bar', 'interior.feld_loft': 'workshop',
 };
 
 /** Side rooms too deep to dress densely: the accessible zone ends here (metres from the front), behind a locked staff door. */

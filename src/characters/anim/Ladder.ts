@@ -28,6 +28,8 @@ export interface LadderSpec {
   exit?: [number, number];
   /** a ladder that leans away from the climber, a fire escape's steep stair: meters in for each meter up (0.3: about 73 degrees) */
   lean?: number;
+  /** how far past the top one ends up standing (m), when the place is small */
+  past?: number;
 }
 export interface Limb { p: THREE.Vector3; /** 0: hangs free */ w: number }
 export interface ClimbPose {
@@ -142,7 +144,7 @@ export class LadderClimb {
 
   /** Off at the top: the left foot over, the weight on it, the right after, and up; hands press down on the edge or the rails, then let go. */
   private getOff(P: ClimbPose) {
-    const sp = this.spec, land = sp.land ?? sp.top, over = sp.top - land > 0.15, T = this.t / this.offT, y0 = this.bodyY(this.s1), root0 = P.root.clone(), far = over ? -0.62 : -0.5;
+    const sp = this.spec, land = sp.land ?? sp.top, over = sp.top - land > 0.15, T = this.t / this.offT, y0 = this.bodyY(this.s1), root0 = P.root.clone(), far = sp.past !== undefined ? -sp.past : over ? -0.62 : -0.5;
     if (sp.exit) return this.stepAcross(P, sp.exit, land, T, y0, root0);
     // up first, then in, then (behind a parapet) down
     const up = ease(0, 0.55, T), inw = ease(0.22, 0.95, T), y = y0 + (Math.max(sp.top - (over ? 0.45 : 0.06), y0) - y0) * up; P.root.copy(root0); this.place(P.root, 0, y + (land - y) * ease(0.6, 1, T), HIPS - (sp.lean ?? 0) * 0.6 + (far - HIPS + (sp.lean ?? 0) * 0.6) * inw);

@@ -7,6 +7,7 @@
  * References (pass 3, references/contact/pass3_hospital.jpg): curved nurses' station (loc_2018730393), ward curtain
  * tracks (loc_2026168461), tile wards and iron beds (loc_2006678922/-923), corridors (documerica_558171).
  */
+import { rubbed } from '../../kit/wear';
 import { M, tint } from '../../kit/materials';
 import type { Kit, V3 } from '../../kit/Kit';
 import * as P from '../../kit/props';
@@ -397,10 +398,10 @@ export function genHospitalER(c: GenCtx) {
 
   // ------------------------------------------------ art pass v4 (oversight 9 Dec, precinct standard): legible paper,
   // people-sized clutter, gurney-scarred walls
-  const SCUFF = tint(M.plasterGreen, '#6e7866'), BUMP = tint(M.concrete, '#4e4a42');
-  const wearW = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number, y0: number, y1: number, m: typeof SCUFF) => {
+
+  const wearW = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number, y0: number, y1: number) => {
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
-    for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n); q++) { const s0 = r.range(0.1, L - 0.4), s1 = s0 + r.range(0.15, 0.6), y = r.range(y0, y1), p0x = ax + ux * s0 + nx * 0.005, p0z = az + uz * s0 + nz * 0.005, p1x = ax + ux * s1 + nx * 0.007, p1z = az + uz * s1 + nz * 0.007; k.box(Math.min(p0x, p1x), y, Math.min(p0z, p1z), Math.max(p0x, p1x), y + r.range(0.015, 0.06), Math.max(p0z, p1z), m, { occlude: false }); }
+    for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n); q++) { const s0 = r.range(0.1, L - 0.4), s1 = s0 + r.range(0.15, 0.6), y = r.range(y0, y1); rubbed(k, ax, az, ux, uz, nx, nz, s0, s1, y + r.range(0.015, 0.06) / 2); }
   };
   const wheelchair = (x: number, z: number, yaw: number) => {
     const f = { x, z, yaw }, seg = k.low ? 6 : 12, CH = tint(M.chrome, '#b8b8b0');
@@ -417,14 +418,14 @@ export function genHospitalER(c: GenCtx) {
   // the front wall's inside face: a clinic notice, a parody soft-drink card, chair-back scuffs
   k.artSlot('notice', wx0 + 3.4, 1.75, WALL_T + 0.02, 0.5, 0.4, 0, 1, undefined, undefined, 'int.er_clinic');
   k.artSlot('poster', wx1 - 1.5, 1.75, WALL_T + 0.02, 0.5, 0.7, 0, 1, undefined, 'brand.pep_up');
-  wearW(wx0 + 0.2, WALL_T + 0.006, wx1 - 0.2, WALL_T + 0.006, 0, 1, 8, 0.3, 1.0, SCUFF);
+  wearW(wx0 + 0.2, WALL_T + 0.006, wx1 - 0.2, WALL_T + 0.006, 0, 1, 8, 0.3, 1.0);
   { let n = 0; for (let z = WALL_T + 1.2; z < zWait - 1.6; z += 1.1) for (let x = wx0 + 0.6; x < wx0 + W * 0.5; x += 0.55) { if ((n++ * 7) % 5 !== 1) continue; const c2 = ['#c83a2a', '#2a5a9a', '#e8c040', '#3a8a5a'][n % 4]; k.box(x - 0.11, 0.5, z - 0.12, x + 0.09, 0.507, z + 0.06, tint(M.paper, c2), { occlude: false }); } }
-  wearW(wx0, zWait - 0.1, wx0, WALL_T + 0.1, 1, 0, 8, 0.8, 0.95, SCUFF);
+  wearW(wx0, zWait - 0.1, wx0, WALL_T + 0.1, 1, 0, 8, 0.8, 0.95);
   for (let q = 0; q < 5; q++) k.artSlot('notice', tx0 - 1.08 + q * 0.19, 1.42 + (q % 2) * 0.25 + 0.012 * Math.sin(q * 3), zWait - 0.018, 0.15, 0.235, 0, -1, undefined, undefined, `int.er_memo_${q + 1}`);
   k.at(0, () => wheelchair(wx1 - 1.3, WALL_T + 0.6, 0.4));
   // over the swing doors, a sign; gurney-bumper scars either side
   k.artSlot('notice', doorX, 2.32, zWait - 0.02, 0.9, 0.24, 0, -1, undefined, undefined, 'int.er_doors');
-  wearW(doorX + 0.8, zWait - 0.01, doorX + 2.2, zWait - 0.01, 0, -1, 4, 0.3, 0.55, BUMP); wearW(doorX - 2.2, zWait - 0.01, doorX - 0.8, zWait - 0.01, 0, -1, 4, 0.3, 0.55, BUMP);
+  wearW(doorX + 0.8, zWait - 0.01, doorX + 2.2, zWait - 0.01, 0, -1, 4, 0.3, 0.55); wearW(doorX - 2.2, zWait - 0.01, doorX - 0.8, zWait - 0.01, 0, -1, 4, 0.3, 0.55);
   // corridor: the nursing schedule, a crash cart by the bays, a second wheelchair, the triage side of the glass with its
   // chart rack and lamp (seen from the waiting room), gurney scars all along
   k.use(hall);
@@ -443,12 +444,12 @@ export function genHospitalER(c: GenCtx) {
       k.cyl(rx1 - 0.2, 1.04, zWait + 0.45, 0.07, 0.02, tint(M.enamelGreen, '#2e4a32'), 10); k.cyl(rx1 - 0.2, 1.06, zWait + 0.45, 0.012, 0.3, M.chrome, 5); k.cyl(rx1 - 0.2, 1.3, zWait + 0.45, 0.11, 0.12, tint(M.enamelGreen, '#2e4a32'), 10, { r1: 0.05 }); k.record('lamp_shade', rx1 - 0.31, 1.3, zWait + 0.34, rx1 - 0.09, 1.42, zWait + 0.56); }
   });
   k.light(tx1 - 0.7, 1.25, zWait + 0.45, [1, 0.86, 0.6], 1.6, 'shade');
-  wearW(x0 + 0.3, zHall1 - 0.006, x1 - 0.3, zHall1 - 0.006, 0, -1, 14, 0.3, 0.55, BUMP); wearW(x1 - 0.3, zWait + 0.006, x0 + 0.3, zWait + 0.006, 0, 1, 10, 0.3, 0.55, BUMP);
+  wearW(x0 + 0.3, zHall1 - 0.006, x1 - 0.3, zHall1 - 0.006, 0, -1, 14, 0.3, 0.55); wearW(x1 - 0.3, zWait + 0.006, x0 + 0.3, zWait + 0.006, 0, 1, 10, 0.3, 0.55);
   // bays: IV bags in use (a line down to the gurney), clipboards, the oxygen notice
   k.use(bays);
   for (let q = 0; q < nBays; q++) { const a = x0 + q * bw, b = a + bw - 0.05, px = b - 0.3, pz = zEnd - 0.4;
     k.cyl(px + 0.1, 1.62, pz, 0.045, 0.2, tint(M.glass, '#d8e4e0'), 8); k.tube([px + 0.1, 1.62, pz], [(a + b) / 2 + 0.25, 0.83, zEnd - bd / 2 + 0.2], 0.003, tint(M.glass, '#e0e8e8'), 3);
     k.box((a + b) / 2 - 0.12, 0.82, zEnd - bd / 2 - 0.55, (a + b) / 2 + 0.12, 0.83, zEnd - bd / 2 - 0.22, tint(M.woodDark, '#8a6a44'), { occlude: false }); k.box((a + b) / 2 - 0.1, 0.83, zEnd - bd / 2 - 0.52, (a + b) / 2 + 0.1, 0.832, zEnd - bd / 2 - 0.27, tint(M.paper, '#f0ead8'), { occlude: false }); }
   k.artSlot('notice', x0 + 0.02, 1.7, zEnd - 0.9, 0.4, 0.3, 1, 0, undefined, undefined, 'int.er_oxygen');
-  wearW(x0 + 0.2, zEnd - 0.006, bx1 - 0.2, zEnd - 0.006, 0, -1, 10, 0.3, 0.55, BUMP);
+  wearW(x0 + 0.2, zEnd - 0.006, bx1 - 0.2, zEnd - 0.006, 0, -1, 10, 0.3, 0.55);
 }

@@ -26,7 +26,7 @@ import { pbox as pbox2 } from '../../kit/props';
 
 type V2 = [number, number];
 /** The street front of a slice unit: the bay openings, glazing, transom, the street door and its portal. */
-function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMat: Mat) {
+export function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMat: Mat, /** two leaves in a metal frame with a saddle, push bars and kick plates, in this metal */ pair?: Mat) {
   const { k, unit: u } = c;
   const fo = facadeOpenings(u, c.b.year, c.b.fh);
   k.wall(0, WALL_T, u.w, WALL_T, 0, H, wall, 1, fo.map((q) => ({ s0: q.s0, s1: q.s1, y0: q.y0, y1: Math.min(q.y1, H - 0.05) })));
@@ -37,14 +37,17 @@ function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMat: Mat)
   // sun shafts through each window (engine lightShaft, sunGated: drawn only while the sun is on that glass, by clock)
   for (const q of fo) if (q.kind === 'window') k.shafts.push({ cell, from: [(q.s0 + q.s1) / 2, (q.y0 + Math.min(q.y1, H - 0.05)) / 2, WALL_T], normal: [0, 0, 1], dir: [0, -0.5, 0.866], length: 7, box: [q.s1 - q.s0, Math.min(q.y1, H - 0.05) - q.y0], color: [1.0, 0.92, 0.78], density: 0.035, sunGated: true });
   k.portalRect(cell, -1, d.s0, 0, d.s1, 0, 0, d.y1);
-  k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: cell, cellB: -1, mat: doorMat });
+  if (!pair) k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: cell, cellB: -1, mat: doorMat });
+  else { const J = 0.055, a = d.s0 + J, b = d.s1 - J, m = (a + b) / 2, top = d.y1 - J, B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => k.box(x0, y0, z0, x1, y1, z1, pair, { occlude: false });
+    B(d.s0 - 0.03, 0, -0.03, a, d.y1 + 0.02, 0.2); B(b, 0, -0.03, d.s1 + 0.03, d.y1 + 0.02, 0.2); B(a, top, -0.03, b, d.y1 + 0.02, 0.2); B(d.s0 - 0.03, 0, -0.06, d.s1 + 0.03, 0.016, 0.24); if (t) { B(t.s0 - 0.03, t.y0, 0, t.s0 + 0.03, Math.min(t.y1, H - 0.05), 0.14); B(t.s1 - 0.03, t.y0, 0, t.s1 + 0.03, Math.min(t.y1, H - 0.05), 0.14); }
+    k.door(`${u.id}:street`, a, 0.016, 0.12, m - a, top - 0.02, 0, -1, { street: true, glazed: true, push: true, cellA: cell, cellB: -1, mat: doorMat }); k.door(`${u.id}:street_b`, b, 0.016, 0.12, b - m, top - 0.02, Math.PI, 1, { glazed: true, push: true, cellA: cell, cellB: -1, mat: doorMat }); }
   return fo;
 }
 /** World -> unit-local (x along the frontage, z inward). */
 function local(c: GenCtx, p: V2): V2 { const u = c.unit, dx = p[0] - u.ox, dz = p[1] - u.oz; return [dx * u.ux + dz * u.uz, dx * u.nx + dz * u.nz]; }
 /** The side glass of a corner slice unit (its `sees` bays on another hero face): per bay, the clear span in unit-local
  *  coordinates [a, b] along that face line, plus the face line's ends clipped to the room. */
-function seesBays(c: GenCtx): { a: V2; b: V2 }[] {
+export function seesBays(c: GenCtx): { a: V2; b: V2 }[] {
   const sl = sliceUnit(c.unit); if (!sl) return [];
   const h = SLICE[sl.hero], out: { a: V2; b: V2 }[] = [];
   for (const s of sl.def.sees ?? []) {
@@ -54,7 +57,7 @@ function seesBays(c: GenCtx): { a: V2; b: V2 }[] {
   return out;
 }
 /** A glazed wall along one side of a room with street portals in it (the side windows of a corner shop). */
-function sideGlass(k: Kit, cell: number, A: V2, B: V2, H: number, mat: Mat, bays: { a: V2; b: V2 }[], top: number) {
+export function sideGlass(k: Kit, cell: number, A: V2, B: V2, H: number, mat: Mat, bays: { a: V2; b: V2 }[], top: number) {
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]), tx = (B[0] - A[0]) / L, tz = (B[1] - A[1]) / L;
   const sOf = (p: V2) => (p[0] - A[0]) * tx + (p[1] - A[1]) * tz;
   const ops = bays.map((q) => { const s0 = Math.min(sOf(q.a), sOf(q.b)), s1 = Math.max(sOf(q.a), sOf(q.b)); return { s0: Math.max(0.05, s0), s1: Math.min(L - 0.05, s1), y0: 0.55, y1: top }; }).filter((q) => q.s1 - q.s0 > 0.4);

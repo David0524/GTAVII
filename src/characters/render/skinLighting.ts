@@ -37,14 +37,14 @@ const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.include
 export const skinMRT = { enabled: false };
 
 import { outdoors, roomIndirect, roomKey } from './roomLight';
-import { frameUniform } from '../../render/frameUniform'; // (here, not among the first: integration took that line out while sheenU still needs it)
 type N = any;
 /** ?roomlight: skin takes a room's own light (roomLight.ts); off until interiors' lightAt answers in the game */
 const ROOM_LIGHT = false;   // roomPeople.ts wraps every lit material, this one too; with both on, each took the other's key away and faces went flat
 
 /** ?nosheen: without it; window.__sheen sets it live for a pair of pictures from one page */
 const SHEEN_K = !(typeof location !== 'undefined' && location.search.includes('nosheen'));
-export const sheenU: N = frameUniform(1); if (typeof window !== 'undefined') Object.defineProperty(window, '__sheen', { configurable: true, get: () => sheenU.value, set: (x: number) => { sheenU.value = x; } });
+export const sheenU: N = uniform(1); if (typeof window !== 'undefined') Object.defineProperty(window, '__sheen', { configurable: true, get: () => sheenU.value, set: (x: number) => { sheenU.value = x; } });
+const FACETS = typeof location !== 'undefined' && location.search.includes('facets');
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
   // at all, so deep skin, whose form reads through its sheen, went to black while the clothing next to it stayed lit
@@ -66,7 +66,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     if (SHEEN_K && m.skinWeightNode) {
       const v: N = normalView.dot(positionViewDirection).clamp(0, 1), up = (d: N) => d.y.mul(0.5).add(0.5).mul(0.7).add(0.3), rw: N = (positionViewDirection as N).negate().reflect(normalView).transformDirection(cameraWorldMatrix), nw: N = (normalView as N).transformDirection(cameraWorldMatrix);
       const open: N = ((m.specularIntensityNode ?? float(0.62)) as N).mul(1.6).clamp(0, 1), f: N = (float(1).sub(v).pow(4) as N).mul(0.1).add(0.032);
-      reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(1 / Math.PI).mul(up(rw).div(up(nw))).mul(f).mul(open).mul(m.skinWeightNode).mul(sheenU).mul(smoothstep(0.15, 0.6, eyeLight)));
+      reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(1 / Math.PI).mul(up(rw).div(up(nw))).mul(f).mul(open).mul(mix(float(1.9), float(0.45), smoothstep(0.34, 0.6, roughness))) /* oily forehead, nose and lids, matte cheeks */.mul(m.skinWeightNode).mul(sheenU).mul(smoothstep(0.15, 0.6, eyeLight)));
     }
     if (!NIGHT_RIM || !m.skinWeightNode) return;
     const sw: N = m.skinWeightNode;
@@ -99,8 +99,11 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     // skin shows as soft form in the shade rather than a red edge). Without it Odessa's shadow side went flat black
     // while the lit side was fine (oversight on board 113/114). Weighted to dark albedo: light skin is unchanged
     const darkW = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(sw);
-    const wrap = c01.mul(c01).mul(OLD_EDGE ? vec3(0.12, 0.04, 0.015) : vec3(0.13, 0.08, 0.06)).add((OLD_EDGE ? vec3(0.05, 0.018, 0.008) : vec3(0.11, 0.075, 0.06)).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.8, 0.66).mul(darkW).mul(DEEP_WRAP));
-    const pre = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
+    const wrap = c01.mul(c01).mul(OLD_EDGE ? vec3(0.12, 0.04, 0.015) : vec3(0.13, 0.08, 0.06)).add((OLD_EDGE ? vec3(0.05, 0.018, 0.008) : vec3(0.11, 0.075, 0.06)).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.9, 0.81).mul(darkW).mul(DEEP_WRAP));
+    const pre0 = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
+    // the body's skin is coarse: at the edge of its own shade the shadow map calls one triangle lit and the next not, and the light carried
+    // past the edge drew them as red wedges down a throat (low sun, board 2 of Delphine). There it is gone before that edge. ?facets
+    const pre: N = m.facetGuard && !FACETS ? pre0.mul(mix(float(1), smoothstep(0.0, 0.2, normalViewGeometry.dot(L)), sw)) : pre0;
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
     const halfDir = L.add(positionViewDirection).normalize();
@@ -169,12 +172,13 @@ export function updateCatchLight(scene: THREE.Object3D, camera: THREE.Camera, fr
     sunW = 0.6 * Math.min(1, Math.max(0, (_l.z + 0.1) / 0.5)) * Math.min(1, bi / (bi + eyeLight.value * 1.2 + 1e-3)); // (at most 0.6: a full pull put the glint off the visible cornea on half the faces)
     _t.lerp(_l, sunW).normalize();
   }
-  const x = Math.min(0.3, Math.max(-0.3, _t.x)), y = Math.min(0.06, Math.max(-0.04, _t.y)); // (0.15 put a high sun under the upper lid)
+  const x = Math.min(0.3, Math.max(-0.3, _t.x)), y = Math.min(0.06 - 0.022 * (1 - sunW), Math.max(-0.04, _t.y)); // (0.15 put a high sun under the upper lid)
   if (OLD_CATCH) return;
   catchDir.value.set(x, y, Math.sqrt(Math.max(0.5, 1 - x * x - y * y))).normalize();
   // a broad sky window, soft and dimmer per area; a sun window smaller and a little brighter
-  catchSize.value.set(0.09 - 0.03 * sunW, 0.056 - 0.018 * sunW);
-  catchGain.value = 0.85 + 0.35 * sunW;
+  // (without the sun the whole sky above the street lies in the eye: it was a dot under the lid, and the eyes looked dead in open shade)
+  catchSize.value.set(0.115 - 0.055 * sunW, 0.072 - 0.034 * sunW);
+  catchGain.value = 0.85 + 0.35 * sunW + 0.75 * (1 - sunW) * Math.min(1, eyeLight.value);
 }
 const OLD_CATCH = typeof location !== 'undefined' && location.search.includes('oldcatch');
 /** catch-light strength over the irradiance (?eyecatch=k; 0 = off) */
@@ -188,6 +192,8 @@ export class SkinNodeMaterial extends THREE.MeshSSSNodeMaterial {
   skinWeightNode: N = null;
   /** the eye's catch-light mask (render/materials.ts), added as sky reflection in the indirect pass */
   eyeCatchNode: N = null;
+  /** a coarse mesh: no direct light at the very edge of its own shade (direct) */
+  facetGuard = false;
   /** flags skin pixels for the SSS pass (an `sss` MRT output; ignored when the pass has no such target) */
   setup(builder: any) {
     if (skinMRT.enabled && this.skinWeightNode && !(this as any).mrtNode) (this as any).mrtNode = mrt({ output, sss: vec4(this.skinWeightNode, 0, 0, 1) });

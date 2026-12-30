@@ -442,10 +442,10 @@ export function handProp(kind: HandPropKind, bones: THREE.Bone[]): THREE.Object3
   } else if (kind === 'notepad') {
     add(pg('pad', () => { const g = new THREE.BoxGeometry(0.08, 0.01, 0.12); g.translate(0, 0.024, -0.01); return g; }), pm('pad', 0xd8d0b4, 0.8));
   } else if (kind === 'frank') {
-    // a frank in a bun, held in the fingers across the palm, mustard along the top
-    add(pg('bun', () => { const g = new THREE.CapsuleGeometry(0.02, 0.11, 4, 10); g.rotateX(Math.PI / 2); g.scale(1.1, 0.85, 1); g.translate(0, 0.028, 0.02); return g; }), pm('bun', 0xc89a5a, 0.85));
-    add(pg('frank', () => { const g = new THREE.CapsuleGeometry(0.0115, 0.14, 4, 10); g.rotateX(Math.PI / 2); g.translate(0.002, 0.046, 0.02); return g; }), pm('frank', 0x8a3a22, 0.45));
-    add(pg('mustard', () => { const g = new THREE.BoxGeometry(0.006, 0.003, 0.12); g.translate(0.002, 0.058, 0.02); return g; }), pm('mustard', 0xd8a818, 0.6));
+    // a frank in a bun, held in the fingers across the palm, its end out past the thumb (-x), mustard along the top
+    add(pg('bun', () => { const g = new THREE.CapsuleGeometry(0.02, 0.11, 4, 10); g.rotateZ(Math.PI / 2); g.scale(1, 0.85, 1.1); g.translate(0, 0.028, 0.02); return g; }), pm('bun', 0xc89a5a, 0.85));
+    add(pg('frank', () => { const g = new THREE.CapsuleGeometry(0.0115, 0.14, 4, 10); g.rotateZ(Math.PI / 2); g.translate(0, 0.046, 0.022); return g; }), pm('frank', 0x8a3a22, 0.45));
+    add(pg('mustard', () => { const g = new THREE.BoxGeometry(0.12, 0.003, 0.006); g.translate(0, 0.058, 0.022); return g; }), pm('mustard', 0xd8a818, 0.6));
   } else if (kind === 'pretzel') {
     add(pg('pretzel', () => { const g = new THREE.TorusGeometry(0.042, 0.011, 8, 18); g.rotateX(Math.PI / 2); g.scale(1, 1, 0.8); g.translate(0, 0.02, 0.03); return g; }), pm('pretzel', 0x9a5a22, 0.55));
   } else if (kind === 'cup') {

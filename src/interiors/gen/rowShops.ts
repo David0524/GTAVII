@@ -285,6 +285,6 @@ export function coffeeHero(c: GenCtx, s: ShopShell, sd: 'x0' | 'x1', cz: number,
     const PL = (a: number, o: number, cnt: number, rr: number) => { const p = A(a, 0.94, o); if (k.low) { k.cyl(p[0], 0.94, p[2], rr, cnt * 0.013, M.porcelain, 10); return; } for (let u = 0; u < cnt; u++) k.cyl(p[0] + (RB() - 0.5) * 0.004, 0.94 + u * 0.013, p[2] + (RB() - 0.5) * 0.004, rr * 0.62, 0.011, M.porcelain, 14, { r1: rr }); };
     for (let a = c0 - 0.2, q = 0; a > cz + (zEnd - cz) * 0.56 && q < 5; a -= 0.27, q++) PL(a, 0.4 - (q % 2) * 0.13, 7 + Math.floor(RB() * 9), q % 3 === 2 ? 0.085 : 0.125); }
   // light over the counter: a row of small enamel shades
-  for (let a = cz + 0.6; a < zEnd - 0.2; a += 1.45) { const p = A(a, 0, face - 0.3); P.pendant(k, p[0], p[2], s.H, Math.max(0.8, s.H - 2.35), 1.7, tint(M.enamelGreen, '#7a2e22')); }
+  for (let a = cz + 0.6; a < zEnd - 0.2; a += 1.45) { const p = A(a, 0, face - 0.3); P.pendant(k, p[0], p[2], s.H, Math.max(0.6, s.H - 2.55), 1.7, tint(M.enamelGreen, '#7a2e22')); }
   useWear(k, s, id, { tiles: tint(M.subway, '#5d8478') }); rowLight(k, s.cell, 1.6);
 }

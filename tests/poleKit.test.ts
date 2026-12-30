@@ -143,3 +143,12 @@ test('poles past the end distance are not drawn, come back when the camera does,
   }
   set.dispose();
 });
+
+test('the long signal arm: its head hangs at the end, high enough for a truck, on the chosen side', async () => {
+  const { ARM_OUT, ARM_UP, buildSignalArm, darkHeads, LENS_Y } = await import('../src/world/streets/poleKit');
+  for (const side of [1, -1] as const) for (const g of Object.values(buildSignalArm(side))) {
+    const p = g.attributes.position; let out = 0, low = 9, top = 0; for (let i = 0; i < p.count; i++) { assert.ok(Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))); out = Math.max(out, p.getX(i) * side); top = Math.max(top, p.getY(i)); if (p.getX(i) * side > ARM_OUT - 1) low = Math.min(low, p.getY(i)); }
+    assert.ok(out > ARM_OUT && out < ARM_OUT + 0.4, `${out}`); assert.ok(low > 4.4, `${low} m over the road`); assert.ok(top > 6.7 && top < 6.9); assert.ok(g.index!.count / 3 < 2600, `${g.index!.count / 3}`);
+  }
+  assert.ok(LENS_Y[0] + ARM_UP < 5.6); assert.ok(darkHeads(-31, -19) && !darkHeads(-330, -900));
+});

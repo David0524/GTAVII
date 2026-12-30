@@ -6,6 +6,8 @@
  * Placement is by street and seeded by position, so a chunk's neighbor agrees with it. Nothing here collides or stands up: covers
  * and doors are flush. Places taken by furniture, trees and stairs come in through `avoid`.
  */
+import { SHEDS, shedPosts } from './sidewalkShed';
+import { runs } from './siteFence';
 import type { ChunkData, BuildingRec } from '../../shared/chunkFormat';
 import { GroundKind, Style } from '../../shared/chunkFormat';
 import type { HeightFn, MeshArrays } from '../meshBuilder';
@@ -120,7 +122,7 @@ function curbs(data: ChunkData, half: number, hf: HeightFn, ox: number, oz: numb
         const mit = (o: typeof e): V2 => { if (o.cut) return [e.nx, e.nz]; const mx = e.nx + o.nx, mz = e.nz + o.nz, l = mx * e.nx + mz * e.nz; return l < 0.5 ? [e.nx, e.nz] : [mx / l, mz / l]; }; // the corner's own outward direction, longer so both faces meet
         const m0 = mit(a), m1 = mit(b), stones = Math.max(1, Math.round(e.L / 1.83));
         for (let s = 0; s < stones; s++) {
-          const s0 = (e.L * s) / stones, s1 = (e.L * (s + 1)) / stones, wx = e.x + e.dx * (s0 + s1) / 2 + ox, wz = e.z + e.dz * (s0 + s1) / 2 + oz, bent = (o: typeof e) => !o.cut && o.nx * e.nx + o.nz * e.nz < 0.9, q = (s === 0 && bent(a)) || (s === stones - 1 && bent(b)) ? (hash(wx, wz) < 0.45 ? 0.975 : hash(wx, wz, 7) * 0.94) : hash(wx, wz) * (hash(wx, wz, 8) < 0.04 ? 0 : 0.94) + (hash(wx, wz, 8) < 0.04 ? 0.975 : 0), steel = road >= 15 ? hash(Math.floor(wx / 60), Math.floor(wz / 60), 3) < 0.6 : hash(Math.floor(wx / 60), Math.floor(wz / 60), 3) < 0.12;
+          const s0 = (e.L * s) / stones, s1 = (e.L * (s + 1)) / stones, wx = e.x + e.dx * (s0 + s1) / 2 + ox, wz = e.z + e.dz * (s0 + s1) / 2 + oz, bent = (o: typeof e) => !o.cut && o.nx * e.nx + o.nz * e.nz < 0.9, /* a round corner and the stone at either end of it are poured in one go: a lone granite stone between them reads as a gap */ round = (s === 0 && !a.cut && a.nx * e.nx + a.nz * e.nz < 0.9985) || (s === stones - 1 && !b.cut && b.nx * e.nx + b.nz * e.nz < 0.9985), q = round && hash(Math.round(wx / 14), Math.round(wz / 14), 9) < 0.85 ? 0.975 : (s === 0 && bent(a)) || (s === stones - 1 && bent(b)) ? (hash(wx, wz) < 0.45 ? 0.975 : hash(wx, wz, 7) * 0.94) : hash(wx, wz) * (hash(wx, wz, 8) < 0.04 ? 0 : 0.94) + (hash(wx, wz, 8) < 0.04 ? 0.975 : 0), steel = road >= 15 ? hash(Math.floor(wx / 60), Math.floor(wz / 60), 3) < 0.6 : hash(Math.floor(wx / 60), Math.floor(wz / 60), 3) < 0.12;
           const sink = steel ? 0 : (hash(wx, wz, 1) - 0.4) * 0.011, chip = !steel && hash(wx, wz, 2) < 0.24, C = 0.1 + 0.25 * hash(wx, wz, 4), at = s0 + 0.15 + hash(wx, wz, 5) * Math.max(0, s1 - s0 - C - 0.3);
           const st = chip && s1 - s0 > C + 0.35 ? [s0, at, at + C * 0.45, at + C, s1] : [s0, s1]; // a broken-off bit of nose
           const v0 = p.length / 3;
@@ -317,6 +319,16 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     counts.marks = (counts.marks ?? 0) + 1;
   }
   { const seen = new Set<string>(), A = o.drips ?? []; for (let k = 0; k < A.length; k += 4) { const x = A[k] + A[k + 2] * 0.12, z = A[k + 1] + A[k + 3] * 0.12, id = `${Math.round(x * 2)},${Math.round(z * 2)}`; if (seen.has(id)) continue; seen.add(id); const q = hash(x + ox, z + oz, 9), w = 0.5 + q * 0.5; if (q > 0.6 || !mine(x, z) || !onWalk(x, z) || built(x, z)) continue; D.stamp(x, z, Math.cos(q * 40), Math.sin(q * 40), w, w, LIFT * 0.6, [1, 0.92, 0.8], LAYER.drips); counts.drips = (counts.drips ?? 0) + 1; } }
+  // under a sidewalk shed nobody hoses and no rain rinses: a trodden gray lane, coffee and spit, black drips in rows below the deck's joints and at the curb's edge, rust round every post, plaster dust and mud along the fence
+  for (const q of SHEDS) {
+    const near_ = q.line.some(([x, z]) => Math.max(Math.abs(x - ox), Math.abs(z - oz)) < half + 130); if (!near_) continue; const R = seq(q.seed * 977 + 5);
+    for (const p of shedPosts(q)) { const x = p.x - ox, z = p.z - oz, w = 0.42 + R() * 0.3, v = 0.5 + R() * 0.3, sp = R() * 6.28; if (mine(x, z) && onWalk(x, z)) { D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w, LIFT * 0.55, [v * 1.5, v * 0.85, v * 0.5], LAYER.stain); counts.shed = (counts.shed ?? 0) + 1; } }
+    runs(q.line).forEach((r, k) => { const deep = q.depth[k], P = (s: number, d: number): V2 => [r.a[0] + r.t[0] * s + r.n[0] * d - ox, r.a[1] + r.t[1] * s + r.n[1] * d - oz], put = (s: number, d: number, w: number, l: number, layer: number, v: number, along = true, warm = 0.94) => { const [x, z] = P(s, d); if (!mine(x, z) || !onWalk(x, z) || built(x, z)) return; D.stamp(x, z, along ? r.t[0] : r.n[0], along ? r.t[1] : r.n[1], w, l, LIFT * (0.45 + R() * 0.3), [v, v * (0.98 + warm) / 2, v * warm], layer); counts.shed = (counts.shed ?? 0) + 1; };
+      for (let s = 1; s < r.len; s += 1.5 + R() * 1.4) { put(s, deep - 0.32 + (R() - 0.5) * 0.2, 0.6 + R() * 0.5, 0.45 + R() * 0.3, LAYER.drips, 0.45 + R() * 0.3); if (R() < 0.8) put(s + R(), deep * (0.2 + R() * 0.6), 0.9 + R() * 1.1, 0.8 + R() * 0.9, LAYER.stain, 0.3 + R() * 0.5); if (R() < 0.35) put(s + R(), deep * (0.3 + R() * 0.45), 1.2, 1.2, LAYER.gum, 1); }
+      // strips that are dark on one side and thin out to the other: from the fence, both ways from the middle of the walk, in from the posts
+      const wash = (s: number, from: number, to: number, v: number) => { const w = Math.abs(to - from) / 2, [x, z] = P(s + 1.1, (from + to) / 2); if (!mine(x, z) || !onWalk(x, z) || built(x, z)) return; const up = (r.t[0] * r.n[1] - r.t[1] * r.n[0] > 0) !== (to > from); D.rect(x, z, r.t[0], r.t[1], [[-1.1, s / 2.5], [1.1, (s + 2.2) / 2.5]], up ? [[-w, 0], [w, 1]] : [[-w, 1], [w, 0]], LIFT * 0.3, [v, v * 0.97, v * 0.93], LAYER.soot); counts.shed = (counts.shed ?? 0) + 1; };
+      for (let s = 0; s < r.len; s += 2.2) { const v = 0.8 + R() * 0.3, c = deep * (0.5 + Math.sin(s * 0.19 + q.seed) * 0.05); wash(s, 0.02, 0.95, v); wash(s, c, c - deep * 0.32, v * 1.25); wash(s, c, c + deep * 0.32, v * 1.25); wash(s, deep - 0.05, deep - 0.6, v); } });
+  }
   for (const b of data.buildings) if (b.minHeight <= 0) front(b);
   function front(b: BuildingRec) {
     const r = b.rings[0], n = r.length / 2; let area = 0; for (let k = 0; k < n; k++) { const j = (k + 1) % n; area += r[2 * k] * r[2 * j + 1] - r[2 * j] * r[2 * k + 1]; } const sg = area > 0 ? 1 : -1;

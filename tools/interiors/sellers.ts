@@ -12,7 +12,8 @@ const D = path.resolve(import.meta.dirname, '../../public/data'), A = process.ar
 /** a new game's first step (the Flatiron's prow) */
 const [sx, sz] = opt('--at', '40,30').split(',').map(Number), HOMES = /^(tenement|loft|sro|apartment_lobby|church|union_hall)$/;
 const idx = decodeIndex(JSON.parse(fs.readFileSync(path.join(D, 'interiors/index.json'), 'utf8')) as WireIndex, () => undefined);
-const shops = new Map((JSON.parse(fs.readFileSync(path.resolve(D, '../../content/shops.json'), 'utf8')).shops as { id: string; type: string }[]).map((s) => [s.id, s.type]));
+const shops = new Map((JSON.parse(fs.readFileSync(path.resolve(D, '../../content/shops.json'), 'utf8')).shops as { id: string; type: string; for?: string[] }[]).map((s) => [s.id, s.type]));
+const FOR = new Map((JSON.parse(fs.readFileSync(path.resolve(D, '../../content/shops.json'), 'utf8')).shops as { id: string; for?: string[] }[]).flatMap((s) => (s.for ?? []).map((k) => [k, s.id] as [string, string])));   // the engine gives an ordinary counter the shop of its kind
 const FOOD = /diner|newsstand|food_counter|bar|concession|deli|bodega|coffee|cafe|candy|liquor/;
 export interface Seller { id: string; kind: string; x: number; z: number; d: number; counter: boolean; shop?: string; food: boolean }
 const out: Seller[] = [], chunks = new Map<string, ReturnType<typeof readChunk>['buildings']>();
@@ -20,7 +21,7 @@ for (const b of idx.buildings) for (const u of b.units) {
   if (u.locked || HOMES.test(u.kind)) continue; const key = `${b.i}_${b.j}`;
   if (!chunks.has(key)) { const q = fs.readFileSync(path.join(D, `chunks/${key}.bin`)); chunks.set(key, readChunk(q.buffer.slice(q.byteOffset, q.byteOffset + q.byteLength) as ArrayBuffer).buildings); }
   const rec = chunks.get(key)!.find((q) => q.id === b.id), ring = rec ? Array.from(rec.rings[0], (v, n) => v + ((n % 2 ? b.j : b.i) + 0.5) * 200) : null;
-  const m = buildInterior({ unit: u, building: b, quality: 'low', ring, street: '', noBake: true } as never).markers.filter((q) => q.type === 'shop' || q.type === 'service'), s = m.find((q) => q.shop)?.shop;
+  const m = buildInterior({ unit: u, building: b, quality: 'low', ring, street: '', noBake: true } as never).markers.filter((q) => q.type === 'shop' || q.type === 'service'), s = m.find((q) => q.shop)?.shop ?? (m.some((q) => q.type === 'shop') ? FOR.get(u.kind) : undefined);
   const x = u.ox + u.ux * u.door.t, z = u.oz + u.uz * u.door.t; out.push({ id: u.id, kind: u.kind, x, z, d: Math.hypot(x - sx, z - sz), counter: m.length > 0, shop: s && shops.has(s) ? s : undefined, food: !!s && FOOD.test(shops.get(s) ?? '') });
 }
 out.sort((a, b) => a.d - b.d); const n = +opt('--list', '25');

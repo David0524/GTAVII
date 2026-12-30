@@ -67,7 +67,7 @@ export interface IndexFile {
  *   flags: 1 avenue, 2 locked, 4 inward normal is +90deg from u (else -90deg), 8 roof access
  */
 /** heroes whose street door keeps hours (the others are open whenever a scene needs them): Abend works 10:00 to 02:00 */
-export const HERO_HOURS: Record<string, [string, string]> = { 'interior.abend_bail': ['10:00', '02:00'] };
+export const HERO_HOURS: Record<string, [string, string]> = { 'interior.abend_bail': ['10:00', '02:00'], 'interior.mad_telegraph': ['07:00', '01:00'] /* Frankly Orange */ };
 export interface WireIndex { v: 2; streets: string[]; kinds: string[]; districts: string[]; coverage: Record<string, number>; b: unknown[][] }
 const r2 = (v: number, p = 100) => Math.round(v * p) / p;
 export function encodeIndex(f: IndexFile, kindHours: (k: string) => [string, string] | undefined): WireIndex {

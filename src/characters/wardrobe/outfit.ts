@@ -303,12 +303,13 @@ function grownShoes(s: ShoesDesc, bottom: BottomDesc, age: number): ShoesDesc {
   return { ...s, kind: 'pump', color: pale ? LEATHER.tan : s.color, sole: 0.01, heel: 0.055, shaft: undefined, strap: false };
 }
 function glasses(rng: Rng, age: number, male: boolean, warm: boolean): GlassesDesc | null {
+  // (who of the street keeps them, one man in four and one woman in six, is thinned by the seed in generateOutfit: the crowd's pictures are made with that. Agreed with faces, 30 Dec)
   const p = age >= 40 ? 0.45 : 0.2;
   if (rng.chance(p)) {
     const kind = !male && age > 45 && rng.chance(0.4) ? 'catEye' : rng.weighted([['horn', 2], ['clear', 2], ['aviator', male ? 1 : 0.6]] as const);
-    return { kind, frame: rng.pick([METAL.blackFrame, METAL.tortoise, METAL.gold, METAL.silver]), tint: kind === 'aviator' && rng.chance(0.3) ? 0.3 : 0, scale: rng.range(1.2, 1.5) };
+    return { kind, frame: rng.pick([METAL.blackFrame, METAL.tortoise, METAL.gold, METAL.silver]), tint: kind === 'aviator' && rng.chance(0.3) ? 0.3 : 0, scale: rng.range(0.98, 1.1) };
   }
-  if (warm && rng.chance(0.15)) return { kind: rng.chance(0.5) ? 'aviator' : 'sun', frame: rng.pick([METAL.gold, METAL.blackFrame, METAL.tortoise]), tint: rng.range(0.6, 0.85), scale: rng.range(1.2, 1.45) };
+  if (warm && rng.chance(0.15)) return { kind: rng.chance(0.5) ? 'aviator' : 'sun', frame: rng.pick([METAL.gold, METAL.blackFrame, METAL.tortoise]), tint: rng.range(0.6, 0.85), scale: rng.range(1.02, 1.16) };
   return null;
 }
 const OLD_CUT = typeof location !== 'undefined' && location.search.includes('oldcut');

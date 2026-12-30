@@ -12,6 +12,7 @@
  * inward normal on the left), so a unit's origin is the face point at its far edge (the larger s).
  */
 import liveBays from './liveBays.json';
+import gone from './goneBays.json';
 export interface SliceFace { a: [number, number]; b: [number, number]; margin: number; bay: number; street: string; /** pier centres measured by exteriors (docs/exteriors/row_bays.json), for fronts not on an even bay */ edges?: number[]; /** top of the glass and of the door leaf over the pavement (m) */ head?: number; doorH?: number }
 export interface SliceUnit {
   id: string;
@@ -136,6 +137,8 @@ export function unitSpan(f: SliceFace, u: { from: number; to: number; span?: [nu
   const e = bayEdges(f), n = e.length - 1;
   return [u.from < 0 ? 0 : e[u.from], u.to >= n ? len(f) : e[u.to + 1]];
 }
+/** bays whose room is not in the index (tools/interiors/goneBays.ts): the front shows its own mapped window there, its door shut */
+const GONE = new Set(gone as string[]);
 export interface SliceBay { unit: string | null; door: { s: number; w: number; h: number } | null }
 /** For the exteriors facade kit: per bay of a hero face, the unit behind its glass and the door in it (s from the face's a end). */
 /**
@@ -162,7 +165,7 @@ export function sliceBays(hero: string, face: number): SliceBay[] {
     const mark = (fi: number, a: number, b: number, door: boolean) => {
       if (fi !== face) return;
       for (let i = Math.max(0, a); i <= Math.min(out.length - 1, b); i++) {
-        out[i].unit = u.id;
+        out[i].unit = GONE.has(`${hero}/${u.id}`) ? null : u.id;
         if (door && i === u.door) { const w = u.doorW ?? 1.0; out[i].door = { s: u.doorS ?? (e[i] + e[i + 1]) / 2, w, h: f.doorH ?? (w > 1.2 ? 2.6 : 2.3) }; }
       }
     };
@@ -185,6 +188,17 @@ for (const [hero, h] of Object.entries(SLICE)) for (const def of h.units) {
 /** The index stores no ids for generated units (decode numbers them by position), so a slice unit is found by its id
  *  (heroes) or else by its origin and width. */
 export function sliceUnit(u: { id: string; ox: number; oz: number; w: number }): SliceLocal | undefined { return byId.get(u.id) ?? byKey.get(key(u.ox, u.oz, u.w)); }
+/** '<front id>/<room id>' of the rooms the fronts expect and `units` (the whole index) does not have */
+export function goneBays(units: Iterable<{ ox: number; oz: number; ux: number; uz: number; nx: number; nz: number; w: number }>): string[] {
+  // by place, not by name: two fronts may name the same room, and a room may have been fitted a hand's breadth beside its bay
+  const all = [...units];
+  return Object.entries(SLICE).flatMap(([hero, h]) => h.units.filter((d) => {
+    const f = h.faces[d.face], [s0, s1] = unitSpan(f, d), L = len(f), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L, x = f.a[0] + tx * s1, z = f.a[1] + tz * s1;
+    return !all.some((u) => { if (Math.abs(u.ox - x) > 60 || Math.abs(u.oz - z) > 60 || u.nx * -tz + u.nz * tx > -0.9) return false; // (it looks out of the same wall)
+      const off = Math.abs((u.ox - f.a[0]) * -tz + (u.oz - f.a[1]) * tx), a = (u.ox - f.a[0]) * tx + (u.oz - f.a[1]) * tz, b = a + (u.ux * tx + u.uz * tz) * u.w;
+      return off < 0.8 && Math.min(s1, Math.max(a, b)) - Math.max(s0, Math.min(a, b)) > (s1 - s0) * 0.5; });
+  }).map((d) => `${hero}/${d.id}`));
+}
 /** Building ids the slice lays out (buildIndex replaces their units on the listed faces). */
 export const SLICE_BUILDINGS = new Map(Object.entries(SLICE).filter(([hero]) => SLICE_OWN.has(hero)).map(([hero, h]) => [h.building, hero]));
 

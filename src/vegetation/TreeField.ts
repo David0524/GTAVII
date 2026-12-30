@@ -11,13 +11,15 @@
  */
 import * as THREE from 'three/webgpu';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
-import { speciesByKind } from './gen/species';
+import { FORMS, speciesByKind } from './gen/species';
 import { TreeKit, vegUniforms, type LodName } from './TreeKit';
 import { loadTexture } from '../render/Textures';
 import { Impostors } from './Impostors';
 import { BRYANT_HEDGES, plantBryant } from './bryant';
 import { plantSquares } from './squares';
 import { setCrowns } from './crowns';
+import { parkLife } from '../wildlife/ParkLife';
+import { standing, trunkProfile, type Profile, type Trunk } from '../wildlife/trunks';
 import { inPenn, railsHere } from './penn';
 import { Florists, type Shop } from './Florists';
 import { streetPlan, type Pit } from './streetPlan';
@@ -86,7 +88,7 @@ export class TreeField {
   roots: SurfaceRoots | null = null;
   flowers: FlowerBeds | null = null;
   ivy: Ivy | null = null;
-  private drips: Drips | null = null;
+  private drips: Drips | null = null; private trunks: Trunk[] = [];
   /** true once park furniture from exteriors' kit is built: Parks skips its own (ENGINE_REQUESTS vegetation 3) */
   get dressesPark() { return !!this.dressing?.dressed; }
   /** sidewalk tree pits, standing tree or not (streetPlan.ts) */
@@ -203,6 +205,10 @@ export class TreeField {
       this.m.compose(this.p.set(it.x, it.y - 0.05 * it.s, it.z), this.q.setFromEuler(this.e), this.s.set(it.sw, it.s, it.sw)).toArray(mats4, i * 16);
       data.set([it.yaw, it.s, it.sw, this.kit.variants[it.variant].kind, it.phase, it.tint, it.thick, this.kit.variants[it.variant].form], i * 8);
     });
+    { // the park trunks squirrels climb, off the reduced bark (the same limbs)
+      const prof = new Map<number, Profile>(), P = (v: number) => prof.get(v) ?? prof.set(v, trunkProfile(this.kit.geometry(v, 'lod1').bark.getAttribute('position').array)).get(v)!;
+      this.inst.forEach((it, i) => { if (!it.park || it.dead) return; const sp = FORMS[this.kit.variants[it.variant].form]; this.trunks.push(standing(P(it.variant), new THREE.Matrix4().fromArray(mats4, i * 16), it.y, it.yaw, it.sw, it.s, it.thick, sp.crownBase * sp.H * 1.2)); });
+    }
     data.copyWithin(N * 8, 0, N * 8); // the second copy, for the bark's second set of numbers
     const treeTex = new THREE.DataTexture(data, N * 4, 1, THREE.RGBAFormat, THREE.FloatType); treeTex.name = 'vegetation:trees'; treeTex.needsUpdate = true;
     const mats = this.kit.materials(treeTex);
@@ -250,6 +256,7 @@ export class TreeField {
         .catch((e) => console.warn('[vegetation] lawns', e));
       this.lawns?.setTrees(this.trees.filter((t) => t[2] >= 13).map((t) => [t[0], t[1]]));
       if (this.lawns) this.ground?.clipToLawn((x: number, z: number) => this.lawns!.lawnAt(x, z)); // decals stay off walks and pavement
+      if (this.lawns) { const L = this.lawns; parkLife.plant(this.trunks, (x, z) => L.lawnAt(x, z), (x, z) => heightAt(x, z) + CURB_HEIGHT); }
       // weeds at the rail bases (High/Ultra, inside the tuft radius): ?novegrailweeds
       if (this.lawns) await fetch(`${this.dataBase}parks.json`).then((r) => r.json()).then((d) => { this.lawns!.setRails(railsHere(d.rails)); this.lawns!.setBenches(d.benches ?? []); this.lawns!.setPits(this.pits); }).catch(() => undefined);
       // shrub borders inside the Madison hoop fences (eye-level pass): ?novegshrubs
