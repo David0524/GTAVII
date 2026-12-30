@@ -30,6 +30,17 @@ Broadway at W 37th counts after all: the set of fronts that "waited" there is a 
 
 The step gives Times Square its traffic lanes and redraws those at Madison Square, so the two builds do not show the same traffic: the main thread at Times Square pays for cars that were not there before, and part of the gain at W 23rd is fewer cars.
 
+## The High walk's crash: the test machine's memory (12-30)
+High, WebGL2, look we ship, real-time walk of 2.5 minutes round Madison Square by day, memory read every 3 to 5 s:
+| | most for the page | most for the drawing process | most together | ended |
+|---|---|---|---|---|
+| c96fa64fc alone | 3.6 GB | 3.6 GB | 7.0 GB | fine |
+| 9bcaf1b92 alone | 4.2 GB | 3.7 GB | 7.7 GB | fine |
+| two pages of c96fa64fc | 4.0 GB | 3.6 GB | 13.3 GB | killed by the system for lack of memory (kernel log, oom-kill, 3.96 GB page) |
+
+One page alone rises while the streets load and then stays level; no sign of a leak in 2.5 minutes, which says nothing about hours. The two crashes with five places on 12-25 were not logged; the same cause is likely. In software the drawing process holds what would sit on a graphics card.
+So High walks are timed one page at a time.
+
 ## State of every figure at the end
 | Figure | State |
 |---|---|
