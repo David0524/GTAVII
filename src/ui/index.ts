@@ -187,7 +187,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     ['garage', (p) => garage.openGarage(p.car)],
     ['leads', (p) => leads.openPicker(p.reason === 'bail' ? 'bail' : 'switch')],
     ['weapons', () => weapons.openSelect()],
-    ['wait', () => waitPrompt.ask({ mission: 'm.demo', title: 'Dusk on Broadway: meet Mayhew at the Flatiron', windowStart: '21:00', windowEnd: '03:00' }, () => {})],
+    ['wait', () => waitPrompt.ask({ mission: 'mission.night_desk', title: 'Night Desk', windowStart: '23:00', windowEnd: '03:00' }, () => {})],
     ['sleep', () => sleep.openMenu()],
     ['carlot', (p) => carLot.openLot(p.lot ?? 'sal')],
     ['home', () => home.openHome()],

@@ -183,6 +183,7 @@ export class MockHost implements UiHost {
     };
   }
   objective() { return this.obj; }
+  placeAt(ref: string) { return { x: ref.length * 7, z: -ref.length * 11 }; }
   /** The Pocketbook in the lab: Teddy's first three story missions done, the fourth open, two side jobs found. */
   missionState(id: string): 'locked' | 'open' | 'done' {
     const story = ['mission.dusk_on_broadway', 'mission.night_desk', 'mission.hack', 'mission.surcharge', 'mission.contact_sheet'];

@@ -63,7 +63,7 @@ export class WaitPrompt extends Modal {
       items.push({ el: b, activate: () => this.finish(yes) });
     }
     const p = this.host.player(), free = this.root.querySelector('.ts-free')!;
-    for (const r of freeHours(e.mission, now, p, (ref) => this.host.placeAt?.(ref) ?? null, (m) => !!this.host.sideComplete?.(m))) {
+    if (wait >= 60) for (const r of freeHours(e.mission, now, p, (ref) => this.host.placeAt?.(ref) ?? null, (m) => !!this.host.sideComplete?.(m))) {
       const b = document.createElement('button'); b.className = 'u-btn ts-place'; b.textContent = r.text; free.appendChild(b); items.push({ el: b, activate: () => { this.finish(false); this.onPlace?.({ x: r.x, z: r.z }); } });
     }
     this.setNav(items);
