@@ -74,8 +74,12 @@ let opened = 0; const open = async (name: string, dir: string, q: string, spin: 
     };
   }, { spin, gpu });
   const [x, y, z, yaw, p] = poses(0);
-  await page.goto(`${base}/?webgl=1&quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${q ? '&' + q : ''}`);
-  await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('__T74.whenIdle()');
+  // a start in which the rooms beat the simulation has no interiors at all (c96fa64fc: Simulation.setInteriorTier throws): such a page is lighter, so start again
+  let roomless = false; page.on('console', (m) => { if (/^interiors TypeError/.test(m.text())) roomless = true; });
+  for (let k = 1; ; k++) { roomless = false; await page.goto(`${base}/?webgl=1&quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${q ? '&' + q : ''}`);
+    await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); if (await page.evaluate("'interiors' in __T74")) for (let n = 0; n < 300 && !roomless && !(await page.evaluate('!!__T74.interiors')); n++) await new Promise((r) => setTimeout(r, 1000));
+    if (!roomless) break; console.log(`${name}: start ${k} had no interiors, again`); if (k === 6) throw new Error('six starts without interiors'); }
+  await page.evaluate('__T74.whenIdle()');
   if (opt.warm) { await page.evaluate('__drop(true)'); await new Promise((r) => setTimeout(r, +opt.warm * 1000)); await page.evaluate('__drop(false)'); }
   await page.evaluate('__freeze(true)');
   return { name, page, gpu: gpuOf(server.process().pid!), errors, close: async () => { await Promise.race([server.kill(), new Promise((r) => setTimeout(r, 10_000))]); } };
