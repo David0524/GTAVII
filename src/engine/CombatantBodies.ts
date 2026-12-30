@@ -15,6 +15,7 @@
  * Heading: gameplay yaw is the engine convention (forward = (-sin h, -cos h)); a Character's rest pose faces +Z, so its
  * heading is yaw + π (main.ts faceOffset).
  */
+import { partAt } from '../cinematics/extras';
 import { npcSeed } from './npcSeed';
 import * as THREE from 'three/webgpu';
 import type { Character, CharacterDesc } from '../characters/Character';
@@ -88,6 +89,8 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
     if (C && a.squad === C.squad) {
       const m = /\.(\d+)\.(\d+)$/.exec(a.id), t = m ? C.waves[+m[1]]?.[+m[2]] : C.waves.flat().find((w) => w.character === a.id);
       if (t?.character) return { seed: hashSeed(a.id), hero: t.character };
+      const part = t?.archetype && m ? partAt(t.archetype, C.waves.slice(0, +m[1]).flat().concat(C.waves[+m[1]].slice(0, +m[2])).filter((w) => w.archetype === t.archetype).length) : null;
+      if (part) return { seed: hashSeed(a.id), hero: part }; // (more of them than the film has: from the first again)
       if (t?.archetype) return { seed: npcSeed(t.archetype, hashSeed(a.id)), archetype: t.archetype };
     }
     if (a.faction === 'police' || a.faction === 'corrupt_cop') return { seed: hashSeed(a.id), archetype: 'npc.beat_cop' };

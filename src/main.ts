@@ -78,7 +78,7 @@ const DAYS_THAT_WAIT = (Object.values(import.meta.glob('/content/calendar.json',
 const NEXT_DAY = Object.values(import.meta.glob('/content/next_day.json', { eager: true, import: 'default' }))[0];
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, isBlack, type RestSpot } from './engine/Rest';
-import { castEntries, speakerName } from './cinematics/content';
+import { castEntries, speakerName } from './cinematics/content'; import { EXTRAS, partAt } from './cinematics/extras';
 import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes, floodlitOn } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
@@ -588,7 +588,7 @@ async function main() {
     // shared warm-up (render/warmup.ts): characters spawn one of each material variant into the warm group
     const fw = f as unknown as { warmup?(g: THREE.Group): (() => void) | Promise<() => void> };
     if (fw.warmup) registerWarmup('characters', (g) => fw.warmup!(g));
-    void Promise.resolve(f.registerCast(castEntries() as never)).catch(() => undefined).then(() => { castHeads = true; }); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
+    void Promise.resolve(f.registerCast([...castEntries(), ...EXTRAS] as never)).catch(() => undefined).then(() => { castHeads = true; }); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
     // narrative archetypes (palette, wardrobe, props): mission squads dress as what they are (CombatantBodies)
     void Promise.all(Object.values(import.meta.glob('/content/npc_archetypes/*.json', { import: 'default' })).map((l) => l()))
       .then((defs) => f.registerArchetypes(defs as never)).catch((e) => console.warn('[characters] archetypes', e));
@@ -1510,7 +1510,7 @@ async function main() {
   const castStage = createCastStage({
     sits: () => !!chair.at, fights: (who) => combatants?.fights(who) ?? false,
     ready: () => !!chars,
-    spawn: (who, signal) => (noTwin(who), who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
+    spawn: (who, signal) => (noTwin(who), who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged(partAt(who, 0) ? { seed: 7, hero: partAt(who, 0)! } : { seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
     bind: (who, ch) => castBodies.add(who, ch),
     // a room of a bigger building has only its own slots and doors: the street door of the Corwin is not on its 11th floor
     slots: (room, cell) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => (cell ? interiors?.inside(s.x, s.y + 0.1, s.z)?.cell === cell : inRoom(room, s))) as never,
