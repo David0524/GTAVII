@@ -18,9 +18,9 @@ const patch = (k: Kit, p: P2[], d: number, c: V3, m: MatKey = R) => { k.uvMap = 
 /** under the clothier's wall, along Broadway */
 export const underTheWall: Draw = (k, _L, lod) => {
   if (lod === 2) return; // (Low: too small to read from where one stands)
-  ink(k, 'SMALL CHANGE', 28.6, 5.36, 0.06, 0.66, 11, { face: 'slab', ink: [0.5, 0.035, 0.025] }, lod, R); if (lod < 2) ink(k, '5 · 10 · 25 · IT ADDS UP', 28.6, 5.07, 0.06, 0.24, 8, { face: 'gothic', ink: [0.5, 0.035, 0.025] }, lod, R);
-  // letters nobody took down when the shoes went; the first E is gone, a paler place where it hung
-  ink(k, 'W LL HEELED', 44.7, 5.3, 0.05, 0.6, 6.6, { face: 'slab', ink: BLACK }, lod, R); if (lod < 2) patch(k, [[42.02, 5.3], [42.38, 5.3], [42.38, 5.88], [42.02, 5.88]], 0.012, [0.5, 0.47, 0.46]);
+  ink(k, 'NICKELS & SENSE', 28.6, 5.36, 0.06, 0.66, 11, { face: 'slab', ink: [0.5, 0.035, 0.025] }, lod, R); if (lod < 2) ink(k, '5 · 10 · 25 · IT ADDS UP', 28.6, 5.07, 0.06, 0.24, 8, { face: 'gothic', ink: [0.5, 0.035, 0.025] }, lod, R);
+  // letters nobody took down when the shoes went; the E is gone, a paler place where it hung
+  ink(k, 'LAC D & LOST', 44.7, 5.3, 0.05, 0.6, 6.6, { face: 'slab', ink: BLACK }, lod, R); if (lod < 2) patch(k, [[43.38, 5.3], [43.8, 5.3], [43.8, 5.88], [43.38, 5.88]], 0.012, [0.5, 0.47, 0.46]);
   // the camera shop's upright board
   paint(IRON, 1); k.box(R, 37.0, 39.7, 2.95, 6.3, 0, 0.55, ['back'], 1, 0.8); patch(k, [[37.08, 3.03], [39.62, 3.03], [39.62, 6.22], [37.08, 6.22]], 0.56, WHITE, G); glow(k, [38.35, 4.6, 0.6], [1.27, 0, 0], [0, 1.6, 0], [0, 0, 1], WHITE, 0.45);
   if (lod < 2) for (const [q, y, h, c] of [['LAST', 5.45, 0.5, BLACK], ['GASP', 4.85, 0.5, BLACK], ['CAMERAS', 4.25, 0.45, [0.5, 0.03, 0.02]], ['EVERYTHING', 3.75, 0.26, BLACK], ['MUST GO.', 3.45, 0.26, BLACK], ['ASK HOW LONG', 3.15, 0.2, BLACK]] as [string, number, number, V3][]) ink(k, q, 38.35, y, 0.57, h, 2.3, { face: 'gothic', ink: c }, lod);
