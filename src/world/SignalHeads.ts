@@ -16,7 +16,7 @@ import { attribute, vec3, float, select, fract, texture, uv } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { SignalHead } from '../sim';
-import { buildPedSignal, buildVehicleSignal, LENS_R, LENS_Y, LENS_Z, PANEL_H, PANEL_W, PANEL_Y, PANEL_Z } from './streets/poleKit';
+import { ARM_OUT, ARM_UP, buildPedSignal, buildSignalArm, buildVehicleSignal, darkHeads, LENS_R, LENS_Y, LENS_Z, PANEL_H, PANEL_W, PANEL_Y, PANEL_Z } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
 import { pedWordMask } from './streets/pedWords';
 
@@ -32,6 +32,7 @@ export class SignalHeads {
   readonly root = new THREE.Group();
   private state!: THREE.InstancedBufferAttribute; // per vehicle-mount state
   private pedState!: THREE.InstancedBufferAttribute;
+  private arms: (Mount & { side: 1 | -1 })[] = [];
   private veh: Mount[] = []; private ped: Mount[] = [];
   private last = new Uint8Array(0);
   private poles: PoleSet[] = [];
@@ -41,9 +42,11 @@ export class SignalHeads {
     for (const h of heads) {
       const list = h.kind === 'vehicle' ? this.veh : this.ped;
       list.push({ head: h.index, x: h.x, z: h.z, yaw: h.faceYaw });
+      // at Fifth, Broadway and 23rd a second head hangs over the road on a long arm, on the side its own lanes lie
+      if (h.kind === 'vehicle' && h.stopX !== undefined && h.stopZ !== undefined && darkHeads(h.x, h.z)) { const across = (h.stopX - h.x) * Math.cos(h.faceYaw) - (h.stopZ - h.z) * Math.sin(h.faceYaw); if (Math.abs(across) > 3.6) this.arms.push({ head: h.index, x: h.x, z: h.z, yaw: h.faceYaw, side: across > 0 ? 1 : -1 }); }
       if (h.kind === 'vehicle' && h.altX !== undefined && h.altZ !== undefined) list.push({ head: h.index, x: h.altX, z: h.altZ, yaw: h.faceYaw });
     }
-    this.state = new THREE.InstancedBufferAttribute(new Float32Array(this.veh.length), 1);
+    this.state = new THREE.InstancedBufferAttribute(new Float32Array(this.veh.length + this.arms.length), 1);
     this.pedState = new THREE.InstancedBufferAttribute(new Float32Array(this.ped.length), 1);
     this.build();
   }
@@ -61,7 +64,9 @@ export class SignalHeads {
     const is = (k: FNode) => select(state.sub(k).abs().lessThan(0.5), float(1), float(0));
     // vehicle: lenses on the -z face (faces the approach); each disc knows the state that lights it
     if (this.veh.length) {
-      const M = this.mounts(this.veh), set = new PoleSet('signalPoles', buildVehicleSignal(), M, 450); this.poles.push(set); this.root.add(set.root);
+      for (const side of [1, -1] as const) { const some = this.arms.filter((a) => a.side === side); if (!some.length) continue; const set = new PoleSet(`signalArms:${side}`, buildSignalArm(side), this.mounts(some), 450); this.poles.push(set); this.root.add(set.root); }
+      const over = this.mounts(this.arms), M = new Float32Array(this.veh.length * 16 + over.length); M.set(this.mounts(this.veh)); this.arms.forEach((a, i) => { const o = i * 16; over[o + 12] += over[o] * a.side * ARM_OUT; over[o + 13] += ARM_UP; over[o + 14] += over[o + 2] * a.side * ARM_OUT; }); M.set(over, this.veh.length * 16);
+      for (const dark of [false, true]) { const some = this.veh.filter((s) => darkHeads(s.x, s.z) === dark); if (!some.length) continue; const set = new PoleSet(dark ? 'signalPoles:olive' : 'signalPoles', buildVehicleSignal(dark), this.mounts(some), 450); this.poles.push(set); this.root.add(set.root); }
       const discs = ([[1, 0.12, 0.05], [1, 0.6, 0.05], [0.25, 1, 0.55]]).map((c, k) => fill(fill(new THREE.CircleGeometry(LENS_R, 16).rotateY(Math.PI).translate(0, LENS_Y[k], LENS_Z), 'lensColor', c), 'lensState', [k + 1]));
       const geo = mergeGeometries(discs); geo.deleteAttribute('uv'); geo.setAttribute('sigState', this.state);
       const lit = is(attribute('lensState', 'float'));
@@ -99,6 +104,7 @@ export class SignalHeads {
     this.last = Uint8Array.from(states);
     const a = this.state.array as Float32Array, b = this.pedState.array as Float32Array;
     this.veh.forEach((v, i) => { a[i] = states[v.head] ?? 0; });
+    this.arms.forEach((v, i) => { a[this.veh.length + i] = states[v.head] ?? 0; });
     this.ped.forEach((v, i) => { b[i] = states[v.head] ?? 0; });
     this.state.needsUpdate = true; this.pedState.needsUpdate = true;
   }

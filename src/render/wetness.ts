@@ -60,7 +60,7 @@ export const wetMapAt = (xz: any): any => wetMap.sample(xz.sub(wetU.origin).div(
 /**
  * Water on the ground at this fragment: x film (damp and shiny, 0..1), y puddle (standing water), z how thick the film is. n2, n3, n4: the ground material's own noise layers (3 m, 11 cm, 1.1 m), `fine` its near-detail fade.
  */
-export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any; onRoad: any; /** 0..1 the wheel tracks as the dry asphalt draws them (streets): the same two lines dry first */ track: any; /** 0..1 joints and gutters, which dry last */ late: any }): any {
+export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any; onRoad: any; /** 0..1 the wheel tracks as the dry asphalt draws them (streets): the same two lines dry first */ track: any; /** 0..1 joints and gutters, which dry last */ late: any; /** 0..1 this flag's own thirst: some lie damp long after their neighbours */ slab: any }): any {
   return Fn(() => {
     const out: any = vec3(0, 0, 0).toVar();
     If(wetU.wet.greaterThan(0.001), () => {
@@ -70,7 +70,7 @@ export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any;
       // tyres squeeze the film thin along the wheel paths, spray it aside and dry the two lines long before the rest
       const track: any = o.track;
       // (as height for the film: 0 the gutter .. 1 the crown, which dries first)
-      const h: any = clamp(float(0.3).sub(low.mul(5)).add(o.n2.sub(0.5).mul(0.5)).add(o.n4.sub(0.5).mul(0.35)).add(select(o.onRoad, track.mul(0.42), float(0))).sub(o.late.mul(0.4)), 0, 1.3).toVar();
+      const h: any = clamp(float(0.3).sub(low.mul(5)).add(o.n2.sub(0.5).mul(0.5)).add(o.n4.sub(0.5).mul(0.35)).add(select(o.onRoad, track.mul(0.42), (o.slab as any).mul(0.5).sub(0.42))).sub(o.late.mul(0.4)), 0, 1.3).toVar();
       const w: any = wetU.wet;
       // dry under an awning, a marquee, a scaffold; the edge wanders with the drips and the splash
       const cover: any = shelterAt(xz.add(vec2(o.n4.sub(0.5), o.n2.sub(0.5)).mul(0.9)).add(o.n3.sub(0.5).mul(0.12)), positionWorld.y), open: any = float(1).sub(cover.mul(0.92));

@@ -19,7 +19,7 @@ import { shopRoomNode } from '../../interiors/windowRooms';
 import type { ExtMat } from './materials';
 import { additiveLight } from '../../render/additive';
 import { wetU } from '../../render/wetness';
-import { IN_LIGHT, lampFace, standLight } from '../streets/standLight';
+import { IN_LIGHT, lampFace, standOpen, standLight } from '../streets/standLight';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
@@ -471,10 +471,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const dust: N = float(1).sub(crk).mul(0.12); // dull, scuffed folds
     const alb: N = mix(vc.mul(crk.mul(0.35).add(0.8)), vec3(0.16, 0.15, 0.13), dust);
     bm.colorNode = alb; bm.roughnessNode = mix(float(0.18), float(0.5), crk).add(dust); bm.metalnessNode = float(0);
-    bm.emissiveNode = alb.mul(ctx.lampE);
     // the skin crumples between what pushes from inside: ridges at a hand's width and a finger's
     const s1: N = sin(p.yzx.mul(2.1).add(sin(p.zxy.mul(1.7)).mul(2.4))), s2: N = sin(p.zxy.mul(5.3).add(sin(p.yzx.mul(3.9)).mul(2.1)));
-    bm.normalNode = normalize(T.normalView.add(T.cameraViewMatrix.transformDirection(s1.mul(0.3).add(s2.mul(0.2)).add(vec3(0.0001, 0, 0))).mul(s1.length().mul(0.3).add(s2.length().mul(0.12)))));
+    bm.normalNode = normalize(T.normalView.add(T.cameraViewMatrix.transformDirection(s1.mul(0.34).add(s2.mul(0.26)).add(vec3(0.0001, 0, 0))).mul(s1.length().mul(0.32).add(s2.length().mul(0.16)))));
+    // after dark the street's lamps and signs stand in the skin as streaks along the folds: a twentieth of what comes from above, where the skin throws it to the eye
+    const back: N = (T as N).reflect(T.positionViewDirection.negate(), bm.normalNode as N), glint: N = smoothstep(0.62, 0.97, T.cameraViewMatrix.transpose().mul(T.vec4(back, 0)).y);
+    bm.emissiveNode = alb.add(glint.mul(0.11)).mul(ctx.lampE);
     return bm;
   }
   if (def.kind === 'pavespill') {
@@ -490,9 +492,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const across: N = smoothstep(g.add(dz.mul(0.3)).add(pen), g.add(dz.mul(0.3)).sub(pen), u); // zero by g + 2.1, inside the quad's g + 2.2
     const mull: N = float(1).sub(smoothstep(dz.mul(0.09).add(0.1), 0.0, u).mul(step(1.2, g)).mul(smoothstep(2.6, 0.2, dz)).mul(0.55));
     const along: N = float(1).div(dz.div(1.3).pow(2).add(1)).mul(smoothstep(3.35, 1.0, dz)).mul(smoothstep(0.02, 0.5, dz));
-    const col: N = mix(vec3(1.0, 0.68, 0.38), vec3(0.85, 0.92, 1.0), vc.b);
+    const stand: N = step(1.5, vc.b), col: N = mix(vec3(1.0, 0.68, 0.38), vec3(0.85, 0.92, 1.0), vc.b.sub(stand.mul(2)).clamp(0, 1)); // 2 more in blue: a newsstand's lamp (streets), out when it shuts
     const scale: N = uniform(1); sp.userData.poolScale = scale; // (baked lighting turns this down when its shop light lands; per bay it is vertex red)
-    sp.colorNode = col.mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
+    sp.colorNode = col.mul(across.mul(along).mul(mix(mull, float(1), stand))).mul(vc.r).mul(ctx.minutes ? mix(float(1), standOpen(ctx.minutes), stand) : float(1)).mul(ctx.lightsOn.mul(0.2)).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
     return sp;
   }
   if (def.kind === 'spill') {
@@ -578,7 +580,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const seen: N = ink.mul(mix(vc, vec3(1), hung)); pm2.colorNode = seen; pm2.roughnessNode = def.standLamp ? mix(K(def.roughness ?? 0.85), float(0.36), hung.mul(step(at.y, 0.5))) : K(def.roughness ?? 0.85); /* the covers' half of the atlas is coated stock */ pm2.metalnessNode = float(0);
     if (def.standLamp) { // the lamp's own face is a cell of the atlas; pages at full white, or marked by their uv, are in its light
       const on: N = max(hung, inLight), min: N = ctx.minutes ?? uniform(720), face: N = step(0.94, at.x).mul(step(0.5, at.y)).mul(step(at.y, 0.5625));
-      pm2.emissiveNode = seen.mul(ctx.lampE.add(standLight(min, ctx.lightsOn).mul(on).mul(float(1).sub(face)))).add(lampFace(min, ctx.lightsOn).mul(face).mul(hung));
+      pm2.emissiveNode = seen.mul(ctx.lampE.add(standLight(min, ctx.lightsOn).mul(on).mul(float(1).sub(face)))).add(lampFace(min, ctx.lightsOn, vc.b).mul(face).mul(hung));
     } else pm2.emissiveNode = t.mul(vc).mul(ctx.lampE);
     return pm2;
   }

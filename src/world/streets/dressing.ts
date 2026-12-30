@@ -6,6 +6,8 @@
  * Placement is by street and seeded by position, so a chunk's neighbor agrees with it. Nothing here collides or stands up: covers
  * and doors are flush. Places taken by furniture, trees and stairs come in through `avoid`.
  */
+import { SHEDS, shedPosts } from './sidewalkShed';
+import { runs } from './siteFence';
 import type { ChunkData, BuildingRec } from '../../shared/chunkFormat';
 import { GroundKind, Style } from '../../shared/chunkFormat';
 import type { HeightFn, MeshArrays } from '../meshBuilder';
@@ -23,8 +25,8 @@ export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' | 'bag
 export interface DecalArrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; decal: Float32Array; index: Uint32Array }
 export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Record<string, number>; /** the manhole covers, x, z pairs in world meters (streets/covers.ts) */ covers: Float32Array }
 /** cover pictures, in the order of tools/streets/coverArt.py */
-export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20, cloth: 21, handbills: 22 } as const;
-export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift', '21_cloth', '22_handbills'];
+export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20, cloth: 21, handbills: 22, laneOil: 23, laneWheel: 24 } as const;
+export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift', '21_cloth', '22_handbills', '23_lane_oil', '24_lane_wheel'];
 /** facade.x of the curbstones in the ground material: y meters along its stone plus ten times a random number, z meters round the profile from the back of the top, w the stone's own number, over 0.95 a cement repair, < 0 steel-nosed */
 export const CURB_STONE = 11;
 export const CURB_TOP = 0.17;
@@ -91,10 +93,10 @@ class Decals {
 }
 
 /** paper on pale concrete: white cups, dark wrappers, brown bags, handbills on colored stock (reflectance over the drawn picture's own) */
-const PAPER: RGB[] = [[1.75, 1.72, 1.62], [1.6, 1.55, 1.4], [0.38, 0.36, 0.34], [0.95, 0.68, 0.42], [1.25, 0.34, 0.28], [0.4, 0.56, 0.98], [1.6, 1.3, 0.5], [0.5, 0.5, 0.48]];
+const PAPER: RGB[] = [[1.75, 1.72, 1.62], [1.6, 1.55, 1.4], [0.38, 0.36, 0.34], [0.82, 0.64, 0.45], [0.86, 0.45, 0.4], [0.48, 0.55, 0.72], [1.1, 0.98, 0.66], [0.5, 0.5, 0.48]];
 
 /** pieces of the paper picture (tools/streets/handbillArt.py): its place there (u0, v0, u1, v1; the picture is 1.2 m), tints, and how many of a hundred */
-const NEWS: RGB[] = [[1.12, 1.06, 0.92], [0.95, 0.88, 0.72], [1.0, 0.97, 0.9]], BILL: RGB[] = [[1.15, 1.12, 1.05], [1.2, 0.72, 0.74], [1.2, 1.05, 0.42], [0.72, 1.02, 0.7], [0.75, 0.9, 1.15], [1.15, 1.12, 1.05]], PLAIN: RGB[] = [[1.1, 1.08, 1.04], [1.05, 0.98, 0.88]];
+const NEWS: RGB[] = [[1.12, 1.06, 0.92], [0.95, 0.88, 0.72], [1.0, 0.97, 0.9]], BILL: RGB[] = [[0.92, 0.89, 0.81], [0.86, 0.7, 0.66], [0.88, 0.82, 0.6], [0.7, 0.78, 0.66], [0.7, 0.74, 0.79], [0.92, 0.89, 0.81]] /* bleached and walked gray: no color here is a fresh one */, PLAIN: RGB[] = [[1.1, 1.08, 1.04], [1.05, 0.98, 0.88]];
 const LEAVES: [number, number, number, number, RGB[], number][] = [[0, 0.05, 0.5, 0.45, NEWS, 13], [0.48, 0, 0.775, 0.37, NEWS, 13], [0.7, 0.21, 1, 0.51, NEWS, 11], [0.03, 0.5, 0.22, 0.75, BILL, 13], [0.28, 0.5, 0.47, 0.75, BILL, 11], [0.51, 0.5, 0.735, 0.74, BILL, 9], [0.79, 0.53, 0.99, 0.72, PLAIN, 10], [0.03, 0.76, 0.24, 0.95, PLAIN, 6], [0.28, 0.76, 0.46, 0.97, BILL, 7], [0.52, 0.745, 0.73, 0.995, [[1.05, 0.82, 0.58]], 5], [0.75, 0.755, 0.99, 0.98, PLAIN, 5]];
 
 /** what a season's cutting tables throw out: solid colors, prints on cream, denim, mustard, rust, bottle green (over the picture's own gray) */
@@ -120,7 +122,7 @@ function curbs(data: ChunkData, half: number, hf: HeightFn, ox: number, oz: numb
         const mit = (o: typeof e): V2 => { if (o.cut) return [e.nx, e.nz]; const mx = e.nx + o.nx, mz = e.nz + o.nz, l = mx * e.nx + mz * e.nz; return l < 0.5 ? [e.nx, e.nz] : [mx / l, mz / l]; }; // the corner's own outward direction, longer so both faces meet
         const m0 = mit(a), m1 = mit(b), stones = Math.max(1, Math.round(e.L / 1.83));
         for (let s = 0; s < stones; s++) {
-          const s0 = (e.L * s) / stones, s1 = (e.L * (s + 1)) / stones, wx = e.x + e.dx * (s0 + s1) / 2 + ox, wz = e.z + e.dz * (s0 + s1) / 2 + oz, bent = (o: typeof e) => !o.cut && o.nx * e.nx + o.nz * e.nz < 0.9, q = (s === 0 && bent(a)) || (s === stones - 1 && bent(b)) ? (hash(wx, wz) < 0.45 ? 0.975 : hash(wx, wz, 7) * 0.94) : hash(wx, wz) * (hash(wx, wz, 8) < 0.04 ? 0 : 0.94) + (hash(wx, wz, 8) < 0.04 ? 0.975 : 0), steel = road >= 15 ? hash(Math.floor(wx / 60), Math.floor(wz / 60), 3) < 0.6 : hash(Math.floor(wx / 60), Math.floor(wz / 60), 3) < 0.12;
+          const s0 = (e.L * s) / stones, s1 = (e.L * (s + 1)) / stones, wx = e.x + e.dx * (s0 + s1) / 2 + ox, wz = e.z + e.dz * (s0 + s1) / 2 + oz, bent = (o: typeof e) => !o.cut && o.nx * e.nx + o.nz * e.nz < 0.9, /* a round corner and the stone at either end of it are poured in one go: a lone granite stone between them reads as a gap */ round = (s === 0 && !a.cut && a.nx * e.nx + a.nz * e.nz < 0.9985) || (s === stones - 1 && !b.cut && b.nx * e.nx + b.nz * e.nz < 0.9985), q = round && hash(Math.round(wx / 14), Math.round(wz / 14), 9) < 0.85 ? 0.975 : (s === 0 && bent(a)) || (s === stones - 1 && bent(b)) ? (hash(wx, wz) < 0.45 ? 0.975 : hash(wx, wz, 7) * 0.94) : hash(wx, wz) * (hash(wx, wz, 8) < 0.04 ? 0 : 0.94) + (hash(wx, wz, 8) < 0.04 ? 0.975 : 0), steel = road >= 15 ? hash(Math.floor(wx / 60), Math.floor(wz / 60), 3) < 0.6 : hash(Math.floor(wx / 60), Math.floor(wz / 60), 3) < 0.12;
           const sink = steel ? 0 : (hash(wx, wz, 1) - 0.4) * 0.011, chip = !steel && hash(wx, wz, 2) < 0.24, C = 0.1 + 0.25 * hash(wx, wz, 4), at = s0 + 0.15 + hash(wx, wz, 5) * Math.max(0, s1 - s0 - C - 0.3);
           const st = chip && s1 - s0 > C + 0.35 ? [s0, at, at + C * 0.45, at + C, s1] : [s0, s1]; // a broken-off bit of nose
           const v0 = p.length / 3;
@@ -159,6 +161,14 @@ export function dirtOf(x: number, z: number): number {
   return 1;
 }
 
+/** crossings that surely have a trench along the avenue: x, z, how far east of the middle (GUESSED). Fifth and W 23rd */
+const TRENCHES: [number, number, number][] = [[-18.5, -31.3, -4.4]];
+/** tarred cracks that start at a given point (x, z, heading, meters): the ones that run out of the bottom of the lead picture (camera -14.6, -24.6) */
+const SEALED: [number, number, number, number][] = [[-15.6, -25.9, 3.35, 9], [-19.4, -22.9, 2.9, 5]];
+/** repairs at a given point (x, z, long side, short side): over the smallest of three look-alike islands of old paving in the lead picture */
+const MENDED: [number, number, number, number][] = [[-19.2, -27.95, 1.9, 1.35]];
+/** cellar hatches that a source names: W 37th Street's side of 484 Ninth Avenue (National Register form for Paddy's Market; where along the wall is GUESSED). [x, z] at the wall's foot */
+export const HATCHES: [number, number][] = [[-1133.2, -1158.8]];
 export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: number, oz: number, o: { streets: DressStreet[]; avoid?: Avoid[]; marks?: Mark[]; drips?: number[]; /** the chunk's drawn ground */ ground?: MeshArrays; vents?: { x: number; z: number }[]; openings?: (id: number, x0: number, z0: number, x1: number, z1: number) => Span[] }): Dressing {
   const half = size / 2, counts: Record<string, number> = {}, surf = o.ground && groundSurface(o.ground), D = new Decals(hf, surf), mine = (x: number, z: number) => Math.abs(x) < half && Math.abs(z) < half;
   const avoid = (o.avoid ?? []).map((a) => ({ x: a.x - ox, z: a.z - oz, r: a.r })).filter((a) => Math.abs(a.x) < half + 6 && Math.abs(a.z) < half + 6);
@@ -189,6 +199,40 @@ const inside = (x: number, z: number) => inRing(x, z, P);
 
   // ---- the roadway. Under 23rd Street's steam the covers are vented, where weather's plumes come up
   for (const v of o.vents ?? []) { const x = v.x - ox, z = v.z - oz; if (mine(x, z)) { D.stamp(x, z, 1, 0, 0.84, 0.84, LIFT + 0.004, IRON, LAYER.vented, 0.55); put('manhole', x, z, 0.6); } }
+  // ---- where an avenue crosses a street: what lies under it has been dug up more often than anywhere else
+  const met: [number, number][] = [], tarred = (x: number, z: number, ux: number, uz: number, l: number, w: number, rgb: RGB) => D.rect(x, z, ux, uz, [[-l / 2, 0.35], [l / 2, 0.65]], [[-w / 2, 0.4], [w / 2, 0.6]], LIFT * 0.75, rgb, LAYER.patchSawn, 0.3); // the middle of a picture without its edges; a little metal: tar shines
+  for (const a of segs) for (const b of segs) {
+    if (a.st.field || b.st.field || !/Avenue|Broadway/.test(a.st.n ?? '') || !/Street/.test(b.st.n ?? '')) continue; const det = a.ux * b.uz - a.uz * b.ux; if (Math.abs(det) < 0.4) continue;
+    const t = ((b.ax - a.ax) * b.uz - (b.az - a.az) * b.ux) / det, q = ((b.ax - a.ax) * a.uz - (b.az - a.az) * a.ux) / det; if (t < -1 || t > a.L + 1 || q < -1 || q > b.L + 1) continue;
+    const cx = a.ax + a.ux * t, cz = a.az + a.uz * t; if (Math.max(Math.abs(cx), Math.abs(cz)) > half + 24 || met.some(([x, z]) => Math.hypot(x - cx, z - cz) < 7)) continue; met.push([cx, cz]);
+    const R = seq(strHash(`crossing|${Math.round((cx + ox) / 4)}|${Math.round((cz + oz) / 4)}`)), paved = (x: number, z: number, m: number) => road(x, z)[0] > m, tone = (d: number): RGB => { const v = d < 0.6 ? 0.2 + d * 0.1 : 0.36 + (d - 0.6) * 0.2; return [v * 0.92, v * 0.9, v * 0.875]; };
+    // the wheels keep to their lanes across it: two paths a lane, rubbed pale, oil between them; of the street's only the oil, faint, or the crossing is plaid
+    for (const l of [a, b]) { const o = l === a ? b : a, nx = -l.uz, nz = l.ux, n = Math.max(1, Math.round(l.st.w / 3.5)), wide_ = l.st.w / n, reach = o.h + 1.5; for (let k = 0; k < n; k++) { const off = (k + 0.5) * wide_ - l.h; if (Math.abs(off) > l.h - 2.4 && l.st.w > 9) continue;
+      // one drawing a line, laid once over the whole crossing and cut every 2.4 m to follow the ground: a band is unbroken, or it reads as blots
+      for (const h of l === a ? [-0.78, 0.78, 0] : [0]) { const e = reach + 1.5 + R() * 2, flip = R() < 0.5, side = R() < 0.5, bend = 0.05 + R() * 0.07, ph = R() * 6.28, w = h ? 0.375 : 0.65, v = h ? 0.95 + R() * 0.12 : l === a ? 0.85 + R() * 0.3 : 1.3 + R() * 0.4, n = Math.ceil((2 * e) / 2.4), sway = (u: number) => off + h + Math.sin(u * 0.23 + ph) * bend;
+        for (let q = 0; q < n; q++) { const u0 = -e + (2 * e * q) / n, u1 = -e + (2 * e * (q + 1)) / n, um = (u0 + u1) / 2, x = cx + l.ux * um + nx * sway(um), z = cz + l.uz * um + nz * sway(um); if (!mine(x, z) || !paved(x, z, 0.8)) continue;
+          const P = (u: number, d: number): V2 => [cx + l.ux * u + nx * (sway(u) + d), cz + l.uz * u + nz * (sway(u) + d)], U = (u: number) => (flip ? e - u : u + e) / (2 * e), V = side ? [1, 0] : [0, 1];
+          D.quad([P(u0, -w), P(u1, -w), P(u1, w), P(u0, w)], [[U(u0), V[0]], [U(u1), V[0]], [U(u1), V[1]], [U(u0), V[1]]], LIFT * (h ? 0.4 : 0.45), [v, v * 0.99, v * 0.97], h ? LAYER.laneWheel : LAYER.laneOil, Math.atan2(l.uz, l.ux), 0, h ? 0.8 : 0.3); counts.path = (counts.path ?? 0) + 1; } } } }
+    // repairs of other years, one to three meters, square to the avenue; each its own gray
+    for (let k = 3 + Math.floor(R() * 4); k > 0; k--) { const x = cx + (R() - 0.5) * (a.uz ? a.h * 1.7 : b.h * 1.7), z = cz + (R() - 0.5) * (a.uz ? b.h * 1.9 : a.h * 1.7), w = 0.9 + R() * R() * 2.4, d = 0.7 + R() * 1.1, turn = (R() - 0.5) * 0.12, dark = R() < 0.6; if (!mine(x, z) || !paved(x, z, 1.4) || !free(x, z, 1)) continue; D.patch(x, z, a.ux - a.uz * turn, a.uz + a.ux * turn, w, d, LIFT * 0.55, tone(dark ? R() * 0.45 : 0.65 + R() * 0.35), R() < 0.6 ? LAYER.patchSawn : LAYER.patchWorn); counts.repair = (counts.repair ?? 0) + 1; }
+    for (const [x, z, w, d] of MENDED) if (Math.hypot(x - ox - cx, z - oz - cz) < 14 && mine(x - ox, z - oz)) D.patch(x - ox, z - oz, a.ux, a.uz, w, d, LIFT * 0.55, [0.225, 0.22, 0.214], LAYER.patchSawn);
+    // cracks poured shut with tar: a hand-held ladle's line, wandering, its thickness never the same
+    const seal = (x: number, z: number, g0: number, len: number) => { let g = g0, sway = 0; for (let s = 0; s < len; s += 0.17) { sway = sway * 0.82 + (R() - 0.5) * 0.36; g = g0 + sway + (R() - 0.5) * 0.35; const e = 0.17, nx = x + Math.cos(g) * e, nz = z + Math.sin(g) * e, thin = Math.min(1, (len - s) / 1.5, 0.3 + s); if (mine(x, z) && paved(x, z, 0.5)) { tarred(x + Math.cos(g) * e / 2, z + Math.sin(g) * e / 2, Math.cos(g), Math.sin(g), e + 0.02, (0.016 + R() * 0.02) * thin, [0.15, 0.147, 0.142]); counts.sealed = (counts.sealed ?? 0) + 1; } x = nx; z = nz; } };
+    for (const [x, z, g, len] of SEALED) if (Math.hypot(x - ox - cx, z - oz - cz) < 14) seal(x - ox, z - oz, g, len);
+    for (let k = Math.floor(R() * 3); k > 0; k--) seal(cx + (R() - 0.5) * a.h * 1.4, cz + (R() - 0.5) * b.h * 1.4, Math.atan2(a.uz, a.ux) + (R() < 0.35 ? 1.57 : 0) + (R() - 0.5) * 0.5, 4 + R() * 7);
+    // one utility's trench straight through, 60 to 90 cm, sawn, filled in another year's asphalt, tar poured along both edges
+    const fixed = TRENCHES.find(([x, z]) => Math.hypot(x - ox - cx, z - oz - cz) < 9); // the ones a picture is taken of
+    if (R() < 0.62 || fixed) {
+      const l = fixed ? a : R() < 0.55 ? a : b, o = l === a ? b : a, nx = -l.uz, nz = l.ux, off = fixed ? fixed[2] * (nx > 0 ? 1 : -1) : (R() < 0.5 ? -1 : 1) * l.h * (0.25 + R() * 0.45), w = 0.6 + R() * 0.3, c = tone(R()), from = -(o.h + 5 + R() * 9), to = o.h + 5 + R() * 9;
+      for (let u = from; u < to; u += 2.4) { const e = Math.min(2.4, to - u), x = cx + l.ux * (u + e / 2) + nx * off, z = cz + l.uz * (u + e / 2) + nz * off, end = u === from || u + 2.4 >= to, v = 0.94 + R() * 0.12; if (!mine(x, z) || !paved(x, z, w / 2 + 0.15)) continue;
+        D.rect(x, z, l.ux, l.uz, [[-e / 2, 0.25], [e / 2, 0.75]], [[-w / 2, 0.3], [w / 2, 0.7]], LIFT * 0.65, [c[0] * v, c[1] * v, c[2] * v], LAYER.patchSawn, 0, 1);
+        for (const sd of [-1, 1]) tarred(x + nx * sd * (w / 2 + 0.005) + l.ux * (R() - 0.5) * 0.01, z + nz * sd * (w / 2 + 0.005), l.ux, l.uz, e, 0.03 + R() * 0.045, [0.085, 0.083, 0.08]); if (end) tarred(x + l.ux * (u === from ? -e / 2 : e / 2), z + l.uz * (u === from ? -e / 2 : e / 2), nx, nz, w + 0.05, 0.05, [0.085, 0.083, 0.08]); counts.trench = (counts.trench ?? 0) + 1; }
+    }
+    // the iron of four companies in one spot: water, gas, steam, telephone, each in its collar
+    { const mx = (R() - 0.5) * a.h * 1.1, mz = (R() - 0.5) * b.h * 1.1, SIZE = [0.94, 0.84, 0.66, 0.58, 0.32, 0.26, 0.74], PIC = [LAYER.waffle, LAYER.vented, LAYER.waffle, LAYER.cap, LAYER.cap, LAYER.cap, LAYER.vented], n = 4 + Math.floor(R() * 4);
+      for (let k = 0; k < n; k++) { const g = R() * 6.28, d = k ? 1.1 + R() * 3.2 : 0, x = cx + mx - a.uz * 0 + Math.cos(g) * d, z = cz + mz + Math.sin(g) * d, size = SIZE[k], sp = R() * 6.28, col = R(); if (!mine(x, z) || !paved(x, z, 1) || !free(x, z, size / 2 + 0.12)) continue;
+        if (col < 0.7) D.patch(x, z, Math.cos(sp), Math.sin(sp), size + 0.5 + col * 0.5, size + 0.45 + col * 0.4, LIFT, tone(R() * 0.5), col < 0.35 ? LAYER.patch : LAYER.patchSawn); D.stamp(x, z, Math.cos(sp), Math.sin(sp), size, size, LIFT + 0.004, [IRON[0] * 1.12, IRON[1] * 1.12, IRON[2] * 1.1], PIC[k], 0.55); put(PIC[k] <= LAYER.vented ? 'manhole' : 'cap', x, z, size / 2 + 0.1); } }
+  }
   for (const s of segs) {
     if (s.st.field) continue; const nx = -s.uz, nz = s.ux, R = seq(strHash(`${s.st.n ?? ''}|${Math.round(s.ax + ox)}|${Math.round(s.az + oz)}`)), S = strHash(s.st.n ?? ''), at = (t: number, off: number): V2 => [s.ax + s.ux * t + nx * off, s.az + s.uz * t + nz * off];
     const dirt = (t: number) => dirtOf(s.ax + s.ux * t + ox, s.az + s.uz * t + oz), lane = s.st.w / Math.max(2, Math.round(s.st.w / 3.5)), tone = (): RGB => { const k = R(), v = k < 0.4 ? 0.19 + R() * 0.1 : k < 0.75 ? 0.29 + R() * 0.1 : 0.4 + R() * 0.13; return [v * 0.92, v * 0.9, v * 0.875]; };
@@ -223,6 +267,10 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     for (let t = R() * 60; t < s.L; t += 34 + R() * 60) { const off = (Math.floor(R() * Math.round(s.st.w / lane)) + 0.5) * lane - s.h + (R() < 0.5 ? -0.8 : 0.8), [x, z] = at(t, off), w = 0.5 + R() * 0.45, sp = R() * 6.28; if (!mine(x, z) || !free(x, z, 0.5)) continue; D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w * 0.8, LIFT * 0.9, [0.95, 0.92, 0.87], LAYER.pothole, 0, 1); put('pothole', x, z, 0.4); }
     // oil where cars stand at the curb
     for (const side of [-1, 1]) for (let t = 4 + R() * 5; t < s.L - 4; t += 5.6 + R() * 1.4) { const r = R(), w = 0.5 + R() * 0.8, sp = R() * 6.28, off = side * (s.h - 1.25), [x, z] = at(t, off); if (r > 0.45 || !mine(x, z) || other(t, off, 3)) continue; D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w, LIFT * 0.7, [0.3, 0.3, 0.3], LAYER.stain); counts.oil = (counts.oil ?? 0) + 1; }
+    // where they wait for the light: oil down the middle of each lane, thickest at the line, and now and then the two black marks of somebody who saw it late
+    { const n = Math.max(1, Math.round(s.st.w / lane)); for (const [e, dir] of [[0, 1], [s.L, -1]] as const) { let t0 = e; while (Math.abs(t0 - e) < 22 && other(t0, 0, 0)) t0 += dir * 0.5; if (s.L < 34 || Math.abs(t0 - e) >= 22) continue; t0 += dir * 5.2;
+      for (let k = 0; k < n; k++) { const off = (k + 0.5) * lane - s.h; if (Math.abs(off) > s.h - 2.6 && s.st.w > 9) continue; const len = 8 + R() * 8, dark = 0.34 + R() * 0.22; for (let u = 0; u < len; u += 2.4) { const [x, z] = at(t0 + dir * (u + 1.2), off + (R() - 0.5) * 0.16), v = Math.min(1, dark + (u / len) * 0.45), w = 0.34 + R() * 0.12; if (!mine(x, z) || !free(x, z, 0.3)) continue; D.rect(x, z, s.ux, s.uz, [[-1.35, 0.1], [1.35, 0.9]], [[-w, 0], [w, 1]], LIFT * 0.45, [v, v * 0.98, v * 0.95], LAYER.stain); counts.oil = (counts.oil ?? 0) + 1; }
+        if (R() < 0.1) { const l = 3 + R() * 5; for (const h of [-0.72, 0.72]) { const [x, z] = at(t0 + dir * (l / 2 - 0.6), off + h); if (mine(x, z)) D.rect(x, z, s.ux, s.uz, [[-l / 2, 0], [l / 2, 1]], [[-0.1, 0], [0.1, 1]], LIFT * 0.58, [0.62, 0.61, 0.6], LAYER.tire); } } } } }
     // rubber where cars turn out of this street round a corner, and where they brake for it
     for (const side of [-1, 1]) { let was = other(0, side * (s.h - 2.4), 1); for (let t = 0.5; t < s.L; t += 0.5) { const now = other(t, side * (s.h - 2.4), 1); if (now === was) continue; was = now; const go = now ? 1 : -1;
       for (let k = 0; k < 3; k++) { const r = R(), rad = 5 + R() * 4.5, lane_ = s.h - 1.9 - R() * 1.1, dark = 0.8 + R() * 0.5, half_ = 0.72; if (r > 0.62) continue; const [mx, mz] = at(t, side * lane_); if (!mine(mx, mz)) continue;
@@ -271,6 +319,16 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     counts.marks = (counts.marks ?? 0) + 1;
   }
   { const seen = new Set<string>(), A = o.drips ?? []; for (let k = 0; k < A.length; k += 4) { const x = A[k] + A[k + 2] * 0.12, z = A[k + 1] + A[k + 3] * 0.12, id = `${Math.round(x * 2)},${Math.round(z * 2)}`; if (seen.has(id)) continue; seen.add(id); const q = hash(x + ox, z + oz, 9), w = 0.5 + q * 0.5; if (q > 0.6 || !mine(x, z) || !onWalk(x, z) || built(x, z)) continue; D.stamp(x, z, Math.cos(q * 40), Math.sin(q * 40), w, w, LIFT * 0.6, [1, 0.92, 0.8], LAYER.drips); counts.drips = (counts.drips ?? 0) + 1; } }
+  // under a sidewalk shed nobody hoses and no rain rinses: a trodden gray lane, coffee and spit, black drips in rows below the deck's joints and at the curb's edge, rust round every post, plaster dust and mud along the fence
+  for (const q of SHEDS) {
+    const near_ = q.line.some(([x, z]) => Math.max(Math.abs(x - ox), Math.abs(z - oz)) < half + 130); if (!near_) continue; const R = seq(q.seed * 977 + 5);
+    for (const p of shedPosts(q)) { const x = p.x - ox, z = p.z - oz, w = 0.42 + R() * 0.3, v = 0.5 + R() * 0.3, sp = R() * 6.28; if (mine(x, z) && onWalk(x, z)) { D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w, LIFT * 0.55, [v * 1.5, v * 0.85, v * 0.5], LAYER.stain); counts.shed = (counts.shed ?? 0) + 1; } }
+    runs(q.line).forEach((r, k) => { const deep = q.depth[k], P = (s: number, d: number): V2 => [r.a[0] + r.t[0] * s + r.n[0] * d - ox, r.a[1] + r.t[1] * s + r.n[1] * d - oz], put = (s: number, d: number, w: number, l: number, layer: number, v: number, along = true, warm = 0.94) => { const [x, z] = P(s, d); if (!mine(x, z) || !onWalk(x, z) || built(x, z)) return; D.stamp(x, z, along ? r.t[0] : r.n[0], along ? r.t[1] : r.n[1], w, l, LIFT * (0.45 + R() * 0.3), [v, v * (0.98 + warm) / 2, v * warm], layer); counts.shed = (counts.shed ?? 0) + 1; };
+      for (let s = 1; s < r.len; s += 1.5 + R() * 1.4) { put(s, deep - 0.32 + (R() - 0.5) * 0.2, 0.6 + R() * 0.5, 0.45 + R() * 0.3, LAYER.drips, 0.45 + R() * 0.3); if (R() < 0.8) put(s + R(), deep * (0.2 + R() * 0.6), 0.9 + R() * 1.1, 0.8 + R() * 0.9, LAYER.stain, 0.3 + R() * 0.5); if (R() < 0.35) put(s + R(), deep * (0.3 + R() * 0.45), 1.2, 1.2, LAYER.gum, 1); }
+      // strips that are dark on one side and thin out to the other: from the fence, both ways from the middle of the walk, in from the posts
+      const wash = (s: number, from: number, to: number, v: number) => { const w = Math.abs(to - from) / 2, [x, z] = P(s + 1.1, (from + to) / 2); if (!mine(x, z) || !onWalk(x, z) || built(x, z)) return; const up = (r.t[0] * r.n[1] - r.t[1] * r.n[0] > 0) !== (to > from); D.rect(x, z, r.t[0], r.t[1], [[-1.1, s / 2.5], [1.1, (s + 2.2) / 2.5]], up ? [[-w, 0], [w, 1]] : [[-w, 1], [w, 0]], LIFT * 0.3, [v, v * 0.97, v * 0.93], LAYER.soot); counts.shed = (counts.shed ?? 0) + 1; };
+      for (let s = 0; s < r.len; s += 2.2) { const v = 0.8 + R() * 0.3, c = deep * (0.5 + Math.sin(s * 0.19 + q.seed) * 0.05); wash(s, 0.02, 0.95, v); wash(s, c, c - deep * 0.32, v * 1.25); wash(s, c, c + deep * 0.32, v * 1.25); wash(s, deep - 0.05, deep - 0.6, v); } });
+  }
   for (const b of data.buildings) if (b.minHeight <= 0) front(b);
   function front(b: BuildingRec) {
     const r = b.rings[0], n = r.length / 2; let area = 0; for (let k = 0; k < n; k++) { const j = (k + 1) % n; area += r[2 * k] * r[2 * j + 1] - r[2 * j] * r[2 * k + 1]; } const sg = area > 0 ? 1 : -1;
@@ -289,8 +347,9 @@ const inside = (x: number, z: number) => inRing(x, z, P);
       const loft = b.style === Style.CastIronLoft || b.style === Style.MasonryLoft, shop = loft || b.style === Style.Tenement || b.style === Style.LowCommercial || b.style === Style.Generic;
       if (!shop) continue;
       if (loft && b.year < 1915 && R() < 0.35) for (let s = 1.6; s < L - 1.6; s += 3.1) { const [x, z] = at(s, 0.75); if (clear(s, 1.35) && mine(x, z) && free(x, z, 1.2)) { D.tiled(x, z, ux, uz, 2.6, 1.05, 0.6, LIFT, [1, 0.99, 0.95], LAYER.vault, 0.1); put('vault', x, z, 1.1); } }
-      for (let s = 1.4 + R() * 3; s < L - 1.4; s += 7 + R() * 9) {
-        if (R() > 0.62) continue; const w = 1.25 + R() * 0.45, d = 1.35 + R() * 0.45, [x, z] = at(s, d / 2 + 0.12); if (!clear(s, w / 2) || !mine(x, z) || !free(x, z, 0.9) || road(x, z)[0] > -d / 2 - 1.3) continue;
+      const named = HATCHES.map(([hx, hz]) => { const px = hx - ox - x0, pz = hz - oz - z0; return Math.abs(px * nx + pz * nz) < 1 ? px * ux + pz * uz : -1; }).filter((t) => t > 1 && t < L - 1).map((t) => [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8].map((o) => t + o).find((q) => clear(q, 0.87) && free(...at(q, 1), 0.95)) ?? -1).filter((t) => t > 0);
+      for (let s = named.length ? named[0] : 1.4 + R() * 3, first = named.length > 0; s < L - 1.4; s += 7 + R() * 9, first = false) {
+        if (!first && R() > 0.62) continue; const w = 1.25 + R() * 0.45, d = 1.35 + R() * 0.45, [x, z] = at(s, d / 2 + 0.12); if (!clear(s, w / 2) || !mine(x, z) || !free(x, z, 0.9) || road(x, z)[0] > -d / 2 - 1.3) continue;
         const v = 1.2 + R() * 0.7, c: RGB = R() < 0.35 ? [v * 1.25, v * 0.85, v * 0.62] : [v, v * 0.98, v * 0.95]; // rust, or bare and painted steel
         if (R() < 0.75) { const [a, e] = at(s, d * 0.9 + 0.05); D.stamp(a, e, ux, uz, w * 1.9, d * 1.8, LIFT * 0.4, [0.9, 0.82, 0.72], LAYER.stain); } // what gets hauled up out of it
         D.rect(x, z, ux, uz, [[-w / 2 - 0.07, 0.45], [w / 2 + 0.07, 0.5]], [[-d / 2 - 0.07, 0.45], [d / 2 + 0.07, 0.5]], LIFT * 0.8, [0.5, 0.48, 0.45], LAYER.plate, 0.4); // the iron frame, then two leaves with a gap between
@@ -304,7 +363,7 @@ const inside = (x: number, z: number) => inRing(x, z, P);
   for (const p of PLACES) { if (p.kind === 'slabs') continue;
     const R = seq(strHash(`${p.kind}${'ax' in p ? p.ax + p.az : 'x0' in p ? p.x0 + p.z0 : p.x + p.z}`)), ok = (x: number, z: number) => mine(x, z) && onWalk(x, z) && !built(x, z) && free(x, z, 0.25) && !KEEP.some(([x0, x1, z0, z1]) => x + ox > x0 && x + ox < x1 && z + oz > z0 && z + oz < z1);
     const bit = (x: number, z: number, lift: number) => { const g = R(), k = g < 0.14 ? 1 : g < 0.42 ? 0 : g < 0.72 ? 2 : 3, t = R() * 6.28, w = 0.1375 * (0.9 + R() * 0.3), c = PAPER[Math.floor(R() * PAPER.length)], v = 0.85 + R() * 0.25, a = R() < 0.5, b = R() < 0.5; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, (k + +a) / 4], [w, (k + +!a) / 4]], [[-w * 2, +b], [w * 2, +!b]], lift, [c[0] * v, c[1] * v, c[2] * v], LAYER.scraps); counts.places = (counts.places ?? 0) + 1; };
-    const leaf = (x: number, z: number) => { let q = R() * 100, i = 0; while (i < LEAVES.length - 1 && (q -= LEAVES[i][5]) > 0) i++; const [u0, v0, u1, v1, tints] = LEAVES[i], t = R() * 6.28, w = (u1 - u0) * 0.6, h = (v1 - v0) * 0.6, c = tints[Math.floor(R() * tints.length)], v = 0.7 + R() * 0.35; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, u0], [w, u1]], [[-h, 1 - v0], [h, 1 - v1]] /* the picture's top row is v 1 */, LIFT * 1.2, [c[0] * v, c[1] * v, c[2] * v], LAYER.handbills); counts.places = (counts.places ?? 0) + 1; };
+    const leaf = (x: number, z: number) => { let q = R() * 100, i = 0; while (i < LEAVES.length - 1 && (q -= LEAVES[i][5]) > 0) i++; const [u0, v0, u1, v1, tints] = LEAVES[i], t = R() * 6.28, w = (u1 - u0) * 0.6, h = (v1 - v0) * 0.6, c = tints[Math.floor(R() * tints.length)], v = 0.5 + R() * 0.36; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, u0], [w, u1]], [[-h, 1 - v0], [h, 1 - v1]] /* the picture's top row is v 1 */, LIFT * 1.2, [c[0] * v, c[1] * v, c[2] * v], LAYER.handbills); counts.places = (counts.places ?? 0) + 1; };
     if (p.kind === 'stains') for (let k = 0; k < p.n; k++) {
       const a = R() * 6.28, d = Math.pow(R(), 0.7), x = p.x - ox + Math.cos(a) * d * p.rx, z = p.z - oz + Math.sin(a) * d * p.rz, t = R() * 6.28, q = R(), w = 1 + R() * R() * 2.6, v = 0.5 + R() * 0.45; if (!ok(x, z)) continue;
       if (q < 0.45) D.stamp(x, z, Math.cos(t), Math.sin(t), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); else for (const o of [0, 0.3]) { const e = t + o * 5, u = x + o * Math.cos(t), y = z + o * Math.sin(t); if (o === 0 || ok(u, y)) D.stamp(u, y, Math.cos(e), Math.sin(e), w * (1.25 - o), w * (1.25 - o), LIFT * (0.4 + o * 0.4), [v, v * 0.94, v * 0.86], q < 0.85 ? LAYER.stain : LAYER.drips); } // spilled on again and again
@@ -316,7 +375,14 @@ const inside = (x: number, z: number) => inRing(x, z, P);
       for (let k = many(17 / filth); k > 0; k--) { const [x, z] = at(), t = R() * 6.28; if (ok(x, z)) D.stamp(x, z, Math.cos(t), Math.sin(t), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); }
       if (filth > 1) for (let k = many(26 / filth); k > 0; k--) { const [x, z] = at(), t = R() * 6.28, d = 0.7 + R() * R() * 1.8, v = 0.3 + R() * 0.5; if (ok(x, z)) { D.stamp(x, z, Math.cos(t), Math.sin(t), d, d * (0.5 + R() * 0.5), LIFT * (0.4 + R() * 0.2), [v, v * 0.93, v * 0.84], R() < 0.75 ? LAYER.stain : LAYER.drips); counts.places = (counts.places ?? 0) + 1; } }
       // papers gather at the wall and the curb, fewer where the feet go
-      for (let k = many(filth > 1 ? 1.7 / filth : 22); k > 0; k--) { let [x, z] = at(); if (filth > 1 && R() < 0.6) { const e = R() * R() * 0.9, s = R() < 0.5; if (w > h) z = (s ? p.z0 + e : p.z1 - e) - oz; else x = (s ? p.x0 + e : p.x1 - e) - ox; } if (filth > 1 && k % 3) leaf(x, z); else bit(x, z, LIFT); }
+      const along = w > h ? w : h, edge = (t: number, e: number, s: boolean): V2 => (w > h ? [p.x0 - ox + t, (s ? p.z0 + e : p.z1 - e) - oz] : [(s ? p.x0 + e : p.x1 - e) - ox, p.z0 - oz + t]);
+      if (filth <= 1) for (let k = many(22); k > 0; k--) { const [x, z] = at(); bit(x, z, LIFT); }
+      else { // swept there by feet and drafts: a few pieces lie about, the rest in heaps at the wall and the curb, one over the other
+        for (let k = many(11 / filth); k > 0; k--) { const [x, z] = at(); if (k % 3) leaf(x, z); else bit(x, z, LIFT); }
+        for (const s of [true, false]) for (let t = R() * 4; t < along; t += 1.6 + R() * R() * 9 / filth) { const [gx, gz] = edge(t, -0.7, s); if (onWalk(gx, gz) && !built(gx, gz)) continue; /* the wall stands back here: nothing stops what blows along */ const n = 2 + Math.floor(R() * 5), wide = 0.35 + R() * 0.8; for (let k = 0; k < n; k++) { const [x, z] = edge(t + (R() + R() - 1) * wide, 0.12 + R() * R() * 0.75, s); if (R() < 0.62) leaf(x, z); else bit(x, z, LIFT * (1 + k * 0.1)); } }
+        // the gray drift of dust, butts and splinters along both, with its thick edge outward
+        for (const s of [true, false]) for (let t = 1.1; t < along; t += 2.12) { const [gx, gz] = edge(t, -0.7, s); if (R() > 0.55 || (onWalk(gx, gz) && !built(gx, gz))) continue; const [x, z] = edge(t, 0.4, s), v = 0.75 + R() * 0.4, f = R() < 0.5, d = s ? 1 : -1; if (ok(x, z)) { D.rect(x, z, w > h ? d : 0, w > h ? 0 : -d, [[-1.06, +f], [1.06, +!f]], [[-0.4, 1], [0.4, 0]], LIFT * 0.9, [v, v * 0.95, v * 0.86], LAYER.drift); counts.places = (counts.places ?? 0) + 1; } }
+      }
       for (let k = filth > 1 ? 0 : Math.max(1, many(420)); k > 0; k--) { const [x, z] = at(), t = (w > h ? 0 : Math.PI / 2) + (R() - 0.5) * 0.35, c = Math.cos(t), s = Math.sin(t), l = 4 + R() * 7, v = 1 + R() * 0.5; // where the show's trucks and the sweeper turn
         for (const o of [-0.8, 0.8]) for (let u = -l / 2; u < l / 2; u += 1.1) { const a = x + c * (u + 0.55) - s * o, b = z + s * (u + 0.55) + c * o; if (ok(a, b)) D.rect(a, b, c, s, [[-0.55, (u + l / 2) / l], [0.55, (u + l / 2 + 1.1) / l]], [[-0.11, 0], [0.11, 1]], LIFT * 0.55, [v, v, v], LAYER.tire); } }
     }
