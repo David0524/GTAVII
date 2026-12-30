@@ -5,7 +5,7 @@
  * A rectangle shines on its normal's side only, which also keeps it out of the house behind it.
  */
 export type V3 = readonly [number, number, number];
-export interface Rect { /** middle, half sides, unit normal (the side it shines to) */ p: V3; u: V3; v: V3; n: V3; /** cd/m2, linear color */ rgb: V3; /** when it is on */ on?: string; id?: string }
+export interface Rect { /** middle, half sides, unit normal (the side it shines to) */ p: V3; u: V3; v: V3; n: V3; /** cd/m2, linear color */ rgb: V3; /** when it is on */ on?: string; id?: string; /** minutes after noon when the shop turns its lights down (none: it does not), and the share that burns on */ closes?: number; after?: number }
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a: V3) => Math.sqrt(dot(a, a));
 export const luminance = (c: V3) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
@@ -38,15 +38,17 @@ export interface RectGrid {
   /** rgb lux of what found no slot: a cell, one of its four corners (x then z), one of six directions. Every cell keeps its own corners: its slots differ from its neighbor's, so its rest does too, and only the sum is the same on the border */
   rest: Float32Array;
 }
+/** Per cell every rectangle that reaches it and can be seen there, with the most it gives (lux, as bright as it gets). Worked out beforehand: this is where the houses come in */
+export interface RectLists { ox: number; oz: number; nx: number; nz: number; /** nx x nz + 1 places in the two below */ start: Uint32Array; ids: Uint16Array; most: Float32Array }
 export interface GridOptions { ground?: (x: number, z: number) => number; /** no light is followed further than this, m */ reach?: number; /** lux below which a light is dropped */ least?: number; /** false when houses stand between */ sees?: (from: V3, to: V3) => boolean }
 
 /** For every 4 m cell the rectangles that really give it light, judged at nine points on the ground and at head height */
-export function buildRectGrid(rects: readonly Rect[], { ground = () => 0, reach = 80, least = 0.01, sees }: GridOptions = {}): RectGrid {
+export function buildRectLists(rects: readonly Rect[], { ground = () => 0, reach = 80, least = 0.01, sees }: GridOptions = {}): RectLists {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const r of rects) { x0 = Math.min(x0, r.p[0]); x1 = Math.max(x1, r.p[0]); z0 = Math.min(z0, r.p[2]); z1 = Math.max(z1, r.p[2]); }
   if (!rects.length) x0 = z0 = x1 = z1 = 0;
   const C = RECT_CELL, ox = Math.floor((x0 - reach) / C) * C, oz = Math.floor((z0 - reach) / C) * C, nx = Math.ceil((x1 + reach - ox) / C), nz = Math.ceil((z1 + reach - oz) / C);
-  const cells = new Int16Array(nx * nz * RECT_SLOTS).fill(-1), rest = new Float32Array(nx * nz * 72), UP = REST_AXES[2], found: { i: number; s: number }[][] = Array.from({ length: nx * nz }, () => []);
+  const UP = REST_AXES[2], found: { i: number; s: number }[][] = Array.from({ length: nx * nz }, () => []);
   const areas = rects.map((r) => 4 * len(r.u) * len(r.v)), sizes = rects.map((r) => dot(r.u, r.u) + dot(r.v, r.v));
   rects.forEach((r, i) => {
     const L = luminance(r.rgb), area = areas[i], size2 = sizes[i], far = Math.min(reach, Math.sqrt((L * area) / least)); // from afar: cd over distance squared
@@ -61,14 +63,30 @@ export function buildRectGrid(rects: readonly Rect[], { ground = () => 0, reach 
       if (s > least) found[j * nx + k].push({ i, s });
     }
   });
-  found.forEach((list, c) => {
-    list.sort((a, b) => b.s - a.s); list.slice(0, RECT_SLOTS).forEach((q, k) => { cells[c * RECT_SLOTS + k] = q.i; });
-    if (list.length <= RECT_SLOTS) return;
-    for (let corner = 0; corner < 4; corner++) { const x = ox + ((c % nx) + (corner & 1)) * C, z = oz + (Math.floor(c / nx) + (corner >> 1)) * C, y = ground(x, z);
-      REST_AXES.forEach((n, d) => { const at: V3 = [x, y + (d === 2 ? 0.02 : HEAD), z], o = (c * 4 + corner) * 18 + d * 3;
-        for (let k = RECT_SLOTS; k < list.length; k++) { const q = list[k].i, r = rects[q], f = quickLux(r, areas[q], sizes[q], at, n); if (f > 0) for (let e = 0; e < 3; e++) rest[o + e] += f * r.rgb[e]; } }); }
-  });
-  return { ox, oz, nx, nz, cells, rest };
+  const start = new Uint32Array(nx * nz + 1), all = found.flatMap((l, c) => { start[c + 1] = start[c] + l.length; return l; });
+  return { ox, oz, nx, nz, start, ids: Uint16Array.from(all, (q) => q.i), most: Float32Array.from(all, (q) => q.s) };
+}
+
+/** Fills one cell for the lights as they burn now: `level` 0..1 a rectangle, `rects` at full. `slots`: RECT_SLOTS ids, -1 none; `rest`: 72 numbers. False when nothing is left over for `rest` */
+export function cellFiller(L: RectLists, rects: readonly Rect[], ground: (x: number, z: number) => number) {
+  const areas = rects.map((r) => 4 * len(r.u) * len(r.v)), sizes = rects.map((r) => dot(r.u, r.u) + dot(r.v, r.v)), C = RECT_CELL, ids: number[] = [], s: number[] = [];
+  return (c: number, level: ArrayLike<number>, slots: Int16Array, rest: Float32Array): boolean => {
+    slots.fill(-1); ids.length = s.length = 0;
+    for (let k = L.start[c]; k < L.start[c + 1]; k++) { const v = L.most[k] * level[L.ids[k]]; if (v > 1e-3) { let at = ids.length; while (at > 0 && s[at - 1] < v) at--; ids.splice(at, 0, L.ids[k]); s.splice(at, 0, v); } }
+    for (let k = 0; k < Math.min(RECT_SLOTS, ids.length); k++) slots[k] = ids[k];
+    if (ids.length <= RECT_SLOTS) return false; rest.fill(0); let any = false;
+    for (let corner = 0; corner < 4; corner++) { const x = L.ox + ((c % L.nx) + (corner & 1)) * C, z = L.oz + (Math.floor(c / L.nx) + (corner >> 1)) * C, y = ground(x, z);
+      for (let d = 0; d < 6; d++) { const at: V3 = [x, y + (d === 2 ? 0.02 : HEAD), z], o = corner * 18 + d * 3;
+        for (let k = RECT_SLOTS; k < ids.length; k++) { const q = ids[k], r = rects[q], f = quickLux(r, areas[q], sizes[q], at, REST_AXES[d]) * level[q]; if (f > 0) { any = true; for (let e = 0; e < 3; e++) rest[o + e] += f * r.rgb[e]; } } } }
+    return any;
+  };
+}
+
+/** all cells at once, everything lit: for tests and tools */
+export function buildRectGrid(rects: readonly Rect[], o: GridOptions = {}): RectGrid {
+  const L = buildRectLists(rects, o), n = L.nx * L.nz, cells = new Int16Array(n * RECT_SLOTS), rest = new Float32Array(n * 72), fill = cellFiller(L, rects, o.ground ?? (() => 0)), on = new Float32Array(rects.length).fill(1);
+  for (let c = 0; c < n; c++) fill(c, on, cells.subarray(c * RECT_SLOTS, (c + 1) * RECT_SLOTS), rest.subarray(c * 72, (c + 1) * 72));
+  return { ox: L.ox, oz: L.oz, nx: L.nx, nz: L.nz, cells, rest };
 }
 
 /** rgb lux at a point, the way the shader adds it up */

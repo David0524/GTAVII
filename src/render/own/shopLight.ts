@@ -6,8 +6,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import { texture, vec3, wgslFn } from 'three/tsl';
+import { heightAt } from '../../shared/terrain';
 import { frameUniform } from '../frameUniform';
-import { SHOP_H, SHOP_W, fillShops, readShopFile, type ShopFile } from './shopFile';
+import { SHOP_H, SHOP_W, ShopFiller, levelsAt, readShops, type ShopFile } from './shopFile';
 import { SHOP_LIT, SHOP_PARTS } from './shopWgsl';
 
 type N = any;
@@ -27,23 +28,30 @@ export const hasShopLight = () => live !== null;
 export const shopIrradiance = (P: N, n: N): N => (live ? live.at(P, n) : vec3(0));
 
 export class ShopLight {
-  private data = new Uint32Array(W * H * 4); private t = new THREE.DataTexture(this.data, W, H, THREE.RGBAIntegerFormat, THREE.UnsignedIntType);
+  private data = new Uint32Array(W * H * 4); private next = new Uint32Array(W * H * 4); private t = new THREE.DataTexture(this.data, W, H, THREE.RGBAIntegerFormat, THREE.UnsignedIntType);
   private grid: N = frameUniform(new THREE.Vector4(0, 0, 0, 0)); private more: N = frameUniform(new THREE.Vector4(0, 0, 0, 0));
-  private area = ''; private file: ShopFile | null = null; private asked = '';
+  private asked = ''; private file: ShopFile | null = null; private fill: ShopFiller | null = null; private shown: { file: ShopFile; level: Float32Array } | null = null; private clock = 0;
   /** 1: as bright as the list says beside the street lamps */ gain = 1;
+  /** what filling the lists may take of a frame, ms; the first time, before anything is seen, eight times that */ budget = 1;
+  readonly stats = { area: '', lights: 0, burning: 0, fills: 0, frames: 0, fillMs: 0 };
   readonly mb = (W * H * 16) / 1048576;
   constructor(private base: string) { live = this; this.t.internalFormat = 'RGBA32UI'; this.t.minFilter = this.t.magFilter = THREE.NearestFilter; this.t.needsUpdate = true; this.t.name = 'own:shops'; }
   at(P: N, n: N): N { return (lit as N)({ t: texture(this.t), P, n, grid: this.grid, more: this.more }); }
-  get ready() { return this.file !== null; }
-  get name() { return this.area; }
-  private take(name: string, f: ShopFile) {
-    const at = fillShops(f, this.data); if (!at) { console.warn('[shops] too large:', name); return; }
-    this.grid.value.set(f.ox, f.oz, f.nx, f.nz); this.more.value.y = at.cells; this.more.value.z = at.rest; this.t.needsUpdate = true; this.file = f; this.area = name;
-  }
-  /** `on`: 0..1, how far the shops are lit */
-  update(x: number, z: number, on: number) {
+  get ready() { return this.shown !== null; }
+  /** nothing being filled */
+  get settled() { return this.shown !== null && this.fill === null && this.shown.file === this.file; }
+  /** `on`: 0..1, how far the street's lights are up; `minutes` of the day: shops close one by one */
+  update(x: number, z: number, on: number, minutes: number) {
     let best = '', bd = 120; for (const [name, [x0, x1, z0, z1]] of Object.entries(AREAS)) { const d = Math.max(x0 - x, x - x1, z0 - z, z - z1, 0); if (d < bd) { bd = d; best = name; } }
-    if (best && best !== this.asked) { this.asked = best; void fetch(`${this.base}lights/${best}.bin`).then(async (r) => { if (!r.ok) throw new Error(String(r.status)); const f = readShopFile(await r.arrayBuffer()); if (this.asked === best) this.take(best, f); }).catch((e) => console.warn('[shops] no light list', best, e)); }
-    this.more.value.x = this.file ? (on * this.gain) / LUX : 0;
+    if (best && best !== this.asked) { this.asked = best; void fetch(`${this.base}lights/${best}.bin`).then(async (r) => { if (!r.ok) throw new Error(String(r.status)); const f = readShops(await r.arrayBuffer()); if (this.asked === best) { this.file = f; this.fill = null; this.clock = 0; this.stats.area = best; } }).catch((e) => console.warn('[shops] no light list', best, e)); }
+    if (this.file && !this.fill && Math.floor(minutes) + 1 !== this.clock) { // once a minute of the game: has a shop closed?
+      this.clock = Math.floor(minutes) + 1; const f = this.file, level = levelsAt(f.rects, minutes, new Float32Array(f.rects.length));
+      if (this.shown?.file !== f || level.some((v, i) => v !== this.shown!.level[i])) { this.fill = new ShopFiller(f, heightAt, level, this.next); this.stats.frames = this.stats.fillMs = 0; }
+    }
+    if (this.fill) {
+      const F = this.fill, t0 = performance.now(), ms = this.budget * (this.shown ? 1 : 8), done = F.step(() => performance.now() - t0 >= ms); this.stats.frames++; this.stats.fillMs += performance.now() - t0;
+      if (done) { [this.data, this.next] = [this.next, this.data]; (this.t.image as { data: Uint32Array }).data = this.data; this.t.needsUpdate = true; const L = F.f.lists; this.grid.value.set(L.ox, L.oz, L.nx, L.nz); this.more.value.y = F.cells; this.more.value.z = F.rest; this.shown = { file: F.f, level: F.level }; this.fill = null; this.stats.fills++; this.stats.lights = F.level.length; this.stats.burning = F.level.filter((v) => v === 1).length; }
+    }
+    this.more.value.x = this.shown ? (on * this.gain) / LUX : 0;
   }
 }

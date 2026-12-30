@@ -109,7 +109,7 @@ import { StandInBody, type PlayerBody } from './player/StandInBody';
 import { Party } from './player/Party';
 import { SaveManager } from './save/SaveManager';
 import { registerSection, type SaveData } from './save/schema';
-import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
+import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock, exactMinutes } from './world/Clock';
 import { poleObstacles } from './world/streets/poleObstacles';
 import { poleMaterial } from './world/streets/poleKit';
 import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius, streetLightUniforms } from './world/StreetLights';
@@ -2310,7 +2310,7 @@ async function main() {
     furniture.update(dt, camera.position);
     storefronts.update(dt, camera.position, lightsOnLevel);
     setStreetLightsOn(light.lightsOn);
-    if (shopLight) guard.run('shop lights', () => { shopLight.update(camera.position.x, camera.position.z, light.lightsOn); if (gi) gi.shopsDirect = shopLight.ready ? 0 : 1; });
+    if (shopLight) guard.run('shop lights', () => { shopLight.update(camera.position.x, camera.position.z, light.lightsOn, exactMinutes()); if (gi) gi.shopsDirect = shopLight.ready ? 0 : 1; });
     if (lampShadows) guard.run('lamp shadows', () => { lampShadows.still = [world.root, streetLights, parks.root, furniture.root, storefronts.root, ...(signals ? [signals.root] : [])]; lampShadows.update(dt, camera.position, light.lightsOn); });
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
     updateStreetLightShadows(streetLights, camera.position, dt);
