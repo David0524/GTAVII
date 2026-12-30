@@ -1,0 +1,80 @@
+diff --git a/src/render/buildBudget.ts b/src/render/buildBudget.ts
+index 9bd3a0d41..192ca3750 100644
+--- a/src/render/buildBudget.ts
++++ b/src/render/buildBudget.ts
+@@ -81,13 +81,18 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
+   const held = new WeakMap<object, WeakMap<object, Held>>(), linked = new Set<unknown>(), noted = new WeakSet<object>(), /** meshes put under hold() after they were met */ again = new WeakSet<object>(), P = r._pipelines;
+   let args: unknown[] = [];
+   const complete = new WeakSet<object>();
++  /** Who isn't complete yet, with this frame's state in every pass that drew it. What takes a plain shell's place counts as complete once a whole
++   *  frame had it in all of them, and is drawn from the next one, when its owner has taken the shell away (look critic 30 Dec: old walls in front of new glass for a picture or two) */
++  const met = new Map<object, Set<Held>>(), isPerson = (o: object) => (o as THREE.Object3D).name.startsWith('character:');
+   /** this root's state in the current render; a new frame settles the last one */
+   const stateOf = (root: object, first: () => boolean) => {
+     const ctx = r._currentRenderContext as object; let of = held.get(ctx); if (!of) held.set(ctx, (of = new WeakMap()));
+     let st = of.get(root); if (!st) of.set(root, (st = { frame: frameNo, all: true, shown: first(), tries: 0 }));
+     // 300: a program that never links must not hide it for good
+     if (!st.shown && st.frame !== frameNo) { st.shown = st.all || ++st.tries > 300; st.frame = frameNo; st.all = true; }
+-    if (st.shown) complete.add(root);
++    else if (st.frame !== frameNo && !complete.has(root)) { st.tries++; st.frame = frameNo; st.all = true; }
++    if (st.shown && isPerson(root)) complete.add(root);
++    if (!complete.has(root)) { let q = met.get(root); if (!q) met.set(root, (q = new Set())); q.add(st); }
+     return st;
+   };
+   /** has every part's program been linked before, for someone else? Then nobody has to wait a frame (the crowd hides its own figure as the near body arrives) */
+@@ -110,7 +115,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
+       if (!who) { if (ok && active) okNow.add(ro); return ok; }
+       if (ok && !noted.has(ro)) { noted.add(ro); linked.add(r._nodes.getForRenderCacheKey(ro)); }
+       const st = stateOf(who, () => ok && known(who));
+-      if (st.shown) { if (ok) { okNow.add(ro); again.delete(ro.object); } return ok; }
++      if (st.shown && complete.has(who)) { if (ok) { okNow.add(ro); again.delete(ro.object); } return ok; }
+       if (!ok) st.all = false;
+       waits.add(who); return false;
+     };
+@@ -180,9 +185,9 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
+   if (r._handleObjectFunction === direct) r._handleObjectFunction = r._renderObjectDirect;
+   api.frame = (ms, f) => {
+     if (active) return f();
+-    active = true; left = ms; built = 0; people.clear(); api.skipped = 0; api.watchedSkipped = 0; next = best; served = false; best = null; bestScore = Infinity;
++    active = true; left = ms; built = 0; people.clear(); met.clear(); api.skipped = 0; api.watchedSkipped = 0; next = best; served = false; best = null; bestScore = Infinity;
+     [waiting, waits] = [waits, waiting]; waits.clear(); frameNo++; shadowBuilt = false;
+-    try { return f(); } finally { active = false; }
++    try { return f(); } finally { active = false; for (const [root, of] of met) if ([...of].every((st) => st.shown && (st.all || st.tries > 300))) complete.add(root); }
+   };
+   return api;
+ }
+diff --git a/src/world/World.ts b/src/world/World.ts
+index d516086c5..bdbe848df 100644
+--- a/src/world/World.ts
++++ b/src/world/World.ts
+@@ -253,7 +253,9 @@ export class World {
+         if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
+       }
+     }
+-    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos, eye);
++    const near = (key: string) => this.chunks.get(key)?.lod === 0; this.heroes?.update(near, camPos, eye);
++    // the last hero a block waited for is in: its shell goes in this same picture, not in the next with both of them drawn
++    if (this.heroes) { let swapped = false; for (const c of this.chunks.values()) if (c.heroWait && c.full && c.heroCut!.every((id) => this.heroes!.heroIds.has(id))) { c.heroWait = false; this.setLod(c, 0); swapped = true; } if (swapped) this.heroes.update(near, camPos, eye); }
+     want.sort((a, b) => a.d - b.d);
+     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
+     upgrade.sort((a, b) => a.d - b.d);
+diff --git a/tests/buildBudget.test.ts b/tests/buildBudget.test.ts
+index 1c55e5c32..9a1296b18 100644
+--- a/tests/buildBudget.test.ts
++++ b/tests/buildBudget.test.ts
+@@ -105,6 +105,15 @@ test('a set whose meshes were met before it was marked whole is still reported c
+   ready.add('roof'); for (let n = 0; n < 4; n++) frame();
+   assert.ok(b.shown(set)); assert.equal(seen.length, 3);
+ });
++test('what takes a shell\'s place is drawn only once it was said to be complete, and complete means in every pass', () => {
++  const f = fake(0), late = new Set(['main glass']), seen: string[] = [], r = f.r as unknown as Record<string, unknown> & typeof f.r; let pass = 'pre';
++  const P = { isReady: (o: { name: string }) => !late.has(`${pass} ${o.name}`) }; r._pipelines = P; r._objects = { get: (o: { name: string }) => Object.assign(o, { object: o }) as never };
++  const ctx: Record<string, object> = { pre: {}, main: {} }, build = r._renderObjectDirect; r._renderObjectDirect = (o) => { build(o); if (P.isReady(o)) seen.push(`${pass} ${o.name}`); }; r._handleObjectFunction = r._renderObjectDirect;
++  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, f.now), hero = new THREE.Group(); hero.userData.whole = true; hero.add(...['wall', 'glass'].map((n) => Object.assign(new THREE.Mesh(), { name: n })));
++  const frame = () => { seen.length = 0; const said = b.shown(hero); b.frame(9, () => { for (pass of ['pre', 'main']) { r._currentRenderContext = ctx[pass]; for (const o of hero.children) (r._handleObjectFunction as (o: unknown) => void)(o); } }); assert.equal(seen.length, said ? 4 : 0, `said ${said}, drawn ${seen.join()}`); return said; };
++  for (let n = 0; n < 5; n++) assert.equal(frame(), false, 'the pre-pass alone does not make it complete');
++  late.clear(); let n = 0; while (!frame()) assert.ok(++n < 5);
++});
+ test('what is put off is served by nearness and size, people and cars first, not in drawing order', () => {
+   const f = fake(10), eye = new THREE.PerspectiveCamera(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'player', eye);
+   const at = (o: THREE.Object3D, x: number) => { o.position.x = x; o.updateMatrixWorld(true); return o; };
