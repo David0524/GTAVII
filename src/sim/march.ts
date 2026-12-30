@@ -23,7 +23,7 @@ export interface MarchSpec {
 }
 interface Marcher { p: Ped; row: number; col: number; jit: number; s: number; l: number; v: number; /** gathering: where to, and when they set off */ tx: number; tz: number; go: number; there: boolean }
 /** ahead of the first row (m), between rows, side by side at the most, how fast they can go */
-const GAP = 3.5, ROW = 1.35, ABREAST_W = 1.05, TOP = 1.65, OWNER = -28;
+const GAP = 3.5, ROW = 1.35, ABREAST_W = 1.05, TOP = 1.65, OWNER = -28, /** the bedsheet of the second row (engine/marchSigns SHEET, m) */ SHEET_W = 2.2;
 const o4 = [0, 0, 0, 0], h01 = (a: number, b: number) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 1, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 
 export class March {
@@ -81,12 +81,23 @@ export class March {
   gather(x: number, z: number, r = 12, yaw?: number) {
     if (this.mode === 'off' || !Number.isFinite(x) || !Number.isFinite(z)) return; const S = this.S, near = 2.7, far = Math.max(near + 3, Number.isFinite(r) ? r : 12);
     if (yaw === undefined || !Number.isFinite(yaw)) { let mx = 0, mz = 0; for (const m of this.list) { mx += m.p.x - x; mz += m.p.z - z; } yaw = Math.atan2(-mx, -mz); }
+    // first the two cloths, each held open between its two, with nobody between it and the middle: a man stood before the bedsheet's HOME for the whole talk (M28)
+    const open: { a: number; q: number; half: number }[] = [], placed = new Set<Marcher>(), free = (px: number, pz: number) => !inSolid(S, px, pz) && (roadway(S, px, pz) || kerbside(S, px, pz)), turn = (u: number) => Math.atan2(Math.sin(u), Math.cos(u));
+    for (const [two, w, first] of [[this.list.filter((m) => m.row === 2 && (m.col === 2 || m.col === 4)), SHEET_W, -0.7], [this.list.filter((m) => m.row === 0), SIGNS.banner.sizeM[0], 0.7]] as [Marcher[], number, number][]) {
+      if (two.length !== 2) continue; let done = false;
+      for (let q = 4; q <= 6.5 && !done; q += 0.5) for (const off of [first, first * 1.4, first * 0.6, first * 1.9, -first, -first * 1.6, 0]) {
+        const a = yaw + off, half = Math.atan((w / 2 + 0.45) / q), dx = -Math.sin(a), dz = -Math.cos(a), at2 = [-1, 1].map((e) => [x + dx * q + dz * e * w / 2, z + dz * q - dx * e * w / 2]);
+        if (open.some((o) => Math.abs(turn(o.a - a)) < o.half + half) || !free(x + dx * q, z + dz * q) || at2.some(([px, pz]) => !free(px, pz))) continue;
+        if (hyp(two[0].p.x - at2[0][0], two[0].p.z - at2[0][1]) + hyp(two[1].p.x - at2[1][0], two[1].p.z - at2[1][1]) > hyp(two[0].p.x - at2[1][0], two[0].p.z - at2[1][1]) + hyp(two[1].p.x - at2[0][0], two[1].p.z - at2[0][1])) at2.reverse();
+        two.forEach((m, i) => { m.tx = at2[i][0]; m.tz = at2[i][1]; m.go = S.t; m.there = false; placed.add(m); }); open.push({ a, q, half }); done = true; break;
+      }
+    }
     const spots: [number, number, number][] = []; let k = 0;
     for (let ring = 0; spots.length < this.list.length && ring < 24; ring++) {
       const q = near + ring * 1.0; if (q > far && spots.length >= this.list.length * 0.6 && q > far + 6) break; const span = Math.min(2.6, 1.75 + ring * 0.06), m = Math.floor((2 * span * q) / 1.0);
-      for (let i = 0; i <= m; i++, k++) { const a = yaw - span + (2 * span * i) / Math.max(1, m) + (h01(k, 7) - 0.5) * (0.4 / q), d = q + (h01(k, 9) - 0.5) * 0.5, sx = x - Math.sin(a) * d, sz = z - Math.cos(a) * d; if (inSolid(S, sx, sz) || !(roadway(S, sx, sz) || kerbside(S, sx, sz))) continue; spots.push([sx, sz, ring]); }
+      for (let i = 0; i <= m; i++, k++) { const a = yaw - span + (2 * span * i) / Math.max(1, m) + (h01(k, 7) - 0.5) * (0.4 / q), d = q + (h01(k, 9) - 0.5) * 0.5, sx = x - Math.sin(a) * d, sz = z - Math.cos(a) * d; if (inSolid(S, sx, sz) || !(roadway(S, sx, sz) || kerbside(S, sx, sz)) || open.some((o) => d < o.q + 0.8 && Math.abs(turn(a - o.a)) < o.half)) continue; spots.push([sx, sz, ring]); }
     }
-    const left = this.list.slice(), t = S.t;
+    const left = this.list.filter((m) => !placed.has(m)), t = S.t;
     for (const [sx, sz, ring] of spots) { if (!left.length) break; let b = 0, bd = Infinity; for (let i = 0; i < left.length; i++) { const d = hyp(left[i].p.x - sx, left[i].p.z - sz); if (d < bd) { bd = d; b = i; } } const m = left[b]; left[b] = left[left.length - 1]; left.pop(); m.tx = sx; m.tz = sz; m.go = t + ring * 0.25 + m.jit * 1.5; m.there = false; }
     for (const m of left) { m.tx = m.p.x; m.tz = m.p.z; m.go = t; m.there = true; }
     this.mode = 'gather'; this.cx = x; this.cz = z; S.emit('march', { phase: 'gather', x, z });
