@@ -36,10 +36,16 @@ const seed = (on: boolean) => { const p = on ? SEEDS.lit : SEEDS.dark; return p[
 /** the big rooms behind the arches (lobby, lounge, dining room): bulbs, never tubes, a shaded lamp somewhere; two in five with few lamps on, the rest with most */
 const HALL = (() => { const fr = (v: number) => v - Math.floor(v), all = Array.from({ length: 3999 }, (_, i) => (i + 1) / 4000).filter((s) => fr(s * 37.13) < 0.6 && fr(s * 5.9) > 0.45 && s < 0.8), of = (a: number, b: number) => all.filter((s) => fr(s * 91.7) > a && fr(s * 91.7) < b); return { low: of(0.3, 0.52), high: of(0.64, 0.9) }; })();
 const hall = () => { const p = rnd() < 0.4 ? HALL.low : HALL.high; return p[Math.floor(rnd() * p.length)]; };
-/** drapes tied back at both sides of an arch, seen dark against the room */
+/** drapes at an arch, seen dark against the room, no two windows alike: tied back high or low, drawn halfway, one side only, hanging straight; sun-faded cloth, now and then a
+ *  shade pulled down behind them */
+const CLOTH: V3[] = [[0.2, 0.15, 0.085], [0.17, 0.125, 0.085], [0.145, 0.135, 0.1], [0.23, 0.195, 0.14], [0.12, 0.09, 0.07]];
 function drapes(k: Kit, c: number, y0: number, y1: number, d: number) {
-  const h = y1 - y0, P: [number, number][] = [[0, 0.3], [0.3, 0.2], [0.42, 0.14], [0.6, 0.27], [0.82, 0.42], [1, 0.5]], deep: V3 = rnd() < 0.5 ? [0.15, 0.04, 0.03] : [0.21, 0.145, 0.065];
-  for (const e of [-1, 1]) for (let i = 0; i + 1 < P.length; i++) { const [t0, w0] = P[i], [t1, w1] = P[i + 1], x = c + e * 1.06, q: V3[] = [[x, y0 + t0 * h, d], [x - e * w0, y0 + t0 * h, d], [x - e * w1, y0 + t1 * h, d], [x, y0 + t1 * h, d]]; paint(deep, i === 1 || i === 2 ? 0.7 : 1); k.poly('roofkit', e < 0 ? q : [...q].reverse(), [0, 0, 1]); }
+  const h = y1 - y0, col = CLOTH[Math.floor(rnd() * CLOTH.length)], f = 0.8 + rnd() * 0.45, deep: V3 = [col[0] * f, col[1] * f, col[2] * f], style = rnd(), only = rnd() < 0.18 ? (rnd() < 0.5 ? -1 : 1) : 0, tie = 0.3 + rnd() * 0.22, full = 0.3 + rnd() * 0.28;
+  if (rnd() < 0.22) { const b = y1 - h * (0.12 + rnd() * 0.45); paint([0.4, 0.36, 0.27], 0.9); k.wall('roofkit', c - 1.06, c + 1.06, b, y1, d - 0.004); }
+  for (const e of [-1, 1]) { if (only && e !== only) continue; const w = full * (0.8 + rnd() * 0.45), drop = rnd() < 0.15 ? 0.12 + rnd() * 0.2 : 0, t = tie + (rnd() - 0.5) * 0.06;
+    const P: [number, number][] = style < 0.45 ? [[drop, w * 0.75], [t * 0.7, w * 0.55], [t, w * 0.36], [t + 0.14, w * 0.62], [0.86, w * 0.92], [1, w]] /* tied */ : style < 0.8 ? [[drop, w * 0.62], [0.35, w * 0.66], [0.7, w * 0.74], [1, w * 0.8]] /* straight */ : [[drop, 0.62 + w * 0.5], [0.5, 0.66 + w * 0.5], [1, 0.7 + w * 0.5]]; // drawn nearly shut
+    const x = c + e * 1.06, n = 5; for (let i = 0; i + 1 < P.length; i++) for (let q = 0; q < n; q++) { const [t0, w0] = P[i], [t1, w1] = P[i + 1], v = [1, 0.62, 0.9, 0.55, 0.8][q], at = (r: number, tt: number, ww: number): V3 => [x - e * ww * (r / n), y0 + tt * h, d + 0.002]; // (the cloth's folds)
+      const z: V3[] = [at(q, t0, w0), at(q + 1, t0, w0), at(q + 1, t1, w1), at(q, t1, w1)]; paint(deep, v); k.poly('roofkit', e < 0 ? z : [...z].reverse(), [0, 0, 1]); } }
 }
 const ROOMS = { lit: 0.6, blinds: 0.42, seed };
 
@@ -89,9 +95,9 @@ export const podiumBuild = (base: P2[]): BuildingSpec['build'] => (k, oy, lod, t
     // the belt under the arches, a balustrade let into it below each
     paint(null, 0.95); k.box(STONE, -0.05, L + 0.05, 0, BELT, 0, 0.24, ['back'], 1, 0.4);
     if (lod < 2) { k.box(STONE, -0.1, L + 0.1, BELT - 0.2, BELT, 0.24, 0.36, ['back'], 1, 0.5); k.box(STONE, -0.1, L + 0.1, 0, 0.22, 0.24, 0.34, ['back'], 1, 0.4); }
-    if (lod < 2) for (const c of arches) { paint([0.27, 0.25, 0.215], 0.75); k.wall('roofkit', c - 0.95, c + 0.95, 0.32, BELT - 0.24, 0.246); paint(null, 0.95); const n = 9; for (let q = 0; q < n; q++) { const s = c - 0.84 + (q * 1.68) / (n - 1); k.lathe(STONE, [s, 0.32, 0.29], [0, 1, 0], lod ? [[0.07, 0], [0.09, 0.3], [0.07, BELT - 0.56]] : [[0.075, 0], [0.045, 0.1], [0.085, 0.32], [0.045, 0.6], [0.075, BELT - 0.56]], lod ? 5 : 8, [false, false]); } /* turned balusters, let into the belt */ }
+    if (lod < 2) for (const c of arches) { paint([0.27, 0.25, 0.215], 0.75); k.wall('roofkit', c - 0.95, c + 0.95, 0.32, BELT - 0.24, 0.246); const n = 9; for (let q = 0; q < n; q++) { const v = 0.6 + ((q * 0.618 + c) % 1) * 0.12; paint([0.92 * v, 0.9 * v, 0.88 * v], 0.95); /* round posts catch the whole sky: sooted darker than the flat wall, or they stand out as white stripes */  const s = c - 0.84 + (q * 1.68) / (n - 1); k.lathe(STONE, [s, 0.32, 0.29], [0, 1, 0], lod ? [[0.07, 0], [0.09, 0.3], [0.07, BELT - 0.56]] : [[0.075, 0], [0.045, 0.1], [0.085, 0.32], [0.045, 0.6], [0.075, BELT - 0.56]], lod ? 5 : 8, [false, false]); } /* turned balusters, let into the belt */ }
     // the arches, then the windows with their balconies
-    paint(null, 0.97); storey(STONE, L, BELT, 7.3, arches.map((c): Group => ({ c, w: 2.15, n: 2, y0: BELT + 0.08, y1: 6.45, arch: true })), 0.6, { lit: 0.84, blinds: 0.05, whole: true, seed: hall }); if (lod < 2) for (const c of arches) if (rnd() < 0.7) drapes(k, c, BELT + 0.1, 5.4, -0.585);
+    paint(null, 0.97); storey(STONE, L, BELT, 7.3, arches.map((c): Group => ({ c, w: 2.15, n: 2, y0: BELT + 0.08, y1: 6.45, arch: true })), 0.6, { lit: 0.84, blinds: 0.05, whole: true, seed: hall }); if (lod < 2) for (const c of arches) if (rnd() < 0.72) drapes(k, c, BELT + 0.1, 5.4, -0.585);
     const over = flat.map((c): Group => ({ c, w: 1.35, n: 1, y0: 9.2, y1: 10.95 })); paint(null, 0.97); storey(STONE, L, 7.3, H - 0.95, over, 0.34, { ...ROOMS, lit: 0.45 });
     if (lod < 2) {
       for (const c of arches) { paint(null, 1); archRing({ c, w: 2.15, n: 1, y0: BELT, y1: 6.45, arch: true }, STONE, 0.42, 0.09); k.box(STONE, c - 0.26, c + 0.26, 6.35, 7.15, 0, 0.3, ['back'], 1, 0.5); }

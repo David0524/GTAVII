@@ -95,14 +95,21 @@ export function canopyDress(k: Kit, c: number, lod: 0 | 1 | 2) {
 
 const walkAt = (k: Kit, s: number, d: number) => { if (!terrainLoaded()) return 0; const p = k.w(s, 0, d); return Math.max(-0.9, Math.min(0.9, heightAt(p[0], p[2]) + 0.15 - p[1])); };
 
-/** the hotel's carpet from the doors to the canopy's edge: maroon gone brown where people walk, a gold line along each side, flat on the sloping sidewalk */
+/** the hotel's carpet from the doors to the canopy's edge: heavy cloth a finger thick, maroon gone brown and threadbare where people walk, a gold line along each side; it follows
+ *  the sloping sidewalk, buckles a little, its edges wander, one corner is kicked up */
 export function runner(k: Kit, c: number, lod: 0 | 1 | 2) {
-  const w = 0.95, n = lod ? 4 : 9, a = 0.06, b = 3.35; k.resetState();
-  const row = (d: number) => walkAt(k, c, d) + 0.028; const G = [[-w, -w + 0.09, 0], [-w + 0.09, -w + 0.13, 1], [-w + 0.13, -0.62, 0], [-0.62, -0.44, 4], [-0.44, 0, 2], [0, 0.4, 3], [0.4, 0.6, 4], [0.6, w - 0.13, 0], [w - 0.13, w - 0.09, 1], [w - 0.09, w, 0]];
-  const C: V3[] = [[0.15, 0.022, 0.02], [0.4, 0.27, 0.08], [0.115, 0.042, 0.033], [0.12, 0.041, 0.033], [0.134, 0.031, 0.026]], tilt = (d: number, s: number) => row(d) + (walkAt(k, c + s, d) - walkAt(k, c, d));
-  for (let i = 0; i < n; i++) { const d0 = a + ((b - a) * i) / n, d1 = a + ((b - a) * (i + 1)) / n; for (const [s0, s1, q] of G) { k.col = C[q]; k.poly('roofkit', [[c + s0, tilt(d1, s0), d1], [c + s1, tilt(d1, s1), d1], [c + s1, tilt(d0, s1), d0], [c + s0, tilt(d0, s0), d0]], [0, 1, 0], [0.8 + ((i * 7) % 5) * 0.05, 0.8 + ((i * 7) % 5) * 0.05, 0.8 + (((i + 6) * 7) % 5) * 0.05, 0.8 + (((i + 6) * 7) % 5) * 0.05]); } }
-  k.col = [0.07, 0.012, 0.01]; k.poly('roofkit', [[c - w, tilt(b, -w) - 0.03, b], [c + w, tilt(b, w) - 0.03, b], [c + w, tilt(b, w), b], [c - w, tilt(b, -w), b]], [0, 0, 1]);
-  for (const e of [-1, 1]) { const p: V3[] = [[c + e * w, tilt(a, e * w) - 0.03, a], [c + e * w, tilt(b, e * w) - 0.03, b], [c + e * w, tilt(b, e * w), b], [c + e * w, tilt(a, e * w), a]]; k.poly('roofkit', e > 0 ? [p[1], p[0], p[3], p[2]] : p, [e, 0, 0]); }
+  const w = 0.95, n = lod === 2 ? 4 : lod ? 16 : 28, a = 0.06, b = 3.35, T = 0.034; k.resetState();
+  const wob = (d: number, e: number) => 0.014 * Math.sin(d * 2.1 + e * 1.7) + 0.007 * Math.sin(d * 5.3 + e * 4.1), hs = (i: number, j: number) => Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1;
+  const edge = (u: number) => b + 0.02 * Math.sin(u * 3.1 + 0.6) + 0.012 * Math.sin(u * 9.7);
+  const p = (u: number, v: number): V3 => { const e = edge(u), d = a + v * (e - a), s = c + u * w + wob(d, Math.sign(u)) * Math.abs(u), kick = Math.max(0, u - 0.72) * Math.max(0, v - 0.88) * 1.7;
+    const buckle = 0.013 * Math.exp(-(((d - 1.55 - u * 0.22) / 0.09) ** 2)) + 0.009 * Math.exp(-(((d - 2.5 + u * 0.3) / 0.07) ** 2)) + 0.003 * Math.sin(d * 11 + u * 2); return [s, walkAt(k, s, d) + T + (lod === 2 ? 0 : buckle + kick), d]; };
+  const U: [number, number][] = [[-1, 0], [-0.9, 1], [-0.855, 0], [-0.62, 0], [-0.4, 2], [-0.12, 3], [0.18, 3], [0.42, 2], [0.64, 0], [0.855, 1], [0.9, 0], [1, 0]], C: V3[] = [[0.135, 0.021, 0.019], [0.33, 0.225, 0.075], [0.115, 0.036, 0.029], [0.105, 0.052, 0.04]];
+  const N = (u: number, v: number): V3 => { const h = 0.01, x = p(Math.min(1, u + h), v), y = p(Math.max(-1, u - h), v), z = p(u, Math.min(1, v + h)), q = p(u, Math.max(0, v - h)), sx = (x[1] - y[1]) / (x[0] - y[0]), sd = (z[1] - q[1]) / (z[2] - q[2]), l = Math.hypot(sx, 1, sd); return [-sx / l, 1 / l, -sd / l]; };
+  for (let i = 0; i < n; i++) for (let j = 0; j + 1 < U.length; j++) { const [u0, q] = U[j], u1 = U[j + 1][0], v0 = i / n, v1 = (i + 1) / n, col = (u: number, v: number, m: number): V3 => { const t = 0.78 + hs(Math.round(u * 50), Math.round(v * n)) * 0.34 - (q === 3 ? 0.1 : 0) - (v > 0.93 ? 0.16 : 0); void m; return [C[q][0] * t, C[q][1] * t, C[q][2] * t]; };
+    k.lit('roofkit', [p(u0, v1), p(u1, v1), p(u1, v0), p(u0, v0)], [N(u0, v1), N(u1, v1), N(u1, v0), N(u0, v0)], [col(u0, v1, 0), col(u1, v1, 0), col(u1, v0, 0), col(u0, v0, 0)]); }
+  const D: V3 = [0.05, 0.012, 0.011], down = (q: V3): V3 => [q[0], q[1] - T - 0.03, q[2]]; k.col = D;
+  for (let j = 0; j + 1 < U.length; j++) { const x = p(U[j][0], 1), y = p(U[j + 1][0], 1); k.poly('roofkit', [down(x), down(y), y, x], [0, 0, 1]); }
+  for (const e of [-1, 1]) for (let i = 0; i < n; i++) { const x = p(e, i / n), y = p(e, (i + 1) / n), q = [down(x), down(y), y, x]; k.poly('roofkit', e > 0 ? [q[1], q[0], q[3], q[2]] : q, [e, 0, 0]); }
   k.resetState();
 }
 
