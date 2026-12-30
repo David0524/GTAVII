@@ -14,11 +14,12 @@ import { church, CHURCH } from './holyInnocents';
 import { parkingLot, SILK, silkWindow } from './places';
 import { GAME_ID, rebuild } from './broadway1411';
 import { ZELNICKS, fitDeli, zelnicks } from './zelnicks';
+import { LOFT_523, redraw523 } from './eighth523';
 import { TWO_SHIFT, twoShift } from './twoShift';
 import { kindOfSign } from '../trades';
 import { FOOD, foodStand, standCircles, type Stand } from './foodRow';
 import { STYLE_WALLS, tone } from './walls';
-import { STYLE_811, prepare811, rebuild463, redraw481 } from './seventh811';
+import { STYLE_811, notched, prepare811, rebuild463, redraw481 } from './seventh811';
 import { tradeWindows } from './windows';
 import { NEIGHBORS, type Beat } from './neighbors';
 import { BAY_KINDS } from '../bayFloors';
@@ -218,8 +219,8 @@ for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
     if (id === TWO_SHIFT /* needs engine 9.5.0's map: before it nine floors of rooms stood on this lot */) { const q = twoShift(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     if (id === CHURCH) { const q = church(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     const s = GARMENT_SETBACKS.find((q) => q.id === id), one = GARMENT_FRONTS.find((q) => q.id === id), all = s?.slices ? GARMENT_FRONTS.filter((q) => s.slices!.includes(q.id)) : [], f0 = all.length ? { ...(one ?? all[0]), id, address: one?.address || all.find((q) => q.address)?.address || '', faces: all.flatMap((q) => q.faces) } : one, f = f0 && withStory(f0);
-    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; prepare811(id, r.specs); r.specs.forEach(tone); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
-    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; if (RECORDS[id]) r.spec = byRecord(r.spec); else dress(r.spec, row.length); if (id === 309) redraw481(r.spec); if (id === 863) r.spec.faces.forEach((f) => { if (Math.abs(f.a[0] - f.b[0]) < 1) f.shopEdges = [0.37, 3.1, 7.11]; }); /* the shop's own door stands just past the middle of the front */ if (id === ZELNICKS) { fitDeli(r.spec); const z = zelnicks(r.spec); AREA_BUILDINGS[z.id] = z; }
+    if (s) { const r = setbackSpecs(notched(s), f, STYLE[id], last); last = r; prepare811(id, r.specs); r.specs.forEach(tone); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
+    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; if (RECORDS[id]) r.spec = byRecord(r.spec); else dress(r.spec, row.length); if (id === 309) redraw481(r.spec); if (id === LOFT_523) redraw523(r.spec); if (id === 863) r.spec.faces.forEach((f) => { if (Math.abs(f.a[0] - f.b[0]) < 1) f.shopEdges = [0.37, 3.1, 7.11]; }); /* the shop's own door stands just past the middle of the front */ if (id === ZELNICKS) { fitDeli(r.spec); const z = zelnicks(r.spec); AREA_BUILDINGS[z.id] = z; }
       if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
         const q = r.spec.faces[0], s0 = Math.abs(BEAUTY.shop[1] - q.a[0]), s1 = Math.abs(BEAUTY.shop[0] - q.a[0]), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
         const at = (x: number) => Math.abs(x - q.a[0]), e = [0.3, at(BEAUTY.shop[0]) , at(BEAUTY.shop[1]), L - 0.3].sort((m, n) => m - n).filter((v, i, l) => !i || v - l[i - 1] > 1); q.shopEdges = e.map((v) => +v.toFixed(2)); q.quiet = [Math.min(s0, s1), Math.max(s0, s1)]; q.doors = q.doors?.map((d) => ({ ...d, kindId: d.w < 1.2 ? 13 : undefined })); r.spec.blades = [];

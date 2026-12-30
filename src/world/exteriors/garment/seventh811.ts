@@ -5,7 +5,7 @@
  */
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import type { SetbackStyle } from '../setback';
+import type { SetbackData, SetbackStyle } from '../setback';
 
 type V3 = [number, number, number];
 /** 463: shop storey, the terracotta base over it, eleven storeys of brick, the arcaded corbel, two storeys over it: as high as the plain setback parts (6.2 + 16 × 3.92 + 1.1) */
@@ -83,6 +83,25 @@ function arcade(k: Kit, faces: FaceSpec[], oy: number, lod: 0 | 1 | 2, t: Facade
 }
 
 const wall = (faces: FaceSpec[], h: number, d: number): BuildingSpec['proxy'] => (k, oy, t) => { for (const f of faces) { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.wall('shadow', 0, L, 0, h, d); } };
+/** 463's two top storeys step back by a window each at the far ends of both fronts (photograph of 1926), as far as the penthouse behind them: how deep, m, on the avenue and on W 35th */
+const NOTCH = { ave: 3.95, side: 3.1 };
+/** the setback kit's roof over the street walls, without the corners where the steps are; its blind wall on the north ends at the penthouse */
+export function notched(d: SetbackData): SetbackData {
+  if (d.id !== 2017) return d;
+  return { ...d, roofs: [[69, -586.95, -1032.05, -586.95, -1026.4, -590.88, -1026.4, -590.68, -1001.94, -536.2, -1002.2, -536.2, -1005.35, -530.33, -1005.35, -530.49, -1026.1, -539.38, -1026.06, -539.43, -1032.3], ...d.roofs.slice(1)],
+    walls: d.walls.flatMap((w): SetbackData['walls'] => (w[4] === 65 ? [[w[0], w[1], -586.95, -1032.05, w[4], w[5], w[6]]] : w[4] === 3.8 ? [[w[0], w[1], w[2], w[3], 3.8, 62.5, 2], [-530.32, -1005.35, w[2], w[3], 62.5, w[5], 2]] : [w])) };
+}
+/** terraces, the ends of the walls beside them and the penthouse's wall behind, over the arcade; y from the arcade's top, the two storeys `h1` and `h2` high */
+function steps(k: Kit, faces: FaceSpec[], bw: number[], oy: number, h1: number, h2: number, t: FacadeTools) {
+  faces.forEach((f, i) => {
+    const { fr, L } = t.frameFor(f.a, f.b, oy), ave = !!f.hipB, D = ave ? NOTCH.ave : NOTCH.side, at = (s: number) => (ave ? s : L - s), w = bw[i]; k.f = fr; k.resetState();
+    const flat = (p: number, q: number, y: number) => { const a = Math.min(at(p), at(q)), b = Math.max(at(p), at(q)); k.grime = 0.8; k.poly('roof', [[a, y, 0], [b, y, 0], [b, y, -D], [a, y, -D]], [0, 1, 0]); k.box('brick', a, b, y - 0.05, y + 0.5, -0.3, 0, ['bottom'], 0.9, 0.7); };
+    const end = (s: number, y0: number, y1: number) => { const x = at(s), P: V3[] = [[x, y0, 0], [x, y0, -D], [x, y1, -D], [x, y1, 0]]; k.grime = 0.8; k.poly('brick', ave ? P.reverse() : P, [ave ? -1 : 1, 0, 0]); };
+    const back = (p: number, q: number, y0: number, y1: number) => { k.grime = 0.7; k.wall('brick', Math.min(at(p), at(q)), Math.max(at(p), at(q)), y0, y1, -D); };
+    flat(0, w, 0); flat(w, 2 * w, h1); end(w, 0, h1); end(2 * w, h1, h1 + h2); back(0, w, 0, h1 + h2); back(w, 2 * w, h1, h1 + h2);
+  });
+  k.resetState();
+}
 /** before the building is split by street: 469 whole (three sashes a bay flat in plum brick, a plain pale base, the top two storeys over a stone course, a copper cornice),
  *  463's shops one to each bay of its base */
 export function prepare811(id: number, parts: BuildingSpec[]): void {
@@ -101,13 +120,16 @@ function storeys463(p: BuildingSpec): BuildingSpec[] {
   const plain = { ...p, tint, seat, piers: undefined, cut: undefined, blades: [] as number[], lots: [] }, flat = faces.map((f) => ({ kind: f.kind, a: f.a, b: f.b, hipA: f.hipA, hipB: f.hipB, bay: 2.95, margin: 0.95 }));
   const none = { floors: [{ kind: 'single' as const, h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: flat }, one: FloorSpec = { kind: 'single', h: STO, mat: 'brick', trim: T, surround: false, w: WIN, sill: 0.85, head: STO - 0.65 };
   const y1 = SHOP + BASE, y2 = y1 + SHAFT, y3 = y2 + CORBEL, up = total - y3, up1 = up / 2 - 0.65, up2 = up - up1 - 1.6, late = (n: number) => Array.from({ length: n }, (_, i) => (noise(i, 811, n) < 0.3 ? 0.85 : 0.13));
+  // the top storeys end one and two windows before the far end of each front
+  const bw = faces.map((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) - 1.9; return L / Math.round(L / 2.95); }), shorter = (m: number) => flat.map((f, i) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), u = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L], d = m * bw[i]; return f.hipB ? { ...f, a: [f.a[0] + u[0] * d, f.a[1] + u[1] * d] as [number, number] } : { ...f, b: [f.b[0] - u[0] * d, f.b[1] - u[1] * d] as [number, number] }; });
   Object.assign(p, { tint, seat, piers: undefined, roofH: SHOP, cornice: { h: 0, proj: 0 }, floors: [{ ...p.floors[0], h: SHOP, mat: 'brick', trim: T, courseAbove: 0.3 }], faces: faces.map((f) => ({ ...f, bay: 5.7, margin: 0.95 })), lit: undefined });
   return [
     { ...plain, ...none, id: `${p.id}_base`, lift: SHOP, roofH: BASE, lit: undefined, build: (k, oy, lod, t) => arsenalBase(k, faces, oy, lod, t), proxy: wall(faces, BASE, 0) },
     { ...plain, id: `${p.id}_shaft`, lift: y1, faces: flat, floors: Array.from({ length: 11 }, () => ({ ...one })), lit: late(11), cornice: { h: 0, proj: 0 }, roofH: SHAFT, reveal: 0.22 },
     { ...plain, ...none, id: `${p.id}_corbel`, lift: y2, roofH: CORBEL, lit: undefined, build: (k, oy, lod, t) => arcade(k, faces, oy, lod, t), proxy: wall(faces, CORBEL, 0.3) },
-    { ...plain, id: `${p.id}_top1`, lift: y3, faces: flat, floors: [{ ...one, h: up1, head: up1 - 0.5 }], lit: [0.13], cornice: { h: 0.7, proj: 0.3, frieze: 'brick', corbel: 'brick', cap: 'brick' }, crown: 'corbel', roofH: up1 + 0.7, reveal: 0.22 },
-    { ...plain, id: `${p.id}_top2`, lift: y3 + up1 + 0.7, faces: flat, floors: [{ ...one, h: up2, head: up2 - 0.55 }], lit: [0.85], cornice: { h: 0.9, proj: 0.24, frieze: 'brick', corbel: 'brick', cap: T }, crown: 'corbel', roofH: up2 + 0.9, reveal: 0.22 },
+    { ...plain, id: `${p.id}_top1`, lift: y3, faces: shorter(1), floors: [{ ...one, h: up1, head: up1 - 0.5 }], lit: [0.13], cornice: { h: 0.7, proj: 0.3, frieze: 'brick', corbel: 'brick', cap: 'brick' }, crown: 'corbel', roofH: up1 + 0.7, reveal: 0.22 },
+    { ...plain, id: `${p.id}_top2`, lift: y3 + up1 + 0.7, faces: shorter(2), floors: [{ ...one, h: up2, head: up2 - 0.55 }], lit: [0.85], cornice: { h: 0.9, proj: 0.24, frieze: 'brick', corbel: 'brick', cap: T }, crown: 'corbel', roofH: up2 + 0.9, reveal: 0.22 },
+    { ...plain, ...none, id: `${p.id}_steps`, lift: y3, roofH: 1, faces: [], lit: undefined, build: (k, oy, _lod, t) => steps(k, faces, bw, oy, up1 + 0.7, up2 + 0.9, t), proxy: () => { /* behind the front's own shadow */ } },
   ];
 }
 /** 481, 1906: a stone base, tan brick, the top four storeys in pale terracotta over a course, a deep copper cornice */
