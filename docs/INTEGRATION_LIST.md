@@ -138,7 +138,7 @@ loading's patch is in.
 
 1. (in) KIT. 2. The crowd (6b19e6c30, then the owner's rule for short adults; no build is called done before that rule is in) with the small step: camera, loading, hair, movement, level hems on Low.
 3. Engine's third batch of houses with Herald 1e044b9c3 and Garment cf808c931, kit 2ac365a16 and interiors' fitted rooms. Then Fifth (final commit to come; Low within its limit, WebGPU to be seen). 4. Shops: gameplay and UI joined in fae2b2be7. 5. 42nd St. 6. Chelsea 3ba57f88f. 7. Times Square.
-8. Sim. 9. Weather 4a1411423 with streets to d2cee346e (moves up if a step before it is blocked). Then the four cutscenes.
+8. Sim 0a54fd823. 9. Weather 4a1411423 with streets to d2cee346e (moves up if a step before it is blocked). Then the four cutscenes.
 
 ## Waiting, not tied to an area
 
