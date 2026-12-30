@@ -12,6 +12,8 @@
  *   FRONTS: __T74.whenIdle() does not wait for the modelled fronts, and builds before 9bcaf1b92 could draw a new set over the plain houses for up
  *   to 600 frames (PERF, 12-25). Every block now waits for complete fronts (120 s at most; --nowait=1: as before) and their state is read before
  *   and after the timed frames; the count of blocks that were not complete is printed. A run with any such block does not count.
+ *   --gpu=1 runs on WebGPU (SwiftShader, or --exe=<folder>/chrome-headless-shell.real from own-engine's tools/engine/fastcard, both sides alike). A page that
+ *   is not on WebGPU, before or after a block, ends the run. --size=480x270 for a smaller picture, --only=night|day for one time of day.
  *   --aniso=1 holds every texture's anisotropic filtering at 1, both sides: it is very dear in software and cheap on a graphics card, so views
  *   along road and walls look worse here than they are. The number of textures changed is printed; 0 means the switch did nothing.
  *   --warm=60 seconds of running with draws dropped after loading. The replay's own check (__T74.lean.fault) is printed for every side.
@@ -44,6 +46,7 @@ const serve = async (dir: string) => {
 const ROUTE: [number, number, number][] = [[-140, -42, 1.7], [-60, -42, 1.7], [-29, -42, 1.7], [11, -48, 1.7], [28, -60, 1.7], [62, -92, 1.7], [40, -110, 1.7], [-8, -67, 1.7], [-29, -70, 1.7], [-29, -140, 1.7]];
 const at = (t: number) => { const u = Math.min(t, 0.99999) * (ROUTE.length - 1), i = Math.floor(u), f = u - i, a = ROUTE[i], b = ROUTE[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2]]; };
 
+const [VW, VH] = (opt.size ?? '960x540').split('x').map(Number), GPU = !!opt.gpu;
 type Side = { name: string; page: Page; gpu: number; close: () => Promise<void>; errors: string[] };
 type Frame = { cars?: number; k: number; night: boolean; ms: number; cpu: number; draws: number; tris: number };
 const ticks = (pid: number) => { const s = fs.readFileSync(`/proc/${pid}/stat`, 'utf8'), f = s.slice(s.lastIndexOf(')') + 2).split(' '); return (+f[11] + +f[12]) * 10; }; // user + system, ms at 100 Hz
@@ -54,8 +57,8 @@ const gpuOf = (root: number) => {
 };
 const open = async (name: string, dir: string, q: string, spin: number, gpu: number): Promise<Side> => {
   const base = await serve(dir); await loadTerrain(`${base}/data/terrain.bin`);
-  const server = await chromium.launchServer({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), browser = await chromium.connect(server.wsEndpoint());
-  const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); page.setDefaultTimeout(900_000);
+  const server = await chromium.launchServer(opt.gpu ? { ...(opt.exe ? { executablePath: path.resolve(opt.exe), env: { ...process.env, GALLIUM_OVERRIDE_CPU_CAPS: 'avx' } as Record<string, string> } : {}), args: [...(opt.exe ? ['--no-sandbox', '--disable-gpu-sandbox'] : []), '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'] } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), browser = await chromium.connect(server.wsEndpoint());
+  const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 }); page.setDefaultTimeout(900_000);
   const errors: string[] = []; page.on('pageerror', (e) => errors.push((e.stack ?? e.message).slice(0, 300)));
   await page.addInitScript('globalThis.__name = (f) => f;');
   if (opt.aniso) await page.addInitScript((max) => { const g = globalThis as any, G = WebGL2RenderingContext.prototype as any; g.__aniso = 0; for (const m of ['texParameterf', 'texParameteri', 'samplerParameterf', 'samplerParameteri']) { const o = G[m]; G[m] = function (t: unknown, p: number, v: number) { if (p === 0x84fe && v > max) { g.__aniso++; v = max; } return o.call(this, t, p, v); }; } }, +opt.aniso);
@@ -68,9 +71,10 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
     /** what the modelled fronts still wait for: 0 = complete, null = this build has none (a merged set that waits, a front on its way, programs or builds put off, near fronts not in) */
     g.__fronts = () => { const T = g.__T74, H = T.world?.heroes; if (!H?.heroes?.values) return null; const c = T.camera.position, all = [...H.heroes.values()] as any[]; let miss = 0, near = 0;
       if (H.heroIds) for (const h of all) { const b = h.box ?? H.boxOf?.(h.id); if (!b) continue; if (Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[1]), Math.max(b[2] - c.z, 0, c.z - b[3])) < 120) { near++; if (!H.heroIds.has(h.id)) miss++; } }
-      const waiting = all.filter((h) => !h.gone && (!h.group || h.pending !== undefined || (H.heroIds && !H.heroIds.has(h.id)))).length; /* PERF's rule, tools/perf/frontsready.ts */ const v = { waiting, set: H.next ? 1 : 0, close: H.closeNext ? 1 : 0, build: H.nextBuild || H.closeQueued ? 1 : 0, world: T.world.idle ? 0 : 1, light: T.gi && !T.gi.settled ? 1 : 0 /* baked light still loading or blending in */, put: T.builds?.skipped ? 1 : 0, links: T.links?.pending?.() ?? 0, miss }; return { ...v, near, open: Object.values(v).reduce((a, b) => a + (b ? 1 : 0), 0) }; };
+      const waiting = all.filter((h) => !h.gone && (!h.group || h.pending !== undefined || (H.heroIds && !H.heroIds.has(h.id)))).length; /* PERF's rule, tools/perf/frontsready.ts */ const v = { waiting, set: H.next ? 1 : 0, close: H.closeNext ? 1 : 0, build: H.nextBuild || H.closeQueued ? 1 : 0, world: T.world.idle ? 0 : 1, light: T.gi && !T.gi.settled ? 1 : 0 /* baked light still loading or blending in */, put: T.builds?.skipped ? 1 : 0, links: T.links?.pending?.() ?? 0, miss, maps: T.lampShadows ? T.lampShadows.stats.waiting + T.lampShadows.slots.filter((q: any) => q.id >= 0 && q.fade < 1).length : 0 /* own engine's lamp maps */ }; return { ...v, near, open: Object.values(v).reduce((a, b) => a + (b ? 1 : 0), 0) }; };
     g.__quiet = async (ms: number) => { const T = g.__T74, end = performance.now() + ms; let n = 0; while (n < 6 && performance.now() < end) { await g.__wait(1); const f = g.__fronts(); n = !f || f.open === 0 ? n + 1 : 0; } void T; return n >= 6; };
-    g.__drop = (on: boolean) => { const G = WebGL2RenderingContext.prototype as any; if (on && !g.__own) { g.__own = {}; for (const m of DR) { g.__own[m] = G[m]; G[m] = () => undefined; } } else if (!on && g.__own) { for (const m of DR) G[m] = g.__own[m]; g.__own = null; } };
+    const on2 = [[WebGL2RenderingContext, DR], [g.GPURenderPassEncoder, ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect', 'executeBundles']], [g.GPUComputePassEncoder, ['dispatchWorkgroups', 'dispatchWorkgroupsIndirect']]].filter(([c]) => c).flatMap(([c, l]) => (l as string[]).map((m) => [(c as any).prototype, m]));
+    g.__drop = (on: boolean) => { if (on && !g.__own) { g.__own = on2.map(([G, m]) => [G, m, G[m]]); for (const [G, m] of on2) G[m] = () => undefined; } else if (!on && g.__own) { for (const [G, m, f] of g.__own) G[m] = f; g.__own = null; } };
     g.__freeze = (on: boolean) => { E.frozen = on; if (!on) for (const f of E.held.splice(0)) run(f); };
     let gl: WebGL2RenderingContext | null = null;
     g.__proof = () => { // the known extra load, once a drawn frame
@@ -84,7 +88,7 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
     };
   }, { spin, gpu });
   const [x, y, z, yaw, p] = poses(0);
-  await page.goto(`${base}/?webgl=1&quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${q ? '&' + q : ''}`);
+  await page.goto(`${base}/?${GPU ? '' : 'webgl=1&'}quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${q ? '&' + q : ''}`);
   await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('__T74.whenIdle()');
   if (opt.warm) { await page.evaluate('__drop(true)'); await new Promise((r) => setTimeout(r, +opt.warm * 1000)); await page.evaluate('__drop(false)'); }
   await page.evaluate('__freeze(true)');
@@ -94,18 +98,18 @@ const poses = (k: number) => { if (PACE) { const j = k % HALF, nb = Math.ceil(HA
 type Fronts = Record<string, number> | null; const states: { side: string; x: number; z: number; night: boolean; before: Fronts; after: Fronts }[] = [];
 /** one block: thaw, two frames thrown away, the timed frames, wait for the renderer to finish, freeze */
 const block = async (s: Side, ks: number[], night: boolean, real: boolean, settleN = real ? 3 : 6) => {
-  const settle = await s.page.evaluate(async ({ pose, night, real, settleN, wait }) => {
+  const settle = await s.page.evaluate(async ({ pose, night, real, settleN, wait, gpu }) => {
     const g = globalThis as any, T = g.__T74; g.__freeze(false); T.worldClock.minutes = night ? 22 * 60 + 30 : 13 * 60; T.setCamera(...pose);
     g.__drop(!real);
     g.__wait = async (n: number) => { for (let k = 0; k < n; k++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
-    g.__finish = () => { const gl = T.renderer.backend?.gl ?? T.renderer.getContext?.(); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return !!gl; };
-    if (settleN > 20) await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(settleN); let fronts = null; if (real) { if (wait) await g.__quiet(120_000); fronts = g.__fronts(); } return { ok: g.__finish(), fronts };
-  }, { pose: poses(ks[0]), night, real, settleN, wait: !opt.nowait });
+    g.__finish = async () => { const b = T.renderer.backend; if (gpu) { if (T.backend !== 'webgpu' || !b?.device) throw new Error(`not on WebGPU: ${T.backend}`); await b.device.queue.onSubmittedWorkDone(); return true; } const gl = b?.gl ?? T.renderer.getContext?.(); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return !!gl; };
+    if (settleN > 20) await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(settleN); let fronts = null; if (real) { if (wait) await g.__quiet(120_000); fronts = g.__fronts(); } return { ok: await g.__finish(), fronts };
+  }, { pose: poses(ks[0]), night, real, settleN, wait: !opt.nowait, gpu: GPU });
   const p0 = ticks(s.gpu);
   const { F, after } = await s.page.evaluate(async ({ ks, P, night }) => {
     const g = globalThis as any, T = g.__T74, E = g.__ev, out: Frame[] = []; let last = performance.now(), cpu = E.cpu;
     for (let i = 0; i < ks.length; i++) { T.setCamera(...P[i]); g.__proof(); await g.__wait(1); const now = performance.now(); const c = P[i]; out.push({ cars: (T.sim?.vehicles ?? []).filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, k: ks[i], night, ms: now - last, cpu: E.cpu - cpu, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }); last = now; cpu = E.cpu; }
-    g.__finish(); const after = g.__fronts(); g.__drop(false);
+    await g.__finish(); const after = g.__fronts(); g.__drop(false);
     g.__freeze(true); return { F: out, after };
   }, { ks, P: ks.map(poses), night });
   if (real) states.push({ side: s.name, x: poses(ks[0])[0], z: poses(ks[0])[2], night, before: settle.fronts, after });
@@ -146,7 +150,7 @@ let turn = 0, finished = true; const W: { night: boolean; seg: number; f: number
 const save = () => { if (opt.out) fs.writeFileSync(opt.out + '.part', JSON.stringify({ sides: S.map((x) => x.name), tier: TIER, frames: N, states, strolls: W, raw: R })); };
 /** every side goes first equally often, and the direction flips */
 const order = () => { const n = S.length, t = turn++, l = S.map((_, i) => (i + (t >> 1)) % n); return t % 2 ? l.reverse() : l; };
-for (const night of [false, true]) {
+for (const night of opt.only ? [opt.only === 'night'] : [false, true]) {
   const segs = Array.from({ length: Math.ceil(HALF / SEG) }, (_, i) => Array.from({ length: Math.min(SEG, HALF - i * SEG) }, (_, j) => i * SEG + j));
   if (ST) { // stand: warm every side at the spot, then its real and its main blocks, before moving on
     for (let n = 0; n < REPS; n++) for (const ks of segs) { // each rep is a fresh visit: who happens to stand or drive there changes
