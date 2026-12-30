@@ -1539,11 +1539,52 @@ export class Character {
     const w = this.animator.placed.mouth; if (w < 0.01) return; const k = this.object.scale.y, q = this.object.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q).normalize(), what = this.prop?.kind;
     // fingers, knuckles (little finger to index); how far the bite lies from the wrist along fingers, knuckles and out of the palm
     const [F, K, at] = what === 'cup' ? [rot(0.8, 0.1, 0.45), rot(0.12, 0.86, -0.5), [0.07, 0.046, 0.03]] as const : what === 'pretzel' ? [rot(0.5, 0.4, -0.72), rot(0.1, 0.85, 0.45), [0.13, 0, 0.02]] as const : [rot(0.62, 0.72, 0.1), rot(0.6, 0.0, -0.8), [0.09, 0.08, 0.036]] as const;
-    K.addScaledVector(F, -K.dot(F)).normalize(); const P = new THREE.Vector3().crossVectors(K, F), head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), m = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5).add(new THREE.Vector3(0, -0.068 * k, 0.024 * k).applyQuaternion(head));
+    K.addScaledVector(F, -K.dot(F)).normalize(); const P = new THREE.Vector3().crossVectors(K, F), head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), m = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5).add(new THREE.Vector3(0, this.lipsAt().y * k, (this.lipsAt().z + 0.002) * k).applyQuaternion(head));
     if (what === 'cup') m.addScaledVector(rot(0, 0.25, 1), 0.034);
     else m.y -= 0.012 * k;
     m.addScaledVector(F, -at[0]).addScaledVector(K, -at[1]).addScaledVector(P, -at[2]); const up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r];
     twoBoneIK(up, lo, this.bones[JI.hand_r], m, worldPos(up, new THREE.Vector3()).addScaledVector(rot(-0.5, -0.8, 0.1), 0.5), w); this.turnHand('r', F, K, w);
+  }
+  /**
+   * Something small shared between people (M32's pretzel). `character.play('tear_ring' | 'give_piece' | 'take_piece' | 'eat_piece')`; 'contact' comes at the moment the ring gives
+   * (what: 'tear', 1.35 s), the piece is let go (0.86 s) or taken (0.80 s), and at the bite. `giveTo(other)` plays both sides so that the two hands meet. What is held hangs from `pinchAt`.
+   */
+  giveTo(other: Character) {
+    const a = worldPos(this.bones[JI.upperarm_r], new THREE.Vector3()), b = worldPos(other.bones[JI.upperarm_r], new THREE.Vector3()), at = a.clone().lerp(b, 0.5); at.y = Math.min(a.y, b.y) - 0.27; this.meet = at; other.meet = at.clone();
+    return Promise.all([this.play('give_piece'), other.play('take_piece')]).then(() => { this.meet = other.meet = null; });
+  }
+  /** where the right hand meets another's in give_piece and take_piece (world); null: half a meter ahead, a little to the right */
+  meet: THREE.Vector3 | null = null;
+  /** the point between thumb and first finger, in the world: +z on past the fingertips, +y out over the thumb's side of the hand */
+  pinchAt(s: 'l' | 'r', out = new THREE.Matrix4()): THREE.Matrix4 {
+    const end = (n: string) => { const a = worldPos(this.bones[JI[`${n}_02_${s}` as keyof typeof JI]], new THREE.Vector3()), b = worldPos(this.bones[JI[`${n}_03_${s}` as keyof typeof JI]], new THREE.Vector3()); return b.addScaledVector(b.clone().sub(a), 0.8); };
+    const i = end('index'), t = end('thumb'), p = i.clone().add(t).multiplyScalar(0.5), z = p.clone().sub(worldPos(this.bones[JI[`hand_${s}`]], new THREE.Vector3())).normalize(), y = worldPos(this.bones[JI[`index_01_${s}`]], new THREE.Vector3()).sub(worldPos(this.bones[JI[`pinky_01_${s}`]], new THREE.Vector3())); y.addScaledVector(z, -y.dot(z)).normalize(); return out.makeBasis(new THREE.Vector3().crossVectors(y, z), y, z).setPosition(p);
+  }
+  /** a hand put so that its pinch is at a point: fingers along F, knuckles (little finger to index) along K */
+  private pinchTo(s: 'l' | 'r', p: THREE.Vector3, F: THREE.Vector3, K: THREE.Vector3, w: number) {
+    const up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], hand = this.bones[JI[`hand_${s}`]], was = [up, lo, hand].map((b) => b.quaternion.clone()), q = this.object.getWorldQuaternion(new THREE.Quaternion()), pole = worldPos(up, new THREE.Vector3()).add(new THREE.Vector3(s === 'l' ? 0.35 : -0.35, -0.6, -0.15).applyQuaternion(q)), at = p.clone().addScaledVector(F, -0.1), M = new THREE.Matrix4();
+    for (let n = 0; n < 4; n++) { twoBoneIK(up, lo, hand, at, pole, 1); this.turnHand(s, F, K, 1); at.add(p).sub(new THREE.Vector3().setFromMatrixPosition(this.pinchAt(s, M))); } twoBoneIK(up, lo, hand, at, pole, 1); this.turnHand(s, F, K, 1);
+    if (w < 1) { [up, lo, hand].forEach((b, i) => { b.quaternion.copy(was[i].slerp(b.quaternion, w)); }); up.updateMatrixWorld(true); }
+  }
+  private shareHands() {
+    const H = this.animator.share; if (H.w < 0.01) return; const k = this.object.scale.y, q = this.object.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q), sm = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, t = H.t;
+    if (H.name === 'tear_ring') {
+      const w = H.w * sm(0.05, 0.6, t) * (1 - sm(1.85, 2.45, t)); if (w < 0.01) return; const C = this.clothAt(), J = this.asm.joints, chest = this.bones[JI.spine_03], mid = worldPos(chest, new THREE.Vector3()).add(rot(0, C.my - J[JI.spine_03 * 3 + 1] - 0.13, C.front - J[JI.spine_03 * 3 + 2] + 0.2).multiplyScalar(k));
+      // a ring 14 cm across: the right hand turns it and draws; at 1.35 s it gives, the hand runs on a little and comes to rest
+      const strain = sm(0.8, 1.3, t), gives = sm(1.33, 1.43, t), back = sm(1.45, 1.8, t), half = 0.066 + 0.008 * strain, far = half + 0.075 * gives - 0.03 * back, twist = (0.55 * strain) * (1 - back * 0.6);
+      this.pinchTo('l', mid.clone().add(rot(half, 0, 0).multiplyScalar(k)), rot(-0.62, 0.05, 0.6).normalize(), rot(0.1, 0.98, -0.1 - 0.25 * strain).normalize(), w);
+      this.pinchTo('r', mid.clone().add(rot(-far, 0.012 * gives * (1 - back), 0).multiplyScalar(k)), rot(0.62, 0.05 + 0.1 * twist, 0.6).normalize(), rot(-0.1, 0.98 - 0.3 * twist, -0.1 + twist).normalize(), w);
+      return;
+    }
+    if (H.name === 'eat_piece') { const w = H.w * sm(0.55, 1.05, t) * (1 - sm(1.45, 1.95, t)); if (w < 0.01) return; const L = this.lipsAt(), head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), m = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5).add(new THREE.Vector3(0, L.y * k, (L.z + 0.03) * k).applyQuaternion(head)); this.pinchTo('r', m, rot(0.5, 0.68, -0.42).normalize(), rot(-0.6, 0.15, -0.6).normalize(), w); return; }
+    const gives = H.name === 'give_piece', w = H.w * sm(0.1, 0.74, t) * (1 - sm(gives ? 0.93 : 0.98, 1.5, t)); if (w < 0.01) return;
+    const at = this.meet?.clone() ?? this.object.localToWorld(new THREE.Vector3(gives ? -0.35 : -0.05, 1.08, 0.42)), to = at.clone().sub(worldPos(this.bones[JI.upperarm_r], new THREE.Vector3())).setY(0).normalize(); at.addScaledVector(to, -0.011);
+    // the trunk turns to them, and leans by what the arm lacks
+    { const f = rot(0, 0, 1), yaw = Math.atan2(to.x, to.z) - Math.atan2(f.x, f.z), y = Math.max(-0.75, Math.min(0.75, Math.atan2(Math.sin(yaw), Math.cos(yaw)) * 0.7)) * w, sh = worldPos(this.bones[JI.upperarm_r], new THREE.Vector3()), arm = sh.distanceTo(worldPos(this.bones[JI.lowerarm_r], new THREE.Vector3())) + worldPos(this.bones[JI.lowerarm_r], new THREE.Vector3()).distanceTo(worldPos(this.bones[JI.hand_r], new THREE.Vector3())) + 0.13 * k;
+      const bend = (j: number, axis: THREE.Vector3, r: number) => { const b = this.bones[j], pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axis.clone().applyQuaternion(pq.invert()), r)); b.updateMatrixWorld(true); }, Y = new THREE.Vector3(0, 1, 0); for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) bend(j, Y, y / 3); bend(JI.neck_01, Y, -y * 0.3);
+      worldPos(this.bones[JI.upperarm_r], sh); const lack = Math.min(0.5, Math.max(0, (sh.distanceTo(at) - arm * 0.82) / 0.42)) * w, over = new THREE.Vector3().crossVectors(Y, at.clone().sub(sh).setY(0).normalize()); if (lack > 0.002) { for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) bend(j, over, lack / 2.4); bend(JI.neck_01, over, -lack * 0.5); } }
+    // the giver's palm looks up a little, the taker comes from above
+    const side = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), to); this.pinchTo('r', at, to.clone().add(new THREE.Vector3(0, gives ? 0.12 : -0.18, 0)).normalize(), side.multiplyScalar(gives ? -0.45 : 0.55).add(new THREE.Vector3(0, 0.8, 0)).normalize(), w);
   }
   private backAt: { of: unknown; y: number; z: number } | null = null;
   /** hands behind the back: one holds the other's wrist, low, on this body's own back (the filmed arms, on other shoulders, left them a foot apart) */
@@ -1681,7 +1722,7 @@ export class Character {
     this.touchHands();
     this.placeHands();
     this.backHands();
-    this.biteHand();
+    this.biteHand(); this.shareHands();
     for (const side of ['l', 'r'] as const) {
       const t = this.handTargets[side]; if (!t) continue;
       const up = this.bones[JI[`upperarm_${side}`]], lo = this.bones[JI[`lowerarm_${side}`]], hand = this.bones[JI[`hand_${side}`]];

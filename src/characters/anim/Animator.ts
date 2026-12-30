@@ -49,6 +49,8 @@ const REACT: Record<string, { a: string; b?: string; layer?: 'upper'; once?: boo
 /** reactions that are over by themselves: a caller that loops its actions must not loop these */
 export const reactsOnce = (name: string) => !!REACT[name]?.once;
 /** when a movement has a hand in a trouser pocket or at the medal on the chest (from, to: s): Character puts it there on the body there is */
+/** a small thing between thumb and first finger: from when to when, each hand (Character.shareHands) */
+const SHARE: Record<string, { l?: [number, number]; r: [number, number] }> = { tear_ring: { l: [0, 99], r: [0, 99] }, give_piece: { r: [0, 0.86] }, take_piece: { r: [0.8, 99] }, eat_piece: { r: [0, 99] } };
 const PLACES: Record<string, { l?: [number, number][]; r?: [number, number][]; medal?: [number, number]; /** what is held is at the mouth */ mouth?: [number, number] }> = { eat_walk: { mouth: [2.05, 2.6] }, sip_walk: { mouth: [2.4, 3.4] }, eat: { mouth: [1.35, 1.85] }, wait_corner: { l: [[0.95, 99]], r: [[0.95, 10.0], [14.9, 99]], medal: [11.2, 13.9] }, g_shift_pockets: { l: [[0.75, 99]], r: [[0.75, 99]] }, habit_medal: { medal: [1.1, 3.4] }, rest_pockets: { l: [[0.4, 99]], r: [[0.4, 99]] } };
 const STEPS = /^(form_waltz|react_(flinch_b|dive|shout)|fight_(punch|kick|shove)|hit_(head_(front|side)|belly|from_behind))/;
 /** down on the ground, on the way there or up again: the body's weight is not on planted feet, and one passes into the next without
@@ -235,7 +237,15 @@ export class Animator {
   /** 0..1 for each hand: folded with the other in front of the belly (Character brings them together on the body there is) */
   /** 0..1: a hand is in its trouser pocket, and the right one at the medal */
   readonly placed = { l: 0, r: 0, medal: 0, mouth: 0, behind: 0 };
+  /** tearing, giving, taking or biting a small piece now: which, how far into it, how much of it is on; and the pinch of each hand. `hold`: the hand keeps something between its fingers (set from outside) */
+  readonly share = { name: '', t: 0, w: 0, l: 0, r: 0 }; readonly hold = { l: 0, r: 0 };
+  private sharing() {
+    const H = this.share; H.name = ''; H.w = H.t = 0; let l = this.hold.l, r = this.hold.r;
+    for (const a of this.actions) { const S = SHARE[a.name]; if (!S) continue; const w = Math.min(1, a.w), on = (k?: [number, number]) => (k ? sm(k[0] - 0.12, k[0] + 0.02, a.t + (k[0] ? 0 : 1)) * (1 - sm(k[1], k[1] + 0.16, a.t)) : 0); if (w > H.w) { H.name = a.name; H.t = a.t; H.w = w; } r += (on(S.r) - r) * w; if (S.l) l += (on(S.l) - l) * w; }
+    H.l = l; H.r = r;
+  }
   private places(moveW: number, dt: number) {
+    this.sharing();
     const P = this.placed; P.medal = P.mouth = 0; const walk = this.walk >= 0 && this.lib.clips[this.walk].info.name === 'walk_pockets' ? this.natural * moveW : 0, on = (k: [number, number], t: number, d: number) => sm(k[0] - 0.4, k[0], t) * (1 - sm(k[1], k[1] + 0.35, t)) * (k[1] > d ? 1 - sm(d - 0.3, d, t) : 1);
     for (const s of ['l', 'r'] as const) {
       let w = this.pocketed * this.standN * (1 - moveW) + walk;
@@ -365,7 +375,9 @@ export class Animator {
   }
   /** Delphine counts: the thumb goes to one fingertip of the right hand after the other, low at her side, her eyes elsewhere */
   private tips: Touching[] | null = null; /** 0..1: thumb and first finger of the right hand hold something small (Character.eat); `curl`: how far the other three are closed */ pinch = 0; curl = 1;
+  private tipsL: Touching[] | null = null;
   private counting(out: Pose) {
+    if (this.restJoints && (this.share.l > 0.01 || this.share.r > 0.01)) for (const s of ['l', 'r'] as const) { const w = this.share[s]; if (w < 0.01) continue; const T = s === 'l' ? (this.tipsL ??= touchTips(this.restJoints, 'l')) : (this.tips ??= touchTips(this.restJoints, 'r')), p = new Map<number, [number, number, number, number]>([...T[3].finger, ...T[2].finger, ...T[1].finger, ...T[0].finger, ...T[0].thumb]); for (const [j, q] of p) { const o = j * 4, a = out.q, d = a[o] * q[0] + a[o + 1] * q[1] + a[o + 2] * q[2] + a[o + 3] * q[3] < 0 ? -1 : 1, k = /index|thumb/.test(JOINTS[j].name) ? w : w * 0.72; let n = 0; for (let c = 0; c < 4; c++) { a[o + c] += (d * q[c] - a[o + c]) * k; n += a[o + c] ** 2; } n = 1 / Math.sqrt(n || 1); for (let c = 0; c < 4; c++) a[o + c] *= n; } }
     const T = this.tic, count = T?.name === 'habit_count' && T.w > 0.01; if ((!count && this.pinch < 0.01) || !this.restJoints) return; this.tips ??= touchTips(this.restJoints, 'r');
     const to = (e: [number, [number, number, number, number]][], w: number) => { for (const [j, q] of e) { const o = j * 4, a = out.q, s = a[o] * q[0] + a[o + 1] * q[1] + a[o + 2] * q[2] + a[o + 3] * q[3] < 0 ? -1 : 1; let l = 0; for (let k = 0; k < 4; k++) { a[o + k] += (s * q[k] - a[o + k]) * w; l += a[o + k] ** 2; } l = 1 / Math.sqrt(l || 1); for (let k = 0; k < 4; k++) a[o + k] *= l; } };
     if (this.pinch > 0.01) { const [a, b, c, d] = this.tips; const k = this.pinch * this.curl; to(d.finger, k); to(c.finger, k); to(b.finger, k * 0.9); to(a.finger, this.pinch); to(a.thumb, this.pinch); }
@@ -593,7 +605,7 @@ export class Animator {
       else a.w += (a.target - a.w) * Math.min(1, dt / Math.max(0.05, blendIn) * 2.5);
       const prevT = a.t;
       a.t += dt * a.speed;
-      if (!a.loop && !a.linger && !a.hold && a.t >= clip.info.duration - 0.2 && a.target > 0) { const next = ACTIONS[a.name]?.then; if (next) { a.linger = true; follow = { from: a, name: next }; } else a.target = 0; }
+      if (!a.loop && !a.linger && !a.hold && a.t >= clip.info.duration - (SHARE[a.name] ? 0.6 : 0.2) && a.target > 0) { const next = ACTIONS[a.name]?.then; if (next) { a.linger = true; follow = { from: a, name: next }; } else { a.target = 0; if (SHARE[a.name]) { a.soft = undefined; (a as { blendIn?: number }).blendIn = 0.9; } /* (over to whatever his arms do at rest, folded hands too) */ } }
       if (!a.loop && a.t >= clip.info.duration && !a.done) { a.done = true; a.resolve?.(); a.resolve = undefined; }
       for (const e of clip.info.events ?? NO_EVENTS) {
         const tt = a.loop ? a.t % clip.info.duration : a.t, pt = a.loop ? prevT % clip.info.duration : prevT;
