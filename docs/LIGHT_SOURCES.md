@@ -4,9 +4,9 @@ For our own renderer. Plain data, one light per line, made by `tools/gi/lights.m
 
 | File | Area | Lights | Made from |
 |---|---|---|---|
-| `content/lights/fifth_w23.json` | Fifth Avenue and W 23rd, x -300..60, z -130..40 | 286 | this branch |
-| `content/lights/w42nd.json` | W 42nd, x -1004..-560, z -1600..-1480 | 511 | exteriors-42nd-74 533f4673e |
-| `content/lights/times_square.json` | Times Square, x -720..-520, z -2052..-1600 | 689 | exteriors-timessq-74 17de0faf5 |
+| `content/lights/fifth_w23.json` | Fifth Avenue and W 23rd, x -300..60, z -130..40 | 285 | this branch |
+| `content/lights/w42nd.json` | W 42nd, x -1004..-560, z -1600..-1480 | 718 | exteriors-42nd-74 533f4673e |
+| `content/lights/times_square.json` | Times Square, x -720..-520, z -2052..-1600 | 920 | exteriors-timessq-74 17de0faf5 |
 
 The last two come from branches that are not in integration yet. Make them again when they are:
 `npx tsx tools/gi/lights.mts --name w42nd --box -1004,-560,-1600,-1480`
@@ -34,7 +34,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 
 ## Where the numbers come from
 
-**Looked up** means a published figure, **estimate** means mine. Change the constants at the top of `lights.mts` and run it again.
+**Looked up** means a published figure, **estimate** means mine. Change the constants at the top of `signLights.mts` and `lights.mts` and run it again. The bake takes signs from the same place.
 
 | Light | Number | From |
 |---|---|---|
@@ -42,7 +42,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 | Mercury color | linear 0.66 : 0.90 : 0.84, listed as 4000 K | Look critic's judgment. Lamp sheets: a clear 400 W mercury lamp 5900 K, a coated one about 4000 K [1] |
 | Neon | lumens per meter of 15 mm tube at 30 mA: red 128, orange 151, gold 177, pink 259, purple 295, blue 361, turquoise 558, white 590, green 689 | Looked up: makers' initial figures [2]. Which row stands for which of our colors is my choice |
 | Neon tube length | letters 2.6 x their width each; a window sign 3.3 x its width | Estimate |
-| Lightbox | 150 cd/m² | Estimate, inside the 40 to 190 cd/m² that people found best for one sign alone [3] |
+| Lightbox, lit sign band | 90 cd/m² | Estimate, inside the 40 to 190 cd/m² that people found best for one sign alone [3] |
 | Shop windows and all drawn signs | 65 cd/m² for strength 1 in today's game | Estimate: some 500 lux on goods that give back 40%. Everything else in this group keeps its ratio to the shop windows as the exteriors chats set it |
 | Marquee underside | average of the bulbs and the panel between them | As above. Check: one 11 W sign bulb gives 60 to 80 lm at about 2700 K [4] |
 | Park globe | 2850 lm, 2800 K | Estimate: one 150 W bulb |

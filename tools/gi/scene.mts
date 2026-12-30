@@ -20,6 +20,9 @@ import { speciesByKind } from '../../src/vegetation/gen/species';
 import { Lawns } from '../../src/vegetation/Lawn';
 import { streetPlan } from '../../src/vegetation/streetPlan';
 import { hedgePlan } from '../../src/vegetation/Shrubs';
+import { planStorefrontSigns, type WireIndexLike } from '../../src/world/storefrontText';
+import { heroSlots, seatHeroSigns } from '../../src/world/heroSigns';
+import { boardGlow, listed, litPanels } from './signLights.mts';
 import { Kit, frame, type Arrays, type MatKey } from '../../src/world/exteriors/kit';
 
 export const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -127,8 +130,8 @@ function shopWindows(a: Arrays | undefined, out: Map<string, ShopWindow>) {
 }
 
 /** region: the baked footprint [x0, x1, z0, z1]; context: metres of city round it that can block or bounce light */
-export async function buildScene(region: [number, number, number, number], context: number, seed: number, /** sees every detailed front's arrays (lights.mts) */ onKit?: (id: string, kit: Record<string, Arrays>) => void): Promise<{ soup: Soup; log: string[]; glows: GlowRect[]; /** the first so many of `glows` are shop windows */ windows: number }> {
-  const log: string[] = [], shops = new Map<string, ShopWindow>(), net = globalThis.fetch;
+export async function buildScene(region: [number, number, number, number], context: number, seed: number, /** sees every detailed front's arrays (lights.mts) */ onKit?: (id: string, kit: Record<string, Arrays>) => void): Promise<{ soup: Soup; log: string[]; glows: GlowRect[]; /** the first so many of `glows` are shop windows */ windows: number; /** the last so many are shops' name boards */ boards: number }> {
+  const log: string[] = [], shops = new Map<string, ShopWindow>(), panes: GlowRect[] = [], net = globalThis.fetch;
   globalThis.fetch = (async (u: string | URL) => { const p = String(u); if (!p.startsWith('/')) return net(u); return new Response(fs.readFileSync(p)); }) as typeof fetch;
   await loadTerrain(path.join(DATA, 'terrain.bin')); await loadOpenings(path.join(DATA, 'interiors/index.json'));
   globalThis.fetch = net;
@@ -158,7 +161,7 @@ export async function buildScene(region: [number, number, number, number], conte
     for (const pid of parts) {
       // (until 2026-12-25 every block carried the detailed buildings of the whole city: 6.7 M triangles)
       const [bx0, bx1, bz0, bz1] = HERO_BUILDINGS[pid].bbox; if (Math.hypot(Math.max(x0 - bx1, bx0 - x1, 0), Math.max(z0 - bz1, bz0 - z1, 0)) > context + 100) continue;
-      const kit = buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish(); addKit(acc, kit); shopWindows(kit.pavespill, shops); onKit?.(pid, kit as unknown as Record<string, Arrays>); }
+      const kit = buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish(); addKit(acc, kit); shopWindows(kit.pavespill, shops); panes.push(...litPanels(kit.globe)); onKit?.(pid, kit as unknown as Record<string, Arrays>); }
   }
   log.push(`heroes: ${acc.f.length - n0} triangles, ${shops.size} lit shop windows`); n0 = acc.f.length;
   // street furniture big enough to shade its surroundings on the grid's scale
@@ -209,5 +212,8 @@ export async function buildScene(region: [number, number, number, number], conte
   log.push(`${bushes} tall bushes`);
   const extra = areaGlows().filter((g) => g.x > x0 - 90 && g.x < x1 + 90 && g.z > z0 - 90 && g.z < z1 + 90); if (extra.length) log.push(`${extra.length} glowing rectangles from tools/gi/glows`);
   const lit = [...shops.values()].filter((w) => w.x > x0 - 100 && w.x < x1 + 100 && w.z > z0 - 100 && w.z < z1 + 100); log.push(`${lit.length} of them close enough`);
-  return { soup: acc.finish(), log, glows: [...lit.map(glow), ...extra], windows: lit.length };
+  // lit panes of the detailed fronts' signs and every shop's lit name board, but for what the exteriors' lists already have
+  const near = (g: GlowRect) => g.x > x0 - 60 && g.x < x1 + 60 && g.z > z0 - 60 && g.z < z1 + 60, band = panes.filter((g) => near(g) && !listed(g, extra)), have = [...extra, ...band];
+  const boards = seatHeroSigns(planStorefrontSigns(JSON.parse(fs.readFileSync(path.join(DATA, 'interiors/index.json'), 'utf8')) as WireIndexLike), heroSlots()).signs.map(boardGlow).filter((g): g is GlowRect => !!g && near(g) && !listed(g, have)); log.push(`${band.length} lit panes, ${boards.length} lit name boards`);
+  return { soup: acc.finish(), log, glows: [...lit.map(glow), ...have, ...boards], windows: lit.length, boards: boards.length };
 }
