@@ -19,6 +19,7 @@ import { hasLampField, lampIrradiance, lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
 import { heightAt } from '../../shared/terrain';
 import { A_MIN, A_STOPS, BACK, LEAN, type GiLight } from './relight';
+import { shadeStops, sunAhead } from '../dayEye';
 import { BOXES, eyeStops, hasLight, sampleBox, sampleGround, FADE_W, footprint, Lead, nightStops, placeAt, RADIUS, TEX, type Box, type BoxName, type Place } from './window';
 import { GROUND_MIN, GROUND_RANGE } from './format';
 
@@ -311,25 +312,21 @@ export class BakedLight {
   sunAt: ((x: number, y: number, z: number, dir: THREE.Vector3) => boolean) | null = null;
   /** the most the eye opens by day: 0.3 stops under a high sun (look critic, docs/look/CRITIQUE.md: more brightens the sunlit street too), a stop at golden hour and under cloud */
   private sunnyStops(): number { const A = this.atmosphere; return 1 - 0.7 * smooth01((A.state.sunElevation - 12) / 20) * (1 - A.overcast); }
-  /** share of the ground ahead, 5 to 45 m, that lies in the sun */
-  private sunAhead(e: ArrayLike<number>, p: THREE.Vector3): number {
-    const A = this.atmosphere, l = Math.hypot(e[8], e[10]); if (!this.sunAt || A.overcast > 0.5 || A.state.sunElevation < 1 || l < 0.05) return 0;
-    let n = 0; for (const d of [5, 12, 25, 45]) { const x = p.x - (e[8] / l) * d, z = p.z - (e[10] / l) * d; if (this.sunAt(x, heightAt(x, z) + 2.2 /* over the cars */, z, A.sunDir)) n++; }
-    return n / 4;
-  }
+  /** share of the ground ahead that lies in the sun; null without a sun to speak of */
+  private sunAhead(e: ArrayLike<number>, p: THREE.Vector3): number | null { const A = this.atmosphere; return !this.sunAt || A.overcast > 0.5 || A.state.sunElevation < 1 ? null : sunAhead(e, p.x, p.z, heightAt, (x, y, z) => this.sunAt!(x, y, z, A.sunDir)); }
   private ev = 0; private evT = 0;
   /**
-   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most 0.3 stops in high sun, a stop at golden hour and under cloud, over ~3 s): 1 in the open,
+   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most 0.3 stops in high sun, a stop at golden hour and under cloud, over ~3 s; up to 1.1 by day when the ground ahead is in shade, dayEye.ts): 1 in the open,
    * outside the block and when `on` is false; at night by up to 1.5 stops away from the lamps (nightStops) (indoors, cutscenes). Read from the volume's CPU copy: no pass, no readback.
    */
   adaptation(cam: THREE.Camera, on: boolean, dt: number): number {
     if ((this.evT -= dt) <= 0) {
-      this.evT = 0.2; const e = cam.matrixWorld.elements, p = cam.position, L = this.last;
+      this.evT = 0.2; const e = cam.matrixWorld.elements, p = cam.position, L = this.last, ahead = on ? this.sunAhead(e, p) : null;
       // where one stands, and up to 12 m along the view
       const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]);
       this.faceWant = on && this.faceStop && this.face ? this.faceStop * smooth01((this.face.share - 1 / 6) * 12) * this.shadeAt(this.face.p) : 0;
       // (while a new mix goes up, which is every few minutes of game time, it holds what it had: going to 0 dipped the exposure for a second each time)
-      if (!on || !this.pending) this.evWant = on && L && this.openBits ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * this.sunAhead(e, p))
+      if (!on || !this.pending) this.evWant = on && L && this.openBits ? Math.max(ahead === null ? 0 : shadeStops(ahead, this.atmosphere.state.sunElevation, this.atmosphere.overcast) * (1 - this.atmosphere.state.lightsOn), eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * (ahead ?? 0)))
         + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1)); this.faceEv += (this.faceWant - this.faceEv) * (1 - Math.exp(-dt / 0.4)); // (within a second)

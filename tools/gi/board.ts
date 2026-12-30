@@ -44,6 +44,9 @@ const STAGE: Record<string, { car?: [string, number, number, number]; people: [s
 };
 Object.assign(SHOTS, {
   // integration's six spots (tools/integration/six.ts on claude/integration-74), so boards compare
+  h_eye: { label: 'W 34th St by the McAlpin, nothing baked here', from: [-285, 1.7, -907], to: [-340, 9, -907] },
+  e_jam: { label: 'Fifth and W 23rd', from: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31] },
+  e_best: { label: 'the Flatiron from the square', from: [6, 1.65, -84], to: [6, 13, -2] },
   f_lead: { label: 'Fifth and W 23rd, looking west', from: [-13, 1.7, -30], to: [-60, 4, -27] },
   f_sign: { label: 'the lit sign band at Fifth and W 23rd', from: [-24, 1.6, -26], to: [-36, 3, -17] },
   s_23rd: { label: 'W 23rd St, looking west', from: [-22, 1.7, -33], to: [-60, 5, -30] },
