@@ -41,7 +41,8 @@ const STYLE: Record<number, SetbackStyle> = {
   4220: { wall: 'brick', manner: 7, baseFloors: 0, shopH: 5.6, tint: { limestone_smooth: [0.98, 0.96, 0.92], paint: [0.05, 0.05, 0.048] } },
   // 320-324 and 306-308 W 37th: pale terracotta from foot to top, narrow piers over dark bays, a point on every pier at the setbacks (survey of September 1966)
   1298: { wall: 'terracotta_buff', manner: 5, baseFloors: 2, bay: 3.3, tint: { terracotta_buff: [1.02, 0.97, 0.9] } }, 3833: { wall: 'terracotta_buff', manner: 5, baseFloors: 3, bay: 3.1, tint: { terracotta_buff: [0.92, 0.88, 0.82] } },
-  5177: { wall: 'terracotta_buff', manner: 5 }, 5010: { wall: 'brick', manner: 0, brick: 1 }, 4388: { wall: 'terracotta_buff', manner: 2 },
+  5177: { wall: 'terracotta_buff', manner: 5, baseFloors: 3, bay: 3.5 }, // 1400 Broadway, 1930: four floors of flat stone piers, tan brick over them with windows close between unbroken piers (record 814)
+  5010: { wall: 'brick', manner: 0, brick: 1 }, 4388: { wall: 'terracotta_buff', manner: 2 },
   // neighbors on the avenue, set apart by brick and window rhythm
   2185: { wall: 'brick', manner: 1, brick: 0, bay: 4.4 }, 2764: { wall: 'brick', manner: 0, brick: 3, bay: 3.6 }, 2359: { wall: 'terracotta_buff', manner: 4, bay: 2.6 }, 931: { wall: 'brick', manner: 2, brick: 4, bay: 3.4 },
   ...STYLE_811, ...STYLE_WALLS,
