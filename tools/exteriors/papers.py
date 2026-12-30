@@ -49,7 +49,8 @@ def broadsheet(k, name, head):
 def cover(title, k, paper, ink, art, says, price='50c', strip=None):
     W, H = 512, 680; im = Image.new('RGB', (W, H), paper); art(im); d = ImageDraw.Draw(im)
     if strip: d.rectangle([0, 0, W, 138], fill=strip)
-    word(im, title, k, 16, 18, W - 32, 100, ink, (20, 18, 18) if not strip else None); d.text((W - 92, 138 if strip else 122), price.replace('c', '\u00a2'), font=font('sans', 38), fill=ink if strip != ink else WHITE)
+    for i, l in enumerate(title.split('/')): word(im, l, k, 16, 18 + i * 66, W - 32 if not i else 216, 100 if '/' not in title else 60 if not i else 46, ink, (20, 18, 18) if not strip else None)
+    d.text((W - 92, 138 if strip else 122), price.replace('c', '\u00a2'), font=font('sans', 38), fill=ink if strip != ink else WHITE)
     for x, y, t, z, col in says:
         for i, l in enumerate(t.split('/')): d.text((x + 3, y + i * z * 1.05 + 3), l, font=font('sans', z), fill=(20, 18, 18)); d.text((x, y + i * z * 1.05), l, font=font('sans', z), fill=col)
     a = np.asarray(im, float); y, x = np.mgrid[0:H, 0:W]; a *= (1 - 0.2 * np.exp(-x / 9.0) - 0.10 * (np.abs(x - 26) < 2))[..., None]; return Image.fromarray(np.clip(a * 0.9 + 10, 0, 255).astype('uint8')).resize((256, 340), Image.LANCZOS)
@@ -104,7 +105,7 @@ covers = [
     cover('TRUE PRECINCT', 'serif', (52, 16, 18), YEL, key, T('ROOM 9', WHITE, 610)),
     cover('GADGETS', 'sans', (32, 112, 130), WHITE, radio, T('BUILD IT', YEL, 606), '60c'),
     cover('TRUCK & HAUL', 'slant', (206, 170, 96), (40, 60, 44), truck, T('55 IS SLOW', (40, 60, 44), 590), '75c'),
-    cover('TWO WHEELS', 'slant', (190, 80, 30), WHITE, pic('vehicles/bikes.jpg', (20, 0, 440, 290), bright=1.25, sat=1.3), T('RIDE EAST', YEL)),
+    cover('KICKSTAND/WEEKLY', 'slant', (190, 80, 30), WHITE, pic('vehicles/bikes.jpg', (20, 0, 440, 290), bright=1.25, sat=1.3), T('RIDE EAST', YEL), '50c', (150, 58, 26)),
     cover('PADDOCK', 'serif', (90, 60, 36), WHITE, shoe, T('SURE THINGS', YEL, 600), '75c'),
     cover('FIRE & RESCUE', 'sans', (150, 30, 24), WHITE, pic('vehicles/turntable_ladder.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('LADDER 200', YEL)),
     cover('CROSSWORDS', 'sans', (224, 180, 60), (30, 30, 34), grid, T('100 NEW', (30, 30, 34), 604), '25c'),
@@ -112,7 +113,7 @@ covers = [
     cover('ROD & CREEL', 'serif', (44, 98, 96), WHITE, fish, T('THIS BIG', YEL, 560, 64), '60c'),
     cover('STITCH', 'black', (232, 222, 200), (120, 50, 34), knit, [], '35c', (232, 222, 200)),
     cover('CITY LIVING', 'sans', N, WHITE, pic(*STREETS[3], bright=1.7, sat=1.5), T('LOFTS: $90', YEL), '75c'),
-    cover('CHESS', 'serif', (60, 80, 60), WHITE, chess, [], '75c', (44, 66, 50)),
+    cover('QUEEN TAKES/PAWN', 'serif', (60, 80, 60), WHITE, chess, [], '75c', (44, 66, 50)),
     cover('JAZZ NOTES', 'slant', (26, 74, 120), YEL, record, [], '$1'),
     cover('MONEY TALK', 'serif', (40, 82, 60), WHITE, coins, T('IT SHRANK', YEL, 190, 60), '75c'),
     cover('SAILS', 'slant', (140, 184, 200), N, sail, T('JULY WIND', WHITE, 590), '$1'),
@@ -134,7 +135,9 @@ COLS = {'front_ticker_egg': [(15, 181, 695, 1184), (1072, 1241, 697, 1176), (14,
         'front_ticker_pigeon': [(750, 984, 748, 1220), (1010, 1246, 748, 1220)], 'front_dispatch_heat': [(8, 290, 583, 1234), (962, 1246, 583, 1234)]}
 def front(name):
     """bars out, eight-point type in: nonsense in lower case, a paragraph now and then; wide measures in two columns"""
-    im = Image.open(os.path.join(OWN, name + '.jpg')).convert('RGB'); d = ImageDraw.Draw(im); white = tuple(int(v) for v in np.percentile(np.asarray(im).reshape(-1, 3), 92, axis=0)); r2 = np.random.default_rng(len(name)); F = font('text', 11)
+    im = Image.open(os.path.join(OWN, name + '.jpg')).convert('RGB'); d = ImageDraw.Draw(im)
+    if name == 'front_tomes_debt': d.rectangle([20, 60, 1234, 240], fill=im.getpixel((640, 70))); word(im, 'The Gotham Tomes', 'serif', 34, 84, 1188, 130, (14, 12, 12)) # renamed by narrative, 30 December; the owner's picture says Manhattan
+    white = tuple(int(v) for v in np.percentile(np.asarray(im).reshape(-1, 3), 92, axis=0)); r2 = np.random.default_rng(len(name)); F = font('text', 11)
     syl = 'an er on re he in ed nd ha at en es of or nt ea ti to it st io le is ou ar as de rt ve ro me co al la ma se ing ion ent'.split()
     for X0, X1, y0, y1 in COLS[name]:
         d.rectangle([X0, y0, X1, y1], fill=white); two = X1 - X0 > 260
@@ -180,7 +183,7 @@ for i, b in enumerate(bills): img.paste(b, (i * 288, 544))
 p = Image.new('RGB', (320, 160), (168, 166, 156)); d = ImageDraw.Draw(p); d.rectangle([8, 8, 311, 151], outline=(60, 60, 58), width=4); word(p, 'CITY OF NEW YORK', 'sans', 30, 22, 260, 24, (52, 52, 50)); word(p, 'NEWSSTAND PERMIT', 'sans', 30, 54, 260, 24, (52, 52, 50)); word(p, 'No. 1762', 'sans', 60, 92, 200, 44, (52, 52, 50)); [d.ellipse([x, y, x + 10, y + 10], fill=(80, 60, 44)) for x in (16, 294) for y in (16, 134)]; img.paste(p, (1728, 544))
 img.paste(Image.new('RGB', (128, 128), (255, 236, 190)), (1920, 896))
 # candy on the counter: box lids (160 x 96), a cigar box's (192 x 64), wrappers (96 x 32). Names and colors: content/brands.json (narrative, 25 December)
-SWEETS = [('LOCKJAW', '10c', (214, 172, 44), (30, 28, 26), 'slant'), ('LIFE SENTENCE', '10c', (214, 210, 198), (34, 44, 84), 'sans'), ('REMORSE', '15c', (30, 62, 44), (222, 210, 176), 'serif'), ('SMIRKERS', '15c', (200, 92, 36), (226, 220, 204), 'black')]
+SWEETS = [('JAW DUTY', '10c', (214, 172, 44), (30, 28, 26), 'slant'), ('LIFE SENTENCE', '10c', (214, 210, 198), (34, 44, 84), 'sans'), ('REMORSE', '15c', (30, 62, 44), (222, 210, 176), 'serif'), ('SNORTERS', '15c', (200, 92, 36), (226, 220, 204), 'black')]
 def used(im): a = np.asarray(im, float); y, x = np.mgrid[0:im.size[1], 0:im.size[0]]; return Image.fromarray(np.clip(a * (0.9 + 0.1 * np.sin(x * 0.11 + y * 0.05))[..., None] * 0.93 + 8, 0, 255).astype('uint8'))
 for i, (name, cost, paper, ink, face) in enumerate(SWEETS):
     im = Image.new('RGB', (320, 192), paper); d = ImageDraw.Draw(im)
