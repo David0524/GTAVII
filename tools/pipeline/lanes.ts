@@ -664,6 +664,13 @@ walkEdges = walkEdges.map((e) => {
   }
   return e;
 }).filter((e): e is WalkEdge => e !== null);
+/** A sidewalk's end moved to (x, z): bent over its last 6 m, the rest of its line where it was measured (not all of a long straight leg turned, and no sharp kink) */
+function bendEnd(P: Float32Array, atEnd: boolean, x: number, z: number): Float32Array {
+  const q: number[][] = []; for (let i = 0; i < P.length; i += 2) q.push([P[i], P[i + 1]]); if (!atEnd) q.reverse();
+  let L = 0; for (let i = 1; i < q.length; i++) L += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]);
+  if (L > 9) { let left = 6; for (;;) { const b = q[q.length - 1], a = q[q.length - 2], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > left) { const k = left / l; q[q.length - 1] = [b[0] + (a[0] - b[0]) * k, b[1] + (a[1] - b[1]) * k]; break; } left -= l; q.pop(); } q.push([x, z]); } else q[q.length - 1] = [x, z];
+  if (!atEnd) q.reverse(); return new Float32Array(q.flat());
+}
 // the tip of a triangle (Broadway against an avenue): the two sidewalks that meet there ended a step or two apart, each a dead end
 {
   const deg = walkNodes.map(() => 0); for (const e of walkEdges) { deg[e.a]++; deg[e.b]++; }
@@ -672,7 +679,7 @@ walkEdges = walkEdges.map((e) => {
     const n = end ? e.b : e.a, N = walkNodes[n]; if (deg[n] !== 1 || e.kind !== WalkKind.Sidewalk || Math.hypot(e.pts[e.pts.length - 2] - e.pts[0], e.pts[e.pts.length - 1] - e.pts[1]) < 8) continue;
     let to = -1, bd = 3; walkNodes.forEach((M, m) => { const d = Math.hypot(M.x - N.x, M.z - N.z); if (m !== n && deg[m] > 0 && d < bd && m !== e.a && m !== e.b) { let ok = true; for (let t = 0; t <= 1; t += 0.1) if (!okPoint(N.x + (M.x - N.x) * t, N.z + (M.z - N.z) * t)) ok = false; if (ok) { bd = d; to = m; } } });
     if (to < 0) continue;
-    const P = e.pts; const M = [walkNodes[to].x, walkNodes[to].z]; if (end) { e.b = to; e.pts = new Float32Array([...P, ...M]); } else { e.a = to; e.pts = new Float32Array([...M, ...P]); } // (a short last leg, not the whole line turned)
+    const P = e.pts; const M = [walkNodes[to].x, walkNodes[to].z]; if (end) { e.b = to; } else e.a = to; e.pts = bendEnd(P, !!end, M[0], M[1]);
     deg[n]--; deg[to]++; joined++;
   } });
   log(`sidewalks joined at a block's tip: ${joined}`);
@@ -706,7 +713,7 @@ walkEdges = walkEdges.map((e) => {
       if (d >= STEP) continue;
       const x = A.x - ux * (STEP - d), z = A.z - uz * (STEP - d); if (road(x, z) || inBuilding.has(x, z)) { if (process.env.DBG) console.log('END NOT MOVED', A.x.toFixed(1), A.z.toFixed(1), 'd', d.toFixed(2), 'half', e.half, 'to', x.toFixed(1), z.toFixed(1), road(x, z), inBuilding.has(x, z)); continue; }
       A.x = x; A.z = z; moved.add(n);
-      for (const q of walkEdges) { if (q.a !== n && q.b !== n) continue; const P = q.pts, k = P.length; if (q.kind === WalkKind.Crosswalk) { if (q.a === n) { P[0] = x; P[1] = z; } if (q.b === n) { P[k - 2] = x; P[k - 1] = z; } } else q.pts = q.a === n ? new Float32Array([x, z, ...P]) : new Float32Array([...P, x, z]); } // (a sidewalk gets a short last leg: its long straight line stays where it was measured)
+      for (const q of walkEdges) { if (q.a !== n && q.b !== n) continue; const P = q.pts, k = P.length; if (q.kind === WalkKind.Crosswalk) { if (q.a === n) { P[0] = x; P[1] = z; } if (q.b === n) { P[k - 2] = x; P[k - 1] = z; } } else q.pts = bendEnd(P, q.b === n, x, z); }
     }
   }
   log(`crosswalk ends moved onto the sidewalk: ${moved.size}`);

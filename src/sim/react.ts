@@ -21,7 +21,7 @@
 import { hyp, sampleAt, projectOnPoly } from './geom';
 import { LinkKind, SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped, Vehicle } from './state';
-import { goFree, reproject, placeOnEdge, spawnPedNear, despawnPed, setPedGoal, inSolid, fleeGain } from './peds';
+import { goFree, reproject, placeOnEdge, spawnPedNear, despawnPed, setPedGoal, inSolid, fleeGain, roadway } from './peds';
 
 /** somewhere people keep away from: walkers turn back at its edge, nobody new appears inside */
 export interface Scare { x: number; z: number; r: number; t0: number; until: number; heads: number;
@@ -471,7 +471,7 @@ export class Reactions {
       const x = L.x + Math.sin(a0 + da) * r, z = L.z + Math.cos(a0 + da) * r, pr = projectOnPoly(E.pts, x, z);
       sampleAt(E.pts, net.walkCum[p.edge], pr.s, o4);
       const lat = (x - o4[0]) * -o4[3] + (z - o4[1]) * o4[2];
-      if (lat < net.walkLo[p.edge] - 0.1 || lat > net.walkHi[p.edge] + 0.1 || pr.s < 1 || pr.s > net.walkLen[p.edge] - 1 || inSolid(S, x, z)) continue;
+      if (lat < net.walkLo[p.edge] - 0.1 || lat > net.walkHi[p.edge] + 0.1 || ((pr.s < 1 || pr.s > net.walkLen[p.edge] - 1) && (pr.d > 2 || roadway(S, x, z))) || inSolid(S, x, z)) continue; // (someone down right at the corner: on its pavement, never in the road)
       let ok = true;
       for (const q of S.peds) if (q !== p && q.alive && q.id !== L.id && ((q.rk === 'gather' && q.rq === L.id && hyp((q.state === 'free' ? q.tx : q.x) - x, (q.state === 'free' ? q.tz : q.z) - z) < 0.75) || hyp(q.x - x, q.z - z) < 0.5 && q.state !== 'walk')) { ok = false; break; }
       if (ok) return [x, z];
