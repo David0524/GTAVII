@@ -15,7 +15,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import {
-  Break, Fn, If, Loop, abs, clamp, dot, float, getViewPosition, int, max, min, mix, mx_noise_vec3, normalize, passTexture, reflect,
+  Break, Fn, If, Loop, abs, clamp, dot, float, getViewPosition, int, max, min, mix, mx_noise_float, mx_noise_vec3, normalize, passTexture, reflect,
   select, smoothstep, uniform, uv, vec2, vec3, vec4,
 } from 'three/tsl';
 import { skyK } from './flash';
@@ -155,14 +155,17 @@ export class WetReflectionNode extends Base {
           // (far standing water is never flat: its mirror softens and weakens towards the grazing angle)
           const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), reach: any = mix(mix(float(0.1), float(0.16), lampUniforms.on), mix(float(0.0015), float(0.035), graze), sharp), side: any = dir.y.mul(dir.y).mul(0.8), lod: any = mix(side.mul(8).min(1).add(mix(float(2.1), float(2.6), lampUniforms.on)), graze.mul(1.8), sharp.sqrt()); // (looking down the taps spread sideways: coarser there, or a lamp is a heap of blobs)
           // looking down the smear is round, along the street it is a thin vertical streak
-          const wide: any = clamp(side, 0.07, 0.9);
+          // on wet asphalt the mirror has no straight edge: the grain throws it sideways, further the nearer it lies, and each patch of film a little to its own side (standing water keeps it)
+          const P2: any = this.camWorld.mul(vec4(P, 1)).xz, rag: any = float(1).sub(sharp).mul(float(1).sub(graze.mul(0.75))).toVar();
+          const fray: any = (mx_noise_float as any)(vec3(P2.x.mul(1.7), P2.y.mul(1.7), 5.1)).mul(0.6).add((mx_noise_float as any)(vec3(P2.x.mul(9), P2.y.mul(9), 8.3)).mul(0.4)).mul(0.055).mul(rag).toVar();
+          const wide: any = max(clamp(side, 0.07, 0.9), rag.mul(mix(float(0.62), float(0.3), lampUniforms.on)));
           const sum: any = vec4(0).toVar();
           for (let i = -TAPS; i <= TAPS; i++) {
             // (the smear runs further towards the viewer than away: these taps look up the street more than down)
             // (tap spacing ~ one texel of that mip, or a lamp breaks into blobs)
             const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(wide).mul(0.7 * Math.sin(i * 2.4)), reach.mul(f - 0.3));
             // (not .level(): a pass texture's clone drops its uv, r187, and every tap would read the same point)
-            const tap: any = this.out.sample(p.add(o)); tap.levelNode = lod;
+            const tap: any = this.out.sample(p.add(o).add(vec2(fray, 0))); tap.levelNode = lod;
             sum.addAssign(tap.mul(g));
           }
           const raw: any = sum.rgb.div(max(sum.a, 1e-3)).toVar(), L: any = dot(raw, vec3(0.2126, 0.7152, 0.0722));
