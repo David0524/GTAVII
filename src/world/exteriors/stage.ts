@@ -104,7 +104,7 @@ const POSES: Record<Pose, { hip: number; tilt: number; chest: number; head: numb
 
 /** set a figure on the stage; its shadow post must already be in `st.posts` (pass it as `self`) */
 export function mannequin(st: Stagecraft, m: Figure, self: Post | null) {
-  const { outfit: o, fine, a, b, finish: skin } = m, P = POSES[m.pose], man = o === 'leisure' || o === 'dinner' || o === 'sportshirt', q = man ? 1.05 : 1, c = Math.cos(m.turn), sn = Math.sin(m.turn), N = fine ? 18 : 8, n = fine ? 9 : 4;
+  const { outfit: o, fine, a, b, finish: skin } = m, P = POSES[m.pose], man = o === 'leisure' || o === 'dinner' || o === 'sportshirt', q = man ? 1.05 : 1.04 /* grown women, 1.77 m with the head: nobody on a stage may be taken for a child */, c = Math.cos(m.turn), sn = Math.sin(m.turn), N = fine ? 18 : 8, n = fine ? 9 : 4;
   /** plain windows: only the joints that shape the outline */
   const some = <T,>(a: T[], keep: number[]): T[] => (fine ? a : keep.map((i) => a[i]));
   const at = (x: number, h: number, z: number): V3 => [m.s + (x * c + z * sn) * q, m.y + h * q, m.d + (-x * sn + z * c) * q];
@@ -153,10 +153,10 @@ export function mannequin(st: Stagecraft, m: Figure, self: Post | null) {
     } else {
       body(top.filter((r) => r[0] > 1.05), a);
       // the skirt: gathered at the waist, folds deepening to the hem, swung toward the free leg
-      const hem = o === 'sundress' || o === 'halter' ? 0.58 : 0.07, wide = o === 'gown' ? 0.23 : o === 'maxi' ? 0.34 : 0.3, sw = (P.feet[0][0] + P.feet[1][0]) / 2, rows = fine ? 6 : 2, rs: Ring[] = [];
+      const hem = o === 'sundress' || o === 'halter' ? 0.3 : 0.07 /* over the calf at least: a short flared skirt read as a girl's */, wide = o === 'gown' ? 0.23 : o === 'maxi' ? 0.3 : 0.215, sw = (P.feet[0][0] + P.feet[1][0]) / 2, rows = fine ? 6 : 2, rs: Ring[] = [];
       for (let i = 0; i <= rows; i++) { const t = i / rows, h = hem + (1.085 - hem) * t, w = 0.116 + (wide - 0.116) * Math.pow(1 - t, o === 'gown' ? 0.55 : 0.75); rs.push([h, w, w * (o === 'gown' ? 0.72 : 0.86), sw * 0.4 * (1 - t) + hx * (1 - Math.abs(2 * t - 1)) + ((hx + cx) / 2) * t, 0.03 * (1 - t), 0]); }
       const nf = o === 'gown' ? 7 : 9; body(rs, m.print ? (i, j) => (o === 'maxi' ? (j === 0 || (fine && j === 2) ? m.print! : a) : i % 4 < 2 ? a : m.print!) : a, fine ? nf * 4 : 12, CL, { n: fine ? nf : 4, k: o === 'gown' ? 0.09 : 0.13, from: 1.05, to: hem });
-      if (hem > 0.3) body([[hem + 0.012, wide * 0.55, wide * 0.5, sw * 0.4, 0], [hem + 0.005, wide * 0.97, wide * 0.83, sw * 0.4, 0.03]], mul(a, 0.35), N);
+      if (hem > 0.2) body([[hem + 0.012, wide * 0.55, wide * 0.5, sw * 0.4, 0], [hem + 0.005, wide * 0.97, wide * 0.83, sw * 0.4, 0.03]], mul(a, 0.35), N);
       body([[1.066, 0.121, 0.1, (hx + cx) / 2, 0.006], [1.108, 0.119, 0.098, (hx + cx) / 2, 0.008]], b); // the sash
       if (o === 'halter' || o === 'gown') for (const x of [-1, 1]) st.tube([[x * 0.07 + cx, 1.29, 0.142], [x * 0.055 + cx, 1.4, 0.085], [x * 0.03 + cx, 1.47, -0.02]].map((p) => at(...(p as V3))), [[0.02, 0.008], [0.014, 0.007], [0.012, 0.006]], a, 5, CL);
       else for (const x of [-1, 1]) st.tube([[x * 0.09 + cx, 1.355, 0.105], [x * 0.095 + cx, 1.425, 0.05], [x * 0.09 + cx, 1.38, -0.06]].map((p) => at(...(p as V3))), [[0.012, 0.007], [0.012, 0.007], [0.012, 0.007]], a, 5, CL);
