@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import type { ActorHost } from '../shared/uiHost';
 import type { ActorFrame, HandOff } from './performance';
 import { castEntries } from './content';
-import { placeActor, type Placed } from './placeActor';
+import { cutsTo, placeActor, type Placed } from './placeActor';
 
 export interface CharacterLike {
   readonly object: THREE.Object3D;
@@ -57,7 +57,7 @@ export const EXTRAS = [
 ];
 /** the nth part of that kind in a scene */
 const partOf = (cast: string, taken: Iterable<string>) => { const kind = EXTRAS.filter((e) => e.id.startsWith(`${cast}:`)), t = new Set(taken); return kind.find((e) => !t.has(e.id))?.id ?? kind[0]?.id; };
-interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; food?: { hand: THREE.Object3D; piece: FoodPiece }[]; seated?: boolean; at?: string }
+interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; food?: { hand: THREE.Object3D; piece: FoodPiece }[]; seated?: boolean; at?: string; last?: { x: number; z: number; d: number } }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
 /** a piece of food in a hand (food/RoomFood `hold`): prop 'food:pretzel_held' */
@@ -69,7 +69,12 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
   // supporting cast (Mayhew, Odessa, Prentiss, Delroy, Hollis...) build from narrative's cast sheets; unregistered they
   // fall back to a random generic ped (Mayhew came out a grey-haired woman). Idempotent: the factory keeps a map by id.
   (chars as { registerCast?: (e: unknown[]) => void }).registerCast?.([...castEntries(), ...EXTRAS]);
-  const place = (a: Live, p: Pose) => placeActor(a, p, opts.ground);
+  const place = (a: Live, p: Pose) => {
+    // a cut that sets somebody down less than a meter from where he stood: the body went, the planted feet stayed, and he leaned on nothing
+    // (M15's last shot, Yiannis; a longer jump the character sees for itself). A walk's step is no longer than the one before it.
+    const q = a.last, d = q ? Math.hypot(p.x - q.x, p.z - q.z) : 0; if (cutsTo(d, q?.d ?? 0)) (a.ch as unknown as { resetFootLocks?(): void }).resetFootLocks?.();
+    a.last = { x: p.x, z: p.z, d }; placeActor(a, p, opts.ground);
+  };
   const seedOf = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) >>> 0;
   return {
     spawn(id, cast, pose) {

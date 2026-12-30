@@ -56,7 +56,7 @@ export function advance(gameMinutes: number) {
 /**
  * A night job stays in its night: an 18 minute mission is nine hours of this clock, and one begun at midnight met its last scene in broad
  * daylight (M15). While `on` says so the running clock stops at 4 AM, before first light; sleep, waits and set hours are not held,
- * nor is a job begun later than that.
+ * nor is a job begun after half past four.
  */
 export const nightHold = { on: (): boolean => false, until: 4 * 60 };
 
@@ -64,7 +64,8 @@ export const nightHold = { on: (): boolean => false, until: 4 * 60 };
 export function tickClock(realSeconds: number) {
   if (!(worldClock.scale > 0)) return;
   let add = realSeconds * worldClock.scale; const now = exactMinutes();
-  if (now <= nightHold.until && now + add > nightHold.until && nightHold.on()) add = Math.max(0, nightHold.until - now);
+  // (half an hour's grace: Continue is a minute past the hour before the job is running again, and it is still night at half past four)
+  if (now < nightHold.until + 30 && now + add > nightHold.until && nightHold.on()) add = Math.max(0, nightHold.until - now);
   if (add > 0) advance(add);
 }
 
