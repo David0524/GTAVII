@@ -6,7 +6,7 @@ const a = process.argv.slice(2), arg = (k: string, d: string) => { const i = a.i
 const time = (JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, `../../content/cutscenes/${id}.json`), 'utf8')) as { time?: string }).time;
 await withServer(async (base) => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(900_000);
-  p.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 200))); await p.addInitScript('Element.prototype.requestPointerLock = async function () {}; globalThis.__name = (f) => f;');
+  p.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 200))); p.on('console', (m) => { if (/interior build failed|\[interiors\]/.test(m.text())) console.log('ROOM', m.text().slice(0, 300)); }); await p.addInitScript('Element.prototype.requestPointerLock = async function () {}; globalThis.__name = (f) => f;');
   await p.goto(`${base}/?title=0&autoq=0&quality=${arg('--quality', 'high')}&look=hdr${time ? `&time=${time}` : ''}`);
   await p.waitForFunction(() => { const T = (window as any).__T74; return T?.ui?.cinema?.host?.actors && (T.ui.cinema.playing || T.ui.state === 'play'); }, null, { polling: 1000 }); await p.waitForTimeout(5000);
   await p.evaluate((s) => { const u = (window as any).__T74.ui; if (u.cinema.playing) u.cinema.stop(true); void u.playCutscene(s); }, id);
@@ -19,7 +19,9 @@ await withServer(async (base) => {
       const T = (window as any).__T74, C = T.ui.cinema, i = C.tl.shots.findIndex((q: { id: string }) => q.id === shot); if (i < 0) return null; const at = C.tl.shotStart[i] + Number(t), t0 = performance.now(), f0 = T.drawnFrames; let ok = 0;
       (window as any).__at = at; const until = async (f: () => boolean, ms: number) => { const t = performance.now(); while (!f() && performance.now() - t < ms) await new Promise((q) => setTimeout(q, 100)); };
       await until(() => T.drawnFrames > f0 + 2, 180_000); let last = T.drawnFrames; await until(() => { if (T.drawnFrames !== last) { last = T.drawnFrames; ok = T.world?.idle && (T.links?.pending?.() ?? 0) === 0 ? ok + 1 : 0; } return ok >= 5; }, 120_000);
-      return `${T.drawnFrames - f0} pictures, ${T.drawnFrames <= f0 + 2 ? 'STANDS STILL, ' : ''}links ${T.links?.pending?.()}, world ${T.world?.idle}, ${ok >= 5 ? 'ok' : 'NOT IDLE'} ${Math.round((performance.now() - t0) / 1000)} s, lens ${C.cam.position.toArray().map((v: number) => v.toFixed(2)).join(',')}`; }, [shot, t ?? '1']);
+      const I = T.interiors, want = C.scene?.interior ?? null, L = [...(I?.live?.values?.() ?? [])], c = C.cam.position, at0 = I?.inside?.(c.x, c.y, c.z); // the room itself: M31 on High was shot in an open lot, and nothing said so
+      const room = `, rooms ${L.length} (${L.reduce((n: number, l: any) => n + l.cells.filter((q: any) => q.visible).length, 0)} cells drawn), lens in ${at0 ? `${at0.interiorId}/${at0.cell}` : 'no room'}${want ? `, ${want} ${I?.live?.has(want) ? 'there' : I?.pending?.has(want) ? 'BEING BUILT' : I?.queue?.includes(want) ? 'IN THE QUEUE' : 'MISSING'}` : ''}`;
+      return `${T.drawnFrames - f0} pictures, ${T.drawnFrames <= f0 + 2 ? 'STANDS STILL, ' : ''}links ${T.links?.pending?.()}, world ${T.world?.idle}, ${ok >= 5 ? 'ok' : 'NOT IDLE'} ${Math.round((performance.now() - t0) / 1000)} s, lens ${C.cam.position.toArray().map((v: number) => v.toFixed(2)).join(',')}${room}`; }, [shot, t ?? '1']);
     if (r) await p.screenshot({ path: path.join(OUT, `${shot}_${t ?? '1'}.png`), timeout: 240_000 }); console.log(s, r ?? 'no such shot in this branch');
   }
   await b.close();
