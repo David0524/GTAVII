@@ -1,0 +1,50 @@
+import { chromium } from 'playwright'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { loadTerrain, heightAt } from '../../src/shared/terrain';
+const DIST = path.resolve('../dist2'), OUT = path.resolve(process.argv[2]), W = 1920, H = 1080; fs.mkdirSync(OUT, { recursive: true });
+const T0 = Date.now(), say = (m: string) => fs.appendFileSync(path.join(OUT, 'log.txt'), `[${((Date.now() - T0) / 1000) | 0} s] ${m}\n`);
+const TY: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURIComponent(new URL(q.url!, 'http://x').pathname)), p = f.endsWith('/') ? f + 'index.html' : f; if (!p.startsWith(DIST) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': TY[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+await new Promise<void>((r) => srv.listen(0, r)); const base = `http://localhost:${(srv.address() as any).port}`; await loadTerrain(`${base}/data/terrain.bin`);
+const BWAY = JSON.parse(fs.readFileSync('../bway.json', 'utf8')).filter((p: number[]) => p[1] < 40 && p[1] > -1100);
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await b.newPage({ viewport: { width: 192, height: 108 } }); page.setDefaultTimeout(1_200_000); page.on('pageerror', (e) => say('PAGEERROR ' + e.message.slice(0, 200)));
+await page.addInitScript('globalThis.__name=(f)=>f; Element.prototype.requestPointerLock=function(){return Promise.resolve()};');
+await page.goto(`${base}/?webgl=1&quality=high&fresh=1&title=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&peds=70&maxveh=50&time=20:10&weather=clear&timescale=0`);
+await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); say('up');
+await page.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' }); await page.evaluate(`__T74.renderer.domElement.setAttribute('data-shot','1')`);
+const frames = async (n: number) => { const k = await page.evaluate('__T74.drawnFrames') as number; await page.waitForFunction(`__T74.drawnFrames >= ${k + n}`, undefined, { polling: 100 }); };
+const idle = async (ms: number) => { await page.waitForFunction('__T74.world.idle && !(__T74.builds?.skipped)', undefined, { timeout: ms, polling: 500 }).catch(() => say('not idle')); };
+for (let i = 0; i < 200; i++) {
+  const s = await page.evaluate(`(() => { const T = __T74; if (T.screen === 'cutscene') { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch {} window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); } return T.screen + ' ' + T.mode + ' ' + T.drawnFrames; })()`) as string;
+  if (true) say(s); if (s.startsWith('play')) break; await page.waitForTimeout(2500);
+}
+const mask = async (k: any) => { await page.evaluate(([k, B]: any) => { const T = (window as any).__T74, H = T.THREE; if (T.__m) { T.scene.remove(T.__m); T.__m = null; } if (!k) return;
+  const mat = new H.MeshBasicNodeMaterial({ color: 0xff00ff, side: 2, fog: false }); mat.toneMapped = false; let g;
+  if (k === 'line') { const c = new H.CatmullRomCurve3(B.map(([x, z]: number[]) => new H.Vector3(x, 0, z)), false, 'centripetal'), n = 900, pos: number[] = [], idx: number[] = [], w = 1.5; for (let i = 0; i <= n; i++) { const p = c.getPointAt(i / n), t = c.getTangentAt(i / n), y = (T.surfaceAt(p.x, p.z) ?? 0) + 0.12; pos.push(p.x - t.z * w, y, p.z + t.x * w, p.x + t.z * w, y, p.z - t.x * w); if (i < n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } g = new H.BufferGeometry(); g.setAttribute('position', new H.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); }
+  else g = new H.PlaneGeometry(k * 8, k * 5);
+  const m = new H.Mesh(g, mat); m.frustumCulled = false; if (k !== 'line') { const d = new H.Vector3(); T.camera.getWorldDirection(d); m.position.copy(T.camera.position).addScaledVector(d, k); m.quaternion.copy(T.camera.quaternion); } T.scene.add(m); T.__m = m; }, [k, BWAY]); };
+const shot = async (n: string, masks: any[]) => {
+  await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await page.evaluate('__T74.freeze(true)'); await frames(5);
+  await page.screenshot({ path: path.join(OUT, n + '.png'), timeout: 300_000 }); say(n + ' ' + await page.evaluate('JSON.stringify([__T74.camera.position.toArray().map((v)=>+v.toFixed(1)), __T74.mode, __T74.screen, __T74.player.pos])'));
+  for (const k of masks) { await mask(k); await frames(3); await page.screenshot({ path: path.join(OUT, `${n}_m${k}.png`), timeout: 300_000 }); say(`${n} mask ${k}`); }
+  fs.writeFileSync(path.join(OUT, n + '_cam.json'), await page.evaluate('(() => { const c = __T74.camera; return JSON.stringify({ p: c.position.toArray(), view: c.matrixWorldInverse.elements, proj: c.projectionMatrix.elements }); })()') as string);
+  await mask(null); await page.setViewportSize({ width: 192, height: 108 }); await page.evaluate('__T74.freeze(false)');
+};
+await page.waitForFunction('!!__T74.gameplay?.g?.player', undefined, { polling: 500 });
+await page.evaluate(() => { const T = (window as any).__T74; const x = 3.4, z = -70; T.player.teleport(x, (T.surfaceAt(x, z) ?? 0) + 0.05, z, 0.3); T.orbit.yaw = 0.2; });
+await page.evaluate((B: any) => { const T = (window as any).__T74, H = T.THREE; // the line as old paint in the scene: lit like the road, worn through, starting ahead of him
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 2048; const c = cv.getContext('2d')!; c.fillStyle = '#fff'; c.fillRect(0, 0, 128, 2048); let r = 7; const R = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 5200; i++) { const q = R() * R() * 5 + .6; c.fillStyle = `rgba(0,0,0,${.35 + R() * .6})`; c.beginPath(); c.ellipse(R() * 128, R() * 2048, q, q * (1 + R() * 3), 0, 0, 7); c.fill(); }
+  for (let i = 0; i < 26; i++) { const y = R() * 2048, x0 = R() * 128; for (let k = 0; k < 60; k++) { c.fillStyle = 'rgba(0,0,0,.7)'; c.beginPath(); c.arc(x0 + (R() - .5) * 60, y + (R() - .5) * 90, R() * 5, 0, 7); c.fill(); } }
+  const tx = new H.CanvasTexture(cv); tx.wrapS = tx.wrapT = H.RepeatWrapping; tx.anisotropy = 8;
+  const C = new H.CatmullRomCurve3(B.map(([x, z]: number[]) => new H.Vector3(x, 0, z)), false, 'centripetal'), N = 900, pos: number[] = [], uv: number[] = [], idx: number[] = [], w = 1.35, len = C.getLength();
+  for (let i = 0; i <= N; i++) { const p = C.getPointAt(i / N), t = C.getTangentAt(i / N), y = (T.surfaceAt(p.x, p.z) ?? 0) + 0.03; pos.push(p.x - t.z * w, y, p.z + t.x * w, p.x + t.z * w, y, p.z - t.x * w); uv.push(0, i / N * len / 22, 1, i / N * len / 22); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+  const g = new H.BufferGeometry(); g.setAttribute('position', new H.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new H.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); const nn = g.attributes.normal; for (let i = 0; i < nn.count; i++) nn.setXYZ(i, 0, 1, 0);
+  const m = new H.MeshStandardNodeMaterial({ color: 0xffb400, roughness: .8, transparent: true, alphaMap: tx, side: 2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, emissive: 0xffb400, emissiveIntensity: .10 }); const o = new H.Mesh(g, m); o.receiveShadow = true; o.frustumCulled = false; o.renderOrder = 2; T.scene.add(o); }, BWAY.filter((p: number[]) => p[1] < -72));
+await frames(14); await idle(120_000);
+await page.setViewportSize({ width: 1280, height: 720 }); await page.waitForFunction('__T74.renderer.domElement.width > 192');
+const FPS = 15, NF = +(process.argv[3] ?? 105);
+await page.evaluate((fps) => { const w = window as any, real = performance.now.bind(performance); let ft = real(); const raf = w.requestAnimationFrame.bind(w); w.__go = false; w.__want = 0; w.__n = 0;
+  performance.now = () => ft; w.requestAnimationFrame = (f: any) => raf(() => { f(ft); }); const tick = () => { ft += 1000 / fps; w.__n++; raf(tick); }; raf(tick); }, FPS);
+await frames(6); await page.evaluate(() => { const T = (window as any).__T74; T.input.touchMove.y = 1; T.input.touchMove.x = 0; }); await frames(2);
+for (let i = 0; i < NF; i++) { await page.screenshot({ path: path.join(OUT, `w${String(i).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 94, timeout: 300_000 }); if (i % 10 === 0 || i < 3) say(`w${i} ` + await page.evaluate('JSON.stringify([__T74.drawnFrames, __T74.player.pos.x.toFixed(2), __T74.player.pos.z.toFixed(2)])')); const k = await page.evaluate('__T74.drawnFrames') as number; await page.waitForFunction(`__T74.drawnFrames > ${k}`, undefined, { polling: 20 }); }
+say('done'); await b.close(); srv.close(); process.exit(0);
