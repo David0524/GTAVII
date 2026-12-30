@@ -13,7 +13,7 @@ import { banded } from './banded';
 
 /** drawn by the neighbors' areas: the Garment District (Sixth to Ninth, 35th to 40th) and Fifth Avenue's first block */
 export const THEIRS = new Set([992, 3800, 586, 1568]);
-const LOFTS = ALL.filter((p) => !THEIRS.has(p[0]));
+const LOFTS = ALL.filter((p) => !THEIRS.has(p[0]) && p[0] !== 2980 /* the hotel: hotel.ts */);
 const LS: MatKey = 'limestone_smooth', TC: MatKey = 'terracotta_buff';
 /** wall, its tint, the base's stone: eight houses, no two neighbors alike */
 const LOOKS: [MatKey, V3, MatKey][] = [[LS, [0.78, 0.75, 0.67], LS], ['brick', [0.95, 1.15, 1.15], LS], [TC, [0.88, 0.85, 0.78], TC], ['brick', [0.72, 0.8, 0.85], TC], [LS, [0.62, 0.6, 0.55], 'limestone'], [TC, [0.72, 0.66, 0.56], LS], ['brick', [1.1, 1.45, 1.5], LS], [LS, [0.7, 0.7, 0.68], LS]];
