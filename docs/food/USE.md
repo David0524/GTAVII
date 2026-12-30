@@ -67,3 +67,5 @@ The light swung to the eater's side is one switch: `SIDE_LIGHT.on` in `src/food/
 Outdoors a piece from `hold` takes the sky's light, given `sky` and `shut` when RoomFood is made (main.ts does).
 
 Steam rises by itself over `coffee`, `cup_held`, `coffee_paper`, `beef_soup`, `steam_meats` and `well_franks` (the table HOT in FoodSet.ts), one draw a set; half-drunk cups have gone cold.
+
+`found_bagel`, `found_donut`, `found_cake` (each on a small plate), `found_shaker`, `found_pot`, `found_pan`: NVIDIA's models on the `found` sheet, a trial (board 39), not placed anywhere yet.

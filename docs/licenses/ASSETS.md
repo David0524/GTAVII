@@ -338,3 +338,16 @@ Poly Haven HDRI preview images, CC0 1.0 (https://polyhaven.com/license), cropped
 
 ### Clothes cut and draped here (tools/characters/drape)
 `mh_teddy_khaki`: the shirt, collar, buttons and belt are our own flat pattern hung on Teddy's body by our own cloth solver; no outside asset in them. Its trousers are Toigo's (`toigo_male_suit_tie_and_jacket`, CC0). `mh_nick_navy`: the coat, its lapels, collar, pockets and buttons and the shirt cuffs are ours in the same way; shirt front, tie and trousers are Toigo's (`toigo_male_suit_3`, CC0). Tools used offline only, none of them shipped: numpy, scipy, numba (BSD), Pillow (HPND), Blender's `bpy` package for ray casting (GPL; a tool, its output is ours).
+
+## Food (food stream, branch claude/food-74): NVIDIA SimReady assets
+Checked 2026-12-30. The file `.metadata/LICENSE.txt` in each package was opened: its heading is "Attribution 4.0 International" (Creative Commons). Changed by us: reduced to three steps, pictures shrunk and
+placed on one sheet, a printed maker's name removed from the coffee pot, two pink casts taken out, plates added. The originals are not in the repository. Tool: tools/food/found.py.
+
+| What | Source | Licence (file read) | Files / where | Shipped to players? | Attribution |
+|---|---|---|---|---|---|
+| Baked bagel | huggingface.co/datasets/nvidia/simready-assets, package `food_prepared_bagel_h01` | CC-BY 4.0 | public/food/found_bagel.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
+| Glazed doughnut | huggingface.co/datasets/nvidia/simready-assets, package `food_prepared_donut_p01` | CC-BY 4.0 | public/food/found_donut.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
+| Chocolate layer cake | huggingface.co/datasets/nvidia/simready-assets, package `food_prepared_cake_a01` | CC-BY 4.0 | public/food/found_cake.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
+| Salt shaker | huggingface.co/datasets/nvidia/simready-assets, package `kitchenware_shaker_c01` | CC-BY 4.0 | public/food/found_shaker.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
+| Steel coffee pot | huggingface.co/datasets/nvidia/simready-assets, package `kitchenware_kettle_v01` | CC-BY 4.0 | public/food/found_pot.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
+| Worn frying pan | huggingface.co/datasets/nvidia/simready-assets, package `cookware_pan_aged_a01` | CC-BY 4.0 | public/food/found_pan.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
