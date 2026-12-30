@@ -2,7 +2,7 @@
  * Which street lamps own a shadow map (pure, tests/lampShadows.test.ts). Lamps and houses never move, so a map drawn once stays right; only the
  * choice of lamps follows the player. A map is handed on only when its lamp has faded out, so nothing jumps.
  */
-export interface MapSlot { /** lamp id, -1 free */ id: number; /** drawn at least once for this lamp */ drawn: boolean; /** 0..1: how much of its shadow is shown */ fade: number; /** frames since it was drawn */ age: number }
+export interface MapSlot { /** lamp id, -1 free */ id: number; /** drawn at least once for this lamp */ drawn: boolean; /** 0..1: how much of its shadow is shown */ fade: number; /** frames since it was drawn */ age: number; /** the city has changed since: draw it again soon, showing the old map until then */ stale?: boolean }
 export const freeSlot = (): MapSlot => ({ id: -1, drawn: false, fade: 0, age: 0 });
 
 /** Give the free maps to the wanted lamps nobody holds (nearest first) and move every fade by one step. `rate`: per second */
@@ -21,6 +21,7 @@ export function stepMaps(slots: MapSlot[], want: readonly number[], dt: number, 
 /** the map to draw this frame, -1 none: first one never drawn, in the order of `want`; else the oldest, every `refresh` frames (houses stream in, doors open) */
 export function nextMap(slots: readonly MapSlot[], want: readonly number[], frame: number, refresh: number): number {
   for (const id of want) { const k = slots.findIndex((s) => s.id === id && !s.drawn); if (k >= 0) return k; }
+  for (const id of want) { const k = slots.findIndex((s) => s.id === id && s.stale); if (k >= 0) return k; }
   if (frame % refresh) return -1;
   let best = -1; slots.forEach((s, k) => { if (s.drawn && s.id >= 0 && (best < 0 || s.age > slots[best].age)) best = k; });
   return best;

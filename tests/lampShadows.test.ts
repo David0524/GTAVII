@@ -35,3 +35,7 @@ test('live maps follow the nearest lamps, stay with them, and take turns', () =>
   assert.equal(stepLive(of, ages, [9, 4, 2], 2)[0], 2); assert.deepEqual(of, [4, 9, 2]);
   stepLive(of, ages, [9, 7, 2], 1); assert.deepEqual(of, [7, 9, 2]); const seen = new Set<number>(); for (let k = 0; k < 3; k++) for (const m of stepLive(of, ages, [9, 7, 2], 1)) seen.add(m); assert.equal(seen.size, 3);
 });
+test('when houses arrive, finished maps are drawn again at once, nearest first, and keep their shadow until then', () => {
+  const s = [freeSlot(), freeSlot()]; stepMaps(s, [1, 2], 0.1); s.forEach((q) => { q.drawn = true; q.fade = 1; q.stale = true; });
+  assert.equal(nextMap(s, [2, 1], 7, 20), 1); s[1].stale = false; assert.equal(nextMap(s, [2, 1], 7, 20), 0); stepMaps(s, [1, 2], 0.016); assert.equal(s[0].fade, 1);
+});

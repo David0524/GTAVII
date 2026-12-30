@@ -54,7 +54,7 @@ let live: LampShadows | null = null;
 export function lampSeen(code: N, fromHead: N, normal: N): N { return live ? live.seen(code, fromHead, normal) : float(1); }
 export const hasLampShadows = () => live !== null;
 
-interface Host { /** the lamp table's free number for a lamp */ setCode(id: number, code: number): void; /** pipelines still being linked: what waits for one is not drawn, and the map would lack it */ linking(): number }
+interface Host { /** the lamp table's free number for a lamp */ setCode(id: number, code: number): void; /** pipelines still being linked: what waits for one is not drawn, and the map would lack it */ linking(): number; /** another number whenever houses or street pieces have come, gone or changed */ version(): number }
 
 export class LampShadows {
   readonly slots: MapSlot[];
@@ -72,6 +72,7 @@ export class LampShadows {
   private codes = new Map<number, number>();
   private clock = 0;
   private tries = 0;
+  private version = -1;
   private frame = 0;
   /** the live maps: which map each follows, frames since it was drawn, and whether it was */
   readonly liveOf: number[];
@@ -103,12 +104,13 @@ export class LampShadows {
     this.frame++;
     if ((this.clock -= dt) <= 0) { this.clock = 0.25; this.want = lightsOn > 0 ? nearestLamps(this.lamps, cam.x, cam.z, this.slots.length, 120) : []; }
     stepMaps(this.slots, this.want, all ? 100 : dt);
+    const v = this.host.version(); if (v !== this.version) { this.version = v; for (const s of this.slots) if (s.drawn) s.stale = true; }
     for (let k = nextMap(this.slots, this.want, this.frame, this.refresh), left = all ? this.slots.length : 1; k >= 0 && left > 0; left--) {
       const s = this.slots[k], first = !s.drawn, before = this.host.linking(); this.draw(this.slots[k].id, k, false); if (first && this.host.linking() > before && this.tries++ < 200) break; // its casters are being linked: once more next frame
-      s.drawn = true; s.age = 0; if (all) s.fade = 1; if (!first) break;
+      s.drawn = true; s.stale = false; s.age = 0; if (all) s.fade = 1; if (!first) break;
       k = nextMap(this.slots, this.want, 1, 2);
     }
-    this.stats.waiting = this.slots.filter((s) => s.id >= 0 && !s.drawn).length;
+    this.stats.waiting = this.slots.filter((s) => s.id >= 0 && (!s.drawn || s.stale)).length;
     // people and cars: only lamps close enough to tell
     const close = this.want.filter((id) => { const l = this.lamps[id], dx = l.x - cam.x, dz = l.z - cam.z; return dx * dx + dz * dz < 45 * 45; }).map((id) => this.slots.findIndex((s) => s.id === id && s.drawn)).filter((k) => k >= 0).slice(0, this.liveOf.length);
     const had = [...this.liveOf], due = stepLive(this.liveOf, this.liveAge, close, all ? this.liveOf.length : this.conf.redraw); this.liveOf.forEach((k, m) => { if (k !== had[m]) this.liveDrawn[m] = false; });
