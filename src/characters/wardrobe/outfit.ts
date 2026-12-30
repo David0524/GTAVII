@@ -255,12 +255,12 @@ export function navyNotPurple(hex: string): string {
   const [L, a, b] = hexToLab(hex); if (!/^#/.test(hex) || b > -5 || a > -b * 1.4) return hex; // (plum and wine stay what they are)
   const k = Math.min(1, (L < 30 ? 15 : 20) / Math.hypot(a, b)), A = Math.min(a, -b * 0.12); return a === A && k === 1 ? hex : labToHex(L, A * k, b * k);
 }
-/** What nobody goes out in, sellers included: a short skirt without gray hair, shoes one doesn't see */
+/** What nobody goes out in, sellers included: a short skirt, shoes one doesn't see */
 function decent(o: Outfit, seed: number, male: boolean) {
   // shoes the colour of the skin over them look like bare feet from across the street (oversight, 30 Dec): such a pair is black. (The body's seed is this one's: every caller mixes it so)
   const s = o.shoes, who = generateAppearance((seed ^ 0x5bd1e995) >>> 0);
-  // a skirt ends below the knee on whoever has no gray hair: a woman of fifty, 1.75 m, in a short dress on a hotel's sofa could be taken for a girl from the side (integration, 30 Dec)
-  if (!male && o.bottom.kind === 'skirt' && who.hair.grey < 0.5 && o.bottom.length < 0.11) o.bottom = { ...o.bottom, length: 0.11 + ((seed >>> 9) % 64) / 1000 };
+  // a skirt ends below the knee: a woman of fifty, 1.75 m, in a short dress on a hotel's sofa could be taken for a girl from the side (integration, 30 Dec)
+  if (!male && o.bottom.kind === 'skirt' && o.bottom.length < 0.11) o.bottom = { ...o.bottom, length: 0.11 + ((seed >>> 9) % 64) / 1000 };
   { const t = hexToLab(who.skin.tone), q = hexToLab(s.color); if (Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]) < 18) s.color = LEATHER.black; }
 }
 /**

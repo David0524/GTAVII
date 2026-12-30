@@ -24,10 +24,10 @@ export const SHORT = 1.62, TALL = 1.68;
 export const BIG_HAIR = /^(setCurls|afro|pressedCurl|curlyMid|flip|shag)$/;
 export const slightUnderHair = (a: { sex: number; stature: number; body: { macro: unknown }; hair: { grey: number } }) => { const w = (a.body.macro as { weight?: number }).weight ?? 0.5; return a.sex < 0.5 && a.hair.grey < 0.5 && a.stature < 1.7 && (w < 0.51 || a.stature < 1.64); };
 export const SEEN_MIN = 5.9;
-export const grayFromBehind = (a: { sex: number; age: number; hair: { grey: number } }) => a.sex < 0.5 && a.age >= 55 && a.hair.grey >= 0.4;
-/** A short dress or skirt on a woman without gray hair reads as a girl from behind or seated, whatever her age, height and bag (a woman of 54, 1.64 m, by the hotel on Herald Square;
+export const grayFromBehind = (a: { sex: number; age: number; hair: { grey: number } }) => a.sex < 0.5 && a.age >= 55 && a.hair.grey >= 0.6; // (at 0.45 it looks brown from behind: the board of 30 Dec)
+/** A short dress or skirt on a woman reads as a girl from behind or seated, whatever her age, height and bag (a woman of 54, 1.64 m, by the hotel on Herald Square;
  *  another of 50, 1.75 m, on the Corwin's sofa: 30 Dec). The street's outfits have none (wardrobe/outfit.ts calm) */
-export const girlishFromBehind = (a: { sex: number; stature: number; hair: { grey: number } }, o: { bottom: { kind: string; length: number }; }) => a.sex < 0.5 && a.hair.grey < 0.5 && o.bottom.kind === 'skirt' && o.bottom.length < 0.09;
+export const girlishFromBehind = (a: { sex: number; stature: number; hair: { grey: number } }, o: { bottom: { kind: string; length: number }; }) => a.sex < 0.5 && o.bottom.kind === 'skirt' && o.bottom.length < 0.09;
 export const grownClothes = (w: { hat: boolean; skirt: boolean; carried: boolean; jeans: boolean }) => !w.hat && !w.jeans && w.carried;
 /** cuts that read young on a small or slight person */
 export const YOUNG_HAIR = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/;
