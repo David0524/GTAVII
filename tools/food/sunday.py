@@ -11,7 +11,8 @@ n1, n2, n3 = ns(5, 1200), ns(17, 1201), ns(60, 1202, 2); sk = L(flat_(92, 40, 18
 cut_ = np.minimum(abs(((U * 7 + V_ * 7) % 1) - .5), abs(((U * 7 - V_ * 7) % 1) - .5)); sk = L(sk, C(184, 122, 66), smooth(.055, .015, cut_ + .03 * (n2 - .5)) * smooth(.62, .35, n1) * .75); put('skin', 0, 0, sk * (.92 + .16 * n3)[..., None])
 me_ = L(flat_(196, 148, 112), C(158, 106, 74), smooth(.3, .7, ns(6, 1210))); me_ = lines(me_, 420, C(222, 184, 150), 40, 160, 3, 1211, ang=(-.22, .22), a=.6); me_ = lines(me_, 240, C(120, 74, 48), 40, 150, 2, 1212, ang=(-.22, .22), a=.7); me_ = L(me_, C(236, 214, 188), smooth(.70, .80, ns(8, 1213)) * .7); me_ = L(me_, C(96, 48, 26), smooth(.80, .97, RR) * .8); put('meat', 1, 0, me_)
 ar = dots(flat_(196, 132, 54), 2300, C(232, 176, 84), 4, 7, 1220, a=.9); ar = dots(ar, 700, C(244, 200, 116), 3, 5, 1221); ar = dots(ar, 40, C(126, 104, 62), 8, 11, 1222); ar = dots(ar, 34, C(178, 44, 28), 4, 9, 1223); ar = dots(ar, 46, C(74, 110, 44), 2, 5, 1224); put('rice', 2, 0, ar)
-to = L(flat_(232, 184, 88), C(206, 140, 52), smooth(.35, .7, ns(8, 1230))); to = L(to, C(150, 88, 34), smooth(.62, .82, ns(16, 1231) * .6 + .4 * RR)); to = L(to, C(118, 66, 26), smooth(.82, .97, RR + .06 * (ns(12, 1232) - .5)) * .85); st_ = np.exp(-(np.sin(np.arctan2(Y, X) * 3) / .35) ** 2) * smooth(.45, .12, RR); to = L(to, C(176, 124, 62), st_ * .5); to = dots(to, 160, C(252, 236, 196), .8, 2, 1233, a=.8); put('tost', 3, 0, to)
+to = L(flat_(232, 176, 72), C(200, 128, 42), smooth(.32, .66, ns(8, 1230))); rg_ = np.sin((Y + .09 * np.sin(X * 3) + .05 * ns(5, 1234)) * 19) * smooth(.80, .55, RR) * smooth(.48, .62, ns(3, 1235)); to = L(to, C(142, 80, 28), smooth(.35, .95, rg_) * .32); to = L(to, C(248, 208, 120), smooth(.4, 1., -rg_) * .18)          # a fork pressed it flat between the two fryings
+to = L(to, C(132, 70, 24), smooth(.58, .78, ns(14, 1231) * .55 + .45 * RR) * .8); to = L(to, C(84, 42, 16), smooth(.80, .95, RR + .10 * (ns(12, 1232) - .5)) * .9); st_ = np.exp(-(np.sin(np.arctan2(Y, X) * 3) / .30) ** 2) * smooth(.42, .10, RR); to = L(to, C(150, 98, 46), st_ * .55); put('tost', 3, 0, to)
 bl_ = [(.0905, .0935, (.18, .30, .52)), (.1130, .1142, (.18, .30, .52))]; put('plate', 0, 1, plate_picture(512, None, bl_, 1240, None)[::-1]); dr = plate_picture(512, None, bl_, 1241, None)[::-1]; q_ = smooth(.50, .66, ns(6, 1242) + .22 * (1 - RR * 1.5)) * smooth(.74, .55, RR); put('drip', 1, 1, L(dr, C(112, 58, 24), q_ * .75)); q_ = smooth(.62, .72, ns(9, 1243) + .10 * (1 - RR * 1.5)) * smooth(.72, .5, RR); put('smear', 2, 2, L(dr, C(128, 72, 32), q_ * .42))
 bo = L(flat_(222, 206, 176), C(176, 144, 104), smooth(.3, .7, ns(9, 1250))); put('bone', 2, 1, bo); put('fat', 3, 1, L(flat_(238, 220, 190), C(206, 160, 110), smooth(.35, .7, ns(7, 1255))))
 sheet = np.ones((2048, 2048, 3)) * [.45, .3, .2]
@@ -40,11 +41,26 @@ def shard(k, seed, s=1.):
     """a piece of crackling, curled, as it broke off"""
     q = np.random.default_rng(seed); a, b = pk(k, 9, 4, 1), pk(k, 7, 3, 1); w, l, cu, p = q.uniform(.012, .018) * s, q.uniform(.020, .032) * s, q.uniform(.006, .012), q.uniform(0, 6.28); xs, ys = np.meshgrid(np.linspace(-1, 1, a + 1), np.linspace(-1, 1, b + 1), indexing='ij'); e = 1 - .22 * abs(ys) ** 3 + .12 * np.sin(ys * 5 + p); P = np.stack([xs * l * e, ys * w * (1 - .25 * abs(xs) ** 3 + .1 * np.sin(xs * 6 + p)), .002 + cu * xs ** 2 + .003 * ys ** 2 + .0012 * np.sin(xs * 9 + p) * np.sin(ys * 7)], -1); u0, v0 = q.uniform(0, .6, 2); o = upward(grid(P, c['skin'](u0 + .2 * (xs + 1), v0 + .15 * (ys + 1)), 'shard')); return (thick(o, .0022) if k < 2 else o, ALL, .60, .08)
 def toston(k, seed, r=.0235):
-    n = pk(k, 22, 10, 6); q = np.random.default_rng(seed); p = q.uniform(0, 6.28, 3); a = np.linspace(0, 2 * math.pi, n, endpoint=False); R = r * (1 + .07 * np.sin(a * 3 + p[0]) + .05 * np.sin(a * 7 + p[1]) + .03 * np.sin(a * 13 + p[2])); return [(o, ALL, .42, .28) for o in M.slab(np.c_[R * np.cos(a), R * np.sin(a) * .93], 0, .0072, k, c['tost'], lambda u, v, cut: c['tost'](.94, .5 + .3 * np.sin(np.asarray(u) * 6.28)), .0008, seed, None, None, 'toston')]
+    """a smashed plantain round: its rim split where it was pressed, coarse salt on it"""
+    n = pk(k, 32, 12, 6); q = np.random.default_rng(seed); p = q.uniform(0, 6.28, 3); a = np.linspace(0, 2 * math.pi, n, endpoint=False); R = r * (1 + .07 * np.sin(a * 3 + p[0]) + .05 * np.sin(a * 7 + p[1]) + .03 * np.sin(a * 13 + p[2]))
+    if k < 2: R = R * (1 - sum(q.uniform(.08, .20) * np.exp(-(((a - t + math.pi) % 6.2832 - math.pi) / .11) ** 2) for t in q.uniform(0, 6.28, 4)))
+    o = [(o, ALL, .50, .22) for o in M.slab(np.c_[R * np.cos(a), R * np.sin(a) * .93], 0, .0072, k, c['tost'], lambda u, v, cut: c['tost'](.95, .5 + .3 * np.sin(np.asarray(u) * 6.28)), .0008, seed, None, None, 'toston')]
+    if k == 0:
+        V, F, T = [], [], []
+        for _ in range(11): f, t, e = math.sqrt(q.random()) * r * .8, q.uniform(0, 6.28), q.uniform(.0004, .0008); x, y, n0 = f * math.cos(t), f * math.sin(t), len(V); V += [(x + e * math.cos(w), y + e * math.sin(w), .0078) for w in (0, 2.1, 4.2)] + [(x, y, .0082 + e)]; T += [c['fat'](.1, .1)] * 4; F += [(n0, n0 + 1, n0 + 3), (n0 + 1, n0 + 2, n0 + 3), (n0 + 2, n0, n0 + 3)]
+        o.append((upward(new_mesh('salt', V, F, T)), ALL, .4, .5))
+    return o
+def pulled(k, n, rx, ry, h, seed):
+    """pork pulled apart with a fork: a loose mound, long fine fibers over and out of it, a few scraps of black skin"""
+    q = np.random.default_rng(seed); f0 = q.uniform(0, 6.28, 3); md = lambda t, a: .0008 + h * np.clip(1 - t ** 1.7, 0, 1) * (1 + (.30 * np.sin(t * np.sin(a) * 26 + f0[0] + 2 * np.sin(t * np.cos(a) * 5)) + .22 * np.sin(t * np.cos(a) * 11 + t * np.sin(a) * 9 + f0[1])) * (k < 2)); r = [(dome(rx, ry, pk(k, 14, 5, 2), pk(k, 30, 12, 7), md, c['meat'], 'mound', .10, seed), ALL, .60, .30)]
+    for m in range(pk(k, n, n // 7, 0)):
+        a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * 1.05; x, y = rx * f * math.cos(a), ry * f * math.sin(a); t = q.normal(.25, .42); ln, rad = q.uniform(.018, .046), q.uniform(.0006, .0015) * pk(k, 1, 2.); sn = pk(k, 6, 3); u_ = np.linspace(-.5, .5, sn + 1); bend, ph = q.normal(0, .007), q.uniform(0, 6)
+        X_ = x + math.cos(t) * u_ * ln - math.sin(t) * bend * (1 - 4 * u_ ** 2); Y_ = y + math.sin(t) * u_ * ln + math.cos(t) * bend * (1 - 4 * u_ ** 2); d = np.hypot(X_ / rx, Y_ / ry); P = np.c_[X_, Y_, np.maximum(md(np.minimum(d, 1), np.arctan2(Y_ / ry, X_ / rx)), .0008) + rad * .5 + .0010 * np.sin(u_ * 8 + ph)]; v0 = q.uniform(.1, .7); uv = lambda s_, w_, v0=v0, sk=m % 11 == 3: (c['skin'] if sk else c['meat'])(.2 + .55 * np.asarray(s_), v0 + .10 * abs(np.asarray(w_) * 2 - 1)); o = tube(P, rad, pk(k, 4, 3), uv, 'pulled'); r.append((o, ALL, .62, .30))
+    return r
 mv = M.move
 def heap(k, rx, ry, h, seed):
     r = [(dome(rx, ry, pk(k, 16, 6, 2), pk(k, 40, 16, 8), lambda q, an: .002 + h * np.clip(1 - q ** 2.3, 0, 1) ** .8 + (.0011 * np.sin(q * 46 + an * 5) * np.sin(an * 19 + q * 8) if k == 0 else 0), c['rice'], 'rice', .07, seed), ALL, .55, .45)]; q = np.random.default_rng(seed + 1); V, F, T = [], [], []
-    for _ in range(pk(k, 620, 60, 0)): a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * 1.08; x, y = rx * f * math.cos(a), ry * f * math.sin(a); z = .002 + h * max(0, 1 - min(1, f) ** 2.3) ** .8 + q.uniform(0, .0012); t = q.uniform(0, 6.28); l, w = q.uniform(.0028, .0038) * pk(k, 1, 1.9), .0010 * pk(k, 1, 1.9); ct, st = math.cos(t), math.sin(t); n0 = len(V); V += [(x - ct * l, y - st * l, z), (x - st * w, y + ct * w, z), (x + ct * l, y + st * l, z), (x + st * w, y - ct * w, z), (x, y, z + .0016)]; g0 = GRAIN(q.random(), q.random()); T += [g0] * 5; F += [(n0 + i, n0 + (i + 1) % 4, n0 + 4) for i in range(4)]
+    for _ in range(pk(k, 540, 40, 0)): a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * 1.08; x, y = rx * f * math.cos(a), ry * f * math.sin(a); z = .002 + h * max(0, 1 - min(1, f) ** 2.3) ** .8 + q.uniform(0, .0012); t = q.uniform(0, 6.28); l, w = q.uniform(.0028, .0038) * pk(k, 1, 1.9), .0010 * pk(k, 1, 1.9); ct, st = math.cos(t), math.sin(t); n0 = len(V); V += [(x - ct * l, y - st * l, z), (x - st * w, y + ct * w, z), (x + ct * l, y + st * l, z), (x + st * w, y - ct * w, z), (x, y, z + .0016)]; g0 = GRAIN(q.random(), q.random()); T += [g0] * 5; F += [(n0 + i, n0 + (i + 1) % 4, n0 + 4) for i in range(4)]
     if V: r.append((upward(new_mesh('salt_grains', V, F, T)), ALL, .55, .45))
     for _ in range(pk(k, 22, 9, 0)): a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * .9; r.append((spun(ball(.0034, pk(k, 5, 3), pk(k, 8, 5), PEA, int(q.integers(1e6)), (1.1, .95, .85), .03, 'pea'), (rx * f * math.cos(a), ry * f * math.sin(a), .0012 + h * max(0, 1 - f ** 2.3) ** .8), a), ALL, .45, .25))
     return r
@@ -59,11 +75,12 @@ def pernil(k):
     return r
 def served(k):
     r = [dish(k, 'plate')] + mv(heap(k, .043, .036, .026, 1300), (-.034, .030, Z), .5)
-    for m, (x, y, a, t) in enumerate(((.034, .018, .5, 0), (.042, .034, .9, .20))[:pk(k, 2, 2, 1)]): r += mv(slice_(k, .036, .027, 1310 + m), (x, y, Z + .0072 * m), a, t)
+    for m, (x, y, a, t) in enumerate(((.036, .024, .5, 0),)): r += mv(slice_(k, .034, .025, 1310 + m), (x, y, Z), a, t)
+    r += mv(pulled(k, 72, .033, .024, .013, 1360), (.038, .018, Z + .0030), .5)
     for m, (x, y, a, t) in enumerate(((-.030, -.046, .2, 0), (.002, -.054, 1.2, .16), (.030, -.044, 2.0, .14))): r += mv(toston(k, 1320 + m), (x, y, Z + .001 + .0035 * (m > 0)), a, t)
-    o, *z_ = shard(k, 1330, 1.05); r.append((spun(o, (.030, .012, Z + .018), 1.1, .15), *z_)); return r
+    o, *z_ = shard(k, 1330, 1.05); r.append((spun(o, (.028, .032, Z + .019), 1.1, .15), *z_)); return r
 def scraps(k):
-    r = [dish(k, 'smear')] + mv(heap(k, .016, .012, .005, 1340), (-.040, .024, Z), .5) + mv(toston(k, 1341, .0150), (.030, -.040, Z), .4); o, *z_ = shard(k, 1342, .7); return r + [(spun(o, (.026, .030, Z), 2.0), *z_)]
+    r = [dish(k, 'smear')] + mv(pulled(k, 9, .010, .006, .0015, 1361), (.034, .012, Z), .8) + mv(heap(k, .016, .012, .005, 1340), (-.040, .024, Z), .5) + mv(toston(k, 1341, .0150), (.030, -.040, Z), .4); o, *z_ = shard(k, 1342, .7); return r + [(spun(o, (.026, .030, Z), 2.0), *z_)]
 def tostones(k):
     r = [dish(k, 'plate', .82, .82)]; q = np.random.default_rng(1350)
     for m, (x, y, l) in enumerate(((-.030, -.024, 0), (.018, -.034, 0), (.040, .006, 0), (.012, .036, 0), (-.034, .022, 0), (0, 0, 0), (-.012, -.018, 1), (.022, -.008, 1), (.006, .022, 1), (.002, .002, 2))[:pk(k, 10, 10, 6)]): r += mv(toston(k, 1351 + m), (x * .95, y * .95, Z + .001 + .0088 * l), q.uniform(0, 6), q.uniform(-.22, .22) if l else 0)

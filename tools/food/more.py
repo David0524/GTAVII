@@ -19,7 +19,7 @@ eg = L(flat_(240, 226, 204), C(226, 200, 170), smooth(.4, .7, ns(5, 925))); yo =
 no = lines(flat_(122, 100, 78), 300, C(168, 144, 116), 200, 500, 5, 930, ang=(-.12, .12)); no = lines(no, 160, C(88, 70, 54), 200, 500, 3, 931, ang=(-.12, .12)); put('noodle', 3, 1, no)
 br = L(flat_(238, 232, 214), C(226, 216, 190), smooth(.35, .75, ns(5, 935))); br = L(br, C(246, 242, 230), smooth(.55, .8, ns(13, 936)) * .6)          # ox bones boiled a day: white, not clear
 bk = L(flat_(148, 128, 108), C(112, 94, 78), smooth(.3, .7, ns(6, 937))); bk = lines(bk, 260, C(174, 154, 132), 60, 200, 2, 938, ang=(-.10, .10), a=.7); bk = lines(bk, 160, C(98, 74, 62), 50, 170, 2, 939, ang=(-.10, .10), a=.65); bk = L(bk, C(232, 220, 196), smooth(.56, .66, -Y + .10 * np.sin(X * 4 + 1) + .14 * (ns(8, 931) - .5))); bk = L(bk, C(206, 186, 160), smooth(.72, .78, abs(ns(3, 932) - .5) * 2) * .6)
-sm = lines(flat_(240, 234, 216), 140, C(250, 246, 234), 200, 500, 5, 933, ang=(-.12, .12)); put('broth', 0, 2, four(br, bk, sm, L(flat_(226, 196, 122), C(240, 220, 160), smooth(0, .9, RR))))
+sm = lines(flat_(240, 234, 216), 140, C(250, 246, 234), 200, 500, 5, 933, ang=(-.12, .12)); put('broth', 0, 2, four(br * [.80, .785, .75], bk, sm, L(flat_(226, 196, 122), C(240, 220, 160), smooth(0, .9, RR))))
 ri = dots(flat_(214, 210, 196), 2600, C(248, 246, 238), 4, 7, 940, a=.9); ri = dots(ri, 700, C(255, 254, 250), 3, 5, 941); put('rice', 1, 2, ri)
 pa = L(flat_(214, 158, 66), C(160, 92, 30), smooth(.36, .7, ns(9, 945) * .7 + .3 * ns(28, 946))); pa = L(pa, C(84, 44, 18), smooth(.68, .84, ns(13, 947)) * .7); pa = dots(pa, 40, C(178, 56, 30), 5, 13, 948, a=.7); pa = lines(pa, 34, C(94, 126, 48), 30, 80, 8, 949, a=.85); pa = L(pa, C(112, 60, 22), smooth(.86, .98, RR) * .6); put('pancake', 2, 2, pa)
 be = L(flat_(158, 116, 94), C(124, 84, 66), smooth(.3, .7, ns(9, 951))); be = lines(be, 60, C(176, 134, 110), 30, 90, 2, 952, ang=(-.2, .2)); put('sauces', 3, 2, four(flat_(142, 88, 34), flat_(226, 160, 52), be, flat_(196, 142, 74)))
@@ -122,7 +122,7 @@ def boiled(k, rx, ry, seed, sink):
     o = grid(P, T, 'beef'); weld(o, 1e-5); upward(o); return thick(o, .0017) if k == 0 else o
 def beef_soup(k):
     """seolleongtang: ox-bone broth boiled white, thin slices of brisket half under it, thin wheat noodles, scallion in a loose heap; rice in a steel bowl, its lid beside it"""
-    sg = pk(k, 52, 22, 10); O = [(.0420, 0), (.0440, .003), (.0660, .022), (.0740, .048), (.0760, .066), (.0750, .0700), (.0715, .0705)]; I = [(.0715, .0705), (.0690, .066), (.0670, .046)]; r = vessel(O if k < 2 else [O[i] for i in (0, 3, 5)], I if k < 2 else [I[0], I[2]], sg, DARK, DARK, .56); Z = .0590; r.append(pond(.0690, Z, pk(k, 40, 20, 10), MILK, .955, .5)); q = np.random.default_rng(1000)
+    sg = pk(k, 52, 22, 10); O = [(.0420, 0), (.0440, .003), (.0660, .022), (.0740, .048), (.0760, .066), (.0750, .0700), (.0715, .0705)]; I = [(.0715, .0705), (.0690, .066), (.0670, .046)]; r = vessel(O if k < 2 else [O[i] for i in (0, 3, 5)], I if k < 2 else [I[0], I[2]], sg, DARK, DARK, .56); Z = .0590; r.append(pond(.0672, Z, pk(k, 40, 20, 10), MILK, .970, .5)); an = np.linspace(0, 2 * math.pi, sg + 1); r.append((upward(grid([np.stack([q_ * np.cos(an), q_ * np.sin(an), np.full(sg + 1, z_)], -1) for q_, z_ in ((.0672, Z), (.0685, Z + .0004), (.0692, Z + .0016))], [MILK(.5 + .46 * np.cos(an), .5 + .46 * np.sin(an))] * 3, 'water')), ALL, .950, .3)); q = np.random.default_rng(1000)
     for m, (x, y, t) in enumerate(((-.030, .016, 2.9), (-.018, .026, 2.45), (-.004, .031, 2.0), (.012, .029, 1.55), (.027, .020, 1.1))[:pk(k, 5, 5, 3)]): r.append((spun(boiled(k, .0255, .0150, 1001 + m, .0030), (x, y, Z + .0028 + .0009 * m), t + math.pi, .02, q.uniform(-.10, .10)), ALL, .58, .3))
     if k < 2:
         for m in range(pk(k, 30, 6)):          # the noodles: a tangle to one side, most of it under
@@ -130,7 +130,7 @@ def beef_soup(k):
             for t in np.linspace(0, 1, pk(k, 11, 7)): an = ph + ln * t; pts.append((cx + R * 1.25 * math.cos(an), cy + R * .62 * math.sin(an), Z - .0011 + .0032 * math.sin(math.pi * t) * (.4 + .6 * math.sin(m * 1.7) ** 2)))
             pts = [(x, y, z) for x, y, z in pts if math.hypot(x, y) < .0665]
             if len(pts) > 3: r.append((tube(pts, .00085 * pk(k, 1, 1.9), pk(k, 4, 3), SOMYEON, 'noodle'), ALL, .86, .5))
-        for m in range(pk(k, 58, 11)):          # scallion: dropped in one pinch, a few drifted off
+        for m in range(pk(k, 58, 10)):          # scallion: dropped in one pinch, a few drifted off
             far = m % 6 == 0; a = q.uniform(0, 6.28); x, y = (.060 * math.sqrt(q.uniform(.1, 1)) * np.array([math.cos(a), math.sin(a)])) if far else q.normal(0, .0088, 2) + [-.012, -.010]; d = math.hypot(x + .012, y + .010); rr = q.uniform(.0017, .0032)
             o = ringy(rr, lambda t, s, rr=rr: np.full(len(s), rr * .32), k, PEAR if m % 5 in (1, 3) else LEAF, pk(k, 9, 5), pk(k, 4, 3), 1.5, 'scallion'); r.append((spun(o, (x, y, Z - .0005 + (0 if far else .0052 * max(0, 1 - d / .017) * q.uniform(.2, 1))), a, q.uniform(-.1, .1) if far else q.uniform(-.7, .7)), ALL, .70, .6))
         for m in range(pk(k, 46, 8)):          # eyes of fat
