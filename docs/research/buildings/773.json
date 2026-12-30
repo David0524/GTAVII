@@ -1,0 +1,366 @@
+[
+ {
+  "lot": {
+   "1974": "1-773-8",
+   "today": "1-773-8"
+  },
+  "gameId": 3865,
+  "address": "271 West 23rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": "city footprint data",
+  "storeys": 4,
+  "footprint": null,
+  "use": "House over a shop",
+  "front": {
+   "material": "Gray-painted brick",
+   "layout": "Four storeys, three bays of plain sash, a dark metal cornice; same height as its neighbors to the east"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 8",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has an invented five-storey tenement; the photograph shows one of a row of four-storey houses."
+ },
+ {
+  "lot": {
+   "1974": "1-773-9",
+   "today": "1-773-9"
+  },
+  "gameId": 76,
+  "address": "267-269 West 23rd Street",
+  "name": null,
+  "built": 1910,
+  "demolished": null,
+  "heightM": 9.0,
+  "heightSource": "city footprint data",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Two houses over shops",
+  "front": {
+   "material": "Tan-painted brick",
+   "layout": "Four storeys, six bays of plain sash in one flat front, metal cornice, two shops with a house door between"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 9",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height in 1974: about 14 m by the storeys",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a low shop of two storeys; the 9 m of today's survey is after a later rebuilding."
+ },
+ {
+  "lot": {
+   "1974": "1-773-11",
+   "today": "1-773-11"
+  },
+  "gameId": 2756,
+  "address": "265 West 23rd Street",
+  "name": null,
+  "built": 1901,
+  "demolished": null,
+  "heightM": 7.7,
+  "heightSource": "city footprint data",
+  "storeys": 4,
+  "footprint": null,
+  "use": "House over a shop",
+  "front": {
+   "material": "Brick with the paint coming off in patches, black iron on storey 2",
+   "layout": "Four storeys, three bays, a square showroom window on storey 2, metal cornice"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 11",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height in 1974: about 14 m by the storeys",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has two storeys; the 7.7 m survey is of today."
+ },
+ {
+  "lot": {
+   "1974": "1-773-12",
+   "today": "1-773-12"
+  },
+  "gameId": 791,
+  "address": "255-263 West 23rd Street",
+  "name": null,
+  "built": 1940,
+  "demolished": null,
+  "heightM": 19.8,
+  "heightSource": "city footprint data",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "material": "Tan brick",
+   "layout": "Two long houses of six storeys with a court between: flat front, pairs of windows, fire escapes on every second bay, stepped parapet, a little zigzag brickwork"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 12",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Storeys right; material and fire escapes to correct."
+ },
+ {
+  "lot": {
+   "1974": "1-773-22",
+   "today": "1-773-22"
+  },
+  "gameId": 86,
+  "address": "243 West 23rd Street",
+  "name": null,
+  "built": 1898,
+  "demolished": null,
+  "heightM": 26.8,
+  "heightSource": "city footprint data",
+  "storeys": 8,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "material": "Dark brown brick",
+   "layout": "Tall narrow front, fire escape at the west, cornice"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 22",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "In deep shade in the photograph",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height right."
+ },
+ {
+  "lot": {
+   "1974": "1-773-24",
+   "today": "1-773-24"
+  },
+  "gameId": 1914,
+  "address": "235-239 West 23rd Street",
+  "name": null,
+  "built": 1906,
+  "demolished": null,
+  "heightM": 33.3,
+  "heightSource": "city footprint data",
+  "storeys": 8,
+  "footprint": null,
+  "use": "Domestic Relations Court on the insurance map of 1999 (reprinted in LP-2060); use in 1974 not proven",
+  "front": {
+   "material": "Gray stone and brick, a pale flat panel of the 1950s or 60s over the lowest two storeys",
+   "layout": "Eight storeys, seven bays of single windows, a band at every storey, bracketed cornice"
+  },
+  "sides": "East wall painted white at the top.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 24",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was the panelled base there in 1974?",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height right; the modern panelled base is missing."
+ },
+ {
+  "lot": {
+   "1974": "1-773-27",
+   "today": "1-773-27"
+  },
+  "gameId": 1732,
+  "address": "215-233 West 23rd Street",
+  "name": null,
+  "built": 1930,
+  "demolished": null,
+  "heightM": 22.2,
+  "heightSource": "city footprint data",
+  "storeys": 7,
+  "footprint": null,
+  "use": "Apartments with inner courts",
+  "front": {
+   "material": "Dark in the photograph: brown brick",
+   "layout": "Long front of about 40 m, seven storeys"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 27",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "In deep shade; needs another picture",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "To be looked at in color."
+ },
+ {
+  "lot": {
+   "1974": "1-773-38",
+   "today": "1-773-38"
+  },
+  "gameId": 3606,
+  "address": "209 West 23rd Street",
+  "name": "New York Public Library, Muhlenberg Branch",
+  "built": 1906,
+  "demolished": null,
+  "heightM": 18.6,
+  "heightSource": "city footprint data",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Public library (Muhlenberg branch)",
+  "front": {
+   "material": "Bedford limestone on a granite foot",
+   "layout": "Three storeys, three bays. Arched ground floor with long keystones, the door in the east bay between two bronze lanterns; frieze of circles and cornice; tall second-floor windows under small pediments on brackets; plainer third-floor windows; Greek fret, dentils, modillions; a parapet with the library's name",
+   "architect": "Carrère & Hastings"
+  },
+  "sides": "East wall bare and white over the low corner.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 38",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2060.pdf",
+    "archive": "Landmarks Preservation Commission, LP-2060",
+    "callNumber": "pages 10-14",
+    "date": "about 1999",
+    "shows": "Front and details, black and white",
+    "rights": "public report; study only"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Doors and sash of 1974 (today's are replacements)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height and storeys right; the library's arches and pediments are missing."
+ },
+ {
+  "lot": {
+   "1974": "1-773-33 (approx.)",
+   "today": "1-773-7502"
+  },
+  "gameId": 270,
+  "address": "213-215 West 23rd Street",
+  "name": "McBurney YMCA",
+  "built": 1904,
+  "demolished": null,
+  "heightM": 45.7,
+  "heightSource": "city footprint data",
+  "storeys": 10,
+  "footprint": null,
+  "use": "YMCA",
+  "front": {
+   "material": "Brick, terra cotta and limestone (a property listing; not checked)",
+   "layout": "not known"
+  },
+  "sides": "West of the library",
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "what": "Insurance map of 1999 in LP-2060, page 14: Young Men's Christian Association",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2060.pdf"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "A photograph of the front; Columbia's digital library lists one (dlc.library.columbia.edu, cul:41ns1rn8vh)",
+   "Lot number in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height and storeys as surveyed; the front itself is a guess until a picture is found."
+ }
+]

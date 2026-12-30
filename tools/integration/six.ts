@@ -45,6 +45,47 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   loft: { at: [0, 0, 0], to: [0, 0, 1], cam: [-764.58, 30.97, -1138.71, 180, -8] },
   arden: { at: [0, 0, 0], to: [0, 0, 1], cam: [-913.34, 0.2, -1293.78, 120, -6] },
   south: { at: [-58.5, 1.65, -20.6], to: [-63, 0.8, -23] }, // look critic's taxi_shade: the south sidewalk of W 23rd, in the shade of its own row at 13:00
+  // Chelsea (exteriors 7), from the sidewalks of W 23rd and the avenue corners
+  chelsea: { at: [-668, 1.7, -43.5], to: [-706, 20, -16] },        // the Hotel Chelsea from across the street
+  chelseafront: { at: [-705, 1.7, -44], to: [-705, 21, -16] },     // the same, straight on
+  chelseaplate: { at: [-672, 23, -47], to: [-703, 23, -15] },      // where the Wurts Bros. photographer of the 1920s stood
+  chelseadoor: { at: [-690, 1.7, -23.5], to: [-706, 4, -15] },     // the porch and the shops from the same sidewalk
+  chelsearow: { at: [-800, 1.7, -43], to: [-742, 11, -15] },       // the hotel's western neighbors, back to the hotel
+  perla: { at: [-866.8, 1.6, -162.6], to: [-861.6, 1.55, -158.7] }, // La Perla's window, Eighth Avenue at No. 288
+  perlaout: { at: [-863.1, 1.3, -159.5], to: [-900, 7, -166] },    // from its middle stool, turned round to the avenue
+  perlarow: { at: [-890, 1.7, -152], to: [-862, 6.5, -170] },      // Nos. 286 to 294 from across the avenue
+  penn8: { at: [-866, 1.7, -112], to: [-945, 27, -142] },          // Penn South over Eighth Avenue, W 24th to W 25th
+  penndoor: { at: [-900, 1.7, -372], to: [-910, 2.2, -379.2] },    // Delphine's entrance, the tower on W 27th
+  bankcorner: { at: [-884, 1.7, -108], to: [-858, 3, -132] },     // 280-284 Eighth at W 24th
+  w26corner: { at: [-884, 1.7, -280], to: [-860, 5, -258] },      // 320 and 306 Eighth from W 26th
+  sixth22: { at: [-318, 1.7, 64], to: [-348, 9, 28] },             // Sixth at W 22nd: the Ehrich store
+  sixth23: { at: [-318, 1.7, -34], to: [-350, 10, -8] },           // W 23rd and Sixth, southwest corner
+  sixth24: { at: [-320, 1.7, -122], to: [-346, 8, -92] },          // Sixth from W 24th, west side
+  sixth23e: { at: [-338, 1.7, -21], to: [-300, 32, -48] },         // the Masonic building
+  sev23: { at: [-602, 1.7, -30], to: [-588, 7, -52] },             // Seventh at W 23rd, northeast corner
+  sev26: { at: [-616, 1.7, -268], to: [-589, 9, -300] },           // Seventh from W 26th, east side
+  sev24: { at: [-616, 1.7, -196], to: [-589, 12, -160] },          // Seventh from W 25th, east side, down to W 24th
+  sev21: { at: [-614, 1.7, 136], to: [-588, 8, 106] },             // Seventh at W 21st: 189 to 209
+  sev22w: { at: [-592, 1.7, 56], to: [-618, 9, 36] },              // Seventh at W 22nd, west side
+  chelseawest: { at: [-752, 1.7, -40], to: [-716, 9, -16] },       // the hotel's western half: La Quijada, the tackle shop
+  columba: { at: [-1054, 1.7, -181], to: [-1019, 8.5, -203] },      // St. Columba's church and school, W 25th (engine's third batch)
+  columbaeast: { at: [-984, 1.7, -183], to: [-1012, 9, -203] },    // the school's front, the church behind it
+  pennylantern: { at: [-1141, 1.7, -36], to: [-1168, 8, -8] },     // the diner's corner, Ninth and W 23rd
+  eighth23: { at: [-868, 1.7, -23], to: [-903, 6, -62] },          // Penn South's shops at Eighth and W 23rd
+  penn23: { at: [-1012, 1.7, -22], to: [-1090, 17, -60] },         // and from W 23rd, as the city's photograph of block 747
+  eighth29w: { at: [-866, 1.7, -508], to: [-895, 7, -540] },       // Eighth at W 29th, west side: 383 to 401
+  eighth28e: { at: [-890, 1.7, -430], to: [-862, 8, -464] },       // Eighth at W 28th, east side: 362 to 378
+  eighth30e: { at: [-890, 1.7, -592], to: [-862, 15, -566] },      // Eighth at W 30th, east side: 390, 400, 402
+  ninth29: { at: [-1163, 1.7, -503], to: [-1137, 5, -532] },       // Ninth at W 29th, east side: the bar, 336 to 340
+  eighth23s: { at: [-889, 1.7, -40], to: [-858, 7, 4] },            // out of the subway at W 23rd and Eighth: 254 down to 236
+  eighth23n: { at: [-888, 1.7, -20], to: [-858, 6, -56] },         // the same corner, north: 258 to 278 Eighth
+  eighth22w: { at: [-866, 1.7, 52], to: [-896, 14, 20] },          // Eighth at W 22nd: 237 and the tower at 249
+  w23mid: { at: [-478, 1.7, -40], to: [-505, 14, -14] },           // W 23rd between Sixth and Seventh: 148
+  chelseanorth: { at: [-690, 1.7, -19.5], to: [-662, 10, -47] },   // the library and the YMCA opposite the hotel
+  chw23w: { at: [-628, 1.7, -43], to: [-760, 12, -22] },           // W 23rd west from Seventh, south side
+  chw23e: { at: [-838, 1.7, -43], to: [-700, 12, -22] },           // W 23rd east from Eighth, south side
+  chw23n: { at: [-628, 1.7, -19], to: [-760, 12, -46] },           // W 23rd west from Seventh, north side
+  ch6th: { at: [-346, 1.7, -19], to: [-480, 12, -30] },            // W 23rd west from Sixth
   // streets' new ground, their own cameras (tools/streets/views.ts)
   bway38: { at: [0, 0, 0], to: [0, 0, 1], pose: [-447.5, 4.839, -1165, 15.28, 0.1] },
   tsq44: { at: [0, 0, 0], to: [0, 0, 1], pose: [-588, 5.173, -1728, 13.5, -2.23] },
@@ -55,7 +96,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
 };
-const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], noon: ['13:00', 'clear'], rush: ['17:45', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
+const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], forenoon: ['09:30', 'clear'], noon: ['13:00', 'clear'], rush: ['17:45', 'clear'], golden: ['19:15', 'clear'], neon: ['20:30', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu;
 if (opt.more) Object.assign(SPOTS, JSON.parse(fs.readFileSync(opt.more, 'utf8'))); // --more=<file.json>: extra spots, { name: { at: [x, eye height, z], to: [x, y, z] } }
