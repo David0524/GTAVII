@@ -234,17 +234,17 @@ export class Animator {
   /** 0..1 for each hand: folded with the other in front of the belly (Character brings them together on the body there is) */
   /** 0..1: a hand is in its trouser pocket, and the right one at the medal */
   readonly placed = { l: 0, r: 0, medal: 0, mouth: 0, behind: 0 };
-  private places(moveW: number) {
+  private places(moveW: number, dt: number) {
     const P = this.placed; P.medal = P.mouth = 0; const walk = this.walk >= 0 && this.lib.clips[this.walk].info.name === 'walk_pockets' ? this.natural * moveW : 0, on = (k: [number, number], t: number, d: number) => sm(k[0] - 0.4, k[0], t) * (1 - sm(k[1], k[1] + 0.35, t)) * (k[1] > d ? 1 - sm(d - 0.3, d, t) : 1);
     for (const s of ['l', 'r'] as const) {
       let w = this.pocketed * this.standN * (1 - moveW) + walk;
       for (const a of this.actions) { const c = this.lib.clips[a.clip].info, k = Math.min(1, a.w), p = PLACES[c.name]; let v = 0; if (p?.[s]) for (const q of p[s]!) v = Math.max(v, on(q, a.t, a.loop ? 98 : c.duration)); if (p?.mouth && s === 'r' && c.natural) P.mouth = Math.max(P.mouth, k * on(p.mouth, a.loop ? a.t % c.duration : a.t, 98)); if (p?.medal && s === 'r') P.medal = Math.max(P.medal, k * on(p.medal, a.t, 98)); w += (v - w) * k * (p?.mouth ? (s === 'r' ? 1 : 0) : p ? 1 : a.said ? (a.name === 'listen' ? 0 : a.said[s]) : 1); }
       P[s] = w * (1 - Math.max(this.gun.readyW, this.gun.aimW)) * (this.grounded ? 1 : 0);
     }
-    { let w = this.atBack * this.standN * (1 - moveW) + (this.walk >= 0 && this.lib.clips[this.walk].info.name === 'walk_handsback' ? this.natural * moveW : 0); for (const a of this.actions) w *= 1 - Math.min(1, a.w) * (a.said ? (a.name === 'listen' ? 0 : Math.max(a.said.l, a.said.r)) : this.lib.clips[a.clip].info.name === 'rest_behind' ? -(1 - w) / Math.max(1e-3, w) : 1); P.behind = Math.min(1, Math.max(0, w)) * (1 - Math.max(this.gun.readyW, this.gun.aimW)) * (this.grounded ? 1 : 0) * (this.tic ? 1 - this.tic.w : 1); }
+    { let w = this.atBack * this.standN * (1 - moveW) + (this.walk >= 0 && this.lib.clips[this.walk].info.name === 'walk_handsback' ? this.natural * moveW : 0); for (const a of this.actions) { const mine = this.lib.clips[a.clip].info.name === 'rest_behind' ? 1 : 0; w += (mine - w) * Math.min(1, a.w) * (a.said ? (a.name === 'listen' ? 0 : Math.max(a.said.l, a.said.r)) : 1); } const to = Math.min(1, Math.max(0, w)) * (this.grounded ? 1 : 0) * (this.tic ? 1 - this.tic.w : 1), free = 1 - Math.max(this.gun.readyW, this.gun.aimW); this.behindW += Math.max(-dt * 2.2, Math.min(dt * 1.3, to - this.behindW)); P.behind = sm(0, 1, this.behindW) * free; }
     const T = this.tic, m = T && PLACES[T.name]?.medal; if (T && m) { const k = T.w * on(m, T.t, 98); P.medal = Math.max(P.medal, k); P.r *= 1 - T.w * sm(0, 0.45, T.t) * (1 - sm(this.lib.clips[T.clip].info.duration - 0.55, this.lib.clips[T.clip].info.duration, T.t)); }
   }
-  private pocketed = 0; private atBack = 0;
+  private pocketed = 0; private atBack = 0; private behindW = 0;
   clasp(s: 'l' | 'r') { let w = this.clasped * this.standN; for (const a of this.actions) w *= 1 - Math.min(1, a.w) * (a.said ? (a.name === 'listen' ? 0 : a.said[s]) : 1); return w; }
   /** goes over to one of these stands now (names of rest_ or stand_ clips; those not there are left out) and keeps to them */
   setRests(names: string[]) { const L = names.map((n) => this.lib.byName.get(n)).filter((i): i is number => i !== undefined); if (!L.length) return false; this.rests = L; this.calm = L; this.acts = []; const s = this.st; s.prev = s.cur; s.pt = s.t; s.fade = 0; s.cur = L[Math.floor(this.roll() * L.length)]; s.t = this.roll() * 3; return true; }
@@ -746,7 +746,7 @@ export class Animator {
       if (this.stanceW > 0.01 || this.standN * turn > 0.01) for (const s of [1, -1]) { const a = s * (this.standN * turn * r * TURN_WIDE - STANCE * this.stanceW * (1 - this.standN)); rotLocal(out, s > 0 ? JI.thigh_l : JI.thigh_r, 0, 0, a); rotLocal(out, s > 0 ? JI.foot_l : JI.foot_r, 0, 0, -a); }
       if (this.restW > 0.01 && this.restJoints) this.restOnLeg(out, this.restW * (1 - Math.max(this.gun.readyW, this.gun.aimW) * 0.7));
     }
-    this.places(moveW);
+    this.places(moveW, dt);
     if (!OLD_ARMS && this.restJoints) this.hangArms(out, moveW, crouch, g);
     // a jacket over the arm, a cup of coffee: that arm holds it, walking or standing, and gives a little with the step
     { const h = HOLDS[this.p.carry ?? ''], i = h ? lib.byName.get(h.clip) : undefined; if (h && i !== undefined && !crouch && this.grounded) { let f = 1; for (const a of this.actions) if (!a.said) f *= 1 - Math.min(1, a.w); blendInto(out, this.sampleAbs(i, this.time % 2), 0.93 * f * (1 - sm(2.4, 3.4, Math.abs(this.vz))), ARM_MASK[h.s]); } }
