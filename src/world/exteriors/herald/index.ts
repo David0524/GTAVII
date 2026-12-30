@@ -22,6 +22,10 @@ fronts.mercys_bway.cut = { h: 97.7, ring: [-572.99, -983.54, -540.1, -983.46, -5
 fronts.penn_base.cut = { h: 86.0, ring: [-590.32, -812.45, -470.32, -812.45, -470.32, -754.45, -590.32, -754.45] };
 fronts.mcalpin_base.cut = { h: 17.0, ring: [-255.49, -862.63, -255.48, -860.91, -255.37, -835.97, -255.35, -833.04, -275.31, -833.01, -275.97, -833.01, -282.55, -833, -300.9, -832.98, -307.1, -848.66, -309.22, -854.83, -315.55, -870.86, -316.45, -877.29, -316.5, -888.72, -316.52, -893.01, -315.03, -893.02, -310.75, -893.02, -297.74, -893.04, -286.95, -893.05, -255.63, -893.1] };
 
+// a house with no shop on any of its fronts carries no planned shop board either (the engine leaves such a house's boards where they were: CIGARS hung over a loft's doors)
+const shops = new Set(Object.values(fronts).filter((s) => s.floors[0].kind === 'shop').map((s) => s.gameId));
+for (const s of Object.values(fronts)) if (s.gameId !== undefined && !shops.has(s.gameId)) s.ownSigns = true;
+
 /** the same, with 34th St's signs */
 const signed = withSigns(fronts, groups);
 export const AREA_BUILDINGS = signed.fronts, AREA_GROUPS = signed.groups;
