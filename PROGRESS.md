@@ -958,8 +958,8 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - Heights corrected after research 1 and 2: 18 W 23rd 20.6 m, 41 E 21st 26.4, 220 W 28th 46.6, 295 Fifth 70.7, 180 Madison as measured, 485 Seventh 54, 214 W 39th 49.7 (map's, open). They had been lowered by owners' figures in filings that were wrong, or although the city measured before the storey was added. `asked.json` "hold" now works for single heights too.
 - Broadway, west side, W 29th to W 30th (mission 1's way): three houses of 3, 9 and 4 floors instead of one invented block; borders good to 3 m. 4-6 W 40th (900123) new, its size an estimate; the Knox Building's outline runs into it.
 - `graft.ts` merges wall shadows also when the other tree has houses of its own in the tile.
-- A modelled front and the plain house it replaces are no longer drawn in the same picture (look critic). Unit test only so far; `tools/dev/swapWatch.ts` counts it in the running game.
-- Not looked at in the game yet: the new stair and the changed house.
+- A modelled front and the plain house it replaces are no longer drawn in the same picture (look critic). `tools/dev/swapWatch.ts` counts it in the running game (join tree, Low, WebGL2, five jumps): before 148 times in 5 pictures, after none, and no part once drawn went missing. Known rest: a front over two blocks, one of them outside the full-detail radius (350 m on Low) or still loading, has its plain part standing behind it.
+- Not looked at in the game yet: the new stair and the changed houses.
 
 ## 9.5.2 (2026-12-30): a trip across town on High and Ultra; shop boards with the rooms' names
 - **Trip** (W 23rd, Greeley Square, Broadway & 38th, Times Square & 44th, back) on the joined game, WebGPU: High at noon, Ultra at noon, Ultra at 22:30 in rain. All 15 stops settled, 0 graphics errors, nothing lost. Pictures: `shots/v095/board_*.jpg`. A software card, so it proves no frame times.
