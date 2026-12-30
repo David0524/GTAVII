@@ -16,10 +16,6 @@ import { canopyDress, hotelEntrance, luggageCart, RUN_D, RUN_W, runner } from '.
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
-/** letters set narrower than the face they come from: the frame is squeezed along the wall */
-function narrow(k: Kit, mat: MatKey, text: string, s: number, y: number, d: number, h: number, thick: number, lod: Lod, squeeze: number, track = 0.1) {
-  const f = k.f; k.f = { ...f, ox: f.ox + f.tx * s, oz: f.oz + f.tz * s, tx: f.tx * squeeze, tz: f.tz * squeeze }; letters(k, mat, text, 0, y, d, h, thick, lod, track); k.f = f;
-}
 
 // ---------------------------------------------------------------- Krumpette's
 const NEON: V3 = [0.2, 0.52, 1.0], VEIN: V3 = [2.35, 2.93, 3.9], SMOKE: V3 = [0.045, 0.043, 0.042];
@@ -41,18 +37,19 @@ function krumpettes(i: number) {
     k.f = fr; paint(WHITE, 0.9); k.wall(M, 0, len, 4.35, K_BASE); if (lod < 2) { paint(SMOKE, 0.9); k.wall('paint', 0, len, 3.95, 3.985, 0.006); for (let s = 1.35; s < len; s += 2.7) k.wall('paint', s, s + 0.02, 3.985, K_BASE, 0.006); }
     // panels of uneven width, the slots between them
     const D = lod === 2 ? 0.0 : -0.34, S = 0.27, cuts: number[] = [0]; while (cuts[cuts.length - 1] < len - 1.7) cuts.push(cuts[cuts.length - 1] + [1.45, 1.75, 1.6, 1.95][Math.floor(rnd() * 4)]); cuts[cuts.length - 1] = len; if (cuts.length > 2 && cuts[cuts.length - 1] - cuts[cuts.length - 2] < 0.9) cuts.splice(cuts.length - 2, 1);
+    const broad = len < 15 ? [] : (i === 2 ? [0.3, 0.72] : [0.55]).map((f) => cuts.reduce((m, c, q) => (q && q < cuts.length - 1 && Math.abs(c - f * len) < Math.abs(cuts[m] - f * len) ? q : m), 1)), gap = (q: number) => (broad.includes(q) ? 0.92 : S); // a few slots a good deal wider (Christmas 1974 and a postcard of about 1969)
     paint(SMOKE, 0.9); k.wall('paint', 0, len, K_BASE - 0.9, K_TOP, D - 0.005, [0.6, 0.6, 1, 1]);
     for (let q = 0; q + 1 < cuts.length; q++) {
-      const s0 = cuts[q] + (q ? S / 2 : 0), s1 = cuts[q + 1] - (q + 2 < cuts.length ? S / 2 : 0), v = 0.88 + rnd() * 0.2; paint([VEIN[0] * v, VEIN[1] * v, VEIN[2] * v], 1);
-      if (lod === 2) k.wall(M, s0, s1, K_BASE, K_TOP, 0.03); else { k.box(M, s0, s1, K_BASE, K_TOP, D, 0.05, ['back', 'top', 'front'], 1, 0.9); for (let e = 0; e < 6; e++) { const h = (K_TOP - K_BASE) / 6, u = v * (0.86 + rnd() * 0.24), w = (rnd() - 0.5) * 0.07; paint([VEIN[0] * u * (1 + w), VEIN[1] * u, VEIN[2] * u * (1 - w)], 1); k.wall(M, s0, s1, K_BASE + e * h, K_BASE + (e + 1) * h, 0.05, [0.9, 0.9, 1, 1]); } } // each slab its own piece of marble
+      const s0 = cuts[q] + (q ? gap(q) / 2 : 0), s1 = cuts[q + 1] - (q + 2 < cuts.length ? gap(q + 1) / 2 : 0), v = 0.88 + rnd() * 0.2; paint([VEIN[0] * v, VEIN[1] * v, VEIN[2] * v], 1);
+      if (lod === 2) k.wall(M, s0, s1, K_BASE, K_TOP, 0.03); else { k.box(M, s0, s1, K_BASE, K_TOP, D, 0.05, ['back', 'top', 'front', 'left', 'right'], 1, 0.9); { const keep = k.col; paint([0.16, 0.155, 0.15], 0.7); k.box('paint', s0, s1, K_BASE, K_TOP, D, 0.04, ['back', 'top', 'bottom', 'front'], 1, 1); k.col = keep; paint([VEIN[0] * v, VEIN[1] * v, VEIN[2] * v], 1); k.box(M, s0, s1, K_BASE, K_TOP, 0.04, 0.05, ['back', 'top', 'bottom', 'front'], 1, 0.9); } /* the slots' walls black with soot: at a flat angle they are what draws the uprights */ for (let e = 0; e < 6; e++) { const h = (K_TOP - K_BASE) / 6, u = v * (0.93 + rnd() * 0.12), w = (rnd() - 0.5) * 0.04; paint([VEIN[0] * u * (1 + w), VEIN[1] * u, VEIN[2] * u * (1 - w)], 1); k.wall(M, s0, s1, K_BASE + e * h, K_BASE + (e + 1) * h, 0.05, [0.9, 0.9, 1, 1]); } } // each slab its own piece of marble
       if (lod < 2) { // the slabs: five to a panel, a hairline between; the rain's gray from the top
-        paint(SMOKE, 1); for (let e = 1; e < 6; e++) { const y = K_BASE + (e * (K_TOP - K_BASE)) / 6; k.wall('paint', s0, s1, y - 0.014, y + 0.014, 0.054); }
+        paint(SMOKE, 1); for (let e = 1; e < 6; e++) { const y = K_BASE + (e * (K_TOP - K_BASE)) / 6; k.wall('paint', s0, s1, y - 0.006, y + 0.006, 0.054); }
         const run = (a: number, b: number, y1: number, h: number, q: number, d: number) => { k.rgb = [q, b - a, rnd()]; k.uvMap = (s, y) => [(s - a) / (b - a), (y1 - y) / h]; k.wall('streak', a, b, y1 - h, y1, d); k.rgb = null; k.uvMap = null; };
-        run(s0, s1, K_TOP, 7 + rnd() * 16, 0.5 + rnd() * 0.5, 0.058); for (let e = 1; e < 6; e++) if (rnd() < 0.55) { const w = 0.25 + rnd() * 0.7, a = s0 + rnd() * Math.max(0, s1 - s0 - w); run(a, Math.min(s1, a + w), K_BASE + (e * (K_TOP - K_BASE)) / 6, 0.8 + rnd() * 3.6, 0.35 + rnd() * 0.55, 0.0605); } /* the joints weep */ }
+        run(s0, s1, K_TOP, 7 + rnd() * 16, 0.35 + rnd() * 0.45, 0.058); for (let e = 1; e < 6; e++) if (rnd() < 0.28) { const w = 0.25 + rnd() * 0.7, a = s0 + rnd() * Math.max(0, s1 - s0 - w); run(a, Math.min(s1, a + w), K_BASE + (e * (K_TOP - K_BASE)) / 6, 0.8 + rnd() * 3.6, 0.35 + rnd() * 0.55, 0.0605); } /* the joints weep */ }
     }
     paint(VEIN, 0.95); k.box(M, -0.05, len + 0.05, K_TOP, K_TOP + 0.35, -0.4, 0.12, [], 1, 0.6);
     // the name in blue tubes: low on the long fronts, upright on a slim blade at the Broadway corner
-    if (len > 19) { paint(NEON, 1); narrow(k, 'globe', "KRUMPETTE'S", i === 2 ? len * 0.3 : len / 2, 7.2, 0.09, 1.5, 0.12, lod, 0.62, 0.12); if (lod < 2) { const c = i === 2 ? len * 0.3 : len / 2, W = 4.6; for (const [y0, y1] of [[4.45, 7.9], [7.9, 11.6]]) { k.rgb = [0.75, W, 1]; k.uvMap = (s, y) => [s - c, 0.55 + Math.abs(y - 7.9) * 0.62]; k.wall('pavespill', c - W - 2, c + W + 2, y0, y1, 0.07); } k.rgb = null; k.uvMap = null; } /* the tubes' light on the marble */ }
+    if (len > 19) { paint([0.42, 0.78, 1.25], 1); letters(k, 'globe', "Krumpette's", i === 2 ? len * 0.3 : len / 2, 7.3, 0.09, 1.95, 0.14, lod, 0.03, GLYPHS_ITALIC); /* a flowing hand in pale blue tubes, as in the photograph */ if (lod < 2) { const c = i === 2 ? len * 0.3 : len / 2, W = 4.6; for (const [y0, y1] of [[4.45, 7.9], [7.9, 11.6]]) { k.rgb = [0.75, W, 1]; k.uvMap = (s, y) => [s - c, 0.55 + Math.abs(y - 7.9) * 0.62]; k.wall('pavespill', c - W - 2, c + W + 2, y0, y1, 0.07); } k.rgb = null; k.uvMap = null; } /* the tubes' light on the marble */ }
     if (i === 5) { const s = len / 2, y0 = 4.9, y1 = 11.6; for (const sd of [1, -1]) { const at = k.w(s + sd * 0.13, 0, sd > 0 ? 1.15 : 0.25), keep = k.f; k.f = { ox: at[0], oy: keep.oy, oz: at[2], tx: -sd * keep.nx, tz: -sd * keep.nz, nx: sd * keep.tx, nz: sd * keep.tz }; paint(NEON, 1); [..."KRUMPETTES"].forEach((c, q) => letters(k, 'globe', c, 0.45, y1 - 0.75 - q * 0.62, 0.012, 0.46, 0.04, 2)); k.f = keep; } paint(SMOKE, 1); k.box('paint', s - 0.13, s + 0.13, y0, y1, 0.25, 1.15, [], 1, 0.8); }
     paint(null, 1);
   };
