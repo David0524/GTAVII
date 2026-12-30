@@ -2430,6 +2430,13 @@ export class Gameplay {
   }
   /** is the player in a fight now? (his guard is up: engine/fightShow) */
   get inFight(): boolean { return !!this.player && this.fightOn(this.player.position()); }
+  /** Somebody has him in reach with his fists or an iron: no car is offered then, nor taken by a second press of the key that got him out of it (M10; oversight, 30 Dec).
+   *  A step or two away from them it is: driving off is a way out of a fight. Men with guns do not count, a car is cover from those */
+  get atGrips(): boolean {
+    const p = this.player?.position(); if (!p) return false;
+    for (const a of this.ai.agents.values()) if (a.alive && !a.knockedOut && !a.wounded && !['surrender', 'flee', 'idle', 'down'].includes(a.state) && Math.abs(a.pos[1] - p[1]) < 1.5 && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 3 && !a.gun) return true;
+    return false;
+  }
   /** somebody of a fight is on his feet, on this floor and near, and knows of the player */
   private fightOn(p: readonly number[]): boolean {
     for (const a of this.ai.agents.values()) if (a.alive && !a.knockedOut && !a.wounded && a.faction !== 'muscle' && a.state !== 'surrender' && a.state !== 'flee' && !this.ai.unaware(a.id) && Math.abs(a.pos[1] - p[1]) < 2.5 && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 12) return true;

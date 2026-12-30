@@ -2090,6 +2090,7 @@ async function main() {
   const exitCard = () => { const T = gp?.g.teach as { need(v: string): void; did(v: string): void } | undefined, a = missions?.active, o = a?.def.objectives[a.idx], q = objective?.target; if (!T) return; if (!driving?.driving) { if (exitAsked) { exitAsked = false; T.did('exit'); } return; }
     if (driving.car && Math.abs(driving.car.v.speed) < 1 && o && q && !/^(drive|deliver|chase|race|evade|enter_vehicle|follow|escort)/.test(o.type) && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 25) { exitAsked = true; T.need('exit'); } }; let exitAsked = false;
   // M8: the wagon on Eighth and the ten who walk to it, while she runs; the women's stools at Rita's are empty then (engine/sweep)
+  /** when he got out of a car last */ let outAt = -1e9;
   let roofsAsked = -1e9;
   const m8At = () => { const a = missions?.active; return a?.def.id === 'mission.back_stairs' ? a.def.objectives[a.idx]?.id ?? '' : ''; }, sweeping = () => ['o4', 'o5'].includes(m8At()), swept = () => ['o5', 'o6'].includes(m8At());
   const sweep = createSweep({ sim: sim as never, wagon: () => { const c = { x: -881, z: -1306 }; /* Eighth & W 39th; the east curb, just uptown of it: seen from the street and from the roofs of W 39th */ if (!driving || Math.hypot(c.x - player.pos.x, c.z - player.pos.z) > 160) return null; if (!driving.sceneCar('m08.wagon', 'panel_van', c.x + 11, c.z - 16, { model: 'bandbox', paint: 0x2f5d8a })) return null; const m = driving.scenePose('m08.wagon', 'driver'); return m ? { x: m.elements[12], z: m.elements[14] } : null; }, wagonGone: () => driving?.sceneCarGone('m08.wagon') });
@@ -2528,7 +2529,7 @@ async function main() {
         if (elevPrompt) carPrompt = null;
       }
       if (playing && !frozen && !elevFrozen) {
-        if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
+        if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') { outAt = performance.now(); carPrompt = null; /* a second press is no wish to get in again */ orbit.snap(player.pos, player.heading); } }
         else if (elevPrompt && input.pressed('use')) useElevOrRest();
         else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
         // GTA V keys: F (car) and E (interact) are separate, so a car nearby no longer swallows E; on the pad Y serves both
@@ -2540,7 +2541,7 @@ async function main() {
       if (gp && playing && !frozen) {
         gp.g.setUnseen(ui.covered || elevators.busy || isBlack() || !!cutSet || !!meal.at);
         guard.run('gameplay', () => gp!.update(dt, { minutes: worldClock.minutes, raining: worldClock.weather === 'rain', sprinting: player.mode === 'sprint', device: input.isTouch ? 'touch' : input.activeDevice === 'kbm' ? 'mouse' : 'pad', inCar }));
-        if ((ctxT -= dt) <= 0) { ctxT = 0.2; gpContext = guard.run('gameplay context', () => gp!.context()) ?? null; carPrompt = driving && !driving.driving && !missions?.scenePartner ? driving.nearestCar()?.label ?? null : null; }
+        if ((ctxT -= dt) <= 0) { ctxT = 0.2; gpContext = guard.run('gameplay context', () => gp!.context()) ?? null; carPrompt = driving && !driving.driving && !missions?.scenePartner && !gp!.g.atGrips && performance.now() - outAt > 1200 ? driving.nearestCar()?.label ?? null : null; }
       }
     } else if (ui.state === 'title') {
       physics.update(dt, () => { jumpLatch = false; });

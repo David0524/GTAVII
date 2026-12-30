@@ -46,3 +46,7 @@ test('a razor puts Lonnie out and does not kill him, nor does he bleed to death 
     for (let i = 0; i < 12; i++) cut(); r.step(130); assert.equal(a.alive, lives, a.id); if (lives) { assert.equal(a.knockedOut, true); assert.equal(r.g.combatObjectiveState()?.done, true); }
   }
 });
+test('no car is offered with a man at his throat; a few steps off it is (M10: the second press of F put him back at the wheel)', () => {
+  const r = rig(); assert.equal(r.g.atGrips, false); r.g.beginCombatObjective({ id: 'o1', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [0, 0, 2], 0); const a = [...r.g.ai.agents.values()][0]; a.state = 'melee'; const p = [0, 0, 0];
+  a.pos = [p[0], a.pos[1], p[2] + 1.5]; assert.equal(r.g.atGrips, true); a.pos = [p[0], a.pos[1], p[2] + 6]; assert.equal(r.g.atGrips, false); a.pos = [p[0], a.pos[1], p[2] + 1.5]; r.g.ai.knockOut(a.id); assert.equal(r.g.atGrips, false);
+});
