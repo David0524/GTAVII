@@ -338,3 +338,10 @@ Poly Haven HDRI preview images, CC0 1.0 (https://polyhaven.com/license), cropped
 
 ### Clothes cut and draped here (tools/characters/drape)
 `mh_teddy_khaki`: the shirt, collar, buttons and belt are our own flat pattern hung on Teddy's body by our own cloth solver; no outside asset in them. Its trousers are Toigo's (`toigo_male_suit_tie_and_jacket`, CC0). `mh_nick_navy`: the coat, its lapels, collar, pockets and buttons and the shirt cuffs are ours in the same way; shirt front and tie are Toigo's (`toigo_male_suit_3`, CC0). Tools used offline only, none of them shipped: numpy, scipy, numba (BSD), Pillow (HPND), Blender's `bpy` package for ray casting (GPL; a tool, its output is ours).
+
+### Interface design study (docs/ui/design, not in the game yet)
+| Asset | Source | Licence | Checked | Use |
+|---|---|---|---|---|
+| Asphalt025C, Bricks097, Concrete031, Paper001 | https://ambientcg.com (1K-JPG sets) | CC0 1.0 | 2026-12-30 | page materials in `line5_texture.jpg`, lit by `tools/ui/design/plates.py` |
+| Libre Franklin 400, 700 | github.com/googlefonts/Libre-Franklin | SIL OFL 1.1 | 2026-12-30 | reading text in the study and the prototype |
+| Atkinson Hyperlegible Next, Barlow | github.com/googlefonts/atkinson-hyperlegible-next, github.com/jpt/barlow | SIL OFL 1.1 | 2026-12-30 | comparison picture only |
