@@ -136,20 +136,26 @@ function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   });
   k.resetState();
 }
+const FL_ROD = 3.38;
 /** the canopy's bulbs, lit at noon too: brighter than any white paint in the shade */
 const BULB: V3 = [3.1, 2.3, 1.25];
 /** the vertical sign at the Broadway corner and the bronze canopy */
 function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
-  begin(k, lod, t, 34); const { fr } = t.frameFor(MC_BASE[1], MC_BASE[2], oy), out = 3.7, s = 3.2, y0 = 18.6, y1 = 45.7; 
-  for (const sd of [1, -1]) { // the blade's two sides: a frame turned to run out from the wall
-    const o: P2 = [fr.ox + fr.tx * (s + sd * 0.28) + fr.nx * (sd > 0 ? out : 0.5), fr.oz + fr.tz * (s + sd * 0.28) + fr.nz * (sd > 0 ? out : 0.5)];
+  // open single letters, dark, one under the other, no panel: a color postcard of about 1969 (after the panel of the Sheraton years, 1965 white, 1968 red; read by building
+  // research 1 and 2). Nothing is known for 1970 to 1978, so this is the last state known; the tubes that light them after dark, gray glass by day, are a GUESS
+  begin(k, lod, t, 34); const { fr } = t.frameFor(MC_BASE[1], MC_BASE[2], oy), out = 2.75, s = 3.2, W = 1.65, HH = 2.3, GAP = 0.42, y1 = 40.6, CAN: V3 = [0.055, 0.05, 0.046], GAS: V3 = [1.5, 0.3, 0.12];
+  const arc = (cx: number, cy: number, rx: number, ry: number, a: number, b: number, n: number): P2[] => Array.from({ length: n + 1 }, (_, i): P2 => { const g = ((a + ((b - a) * i) / n) * Math.PI) / 180; return [cx + rx * Math.cos(g), cy + ry * Math.sin(g)]; });
+  const LINES: Record<string, P2[][]> = { M: [[[0, 0], [0, 1], [0.5, 0.36], [1, 1], [1, 0]]], C: [arc(0.5, 0.5, 0.5, 0.5, 48, 312, lod ? 6 : 10)], A: [[[0, 0], [0.5, 1], [1, 0]], [[0.2, 0.36], [0.8, 0.36]]], L: [[[0.08, 1], [0.08, 0], [0.92, 0]]], P: [[[0.06, 0], [0.06, 1], [0.6, 1], ...arc(0.6, 0.74, 0.36, 0.26, 90, -90, lod ? 4 : 7), [0.06, 0.48]]], I: [[[0.5, 0], [0.5, 1]]], N: [[[0, 0], [0, 1], [1, 0], [1, 1]]] };
+  let last = y1; for (const sd of [1, -1]) { // lettered on both sides: a frame turned to run out from the wall
+    const o: P2 = [fr.ox + fr.tx * s + fr.nx * (sd > 0 ? out : out - W), fr.oz + fr.tz * s + fr.nz * (sd > 0 ? out : out - W)];
     k.f = { ox: o[0], oy: fr.oy, oz: o[1], tx: -sd * fr.nx, tz: -sd * fr.nz, nx: sd * fr.tx, nz: sd * fr.tz };
-    const w = out - 0.5, RED: V3 = [0.4, 0.028, 0.02]; paint([0.56, 0.47, 0.32], 0.95); k.wall('roofkit', 0.12, w - 0.12, y0 + 0.12, y1 - 0.12, 0); // cream painted sheet, red letters that light after dark: the pale sign of LOC ppmsca 70777 by day
-    paint(RED, 1); for (const [a, b, c, d] of [[0, w, y1 - 0.22, y1], [0, w, y0, y0 + 0.22], [0, 0.16, y0, y1], [w - 0.16, w, y0, y1]]) k.wall('roofkit', a, b, c, d, 0.02);
-    let y = y1 - 0.75; [...'MCALPIN'].forEach((c, i) => { const h = i === 1 ? 2.2 : 3.2; paint([0.95, 0.11, 0.05], 1); letters(k, 'globe', c, w / 2, y - h, 0.02, h, 0.06, 2); y -= h + 0.5; });
+    let y = y1 - 0.5; [...'MCALPIN'].forEach((c, i) => { const h = i === 1 ? 1.6 : HH, w = i === 1 ? 1.25 : W; y -= h; for (const line of LINES[c]) for (let q = 0; q + 1 < line.length; q++) { const [a, b] = [line[q], line[q + 1]].map(([u, v]): P2 => [(W - w) / 2 + 0.14 + u * (w - 0.28), y + 0.14 + v * (h - 0.28)]);
+      paint(CAN, 1); k.bar('roofkit', [a[0], a[1], 0.13], [b[0], b[1], 0.13], 0.26); if (lod < 2) { k.col = GAS; k.uvMap = () => [0, 2500]; k.bar('globe', [a[0], a[1], 0.285], [b[0], b[1], 0.285], 0.085); k.uvMap = null; } } y -= GAP; last = y; });
   }
-  k.f = fr; paint([0.07, 0.035, 0.03], 0.8); k.box('roofkit', s - 0.28, s + 0.28, y0, y1, 0.5, out, ['left', 'right'], 1, 0.7);
-  if (lod < 2) { paint(null, 0.8); for (let y = y0 + 1.5; y < y1; y += 5) { k.bar('iron', [s, y, 0], [s, y, 0.5], 0.1); k.bar('iron', [s - 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); k.bar('iron', [s + 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); } }
+  k.f = fr; if (lod < 2) { paint([0.05, 0.046, 0.042], 0.9); for (const d of [out - W + 0.1, out - 0.1]) k.bar('iron', [s, last + 0.3, d], [s, y1, d], 0.06); // two pipes carry them, a rod and two stays at each floor
+    for (let y = last + 0.5; y < y1; y += FL_ROD) { k.bar('iron', [s, y, 0], [s, y, out - 0.1], 0.045); for (const e of [-1.5, 1.5]) k.bar('iron', [s + e, y + 0.9, 0], [s, y, out * 0.7], 0.03); }
+    k.bar('iron', [s, y1 + 1.3, 0], [s, y1 + 1.3, out - 0.2], 0.07); k.bar('iron', [s, y1 + 1.3, out - 0.2], [s, y1 + 0.75, out - 0.2], 0.06); k.lathe('roofkit', [s, y1 + 0.45, out - 0.2], [0, 1, 0], [[0.3, 0], [0.26, 0.12], [0.08, 0.32]], lod ? 6 : 10, [false, true]); } // the lamp bracket over them
+  k.resetState();
   letterBand(k, 22, 0.35, 15.4, "MEN'S CLOTHES", lod); { const q = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = q.fr; letterBand(k, q.L, q.L - 13.2, q.L - 0.35, "MEN'S CLOTHES", lod); }
   shopBand(k, oy, lod, t);
   const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); joints(k, 0.02, 3.74, 0.1025, () => [[ENT0 - 0.02, ENT0 + 0.75], [ENT1 - 0.75, ENT1 + 0.02]], lod, 0.62, 9); paint([0.05, 0.036, 0.022], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
@@ -180,6 +186,6 @@ const mbUp: BuildingSpec = { id: 'marbridge_up', name: 'Marbridge building, over
 
 const kr = KP.slice(0, -1).map((a, i): BuildingSpec => ({ id: `krumpettes_${i}`, name: "Krumpette's", address: '1311 Broadway', gameId: 4380, bbox: bboxOf([a, KP[i + 1]]), collapse: 'faces', floors: [{ kind: 'single', h: 41 }], cornice: { h: 0, proj: 0 }, roofH: 42, reveal: 0.3, tint: { limestone_smooth: [0.9, 0.92, 0.96] }, seat: KP, ownSigns: true, faces: [{ a, b: KP[i + 1], kind: 'street' }], ownFar: true, build: krumpettes(i), proxy: krumpettesShadow(i) }));
 const mcSigns: BuildingSpec = { id: 'mcalpin_signs', name: 'Hotel McAlpin, signs', address: '', gameId: 5652, bbox: bboxOf([MC_BASE[1], MC_BASE[2]]), collapse: 'faces', floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: 17, reveal: 0, seat: MC_BASE, faces: [], build: mcalpinSigns,
-  proxy: (k, oy, t) => { k.f = t.frameFor(MC_BASE[1], MC_BASE[2], oy).fr; k.box('shadow', 2.95, 3.45, 18.65, 45.65, 0.55, 3.65, []); k.f = t.frameFor(MC_BASE[0], MC_BASE[1], oy).fr; k.box('shadow', ENTC - 3.85, ENTC + 3.85, 3.9, 4.4, 0, 3.35, []); } };
+  proxy: (k, oy, t) => { k.f = t.frameFor(MC_BASE[1], MC_BASE[2], oy).fr; k.box('shadow', 3.05, 3.35, 21.9, 40.1, 1.4, 2.45, []); k.f = t.frameFor(MC_BASE[0], MC_BASE[1], oy).fr; k.box('shadow', ENTC - 3.85, ENTC + 3.85, 3.9, 4.4, 0, 3.35, []); } };
 export const SQUARE: Record<string, BuildingSpec> = Object.fromEntries([...kr, mcalpinBase(), mcalpinPodium(), mcalpinShaft(), ...MC_ROOF.map((o) => roofSpec(o, MC_TINT, MC_BASE)), mcSigns, marbridge(), mbUp].map((s) => [s.id, s]));
 export const SQUARE_GROUPS: Record<string, string[]> = { krumpettes_s: ['krumpettes_0', 'krumpettes_1'], krumpettes_e: ['krumpettes_2', 'krumpettes_3'], krumpettes_n: ['krumpettes_4', 'krumpettes_5', 'krumpettes_6'], mcalpin: ['mcalpin_base', 'mcalpin_mid', 'mcalpin_signs'], mcalpin_shaft: ['mcalpin_shaft', ...MC_ROOF.map((o) => `mcalpin_roof_${o.id}`)], marbridge: ['marbridge', 'marbridge_up'] };
