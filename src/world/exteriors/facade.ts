@@ -17,6 +17,7 @@ import { shopGroups, shopStyles, type Facing, type ShopStyle } from './shopStyle
 import { EMPTY, kindOfSign } from './trades';
 import { SIGN_KINDS } from './signKinds';
 import { FALLBACK_KINDS, GOODS_CAT } from '../../interiors/shopKinds';
+import { KINDS } from '../../interiors/catalog';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type Frame, type MatKey } from './kit';
 import { heightAt, terrainLoaded } from '../../shared/terrain';
@@ -565,6 +566,9 @@ const BLADE_BY_KIND: Record<number, number> = { 1: 0, 14: 2, 16: 3, 23: 4, 6: 5,
 /** the boards and blades one building already shows: nobody hangs LUNCH three times on one front */
 let HUNG = new Set<string>();
 const once = (k: string): boolean => (HUNG.has(k) ? false : (HUNG.add(k), true));
+/** when a live room of this trade puts its lights out (interiors' own hours, catalog.ts), minutes after midnight, past 1440 for the small hours; one that never closes: 3000 */
+const ROOM_KIND = ['', 'bar', 'barber', 'beauty', 'bodega', 'clothing', 'coffee_shop', 'deli', 'diner', 'florist', 'laundromat', 'liquor', 'newsstand', 'office_lobby', 'pawn', 'pool_hall', 'shoe_repair', 'tailor'] as const;
+export const roomCloses = (kind: number): number => { const q = (KINDS as Record<string, { hours?: [string, string] }>)[ROOM_KIND[kind] ?? '']?.hours; if (!q) return 3000; const [a, b] = q.map((v) => +v.slice(0, 2) * 60 + +v.slice(3)); return b <= a ? b + 1440 : b; };
 const saltOf = (id: string, fI: number) => ((Array.from(`${id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
 const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefined => { const kd = SLICE_KIND.get(`${spec.id}:${fI}:${i}`); return kd ? BLADE_BY_KIND[kd] : [5, 1, 4, 0, 6, 7, 3][(i * 3 + fI) % 7]; };
 /** painted fascia boards (fascia atlas, tools/exteriors/storesigns.py: 0 Nadine's 1 Chock Full 2 Hoarder & Hart 3 Mr. Lucky's
@@ -886,10 +890,6 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.strip('awning', [[a, ya - drop, out], [b, ya - drop, out]], [[a, ya - drop, 0.05], [b, ya - drop, 0.05]], true); // underside (dark)
       k.wall('awning', a, b, ya - drop - 0.25, ya - drop, out);
       k.rgb = null; k.uvMap = null;
-      // the shop's trade lettered on the valance
-      if (row >= 0) { const row2 = row, lw2 = Math.min(b - a - 0.2, 2.0), l2 = (a + b) / 2 - lw2 / 2, lh2 = 0.2, ly2 = ya - drop - 0.225;
-        k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l2) / lw2, 1 - (row2 + 1) / 4 + ((y - ly2) / lh2) / 4];
-        k.wall('lettering', l2, l2 + lw2, ly2, ly2 + lh2, out + 0.004); k.rgb = null; k.uvMap = null; }
       k.grime = 0.7; k.bar('iron', [a + 0.05, ya - 0.6, 0.05], [a + 0.05, ya - drop, out - 0.05], 0.025); k.bar('iron', [b - 0.05, ya - 0.6, 0.05], [b - 0.05, ya - drop, out - 0.05], 0.025);
       }
     }
@@ -1280,7 +1280,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         const c = edges[i], y0b = sh + 0.35, y1b = sh + (odd ? 1.85 : 2.75), d0 = 0.18, d1 = odd ? 0.72 : 1.05; // the short blade keeps the atlas tile's aspect
         k.grime = 0.85; k.box('shopfront', c - 0.05, c + 0.05, y0b, y1b, d0, d1, ['back']);
         // a plastic box with tubes in it, lit as long as its shop: red 2 + the bay's seed, blue 1 a shop that closes late (nodes.ts, the plain atlas)
-        k.rgb = [2 + 0.98 * baySeed(under(i), saltOf(spec.id, fIdx), kindsB), liveB?.[under(i)]?.unit ? 0 : 1, LATE_KINDS.has(kindsB[under(i)] ?? 0) ? 1 : 0]; // (green 0: a live room is under it, whose lights stay on)
+        k.rgb = [2 + 0.98 * baySeed(under(i), saltOf(spec.id, fIdx), kindsB), liveB?.[under(i)]?.unit ? 2 + roomCloses(kindsB[under(i)] ?? 0) / 10000 : 1, LATE_KINDS.has(kindsB[under(i)] ?? 0) ? 1 : 0]; // (green 2 and more: a live room is under it; the sign goes out when that closes, at (green - 2) x 10000 minutes)
         // +s face: seen from +s, +d runs to the viewer's left, so u runs with (d1 - d) to keep the letters unmirrored
         k.uvMap = (_s, y, d) => [t / 8 + ((d1 - d) / (d1 - d0)) * 0.125, 0.25 + ((y - y0b) / (y1b - y0b)) * 0.25];
         k.poly('signs', [[c + 0.052, y0b, d1], [c + 0.052, y0b, d0], [c + 0.052, y1b, d0], [c + 0.052, y1b, d1]], [1, 0, 0]);

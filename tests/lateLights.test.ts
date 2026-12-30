@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HERO_BUILDINGS } from '../src/world/exteriors/buildings';
-import { buildHeroBuilding } from '../src/world/exteriors/facade';
+import { buildHeroBuilding, roomCloses } from '../src/world/exteriors/facade';
 
 test('200 Fifth: only the named offices burn after dusk, each with its code on the glass', () => {
   for (const lod of [0, 1, 2] as const) {
@@ -15,3 +15,4 @@ test('an upright sign over a shop is wired: red 2 and up, never over 3', () => {
   for (let i = 0; i < col.length; i += 3) if (col[i] > 1.5) { wired++; assert.ok(col[i] >= 2 && col[i] < 3); }
   assert.ok(wired >= 16);
 });
+test('a sign over a live room goes out when the room closes', () => { assert.equal(roomCloses(6), 1200); assert.equal(roomCloses(1), 28 * 60); assert.equal(roomCloses(99), 3000); });

@@ -703,8 +703,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       pm2.emissiveNode = seen.mul(ctx.lampE.add(standLight(min, ctx.lightsOn).mul(on).mul(float(1).sub(face)))).add(lampFace(min, ctx.lightsOn).mul(face).mul(hung));
     } else pm2.emissiveNode = t.mul(vcA).mul(ctx.lampE);
     if (boxSign) { // the upright signs over the shops: tubes inside, on till their shop closes, then dark; stronger in the middle than at the ends
-      const hrsB = shopHours(T, clamp(vc.r.sub(2).div(0.98), 0, 1), vc.b, ctx.minutes ?? uniform(1230)), lum: N = dot(t, vec3(0.3, 0.59, 0.11));
-      pm2.emissiveNode = (pm2.emissiveNode as N).add(t.mul(max(step(0.5, hrsB.open), float(1).sub(vc.g))).mul(lum.mul(0.35).add(0.6)).mul(max(ctx.lightsOn, step(vc.r.sub(2).mul(50).add(1180), ctx.minutes ?? uniform(1230)).mul(dayLevel).mul(0.45))).mul(power).mul(wired));
+      const minB: N = ctx.minutes ?? uniform(1230), hrsB = shopHours(T, clamp(vc.r.sub(2).div(0.98), 0, 1), vc.b, ctx.minutes ?? uniform(1230)), lum: N = dot(t, vec3(0.3, 0.59, 0.11));
+      pm2.emissiveNode = (pm2.emissiveNode as N).add(t.mul(mix(step(0.5, hrsB.open), step(minB.add(step(minB, 360).mul(1440)), vc.g.sub(2).mul(10000)), step(1.5, vc.g))).mul(lum.mul(0.35).add(0.6)).mul(max(ctx.lightsOn, step(vc.r.sub(2).mul(50).add(1180), ctx.minutes ?? uniform(1230)).mul(dayLevel).mul(0.45))).mul(power).mul(wired));
     }
     return pm2;
   }
