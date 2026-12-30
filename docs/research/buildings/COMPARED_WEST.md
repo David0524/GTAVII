@@ -7,6 +7,8 @@ Same kind of page for the east: COMPARED_LEAD.md on claude/building-research-74.
 
 exteriors-chelsea-74, 9411476a4 (December 30, 16:34). Some of these points were in the lists sent since then and may be built already.
 
+**The engine's newest map already corrects part of this** (claude/tenderloin-74-engine-qi54lt, 66bbf62f9): 1917 and 1083 are out; 1780 is replaced by three low houses (920163 to 920165), 76 and 2756 by houses of the right height (920105, 920106), 160, 1023 and 2811 are out. The Chelsea branch had not taken that map yet when these pictures were made. What stays to do there are the **fronts** of the new houses.
+
 ### Must change, most visible first
 
 | House | Game | What is wrong | Evidence |

@@ -200,31 +200,13 @@
    "certainty": "assumed"
   },
   {
-   "building": 3493,
-   "address": "214 West 39th Street",
-   "block": "788",
-   "now": 49.7,
-   "storeys": 13,
-   "top": 36.6,
-   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
-  },
-  {
-   "building": 1200,
-   "address": "220 West 28th Street",
-   "block": "777",
-   "now": 46.6,
-   "storeys": 9,
-   "top": 34.7,
-   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
-  },
-  {
    "building": 1454,
    "address": "410 Eighth Avenue",
    "block": "780",
    "now": 23.6,
    "storeys": 4,
-   "top": 12.2,
-   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+   "top": 15.7,
+   "certainty": "estimate: four floors counted on the 1980s photo and on pictures of 1923 and 1927"
   },
   {
    "building": 404,
@@ -233,15 +215,6 @@
    "now": 21.5,
    "storeys": 3,
    "top": 11.6,
-   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
-  },
-  {
-   "building": 309,
-   "address": "485 Seventh Avenue",
-   "block": "812",
-   "now": 54.0,
-   "storeys": 15,
-   "top": 45.7,
    "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
   },
   {
