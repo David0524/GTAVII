@@ -1025,7 +1025,7 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
   const jU: any = own('jaw', new THREE.Vector3()), jK: any = own('jawK', 0), pg: any = positionGeometry, jd: any = jU.x.sub(pg.y), jawN: any = packed ? float(1).sub(jK.mul(smoothstep(-0.02, 0.014, jd)).mul(jd.sub(0.012).max(0).div(-0.05).exp()).mul(smoothstep(-0.03, 0.03, pg.z.sub(jU.y)).mul(0.55).add(0.45)).mul(float(1).sub(smoothstep(-0.045, -0.02, pg.z.sub(jU.z))))) : float(1);
   if (packed && onBody) m.facetGuard = fadeW; // (the strip as the body it lies on, so no step where they meet)
   const beardW: any = packed ? own('beard', 0).mul(float(1).sub(smoothstep(0.035, 0.08, jd))) : float(0), hairs: any = packed ? smoothstep(0.05, 0.5, mx_noise_float(pg.mul(1500))).mul(smoothstep(0.0011, 0.0004, fwidth(pg).length())) : float(0); // (cut hairs, a point each, gone before they are smaller than a pixel)
-  const beardN: any = packed ? vec3(1).sub(vec3(...BEARD_TAKES).mul(beardW).mul(hairs.mul(1.6).add(0.8))).max(0.2) : vec3(1); // (on the strip that has the body's tone; above it the map has the beard)
+  const beardN: any = packed ? vec3(1).sub(vec3(...BEARD_TAKES).mul(beardW).mul(hairs.mul(0.8).add(0.85))).max(0.2) : vec3(1); // (on the strip that has the body's tone; above it the map has the beard)
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(deepC), hairC, hairM), seamC.mul(beardN), fadeW).mul(jawN));
   // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
   if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
