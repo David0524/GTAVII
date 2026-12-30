@@ -85,7 +85,7 @@ if (np) {
   const rooms = decodeIndex(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/interiors/index.json'), 'utf8')), () => undefined).buildings.flatMap((b) => b.units), OUT = 1.9;
   for (const p of places) {
     const u = rooms.find((q) => q.id === `interior.${p.id.replace(/^(loc|interior)\./, '')}`); if (!u?.door) continue;
-    const x = u.ox + u.ux * u.door.t - u.nx * OUT, z = u.oz + u.uz * u.door.t - u.nz * OUT, d = Math.hypot(x - p.x, z - p.z); if (d < 4 || d > 60) { if (d > 60) warn.push(`${p.id}: its room's door is ${d.toFixed(0)} m off; left at its address`); continue; }
+    const x = u.ox + u.ux * u.door.t - u.nx * OUT, z = u.oz + u.uz * u.door.t - u.nz * OUT, d = Math.hypot(x - p.x, z - p.z); if (d < 4 || d > 60) { if (d > 60) warn.push(`${p.id}: its room's door is ${d.toFixed(0)} m off, at (${x.toFixed(1)}, ${z.toFixed(1)}); left at its address`); continue; }
     console.log(`door: ${p.id} moved ${d.toFixed(0)} m to (${x.toFixed(1)}, ${z.toFixed(1)})`); p.x = +x.toFixed(1); p.z = +z.toFixed(1);
   }
 }
