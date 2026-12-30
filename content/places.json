@@ -97,6 +97,10 @@
       "id": "loc.lisle_office",
       "name": "Lisle & Associates, 11th floor",
       "at": "5th Ave & W 36th St",
+      "world": [
+        -8.0,
+        -1055.1
+      ],
       "side": "east",
       "invented": true,
       "kind": "office",
@@ -140,7 +144,11 @@
       "id": "loc.carriers_garage",
       "name": "Seventh Avenue Carriers' Association garage",
       "at": "W 38th St & 9th Ave",
-      "side": "nw_corner",
+      "world": [
+        -1117.2,
+        -1241.6
+      ],
+      "side": "ne_corner",
       "invented": true,
       "kind": "garage",
       "discovery": {
@@ -223,6 +231,10 @@
       "id": "loc.kafeneio",
       "name": "Kafeneio Kastoria",
       "at": "W 29th St & 8th Ave",
+      "world": [
+        -904.3,
+        -515.6
+      ],
       "side": "nw_corner",
       "invented": true,
       "kind": "cafe",
@@ -335,6 +347,10 @@
       "id": "loc.beauty_shop",
       "name": "Closed beauty shop",
       "at": "W 37th St",
+      "world": [
+        -708.9,
+        -1157.4
+      ],
       "between": [
         "7th Ave",
         "8th Ave"
@@ -413,6 +429,10 @@
       "id": "loc.feld_loft",
       "name": "Feld Frocks, 9th floor loft",
       "at": "W 37th St",
+      "world": [
+        -760.6,
+        -1142.8
+      ],
       "between": [
         "7th Ave",
         "8th Ave"
@@ -535,7 +555,11 @@
       "id": "loc.bank_branch",
       "name": "Ashgrove Trust, 34th St branch",
       "at": "5th Ave & W 34th St",
-      "side": "east",
+      "world": [
+        -34.7,
+        -942.7
+      ],
+      "side": "west",
       "invented": true,
       "kind": "office",
       "discovery": {
@@ -601,11 +625,15 @@
       "id": "loc.penn_south_delphine",
       "name": "Delphine's building, Penn South",
       "at": "W 27th St",
+      "world": [
+        -908.0,
+        -379.2
+      ],
       "between": [
         "8th Ave",
         "9th Ave"
       ],
-      "side": "south",
+      "side": "north",
       "invented": false,
       "kind": "residence",
       "discovery": {
@@ -622,6 +650,10 @@
       "id": "loc.varelas_apartment",
       "name": "The Varelas apartment building",
       "at": "Madison Ave & E 37th St",
+      "world": [
+        122.0,
+        -1116.3
+      ],
       "side": "west",
       "invented": true,
       "kind": "residence",
