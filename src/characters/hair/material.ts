@@ -13,7 +13,7 @@
 import * as THREE from 'three/webgpu';
 import {
   attribute, texture, uv, uniform, float, vec2, vec3, vec4, mix, smoothstep, exp, sqrt, asin, cos, abs, max, pow, fwidth, log2, exp2, floor, fract, sin, dot, normalize, select,
-  normalView, normalViewGeometry, normalWorldGeometry, positionWorld, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float, min } from 'three/tsl';
+  normalView, normalViewGeometry, normalWorldGeometry, positionWorld, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float, min, step } from 'three/tsl';
 
 import { charUniforms } from '../render/materials';
 
@@ -102,13 +102,17 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
     // a card of coils has no outline of its own: toward its sides and its end only whole single curls are left of it
     .add(smoothstep(0.62, 0.05, fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus()).max(smoothstep(0.35, 0.95, along)).mul(fine_().oneMinus()).mul(uL.z).mul(mip.mul(-0.22).add(0.62).max(0)));
   const sharp = raw.sub(cut).div(max(fwidth(raw).mul(1.4), 0.3)).add(0.5).clamp(0, 1), card = mix(sharp, raw.mul(1.15).clamp(0, 1), mip.sub(0.6).mul(0.5).clamp(0, 0.6)).mul(smoothstep(1.0, 0.8, along)).mul(smoothstep(-0.02, 0.05, along));
-  const fuzz = mx_noise_float(P.mul(POS_SCALE).mul(vec3(1500, 700, 1500))).mul(0.5).add(0.5), 
+  const stub = A.w.greaterThan(0.43).and(A.w.lessThan(0.5)), fuzz = mx_noise_float(select(stub, vec3(uv().x.mul(110), uv().y.mul(60), rnd.mul(37)), P.mul(POS_SCALE).mul(vec3(1500, 700, 1500)))).mul(0.5).add(0.5), 
     // a parting: a soft pale valley a centimetre wide, half scalp in its middle, never a line (uv: signed distance from it, and how far it runs)
     parting = mix(float(1), smoothstep(0, 1, uv().x.sub(0.5).mul(100).add(fuzz.sub(0.5).mul(5)).abs().div(5)).mul(0.16).add(0.84), uv().y),
     scalp = along.mul(1.1).sub(fuzz.mul(0.1)).clamp(0, 1).mul(parting);
   // the hairline's single hairs are thinner than a pixel: their share of it, never a cut-out chip
   const fine = smoothstep(0.13, 0.17, A.w), across = fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus(), thin = raw.mul(float(0.4).sub(A.w).div(0.2).clamp(0, 1).mul(2.1)).clamp(0, 0.95).mul(smoothstep(0.05, 0.6, across)).mul(smoothstep(1.0, 0.55, along)).mul(smoothstep(-0.02, 0.15, along));
-  const ign = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))))), a0 = select(cap, scalp, mix(card, thin, fine)) as N;
+  const ign = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))))), 
+    // stubble (0.47): a patch of the cropped-hair tile lying on the skin, about one hair in five of it kept, no border; a grain and a shade once
+    // the hairs are thinner than a pixel
+    few = step(fract(t.b.mul(5.3)), float(0.22)), grain = smoothstep(0.52, 0.85, fuzz), near = smoothstep(1.7, 0.8, mip), patch = mix(grain.mul(0.62).add(0.15), raw.mul(1.8).clamp(0, 0.9).mul(few).add(0.09), near).mul(smoothstep(0.02, 0.4, across)).mul(smoothstep(0, 0.2, along)).mul(smoothstep(1, 0.8, along)).mul(dep),
+    a0 = select(cap, scalp, select(stub, patch, mix(card, thin, fine))) as N;
   m.opacityNode = a0.add(ign.sub(0.5).mul(select(cap, float(0.25), mix(float(0.05), float(0.25), fine))).mul(a0.mul(a0.oneMinus()).mul(4).clamp(0, 1))).clamp(0, 1);
   // no alphaTest: with alpha to coverage three.js turns everything just over the test value fully solid (NodeMaterial.setupDiffuseColor),
   // which threw away every part-covered edge. A mask drops the empty texels; shadows keep the solid part
