@@ -2,10 +2,10 @@
  "intro": "Block 831, W 29th to W 30th St from Sixth Avenue across Broadway to Fifth Avenue: 27 records of what stood there in 1974. 6 records fall under invented game buildings (the largest error is an 11-storey loft where one storey of shops stood) and 1 real building is missing.",
  "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
  "worst": [
+  68,
   78,
   4,
   30,
-  68,
   48,
   49,
   1
@@ -430,14 +430,13 @@
    "use": "shops, offices or lofts above",
    "confidence": "C",
    "verdict": "wrong building",
-   "noMass": "one footprint record of 37.8 m covers the three buildings of the Broadway end; their outlines are not known",
    "built": null,
    "heightM": 11,
-   "front": "Three storeys of smooth tan-yellow brick round a cut-off corner: wide multi-pane metal windows on the two upper floors, about five bays on W 29th St and more along Broadway, one narrow window per floor on the corner; light stone bands, a plain light parapet stepping up to the corner. Shop signs all round the ground floor.",
-   "why": "The game has invented buildings here. A low 3-storey corner building stood here (demolition filing 3 storeys, 36 ft).",
+   "front": "Three storeys of smooth tan-yellow brick, about 1930 to 1950 in style, round a cut-off corner. On each of the two upper floors five very wide metal windows of many small panes on Broadway, about seven on W 29th St, one narrow upright window on the corner; light stone sills running through as bands; NO cornice: a plain brick parapet with a light coping, a little higher at the corner. Shops all round the ground floor under a continuous row of sign boards.",
+   "why": "The game has one long invented three-storey block with a heavy cornice over all three plots. Here stood a low tan brick corner building without a cornice.",
    "open": [
     "The photograph is filed under the old lot 14.",
-    "How far it reached along Broadway is not measured."
+    "The date of the front is not known; its style is older than 1974."
    ],
    "photos1980s": false,
    "extraPhotos": [
@@ -449,6 +448,33 @@
      "shows": "street front, color",
      "rights": "City of New York; reference only"
     }
+   ],
+   "noRecord": true,
+   "outlineFrom": "outline of the whole Broadway end from the city footprint record, split by the research lead at the steps of that outline; checked in perspective in the 1980s photographs (first house measured about 24 m on Broadway); borders good to about 3 m",
+   "gameIds": [
+    367
+   ],
+   "outline": [
+    [
+     -204.5,
+     -520.2
+    ],
+    [
+     -205.5,
+     -518.8
+    ],
+    [
+     -246.7,
+     -519
+    ],
+    [
+     -246.8,
+     -545.3
+    ],
+    [
+     -214.2,
+     -545.3
+    ]
    ]
   },
   "68#2": {
@@ -457,13 +483,13 @@
    "use": "shops, lofts above",
    "confidence": "C",
    "verdict": "wrong building",
-   "noMass": "one footprint record of 37.8 m covers the three buildings of the Broadway end; their outlines are not known",
    "built": null,
-   "heightM": 29,
-   "front": "Broad dark brick loft: a tall light stone base with flat pilasters and very large windows, a stone ledge, then six floors of brick with paired and single windows in a close grid, and a deep dark cornice.",
-   "why": "The game has invented buildings here. A 9-storey loft stood between two low corner buildings (demolition filing 9 storeys, 95 ft).",
+   "heightM": 37.8,
+   "front": "Nine storeys, a broad dark loft standing high above both neighbors. Two tall lower storeys in light stone: flat pilasters with small capitals, between them dark glass and metal nearly from pier to pier, a strong stone ledge over them. Seven floors of dark brown-gray brick with close rows of single one-over-one windows, three to a bay, thin light sills. Deep dark projecting cornice. Bare brick side wall to the south above the low corner house, windows in it, and a big painted or framed sign.",
+   "why": "Nothing of this nine-storey loft is in the game: an invented three-storey block stands on its ground.",
    "open": [
-    "The photograph is filed under the old lot 64."
+    "The photograph is filed under the old lot 64.",
+    "The height is a measured roof; it may include a tank house by a few metres."
    ],
    "photos1980s": false,
    "extraPhotos": [
@@ -475,22 +501,96 @@
      "shows": "street front, color",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "noRecord": true,
+   "outlineFrom": "outline of the whole Broadway end from the city footprint record, split by the research lead at the steps of that outline; checked in perspective in the 1980s photographs (first house measured about 24 m on Broadway); borders good to about 3 m",
+   "gameIds": [
+    365
+   ],
+   "outline": [
+    [
+     -214.2,
+     -545.3
+    ],
+    [
+     -240.8,
+     -545.3
+    ],
+    [
+     -242.3,
+     -548.5
+    ],
+    [
+     -245.1,
+     -548.5
+    ],
+    [
+     -245.8,
+     -552.5
+    ],
+    [
+     -254.6,
+     -551
+    ],
+    [
+     -254.6,
+     -568.3
+    ],
+    [
+     -223.1,
+     -568.3
+    ],
+    [
+     -220.4,
+     -561.2
+    ],
+    [
+     -216,
+     -550
+    ]
+   ],
+   "heightFrom": "city footprint record of the pulled-down building, roof 124 ft (37.8 m), the highest of the three and so this one; the 95 ft of the demolition filing does not fit: seven floors stand over a base of about 8 to 10 m in the photographs"
   },
   "68#3": {
    "address": "1227 Broadway, SW corner of W 30th St",
    "storeys": 4,
    "use": "shops, floors above",
-   "front": "Corner: a 4-storey dark brick building with single windows on the upper floors, a vertical PARK sign on the angle and shop sign boards all round the ground floor; taller dark masses rise behind it.",
+   "front": "Corner house of four storeys: dark gray-brown brick, one wide pair of windows a floor on the narrow Broadway side, single windows on the long W 30th St side, a light flat ledge under a plain parapet, no big cornice; a tall upright sign with the word PARK on the corner from the second floor up; dark second storey and shop sign boards round the ground floor. A lower dark house follows on W 30th St.",
    "confidence": "C",
    "verdict": "wrong building",
-   "why": "The game has invented buildings here. A 4-storey brick building with shops stood on the corner (demolition filing 4 storeys, 42 ft).",
+   "why": "The invented block of the game runs over this corner too. Here stood a separate four-storey brick corner house.",
    "open": [
-    "1980s shop signs, not readable.",
-    "How far it reached along Broadway is not measured."
+    "Its shop signs of the 1980s are not readable.",
+    "It may have been a metre higher than the 12.8 m of the demolition filing."
    ],
-   "noMass": "one footprint record of 37.8 m covers the three buildings of the Broadway end; their outlines are not known",
-   "heightM": 12.8
+   "heightM": 12.8,
+   "noRecord": true,
+   "outlineFrom": "outline of the whole Broadway end from the city footprint record, split by the research lead at the steps of that outline; checked in perspective in the 1980s photographs (first house measured about 24 m on Broadway); borders good to about 3 m",
+   "gameIds": [
+    366
+   ],
+   "outline": [
+    [
+     -223.1,
+     -568.3
+    ],
+    [
+     -254.6,
+     -568.3
+    ],
+    [
+     -254.6,
+     -578.5
+    ],
+    [
+     -227.1,
+     -578.6
+    ],
+    [
+     -225.3,
+     -574
+    ]
+   ]
   }
  }
 }
