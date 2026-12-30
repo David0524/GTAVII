@@ -21,7 +21,7 @@ export interface ParkedCar { x: number; z: number; yaw: number; vclass: VehicleC
   /** unit vector (world x/z) from the car's centre toward the kerb, and the kerb line's distance along it from (x, z) (engine places by width: kerb line − (W/2 + gap)) */ kerbX: number; kerbZ: number; kerbOff: number }
 
 interface Slot { s: number; x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; h: number; /** what never changes about the spot (parking.ts) */ place?: KerbPlace; stand?: boolean;
-  /** a truck loading (avenue kerb, business day) in place of the slot's own car, which `base` keeps */ loading?: boolean; /** by an open freight hall */ hall?: boolean; base?: [VehicleClass, number, number, number] }
+  /** a truck loading (avenue kerb, business day) in place of the slot's own car, which `base` keeps */ loading?: boolean; /** a truck's place taken by a car for the night */ swap?: boolean; /** by an open freight hall */ hall?: boolean; base?: [VehicleClass, number, number, number] }
 interface LaneSlots { side: 1 | -1; slots: Slot[]; bucket: number; occ: Uint8Array; /** a garment street */ trucks: boolean; /** things standing in this parking lane (setKerbBlocks), m along the lane */ blocks: number[] }
 
 const CAR_PITCH = 6.3, TRUCK_PITCH = 8.7, END_CLEAR = 8;
@@ -117,7 +117,7 @@ export class ParkedCars {
       const [vclass, , cl, cw] = CLASSES[ci];
       const prev = slots[slots.length - 1];
       const variant = this.variety ? this.variety(vclass, hash(h, 31) & 0x3fffffff, prev ? [[prev.vclass, prev.variant]] : []) : hash(h, 31) & 0x3fffffff;
-      slots.push({ s, x, z, yaw: Math.atan2(-tmp[2], -tmp[3]), vclass, variant, len: cl, wid: cw, h, stand: false, loading: false, base: undefined, place: undefined, hall: false });
+      slots.push({ s, x, z, yaw: Math.atan2(-tmp[2], -tmp[3]), vclass, variant, len: cl, wid: cw, h, stand: false, loading: false, swap: false, base: undefined, place: undefined, hall: false });
     }
     const blocks: number[] = [];
     for (const b of this.kerbBlocks) { const p = projectOnPoly(L.pts, b.x, b.z); if (p.s > 0.5 && p.s < len - 0.5 && p.side === side && p.d > L.width / 2 - 0.5 && p.d < L.width / 2 + 2.6) blocks.push(p.s); }
@@ -142,10 +142,10 @@ export class ParkedCars {
           sl.stand = true; sl.vclass = 'taxi'; sl.len = 5.3; sl.wid = 2.0;
           ls.occ[i] = cabs && roll < 0.9 && !this.nearHeroDoor(sl) ? 1 : 0; return;
         }
-        if (sl.loading) { sl.loading = false; sl.vclass = sl.base![0]; sl.variant = sl.base![1]; sl.len = sl.base![2]; sl.wid = sl.base![3]; }
+        if (sl.loading || sl.swap) { sl.loading = sl.swap = false; sl.vclass = sl.base![0]; sl.variant = sl.base![1]; sl.len = sl.base![2]; sl.wid = sl.base![3]; }
         // the delivery trucks have gone home by seven, outside the Garment District: cars stand in their places before the hotels, theaters and restaurants till morning
         if (!ls.trucks && (S.minute >= 19 * 60 || S.minute < 6 * 60) && (sl.vclass === 'box_truck' || sl.vclass === 'step_van')) {
-          sl.base = [sl.vclass, sl.variant, sl.len, sl.wid]; sl.loading = true; const [vc, , ln, wd] = CLASSES[hash(sl.h, 53) % 4]; // (loading: put back at the next look)
+          sl.base = [sl.vclass, sl.variant, sl.len, sl.wid]; sl.swap = true; const [vc, , ln, wd] = CLASSES[hash(sl.h, 53) % 4];
           sl.vclass = vc; sl.len = ln; sl.wid = wd; sl.variant = this.variety ? this.variety(vc, hash(sl.h, 59) & 0x3fffffff, []) : hash(sl.h, 59) & 0x3fffffff;
         }
         const rule = this.parking.rule(sl.x, sl.z, S.minute, this.parking.dow, sl.place ??= this.parking.place(sl.x, sl.z)), door = this.heroDoors.length && this.nearHeroDoor(sl);
