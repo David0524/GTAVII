@@ -55,7 +55,9 @@ const settle = async (ms: number) => {
     && (await w(`((o) => o === (__T74.worldClock.weather === 'clear' ? 0 : 1))(__T74.atmosphere.overcast)`));
 };
 /** the eye opens over some three seconds, far more frames than are drawn here: take it where it wants to go, or an evening picture keeps half of noon's (vegetation, 225538de) */
-const adapt = async () => { for (let i = 0; i < 2; i++) { await page.evaluate('(() => { const g = __T74.gi; if (g && g.evWant !== undefined) g.ev = g.evWant; })()'); await frames(1); } };
+/** the game puts vendors' carts out only while the player walks (one a call); a picture needs them too, or their sellers bend over nothing (crowd, 2026-12-30) */
+const carts = () => page.evaluate('(() => { const T = __T74, c = T.camera.position; if (!T.carts) return; for (let i = 0; i < 24; i++) T.carts.sync({ x: c.x, z: c.z }); T.carts.update(0.001); })()');
+const adapt = async () => { await carts(); for (let i = 0; i < 2; i++) { await page.evaluate('(() => { const g = __T74.gi; if (g && g.evWant !== undefined) g.ev = g.evWant; })()'); await frames(1); } };
 /** clock, weather, camera, and the spot's own car and people (built once, moved; away under the street when not wanted) */
 const place = (n: string) => page.evaluate(async (S) => {
   const T = (window as any).__T74, W = window as any, C = (W.__look ??= { people: {}, cars: {} }), [h, m] = S.time.split(':').map(Number);
@@ -89,7 +91,7 @@ const place = (n: string) => page.evaluate(async (S) => {
 }, SPOTS[n]);
 let failed = 0;
 const shoot = async (list: string[], tag = '') => { for (const n of list) try {
-  const t = Date.now(), at = await place(n); await frames(8); const ok = await settle(150_000);
+  const t = Date.now(), at = await place(n); await frames(8); const ok = await settle(150_000); await carts();
   await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(4); const ok2 = await settle(60_000);
   // the clock's eye adaptation and Ultra's temporal filter need some frames
   await adapt(); await frames(TIER === 'ultra' ? 10 : 2);
