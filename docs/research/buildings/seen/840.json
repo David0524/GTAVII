@@ -181,7 +181,7 @@
    "storeys": 12,
    "use": "offices and lofts, shops below",
    "front": "Red brick frame and red terra cotta: a grid of windows in three bays (3 windows in each side bay, 4 in the middle), one-over-one, with thin bundled rods between them and oval-patterned spandrels. Ground floor of red marble with bronze fittings, an arched recessed entrance between two shops; a slightly taller second floor with fluted pilasters. The top ends in an arched parapet with scrolls, urns, a ram's head and the date in large Roman numerals.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Barbey Building",
    "built": "1908-1909",
@@ -197,7 +197,14 @@
      "shows": "description of the front, side and rear walls; historic view c. 1908 and recent photographs",
      "rights": "City report; reference only"
     }
-   ]
+   ],
+   "open": [
+    "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself. Two urns at the corners of the roof edge are gone, date not given; the ground floor is of after 2019."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2687.pdf",
+    "title": "Barbey Building, LP-2687"
+   }
   },
   "34": {
    "address": "13 West 38th Street",

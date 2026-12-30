@@ -326,7 +326,7 @@
    "storeys": 16,
    "use": "offices",
    "front": "Nearly square tower, on each street two heavy corner bays framing three lighter bays of four windows. A three-storey base of limestone with wide-spaced Corinthian columns of green marble striped with limestone and cast-iron spandrels; a ten-storey shaft of terra cotta with unbroken piers and recessed metal spandrels; a richly ornamented five-storey top with a tall arcade, a red brick attic and a steep mansard with stepped dormers, originally red tile. Six projecting cornices; metal one-over-one windows.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "The Emmet Building",
    "built": "1911-1912",
@@ -342,7 +342,14 @@
      "shows": "description of both street fronts; recent photographs",
      "rights": "City report; reference only"
     }
-   ]
+   ],
+   "open": [
+    "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2603.pdf",
+    "title": "95 Madison Avenue, Emmet Building, LP-2603"
+   }
   },
   "78": {
    "address": "259-263 Fifth Avenue, SE corner of E 29th St",

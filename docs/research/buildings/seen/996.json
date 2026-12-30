@@ -86,11 +86,16 @@
    "storeys": "about 4 tall levels",
    "use": "concert hall",
    "front": "Neo-Federal front of dark red brick with light stone trim: a row of round-arched doors at the street, tall arched windows above, a light panel on the wall, small windows and a cornice at the top. Seen at a sharp slant in a narrow picture.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "The photograph is very narrow; bays cannot be counted."
-   ]
+    "The photograph is very narrow; bays cannot be counted.",
+    "Grade B: described by the city in 1978, the 1980s photograph agrees."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1011.pdf",
+    "title": "Town Hall (1978), LP-1011"
+   }
   },
   "29#1": {
    "address": "1133 Avenue of the Americas, between W 43rd and W 44th St",
@@ -135,12 +140,17 @@
    "name": "The Lambs Club",
    "storeys": 6,
    "use": "club",
-   "front": "Colonial Revival front of dark red brick with light marble trim: columns across the second floor, a floor of round-arched windows, three floors of smaller windows and a light cornice; yellow banner.",
-   "confidence": "C",
+   "front": "Colonial Revival front of dark red brick with light marble trim: columns across the second floor, a floor of round-arched windows, three floors of smaller windows and a light cornice; yellow banner. DESCRIBED BY THE CITY IN SEPTEMBER 1974: ground floor of smooth marble with a Greek key band and two equal doorways with Doric columns; red Flemish-bond brick above with stone corner blocks; loggias with pairs of Ionic columns and iron railings on the second floor; round-arched windows with terracotta keystones on the third, lambs heads between the arches; flat arches on the fourth; a wall plaque with lambs in the middle; bold cornice over the fifth floor, attic, balustrade on the roof.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "A 2006 filing raised the building from 75 to 115 ft: today's height is not the 1974 one. The game's 24 m matches the old state."
-   ]
+    "A 2006 filing raised the building from 75 to 115 ft: today's height is not the 1974 one. The game's 24 m matches the old state.",
+    "Grade B: words of September 1974 and the 1980s photograph agree; a protected landmark since then."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0859.pdf",
+    "title": "Lambs Club (September 24, 1974), LP-0859"
+   }
   },
   "49": {
    "address": "136-138 West 44th Street",

@@ -176,15 +176,20 @@
    "address": "233 Madison Avenue, NE corner of E 37th St",
    "storeys": 5,
    "use": "consulate",
-   "front": "Beaux-Arts mansion of light gray stone: rusticated walls, tall framed windows with balconies, a heavy cornice and a tall mansard with ornate stone dormers; rounded corner bay.",
-   "confidence": "C",
+   "front": "Beaux-Arts mansion of light gray stone: rusticated walls, tall framed windows with balconies, a heavy cornice and a tall mansard with ornate stone dormers; rounded corner bay. DESCRIBED BY THE CITY IN MARCH 1975: limestone, main front on E 37th with a higher tower-like western end, banded stone, paired windows, second-floor balustrades on big brackets, a recessed entrance with columns and a balcony, a great mansard with dormers. Bought by Poland in 1973.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "De Lamar Mansion",
    "built": "1902-1905",
    "builtSource": "LPC landmark record (C. P. H. Gilbert)",
    "open": [
-    "The landmark record says it has been the Consulate General of Poland since 1973."
-   ]
+    "The landmark record says it has been the Consulate General of Poland since 1973.",
+    "Grade B: words of March 1975 and the 1980s photograph agree."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0884.pdf",
+    "title": "De Lamar Mansion (March 25, 1975), LP-0884"
+   }
   },
   "24": {
    "address": "19 East 37th Street",
@@ -335,15 +340,16 @@
    "address": "36 East 38th Street",
    "storeys": "4 1/2 (report); 6 before (basement, four floors, dormers counted)",
    "use": "apartments",
-   "front": "3 bays: a rusticated limestone basement with a built-out entrance of rusticated concrete (fluted pilasters, carved lintel) and a curved granite stoop with iron railings; a heavily rusticated limestone first floor with arched openings and a balcony with iron rail; a second stone balcony on big scrolled brackets; two floors of Philadelphia brick with limestone window surrounds, pediments on the lower; a bracketed stone cornice with a copper balustrade, and a copper mansard with three arched dormers.",
-   "confidence": "C",
+   "front": "3 bays: a rusticated limestone basement with a built-out entrance of rusticated concrete (fluted pilasters, carved lintel) and a curved granite stoop with iron railings; a heavily rusticated limestone first floor with arched openings and a balcony with iron rail; a second stone balcony on big scrolled brackets; two floors of Philadelphia brick with limestone window surrounds, pediments on the lower; a bracketed stone cornice with a copper balustrade, and a copper mansard with three arched dormers. The built-out entrance hall of rusticated concrete with fluted pilasters is of 1946-49.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Middleton S. and Emilie Neilson Burrill House",
    "built": "about 1862, new front 1902-1903",
    "builtSource": "landmark report LP-2326",
    "open": [
     "Counted: basement, four floors and a dormer floor; records give 4.",
-    "Storeys: the report gives 4 1/2, this entry counted 6, the records 4."
+    "Storeys: the report gives 4 1/2, this entry counted 6, the records 4.",
+    "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself."
    ],
    "sides": "Rear: brick, 3 bays, with a two-storey wing; party walls rise above the neighbors.",
    "changes": "1946-49: converted to apartments, basement entrance built out. Undated: several windows replaced. A set-back fifth floor at the rear is a later addition (no date given).",
@@ -356,7 +362,11 @@
      "shows": "description of the front and rear; history of the alterations",
      "rights": "City report; reference only"
     }
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2326.pdf",
+    "title": "36 East 38th Street, LP-2326"
+   }
   },
   "46": {
    "address": "34 East 38th Street",

@@ -761,6 +761,10 @@
   "footprint": "as in the game",
   "use": "offices and lofts, shops below",
   "front": "Red brick frame and red terra cotta: a grid of windows in three bays (3 windows in each side bay, 4 in the middle), one-over-one, with thin bundled rods between them and oval-patterned spandrels. Ground floor of red marble with bronze fittings, an arched recessed entrance between two shops; a slightly taller second floor with fluted pilasters. The top ends in an arched parapet with scrolls, urns, a ram's head and the date in large Roman numerals.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2687.pdf",
+   "title": "Barbey Building, LP-2687"
+  },
   "sides": "Plain red brick with single windows: on the east above the 6th floor, on the west above the 4th. Rear: the same windows at floors 8 to 11 and extra-tall ones on the 12th; water tank, bulkhead and fire escape on the roof and rear.",
   "shops1974": [],
   "changes": "Undated (the report does not say whether before 1974): second-floor windows replaced, two corner urns taken off the parapet, some side windows filled in, west wall coated below the 7th floor. After 1974: after 2019 the ground floor was reclad with new shop fronts.",
@@ -782,8 +786,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself. Two urns at the corners of the roof edge are gone, date not given; the ground floor is of after 2019."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

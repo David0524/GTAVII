@@ -367,6 +367,10 @@
   "footprint": "as in the game",
   "use": "club",
   "front": "Beaux-Arts front of light gray stone: three very tall window bays between big columns, carved cartouches, flags, a deep cornice, a smaller storey above and dormers in the roof; rusticated base.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1019.pdf",
+   "title": "New York Yacht Club (1979), LP-1019"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -380,9 +384,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The game labels it 7 floors, 30 m; fewer, much taller storeys are visible."
+   "The game labels it 7 floors, 30 m; fewer, much taller storeys are visible.",
+   "Grade B: described by the city in 1979, the 1980s photograph agrees."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

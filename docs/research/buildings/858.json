@@ -1344,6 +1344,10 @@
   "footprint": "as in the game",
   "use": "offices",
   "front": "Nearly square tower, on each street two heavy corner bays framing three lighter bays of four windows. A three-storey base of limestone with wide-spaced Corinthian columns of green marble striped with limestone and cast-iron spandrels; a ten-storey shaft of terra cotta with unbroken piers and recessed metal spandrels; a richly ornamented five-storey top with a tall arcade, a red brick attic and a steep mansard with stepped dormers, originally red tile. Six projecting cornices; metal one-over-one windows.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2603.pdf",
+   "title": "95 Madison Avenue, Emmet Building, LP-2603"
+  },
   "sides": "The E 29th Street front repeats the Madison Avenue system.",
   "shops1974": [],
   "changes": "Undated (do not copy unless confirmed): mansard roof covering and top terra-cotta cornice replaced, the Madison Avenue corner shop entrance and the building doors replaced, a projecting shop vestibule removed.",
@@ -1365,8 +1369,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

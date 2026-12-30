@@ -213,6 +213,10 @@
   "footprint": "as in the game",
   "use": "shop, floors above",
   "front": "Italianate row house of dark painted brick or stone, 3 upper floors of single windows with lintels, bracketed cornice, black fire escape across the front. Altered two-storey shop front below.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2630.pdf",
+   "title": "55 West 28th Street, LP-2630"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -226,10 +230,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The photograph shows 5 levels; records and game have 4.",
-   "1980s shop signs, mostly unreadable."
+   "1980s shop signs, mostly unreadable.",
+   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself. Paint, basement and first storey are not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -253,6 +258,10 @@
   "footprint": "as in the game",
   "use": "shop, floors above",
   "front": "Italianate row house of dark gray painted brick or stone, 3 upper floors of single windows with lintels, bracketed cornice, black fire escape with slanting ladders. Two-storey shop front with a large light sign panel with an arch shape, orange band below it.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2629.pdf",
+   "title": "53 West 28th Street, LP-2629"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -266,10 +275,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The photograph shows 5 levels; records have 4, the game 5.",
-   "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown."
+   "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown.",
+   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself. Paint, basement and first storey are not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -293,6 +303,10 @@
   "footprint": "as in the game",
   "use": "shop, floors above",
   "front": "Dark painted brick, 3 upper floors of single windows with segmental or lintelled heads, projecting cornice, black fire escape. Dark shop front with wide glazing.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2628.pdf",
+   "title": "51 West 28th Street, LP-2628"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -306,10 +320,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Front is very dark in the photograph.",
-   "The photograph shows about 5 levels; records have 4, the game 5."
+   "The photograph shows about 5 levels; records have 4, the game 5.",
+   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself. Paint, basement and first storey are not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -333,6 +348,10 @@
   "footprint": "as in the game",
   "use": "shop, floors above",
   "front": "Gray painted front, 3 upper floors of 4 round or segmental-headed windows, a tall parapet with a small triangular pediment in the middle, black fire escape. Dark cast base framing a large shop sign and window, stoop to one side.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2627.pdf",
+   "title": "49 West 28th Street, LP-2627"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -346,10 +365,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The photograph shows 5 levels; records have 4, the game 6 at 18.1 m.",
-   "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown."
+   "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown.",
+   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself. Paint, basement and first storey are not proven; the fire escape is of 1919."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

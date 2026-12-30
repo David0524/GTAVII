@@ -607,7 +607,11 @@
   "storeys": "21 (report); 22 before",
   "footprint": "as in the game",
   "use": "offices",
-  "front": "Neo-Gothic office tower 50 feet wide without setbacks: thick and thin piers of white glazed terra cotta running up the front, beige spandrels with blue details; the top three floors, with three windows per bay, carry sculpted frames with grid patterns, pointed arches and angled projections, originally under a large pediment. Double-hung windows. In 1974 the ground floor had plain glass-and-aluminum shop panels of 1958.",
+  "front": "Neo-Gothic office tower 50 feet wide without setbacks: thick and thin piers of white glazed terra cotta running up the front, beige spandrels with blue details; the top three floors, with three windows per bay, carry sculpted frames with grid patterns, pointed arches and angled projections, originally under a large pediment. Double-hung windows. In 1974 the ground floor had plain glass-and-aluminum shop panels of 1958. A roof pediment with ornament stood on the front; the report thinks it was taken off in the 1980s, so in 1974 it was probably still there. Ground floor in 1974: plain modern panels of glass and aluminum of 1958.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2581.pdf",
+   "title": "18 East 41st Street, LP-2581"
+  },
   "sides": "East and west walls, seen above the neighbors: brownish brick, white terra cotta along the north edge and around the 18th-floor windows, three-over-three steel windows. Rear: brownish brick with white quoins. The building is nearly freestanding.",
   "shops1974": [],
   "changes": "1958: original shop front and entrances replaced by glass-and-aluminum panels. After 1974: roof pediment removed (possibly 1980s), c. 1990 blue, white and beige cast-concrete base and six pointed arch windows at the 2nd floor, c. 2001 new shop front, 2008 cast-stone repairs.",
@@ -629,9 +633,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Storeys: the report gives 21, this entry had 22."
+   "Storeys: the report gives 21, this entry had 22.",
+   "Grade B for the shaft; the pediment is likely, not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

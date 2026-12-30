@@ -21,6 +21,10 @@
   "footprint": "as in the game",
   "use": "offices, shops",
   "front": "Textured brick of many brown and buff tones laid in patterns, with colored terracotta, made to look old: granite ground floor, tall arches over two storeys with terracotta frames, fifth storey with white brick, blue and white reliefs and standing figures; paired windows between wide striped piers; an arcade two storeys high near the top under a brick and terracotta cornice. Two towers with a light court toward 42nd Street above a common base.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2556.pdf",
+   "title": "Pershing Square Building, LP-2556"
+  },
   "sides": null,
   "shops1974": [],
   "changes": "Restored between 1985 and 2000. The elevated roadway passes in front of the Park Avenue side.",
@@ -42,10 +46,11 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "How dirty the brick was in 1974.",
-   "Street floor and signs of 1974."
+   "Street floor and signs of 1974.",
+   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself. The windows and roof tiles are later."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

@@ -196,8 +196,8 @@
    "address": "18 East 41st Street",
    "storeys": "21 (report); 22 before",
    "use": "offices",
-   "front": "Neo-Gothic office tower 50 feet wide without setbacks: thick and thin piers of white glazed terra cotta running up the front, beige spandrels with blue details; the top three floors, with three windows per bay, carry sculpted frames with grid patterns, pointed arches and angled projections, originally under a large pediment. Double-hung windows. In 1974 the ground floor had plain glass-and-aluminum shop panels of 1958.",
-   "confidence": "C",
+   "front": "Neo-Gothic office tower 50 feet wide without setbacks: thick and thin piers of white glazed terra cotta running up the front, beige spandrels with blue details; the top three floors, with three windows per bay, carry sculpted frames with grid patterns, pointed arches and angled projections, originally under a large pediment. Double-hung windows. In 1974 the ground floor had plain glass-and-aluminum shop panels of 1958. A roof pediment with ornament stood on the front; the report thinks it was taken off in the 1980s, so in 1974 it was probably still there. Ground floor in 1974: plain modern panels of glass and aluminum of 1958.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1912-1914",
    "builtSource": "landmark report LP-2581",
@@ -215,8 +215,13 @@
     }
    ],
    "open": [
-    "Storeys: the report gives 21, this entry had 22."
-   ]
+    "Storeys: the report gives 21, this entry had 22.",
+    "Grade B for the shaft; the pediment is likely, not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2581.pdf",
+    "title": "18 East 41st Street, LP-2581"
+   }
   },
   "63": {
    "address": "16 East 41st Street",

@@ -613,7 +613,11 @@
   "storeys": 3,
   "footprint": "as in the game",
   "use": "house (former club)",
-  "front": "Romanesque Revival front of tan-brown Roman brick and stone: two big round arches at street level (one the door), a second floor with a central round-arched window between small square ones, a top band of small windows under a projecting eave.",
+  "front": "Romanesque Revival front of tan-brown Roman brick and stone: two big round arches at street level (one the door), a second floor with a central round-arched window between small square ones, a top band of small windows under a projecting eave. Described by the city in August 1970: three storeys of Roman brick and stone; two linked arches at the street, a wide arched middle window with five rings of brick between two high narrow windows on the second floor, a row of windows with small columns between them on top.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/0597.pdf",
+   "title": "Old Grolier Club (1970), LP-0597"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -627,8 +631,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: a protected landmark since 1970, so the front of the 1980s is that of 1974."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -736,6 +742,10 @@
   "footprint": "as in the game",
   "use": "offices, shops below",
   "front": "Art Deco, 9 bays on Park Avenue: a granite water table and light tan stone base with tall double-height shop openings and a deep central entrance with bronze doors; a second storey of large display windows in cast-iron frames. Above, tan brick: narrow windows in groups of four between sharp triangular piers that run unbroken to the 17th floor, woven-pattern brick spandrels, and terra-cotta panels in green, blue, yellow, red and ochre at the 16th-17th floors and on the set-back upper part (floors 18-25), with a recessed penthouse.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2186.pdf",
+   "title": "2 Park Avenue, LP-2186"
+  },
   "sides": "E 32nd and E 33rd Street fronts repeat the system, with lower west wings that set back above the 11th floor; garage and service doors on 32nd Street. West wall: plain brick with windows.",
   "shops1974": [],
   "changes": "After 1974 or undated (do not copy): blue terra-cotta band above the 3rd floor (not original), blue-painted one-over-one replacement windows, modern glass-and-metal shop fronts.",
@@ -757,9 +767,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Dark picture: the terra cotta colors of the top cannot be seen."
+   "Dark picture: the terra cotta colors of the top cannot be seen.",
+   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

@@ -80,7 +80,7 @@
    "storeys": 12,
    "use": "offices",
    "front": "3 bays: a three-storey base of white glazed terra cotta with a two-storey round arch in each bay, cast-iron grilles, yellow marble insets, red roundels and pink marble along the sidewalk. Above, a seven-storey shaft of blond brick with paired windows, the right-hand bay cut back at 45 degrees, with a balustrade at the 4th floor and a small balcony at the 8th. A two-storey terra cotta top with paired windows (round-headed on the 12th floor) under a deep bracketed cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Haskins & Sells Building",
    "built": "1912",
@@ -96,7 +96,14 @@
      "shows": "description of all fronts; photographs of 2010-2011 and one of 1985",
      "rights": "City report; reference only"
     }
-   ]
+   ],
+   "open": [
+    "Grade B: the report calls the front very intact; glass doors, showroom windows and one step are of 1987-89."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2417.pdf",
+    "title": "Haskins & Sells Building, LP-2417"
+   }
   },
   "20": {
    "address": "25 West 39th Street",
@@ -357,7 +364,7 @@
    "storeys": 12,
    "use": "club",
    "front": "3 bays: a three-storey white marble base with tall Corinthian pilasters between round-arched windows, and a cornice. A seven-storey shaft of red brick with marble corner quoins and marble window surrounds. A marble and brick top with a balcony at the 11th floor, Ionic columns, round-arched windows and a deep cornice on brackets.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Engineers' Club Building",
    "built": "1905-1907",
@@ -373,7 +380,14 @@
      "shows": "description of the front and side walls; view c. 1905 and c. 1936, tax photograph c. 1939, photographs of 2011",
      "rights": "City report; reference only"
     }
-   ]
+   ],
+   "open": [
+    "Grade B: base, balcony of the 11th storey and cornices were repaired with copies much later; the form is unchanged."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2429.pdf",
+    "title": "Engineers' Club, LP-2429"
+   }
   },
   "70": {
    "address": "36 West 40th Street",
@@ -390,15 +404,20 @@
    "address": "38-40 West 40th Street (American Radiator Building)",
    "storeys": 23,
    "use": "offices",
-   "front": "Black brick neo-Gothic tower with rows of small windows, rising from a wider lower block with a dark base of tall openings; setbacks toward the top.",
-   "confidence": "C",
+   "front": "Black brick neo-Gothic tower with rows of small windows, rising from a wider lower block with a dark base of tall openings; setbacks toward the top. DESCRIBED BY THE CITY IN NOVEMBER 1974: 23 storeys of black brick, corners of the front cut off, rising unbroken for 15 storeys, then steps back; the tops of the steps and pinnacles in gold. Floodlit at night in its early years; whether in 1974 is not said.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "American Radiator Building",
    "built": "1923-1924",
    "builtSource": "landmark record (LPC), Raymond Hood",
    "open": [
-    "The gilt ornament and the crown cannot be made out in this photograph."
-   ]
+    "The gilt ornament and the crown cannot be made out in this photograph.",
+    "Grade B: words of November 1974 and the 1980s photograph agree."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0878.pdf",
+    "title": "American Radiator Building (November 12, 1974), LP-0878"
+   }
   },
   "75": {
    "address": "39th Street front of 50 West 40th Street (lot 75, running through the block)",

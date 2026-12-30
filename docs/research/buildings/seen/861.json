@@ -327,7 +327,7 @@
    "storeys": "9 1/2 (report); 10 (records and count)",
    "use": "hotel",
    "front": "3 bays: a two-storey rusticated limestone base with three large round-arched openings, a fixed marquee on chains over the middle entrance and a modillion cornice. Six storeys of red brick, the two outer bays with projecting three-part windows framed in stone and copper spandrels, paired windows in the middle bay; a banded brick 8th storey under a simple copper cornice; a two-storey slate mansard with copper dormers.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "St. Louis Hotel (later Hotel Grand Union)",
    "photos1980s": false,
@@ -350,12 +350,17 @@
     }
    ],
    "open": [
-    "The photographs of lots 52 and 54 are aimed at each other's buildings."
+    "The photographs of lots 52 and 54 are aimed at each other's buildings.",
+    "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself."
    ],
    "built": "1903-1905",
    "sides": "West side: plain brick wall with plain windows on the top two storeys, where the neighbor sets back.",
    "changes": "Undated (do not copy unless confirmed): windows replaced, lighted name sign over the marquee, awning over the east entrance, ramp and gates.",
-   "builtSource": "landmark report LP-2533"
+   "builtSource": "landmark report LP-2533",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2533.pdf",
+    "title": "34-36 East 32nd Street, LP-2533"
+   }
   },
   "54": {
    "address": "32 East 32nd Street",

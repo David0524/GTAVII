@@ -906,7 +906,11 @@
   "storeys": "18 with the 1953 top floor (report); 17 (records)",
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Warren & Wetmore: a three-storey base faced in granite with very large display windows in continuous ornamental iron and bronze frames (Edgar Brandt) and a bronze entrance with a large transom. Above, narrow pinkish brick: continuous piers with recessed basket-pattern brick spandrels in varied colors from the 5th to the 15th floor, terra-cotta ornament at the 4th and 15th, a broad ornate terra-cotta cornice, then two set-back floors with terra-cotta window surrounds. One-over-one metal windows, painted red at the time of the report. 5 bays on Madison Avenue.",
+  "front": "Warren & Wetmore: a three-storey base faced in granite with very large display windows in continuous ornamental iron and bronze frames (Edgar Brandt) and a bronze entrance with a large transom. Above, narrow pinkish brick: continuous piers with recessed basket-pattern brick spandrels in varied colors from the 5th to the 15th floor, terra-cotta ornament at the 4th and 15th, a broad ornate terra-cotta cornice, then two set-back floors with terra-cotta window surrounds. One-over-one metal windows, painted red at the time of the report. 5 bays on Madison Avenue. Pink brick; iron and bronze entrance and show window frames at the base; the 18th storey of 1953 has no ornament.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2425.pdf",
+   "title": "Madison Belmont Building, LP-2425"
+  },
   "sides": "E 33rd Street: a narrower 3-bay pinkish brick front with service doors. Recessed west and south walls: plain dark brick with paired windows.",
   "shops1974": [],
   "changes": "1953: a plain, set-back 18th floor added. Undated: red panels between the 1st and 2nd floor windows (later addition), Madison Avenue shop door replaced.",
@@ -928,9 +932,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Storeys: the report gives 18 including a set-back floor of 1953, the records 17."
+   "Storeys: the report gives 18 including a set-back floor of 1953, the records 17.",
+   "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

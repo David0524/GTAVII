@@ -128,11 +128,16 @@
    "storeys": "about 4 tall storeys and a roof storey",
    "use": "club",
    "front": "Beaux-Arts front of light gray stone: three very tall window bays between big columns, carved cartouches, flags, a deep cornice, a smaller storey above and dormers in the roof; rusticated base.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "The game labels it 7 floors, 30 m; fewer, much taller storeys are visible."
-   ]
+    "The game labels it 7 floors, 30 m; fewer, much taller storeys are visible.",
+    "Grade B: described by the city in 1979, the 1980s photograph agrees."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1019.pdf",
+    "title": "New York Yacht Club (1979), LP-1019"
+   }
   },
   "20": {
    "address": "27-33 West 44th Street",

@@ -231,7 +231,7 @@
    "storeys": 8,
    "use": "apartment hotel or apartments, shops below",
    "front": "Philadelphia brick, brownstone and cast iron. Fifth Avenue 2 bays, W 30th Street 7 bays. A two-storey base with a cast-iron column, rusticated stone piers and round-arched openings, the main entrance at the west end under an arch carved 'Wilbraham'. Floors 3-5 have windows grouped between tall stone half-columns; floors 6-8 end in a mansard with dormers; cornices between the parts; four tall brick-and-stone chimneys on 30th Street. Wood one-over-one and single-pane sash.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "The Wilbraham",
    "built": "1888-1890",
@@ -247,7 +247,14 @@
      "shows": "description of the Fifth Avenue, W 30th Street and west walls; photographs by Carl Forster",
      "rights": "City report; reference only"
     }
-   ]
+   ],
+   "open": [
+    "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2153.pdf",
+    "title": "The Wilbraham, LP-2153"
+   }
   },
   "41": {
    "address": "286-288 Fifth Avenue",
@@ -331,7 +338,7 @@
    "storeys": "12 (report); 13 (record)",
    "use": "hotel",
    "front": "Beaux-Arts hotel, 6 bays of pink brick and limestone: two lower floors of rusticated limestone with a big round-arched central entrance, a shield and cherubs over it, and small rounded stoops to side doors; stone balconets and carved heads at the 2nd floor; rounded metal oriel windows in the two middle bays from the 3rd to the 7th floor; carved stone window surrounds and cartouches; a projecting copper cornice over the 9th floor and a deep mansard with two rows of dormers.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Hotel Wolcott",
    "built": "1902-1904",
@@ -349,8 +356,13 @@
     }
    ],
    "open": [
-    "Storeys: the report gives 12, the record 13."
-   ]
+    "Storeys: the report gives 12, the record 13.",
+    "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2423.pdf",
+    "title": "Hotel Wolcott, LP-2423"
+   }
   },
   "53": {
    "address": "12 West 31st Street",
