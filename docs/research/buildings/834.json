@@ -94,11 +94,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://ephemeralnewyork.wordpress.com/2010/04/21/herald-square-then-and-now/",
+    "archive": "postcard shown on Ephemeral New York",
+    "date": "1950s (caption of the page; cars of the middle of the decade)",
+    "rights": "reference only",
+    "shows": "upright sign of the hotel at the right edge"
    }
   ],
   "confidence": "B",
   "openQuestions": [
-   "By 1970 the city and the Red Cross rented rooms here as emergency housing for homeless families, beside ordinary guests, stores, a restaurant and a theater (LP-1983). Color of the glazed brick and of the mansard in 1974: pale gray-tan in the 1980s; not proven."
+   "By 1970 the city and the Red Cross rented rooms here as emergency housing for homeless families, beside ordinary guests, stores, a restaurant and a theater (LP-1983). Color of the glazed brick and of the mansard in 1974: pale gray-tan in the 1980s; not proven.",
+   "Upright sign in the 1950s: a broad orange-red blade with white tube letters MARTINIQUE and a small HOTEL below, on Broadway. Whether it still hung in 1974 is not known."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -825,11 +833,19 @@
     "date": "April 22, 1929",
     "shows": "Wilson Building, Broadway front whole",
     "rights": "reference only"
+   },
+   {
+    "link": "https://ephemeralnewyork.wordpress.com/2010/04/21/herald-square-then-and-now/",
+    "archive": "postcard shown on Ephemeral New York",
+    "date": "1950s (caption of the page; cars of the middle of the decade)",
+    "rights": "reference only",
+    "shows": "Broadway front in color"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "In 1929 the top storey had a row of large pointed or round arches between slim piers under a strong cornice; in the 1980s photograph this row is not clear. Not raised."
+   "In 1929 the top storey had a row of large pointed or round arches between slim piers under a strong cornice; in the 1980s photograph this row is not clear. Not raised.",
+   "In a color postcard of the 1950s the front is gray banded stone, darkened by soot, not cream."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
