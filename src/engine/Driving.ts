@@ -28,7 +28,7 @@ export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + 
 
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface ParkedRef { id: number; vclass: string; variant: number; x: number; y?: number; z: number; yaw: number }
-interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string }
+interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string; /** where it last stood on the street */ stood?: { x: number; z: number; yaw: number } }
 
 export interface DrivingDeps {
   quality: Quality; physics: Physics; scene: THREE.Object3D; input: Input; player: PlayerController;
@@ -92,6 +92,10 @@ export class Driving {
   hotwiring = false;
 
   /** `use` while in the car: retry a stalled hot-wire, else get out. Returns 'started' | 'exited' | 'stalled' | 'moving'. */
+  /** he wants out of a car that still rolls: F was simply ignored above 3 m/s */
+  leaving = false;
+  /** out by himself, once it stood: the camera has to be told (main) */
+  onLeft: (() => void) | null = null;
   useInCar(): 'started' | 'exited' | 'stalled' | 'moving' {
     const o = this.car; if (!o) return 'moving';
     if (this.hotwiring) {
@@ -99,7 +103,8 @@ export class Driving {
       if (!h || h.ok) { this.hotwiring = false; o.v.hotwire(); o.v.ignition(true); return 'started'; }
       return 'stalled';
     }
-    return this.tryExit() ? 'exited' : 'moving';
+    if (this.tryExit()) { this.leaving = false; return 'exited'; }
+    this.leaving = !this.leaving; return 'moving'; // still rolling: it brakes, and he is out when it stands (update); a second press, or gas, and he drives on
   }
 
   constructor(private d: DrivingDeps) {
@@ -229,7 +234,7 @@ export class Driving {
    * A car that belongs to a scene (gameplay, M25 "Get in the car"): parked at the free kerb place nearest (x, z), or exactly there with `yaw`. It is
    * nobody's to take and stays till `sceneCarGone`. Who sits in it: `scenePose`; the player: `ride` and `getOut`.
    */
-  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number; paint?: number } = {}): string | null { const v = this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); if (v && o.paint !== undefined) this.roleCars.get(SCENE + id)?.v.respray(o.paint); return v; }
+  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number; paint?: number; lights?: string[] } = {}): string | null { const v = this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); if (v && o.lights?.length) this.roleCars.get(SCENE + id)?.v.setLights(Object.fromEntries(o.lights.map((l) => [l, true]))); if (v && o.paint !== undefined) this.roleCars.get(SCENE + id)?.v.respray(o.paint); return v; }
   sceneCarGone(id: string) { if (this.riding(id)) this.getOut(); this.releaseRole(SCENE + id); }
   private isScene(o: Owned) { return !!this.roleOf.get(o)?.startsWith(SCENE); }
   /**
@@ -404,7 +409,7 @@ export class Driving {
     const door = o.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door ?? o.v.object.position.clone();
     o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true }); o.v.ignition(false); o.v.setParked(true);
     o.v.isPlayer = false;
-    this.car = null;
+    this.car = null; this.leaving = false;
     this.d.wheel?.(null, 0);
     this.d.seat(null);
     const y = heightAt(door.x, door.z) + 0.2;
@@ -414,14 +419,36 @@ export class Driving {
     return door;
   }
 
+  /** behind a black picture (a jump): the car stands, whatever the player is holding */
+  held = false;
+  /** the car he is in stands or rolls on its wheels */
+  get upright() { const o = this.car ?? this.rides; return !!o && UP.set(0, 1, 0).applyQuaternion(o.v.object.quaternion).y > 0.6; }
+  /** The car he is in, put down somewhere else as it is: upright, standing, its engine as it was (engine/cityEdge.ts). */
+  putBack(s: { x: number; z: number; yaw: number }) {
+    const o = this.car ?? this.rides; if (!o) return;
+    o.v.setPose({ x: s.x, y: heightAt(s.x, s.z) + 0.3, z: s.z, yaw: s.yaw }); this.camInit = false;
+    this.d.player.teleport(s.x, heightAt(s.x, s.z) + 0.3, s.z, s.yaw);
+  }
+  /** Cars nobody sits in that fell through the street: a job's or a kept one goes back to where it stood, any other is gone. */
+  private catchFallen() {
+    for (let k = this.cars.length - 1; k >= 0; k--) {
+      const o = this.cars[k]; if (o === this.car || o === this.rides) continue;
+      const p = o.v.object.position, g = heightAt(p.x, p.z);
+      if (p.y > g - 5) { if (Math.abs(p.y - g) < 1.5) (o.stood ??= { x: 0, z: 0, yaw: 0 }, o.stood.x = p.x, o.stood.z = p.z, o.stood.yaw = o.v.object.rotation.y); continue; }
+      if (o.stood && (this.roleOf.has(o) || o.keptFor)) { o.v.setPose({ ...o.stood, y: heightAt(o.stood.x, o.stood.z) + 0.3 }); continue; }
+      console.warn(`[driving] ${o.v.id} fell through the street at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`); o.detachAudio?.(); o.v.dispose(); this.cars.splice(k, 1);
+    }
+  }
+
   /** Every fixed physics step (before world.step). */
   fixed(h: number) {
     const i = this.d.input;
     for (const o of this.cars) {
-      if (o === this.car) {
+      if (o === this.car && !this.held) {
         const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
         // somebody talks to him at the window: the car stands till he gives gas. In Drive it crept on at 2 m/s, out of Navarro's talk (M3)
         if (this.listens && i.gas < 0.05 && Math.abs(o.v.speed) < 4) o.v.setInput(standStill(o.v.gear));
+        else if (this.leaving && i.gas < 0.05) o.v.setInput(Math.abs(o.v.speed) > GET_OUT_SPEED ? { throttle: 0, brake: 1, steer: i.move.x, handbrake: false } : standStill(o.v.gear));
         else o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
       } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
       o.v.update(h);
@@ -436,6 +463,7 @@ export class Driving {
       this.d.gameplay()?.setContext({ vehicle: { id: r.v.id, vclass: r.vclass, seat: 'passenger' } as never, speed: 0, vehicleYaw: r.v.object.rotation.y }); this.chase(dt, cam, r.v);
     } else if (o) {
       const p = o.v.object.position;
+      if (this.leaving && this.d.input.gas > 0.05) this.leaving = false; else if (this.leaving && Math.abs(o.v.speed) < 1 && this.tryExit()) { this.leaving = false; this.onLeft?.(); return; }
       const seat = seatFacing(o.v, 'driver');
       this.d.seat(seat);
       // hands on the real rim (vehicles steeringWheelPose: centre/axis/up/radius in world space; the rim turns with steer)
@@ -451,6 +479,7 @@ export class Driving {
       this.chase(dt, cam);
     } else if (this.d.player.active) this.prepareNext(dt);
     updateHeroRing(this.cars.map((c) => c.v), cam.position, HERO_RING[this.d.quality]);
+    this.catchFallen();
     // cars left far behind go back to the pool
     for (let k = this.cars.length - 1; k >= 0; k--) {
       const c = this.cars[k]; if (c === this.car) continue;

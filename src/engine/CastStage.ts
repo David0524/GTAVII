@@ -39,6 +39,8 @@ export interface CastStageDeps {
   phone?(x: number, z: number): { x: number; z: number } | null;
   /** a fight of the story is on: who stands about in the scene gets down */
   fight?(): boolean;
+  /** he is there as a fighter by now: his standing copy goes */
+  fights?(who: string): boolean;
   /** a point is in a built room, not out on the street before its open door */
   indoors?(x: number, y: number, z: number): boolean;
   /** nothing of a house over that place: false inside one, built or not */
@@ -46,6 +48,8 @@ export interface CastStageDeps {
   /** nothing solid between two points a person could stand at */
   clear(a: V3, b: V3): boolean;
   player(): V3;
+  /** the lead has sat down with them: his eyes are lower (Ma talked over Teddy's head, M7) */
+  sits?(): boolean;
   /** the first solid thing straight down from y0: its height, or null */
   ground(x: number, z: number, y0: number): number | null;
   /** terrain height: the roadway */
@@ -300,6 +304,7 @@ export function createCastStage(d0: CastStageDeps) {
       const pl = d.player(), scenes = new Set([...actors].map((a) => a.scene));
       for (const s of scenes) if (s.actors.some((a) => !a.at) && place(s)) for (const a of s.actors) if (!a.ac) enter(a);
       for (const a of [...actors]) {
+        if (a.ch && d.fights?.(a.who)) { leave(a); continue; } // (two Lonnies in one fist fight, M8)
         if (a.until) { if (a.until.ch || !actors.has(a.until)) leave(a); else a.ch?.update(dt); continue; }
         if (!a.ch) continue;
         const p = a.ch.object.position, far = Math.hypot(p.x - pl.x, p.z - pl.z);
@@ -315,11 +320,13 @@ export function createCastStage(d0: CastStageDeps) {
         if ((a.at?.car || d.seat?.(a.who)) && !inCar(a)) { a.ch.setSeat(null); a.at = null; if (!place(a.scene)) a.at = { x: p.x, y: d.road(p.x, p.z), z: p.z, yaw: 0 }; const q = a.at as V3; p.set(q.x, q.y, q.z); face(a, faceYaw(a) ?? a.ch.object.rotation.y, true); } // got in, or out
         { const duck = !!d.fight?.() && far < 30 && !a.cast?.down && a.at?.seat === undefined && !a.at?.car; if (duck !== !!a.ducks) { a.ducks = duck; if (duck) a.ch.act('cower'); else { a.ch.stopAct?.('cower'); const pose = a.person.pose && a.person.pose !== 'sit' ? POSE[a.person.pose] : undefined; if (pose && (a.person.pose !== 'lean' || a.at?.wall) && !a.cast?.down) a.ch.act(pose); } } }
         // while somebody has the word: his eyes on whom he speaks to, everybody else's on him
-        const eyes = (() => { const T = talk; if (!T || far > 14) return undefined; const at = (w: string | null): THREE.Vector3 | null => { if (!w) return null; if (w === T.lead) return look.set(pl.x, pl.y + 1.55, pl.z); for (const b of actors) if (b.who === w && b.ch && b !== a) { const q = b.ch.object.position; return look.set(q.x, q.y + (b.at?.seat !== undefined ? 1.15 : 1.55), q.z); } return null; }; return a.who === T.by ? (T.to === 'self' ? null : at(T.to) ?? at(T.lead)) : [...actors].some((b) => b.who === T.by && b.scene === a.scene) || T.by === T.lead ? at(T.by) ?? undefined : undefined; })();
-        if (!a.cast?.down) a.ch.lookAt(eyes !== undefined ? eyes : (a.person.faces ?? 'player') === 'player' && far < 8 ? look.set(pl.x, pl.y + 1.55, pl.z) : null);
+        const eyes = (() => { const T = talk; if (!T || far > 14) return undefined; const at = (w: string | null): THREE.Vector3 | null => { if (!w) return null; if (w === T.lead) return look.set(pl.x, pl.y + (d.sits?.() ? 1.15 : 1.55), pl.z); for (const b of actors) if (b.who === w && b.ch && b !== a) { const q = b.ch.object.position; return look.set(q.x, q.y + (b.at?.seat !== undefined ? 1.15 : 1.55), q.z); } return null; }; return a.who === T.by ? (T.to === 'self' ? null : at(T.to) ?? at(T.lead)) : [...actors].some((b) => b.who === T.by && b.scene === a.scene) || T.by === T.lead ? at(T.by) ?? undefined : undefined; })();
+        if (!a.cast?.down) a.ch.lookAt(eyes !== undefined ? eyes : (a.person.faces ?? 'player') === 'player' && far < 8 ? look.set(pl.x, pl.y + (d.sits?.() ? 1.15 : 1.55), pl.z) : null);
         // (from the traffic lane it is 9 to 13 m: Navarro and Delroy spoke past the cab, M3)
         // he was placed facing the player when that was a street away: standing, he turns to him as he comes up (M13: Ricky talked to Delphine side-on)
         const other = (a.person.faces ?? 'player') !== 'player'; // (two who face each other: he who was here before turns as well)
+        // his back to a wall, and he is spoken to from beside or behind him, further round than a neck turns: off the wall and round (M27: Brannock beside the loft's door gave Nick, who came out of it, his back all through the talk)
+        if (talk && a.ch && a.at?.wall && !a.at.phone && !a.at.car && !a.cast?.down && !a.ducks && far < 5 && !other && [...a.scene.actors].some((b) => b.who === talk!.by || b.who === talk!.to)) { const w = faceYaw(a); if (w !== null && Math.abs(Math.atan2(Math.sin(w - a.at.yaw), Math.cos(w - a.at.yaw))) > 0.9) { a.at.wall = false; a.ch.stopAct?.(POSE.lean); } }
         if (!a.cast?.down && (other || far < (talk ? 14 : 8)) && a.at && a.at.seat === undefined && !a.at.wall && a.person.pose !== 'crouch' && (!other || !a.scene.room)) {
           const y = a.yaw ?? a.ch.object.rotation.y, want = faceYaw(a); if (want !== null) { const off = Math.atan2(Math.sin(want - y), Math.cos(want - y)); if (a.turning || Math.abs(off) > 0.5) { a.turning = Math.abs(off) > 0.05; face(a, y + Math.sign(off) * Math.min(Math.abs(off), 2.5 * dt)); } }
         }
@@ -358,6 +365,8 @@ export function createCastStage(d0: CastStageDeps) {
     inBooth(q: V3) { for (const a of actors) if (a.at?.booth && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.5 && Math.abs(a.at.y - q.y) < 1.5) return true; return false; },
     /** where one of them stands; null: not in the world (yet) */
     where(who: string) { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
+    /** the body itself, for a gesture of the story */
+    body(who: string): unknown { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) return a.ch; return null; },
     /** his eyes and the way he faces, for the camera of a talk (engine/talkShot); who stands turns to whom he talks with, so only a seat fixes it */
     talker(who: string): Talker | null { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) return talkerOf(a.ch, a.at?.seat !== undefined ? a.at.yaw : undefined); return null; },
     /** who has the word now, and to whom: they look at each other (null: nobody) */

@@ -81,9 +81,10 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   if (kept) { age = 0.1 + a * 0.35; rust = b * 0.25; wDirt = Math.max(dirt * 0.7, 0.2); }
   else if (fleetHard) { age = 0.45 + a * 0.5; rust = 0.25 + b * 0.65; wDirt = Math.max(dirt, spec.cls === 'garbage' ? 0.75 : 0.5 + c * 0.35); }
   else { age = a * a * 0.95; rust = Math.max(0, b * b * 1.1 - 0.1) * (0.4 + age); wDirt = dirt; }
-  const mismatchChance = kept ? 0 : spec.cls === 'taxi' ? 0.28 : fleetHard ? 0.14 : 0.2 * (0.3 + age);
+  const mismatchChance = kept ? 0 : spec.cls === 'taxi' ? 0.16 : fleetHard ? 0.14 : 0.2 * (0.3 + age);
   const mismatch = d < mismatchChance ? {
-    part: (['door', 'door', 'hood', 'trunk'] as const)[Math.floor(e * 4)],
+    // a whole hood in primer is one worn cab among many (1 in 60), not every fourth patched one
+    part: spec.cls === 'taxi' ? (e < 0.1 ? 'hood' : e < 0.4 ? 'trunk' : 'door') : (['door', 'door', 'hood', 'trunk'] as const)[Math.floor(e * 4)],
     door: Math.floor(r() * 4),
     color: r() < 0.55 ? PRIMERS[Math.floor(r() * PRIMERS.length)] : spec.palette[Math.floor(r() * spec.palette.length)],
   } : null;

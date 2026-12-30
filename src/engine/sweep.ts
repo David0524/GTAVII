@@ -8,10 +8,11 @@ export interface SweepSim {
 }
 export interface SweepDeps { sim: SweepSim | null; /** the wagon at its curb, placed when it is not there yet; null: its street is not loaded */ wagon(): { x: number; z: number } | null; wagonGone(): void }
 type Who = { who: 'officer' | 'woman'; /** metres up the avenue from the wagon at the start */ off: number; /** stops once on the way and has it out with her officer */ argues?: boolean };
-/** three groups, one behind the other, an officer before or behind each */
+/** Three groups with an officer to each and one more at the end, a block apart: the first gets in while she runs, the last is still on its way when she looks down
+ *  from the roof, about a minute later (all six were in the wagon by then) */
 export const LINE: readonly Who[] = [
-  { who: 'officer', off: 17 }, { who: 'woman', off: 19 }, { who: 'woman', off: 20.5 }, { who: 'woman', off: 32 }, { who: 'woman', off: 33.5, argues: true }, { who: 'officer', off: 35.5, argues: true },
-  { who: 'officer', off: 46 }, { who: 'woman', off: 48 }, { who: 'woman', off: 50 }, { who: 'officer', off: 52 },
+  { who: 'officer', off: 17 }, { who: 'woman', off: 19 }, { who: 'woman', off: 20.5 }, { who: 'officer', off: 62 }, { who: 'woman', off: 64 }, { who: 'woman', off: 65.5 },
+  { who: 'officer', off: 106 }, { who: 'woman', off: 108, argues: true }, { who: 'woman', off: 109.5 }, { who: 'officer', off: 111.5, argues: true },
 ];
 const BODY = { officer: 'npc.police_officer', woman: 'npc.strip_worker' } as const, IN_M = 2.6, PACE = 1.35, ARGUE_AT = 22, ARGUE_S = 7;
 

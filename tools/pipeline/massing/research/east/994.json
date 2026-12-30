@@ -1,0 +1,156 @@
+{
+ "note": "Block 994: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/994.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 2363,
+   "new": false,
+   "replaces": [
+    2363
+   ],
+   "lot": "994/1",
+   "name": null,
+   "address": "1451-1455 Broadway, NW corner of W 41st St",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "ASSUMED: today's lot, divided in proportion to the house numbers (1451-55, 1457-63, 1465-67)",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 24.4,
+     "ring": [
+      [
+       -592.3,
+       -1473.8
+      ],
+      [
+       -567.2,
+       -1473.9
+      ],
+      [
+       -550.5,
+       -1473.9
+      ],
+      [
+       -555.8,
+       -1493.3
+      ],
+      [
+       -592.4,
+       -1493.3
+      ],
+      [
+       -592.3,
+       -1473.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 2362,
+   "new": false,
+   "replaces": [
+    2362
+   ],
+   "lot": "994/7",
+   "name": null,
+   "address": "1457-1463 Broadway",
+   "built": null,
+   "storeys": 11,
+   "confidence": "C",
+   "outlineFrom": "ASSUMED: today's lot, divided in proportion to the house numbers (1451-55, 1457-63, 1465-67)",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 39.5,
+     "ring": [
+      [
+       -562.9,
+       -1519.3
+      ],
+      [
+       -592.5,
+       -1519.3
+      ],
+      [
+       -592.4,
+       -1493.3
+      ],
+      [
+       -555.8,
+       -1493.3
+      ],
+      [
+       -562.9,
+       -1519.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900072,
+   "new": true,
+   "replaces": [],
+   "lot": "994/47",
+   "name": null,
+   "address": "136 West 42nd Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       -455.6,
+       -1533.7
+      ],
+      [
+       -455.5,
+       -1509
+      ],
+      [
+       -455.5,
+       -1505.9
+      ],
+      [
+       -463.2,
+       -1505.9
+      ],
+      [
+       -463.2,
+       -1507.2
+      ],
+      [
+       -463.3,
+       -1514.5
+      ],
+      [
+       -463.3,
+       -1533.6
+      ],
+      [
+       -455.6,
+       -1533.7
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

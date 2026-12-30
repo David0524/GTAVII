@@ -88,7 +88,7 @@ export class TrafficHandoff {
     v.body.setLinvel({ x: -Math.sin(view.yaw) * s, y: 0, z: -Math.cos(view.yaw) * s }, true);
     // the driver: stops, hazards on (gameplay can take the car over: setInput, theft, etc.)
     v.setInput({ throttle: 0, brake: s > 8 ? 0.55 : 0.8, steer: 0, handbrake: false });
-    v.setLights({ hazard: true, head: (view.lights & 1) !== 0 });
+    v.setLights({ hazard: true, head: (view.lights & 1) !== 0, roof: (view.lights & 64) !== 0, offDuty: (view.lights & 256) !== 0 });
     this.live.set(view.id, { v, vclass: view.vclass, variant: view.variant, unseen: 0, driven: true, kept: false });
     this.o.renderer?.cut([view.id]);
     this.trim();

@@ -54,7 +54,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Sign the deed at the Baeks', or don't",
+      "text": "See the Baeks about the building",
       "script": "dlg.m30_baeks",
       "place": "loc.baek_wholesale"
     },

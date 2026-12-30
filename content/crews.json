@@ -87,7 +87,7 @@
     },
     {
       "id": "crew.wurtz_unit",
-      "name": "The 'conditions' unit (police)",
+      "name": "The conditions unit",
       "boss": "char.dennis_wurtz",
       "territory": "Eighth Ave, the Deuce, Bryant Park (Midtown Central)",
       "archetypes": [

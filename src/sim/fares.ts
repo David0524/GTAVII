@@ -15,6 +15,17 @@ import type { Ped, SimCore, Vehicle } from './state';
 export const IN_T = 1.6, OUT_T = 1.5;
 interface Fare { v: Vehicle; ped: number; phase: 'walk' | 'in' | 'pay' | 'out' | 'away'; t: number; /** still to walk: x, z, x, z... */ way: number[] }
 
+/** Cars parked between this one and the curb (k: 1 on its right): the gap in their row nearest to `from` (m ahead of the car's middle), as two points [by the curb, by the car]; nothing when it's clear. */
+export function gapWay(S: SimCore, v: Vehicle, k: 1 | -1, from = -0.5): number[] {
+  if (!S.parked?.occupied(v.link, v.s + from - 1.1, v.s + from + 1.1, k)) return [];
+  for (let i = 1; i <= 72; i++) {
+    const o = (i & 1 ? -1 : 1) * Math.ceil(i / 2) * 0.2 + from; if (S.parked.occupied(v.link, v.s + o - 0.2, v.s + o + 0.2, k)) continue;
+    const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), at = (off: number) => [v.x + fx * o - fz * k * off, v.z + fz * o + fx * k * off];
+    return [...at(v.wid / 2 + 3.3), ...at(v.wid / 2 + 0.36)];
+  }
+  return [];
+}
+
 export class Fares {
   private list: Fare[] = []; private busy = new Set<number>(); entered = 0; left = 0;
   constructor(private S: SimCore) {}
@@ -25,13 +36,7 @@ export class Fares {
   }
   /** From the sidewalk to the cab's door, as points to walk: straight over, or, with cars parked between, through the nearest gap in the row. */
   private way(v: Vehicle, d: { x: number; z: number }): number[] {
-    const S = this.S, k = v.kerb < 0 ? -1 : 1; if (!S.parked?.occupied(v.link, v.s - 1.6, v.s + 0.6, k)) return [d.x, d.z];
-    for (let i = 1; i <= 72; i++) {
-      const o = (i & 1 ? -1 : 1) * Math.ceil(i / 2) * 0.2 - 0.5; if (S.parked.occupied(v.link, v.s + o - 0.2, v.s + o + 0.2, k)) continue;
-      const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), at = (off: number) => [v.x + fx * o - fz * k * off, v.z + fz * o + fx * k * off];
-      return [...at(v.wid / 2 + 3.3), ...at(v.wid / 2 + 0.36), d.x, d.z];
-    }
-    return [d.x, d.z];
+    return [...gapWay(this.S, v, v.kerb < 0 ? -1 : 1), d.x, d.z];
   }
   step() {
     const S = this.S;
@@ -70,8 +75,8 @@ export class Fares {
     if (f.phase === 'pay') {
       if (!there || v.stopKind !== 'dropoff') return false;
       if (S.t < f.t) return true;
-      const arch = S.peds.length < S.maxPeds ? S.reg.pick((a) => a.behaviour === 'walker' || a.behaviour === 'commuter', v.x, v.z, S.minute, S.rng.next()) : null, d = this.door(v);
-      const q = arch && spawnPedNear(S, d.x, d.z, arch, 9); v.stopKind = 'dropped'; v.fare = false; v.offDuty = goingHome(S, v); S.stats.dropoffs++; if (!q) return false;
+      const guest = S.hotels?.guestOf(v), arch = guest ? S.reg.list.find((a) => a.def.id === guest) ?? null : S.peds.length < S.maxPeds ? S.reg.pick((a) => a.behaviour === 'walker' || a.behaviour === 'commuter', v.x, v.z, S.minute, S.rng.next()) : null, d = this.door(v);
+      const q = arch && spawnPedNear(S, d.x, d.z, arch, 9); v.stopKind = 'dropped'; v.fare = false; v.offDuty = goingHome(S, v); S.stats.dropoffs++; if (!q) return false; if (guest) S.hotels!.out.add(q.id);
       q.x = q.px = d.x; q.z = q.pz = d.z; q.yaw = q.pyaw = d.yaw + Math.PI; this.level(v, q); this.act(q, `exitCar${d.side}`, q.yaw); f.ped = q.id; f.phase = 'out'; f.t = S.t + OUT_T; v.dwell = OUT_T + 0.9; this.left++;
       S.emit('carDoor', { vehicle: v.id, door: d.name, ped: q.id, act: 'exit', duration: OUT_T, x: d.x, z: d.z }); S.emit('cabAlight', { id: q.id, x: d.x, z: d.z }); return true;
     }

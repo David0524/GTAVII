@@ -32,7 +32,7 @@
 | `char.ray_bauer` | Ray Bauer | 44 | Operates three peep and game arcades on 42nd St and Eighth Ave and the bar concession at two Eighth Ave hotels | off map | 8, 11, 13, 22, 27 |
 | `char.eleni_varelas` | Eleni Varelas | 48 | Keeps the books at Varelas & Co. | The Varelas apartment building, Madison Ave & E 37th St | 16, 18, 20, 30 |
 | `char.jung_ho_baek` | Baek Jung-ho (“Mr. Baek”) | 41 | Co-owner with his wife of Seoul Star Imports, a wig and handbag wholesaler on W 29th St | off map | 4, 10, 16, 28, 30 |
-| `char.tina_mercado` | Tina Mercado | 26 | Works the Eighth Ave strip | Hotel Arden (and its lobby bar), W 39th St & 8th Ave | 6, 9, 11, 13, 23, 27, 31 |
+| `char.tina_mercado` | Tina Mercado | 34 | Works the Eighth Ave strip | Hotel Arden (and its lobby bar), W 39th St & 8th Ave | 6, 9, 11, 13, 23, 27, 31 |
 | `char.yiannis_doukas` | Yiannis Doukas | 44 | Head cutter at Varelas & Co. | off map | 15, 18, 28, 30 |
 
 ### Secondary characters (26)
@@ -697,7 +697,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 
 ### Tina Mercado  `char.tina_mercado`
 
-- **Age:** 26 (born 1948) · **Origin:** Mott Haven, the Bronx; Puerto Rican parents
+- **Age:** 34 (born 1940) · **Origin:** Mott Haven, the Bronx; Puerto Rican parents
 - **Occupation:** Works the Eighth Ave strip; Delphine's closest friend; wants to do hair
 - **Want:** Quit by Christmas and work the chair in Delphine's shop.
 - **Need:** Stop covering for family who don't cover for her.
@@ -721,7 +721,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - *Act 3:* Confesses (M23). Either chooses Delphine over Lonnie in M27, or runs. She survives in every ending.
 - **Visual:** palette `#FF69B4` `#FFD700` `#1E90FF` `#000000`. *Silhouette:* Small, quick and animated; high ponytail; big gold hoops.
   *Wardrobe:* Bright pink wrap top, denim flares, platform sandals, a denim jacket at dawn. *Props:* hairbrush in her purse, pocket radio, a magazine clipping of hairstyles.
-- **Appearance:** 155 cm; Petite and quick. *Skin:* Light tan with a warm undertone (`#C99A72`). *Hair:* Long dark-brown hair in a high ponytail (`#3A2418`). *Face:* A round, animated face, big gold hoops, a bruise under makeup that she won't explain (Act 1).
+- **Appearance:** 155 cm; Petite and quick. *Skin:* Light tan with a warm undertone (`#C99A72`). *Hair:* Long dark-brown hair in a high ponytail (`#3A2418`). *Face:* A round, animated face of thirty-four, laugh lines at the eyes, big gold hoops, a bruise under makeup that she won't explain (Act 1).
   *Posture:* Always moving; sits on counters. *Gait:* Quick, bouncy steps in platform sandals. *Mannerisms:* sings under her breath; nicknames everyone; brushes her hair when she's nervous; goes dead still when she's serious.
 - **Wardrobe by act:**
   - *act1:* Bright pink wrap top, denim flares, platform sandals

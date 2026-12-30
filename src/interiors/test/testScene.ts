@@ -32,6 +32,7 @@ import { Input } from '../../input/Input';
 import { FrameStats } from '../../engine/debug/DebugHud';
 import { createInteriors, useLightBlocks } from '../index';
 import { daylight, isTraced, windowLight } from '../runtime/daylight';
+import { useCompressedRooms } from '../runtime/roomTextures';
 import { placeModels, cellLights, setDayLights } from '../runtime/models';
 import { buildShell, type ShellArrays, type WindowArrays } from './testShell';
 import { createWindowRoomMaterial } from '../windowRooms';
@@ -40,6 +41,7 @@ import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP, viewInside } from '../runtime/material';
+import { startFineTextures, fineStats } from '../../render/fineTextures';
 import { allocLightmap } from '../runtime/lightmaps';
 import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign, paperFontsReady } from '../runtime/artCards';
 import { picOf, picVerts, acquireSheet } from '../runtime/roomArt';
@@ -60,7 +62,7 @@ export async function runInteriorsTest() {
   const useAtlas = params.has('atlas');
   if (useAtlas) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);
   const app = document.getElementById('app')!;
-  const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
+  const { renderer, backend } = await createRenderer(app, quality.pixelRatio); startFineTextures(); // no menu here: the full maps at once
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.08, 30000);
   const onResize = () => { camera.aspect = innerWidth / innerHeight; camera.fov = +(new URLSearchParams(location.search).get('fov') ?? 0) || (camera.aspect > 2 ? 52 : 60); /* &fov=: a lens match (cutscene boards) */ camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
@@ -74,6 +76,7 @@ export async function runInteriorsTest() {
   await loadTerrain();
 
   useLightBlocks(renderer); pageTextures();   // (this page paints its own cards)
+  useCompressedRooms(renderer);
   const interiors = createInteriors({ quality: quality.name, content: { interiors: null, places: null }, propModels: !params.has('noModels') });
   await interiors.ready;
   if (params.get('power')) interiors.setPower('all', params.get('power') as 'dim' | 'off');
@@ -83,7 +86,7 @@ export async function runInteriorsTest() {
   document.body.appendChild(hud);
   document.getElementById('loading')?.remove();
   const frames = new FrameStats();
-  const debug: Record<string, unknown> = { backend, quality: quality.name, renderer, scene, camera, interiors, frames, ready: false };
+  const debug: Record<string, unknown> = { fine: fineStats, backend, quality: quality.name, renderer, scene, camera, interiors, frames, ready: false };
   (window as unknown as { __INT: typeof debug }).__INT = debug;
 
   // ------------------------------------------------------------------ ?shoprooms=1: exteriors' shop-glass room node, one bay per kind

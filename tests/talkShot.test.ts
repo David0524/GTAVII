@@ -97,3 +97,44 @@ test('nobody of the scene right before the lens, and no post before his shoulder
   const D = Math.hypot(a.eye.x, a.eye.z), px = a.eye.x * 0.5 - (a.eye.z / D) * 0.13, pz = a.eye.z * 0.5 + (a.eye.x / D) * 0.13, post = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => { for (let t = 0; t <= len; t += 0.01) if (Math.hypot(x + dx * t - px, z + dz * t - pz) < 0.06) return t; return null; };
   const c = talkShot(post, s, l, 1)!; assert.ok(Math.hypot(c.eye.x - a.eye.x, c.eye.z - a.eye.z) > 0.1, 'moved aside');
 });
+
+test('a lamp post beside the lens does not take a third of the picture when there is another place (M26, Mrs. Pruitt)', () => {
+  const s = { x: 0, y: 0, z: 0, head: 1.6 }, l = { x: 0, y: 0, z: 1.8, head: 1.6 }, free = talkShot(() => null, s, l, 1)!;
+  const y = Math.atan2(-free.eye.x, -free.eye.z) + 0.22, px = free.eye.x + Math.sin(y) * 0.7, pz = free.eye.z + Math.cos(y) * 0.7, R = 0.12;
+  const ray: Ray = (x, _y, z, dx, _dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) if (Math.hypot(x + dx * t - px, z + dz * t - pz) < R) return t; return null; };
+  const shot = talkShot(ray, s, l, 1)!; assert.ok(shot); assert.ok(Math.hypot(shot.eye.x - free.eye.x, shot.eye.z - free.eye.z) > 0.1, 'it stands elsewhere');
+});
+
+test('she talks to herself at a locker: her face from beside it, not her back (M27)', async () => {
+  const { before } = await import('../src/engine/talkShot');
+  // lockers from z 0.45 on; she looks into them
+  const ray: Ray = (_x, y, z, _dx, dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) if (z + dz * t > 0.45 && y + dy * t < 2) return t; return null; };
+  const she = { x: 0, y: 0, z: 0, head: 1.6, yaw: 0 }, shot = talkShot(ray, she, before(she)!, 1)!; assert.ok(shot, 'no picture of her');
+  assert.ok(Math.abs(Math.atan2(shot.eye.x, shot.eye.z)) < 1.96 && Math.hypot(shot.eye.x, shot.eye.z) < 2.6); assert.equal(before({ x: 0, y: 0, z: 0, head: 1.6 }), null);
+});
+
+test('bars right before him: from the side rather than from behind (M26, Teddy at the night desk)', () => {
+  // a cage from z 0.45 on, wide and high; the clerk behind it
+  const ray: Ray = (_x, _y, z, _dx, _dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) if (z + dz * t > 0.45 && z + dz * t < 0.55) return t; return null; };
+  const shot = talkShot(ray, { x: 0, y: 0, z: 0, head: 1.6 }, { x: 0, y: 0, z: 1.6, head: 1.6 }, 1)!; assert.ok(shot, 'no picture of him'); assert.ok(shot.eye.z < 0.45 && Math.abs(shot.eye.x) > 1.2);
+});
+
+test('behind a desk, spoken to by somebody who stands before it: from the side of the desk, not over the typewriter (M25, Kearney)', () => {
+  // the desk top, 0.8 m high, from 0.3 to 1.0 m before him
+  const ray: Ray = (_x, y, z, _dx, dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) { const Y = y + dy * t, Z = z + dz * t; if (Z > 0.3 && Z < 1 && Y < 0.8 && Y > 0.74) return t; } return null; };
+  const s = { x: 0, y: 0, z: 0, head: 1.2, yaw: 0 }, shot = talkShot(ray, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!; assert.ok(shot); assert.equal(shot.over, false); assert.ok(Math.abs(Math.atan2(shot.eye.x, shot.eye.z)) > 0.9);
+  assert.equal(talkShot(ray, { ...s, y: 0.35, head: 1.2 }, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, false, 'his chair stands on a platform, as the desk sergeant\'s does');
+  assert.equal(talkShot(() => null, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, true, 'no desk: over the shoulder as ever');
+});
+
+test('she sits and does not turn her head to who stands behind her: round to her face (M1, Mrs. Pruitt)', () => {
+  const l: Talker = { x: 0, y: 0, z: -0.9, head: 1.65 }, c = createTalkCuts(); for (let i = 0; i < 30; i++) c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? { x: 0, y: 0, z: 0, head: 1.12, yaw: 0, now: 0 } : l), open, () => []);
+  const e = c.shot!.eye; assert.ok(Math.abs(Math.atan2(e.x, e.z)) < 1.3, `${e.x.toFixed(2)}, ${e.z.toFixed(2)}`);
+});
+
+test("two heads together at one corner of a table: hers is shown from where her chair faces (M7, Gloria's goodbye)", () => {
+  const free = () => null, g = { x: 0, y: 0, z: 0, head: 1.2, yaw: Math.PI }, m = { x: -0.48, y: 0, z: -0.37, head: 1.2, yaw: Math.PI / 2 }; // 0.6 m apart; the wall is 1.65 m before her
+  const at = (p: number, d: number, w: number, len: number) => { const t = (w - p) / d; return t >= 0 && t <= len ? t : null; }; // and another 1.1 m to her side
+  const wall = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => (dz < 0 ? at(z, dz, -1.65, len) : null) ?? (dx < 0 ? at(x, dx, -1.1, len) : null);
+  assert.ok(talkShot(free, g, m, 1)); const s = talkShot(wall, g, m, 1)!; assert.ok(s, 'there is one'); assert.ok(s.eye.z < -1 && Math.abs(s.eye.x) < 0.6, `${s.eye.x}, ${s.eye.z}`);
+});

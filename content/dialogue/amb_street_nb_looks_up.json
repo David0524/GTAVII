@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_looks_up",
+  "context": "Two dealers watching a third across the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.wholesaler",
+      "emotion": "admiring",
+      "text": "Monday he sold wigs. Today it's umbrellas.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.wholesaler",
+      "emotion": "curious",
+      "text": "How does he know?",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.wholesaler",
+      "emotion": "admiring",
+      "text": "He looks up. Then he looks at your hair.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

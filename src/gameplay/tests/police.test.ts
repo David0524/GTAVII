@@ -280,3 +280,24 @@ test('subway stakeout uses the sim timetable: line order, trainTravel deadlines,
   assert.ok(!sent.some((e) => e.station === 'hsqB'), 'the complex is staked once');
   assert.ok(!sent.some((e) => e.unit === far.id && e.station === 'hsq6'), 'a car that cannot beat the train is not sent there');
 });
+
+test('a stop over a brawl leaves the revolver on the hip, one over a shooting brings it out', () => {
+  for (const [kind, out] of [['assault', false], ['homicide', true]] as const) {
+    const r = rig(), P = r.g.policeSys, s = r.g.suspect()!;
+    const rep = P.file({ witness: 'w', perp: s.id, kinds: [kind], desc: observe(s.appearance, 0.95, new Rng(1)), lastKnown: [0, 0], crimeAt: [0, 0], via: 'callbox', time: 0 } as never);
+    assert.equal(P.gunsOut({ report: rep.id }), out, kind);
+  }
+  assert.equal(rig().g.policeSys.gunsOut({ report: null }), false);
+});
+
+test('stopped with money on him: he can pay, or hold the button and give himself up', () => {
+  const r = shooting(); r.until(() => r.has('police', 'stop'), 400); assert.ok(r.until(() => r.g.contextAction()?.kind === 'surrender', 40) >= 0, 'offered while they walk up to him'); assert.ok(r.until(() => r.g.contextAction()?.kind === 'payOff', 40) >= 0); const a = r.g.contextAction()!;
+  assert.equal(a.kind, 'payOff'); assert.equal(a.alt?.kind, 'surrender'); assert.equal(a.alt?.label, 'Hands up'); assert.equal(r.g.nearestInteractable()?.alt?.label, 'Hands up');
+  r.g.doAltContextAction(); assert.equal(r.g.suspect()!.surrendered, true); r.g.setContext({ speed: 1.4 }); assert.equal(r.g.suspect()!.surrendered, false, 'he walks off'); r.g.setContext({ speed: 0 }); r.g.surrender(true); assert.ok(r.until(() => r.has('police', 'arrested') || r.has('arrested'), 20) >= 0, 'and they take him in');
+});
+
+test('between two jobs a small case is laid aside, not a grave one and not one with an officer before him', () => {
+  const at = (heat: number, seen = false) => { const r = rig(), P = r.g.policeSys, s = r.g.suspect()!, rep = P.file({ witness: 'w', perp: s.id, kinds: ['assault'], desc: observe(s.appearance, 0.95, new Rng(1)), lastKnown: [0, 0], crimeAt: [0, 0], via: 'callbox', time: 0 } as never); rep.heat = heat;
+    if (seen) { const u = r.g.registerPolice('foot', rep.precinct, 4, 0, {} as never); u.report = rep.id; u.state = 'approach'; u.lostFor = 0; rep.units.push(u.id); } P.settle(s.id); return P.reports.length; };
+  assert.equal(at(1), 0); assert.equal(at(3.4), 1); assert.equal(at(1, true), 1);
+});

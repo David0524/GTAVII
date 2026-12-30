@@ -15,7 +15,7 @@ ROWS = """
 1 o1 | loc.flatiron_prow | carl_mayhew: by the prow railing, stand
 1 o3 | W 31st St & Broadway | carl_mayhew: under the wholesaler's awning, stand
 1 o5 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
-1 o8 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
+1 o8 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; npc.sro_resident: in his slippers beside her chair, stand
 2 o1 | interior.corwin_lobby | bernard_ostrow: at the mailboxes, stand, faces the notice; odessa_pruitt: slot:resident_lobby, sit
 2 o2 | interior.corwin_lobby | vic_prentiss: inside the street door, stand; odessa_pruitt: slot:resident_lobby, sit, faces vic_prentiss
 2 o4 | interior.corwin_floor11 | walter_hollis: slot:hollis_bed, sit
@@ -131,7 +131,7 @@ ROWS = """
 27 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; dennis_wurtz: slot:public_bar, sit
 27 o3 | interior.varelas_office | dennis_wurtz: slot:cutter, stand
 27 o4 | loc.varelas_loft | jimmy_brannock: on the loading dock, lean
-27 o7 | loc.penn_station_lockers | -
+27 o7 | interior.penn_station_concourse | -
 27 o10 | interior.arden_lobby | tina_mercado: at the bar, stand
 28 o1 | interior.corwin_lobby | odessa_pruitt: by the door in her church hat, stand; carmen_arce: inside the street door, stand; bernard_ostrow: by the desk with a paper, stand
 28 o4 | W 34th St & 7th Ave | carmen_arce: at the front of the banner, stand; mei_lin_chow: beside carmen_arce, stand
@@ -144,7 +144,7 @@ ROWS = """
 30 o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: beside him with a pen, stand
 30 o6 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
 31 o1 | interior.arden_lobby | tina_mercado: slot:tina_table, sit; claudette_bijou: at the back table, sit; rita_haines: slot:bartender_rita, stand
-31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; npc.lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player with the club's women, stand, faces lonnie_gage
+31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; npc.lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player, stand, faces lonnie_gage
 31 o3 | loc.beauty_shop | rita_haines: on a folding chair in the front row with a pencil, sit, faces the player
 31 o4 | interior.hanyang_house | mi_sook_baek: slot:mi_sook_baek, sit
 31 o5 | interior.hanyang_house | mi_sook_baek: slot:mi_sook_baek, sit
@@ -178,8 +178,8 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
 
 # watched, not spoken to (missions 2, 24 Dec): the lead stops this many meters off; a car stands at the curb until the job ends
 # lead_slot: the seat the player's own character takes for the talk (missions 3, 24 Dec); within 4 m of where they stand
-EXTRA = {(31, "o5"): {"lead_slot": "kye_guest"}, (30, "o6"): {"lead_slot": "resident_lobby"}, (31, "o1"): {"lead_slot": "public_guest_lobby"},
-         (9, "o7"): {"watch": 16},
+EXTRA = {(7, "o3"): {"lead_slot": "carmen_visitor"}, (31, "o5"): {"lead_slot": "kye_guest"}, (30, "o6"): {"lead_slot": "resident_lobby"}, (31, "o1"): {"lead_slot": "public_guest_lobby"},
+         (9, "o7"): {"watch": 16}, (26, "o7"): {"car": {"vclass": "fire_engine", "model": "pumper", "lights": ["beacon", "head"]}},
          (18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
          (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black
 
@@ -292,7 +292,7 @@ def left_at(m, o):
     """Where the step before a dialogue leaves the player; None when it can't be known from the data."""
     os = m["objectives"]
     for p in reversed(os[:os.index(o)]):
-        at = p.get("to") or p.get("marker") or p.get("at")
+        at = p.get("cutTo") or p.get("to") or p.get("marker") or p.get("at")
         if at:
             return at.split(", ")[0]
         if p["type"] in LOOSE or p["type"] == "chase":

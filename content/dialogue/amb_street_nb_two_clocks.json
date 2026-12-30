@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_two_clocks",
+  "context": "Two friends who have finally found each other.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "defensive",
+      "text": "I said meet me under the clock.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "cool",
+      "text": "There are two clocks.",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.shopper",
+      "emotion": "working it out",
+      "text": "So we were both on time. For an hour.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

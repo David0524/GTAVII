@@ -1,6 +1,7 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as THREE from 'three/webgpu'; import { RoomFood } from '../src/food/RoomFood';
-import { mergeDishes, readDish } from '../src/food/dish'; import { shapeLight } from '../src/food/light'; import { FOOD_PLACES } from '../src/food/places'; import { BUDGET, STEPS_HIGH, chooseSteps } from '../src/food/FoodSet';
+import { mergeDishes, readDish } from '../src/food/dish'; import { shapeLight, sideLight } from '../src/food/light'; import { FOOD_PLACES } from '../src/food/places'; import { BUDGET, STEPS_HIGH, chooseSteps, reachOf } from '../src/food/FoodSet';
+import { CART_FOOD, underUmbrella } from '../src/food/CartFood';
 const load = (n: string) => { const b = fs.readFileSync(`public/food/${n}.bin`); return readDish(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
 const names = [...new Set(Object.values(FOOD_PLACES).flat().map((p) => p.dish))];
 
@@ -10,11 +11,11 @@ test('every dish that stands in a room is baked, sits on its table and gets ligh
   for (const n of names) {
     const d = load(n); assert.equal(d.steps.length, 3, n); assert.ok(d.sheet === '*' || fs.existsSync(`public/food/${d.sheet}.webp`) && fs.existsSync(`public/food/${d.sheet}_low.webp`));
     assert.ok(d.min[1] > -0.002 && d.min[1] < 0.004, `${n} floats or sinks: ${d.min[1]}`);
-    d.steps.forEach((s, i) => { assert.ok(s.index.length / 3 <= (n === 'hanyang' ? [20000, 4500, 1100] : [14000, 1850, 340])[i], `${n} step ${i}: ${s.index.length / 3}`); assert.ok(Math.max(...s.index) < s.n); });
+    d.steps.forEach((s, i) => { assert.ok(s.index.length / 3 <= (n.startsWith('hanyang') ? [20000, 4500, 1100] : [14000, 1850, 340])[i], `${n} step ${i}: ${s.index.length / 3}`); assert.ok(Math.max(...s.index) < s.n); });
   }
 });
 test('every baked dish keeps to its size, on a table or not', () => {
-  for (const f of fs.readdirSync('public/food').filter((q) => q.endsWith('.bin'))) { const n = f.slice(0, -4), d = load(n); assert.equal(d.name, n); assert.ok(d.sheet === '*' || fs.existsSync(`public/food/${d.sheet}.webp`), n); d.steps.forEach((q, i) => assert.ok(q.index.length / 3 <= (n === 'hanyang' ? [20000, 4500, 1100] : [14000, 1850, 340])[i], `${n} step ${i}`)); }
+  for (const f of fs.readdirSync('public/food').filter((q) => q.endsWith('.bin'))) { const n = f.slice(0, -4), d = load(n); assert.equal(d.name, n); assert.ok(d.sheet === '*' || fs.existsSync(`public/food/${d.sheet}.webp`), n); d.steps.forEach((q, i) => assert.ok(q.index.length / 3 <= (n.startsWith('hanyang') ? [20000, 4500, 1100] : [14000, 1850, 340])[i], `${n} step ${i}`)); }
 });
 test('a scene can put a plate down before its room exists, change its stage, and clear it', () => {
   const warn = console.warn; console.warn = () => undefined; const parent = new THREE.Group(), f = new RoomFood(parent, () => false, () => ({ fillUp: [], fillDown: [], key: [], dir: [0, 1, 0] })), eye = new THREE.Vector3(1, 1.5, 1), at = { x: 1, y: 0.75, z: 1, yaw: 0 };
@@ -40,4 +41,29 @@ test('near dishes are drawn in full while the budget lasts, the nearest first; n
 });
 test('measured light passes unchanged; a room without a direction gets lamps from above', () => {
   const m = { fillUp: [0.3, 0.3, 0.3], fillDown: [0.2, 0.2, 0.2], key: [0.5, 0.5, 0.5], dir: [1, 0, 0] }; assert.equal(shapeLight(m), m); const q = shapeLight({ ...m, key: [0, 0, 0] }); assert.ok(q.dir[1] > 0.7 && q.key[0] > 0.1);
+});
+
+test('whoever sits down in front of a plate sees that plate in full', () => {
+  for (const [room, list] of Object.entries(FOOD_PLACES)) list.forEach((p, i) => {
+    const d = list.map((q) => load(q.dish)), t = d.map((q) => q.steps.map((s) => s.index.length / 3)); if (t[i][0] < 6000 || /^(case|steam)_/.test(p.dish)) return;   // cups, forks and scraps may give way; nobody sits before a tray in the glass case
+    const x = p.x + Math.sin(p.yaw) * 0.56, z = p.z + Math.cos(p.yaw) * 0.56, y = p.y + 0.33, s = chooseSteps(list.map((q, k) => reachOf(q, d[k], x, y, z)), list.map(() => -1), STEPS_HIGH, t);
+    assert.equal(s[i], 0, `${room} ${p.dish}: ${s.join(' ')}`);
+  });
+});
+
+test('a street cart: one picture sheet, everything on its top and inside its case, light through the umbrella worked out', () => {
+  const top: Record<string, [number, number]> = { cart_hot_dog: [0.4, 0.75], cart_pretzel: [0.325, 0.6], cart_coffee: [0.4, 0.7] };
+  for (const [cart, list] of Object.entries(CART_FOOD)) {
+    const d = list.map((p) => load(p.dish)); assert.equal(new Set(d.map((q) => q.sheet).filter((s) => s !== '*')).size, 1, cart); assert.ok(list.length <= 64);
+    // a piece of paper may hang a little over its own footprint; nothing may stand in the air beside the cart
+    list.forEach((p, i) => { const r = Math.min(d[i].max[0] - d[i].min[0], d[i].max[2] - d[i].min[2]) / 2; assert.ok(Math.abs(p.x) + r * 0.8 <= top[cart][0] && Math.abs(p.z) + r * 0.8 <= top[cart][1], `${cart} ${p.dish} ${p.x} ${p.z}`); });
+    const t = d.map((q) => q.steps.map((s) => s.index.length / 3)), s = chooseSteps(list.map((_, i) => 0.5 + i * 0.05), list.map(() => -1), STEPS_HIGH, t); assert.ok(s.reduce((n, q, i) => n + (q < 0 ? 0 : t[i][q]), 0) <= BUDGET, cart);
+  }
+  const u = { x: -0.32, z: 0, top: 2.3, r: 1.05 }; assert.ok(underUmbrella({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, u)); assert.ok(!underUmbrella({ x: 0.3, y: 1, z: 0 }, { x: 0.9, y: 0.43, z: 0 }, u)); assert.ok(!underUmbrella({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, null));
+});
+
+test('light from behind the eater is swung to his side and keeps its strength on the table; light from the side or beyond is left alone', () => {
+  const m = { fillUp: [0.6, 0.5, 0.4], fillDown: [0.3, 0.3, 0.2], key: [1, 0.9, 0.8], dir: [0.568, 0.74, -0.361] }, q = sideLight(m, [1, 0]);
+  assert.ok(Math.abs(Math.hypot(...q.dir) - 1) < 1e-6 && q.dir[2] < -0.5 && Math.abs(q.dir[0]) < 0.25, 'to the side it was nearer to'); assert.ok(Math.abs(q.key[0] * q.dir[1] / (m.key[0] * m.dir[1]) - 1) < 0.01);
+  assert.equal(sideLight(m, [-1, 0]), m); assert.equal(sideLight(m, [0, 0]), m, 'people all round, or a piece in a hand');
 });

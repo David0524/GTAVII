@@ -17,7 +17,7 @@ def bowl(R, H, foot, seg):
     for prof, sgn in ((o, 1), (i, -1)):
         V, F, UV = [], [], []
         for k, (a, z) in enumerate(prof):
-            for q in range(seg + 1): t = 2 * math.pi * q / seg; V.append((a * math.cos(t), a * math.sin(t), z)); UV.append((q / seg, .02 + (.44 if sgn > 0 else .0) + .40 * k / (len(prof) - 1)))
+            for q in range(seg + 1): t = 2 * math.pi * q / seg; V.append((a * math.cos(t), a * math.sin(t), z)); UV.append((.012 + .976 * q / seg, .02 + (.44 if sgn > 0 else .0) + .40 * k / (len(prof) - 1)))
         s = seg + 1
         for k in range(len(prof) - 1):
             for q in range(seg): f = (k * s + q, (k + 1) * s + q, (k + 1) * s + q + 1, k * s + q + 1); F.append(f)
@@ -106,45 +106,60 @@ def kimchi(tris):
         o = k0.copy(); o.data = k0.data.copy(); bpy.context.scene.collection.objects.link(o); v = co(o); keep_verts(o, (v[:, 0] > x0) & (v[:, 0] < x1) & (abs(v[:, 1]) < .030)); drop_islands(o, 60); v = co(o); v -= [(x0 + x1) / 2, np.median(v[:, 1]), 0]; q = np.hypot(v[:, 0], v[:, 1]) / .034; v[:, 1] *= .92; v[:, 2] = v[:, 2] * 1.05 * (1 - .22 * np.clip(q, 0, 1) ** 2); set_co(o, v); o = decimated(o, tris); move(o, (dy * .1, dy), .0078, rot + .1); V2 = co(o); d_ = np.hypot(V2[:, 0], V2[:, 1]); lim = .0405; f_ = np.where(d_ > lim, lim / np.maximum(d_, 1e-9), 1); V2[:, :2] *= f_[:, None]; d_ = np.minimum(d_, lim); R_, H_, ft = ZB['side']; fl = np.interp(d_, [0, ft * .8, R_ * .66, R_ * .86, R_ * .95], [H_ * .14, H_ * .15, H_ * .27, H_ * .56, H_ * .87]) + .0007; V2[:, 2] = np.maximum(V2[:, 2], fl); set_co(o, V2); r.append(o)
     return r
 # ---- the table
+# how much is left: beef slices, rice (level, mound), soup level, kimchi pieces, greens
+STAGES = dict(hanyang=dict(beef=1., rice=(.040, .023), soup=.0432, kim=2, side=1.), hanyang_half=dict(beef=.40, rice=(.032, .014), soup=.0290, kim=1, side=.5), hanyang_end=dict(beef=.11, rice=None, soup=.0125, kim=0, side=.0)); Q = STAGES['hanyang']
+floor_ = lambda key, d: np.interp(d, *(lambda R, H, ft: ([0, ft * .8, R * .66, R * .86, R * .95, R * .985], [H * .14, H * .15, H * .27, H * .56, H * .87, H]))(*ZB[key]))
 ZB = dict(rice=(.0565, .052, .029), soup=(.0740, .058, .036), side=(.0480, .027, .027))
 def scene(k):
     sg = [28, 14, 7][k]; o = []; add = lambda ob, tile, w, s, at=None, dz=0, rot=0: o.append((move(ob, at, dz, rot) if at else ob, tile, w, s)); CH, BF, SD, KM, RC = (.5, .5, .25), (0, .5, .5), (.75, 0, .25), (0, 0, .5), (.5, 0, .25)
-    prof = [(r * .98, z) for r, z in RESTAURANT]; prof = prof if k == 0 else [prof[i] for i in ([0, 3, 5, 7, 9, 12, 15] if k == 1 else [0, 3, 8, 14])]; pl = plate(prof, [44, 18, 8][k], .1207); add(pl, (.75, .5, .25), .95, 0, AT['meat'])
-    bf, H = slices([37, 24, 9][k], [9, 5, 3][k], [4, 3, 2][k]); add(bf, BF, .70, .16, AT['meat'])
+    prof = [(r * .98, z) for r, z in RESTAURANT]; prof = prof if k == 0 else [prof[i] for i in ([0, 3, 5, 7, 9, 12, 15] if k == 1 else [0, 3, 8, 14])]; pl = plate(prof, [44, 18, 8][k], .1207); add(pl, PIC[name][1], .95, 0, AT['meat'])
+    bf, H = slices(max(2, round([37, 24, 9][k] * Q['beef'])), [9, 5, 3][k], [4, 3, 2][k]); add(bf, BF, .70, .16, AT['meat'])
     def scal(r, m):
         a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * .058; x, y = q * math.cos(a) * 1.1, q * math.sin(a) * .85; c = .19 / 60; ix, iy = min(59, int(x / c + 30)), min(59, int(y / c + 30)); z = max(H[ix, iy], .006) + .0012; t = r.uniform(0, 6.28); ln = r.uniform(.006, .013); d = np.array([math.cos(t), math.sin(t), r.normal(0, .15)]) * ln / 2; n_ = np.array([-math.sin(t), math.cos(t), 0]) * ln * r.uniform(-.2, .2); p = np.array([x, y, z]); return np.array([p - d, p + n_, p + d]), [.0012, .0019, .0011], [.0006] * 3
-    if k < 2: add(tubes([15, 7][k], 3, 4 if k == 0 else 3, scal, 14, (.05, .80, .1, .1)), SD, .8, .5, AT['meat'])
+    if k < 2: add(tubes(max(4, round([15, 7][k] * Q['beef'] ** .5)), 3, 4 if k == 0 else 3, scal, 14, (.05, .80, .1, .1)), SD, .8, .5, AT['meat'])
     for nm, key in (('rice', 'rice'), ('soup', 'soup'), ('kimchi', 'side'), ('sprouts', 'side'), ('spinach', 'side')):
         for b in bowl(*ZB[key], sg): add(b, CH, .95, .02, AT[nm])
     SQ = dict(sprouts=(0, .07, .46, .16), rice=(.51, .01, .48), spinach=(0, .52, .46, .46), soup=(.5, .5, .5))
     # rice: mounded above the lip, loose grains on its skin
-    add(heap(.0535, .040, .023, [9, 4, 2][k], [30, 14, 7][k], wob(.0012, 230), (.01, .01, .98)), RC, .60, .75, AT['rice'])
-    def grain(r, m): a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * .97; x, y = .0535 * q * math.cos(a), .0535 * q * math.sin(a); z = .040 + .023 * (1 - q ** 1.7) + .0009; t = r.uniform(0, 6.28); d = np.array([math.cos(t), math.sin(t), -.55 * q * math.cos(t - a)]) * .0029; p = np.array([x, y, z]); return np.array([p - d, p - d * .62, p + d * .62, p + d]), [.0007, .00125, .00125, .0007], [.0006, .0011, .0011, .0006]
-    if k == 0: add(tubes(74, 4, 3, grain, 6, (.3, .3, .1, .1)), RC, .62, .8, AT['rice'])
+    full = Q['side'] == 1; z_, h_ = Q['rice'] or (0, 0); Rr = .0535 if full else float(inside_r(*ZB['rice'])(z_)) * .99; dig = wob(.0012, 230) if full else (lambda x, y, w=wob(.0014, 230): w(x, y) - .021 / (1 + math.exp((math.hypot(x - .020, y + .024) - .026) / .0022)))          # half: dug into from the eater's side
+    if Q['rice']: add(heap(Rr, z_, h_, [9, 4, 2][k], [30, 14, 7][k], dig, (.01, .01, .98)), RC, .60, .75, AT['rice'])
+    def grain(r, m):
+        a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * .97
+        if Q['rice']: x, y = Rr * q * math.cos(a), Rr * q * math.sin(a); z = z_ + h_ * (1 - q ** 1.7) + .0009 + (0 if full else dig(x, y) * (1 - q ** 6))
+        else: q *= .046; x, y = q * math.cos(a), q * math.sin(a); z = float(floor_('rice', q)) + .0012; q = 0
+        t = r.uniform(0, 6.28); d = np.array([math.cos(t), math.sin(t), -.55 * q * math.cos(t - a)]) * .0029; p = np.array([x, y, z]); return np.array([p - d, p - d * .62, p + d * .62, p + d]), [.0007, .00125, .00125, .0007], [.0006, .0011, .0011, .0006]
+    if k == 0: add(tubes(74 if Q['rice'] else 26, 4, 3, grain, 6, (.3, .3, .1, .1)), RC, .62, .8, AT['rice'])
     # soup: white broth, scallion rings, a few shreds of beef breaking the surface
-    add(heap(.0672, .0432, 0, [4, 2, 1][k], [40, 16, 8][k], lambda x, y: 0, SQ['soup']), SD, .97, .15, AT['soup'])
-    def ring(r, m): a, q = r.normal(.8, 1.3), math.sqrt(r.random()) * .052; c = np.array([q * math.cos(a), q * math.sin(a), .0438]); R = r.uniform(.0022, .0042); t = np.linspace(0, 6.2832, 8 if k == 0 else 5); return np.c_[c[0] + R * np.cos(t), c[1] + R * np.sin(t) * r.uniform(.7, 1), np.full(len(t), c[2])], [.0006] * len(t), [.0010] * len(t)
-    add(tubes([20, 7, 1][k], 8, 3, ring, 7, (.05, .80, .1, .1)), SD, .9, .6, AT['soup'])
+    zs = Q['soup']; Rs = .0672 if full else float(inside_r(*ZB['soup'])(zs)) * .995; add(heap(Rs, zs, 0, [4, 2, 1][k], [40, 16, 8][k], lambda x, y: 0, SQ['soup']), SD, .97, .15, AT['soup'])
+    def ring(r, m): a, q = r.normal(.8, 1.3), math.sqrt(r.random()) * (.052 if full else Rs * .8); c = np.array([q * math.cos(a), q * math.sin(a), zs + .0006]); R = r.uniform(.0022, .0042); t = np.linspace(0, 6.2832, 8 if k == 0 else 5); return np.c_[c[0] + R * np.cos(t), c[1] + R * np.sin(t) * r.uniform(.7, 1), np.full(len(t), c[2])], [.0006] * len(t), [.0010] * len(t)
+    add(tubes(max(1, round([20, 7, 1][k] * (1 if full else .5 if Q['rice'] else .25))), 8, 3, ring, 7, (.05, .80, .1, .1)), SD, .9, .6, AT['soup'])
     # bean sprouts: heads and tails; spinach: wilted ribbons
+    sd_ = Q['side']; low = 0 if full else -.0075; ra = 1 if full else .74; put = lambda x, y, z: z + low if full else max(z + low, float(floor_('side', math.hypot(x, y))) + .0010) if sd_ else float(floor_('side', math.hypot(x, y))) + .0014
+    num = lambda n: n if full else max(1, round(n * (sd_ * .75 if sd_ else .09)))
     def sprout(r, m):
-        a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * .030; x, y = q * math.cos(a), q * math.sin(a); t = r.uniform(0, 6.28); K = 7 if k == 0 else 3; ln = r.uniform(.020, .038); bd = r.normal(0, 60); P = []
-        for i in range(K): e = math.hypot(x, y) / .044; e = min(e, .92); f = min(1, math.hypot(x, y) and .92 * .044 / max(math.hypot(x, y), 1e-6)); P.append((x * f, y * f, .0205 + .0145 * (1 - e ** 2) + r.uniform(0, .0032) * (1 if i in (0, K - 1) else .6))); t += bd * ln / K; x += math.cos(t) * ln / K; y += math.sin(t) * ln / K
+        a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * .030 * ra; x, y = q * math.cos(a), q * math.sin(a); t = r.uniform(0, 6.28); K = 7 if k == 0 else 3; ln = r.uniform(.020, .038); bd = r.normal(0, 60); P = []
+        for i in range(K): e = math.hypot(x, y) / .044; e = min(e, .92); f = min(1, math.hypot(x, y) and .92 * .044 / max(math.hypot(x, y), 1e-6)); P.append((x * f, y * f, put(x * f, y * f, .0205 + .0145 * (1 - e ** 2) * ra + r.uniform(0, .0032) * (1 if i in (0, K - 1) else .6)))); t += bd * ln / K; x += math.cos(t) * ln / K; y += math.sin(t) * ln / K
         w = [.0023, .0026] + [.00125] * (K - 3) + [.0004] * (K > 2); return np.array(P), w, w
-    add(heap(.0425, .018, .013, [5, 3, 2][k], [22, 12, 7][k], wob(.0012, 300), (.02, .255, .225)), SD, .7, .5, AT['sprouts']); add(tubes([62, 34, 5][k], 8, 3, sprout, 8, SQ['sprouts']), SD, .82, .65, AT['sprouts'])
+    hp = lambda h, w, tl: heap(.0425, .018, h, [5, 3, 2][k], [22, 12, 7][k], w, tl) if full else heap(.0350, .0115, h * .6, [5, 3, 2][k], [22, 12, 7][k], w, tl)
+    if sd_: add(hp(.013, wob(.0012, 300), (.02, .255, .225)), SD, .7, .5, AT['sprouts'])
+    add(tubes(num([62, 34, 5][k]), 8, 3, sprout, 8, SQ['sprouts']), SD, .82, .65, AT['sprouts'])
     def leaf(r, m):
-        a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * .031; x, y = q * math.cos(a), q * math.sin(a); t = r.uniform(0, 6.28); K = 6 if k == 0 else 3; ln = r.uniform(.018, .036); bd = r.normal(0, 90); P = []; W = r.uniform(.002, .0052)
-        for i in range(K): d_ = math.hypot(x, y); f = min(1, .041 / max(d_, 1e-6)); P.append((x * f, y * f, .0195 + .0140 * (1 - (min(d_, .041) / .044) ** 2) + r.uniform(-.0008, .0030))); t += bd * ln / K; x += math.cos(t) * ln / K; y += math.sin(t) * ln / K
+        a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * .031 * ra; x, y = q * math.cos(a), q * math.sin(a); t = r.uniform(0, 6.28); K = 6 if k == 0 else 3; ln = r.uniform(.018, .036); bd = r.normal(0, 90); P = []; W = r.uniform(.002, .0052)
+        for i in range(K): d_ = math.hypot(x, y); f = min(1, .041 / max(d_, 1e-6)); P.append((x * f, y * f, put(x * f, y * f, .0195 + .0140 * (1 - (min(d_, .041) / .044) ** 2) * ra + r.uniform(-.0008, .0030)))); t += bd * ln / K; x += math.cos(t) * ln / K; y += math.sin(t) * ln / K
         w = W * np.sin(np.linspace(.35, 2.8, K)); return np.array(P), w * r.uniform(.8, 1.3, K), np.full(K, .0008)
-    add(heap(.0425, .018, .012, [5, 3, 2][k], [22, 12, 7][k], wob(.0014, 260), SQ['spinach'][:2] + (.46,)), SD, .8, .3, AT['spinach']); add(tubes([50, 24, 4][k], 7, 3, leaf, 9, SQ['spinach']), SD, .92, .4, AT['spinach'])
-    for b in kimchi([850, 180, 30][k]): add(b, KM, .85, .5, AT['kimchi'])
+    [add(hp(.012, wob(.0014, 260), SQ['spinach'][:2] + (.46,)), SD, .8, .3, AT['spinach'])] if sd_ else 0; add(tubes(num([50, 24, 4][k]), 7, 3, leaf, 9, SQ['spinach']), SD, .92, .4, AT['spinach'])
+    for b in kimchi([850, 180, 30][k])[:Q['kim']]: add(b, KM, .85, .5, AT['kimchi'])
     # steel chopsticks and spoon at the right
     def stick(r, m): return np.array([(.158 + .008 * m, -.165, .0022), (.156 + .008 * m, .0 - .02, .0022)]) + [0, 0, 0], [.0030, .0014], [.0016, .0011]
     add(tubes(2, 2, 6 if k == 0 else 3, stick, 10, (0, .93, .4, .05)), CH, .97, 0)
     return o
-S0 = scene(0); tree = bvh([q[0] for q in S0]); m = 128; gg = ((np.arange(m) + .5) / m - .5) * 2 * .1207 / .985; GX, GY = np.meshgrid(gg, gg); GR = np.hypot(GX, GY); ao = np.ones(m * m); ok = GR.ravel() < .12; PZ = plate_z(GR.ravel() / .98); ao[ok] = openness(tree, np.c_[GX.ravel() + AT['meat'][0], GY.ravel() + AT['meat'][1], PZ][ok], np.tile([0., 0, 1], (ok.sum(), 1)))[:, 1]
-pl = plate_picture(512, None, [(.1120, .1138, (.18, .27, .50))], 12, None, R=.1207); ao = ndimage.zoom(ndimage.gaussian_filter(ao.reshape(m, m), .6), 4, order=1, mode='nearest', grid_mode=True); y, x = np.mgrid[0:512, 0:512]; R_ = np.hypot(x - 256, y - 256) / 252; sauce = smooth(.40, .55, noise(512, 5, 40) + .35 * (1 - R_ * 1.25)) * smooth(.70, .50, R_) * .8; pl = pl * (1 - sauce[..., None]) + pl * np.array([.50, .27, .11]) * sauce[..., None]; save_png(f'{out}/plate_beef.png', pl * (.12 + .88 * ao)[..., None])
-# a few big triangles under loose grains would turn black where one grain covers a corner: heaps see only their bowl
-soup_tree = bvh([q[0] for q in S0 if q[0].name.startswith('bowl') or q[0].name.startswith('plate')])
-def out_(k):
-    q_ = S0 if k == 0 else scene(k); print(k, [(q[0].name.split('.')[0], sum(len(p.vertices) - 2 for p in q[0].data.polygons)) for q in q_]); return join([arrays(q, t, soup_tree if s in (.15, .75, .8) else tree, w, s) for q, t, w, s in q_])
-write_dish(f'{out}/hanyang.bin', 'hanyang', [out_(0), out_(1), out_(2)], 'hanyang', dict(feet=[[x, -y, r, r] for x, y, r in ((*AT['meat'], .1207), *((*AT[k], ZB[b][0] * .86) for k, b in (('rice', 'rice'), ('soup', 'soup'), ('kimchi', 'side'), ('sprouts', 'side'), ('spinach', 'side'))))]))
+PIC = dict(hanyang=('plate_beef', (.75, .5, .25)), hanyang_half=('plate_beef_half', (.5, .25, .25)), hanyang_end=('plate_beef_end', (.75, .25, .25)))
+for name in STAGES:
+    Q = STAGES[name]
+    S0 = scene(0); tree = bvh([q[0] for q in S0]); m = 128; gg = ((np.arange(m) + .5) / m - .5) * 2 * .1207 / .985; GX, GY = np.meshgrid(gg, gg); GR = np.hypot(GX, GY); ao = np.ones(m * m); ok = GR.ravel() < .12; PZ = plate_z(GR.ravel() / .98); ao[ok] = openness(tree, np.c_[GX.ravel() + AT['meat'][0], GY.ravel() + AT['meat'][1], PZ][ok], np.tile([0., 0, 1], (ok.sum(), 1)))[:, 1]
+    pl = plate_picture(512, None, [(.1120, .1138, (.18, .27, .50))], 12, None, R=.1207); ao = ndimage.zoom(ndimage.gaussian_filter(ao.reshape(m, m), .6), 4, order=1, mode='nearest', grid_mode=True); y, x = np.mgrid[0:512, 0:512]; R_ = np.hypot(x - 256, y - 256) / 252; sauce = smooth(.40, .55, noise(512, 5, 40 + 3 * list(STAGES).index(name)) + .35 * (1 - R_ * 1.25)) * smooth(.70 + (.12 if name != 'hanyang' else 0), .50, R_) * .8; pl = pl * (1 - sauce[..., None]) + pl * np.array([.50, .27, .11]) * sauce[..., None]; save_png(f'{out}/{PIC[name][0]}.png', pl * (.12 + .88 * ao)[..., None])
+    # a few big triangles under loose grains would turn black where one grain covers a corner: heaps see only their bowl
+    soup_tree = bvh([q[0] for q in S0 if q[0].name.startswith('bowl') or q[0].name.startswith('plate')])
+    def out_(k):
+        q_ = S0 if k == 0 else scene(k); print(k, [(q[0].name.split('.')[0], sum(len(p.vertices) - 2 for p in q[0].data.polygons)) for q in q_]); return join([arrays(q, t, soup_tree if s in (.15, .75, .8) or (s == .02 and name == 'hanyang_end') else tree, w, s) for q, t, w, s in q_])
+    write_dish(f'{out}/{name}.bin', name, [out_(0), out_(1), out_(2)], 'hanyang', dict(feet=[[x, -y, r, r] for x, y, r in ((*AT['meat'], .1207), *((*AT[k], ZB[b][0] * .86) for k, b in (('rice', 'rice'), ('soup', 'soup'), ('kimchi', 'side'), ('sprouts', 'side'), ('spinach', 'side'))))]))

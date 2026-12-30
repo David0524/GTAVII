@@ -19,7 +19,9 @@ import {
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
 import { lightBlocks, lmTextures } from './lightmaps';
+import { roomColour, roomDetail } from './roomTextures';
 import { LM_RANGE, LM_WIN } from '../bake';
+import { frameUniform } from '../../render/frameUniform';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
 export interface InteriorLook { /** a television that is on, in the world: the middle of its screen (w = 1), and where it faces */ tv?: THREE.Vector4; tvDir?: THREE.Vector3; /** its light is traced: daylight at full strength (daylight.ts) */ traced?: boolean; /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
@@ -72,10 +74,10 @@ const lines = Fn(([f, w]: [N, N]) => {
 const filmBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); filmBlank.needsUpdate = true;
 const filmTexNodes: N[] = [];   // every compiled sampler of the screen source (one per material build)
 let filmSrc: THREE.Texture = filmBlank;
-export const filmUniforms = { mix: uniform(0), shot: uniform(-1), play: uniform(1) };
+export const filmUniforms = { mix: frameUniform(0), shot: frameUniform(-1), play: frameUniform(1) };
 /** Viewer adaptation (exteriors board 5d: lit rooms read as pale boxes from the bright street): 1 while the camera is inside an
  *  interior or at night, down to ~0.45 when looking in from the daytime street. Interiors.update eases it. */
-export const viewAdapt = uniform(1);
+export const viewAdapt = frameUniform(1);
 /** 1 while the camera is inside a room with traced light (Interiors.update eases it) */
 export const viewInside = { value: 0 };
 /** The rooms' answer to the camera's exposure. They are lit at an absolute level: a higher exposure (night) is scaled back, and from
@@ -582,10 +584,10 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const tuv = ultra ? select(isMarble!, uvv.div(tile).add(vec2(h21(slabId), h21(slabId.add(vec2(7.3, 1.9)))).mul(5.0)), uvv.div(tile)) : uvv.div(tile);
       const seamD = min(min(slabF.x, float(1).sub(slabF.x)).mul(slab.x), min(slabF.y, float(1).sub(slabF.y)).mul(slab.y));
       const seam = ultra ? select(isMarble!, float(1).sub(float(1).sub(smoothstep(0.0015, 0.0045, seamD)).mul(0.45)), float(1)) : float(1);
-      const a = texture(albedoArray, tuv).depth(layer).rgb;
+      const a = roomColour(albedoArray, tuv, layer);
       const meanS = texture(meanTex, vec2(layer.add(0.5).div(SLOTS.length), 0.5)).rgb;
       const mean = pow(max(meanS, vec3(0.02)), vec3(2.2));
-      const det = texture(detailArray, tuv).depth(layer);
+      const det = roomDetail(detailArray, tuv, layer);
       const nx = det.r.mul(2).sub(1), ny = det.g.mul(2).sub(1), nz = sqrt(max(float(0), float(1).sub(nx.mul(nx)).sub(ny.mul(ny))));
       const cavity = det.b.mul(0.35).add(0.65).mul(nz.mul(0.3).add(0.7));
       const lumA = dot(a, vec3(0.3, 0.59, 0.11)), lumM = dot(mean, vec3(0.3, 0.59, 0.11));
@@ -726,7 +728,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
     ];
     let lay: N = float(-1), tl: N = float(1), str: N = float(0);
     for (const [slot, t, k, cond] of G) { const li = slotIndex(slot); if (li < 0) continue; const cc = cond(); lay = select(cc, float(li), lay); tl = select(cc, float(t), tl); str = select(cc, float(k), str); }
-    const det = texture(detailArray, uvU.div(tl)).depth(max(lay, float(0)));
+    const det = roomDetail(detailArray, uvU.div(tl), max(lay, float(0)));
     const nxU = det.r.mul(2).sub(1), nyU = det.g.mul(2).sub(1);
     const nU = normalize(normalWorld.add(vec3(nxU, nyU, nxU.negate()).mul(0.35)));   // the scan's relief tilts the sheen
     const nv = abs(dot(nU, normalize(cameraPosition.sub(positionWorld))));

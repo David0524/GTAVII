@@ -1,0 +1,55 @@
+{
+  "_note": "The march up Broadway, M28 (Aug 23, 1974). Our own chants, call and answer; none is from a real march. One caller, the crowd answers. Quiet them while a named character speaks, and stop them all when Nick walks through the crowd (dlg.m28_owner).",
+  "mission": "mission.the_march",
+  "at": "Broadway, W 31st to W 34th St",
+  "chants": [
+    {
+      "id": "chant.in_front",
+      "who": "tenants",
+      "caller": {
+        "speaker": "npc.marcher",
+        "voice": "female",
+        "age": "older"
+      },
+      "call": "Who's that walking out in front?",
+      "answer": "Mrs. Pruitt! Mrs. Pruitt!",
+      "times": 3
+    },
+    {
+      "id": "chant.the_sheets",
+      "who": "tenants",
+      "caller": {
+        "speaker": "npc.marcher",
+        "voice": "female",
+        "age": "adult"
+      },
+      "call": "Who washed the sheets? Who swept the stairs?",
+      "answer": "We did! We did! And we live there!",
+      "times": 3
+    },
+    {
+      "id": "chant.the_key",
+      "who": "garment operators",
+      "caller": {
+        "speaker": "npc.marcher",
+        "voice": "female",
+        "age": "adult"
+      },
+      "call": "Feld went south and took the key!",
+      "answer": "Pay the women! One, two, three!",
+      "times": 3
+    },
+    {
+      "id": "chant.the_rent",
+      "who": "everybody",
+      "caller": {
+        "speaker": "npc.marcher",
+        "voice": "male",
+        "age": "older"
+      },
+      "call": "Is the rent paid?",
+      "answer": "Paid on Friday!",
+      "times": 4
+    }
+  ]
+}

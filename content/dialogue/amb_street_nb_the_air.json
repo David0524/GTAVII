@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_nb_the_air",
+  "context": "Two older neighbors with shopping.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "skeptical",
+      "text": "My son the dentist moved to Long Island. For the air.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "puzzled",
+      "text": "What does he do with it?",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

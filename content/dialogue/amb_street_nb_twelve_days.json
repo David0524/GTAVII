@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_twelve_days",
+  "context": "Two neighbors near the big post office.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "indignant",
+      "text": "Twelve days, this letter. From Brooklyn!",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "curious",
+      "text": "What's it say?",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.sro_resident",
+      "emotion": "flat",
+      "text": "'See you Sunday.' He came. He never mentioned it.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

@@ -3,23 +3,29 @@
  * OSM-placed poles in StreetFurniture, whose lenses ran on a clock the cars didn't obey. Every lit head
  * here is one the sim's cars and pedestrians obey.
  *
- *  - vehicle heads: dark-green steel pole, a three-lens head (red over amber over green) facing the
+ *  - vehicle heads: dark-olive steel pole, a yellow three-lens head (red over amber over green) facing the
  *    approach. One-way avenues also get the far-left head (altX/altZ), as in 1974.
  *  - pedestrian heads: a two-panel box at the crosswalk end (DONT WALK orange over WALK white), with the
  *    flashing DONT WALK clearance phase.
- * One InstancedMesh per part. Each lens reads its head's state from a per-instance attribute that is
+ * The poles with their housings are streets/poleKit models, one mesh per kind and distance step (streets/poleSet); all
+ * lenses of a kind are one more InstancedMesh each. Each lens reads its head's state from a per-instance attribute that is
  * re-uploaded only when some state changed.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, vec3, float, select, uniform, fract } from 'three/tsl';
+import { attribute, vec3, float, select, fract, texture, uv } from 'three/tsl';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { SignalHead } from '../sim';
+import { buildPedSignal, buildVehicleSignal, LENS_R, LENS_Y, LENS_Z, PANEL_H, PANEL_W, PANEL_Y, PANEL_Z } from './streets/poleKit';
+import { PoleSet, poleMatrices } from './streets/poleSet';
+import { pedWordMask } from './streets/pedWords';
 
-const POLE_GREEN = new THREE.Color(0.1, 0.13, 0.1), HOUSING = new THREE.Color(0.13, 0.15, 0.09);
-export const signalUniforms = { time: uniform(0) };
+export const signalUniforms = { time: frameUniform(0) };
+import { frameUniform } from '../render/frameUniform';
 
 type FNode = THREE.Node<'float'>;
-type SNode = THREE.Node<'float'>;
+/** the same value on every vertex */
+const fill = (g: THREE.BufferGeometry, name: string, v: number[]) => { const n = g.attributes.position.count, a = new Float32Array(n * v.length); for (let i = 0; i < n; i++) a.set(v, i * v.length); g.setAttribute(name, new THREE.BufferAttribute(a, v.length)); return g; };
 interface Mount { head: number; x: number; z: number; yaw: number }
 
 export class SignalHeads {
@@ -28,6 +34,7 @@ export class SignalHeads {
   private pedState!: THREE.InstancedBufferAttribute;
   private veh: Mount[] = []; private ped: Mount[] = [];
   private last = new Uint8Array(0);
+  private poles: PoleSet[] = [];
 
   constructor(heads: readonly SignalHead[]) {
     this.root.name = 'signalHeads';
@@ -41,60 +48,50 @@ export class SignalHeads {
     this.build();
   }
 
-  private place(mesh: THREE.InstancedMesh, list: Mount[]) {
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
-    list.forEach((s, i) => { q.setFromAxisAngle(up, s.yaw); p.set(s.x, heightAt(s.x, s.z) + CURB_HEIGHT, s.z); m.compose(p, q, one); mesh.setMatrixAt(i, m); });
-    mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.frustumCulled = true;
+  private place(name: string, geo: THREE.BufferGeometry, mat: THREE.Material, matrices: Float32Array) {
+    const mesh = new THREE.InstancedMesh(geo, mat, matrices.length / 16); mesh.name = name;
+    (mesh.instanceMatrix.array as Float32Array).set(matrices); mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere();
     this.root.add(mesh);
   }
+  private mounts(list: Mount[]) { return poleMatrices(list.map((s) => ({ x: s.x, y: heightAt(s.x, s.z) + CURB_HEIGHT, z: s.z, yaw: s.yaw }))); }
 
   private build() {
-    const std = (c: THREE.Color) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.3 });
-    // vehicle: pole + head housing with a visor-ish top; lenses on the -z face (faces the approach)
+    const state = float(attribute('sigState', 'float')) as FNode;
+    // states are whole numbers, but an interpolated 6 can arrive as 5.9999995: a plain equal() left specks in lit panels
+    const is = (k: FNode) => select(state.sub(k).abs().lessThan(0.5), float(1), float(0));
+    // vehicle: lenses on the -z face (faces the approach); each disc knows the state that lights it
     if (this.veh.length) {
-      const pole = new THREE.CylinderGeometry(0.08, 0.11, 4.4, 8).translate(0, 2.2, 0);
-      const house = new THREE.BoxGeometry(0.34, 1.0, 0.26).translate(0, 3.85, -0.12);
-      const pm = new THREE.InstancedMesh(pole, std(POLE_GREEN), this.veh.length); pm.name = 'signalPoles'; pm.castShadow = true;
-      const hm = new THREE.InstancedMesh(house, std(HOUSING), this.veh.length); hm.name = 'signalHousings'; hm.castShadow = true;
-      this.place(pm, this.veh); this.place(hm, this.veh);
-      const lens = (c: THREE.Color, y: number, lit: (s: FNode) => SNode) => {
-        const geo = new THREE.CircleGeometry(0.1, 12).rotateY(Math.PI).translate(0, y, -0.255);
-        geo.setAttribute('sigState', this.state);
-        const mat = new THREE.MeshBasicNodeMaterial();
-        mat.colorNode = vec3(c.r, c.g, c.b).mul(lit(float(attribute('sigState', 'float'))).mul(2.6).add(0.06));
-        const im = new THREE.InstancedMesh(geo, mat, this.veh.length); im.name = 'signalLens';
-        this.place(im, this.veh);
-      };
-      const is = (k: number) => (s: FNode) => select(s.equal(float(k)), float(1), float(0));
-      lens(new THREE.Color(1, 0.12, 0.05), 4.17, is(1));
-      lens(new THREE.Color(1, 0.6, 0.05), 3.85, is(2));
-      lens(new THREE.Color(0.25, 1, 0.55), 3.53, is(3));
+      const M = this.mounts(this.veh), set = new PoleSet('signalPoles', buildVehicleSignal(), M, 450); this.poles.push(set); this.root.add(set.root);
+      const discs = ([[1, 0.12, 0.05], [1, 0.6, 0.05], [0.25, 1, 0.55]]).map((c, k) => fill(fill(new THREE.CircleGeometry(LENS_R, 16).rotateY(Math.PI).translate(0, LENS_Y[k], LENS_Z), 'lensColor', c), 'lensState', [k + 1]));
+      const geo = mergeGeometries(discs); geo.deleteAttribute('uv'); geo.setAttribute('sigState', this.state);
+      const lit = is(attribute('lensState', 'float'));
+      const mat = new THREE.MeshBasicNodeMaterial(); mat.colorNode = vec3(attribute('lensColor', 'vec3')).mul(lit.mul(2.6).add(0.06));
+      this.place('signalLens', geo, mat, M);
     }
-    // pedestrian: short pole + two-panel box at 2.6 m
+    // pedestrian: a two-panel box at 2.65 m, the words cut in black panels
     if (this.ped.length) {
-      const pole = new THREE.CylinderGeometry(0.05, 0.07, 2.4, 6).translate(0, 1.2, 0);
-      const box = new THREE.BoxGeometry(0.4, 0.62, 0.22).translate(0, 2.65, -0.06);
-      const pm = new THREE.InstancedMesh(pole, std(POLE_GREEN), this.ped.length); pm.name = 'pedPoles';
-      const bm = new THREE.InstancedMesh(box, std(HOUSING), this.ped.length); bm.name = 'pedHousings';
-      this.place(pm, this.ped); this.place(bm, this.ped);
+      const M = this.mounts(this.ped), set = new PoleSet('pedPoles', buildPedSignal(), M, 300); this.poles.push(set); this.root.add(set.root);
+      const panels = ([[1, 0.42, 0.08], [0.85, 0.9, 0.95]]).map((c, k) => {
+        const g = fill(fill(new THREE.PlaneGeometry(PANEL_W, PANEL_H).rotateY(Math.PI).translate(0, PANEL_Y[k], PANEL_Z), 'lensColor', c), 'lensState', [k]);
+        const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) / 2 + (k === 0 ? 0.5 : 0)); // DONT WALK is the mask's upper half
+        return g;
+      });
+      const geo = mergeGeometries(panels); geo.setAttribute('sigState', this.pedState);
+      const { data, width, height } = pedWordMask(), tex = new THREE.DataTexture(data, width, height, THREE.RedFormat, THREE.UnsignedByteType); tex.name = 'signals:pedWords';
+      tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.anisotropy = 4; tex.needsUpdate = true;
       const blink = fract(signalUniforms.time.mul(1.0)).lessThan(0.5);
-      const panel = (c: THREE.Color, y: number, lit: (s: FNode) => SNode) => {
-        const geo = new THREE.PlaneGeometry(0.32, 0.24).rotateY(Math.PI).translate(0, y, -0.175);
-        geo.setAttribute('sigState', this.pedState);
-        const mat = new THREE.MeshBasicNodeMaterial();
-        mat.colorNode = vec3(c.r, c.g, c.b).mul(lit(float(attribute('sigState', 'float'))).mul(2.2).add(0.05));
-        const im = new THREE.InstancedMesh(geo, mat, this.ped.length); im.name = 'pedPanel';
-        this.place(im, this.ped);
-      };
       // 4 DONT WALK steady, 5 DONT WALK flashing (clearance), 6 WALK
-      panel(new THREE.Color(1, 0.42, 0.08), 2.8, (s: FNode) => select(s.equal(float(4)), float(1), select(s.equal(float(5)).and(blink), float(1), float(0))));
-      panel(new THREE.Color(0.85, 0.9, 0.95), 2.5, (s: FNode) => select(s.equal(float(6)), float(1), float(0)));
+      const dont = is(float(4)).max(is(float(5)).mul(select(blink, float(1), float(0))));
+      const lit = select(float(attribute('lensState', 'float')).lessThan(0.5), dont, is(float(6)));
+      const mat = new THREE.MeshBasicNodeMaterial(); mat.colorNode = vec3(attribute('lensColor', 'vec3')).mul(texture(tex, uv()).r.mul(lit.mul(2.2).add(0.06)).add(0.012));
+      this.place('pedPanel', geo, mat, M);
     }
   }
 
-  /** states: Simulation.signalStates() (one byte per head). */
-  update(dt: number, states: Uint8Array) {
+  /** states: Simulation.signalStates() (one byte per head). `cam`: the poles' distance steps follow it. */
+  update(dt: number, states: Uint8Array, cam?: THREE.Vector3) {
     signalUniforms.time.value += dt;
+    if (cam) for (const p of this.poles) p.update(cam, dt);
     if (states.length === this.last.length) {
       let same = true; for (let i = 0; i < states.length; i++) if (states[i] !== this.last[i]) { same = false; break; }
       if (same) return;

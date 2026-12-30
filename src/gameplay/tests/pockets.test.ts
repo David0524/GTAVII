@@ -50,3 +50,9 @@ test('an officer who sees him strike the first blow of a story fight calls it an
     for (const y of [0, Math.PI]) { cop.yaw = y; M.emit('hit', { attacker: r.g.suspect()!.id, target: a.id, damage: 1, region: 'torso', kind: 'light', blocked: false, counter: false, push: [0, 1] }); } return r.g.policeSys.reports.length; };
   assert.equal(go(false), 1); assert.equal(go(true), 0);
 });
+test('a telephone in a room is offered only inside and right before it; a booth in the street from two steps off', () => {
+  const r = rig(T, { armed: false }), g = r.g, kind = (x: number, z: number, indoors: boolean) => { r.pos[0] = x; r.pos[2] = z; g.setContext({ indoors }); return g.contextAction()?.kind ?? null; };
+  g.addReportPoint({ id: 'in', kind: 'payphone', x: 40, z: 0, broken: false, room: 'b436s2', y: 0 }); g.addReportPoint({ id: 'out', kind: 'payphone', x: 80, z: 0, broken: false });
+  assert.notEqual(kind(41, 0, false), 'usePhone', 'through the wall'); assert.notEqual(kind(42, 0, true), 'usePhone', 'in the doorway'); assert.equal(kind(41, 0, true), 'usePhone'); assert.equal(kind(82, 0, false), 'usePhone');
+});
+test('what he has drunk, eaten or smoked is said in a word', async () => { const { downWord } = await import('../items/edible'); assert.equal(downWord('Coffee', 'drink'), 'You drank the coffee.'); assert.equal(downWord('A cruller', 'eat'), 'You ate the cruller.'); assert.equal(downWord('BLT on toast', 'eat'), 'You ate the BLT on toast.'); });

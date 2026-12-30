@@ -95,7 +95,7 @@
     "guests": [
       {
         "id": "g.strauss",
-        "name": "Leon Strauss (Philadelphia, department-store buyer)",
+        "name": "Leon Strauss",
         "key": true,
         "likes": [
           "g.lindqvist"
@@ -106,7 +106,7 @@
       },
       {
         "id": "g.lindqvist",
-        "name": "Edda Lindqvist (Minneapolis, furs for cold winters)",
+        "name": "Edda Lindqvist",
         "key": true,
         "likes": [
           "g.strauss",
@@ -116,7 +116,7 @@
       },
       {
         "id": "g.kettering",
-        "name": "Ambrose Kettering (Dallas, money, no taste)",
+        "name": "Ambrose Kettering",
         "key": true,
         "likes": [
           "g.marchetti"
@@ -127,7 +127,7 @@
       },
       {
         "id": "g.dubois",
-        "name": "Lucien Dubois (Montreal, old-world, sharp eye)",
+        "name": "Lucien Dubois",
         "key": false,
         "likes": [
           "g.lindqvist"
@@ -138,7 +138,7 @@
       },
       {
         "id": "g.marchetti",
-        "name": "Rosa Marchetti (Boston, a small chain of salons)",
+        "name": "Rosa Marchetti",
         "key": false,
         "likes": [
           "g.kettering",
@@ -148,7 +148,7 @@
       },
       {
         "id": "char.stavros_kallis",
-        "name": "Stavros Kallis (the rival, uninvited, smiling)",
+        "name": "Stavros Kallis",
         "key": false,
         "likes": [],
         "feuds": [
@@ -157,7 +157,7 @@
       },
       {
         "id": "g.okafor",
-        "name": "Daniel Okafor (Atlanta, a new buyer everyone underrates)",
+        "name": "Daniel Okafor",
         "key": false,
         "likes": [
           "g.dubois"

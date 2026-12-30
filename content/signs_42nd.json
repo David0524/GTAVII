@@ -1,0 +1,395 @@
+{
+ "_note": "Built by narrative/tools/build_42nd.py; edit there. Invented names for shops that carried only a trade. `replaces` is the trade word on that house's front today. Trades are guesses except at 636 and 660 Eighth Avenue, where exteriors 4 found them on photographs. Every other trade-only sign of the list stays plain.",
+ "shops": [
+  {
+   "id": "shopsign.42_try_the_knob",
+   "mapIds": [
+    2876
+   ],
+   "address": "218 West 42nd Street",
+   "replaces": "LOCKS",
+   "sign": "TRY THE KNOB",
+   "small": "LOCKS · GATES · OPINIONS"
+  },
+  {
+   "id": "shopsign.42_big_head_hats",
+   "mapIds": [
+    920028
+   ],
+   "address": "233 West 42nd Street",
+   "replaces": "HATS",
+   "sign": "BIG HEAD HATS",
+   "small": "ALL SIZES, UP"
+  },
+  {
+   "id": "shopsign.42_slow_elevator",
+   "mapIds": [
+    920028
+   ],
+   "address": "233 West 42nd Street",
+   "replaces": "BAR",
+   "sign": "SLOW ELEVATOR",
+   "small": "BAR · THERE'S NO ELEVATOR"
+  },
+  {
+   "id": "shopsign.42_blinked_again",
+   "mapIds": [
+    920028
+   ],
+   "address": "233 West 42nd Street",
+   "replaces": "CAMERAS",
+   "sign": "BLINKED AGAIN",
+   "small": "CAMERAS · FILM"
+  },
+  {
+   "id": "shopsign.42_sauce_on_tie",
+   "mapIds": [
+    920028
+   ],
+   "address": "233 West 42nd Street",
+   "replaces": "PIZZA",
+   "sign": "SAUCE ON TIE",
+   "small": "PIZZA BY THE SLICE"
+  },
+  {
+   "id": "shopsign.42_mostly_static",
+   "mapIds": [
+    920028
+   ],
+   "address": "233 West 42nd Street",
+   "replaces": "RADIOS",
+   "sign": "MOSTLY STATIC",
+   "small": "RADIOS · REPAIRS"
+  },
+  {
+   "id": "shopsign.42_pack_regret",
+   "mapIds": [
+    920031
+   ],
+   "address": "245 West 42nd Street",
+   "replaces": "LUGGAGE",
+   "sign": "PACK & REGRET",
+   "small": "SUITCASES · TRUNKS"
+  },
+  {
+   "id": "shopsign.42_half_a_size_up",
+   "mapIds": [
+    920031
+   ],
+   "address": "245 West 42nd Street",
+   "replaces": "SHOES",
+   "sign": "HALF A SIZE UP",
+   "small": "MEN'S SHOES $9.95"
+  },
+  {
+   "id": "shopsign.42_plaid_on_plaid",
+   "mapIds": [
+    920036
+   ],
+   "address": "660 Eighth Avenue",
+   "replaces": "MEN'S WEAR",
+   "sign": "PLAID ON PLAID",
+   "small": "MEN'S WEAR · NO RETURNS"
+  },
+  {
+   "id": "shopsign.42_lens_cap_on",
+   "mapIds": [
+    920036
+   ],
+   "address": "660 Eighth Avenue",
+   "replaces": "CAMERAS",
+   "sign": "LENS CAP ON",
+   "small": "CAMERAS · LIGHTERS"
+  },
+  {
+   "id": "shopsign.42_wish_i_wasnt",
+   "mapIds": [
+    920036
+   ],
+   "address": "660 Eighth Avenue",
+   "replaces": "SOUVENIRS",
+   "sign": "WISH I WASN'T",
+   "small": "SOUVENIRS · POSTCARDS"
+  },
+  {
+   "id": "shopsign.42_let_it_out",
+   "mapIds": [
+    5126
+   ],
+   "address": "220 West 42nd Street",
+   "replaces": "TAILOR",
+   "sign": "LET IT OUT",
+   "small": "TAILOR · SEATS REWOVEN"
+  },
+  {
+   "id": "shopsign.42_brown_bag",
+   "mapIds": [
+    5126
+   ],
+   "address": "220 West 42nd Street",
+   "replaces": "LIQUORS",
+   "sign": "BROWN BAG",
+   "small": "WINES & LIQUORS"
+  },
+  {
+   "id": "shopsign.42_page_missing",
+   "mapIds": [
+    5126
+   ],
+   "address": "220 West 42nd Street",
+   "replaces": "BOOKS",
+   "sign": "PAGE MISSING",
+   "small": "BOOKS · USED, BARELY"
+  },
+  {
+   "id": "shopsign.42_sorry_dear",
+   "mapIds": [
+    3960
+   ],
+   "address": "89 East 42nd Street",
+   "replaces": "FLOWERS",
+   "sign": "SORRY, DEAR",
+   "small": "FLOWERS FOR THE LATE TRAIN"
+  },
+  {
+   "id": "shopsign.42_down_at_heel",
+   "mapIds": [
+    3960
+   ],
+   "address": "89 East 42nd Street",
+   "replaces": "SHOE REPAIR",
+   "sign": "DOWN AT HEEL",
+   "small": "SHOE REPAIR WHILE YOU RUN"
+  },
+  {
+   "id": "shopsign.42_the_other_bag",
+   "mapIds": [
+    3960
+   ],
+   "address": "89 East 42nd Street",
+   "replaces": "LUGGAGE",
+   "sign": "THE OTHER BAG",
+   "small": "LUGGAGE · TRUNKS"
+  },
+  {
+   "id": "shopsign.42_close_enough",
+   "mapIds": [
+    3960
+   ],
+   "address": "89 East 42nd Street",
+   "replaces": "BARBER",
+   "sign": "CLOSE ENOUGH",
+   "small": "A SHAVE BEFORE THE 5:29"
+  },
+  {
+   "id": "shopsign.42_fresh_tie",
+   "mapIds": [
+    3960
+   ],
+   "address": "89 East 42nd Street",
+   "replaces": "TIES",
+   "sign": "FRESH TIE",
+   "small": "FOR THE SAME OLD SUIT"
+  },
+  {
+   "id": "shopsign.42_two_stop_novel",
+   "mapIds": [
+    3960
+   ],
+   "address": "89 East 42nd Street",
+   "replaces": "BOOKS",
+   "sign": "TWO-STOP NOVEL",
+   "small": "BOOKS FOR THE LOCAL"
+  },
+  {
+   "id": "shopsign.42_ninth_refill",
+   "mapIds": [
+    3842
+   ],
+   "address": "625 Eighth Avenue",
+   "replaces": "COFFEE SHOP",
+   "sign": "NINTH REFILL",
+   "small": "COFFEE SHOP"
+  },
+  {
+   "id": "shopsign.42_cuffed",
+   "mapIds": [
+    6130
+   ],
+   "address": "641-649 Eighth Avenue",
+   "replaces": "MEN'S WEAR",
+   "sign": "CUFFED",
+   "small": "MEN'S WEAR · HEMS"
+  },
+  {
+   "id": "shopsign.42_stool_pigeon",
+   "mapIds": [
+    6132
+   ],
+   "address": "655-661 Eighth Avenue",
+   "replaces": "LUNCHEONETTE",
+   "sign": "STOOL PIGEON",
+   "small": "LUNCHEONETTE"
+  },
+  {
+   "id": "shopsign.42_winds_fault",
+   "mapIds": [
+    6132
+   ],
+   "address": "655-661 Eighth Avenue",
+   "replaces": "HATS",
+   "sign": "WIND'S FAULT",
+   "small": "HATS · REPLACED"
+  },
+  {
+   "id": "shopsign.42_one_leg_first",
+   "mapIds": [
+    6132
+   ],
+   "address": "655-661 Eighth Avenue",
+   "replaces": "TAILOR",
+   "sign": "ONE LEG FIRST",
+   "small": "TAILOR · PANTS A SPECIALTY"
+  },
+  {
+   "id": "shopsign.42_round_square",
+   "mapIds": [
+    416
+   ],
+   "address": "200-204 West 42nd Street",
+   "replaces": "PIZZA",
+   "sign": "ROUND & SQUARE",
+   "small": "PIZZA · HOT"
+  },
+  {
+   "id": "shopsign.42_still_mooing",
+   "mapIds": [
+    416
+   ],
+   "address": "200-204 West 42nd Street",
+   "replaces": "STEAKS",
+   "sign": "STILL MOOING",
+   "small": "STEAK, POTATO $1.89"
+  },
+  {
+   "id": "shopsign.42_new_bottoms",
+   "mapIds": [
+    920143
+   ],
+   "address": "206-212 West 42nd Street",
+   "replaces": "SHOE REPAIR",
+   "sign": "NEW BOTTOMS",
+   "small": "SHOE REPAIR"
+  },
+  {
+   "id": "shopsign.42_greetings_from",
+   "mapIds": [
+    920143
+   ],
+   "address": "206-212 West 42nd Street",
+   "replaces": "SOUVENIRS",
+   "sign": "GREETINGS FROM",
+   "small": "SOUVENIRS · FILL IT IN"
+  },
+  {
+   "id": "shopsign.42_one_strap_left",
+   "mapIds": [
+    3845
+   ],
+   "address": "676 Eighth Avenue",
+   "replaces": "LUGGAGE",
+   "sign": "ONE STRAP LEFT",
+   "small": "LUGGAGE · CHEAP"
+  },
+  {
+   "id": "shopsign.42_burnt_roof",
+   "mapIds": [
+    920148
+   ],
+   "address": "668 Eighth Avenue",
+   "replaces": "PIZZA",
+   "sign": "BURNT ROOF",
+   "small": "OF YOUR MOUTH · PIZZA"
+  },
+  {
+   "id": "shopsign.42_eighty_proof",
+   "mapIds": [
+    920002
+   ],
+   "address": "636 Eighth Avenue",
+   "replaces": "LIQUOR STORE",
+   "sign": "EIGHTY PROOF",
+   "small": "LIQUOR STORE"
+  },
+  {
+   "id": "shopsign.42_eat_it_walking",
+   "mapIds": [
+    920002
+   ],
+   "address": "636 Eighth Avenue",
+   "replaces": "FOOD SHOP",
+   "sign": "EAT IT WALKING",
+   "small": "HEROES · COLD DRINKS"
+  },
+  {
+   "id": "shopsign.42_saint_nobodys",
+   "mapIds": [
+    920002
+   ],
+   "address": "636 Eighth Avenue",
+   "replaces": "BAR  CAFE",
+   "sign": "SAINT NOBODY'S",
+   "small": "BAR · CAFE"
+  },
+  {
+   "id": "shopsign.42_something_temporary",
+   "mapIds": [
+    920001
+   ],
+   "address": "620 Eighth Avenue",
+   "replaces": "EMPLOYMENT AGENCY",
+   "sign": "SOMETHING TEMPORARY",
+   "small": "EMPLOYMENT AGENCY"
+  },
+  {
+   "id": "shopsign.42_church_pants",
+   "mapIds": [
+    920001
+   ],
+   "address": "620 Eighth Avenue",
+   "replaces": "MEN'S WEAR",
+   "sign": "CHURCH PANTS",
+   "small": "MEN'S WEAR"
+  },
+  {
+   "id": "shopsign.42_back_by_six",
+   "mapIds": [
+    920001
+   ],
+   "address": "620 Eighth Avenue",
+   "replaces": "PARCELS",
+   "sign": "BACK BY SIX",
+   "small": "PARCELS CHECKED 25¢"
+  },
+  {
+   "id": "shopsign.42_spare_collar",
+   "mapIds": [
+    900054
+   ],
+   "address": "24 East 42nd Street",
+   "replaces": "HABERDASHER",
+   "sign": "SPARE COLLAR",
+   "small": "HABERDASHER"
+  },
+  {
+   "id": "shopsign.42_lunch_period",
+   "mapIds": [
+    984
+   ],
+   "address": "566 Ninth Avenue",
+   "replaces": "LUNCH",
+   "sign": "LUNCH, PERIOD",
+   "small": "NO SUBSTITUTIONS"
+  }
+ ]
+}

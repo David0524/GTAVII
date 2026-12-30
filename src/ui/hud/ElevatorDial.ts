@@ -44,8 +44,10 @@ export class ElevatorDial {
     this.shown = -1;
   }
 
+  /** a film or a menu has the screen */
+  covered = false;
   set(s: ElevatorDialState | null) {
-    if (!s || !s.stops.length) { if (this.el.style.display !== 'none') { this.el.classList.remove('on'); this.el.style.display = 'none'; } return; }
+    if (this.covered || !s || !s.stops.length) { if (this.el.style.display !== 'none') { this.el.classList.remove('on'); this.el.style.display = 'none'; } return; }
     const key = s.stops.join('|');
     if (key !== this.key) { this.key = key; this.build(s.stops); }
     if (this.el.style.display === 'none') { this.el.style.display = ''; requestAnimationFrame(() => this.el.classList.add('on')); }

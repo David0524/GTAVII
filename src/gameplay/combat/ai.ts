@@ -1,4 +1,5 @@
 import { FIGHT, type FightLevel } from '../missions/combat';
+import { type Lesson } from './lesson';
 import { Emitter } from '../core/events';
 import type { Rng } from '../core/rng';
 import { clamp, wrapAngle, type V3 } from '../core/vec';
@@ -60,6 +61,7 @@ export interface Agent {
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
   /** the story's level for his fight (missions/combat.ts FIGHT), */
+  /** a fight in which the player learns: rounds (lesson.ts) */ lesson?: Lesson;
   level?: FightLevel; /** which way he goes round while another strikes */ round?: number; /** his last blow */ swungAt?: number;
   /** where he was, up to 2 s ago, while running away */
   fleeBox?: { t: number; x: number; z: number };
@@ -77,6 +79,7 @@ export interface Agent {
 export interface CombatTarget { id: string; pos: V3; vel: [number, number]; team: 'player' | 'enemy'; alive: boolean; inCover: boolean; stance: 'stand' | 'crouch' | 'down'; /** footstep noise radius (m) this frame */ noise?: number; /** 0..1 light at their position */ light?: number }
 
 export interface AiEvents extends Record<string, unknown> {
+  /** the one blow of a round is on its way (lesson.ts) */ lessonSwing: { id: string; n: number };
   bark: { id: string; bark: Bark; at: V3 };
   fire: { id: string; origin: V3; dir: V3; gun: Gun };
   meleeStart: { id: string };
@@ -240,6 +243,24 @@ export class CombatAI extends Emitter<AiEvents> {
     if (!h || !h.alive || h.knockedOut || h.wounded || h.state !== 'charge' || (t.swung >= t.since && this.clock - t.swung > 0.95) || (this.clock - t.since > 4 && far > 1.6 && d < far)) { t.id = a.id; t.since = this.clock; t.next = Math.max(t.next, this.clock + 0.25); }
     return t;
   }
+  /** a round of the lesson; false: another of them has the player now, and he goes round them as in any fight */
+  private rounds(a: Agent, L: Lesson, tgt: CombatTarget, dt: number, ctx: AiCtx): boolean {
+    const f = ctx.melee.fighters.get(a.id); if (!f) return true;
+    let turn = this.turns.get(tgt.id); const first = [...this.agents.values()].find((b) => b.lesson && b.squad === a.squad && b.alive && !b.knockedOut && !b.wounded);
+    if (!turn) this.turns.set(tgt.id, turn = { id: a.id, next: 0, swung: -1, since: this.clock }); if (first) turn.id = first.id;
+    if (first && first !== a) { f.blocking = false; return false; }
+    const d = Math.hypot(tgt.pos[0] - a.pos[0], tgt.pos[2] - a.pos[2]), idle = f.state === 'idle' || (f.state === 'recover' && ctx.melee.canAct(f)); f.pos = a.pos;
+    const was = L.phase, { swing } = L.step(dt, d < 1.35, idle); if (was !== L.phase && L.phase === 'swing') this.emit('lessonSwing', { id: a.id, n: L.swings });
+    if (L.phase === 'back') { // both hands up, and out of reach
+      f.blocking = f.state === 'idle' || f.state === 'recover'; f.blockStart = -1e9; this.face(a, tgt.pos, dt);
+      if (d < 2.6 && f.state !== 'down' && f.state !== 'stagger') { const u = d || 1; this.moveTo(a, [tgt.pos[0] + ((a.pos[0] - tgt.pos[0]) / u) * 3, tgt.pos[2] + ((a.pos[2] - tgt.pos[2]) / u) * 3], 3.2, dt, ctx); } this.face(a, tgt.pos, dt); f.yaw = a.yaw; return true;
+    }
+    f.blocking = false; f.steady = L.phase === 'swing' && (!L.swung || f.state === 'windup' || f.state === 'active'); // (his one blow is not lost to a slap)
+    if (d > 1.25 && f.state === 'idle') this.moveTo(a, [tgt.pos[0], tgt.pos[2]], d > 3.2 ? 4.4 : L.phase === 'swing' ? 2.8 : 1.4, dt, ctx); else this.face(a, tgt.pos, dt);
+    f.yaw = a.yaw;
+    if (swing) { a.swungAt = turn.swung = this.clock; ctx.melee.attack(a.id, L.swings % 2 ? 'light' : 'heavy'); this.emit('meleeStart', { id: a.id }); }
+    return true;
+  }
   private hostileTargets(a: Agent, ctx: AiCtx) { return ctx.targets.filter((t) => t.alive && (a.faction === 'muscle' ? t.team === 'enemy' : t.team === 'player')); }
 
   private allocateTokens(ctx: AiCtx) {
@@ -289,6 +310,7 @@ export class CombatAI extends Emitter<AiEvents> {
     // 'retreated' out of the open lobby door while still holding Teddy up, and was 39 m away when the bot reached the desk)
     if (a.holdUp && a.patience !== undefined && sees) { const was = a.patience; a.patience -= 0.25; const w = a.warnAt ?? PATIENCE_WARN; if (was > w && a.patience <= w) this.bark(a, 'charge', 0); if (a.patience <= 0) { a.holdUp = false; this.began = this.clock; } }
     if (a.holdUp) { a.firing = false; if (st !== 'alert') this.setState(a, 'alert'); return; }
+    if (a.lesson) { a.firing = false; if (st !== 'charge') this.setState(a, 'charge'); return; } // (he neither runs nor shoots: he is there to be learned from)
     // --- morale gates (surrender / flee / retreat)
     const size = this.squadSize.get(a.squad) ?? 1;
     const alive = this.squadAlive.get(a.squad) ?? 1;
@@ -400,6 +422,7 @@ export class CombatAI extends Emitter<AiEvents> {
       case 'charge': {
         if (!tgt) break;
         a.stance = 'stand';
+        if (a.lesson && this.rounds(a, a.lesson, tgt, dt, ctx)) break;
         const d = Math.hypot(tgt.pos[0] - a.pos[0], tgt.pos[2] - a.pos[2]), turn = this.meleeTurn(a, tgt, d);
         if (turn.id !== a.id && d < 4.5) { // not his turn: he keeps out of reach and goes round, towards the side where there is room
           this.face(a, tgt.pos, dt); const k = Math.atan2(a.pos[0] - tgt.pos[0], a.pos[2] - tgt.pos[2]) + (a.round ??= this.rng.next() < 0.5 ? -1 : 1) * 0.45, q: [number, number] = [tgt.pos[0] + Math.sin(k) * 2.5, tgt.pos[2] + Math.cos(k) * 2.5];

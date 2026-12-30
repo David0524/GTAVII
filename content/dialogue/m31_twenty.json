@@ -1,6 +1,6 @@
 {
   "id": "dlg.m31_twenty",
-  "context": "M31 o2a. The sidewalk outside the shop, W 37th. Lonnie and two of his men in the doorway; then the club comes round the corner behind Delphine.",
+  "context": "M31 o2a. The sidewalk outside the shop, W 37th. Lonnie and two of his men in the doorway; then Claudette comes round the corner behind Delphine, alone and in no hurry.",
   "lines": [
     {
       "id": "l1",
@@ -12,7 +12,7 @@
       "id": "l2",
       "speaker": "char.claudette_bijou",
       "emotion": "steady",
-      "text": "Twenty of us, Lonnie. You always wanted to know who's in the club. Count."
+      "text": "Hello, boys. I know both your mothers. So do nineteen other women."
     },
     {
       "id": "l3",

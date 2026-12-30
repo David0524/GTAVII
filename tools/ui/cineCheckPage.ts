@@ -1,8 +1,8 @@
 /** Runs in the game's page (vite serves it): measures the frame a cutscene is showing. Used by tools/ui/cineCheck.ts. */
 import * as THREE from 'three/webgpu';
-import { inCrown, leavesBetween, type Tree } from './treesInShot';
+import { asDrawn, inCrown, leavesBetween, type Tree } from './treesInShot';
 
-const TREES: Tree[] = (await fetch('/data/parks.json').then((r) => r.json()).catch(() => ({ trees: [] }))).trees ?? [];
+const TREES: Tree[] = asDrawn((await fetch('/data/parks.json').then((r) => r.json()).catch(() => ({ trees: [] }))).trees ?? []);
 
 type V = [number, number, number];
 interface Sample { shot: string; t: number; type?: string; line?: string; speaker?: string; faults: string[]; m: Record<string, unknown> }

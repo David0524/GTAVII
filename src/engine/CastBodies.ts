@@ -10,7 +10,7 @@ import { applyHit, type GameplayHit } from '../characters/gameplayHooks';
 export interface CastBody { object: THREE.Object3D; setDowned(mode: 'lie' | null): void }
 interface GameplayLike {
   bindCast?(id: string, body: { pos(): [number, number, number]; yaw(): number }): () => void;
-  on(type: 'hit' | 'essentialKilled', cb: (e: never) => void): unknown;
+  on(type: 'hit' | 'essentialKilled' | 'essentialDown', cb: (e: never) => void): unknown;
 }
 export interface CastHandle { readonly down: boolean; release(): void }
 interface Entry { id: string; ch: CastBody; down: boolean; unbind: (() => void) | null }
@@ -23,6 +23,8 @@ export function createCastBodies(gameplay: () => GameplayLike | null, onDeath: (
     if (wired !== g) {
       wired = g;
       g.on('hit', ((e: GameplayHit & { target: string; killed?: boolean }) => { for (const x of live) if (x.id === e.target && !x.down && !e.killed) hit(x.ch, e); }) as never);
+      // hurt, not dead: he lies there, and nobody is told of a death (the fight's own failure says it)
+      g.on('essentialDown', ((e: { id: string }) => { for (const x of live) if (x.id === e.id && !x.down) { x.down = true; x.ch.setDowned('lie'); } }) as never);
       g.on('essentialKilled', ((e: { id: string }) => {
         let any = false;
         for (const x of live) if (x.id === e.id && !x.down) { x.down = any = true; x.ch.setDowned('lie'); }

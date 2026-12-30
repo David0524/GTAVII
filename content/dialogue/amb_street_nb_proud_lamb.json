@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_proud_lamb",
+  "context": "Two fur workers deciding on lunch.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fur_worker",
+      "emotion": "hungry",
+      "text": "The counter's got lamb today.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.fur_worker",
+      "emotion": "unmoved",
+      "text": "The counter's got lamb every day.",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.fur_worker",
+      "emotion": "respectful",
+      "text": "Today he's proud of it.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

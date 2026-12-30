@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_eight_nothing",
+  "context": "The Supreme Court has ruled that the President must hand over his tapes.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fur_worker",
+      "emotion": "impressed",
+      "text": "Eight to nothing. He has to hand over the tapes.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.fur_worker",
+      "emotion": "surprised",
+      "text": "He picked some of those judges himself.",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.fur_worker",
+      "emotion": "dry",
+      "text": "Eight to nothing.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

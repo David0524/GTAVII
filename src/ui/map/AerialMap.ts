@@ -226,7 +226,8 @@ export class AerialMap extends FoldingMap {
       const [sx, sy] = this.toScreen(p.x, p.z); if (sx < -10 || sy < -10 || sx > W + 10 || sy > H + 10) continue;
       const b: Box = [sx - size / 2, sy - size / 2, sx + size / 2, sy + size / 2];
       if (!Lp.free(b)) continue; Lp.reserve(b);
-      spr(p.cat as IconName, sx, sy, size, BLIP_COLOUR[p.cat]);
+      if (p.front) { g.beginPath(); g.arc(sx, sy, size * 0.24, 0, Math.PI * 2); g.lineWidth = 3.6; g.strokeStyle = 'rgba(8,8,7,.86)'; g.stroke(); g.lineWidth = 1.8; g.strokeStyle = BLIP_COLOUR[p.cat] ?? CREAM; g.stroke(); }
+      else spr(p.cat as IconName, sx, sy, size, BLIP_COLOUR[p.cat]);
       if (m.discovery.isNew(p.id)) { g.fillStyle = TAXI; g.beginPath(); g.moveTo(sx + size / 2 + 1, sy - size / 2 - 4); g.lineTo(sx + size / 2 + 5, sy - size / 2); g.lineTo(sx + size / 2 + 1, sy - size / 2 + 4); g.lineTo(sx + size / 2 - 3, sy - size / 2); g.fill(); }
       drawn.push({ id: p.id, name: p.name, sx, sy, cat: p.cat, key: ['mission', 'home', 'safehouse', 'property', 'police', 'hospital'].includes(p.cat) || !!this.ownerNotes[p.id] });
     }
@@ -241,6 +242,7 @@ export class AerialMap extends FoldingMap {
     };
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     for (const [n, sx, sy] of lmDrawn) point(n, sx, sy, `700 ${this.zoom > 0.5 ? 12 : 11}px ${F_COND}`, CREAM, lmSize);
+    for (const mi of this.missions) { const [sx, sy] = this.toScreen(mi.x, mi.z); if (sx > -20 && sy > -20 && sx < W + 20 && sy < H + 20) point(mi.title, sx, sy, `800 ${this.zoom > 0.5 ? 13 : 12}px ${F_UI}`, TAXI, 24); } // where the story goes on, by the job's name
     if (this.region && this.zoom < 0.3) this.regionLabels(Lp, W, H);
     g.save(); (g as unknown as { letterSpacing: string }).letterSpacing = '0.28em';
     for (const [t, x, z] of regional ? [] : DISTRICTS) {

@@ -10,7 +10,9 @@
  */
 import { LinkKind, SpotKind, type Link } from './laneFormat';
 import { hyp, projectOnPolyQ, sampleAt } from './geom';
-import type { Ped, SimCore, Vehicle } from './state';
+import { hiddenSpawn, type Ped, type SimCore, type Vehicle } from './state';
+import { makeVehicle } from './traffic';
+import type { Bay } from './freight';
 import { despawnPed, spawnPedNear } from './peds';
 
 /** spotOwner value for a storefront taken by a delivery (not a ped id; anything >= 0 reads as taken) */
@@ -29,12 +31,16 @@ function missionNear(S: SimCore, x: number, z: number): boolean {
   return false;
 }
 
+interface Place { x: number; z: number; heading: number; edge: number }
 interface Delivery {
   v: Vehicle; spot: number; ped: Ped | null;
+  /** at a loft building's freight entrance: that door, instead of the shopfront `spot`; the man who hands things down at the tailgate*/
+  at?: Place; bay?: Bay; mate?: Ped | null;
   /** 0 approaching, 1 stopped (settling to the kerb line), 2 driver working, 3 driver walking back to the cab, 9 timed dwell */
   phase: number; trips: number; leg: number; timer: number;
   tgx: number; tgz: number; kx: number; kz: number; cx: number; cz: number;
 }
+const placeOf = (S: SimCore, d: Delivery): Place => d.at ?? S.net.g.spots[d.spot];
 const recs = new WeakMap<SimCore, Delivery[]>();
 function list(S: SimCore): Delivery[] { let l = recs.get(S); if (!l) recs.set(S, (l = [])); return l; }
 export function activeDeliveries(S: SimCore): readonly { v: number; spot: number; ped: number; phase: number }[] {
@@ -75,7 +81,7 @@ const tmp = [0, 0, 0, 0];
  */
 const XW_CLEAR = 5, HYD_CLEAR = 4.6, BUS_CLEAR = 3;
 const xwCache = new WeakMap<SimCore, number[]>();
-function slotClear(S: SimCore, v: Vehicle, L: Link, s: number): boolean {
+function slotClear(S: SimCore, v: { link: number; len: number; wid: number }, L: Link, s: number): boolean {
   const net = S.net, o = [0, 0, 0, 0];
   sampleAt(L.pts, net.cum[v.link], s, o);
   const cx = o[0], cz = o[1], fx = o[2], fz = o[3], hl = v.len / 2, hw = v.wid / 2;
@@ -116,7 +122,7 @@ export function tryDelivery(S: SimCore, v: Vehicle, L: Link): boolean {
     sampleAt(L.pts, net.cum[v.link], s, tmp);
     const lat = (q.x - tmp[0]) * -tmp[3] + (q.z - tmp[1]) * tmp[2];
     if (lat < L.width / 2 + 1.5 || lat > L.width / 2 + 14) continue;
-    let crowded = false; for (const d of all) { const o = net.g.spots[d.spot]; if (hyp(o.x - q.x, o.z - q.z) < 25) { crowded = true; break; } }
+    let crowded = false; for (const d of all) { const o = placeOf(S, d); if (hyp(o.x - q.x, o.z - q.z) < 25) { crowded = true; break; } }
     if (crowded) continue;
     const dd = s - v.s; if (dd < bd) { bd = dd; best = i; bs = s; }
   }
@@ -149,7 +155,8 @@ export function deliveryEnded(S: SimCore, v: Vehicle) {
   S.emit('deliveryEnd', { id: v.id, x: v.x, z: v.z });
 }
 function release(S: SimCore, d: Delivery, i: number) {
-  if (S.spotOwner[d.spot] === SPOT_DELIVERY) S.spotOwner[d.spot] = -1;
+  if (d.spot >= 0 && S.spotOwner[d.spot] === SPOT_DELIVERY) S.spotOwner[d.spot] = -1;
+  if (d.mate && d.mate.deliverV === d.v.id) freeDriver(S, d.mate);
   if (d.ped) freeDriver(S, d.ped);
   list(S).splice(i, 1);
 }
@@ -163,7 +170,7 @@ function freeDriver(S: SimCore, p: Ped) {
 
 /** the driver's way points for this stop: tailgate (kerb side, behind the truck), kerb, cab door (kerb side) */
 function waypoints(S: SimCore, d: Delivery) {
-  const v = d.v, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), q = S.net.g.spots[d.spot];
+  const v = d.v, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), q = placeOf(S, d);
   // the kerb side: toward the shop
   const rx = -fz, rz = fx, side = (q.x - v.x) * rx + (q.z - v.z) * rz > 0 ? 1 : -1;
   // (the tailgate is right behind the truck, a step toward the kerb: beside it is the parking lane's cars; the cab
@@ -177,6 +184,58 @@ function waypoints(S: SimCore, d: Delivery) {
 }
 
 const driverArchOf = new WeakMap<SimCore, Ped['arch'] | null>();
+/** what comes off the truck: cartons on the shoulder at a shop; at a loft building bolts and bales on a hand truck, off the wholesalers' trucks cartons on one */
+function loadOf(d: Delivery): string { return d.bay ? 'hand_truck_loaded' : DRIVER_CARRY.loaded; }
+const emptyOf = (d: Delivery): string => (d.bay ? 'hand_truck' : DRIVER_CARRY.empty);
+/** the second man, at the tailgate on the street side, where he hands down the next load */
+function addMate(S: SimCore, d: Delivery, arch: Ped['arch']) {
+  if (S.peds.length >= S.maxPeds + 10) return; const v = d.v, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), h = v.len / 2 + 0.55, away = (d.tgx - v.x) * -fz + (d.tgz - v.z) * fx > 0 ? -1 : 1;
+  const x = v.x - fx * h - fz * away * 0.55, z = v.z - fz * h + fx * away * 0.55, m = spawnPedNear(S, x, z, arch, 25); if (!m) return;
+  m.x = m.px = x; m.z = m.pz = z; m.y = 0; m.onRoad = true; m.yaw = m.pyaw = v.yaw - away * 0.5; m.v = 0; m.state = 'deliver'; m.timer = Infinity; m.deliverV = v.id; m.kx = d.kx; m.kz = d.kz; m.carry = undefined; d.mate = m;
+}
+/** the tailgates open now at the loft buildings, for exteriors' bales and cartons: x, z in the middle of the tailgate on the ground, (-sin yaw, -cos yaw) the way the truck faces */
+export function dockMen(S: SimCore): Ped[] { const out: Ped[] = []; for (const d of list(S)) if (d.bay && d.ped && d.ped.alive) out.push(d.ped); return out; }
+export interface Tailgate { vehicle: number; bay: string; x: number; z: number; yaw: number; load: 'racks' | 'cartons' | 'flowers' }
+export function tailgates(S: SimCore): Tailgate[] {
+  const out: Tailgate[] = []; for (const d of list(S)) if (d.bay && d.phase === 2) { const v = d.v, h = v.len / 2; out.push({ vehicle: v.id, bay: d.bay.id, x: v.x + Math.sin(v.yaw) * h, z: v.z + Math.cos(v.yaw) * h, yaw: v.yaw, load: d.bay.load ?? 'racks' }); }
+  return out;
+}
+/** a freight entrance on the lane's right-hand curb, and where on the lane a truck stands for it */
+interface Dock { bay: Bay; at: Place; lane: number; s: number; group: number }
+export function docksOf(S: SimCore, bays: readonly Bay[]): Dock[] {
+  const net = S.net, out: Dock[] = [];
+  for (const b of bays) {
+    let edge = -1, ed = 8; for (const e of net.sidewalksNear(b.x, b.z, 14, new Set())) { const d = projectOnPolyQ(net.g.walkEdges[e].pts, b.x, b.z).d; if (d < ed) { ed = d; edge = e; } } if (edge < 0) continue;
+    for (const l of net.lanesNear(b.x, b.z, 16, new Set())) {
+      const L = net.g.links[l]; if (L.kind !== LinkKind.Lane || L.laneIndex !== 0 || L.owner !== net.g.walkEdges[edge].owner || L.width < 5) continue; // (only where a car still gets past)
+      const s = projectOnPolyQ(L.pts, b.x, b.z).s; sampleAt(L.pts, net.cum[l], s, tmp); const lat = (b.x - tmp[0]) * -tmp[3] + (b.z - tmp[1]) * tmp[2];
+      // the tailgate a little short of the door, the truck beyond it
+      const at = s + 3; if (lat < L.width / 2 + 1.5 || lat > L.width / 2 + 14 || at < 16 || at > net.len[l] - 20) continue;
+      out.push({ bay: b, at: { x: b.x - Math.sin(b.yaw) * 1.0, z: b.z - Math.cos(b.yaw) * 1.0, heading: b.yaw, edge } /* (the load goes to the threshold, not into the wall) */, lane: l, s: at, group: L.group });
+    }
+  }
+  return out;
+}
+/** Up to `want` trucks a block stand double-parked by the freight entrances, there before anyone comes round the corner; an emptied one drives off and the next has pulled in out of sight. */
+export function stepDocks(S: SimCore, docks: readonly Dock[], want: number) {
+  if (want <= 0) return;
+  const arch = S.reg.list.find((a) => a.def.id === 'npc.delivery_driver'); if (!arch) return;
+  const near = docks.filter((k) => hyp(k.at.x - S.focus.x, k.at.z - S.focus.z) < 170); if (!near.length) return;
+  for (let i = Math.min(near.length, S.t < 5 ? 40 : 6); i > 0; i--) tryDock(S, near[S.rng.int(near.length)], want, arch);
+}
+function tryDock(S: SimCore, k: Dock, want: number, arch: Ped['arch']) {
+  const net = S.net, all = list(S); if (S.vehicles.length >= S.maxVehicles + 4) return;
+  const L = net.g.links[k.lane]; let n = 0, inAll = 0;
+  for (const d of all) if (d.bay) { inAll++; if (net.g.links[d.v.link].group === k.group) n++; }
+  if (n >= want || inAll >= (S.maxVehicles <= 110 ? 2 : 6)) return;
+  for (const d of all) { const o = placeOf(S, d); if (hyp(o.x - k.at.x, o.z - k.at.z) < 28) return; }
+  sampleAt(L.pts, net.cum[k.lane], k.s, tmp); const x = tmp[0], z = tmp[1]; if (S.t > 20 && !hiddenSpawn(S, x, z, 35)) return;
+  if (S.occ[k.lane].some((o) => Math.abs(o.s - k.s) < 4.8 + o.len / 2) || missionNear(S, x, z) || !slotClear(S, { link: k.lane, len: 8, wid: 2.5 }, L, k.s)) return;
+  const v = makeVehicle(S, 'truck', S.rng.next() < 0.75 ? 'box_truck' : 'step_van', arch, k.lane, k.s);
+  v.state = 'doubleParked'; v.v = 0; v.passable = true; v.kerb = 1; v.latTarget = v.lat = (L.width - v.wid) / 2 - 0.2; v.dpDone = v.dvDone = true; v.stopKind = 'delivery'; v.dwell = 900;
+  all.push({ v, spot: -1, ped: null, phase: 1, trips: 0, leg: 0, timer: S.rng.range(300, 780), tgx: 0, tgz: 0, kx: 0, kz: 0, cx: 0, cz: 0, at: k.at, bay: k.bay, mate: null });
+  S.stats.doubleParks++; S.emit('doubleParked', { id: v.id, x: v.x, z: v.z, until: S.t + v.dwell }); S.emit('deliveryStart', { id: v.id, x: v.x, z: v.z, spot: -1, bay: k.bay.id });
+}
 function goTo(p: Ped, x: number, z: number, road: boolean) { p.state = 'free'; p.tx = x; p.tz = z; p.then = 'deliver'; p.roadLeg = road; }
 
 /** per frame: settle, spawn the driver, run his trips, abandon if he's gone (fled, shot, culled) */
@@ -194,10 +253,11 @@ export function stepDeliveries(S: SimCore, dt: number) {
       const camD = hyp(v.x - S.focus.x, v.z - S.focus.z);
       let driverArch = driverArchOf.get(S); if (driverArch === undefined) { driverArch = S.reg.list.find((a) => a.def.id === 'npc.delivery_driver') ?? null; driverArchOf.set(S, driverArch); }
       const p = camD < DRIVER_R && driverArch && S.peds.length < S.maxPeds + 10 ? spawnPedNear(S, d.tgx, d.tgz, driverArch, 25) : null;
+      if (!p && d.bay && v.dwell > 60) continue; // (it stands there; the men are drawn once someone's near enough to see them)
       if (!p) { d.phase = 9; v.dwell = Math.min(v.dwell, 30 + S.rng.next() * 60); continue; }
       p.x = p.px = d.tgx; p.z = p.pz = d.tgz; p.y = 0; p.onRoad = true; p.speed = 1.0 + S.rng.next() * 0.2;
-      p.deliverV = v.id; p.kx = d.kx; p.kz = d.kz; p.carry = DRIVER_CARRY.loaded; p.carryUntil = Infinity; // (not a shopping bag: it doesn't run out)
-      d.ped = p; d.trips = 2 + S.rng.int(3); d.leg = 0; d.phase = 2;
+      p.deliverV = v.id; p.kx = d.kx; p.kz = d.kz; p.carry = loadOf(d); p.carryUntil = Infinity; // (not a shopping bag: it doesn't run out)
+      d.ped = p; d.trips = d.bay ? 99 : 2 + S.rng.int(3); if (d.bay) addMate(S, d, driverArch!); d.leg = 0; d.phase = 2;
       v.dwell = d.timer + 60; // (the driver decides when it ends; d.timer caps the trips, this is the backstop)
       goTo(p, d.kx, d.kz, true);
       continue;
@@ -206,6 +266,7 @@ export function stepDeliveries(S: SimCore, dt: number) {
       const p = d.ped!;
       if ((d.timer -= dt) <= 0 && d.phase === 2) { d.trips = 0; } // (out of time: this is the last trip)
       if (!p.alive || p.deliverV !== v.id || (p.state !== 'free' && p.state !== 'deliver')) { d.ped = null; if (p.deliverV === v.id) freeDriver(S, p); d.phase = 9; v.dwell = Math.min(v.dwell, 20); continue; }
+      if (d.mate && (!d.mate.alive || d.mate.state !== 'deliver')) { if (d.mate.deliverV === v.id) freeDriver(S, d.mate); d.mate = null; }
       if (p.state === 'deliver' && (p.timer -= dt) <= 0) nextLeg(d, p);
     }
   }
@@ -217,13 +278,13 @@ export function hurryDriver(S: SimCore, v: Vehicle): boolean {
   const p = d.ped; if (p.speed > 2) return true; // (on his way)
   p.speed = 2.6; d.trips = 0; p.timer = 0;
   if (d.leg === 0 && p.onRoad || d.leg === 3) { d.leg = 4; d.phase = 3; p.carry = undefined; goTo(p, d.cx, d.cz, true); }
-  else if (d.leg === 1 || d.leg === 0) { d.leg = 2; p.carry = DRIVER_CARRY.empty; goTo(p, d.kx, d.kz, false); }
+  else if (d.leg === 1 || d.leg === 0) { d.leg = 2; p.carry = emptyOf(d); goTo(p, d.kx, d.kz, false); }
   return true;
 }
 /** stepFree reached a way point (then === 'deliver') */
 export function driverArrived(S: SimCore, p: Ped) {
   const d = list(S).find((r) => r.ped === p); if (!d) { p.deliverV = undefined; p.roadLeg = false; p.state = 'free'; p.then = 'attach'; p.tx = p.x; p.tz = p.z; p.toEdge = p.edge; p.toS = p.s; return; }
-  const q = S.net.g.spots[d.spot];
+  const q = placeOf(S, d);
   switch (d.leg) {
     case 0: d.leg = 1; goTo(p, q.x, q.z, false); break; // kerb -> the shop door
     case 1: p.state = 'deliver'; p.timer = 3 + S.rng.next() * 3; p.yaw = q.heading + Math.PI; p.v = 0; break; // at the door: wheel the stack in
@@ -238,9 +299,9 @@ export function driverArrived(S: SimCore, p: Ped) {
 }
 /** the stand at the door or the tailgate is over */
 function nextLeg(d: Delivery, p: Ped) {
-  if (d.leg === 1) { d.leg = 2; p.carry = DRIVER_CARRY.empty; goTo(p, d.kx, d.kz, false); return; }
+  if (d.leg === 1) { d.leg = 2; p.carry = emptyOf(d); goTo(p, d.kx, d.kz, false); return; }
   // at the tailgate
   d.trips--;
-  if (d.trips > 0) { d.leg = 0; p.carry = DRIVER_CARRY.loaded; goTo(p, d.kx, d.kz, true); return; }
+  if (d.trips > 0) { d.leg = 0; p.carry = loadOf(d); goTo(p, d.kx, d.kz, true); return; }
   d.leg = 4; d.phase = 3; p.carry = undefined; goTo(p, d.cx, d.cz, true);
 }

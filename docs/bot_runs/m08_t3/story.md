@@ -1,0 +1,23 @@
+Story run: missions 8 to 8, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 196 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found); warn characters: cine spawn of char.teddy_arce before preloadCine resolved: Low detail | 3185 |
+| 209 | M8 play as delphine_moore | PASS | as the lead picker does |  | 3157 |
+| 255 | M8 back_stairs begins | PASS | CLOCK set by the bot, 1974-06-21 20:16 to 1974-07-02 21:05; JUMPED to -881/-1227 (BOT_NEAR); waypoint on the map; to its start: WALKED 48 m in 12 game s; available, act 1, 1974-07-02; NOT played before it, closed with their pay, things and flags: 5,1,3,2,4,6,7 |  | 3341 |
+| 384 | M8.o0 dialogue: Talk to Tina outside the Arden | PASS | the scene waited; walked up from 37 m; char.tina_mercado 1.6 m;  [22 game s] |  | 3145 |
+| 407 | M8.o1 goto: Find Brannock's car, Eighth & 38th | PASS | to 8th Ave & W 38th St: WALKED 49 m in 11 game s; HUD "Photograph the handoff" [12 game s] |  | 3413 |
+| 434 | M8.o2 photo: Photograph the handoff | PASS | WALKED 26 m in 6 game s; walked round to it, 3 m; in the picture: [["char.jimmy_brannock","x 725 y 368, 16 m"],["char.lonnie_gage","x 670 y 367, 16 m"]]; char.jimmy_brannock with char.lonnie_gage: photographed with E [12 game s] |  | 3414 |
+| 509 | M8.o3 dialogue: Talk your way past Brannock | PASS | the scene waited; walked up from 15 m; char.jimmy_brannock 2.3 m, char.lonnie_gage 2.9 m;  [14 game s] |  | 3473 |
+| 523 | M8.o3a dialogue: Face Lonnie, Eighth & 38th | PASS | char.lonnie_gage 2.9 m;  [2 game s] |  | 3354 |
+| 535 | M8.o3b combat: Fight past Lonnie, Eighth & 38th | PASS | 1 of them, melee; FOUGHT with fists: 2 blows in 2 game s, health 69;  [3 game s] |  | 3375 |
+| 594 | M8.o4 evade: Up the Arden fire escape, over the roofs | FAIL | shake: he is there, 23 m; up to 23 m off after 0 game s; RAN 115 m to the fire escape; ROOFS NOT DONE: over before the ladder; HE WAS CAUGHT after 35 game s;  [37 game s] |  | 3597 |
+| 607 | M8 failed at o4 | FAIL | card " Back Stairs · Failed The reel snapped They caught up with you. Time1:51WitnessesNoneHeatClean ENTER RetryBKSP Carry on "; what he took last: [{"t":39.849,"type":"impact","by":null,"amount":2,"region":null,"killed":false,"dealt":2,"left":88,"at":[-886,-1292]},{"t":98.447,"type":"melee","by":"char.lonnie_gage","amount":13.2,"region":"head","killed":false,"dealt":19,"left":69,"at":[-862,-1222]}]; retried |  | 3596 |
+| 625 | M8 Retry on the card | PASS | Enter on the fail card; now {"job":"mission.back_stairs","step":"o4","at":[-862,-2,-1222],"inCar":false,"clock":"1974-07-02 21:56","money":47500,"car":null} |  | 3785 |
+| 701 | M8.o4 evade: Up the Arden fire escape, over the roofs | FAIL | shake: he is there, 65 m; up to 65 m off after 0 game s; RAN 22 m to the fire escape; ROOFS NOT DONE: over before the ladder; HE WAS CAUGHT after 52 game s;  [54 game s] |  | 3778 |
+| 709 | M8 failed at o4 | FAIL | card " Back Stairs · Failed Not tonight They caught up with you. Time0:57WitnessesNoneHeatClean ENTER RetryBKSP Carry on "; what he took last: []; retried |  | 3853 |
+| 730 | M8 Retry on the card | PASS | Enter on the fail card; now {"job":"mission.back_stairs","step":"o4","at":[-862,-2,-1222],"inCar":false,"clock":"1974-07-02 21:56","money":47500,"car":null} |  | 3491 |
+| 736 | M8.o4 evade: Up the Arden fire escape, over the roofs | FAIL | twice without getting on; moved past it by the bot (missions.next) |  | 3493 |
+| 777 | M8.o5 enter_interior: Sit at Rita's bar like nothing happened | PASS | to interior.arden_lobby: WALKED in 130 m in 30 game s; in by the door ("Go in"); HUD "Talk to Rita at her bar" [31 game s] |  | 3643 |
+| 885 | M8.o6 dialogue: Talk to Rita at her bar | PASS | HUD "Talk to Rita at her bar"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 3 m; char.rita_haines 2.4 m, char.jimmy_brannock 2.9 m; room arden_lobby (interior.arden_lobby): 95 m2, 21 places, 0.3 m above the street;  [22 game s] |  | 3382 |
+| 892 | M8 back_stairs ends | PASS | PLAYED WITH 2 SKIPPED STEPS (its start, M8.o4); steps with a fault: M8.o4 evade:, M8 failed; the clock was set by the bot at its start; 0 of 24 lines with somebody in the wrong place; before anyone has looked at the pictures; {"status":"done","act":1} |  | 3429 |

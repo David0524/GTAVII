@@ -1,3 +1,4 @@
+import { rig } from './harness';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HealthSystem, fallDamage, pedestrianImpactDamage, occupantImpactDamage, REGEN_DELAY, BLEED_FLOOR, CLOT_MINOR } from '../health/Health';
@@ -87,7 +88,7 @@ test('fall / vehicle damage curves', () => {
   assert.equal(fallDamage(2), 0);
   assert.ok(fallDamage(5) > 15 && fallDamage(5) < 30);
   assert.ok(fallDamage(15) > 100);
-  assert.ok(pedestrianImpactDamage(4) < 10, 'a bump at a walking pace');
+  assert.equal(pedestrianImpactDamage(4), 0, 'a push at a walking pace costs nothing'); assert.ok(pedestrianImpactDamage(5) > 8, 'a knock is felt');
   assert.ok(pedestrianImpactDamage(13.4) > 100, '30 mph is lethal');
   assert.equal(occupantImpactDamage(5), 0);
   assert.ok(occupantImpactDamage(20) > 50);
@@ -110,4 +111,8 @@ test('serialize round-trip', () => {
   const s = h.serialize('p');
   const h2 = new HealthSystem(); h2.register('p', { maxHp: 100 }); h2.deserialize('p', s);
   assert.deepEqual(h2.serialize('p'), s);
+});
+test('in the first jobs he comes back to his whole health, later to the lead\'s own share', () => {
+  const run = (on: boolean) => { const r = rig(), s = r.g.healthSys.state('player')!; r.g.startingOut(on); s.hp = 40; r.step(60); return s.hp / s.maxHp; };
+  assert.equal(run(true), 1); assert.ok(run(false) < 0.7);
 });

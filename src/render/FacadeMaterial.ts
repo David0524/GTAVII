@@ -18,11 +18,13 @@
 import * as THREE from 'three/webgpu';
 import {
   attribute, uv, vec2, vec3, float, fract, floor, step, smoothstep, mix, hash, mx_noise_float,
-  normalWorld, uniform, select, vertexColor, clamp, max, min, fwidth, abs, sin, positionWorld, cameraPosition, dot, normalize, length,
+  normalWorld, select, vertexColor, clamp, max, min, fwidth, abs, sin, positionWorld, cameraPosition, dot, normalize, length,
   cross, dFdx, dFdy, sign, transformNormalToView, normalView,
 } from 'three/tsl';
 import { pbrArrayLayer } from './MaterialLibrary';
+import { unlessBaked } from './gi/BakedLight';
 import { powerAt } from '../world/PowerGrid';
+import { frameUniform } from './frameUniform';
 
 /** Material-library layers on facades (PBR step 2): 0 brick, 1 brownstone, 2 glazed terracotta, 3 cast iron, 4 tar roof. */
 export const FACADE_SETS = ['brick_tenement', 'brownstone', 'terracotta_glazed', 'cast_iron_painted', 'tar_roof'];
@@ -30,19 +32,19 @@ export type FacadeMaterial = THREE.MeshStandardNodeMaterial & { pbr: ReturnType<
 
 export const facadeUniforms = {
   /** 0 = full day, 1 = deep night (drives lit windows). */
-  night: uniform(0),
+  night: frameUniform(0),
   /** Real seconds, for subtle flicker (TVs). */
-  time: uniform(0),
+  time: frameUniform(0),
   /** Game clock minutes since midnight (interiors Tier C: room by hour). */
-  minutes: uniform(0),
+  minutes: frameUniform(0),
   /** Painted ground-floor storefront glow. 0 once facades are cut: plugs and interiors light the shops. */
-  storeScale: uniform(1),
+  storeScale: frameUniform(1),
   /** Global scale on window emission (exposure tuning / debugging). */
-  litScale: uniform(0.5),
+  litScale: frameUniform(0.5),
   /** Radians per drawing-buffer pixel (2 tan(fov/2) / height): rotation-invariant window LOD. Set on resize. */
-  pixelAngle: uniform(0.0015),
+  pixelAngle: frameUniform(0.0015),
   /** Canyon occlusion strength (0 = off). */
-  aoStrength: uniform(0.5), // 0.8 left shaded canyon walls near-black from street level (iPhone noon report)
+  aoStrength: frameUniform(0.5), // 0.8 left shaded canyon walls near-black from street level (iPhone noon report)
 };
 
 export function createFacadeMaterial(): FacadeMaterial {
@@ -228,7 +230,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   const blocked = rise.div(rise.mul(rise).add(1).sqrt()); // sin(elevation)
   const contact = mix(float(0.55), float(1), smoothstep(-0.3, 3.0, v)); // sidewalk contact darkening
   const pAo = mix(float(1), pOrm.r, pw.mul(float(1).sub(winMask)));
-  m.aoNode = select(isRoof, pAo, float(1).sub(blocked.mul(facadeUniforms.aoStrength)).mul(contact).mul(pAo));
+  m.aoNode = select(isRoof, pAo, unlessBaked(float(1).sub(blocked.mul(facadeUniforms.aoStrength)).mul(contact)).mul(pAo)) as never;
   // wall normal map: B = +Y (v is height), T = Y × N, flipped where u runs the other way along this wall
   // (sign from screen derivatives, a one-axis cotangent frame). Off on roofs and glass.
   const nW = normalWorld;

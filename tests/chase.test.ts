@@ -169,6 +169,7 @@ test('where the roofs stand the street door round the corner is no way out, and 
   for (const built of [true, false]) {
     const r = rig(def, () => st({ x: a.x, z: a.z - 40, distance: 40 })), host = (r.rt as unknown as { host: MissionHost }).host; host.climb = (n) => (built ? H[n] ?? null : null); host.streetY = () => 0; host.loadDialogue = () => new Promise(() => {});
     Object.assign(r.p, a, { inCar: false, y: 0 }); r.rt.begin(def, k); r.run(8); const q = refuge(r.rt.active!.chase!)!; Object.assign(r.p, { x: q.x, z: q.z }); r.run(3); assert.equal(r.cur(), built ? 'o4' : 'o5', `by the street, roofs ${built}`); if (!built) continue;
+    r.set(st({ x: a.x - 50, z: a.z - 70, distance: 1, closeS: 9, visible: true })); Object.assign(r.p, { x: a.x - 50, y: 3, z: a.z - 70 }); r.run(4); assert.equal(r.cur(), 'o4', 'he stands under the ladder and has not got her'); r.set(st({ x: a.x, z: a.z - 40, distance: 40 }));
     for (const h of Object.values(H)) { Object.assign(r.p, { x: h.a[0], y: h.a[1], z: h.a[2] }); r.run(1); Object.assign(r.p, { x: h.b[0], y: h.b[1], z: h.b[2] }); r.run(1); }
     Object.assign(r.p, { x: q.x, y: 0, z: q.z }); r.run(3); assert.equal(r.cur(), 'o5', 'over the roofs and in');
   }

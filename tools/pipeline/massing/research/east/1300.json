@@ -1,0 +1,27 @@
+{
+ "note": "Block 1300: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/1300.json",
+ "remove": [
+  {
+   "id": 5942,
+   "certain": false,
+   "why": "The record gives a 75.7 m footprint dated 1959 (game 5942-5945, up to 28 floors). The 1980s photographs and the 1991 demolition filings show low buildings of 4 and 5 storeys on this ground, so the tall part is later."
+  },
+  {
+   "id": 5943,
+   "certain": false,
+   "why": "The record gives a 75.7 m footprint dated 1959 (game 5942-5945, up to 28 floors). The 1980s photographs and the 1991 demolition filings show low buildings of 4 and 5 storeys on this ground, so the tall part is later."
+  },
+  {
+   "id": 5944,
+   "certain": false,
+   "why": "The record gives a 75.7 m footprint dated 1959 (game 5942-5945, up to 28 floors). The 1980s photographs and the 1991 demolition filings show low buildings of 4 and 5 storeys on this ground, so the tall part is later."
+  },
+  {
+   "id": 5945,
+   "certain": false,
+   "why": "The record gives a 75.7 m footprint dated 1959 (game 5942-5945, up to 28 floors). The 1980s photographs and the 1991 demolition filings show low buildings of 4 and 5 storeys on this ground, so the tall part is later."
+  }
+ ],
+ "buildings": []
+}

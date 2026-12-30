@@ -26,37 +26,44 @@
     {
       "context": "teddy",
       "emotion": "shaken",
-      "text": "(Teddy) I wore that uniform. Eight years. God forgive me."
+      "text": "I wore that uniform. Eight years. God forgive me.",
+      "speaker": "char.teddy_arce"
     },
     {
       "context": "teddy",
       "emotion": "hollow",
-      "text": "(Teddy) Some guy from Bay Ridge. He had a mother. Everybody's got a mother."
+      "text": "Some guy from Bay Ridge. He had a mother. Everybody's got a mother.",
+      "speaker": "char.teddy_arce"
     },
     {
       "context": "teddy",
       "emotion": "cold",
-      "text": "(Teddy) Kearney will hear about this before I'm off the block."
+      "text": "Kearney will hear about this before I'm off the block.",
+      "speaker": "char.teddy_arce"
     },
     {
       "context": "teddy_nonlethal",
       "emotion": "relieved",
-      "text": "(Teddy) Down, not dead. Cuffs on his own wrist. He'll go home tonight."
+      "text": "Down, not dead. Cuffs on his own wrist. He'll go home tonight.",
+      "speaker": "char.teddy_arce"
     },
     {
       "context": "teddy_nonlethal",
       "emotion": "dry",
-      "text": "(Teddy) Old habits. You don't shoot a man you'd have bought coffee for."
+      "text": "Old habits. You don't shoot a man you'd have bought coffee for.",
+      "speaker": "char.teddy_arce"
     },
     {
       "context": "delphine",
       "emotion": "cold",
-      "text": "(Delphine) Rule twenty-one: they'll never stop looking now. Never."
+      "text": "Rule twenty-one: they'll never stop looking now. Never.",
+      "speaker": "char.delphine_moore"
     },
     {
       "context": "nick",
       "emotion": "panicked",
-      "text": "(Nick) I'm a furrier! I'm a furrier! What have I done?"
+      "text": "I'm a furrier! I'm a furrier! What have I done?",
+      "speaker": "char.nick_varelas"
     },
     {
       "context": "street",

@@ -10,7 +10,7 @@ KINDS = ("chase", "follow", "evade", "photo", "combat")
 T, D, N = "char.teddy_arce", "char.delphine_moore", "char.nick_varelas"
 WHO = {"t": T, "d": D, "n": N}
 
-# "<mission> <objective>" then "F|R <speaker> <emotion>: line". F = on failing, R = on starting again.
+# "<mission> <objective>" then "F|R <speaker> <emotion>: line". F = on failing, R = on starting again, H = instead of F when the person the player protects goes down.
 OWN = """
 dusk_on_broadway o7
 F npc.stickup_man nervous: Stay down, night man! I got rent too!
@@ -199,6 +199,8 @@ R d cool: Dinner runs three courses. I only need one.
 the_march o2b
 F npc.prentiss_mover smug: Parade's canceled, folks. Go home, if you got one.
 F char.odessa_pruitt fierce: You get your hands off that man! Teddy? Teddy!
+H char.odessa_pruitt fierce: I'm down. I'm not done. Somebody pick up my sign.
+H npc.marcher shaken: They knocked down Mrs. Pruitt! Make room! Let her breathe!
 R t firm: They came to break up a walk. On Broadway. With Odessa in it.
 the_ledger o2b
 F npc.plainclothes flat: Heavy book. Shame about the owner.
@@ -430,7 +432,7 @@ flat: Still breathing. I'm late for work.
 worried: Give 'em air! Well, give 'em what we got!
 dry: Don't touch anything. Especially not the wallet.
 scared: I didn't see anything. I didn't see any of it.
-helpful: Hospital's on First Avenue. Everything's always on the other side of town.
+helpful: Hospital's on Ninth Avenue. Everything's always on the other side of town.
 weary: Second one on this block since lunch.
 concerned: Honey? Can you hear me? What's your insurance?"""),
     "arrested": ("npc.beat_cop", """
@@ -446,10 +448,10 @@ dry: Forty minutes till my shift ends. You couldn't wait?"""),
 # What the runner passes to fail() -> what the player reads on the card. {who} is a person's name.
 REASONS = {
     "lost": "You lost them.", "timeout": "You ran out of time.", "Spotted": "You were spotted.", "They never showed": "They never showed. Try again.",
-    "Failed": "The job went bad.", "wasted": "You went down.", "arrested": "You were arrested.", "{who} died": "{who} is dead.", "{who} went down": "{who} went down.",
+    "Failed": "The job went bad.", "wasted": "You went down.", "arrested": "You were arrested.", "{who} died": "{who} is dead.", "{who} went down": "{who} went down.", "{who} got hurt": "{who} got hurt.",
 }
 HOW = {
-    "own": "own['<mission id>#<objective id>'].fail: play line 1 on the first fail, line 2 on the second, then the pool. .retry works the same way when the player starts again.",
+    "own": "own['<mission id>#<objective id>'].fail: play line 1 on the first fail, line 2 on the second, then the pool. .retry works the same way when the player starts again. .hurt, where there is one, is played instead of .fail when the person the player protects goes down: line 1 the first time, line 2 the second.",
     "pools": "pools[<lead>].fail.<lost|spotted|photo|late> and .retry.<combat|any>; one shuffle bag each, no line twice until the bag is empty.",
     "silent": "wasted or arrested outside a fight: street.down or street.arrested. In a fight, own.fail is somebody else's line, so it plays over the fall.",
     "speaker": "A speaker who isn't there is heard as a shout from the direction he left in; '(Payphone)' lines play on the phone filter.",
@@ -459,10 +461,10 @@ HOW = {
 def parse_own():
     out, cur = {}, None
     for row in OWN.strip().splitlines():
-        if row[:2] in ("F ", "R "):
+        if row[:2] in ("F ", "R ", "H "):
             head, text = row[2:].split(": ", 1); sp, emo = head.split(" ", 1)
-            k = "fail" if row[0] == "F" else "retry"
-            L = out[cur][k]; L.append({"id": f"{k[0]}{len(L) + 1}", "speaker": WHO.get(sp, sp), "emotion": emo, "text": text})
+            k = {"F": "fail", "R": "retry", "H": "hurt"}[row[0]]
+            L = out[cur].setdefault(k, []); L.append({"id": f"{k[0]}{len(L) + 1}", "speaker": WHO.get(sp, sp), "emotion": emo, "text": text})
         else:
             m, o = row.split(); cur = f"mission.{m}#{o}"; assert cur not in out, cur; out[cur] = {"kind": None, "fail": [], "retry": []}
     return out

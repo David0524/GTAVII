@@ -1,0 +1,12 @@
+{
+ "note": "Block 835: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/835.json",
+ "remove": [
+  {
+   "id": 42,
+   "certain": false,
+   "why": "The game has an invented 10-storey cast-iron loft of 36 m here. The photograph shows an open parking lot."
+  }
+ ],
+ "buildings": []
+}

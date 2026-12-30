@@ -974,13 +974,13 @@ export class CrowdRenderer {
     // one walk: forget the agents that left the list, count the near ring's draws, triangles and heads. (Counted here, not on
     // demand: a worker reply between two frames changes the near ring, and readers must see the frame's numbers)
     const heads: Record<string, number> = {};
-    this.profMark?.('crowd:upload');
     for (const [id, st] of this.agents) {
       if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); continue; }
       if (!st.near) continue;
       if (st.nearFrame === frame) { const ns = st.near.stats; draws += ns.draws; tris += ns.tris; nearDraws += ns.draws; nearTris += ns.tris; } // (a spare body, kept hidden, draws nothing)
       const k = st.headId ? (st.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1;
     }
+    this.profMark?.('crowd:upload');
     Object.assign(this.stats, { cpuMs: performance.now() - t0, near, nearShown: shown, nearKept: kept, mid, far, culled, draws, tris, nearHeads: heads, instDraws, nearDraws, nearTris, shadowDraws, midTris, farTris, simplified: this.simplified, nearMs, p1Ms: tP1 - t0, p2Ms: tP2 - tP1, p3Ms: performance.now() - tP2 });
   }
 
@@ -1000,7 +1000,7 @@ export class CrowdRenderer {
       const i = idx(st.prone && st.oneShot.action === 'fall_down' ? 'fall_run' : VENDOR_ONE_SHOTS[st.oneShot.action].crowd);
       if (i >= 0) { if (i !== st.clip) st.clip = i; st.phase = Math.min(0.999, (this.clock - st.oneShot.start) / T.clips[i].cycle); return i; }
     } else if (st.oneShot) st.oneShot = null;
-    const va = st.hold ? { crowd: HOLD_CROWD[st.hold], near: st.hold } : stateAction(T.kind, a);  // (this.pusher walks: the baked 'push' bends a man double, as if at a stalled car)
+    const va = st.hold ? { crowd: HOLD_CROWD[st.hold], near: st.hold } : a.id === this.pusher && a.speed > 0.15 && !/^down|get_?up|stumble/i.test(a.state) ? { crowd: 'push', near: 'push_rack' } : stateAction(T.kind, a);
     if (va?.crowd && idx(va.crowd) >= 0) name = onTheirFront(va.crowd, st.prone);
     else if (a.speed > 0.15 && !/sit|lean|cower/.test(s)) {
       name = a.speed < 1.05 ? 'walk_slow' : a.speed < 1.55 ? 'walk' : a.speed < 2.4 ? 'walk_brisk' : a.speed < 4.8 ? 'run' : 'sprint';

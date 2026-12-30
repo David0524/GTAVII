@@ -5,6 +5,7 @@
  */
 import LIFE from '../../content/district_life.json';
 import type { SimCore } from './state';
+import { WalkKind } from './laneFormat';
 import { contains, type ArchetypeRt, type Area } from './archetypes';
 
 interface Count { time: string; weekday?: number; saturday?: number; sunday?: number }
@@ -24,7 +25,7 @@ function blend(c: number[], minute: number): number {
 }
 const kind = (dow: number) => (dow === 0 ? 2 : dow === 6 ? 1 : 0);
 
-interface District { areas: Area[]; size: number; rows: { arch: ArchetypeRt; rain: number; c: number[][] }[] }
+interface District { id: string; areas: Area[]; size: number; rows: { arch: ArchetypeRt; rain: number; c: number[][] }[] }
 const tables = new WeakMap<SimCore, District[]>();
 function districts(S: SimCore): District[] {
   let T = tables.get(S); if (T) return T;
@@ -40,7 +41,7 @@ function districts(S: SimCore): District[] {
       if (arch.behaviour === 'driver' || arch.behaviour === 'critter' || arch.behaviour === 'vendor') continue; // (vendors.ts places those; patrolmen keep their own distance: copRoom)
       rows.push({ arch, rain: p.rain ?? 1, c: curve(p.at) });
     }
-    for (const a of areas) T.push({ areas: [a], size: (a.maxX - a.minX) * (a.maxZ - a.minZ), rows });
+    for (const a of areas) T.push({ id: d.id, areas: [a], size: (a.maxX - a.minX) * (a.maxZ - a.minZ), rows });
   }
   T.sort((a, b) => a.size - b.size); // (where two overlap, the smaller wins)
   tables.set(S, T); return T;
@@ -76,17 +77,34 @@ export function roomArchetype(role: string): string | undefined { return rooms.g
 
 /** The densest place in the city: 42nd Street and Times Square, whose evening is as full as other streets' rush hour. */
 const SQUARE = (LIFE.districts as unknown as { id: string; people: Row[] }[]).find((d) => d.id === 'deuce_times')!;
+/** on it or a few steps off it, the blocks between its named corners too */
+function onFifth(S: SimCore): boolean { let z0 = Infinity, z1 = -Infinity, x0 = Infinity, x1 = -Infinity; for (const q of districts(S)) if (q.id === 'fifth_murray') { const A = q.areas[0]; if (A.maxX - A.minX > 260) continue; z0 = Math.min(z0, A.minZ); z1 = Math.max(z1, A.maxZ); x0 = Math.min(x0, A.minX); x1 = Math.max(x1, A.maxX); } const f = S.focus; return f.x > x0 && f.x < x1 && f.z > z0 && f.z < z1; }
+const FIFTH = (LIFE.districts as unknown as { id: string; people: Row[] }[]).find((d) => d.id === 'fifth_murray')?.people.map((p) => curve(p.at));
 const squareAll = SQUARE.people.map((p) => curve(p.at)), squareAt = (k: number, minute: number) => { let t = 0; for (const c of squareAll) t += blend(c[k], minute); return t; };
 const squarePeak = Math.max(...HOURS.map((h) => squareAt(0, h)));
-interface Lift { t: number; ped: number; veh: number }
+interface Lift { t: number; ped: number; veh: number; /** and the most it may be: Fifth Avenue once its stores have shut */ cap: number }
 const lifts = new WeakMap<SimCore, Lift>();
 /** Around the camera now: the least the hour's density may be (0..1), people and cars. Looked up twice a second. */
 export function districtLift(S: SimCore): Lift {
-  let L = lifts.get(S); if (!L) lifts.set(S, L = { t: -9, ped: 0, veh: 0 });
+  let L = lifts.get(S); if (!L) lifts.set(S, L = { t: -9, ped: 0, veh: 0, cap: 9 });
   if (S.t - L.t < 0.5 && S.t >= L.t) return L;
-  L.t = S.t; L.ped = L.veh = 0;
+  L.t = S.t; L.ped = L.veh = 0; L.cap = 9;
   const d = districts(S).find((q) => contains(q.areas[0], S.focus.x, S.focus.z));
-  if (d && d.rows === squareRows(S)) { L.ped = Math.min(1, squareAt(kind(S.dow), S.minute) / squarePeak); const h = S.minute / 60; L.veh = h >= 17 || h < 0.5 ? 1 : 0; } // (cabs nose to tail until the shows have let out)
+  if (d && d.rows === squareRows(S)) { L.ped = Math.min(1, squareAt(kind(S.dow), S.minute) / squarePeak); const h = S.minute / 60; L.veh = h >= 17 || h < 1 ? 1 : 0; } // (cabs nose to tail until the shows have let out)
+  // Fifth lives by its stores and offices: from seven on it thins out as narrative's count for it does (73 people at six, 17 at ten), not at the pace of the rest of the city
+  if (FIFTH && districts(S).some((q) => q.id === 'fifth_murray') && onFifth(S) && (S.minute >= 1140 || S.minute < 300)) { const at = (m: number) => { let t = 0; for (const c of FIFTH!) t += blend(c[kind(S.dow)], m); return t; }; L.cap = Math.max(0.15, Math.min(1, at(S.minute) / at(1080))); }
+  if (S.focus.x > DEUCE.x0 - 90 && S.focus.x < DEUCE.x1 + 90 && Math.abs(S.focus.z - DEUCE.z) < 90) L.ped = Math.max(L.ped, deuceHour(S.minute));
   return L;
 }
 function squareRows(S: SimCore) { const z = S.reg.areas.resolve('Times Square'); return z ? districts(S).find((q) => q.areas[0].name === 'Times Square')?.rows : undefined; }
+
+/** 42nd Street between Seventh and Eighth: ten movie houses in one block, its sidewalks among the fullest in the city from seven until one at night. */
+export const DEUCE = { x0: -867, x1: -615, z: -1549 };
+/** 0..1 */
+export function deuceHour(minute: number): number { const h = minute / 60 < 6 ? minute / 60 + 24 : minute / 60; return h < 17 || h >= 27 ? 0 : h < 19 ? (h - 17) / 2 : h < 25 ? 1 : 1 - (h - 25) / 2; }
+const deuceEdges = new WeakMap<SimCore, number[]>();
+/** its two sidewalks */
+export function deuceWalks(S: SimCore): number[] {
+  let L = deuceEdges.get(S); if (!L) { const g = S.net.g; L = []; g.walkEdges.forEach((E, e) => { if (E.kind !== WalkKind.Sidewalk) return; const P = E.pts, n = P.length, x = (P[0] + P[n - 2]) / 2, z = (P[1] + P[n - 1]) / 2; if (x > DEUCE.x0 && x < DEUCE.x1 && Math.abs(z - DEUCE.z) < 25 && Math.abs(P[n - 2] - P[0]) > 3 * Math.abs(P[n - 1] - P[1])) L!.push(e); }); deuceEdges.set(S, L); }
+  return L;
+}

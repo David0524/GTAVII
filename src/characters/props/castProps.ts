@@ -13,7 +13,7 @@ import { handAxes } from '../weaponRig';
 
 export type CastPropId =
   | 'bills' | 'potted_palm' | 'hose_nozzle' | 'wristwatch' | 'notice' | 'bank_envelope' | 'magnifier'
-  | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string' | 'sample_bag'
+  | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string' | 'grip' | 'sample_bag'
   | 'gas_can' | 'typewriter' | 'hot_plate' | 'birdcage' | 'suit_hanger' | 'table_radio' | ClubKind;
 /** what a fighter has in his fist: gripped across the palm, the long end past the thumb */
 export type ClubKind = 'tire_iron' | 'pipe' | 'bat' | 'nightstick' | 'knife' | 'bottle';
@@ -21,7 +21,7 @@ export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 
 /** where each prop goes when the caller names no bone */
 export const PROP_DEFAULT_BONE: Record<CastPropId, string> = {
   bills: 'hand_r', potted_palm: 'spine_03', hose_nozzle: 'hand_r', wristwatch: 'hand_l', notice: 'spine_03', bank_envelope: 'hand_r', magnifier: 'hand_r',
-  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r', sample_bag: 'hand_r', gas_can: 'hand_r', typewriter: 'spine_03', hot_plate: 'hand_r', birdcage: 'hand_r', suit_hanger: 'hand_r', table_radio: 'hand_r', tire_iron: 'hand_r', pipe: 'hand_r', bat: 'hand_r', nightstick: 'hand_r', knife: 'hand_r', bottle: 'hand_r',
+  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r', grip: 'hand_r', sample_bag: 'hand_r', gas_can: 'hand_r', typewriter: 'spine_03', hot_plate: 'hand_r', birdcage: 'hand_r', suit_hanger: 'hand_r', table_radio: 'hand_r', tire_iron: 'hand_r', pipe: 'hand_r', bat: 'hand_r', nightstick: 'hand_r', knife: 'hand_r', bottle: 'hand_r',
 };
 
 const MATS = new Map<string, THREE.Material>();
@@ -112,11 +112,15 @@ function build(id: CastPropId): THREE.Group {
       for (let i = 0; i < 5; i++) add(`col${i}`, () => box(0.12, 0.0005, 0.004, 0, 0.0305, 0.0 + i * 0.045), mat('newsink', 0x6a6a66, 0.9));
       add('headline', () => box(0.12, 0.0005, 0.016, 0, 0.0305, 0.2), ink);
       break;
-    case 'key_on_string': // a door key hanging from a loop of string pinched between finger and thumb
-      add('string', () => { const c = new THREE.CylinderGeometry(0.0012, 0.0012, 0.12, 4); c.translate(0, -0.04, 0.0); return c; }, mat('string', 0xd8ccb0, 0.9));
-      add('keybow', () => { const t = new THREE.TorusGeometry(0.011, 0.003, 6, 14); t.translate(0, -0.11, 0); return t; }, mat('keybrass', 0xb89a52, 0.35, 0.9));
-      add('keyblade', () => box(0.006, 0.042, 0.0025, 0, -0.142, 0), mat('keybrass', 0xb89a52, 0.35, 0.9));
+    case 'grip': break; // nothing to see: the place in the fist where somebody else's piece hangs (food's, cinematics)
+    case 'key_on_string': { // a door key on a loop of string, pinched between finger and thumb: it hangs straight down however the hand is held (it stood out of her wrist, M31)
+      const hung = new Plumb(); hung.position.set(-0.012, 0.03, 0.015); g.add(hung); const on = (k: string, f: () => THREE.BufferGeometry, m: THREE.Material) => { add(k, f, m); hung.add(g.children[g.children.length - 1]); };
+      on('string', () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0.004], [0.007, -0.02], [0.006, -0.06], [0.0015, -0.1], [0, -0.104], [-0.0015, -0.1], [-0.006, -0.06], [-0.007, -0.02]].map(([x, y]) => new THREE.Vector3(x, y, 0)), true), 40, 0.0009, 5, true), mat('string', 0xd8ccb0, 0.9));
+      on('keybow', () => { const t = new THREE.TorusGeometry(0.0105, 0.0026, 8, 20); t.translate(0, -0.113, 0); return t; }, mat('keybrass', 0xb89a52, 0.35, 0.9));
+      on('keyshaft', () => { const c = new THREE.CylinderGeometry(0.0024, 0.0024, 0.036, 8); c.translate(0, -0.142, 0); return c; }, mat('keybrass', 0xb89a52, 0.35, 0.9));
+      on('keybit', () => box(0.0085, 0.009, 0.0022, 0.0055, -0.153, 0), mat('keybrass', 0xb89a52, 0.35, 0.9));
       break;
+    }
     // in the right fist the thumb is at -x: from the heel of the hand (+x) out past the thumb. A rod: from, to, radius there and there
     case 'tire_iron': rod(add, 'ti', 0.07, -0.42, 0.0095, 0.0095, mat('iron', 0x4a4744, 0.55, 0.8)); add('tisocket', () => { const c = new THREE.CylinderGeometry(0.016, 0.016, 0.05, 6); c.rotateX(Math.PI / 2); c.translate(-0.42, 0.022, 0.018); return c; }, mat('iron', 0x4a4744, 0.55, 0.8)); break;
     case 'pipe': rod(add, 'pi', 0.08, -0.52, 0.017, 0.017, mat('pipeSteel', 0x6d6a66, 0.6, 0.7)); rod(add, 'picap', -0.49, -0.535, 0.023, 0.023, mat('pipeRust', 0x6b3f28, 0.9, 0.2)); break;
@@ -176,6 +180,14 @@ function build(id: CastPropId): THREE.Group {
     }
   }
   return g;
+}
+
+/** what hangs from it hangs straight down in the world, however its parent is turned */
+class Plumb extends THREE.Group {
+  override updateWorldMatrix(parents: boolean, children: boolean) { super.updateWorldMatrix(parents, false); this.level(); if (children) for (const c of this.children) c.updateWorldMatrix(false, true); }
+  override updateMatrixWorld() { this.updateMatrix(); if (this.parent) this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); else this.matrixWorld.copy(this.matrix); this.level(); this.matrixWorldNeedsUpdate = false; for (const c of this.children) c.updateMatrixWorld(true); }
+  /** the turn about the upright stays the hand's */
+  private level() { const e = this.matrixWorld.elements, yaw = Math.atan2(-e[2], e[0]), x = e[12], y = e[13], z = e[14]; this.matrixWorld.makeRotationY(yaw).setPosition(x, y, z); }
 }
 
 /** Builds `id` and parents it to `bone` (see the header for frames). Returns the attached object. */

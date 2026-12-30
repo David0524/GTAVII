@@ -11,6 +11,6 @@ test('six women and four officers walk to the wagon; the women get in, the offic
   const run = (s: number) => { for (let t = 0; t < s; t += 0.5) { sweep.update(0.5, true); for (const v of S.values()) { const dx = v.to!.x - v.x, dz = v.to!.z - v.z, L = Math.hypot(dx, dz); if (L > 0.7) { v.x += dx / L * 0.7; v.z += dz / L * 0.7; } } } };
   sweep.update(0.5, false); run(2); assert.equal(S.size, 0, 'its street is not there yet'); loaded = true; run(1);
   assert.deepEqual([S.size, specs.filter((s) => s.archetype === 'npc.police_officer').length, cars], [10, 4, 1]); assert.ok(specs.every((s) => s.role === 'tail'), 'nobody runs');
-  run(20); assert.ok(S.size < 10 && S.size > 4, `they come one after the other: ${S.size}`); run(60); assert.equal(S.size, LINE.filter((w) => w.who === 'officer').length); assert.equal(cars, 1); assert.deepEqual(acts, ['argue', 'stand'], 'one of them has it out with her officer, once');
+  run(25); assert.equal(S.size, 8, 'the first two are in'); run(35); assert.ok(S.size >= 6, `a minute later there is still somebody to be seen from the roof: ${S.size}`); run(80); assert.equal(S.size, LINE.filter((w) => w.who === 'officer').length); assert.equal(cars, 1); assert.deepEqual(acts, ['argue', 'stand'], 'one of them has it out with her officer, once');
   sweep.update(0.5, false); assert.deepEqual([S.size, cars, sweep.walking], [0, 0, 0]);
 });

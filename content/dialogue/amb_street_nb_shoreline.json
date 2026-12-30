@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_nb_shoreline",
+  "context": "The Sunday after a record rain.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "informed",
+      "text": "Almost three inches yesterday. That's the record for the date.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "unimpressed",
+      "text": "Come see my basement. It's got a shoreline.",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

@@ -265,6 +265,7 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
       const roadF = S.minute >= 7 * 60 && S.minute < 19 * 60 ? (net.isAvenue(L.owner) ? AVENUE_DAY : STREET_DAY) : 1;
       if (n >= m * rho * vw * 1.1 * roadF) continue;
     }
+    if (S.march && S.closedRoads.has(L.owner)) continue;
     if (S.densityHook && S.rng.next() > S.densityHook(tmp[0], tmp[1], 'vehicle')) continue;
     const road = net.g.roads[L.owner];
     const arch = S.reg.pick((a) => a.behaviour === 'driver' && (a.vehicle !== 'bus' || (road.flags & RoadFlag.BusRoute) !== 0), tmp[0], tmp[1], S.minute, S.rng.next());
@@ -355,7 +356,7 @@ export function makeVehicle(S: SimCore, kind: VehicleKind, vclass: VehicleClass,
     stopT: 0, waitT: 0, honkCd: S.rng.range(0, 4), greenWait: 0, force: false, pullT: 0, atLine: false, hailFrom: -1, laneWaitT: 0, slip: 0, pslip: 0, cop: null, owner: -1, kerb: 1, dest: null, ride: null, svcT: S.rng.range(10, 40), svcRole: '',
     x: 0, z: 0, yaw: 0, px: 0, pz: 0, pyaw: 0,
     offDuty: false, fare: kind === 'cab' && S.rng.chance(0.5), fareT: S.rng.range(30, 160), hail: null, stopAt: -1, stopLink: -1, stopKind: '',
-    dpDone: kind !== 'truck' || !S.rng.chance(0.45), dvDone: false, busServed: -1, blockedBy: '', why: '', edgeD: 0, edgeT: -1, lodN: 0, lodT: 0, chase: undefined, scaredT: 0, _chain: undefined, // (every field up front: one shape)
+    dpDone: kind !== 'truck' || !S.rng.chance(0.45), dvDone: false, busServed: -1, blockedBy: '', why: '', edgeD: 0, edgeT: -1, lodN: 0, lodT: 0, chase: undefined, scaredT: 0, jink: 0, jinkT: 0, _chain: undefined, // (every field up front: one shape)
   };
   if (vclass === 'ice_cream') v.v0f = 0.5;
   chooseRoute(S, v);
@@ -381,8 +382,10 @@ function vehiclesBeforePoint(S: SimCore, link: number, sPoint: number, margin: n
  *  next junction when its light is green (a 3 m stub between two junctions must not hold a car in the box). */
 function roomFrom(S: SimCore, out: number, eta = 0): number {
   const net = S.net;
-  const first = S.occ[out][0];
-  if (first) return first.s - first.len / 2;
+  const first = S.occ[out][0], T = net.twins.get(out); let tw = Infinity;
+  if (T !== undefined) for (let i = 0; i < T.length; i++) { const w = S.occ[T[i].link][0]; if (w && w.s - w.len / 2 < T[i].to) tw = Math.min(tw, w.s - w.len / 2); }
+  if (first) return Math.min(tw, first.s - first.len / 2);
+  if (tw < Infinity) return tw;
   const len = net.len[out];
   if (len > 14) return len;
   if (net.laneSignalAt(out, S) === Sig.Red || net.laneSignalAt(out, S) === Sig.Yellow) return len;
@@ -556,7 +559,7 @@ function canEnter(S: SimCore, v: Vehicle): string {
   // safety net for junctions whose geometry the build step's conflict zones miss: a body on my path
   if (pathObstructed(S, v, c) || gutterTurnBlocked(S, v, c)) return 'box';
   // don't block the box: room on the exit lane (siren units go: traffic makes way for them)
-  if (!v.force && !v.cop?.siren) {
+  if (!v.force && (!v.cop?.siren || v.len > 7 && net.len[out] < v.len + 9)) { // (nor a fire truck where the street ahead is a stub shorter than it: its tail would stand in the crossing)
     let room = roomFrom(S, out, net.len[c] / 5 + (v.v < 2 ? 2.5 : 1));
 // whoever is still crossing ahead of me on my way takes their share of it; behind one that's rolling I follow on across (waiting
     // at the line for each car to clear the junction let one through every 4.5 s of green, where a street manages one every 2)
@@ -627,6 +630,8 @@ function firstOn(S: SimCore, link: number): { s: number; len: number; v: number;
     const ws = w.s * (S.net.len[link] / S.net.len[w.link]);
     if (!best || ws < best.s) best = { s: ws, len: w.len, v: w.v, passable: false };
   }
+  // (two streets that start on top of each other, Broadway and Fifth past 24th: whoever still stands across both starts is in the way of both)
+  const T = S.net.twins.get(link); if (T !== undefined) for (let i = 0; i < T.length; i++) { const l = S.occ[T[i].link]; for (let k = 0; k < l.length; k++) { const w = l[k]; if (w.s - w.len / 2 > T[i].to) break; if (!best || w.s < best.s) best = { s: w.s, len: w.len, v: w.v, passable: false }; } }
   return best;
 }
 
@@ -647,6 +652,7 @@ export interface Obs { gap: number; vl: number; why: string; hard: number }
 /** Walks the path ahead and returns the most constraining obstacle(s); also returns hard stop limit (s on current link). */
 /** lookAhead's nearest obstacle so far: the closest gap (ties: the slower one) */
 function consider(out: Obs, gap: number, vl: number, why: string) { if (gap < out.gap || (gap === out.gap && vl < out.vl)) { out.gap = gap; out.vl = vl; out.why = why; } }
+const squeezes = (v: Vehicle, w: Vehicle, lat: number) => w.lat - w.wid / 2 - (lat + v.wid / 2) > 0.15;
 const laCells: number[] = [];
 export function lookAhead(S: SimCore, v: Vehicle, out: Obs) {
   const net = S.net;
@@ -655,16 +661,17 @@ export function lookAhead(S: SimCore, v: Vehicle, out: Obs) {
   // same link leader
   const list = S.occ[v.link];
   let passSlow = Infinity, passing = 0;
-  if (v.wid <= 2.1) for (let k = 0; k < list.length; k++) { const w = list[k]; if (w.passable && w !== v && w.s - v.s > -(w.len + v.len) / 2 - 1.5 && w.s - v.s < 30) passing = -Math.max(0, L.width / 2 - v.wid / 2 - 0.5); }
+  // (a car goes by with room to spare; a van, a truck or a bus keeps close to the far edge and creeps past with a hand's breadth or two, if it fits)
+  const wide = v.wid > 2.1, passLat = -Math.max(0, L.width / 2 - v.wid / 2 - (wide ? 0.1 : 0.5));
+  for (let k = 0; k < list.length; k++) { const w = list[k]; if (w.passable && w !== v && w.s - v.s > -(w.len + v.len) / 2 - 1.5 && w.s - v.s < 30 && (!wide || squeezes(v, w, passLat))) passing = passLat; }
   const gutter = !!v.cop?.siren && L.kind === LinkKind.Lane && Math.abs(v.lat) > L.width / 2;
   let firstAhead = Infinity;
   for (let k = 0; k < list.length; k++) { const w = list[k]; if (!(w !== v && w.s > v.s)) continue;
     // (by bumper gap, not centre: a 12 m bus's tail can be nearer than a car's whose centre is nearer)
     if (w.s - firstAhead > 8) break;
     if (gutter && Math.abs(w.lat - v.lat) > (w.wid + v.wid) / 2 + 0.3) continue; // in the gutter: lane traffic isn't in the way
-    if (w.passable && v.wid <= 2.1) {
-      const tgt = -Math.max(0, L.width / 2 - v.wid / 2 - 0.5);
-      if (w.s - v.s < 30) { passing = tgt; if (v.lat <= tgt + 0.1) { if (w.s - v.s < 16) passSlow = 3; continue; } }
+    if (w.passable && (!wide || squeezes(v, w, passLat))) {
+      if (w.s - v.s < 30) { passing = passLat; if (v.lat <= passLat + (wide ? 0.05 : 0.1)) { if (w.s - v.s < 16) passSlow = wide ? 1.6 : 3; continue; } }
     }
     consider(out, w.s - v.s - (w.len + v.len) / 2, w.v, w.state === 'drive' ? 'queue' : w.state);
     out.hard = Math.min(out.hard, w.s - (w.len + v.len) / 2 - 0.3);
@@ -679,6 +686,7 @@ export function lookAhead(S: SimCore, v: Vehicle, out: Obs) {
       if (slowAhead && (gutter || !S.parked?.occupied(v.link, v.s - v.len, len, gl > 0 ? 1 : -1))) v.latTarget = gl; // the gutter must be clear of parked cars to the end of the block
     } else if (L.kind !== LinkKind.Lane) v.latTarget = L.turn === Turn.Straight && v.s < v.len / 2 + 2 ? v.lat : 0; // straight on: keep the gutter line until the rear is past the queue head's nose
   } else if (passing < 0) v.latTarget = passing;
+  else if (v.jink && v.state === 'drive') { if (v.jinkT! > S.t && L.kind === LinkKind.Lane) v.latTarget = v.jink * Math.max(0, L.width / 2 - v.wid / 2 - 0.15); else { v.jink = 0; v.latTarget = 0; } }
   else if (v.state === 'drive' && v.latTarget < 0) v.latTarget = 0;
   if (passSlow < Infinity && v.v > passSlow) consider(out, Math.max(4, v.v * 2), passSlow, 'passing');
   // while blending out of a lane, its vehicles ahead still matter
@@ -725,7 +733,7 @@ function laJunction(S: SimCore, v: Vehicle, out: Obs) {
   } else if (sig === Sig.Red) must = 'red';
   else if (sig === Sig.Yellow && dEnd - v.len / 2 > (v.v * v.v) / (2 * 3.5) + 1) must = 'red';
   // routed vehicles hold at the line until they've merged into the lane for their turn (25 s at most)
-  if (!must && (v.dest || (v.cop && (!v.cop.siren || (v.cop.quiet && !v.cop.flee)) && v.cop.mode !== 'idle')) && v.want >= 0 && v.s > v.len / 2 + 1 && S.srcLane[v.want] !== v.link && dEnd < 15 && v.laneWaitT < (v.cop?.quiet ? 90 : 25)
+  if (!must && (v.dest || (v.cop && (!v.cop.siren || (v.cop.quiet && !v.cop.flee) || (v.cop.mode === 'goto' && !v.cop.arrived && v.want >= 0 && net.g.links[v.want].turn !== Turn.Straight)) && v.cop.mode !== 'idle')) && v.want >= 0 && v.s > v.len / 2 + 1 && S.srcLane[v.want] !== v.link && dEnd < 15 && v.laneWaitT < (v.cop?.quiet ? 90 : siren ? 12 : 25)
     && net.g.links[S.srcLane[v.want]].group === L.group) { must = 'laneWait'; if (v.v < 0.3) v.laneWaitT += 1 / 30; }
   if (net.dark.has(L.endJ)) { // dead signal = all-way stop: come to a full stop at the line first
     if (dEnd - v.len / 2 < 3 && v.v < 0.3) v.atLine = true;
@@ -786,14 +794,19 @@ function laCorridor(S: SimCore, v: Vehicle, out: Obs) {
     for (let ci = 0; ci < nc; ci++) { const h = laCells[ci]; for (let cj = gs[h], ce = cj + gc[h]; cj < ce; cj++) {
       const p = S.peds[gi[cj]]; if (!p.onRoad) continue;
       const rx = p.x - v.x, rz = p.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
-      if (ahead > -v.len / 2 && ahead < front + corr && side < v.wid / 2 + 0.8) { consider(out, Math.max(0, ahead - front - 1.2), 0, 'ped'); if (ahead - front < 1.5) out.hard = Math.min(out.hard, v.s); }
+      const cart = p.roadLeg && p.v < 0.1 && p.carry !== undefined; if (cart && ahead < front + 0.2 && side > v.wid / 2 - 0.2) continue; // (a man with a cart, standing beside me to let me by: on, or we'd both wait)
+      if (ahead > -v.len / 2 && ahead < front + corr && side < v.wid / 2 + (cart ? 0.3 : 0.8)) {
+         consider(out, Math.max(0, ahead - front - 1.2), 0, 'ped'); if (ahead - front < 1.5) out.hard = Math.min(out.hard, v.s); }
     } } }
   // in a junction: any other body on the path ahead (lane data can put a connector right beside a lane, e.g. at
   // Flatiron where Broadway crosses Fifth at a shallow angle; conflicts only cover connector pairs)
-  if (L.kind !== LinkKind.Lane && v.cop?.siren) { // (siren units only: they take junctions fast and without permission)
+  // (siren units: they take junctions fast and without permission. Anyone on a long way over an open crossing (Madison Square, 45 m): someone who has
+  //  left it and stopped behind a queue with their car still across my path, after I'd set out)
+  const unit = !!v.cop?.siren;
+  if (L.kind !== LinkKind.Lane && (unit || S.net.len[v.link] > 30)) {
     GQ[0] = cx; GQ[1] = cz; GQ[2] = corr / 2 + front + 3; const G = S.vGrid, nc = G.cellsNearQ(laCells), gi = G.ids, gs = G.start, gc = G.count;
     for (let ci = 0; ci < nc; ci++) { const h = laCells[ci]; for (let cj = gs[h], ce = cj + gc[h]; cj < ce; cj++) {
-      const w = S.vehicles[gi[cj]]; if (!w || w === v || !w.alive || w.link === v.link || w.link === L.next[0]) continue;
+      const w = S.vehicles[gi[cj]]; if (!w || w === v || !w.alive || w.link === v.link || w.link === L.next[0] || (!unit && (w.v > 2 || S.net.g.links[w.link].kind !== LinkKind.Lane))) continue;
       const rx = w.x - v.x, rz = w.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
       if (ahead > 0 && ahead < front + corr + w.len / 2 && side < (v.wid + w.wid) / 2 + 0.3) consider(out, Math.max(0, ahead - front - w.len / 2 - 1), 0, 'box');
     } }
@@ -892,7 +905,8 @@ function laneChangeLogic(S: SimCore, v: Vehicle, obs: Obs) {
   let target = -1;
   if (v.pullT > 0 && L.right >= 0 && gutterSideOf(S, L) < 0 && v.v > 3) { if (tryLaneChange(S, v, L.right, false)) return; } // one-way: civilians pull right (while still moving)
   // (a mission car after someone: only while it's going straight on; one that's fleeing: always, it turns from there)
-  const squeeze = !!v.cop?.siren && (!v.cop.quiet || !!v.cop.flee || (dEnd > 55 && (v.want < 0 || net.g.links[v.want].turn === Turn.Straight)));
+  const turnSoon = !!v.cop && !v.cop.quiet && v.cop.mode === 'goto' && !v.cop.arrived && !!v.cop.soon && (v.cop.soon === Turn.Left ? gutterSideOf(S, L) >= 0 : gutterSideOf(S, L) < 0); // (a radio car on a call: over to the lane of its turn; one lane out it missed W 37th and came round by Sixth, 2 km)
+  const squeeze = !!v.cop?.siren && ((!v.cop.quiet && !turnSoon) || !!v.cop.flee || (dEnd > 55 && (v.want < 0 || net.g.links[v.want].turn === Turn.Straight)));
   if (squeeze && v.lcT >= 1) { // sirens move across to the gutter-side lane
     const step = gutterSideOf(S, L) < 0 ? L.left : L.right;
     if (step >= 0 && (!v.cop!.quiet || gapsOn(S, step, mapS(S, v.link, v.s, step), v)[0] > obs.gap - 4) && tryLaneChange(S, v, step, true)) return; // (a mission car: not in behind something worse)
@@ -1064,6 +1078,8 @@ function pullIn(S: SimCore, v: Vehicle, L: Link) {
   for (const w of S.occ[v.link]) if (w !== v && w.state !== 'drive' && w.s > v.s - (w.len + v.len) / 2 - 1 && w.s < v.stopAt + (w.len + v.len) / 2) return; // (someone standing there: past them first)
   const clear = !S.parked?.occupied(v.link, v.s - v.len / 2 - 0.5, v.stopAt + v.len / 2 + 1, v.kerb > 0 ? 1 : -1) && !stopTaken(S, v);
   v.latTarget = v.kerb * (clear ? kerbLatOf(S, v, L) : Math.max(0, (L.width - v.wid) / 2 - (v.kind === 'cab' ? 0.5 : 0.1))); // (a cab leaves room for its door)
+  // not enough road left to steer over in (0.3 m aside for each meter on): a few meters farther along, if the curb is free there, rather than stopped halfway out
+  if (clear && v.kind === 'cab') { const need = Math.abs(v.latTarget - v.lat) / 0.3; if (run > 0.5 && run < need && v.stopAt + 1 < S.net.len[v.link] - 6 && !S.parked?.occupied(v.link, v.stopAt - 1, v.stopAt + v.len / 2 + 2.1, v.kerb > 0 ? 1 : -1)) v.stopAt += Math.min(1, need - run); }
 }
 /** a cabbie looks for a free piece of kerb a few steps from where the fare stands, rather than stopping in the lane beside parked cars: that spot, or `p` itself when it's parked solid */
 export function clearKerb(S: SimCore, v: Vehicle, lane: number, p: number, side: 1 | -1, lo: number, far = 22): number {

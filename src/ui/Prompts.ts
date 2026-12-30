@@ -3,19 +3,15 @@
  * PlayStation-style shape buttons, touch labels). Drawn with CSS/SVG: generic shapes and letters,
  * no console-maker logos.
  */
-import { DEFAULT_KEYS, type ButtonAction, type Input } from '../input/Input';
+import { DEFAULT_KEYS, padButton, type ButtonAction, type Input } from '../input/Input';
 import { settings } from '../settings/Settings';
 
 type Style = 'xbox' | 'playstation' | 'keyboard' | 'touch';
 
-// 'crouch' is named before the engine's Input (058edc29) lands on this branch
-const PAD_LABEL: Partial<Record<ButtonAction | 'crouch' | 'vehicle', { xbox: string; ps: string }>> = {
-  crouch: { xbox: '→', ps: '→' }, vehicle: { xbox: 'Y', ps: 'triangle' },
-  sprint: { xbox: 'L3', ps: 'L3' }, jump: { xbox: 'A', ps: 'cross' }, use: { xbox: 'Y', ps: 'triangle' },
-  confirm: { xbox: 'A', ps: 'cross' }, back: { xbox: 'B', ps: 'circle' }, photo: { xbox: 'R3', ps: 'R3' },
-  map: { xbox: 'VIEW', ps: 'CREATE' }, pause: { xbox: 'MENU', ps: 'OPTIONS' }, hud: { xbox: 'D-UP', ps: 'D-UP' },
-  rise: { xbox: 'RT', ps: 'R2' }, sink: { xbox: 'LT', ps: 'L2' }, tabPrev: { xbox: 'LB', ps: 'L1' }, tabNext: { xbox: 'RB', ps: 'R1' },
-};
+/** by button number (Gamepad.ts Btn): what is printed on it */
+const PAD_FACE: { xbox: string; ps: string }[] = [['A', 'cross'], ['B', 'circle'], ['X', 'square'], ['Y', 'triangle'], ['LB', 'L1'], ['RB', 'R1'], ['LT', 'L2'], ['RT', 'R2'], ['VIEW', 'CREATE'], ['MENU', 'OPTIONS'], ['L3', 'L3'], ['R3', 'R3'], ['↑', '↑'], ['↓', '↓'], ['←', '←'], ['→', '→']].map(([xbox, ps]) => ({ xbox, ps }));
+/** the triggers are read as such, not through the layout */
+const TRIGGER: Partial<Record<ButtonAction, number>> = { aim: 6, fire: 7, sink: 6, rise: 7 };
 const KEY_LABEL: Partial<Record<ButtonAction | 'crouch' | 'vehicle', string>> = {
   crouch: 'CTRL', vehicle: 'F',
   sprint: 'SHIFT', jump: 'SPACE', use: 'F', confirm: 'ENTER', back: 'ESC', photo: 'P', map: 'M', pause: 'ESC', hud: 'F3', rise: 'E', sink: 'Q', tabPrev: '[', tabNext: ']',
@@ -52,12 +48,7 @@ function keyName(action: ButtonAction): string {
 export function glyph(action: ButtonAction, style: Style): string {
   if (style === 'keyboard') return `<span class="t74-key">${keyName(action)}</span>`;
   if (style === 'touch') return `<span class="t74-pill">${action.toUpperCase()}</span>`;
-  let l = PAD_LABEL[action as keyof typeof PAD_LABEL];
-  const preset = settings.get('controlPreset');
-  if (preset === 'classic' && action === 'sprint') l = { xbox: 'A', ps: 'cross' };
-  if (preset === 'classic' && action === 'jump') l = { xbox: 'X', ps: 'square' };
-  if (preset === 'lefthanded' && action === 'sprint') l = { xbox: 'R3', ps: 'R3' };
-  if (preset === 'lefthanded' && action === 'photo') l = { xbox: 'L3', ps: 'L3' };
+  const b = padButton(action) ?? TRIGGER[action], l = b === undefined ? undefined : PAD_FACE[b];
   if (!l) return `<span class="t74-pill">${action.toUpperCase()}</span>`;
   if (style === 'xbox') {
     const c = XBOX_COLORS[l.xbox];

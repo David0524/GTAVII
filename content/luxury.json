@@ -150,7 +150,7 @@
     },
     {
       "id": "lux.fur_partner_wholesale",
-      "name": "A mink stole, for someone else (wholesale, from Nick)",
+      "name": "A mink stole, for someone else",
       "price": 900,
       "seller": "Varelas & Co. (wholesale, Nick's own vault)",
       "slot": "gift",
@@ -295,7 +295,7 @@
       {
         "id": "home.nick_kelsey_studio",
         "step": 2,
-        "name": "A top-floor studio at the Hotel Chelsea (the hideaway)",
+        "name": "A top-floor studio at the Hotel Chelsea",
         "address": "Hotel Chelsea, W 23rd St, top floor",
         "rent": "$400 a month",
         "buy": null,

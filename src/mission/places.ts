@@ -103,6 +103,10 @@ export class Places {
       const q = closestOnPoly(b, a[i], a[i + 1]);
       if (q.d < best) { best = q.d; bx = onA ? a[i] : q.x; bz = onA ? a[i + 1] : q.z; }
     }
+    // a wide gap: the corner lies on the numbered street, whichever is named first. 'Broadway & W 34th St' was the end of Broadway at 33rd, a block short of
+    // 'W 34th St & Broadway' (M28: the march and Mrs. Pruitt stopped there)
+    const numbered = (q: string) => /\b\d+(st|nd|rd|th) St(reet)?\b/i.test(q);
+    if (best > 50 && best < 100 && !numbered(parts[0]) && numbered(parts[1])) return this.cross(`${parts[1]} & ${parts[0]}`);
     return best < 100 ? { x: bx, z: bz } : null;
   }
 

@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_which_friday",
+  "context": "Two small dealers with the same slow customer.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.wholesaler",
+      "emotion": "sour",
+      "text": "He's late with the money again. He says Friday.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.wholesaler",
+      "emotion": "patient",
+      "text": "So wait till Friday.",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.wholesaler",
+      "emotion": "flat",
+      "text": "He never says which.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

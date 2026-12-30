@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_client_lunch",
+  "context": "Two office workers looking at a watch.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "worried",
+      "text": "He took the client to lunch at noon.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "checking",
+      "text": "It's going very well or very badly.",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "resigned",
+      "text": "With him it's the same bill.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

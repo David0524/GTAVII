@@ -13,27 +13,28 @@
  * with the same per-fixture jitter as its lens. Cost: 9 texel fetches per fragment, whatever the lamp count.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, uniform, vec2, vec3, ivec2, normalize } from 'three/tsl';
+import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize } from 'three/tsl';
 import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
+import { frameUniform } from './frameUniform';
 
 /** colours (linear), the 1974 mix: mercury vapour (blue-green white) on most streets, sodium on converted avenues */
 // Mercury is pre-cooled against the warm night grade and warm pavement: (0.66, 0.9, 0.84) measured B/R 0.76, G/R 0.90 on
 // the ground (cream, not mercury). This keeps the same luminance (0.84) and reads blue-green white after the grade.
 export const MERCURY_RGB = new THREE.Color(0.49, 0.93, 0.98);
-const mercuryU = uniform(MERCURY_RGB); // the same Color object: the HDR look (render/look.ts) changes it in place
+export const mercuryU = frameUniform(MERCURY_RGB); // the same Color object: the HDR look (render/look.ts) changes it in place
 export const SODIUM_RGB = new THREE.Color(1.0, 0.56, 0.2);
 export const INCANDESCENT_RGB = new THREE.Color(1.0, 0.72, 0.42);
 
 export const lampUniforms = {
   /** the dusk wave, 0..1 (Atmosphere's lightsOn) */
-  on: uniform(0),
+  on: frameUniform(0),
   /** intensity scale: E under a head at 8.3 m ≈ intensity / 69 */
-  intensity: uniform(520),
+  intensity: frameUniform(170), // (520 lit the road harder than the noon sun does: E 7.5 against 6.6)
   /** 1 on, 0 skips the whole field (a coherent branch, so the texel fetches really go): ?bench=1's ablation */
-  enabled: uniform(1),
+  enabled: frameUniform(1),
   /** lamps that hold a real SpotLight (lampSpots.ts), -1 empty, and how far each is faded out of the field */
-  exclId: [uniform(new THREE.Vector4(-1, -1, -1, -1)), uniform(new THREE.Vector4(-1, -1, -1, -1))],
-  exclFade: [uniform(new THREE.Vector4(0, 0, 0, 0)), uniform(new THREE.Vector4(0, 0, 0, 0))],
+  exclId: [frameUniform(new THREE.Vector4(-1, -1, -1, -1)), frameUniform(new THREE.Vector4(-1, -1, -1, -1))],
+  exclFade: [frameUniform(new THREE.Vector4(0, 0, 0, 0)), frameUniform(new THREE.Vector4(0, 0, 0, 0))],
 };
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -47,6 +48,8 @@ export function setLampGrid(grid: LampGrid) {
   field = { grid, cells, lamps };
 }
 
+/** is there a lamp field yet? */
+export const hasLampField = () => field !== null;
 /** new jitters for these lamps (PowerGrid: a lamp without power never comes on) */
 export function setLampJitters(ids: readonly number[], jitter: (id: number) => number) {
   if (!field) return;
@@ -54,12 +57,12 @@ export function setLampJitters(ids: readonly number[], jitter: (id: number) => n
   field.lamps.needsUpdate = true;
 }
 
-/** the lamps' irradiance (linear RGB) at the fragment; vec3(0) before setLampGrid */
-export function lampIrradiance(normal: N = normalWorld): N {
+/** the lamps' irradiance (linear RGB) at the fragment; vec3(0) before setLampGrid. `at`: the world position, where positionWorld would cost a varying too many */
+export function lampIrradiance(normal: N = normalWorld, at: N = positionWorld): N {
   if (!field) return vec3(0);
   const { grid, cells, lamps } = field;
   return Fn(() => {
-    const P: N = positionWorld;
+    const P: N = at;
     const c: N = clamp(floor(P.xz.sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1));
     const E: N = vec3(0).toVar();
     If(lampUniforms.enabled.greaterThan(0.5), () => {
@@ -88,6 +91,68 @@ export function lampIrradiance(normal: N = normalWorld): N {
     });
     return E.mul(lampUniforms.intensity);
   })();
+}
+
+/** the four listed lamps' highlight on wet ground (GroundMaterial): GGX for water over normal `n`, eye direction `V` (point -> eye).
+ *  Low on the street it stretches towards the viewer by itself; `n` carries the grit that breaks it up. Every tier, no pass */
+export function lampGlint(n: N, V: N, rough: N): N {
+  if (!field) return vec3(0);
+  const { grid, cells, lamps } = field, P: N = positionWorld;
+  const c: N = clamp(floor(P.xz.sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1));
+  const sum: N = vec3(0).toVar(), ids: N = textureLoad(cells, ivec2(c)).toVar(), a2: N = rough.mul(rough).mul(rough).mul(rough), nv: N = max(dot(n, V), 0.08);
+  for (const k of ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS)) {
+    const id: N = ids[k], i: N = max(id, 0), row: N = floor(i.div(LAMP_ROW)), col: N = i.sub(row.mul(LAMP_ROW));
+    const a: N = textureLoad(lamps, ivec2(col.mul(2), row)), b: N = textureLoad(lamps, ivec2(col.mul(2).add(1), row));
+    const L: N = a.xyz.sub(P), d2: N = max(dot(L, L), 1), d: N = sqrt(d2), l: N = L.div(d), inc: N = step(1.5, a.w);
+    const H: N = normalize(l.add(V)), nh: N = max(dot(n, H), 0), q: N = nh.mul(nh).mul(a2.sub(1)).add(1), D: N = a2.div(q.mul(q).mul(Math.PI));
+    const f: N = float(1).sub(max(dot(V, H), 0)), F: N = float(0.02).add(f.mul(f).mul(f).mul(f).mul(f).mul(0.98));
+    const down: N = max(l.y, 0), I: N = mix(float(0.05).add(down.mul(down).mul(0.95)), float(0.6 * INCANDESCENT_GAIN), inc);
+    const r: N = d.div(mix(float(LAMP_RANGE), float(INCANDESCENT_RANGE), inc)), W: N = clamp(float(1).sub(r.mul(r).mul(r).mul(r)), 0, 1);
+    const jit: N = b.z.mul(0.35), on: N = smoothstep(jit, jit.add(0.08), lampUniforms.on);
+    const tint: N = mix(mix(vec3(mercuryU as N), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1)), vec3(INCANDESCENT_RGB.r, INCANDESCENT_RGB.g, INCANDESCENT_RGB.b), inc);
+    sum.addAssign(tint.mul(I.mul(D).mul(F).mul(down).mul(W.mul(W)).mul(on).mul(step(0, id)).div(d2.mul(4).mul(nv))));
+  }
+  return sum.mul(lampUniforms.intensity);
+}
+
+/**
+ * The long upright streaks lamps draw in a wet street, for the tiers without a reflection pass: the lamps of two cells further along the
+ * mirrored ray. `v`: point -> eye, `flat`: the length of its level part. A rough film smears a light far up and down and hardly sideways.
+ */
+export function lampStreaks(v: N, flat: N): N {
+  if (!field) return vec3(0);
+  const { grid, cells, lamps } = field, P: N = positionWorld, D: N = v.xz.div(flat).negate().toVar(), up: N = v.y.div(flat).toVar(), sum: N = vec3(0).toVar();
+  for (const [reach, from, to] of [[13, 3, 26], [42, 26, 62]] as const) {
+    const c: N = clamp(floor(P.xz.add(D.mul(reach)).sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1)), ids: N = textureLoad(cells, ivec2(c)).toVar();
+    for (const k of ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS)) {
+      const id: N = ids[k], i: N = max(id, 0), row: N = floor(i.div(LAMP_ROW)), a: N = textureLoad(lamps, ivec2(i.sub(row.mul(LAMP_ROW)).mul(2), row)), L: N = a.xyz.sub(P);
+      const along: N = max(dot(L.xz, D), 0.5), across: N = L.x.mul(D.y).sub(L.z.mul(D.x)), wide: N = along.mul(0.016).add(0.14), q: N = across.div(wide), h: N = up.mul(along).div(max(L.y, 0.5)); // 1: right at the mirror image
+      const tint: N = mix(vec3(mercuryU as N), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1));
+      sum.addAssign(tint.mul(q.mul(q).negate().exp()).mul(h.div(h.mul(h).mul(h).add(1)).mul(1.6)).mul(smoothstep(from - 3, from + 3, along)).mul(smoothstep(to + 3, to - (to - from) * 0.4, along)).mul(step(0, id)).mul(step(a.w, 1.5)).div(wide));
+    }
+  }
+  return sum.mul(lampUniforms.on);
+}
+
+/** lamp light a falling raindrop or its splash sends to the eye (Rain.ts, vertex stage): the four lamps listed for its cell,
+ *  no surface normal, stronger when the lamp is behind it (a drop throws most light forward). `view`: eye -> point */
+export function lampScatter(P: N, view: N): N {
+  if (!field) return vec3(0);
+  const { grid, cells, lamps } = field;
+  const c: N = clamp(floor(P.xz.sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1));
+  const E: N = vec3(0).toVar(), ids: N = textureLoad(cells, ivec2(c)).toVar();
+  for (const k of ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS)) {
+    const id: N = ids[k], i: N = max(id, 0), row: N = floor(i.div(LAMP_ROW)), col: N = i.sub(row.mul(LAMP_ROW));
+    const a: N = textureLoad(lamps, ivec2(col.mul(2), row)), b: N = textureLoad(lamps, ivec2(col.mul(2).add(1), row));
+    const L: N = a.xyz.sub(P), d2: N = max(dot(L, L), 1), d: N = sqrt(d2), l: N = L.div(d), inc: N = step(1.5, a.w);
+    const down: N = max(l.y, 0), D: N = mix(float(0.05).add(down.mul(down).mul(0.95)).mul(smoothstep(-0.08, 0.3, l.y)), float(0.6 * INCANDESCENT_GAIN), inc);
+    const r: N = d.div(mix(float(LAMP_RANGE), float(INCANDESCENT_RANGE), inc)), W: N = clamp(float(1).sub(r.mul(r).mul(r).mul(r)), 0, 1);
+    const g: N = max(dot(view, l), 0), phase: N = float(0.12).add(g.mul(g).mul(g).mul(0.9));
+    const jit: N = b.z.mul(0.35), on: N = smoothstep(jit, jit.add(0.08), lampUniforms.on);
+    const tint: N = mix(mix(vec3(mercuryU as N), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1)), vec3(INCANDESCENT_RGB.r, INCANDESCENT_RGB.g, INCANDESCENT_RGB.b), inc);
+    E.addAssign(tint.mul(D.mul(W.mul(W)).mul(phase).mul(on).mul(step(0, id)).div(d2)));
+  }
+  return E.mul(lampUniforms.intensity);
 }
 
 /** add lamp light to a node material: emissive += albedo · E / π (albedo: the material's colorNode, or `albedo`) */

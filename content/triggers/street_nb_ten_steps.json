@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_nb_ten_steps",
+  "volume": {
+    "at": "5th Ave & W 36th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "10:00",
+      "18:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_ten_steps",
+      "at": "5th Ave & W 36th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

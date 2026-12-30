@@ -183,7 +183,7 @@ export class ReelCard extends Modal {
     this.root.innerHTML = `<i class="rl-cue"></i><div class="rl-in">
       ${job ? `<span class="a-job">${esc(job)} · Failed</span>` : ''}<span class="a-label">${esc(place)}</span><h2 class="a-voice">${esc(when)}</h2><p class="rl-line">${esc(line)}</p>
       <dl class="rl-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="a-num">${esc(v)}</dd></div>`).join('')}</dl>
-      <div class="rl-btns">${retry ? '<button class="u-btn primary rl-retry">Retry</button>' : ''}${skip ? '<button class="u-btn rl-skip">Skip this part</button>' : ''}<button class="u-btn rl-go">${retry ? 'Carry on from here' : 'Carry on'}</button></div></div>`;
+      <div class="rl-btns">${retry ? '<button class="u-btn primary rl-retry">Retry</button>' : ''}${skip ? '<button class="u-btn rl-skip">Skip this part</button>' : ''}<button class="u-btn rl-go">${retry ? 'Leave it for now' : 'Carry on'}</button></div></div>`;
     this.show(); gradeWorld('reel');
     const items: NavItem[] = [];
     const r = this.root.querySelector('.rl-retry') as HTMLElement | null;

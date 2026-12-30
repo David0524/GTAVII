@@ -1,0 +1,563 @@
+{
+ "note": "Block 862: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/862.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 2835,
+   "new": false,
+   "replaces": [
+    2835
+   ],
+   "lot": "862/3",
+   "name": null,
+   "address": "321 Fifth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 13.7,
+     "ring": [
+      [
+       -6.3,
+       -773.9
+      ],
+      [
+       19.5,
+       -773.8
+      ],
+      [
+       35.8,
+       -773.5
+      ],
+      [
+       35.7,
+       -765.6
+      ],
+      [
+       -6.3,
+       -766
+      ],
+      [
+       -6.3,
+       -773.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 3483,
+   "new": false,
+   "replaces": [
+    3483,
+    3482
+   ],
+   "lot": "862/19",
+   "name": null,
+   "address": "158 Madison Avenue",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.3,
+     "ring": [
+      [
+       93.8,
+       -769.2
+      ],
+      [
+       121,
+       -769.2
+      ],
+      [
+       121,
+       -776.6
+      ],
+      [
+       93.8,
+       -776.6
+      ],
+      [
+       93.8,
+       -769.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 3482,
+   "new": false,
+   "replaces": [
+    3483,
+    3482
+   ],
+   "lot": "862/20",
+   "name": null,
+   "address": "160 Madison Avenue",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22.9,
+     "ring": [
+      [
+       93.8,
+       -776.6
+      ],
+      [
+       121,
+       -776.6
+      ],
+      [
+       121,
+       -784.1
+      ],
+      [
+       93.8,
+       -784.1
+      ],
+      [
+       93.8,
+       -776.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900061,
+   "new": true,
+   "replaces": [
+    3483,
+    3482
+   ],
+   "lot": "862/55",
+   "name": null,
+   "address": "162 Madison Avenue",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22.9,
+     "ring": [
+      [
+       99.7,
+       -784.1
+      ],
+      [
+       121,
+       -784.1
+      ],
+      [
+       121,
+       -791.5
+      ],
+      [
+       99.7,
+       -791.5
+      ],
+      [
+       99.7,
+       -784.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900062,
+   "new": true,
+   "replaces": [
+    3483,
+    3482
+   ],
+   "lot": "862/56",
+   "name": null,
+   "address": "164 Madison Avenue",
+   "built": null,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.3,
+     "ring": [
+      [
+       99.7,
+       -791.5
+      ],
+      [
+       121,
+       -791.5
+      ],
+      [
+       121,
+       -799
+      ],
+      [
+       99.7,
+       -799
+      ],
+      [
+       99.7,
+       -791.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900063,
+   "new": true,
+   "replaces": [
+    3483,
+    3482
+   ],
+   "lot": "862/57",
+   "name": null,
+   "address": "166 Madison Avenue",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22.9,
+     "ring": [
+      [
+       106.7,
+       -799
+      ],
+      [
+       121,
+       -799
+      ],
+      [
+       121,
+       -806.4
+      ],
+      [
+       106.7,
+       -806.4
+      ],
+      [
+       106.7,
+       -799
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900064,
+   "new": true,
+   "replaces": [
+    3483,
+    3482
+   ],
+   "lot": "862/58",
+   "name": null,
+   "address": "168 Madison Avenue, SW corner of E 33rd St",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22.9,
+     "ring": [
+      [
+       106.7,
+       -806.4
+      ],
+      [
+       121,
+       -806.4
+      ],
+      [
+       121,
+       -813.8
+      ],
+      [
+       106.7,
+       -813.8
+      ],
+      [
+       106.7,
+       -806.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900065,
+   "new": true,
+   "replaces": [
+    3482,
+    3483
+   ],
+   "lot": "862/59",
+   "name": null,
+   "address": "26 East 33rd Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       106.6,
+       -813.2
+      ],
+      [
+       106.7,
+       -807.3
+      ],
+      [
+       106.7,
+       -806.9
+      ],
+      [
+       106.7,
+       -802.6
+      ],
+      [
+       99.7,
+       -802.6
+      ],
+      [
+       99.7,
+       -807.5
+      ],
+      [
+       99.6,
+       -813.2
+      ],
+      [
+       106.6,
+       -813.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900066,
+   "new": true,
+   "replaces": [
+    3482,
+    3483
+   ],
+   "lot": "862/60",
+   "name": null,
+   "address": "24 East 33rd Street",
+   "built": null,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 7.9,
+     "ring": [
+      [
+       99.6,
+       -813.2
+      ],
+      [
+       99.7,
+       -807.5
+      ],
+      [
+       99.7,
+       -802.6
+      ],
+      [
+       99.7,
+       -799.2
+      ],
+      [
+       93.6,
+       -799.1
+      ],
+      [
+       92.8,
+       -799.1
+      ],
+      [
+       92.7,
+       -807
+      ],
+      [
+       92.7,
+       -814.1
+      ],
+      [
+       99.6,
+       -814.2
+      ],
+      [
+       99.6,
+       -813.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900067,
+   "new": true,
+   "replaces": [
+    3483,
+    3482
+   ],
+   "lot": "862/62",
+   "name": null,
+   "address": "20 East 33rd Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.7,
+     "ring": [
+      [
+       86.1,
+       -790.7
+      ],
+      [
+       78.4,
+       -790.6
+      ],
+      [
+       78.4,
+       -799.1
+      ],
+      [
+       78.2,
+       -814
+      ],
+      [
+       85.9,
+       -814.1
+      ],
+      [
+       85.9,
+       -804.8
+      ],
+      [
+       86.1,
+       -790.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900068,
+   "new": true,
+   "replaces": [
+    2834
+   ],
+   "lot": "862/73",
+   "name": null,
+   "address": "329 Fifth Avenue",
+   "built": null,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.3,
+     "ring": [
+      [
+       -6.4,
+       -799.3
+      ],
+      [
+       -6.5,
+       -807.2
+      ],
+      [
+       15.8,
+       -807.2
+      ],
+      [
+       20.2,
+       -807.2
+      ],
+      [
+       20.3,
+       -799.3
+      ],
+      [
+       19.5,
+       -799.3
+      ],
+      [
+       -6.4,
+       -799.3
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

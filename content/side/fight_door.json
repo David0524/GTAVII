@@ -65,7 +65,7 @@
     "money": 900,
     "payNote": "$30 a night; the bets on the last card."
   },
-  "where": "Madison Square Garden (invented fight cards)",
+  "where": "Madison Square Garden",
   "systems": [
     "melee",
     "betting",

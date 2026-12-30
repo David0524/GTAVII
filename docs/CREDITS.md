@@ -4,7 +4,9 @@ This file starts with the exteriors stream. Other streams keep their own source 
 
 ## Exteriors (content/exteriors/materials.json)
 
-All CC0 1.0 (public domain dedication); credit given as courtesy.
+Sign-letter shapes (src/world/exteriors/glyphs.ts, Penn Station's canopy): outlines of Liberation Sans Bold, SIL Open Font License 1.1.
+
+The material sets below are all CC0 1.0 (public domain dedication); credit given as courtesy.
 
 | Set id | Source | Author(s) | Licence |
 |---|---|---|---|
@@ -28,7 +30,8 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Used for | Source | Author | Licence |
 |---|---|---|---|
 | London plane leaves | ambientCG "LeafSet010" (ambientcg.com/a/LeafSet010) | ambientCG (Lennart Demes) | CC0 |
-| American elm leaves | ambientCG "LeafSet014" | ambientCG | CC0 |
+| streets ground layers (public/textures/streets/0..3) | ambientCG "Asphalt015", "Asphalt031", "PavingStones070" (ambientcg.com); layers 4 and 5 and every cover_* picture are drawn by tools/streets/groundTextures.py and coverArt.py | ambientCG (Lennart Demes) | CC0 |
+| American elm leaves, privet hedges | ambientCG "LeafSet014" | ambientCG | CC0 |
 | Honey locust leaflets | ambientCG "LeafSet002" | ambientCG | CC0 |
 | Pin oak leaves | ambientCG "LeafSet016" | ambientCG | CC0 |
 | London plane bark | ambientCG "Bark009" | ambientCG | CC0 |
@@ -43,6 +46,8 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Litter drift: dried leaves | ambientCG "LeafSet030" | ambientCG | CC0 |
 | Litter drift: torn cardboard | ambientCG "CardboardSet001" | ambientCG | CC0 |
 | Litter drift: newspaper and paper scraps | ambientCG "Paper001", "Paper002", "Paper003", "Paper005" | ambientCG | CC0 |
+| Flower beds: marigold-like and vinca bedding plants | Poly Haven "flower_gazania", "periwinkle_plant" (texture scans) | Poly Haven | CC0 |
+| Ivy on park rails and lamp bases | ambientCG "LeafSet017" | ambientCG | CC0 |
 
 Faces: speech, expression and eyelid shapes (`public/characters/rb/face_shapes.bin`) from ICT-FaceKit Light, USC ICT, MIT (notice in `public/characters/rb/LICENSE-ICT-FaceKit.md`). Haircuts, brows and beards (`public/characters/hair/`, `hair_groom.png`): our own, grown on that mesh. Skin detail in the head maps: MakeHuman system skins, CC0. Skin colour variation, relief and shine on the cast's heads (`tools/faces/skins.py`): measured off the head textures of the Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT, https://github.com/microsoft/Microsoft-Rocketbox.
 
@@ -52,10 +57,21 @@ Made from scans of real food, changed by us (plates removed, recolored, thinned,
 
 | Dish | Source | Author | License |
 |---|---|---|---|
-| Reuben on rye, pickles | "Michael's Deli Reuben Sandwich" (sketchfab.com/3d-models/michaels-deli-reuben-sandwich-3cdb5b9a81b24cc18e414166b955d79c) | michaelkanyongolo | CC-BY 4.0 (creativecommons.org/licenses/by/4.0) |
-| Rye toast, tuna on rye | "Sliced Bread" (sketchfab.com, model 5e8f3d6175d24aab97266f0cad5f1b7f) | SmallpolyArt | CC-BY 4.0 |
+| Reuben on rye, pickles (also beside the tuna and pastrami) | "Michael's Deli Reuben Sandwich" (sketchfab.com/3d-models/michaels-deli-reuben-sandwich-3cdb5b9a81b24cc18e414166b955d79c) | michaelkanyongolo | CC-BY 4.0 (creativecommons.org/licenses/by/4.0) |
+| Rye toast, tuna and pastrami on rye | "Sliced Bread" (sketchfab.com, model 5e8f3d6175d24aab97266f0cad5f1b7f) | SmallpolyArt | CC-BY 4.0 |
 | Porterhouse for two | "Florence Steak - Fiorentina bistecca" (sketchfab.com/3d-models/florence-steak-fiorentina-bistecca-969285ae788c41cd914387cecf088708) | Shahriar Shahrabi | CC-BY 4.0 |
 | Kimchi | "Kimchi" (sketchfab.com/3d-models/kimchi-ee4ef2239b2d4098af467d8a215a5c87) | Donghee_Kim | CC-BY 4.0 |
 | Grilled beef (its grain) | "Beef for sukiyaki" (sketchfab.com/3d-models/beef-for-sukiyaki-59c298074dd744a487445284e6bdfa9d) | seirogan | CC-BY 4.0 |
+| Baked bagel | "food_prepared_bagel_h01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Glazed doughnut | "food_prepared_donut_p01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Chocolate layer cake | "food_prepared_cake_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Sesame bagel | "food_prepared_bagel_b01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Seeded knot roll | "food_packaged_bread_danish_c01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Rye loaf | "grocery_bakery_bread_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Half a pumpernickel | "grocery_bakery_bread_cutted_b01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Dried sausages | "food_sausage_cured_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Salt shaker | "kitchenware_shaker_c01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Steel coffee pot | "kitchenware_kettle_v01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Worn frying pan | "cookware_pan_aged_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 
 Eggs, home fries and all plates are our own.

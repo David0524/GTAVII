@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { FarRooms, farQuads } from './farRooms';
 import { OPEN_COUNTERS } from '../facade';
 import { doorSides } from './doorSides';
 import { isTraced, windowLight } from './daylight';
@@ -129,6 +130,7 @@ export class Interiors {
       const ci = Math.floor((u.ox + u.ux * u.door.t) / 200), cj = Math.floor((u.oz + u.uz * u.door.t) / 200);
       const key = ckey(ci, cj); (this.byChunk.get(key) ?? this.byChunk.set(key, []).get(key)!).push({ b, u });
     }
+    { const q = farQuads(this.index.buildings.flatMap((b) => b.units)); if (q.length) { const far = new FarRooms(q); this.object.add(far.mesh); this.onBuilt.add((id) => far.live(id, true)); this.onUnloaded.add((id) => far.live(id, false)); } }
     this.wanted.reset(); // (updates may have run since the index landed, before the chunks were filled)
     const n = Math.max(1, Math.min(this.opts.workers ?? (this.opts.quality === 'low' ? 1 : 2), (navigator.hardwareConcurrency || 4) - 1));
     for (let k = 0; k < n; k++) {
@@ -341,6 +343,11 @@ export class Interiors {
       const v = new THREE.Vector3(mx + nx * 0.6, d.hinge[1], mz + nz * 0.6).applyMatrix4(L.matrix);
       const w = new THREE.Vector3(mx - nx * 0.9, d.hinge[1], mz - nz * 0.9).applyMatrix4(L.matrix); return { id: d.id, x: v.x, y: v.y, z: v.z, out: { x: w.x, z: w.z }, into: { x: (v.x - w.x) / 1.5, z: (v.z - w.z) / 1.5 } };
     });
+  }
+  /** the shut shop whose street door he stands at: when it opens ("06:00"); null: none, or it is open */
+  shutHere(p: { x: number; y: number; z: number }): string | null {
+    for (const L of this.live.values()) { const h = L.unit.hours; if (!h || isCoreKind(L.unit.kind) || L.id === this.openFor || isOpen(h, this.clockMin)) continue; for (const d of this.streetDoors(L.id)) if (Math.abs(d.y - p.y) < 1.5 && Math.hypot(d.out.x - p.x, d.out.z - p.z) < 1.3) return h[0]; }
+    return null;
   }
   /** World state for story decor (content/foreshadow.json): the engine/mission runtime installs this. */
   private story: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' } = { flag: () => false, quest: () => 'unmet' };

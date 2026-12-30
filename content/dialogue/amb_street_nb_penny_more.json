@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_nb_penny_more",
+  "context": "Two shoppers with bags, the first week of the higher city sales tax.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "grumbling",
+      "text": "Another penny on the dollar since Monday. They say it's temporary.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "dry",
+      "text": "So was my husband's cough. That was 1951.",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

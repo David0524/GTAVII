@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_nobody_asks",
+  "context": "A cabdriver and a night cleaner on a place to eat.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_driver",
+      "emotion": "fond",
+      "text": "Four in the morning, coffee and a roll. Nobody asks you to leave.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_cleaner",
+      "emotion": "interested",
+      "text": "How's the food?",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.cab_driver",
+      "emotion": "honest",
+      "text": "Nobody asks that, either.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

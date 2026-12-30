@@ -326,7 +326,7 @@ export async function runTestLot() {
     if (heroOn) updateHeroRing([player, ...parked], camera.position, HERO_RING[qname]);
     updateCarLights(carLights, [player, ...parked, ...(handoff ? [...handoff.live.values()].map((e) => e.v) : [])], camera.position, lastTrafficCands);
   };
-  if (params.has('night')) setNight(Number(params.get('night')) || 1);
+  if (params.has('night')) setNight(params.get('night') ? Number(params.get('night')) : 1);
 
   // ------------------------------------------------------------------ traffic (visual-only instanced proxies)
   const nTraffic = mode === 'traffic' ? Number(params.get('n') ?? (qname === 'low' ? 40 : 150)) : 0;

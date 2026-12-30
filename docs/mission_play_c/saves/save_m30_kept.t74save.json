@@ -1,7 +1,7 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "9bcdbe11fa4d1d023c9a0a37d8bd5e27bfbb6f67e44e690aab511dc750441760",
+ "sha256": "83e5fb75642f06b2b1eca23b3aa06bd3d106b66af44498a27c364c245ceef40f",
  "data": {
   "version": 2,
   "savedAt": "2026-12-24T07:41:37.165Z",
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -301.50009216866596,
-      "y": 1.8679837320333212,
-      "z": -838.2999235915017,
+      "x": -320.2,
+      "y": 1.492,
+      "z": -831.3,
       "heading": 0
      }
     }

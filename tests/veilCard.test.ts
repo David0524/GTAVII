@@ -15,7 +15,7 @@ test('the card\'s bar never parks at the end before the cast is ready (live 3a88
 
 test('the card animates on the compositor, not on a main-thread timer (it froze while the main thread was busy)', () => {
   const css = fs.readFileSync(new URL('../src/ui/gta.css', import.meta.url), 'utf8');
-  assert.match(css, /\.t74-veil\.card \.vl-card \{ animation: vl-in [^}]*\.7s both; \}/, 'the fade-in is a CSS animation with its own delay');
+  assert.match(css, /\.t74-veil\.card \.vl-card \{ animation: vl-in [^}]*\.35s both; \}/, 'the fade-in is a CSS animation with its own delay');
   assert.match(css, /@keyframes vl-creep \{ from \{ transform: scaleX\(\.04\); \} to \{ transform: scaleX\(\.92\); \} \}/, 'the creep animates transform only');
   const idx = fs.readFileSync(new URL('../src/ui/index.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(idx, /setTimeout\(\(\) => el\.classList\.add\('card'\)/, 'no timer decides when the card shows');

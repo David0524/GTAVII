@@ -16,6 +16,7 @@
 import * as THREE from 'three/webgpu';
 import type { UiHost } from '../shared/uiHost';
 import { playedLines } from './playedLines';
+import { SkipHold } from './skipHold';
 import { Rehearsal, REHEARSED, heldLongEnough } from './rehearse';
 import { Timeline } from './Timeline';
 import type { Shot, Cutscene, ShotFilm, V3 } from './schema';
@@ -58,8 +59,7 @@ export class CinematicPlayer {
   private actors = new THREE.Group();
   private bodies = new Map<string, THREE.Group>();
   private fx = document.createElement('div');
-  private skipHeld = 0;
-  private lastSkipT = 0;
+  private skipKey = new SkipHold();
   private opts: PlayOptions = {};
   private lastLine = '';
   private cardEls: HTMLElement[] = []; private cardEnd = new WeakMap<HTMLElement, number>();
@@ -163,7 +163,8 @@ export class CinematicPlayer {
     mine();
     // later than that: the bodies are swapped at the next cut, so a slow phone doesn't play the whole scene on crowd detail
     if (timedOut) console.warn(`cutscene ${id}: ${[...this.late].join(', ')} did not load in ${CAST_WAIT_MS / 1000} s; it starts without them`); else this.late.clear();
-    if (timedOut) void detail!.then(() => { if (this.playing && this.scene === scene) this.recast = true; if (this.late.size) { this.late.clear(); this.castShot = -1; } /* somebody is missing from the picture: he comes in at once, not at the next cut */ });
+    const hidden = timedOut && this.late.size > 0; // (asked again when they had come, the list was empty by then: Delphine spoke all through M31's first shot and was not there)
+    if (timedOut) void detail!.then(() => { if (!this.playing || this.scene !== scene) return; this.recast = true; if (hidden) { this.late.clear(); this.castShot = -1; } /* somebody is missing from the picture: he comes in at once, not at the next cut */ });
     this.host.cutsceneCast?.(castIds);
     const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
     if (props?.length) {
@@ -181,7 +182,7 @@ export class CinematicPlayer {
     this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m), (sp, tx, em) => this.host.voiceDuration?.(sp, tx, em), plays());
     this.tl = this.rebuild();
     if (!this.tl.shots.length) throw new Error(`cutscene ${id}: no shot plays in this state`);
-    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
+    this.t = opts.startAt ?? 0; this.playing = true; this.setDown = false; this.paused = !!opts.paused; this.skipKey.reset(); this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
     this.host.playerVisible?.(false);
     this.spawnActors();
@@ -250,9 +251,22 @@ export class CinematicPlayer {
    * left them. With ActorHost.handOff the same body carries on; otherwise the engine gets an actor.handoff cue
    * with the exact pose and spawns the live one there. (Fixes "Mayhew vanishes at the blend".)
    */
+  /** The lead plays on from where the film leaves him (cast `after: 'player'`). Set down as the last shot begins, unseen: that shot flies into the
+   *  lens of play, which has to hang behind his new place already. */
+  private setDown = false;
+  private leadLands(tl: Timeline) {
+    if (this.setDown) return; this.setDown = true;
+    for (const [id, c] of Object.entries(this.scene?.cast ?? {})) if (c.after === 'player') { const a = tl.actor(id, tl.duration); if (a) this.host.placePlayer?.({ x: a.x, z: a.z, heading: a.heading }); }
+  }
+  /** The strip of street behind the lead that the lens of play looks through first. */
+  private firstLook(tl: Timeline): [V3, V3] | undefined {
+    const lead = Object.entries(this.scene?.cast ?? {}).find(([, c]) => c.after === 'player')?.[0], l = lead ? tl.actor(lead, tl.duration) : null;
+    return l ? [[l.x + Math.sin(l.heading) * 5.4, 0, l.z + Math.cos(l.heading) * 5.4], [l.x - Math.sin(l.heading) * 1.5, 0, l.z - Math.cos(l.heading) * 1.5]] : undefined;
+  }
   private handOffCast(tl: Timeline) {
-    const A = this.host.actors;
+    const A = this.host.actors; this.leadLands(tl);
     for (const [id, c] of Object.entries(this.scene!.cast ?? {})) {
+      if (c.after === 'player') { A?.despawn(id); continue; }
       const after = c.after ?? 'despawn', a = tl.actor(id, tl.duration);
       if (after !== 'despawn' && a) {
         const pose = { x: a.x, z: a.z, heading: a.heading, y: a.y ?? groundY(a.x, a.z) };
@@ -301,11 +315,10 @@ export class CinematicPlayer {
     if (inp.pressed('pause')) this.setPaused(!this.paused);
     if (this.scene!.skippable !== false && !this.paused && !this.waiting) {
       // wall-clock, not frame dt: dt is clamped, so on a slow device a dt-based hold would take longer than a second
-      const holding = inp.isHeld('skip') || this.touchHold(), now = performance.now() / 1000, real = this.lastSkipT ? now - this.lastSkipT : 0; this.lastSkipT = now;
-      this.skipHeld = holding ? this.skipHeld + real : Math.max(0, this.skipHeld - real * 2);
-      (this.fx.querySelector('.cine-skip i') as HTMLElement).style.width = `${Math.min(1, this.skipHeld / 1) * 100}%`;
-      this.fx.classList.toggle('skipping', this.skipHeld > 0.05);
-      if (this.skipHeld >= 1) { this.skip(); return; }
+      const full = this.skipKey.update(inp.isHeld('skip') || this.touchHold(), performance.now() / 1000);
+      (this.fx.querySelector('.cine-skip i') as HTMLElement).style.width = `${Math.min(1, this.skipKey.held / 1) * 100}%`;
+      this.fx.classList.toggle('skipping', this.skipKey.held > 0.05);
+      if (full) { this.skip(); return; }
     }
     if (this.paused || this.waiting) return;
     if (this.warmUntil && this.rehearsal) {
@@ -370,7 +383,7 @@ export class CinematicPlayer {
   /** Skip: to the next choice still to be made (a skipped scene asks it all the same), else to the end. */
   private skip() {
     if (!this.playing || !this.tl || this.waiting || this.scene?.skippable === false) return;
-    this.setPaused(false); this.skipHeld = 0;
+    this.setPaused(false); this.skipKey.reset();
     const tl = this.tl, i = this.askChoice ? tl.shots.findIndex((s, k) => s.waitFor === 'choice' && !!s.choices && !this.held.has(k)) : -1;
     if (i < 0) { this.stop(true); return; }
     this.skipping = true; this.held.add(i); this.warmUntil = 0; this.rehearsal = null; this.shown();
@@ -509,6 +522,7 @@ export class CinematicPlayer {
   /** Pose the camera, actors and film layer for the current time. */
   private apply(dt: number) {
     const tl = this.tl!, si = tl.shotIndexAt(this.t), shot = tl.shots[si];
+    if (si === this.tl!.shots.length - 1 && shot.camera?.toGameplay && !this.warmUntil && this.playing) this.leadLands(this.tl!);
     if (this.castShot !== si) { this.castShot = si; if (this.recast) { this.recast = false; for (const id of Object.keys(this.scene!.cast ?? {})) this.host.actors?.despawn(id); this.spawnActors(); } }
     const gp = this.gameplayPose(), joins = !!gp && !!(shot.camera?.fromGameplay || shot.camera?.toGameplay);
     const pose = tl.camera(this.t, joins ? { ...gp!, apart: this.isApart(shot, gp!.pos) } : gp); this.pose = pose;
@@ -526,7 +540,9 @@ export class CinematicPlayer {
         const a = this.scene?.anchor ?? { x: pose.look[0], z: pose.look[2] }, r = this.scene?.setRadius;
         const byMarks = r !== undefined || !!this.scene?.interior;
         const marks = byMarks && this.tl ? this.tl.actorIds.map((id) => this.tl!.actor(id, this.t)).filter((m): m is NonNullable<typeof m> => !!m).map((m) => ({ x: m.x, z: m.z })) : undefined;
-        this.host.cutsceneSet({ center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look], ...(byMarks ? { crowd: 'marks' as const, marks, markRadius: r ?? 3.5 } : {}) });
+        // the last shot lands in the lens of play: the street behind the lead is cleared for it on the same cut (a crowd at the light stood between him and the player's first look)
+        const landing = shot.camera?.toGameplay && si === this.tl!.shots.length - 1 ? this.firstLook(tl) : undefined;
+        this.host.cutsceneSet({ ...(landing ? { landing } : {}), center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look], ...(byMarks ? { crowd: 'marks' as const, marks, markRadius: r ?? 3.5 } : {}) });
       }
       cam.up.set(0, 1, 0); cam.lookAt(pose.look[0], pose.look[1], pose.look[2]);
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
@@ -655,7 +671,10 @@ export class CinematicPlayer {
     if (this.cam) {
       this.cam.clearViewOffset(); this.cam.fov = this.restoreFov; this.cam.updateProjectionMatrix();
       // landed on the gameplay pose already -> hand back with no blend; otherwise a short blend (never a black frame)
-      this.host.camera!.release(!(last.camera?.toGameplay && this.apart) && (skipped || !last.camera?.toGameplay) ? 0.9 : 0);
+      // a scene skipped from afar (the crane over the park) cuts: 0.9 s through a hundred meters of houses is no way back
+      const at = this.cam.position, landing = skipped ? this.firstLook(tl) : undefined, far = !!landing && Math.hypot(at.x - landing[0][0], at.y - 1.7, at.z - landing[0][2]) > 12;
+      if (landing) { this.host.cutsceneSet?.(null); this.host.cutsceneSet?.({ landing, center: { x: landing[1][0], z: landing[1][2] }, radius: 0, corridor: landing }); } // whoever stood there steps aside for a skip too
+      this.host.camera!.release(!far && !(last.camera?.toGameplay && this.apart) && (skipped || !last.camera?.toGameplay) ? 0.9 : 0);
       this.cam = null;
     }
     this.setMono(false); this.faceShot = ''; this.evShot = ''; this.shotEV = 0; this.apartShot = '';

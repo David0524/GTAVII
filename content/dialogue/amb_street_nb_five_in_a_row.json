@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_five_in_a_row",
+  "context": "The morning after the Mets' fifth win running.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "low",
+      "text": "The Mets. Five in a row.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "alarmed",
+      "text": "Don't say it out loud!",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "guilty",
+      "text": "I told the cat. The cat got nervous.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

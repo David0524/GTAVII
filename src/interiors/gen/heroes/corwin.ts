@@ -522,6 +522,10 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
     const isOpen = !!story || (q === bath);
     const hx = q.front ? q.door + 0.45 : q.door - 0.45, hz = q.front ? cz0 + 0.03 : cz1 - 0.03;
     k.door(`${u.id}:room${q.label}`, hx, y0, hz, 0.9, 2.05, q.front ? Math.PI : 0, q.front ? -1 : -1, { locked: !isOpen, cellA: cell, cellB: -1, mat: tint(M.paintBrown, '#5a3a2a'), key: `key.corwin.${q.label}` });
+    // Teddy's new locks on eleven, once he has seen the surcharge list (M4): a bright cylinder over the worn one, raw wood round the fresh hole.
+    // On the doors that stay shut; the few that open would leave theirs hanging in the air
+    if (!isOpen && q.label.startsWith('11')) k.variant(`new_lock_${q.label}`, { all: ['flag.saw_surcharge'] }, () => { const lx = hx + (q.front ? -0.805 : 0.805), s1 = q.front ? 1 : -1, f = hz + s1 * 0.045, y = y0 + 1.24;
+      k.tube([lx, y, f], [lx, y, f + s1 * 0.0025], 0.034, tint(M.woodLight, '#c49a66'), 12); k.tube([lx, y, f], [lx, y, f + s1 * 0.013], 0.023, tint(M.chrome, '#d8b04c'), 14); k.box(lx - 0.0015, y - 0.009, f + s1 * 0.013 - 0.0008, lx + 0.0015, y + 0.009, f + s1 * 0.013 + 0.0008, M.black, { occlude: false }); });
     if (!k.low) S70.numberPlate(k, q.door, y0 + 2.2, q.front ? cz0 + 0.012 : cz1 - 0.012, 0, q.front ? 1 : -1, q.label);
     else k.box(q.door - 0.1, y0 + 2.12, (q.front ? cz0 + 0.015 : cz1 - 0.015) - 0.005, q.door + 0.1, y0 + 2.22, (q.front ? cz0 + 0.015 : cz1 - 0.015) + 0.005, tint(M.chrome, '#b08a4a'), { occlude: false });
     if (!isOpen) continue;

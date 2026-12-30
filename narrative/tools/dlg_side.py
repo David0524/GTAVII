@@ -40,7 +40,7 @@ CAST = [
  dict(svc("char.harold_cho", "Harold Cho", 43, "Mrs. Cho's late husband, seen only on screen: a waiter with two lines in 'Pier Seventeen' (1949)", "On film only (died 1971)",
      ["Mister, on Ninth Avenue everybody's seen everybody.", "That I can do."],
      "A white waiter's jacket, a pencil behind his ear, a grin he can't keep off his face", note="Chinese-American, born 1906. He is 43 on screen. Seen only in the screening cutscene."), pronouns="he"),
- dict(svc("char.pier17_detective", "Det. Lt. Joe Mulvaney (the film's hero)", 40, "The detective in 'Pier Seventeen' (1949), an invented picture by Harrowgate Pictures", "On film only",
+ dict(svc("char.pier17_detective", "Det. Lt. Joe Mulvaney", 40, "The detective in 'Pier Seventeen' (1949), an invented picture by Harrowgate Pictures", "On film only",
      ["Seen this man?", "Coffee."],
      "A wide-brimmed fedora, a trench coat, a jaw like a bridge abutment", note="An invented 1940s contract player's role. Seen only in the screening cutscene."), pronouns="he"),
  svc("char.myrna_pelletier", "Myrna Pelletier", 61, "Owner of the Velvet Moon", "The Velvet Moon box office",
@@ -223,7 +223,7 @@ s("dlg.side_numbers_runner_1", "Earl's stand at 9 a.m.", ("char.earl_poole", "sl
 s("dlg.side_old_beat_1", "Kearney at the station-house desk (Teddy).", ("char.pat_kearney", "low", "Eddie Duffy's in the back. Forty, and somebody took him in for directing traffic."), ("char.pat_kearney", "low", "I can't walk him out in uniform. You can walk him home. Go past his old man's corner."))
 s("dlg.side_old_beat_2", "The favour's story (Teddy).", ("char.pat_kearney", "quiet", "His father had this corner in '49. Never took a dime. Died poor. Eddie kept the cap."))
 s("dlg.side_otb_tips_1", "A fare whispers a tip.", ("npc.cab_fare_businessman", "low", "Fourth race at Belmar. Brass Token. Don't ask how I know. Don't tell your mother."))
-s("dlg.side_otb_tips_2", "The Teletrack window.", ("npc.bank_teller", "flat", "Brass Token, fourth race, win. Good luck. Nobody here has had any."))
+s("dlg.side_otb_tips_2", "The Telehoof window.", ("npc.bank_teller", "flat", "Brass Token, fourth race, win. Good luck. Nobody here has had any."))
 s("dlg.side_otb_tips_3", "Where the tip came from.", ("npc.hotel_bar_regular", "low", "Brass Token was fixed, friend. The lieutenant needs a boat motor. Everybody knew but you."))
 s("dlg.side_own_business_1", "The sale terms.", ("char.mi_sook_baek", "sharp", "Half of Hanyang House. Four thousand. You keep the books honest or you keep nothing."))
 s("dlg.side_own_business_2", "Signing.", ("char.jung_ho_baek", "dry", "Partners. Now two of us are optimists. Statistically very rare."))

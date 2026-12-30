@@ -60,7 +60,7 @@ test('built catalogue: every place is inside the map and correctly flagged', () 
     if (p.cat === 'crime') { assert.ok(p.shady, `${p.id} crime must be shady`); assert.ok(!p.reveal.includes('sight')); }
     if (p.reveal.includes('start')) assert.equal(p.cat, 'home', `${p.id}: only homes are known at start`);
   }
-  for (const c of ['home', 'food', 'payphone', 'callbox', 'subway', 'crime', 'service', 'garage', 'clothes', 'job', 'forsale'] as const)
+  for (const c of ['home', 'food', 'payphone', 'callbox', 'subway', 'crime', 'service', 'garage', 'clothes', 'job'] as const)
     assert.ok(f.places.some((p) => p.cat === c), `category ${c} present`);
 });
 

@@ -1,0 +1,54 @@
+diff --git a/src/camera/CameraDirector.ts b/src/camera/CameraDirector.ts
+index d2dae3beb..5dcd49bfc 100644
+--- a/src/camera/CameraDirector.ts
++++ b/src/camera/CameraDirector.ts
+@@ -14,6 +14,8 @@ export class CameraDirector {
+   constructor(readonly camera: THREE.PerspectiveCamera) {}
+ 
+   get currentOwner() { return this.owner; }
++  /** on its way back from a scene to the lens of play: the picture is still the film's */
++  get landing() { return this.blend !== null; }
+   acquire(owner: string): THREE.PerspectiveCamera { this.owner = owner; this.blend = null; return this.camera; }
+   release(blendSeconds = 0.8) {
+     if (this.owner === 'gameplay') return;
+diff --git a/src/shared/uiHost.ts b/src/shared/uiHost.ts
+index b80a2b138..252af301a 100644
+--- a/src/shared/uiHost.ts
++++ b/src/shared/uiHost.ts
+@@ -167,6 +167,8 @@ export interface CameraHost {
+   /** The live gameplay pose (cinematics plan the hand-back from it). */
+   gameplayPose(): { position: Vector3; quaternion: Quaternion; fov: number };
+   readonly currentOwner: string;
++  /** true while the lens still flies back from a scene: the HUD waits for it */
++  readonly landing?: boolean;
+ }
+ export interface ActorHost {
+   spawn(id: string, cast: string, pose: { x: number; y?: number; z: number; heading: number }): void;
+diff --git a/src/ui/index.ts b/src/ui/index.ts
+index 187d4b878..754b6a12b 100644
+--- a/src/ui/index.ts
++++ b/src/ui/index.ts
+@@ -256,7 +256,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
+       // the world behind a menu: graded (theme.css body.u-menu), never hidden; in-play overlays (choices, weapons) leave it live
+       document.body.classList.toggle('u-menu', hub.open || !!blocking);
+       if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && Modal.current !== dial && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
+-      hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
++      hud.setVisible(root.state === 'play' && !hub.open && !blocking && !host.camera?.landing && uiSettings.get('hud')); // not before the lens has landed behind the player
+       if (hud.visible) hud.update(dt);
+     },
+     get paused() { return root.state !== 'play' || !!(Modal.current && Modal.current !== choices); },
+diff --git a/tests/cameraDirector.test.ts b/tests/cameraDirector.test.ts
+index 4685259b2..4114ebcea 100644
+--- a/tests/cameraDirector.test.ts
++++ b/tests/cameraDirector.test.ts
+@@ -18,3 +18,10 @@ test('a hand-back blends to the live gameplay lens, not the one at acquire', ()
+   d.release(1); d.update(0.5); assert.ok(cam.fov > 30 && cam.fov < 54);
+   d.update(0.6); assert.equal(cam.fov, 54);
+ });
++
++test('a lens on its way back from a scene is still landing: the HUD waits for it', () => {
++  const d = new CameraDirector(new THREE.PerspectiveCamera(60, 1.6));
++  d.acquire('cine'); assert.equal(d.landing, false); d.release(0.9); assert.equal(d.landing, true);
++  d.update(0.5); assert.equal(d.landing, true); d.update(0.5); assert.equal(d.landing, false);
++  d.acquire('cine'); d.release(0); assert.equal(d.landing, false, 'a cut has landed at once');
++});
