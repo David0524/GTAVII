@@ -195,9 +195,9 @@ Most fronts here already follow the records in the garment chat's code. No old s
 | 438 W 38th (4104) | 29.2 m | five floors, 16.2 m, red brick tenement | C |
 | 448-454 W 38th (920126 in the new data) | new, 4.5 m | long one-story brown brick garage with two very wide roller doors | C |
 | 343-345 W 39th (763) | nothing | two-story dark red brick building, loading door, arched window and doorway; stood until 2004 | C |
-| 335 W 39th (763) | nothing | narrow dark house of about five floors, fire escape over the middle | C |
+| 335 W 39th (763) | 920017 in the new data, no front | narrow dark house of about five floors, fire escape over the middle | C |
 | 485 Ninth at W 37th (735) | nothing | four houses of 16.8 m stood until 2016; no picture | D |
-| 408-412 W 40th and 411 W 39th (737) | no ids | proven fronts without a building: a Gothic Revival parish front of four floors; a pale Roman brick house of five | B |
+| 408-412 W 40th and 411 W 39th (737) | my records have no game id; the houses still stand today, so the city data probably holds them | proven fronts, not drawn: a Gothic Revival parish front of four floors; a pale Roman brick house of five | B |
 | 432, 434, 436, 440-446 W 38th (1353, 2622, 920092, 3062, 2718) | no front | five, five, three, two tall, six floors | C |
 | 1400 Broadway (5181 to 5186) | no front | setback tower of 35 floors over a base with tall flat stone piers | B |
 
