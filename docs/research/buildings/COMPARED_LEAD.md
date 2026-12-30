@@ -39,6 +39,21 @@ Shop names in the game are inventions and were not judged.
 1212-1216 Broadway (T): good, only the stepped caps on the piers are missing. 1200-1202 (the Gilsey) and 1204-1210 Broadway (T): very good. 1158-1160 Broadway (T): right, red-brown piers. 186 Fifth, 200 Fifth, 20, 24 and 48-54 W 23rd, 61-65 W 23rd (white iron), 1149 and 1153 Broadway, the Grand, 1218 Broadway, 1240-1254 Broadway (tower), Martinique (shape), McAlpin on H, 271 to 281 Fifth on F.
 The parking lot at Broadway and E 23rd is open, with the right bare walls behind it.
 
+## Ways of missions 3, 5 and 12: W 35th Street and Fifth from W 35th to W 37th
+
+G = exteriors-garment-74 695294e1f, F2 = exteriors-fifth-74 36418c19d.
+
+| House | Game | Seen in | What is wrong | Evidence |
+|---|---|---|---|---|
+| **9-19 W 35th, garage** | 1664 | G | glazed windows and shops; was an open concrete parking deck with dark slots and an upright PARKING sign | 837, C |
+| **384 Fifth** | 1441 | F2 | not drawn by anyone; narrow all-glass front with thin light bars | 837, C |
+| 27, 25, 23 W 35th | 561, 2579, 448 | G | red-brown brick; were painted nearly black, 25 and 23 with white window frames | 837, C, paint of the 1980s |
+| 41 W 35th | 1367 | G | dark gray panels, not brown brick | 837, C |
+| 21 W 35th | 950 | G | mansard with dormers missing | 837, C |
+| behind 396-398 Fifth | - | F2 | an interior stands open above the roof | - |
+
+Fits: 43-49, 35 and 29 W 35th; 372-382, 386-390, 392-394, 396-398 and 400 Fifth (the stone of the Gorham and of 392-394 should be paler).
+
 ## Not decided
 
 - **Soot on red brick.** The photograph dated 1974 shows the brick round the corner nearly black, but black and white film darkens red. No color picture of a red brick corner nearby of 1970 to 1976 was found that may be fetched. 186 Fifth was cleaned and repointed only in 2007. Do not darken a whole wall because of this.
