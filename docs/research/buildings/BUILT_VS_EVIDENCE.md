@@ -40,7 +40,9 @@ Game: `herald/after/…` of December 25 and 30, exteriors-herald-74. Evidence: 1
 | # | Place | In the game | In the picture | How sure |
 |---|---|---|---|---|
 | 8 | **Seventh, southwest corner of W 34th (155, 479)** | long low block of brown brick with small windows (`penn/two_penn_forecourt.jpg`, far end) | smooth **white and gray modern box** of two floors, upper part blank with a wide sign panel, shop windows under a flat canopy | C: 1980s picture, city record says 1969 |
-| 9 | **Forecourt of the office slab on Seventh (5588)** | flat with the sidewalk, low smooth brown planters | the slab stands on a **raised terrace: four or five broad steps** along the avenue; heavy walls and tall planters of tan pebble concrete, dense shrubs, lamps with square heads on dark posts | C: 1980s picture; terrace is part of the building |
+| 9 | **Forecourt of the office slab on Seventh (5588)** | flat with the sidewalk, low smooth brown planters | the slab stands on a **raised terrace: three steps, a wide landing, three steps** (first written here as four or five in one flight, which was wrong); heavy walls and tall planters of tan pebble concrete, dense shrubs, lamps with square heads on dark posts | C: 1980s picture; terrace is part of the building |
+
+Settled the same day: the terrace is built as in the picture (`shots/exteriors/herald/after/penn/two_penn_steps_1530.jpg`; the picture compared above was an old one). In the photograph landing and sidewalk are about equally pale; in the game the landing is much darker. The corner box has gray walls in the code, no picture yet.
 
 Right: the round arena with its brown panels and dark glass bays, the bank under its white slab, the drum on the plaza, the hotel across Seventh with its columns, the lamps.
 
