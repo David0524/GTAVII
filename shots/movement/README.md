@@ -44,3 +44,8 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 - `breakfast.mp4` (24 s, 30 frames a second, WebGL2, no clouds) and `breakfast_sheet.jpg`: a passer-by at Mercy's counter with food's own fork, egg and cup in his hand: bites, chewing, a look round, a sip. From c920d84e2 with crowd's stool pose and food's pieces merged in locally; the plate, setting and cup were moved to within his reach.
 - Faults seen in it that belong to the pieces, not to the movement: the cup's shadow is painted on the saucer and stays there when the cup is lifted; the underside of the cup is black.
 - `Character.eat(place, told)`; drawn without the game by `tools/characters/meal-sheet.ts` and `.py`.
+
+## Into a car and out again (30 December)
+
+- `car_door.mp4` (9 s, 30 frames a second, High, WebGL2, 15:00, no clouds) and `car_door_sheet.jpg`: Teddy walks up to a parked car, opens the door by its handle, gets in and draws it shut; gets out and lets it swing shut behind him. Then from the sidewalk: in by the other door and across the bench. In the running game with `patches/car-doors.patch` on movement's 8ffdcd094. The driver's side was filmed after the last two repairs (he fell 20 cm onto the road; the lens stood so near that he was hidden), the sidewalk before them; neither shows there.
+- Written by hand after the car's own handle, door edge and inside pull; the numbers: `tests/door-hand.test.ts`.

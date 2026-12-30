@@ -372,7 +372,7 @@ index 3981b0398..6db2a946e 100644
    }
  }
 diff --git a/src/main.ts b/src/main.ts
-index c6f2cb4ae..3c2855ca9 100644
+index c6f2cb4ae..0ec051310 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -472,7 +472,14 @@ async function main() {
@@ -407,8 +407,12 @@ index c6f2cb4ae..3c2855ca9 100644
          if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); } // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
          // a place's point may lie in the roadway (both hospitals: a car hit him as he woke) or past the city's edge (the
          // Gramercy infirmary and station house): stand him on the nearest sidewalk (playtest)
-@@ -1727,7 +1736,7 @@ async function main() {
-             if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
+@@ -1724,10 +1733,10 @@ async function main() {
+           photoReady: () => !!gp?.g.photoReady(), takePhoto: () => { gp?.g.takePhoto(); },
+           // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
+           doContext: ((d: unknown) => {
+-            if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
++            if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, besideCar()); return; }
              // a car nearby used to win the one touch button over gameplay's verb (a payphone by a parked car opened the
              // car door, board 17); gameplay's context ranks its own verbs (enterVehicle included) and goes first
 -            if (carPrompt && !elevPrompt && !gpContextOf()) { driving?.tryEnter(); return; }
@@ -416,7 +420,16 @@ index c6f2cb4ae..3c2855ca9 100644
              if (elevPrompt) { useElevOrRest(); return; }
              gameplayDoContext(d);
            }) as typeof base.doContext,
-@@ -2358,13 +2367,13 @@ async function main() {
+@@ -2010,6 +2019,8 @@ async function main() {
+     const key = `${a!.def.id}#${a!.idx}`; if (desk.key !== key) { desk.key = key; desk.at = castStage.deskAt(room); }
+     return desk.at && Math.hypot(desk.at.x - player.pos.x, desk.at.z - player.pos.z) < 4 ? desk.at : null;
+   };
++  /** out of a car he faces away from it, and a lens behind him stood between him and the door, so near that he was hidden: the side that is open, first of all the way he was driving */
++  const besideCar = () => arrivalYaw(aroundHim, player.pos, player.heading - Math.PI / 3);
+   const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider);
+   /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
+   type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
+@@ -2358,13 +2369,13 @@ async function main() {
        const inCar = !!driving?.driving;
        if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
        player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
@@ -432,9 +445,12 @@ index c6f2cb4ae..3c2855ca9 100644
        guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
        guard.run('player body', () => body.update(wdt));
        // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
-@@ -2436,7 +2445,7 @@ async function main() {
+@@ -2434,9 +2445,9 @@ async function main() {
+         if (elevPrompt) carPrompt = null;
+       }
        if (playing && !frozen && !elevFrozen && !ladders.climbing) {
-         if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
+-        if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
++        if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, besideCar()); }
          else if (elevPrompt && input.pressed('use')) useElevOrRest();
 -        else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
 +        else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter(true);
