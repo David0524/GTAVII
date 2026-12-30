@@ -27,10 +27,10 @@ export function tradeWindows(id: string, of: BuildingSpec, firms: string[]): Bui
       if (tier === 2) return; const D = -of.reveal + 0.016; let named = 0; // (High hangs fewer, wider dresses)
       faces.forEach((f, fi) => {
         const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; const rnd = (i: number, j: number) => { const v = Math.sin((of.gameId + fi * 31) * 0.731 + i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
-        for (let fl = 1; fl <= Math.min(4, of.floors.length - 2); fl++) {
+        for (let fl = 1; fl <= Math.min(tier ? 2 : 4, of.floors.length - 2); fl++) {
           const lod = tier === 0 && fl <= 2 ? 0 : 1, step = lod ? 0.17 : 0.085, most = tier ? 2 : 4; // (the finest cloth only on the two floors one can look into)
           // a floor is one shop: cutters and their bolts, a showroom with forms and rails, or an office with nothing to see
-          const use = rnd(fl, 1), cutters = use < 0.42, show = !cutters && use < 0.74, tubes = rnd(fl, 2) < 0.75;
+          const use = rnd(fl, 1), cutters = use < 0.42, show = tier === 0 && !cutters && use < 0.74, tubes = tier === 0 && rnd(fl, 2) < 0.75; // (forms, dresses and tubes at High: the kit's own windows have them since KIT 1.5, windowLife.ts)
           wins(of, f, L, fl).forEach((w, i) => {
             const W = w.s1 - w.s0, H = w.y1 - w.y0, c = (w.s0 + w.s1) / 2, q = rnd(fl * 40 + i, 3); if (W < 0.7) return; k.resetState();
             const quad = (a: number, b: number, y0: number, y1: number, col: V3, d = D) => { k.col = d > D + 0.0035 ? col : behind(col); k.wall('roofkit', Math.max(w.s0 + 0.05, a), Math.min(w.s1 - 0.05, b), y0, y1, d); };
