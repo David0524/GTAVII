@@ -18,6 +18,6 @@ test('the ways through the story rooms are wide enough, and he walks every stair
 /** bars, diners and lunch counters with a chair in the way to the back room (interiors 2 has the list, 30 Dec) */
 const KNOWN = /\((bar|diner|coffee_shop)\) way from the street to back/;
 test('one unit in sixty of the ordinary shops and halls', () => {
-  const bad: string[] = []; let n = 0; for (const e of all.filter((q, i) => q.u.kind !== 'hero' && i % 60 === 0)) { const r = pinches(e.u.id, e.u.kind, buildRoom(e)); n += r.n; for (const f of r.found) { const t = `${f.width} m ${f.unit} (${f.kind}) ${f.what} ${f.name}`; if (!KNOWN.test(t)) bad.push(t); } }
+  const bad: string[] = []; let n = 0; for (const e of all.filter((q, i) => q.u.kind !== 'hero' && i % 60 === 0)) { const r = pinches(e.u.id, e.u.kind, buildRoom(e), 0.73 /* he is 0.70 */); n += r.n; for (const f of r.found) { const t = `${f.width} m ${f.unit} (${f.kind}) ${f.what} ${f.name}`; if (!KNOWN.test(t)) bad.push(t); } }
   assert.ok(n > 400, `${n} ways`); assert.deepEqual(bad, []);
 });
