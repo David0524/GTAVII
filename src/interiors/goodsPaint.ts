@@ -81,7 +81,7 @@ export function goodsCanvas(): HTMLCanvasElement | null {
         const mw = px(0.2) * sx, mh = px(0.27);
         for (const tier of [0, 1]) { const col = pick(['#c8281e', '#1e3e78', '#f0c020', '#2a6a3a', '#e05a18', '#f4ecd8', '#101010']), yy = base - mh - tier * (mh + px(0.08));
           g.fillStyle = col; g.fillRect(x, yy, mw, mh); g.fillStyle = col === '#f4ecd8' || col === '#f0c020' ? '#1a1a1a' : '#f4f0e8';
-          g.font = `900 ${Math.round(mh * 0.16)}px "Arial Narrow", Helvetica, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(pick(['GLOSS', 'TELE-WEEK', 'PRIZE FIGHT', 'BALLPARK', 'SATURN DID IT', 'GOTHAM']), x + 2, yy + 2, mw - 4);
+          g.font = `900 ${Math.round(mh * 0.16)}px "Arial Narrow", Helvetica, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(pick(['GLOSS', 'TELE-WEEK', 'PRIZE FIGHT', 'BALLPARK FIGURE', 'SATURN DID IT', 'SECOND SHOW']), x + 2, yy + 2, mw - 4);
           g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x + mw * 0.15, yy + mh * 0.35, mw * 0.7, mh * 0.45); g.strokeStyle = '#8a8a80'; g.strokeRect(x, yy + mh - 2, mw, 2); }
         x += mw + gap * 0.4;
       } else if (r === 7) {   // tabletop radios and a camera or two
@@ -97,7 +97,7 @@ export function goodsCanvas(): HTMLCanvasElement | null {
         x += sw + gap;
       } else if (r === 9) {   // toys: boxed sets, a tin robot, a friction car, a top
         const k = Math.floor(rnd() * 4), col = pick(['#b8402c', '#3a5c94', '#c8962c', '#3c7a4a', '#c06a2c']);
-        if (k === 0) { const bw = px(0.3) * sx, bh = px(0.2); shade(x, base - bh, bw, bh, col); label(x + bw * 0.1, base - bh * 0.85, bw * 0.8, bh * 0.35, '#f4ecd8', col, pick(['GEMINI', 'PARAGON', 'STARLING', 'WHIRLIGIG'])); x += bw + gap; }
+        if (k === 0) { const bw = px(0.3) * sx, bh = px(0.2); shade(x, base - bh, bw, bh, col); label(x + bw * 0.1, base - bh * 0.85, bw * 0.8, bh * 0.35, '#f4ecd8', col, pick(['GEMINI', 'PARAGON', 'STARLING', 'WOBBLEDY'])); x += bw + gap; }
         else if (k === 1) { const rw = px(0.1) * sx; shade(x, base - px(0.12), rw, px(0.12), '#9aa0a6'); shade(x + rw * 0.15, base - px(0.2), rw * 0.7, px(0.08), '#b8bcc0', 2); g.fillStyle = '#c8281e'; g.fillRect(x + rw * 0.3, base - px(0.17), rw * 0.4, px(0.02)); x += rw + gap; }
         else if (k === 2) { const cw = px(0.22) * sx; shade(x, base - px(0.07), cw, px(0.05), col, 4); shade(x + cw * 0.25, base - px(0.11), cw * 0.45, px(0.05), col, 4); g.fillStyle = '#1a1a1a'; for (const dx of [0.2, 0.78]) { g.beginPath(); g.arc(x + cw * dx, base - px(0.02), px(0.02), 0, 6.28); g.fill(); } x += cw + gap; }
         else { const tw = px(0.1) * sx; g.fillStyle = col; g.beginPath(); g.moveTo(x, base - px(0.07)); g.lineTo(x + tw, base - px(0.07)); g.lineTo(x + tw / 2, base); g.fill(); g.fillStyle = '#f0c020'; g.fillRect(x + tw * 0.1, base - px(0.08), tw * 0.8, px(0.015)); x += tw + gap; }

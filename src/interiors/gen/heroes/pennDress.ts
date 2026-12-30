@@ -363,8 +363,8 @@ export function waterStreaks(k: Kit, wx: number, nx: number, a0: number, a1: num
 }
 
 /** Invented 1974 newsstand titles (no real mastheads): "MASTHEAD|cover line|cover line". */
-export const PENN_MAGS = ['MANHATTAN NOW|The Disco Boom|Where the Nights Go', 'PRIZE FIGHT|Ali vs. Foreman: Who Wins?', 'TELE-WEEK|Fall Premieres', 'THE PICTURE MONTHLY|Gas Lines: The Long Wait', 'GOTHAM NIGHTS|Twenty Bars That Never Close',
-  'SPEED & SPARK|The 1975 Muscle Cars', 'CASEBOOK DETECTIVE|The Hell\'s Kitchen Torso', 'GOOD HEARTH|Thanksgiving for Twelve', 'SCREEN WHISPERS|Inside the New Hollywood', 'BALLPARK|Mets: Wait Till Next Year',
+export const PENN_MAGS = ['MANHATTAN NOW|The Disco Boom|Where the Nights Go', 'PRIZE FIGHT|Ali vs. Foreman: Who Wins?', 'TELE-WEEK|Fall Premieres', 'THE PICTURE MONTHLY|Gas Lines: The Long Wait', 'SECOND SHOW|Twenty Bars That Never Close',
+  'SPEED & SPARK|The 1975 Muscle Cars', 'CASEBOOK DETECTIVE|The Hell\'s Kitchen Torso', 'GOOD HEARTH|Thanksgiving for Twelve', 'SCREEN WHISPERS|Inside the New Hollywood', 'BALLPARK FIGURE|Mets: Wait Till Next Year',
   'SATURN DID IT|Your 1975 Horoscope', 'THE SATURDAY COURIER|Watergate: What Now?', 'SHOP & BENCH|Build a Quad Hi-Fi', 'ROD & CREEL|Blues off Montauk', 'TRUE CONFIDENCES|I Married a Stranger', 'NEST EGG|Beat Inflation at Home', 'GLOSS|Fall Faces, Fall Hair', 'WINGNUT MONTHLY|Fix Your Own Brakes'];
 const PENN_HEADS = ['DAILY TICKER|CITY BORROWS AGAIN', 'THE EVENING DISPATCH|TRANSIT STRIKE TALK', 'DAILY TICKER|KNICKS DROP 3RD', 'GOTHAM TOMES|FORD ON INFLATION', 'THE EVENING DISPATCH|HEAT WAVE ENDS', 'DAILY TICKER|GARDEN FIGHT: K.O.'];
 /** Copy for the parody brands' posters and fascia signs: [display name, tag line, poster graphic]. Invented brands only. */

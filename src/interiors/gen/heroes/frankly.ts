@@ -94,7 +94,7 @@ export function genFrankly(c: GenCtx) {
   P.fluorescent(k, 2.9, 5.6, H, 1.22, 0.7, 0, 0); P.fluorescent(k, 2.6, zb - 1.3, H, 1.22, 0.55, 0, 1);
   if (!low) { wornLane(k, dx, WALL_T + 0.4, cx - 0.7, cz0 + 1.4, 1.2, 0.002); wornLane(k, cx - 0.6, cz0 + 0.3, cx - 0.6, cz1, 1.0, 0.002); let s = 0; for (const [x, z] of [[1.5, 3.2], [3.6, 5.4], [2.2, 6.6], [4.7, 2.4], [1.2, 7.4]]) if (h(s++, 9) < 0.9) paperLitter(k, x, 0.004, z); }
   // ---------------------------------------------------------------- people: two behind, some before; nobody sits
-  const HRS = { hours: ['07:00', '01:00'] as [string, string] }; k.slot('counterman', cx + 1.0, 0, cz0 + 1.1, -Math.PI / 2, { ...HRS, prio: 1 }); k.slot('counterman', cx + 0.98, 0, cz0 + 4.4, -Math.PI / 2, { ...HRS, prio: 2 });
+  const HRS = { hours: ['07:00', '01:00'] as [string, string] }; k.slot('counterman', cx + 0.95, 0, cz0 + 2.05, -Math.PI / 2, { ...HRS, prio: 1 }); k.slot('counterman', cx + 0.98, 0, cz0 + 4.4, -Math.PI / 2, { ...HRS, prio: 2 });
   for (const [x, z, a] of [[cx - 0.5, cz0 + 0.95, Math.PI / 2], [cx - 0.5, cz0 + 3.1, Math.PI / 2], [cx - 0.48, cz0 + 5.2, Math.PI / 2], [1.0, 2.9, -Math.PI / 2], [1.02, 5.9, -Math.PI / 2], [2.75, 4.62, Math.PI], [3.0, 6.36, 0]]) k.slot('customer', x, 0, z, a, { ...HRS, tag: 'eating' });
   k.marker('shop', cx - 0.5, 0, cz0 + 2.55, 'frankfurter counter', { yaw: Math.PI / 2 }); k.marker('register', cx + 0.34, T, cz0 + 2.55, 'cash register'); for (const z of [cz0 + 2.9, cz0 + 4.9]) k.marker('food', cx + 0.02, T, z, 'counter place, standing', { yaw: Math.PI / 2 }); void D;
 }
