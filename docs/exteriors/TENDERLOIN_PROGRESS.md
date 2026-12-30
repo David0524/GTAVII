@@ -94,7 +94,7 @@ Not taken over yet: St. Francis church, its monastery and school, the police sta
 
 ## Dec 25: the map of 1974, odd buildings, windows
 
-**On the switch.** `map.ts` has two maps. `MAP_946 = false` is the old city data; `true` goes in with engine 9.4.7 (263535e37), in the same commit, never alone. 3572c938e holds the data for 9.4.6.
+**On the switch.** `map.ts` names the map in one number: 946 (engine 9.4.6, in use) or 950 (engine's third batch, 0c21c139f). It must change in the same commit as the city data; `map946.ts` and `map950.ts` hold the differences.
 
 | Built | Id | Source | Confidence |
 |---|---|---|---|
@@ -119,6 +119,12 @@ Not taken over yet: St. Francis church, its monastery and school, the police sta
 
 **Still wrong**
 1. The lot has no cars, and the wall behind it is black where the old house's baked shadow still lies; it goes when light is baked on the new map.
-2. 300 Seventh (3868) and 282 Seventh (896) are not started. 3452 stands 46.7 m high where research has a light three-story corner house; 554 is one front where two houses stood.
-3. The Breslin, Grand, Martingale and Gilsey have not been looked at again since their changes.
+2. 3452 stands 46.7 m high where research has a light three-story corner house; 554 is one front where two houses stood.
+3. (done: `board9_portraits.jpg`)
 4. The lot's booth, the school's steps and other parts drawn by their own builders have no collision.
+
+**Dec 25 evening to Dec 30.** 282 Seventh is an open frame, 300 Seventh a finished stone block with taped panes, both behind sheds (`frame340.ts`, confidence D). W 28th: the forward bay of No. 47 (B) and the bay window of
+No. 43 (C) in `bays28.ts`; 44-50 in pale gray-tan brick with its side walls. 24 wall colors after the research. Boards: `board8_merged.jpg` (the merged tree on the map of 1974; the last picture is Low),
+`board9_portraits.jpg` (Breslin, Grand, Gilsey, Martingale; before the merge).
+
+**Still wrong:** W 29th at Fifth draws 351k exteriors triangles on High, 51k over the limit; Sixth at W 31st 311k. The bays of 43 and 47 W 28th have only been seen from the side. WebGPU has only been seen at the Breslin.
