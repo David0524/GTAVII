@@ -82,16 +82,6 @@
    "small": "MEN'S SHOES $9.95"
   },
   {
-   "id": "shopsign.42_anywhere_else",
-   "mapIds": [
-    920033
-   ],
-   "address": "251 West 42nd Street",
-   "replaces": "TRAVEL",
-   "sign": "ANYWHERE ELSE",
-   "small": "BUS · AIR · TODAY"
-  },
-  {
    "id": "shopsign.42_plaid_on_plaid",
    "mapIds": [
     920036
@@ -120,26 +110,6 @@
    "replaces": "SOUVENIRS",
    "sign": "WISH I WASN'T",
    "small": "SOUVENIRS · POSTCARDS"
-  },
-  {
-   "id": "shopsign.42_off_the_ears",
-   "mapIds": [
-    920036
-   ],
-   "address": "660 Eighth Avenue",
-   "replaces": "BARBER",
-   "sign": "OFF THE EARS",
-   "small": "BARBER · NO WAITING"
-  },
-  {
-   "id": "shopsign.42_two_before_bed",
-   "mapIds": [
-    920036
-   ],
-   "address": "660 Eighth Avenue",
-   "replaces": "DRUGS",
-   "sign": "TWO BEFORE BED",
-   "small": "DRUGS · COSMETICS"
   },
   {
    "id": "shopsign.42_let_it_out",
