@@ -11,14 +11,14 @@ The bot now photographs every spoken line in the page itself (`line_*.jpg`, `lin
 |---|---|---|
 | M17 | d17 (b5ca14fbb), docs/bot_runs/m17_d17 | Passed: 17 of 17 steps, no jump; quit and Continue in o7. Every picture looked at; both people in all six film shots. Retry was seen in an earlier run (a17), not in this one. Small: Tina's first line plays while Delphine is still walking up, from behind; Delphine's head tilts in one line (characters) |
 | M14 | f14 (set of a99adf6fd without the chase change), docs/bot_runs/m14_f14 | Passed: 13 of 13 steps, no jump; quit and Continue in o5; every picture looked at. Retry after the lost fight seen in d14. Who is down lies there without his gun |
-| M16 | h16, k16 | h16 complete without a jump, the lost chase with Retry and both choices seen; Whitlock's office was not drawn then. k16 (with the office, seen right) is running |
+| M16 | k16, docs/bot_runs/m16_k16 | Passed: no jump, every speaker in the picture, Whitlock's office drawn; the chase lost by standing still, Retry, then won. Retry sets him down where the step began, at the salon's door, 14 m from where he had waited. Quit and Continue seen in z16a, the other choice in h16 |
 | M20 | h20 | Passed: no jump; quit and Continue in o5; a real failure in o5b with Retry, then the chase won; film and call right. Small: Nick's two reading lines are said while he still walks up. Narrative has added a line for Lisle since (86548cf6e): that scene is to be looked at again |
 | M13 | k13 | Complete in one run, 12 of 12, no jump, quit and Continue in o7, pictures looked at. A failure with Retry still to be seen (n13) |
 | M22 | k22 | Complete, no jump, quit and Continue in o9. Not yet: Tina on the payphone stood beside them without one, Nick had his face to the wall during Lisle's call (both changed, not yet seen). No step of it can be lost except by death or arrest |
-| M15 | c15 | Not yet: nobody sold the ice, no ice truck stood there, the car was gone after Retry (all changed, not yet seen) |
-| M18 | k18 | Not yet: o1 now shows every speaker. The talks at the dock began 7 and 14 m apart, and the photo in o8 failed: he could not get near them (being looked into); Teddy's thoughts at the dock from behind (changed, not yet seen) |
-| M19 | probe on set 44 | The way is free from the cellar to the 11th floor, on foot with the keys: past the cot (the rail's collision box stood 0.3 m into the way), up the shaft, past the hoist to the switch, up the stair tower. Full run n19 is on |
-| M21 | h21 | Not yet: the records room locked him in once the ledger was copied (changed, not yet seen) |
+| M15 | n15 | Ballroom, vault, ice house, the fight lost and retried, quit and Continue in o7: seen. Not yet: the drive behind the truck (bot and Retry changed, p15) |
+| M18 | o18 | Complete, no jump; the dock scenes are right (Brannock and Yiannis had stood inside the loading bay in k18). Not yet: in o10b Delphine stood in Nick, two of her lines without a shot (changed, p18 is to show it) |
+| M19 | n19, docs/bot_runs/m19_n19 | Complete, 13 of 13, no jump, quit and Continue in o4; cellar, shaft, hoist, switch and stair tower by the keys. The other choice is still to be played (p19). No step of it can be lost except by death or arrest |
+| M21 | n21 | Complete but for its start (Mrs. Pruitt stood nearer and answered; the bot now steps up to Bernard). He gets out of the records room. Not yet: his face at the copier (changed, p21) |
 
 ## Where a run begins
 

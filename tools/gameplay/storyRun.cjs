@@ -350,7 +350,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
             notes += q ? `room ${q.cell} (${q.unit}): ${q.area} m2, ${q.slots} places, ${q.up} m above the street; ` : 'NOT IN ANY ROOM; '; const named = await ev(() => { const m = window.__T74.missions, a = m.active; return a?.def.objectives[a.idx]?.room ?? null; }); // (the step names the very room, a corridor: that is its room, furniture or not)
             if (!q || !q.match || q.area < 8 || (!q.slots && q.cell !== named && q.area < 20) || (high && Number(high[1]) > 1 && q.up < 2.5)) { ok = false; notes += 'NOT THE ROOM IT SHOULD BE; '; } }
           const done = await until(240); if (!done) { notes += 'lines did not end; '; ok = false; }
-        } else if (s.type === 'photo') {
+        } else if (s.type === 'photo' && !(process.env.BOT_IDLE === s.id && !idled)) {
           let how = ''; if (PLAY) how = await travel(T.at, T.room, 0, T.radius, left); else await jump(T.at, null, 0); const o = await ev(() => { const m = window.__T74.missions, a = m.active, q = a.def.objectives[a.idx]; return { subject: q.subject, with: q.with ?? null }; }); let took = false, why = '';
           for (let i = 0; i < 45 && !(await left()); i++) { await modals();
             const b = await ev((q) => { const a = window.__T74.gameplay.g.photoFind(q.subject); if (!a) return null; const w = a.pos, P = window.__T74.player.pos; return { x: w[0], y: w[1], z: w[2], d: Math.hypot(w[0] - P.x, w[2] - P.z), ready: window.__T74.gameplay.g.photoReady() }; }, o);
