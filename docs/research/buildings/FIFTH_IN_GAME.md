@@ -1,6 +1,6 @@
-# Fifth Avenue, 21st to 33rd Street: the game beside the records
+# Fifth Avenue, 21st to 36th Street: the game beside the records
 
-Game: integration 9bcaf1b92, WebGL2, 13:00, views in `tools/research/views_fifth.json`. Each house was named by projecting its outline into the picture. The game pictures were held against the written records (mostly confidence C, 1980s photographs), not beside each photograph again. Views e33, w34, w35 and e35 are rendered but not yet looked at; the block from W 23rd to W 25th has no view. Shop strips are the same kit everywhere and are not judged.
+Game: integration 9bcaf1b92, WebGL2, 13:00, views in `tools/research/views_fifth.json`. Each house was named by projecting its outline into the picture. The game pictures were held against the written records (mostly confidence C, 1980s photographs), not beside each photograph again. The block from W 23rd to W 25th has no view. Shop strips are the same kit everywhere and are not judged.
 
 ## Worst first
 | Place | In the game | Record |
@@ -29,7 +29,16 @@ Game: integration 9bcaf1b92, WebGL2, 13:00, views in `tools/research/views_fifth
 | 306 (1762) | tan-brown brick | dark flat curtain wall |
 | 276-280 (2740) | brown brick | gray stone |
 | 225, Brunswick (3990) | right red brick and grid | also a light stone base, balconies, a deep cornice |
+| 384 (1441) | pale block front, 4 single windows a floor | very narrow all-glass front, thin metal grid |
+| 386-390 (536) | pale block box, plain windows | limestone palace: arcaded base, tall arcaded top floor, very deep dark copper cornice |
+| 335-339 (4130) | brown box, plain wide windows | light tan stone and brick, round-arched windows three floors high, heavy dark cornice |
+| 349 (2139) | orange-red brick | gray stone, light two-storey base, windows in threes |
+| 381-383 (1623, 1036) | two tan boxes with single windows | one cream stone front: two tall arches with bowed dark metal windows |
+| 375 (1556) | gray-tan blocks, single windows | one wide bay of dark metal windows between narrow light piers |
+| 377, 379 (1925, 662) | tan blocks, single windows | cream, wide metal windows; 379 also the open steel gable frame over the shop |
+| 385 (1364) | light gray box | brick tower on a three-storey stone base, five double windows a floor |
 
 ## Color roughly right
-162, 178-180, 236-238, 244, 258-260, 286-288, 308, 320-324, 330-334, 303 (material; ornament and window groups are missing).
+162, 178-180, 236-238, 244, 258-260, 286-288, 308, 320-324, 330-334, 303, 358-362, 366-370 (its arched top is missing), 372-382 (material; ornament and window groups are missing).
 285-299 (152): red brick in the game; true color not known, the photograph is in shade.
+341-347 (2922): light gray in the game, dark in the photograph; in shade, so left open.
