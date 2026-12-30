@@ -1065,6 +1065,8 @@ export class Gameplay {
    * (the movers beat Teddy from 60 to 17 behind the elevator's black). The engine sets it every frame.
    */
   setUnseen(on: boolean) { if (on === this.unseen) return; this.unseen = on; if (!on) { this.fairUntil = Math.max(this.fairUntil, this.time + Gameplay.BACK_S); if (this.combatObj) this.ai.freshFight(Gameplay.BACK_S); } }
+  /** whom the step's fight is against and who is still on his feet, for the camera (engine/fightCam) */
+  fightFoes(): { x: number; y: number; z: number }[] { const C = this.combatObj; if (!C || C.done) return []; return C.ids.flatMap((id) => { const a = this.ai.agents.get(id), q = a?.alive && !a.knockedOut && !a.wounded ? this.actors.get(id)?.pos() : null; return q ? [{ x: q[0], y: q[1], z: q[2] }] : []; }); }
   private combatObj: { /** the next wave comes at this time */ breathT?: number; o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
   /** narrative's archetype combat blocks (id → {weapon, hp, nerve, surrender, style}); the loader passes them in content */
   readonly archetypeCombat = new Map<string, NarrativeCombat>();

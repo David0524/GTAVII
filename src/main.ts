@@ -49,6 +49,7 @@ import { Elevators, elevatorBanks, wayByElevator, type ElevatorBank } from './en
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
 import { SharedButton, carFirst } from './input/sharedButton';
+import { createFightCam } from './engine/fightCam';
 import { hurtBy } from './ui/hurtWords';
 import { ahead, before, createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { createTalkLight, liftSpeaker, roomSource } from './engine/talkLight';
@@ -2243,6 +2244,7 @@ async function main() {
   /** a talk on foot is cut like a film's: over the shoulder of who listens to the face of who speaks (engine/talkShot) */
   /** (ms) voices run by the real clock, and so do the cuts to them: on a slow machine the short last line was over before the picture had changed */
   let cutAt = performance.now();
+  const fightCam = createFightCam();
   const cuts = createTalkCuts(), unseen = new Set<unknown>(); let unseenT = 0, /** s with his face to a wall; below 0: he has just turned */ walled = 0, /** s without a picture of him with the one he talks to */ lone = 0;
   const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body) : who === '@ahead' ? { x: player.pos.x - Math.sin(player.heading) * 1.4, y: player.pos.y, z: player.pos.z - Math.cos(player.heading) * 1.4, head: 1.5 } : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5, phone: true }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
   const talkLight = createTalkLight(), speakerBody = (who: string) => (who === '@lead' ? body : castStage.bodies().find((b) => b.who === who)?.ch ?? companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`))?.ch ?? null) as Parameters<typeof talkLight.update>[2];
@@ -2892,6 +2894,7 @@ async function main() {
     if (missions && playing && !frozen) guard.run('missions', () => {
       missions!.update(dt); const w = missions!.roomWanted, unit = w ? HERO_CHILDREN[w] ?? w : null; if (interiors) { interiors.openFor = unit; interiors.openRoom = missions!.cellWanted ?? w; } if (gp?.g) gp.g.doorHeldOpen = unit;
       frameSpeaker(dt);
+      { const g = gp?.g, yaw = g && !orbit.shot && !missions?.scenePartner && uiRef.ui?.state === 'play' ? fightCam.update(dt, { yaw: orbit.yaw, looked: orbit.sinceLooked, me: player.pos, foes: g.fightFoes(), busy: !!driving?.driving || input.isHeld('aim') }) : null; if (yaw !== null && yaw !== undefined) orbit.yaw = yaw; }
     });
     if (playing && !frozen && (shopT += dt) >= 0.25) { const t = shopT; shopT = 0; guard.run('shop talk', () => talkShop(t)); }
     // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second
