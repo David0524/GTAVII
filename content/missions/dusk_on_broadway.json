@@ -233,7 +233,10 @@
     "o7"
   ],
   "rewards": {
-    "money": 0,
+    "money": 8,
+    "moneyByLead": {
+      "char.teddy_arce": 8
+    },
     "setFlags": [],
     "unlock": [
       "mission.night_desk"
@@ -241,7 +244,7 @@
     "items": [
       "item.corwin_master_keys"
     ],
-    "payNote": "Exception: Teddy refuses the offer. Nothing is paid."
+    "payNote": "The residents passed a hat after the stick-up: eight dollars and a button. Teddy refused Mayhew's thousand a week and takes this."
   },
   "npcs": [
     "char.carl_mayhew",

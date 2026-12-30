@@ -326,6 +326,10 @@ S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b).
   {"id": "l4", "speaker": ODE, "emotion": "dry", "text": "And you'll sleep it off behind the glass. Master keys. Manny has days, and no memory."},
   # the night off (30 Dec): the hours till Mission 2 are a gift, and three people's worth of places to spend them
   {"id": "l5", "speaker": ODE, "emotion": "firm", "text": "Starting tomorrow. Tonight Mr. Lefkowitz and I mind the desk. We're awake now."},
+  # the first pay (30 Dec): he refused Mayhew's thousand; this is small, clean, and spent on supper
+  {"id": "l5b", "speaker": ODE, "emotion": "gruff", "text": "The third floor passed a hat. Eight dollars and a button. Get yourself some supper."},
+  {"id": "l5c", "speaker": T, "emotion": "moved", "text": "I turned down a thousand tonight, Mrs. Pruitt."},
+  {"id": "l5d", "speaker": ODE, "emotion": "dry", "text": "That was his money. This is ours. The button is Mr. Lefkowitz's."},
   {"id": "l6", "speaker": ODE, "emotion": "warm", "text": "Your mother rang at nine. There's rice on her stove, any hour. She didn't say please."},
   {"id": "l7", "speaker": "npc.sro_resident", "emotion": "eager", "text": "Or Takis, Ninth and Twenty-Third. Some fella squeezes him nights. Help him, you eat."},
   {"id": "l8", "speaker": ODE, "emotion": "firm", "text": "Or your own bed, nine floors up. Be at this desk by nine tomorrow night. Go."},
