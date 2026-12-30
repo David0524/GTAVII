@@ -1,0 +1,120 @@
+From b16b35c1247f30347b77f484953ae5eb4326e2e3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:02:55 +0000
+Subject: [PATCH] Trees on High and Ultra: the leaves' shape first, their light
+ after
+
+A leaf behind another is no longer lit. Same picture; High's frame 7% shorter by day and 9% at night at Madison Square (WebGL2, software), level elsewhere. Low is slower with it and keeps the old way. ?leafpre=0 / 1 forces.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
+---
+ src/vegetation/TreeBatch.ts |  5 +++++
+ src/vegetation/TreeField.ts |  9 ++++++++-
+ src/vegetation/TreeKit.ts   |  6 +++++-
+ tests/treeBatch.test.ts     | 19 +++++++++++++++++++
+ 4 files changed, 37 insertions(+), 2 deletions(-)
+ create mode 100644 tests/treeBatch.test.ts
+
+diff --git a/src/vegetation/TreeBatch.ts b/src/vegetation/TreeBatch.ts
+index 1f5735165..839a345fb 100644
+--- a/src/vegetation/TreeBatch.ts
++++ b/src/vegetation/TreeBatch.ts
+@@ -37,6 +37,11 @@ export class TreeBatch extends THREE.BatchedMesh {
+     for (let i = 0; i < slotOf.length; i++) this.setMatrixAt(this.addInstance(ids[slotOf[i]]), m.fromArray(matrices, i * 16));
+     this.visible = false;
+   }
++  /** draw another batch's shapes from its own buffers (same shapes, same trees): nothing is stored twice */
++  borrow(from: TreeBatch): this {
++    const t = this as unknown as { _matricesTexture: THREE.Texture }; this.geometry.dispose(); t._matricesTexture.dispose();
++    this.geometry = from.geometry; t._matricesTexture = (from as unknown as typeof t)._matricesTexture; return this;
++  }
+   /** each list holds tree numbers, equal shapes next to each other */
+   setLists(main: number[], all: number[], near: number[] = NONE, far: number[] = NONE) {
+     const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]), l = this.lists;
+diff --git a/src/vegetation/TreeField.ts b/src/vegetation/TreeField.ts
+index f9b10c6e4..f53d120ea 100644
+--- a/src/vegetation/TreeField.ts
++++ b/src/vegetation/TreeField.ts
+@@ -50,6 +50,8 @@ interface Inst { /** a dead street tree: bark only, at every distance it is draw
+ /** Low: 2-4 overlapping park crowns drawn far away as one widened impostor card (overdraw, oversight 2026-12-17) */
+ interface Cluster { leader: Inst; x: number; z: number; sw: number; s: number }
+ /** one variant at one detail level: who stands in range (seen: in the covered view), and the crown's middle and radius */
++/** High and Ultra: the leaves' shape first, their light after, so a leaf behind another is never lit (docs/perf/OVERDRAW.md). Low is slower with it. ?leafpre=0 / 1 forces */
++const leafPre = (q: QualityName) => { const f = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('leafpre') : null; return f === null ? q === 'high' || q === 'ultra' : f === '1'; };
+ interface Bucket { variant: number; lod: LodName; seen: Inst[]; rest: Inst[]; cy: number; r: number }
+ 
+ const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+@@ -61,7 +63,7 @@ export class TreeField {
+   private buckets: Bucket[] = [];
+   private bucketOf = new Map<string, Bucket>();
+   /** bark: every tree twice, full mesh (number i) and reduced (i + trees), as the two share a material */
+-  private bark: TreeBatch | null = null; private leaves: Partial<Record<LodName, TreeBatch>> = {};
++  private bark: TreeBatch | null = null; private leaves: Partial<Record<LodName, TreeBatch>> = {}; private shapes: Partial<Record<LodName, TreeBatch>> = {};
+   private t = 0;
+   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private s = new THREE.Vector3(); private p = new THREE.Vector3();
+   private lod: (typeof TREE_LOD)[QualityName];
+@@ -204,6 +206,10 @@ export class TreeField {
+       // cards closed the sun flecks up. Every other tree and tier casts light-facing cards (shadowProxy)
+       leaves.castShadow = !this.proxyAll && lod === 'lod0';
+       this.leaves[lod] = leaves; this.root.add(leaves);
++      if (leafPre(this.quality.name)) {
++        const pre = this.shapes[lod] = new TreeBatch(`tree:leafshape:${lod}`, gs.map((g) => g.leaves), slotOf, mats4, mats.leafShape, this.view).borrow(leaves);
++        pre.castShadow = pre.receiveShadow = false; pre.renderOrder = -3; this.root.add(pre); // before everything: it also hides what stands behind the crowns
++      }
+       gs.forEach((g, k) => {
+         const bb = new THREE.Box3().setFromBufferAttribute(g.bark.getAttribute('position') as THREE.BufferAttribute).union(new THREE.Box3().setFromBufferAttribute(g.leaves.getAttribute('position') as THREE.BufferAttribute));
+         const b: Bucket = { variant: slots[k], lod, seen: [], rest: [], cy: (bb.min.y + bb.max.y) / 2, r: Math.hypot(Math.max(-bb.min.x, bb.max.x), Math.max(-bb.min.z, bb.max.z), (bb.max.y - bb.min.y) / 2) + 0.5 }; // + sway
+@@ -354,6 +360,7 @@ export class TreeField {
+     const near = cards || (!this.proxyAll && !sh);
+     const ids = (lod: LodName, rest: boolean, leaves: boolean) => { const out: number[] = []; for (const b of this.buckets) if (b.lod === lod) for (const l of rest ? [b.seen, b.rest] : [b.seen]) for (const it of l) if (!leaves || !it.dead) out.push(it.id - 1); return out; };
+     for (const lod of ['lod0', 'lod1'] as const) {
++      this.shapes[lod]?.setLists(ids(lod, false, true), ids(lod, true, true));
+       const t = this.leaves[lod]; if (t) t.setLists(ids(lod, false, true), ids(lod, true, true), near && t.castShadow ? ids('lod0', true, true) : []);
+     }
+     const N = this.inst.length, far1 = (l: number[]) => l.map((i) => i + N), all = (rest: boolean) => [...ids('lod0', rest, false), ...far1(ids('lod1', rest, false))], c0 = near && this.bark?.castShadow ? ids('lod0', true, false) : [];
+diff --git a/src/vegetation/TreeKit.ts b/src/vegetation/TreeKit.ts
+index b49187d17..ef9ab003d 100644
+--- a/src/vegetation/TreeKit.ts
++++ b/src/vegetation/TreeKit.ts
+@@ -345,7 +345,11 @@ export class TreeKit {
+       leaf.colorNode = albedo.mul(1.16); // turned leaves catch less: back to the level the far trees are matched to (measured)
+       leaf.emissiveNode = (leaf.emissiveNode as ReturnType<typeof vec3>).mul(mix(float(0.55), float(1.15), lean.clamp(0, 1))).add(leafShine(tn, 0.45).mul(outer));
+     }
+-    return { bark, leaf, leafFar };
++    // the leaves' shape alone, drawn first (TreeField, leafPre): the same place and the same holes, no light. Four depth steps farther
++    // away, so that two programs' last digit never rejects the front leaf; the lit pass goes on writing depth, or leaves closer than that overwrite each other
++    const leafShape = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 4 });
++    leafShape.colorWrite = false; leafShape.fog = false; leafShape.opacityNode = leaf.opacityNode; leafShape.positionNode = leaf.positionNode;
++    return { bark, leaf, leafFar, leafShape };
+   }
+ 
+   /** Unlit bake materials for impostors: albedo (with crown occlusion, no wind, no instance hue) and tree-space normals. */
+diff --git a/tests/treeBatch.test.ts b/tests/treeBatch.test.ts
+new file mode 100644
+index 000000000..14b4b8b63
+--- /dev/null
++++ b/tests/treeBatch.test.ts
+@@ -0,0 +1,19 @@
++// The leaves' shape pass (TreeBatch.borrow) must draw exactly what the lit leaves draw, from the same buffers.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { TreeBatch } from '../src/vegetation/TreeBatch';
++
++const make = () => new TreeBatch('t', [new THREE.PlaneGeometry(1, 1), new THREE.PlaneGeometry(1, 1, 2, 2)], [0, 1, 1], new Float32Array([0, 1, 2].flatMap((x) => new THREE.Matrix4().makeTranslation(x, 0, 0).elements)), new THREE.MeshBasicNodeMaterial(), { covers: () => true } as never);
++type Draws = { _multiDrawCounts: Int32Array; _multiDrawStarts: Int32Array; _multiDrawCount: number; _matricesTexture: unknown };
++const draws = (b: TreeBatch) => { (b.onBeforeRender as unknown as (r: object, s: null, c: null) => void)({}, null, null); b._updateDrawParameters(); const t = b as unknown as Draws; return Array.from({ length: t._multiDrawCount }, (_, i) => [t._multiDrawStarts[i], t._multiDrawCounts[i]]); };
++
++test('borrow: same buffers, same draws for every list', () => {
++  const lit = make(), shape = make().borrow(lit);
++  assert.equal(shape.geometry, lit.geometry); assert.equal((shape as unknown as Draws)._matricesTexture, (lit as unknown as Draws)._matricesTexture);
++  for (const l of [[0, 1, 2], [2], [0, 2]]) { lit.setLists(l, l); shape.setLists([...l], [...l]); assert.deepEqual(draws(shape), draws(lit)); assert.equal(draws(lit).length, l.length); }
++});
++test('borrow: each keeps its own list', () => {
++  const lit = make(), shape = make().borrow(lit); lit.setLists([0, 1, 2], [0, 1, 2]); shape.setLists([1], [1]);
++  assert.equal(draws(lit).length, 3); assert.equal(draws(shape).length, 1); assert.equal(draws(lit).length, 3);
++});
+-- 
+2.43.0
+
