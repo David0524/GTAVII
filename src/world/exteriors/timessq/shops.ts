@@ -17,6 +17,7 @@ const patch = (k: Kit, p: P2[], d: number, c: V3, m: MatKey = R) => { k.uvMap = 
 
 /** under the clothier's wall, along Broadway */
 export const underTheWall: Draw = (k, _L, lod) => {
+  if (lod === 2) return; // (Low: too small to read from where one stands)
   ink(k, 'SMALL CHANGE', 28.6, 5.36, 0.06, 0.66, 11, { face: 'slab', ink: [0.5, 0.035, 0.025] }, lod, R); if (lod < 2) ink(k, '5 · 10 · 25 · IT ADDS UP', 28.6, 5.07, 0.06, 0.24, 8, { face: 'gothic', ink: [0.5, 0.035, 0.025] }, lod, R);
   // letters nobody took down when the shoes went; the first E is gone, a paler place where it hung
   ink(k, 'W LL HEELED', 44.7, 5.3, 0.05, 0.6, 6.6, { face: 'slab', ink: BLACK }, lod, R); if (lod < 2) patch(k, [[42.02, 5.3], [42.38, 5.3], [42.38, 5.88], [42.02, 5.88]], 0.012, [0.5, 0.47, 0.46]);
@@ -27,7 +28,7 @@ export const underTheWall: Draw = (k, _L, lod) => {
 /** 1552 Broadway, the corner of W 46th Street */
 export const looseLaces: Draw = (k, L, lod) => { shopSign(k, 0.15, L - 0.15, 4.75, ['LOOSE LACES', 'SHOES'], 'neon', TUBE.blue, [0.36, 0.36, 0.37], lod); if (lod < 2) { k.uvMap = () => [0, 0]; paint(TUBE.blue, 1); for (const y of [3.62, 4.86]) k.wall(G, 0.2, L - 0.2, y, y + 0.035, 0.3); k.uvMap = null; painted(k, 1, 2.5, 0.9, 1.6, 0.05, WHITE, [['PAIRS $9.95', 0.38, 0.2], ['SINGLES, ASK', 0.1, 0.17]], lod, BLACK); } };
 /** 1568 Broadway at W 47th */
-export const mattress: Draw = (k, L, lod) => { ink(k, 'MATTRESS SAVINGS BANK', L / 2, 4.55, 0.42, 0.85, L - 2, { face: 'deco', ink: BRONZE, shade: [0.05, 0.04, 0.03] }, lod, R); if (lod < 2) painted(k, L / 2 - 1.3, L / 2 + 1.3, 1.0, 2.0, 0.05, [0.03, 0.06, 0.05], [['NOW WITHOUT', 0.66, 0.2], ['THE LUMPS.', 0.42, 0.2], ['5 1/4%', 0.08, 0.28, 'slab', [0.6, 0.42, 0.1]]], lod); };
+export const mattress: Draw = (k, L, lod) => { if (lod < 2) ink(k, 'MATTRESS SAVINGS BANK', L / 2, 4.55, 0.42, 0.85, L - 2, { face: 'deco', ink: BRONZE, shade: [0.05, 0.04, 0.03] }, lod, R); if (lod < 2) painted(k, L / 2 - 1.3, L / 2 + 1.3, 1.0, 2.0, 0.05, [0.03, 0.06, 0.05], [['NOW WITHOUT', 0.66, 0.2], ['THE LUMPS.', 0.42, 0.2], ['5 1/4%', 0.08, 0.28, 'slab', [0.6, 0.42, 0.1]]], lod); };
 /** W 46th Street, west of Broadway: a gable in yellow neon with the clock carved into it, on a dark red ribbed wall */
 export const halfPastVeal: Draw = (k, _L, lod) => {
   const a = 0.5, b = 9.7, c = (a + b) / 2, d = 0.62, RED: V3 = [0.13, 0.02, 0.018]; paint(RED, 1); k.box(R, a, b, 3.5, 7.6, 0, d, ['back'], 1, 0.8); patch(k, [[a, 7.6], [b, 7.6], [c, 11.4]], d, RED); paint([0.08, 0.012, 0.012], 1); if (lod < 2) for (let x = a + 0.3; x < b; x += 0.42) k.box(R, x - 0.05, x + 0.05, 3.5, 7.6, d, d + 0.07, ['back', 'top', 'bottom'], 1, 0.9);
@@ -37,6 +38,6 @@ export const halfPastVeal: Draw = (k, _L, lod) => {
   if (lod < 2) { for (let i = 0; i < 12; i++) patch(k, turn([[-0.025, 0.44], [0.025, 0.44], [0.025, 0.55], [-0.025, 0.55]], c, y - 0.05, (i * Math.PI) / 6), e + 0.03, BLACK); patch(k, turn([[-0.03, -0.05], [0.03, -0.05], [0.02, 0.5], [-0.02, 0.5]], c, y - 0.05, Math.PI), e + 0.035, BLACK); patch(k, turn([[-0.04, -0.05], [0.04, -0.05], [0.03, 0.33], [-0.03, 0.33]], c, y - 0.05, -3.4), e + 0.035, BLACK);
     patch(k, [[c - 0.2, y + 0.82], [c + 0.2, y + 0.82], [c + 0.2, y + 1.2], [c, y + 1.36], [c - 0.2, y + 1.2]], e + 0.03, BLACK); patch(k, [[c - 0.13, y + 0.86], [c + 0.08, y + 0.86], [c + 0.13, y + 1.02], [c + 0.24, y + 1.06], [c + 0.12, y + 1.14], [c, y + 1.15], [c - 0.1, y + 1.02]], e + 0.05, [0.5, 0.36, 0.08]);
     for (const q of [-0.35, 0.35]) { const l = q < 0 ? 1.0 : 0.6; paint(IRON, 1); k.bar(R, [c + q, y - 0.85, e - 0.08], [c + q, y - 0.85 - l * 0.4, e - 0.08], 0.03); patch(k, [[c + q - 0.09, y - 0.85 - l * 0.4 - 0.32], [c + q + 0.09, y - 0.85 - l * 0.4 - 0.32], [c + q + 0.06, y - 0.85 - l * 0.4], [c + q - 0.06, y - 0.85 - l * 0.4]], e, [0.1, 0.06, 0.03]); } }
-  neon(k, 'HALF PAST', c, 6.05, d + 0.14, 0.85, b - a - 1, 'show', TUBE.green, lod, 0.1); neon(k, 'VEAL', c, 4.85, d + 0.14, 1.1, b - a - 2, 'show', TUBE.green, lod, 0.1); glow(k, [c, 5.9, d + 0.2], [(b - a) / 2 - 0.6, 0, 0], [0, 0.95, 0], [0, 0, 1], TUBE.green, 0.8); if (lod < 2) neon(k, 'SCHNITZEL · BEER · CLOCK', c, 4.05, d + 0.14, 0.46, b - a - 0.8, 'gothic', TUBE.gold, lod, 0.1); bulbs(k, a + 0.1, b - 0.1, 3.6, d + 0.04, lod ? 0.4 : 0.26, 0.05, lod);
+  if (lod < 2) neon(k, 'HALF PAST', c, 6.05, d + 0.14, 0.85, b - a - 1, 'show', TUBE.green, lod, 0.1); if (lod < 2) neon(k, 'VEAL', c, 4.85, d + 0.14, 1.1, b - a - 2, 'show', TUBE.green, lod, 0.1); glow(k, [c, 5.9, d + 0.2], [(b - a) / 2 - 0.6, 0, 0], [0, 0.95, 0], [0, 0, 1], TUBE.green, 0.8); if (lod < 2) neon(k, 'SCHNITZEL · BEER · CLOCK', c, 4.05, d + 0.14, 0.46, b - a - 0.8, 'gothic', TUBE.gold, lod, 0.1); bulbs(k, a + 0.1, b - 0.1, 3.6, d + 0.04, lod ? 0.4 : 0.26, 0.05, lod);
   for (const [p, q] of [[0.9, 4.0], [6.2, 9.3]]) curtain(k, p, q, 0.95, 3.2, 0.14, [0.9, 0.45, 0.16], 0.4, lod); void rnd;
 };
