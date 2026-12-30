@@ -122,8 +122,9 @@ const s36: Real = { out: 0.35, far: () => ({ c: [0.16, 0.155, 0.145], rows: 3, c
   for (let f = 0; f < 3; f++) { const y = f * h; paint(D, 1); k.wall('paint', e, L - e, y, y + 1.05); lights(c, e, L - e, y + 1.05, y + h, 4, 0, D, 0.5, y + h - 0.8); if (lod < 2) { paint(D, 1); k.box('paint', e, L - e, y + h - 0.22, y + h + 0.16, 0, 0.26, ['back'], 1, 0.4); } } paint(D, 1); k.box('paint', e, L - e, H - 0.8, H, 0, 0.35, ['back'], 1, 0.4); coping(c, D);
   if (lod < 2) { paint([0.09, 0.11, 0.1], 1); for (let s = 0.4; s <= L - 0.4; s += (L - 0.8) / 8) k.bar('iron', [s, H + 0.2, -0.3], [s, H + 1.35, -0.3], 0.035); for (const y of [0.6, 1.35]) k.bar('iron', [0.4, H + y, -0.3], [L - 0.4, H + y, -0.3], 0.04); }
 } };
-/** No. 38 (lot 64): dark panels from the second floor to the roof, no window. Altered 1987 by the records, the date of the panels not known: GUESS */
-const s38: Real = { far: () => ({ c: [0.075, 0.073, 0.072] }), draw: (c) => { const { H } = c; facing(c, 0, H, [0.082, 0.075, 0.068], 0.95, 3.4, 0.05); streaks(c, H, 3, 0.06); coping(c, [0.2, 0.2, 0.19]); } };
+/** No. 38 (lot 64): dark panels from the second floor to the roof, no window, white sign letters on them (the photograph of c. 1982-1987 has the trade word SHOES).
+ *  Altered 1987 by the records, the date of panels and letters not known: GUESS */
+const s38: Real = { far: () => ({ c: [0.075, 0.073, 0.072] }), draw: (c) => { const { k, L, H, lod } = c; facing(c, 0, H, [0.082, 0.075, 0.068], 0.95, 3.4, 0.05); streaks(c, H, 3, 0.06); if (lod < 2) { const h = Math.min(1.1, (L * 0.62) / lettersWidth('SHOES', 1, 0.14)); paint([0.62, 0.6, 0.55], 1); letters(k, 'paint', 'SHOES', L / 2, H * 0.62, 0.06, h, 0.07, lod, 0.14); } coping(c, [0.2, 0.2, 0.19]); } };
 /** Nos. 40-42 (lot 65): brown-gray stone, two tall floors of three metal windows with a dark panel between their halves, a plain attic */
 const s40: Real = { faces: [{ a: [-232.72, -893.13], b: [-247.91, -893.11] }], far: () => ({ c: [0.27, 0.235, 0.19], rows: 2, cols: 3, y1: 13.5 }), draw: (c) => {
   const { k, L, H, lod } = c, W = onStone(0.285, 0.25, 0.2), F = onStone(0.33, 0.29, 0.235), cs = at(L, 3, 0.7), a = H - 2.7, y1 = a * 0.49;
