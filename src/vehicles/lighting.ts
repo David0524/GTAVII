@@ -92,26 +92,28 @@ let glowTex: THREE.DataTexture | null = null;
  * Low-beam pattern on the road, radial: light falls off with distance from the lamps (rounded
  * near the bumper and far out, never a straight-edged wedge), within a soft cone that hugs the
  * car's width close in and opens ahead; two lamp hot spots merge a few metres out.
- * Texture space: u across (quad ~5.5 m wide), v from the bumper (0) to 16 m ahead (1).
+ * Texture space: u across (quad POOL_W m wide), v from the bumper (0) to 16 m ahead (1).
  */
+const POOL_W = 8;
 export function headPoolTexture(): THREE.DataTexture {
   if (poolTex) return poolTex;
   const W = 64, H = 128, data = new Uint8Array(W * H * 4);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const u = (i + 0.5) / W - 0.5, v = (j + 0.5) / H;
-    const x = u * 5.5, z = v * 16 + 0.6; // metres from a point just behind the bumper
+    const x = u * POOL_W, z = v * 16 + 0.6; // metres from a point just behind the bumper
     // US low beam: the pattern leans to the kerb (right, +x: the car faces -z) and reaches
     // further on that side, so the cone axis skews ~4 deg right and the right half is longer
-    const xs = x - z * 0.07, kerb = x > 0 ? 0.82 : 1;
+    const xs = x - z * 0.07, kerb = 1 - 0.18 * sstep(-1.6, 1.6, x); // (a step at the middle drew a straight line up the road)
     const r = Math.hypot(xs * 1.6, z * kerb); // a little narrower than round
     // the spill opens from the car's own width, a point 2.6 m behind the bumper, and starts at its feet: from a point
     // at the bumper it lit nothing for the first 4 m, and a car at the curb seemed to throw no light
     const ang = Math.atan2(Math.abs(xs), z + 2.6);
-    const cone = 1 - sstep(0.24, 0.52, ang);
+    const cone = 1 - sstep(0.12, 0.6, ang);
     const radial = sstep(0.6, 2.4, z) * 1.25 * (1 - sstep(5, 14.5, r)) / (1 + (r / 9) ** 2);
     let hot = 0;
     for (const lx of [-0.6, 0.8]) { const rh = Math.hypot((xs - lx) * 2.2, z - 4.2); hot += Math.exp(-((rh / 3.2) ** 2)) * 0.35; }
-    const edge = (1 - sstep(0.42, 0.5, Math.abs(u))) * (1 - sstep(0.92, 1, v)); // safety: zero at the quad's edges
+    // fades across the whole half width: a fade over the last half meter only drew the quad's side as a straight line
+    const edge = (1 - sstep(0.08, 0.5, Math.abs(u))) * (1 - sstep(0.8, 1, v));
     const a = (1 - Math.exp(-1.7 * (radial * cone + hot * cone * 0.6 * sstep(0.6, 2.4, z)))) * edge; // soft shoulder, no clipped plateau
     const k = (j * W + i) * 4;
     data[k] = data[k + 1] = data[k + 2] = Math.round(a * 255); data[k + 3] = 255;
@@ -204,7 +206,7 @@ export function headPoolGeometry(minZ: number, halfW: number): THREE.BufferGeome
   const q = headPoolQuad(minZ, halfW);
   return groundPlane(q.w, q.l, q.cz);
 }
-export function headPoolQuad(minZ: number, halfW: number) { const l = 16; return { w: Math.max(5.5, halfW * 2 * 3.2), l, cz: minZ - l / 2 + 0.2 }; }
+export function headPoolQuad(minZ: number, halfW: number) { const l = 16; return { w: Math.max(5.5, halfW * 2 * 4), l, cz: minZ - l / 2 + 0.2 }; }
 
 // ------------------------------------------------------------------ real lights
 /** Anything that can borrow a real light from the pool. Positions/dirs in world space. */
@@ -241,7 +243,7 @@ export class CarLightPool {
    * Candela-ish intensities at full night. The scene's sun is not physically scaled, so real car
    * lights are faded with daylight too (off at noon, full at night) via setGroundLightLevel.
    */
-  headIntensity = 140;
+  headIntensity = 19;
   // one point light per car can't be two lamps: it only tints what is close behind (a body, a wall, a bumper); the
   // two-lamp pool on the road is the rear decal's (oversight: one hot round spot under the truck)
   brakeIntensity = 0.5;
@@ -266,10 +268,11 @@ export class CarLightPool {
     for (let i = 0; i < b.spots; i++) {
       // distance 0 (no cutoff, inverse-square only): a finite cutoff left these spots lighting
       // nothing in the node renderer, so the player's headlamps glowed but threw no pool.
-      // A ~24 deg cone with a wide soft edge (full only within ~6 deg of the axis), aimed nearly level
+      // A ~34 deg cone, soft all the way out, falling off slower than one bare point (a reflector's beam does near the
+      // lamp; same light 12 m out as 140 with decay 2, no hot tip at the bumper with a hard fan edge), aimed nearly level
       // 20 m down the road: the road under the first few metres sits in the soft edge, so the
       // inverse-square near field no longer blows out (oversight P1: soft cone, aimed down the road)
-      const s = new THREE.SpotLight(0xfff0d0, 0, 0, 0.42, 1, 2);
+      const s = new THREE.SpotLight(0xfff0d0, 0, 0, 0.6, 1, 1.2);
       s.castShadow = shadowsOnFirst && i === 0;
       if (s.castShadow) { s.shadow.mapSize.set(512, 512); s.shadow.camera.near = 0.3; s.shadow.bias = -0.0008; }
       this.object.add(s, s.target);

@@ -1,0 +1,554 @@
+{
+ "note": "Block 840: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/840.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 900094,
+   "new": true,
+   "replaces": [],
+   "lot": "840/16",
+   "name": null,
+   "address": "45-47 West 38th Street",
+   "built": null,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22,
+     "ring": [
+      [
+       -235.4,
+       -1265
+      ],
+      [
+       -224.4,
+       -1264.9
+      ],
+      [
+       -224.3,
+       -1238.2
+      ],
+      [
+       -235.3,
+       -1238.2
+      ],
+      [
+       -235.4,
+       -1264.9
+      ],
+      [
+       -235.4,
+       -1265
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900095,
+   "new": true,
+   "replaces": [],
+   "lot": "840/18",
+   "name": null,
+   "address": "43 West 38th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.3,
+     "ring": [
+      [
+       -216.9,
+       -1264.9
+      ],
+      [
+       -216.8,
+       -1238.2
+      ],
+      [
+       -221.6,
+       -1238.2
+      ],
+      [
+       -224.3,
+       -1238.2
+      ],
+      [
+       -224.3,
+       -1244.2
+      ],
+      [
+       -224.4,
+       -1264.9
+      ],
+      [
+       -216.9,
+       -1264.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 3942,
+   "new": false,
+   "replaces": [
+    3942
+   ],
+   "lot": "840/26",
+   "name": null,
+   "address": "27 West 38th Street",
+   "built": 1930,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 19.2,
+     "ring": [
+      [
+       -166.4,
+       -1255.7
+      ],
+      [
+       -166.3,
+       -1239.2
+      ],
+      [
+       -173.1,
+       -1239.2
+      ],
+      [
+       -173.2,
+       -1255.7
+      ],
+      [
+       -166.4,
+       -1255.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900096,
+   "new": true,
+   "replaces": [
+    3942
+   ],
+   "lot": "840/27",
+   "name": null,
+   "address": "25 West 38th Street",
+   "built": 1930,
+   "storeys": 8,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 29.9,
+     "ring": [
+      [
+       -160.1,
+       -1261.5
+      ],
+      [
+       -160.1,
+       -1255.1
+      ],
+      [
+       -160,
+       -1238.2
+      ],
+      [
+       -166.3,
+       -1238.2
+      ],
+      [
+       -166.3,
+       -1239.2
+      ],
+      [
+       -166.4,
+       -1255.7
+      ],
+      [
+       -166.4,
+       -1258.6
+      ],
+      [
+       -166.4,
+       -1261.5
+      ],
+      [
+       -160.1,
+       -1261.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900097,
+   "new": true,
+   "replaces": [],
+   "lot": "840/30",
+   "name": null,
+   "address": "19 West 38th Street",
+   "built": 1930,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.5,
+     "ring": [
+      [
+       -139.5,
+       -1265.2
+      ],
+      [
+       -139.4,
+       -1238.2
+      ],
+      [
+       -147,
+       -1238.2
+      ],
+      [
+       -147.1,
+       -1265.2
+      ],
+      [
+       -139.5,
+       -1265.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 4058,
+   "new": false,
+   "replaces": [
+    4058
+   ],
+   "lot": "840/62",
+   "name": null,
+   "address": "24 West 39th Street",
+   "built": 1930,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       -143.6,
+       -1298.2
+      ],
+      [
+       -143.6,
+       -1292.5
+      ],
+      [
+       -143.5,
+       -1268.2
+      ],
+      [
+       -150.4,
+       -1268.2
+      ],
+      [
+       -150.5,
+       -1298.2
+      ],
+      [
+       -145.5,
+       -1298.2
+      ],
+      [
+       -143.6,
+       -1298.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900098,
+   "new": true,
+   "replaces": [
+    4058
+   ],
+   "lot": "840/63",
+   "name": null,
+   "address": "26-28 West 39th Street",
+   "built": 1910,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       -157,
+       -1298.2
+      ],
+      [
+       -156.9,
+       -1268.2
+      ],
+      [
+       -163.9,
+       -1268.2
+      ],
+      [
+       -164,
+       -1298.1
+      ],
+      [
+       -157,
+       -1298.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900099,
+   "new": true,
+   "replaces": [
+    4058
+   ],
+   "lot": "840/63",
+   "name": null,
+   "address": "26-28 West 39th Street",
+   "built": 1910,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       -150.5,
+       -1298.2
+      ],
+      [
+       -150.4,
+       -1268.2
+      ],
+      [
+       -156.9,
+       -1268.2
+      ],
+      [
+       -157,
+       -1298.2
+      ],
+      [
+       -150.5,
+       -1298.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900100,
+   "new": true,
+   "replaces": [
+    4058
+   ],
+   "lot": "840/65",
+   "name": null,
+   "address": "30 West 39th Street",
+   "built": 1930,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.1,
+     "ring": [
+      [
+       -164,
+       -1298.1
+      ],
+      [
+       -163.9,
+       -1268.2
+      ],
+      [
+       -169.9,
+       -1268.2
+      ],
+      [
+       -170.2,
+       -1268.2
+      ],
+      [
+       -170.2,
+       -1269.3
+      ],
+      [
+       -170.3,
+       -1272.1
+      ],
+      [
+       -170.3,
+       -1298.1
+      ],
+      [
+       -164,
+       -1298.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900101,
+   "new": true,
+   "replaces": [],
+   "lot": "840/68",
+   "name": null,
+   "address": "34-36 West 39th Street (lot 68)",
+   "built": 1925,
+   "storeys": "4 (photograph; no floor count in the records)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.4,
+     "ring": [
+      [
+       -186.6,
+       -1298.1
+      ],
+      [
+       -186.5,
+       -1272.1
+      ],
+      [
+       -186.5,
+       -1268.6
+      ],
+      [
+       -193.5,
+       -1268.6
+      ],
+      [
+       -193.6,
+       -1298.1
+      ],
+      [
+       -186.6,
+       -1298.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 4101,
+   "new": false,
+   "replaces": [
+    4101
+   ],
+   "lot": "840/81",
+   "name": null,
+   "address": "58 West 39th Street",
+   "built": 1924,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18,
+     "ring": [
+      [
+       -260.9,
+       -1298.1
+      ],
+      [
+       -260.8,
+       -1271.5
+      ],
+      [
+       -270.1,
+       -1271.5
+      ],
+      [
+       -272.9,
+       -1271.5
+      ],
+      [
+       -272.9,
+       -1276.5
+      ],
+      [
+       -273,
+       -1298.1
+      ],
+      [
+       -260.9,
+       -1298.1
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

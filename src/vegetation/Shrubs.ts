@@ -7,12 +7,12 @@
  *   detail   full sprigs within NEAR_M, fewer and larger ones beyond; one set of materials
  *   layout   per lawn-side rail run in the Madison slice: a clump every ~4.5 m with gaps, kept 1.5 m clear of run ends
  *            (the walks), 0.45-0.8 m in from the fence line (clear of the hoop feet), 0.7-1.1 m tall
- *   draws    4 InstancedMeshes (2 variants x core/cards), refilled within the tier's radius on a 0.5 s tick
+ *   draws    3: soil, cores, leaves (TreeBatch: every clump and both details in one draw per material), picked on a 0.5 s tick
  * ?novegshrubs turns it off.
  */
 import * as THREE from 'three/webgpu';
 import { perPass, setCounts, type ViewSet } from './view';
-import { abs, cross, dFdx, dFdy, normalize, positionView, uniform, texture, uv, vec2, fract, dot, length, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix, smoothstep, mx_noise_float, positionWorld, varying } from 'three/tsl';
+import { abs, cross, dFdx, dFdy, normalize, positionView, step, texture, uv, vec2, fract, dot, length, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix, smoothstep, mx_noise_float, positionWorld, varying } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { stairClearance } from '../world/exteriors/props';
 import { applyLampLight } from '../render/lampLight';
@@ -22,6 +22,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { vegUniforms } from './TreeKit';
 import { natural } from './foliage';
 import { leafShine, soak } from './wet';
+import { TreeBatch } from './TreeBatch';
 
 const SHRUB_FLATCORE = typeof location !== 'undefined' && location.search.includes('vegshrubold'); // ?vegshrubold: flat dark core (A/B)
 const SLICE = { minX: -20, maxX: 140, minZ: -280, maxZ: -30 }; // Madison Square
@@ -84,14 +85,15 @@ export function hedgePlan(rails: number[][], lawnAt: (x: number, z: number) => b
 export class Shrubs {
   readonly root = new THREE.Group();
   private items: Placed[] = [];
-  private meshes: { core: THREE.InstancedMesh; cards: THREE.InstancedMesh; v: number; near: boolean | null }[] = [];
+  /** every clump twice: near shape (number i), far shape (number i + items.length); one batch for the cores, one for the leaves */
+  private batches: TreeBatch[] = [];
   private t = 0;
   private mulch: THREE.InstancedMesh | null = null;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private p = new THREE.Vector3(); private s = new THREE.Vector3();
   tris = 0;
   constructor(private quality: QualityName) { this.root.name = 'vegetation:shrubs'; }
 
-  build(rails: number[][], leafTex: THREE.Texture, lawnAt?: (x: number, z: number) => boolean, trunks: number[][] = [], dirt?: THREE.Texture, overgrown: number[][] = []) {
+  build(rails: number[][], leafTex: THREE.Texture, lawnAt: ((x: number, z: number) => boolean) | undefined, trunks: number[][], dirt: THREE.Texture | undefined, overgrown: number[][], view: ViewSet) {
     if (!lawnAt) return;
     this.items = [...hedgePlan(rails, lawnAt, trunks), ...hedgePlan(overgrown, lawnAt, trunks, true)];
     if (!this.items.length) return;
@@ -100,21 +102,22 @@ export class Shrubs {
     // cards: elm leaf clusters, darkened and cooled toward privet; bent normals (no back-face flip), lamp field at night
     const cardMat = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
     const tx = texture(leafTex, uv());
-    const tint = attribute('shade', 'float');
+    const lf = attribute('leafv', 'vec3'), tint = lf.x, form = varying(lf.z); // depth in the hedge, the card's own dice, which shrub
     // per-leaf variation (oversight: cards read slightly glossy and uniform): a card-level hash plus leaf-scale noise in
     // atlas space shifts value and hue (yellower / bluer leaves), and the scan's baked highlights are compressed
-    const jit = attribute('jit', 'float'), ln = mx_noise_float(vec3(uv().mul(14), jit.mul(31)));
+    const jit = lf.y, ln = mx_noise_float(vec3(uv().mul(14), jit.mul(31)));
     const lum = dot(tx.rgb, vec3(0.2126, 0.7152, 0.0722));
     const sc = natural(tx.rgb, 'privet', true);
     const leaf = SHRUB_FLATCORE ? sc : sc.mul(soak(0.78)).mul(float(1).sub(smoothstep(0.18, 0.5, lum).mul(0.3)))
       .mul(mix(vec3(1.06, 1.04, 0.86), vec3(0.9, 0.97, 1.08), jit.add(ln.mul(0.5)).clamp(0, 1)))
       .mul(float(0.86).add(jit.mul(0.18)).add(ln.mul(0.08)));
-    // tint and depth range as uniforms: the three hedge materials share one program
-    const hedge = (c: [number, number, number], lo: number, hi: number) => leaf.mul(uniform(new THREE.Vector3(...c))).mul(mix(uniform(lo), uniform(hi), tint)) as never;
+    // one material for the three hedges: privet; box/yew darker, bluer, denser; lilac/forsythia-like lighter and looser
+    const isBox = step(1.5, form).mul(step(form, 2.5)), isTall = step(2.5, form), of = (a: number, b: number, c: number) => mix(mix(float(a), float(b), isBox), float(c), isTall);
+    const hedgeCol = leaf.mul(mix(mix(vec3(1, 1, 1), vec3(0.7, 0.78, 0.82), isBox), vec3(1.22, 1.18, 1.05), isTall)).mul(mix(of(0.42, 0.42, 0.45), of(1.12, 1.05, 1.1), tint));
     // die-back: patches 0.5-1.5 m across where the leaves have thinned and browned to dry twigs (salt, dogs, no water)
     const sick = varying(smoothstep(0.03, 0.32, mx_noise_float(positionWorld.mul(vec3(0.75, 1.1, 0.75))).add(mx_noise_float(positionWorld.mul(2.3)).mul(0.3))), 'v_sick');
     const dryLeaf = (c: THREE.Node) => mix(c as ReturnType<typeof vec3>, vec3(0.115, 0.085, 0.052).mul(lum.mul(3).add(0.45)).mul(mix(float(0.5), float(1.05), tint)), sick.mul(jit.mul(0.7).add(0.35)).min(1));
-    cardMat.colorNode = dryLeaf(hedge([1, 1, 1], 0.42, 1.12)) as never;
+    cardMat.colorNode = mix(dryLeaf(hedgeCol), hedgeCol, isBox.add(isTall)) as never;
     // edge-on sprigs fade out (they read as needles), as the tree cards do; a little extra alpha keeps cover in the small mips
     const faceN = normalize(cross(dFdx(positionView), dFdy(positionView)));
     cardMat.opacityNode = tx.a.mul(sick.mul(0.75).greaterThan(fract(jit.mul(7.3))).select(float(0), float(1.25))).mul(smoothstep(0.1, 0.34, abs(dot(faceN, normalize(positionView)))));
@@ -134,11 +137,7 @@ export class Shrubs {
     coreMat.colorNode = SHRUB_FLATCORE ? gap : leafCol(la).max(leafCol(lb));
     applyLampLight(coreMat as never);
 
-    // box/yew: darker, bluer, denser; lilac/forsythia-like: lighter and looser
     cardMat.emissiveNode = cardMat.emissiveNode ? (cardMat.emissiveNode as ReturnType<typeof vec3>).add(leafShine(faceN)) : leafShine(faceN);
-    const boxMat = cardMat.clone(); boxMat.colorNode = hedge([0.7, 0.78, 0.82], 0.42, 1.05);
-    const tallMat = cardMat.clone(); tallMat.colorNode = hedge([1.22, 1.18, 1.05], 0.45, 1.1);
-    const mats = [cardMat, cardMat, boxMat, tallMat];
     // bed soil under every clump: the tree-pit dirt scan toned to the park's earth, crumbs and dead leaf bits, and a ragged rim that
     // breaks into the turf (it was a flat brown disc)
     const mulchMat = new THREE.MeshLambertNodeMaterial({ alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
@@ -151,17 +150,21 @@ export class Shrubs {
     applyLampLight(mulchMat as never);
     this.mulch = new THREE.InstancedMesh(new THREE.CircleGeometry(0.7, 20).rotateX(-Math.PI / 2).translate(0, 0.035, 0), mulchMat, this.items.length);
     this.mulch.count = 0; this.mulch.frustumCulled = false; this.mulch.receiveShadow = true; this.mulch.name = 'vegetation:shrubs:mulch'; this.root.add(this.mulch);
-    const counts = [0, 0, 0, 0]; for (const it of this.items) counts[it.v]++;
-    const cap = Math.max(1, ...counts); // one capacity, one program per material kind (the count is part of the shader, see TreeField)
-    const casts = this.quality === 'ultra' || this.quality === 'high';
-    for (const near of NEAR[this.quality] ? [true, false] : [null]) for (let v = 0; v < 4; v++) {
-      const { core, cards } = Shrubs.template(v, Math.round((near ? NEAR[this.quality] : FAR[this.quality]) * (v === 3 ? 1.6 : v === 2 ? 0.9 : 1)), near ? 1 : 1.6, near ? 2 : 1, this.quality === 'low' ? 0.76 : 0.72);
-      const c = new THREE.InstancedMesh(core, coreMat, cap), d = new THREE.InstancedMesh(cards, mats[v], cap);
-      for (const im of [c, d]) { im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.castShadow = casts; im.name = `vegetation:shrubs:${v}:${near ? 'near' : 'far'}`; this.root.add(im); }
-      this.meshes.push({ core: c, cards: d, v, near });
-      if (!near) this.tris += counts[v] * ((core.index!.count + cards.index!.count) / 3);
-    }
+    const casts = this.quality === 'ultra' || this.quality === 'high', N = this.items.length, two = NEAR[this.quality] > 0;
+    // 8 shapes: variant v near (v) and far (4 + v); Low has only the far ones
+    const T = (near: boolean) => [0, 1, 2, 3].map((v) => Shrubs.template(v, Math.round((near ? NEAR[this.quality] : FAR[this.quality]) * (v === 3 ? 1.6 : v === 2 ? 0.9 : 1)), near ? 1 : 1.6, near ? 2 : 1, this.quality === 'low' ? 0.76 : 0.72));
+    const far = T(false), shapes = two ? [...T(true), ...far] : far, off = two ? 4 : 0, n = two ? N * 2 : N, slots = new Uint8Array(n), mats = new Float32Array(n * 16);
+    const up = new THREE.Vector3(0, 1, 0);
+    this.items.forEach((it, i) => {
+      this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.s.set(it.sx, it.sy, it.sz));
+      for (let k = 0; k < n / N; k++) { slots[i + k * N] = k || !two ? off + it.v : it.v; this.m.toArray(mats, (i + k * N) * 16); }
+
+      this.tris += (far[it.v].core.index!.count + far[it.v].cards.index!.count) / 3;
+    });
+    this.batches = [new TreeBatch('vegetation:shrubs:cores', shapes.map((q) => q.core), slots, mats, coreMat, view), new TreeBatch('vegetation:shrubs:leaves', shapes.map((q) => q.cards), slots, mats, cardMat, view)];
+    for (const b of this.batches) { b.castShadow = casts; this.root.add(b); } this.casts = casts;
   }
+  private casts = false;
 
   /** one clump in unit space (instance scale ~ PROP): the clipped form in metres, then divided by PROP */
   private static template(v: number, nCards: number, cardScale: number, detail: number, coreK: number) {
@@ -172,7 +175,7 @@ export class Shrubs {
     const core = mergeVertices(new THREE.IcosahedronGeometry(1, detail).deleteAttribute('uv').deleteAttribute('normal')), cp = core.attributes.position;
     for (let i = 0; i < cp.count; i++) { const q = surf(V(cp.getX(i), cp.getY(i), cp.getZ(i)).normalize()).multiplyScalar(coreK).add(c0); cp.setXYZ(i, q.x / W, Math.max(0, q.y) / H, q.z / D); }
     core.computeVertexNormals();
-    const pos: number[] = [], nrm: number[] = [], uvs: number[] = [], shade: number[] = [], jits: number[] = [], idx: number[] = [];
+    const pos: number[] = [], nrm: number[] = [], uvs: number[] = [], leafv: number[] = [], idx: number[] = [];
     const hulls = LEAF_HULLS.privet[4], faces = [W * D, H * W, H * W, H * D, H * D], sum = faces.reduce((a, b) => a + b);
     for (let i = 0; i < nCards; i++) {
       // a random point on the box's faces (top and sides, by area), pushed onto the rounded form: even cover
@@ -191,34 +194,34 @@ export class Shrubs {
       for (let k = 0; k < hull.length; k += 2) {
         const u = hull[k], w = hull[k + 1], q = c.clone().addScaledVector(tu, (u - 0.5) * size).addScaledVector(tv, (w - 0.5) * size); q.y = Math.max(0.01, q.y);
         const n = out.clone().multiplyScalar(0.75).addScaledVector(q.clone().sub(c0).normalize(), 0.25).addScaledVector(side, 0.35).normalize();
-        pos.push(q.x / W, q.y / H, q.z / D); nrm.push(n.x * W, n.y * H, n.z * D); uvs.push(tu0 + u * 0.5, tv0 + w * 0.5); shade.push(sh); jits.push(cj);
+        pos.push(q.x / W, q.y / H, q.z / D); nrm.push(n.x * W, n.y * H, n.z * D); uvs.push(tu0 + u * 0.5, tv0 + w * 0.5); leafv.push(sh, cj, v);
       }
       for (let k = 1; k + 1 < hull.length / 2; k++) idx.push(base, base + k, base + k + 1);
     }
     const cards = new THREE.BufferGeometry();
     cards.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cards.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-    cards.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); cards.setAttribute('shade', new THREE.Float32BufferAttribute(shade, 1)); cards.setAttribute('jit', new THREE.Float32BufferAttribute(jits, 1));
+    cards.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); cards.setAttribute('leafv', new THREE.Float32BufferAttribute(leafv, 3));
     cards.setIndex(idx); cards.computeBoundingSphere();
     return { core, cards };
   }
 
   private hooked = false;
   update(dt: number, cam: THREE.Vector3, view: ViewSet, turned = false) {
-    if (((this.t -= dt) > 0 && !turned) || !this.meshes.length) return;
-    if (!this.hooked) { this.hooked = true; for (const ms of this.meshes) { perPass(ms.core, view); perPass(ms.cards, view); } if (this.mulch) perPass(this.mulch, view); }
+    if (((this.t -= dt) > 0 && !turned) || !this.batches.length) return;
+    if (!this.hooked) { this.hooked = true; if (this.mulch) perPass(this.mulch, view); }
     this.t = 0.5;
-    const R = RADIUS[this.quality], up = new THREE.Vector3(0, 1, 0), n = this.meshes.map(() => 0), seen = this.meshes.map(() => 0); let nm = 0, sm = 0;
-    // seen first, the rest after (view.ts)
-    for (const pass of [true, false]) for (const it of this.items) {
-      const d = Math.hypot(it.x - cam.x, it.z - cam.z); if (d > R || view.sees(it.x, it.y + it.sy / 2, it.z, Math.max(it.sx, it.sy) * 0.9 + 0.3) !== pass) continue;
-      this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.s.set(it.sx, it.sy, it.sz));
-      const i = this.meshes.findIndex((ms) => ms.v === it.v && (ms.near === null || ms.near === d < NEAR_M)), ms = this.meshes[i];
-      ms.core.setMatrixAt(n[i], this.m); ms.cards.setMatrixAt(n[i], this.m); n[i]++; if (pass) { seen[i]++; sm++; }
-      if (this.mulch) { this.m.compose(this.p, this.q, this.s.set(it.sx * 1.05, 1, it.sz * 1.35)); this.mulch.setMatrixAt(nm++, this.m); }
-    }
-    if (this.mulch) { setCounts(this.mulch, sm, nm); this.mulch.instanceMatrix.needsUpdate = true; }
-    this.meshes.forEach((ms, i) => { for (const im of [ms.core, ms.cards]) { setCounts(im, seen[i], n[i], 0); /* a waist-high hedge past ~100 m: nothing a far cascade could show */ im.instanceMatrix.needsUpdate = true; } });
+    const R = RADIUS[this.quality], N = this.items.length, two = NEAR[this.quality] > 0, main: number[] = [], all: number[] = []; let nm = 0, sm = 0;
+    for (const pass of [true, false]) this.items.forEach((it, i) => { // seen first, the rest after (view.ts)
+      const d = Math.hypot(it.x - cam.x, it.z - cam.z); if (d > R || view.sees(it.x, it.y + it.sy / 2, it.z, Math.max(it.sx, it.sy) * 0.9 + 0.3) !== pass) return;
+      const id = two && d >= NEAR_M ? i + N : i; all.push(id); if (pass) { main.push(id); sm++; }
+      this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(this.up, it.yaw), this.s.set(it.sx * 1.05, 1, it.sz * 1.35)); this.mulch!.setMatrixAt(nm++, this.m);
+    });
+    setCounts(this.mulch!, sm, nm); this.mulch!.instanceMatrix.needsUpdate = true;
+    // equal shapes side by side; a waist-high hedge past ~100 m is nothing a far cascade could show
+    const by = (a: number, b: number) => (a < N ? 0 : 4) + this.items[a % N].v - (b < N ? 0 : 4) - this.items[b % N].v || a - b; main.sort(by); all.sort(by);
+    for (const b of this.batches) b.setLists(main, all, this.casts ? all : []);
   }
-  get draws() { return this.meshes.reduce((a, ms) => a + (ms.core.count ? 2 : 0), 0) + (this.mulch?.count ? 1 : 0); }
+  private up = new THREE.Vector3(0, 1, 0);
+  get draws() { return this.batches.filter((b) => b.visible).length + (this.mulch?.count ? 1 : 0); }
   get count() { return this.items.length; }
 }

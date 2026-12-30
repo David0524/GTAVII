@@ -1,0 +1,275 @@
+{
+ "note": "Block 1277: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/1277.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 486,
+   "new": false,
+   "replaces": [
+    486,
+    485
+   ],
+   "lot": "1277/20",
+   "name": "Liggett Building",
+   "address": "317 Madison Avenue (41-49 East 42nd Street), NE corner of E 42nd St",
+   "built": "about 1920 to 1922",
+   "storeys": 23,
+   "confidence": "B",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 96.6,
+     "ring": [
+      [
+       187,
+       -1625.9
+      ],
+      [
+       187.4,
+       -1584.2
+      ],
+      [
+       187.5,
+       -1574.4
+      ],
+      [
+       188.3,
+       -1574.4
+      ],
+      [
+       188.4,
+       -1565.3
+      ],
+      [
+       186.6,
+       -1565.3
+      ],
+      [
+       150.6,
+       -1565
+      ],
+      [
+       145.2,
+       -1564.9
+      ],
+      [
+       145.2,
+       -1571.6
+      ],
+      [
+       144.8,
+       -1605.5
+      ],
+      [
+       162.2,
+       -1605.6
+      ],
+      [
+       162.3,
+       -1599.5
+      ],
+      [
+       174.8,
+       -1599.6
+      ],
+      [
+       174.7,
+       -1605.7
+      ],
+      [
+       174.5,
+       -1625.7
+      ],
+      [
+       187,
+       -1625.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900007,
+   "new": true,
+   "replaces": [],
+   "lot": "1277/27",
+   "name": "Vanderbilt Avenue Building",
+   "address": "51 East 42nd Street, NW corner of Vanderbilt Ave",
+   "built": "base about 1913, tower added in the 1920s",
+   "storeys": 18,
+   "confidence": "B",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 67.1,
+     "ring": [
+      [
+       189.2,
+       -1565.3
+      ],
+      [
+       192.8,
+       -1586.5
+      ],
+      [
+       197.1,
+       -1586.5
+      ],
+      [
+       196.9,
+       -1610.9
+      ],
+      [
+       199.9,
+       -1626
+      ],
+      [
+       209.8,
+       -1626
+      ],
+      [
+       210.5,
+       -1565.5
+      ],
+      [
+       189.2,
+       -1565.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900008,
+   "new": true,
+   "replaces": [
+    486
+   ],
+   "lot": "1277/46",
+   "name": null,
+   "address": "48-50 East 43rd Street",
+   "built": 1923,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 27.1,
+     "ring": [
+      [
+       199.9,
+       -1626
+      ],
+      [
+       196.9,
+       -1610.9
+      ],
+      [
+       197.1,
+       -1586.5
+      ],
+      [
+       192.8,
+       -1586.5
+      ],
+      [
+       189.2,
+       -1565.3
+      ],
+      [
+       188.4,
+       -1565.3
+      ],
+      [
+       188.3,
+       -1574.4
+      ],
+      [
+       187.5,
+       -1574.4
+      ],
+      [
+       187.4,
+       -1584.2
+      ],
+      [
+       187,
+       -1625.9
+      ],
+      [
+       193.5,
+       -1625.9
+      ],
+      [
+       199.9,
+       -1626
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 485,
+   "new": false,
+   "replaces": [
+    486,
+    485
+   ],
+   "lot": "1277/52",
+   "name": null,
+   "address": "331 Madison Avenue, SE corner of E 43rd St",
+   "built": 1923,
+   "storeys": 14,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 57.9,
+     "ring": [
+      [
+       174.5,
+       -1625.7
+      ],
+      [
+       174.7,
+       -1605.7
+      ],
+      [
+       162.2,
+       -1605.6
+      ],
+      [
+       144.8,
+       -1605.5
+      ],
+      [
+       144.5,
+       -1625.5
+      ],
+      [
+       174.5,
+       -1625.7
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

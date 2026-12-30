@@ -59,7 +59,7 @@ export class ParkedCars {
     for (const d of this.heroDoors) {
       const ox = -Math.sin(d.yaw), oz = -Math.cos(d.yaw), rx = sl.x - d.x, rz = sl.z - d.z;
       const out = rx * ox + rz * oz, along = Math.abs(rx * oz - rz * ox); // (out from the facade; along it)
-      if (out > 0 && out < 12 && along < sl.len / 2 + d.width / 2 + KEEP_CLEAR) return true;
+      if (out > 0 && out < 12.7 && along < sl.len / 2 + d.width / 2 + KEEP_CLEAR) return true;
     }
     return false;
   }

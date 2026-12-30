@@ -1,0 +1,81 @@
+{
+ "note": "Block 823: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/823.json",
+ "remove": [
+  {
+   "id": 3823,
+   "certain": true,
+   "why": "The game has invented low and 10-storey buildings on this ground (3823 here; 3824 and 3825 also run onto it). The photograph shows a parking lot, and the district report dates it to 1965."
+  },
+  {
+   "id": 3461,
+   "certain": false,
+   "why": "The game has an invented 14-storey loft (50 m) and a 6-storey tenement here. The photograph and the district report show a through-block parking lot."
+  },
+  {
+   "id": 3462,
+   "certain": false,
+   "why": "The game has an invented 14-storey loft (50 m) and a 6-storey tenement here. The photograph and the district report show a through-block parking lot."
+  }
+ ],
+ "buildings": [
+  {
+   "building": 3825,
+   "new": false,
+   "replaces": [
+    3825,
+    3824
+   ],
+   "lot": "823/16",
+   "name": null,
+   "address": "41 West 21st Street",
+   "built": "1948",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -213.4,
+       92.7
+      ],
+      [
+       -213.2,
+       117.9
+      ],
+      [
+       -209.9,
+       117.9
+      ],
+      [
+       -209.8,
+       122.2
+      ],
+      [
+       -221.6,
+       122.2
+      ],
+      [
+       -222.2,
+       94.2
+      ],
+      [
+       -222.3,
+       92.7
+      ],
+      [
+       -213.4,
+       92.7
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

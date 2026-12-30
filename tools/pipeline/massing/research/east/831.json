@@ -1,0 +1,363 @@
+{
+ "note": "Block 831: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/831.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 4097,
+   "new": false,
+   "replaces": [
+    4097
+   ],
+   "lot": "831/1",
+   "name": null,
+   "address": "836 Sixth Avenue, NE corner of W 29th St",
+   "built": 1920,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.2,
+     "ring": [
+      [
+       -302.8,
+       -526.1
+      ],
+      [
+       -302.8,
+       -519
+      ],
+      [
+       -302.8,
+       -518.4
+      ],
+      [
+       -303.9,
+       -518.4
+      ],
+      [
+       -315.2,
+       -518.4
+      ],
+      [
+       -315.2,
+       -526.1
+      ],
+      [
+       -302.8,
+       -526.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900034,
+   "new": true,
+   "replaces": [],
+   "lot": "831/4",
+   "name": null,
+   "address": "842-844 Sixth Avenue",
+   "built": 1925,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22.3,
+     "ring": [
+      [
+       -283.4,
+       -563.5
+      ],
+      [
+       -283.1,
+       -548.8
+      ],
+      [
+       -291.1,
+       -548.8
+      ],
+      [
+       -290.7,
+       -540.8
+      ],
+      [
+       -315.3,
+       -540.8
+      ],
+      [
+       -315.4,
+       -557.9
+      ],
+      [
+       -310.4,
+       -557.9
+      ],
+      [
+       -310.4,
+       -558.7
+      ],
+      [
+       -284.8,
+       -563.3
+      ],
+      [
+       -283.4,
+       -563.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 4114,
+   "new": false,
+   "replaces": [
+    4114
+   ],
+   "lot": "831/30",
+   "name": "Bancroft Building",
+   "address": "3 West 29th Street",
+   "built": "c. 1900",
+   "storeys": 11,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 40.5,
+     "ring": [
+      [
+       -81,
+       -546.5
+      ],
+      [
+       -80.9,
+       -532.6
+      ],
+      [
+       -80.8,
+       -518.6
+      ],
+      [
+       -103,
+       -518.5
+      ],
+      [
+       -103,
+       -520.2
+      ],
+      [
+       -103.1,
+       -546.9
+      ],
+      [
+       -99.5,
+       -546.9
+      ],
+      [
+       -81.4,
+       -546.9
+      ],
+      [
+       -81.4,
+       -546.5
+      ],
+      [
+       -81,
+       -546.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 4099,
+   "new": false,
+   "replaces": [
+    4099
+   ],
+   "lot": "831/48",
+   "name": null,
+   "address": "8 West 30th Street",
+   "built": 1915,
+   "storeys": 12,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 36.6,
+     "ring": [
+      [
+       -81.2,
+       -578.6
+      ],
+      [
+       -81,
+       -551.6
+      ],
+      [
+       -105.9,
+       -551.6
+      ],
+      [
+       -111,
+       -551.6
+      ],
+      [
+       -111,
+       -553.1
+      ],
+      [
+       -111.2,
+       -578.5
+      ],
+      [
+       -81.2,
+       -578.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 4098,
+   "new": false,
+   "replaces": [
+    4098
+   ],
+   "lot": "831/49",
+   "name": null,
+   "address": "16 West 30th Street",
+   "built": 1910,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.2,
+     "ring": [
+      [
+       -111.2,
+       -578.5
+      ],
+      [
+       -111,
+       -553.1
+      ],
+      [
+       -111,
+       -551.6
+      ],
+      [
+       -111,
+       -549.8
+      ],
+      [
+       -119.2,
+       -549.7
+      ],
+      [
+       -119.2,
+       -550.3
+      ],
+      [
+       -119.3,
+       -558.3
+      ],
+      [
+       -119.4,
+       -578.5
+      ],
+      [
+       -111.2,
+       -578.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 3499,
+   "new": false,
+   "replaces": [
+    3499
+   ],
+   "lot": "831/78",
+   "name": null,
+   "address": "846-850 Sixth Avenue, SE corner of W 30th St",
+   "built": 1958,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4,
+     "ring": [
+      [
+       -284.8,
+       -563.3
+      ],
+      [
+       -310.4,
+       -558.7
+      ],
+      [
+       -310.4,
+       -557.9
+      ],
+      [
+       -315.3,
+       -557.9
+      ],
+      [
+       -315.4,
+       -570.5
+      ],
+      [
+       -315.4,
+       -578.7
+      ],
+      [
+       -311.2,
+       -578.7
+      ],
+      [
+       -284.8,
+       -578.7
+      ],
+      [
+       -284.8,
+       -563.3
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -402,6 +402,58 @@ for (const r of RESTORED_BUILDINGS) {
   log(`building ids: ${kept} kept, ${fresh} new${seeding ? ' (ledger seeded)' : ''}, next ${ledger.next}`);
 }
 
+// ------------------------------------------------------------------ measured shapes (exteriors: Herald Square, 42nd St, Garment District, Tenderloin)
+// The city data draws some blocks as one box over a site with several heights, or as today's. tools/pipeline/massing/*.json
+// (exteriors' files, taken as they are) gives those buildings their 1974 shapes: `top` alone changes a height; `parts` split
+// the building (rings may overlap, `bottom` says where an upper part starts), `with` names others the parts replace. One
+// `remove` takes away what wasn't there in 1974, and so does a `top` that leaves less than a metre of a roof piece. One
+// part keeps the building's id (`keepsId`, or the first where the file names none), the rest get their own, kept in the ledger under building and part name so they never move.
+{
+  const DIR = path.join(ROOT, 'tools/pipeline/massing'), LEDGER = path.join(ROOT, 'data/building_ids.json');
+  const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8')) as { next: number; ids: Record<string, number> };
+  type Part = { id?: string; keepsId?: boolean; top: number; bottom?: number; year?: number; floors?: number; ring: P[] };
+  type Entry = { building: number; /** why it isn't taken yet */ waits?: string; with?: number; top?: number; floors?: number; remove?: boolean; /** a house the map doesn't have, of the kind of `like` */ add?: boolean; like?: number; parts?: Part[]; ground?: { kind: string; ring?: P[] }[] };
+  const ids: Record<string, Record<string, number>> = {}; let changed = 0, made = 0, gone = 0;
+  const was = new Map(buildings.map((b) => [b.id, b])), low: { poly: Poly; top: number }[] = []; let added = 0;
+  for (const f of fs.readdirSync(DIR).filter((n) => n.endsWith('.json')).sort()) for (const e of (JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as { buildings: Entry[] }).buildings) {
+    if (e.waits) { log(`measured shape of ${e.building} waits: ${e.waits}`); continue; }
+    if (e.add) { // research's own id (900000 on), so every stream names the same house
+      const like = e.like === undefined ? undefined : was.get(e.like), use = like?.use ?? 4 /* mixed: shops below, lofts above */;
+      if (was.has(e.building)) throw new Error(`massing ${f}: ${e.building} is taken`);
+      for (const p of e.parts!) { const poly = cleanPoly([p.ring]); if (!poly) throw new Error(`massing ${f}: ${e.building} has no area`); const year = p.year ?? (like && like.year <= 1974 ? like.year : 1915), floors = p.floors ?? Math.max(1, Math.round(p.top / 3.7));
+        const id = p === e.parts![0] ? e.building : (ledger.ids[`massing:${e.building}:${p.id}`] ??= ledger.next++); buildings.push({ id, poly, height: p.top, minHeight: p.bottom ?? 0, year, use, floors, style: classify(year, use, floors, p.top, ''), flags: 0 }); added++; }
+      continue;
+    }
+    const k = buildings.findIndex((b) => b.id === e.building); if (k < 0) throw new Error(`massing ${f}: no building ${e.building}`);
+    if (e.remove || (e.top !== undefined && e.top - buildings[k].minHeight < 1)) { low.push({ poly: buildings[k].poly, top: 0 }); buildings.splice(k, 1); gone++; continue; }
+    const b = buildings[k], fh = (b.height - b.minHeight) / Math.max(1, b.floors), storeys = (h: number) => Math.max(1, Math.round(h / Math.min(4.6, Math.max(3, fh))));
+    if (!e.parts) { if (e.top! < b.height) low.push({ poly: b.poly, top: e.top! }); b.height = e.top!; b.floors = e.floors ?? storeys(e.top! - b.minHeight); changed++; continue; }
+    e.parts.forEach((p, i) => { p.id ??= `part${i}`; }); if (!e.parts.some((p) => p.keepsId)) e.parts[0].keepsId = true;
+    low.push({ poly: b.poly, top: Math.max(...e.parts.map((p) => p.top)) }); const keep = e.parts.filter((p) => p.keepsId); if (keep.length !== 1) throw new Error(`massing ${f}: ${e.building} needs one part that keeps the id`);
+    const out = e.parts.map((p): Bldg => {
+      const poly = cleanPoly([p.ring]); if (!poly) throw new Error(`massing ${f}: ${e.building} ${p.id} has no area`);
+      const key = `massing:${e.building}:${p.id}`, id = p.keepsId ? b.id : (ledger.ids[key] ??= ledger.next++), min = p.bottom ?? 0, year = p.year ?? b.year, floors = p.floors ?? storeys(p.top - min);
+      (ids[e.building] ??= {})[p.id!] = id; made++;
+      return { ...b, id, poly, height: p.top, minHeight: min, year, floors, name: p.keepsId ? b.name : undefined, flags: p.keepsId ? b.flags : b.flags & ~BuildingFlag.Hero, style: p.year ? classify(year, b.use, floors, p.top, '') : b.style };
+    });
+    buildings.splice(k, 1, ...out);
+    if (e.with !== undefined) { const w = buildings.findIndex((q) => q.id === e.with); if (w < 0) throw new Error(`massing ${f}: no building ${e.with}`); buildings.splice(w, 1); }
+    for (const g of e.ground ?? []) if (g.kind === 'Lot' && g.ring) lots.push([g.ring]);
+  }
+  // research's outlines come from other maps than the neighbors' and can reach a little into them: the neighbor keeps its walls
+  const RESEARCH = path.join(DIR, 'research.json'), fresh = new Set(fs.existsSync(RESEARCH) ? (JSON.parse(fs.readFileSync(RESEARCH, 'utf8')) as { buildings: Entry[] }).buildings.filter((e) => e.parts).map((e) => e.building) : []); let trimmed = 0;
+  for (const b of buildings) { if (!fresh.has(b.id)) continue; const bb = bbox(b.poly), cut = buildings.filter((o) => { if (o === b || o.minHeight > 2 || fresh.has(o.id) && o.id > b.id) return false; const q = bbox(o.poly); return q.maxX > bb.minX && q.minX < bb.maxX && q.maxZ > bb.minZ && q.minZ < bb.maxZ; }).map((o) => o.poly);
+    if (!cut.length) continue; const rest = difference([b.poly], cut).map((q) => cleanPoly(q)).filter((q): q is Poly => !!q).sort((x, y) => polyArea(y) - polyArea(x))[0], A = polyArea(b.poly);
+    if (!rest || polyArea(rest) < A * 0.6) throw new Error(`massing: ${b.id} stands mostly in its neighbors`); if (polyArea(rest) < A - 0.5) { b.poly = rest; trimmed++; } }
+  log(`research: ${trimmed} outlines trimmed to their neighbors' walls`);
+  // roof houses and tanks of the city data are buildings of their own that start high up: none may hang over a house that is lower now, or gone
+  const hang = buildings.filter((b) => { if (b.minHeight < 1.5 || was.get(b.id) !== b) return false; /* a measured shape's own parts stand as given */ const c = centroid(b.poly[0]); return low.some((l) => pointInPoly(c, l.poly)) && !buildings.some((o) => o !== b && o.minHeight < b.minHeight && o.height > b.minHeight - 1.5 && pointInPoly(c, o.poly)); });
+  for (const b of hang) buildings.splice(buildings.indexOf(b), 1);
+  fs.writeFileSync(LEDGER, JSON.stringify({ next: ledger.next, ids: Object.fromEntries(Object.entries(ledger.ids).sort((a, b) => a[1] - b[1])) }));
+  fs.writeFileSync(path.join(DIR, 'ids.txt'), Object.entries(ids).map(([b, p]) => `${b}: ${Object.entries(p).map(([n, i]) => `${n} ${i}`).join(', ')}`).join('\n') + '\n');
+  log(`measured shapes: ${changed} heights changed, ${made} parts, ${added} new, ${gone} removed, ${hang.length} roof pieces gone with what carried them (${hang.map((b) => b.id).join(', ')})`);
+}
+
 // ------------------------------------------------------------------ streets (centrelines, 1974 directions)
 const DRIVABLE = new Set(['motorway', 'motorway_link', 'trunk', 'primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'residential', 'unclassified', 'living_street']);
 /** `grade`: 0 at street level; 1 elevated (Park Ave viaduct: bridge / layer > 0); -1 below grade (tunnels and
@@ -798,6 +850,7 @@ const doorOf = new Map<number, DoorRecC>();
   const open = (p: P) => !(index.get(`${Math.floor(p[0] / GRID)},${Math.floor(p[1] / GRID)}`) ?? []).some((k) => pointInPoly(p, buildings[k].poly));
   const rnd = (id: number, k: number) => { let h = Math.imul(id ^ (k * 0x9e3779b1), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
   const DIMS: Record<string, [number, number]> = { shop: [1.0, 2.3], shop_recessed: [1.0, 2.3], stoop: [1.1, 2.5], vestibule: [1.1, 2.4], brass_double: [1.8, 2.7], revolving: [2.2, 2.6], freight: [3.0, 3.2], church: [1.8, 3.0] };
+  const OWN_MARQUEE = new Set([84, 279, 280, 416, 782, 794, 796, 813, 1356, 2876, 3963]); // exteriors' movie houses bring their own (docs/exteriors/ENGINE_REQUEST_NORTH.md)
   const BAY: Record<number, number> = { 9: 1.55, 10: 1.8, 11: 2.4, 1: 2.6, 2: 3.3, 3: 3.3, 6: 1.9 };
   let n = 0;
   for (const b of buildings) {
@@ -827,7 +880,7 @@ const doorOf = new Map<number, DoorRecC>();
     const x = a[0] + ux * sAlong, z = a[1] + uz * sAlong;
     // The Deuce (W 42nd St between 7th and 8th Aves, 1974: a row of grindhouse marquees): placeholder marquees
     // over doors facing 42nd St until sign slots land.
-    const deuce = x > -881 && x < -605 && Math.abs(z + 1548) < 32 && Math.abs(bn[1]) > 0.7;
+    const deuce = !OWN_MARQUEE.has(b.id) && x > -881 && x < -605 && Math.abs(z + 1548) < 32 && Math.abs(bn[1]) > 0.7;
     doorOf.set(b.id, { buildingId: b.id, x, z, yaw: Math.atan2(-bn[0], -bn[1]), style: deuce && style !== 'revolving' ? 'shop' : style, width: w, height: h, rise: style === 'stoop' ? 0.75 : style === 'church' ? 0.45 : 0, nightGate: style === 'shop' || style === 'shop_recessed' || deuce, enterable: false, marquee: deuce });
     n++;
   }

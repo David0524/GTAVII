@@ -10,6 +10,7 @@ import * as THREE from 'three/webgpu';
 import { AudioSystem, type QualityName } from '../audio';
 import { settings } from '../settings/Settings';
 import type { Simulation } from '../sim';
+import { storm } from '../world/storm';
 import { weather } from '../world/weather';
 
 export interface AudioGlue {
@@ -41,13 +42,14 @@ export function createAudio(o: { quality: QualityName; streets: unknown; sim: Si
 
   const prev = new THREE.Vector3(), fwd = new THREE.Vector3(), up = new THREE.Vector3();
   let first = true, suspended = false, clockT = 0;
+  storm.listeners.add((s) => { if (loaded && !suspended) audio.thunder(s.distance); }); // the flash that is seen is the thunder that is heard, distance / 343 s later
   return {
     audio,
     update(dt, camera, w, held) {
       if (!loaded) return;
       if (held !== suspended) { suspended = held; if (held) audio.suspend(); else audio.resume(); }
       if (held) return;
-      if ((clockT -= dt) <= 0) { clockT = 1; audio.setClock(w.minutes, w.date); audio.setWeather(w.weather, weather.intensity); }
+      if ((clockT -= dt) <= 0) { clockT = 1; if (audio.debug.ambience) audio.debug.ambience.autoThunder = false; audio.setClock(w.minutes, w.date); audio.setWeather(w.weather, weather.intensity); }
       const p = camera.position;
       camera.getWorldDirection(fwd); up.set(0, 1, 0).applyQuaternion(camera.quaternion);
       const v = first || dt <= 0 ? [0, 0, 0] : [(p.x - prev.x) / dt, (p.y - prev.y) / dt, (p.z - prev.z) / dt];
