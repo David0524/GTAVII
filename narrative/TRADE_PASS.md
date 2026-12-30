@@ -8,7 +8,7 @@ A read of M1 to M32, the strip's and 42nd Street's talk, and the street people's
 
 - **Money.** The police tax rises from $25 to $50 a week (M6). It costs Tina a beating (M6, M8), and it eats the room Delphine is saving for. This drives her whole story.
 - **Danger from men with power.** Brannock, Lonnie and Wurtz press the women in eleven missions.
-- **Solidarity.** The savings club, the hat passed for film (M8), Rita's false alibi (M8), twenty women walking up behind Delphine until Lonnie's men leave (M31). That last scene is the strongest in the game on this subject.
+- **Solidarity.** The savings club, the hat passed for film (M8), Rita's false alibi (M8), Claudette telling Lonnie's men that twenty women know their mothers, until they leave (M31). That last scene is the strongest in the game on this subject.
 
 ## What is thin
 

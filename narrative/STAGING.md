@@ -140,7 +140,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M30 o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: beside him with a pen, stand |  |
 | M30 o6 | interior.corwin_lobby | odessa_pruitt: slot `resident_lobby`, sit | cut.m30_lobby_chair |
 | M31 o1 | interior.arden_lobby † | tina_mercado: slot `tina_table`, sit (only if flag.tina_stays && !flag.club_count_settled); claudette_bijou: at the back table, sit; rita_haines: slot `bartender_rita`, stand |  |
-| M31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player with the club's women, stand, faces lonnie_gage |  |
+| M31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player, stand, faces lonnie_gage |  |
 | M31 o3 | loc.beauty_shop | rita_haines: on a folding chair in the front row with a pencil, sit, faces the player | cut.m31_the_vote |
 | M31 o3s | loc.beauty_shop | mi_sook_baek: in the shop doorway with a covered pot, stand |  |
 | M31 o4 | interior.hanyang_house † | mi_sook_baek: slot `mi_sook_baek`, sit |  |
