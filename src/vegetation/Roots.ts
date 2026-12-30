@@ -4,11 +4,12 @@
  *   shape    per template 5-6 tapered half-tubes leaving the trunk flare at random angles, arching slightly and sinking
  *            into the soil over 0.9-1.9 m; 2 templates, per-tree random yaw and a scale from the tree's height
  *   material London plane bark (the trunk's own albedo), darkened and soiled toward the buried tips
- *   draws    2 InstancedMeshes, refilled within the tier's radius on a 0.5 s tick. ?novegroots turns them off.
+ *   draws    1 (TreeBatch), picked within the tier's radius on a 0.5 s tick. ?novegroots turns them off.
  */
 import * as THREE from 'three/webgpu';
 import { soak } from './wet';
-import { perPass, setCounts, type ViewSet } from './view';
+import type { ViewSet } from './view';
+import { TreeBatch } from './TreeBatch';
 import { texture, uv, vec3, dot, mix, smoothstep, attribute, positionWorld, mx_noise_float } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
@@ -23,7 +24,7 @@ interface Placed { x: number; y: number; z: number; yaw: number; s: number; v: n
 export class SurfaceRoots {
   readonly root = new THREE.Group();
   private items: Placed[] = [];
-  private meshes: THREE.InstancedMesh[] = [];
+  private batch: TreeBatch | null = null;
   private t = 0;
   tris = 0;
   skipped = 0;
@@ -33,7 +34,7 @@ export class SurfaceRoots {
   /** trees: [x, z, h, crownR, kind]; park trees only (h >= 13) */
   /** trees: [x, z, h, crownR, kind]; park trees only (h >= 13). onSoil: lawn/bed test, so roots never cross a rail,
    *  walk or curb (edge trees try 16 yaws per template and go without roots when none keeps every root on soil) */
-  build(trees: number[][], bark: THREE.Texture, onSoil: (x: number, z: number) => boolean = () => true) {
+  build(trees: number[][], bark: THREE.Texture, view: ViewSet, onSoil: (x: number, z: number) => boolean = () => true) {
     const tpl = [0, 1].map((v) => SurfaceRoots.template(v, SEG[this.quality]));
     const up = new THREE.Vector3(0, 1, 0), w = new THREE.Vector3();
     const fits = (x: number, z: number, v: number, yaw: number, s: number) => tpl[v].pts.every((pt) => { w.copy(pt).multiplyScalar(s).applyAxisAngle(up, yaw); return onSoil(x + w.x, z + w.z); });
@@ -62,13 +63,11 @@ export class SurfaceRoots {
     const low = smoothstep(0.06, 0.0, attribute('position', 'vec3').y.sub(attribute('gy', 'float')));
     mat.colorNode = mix(b, soil, grime.max(low.mul(0.7)).mul(0.85)).mul(soak(0.55));
     applyLampLight(mat as never);
-    for (let v = 0; v < 2; v++) {
-      const g = tpl[v].g;
-      const im = new THREE.InstancedMesh(g, mat, this.items.length);
-      im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.castShadow = this.quality === 'ultra' || this.quality === 'high';
-      im.name = `vegetation:roots:${v}`; this.root.add(im); this.meshes.push(im);
-      this.tris += this.items.filter((it) => it.v === v).length * (g.index!.count / 3);
-    }
+    this.items.sort((a, b) => a.v - b.v); // equal shapes side by side
+    const mats = new Float32Array(this.items.length * 16);
+    this.items.forEach((it, i) => { this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.sc.set(it.s, it.s, it.s)).toArray(mats, i * 16); this.tris += tpl[it.v].g.index!.count / 3; });
+    this.batch = new TreeBatch('vegetation:roots', tpl.map((t) => t.g), Uint8Array.from(this.items, (it) => it.v), mats, mat, view);
+    this.batch.castShadow = this.quality === 'ultra' || this.quality === 'high'; this.root.add(this.batch);
   }
 
   /** unit template for a 0.3 m trunk: half-tubes from the flare outwards, sinking below y=0 */
@@ -113,20 +112,12 @@ export class SurfaceRoots {
   }
 
   update(dt: number, cam: THREE.Vector3, view: ViewSet, turned = false) {
-    if (((this.t -= dt) > 0 && !turned) || !this.meshes.length) return;
+    if (((this.t -= dt) > 0 && !turned) || !this.batch) return;
     this.t = 0.5;
-    const R = RADIUS[this.quality], up = new THREE.Vector3(0, 1, 0), n = [0, 0], seen = [0, 0];
-    if (!this.hooked) { this.hooked = true; for (const im of this.meshes) perPass(im, view); }
-    // seen first, the rest after (view.ts)
-    for (const pass of [true, false]) for (const it of this.items) {
-      if (Math.hypot(it.x - cam.x, it.z - cam.z) > R || view.sees(it.x, it.y, it.z, 2.2 * it.s) !== pass) continue;
-      if (pass) seen[it.v]++;
-      this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.sc.set(it.s, it.s, it.s));
-      this.meshes[it.v].setMatrixAt(n[it.v]++, this.m);
-    }
-    this.meshes.forEach((im, v) => { setCounts(im, seen[v], n[v], 0); /* 0.2 m high: nothing a far cascade could show */ im.instanceMatrix.needsUpdate = true; });
+    const R = RADIUS[this.quality], main: number[] = [], all: number[] = [];
+    this.items.forEach((it, i) => { if (Math.hypot(it.x - cam.x, it.z - cam.z) > R) return; all.push(i); if (view.sees(it.x, it.y, it.z, 2.2 * it.s)) main.push(i); });
+    this.batch.setLists(main, all, this.batch.castShadow ? all : []); // 0.2 m high: nothing a far cascade could show
   }
-  private hooked = false;
-  get draws() { return this.meshes.reduce((a, im) => a + (im.count ? 1 : 0), 0); }
+  get draws() { return this.batch?.visible ? 1 : 0; }
   get count() { return this.items.length; }
 }

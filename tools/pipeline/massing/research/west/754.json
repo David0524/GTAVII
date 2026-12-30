@@ -1,0 +1,92 @@
+{
+ "note": "Block 754: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/754.json",
+ "buildings": [
+  {
+   "building": 920038,
+   "new": true,
+   "replaces": [],
+   "lot": "754/35",
+   "name": null,
+   "address": "305 West 30th Street",
+   "built": "not known",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.3,
+     "ring": [
+      [
+       -924.6,
+       -596.5
+      ],
+      [
+       -924.6,
+       -596.5
+      ],
+      [
+       -924.6,
+       -596.5
+      ],
+      [
+       -931.7,
+       -596.5
+      ],
+      [
+       -932.4,
+       -596.5
+      ],
+      [
+       -932.4,
+       -612.6
+      ],
+      [
+       -932.4,
+       -626.7
+      ],
+      [
+       -924.6,
+       -626.7
+      ],
+      [
+       -924.6,
+       -619.3
+      ],
+      [
+       -924.6,
+       -611.8
+      ],
+      [
+       -924.6,
+       -604.3
+      ],
+      [
+       -924.6,
+       -596.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "352-358 Ninth Avenue, corner of W 30th",
+   "building": [
+    3204
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 1615,
+   "address": "337 West 30th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

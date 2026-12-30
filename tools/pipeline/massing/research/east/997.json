@@ -1,0 +1,17 @@
+{
+ "note": "Block 997: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/997.json",
+ "remove": [
+  {
+   "id": 2503,
+   "certain": false,
+   "why": "The game has an invented 14-storey loft (50 m) and a small shop. The 1980s photograph shows a parking lot with bare walls of the neighbors behind."
+  },
+  {
+   "id": 2504,
+   "certain": false,
+   "why": "The game has an invented 14-storey loft (50 m) and a small shop. The 1980s photograph shows a parking lot with bare walls of the neighbors behind."
+  }
+ ],
+ "buildings": []
+}

@@ -1,0 +1,327 @@
+{
+ "note": "Block 851: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/851.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 3972,
+   "new": false,
+   "replaces": [
+    3972
+   ],
+   "lot": "851/32",
+   "name": null,
+   "address": "41-45 East 22nd Street",
+   "built": null,
+   "storeys": "5",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.7,
+     "ring": [
+      [
+       242.4,
+       13.7
+      ],
+      [
+       247.7,
+       13.7
+      ],
+      [
+       247.7,
+       14.9
+      ],
+      [
+       247.8,
+       41.3
+      ],
+      [
+       240.1,
+       41.3
+      ],
+      [
+       240,
+       32.7
+      ],
+      [
+       240,
+       30.7
+      ],
+      [
+       240,
+       21.9
+      ],
+      [
+       239.9,
+       13.7
+      ],
+      [
+       242.4,
+       13.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900052,
+   "new": true,
+   "replaces": [
+    3972
+   ],
+   "lot": "851/32",
+   "name": null,
+   "address": "41-45 East 22nd Street",
+   "built": null,
+   "storeys": "5",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.7,
+     "ring": [
+      [
+       232.2,
+       21.9
+      ],
+      [
+       232.2,
+       30.7
+      ],
+      [
+       229.8,
+       30.7
+      ],
+      [
+       229.8,
+       32.7
+      ],
+      [
+       232.2,
+       32.7
+      ],
+      [
+       232.3,
+       41.3
+      ],
+      [
+       224.7,
+       41.3
+      ],
+      [
+       224.6,
+       32.7
+      ],
+      [
+       224.6,
+       30.7
+      ],
+      [
+       224.6,
+       21.9
+      ],
+      [
+       232.2,
+       21.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900053,
+   "new": true,
+   "replaces": [
+    3972
+   ],
+   "lot": "851/32",
+   "name": null,
+   "address": "41-45 East 22nd Street",
+   "built": null,
+   "storeys": "5",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.7,
+     "ring": [
+      [
+       240,
+       21.9
+      ],
+      [
+       240,
+       30.7
+      ],
+      [
+       237.8,
+       30.7
+      ],
+      [
+       237.8,
+       32.7
+      ],
+      [
+       240,
+       32.7
+      ],
+      [
+       240.1,
+       41.3
+      ],
+      [
+       238,
+       41.3
+      ],
+      [
+       232.3,
+       41.3
+      ],
+      [
+       232.2,
+       32.7
+      ],
+      [
+       232.2,
+       30.7
+      ],
+      [
+       232.2,
+       21.9
+      ],
+      [
+       233,
+       21.9
+      ],
+      [
+       240,
+       21.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 358,
+   "new": false,
+   "replaces": [
+    358,
+    359,
+    357
+   ],
+   "lot": "851/58",
+   "name": null,
+   "address": "22 East 23rd Street",
+   "built": null,
+   "storeys": "2 (demolition filing 24 ft)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 7.3,
+     "ring": [
+      [
+       140.7,
+       -16.4
+      ],
+      [
+       148.4,
+       -16.5
+      ],
+      [
+       148.6,
+       14.5
+      ],
+      [
+       140.7,
+       14.5
+      ],
+      [
+       140.6,
+       4.8
+      ],
+      [
+       140.6,
+       -16.5
+      ],
+      [
+       140.7,
+       -16.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 357,
+   "new": false,
+   "replaces": [
+    358,
+    357
+   ],
+   "lot": "851/59",
+   "name": null,
+   "address": "20 East 23rd Street",
+   "built": null,
+   "storeys": "5 seen (low ground floor and 4 above); demolition filing 4",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.2,
+     "ring": [
+      [
+       132.9,
+       -17.3
+      ],
+      [
+       140.7,
+       -17.4
+      ],
+      [
+       140.7,
+       -16.4
+      ],
+      [
+       140.6,
+       -16.5
+      ],
+      [
+       140.6,
+       4.8
+      ],
+      [
+       133.1,
+       4.9
+      ],
+      [
+       132.9,
+       -17.3
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

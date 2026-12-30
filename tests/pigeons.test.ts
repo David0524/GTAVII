@@ -26,3 +26,15 @@ test('only near pigeons are drawn, other animals are left alone, and nothing is 
   assert.equal(P.count, 3); for (const m of P.root.children as THREE.Mesh[]) for (const x of ((m.geometry.attributes.iBird0 as unknown as THREE.InterleavedBufferAttribute).data.array as Float32Array)) assert.ok(Number.isFinite(x));
   P.sync([], 1 / 60, cam); assert.ok(P.root.children.every((c) => !c.visible));
 });
+test('birds of a flock keep out of each other, however the sim walks them', () => {
+  const P = new Pigeons('high'), cam = new THREE.Vector3(), R = (() => { let a = 74; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
+  const L = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, species: 'pigeon', x: R() - 0.5, y: 0, z: R() - 0.5, yaw: R() * 6, speed: 0, state: 'peck', variant: i, tx: 0, tz: 0, t: R() * 2 }));
+  let deep = 0, pairs = 0, jump = 0; const last = new Map<number, { x: number; z: number }>();
+  for (let f = 0; f < 3600; f++) {
+    for (const b of L) { if (b.state === 'walk') { const dx = b.tx - b.x, dz = b.tz - b.z, d = Math.hypot(dx, dz); if (d < 0.02) { b.state = 'peck'; b.speed = 0; b.t = 1 + R() * 2; } else { b.speed = 0.45; b.yaw = Math.atan2(-dx, -dz); b.x += dx / d * 0.0075; b.z += dz / d * 0.0075; } } else if ((b.t -= 1 / 60) < 0) { b.tx = (R() - 0.5) * 2; b.tz = (R() - 0.5) * 2; b.state = 'walk'; } }
+    P.sync(L, 1 / 60, cam); if (f < 120) continue;
+    const at = L.map((b) => P.placeOf(b)); at.forEach((p, i) => { const o = last.get(i); if (o) jump = Math.max(jump, Math.hypot(p.x - o.x, p.z - o.z) * 60); last.set(i, p); });
+    for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) { const d = Math.hypot(at[i].x - at[j].x, at[i].z - at[j].z); if (d < 0.5) pairs++; if (d < 0.13) deep++; }
+  }
+  assert.ok(pairs > 1000); assert.ok(deep < pairs * 0.01, `${deep} of ${pairs} close pairs overlap`); assert.ok(jump < 2.5, `fastest ${jump} m/s`);
+});

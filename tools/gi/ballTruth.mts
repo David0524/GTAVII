@@ -1,7 +1,7 @@
 /**
  * Do people get the light they should? The light on six faces of a small thing (up, down, four sides) at points where nobody stands on a baked surface: the shipped
  * volume, read as the game reads it, against a brute-force path trace of the same scene (8 bounces, no surfels, no probes). (oversight, 2026-12-24: grey balls)
- *   npx tsx tools/gi/ballTruth.mts [--time 12:00] [--at "-10,1.6,0;62,1.2,-92"] [--paths 6000] [--night]      (y above the ground)
+ *   npx tsx tools/gi/ballTruth.mts [--time 12:00] [--at "-10,1.6,0;62,1.2,-92"] [--paths 6000] [--night] [--dir 1,0,0] [--surfaces 80 [--list]]      (y above the ground)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +22,7 @@ const Y = (c: ArrayLike<number>) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.072
 const el = sunPosition(full.header.date, min).elevation, tint = sunTint(el), sky = clearSkyFill(el), L = sunVector(full.header.date, min), I = 4.65 * ramp(-4, 12, el) * (1 - 0.45 * (1 - ramp(2, 18, el))), sunE = tint.map((v) => v * I), skyE = sky.rgb.map((v) => v * sky.level); // the HDR look's levels, sun x1.5
 const g = full.header.grids[0], region: [number, number, number, number] = [g.origin[0] - 0.5, g.origin[0] - 0.5 + g.dims[0], g.origin[2] - 0.5, g.origin[2] - 0.5 + g.dims[2]];
 const { soup, glows } = await buildScene(region, 150, 1974), bvh = buildBvh(soup.position, soup.index), tr = new Tracer(bvh), V = soup.position, I3 = soup.index;
-const src: Record<BoxName, Block[]> = { near: [bl(full)], far: [bl(low)], walls: [bl(full)], high: [bl(low)] }, tex = new Uint8Array(TEX.w * TEX.h * TEX.d * 4);
+const src: Record<BoxName, Block[]> = { near: [bl(full)], far: [bl(low)], walls: [bl(full)], high: [bl(low)] }, tex = new Uint8Array(TEX.w * TEX.h * TEX.d * 4), texSky = new Uint8Array(tex.length);
 let s = 7; const rnd = () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const normal = (f: number, d: number[]) => { const a = I3[f * 3] * 3, b = I3[f * 3 + 1] * 3, c = I3[f * 3 + 2] * 3, u = [0, 1, 2].map((k) => V[b + k] - V[a + k]), v = [0, 1, 2].map((k) => V[c + k] - V[a + k]); let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map((q) => q / l); return n[0] * d[0] + n[1] * d[1] + n[2] * d[2] > 0 ? n.map((q) => -q) : n; };
 const lit = (P: number[], n: number[]) => { const c = n[0] * L[0] + n[1] * L[1] + n[2] * L[2]; return c > 0 && tr.closest(P[0], P[1], P[2], L[0], L[1], L[2], 1e9, true) < 0 ? c : 0; };
@@ -64,9 +64,28 @@ function truth(P0: number[], n0: number[]): [number, number, number] {
   return [a, b, C[0] / Math.max(1e-6, C[2])];
 }
 const D: [string, number[]][] = [['up', [0, 1, 0]], ['down', [0, -1, 0]], ['+x', [1, 0, 0]], ['-x', [-1, 0, 0]], ['+z', [0, 0, 1]], ['-z', [0, 0, -1]]];
+if (arg('surfaces', '')) {
+  // --surfaces 80: what people see at eye height: places hit by rays from the street, under 4 m, the light there by path trace against what the game reads (0.55 m in front of them)
+  const want = Number(arg('surfaces', '80')), box = region, rows: Record<string, [number, number][]> = {}; let n = 0;
+  for (let tries = 0; n < want && tries < want * 400; tries++) {
+    const x = box[0] + 12 + rnd() * (box[1] - box[0] - 24), z = box[2] + 12 + rnd() * (box[3] - box[2] - 24), y0 = heightAt(x, z) + 1.6; if (tr.closest(x, y0, z, 0, 1, 0, 1e9) >= 0) continue; const f0 = tr.closest(x, y0, z, 0, -1, 0, 1e9); if (f0 < 0 || tr.back || Math.abs(tr.t - 1.5) > 0.35) continue;
+    const ph = rnd() * 6.2832, dy = (rnd() - 0.6) * 0.5, r = Math.sqrt(1 - dy * dy), e = [r * Math.cos(ph), dy, r * Math.sin(ph)], f = tr.closest(x, y0, z, e[0], e[1], e[2], 25); if (f < 0 || tr.t > 25 || soup.flags[f] || tr.back) continue;
+    const m = normal(f, e), H = [x + e[0] * tr.t, y0 + e[1] * tr.t, z + e[2] * tr.t], up = H[1] - heightAt(H[0], H[2]); if (up > 4 || up < 0.05) continue;
+    fillBoxes(src, placeAt(H[0], H[2]), { sky: night ? [0, 0, 0] : skyE, fill: [0, 0, 0], ground: [0, 0, 0], sun: night ? [0, 0, 0] : sunE, minutes: min, lamps: night ? 170 / 520 : 0, shops: night ? 2 : 0 } as never, tex);
+    const P = H.map((v, c) => v + m[c] * 0.02), [a, b] = truth(P, m), g = Y(sampleBox(tex, BOXES.near, H[0] + m[0] * 0.55, up + m[1] * 0.55, H[2] + m[2] * 0.55, m)), roof = tr.closest(P[0] + m[0] * 0.05, P[1] + 0.02, P[2] + m[2] * 0.05, 0, 1, 0, 1e9) >= 0 && tr.t < 5; n++;
+    (rows[`${m[1] > 0.7 ? 'ground, steps' : m[1] < -0.7 ? 'undersides' : 'upright'}, ${roof ? 'under a roof' : 'in the open'}`] ??= []).push([a + b, g]);
+    if (process.argv.includes('--list') && (g > 1.7 * (a + b) || g < 0.6 * (a + b)) && Math.abs(g - a - b) > (night ? 0.01 : 0.03)) console.log(`  ${H.map((v) => v.toFixed(2)).join(', ')}  ${up.toFixed(2)} m up, facing ${m.map((v) => v.toFixed(1)).join()}: trace ${(a + b).toFixed(3)}, game ${g.toFixed(3)}, roof ${roof ? tr.t.toFixed(1) : '-'}`);
+  }
+  console.log(`\n${arg('time', '12:00')}: light at ${n} random places people see, path trace against what the game reads`);
+  for (const [k, v] of Object.entries(rows).sort()) { const q = v.map(([t, g]) => g / Math.max(t, 1e-3)).sort((c, d) => c - d), at = (s: number) => `${Math.round((q[Math.min(q.length - 1, Math.floor(q.length * s))] - 1) * 100)}%`, sum = (i: 0 | 1) => v.reduce((t, c) => t + c[i], 0) / v.length; console.log(`  ${k.padEnd(28)} ${String(v.length).padStart(3)}   trace ${sum(0).toFixed(3)}   game ${sum(1).toFixed(3)}   ${Math.round((sum(1) / sum(0) - 1) * 100)}%   each: a tenth below ${at(0.1)}, half below ${at(0.5)}, a tenth above ${at(0.9)}`); }
+  process.exit(0);
+}
+if (arg('dir', '')) { const v = arg('dir', '').split(',').map(Number), l = Math.hypot(...v); D.push(['face', v.map((q) => q / l)]); } // --dir x,y,z: one more face, turned that way; it is also read as the game reads a surface (OFFSET in BakedLight.ts)
 for (const [x, y, z] of at) {
   fillBoxes(src, placeAt(x, z), { sky: night ? [0, 0, 0] : skyE, fill: [0, 0, 0], ground: [0, 0, 0], sun: night ? [0, 0, 0] : sunE, minutes: min, lamps: night ? 170 / 520 : 0, shops: night ? 2 : 0 } as never, tex); const P = [x, heightAt(x, z) + y, z];
+  if (!night) fillBoxes(src, placeAt(x, z), { sky: skyE, fill: [0, 0, 0], ground: [0, 0, 0], sun: [0, 0, 0], minutes: min, lamps: 0, shops: 0 } as never, texSky);
   console.log(`\n${arg('time', '12:00')}, ${x}, ${y} m up, ${z}: ${lit(P, [0, 1, 0]) ? 'IN THE SUN (direct sun not counted)' : 'in shade'}; level ground in full sun gets ${(Y(sunE) * L[1]).toFixed(2)}`);
-  let A = 0, B = 0; for (const [n, d] of D) { const [a, b, hue] = truth(P, d), q = sampleBox(tex, BOXES.near, x, y, z, d), v = Y(q); A += a + b; B += v; console.log(`  ${n.padEnd(5)} truth ${(a + b).toFixed(3)} (${night ? 'windows' : 'sky'} ${a.toFixed(3)}, ${night ? 'reflected' : "sun's bounce"} ${b.toFixed(3)})   volume ${v.toFixed(3)}   ${((v / (a + b) - 1) * 100).toFixed(0)}%   red/blue ${hue.toFixed(2)} / ${(q[0] / q[2]).toFixed(2)}`); }
+  let A = 0, B = 0; for (const [n, d] of D) { const [a, b, hue] = truth(P, d), q = sampleBox(tex, BOXES.near, x, y, z, d), v = Y(q); A += a + b; B += v; console.log(`  ${n.padEnd(5)} truth ${(a + b).toFixed(3)} (${night ? 'windows' : 'sky'} ${a.toFixed(3)}, ${night ? 'reflected' : "sun's bounce"} ${b.toFixed(3)})   volume ${v.toFixed(3)}${night ? '' : ` (sky ${Y(sampleBox(texSky, BOXES.near, x, y, z, d)).toFixed(3)})`}   ${((v / (a + b) - 1) * 100).toFixed(0)}%   red/blue ${hue.toFixed(2)} / ${(q[0] / q[2]).toFixed(2)}`); }
+  if (D.length > 6) { const [, d] = D[6], [a, b] = truth(P, d), q = Y(sampleBox(tex, BOXES.near, x + d[0] * 0.55, y + d[1] * 0.55, z + d[2] * 0.55, d)); console.log(`  the game reads that face 0.55 m in front of it: ${q.toFixed(3)}, ${((q / (a + b) - 1) * 100).toFixed(0)}% against the trace at the surface`); }
   console.log(`  mean  truth ${(A / 6).toFixed(3)}   volume ${(B / 6).toFixed(3)}   ${((B / A - 1) * 100).toFixed(0)}%`);
 }

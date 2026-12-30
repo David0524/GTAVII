@@ -13,7 +13,7 @@ import path from 'node:path';
 import { readChunk, GroundKind } from '../../src/shared/chunkFormat';
 import { CHUNK_SIZE } from '../../src/shared/geo';
 
-const ROOT = path.resolve(import.meta.dirname, '../..');
+const ROOT = process.env.VEG_ROOT ?? path.resolve(import.meta.dirname, '../..'); // VEG_ROOT: another checkout's public/ to read and write
 const dir = path.join(ROOT, 'public/data/chunks');
 type Poly = { rings: Float32Array[]; minX: number; maxX: number; minZ: number; maxZ: number };
 const parks: Poly[] = [], cuts: Poly[] = [], roads: Poly[] = [];
@@ -34,7 +34,11 @@ for (const f of fs.readdirSync(dir)) {
     else if (g.kind === GroundKind.Plaza) cuts.push(poly(g.rings, ox, oz));
     else if (g.kind === GroundKind.Road) roads.push(poly(g.rings, ox, oz));
   }
-  for (const b of c.buildings) cuts.push({ ...poly(b.rings.slice(0, 1), ox, oz), bld: true } as Poly);
+  // (outlines 3 m high are monuments and fountains the city does not build: Bryant Park's fountain left a bare green hole in the paving)
+  // nothing in Bryant Park cuts either: its restaurant and kiosks came about 1990, and three blocks there are errors in the map data; all are
+  // taken out by exteriors 4 (docs/exteriors/north_massing.json), so the ground under them is bed and path
+  const bryant = (r: Float32Array) => { let x = 0, z = 0; for (let k = 0; k < r.length; k += 2) { x += r[k]; z += r[k + 1]; } x = x / (r.length / 2) + ox; z = z / (r.length / 2) + oz; return x > -310 && x < -148 && z > -1502 && z < -1434; };
+  for (const b of c.buildings) if (b.height > 3 && !bryant(b.rings[0])) cuts.push({ ...poly(b.rings.slice(0, 1), ox, oz), bld: true } as Poly);
 }
 const inside = (p: Poly, x: number, z: number) => {
   if (x < p.minX || x > p.maxX || z < p.minZ || z > p.maxZ) return false;

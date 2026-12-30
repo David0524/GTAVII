@@ -11,7 +11,7 @@
  *           (public/vegetation/railsides.bin, baked by tools/vegetation/lawns.ts) the road side drops to road level
  *   draw    blended (no alpha test: sharp edges and the soft contact ring), depth-tested, no depth write; pieces are
  *           written bottom-up (drifts, debris, specks, paper) so each draw layers correctly
- *   culling one mesh per 64 m cell (frustum-culled, hidden past the fade radius, so far vertices are never submitted);
+ *   culling one draw for all (TreeBatch), its 64 m cells picked by view and fade radius, so far vertices are never submitted;
  *           on Low two in three pieces beyond 20 m collapse to zero area in the vertex stage
  * ?noveglitter turns it off.
  */
@@ -19,6 +19,8 @@ import * as THREE from 'three/webgpu';
 import { vec3, texture, attribute, vec4, float, smoothstep, positionWorld, cameraPosition, length, normalize, cameraViewMatrix, uv, sqrt, max, dot, positionLocal, mix, step, cross } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { soak } from './wet';
+import { TreeBatch } from './TreeBatch';
+import type { ViewSet } from './view';
 import { applyLampLight } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
 
@@ -26,7 +28,7 @@ const CELL = 0.5; // one atlas cell = 0.5 m of ground
 const WIND = new THREE.Vector2(0.8, 0.6).normalize(); // prevailing summer wind: drifts pile on the lee side of posts
 const FADE: Record<QualityName, number> = { ultra: 90, high: 75, medium: 60, low: 45 };
 const DENSITY: Record<QualityName, number> = { ultra: 1, high: 1, medium: 0.75, low: 0.35 };
-const CELL_M = 128; // culling cell (64 m made 12 draws in the park for 7k triangles)
+const CELL_M = 64; // culling cell
 
 // deterministic per-rail random (mulberry32)
 const mul = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -38,11 +40,11 @@ const ORDER: Kind[] = ['drift', 'debris', 'speck', 'scrap', 'card', 'paper'];
 export class LitterDrift {
   readonly root = new THREE.Group();
   tris = 0; pieces = 0;
-  private cells: { mesh: THREE.Mesh; x: number; z: number; r: number }[] = [];
+  private cells: { x: number; y: number; z: number; r: number }[] = []; private batch: TreeBatch | null = null;
   private t = 0;
   constructor(private quality: QualityName) { this.root.name = 'vegetation:litter'; }
 
-  build(rails: number[][], tex: { albedo: THREE.Texture; nr: THREE.Texture }, lawnAt?: (x: number, z: number) => boolean, roadSides?: Uint8Array, edges: number[][] = [], pits: { x: number; z: number; state: string }[] = [], hedges: number[][] = []) {
+  build(rails: number[][], tex: { albedo: THREE.Texture; nr: THREE.Texture }, lawnAt: ((x: number, z: number) => boolean) | undefined, roadSides: Uint8Array | undefined, edges: number[][] | undefined, pits: { x: number; z: number; state: string }[], hedges: number[][], view: ViewSet) {
     const buckets: Record<Kind, number[][]> = { drift: [], debris: [], speck: [], scrap: [], card: [], paper: [] };
     const dens = DENSITY[this.quality];
     rails.forEach(([ax, az, bx, bz], k) => {
@@ -86,7 +88,7 @@ export class LitterDrift {
 
     // lawn edges along the park walks: twigs, leaf bits, butts and scraps where the grass stops the wind-blown litter
     const er = mul(1974);
-    for (const [x, z, nx, nz] of edges) {
+    for (const [x, z, nx, nz] of edges ?? []) {
       const put = (kind: Kind, p: number, size: number) => {
         if (er() > p * dens) return;
         const t = (er() - 0.35) * 0.9, u = er() - 0.5, px = x + nx * (0.5 + t) - nz * u, pz = z + nz * (0.5 + t) + nx * u;
@@ -161,6 +163,7 @@ export class LitterDrift {
 
     const mat = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const a = texture(tex.albedo, uv()), nr = texture(tex.nr, uv());
+    mat.forceSinglePass = true; // flat pieces: back faces need no draw of their own
     const nxy = nr.rg.mul(2).sub(1), nz = sqrt(max(float(1).sub(dot(nxy, nxy)), 0));
     const T = attribute('ltan', 'vec3'), N = attribute('normal', 'vec3'), Bv = cross(N, T);
     const nw = normalize(T.mul(nxy.x).add(Bv.mul(nxy.y)).add(N.mul(nz)));
@@ -177,6 +180,7 @@ export class LitterDrift {
       mat.positionNode = mix(C.xyz, positionLocal, keep);
     }
     applyLampLight(mat as never);
+    const shapes: THREE.BufferGeometry[] = [];
     for (const b of bufs.values()) {
       if (!b.idx.length) continue;
       const g = new THREE.BufferGeometry();
@@ -187,23 +191,23 @@ export class LitterDrift {
       if (low) g.setAttribute('lctr', new THREE.Float32BufferAttribute(b.ctr, 4));
       g.setIndex(b.pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(b.idx, 1) : new THREE.Uint16BufferAttribute(b.idx, 1));
       g.computeBoundingSphere();
-      const mesh = new THREE.Mesh(g, mat);
-      mesh.receiveShadow = true; mesh.castShadow = false; mesh.frustumCulled = true; mesh.name = 'vegetation:litter'; mesh.renderOrder = -1;
-      mesh.visible = false;
       const bs = g.boundingSphere!;
-      this.cells.push({ mesh, x: bs.center.x, z: bs.center.z, r: bs.radius });
-      this.root.add(mesh);
+      this.cells.push({ x: bs.center.x, y: bs.center.y, z: bs.center.z, r: bs.radius }); shapes.push(g);
       this.tris += b.idx.length / 3;
     }
+    if (!shapes.length) return;
+    const one = new THREE.Matrix4(), mats = new Float32Array(shapes.length * 16); shapes.forEach((_, i) => one.toArray(mats, i * 16));
+    this.batch = new TreeBatch('vegetation:litter', shapes, shapes.map((_, i) => i), mats, mat, view); this.batch.renderOrder = -1; this.root.add(this.batch);
   }
 
-  /** distance culling (0.5 s tick): a cell draws only while some of it is inside the fade radius */
-  update(dt: number, cam: THREE.Vector3) {
-    if ((this.t -= dt) > 0) return;
+  /** a cell is drawn while some of it is inside the fade radius and in view (0.5 s tick) */
+  update(dt: number, cam: THREE.Vector3, view: ViewSet, turned = false) {
+    if (((this.t -= dt) > 0 && !turned) || !this.batch) return;
     this.t = 0.5;
-    const R = FADE[this.quality];
-    for (const c of this.cells) c.mesh.visible = Math.hypot(c.x - cam.x, c.z - cam.z) < R + c.r;
+    const R = FADE[this.quality], main: number[] = [], all: number[] = [];
+    this.cells.forEach((c, i) => { if (Math.hypot(c.x - cam.x, c.z - cam.z) >= R + c.r) return; all.push(i); if (view.sees(c.x, c.y, c.z, c.r)) main.push(i); });
+    this.batch.setLists(main, all);
   }
-  get draws() { return this.cells.filter((c) => c.mesh.visible).length; }
+  get draws() { return this.batch?.visible ? 1 : 0; }
   get cellCount() { return this.cells.length; }
 }

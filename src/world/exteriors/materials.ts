@@ -21,6 +21,8 @@ export interface ExtMat {
   kind?: 'clockhand' | 'farwall' | 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
   /** a plain RGBA image (atlas) instead of a KTX2 set: the master, and loadTexture's last fallback */
   png?: string;
+  /** what is printed at full white hangs under a newsstand's lamp and takes its light after dusk */
+  standLamp?: boolean;
   room?: { depth: number; extraHalf: number; floor: number; ceil: number };
 }
 /** The KTX2 base for a png atlas (tools/exteriors/atlasKtx2.ts writes <base>.512/.1024.ktx2 + <base>.json beside the
@@ -64,7 +66,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   manhole: { set: null, tile: 1, color: [0.07, 0.065, 0.06], roughness: 0.45, metalness: 0.55, kind: 'manhole' },
   clearglass: { set: null, tile: 1, color: [0.02, 0.022, 0.024], roughness: 0.04, kind: 'clear' },
   kiosk: { set: null, tile: 1, color: [0.1, 0.18, 0.11], roughness: 0.7 }, // flat newsstand green (the peeling-paint set read as camouflage at 10 m)
-  papers: { set: null, tile: 1, png: 'textures/exteriors/signs/papers.png', roughness: 0.85 },
+  papers: { set: null, tile: 1, png: 'textures/exteriors/signs/papers.png', roughness: 0.85, standLamp: true },
   hydrant: { set: 'textures/exteriors/iron_black', tile: 0.6, tint: [1.4, 1.4, 1.35], roughMul: 0.8, metalness: 0.2 },
   mailbox: { set: 'textures/materials/cast_iron_painted', tile: 0.8, tint: [0.1, 0.17, 0.36], roughMul: 0.9, enamel: true },
   wire: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.1, 1.1, 1.1], roughMul: 0.7, metalness: 0.6, doubleSide: true },
@@ -86,7 +88,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   globe: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.15, kind: 'globe' }, // lamp globes (alarm box, subway): glass colour in the vertex colour, lit after dusk
   hoopcard: { set: null, tile: 1, color: [0.03, 0.03, 0.03], roughness: 0.6, kind: 'hoopcard', doubleSide: true }, // park hoop fence as an alpha card (Low, distance)
   winsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/winsigns.png', roughness: 0.9, metalness: 0, kind: 'lettering' }, // hand-lettered cards taped inside shop glass
-  roofkit: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.85 }, // rooftop kit: plain vertex colour (one draw a chunk), seen from far
+  roofkit: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.85, standLamp: true }, // rooftop kit: plain vertex colour (one draw a chunk), seen from far
   rail: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.4, metalness: 0.9, kind: 'rail' }, // steel pipe handrail: polished on top by hands
   halo: { set: null, tile: 1, color: [1, 0.74, 0.45], kind: 'halo' }, // additive glow on the tile round a caged bulb
   subwaygraf: { set: null, tile: 1, png: 'textures/exteriors/signs/subwaygraf.png', roughness: 0.5, kind: 'decal' }, // tags, a torn poster, enamel signs on the stair tile

@@ -1,0 +1,65 @@
+{
+ "note": "Block 732: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/732.json",
+ "buildings": [
+  {
+   "building": 920088,
+   "new": true,
+   "replaces": [
+    362
+   ],
+   "lot": "732/1",
+   "name": null,
+   "address": "461-469 West 34th Street, corner of Tenth Avenue",
+   "built": null,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -1394,
+       -950.4
+      ],
+      [
+       -1393.9,
+       -923.2
+      ],
+      [
+       -1407.4,
+       -923.2
+      ],
+      [
+       -1407.5,
+       -950.4
+      ],
+      [
+       -1394,
+       -950.4
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 362: about 408 of 745 m2"
+  }
+ ],
+ "open": [
+  {
+   "building": 4106,
+   "address": "West 35th Street, west of the Ninth Avenue building",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 2971,
+   "address": "444 West 35th Street, at Dyer Avenue",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}
