@@ -55,7 +55,7 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
   /* who sits is looked at from a standing man's eyes: at his own height the typewriter, the bottles or the next booth's back stood before the face (Kearney, M25; Delphine, M9) */
   const down = s.head < SITS ? s.y + 1.52 : -1e9;
   // he sits behind a desk and the other stands before it: over the other's shoulder a typewriter or a tray is before his face, and no ray feels them (Kearney, M25). From the side of the desk
-  const fx = s.x + Math.sin(facing) * 0.5, fz = s.z + Math.cos(facing) * 0.5, desk = s.head < SITS && tall >= 0.25 && ray(fx, s.y + s.head, fz, 0, -1, 0, Math.max(0.1, s.head - 0.55)) !== null, best0 = desk ? 1.1 : 0.5;
+  const desk = s.head < SITS && l.head >= SITS && [0.45, 0.65, 0.85].some((k) => ray(s.x + Math.sin(facing) * k, s.y + s.head, s.z + Math.cos(facing) * k, 0, -1, 0, Math.max(0.1, s.head - 0.4)) !== null), best0 = desk ? 1.1 : 0.5;
   for (const sg of [side, -side as 1 | -1]) {
     const turned = sg === side ? 0 : 1.2;
     // he stands over her chair: from above his shoulder down to her, wide enough of him to see past (M1, Mrs. Pruitt and Teddy without his head)

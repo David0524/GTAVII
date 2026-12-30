@@ -47,3 +47,7 @@ test('he went so far that they were taken away: it forms up anew', () => {
   let n = 40; const log: string[] = [], g = createMarchGlue({ sim: () => ({ begin: () => { log.push('begin'); n = 40; return 40; }, lead: () => {}, walk: () => {}, gather: () => { log.push('gather'); }, end: () => { log.push('end'); }, running: true, get size() { return n; }, view: () => ({ front: { x: 0, z: -150 } }) }), place: (r) => ({ x: 0, z: Number(r) }), who: () => ({ x: 0, z: -160 }), player: () => ({ x: 0, z: -150 }) });
   g.update(0.1, 'o6', { route, walk: 1 }); n = 0; g.update(0.1, 'o7', { route, gather: 'char.odessa_pruitt' }); assert.deepEqual(log, ['begin', 'end', 'begin', 'gather']);
 });
+
+test('she stands somewhere else than the step said at first: they come round her, not round an empty spot (M28 runs 2 to 5)', () => {
+  const r = rig(), end = { route, gather: 'char.odessa_pruitt' }; r.move(-160); r.g.update(0.1, 'o7', end); r.move(-190); r.g.update(0.1, 'o7', end); r.g.update(0.1, 'o7', end); assert.deepEqual(r.log.slice(-2), ['gather -160 12', 'gather -190 12']);
+});

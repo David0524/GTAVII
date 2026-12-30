@@ -107,5 +107,6 @@ test('behind a desk, spoken to by somebody who stands before it: from the side o
   // the desk top, 0.8 m high, from 0.3 to 1.0 m before him
   const ray: Ray = (_x, y, z, _dx, dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) { const Y = y + dy * t, Z = z + dz * t; if (Z > 0.3 && Z < 1 && Y < 0.8 && Y > 0.74) return t; } return null; };
   const s = { x: 0, y: 0, z: 0, head: 1.2, yaw: 0 }, shot = talkShot(ray, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!; assert.ok(shot); assert.equal(shot.over, false); assert.ok(Math.abs(Math.atan2(shot.eye.x, shot.eye.z)) > 0.9);
+  assert.equal(talkShot(ray, { ...s, y: 0.35, head: 1.2 }, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, false, 'his chair stands on a platform, as the desk sergeant\'s does');
   assert.equal(talkShot(() => null, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, true, 'no desk: over the shoulder as ever');
 });

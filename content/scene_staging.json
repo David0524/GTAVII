@@ -2519,7 +2519,6 @@
       "objective": "o4",
       "script": "dlg.m29_handover",
       "lead": "char.teddy_arce",
-      "place": "by branch",
       "mode": "live",
       "people": [
         {

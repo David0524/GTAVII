@@ -20,7 +20,7 @@ export function rest(R: P[], from: number): P[] { let s = 0; for (let i = 1; i <
 /** the player is this far before its head: he will be there first */
 const BEFORE = 30, STOP_SHORT = 12, /** nearer than this to the end when they are moved there: people farther off are not kept */ SEEN = 80;
 export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: string): P | null; who(id: string): P | null; player(): P }) {
-  let way = '', gathered = '', tryAt = 0, met = false;
+  let way = '', gathered = '', tryAt = 0, met = false, round: P | null = null;
   const head = () => { const m = d.sim(); return way && m?.running ? m.view?.().front ?? null : null; };
   return {
     /** how far its head is from the player (m); Infinity: there is none */
@@ -41,7 +41,7 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
         else if (wish.ahead) at = rest(at, Math.max(0, Math.min(T.total - 14, T.s - wish.ahead)));
         if (!m.begin({ route: at })) return; way = w;
       }
-      if (wish.gather) { const q = d.who(wish.gather); if (q && gathered !== key) { gathered = key; m.gather(q.x, q.z, wish.r ?? 12); } return; }
+      if (wish.gather) { const q = d.who(wish.gather); /* (she is put on the sidewalk a moment later than the step begins, and not where its place is) */ if (q && (gathered !== key || !round || dist(q, round) > 3)) { gathered = key; round = { x: q.x, z: q.z }; m.gather(q.x, q.z, wish.r ?? 12); } return; }
       if (wish.lead) { const q = d.who(wish.lead); if (q) m.lead(q.x, q.z); return; }
       if (wish.meet && !met) { const h = head(), T = along(all, d.player()); if (h && T.s - along(all, h).s > BEFORE && T.total - T.s < SEEN) { met = true; const e = rest(all, T.total - STOP_SHORT)[0]; m.lead(e.x, e.z); } }
       m.walk(met ? 0 : wish.walk ?? 0);
