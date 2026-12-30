@@ -27,3 +27,9 @@ Each house by the city's 1980s photograph (study only, not copied here; confiden
 `seventh_w23rd.jpg`: 245-251 stands behind on the left, https://80snyc.bdon.org/photos/1/00800/0001.jpg
 `seventh_w24th.jpg`: 257, 259, 261 https://80snyc.bdon.org/photos/1/00800/0079.jpg, 0078, 0077
 `seventh_w26th.jpg`: 283-285 https://80snyc.bdon.org/photos/1/00802/0001.jpg, 291-293 https://80snyc.bdon.org/photos/1/00802/0005.jpg, 297 and 299 https://80snyc.bdon.org/photos/1/00802/0078.jpg, 0077
+
+# December 30
+`hotel_2030.jpg`: with weather's low sun (e1079456d), tubes on the sign and their light on the brick, more on the balconies; the canopy in it is still the plain one of before. `hotel_0930.jpg`: the same day.
+Not in a picture yet: the striped canopy and pale porch columns after https://www.flickr.com/photos/paulwrightuk/7865651030 (November 1983, study only).
+`columba_w25th.jpg`: St. Columba's church and school with engine's third batch; compare with https://forgotten-ny.com/2026/06/r-i-p-st-columba/ (1940 and about 2023) and https://80snyc.bdon.org/photos/1/00749/0017.jpg
+`penny_lantern.jpg`: 400-402 W 23rd with engine's third batch, narrative's diner.

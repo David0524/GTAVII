@@ -23,7 +23,7 @@ const DINER_SIGN: BuildingSpec = {
     begin(k, l, t, 5617); if (part === 'distant') return; const P = plain(), D = 0.34, y0 = S - 1.0, y1 = S - 0.1;
     for (const [p, q, s0, s1] of [[A, B, 0.4, 18.3], [B, C, 0.15, 11.0]] as [P2, P2, number, number][]) {
       k.f = t.frameFor(p, q, oy).fr; const c = (s0 + s1) / 2, w = s1 - s0; paint(NAVY, 0.95); k.box(P, s0, s1, y0, y1, 0.02, D, ['back'], 1, 0.7); paint(YELLOW, 0.9); for (const y of [y0 + 0.05, y1 - 0.09]) k.box(P, s0, s1, y, y + 0.04, D, D + 0.02, ['back']);
-      paint([1.1, 0.78, 0.3], 1); k.uvMap = () => [0, 2500]; fit(k, 'globe', 'PENNY LANTERN DINER', c, y0 + 0.4, D + 0.004, 0.4, w * 0.62, l === 0 ? 1 : 2, 0.16); k.uvMap = null;
+      paint([0.66, 0.5, 0.16], 1); fit(k, P, 'PENNY LANTERN DINER', c, y0 + 0.385, D + 0.002, 0.43, w * 0.635, 2, 0.16); paint([1.1, 0.78, 0.3], 1); k.uvMap = () => [0, 2500]; fit(k, 'globe', 'PENNY LANTERN DINER', c, y0 + 0.45, D + 0.02, 0.3, w * 0.6, 2, 0.24); k.uvMap = null;
       if (l < 2) { paint(CREAM, 1); fit(k, P, 'BREAKFAST ALL DAY', c, y0 + 0.17, D + 0.004, 0.15, w * 0.5, 2, 0.24); // a lantern at each end
         for (const s of [c - w * 0.4, c + w * 0.4]) { paint(YELLOW, 1); k.box(P, s - 0.16, s + 0.16, y0 + 0.14, y0 + 0.2, D, D + 0.05, ['back']); k.poly(P, [[s - 0.17, y0 + 0.6, D + 0.05], [s + 0.17, y0 + 0.6, D + 0.05], [s + 0.05, y0 + 0.74, D + 0.05], [s - 0.05, y0 + 0.74, D + 0.05]], [0, 0, 1]); paint([1.15, 0.85, 0.4], 1); k.wall('globe', s - 0.12, s + 0.12, y0 + 0.2, y0 + 0.6, D + 0.03); paint(YELLOW, 1); for (const x of [-0.12, -0.01, 0.1]) k.wall(P, s + x, s + x + 0.02, y0 + 0.2, y0 + 0.6, D + 0.045); } } }
     k.resetState();
