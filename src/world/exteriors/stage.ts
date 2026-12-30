@@ -7,6 +7,10 @@ import type { Kit } from './kit';
 
 export type V3 = [number, number, number];
 export const M = 'globe' as const;
+/** Show windows burn all day: uv.y of 10000 and up on 'globe' (exteriors 1's nodes.ts from 833f3064c on). Off until that file is in: the older one takes
+ *  such a uv for a light box and shows it dull. */
+export const SHOW_LIT = false;
+const MARK = SHOW_LIT ? 10000.5 : 0;
 export const mul = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a: V3, b: V3): V3 => add(a, b, -1);
 const unit = (a: V3): V3 => mul(a, 1 / (Math.hypot(...a) || 1));
@@ -48,7 +52,7 @@ export class Stagecraft {
     const u = unit(n); if (u[2] < -0.3) return; // turned to the back wall: nobody on the sidewalk can see it
     // the stored normals look out through the glass: the light is baked, and real ones would catch the noon sun in white rims
     const k = this.k, L = ls ?? pts.map((p, i) => this.at(p, ns ? ns[i] : u, gloss, skip));
-    k.lit(M, pts, pts.map((_, i) => { const m = ns ? ns[i] : u; return unit([m[0] * 0.25, m[1] * 0.12, 1]); }), L.map((l): V3 => [Math.min(1.35, c[0] * l[0] + l[3]), Math.min(1.35, c[1] * l[1] + l[3] * 0.93), Math.min(1.35, c[2] * l[2] + l[3] * 0.82)]));
+    k.lit(M, pts, pts.map((_, i) => { const m = ns ? ns[i] : u; return unit([m[0] * 0.25, m[1] * 0.12, 1]); }), L.map((l): V3 => [Math.min(1.35, c[0] * l[0] + l[3]), Math.min(1.35, c[1] * l[1] + l[3] * 0.93), Math.min(1.35, c[2] * l[2] + l[3] * 0.82)]), MARK);
   }
   /** a wall, floor or panel in a grid, so the pools of light and the shadows show on it */
   sheet(o: V3, a: V3, b: V3, na: number, nb: number, c: V3 | ((u: number, v: number) => V3)) {
