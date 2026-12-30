@@ -70,6 +70,12 @@
           "slot": "resident_lobby",
           "pose": "sit",
           "faces": "player"
+        },
+        {
+          "who": "npc.sro_resident",
+          "spot": "in his slippers beside her chair",
+          "pose": "stand",
+          "faces": "player"
         }
       ]
     },
@@ -578,7 +584,8 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "lead_slot": "carmen_visitor"
     },
     {
       "mission": "mission.yes",

@@ -7168,6 +7168,70 @@
    "verdict": "clear",
    "query": "\"The Butler's Other Wife\" play",
    "query2": "\"The Butler's Other Wife\" play"
+  },
+  {
+   "name": "Second Squeeze",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Second Squeeze\" New York, any trade",
+   "query2": "\"Second Squeeze\" oranges citrus packing brand crate label"
+  },
+  {
+   "name": "Sour Uncle",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Sour Uncle\" New York, any trade",
+   "query2": "\"Sour Uncle\" lemons OR citrus OR candy brand"
+  },
+  {
+   "name": "Fuzzy Promise",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Fuzzy Promise\" New York, any trade",
+   "query2": "\"Fuzzy Promise\" peaches OR fruit OR farm OR company"
+  },
+  {
+   "name": "Doctor's Loss",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Doctor's Loss\" New York, any trade",
+   "query2": "\"Doctor's Loss\" apples orchard brand"
+  },
+  {
+   "name": "Chilly Reception",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Chilly Reception\" New York, any trade",
+   "query2": "\"Chilly Reception\" lettuce OR produce OR growers brand"
+  },
+  {
+   "name": "Bad Tenor",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Bad Tenor\" New York, any trade",
+   "query2": "\"Bad Tenor\" tomatoes brand growers"
+  },
+  {
+   "name": "Dirt First",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Dirt First\" New York, any trade",
+   "query2": "\"Dirt First\" potatoes farm brand"
+  },
+  {
+   "name": "Good Cry",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Good Cry\" New York, any trade",
+   "query2": "\"Good Cry\" onions brand farm growers"
   }
  ]
 }

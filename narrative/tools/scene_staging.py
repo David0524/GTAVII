@@ -15,7 +15,7 @@ ROWS = """
 1 o1 | loc.flatiron_prow | carl_mayhew: by the prow railing, stand
 1 o3 | W 31st St & Broadway | carl_mayhew: under the wholesaler's awning, stand
 1 o5 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
-1 o8 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
+1 o8 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; npc.sro_resident: in his slippers beside her chair, stand
 2 o1 | interior.corwin_lobby | bernard_ostrow: at the mailboxes, stand, faces the notice; odessa_pruitt: slot:resident_lobby, sit
 2 o2 | interior.corwin_lobby | vic_prentiss: inside the street door, stand; odessa_pruitt: slot:resident_lobby, sit, faces vic_prentiss
 2 o4 | interior.corwin_floor11 | walter_hollis: slot:hollis_bed, sit
@@ -178,7 +178,7 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
 
 # watched, not spoken to (missions 2, 24 Dec): the lead stops this many meters off; a car stands at the curb until the job ends
 # lead_slot: the seat the player's own character takes for the talk (missions 3, 24 Dec); within 4 m of where they stand
-EXTRA = {(31, "o5"): {"lead_slot": "kye_guest"}, (30, "o6"): {"lead_slot": "resident_lobby"}, (31, "o1"): {"lead_slot": "public_guest_lobby"},
+EXTRA = {(7, "o3"): {"lead_slot": "carmen_visitor"}, (31, "o5"): {"lead_slot": "kye_guest"}, (30, "o6"): {"lead_slot": "resident_lobby"}, (31, "o1"): {"lead_slot": "public_guest_lobby"},
          (9, "o7"): {"watch": 16}, (26, "o7"): {"car": {"vclass": "fire_engine", "model": "pumper", "lights": ["beacon", "head"]}},
          (18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
          (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black
@@ -292,7 +292,7 @@ def left_at(m, o):
     """Where the step before a dialogue leaves the player; None when it can't be known from the data."""
     os = m["objectives"]
     for p in reversed(os[:os.index(o)]):
-        at = p.get("to") or p.get("marker") or p.get("at")
+        at = p.get("cutTo") or p.get("to") or p.get("marker") or p.get("at")
         if at:
             return at.split(", ")[0]
         if p["type"] in LOOSE or p["type"] == "chase":

@@ -1,0 +1,24 @@
+{
+  "id": "dlg.m01_walk_songs",
+  "context": "M1 o2, W 26th St. The block ahead where the songs were written once.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carl_mayhew",
+      "emotion": "sentimental",
+      "text": "Up at Twenty-Eighth they used to write songs. A piano in every window."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "Now it's wigs."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.carl_mayhew",
+      "emotion": "wry",
+      "text": "Nobody ever hummed a wig, kid."
+    }
+  ]
+}

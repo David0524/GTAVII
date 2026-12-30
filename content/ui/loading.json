@@ -1,5 +1,11 @@
 {
   "_note": "Loading-screen copy (narrative). UI cycles `lines` (~2.6 s each, UI appends '…') and shows one `tips` entry per load. A tip with afterMet is shown only once the player has met that character (flag met:<char id> or UI's equivalent). No spoilers; adults only.",
+  "firstStart": {
+    "title": "Getting the city ready. Once per version.",
+    "skipKeys": "Press any key to start now. It may stutter.",
+    "skipPad": "Press any button to start now. It may stutter.",
+    "skipTouch": "Tap to start now. It may stutter."
+  },
   "lines": [
     "Opening the newsstands",
     "Lighting the marquees on Broadway",

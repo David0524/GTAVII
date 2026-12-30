@@ -4,6 +4,8 @@
  "how": {
   "wrong": "The player is at least 40 m farther from the goal (or from the next point of the route) than the closest they have been, and still moving away. Again only after another 40 m or 25 s. Stops the moment they turn round.",
   "hit": "The player knocks down, strikes, robs or drives into somebody who did nothing, with the companion in sight. At most once in 12 s; three hits in a minute: the third line, then silence.",
+  "stop": "Only where there is one. The player goes into a shop or buys from a cart while the companion walks along: one line, as the door opens or the thing is paid for. Not twice in 60 s.",
+  "resume": "Only where there is one. A piece of the walk's talk was cut off because the player went into a shop, a fight or out of earshot (over 15 m). The line being spoken ends; the rest of the piece waits. Back within 12 m for 2 s: one `resume` line, then the piece goes on with its next line. Nothing of the piece is lost, nothing is said twice.",
   "both": "Waits for a story line that is playing and never cuts one off. One shuffle bag per kind; the bag's first line is never the last one heard. Never in a fight or a chase the story started. In M22 a detour that puts distance between Tina and Lonnie's crew is not the wrong way: count `wrong` only when nobody follows.",
   "cab": "npc.cab_fare: any fare in the player's cab, together with the pool barks.cab_fare. `hit` is a pedestrian or another car."
  },
@@ -42,6 +44,40 @@
      "id": "h3",
      "emotion": "dry",
      "text": "There he is. And they told me you'd gone soft."
+    }
+   ],
+   "stop": [
+    {
+     "id": "s1",
+     "emotion": "wry",
+     "text": "Coffee. Sure. I'll hold up this lamppost."
+    },
+    {
+     "id": "s2",
+     "emotion": "dry",
+     "text": "Go ahead, eat. It's my evening. I was only using it to sweat."
+    },
+    {
+     "id": "s3",
+     "emotion": "sentimental",
+     "text": "You still take it light? Some things they can't take off a man."
+    }
+   ],
+   "resume": [
+    {
+     "id": "r1",
+     "emotion": "dry",
+     "text": "Like I was saying, before you got hungry."
+    },
+    {
+     "id": "r2",
+     "emotion": "wry",
+     "text": "Where was I. Doesn't matter. Walk."
+    },
+    {
+     "id": "r3",
+     "emotion": "patient",
+     "text": "You done shopping? Good. So."
     }
    ]
   },

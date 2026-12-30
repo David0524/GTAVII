@@ -9,6 +9,7 @@ WORDS = {"player", "self", "all", "phone", "other"}
 SAY = {k.strip(): v.split() for k, v in (r.split(":", 1) for r in """
 act_desk_letter: teddy walter teddy odessa
 ev_stoop_opera: stoop_wife stoop_husband stoop_wife all all
+m01_stickup_after: teddy self teddy self odessa odessa teddy teddy teddy teddy teddy self
 m02_notice: teddy all all bernard odessa bernard teddy
 m02_prentiss: all vic teddy all vic odessa vic vic teddy
 m12_calloway: teddy ruth teddy ruth teddy teddy teddy teddy ruth teddy teddy ruth teddy ruth teddy teddy
@@ -17,7 +18,7 @@ m04_brawl_after: teddy teddy jung teddy teddy
 m04_feld: teddy sam teddy teddy sam teddy dwayne teddy
 m06_payout_table: delphine all all delphine tina delphine tina
 m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine delphine
-m07_dinner_sideways: teddy teddy carmen all teddy carmen all
+m07_dinner_sideways: teddy teddy carmen all teddy carmen all carmen all
 m07_notices: teddy teddy teddy vic teddy
 m08_rita: delphine delphine rita rita jimmy delphine jimmy delphine rita delphine delphine
 m08_spotted: delphine jimmy self delphine lonnie

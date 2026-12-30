@@ -1,0 +1,99 @@
+{
+ "id": "free_hours",
+ "_note": "Built by narrative/tools/free_hours.py; edit there.",
+ "how": {
+  "when": "The wait card for the story job named here. It must not come up by itself after the end card of the job before: only when the player uses the desk or the bed, or has been more than 40 m away and comes back.",
+  "show": "Under the hour, at most three of the rows that are open now, nearest first, never two of the same kind (`kind`: room, side, dish). A side job that is done drops out. If none is open, nothing is shown.",
+  "pick": "Choosing a row closes the card and marks its place on the map. Wait and Not now stay as they are.",
+  "words": "Instead of '20 hours to kill': 'About 20 hours, all yours.' Under six hours: 'About 5 hours, all yours.'"
+ },
+ "before": {
+  "mission.night_desk": [
+   {
+    "text": "Rice on your mother's stove.",
+    "at": "interior.carmen_apartment",
+    "hours": [
+     "00:00",
+     "24:00"
+    ],
+    "kind": "room"
+   },
+   {
+    "text": "Your own bed, nine floors up.",
+    "at": "interior.corwin_9f",
+    "hours": [
+     "00:00",
+     "24:00"
+    ],
+    "kind": "room"
+   },
+   {
+    "text": "Takis is being squeezed. Cash for help.",
+    "at": "W 23rd St & 9th Ave",
+    "hours": [
+     "00:00",
+     "05:00"
+    ],
+    "kind": "side",
+    "side": "mission.side_night_owl_special"
+   },
+   {
+    "text": "Two franks and a papaya, Mr. Lucky's.",
+    "at": "W 41st St & 8th Ave",
+    "hours": [
+     "00:00",
+     "24:00"
+    ],
+    "kind": "dish"
+   },
+   {
+    "text": "Krause has a lock job. Cash.",
+    "at": "interior.krause_hardware",
+    "hours": [
+     "08:00",
+     "19:00"
+    ],
+    "kind": "side",
+    "side": "mission.side_locksmith"
+   },
+   {
+    "text": "The first pretzel of the morning.",
+    "at": "W 23rd St & Broadway",
+    "hours": [
+     "09:00",
+     "10:30"
+    ],
+    "kind": "dish"
+   },
+   {
+    "text": "Cold noodles at Hanyang House.",
+    "at": "W 32nd St & Broadway",
+    "hours": [
+     "11:30",
+     "22:00"
+    ],
+    "kind": "dish"
+   },
+   {
+    "text": "A pool table on Fortieth. Bring money.",
+    "at": "interior.corner_pocket",
+    "hours": [
+     "12:00",
+     "03:00"
+    ],
+    "kind": "side",
+    "side": "mission.side_corner_pocket"
+   },
+   {
+    "text": "Red rice, says Mrs. Pruitt.",
+    "at": "interior.corwin_lobby",
+    "hours": [
+     "18:00",
+     "21:00"
+    ],
+    "kind": "side",
+    "side": "mission.side_red_rice"
+   }
+  ]
+ }
+}

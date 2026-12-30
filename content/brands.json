@@ -2605,6 +2605,134 @@
         "window": "SAME AS ACROSS. A PENNY LESS",
         "note": "A real five-and-ten stood on this corner until 1977 (exteriors 6). It and Woolgather's are rivals across the avenue."
       }
+    },
+    {
+      "id": "brand.crate_second_squeeze",
+      "real": "(original)",
+      "name": "Second Squeeze",
+      "category": "crate label (oranges)",
+      "similarity": null,
+      "joke": "The first squeeze went to somebody else.",
+      "art": "A hand wrings half an orange over a glass that is already full; one last drop hangs. Orange, deep blue, cream.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "SECOND SQUEEZE",
+        "goods": "ORANGES",
+        "town": "PULP VALLEY, CAL."
+      }
+    },
+    {
+      "id": "brand.crate_sour_uncle",
+      "real": "(original)",
+      "name": "Sour Uncle",
+      "category": "crate label (lemons)",
+      "similarity": null,
+      "joke": "Every family has one. This one ships.",
+      "art": "A big lemon in a black bow tie and a gray mustache, mouth pulled tight. A drawn joke face, nobody real. Lemon yellow, black, leaf green.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "SOUR UNCLE",
+        "goods": "LEMONS",
+        "town": "PUCKER CANYON, CAL."
+      }
+    },
+    {
+      "id": "brand.crate_fuzzy_promise",
+      "real": "(original)",
+      "name": "Fuzzy Promise",
+      "category": "crate label (peaches)",
+      "similarity": null,
+      "joke": "Ripe by Friday. More or less.",
+      "art": "Two peaches shake leaves like hands over a contract nobody can read. Peach, dark red, pale green.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "FUZZY PROMISE",
+        "goods": "PEACHES",
+        "town": "MAYBE, GA."
+      }
+    },
+    {
+      "id": "brand.crate_doctors_loss",
+      "real": "(original)",
+      "name": "Doctor's Loss",
+      "category": "crate label (apples)",
+      "similarity": null,
+      "joke": "One a day, and he takes up golf.",
+      "art": "An empty waiting room chair with one red apple on it, a doctor's bag closed on the floor. Red, white, dark green.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "DOCTOR'S LOSS",
+        "goods": "APPLES",
+        "town": "UPPER CORE, N.Y."
+      }
+    },
+    {
+      "id": "brand.crate_chilly_reception",
+      "real": "(original)",
+      "name": "Chilly Reception",
+      "category": "crate label (lettuce)",
+      "similarity": null,
+      "joke": "It came by ice car and has not warmed to anybody.",
+      "art": "A head of lettuce behind a hotel desk, looking away, a bell nobody answers. Pale green, ice blue, navy.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "CHILLY RECEPTION",
+        "goods": "LETTUCE",
+        "town": "SHIVER VALLEY, CAL."
+      }
+    },
+    {
+      "id": "brand.crate_bad_tenor",
+      "real": "(original)",
+      "name": "Bad Tenor",
+      "category": "crate label (tomatoes)",
+      "similarity": null,
+      "joke": "Packed for opening night.",
+      "art": "An opera stage seen from the front row: a grown man in tails, mouth wide, a tomato already in the air. Tomato red, gold, black.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "BAD TENOR",
+        "goods": "TOMATOES",
+        "town": "ENCORE, N.J."
+      }
+    },
+    {
+      "id": "brand.crate_dirt_first",
+      "real": "(original)",
+      "name": "Dirt First",
+      "category": "crate label (potatoes)",
+      "similarity": null,
+      "joke": "You pay by the pound. The dirt is included.",
+      "art": "A brown field right up to the top edge, and one potato on it like a rising sun. Earth brown, cream, dull yellow.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "DIRT FIRST",
+        "goods": "POTATOES",
+        "town": "FLAT ACRE, L.I."
+      }
+    },
+    {
+      "id": "brand.crate_good_cry",
+      "real": "(original)",
+      "name": "Good Cry",
+      "category": "crate label (onions)",
+      "similarity": null,
+      "joke": "You'll feel better after.",
+      "art": "An onion dabbing its eye with its own dry skin like a handkerchief. Onion gold, violet, white.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "GOOD CRY",
+        "goods": "ONIONS",
+        "town": "BLACK DIRT COUNTRY, N.Y."
+      }
     }
   ],
   "flagged": [],
