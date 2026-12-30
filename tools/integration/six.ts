@@ -73,6 +73,10 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   pennylantern: { at: [-1141, 1.7, -36], to: [-1168, 8, -8] },     // the diner's corner, Ninth and W 23rd
   eighth23: { at: [-868, 1.7, -23], to: [-903, 6, -62] },          // Penn South's shops at Eighth and W 23rd
   penn23: { at: [-1012, 1.7, -22], to: [-1090, 17, -60] },         // and from W 23rd, as the city's photograph of block 747
+  eighth29w: { at: [-866, 1.7, -508], to: [-895, 7, -540] },       // Eighth at W 29th, west side: 383 to 401
+  eighth28e: { at: [-890, 1.7, -430], to: [-862, 8, -464] },       // Eighth at W 28th, east side: 362 to 378
+  eighth30e: { at: [-890, 1.7, -592], to: [-862, 15, -566] },      // Eighth at W 30th, east side: 390, 400, 402
+  ninth29: { at: [-1163, 1.7, -503], to: [-1137, 5, -532] },       // Ninth at W 29th, east side: the bar, 336 to 340
   chelseanorth: { at: [-690, 1.7, -19.5], to: [-662, 10, -47] },   // the library and the YMCA opposite the hotel
   chw23w: { at: [-628, 1.7, -43], to: [-760, 12, -22] },           // W 23rd west from Seventh, south side
   chw23e: { at: [-838, 1.7, -43], to: [-700, 12, -22] },           // W 23rd east from Eighth, south side

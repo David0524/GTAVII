@@ -6,11 +6,11 @@ import { paint, plain, soot, wallWith, win, type Lod, type P2, type V3, type Win
 import { coping, drawn, shops } from './pending';
 import { house, onBrick, up } from './w23south';
 
-const BLACK: V3 = [0.055, 0.05, 0.047], f = (a: P2, b: P2, n: number, o: Partial<FaceSpec> = {}): FaceSpec => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), margin = 0.4; return { a, b, kind: 'street', margin, bay: (L - 2 * margin) / n, shopBay: L < 9 ? (L - 2 * margin) / 2 : 4.2, ...o }; };
-const one = (n: number, h: number, mat: 'brick' | 'brick_paint', w = 1.05, o: Partial<FloorSpec> = {}) => up(n, { kind: 'single', h, mat, w, sill: 0.75, head: Math.min(h - 0.5, 2.6), ...o } as never);
-const shop = (h: number): FloorSpec => ({ kind: 'shop', h, mat: 'brick_paint', courseAbove: 0.2 });
-const CORNICE = (h = 1.1, proj = 0.55) => ({ cornice: { h, proj, frieze: 'paint', corbel: 'paint', cap: 'paint' } as const, crown: 'bracket' as const }), FLAT = (m: 'brick' | 'brick_paint', h = 0.9) => ({ cornice: { h, proj: 0.08, frieze: m, corbel: m, cap: 'stone' } as const, crown: 'parapet' as const });
-const FE = (...bays: number[]) => ({ fireEscape: { bays, fromFloor: 1 } });
+export const BLACK: V3 = [0.055, 0.05, 0.047], f = (a: P2, b: P2, n: number, o: Partial<FaceSpec> = {}): FaceSpec => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), margin = 0.4; return { a, b, kind: 'street', margin, bay: (L - 2 * margin) / n, shopBay: L < 9 ? (L - 2 * margin) / 2 : 4.2, ...o }; };
+export const one = (n: number, h: number, mat: 'brick' | 'brick_paint', w = 1.05, o: Partial<FloorSpec> = {}) => up(n, { kind: 'single', h, mat, w, sill: 0.75, head: Math.min(h - 0.5, 2.6), ...o } as never);
+export const shop = (h: number): FloorSpec => ({ kind: 'shop', h, mat: 'brick_paint', courseAbove: 0.2 });
+export const CORNICE = (h = 1.1, proj = 0.55) => ({ cornice: { h, proj, frieze: 'paint', corbel: 'paint', cap: 'paint' } as const, crown: 'bracket' as const }), FLAT = (m: 'brick' | 'brick_paint', h = 0.9) => ({ cornice: { h, proj: 0.08, frieze: m, corbel: m, cap: 'stone' } as const, crown: 'parapet' as const });
+export const FE = (...bays: number[]) => ({ fireEscape: { bays, fromFloor: 1 } });
 
 // ---- west side
 /** 196-208, a brown brick apartment house of about 1940, two wings and a court, fire escapes */
@@ -23,8 +23,8 @@ const S214 = house({ id: 1252, name: '214-216 Seventh Avenue', h: 19.9, ...FLAT(
 const S226 = house({ id: 3036, name: '226 Seventh Avenue', h: 6.7, ...FLAT('brick', 0.95), heads: 'lintel', tint: { brick: [0.62, 0.55, 0.6], stone: [1.2, 1.2, 1.2], shopfront: [1.5, 0.35, 0.33] }, faces: [f([-617.4, -53.68], [-617.42, -61.66], 3)], floors: [shop(3.3), ...one(1, 2.45, 'brick', 1.5)] });
 
 /** a front remade with bands of wide windows: wall color, storeys as [foot, sill, head, next], the opening's inset and how many panes */
-type Band = (o: { wall: V3; m: 'paint' | 'brick_paint'; shop: number; rows: [number, number][]; top: number; inset: [number, number]; n: number; frame: V3; extra?: (k: Kit, l: Lod, L: number) => void }) => (k: Kit, l: Lod, t: FacadeTools, L: number, n: number) => void;
-const bands: Band = (o) => (k, l, t, L, face) => {
+export type Band = (o: { wall: V3; m: 'paint' | 'brick_paint'; shop: number; rows: [number, number][]; top: number; inset: [number, number]; n: number; frame: V3; extra?: (k: Kit, l: Lod, L: number) => void }) => (k: Kit, l: Lod, t: FacadeTools, L: number, n: number) => void;
+export const bands: Band = (o) => (k, l, t, L, face) => {
   shops(k, t, L, [0.3, L / 2, L - 0.3], o.shop, 'brick_paint', face + 3); const a = o.inset[0], b = L - o.inset[1]; let y = o.shop;
   o.rows.forEach(([s, h], i) => { const y1 = i < o.rows.length - 1 ? (h + o.rows[i + 1][0]) / 2 : o.top, big: Win = { c: (a + b) / 2, w: b - a, y0: s, y1: h }; paint(o.wall, 0.92); if (o.m === 'brick_paint') paint(null, 0.92); wallWith(o.m, 0, L, y, y1, [big]); const w = (b - a) / o.n;
     for (let q = 0; q < o.n; q++) { if (o.m === 'paint') paint(o.wall, 0.9); else paint(null, 0.9); win({ c: a + (q + 0.5) * w, w: w - 0.01, y0: s, y1: h }, o.m, 0, 0.18, 0.2); }
