@@ -30,7 +30,7 @@ export function reveal(m: MatKey, a: number, b: number, y0: number, y1: number, 
 }
 /** one wide window: lights cut at the shares `at`, dark or white bars, a sill */
 export function wide(a: number, b: number, y0: number, y1: number, at: number[], bar: V3, d: number, lit = 0.3) {
-  const xs = [a, ...at.map((q) => a + (b - a) * q), b]; const h = (i: number) => { const q = Math.sin(a * 12.9 + y0 * 78.2 + i * 37.7) * 43758.5; return q - Math.floor(q); }; if (L === 2) { for (let i = 0; i + 1 < xs.length; i++) pane(xs[i], xs[i + 1], y0, y1, 0.012, lit); return; } lights(xs, y0, y1, d, xs.slice(1).map((_x, i) => (h(i) < 0.45 ? 0 : h(i + 9) * 0.7)), h(20) < lit, h(21) < 0.5 ? 'office' : 'loft', 2.8);
+  const xs = [a, ...at.map((q) => a + (b - a) * q), b]; const h = (i: number) => { const q = Math.sin(a * 12.9 + y0 * 78.2 + i * 37.7) * 43758.5; return q - Math.floor(q); }; if (L === 2) { for (let i = 0; i + 1 < xs.length; i++) pane(xs[i], xs[i + 1], y0, y1, 0.012, lit); return; } lights(xs, y0, y1, d, xs.slice(1).map((_x, i) => (h(i) < 0.3 ? 0 : h(i) < 0.62 ? 0.35 + h(i + 9) * 0.3 : h(i + 9) * 0.75) /* (a good third of them half down) */), h(20) < lit, h(21) < 0.5 ? 'office' : 'loft', 2.8);
   paint(bar, 1); for (const [i, x] of xs.entries()) { const w = i && i < xs.length - 1 ? 0.055 : 0.04; K.box('roofkit', Math.max(a, x - w), Math.min(b, x + w), y0, y1, d, d + 0.1, ['back', 'top', 'bottom']); } for (const y of [y0, y1 - 0.09]) K.box('roofkit', a, b, y, y + 0.09, d, d + 0.09, ['back', 'left', 'right']);
 }
 /** rows of sash windows in a painted brick wall; each row: sill, height */

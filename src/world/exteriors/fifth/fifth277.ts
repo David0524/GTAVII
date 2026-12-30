@@ -23,6 +23,8 @@ const LIME: MatKey = 'limestone_smooth', E = 25.95, X1 = -4.46, X2 = -5.16, N = 
 const WALL: V3 = [0.98, 0.87, 0.65], METAL: V3 = [0.019, 0.02, 0.0185], BRONZE: V3 = [0.09, 0.07, 0.045], ALU: V3 = [0.34, 0.35, 0.34], SILL: V3 = [0.16, 0.25, 0.24], WHITE: V3 = [1.24, 1.17, 1.03], RED: V3 = [0.36, 0.03, 0.025], CLOTH: V3 = [0.5, 0.47, 0.38], BRICK: V3 = [0.75, 0.78, 0.8], INK: V3 = [0.03, 0.03, 0.03];
 let K: Kit, T: FacadeTools, L: Lod, oy = 0, n0 = 1;
 const rnd = () => { n0 = (Math.imul(n0 ^ (n0 >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((n0 ^ (n0 >>> 13)) >>> 0) / 4294967296; };
+/** the detail step being drawn */
+export const level = () => L;
 export const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
 /** start drawing one house: the kit, the tools, the step, its foot */
 export function begin(k: Kit, t: FacadeTools, l: Lod, y: number, seed: number) { K = k; T = t; L = l; oy = y; n0 = seed; k.resetState(); }
@@ -75,6 +77,7 @@ export function room(a: number, b: number, y0: number, y1: number, d: number, de
   q([[a, fl, d - 0.03], [b, fl, d - 0.03], [b, fl, d - 0.032], [a, fl, d - 0.032]], [0, 1, 0], 0.1);
   const box = (p: number, e: number, u: number, v: number, z0: number, z1: number, c: V3) => { q([[p, u, z1], [e, u, z1], [e, v, z1], [p, v, z1]], [0, 0, 1], g * 0.6, g * 0.75, c); q([[p, v, z1], [e, v, z1], [e, v, z0], [p, v, z0]], [0, 1, 0], g * 1.05, g * 1.05, c); q([[p, u, z0], [p, u, z1], [p, v, z1], [p, v, z0]], [-1, 0, 0], g * 0.45, g * 0.5, c); q([[e, u, z1], [e, u, z0], [e, v, z0], [e, v, z1]], [1, 0, 0], g * 0.45, g * 0.5, c); };
   const w = b - a, n = Math.max(1, Math.round(w / 2.4)); for (let i = 0; i < n; i++) { const c = a + ((i + 0.5) * w) / n; if (use === 'flat') box(c - 0.1, c + 0.1, top - 0.45, top - 0.27, d - deep / 2 - 0.1, d - deep / 2 + 0.1, on ? [1.9, 1.5, 0.9] : [0.5, 0.48, 0.42]); else box(c - 0.6, c + 0.6, top - 0.1, top - 0.03, d - deep / 2 - 0.08, d - deep / 2 + 0.08, on ? [2.4, 2.4, 2.2] : [0.6, 0.6, 0.56]); }
+  if (use === 'loft' && L < 2) for (let i = 0; i < 3; i++) { const x = a + 0.1 + rnd() * Math.max(0.1, w - 1.1), t = 1 + Math.floor(rnd() * 3); for (let j = 0; j < t; j++) { const o = rnd() * 0.12; box(x + o, x + o + 0.42 + rnd() * 0.3, y0 - 0.06 + j * 0.3, y0 + 0.2 + j * 0.3, d - 0.75, d - 0.34, ([[0.4, 0.3, 0.18], [0.36, 0.28, 0.17], [0.3, 0.33, 0.36], [0.44, 0.36, 0.24]] as V3[])[Math.floor(rnd() * 4)]); } } // cartons stacked against the window
   // (what shows over a sill: file cabinets, a coat rack, shelves with cartons, a dresser)
   for (let x = a + 0.15 + rnd() * 0.6; x < b - 0.5; ) { const e = Math.min(b - 0.1, x + (use === 'loft' ? 1.0 : 0.5) + rnd() * 0.6), h = 1.0 + rnd() * (use === 'loft' ? 1.1 : 0.6), c: V3 = ([[0.2, 0.22, 0.19], [0.24, 0.17, 0.1], [0.3, 0.29, 0.26], [0.35, 0.27, 0.16]] as V3[])[Math.floor(rnd() * 4)]; box(x, e, fl, fl + h, z + 0.02, z + 0.5, c); if (use === 'loft') for (let u = x + 0.05; u < e - 0.25; u += 0.34) box(u, u + 0.28, fl + h, fl + h + 0.2 + rnd() * 0.2, z + 0.05, z + 0.42, [0.36, 0.28, 0.17]); x = e + 0.3 + rnd() * 1.2; }
   if (use !== 'flat') for (let i = 0; i < n; i++) { const x = a + 0.4 + rnd() * Math.max(0.1, w - 1.9); box(x, x + 1.3, fl, fl + 0.76, d - deep * 0.55, d - deep * 0.3, [0.26, 0.17, 0.09]); box(x + 0.2, x + 0.55, fl + 0.76, fl + 0.96, d - deep * 0.5, d - deep * 0.42, [0.5, 0.48, 0.4]); }
@@ -83,6 +86,18 @@ export function room(a: number, b: number, y0: number, y1: number, d: number, de
 export function lights(xs: number[], y0: number, y1: number, d: number, drops: number[], on: boolean, use: 'office' | 'loft' | 'flat' = 'office', deep = 2.8) {
   if (L === 2) { xs.slice(1).forEach((x, i) => pane(xs[i], x, y0, y1, 0.012, on ? 0.6 : 0.1, false, drops[i])); return; }
   room(xs[0], xs[xs.length - 1], y0, y1, d, deep, on, use); xs.slice(1).forEach((x, i) => { shade(xs[i], x, y0, y1, d, drops[i] ?? 0, on); clear(xs[i], x, y0, y1, d); });
+}
+/** a plastic box sign with tubes in it: brighter along each tube, dimmer at the ends, one tube going */
+export function litBox(a: number, b: number, y0: number, y1: number, d: number, col: V3 = [0.62, 0.6, 0.52]) {
+  if (L === 2) return; const n = Math.max(3, Math.round((b - a) / 0.6)), m = (y0 + y1) / 2, at = (i: number) => a + ((b - a) * i) / n, k = (i: number) => (i === 0 || i === n ? 0.62 : fr1(Math.sin(i * 12.9 + a) * 437.5) < 0.18 ? 0.72 : 0.97);
+  for (let i = 0; i < n; i++) for (const [u, v, g0, g1] of [[y0, m, 0.78, 1.08], [m, y1, 1.08, 0.82]]) K.lit('globe', [[at(i), u, d], [at(i + 1), u, d], [at(i + 1), v, d], [at(i), v, d]], [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]], [mul(col, k(i) * g0), mul(col, k(i + 1) * g0), mul(col, k(i + 1) * g1), mul(col, k(i) * g1)]);
+}
+/** a painted board lit from above by small shades on an iron pipe; `d`: its face */
+export function lampBar(a: number, b: number, y0: number, y1: number, d: number, col: V3, n: number) {
+  if (L === 2) return; const xs = Array.from({ length: n }, (_, i) => a + ((i + 0.5) * (b - a)) / n), nx = n * 4, light = (x: number, y: number) => 0.2 + xs.reduce((s, q) => s + 0.95 / (1 + ((x - q) / 0.42) ** 2 + ((y1 + 0.12 - y) / 0.75) ** 2), 0);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < 3; j++) { const p = a + ((b - a) * i) / nx, q = p + (b - a) / nx, u = y0 + ((y1 - y0) * j) / 3, v = u + (y1 - y0) / 3; K.lit('globe', [[p, u, d], [q, u, d], [q, v, d], [p, v, d]], [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]], [mul(col, light(p, u)), mul(col, light(q, u)), mul(col, light(q, v)), mul(col, light(p, v))]); }
+  paint([0.05, 0.055, 0.05], 1.2); K.bar('roofkit', [a + 0.1, y1 + 0.3, d + 0.42], [b - 0.1, y1 + 0.3, d + 0.42], 0.03); for (const x of [a + 0.3, b - 0.3]) K.bar('roofkit', [x, y1 + 0.02, d - 0.02], [x, y1 + 0.3, d + 0.42], 0.025);
+  for (const x of xs) { paint([0.04, 0.07, 0.05], 1.3); K.cyl('roofkit', x, d + 0.42, y1 + 0.12, y1 + 0.28, 0.13, 0.04, L ? 7 : 12, [false, true]); paint([2.4, 2.1, 1.5], 1); K.cyl('globe', x, d + 0.42, y1 + 0.1, y1 + 0.17, 0.035, 0.045, 6, [true, false]); }
 }
 /** a line painted on the inside of a shop's glass, cream or gold, small enough to be read from the sidewalk */
 export function onGlass(text: string, c: number, y: number, max: number, d = -0.085, h = 0.13, col: V3 = [0.62, 0.55, 0.38]) {
@@ -94,7 +109,7 @@ export function onGlass(text: string, c: number, y: number, max: number, d = -0.
 export function hung(a: number, b: number, y0: number, y1: number, d: number, mid = 0.52) { if (L === 2) { pane(a, b, y0, y1, d, 0.2, true); return; } const u = rnd(), v = rnd(), m = y0 + (y1 - y0) * mid; room(a, b, y0, y1, d, 2.4, u < 0.2, 'flat'); shade(a, b, y0, y1, d, v < 0.3 ? 0 : v * 0.75, u < 0.2); clear(a, b, m, y1, d); clear(a, b, y0, m, d + 0.012); }
 /** letters cut out or painted: the shadow they throw on the board first, thin and low to the right, then themselves */
 export function sign(text: string, c: number, y: number, d: number, h: number, col: V3, G: Parameters<typeof letters>[10], thick = 0.022, track = 0.1, m: MatKey = 'roofkit', wall: V3 = [0.1, 0.09, 0.08], /** the room there is: longer texts are set smaller, their middle where it was */ max = 99) {
-  if (L === 2) return; const wide = [...text].reduce((n, ch) => n + ((ch === ' ' ? 330 : G?.[ch]?.[0] ?? 0) / 1000 + track) * h, 0); if (wide > max) { const k = max / wide; y += (h * (1 - k)) / 2; h *= k; } const k0 = K.col; if (thick > 0.005 && (L === 0 || h > 0.32)) { paint(wall, 1); letters(K, 'roofkit', text, c + h * 0.045, y - h * 0.05, d - 0.001, h, 0.003, 2, track, G); } /* (gold leaf on a pane throws no shadow, and one would lie in the letters' own plane) */ K.col = col; K.grime = 1; letters(K, m, text, c, y, d, h, thick, L === 0 ? 0 : 2, track, G); K.col = k0;
+  if (L === 2) return; const wide = [...text].reduce((n, ch) => n + ((ch === ' ' ? 330 : G?.[ch]?.[0] ?? 0) / 1000 + track) * h, 0); if (wide > max) { const k = max / wide; y += (h * (1 - k)) / 2; h *= k; } const k0 = K.col; if (thick > 0.005 && (L === 0 || (h > 0.32 && !/[a-z]/.test(text)))) { paint(wall, 1); letters(K, 'roofkit', text, c + h * 0.045, y - h * 0.05, d - 0.001, h, 0.003, 2, track, G); } /* (gold leaf on a pane throws no shadow, and one would lie in the letters' own plane) */ K.col = col; K.grime = 1; letters(K, m, text, c, y, d, h, thick, L === 0 ? 0 : 2, track, G); K.col = k0;
 }
 
 /** what makes a painted board an object: a rim, a screw near each corner and along the edges, dirt washed down from the top edge */
@@ -126,7 +141,7 @@ export const SM = (): MatKey => (L === 2 ? LIME : 'roofkit'), smooth = (c: V3): 
 export const stone = (c: V3, g = 1) => paint(smooth(c), g);
 /** joints between blocks half a meter high over a..b, y0..y1, `g` how dark; `free` false where there is no wall */
 export function joints(a: number, b: number, y0: number, y1: number, tint: V3, d = 0, free: (s: number, y: number) => boolean = () => true) {
-  if (L === 2) return; const H = 0.5, W = 1.1, w = 0.0026, c = smooth(tint); paint(c, 0.66); if (L === 1) y1 = Math.min(y1, 11); /* (5 mm lines higher up are far under a pixel from the street) */
+  if (L === 2) return; const H = 0.5, W = 1.1, w = 0.0026, c = smooth(tint); paint(c, 0.66); if (L === 1) y1 = Math.min(y1, 7.5); /* (5 mm lines higher up are far under a pixel from the street) */
   for (let r = Math.ceil(y0 / H - 1e-6); r * H < y1; r++) { const y = r * H, n = Math.max(1, Math.round((b - a) / 0.1)); if (y > y0 + 0.02) { let from = -1; for (let i = 0; i <= n; i++) { const x = a + ((b - a) * i) / n, ok = i < n && free(x + (b - a) / n / 2, y); if (ok && from < 0) from = x; if (!ok && from >= 0) { K.wall(SM(), from, x, y - w, y + w, d + 0.002); from = -1; } } } }
   for (let r = Math.floor(y0 / H); r * H < y1 - 1e-3; r++) { const u = Math.max(y0, r * H), v = Math.min(y1, (r + 1) * H), off = r % 2 ? 0 : W / 2; for (let k = Math.ceil((a - off + 0.05) / W); k * W + off < b - 0.05; k++) { const x = k * W + off; if (free(x, u + 0.05) && free(x, v - 0.05)) K.wall(SM(), x - w, x + w, u, v, d + 0.002); } }
 }
@@ -197,7 +212,7 @@ function no279() {
   // the head: out of the photograph; a plain dark metal cornice, low confidence
   paint(METAL, 1); K.box(P(), -0.02, len + 0.02, H2 - 0.35, H2, -0.2, 0.42, ['back'], 1.1, 0.6); K.box(P(), 0, len, H2 - 0.95, H2 - 0.35, -0.2, 0.12, ['back'], 1, 0.7);
   shop(a, b - 1.85, 2.75, null, 11, METAL, ALU, towels); shop(b - 1.6, b, 2.75, b - 0.8, 0, [0.28, 0.26, 0.22], BRONZE); paint([0.32, 0.3, 0.26], 0.9); K.wall(P(), b - 1.85, b - 1.6, -0.8, 2.75); paint([0.62, 0.6, 0.53], 0.95); K.box(P(), 0.02, len - 0.02, 2.75, F + 0.06, L === 2 ? 0 : -0.2, 0.1, ['back'], 0.62, 0.5); pool(a, b);
-  if (L < 2) { sign('FLUFF & NAP TOWELS', len / 2, 3.13, 0.102, 0.36, [0.05, 0.07, 0.13], JOSEFIN, 0.025, 0.1, 'roofkit', [0.36, 0.34, 0.3], len - 1); board(0.02, len - 0.02, 2.75, F + 0.06, 0.1); awning(a, b - 1.9, 2.8, 0.7, [0.55, 0.53, 0.47], [0.2, 0.02, 0.04]); }
+  if (L < 2) { litBox(0.06, len - 0.06, 2.8, F + 0.02, 0.1015); sign('FLUFF & NAP TOWELS', len / 2, 3.13, 0.102, 0.36, [0.05, 0.07, 0.13], JOSEFIN, 0.025, 0.1, 'roofkit', [0.36, 0.34, 0.3], len - 1); board(0.02, len - 0.02, 2.75, F + 0.06, 0.1); awning(a, b - 1.9, 2.8, 0.7, [0.55, 0.53, 0.47], [0.2, 0.02, 0.04]); }
 }
 
 /** a wall of stone blocks half a meter high, no two of quite the same tone, dirt over them as `w` says (1: clean) */
