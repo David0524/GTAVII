@@ -233,7 +233,7 @@ export class Animator {
   private clasped = 0;
   /** 0..1 for each hand: folded with the other in front of the belly (Character brings them together on the body there is) */
   /** 0..1: a hand is in its trouser pocket, and the right one at the medal */
-  readonly placed = { l: 0, r: 0, medal: 0, mouth: 0 };
+  readonly placed = { l: 0, r: 0, medal: 0, mouth: 0, behind: 0 };
   private places(moveW: number) {
     const P = this.placed; P.medal = P.mouth = 0; const walk = this.walk >= 0 && this.lib.clips[this.walk].info.name === 'walk_pockets' ? this.natural * moveW : 0, on = (k: [number, number], t: number, d: number) => sm(k[0] - 0.4, k[0], t) * (1 - sm(k[1], k[1] + 0.35, t)) * (k[1] > d ? 1 - sm(d - 0.3, d, t) : 1);
     for (const s of ['l', 'r'] as const) {
@@ -241,9 +241,10 @@ export class Animator {
       for (const a of this.actions) { const c = this.lib.clips[a.clip].info, k = Math.min(1, a.w), p = PLACES[c.name]; let v = 0; if (p?.[s]) for (const q of p[s]!) v = Math.max(v, on(q, a.t, a.loop ? 98 : c.duration)); if (p?.mouth && s === 'r' && c.natural) P.mouth = Math.max(P.mouth, k * on(p.mouth, a.loop ? a.t % c.duration : a.t, 98)); if (p?.medal && s === 'r') P.medal = Math.max(P.medal, k * on(p.medal, a.t, 98)); w += (v - w) * k * (p?.mouth ? (s === 'r' ? 1 : 0) : p ? 1 : a.said ? (a.name === 'listen' ? 0 : a.said[s]) : 1); }
       P[s] = w * (1 - Math.max(this.gun.readyW, this.gun.aimW)) * (this.grounded ? 1 : 0);
     }
+    { let w = this.atBack * this.standN * (1 - moveW) + (this.walk >= 0 && this.lib.clips[this.walk].info.name === 'walk_handsback' ? this.natural * moveW : 0); for (const a of this.actions) w *= 1 - Math.min(1, a.w) * (a.said ? (a.name === 'listen' ? 0 : Math.max(a.said.l, a.said.r)) : this.lib.clips[a.clip].info.name === 'rest_behind' ? -(1 - w) / Math.max(1e-3, w) : 1); P.behind = Math.min(1, Math.max(0, w)) * (1 - Math.max(this.gun.readyW, this.gun.aimW)) * (this.grounded ? 1 : 0) * (this.tic ? 1 - this.tic.w : 1); }
     const T = this.tic, m = T && PLACES[T.name]?.medal; if (T && m) { const k = T.w * on(m, T.t, 98); P.medal = Math.max(P.medal, k); P.r *= 1 - T.w * sm(0, 0.45, T.t) * (1 - sm(this.lib.clips[T.clip].info.duration - 0.55, this.lib.clips[T.clip].info.duration, T.t)); }
   }
-  private pocketed = 0;
+  private pocketed = 0; private atBack = 0;
   clasp(s: 'l' | 'r') { let w = this.clasped * this.standN; for (const a of this.actions) w *= 1 - Math.min(1, a.w) * (a.said ? (a.name === 'listen' ? 0 : a.said[s]) : 1); return w; }
   /** goes over to one of these stands now (names of rest_ or stand_ clips; those not there are left out) and keeps to them */
   setRests(names: string[]) { const L = names.map((n) => this.lib.byName.get(n)).filter((i): i is number => i !== undefined); if (!L.length) return false; this.rests = L; this.calm = L; this.acts = []; const s = this.st; s.prev = s.cur; s.pt = s.t; s.fade = 0; s.cur = L[Math.floor(this.roll() * L.length)]; s.t = this.roll() * 3; return true; }
@@ -258,7 +259,7 @@ export class Animator {
     this.findRests();
     const s = this.st, c = this.lib.clips[s.cur].info; s.t += dt * s.pace; s.act -= dt;
     this.clasped += ((c.name === 'rest_clasped' ? 1 : 0) - this.clasped) * Math.min(1, dt * 3);
-    this.pocketed += ((c.name === 'rest_pockets' ? 1 : 0) - this.pocketed) * Math.min(1, dt * 3);
+    this.pocketed += ((c.name === 'rest_pockets' ? 1 : 0) - this.pocketed) * Math.min(1, dt * 3); this.atBack += ((c.name === 'rest_behind' ? 1 : 0) - this.atBack) * Math.min(1, dt * 3);
     { const held = (c as { arms?: string }).arms === 'held' ? 1 : 0; this.restHeld += (held - this.restHeld) * Math.min(1, dt * 3); }
     if (s.t > c.duration - STAND_FADE) this.nextStand(s.act <= 0 && this.acts.length > 0);
     // nobody talks with the arms folded or behind the back for long: they come out

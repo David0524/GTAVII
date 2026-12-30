@@ -349,7 +349,9 @@ export class Character {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
     this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), weight: this.appearance.body.macro.weight, sex: this.appearance.sex > 0.5 ? 'm' : 'f', carry: carries(this.outfit.props), skirt: this.outfit.dress || this.outfit.bottom.kind === 'skirt', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
     // the leads' own walks, and the cast's from their sheets' words (cast.ts); the two with a cane wait for the cane
-    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w); this.animator.restNames = LEAD_RESTS[this.desc.hero ?? ''] ?? []; this.animator.ownHabit = LEAD_HABITS[this.desc.hero ?? ''] ?? ''; }
+    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w);
+      // an officer on his beat: hands behind his back or loose at his sides, and so he stands
+      else if (this.outfit.uniform === 'police') { if (this.desc.seed % 5 < 3 && this.lib.byName.has('walk_handsback')) this.animator.setWalk('walk_handsback'); this.animator.restNames = this.desc.seed & 1 ? ['rest_behind', 'rest_plain', 'rest_behind'] : ['rest_plain', 'rest_behind']; } if (LEAD_RESTS[this.desc.hero ?? '']) this.animator.restNames = LEAD_RESTS[this.desc.hero!]; this.animator.ownHabit = LEAD_HABITS[this.desc.hero ?? ''] ?? ''; }
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
@@ -1504,6 +1506,17 @@ export class Character {
     m.addScaledVector(F, -at[0]).addScaledVector(K, -at[1]).addScaledVector(P, -at[2]); const up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r];
     twoBoneIK(up, lo, this.bones[JI.hand_r], m, worldPos(up, new THREE.Vector3()).addScaledVector(rot(-0.5, -0.8, 0.1), 0.5), w); this.turnHand('r', F, K, w);
   }
+  private backAt: { of: unknown; y: number; z: number } | null = null;
+  /** hands behind the back: one holds the other's wrist, low, on this body's own back (the filmed arms, on other shoulders, left them a foot apart) */
+  private backHands() {
+    const w = this.animator.placed.behind; if (w < 0.01) return; const J = this.asm.joints, k = this.object.scale.y, of = this.meshes[0]?.geometry, hips = this.bones[JI.pelvis], q = hips.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q);
+    if (this.backAt?.of !== of || !this.backAt) { const y = J[JI.thigh_l * 3 + 1] + 0.02; let z = J[JI.pelvis * 3 + 2] - 0.08; for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P || /hair/i.test(me.name)) continue; for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < 0.14 && Math.abs(P.getY(i) - y) < 0.06) z = Math.min(z, P.getZ(i)); } this.backAt = { of, y, z: Math.max(z, J[JI.pelvis * 3 + 2] - 0.3) }; }
+    const B = this.backAt, y = B.y - J[JI.pelvis * 3 + 1], z = B.z - J[JI.pelvis * 3 + 2], at = worldPos(hips, new THREE.Vector3());
+    for (const s of ['l', 'r'] as const) {
+      const x = s === 'l' ? 1 : -1, up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], p = at.clone().add(rot(x * (s === 'l' ? 0.05 : 0.075), y + (s === 'l' ? -0.01 : 0.02), z - (s === 'l' ? 0.03 : 0.055)).multiplyScalar(k));
+      twoBoneIK(up, lo, this.bones[JI[`hand_${s}`]], p, worldPos(up, new THREE.Vector3()).add(rot(x * 0.4, -0.3, -0.35)), w); this.turnHand(s, rot(-x * 0.75, -0.62, -0.05), rot(-x * 0.6, 0.75, 0), w);
+    }
+  }
   /** hands in the trouser pockets, and the fingers at the medal under the shirt: on this body, whatever its hips and chest are */
   private placeHands() {
     const P = this.animator.placed, J = this.asm.joints, k = this.object.scale.y, trousers = !this.outfit.outer && !this.outfit.dress && this.outfit.bottom.kind !== 'skirt';
@@ -1557,6 +1570,7 @@ export class Character {
     this.foldHands();
     this.touchHands();
     this.placeHands();
+    this.backHands();
     this.biteHand();
     for (const side of ['l', 'r'] as const) {
       const t = this.handTargets[side]; if (!t) continue;

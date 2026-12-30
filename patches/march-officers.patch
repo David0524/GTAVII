@@ -1,0 +1,118 @@
+diff --git a/src/sim/march.ts b/src/sim/march.ts
+index f35c2f89b..cd6b7ebc1 100644
+--- a/src/sim/march.ts
++++ b/src/sim/march.ts
+@@ -21,12 +21,16 @@ export interface MarchSpec {
+   archetype?: string;
+ }
+ interface Marcher { p: Ped; row: number; col: number; jit: number; s: number; l: number; v: number; /** gathering: where to, and when they set off */ tx: number; tz: number; go: number; there: boolean }
++/** an officer walking along: how far behind the point they keep (m), how far off the middle, and until when they stand and look the column over */
++interface Escort { p: Ped; off: number; l: number; s: number; v: number; jit: number; till: number; next: number }
++/** officers along the column: one every so many meters a side */
++const EVERY = 14;
+ /** ahead of the first row (m), between rows, side by side at the most, how fast they can go */
+ const GAP = 3.5, ROW = 1.35, ABREAST_W = 1.05, TOP = 1.65, OWNER = -28;
+ const o4 = [0, 0, 0, 0], h01 = (a: number, b: number) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 1, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+ 
+ export class March {
+-  readonly list: Marcher[] = []; private cops: Ped[] = []; private watchers = new Set<number>();
++  readonly list: Marcher[] = []; private cops: Ped[] = []; readonly escort: Escort[] = []; private watchers = new Set<number>();
+   private pts: Float32Array = new Float32Array(0); private cum: Float32Array = new Float32Array(0); private half = 5; private roads = new Set<number>();
+   private crossings: { edge: number; s: number }[] = []; private stops: { link: number; s: number; at: number; /** held from this far off (m) */ ahead: number }[] = []; private marchBlocks = 0;
+   private s = 0; private want = 0; private leadV = 0; private own = 0; private start = 0; private next = 0; private mode: 'off' | 'column' | 'gather' = 'off'; private cx = 0; private cz = 0;
+@@ -58,11 +62,13 @@ export class March {
+       this.list.push({ p, row, col, jit, s, l, v: 0, tx: x, tz: z, go: 0, there: false });
+     }
+     this.mode = 'column'; this.own = 0; this.leadV = 0; this.want = this.s;
+-    // an officer or two at each end, their backs to it
+-    const cop = S.reg.list.find((a) => a.def.id === 'npc.police_officer'); for (const [s, l, back] of [[Math.max(1, this.tail() - 9), -this.half * 0.45, 1], [Math.max(1, this.tail() - 9), this.half * 0.45, 1], [this.cum[this.cum.length - 1] - 1, this.half * 0.8, 0]]) {
+-      this.at(s, l); const x = o4[0], z = o4[1], yaw = Math.atan2(-o4[2], -o4[3]) + (back ? Math.PI : 0), p = cop && spawnPedNear(S, x, z, cop, 60); if (!p) continue;
+-      p.scriptId = 'march'; p.state = 'external'; p.x = p.px = x; p.z = p.pz = z; p.y = 0; p.onRoad = true; p.yaw = p.pyaw = yaw; p.v = 0; this.cops.push(p);
+-    }
++    // one officer waits where it ends; the others go along with it: on both sides in turn, and two behind the last row
++    const cop = S.reg.list.find((a) => a.def.id === 'npc.police_officer'), len = this.rows() * ROW, wide = Math.max(((Math.min(abreast, n) - 1) * w) / 2 + 1.25, Math.min(this.half - 0.45, ((Math.min(abreast, n) - 1) * w) / 2 + 1.7));
++    const place = (s: number, l: number, turn: number) => { this.at(Math.max(1, s), l); const x = o4[0], z = o4[1], yaw = Math.atan2(-o4[2], -o4[3]) + turn, p = cop && spawnPedNear(S, x, z, cop, 60); if (!p) return null; p.scriptId = 'march'; p.state = 'external'; p.x = p.px = x; p.z = p.pz = z; p.y = 0; p.onRoad = true; p.yaw = p.pyaw = yaw; p.v = 0; return p; };
++    { const p = place(this.cum[this.cum.length - 1] - 1, this.half * 0.8, 0); if (p) this.cops.push(p); }
++    const go = (off: number, l: number, k: number) => { const s = this.s - off, p = place(s, l, 0), jit = h01(k, 13); if (p) this.escort.push({ p, off, l, s: Math.max(1, s), v: 0, jit, till: 0, next: S.t + 8 + 22 * jit }); };
++    for (let off = GAP * 0.4, k = 0; off < GAP + len; off += EVERY / 2, k++) go(off, k & 1 ? wide : -wide, k);
++    for (const side of [-1, 1]) go(GAP + len + 4 + side * 0.6, side * this.half * 0.4, 90 + side);
+     S.emit('march', { phase: 'start', count: this.list.length, banner: this.list.filter((m) => m.row === 0).map((m) => m.p.id), peds: this.list.map((m) => m.p.id), front: this.list.filter((m) => m.row === 1).map((m) => m.p.id), x: this.pts[0], z: this.pts[1] });
+     return this.list.length;
+   }
+@@ -81,7 +87,7 @@ export class March {
+     const spots: [number, number, number][] = []; let k = 0;
+     for (let ring = 0; spots.length < this.list.length && ring < 24; ring++) {
+       const q = near + ring * 1.0; if (q > far && spots.length >= this.list.length * 0.6 && q > far + 6) break; const span = Math.min(2.6, 1.75 + ring * 0.06), m = Math.floor((2 * span * q) / 1.0);
+-      for (let i = 0; i <= m; i++, k++) { const a = yaw - span + (2 * span * i) / Math.max(1, m) + (h01(k, 7) - 0.5) * (0.4 / q), d = q + (h01(k, 9) - 0.5) * 0.5, sx = x - Math.sin(a) * d, sz = z - Math.cos(a) * d; if (inSolid(S, sx, sz) || !(roadway(S, sx, sz) || kerbside(S, sx, sz))) continue; spots.push([sx, sz, ring]); }
++      for (let i = 0; i <= m; i++, k++) { const a = yaw - span + (2 * span * i) / Math.max(1, m) + (h01(k, 7) - 0.5) * (0.4 / q), d = q + (h01(k, 9) - 0.5) * 0.5, sx = x - Math.sin(a) * d, sz = z - Math.cos(a) * d; if (this.escort.some((e) => hyp(e.p.x - sx, e.p.z - sz) < 1.1) || inSolid(S, sx, sz) || !(roadway(S, sx, sz) || kerbside(S, sx, sz))) continue; spots.push([sx, sz, ring]); }
+     }
+     const left = this.list.slice(), t = S.t;
+     for (const [sx, sz, ring] of spots) { if (!left.length) break; let b = 0, bd = Infinity; for (let i = 0; i < left.length; i++) { const d = hyp(left[i].p.x - sx, left[i].p.z - sz); if (d < bd) { bd = d; b = i; } } const m = left[b]; left[b] = left[left.length - 1]; left.pop(); m.tx = sx; m.tz = sz; m.go = t + ring * 0.25 + m.jit * 1.5; m.there = false; }
+@@ -91,9 +97,9 @@ export class March {
+   /** Over: they drift off onto the sidewalks as ordinary people, and the street opens again. */
+   end() {
+     if (this.mode === 'off') return; const S = this.S;
+-    for (const p of [...this.list.map((m) => m.p), ...this.cops]) if (p.alive && p.scriptId === 'march') { p.scriptId = undefined; p.carry = undefined; p.carryUntil = undefined; if (p.state === 'external') this.home(p); }
++    for (const p of [...this.list.map((m) => m.p), ...this.cops, ...this.escort.map((e) => e.p)]) if (p.alive && p.scriptId === 'march') { p.scriptId = undefined; p.carry = undefined; p.carryUntil = undefined; if (p.state === 'external') this.home(p); }
+     for (const id of this.watchers) { const p = S.pedById.get(id); if (p?.alive && p.state === 'act') p.timer = Math.min(p.timer, S.rng.range(1, 8)); }
+-    this.list.length = 0; this.cops.length = 0; this.watchers.clear(); this.mode = 'off'; for (const r of this.roads) S.closedRoads.delete(r); this.roads.clear(); S.blocks = S.blocks.filter((b) => b.owner !== OWNER); this.marchBlocks = 0;
++    this.list.length = 0; this.cops.length = 0; this.escort.length = 0; this.watchers.clear(); this.mode = 'off'; for (const r of this.roads) S.closedRoads.delete(r); this.roads.clear(); S.blocks = S.blocks.filter((b) => b.owner !== OWNER); this.marchBlocks = 0;
+     S.emit('march', { phase: 'end' });
+   }
+   private home(p: Ped) {
+@@ -134,7 +140,7 @@ export class March {
+     for (const p of S.peds) if (p.alive && p.onRoad && !p.goal && !p.cop2 && !p.castId && !p.scriptId && p.state !== 'external' && p.state !== 'dead' && projectOnPoly(this.pts, p.x, p.z).d < this.half) despawnPed(S, p);
+   }
+   private makeRoom(n: number) {
+-    const S = this.S, over = S.peds.length + n + 3 - S.maxPeds; if (over <= 0) return;
++    const S = this.S, over = S.peds.length + n + 5 + Math.ceil(((n / 7) * ROW + GAP) / (EVERY / 2)) - S.maxPeds; if (over <= 0) return;
+     const L = S.peds.filter((p) => p.alive && (p.state === 'walk' || p.state === 'waitCross') && !p.goal && !p.cop && !p.cop2 && !p.castId && !p.scriptId && !p.regular && !p.vendor && p.deliverV === undefined).map((p) => ({ p, d: hyp(p.x - S.focus.x, p.z - S.focus.z) + (hiddenSpawn(S, p.x, p.z, 20) ? 1000 : 0) })).sort((a, b) => b.d - a.d);
+     for (let i = 0; i < over && i < L.length; i++) despawnPed(S, L[i].p);
+   }
+@@ -150,8 +156,21 @@ export class March {
+     const s0 = this.s; this.s = Math.min(this.want, this.s + TOP * dt); this.leadV += ((this.s - s0) / dt - this.leadV) * Math.min(1, dt * 2);
+     for (let i = this.list.length - 1; i >= 0; i--) { const m = this.list[i], p = m.p; if (!p.alive || p.state !== 'external') { if (p.alive) { p.scriptId = undefined; if (p.carry) p.carryUntil = S.t + 3; } this.list.splice(i, 1); } } // (knocked down, or taken over by the mission)
+     if (this.mode === 'column') this.column(dt); else this.crowd(dt);
++    this.along(dt);
+     for (const p of this.cops) if (p.alive && p.state === 'external') { p.px = p.x; p.pz = p.z; p.pyaw = p.yaw; p.lodN = 1; p.lodT = S.t; p.v = 0; }
+   }
++  /** The officers beside it: at its pace along the curb side; now and then one stands, looks it over, and catches up. While it stands, every other one watches the sidewalk. */
++  private along(dt: number) {
++    const S = this.S; for (let i = this.escort.length - 1; i >= 0; i--) {
++      const e = this.escort[i], p = e.p; if (!p.alive || p.state !== 'external') { if (p.alive) p.scriptId = undefined; this.escort.splice(i, 1); continue; }
++      p.px = p.x; p.pz = p.z; p.pyaw = p.yaw; p.lodN = 1; p.lodT = S.t; const walks = this.mode === 'column', err = this.s - e.off - e.s, beside = Math.abs(e.l) > this.half * 0.5;
++      if (walks && this.leadV > 0.4 && beside && S.t > e.next && err < 1.2) { e.till = S.t + 2.6 + 2.2 * e.jit; e.next = e.till + 16 + 20 * h01(p.id, Math.floor(S.t)); }
++      const stands = S.t < e.till; let v = !walks || stands ? 0 : this.leadV > 0.15 || err > 0.5 + e.jit ? Math.max(0, Math.min(TOP, this.leadV + err * 0.4)) : 0; if (err < -0.3) v = Math.min(v, this.leadV * 0.5);
++      e.v += Math.max(-1.6 * dt, Math.min(1.0 * dt, v - e.v)); if (e.v < 0.06 && v === 0) e.v = 0; e.s += e.v * dt; if (!walks && beside) e.l += Math.sign(e.l) * Math.max(0, Math.min(0.7 * dt, this.half + 0.5 - Math.abs(e.l))); this.at(e.s, e.l); const hx = o4[2], hz = o4[3], [x, z] = this.giveWay(p, o4[0], o4[1]), dx = x - p.x, dz = z - p.z, d = hyp(dx, dz), mx = Math.min(d, 1.9 * dt);
++      if (d > 1e-4) { p.x += (dx / d) * mx; p.z += (dz / d) * mx; } p.v = mx / dt; const on = Math.atan2(-hx, -hz), side = Math.sign(e.l), inward = on - side * 1.35; // (`l` grows to the right of the way: the column is on the left there)
++      this.turn(p, e.v > 0.25 ? on : stands ? inward : e.jit < 0.5 ? inward : on + side * 1.2, dt);
++    }
++  }
+   private column(dt: number) {
+     const S = this.S;
+     for (const m of this.list) {
+diff --git a/tools/sim/march.ts b/tools/sim/march.ts
+index d63b2273a..9acb24e5f 100644
+--- a/tools/sim/march.ts
++++ b/tools/sim/march.ts
+@@ -13,8 +13,10 @@ for (let i = 0; i < 20 / SIM_DT; i++) step(); const before = sim.peds.length;
+ const n = sim.march.begin({ route, abreast: 7 }), M = (sim.march as any).list as { p: any; row: number }[]; check(n === (LOW ? 40 : 150), `${n} marchers`); check(sim.peds.length <= C.maxPeds, `${sim.peds.length} people of ${C.maxPeds}`);
+ const pts = (sim.march as any).pts as Float32Array, at = new Map<number, [number, number]>(), seen: string[] = []; let jump = 0, close = 0, pairs = 0, cars = 0, back = 0, moving = 0, ms = 0, fr = 0, watchers = 0, near = Infinity, through = 0;
+ const shot = (label: string) => { if (STRIP) seen.push(`<g transform="translate(${seen.length * 620},0)"><rect width="610" height="900" fill="#eee"/><text x="10" y="24" font-size="22">${label}</text>` + C.peds.filter((p: any) => p.alive).map((p: any) => { const X = (p.x + 345) * 6, Y = (p.z + 920) * 3.2 + 30; return X > 0 && X < 610 && Y > 30 && Y < 900 ? `<circle cx="${X.toFixed(0)}" cy="${Y.toFixed(0)}" r="3.4" fill="${p.scriptId === 'march' ? (p.cop ? '#06c' : '#b22') : p.actName === 'look' ? '#a80' : '#777'}"/>` : ''; }).join('') + C.vehicles.map((v: any) => { const X = (v.x + 345) * 6, Y = (v.z + 920) * 3.2 + 30; return X > 0 && X < 610 && Y > 30 && Y < 900 ? `<rect x="${X - 6}" y="${Y - 6}" width="12" height="12" fill="#393"/>` : ''; }).join('') + '</g>'); };
++const E = () => (sim.march as any).escort as { p: any; off: number; s: number }[], was = new Map<number, [number, number]>(); let eJump = 0, eBack = 0, eStood = 0, eNear = Infinity, eFar = 0, eN = 0, gN = 0, gClose = 0; check(E().length >= (LOW ? 3 : 5), `${E().length} officers along it`); const officers = E().length;
+ const look = () => {
+   for (const m of M) { const p = m.p, l = at.get(p.id); if (l) { const dx = p.x - l[0], dz = p.z - l[1], d = Math.hypot(dx, dz); if (d > 2.2 * SIM_DT + 0.08) jump++; if (d > 0.4 * SIM_DT) { moving++; if ((-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / d < 0.3) back++; } } at.set(p.id, [p.x, p.z]); near = Math.min(near, Math.hypot(p.x - her.x, p.z - her.z)); }
++  for (const e of E()) { const p = e.p, l = was.get(p.id); if (l) { const dx = p.x - l[0], dz = p.z - l[1], d = Math.hypot(dx, dz); if (d > 2.2 * SIM_DT + 0.08) eJump++; if (d > 0.4 * SIM_DT && (-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / d < 0.3) eBack++; if (d < 0.1 * SIM_DT && (sim.march as any).leadV > 0.6) eStood++; } was.set(p.id, [p.x, p.z]); { const q = Math.min(...M.map((m) => Math.hypot(m.p.x - p.x, m.p.z - p.z))); if ((sim.march as any).mode === 'column') eNear = Math.min(eNear, q); else { gN++; if (q < 0.42) gClose++; } } if ((sim.march as any).mode === 'column') eFar = Math.max(eFar, Math.abs((sim.march as any).s - e.off - e.s)); eN++; }
+   if (fr++ % 15 === 0) { for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) { const d = Math.hypot(M[i].p.x - M[j].p.x, M[i].p.z - M[j].p.z); if (d < 3) { pairs++; if (d < 0.42) close++; } }
+     for (const v of C.vehicles) if (v.alive && !v.cop) for (const m of M) if (Math.hypot(v.x - m.p.x, v.z - m.p.z) < 2.6) { cars++; break; }
+     for (const p of C.peds) if (p.alive && p.scriptId !== 'march' && p.state !== 'act' && projectOnPoly(pts, p.x, p.z).d < 4 && M.some((m) => Math.hypot(p.x - m.p.x, p.z - m.p.z) < 1)) through++;
+@@ -29,7 +31,8 @@ for (let i = 0; i < 45 / SIM_DT; i++) { step(); look(); } shot('gathered');
+ const D = M.map((m) => Math.hypot(m.p.x - her.x, m.p.z - her.z)), off = M.filter((m) => Math.abs(Math.atan2(Math.sin(Math.atan2(-(her.x - m.p.x), -(her.z - m.p.z)) - m.p.yaw), Math.cos(Math.atan2(-(her.x - m.p.x), -(her.z - m.p.z)) - m.p.yaw))) > 0.5).length;
+ check(Math.min(...D) > 1.6, `someone stands ${Math.min(...D).toFixed(1)} m from her`); check(off <= M.length * 0.05, `${off} look away from her`); check(M.filter((m) => m.p.v > 0.2).length <= M.length * 0.1, `${M.filter((m) => m.p.v > 0.2).length} still walking 45 s after the call`);
+ check(jump === 0, `${jump} jumps`); check(close / Math.max(1, pairs) < 0.01, `${(100 * close / pairs).toFixed(1)}% of neighbors inside each other`); check(cars === 0, `cars among them ${cars} times`); check(back / Math.max(1, moving) < 0.03, `${(100 * back / moving).toFixed(1)}% walk sideways or backward (${(100 * walkBack).toFixed(1)}% in the column)`); check(watchers >= (LOW ? 3 : 8), `${watchers} watch from the curb`); check(through < 12, `people walk through the column ${through} times`);
++check(eJump === 0, `officers jump ${eJump} times`); check(eBack / eN < 0.02, `officers walk sideways or backward ${(100 * eBack / eN).toFixed(1)}%`); check(gClose / Math.max(1, gN) < 0.01, `marchers in an officer ${(100 * gClose / gN).toFixed(1)}% while they gather`); check(eNear > 0.5, `an officer ${eNear.toFixed(2)} m from a marcher`); check(eFar < 9, `an officer ${eFar.toFixed(1)} m off his place`); check(eStood > 0, 'no officer ever stops to look');
+ const ids = M.map((m) => m.p.id); sim.march.end(); for (let i = 0; i < 40 / SIM_DT; i++) step(); shot('after'); const left = ids.map((i) => C.pedById.get(i)).filter((p: any) => p?.alive), road = left.filter((p: any) => p.state === 'free').length; check(road <= 3, `${road} still in the road 40 s after it ended`); check(C.closedRoads.size === 0 && !C.blocks.some((b: any) => b.owner === -28), 'the street is still closed');
+ if (STRIP) fs.writeFileSync(STRIP, `<svg xmlns="http://www.w3.org/2000/svg" width="${seen.length * 620}" height="900">${seen.join('')}</svg>`);
+-console.log(JSON.stringify({ before, n, peds: sim.peds.length, total: +total.toFixed(0), jump, closePct: +(100 * close / pairs).toFixed(2), cars, walkBackPct: +(100 * walkBack).toFixed(1), backPct: +(100 * back / moving).toFixed(1), watchers, through, farthest: +Math.max(...D).toFixed(1), nearest: +Math.min(...D).toFixed(1), off, blocked, msPerStep: +(ms / frames).toFixed(2) }));
++console.log(JSON.stringify({ before, n, peds: sim.peds.length, total: +total.toFixed(0), jump, closePct: +(100 * close / pairs).toFixed(2), cars, walkBackPct: +(100 * walkBack).toFixed(1), backPct: +(100 * back / moving).toFixed(1), watchers, through, farthest: +Math.max(...D).toFixed(1), nearest: +Math.min(...D).toFixed(1), off, blocked, officers, standPct: +(100 * eStood / eN).toFixed(1), eBackPct: +(100 * eBack / eN).toFixed(2), eNear: +eNear.toFixed(2), gClosePct: +(100 * gClose / Math.max(1, gN)).toFixed(2), eFar: +eFar.toFixed(1), msPerStep: +(ms / frames).toFixed(2) }));
+ console.log(problems.length ? `FAIL\n  ${problems.join('\n  ')}` : 'PASS'); process.exit(problems.length ? 1 : 0);
