@@ -117,7 +117,7 @@ export class Marquees {
           if (p.state === 'free' && p.then === '') { reproject(S, p, 3); this.stand(p, s); } // (just arrived)
           else if (!(p.state === 'act' && p.actName === s.act) && !(p.state === 'free' && p.then === 'marquee')) { this.held.delete(p.id); s.ped = -1; s.free = S.t + 5; p = null; } // (ran, bumped off, sent elsewhere)
           else if (!on || (s.line < 0 && S.t > s.until)) { this.off(p, s); p = null; }
-          else if (p.state === 'act' && S.t > s.free && hyp(p.x - s.x, p.z - s.z) > 0.3) { if (S.t - (this.tries.get(p.id) ?? S.t) > 12) { this.tries.delete(p.id); this.off(p, s); p = null; } else { if (!this.tries.has(p.id)) this.tries.set(p.id, S.t); s.free = S.t + 0.7; goFree(p, s.x, s.z, 'marquee'); } } // (stopped short in the crush: on to the place itself, and on their way if there's no getting to it)
+          else if (p.state === 'act' && S.t > s.free && hyp(p.x - s.x, p.z - s.z) > (s.line >= 0 ? 0.16 : 0.3)) { if (S.t - (this.tries.get(p.id) ?? S.t) > 12) { this.tries.delete(p.id); this.off(p, s); p = null; } else { if (!this.tries.has(p.id)) this.tries.set(p.id, S.t); s.free = S.t + 0.7; goFree(p, s.x, s.z, 'marquee'); } } // (stopped short in the crush: on to the place itself, and on their way if there's no getting to it)
           else if (p.state === 'act') this.tries.delete(p.id);
         }
         if (p || !on || S.t < s.free || hires <= 0) continue;
