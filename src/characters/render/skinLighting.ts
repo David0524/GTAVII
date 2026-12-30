@@ -44,6 +44,7 @@ const ROOM_LIGHT = typeof location !== 'undefined' && location.search.includes('
 /** ?nosheen: without it; window.__sheen sets it live for a pair of pictures from one page */
 const SHEEN_K = !(typeof location !== 'undefined' && location.search.includes('nosheen'));
 export const sheenU: N = uniform(1); if (typeof window !== 'undefined') Object.defineProperty(window, '__sheen', { configurable: true, get: () => sheenU.value, set: (x: number) => { sheenU.value = x; } });
+const FACETS = typeof location !== 'undefined' && location.search.includes('facets');
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
   // at all, so deep skin, whose form reads through its sheen, went to black while the clothing next to it stayed lit
@@ -99,7 +100,10 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     // while the lit side was fine (oversight on board 113/114). Weighted to dark albedo: light skin is unchanged
     const darkW = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(sw);
     const wrap = c01.mul(c01).mul(OLD_EDGE ? vec3(0.12, 0.04, 0.015) : vec3(0.13, 0.08, 0.06)).add((OLD_EDGE ? vec3(0.05, 0.018, 0.008) : vec3(0.11, 0.075, 0.06)).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.9, 0.81).mul(darkW).mul(DEEP_WRAP));
-    const pre = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
+    const pre0 = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
+    // the body's skin is coarse: at the edge of its own shade the shadow map calls one triangle lit and the next not, and the light carried
+    // past the edge drew them as red wedges down a throat (low sun, board 2 of Delphine). There it is gone before that edge. ?facets
+    const pre: N = m.facetGuard && !FACETS ? pre0.mul(mix(float(1), smoothstep(0.0, 0.2, normalViewGeometry.dot(L)), sw)) : pre0;
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
     const halfDir = L.add(positionViewDirection).normalize();
@@ -188,6 +192,8 @@ export class SkinNodeMaterial extends THREE.MeshSSSNodeMaterial {
   skinWeightNode: N = null;
   /** the eye's catch-light mask (render/materials.ts), added as sky reflection in the indirect pass */
   eyeCatchNode: N = null;
+  /** a coarse mesh: no direct light at the very edge of its own shade (direct) */
+  facetGuard = false;
   /** flags skin pixels for the SSS pass (an `sss` MRT output; ignored when the pass has no such target) */
   setup(builder: any) {
     if (skinMRT.enabled && this.skinWeightNode && !(this as any).mrtNode) (this as any).mrtNode = mrt({ output, sss: vec4(this.skinWeightNode, 0, 0, 1) });
