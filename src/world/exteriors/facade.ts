@@ -25,7 +25,7 @@ import { buildFireSite } from './lot';
 import { buildMasses, massShadow, type MassSpec } from './mass';
 import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
 import { COVER, FORM, packLife, SASH_PAINT, useOf, windowLife, type WindowLife, type WindowUse } from './windowLife';
-import { CARD_CELLS, CARD_GRID } from './windowCards';
+import { CARD_CELLS, CARD_GRID, PRICE_HALVES } from './windowCards';
 
 export type HeadStyle = 'frame' | 'lintel' | 'hood' | 'brick';
 /** 'triple': three sashes between two piers on slim mullions, the 1920s loft's own window */
@@ -571,6 +571,22 @@ function cardAt(k: Kit, s: number, kind: number, c: number): number {
   for (const list of [CARD_CELLS[kind] ?? [], CARD_CELLS[0]]) for (let q = 0; q < list.length; q++) { const e = list[(step + Math.floor((side + c * 0.27) * list.length) + q) % list.length]; if (once(`c${e}`)) return e; }
   return CARD_CELLS[0][(step + c) % CARD_CELLS[0].length];
 }
+/** the small price cards of a trade that shows its prices (content/window_prices.json), three to six in a window: its larger card and the next few from a start of the shop's own, hung the
+ *  way the trade hangs them: 'side' a column down one edge of the glass, 'top' a row over the heads, 'sill' stood along the ledge, 'all' stuck wherever there was room */
+const PRICE_HANG: Record<number, 'side' | 'top' | 'sill' | 'all'> = { 6: 'side', 16: 'side', 7: 'top', 4: 'all', 23: 'all', 1: 'sill', 2: 'sill', 5: 'sill', 12: 'sill', 14: 'sill', 21: 'sill' };
+function priceCards(k: Kit, kind: number, seed: number, a: number, b: number, top: number, d: number, hung: [number, number, number, number][]) {
+  const list = PRICE_HALVES[kind], way = PRICE_HANG[kind]; if (!list || !way || b - a < 1) return;
+  const R = (q: number) => fract(seed * 97.31 + q * 0.618 + Math.sin(q * 12.9 + seed * 41) * 43.7), n = 3 + Math.floor(R(1) * 4), from = Math.floor(R(2) * (list.length - 1)), left = R(3) < 0.5;
+  const first = once(`p${kind}`); let put = 0; // (the larger card once a house)
+  for (let q = 0; q < n * 3 && put < n; q++) {
+    const big = !put && first, e = big ? list[0] : list[1 + (from + put) % (list.length - 1)], w = (big ? 0.3 : 0.22) * (way === 'sill' ? 0.85 : 1), h = w / 2, wide = b - a - 0.16 - w;
+    const s0 = way === 'side' ? (left ? a + 0.09 : b - 0.09 - w) + (left ? 1 : -1) * R(q + 9) * 0.05 : a + 0.08 + wide * (way === 'all' ? R(q + 9) : (q + 0.5 + (R(q + 9) - 0.5) * 0.6) / n % 1),
+      y0 = way === 'side' ? Math.min(top - 0.35, 1.95) - q * 0.175 : way === 'top' ? Math.min(top - 0.3, 2.0) + (R(q + 5) - 0.5) * 0.08 : way === 'sill' ? 0.62 + R(q + 5) * 0.06 : 0.75 + R(q + 5) * (Math.min(top - 0.3, 2.05) - 0.75);
+    if (y0 < 0.6 || s0 < a + 0.03 || s0 + w > b - 0.03 || hung.some(([x0, x1, z0, z1]) => s0 < x1 + 0.03 && s0 + w > x0 - 0.03 && y0 < z1 + 0.02 && y0 + h > z0 - 0.02)) continue;
+    const c = e >> 1, cx = c % CARD_GRID, cy = Math.floor(c / CARD_GRID) + (e & 1) / 2; hung.push([s0, s0 + w, y0, y0 + h]); put++;
+    k.rgb = [1, 1, 1]; k.uvMap = (s, y) => [(cx + (s - s0) / w) / CARD_GRID, 1 - (cy + 0.5 - (y - y0) / h / 2) / CARD_GRID]; k.wall('winsigns', s0, s0 + w, y0, y0 + h, d); k.rgb = null; k.uvMap = null;
+  }
+}
 let ENAMELS: [number, number, number][] | null = null; // the building's `enamels`, likewise
 let QUIET: [number, number] | null = null; // the face's `quiet` stretch, while its shop storey is built
 let NAMED: number[] = [];
@@ -822,6 +838,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     }
     if (!gated && LOD < 2 && E?.kindId === EMPTY && !unit) { const e = door ? Math.max(wa, door.s + door.w / 2 + 0.15) : wa; if (wb - e > 1.4) posterRow(k, e + 0.05, wb - 0.05, 0.95, i * 7 + Math.round(L * 3), undefined, glassD + 0.01); } // a shop to let: pasted over
     // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
+    const hung: [number, number, number, number][] = door ? [[door.s - door.w / 2 - 0.12, door.s + door.w / 2 + 0.12, -1, 9]] : []; // what the small price cards keep clear of
     if (!gated && !painted && !quiet && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
       const cards = (i + Math.round(L)) % 3 === 0 ? 2 : 1;
       for (let c = 0; c < cards; c++) {
@@ -830,9 +847,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
         if (door && c0 + cw > door.s - door.w / 2 - 0.1 && c0 < door.s + door.w / 2 + 0.1) c0 = c0 < door.s ? Math.max(a + 0.05, door.s - door.w / 2 - 0.15 - cw) : Math.min(b - 0.05 - cw, door.s + door.w / 2 + 0.15);
         if (c0 < wa + 0.03 || c0 + cw > wb - 0.03) continue;
         k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(e % CARD_GRID + (s2 - c0) / cw) / CARD_GRID, 1 - (Math.floor(e / CARD_GRID) + 1 - (y - cy0) / cw) / CARD_GRID];
-        k.wall('winsigns', c0, c0 + cw, cy0, cy0 + cw, glassD + 0.006); k.rgb = null; k.uvMap = null;
+        k.wall('winsigns', c0, c0 + cw, cy0, cy0 + cw, glassD + 0.006); k.rgb = null; k.uvMap = null; hung.push([c0, c0 + cw, cy0, cy0 + cw]);
       }
     }
+    if (!gated && !painted && !quiet && LOD < 2) priceCards(k, E?.kindId ?? 0, seed, wa, wb, gTop, glassD + 0.007, hung);
     if (gated) {
       // (gate drawn above)
     } else if (!quiet && !painted && i % 3 === 2) {
