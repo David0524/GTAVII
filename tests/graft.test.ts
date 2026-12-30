@@ -17,6 +17,13 @@ test('houses changed on both sides: each keeps its own, the same house stops it'
   assert.equal(h.get(e.id)!.readUInt16LE(10), 111); assert.equal(h.get(o.id)!.readUInt16LE(10), 222); assert.equal(h.size, houses(parts(tile).get('BLDG')!).size);
   assert.throws(() => mergeTile(tile, head(0, 111).tile, head(0, 222).tile), /BLDG/);
 });
+test('the engine a height, this tree an outline; and wall shadows changed at two houses', () => {
+  const p0 = parts(tile), B = p0.get('BLDG')!, H = [...houses(B).values()], swap = (k: number, f: (b: Buffer) => Buffer) => join(new Map(p0).set('BLDG', Buffer.concat([B.subarray(0, 4), ...H.map((h, i) => (i === k ? f(Buffer.from(h)) : h))])));
+  const e = swap(0, (b) => { b.writeUInt16LE(123, 10); return b; }), o = swap(1, (b) => { b.writeInt16LE(b.readInt16LE(18) + 5, 18); return b; }), m = [...houses(parts(mergeTile(tile, e, o)).get('BLDG')!).values()];
+  assert.equal(m[0].readUInt16LE(10), 123); assert.equal(m[1].readInt16LE(18), H[1].readInt16LE(18) + 5);
+  const W = p0.get('WAO ')!, wao = (at: number, v: number) => { const w = Buffer.from(W); w[at] = v; return join(new Map(p0).set('WAO ', w)); }, last = W.length - 1, a = (W[4] + 9) & 255, z = (W[last] + 9) & 255, w = parts(mergeTile(tile, wao(4, a), wao(last, z))).get('WAO ')!;
+  assert.deepEqual([w[4], w[last]], [a, z]); assert.throws(() => mergeTile(tile, wao(4, a), wao(4, (a + 1) & 255)), /BLDG/);
+});
 test('a part both changed stops it, and so do walls here with wall shadows there', () => {
   assert.throws(() => mergeTile(tile, edit(tile, 'GRND'), edit(tile, 'GRND', 9)), /GRND/); assert.throws(() => mergeTile(tile, edit(tile, 'WAO '), edit(tile, 'BLDG')), /BLDG/);
 });
