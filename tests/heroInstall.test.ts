@@ -86,7 +86,7 @@ test("Ultra's close-up replaces the building only once it is complete", async ()
 
 test("Ultra's close-ups share one draw per material, and the set before stands until the next is complete", async () => {
   const t = setup(true, 0), mid = (id: string) => { const b = t.h.cuts.find((c) => c.id === id)!.detailRects[0]; return { x: (b[0] + b[1]) / 2, z: (b[2] + b[3]) / 2 }; };
-  const cam = mid(A), C = Object.keys(HERO_GROUPS).filter((id) => id !== A).sort((p, q) => Math.hypot(mid(p).x - cam.x, mid(p).z - cam.z) - Math.hypot(mid(q).x - cam.x, mid(q).z - cam.z))[0];
+  const cam = mid(A), C = Object.keys(HERO_GROUPS).filter((id) => id !== A && t.h.cuts.find((c) => c.id === id)?.detailRects.length /* (a sheet of sign light on the ground takes nothing off a shell) */).sort((p, q) => Math.hypot(mid(p).x - cam.x, mid(p).z - cam.z) - Math.hypot(mid(q).x - cam.x, mid(q).z - cam.z))[0];
   t.h.chunkFull('c', [A, C]); reply(result(A)); reply(result(C)); await soon(); t.step(); for (const s of t.sets()) t.whole.add(s); t.step(); await soon(); for (const s of t.sets()) t.whole.add(s); t.step(); await soon();
   const near = () => t.parent.children.filter((o) => o.name === 'exteriors_near');
   t.step(cam); reply(result(A, true)); await soon(); t.step(cam); t.whole.add(near()[0]); t.step(cam); await soon(); const first = near()[0]; assert.equal(runs(first), 3);
