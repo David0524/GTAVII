@@ -1267,7 +1267,7 @@ async function main() {
   const resumeWarm = new Set<string>(), resumeCount = new Map<string, number>();
   let warmFrameEma = 0, renderBaseMs = 0;
   const idleWarm = params.get('idlewarm') === '1';
-  const TITLE_WARM_MS = 4000;
+  const TITLE_WARM_MS = 4000, TITLE_VIEW_MS = 8000; // (the menu has long been open by then: the classes come even if the city behind it is not whole)
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     // PERF P0 (High, 2026-12-10): the group is hidden except on the frames that draw a slice. A pass waiting for the
@@ -2052,7 +2052,7 @@ async function main() {
       // behind it (software GPU, 23 Dec: 192 classes held the menu for two minutes, 9.3.4's 41 for ten seconds)
       // (the city behind the menu comes first: no slices until everything in view is drawn)
       if (warm && !warmPending) titleWarmT0 ||= performance.now();
-      if (warm && !warmPending && !titleViewDrawn && builds.skipped === 0 && links.pending() === 0 && drawnFrames > titleWarmFrame + 1) { titleViewDrawn = true; loadReport.mark('title-view-drawn'); }
+      if (warm && !warmPending && !titleViewDrawn && builds.skipped === 0 && (builds.unready === 0 || performance.now() - titleWarmT0 > TITLE_VIEW_MS) && drawnFrames > titleWarmFrame + 1) { titleViewDrawn = true; loadReport.mark('title-view-drawn'); }
       if (near.ready === near.total && shadersReady && warmedTitle && !warmPending && (!warm || (titleWarmT0 && performance.now() - titleWarmT0 > TITLE_WARM_MS)) && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
     }
     guard.run('ui', () => ui.update(dt));
@@ -2402,7 +2402,7 @@ async function main() {
       // cheaper than the arrival scene with the 9.4 heroes, so every slice read as expensive: 243 classes in 207 slices):
       // a plain frame (group hidden) before the first slice and after every 8th
       const baseFrame = !!warm && warm.frames > 0 && warmHidden() && warm.next < warm.set.count && (warm.baseMs === undefined || warm.sinceBase >= 8);
-      const w = warm && warm.frames > 0 && !baseFrame && (titleViewDrawn || warm.tag !== 'title') && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, linksBefore = links.pending(), r0 = performance.now();
+      const w = warm && warm.frames > 0 && !baseFrame && (titleViewDrawn || warm.tag !== 'title') && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
       if (w && idleSlice) w.n = 1;
       if (w) { w.group.visible = true; builds.watch = new Set(slice ? w.set.apply(w.next, w.next + w.n) : w.set.apply()); } else builds.watch = null;
       // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once.
@@ -2433,8 +2433,8 @@ async function main() {
             const ms = performance.now() - r0 - (w.baseMs ?? renderBaseMs); w.sinceBase++;
             // the slice is done once nothing of it was put off and its links are in and drawn. Moving on earlier left programs
             // linked but never drawn: their first draw (when the driver really compiles) came later, many at once
-            if (!builds.watchedSkipped && linksBefore === 0 && links.pending() === 0) { w.next += w.n; w.slices++; w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n; }
-          } else if (links.pending() > 0 || builds.watchedSkipped > 0) { /* the pass counts as drawn once its links are in (they run off the main thread) */ }
+            if (!builds.watchedSkipped && !builds.watchedWaiting) { w.next += w.n; w.slices++; w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n; }
+          } else if (builds.watchedWaiting > 0 || builds.watchedSkipped > 0) { /* the pass counts as drawn once its links are in (they run off the main thread) */ }
           else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices (${links.stats.started} links off the main thread)`); w.done(); warm = null; }
         } else {
           const ms = performance.now() - r0;

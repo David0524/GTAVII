@@ -20,7 +20,9 @@
  * person link apart as well, and three draws each part as soon as its own is ready: a man stood headless for a minute (WebGPU Ultra
  * 23 Dec). So a person's draws are held until every part has linked. An object with
  * `userData.whole` is held the same way, though its parts build one by one like anything else, and `shown(root)` says when it
- * is complete: a hero building replaces its plain shell only then (WebGPU 24 Dec: 200 Fifth with its windows up and no walls). `watchedSkipped` tells the warm pass that a slice isn't done.
+ * is complete: a hero building replaces its plain shell only then (WebGPU 24 Dec: 200 Fifth with its windows up and no walls). `watchedSkipped` and `watchedWaiting` (built, but its program
+ * still on its way) tell the warm pass that a slice isn't done; `unready` counts the picture's own. Waiting for every link of the game instead held both passes for good on WebGPU,
+ * where the street keeps asking for more: 0 of 191 classes in 30 s at the menu, then 12 s of card for 0 of 398 (30 Dec).
  * `staged` waits for that: a passing car's detailed double took its place after a set number of frames, built or not, and the car was a
  * shadow without a body until its turn came (24 Dec).
  * All of this is for what isn't ready. An object that has been drawn complete once is remembered with what its shader depends
@@ -43,10 +45,10 @@ type R = {
   _bindings?: { get(ro: object): { initialized?: boolean }; delete(ro: object): unknown; deleteForRender(ro: object): void };
   _nodes: { get(ro: RO): { nodeBuilderState?: unknown }; nodeBuilderCache: Map<unknown, unknown>; getForRenderCacheKey(ro: RO): unknown; getCacheKey?(scene: unknown, lights: unknown): unknown };
 };
-export interface BuildBudget { /** programs a tracked mesh still waits for: asyncLinks.ts takes them first */ wanted: WeakSet<object>; frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** meshes someone waits for (engine/nearStreet.ts): was each drawn with every program linked in the last picture it was in? */ track?: Map<object, { frame: number; ok: boolean }> | null; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** live switches for measuring (?budgetfast, ?buildbudget): skip what is complete; check draws at all */ fast: boolean; checks: boolean; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
+export interface BuildBudget { /** programs a tracked mesh still waits for: asyncLinks.ts takes them first */ wanted: WeakSet<object>; frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** draws left out in the last frame because a program was on its way: of watched objects, of the picture */ watchedWaiting: number; unready: number; /** meshes someone waits for (engine/nearStreet.ts): was each drawn with every program linked in the last picture it was in? */ track?: Map<object, { frame: number; ok: boolean }> | null; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** live switches for measuring (?budgetfast, ?buildbudget): skip what is complete; check draws at all */ fast: boolean; checks: boolean; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
 
 export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, view?: THREE.Camera, fast = true): BuildBudget {
-  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, wanted: new WeakSet(), stats: { builds: 0, deferred: 0 }, fast, checks: true, shown: () => true };
+  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, watchedWaiting: 0, unready: 0, wanted: new WeakSet(), stats: { builds: 0, deferred: 0 }, fast, checks: true, shown: () => true };
   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
   // An object disposed while its build was still put off never took its bindings. three releases them all the same: it
   // builds the shader to find out which, then counts down the uniform group every object in the pass shares, and at zero
@@ -102,6 +104,9 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   if (P) {
     const isReady = P.isReady;
     P.isReady = function (ro) {
+      const out = ready.call(P, ro); if (!out && active) { if (api.watch?.has(ro.object)) api.watchedWaiting++; if (!view || ro.camera === view) api.unready++; } return out;
+    };
+    const ready = function (ro: Drawn): boolean {
       const ok = isReady.call(P, ro); if (ok && okNow.has(ro)) return true;
       const who = active && (!view || ro.camera === view) ? wholeOf(ro.object) : null;
       if (!who) { if (ok && active) okNow.add(ro); return ok; }
@@ -177,7 +182,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   if (r._handleObjectFunction === direct) r._handleObjectFunction = r._renderObjectDirect;
   api.frame = (ms, f) => {
     if (active) return f();
-    active = true; left = ms; built = 0; people.clear(); api.skipped = 0; api.watchedSkipped = 0; next = best; served = false; best = null; bestScore = Infinity;
+    active = true; left = ms; built = 0; people.clear(); api.skipped = 0; api.watchedSkipped = 0; api.watchedWaiting = 0; api.unready = 0; next = best; served = false; best = null; bestScore = Infinity;
     [waiting, waits] = [waits, waiting]; waits.clear(); frameNo++; shadowBuilt = false;
     try { return f(); } finally { active = false; }
   };

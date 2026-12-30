@@ -34,6 +34,13 @@ test("only the warm slice's own put-off builds hold the slice", () => {
   const late = o('late'); b.watch = new Set([late]);
   b.frame(4, () => { h(o('street')); h(late); }); assert.equal(b.watchedSkipped, 1);
 });
+test("a slice waits for its own programs, not for the street's", () => {
+  const f = fake(0), slow = new Set<string>(['mine', 'street']); (f.r as unknown as { _pipelines: unknown })._pipelines = { isReady: (ro: { name: string }) => !slow.has(ro.name) };
+  const direct = f.r._renderObjectDirect, P = (f.r as unknown as { _pipelines: { isReady(ro: object): boolean } })._pipelines; f.r._handleObjectFunction = f.r._renderObjectDirect = (o: { name: string }) => { direct(o); P.isReady(Object.assign(o, { object: o })); };
+  const b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now);
+  const mine = obj({ name: 'mine' }), street = obj({ name: 'street' }), draw = () => b.frame(9, () => { for (const o of [mine, street]) (f.r._handleObjectFunction as (o: unknown) => void)(o); }); b.watch = new Set([mine]);
+  draw(); assert.equal(b.watchedWaiting, 1); assert.equal(b.unready, 2); slow.delete('mine'); draw(); assert.equal(b.watchedWaiting, 0); assert.equal(b.unready, 1); slow.clear(); draw(); assert.equal(b.unready, 0);
+});
 test('a put-off mesh that frees its arrays after drawing is uploaded whole first; one named by drawNow is not put off', () => {
   const f = fake(10), up: [number, number][] = [], has = new Set<object>();
   (f.r as unknown as { _attributes: unknown })._attributes = { has: (a: object) => has.has(a), update: (a: THREE.BufferAttribute, t: number) => { has.add(a); up.push([a.array.length, t]); }, delete: () => 0 };
