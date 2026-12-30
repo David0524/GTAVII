@@ -3,11 +3,12 @@ found.py packages_dir out      The originals stay out of the repository."""
 import sys, os, glob; sys.path.insert(0, os.path.dirname(__file__))
 from foodlib import *
 from PIL import Image; Image.MAX_IMAGE_PIXELS = None
+import bmesh          # (only there once bpy is)
 src, out = sys.argv[1:3]
 PLs = [(r * .0790 / .1232, z * .72) for r, z in RESTAURANT]; PF = float(plate_z(.02, PLs)) - .0006
 # package, dish, where its picture lies in the sheet (x, y, size in 2048ths), triangles, on a plate?, thin (light through)
 SET = [('food_prepared_bagel_h01', 'found_bagel', (0, 0, 512), (3200, 700, 170), True, .25), ('food_prepared_donut_p01', 'found_donut', (512, 0, 512), (2600, 600, 150), True, .30), ('food_prepared_cake_a01', 'found_cake', (0, 512, 512), (2800, 600, 140), True, .20),
-       ('kitchenware_shaker_c01', 'found_shaker', (512, 512, 512), (2600, 500, 120), False, .05), ('kitchenware_kettle_v01', 'found_pot', (1024, 512, 512), (6000, 1200, 300), False, 0), ('cookware_pan_aged_a01', 'found_pan', (0, 1024, 1024), (4200, 900, 240), False, 0)]
+       ('kitchenware_shaker_c01', 'found_shaker', (512, 512, 512), (2600, 500, 120), False, .05), ('kitchenware_kettle_v01', 'found_pot', (1024, 512, 512), (6000, 1200, 90), False, 0), ('cookware_pan_aged_a01', 'found_pan', (0, 1024, 1024), (4200, 900, 240), False, 0)]
 PLATE = (1024, 0, 512); sheet = np.ones((2048, 2048, 3)) * .5; tile = lambda t: (t[0] / 2048, t[1] / 2048, t[2] / 2048)
 def put(t, im): sheet[t[1]:t[1] + t[2], t[0]:t[0] + t[2]] = np.asarray(im.convert('RGB').resize((t[2], t[2]), Image.LANCZOS), float) / 255.
 def load(pkg):
@@ -40,8 +41,22 @@ for pkg, name, t, tris, onplate, sss in SET:
     if name in ('found_pot', 'found_shaker'): a = np.repeat(a.mean(2)[..., None], 3, 2) * [1.0, .995, .975]          # theirs are pink
     sheet[t[1]:t[1] + t[2], t[0]:t[0] + t[2]] = a; om = np.asarray(orm.convert('RGB').resize((512, 512), Image.LANCZOS), float)[::-1] / 255.; total = sum(len(q.data.polygons) for q, _ in parts); res = []; [set_co(q, co(q) + [0, 0, PF if onplate else 0]) for q, _ in parts]; full = [(full_normals(q, 1)) for q, _ in parts]
     for k in range(3):
+        if k == 2: [weld(q, 4e-4) for q, _ in parts]          # open seams stop the thinning
         it = []
         for (q, metal), fn in zip(parts, full): share = max(12, int(tris[k] * sum(len(p.vertices) - 2 for p in q.data.polygons) / sum(sum(len(p.vertices) - 2 for p in z.data.polygons) for z, _ in parts))); it.append((decimated(q, share), metal, fn))
+        if k == 2:          # rivets and hinges are what keeps a far step from getting light
+            for q, *_ in it:
+                b = bmesh.new(); b.from_mesh(q.data); big = max(f.calc_area() for f in b.faces); seen = set(); go = []
+                for f in b.faces:
+                    if f in seen: continue
+                    isl, st = [], [f]; seen.add(f)
+                    while st: g = st.pop(); isl.append(g); [(seen.add(h), st.append(h)) for e in g.edges for h in e.link_faces if h not in seen]
+                    if sum(g.calc_area() for g in isl) < .0012: go += isl
+                if len(go) < len(b.faces): bmesh.ops.delete(b, geom=go, context='FACES'); b.to_mesh(q.data)
+                b.free()
+                for d in (.003, .005, .007, .009, .012):          # what still will not thin is drawn together point by point
+                    if sum(len(p.vertices) - 2 for p in q.data.polygons) <= tris[2] * 2: break
+                    weld(q, d)
         pl = plate([PLs, [PLs[i] for i in (0, 3, 5, 7, 9, 12, 15)], [PLs[i] for i in (0, 3, 8, 14)]][k], (44, 18, 10)[k], .0790) if onplate else None
         tr = bvh([q for q, *_ in it]); r = []
         for q, metal, fn in it:
