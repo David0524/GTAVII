@@ -32,13 +32,18 @@ export class CachedCSM extends CSMShadowNode {
   private cascadeCache: { x: number; z: number; dir: THREE.Vector3; pos: THREE.Vector3; tgt: THREE.Vector3; valid: boolean; age: number }[] = [];
 
   /** a filter for each cascade in place of three's five taps (own/sunSoft.ts); set before the first lit material is compiled */
-  filter: (() => unknown) | null = null;
+  filter: ((i: number) => { node: unknown; /** right after cascade i's map is drawn */ drawn(renderer: unknown, depth: THREE.DepthTexture, size: number, across: number): void }) | null = null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _init(builder: any) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (CSMShadowNode.prototype as any)._init.call(this, builder);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if (this.filter) for (const l of (this as any).lights as THREE.DirectionalLight[]) (l.shadow as unknown as { filterNode: unknown }).filterNode = this.filter();
+    if (this.filter) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const self = this as any; (self.lights as THREE.DirectionalLight[]).forEach((l, i) => {
+        const f = this.filter!(i), node = self._shadowNodes[i], update = node.updateShadow, c = l.shadow.camera as THREE.OrthographicCamera; (l.shadow as unknown as { filterNode: unknown }).filterNode = f.node;
+        node.updateShadow = function (frame: { renderer: unknown }) { update.call(this, frame); f.drawn(frame.renderer, this.shadowMap.depthTexture, l.shadow.mapSize.width, c.right - c.left); };
+      });
+    }
   }
 
   /** Force the far cascades to re-render next frame (time skip, teleport, interior exit). */
