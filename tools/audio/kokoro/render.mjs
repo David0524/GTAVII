@@ -49,6 +49,8 @@ export function pieces(text) {
   if (cur.trim()) out.push({ text: cur.trim(), gap: 0 });
   return out;
 }
+/** The model's lengths run three 25 ms steps behind the sound it makes (Kokoro's own word times take the same three off; measured: 60 to 80 ms). */
+const LATE = 0.075;
 /** Trim a piece's own leading/trailing silence (below -45 dB re its peak), keeping 20 ms. */
 function trim(x, sr) { let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); const th = pk * 10 ** (-45 / 20), pad = Math.round(0.02 * sr); let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < th) a++; while (b > a && Math.abs(x[b]) < th) b--; const from = Math.max(0, a - pad); return Object.assign(x.subarray(from, Math.min(x.length, b + pad)), { from }); }
 
@@ -77,7 +79,7 @@ export async function createRenderer({ dtype = 'fp32', lexicon = loadLexicon(), 
     /** A whole line: pieces rendered apart, trimmed and joined with the minimum pauses. */
     async renderLine(text, { voice, speed = 1 }) {
       const ps = pieces(text), sounds = [], parts = [], phon = [], hits = new Set(); let sr = SAMPLE_RATE, n = 0;
-      for (const p of ps) { const o = await this.render(p.text, { voice, speed }); sr = o.sampleRate; const t = trim(o.audio, sr); if (o.sounds) { for (const [s, at] of o.sounds) sounds.push([s, +(Math.max(0, at - t.from / sr) + n / sr).toFixed(4)]); sounds.push(['', +((n + t.length) / sr).toFixed(4)]); }
+      for (const p of ps) { const o = await this.render(p.text, { voice, speed }); sr = o.sampleRate; const t = trim(o.audio, sr); if (o.sounds) { for (const [s, at] of o.sounds) sounds.push([s, +(Math.min(t.length / sr, Math.max(0, at - LATE - t.from / sr)) + n / sr).toFixed(4)]); sounds.push(['', +((n + t.length) / sr).toFixed(4)]); }
         parts.push([t, Math.round(p.gap * sr)]); n += t.length + Math.round(p.gap * sr); phon.push(o.phonemes); for (const h of o.lexiconHits) hits.add(h); }
       const y = new Float32Array(n); let off = 0; for (const [t, g] of parts) { y.set(t, off); off += t.length + g; }
       return { audio: y, sampleRate: sr, phonemes: phon.join(' | '), lexiconHits: [...hits], pieces: ps.length, ...(timed ? { sounds } : {}) };
