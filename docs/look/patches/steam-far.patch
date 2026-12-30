@@ -1,0 +1,22 @@
+diff --git a/src/render/Steam.ts b/src/render/Steam.ts
+index f417016a8..0e694d5d2 100644
+--- a/src/render/Steam.ts
++++ b/src/render/Steam.ts
+@@ -76,6 +76,8 @@ export class SteamNode extends (THREE.Node as any) {
+         const C: any = a.xyz.add(vec3(wind.x.mul(0.5), H.mul(0.5), wind.y.mul(0.5))), R: any = sqrt(H.mul(H).mul(0.25).add(dot(wind, wind).mul(0.25))).add(a.w.add(H.mul(0.42)));
+         const oc: any = eye.sub(C), b: any = dot(oc, D), q: any = b.mul(b).sub(dot(oc, oc)).add(R.mul(R));
+         If(q.greaterThan(0), () => {
++          // a pixel of this target covers more air the farther the plume stands; wisps finer than that came out as dots, a new one in every pixel: they fade first
++          const away: any = oc.length().toVar(), fine: any = smoothstep(55, 18, away).mul(0.38).toVar(), coarse: any = mix(float(0.62), float(0.2), smoothstep(45, 110, away)).toVar();
+           const h: any = sqrt(q), t0: any = max(b.negate().sub(h), 0.05), t1: any = min(b.negate().add(h), far);
+           If(t1.greaterThan(t0), () => {
+             const dt: any = t1.sub(t0).div(steps), g: any = U.glow.element(i).toVar(), L: any = U.side.element(i).toVar(), sunHead: any = g.a, sunFoot: any = L.w, p4: any = U.push.element(i).toVar(), W2: any = wind.div(max(wind.length(), 0.05)).toVar(), stretch: any = wind.length().mul(0.45).min(1.6), from: any = t0.toVar(), step_: any = dt.toVar();
+@@ -90,7 +92,7 @@ export class SteamNode extends (THREE.Node as any) {
+               const d: any = vec2(along.div(long), across).length().div(r).toVar();
+               If(d.lessThan(1.7).and(y.greaterThan(-0.15)), () => {
+                 const flow: any = vec3(P.x.sub(wind.x.mul(time).mul(0.28)), P.y.sub(time.mul(1.15)), P.z.sub(wind.y.mul(time).mul(0.28)));
+-                const f: any = n3(flow.div(3.1)).mul(0.62).add(n3(flow.mul(vec3(1, 0.8, 1)).div(1.05).add(0.37)).mul(0.38));
++                const f: any = n3(flow.div(3.1)).sub(0.5).mul(coarse).add(n3(flow.mul(vec3(1, 0.8, 1)).div(1.05).add(0.37)).sub(0.5).mul(fine)).add(0.5);
+                 const body: any = exp(d.mul(d).mul(-1.25)).mul(smoothstep(-0.1, 0.3, y)).mul(smoothstep(1, 0.3, u)); // thins as it warms and mixes
+                 // a chimney's column leaves whole; out of a cover's small holes it seeps in wisps and gathers only over the first metres
+                 const seep: any = p4.w.mul(smoothstep(2.2, 0.1, y)).toVar(), tear: any = max(smoothstep(0.12, 0.95, u), seep.mul(0.75)); // torn to shreds at the top
