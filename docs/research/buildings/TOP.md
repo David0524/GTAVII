@@ -114,7 +114,7 @@ Letters: A photo within five years of 1974, B before and after agree, C one side
 
 ## Chelsea, W 20th to W 27th (exteriors 7)
 
-108 still open; the first twenty are 66% of what is seen of them.
+109 still open; the first twenty are 65% of what is seen of them.
 
 | | Seen | Address | Game | What is wrong | What stood there | Next | Page |
 |---|---|---|---|---|---|---|---|
@@ -126,7 +126,7 @@ Letters: A photo within five years of 1974, B before and after agree, C one side
 | 6 | 0.11 | 101-111 West 23rd Street / Sixth Avenue | 2041 | no front built yet | C. 6 stories: Red-brown brick Six storeys, plain: groups of small and wide windows, red-painted fire escapes on the W 23rd side, no cornice | front | [799](799.md) |
 | 7 | 0.09 | 148-156 West 23rd Street | 1502 | no front built yet | C. 12 stories: Pale stone or terra cotta frame, dark windows and spandrels Twelve storeys: a two-storey base, then tall piers with narrow window columns between ... | front | [798](798.md) |
 | 8 | 0.09 | 401-409 West 22nd Street, corner of Ninth Avenue | 160 | the game has a building, real: open ground (seen in the 1980s, 1974 not proven) | C. No building. A fenced plot with shrubs and vines, the bare pale side wall of 411 on its west. | engine: take out, after the proven ones | [720](720.md) |
-| 9 | 0.09 | 212 9 Avenue | 3171 | no front built yet | C. Penn South: a cinema with a blank white front, dark canopy and a white marquee stands on W 23rd between two brown-red brick towers with balconies. | front | [747](747.md) |
+| 9 | 0.09 | 212 9 Avenue | 3171 | no front built yet | C. Penn South: a cinema with a blank white front, dark canopy and a white marquee stands on W 23rd between two brown-red brick towers with balconies. ... | front | [747](747.md) |
 | 10 | 0.09 | 204 West 23rd Street / Seventh Avenue, SW corner | 1212 | no front built yet | C. 3 stories: Pale stone or terra cotta blocks, horizontal joints, sooty On W 23rd three storeys: a high ground floor under a wide pointed (ogee) arch with a sign ... | front | [772](772.md) |
 | 11 | 0.08 | 276-278 Seventh Avenue, corner of W 26th | 2409 | wrong or invented building | C. 1 stories: Open forecourt with pumps, low one-story sheds with parking signs, billboard on the next wall. | engine: outline ready (920166), then front | [775](775.md) |
 | 12 | 0.08 | 735-751 Sixth Avenue | 1631, 1633 | the game has a building, real: open ground (seen in the 1980s, 1974 not proven) | C. Parking lot on the avenue front. | engine: take out, after the proven ones | [800](800.md) |

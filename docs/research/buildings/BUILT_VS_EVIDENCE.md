@@ -82,3 +82,37 @@ Game: `timessq/duffy_square_1300.jpg`, `broadway_w46_1300.jpg` (December 30, 11:
 | 19 | two marquees, 1564 and 1560 Broadway | read PALACE and EMBASSY | these are the **real names** of the two houses; every name in the game is to be invented | from the code, `signs.ts` |
 
 Right: the whole west side from W 46th to 47th; the three signs one above the other on 1600 Broadway with the white board in front; the record board round the W 47th corner; the statues, stone cross behind, the other in front; the white booth; the pale tower. The board over the second marquee was gray-green in the summer of 1974 and carried a musical's name; a painted picture there is invention, not an error of the period.
+
+## 8. W 23rd Street, Sixth to Seventh and west of Eighth (list for exteriors 7)
+
+Game: `chelsea/w23rd_148.jpg` and `chelsea/penn_south_w23rd.jpg`, exteriors-chelsea-74, December 30, and its notes in CHELSEA.md. **Guess** in this list means: no source, choose what suits.
+
+### Must change
+
+| # | Place | In the game | Should be | How sure |
+|---|---|---|---|---|
+| 20 | **Cinema of Penn South (3171)**, north side | gray office block, four rows of windows, long front out over the sidewalk | closed **white box**: ribbed panels with tall dark glass strips between them, the higher eastern part blank over a dark entrance, flat canopy, tall white letter board. Exteriors 7 has it ready behind the switch BATCH3 | form: building of 1963, photo of the 1980s |
+| 21 | **137-153, north side (1917)**, 65 m long | slab of eleven floors | the building opened in **1980**. In summer 1974 it was not there | A for "not there" |
+| 22 | **142-146, south side (1083)** | two-story brown building | parking lot between bare walls; in the 1980s full of cars | C |
+| 23 | 148-156 (1502), east wall over that lot | red-brown brick with rows of windows | **pale, painted, nearly blank** wall | C |
+| 24 | **136-140 (3424)** | 26.8 m | five floors, about 21.5 m: the sixth floor and the mezzanine are of **1990** | A for the date, height estimated |
+| 25 | 354, 356 (2892, 1899) and their neighbors 348 to 366 | raw orange and tan stand-ins | row houses painted pale gray and cream, dark cornices | C |
+| 26 | 350-352 (271) | 32.3 m | five floors, about 17 m; three floors added in 2007 | C |
+| 27 | 336 (1975) | 25.1 m | four floors, about 16 m (estimate) | B |
+| 28 | 322-324 (3548) | 29.9 m | white classical bank-like front, about 17 m | C |
+| 29 | Penn South towers | red-brown | warm brown in the photograph, no red. Compare by day before changing | C, one photograph |
+
+### Proven (B): build these after the records
+
+South side: 206, 240-248, 254, 264, 266; 336 with its stained glass window where the old door was (funeral chapel); 368 at Ninth, **five** floors, not four; 426 to 466, 470. North side: 155-157, 163, 235-239, 265 to 271.
+Text only, no old picture: 158 (seven floors, 1911): two stone shop floors, four of beige brick, a white terracotta top with shields, a blind battlement and an eagle.
+
+### Shops with a date (names invented by narrative)
+
+163: a cafeteria building of 1927, tenant of 1974 not found. 158: a dog obedience school, "1970s". 250-252: savings bank, since 1945 to 1948. 254: florist by the 1960s. 256: discotheque, 1972 to 1976. 267: bar with live music, 1974 and 1975. 328 to 332: Catholic guest house. 336 and 338: two funeral homes side by side. 333, the cinema: a theater company from 1974 on.
+
+### Guess
+
+- What stood on 137-153 in summer 1974. Until about 1937 a wide old theater stood there, east of it a loft of six floors with arched top windows, west of it four-story houses. After that nothing is known. Cheapest honest answer: a fenced, cleared lot or a parking lot.
+- 116-120 (3076; today's building is of 1987 or 1988) and 344 (1447): nothing found.
+- 124-128 (469): one high blank story in the 1980s. Whether already in 1974 is not known; not the 13 floors of the map.

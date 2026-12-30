@@ -47,7 +47,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [737](737.md) | Ninth to Tenth Avenue, W 39th to W 40th: Ninth Avenue front, W 39th and W 40th near it | 18 | 0 | 11 | 6 | 1 | 0 | 12 | 0 |
 | [744](744.md) | Eighth to Ninth Avenue, W 20th to W 21st: whole block | 44 | 0 | 18 | 26 | 0 | 0 | 2 | 0 |
 | [745](745.md) | Eighth to Ninth Avenue, W 21st to W 22nd: whole block | 58 | 0 | 0 | 58 | 0 | 0 | 4 | 0 |
-| [746](746.md) | Eighth to Ninth Avenue, W 22nd to W 23rd: nearly the whole block | 50 | 0 | 0 | 49 | 0 | 1 | 4 | 0 |
+| [746](746.md) | Eighth to Ninth Avenue, W 22nd to W 23rd: nearly the whole block | 50 | 0 | 2 | 47 | 0 | 1 | 4 | 0 |
 | [747](747.md) | Eighth to Ninth Avenue, W 23rd to W 24th (Penn South): whole block | 3 | 0 | 0 | 2 | 1 | 0 | 1 | 0 |
 | [748](748.md) | Eighth to Ninth Avenue, W 24th to W 25th (Penn South): the two low buildings | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | [749](749.md) | Eighth to Ninth Avenue, W 25th to W 26th (Penn South): whole block | 8 | 0 | 2 | 5 | 1 | 0 | 2 | 0 |
@@ -84,8 +84,8 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [789](789.md) | Seventh to Eighth Avenue, W 39th to W 40th: whole block | 23 | 0 | 9 | 13 | 1 | 0 | 10 | 0 |
 | [796](796.md) | Sixth to Seventh Avenue, W 20th to W 21st: whole block | 23 | 0 | 1 | 21 | 0 | 1 | 8 | 0 |
 | [797](797.md) | Sixth to Seventh Avenue, W 21st to W 22nd: whole block | 30 | 0 | 4 | 23 | 3 | 0 | 5 | 0 |
-| [798](798.md) | Sixth to Seventh Avenue, W 22nd to W 23rd: whole block | 28 | 0 | 4 | 18 | 5 | 1 | 13 | 0 |
-| [799](799.md) | Sixth to Seventh Avenue, W 23rd to W 24th: whole block | 27 | 0 | 2 | 23 | 2 | 0 | 16 | 0 |
+| [798](798.md) | Sixth to Seventh Avenue, W 22nd to W 23rd: whole block | 28 | 0 | 4 | 18 | 5 | 1 | 14 | 0 |
+| [799](799.md) | Sixth to Seventh Avenue, W 23rd to W 24th: whole block | 27 | 0 | 4 | 21 | 2 | 0 | 16 | 0 |
 | [800](800.md) | Sixth to Seventh Avenue, W 24th to W 25th: whole block | 34 | 0 | 0 | 33 | 1 | 0 | 4 | 0 |
 | [801](801.md) | Sixth to Seventh Avenue, W 25th to W 26th: whole block | 30 | 0 | 1 | 28 | 1 | 0 | 5 | 0 |
 | [802](802.md) | Sixth to Seventh Avenue, W 26th to W 27th: whole block | 32 | 0 | 0 | 31 | 1 | 0 | 7 | 0 |
@@ -105,7 +105,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 13 | 13 | 0 | 0 | 20 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
 | [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | | **2152** | 80 | 368 | 1601 | 70 | 33 | 730 | 0 |
+| **All** | | **2152** | 80 | 372 | 1597 | 70 | 33 | 731 | 0 |
 
 ## Checked by the lead
 

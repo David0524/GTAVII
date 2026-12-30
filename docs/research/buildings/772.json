@@ -505,7 +505,12 @@
    "1931": "A small two-story brick building and an open yard behind a wall. The blank front of the 1980s is later."
   },
   "sides": "Lower than No. 248.",
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Savings bank branch",
+    "year": "from 1945 or 1948"
+   }
+  ],
   "changes": "",
   "photos": [
    {
@@ -529,13 +534,24 @@
   "openQuestions": [
    "Use in 1974: not known",
    "Records say altered 1973: is this front of that year?",
-   "When the blank front was built: after March 1931, before the 1980s photo"
+   "When the blank front was built: after March 1931, before the 1980s photo",
+   "Answered in part: the blank front came with the bank branch of 1945 to 1948, so it stood in 1974"
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has an invented five-storey tenement (stand-in).",
   "grade": 1,
   "visibility": 0.029,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later.",
+  "records": [
+   {
+    "link": "http://nysonglines.com/23st.htm",
+    "what": "Built in 1948 as a branch of a savings bank"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2018/05/the-william-o-kent-house-254-west-23rd.html",
+    "what": "A savings bank built its branch here in 1945"
+   }
+  ]
  },
  {
   "lot": {
@@ -558,7 +574,12 @@
    "1931": "Same upper floors, three bays under stone hoods, cornice. A high stoop led to the parlor floor then; the showroom window came later."
   },
   "sides": "Party walls.",
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Florist",
+    "year": "by the 1960s; 1974 not stated"
+   }
+  ],
   "changes": "",
   "photos": [
    {
@@ -588,7 +609,13 @@
   "verdictWhy": "The game has an invented one-storey shop (stand-in).",
   "grade": 1,
   "visibility": 0.006,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "records": [
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2018/05/the-william-o-kent-house-254-west-23rd.html",
+    "what": "House of the early 1850s; cast iron shop front and iron stair since 1887; a florist had the shop by the 1960s; restaurant from 1987"
+   }
+  ]
  },
  {
   "lot": {
@@ -611,7 +638,12 @@
    "1931": "Other fronts stood here: 256 was a tall narrow loft of seven floors with arched windows, 258 to 262 were four- and five-story houses with cornices and stoops. The flat gray front of the 1980s is a later rebuilding."
   },
   "sides": "The lot reaches through to W 22nd.",
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Discotheque at 256",
+    "year": "1972 to 1976"
+   }
+  ],
   "changes": "",
   "photos": [
    {
@@ -640,7 +672,13 @@
   "verdictWhy": "The game has a cast-iron loft.",
   "grade": 1,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "records": [
+   {
+    "link": "http://nysonglines.com/23st.htm",
+    "what": "256: restaurant until 1970, a disco 1972 to 1976, later a small theater"
+   }
+  ]
  },
  {
   "lot": {

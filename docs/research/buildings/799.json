@@ -189,10 +189,16 @@
   "use": "Flats or small lofts over a shop",
   "front": {
    "material": "Dark brown brick with patterned panels",
-   "layout": "Two wide triple windows a storey, plain parapet, entrance under a small canopy"
+   "layout": "Two wide triple windows a storey, plain parapet, entrance under a small canopy",
+   "above the shop, original": "Brown brick laid in diamond and herringbone patterns; four-story twisted rope columns of terra cotta with an eagle on each of two; a terra cotta name panel between leaf tiles."
   },
   "sides": "-",
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Not found; a record company in the 1940s and 50s",
+    "year": "none for 1974"
+   }
+  ],
   "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
   "photos": [
    {
@@ -204,7 +210,7 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The number of storeys is from the tax record; it cannot be counted in the photograph",
    "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
@@ -213,7 +219,13 @@
   "verdictWhy": "Storeys right.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "records": [
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2011/11/busy-little-traffic-building-no-163.html",
+    "what": "Built from plans of 1927, six floors; street level later modernized, date not given"
+   }
+  ]
  },
  {
   "lot": {
@@ -317,7 +329,8 @@
   "use": "Lofts over shops",
   "front": {
    "material": "Pale rusticated stone base of three storeys, darker brick or terra cotta shaft",
-   "layout": "Arched entrance bays at both ends of the base, a balcony line over it, seven to eight storeys of narrow windows between piers, an ornamental crown of two storeys, cornice"
+   "layout": "Arched entrance bays at both ends of the base, a balcony line over it, seven to eight storeys of narrow windows between piers, an ornamental crown of two storeys, cornice",
+   "about 1930": "Same tall loft: banded stone base, plain shaft, arched top row under a deep cornice; bare pale side wall to the east with a few windows, a water tank on the roof."
   },
   "sides": "West wall painted white at the top.",
   "shops1974": [],
@@ -330,11 +343,28 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711673f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711673f-b",
+    "date": "about 1930",
+    "shows": "North side of W 23rd with the old theater, from the southeast",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711673f-d",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711673f-d",
+    "date": "1935",
+    "shows": "The same, closer",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Height right; base, balcony and crown missing.",
@@ -376,13 +406,28 @@
   ],
   "confidence": "D",
   "openQuestions": [
-   "What stood here in summer 1974: old houses, a cleared lot or a building site"
+   "What stood here in summer 1974: old houses, a cleared lot or a building site",
+   "The theater is said to have burned in 1937; what followed on its plot until the building site of the late 1970s is still not found"
   ],
   "verdict": "wrong building",
   "verdictWhy": "The map has the building that opened in 1980 (Selis Manor). It does not belong in summer 1974. What stood here then was not found.",
   "grade": 1,
   "visibility": 0.137,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "records": [
+   {
+    "link": "http://nysonglines.com/23st.htm",
+    "what": "Opened in 1980 on the site of the theater of 1888, by this guide at 135"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711673f-b",
+    "what": "About 1930 and 1935: from the west four-story houses, the wide theater, a six-floor loft with arched top windows"
+   },
+   {
+    "link": "https://urbanarchive.org/city/ny/s/089ffa23-aa3d-4cf3-be7a-ae2e7cac872d",
+    "what": "A search result says the theater was destroyed by fire in 1937; page not opened"
+   }
+  ]
  },
  {
   "lot": {

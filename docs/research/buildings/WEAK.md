@@ -102,7 +102,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 746 | 355 West 22 Street |  | 1984 | C | not compared |
 | 746 | 347 West 22 Street |  | 1981 | C | not compared |
 | 746 | 326 West 23 Street |  | 1984 | C | not compared |
-| 746 | 368 West 23 Street |  | 1982 | C | not compared |
 | 746 | 334 West 23rd Street |  | 1985 | C | not compared |
 | 746 | 358 West 23rd Street |  | 1981 | C | not compared |
 | 746 | 344 West 23rd Street | 1985 |  | E | not compared |

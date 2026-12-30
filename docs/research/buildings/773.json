@@ -73,7 +73,12 @@
    "1930": "Same six bays in two houses, four floors, metal cornice; the west one pale, the east one bare brick then."
   },
   "sides": "-",
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Bar with live music at 267",
+    "year": "1974 and 1975"
+   }
+  ],
   "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
   "photos": [
    {
@@ -103,7 +108,13 @@
   "verdictWhy": "The game has a low shop of two storeys; the 9 m of today's survey is after a later rebuilding.",
   "grade": 1,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "records": [
+   {
+    "link": "http://nysonglines.com/23st.htm",
+    "what": "267: bar and music place, 1974 and 1975"
+   }
+  ]
  },
  {
   "lot": {

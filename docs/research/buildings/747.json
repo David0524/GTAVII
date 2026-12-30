@@ -13,9 +13,19 @@
   "storeys": "1 to 2, and towers of about 21",
   "footprint": null,
   "use": null,
-  "front": "Penn South: a cinema with a blank white front, dark canopy and a white marquee stands on W 23rd between two brown-red brick towers with balconies.",
+  "front": {
+   "as in the 1980s photo": "Penn South: a cinema with a blank white front, dark canopy and a white marquee stands on W 23rd between two brown-red brick towers with balconies.",
+   "the box": "One closed box, no office windows. Toward the street white ribbed panels in wide smooth fields, with tall dark strips of glass between them from the sidewalk to the roof (three or four strips, all in the western part); the eastern part is higher, blank, white, and carries the entrance.",
+   "entrance": "Deep dark opening at the sidewalk under a flat dark canopy; at the canopy's west end a tall white letter board of five lines facing up the street, a dark panel beside it, a flag on a slanting pole above.",
+   "around it": "Trees and hedges behind a low fence on both sides; the towers stand free. Tower brick in this photograph is an even warm brown with pale floor lines, not red."
+  },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Movie house opened in February 1963, one hall; a theater company played here from 1974 to 1984 by one guide, month not given",
+    "year": "1963 to 1984"
+   }
+  ],
   "changes": null,
   "photos": [
    {
@@ -32,12 +42,21 @@
     "what": "Campus plan of Penn South, page 10 (FIG. 2): names the low buildings",
     "link": "https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Programs/BOE/Early-Design-Support-Program/NYSERDA-Early-Design-Support---MRH-Penn-South---In-the-Era-of-Decarbonization.pdf",
     "page": "10"
+   },
+   {
+    "what": "Opened February 1963 as a movie house, one screen until December 1984",
+    "link": "https://cinematreasures.org/theaters/2097"
+   },
+   {
+    "what": "Home of a theater company 1974 to 1984",
+    "link": "http://nysonglines.com/23st.htm"
    }
   ],
   "confidence": "C",
   "openQuestions": [
    "Name of the cinema in 1974",
-   "The city's outline takes in the canopy over the sidewalk; masses/747.json has the walls alone."
+   "The city's outline takes in the canopy over the sidewalk; masses/747.json has the walls alone.",
+   "Whether films or plays were given in July 1974"
   ],
   "verdict": "wrong front",
   "verdictWhy": "The map's block runs out over the sidewalk to z -41.6, because the city outline includes the canopy. In the photo only a canopy and marquee are there, the sidewalk is free below them.",

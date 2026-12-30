@@ -986,7 +986,12 @@
   "use": null,
   "front": "Dark tan brick, even windows; stands beside a white eight-story loft.",
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Catholic guest house, with 330 and 332",
+    "year": "1906 through most of the century"
+   }
+  ],
   "changes": null,
   "photos": [
    {
@@ -998,9 +1003,16 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "link": "http://daytoninmanhattan.blogspot.com/2021/02/the-john-ward-house-328-west-23rd-street.html",
+    "what": "328 and 330 are twin houses of the early 1850s, brownstone, run with 332 as a Catholic guest house from 1906; stoop removed 1928, a stained glass window in the old doorway 1941; the trim shaved flat by the 2000s"
+   }
+  ],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "Whether the window trim was already shaved off in 1974"
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 16.7 m here, without a front of its own yet. Height fits.",
   "grade": null,
@@ -1023,7 +1035,12 @@
   "use": null,
   "front": "Tan-red brick, brown lintels, an upright sign, brown carved doorway.",
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Funeral chapel",
+    "year": "about 1940 to the 1980s"
+   }
+  ],
   "changes": null,
   "photos": [
    {
@@ -1035,8 +1052,13 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
-  "confidence": "C",
+  "records": [
+   {
+    "link": "http://daytoninmanhattan.blogspot.com/2024/08/the-john-scott-boyd-house-336-west-23rd.html",
+    "what": "House of about 1855; stoop gone by 1940; the two lower floors rebuilt about 1940 as a funeral chapel, the old doorway made a stained glass window, still there in a 1983 photo"
+   }
+  ],
+  "confidence": "B",
   "openQuestions": [],
   "verdict": "wrong front",
   "verdictWhy": "The map has a building of 25.1 m here, without a front of its own yet. The photo shows 4 stories.",
@@ -1060,7 +1082,12 @@
   "use": null,
   "front": "Pale stone lower half with one great round arch between two doors, red brick above with white columned windows, white cornice: a chapel or club.",
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Funeral home",
+    "year": "from 1957"
+   }
+  ],
   "changes": null,
   "photos": [
    {
@@ -1072,7 +1099,12 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "link": "http://daytoninmanhattan.blogspot.com/2024/08/the-john-scott-boyd-house-336-west-23rd.html",
+    "what": "A funeral home here from 1957"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",
@@ -1316,10 +1348,13 @@
   "built": "1900 (city tax record, not checked)",
   "demolished": null,
   "heightM": null,
-  "storeys": 4,
+  "storeys": "5 (four window rows over the shop, counted on both photos)",
   "footprint": null,
   "use": null,
-  "front": "Corner of Ninth: red-orange brick, dark cornice, fire escape, shop round the corner.",
+  "front": {
+   "1980s": "Corner of Ninth: red-orange brick, dark cornice, fire escape, shop round the corner.",
+   "1941": "Same corner house: four window rows over the shop, one deep cornice round both sides, fire escapes on the W 23rd front. The avenue side was painted pale then."
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1331,11 +1366,21 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710342f",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710342f",
+    "date": "18 June 1941",
+    "shows": "East side of Ninth Avenue south of W 23rd, from the northwest",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 19.6 m here, without a front of its own yet. Height fits.",
   "grade": null,

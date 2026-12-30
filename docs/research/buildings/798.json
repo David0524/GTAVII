@@ -144,7 +144,13 @@
   "verdict": "not compared",
   "verdictWhy": "The 1980s photograph shows the building of 1987 going up. Nothing found yet on what stood here in 1974.",
   "grade": null,
-  "visibility": 0.037
+  "visibility": 0.037,
+  "records": [
+   {
+    "link": "http://nysonglines.com/23st.htm",
+    "what": "118-122: an apartment building of 1988"
+   }
+  ]
  },
  {
   "lot": {
@@ -850,12 +856,13 @@
   "name": null,
   "built": "unknown (record says 1950, doubtful)",
   "demolished": null,
-  "heightM": null,
-  "storeys": "7 or more (seen only at the edges of neighbors' photos)",
+  "heightM": 21.5,
+  "storeys": "5 in 1974 (the sixth floor and mezzanine are of 1990)",
   "footprint": null,
   "use": "Unknown",
   "front": {
-   "west23": "Ornate brownstone-colored front with stacked projecting bay windows, seen beside No. 134; plain brick side wall seen over the parking lot at 142-146."
+   "west23": "Ornate brownstone-colored front with stacked projecting bay windows, seen beside No. 134; plain brick side wall seen over the parking lot at 142-146.",
+   "upper floors": "Red brick with terra cotta panels, bands and engaged columns on the second floor, traces of limestone; large studio windows, stacked projecting bays."
   },
   "sides": null,
   "shops1974": [],
@@ -878,17 +885,23 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2013/09/the-1888-artist-artisan-institute-bldg.html",
+    "what": "1888, five floors; a sixth floor and mezzanine were added in 1990"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [
    "That the tall neighbor is 136-140 (worked out from the lot order)",
    "Stories and bays"
   ],
-  "verdict": "not compared",
-  "verdictWhy": "The map has a building of 26.8 m here, without a front of its own yet. The photos of old lots 62 and 66 show a tall building beside them; the height fits.",
-  "grade": null,
+  "verdict": "wrong front",
+  "verdictWhy": "The map has 26.8 m, the building with the floor added in 1990. In 1974 it had five floors: about 21 to 22 m (estimate).",
+  "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "heightSource": "estimate: today's 26.8 m less the sixth floor and mezzanine of 1990"
  },
  {
   "lot": {
@@ -904,15 +917,28 @@
   "storeys": "7 (city tax record; no photo)",
   "footprint": null,
   "use": "Unknown",
-  "front": {},
+  "front": {
+   "whole front": "Two-story stone shop floor; four floors of beige brick; a white terracotta top floor with shields and crests, a blind battlement and an eagle."
+  },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Dog obedience school",
+    "year": "1970s, year not given"
+   }
+  ],
   "changes": "",
   "photos": [],
-  "records": [],
+  "records": [
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2016/11/edwardian-gothic-no-158-west-23rd-street.html",
+    "what": "Completed 1911, seven floors; no change described between 1935 and 1985"
+   }
+  ],
   "confidence": "D",
   "openQuestions": [
-   "Front and true height"
+   "Front and true height",
+   "No photograph before the 2000s seen: likely unchanged, not proven"
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 24.3 m here, without a front of its own yet. No photo identified; the record gives 7 floors.",
