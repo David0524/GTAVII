@@ -77,3 +77,14 @@ Steam rises by itself over `coffee`, `cup_held`, `coffee_paper`, `beef_soup`, `s
 ## Bakery (sheet `bakery`)
 
 `doughnut`, `bagel`, `cake_slice` on a small plate (with item pictures), `cake_stand` (six slices of eight under glass, 0.30 across, 0.24 high), and Zelnick's `deli_bagels`, `deli_rolls`, `deli_loaves`, `deli_sausages`. NVIDIA's models, CC-BY 4.0. They stand in their own groups: `interior.herald_lunch_counter#cake`, `interior.zelnicks#bread`. `doughnut` moved here from `more`: it no longer shares a call with that sheet.
+
+## The pretzel torn in three (M32)
+
+`pretzel_held` is the whole one. `pretzel_torn_a`, `_b` (the two lobes) and `_c` (the knot with both ends) are the same pretzel torn; `pretzel_torn_a_end`, `_b_end`, `_c_end` have one bite gone. Sheet `cart`. Same hand frame as `pretzel_held`: origin where it is held, the piece runs toward +z. Real sizes, about 12 x 10 cm each: a pretzel 16 cm wide does not give smaller ones.
+For a cut without a jump, put the pieces in the whole one's frame (move, then turn about y, radians), y unchanged:
+
+| piece | x | z | yaw |
+|---|---|---|---|
+| a | 0.0693 | 0.0279 | -1.4477 |
+| b | -0.0680 | 0.0318 | 1.5105 |
+| c | -0.0185 | 0.0389 | 2.3641 |

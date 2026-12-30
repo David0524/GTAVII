@@ -139,7 +139,41 @@ def by_hand(name, make, turn):
     for k in range(3):
         it = make(k); [set_co(q[0], turn(co(q[0]))) for q in it]; t = bvh([q[0] for q in it if not q[0].name.startswith('salt')]); res.append(join([arrays(o, tl, t, w, s, in_air(t)) for o, tl, w, s in it]))
     write_dish(f'{out}/{name}.bin', name, res, 'cart', dict(feet=[]))
-by_hand('pretzel_held', pretzel, lambda v: v + [0, -.015, .007])
+lean = pk; pk = full; by_hand('pretzel_held', pretzel, lambda v: v + [0, -.015, .007])
+# ---- the same pretzel torn in three (for the film on the prow): each piece is a stretch of the same strand, so the crust runs on across every tear. All in full detail
+PZ_K = np.array([(-34, -50, 13), (-17, -22, 9), (4, 3, 2), (28, 33, 0), (54, 37, 0), (71, 10, 0), (62, -28, 0), (33, -56, 0), (0, -63, 0), (-33, -56, 0), (-62, -28, 0), (-71, 10, 0), (-54, 37, 0), (-28, 33, 0), (-4, 3, 14), (17, -22, 14), (34, -50, 13)], float) / 1000.; PZ_S = splprep(PZ_K.T, s=2e-6, k=3)[0]
+def strand(t, an, f=1.):
+    """the pretzel's skin at t along the strand and an round it; f < 1 inside it. Also the strand's direction"""
+    t = np.asarray(t, float); q = np.clip(t, 0, 1); c = np.stack(splev(q, PZ_S), -1); d = np.stack(splev(q, PZ_S, der=1), -1); d /= np.linalg.norm(d, axis=-1)[..., None]; r = (.0072 + .0062 * np.exp(-((q - .5) / .20) ** 2)) * (1 + .03 * np.sin(q * 60)) * np.where((q < .004) | (q > .996), .55, 1); sd = np.cross([0, 0, 1.], d); sd /= np.linalg.norm(sd, axis=-1)[..., None]
+    return c + (sd * (r * f * np.cos(an))[..., None]) + np.stack([0 * r, 0 * r, r * .82 + f * r * .86 * np.sin(an) * np.where(np.sin(an) < 0, .92, 1)], -1), d
+def ragged(cut):          # how far each side of the tear lies off its middle, along the strand: both pieces read the same line
+    q = np.random.default_rng(int(cut * 1e4)); ph = q.uniform(0, 6.28, 4); return lambda an: (.0125 + .009 * math.exp(-((cut - .5) / .15) ** 2)) * (.55 * np.sin(an + ph[0]) + .32 * np.sin(2 * an + ph[1]) + .20 * np.sin(5 * an + ph[2]) + .12 * np.sin(9 * an + ph[3]))
+def stretch(k, t0, t1, e0, e1):
+    """a stretch of strand. e: None the pretzel's own end, 'torn', or 'bite'"""
+    b = pk(k, 20, 9, 5); n = max(2, round((t1 - t0) * pk(k, 100, 34, 14))); an = np.linspace(0, 2 * math.pi, b + 1); an[-1] = 0; s_ = np.linspace(0, 1, n + 1)[:, None]; edge = lambda t, e: 0 * an if e is None else ragged(t)(an) if e == 'torn' else .010 * abs(np.sin(an * 1.0 + 1)) - .004; j0, j1 = edge(t0, e0), edge(t1, e1) * (1 if e1 != 'bite' else -1); L_ = (t1 - t0) * n; fade = lambda x: np.clip(1 - x * (t1 - t0) / .05, 0, 1)
+    t = t0 + (t1 - t0) * s_ + j0 * fade(s_) + j1 * fade(1 - s_); P, _ = strand(t, np.broadcast_to(an, t.shape)); uv = PZ(t, np.broadcast_to(np.linspace(0, 1, b + 1), t.shape)); o = grid(P, uv, 'pretzel'); weld(o, 1e-5); outward_tube(o, P); r = [(o, TA, .62, .08)]
+    for t_, j, e, sgn in ((t0, j0, e0, -1), (t1, j1, e1, 1)):          # the crumb: pulled out in tufts where it tore, pressed smooth and hollow where it was bitten
+        if e is None: continue
+        m = pk(k, 7, 3, 1); q = np.random.default_rng(int(t_ * 1e4) + (sgn > 0)); ph = q.uniform(0, 6.28, 6); G, T = [], []
+        for f in np.linspace(1, 0, m + 1):
+            x, y = f * np.cos(an), f * np.sin(an); lump = .5 * np.sin(x * 5 + ph[0]) * np.sin(y * 6 + ph[1]) + .4 * np.sin(x * 11 + ph[2] + y * 4) * np.sin(y * 12 + ph[3]) + .3 * np.sin(x * 19 + ph[4]) * np.sin(y * 17 + ph[5]); g = (1 - f ** 2) ** .5; p_, d_ = strand(t_ + j * f, an, f * .985); h = (.0030 + .0034 * lump) * g * (1 + .9 * math.exp(-((t_ - .5) / .2) ** 2)) if e == 'torn' else (-.0042 + .0007 * lump) * g; G.append(p_ + d_ * (sgn * h)[:, None] if np.ndim(h) else p_ + d_ * sgn * h); T.append(CRUMB(.5 + .42 * x, .5 + .42 * y))
+        c = grid(G, T, 'crumb'); weld(c, 1e-5); mid = strand(np.array([t_ - sgn * .06]), np.array([0.]), 0.)[0][0]; outward(c, mid); r.append((c, TB, .16, .45))
+    if k < 2:          # the whole one's own grains, those that lie on this stretch
+        q = np.random.default_rng(710); a = pk(k, 84, 30, 16); pts = []
+        for _ in range(pk(k, 120, 26)):
+            t_, a_ = int(q.integers(2, a - 1)) / a, q.uniform(.45, 2.7)
+            if t0 + .02 < t_ < t1 - .02: pts.append(strand(np.array([t_]), np.array([a_]))[0][0])
+        if pts: r.append((bits(pts, .0011, .0020 if k == 0 else .0028, SALT, 711), TB, .35, .6))
+    return r
+CUTS = .215, .478, .80
+PIECE = {'a': ([(CUTS[0], CUTS[1], 'torn', 'torn')], .335, (0, CUTS[1] - .085)), 'b': ([(CUTS[1], CUTS[2], 'torn', 'torn')], .655, (0, CUTS[2] - .075)), 'c': ([(0, CUTS[0], None, 'torn'), (CUTS[2], 1, 'torn', None)], .055, (0, CUTS[0] - .055))}
+for q_, (runs, grip, (at_i, bite)) in PIECE.items():
+    hold = strand(np.array([grip]), np.array([0.]), 0.)[0][0]; mid = np.mean([strand(np.linspace(a, b, 40), np.zeros(40), 0.)[0].mean(0) for a, b, *_ in runs], axis=0); w = mid - hold; turn_ = -math.pi / 2 - math.atan2(w[1], w[0]); R_ = np.array([[math.cos(turn_), -math.sin(turn_), 0], [math.sin(turn_), math.cos(turn_), 0], [0, 0, 1]]); lay_ = lambda v, hold=hold, R_=R_: (v - [hold[0], hold[1], 0]) @ R_.T + [0, 0, .007]
+    for tail, cutb in (('', 0), ('_end', 1)):
+        rr = [(a, (bite if cutb and i == at_i else b), e, ('bite' if cutb and i == at_i else f)) for i, (a, b, e, f) in enumerate(runs)]; by_hand(f'pretzel_torn_{q_}{tail}', lambda k, rr=rr: [z for r in rr for z in stretch(k, *r)], lay_)
+    # where the piece lies in the whole one's frame (pretzel_held): move, then turn about y
+    print('place', q_, 'x %.4f z %.4f yaw %.4f' % (hold[0], -(hold[1] - .015), -turn_))
+pk = lean
 def cup_shut(k):          # on a table nobody sees that it has no bottom
     n = pk(k, 24, 12, 6); a = np.linspace(0, 2 * math.pi, n, endpoint=False); o = new_mesh('base', [(0, 0, .004)] + [(.0258 * math.cos(t), .0258 * math.sin(t), .004) for t in a], [(0, 1 + (j + 1) % n, 1 + j) for j in range(n)], [WAX(.5 + .4 * math.cos(t), .5 + .4 * math.sin(t)) for t in [0, *a]]); return cup_(k) + [(o, TB, .3, .15)]
 by_hand('coffee_paper_held', cup_shut, lambda v: np.c_[.046 - v[:, 2], v[:, 1] * .933, .030 + v[:, 0] * .933])
