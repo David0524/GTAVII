@@ -866,16 +866,16 @@
       "style": "wall"
     },
     {
-      "id": "shopsign.terminal_barbers",
-      "name": "Terminal Barbers",
+      "id": "shopsign.trim_before_train",
+      "name": "Trim Before Train",
       "trade": "barber",
       "street": "W 32nd St",
       "block": "6th-7th",
-      "storefront": "TERMINAL BARBERS · 6 CHAIRS",
+      "storefront": "TRIM BEFORE TRAIN · 6 CHAIRS",
       "wallSign": [
-        "TERMINAL BARBERS",
+        "TRIM BEFORE TRAIN",
         "SHAVE · HAIRCUT · SHINE",
-        "IT'S THE STATION WE MEAN"
+        "WE KNOW THE TIMETABLE"
       ],
       "style": "wall"
     },
@@ -1020,14 +1020,14 @@
       "style": "wall"
     },
     {
-      "id": "shopsign.tick_talk_watches",
-      "name": "Tick & Talk Watches",
+      "id": "shopsign.slow_by_five_watches",
+      "name": "Slow by Five Watches",
       "trade": "watches",
       "street": "Broadway",
       "block": "28th-29th",
-      "storefront": "TICK & TALK · WATCHES WHOLESALE",
+      "storefront": "SLOW BY FIVE · WATCHES WHOLESALE",
       "wallSign": [
-        "TICK & TALK",
+        "SLOW BY FIVE",
         "WATCHES BY THE DOZEN",
         "RIGHT TWICE A DAY"
       ],

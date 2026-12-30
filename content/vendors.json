@@ -48,9 +48,9 @@
     },
     {
       "id": "brand.sunrise_cart",
-      "name": "Sunrise Coffee & Roll",
+      "name": "Sunrise, Regardless",
       "type": "coffee_cart",
-      "umbrella": "SUNRISE · COFFEE & ROLL",
+      "umbrella": "SUNRISE, REGARDLESS · COFFEE & ROLL",
       "umbrellaLook": "orange",
       "cart": "COFFEE 20¢ · BUTTERED ROLL 15¢ · DANISH 30¢",
       "check": "generic descriptive; not searched (weak)"

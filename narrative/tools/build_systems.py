@@ -112,10 +112,10 @@ W("cast_service.json", {"_note": "Service-tier characters for systems (precincts
 
 # ------------------------------------------------------------------ items: weapons (invented makers), ammo, consumables, keys, evidence
 weapons = {"_note": "Invented makers and models by tier (street / service / quality). No real makers, models or trademarks. Stats are Gameplay's; narrative gives names, period price, flavour and where it's found. No functional or instructional detail (content rule 6).",
- "makers": [{"name": n, "check": WEAK} for n in ["Hartwell Arms", "Ferrante Arms", "Lyle-Brandt", "Akers", "Halvorsen", "Boone", "Delacroix"]],
+ "makers": [{"name": n, "check": WEAK} for n in ["Hartwell Arms", "Ferrante Arms", "Lyle-Brandt", "Akers", "Halvorsen", "Tuckett", "Delacroix"]],
  "weapons": [
   {"id": "item.akers_25_vestpocket", "name": "Akers .25 “Vestpocket”", "tier": "street", "class": "pocket pistol", "price": 25, "where": ["fences", "the Deuce (street sale)"], "flavour": "Fits in a sock. Misses in a sock."},
-  {"id": "item.boone_22_parlor", "name": "Boone .22 “Parlor”", "tier": "street", "class": "small revolver", "price": 30, "where": ["pawnshops"], "flavour": "Grandfather's target gun, pawned twice."},
+  {"id": "item.boone_22_parlor", "name": "Tuckett .22 “Parlor”", "tier": "street", "class": "small revolver", "price": 30, "where": ["pawnshops"], "flavour": "Grandfather's target gun, pawned twice."},
   {"id": "item.mercer_38_pocketbook", "name": "Halvorsen .38 “Pocketbook”", "tier": "street", "class": "snub-nose revolver", "price": 45, "where": ["fences", "Delphine's bag (start of game)"], "flavour": "Delphine's. Five shots, short barrel, heavy for its size."},
   {"id": "item.revolver_service", "name": "Hartwell .38 “Patrolman”", "tier": "service", "class": "service revolver", "price": 110, "where": ["M7 (Mayhew returns Teddy's)", "the gun shop on W 38th St"], "flavour": "Six shots, four-inch barrel. Teddy's old service piece, oiled by Mayhew for two years."},
   {"id": "item.ferrante_12_farmhand", "name": "Ferrante 12-gauge “Farmhand”", "tier": "service", "class": "pump shotgun", "price": 95, "where": ["the gun shop", "the Carriers' garage (looted)"], "flavour": "Built for Ohio barns, sold on Ninth Avenue."},
@@ -242,7 +242,7 @@ W("economy.json", {"_note": "Free-roam money (user: 'Make sure there's a way for
   {"id": "econ.fences", "who": "The Eighth Avenue Loan Office; Marty the fence (invented, W 39th & 9th)", "where": ["biz.pawn_8th", "W 39th St & 9th Ave"], "pays": "30–50% of value", "wants": "a weekly want list: watches, radios, a fur (!), cameras"},
   {"id": "econ.chop_shop", "who": "The Dyer Avenue Dukes' chop shop", "where": "W 36th St & 9th Ave (garage)", "pays": "$100–600 per car on the weekly list", "note": "Car theft is Gameplay's system; narrative gives the list and the owner, 'Cuffs' Delaney (invented)."},
   {"id": "econ.numbers", "who": "char.earl_poole", "where": "loc.poole_shine", "pays": "runner pay $10 a day; the street number is the last three digits of the track handle printed in the paper (no legal daily number until 1980)", "links": "activity.numbers_slips"},
-  {"id": "econ.otb", "name": "Eighth Avenue Teletrack", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
+  {"id": "econ.otb", "name": "Eighth Avenue Telehoof", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
   {"id": "econ.card_games", "where": ["Kafeneio Kastoria (tavli and cards)", "the Shamrock Rail back room (poker, cops)", "a pool hall over a W 40th St storefront (invented: Corner Pocket Billiards)"], "pays": "stake-based"},
   {"id": "econ.fight_cards", "where": "Madison Square Garden (invented fighters)", "pays": "bets; Teddy can work the door", "fighters": ["'Iron' Eddie Mallory", "Benny 'The Bell' Okoro", "Ray 'Sailor' Dempster", "Luis 'Cha-Cha' Ortiz"]},
   {"id": "econ.businesses_for_sale", "items": [

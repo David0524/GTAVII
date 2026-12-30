@@ -2397,8 +2397,8 @@
         "any"
       ],
       "mission": "mission.side_otb_tips",
-      "title": "The Teletrack Tip",
-      "note": "Eighth Avenue Teletrack",
+      "title": "The Telehoof Tip",
+      "note": "Eighth Avenue Telehoof",
       "side": true,
       "when": {
         "sideFound": "mission.side_otb_tips"

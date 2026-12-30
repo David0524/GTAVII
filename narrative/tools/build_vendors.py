@@ -21,7 +21,7 @@ BRANDS = [
   "umbrellaLook": "red, white and green", "cart": "LEMON · CHERRY · RAINBOW · PAPER CUPS", "check": "cleared: exact-name search (Nov 2026), none found"},
  {"id": "brand.hot_nuts_harry", "name": "Hot Nuts Harry", "type": "nut_roaster", "umbrella": None, "umbrellaLook": None,
   "cart": "HONEY ROASTED · CASHEWS · PEANUTS · ALMONDS", "check": "descriptive nickname; not searched (weak)"},
- {"id": "brand.sunrise_cart", "name": "Sunrise Coffee & Roll", "type": "coffee_cart", "umbrella": "SUNRISE · COFFEE & ROLL",
+ {"id": "brand.sunrise_cart", "name": "Sunrise, Regardless", "type": "coffee_cart", "umbrella": "SUNRISE, REGARDLESS · COFFEE & ROLL",
   "umbrellaLook": "orange", "cart": "COFFEE 20¢ · BUTTERED ROLL 15¢ · DANISH 30¢", "check": "generic descriptive; not searched (weak)"},
 ]
 # 1974 prices: sources are period norms (NYC street food, cigarettes ~60¢ a pack with city tax). Narrative's best estimate; recheck in sensitivity/period read.

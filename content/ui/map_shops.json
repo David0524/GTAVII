@@ -97,7 +97,7 @@
    "id": "map.orbit",
    "source": "biz.orbit",
    "cat": "bar",
-   "name": "The Orbit Lounge",
+   "name": "The Re-Entry Lounge",
    "at": "8th Ave & W 41st St",
    "note": "Bar",
    "reveal": [
@@ -344,7 +344,7 @@
    "id": "map.teletrack",
    "source": "interior.teletrack",
    "cat": "service",
-   "name": "Eighth Avenue Teletrack",
+   "name": "Eighth Avenue Telehoof",
    "at": "8th Ave & W 37th St",
    "note": "Horses. Mostly slow ones",
    "reveal": [

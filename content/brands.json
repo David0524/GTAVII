@@ -1333,7 +1333,7 @@
     {
       "id": "brand.the_orbit_lounge",
       "real": "(original)",
-      "name": "The Orbit Lounge",
+      "name": "The Re-Entry Lounge",
       "category": "Bar",
       "similarity": null,
       "joke": "",
@@ -1822,7 +1822,7 @@
     {
       "id": "brand.sunrise_cart",
       "real": "(original)",
-      "name": "Sunrise Coffee & Roll",
+      "name": "Sunrise, Regardless",
       "category": "street vendor",
       "similarity": null,
       "joke": "",
@@ -1885,7 +1885,7 @@
     {
       "id": "brand.gotham_nights",
       "real": "(original)",
-      "name": "Gotham Nights",
+      "name": "Second Show",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -1950,7 +1950,7 @@
     {
       "id": "brand.ballpark",
       "real": "(original)",
-      "name": "Ballpark",
+      "name": "Ballpark Figure",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -1963,7 +1963,7 @@
     {
       "id": "brand.stargazer",
       "real": "(original)",
-      "name": "Stargazer",
+      "name": "Saturn Did It",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2076,7 +2076,7 @@
     {
       "id": "brand.mag_snapshot",
       "real": "(original)",
-      "name": "Snapshot",
+      "name": "Say Cheddar",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2120,7 +2120,7 @@
     {
       "id": "brand.mag_fire_rescue",
       "real": "(original)",
-      "name": "Fire & Rescue",
+      "name": "Bells & Ladders",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2142,7 +2142,7 @@
     {
       "id": "brand.mag_stitch",
       "real": "(original)",
-      "name": "Stitch",
+      "name": "Thimble Monthly",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2164,7 +2164,7 @@
     {
       "id": "brand.mag_jazz_notes",
       "real": "(original)",
-      "name": "Jazz Notes",
+      "name": "Fourth Set",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2186,7 +2186,7 @@
     {
       "id": "brand.mag_garden_gate",
       "real": "(original)",
-      "name": "Garden Gate",
+      "name": "Mostly Weeds",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2364,7 +2364,7 @@
     {
       "id": "brand.whirligig_mfg_co",
       "real": "(original)",
-      "name": "Whirligig Mfg. Co.",
+      "name": "Wobbledy Mfg. Co.",
       "category": "toy firm (Toy Center directory)",
       "similarity": null,
       "joke": "",
@@ -2443,7 +2443,7 @@
     {
       "id": "brand.boone",
       "real": "(original)",
-      "name": "Boone",
+      "name": "Tuckett",
       "category": "gun maker",
       "similarity": null,
       "joke": "",
@@ -2816,6 +2816,22 @@
       {
         "was": "Dominick's Red Hots",
         "now": "Little Brother Red Hots"
+      },
+      {
+        "was": "Stitch",
+        "now": "Thimble Monthly"
+      },
+      {
+        "was": "Jazz Notes",
+        "now": "Fourth Set"
+      },
+      {
+        "was": "Garden Gate",
+        "now": "Mostly Weeds"
+      },
+      {
+        "was": "Stargazer",
+        "now": "Saturn Did It"
       }
     ]
   }

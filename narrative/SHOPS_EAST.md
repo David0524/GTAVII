@@ -11,7 +11,7 @@ Every name is invented and every shop is assumed; where it says *later*, the tra
 | 3109 | 168 Fifth Avenue | handbags, wholesale | **CLASP & HANDLE** | NOTHING IN THEM YET | 09:00-17:30, mon-fri |
 | 2560 | 1115 Broadway, W 25th St | novelties, wholesale | **GAG ORDER NOVELTY** | TWELVE LAUGHS MINIMUM | 09:00-17:30, mon-fri |
 | 4355 | 1107 Broadway, W 24th St | cigars and papers, under the toy showrooms | **THE SHOWROOM SMOKE** | FOR BUYERS WHO NEED A MINUTE | 07:30-18:30, mon-fri |
-| 2852 | 1141-1143 Broadway, W 26th St | luncheonette | **ELBOW ROOM LUNCH** | FOURTEEN STOOLS. TWELVE ELBOWS | 06:30-17:00, mon-sat |
+| 2852 | 1141-1143 Broadway, W 26th St | luncheonette | **ELBOWS IN LUNCH** | FOURTEEN STOOLS. TWELVE ELBOWS | 06:30-17:00, mon-sat |
 | 357 | 20 East 23rd Street | stationery and artists' supplies | **BLOT & BLOTTER** | INK · PENS · SECOND THOUGHTS | 09:00-18:00, mon-sat |
 | 358 | 22 East 23rd Street | coffee shop *(later)* | **CHOCK FULL O' NERVES** | COFFEE. SLEEP LATER | 06:30-20:00, mon-sat |
 | 245 | 21 East 26th Street | tailor | **HEM & HAW TAILORS** | HEMS TODAY · HAWS TOMORROW | 08:30-18:00, mon-sat |
@@ -65,7 +65,7 @@ No shop: 424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 4
 | 2835 | 321 Fifth Avenue | umbrellas | **THE DRY SPELL** | BUY IT BEFORE IT RAINS | 09:30-18:00, mon-sat |
 | 900068 | 329 Fifth Avenue | Oriental rugs | **THE COMBED FRINGE** | WE COMB THEM. EVERY MORNING | 09:30-18:00, mon-sat |
 | 4130 | 335-339 Fifth Avenue, E 33rd St | souvenirs | **LOOK UP GIFTS** | THE BUILDING, IN EIGHT SIZES | 09:00-21:00, daily |
-| 190 | 1-3 East 35th Street | buttons and trimmings | **THE SPARE BUTTON** | ONE MISSING? WE HAVE IT | 09:00-17:30, mon-sat |
+| 190 | 1-3 East 35th Street | buttons and trimmings | **POPPED OFF BUTTONS** | ONE MISSING? WE HAVE IT | 09:00-17:30, mon-sat |
 | 3137 | 373 Fifth Avenue, E 35th St | coffee shop | **THE ELEVEN O'CLOCK** | COFFEE 20¢ · SOMETHING WITH IT 35¢ | 06:30-19:00, mon-sat |
 | 4102 | 6-8 East 37th Street | lamps | **SHADES STRAIGHTENED** | WHILE YOU HOLD THE LAMP | 09:30-18:00, mon-sat |
 | 3947 | 16-18 East 30th Street | giftware importer | **CRATE OF BELLS** | TO THE TRADE · EVERY ONE RINGS | 09:00-17:00, mon-fri |
@@ -79,7 +79,7 @@ No shop: 424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 4
 | 900041 | 44 East 29th Street | sign painter *(later)* | **THE SMALL SIGN SHOP** | WE MEANT TO MAKE OURS BIGGER | 08:30-17:00, mon-fri |
 | 900042 | 36 East 29th Street | rubber stamps and seals *(later)* | **PAID IN FULL STAMPS** | ALSO: VOID · RUSH · SORRY | 08:30-17:00, mon-fri |
 | 900043 | 34 East 29th Street | carpets *(later)* | **WALL TO ALMOST WALL** | REMNANTS, MEASURED TWICE | 09:00-18:00, mon-sat |
-| 900044 | 30 East 29th Street | small hotel *(later)* | **HOTEL TUCKAWAY** | ROOMS · QUIET AFTER TEN | 00:00-23:59, daily |
+| 900044 | 30 East 29th Street | small hotel *(later)* | **HOTEL TIPTOE** | ROOMS · QUIET AFTER TEN | 00:00-23:59, daily |
 | 3517 | 414 Park Avenue South | used office furniture | **DESKS BY THE POUND** | DRAWERS CHECKED FOR LETTERS | 09:00-17:30, mon-fri |
 | 3518 | 416 Park Avenue South | typewriter repairs | **THE STUCK KEY** | TYPEWRITERS M NDED | 08:30-17:30, mon-fri |
 | 900039 | 418 Park Avenue South | delicatessen | **PAPER PLATE DELI** | HEAVY SANDWICH? TAKE TWO PLATES | 06:30-18:00, mon-sat |
@@ -108,7 +108,7 @@ No shop: 281 Fifth Avenue (4030): NOSHMAN, already named; 15-19 East 30th Street
 | 1197 | 14 West 23rd Street | upholstery cloth | **THE PLUMP CUSHION** | SPRINGS TIED WHILE YOU SIT | 09:00-18:00, mon-sat |
 | 2442 | 16 West 23rd Street | copying and printing *(later)* | **SAME THING AGAIN** | COPIES 10¢ · COPIES 10¢ | 08:30-18:00, mon-fri |
 | 1923 | 20 West 23rd Street | trusses and canes | **STAND UP STRAIGHT** | CANES · BRACES · ENCOURAGEMENT | 09:00-17:30, mon-sat |
-| 3409 | 22 West 23rd Street | hamburgers *(later)* | **THE FLAT PATTY** | BURGER 45¢ · PRESSED WHILE YOU WAIT | 07:00-22:00, daily |
+| 3409 | 22 West 23rd Street | hamburgers *(later)* | **SQUASHED & SERVED** | BURGER 45¢ · PRESSED WHILE YOU WAIT | 07:00-22:00, daily |
 | 3651 | 24 West 23rd Street | pianos, secondhand | **MOST OF THE KEYS** | UPRIGHTS FROM $90 · STOOLS EXTRA | 10:00-18:00, mon-sat |
 | 3242 | 26 West 23rd Street | dance and theater shoes | **TAP TWICE** | TAPS PUT ON · TAPS TAKEN OFF | 10:00-18:00, mon-sat |
 | 1462 | 28-30 West 23rd Street | office paper, wholesale | **REAM & REASON** | FIVE HUNDRED SHEETS. COUNT THEM | 09:00-17:00, mon-fri |

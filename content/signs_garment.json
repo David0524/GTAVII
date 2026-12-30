@@ -505,14 +505,14 @@
       "style": "wall"
     },
     {
-      "id": "shopsign.silver_lining_co",
-      "name": "Silver Lining Co.",
+      "id": "shopsign.nobody_sees_it_co",
+      "name": "Nobody Sees It Co.",
       "trade": "linings",
       "street": "W 38th St",
       "block": "7th-8th",
-      "storefront": "SILVER LINING CO.",
+      "storefront": "NOBODY SEES IT CO.",
       "wallSign": [
-        "SILVER LINING",
+        "NOBODY SEES IT",
         "LININGS · INTERFACING",
         "EVERY COAT HAS ONE"
       ],
@@ -1282,14 +1282,14 @@
       "style": "wall"
     },
     {
-      "id": "shopsign.the_standing_room",
-      "name": "The Standing Room",
+      "id": "shopsign.eat_upright",
+      "name": "Eat Upright",
       "trade": "lunch counter",
       "street": "W 40th St",
       "block": "7th-8th",
-      "storefront": "THE STANDING ROOM · LUNCH",
+      "storefront": "EAT UPRIGHT · LUNCH",
       "wallSign": [
-        "STANDING ROOM",
+        "EAT UPRIGHT",
         "LUNCH 95¢",
         "STOOLS ARE FOR CLOSERS"
       ],
@@ -1422,14 +1422,14 @@
       "windowCards": "notions"
     },
     {
-      "id": "shopsign.plain_goods",
-      "name": "Plain Goods",
+      "id": "shopsign.dull_durable",
+      "name": "Dull & Durable",
       "trade": "dry goods",
       "street": "side streets 6th-9th",
       "block": "",
-      "storefront": "PLAIN GOODS · DRY GOODS",
+      "storefront": "DULL & DURABLE · LINENS",
       "wallSign": [
-        "PLAIN GOODS",
+        "DULL & DURABLE",
         "SHEETS · TOWELS · TICKING",
         "NOTHING FANCY"
       ],
@@ -1646,14 +1646,14 @@
       "windowCards": "souvenirs"
     },
     {
-      "id": "shopsign.the_refill",
-      "name": "The Refill",
+      "id": "shopsign.cup_complaint",
+      "name": "Cup & Complaint",
       "trade": "coffee shop",
       "street": "8th Ave",
       "block": "",
-      "storefront": "THE REFILL · COFFEE SHOP",
+      "storefront": "CUP & COMPLAINT · COFFEE",
       "wallSign": [
-        "THE REFILL",
+        "CUP & COMPLAINT",
         "COFFEE SHOP",
         "THE FIRST CUP IS PRACTICE"
       ],
@@ -1662,14 +1662,14 @@
       "windowCards": "coffee_shop"
     },
     {
-      "id": "shopsign.the_long_pour",
-      "name": "The Long Pour",
+      "id": "shopsign.the_heavy_hand",
+      "name": "The Heavy Hand",
       "trade": "bar",
       "street": "8th Ave",
       "block": "",
-      "storefront": "THE LONG POUR · BAR",
+      "storefront": "THE HEAVY HAND · BAR",
       "wallSign": [
-        "THE LONG POUR",
+        "THE HEAVY HAND",
         "COCKTAILS",
         "SHORT CONVERSATION"
       ],
@@ -1774,14 +1774,14 @@
       "windowCards": "books"
     },
     {
-      "id": "shopsign.elsewhere_travel",
-      "name": "Elsewhere Travel",
+      "id": "shopsign.not_here_travel",
+      "name": "Not Here Travel",
       "trade": "travel agent",
       "street": "7th Ave / Broadway",
       "block": "",
-      "storefront": "ELSEWHERE TRAVEL",
+      "storefront": "NOT HERE TRAVEL",
       "wallSign": [
-        "ELSEWHERE",
+        "NOT HERE",
         "AIR · STEAMSHIP · BUS",
         "ANYWHERE BUT HERE"
       ],
@@ -1918,32 +1918,32 @@
       "windowCards": "bodega"
     },
     {
-      "id": "shopsign.bent_nail_hardware",
-      "name": "Bent Nail Hardware",
+      "id": "shopsign.third_thumb_hardware",
+      "name": "Third Thumb Hardware",
       "trade": "hardware",
       "street": "9th Ave",
       "block": "",
-      "storefront": "BENT NAIL HARDWARE",
+      "storefront": "THIRD THUMB HARDWARE",
       "wallSign": [
-        "BENT NAIL",
+        "THIRD THUMB",
         "PAINT · PIPE · KEYS",
-        "WE SELL STRAIGHT ONES TOO"
+        "WE SELL GLOVES TOO"
       ],
       "style": "wall",
       "repeat": true,
       "windowCards": "hardware"
     },
     {
-      "id": "shopsign.whos_next_barbers",
-      "name": "Who's Next Barbers",
+      "id": "shopsign.mind_the_ears_barbers",
+      "name": "Mind the Ears Barbers",
       "trade": "barber",
       "street": "9th Ave",
       "block": "",
-      "storefront": "WHO'S NEXT BARBERS",
+      "storefront": "MIND THE EARS BARBERS",
       "wallSign": [
-        "WHO'S NEXT",
+        "MIND THE EARS",
         "HAIRCUTS · SHAVES",
-        "HE IS. SIT DOWN"
+        "WE DO, MOSTLY"
       ],
       "style": "wall",
       "repeat": true,
