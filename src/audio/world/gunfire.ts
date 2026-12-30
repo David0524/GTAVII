@@ -198,6 +198,7 @@ export class Gunfire {
       if (e.dir) this.bulletPass(e.origin, [e.origin[0] + e.dir[0] * w.range, e.origin[1] + e.dir[1] * w.range, e.origin[2] + e.dir[2] * w.range], w.speed);
     });
     gp.on('impact', (e: { point?: Vec3; material?: string }) => { if (e?.point) this.impact(e.point, MATERIAL[e.material ?? ''] ?? 'brick'); });
+    gp.on('notice', (e: { kind?: string; point?: Vec3 }) => { if (e?.kind === 'carKnock' && e.point) this.impact(e.point, 'flesh'); });
     gp.on('hit', (e: { point?: Vec3; melee?: string }) => { if (e?.point && !e.melee) this.impact(e.point, 'flesh'); });
   }
 

@@ -507,40 +507,35 @@
      {
       "t": 0,
       "pos": [
-       -8.9,
-       1.62,
-       -24.3
+       -4.5,
+       1.42,
+       -20.62
       ],
       "look": [
-       -5.05,
-       1.5,
-       -21.85
+       -5.24,
+       1.12,
+       -21.0
       ],
-      "lensMm": 45,
-      "focusM": 4.5,
-      "fStop": 2.8
+      "lensMm": 85,
+      "focusM": 0.88,
+      "fStop": 4
      },
      {
       "t": 3,
       "pos": [
-       -8.8,
-       1.62,
-       -24.22
+       -4.52,
+       1.42,
+       -20.63
       ],
       "look": [
-       -5.05,
-       1.5,
-       -21.85
+       -5.24,
+       1.12,
+       -21.0
       ],
-      "lensMm": 45,
-      "focusM": 4.4,
-      "fStop": 2.8,
+      "lensMm": 85,
+      "focusM": 0.86,
+      "fStop": 4,
       "ease": "linear"
-     }
-    ],
-    "sees": [
-     {
-      "actor": "nick"
      }
     ]
    },
@@ -592,8 +587,18 @@
      "props": [
       {
        "t": 0,
+       "prop": "food:pretzel_held",
+       "attach": "hand_r"
+      },
+      {
+       "t": 1.3,
        "prop": "food:pretzel_torn_b",
        "attach": "hand_r"
+      },
+      {
+       "t": 1.3,
+       "prop": "food:pretzel_torn_a",
+       "attach": "hand_l"
       }
      ],
      "ik": [
@@ -601,11 +606,41 @@
        "t": 0,
        "chain": "hand_r",
        "at": [
-        -5.3,
-        1.14,
-        -21.02
+        -5.33,
+        1.13,
+        -21.0
        ],
        "blend": 0
+      },
+      {
+       "t": 0,
+       "chain": "hand_l",
+       "at": [
+        -5.27,
+        1.13,
+        -21.1
+       ],
+       "blend": 0
+      },
+      {
+       "t": 1.1,
+       "chain": "hand_r",
+       "at": [
+        -5.37,
+        1.14,
+        -20.93
+       ],
+       "blend": 0.4
+      },
+      {
+       "t": 1.1,
+       "chain": "hand_l",
+       "at": [
+        -5.22,
+        1.14,
+        -21.18
+       ],
+       "blend": 0.4
       }
      ]
     },
@@ -757,6 +792,12 @@
       }
      ],
      "ik": [
+      {
+       "t": 0,
+       "chain": "hand_l",
+       "at": null,
+       "blend": 0
+      },
       {
        "t": 0,
        "chain": "hand_r",
@@ -1220,13 +1261,13 @@
        "heading": 2.56
       },
       {
-       "t": 1.9,
-       "x": -4.6,
-       "z": -16.6,
+       "t": 2.6,
+       "x": -4.85,
+       "z": -16.3,
        "heading": 2.56
       },
       {
-       "t": 2.1,
+       "t": 2.8,
        "x": -5,
        "z": -16,
        "heading": -3.14
@@ -1267,6 +1308,14 @@
        "clip": "Walk_Loop",
        "loop": true
       }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
      ]
     },
     "nick": {
@@ -1285,7 +1334,15 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     }
    }
   },
@@ -1364,7 +1421,15 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     },
     "delphine": {
      "keys": [
@@ -1382,7 +1447,15 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     },
     "teddy": {
      "keys": [
@@ -1484,7 +1557,15 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     },
     "delphine": {
      "keys": [
@@ -1502,7 +1583,15 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     },
     "teddy": {
      "keys": [
@@ -1605,7 +1694,15 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     },
     "delphine": {
      "keys": [
@@ -1623,7 +1720,15 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     }
    }
   }

@@ -74,7 +74,22 @@
           "Broadway & W 32nd St",
           "Broadway & W 33rd St",
           "Broadway & W 34th St"
-        ]
+        ],
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
       }
     },
     {
@@ -103,9 +118,25 @@
           "Broadway & W 32nd St",
           "Broadway & W 33rd St",
           "Broadway & W 34th St"
-        ]
+        ],
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
       },
-      "level": "normal"
+      "level": "normal",
+      "hurtText": "Mrs. Pruitt got hurt"
     },
     {
       "id": "o3",
@@ -138,7 +169,22 @@
           "Broadway & W 33rd St",
           "Broadway & W 34th St"
         ],
-        "ahead": 26
+        "ahead": 26,
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
       }
     },
     {
@@ -157,7 +203,22 @@
           "Broadway & W 34th St"
         ],
         "near": 16,
-        "ahead": 26
+        "ahead": 26,
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
       }
     },
     {
@@ -175,7 +236,22 @@
           "Broadway & W 34th St"
         ],
         "ahead": 26,
-        "meet": true
+        "meet": true,
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
       }
     },
     {
@@ -192,7 +268,22 @@
           "Broadway & W 32nd St",
           "Broadway & W 33rd St",
           "Broadway & W 34th St"
-        ]
+        ],
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
       }
     }
   ],

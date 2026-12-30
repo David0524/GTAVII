@@ -2990,3 +2990,86 @@ people stand up, back away, some join in. Ours has the stand-back and the one wh
   one once it is over. Event `pedGreets` with `who: staff | guest`. Homes, hospitals and the station house have none that fit: gasps and shouts there.
 - **The sunset down the street, July 11 to 15, 20:05 to 20:26 with a clear sky:** up to nine passers-by stop and look west, one after another.
 - **Vs GTA V / VI / RDR2:** GTA's stands are furniture; ours sell. RDR2's shopkeepers know you and say so; ours don't yet.
+
+### After a shot, two officers to a car, and room at the corners (25 Dec, afternoon)
+
+- **After a shot people run away from it.** At 23rd St 19 of 83 used to run toward the sound; now none or one of 70 to 150 at four places (a
+  driver who has to cross the street). They look for cover: behind parked cars, in doorways, up to three into shops, up to seven stop round the
+  corner and look back. They come out again after a while, the bold ones to stare. Narrative's `barks.shot_street` lines: run, hide, return.
+- **Drivers react:** they brake hard and stay, swerve, or put their foot down. One gets out, runs, and comes back for the car when it is quiet. Two
+  drivers arguing over a dent drop it and run too. Event `driverReacts` {vehicle, act: duck | bail, seconds, x, z, speed}, `carDoor` for the one who gets out.
+- **One police version with gameplay** (their 4a7e1f99a): they decide who gets out, `spawnPolice` at the door of a car that has pulled in lets one of its
+  two men out, `despawnPolice` sends him back to it. The one on the road's side goes round the hood; through a row of parked cars they take the
+  nearest gap. Orders for a car whose men are out are carried out once they are back in. Nobody vanishes in sight. Our patch to gameplay's code is gone.
+  Checked on seven seeds; on the joined code gameplay's own test passes 18 of 19, and the 19th fails because the officer at 23rd St makes the arrest
+  himself after 12 s, before anyone is sent. In the car chase bench 8 of 16 get away. Not measured: by number of stars, and on foot.
+- **People waiting for the light stand 0.97 m apart at the median (0.80 before)**, and they look at everybody at the corner, not only those on their
+  own sidewalk. Who goes by passes behind them along the buildings: at 0.84 m/s (0.71), and 37% come within a meter of someone waiting (47%). Six
+  places, noon and 17:30, one seed. Crowd's count of knots hardly moved (27% of people, 28 before), since it also counts people a meter apart.
+- **In the test:** `reactions.ts` now checks that nobody runs toward a shot, that some hide, some look back and the cars brake. Its "the block empties" count
+  leaves out those hiding, because some are meant to stay.
+- **Vs GTA V / VI / RDR2:** GTA V's crowd screams and runs, its drivers floor it or leave the car. Ours do that and also hide, look back and return. Theirs is far
+  better acted: more voices, more falls and stumbles, and we have only seen ours in a rough film of an earlier state.
+
+## A march up Broadway, and food on Fifth Avenue (25 Dec, evening)
+
+`sim.march` (src/sim/march.ts), built for M28 (23 August 1974, Broadway from W 31st to W 34th St):
+
+| call | what happens |
+|---|---|
+| `begin({route, abreast, count})` | the column stands behind the route's first point; at most 150 people with the full crowd, 40 on Low, in place of ordinary walkers |
+| `lead(x, z)` each frame | the front keeps 3.5 m behind that point; a jump of more than 25 m (a checkpoint) puts the column there |
+| `walk(speed)` | it walks by itself (for a scene that only sees it go by) |
+| `gather(x, z, r, yaw)` | a half circle around whoever speaks, 2.7 m away and more, facing them |
+| `view()` | front, tail, number and speed, for the sound |
+| `end()` | they walk off to the sidewalks as ordinary people, and the street opens |
+
+While it runs, its streets are closed and empty of cars and parked cars. Cross streets wait only while it goes by. Walkers don't step off the curb in front of it, and up to 45 stop to watch. Two officers stand behind where it starts and one where it ends; they don't walk along yet.
+
+Test: `npx tsx tools/sim/march.ts --seed N [--low]`. A leader walks at 1.05 m/s, stops for 25 s and walks on, then the column gathers and breaks up. PASS on seeds 1974, 7, 23, 2, 3, 5, 9, 11 and on Low with 1974: no jumps, no cars among them, nobody walking through, 0.03% of neighbors closer than 0.42 m. Not seen in the game yet: signs, banner, drums and voices come from others, and nobody carries a sign so far.
+
+Fifth Avenue has ten fixed carts now: coffee and rolls 6:00-11:00 at W 28th, 30th, 34th, 38th and 41st, franks 10:30-21:00 at W 30th, 34th, 38th and beside the Library's steps, pretzels at the Library until 20:00.
+
+**vs GTA V / VI / RDR2** (from memory, not looked up). I know of no marching crowd of this size that the player walks with in GTA V or RDR2. What we don't have yet is what makes a march look like one: signs held up, a banner across the front, people who talk to each other while they walk.
+
+## 42nd Street in the evening, and the Garment District's streets (25 Dec, night)
+
+- **W 42nd between Seventh and Eighth is full from 19:00 to 1:00** (oversight: a candidate for the first photoreal picture). While the player is there, up to four in ten of all the people are on that block, and half of the strollers turn at the corner and come back. After three minutes at 21:30 (seed 7): High 194 people on the block, 133 of them within 60 m, and 32 vehicles, 21 of them cabs; Medium 132 and 23; Low 99 and 22. Before: 81 people and 18 vehicles on High. How many are drawn as full bodies stays the renderer's limit.
+- People who stopped short of their place in a ticket line, up to 2 m off and right against the next one, now go on to it.
+- **Garment District, workdays 7:00-18:00**: the curbs of the cross streets are loading trucks, one behind the other, with gaps at the open freight halls. Six in ten racks and hand trucks go by the road between them, as in the photographs of April 1973 (Documerica 549867, 549850). `setLoadingBays(list, chairs)`: a freight operator sits on his chair in the open hall. Not filmed yet.
+- Where two streets start on top of each other behind a junction (Broadway and Fifth past 24th), a car standing across both starts now stops traffic on both.
+
+**vs GTA V / VI / RDR2** (from memory, not looked up): GTA V's Vinewood Boulevard at night has groups and queues, but they don't move up and go in. Ours do. What we still lack beside it: people of the place doing their jobs at the doors, which comes next (content/strip_hours.json).
+
+## Eighth Avenue and Times Square's corner by the hour (25 Dec, late)
+
+`src/sim/strip.ts`, from narrative's content/strip_hours.json (the rows with `step: 1`; our own schedule, not a source):
+- On Eighth from W 37th to 42nd St women stand in twos, talk, and stroll a few steps now and then: about eight of them at 21:30 on High, four on Low, fewer in the rain. After closing they walk toward the Royal Cafeteria at W 41st. One pair by the Arden at midday; nobody at 7:00.
+- Doormen at every second movie house on 42nd and at a go-go bar, and a barker, call to people going by (`pedGreets`, pool `barks.door_calls`, `house` movie or gogo, every 12 to 20 s). One man with handbills, two plainclothes cops at the curb, a man who sweeps before dawn.
+- Everyone is 25 or older and dressed for the street; nothing sexual is shown. Shots or a blow drive them off; the place is taken again later.
+- Not built: the sweeps, cashiers, the man on the ladder, sailors, dancers, Marcus.
+
+Test: `npx tsx tools/sim/strip.ts` (seven places and hours, four minutes each).
+
+**vs GTA V / VI / RDR2** (from memory): RDR2's Saint-Denis has people with a post and an hour; now this street does too. Still missing beside it: they don't yet talk back when the player speaks to one of them.
+
+## The new ground, reactions again, and the Hotel McAlpin's door (30 Dec)
+
+On integration's d4fec54a6 (streets' new corners): lanes, bus stops and signs rebuilt.
+- **Two block tips on Broadway were dead ends.** The sidewalks that meet there ended 1.2 m and 2.5 m apart. After a shot at Herald Square people went to and fro in the tip, 10 m from the shooter. Now joined. 30 crosswalk ends that reached into the road are on the sidewalk.
+- **After shots**: nobody runs toward them or past the shooter (0 of 77 to 135 people on seeds 7, 1974, 23, 3, 5, 11), nobody runs on the spot against a packed corner, and nobody waits out a red light a few steps from them: they cross between cars that can still stop. A card game packs up and leaves.
+- **A car on the sidewalk**: people at a corner jumped along the car's path when it came from the other street. Now they jump out of it. Seed 3, the worst: 9 of 21 in its way went under before, 1 of 21 after.
+- **Carts face the sidewalk**: the seller stands at the curb, the line on the sidewalk. Where the curb comes in too far for that (172 of 3,355 places) they stay as they were. The newsstand's man sits on his stool behind the counter.
+- **Hotel McAlpin, W 34th** (`src/sim/hotel.ts`): a doorman 7:00-15:30 and another until 23:59, a cab at the curb now and then, guests with suitcases who come out to it or walk off, others who arrive by cab or on foot. More leave in the morning, more arrive in the afternoon. These hours are ours, not from a source. Not filmed yet.
+- `collision` events carry `own`, the car's own speed, and a man on foot is hit only when touched (mission play's fix).
+- **Police escape**: `tools/sim/escape.ts` plays escapes against gameplay's police; it needs gameplay's branch and `docs/patches/police_escape_gameplay.patch`. With the patch, 12 runs each: on foot at one star 6 to 7 get away, at three stars 2 to 5 (6 to 9 before). By car: 8 at one star, 2 at three; nobody was caught in a car, the rest were still hunted after five minutes.
+
+Tests: `npx tsx tools/sim/hotel.ts`, `reactions.ts`, `newsstands.ts`, `strip.ts`, `march.ts`.
+
+**vs GTA V / VI / RDR2** (from memory, not looked up): GTA V's hotel fronts have a valet or a doorman who stands there. Ours works the door, and the guests go somewhere. Still missing: he doesn't carry a bag or open the cab's door.
+
+**Fifth Avenue in the evening**: from seven on it thins out the way narrative's count for it does (content/district_life.json: 73 people at six, 17 at ten), not at the pace of the rest of the city. Within 60 m of W 34th St, seed 7: 136 people before and 104 now at 20:30, 87 before and 67 now at 22:00. That is still more than narrative's figures. Late store hours on some evenings are not in.
+
+**The map against the ground** (30 Dec): every walking edge was checked against the roadway, all 1,247. 35 let people stand 5 to 35 cm (one: 1.2 m) into the road at a rounded corner; the pipeline now trims those widths itself, and the check finds none.
+**Cabs**: a called cab stuck in a queue is replaced by one closer by; a cab without the road left to steer over drives a few meters on instead of stopping halfway out.
+**How full the sidewalks are** (`tools/sim/density.ts`, beside research 2's SIDEWALK_CROWDS.md, people on one sidewalk per 30 m, seed 7): ours are too even. W 34th at Herald Square at 13:00: ours 15, theirs 50. W 29th at 13:00: ours 11, theirs 5; at 21:30 ours 9, theirs 1. Most of their table is advice, not counts; their counted places are W 42nd, Broadway and Seventh, and Fifth at 23rd. Next to do.

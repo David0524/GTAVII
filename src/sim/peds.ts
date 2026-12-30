@@ -161,11 +161,16 @@ const FIXED = new Set(['vendor', 'dead', 'external', 'act', 'hold', 'bench', 'st
 /** doesn't move over for anybody (someone who stopped to stare or hold their face does: they're on the sidewalk like the rest) */
 const fixed = (p: Ped) => FIXED.has(p.state) && !(p.state === 'act' && p.rk !== '' && p.rk !== 'gather' && p.actName !== 'dive');
 /** Push one person (mx, mz) metres, keeping them on their sidewalk band (separatePeds). */
+/** a push that doesn't take them farther off the sidewalk (x, z: the nearest place on it from where the push would put them): in a line at a cart, never on into a wall */
+function nearer(S: SimCore, p: Ped, x: number, z: number, mx: number, mz: number): boolean {
+  const d = hyp(x - p.x - mx, z - p.z - mz), o = onSidewalk(S, p.x, p.z); return !Number.isNaN(o[0]) && d <= hyp(o[0] - p.x, o[1] - p.z) + 0.005;
+}
 export function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
   const net = S.net;
   if (p.state === 'act') {
     const E = net.g.walkEdges[p.edge]; if (!E) return; const x = p.x + mx, z = p.z + mz, pr = projectOnPoly(E.pts, x, z); sampleAt(E.pts, net.walkCum[p.edge], pr.s, tmp);
     const lat = (x - tmp[0]) * -tmp[3] + (z - tmp[1]) * tmp[2]; if (pr.s < 0.02 || pr.s > net.walkLen[p.edge] - 0.02 || lat < net.walkLo[p.edge] || lat > net.walkHi[p.edge]) return;
+    if (E.kind === WalkKind.Crosswalk && p.onRoad !== (pr.s > 0.9 && pr.s < net.walkLen[p.edge] - 0.9)) return; // (standing at a crosswalk's end: not brushed off it into the road)
     p.x = x; p.z = z; p.s = pr.s; p.lat = lat; return;
   }
     if (p.state === 'waitCross' && (p.slotS ?? -1) < 0) return; // no slot: hold the node
@@ -189,6 +194,7 @@ export function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
     } else {
       const sw = onSidewalk(S, p.x + mx, p.z + mz), x = sw[0], z = sw[1];
       if (Number.isNaN(x)) return;
+      if (p.state === 'free' && hyp(x - p.x, z - p.z) > hyp(mx, mz) + 0.3) { if (!inSolid(S, p.x + mx, p.z + mz) && (p.onRoad || kerbside(S, p.x + mx, p.z + mz) || roadway(S, p.x, p.z) || nearer(S, p, x, z, mx, mz))) { p.x += mx; p.z += mz; } return; } // (out behind a car or in a doorway, on their way back: a brush doesn't set them down on the sidewalk)
       p.x = x; p.z = z;
       if (p.state === 'free' && !p.jaywalking && p.rk !== 'gather') { const sw = onSidewalk(S, p.tx + mx, p.tz + mz), tx = sw[0], tz = sw[1]; if (!Number.isNaN(tx)) { p.tx = tx; p.tz = tz; } } // two stepping to one point: give them two (a place in a ring stays: pushed along, it ended on the one lying there)
     }
@@ -292,8 +298,8 @@ function newPed(S: SimCore, arch: ArchetypeRt, edge: number, s: number): Ped {
     laneF: undefined, hug: undefined, space: 0.6, latGoalT: -1, mate: undefined, mateSide: undefined, mates: undefined, grpNode: undefined, grpEdge: undefined,
     crowded: false, kerbT: 0, jamT: 0, wideT: 0, got: 0, wx: 0, wz: 0, turnTo: undefined, turnNode: undefined, detourV: undefined, detourT: undefined, castId: undefined, scriptId: undefined, regular: undefined, bench: undefined, directions: undefined, door: undefined, incidentCar: undefined, walkFrom: undefined, slotS: -1, slotLat: 0, leanS: -1, leanL: 0, crossNext: -1, yOff: undefined, bumpCd: undefined, bumpPrev: undefined, bumpResponse: undefined,
     umb: umbrellaAt(S.nextId - 1), vendor: undefined, carry: undefined, carryUntil: undefined, buyCd: undefined, memKind: undefined, memT: undefined, greetCd: undefined, grudge: undefined, grudgeT: undefined, forgive: undefined,
-    rk: '', why: '', rp: 0, rq: -1, srcX: 0.5, srcZ: 0.5, shakenT: -1.5, gunT: -1.5, toldT: -1.5, startT: -1e9, diveV: 0.5,
-    lodN: 0, lodT: 0, eyesT: -1, shunT: -1e9, vi: 0, slideV: 0, slideT: 0, goHold: 0, faceYaw: undefined, cutTurn: undefined, yawGoal: undefined, deliverV: undefined, roadLeg: false, kx: undefined, kz: undefined, // (set later in some lives: declared here, or each new order of them is a new hidden class and the hot loops go megamorphic: every number read then boxes)
+    rk: '', why: '', rp: 0, rq: -1, srcX: 0.5, srcZ: 0.5, shakenT: -1.5, gunT: -1.5, toldT: -1.5, startT: -1e9, diveV: 0.5, diveS: 0.5,
+    lodN: 0, lodT: 0, eyesT: -1, shunT: -1e9, vi: 0, slideV: 0, slideT: 0, goHold: 0, faceYaw: undefined, stool: false, cutTurn: undefined, yawGoal: undefined, deliverV: undefined, roadLeg: false, kx: undefined, kz: undefined, // (set later in some lives: declared here, or each new order of them is a new hidden class and the hot loops go megamorphic: every number read then boxes)
   };
   // where across the sidewalk: slow walkers browse along the shop windows, a few keep to the kerb, the rest keep
   // right (two-way flow), fast ones nearer the middle where they can pass
@@ -568,7 +574,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
   const net = S.net, g = net.g;
   const F = pedField(S), R = F.R;
   S.ringP[0] = R * 0.6; S.ringP[1] = R;
-  const dens = Math.max(pedDensity(S.minute), districtLift(S).ped) * (S.weather === 'rain' ? 0.6 : 1);
+  const dens = Math.min(districtLift(S).cap, Math.max(pedDensity(S.minute), districtLift(S).ped)) * (S.weather === 'rain' ? 0.6 : 1);
   const target = pedTarget(S);
   let n = pedCountEff(S);
   if (n >= target || !F.edges.length) return;
@@ -694,7 +700,7 @@ function assignGoal(S: SimCore, p: Ped) {
 }
 
 /** The hour's crowd (and the weather's). */
-function pedTarget(S: SimCore): number { return Math.round(S.maxPeds * Math.max(pedDensity(S.minute), districtLift(S).ped) * (S.weather === 'rain' ? 0.6 : 1)); }
+function pedTarget(S: SimCore): number { return Math.round(S.maxPeds * Math.min(districtLift(S).cap, Math.max(pedDensity(S.minute), districtLift(S).ped)) * (S.weather === 'rain' ? 0.6 : 1)); }
 /** how many people the street counts as holding: with the off-screen cut on, each walker in the cut zone stands for
  *  1 / (1 - cut) of them, so spawning, the hour's target and the cull see the same street as with the cut off and only
  *  the zone nobody sees thins (in view nothing changes: the band caps still find it as full as ever) */
@@ -1005,6 +1011,7 @@ function chooseNext(S: SimCore, p: Ped, node: number, arrivedVia: number): numbe
     else {
       w = Math.log(1.6 + straight) + S.rng.next() * 1.2;
       if (S.cut && S.cut.lens.length) for (let d = 2; d <= 8; d += 3) { const t = Math.min(d, dl) / dl; if (inCutLens(S, n.x + dx * t, n.z + dz * t, 0.5)) { w -= 50; break; } } // (a cutscene's shot that way: another way)
+      if (S.react && S.react.scares.length && S.react.leadsTo(e, node)) w -= 12; // (shots down that way a minute ago)
       const isCross = net.g.walkEdges[e].kind === WalkKind.Crosswalk;
       if (isCross) w += Math.log(p.cop ? 0.35 : 0.7);
       // a crowd already waiting at it: past a dozen or so, newcomers go on round the block instead of joining the
@@ -1183,8 +1190,8 @@ function arriveNode(S: SimCore, p: Ped) {
   }
   // beat cop pauses at corners now and then
   if (p.cop && !p.goal && S.rng.chance(0.25)) { p.state = 'pause'; p.timer = S.rng.range(4, 14); p.toEdge = next; p.v = 0; if (E.kind === WalkKind.Crosswalk) leaveCrosswalk(S, p); return; }
-  const qx = p.x, qz = p.z; enterEdge(S, p, next, node); if (p.state === 'flee' && p.rk === 'shot' && N.kind === WalkKind.Sidewalk) {
-    S.react?.corner(p); edgePoint(S, p); // (off the crosswalk beside the new sidewalk's strip: over to it at a run, not in one frame)
+  const qx = p.x, qz = p.z; enterEdge(S, p, next, node); if (p.state === 'flee' && p.rk === 'shot') {
+    if (N.kind === WalkKind.Sidewalk) S.react?.corner(p); edgePoint(S, p); // (off the crosswalk beside the new sidewalk's strip: over to it at a run, not in one frame)
     const nx = p.x, nz = p.z; if (hyp(nx - qx, nz - qz) > 0.8) { p.x = qx; p.z = qz; p.toEdge = p.edge; p.toS = p.s; goFree(p, nx, nz, 'flee'); }
   }
 }
@@ -1410,6 +1417,7 @@ function stepWaitCross(S: SimCore, p: Ped, every: number) {
   PW[0] = p.timer; const clear = trafficClearForCrosswalk(S, p.toEdge, walkSig); // (the wait through PW: a number argument is boxed)
   let go = clear && (!sig || walkSig && net.walkElapsed(N.owner, N.arm, S) >= stepOff(p.id)); // (each their own moment to step off when the Walk comes up, half of them within 1.3 s, the last after 4: a kerb crowd doesn't move as one into the one coming the other way)
   if (p.goal?.dash) go = dashClear(S, p.toEdge);
+  else if (!go && sig && p.timer > 2 && p.shakenT > S.t && S.react?.closeBy(p) && (PW[0] = p.timer, trafficClearForCrosswalk(S, p.toEdge, true))) { go = true; p.jaywalking = true; S.stats.jaywalks++; } // (shots a few steps away: across between the cars, before whatever can still stop)
   else if (!go && clear && sig && p.jayCd <= 0) {
     p.jayCd = 1;
     if (S.rng.chance(p.arch.jaywalk * 0.12 * (S.weather === 'rain' ? 1.5 : 1)) && !copNear(S, p.x, p.z)) { go = true; p.jaywalking = true; S.stats.jaywalks++; S.emit('jaywalk', { id: p.id, x: p.x, z: p.z }); }
@@ -1469,6 +1477,10 @@ function roundStanding(S: SimCore, p: Ped, step: number): boolean {
     else if (v.v > 0.3 && si < v.wid / 2 + 0.5 && al > 0 && al < v.len / 2 + 2 + v.v * 1.5) return false; // (one coming by: against the truck till it's past)
   }
   if (!t) return false;
+  if (t === hit && t.v < 0.1 && Math.abs(a) > t.len / 2 + 0.02) { // at its bumper: across behind it (or before it), a little away from it; not along it and back again, a step each way, on the spot
+    const o = a >= 0 ? 0.5 : -0.5, fx = -Math.sin(t.yaw), fz = -Math.cos(t.yaw), c = (p.tx - p.x) * -fz + (p.tz - p.z) * fx >= 0 ? 0.866 : -0.866, mx = fx * o - fz * c, mz = fz * o + fx * c;
+    p.x += mx * step; p.z += mz * step; p.yaw = Math.atan2(-mx, -mz); return true;
+  }
   const k = a >= 0 ? 1 : -1; p.x -= Math.sin(t.yaw) * k * step; p.z -= Math.cos(t.yaw) * k * step; p.yaw = Math.atan2(Math.sin(t.yaw) * k, Math.cos(t.yaw) * k); return true;
 }
 function stepFree(S: SimCore, p: Ped, every: number) {
@@ -1803,7 +1815,8 @@ function walk(S: SimCore, p: Ped, every: number) {
   // on facing away, before the player was there to aim at, walked the whole 285 m block away from them)
   else if (p.goal?.kind === 'follow' && (p.goal.replanT = (p.goal.replanT ?? 0) - dt) <= 0) { p.goal.replanT = 2; if (goalTarget(S, p)) { if (followAcross(S, p)) return; replanHere(S, p); } }
   // how fast I'm really getting along (the last step with whatever pushed me back in it): someone held up knows it, and stands rather than walk on the spot
-  { sampleAt(E.pts, net.walkCum[p.edge], p.s, tmp); const got = Math.max(-1.5, Math.min(6, ((p.x - p.wx) * tmp[2] + (p.z - p.wz) * tmp[3]) * p.dir / dt)); p.got += (got - p.got) * Math.min(1, dt * 4); p.wx = p.x; p.wz = p.z; if ((!p.goal || p.jamT > 0.4) && !flee && p.goal?.dash !== true && p.v > Math.max(0, p.got) + 0.4) p.v = Math.max(0, p.got) + 0.4; }
+  { sampleAt(E.pts, net.walkCum[p.edge], p.s, tmp); const got = Math.max(-1.5, Math.min(6, ((p.x - p.wx) * tmp[2] + (p.z - p.wz) * tmp[3]) * p.dir / dt)); p.got += (got - p.got) * Math.min(1, dt * 4); p.wx = p.x; p.wz = p.z; if ((!p.goal || p.jamT > 0.4) && !flee && p.goal?.dash !== true && p.v > Math.max(0, p.got) + 0.4) p.v = Math.max(0, p.got) + 0.4;
+    if (flee && !p.onRoad && p.got < 0.8) { p.jamT += dt; if (p.jamT > 0.8) { p.jamT = 0; if (p.rk === 'shot' && S.react) { S.react.boxedIn(p); return; } p.dir = -p.dir; } } else if (flee) p.jamT = 0; } // (running into a packed corner: down where they are, or back; never on the spot)
   let want = flee ? p.fleeSpeed : p.speed * (p.onRoad ? 1.15 : 1); if (S.rain > 0.15 && !flee) want *= rainPace(S, p);
   if (p.shakenT > S.t && !flee) want *= 1.2; // (still shaken: quicker than they'd walk)
   if (p.goal && !flee) want = +goalSpeed(S, p); // (+: a number for sure, so the loop below keeps speed unboxed)
@@ -1921,6 +1934,7 @@ function walk(S: SimCore, p: Ped, every: number) {
   } else myRight = cl;
   if (obsLat > 1) { OB[0] = myRight; OB[1] = speed; OB[2] = myRight; OB[3] = fx; OB[4] = fz; OB[5] = loR; OB[6] = hiR; OB[7] = 0.35; clearOfObstacles(S, p, true); { const dm = OB[0] - myRight; myRight += Math.sign(dm) * Math.min(Math.abs(dm), dt * 2); } speed = OB[1]; } // (out of a post's clearance at a sidestep's pace: squeezed into it by a jam, the snap out landed on whoever was beside)
   if (p.wideT > S.t && !p.onRoad) myRight = Math.max(loR - 0.28, Math.min(hiR + 0.28, myRight)); // (on the kerb stone: the strip ends 0.3 m from the road; never over it, whoever pushes)
+  if (S.cut && S.cut.marks.length && !p.castId && !p.goal) { const dl = myRight * p.dir - p.lat, sx = -fz * p.dir * dl, sz = fx * p.dir * dl; for (const m of S.cut.marks) { const d0 = hyp(p.x - m.x, p.z - m.z), d1 = hyp(p.x + sx - m.x, p.z + sz - m.z); if (d1 < m.r + 0.1 && d1 < d0) { myRight = p.lat * p.dir; break; } } } // (not sideways onto an actor's mark, whoever pushes)
   p.lat = myRight * p.dir;
   if (S.obsBig && !p.onRoad && p.wideT <= S.t) outOfSolidLat(S, p);
   VW[0] = p.x; VW[1] = p.z; VW[2] = fx; VW[3] = fz; VW[4] = 0.6 + p.v * 0.6;

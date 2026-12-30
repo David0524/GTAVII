@@ -131,3 +131,10 @@ test('she sits and does not turn her head to who stands behind her: round to her
   const l: Talker = { x: 0, y: 0, z: -0.9, head: 1.65 }, c = createTalkCuts(); for (let i = 0; i < 30; i++) c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? { x: 0, y: 0, z: 0, head: 1.12, yaw: 0, now: 0 } : l), open, () => []);
   const e = c.shot!.eye; assert.ok(Math.abs(Math.atan2(e.x, e.z)) < 1.3, `${e.x.toFixed(2)}, ${e.z.toFixed(2)}`);
 });
+
+test("two heads together at one corner of a table: hers is shown from where her chair faces (M7, Gloria's goodbye)", () => {
+  const free = () => null, g = { x: 0, y: 0, z: 0, head: 1.2, yaw: Math.PI }, m = { x: -0.48, y: 0, z: -0.37, head: 1.2, yaw: Math.PI / 2 }; // 0.6 m apart; the wall is 1.65 m before her
+  const at = (p: number, d: number, w: number, len: number) => { const t = (w - p) / d; return t >= 0 && t <= len ? t : null; }; // and another 1.1 m to her side
+  const wall = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => (dz < 0 ? at(z, dz, -1.65, len) : null) ?? (dx < 0 ? at(x, dx, -1.1, len) : null);
+  assert.ok(talkShot(free, g, m, 1)); const s = talkShot(wall, g, m, 1)!; assert.ok(s, 'there is one'); assert.ok(s.eye.z < -1 && Math.abs(s.eye.x) < 0.6, `${s.eye.x}, ${s.eye.z}`);
+});

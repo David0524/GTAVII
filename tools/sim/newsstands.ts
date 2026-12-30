@@ -18,7 +18,7 @@ export async function runNewsstandsTest(seed = 1974): Promise<{ fail: string[]; 
     for (let k = 0; k < 150 / DT; k++) {
       s.setView(f.x, f.z, -Math.sin(q[3]), -Math.cos(q[3])); s.update(DT, f); if (k < 60 || k % 10) continue;
       man = s.peds.find((p) => p.archetype === 'npc.news_vendor' && Math.hypot(p.x - q[1], p.z - q[2]) < 1); if (hour > 4 && !man) { off = 99; continue; } if (!man) continue;
-      off = Math.max(off, Math.hypot(man.x - (q[1] - 0.15 * Math.sin(q[3])), man.z - (q[2] - 0.15 * Math.cos(q[3])))); if (-Math.sin(man.yaw) * Math.sin(q[3]) - Math.cos(man.yaw) * Math.cos(q[3]) < 0.95) off = Math.max(off, 9);
+      off = Math.max(off, Math.hypot(man.x - (q[1] + 0.05 * Math.cos(q[3]) + 0.26 * Math.sin(q[3])), man.z - (q[2] - 0.05 * Math.sin(q[3]) + 0.26 * Math.cos(q[3])))); if (-Math.sin(man.yaw) * Math.sin(q[3]) - Math.cos(man.yaw) * Math.cos(q[3]) < 0.95) off = Math.max(off, 9);
       const L = C.peds.filter((p: any) => p.state === 'queue' && Math.hypot(p.x - q[1], p.z - q[2]) < 3); maxQ = Math.max(maxQ, L.length); road += L.filter((p: any) => (s as any).park.inRoad(p.x, p.z)).length;
     }
     if (hour > 4) { const vs = s.vendorViews.filter((v) => v.kind === 'newsstand' && Math.hypot(v.cartX - q[1], v.cartZ - q[2]) < 1); if (vs.length !== 1) fail.push(`newsstands: ${vs.length} stalls at ${x0},${z0}`); s.emit({ type: 'gunfire', x: f.x, z: f.z, byPlayer: true }); for (let k = 0; k < 60; k++) s.update(DT, f); const v = s.vendorViews.find((w) => w.id === vs[0]?.id); if (v?.state === 'cower') ducked++; else fail.push(`newsstands: after a shot the seller at ${x0},${z0} is '${v?.state}'`); }

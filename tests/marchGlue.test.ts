@@ -51,3 +51,9 @@ test('he went so far that they were taken away: it forms up anew', () => {
 test('she stands somewhere else than the step said at first: they come round her, not round an empty spot (M28 runs 2 to 5)', () => {
   const r = rig(), end = { route, gather: 'char.odessa_pruitt' }; r.move(-160); r.g.update(0.1, 'o7', end); r.move(-190); r.g.update(0.1, 'o7', end); r.g.update(0.1, 'o7', end); assert.deepEqual(r.log.slice(-2), ['gather -160 12', 'gather -190 12']);
 });
+
+test('the fight is lost: they close round her till the card is up, then they are gone; a step without a march ends it at once', () => {
+  const r = rig(); r.move(-30); r.g.update(0.1, 'o2b', lead); r.g.update(0.1, '', null); assert.equal(r.log.at(-1), 'gather -30 8'); r.g.update(4, '', null); assert.equal(r.log.at(-1), 'gather -30 8'); r.g.update(5, '', null); assert.equal(r.log.at(-1), 'end');
+  const q = rig(); q.g.update(0.1, 'o2b', lead); q.g.update(0.1, 'o3', null); assert.equal(q.log.at(-1), 'end');
+  const t = rig(); t.move(-30); t.g.update(0.1, 'o2b', lead); t.g.update(0.1, '', null); t.g.update(0.1, 'o2b', lead); assert.deepEqual(t.log.slice(-3), ['end', 'begin 0 -80 -160', 'lead -30'], 'Retry: a column again');
+});

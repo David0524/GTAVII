@@ -32,6 +32,7 @@ import { Scenes, type Scene } from './scenes';
 import { Freight, type HallChair, type Bay, type RackView } from './freight';
 import { Marquees, type Marquee } from './marquees';
 import { Strip } from './strip';
+import { Hotels } from './hotel';
 import { Memory, MEM_KINDS, type MemKind, type PlayerLook } from './memory';
 import { Incidents } from './incidents';
 import { Horses } from './horse';
@@ -81,7 +82,7 @@ export interface PedView {
   /** a named regular's id (regularViews), '' for the crowd */
   regular: string;
   /** seated on a park bench (state 'bench'): pose 'sit', seat height above y (y stays the ground, as interior occupants) */
-  pose?: 'sit'; seat?: number;
+  pose?: 'sit'; seat?: number; /** the seat's top, where the feet stand and the counter's top, world heights (crowd's anim/seated.ts) */ sitting?: { top: number; floor: number; table?: number };
   /** in the Flatiron's corner wind: holding a hat on / clutching a coat shut (while a gust blows; '' or absent otherwise) */
   brace?: '' | 'hat' | 'coat';
   id: number; archetype: string;
@@ -233,6 +234,8 @@ export class Simulation {
   marquees!: Marquees;
   /** Eighth Avenue and Times Square's corner by the hour (strip.ts, content/strip_hours.json) */
   strip!: Strip;
+  /** a big hotel's door: doorman, cab, guests with luggage (hotel.ts) */
+  hotels!: Hotels;
   fares!: Fares;
   /** Freight entrances of the loft buildings (freight.ts): exteriors' content/exteriors/loading_bays.json `bays`. None: no racks. */
   /** `chairs` (the same file's): the freight operator's seat just inside an open hall; someone sits there through the working day */
@@ -325,7 +328,7 @@ export class Simulation {
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
     this.park = new ParkLife(core, (id) => this.wild.leash(id));
     core.deliveryArrived = (p) => driverArrived(core, p);
-    this.fares = new Fares(core); this.marquees = new Marquees(core); this.strip = new Strip(core); this.freight = new Freight(core); this.freight.setBays(this.bayList); this.freight.chairs = this.hallChairs; this.freight.weekday = this.calWeekday;
+    this.fares = new Fares(core); this.marquees = new Marquees(core); this.strip = new Strip(core); this.hotels = core.hotels = new Hotels(core); this.freight = new Freight(core); this.freight.setBays(this.bayList); this.freight.chairs = this.hallChairs; this.freight.weekday = this.calWeekday;
     this.linger = new Linger(core); this.linger.doorNear = (x, z) => this.doors.near(x, z, 1.6); core.lingerArrived = (p) => this.linger.arrived(p);
     core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
     if (this.pendingBenches) this.park.setBenches(this.pendingBenches);
@@ -443,7 +446,7 @@ export class Simulation {
     this.incidents.step(h);
     lap('incidents');
     this.scenarios.step(h); this.scenes.step();
-    this.fares.step(); this.marquees.step(); this.strip.step(); this.linger.step(); this.freight.step(h); S.march?.step(h);
+    this.fares.step(); this.marquees.step(); this.strip.step(); this.hotels.step(); this.linger.step(); this.freight.step(h); S.march?.step(h);
     lap('scenarios');
     this.despawnFar();
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
@@ -533,7 +536,7 @@ export class Simulation {
   private writePedViews(alpha: number) {
     const S = this.core;
     const ps = this.peds as PedView[];
-    while (ps.length < S.peds.length) ps.push({ startled: false, id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', umbrella: false, dropped: false, x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, brace: undefined, lookX: NaN, lookZ: NaN, groupId: 0 }); // (every field up front: one shape)
+    while (ps.length < S.peds.length) ps.push({ startled: false, id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', umbrella: false, dropped: false, x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, sitting: undefined, brace: undefined, lookX: NaN, lookZ: NaN, groupId: 0 }); // (every field up front: one shape)
     ps.length = S.peds.length; let pl: { x: number; z: number } | null = null; for (let i = 0; i < S.actors.length; i++) if (S.actors[i].kind === 'player') { pl = S.actors[i]; break; }
     for (let i = 0; i < S.peds.length; i++) {
       const p = S.peds[i], o = ps[i];
@@ -542,7 +545,9 @@ export class Simulation {
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       let dy = p.yaw - p.pyaw; if (dy > Math.PI || dy < -Math.PI) dy -= 2 * Math.PI * Math.round(dy / (2 * Math.PI));
       o.yaw = p.pyaw + dy * pa; o.speed = p.state === 'walk' && p.v < 0.7 && p.got < 0.15 && p.v > p.got + 0.2 ? Math.max(0, p.got) : p.v; o.variant = p.variant; o.turnTo = p.faceYaw ?? p.cutTurn ?? p.yawGoal ?? o.yaw;
-      if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
+      if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (p.stool && p.state === 'vendor') { const y = o.y - (p.yOff ?? 0); o.pose = 'sit'; o.seat = undefined; if (!o.sitting) o.sitting = { top: 0.5, floor: 0.5, table: 0.5 }; o.sitting.top = y + 0.77; o.sitting.floor = y + 0.06; o.sitting.table = y + 1.05; }
+      else if (o.pose) { o.pose = undefined; o.seat = undefined; }
+      if (o.sitting && !(p.stool && p.state === 'vendor')) o.sitting = undefined;
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
       p.vi = i; o.startled = S.t - p.startT < 0.6; o.groupId = 0; if (pl && p.eyesT > S.t) { o.lookX = pl.x; o.lookZ = pl.z; } else { o.lookX = NaN; o.lookZ = NaN; }

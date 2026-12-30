@@ -26,7 +26,10 @@ export type UnitKind = 'foot' | 'radio_car' | 'sector_car' | 'plainclothes' | 'r
 /** a room anybody may walk into, as the engine knows it: outside its street door, a step inside, the middle he can walk to straight from there */
 export interface PublicRoom { key: string; y: number; door: [number, number]; in: [number, number]; middle: [number, number] }
 export type UnitState = 'inside' | 'post' | 'enroute' | 'search' | 'suspicious' | 'approach' | 'encounter' | 'pursuit' | 'arrest' | 'leave' | 'roadblock' | 'combat' | 'down' | /** a car on the scene: its two officers are out of it */ 'parked';
+/** s a car on a call stands in traffic, and m from the place, before its men go on on foot */
+const JAM_S = 8, JAM_M = 180;
 export interface Unit {
+  /** s it has stood on its way */ jam?: number;
   id: string; kind: UnitKind; precinct: string; report: number | null;
   x: number; z: number; yaw: number; state: UnitState; t: number;
   /** 0 = honest; else the share of the time this cop takes money */
@@ -520,6 +523,8 @@ export class Police extends Emitter<PoliceEvents> {
       else if (!r || !men.length) { this.setState(u, 'leave'); this.emit('standDown', { unit: u.id }); }
       return;
     }
+    // it stands in traffic within a walk of the place (two minutes on Times Square, with a man reported a block on): they get out and go on foot
+    if (u.state === 'enroute' && r && u.kind !== 'foot' && u.kind !== 'roadblock' && !u.crewOf) { u.jam = u.speed < 0.6 ? (u.jam ?? 0) + dt : 0; if (u.jam > JAM_S && Math.hypot(r.lastKnown[0] - u.x, r.lastKnown[1] - u.z) < JAM_M && !suspects[0]?.inVehicle) { u.jam = 0; this.crewOut(u.id); return; } }
     // a man on foot is not arrested through a car window
     if ((u.state === 'approach' || u.state === 'encounter') && u.kind !== 'foot' && u.kind !== 'roadblock' && !u.crewOf && r && suspects[0] && !suspects[0].inVehicle && suspects[0].speed < 3) { const d = Math.hypot(suspects[0].pos[0] - u.x, suspects[0].pos[2] - u.z); if (d < 30 || (d < 60 && u.speed < 3)) { this.crewOut(u.id); return; } }
     // a drawn gun in plain sight needs no description
@@ -711,7 +716,7 @@ export class Police extends Emitter<PoliceEvents> {
 
   /** In a room the sim has no floor for: his way in, about and out again, on his own feet here. His car, or his place in the street, waits outside. */
   /** the sidewalks take him no nearer to the door: he stands there, or they lead him away again (round the Flatiron's plaza, 70 m past it) */
-  private pastTheDoor(I: NonNullable<Unit['inside']>, u: Unit): boolean { const d = Math.hypot(I.door[0] - u.x, I.door[1] - u.z); I.best = Math.min(I.best ?? d, d); return d < 13 && u.t > 1 && (u.speed < 0.3 || d > I.best + 1.5); }
+  private pastTheDoor(I: NonNullable<Unit['inside']>, u: Unit): boolean { const d = Math.hypot(I.door[0] - u.x, I.door[1] - u.z); I.best = Math.min(I.best ?? d, d); return d < 18 && u.t > 1 && (u.speed < 0.3 || d > I.best + 1.5); }
   private moveInside(u: Unit, dt: number, s: SuspectCtx | undefined, target: [number, number] | null, pace: number) {
     const I = u.inside!, here = !!s?.indoors && s.room?.key === I.key, busy = u.state === 'approach' || u.state === 'encounter' || u.state === 'arrest' || u.state === 'suspicious' || (u.state === 'pursuit' && here); let to: [number, number] | null = target, v = pace;
     if (!busy || I.leg === 0) {
@@ -800,9 +805,15 @@ export class Police extends Emitter<PoliceEvents> {
     return true;
   }
 
-  /** Where a chase stands, for HUD cues, audio and missions (CORE_SYSTEMS §1): read from the world, not a meter. */
   /** the case is grave enough to stop a man with the revolver out (a brawl is not) */
   gunsOut(u: { report: number | null }) { const r = u.report === null ? undefined : this.reports.find((q) => q.id === u.report); return !!r && tierOf(this.effHeat(r)) >= 3; }
+  /** Between two jobs of the story a small case is laid aside, unless one of them has him before his eyes: M1's clerk telephones about a man struck, the next job
+   *  begins in the same lobby, and an officer who went through the rooms arrested him in the middle of it */
+  settle(perp: string): number {
+    let n = 0; for (const r of [...this.reports]) if (r.perp === perp && !this.isCitywide(r) && tierOf(this.effHeat(r)) <= 1 && !r.units.some((id) => { const u = this.units.get(id); return !!u && (u.state === 'encounter' || u.state === 'arrest' || ((u.state === 'pursuit' || u.state === 'approach') && u.lostFor < 1)); })) { this.clear(r, 'decay'); n++; }
+    return n;
+  }
+  /** Where a chase stands, for HUD cues, audio and missions (CORE_SYSTEMS §1): read from the world, not a meter. */
   phase(perp: string): 'none' | 'spotted' | 'pursuit' | 'lost' | 'searching' | 'cooling' {
     const r = this.reportFor(perp);
     let spotted = false, pursuit = false, searching = false;

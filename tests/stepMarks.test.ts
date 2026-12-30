@@ -25,7 +25,7 @@ test('every step that asks for somebody or something marks it, with a key where 
   const warn = console.warn; console.warn = () => {}; const bad: string[] = [], used = new Set<string>(); let n = 0;
   for (const def of defs) for (const [i, o] of def.objectives.entries()) {
     const id = `${def.id}#${o.id}`; if (!(o.type === 'dialogue' || o.type === 'photo' || o.type === 'enter_vehicle' || o.use || (o.type === 'wait' && /desk/i.test(o.text ?? '')))) continue; n++;
-    const r = await step(def, i), own = o.type === 'photo' || o.type === 'enter_vehicle' || !!o.use || /\b(phone booth|payphone)\b/i.test(o.text ?? '') || !!o.room; // (its key, or the camera, is there already; or he is behind a door)
+    const r = await step(def, i), own = o.type === 'photo' || o.type === 'enter_vehicle' || !!o.use || /\b(phone booth|payphone)\b/i.test(o.text ?? '') || !!o.room || !!r.rt.cellWanted; // (its key, or the camera, is there already; or he is behind a door)
     if (r.mark && (r.mark.key || own) && r.mark.label.length > 2) { if (r.mark.key) { assert.ok(r.rt.talkNow()); } continue; }
     if (NONE[id]) { used.add(id); continue; } bad.push(`${id} "${o.text}": ${r.mark ? 'a mark without a key' : r.began ? 'begins by itself, nothing marked' : 'waits, and nothing says for what'}`);
   }

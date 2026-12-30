@@ -21,7 +21,7 @@
 import { hyp, sampleAt, projectOnPoly } from './geom';
 import { LinkKind, SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped, Vehicle } from './state';
-import { goFree, reproject, placeOnEdge, spawnPedNear, despawnPed, setPedGoal, inSolid, fleeGain } from './peds';
+import { goFree, reproject, placeOnEdge, spawnPedNear, despawnPed, setPedGoal, inSolid, fleeGain, roadway } from './peds';
 
 /** somewhere people keep away from: walkers turn back at its edge, nobody new appears inside */
 export interface Scare { x: number; z: number; r: number; t0: number; until: number; heads: number;
@@ -109,6 +109,7 @@ export class Reactions {
   private wayOut(p: Ped, dir: number): number {
     const S = this.S, net = S.net, E = net.g.walkEdges[p.edge], len = net.walkLen[p.edge], rest = dir > 0 ? len - p.s : p.s, d0 = hyp(p.x - p.fleeX, p.z - p.fleeZ);
     sampleAt(E.pts, net.walkCum[p.edge], Math.max(0, Math.min(len, p.s + dir * Math.min(12, rest))), o4); let g = hyp(o4[0] - p.fleeX, o4[1] - p.fleeZ) - d0;
+    { const wx = o4[0] - p.x, wz = o4[1] - p.z, l2 = wx * wx + wz * wz, k = l2 > 1 ? Math.max(0, Math.min(1, ((p.fleeX - p.x) * wx + (p.fleeZ - p.z) * wz) / l2)) : 0, by = d0 - hyp(p.x + wx * k - p.fleeX, p.z + wz * k - p.fleeZ); if (by > 1.5) g -= by * 2; } // (never past the shooter to get away from him)
     if (rest < 10) { let m = -9; const node = dir > 0 ? E.b : E.a; for (const [e] of net.walkAdj[node]) if (e !== p.edge) m = Math.max(m, fleeGain(S, p, e, node)); g += m * (1 - rest / 10); }
     return g;
   }
@@ -407,11 +408,17 @@ export class Reactions {
     const rx = p.x - x, rz = p.z - z, side = rx * -uz + rz * ux; // + = to the car's right
     const ex = -o4[3], ez = o4[2]; // (right of the edge)
     const want = (side >= 0 ? 1 : -1) * (-uz * ex + ux * ez), need = radius + 0.7 - Math.abs(side);
+    // across the sidewalk, not along it (someone at the corner, a car up over the curb from the other street): aside is along the sidewalk
+    if (Math.abs(ux * o4[2] + uz * o4[3]) < 0.6) {
+      const al = (side >= 0 ? 1 : -1) * (-uz * o4[2] + ux * o4[3]), len = net.walkLen[p.edge], by = Math.max(0.8, need); let ds = Math.sign(al || 1) * by;
+      if (p.s + ds < 0.2 || p.s + ds > len - 0.2) { const other = -Math.sign(ds) * (radius + 0.7 + Math.abs(side)); ds = Math.abs(other) < 2.4 && p.s + other > 0.2 && p.s + other < len - 0.2 ? other : Math.max(0.2, Math.min(len - 0.2, p.s + ds)) - p.s; }
+      this.stats.dived++; p.srcX = x; p.srcZ = z; p.startT = S.t; this.shake(p, 180, 'car'); p.rk = 'car'; p.rp = 0; this.beat(p, 'dive', DIVE_T); p.diveV = 0; p.diveS = ds; return;
+    }
     let dl = Math.sign(want || 1) * Math.max(0.8, need);
     const lo = net.walkLo[p.edge] - EDGE_ROOM, hi = net.walkHi[p.edge] + EDGE_ROOM;
     if (p.lat + dl < lo || p.lat + dl > hi) { const other = -Math.sign(dl) * (radius + 0.7 + Math.abs(side)); if (p.lat + other >= lo && p.lat + other <= hi && Math.abs(other) < 2.4) dl = other; else dl = Math.max(lo, Math.min(hi, p.lat + dl)) - p.lat; }
     this.stats.dived++; p.srcX = x; p.srcZ = z; p.startT = S.t; this.shake(p, 180, 'car'); p.rk = 'car'; p.rp = 0;
-    this.beat(p, 'dive', DIVE_T); p.diveV = dl; p.wideT = S.t + 8; // (flat against the wall, or on the curb's edge: back into the strip a step at a time)
+    this.beat(p, 'dive', DIVE_T); p.diveV = dl; p.diveS = 0; p.wideT = S.t + 8; // (flat against the wall, or on the curb's edge: back into the strip a step at a time)
   }
   /** someone who saw it go by, not in its way */
   sawCar(x: number, z: number) {
@@ -465,7 +472,7 @@ export class Reactions {
       const x = L.x + Math.sin(a0 + da) * r, z = L.z + Math.cos(a0 + da) * r, pr = projectOnPoly(E.pts, x, z);
       sampleAt(E.pts, net.walkCum[p.edge], pr.s, o4);
       const lat = (x - o4[0]) * -o4[3] + (z - o4[1]) * o4[2];
-      if (lat < net.walkLo[p.edge] - 0.1 || lat > net.walkHi[p.edge] + 0.1 || pr.s < 1 || pr.s > net.walkLen[p.edge] - 1 || inSolid(S, x, z)) continue;
+      if (lat < net.walkLo[p.edge] - 0.1 || lat > net.walkHi[p.edge] + 0.1 || ((pr.s < 1 || pr.s > net.walkLen[p.edge] - 1) && (pr.d > 2 || roadway(S, x, z))) || inSolid(S, x, z)) continue; // (someone down right at the corner: on its pavement, never in the road)
       let ok = true;
       for (const q of S.peds) if (q !== p && q.alive && q.id !== L.id && ((q.rk === 'gather' && q.rq === L.id && hyp((q.state === 'free' ? q.tx : q.x) - x, (q.state === 'free' ? q.tz : q.z) - z) < 0.75) || hyp(q.x - x, q.z - z) < 0.5 && q.state !== 'walk')) { ok = false; break; }
       if (ok) return [x, z];
@@ -488,7 +495,7 @@ export class Reactions {
   /** stepAct: this beat is over. True: another one (or a run) has begun. */
   next_(p: Ped): boolean {
     const S = this.S, k = p.rk; if (!k) return false;
-    p.diveV = 0; if (k !== 'car') reproject(S, p, 3);
+    p.diveV = 0; p.diveS = 0; if (k !== 'car') reproject(S, p, 3);
     if (k === 'shot') { if (p.rp < 4 || p.rp === 6 || p.rp === 7) { this.afterShot(p); return true; } }
     else if (k === 'hit') { if (p.rp < 5) { this.afterHit(p); return true; } }
     else if (k === 'gun') { if (p.rp < 9) { const d = p.rp; p.rp = 9; this.run(p, p.srcX, p.srcZ, d === 3 ? S.rng.range(1.9, 2.5) : S.rng.range(3, 4.4), S.rng.range(6, 11)); return true; } }
@@ -508,7 +515,7 @@ export class Reactions {
   moveAct(p: Ped, dt: number) {
     const S = this.S, net = S.net; if (p.actName !== 'dive' && p.actName !== 'back_off') return;
     const yaw = p.yaw;
-    if (p.actName === 'dive') { const t = DIVE_T - p.timer, d = p.diveV * (diveAt(t) - diveAt(t - dt)); p.lat = Math.max(net.walkLo[p.edge] - EDGE_ROOM, Math.min(net.walkHi[p.edge] + EDGE_ROOM, p.lat + d)); p.v = Math.abs(d) / dt; }
+    if (p.actName === 'dive') { const t = DIVE_T - p.timer, u = diveAt(t) - diveAt(t - dt), d = p.diveV * u, ds = p.diveS * u; if (ds !== 0) p.s = Math.max(0, Math.min(net.walkLen[p.edge], p.s + ds)); p.lat = Math.max(net.walkLo[p.edge] - EDGE_ROOM, Math.min(net.walkHi[p.edge] + EDGE_ROOM, p.lat + d)); p.v = (Math.abs(d) + Math.abs(ds)) / dt; }
     else {
       reproject(S, p, 3); sampleAt(net.g.walkEdges[p.edge].pts, net.walkCum[p.edge], p.s, o4);
       const dir = (p.x - p.srcX) * o4[2] + (p.z - p.srcZ) * o4[3] >= 0 ? 1 : -1, s = p.s + dir * 0.8 * dt;
@@ -531,10 +538,18 @@ export class Reactions {
       sampleAt(E.pts, S.net.walkCum[p.edge], p.s, o4);
       const toward = (o4[2] * dx + o4[3] * dz) * p.dir / d; if (toward < 0.25) continue;
       p.srcX = s.x; p.srcZ = s.z;
-      if (S.t - s.t0 > 25 && s.heads < 6 && d > 13 && p.nerve > 0.35 && h01(p.id, 7) < 0.5) { s.heads++; this.stats.curious++; p.rk = 'saw'; p.rp = 0; p.gunT = S.t + 60; this.beat(p, h01(p.id, 8) < 0.3 ? 'point' : 'stare', S.rng.range(12, 35), s.x, s.z); p.dir = -p.dir; return; }
-      this.stats.turnedBack++; p.rk = 'saw'; p.rp = 0; this.beat(p, 'stare', S.rng.range(0.8, 2), s.x, s.z); p.dir = -p.dir; return;
+      if (S.t - s.t0 > 25 && s.heads < 6 && d > 13 && p.nerve > 0.35 && h01(p.id, 7) < 0.5) { s.heads++; this.stats.curious++; p.rk = 'saw'; p.rp = 0; p.gunT = S.t + 60; this.beat(p, h01(p.id, 8) < 0.3 ? 'point' : 'stare', S.rng.range(12, 35), s.x, s.z); p.dir = -p.dir; p.turnNode = -1; return; }
+      this.stats.turnedBack++; p.rk = 'saw'; p.rp = 0; this.beat(p, 'stare', S.rng.range(0.8, 2), s.x, s.z); p.dir = -p.dir; p.turnNode = -1; return;
     }
   }
+  /** `edge` from corner `node` leads to where shots were, or past it */
+  leadsTo(edge: number, node: number): boolean {
+    const net = this.S.net, E = net.g.walkEdges[edge], len = net.walkLen[edge], N = net.g.walkNodes[node];
+    for (const s of this.scares) { const d0 = hyp(s.x - N.x, s.z - N.z); if (d0 > s.r + 25) continue; for (let d = 6; d <= 30; d += 8) { const q = Math.min(d, len); sampleAt(E.pts, net.walkCum[edge], E.a === node ? q : len - q, o4); if (hyp(s.x - o4[0], s.z - o4[1]) < d0 - q * 0.45) return true; if (q === len) break; } }
+    return false;
+  }
+  /** within 45 m of shots of the last minute and a half */
+  closeBy(p: Ped): boolean { for (const s of this.scares) if (this.S.t - s.t0 < 90 && hyp(s.x - p.x, s.z - p.z) < 45) return true; return false; }
   keptClear(x: number, z: number): boolean { for (const s of this.scares) if (hyp(s.x - x, s.z - z) < s.r) return true; return false; }
 
   /** Someone who ran out of a building onto the street at (x, z), away from (fx, fz). */

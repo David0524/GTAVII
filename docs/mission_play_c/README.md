@@ -24,7 +24,9 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 | **M26** | **passed**, Low: run 14, every step played, fight and chase won at the first try, every speaker in the picture. Quit and Continue: run 8; arrested, Retry: run 12 |
 | M25 | run 4: every step played, Kearney seen. Not passed: the film's car without a body in s1 and s2 (UI has fixed it, 788efcfa6), rain not in the set |
 | **M27** | **passed**, Low: run 11, every step played, locker fight won at the first try (health 90 to 61). Other choice, quit at the lockers and Continue: run 7; Retry: runs 5, 8, 10. On Low Delphine stays dark indoors (no spare lamp there); on Medium she can be read (run m27_med) |
-| M28 to M32 | M28 run 2: to the end; Mrs. Pruitt was beaten down in 4 s, nobody passed Nick, a handful in the square (c53, playing now). M29 to M32 not played yet |
+| M28 | run 7 (Low): every step in one run, fight won at the first try, the march passes Nick, the square is full. Second choice: run 5; Retry: runs 2, 3, 5, 6. Still to play: quit and Continue |
+| M29 | "keep it" (run b3) and "the paper" (b2) right. "Burn it" and "Calloway" to be played again after c55 and c56. Quit in the fight and Continue: run 2; Retry: run 1 |
+| M30 to M32 | not played yet |
 
 ## Found so far (24 Dec)
 - M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
@@ -150,6 +152,14 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - Faces indoors had no light at all in normal play (c50). Bars or a counter right before a face: shown from the side (c50).
 - M28 2: sim's march is in. Two movers had Mrs. Pruitt down in 4 s (c53: a third of the harm). The column began a street away from Nick, whose corner was 50 m from Broadway (c53: he stands at Broadway and
   W 32nd, the line waits for them, they are in the square before him).
+
+## 30 December: M28 runs 3 to 7, M29 runs 1 to 4 and b2, b3, M25 runs 5 and 6 (rain copy), Low
+
+- "Broadway & W 34th St" was the end of Broadway at 33rd (a gap in the street data): the march and Mrs. Pruitt stopped a block short of the square, and the crowd gathered 80 m from her (c57).
+- The column counted Nick's place while the player was still Delphine, and began past him (run 3). Signs, banner and bedsheet: src/engine/marchSigns.ts, 40 marchers on Low.
+- M28 o2b: crowbars against fists at "hard" was won once in five first tries; the step has a level of its own now ("normal").
+- M29 o4 happened "here", wherever he stood: Lisle in the dark street, Gus on the sidewalk, nobody at the Shamrock. It is in the room of the ending he chose now (c56). Calloway stands by her sedan (c55).
+- M25 with weather's rain of 23 December (testcopy/): streaks in the film. Kearney was behind his typewriter for four lines (c54, c56, playing now).
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
 
