@@ -19,6 +19,11 @@ export const smoothFace = (p: { sex: number; age: number; headId?: string | null
  *  yellow top and red trousers by a signal, could be taken for children). Under SHORT nobody is on the street or in a room, but women of fifty-five up with gray hair, bare-headed, in a
  *  skirt or with a handbag, not in jeans. Round adult theaters, bars and the trade nobody at all under TALL, and nobody with a smooth face (crowd/casting.ts) */
 export const SHORT = 1.62, TALL = 1.68;
+/** From 20 m the eye takes the hair for the head: a round head of hair over thin arms and legs reads as a girl (oversight, 30 Dec: a woman in a short red dress in the rain, Fifth Avenue).
+ *  The baked bodies are measured with their hair on (tools/crowd/bake/silhouette.ts); for somebody made up it goes by the haircut */
+export const BIG_HAIR = /^(setCurls|afro|pressedCurl|curlyMid|flip|shag)$/;
+export const slightUnderHair = (a: { sex: number; stature: number; body: { macro: unknown }; hair: { grey: number } }) => { const w = (a.body.macro as { weight?: number }).weight ?? 0.5; return a.sex < 0.5 && a.hair.grey < 0.5 && a.stature < 1.7 && (w < 0.51 || a.stature < 1.64); };
+export const SEEN_MIN = 5.9;
 export const grayFromBehind = (a: { sex: number; age: number; hair: { grey: number } }) => a.sex < 0.5 && a.age >= 55 && a.hair.grey >= 0.4;
 export const grownClothes = (w: { hat: boolean; skirt: boolean; carried: boolean; jeans: boolean }) => !w.hat && !w.jeans && (w.skirt || w.carried);
 /** cuts that read young on a small or slight person */
@@ -47,7 +52,7 @@ export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body
 /** Low draws a smooth face and one solid shell of hair: loose or soft hair on anyone under forty-five is put up or set there (appearance.ts streetCut) */
 export const lowCut = (a: Appearance): Appearance['hair']['style'] | null => (a.age < 45 && YOUNG_HAIR.test(a.hair.style) ? (a.sex >= 0.5 ? 'sidePart' : (a.seed >>> 7) & 1 ? 'updo' : 'setCurls') : null);
 /** for somebody made up on the spot: nobody has looked at their clothes, so nobody short at all */
-export const refused = (a: Parameters<typeof readsYoung>[0]) => readsYoung(a) ?? (a.stature < SHORT ? 'small' : null);
+export const refused = (a: Parameters<typeof readsYoung>[0]) => readsYoung(a) ?? (a.stature < SHORT ? 'small' : BIG_HAIR.test(a.hair.style) && slightUnderHair(a) ? 'much hair on a slight body' : null);
 const kept = new Map<string, number>();
 /** `seed`, or the person who takes their place: the same sex, and of thirty who pass the one nearest in height, build, skin and age. So a refused
  *  youth becomes somebody older of the same stature, not somebody taller, and the street keeps its short, its slight and its mix (counted in
