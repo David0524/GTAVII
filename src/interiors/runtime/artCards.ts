@@ -290,6 +290,13 @@ function signCardTexture(art: string, text: string, aspect: number): THREE.Textu
   const key = `sign:${art}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
   const W = Math.max(64, Math.min(2048, Math.round(H * aspect)));
   const cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  if (/litsign_cream/.test(art)) {   // a lunch counter's price box: milk glass gone cream, brown words, the price in orange ("words|price"; without a price one word in orange)
+    const [w1, price] = text.split('|'), T = (t: string, y: number, px: number, col: string, sp = 0) => { g.font = `900 ${Math.round(px)}px "Helvetica Neue Condensed", "Arial Narrow", Impact, Helvetica, Arial, sans-serif`; const w = g.measureText(t).width, m = W * 0.88 / w; g.save(); g.translate(W / 2, y); g.scale(Math.min(1, m), 1); g.fillStyle = col; g.fillText(t, sp, 0); g.restore(); };
+    const q = g.createRadialGradient(W / 2, H / 2, H * 0.1, W / 2, H / 2, W * 0.62); q.addColorStop(0, '#f0d9a0'); q.addColorStop(1, '#c9a868'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle'; const r = mkRnd(text);
+    if (price) { T(w1, H * 0.29, H * 0.3, '#3c1c0c'); T(price, H * 0.69, H * 0.5, '#c23c08'); } else T(w1, H * 0.53, H * 0.66, '#c23c08');
+    for (let i = 0; i < 9; i++) { g.fillStyle = `rgba(70,40,10,${0.03 + r() * 0.05})`; g.fillRect(r() * W, r() < 0.5 ? 0 : H * 0.86, W * (0.05 + r() * 0.2), H * 0.14); }
+    const t2 = cardTex(cv, 4); cache.set(key, t2); return t2;
+  }
   const amber = /litsign_amber/.test(art);   // the 1974 Penn ticket fascia: backlit amber panels, white letters (NARA 556685)
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, amber ? '#e0902c' : '#16191c'); gr.addColorStop(1, amber ? '#b8641a' : '#0c0e10'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   const rnd = mkRnd(text);
