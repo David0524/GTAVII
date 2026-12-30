@@ -216,6 +216,14 @@ export function authoredClips(): ClipDef[] {
     keys: [{ t: 0, j: {}, pelvis: [0, -0.5, -0.08] }, { t: 3, j: { neck_01: [0, 12, 0], spine_03: [2, 0, 0] }, pelvis: [0, -0.5, -0.08] }],
     contacts: { l: [[0, 1]], r: [[0, 1]] },
   });
+  defs.push({ // on the grass: hips on the ground, knees up, the arms round them, looking about now and then
+    name: 'sit_grass', duration: 9, loop: true,
+    base: merge(R, { pelvis: [-8, 0, 0], thigh_l: [-128, 0, -7], thigh_r: [-122, 0, 9], calf_l: [98, 0, 0], calf_r: [92, 0, 0], foot_l: [32, 0, 0], foot_r: [32, 0, 0],
+      spine_01: [12, 0, 0], spine_02: [12, 0, 0], spine_03: [8, 0, 0], neck_01: [-12, 0, 0], Head: [-6, 0, 0],
+      upperarm_l: [-45, -25, 26], upperarm_r: [-45, 25, -26], lowerarm_l: [-6, -58, 0], lowerarm_r: [-6, 58, 0] }),
+    keys: [{ t: 0, j: {}, pelvis: [0, -0.8, -0.1] }, { t: 3, j: { neck_01: [0, 14, 0], Head: [2, 12, 0], spine_03: [1.5, 0, 0] }, pelvis: [0, -0.8, -0.1] }, { t: 6, j: { neck_01: [3, -8, 0], Head: [4, -8, 0] }, pelvis: [0, -0.8, -0.1] }, { t: 9, j: {}, pelvis: [0, -0.8, -0.1] }],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
   // on a chair or a bench (seated.ts places the legs, arms and hips): breath, and the head going round now and then
   SEATS.forEach((S, k) => {
     const [x, y, z] = S.spine, [a, b, c] = S.neck, g = k % 2 ? 1 : -1, move = (breath: number, nod: number, look: number) => ({ j: { spine_01: [breath * 0.4, 0, 0], spine_02: [breath * 0.35, 0, 0], spine_03: [breath * 0.5, 0, 0], neck_01: [nod / 2, look / 2, 0], Head: [nod / 2, look / 2, 0] } as Record<string, Euler>, pelvis: [0, -0.4, -0.08] as Euler });

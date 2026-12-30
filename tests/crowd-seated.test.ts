@@ -43,3 +43,9 @@ test('someone on a bench or a chair sits, near and far; in a skirt with the knee
 test('a seller on a stool behind his counter: forearms on it, whatever he is doing', () => {
   for (const state of ['vendor', 'serving', 'idle']) assert.deepEqual(stateAction('vendor', { state, pose: 'sit', y: 10.06, sitting: { top: 10.77, floor: 10.06, table: 11.05 }, speed: 0, archetype: 'npc.news_vendor' } as never), { crowd: 'sit_high', near: `seat_${STOOL_WAY}` });
 });
+
+test('on the grass: trousers only, sitting or on the back; of those who watch one in three bends in, whoever stares stands upright', () => {
+  const at = (state: string, variant = 1) => stateAction('general', { state, speed: 0, archetype: 'npc.shopper', variant } as never);
+  assert.equal(at('act:sitGrass')!.near, 'sit_grass'); assert.equal(at('act:lieGrass')!.near, 'lie_bed'); assert.equal(at('act:stare')!.near, '');
+  let n = 0; for (let v = 0; v < 600; v++) if (at('act:watch', v)!.near === 'watch') n++; assert.ok(n > 150 && n < 250, `${n} of 600`); assert.equal(at('monte')!.near, 'watch');
+});

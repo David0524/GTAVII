@@ -33,6 +33,7 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'sit', kind: 'action', action: 'seat', seconds: 8, fps: 3 }, // on a chair or a bench, each their own way (anim/seated.ts)
   { name: 'sit_high', kind: 'action', action: 'seat_7', seconds: 8, fps: 3 }, // at a table or a counter (anim/seated.ts)
   { name: 'stoop', kind: 'action', action: 'sit_stoop', seconds: 6, fps: 4 },
+  { name: 'sit_grass', kind: 'action', action: 'sit_grass', seconds: 9, fps: 1 }, // (sim act:sitGrass)
   { name: 'lean', kind: 'action', action: 'lean_wall', seconds: 6, fps: 4 },
   { name: 'hail', kind: 'action', action: 'hail_cab', seconds: 2.6, fps: 10 },
   { name: 'cower', kind: 'action', action: 'cower', seconds: 2, fps: 12 },
