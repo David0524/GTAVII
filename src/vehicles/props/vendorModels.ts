@@ -286,7 +286,7 @@ export function buildVendorProp(spec: VendorPropSpec, lod: 0 | 1, open = true, w
       // steam table: hinged lids (open: tilted up), wells, condiment bottles
       for (const [k, z] of [[0, -0.35], [1, 0.05]] as const) {
         if (open) b.box('chrome', -0.05, h + 0.06, z - 0.14, 0.6, 0.01, 0.3, 0, -1.1); else b.box('chrome', 0, h - 0.04, z, 0.62, 0.02, 0.34);
-        b.box('under', 0, h - 0.055, z, 0.56, 0.01, 0.3); void k;
+        b.box('under', 0, h - 0.055, z, 0.53, 0.01, 0.29); void k;
       }
       for (const [x, c] of [[0.2, 'paint2'], [0.28, 'headlamp']] as const) b.add(c === 'paint2' ? 'paint2' : 'indicator', new THREE.CylinderGeometry(0.03, 0.03, 0.18, lod === 0 ? 10 : 5), new THREE.Matrix4().makeTranslation(x, h + 0.03, 0.42));
       wheel(b, 0, 0.3, -l / 2 + 0.3, 0.3, 0.05, 12, lod);
@@ -298,10 +298,9 @@ export function buildVendorProp(spec: VendorPropSpec, lod: 0 | 1, open = true, w
     case 'cart_pretzel': {
       body(b, 'paint', 0, 0.35, 0.85, 0, w, l);
       b.box('chrome', 0, 0.86, 0, w + 0.02, 0.02, l + 0.02);
-      // glass display case with a chrome frame
-      b.box('glass', 0, 0.98, -0.05, w - 0.1, 0.22, l - 0.25);
+      // display case: a chrome frame; its clear panes and the pretzels in it are src/food/CartFood.ts (car glass is too dark to see them through)
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('chrome', sx * (w / 2 - 0.05), 0.98, -0.05 + sz * (l / 2 - 0.125), 0.02, 0.24, 0.02);
-      b.box('chrome', 0, 1.1, -0.05, w - 0.08, 0.015, l - 0.23);
+      for (const s of [-1, 1]) { b.box('chrome', s * (w / 2 - 0.05), 1.1, -0.05, 0.02, 0.015, l - 0.23); b.box('chrome', 0, 1.1, -0.05 + s * (l / 2 - 0.125), w - 0.08, 0.015, 0.02); }
       wheel(b, 0, 0.32, -l / 2 + 0.3, 0.32, 0.05, 12, lod);
       for (const sx of [-1, 1]) b.box('trim', sx * (w / 2 - 0.06), 0.18, l / 2 - 0.15, 0.04, 0.36, 0.04);
       handle(b, w, l / 2, 0.92);
@@ -341,7 +340,8 @@ export function buildVendorProp(spec: VendorPropSpec, lod: 0 | 1, open = true, w
         b.add('trim', new THREE.SphereGeometry(0.035, 8, 4), new THREE.Matrix4().makeTranslation(-0.12, h + 0.42, z));
         b.box('trim', 0.0, h + 0.06, z, 0.05, 0.03, 0.03);
       }
-      b.box('glass', 0.12, h + 0.08, 0.3, 0.4, 0.14, 0.5);
+      for (const sx of [-0.08, 0.32]) { b.box('chrome', sx, h + 0.15, 0.3, 0.012, 0.012, 0.5); for (const sz of [0.05, 0.55]) b.box('chrome', sx, h + 0.06, sz, 0.012, 0.18, 0.012); }
+      for (const sz of [0.05, 0.55]) b.box('chrome', 0.12, h + 0.15, sz, 0.4, 0.012, 0.012);   // the hood's frame; clear panes: src/food/CartFood.ts
       wheel(b, 0, 0.3, -l / 2 + 0.3, 0.3, 0.05, 12, lod);
       for (const sx of [-1, 1]) b.box('trim', sx * (w / 2 - 0.06), 0.18, l / 2 - 0.15, 0.04, 0.36, 0.04);
       handle(b, w, l / 2, 0.95);

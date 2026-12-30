@@ -105,6 +105,9 @@ export class VendorProps {
   }
   private emit<K extends keyof EventMap>(type: K, e: EventMap[K]) { this.listeners.get(type)?.forEach((cb) => (cb as (x: EventMap[K]) => void)(e)); }
 
+  /** Told every frame about each cart: `on` is what its wares lie on (null: closed, tipped over, half a cart, or gone). The food is drawn by src/food/CartFood.ts. */
+  wares: ((id: string, prop: VendorPropId, on: THREE.Object3D | null, umbrella: ReturnType<typeof umbrellaOf>) => void) | null = null;
+
   get count() { return this.items.size; }
   get liveGoods() { return this.goods.length; }
 
@@ -181,6 +184,7 @@ export class VendorProps {
       // visuals follow the body
       it.object.position.set(p.x, p.y, p.z);
       it.object.quaternion.copy(_q);
+      this.wares?.(it.view.id, it.view.prop, it.view.open && !it.tipped && !it.view.dress?.half ? it.object : null, it.view.umbrella ? umbrellaOf(VENDOR_SPECS[it.view.prop], it.view.dress) : null);
       // contact shadow on the ground under the prop, faded when it is lifted or on its side
       const yaw = Math.atan2(2 * (_q.w * _q.y + _q.x * _q.z), 1 - 2 * (_q.y * _q.y + _q.z * _q.z));
       it.shadow.position.set(p.x, it.groundY + 0.012, p.z);
@@ -197,9 +201,8 @@ export class VendorProps {
       }
       if (it.steam) {
         const hot = it.view.open && !it.tipped;
-        const sp = it.object.localToWorld(_v.set(0, it.spec.h + 0.1, it.view.prop === 'cart_nuts' ? -0.38 : -0.2));
-        it.steam.darkness = 0;
-        it.steam.update(dt, sp, hot ? 4 : 0, new THREE.Vector3());
+        const sp = it.object.localToWorld(_v.set(0, it.spec.h + (it.view.prop === 'cart_nuts' ? 0.1 : 0.02), it.view.prop === 'cart_nuts' ? -0.38 : Math.random() < 0.5 ? -0.35 : 0.05));
+        it.steam.update(dt, sp, hot ? 7 : 0, new THREE.Vector3());
       }
     }
     // goods: write instances, fade and remove old ones
@@ -235,6 +238,28 @@ export class VendorProps {
       this.emit('cartHit', { id, prop: it.view.prop, by: byId, speed });
       if (speed > 3) this.spill(it, 0.4);
     }
+  }
+
+  /** Knocked over by someone on foot: it goes down on its side, away from `from`, and its goods spill. */
+  tip(id: string, from: { x: number; z: number }, byId: string | null = null) {
+    const it = this.items.get(id);
+    if (!it || it.spec.fixed || it.tipped) return;
+    const p = it.body.translation(), d = new THREE.Vector3(p.x - from.x, 0, p.z - from.z).normalize();
+    if (it.kinematic) this.setKinematic(it, false);
+    it.hitLock = true; it.hitCooldown = 0.6;
+    this.roll(it, d, 0.75); // enough for the widest stand; from about 0.9 the narrow carts roll on past their side
+    this.emit('cartHit', { id, prop: it.view.prop, by: byId, speed: 4.5 });
+    this.spill(it, 0.4);
+  }
+
+  /** Roll a cart about its own long axis, toward the side `dir` pushes it. */
+  private roll(it: Item, dir: THREE.Vector3, k: number) {
+    const r = it.body.rotation();
+    _q.set(r.x, r.y, r.z, r.w);
+    const ax = _s.set(0, 0, 1).applyQuaternion(_q); // long axis (world)
+    const sgn = Math.sign(new THREE.Vector3(1, 0, 0).applyQuaternion(_q).dot(dir)) || (Math.random() < 0.5 ? -1 : 1);
+    const t = it.spec.mass * it.spec.h * k * 2.6 * -sgn;
+    it.body.applyTorqueImpulse({ x: ax.x * t, y: (Math.random() - 0.5) * 20, z: ax.z * t }, true);
   }
 
   /** The vendor stood it back up (sim cartRighted): upright, at rest, goods restocked. */
@@ -294,9 +319,12 @@ export class VendorProps {
   }
 
   // ------------------------------------------------------------------ internals
+  /** The land's height at a point, where the ground is not near 0 (the city's hills, an awning or a deck overhead). */
+  landAt: ((x: number, z: number) => number) | null = null;
   private ground(x: number, z: number): number {
-    const hit = this.world.castRay(new RAPIER.Ray({ x, y: 6, z }, { x: 0, y: -1, z: 0 }), 12, true, undefined, groups(0xffff, G.WORLD));
-    return hit ? 6 - hit.timeOfImpact : 0;
+    const land = this.landAt?.(x, z), top = land === undefined ? 6 : land + 1;
+    const hit = this.world.castRay(new RAPIER.Ray({ x, y: top, z }, { x: 0, y: -1, z: 0 }), land === undefined ? 12 : 3, true, undefined, groups(0xffff, G.WORLD));
+    return hit ? top - hit.timeOfImpact : land ?? 0;
   }
 
   private geometry(spec: VendorPropSpec, lod: 0 | 1, open: boolean, umbrella: boolean, stripes = 1, dress?: VendorDressing) {
@@ -404,7 +432,7 @@ export class VendorProps {
       .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS);
     if (!spec.fixed) cd.setMass(spec.mass);
     const collider = this.world.createCollider(cd, body);
-    const steam = ['cart_hot_dog', 'cart_nuts', 'cart_coffee'].includes(v.prop) ? new Emitter(this.scene, 'smoke', 14) : null;
+    const steam = ['cart_hot_dog', 'cart_nuts', 'cart_coffee'].includes(v.prop) ? new Emitter(this.scene, 'steam', 14) : null;
     let bulb: Item['bulb'] = null;
     if (v.prop === 'cart_hot_dog' || v.prop === 'cart_nuts') {
       const mat = new THREE.MeshStandardNodeMaterial({ color: 0xfff2d0, emissive: 0xffc070, emissiveIntensity: 0, roughness: 0.2 });
@@ -470,13 +498,7 @@ export class VendorProps {
       // over sideways (across their narrow base), so roll it about its own long axis, toward the
       // side the impact pushes it (stronger the faster the hit); hits below ~10 mph only shove
       if (speed > 4.5) {
-        const r = it.body.rotation();
-        _q.set(r.x, r.y, r.z, r.w);
-        const ax = _s.set(0, 0, 1).applyQuaternion(_q); // long axis (world)
-        const side = new THREE.Vector3(1, 0, 0).applyQuaternion(_q);
-        const sgn = Math.sign(side.dot(_v)) || (Math.random() < 0.5 ? -1 : 1);
-        const tip = it.spec.mass * it.spec.h * Math.min(1.6, speed / 5) * 2.6 * -sgn;
-        it.body.applyTorqueImpulse({ x: ax.x * tip, y: (Math.random() - 0.5) * 20, z: ax.z * tip }, true);
+        this.roll(it, _v, Math.min(1.6, speed / 5));
       }
       if (speed > 3) this.spill(it, Math.min(1, speed / 10));
     });
@@ -523,6 +545,7 @@ export class VendorProps {
   }
 
   private destroy(it: Item) {
+    this.wares?.(it.view.id, it.view.prop, null, null);
     this.world.removeRigidBody(it.body);
     it.object.removeFromParent(); it.shadow.removeFromParent();
     it.shadow.geometry.dispose(); it.shadowMat.dispose();
