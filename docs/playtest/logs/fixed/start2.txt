@@ -1,0 +1,72 @@
+hooked to play 168s
+EMPTY FRAMES
+   quality level undefined -> 0 @g0.00 frame 0
+   glow undefined -> {"bloom":true,"halation":true} frame 0 @g0.00
+   quality level 0 -> 1 @g0.90 frame 70
+   quality level 1 -> 2 @g1.60 frame 77
+   quality level 2 -> 3 @g2.20 frame 83
+   quality level 3 -> 4 @g3.00 frame 91
+   quality level 4 -> 5 @g3.80 frame 99
+   quality level 5 -> 6 @g4.60 frame 107
+LAST
+51 title 0 2551 clear1 draw1 blit0  0
+52 title 0 2015 clear1 draw1 blit0  1
+53 title 0 1826 clear1 draw1 blit0  0
+54 title 0 4313 clear1 draw1 blit0  0
+55 title 0 2182 clear1 draw1 blit0  10
+56 title 0 2039 clear1 draw1 blit0  4
+57 cutscene 0 4721 clear1 draw1 blit0  1
+58 cutscene 0 2105 clear1 draw1 blit0  1
+59 cutscene 0 2145 clear1 draw1 blit0  1
+60 cutscene 0 2851 clear1 draw1 blit0  3
+61 cutscene 0 1960 clear1 draw1 blit0  5
+62 cutscene 0 1533 clear1 draw1 blit0  0
+63 play 0.1 1421 clear1 draw1 blit0  0
+64 play 0.2 1735 clear1 draw1 blit0  0
+65 play 0.3 1717 clear1 draw1 blit0  0
+66 play 0.4 1767 clear1 draw1 blit0  0
+67 play 0.5 1627 clear1 draw1 blit0  0
+68 play 0.6 1678 clear1 draw1 blit0  0
+69 play 0.7 1708 clear1 draw1 blit0  0
+70 play 0.8 2106 clear1 draw1 blit0  1
+71 play 0.9 2664 clear1 draw1 blit0  0
+72 play 1 2245 clear1 draw1 blit0  2
+73 play 1.1 1836 clear1 draw1 blit0  0
+74 play 1.2 1753 clear1 draw1 blit0  0
+75 play 1.3 1860 clear1 draw1 blit0  0
+76 play 1.4 1739 clear1 draw1 blit0  0
+77 play 1.5 1953 clear1 draw1 blit0  0
+78 play 1.6 2101 clear1 draw1 blit0  0
+79 play 1.7 2320 clear1 draw1 blit0  0
+80 play 1.8 1920 clear1 draw1 blit0  0
+81 play 1.9 1936 clear1 draw1 blit0  0
+82 play 2 1968 clear1 draw1 blit0  0
+83 play 2.1 2080 clear1 draw1 blit0  0
+84 play 2.2 1955 clear1 draw1 blit0  0
+85 play 2.3 2125 clear1 draw1 blit0  0
+86 play 2.4 1959 clear1 draw1 blit0  0
+87 play 2.5 1876 clear1 draw1 blit0  0
+88 play 2.6 1899 clear1 draw1 blit0  0
+89 play 2.7 1909 clear1 draw1 blit0  0
+90 play 2.8 1892 clear1 draw1 blit0  0
+91 play 2.9 1903 clear1 draw1 blit0  0
+92 play 3 1910 clear1 draw1 blit0  0
+93 play 3.1 2038 clear1 draw1 blit0  0
+94 play 3.2 1900 clear1 draw1 blit0  0
+95 play 3.3 1917 clear1 draw1 blit0  0
+96 play 3.4 1915 clear1 draw1 blit0  0
+97 play 3.5 1903 clear1 draw1 blit0  0
+98 play 3.6 1865 clear1 draw1 blit0  0
+99 play 3.7 1832 clear1 draw1 blit0  0
+100 play 3.8 1886 clear1 draw1 blit0  0
+101 play 3.9 1982 clear1 draw1 blit0  0
+102 play 4 1819 clear1 draw1 blit0  0
+103 play 4.1 1946 clear1 draw1 blit0  0
+104 play 4.2 1806 clear1 draw1 blit0  0
+105 play 4.3 1798 clear1 draw1 blit0  0
+106 play 4.4 1848 clear1 draw1 blit0  0
+107 play 4.5 1780 clear1 draw1 blit0  0
+108 play 4.6 1826 clear1 draw1 blit0  0
+109 play 4.7 2241 clear1 draw1 blit0  0
+110 play 4.8 1867 clear1 draw1 blit0  0
+(286.8 s)
