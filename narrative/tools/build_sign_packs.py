@@ -140,7 +140,7 @@ lace_place|Valenciano Lace|lace|7th-8th|VALENCIANO LACE|VALENCIANO/LACE · VEILI
 pattern_makers|Tracewell Patterns|patterns|7th-8th|TRACEWELL PATTERNS · 4TH FL.|TRACEWELL/PATTERNS · GRADING/CUT ONCE. PRAY TWICE|wall
 machine_mart|Bobbin & Sons|sewing machines|8th-9th|BOBBIN & SONS · MACHINES|BOBBIN & SONS/SEWING MACHINES/REPAIRED BY EAR|wall
 W 38th St
-lining_man|Silver Lining Co.|linings|7th-8th|SILVER LINING CO.|SILVER LINING/LININGS · INTERFACING/EVERY COAT HAS ONE|wall
+lining_man|Nobody Sees It Co.|linings|7th-8th|NOBODY SEES IT CO.|NOBODY SEES IT/LININGS · INTERFACING/EVERY COAT HAS ONE|wall
 wool_exchange|Baaker Woolens|woolens|7th-8th|BAAKER WOOLENS|BAAKER/WOOLENS/NO SHEEP WAS CONSULTED|wall
 sequin_mile|Dazzelman Sequins|sequins|6th-7th|DAZZELMAN SEQUINS|DAZZELMAN/SEQUINS · RHINESTONES/YOU'LL FIND THEM FOR YEARS|wall
 shoulder_pads|Broadshoulder Pads|shoulder pads|7th-8th|BROADSHOULDER PADS|BROADSHOULDER/PADS/THEY'LL BE BACK|ghost
@@ -528,7 +528,7 @@ street front
 howard_yawnson|HOWARD YAWNSON'S|ONE FLAVOR, MANY COLORS|the big sign at 46th: tomato and cream, not orange and turquoise (brands.json)
 flapjack_flats|FLAPJACK FLATS|STACK OF 3, $1.10. OF 9, YOUR FAULT|pancake house, open all night, brown and butter yellow
 papaya_baron|PAPAYA BARON|FRANK AND A JUICE 65¢. NO CHAIRS|stand open to the sidewalk, yellow and green tile
-two_left_feet|TWO LEFT FEET BALLROOM|WE LEAD. YOU APOLOGIZE|dance hall, second floor, pink neon couple; ADULTS on the door
+two_left_feet|STEP ON MINE BALLROOM|WE LEAD. YOU APOLOGIZE|dance hall, second floor, pink neon couple; ADULTS on the door
 b_side|FLIP IT OVER|WE HAVE THE OTHER ONE|record store, black and orange, sleeves in the window from our own artists
 last_gasp|LAST GASP CAMERAS|EVERYTHING MUST GO. ASK HOW LONG|cameras and electronics, paper banners over older paper banners
 grand_finale|GRAND FINALE RADIO|FINAL WEEK · 11TH YEAR|cameras and electronics, a clock counting nothing
@@ -565,8 +565,8 @@ Hotel Piccadilly|hotel|HOTEL PICCADILLY|not researched|plain letters, no crest
 SQUARE = '''
 theater
 the_solitaire|SOLITAIRE|LOGE SEATS $3 · BRING A SWEATER|1920s palace, vertical sign with chaser bulbs, wide canopy
-the_marigold|MARIGOLD|FIRST RUN · FIRST TWELVE ROWS CLOSED|gold sheet metal, half the bulbs out
-the_bellwether|BELLWETHER|RESERVED SEATS · RESERVED STAFF|white porcelain, red script, the cleanest front here
+the_marigold|BRASS TULIP|FIRST RUN · FIRST TWELVE ROWS CLOSED|gold sheet metal, half the bulbs out
+the_bellwether|CHINA SWAN|RESERVED SEATS · RESERVED STAFF|white porcelain, red script, the cleanest front here
 the_little_encore|LITTLE ENCORE|ART FILMS · ACTUAL ART IN LOBBY|small black glass front, white letters
 film
 the_man_from_the_ninth_floor|THE MAN FROM FLOOR NINE|He took the stairs. They took the elevator.|thriller, blue and black
@@ -617,7 +617,7 @@ dubbing_window|TWO TONGUES DUBBING|LIPS STOP. WORDS DON'T|white letters, a film 
 shop front
 souvenir|BIG APPLESAUCE GIFTS|LIBERTY, 6 SIZES. ALL LEAN|crowded window, pennants, snow globes
 luggage|ONE WAY LUGGAGE|LEAVING SALE. WHO ISN'T|cases stacked to the ceiling
-tickets|NOSEBLEED TICKETS|TWO ON THE AISLE. WHICH SHOW?|a booth, chalkboard of shows
+tickets|ROW ZZ TICKETS|TWO ON THE AISLE. WHICH SHOW?|a booth, chalkboard of shows
 novelties|SNEEZE & SONS NOVELTIES|RUBBER CHICKEN 79¢. FRESH|masks, card tricks, whoopee cushions
 newspapers|OUT OF TOWN PAPERS|YOUR HOMETOWN. STILL THERE|racks to the curb, one bare bulb
 shirts|COLLAR & HOLLER|LOUD, LOUDER, FINAL SALE|wide collars on headless forms
@@ -628,7 +628,7 @@ books|BACK ROOM BOOKS|ADULTS ONLY. THE FRONT IS COOKBOOKS|painted-over glass, a 
 juice_stand|THE LONG STRAW|COCONUT 30¢. NO COCONUTS SEEN|a counter open to the street, paper palm trees
 burlesk_house|LAST GLOVE|LIVE ON STAGE · IT TAKES HOURS|1555 Broadway (game house 920210), live burlesque; upright sign BURLESK. Bulbs round the name, letters and a long glove in neon, no figure
 five_and_ten_square|NICKELS & SENSE|5 · 10 · 25 · IT ADDS UP|1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten
-dead_shoe_store|WELL HEELED|GONE. LETTERS STAYED|game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the first E fallen off
+dead_shoe_store|LACED & LOST|GONE. LETTERS STAYED|game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the E fallen off
 shoe_corner|LOOSE LACES|PAIRS $9.95. SINGLES, ASK|1552 Broadway, W 46th St corner, under the champagne sign (game house 920203), blue neon
 savings_corner|MATTRESS SAVINGS BANK|NOW WITHOUT THE LUMPS. 5 1/4%|1568 Broadway, W 47th St corner (game house 920214), bronze capitals on stone
 cuckoo_house|HALF PAST VEAL|SCHNITZEL · BEER · CLOCK|Broadway, beside the Embassy (exteriors 8, after a picture of 1975): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late
@@ -686,7 +686,7 @@ Eggs Any Way|luncheonette|EGGS ANY WAY · LUNCH|EGGS ANY WAY/LUNCHEONETTE/EXCEPT
 9th Ave
 Spin & Sit|laundromat|SPIN & SIT LAUNDROMAT|SPIN & SIT/COIN LAUNDRY/ONE SOCK COMES HOME|wall|laundromat
 La Buena Hora|bodega|LA BUENA HORA GROCERY|LA BUENA HORA/BODEGA · CERVEZA FRIA/THE CAT IS STAFF|awning|bodega
-Bent Nail Hardware|hardware|BENT NAIL HARDWARE|BENT NAIL/PAINT · PIPE · KEYS/WE SELL STRAIGHT ONES TOO|wall|hardware
+Third Thumb Hardware|hardware|THIRD THUMB HARDWARE|THIRD THUMB/PAINT · PIPE · KEYS/WE SELL GLOVES TOO|wall|hardware
 Mind the Ears Barbers|barber|MIND THE EARS BARBERS|MIND THE EARS/HAIRCUTS · SHAVES/WE DO, MOSTLY|wall|barber
 San Olvido Social Club|social club|SAN OLVIDO SOCIAL CLUB|SAN OLVIDO/SOCIAL CLUB/MEMBERS AND THEIR COUSINS|wall|any
 '''

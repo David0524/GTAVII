@@ -16,7 +16,7 @@
       "kind": "theater",
       "height": "marquee and vertical sign",
       "text": [
-        "MARIGOLD"
+        "BRASS TULIP"
       ],
       "small": "FIRST RUN · FIRST TWELVE ROWS CLOSED",
       "look": "gold sheet metal, half the bulbs out"
@@ -26,7 +26,7 @@
       "kind": "theater",
       "height": "marquee and vertical sign",
       "text": [
-        "BELLWETHER"
+        "CHINA SWAN"
       ],
       "small": "RESERVED SEATS · RESERVED STAFF",
       "look": "white porcelain, red script, the cleanest front here"
@@ -495,7 +495,7 @@
       "kind": "shop front",
       "height": "sidewalk to the first cornice",
       "text": [
-        "NOSEBLEED TICKETS"
+        "ROW ZZ TICKETS"
       ],
       "small": "TWO ON THE AISLE. WHICH SHOW?",
       "look": "a booth, chalkboard of shows"
@@ -605,10 +605,10 @@
       "kind": "shop front",
       "height": "sidewalk to the first cornice",
       "text": [
-        "WELL HEELED"
+        "LACED & LOST"
       ],
       "small": "GONE. LETTERS STAYED",
-      "look": "game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the first E fallen off"
+      "look": "game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the E fallen off"
     },
     {
       "id": "square.shoe_corner",
@@ -1005,7 +1005,7 @@
       "id": "square.two_left_feet",
       "kind": "street front",
       "text": [
-        "TWO LEFT FEET BALLROOM"
+        "STEP ON MINE BALLROOM"
       ],
       "small": "WE LEAD. YOU APOLOGIZE",
       "look": "dance hall, second floor, pink neon couple; ADULTS on the door"

@@ -53,7 +53,7 @@
    "days": "mon-fri"
   },
   {
-   "id": "shopsign.east_elbow_room_lunch",
+   "id": "shopsign.east_elbows_in_lunch",
    "builder": "exteriors 1",
    "mapIds": [
     2852
@@ -61,7 +61,7 @@
    "address": "1141-1143 Broadway, W 26th St",
    "trade": "luncheonette",
    "sure": "assumed",
-   "sign": "ELBOW ROOM LUNCH",
+   "sign": "ELBOWS IN LUNCH",
    "window": "FOURTEEN STOOLS. TWELVE ELBOWS",
    "hours": [
     "06:30",
@@ -745,7 +745,7 @@
    "days": "daily"
   },
   {
-   "id": "shopsign.east_the_spare_button",
+   "id": "shopsign.east_popped_off_buttons",
    "builder": "exteriors 6",
    "mapIds": [
     190
@@ -753,7 +753,7 @@
    "address": "1-3 East 35th Street",
    "trade": "buttons and trimmings",
    "sure": "assumed",
-   "sign": "THE SPARE BUTTON",
+   "sign": "POPPED OFF BUTTONS",
    "window": "ONE MISSING? WE HAVE IT",
    "hours": [
     "09:00",
@@ -985,7 +985,7 @@
    "days": "mon-sat"
   },
   {
-   "id": "shopsign.east_hotel_tuckaway",
+   "id": "shopsign.east_hotel_tiptoe",
    "builder": "exteriors 6",
    "mapIds": [
     900044
@@ -993,7 +993,7 @@
    "address": "30 East 29th Street",
    "trade": "small hotel",
    "sure": "later",
-   "sign": "HOTEL TUCKAWAY",
+   "sign": "HOTEL TIPTOE",
    "window": "ROOMS · QUIET AFTER TEN",
    "hours": [
     "00:00",
@@ -1382,7 +1382,7 @@
    "days": "mon-sat"
   },
   {
-   "id": "shopsign.east_the_flat_patty",
+   "id": "shopsign.east_squashed_served",
    "builder": "exteriors 1",
    "mapIds": [
     3409
@@ -1390,7 +1390,7 @@
    "address": "22 West 23rd Street",
    "trade": "hamburgers",
    "sure": "later",
-   "sign": "THE FLAT PATTY",
+   "sign": "SQUASHED & SERVED",
    "window": "BURGER 45¢ · PRESSED WHILE YOU WAIT",
    "hours": [
     "07:00",

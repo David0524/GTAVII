@@ -505,14 +505,14 @@
       "style": "wall"
     },
     {
-      "id": "shopsign.silver_lining_co",
-      "name": "Silver Lining Co.",
+      "id": "shopsign.nobody_sees_it_co",
+      "name": "Nobody Sees It Co.",
       "trade": "linings",
       "street": "W 38th St",
       "block": "7th-8th",
-      "storefront": "SILVER LINING CO.",
+      "storefront": "NOBODY SEES IT CO.",
       "wallSign": [
-        "SILVER LINING",
+        "NOBODY SEES IT",
         "LININGS · INTERFACING",
         "EVERY COAT HAS ONE"
       ],
@@ -1918,16 +1918,16 @@
       "windowCards": "bodega"
     },
     {
-      "id": "shopsign.bent_nail_hardware",
-      "name": "Bent Nail Hardware",
+      "id": "shopsign.third_thumb_hardware",
+      "name": "Third Thumb Hardware",
       "trade": "hardware",
       "street": "9th Ave",
       "block": "",
-      "storefront": "BENT NAIL HARDWARE",
+      "storefront": "THIRD THUMB HARDWARE",
       "wallSign": [
-        "BENT NAIL",
+        "THIRD THUMB",
         "PAINT · PIPE · KEYS",
-        "WE SELL STRAIGHT ONES TOO"
+        "WE SELL GLOVES TOO"
       ],
       "style": "wall",
       "repeat": true,
