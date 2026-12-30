@@ -9,6 +9,10 @@ import * as THREE from 'three/webgpu';
 export const PLAIN_NECK = typeof location !== 'undefined' && location.search.includes('plainneck');
 export interface NeckForm { /** the jaw's underside, height */ y: number; /** the neck's middle, depth */ z: number; man: number; /** 0 at 30, 1 at 65 and over */ old: number; /** 0 heavy .. 1 lean */ lean: number; /** left and right cords differ */ uneven: number }
 
+/** how dark a shaved beard shows on a man's throat (0..1): little after a morning's shave, more on those whose faces wear a shadow by noon */
+const SHADOW: Record<string, number> = { nick_varelas: 1, teddy_arce: 0.7 };
+export function beardOf(hero: string | undefined, a: { sex: number; facialHair: string }): number { return a.sex < 0.5 || PLAIN_NECK ? 0 : SHADOW[(hero ?? '').replace(/^char\./, '')] ?? (a.facialHair === 'stubble' || a.facialHair === 'beard' ? 0.8 : 0.3); }
+
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const bell = (x: number, s: number) => Math.exp(-(x * x) / (s * s));
 
