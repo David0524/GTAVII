@@ -19,7 +19,7 @@ import { shopRoomNode } from '../../interiors/windowRooms';
 import type { ExtMat } from './materials';
 import { additiveLight } from '../../render/additive';
 import { wetU } from '../../render/wetness';
-import { IN_LIGHT, lampFace, standLight } from '../streets/standLight';
+import { IN_LIGHT, lampFace, standOpen, standLight } from '../streets/standLight';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
@@ -492,9 +492,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const across: N = smoothstep(g.add(dz.mul(0.3)).add(pen), g.add(dz.mul(0.3)).sub(pen), u); // zero by g + 2.1, inside the quad's g + 2.2
     const mull: N = float(1).sub(smoothstep(dz.mul(0.09).add(0.1), 0.0, u).mul(step(1.2, g)).mul(smoothstep(2.6, 0.2, dz)).mul(0.55));
     const along: N = float(1).div(dz.div(1.3).pow(2).add(1)).mul(smoothstep(3.35, 1.0, dz)).mul(smoothstep(0.02, 0.5, dz));
-    const col: N = mix(vec3(1.0, 0.68, 0.38), vec3(0.85, 0.92, 1.0), vc.b);
+    const stand: N = step(1.5, vc.b), col: N = mix(vec3(1.0, 0.68, 0.38), vec3(0.85, 0.92, 1.0), vc.b.sub(stand.mul(2)).clamp(0, 1)); // 2 more in blue: a newsstand's lamp (streets), out when it shuts
     const scale: N = uniform(1); sp.userData.poolScale = scale; // (baked lighting turns this down when its shop light lands; per bay it is vertex red)
-    sp.colorNode = col.mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
+    sp.colorNode = col.mul(across.mul(along).mul(mix(mull, float(1), stand))).mul(vc.r).mul(ctx.minutes ? mix(float(1), standOpen(ctx.minutes), stand) : float(1)).mul(ctx.lightsOn.mul(0.2)).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
     return sp;
   }
   if (def.kind === 'spill') {

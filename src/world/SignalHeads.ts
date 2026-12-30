@@ -16,7 +16,7 @@ import { attribute, vec3, float, select, fract, texture, uv } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { SignalHead } from '../sim';
-import { buildPedSignal, buildVehicleSignal, LENS_R, LENS_Y, LENS_Z, PANEL_H, PANEL_W, PANEL_Y, PANEL_Z } from './streets/poleKit';
+import { buildPedSignal, buildVehicleSignal, darkHeads, LENS_R, LENS_Y, LENS_Z, PANEL_H, PANEL_W, PANEL_Y, PANEL_Z } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
 import { pedWordMask } from './streets/pedWords';
 
@@ -61,7 +61,8 @@ export class SignalHeads {
     const is = (k: FNode) => select(state.sub(k).abs().lessThan(0.5), float(1), float(0));
     // vehicle: lenses on the -z face (faces the approach); each disc knows the state that lights it
     if (this.veh.length) {
-      const M = this.mounts(this.veh), set = new PoleSet('signalPoles', buildVehicleSignal(), M, 450); this.poles.push(set); this.root.add(set.root);
+      const M = this.mounts(this.veh);
+      for (const dark of [false, true]) { const some = this.veh.filter((s) => darkHeads(s.x, s.z) === dark); if (!some.length) continue; const set = new PoleSet(dark ? 'signalPoles:olive' : 'signalPoles', buildVehicleSignal(dark), this.mounts(some), 450); this.poles.push(set); this.root.add(set.root); }
       const discs = ([[1, 0.12, 0.05], [1, 0.6, 0.05], [0.25, 1, 0.55]]).map((c, k) => fill(fill(new THREE.CircleGeometry(LENS_R, 16).rotateY(Math.PI).translate(0, LENS_Y[k], LENS_Z), 'lensColor', c), 'lensState', [k + 1]));
       const geo = mergeGeometries(discs); geo.deleteAttribute('uv'); geo.setAttribute('sigState', this.state);
       const lit = is(attribute('lensState', 'float'));

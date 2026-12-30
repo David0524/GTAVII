@@ -14,7 +14,7 @@
  *    it cannot hold a bowl 8.4 m up and 2.45 m out.
  *  - vehicle signal: post-mounted three-section 8 inch head. YELLOW housings, brackets and visors with black insides on a
  *    dark olive pole: that is the head in Documerica 554308 (Sixth Avenue and 47th Street, August 1973; in references/),
- *    and yellow had been replacing the older olive heads since about 1965 (forgotten-ny.com, "Stoplight Classics").
+ *    (at Fifth, Broadway and 23rd olive ones: `darkHeads`), and yellow had been replacing the older olive heads since about 1965 (forgotten-ny.com, "Stoplight Classics").
  *  - pedestrian signal: a two-panel box, DONT WALK over WALK, behind an egg-crate visor, in the olive it was delivered in.
  *  - sign pole: a round post that ends under the two crossed name blades, with their frames.
  * Rust, chipped paint, grime at the foot and scraps of old paper are vertex color (no words, no brands).
@@ -288,7 +288,9 @@ function visorRings(y: number, seg: number, r = 0.113): V3[][] {
   const at = (z: (t: number) => number) => Array.from({ length: seg + 1 }, (_, i): V3 => { const t = i / seg, a = mix(-0.62, Math.PI + 0.62, t); return [Math.cos(a) * r, y + Math.sin(a) * r - (z(t) < DOOR_F - 0.01 ? 0.012 : 0), z(t)]; });
   return [at(() => DOOR_F), at((t) => DOOR_F - mix(0.09, 0.205, Math.pow(Math.sin(Math.PI * t), 0.8)))];
 }
-const housing = (wear: number) => weathered(YELLOW, wear * 0.55, 0.01);
+/** the heads' paint while a signal is being built */
+let HEAD_PAINT = YELLOW;
+const housing = (wear: number) => weathered(HEAD_PAINT, wear * 0.55, 0.01);
 
 function vehicleNear() {
   const m = new Mesher(), S = 10, olive = weathered(OLIVE, 1);
@@ -339,11 +341,11 @@ function vehicleMid() {
 function vehicleFar() {
   const m = new Mesher();
   m.paint = weathered(OLIVE, 0); m.loft([ringY(0, 0.12, 4), ringY(4.43, 0.08, 4)]);
-  m.paint = weathered(YELLOW, 0); m.box(-HX, HX, LENS_Y[2] - SEC, LENS_Y[0] + SEC, DOOR_F, BODY_K, 'bt');
+  m.paint = weathered(HEAD_PAINT, 0); m.box(-HX, HX, LENS_Y[2] - SEC, LENS_Y[0] + SEC, DOOR_F, BODY_K, 'bt');
   // one gabled hood per lens, dark underneath
   for (const y of LENS_Y) {
     const top: V3[] = [[0, y + 0.12, DOOR_F], [0, y + 0.11, DOOR_F - 0.2]];
-    for (const s of [-1, 1]) m.sheet([top[0], top[1], [s * 0.12, y - 0.03, DOOR_F - 0.08], [s * 0.12, y - 0.03, DOOR_F]], [s, 0.8, 0], weathered(YELLOW, 0), flat(BLACK));
+    for (const s of [-1, 1]) m.sheet([top[0], top[1], [s * 0.12, y - 0.03, DOOR_F - 0.08], [s * 0.12, y - 0.03, DOOR_F]], [s, 0.8, 0], weathered(HEAD_PAINT, 0), flat(BLACK));
   }
   return m.finish('signal:far');
 }
@@ -426,7 +428,9 @@ function signFar() {
 
 /** One bowl position for every lamp model, so the light never moves with the model. */
 export const buildLampPole = (): PoleSteps => ({ near: lampNear(), mid: lampMid(), far: lampFar() });
-export const buildVehicleSignal = (): PoleSteps => ({ near: vehicleNear(), mid: vehicleMid(), far: vehicleFar() });
+/** `dark`: the older olive heads, as they hang at Fifth, Broadway and 23rd in the photograph of 1974 (docs/research/buildings/LEAD_VIEW.md, section 1) */
+export const buildVehicleSignal = (dark = false): PoleSteps => { HEAD_PAINT = dark ? OLIVE : YELLOW; try { return { near: vehicleNear(), mid: vehicleMid(), far: vehicleFar() }; } finally { HEAD_PAINT = YELLOW; } };
+export const darkHeads = (x: number, z: number) => Math.hypot(x + 3, z + 32) < 48;
 export const buildPedSignal = (): PoleSteps => ({ near: pedNear(), mid: pedMid(), far: pedFar() });
 export const buildSignPole = (): PoleSteps => ({ near: signNear(), mid: signMid(), far: signFar() });
 
