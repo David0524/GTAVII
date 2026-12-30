@@ -14,7 +14,16 @@ The same build on both sides, frame for frame in turn; side B has three's Perlin
 
 - **This is the ceiling.** Noise baked into textures costs texture reads, so it would gain less than this. Noise is not a large lever here.
 - **Not covered:** the plain hashes (second column below) stayed on. A real graphics card may weigh noise against texture reads differently: unknown.
-- On Low, three blocks out of 24 ran 1.6 times slower on side B, all at one spot at night. They are included above; cause not looked for.
+- On Low, three blocks out of 24 ran 1.6 times slower on side B, all at the second spot at night. The cars-only runs below show the same (1.6 on Low, 1.13 to 1.18 on High), so it does not come from the noise but from something else that differed between two pages of the same build. Included above; open.
+
+| only the merged cars' noise off (80 / 96 corners) | Low | High |
+|---|---|---|
+| frame | **-0.3%** (-2.0 to +0.5) | **+0.1%** (-1.3 to +1.7) |
+| processor time of the drawing process | +0.2% (-2.1 to +13.7) | +0.3% (-1.3 to +15.8) |
+| main thread | +0.8% (-2.3 to +3.3) | -2.4% (-3.9 to +0.4) |
+
+- **No gain, so no car noise goes into textures.** On High the two sides also had different numbers of cars near (39 and 32.5 in the middle), so that column is weaker; side B had fewer and still was not faster.
+- **Decision: noise is closed as a lever** unless a real graphics card says otherwise.
 
 ## How much there is
 A 3D Perlin value mixes 8 corners, a 2D one 4. Counted from the shader text, all functions followed; both sides of an `if` count, so it is an upper limit per pixel. Collected by day at four or fewer standing places: materials not on screen there are missing.
