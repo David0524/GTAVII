@@ -1,1 +1,1 @@
-{"kind":"normal","tiers":[512,1024],"bytes":{"512":262249,"1024":1037633},"gpuBytes":{"512":349525,"1024":1398101},"src":"tools/textures/masters/exteriors/packed/marble_ashlar/normal.png","size":[2048,2048]}
+{"kind":"normal","tiers":[512,1024],"bytes":{"512":261160,"1024":1039033},"gpuBytes":{"512":349525,"1024":1398101},"src":"tools/textures/masters/exteriors/packed/marble_ashlar/normal.png","size":[2048,2048]}
