@@ -910,7 +910,8 @@ export class MissionRuntime {
     const near = who.map((w) => ({ w, at: this.host.stagedAt?.(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at && (p.y === undefined || Math.abs(q.at.y - p.y) < 2.5)).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
     // near enough, and with her in sight: Mrs. Pruitt talked from behind the lobby's pillar, three metres off (the camera's own question, engine/sceneFrame)
     if (!door && (!near || (near.d <= TALK_M.room && this.host.inPicture?.(near.at) !== false))) return false;
-    if ((a.heldT = (a.heldT ?? 0) + dt) > 45) { a.gaveUp = a.idx; return false; }
+    // the short clock is for whoever stands by them and is not seen to; from farther off he is still on his way (Ma's dinner began on the fire stairs' landing, eleven metres and two walls from her table: M7)
+    if (near && near.d > 8 ? (a.climbT = (a.climbT ?? 0) + dt) > 600 : (a.heldT = (a.heldT ?? 0) + dt) > 45) { a.gaveUp = a.idx; return false; }
     const said = `across#${near?.w ?? ''}`; if (a.said !== said) { a.said = said; this.host.objective({ text: o.text ?? '', target: near ? { x: near.at.x, z: near.at.z, label: this.host.nameOf?.(near.w) } : undefined, mission: a.def.id }); }
     return true;
   }

@@ -56,6 +56,7 @@ function lobby(o: { type?: string; built?: boolean; pillar?: (x: number) => bool
 test('in the room but in its doorway, or across it from her: the marker is on her, and it begins when he has come up', async () => {
   const r = lobby(); await r.run(20); assert.equal(r.w.said, 0, 'in the doorway'); assert.equal(r.w.labels.at(-1), 'Mrs. Pruitt'); r.p.x = 2; await r.run(5); assert.equal(r.w.said, 0, 'six metres off'); r.p.x = 5; await r.run(2); assert.equal(r.w.said, 1);
   const s = lobby(); await s.run(60); assert.equal(s.w.said, 1, 'never stuck');
+  const t = lobby(); t.p.x = -6; await t.run(120); assert.equal(t.w.said, 0, 'far off on their floor he is still on his way: the dinner began on the stair landing (M7)'); t.p.x = 6; await t.run(2); assert.equal(t.w.said, 1);
 });
 test('a fight at the desk waits for him to be past the door, not to be near anybody', async () => {
   const r = lobby({ type: 'combat' }); await r.run(10); assert.equal(r.w.fights, 0); r.p.x = 2; await r.run(2); assert.equal(r.w.fights, 1);
