@@ -3452,13 +3452,16 @@ export class Gameplay {
       const hurt = pedestrianImpactDamage(e.speed); if (hurt <= 0) return; const res = this.applyDamage(e.ped, { amount: hurt, type: 'impact', source: e.driver });
       // seen, felt and heard like any other blow
       if (res && res.dealt > 0 && e.ped === this.player?.id) { const p = this.player.position(); this.emit('hit', { target: e.ped, region: 'torso', damage: res.dealt, melee: 'car', blocked: false, heavy: true, from: null, killed: res.killed }); this.emit('notice', { kind: 'carKnock', speed: e.speed, point: [p[0], p[1] + 0.9, p[2]] }); }
-      if (e.driver && e.driver === this.player?.id && res && res.dealt > 0) this.crime(res.killed ? 'homicide' : 'hit_and_run', { victim: e.ped });
+      if (e.driver && e.driver === this.player?.id && res && res.dealt > 0) {
+        // one death under his wheels is a hit and run (level three), not a murder with the whole city after him; a second within two minutes is no accident any more
+        const again = res.killed && this.time - this.ranOverAt < 120; if (res.killed) this.ranOverAt = this.time; this.crime(again ? 'homicide' : 'hit_and_run', { victim: e.ped }); }
     }
     if (e.occupant && e.dv && e.vehicleId && !e.vehicleId.startsWith('sim:')) this.lastCarImpactAt = this.time;
     if (e.occupant && e.dv && e.occupant === this.player?.id && e.dv > 2) this.take?.take.crash();
     if (e.occupant && e.dv) this.applyDamage(e.occupant, { amount: occupantImpactDamage(e.dv), type: 'impact' });
     if (e.prop && e.speed) { const v = this.cartProp.get(e.prop); if (v) this.cartHit(v, { by: e.driver === this.player?.id ? 'player' : 'car', speed: e.speed, driving: true }); else this.damageProp(e.prop, e.speed * 25, 'impact', e.driver ?? null); }
   }
+  private ranOverAt = -1e9;
   private readonly childPeds = new Set<string>();
   /** per-ped cooldown (game s) so one strike is one impact, whoever reports it (engine physics or this check) */
   private struck = new Map<string, number>();
