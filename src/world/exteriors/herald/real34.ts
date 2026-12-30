@@ -204,11 +204,12 @@ export const fins112 = (ground: boolean): Real => ({ far: () => ({ c: [0.2, 0.2,
 } });
 
 /** The Seventh Avenue corner: 439 Seventh (lot 79), a low white-painted house with a dark sign band; 433-435 (lot 80), six storeys of 1888, wide groups of windows
- *  between dark brick piers under a big cornice. How far the low house ran along W 34th: GUESS, the whole front. */
+ *  between dark brick piers under a big cornice. The low house ran about 12 m along W 34th and 8 m along Seventh, two thirds as high as the
+ *  loft, which comes out on W 34th beside it with one bay (June 1951, building research 2: 809.json). Its walls were blank in 1951 and had a few windows in the 1980s: few here */
 const low439: Real = { far: (i) => ({ c: [0.5, 0.49, 0.45], rows: 1, cols: i ? 3 : 8, y0: 3.4, y1: 7 }), draw: (c) => {
-    const { k, L, H, lod, i } = c, W = onPaint(0.52, 0.505, 0.46), M: MatKey = 'brick_paint', cs = at(L, i ? 2 : 6, 0.6);
-    paint([0.05, 0.045, 0.042], 1); const e0 = i ? -0.12 : 0, e1 = i ? L : L + 0.12; k.box('roofkit', e0, e1, 0, 3.05, 0, 0.12, ['back'], 1, 0.7); { const t = i ? 'DRUGS' : 'CUT RATE DRUGS', h = Math.min(1.25, (1.25 * (L - 1.4)) / lettersWidth(t, 1.25, 0.14)); paint([0.62, 0.59, 0.5], 1); letters(k, 'roofkit', t, L / 2, 0.95, 0.125, h, 0.07, lod ? 2 : 0, 0.14); } paint(W, 0.95); k.wall(M, 0, L, 0, 3.4); storey(M, L, 3.4, H, cs.map((s) => ({ c: s, w: 2.5, n: 3, y0: 4.1, y1: 5.95 })), 0.18, { lit: 0.3, mull: 'paint', sill: 'stone' });
-    if (lod < 2) { paint([0.36, 0.26, 0.1], 1); k.box('paint', i ? -0.17 : 0, i ? L : L + 0.17, 2.98, 3.08, 0, 0.17, ['back'], 1, 0.5); paint(W, 1); k.box(M, 0, L, H - 0.75, H - 0.55, 0, 0.12, ['back'], 1, 0.5); } streaks(c, H - 0.1, 2.6, 0.012); coping(c, W);
+    const { k, L, H, lod, i } = c, W = onPaint(0.52, 0.505, 0.46), M: MatKey = 'brick_paint', cs = i ? [L * 0.68] : [L * 0.22, L * 0.62];
+    paint([0.05, 0.045, 0.042], 1); const e0 = i ? -0.12 : 0, e1 = i ? L : L + 0.12; k.box('roofkit', e0, e1, 0, 3.05, 0, 0.12, ['back'], 1, 0.7); { const t = i ? 'DRUGS' : 'CUT RATE DRUGS', h = Math.min(1.25, (1.25 * (L - (i ? 1.4 : 3.6))) / lettersWidth(t, 1.25, 0.14)); paint([0.62, 0.59, 0.5], 1); letters(k, 'roofkit', t, L / 2, 0.95, 0.125, h, 0.07, lod ? 2 : 0, 0.14); } paint(W, 0.95); k.wall(M, 0, L, 0, 3.4); storey(M, L, 3.4, H, cs.map((s) => ({ c: s, w: 1.9, n: 2, y0: 4.5, y1: 6.4 })), 0.18, { lit: 0.3, mull: 'paint', sill: M });
+    if (lod < 2) { paint([0.36, 0.26, 0.1], 1); k.box('paint', i ? -0.17 : 0, i ? L : L + 0.17, 2.98, 3.08, 0, 0.17, ['back'], 1, 0.5); paint(W, 1); k.box(M, 0, L, H - 0.75, H - 0.55, 0, 0.12, ['back'], 1, 0.5); } streaks(c, H - 0.1, 2.6, 0.012); coping(c, onStone(0.44, 0.425, 0.39));
   } };
 /** Nos. 425 and 427 Seventh (lot 3): 427 dark and old, wide three-part windows on two floors under a small cornice; 425 a blank white front with one strip of
  *  windows low down (whether the white front was up by 1974: GUESS) */
@@ -234,9 +235,9 @@ const tan421: Real = { out: 0.3, far: (i) => ({ c: [0.33, 0.27, 0.2], rows: 13, 
  *  photograph of June 1951 (oldnyc.org 1558473, read by building research 2): the corner box as low, sign walls with hardly a window; the loft three bays of
  *  grouped dark windows, the middle one widest, between four piers from the shops to the roof edge, five rows. Pale piers in 1951, brown in the 1980s: brown */
 const loft433: Real = { out: 0.85, far: () => ({ c: [0.14, 0.1, 0.085], rows: 5, cols: 7, y1: 15 }), draw: (c) => {
-  const { k, L, H, lod } = c, W: V3 = [0.42, 0.44, 0.52], M: MatKey = 'brick', T: V3 = [0.075, 0.055, 0.047], e = 0.3, S = L - 2 * e, E = [0, 0.3, 0.7, 1].map((q) => e + q * S), top = H - 1.5, h = top / 5;
-  for (let f = 0; f < 5; f++) { const y = f * h; paint(W, 0.95); storey(M, L, y, y + h, [0, 1, 2].map((q): Group => ({ c: (E[q] + E[q + 1]) / 2, w: E[q + 1] - E[q] - 0.62, n: q === 1 ? 4 : 3, y0: y + (f ? 0.6 : 1.1), y1: y + h - 0.42 })), 0.32, { lit: 0.28, blinds: 0.4, mull: 'paint' });
-    if (lod < 2) { paint(T, 1); for (let q = 0; q < 3; q++) k.box('paint', E[q] + 0.31, E[q + 1] - 0.31, y + h - 1.05, y + h - 0.95, -0.3, -0.22, ['back', 'left', 'right']); k.box('paint', 0, L, y + h - 0.36, y + h - 0.08, 0, 0.13, ['back'], 1, 0.45); } }
+  const { k, L, H, lod } = c, W: V3 = [0.42, 0.44, 0.52], M: MatKey = 'brick', T: V3 = [0.075, 0.055, 0.047], e = 0.3, S = L - 2 * e, arm = c.i === 0 /* the arm on W 34th: one bay, a pier at each end */, E = (arm ? [0, 1] : [0, 0.3, 0.7, 1]).map((q) => e + q * S), B = E.slice(1).map((_, q) => q), top = H - 1.5, h = top / 5;
+  for (let f = 0; f < 5; f++) { const y = f * h; paint(W, 0.95); storey(M, L, y, y + h, B.map((q): Group => ({ c: (E[q] + E[q + 1]) / 2, w: E[q + 1] - E[q] - 0.62, n: arm ? 7 : q === 1 ? 4 : 3, y0: y + (f ? 0.6 : 1.1), y1: y + h - 0.42 })), 0.32, { lit: 0.28, blinds: 0.4, mull: 'paint' });
+    if (lod < 2) { paint(T, 1); for (const q of B) k.box('paint', E[q] + 0.31, E[q + 1] - 0.31, y + h - 1.05, y + h - 0.95, -0.3, -0.22, ['back', 'left', 'right']); k.box('paint', 0, L, y + h - 0.36, y + h - 0.08, 0, 0.13, ['back'], 1, 0.45); } }
   if (lod < 2) for (const q of E) { const s = Math.min(L - 0.28, Math.max(0.28, q)); paint(W, 1); k.box(M, s - 0.28, s + 0.28, 0, top, 0, 0.24, ['back', 'top', 'bottom'], 1, 0.8); }
   streaks(c, top, 4, 0.012); bracketed(c, 1.5, 0.85, T, 0.9);
 } };
