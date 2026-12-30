@@ -572,7 +572,7 @@ export class CrowdRenderer {
   /** the colours a pool person's clothes come in, their own first; only for people baked with the mask of their cloth */
   private dyesFor(i: number): Dye[] {
     let l = this.dyeCache.get(i); if (l) return l; const p = this.personOf(i);
-    l = p?.cloth && !p.job && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed, p.sex < 0.5) : []; this.dyeCache.set(i, l); return l;
+    l = p?.cloth && (!p.job || p.job === 'npc.rain_pedestrian') && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed, p.sex < 0.5) : []; this.dyeCache.set(i, l); return l;
   }
   /** copies of one person near each other wear different colours */
   private loudCache = new Map<number, string[]>();

@@ -15,8 +15,8 @@ const EXCLUDE = new Set([1736347352, 1212455623, 3155682075, 1970335296, 2860465
 const MIN_AGE = 25;
 const ARCH = ['npc.commuter', 'npc.shopper', 'npc.loiterer', 'npc.gc_commuter'];
 /** people with a job, each with a look of their own: --role npc.shoeshine --n 6 [--men] [--min 40] bakes candidates 1000 + 40 * job + k */
-const ROLES = ['npc.shoeshine', 'npc.news_vendor', 'npc.cart_vendor', 'npc.flower_seller', 'npc.grocer', 'npc.peddler', 'npc.monte_dealer', 'npc.monte_shill', 'npc.monte_lookout', 'npc.beat_cop', 'npc.worker_handcart', 'npc.delivery_driver', 'npc.traffic_agent'];
-const role = arg('role', ''), roleAt = 1000 + 40 * ROLES.indexOf(role), jobOf = (i: number) => (i >= 1000 && i < 2000 ? ROLES[Math.floor((i - 1000) / 40)] : ARCH[i % 4]); if (role && roleAt < 1000) throw new Error(`no such job: ${role}`);
+const ROLES = ['npc.shoeshine', 'npc.news_vendor', 'npc.cart_vendor', 'npc.flower_seller', 'npc.grocer', 'npc.peddler', 'npc.monte_dealer', 'npc.monte_shill', 'npc.monte_lookout', 'npc.beat_cop', 'npc.worker_handcart', 'npc.delivery_driver', 'npc.traffic_agent', 'npc.rain_pedestrian'];
+const role = arg('role', ''), roleAt = 1000 + 40 * ROLES.indexOf(role), jobOf = (i: number) => (i >= 1000 && i < 2000 ? ROLES[Math.min(ROLES.length - 1, Math.floor((i - 1000) / 40))] : ARCH[i % 4]); if (role && roleAt < 1000) throw new Error(`no such job: ${role}`);
 /** --pool <dir>: also the files the game loads (src/characters/crowd/bakedPool.ts). --pack: writes pool.json over what --out and --pool hold */
 const pool = arg('pool', ''); if (pool) fs.mkdirSync(pool, { recursive: true });
 if (args.includes('--pack')) {

@@ -183,7 +183,7 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   const male = ctx.sex >= 0.5, age = ctx.age;
   const season = ctx.season ?? 'summer';
   const warm = season === 'summer';
-  const rain = ctx.weather === 'rain';
+  const wet = /rain_pedestrian/.test(ctx.archetype ?? ''), rain = wet || ctx.weather === 'rain'; // (who is only out when it rains has a coat on, whoever asks)
   const grit = ctx.grit ?? rng.range(0, 0.5);
   const arch = (ctx.archetype ?? '').toLowerCase();
   const brief = (ctx.wardrobe ?? '').toLowerCase();
@@ -196,10 +196,10 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   if (ctx.modest && o.top.kind === 'tank') { o.top.kind = 'tee'; o.top.sleeve = 0.32; o.top.collar = 'crew'; }
 
   // weather layers
-  if (!o.outer && (rain || (!warm && rng.chance(0.8)))) {
+  if (wet ? !/trench|raincoat|overcoat/.test(o.outer?.kind ?? '') : !o.outer && (rain || (!warm && rng.chance(0.8)))) {
     o.outer = coatFor(rng, male, age, warm, rain);
   }
-  if (rain && !o.props.includes('umbrella') && rng.chance(0.5)) o.props.push('umbrella');
+  if (rain && !wet && !o.props.includes('umbrella') && rng.chance(0.5)) o.props.push('umbrella');
 
   // narrative archetype palette drives the main colours. Uniform presets (police, sanitation, transit, doorman,
   // construction, vendors) keep theirs: npc.beat_cop's palette [navy, white, black] turned the NYPD trousers white,
