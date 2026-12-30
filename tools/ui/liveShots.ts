@@ -10,7 +10,7 @@ await withServer(async (base) => {
   await p.goto(`${base}/?title=0&autoq=0&quality=${arg('--quality', 'high')}&look=hdr${time ? `&time=${time}` : ''}`);
   await p.waitForFunction(() => { const T = (window as any).__T74; return T?.ui?.cinema?.host?.actors && (T.ui.cinema.playing || T.ui.state === 'play'); }, null, { polling: 1000 }); await p.waitForTimeout(5000);
   await p.evaluate(() => { const h = (window as any).__T74.missions?.host; if (h) h.askWait = async () => false; }); // no "Wait until …?" over the pictures
-  if (arg('--flags', '')) await p.evaluate((l) => { const h = (window as any).__T74.ui.cinema.host, own = h.flag?.bind(h), ds = h.dialogueState?.bind(h); h.flag = (n: string) => l.includes(n) || !!own?.(n); if (ds) h.dialogueState = () => { const s = ds(); return { ...s, flags: { ...s.flags, ...Object.fromEntries(l.map((x) => [x, true])) } }; }; }, arg('--flags', '').split(','));
+  if (arg('--flags', '')) await p.evaluate((l) => { const F = (window as any).__T74.missions.host.state().flags; for (const x of l) F[x] = true; }, arg('--flags', '').split(','));
   await p.evaluate((s) => { const u = (window as any).__T74.ui; if (u.cinema.playing) u.cinema.stop(true); void u.playCutscene(s); }, id);
   await p.waitForFunction((s) => { const c = (window as any).__T74.ui.cinema; return c.playing && c.tl && c.cam && c.scene?.id === `cut.${s}` && !c.holding; }, id, { polling: 200 }); // (while it is held behind black the street is not drawn: every picture showed the first shot)
   await p.evaluate(() => { const c = (window as any).__T74.ui.cinema; (window as any).__at = 0; c.update = () => c.seek((window as any).__at); }); // the scene's clock is ours; not a pause: a paused film is not drawn again (main.ts, heldFrames)
