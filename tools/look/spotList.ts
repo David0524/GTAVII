@@ -61,6 +61,9 @@ Object.assign(SPOTS, {
   oc_street: { label: 'W 23rd under full cloud, 9:30', at: [-29, 1.65, -42], to: [-75, 2, -41], time: '09:30', weather: 'overcast' },
   jam_night: { label: 'Fifth and W 23rd, traffic at night', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '22:30', weather: 'clear' },
   jam_dusk: { label: 'Fifth and W 23rd, traffic at dusk', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '20:45', weather: 'clear' },
+  // asked for by exteriors 2 and oversight, 30 December 2026
+  herald_night: { label: 'Hotel McAlpin from Herald Square, 21:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '21:30', weather: 'clear' },
+  herald_eve: { label: 'Hotel McAlpin from Herald Square, 18:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '18:30', weather: 'clear' },
   // views for the best frames of a build: nothing placed by this script, only what the game itself shows
   best_golden: { label: 'W 23rd St into the low sun', at: [-29, 1.65, -42.4], to: [-75, 3.4, -33], time: '19:15', weather: 'clear' },
   best_flatiron: { label: 'the Flatiron from the square, morning', at: [6, 1.65, -84], to: [6, 13, -2], time: '10:00', weather: 'clear' },
