@@ -57,7 +57,7 @@ const ball = (r: number, sy = 1) => new THREE.SphereGeometry(r, 12, 8).scale(1, 
 const WOOD = 0x9a6a3c, DARKWOOD = 0x2a1d14, STEEL = 0x6e6e6a, BLACKEN = 0x232323, PAPER = 0xe6dfcc, KRAFT = 0xa8865a, RUBBER = 0x1c1c1c;
 
 /** Build the parts of one item; returns the parts and the footprint (x by z, metres) for its contact shadow. */
-function parts(id: string): { p: Part[]; w?: number; d?: number } {
+function parts(id: string): { p: Part[]; w?: number; d?: number; parcel?: boolean } {
   const s = id.toLowerCase();
   // --- firearms (characters' held meshes, lying on their side) -------------------------------------------------------
   const gunKind: WeaponKind | null =
@@ -154,8 +154,11 @@ function parts(id: string): { p: Part[]; w?: number; d?: number } {
     return { p: [P(g, mat(0x8a1a22, 0.9, 0, { side: THREE.DoubleSide }), -0.14, 0.003, 0), P(rod(0.004, 0.004, 0.22, 6), mat(WOOD, 0.6), -0.15, 0.004, 0, 0, Math.PI / 2, 0)], w: 0.4, d: 0.24 };
   }
   // --- anything else: a parcel in brown paper ------------------------------------------------------------------------
-  return { p: [P(box(0.16, 0.06, 0.11), mat(KRAFT, 0.9), 0, 0.03, 0), P(box(0.165, 0.062, 0.006), mat(0xe8e2d0, 0.8), 0, 0.03, 0)], w: 0.22, d: 0.16 };
+  return { p: [P(box(0.16, 0.06, 0.11), mat(KRAFT, 0.9), 0, 0.03, 0), P(box(0.165, 0.062, 0.006), mat(0xe8e2d0, 0.8), 0, 0.03, 0)], w: 0.22, d: 0.16, parcel: true };
 }
+
+/** Is there a model of this very thing, or would it lie there as a parcel in brown paper? */
+export const hasItemModel = (id: string) => !parts(id).parcel;
 
 /** The parts in one group, shifted so the lowest point touches the ground (y = 0) whatever the hand-placed heights. */
 function rested(id: string) {

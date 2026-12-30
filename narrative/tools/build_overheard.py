@@ -243,7 +243,7 @@ V = {"garment_pushboy": ("man", "young"), "night_watchman": ("man", "older"), "f
      "hk_tenant": ("man", "adult"), "hotel_bar_regular": ("man", "older"), "off_duty_cop": ("man", "adult"),
      "club_hatcheck": ("woman", "young"), "club_waitress": ("woman", "young"), "flower_truck_driver": ("man", "adult"),
      "bookie_runner": ("man", "young"), "passerby_witness": ("man", "adult"), "arcade_patron": ("man", "young"),
-     "cab_fare_tourist": ("woman", "older"), "first_ad": ("man", "adult"), "photo_assistant": ("woman", "young")}
+     "cab_fare_tourist": ("woman", "older"), "first_ad": ("man", "adult"), "photo_assistant": ("woman", "adult")}
 # Per-exchange overrides where the line needs it (key -> {line index: (voice, age)})
 VX = {"dq_clam": {2: ("woman", "adult")}, "dq_nuns": {2: ("woman", "older")}, "dq_letout": {2: ("man", "older")},
       "dq_renaldo": {2: ("woman", "adult")}, "dq_gravediggers": {2: ("man", "older")}, "dq_apostrophe": {2: ("man", "older")},

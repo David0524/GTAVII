@@ -1,0 +1,34 @@
+{
+  "id": "trigger.street_nb_shoreline",
+  "volume": {
+    "at": "W 33rd St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "20:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ],
+    "dateRange": [
+      "1974-08-18",
+      "1974-08-18"
+    ]
+  },
+  "once": true,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_shoreline",
+      "at": "W 33rd St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

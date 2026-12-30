@@ -1,0 +1,160 @@
+{
+ "_note": "Short words for the new screens (UI design, 30 Dec). Written by hand; no builder. {n} is a number, {name} a contact's own desk or service. The number in `max` is what fits. `garage`: `mod` is gameplay's id in DEFAULT_MODS (src/gameplay/cars/ownership.ts).",
+ "payphone": {
+  "heading": "Payphone",
+  "dial": [
+   "10¢",
+   "a call"
+  ],
+  "callIn": "Call in: {name}",
+  "callInNames": {
+   "char.teddy_arce": "Corwin desk"
+  },
+  "waiting": "{n} waiting",
+  "max": 24
+ },
+ "paper": {
+  "number": "Yesterday's number",
+  "max": 18
+ },
+ "police": {
+  "levels": [
+   "The beat cop",
+   "Radio cars",
+   "Sector cars converging",
+   "Roadblocks",
+   "The whole precinct"
+  ],
+  "max": 22
+ },
+ "injury": {
+  "pattern": "{part} · {state}",
+  "states": {
+   "wound": "wounded",
+   "bruise": "bruised"
+  },
+  "max": 20
+ },
+ "camera": {
+  "left": "{n} exposures",
+  "leftOne": "1 exposure",
+  "leftNone": "Out of film",
+  "miss": {
+   "gone": "They're gone",
+   "frame": "Not in the picture",
+   "far": "Too far. Get closer",
+   "blocked": "Something's in the way"
+  },
+  "max": 24
+ },
+ "saves": {
+  "empty": "Slot {n} · Nothing yet",
+  "max": 24
+ },
+ "garage": [
+  {
+   "mod": "rebuiltV8",
+   "job": "Rebuilt V8",
+   "note": [
+    "New heart, same car.",
+    "It pulls harder now"
+   ]
+  },
+  {
+   "mod": "policeEngine",
+   "job": "Police-package engine",
+   "note": [
+    "Fell off a radio car.",
+    "Don't ask which"
+   ]
+  },
+  {
+   "mod": "fourBarrel",
+   "job": "Four-barrel carburetor",
+   "note": [
+    "More air, more gas,",
+    "more trips to the pump"
+   ]
+  },
+  {
+   "mod": "hdSuspension",
+   "job": "Heavy-duty suspension",
+   "note": [
+    "Takes potholes on Ninth",
+    "and keeps your fillings"
+   ]
+  },
+  {
+   "mod": "policeBrakes",
+   "job": "Police-spec brakes",
+   "note": [
+    "Stops short. Tell the",
+    "passenger beforehand"
+   ]
+  },
+  {
+   "mod": "radialTyres",
+   "job": "Steel-belted radials",
+   "note": [
+    "They hold in the rain.",
+    "The old ones prayed"
+   ]
+  },
+  {
+   "mod": "tintedGlass",
+   "job": "Tinted glass",
+   "note": [
+    "Witnesses saw a car.",
+    "Nobody saw you in it"
+   ]
+  },
+  {
+   "mod": "hiddenCompartment",
+   "job": "Hidden compartment",
+   "note": [
+    "A search will miss it.",
+    "Try to look bored"
+   ]
+  },
+  {
+   "mod": "cbRadio",
+   "job": "CB radio, whip antenna",
+   "note": [
+    "Truckers, weather and",
+    "where the cops are"
+   ]
+  },
+  {
+   "mod": "vinylRoof",
+   "job": "Vinyl roof",
+   "note": [
+    "The cops want a car",
+    "with the other roof"
+   ]
+  },
+  {
+   "mod": "magWheels",
+   "job": "Slotted mag wheels",
+   "note": [
+    "Turns sharper. Doesn't",
+    "match the description"
+   ]
+  },
+  {
+   "mod": "whitewallSwap",
+   "job": "Whitewall swap",
+   "note": [
+    "One more thing the",
+    "witness got wrong"
+   ]
+  },
+  {
+   "mod": "plateSwap",
+   "job": "Plate swap",
+   "note": [
+    "Clean plates. The old",
+    "number is just a number"
+   ]
+  }
+ ]
+}

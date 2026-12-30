@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_two_lions",
+  "context": "Two people at the library steps.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.holiday_stroller",
+      "emotion": "informed",
+      "text": "The left lion's Patience. The right one's Fortitude.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.holiday_stroller",
+      "emotion": "curious",
+      "text": "What's the difference?",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.holiday_stroller",
+      "emotion": "certain",
+      "text": "One waits for the crosstown bus. The other one gets on it.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

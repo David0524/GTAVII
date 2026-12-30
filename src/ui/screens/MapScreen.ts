@@ -45,7 +45,8 @@ export class MapScreen {
     this.credit.className = 't74-mapcredit';
     this.credit.innerHTML = 'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL · NYC Open Data · U.S. Census Bureau';
     // DESIGN_A: one slim panel holds the selected place, the legend (filters), the tools and the data credit
-    this.el.append(this.map.canvas, this.side);
+    const up = document.createElement('div'); up.className = 't74-uptown'; up.innerHTML = '<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1 11 8H7.4V15H4.6V8H1z"/></svg>Uptown'; // which way the street numbers climb
+    this.el.append(this.map.canvas, up, this.side);
     addEventListener('resize', () => { if (this.el.offsetParent) { this.measureOccluders(); this.map.draw(true); } });
     this.map.onSelect = (s) => this.select(s);
   }
@@ -55,7 +56,7 @@ export class MapScreen {
     this.map.player = { x: p.x, z: p.z, yaw: p.heading ?? p.yaw, lead: p.lead };
     const leads = this.host.party();
     for (const pl of this.model.discovery.known()) if (pl.cat === 'home' && pl.lead) this.map.ownerNotes[pl.id] = `${leads.find((l) => l.id === pl.lead)?.short ?? ''}'s place`;
-    this.map.owned = new Set(this.host.businesses().filter((b) => b.owner).map((b) => b.id.replace('biz.', 'ui.forsale.')));
+    { const mine = new Set(this.host.businesses().filter((b) => b.owner).map((b) => b.id)); this.map.owned = new Set(this.model.places.filter((p) => p.stands && mine.has(p.stands)).map((p) => p.id)); }
     this.map.missions = this.host.missionMarkers?.() ?? [];
     // open on the sheet filling the view (the region is a pull-back away), never further out than that
     const fill = (this.map as AerialMap).sheetZoom?.() ?? 0.42;
@@ -141,9 +142,9 @@ export class MapScreen {
       const p = s.place, e = this.model.discovery.entry(p.id);
       c.innerHTML = `<div class="cat"><img alt="" src="${pictogramURL(p.cat, 18, 'print')}">${esc(CATEGORIES[p.cat].label)}</div>
         <h3>${esc(p.name)}</h3><div class="addr">${esc(p.address)}${p.hours ? ` · ${esc(p.hours)}` : ''}</div>
-        ${p.blurb ? `<div style="margin-top:6px">${esc(p.blurb)}</div>` : ''}
+        ${p.blurb ? `<div style="margin-top:6px">${esc(p.blurb)}${p.front ? ' · seen from the street' : ''}</div>` : ''}
         ${e ? `<div class="found">${VIA[e.via]}${e.via === 'start' || !e.at ? '' : ` · ${gameTime(e.at)}`}.</div>` : ''}
-        ${p.placeholder ? '<div class="ph">Stand-in business: interiors and narrative will name the real one.</div>' : ''}<div class="acts"></div>`;
+        <div class="acts"></div>`;
       wp(p.x, p.z, p.name);
     } else if (s.at) {
       const at = s.at;

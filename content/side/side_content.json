@@ -41,7 +41,7 @@
         1,
         2
       ],
-      "where": "The NIGHT RATE shoot at W 41st St & the west edge (boundaries.json)",
+      "where": "The NIGHT RATE shoot, W 41st St, far west end",
       "hook": "The film's stunt driver quit. The first A.D. bullhorns at anyone who looks like they can drive.",
       "twist": "Takes are judged by the director's shot list (hit the mark, skid on cue, miss the camera car). On take 3 a real police car joins the 'chase' and the witness system can't tell film from crime.",
       "systems": [
@@ -124,7 +124,7 @@
         2,
         3
       ],
-      "where": "Pawnshops, fences, the Corwin, Earl's stand, the Royal (20 hidden across the core)",
+      "where": "Pawnshops, fences, the Corwin, Earl's stand, the Royal. Twenty of them",
       "hook": "Walter Hollis mailed himself a postcard from every port he ever reached. Over the years they ended up all over the district.",
       "twist": "Each card is a short scene (the port, the year, one sentence of his voice). After Hollis dies (M19), bringing them to Odessa builds a lobby memorial wall, and the last card answers what he meant by 'shipmate'.",
       "systems": [
@@ -231,7 +231,7 @@
         2,
         3
       ],
-      "where": "A telegraph office on W 34th St (invented); deliveries across the core",
+      "where": "A telegraph office on W 34th St; deliveries across the core",
       "hook": "Telegraph messengers are a dying trade. The office needs someone fast, on foot or bike.",
       "twist": "Each telegram is a tiny story you see delivered (a death, a birth, a winning number). Choose whether to deliver bad news before or after the recipient's shift.",
       "systems": [
@@ -420,7 +420,7 @@
         2,
         3
       ],
-      "where": "Madison Square Garden (invented fight cards)",
+      "where": "Madison Square Garden",
       "hook": "The promoter needs a door man, and Nick likes a ringside bet.",
       "twist": "Teddy works the door (spot the fake tickets, eject the drunk, non-lethal). Nick bets on invented fighters whose records are in the paper (newspapers.json).",
       "systems": [
@@ -502,7 +502,7 @@
         2,
         3
       ],
-      "where": "Corner Pocket Billiards, over a W 40th St storefront (invented)",
+      "where": "Corner Pocket Billiards, over a W 40th St storefront",
       "hook": "A pool hall where the regulars hustle each other.",
       "twist": "Read the hustler (Delphine's tells), or be the hustler (Nick's money). Pool itself is a simple aim-assisted shot game.",
       "systems": [
@@ -528,7 +528,7 @@
         2,
         3
       ],
-      "where": "Eighth Avenue Teletrack (invented OTB parlor)",
+      "where": "Eighth Avenue Teletrack",
       "hook": "Cab fares and barflies whisper tips on invented races.",
       "twist": "Cross-system: tips overheard in cab fares, bar barks and the subway grates. Bet on them at the Teletrack. Some tips are fixes, and Wurtz's unit knows which.",
       "systems": [
@@ -581,7 +581,7 @@
         2,
         3
       ],
-      "where": "Businesses for sale (economy.json)",
+      "where": "Businesses for sale",
       "hook": "Buy Hanyang House's half share, the Royal, the arcade, the hardware store, or a Ninth Avenue garage.",
       "twist": "Weekly income plus 'trouble' events (a health inspector's tip, Lonnie's crew, a skimming night manager) that come as short side jobs.",
       "systems": [
@@ -818,7 +818,7 @@
         2,
         3
       ],
-      "where": "W 37th St hill toward 9th Ave (terrain)",
+      "where": "The W 37th St hill toward 9th Ave",
       "hook": "A loaded garment rack gets loose on the slope.",
       "twist": "Catch it before the intersection; use parked trucks as brakes.",
       "systems": [
@@ -895,7 +895,7 @@
       "acts": [
         2
       ],
-      "where": "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth",
+      "where": "The taxi bureau, Kehoe's office, a doctor, a photo booth",
       "hook": "Teddy wants his hack license back. The city wants seven forms.",
       "twist": "A comic bureaucracy crawl across the small map: each office needs something from another. Shortcut with a bribe, or do it straight and earn Kehoe's respect.",
       "systems": [
@@ -949,7 +949,7 @@
         2,
         3
       ],
-      "where": "A barbershop on W 38th St (invented)",
+      "where": "A barbershop on W 38th St",
       "hook": "Tina wants to learn hair. A barber lets them practise after hours.",
       "twist": "A gentle rhythm game (cut, wash, set) with regulars who talk. A rest from the violence; it pays off the shop dream.",
       "systems": [
@@ -974,7 +974,7 @@
         2,
         3
       ],
-      "where": "Nick's properties (the W 29th building, W 37th storefront, the Corwin)",
+      "where": "W 29th St, W 37th St, the Corwin",
       "hook": "Rent day at Nick's buildings never goes smoothly.",
       "twist": "Trouble events (a burst pipe, a tenant strike, a cop's hand out) where Nick can spend, listen, or fight badly, and each choice shows up in the Corwin's fate.",
       "systems": [
@@ -1105,7 +1105,7 @@
         2,
         3
       ],
-      "where": "Subway platforms (subway.json)",
+      "where": "Subway platforms",
       "hook": "A tipsy office worker (adult) asks you to get her home on the last train.",
       "twist": "Escort through stations, transfers and a stalled train in a tunnel. Rats, a sermon, a three-piece band. Get off at the right stop.",
       "systems": [
@@ -1308,7 +1308,7 @@
       "acts": [
         2
       ],
-      "where": "Collection stops (activity.collections)",
+      "where": "The collection stops",
       "hook": "Calloway marks some bills to trace the pad.",
       "twist": "Collection rounds with a twist: decide which envelopes carry marked bills (if Teddy wore the wire) or spot them (if he burned it). The stops are moral scenes, not a pickup route.",
       "systems": [

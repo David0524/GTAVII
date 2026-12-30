@@ -212,6 +212,9 @@ export class MockHost implements UiHost {
         { id: 'f.pie', name: 'Cherry pie, à la mode', price: 0.75, kind: 'food', size: 'visible', note: 'Heals 10. Worth it.' },
         { id: 'f.eggcream', name: 'Egg cream', price: 0.35, kind: 'food', size: 'visible', note: 'Cools you down in the heat.' },
       ] },
+      newsstand: { id: 'newsstand', name: 'Penn Station concourse newsstand', kind: 'newsstand', keeper: 'Moe', greeting: 'Read it or buy it, pal.', open: true, items: [
+        ['item.street_map', 'Street map', 0.5], ['item.newspaper', 'Newspaper', 0.15], ['item.cigarettes', 'Pack of cigarettes', 0.6], ['item.magazine', 'Magazine', 0.6], ['item.candy_bar', 'Candy bar', 0.15], ['item.soda', 'Soda', 0.25], ['item.hot_dog', 'Hot dog', 0.45], ['item.pickled_egg', 'Pickled egg', 0.2],
+      ].map(([id, name, price]) => ({ id: id as string, name: name as string, price: price as number, kind: 'food' as const, size: 'pocket' as const })) },
       pawn: { id: 'pawn', name: 'Golden Pawn & Loan', kind: 'pawn', keeper: 'Mr. Feingold', greeting: 'Buying or selling? Either way, I need to see ID. Mostly.', open: true, buys: ['valuable', 'tool'], items: [
         { id: 'p.watch', name: 'Wristwatch, gold-filled', price: 35, kind: 'valuable', size: 'pocket', stock: 2 },
         { id: 'p.radio', name: 'Transistor radio', price: 12, kind: 'tool', size: 'jacket', stock: 3 },
@@ -254,7 +257,7 @@ export class MockHost implements UiHost {
         { cls: 'Full-size sedan', colour: 'Maroon', condition: 'Clean', pays: 400 }, { cls: 'Two-door hardtop', colour: 'Harvest gold', condition: 'Any', pays: 320 },
         { cls: 'Box truck', colour: 'White', condition: 'Running', pays: 650 }, { cls: 'Station wagon', colour: 'Avocado', condition: 'Any', pays: 220 },
       ],
-      ads: [{ text: 'KAPLAN HARDWARE · keys cut while u wait · W 37 St', placeId: 'ui.shop.0' }, { text: 'FOR SALE: going laundromat, owner retiring. LO 4-1500', placeId: 'ui.forsale.0' }, { text: 'TONY\'S BARBER · razor cut $3', placeId: 'ui.service.0' }],
+      ads: [{ text: 'KRAUSE HARDWARE · keys cut while u wait · 6 Av & W 31 St', placeId: 'map.krause_hardware' }, { text: 'FOR SALE: going laundromat, owner retiring. LO 4-1500', placeId: 'ui.forsale.0' }, { text: 'TONY\'S BARBER · razor cut $3', placeId: 'ui.service.0' }],
     };
   }
 

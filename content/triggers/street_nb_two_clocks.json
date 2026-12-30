@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_nb_two_clocks",
+  "volume": {
+    "at": "W 32nd St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "11:00",
+      "20:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_two_clocks",
+      "at": "W 32nd St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

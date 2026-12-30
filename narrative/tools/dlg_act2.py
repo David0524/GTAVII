@@ -287,8 +287,8 @@ S("dlg.m17_agent", "M17 o2. The papered window on W 37th. A rental agent with a 
   ("npc.rental_agent", "smooth", "Then I'm afraid it's no. Have a nice day, miss."),
   (D, "inner", "Rule ten: when the clerk says no, find the man who owns the clerk."))
 S("dlg.m17_two_bankers", "M17 o4. Nick's penthouse office. Delphine across the desk. Two bankers, one table.",
-  (N, "charming", "Miss Moore. My agent says you're persistent. My agent is right."),
-  (D, "brisk", "Twenty women. Five dollars a week. Seven years. Not one default."),
+  (N, "charming", "Miss Moore. My agent says you work on Eighth Avenue."),
+  (D, "brisk", "I do. Your agent knows the way. Twenty women, five a week, seven years. Not one default."),
   (N, "impressed", "Seven years without a default. My bank should hire you."),
   (D, "cool", "Your bank wouldn't let me in the door, Mr. Varelas. Neither would your agent."),
   (N, "honest", "Then we have something in common. My bank won't let me in the door either."))
@@ -385,6 +385,7 @@ S("dlg.m20_meeting", "M20 o3. Lisle's conference room. Augie, Villalba, Wurtz in
   (N, "startled", "Every hotel?"),
   (WUR, "amused", "The Commission was weather. Weather passes. Paperwork's climate. Right, counselor?"),
   (LIS, "soft", "Notwithstanding the lieutenant's metaphors. Yes. Every hotel."),
+  {"id": "l6b", "speaker": LIS, "emotion": "soft", "text": "And two theaters on Forty-Second. They pay best. We don't discuss what's playing."},
   L("l7", LIS, "soft", "And your fee, Nicholas. Six thousand. For the use of the name."))
 S("dlg.m20_washroom", "M20 gated stealth variant (o4s/o5s bluff). Nick, caught in Lisle's corridor. The choice decides resolveBluff(ok): 'washroom' or 'Marjorie' pass; 'wandering' fails.",
   ("npc.office_lunch_crowd", "suspicious", "Mr. Varelas? The meeting's that way. Can I help you find something?"),
@@ -458,7 +459,8 @@ S("dlg.m21_steal", "M21 o8b (burned branch). Lisle's office, lamplight. Teddy li
   (T, "inner", "Whoever holds this owns the Tenderloin. Tonight that's me."))
 S("dlg.m21_bernard", "M21 o10. Corwin lobby, midnight. Bernard reads with a magnifying glass. Hollis's radio plays softly.",
   (BER, "precise", "Notwithstanding. Heretofore. Consideration. It's him. Every page is his voice."),
-  (BER, "grave", "Twenty hotels, Mr. Arce. Ours is page nine. Mrs. Pruitt is a 'unit'."),
+  {"id": "l1b", "speaker": BER, "emotion": "dry", "text": "Twenty hotels. Two theaters. One massage parlor. He filed it under Health."},
+  (BER, "grave", "Ours is page nine, Mr. Arce. Mrs. Pruitt is a 'unit'."),
   (ODE, "steady", "Then we're not a unit. We're a page. Pages can be read in court."),
   (T, "quiet", "And the first page is Carl's. And mine. I was in the car."))
 

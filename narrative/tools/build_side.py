@@ -26,7 +26,7 @@ piece(1, "pigeon_commodore", "The Pigeon Commodore", "arc", [ANY], [1, 2, 3], "R
       "Rooftop pursuit by sight: follow a bird's flight line across roofs, fire escapes and stairwells (enterable buildings), photograph its leg band to prove which roof it landed on. In Act 3 his birds carry a message for the march.",
       ["rooftops and interiors", "photo mode", "pigeons (ambient)", "brownout (birds roost early)"], "$20 a race; the final race unlocks a pigeon-post messenger that shows the next story marker",
       "Following is by viewpoint, not aim. Birds pause on landmarks. Every roof route has a stairwell exit.", parts=4)
-piece(2, "night_rate_stunts", "Night Rate: Stunt Driver", "map", [ANY], [1, 2], "The NIGHT RATE shoot at W 41st St & the west edge (boundaries.json)",
+piece(2, "night_rate_stunts", "Night Rate: Stunt Driver", "map", [ANY], [1, 2], "The NIGHT RATE shoot, W 41st St, far west end",
       "The film's stunt driver quit. The first A.D. bullhorns at anyone who looks like they can drive.",
       "Takes are judged by the director's shot list (hit the mark, skid on cue, miss the camera car). On take 3 a real police car joins the 'chase' and the witness system can't tell film from crime.",
       ["driving", "1974 one-ways", "police witnesses", "the map-edge film shoot"], "$50 a take; a crew jacket (outfit) and the director's thanks in the Act 3 wrap party",
@@ -41,7 +41,7 @@ piece(4, "hack_turns", "Hack: Call Your Turns", "job", [T], [1, 2, 3], "Penn Sta
       "No GPS: each fare talks you there ('left on Thirty-Fourth, then down Seventh'). Ladder: licensed hack in Act 2 (Maureen Kehoe), rush-hour fares, then regulars with their own little arcs.",
       ["driving", "1974 one-ways", "terrain (Murray Hill)", "dialogue"], "$3–7 a fare + tips (route-knowledge bonus); regulars pay double",
       "Turns are called 6+ seconds early and repeated on the HUD as text. Wrong turns cost tips, never fail.", upgrades="activity.cab_fares", parts=1)
-piece(5, "hollis_postcards", "Hollis's Postcards", "collectible", [ANY], [1, 2, 3], "Pawnshops, fences, the Corwin, Earl's stand, the Royal (20 hidden across the core)",
+piece(5, "hollis_postcards", "Hollis's Postcards", "collectible", [ANY], [1, 2, 3], "Pawnshops, fences, the Corwin, Earl's stand, the Royal. Twenty of them",
       "Walter Hollis mailed himself a postcard from every port he ever reached. Over the years they ended up all over the district.",
       "Each card is a short scene (the port, the year, one sentence of his voice). After Hollis dies (M19), bringing them to Odessa builds a lobby memorial wall, and the last card answers what he meant by 'shipmate'.",
       ["pawnshops and fences", "interiors", "relationships (Odessa)"], "A memorial in the Corwin lobby; Odessa +1 per five cards; the last card unlocks Hollis's radio station preset",
@@ -60,7 +60,7 @@ piece(8, "four_pianos", "Four Pianos", "arc", [ANY], [1, 2, 3], "Walk-ups across
       "A father and son move pianos up tenement stairs for a living; the father's back is gone and the rope is older than the son.",
       "A physics-and-timing job on real stairwells: rope, landings, the piano swinging toward a window. The fourth piano is Nick's, sold in his Act 3 decline (if he sells).",
       ["interiors (stairwells)", "physics props", "Nick's arc"], "$25 a piano; the Tibors become muscle Nick can hire", "One held button with a rhythm prompt; generous timing.", parts=4)
-piece(9, "telegrams", "The Last Telegrams", "job", [ANY], [1, 2, 3], "A telegraph office on W 34th St (invented); deliveries across the core",
+piece(9, "telegrams", "The Last Telegrams", "job", [ANY], [1, 2, 3], "A telegraph office on W 34th St; deliveries across the core",
       "Telegraph messengers are a dying trade. The office needs someone fast, on foot or bike.",
       "Each telegram is a tiny story you see delivered (a death, a birth, a winning number). Choose whether to deliver bad news before or after the recipient's shift.",
       ["on foot", "bike", "interiors", "time of day"], "$2–4 a telegram + tips; a 'messenger' outfit that makes you invisible to witnesses", "No timers except a soft 'before 6 p.m.'.", parts=1)
@@ -83,7 +83,7 @@ piece(14, "chop_list", "The Dukes' Weekly List", "job", [ANY], [2, 3], "The Dyer
 piece(15, "locksmith", "Teddy's Keys: Call-Outs", "lead", [T], [1, 2, 3], "Krause Hardware; doors everywhere", "Locked out, locked in, locked up: the hardware store sends Teddy.",
       "Every call-out is a door with a story behind it (a dead man's flat, a runaway's room (adult), a safe that holds love letters). Teddy's 'Keys' skill opens; his ex-cop eye notices what's wrong.",
       ["keys", "interiors", "Teddy's skills"], "$10–25 a call; one call-out each act feeds a main-story clue", "Lockpicking is a held button with a rhythm, no precision.")
-piece(16, "fight_door", "Fight Night at the Garden", "job", [T, N], [1, 2, 3], "Madison Square Garden (invented fight cards)", "The promoter needs a door man, and Nick likes a ringside bet.",
+piece(16, "fight_door", "Fight Night at the Garden", "job", [T, N], [1, 2, 3], "Madison Square Garden", "The promoter needs a door man, and Nick likes a ringside bet.",
       "Teddy works the door (spot the fake tickets, eject the drunk, non-lethal). Nick bets on invented fighters whose records are in the paper (newspapers.json).",
       ["melee", "betting", "newspapers"], "$30 a night; bets", "Ejections are soft-lock takedowns.")
 piece(17, "numbers_runner", "Earl's Runner", "job", [D, T], [2, 3], "Earl's stand and slip spots", "Runner pay, and the street number: the last three digits of the track handle in the paper.", "Pick up slips before noon past plainclothes who know what you're carrying. Ladder: Earl trusts you with the bank on Fridays.",
@@ -91,16 +91,16 @@ piece(17, "numbers_runner", "Earl's Runner", "job", [D, T], [2, 3], "Earl's stan
 piece(18, "hill_races", "Murray Hill Wagers", "job", [N, T], [1, 2, 3], "Races within the core: Madison Ave hills, the 34th St two-way, Fifth's downhill",
       "Cabbies bet Nick's sedan can't beat them, on a small map.", "Short sprints that use the real relief (terrain on) and the 1974 one-ways. Wrong-way driving forfeits. Each race is a block-scale puzzle, not distance.",
       ["terrain", "one-ways", "driving"], "$20–100 stakes", "Route choice wins, not reflexes; no rubber-banding.", upgrades="activity.gentlemens_wager")
-piece(19, "corner_pocket", "Corner Pocket", "job", [ANY], [1, 2, 3], "Corner Pocket Billiards, over a W 40th St storefront (invented)", "A pool hall where the regulars hustle each other.",
+piece(19, "corner_pocket", "Corner Pocket", "job", [ANY], [1, 2, 3], "Corner Pocket Billiards, over a W 40th St storefront", "A pool hall where the regulars hustle each other.",
       "Read the hustler (Delphine's tells), or be the hustler (Nick's money). Pool itself is a simple aim-assisted shot game.",
       ["interiors", "betting", "Read the Room tells"], "Stakes", "Aim assist on; one-touch shots.")
-piece(20, "otb_tips", "The Teletrack Tip", "job", [ANY], [2, 3], "Eighth Avenue Teletrack (invented OTB parlor)", "Cab fares and barflies whisper tips on invented races.",
+piece(20, "otb_tips", "The Teletrack Tip", "job", [ANY], [2, 3], "Eighth Avenue Teletrack", "Cab fares and barflies whisper tips on invented races.",
       "Cross-system: tips overheard in cab fares, bar barks and the subway grates. Bet on them at the Teletrack. Some tips are fixes, and Wurtz's unit knows which.",
       ["overheard dialogue", "betting", "police heat"], "Bets", "Menus only.")
 piece(21, "fence_wants", "Marty's Want List", "job", [ANY], [1, 2, 3], "Marty the fence, W 39th St & 9th Ave", "A fence with weekly wants: a radio, a fur (!), a camera.",
       "Find the wanted item in the world (pawnshops, shops, burglaries via Gameplay), or tip off the owner instead and get a reward.",
       ["items", "economy", "interiors"], "30–50% of value", "Inventory menu.")
-piece(22, "own_business", "Own a Business", "job", [ANY], [2, 3], "Businesses for sale (economy.json)", "Buy Hanyang House's half share, the Royal, the arcade, the hardware store, or a Ninth Avenue garage.",
+piece(22, "own_business", "Own a Business", "job", [ANY], [2, 3], "Businesses for sale", "Buy Hanyang House's half share, the Royal, the arcade, the hardware store, or a Ninth Avenue garage.",
       "Weekly income plus 'trouble' events (a health inspector's tip, Lonnie's crew, a skimming night manager) that come as short side jobs.",
       ["economy", "combat", "bribes"], "$40–150 a week", "Trouble events are short and skippable (income dips).")
 piece(23, "hydrant_war", "Hydrant War", "encounter", [ANY], [1, 2], "Any hot afternoon, side streets near 9th Ave",
@@ -125,7 +125,7 @@ piece(29, "lost_tourists", "Which Way's Up?", "encounter", [ANY], [1, 2, 3], "He
       ["map knowledge", "dialogue"], "Small tip; map-knowledge stat", "Choice menu.")
 piece(30, "bryant_brawl", "Break It Up", "encounter", [ANY], [1, 2, 3], "Bryant Park benches", "Two men fight over a bench at dusk.", "Non-lethal takedowns, or talk them down, or let them fight and pick a winner (betting crowd).",
       ["melee", "dialogue"], "Reputation", "Soft lock.")
-piece(31, "runaway_rack", "Runaway Rack", "encounter", [ANY], [1, 2, 3], "W 37th St hill toward 9th Ave (terrain)", "A loaded garment rack gets loose on the slope.", "Catch it before the intersection; use parked trucks as brakes.",
+piece(31, "runaway_rack", "Runaway Rack", "encounter", [ANY], [1, 2, 3], "The W 37th St hill toward 9th Ave", "A loaded garment rack gets loose on the slope.", "Catch it before the intersection; use parked trucks as brakes.",
       ["terrain", "physics"], "A thank-you from the shop (a free suit)", "One run; generous.")
 piece(32, "three_am_phone", "The Three A.M. Phone", "arc", [ANY], [2, 3], "Payphone at W 33rd St & 8th Ave", "A payphone rings at 3 a.m. every night. Nobody else will answer it.",
       "An anonymous caller feeds tips about the syndicate, each checkable (a truck, a meeting, a stash). The caller is Marjorie Kell (reveal in part 4).",
@@ -133,16 +133,16 @@ piece(32, "three_am_phone", "The Three A.M. Phone", "arc", [ANY], [2, 3], "Payph
 piece(33, "old_beat", "Old Beat Favors", "lead", [T], [1, 2, 3], "Midtown Central; the old foot posts", "Kearney asks for things he can't do in uniform.",
       "Small off-book favours (find a missing ledger page, sit with a dying informant, return a stolen bike to the right stoop) that build the 'Old Beat' special.",
       ["Teddy's specials", "relationships", "police system"], "Relationship with Kearney (unlocks report downgrades)", "Short walks and talks.")
-piece(34, "hack_license", "Getting Licensed", "lead", [T], [2], "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth", "Teddy wants his hack license back. The city wants seven forms.",
+piece(34, "hack_license", "Getting Licensed", "lead", [T], [2], "The taxi bureau, Kehoe's office, a doctor, a photo booth", "Teddy wants his hack license back. The city wants seven forms.",
       "A comic bureaucracy crawl across the small map: each office needs something from another. Shortcut with a bribe, or do it straight and earn Kehoe's respect.",
       ["bribes", "interiors", "the clock (office hours)"], "Licensed hack (+50% fares)", "Each step is a short walk.")
 piece(35, "club_crisis", "The Club's Emergencies", "lead", [D], [1, 2, 3], "Club members' homes and workplaces", "A member's rent is due, a member's son (adult) is in the Tombs, a member's landlord changed the lock.",
       "Each emergency uses a different system (bail, keys, a bribe, a fight), and how Delphine solves it changes the club's vote in M31.",
       ["bail", "keys", "bribes", "melee"], "Club trust (M31 gates)", "Varied, short.", upgrades="activity.club_rounds")
-piece(36, "practice_chair", "The Practice Chair", "lead", [D], [2, 3], "A barbershop on W 38th St (invented)", "Tina wants to learn hair. A barber lets them practise after hours.",
+piece(36, "practice_chair", "The Practice Chair", "lead", [D], [2, 3], "A barbershop on W 38th St", "Tina wants to learn hair. A barber lets them practise after hours.",
       "A gentle rhythm game (cut, wash, set) with regulars who talk. A rest from the violence; it pays off the shop dream.",
       ["interiors", "relationships"], "Tina +1; the epilogue shop's first customers", "Tap rhythm; no fail.")
-piece(37, "rent_day", "Rent Day", "lead", [N], [2, 3], "Nick's properties (the W 29th building, W 37th storefront, the Corwin)", "Rent day at Nick's buildings never goes smoothly.",
+piece(37, "rent_day", "Rent Day", "lead", [N], [2, 3], "W 29th St, W 37th St, the Corwin", "Rent day at Nick's buildings never goes smoothly.",
       "Trouble events (a burst pipe, a tenant strike, a cop's hand out) where Nick can spend, listen, or fight badly, and each choice shows up in the Corwin's fate.",
       ["economy", "bribes", "relationships"], "Rent income; Odessa trust", "Choice menus with short actions.")
 piece(38, "buyers_banquet", "The Buyers' Banquet", "lead", [N], [2], "Hotel Pennsylvania ballroom", "Nick hosts out-of-town buyers; Kallis sabotages.",
@@ -156,7 +156,7 @@ piece(40, "projectionist", "The Projectionist's Reels", "collectible", [ANY], [1
 piece(41, "passage_shops", "Behind the Passage Gate", "map", [T], [2, 3], "The old 33rd Street passage", "Teddy's keys open a shuttered gate in the old passage.",
       "Forgotten shopfronts from the 1940s: a shoeshine stand's last customer list, a florist's frozen calendar. A quiet exploration with rats, and a cache of period cash.",
       ["subway", "keys", "rats"], "$ and lore", "Flashlight auto-aims.")
-piece(42, "last_train", "Last Train Home", "map", [ANY], [1, 2, 3], "Subway platforms (subway.json)", "A tipsy office worker (adult) asks you to get her home on the last train.",
+piece(42, "last_train", "Last Train Home", "map", [ANY], [1, 2, 3], "Subway platforms", "A tipsy office worker (adult) asks you to get her home on the last train.",
       "Escort through stations, transfers and a stalled train in a tunnel. Rats, a sermon, a three-piece band. Get off at the right stop.",
       ["subway", "escort", "time of day"], "Her thanks and a business card (a future job)", "Pace-matched escort.")
 piece(43, "rizo_147", "RIZO 147", "arc", [D], [2, 3], "Subway cars, the passage, a rooftop", "A graffiti writer wants his best piece photographed before the Transit Authority buffs it.",
@@ -176,7 +176,7 @@ piece(48, "club_ious", "The Club's Last IOUs", "collectible", [D], [3], "Penn St
       "Find their last addresses and send their savings home by money order. Bittersweet, and it changes the club's vote.", ["items", "post office"], "Club trust; epilogue postcards", "Short walks.")
 piece(49, "fire_escape_gardens", "Fire-Escape Gardens", "collectible", [ANY], [1, 2], "Fire escapes across the core", "Tomato plants on fire escapes all over the West Side.",
       "Photograph 15. Moretti pays for the best, and the last belongs to Carmen.", ["photo mode", "rooftops"], "Moretti flowers for the march; Carmen +1", "Auto-frame.")
-piece(50, "collections_marked", "Marked Money", "job", [T], [2], "Collection stops (activity.collections)", "Calloway marks some bills to trace the pad.",
+piece(50, "collections_marked", "Marked Money", "job", [T], [2], "The collection stops", "Calloway marks some bills to trace the pad.",
       "Collection rounds with a twist: decide which envelopes carry marked bills (if Teddy wore the wire) or spot them (if he burned it). The stops are moral scenes, not a pickup route.",
       ["the wire branch", "relationships"], "Weekly pay; Branch-B corroboration", "Menus.", upgrades="activity.collections")
 piece(51, "desk_requests", "Night Desk Requests", "job", [T], [1, 2, 3], "The Corwin", "Residents ring the desk bell at night.", "Two-block errands that build relationship gates; in Act 3 they become organising tasks.",

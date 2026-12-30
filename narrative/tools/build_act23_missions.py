@@ -400,7 +400,7 @@ M.append(mission(30, "mission.closing", "Closing", 3, 10, N, "1974-08-30", ("10:
   "char.eleni_varelas", [
    O("o1", "dialogue", "Talk to Eleni by the office door", script="dlg.m30_eleni"),
    O("o2", "goto", "The Baeks' shop, W 29th St", to="loc.baek_wholesale", radius=15),
-   O("o3", "dialogue", "Sign the deed at the Baeks', or don't", script="dlg.m30_baeks"),
+   O("o3", "dialogue", "See the Baeks about the building", script="dlg.m30_baeks"),
    O("o4", "goto", "The Corwin, W 31st St", to="loc.corwin_hotel", radius=15),
    O("o5", "enter_interior", "Go into the Corwin lobby. For once.", marker="interior.corwin_lobby"),
    O("o6", "dialogue", "Talk to Mrs. Pruitt in her lobby chair", script="dlg.m30_odessa")],

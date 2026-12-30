@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_nb_hot_water",
+  "context": "Two tenants on their way out in the morning.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "tired",
+      "text": "The super says the hot water's coming.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chelsea_stoop",
+      "emotion": "dry",
+      "text": "In July it's coming. In January it's on its way.",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

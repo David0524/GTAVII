@@ -50,7 +50,7 @@
     "money": 250,
     "payNote": "Her thanks, in cash and a business card."
   },
-  "where": "Subway platforms (subway.json)",
+  "where": "Subway platforms",
   "systems": [
     "subway",
     "escort",

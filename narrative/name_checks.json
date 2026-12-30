@@ -1,0 +1,3715 @@
+{
+ "_note": "Web searches of 30 Dec 2026: one ordinary search per name (name, trade, New York), read by a helper, judged by narrative. No trademark register was searched. clear: no real firm of the name in the results. near: a real firm is close in name, trade or place; kept for the lawyer. `was`: the old name was real or too close; `found` is what it met. For clear names `found` may show the nearest thing that came up.",
+ "date": "2026-12-30",
+ "names": [
+  {
+   "name": "Hanyang House",
+   "verdict": "near",
+   "found": "Hanyang Bunshik, Korean restaurant, 150-51 Northern Blvd #55, Flushing, Queens; listing says open 24 hours; third-party listing, may be out of date; active per listing",
+   "link": "https://www.atly.com/location/HanyangBunshik",
+   "query": "\"Hanyang House\" Korean restaurant New York"
+  },
+  {
+   "name": "The Velvet Moon",
+   "verdict": "clear",
+   "query": "\"The Velvet Moon\" cinema New York"
+  },
+  {
+   "name": "The Shamrock Rail",
+   "verdict": "clear",
+   "found": "The Shamrock Restaurant & Bar, Huntington NY, 138 New York Ave (pub and restaurant); The Celtic Rail, Irish pub, 137 W 33rd St, Manhattan; neither exact name; status per listings",
+   "link": "https://phoenix.aws.mapquest.com/us/new-york/the-shamrock-1551668 ; https://pos.do/en/broadway/restaurant/the-celtic-rail",
+   "query": "\"The Shamrock Rail\" bar New York"
+  },
+  {
+   "name": "Cab Driver",
+   "verdict": "clear",
+   "query": "\"Cab Driver\" magazine New York"
+  },
+  {
+   "name": "Royal Cafeteria",
+   "verdict": "clear",
+   "found": "The Royal Cafe, Jupiter FL and Sun City AZ (not New York); a 24-hour-style cafeteria at 119 7th Ave NYC has a different name; status not shown",
+   "link": "https://www.atly.com/location/TheRoyalCafe",
+   "query": "\"Royal Cafeteria\" cafeteria New York"
+  },
+  {
+   "name": "Krause Hardware",
+   "verdict": "clear",
+   "found": "Kraus Department Store, Erie (named 2012 Pro Hardware Dealer of the Year; not New York per result); status not shown",
+   "link": "https://www.eriereader.com/article/kraus-department-store",
+   "query": "\"Krause Hardware\" hardware store New York"
+  },
+  {
+   "name": "Confused Edison",
+   "verdict": "clear",
+   "query": "\"Confused Edison\" utility New York"
+  },
+  {
+   "name": "Seoul Star Imports",
+   "verdict": "clear",
+   "found": "Seoul Shopping Inc, importer, Flushing NY (Panjiva/Datamyne shipment records, 2019-2025); Seoul Trading Inc, Englewood NJ; neither exact name",
+   "link": "https://www.datamyne.com/importer/6745734/seoul-shopping-inc--ny-",
+   "query": "\"Seoul Star Imports\" wholesale New York"
+  },
+  {
+   "name": "Mercy's",
+   "verdict": "clear",
+   "query": "\"Mercy's\" department store New York"
+  },
+  {
+   "name": "Zelnick's",
+   "verdict": "clear",
+   "query": "\"Zelnick's\" New York"
+  },
+  {
+   "name": "Queen Takes Pawn",
+   "verdict": "clear",
+   "was": "Chess",
+   "oldVerdict": "real",
+   "found": "CHESS, British monthly since 1935, still published",
+   "link": "https://chessbase.com/author/chess-magazine",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Kallis Fur Salon",
+   "verdict": "clear",
+   "query": "\"Kallis Fur Salon\" fur New York"
+  },
+  {
+   "name": "Varelas & Co.",
+   "verdict": "clear",
+   "query": "\"Varelas & Co.\" fur New York"
+  },
+  {
+   "name": "Corwin Residential Associates",
+   "verdict": "clear",
+   "query": "\"Corwin Residential Associates\" real estate New York"
+  },
+  {
+   "name": "The Daily Ticker",
+   "verdict": "near",
+   "found": "The Ticker, Baruch College student newspaper, New York City, about 25 issues a year; active per result (no link in results)",
+   "query": "\"The Daily Ticker\" newspaper New York"
+  },
+  {
+   "name": "Feld Frocks",
+   "verdict": "clear",
+   "query": "\"Feld Frocks\" dress manufacturer New York"
+  },
+  {
+   "name": "Fumbels",
+   "verdict": "clear",
+   "query": "\"Fumbels\" department store New York"
+  },
+  {
+   "name": "Stalemate Cab",
+   "verdict": "clear",
+   "query": "\"Stalemate Cab\" taxi New York"
+  },
+  {
+   "name": "The Comet",
+   "verdict": "near",
+   "found": "Comet Theatre, cinema, Brooklyn (856 Gates Ave, formerly Gates Avenue Park Theatre; called Comet by 1935) and Bronx (1015 Boston Road), per Cinema Treasures summaries; current operating status not shown",
+   "link": "https://cinematreasures.org/theaters/8738",
+   "query": "\"The Comet\" cinema New York"
+  },
+  {
+   "name": "The Pharaoh",
+   "verdict": "near",
+   "found": "Pharaoh Cinema 4, movie theater, Independence, Missouri (114 W Maple Ave), described as serving movies for four decades; not New York; status per listing text",
+   "link": "https://www.mapquest.com/us/missouri/pharaoh-cinema-4-23160620",
+   "query": "\"The Pharaoh\" cinema New York"
+  },
+  {
+   "name": "Valmonde",
+   "verdict": "clear",
+   "query": "\"Valmonde\" car New York"
+  },
+  {
+   "name": "Kafeneio Kastoria",
+   "verdict": "clear",
+   "query": "\"Kafeneio Kastoria\" coffeehouse New York"
+  },
+  {
+   "name": "La Perla de Cantón",
+   "verdict": "near",
+   "found": "La Perla, restaurant, 425 W 14th St Manhattan (Italian per listing), marked Out of Business on NYC tourism listing; past",
+   "link": "https://www.business.nyctourism.com/es/places/la-perla",
+   "query": "\"La Perla de Cantón\" New York"
+  },
+  {
+   "name": "Hotel Corwin",
+   "verdict": "clear",
+   "query": "\"Hotel Corwin\" hotel New York"
+  },
+  {
+   "name": "Lisle & Associates",
+   "verdict": "clear",
+   "query": "\"Lisle & Associates\" law office New York"
+  },
+  {
+   "name": "Hotel Arden",
+   "verdict": "clear",
+   "query": "\"Hotel Arden\" hotel New York"
+  },
+  {
+   "name": "Megapolitan Life",
+   "verdict": "clear",
+   "query": "\"Megapolitan Life\" insurance New York"
+  },
+  {
+   "name": "The Concourse Oyster Room",
+   "verdict": "near",
+   "found": "Grand Central Oyster Bar & Restaurant, seafood restaurant, lower level of Grand Central Terminal, Manhattan, opened 1913, landmarked 1980; active per results",
+   "link": "https://wikipedia.com/wiki/Grand_Central_Oyster_Bar",
+   "query": "\"The Concourse Oyster Room\" restaurant New York"
+  },
+  {
+   "name": "West Midtown Housing Council",
+   "verdict": "clear",
+   "query": "\"West Midtown Housing Council\" housing New York"
+  },
+  {
+   "name": "Lucky Quarter Amusements",
+   "verdict": "clear",
+   "found": "Lucky Leo's Amusements, video arcade, 315 Boardwalk, Seaside Heights NJ (not New York); status not shown",
+   "link": "https://www.atly.com/location/Lucky-Leo's-Amusements",
+   "query": "\"Lucky Quarter Amusements\" arcade New York"
+  },
+  {
+   "name": "Seventh Avenue Carriers' Association",
+   "verdict": "clear",
+   "query": "\"Seventh Avenue Carriers' Association\" trucking New York"
+  },
+  {
+   "name": "The Iron Gate Chop House",
+   "verdict": "clear",
+   "found": "The Iron Gate, upscale restaurant per a Wanderlog listing; no location or steakhouse type shown; status not shown",
+   "link": "https://extensionembed.wanderlog.com/place/details/431423",
+   "query": "\"The Iron Gate Chop House\" steakhouse New York"
+  },
+  {
+   "name": "Akers",
+   "verdict": "clear",
+   "query": "\"Akers\" gun maker New York"
+  },
+  {
+   "name": "Boone",
+   "verdict": "clear",
+   "query": "\"Boone\" gun maker New York"
+  },
+  {
+   "name": "Delacroix",
+   "verdict": "clear",
+   "found": "Lacroix (page titled 'a lacroix gb'), Belgian gun artisan of the LACROIX system tilting-cylinder revolver; Belgium, not New York; active or past not stated",
+   "link": "https://littlegun.be/arme belge/artisans identifies l/a lacroix gb.htm",
+   "query": "\"Delacroix\" gun maker New York"
+  },
+  {
+   "name": "Halvorsen",
+   "verdict": "clear",
+   "query": "\"Halvorsen\" gun maker New York"
+  },
+  {
+   "name": "Lyle-Brandt",
+   "verdict": "clear",
+   "query": "\"Lyle-Brandt\" gun maker New York"
+  },
+  {
+   "name": "Moretti & Sons Wholesale Florists",
+   "verdict": "clear",
+   "query": "\"Moretti & Sons Wholesale Florists\" florist New York"
+  },
+  {
+   "name": "TRIPLICATE",
+   "verdict": "clear",
+   "query": "name + trade + New York"
+  },
+  {
+   "name": "The Ballyhoo",
+   "verdict": "clear",
+   "found": "Former Upper East Side Manhattan club called the Ballyhoo, ran for a year per one 54 Below page; past; the Broadway Ballyhoo cabaret show at 54 Below is a show, not a firm; follow-up search confirmed nothing further",
+   "link": "https://54below.org/?p=51501",
+   "query": "\"The Ballyhoo\" New York; \"The Ballyhoo\" nightclub Upper East Side New York"
+  },
+  {
+   "name": "The Fifth Avenue Luncheonette",
+   "verdict": "clear",
+   "found": "S&P lunch counter (formerly Eisenberg's), 174 5th Ave, Manhattan; same trade and street but different name; open since 1928 per Frommers; current status not confirmed",
+   "link": "https://www.enprimeurclub.com/restaurants/sp-lunch-new-york-city-restaurant",
+   "query": "\"The Fifth Avenue Luncheonette\" lunch counter New York"
+  },
+  {
+   "name": "The Palisade",
+   "verdict": "clear",
+   "query": "name + trade + New York"
+  },
+  {
+   "name": "Botánica Siete Velas",
+   "verdict": "clear",
+   "was": "Botánica San Lázaro",
+   "oldVerdict": "real",
+   "found": "Botanica San Lazaro, 406 New Lots Ave, Brooklyn; botanica (religious goods) per Atly listing; a similar San Lazuras Botanica in the Bronx per Giftly; active status not stated",
+   "link": "https://www.atly.com/location/BotanicaSanLazaro1",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Eighth Avenue Clothing Outlet",
+   "verdict": "clear",
+   "query": "\"Eighth Avenue Clothing Outlet\" clothing New York"
+  },
+  {
+   "name": "Eighth Avenue Loan Office",
+   "verdict": "clear",
+   "query": "name + trade + New York"
+  },
+  {
+   "name": "Ferrante Arms",
+   "verdict": "clear",
+   "query": "\"Ferrante Arms\" gun maker New York"
+  },
+  {
+   "name": "Hartwell Arms",
+   "verdict": "clear",
+   "query": "\"Hartwell Arms\" gun maker New York"
+  },
+  {
+   "name": "Kodger Color",
+   "verdict": "clear",
+   "query": "\"Kodger Color\" film cameras New York"
+  },
+  {
+   "name": "Mr. Lucky's Lunch",
+   "verdict": "clear",
+   "found": "Lucky's Lunch Counter, 338 Seventh Ave, San Diego CA (lunch counter), not New York; active status not stated",
+   "link": "https://www.atly.com/location/Lucky's-Lunch-Counter",
+   "query": "\"Mr. Lucky's Lunch\" lunch counter New York"
+  },
+  {
+   "name": "Bent Cork Wines & Liquors",
+   "verdict": "clear",
+   "was": "Ninth Avenue Wines & Liquors",
+   "oldVerdict": "real",
+   "found": "Ninth Avenue Wine & Liquor, 860 9th Ave, Manhattan, liquor shop (premium wines, 80+ years per listing); one listing says Closed, possibly at crawl time",
+   "link": "https://startpage.mapquest.com/us/new-york/ninth-avenue-wine-liquor-276164376",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Platform Flowers",
+   "verdict": "clear",
+   "query": "name + trade + New York"
+  },
+  {
+   "name": "The Orbit Lounge",
+   "verdict": "near",
+   "found": "Retro Lounge by The Orbit Lounge, a gay bar with karaoke; city not shown, address does not read as New York",
+   "link": "https://www.atly.com/location/RetroLoungeByTheOrbitLounge",
+   "query": "name + trade + New York"
+  },
+  {
+   "name": "The Penny Lantern Diner",
+   "verdict": "clear",
+   "found": "The Lantern Diner, 564 Hempstead Tpke, West Hempstead, Long Island NY; diner; reopened 2014 per listing; current status not confirmed",
+   "link": "https://www.opentable.com/r/lantern-diner-west-hempstead",
+   "query": "\"The Penny Lantern Diner\" diner New York"
+  },
+  {
+   "name": "Trackside News",
+   "verdict": "clear",
+   "query": "\"Trackside News\" newsstand New York"
+  },
+  {
+   "name": "Wexler Sporting Arms",
+   "verdict": "clear",
+   "query": "\"Wexler Sporting Arms\" guns New York"
+  },
+  {
+   "name": "Abramowitz & Son",
+   "verdict": "clear",
+   "query": "\"Abramowitz & Son\" luxury New York"
+  },
+  {
+   "name": "Air Frantic",
+   "verdict": "clear",
+   "query": "\"Air Frantic\" airline New York"
+  },
+  {
+   "name": "Allegony Airlines",
+   "verdict": "clear",
+   "query": "\"Allegony Airlines\" airline New York"
+  },
+  {
+   "name": "Ambletrak",
+   "verdict": "clear",
+   "query": "\"Ambletrak\" railroad New York"
+  },
+  {
+   "name": "Appalled Chemical",
+   "verdict": "clear",
+   "query": "\"Appalled Chemical\" chemical company New York"
+  },
+  {
+   "name": "Ardito Novelty Co.",
+   "verdict": "clear",
+   "query": "\"Ardito Novelty Co.\" novelties New York"
+  },
+  {
+   "name": "Ashgrove Trust Company",
+   "verdict": "clear",
+   "query": "\"Ashgrove Trust Company\" bank New York"
+  },
+  {
+   "name": "B. Alderman & Co.",
+   "verdict": "clear",
+   "query": "\"B. Alderman & Co.\" department store New York"
+  },
+  {
+   "name": "Beefwaiter Gin",
+   "verdict": "clear",
+   "query": "\"Beefwaiter Gin\" gin New York"
+  },
+  {
+   "name": "Big Cyrus Franks",
+   "verdict": "clear",
+   "query": "\"Big Cyrus Franks\" street vendor New York"
+  },
+  {
+   "name": "Bland Clothes",
+   "verdict": "near",
+   "found": "Bland, clothing label linked to New York, shown in 2009; active status not stated",
+   "link": "https://www.somamagazine.com/?p=6147",
+   "query": "\"Bland Clothes\" clothier New York"
+  },
+  {
+   "name": "Blinkon",
+   "verdict": "clear",
+   "found": "Blink, consumer smart security camera brand; Manhattan listing (64 Fulton St per results); current status not stated",
+   "link": "https://startpage.mapquest.com/us/new-york/blink-406853236",
+   "query": "\"Blinkon\" cameras New York"
+  },
+  {
+   "name": "Bodega La Esquina",
+   "verdict": "near",
+   "found": "La Esquina, Mexican restaurant at 114 Kenmare St, NoLita, Manhattan (a restaurant, not a bodega); listed in current guides",
+   "link": "https://www.afar.com/places/la-esquina-new-york",
+   "query": "\"Bodega La Esquina\" bodega New York"
+  },
+  {
+   "name": "Bustle Brogues",
+   "verdict": "clear",
+   "query": "\"Bustle Brogues\" shoe store New York"
+  },
+  {
+   "name": "Castaway Convertibles",
+   "verdict": "clear",
+   "query": "\"Castaway Convertibles\" sofa-bed showroom New York"
+  },
+  {
+   "name": "Chock Full o' Nerves",
+   "verdict": "clear",
+   "query": "\"Chock Full o' Nerves\" coffee shop New York"
+  },
+  {
+   "name": "Choose Manhattan Bank",
+   "verdict": "near",
+   "found": "Manhattan Bank, bank with branches in Montana per Branchspot comparison (figures garbled, unverified); no New York bank of this name seen",
+   "link": "https://branchspot.com/compare/manhattan-bank-vs-chase-bank/",
+   "query": "\"Choose Manhattan Bank\" bank New York"
+  },
+  {
+   "name": "Chrysalis",
+   "verdict": "clear",
+   "query": "\"Chrysalis\" carmaker New York"
+  },
+  {
+   "name": "Cola-Coma",
+   "verdict": "clear",
+   "query": "\"Cola-Coma\" soda New York"
+  },
+  {
+   "name": "Coppergroan",
+   "verdict": "clear",
+   "query": "\"Coppergroan\" suntan lotion New York"
+  },
+  {
+   "name": "Corn Rubble",
+   "verdict": "clear",
+   "was": "Corn Crunchies",
+   "oldVerdict": "real",
+   "found": "Corn Crunch, Quaker breakfast cereal introduced 2017; national grocery product, not New York specific",
+   "link": "https://www.ndmmarket.com/shop/quaker_cereal_corn_crunch_10_5_oz/p/2030387",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Del Vista",
+   "verdict": "clear",
+   "found": "Bella Vista, canned foods brand of Furmano's, a Pennsylvania company, sold to retail and foodservice; not New York based",
+   "link": "https://www.webstaurantstore.com/vendor/bella-vista.html",
+   "query": "\"Del Vista\" canned goods New York"
+  },
+  {
+   "name": "Little Brother Red Hots",
+   "verdict": "clear",
+   "found": "Dominick's Hot Dog Truck, New York City street hot dog cart named in 2015 and 2017 NYC Tourism guides; current status not shown",
+   "link": "https://www.nyctourism.com/articles/14-nyc-hot-dogs-and-56-more-hot-dogs/",
+   "query": "new name + trade",
+   "was": "Dominick's Red Hots",
+   "oldVerdict": "real"
+  },
+  {
+   "name": "Dorfman Dye Works",
+   "verdict": "clear",
+   "query": "\"Dorfman Dye Works\" dye house New York"
+  },
+  {
+   "name": "Earl's Shine",
+   "verdict": "clear",
+   "query": "\"Earl's Shine\" shoeshine stand New York"
+  },
+  {
+   "name": "Eastbound Cigar & Pipe",
+   "verdict": "clear",
+   "query": "\"Eastbound Cigar & Pipe\" cigar counter New York"
+  },
+  {
+   "name": "Egress",
+   "verdict": "clear",
+   "query": "\"Egress\" five-and-ten store New York"
+  },
+  {
+   "name": "Emberly",
+   "verdict": "clear",
+   "query": "\"Emberly\" marshmallows New York"
+  },
+  {
+   "name": "Ex-Oh Gas",
+   "verdict": "clear",
+   "query": "\"Ex-Oh Gas\" gasoline New York"
+  },
+  {
+   "name": "Fleetshoe",
+   "verdict": "near",
+   "found": "Fleet Feet New York City, running shoe and gear store with six NYC locations (Brooklyn, Columbus Circle, Upper East Side, Union Square, Upper West Side); active",
+   "link": "https://www.fleetfeet.com/s/nyc",
+   "query": "\"Fleetshoe\" shoes New York"
+  },
+  {
+   "name": "Gate Thirty Shine",
+   "verdict": "clear",
+   "query": "\"Gate Thirty Shine\" shoeshine stand New York"
+  },
+  {
+   "name": "Ghoul Menthols",
+   "verdict": "clear",
+   "query": "\"Ghoul Menthols\" cigarettes New York"
+  },
+  {
+   "name": "Glenfuddle",
+   "verdict": "clear",
+   "query": "\"Glenfuddle\" whisky New York"
+  },
+  {
+   "name": "Gold Squeal",
+   "verdict": "clear",
+   "query": "\"Gold Squeal\" champagne New York"
+  },
+  {
+   "name": "Grudge's",
+   "verdict": "clear",
+   "query": "\"Grudge's\" dime store New York"
+  },
+  {
+   "name": "Halpern Pleating & Stitching",
+   "verdict": "near",
+   "found": "Bart Halpern Inc., textured fabrics, New York; pleating not shown",
+   "link": "https://metropolismag.com/programs/pleasing-pleats/",
+   "query": "\"Halpern Pleating\" garment New York"
+  },
+  {
+   "name": "Harlan-Davies Motor Co.",
+   "verdict": "clear",
+   "query": "\"Harlan-Davies Motor Co.\" motorcycles New York"
+  },
+  {
+   "name": "Heavy's",
+   "verdict": "near",
+   "found": "Vintage Heavy, New York heritage denim label (jeans $130 to $900); 2026 article",
+   "link": "https://fashionista.com/2026/01/vintage-heavy-denim-brand",
+   "query": "\"Heavy's\" jeans denim New York"
+  },
+  {
+   "name": "Hoarder & Hart Automat",
+   "verdict": "clear",
+   "query": "\"Hoarder & Hart\" automat New York"
+  },
+  {
+   "name": "Hot Nuts Harry",
+   "verdict": "clear",
+   "found": "Nuts 4 Nuts, company supplying roasted-nut pushcarts to about 70 New York City permit holders daily (2019 article)",
+   "link": "https://tastecooking.com/?p=108577",
+   "query": "\"Hot Nuts Harry\" street vendor New York"
+  },
+  {
+   "name": "Hotel Dicey",
+   "verdict": "clear",
+   "query": "\"Hotel Dicey\" hotel New York"
+  },
+  {
+   "name": "Hotel Regional",
+   "verdict": "clear",
+   "query": "\"Hotel Regional\" Seventh Avenue hotel New York"
+  },
+  {
+   "name": "Howard Yawnson's",
+   "verdict": "clear",
+   "query": "\"Howard Yawnson's\" restaurant New York"
+  },
+  {
+   "name": "Interstellar Harvester",
+   "verdict": "clear",
+   "found": "Interstellar Consolidated Inc, trucking company in Gansevoort, New York (listing on a third-party carrier site); current status not stated",
+   "link": "https://bubba.ai/trucking-companies/new-york/gansevoort/interstellar-consolidated-inc-3501327",
+   "query": "\"Interstellar Harvester\" trucks New York"
+  },
+  {
+   "name": "Johnny Loiter",
+   "verdict": "clear",
+   "query": "\"Johnny Loiter\" Scotch whisky New York"
+  },
+  {
+   "name": "Kaplowitz Hangers",
+   "verdict": "clear",
+   "query": "\"Kaplowitz Hangers\" hanger supply New York"
+  },
+  {
+   "name": "Ketchwell",
+   "verdict": "clear",
+   "query": "\"Ketchwell\" ketchup New York"
+  },
+  {
+   "name": "Kettle & Crane Pictures",
+   "verdict": "clear",
+   "found": "Kettle Media Concepts Inc.: NAICS 512110 motion picture and video production, New York NY, listed at 115 East 39th Street, Manhattan (directory listing; no film credits shown); active status not stated",
+   "link": "https://naicslist.com/company-profile/kettle-media-concepts-inc-new-york-ny-10016",
+   "query": "\"Kettle & Crane Pictures\" film production New York"
+  },
+  {
+   "name": "Knell Telephone",
+   "verdict": "clear",
+   "query": "\"Knell Telephone\" telephone company New York"
+  },
+  {
+   "name": "Krumpette's",
+   "verdict": "clear",
+   "query": "\"Krumpette's\" discount department store New York"
+  },
+  {
+   "name": "La Quijada",
+   "verdict": "clear",
+   "query": "\"La Quijada\" Spanish restaurant New York"
+  },
+  {
+   "name": "Last Train Liquors",
+   "verdict": "clear",
+   "query": "\"Last Train Liquors\" liquor store New York"
+  },
+  {
+   "name": "Life Sentence",
+   "verdict": "clear",
+   "query": "\"Life Sentence\" mints candy New York"
+  },
+  {
+   "name": "Jaw Duty",
+   "verdict": "clear",
+   "was": "Lockjaw",
+   "oldVerdict": "real",
+   "found": "LOCK JAW SOUR GUM BAWL (trademark record; registrant, city and status not shown in results; goods: candy and chewing gum)",
+   "link": "https://trademark.justia.com/742/46/lock-jaw-sour-gum-bawl-74246031.html",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Long Isle Railway",
+   "verdict": "clear",
+   "query": "\"Long Isle Railway\" commuter railroad New York"
+  },
+  {
+   "name": "Ludwick Opticians",
+   "verdict": "clear",
+   "found": "Ludwick Eye Center: eye care practice (oomc.com); city not stated in results, New York not confirmed; active status not stated",
+   "link": "https://oomc.com/ludwick/?p=34",
+   "query": "\"Ludwick Opticians\" optician New York"
+  },
+  {
+   "name": "Mama Lucchese Italian Ices",
+   "verdict": "clear",
+   "query": "\"Mama Lucchese Italian Ices\" street vendor New York"
+  },
+  {
+   "name": "Manhattan Evening Dispatch",
+   "verdict": "clear",
+   "found": "New York Dispatch: New York newspaper, 1863-1899, Sunday weekly before becoming a daily; Library of Congress record; past",
+   "link": "https://www.loc.gov/item/sn85026214/",
+   "query": "\"Manhattan Evening Dispatch\" newspaper New York"
+  },
+  {
+   "name": "Marlbrawl",
+   "verdict": "clear",
+   "query": "\"Marlbrawl\" cigarettes New York"
+  },
+  {
+   "name": "Marlowe Import House",
+   "verdict": "clear",
+   "found": "Marlowe & Co.: US importer with 93 customs shipments on record since 2007 (Panjiva); city not stated in results; listed as active",
+   "link": "https://panjiva.com/Marlowe-Co/2057779",
+   "query": "\"Marlowe Import House\" importer New York"
+  },
+  {
+   "name": "Metroflyer",
+   "verdict": "clear",
+   "query": "\"Metroflyer\" train service New York"
+  },
+  {
+   "name": "Mono",
+   "verdict": "clear",
+   "query": "\"Mono\" radios hi-fi New York"
+  },
+  {
+   "name": "Moribund Oil",
+   "verdict": "clear",
+   "query": "\"Moribund Oil\" gasoline New York"
+  },
+  {
+   "name": "Muddle's",
+   "verdict": "clear",
+   "found": "Muddy Locker Sports LLC: sporting goods retailer, Northport NY, about 2 employees (naicslist); active status not stated",
+   "link": "https://naicslist.com/company-profile/muddy-locker-sports-llc-northport-ny-11768",
+   "query": "\"Muddle's\" sporting goods New York"
+  },
+  {
+   "name": "Nadine's Infamous",
+   "verdict": "clear",
+   "query": "\"Nadine's Infamous\" hot dogs New York"
+  },
+  {
+   "name": "New Yawk Life",
+   "verdict": "clear",
+   "query": "\"New Yawk Life\" insurance New York"
+  },
+  {
+   "name": "Nudnick's",
+   "verdict": "clear",
+   "query": "\"Nudnick's\" hot dogs New York"
+  },
+  {
+   "name": "Old Crony",
+   "verdict": "clear",
+   "query": "\"Old Crony\" bourbon whiskey New York"
+  },
+  {
+   "name": "Ostrander Motor Car Co.",
+   "verdict": "clear",
+   "query": "\"Ostrander Motor Car\" automobile New York"
+  },
+  {
+   "name": "Pan Amity World Airways",
+   "verdict": "clear",
+   "query": "\"Pan Amity World Airways\" airline New York"
+  },
+  {
+   "name": "Papadakis Pelts",
+   "verdict": "clear",
+   "query": "\"Papadakis Pelts\" fur skins New York"
+  },
+  {
+   "name": "Penn Continental",
+   "verdict": "clear",
+   "query": "\"Penn Continental\" railroad New York"
+  },
+  {
+   "name": "Pep-Up Cola",
+   "verdict": "clear",
+   "query": "\"Pep-Up Cola\" soda New York"
+  },
+  {
+   "name": "Peppy's Pretzels",
+   "verdict": "clear",
+   "query": "\"Peppy's Pretzels\" pretzel cart New York"
+  },
+  {
+   "name": "Pinsky Bros. Notions",
+   "verdict": "clear",
+   "query": "\"Pinsky Bros. Notions\" notions wholesaler New York"
+  },
+  {
+   "name": "Buzzwell",
+   "verdict": "clear",
+   "was": "Radiolux",
+   "oldVerdict": "real",
+   "found": "Radiolux, radio models of Magazijn Radio (Utrecht, 1926) and Radionette (Oslo, 1967)",
+   "link": "https://www.radiomuseum.org/r/radionette_radiolux_2.html",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Remorse",
+   "verdict": "clear",
+   "query": "\"Remorse\" chocolate bar candy New York"
+  },
+  {
+   "name": "Rhinegilt Extra Dry",
+   "verdict": "clear",
+   "query": "\"Rhinegilt Extra Dry\" beer New York"
+  },
+  {
+   "name": "Rivkin Buttons & Trims",
+   "verdict": "clear",
+   "query": "\"Rivkin Buttons\" trimmings New York"
+  },
+  {
+   "name": "Sanyawn",
+   "verdict": "clear",
+   "query": "\"Sanyawn\" televisions hi-fi New York"
+  },
+  {
+   "name": "Seagrump's Canadian",
+   "verdict": "clear",
+   "query": "\"Seagrump's Canadian\" whisky New York"
+  },
+  {
+   "name": "Sheep Board of America",
+   "verdict": "clear",
+   "query": "\"Sheep Board of America\" wool New York"
+  },
+  {
+   "name": "Shuffler Beer",
+   "verdict": "clear",
+   "query": "\"Shuffler Beer\" beer New York"
+  },
+  {
+   "name": "Silverglass Luggage",
+   "verdict": "clear",
+   "query": "\"Silverglass Luggage\" luggage wholesaler New York"
+  },
+  {
+   "name": "Snorters",
+   "verdict": "clear",
+   "was": "Smirkers",
+   "oldVerdict": "real",
+   "found": "Paskesz Candy Smirk Bars: milk chocolate bar with peanuts, caramel and nougat, imported from Spain and kosher, sold at US grocers; no New York tie in results; current grocer listings; place not given",
+   "link": "https://www.kroger.com/p/paskesz-mini-smirk-milk-chocolate-candy-bars/0002567512592",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Snapwell",
+   "verdict": "clear",
+   "query": "\"Snapwell\" cameras film New York"
+  },
+  {
+   "name": "Standard Electro-Time",
+   "verdict": "clear",
+   "query": "\"Standard Electro-Time\" clock maker New York"
+  },
+  {
+   "name": "Sunrise Coffee & Roll",
+   "verdict": "clear",
+   "query": "\"Sunrise Coffee\" street vendor New York"
+  },
+  {
+   "name": "Swindle Cycle Co.",
+   "verdict": "clear",
+   "query": "\"Swindle Cycle\" bicycles New York"
+  },
+  {
+   "name": "Tardex",
+   "verdict": "clear",
+   "query": "\"Tardex\" wristwatches New York"
+  },
+  {
+   "name": "The Also-Ran",
+   "verdict": "clear",
+   "query": "\"The Also-Ran\" racing paper New York"
+  },
+  {
+   "name": "The Commuter's Counter",
+   "verdict": "clear",
+   "query": "\"The Commuter's Counter\" lunch counter New York"
+  },
+  {
+   "name": "The Cormorant",
+   "verdict": "clear",
+   "query": "\"The Cormorant\" cinema New York"
+  },
+  {
+   "name": "The Gilded Lyre",
+   "verdict": "clear",
+   "query": "\"The Gilded Lyre\" cinema New York"
+  },
+  {
+   "name": "The Gotham Tomes",
+   "verdict": "clear",
+   "was": "The Manhattan Tomes",
+   "oldVerdict": "real",
+   "found": "Manhattan Times: free English/Spanish bilingual community newspaper serving Upper Manhattan, New York City; sister paper Bronx Free Press; results describe it in present tense, no closure noted",
+   "link": "https://www.wikipedia.org/wiki/Manhattan_Times",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Tomasic Custom Shoes",
+   "verdict": "clear",
+   "query": "\"Tomasic Custom Shoes\" luxury shoes New York"
+  },
+  {
+   "name": "Trumpet Motorcycles",
+   "verdict": "clear",
+   "query": "\"Trumpet Motorcycles\" motorcycles New York"
+  },
+  {
+   "name": "Unanimous Cigar Stores",
+   "verdict": "clear",
+   "query": "\"Unanimous Cigar Stores\" cigar store New York"
+  },
+  {
+   "name": "Western Reunion",
+   "verdict": "clear",
+   "query": "\"Western Reunion\" telegrams money orders New York"
+  },
+  {
+   "name": "Whelmed Drugs",
+   "verdict": "clear",
+   "query": "\"Whelmed Drugs\" drugstore chain New York"
+  },
+  {
+   "name": "Whitcomb",
+   "verdict": "near",
+   "found": "Geo D. Whitcomb Company: locomotive builder (1914 explosion-proof electric mine locomotive), not a carmaker; assets later bought by a Baldwin subsidiary, Whitcomb Locomotive Company; city not given in results; past",
+   "link": "https://en.Wikipedia.com/wiki/Geo_D._Whitcomb_Company",
+   "query": "\"Whitcomb\" carmaker New York"
+  },
+  {
+   "name": "Winceton",
+   "verdict": "clear",
+   "query": "\"Winceton\" cigarettes New York"
+  },
+  {
+   "name": "Woolgather's",
+   "verdict": "clear",
+   "query": "\"Woolgather's\" five-and-ten store New York"
+  },
+  {
+   "name": "Zephyrtone",
+   "verdict": "clear",
+   "found": "Tele-Tone Radio Corporation: radio maker at 609 West 51st Street, New York; later moved to New Jersey, then Mount Vernon; past (early 1960s product description); Teletone Corp. of America also listed as a New York radio maker",
+   "link": "https://radiomuseum.org/m/tele-tone_usa_en_1.html",
+   "query": "\"Zephyrtone\" radios televisions New York"
+  },
+  {
+   "name": "Zissis Cold Storage",
+   "verdict": "clear",
+   "query": "\"Zissis Cold Storage\" fur storage New York"
+  },
+  {
+   "name": "Kickstand Weekly",
+   "verdict": "clear",
+   "was": "Two Wheels",
+   "oldVerdict": "real",
+   "found": "Two Wheels: Australian motorcycle magazine, print 1968 to 2017; not a New York title; past",
+   "link": "https://classictwowheels.com.au/about-2/",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Western Reunion Telegrams",
+   "verdict": "clear",
+   "query": "\"Western Reunion Telegrams\" New York"
+  },
+  {
+   "name": "CLOSE ENOUGH",
+   "verdict": "clear",
+   "query": "\"CLOSE ENOUGH\" barber shave New York"
+  },
+  {
+   "name": "HOLD STILL",
+   "verdict": "clear",
+   "query": "\"HOLD STILL\" barber New York"
+  },
+  {
+   "name": "LET IT OUT",
+   "verdict": "clear",
+   "query": "\"LET IT OUT\" tailor seats rewoven New York"
+  },
+  {
+   "name": "The Little Valor",
+   "verdict": "clear",
+   "query": "\"The Little Valor\" New York"
+  },
+  {
+   "name": "The Madrigal",
+   "verdict": "clear",
+   "query": "\"The Madrigal\" New York"
+  },
+  {
+   "name": "The New Rotterdam",
+   "verdict": "clear",
+   "query": "\"The New Rotterdam\" New York"
+  },
+  {
+   "name": "SORRY, DEAR",
+   "verdict": "clear",
+   "query": "\"SORRY, DEAR\" flowers New York"
+  },
+  {
+   "name": "Scratch 'n' Save",
+   "verdict": "clear",
+   "query": "\"Scratch 'n' Save\" record shop New York"
+  },
+  {
+   "name": "Arnold Cummerbund",
+   "verdict": "clear",
+   "query": "\"Arnold Cummerbund\" New York"
+  },
+  {
+   "name": "Back Issue Books",
+   "verdict": "clear",
+   "query": "\"Back Issue Books\" bookshop New York"
+  },
+  {
+   "name": "Dead-Eye Gallery",
+   "verdict": "clear",
+   "query": "\"Dead-Eye Gallery\" arcade New York"
+  },
+  {
+   "name": "Discos Ritmo Alto",
+   "verdict": "clear",
+   "query": "\"Discos Ritmo Alto\" record shop New York"
+  },
+  {
+   "name": "Dunkmore Donuts",
+   "verdict": "near",
+   "found": "Dunkin' (Dunkin' Donuts), donut and coffee chain, New York area locations, active",
+   "link": "https://www.doordash.com/en-US/store/dunkin-2416076/",
+   "query": "\"Dunkmore Donuts\" cafeteria New York"
+  },
+  {
+   "name": "Four for a Quarter",
+   "verdict": "clear",
+   "query": "\"Four for a Quarter\" arcade New York"
+  },
+  {
+   "name": "Frugal Savings Bank",
+   "verdict": "clear",
+   "query": "\"Frugal Savings Bank\" bank New York"
+  },
+  {
+   "name": "Golden Ladle",
+   "verdict": "clear",
+   "query": "\"Golden Ladle\" cafeteria New York"
+  },
+  {
+   "name": "Gristlock's Grill",
+   "verdict": "clear",
+   "query": "\"Gristlock's Grill\" grill New York"
+  },
+  {
+   "name": "Hoarder & Hart",
+   "verdict": "clear",
+   "query": "\"Hoarder & Hart\" New York"
+  },
+  {
+   "name": "Hobart's Museum",
+   "verdict": "clear",
+   "query": "\"Hobart's Museum\" museum New York"
+  },
+  {
+   "name": "Hotel Fennimont",
+   "verdict": "clear",
+   "query": "\"Hotel Fennimont\" hotel New York"
+  },
+  {
+   "name": "Lordling & Tailor",
+   "verdict": "near",
+   "found": "Lords of Tailoring, tailoring shop, 798 Nostrand Ave, Brooklyn, active per listing",
+   "link": "https://startpage.mapquest.com/us/new-york/lords-of-tailoring-375358232",
+   "query": "\"Lordling & Tailor\" New York"
+  },
+  {
+   "name": "Lucky Alley",
+   "verdict": "clear",
+   "query": "\"Lucky Alley\" arcade New York"
+  },
+  {
+   "name": "Overexposed Cameras",
+   "verdict": "clear",
+   "query": "\"Overexposed Cameras\" camera shop New York"
+  },
+  {
+   "name": "Papaya Pete's",
+   "verdict": "clear",
+   "query": "\"Papaya Pete's\" cafeteria New York"
+  },
+  {
+   "name": "Plain Brown Books",
+   "verdict": "clear",
+   "query": "\"Plain Brown Books\" bookshop New York"
+  },
+  {
+   "name": "Rococo Burlesk",
+   "verdict": "clear",
+   "found": "Rococo Rouge, 2014 Off-Broadway burlesque-style show by Company XIV, New York, run closed Nov 2014, past",
+   "link": "https://www.tdf.org/shows/13189/rococo-rouge",
+   "query": "\"Rococo Burlesk\" burlesque New York"
+  },
+  {
+   "name": "Singed Steak",
+   "verdict": "clear",
+   "query": "\"Singed Steak\" grill New York"
+  },
+  {
+   "name": "Mount Mozzarella",
+   "verdict": "clear",
+   "was": "Slice of Naples",
+   "oldVerdict": "real",
+   "found": "A Slice of Naples, pizza al metro shop, 334B Bowery, East Village, Manhattan, closed, past",
+   "link": "https://timeout.com/newyork/restaurants/a-slice-of-naples-closed",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Soul Shelf",
+   "verdict": "clear",
+   "query": "\"Soul Shelf\" record shop New York"
+  },
+  {
+   "name": "Steam Table Sam's",
+   "verdict": "clear",
+   "query": "\"Steam Table Sam's\" cafeteria New York"
+  },
+  {
+   "name": "Teletrack",
+   "verdict": "clear",
+   "query": "\"Teletrack\" betting office New York"
+  },
+  {
+   "name": "The Boudoir",
+   "verdict": "near",
+   "found": "Boudoir, bar and lounge, 127 8th Ave, Chelsea, Manhattan, closed, past; also Le Boudoir cocktail bar, 135 Atlantic Ave, Brooklyn Heights, listed open",
+   "link": "https://www.timeout.com/newyork/bars/boudoir-closed",
+   "query": "\"The Boudoir\" New York"
+  },
+  {
+   "name": "The Daphne",
+   "verdict": "near",
+   "found": "Daphne, disco nightclub under Hotel 50 Bowery, Chinatown, Manhattan, opened 2022, active per listing",
+   "link": "https://www.timeout.com/newyork/news/daphne-is-a-new-disco-club-hidden-inside-a-chinatown-hotel-031422",
+   "query": "\"The Daphne\" New York"
+  },
+  {
+   "name": "The Equality",
+   "verdict": "clear",
+   "query": "\"The Equality\" New York"
+  },
+  {
+   "name": "The Glee 42nd",
+   "verdict": "clear",
+   "query": "\"The Glee 42nd\" New York"
+  },
+  {
+   "name": "The Grandee Cafeteria",
+   "verdict": "clear",
+   "query": "\"The Grandee Cafeteria\" cafeteria New York"
+  },
+  {
+   "name": "The Playtorium",
+   "verdict": "clear",
+   "query": "\"The Playtorium\" arcade New York"
+  },
+  {
+   "name": "The Silver Flipper",
+   "verdict": "clear",
+   "query": "\"The Silver Flipper\" arcade New York"
+  },
+  {
+   "name": "The Spindle",
+   "verdict": "clear",
+   "query": "\"The Spindle\" record shop New York"
+  },
+  {
+   "name": "The Wax Drawer",
+   "verdict": "clear",
+   "query": "\"The Wax Drawer\" record shop New York"
+  },
+  {
+   "name": "Tilt City",
+   "verdict": "near",
+   "found": "Tilt (Tilt Studio), chain of mall video arcades, mostly outside New York, most locations closed, past",
+   "link": "https://www.wikipedia.com/wiki/Tilt_Studio",
+   "query": "\"Tilt City\" arcade New York"
+  },
+  {
+   "name": "West Soochow",
+   "verdict": "clear",
+   "query": "\"West Soochow\" restaurant bar New York"
+  },
+  {
+   "name": "BACK BY SIX",
+   "verdict": "clear",
+   "query": "\"Back by Six\" parcels New York"
+  },
+  {
+   "name": "BIG HEAD HATS",
+   "verdict": "clear",
+   "query": "\"Big Head Hats\" hats New York"
+  },
+  {
+   "name": "Blinked Again",
+   "verdict": "clear",
+   "query": "\"Blinked Again\" cameras film New York"
+  },
+  {
+   "name": "Brown Bag",
+   "verdict": "clear",
+   "query": "\"Brown Bag\" wines liquors New York"
+  },
+  {
+   "name": "Burnt Roof",
+   "verdict": "clear",
+   "query": "\"Burnt Roof\" pizza New York"
+  },
+  {
+   "name": "Cuffed",
+   "verdict": "clear",
+   "query": "\"Cuffed\" men's wear hems New York"
+  },
+  {
+   "name": "Down at Heel",
+   "verdict": "clear",
+   "query": "\"Down at Heel\" shoe repair New York"
+  },
+  {
+   "name": "Eat It Walking",
+   "verdict": "clear",
+   "query": "\"Eat It Walking\" heroes New York"
+  },
+  {
+   "name": "EIGHTY PROOF",
+   "verdict": "clear",
+   "query": "\"Eighty Proof\" liquor store New York"
+  },
+  {
+   "name": "FRESH TIE",
+   "verdict": "clear",
+   "query": "\"Fresh Tie\" men's clothing New York"
+  },
+  {
+   "name": "GREETINGS FROM",
+   "verdict": "clear",
+   "query": "\"Greetings From\" souvenirs New York"
+  },
+  {
+   "name": "HALF A SIZE UP",
+   "verdict": "clear",
+   "query": "\"Half A Size Up\" shoes New York"
+  },
+  {
+   "name": "LENS CAP ON",
+   "verdict": "clear",
+   "query": "\"Lens Cap On\" cameras New York"
+  },
+  {
+   "name": "MOSTLY STATIC",
+   "verdict": "clear",
+   "query": "\"Mostly Static\" radio repair New York"
+  },
+  {
+   "name": "NEW BOTTOMS",
+   "verdict": "clear",
+   "query": "\"New Bottoms\" shoe repair New York"
+  },
+  {
+   "name": "NINTH REFILL",
+   "verdict": "clear",
+   "query": "\"Ninth Refill\" coffee shop New York"
+  },
+  {
+   "name": "ONE LEG FIRST",
+   "verdict": "clear",
+   "query": "\"One Leg First\" tailor New York"
+  },
+  {
+   "name": "ONE STRAP LEFT",
+   "verdict": "clear",
+   "query": "\"One Strap Left\" luggage New York"
+  },
+  {
+   "name": "PACK & REGRET",
+   "verdict": "clear",
+   "query": "\"Pack & Regret\" luggage New York"
+  },
+  {
+   "name": "PAGE MISSING",
+   "verdict": "clear",
+   "query": "\"Page Missing\" used books New York"
+  },
+  {
+   "name": "PLAID ON PLAID",
+   "verdict": "clear",
+   "query": "\"Plaid On Plaid\" men's wear New York"
+  },
+  {
+   "name": "ROUND & SQUARE",
+   "verdict": "clear",
+   "query": "\"Round & Square\" pizza New York"
+  },
+  {
+   "name": "SAINT NOBODY'S",
+   "verdict": "clear",
+   "query": "\"Saint Nobody's\" bar cafe New York"
+  },
+  {
+   "name": "SAUCE ON TIE",
+   "verdict": "clear",
+   "query": "\"Sauce On Tie\" pizza New York"
+  },
+  {
+   "name": "SLOW ELEVATOR",
+   "verdict": "clear",
+   "query": "\"Slow Elevator\" bar New York"
+  },
+  {
+   "name": "SOMETHING TEMPORARY",
+   "verdict": "clear",
+   "query": "\"Something Temporary\" employment agency New York"
+  },
+  {
+   "name": "SPARE COLLAR",
+   "verdict": "clear",
+   "query": "\"Spare Collar\" haberdasher New York"
+  },
+  {
+   "name": "STILL MOOING",
+   "verdict": "clear",
+   "query": "\"Still Mooing\" steakhouse New York"
+  },
+  {
+   "name": "STOOL PIGEON",
+   "verdict": "clear",
+   "query": "\"Stool Pigeon\" luncheonette New York"
+  },
+  {
+   "name": "CHURCH PANTS",
+   "verdict": "clear",
+   "was": "SUNDAY PANTS",
+   "oldVerdict": "real",
+   "found": "Mack Weldon, men's apparel brand; product \"Sunday Pant\" (brushed-cotton trousers); location not shown in results",
+   "link": "https://gearmoose.com/mack-weldon-sunday-pant",
+   "query": "new name + trade"
+  },
+  {
+   "name": "THE OTHER BAG",
+   "verdict": "clear",
+   "query": "\"The Other Bag\" luggage trunks New York"
+  },
+  {
+   "name": "TRY THE KNOB",
+   "verdict": "clear",
+   "query": "\"Try The Knob\" locks gates New York"
+  },
+  {
+   "name": "TWO-STOP NOVEL",
+   "verdict": "clear",
+   "query": "\"Two-Stop Novel\" books New York"
+  },
+  {
+   "name": "WIND'S FAULT",
+   "verdict": "clear",
+   "query": "\"Wind's Fault\" hats New York"
+  },
+  {
+   "name": "WISH I WASN'T",
+   "verdict": "clear",
+   "query": "\"Wish I Wasn't\" souvenirs New York"
+  },
+  {
+   "name": "QUARTER PAST",
+   "verdict": "clear",
+   "query": "\"Quarter Past\" arcade Times Square New York"
+  },
+  {
+   "name": "LUNCH, PERIOD",
+   "verdict": "clear",
+   "query": "\"Lunch, Period\" restaurant New York"
+  },
+  {
+   "name": "SWEDEN ON SEVENTH",
+   "verdict": "clear",
+   "query": "\"Sweden On Seventh\" massage New York"
+  },
+  {
+   "name": "THE COPPER GARTER",
+   "verdict": "clear",
+   "query": "\"Copper Garter\" go-go bar New York"
+  },
+  {
+   "name": "THE TALL HEEL",
+   "verdict": "clear",
+   "query": "\"Tall Heel\" go-go bar New York"
+  },
+  {
+   "name": "THE WARM TOWEL",
+   "verdict": "clear",
+   "query": "\"Warm Towel\" massage New York"
+  },
+  {
+   "name": "TRANQUIL ACRES",
+   "verdict": "clear",
+   "query": "\"Tranquil Acres\" health club New York"
+  },
+  {
+   "name": "The Glass Elevators",
+   "verdict": "clear",
+   "query": "\"Glass Elevators\" bar Times Square New York"
+  },
+  {
+   "name": "Back Room Books",
+   "verdict": "clear",
+   "query": "\"Back Room Books\" Times Square New York"
+  },
+  {
+   "name": "Bellwether",
+   "verdict": "near",
+   "found": "Bellwether Productions, theatrical producer; co-producer credit on The Last Five Years (2025); city not shown in results",
+   "link": "https://playbill.com/person/bellwether-productions",
+   "query": "\"Bellwether\" theater Times Square New York"
+  },
+  {
+   "name": "Big Applesauce Gifts",
+   "verdict": "near",
+   "found": "Big Apple Souvenirs & Gifts, souvenir and gift shop, 840 7th Ave Manhattan; active status not shown",
+   "link": "https://www.atly.com/location/Big-Apple-Souvenirs-Gifts",
+   "query": "\"Big Applesauce Gifts\" New York"
+  },
+  {
+   "name": "Bumpers",
+   "verdict": "clear",
+   "query": "\"Bumpers\" shop Times Square New York"
+  },
+  {
+   "name": "Collar & Holler",
+   "verdict": "clear",
+   "query": "\"Collar & Holler\" shop New York"
+  },
+  {
+   "name": "Flapjack Flats",
+   "verdict": "clear",
+   "query": "\"Flapjack Flats\" Times Square New York"
+  },
+  {
+   "name": "Flash In The Pan",
+   "verdict": "clear",
+   "query": "\"Flash In The Pan\" shop Times Square New York"
+  },
+  {
+   "name": "Flatted Fifth · Sheet Music",
+   "verdict": "clear",
+   "query": "\"Flatted Fifth\" sheet music New York"
+  },
+  {
+   "name": "Grand Finale Radio",
+   "verdict": "clear",
+   "query": "\"Grand Finale Radio\" New York"
+  },
+  {
+   "name": "Half Past Veal",
+   "verdict": "clear",
+   "query": "\"Half Past Veal\" shop New York"
+  },
+  {
+   "name": "Hall Of Warm Wax",
+   "verdict": "clear",
+   "query": "\"Hall Of Warm Wax\" wax museum New York"
+  },
+  {
+   "name": "Hargreave Scenery Co.",
+   "verdict": "clear",
+   "query": "\"Hargreave Scenery Co\" scenery New York"
+  },
+  {
+   "name": "Headline Job Printing",
+   "verdict": "clear",
+   "query": "\"Headline Job Printing\" New York"
+  },
+  {
+   "name": "Heel Thyself",
+   "verdict": "clear",
+   "query": "\"Heel Thyself\" shoe store New York"
+  },
+  {
+   "name": "Hot Cashew Harriet",
+   "verdict": "clear",
+   "query": "\"Hot Cashew Harriet\" shop New York"
+  },
+  {
+   "name": "Iron Slipper Karate",
+   "verdict": "clear",
+   "found": "Iron Fist Karate, New York karate school (martial arts); active status not shown",
+   "link": "https://www.localgymsandfitness.com/US/New-York/456717947515277/Iron-Fist-Karate",
+   "query": "\"Iron Slipper Karate\" New York"
+  },
+  {
+   "name": "Last Gasp Cameras",
+   "verdict": "clear",
+   "query": "\"Last Gasp Cameras\" camera store New York"
+  },
+  {
+   "name": "Last Glove",
+   "verdict": "clear",
+   "query": "\"Last Glove\" shop New York"
+  },
+  {
+   "name": "Learn To Tap",
+   "verdict": "clear",
+   "query": "\"Learn To Tap\" dance classes New York"
+  },
+  {
+   "name": "Little Encore",
+   "verdict": "clear",
+   "found": "Little Engine Theater, New York theater venue; status not shown",
+   "link": "https://www.broadwayworld.com/theatre/LITTLE-ENGINE-THEATER",
+   "query": "\"Little Encore\" theater New York"
+  },
+  {
+   "name": "Loose Laces",
+   "verdict": "clear",
+   "query": "\"Loose Laces\" shop New York"
+  },
+  {
+   "name": "Madame Orlova · Voice",
+   "verdict": "clear",
+   "query": "\"Madame Orlova\" voice New York"
+  },
+  {
+   "name": "Marigold",
+   "verdict": "clear",
+   "found": "Marisa Michelson's Marigold Chor Ensemble, dance/theater piece with the same title, New York premiere Oct 2016 (a production, not a venue; past)",
+   "link": "https://www.broadwayworld.com/article/Crowded-Outlet-Announces-New-York-Premiere-of-Marisa-Michelsons-Marigold-Chor-Ensemble-20161012",
+   "query": "\"Marigold\" theater New York"
+  },
+  {
+   "name": "Mattress Savings Bank",
+   "verdict": "clear",
+   "query": "\"Mattress Savings Bank\" New York"
+  },
+  {
+   "name": "Missing: One Dog Act",
+   "verdict": "clear",
+   "query": "\"One Dog Act\" New York"
+  },
+  {
+   "name": "Movies 25¢",
+   "verdict": "clear",
+   "query": "\"Movies 25 cents\" New York"
+  },
+  {
+   "name": "Nosebleed Tickets",
+   "verdict": "clear",
+   "found": "Nosebleed Exchange, mobile app for resale of used sports seats in New York City and Miami; active",
+   "link": "https://apps.apple.com/ml/app/nosebleed/id1460341035",
+   "query": "\"Nosebleed Tickets\" shop New York"
+  },
+  {
+   "name": "Old Crony Bourbon",
+   "verdict": "near",
+   "found": "Old Crow, Kentucky straight bourbon brand made by Beam Suntory, poured in NYC bars; active",
+   "link": "https://Www.Wikipedia.org/wiki/Old_Crow",
+   "query": "\"Old Crony\" bourbon New York"
+  },
+  {
+   "name": "One Way Luggage",
+   "verdict": "clear",
+   "query": "\"One Way Luggage\" shop New York"
+  },
+  {
+   "name": "Out Of Town Papers",
+   "verdict": "clear",
+   "found": "Out-of-Town News, newsstand in Cambridge, Massachusetts (far-off place; sells out-of-town papers since 1955); active status not shown",
+   "query": "\"Out of Town Papers\" newsstand New York"
+  },
+  {
+   "name": "Papaya Baron",
+   "verdict": "clear",
+   "query": "\"Papaya Baron\" New York"
+  },
+  {
+   "name": "Passports",
+   "verdict": "clear",
+   "query": "\"Passports\" shop New York"
+  },
+  {
+   "name": "Quick Change Tailor",
+   "verdict": "clear",
+   "query": "\"Quick Change Tailor\" New York"
+  },
+  {
+   "name": "Roundtree Costume",
+   "verdict": "clear",
+   "query": "\"Roundtree Costume\" New York"
+  },
+  {
+   "name": "Sid Lowenthal · Theatrical Agent",
+   "verdict": "clear",
+   "query": "\"Sid Lowenthal\" theatrical agent New York"
+  },
+  {
+   "name": "Sister Odessa · Readings",
+   "verdict": "clear",
+   "query": "\"Sister Odessa\" readings New York"
+  },
+  {
+   "name": "Small Change",
+   "verdict": "near",
+   "found": "Small Change, children's clothing shop, 1196 Lexington Ave, Upper East Side, New York; status not shown",
+   "link": "https://www.timeout.com/new-york-kids/shopping/small-change",
+   "query": "\"Small Change\" shop New York"
+  },
+  {
+   "name": "Sneeze & Sons Novelties",
+   "verdict": "clear",
+   "query": "\"Sneeze & Sons Novelties\" New York"
+  },
+  {
+   "name": "Solitaire",
+   "verdict": "near",
+   "found": "Solitaire, theater production: 1971 Broadway double bill at the John Golden Theatre, and a 2015 New York run by Joria Productions; both past",
+   "link": "https://www.ibdb.com/broadway-production/solitaire-3613",
+   "query": "\"Solitaire\" theater New York"
+  },
+  {
+   "name": "Skip & Repeat",
+   "verdict": "clear",
+   "was": "Spin Cycle Records",
+   "oldVerdict": "real",
+   "found": "Spin Cycle Records, Seattle record shop and indie label (Capitol Hill), far-off place; a Spin Cycle Records in Cleveland does music production; none found in New York",
+   "link": "https://theticket.seattletimes.com/top-picks/where-to-buy-records-in-seattle-spin-cycle-capitol-hill/",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Stage Door Answering Service",
+   "verdict": "clear",
+   "query": "\"Stage Door Answering Service\" New York"
+  },
+  {
+   "name": "The B Side",
+   "verdict": "near",
+   "found": "B Sides, New York based denim and clothing label (reworks vintage denim); no storefront shown",
+   "link": "https://www.shopenauer.com/en/vbrand/b-sides/new-york",
+   "query": "\"The B Side\" shop New York"
+  },
+  {
+   "name": "The Butler's Other Wife · A Play in Three Acts",
+   "verdict": "clear",
+   "query": "\"The Butler's Other Wife\" play"
+  },
+  {
+   "name": "The Flea Circuit",
+   "verdict": "clear",
+   "found": "The Flea Theater, off-off-Broadway venue in Tribeca, Manhattan; active",
+   "link": "https://www.timeout.com/newyork/theater/the-flea-theater",
+   "query": "\"The Flea Circuit\" New York"
+  },
+  {
+   "name": "The Long Straw",
+   "verdict": "clear",
+   "found": "Last Straw, Etsy shop for reusable straws and poly mailers; location not shown",
+   "link": "https://www.etsy.com/shop/LastStrawShop",
+   "query": "\"The Long Straw\" shop New York"
+  },
+  {
+   "name": "Today's Shows · Half Price",
+   "verdict": "clear",
+   "query": "\"Today's Shows\" half price tickets New York"
+  },
+  {
+   "name": "Two Left Feet Ballroom",
+   "verdict": "near",
+   "found": "Two Left Feet, dance performance by the Bang Group in the New York Theatre Ballet Dance on a Shoestring series; a performance, not a studio",
+   "link": "https://www.timeout.com/newyork/dance/dance-on-a-shoestring-the-bang-group-pepper-fajans",
+   "query": "\"Two Left Feet Ballroom\" New York"
+  },
+  {
+   "name": "Two Tongues Dubbing",
+   "verdict": "clear",
+   "query": "\"Two Tongues Dubbing\" New York"
+  },
+  {
+   "name": "Vaudeville · 12 Acts",
+   "verdict": "clear",
+   "query": "\"Vaudeville\" theater New York"
+  },
+  {
+   "name": "Well Heeled",
+   "verdict": "clear",
+   "query": "\"Well Heeled\" shoe store New York"
+  },
+  {
+   "name": "Wrestling · The Dentist vs. Big Mercy",
+   "verdict": "clear",
+   "query": "\"The Dentist vs. Big Mercy\" wrestling New York"
+  },
+  {
+   "name": "Old Guilder Savings",
+   "verdict": "clear",
+   "query": "\"Old Guilder Savings\" bank New York"
+  },
+  {
+   "name": "Leaving Town Clothes",
+   "verdict": "clear",
+   "query": "\"Leaving Town Clothes\" clothes shop New York"
+  },
+  {
+   "name": "The Soft Shoulder",
+   "verdict": "clear",
+   "query": "\"The Soft Shoulder\" bar New York"
+  },
+  {
+   "name": "All Sizes Almost",
+   "verdict": "clear",
+   "found": "All Almost New Clothing Inc., vintage clothing store, 68 St Marks Ave, Brooklyn; status not shown",
+   "link": "https://www.atly.com/location/All-Almost-New-Clothing-Inc",
+   "query": "\"All Sizes Almost\" clothing New York"
+  },
+  {
+   "name": "Ash & Rye",
+   "verdict": "clear",
+   "query": "\"Ash & Rye\" deli New York"
+  },
+  {
+   "name": "Better Late Heels",
+   "verdict": "clear",
+   "query": "\"Better Late Heels\" shoe repair New York"
+  },
+  {
+   "name": "Block & Tackley Meats",
+   "verdict": "clear",
+   "query": "\"Block & Tackley Meats\" butcher New York"
+  },
+  {
+   "name": "Bodega Mi Primo",
+   "verdict": "clear",
+   "query": "\"Bodega Mi Primo\" New York"
+  },
+  {
+   "name": "Cork & Consequence",
+   "verdict": "clear",
+   "query": "\"Cork & Consequence\" wine liquor New York"
+  },
+  {
+   "name": "CORNER OF THE PIE",
+   "verdict": "clear",
+   "query": "\"Corner of the Pie\" pizza New York"
+  },
+  {
+   "name": "DRY BEANS & SONS",
+   "verdict": "clear",
+   "query": "\"Dry Beans & Sons\" grocery New York"
+  },
+  {
+   "name": "DUNLEARY'S CORNER",
+   "verdict": "clear",
+   "query": "\"Dunleary's Corner\" bar restaurant New York"
+  },
+  {
+   "name": "FILO & FATHER",
+   "verdict": "clear",
+   "query": "\"Filo & Father\" Greek pastry New York"
+  },
+  {
+   "name": "FINBAR TULLY'S",
+   "verdict": "clear",
+   "query": "\"Finbar Tully's\" Irish bar New York"
+  },
+  {
+   "name": "FIRST COAT PAINT",
+   "verdict": "clear",
+   "query": "\"First Coat Paint\" hardware New York"
+  },
+  {
+   "name": "FLAT TOP BURGER",
+   "verdict": "near",
+   "found": "Flat Top, American bistro serving hamburgers, 1241 Amsterdam Ave, Manhattan; status not shown",
+   "link": "https://menupages.com/flat-top/1241-amsterdam-ave-new-york",
+   "query": "\"Flat Top Burger\" hamburgers New York"
+  },
+  {
+   "name": "FOOD UNFAIR",
+   "verdict": "clear",
+   "query": "\"Food Unfair\" supermarket New York"
+  },
+  {
+   "name": "FORNO SANTORELLA",
+   "verdict": "clear",
+   "query": "\"Forno Santorella\" Italian bakery New York"
+  },
+  {
+   "name": "DOWNWIND COFFEE & TEA",
+   "verdict": "clear",
+   "was": "FOUR WINDS COFFEE & TEA",
+   "oldVerdict": "real",
+   "found": "Four Winds Coffee and Tea, coffee and tea shop, Grand Junction, Colorado (far-off place); status not shown",
+   "link": "https://mycoffeeexplorer.com/shops/four-winds-coffee-and-tea-grand-junction-co",
+   "query": "new name + trade"
+  },
+  {
+   "name": "HANGER NINE",
+   "verdict": "clear",
+   "query": "\"Hanger Nine\" dry cleaner New York"
+  },
+  {
+   "name": "HEEL OF THE LOAF",
+   "verdict": "clear",
+   "query": "\"Heel of the Loaf\" delicatessen New York"
+  },
+  {
+   "name": "HINGE & LADDER",
+   "verdict": "clear",
+   "query": "\"Hinge & Ladder\" hardware New York"
+  },
+  {
+   "name": "THUMB & CLEAVER",
+   "verdict": "clear",
+   "was": "HOOK & CLEAVER",
+   "oldVerdict": "real",
+   "found": "Hook & Cleaver, steakhouse (meat trade, neighboring to butcher), Greenpoint, Brooklyn; closed (past)",
+   "link": "https://timeout.com/newyork/restaurants/hook-cleaver-closed",
+   "query": "new name + trade"
+  },
+  {
+   "name": "HOTEL ORLEY",
+   "verdict": "clear",
+   "query": "\"Hotel Orley\" small hotel New York"
+  },
+  {
+   "name": "HOUND & BARREL",
+   "verdict": "clear",
+   "query": "\"Hound & Barrel\" bar grill New York"
+  },
+  {
+   "name": "JADE CRULLER",
+   "verdict": "clear",
+   "query": "\"Jade Cruller\" Chinese restaurant donuts New York"
+  },
+  {
+   "name": "JUST FRUIT",
+   "verdict": "clear",
+   "query": "\"Just Fruit\" fruit market New York"
+  },
+  {
+   "name": "KATZENBACH-ROSE DRUGS",
+   "verdict": "clear",
+   "query": "\"Katzenbach-Rose Drugs\" drugstore New York"
+  },
+  {
+   "name": "KINSELLA'S LAST STOP",
+   "verdict": "clear",
+   "found": "Kinsale Tavern, Irish pub, Upper East Side, New York; status not shown",
+   "link": "https://pancakesandwhiskey.com/?p=12293",
+   "query": "\"Kinsella's Last Stop\" bar New York | \"Kinsella's\" bar sports New York"
+  },
+  {
+   "name": "LATTICINI MARZOLINA",
+   "verdict": "clear",
+   "query": "\"Latticini Marzolina\" Italian cheese New York"
+  },
+  {
+   "name": "LINDEMUTH DRUGS",
+   "verdict": "clear",
+   "query": "\"Lindemuth Drugs\" drugstore candy New York"
+  },
+  {
+   "name": "LONG KNIFE MEATS",
+   "verdict": "clear",
+   "query": "\"Long Knife Meats\" butcher New York"
+  },
+  {
+   "name": "MATINEE DELI",
+   "verdict": "clear",
+   "query": "\"Matinee Deli\" delicatessen New York"
+  },
+  {
+   "name": "MRS. ANASTOS",
+   "verdict": "clear",
+   "found": "Anassa Taverna, Greek restaurant, Upper East Side and Astoria, New York; active per listings",
+   "link": "https://www.nyctourism.com/places/anassa-taverna-astoria/",
+   "query": "\"Mrs. Anastos\" restaurant New York"
+  },
+  {
+   "name": "NINE LANTERNS",
+   "verdict": "clear",
+   "query": "\"Nine Lanterns\" Chinese restaurant New York"
+  },
+  {
+   "name": "NINTH AVENUE JUNGLE",
+   "verdict": "clear",
+   "query": "\"Ninth Avenue Jungle\" plant nursery New York"
+  },
+  {
+   "name": "OUT BY FIVE CLEANERS",
+   "verdict": "clear",
+   "query": "\"Out By Five Cleaners\" dry cleaner New York"
+  },
+  {
+   "name": "BLURRED VISION CAMERA",
+   "verdict": "clear",
+   "was": "OUT OF FOCUS CAMERA",
+   "oldVerdict": "real",
+   "found": "Focus Camera, photography retailer founded 1966, 895 McDonald Ave, Brooklyn; active per company site",
+   "link": "https://focuscamera.com/pages/about-us",
+   "query": "new name + trade"
+  },
+  {
+   "name": "OVEN ON NINTH",
+   "verdict": "clear",
+   "query": "\"Oven on Ninth\" pizza New York"
+  },
+  {
+   "name": "PANETTERIA ALBADORO",
+   "verdict": "clear",
+   "query": "\"Panetteria Albadoro\" Italian bakery New York"
+  },
+  {
+   "name": "PAPER & FLOUNDER",
+   "verdict": "clear",
+   "query": "\"Paper & Flounder\" grocery stationery fish New York"
+  },
+  {
+   "name": "PEPPER ALLEY PRODUCE",
+   "verdict": "clear",
+   "query": "\"Pepper Alley Produce\" fruit vegetables New York"
+  },
+  {
+   "name": "PERMANENT CREASE",
+   "verdict": "clear",
+   "query": "\"Permanent Crease\" dry cleaner New York"
+  },
+  {
+   "name": "PINS & POWDER",
+   "verdict": "clear",
+   "query": "\"Pins & Powder\" beauty New York"
+  },
+  {
+   "name": "PIPE & PEPPERONI",
+   "verdict": "clear",
+   "query": "\"Pipe & Pepperoni\" pizza hardware New York"
+  },
+  {
+   "name": "PLUM CORNER",
+   "verdict": "clear",
+   "query": "\"Plum Corner\" fruit store New York"
+  },
+  {
+   "name": "POPPY & CRUMB",
+   "verdict": "near",
+   "found": "Poppy's, bakery with several Brooklyn locations (Cobble Hill third shop); status not shown",
+   "link": "https://new.patch.com/new-york/brooklyn/popular-bakery-poppy-expands-new-brooklyn-outpost",
+   "query": "\"Poppy & Crumb\" bakery New York"
+  },
+  {
+   "name": "POTS WITHOUT LIDS",
+   "verdict": "clear",
+   "query": "\"Pots Without Lids\" housewares New York"
+  },
+  {
+   "name": "QUIET AGAIN MUFFLERS",
+   "verdict": "clear",
+   "query": "\"Quiet Again Mufflers\" tires mufflers New York"
+  },
+  {
+   "name": "ROOM FOR ONE MORE",
+   "verdict": "clear",
+   "query": "\"Room for One More\" adult entertainment New York"
+  },
+  {
+   "name": "SALUMERIA BONACORTE",
+   "verdict": "clear",
+   "query": "\"Salumeria Bonacorte\" Italian grocery New York"
+  },
+  {
+   "name": "SECOND HELPING THRIFT",
+   "verdict": "clear",
+   "query": "\"Second Helping Thrift\" thrift store New York"
+  },
+  {
+   "name": "SIX COLD ONES",
+   "verdict": "clear",
+   "query": "\"Six Cold Ones\" grocery beer New York"
+  },
+  {
+   "name": "SPOTLESS REPUTATION",
+   "verdict": "clear",
+   "query": "\"Spotless Reputation\" dry cleaner New York"
+  },
+  {
+   "name": "SPRING BACK SOFAS",
+   "verdict": "clear",
+   "query": "\"Spring Back Sofas\" furniture New York"
+  },
+  {
+   "name": "STAGEHANDS' DELI",
+   "verdict": "near",
+   "found": "Stage Deli, delicatessen, 834 7th Ave, Manhattan; closed Nov 2012 (past)",
+   "link": "https://www.wikiwand.com/en/Stage_Deli",
+   "query": "\"Stagehands' Deli\" delicatessen New York"
+  },
+  {
+   "name": "THALASSINOS & NEPHEW",
+   "verdict": "clear",
+   "query": "\"Thalassinos & Nephew\" Greek grocery butcher New York"
+  },
+  {
+   "name": "THE BLUE PLATE SPECIAL",
+   "verdict": "near",
+   "found": "The Blue Plate, restaurant in Chatham NY (upstate, Columbia County); dinner service; current status not shown",
+   "link": "https://ruralintelligence.com/food/the_blue_plate",
+   "query": "\"THE BLUE PLATE SPECIAL\" restaurant New York"
+  },
+  {
+   "name": "THE CARVED ROAST",
+   "verdict": "clear",
+   "found": "Carversteak, steakhouse with a front bar in Midtown Manhattan (Theater District); opened 2026 per BroadwayWorld",
+   "link": "https://www.nyctourism.com/restaurant-week/carversteak/",
+   "query": "\"THE CARVED ROAST\" bar New York"
+  },
+  {
+   "name": "THE COLD SCALE",
+   "verdict": "clear",
+   "query": "\"THE COLD SCALE\" fish market New York"
+  },
+  {
+   "name": "THE END OF THE LINE",
+   "verdict": "clear",
+   "found": "End of the Century Bar, cocktail bar in Forest Hills, Queens; listed by Time Out as closed",
+   "link": "https://www.timeout.com/newyork/bars/end-of-the-century-bar",
+   "query": "\"THE END OF THE LINE\" bar New York"
+  },
+  {
+   "name": "THE FLY LOFT",
+   "verdict": "clear",
+   "found": "The Fly, wine bar and rotisserie chicken restaurant, 549 Classon Ave, Bed-Stuy Brooklyn; opened 2023; active per reviews",
+   "link": "https://theinfatuation.com/new-york/reviews/the-fly",
+   "query": "\"THE FLY LOFT\" bar and grill New York"
+  },
+  {
+   "name": "THE LATE CONNECTION",
+   "verdict": "clear",
+   "found": "The Late Late Bar and Spirit Grocer, Irish-inspired bar, 159 E Houston St, Lower East Side; Foursquare and Gayot list it as closed",
+   "link": "https://www.gayot.com/restaurants/late-late-new-york-ny-10002_1ny150410.html",
+   "query": "\"THE LATE CONNECTION\" bar New York"
+  },
+  {
+   "name": "THE LONG STAND",
+   "verdict": "clear",
+   "query": "\"THE LONG STAND\" fruit stand New York"
+  },
+  {
+   "name": "THE RIGHT WRENCH",
+   "verdict": "clear",
+   "found": "Wright Tool, wrench manufacturer (place not shown in results)",
+   "link": "https://www.wrighttool.com/",
+   "query": "\"THE RIGHT WRENCH\" hardware New York"
+  },
+  {
+   "name": "THE SECOND SLICE",
+   "verdict": "clear",
+   "query": "\"THE SECOND SLICE\" pizza New York"
+  },
+  {
+   "name": "THE WRAPAROUND",
+   "verdict": "clear",
+   "query": "\"THE WRAPAROUND\" bar restaurant New York"
+  },
+  {
+   "name": "THIN SLICED DELI",
+   "verdict": "clear",
+   "query": "\"THIN SLICED DELI\" delicatessen New York"
+  },
+  {
+   "name": "THREE PENNY NAIL",
+   "verdict": "clear",
+   "query": "\"THREE PENNY NAIL\" hardware paint New York"
+  },
+  {
+   "name": "TIDEWATER NINTH",
+   "verdict": "clear",
+   "query": "\"TIDEWATER NINTH\" fish market New York"
+  },
+  {
+   "name": "TINDAHAN NI ALING NENA",
+   "verdict": "clear",
+   "query": "\"TINDAHAN NI ALING NENA\" grocery New York"
+  },
+  {
+   "name": "TOMATO BROTHERS",
+   "verdict": "clear",
+   "query": "\"TOMATO BROTHERS\" pizza New York"
+  },
+  {
+   "name": "TRE SALSICCE PORK STORE",
+   "verdict": "clear",
+   "query": "\"TRE SALSICCE\" pork store New York"
+  },
+  {
+   "name": "TRIPLE CHEESE CHARLIE",
+   "verdict": "clear",
+   "query": "\"TRIPLE CHEESE CHARLIE\" pizza coffee New York"
+  },
+  {
+   "name": "TWO CRATES FRUIT",
+   "verdict": "clear",
+   "query": "\"TWO CRATES FRUIT\" grocery New York"
+  },
+  {
+   "name": "Lobby Card Larry",
+   "verdict": "clear",
+   "query": "\"Lobby Card Larry\" movie posters New York"
+  },
+  {
+   "name": "Brain Won't Move Out",
+   "verdict": "clear",
+   "found": "The Brain That Wouldn't Die, 1962 US sci-fi horror film (similar title)",
+   "link": "https://www.acmi.net.au/works/87624--the-brain-that-wouldnt-die/",
+   "query": "\"Brain Won't Move Out\" film"
+  },
+  {
+   "name": "Death Takes The Local",
+   "verdict": "clear",
+   "found": "The Local, 2008 US action-drama film by Dan Eberle (similar title)",
+   "link": "https://en.wikipedia.com/wiki/The_Local_(film)",
+   "query": "\"Death Takes The Local\" film"
+  },
+  {
+   "name": "Dragon Meets Dentist",
+   "verdict": "clear",
+   "found": "The Dragon Dentist (Ryuu no Haisha), Japanese animated film, 2016-2017 (similar title)",
+   "link": "https://www.wikiwand.com/en/The_Dragon_Dentist",
+   "query": "\"Dragon Meets Dentist\" film"
+  },
+  {
+   "name": "Sheriff Of Paramus",
+   "verdict": "clear",
+   "query": "\"Sheriff Of Paramus\" film"
+  },
+  {
+   "name": "Swedish Filing Clerks",
+   "verdict": "clear",
+   "query": "\"Swedish Filing Clerks\" film"
+  },
+  {
+   "name": "The Giant Clam",
+   "verdict": "clear",
+   "query": "\"The Giant Clam\" film"
+  },
+  {
+   "name": "The Mummy's Landlord",
+   "verdict": "clear",
+   "query": "\"The Mummy's Landlord\" film"
+  },
+  {
+   "name": "Exact Change Only",
+   "verdict": "clear",
+   "was": "The Toll Collector",
+   "oldVerdict": "real",
+   "found": "The Toll Collector, 2003 Czech-US animated short, 10 minutes (same title)",
+   "link": "https://movie-land-omega.vercel.app/movie/332723-the-toll-collector",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Turnpike Nuns",
+   "verdict": "clear",
+   "query": "\"Turnpike Nuns\" film"
+  },
+  {
+   "name": "THE HARLAN TILLER",
+   "verdict": "clear",
+   "query": "\"THE HARLAN TILLER\" adult movie house New York"
+  },
+  {
+   "name": "THE LITTLE MIDNIGHT",
+   "verdict": "clear",
+   "query": "\"THE LITTLE MIDNIGHT\" adult movie house New York"
+  },
+  {
+   "name": "THE PEACOCK ROW",
+   "verdict": "clear",
+   "query": "\"THE PEACOCK ROW\" adult movie house New York"
+  },
+  {
+   "name": "A Coffin Full Of Lira",
+   "verdict": "near",
+   "found": "Coffin Full of Dollars (1971), Italian western film (similar title)",
+   "link": "https://themoviedb.org/movie/109456",
+   "query": "\"A Coffin Full Of Lira\" film"
+  },
+  {
+   "name": "Accountant With One Fist",
+   "verdict": "clear",
+   "found": "The Accountant, 2016 US film directed by Gavin O'Connor (similar title)",
+   "link": "https://en.Wikipedia.com/wiki/The_Accountant_(2016_film)",
+   "query": "\"Accountant With One Fist\" film"
+  },
+  {
+   "name": "Atlantic City Vampires",
+   "verdict": "clear",
+   "query": "\"Atlantic City Vampires\" film"
+  },
+  {
+   "name": "Big Leon Pays The Rent",
+   "verdict": "clear",
+   "found": "Pay the Rent, 2017 one-minute US short (similar title)",
+   "link": "https://pro.imdb.com/title/tt27551571",
+   "query": "\"Big Leon Pays The Rent\" film"
+  },
+  {
+   "name": "Bullets Don't Tip",
+   "verdict": "near",
+   "found": "Bullets Don't Argue, 1964 Italian-language Western (similar title)",
+   "link": "https://nuxt-movies.nuxt.dev/movie/129062",
+   "query": "\"Bullets Don't Tip\" film"
+  },
+  {
+   "name": "Cop With Two Badges",
+   "verdict": "clear",
+   "query": "\"Cop With Two Badges\" film"
+  },
+  {
+   "name": "Fist Of The Paper Tiger",
+   "verdict": "near",
+   "found": "The Paper Tigers, 2020 US martial arts comedy by Bao Tran (similar title)",
+   "link": "https://www.wikiwand.com/en/The_Paper_Tigers",
+   "query": "\"Fist Of The Paper Tiger\" film"
+  },
+  {
+   "name": "Gravediggers Local 12",
+   "verdict": "clear",
+   "found": "The Gravediggers, film on IMDb (tt0455508) (similar title)",
+   "link": "https://www.imdb.com/title/tt0455508",
+   "query": "\"Gravediggers Local 12\" film"
+  },
+  {
+   "name": "Hell Has No Hubcaps",
+   "verdict": "clear",
+   "found": "Hubcap, 2021 US horror film by Dick Mays (similar title)",
+   "link": "https://moriareviews.com/horror/hubcap-2021.htm",
+   "query": "\"Hell Has No Hubcaps\" film"
+  },
+  {
+   "name": "Hotel Manager No. 9",
+   "verdict": "clear",
+   "query": "\"Hotel Manager No. 9\" film"
+  },
+  {
+   "name": "House Calls Only",
+   "verdict": "clear",
+   "found": "House Calls, 1978 US comedy film (similar title)",
+   "link": "https://en.wikipedia.com/wiki/House_Calls_(1978_film)",
+   "query": "\"House Calls Only\" film"
+  },
+  {
+   "name": "House Of The Wax Saint",
+   "verdict": "near",
+   "found": "House of Wax (2005 film, Warner Bros.; remake of the 1953 House of Wax, also Warner Bros.), feature film, past",
+   "link": "https://en.wikipedia.com/wiki/House_of_Wax_(2005_film)",
+   "query": "\"House Of The Wax Saint\" film"
+  },
+  {
+   "name": "Husbands By The Hour",
+   "verdict": "clear",
+   "query": "\"Husbands By The Hour\" film"
+  },
+  {
+   "name": "Love In A Walk-up",
+   "verdict": "clear",
+   "query": "\"Love In A Walk-up\" film"
+  },
+  {
+   "name": "Mantis Knee Cobra Elbow",
+   "verdict": "clear",
+   "query": "\"Mantis Knee Cobra Elbow\" film"
+  },
+  {
+   "name": "Motorcycle Widows",
+   "verdict": "clear",
+   "query": "\"Motorcycle Widows\" film"
+  },
+  {
+   "name": "My Landlord's Other Hat",
+   "verdict": "clear",
+   "query": "\"My Landlord's Other Hat\" film"
+  },
+  {
+   "name": "No Parking On Sunday",
+   "verdict": "clear",
+   "found": "No Parking (1938 British comedy, dir. Jack Raymond; lost film), past",
+   "link": "https://www.Wikipedia.org/wiki/No_Parking",
+   "query": "\"No Parking On Sunday\" film"
+  },
+  {
+   "name": "One-lung Boxer Of Nyack",
+   "verdict": "clear",
+   "found": "One-Armed Boxer (1972 Hong Kong martial arts film, dir. and starring Jimmy Wang Yu), past",
+   "link": "https://en.wikipedia.com/wiki/One_Armed_Boxer",
+   "query": "\"One-lung Boxer Of Nyack\" film"
+  },
+  {
+   "name": "Overtime At The Office",
+   "verdict": "clear",
+   "query": "\"Overtime At The Office\" film"
+  },
+  {
+   "name": "Overtime For Wanda",
+   "verdict": "clear",
+   "query": "\"Overtime For Wanda\" film"
+  },
+  {
+   "name": "Renaldo Collects",
+   "verdict": "clear",
+   "found": "Renaldo and Clara (1978 film, dir. Bob Dylan), past",
+   "link": "https://en.Wikipedia.com/wiki/Renaldo_and_Clara",
+   "query": "\"Renaldo Collects\" film"
+  },
+  {
+   "name": "Room With A Draft",
+   "verdict": "clear",
+   "query": "\"Room With A Draft\" film"
+  },
+  {
+   "name": "Seven Fists Over Hoboken",
+   "verdict": "clear",
+   "query": "\"Seven Fists Over Hoboken\" film"
+  },
+  {
+   "name": "Stockholm Night School",
+   "verdict": "clear",
+   "found": "Stockholmsnatt (1987 Swedish film, English title Stockholm Night, dir. Staffan Hildebrand), past",
+   "link": "https://www.wikipedia.com/wiki/Stockholmsnatt",
+   "query": "\"Stockholm Night School\" film"
+  },
+  {
+   "name": "The 37th Bucket",
+   "verdict": "clear",
+   "query": "\"The 37th Bucket\" film"
+  },
+  {
+   "name": "The Crawling Laundry",
+   "verdict": "clear",
+   "query": "\"The Crawling Laundry\" film"
+  },
+  {
+   "name": "The Elevator Waltz",
+   "verdict": "clear",
+   "found": "The Elevator (1996/1998 anthology comedy-drama, dirs. Borman, Dick, Zielinski; stars Martin Landau), past",
+   "link": "https://www.wikiwand.com/en/The_Elevator_(1996_film)",
+   "query": "\"The Elevator Waltz\" film"
+  },
+  {
+   "name": "The Landlady Knows",
+   "verdict": "clear",
+   "found": "The Landlady (1998 horror-thriller, dir. Rob Malenfant, stars Talia Shire), past",
+   "link": "https://pro.imdb.com/title/tt0300441/websites",
+   "query": "\"The Landlady Knows\" film"
+  },
+  {
+   "name": "The Landlady's Afternoon",
+   "verdict": "clear",
+   "found": "The Landlady (short horror film, dir. Cameron Thom, 2022 per one listing), past",
+   "link": "https://www.imdb.com/title/tt3179064",
+   "query": "\"The Landlady's Afternoon\" film"
+  },
+  {
+   "name": "The Lodger From Malmo",
+   "verdict": "clear",
+   "found": "The Lodger (1927 Hitchcock silent film; other versions 1932, 1944, 2009), past",
+   "link": "https://en.wikipedia.com/wiki/The_Lodger_(1927_film)",
+   "query": "\"The Lodger From Malmo\" film"
+  },
+  {
+   "name": "The Naughty Notary",
+   "verdict": "clear",
+   "query": "\"The Naughty Notary\" film"
+  },
+  {
+   "name": "The Night Plumber",
+   "verdict": "clear",
+   "found": "The Plumber (1979 Australian psychological thriller, dir. Peter Weir), past",
+   "link": "https://aso.gov.au/titles/tv/plumber/",
+   "query": "\"The Night Plumber\" film"
+  },
+  {
+   "name": "The Office Christmas",
+   "verdict": "clear",
+   "found": "The Office: The Christmas Special (2003 UK TV special, sequel-free finale of The Office), past",
+   "link": "https://www.filmaffinity.com/us/film299565.html",
+   "query": "\"The Office Christmas\" film"
+  },
+  {
+   "name": "The Plumber Stayed",
+   "verdict": "clear",
+   "found": "The Plumber (1979 Australian TV film, dir. Peter Weir), past",
+   "link": "https://aso.gov.au/titles/tv/plumber/",
+   "query": "\"The Plumber Stayed\" film"
+  },
+  {
+   "name": "The Wrong Robe",
+   "verdict": "clear",
+   "query": "\"The Wrong Robe\" film"
+  },
+  {
+   "name": "Thing In The Gowanus",
+   "verdict": "clear",
+   "query": "\"Thing In The Gowanus\" film"
+  },
+  {
+   "name": "Thunder Of Silver Fist",
+   "verdict": "clear",
+   "found": "The Thunderbolt Fist (1972 Shaw Brothers Hong Kong martial arts film, dir. Chang I Hu), past",
+   "link": "https://www.filmaffinity.com/us/film201975.html",
+   "query": "\"Thunder Of Silver Fist\" film"
+  },
+  {
+   "name": "Two Wives In Yonkers",
+   "verdict": "clear",
+   "query": "\"Two Wives In Yonkers\" film"
+  },
+  {
+   "name": "Widow Of Weehawken",
+   "verdict": "clear",
+   "query": "\"Widow Of Weehawken\" film"
+  },
+  {
+   "name": "Badge In His Boot",
+   "verdict": "clear",
+   "query": "\"Badge In His Boot\" film board New York"
+  },
+  {
+   "name": "Crane Owes Tiger",
+   "verdict": "clear",
+   "query": "\"Crane Owes Tiger\" film board New York"
+  },
+  {
+   "name": "Dynamite In D Minor",
+   "verdict": "clear",
+   "query": "\"Dynamite In D Minor\" film New York"
+  },
+  {
+   "name": "Eleven Angry Cousins",
+   "verdict": "clear",
+   "query": "\"Eleven Angry Cousins\" film New York"
+  },
+  {
+   "name": "Ferry To Nowhere",
+   "verdict": "clear",
+   "query": "\"Ferry To Nowhere\" film New York"
+  },
+  {
+   "name": "Five Bows Of The Mantis",
+   "verdict": "clear",
+   "query": "\"Five Bows Of The Mantis\" film board New York"
+  },
+  {
+   "name": "Intermission For Murder",
+   "verdict": "clear",
+   "query": "\"Intermission For Murder\" film New York"
+  },
+  {
+   "name": "Lizard Was Innocent",
+   "verdict": "clear",
+   "query": "\"Lizard Was Innocent\" film New York"
+  },
+  {
+   "name": "Mister Tremont",
+   "verdict": "clear",
+   "query": "\"Mister Tremont\" film New York"
+  },
+  {
+   "name": "My Aunt The Getaway",
+   "verdict": "clear",
+   "found": "Travels with My Aunt (1972 film, dir. George Cukor), past",
+   "link": "https://wikiwand.com/EN/Travels_with_My_Aunt_(film)",
+   "query": "\"My Aunt The Getaway\" film New York"
+  },
+  {
+   "name": "Seven Slow Punches",
+   "verdict": "clear",
+   "query": "\"Seven Slow Punches\" film board New York"
+  },
+  {
+   "name": "Snow On The Parkway",
+   "verdict": "clear",
+   "query": "\"Snow On The Parkway\" film New York"
+  },
+  {
+   "name": "Swell, Swell, Swell",
+   "verdict": "clear",
+   "found": "Swell (2019 drama and 1996 documentary shot in Santa Cruz; film), past",
+   "link": "https://rmwfilm.org/films/swell/",
+   "query": "\"Swell, Swell, Swell\" film board New York"
+  },
+  {
+   "name": "The Basement Knows Latin",
+   "verdict": "clear",
+   "query": "\"The Basement Knows Latin\" film board New York"
+  },
+  {
+   "name": "The Bridge That Left Town",
+   "verdict": "clear",
+   "query": "\"The Bridge That Left Town\" film board New York"
+  },
+  {
+   "name": "The Long Invoice",
+   "verdict": "clear",
+   "query": "\"The Long Invoice\" film board New York"
+  },
+  {
+   "name": "The Man From Floor Nine",
+   "verdict": "clear",
+   "found": "The Man on the Fifth Floor (documentary on the Chelsea Hotel, New York), past",
+   "query": "\"The Man From Floor Nine\" film New York"
+  },
+  {
+   "name": "The Senator Is Asleep",
+   "verdict": "clear",
+   "found": "The Senator Was Indiscreet (1947 film, partly shot in New York City), past",
+   "link": "https://catalog.afi.com/Film/25342-THE-SENATOR-WAS-INDISCREET?cxt=filmography",
+   "query": "\"The Senator Is Asleep\" film New York"
+  },
+  {
+   "name": "Willa Storm Collects",
+   "verdict": "clear",
+   "found": "WILLA (production and distribution company, Sundance-supported, Forbes 30 Under 30 recognized), active",
+   "link": "https://willa.org/about/",
+   "query": "\"Willa Storm Collects\" film board New York"
+  },
+  {
+   "name": "CORNER OF THE MOUTH",
+   "verdict": "clear",
+   "query": "Corner of the Mouth cigars pipes candy New York"
+  },
+  {
+   "name": "JUST THE ONE",
+   "verdict": "clear",
+   "query": "Just the One bar grill New York"
+  },
+  {
+   "name": "OUT OF BREATH",
+   "verdict": "clear",
+   "query": "Out of Breath gym shoes sweatshirts New York"
+  },
+  {
+   "name": "THE GOOD SEAT",
+   "verdict": "clear",
+   "query": "The Good Seat cinema New York"
+  },
+  {
+   "name": "A YARD AND CHANGE",
+   "verdict": "clear",
+   "query": "A Yard and Change fabrics trimmings New York"
+  },
+  {
+   "name": "BOLT FROM THE BACK",
+   "verdict": "clear",
+   "query": "Bolt from the Back woolens job lots New York"
+  },
+  {
+   "name": "BORROWED MINK",
+   "verdict": "clear",
+   "query": "Borrowed Mink furs remodeled storage New York"
+  },
+  {
+   "name": "CEDAR AND MOTHBALLS",
+   "verdict": "clear",
+   "query": "Cedar and Mothballs cold storage furs New York"
+  },
+  {
+   "name": "COME AGAIN?",
+   "verdict": "clear",
+   "query": "Come Again? hearing aids batteries New York"
+  },
+  {
+   "name": "DARK MEAT ONLY",
+   "verdict": "clear",
+   "query": "Dark Meat Only poultry fresh killed New York"
+  },
+  {
+   "name": "DRIP & SON",
+   "verdict": "clear",
+   "found": "Drip Dry Plumbing and Heating; plumbing and heating contractor; Metuchen NJ (not New York); listing shown, status not shown",
+   "link": "https://angi.com/companylist/us/nj/metuchen/drip-dry-plumbing-and-heating-reviews-8718310.htm",
+   "query": "Drip & Son plumbing sinks washers New York"
+  },
+  {
+   "name": "EAT OVER THE BAG",
+   "verdict": "clear",
+   "query": "Eat Over the Bag sandwiches soda New York"
+  },
+  {
+   "name": "EVERY OTHER LAMP",
+   "verdict": "clear",
+   "query": "Every Other Lamp lighting fixtures New York"
+  },
+  {
+   "name": "EXTRA BUTTER",
+   "verdict": "near",
+   "found": "Extra Butter; coffee shop with croissants and rolls; 283 Roncesvalles Ave, Toronto (not New York); open per article",
+   "link": "https://torontolife.com/guides/restaurants/cafe/extra-butter/",
+   "query": "Extra Butter rolls coffee New York"
+  },
+  {
+   "name": "GROUNDED",
+   "verdict": "clear",
+   "query": "Grounded electrical supplies fuses New York"
+  },
+  {
+   "name": "HEAVY HANGERS",
+   "verdict": "clear",
+   "query": "Heavy Hangers racks hangers hand trucks New York"
+  },
+  {
+   "name": "HEAVY ON THE ONIONS",
+   "verdict": "clear",
+   "query": "Heavy on the Onions heroes hot plates New York"
+  },
+  {
+   "name": "HOME BY MIDNIGHT",
+   "verdict": "clear",
+   "query": "Home by Midnight bar television New York"
+  },
+  {
+   "name": "LAST YEAR'S COLLAR",
+   "verdict": "clear",
+   "query": "Last Year's Collar fur scraps New York"
+  },
+  {
+   "name": "MILK, EGGS, GOSSIP",
+   "verdict": "clear",
+   "query": "Milk, Eggs, Gossip grocery cold beer New York"
+  },
+  {
+   "name": "NO SPARE KEY",
+   "verdict": "clear",
+   "query": "No Spare Key locksmith New York"
+  },
+  {
+   "name": "NO SPRINGS ATTACHED",
+   "verdict": "clear",
+   "query": "No Springs Attached upholstery slipcovers New York"
+  },
+  {
+   "name": "NOTHING TO WEAR",
+   "verdict": "clear",
+   "query": "Nothing to Wear ladies wear half sizes New York"
+  },
+  {
+   "name": "ONE BUTTON MISSING",
+   "verdict": "clear",
+   "query": "One Button Missing buttons buckles thread New York"
+  },
+  {
+   "name": "OUCH DRUGS",
+   "verdict": "clear",
+   "query": "Ouch Drugs prescriptions New York"
+  },
+  {
+   "name": "PAID ON FRIDAY",
+   "verdict": "clear",
+   "query": "Paid on Friday bar grill hot lunch New York"
+  },
+  {
+   "name": "POINTY END DOWN",
+   "verdict": "clear",
+   "query": "Pointy End Down scissors knives sharpened New York"
+  },
+  {
+   "name": "SEVENTH HEAVENLY HAM",
+   "verdict": "clear",
+   "query": "Seventh Heavenly Ham delicatessen New York"
+  },
+  {
+   "name": "SHEARED TWICE",
+   "verdict": "clear",
+   "query": "Sheared Twice lambskins shearling New York"
+  },
+  {
+   "name": "SQUINT NO MORE",
+   "verdict": "clear",
+   "query": "Squint No More eyeglasses repairs New York"
+  },
+  {
+   "name": "STALE JOKES",
+   "verdict": "clear",
+   "query": "Stale Jokes tricks novelties masks New York"
+  },
+  {
+   "name": "STANDING ROOM CHAIRS",
+   "verdict": "clear",
+   "query": "Standing Room Chairs chairs tables for hire New York"
+  },
+  {
+   "name": "STEAMED AGAIN",
+   "verdict": "clear",
+   "query": "Steamed Again French cleaners shirts New York"
+  },
+  {
+   "name": "THE SAGGING SHELF",
+   "verdict": "clear",
+   "query": "The Sagging Shelf used books pulp maps New York"
+  },
+  {
+   "name": "THE SHORT END",
+   "verdict": "clear",
+   "query": "The Short End lumber cut to size New York"
+  },
+  {
+   "name": "THE TICKLISH NECK",
+   "verdict": "clear",
+   "query": "The Ticklish Neck fur collars cuffs tails New York"
+  },
+  {
+   "name": "THIRD CUP'S COLD",
+   "verdict": "clear",
+   "query": "Third Cup's Cold coffee shop deliveries New York"
+  },
+  {
+   "name": "TREADLE LIGHTLY",
+   "verdict": "clear",
+   "query": "Treadle Lightly sewing machines parts New York"
+  },
+  {
+   "name": "TWO WHEELS, MOSTLY",
+   "verdict": "clear",
+   "query": "Two Wheels, Mostly bicycles tubes patches New York"
+  },
+  {
+   "name": "UNDER THE SINK",
+   "verdict": "clear",
+   "query": "Under the Sink hardware pipe cut New York"
+  },
+  {
+   "name": "VERTICAL HOLD",
+   "verdict": "clear",
+   "query": "Vertical Hold TV repair tubes tested New York"
+  },
+  {
+   "name": "WASHED UP",
+   "verdict": "clear",
+   "query": "Washed Up appliances parts service New York"
+  },
+  {
+   "name": "WET PAINT",
+   "verdict": "near",
+   "found": "Wet Paint: Artists' Materials and Framing; art supply store with paints and brushes; Saint Paul MN (not New York); active; a separate Wet Paint Art Studio in New York offers classes, not supplies",
+   "link": "https://wetpaintart.com/about-us",
+   "query": "Wet Paint paints brushes New York"
+  },
+  {
+   "name": "WHOSE FOX IS THIS",
+   "verdict": "clear",
+   "query": "Whose Fox Is This furs wholesale New York"
+  },
+  {
+   "name": "WITH BEANS",
+   "verdict": "clear",
+   "query": "With Beans rice plates coffee New York"
+  },
+  {
+   "name": "NEXT WINDOW",
+   "verdict": "clear",
+   "query": "Next Window checks cashed New York"
+  },
+  {
+   "name": "ANY TWO FOR A BUCK",
+   "verdict": "clear",
+   "query": "Any Two for a Buck bargain store New York"
+  },
+  {
+   "name": "APRONS & ALIBIS",
+   "verdict": "clear",
+   "query": "Aprons & Alibis uniforms every trade New York"
+  },
+  {
+   "name": "BLOWN INSIDE OUT",
+   "verdict": "clear",
+   "query": "\"Blown Inside Out\" umbrellas New York"
+  },
+  {
+   "name": "BOXED IN",
+   "verdict": "clear",
+   "query": "\"Boxed In\" cartons twine New York"
+  },
+  {
+   "name": "BRING YOUR OWN PAINT",
+   "verdict": "clear",
+   "query": "\"Bring Your Own Paint\" unpainted furniture New York"
+  },
+  {
+   "name": "CAUGHT IN MY ZIPPER",
+   "verdict": "clear",
+   "query": "\"Caught in My Zipper\" zippers New York"
+  },
+  {
+   "name": "COLD FEET CARPETS",
+   "verdict": "clear",
+   "query": "\"Cold Feet Carpets\" carpet New York"
+  },
+  {
+   "name": "DAY-OLD AND PROUD",
+   "verdict": "clear",
+   "query": "\"Day-Old and Proud\" bakery bread New York"
+  },
+  {
+   "name": "DIM VIEW LAMPS",
+   "verdict": "clear",
+   "query": "\"Dim View Lamps\" lamps shades New York"
+  },
+  {
+   "name": "FILED UNDER LOST",
+   "verdict": "clear",
+   "query": "\"Filed Under Lost\" office furniture safes New York"
+  },
+  {
+   "name": "FITS IF PUSHED",
+   "verdict": "clear",
+   "query": "\"Fits If Pushed\" auto parts batteries New York"
+  },
+  {
+   "name": "FORGOT THE DATE",
+   "verdict": "clear",
+   "query": "\"Forgot the Date\" flowers florist New York"
+  },
+  {
+   "name": "GUTTER & SONS",
+   "verdict": "clear",
+   "query": "\"Gutter & Sons\" bowling balls New York"
+  },
+  {
+   "name": "HALF A POUND OVER",
+   "verdict": "clear",
+   "query": "\"Half a Pound Over\" delicatessen New York"
+  },
+  {
+   "name": "HOLD THE MUSTARD",
+   "verdict": "clear",
+   "query": "\"Hold the Mustard\" franks heroes New York"
+  },
+  {
+   "name": "HUNG CROOKED",
+   "verdict": "clear",
+   "query": "\"Hung Crooked\" picture frames New York"
+  },
+  {
+   "name": "JUST ONE MORE ROW",
+   "verdict": "clear",
+   "query": "\"Just One More Row\" yarn needles New York"
+  },
+  {
+   "name": "LAST PUFF",
+   "verdict": "clear",
+   "query": "\"Last Puff\" cigars candy New York"
+  },
+  {
+   "name": "LEFT THE TAGS ON",
+   "verdict": "clear",
+   "query": "\"Left the Tags On\" dresses coats New York"
+  },
+  {
+   "name": "LOUDER IN BACK",
+   "verdict": "clear",
+   "query": "\"Louder in Back\" stereos speakers New York"
+  },
+  {
+   "name": "MIND THE PIANO",
+   "verdict": "clear",
+   "query": "\"Mind the Piano\" moving storage New York"
+  },
+  {
+   "name": "NO LIFEGUARD",
+   "verdict": "clear",
+   "query": "\"No Lifeguard\" swim trunks goggles New York"
+  },
+  {
+   "name": "ODDS AND NO ENDS",
+   "verdict": "clear",
+   "query": "\"Odds and No Ends\" dime store New York"
+  },
+  {
+   "name": "ONE SOCK HOME",
+   "verdict": "clear",
+   "query": "\"One Sock Home\" coin laundry New York"
+  },
+  {
+   "name": "PRICE ON THE BOTTOM",
+   "verdict": "clear",
+   "query": "\"Price on the Bottom\" china glass seconds New York"
+  },
+  {
+   "name": "SHIRTS WITH HISTORY",
+   "verdict": "clear",
+   "query": "\"Shirts with History\" men's closeouts New York"
+  },
+  {
+   "name": "SIT FOR A SECOND",
+   "verdict": "clear",
+   "query": "\"Sit for a Second\" coffee shop New York"
+  },
+  {
+   "name": "SLIGHTLY FLAT",
+   "verdict": "clear",
+   "query": "\"Slightly Flat\" horns fiddles repair New York"
+  },
+  {
+   "name": "SOMEBODY'S ATTIC",
+   "verdict": "clear",
+   "query": "\"Somebody's Attic\" antiques junk New York"
+  },
+  {
+   "name": "SOUP'S A GUESS",
+   "verdict": "clear",
+   "query": "\"Soup's a Guess\" luncheonette New York"
+  },
+  {
+   "name": "STUCK ON THE E",
+   "verdict": "clear",
+   "query": "\"Stuck on the E\" typewriters New York"
+  },
+  {
+   "name": "TAKE A TRAY",
+   "verdict": "clear",
+   "query": "\"Take a Tray\" cafeteria New York"
+  },
+  {
+   "name": "TASTES LIKE BARK",
+   "verdict": "clear",
+   "query": "\"Tastes Like Bark\" health foods vitamins New York"
+  },
+  {
+   "name": "THE BLUNT PENCIL",
+   "verdict": "clear",
+   "query": "\"The Blunt Pencil\" stationery office forms New York"
+  },
+  {
+   "name": "TWENTY-THIRD OPINION",
+   "verdict": "clear",
+   "query": "\"Twenty-Third Opinion\" palm reader New York"
+  },
+  {
+   "name": "TWO AT BEDTIME",
+   "verdict": "clear",
+   "query": "\"Two at Bedtime\" drugs prescriptions New York"
+  },
+  {
+   "name": "TWO COATS SHORT",
+   "verdict": "clear",
+   "query": "\"Two Coats Short\" paint wallpaper ladders New York"
+  },
+  {
+   "name": "TYPED TWICE",
+   "verdict": "clear",
+   "query": "\"Typed Twice\" office machines ribbons New York"
+  },
+  {
+   "name": "WATER ME",
+   "verdict": "clear",
+   "query": "\"Water Me\" house plants pots New York"
+  },
+  {
+   "name": "WET PETS",
+   "verdict": "near",
+   "found": "Wet Pet Vet: mobile fish health clinic and lab serving the greater New York City area (fish health service, not a tank or fish retailer); status not shown",
+   "link": "https://fishvets.org/vet_location/wet-pet-vet",
+   "query": "\"Wet Pets\" tropical fish tanks New York"
+  },
+  {
+   "name": "WRONG SIDE OF THE BED",
+   "verdict": "clear",
+   "query": "\"Wrong Side of the Bed\" mattresses folding cots New York"
+  },
+  {
+   "name": "YESTERDAY'S CHAIRS",
+   "verdict": "clear",
+   "query": "\"Yesterday's Chairs\" used furniture New York"
+  },
+  {
+   "name": "A. Glasauge",
+   "verdict": "clear",
+   "query": "\"A. Glasauge\" glass eyes New York"
+  },
+  {
+   "name": "Albert R. Boothbay",
+   "verdict": "clear",
+   "query": "\"Albert R. Boothbay\" & Son New York"
+  },
+  {
+   "name": "Alphonse",
+   "verdict": "clear",
+   "query": "\"Alphonse\" \"of Madison Avenue\" New York"
+  },
+  {
+   "name": "Arctic Circle Furs",
+   "verdict": "clear",
+   "query": "\"Arctic Circle Furs\" furriers New York"
+  },
+  {
+   "name": "Arthur P. Newcomer & Co.",
+   "verdict": "clear",
+   "query": "\"Arthur P. Newcomer\" & Co. New York"
+  },
+  {
+   "name": "B. Haimisch",
+   "verdict": "clear",
+   "query": "\"B. Haimisch\" furs skins New York"
+  },
+  {
+   "name": "Better Half Waist & Dress Co.",
+   "verdict": "clear",
+   "query": "\"Better Half Waist\" dress co. New York"
+  },
+  {
+   "name": "Biberkopf & Nertz",
+   "verdict": "clear",
+   "query": "\"Biberkopf & Nertz\" furriers New York"
+  },
+  {
+   "name": "Billig & Teuer",
+   "verdict": "clear",
+   "query": "\"Billig & Teuer\" furriers New York"
+  },
+  {
+   "name": "Blaugas & Littmann",
+   "verdict": "clear",
+   "found": "Littman & Krooks P.C., law practice, Manhattan address, New York, active (similar name, other trade)",
+   "link": "https://www.topograph.co/companies/us-ny/littman-krooks-p-c-1465083",
+   "query": "\"Blaugas & Littmann\" New York"
+  },
+  {
+   "name": "Boomerang Press",
+   "verdict": "clear",
+   "query": "\"Boomerang Press\" publisher New York"
+  },
+  {
+   "name": "Boutaris-vlachos Bros.",
+   "verdict": "near",
+   "found": "Boutis Bros., fur coat firm, West 28th St, New York, past (c.1917-1963 per source; Boutaris/Vlachos not found)",
+   "link": "https://14to42.net/28street5.3.html",
+   "query": "\"Boutaris-vlachos Bros.\" furriers New York; extra: \"Boutaris\" Vlachos fur coats New York"
+  },
+  {
+   "name": "Buchstab & Lilienduft",
+   "verdict": "clear",
+   "query": "\"Buchstab & Lilienduft\" dresses New York"
+  },
+  {
+   "name": "C & D Minor Fur Co.",
+   "verdict": "clear",
+   "query": "\"C & D Minor Fur Co.\" New York"
+  },
+  {
+   "name": "C. Anisette",
+   "verdict": "clear",
+   "query": "\"C. Anisette\" fur New York"
+  },
+  {
+   "name": "Snuffer Lane Press",
+   "verdict": "clear",
+   "was": "Candlewick Lane Press",
+   "oldVerdict": "real",
+   "found": "Candlewick Press, children's book publisher, Somerville MA, active (similar name, same trade, far place)",
+   "link": "https://www.publishersweekly.com:443/pw/print/20170911/74673-candlewick-focuses-on-branding-at-25.html",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Chernigov Bros.",
+   "verdict": "clear",
+   "query": "\"Chernigov Bros.\" showroom New York"
+  },
+  {
+   "name": "Sheenochrome Company",
+   "verdict": "clear",
+   "was": "Chromogloss Company",
+   "oldVerdict": "real",
+   "found": "CHROMOGLOSS trademark, registration cancelled 2009; owner, place and trade not shown",
+   "link": "https://trademark.justia.com/751/32/chromogloss-75132909.html",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Clemens Guldener",
+   "verdict": "clear",
+   "query": "\"Clemens Guldener\" blouses New York"
+  },
+  {
+   "name": "Coco Pamplemousse",
+   "verdict": "clear",
+   "query": "\"Coco Pamplemousse\" New York"
+  },
+  {
+   "name": "Conway Place",
+   "verdict": "clear",
+   "query": "\"Conway Place\" ladies apparel New York"
+  },
+  {
+   "name": "D & H Bergamot",
+   "verdict": "clear",
+   "query": "\"D & H Bergamot\" furriers New York"
+  },
+  {
+   "name": "D'ambrosetti",
+   "verdict": "clear",
+   "found": "The European House - Ambrosetti, Italian consulting firm, active (similar name, other trade, far place)",
+   "link": "https://ambrosetti.eu/en/the-outlook-for-the-economy-and-finance-2017",
+   "query": "\"D'ambrosetti\" New York"
+  },
+  {
+   "name": "Deadline Printing",
+   "verdict": "clear",
+   "query": "\"Deadline Printing\" printers New York"
+  },
+  {
+   "name": "Dornbusch & Son",
+   "verdict": "clear",
+   "query": "\"Dornbusch & Son\" cloaks New York"
+  },
+  {
+   "name": "Dromedary Fur Trading",
+   "verdict": "clear",
+   "query": "\"Dromedary Fur\" trading New York"
+  },
+  {
+   "name": "E. L. Sorgenfrei",
+   "verdict": "clear",
+   "query": "\"E. L. Sorgenfrei\" fur linings New York"
+  },
+  {
+   "name": "Edgar N. Stillwater Co.",
+   "verdict": "clear",
+   "query": "\"Edgar N. Stillwater\" printers New York"
+  },
+  {
+   "name": "Emil Goldfaden & Sons",
+   "verdict": "clear",
+   "query": "\"Emil Goldfaden\" waists New York"
+  },
+  {
+   "name": "Everyday Cloak Co.",
+   "verdict": "clear",
+   "query": "\"Everyday Cloak Co.\" coats New York"
+  },
+  {
+   "name": "F. Daunenfeld",
+   "verdict": "clear",
+   "query": "\"F. Daunenfeld\" New York"
+  },
+  {
+   "name": "F. Morgenrot Co.",
+   "verdict": "clear",
+   "query": "\"F. Morgenrot\" cloaks suits New York"
+  },
+  {
+   "name": "Fadenschein & Lux",
+   "verdict": "clear",
+   "query": "\"Fadenschein & Lux\" New York"
+  },
+  {
+   "name": "Federated Waist Mfg. Co.",
+   "verdict": "clear",
+   "query": "\"Federated Waist\" silk blouses New York"
+  },
+  {
+   "name": "Feierabend & Ruhe",
+   "verdict": "clear",
+   "query": "\"Feierabend & Ruhe\" bath robes New York"
+  },
+  {
+   "name": "Felix Goldammer",
+   "verdict": "clear",
+   "query": "\"Felix Goldammer\" New York"
+  },
+  {
+   "name": "Fine Dot Photo Engraving",
+   "verdict": "clear",
+   "query": "\"Fine Dot\" photo engraving New York"
+  },
+  {
+   "name": "Four Rivers Trading Corp.",
+   "verdict": "clear",
+   "query": "\"Four Rivers Trading\" commission merchants New York"
+  },
+  {
+   "name": "Frederick S. Gottlob",
+   "verdict": "clear",
+   "query": "\"Frederick S. Gottlob\" coats New York"
+  },
+  {
+   "name": "Friedsam & Rapunsky",
+   "verdict": "clear",
+   "query": "\"Friedsam & Rapunsky\" coats New York"
+  },
+  {
+   "name": "G. Kehlkopf Co.",
+   "verdict": "clear",
+   "query": "\"G. Kehlkopf\" New York"
+  },
+  {
+   "name": "Geo. W. Hinkeldey",
+   "verdict": "clear",
+   "query": "\"Geo. W. Hinkeldey\" waist New York"
+  },
+  {
+   "name": "Groschen Engelhaupt & CO.",
+   "verdict": "clear",
+   "query": "\"Groschen Engelhaupt\" New York"
+  },
+  {
+   "name": "Grossvater & Enkel",
+   "verdict": "clear",
+   "query": "\"Grossvater & Enkel\" fur New York"
+  },
+  {
+   "name": "H. M. Rockabilt",
+   "verdict": "clear",
+   "query": "\"H. M. Rockabilt\" silversmith New York"
+  },
+  {
+   "name": "H. Rothmantel & Sons",
+   "verdict": "clear",
+   "query": "\"H. Rothmantel & Sons\" furriers New York"
+  },
+  {
+   "name": "Habicht & Habicht",
+   "verdict": "clear",
+   "query": "\"Habicht & Habicht\" New York"
+  },
+  {
+   "name": "Halbmond & Sternlicht",
+   "verdict": "clear",
+   "query": "\"Halbmond & Sternlicht\" coats New York"
+  },
+  {
+   "name": "Halfpence & Tuppence",
+   "verdict": "clear",
+   "query": "\"Halfpence & Tuppence\" buttons New York"
+  },
+  {
+   "name": "Handschuh Bros.",
+   "verdict": "clear",
+   "query": "\"Handschuh Bros.\" New York"
+  },
+  {
+   "name": "Higher Ground",
+   "verdict": "clear",
+   "query": "\"Higher Ground\" suspenders garters belts New York"
+  },
+  {
+   "name": "Holloway-stahl & Co.",
+   "verdict": "clear",
+   "found": "The Stahl Organization, real estate, 277 Park Ave, New York, active (only the surname Stahl matches; same trade)",
+   "link": "https://www.pincusco.com/company/stahl-organization",
+   "query": "\"Holloway-stahl & Co.\" real estate New York; extra: \"Holloway Stahl & Co.\" New York real estate"
+  },
+  {
+   "name": "Inkster Hollis Printers",
+   "verdict": "clear",
+   "query": "\"Inkster Hollis\" printers New York"
+  },
+  {
+   "name": "Irkutsky Co.",
+   "verdict": "clear",
+   "query": "\"Irkutsky\" raw furs New York"
+  },
+  {
+   "name": "Isidore Propper & SONS",
+   "verdict": "clear",
+   "query": "\"Isidore Propper\" New York"
+  },
+  {
+   "name": "K. Abendschein & Co.",
+   "verdict": "clear",
+   "query": "\"Abendschein\" dresses New York"
+  },
+  {
+   "name": "Kaminfeger, Weiss & Stich",
+   "verdict": "clear",
+   "query": "\"Kaminfeger, Weiss & Stich\" costumes dresses New York"
+  },
+  {
+   "name": "Keystone & Swap Bank",
+   "verdict": "near",
+   "found": "Keystone Bank, SSB (bank; listing shows a New York, NY 10116 address; active or past not shown)",
+   "link": "https://www.bestcashcow.com/banks/keystone-bank-ssb-34456",
+   "query": "\"Keystone & Swap Bank\" New York"
+  },
+  {
+   "name": "Kiesel & Feldspar",
+   "verdict": "clear",
+   "query": "\"Kiesel & Feldspar\" New York"
+  },
+  {
+   "name": "Knopfloch & Brandel",
+   "verdict": "clear",
+   "query": "\"Knopfloch & Brandel\" cloaks suits New York"
+  },
+  {
+   "name": "Konrad Oberhaupt",
+   "verdict": "clear",
+   "query": "\"Konrad Oberhaupt\" printers New York"
+  },
+  {
+   "name": "Kreide & Fertig",
+   "verdict": "clear",
+   "query": "\"Kreide & Fertig\" furs New York"
+  },
+  {
+   "name": "Kristeller Glenvil & Co.",
+   "verdict": "clear",
+   "query": "\"Kristeller Glenvil & Co.\" furs New York"
+  },
+  {
+   "name": "L. Ettinghaus & Co.",
+   "verdict": "clear",
+   "query": "\"L. Ettinghaus & Co.\" cloaks suits New York"
+  },
+  {
+   "name": "Last Month's Literature",
+   "verdict": "clear",
+   "query": "\"Last Month's Literature\" New York"
+  },
+  {
+   "name": "Leafworth Paper Company",
+   "verdict": "clear",
+   "query": "\"Leafworth Paper Company\" fine printing paper New York"
+  },
+  {
+   "name": "Leopold Gansevorth",
+   "verdict": "clear",
+   "query": "\"Leopold Gansevorth\" sons New York"
+  },
+  {
+   "name": "Lettermore & Plattner",
+   "verdict": "clear",
+   "found": "Platte, Klarsfeld, Levine & Lachtman, LLP (law firm; 10 E 40th St, New York, NY 10016 in listing; active status not shown)",
+   "link": "https://www.paperstreet.com/portfolio/client/plattelaw.com/",
+   "query": "\"Lettermore & Plattner\" New York"
+  },
+  {
+   "name": "Lodestar Electrotype Co.",
+   "verdict": "clear",
+   "query": "\"Lodestar Electrotype\" general printers New York"
+  },
+  {
+   "name": "Louis Herzblatt & Son",
+   "verdict": "near",
+   "found": "Jacob Hertz & Son (fur house at 37 W. 28th St., New York; closed 1972, past)",
+   "link": "https://www.14to42.net/28street4.5.html",
+   "query": "\"Louis Herzblatt & Son\" furs New York"
+  },
+  {
+   "name": "Luchs & Gelbwasser",
+   "verdict": "clear",
+   "query": "\"Luchs & Gelbwasser\" fur New York"
+  },
+  {
+   "name": "M & N Quittenbaum",
+   "verdict": "clear",
+   "query": "\"M & N Quittenbaum\" kimonos dresses New York"
+  },
+  {
+   "name": "M. Glucklich & Weinkeller",
+   "verdict": "clear",
+   "query": "\"M. Glucklich & Weinkeller\" furriers New York"
+  },
+  {
+   "name": "M. Taubenschlag",
+   "verdict": "clear",
+   "query": "\"M. Taubenschlag\" furs skins New York"
+  },
+  {
+   "name": "Marder & Iltis",
+   "verdict": "clear",
+   "query": "\"Marder & Iltis\" New York"
+  },
+  {
+   "name": "Mimi Pirouette",
+   "verdict": "clear",
+   "query": "\"Mimi Pirouette\" New York"
+  },
+  {
+   "name": "Minkovsky Bros.",
+   "verdict": "clear",
+   "query": "\"Minkovsky Bros.\" furriers New York"
+  },
+  {
+   "name": "Molesworth & Klee",
+   "verdict": "clear",
+   "query": "\"Molesworth & Klee\" furriers New York"
+  },
+  {
+   "name": "Moroznik & Feuerstein",
+   "verdict": "clear",
+   "query": "\"Moroznik & Feuerstein\" furriers New York"
+  },
+  {
+   "name": "Morris Tundrasky",
+   "verdict": "clear",
+   "query": "\"Morris Tundrasky\" furs skins New York"
+  },
+  {
+   "name": "N. Silberzahn & Co.",
+   "verdict": "clear",
+   "query": "\"N. Silberzahn & Co.\" plush coats New York"
+  },
+  {
+   "name": "N. Silberzahn & Podolsky",
+   "verdict": "clear",
+   "query": "\"N. Silberzahn & Podolsky\" furriers supplies New York"
+  },
+  {
+   "name": "N. Tanzhaus",
+   "verdict": "clear",
+   "query": "\"N. Tanzhaus\" furrier New York"
+  },
+  {
+   "name": "Nachtigall & Co.",
+   "verdict": "clear",
+   "query": "\"Nachtigall & Co.\" furs New York"
+  },
+  {
+   "name": "Nadelohr's",
+   "verdict": "clear",
+   "query": "\"Nadelohr's\" New York"
+  },
+  {
+   "name": "Nathan Benjaminoff",
+   "verdict": "clear",
+   "query": "\"Nathan Benjaminoff\" furs skins New York"
+  },
+  {
+   "name": "Nine Winters Fur Co.",
+   "verdict": "clear",
+   "query": "\"Nine Winters Fur\" New York"
+  },
+  {
+   "name": "Now With Brass Corners",
+   "verdict": "clear",
+   "query": "\"Now With Brass Corners\" New York"
+  },
+  {
+   "name": "Nusskern & Herbst",
+   "verdict": "clear",
+   "query": "\"Nusskern & Herbst\" furs New York"
+  },
+  {
+   "name": "O. Herringbone & Son",
+   "verdict": "clear",
+   "query": "\"O. Herringbone & Son\" coats suits New York"
+  },
+  {
+   "name": "Odessky Bros. & Pelz",
+   "verdict": "clear",
+   "query": "\"Odessky Bros. & Pelz\" furriers New York"
+  },
+  {
+   "name": "Olshevitz, Pinsker & Troy",
+   "verdict": "clear",
+   "query": "\"Olshevitz, Pinsker & Troy\" dresses costumes New York"
+  },
+  {
+   "name": "Oscar Loffelholz",
+   "verdict": "clear",
+   "query": "\"Oscar Loffelholz\" & Bro. Inc. New York"
+  },
+  {
+   "name": "Otterbein & Zobel",
+   "verdict": "clear",
+   "query": "\"Otterbein & Zobel\" furriers New York"
+  },
+  {
+   "name": "Otto Hundertmark",
+   "verdict": "clear",
+   "query": "\"Otto Hundertmark\" ladies dresses New York"
+  },
+  {
+   "name": "P. J. Drobner & Kantorsky",
+   "verdict": "near",
+   "found": "A. W. Drubin & Kantrowitz (waist maker at 127 W. 26th St., New York, 1915-1917; succeeded by Drubin Bros., Waists, 1918-1921; past)",
+   "link": "https://www.14to42.net/26streetw127.html",
+   "query": "\"P. J. Drobner & Kantorsky\" waists New York"
+  },
+  {
+   "name": "Park Sure",
+   "verdict": "clear",
+   "query": "\"Park Sure\" New York"
+  },
+  {
+   "name": "Perfectly Fine Pleating",
+   "verdict": "clear",
+   "query": "\"Perfectly Fine Pleating\" New York"
+  },
+  {
+   "name": "Perlmutter-zweig & Hubertus",
+   "verdict": "clear",
+   "query": "\"Perlmutter-zweig & Hubertus\" waists dresses New York"
+  },
+  {
+   "name": "Pfennig Groschen",
+   "verdict": "clear",
+   "query": "\"Pfennig Groschen\" & Co. New York"
+  },
+  {
+   "name": "Phineas Oldroot Nurseries",
+   "verdict": "clear",
+   "query": "\"Phineas Oldroot Nurseries\" orchids New York"
+  },
+  {
+   "name": "Photo Augenblick",
+   "verdict": "clear",
+   "query": "\"Photo Augenblick\" New York"
+  },
+  {
+   "name": "Piedmontese Dresses",
+   "verdict": "clear",
+   "query": "\"Piedmontese Dresses\" New York"
+  },
+  {
+   "name": "Porch Swing Restaurant",
+   "verdict": "clear",
+   "found": "The Porch at Bryant Park (outdoor restaurant, Manhattan; listing shows closed or seasonal)",
+   "link": "https://bryantpark.org/shop-eat/the-porch",
+   "query": "\"Porch Swing Restaurant\" New York"
+  },
+  {
+   "name": "R. Dombrovitz & Sons",
+   "verdict": "clear",
+   "query": "\"R. Dombrovitz & Sons\" New York"
+  },
+  {
+   "name": "Ready By Noon Dress Co.",
+   "verdict": "clear",
+   "query": "\"Ready By Noon Dress Co.\" dress New York"
+  },
+  {
+   "name": "Rosendorn Bros. Co.",
+   "verdict": "clear",
+   "query": "\"Rosendorn Bros. Co.\" New York"
+  },
+  {
+   "name": "S. Gutmacher & Co.",
+   "verdict": "clear",
+   "query": "\"S. Gutmacher & Co.\" waists dresses New York"
+  },
+  {
+   "name": "Sableman & Erminsky",
+   "verdict": "clear",
+   "query": "\"Sableman & Erminsky\" furriers New York"
+  },
+  {
+   "name": "Same Again Copy Corp.",
+   "verdict": "clear",
+   "query": "\"Same Again Copy Corp.\" New York"
+  },
+  {
+   "name": "Saumfrey & Trott",
+   "verdict": "clear",
+   "query": "\"Saumfrey & Trott\" suits coats New York"
+  },
+  {
+   "name": "Saumweber Bros.",
+   "verdict": "clear",
+   "query": "\"Saumweber Bros.\" hemstitching waists New York"
+  },
+  {
+   "name": "Schlepper",
+   "verdict": "near",
+   "found": "Shleppers Moving & Storage, moving and storage company, New York City, founded 1978, active",
+   "link": "https://shleppers.com",
+   "query": "\"Schlepper\" New York"
+  },
+  {
+   "name": "Seidenbaum Moravia & Co.",
+   "verdict": "clear",
+   "query": "\"Seidenbaum Moravia & Co.\" silks New York"
+  },
+  {
+   "name": "Self-reliant Quilting",
+   "verdict": "clear",
+   "query": "\"Self-reliant Quilting\" New York"
+  },
+  {
+   "name": "Seymour Leinweber Textiles",
+   "verdict": "clear",
+   "query": "\"Seymour Leinweber Textiles\" New York"
+  },
+  {
+   "name": "Showalter & Pane",
+   "verdict": "clear",
+   "query": "\"Showalter & Pane\" window display New York"
+  },
+  {
+   "name": "Silberfaden & Naht",
+   "verdict": "clear",
+   "query": "\"Silberfaden & Naht\" suits coats New York"
+  },
+  {
+   "name": "Silberfuchs",
+   "verdict": "clear",
+   "query": "\"Silberfuchs\" furrier New York"
+  },
+  {
+   "name": "Simon Blaustift & Bro.",
+   "verdict": "near",
+   "found": "David Blustein & Bro., raw furs firm, 158-164 W. 27th St, New York, 1913-1948 (renamed Blustein Furs 1940), past",
+   "link": "https://www.14to42.net/27street3.5.html",
+   "query": "\"Simon Blaustift & Bro.\" raw furs New York"
+  },
+  {
+   "name": "Sixth Floor Cloak & Suit",
+   "verdict": "clear",
+   "query": "\"Sixth Floor Cloak & Suit\" New York"
+  },
+  {
+   "name": "Solly Dannenbaumer",
+   "verdict": "clear",
+   "query": "\"Solly Dannenbaumer\" furriers New York"
+  },
+  {
+   "name": "Sonntagskleid Bros.",
+   "verdict": "clear",
+   "query": "\"Sonntagskleid Bros.\" ladies dresses New York"
+  },
+  {
+   "name": "Spiegelschrift Brothers",
+   "verdict": "clear",
+   "query": "\"Spiegelschrift Brothers\" New York"
+  },
+  {
+   "name": "Stage & Strongbox Co.",
+   "verdict": "clear",
+   "query": "\"Stage & Strongbox Co.\" New York"
+  },
+  {
+   "name": "Steamer & Trunkett Inc.",
+   "verdict": "clear",
+   "query": "\"Steamer & Trunkett Inc.\" men's luggage New York"
+  },
+  {
+   "name": "Storch",
+   "verdict": "clear",
+   "query": "\"Storch\" New York garment district"
+  },
+  {
+   "name": "Straight Edge Pleating",
+   "verdict": "clear",
+   "query": "\"Straight Edge Pleating\" stitching New York"
+  },
+  {
+   "name": "Strappe & Claspe",
+   "verdict": "clear",
+   "query": "\"Strappe & Claspe\" handbags New York"
+  },
+  {
+   "name": "T. Lindenau & Wallach",
+   "verdict": "clear",
+   "query": "\"T. Lindenau & Wallach\" furs skins New York"
+  },
+  {
+   "name": "The Levelson Brothers",
+   "verdict": "clear",
+   "query": "\"The Levelson Brothers\" picture frames New York"
+  },
+  {
+   "name": "The Wide Margin Press",
+   "verdict": "clear",
+   "query": "\"The Wide Margin Press\" New York"
+  },
+  {
+   "name": "Theodore K. Braunfels",
+   "verdict": "clear",
+   "query": "\"Theodore K. Braunfels\" furs New York"
+  },
+  {
+   "name": "Trefolio Paper & Card",
+   "verdict": "clear",
+   "query": "\"Trefolio Paper & Card\" New York"
+  },
+  {
+   "name": "Tulip & Lace Co.",
+   "verdict": "clear",
+   "query": "\"Tulip & Lace Co.\" ladies underwear New York"
+  },
+  {
+   "name": "Tweedy & Flaherty",
+   "verdict": "clear",
+   "query": "\"Tweedy & Flaherty\" New York"
+  },
+  {
+   "name": "Two Winds Cloak Co.",
+   "verdict": "clear",
+   "query": "\"Two Winds Cloak Co.\" plush coats New York"
+  },
+  {
+   "name": "U. S. Wrapping & Shipping",
+   "verdict": "clear",
+   "query": "\"U. S. Wrapping & Shipping\" New York"
+  },
+  {
+   "name": "Up-to-date Pleating Co.",
+   "verdict": "clear",
+   "query": "\"Up-to-date Pleating Co.\" embroidery stitching New York"
+  },
+  {
+   "name": "Upright Pads & Shapes",
+   "verdict": "clear",
+   "query": "\"Upright Pads & Shapes\" New York"
+  },
+  {
+   "name": "Vladivostok & Harbinger",
+   "verdict": "clear",
+   "query": "\"Vladivostok & Harbinger\" furs New York"
+  },
+  {
+   "name": "W. B. Feldstecher",
+   "verdict": "clear",
+   "query": "\"W. B. Feldstecher\" coats suits New York"
+  },
+  {
+   "name": "W. Sonntag & Co.",
+   "verdict": "clear",
+   "query": "\"W. Sonntag & Co.\" coats suits New York"
+  },
+  {
+   "name": "Waldorfian Dress Co.",
+   "verdict": "clear",
+   "query": "\"Waldorfian Dress Co.\" New York"
+  },
+  {
+   "name": "Well-to-do Skirt Co.",
+   "verdict": "clear",
+   "query": "\"Well-to-do Skirt Co.\" New York"
+  },
+  {
+   "name": "Stag Line Ballrooms",
+   "verdict": "clear",
+   "was": "West Side Ballrooms",
+   "oldVerdict": "real",
+   "found": "Westside Ballroom, New York Marriott Marquis, Times Square hotel venue for banquets and meetings, active (refreshed 2021)",
+   "link": "https://headbox.com/us/spaces/41246-book-westside-ballroom-new-york-marriott-marquis",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Wiesel",
+   "verdict": "clear",
+   "query": "\"Wiesel\" vogelsang New York"
+  },
+  {
+   "name": "Winterfeldt & Bro.",
+   "verdict": "clear",
+   "query": "\"Winterfeldt & Bro.\" cloaks suits New York"
+  },
+  {
+   "name": "Zobelmann",
+   "verdict": "clear",
+   "query": "\"Zobelmann & Co.\" New York"
+  }
+ ]
+}

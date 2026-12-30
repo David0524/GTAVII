@@ -555,7 +555,7 @@
       "kind": "shop front",
       "height": "sidewalk to the first cornice",
       "text": [
-        "SPIN CYCLE RECORDS"
+        "SKIP & REPEAT"
       ],
       "small": "NOW PLAYING: TOO LOUD",
       "look": "speaker over the door"
@@ -579,6 +579,86 @@
       ],
       "small": "COCONUT 30¢. NO COCONUTS SEEN",
       "look": "a counter open to the street, paper palm trees"
+    },
+    {
+      "id": "square.burlesk_house",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "LAST GLOVE"
+      ],
+      "small": "LIVE ON STAGE · IT TAKES HOURS",
+      "look": "1555 Broadway (game house 920210), live burlesque; upright sign BURLESK. Bulbs round the name, letters and a long glove in neon, no figure"
+    },
+    {
+      "id": "square.five_and_ten_square",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "SMALL CHANGE"
+      ],
+      "small": "5 · 10 · 25 · IT ADDS UP",
+      "look": "1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten"
+    },
+    {
+      "id": "square.dead_shoe_store",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "WELL HEELED"
+      ],
+      "small": "GONE. LETTERS STAYED",
+      "look": "game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the first E fallen off"
+    },
+    {
+      "id": "square.shoe_corner",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "LOOSE LACES"
+      ],
+      "small": "PAIRS $9.95. SINGLES, ASK",
+      "look": "1552 Broadway, W 46th St corner, under the champagne sign (game house 920203), blue neon"
+    },
+    {
+      "id": "square.savings_corner",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "MATTRESS SAVINGS BANK"
+      ],
+      "small": "NOW WITHOUT THE LUMPS. 5 1/4%",
+      "look": "1568 Broadway, W 47th St corner (game house 920214), bronze capitals on stone"
+    },
+    {
+      "id": "square.cuckoo_house",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "HALF PAST VEAL"
+      ],
+      "small": "SCHNITZEL · BEER · CLOCK",
+      "look": "Broadway, beside the Embassy (exteriors 8, after a picture of 1975): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late"
+    },
+    {
+      "id": "square.bumpers_arcade",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "BUMPERS"
+      ],
+      "small": "SOUVENIRS · SKILL · CHANGE",
+      "look": "1565 Broadway (game house 920216), amusement arcade; the name three times side by side in outlined letters with bulbs"
+    },
+    {
+      "id": "square.heel_thyself",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "HEEL THYSELF"
+      ],
+      "small": "TWO FLOORS OF SHOES",
+      "look": "1567 Broadway, W 47th St corner (game house 920212), a shoe shop, the name on two dark bands"
     },
     {
       "id": "square.lost_dog_act",
@@ -673,7 +753,7 @@
         "WINCETON",
         "SOMEBODY HAD TO"
       ],
-      "look": "A painted face 9 m high, mouth in an O. Nothing comes out: the ring machine has been broken for years. Spare: the hotel with the real smoking sign was gone by 1974, so put it elsewhere or leave it out."
+      "look": "A painted face 9 m high, mouth in an O. A steam box behind it blows a ragged white ring about once a minute, which drifts off over the square; one in five is only a cough. Over the clothier, W 44th St: a real smoking sign still worked there around 1974 (building research 2)."
     },
     {
       "id": "spectacular.marlbrawl",
@@ -864,7 +944,7 @@
         "BADGE IN HIS BOOT"
       ],
       "small": "Nobody at the station knows him. Good.",
-      "look": "undercover policeman, the tall black and white portrait at the 45th Street end; a gray-bearded man of fifty in glasses and a knit cap, no actor's likeness"
+      "look": "undercover policeman, the tall black and white portrait at the 45th Street end; a heavy, clean-shaven man of fifty-five on a locker-room bench, pulling on a boot with a shield in it, no actor's likeness"
     },
     {
       "id": "square.seven_slow_punches",
@@ -1010,8 +1090,8 @@
       "name": "Palace",
       "kind": "stage",
       "sign": "PALACE",
-      "summer1974": "Lorelei, January 27 to November 3 (exteriors 8)",
-      "rule": ""
+      "summer1974": "BIG TIPPER (invented; the real show ran January 27 to November 3)",
+      "rule": "big board: BIG TIPPER · SHE LEAVES THEM TWENTY PER CENT; painted picture, see the note on shows"
     },
     {
       "name": "Astor",
@@ -1059,7 +1139,7 @@
       "name": "Morosco",
       "kind": "stage",
       "sign": "MOROSCO",
-      "summer1974": "A Moon for the Misbegotten; break July 13 to September 3",
+      "summer1974": "THE SILENT SUPPER (invented); dark July 13 to September 3 like the real one",
       "rule": ""
     },
     {
@@ -1087,21 +1167,21 @@
       "name": "Imperial",
       "kind": "stage",
       "sign": "IMPERIAL",
-      "summer1974": "Pippin",
+      "summer1974": "NEPHEW! (invented)",
       "rule": ""
     },
     {
       "name": "Plymouth Theater",
       "kind": "stage",
       "sign": "PLYMOUTH",
-      "summer1974": "Good Evening; its end wasn't checked",
+      "summer1974": "MIND THE DOORS (invented)",
       "rule": ""
     },
     {
       "name": "Royale",
       "kind": "stage",
       "sign": "ROYALE",
-      "summer1974": "Grease",
+      "summer1974": "DUCKTAIL (invented)",
       "rule": ""
     },
     {
@@ -1122,7 +1202,7 @@
       "name": "46th Street",
       "kind": "stage",
       "sign": "46TH STREET",
-      "summer1974": "Raisin",
+      "summer1974": "SIX IN TWO ROOMS (invented)",
       "rule": ""
     },
     {
@@ -1135,7 +1215,7 @@
   ],
   "realHouseRules": [
     "Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.",
-    "Real plays (Raisin, Grease, Pippin, Good Evening, Lorelei, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.",
+    "Shows have invented titles, like films: BIG TIPPER at the Palace, NEPHEW! at the Imperial, DUCKTAIL at the Royale, SIX IN TWO ROOMS at the 46th Street, MIND THE DOORS at the Plymouth Theater, THE SILENT SUPPER at the Morosco. The houses keep their real names. No names of people, no quotes from reviews, no prizes, no lettering or picture after a real show.",
     "Movie houses show our invented films only, each on one house. No adult film at a house with a real name.",
     "A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.",
     "Slogans and jokes stand on our own brands only."

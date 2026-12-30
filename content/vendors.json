@@ -12,11 +12,11 @@
     },
     {
       "id": "brand.dominick_red_hots",
-      "name": "Dominick's Red Hots",
+      "name": "Little Brother Red Hots",
       "type": "hot_dog",
-      "umbrella": "DOMINICK'S · RED HOTS",
+      "umbrella": "LITTLE BROTHER · RED HOTS",
       "umbrellaLook": "blue and white stripes",
-      "cart": "DOMINICK'S RED HOTS · SINCE 1951",
+      "cart": "LITTLE BROTHER RED HOTS · SINCE 1951",
       "check": "batch name; not searched (weak); recheck pre-ship"
     },
     {

@@ -206,7 +206,7 @@ S("dlg.m26_false_alarm", "M26 o7. (Teddy.) 02:40. Fire bells. Engines on W 31st.
   (T, "decisive", "Got him. Delphine, stay with the tenants. I'll find who's paying."))
 S("dlg.m26_prentiss", "M26 o9. A parked car on W 31st & Fifth. Prentiss stands by it, counting cash for the firebug. Teddy steps between him and the driver's door.",
   (PRE, "startled", "Teddy! Ha! What a night! False alarms. Terrible thing. Nobody's fault."),
-  (T, "cold", "Your man's two cans are in my lobby. My friend's photograph is in her camera."),
+  (T, "cold", "I followed your man and his two cans to your car. My friend has the photograph."),
   (PRE, "sweating", "Teddy, Teddy. I'm in the moving business. Moving's healthy. You can't prove—"),
   (T, "cold", "I don't need to prove it, Vic. I need you to never come back to Thirty-First."),
   L("l4b", T, "cold", "And his pay stays here. Thirty-five hundred. The lady with the camera gets hers."),
@@ -228,7 +228,7 @@ S("dlg.m27_wurtz_showroom", "M27 o3. (Nick.) Varelas showroom. Wurtz runs a fing
   (WUR, "smug", "Mr. Varelas. Insurance man's been asking about July twenty-sixth. Our night."),
   (WUR, "smug", "My memory's for sale. Five thousand. Seasonal price."),
   (N, "calm", "Everybody gets paid, Lieutenant. Like rain. You'll be wet by Friday."),
-  (N, "inner", "His man by the door has a skim, Delphine says. A man with a skim has a price."))
+  (N, "inner", "His man downstairs has a skim, Delphine says. A man with a skim has a price."))
 S("dlg.m27_brannock_key", "M27 o4. (Nick.) The loading dock. Brannock smoking. Nick holds out an envelope.",
   (N, "charming", "Detective. You keep a little something in your spare tire, I hear."),
   (BRA, "flat", "Who told you that?"),
@@ -298,7 +298,7 @@ S("dlg.m29_inventory", "M29 o1. Corwin lobby table. Bernard lays out what the le
   L("l2c", BER, "precise", "Exhibit: the lieutenant's own locker. His insurance, now ours.", requires={"all": ["flag.have_wurtz_locker"]}),
   L("l2d", BER, "precise", "Exhibit: Miss Moore's photographs. Brannock, Wurtz, the park dealer.", requires={"all": ["flag.photo_file_3"]}),
   L("l2f", BER, "precise", "Exhibit: Mr. Poole's little book. Thirty years of badge numbers. He wants it back."),
-  L("l2e", BER, "precise", "And a picture of a newspaper editor's brother-in-law drinking with Lisle.", requires={"all": ["flag.editor_neutralised"]}),
+  L("l2e", BER, "precise", "And a picture of a newspaper editor's brother-in-law leaving a bar with Lisle.", requires={"all": ["flag.editor_neutralised"]}),
   (BER, "grave", "Now the question isn't what you have, Mr. Arce. It's who you give it to."))
 S("dlg.m29_choice", "M29 o2. **Branch B.** Untimed. Locked options are shown greyed out with their reason.",
   (T, "inner", "Calloway wants a witness. Finch wants two sources. Lisle wants it back. I want…"),
@@ -319,7 +319,7 @@ S("dlg.m29_handover", "M29 o4. The hand-over, with lines keyed to the Branch B f
   L("l1a", CAL, "crisp", "Mr. Arce. You came. I can work with this. You'll have to take the stand.",
     requires={"all": ["flag.ledger_to_prosecutor"]}),
   L("l2a", T, "flat", "I've been in a car long enough. I'll take a chair.", requires={"all": ["flag.ledger_to_prosecutor"]}),
-  L("l3a", CAL, "dry", "Mr. Varelas is upstairs already. He's on his second reading.", requires={"all": ["flag.ledger_to_prosecutor", "flag.nick_flipped"]}),
+  L("l3a", CAL, "dry", "Mr. Varelas is in my office already. He's on his second reading.", requires={"all": ["flag.ledger_to_prosecutor", "flag.nick_flipped"]}),
   L("l4a", CAL, "crisp", "Seventy-five hundred, to live somewhere else till the trial. Pack light.", requires={"all": ["flag.ledger_to_prosecutor"]}),
   L("l1b", NOR, "rapid", "Two sources, a dead seaman, a lawyer and a lieutenant's boat. That's a Sunday paper.",
     requires={"all": ["flag.ledger_to_press"]}),
@@ -417,7 +417,7 @@ S("dlg.m31_rice_shop", "M31 o3s. The new shop's door on W 37th St. Mi-sook with 
   (MIS, "brisk", "First day, no stove, twenty women. Somebody has to feed you."),
   (D, "careful", "What do I owe you, Mrs. Baek?"),
   (MIS, "dry", "It's burnt rice. We only give it to family. You owe me the pot."),
-  (D, "warm", "Monday, then. You bring your hair, I'll bring your pot."))
+  (D, "warm", "Next week, then. You bring your hair, I'll bring your pot."))
 # ---------------- M32 Labor Day (finale)
 S("dlg.m32_call", "M32 o0. (Nick.) Varelas office, Labor Day night. The telephone. Eleni in the doorway. Nick covers the mouthpiece while she speaks; if she is leaving, two seconds of nothing after her last line before he takes his hand away.",
   L("l1a", T, "low", "Wurtz knows I'm testifying. He'd like me not to. He'll go through you two.", requires={"all": ["flag.ledger_to_prosecutor"]}),

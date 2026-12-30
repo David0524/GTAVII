@@ -234,7 +234,7 @@ export class GameHud {
     const hurt = (this.hp?.hp ?? 100) < (this.hp?.max ?? 100) * 0.6;
     const mmOn = this.vis('minimap', 'hudMinimap', !!this.model.waypoint || heat.phase !== 'none' || p.inVehicle || hurt || h.input.activeDevice === 'touch'); // a phone has no HUD key to call it back
     if (this.minimap.el.classList.contains('dim') === mmOn) this.minimap.el.classList.toggle('dim', !mmOn);
-    if (mmOn) this.minimap.draw({ x: p.x, z: p.z, yaw: uiSettings.get('minimapOrientation') === 'north' ? 0 : p.yaw, heading: p.heading ?? p.yaw, speed: p.speed, inVehicle: p.inVehicle, heat, objective: obj, t: this.t }, dt);
+    if (mmOn) this.minimap.draw({ x: p.x, z: p.z, yaw: uiSettings.get('minimapOrientation') === 'north' ? 0 : p.yaw, heading: p.heading ?? p.yaw, speed: p.speed, inVehicle: p.inVehicle, heat, objective: obj, starts: this.starts(obj), t: this.t }, dt);
     this.model.discovery.tick(p.x, p.z);
     this.model.followObjective(obj?.target, { x: p.x, z: p.z, inVehicle: p.inVehicle }); // a job's destination pencils its route
     this.model.update(dt, p.x, p.z, p.inVehicle);
@@ -355,13 +355,16 @@ export class GameHud {
     const cs = heat.coolingS ?? null;
     if (cs !== null && cs > 0) { if (cs > this.coolMax) this.coolMax = cs; } else this.coolMax = 0;
     const frac = cs && this.coolMax ? Math.max(0, Math.min(1, cs / this.coolMax)) : 0;
+    const el = this.q('.u-stars'); setClass(el, 'hush', !!this.host.talkShot?.()); // faces and words have the picture while a talk is cut like a film's; the radio and the map still tell
     const k = `${n}|${lost}|${word}|${frac.toFixed(2)}`; if (k === this.starsKey) return; this.starsKey = k;
-    const el = this.q('.u-stars');
     const ring = frac > 0 ? `<svg class="cool" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/></svg>` : '';
     el.innerHTML = n ? `${ring}<span class="mtr">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="height:${40 + i * 15}%"></i>`).join('')}</span><span class="wd">${esc(word)}</span>` : '';
     setClass(el, 'lost', lost);
   }
 
+  private startsAt = -9; private startList: { x: number; z: number }[] = [];
+  /** where the story can go on, for the small map; nothing while a job runs. Asked once a second */
+  private starts(obj: ObjectiveView | null) { if (obj) return []; if (this.t - this.startsAt > 1) { this.startsAt = this.t; this.startList = this.host.missionMarkers?.() ?? []; } return this.startList; }
   private strayed = { key: '', near: Infinity };
   private turnCallout(x: number, z: number, inVehicle: boolean) {
     const m = this.model;

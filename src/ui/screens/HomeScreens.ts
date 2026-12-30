@@ -2,6 +2,7 @@
  * HomeUpgrades: the active lead's home and what you can do to it (window air conditioner, a deadbolt
  * and chain, a second-hand TV): the super's typed estimate, one line per job with its price and what it changes.
  */
+import { said } from '../said';
 import type { UiHost, HomeView } from '../host/types';
 import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
@@ -47,7 +48,7 @@ export class HomeUpgrades extends Modal {
       items.push({ el: b, activate: () => {
         if (u.owned) { this.msg = 'Already got that.'; this.render(); return; }
         const r = this.host.act({ kind: 'homeUpgrade', home: h.id, upgrade: u.id });
-        this.msg = r.text ?? ''; this.render();
+        this.msg = said(r.text) ?? ''; this.render();
       } });
     }
     items.push({ el: close, activate: () => this.hide() });

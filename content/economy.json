@@ -65,7 +65,7 @@
     },
     {
       "id": "econ.otb",
-      "name": "OTB parlor (invented branch: 'Eighth Avenue Teletrack')",
+      "name": "Eighth Avenue Teletrack",
       "where": "8th Ave & W 37th St",
       "pays": "bets on invented race cards",
       "races": [
@@ -97,7 +97,7 @@
       "id": "econ.businesses_for_sale",
       "items": [
         {
-          "name": "Hanyang House (half share)",
+          "name": "A half share in Hanyang House",
           "price": 4000,
           "income": "$60/week",
           "trouble": "Kallis's men want a cut; a health inspector wants a 'tip'"

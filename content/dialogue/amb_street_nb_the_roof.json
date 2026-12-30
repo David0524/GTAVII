@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_the_roof",
+  "context": "Two people outside the Garden with free tickets.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "dry",
+      "text": "My boss gave me his seats. I know why.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "hopeful",
+      "text": "Can you see the ring?",
+      "voice": "male",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.evening_commuter",
+      "emotion": "flat",
+      "text": "I can see the roof. I could fix the roof.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

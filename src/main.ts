@@ -96,6 +96,7 @@ import { HERO_CHILDREN } from './interiors/heroChildren';
 import { createMissionAgents } from './engine/MissionAgents';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
+import { hasItemModel } from './render/itemModels';
 import { doorWalk, findDoor } from './engine/DoorSteer';
 import { thumbQueue } from './render/thumbQueue';
 import { Storefronts } from './world/Storefronts';
@@ -173,8 +174,8 @@ import { setWetFloor, setWetSource } from './vegetation/wet';
 import { Pigeons } from './wildlife/Pigeons';
 import { warmLead } from './engine/warmLead';
 import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
-import { FirstPicture } from './engine/firstPicture';
 import { JumpCover } from './engine/jumpCover';
+import { FirstPicture } from './engine/firstPicture';
 import { CityEdge, laneSpot, type Spot } from './engine/cityEdge';
 import { Simulation, type ArchetypeDef } from './sim';
 import { DIMS as VEHICLE_DIMS } from './sim/traffic';
@@ -1590,10 +1591,15 @@ async function main() {
     choiceSet: async (ref) => (missions?.active ? missions.choiceSet(ref) : null),
     cutsceneCast: (ids) => castBodies.hide(ids),
     // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
+    talkShot: () => !!orbit.shot,
     sceneReady: () => world.idle && links.pending() === 0 && builds.skipped === 0 && frameCount > 3 && !world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
     // a scene's picture: the room it is in, its cars, props and people and the street round the lens, each drawn whole once (engine/firstPicture.ts), and the fronts that still show their plain shell
-    viewMissing: (own) => [...(world.idle ? [] : ['blocks still loading']), ...world.shellsNear(camera.position.x, camera.position.z, Infinity, inView()),
-      ...firstPicture.missing([...own, ...cineRoom(), ...cineProps.map((c) => (c as unknown as { object?: THREE.Object3D }).object)], !(cineInterior && !!interiors?.inside(camera.position.x, camera.position.y, camera.position.z)))],
+    viewMissing: (own) => {
+      const seen = inView();
+      const c = camera.position, inRoom = cineInterior && !!interiors?.inside(c.x, c.y, c.z); // in a closed room the blocks outside may take their time (M6 waited a minute and a half for them)
+      return [...(world.idle || inRoom ? [] : ['blocks still loading']), ...(inRoom ? [] : world.shellsNear(c.x, c.z, Infinity, seen)),
+        ...firstPicture.missing([...own, ...cineRoom(), ...cineProps.map((q) => (q as unknown as { object?: THREE.Object3D }).object)], !inRoom)];
+    },
     viewDone: () => firstPicture.end(),
     drawnFrames: () => drawnFrames,
     /* what the build budget has put off counts too: its people were not in the picture yet, and M17's film opened on an empty office */
@@ -1607,7 +1613,7 @@ async function main() {
           const c = st.corridor[0], L = cineSimLast;
           if (!L || Math.hypot(c[0] - L.cx, c[2] - L.cz) > 2 || st.center.x !== L.ax || st.center.z !== L.az) {
             const r = st.markRadius ?? 3.5;
-            sim.setCutscene({ anchor: { x: st.center.x, z: st.center.z }, marks: (st.marks ?? []).map((m) => ({ x: m.x, z: m.z, r })), lens: [{ ax: c[0], az: c[2], bx: st.corridor[1][0], bz: st.corridor[1][2], half: CINESIM_LENS_HALF }] });
+            sim.setCutscene({ anchor: { x: st.center.x, z: st.center.z }, marks: (st.marks ?? []).map((m) => ({ x: m.x, z: m.z, r })), lens: [{ ax: c[0], az: c[2], bx: st.corridor[1][0], bz: st.corridor[1][2], half: CINESIM_LENS_HALF }, ...(st.landing ? [{ ax: st.landing[0][0], az: st.landing[0][2], bx: st.landing[1][0], bz: st.landing[1][2], half: 3 }] : [])] });
           }
           cineSimLast = { cx: c[0], cz: c[2], ax: st.center.x, az: st.center.z };
         }
@@ -1786,7 +1792,7 @@ async function main() {
     sleepInfo: () => {
       const why = gp?.g.canSleep() ?? null, bed = restSpot?.kind === 'bed';
       const can = !why || (!bed && why === 'notHome');
-      return { canSleep: can, reason: can ? undefined : restLine(why!), bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: ((d) => (d && d >= worldClock.date ? d : null))(missions?.pinnedDate() ?? null) };
+      return { canSleep: can, reason: can ? undefined : restLine(why!), bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: missions?.storyGap()?.date }; // the next job's day, as on the card between jobs (the pinned date is only how far the calendar may run)
     },
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
@@ -1834,6 +1840,7 @@ async function main() {
       return touchHost;
     },
     freezePlayer: (f) => { frozen = f; },
+    placePlayer: (q) => { player.teleport(q.x, surfaceAt(q.x, q.z) + 0.02, q.z, q.heading); }, // (the lens follows below, `handOver`)
     playerVisible: (v) => { body.object.visible = v; },
     commit: (cue, data) => {
       // Phase 7's mission runtime takes these over; until then the objective cue sets the HUD line.
@@ -1932,7 +1939,7 @@ async function main() {
       void A?.say?.(speakerId, text, () => [camera.position.x, camera.position.y, camera.position.z], { emotion, subtitle: false });
     },
     /** UI: a studio render of an item (the street's itemModel), transparent 512 px webp; angle is the turntable yaw */
-    itemThumb: (itemId: string, angle = 0) => itemThumb(renderer, itemId, angle),
+    itemThumb: (itemId: string, angle = 0) => (hasItemModel(itemId) ? itemThumb(renderer, itemId, angle) : Promise.reject(new Error('no model'))), // no picture rather than a parcel in brown paper
     /** UI (HANDOFF_WIRING, queued with vehicles e046440): the real car for the Cars screen, lot and Switch */
     carThumb: (model: { id: string; paint?: number | null; variant?: number }, angle: 'side' | 'three-quarter') =>
       thumbQueue(() => renderThumbnailBlob(renderer, model.id, model.paint ?? null, angle, { variant: model.variant, quality: quality.name as never })), // the queue itemThumb uses
@@ -2034,9 +2041,14 @@ async function main() {
       wanted: () => { const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string } } | undefined; const ph = g?.player && g.policeSys?.phase(g.player.id); return !!ph && ph !== 'none' && ph !== 'cooling'; },
       addMoney: (cents) => payLead(party.activeId, cents),
       waitTo: (t) => setTime(t),
+      // who lies turns his ring, she her bracelet (narrative's `tell`, movement's habits): the player may see it, nothing points at it
+      tell: (who) => {
+        const habit = ({ 'char.nick_varelas': 'habit_ring', 'char.delphine_moore': 'habit_bracelet' } as Record<string, string>)[who]; if (!habit) return false;
+        const ch = (who === party.activeId ? body : companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`))?.ch ?? castStage.body(who)) as { animator?: { habit?(n: string): boolean } } | null;
+        return ch?.animator?.habit?.(habit) ?? false;
+      },
       audioPlay: (script, line) => audioGlue?.audio.dialogue?.play(script, line),
       voiceDuration: (sp, text) => (audioGlue?.audio as unknown as { voiceDuration?(s: string, t: string): number | undefined } | undefined)?.voiceDuration?.(sp, text),
-      tell: (who) => { const h: Record<string, string> = { 'char.nick_varelas': 'habit_ring', 'char.delphine_moore': 'habit_bracelet' }, ch = who === party.activeId ? body : castStage.bodies().find((b) => b.who === who)?.ch, a = (ch as unknown as { animator?: { habit?(n: string): boolean } } | undefined)?.animator; return !!h[who] && !!a?.habit?.(h[who]); }, // (movement's clips)
       lineSettled: (e) => { lineLog.push({ t: +(performance.now() / 1000).toFixed(1), ...e }); if (lineLog.length > 200) lineLog.shift(); if (e.how === 'cap' || e.how === 'error') console.warn(`dialogue line ${e.script}#${e.line} ended by ${e.how} (voice never settled)`); },
       preloadDialogue: (ids) => { void (audioGlue?.audio as unknown as { preloadDialogue?(i: string[]): Promise<void> } | undefined)?.preloadDialogue?.(ids); },
       gameplay: () => (gp?.g ?? null) as never,
@@ -2478,8 +2490,8 @@ async function main() {
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
-    // where the film will hand over: the lens of play is put there now, so that a last shot can land on it (a post stood in the first picture of the game)
-    if (ui.state === 'cutscene' && mode === 'onfoot' && !driving?.driving && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) {
+    // where the film will hand over: the lens of play is put there now, so that a last shot can land on it (a post stood in the first picture of the game); once more on the first frame of play, for a skipped scene sets him down only then
+    if ((ui.state === 'cutscene' || lastUiState === 'cutscene') && mode === 'onfoot' && !driving?.driving && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) {
       const key = `${player.pos.x.toFixed(1)},${player.pos.z.toFixed(1)},${player.heading.toFixed(1)}`; if (key !== handOver) { handOver = key; orbit.snap(player.pos, arrivalYaw(aroundHim, player.pos, player.heading, orbit.distance)); orbit.update(1 / 60, player.pos, { ...player.loco(), aiming: false }); }
     } else if (ui.state !== 'cutscene') handOver = '';
     if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
@@ -2891,7 +2903,7 @@ async function main() {
       contact!.begin(camera);
       for (const x of contact!.staged) if (x.vclass) car(x, x.vclass); else contact!.person(x);
       if (driving) for (const o of driving.cars) { const q = o.v.object; car({ x: q.position.x, y: q.position.y, z: q.position.z, yaw: Math.atan2(2 * (q.quaternion.w * q.quaternion.y + q.quaternion.x * q.quaternion.z), 1 - 2 * (q.quaternion.x ** 2 + q.quaternion.y ** 2)) }, o.vclass); }
-      if (traffic && sim && simReady) for (const v of sim.vehicles) car(v, v.vclass);
+      if (traffic && sim && simReady) for (const v of sim.vehicles) if (!cutHold?.hidden.has(v.id)) car(v, v.vclass);
       if (parked && !driving?.takenParked.size) for (const c of parkedList) car(c, c.vclass); else if (parked) for (const c of parkedList) if (!driving!.takenParked.has(c.id)) car(c, c.vclass);
       if (crowd) for (const p of crowdFeed as unknown as (Mover & { pose?: string; alive?: boolean; inVehicle?: unknown })[]) if (!p.pose && !p.inVehicle && p.alive !== false) contact!.person(p, (p as unknown as { id: number }).id);
       for (const c of companions) contact!.person(c.ch.object.position, -c.ch.object.id);

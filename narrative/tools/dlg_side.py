@@ -40,7 +40,7 @@ CAST = [
  dict(svc("char.harold_cho", "Harold Cho", 43, "Mrs. Cho's late husband, seen only on screen: a waiter with two lines in 'Pier Seventeen' (1949)", "On film only (died 1971)",
      ["Mister, on Ninth Avenue everybody's seen everybody.", "That I can do."],
      "A white waiter's jacket, a pencil behind his ear, a grin he can't keep off his face", note="Chinese-American, born 1906. He is 43 on screen. Seen only in the screening cutscene."), pronouns="he"),
- dict(svc("char.pier17_detective", "Det. Lt. Joe Mulvaney (the film's hero)", 40, "The detective in 'Pier Seventeen' (1949), an invented picture by Harrowgate Pictures", "On film only",
+ dict(svc("char.pier17_detective", "Det. Lt. Joe Mulvaney", 40, "The detective in 'Pier Seventeen' (1949), an invented picture by Harrowgate Pictures", "On film only",
      ["Seen this man?", "Coffee."],
      "A wide-brimmed fedora, a trench coat, a jaw like a bridge abutment", note="An invented 1940s contract player's role. Seen only in the screening cutscene."), pronouns="he"),
  svc("char.myrna_pelletier", "Myrna Pelletier", 61, "Owner of the Velvet Moon", "The Velvet Moon box office",

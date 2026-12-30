@@ -1,0 +1,34 @@
+{
+  "id": "trigger.street_nb_penny_more",
+  "volume": {
+    "at": "W 23rd St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "09:00",
+      "19:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ],
+    "dateRange": [
+      "1974-07-01",
+      "1974-07-07"
+    ]
+  },
+  "once": true,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_penny_more",
+      "at": "W 23rd St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

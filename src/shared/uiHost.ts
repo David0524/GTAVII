@@ -168,6 +168,8 @@ export interface CameraHost {
   /** The live gameplay pose (cinematics plan the hand-back from it). */
   gameplayPose(): { position: Vector3; quaternion: Quaternion; fov: number };
   readonly currentOwner: string;
+  /** true while the lens still flies back from a scene: the HUD waits for it */
+  readonly landing?: boolean;
 }
 export interface ActorHost {
   spawn(id: string, cast: string, pose: { x: number; y?: number; z: number; heading: number }): void;
@@ -315,7 +317,7 @@ export interface UiHost {
   witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];
   /** The set of the cutscene playing now, each frame (engine 506672a1 accepted): ambient pedestrians inside the set's
    *  radius or the camera-to-subject corridor are hidden (not despawned) so strangers don't stand in a scene; null clears. */
-  cutsceneSet?(set: { center: { x: number; z: number }; radius: number; corridor: [[number, number, number], [number, number, number]];
+  cutsceneSet?(set: { center: { x: number; z: number }; radius: number; /** the player's first look after the film, lens to lead: kept clear from the last shot on */ landing?: [[number, number, number], [number, number, number]]; corridor: [[number, number, number], [number, number, number]];
     /** crowd 'marks' (a populated interior, oversight P1): people are hidden only within markRadius of the cast's marks
      *  (where each actor stands this frame) or in the corridor; seated, lying, booth and queue occupants only in the
      *  corridor or right on a mark. center/radius still hold traffic. Unset: everyone inside radius, as before. */
@@ -323,6 +325,8 @@ export interface UiHost {
   /** Story-state decor flags raised while a cutscene plays (interiors' variants, e.g. cine.m02_crullers: the bakery box on
    *  the Corwin desk ledge); null clears them at the end. Transient: never written to the save. */
   cutsceneFlags?(flags: string[] | null): void;
+  /** a talk on foot is running in cut shots (engine/talkShot.ts): the HUD keeps out of the faces */
+  talkShot?(): boolean;
   /** Is the world drawn round the camera now (every chunk the view wants resident and drawn, shaders linked)? A cutscene
    *  holds its first frame behind black until it is (at most 20 s), so it never opens on an unstreamed grey screen. */
   sceneReady?(): boolean;
@@ -393,6 +397,8 @@ export interface UiHost {
   scene?: import('three').Scene;
   /** Stop and resume player control (cutscenes). */
   freezePlayer?(frozen: boolean): void;
+  /** the lead stands here now: a film left him somewhere else than it found him */
+  placePlayer?(at: { x: number; z: number; heading: number }): void;
   /** Engine performs the state change on a presentation's 'commit' cue (teleport, switch, time skip).
    *  Cinematics also forwards timeline cues here ('audio:<name>' for the audio stream, 'mission.*'). */
   commit?(cue: string, data?: unknown): void;

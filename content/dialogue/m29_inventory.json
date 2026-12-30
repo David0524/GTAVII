@@ -66,7 +66,7 @@
       "id": "l2e",
       "speaker": "char.bernard_ostrow",
       "emotion": "precise",
-      "text": "And a picture of a newspaper editor's brother-in-law drinking with Lisle.",
+      "text": "And a picture of a newspaper editor's brother-in-law leaving a bar with Lisle.",
       "requires": {
         "all": [
           "flag.editor_neutralised"

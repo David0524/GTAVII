@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_nb_ran_too",
+  "context": "Two commuters comparing methods.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "curious",
+      "text": "How do you know which track before they call it?",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "confident",
+      "text": "People run. I run with them. I've seen a lot of Trenton.",
+      "voice": "male",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

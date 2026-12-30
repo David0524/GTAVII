@@ -2,10 +2,10 @@
   "id": "npc.hired_firebug",
   "behaviour": "walker",
   "palette": [
-    "#2F2F2F",
-    "#696969"
+    "#C2A272",
+    "#2F2F2F"
   ],
-  "wardrobe": "Work clothes, cap pulled low.",
+  "wardrobe": "Tan work jacket, dark trousers, cap pulled low; Delphine names the jacket on the phone.",
   "props": [
     "two cans (unlabelled)"
   ],

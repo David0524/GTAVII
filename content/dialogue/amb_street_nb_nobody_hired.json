@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_nobody_hired",
+  "context": "Two office workers over the city news.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "reading",
+      "text": "The mayor says the city isn't hiring anybody.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "interested",
+      "text": "So the payroll's smaller?",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "reading on",
+      "text": "Bigger. Nobody can explain it. They'd have to hire somebody.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

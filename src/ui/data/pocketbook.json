@@ -47,6 +47,7 @@
       "when": {
         "missionOpen": "mission.dusk_on_broadway"
       },
+      "phone": "KLondike 5-0100",
       "update": {
         "when": {
           "missionDone": "mission.the_car"
@@ -63,7 +64,8 @@
       "note": "Thirty years in hotel laundry. Knows every coat that comes through my door.",
       "when": {
         "missionOpen": "mission.dusk_on_broadway"
-      }
+      },
+      "phone": "KLondike 5-0131"
     },
     {
       "id": "pb.t.bernard_ostrow",
@@ -125,7 +127,7 @@
         "when": {
           "missionDone": "mission.fire_watch"
         },
-        "note": "Kerosene, the back stairs, 3 a.m. We were awake. He wasn't ready."
+        "note": "Two cans, Thirty-First Street, 3 a.m. We were awake. He wasn't ready."
       }
     },
     {
@@ -166,7 +168,8 @@
       "note": "My rookie, once. Still believes in it. Don't ruin that.",
       "when": {
         "missionOpen": "mission.hack"
-      }
+      },
+      "phone": "KLondike 5-0100"
     },
     {
       "id": "pb.t.augie_lomax",
@@ -177,7 +180,8 @@
       "note": "Runs the racks on Seventh. Remembers me from the job. That's bad.",
       "when": {
         "missionOpen": "mission.surcharge"
-      }
+      },
+      "phone": "KLondike 5-0133"
     },
     {
       "id": "pb.t.dwayne_little",
@@ -232,7 +236,8 @@
       "note": "The face from 1971. A lawyer now. Lunches at the same table.",
       "when": {
         "missionOpen": "mission.contact_sheet"
-      }
+      },
+      "phone": "KLondike 5-0122"
     },
     {
       "id": "pb.t.marjorie_kell",
@@ -243,7 +248,8 @@
       "note": "Lisle's secretary, fifteen years. Saw my camera. Said nothing.",
       "when": {
         "missionOpen": "mission.contact_sheet"
-      }
+      },
+      "phone": "KLondike 5-0122"
     },
     {
       "id": "pb.t.ruth_calloway",
@@ -272,7 +278,8 @@
       "note": "Desk sergeant. Kept my file in his drawer, not downtown.",
       "when": {
         "missionOpen": "mission.yes"
-      }
+      },
+      "phone": "KLondike 5-0100"
     },
     {
       "id": "pb.t.earl_poole",
@@ -378,7 +385,8 @@
       "note": "Day clerk. Hands me the shift and the gossip.",
       "when": {
         "missionOpen": "mission.rewiring"
-      }
+      },
+      "phone": "KLondike 5-0131"
     },
     {
       "id": "pb.t.mei_lin_chow",
@@ -435,7 +443,8 @@
       "note": "Club member. Chambermaid. Sends $40 home every Friday. Her turn this month.",
       "when": {
         "missionOpen": "mission.the_club"
-      }
+      },
+      "phone": "KLondike 5-0168"
     },
     {
       "id": "pb.d.jimmy_brannock",
@@ -443,7 +452,7 @@
       "character": "char.jimmy_brannock",
       "name": "Det. Jimmy Brannock",
       "where": "Plainclothes car, 8th Ave & W 38th",
-      "note": "Brannock. Collector. Raised the tax to $25 a girl. Rule: count his visits.",
+      "note": "Brannock. Collector. Raised the tax to $25 a head. Rule: count his visits.",
       "when": {
         "missionOpen": "mission.the_club"
       }
@@ -488,7 +497,7 @@
       "character": "char.tina_mercado",
       "name": "Tina Mercado",
       "where": "Arden side of the strip",
-      "note": "Tina. My girl. Wants a beauty shop. Saving $11 a week, I checked.",
+      "note": "Tina. My friend. Wants a beauty shop. Saving $11 a week, I checked.",
       "when": {
         "missionOpen": "mission.the_club"
       },
@@ -497,7 +506,7 @@
         "when": {
           "missionDone": "mission.shoebox"
         },
-        "note": "She told me everything at Hanyang House. Still my girl. Rule: forgive once."
+        "note": "She told me everything at Hanyang House. Still my friend. Rule: forgive once."
       }
     },
     {
@@ -576,7 +585,8 @@
       "note": "Lisle. Lawyer for all of them. Two lines on every page are his.",
       "when": {
         "missionOpen": "mission.the_address"
-      }
+      },
+      "phone": "KLondike 5-0122"
     },
     {
       "id": "pb.n.eleni_varelas",
@@ -623,6 +633,7 @@
       "when": {
         "missionOpen": "mission.margin_call"
       },
+      "phone": "KLondike 5-0122",
       "update": {
         "when": {
           "missionDone": "mission.partners_meeting"
@@ -650,7 +661,8 @@
       "note": "Mrs. Kell. Lisle's door. Remembers every name I give her.",
       "when": {
         "missionOpen": "mission.margin_call"
-      }
+      },
+      "phone": "KLondike 5-0122"
     },
     {
       "id": "pb.n.mi_sook_baek",
@@ -705,7 +717,8 @@
       "note": "Augie. My partner on paper. The paper is thin.",
       "when": {
         "missionOpen": "mission.partners_meeting"
-      }
+      },
+      "phone": "KLondike 5-0133"
     },
     {
       "id": "pb.n.hector_villalba",
@@ -751,7 +764,8 @@
       "note": "The day clerk. Did not stand up when I came in.",
       "when": {
         "missionOpen": "mission.closing"
-      }
+      },
+      "phone": "KLondike 5-0131"
     },
     {
       "id": "pb.n.odessa_pruitt",
@@ -762,7 +776,8 @@
       "note": "Mrs. Pruitt. Tenant, thirty years. Looks at me like weather coming.",
       "when": {
         "missionOpen": "mission.carbon_copy"
-      }
+      },
+      "phone": "KLondike 5-0131"
     },
     {
       "id": "pb.n.carl_mayhew",
@@ -773,7 +788,8 @@
       "note": "Sgt. Mayhew. Teddy's old partner. A man paid to stand nearby.",
       "when": {
         "missionOpen": "mission.the_address"
-      }
+      },
+      "phone": "KLondike 5-0100"
     },
     {
       "id": "pb.n.delroy_tate",
@@ -846,7 +862,7 @@
       "character": "char.rizo_147",
       "name": "Ramón \"RIZO 147\" Ortiz",
       "where": "Stockroom, W 33rd St",
-      "note": "RIZO 147. Stock boy by day. His name is on half the trains.",
+      "note": "RIZO 147. Stock clerk by day. His name is on half the trains.",
       "when": {
         "sideFound": [
           "mission.side_rizo_147"
@@ -937,7 +953,7 @@
       "id": "pb.any.walter_feeney",
       "book": "any",
       "character": "char.walter_feeney",
-      "name": "Walter Feeney",
+      "name": "Leonard Feeney",
       "where": "Grand Central information booth",
       "note": "Mr. Feeney. Answers questions at the clock. Hears the ones not asked.",
       "when": {
@@ -955,6 +971,8 @@
       ],
       "mission": "mission.dusk_on_broadway",
       "title": "Dusk on Broadway",
+      "giver": "char.carl_mayhew",
+      "at": "loc.flatiron_prow",
       "note": "Mayhew wants to walk. Flatiron, 8:15. Wear the good shoes.",
       "done": "Walked. Listened. Said no.",
       "when": {
@@ -971,6 +989,8 @@
       ],
       "mission": "mission.night_desk",
       "title": "Night Desk",
+      "giver": "char.odessa_pruitt",
+      "at": "loc.corwin_hotel",
       "note": "Night desk, the Corwin. Sale notice on the board. Read it twice.",
       "done": "Met the floors. Prentiss came by. Hollis on 11 is a friend.",
       "when": {
@@ -987,6 +1007,8 @@
       ],
       "mission": "mission.hack",
       "title": "Hack",
+      "giver": "char.delroy_tate",
+      "at": "loc.penn_hack_stand",
       "note": "Delroy's cab tonight, Penn line. Three fares, one-ways only.",
       "done": "Three fares. Navarro waved me through Herald Square.",
       "when": {
@@ -1003,8 +1025,10 @@
       ],
       "mission": "mission.surcharge",
       "title": "Surcharge",
-      "note": "Day job for Feld. Racks on Seventh, 7 a.m.",
-      "done": "Racks moved. Paid the Carriers' envelope at Baek's. Augie knows me.",
+      "giver": "char.sam_feld",
+      "at": "loc.feld_loft",
+      "note": "Day job for Feld. Racks on Seventh, 8 a.m.",
+      "done": "Racks moved. Saw the envelope at Baek's. Augie knows me.",
       "when": {
         "missionOpen": "mission.surcharge"
       },
@@ -1019,7 +1043,9 @@
       ],
       "mission": "mission.contact_sheet",
       "title": "Contact Sheet",
-      "note": "Tail the lunch, 12:20. Bring the camera. Find the face.",
+      "giver": "char.bernard_ostrow",
+      "at": "loc.corwin_hotel",
+      "note": "Tail the lunch, 12:40. Bring the camera. Find the face.",
       "done": "Found him. Lisle. Then Mayhew in the Pennsylvania lobby.",
       "when": {
         "missionOpen": "mission.contact_sheet"
@@ -1035,8 +1061,10 @@
       ],
       "mission": "mission.the_club",
       "title": "The Club",
+      "giver": "char.rita_haines",
+      "at": "loc.arden_hotel",
       "note": "Payout night at Rita's. 1. Count. 2. Count again. 3. Claudette's turn.",
-      "done": "Paid out $380. Brannock raised the tax.",
+      "done": "Paid out $98. Brannock raised the tax.",
       "when": {
         "missionOpen": "mission.the_club"
       },
@@ -1051,6 +1079,8 @@
       ],
       "mission": "mission.yes",
       "title": "Yes",
+      "giver": "char.carmen_arce",
+      "at": "loc.corwin_hotel",
       "note": "Vacate notices on every door. Dinner at Mamá's, 7. Then Kearney.",
       "done": "Said yes. Shamrock Rail. Don't tell Mamá.",
       "when": {
@@ -1067,6 +1097,8 @@
       ],
       "mission": "mission.back_stairs",
       "title": "Back Stairs",
+      "giver": "char.marcus_teague",
+      "at": "loc.arden_hotel",
       "note": "Brannock's car, 8th & 38th. Get the picture. Rule: no flash twice.",
       "done": "One print. One flash too many. Out the back stairs.",
       "when": {
@@ -1084,8 +1116,10 @@
       ],
       "mission": "mission.independence_day",
       "title": "Independence Day",
+      "giver": "char.carl_mayhew",
+      "at": "loc.corwin_hotel",
       "note": "Fourth of July. Earl's stand, then the handover. Keep my eyes on it.",
-      "done": "Lonnie's crew took it. Lost them in Penn Station.",
+      "done": "Lonnie's crew tried for it. Lost them in Penn Station.",
       "when": {
         "missionOpen": "mission.independence_day"
       },
@@ -1100,8 +1134,10 @@
       ],
       "mission": "mission.five_am",
       "title": "Five A.M.",
+      "giver": "char.carl_mayhew",
+      "at": "loc.corwin_hotel",
       "note": "Flower District, 4:30 a.m. Collections before the trucks.",
-      "done": "Moretti said no. Baek said no again.",
+      "done": "Somebody cut Moretti's tires. Baek wants a receipt.",
       "when": {
         "missionOpen": "mission.five_am"
       },
@@ -1116,8 +1152,10 @@
       ],
       "mission": "mission.tax_day",
       "title": "Tax Day",
+      "giver": "char.tina_mercado",
+      "at": "loc.arden_hotel",
       "note": "Move the club money, 3 p.m. Brannock watching. Bauer's office.",
-      "done": "Moved it. Lonnie tailed me. Still all there: counted.",
+      "done": "Moved it. Lonnie tailed me. Eleven hundred light. Say nothing.",
       "when": {
         "missionOpen": "mission.tax_day"
       },
@@ -1133,7 +1171,9 @@
       ],
       "mission": "mission.lunch_counter",
       "title": "Lunch Counter",
-      "note": "Herald Square lunch counter, 12:20. Calloway.",
+      "giver": "char.ruth_calloway",
+      "at": "loc.corwin_hotel",
+      "note": "Herald Square lunch counter, 12:30. R.C.?",
       "done": "Decided. The counter knows what I said.",
       "when": {
         "missionOpen": "mission.lunch_counter"
@@ -1149,8 +1189,10 @@
       ],
       "mission": "mission.contact_prints",
       "title": "Contact Prints",
-      "note": "Build the file on Wurtz's unit. Earl, Ricky, Bauer. In that order.",
-      "done": "File thicker. Bauer's hands shake.",
+      "giver": "char.earl_poole",
+      "at": "loc.poole_shine",
+      "note": "Build the file on Wurtz's unit. Earl, then Ricky. In that order.",
+      "done": "File thicker. Ricky's hands shake.",
       "when": {
         "missionOpen": "mission.contact_prints"
       },
@@ -1165,6 +1207,8 @@
       ],
       "mission": "mission.cold_room",
       "title": "Cold Room",
+      "giver": "char.carl_mayhew",
+      "at": "loc.corwin_hotel",
       "note": "Fur District collections, 11 a.m. Learn the vaults.",
       "done": "Vaults mapped. Mayhew went pale at a name.",
       "when": {
@@ -1181,7 +1225,9 @@
       ],
       "mission": "mission.brownout",
       "title": "Brownout",
-      "note": "The power is failing. The vault does not care about Con Edison.",
+      "giver": "char.yiannis_doukas",
+      "at": "loc.hotel_pennsylvania",
+      "note": "The power is failing. The vault does not care about Confused Edison.",
       "done": "Ice trucks, favors, and a man at my door to collect.",
       "when": {
         "missionOpen": "mission.brownout"
@@ -1197,6 +1243,8 @@
       ],
       "mission": "mission.margin_call",
       "title": "Margin Call",
+      "giver": "char.eleni_varelas",
+      "at": "loc.varelas_loft",
       "note": "Whitlock at nine. Kallis at eleven. Lisle at one. Eat nothing.",
       "done": "Every offer was a knife with a bow on it.",
       "when": {
@@ -1214,6 +1262,8 @@
       ],
       "mission": "mission.the_lease",
       "title": "The Lease",
+      "giver": "char.delphine_moore",
+      "at": "loc.arden_hotel",
       "note": "W 37th St lease. The office on W 30th, 4 p.m.",
       "done": "Two bankers, one table. Nobody left with all of it.",
       "when": {
@@ -1232,6 +1282,8 @@
       ],
       "mission": "mission.cold_storage",
       "title": "Cold Storage",
+      "giver": "char.eleni_varelas",
+      "at": "loc.varelas_loft",
       "note": "Second brownout. The vault, 10 p.m.",
       "done": "Yiannis counted. The count did not match.",
       "when": {
@@ -1248,6 +1300,8 @@
       ],
       "mission": "mission.rewiring",
       "title": "Rewiring",
+      "giver": "char.odessa_pruitt",
+      "at": "loc.corwin_hotel",
       "note": "Corwin power cut. Get the floors cool. Check on Hollis.",
       "done": "Hollis is gone. The lobby didn't sleep.",
       "when": {
@@ -1264,7 +1318,9 @@
       ],
       "mission": "mission.partners_meeting",
       "title": "Partners' Meeting",
-      "note": "Partners' meeting, Lisle's office, 10 a.m.",
+      "giver": "char.howard_lisle",
+      "at": "loc.varelas_loft",
+      "note": "Partners' meeting, Lisle's office, 11 a.m.",
       "done": "I read the ledger upside down. My name, everywhere.",
       "when": {
         "missionOpen": "mission.partners_meeting"
@@ -1281,6 +1337,8 @@
       ],
       "mission": "mission.carbon_copy",
       "title": "Carbon Copy",
+      "giver": "char.bernard_ostrow",
+      "at": "loc.corwin_hotel",
       "note": "The ledger. Lisle's office after hours.",
       "done": "Done. Marjorie, Bernard, Delroy. Owe them all.",
       "when": {
@@ -1299,6 +1357,8 @@
       ],
       "mission": "mission.the_address",
       "title": "The Address",
+      "giver": "char.odessa_pruitt",
+      "at": "loc.corwin_hotel",
       "note": "The President's on every radio tonight. Stay near one.",
       "done": "Resignation night. Everybody sold somebody.",
       "when": {
@@ -1315,6 +1375,8 @@
       ],
       "mission": "mission.shoebox",
       "title": "Below Thirty-Fourth",
+      "giver": "char.marcus_teague",
+      "at": "loc.arden_hotel",
       "note": "Club money downtown, under 34th. 1. Token. 2. Train. 3. Hanyang House.",
       "done": "Delivered. Fought Brannock on the platform. Tina talked.",
       "when": {
@@ -1331,7 +1393,9 @@
       ],
       "mission": "mission.flip",
       "title": "Flip",
-      "note": "Calloway wants lunch. In Kastoria we say the fox also eats.",
+      "giver": "char.ruth_calloway",
+      "at": "loc.varelas_loft",
+      "note": "Calloway, Grand Central. In Kastoria we say the fox also listens.",
       "done": "A deal on the table. Villalba moved first.",
       "when": {
         "missionOpen": "mission.flip"
@@ -1347,6 +1411,8 @@
       ],
       "mission": "mission.the_car",
       "title": "The Car",
+      "giver": "char.pat_kearney",
+      "at": "loc.station_house",
       "note": "Mayhew's car, W 35th St, 10 p.m.",
       "done": "The truth, and Kearney's list.",
       "when": {
@@ -1364,6 +1430,8 @@
       ],
       "mission": "mission.fire_watch",
       "title": "Fire Watch",
+      "giver": "char.odessa_pruitt",
+      "at": "loc.corwin_hotel",
       "note": "Fire watch, the Corwin, 11 p.m. till light.",
       "done": "Nobody burned. Gus, Manny, Inez stood up.",
       "when": {
@@ -1381,6 +1449,8 @@
       ],
       "mission": "mission.exposure",
       "title": "Exposure",
+      "giver": "char.dennis_wurtz",
+      "at": "loc.arden_hotel",
       "note": "Wurtz squeezes the club and the showroom. Penn Station locker.",
       "done": "Tina chose. The locker's empty.",
       "when": {
@@ -1399,6 +1469,8 @@
       ],
       "mission": "mission.the_march",
       "title": "The March",
+      "giver": "char.odessa_pruitt",
+      "at": "loc.corwin_hotel",
       "note": "March, 10 a.m. Corwin steps to Herald Square.",
       "done": "We walked. They counted us. We counted more.",
       "when": {
@@ -1415,6 +1487,8 @@
       ],
       "mission": "mission.the_ledger",
       "title": "The Ledger",
+      "giver": "char.bernard_ostrow",
+      "at": "loc.corwin_hotel",
       "note": "The ledger. Who gets it. Decide tonight.",
       "done": "Decided. For the record, I'd do it again.",
       "when": {
@@ -1431,6 +1505,8 @@
       ],
       "mission": "mission.closing",
       "title": "Closing",
+      "giver": "char.eleni_varelas",
+      "at": "loc.varelas_loft",
       "note": "Closing, 10 a.m. Bring the pen. Mrs. Pruitt will be there.",
       "done": "Signed what I signed. In front of her.",
       "when": {
@@ -1446,7 +1522,9 @@
         "char.delphine_moore"
       ],
       "mission": "mission.lease",
-      "title": "Lease",
+      "title": "The Vote",
+      "giver": "char.claudette_bijou",
+      "at": "loc.arden_hotel",
       "note": "The shop on my terms. 2 p.m. Bring the book.",
       "done": "On my terms. Counted twice.",
       "when": {
@@ -1465,8 +1543,10 @@
       ],
       "mission": "mission.labor_day",
       "title": "Labor Day",
+      "giver": "char.teddy_arce",
+      "at": "loc.varelas_loft",
       "note": "Labor Day. Garment District to the Flatiron. Don't stop.",
-      "done": "The prow at dawn. Still here.",
+      "done": "The prow, past midnight. Still here.",
       "when": {
         "missionOpen": "mission.labor_day"
       },
@@ -1481,7 +1561,7 @@
       ],
       "mission": "mission.side_bench_mirror",
       "title": "Mirror on the Next Bench",
-      "note": "Madison Square Park chess tables (E 24th St side)",
+      "note": "Madison Square Park, the chess tables by E 24th St",
       "side": true,
       "when": {
         "sideFound": "mission.side_bench_mirror"
@@ -1523,6 +1603,22 @@
       }
     },
     {
+      "id": "pb.side.side_buckwheat",
+      "books": [
+        "any"
+      ],
+      "mission": "mission.side_buckwheat",
+      "title": "Buckwheat",
+      "note": "Hanyang House, W 32nd St",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_buckwheat"
+      },
+      "strike": {
+        "missionDone": "mission.side_buckwheat"
+      }
+    },
+    {
       "id": "pb.side.side_bulldog_scoop",
       "books": [
         "char.teddy_arce"
@@ -1561,7 +1657,7 @@
       ],
       "mission": "mission.side_caption",
       "title": "Caption Wanted",
-      "note": "A hotel bar off W 44th St",
+      "note": "A hotel bar off W 43rd St",
       "side": true,
       "when": {
         "sideFound": "mission.side_caption"
@@ -1642,7 +1738,7 @@
       ],
       "mission": "mission.side_club_ious",
       "title": "The Club's Last IOUs",
-      "note": "Bus terminal lockers, a church, a train station",
+      "note": "Penn Station lockers, a church, a mailbox",
       "side": true,
       "when": {
         "sideFound": "mission.side_club_ious"
@@ -1658,7 +1754,7 @@
       ],
       "mission": "mission.side_collections_marked",
       "title": "Marked Money",
-      "note": "Collection stops (activity.collections)",
+      "note": "The collection stops",
       "side": true,
       "when": {
         "sideFound": "mission.side_collections_marked"
@@ -1674,7 +1770,7 @@
       ],
       "mission": "mission.side_coop_thief",
       "title": "Who Took the Champion?",
-      "note": "Roofs over W 29th St",
+      "note": "W 29th St & 8th Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_coop_thief"
@@ -1690,7 +1786,7 @@
       ],
       "mission": "mission.side_corner_pocket",
       "title": "Corner Pocket",
-      "note": "Corner Pocket Billiards, over a W 41st St storefront (invented)",
+      "note": "Corner Pocket Billiards, over a W 40th St storefront",
       "side": true,
       "when": {
         "sideFound": "mission.side_corner_pocket"
@@ -1802,7 +1898,7 @@
       ],
       "mission": "mission.side_ev_no_radio",
       "title": "No Radio",
-      "note": "W 25th St & 10th Ave",
+      "note": "W 25th St & 9th Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_ev_no_radio"
@@ -1851,7 +1947,7 @@
       ],
       "mission": "mission.side_fight_door",
       "title": "Fight Night at the Garden",
-      "note": "Madison Square Garden (invented fight cards)",
+      "note": "Madison Square Garden",
       "side": true,
       "when": {
         "sideFound": "mission.side_fight_door"
@@ -1899,7 +1995,7 @@
       ],
       "mission": "mission.side_garden_runaway",
       "title": "The Runaway from the Garden",
-      "note": "Madison Square Garden ramp (W 31st St) / Seventh Ave up to W 37th St",
+      "note": "From the Garden's ramp on W 31st St up Seventh Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_garden_runaway"
@@ -1948,7 +2044,7 @@
       ],
       "mission": "mission.side_hack_license",
       "title": "Getting Licensed",
-      "note": "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth",
+      "note": "The taxi bureau, Kehoe's office, a doctor, a photo booth",
       "side": true,
       "when": {
         "sideFound": "mission.side_hack_license"
@@ -1996,7 +2092,7 @@
       ],
       "mission": "mission.side_high_line",
       "title": "Freight on the High Line",
-      "note": "The elevated freight line (the High Line) over W 30th St at 10th Ave",
+      "note": "The High Line over W 30th St at 10th Ave, seen from the end of the block",
       "side": true,
       "when": {
         "sideFound": "mission.side_high_line"
@@ -2029,7 +2125,7 @@
       ],
       "mission": "mission.side_hollis_postcards",
       "title": "Hollis's Postcards",
-      "note": "Pawnshops, fences, the Corwin, Earl's stand, the Royal (20 hidden across the core)",
+      "note": "Pawnshops, fences, the Corwin, Earl's stand, the Royal. Twenty of them",
       "side": true,
       "when": {
         "sideFound": "mission.side_hollis_postcards"
@@ -2071,13 +2167,29 @@
       }
     },
     {
+      "id": "pb.side.side_last_pan_roast",
+      "books": [
+        "any"
+      ],
+      "mission": "mission.side_last_pan_roast",
+      "title": "The Last Pan Roast",
+      "note": "The Oyster Room, Grand Central lower level",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_last_pan_roast"
+      },
+      "strike": {
+        "missionDone": "mission.side_last_pan_roast"
+      }
+    },
+    {
       "id": "pb.side.side_last_train",
       "books": [
         "any"
       ],
       "mission": "mission.side_last_train",
       "title": "Last Train Home",
-      "note": "Subway platforms (subway.json)",
+      "note": "Subway platforms",
       "side": true,
       "when": {
         "sideFound": "mission.side_last_train"
@@ -2167,13 +2279,29 @@
       }
     },
     {
+      "id": "pb.side.side_night_owl_special",
+      "books": [
+        "any"
+      ],
+      "mission": "mission.side_night_owl_special",
+      "title": "Night Owl Special",
+      "note": "The Penny Lantern, W 23rd St & 9th Ave",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_night_owl_special"
+      },
+      "strike": {
+        "missionDone": "mission.side_night_owl_special"
+      }
+    },
+    {
       "id": "pb.side.side_night_rate_stunts",
       "books": [
         "any"
       ],
       "mission": "mission.side_night_rate_stunts",
       "title": "Night Rate: Stunt Driver",
-      "note": "The NIGHT RATE shoot at W 41st St & the west edge (boundaries.json)",
+      "note": "The NIGHT RATE shoot, W 41st St, far west end",
       "side": true,
       "when": {
         "sideFound": "mission.side_night_rate_stunts"
@@ -2200,6 +2328,54 @@
       }
     },
     {
+      "id": "pb.side.side_october_desk",
+      "books": [
+        "char.nick_varelas"
+      ],
+      "mission": "mission.side_october_desk",
+      "title": "The Heavy One",
+      "note": "The Varelas office, then the Corwin",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_october_desk"
+      },
+      "strike": {
+        "missionDone": "mission.side_october_desk"
+      }
+    },
+    {
+      "id": "pb.side.side_october_envelope",
+      "books": [
+        "char.delphine_moore"
+      ],
+      "mission": "mission.side_october_envelope",
+      "title": "Fifty-Five Apiece",
+      "note": "The shop on W 37th St, or the Arden",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_october_envelope"
+      },
+      "strike": {
+        "missionDone": "mission.side_october_envelope"
+      }
+    },
+    {
+      "id": "pb.side.side_october_reunion",
+      "books": [
+        "char.teddy_arce"
+      ],
+      "mission": "mission.side_october_reunion",
+      "title": "The Reunion",
+      "note": "The Corwin, W 31st St",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_october_reunion"
+      },
+      "strike": {
+        "missionDone": "mission.side_october_reunion"
+      }
+    },
+    {
       "id": "pb.side.side_old_beat",
       "books": [
         "char.teddy_arce"
@@ -2222,7 +2398,7 @@
       ],
       "mission": "mission.side_otb_tips",
       "title": "The Teletrack Tip",
-      "note": "Eighth Avenue Teletrack (invented OTB parlor)",
+      "note": "Eighth Avenue Teletrack",
       "side": true,
       "when": {
         "sideFound": "mission.side_otb_tips"
@@ -2254,7 +2430,7 @@
       ],
       "mission": "mission.side_own_business",
       "title": "Own a Business",
-      "note": "Businesses for sale (economy.json)",
+      "note": "Businesses for sale",
       "side": true,
       "when": {
         "sideFound": "mission.side_own_business"
@@ -2350,7 +2526,7 @@
       ],
       "mission": "mission.side_platform_dip",
       "title": "The Dip at Rush Hour",
-      "note": "Penn Station IND platform (8th Ave)",
+      "note": "Penn Station, the Eighth Avenue platform",
       "side": true,
       "when": {
         "sideFound": "mission.side_platform_dip"
@@ -2366,7 +2542,7 @@
       ],
       "mission": "mission.side_practice_chair",
       "title": "The Practice Chair",
-      "note": "A barbershop on W 38th St (invented)",
+      "note": "A barbershop on W 38th St",
       "side": true,
       "when": {
         "sideFound": "mission.side_practice_chair"
@@ -2414,7 +2590,7 @@
       ],
       "mission": "mission.side_rent_day",
       "title": "Rent Day",
-      "note": "Nick's properties (the W 29th building, W 37th storefront, the Corwin)",
+      "note": "W 29th St, W 37th St, the Corwin",
       "side": true,
       "when": {
         "sideFound": "mission.side_rent_day"
@@ -2462,7 +2638,7 @@
       ],
       "mission": "mission.side_runaway_cab",
       "title": "Nobody at the Wheel",
-      "note": "A fleet cab garage, W 33rd St near 10th Ave",
+      "note": "A fleet cab garage, W 35th St between 8th & 9th Aves",
       "side": true,
       "when": {
         "sideFound": "mission.side_runaway_cab"
@@ -2478,7 +2654,7 @@
       ],
       "mission": "mission.side_runaway_rack",
       "title": "Runaway Rack",
-      "note": "W 37th St hill toward 9th Ave (terrain)",
+      "note": "The W 37th St hill toward 9th Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_runaway_rack"
@@ -2606,7 +2782,7 @@
       ],
       "mission": "mission.side_telegrams",
       "title": "The Last Telegrams",
-      "note": "A telegraph office on W 34th St (invented)",
+      "note": "A telegraph office on W 34th St",
       "side": true,
       "when": {
         "sideFound": "mission.side_telegrams"
@@ -2632,6 +2808,22 @@
       }
     },
     {
+      "id": "pb.side.side_the_pot",
+      "books": [
+        "char.teddy_arce"
+      ],
+      "mission": "mission.side_the_pot",
+      "title": "The Pot",
+      "note": "Penn South, the Corwin and W 29th St",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_the_pot"
+      },
+      "strike": {
+        "missionDone": "mission.side_the_pot"
+      }
+    },
+    {
       "id": "pb.side.side_three_am_phone",
       "books": [
         "any"
@@ -2654,7 +2846,7 @@
       ],
       "mission": "mission.side_tin_birds",
       "title": "Tin Birds on Thirty-First",
-      "note": "Importers' storefronts, E 31st St (novelty wholesale, the early Korean shops on 32nd)",
+      "note": "Importers' storefronts, E 31st St",
       "side": true,
       "when": {
         "sideFound": "mission.side_tin_birds"
@@ -2767,7 +2959,7 @@
       ],
       "mission": "mission.side_wrong_bag",
       "title": "Wrong Bag",
-      "note": "A laundromat, W 22nd St & 10th Ave",
+      "note": "A laundromat, W 22nd St & 9th Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_wrong_bag"
@@ -2937,7 +3129,7 @@
       "book": "any",
       "place": "loc.eighth_ave_cafeteria",
       "name": "Royal Cafeteria",
-      "at": "8th Ave & W 40th St",
+      "at": "8th Ave & W 41st St",
       "waypoint": "loc.eighth_ave_cafeteria",
       "when": {
         "placeFound": "loc.eighth_ave_cafeteria"

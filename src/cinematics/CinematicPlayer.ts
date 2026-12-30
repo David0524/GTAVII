@@ -181,7 +181,7 @@ export class CinematicPlayer {
     this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m), (sp, tx, em) => this.host.voiceDuration?.(sp, tx, em), plays());
     this.tl = this.rebuild();
     if (!this.tl.shots.length) throw new Error(`cutscene ${id}: no shot plays in this state`);
-    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipKey.reset(); this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
+    this.t = opts.startAt ?? 0; this.playing = true; this.setDown = false; this.paused = !!opts.paused; this.skipKey.reset(); this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
     this.host.playerVisible?.(false);
     this.spawnActors();
@@ -250,9 +250,22 @@ export class CinematicPlayer {
    * left them. With ActorHost.handOff the same body carries on; otherwise the engine gets an actor.handoff cue
    * with the exact pose and spawns the live one there. (Fixes "Mayhew vanishes at the blend".)
    */
+  /** The lead plays on from where the film leaves him (cast `after: 'player'`). Set down as the last shot begins, unseen: that shot flies into the
+   *  lens of play, which has to hang behind his new place already. */
+  private setDown = false;
+  private leadLands(tl: Timeline) {
+    if (this.setDown) return; this.setDown = true;
+    for (const [id, c] of Object.entries(this.scene?.cast ?? {})) if (c.after === 'player') { const a = tl.actor(id, tl.duration); if (a) this.host.placePlayer?.({ x: a.x, z: a.z, heading: a.heading }); }
+  }
+  /** The strip of street behind the lead that the lens of play looks through first. */
+  private firstLook(tl: Timeline): [V3, V3] | undefined {
+    const lead = Object.entries(this.scene?.cast ?? {}).find(([, c]) => c.after === 'player')?.[0], l = lead ? tl.actor(lead, tl.duration) : null;
+    return l ? [[l.x + Math.sin(l.heading) * 5.4, 0, l.z + Math.cos(l.heading) * 5.4], [l.x - Math.sin(l.heading) * 1.5, 0, l.z - Math.cos(l.heading) * 1.5]] : undefined;
+  }
   private handOffCast(tl: Timeline) {
-    const A = this.host.actors;
+    const A = this.host.actors; this.leadLands(tl);
     for (const [id, c] of Object.entries(this.scene!.cast ?? {})) {
+      if (c.after === 'player') { A?.despawn(id); continue; }
       const after = c.after ?? 'despawn', a = tl.actor(id, tl.duration);
       if (after !== 'despawn' && a) {
         const pose = { x: a.x, z: a.z, heading: a.heading, y: a.y ?? groundY(a.x, a.z) };
@@ -508,6 +521,7 @@ export class CinematicPlayer {
   /** Pose the camera, actors and film layer for the current time. */
   private apply(dt: number) {
     const tl = this.tl!, si = tl.shotIndexAt(this.t), shot = tl.shots[si];
+    if (si === this.tl!.shots.length - 1 && shot.camera?.toGameplay && !this.warmUntil && this.playing) this.leadLands(this.tl!);
     if (this.castShot !== si) { this.castShot = si; if (this.recast) { this.recast = false; for (const id of Object.keys(this.scene!.cast ?? {})) this.host.actors?.despawn(id); this.spawnActors(); } }
     const gp = this.gameplayPose(), joins = !!gp && !!(shot.camera?.fromGameplay || shot.camera?.toGameplay);
     const pose = tl.camera(this.t, joins ? { ...gp!, apart: this.isApart(shot, gp!.pos) } : gp); this.pose = pose;
@@ -525,7 +539,9 @@ export class CinematicPlayer {
         const a = this.scene?.anchor ?? { x: pose.look[0], z: pose.look[2] }, r = this.scene?.setRadius;
         const byMarks = r !== undefined || !!this.scene?.interior;
         const marks = byMarks && this.tl ? this.tl.actorIds.map((id) => this.tl!.actor(id, this.t)).filter((m): m is NonNullable<typeof m> => !!m).map((m) => ({ x: m.x, z: m.z })) : undefined;
-        this.host.cutsceneSet({ center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look], ...(byMarks ? { crowd: 'marks' as const, marks, markRadius: r ?? 3.5 } : {}) });
+        // the last shot lands in the lens of play: the street behind the lead is cleared for it on the same cut (a crowd at the light stood between him and the player's first look)
+        const landing = shot.camera?.toGameplay && si === this.tl!.shots.length - 1 ? this.firstLook(tl) : undefined;
+        this.host.cutsceneSet({ ...(landing ? { landing } : {}), center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look], ...(byMarks ? { crowd: 'marks' as const, marks, markRadius: r ?? 3.5 } : {}) });
       }
       cam.up.set(0, 1, 0); cam.lookAt(pose.look[0], pose.look[1], pose.look[2]);
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
@@ -654,7 +670,10 @@ export class CinematicPlayer {
     if (this.cam) {
       this.cam.clearViewOffset(); this.cam.fov = this.restoreFov; this.cam.updateProjectionMatrix();
       // landed on the gameplay pose already -> hand back with no blend; otherwise a short blend (never a black frame)
-      this.host.camera!.release(!(last.camera?.toGameplay && this.apart) && (skipped || !last.camera?.toGameplay) ? 0.9 : 0);
+      // a scene skipped from afar (the crane over the park) cuts: 0.9 s through a hundred meters of houses is no way back
+      const at = this.cam.position, landing = skipped ? this.firstLook(tl) : undefined, far = !!landing && Math.hypot(at.x - landing[0][0], at.y - 1.7, at.z - landing[0][2]) > 12;
+      if (landing) { this.host.cutsceneSet?.(null); this.host.cutsceneSet?.({ landing, center: { x: landing[1][0], z: landing[1][2] }, radius: 0, corridor: landing }); } // whoever stood there steps aside for a skip too
+      this.host.camera!.release(!far && !(last.camera?.toGameplay && this.apart) && (skipped || !last.camera?.toGameplay) ? 0.9 : 0);
       this.cam = null;
     }
     this.setMono(false); this.faceShot = ''; this.evShot = ''; this.shotEV = 0; this.apartShot = '';

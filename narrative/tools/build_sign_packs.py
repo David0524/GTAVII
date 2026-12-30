@@ -237,7 +237,7 @@ TURNPIKE NUNS|Exact change. No mercy.|biker|new_rotterdam
 HELL HAS NO HUBCAPS|He went to Newark for parts. He came back in them.|car chase|little_valor
 RENALDO COLLECTS|God forgives. Renaldo has a list.|western|little_valor
 A COFFIN FULL OF LIRA|Everybody digs for something.|western|little_valor
-THE TOLL COLLECTOR|Fifty cents. Or else.|thriller|new_rotterdam
+EXACT CHANGE ONLY|Fifty cents. Or else.|thriller|new_rotterdam
 SWEDISH FILING CLERKS|They put everything in order. Slowly.|foreign|pharaoh
 STOCKHOLM NIGHT SCHOOL|The class nobody cuts.|foreign|pharaoh
 THE MUMMY'S LANDLORD|Three thousand years behind on the rent.|horror|comet
@@ -268,7 +268,7 @@ ballyhoo|HOT ASPHALT/SWITCHYARD/MOTORCYCLE WIDOWS|FIRST RUN · SECOND THOUGHTS
 little_valor|HELL HAS NO HUBCAPS/RENALDO COLLECTS/A COFFIN FULL OF LIRA|ACTION · WESTERNS · ALL SEATS $1
 madrigal|THE BRASS FIST/THE 37TH BUCKET/DRAGON MEETS DENTIST|3 KUNG FU HITS · CONTINUOUS
 daphne|BLOOD MOON OVER BAYONNE/WIDOW OF WEEHAWKEN/THE CRAWLING LAUNDRY|3 HORROR HITS · NURSE ON DUTY
-new_rotterdam|SHERIFF OF PARAMUS/TURNPIKE NUNS/THE TOLL COLLECTOR|BALCONY OPEN · MOSTLY
+new_rotterdam|SHERIFF OF PARAMUS/TURNPIKE NUNS/EXACT CHANGE ONLY|BALCONY OPEN · MOSTLY
 palisade|THE GIANT CLAM/BRAIN WON'T MOVE OUT/ACCOUNTANT WITH ONE FIST|3 FEATURES · SLEEP AT OWN RISK
 equality|ONE-LUNG BOXER OF NYACK/BULLETS DON'T TIP/NO PARKING ON SUNDAY|SECOND RUN · SAME BULLETS
 glee|THE NIGHT PLUMBER/OVERTIME AT THE OFFICE/HOUSE CALLS ONLY|ADULTS ONLY · NO REFUNDS
@@ -317,7 +317,7 @@ grandee_cafeteria|The Grandee Cafeteria|cafeteria|GRANDEE CAFETERIA · ALL NIGHT
 steam_table|Steam Table Sam's|cafeteria|STEAM TABLE SAM'S · HOT MEALS|ROAST BEEF $1.65/IT WAS WARM AT NOON
 deuce_donut|Dunkmore Donuts|cafeteria|DUNKMORE DONUTS · COFFEE|COFFEE 20¢/HOLES FREE WITH ATTITUDE
 papaya_pete|Papaya Pete's|cafeteria|PAPAYA PETE'S · FRANKS 35¢|GOOD FOR THE STOMACH/WHOSE, WE DON'T SAY
-slice_heaven|Slice of Naples|cafeteria|SLICE OF NAPLES · PIZZA|SLICE 35¢/FOLD IT LIKE AN ADULT
+slice_heaven|Mount Mozzarella|cafeteria|MOUNT MOZZARELLA · PIZZA|SLICE 35¢/FOLD IT LIKE AN ADULT
 chop_suey_loft|Golden Ladle|cafeteria|GOLDEN LADLE · CHOW MEIN · 2ND FL.|LUNCH $1.35/STAIRS ARE THE APPETIZER
 wax_drawer|The Wax Drawer|record shop|THE WAX DRAWER · 45s · LPs|45s 79¢/NO, WE WON'T HUM IT
 soul_shelf|Soul Shelf|record shop|SOUL SHELF · R&B · GOSPEL|SPEAKER'S OUTSIDE/CASH IS INSIDE
@@ -392,6 +392,7 @@ penn.menu|loc.hotel_pennsylvania|menu|Carmine Room tables|0.22x0.34|THE CARMINE 
 penn.tent_card|loc.hotel_pennsylvania|table card|lobby tables|0.12x0.16|THIS TABLE IS RESERVED/FOR GUESTS OF THE HOTEL./WE CAN TELL.|always|printed
 penn.staff_door|loc.hotel_pennsylvania|notice|staff entrance, W 33rd|0.30x0.40|EMPLOYEES ONLY/BAGS WILL BE LOOKED IN/SMILE BEGINS AT THIS DOOR|M6|stencil
 penn.staff_rota|loc.hotel_pennsylvania|rota|inside the staff entrance|0.28x0.40|HOUSEKEEPING — SUN. JUNE 30/FL. 6 . . . CLAUDETTE/FL. 7 . . . BERNICE/FL. 8 . . . CLAUDETTE/FL. 9 . . . SEE CLAUDETTE|M6|typed
+arden.car_list|interior.arden_lobby|handwritten card|behind the bar, beside the register|0.13x0.20|DON'T GET IN/BLUE SEDAN, JERSEY, SMILES/GREEN WAGON, NO BACK HANDLES/TAN COUPE, SAYS HE'S A COP/ASK RITA|always|many hands, two pens
 arden.prices|interior.arden_lobby|bar prices|behind the bar|0.40x0.50|BEER 50¢/WHISKEY $1/HIGHBALL $1.25/CLUB SODA 50¢/OPINIONS EXTRA|always|chalk, Rita
 arden.no_credit|interior.arden_lobby|sign|over the register|0.30x0.14|NO CREDIT — RITA/NOT YOU EITHER|always|Rita, lipstick pencil
 arden.back_table|interior.arden_lobby|reserved card|the back table|0.12x0.08|RESERVED/SUNDAYS/SEWING CIRCLE|M6|Rita
@@ -493,7 +494,7 @@ grudges|GRUDGE'S/A NICKEL, IF WE MUST|Roof of 1515 Broadway: lit capitals 6 m hi
 mono|MONO/STEREO NEXT YEAR|Roof of 1600 Broadway, behind the north end: four white capitals on black, again upright on both sides. The second line only small.
 gold_squeal|GOLD SQUEAL/ALMOST FRENCH|Seventh Ave at W 46th, over the shoe store: rose script tubes, bottle, saucer glass. The bubbles go down.
 sheep_board|SHEEP BOARD OF AMERICA/IT ITCHES BECAUSE IT CARES|Broadway at W 46th, beside the Victoria: black board, white capitals, one unamused sheep.
-winceton|WINCETON/SOMEBODY HAD TO|A painted face 9 m high, mouth in an O. Nothing comes out: the ring machine has been broken for years. Spare: the hotel with the real smoking sign was gone by 1974, so put it elsewhere or leave it out.
+winceton|WINCETON/SOMEBODY HAD TO|A painted face 9 m high, mouth in an O. A steam box behind it blows a ragged white ring about once a minute, which drifts off over the square; one in five is only a cough. Over the clothier, W 44th St: a real smoking sign still worked there around 1974 (building research 2).
 marlbrawl|MARLBRAWL/SMOKE FIRST, SWING LATER|A cowboy with a black eye, cut out against the sky. The hat brim is outlined in bulbs, four of them dead.
 ghoul|GHOUL MENTHOLS/COLDER THAN YOU|Pale green neon round a pale man, smiling. The smile flickers.
 seagrumps|SEAGRUMP'S CANADIAN/NORTH OF SORRY|Top of the north end at W 47th: script tubes drawn fresh on blue-gray. A moose looks away; every minute its eye moves back.
@@ -518,7 +519,7 @@ the_long_invoice|THE LONG INVOICE|Forty a day. Hats extra.|private eye, brown an
 swell_swell_swell|SWELL, SWELL, SWELL|1934. Nobody eats. Everybody taps.|nostalgia musical, silver and peach, forty legs and one shoe missing
 the_basement_knows_latin|THE BASEMENT KNOWS LATIN|So does the furnace.|devil picture, black, a cellar door with light under it; adults only in the picture
 willa_storm_collects|WILLA STORM COLLECTS|The block called. She picked up.|action, orange and purple, a woman of forty in a white suit with a telephone
-badge_in_his_boot|BADGE IN HIS BOOT|Nobody at the station knows him. Good.|undercover policeman, the tall black and white portrait at the 45th Street end; a gray-bearded man of fifty in glasses and a knit cap, no actor's likeness
+badge_in_his_boot|BADGE IN HIS BOOT|Nobody at the station knows him. Good.|undercover policeman, the tall black and white portrait at the 45th Street end; a heavy, clean-shaven man of fifty-five on a locker-room bench, pulling on a boot with a shield in it, no actor's likeness
 seven_slow_punches|SEVEN SLOW PUNCHES|He told you they were coming.|kung fu, Embassy double bill, first line
 crane_owes_tiger|CRANE OWES TIGER|With interest.|kung fu, Embassy double bill, second line
 record board
@@ -540,23 +541,23 @@ recruiting|U.S. ARMED FORCES/RECRUITING|.|booth on the 43rd Street island: plain
 '''
 # real houses keep their names (user, 2 Dec 2026: iconic places stay). name | kind | sign | summer 1974 | rule
 REALHOUSES = '''
-Palace|stage|PALACE|Lorelei, January 27 to November 3 (exteriors 8)|.
+Palace|stage|PALACE|BIG TIPPER (invented; the real show ran January 27 to November 3)|big board: BIG TIPPER · SHE LEAVES THEM TWENTY PER CENT; painted picture, see the note on shows
 Astor|movie house, closed|ASTOR|closed since May 30, 1972; FLEA MARKET on the old marquee, in photographs|the block-long board stands above it
 Victoria|movie house|VICTORIA|open, in photographs|invented films only
 Criterion|movie house|CRITERION|not researched|invented films only
 Loew's State|movie house|STATE|not researched|only STATE on the sign: the first word is a company
 Embassy|movie house|EMBASSY|a kung fu double bill, in photographs|ours: Seven Slow Punches and Crane Owes Tiger
 DeMille|movie house|DEMILLE|not researched|name of a real person: plain letters, no picture, no joke
-Morosco|stage|MOROSCO|A Moon for the Misbegotten; break July 13 to September 3|.
+Morosco|stage|MOROSCO|THE SILENT SUPPER (invented); dark July 13 to September 3 like the real one|.
 Bijou|stage|BIJOU|not found|.
 Helen Hayes|stage|HELEN HAYES|not found|name of a real person, living in 1974: plain letters, no picture, no joke
 Music Box|stage|MUSIC BOX|nothing listed February to October 1974|dark
-Imperial|stage|IMPERIAL|Pippin|.
-Plymouth Theater|stage|PLYMOUTH|Good Evening; its end wasn't checked|.
-Royale|stage|ROYALE|Grease|.
+Imperial|stage|IMPERIAL|NEPHEW! (invented)|.
+Plymouth Theater|stage|PLYMOUTH|MIND THE DOORS (invented)|.
+Royale|stage|ROYALE|DUCKTAIL (invented)|.
 Booth|stage|BOOTH|not researched|.
 Shubert|stage|SHUBERT|not researched|the theater's name only, never the company's
-46th Street|stage|46TH STREET|Raisin|.
+46th Street|stage|46TH STREET|SIX IN TWO ROOMS (invented)|.
 Hotel Piccadilly|hotel|HOTEL PICCADILLY|not researched|plain letters, no crest
 '''
 # Broadway and Seventh Ave round Times Square, sidewalk to roof (oversight, 24 Dec). kind lines have one field.
@@ -622,9 +623,17 @@ newspapers|OUT OF TOWN PAPERS|YOUR HOMETOWN. STILL THERE|racks to the curb, one 
 shirts|COLLAR & HOLLER|LOUD, LOUDER, FINAL SALE|wide collars on headless forms
 cameras|FLASH IN THE PAN|IF IT'S IN THE WINDOW, IT WORKED|price cards on every camera
 nuts|HOT CASHEW HARRIET|SHE ROASTS. YOU PAY|copper kettle in the window, steam
-records|SPIN CYCLE RECORDS|NOW PLAYING: TOO LOUD|speaker over the door
+records|SKIP & REPEAT|NOW PLAYING: TOO LOUD|speaker over the door
 books|BACK ROOM BOOKS|ADULTS ONLY. THE FRONT IS COOKBOOKS|painted-over glass, a plain card
 juice_stand|THE LONG STRAW|COCONUT 30¢. NO COCONUTS SEEN|a counter open to the street, paper palm trees
+burlesk_house|LAST GLOVE|LIVE ON STAGE · IT TAKES HOURS|1555 Broadway (game house 920210), live burlesque; upright sign BURLESK. Bulbs round the name, letters and a long glove in neon, no figure
+five_and_ten_square|SMALL CHANGE|5 · 10 · 25 · IT ADDS UP|1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten
+dead_shoe_store|WELL HEELED|GONE. LETTERS STAYED|game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the first E fallen off
+shoe_corner|LOOSE LACES|PAIRS $9.95. SINGLES, ASK|1552 Broadway, W 46th St corner, under the champagne sign (game house 920203), blue neon
+savings_corner|MATTRESS SAVINGS BANK|NOW WITHOUT THE LUMPS. 5 1/4%|1568 Broadway, W 47th St corner (game house 920214), bronze capitals on stone
+cuckoo_house|HALF PAST VEAL|SCHNITZEL · BEER · CLOCK|Broadway, beside the Embassy (exteriors 8, after a picture of 1975): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late
+bumpers_arcade|BUMPERS|SOUVENIRS · SKILL · CHANGE|1565 Broadway (game house 920216), amusement arcade; the name three times side by side in outlined letters with bulbs
+heel_thyself|HEEL THYSELF|TWO FLOORS OF SHOES|1567 Broadway, W 47th St corner (game house 920212), a shoe shop, the name on two dark bands
 wall poster
 lost_dog_act|MISSING: ONE DOG ACT/4 POODLES, 1 LADDER/ASK AT STAGE DOOR|hand-lettered, taped|on hoardings and stage doors
 revival_bill|THE BUTLER'S OTHER WIFE/A PLAY IN THREE ACTS/STAY FOR TWO|two-color window card|on hoardings
@@ -739,7 +748,7 @@ for r in rows(SQUARE2, 4):
     north.append(dict(id='square.' + r[0], kind=kd, text=r[1].split('/'), small='' if r[2] == '.' else r[2], look=r[3]))
 realhouses = [dict(name=n, kind=k, sign=g, summer1974=w, rule='' if u == '.' else u) for n, k, g, w, u in rows(REALHOUSES, 5)]
 NORTH_RULES = ['Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.',
-               'Real plays (Raisin, Grease, Pippin, Good Evening, Lorelei, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.',
+               'Shows have invented titles, like films: BIG TIPPER at the Palace, NEPHEW! at the Imperial, DUCKTAIL at the Royale, SIX IN TWO ROOMS at the 46th Street, MIND THE DOORS at the Plymouth Theater, THE SILENT SUPPER at the Morosco. The houses keep their real names. No names of people, no quotes from reviews, no prizes, no lettering or picture after a real show.',
                'Movie houses show our invented films only, each on one house. No adult film at a house with a real name.',
                'A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.',
                'Slogans and jokes stand on our own brands only.']

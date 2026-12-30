@@ -25,6 +25,12 @@
       "speaker": "char.jimmy_brannock",
       "emotion": "angry",
       "text": "Stop right there! Police!"
+    },
+    {
+      "id": "l4b",
+      "speaker": "char.jimmy_brannock",
+      "emotion": "angry",
+      "text": "Get the wagon! Everybody on this block goes in! Everybody!"
     }
   ]
 }
