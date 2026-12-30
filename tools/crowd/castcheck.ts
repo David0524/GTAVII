@@ -7,7 +7,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { castStreet, streetMix, sameSide, castRoom, farthest, partOf, roomRole, wearOf, twinsSoon, type Look, type Placed } from '../../src/characters/crowd/casting';
+import { adultTrade, atDeuce, fitsAdultPlace, castStreet, streetMix, sameSide, castRoom, farthest, partOf, roomRole, wearOf, twinsSoon, type Look, type Placed } from '../../src/characters/crowd/casting';
 import { KIND, writtenPerson } from '../../src/characters/persons';
 import { occupantClass } from '../../src/characters/wardrobe/outfit';
 let hour = 12.5;
@@ -37,13 +37,17 @@ export function choose(a: Someone, placed: Iterable<Placed>): number | null {
   if (!ids.length) ids = role ? castRoom(role, a.variant, pool) : street;
   let wide: number[] | undefined; if (!role && /^(npc\.)?(commuter|gc_commuter|shopper|loiterer)$/.test(a.archetype)) { wide = ids; ids = castStreet(ids, a.variant, pool, streetMix(a.x, a.z, hour)); }
   const k = KIND[a.archetype.replace(/^npc\./, '')]; if (k) { const f = ids.filter((i) => (k.sex === undefined || (pool[i].sex >= 0.5 ? 1 : 0) === k.sex) && pool[i].age >= k.age[0] && pool[i].age <= k.age[1]); if (f.length) ids = f; }
+  if (!pool[ids[0]]?.job && (adultTrade(a.archetype) || atDeuce(a.x, a.z))) { const fit = (l: number[]) => l.filter((i) => fitsAdultPlace(pool[i])), f = fit(ids); wide = wide && fit(wide); ids = f.length ? f : fit(street); } // (bars on the way are not known here)
   return farthest(ids, hash2(a.variant, 0x51) % ids.length, a.x, a.y, a.z, placed, (i) => pool[i]?.headId, a.vx, a.vz, wide);
 }
+/** two people with one scanned face in one view, both near enough to be read: under 12 m, under 25 m from the camera; the pairs, and in how many views */
+const faces = { views: 0, near: 0, nearViews: 0, mid: 0, midViews: 0, ex: [] as string[] };
 const bad: string[] = [], seen: P[] = [];
 function look(where: string, people: (Someone & { who: P })[], cam: { x: number; z: number; dx: number; dz: number }, uniforms = true) {
   const near = people.map((p) => ({ p, d: Math.hypot(p.x - cam.x, p.z - cam.z), f: (p.x - cam.x) * cam.dx + (p.z - cam.z) * cam.dz })).filter((q) => q.f > 0.35 * q.d).sort((a, b) => a.d - b.d).slice(0, 20).map((q) => q.p);
   const plain = near.filter((p) => !p.who.job), rep = plain.length - new Set(plain.map((p) => p.who.i)).size; if (rep > 2) bad.push(`${where}: ${rep} repeats among ${near.length}`);
   for (let a = 0; a < near.length; a++) for (let b = a + 1; b < near.length; b++) if (near[a].who.i === near[b].who.i && Math.hypot(near[a].x - near[b].x, near[a].z - near[b].z) < 3 && Math.abs(near[a].y - near[b].y) < 2.6) bad.push(`${where}: ${near[a].who.i} twice, ${Math.hypot(near[a].x - near[b].x, near[a].z - near[b].z).toFixed(1)} m apart (${near[a].archetype}, ${near[b].archetype})`);
+  { const q = people.map((p) => ({ p, d: Math.hypot(p.x - cam.x, p.z - cam.z), f: (p.x - cam.x) * cam.dx + (p.z - cam.z) * cam.dz })).filter((v) => v.f > 0.7 * v.d && v.d < 25 && v.p.who.headId); let n = 0, m = 0; for (let a = 0; a < q.length; a++) for (let b = a + 1; b < q.length; b++) if (q[a].p.who.headId === q[b].p.who.headId) { m++; if (q[a].d < 12 && q[b].d < 12) { n++; faces.ex.push(`${where}: ${q[a].p.who.headId} ${q[a].d.toFixed(0)} and ${q[b].d.toFixed(0)} m`); } } if (where.startsWith('street')) { faces.views++; faces.near += n; faces.nearViews += +(n > 0); faces.mid += m; faces.midViews += +(m > 0); } }
   if (uniforms) for (const p of near) if (p.who.job && p.who.job !== p.archetype && !FAMILY_JOB.some(([re, j]) => j === p.who.job && re.test(p.archetype) && !roomRole(p.archetype))) bad.push(`${where}: ${p.archetype} in the clothes of ${p.who.job}`);
   return near.length;
 }
@@ -92,6 +96,7 @@ for (const s of want) {
 }
 for (const [k, l] of MIX) report(k, l);
 console.log(`the same person twice within 40 m of the camera: ${(pairs25 / want.length).toFixed(1)} pairs a spot under 25 m apart, ${(pairs / want.length).toFixed(1)} under 10 m, ${(side / want.length).toFixed(1)} on the same side of a street within 80 m`);
+console.log(`one face twice in a view: under 12 m ${faces.near} pairs in ${faces.nearViews} of ${faces.views} street views, under 25 m ${faces.mid} pairs in ${faces.midViews}`); for (const e of faces.ex.slice(0, 12)) console.log('  ', e);
 console.log(`${want.length} street spots, up to ${street20} people looked at in a view, ${seen.length} people`);
 const share = (l: P[], a: number, b: number) => `${((100 * l.filter((p) => p.age >= a && p.age <= b).length) / l.length).toFixed(0)}%`, grey = (l: P[]) => `${((100 * l.filter((p) => generateAppearance(p.seed).hair.grey > 0.4).length) / l.length).toFixed(0)}%`;
 for (const [n, l] of [['pool', pool.filter((p) => !p.job)], ['street', seen]] as const) if (l.length) console.log(n, 'ages 25-34, 35-44, 45-54, 55-64, 65+:', [[25, 34], [35, 44], [45, 54], [55, 64], [65, 120]].map(([a, b]) => share(l as P[], a, b)).join(' '), '| grey', grey(l as P[]));
