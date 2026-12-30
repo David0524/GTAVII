@@ -66,7 +66,7 @@
           "face": "asking without asking",
           "eyes": "around the room, face by face",
           "body": "holds up the key, then the ledger",
-          "lipSync": "full"
+          "lipSync": "none"
         }
       ],
       "dialogue": [
@@ -92,8 +92,8 @@
       "performance": [
         {
           "who": "char.delphine_moore",
-          "face": "held; she will abide by it",
-          "eyes": "on the window, not on the hands",
+          "face": "held; she will abide by it either way",
+          "eyes": "across the room, counting",
           "body": "",
           "lipSync": "none"
         }
@@ -314,7 +314,7 @@
       "performance": [
         {
           "who": "char.delphine_moore",
-          "face": "surprised by how light it is",
+          "face": "the rule that matters, kept",
           "eyes": "on the room",
           "body": "",
           "lipSync": "none"
@@ -323,6 +323,26 @@
     }
   ],
   "subtitles": {
+    "dlg.m31_lease#l0": [
+      "Lonnie said everybody on this avenue works",
+      "for somebody. He can tell the ambulance."
+    ],
+    "dlg.m31_lease#l0b": [
+      "I've got a question, not an answer.",
+      "Hands up. Rita counts. I won't look."
+    ],
+    "dlg.m31_lease#l_shop_n": [
+      "Fourteen for the shop, sugar.",
+      "Six want to see the sink work first."
+    ],
+    "dlg.m31_lease#l_club_n": [
+      "Seventeen say wait.",
+      "Three want their hair done today."
+    ],
+    "dlg.m31_lease#l_kye_n": [
+      "Fifteen for one pot.",
+      "Five want to meet the pot."
+    ],
     "dlg.m31_lease#l_shop": [
       "Two chairs. A sink. A window. Seven",
       "years of fives, and it fits in my hand."
@@ -340,28 +360,8 @@
       "Mrs. Baek counts. I count. Nobody steals."
     ],
     "dlg.m31_lease#l_end": [
-      "I asked, and they answered. I would have",
-      "done it alone, once."
-    ],
-    "dlg.m31_lease#l0": [
-      "Lonnie said everybody on this avenue works",
-      "for somebody. He can tell the ambulance."
-    ],
-    "dlg.m31_lease#l0b": [
-      "I've got a question, not an answer. Hands",
-      "up. Rita counts. I won't look."
-    ],
-    "dlg.m31_lease#l_shop_n": [
-      "Fourteen for the shop, sugar. Six want to",
-      "see the sink work first."
-    ],
-    "dlg.m31_lease#l_club_n": [
-      "Seventeen say wait. Three want their hair",
-      "done today."
-    ],
-    "dlg.m31_lease#l_kye_n": [
-      "Fifteen for one pot. Five want to meet the",
-      "pot."
+      "I asked, and they answered.",
+      "I would have done it alone, once."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

@@ -27,7 +27,7 @@
       "lensMm": 28,
       "move": "static",
       "framing": "The prow; Nick's sedan parked on the sidewalk; Delphine arriving on foot",
-      "blocking": "",
+      "blocking": "Nick waits by his car with a street pretzel in wax paper and a fat envelope beside him on the fender. The envelope lies there the whole scene and nobody touches it. On Delphine's 'No.' he picks up the pretzel instead and tears it once",
       "beats": [
         "l1",
         "l2b",
@@ -51,7 +51,7 @@
         {
           "who": "char.nick_varelas",
           "face": "tired; a happy kind",
-          "eyes": "on his own car, half on the curb",
+          "eyes": "on his own car, half on the kerb",
           "body": "leans on the fender",
           "lipSync": "full"
         }
@@ -92,12 +92,34 @@
       ]
     },
     {
+      "id": "s3p",
+      "type": "insert",
+      "lensMm": 100,
+      "move": "static",
+      "framing": "Nick's hands over the fender: the half pretzel torn a second time, salt falling on the envelope with the eighteen thousand",
+      "blocking": "Three pieces, none of them even. Delphine's hand comes in from the left and takes the biggest. Teddy's hand stays out of frame",
+      "beats": [
+        "No line. The only thing that night anybody divides three ways"
+      ],
+      "durationSec": 3,
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "out of frame",
+          "eyes": "out of frame",
+          "body": "hands only: tears slowly, a furrier's thumbs",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
       "id": "s4",
       "type": "two-shot",
       "lensMm": 50,
       "move": "static",
       "framing": "Delphine and Nick",
-      "blocking": "",
+      "blocking": "Each of them has a piece. Nick eats while Delphine speaks; Delphine takes her one clear bite while Nick speaks. If flag.ledger_kept: Teddy never took his, and Nick is left holding two pieces",
       "beats": [
         "l4a/l4b/l4c/l4d by resolution",
         "l5a/l5b/l5c by resolution"
@@ -182,7 +204,7 @@
           "who": "char.teddy_arce",
           "face": "the opening's line, older",
           "eyes": "up at the Flatiron",
-          "body": "hands in pockets, the same hip as the opening",
+          "body": "hands in pockets, the same hip as the opening; the pretzel is gone",
           "lipSync": "full"
         }
       ]
@@ -317,6 +339,21 @@
       "Made it. Rule seventeen: always end up",
       "where you started. Count what changed."
     ],
+    "dlg.m32_prow#l2b": [
+      "Eighteen thousand.",
+      "Three ways. Go on, count it."
+    ],
+    "dlg.m32_prow#l2c": [
+      "No."
+    ],
+    "dlg.m32_prow#l2wa": [
+      "Calloway picked up Wurtz an hour ago.",
+      "He asked for his lawyer. It's Lisle."
+    ],
+    "dlg.m32_prow#l2wd": [
+      "Wurtz walks. No book, no case.",
+      "That's what the fire cost. I know it."
+    ],
     "dlg.m32_prow#l3b": [
       "Sunday paper's out. Page nine's on every",
       "stoop. Lisle's not answering his phone."
@@ -324,56 +361,6 @@
     "dlg.m32_prow#l3c": [
       "Lisle's stool is mine from Monday.",
       "Twelve-forty. Tuna on rye."
-    ],
-    "dlg.m32_prow#l4a": [
-      "Tina's doing hair Monday.",
-      "My shop. My two chairs."
-    ],
-    "dlg.m32_prow#l4b": [
-      "My shop opens Monday. One chair empty.",
-      "Postcard from Philly on the mirror."
-    ],
-    "dlg.m32_prow#l4c": [
-      "No shop. The club meets Sunday.",
-      "Same table. Clean count."
-    ],
-    "dlg.m32_prow#l5a": [
-      "The Corwin belongs to the council now.",
-      "Mrs. Pruitt sent cookies. Stale."
-    ],
-    "dlg.m32_prow#l5b": [
-      "The Corwin's mine. New wiring Tuesday.",
-      "A fan on every floor."
-    ],
-    "dlg.m32_prow#l5c": [
-      "The Corwin's sold on. October first.",
-      "I'll stand in the lobby. A debt is a debt."
-    ],
-    "dlg.m32_prow#l3": [
-      "Same corner. Same dog. He nodded."
-    ],
-    "dlg.m32_prow#l7a": [
-      "Walk with me. Downtown. Calloway's got a",
-      "room for me till the trial."
-    ],
-    "dlg.m32_prow#l7b": [
-      "Walk with me. Uptown.",
-      "Like old times. Except it's ours."
-    ],
-    "dlg.m32_prow#l7c": [
-      "Car's here. Back seat. I'll find you,",
-      "Delphine. I find everybody now."
-    ],
-    "dlg.m32_prow#l7d": [
-      "Delroy's cab line is forty deep tonight.",
-      "I'll take a shift. Goodnight."
-    ],
-    "dlg.m32_prow#l2b": [
-      "Eighteen thousand.",
-      "Three ways. Go on, count it."
-    ],
-    "dlg.m32_prow#l2c": [
-      "No."
     ],
     "dlg.m32_prow#l3e": [
       "They'll ask you about the car, my friend."
@@ -391,9 +378,49 @@
     "dlg.m32_prow#l3i": [
       "Forty pages. I'd have made prints."
     ],
+    "dlg.m32_prow#l4a": [
+      "Tina's doing hair Monday.",
+      "My shop. My two chairs."
+    ],
+    "dlg.m32_prow#l4b": [
+      "My shop opens Monday. One chair empty.",
+      "Postcard from Philly on the mirror."
+    ],
+    "dlg.m32_prow#l4c": [
+      "No shop. The club meets Sunday.",
+      "Same table. Clean count."
+    ],
     "dlg.m32_prow#l4d": [
       "No shop. Two ledgers, one pot. Mrs.",
       "Baek already found a mistake in mine."
+    ],
+    "dlg.m32_prow#l5a": [
+      "The Corwin belongs to the council now.",
+      "Mrs. Pruitt sent cookies. Stale."
+    ],
+    "dlg.m32_prow#l5b": [
+      "The Corwin's mine. New wiring Tuesday.",
+      "A fan on every floor."
+    ],
+    "dlg.m32_prow#l5c": [
+      "The Corwin's sold on. October first.",
+      "I'll stand in the lobby. A debt is a debt."
+    ],
+    "dlg.m32_prow#l5ta": [
+      "Two hundred people.",
+      "I used to count them to fall asleep."
+    ],
+    "dlg.m32_prow#l5tb": [
+      "You'll hear about the hot water.",
+      "From all of them. Listen to all of them."
+    ],
+    "dlg.m32_prow#l5tc": [
+      "October first. Somebody should be",
+      "at the desk when the movers come."
+    ],
+    "dlg.m32_prow#l5td": [
+      "I told Lisle forever.",
+      "You sold it to him for forty thousand."
     ],
     "dlg.m32_prow#l6a": [
       "Carl called from Florida.",
@@ -403,32 +430,24 @@
       "Carl's been talking to Calloway two weeks.",
       "She ran out of tape."
     ],
-    "dlg.m32_prow#l2wa": [
-      "Calloway picked up Wurtz an hour ago.",
-      "He asked for his lawyer.",
-      "It's Lisle."
+    "dlg.m32_prow#l3": [
+      "Same corner. Same dog. He nodded."
     ],
-    "dlg.m32_prow#l2wd": [
-      "Wurtz walks.",
-      "No book, no case.",
-      "That's what the fire cost.",
-      "I know it."
+    "dlg.m32_prow#l7a": [
+      "Walk with me. Downtown. Calloway's",
+      "got a room for me till the trial."
     ],
-    "dlg.m32_prow#l5ta": [
-      "Two hundred people. I used to count them",
-      "to fall asleep."
+    "dlg.m32_prow#l7b": [
+      "Walk with me. Uptown.",
+      "Like old times. Except it's ours."
     ],
-    "dlg.m32_prow#l5tb": [
-      "You'll hear about the hot water. From all",
-      "of them. Listen to all of them."
+    "dlg.m32_prow#l7c": [
+      "Car's here. Back seat. I'll find you,",
+      "Delphine. I find everybody now."
     ],
-    "dlg.m32_prow#l5tc": [
-      "October first. Somebody should be at the",
-      "desk when the movers come."
-    ],
-    "dlg.m32_prow#l5td": [
-      "I told Lisle forever. You sold it to him",
-      "for forty thousand."
+    "dlg.m32_prow#l7d": [
+      "Delroy's cab line is forty deep tonight.",
+      "I'll take a shift. Goodnight."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

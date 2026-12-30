@@ -269,6 +269,11 @@
       "Brannock wants you weak.",
       "Two men, one of you. Congratulations."
     ],
+    "dlg.m09_concourse#l2b": [
+      "One of his boys dropped a roll.",
+      "Six hundred.",
+      "He's welcome to come and ask me for it."
+    ],
     "dlg.m09_concourse#l3": [
       "I followed you six blocks.",
       "I wanted to see where my fifty sleeps."
@@ -276,6 +281,10 @@
     "dlg.m09_concourse#l4": [
       "Now you know. Thirty-First and Eighth,",
       "in a sergeant's glove box."
+    ],
+    "dlg.m09_concourse#l4b": [
+      "He's paying two thousand for tonight.",
+      "I should've asked why so much."
     ],
     "dlg.m09_concourse#l_give": [
       "Here. Tell Mayhew I lost it running.",
@@ -299,15 +308,6 @@
     ],
     "dlg.m09_concourse#l_end2": [
       "Teddy. Happy Fourth, Delphine."
-    ],
-    "dlg.m09_concourse#l2b": [
-      "One of his boys dropped a roll.",
-      "Six hundred.",
-      "He's welcome to come and ask me for it."
-    ],
-    "dlg.m09_concourse#l4b": [
-      "He's paying two thousand for tonight.",
-      "I should've asked why so much."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
