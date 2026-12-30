@@ -188,6 +188,12 @@ try {
         await page.screenshot({ path: path.join(OUT, `${name}.png`) });
         (info as any).glError = await page.evaluate('__T74.renderer.backend.gl ? __T74.renderer.backend.gl.getError() : null');
       }
+      // who stands near the camera: height as drawn, age, what they do, where in the picture (a low head at the picture's edge: somebody bending, or somebody too short?)
+      (info as any).people = await page.evaluate(() => {
+        const T = (window as any).__T74; let c: any = null; T.scene.traverse((o: any) => { if (o.userData?.crowd) c = o.userData.crowd; }); if (!c?.agents) return null; const out: unknown[] = [];
+        for (const [id, st] of c.agents) { const n = st.near; if (!n?.jointWorld || !n.appearance || !(st.d < 12)) continue; const h = n.jointWorld('Head').clone(), f = Math.min(n.jointWorld('ball_l').y, n.jointWorld('ball_r').y), up = h.y - f, q = h.project(T.camera); if (q.z > 1 || Math.abs(q.x) > 1.2 || q.y < -2) continue;
+          out.push({ id, arch: st.archetype ?? null, seed: st.seed, action: st.nearAction ?? null, tall: +n.appearance.stature.toFixed(2), headOverFeet: +up.toFixed(2), age: Math.round(n.appearance.age), man: n.appearance.sex > 0.5, d: +st.d.toFixed(1), at: [+((q.x + 1) / 2).toFixed(2), +((1 - q.y) / 2).toFixed(2)] }); }
+        return out; }).catch((e: Error) => String(e).slice(0, 200));
       const third = await lowerThird(page, path.join(OUT, `${name}.png`)); (info as any).lowerThird = third; if (noStreet(third)) { say(`FAIL ${name}: lower third mean ${third.mean}, ${Math.round(third.black * 100)}% black`); process.exitCode = 1; }
       await page.setViewportSize({ width: 192, height: 108 });
       const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
