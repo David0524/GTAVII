@@ -87,15 +87,17 @@ export function flowerRail(a: P2, b: P2, y: number, h = 1.08) {
   if (L === 2) { K.wall('iron', 0, len, y + h - 0.12, y + h, 0); K.wall('iron', 0, len, y, y + 0.12, 0); for (let i = 0; i < n; i++) K.wall('iron', (i + 0.3) * W, (i + 0.7) * W, y + 0.12, y + h - 0.12, 0); K.f = f0; return; }
   K.box('iron', 0, len, y + h - 0.07, y + h, -0.035, 0.035, ['left', 'right', 'bottom', 'back']); K.wall('iron', 0, len, y + 0.03, y + 0.09, 0); K.wall('iron', 0, len, y + h - 0.17, y + h - 0.14, 0);
   for (let i = 0; i <= n; i++) K.wall('iron', Math.max(0, i * W - 0.025), Math.min(len, i * W + 0.025), y, y + h, 0.004);
-  const star = (s: number, q: number, r: number) => { const m = L ? 10 : 14; K.poly('wire', Array.from({ length: m }, (_, e): V3 => [s + r * (e % 2 ? 1 : 0.8) * Math.cos((e * 2 * Math.PI) / m), q + r * (e % 2 ? 1 : 0.8) * Math.sin((e * 2 * Math.PI) / m), 0]), OUT); };
+  // an open flower: petals with daylight between them round a small heart (a closed disk read as a flat cut-out from the sidewalk)
+  const star = (s: number, q: number, r: number) => { const m = L ? 8 : 9, P = (a: number, z: number): V3 => [s + z * Math.cos(a), q + z * Math.sin(a), 0]; for (let e = 0; e < m; e++) { const a = (e * 2 * Math.PI) / m, w = (Math.PI / m) * 0.72; K.poly('wire', L ? [P(a, r * 0.2), P(a - w, r * 0.98), P(a + w, r * 0.98)] : [P(a, r * 0.2), P(a - w, r * 0.72), P(a, r * 1.08), P(a + w, r * 0.72)], OUT); } K.poly('wire', Array.from({ length: L ? 5 : 8 }, (_, e) => P((e * 2 * Math.PI) / (L ? 5 : 8), r * 0.34)), OUT); };
   const line = (s0: number, y0: number, s1: number, y1: number, t: number) => { const l = Math.hypot(s1 - s0, y1 - y0), u = (-(y1 - y0) / l) * t / 2, v = ((s1 - s0) / l) * t / 2; K.poly('wire', [[s0 - u, y0 - v, 0], [s1 - u, y1 - v, 0], [s1 + u, y1 + v, 0], [s0 + u, y0 + v, 0]], OUT); };
   const leaf = (s: number, q: number, dx: number, dy: number, w: number) => { const l = Math.hypot(dx, dy), u = (-dy / l) * w, v = (dx / l) * w; K.poly('wire', [[s, q, 0], [s + dx * 0.45 - u, q + dy * 0.45 - v, 0], [s + dx, q + dy, 0], [s + dx * 0.45 + u, q + dy * 0.45 + v, 0]], OUT); };
   const y0 = y + 0.09, H = h - 0.25;
   for (let i = 0; i < n; i++) for (const e of [-1, 1]) { const c = (i + 0.5 + e * 0.25) * W, o = e * W * 0.07;
     line(c - o, y0, c + o * 0.6, y0 + H * 0.45, 0.026); line(c + o * 0.6, y0 + H * 0.45, c, y0 + H * 0.78, 0.026); star(c, y0 + H * 0.82, 0.135); star(c - W * 0.12, y0 + H * 0.3, L ? 0.1 : 0.085);
-    K.poly('iron', [[c, y0 + H * 0.68, -0.004], [c + 0.1, y0 + H * 0.82, -0.004], [c, y0 + H * 0.96, -0.004], [c - 0.1, y0 + H * 0.82, -0.004]], OUT); // (behind the flower head: its shadow on the wall in the morning)
-    leaf(c, y0 + H * 0.2, W * 0.2, H * 0.24, 0.065); leaf(c, y0 + H * 0.46, -W * 0.19, H * 0.22, 0.06); leaf(c, y0 + H * 0.5, W * 0.2, H * 0.26, 0.06); leaf(c - o, y0, W * 0.16, H * 0.12, 0.05);
+    K.poly('iron', [[c, y0 + H * 0.75, -0.004], [c + 0.05, y0 + H * 0.82, -0.004], [c, y0 + H * 0.89, -0.004], [c - 0.05, y0 + H * 0.82, -0.004]], OUT); // (behind the flower head: its shadow on the wall in the morning)
+    leaf(c, y0 + H * 0.2, W * 0.2, H * 0.24, 0.042); leaf(c, y0 + H * 0.46, -W * 0.19, H * 0.22, 0.038); leaf(c, y0 + H * 0.5, W * 0.2, H * 0.26, 0.038); leaf(c - o, y0, W * 0.16, H * 0.12, 0.034);
     if (L === 0) { star(c + W * 0.13, y0 + H * 0.4, 0.085); leaf(c, y0 + H * 0.62, W * 0.16, H * 0.24, 0.035); leaf(c, y0 + H * 0.6, -W * 0.16, H * 0.28, 0.035); leaf(c - o, y0 + 0.02, W * 0.15, H * 0.14, 0.04); line(c - o, y0, c - W * 0.17, y0 + H * 0.4, 0.018); line(c, y0 + H * 0.05, c + W * 0.2, y0 + H * 0.62, 0.018); }
+    else { line(c - o, y0, c - W * 0.17, y0 + H * 0.55, 0.015); line(c, y0 + H * 0.05, c + W * 0.2, y0 + H * 0.68, 0.015); }
   }
   K.f = f0; K.grime = 1;
 }
