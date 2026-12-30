@@ -747,9 +747,9 @@
     },
     {
       "id": "shopsign.hobarts_museum",
-      "name": "Hobart's Museum",
+      "name": "Humdinger's Museum",
       "kind": "museum",
-      "sign": "HOBART'S MUSEUM · WONDERS BELOW",
+      "sign": "HUMDINGER'S MUSEUM · WONDERS BELOW",
       "window": [
         "THE FLEAS HAVE RETIRED",
         "THE SIGN HAS NOT"
@@ -767,9 +767,9 @@
     },
     {
       "id": "shopsign.teletrack_42nd",
-      "name": "Teletrack, 42nd Street",
+      "name": "Telehoof, 42nd Street",
       "kind": "betting office",
-      "sign": "TELETRACK · 42ND ST BRANCH",
+      "sign": "TELEHOOF · 42ND ST BRANCH",
       "window": [
         "HORSES BY WIRE",
         "REGRETS IN PERSON"

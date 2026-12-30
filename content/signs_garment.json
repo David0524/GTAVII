@@ -1282,14 +1282,14 @@
       "style": "wall"
     },
     {
-      "id": "shopsign.the_standing_room",
-      "name": "The Standing Room",
+      "id": "shopsign.eat_upright",
+      "name": "Eat Upright",
       "trade": "lunch counter",
       "street": "W 40th St",
       "block": "7th-8th",
-      "storefront": "THE STANDING ROOM · LUNCH",
+      "storefront": "EAT UPRIGHT · LUNCH",
       "wallSign": [
-        "STANDING ROOM",
+        "EAT UPRIGHT",
         "LUNCH 95¢",
         "STOOLS ARE FOR CLOSERS"
       ],
@@ -1422,14 +1422,14 @@
       "windowCards": "notions"
     },
     {
-      "id": "shopsign.plain_goods",
-      "name": "Plain Goods",
+      "id": "shopsign.dull_durable",
+      "name": "Dull & Durable",
       "trade": "dry goods",
       "street": "side streets 6th-9th",
       "block": "",
-      "storefront": "PLAIN GOODS · DRY GOODS",
+      "storefront": "DULL & DURABLE · LINENS",
       "wallSign": [
-        "PLAIN GOODS",
+        "DULL & DURABLE",
         "SHEETS · TOWELS · TICKING",
         "NOTHING FANCY"
       ],
@@ -1646,14 +1646,14 @@
       "windowCards": "souvenirs"
     },
     {
-      "id": "shopsign.the_refill",
-      "name": "The Refill",
+      "id": "shopsign.cup_complaint",
+      "name": "Cup & Complaint",
       "trade": "coffee shop",
       "street": "8th Ave",
       "block": "",
-      "storefront": "THE REFILL · COFFEE SHOP",
+      "storefront": "CUP & COMPLAINT · COFFEE",
       "wallSign": [
-        "THE REFILL",
+        "CUP & COMPLAINT",
         "COFFEE SHOP",
         "THE FIRST CUP IS PRACTICE"
       ],

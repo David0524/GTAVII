@@ -31,7 +31,7 @@ biz.botanica|shop|Botánica Siete Velas|8th Ave & W 25th St||Candles, saints, he
 interior.moss_barbers|service|Moss Barbers|W 38th St & 8th Ave|08:00-20:00|Barber|sight
 interior.telegraph_office|service|Telegraph office|W 34th St & 8th Ave|07:00-23:00|Telegrams|sight
 interior.corner_pocket|service|Corner Pocket Billiards|W 40th St & 9th Ave|12:00-03:00|Pool, one flight up|sight
-interior.teletrack|service|Eighth Avenue Teletrack|8th Ave & W 37th St|11:00-22:00|Horses. Mostly slow ones|sight
+interior.teletrack|service|Eighth Avenue Telehoof|8th Ave & W 37th St|11:00-22:00|Horses. Mostly slow ones|sight
 interior.ticker_bureau|job|The Daily Ticker, night desk|W 26th St & 7th Ave|00:00-24:00|Pays for pictures|tip
 interior.dukes_garage|crime|The Dukes' garage|W 36th St & 9th Ave|18:00-06:00|Buys cars. No papers|tip
 interior.marty_back_room|crime|Marty Glass|W 39th St & 9th Ave|11:00-23:00|Behind the radio repair|tip

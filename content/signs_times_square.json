@@ -595,7 +595,7 @@
       "kind": "shop front",
       "height": "sidewalk to the first cornice",
       "text": [
-        "SMALL CHANGE"
+        "NICKELS & SENSE"
       ],
       "small": "5 · 10 · 25 · IT ADDS UP",
       "look": "1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten"
@@ -1014,7 +1014,7 @@
       "id": "square.b_side",
       "kind": "street front",
       "text": [
-        "THE B SIDE"
+        "FLIP IT OVER"
       ],
       "small": "WE HAVE THE OTHER ONE",
       "look": "record store, black and orange, sleeves in the window from our own artists"

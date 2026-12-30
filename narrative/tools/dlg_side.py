@@ -223,7 +223,7 @@ s("dlg.side_numbers_runner_1", "Earl's stand at 9 a.m.", ("char.earl_poole", "sl
 s("dlg.side_old_beat_1", "Kearney at the station-house desk (Teddy).", ("char.pat_kearney", "low", "Eddie Duffy's in the back. Forty, and somebody took him in for directing traffic."), ("char.pat_kearney", "low", "I can't walk him out in uniform. You can walk him home. Go past his old man's corner."))
 s("dlg.side_old_beat_2", "The favour's story (Teddy).", ("char.pat_kearney", "quiet", "His father had this corner in '49. Never took a dime. Died poor. Eddie kept the cap."))
 s("dlg.side_otb_tips_1", "A fare whispers a tip.", ("npc.cab_fare_businessman", "low", "Fourth race at Belmar. Brass Token. Don't ask how I know. Don't tell your mother."))
-s("dlg.side_otb_tips_2", "The Teletrack window.", ("npc.bank_teller", "flat", "Brass Token, fourth race, win. Good luck. Nobody here has had any."))
+s("dlg.side_otb_tips_2", "The Telehoof window.", ("npc.bank_teller", "flat", "Brass Token, fourth race, win. Good luck. Nobody here has had any."))
 s("dlg.side_otb_tips_3", "Where the tip came from.", ("npc.hotel_bar_regular", "low", "Brass Token was fixed, friend. The lieutenant needs a boat motor. Everybody knew but you."))
 s("dlg.side_own_business_1", "The sale terms.", ("char.mi_sook_baek", "sharp", "Half of Hanyang House. Four thousand. You keep the books honest or you keep nothing."))
 s("dlg.side_own_business_2", "Signing.", ("char.jung_ho_baek", "dry", "Partners. Now two of us are optimists. Statistically very rare."))

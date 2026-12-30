@@ -1963,7 +1963,7 @@
     {
       "id": "brand.stargazer",
       "real": "(original)",
-      "name": "Stargazer",
+      "name": "Saturn Did It",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2828,6 +2828,10 @@
       {
         "was": "Garden Gate",
         "now": "Mostly Weeds"
+      },
+      {
+        "was": "Stargazer",
+        "now": "Saturn Did It"
       }
     ]
   }

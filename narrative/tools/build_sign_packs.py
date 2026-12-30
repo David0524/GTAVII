@@ -212,7 +212,7 @@ levelmann|Levelmann Tables|cutting tables|7th-8th|LEVELMANN CUTTING TABLES|LEVEL
 muskratsky|Muskratsky Skins|skins|7th-8th|MUSKRATSKY · FURS & SKINS|MUSKRATSKY/FURS · SKINS/SEAL. MOSTLY|wall
 pincushion_pearl|Pincushion Pearl|notions|7th-8th|PINCUSHION PEARL · NOTIONS|PINCUSHION PEARL/PINS · NEEDLES · OPINIONS|wall
 figure_ate|Figure Ate Forms|dress forms|7th-8th|FIGURE ATE · DRESS FORMS|FIGURE ATE/DRESS FORMS/ADJUSTABLE AFTER LUNCH|wall
-standing_room|The Standing Room|lunch counter|7th-8th|THE STANDING ROOM · LUNCH|STANDING ROOM/LUNCH 95¢/STOOLS ARE FOR CLOSERS|awning
+standing_room|Eat Upright|lunch counter|7th-8th|EAT UPRIGHT · LUNCH|EAT UPRIGHT/LUNCH 95¢/STOOLS ARE FOR CLOSERS|awning
 ash_wednesday|Ash Wednesday Cigars|cigar store|7th-8th|ASH WEDNESDAY · CIGARS|ASH WEDNESDAY/CIGARS · PIPES/OPEN THURSDAYS TOO|awning
 '''
 
@@ -325,9 +325,9 @@ ritmo_discos|Discos Ritmo Alto|record shop|DISCOS RITMO ALTO · SALSA|LO ÚLTIMO
 scratch_n_save|Scratch 'n' Save|record shop|SCRATCH 'N' SAVE · USED RECORDS|LPs $1.50/B SIDES ARE NOBODY'S FAULT
 spindle_hole|The Spindle|record shop|THE SPINDLE · 8-TRACKS · TAPES|8-TRACKS $4.95/THEY CLICK. THEY ALL CLICK
 hotel_fennimont|Hotel Fennimont|hotel|HOTEL FENNIMONT · ROOMS|WEEKLY RATES/HOURLY REGRETS
-hobarts_museum|Hobart's Museum|museum|HOBART'S MUSEUM · WONDERS BELOW|THE FLEAS HAVE RETIRED/THE SIGN HAS NOT
+hobarts_museum|Humdinger's Museum|museum|HUMDINGER'S MUSEUM · WONDERS BELOW|THE FLEAS HAVE RETIRED/THE SIGN HAS NOT
 rococo_burlesk|Rococo Burlesk|burlesque house|ROCOCO BURLESK · 5 SHOWS DAILY|LIVE ON STAGE/THE BAND IS ON TAPE
-teletrack_42nd|Teletrack, 42nd Street|betting office|TELETRACK · 42ND ST BRANCH|HORSES BY WIRE/REGRETS IN PERSON
+teletrack_42nd|Telehoof, 42nd Street|betting office|TELEHOOF · 42ND ST BRANCH|HORSES BY WIRE/REGRETS IN PERSON
 back_issue_books|Back Issue Books|bookshop|BACK ISSUE BOOKS · MAGAZINES|BROWSING 50¢/MEANING TO IS FREE
 frugal_savings|Frugal Savings Bank|closed bank|FRUGAL SAVINGS BANK|THIS OFFICE IS CLOSED/THE MONEY LEFT FIRST
 muddles|Muddle's|sporting goods|MUDDLE'S · SPORTING GOODS|ARMY SURPLUS/IT'S IN HERE SOMEWHERE
@@ -529,7 +529,7 @@ howard_yawnson|HOWARD YAWNSON'S|ONE FLAVOR, MANY COLORS|the big sign at 46th: to
 flapjack_flats|FLAPJACK FLATS|STACK OF 3, $1.10. OF 9, YOUR FAULT|pancake house, open all night, brown and butter yellow
 papaya_baron|PAPAYA BARON|FRANK AND A JUICE 65¢. NO CHAIRS|stand open to the sidewalk, yellow and green tile
 two_left_feet|TWO LEFT FEET BALLROOM|WE LEAD. YOU APOLOGIZE|dance hall, second floor, pink neon couple; ADULTS on the door
-b_side|THE B SIDE|WE HAVE THE OTHER ONE|record store, black and orange, sleeves in the window from our own artists
+b_side|FLIP IT OVER|WE HAVE THE OTHER ONE|record store, black and orange, sleeves in the window from our own artists
 last_gasp|LAST GASP CAMERAS|EVERYTHING MUST GO. ASK HOW LONG|cameras and electronics, paper banners over older paper banners
 grand_finale|GRAND FINALE RADIO|FINAL WEEK · 11TH YEAR|cameras and electronics, a clock counting nothing
 movies_25|MOVIES 25¢|ADULTS ONLY · CHANGE INSIDE|arcade by its letters only: red on white, painted-out glass, no picture and no figure
@@ -627,7 +627,7 @@ records|SKIP & REPEAT|NOW PLAYING: TOO LOUD|speaker over the door
 books|BACK ROOM BOOKS|ADULTS ONLY. THE FRONT IS COOKBOOKS|painted-over glass, a plain card
 juice_stand|THE LONG STRAW|COCONUT 30¢. NO COCONUTS SEEN|a counter open to the street, paper palm trees
 burlesk_house|LAST GLOVE|LIVE ON STAGE · IT TAKES HOURS|1555 Broadway (game house 920210), live burlesque; upright sign BURLESK. Bulbs round the name, letters and a long glove in neon, no figure
-five_and_ten_square|SMALL CHANGE|5 · 10 · 25 · IT ADDS UP|1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten
+five_and_ten_square|NICKELS & SENSE|5 · 10 · 25 · IT ADDS UP|1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten
 dead_shoe_store|WELL HEELED|GONE. LETTERS STAYED|game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the first E fallen off
 shoe_corner|LOOSE LACES|PAIRS $9.95. SINGLES, ASK|1552 Broadway, W 46th St corner, under the champagne sign (game house 920203), blue neon
 savings_corner|MATTRESS SAVINGS BANK|NOW WITHOUT THE LUMPS. 5 1/4%|1568 Broadway, W 47th St corner (game house 920214), bronze capitals on stone
@@ -651,7 +651,7 @@ Inseam Tailor|tailor|INSEAM TAILOR|INSEAM/ALTERATIONS/IN BY 9, OUT AN INCH|wall|
 Zip It Again|zipper repair|ZIP IT AGAIN · REPAIRS|ZIP IT AGAIN/ZIPPERS FIXED/BRING THE PANTS|wall|notions
 Sprocketman Parts|machine parts|SPROCKETMAN PARTS|SPROCKETMAN/SEWING MACHINE PARTS/IT'S NEVER THE BELT|ghost|any
 Eye of the Needle|thread, needles|EYE OF THE NEEDLE|EYE OF THE NEEDLE/THREAD · NEEDLES/CAMELS ASK INSIDE|wall|notions
-Plain Goods|dry goods|PLAIN GOODS · DRY GOODS|PLAIN GOODS/SHEETS · TOWELS · TICKING/NOTHING FANCY|ghost|fabric
+Dull & Durable|dry goods|DULL & DURABLE · LINENS|DULL & DURABLE/SHEETS · TOWELS · TICKING/NOTHING FANCY|ghost|fabric
 Double Time Messengers|messenger service|DOUBLE TIME MESSENGERS|DOUBLE TIME/MESSENGERS/HE JUST LEFT|wall|any
 Smudge & Co. Printers|printer|SMUDGE & CO. PRINTERS|SMUDGE & CO./FORMS · CARDS · TAGS/LET IT DRY|ghost|printer
 Second Key Locksmith|locksmith|SECOND KEY LOCKSMITH|SECOND KEY/LOCKS · KEYS/YOUR WIFE HAS THE FIRST|wall|hardware
@@ -666,7 +666,7 @@ Two Slice Sal's|pizza|TWO SLICE SAL'S PIZZA|TWO SLICE SAL'S/PIZZA/NOBODY HAS ONE
 Surplus of Surplus|army and navy goods|SURPLUS OF SURPLUS|SURPLUS OF SURPLUS/ARMY & NAVY GOODS/WE WON TOO MUCH|wall|clothing
 Strapped Luggage|luggage|STRAPPED LUGGAGE|STRAPPED/TRUNKS · CASES/THE BUSES ARE THAT WAY|wall|luggage
 Lobby Card Larry|movie posters|LOBBY CARD LARRY|LOBBY CARD LARRY/MOVIE POSTERS · STILLS/HE'S SEEN THEM ALL|wall|souvenirs
-The Refill|coffee shop|THE REFILL · COFFEE SHOP|THE REFILL/COFFEE SHOP/THE FIRST CUP IS PRACTICE|neon|coffee_shop
+Cup & Complaint|coffee shop|CUP & COMPLAINT · COFFEE|CUP & COMPLAINT/COFFEE SHOP/THE FIRST CUP IS PRACTICE|neon|coffee_shop
 The Heavy Hand|bar|THE HEAVY HAND · BAR|THE HEAVY HAND/COCKTAILS/SHORT CONVERSATION|neon|bar
 7th Ave / Broadway
 Thriftwood Savings|savings and loan|THRIFTWOOD SAVINGS|THRIFTWOOD/SAVINGS & LOAN/WE KEEP IT. YOU VISIT IT|wall|any
