@@ -111,7 +111,13 @@
       "target": "vehicle_role.ice_truck",
       "keepWithinM": 80,
       "to": "W 33rd St & 9th Ave",
-      "cutTo": "loc.varelas_loft"
+      "cutTo": "loc.varelas_loft",
+      "midCheckpoint": {
+        "atProgress": 0.25
+      },
+      "dialogue": [
+        "dlg.m15_ice_drive"
+      ]
     },
     {
       "id": "o8",
