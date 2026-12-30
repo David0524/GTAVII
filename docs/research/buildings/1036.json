@@ -1464,7 +1464,13 @@
    "front": "Pale painted brick, six windows a floor, two fire escapes, flat cornice, two shops."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Bar in one of the two shops (door number 656): whole shop front painted bright red with small painted cocktail glasses and '2 FOR 1' in cream; low wide window framed in glass block, pink-red neon BAR in it, a blue neon tube at each side, blue curtain; upright-lettered bulb sign BAR above; red door",
+    "year": "early spring 1973 photo",
+    "source": "https://ephemeralnewyork.wordpress.com/2012/08/23/moments-of-a-vanished-time-in-hells-kitchen/"
+   }
+  ],
   "changes": "1980s: new shop fronts and vertical signs.",
   "photos": [
    {
@@ -1474,11 +1480,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://ephemeralnewyork.wordpress.com/2012/08/23/moments-of-a-vanished-time-in-hells-kitchen/",
+    "archive": "Ephemeral New York, photograph by Paul Mones",
+    "callNumber": null,
+    "date": "early spring 1973",
+    "shows": "Ground floor only: the bar and the house door, color",
+    "rights": "All rights with the photographer; reference only"
    }
   ],
   "records": [],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "Which of the two shops the bar was; whether the front was still red in summer 1974 (likely). The upper floors are seen only in the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 15.5 m here, without a front of its own yet. Real: pale front, 4 stories, two fire escapes.",
   "grade": null,
