@@ -180,9 +180,45 @@ export function crushedcrate(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   k.col = null; k.grime = 1;
 }
 
+/** Empty produce crates put out with the trash, everywhere (they were plain slats before; exteriors/props.ts): rough boards, what is left of a label, a slat gone here and there.
+ *  By `seed`: stacked askew, thrown on its side, three high, one standing, one upside down with another on it, one on end. Stays in the footprint tools/streets/curbTrash.ts counts with */
+export function crates(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const W = 0.245, D = 0.16, H = 0.25, f = (n: number) => rnd(seed * 7 + 90, n); type M = { o: V3; x: V3; y: V3; z: V3 };
+  const one = (m: M, q: number) => {
+    const at = (a: number, b: number, c: number): V3 => [0, 1, 2].map((i) => m.o[i] + m.x[i] * a + m.y[i] * b + m.z[i] * c) as V3, dir = (a: number, b: number, c: number): V3 => { const n = [0, 1, 2].map((i) => m.x[i] * a + m.y[i] * b + m.z[i] * c) as V3; return Math.abs(n[1]) > 0.995 ? [0.03, n[1], 0.06] : n; };
+    const v = 0.62 + f(q) * 0.4, wood: V3 = [0.31 * v, 0.23 * v, 0.14 * v]; k.grime = 1;
+    // four walls: [along, its half length, outward], boards with gaps; the ends are two broad ones
+    for (const [i, side] of ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).entries()) {
+      const [sz, sx] = side, end = sx !== 0, L = end ? D : W, P = (a: number, b: number, d: number): V3 => (end ? at(sx * (W - d), b, -sx * a) : at(sz * a, b, sz * (D - d))), n = end ? dir(sx, 0, 0) : dir(0, 0, sz), back = n.map((e) => -e) as V3;
+      if (lod === 2) { k.col = wood; k.poly('roofkit', [P(-L, 0, 0), P(L, 0, 0), P(L, H, 0), P(-L, H, 0)], n, 0.85); continue; }
+      const rows = end ? 2 : 3; for (let j = 0; j < rows; j++) {
+        const g = q * 9 + i * 3 + j; if (!end && f(g + 20) < 0.09) continue; const h = H / rows, dip = (f(g + 40) - 0.5) * 0.012, lo = 0.004 + j * h, hi = lo + h - (end ? 0.005 : 0.017 + f(g + 60) * 0.008), F = [P(-L, lo, 0), P(L, lo + dip, 0), P(L, hi + dip, 0), P(-L, hi, 0)];
+        art(k, 'board', Math.floor(f(g + 80) * 16), F, n, v * (0.95 + f(g + 100) * 0.45), f(g + 120) < 0.5); k.col = wood.map((e) => e * 0.6) as V3; k.poly('roofkit', [P(L, lo + dip, 0.008), P(-L, lo, 0.008), P(-L, hi, 0.008), P(L, hi + dip, 0.008)], back, 1); k.col = [wood[0] * 1.25, wood[1] * 1.25, wood[2] * 1.2]; k.poly('roofkit', [F[3], F[2], P(L, hi + dip, 0.008), P(-L, hi, 0.008)], dir(0, 1, 0), 1);
+      }
+      if (end && f(q * 5 + i + 150) < 0.6) { const l = 0.115, y = 0.05 + f(q + i + 160) * 0.02, e = (f(q + i + 170) - 0.5) * 0.02; art(k, 'label', Math.floor(f(q * 3 + i + 180) * 14), [P(-l, y, -0.0025), P(l, y + e, -0.0025), P(l, y + e + 0.157, -0.0025), P(-l, y + 0.157, -0.0025)], n, 0.6 + f(q + i + 190) * 0.3); }
+    }
+    if (lod === 2) { k.col = [0.07, 0.052, 0.034]; k.poly('roofkit', [at(-W, H * 0.8, D), at(W, H * 0.8, D), at(W, H * 0.8, -D), at(-W, H * 0.8, -D)], dir(0, 1, 0), 1); k.col = wood; k.poly('roofkit', [at(-W, 0, -D), at(W, 0, -D), at(W, 0, D), at(-W, 0, D)], dir(0, -1, 0), 1); return; }
+    // the floor: three boards, seen from inside and, on an overturned one, from below; the corner posts
+    for (let j = 0; j < 3; j++) { const a = -D + 0.006 + (j * 2 * D) / 3, b = a + (2 * D) / 3 - 0.012; art(k, 'board', Math.floor(f(q + j + 200) * 16), [at(-W, 0.002, a), at(W, 0.002, a), at(W, 0.002, b), at(-W, 0.002, b)], dir(0, -1, 0), v); art(k, 'board', Math.floor(f(q + j + 210) * 16), [at(-W, 0.01, b), at(W, 0.01, b), at(W, 0.01, a), at(-W, 0.01, a)], dir(0, 1, 0), v * 0.55); }
+    if (lod === 0) { k.col = wood; for (const a of [-1, 1]) for (const c of [-1, 1]) k.bar('roofkit', at(a * (W - 0.02), 0.012, c * (D - 0.02)), at(a * (W - 0.02), H - 0.006, c * (D - 0.02)), 0.02); }
+  };
+  const up = (y: number, turn: number, x = 0, z = 0): M => { const c = Math.cos(turn), n = Math.sin(turn); return { o: [x, y, z], x: [c, 0, -n], y: [0, 1, 0], z: [n, 0, c] }; }, t = (n: number, a: number) => (f(n + 300) - 0.5) * a;
+  /** over on its long side, the mouth to the street */
+  const side = (y: number, turn: number): M => { const c = Math.cos(turn), n = Math.sin(turn); return { o: [-n * 0.12, y + D, -c * 0.12], x: [c, 0, -n], y: [n, 0, c], z: [0, -1, 0] }; };
+  switch (seed % 6) {
+    case 0: one(up(0, t(1, 0.2)), 0); one(up(H, t(2, 0.7), 0.02, 0.01), 1); break;
+    case 1: one(side(0, t(1, 0.3)), 0); break;
+    case 2: one(up(0, t(1, 0.15)), 0); one(up(H, t(2, 0.25), 0.015), 1); one(up(2 * H, t(3, 0.6), -0.01, 0.01), 2); break;
+    case 3: one(up(0, t(1, 0.4)), 0); break;
+    case 4: { const m = up(0, t(1, 0.3)); one({ o: [0, H, 0], x: m.x, y: [0, -1, 0], z: [-m.z[0], 0, -m.z[2]] }, 0); one(side(H, t(2, 0.5)), 1); break; }
+    default: { const c = Math.cos(t(1, 0.5)), n = Math.sin(t(1, 0.5)); one({ o: [-n * 0.12, W, -c * 0.12], x: [0, 1, 0], y: [n, 0, c], z: [c, 0, -n] }, 0); }
+  }
+  k.col = null; k.grime = 1;
+}
+
 /** half its length, depth to the street (m), and the walkers' circle */
 export const PRODUCE: Record<string, { half: number; deep: number; r: number }> = { produce: { half: 0.98, deep: 1.04, r: 0.62 }, stallawning: { half: 2.96, deep: 1.6, r: 0 }, stallscale: { half: 0.55, deep: 0.5, r: 0 }, stallhose: { half: 0.35, deep: 0.9, r: 0.3 }, crushedcrate: { half: 0.45, deep: 1.1, r: 0 } };
-export const PRODUCE_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { produce, stallawning, stallscale, stallhose, crushedcrate };
+export const PRODUCE_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { produce, stallawning, stallscale, stallhose, crushedcrate, crates };
 /** 541-547 Ninth Avenue: three runs of three before the wall (x -1171.2, z -1417.5 to -1395.1), a way in between them; [x, z, yaw]. The gaps are GUESSED */
 export const STAND: [number, number, number][] = [0, 1, 2].flatMap((g) => [0, 1, 2].map((i): [number, number, number] => [-1170.62, +(-1396.68 - g * (5.88 + 1.75) - i * 1.96).toFixed(2), 1.571]));
 /** what belongs to it: an awning over each run, one scale, the hose in the northern gap; empty crates at the curb. All GUESSED after the trade's habit */

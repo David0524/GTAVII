@@ -90,3 +90,14 @@ test('fruit stand: awning and scale hang clear of the heads that pass under them
     for (let i = 0; i < I.length; i += 3) { all++; const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3], u = [0, 1, 2].map((e) => P[b + e] - P[a + e]), v = [0, 1, 2].map((e) => P[c + e] - P[a + e]), g = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(...g) > 1e-8 && g[0] * N[a] + g[1] * N[a + 1] + g[2] * N[a + 2] < 0) bad++; } }
     assert.ok(bad <= all * 0.03, `${t} lod ${lod}: ${bad} of ${all}`); assert.ok(front > 2.05, `${front}`); }
 });
+
+test('street crates: every kind stands on the ground inside its footprint, faces look the way they are wound, few triangles', () => {
+  for (let seed = 0; seed < 6; seed++) {
+    const n = [0, 1, 2].map((lod) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); PRODUCE_BUILDERS.crates(k, lod as 0, seed); const a = k.finish(); let tris = 0, low = 9;
+      for (const [key, q] of Object.entries(a)) { const P = q!.position, N = q!.normal, I = q!.index; tris += I.length / 3;
+        for (let i = 0; i < P.length; i += 3) { low = Math.min(low, P[i + 1]); assert.ok(Math.hypot(P[i], P[i + 2]) < 0.36 && P[i + 1] < 0.8, `${seed} ${lod} ${key}: ${P.slice(i, i + 3)}`); }
+        for (let i = 0; i < I.length; i += 3) { const v = [I[i], I[i + 1], I[i + 2]], e = (j: number, c: number) => P[v[j] * 3 + c] - P[v[0] * 3 + c], up = [0, 1, 2].reduce((t, c) => t + (e(1, (c + 1) % 3) * e(2, (c + 2) % 3) - e(1, (c + 2) % 3) * e(2, (c + 1) % 3)) * N[v[0] * 3 + c], 0); assert.ok(up > 0, `seed ${seed} lod ${lod} ${key}: a face looks the wrong way`); } }
+      assert.ok(low > -0.012 && low < 0.012, `seed ${seed} lod ${lod}: lowest ${low}`); return tris; });
+    assert.ok(n[0] < 900 && n[1] < 400 && n[2] < 60, `${seed}: ${n}`);
+  }
+});
