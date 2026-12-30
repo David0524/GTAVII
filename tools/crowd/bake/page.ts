@@ -5,34 +5,61 @@
  */
 import * as THREE from 'three/webgpu';
 import { attribute, float, mix, normalView, vec3, texture, uv } from 'three/tsl';
+import { JOINTS } from '../../../src/characters/rig';
 import { packMesh } from '../../../src/characters/crowd/bakedPool';
 import { collect, lowMesh, type Soup, type View } from './lowmesh';
 import { createCharacterFactory } from '../../../src/characters/index';
-import { generateAppearance } from '../../../src/characters/body/appearance';
+import { generateAppearance, streetCut } from '../../../src/characters/body/appearance';
 import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
 import { NPC_MH_HAIR, loadMhHair, mhHairFor } from '../../../src/characters/build/hairMap';
-import { tintFor } from '../../../src/characters/heads/rocketbox';
+import { loadHairAtlas } from '../../../src/characters/hair/material';
+import { kitFor } from '../../../src/characters/wardrobe/kits';
+import { SHELL_STYLES, tintFor } from '../../../src/characters/heads/rocketbox';
+import { cutFor } from '../../../src/characters/face/cuts';
+import { YOUNG_HEADS } from '../../../src/characters/body/adult';
 
 const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: true, forceWebGL: true });
 await renderer.init(); renderer.toneMapping = THREE.NoToneMapping;
-const factory = await createCharacterFactory({ quality: 'high', baseUrl: '/', renderer: renderer as never }) as any;
+const factory = await createCharacterFactory({ quality: (new URLSearchParams(location.search).get('quality') ?? 'high') as never, baseUrl: '/', renderer: renderer as never }) as any;
+await loadHairAtlas('/characters/'); // (a beard photographed before its texture is in is a soft smudge)
 const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10);
 const Q = new URLSearchParams(location.search);
 // the same light from everywhere: the picture is the surface's own colour, and the game lights it once (0x9a9a9a from below darkened it, then the game shaded it again: ?softbake)
 const hemi = new THREE.HemisphereLight(0xffffff, Q.has('softbake') ? 0x9a9a9a : 0xffffff, Math.PI); scene.add(hemi);
 export const DIRS: [string, number][] = [['front', 0], ['right', Math.PI / 2], ['back', Math.PI], ['left', -Math.PI / 2]];
 
-async function build(seed: number, archetype: string) {
+async function build(seed: number, archetype: string, paint?: [string, string]) {
   const app = generateAppearance(seed), o = generateOutfit(seed ^ 0x5bd1e995, { sex: app.sex, age: app.age, archetype });
-  const id = factory.heads?.pick(app, new Set()) ?? null, head = id ? await factory.heads.load(id) : null;
+  // (a common head is only offered once the cut that goes on it is here)
+  if (!SHELL_STYLES.has(app.hair.style) && cutFor('', app)) for (let k = 0; k < 300 && !factory.heads?.cutReady?.(app); k++) await new Promise((r) => setTimeout(r, 50));
+  const id = factory.heads?.pick(app, new Set(YOUNG_HEADS)) ?? null, head = id ? await factory.heads.load(id) : null;
   const hid = !head && NPC_MH_HAIR ? mhHairFor(app.hair.style, app.sex < 0.5, !!o.glasses) : null; if (hid) await loadMhHair(hid);
   const g = new THREE.Group(); scene.add(g);
-  const ch = await factory.spawnAsync(g, { seed, archetype, overrides: head ? { rbHead: head, headTint: tintFor(head, app.skin.tone) } : undefined });
+  // the garment the near ring puts on this person (buildWorker.ts), at full detail: without it the bake wore our generated pieces, another cut
+  const k = Q.has('nokit') ? null : kitFor(o, app.sex, seed);
+  // paint: the upper and the lower garment in one plain colour each (clothMask)
+  const plain = (f: object, c: string) => ({ fabric: { ...f, color: c, color2: c, pattern: 'solid' } }), ow = paint ? { ...(o.outer ? { outer: plain(o.outer.fabric, paint[0]) } : { top: plain(o.top.fabric, paint[0]) }), bottom: plain(o.bottom.fabric, paint[1]) } : {};
+  const ch = await factory.spawnAsync(g, { seed, archetype, overrides: { ...ow, ...(head ? { rbHead: head, headTint: tintFor(head, app.skin.tone) } : {}), ...(k ? { modelled: { id: k.id, keep: k.keep, style: k.style } } : {}) } });
   return { ch, g, app, o, headId: id };
 }
 
-async function view(yaw: number, cx: [number, number, number], half: [number, number], px: [number, number], S = 3) {
-  const rt = new THREE.RenderTarget(px[0] * S, px[1] * S, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace });
+/** A skirt hangs from the hips over legs that stand; here the legs are parted, and thighs came through it: painted into the picture as holes. The
+ *  legs end `above` m over the hem (the picture: just there, so that all of the skirt is cloth; the mesh: a hand higher, for a hem that swings up).
+ *  What hangs on bones the crowd doesn't know is the skirt (lowmesh.ts collect) */
+const BONE = new Map(JOINTS.map((j, i) => [j.name, i])), LEG = new Set(['thigh_l', 'thigh_r', 'calf_l', 'calf_r'].map((n) => BONE.get(n)!));
+function endLegs(root: THREE.Object3D, above: number) {
+  root.updateMatrixWorld(true); const v = new THREE.Vector3(), parts: { m: THREE.SkinnedMesh; y: Float32Array; leg: Uint8Array }[] = []; let hem = Infinity;
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !m.visible || !m.geometry.index) return; const g = m.geometry, p = g.attributes.position, si = g.attributes.skinIndex as any, sw = g.attributes.skinWeight as any, B = m.skeleton.bones.map((b) => BONE.get(b.name) ?? -1), y = new Float32Array(p.count), leg = new Uint8Array(p.count);
+    for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k); m.applyBoneTransform(k, v); y[k] = v.applyMatrix4(m.matrixWorld).y; let loose = 0, l = 0; for (let c = 0; c < 4; c++) { const j = B[si.getComponent(k, c)] ?? -1, w = sw.getComponent(k, c); if (j < 0) loose += w; else if (LEG.has(j)) l += w; } if (loose > 0.5) hem = Math.min(hem, y[k]); leg[k] = l > 0.5 ? 1 : 0; }
+    parts.push({ m, y, leg });
+  });
+  if (hem === Infinity) return;
+  for (const { m, y, leg } of parts) { const ix = m.geometry.index!, I = ix.array as Uint32Array; for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2]; if (leg[a] && leg[b] && leg[c] && Math.min(y[a], y[b], y[c]) > hem + above) I[t + 1] = I[t + 2] = a; } ix.needsUpdate = true; }
+}
+
+async function view(yaw: number, cx: [number, number, number], half: [number, number], px: [number, number], S = 3, data = false) {
+  const rt = new THREE.RenderTarget(px[0] * S, px[1] * S, { type: THREE.UnsignedByteType, colorSpace: data ? THREE.NoColorSpace : THREE.SRGBColorSpace });
   Object.assign(cam, { left: -half[0], right: half[0], top: half[1], bottom: -half[1] }); cam.updateProjectionMatrix();
   cam.position.set(cx[0] + Math.sin(yaw) * 3, cx[1], cx[2] + Math.cos(yaw) * 3); cam.lookAt(...cx);
   renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); await renderer.renderAsync(scene, cam);
@@ -82,11 +109,12 @@ async function atlas(views: View[], root: THREE.Object3D, show: (carry: number) 
   for (const v of views) { show(v.carry ?? 0); const q = await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]]), s = q.getContext('2d')!.getImageData(0, 0, v.rect[2], v.rect[3]); for (let y = 0; y < v.rect[3]; y++) im.data.set(s.data.subarray(y * v.rect[2] * 4, (y + 1) * v.rect[2] * 4), ((v.rect[1] + y) * AW + v.rect[0]) * 4); bleed(im, v.rect); const o = outline(im, v.rect); for (let y = 0; y < v.rect[3]; y++) for (let k = 0; k < v.rect[2]; k++) { const a = ((v.rect[1] + y) * AW + v.rect[0] + k) * 4 + 3; if (!o[y * v.rect[2] + k]) im.data[a] = 255; } }
   show(0);
   // head pictures' alpha is the hair alone (what shows of it), which cuts the hull; everything else draws opaque
-  const undo: (() => void)[] = []; root.traverse((q: any) => { if (!q.isMesh) return; if (q.userData.hh) q.geometry.setAttribute('hh', new THREE.BufferAttribute(q.userData.hh, 1)); /* attached now: an unused attribute is emptied with the hair's arrays at its first draw */ const m = q.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, depthWrite: m.depthWrite, map: m.map }); b.colorNode = q.geometry.attributes.hh ? vec3(attribute('hh', 'float') as any) : vec3(0); b.opacityNode = m.opacityNode; q.material = b; undo.push(() => { q.material = m; b.dispose(); }); });
+  const undo: (() => void)[] = []; root.traverse((q: any) => { if (!q.isMesh) return; if (q.userData.hh) q.geometry.setAttribute('hh', new THREE.BufferAttribute(q.userData.hh, 1)); /* attached now: an unused attribute is emptied with the hair's arrays at its first draw */ const m = q.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, depthWrite: m.depthWrite, map: m.map }); b.colorNode = q.geometry.attributes.hh ? vec3(attribute('hh', 'float') as any) : vec3(0); b.opacityNode = m.opacityNode; { const src = m.userData.src ?? m; b.positionNode = src.positionNode; grown(b, src); } q.material = b; undo.push(() => { q.material = m; b.dispose(); }); });
   for (const v of views) if (v.head) { const q = await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]]), W = v.rect[2], R = v.rect[3], s = q.getContext('2d')!.getImageData(0, 0, W, R).data; const cov = new Float32Array(W * R); for (let k = 0; k < W * R; k++) cov[k] = (s[k * 4] / 255) * (s[k * 4 + 3] / 255);
     // thin curly hair covers half a texel here and half there: the mask is the local maximum, so it reads as one mass
     for (let y = 0; y < R; y++) for (let x = 0; x < W; x++) { let m = 0, t = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const c = cov[Math.min(R - 1, Math.max(0, y + j)) * W + Math.min(W - 1, Math.max(0, x + i))]; m = Math.max(m, c); t += c; } im.data[((v.rect[1] + y) * AW + v.rect[0] + x) * 4 + 3] = Math.min(255, 255 * 1.6 * (m + t / 9) / 2); } }
   undo.forEach((f) => f());
+  if (Q.get('folds') !== '0') await folds(im, views, root, +(Q.get('folds') ?? 0.5));
   // two opaque files: a PNG with alpha drops the colour where the alpha is 0
   const rgb = new ImageData(new Uint8ClampedArray(im.data), AW, AH), c2 = new OffscreenCanvas(AW, AH), mk = new ImageData(AW, AH); for (let k = 0; k < im.data.length; k += 4) { rgb.data[k + 3] = mk.data[k + 3] = 255; mk.data[k] = mk.data[k + 1] = mk.data[k + 2] = im.data[k + 3]; }
   x.putImageData(rgb, 0, 0); c2.getContext('2d')!.putImageData(mk, 0, 0); return { c, c2, im };
@@ -102,11 +130,51 @@ async function persp(root: THREE.Object3D, dist: number, yaw: number, H: number)
   const c = new OffscreenCanvas(cw, ch); c.getContext('2d')!.putImageData(o, 0, 0); return c;
 }
 
+/** grown hair (a beard, a groom) covers a texel in part, which its own material leaves to the screen's samples: here it is blended over what is behind it */
+function grown(b: THREE.MeshBasicNodeMaterial, m: any) { if (!m.alphaToCoverage || m.alphaTest || !m.maskNode) return; b.alphaToCoverage = false; b.transparent = true; b.depthWrite = false; (b as any).maskNode = m.maskNode; if (m.opacityNode) b.opacityNode = m.opacityNode.mul(2.2).clamp(0, 1); /* on screen each lock is several samples deep: once over, a full beard came out as stubble */ }
 /** draws the person's own surface colour, unlit: each material's colour and opacity nodes on a basic material. Returns the undo. */
 function unlit(root: THREE.Object3D) {
   const undo: (() => void)[] = [];
-  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, alphaToCoverage: m.alphaToCoverage, depthWrite: m.depthWrite, map: m.map, color: m.color, vertexColors: m.vertexColors, opacity: m.opacity }); b.colorNode = m.colorNode; b.opacityNode = m.opacityNode; b.alphaTestNode = m.alphaTestNode; b.positionNode = m.positionNode; b.fog = false; o.material = b; undo.push(() => { o.material = m; b.dispose(); }); });
+  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, alphaToCoverage: m.alphaToCoverage, depthWrite: m.depthWrite, map: m.map, color: m.color, vertexColors: m.vertexColors, opacity: m.opacity }); b.userData.src = m; b.colorNode = m.colorNode; b.opacityNode = m.opacityNode; b.alphaTestNode = m.alphaTestNode; b.positionNode = m.positionNode; b.fog = false; grown(b, m); o.material = b; undo.push(() => { o.material = m; b.dispose(); }); });
   return () => undo.forEach((f) => f());
+}
+
+/** Folds: how much of an open sky each spot of the cloth sees tilted as it is, against the same spot smoothed over 7 cm. Painted into the body
+ *  pictures' colour (folds are what tells cloth from cardboard past the full-detail ring; the simplified mesh has none). The whole keeps its brightness */
+async function folds(im: ImageData, views: View[], root: THREE.Object3D, amount: number) {
+  const undo: (() => void)[] = [];
+  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const cur = o.material, m = cur.userData.src ?? cur, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest }); b.colorNode = ((m.normalNode ?? normalView) as any).normalize().mul(0.5).add(0.5); b.opacityNode = m.opacityNode; b.positionNode = m.positionNode; grown(b, m); o.material = b; undo.push(() => { o.material = cur; b.dispose(); }); });
+  // the sky: brighter overhead than at the horizon, a little back from the pavement
+  const sky = (x: number, y: number, z: number) => { let t = 0; for (const [ly, r, w] of [[1, 0, 1.4], [0.75, 0.66, 1.1], [0.3, 0.95, 0.8], [-0.6, 0.8, 0.22]]) for (let k = 0; k < 6; k++) { const a = k / 3 * Math.PI, d = x * r * Math.sin(a) + y * ly + z * r * Math.cos(a); if (d > 0) t += d * w; } return t; };
+  const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), srgb = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+  for (const v of views) {
+    if (v.head || v.carry) continue; const [X, Y, W, H] = v.rect, d = (await view(v.yaw, v.cx, v.half, [W, H], 3, true)).getContext('2d')!.getImageData(0, 0, W, H).data, N = new Float32Array(W * H * 3), ok = new Uint8Array(W * H), facing = new Float32Array(W * H), c = Math.cos(v.yaw), s = Math.sin(v.yaw);
+    for (let k = 0; k < W * H; k++) { if (d[k * 4 + 3] < 250) continue; const n = [0, 1, 2].map((q) => d[k * 4 + q] / 127.5 - 1), l = Math.hypot(n[0], n[1], n[2]); if (l < 0.5) continue; ok[k] = 1; { const f = Math.min(1, Math.max(0, (n[2] / l - 0.2) / 0.35)); facing[k] = f * f * (3 - 2 * f); } /* toward the outline it fades: the next picture takes over there */ N[k * 3] = (n[0] * c + n[2] * s) / l; N[k * 3 + 1] = n[1] / l; N[k * 3 + 2] = (n[2] * c - n[0] * s) / l; }
+    const R0 = 9, G = Array.from({ length: R0 * 2 + 1 }, (_, i) => Math.exp(-(((i - R0) / 4) ** 2) / 2)), blur = (src: Float32Array, dx: number, dy: number) => { const o = new Float32Array(src.length); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!ok[y * W + x]) continue; for (let i = -R0; i <= R0; i++) { const a = x + i * dx, b = y + i * dy; if (a < 0 || b < 0 || a >= W || b >= H || !ok[b * W + a]) continue; for (let q = 0; q < 3; q++) o[(y * W + x) * 3 + q] += src[(b * W + a) * 3 + q] * G[i + R0]; } } return o; }, M = blur(blur(N, 1, 0), 0, 1), g = new Float32Array(W * H); let t = 0, n = 0;
+    for (let k = 0; k < W * H; k++) { if (!ok[k]) continue; const l = Math.hypot(M[k * 3], M[k * 3 + 1], M[k * 3 + 2]) || 1; g[k] = Math.log(Math.min(1.5, Math.max(0.5, sky(N[k * 3], N[k * 3 + 1], N[k * 3 + 2]) / sky(M[k * 3] / l, M[k * 3 + 1] / l, M[k * 3 + 2] / l)))); t += g[k]; n++; }
+    for (let k = 0; k < W * H; k++) if (ok[k]) { const f = Math.exp((g[k] - t / n) * amount * facing[k]), o = ((Y + Math.floor(k / W)) * AW + X + (k % W)) * 4; for (let q = 0; q < 3; q++) im.data[o + q] = Math.round(255 * Math.min(1, srgb(lin(im.data[o + q] / 255) * f))); }
+  }
+  undo.forEach((f) => f());
+}
+
+/** Which cloth is where: the same person built twice more, once with the upper garment green and the lower magenta, once the other way round.
+ *  What differs between the two is that cloth, whatever mesh or material it is in; folds, buttons, skin and shoes cancel out.
+ *  Returned in red: 255 the upper garment, 0 the lower, 128 neither, spread past the outline as the colours are */
+async function clothMask(seed: number, archetype: string, views: View[], hide: THREE.Object3D) {
+  const pics: ImageData[] = []; hide.visible = false;
+  for (const paint of [['#20c020', '#c020c0'], ['#c020c0', '#20c020']] as [string, string][]) {
+    const { ch, g } = await build(seed, archetype, paint), undo = (endLegs(ch.object, 0.005), unlit(ch.object)), body = (ch as any).meshes[0] as THREE.Mesh, ix = body.geometry.index!, I = ix.array as Uint32Array; ch.object.updateMatrixWorld(true);
+    for (const r of ((ch as any).asm.carried ?? []) as { v0: number; v1: number }[]) for (let t = 0; t < I.length; t += 3) if (I[t] >= r.v0 && I[t] < r.v1) I[t + 1] = I[t + 2] = I[t]; ix.needsUpdate = true;
+    const im = new ImageData(AW, AH); for (const v of views) { if (v.carry) continue; const s = (await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]])).getContext('2d')!.getImageData(0, 0, v.rect[2], v.rect[3]); for (let y = 0; y < v.rect[3]; y++) im.data.set(s.data.subarray(y * v.rect[2] * 4, (y + 1) * v.rect[2] * 4), ((v.rect[1] + y) * AW + v.rect[0]) * 4); }
+    pics.push(im); undo(); g.removeFromParent(); ch.dispose();
+  }
+  hide.visible = true; const [a, b] = pics.map((p) => p.data), m = new ImageData(AW, AH);
+  for (let k = 0; k < a.length; k += 4) { const d = a[k + 1] - b[k + 1], top = Math.max(a[k], a[k + 1], b[k], b[k + 1], 24), w = Math.min(1, Math.max(0, (Math.abs(d) / top - 0.12) / 0.5)); m.data[k] = 255 * w; m.data[k + 1] = d > 0 ? 255 : 0; m.data[k + 3] = a[k + 3]; }
+  for (let k = 0; k < a.length; k += 4) m.data[k] = 128 + (m.data[k + 1] ? 127 : -128) * m.data[k] / 255;
+  // a seam or a hem's edge of up to three texels (2.5 cm) between cloth and cloth goes with the cloth above it: undyed it was a pale line round the waist. A belt is wider
+  for (let x = 0; x < AW; x++) for (let y = 1; y < 252; y++) { const at = (j: number) => (j * AW + x) * 4, cloth = (j: number) => m.data[at(j) + 3] > 127 && Math.abs(m.data[at(j)] - 128) > 90; if (cloth(y) || !cloth(y - 1)) continue; let e = y; while (e < y + 4 && !cloth(e) && m.data[at(e) + 3] > 127) e++; if (e < y + 4 && cloth(e)) for (let j = y; j < e; j++) m.data[at(j)] = m.data[at(y - 1)]; }
+  for (const v of views) if (!v.carry) bleed(m, v.rect);
+  return m;
 }
 
 /** scales the head pictures' linear brightness: skin by one factor, hair (their alpha) by another */
@@ -131,7 +199,9 @@ async function lum(hp: THREE.Vector3, H: number) {
   const { ch, g, app, o, headId } = await build(seed, archetype), H = app.stature, hp = ch.jointWorld('Head') as THREE.Vector3;
   ch.object.updateMatrixWorld(true);
   const body = (ch as any).meshes[0] as THREE.Mesh, ranges = ((ch as any).asm.carried ?? []) as { v0: number; v1: number }[], held = { mesh: body, ranges };
+  endLegs(ch.object, 0.1);
   const soup = collect(ch.object, (ch.jointWorld('pelvis') as THREE.Vector3).y, (ch.jointWorld('eye_l') as THREE.Vector3).clone(), held); // before the first draw: the hair's CPU arrays are released after it
+  endLegs(ch.object, 0.005);
   await view(0, [0, H / 2, 0], [0.5, 1], [32, 64]); // links the programs
   // the person with empty hands (0), or one held thing alone
   const ix = body.geometry.index!, all = Uint32Array.from(ix.array), I = ix.array as Uint32Array, seenM = new Map<THREE.Object3D, boolean>(); ch.object.traverse((o: THREE.Object3D) => { if ((o as THREE.Mesh).isMesh) seenM.set(o, o.visible); });
@@ -139,7 +209,10 @@ async function lum(hp: THREE.Vector3, H: number) {
     for (let t = 0; t < I.length; t += 3) { const n = ranges.findIndex((r) => all[t] >= r.v0 && all[t] < r.v1) + 1, on = whole || n === c; I[t] = all[t]; I[t + 1] = all[on ? t + 1 : t]; I[t + 2] = all[on ? t + 2 : t]; } ix.needsUpdate = true;
     for (const [o, v] of seenM) o.visible = v && (!c || o === body);
   };
-  const t0 = performance.now(), views = [...viewsFor(H, hp), ...heldViews(soup)], lit = Q.has('softbake') || Q.has('evenbake') ? () => {} : unlit(ch.object), { c, c2, im } = await atlas(views, ch.object, show), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 700, body: 1500, held: 160, hull: [20, 14] }), t2 = performance.now();
+  const t0 = performance.now(), views = [...viewsFor(H, hp), ...heldViews(soup)], lit = Q.has('softbake') || Q.has('evenbake') ? () => {} : unlit(ch.object), { c, c2, im } = await atlas(views, ch.object, show), cloth = o.uniform || Q.has('nocloth') ? null : await clothMask(seed, archetype, views, ch.object), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 900, body: 1500, held: 160, hull: [20, 14] }), t2 = performance.now();
+  // the body pictures' alpha: the cloth (nothing there is ever cut out; the head pictures' is the hair)
+  for (const v of views) if (!v.head) for (let y = 0; y < v.rect[3]; y++) for (let x = 0; x < v.rect[2]; x++) { const q = ((v.rect[1] + y) * AW + v.rect[0] + x) * 4; im.data[q + 3] = cloth && !v.carry ? cloth.data[q] : 128; }
+  { const mk = new ImageData(AW, AH); for (let k = 0; k < im.data.length; k += 4) { mk.data[k] = mk.data[k + 1] = mk.data[k + 2] = im.data[k + 3]; mk.data[k + 3] = 255; } c2.getContext('2d')!.putImageData(mk, 0, 0); }
   lit(); show(0, true);
   const heads: string[] = []; const shots: string[] = []; const light: Record<string, Record<string, number>> = {};
   {
@@ -163,7 +236,15 @@ async function lum(hp: THREE.Vector3, H: number) {
   { const px = new ImageData(new Uint8ClampedArray(im.data), AW, AH); for (let k = 3; k < px.data.length; k += 4) px.data[k] = 255; c.getContext('2d')!.putImageData(px, 0, 0); }
   const webp = async (q: OffscreenCanvas, quality: number) => { const u = new Uint8Array(await (await q.convertToBlob({ type: 'image/webp', quality })).arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); };
   const bin = packMesh(low); let bs = ''; for (let i = 0; i < bin.length; i += 8192) bs += String.fromCharCode(...bin.subarray(i, i + 8192));
-  const r = { game: { bin: btoa(bs), rgb: await webp(c, 0.85), mask: await webp(c2, 0.8) }, png: await b64(c), mask: await b64(c2), idx: Array.from(low.idx), meshKB: +(bytes / 1024).toFixed(1), shots, heads, seed, archetype, age: app.age, sex: app.sex, stature: H, headId, hair: app.hair.style, hairColor: app.hair.color, uniform: o.uniform ?? null, viewsMs: Math.round(t1 - t0), meshMs: Math.round(t2 - t1), low: low.stats, ...Object.fromEntries((['uncalibrated', 'low'] as const).map((w) => [w === 'low' ? 'ratio' : 'ratio0', Object.fromEntries(Object.keys(light.full).map((k) => [k, light.full[k] > 1e-4 ? +(light[w][k] / light.full[k]).toFixed(3) : null]))])) };
+  const r = { cloth: cloth ? 1 : 0, game: { bin: btoa(bs), rgb: await webp(c, 0.85), mask: await webp(c2, 0.8) }, png: await b64(c), mask: await b64(c2), idx: Array.from(low.idx), meshKB: +(bytes / 1024).toFixed(1), shots, heads, seed, archetype, age: app.age, sex: app.sex, stature: H, headId, hair: app.hair.style, hairColor: app.hair.color, uniform: o.uniform ?? null, viewsMs: Math.round(t1 - t0), meshMs: Math.round(t2 - t1), low: low.stats, ...Object.fromEntries((['uncalibrated', 'low'] as const).map((w) => [w === 'low' ? 'ratio' : 'ratio0', Object.fromEntries(Object.keys(light.full).map((k) => [k, light.full[k] > 1e-4 ? +(light[w][k] / light.full[k]).toFixed(3) : null]))])) };
   g.removeFromParent(); ch.dispose(); return r;
+};
+/** a person's head and shoulders from the front and half from the side, as the game's near ring draws them at ?quality= (is anyone who could be taken for a teenager among them?) */
+(window as any).portrait = async (seed: number, archetype: string, style?: string) => {
+  if (style) streetCut.of = () => style as never;
+  const low = Q.get('quality') === 'low', { ch, g, app } = low ? await (async () => { const g = new THREE.Group(); scene.add(g); const ch = factory.spawn(g, { seed, archetype, lod: 1 }); return { ch, g, app: generateAppearance(seed) }; })() : await build(seed, archetype); await new Promise((r) => setTimeout(r, 300));
+  const hp = ch.jointWorld('Head') as THREE.Vector3, L = lights(); hemi.visible = false; scene.add(L); renderer.setClearColor(0x8b9096, 1); const c = new OffscreenCanvas(512, 256), x = c.getContext('2d')!; x.fillStyle = '#8b9096'; x.fillRect(0, 0, 512, 256);
+  for (const [k, yaw] of [0, 0.8].entries()) x.drawImage(await view(yaw, [hp.x, hp.y - 0.02, hp.z], [0.3, 0.3], [256, 256]), k * 256, 0);
+  hemi.visible = true; L.removeFromParent(); g.removeFromParent(); ch.dispose(); return { png: await b64(c), age: app.age, H: app.stature, hair: app.hair.style };
 };
 (window as any).ready = true;

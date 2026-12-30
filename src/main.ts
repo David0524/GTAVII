@@ -1,4 +1,5 @@
 import { RoomPeople, ROOM_PEOPLE } from './characters/render/roomPeople';
+import { FRONT } from './characters/render/roomLight';
 import { personLight } from './interiors/runtime/peopleLight';
 let roomPeople: RoomPeople | null = null;
 import { HERO_BUILDINGS, HERO_GROUPS } from './world/exteriors/buildings';
@@ -45,6 +46,7 @@ import { FLORA, floraMaterial } from './world/streets/flowerKit';
 import { ironPaint } from './world/streets/ironPaint';
 import { SignalHeads } from './world/SignalHeads';
 import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './engine/GameplayGlue';
+import { Ladders, type LadderMark } from './engine/Ladders';
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
@@ -133,6 +135,7 @@ import { attachHaze, updateGroundFog, updateHaze } from './render/haze';
 import { heat } from './render/Shimmer';
 import { Windblown } from './world/Windblown';
 import { windiness } from './world/gusts';
+import { setHairWind } from './characters/hair';
 import { STEAM_VENTS } from './world/steamVents';
 import { Lightning } from './render/Lightning';
 import { storm, stormy, updateStorm } from './world/storm';
@@ -566,6 +569,7 @@ async function main() {
     // the warm-up's nine people, built here for their programs alone; those come with the shared warm passes. The crowd's
     // programs are linked before it joins the scene, as ever: linking them inside a frame stalled it (20 s, software).
     if (sim) crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
+    if (sim && crowd) { crowd.holdForPlay?.(); const S = sim as unknown as { bagDropped?(id: number, x: number, z: number): void }; (crowd as unknown as { onBag: unknown }).onBag = (id: number, x: number, z: number) => S.bagDropped?.(id, x, z); }
     const cr = crowd; if (cr) {
       const g = new THREE.Group(); g.add(cr.object);
       void Promise.race([(renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(g, camera, scene).catch(() => undefined),
@@ -596,7 +600,7 @@ async function main() {
   // never drawn here (?standin=1 shows it), except as the fallback when the characters cannot load (charactersFailed)
   let body: PlayerBody = new StandInBody(undefined, params.get('standin') === '1');
   // the weapon/aim half of the characters API (the stand-in has none of it)
-  type ArmedBody = { setHeldWeapon(id: string | null): void; setAim(on: boolean, pitch: number): void; fire(): boolean; reload(): Promise<unknown>; melee(k: 'light' | 'heavy'): Promise<unknown> };
+  type ArmedBody = { setHeldWeapon(id: string | null): void; setAim(on: boolean, pitch: number): void; fire(): boolean; reload(): Promise<unknown>; melee(k: 'light' | 'heavy'): Promise<unknown>; setClimb(p: ReturnType<Ladders['update']>): void };
   let heldWeapon: string | null = null;
   // Engine heading 0 faces -Z; the characters' rest pose faces +Z (Character.ts). The stand-in uses the engine
   // convention. Without this the lead walked and aimed facing the camera (found at the aim smoke, 2026-12-02).
@@ -911,6 +915,7 @@ async function main() {
       const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
       x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
         const onPlayer = e.target === 'player';
+        if (onPlayer && (e.heavy || e.downed || e.killed || e.damage >= 12)) ladders.knockOff(); // hit on a ladder: the hands come off
         // the lead flinches (characters 7ffa7f5): direction of travel picks front/back and the head snap
         if (onPlayer && (body as unknown as { blockImpact?: unknown }).blockImpact) applyHit(body as never, e as never);
         else if (onPlayer) (body as unknown as { hit?(r: string, o: { from?: THREE.Vector3; heavy?: boolean }): void }).hit?.(e.region, { from: e.dir ? new THREE.Vector3(...e.dir) : undefined, heavy: e.heavy });
@@ -1819,7 +1824,7 @@ async function main() {
     /** UI's world-anchored prompt (label, alt verb, worldPos), on every device */
     // the engine's own use-slot prompts (a shop's door, an elevator, a bed or a wait spot) win over gameplay's: UI draws
     // whatever this returns, so a prompt held only here never reached the screen (board 16)
-    interactable: () => (elevPrompt && !driving?.driving ? { verb: 'use', label: elevPrompt, keyAction: 'use' } : (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null) as never,
+    interactable: () => (ladders.climbing ? null : elevPrompt && !driving?.driving ? { verb: 'use', label: elevPrompt, keyAction: 'use' } : (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null) as never,
     /** UI: the screening cutscene drives the Velvet Moon's screen (setPlaying(false) for the beam off, setSource for the film) */
     interiorScreen: (interiorId: string) => interiors?.screen(interiorId) ?? null,
     /** UI 5571aab5: has a side mission been finished (the screening plays its full version when the lost husband is) */
@@ -2150,11 +2155,24 @@ async function main() {
       if (e === 'doors') { elevHum?.stop(); elevHum = a.loop?.('elevator.ride', at) ?? null; } else if (e === 'ding') { elevHum?.stop(); elevHum = null; }
     },
   });
+  // ladders (src/engine/Ladders.ts): the marks interiors give, the use button's slot, the stick's forward and back
+  const ladders = new Ladders({
+    marks: () => ladderDebug.length ? ladderDebug : interiors?.ladders() ?? [],
+    player: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }),
+    place: (x, y, z, h) => player.teleport(x, y, z, h),
+    shoulder: () => (body as { shoulderHeight?: number }).shoulderHeight ?? 1.42,
+    may: (k) => gp?.g.canMove(k) ?? { ok: true },
+    hurt: () => gp ? Math.max(0, 1 - gp.g.locomotion().speedMul) * 1.6 : 0,
+    climbed: (k, m) => { gp?.g.traversed(k, m); },
+    landed: (h) => { gp?.g.landed(h); },
+  });
+  const ladderDebug: LadderMark[] = [];
+  let ladderSpot = false;
   let meleeHeld = 0, meleeHeavyDone = false, carSyncT = 0;
   let elevFrozen = false, elevT = 0, elevHum: { stop(): void } | null = null;
   // beds and waits (gameplay request 24): an interiors bed/wait marker within reach shares the elevator's use slot
   let restSpot: RestSpot | null = null, restAtHome = false, restBusy = false;
-  const useElevOrRest = () => { elevPrompt = null; if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
+  const useElevOrRest = () => { elevPrompt = null; if (ladderSpot) { ladderSpot = false; ladders.use(); } else if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
 
@@ -2272,6 +2290,7 @@ async function main() {
         camera.updateMatrixWorld();
         steam.update(dt, camera, { minutes: worldClock.minutes, wet, rain: wetU.rain.value as number, wind: rain.wind.value as THREE.Vector2, lampsOn: light.lightsOn, sun: atmosphere.sun, sunDir: atmosphere.lightDir, sky: wetU.sky.value as THREE.Color, fog, signs: storefronts.list, cars: steamCars, sunBlocked });
       } else { steam.hide(); spray.object.visible = false; }
+      { const w = rain.wind.value as THREE.Vector2; setHairWind(w.x, w.y, insideKind || params.get('wind') === '0' ? 0 : params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength)); }
       if (WIND) windblown.update(dt, camera.position, rain.wind.value as THREE.Vector2, params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength), wet, !insideKind);
       // the hour's own numbers, five times a second (0 frozen clock: every frame, for boards)
       const slow = (slowT -= dt) <= 0 || worldClock.scale === 0; if (slow) { slowT = 0.2;
@@ -2350,7 +2369,7 @@ async function main() {
       }
     } else if (!cover.on) streetWait = 0;
     if (cover.on && player.active && !driving?.driving) cover.lift(); // let go by someone else: never left in the dark
-    if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
+    if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); crowd?.beginPlay?.(); } // first frame with control (after any intro cutscene)
 
     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
       // paused: world frozen, camera holds
@@ -2367,7 +2386,7 @@ async function main() {
       guard.run('player body', () => body.update(wdt));
       // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
       let aimingNow = false;
-      if (gp && playing && !frozen && !elevFrozen && !inCar) {
+      if (gp && playing && !frozen && !elevFrozen && !inCar && !ladders.climbing) {
         // melee: a tap throws a light hit on release; holding 0.35 s throws one heavy (the finisher's slam)
         let melee: boolean | 'heavy' = false;
         // unarmed, the fire button punches as in GTA V on PC (gameplay's first-hour bot: M1's stick-up is Teddy's first fight,
@@ -2394,10 +2413,10 @@ async function main() {
       {
         const ch = body as Partial<ArmedBody>;
         if (ch.setHeldWeapon && gp && !inCar) {
-          const w = (gp.g.pc as { weapon?: string } | undefined)?.weapon ?? null;
+          const w = ladders.climbing ? null : (gp.g.pc as { weapon?: string } | undefined)?.weapon ?? null; // both hands on the rungs
           if (w !== heldWeapon) { heldWeapon = w; ch.setHeldWeapon(w && !/fists/.test(w) ? w : null); }
           ch.setAim!(aimingNow, aimingNow ? orbit.pitch : 0);
-          if (playing && !frozen && !elevFrozen) {
+          if (playing && !frozen && !elevFrozen && !ladders.climbing) {
             loadingShown = showReload(ch as never, gp.g.currentGun(), loadingShown);
           }
         }
@@ -2415,7 +2434,7 @@ async function main() {
         elevators.update(dt);
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
         if ((elevT -= dt) <= 0) {
-          elevT = 0.2; const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
+          elevT = 0.2; const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); elevPrompt = !inCar && !ladders.climbing ? elevators.prompt() : null; restSpot = null; ladderSpot = false;
           if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); }
             if (storyAct !== narrativeState.act) gp.g.setStory({ act: storyAct = narrativeState.act }); } // no sleeping through a job
           const ins = interiors && !inCar ? interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z) : null;
@@ -2427,12 +2446,13 @@ async function main() {
           // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
           const ctr = !elevPrompt && !inCar && !missions?.active && ins ? nearestCounter(mk as never, player.pos) : null;
           shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
+          if (!elevPrompt && !inCar && !shopSpot && !ladders.climbing && (elevPrompt = ladders.prompt())) ladderSpot = true;
           if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
           if (talkOn) { elevPrompt = null; restSpot = null; shopSpot = null; } // nothing to press while he is spoken to
         }
         if (elevPrompt) carPrompt = null;
       }
-      if (playing && !frozen && !elevFrozen) {
+      if (playing && !frozen && !elevFrozen && !ladders.climbing) {
         if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
         else if (elevPrompt && input.pressed('use')) useElevOrRest();
         else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
@@ -2498,6 +2518,7 @@ async function main() {
       const camIn = ui.state === 'cutscene' && cineInterior;
       const f = mode === 'onfoot' && !camIn ? player.pos : camera.position;
       guard.run('interiors', () => interiors!.update(dt, f, worldClock, camera));
+      FRONT.now = ui.state === 'cutscene' ? FRONT.scene : FRONT.play;
       if (ROOM_PEOPLE) guard.run('room people', () => (roomPeople ??= new RoomPeople(scene, (x, y, z, q) => interiors!.lightAt(x, y, z, q as never), personLight, (x, y, z) => interiors!.roomRound(x, y, z) as never)).update(camera, dt, performance.now() / 1000));   // ?roomlight: people take the room's own light
       interiors.colliders(physics.world);
       if ((insideT -= dt) <= 0) {
@@ -2588,7 +2609,7 @@ async function main() {
     guard.run('ground items', () => groundItems?.update());
     guard.run('burden', () => carryLoad(playing ? dt : 0));
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z)) crowdFeed.push(a as never); for (const a of sim.peds) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); (crowd as { hour?: number }).hour = (worldClock.minutes / 60) % 24; { const hid = combatants?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z)) crowdFeed.push(a as never); for (const a of sim.peds) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     // the sky each car and person hides from the ground under them (the bake holds only what stands still); ?contact=0
     if (contact) guard.run('contact shade', () => {
       const D = VEHICLE_DIMS, car = (c: Mover, k: string) => { const [l, w] = D[k] ?? D.sedan; if (w > 1) contact!.car(c, l, w); };

@@ -230,7 +230,8 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   // where the bottoms start (low-rise 1970s jeans sit well under the waist): an untucked top must reach past it, or a
   // band of bare belly showed between the hem and the waistband
   const bottomTop = y.waist + outfit.bottom.rise + (outfit.dress ? 0.01 : 0);
-  const topHem = outfit.dress ? y.waist - 0.02 : t.tucked ? y.waist - 0.07 : Math.min(Math.max(y.crotch + 0.05, y.hip - 0.07), bottomTop - 0.05);
+  // (a tucked shirt on the simplified bodies ends just inside the waistband: its tail, 6 cm down, stood out through belt and trousers between their few corners: Teddy's back on Low)
+  const topHem = outfit.dress ? y.waist - 0.02 : t.tucked ? (ctx.lod >= 2 ? Math.max(y.waist - 0.07, bottomTop - 0.002) : y.waist - 0.07) : Math.min(Math.max(y.crotch + 0.05, y.hip - 0.07), bottomTop - 0.05);
   const neckFront = t.collar === 'v' ? 0.16 : t.collar === 'scoop' ? 0.09 : t.collar === 'crew' || t.collar === 'mock' ? 0.035 : t.collar === 'polo' ? 0.05 + t.open * 0.03 : 0.04 + t.open * 0.035;
   const neckBack = t.collar === 'mock' ? 0.05 : t.collar === 'spread' || t.collar === 'polo' ? 0.025 : 0.0;
   const topOff = 0.005 + t.fit * 0.7;
@@ -332,7 +333,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   // an untucked top hides the belt (drawn, it poked through the shirt's front as dark or beige wedges on the crowd)
   if (b.belt && !outfit.dress && (t.tucked || topHem > waistTop - 0.036)) {
     const bt = waistTop - 0.004, bb = waistTop - 0.036;
-    pieces.push({ surface: 'helper-tights', fabric: b.belt, kind: KIND.leather, slot: 5, hem: 0.003, hides: false, fields: [below(bt), above(bb), noArms, noLegs], offset: () => 0.006 + b.fit + 0.004 });
+    pieces.push({ surface: 'helper-tights', fabric: b.belt, kind: KIND.leather, slot: 5, hem: 0.003, hides: false, fields: [below(bt), above(bb), noArms, noLegs], offset: () => 0.006 + b.fit + (ctx.lod >= 2 ? 0.011 : 0.004) });
   }
 
   // ---- outer layer -------------------------------------------------------------------------------
@@ -524,7 +525,7 @@ export function torsoRadius(ctx: GarmentCtx, neckOnly = false, src?: Map<number,
   };
   return { at, center: [cx, cz] as [number, number] };
 }
-const torsoSkin = (ctx: GarmentCtx, yy: number, outJ: number[], outW: number[]) => {
+export const torsoSkin = (ctx: GarmentCtx, yy: number, outJ: number[], outW: number[]) => {
   const J = ctx.shape.joints;
   const levels: [number, number][] = [[JI.pelvis, J[JI.pelvis * 3 + 1]], [JI.spine_01, J[JI.spine_01 * 3 + 1]], [JI.spine_02, J[JI.spine_02 * 3 + 1]], [JI.spine_03, J[JI.spine_03 * 3 + 1]], [JI.neck_01, J[JI.neck_01 * 3 + 1]]];
   let i = 0; while (i < levels.length - 2 && yy > levels[i + 1][1]) i++;

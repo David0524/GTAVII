@@ -3,6 +3,7 @@
  * props per actor, resolved at any time t into an ActorFrame. Pure and deterministic (no three.js, no DOM),
  * so the ?cine= tool scrubs to the same pose every time, and unit-tested.
  */
+import { act, nodAt } from './acting';
 import { gazeBreak, shiftAim } from './gaze';
 import type { ActorKey, V3 } from './schema';
 
@@ -62,10 +63,14 @@ type Abs<T> = T & { abs: number };
 interface Collected {
   clips: Abs<ClipKey>[]; look: Abs<LookKey>[]; ik: Abs<IkKey>[]; expr: Abs<ExprKey>[]; props: Abs<PropKey>[];
   visemes: Abs<VisemeKey>[]; blinks: boolean; any: boolean;
+  /** acting.ts, line by line: its own expression lane, the nods */
+  act: Abs<ExprKey>[]; nods: [number, number][];
 }
 
-export interface SpokenLine { t0: number; t1: number; ref: string; text: string; speakerId?: string; shot: string; clip?: number }
+export interface SpokenLine { t0: number; t1: number; ref: string; text: string; speakerId?: string; shot: string; clip?: number; emotion?: string }
 
+/** ?noacting: only what the scenes key by hand */
+const NO_ACT = typeof location !== 'undefined' && location.search.includes('noacting');
 /**
  * Collects every actor's tracks across shots in absolute time (blocking and performance carry over cuts, like
  * the root keys), then resolves frames. `lipsync(ref)` returns a line's viseme file ([t, v, w] from line start)
@@ -96,16 +101,20 @@ export class Performance {
             const own = lipsync(l.ref), vs = own ?? estimateVisemes(l.text, l.t1 - l.t0), from = own ? l.clip ?? l.t0 : l.t0;
             for (const [t, vv, w] of vs) c.visemes.push({ t, v: vv, w, abs: from + t });
             c.visemes.push({ t: l.t1 - l.t0, v: 'sil', w: 1, abs: l.t1 });
+            if (NO_ACT) continue;
+            const A = act(l.text, l.emotion, l.t1 - l.t0, vs.filter((k, i) => k[1] === 'sil' && i > 0 && i < vs.length - 1).map((k) => k[0]));
+            for (const [t, name, w, blend] of A.expr) c.act.push({ t, name, w, blend, abs: l.t0 + t } as Abs<ExprKey>);
+            for (const [t, d] of A.nod) c.nods.push([l.t0 + t, d]);
           }
         }
       }
     });
-    for (const c of this.by.values()) for (const k of ['clips', 'look', 'ik', 'expr', 'props', 'visemes'] as const) (c[k] as { abs: number }[]).sort((a, b) => a.abs - b.abs);
+    for (const c of this.by.values()) for (const k of ['clips', 'look', 'ik', 'expr', 'props', 'visemes', 'act'] as const) (c[k] as { abs: number }[]).sort((a, b) => a.abs - b.abs);
   }
 
   private get(id: string): Collected {
     let c = this.by.get(id);
-    if (!c) this.by.set(id, (c = { clips: [], look: [], ik: [], expr: [], props: [], visemes: [], blinks: true, any: false }));
+    if (!c) this.by.set(id, (c = { clips: [], look: [], ik: [], expr: [], props: [], visemes: [], blinks: true, any: false, act: [], nods: [] }));
     return c;
   }
 
@@ -114,24 +123,33 @@ export class Performance {
   /** Keys per lane for the tool's timeline. */
   lanes(id: string) { const c = this.by.get(id); return c ? { clips: c.clips, look: c.look, ik: c.ik, expr: c.expr, props: c.props, lips: c.visemes } : null; }
 
+  /** the keyed look, with the acted nods. Where the eyes rest is the scene's to say (Delphine counts and does not look up until the next shot) */
+  private look(c: Collected, id: string, t: number, world: PerfWorld, target: (k: Pick<LookKey, 'at'>) => V3 | null): ActorFrame['look'] {
+    const r = resolveAim(c.look, t, target), n = r.at && r.weight > 0.98 ? nodAt(c.nods, t) : 0;
+    if (r.at && n) { const o = world.rootOf(id, t); r.at = [r.at[0], r.at[1] - (n * (o ? Math.hypot(r.at[0] - o.x, r.at[2] - o.z) : 0.6)) / 0.6, r.at[2]]; } return r;
+  }
+
   frame(id: string, t: number, root: ActorFrame['root'], world: PerfWorld): ActorFrame {
     const c = this.get(id);
     return {
       root,
       clips: resolveClips(c.clips, t, world),
-      look: resolveAim(c.look, t, (k) => {
+      look: this.look(c, id, t, world, (k) => {
         const at = resolveTarget(k.at, t, id, world), q = this.turns.get(id);
         if (!at || !q || typeof k.at !== 'object' || !k.at || !('actor' in k.at) || q.stares.some(([a, b]) => t >= a && t < b)) return at;
         return shiftAim(at, [root.x, 0, root.z], gazeBreak(id, t, q.own, q.others));
       }),
       ik: resolveIk(c.ik, t, id, world),
-      expr: resolveExpr(c.expr, t),
+      expr: over(resolveExpr(c.expr, t), resolveExpr(c.act, t)),
       visemes: resolveVisemes(c.visemes, t),
       props: resolveProps(c.props, t),
       blinks: c.blinks,
     };
   }
 }
+
+/** the hand-keyed face and the acted one: the stronger of the two for each expression */
+function over(a: Record<string, number>, b: Record<string, number>): Record<string, number> { for (const k in b) a[k] = Math.max(a[k] ?? 0, b[k]); return a; }
 
 const ramp = (t: number, abs: number, blend = 0.3) => (blend <= 0 ? (t >= abs ? 1 : 0) : Math.min(1, Math.max(0, (t - abs) / blend)));
 

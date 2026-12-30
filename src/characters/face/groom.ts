@@ -3,6 +3,7 @@
  * its own offset from a scalp point, so the cut takes the head's shape and the hairline stays where it was drawn. One draw; the
  * locks come shuffled, so the first n of them are a thinner version of the same cut (`share`: 1 close up, less farther off).
  */
+import { own, type Look } from '../render/perObject';
 import * as THREE from 'three/webgpu';
 import { attribute, float, mix, smoothstep, texture, uniform, uv, vec3, vec4, floor, cameraViewMatrix, modelWorldMatrix, fract, sin } from 'three/tsl';
 import { readContainer } from '../format';
@@ -33,9 +34,13 @@ const lin = (h: string) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, 
 /** hair never reflects less than about this (black hair is a very dark brown), nor a white sheet's 0.85 */
 const natural = (c: number[]) => c.map((x, i) => Math.min(0.5, Math.max([0.0085, 0.0065, 0.0055][i], x)));
 export interface GroomLook { colour: string; grey: number; gloss?: number; curly?: number; /** no hair here (a scar): [x, half width, slant] on the shared head, metres */ gap?: [number, number, number] }
-function material(k: GroomLook) {
+const lookOf = (k: GroomLook): Look => ({ hair: new THREE.Vector3(...(natural(lin(k.colour)) as [number, number, number])), grey: k.grey, rough: 0.34 + 0.3 * (k.curly ?? 0), spec: 0.55 + 0.6 * (k.gloss ?? 0) });
+let shared: HairNodeMaterial | null = null;
+/** one for everybody's grown hair: colour, grey, gloss and curl come from the mesh (userData.look) */
+function material() {
+  if (shared) return shared;
   const m = new HairNodeMaterial({ side: THREE.DoubleSide }), t = texture(sheet!, uv()), a = attribute('gm', 'vec4'); // gm: along the lock, over the scalp, the lock's own number, hairline weight
-  const c = uniform(new THREE.Vector3(...natural(lin(k.colour)))), g = uniform(new THREE.Vector3(0.36, 0.35, 0.335)), grey = uniform(k.grey);
+  const c = own('hair', new THREE.Vector3(0.05, 0.035, 0.025)), g = uniform(new THREE.Vector3(0.36, 0.35, 0.335)), grey = own('grey', 0);
   // grey comes hair by hair: a share of the strands is white, the rest keep their colour
   const pick = fract(sin(a.z.mul(91.7).add(floor(uv().x.mul(8 * 26)).mul(12.9))).mul(437.5)), isGrey = smoothstep(grey.add(0.03), grey.sub(0.03), pick).mul(grey.mul(25).min(1));
   const tone = mix(float(0.62), float(1.3), t.r).mul(mix(float(0.88), float(1.12), a.z)).mul(mix(float(0.7), float(1), t.g)), root = mix(float(0.5), float(1), smoothstep(0, 0.3, a.x)), deep = mix(float(0.45), float(1), smoothstep(0.0, 0.55, a.y));
@@ -45,8 +50,8 @@ function material(k: GroomLook) {
   // (an alphaTest beside alphaToCoverage makes three turn all alpha just over the test solid: hairs came out as hard black chips. Found by the hair chat)
   m.alphaTest = 0; (m as any).maskNode = (m.opacityNode as any).greaterThan(0.02); (m as any).maskShadowNode = (m.opacityNode as any).greaterThan(0.4);
   m.hairWeightNode = float(1); m.hairTangentNode = cameraViewMatrix.mul(modelWorldMatrix).mul(vec4(attribute('tangent', 'vec4').xyz, 0)).xyz.normalize();
-  m.hairDepthNode = float(1).sub(a.y).mul(0.7); m.hairDensityNode = float(1); m.hairRoughnessNode = uniform(0.34 + 0.3 * (k.curly ?? 0)); m.hairSpecularNode = uniform(0.55 + 0.6 * (k.gloss ?? 0)).mul(mix(float(0.6), float(1.3), t.r)); m.hairShiftNode = float(0.035).add(t.r.sub(0.5).mul(0.12));
-  m.roughness = 0.7; m.metalness = 0; void vec3; return m;
+  m.hairDepthNode = float(1).sub(a.y).mul(0.7); m.hairDensityNode = float(1); m.hairRoughnessNode = own('rough', 0.34); m.hairSpecularNode = own('spec', 0.55).mul(mix(float(0.6), float(1.3), t.r)); m.hairShiftNode = float(0.035).add(t.r.sub(0.5).mul(0.12));
+  m.roughness = 0.7; m.metalness = 0; void vec3; return (shared = m);
 }
 /** headPos: the head as it was fitted to this body (before its face moves), lift included */
 export function groomMesh(g: Groom, S: Shapes, h: HeadAsset, headPos: ArrayLike<number>, scale: number, look: GroomLook, skeleton: THREE.Skeleton, bind: THREE.Matrix4, share = 1): THREE.SkinnedMesh {
@@ -71,5 +76,5 @@ export function groomMesh(g: Groom, S: Shapes, h: HeadAsset, headPos: ArrayLike<
   const geo = new THREE.BufferGeometry(), set = (k2: string, a: Float32Array, z: number) => geo.setAttribute(k2, new THREE.BufferAttribute(a, z)); set('position', P, 3); set('normal', N, 3); set('uv', U, 2); set('gm', M, 4); set('tangent', T, 4);
   const si = new Uint16Array(np * 8), sw = new Float32Array(np * 8); for (let q = 0; q < v; q++) { si[q * 4] = JI.Head; sw[q * 4] = 1; } geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); set('skinWeight', sw, 4);
   geo.setIndex(new THREE.BufferAttribute(v < 65536 ? Uint16Array.from(I) : Uint32Array.from(I), 1)); geo.computeBoundingSphere();
-  const m = new THREE.SkinnedMesh(geo, material(look)); m.bind(skeleton, bind); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.name = 'groom'; return m;
+  const m = new THREE.SkinnedMesh(geo, material()); m.userData.look = lookOf(look); m.bind(skeleton, bind); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.name = 'groom'; return m;
 }

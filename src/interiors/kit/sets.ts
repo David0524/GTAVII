@@ -8,6 +8,7 @@
  * Everything is CC0-free procedural geometry: no brands, period 1974 (rotary phones, steel desks, enamel signs).
  */
 import { bentwoodChair } from './cafe';
+import { foodHere } from '../foodSpots';
 import type { Kit } from './Kit';
 import { M, type Mat, tint } from './materials';
 import * as P from './props';
@@ -131,7 +132,7 @@ export function barSet(k: Kit, b: Box) {
     k.artSlot('sign', x - 0.025, y, z, 0.72, 0.4, -1, 0, undefined, k.wr.pick(['brand.shafter', 'brand.rhinegilt']));
     k.light(x - 0.3, y, z, [1.0, 0.75, 0.45], 0.35, 'neon'); }
   D.wallFrames(k, { x: b[3] - 0.02, z: b[5] - 1.4, yaw: Math.PI / 2 }, Math.min(2.6, b[5] - b[2] - 2), 1.7, 3);
-  for (let q = 0; q < lowN(k, 5); q++) { const z = b[2] + 0.8 + q * 0.3; k.tube([b[0] + 0.01, b[1] + 1.7, z], [b[0] + 0.08, b[1] + 1.75, z], 0.008, tint(M.chrome, '#9a8458'), 4); }   // coat hooks by the door
+  if (!k.stools.some((s) => s[0] < (b[0] + b[3]) / 2)) for (let q = 0; q < lowN(k, 5); q++) { const z = b[2] + 0.8 + q * 0.3; k.tube([b[0] + 0.01, b[1] + 1.7, z], [b[0] + 0.08, b[1] + 1.75, z], 0.008, tint(M.chrome, '#9a8458'), 4); }   // coat hooks by the door
   k.at(b[1], () => { for (const [x, z, yaw] of wallSpots(k, b, 0.38, 1)) P.cigaretteMachine(k, { x, z, yaw }); });
   grime(k, b, 1);
 }
@@ -232,7 +233,7 @@ export function midFloor(k: Kit, kind: SetKind, b: Box) {
         P.shelves(k, { x: x - 0.9, z, yaw: f.yaw }, 1.8, { h: 1.4, d: 0.5, levels: 3, goods: k.wr.pick(['boxes', 'cans', 'mixed', 'hardware']) as never });
       } else if (kind === 'bar') {
         P.table(k, f, 0.7, 0.7, tint(M.woodDark, '#4a3424'), 0.74, M.black);
-        k.cyl(x, 0.74, z, 0.06, 0.02, M.glass, 8);
+        if (!foodHere(k.id, x, z, 0.06)) k.cyl(x, 0.74, z, 0.06, 0.02, M.glass, 8);
         for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.3)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); k.wr.next(); bentwoodChair(k, { x: cx, z: cz, yaw: f.yaw + Math.PI - a + k.wr.range(-0.3, 0.3) }); }
       } else if (kind === 'workshop') {
         bb(k, f, -0.35, 0, -0.25, 0.35, 0.55, 0.25, tint(M.paintGrey, '#3a4a5a'), 0.02, { collide: 'cover' });       // engine stand

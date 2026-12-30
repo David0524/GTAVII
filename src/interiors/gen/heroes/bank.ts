@@ -251,8 +251,10 @@ export function genBank(c: GenCtx) {
   k.artSlot('notice', tx - 1.9, 1.26, tz1 + 0.35 - 0.014, 0.44, 0.28, 0, -1, undefined, undefined, 'int.bank_wait_here');
   for (const q of [1, nWin - 1]) { const wz = tz0 + q * bay + bay / 2; k.artSlot('notice', tx - 0.03, 1.5, wz, 0.24, 0.14, -1, 0, undefined, undefined, 'int.bank_next_window'); }
   k.artSlot('notice', tx - 0.03, 1.95, tz0 + bay * 0.5, 0.3, 0.2, -1, 0, undefined, undefined, 'int.bank_notice_id');
-  k.artSlot('notice', d.s0 - 0.5, 1.55, WALL_T + 0.02, 0.32, 0.22, 0, 1, undefined, undefined, 'int.bank_fdic');
-  k.artSlot('notice', d.s1 + 0.55, 1.55, WALL_T + 0.02, 0.34, 0.26, 0, 1, undefined, undefined, 'int.bank_hours');
+  { // gold leaf on the street windows beside the door, read from the sidewalk
+    const win = fo.filter((q) => q.kind === 'window'), mid = (q: { s0: number; s1: number }) => (q.s0 + q.s1) / 2, dm = mid(d), L = win.filter((q) => mid(q) < dm).sort((a, b) => mid(b) - mid(a))[0], R = win.filter((q) => mid(q) > dm).sort((a, b) => mid(a) - mid(b))[0];
+    if (L) k.artSlot('sign', mid(L), 1.62, 0.05, 0.62, 0.4, 0, -1, undefined, undefined, 'int.bank_fdic');
+    if (R) k.artSlot('sign', mid(R), 1.62, 0.05, 0.62, 0.48, 0, -1, undefined, undefined, 'int.bank_hours'); }
   k.artSlot('poster', x0 + 0.05, 1.75, oz1 + 5.0, 0.5, 0.7, 1, 0, undefined, undefined, 'int.bank_xmas_club');
   // wastebaskets by the check desks with spoiled slips round them
   k.at(0, () => { for (let z = WALL_T + 5.5; z < z1 - 5; z += 3.0) { const bx = x0 + W * 0.55 + 0.55, bz = z + 0.5; k.cyl(bx, 0, bz, 0.16, 0.38, tint(M.steel, '#4a4a42'), 10, { top: false }); for (let q = 0; q < 3; q++) k.box(bx - 0.05 + q * 0.02, 0.35, bz - 0.05, bx + 0.04 + q * 0.02, 0.42, bz + 0.04, tint(M.paper, '#d8e8d0'), { occlude: false }); for (let q = 0; q < 4; q++) { const px = bx + r.range(-0.6, 0.4), pz = bz + r.range(-0.4, 0.6); k.box(px, 0.001, pz, px + 0.07, 0.03, pz + 0.06, tint(M.paper, q % 2 ? '#d8e8d0' : '#f0e8d0'), { occlude: false }); } } });

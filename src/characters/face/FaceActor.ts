@@ -28,7 +28,9 @@ export class FaceActor {
     addMix(want, { browInnerUp_: 0.6, browOuterUp_: 0.45 }, this.lift + this.talk * 0.05 * (1 + Math.sin(this.t * 1.7)), this.gain); addMix(want, { cheekRaiser_: 0.12, noseSneer_: 0.05 }, this.talk * (0.4 + open * 0.6));
     // at rest a face is never dead still: a breath through the nose, the lips just apart now and then
     const br = 0.5 + 0.5 * Math.sin(this.t * 1.55); addMix(want, { noseSneer_: 0.03, mouthShrugLower: 0.03, browInnerUp_: 0.025 }, br);
-    for (const k of new Set([...Object.keys(this.now), ...Object.keys(want)])) { const x = ease(this.now[k] ?? 0, want[k] ?? 0, slow.test(k) ? 0.12 : jaw.test(k) ? 0.06 : 0.045); if (x < 0.001 && !want[k]) delete this.now[k]; else this.now[k] = x; }
+    // lips that must meet (p, b, m, f, v) get there quicker than a vowel opens, or a short one never closes the mouth
+    const shut = Math.min(1, (visemes.PP ?? 0) + (visemes.FF ?? 0));
+    for (const k of new Set([...Object.keys(this.now), ...Object.keys(want)])) { const x = ease(this.now[k] ?? 0, want[k] ?? 0, slow.test(k) ? 0.12 : (jaw.test(k) ? 0.05 : 0.04) * (1 - 0.6 * shut)); if (x < 0.001 && !want[k]) delete this.now[k]; else this.now[k] = x; }
     // small eye movements: from one eye of the other person to the other, or the mouth, every half second to two seconds
     if (this.t > this.dartAt) { this.dartAt = this.t + 0.45 + this.rnd() * 1.7; this.dartTo = [(this.rnd() - 0.5) * 0.05, (this.rnd() - 0.6) * 0.03]; }
     for (const i of [0, 1]) this.dart[i] = ease(this.dart[i], this.dartTo[i], 0.018);

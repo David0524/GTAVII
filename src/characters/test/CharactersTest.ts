@@ -547,7 +547,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   } else if (scene === 'leads') {
     const act = num('act', 1);
     // review shots: each lead in their own idle (relaxed weight shift, hands behind, hands in pockets)
-    const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_pockets' };
+    const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_relaxed' };
     // wset=a,b,c: a wardrobe set per lead (ours or gameplay's named sets, e.g. teddy.desk,delphine.day,nick.suit)
     const wsets = qp.get('wset')?.split(',');
     // &cine=1: cutscene detail (factory.preloadCine, then { cine: true }): on Low the full body, 1024 heads, kits, card hair
@@ -560,7 +560,9 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     // present=1: both hands up in front of the chest (how a cutscene shows a prop)
     qp.get('props')?.split(',').forEach((s) => { const [i, rest] = s.split(':'); const [id, bone] = rest.split('@'); chars[+i]?.attachProp(id as never, bone || undefined); });
   } else {
-    const page = num('page', 0), per = num('n', 10), seed0 = num('seed', 1974);
+    // &who=<seed>:<archetype>:<head id or ->,...: these people, as the near ring builds them (the look at everyone of the crowd's set)
+    const who = qp.get('who')?.split(',').map((w) => w.split(':')); if (who) for (const [sd, arch, hd] of who) { const asset = hd && hd !== '-' && factory.heads ? await factory.heads.load(hd) : null; chars.push(factory.spawn(world, { seed: +sd, archetype: arch, ...(asset ? { overrides: { rbHead: asset, headTint: tintFor(asset, generateAppearance(+sd).skin.tone) } } : {}) } as never)); }
+    const page = num('page', 0), per = who ? 0 : num('n', 10), seed0 = num('seed', 1974);
     // what players see on Medium and above: close pedestrians wear matched Rocketbox heads (rb=0: ours)
     const used = new Set<string>();
     for (let i = 0; i < per; i++) {
@@ -574,7 +576,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   // solo=i: only that one is shown (boards of one lead in a lineup scene)
   if (qp.has('solo')) chars.forEach((c, i) => { c.object.visible = i === num('solo', 0); });
   // &clip=Sitting_Idle_Loop: every character plays this full-body clip (UI cinematics' seated actors)
-  if (qp.get('clip')) for (const c of chars) void c.play(qp.get('clip')!, { loop: true, blendIn: 0.01 }).catch(() => {});
+  if (qp.get('clip')) for (const [i, c] of chars.entries()) void c.play(qp.get('clip')!.split(',')[i % qp.get('clip')!.split(',').length], { loop: true, blendIn: 0.01 }).catch(() => {});
   // &seatrow=1: a theatre seat at each character (cushion 0.45 m, back 0.95 m, 0.25 m behind the seat point)
   if (qp.has('seatrow')) for (const c of chars) {
     const mat = new THREE.MeshStandardNodeMaterial({ color: 0x6a2428, roughness: 0.8 });
@@ -648,12 +650,12 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     a.on('disarm', () => { v.setWeapon(null); a.setWeapon('pistol', { inHand: true }); });
   }
   // leads: &do=<clip> holds a looping clip (Sitting_Idle_Loop, Driving_Loop), &gun=pistol aims it straight ahead
-  if (scene === 'leads' && qp.get('do')) for (const c of chars) void c.play(qp.get('do')!, { loop: true, blendIn: 0.05 } as never).catch(() => undefined);
-  if (scene === 'leads' && qp.get('gun')) for (const c of chars) { c.setWeapon(qp.get('gun') as never); void c.draw(); }
+  if ((scene === 'leads' || scene === 'cast' || scene === 'seeds') && qp.get('do')) for (const c of chars) void c.play(qp.get('do')!, { loop: true, blendIn: 0.05 } as never).catch(() => undefined);
+  if ((scene === 'leads' || scene === 'cast') && qp.get('gun')) for (const c of chars) { c.setWeapon(qp.get('gun') as never); void c.draw(); }
   let t = 0;
   return (dt: number) => {
     t += dt;
-    if (scene === 'leads' && qp.get('gun')) for (const c of chars) c.setAim(new THREE.Vector3(c.object.position.x + Math.sin(yaw) * 6, 1.4, c.object.position.z + Math.cos(yaw) * 6));
+    if ((scene === 'leads' || scene === 'cast') && qp.get('gun')) for (const c of chars) c.setAim(new THREE.Vector3(c.object.position.x + Math.sin(yaw) * 6, 1.4, c.object.position.z + Math.cos(yaw) * 6));
     if (disarmAt >= 0) {
       const [a, , v] = chars;
       if (t - dt < disarmAt && t >= disarmAt) { void a.disarm(v); void v.disarmed(a); }
@@ -668,7 +670,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       if (w?.fire && t - dt < 1.5 && t >= 1.5) c.fire();
       // walk=<m/s>: treadmill walk in place (garment deformation checks)
       const wv = num('walk', 0), hd = yaw + (spin ? t * 0.6 : 0);
-      c.setLocomotion({ velocity: [Math.sin(hd) * wv, 0, Math.cos(hd) * wv], grounded: true, heading: hd, mode: w?.crouch ? 'crouch' : 'walk' });
+      c.setLocomotion({ velocity: [Math.sin(hd) * wv, 0, Math.cos(hd) * wv], grounded: true, heading: hd, mode: w?.crouch || qp.has('crouch') ? 'crouch' : wv > 5 ? 'sprint' : wv > 2 ? 'run' : 'walk' });
       if (qp.has('present')) { const ch = c.jointWorld('spine_03'); c.setHandTarget('r', ch.clone().add(new THREE.Vector3(-0.12, -0.05, 0.32)), 1); c.setHandTarget('l', ch.clone().add(new THREE.Vector3(0.12, -0.05, 0.32)), 1); }
       // ?bindpose: no animation, every skeleton at its bind pose (does a defect come from posing or from the bind mesh)
       if (qp.has('bindpose')) c.object.traverse((o) => { const sk = (o as THREE.SkinnedMesh).skeleton; if ((o as THREE.SkinnedMesh).isSkinnedMesh && sk) sk.pose(); });
@@ -880,12 +882,16 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
 }
 
 /** Someone running is brought down (sim's timing): &s=seed &t=seconds after the hit (negative: before) &v=m/s. The root slows to a stop over 0.6 s,
- *  the hands let go, 4 s on the ground, then up. Seen from behind and a little to the side, as the player who made the tackle; &side=1 profile */
+ *  the hands let go, 4 s on the ground, then up. &by=char.nick_varelas: with the one who shoves him, touching at 0. Seen from behind and a little to the side, as the player who made the tackle; &side=1 profile */
 async function tackle(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: CharacterFactory) {
   floor(world, 60, 0x55504a); const v = num('v', 5), end = num('t', 0.4), h = 1 / 60, RUN = 1.5, SLOW = 0.6, c = factory.spawn(world, { seed: num('s', 14), archetype: qp.get('arch') ?? undefined }); c.setGround((() => ({ y: 0 })) as never);
   let z = -v * RUN, hit = false, up = false; const N = Math.round((RUN + end) / h);
+  const by = qp.get('by') ? factory.spawn(world, { hero: qp.get('by')!, seed: 1 }) : null, REACH = num('reach', 0.62); by?.setGround((() => ({ y: 0 })) as never); let zb = -v * RUN - REACH, go = false;
   for (let f = 0; f < N; f++) { const t = f * h - RUN, sp = t < 0 ? v : v * Math.max(0, 1 - t / SLOW); z += sp * h; c.object.position.z = z;
     if (t >= 0 && !hit) { hit = true; c.dropCarried([0, 0, v]); void c.play('fall_run', { blendIn: 0.08 }).catch(() => {}); }
+    if (by) { // (he closes at the runner's speed, starts the shove 0.2 s before the touch, then has under half his speed left and runs it out over 1.1 s, so he stops at the feet of the fallen man)
+      const vb = t < 0 ? v : v * 0.42 * Math.max(0, 1 - t / 1.1); zb += vb * h; by.object.position.z = zb; by.object.position.x = 0.02; if (t >= -0.2 && !go) { go = true; void by.play('shove_run', { blendIn: 0.08 }).catch(() => {}); }
+      by.setLocomotion({ velocity: [0, 0, vb], heading: 0, grounded: true, mode: vb > 2 ? 'run' : 'walk' }); by.update(h); }
     if (t >= 4 && !up) { up = true; void c.play('get_up_prone', { blendIn: 0.2 }).catch(() => {}); }
     c.setLocomotion({ velocity: [0, 0, t < 0 ? v : 0], heading: 0, grounded: true, mode: t < 0 ? 'run' : 'walk' }); c.update(h); if (f % 6 === 0) await Promise.resolve(); }
   camera.fov = 40; if (qp.has('side')) { camera.position.set(4.6, 1.1, z); camera.lookAt(0, 0.7, z); } else { camera.position.set(0.9, 1.65, -2.4 + Math.min(0, z)); camera.lookAt(0, 0.75, 1.0 + Math.min(0, z)); } camera.updateProjectionMatrix();
