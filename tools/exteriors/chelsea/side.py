@@ -15,19 +15,19 @@ def num(s): s = s.lower(); return NUM.get(s) or (int(s) if s.isdigit() else None
 rows = []; left = []
 for b in BLOCKS:
     for r in json.loads(subprocess.check_output(['git', 'show', f'{REF}{b}.json'])):
-        a, g = r.get('address', ''), r.get('gameId'); m = re.match(r'(?:about )?(\d+)(?:-\d+)? West (2[1-7])', a); v = re.match(r'(?:about )?(\d+)(?:-\d+)? (Sixth|Seventh|Eighth|Ninth|6|7|8|9)(?:th)? Avenue', a)
-        if not (m or v) or not isinstance(g, int): continue
+        a, g = r.get('address', ''), r.get('gameId'); m = re.match(r'(?:about )?(\d+)(?:-\d+)? West (2[0-7])', a); v = re.match(r'(?:about )?(\d+)(?:-\d+)? (Sixth|Seventh|Eighth|Ninth|Tenth|6|7|8|9|10)(?:th)? Avenue', a)
+        if not (m or v) or not isinstance(g, int) or (m and m.group(2) == '20' and int(m.group(1)) % 2 == 0): continue # (of W 20th only the north side)
         t = words(r.get('front')); low = t.lower(); st = re.match(r'(?:about )?(\d+)', str(r.get('storeys') or '')); st = int(st.group(1)) if st else None
-        if not t or r.get('confidence') in ('D', 'E'): left.append([g, a, 'no description']); continue
+        if not t or r.get('confidence') == 'E' or (r.get('confidence') == 'D' and (len(t) < 60 or re.search(r'not (seen|known)|no photo', low))): left.append([g, a, 'no description']); continue
         if st is None or st < 2: left.append([g, a, f'storeys {r.get("storeys")}']); continue
-        if re.search(r'church|chapel|synagogue|parking|garage|theater|convent|gas station', low + str(r.get('name') or '').lower()): left.append([g, a, 'a shape of its own: ' + (r.get('name') or t[:60])]); continue
+        if re.search(r'church|chapel|synagogue|parking|garage|theater|convent|gas station', re.sub(r'(toward|faces|facing|beside|over|by|on|along)[^.,;:]{0,24}(parking|church|garage)[^.,;:]{0,12}|parking lot beside it|garage-like', ' ', low) + str(r.get('name') or '').lower()): left.append([g, a, 'a shape of its own: ' + (r.get('name') or t[:60])]); continue
         guess = []; up = re.sub(r'(rusticated|stone|painted|brownstone|gray|white|rough[- ]faced|pale)[^.,;:]{0,40}(ground floor|foot|base|basement)', ' ', low)
         wall = next((w for p, w in WALL if re.search(p, up)), None) or next((w for p, w in WALL if re.search(p, low)), None)
         if wall in (None, 'brick'): guess.append('wall'); wall = 'brick'
         n = re.search(r'\b(two|three|four|five|six|seven|eight|nine|ten|\d)\b(?: or \w+)?(?: \w+)? (?:window )?bays', low) or re.search(r'\b(two|three|four|five|six)\b windows', low); n = num(n.group(1)) if n else None
         if not n: guess.append('bays')
         attic = bool(re.search(r'mansard|dormer', low)); raised = bool(re.search(r'raised|basement', low + str(r.get('storeys')).lower()))
-        o = dict(id=g, address=a.split(',')[0], street=int(m.group(2)) if m else 0, ave=(dict(Sixth=6, Seventh=7, Eighth=8, Ninth=9).get(v.group(2)) or int(v.group(2))) if v else 0, no=int((m or v).group(1)), storeys=st, wall=wall, conf=r.get('confidence'))
+        o = dict(id=g, address=a.split(',')[0], street=int(m.group(2)) if m else 0, ave=(dict(Sixth=6, Seventh=7, Eighth=8, Ninth=9, Tenth=10).get(v.group(2)) or int(v.group(2))) if v else 0, no=int((m or v).group(1)), storeys=st, wall=wall, conf=r.get('confidence'))
         if n: o['bays'] = n
         if raised: o['raised'] = True
         if attic: o['attic'] = True

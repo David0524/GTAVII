@@ -7,7 +7,7 @@ import { fit, OUT, paint, ring, rnd, soot, wallWith, win, type P2, type V3, type
 import { outlined } from './pennlow';
 
 const P = (RINGS as { id: number; h: number; p: number[] }[]).map((q) => ({ ...q, r: Array.from({ length: q.p.length / 2 }, (_, i): P2 => [q.p[i * 2], q.p[i * 2 + 1]]) }));
-const FOOT = 9.3, STONE: V3 = [0.7, 0.655, 0.545], TINT = { brick: [0.6, 0.47, 0.47] as V3, limestone_smooth: STONE, stone: [1.5, 1.4, 1.15] as V3 };
+const FOOT = 9.3, STONE: V3 = [0.7, 0.655, 0.545], TINT = { brick: [0.5, 0.455, 0.47] as V3, limestone_smooth: STONE, stone: [1.5, 1.4, 1.15] as V3 };
 const inside = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 /** what a piece stands on: the roof of the highest lower piece under its middle */
 const under = (q: (typeof P)[0]) => { const x = q.r.reduce((m, a) => m + a[0], 0) / q.r.length, z = q.r.reduce((m, a) => m + a[1], 0) / q.r.length; return Math.max(0, ...P.filter((o) => o !== q && o.h < q.h - 0.5 && inside(o.r, x, z)).map((o) => o.h)); };

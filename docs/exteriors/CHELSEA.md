@@ -52,13 +52,18 @@ Not drawn yet: the church at W 28th and Ninth (4849 to 4852, the engine's own sh
 and those too high on the map (LOWER_IN for 136-140; 124-128, 322-324, 336, 350-352, 204). 252 Seventh (the Veterans Administration, 5669 and 5663) is a guess but for outline, height and use: two photo sets of 1973 at NYU are still to be seen.
 
 ## Side streets (12-30)
-`side.ts` builds 454 houses of W 21st to W 27th, W 23rd west of Ninth and Eighth and Ninth Avenue (45, `ave`: shop at the foot, corner houses with their side street wall) from one table, `side_houses.json`, which `tools/exteriors/chelsea/side.py` and `side_faces.ts` write from building research 2's records and the city data. Each row says what the record
-leaves open (`guess`: wall 49, bays about 300, crown about 130 of them). Shops are the kit's, without names. Not in it: houses with a front of their own, shapes of their own (chapels, garages), and those whose height on the map does not fit (chelsea_side_left.txt).
+`side.ts` builds 638 houses from one table, `side_houses.json`: W 20th (north side) to W 26th, W 23rd west of Ninth, and Seventh, Eighth, Ninth and Tenth Avenue (79, `ave`: shop at the foot, corner houses with their side street wall). `tools/exteriors/chelsea/side.py` and `side_faces.ts` write
+it from building research 2's records and the city data. Each row says what the record leaves open (`guess`). Three kinds: 539 from a record (B 112, C 424, D with a description 3); among them 17 whose height on the map does not fit the record, drawn with the record's wall on the map's height
+(`storeys` in `guess`, list in chelsea_side_left.txt); and 99 without any usable record, a typical front of their height by research 1's TYPICAL_FRONTS.md (`guess: ["all"]`, conf D, `address` only the street). Not in it (`NOT` in side_faces.ts): lots and houses that were not there in 1974, churches, the seminary, houses that wait for a new map.
 The stoops stand up to 1.9 m on the walk and have no collision yet. To write the table again: `git fetch`, then the two commands at the head of `side.py`; do it after every new map.
 
 ## London Terrace (12-30)
 `terrace.ts`, record 721 (B), photograph https://80snyc.bdon.org/photos/1/00721/0007.jpg. 71 pieces of the map (`terrace_rings.json`, written by `tools/exteriors/chelsea/terrace.ts`), in eight groups. Guessed: window widths and rhythm, where the porches on W 24th stand, all shops and
 the gardens' sides. A piece that stands on a lower roof starts there, and walls two pieces share are drawn by one or neither: `TERRACE_FROM` says from which height the gap check has to count.
+
+## Big buildings in many pieces (12-30)
+`masses.ts`, outlines `mass_rings.json`: 275 Seventh (801, B), 233 W 24th (774/19, C), 360 W 22nd (745/2, C), Chelsea Houses, Elliott Houses, Chelsea Addition and the school at 281 Ninth (723, 724, C), the upper part of 252 Seventh (guess, D). One style a building; window widths, doors and ground floors are guessed.
+Still old boxes on purpose: 160 (401-409 W 22nd), 1023 (342-350 Ninth), 2811, 2409 with 2408 (gas station), 323, 334, 595, 596, 1083, 1917, 2056, 3915, 3919 (lots in 1974 or not there): the map should drop or change them. Not drawn yet: the seminary (438, 4078, 1712, 175 to 177), 1099 and 814, 896 and 3991, the churches 1120, 2390, 4861.
 
 ## Names (12-30)
 `names.ts` hangs narrative's boards from content/signs_chelsea.json (its copy here is narrative's file, change it there): by game id, wall and first bay. A house in that file carries no stock board.
