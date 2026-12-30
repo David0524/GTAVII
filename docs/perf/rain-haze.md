@@ -31,3 +31,17 @@ One camera a run (two at once died for lack of memory), 16 frames a side, three 
 - Haze on High costs no more than plain fog, as far as this can tell.
 - Rain on High costs nothing measurable at night, but 10 to 20% of the frame by day. What makes the day dear is not split yet. The cars in view differ (27 in rain against 31 dry at
   the first camera, 17.5 against 14 at the second), in opposite directions, so they don't explain it. Second camera: in one rain block of six a shader link was still pending afterwards; no front was missing.
+
+## What makes rain dear by day on High (12-30, evening)
+
+Camera (-29,-100, yaw 0), 13:00, 16 frames a side, four rounds a run, each against full rain (`rain=0.7&wetness=1`):
+
+| without | frame |
+|---|---|
+| falling drops (`rain=0`, street wet) | -2.5% (-4.3 to -1.1) |
+| **the wet surfaces** (`wetness=0`, rain falling) | **-12.2%** (-12.8 to -10.3) |
+| both | -21.7% (-25.2 to -16.3) |
+| the reflections' trace (its target at 0.02 instead of 0.5) | no gain: +1.4% (-2.8 to +2.4) |
+
+The wet surfaces are the main cost, not the drops and not the march of the reflections. Both off saves more than the two one by one; that side also drew 9% fewer triangles, so part of it is
+not rain. Next: the noise on wet walls (`wetSurfaces.ts`, `wallWater`: four noises a pixel) and the full-size smear of the reflections (`WetReflections.resolve`), each switched off by itself.
