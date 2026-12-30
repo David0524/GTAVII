@@ -16,6 +16,8 @@ import { W23_NORTH, W23_NORTH_GROUPS } from './w23north';
 import { W23_SOUTH, W23_SOUTH_GROUPS } from './w23south';
 import { withNames } from './names';
 
-const NAMED = withNames([HOTEL_CHELSEA, ...W23_SOUTH, ...EIGHTH, ...W23_NORTH, ...PENN_SOUTH, ...PENN_LOW, ...SIXTH, ...SEVENTH, ...NINTH, ...COLUMBA, ...AVENUES30, ...W23_EIGHTH, ...(MASSES_IN ? PENDING : [])], { ...HOTEL_GROUPS, ...W23_SOUTH_GROUPS, ...EIGHTH_GROUPS, ...W23_NORTH_GROUPS, ...PENN_GROUPS, ...PENN_LOW_GROUPS, ...SIXTH_GROUPS, ...SEVENTH_GROUPS, ...NINTH_GROUPS, ...COLUMBA_GROUPS, ...AVENUES30_GROUPS, ...W23_EIGHTH_GROUPS, ...(MASSES_IN ? PENDING_GROUPS : {}) });
+/** two groups of one name would hide each other's houses (it happened on December 30) */
+const join = (...parts: Record<string, string[]>[]) => { const out: Record<string, string[]> = {}; for (const p of parts) for (const [k, v] of Object.entries(p)) { if (out[k]) throw new Error(`Chelsea: group ${k} is there twice`); out[k] = v; } return out; };
+const NAMED = withNames([HOTEL_CHELSEA, ...W23_SOUTH, ...EIGHTH, ...W23_NORTH, ...PENN_SOUTH, ...PENN_LOW, ...SIXTH, ...SEVENTH, ...NINTH, ...COLUMBA, ...AVENUES30, ...W23_EIGHTH, ...(MASSES_IN ? PENDING : [])], join(HOTEL_GROUPS, W23_SOUTH_GROUPS, EIGHTH_GROUPS, W23_NORTH_GROUPS, PENN_GROUPS, PENN_LOW_GROUPS, SIXTH_GROUPS, SEVENTH_GROUPS, NINTH_GROUPS, COLUMBA_GROUPS, AVENUES30_GROUPS, W23_EIGHTH_GROUPS, (MASSES_IN ? PENDING_GROUPS : {})));
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries(NAMED.specs.map((s) => [s.id, s]));
 export const AREA_GROUPS: Record<string, string[]> = NAMED.groups;

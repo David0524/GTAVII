@@ -86,4 +86,4 @@ const N119 = house({ id: 1622, name: '119-121 West 23rd Street', h: 43.7, cornic
 const LIVE = LOW_ROW_IN ? LOWS : LOWS.slice(3);
 export const W23_EIGHTH: BuildingSpec[] = [N254, N250, N246, N244, N242, N240, N238, N236, ...LIVE, N249, N237, N167, N148, N119];
 const G = (...q: BuildingSpec[]) => q.map((b) => b.id);
-export const W23_EIGHTH_GROUPS: Record<string, string[]> = { ch_8e_22: G(N254, N250, N246, N244, N242, N240, N238, N236), ch_8e_23: G(...LIVE), ch_8w_22: G(N249, N237), ch_23n_7: G(N167), ch_23s_148: G(N148), ch_23n_119: G(N119) };
+export const W23_EIGHTH_GROUPS: Record<string, string[]> = { ch_8e_22: G(N254, N250, N246, N244, N242, N240, N238, N236), ch_8e_23low: G(...LIVE), ch_8w_22: G(N249, N237), ch_23n_7: G(N167), ch_23s_148: G(N148), ch_23n_119: G(N119) };
