@@ -1,6 +1,7 @@
 /**
  * Interior build entry point (worker-safe): unit record -> generator -> bake -> BuiltInterior.
  */
+import { edgeShadows } from './kit/edges';
 import { stockCounters } from './cityShops';
 import { sunPatches } from './kit/sun';
 import { UNIT_TELLS } from './gen/heroes/foreshadow';
@@ -90,6 +91,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   if (req.collectibles?.length) placeCollectibles(k, req.collectibles);
   if (req.tells?.length) { const pv = k.cur; k.use(0); for (const t of req.tells) UNIT_TELLS[t.tell]?.(k, t.key, u.w, u.d); k.use(pv); }
   sunPatches(k);   // floor decals the runtime sun lights through each street window (kit/sun.ts)
+  edgeShadows(k);   // the dark line under what hangs on the walls
   const cells = k.finishCells();
   const t1 = performance.now();
   // bounds
