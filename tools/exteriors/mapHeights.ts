@@ -18,6 +18,8 @@ const H1974: Record<number, [number, number, string]> = {
   4354: [66.4, 16, '1107 Broadway'], 4355: [66.4, 16, '1107 Broadway'],
   // 21 West 26th: two storeys over a basement; the third was added in 1991 (district report LP-2097; the height is an estimate)
   1577: [10.8, 2, '21 W 26th'],
+  // 168 Fifth: five floors on the photograph; 12.2 m was a filing's error (building research 1, engine's third batch has the same)
+  3109: [17.5, 5, '168 Fifth'],
 };
 /** engine 9.4.6 takes these out of the map; the kit's front stands there alone */
 const GONE_IN_946 = new Set([4653, 4654, 4655, 4656, 4658]);

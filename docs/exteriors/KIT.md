@@ -151,7 +151,7 @@ of it stays on `SHADOW_ONLY_LAYER`.
 ## Marks on lamp glass (`globe`, uv.y)
 
 1000 a bulb that chases (uv.x = its place in the row) · 2000 a neon tube, gray glass by day · 3000 a sign that blacks out · 4000 a panel of bulbs with a rolling picture ·
-5000 one of two drawings lit by turns (uv.x 0 or 1) · 6000 a tube whose transformer is failing · 7000 the painted letter behind it · 8000 the Met Life lantern (flashes the time). Take the next free thousand and add it here.
+5000 one of two drawings lit by turns (uv.x 0 or 1) · 6000 a tube whose transformer is failing · 7000 the painted letter behind it · 8000 the Met Life lantern (flashes the time) · 9000 a light box: pale by day, soft by night. Take the next free thousand and add it here.
 
 ## Heights of the map
 
