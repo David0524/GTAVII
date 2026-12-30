@@ -38,7 +38,7 @@ export interface FloorSpec {
   surround?: boolean;
   /** 'paired': round heads on both windows */ arch?: boolean;
   /** painted stone round every window, on High too (stoneFrame.ts); it takes the place of `surround` */ frame?: FrameSpec;
-  /** a small balcony under every window: a slab on two brackets, an iron rail (crown.ts) */ balcony?: boolean;
+  /** a small balcony under every window: a slab on two brackets, an iron rail (crown.ts); 'long': one unbroken from end to end */ balcony?: boolean | 'long';
   /** 'arched': a giant arch through two storeys, with its metalwork, between decorated piers (crown.ts) */ giant?: boolean;
   /** this storey carries the face's oriel bays (FaceSpec.oriels) */
   oriel?: boolean;
@@ -1117,6 +1117,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const inOriel = (h: Hole) => orielBays.some((b) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]);
       const mainHoles = hs.filter((h) => !inOriel(h));
       // grime: darker at the floor's top under the projecting course, lighter mid-wall
+      const framed = (h: Hole) => !f.frame?.every || Math.floor(hs.indexOf(h) / (f.kind === 'paired' ? 2 : 1)) % f.frame.every === 1;
       k.grime = 0.92;
       // the loft's triple window past the nearest version: one wide opening, its slim mullions back at the sash
       const wide = f.kind === 'triple' && (LOD === 1 || (LOD === 0 && (spec.base ?? 0) + (spec.lift ?? 0) + sill > 11)), spans: Hole[] = wide ? Array.from({ length: mainHoles.length / 3 }, (_, i) => ({ ...mainHoles[i * 3], s1: mainHoles[i * 3 + 2].s1, part: 'reveal' as const })) : mainHoles;
@@ -1133,7 +1134,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         // (high up a pair shares one sill and one lintel: from the street the 40 cm between them can't be told)
         const twin = HIGH && f.kind === 'paired' && !orielBays.length ? mainHoles.indexOf(h) : -1; if (twin % 2 === 1) { holes++; continue; }
         const dressed = twin >= 0 && mainHoles[twin + 1] ? { ...h, s1: mainHoles[twin + 1].s1 } : h;
-        if (f.frame) { holes++; continue; }
+        if (f.frame && framed(h)) { holes++; continue; }
         if (f.surround !== false) surround(k, dressed, { lintel: 0.28, band: 0.14, proj: 0.035 });
         else if (LOD < 2) {
           // terracotta shafts: no applied surround, but every window keeps a projecting sill (a light top catching the sky
@@ -1142,7 +1143,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         }
         holes++;
       }
-      if (f.frame) { stoneFrame(k, mainHoles, f.frame, WM, spec.reveal, LOD, f.kind === 'paired'); k.resetState(); }
+      if (f.frame) { stoneFrame(k, mainHoles.filter(framed), f.frame, WM, spec.reveal, LOD, f.kind === 'paired'); k.resetState(); }
       for (const b of orielBays) {
         const od = spec.orielDepth ?? 0.55, o0 = edges[b] + 0.25, o1 = edges[b + 1] - 0.25, base = k.f;
         // sides (solid, in the oriel's material), then shift the frame out by od for the front and its openings
@@ -1173,7 +1174,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         k.grime = 0.8; k.box('stone', edges[i] - 0.26, edges[i] + 0.26, sill + 0.15, head - 0.25, 0, 0.05, ['back'], 0.85, 0.6);
         k.box('stone', edges[i] - 0.18, edges[i] + 0.18, sill + 0.35, head - 0.45, 0.05, 0.075, ['back']);
       }
-      if (f.balcony) for (const h of f.kind === 'paired' ? hs.filter((_, i) => i % 2 === 0).map((h, i) => ({ s0: h.s0, s1: hs[i * 2 + 1].s1 })) : hs) balconet(k, h.s0, h.s1, sill - 0.05, f.trim ?? WM, LOD);
+      if (f.balcony === 'long') balconet(k, 0.4, L - 0.4, y0 + 0.05, f.trim ?? WM, LOD);
+      else if (f.balcony) for (const h of f.kind === 'paired' ? hs.filter((_, i) => i % 2 === 0).map((h, i) => ({ s0: h.s0, s1: hs[i * 2 + 1].s1 })) : hs) balconet(k, h.s0, h.s1, sill - 0.05, f.trim ?? WM, LOD);
       // string course above this floor (stone), wrapping the corner by its projection
       if (f.courseAbove) {
         const ch = f.courseAbove, ext0 = face.hipA ? 0.08 : 0, ext1 = face.hipB ? 0.08 : 0;
