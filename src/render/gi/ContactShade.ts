@@ -11,14 +11,18 @@ type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 export interface Mover { x: number; y: number; z: number; yaw?: number }
 const CAP = 160, FAR = 48;
 /** how much of the ground's light is gone under the middle, and the soft edge outside the outline (m) */
-// (a standing pose keeps the feet some 10 cm off the root: a person's shade is wide and soft enough not to show it)
-const CAR = { k: 0.8, edge: 0.35 }, PERSON = { k: 0.42, half: 0.2, edge: 0.45 };
+// A person: deep under and just around the shoes (they stand some 0.4 m apart), gone at 0.75 m. The wide even patch before was too weak to see:
+// people floated under cloud. In the sun the sky is a small part of the light and the hard shadow does the work: a quarter
+const CAR = { k: 0.8, edge: 0.35 }, PERSON = { core: 0.6, coreR2: 0.1, wide: 0.14, wideR2: 0.25, half: 0.8, inSun: 0.25 }, RAYS = 4;
 
 export class ContactShade {
   readonly mesh: THREE.InstancedMesh;
   /** set by picture boards for cars and people they place themselves */
   staged: (Mover & { vclass?: string })[] = [];
   private shape = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 3), 3).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
+  /** engine: is this spot in direct sun (asked for at most RAYS people a frame, each again every second) */
+  sunAt: ((x: number, y: number, z: number) => boolean) | null = null;
+  private suns = new Map<number, { sun: number; want: number; at: number; seen: number }>(); private rays = 0; private now = 0;
   private n = 0; private cam = new THREE.Vector3(); private m = new THREE.Matrix4();
   constructor() {
     const g = new THREE.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2); g.setAttribute('shape', this.shape);
@@ -26,14 +30,24 @@ export class ContactShade {
     mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2;
     // shape: where the soft edge starts across and along (0..1 of the half size), and the strength
     const s: N = varying(attribute('shape', 'vec3') as N), p: N = (uv() as N).mul(2).sub(1).abs(), side = (v: N, from: N): N => (float(1) as N).sub((smoothstep as N)(from, 1, v));
-    mat.opacityNode = side(p.x, s.x).mul(side(p.y, s.y)).mul(s.z);
+    // a person's shape starts at -1: round, two soft lobes
+    const d2: N = p.dot(p).mul(PERSON.half * PERSON.half), man: N = d2.div(-PERSON.coreR2).exp().mul(PERSON.core).add(d2.div(-PERSON.wideR2).exp().mul(PERSON.wide)).mul(side(p.length(), 0.7));
+    mat.opacityNode = s.x.lessThan(-0.5).select(man, side(p.x, s.x).mul(side(p.y, s.y))).mul(s.z);
     this.mesh = new THREE.InstancedMesh(g, mat, CAP); this.mesh.name = 'contact-shade'; this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.renderOrder = 1;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   }
-  begin(camera: THREE.Camera) { this.n = 0; this.cam.setFromMatrixPosition(camera.matrixWorld); }
+  begin(camera: THREE.Camera) { this.n = this.rays = 0; this.now = performance.now(); if (this.suns.size > 400) for (const [k, v] of this.suns) if (this.now - v.seen > 5000) this.suns.delete(k); this.cam.setFromMatrixPosition(camera.matrixWorld); }
   /** `len` runs along the car's own z */
   car(c: Mover, len: number, wid: number) { this.add(c, wid / 2 + CAR.edge, len / 2 + CAR.edge, (wid / 2 - CAR.edge) / (wid / 2 + CAR.edge), (len / 2 - CAR.edge) / (len / 2 + CAR.edge), CAR.k); }
-  person(c: Mover) { const h = PERSON.half + PERSON.edge; this.add(c, h, h, 0, 0, PERSON.k); }
+  person(c: Mover, id = 0) { const h = PERSON.half; this.add(c, h, h, -1, 0, 1 - (1 - PERSON.inSun) * this.sun(c, id)); }
+  /** 0 in the shade … 1 in the sun, eased as they walk over the edge */
+  private sun(c: Mover, id: number): number {
+    if (!this.sunAt || Math.hypot(c.x - this.cam.x, c.z - this.cam.z) > FAR) return 0;
+    let v = this.suns.get(id); if (!v) this.suns.set(id, v = { sun: -1, want: 0, at: 0, seen: this.now });
+    if (this.rays < RAYS && this.now - v.at > 1000) { this.rays++; v.at = this.now; v.want = this.sunAt(c.x, c.y + 2.2 /* over the head: not their own collider */, c.z) ? 1 : 0; }
+    v.sun = v.sun < 0 ? v.want : v.sun + (v.want - v.sun) * Math.min(1, (this.now - v.seen) / 300); v.seen = this.now;
+    return v.sun;
+  }
   private add(c: Mover, hx: number, hz: number, ex: number, ez: number, k: number) {
     const d = Math.hypot(c.x - this.cam.x, c.y - this.cam.y, c.z - this.cam.z); if (d > FAR || this.n >= CAP) return;
     const s = Math.sin(c.yaw ?? 0), q = Math.cos(c.yaw ?? 0), i = this.n++;

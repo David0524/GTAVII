@@ -37,7 +37,7 @@ function head(k: Kit, p: V3, n: V3, r: number, cell: number, turn: number, lod: 
   for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, w = turn + i * 1.5708 + 0.785, c = Math.cos(w) * 0.5, s = Math.sin(w) * 0.5; piece(k, [P[i], P[j], m], [U[i], U[j], [fx + 0.125, fy + 0.125]], HEADS, [N[0] + A[0] * c + B[0] * s, N[1] + A[1] * c + B[1] * s, N[2] + A[2] * c + B[2] * s]); }
 }
 /** heads scattered over a loose top: no two at one height, thinner to the edge, a bud or a tuft of leaves here and there */
-function heads(k: Kit, x: number, y: number, z: number, R: number, H: number, t: number, count: number, lod: number, q: number, lx = 0, lz = 0) {
+export function heads(k: Kit, x: number, y: number, z: number, R: number, H: number, t: number, count: number, lod: number, q: number, lx = 0, lz = 0) {
   const K = HEAD[t]; for (let i = 0; i < count; i++) {
     const a = i * 2.4 + q + rnd(q, i) * 0.7, e = Math.sqrt((i + 0.5) / count) * (0.82 + rnd(q, i + 50) * 0.36), v = rnd(q, i + 100), c = Math.cos(a) * e, s = Math.sin(a) * e, cell = v < 0.07 ? TUFT : K.at[Math.floor(rnd(q, i + 150) * K.at.length)];
     head(k, [x + c * R, y + H * (1 - 0.62 * e * e) + (rnd(q, i + 200) - 0.5) * 0.095, z + s * R], [c * 1.25 + lx + (rnd(q, i + 250) - 0.5) * 0.5, 1 - 0.45 * e, s * 1.25 + lz + (rnd(q, i + 300) - 0.5) * 0.5], K.r * (0.82 + rnd(q, i + 350) * 0.34) * (lod ? 1.12 : 1), cell, rnd(q, i + 400) * 6.28, lod);
@@ -63,7 +63,7 @@ function filled(k: Kit, x: number, y: number, z: number, t: number, lod: number,
   if (!glad) heads(k, x, y + 0.2, z, 0.17, 0.13, t, Math.round(HEAD[t].n * (lod === 0 ? 1 : 0.6)), lod, q);
 }
 /** a leaf spray rooted at p, `len` long, thrown toward angle w, bending over */
-function spray(k: Kit, p: V3, len: number, w: number, out: number, bend: number, wide = 0.5) {
+export function spray(k: Kit, p: V3, len: number, w: number, out: number, bend: number, wide = 0.5) {
   const c = Math.cos(w), s = Math.sin(w), cut = 3, P = (v: number): V3 => { const a = out + bend * v; return [p[0] + c * len * v * Math.sin(a), p[1] + len * v * Math.cos(a), p[2] + s * len * v * Math.sin(a)]; };
   k.col = [1, 1, 1];
   for (let i = 0; i < cut; i++) { const a = i / cut, b = (i + 1) / cut, A = P(a), B = P(b), h = (len * wide) / 2, sl: V3 = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], n: V3 = unit([-c * sl[1], Math.hypot(sl[0], sl[2]), -s * sl[1]]);
@@ -74,7 +74,7 @@ const seg = (lod: number) => (lod === 0 ? 16 : lod === 1 ? 11 : 6);
 function pail(k: Kit, x: number, y: number, z: number, lod: number) {
   k.col = [0.36, 0.365, 0.36]; k.grime = 0.85; k.lathe('paint', [x, y, z], [0, 1, 0], lod === 2 ? [[0.105, 0], [0.145, 0.3]] : [[0.105, 0], [0.12, 0.09], [0.126, 0.1], [0.12, 0.11], [0.143, 0.285], [0.152, 0.295], [0.146, 0.305]], seg(lod), [false, false]);
 }
-function pot(k: Kit, x: number, y: number, z: number, r: number, h: number, lod: number, q: number) {
+export function pot(k: Kit, x: number, y: number, z: number, r: number, h: number, lod: number, q: number) {
   const v = 0.85 + rnd(q, 9) * 0.3; k.col = [0.36 * v, 0.165 * v, 0.095 * v]; k.grime = 0.95; k.lathe('paint', [x, y, z], [0, 1, 0], lod === 2 ? [[r * 0.68, 0], [r, h]] : [[r * 0.68, 0], [r * 0.93, h * 0.76], [r * 1.04, h * 0.77], [r * 1.06, h], [r * 0.9, h]], lod === 2 ? 5 : seg(lod) - 2, [false, false]);
 }
 
