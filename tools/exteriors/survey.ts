@@ -34,6 +34,8 @@ try {
     await p.goto(`http://localhost:${PORT}/?${GPU ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
     await p.waitForFunction('window.__T74');
 await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' }); // the HUD off, as photo mode would
+    // CLOCK=20:25: load at the group's own hour, then put the clock forward. A game loaded at dusk starts the first mission's film, which takes the camera
+    if (process.env.CLOCK) { await p.evaluate(`window.__T74.setTime('${process.env.CLOCK}')`); await p.waitForTimeout(4000); }
     for (const [name, v] of vs) {
       await p.evaluate(`window.__T74.setCamera(${pose(v).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(+(process.env.SETTLE ?? 15000));
       // every front that is due stands: the count hasn't moved for 10 s and no merge is waiting
