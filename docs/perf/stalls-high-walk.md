@@ -31,8 +31,8 @@ Two materials make nearly all of it: the authored hair (`hairMH`, MeshPhysicalNo
 ## Why the cache misses them
 
 1. **The key is the graph's identity, not its content.** three's `Node.customCacheKey()` returns the node's `id`. `src/characters/build/mhHair.ts:26` makes a new graph for each hair x colour x grey, and
-   `src/characters/heads/rocketbox.ts:926` one for each head. Their numbers are uniforms, so the source is the same, but every graph has new ids and so a new key. 346 of the 449 repeats had a key never seen before.
-2. **The kept ones are pushed out.** `src/render/keepShaders.ts` holds the last 96 unused; it is full from the second stretch on, and 103 repeats had a key that had been built before and was gone.
+   `src/characters/heads/rocketbox.ts:926` one for each head. Their numbers are uniforms, so the source is the same, but every graph has new ids and so a new key. About 350 of the 449 repeats had a key never seen before.
+2. **The kept ones are pushed out.** `src/render/keepShaders.ts` holds the last 96 unused; it is full from the second stretch on, and about 100 repeats had a key that had been built before and was gone.
    Cause 1 fills it with copies of the same thing.
 
 A shared key alone (`customProgramCacheKey`) would be wrong: the kept state carries the first person's textures and uniforms. It has to be one graph, with each person's textures and numbers read from
