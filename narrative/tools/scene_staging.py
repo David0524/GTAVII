@@ -144,7 +144,7 @@ ROWS = """
 30 o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: beside him with a pen, stand
 30 o6 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
 31 o1 | interior.arden_lobby | tina_mercado: slot:tina_table, sit; claudette_bijou: at the back table, sit; rita_haines: slot:bartender_rita, stand
-31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; npc.lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player with the club's women, stand, faces lonnie_gage
+31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; npc.lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player, stand, faces lonnie_gage
 31 o3 | loc.beauty_shop | rita_haines: on a folding chair in the front row with a pencil, sit, faces the player
 31 o4 | interior.hanyang_house | mi_sook_baek: slot:mi_sook_baek, sit
 31 o5 | interior.hanyang_house | mi_sook_baek: slot:mi_sook_baek, sit
