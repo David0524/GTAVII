@@ -92,14 +92,14 @@ export const LOADING_BAYS: LoadingBay[] = [];
 /** crosstown lofts that get none: story fronts whose doors are still being settled, and houses too narrow */
 const NO_FREIGHT = new Set([2842, 2029, 507, 2652, 1711]);
 /** bays chosen by hand: 226 W 37th's lobby stands beside the bay the rule takes */
-const FREIGHT_AT: Record<number, number[]> = { 2693: [3], 2017: [4, 9] };
+const FREIGHT_AT: Record<number, number[]> = { 2693: [3], 1896: [11], 2017: [4, 9] };
 function freight(id: number, parts: BuildingSpec[], address: string) {
   if (NO_FREIGHT.has(id)) return;
   for (const p of parts) if (!p.lift && p.floors[0].kind === 'shop') for (const f of p.faces) {
     const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L]; if (Math.abs(t[0]) < 0.9 || L < 14 || LOADING_BAYS.some((q) => q.gameId === id && L < 40)) continue; // on the side street, never the avenue
     const e = shopEdges(f, L), free = e.slice(0, -1).map((_, i) => i).filter((i) => e[i + 1] - e[i] > 2.9 && !(f.doors ?? []).some((d) => d.s > e[i] - 0.4 && d.s < e[i + 1] + 0.4) && i > 0 && i < e.length - 2 || (i === 0 && f === p.faces[p.faces.length - 1] && !(f.doors ?? []).some((d) => d.s < e[1] + 0.4)));
     // away from the avenue's corner; a long front has two side by side where it can
-    const nearAv = (i: number) => { const x = f.a[0] + t[0] * (e[i] + e[i + 1]) / 2; return Math.min(Math.abs(x + 607), Math.abs(x + 881)); }, pick = free.sort((i, j) => nearAv(j) - nearAv(i)).slice(0, L > 40 ? 2 : 1); if (FREIGHT_AT[id]) pick.splice(0, 9, ...FREIGHT_AT[id]); if (!pick.length) continue;
+    const nearAv = (i: number) => { const x = f.a[0] + t[0] * (e[i] + e[i + 1]) / 2; return Math.min(Math.abs(x + 607), Math.abs(x + 881)); }, pick = free.sort((i, j) => nearAv(j) - nearAv(i)).slice(0, L > 40 ? 2 : 1); if (FREIGHT_AT[id] && (id !== 1896 || L > 60)) pick.splice(0, 9, ...FREIGHT_AT[id]); if (!pick.length) continue;
     f.freight = pick; for (const i of pick) { const s = (e[i] + e[i + 1]) / 2, nx = -t[1], nz = t[0]; LOADING_BAYS.push({ id: `bay_${id}_${LOADING_BAYS.filter((q) => q.gameId === id).length + 1}`, gameId: id, x: +(f.a[0] + t[0] * s).toFixed(2), z: +(f.a[1] + t[1] * s).toFixed(2), yaw: +Math.atan2(-nx, -nz).toFixed(4), width: +(e[i + 1] - e[i] - 0.55).toFixed(2), floor: 0, building: address }); const last = LOADING_BAYS[LOADING_BAYS.length - 1]; if (OPEN.has(last.id)) { last.open = true; f.freightOpen = [...(f.freightOpen ?? []), i]; } }
   }
 }
@@ -109,6 +109,15 @@ function clearDoors(id: number, parts: BuildingSpec[]) {
     const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L], s = (x - f.a[0]) * t[0] + (z - f.a[1]) * t[1]; if (f.shopEdges || Math.abs((x - f.a[0]) * t[1] - (z - f.a[1]) * t[0]) > 0.8 || s < 0 || s > L) continue;
     const e = [...shopEdges(f, L)], need = w / 2 + 0.45, i = e.findIndex((v) => Math.abs(v - s) < need); if (i < 0) continue;
     const to = i === 0 ? s - need : i === e.length - 1 ? s + need : e[i] < s ? s - need : s + need; if (to < 0.28 || to > L - 0.28) continue; e[i] = +to.toFixed(2); f.shopEdges = e;
+  }
+}
+/** interiors' coffee shop on W 37th, south side (their unit b1896u7, x -684.19 to -677.85, door -681.02): one bay as wide as the room, its window open on it. The name is one of narrative's
+ *  plain shops, its trade the room's */
+const COFFEE = { id: 1896, x0: -684.25, x1: -677.7, text: 'CUPPA & CRUST · COFFEE', look: 2 };
+function coffeeShop(id: number, parts: BuildingSpec[]): void {
+  if (id !== COFFEE.id) return; for (const p of parts) if (!p.lift && p.floors[0].kind === 'shop') for (const f of p.faces) {
+    if (Math.abs(f.a[1] + 1141.1) > 1 || f.a[0] < f.b[0]) continue; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), s0 = f.a[0] - COFFEE.x1, s1 = f.a[0] - COFFEE.x0, e = [...shopEdges(f, L).filter((s) => s < s0 - 1.4 || s > s1 + 1.4), s0, s1].sort((a, b) => a - b).map((v) => +v.toFixed(2)), at = e.indexOf(+s0.toFixed(2));
+    f.shopEdges = e; f.named = [at]; const D: NonNullable<FaceSpec['dress']> = []; D[at] = { trade: 'COFFEE SHOP', awning: 'stripe' }; f.dress = D;
   }
 }
 /** where each of narrative's plain shops hangs */
@@ -201,6 +210,7 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec[] {
     f.quiet = [e[i], e[i + 1]]; boards.push({ a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: p.floors[0].h - 0.95, w: e[i + 1] - e[i] - 0.15, h: 0.84, text: own.text, look: own.look });
     if (own.upper) { const k = own.upper.floor, y = p.floors.slice(0, k).reduce((n, q) => n + q.h, 0), m = f.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * m) / (f.bay ?? 3.7))), bw = (L - 2 * m) / n, under = p.floors[k - 1], gap = under.h - (under.head ?? under.h - 0.7), room = gap + (p.floors[k].sill ?? 0.75), h = Math.min(0.95, room - 0.3); boards.push({ a: f.a, b: f.b, s: m + bw * Math.min(n / 2, 1.5), y: y - gap + (room - h) / 2, w: Math.min(n, 3) * bw - 0.5, h, text: own.upper.text, look: own.look }); }
   }
+  if (id === COFFEE.id) for (const p of parts) if (!p.lift) for (const f of p.faces) { const at = f.dress?.findIndex((d) => d?.trade === 'COFFEE SHOP') ?? -1; if (at < 0 || !f.shopEdges) continue; const [a, b] = [f.shopEdges[at], f.shopEdges[at + 1]]; boards.push({ a: f.a, b: f.b, s: (a + b) / 2, y: p.floors[0].h - 0.95, w: b - a - 0.5, h: 0.82, text: COFFEE.text, look: COFFEE.look }); }
   boards.push(...shopNames(id, parts), ...freightWords(parts));
   const ways = [...new Set([...boards, ...walls, ...blades].map((g) => facing(g.a, g.b)))], on = (w: string) => <T extends { a: [number, number]; b: [number, number] }>(l: T[]) => l.filter((g) => facing(g.a, g.b) === w);
   return ways.map((w, i) => { const q = signs(i ? `gs${id}_${w}` : `gs${id}`, ground ?? parts[0], on(w)(boards), on(w)(walls), on(w)(blades)); SIDE.set(q.id, w); return q; });
@@ -219,7 +229,7 @@ for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
     if (id === TWO_SHIFT /* needs engine 9.5.0's map: before it nine floors of rooms stood on this lot */) { const q = twoShift(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     if (id === CHURCH) { const q = church(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     const s = GARMENT_SETBACKS.find((q) => q.id === id), one = GARMENT_FRONTS.find((q) => q.id === id), all = s?.slices ? GARMENT_FRONTS.filter((q) => s.slices!.includes(q.id)) : [], f0 = all.length ? { ...(one ?? all[0]), id, address: one?.address || all.find((q) => q.address)?.address || '', faces: all.flatMap((q) => q.faces) } : one, f = f0 && withStory(f0);
-    if (s) { const r = setbackSpecs(notched(s), f, STYLE[id], last); last = r; prepare811(id, r.specs); r.specs.forEach(tone); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
+    if (s) { const r = setbackSpecs(notched(s), f, STYLE[id], last); last = r; prepare811(id, r.specs); r.specs.forEach(tone); coffeeShop(id, r.specs); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
     else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; if (RECORDS[id]) r.spec = byRecord(r.spec); else dress(r.spec, row.length); if (id === 309) redraw481(r.spec); if (id === LOFT_523) redraw523(r.spec); if (id === 863) r.spec.faces.forEach((f) => { if (Math.abs(f.a[0] - f.b[0]) < 1) f.shopEdges = [0.37, 3.1, 7.11]; }); /* the shop's own door stands just past the middle of the front */ if (id === ZELNICKS) { fitDeli(r.spec); const z = zelnicks(r.spec); AREA_BUILDINGS[z.id] = z; }
       if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
         const q = r.spec.faces[0], s0 = Math.abs(BEAUTY.shop[1] - q.a[0]), s1 = Math.abs(BEAUTY.shop[0] - q.a[0]), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);

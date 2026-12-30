@@ -25,12 +25,12 @@ for (const [name, g] of Object.entries(GOODS)) test(`${name}: on the ground, its
   }
 });
 
-test('the racks on the street: one mesh each, facing sim\'s way, eased, reused, never more than sixteen', async () => {
+test('the racks on the street: one mesh each, facing sim\'s way, eased, reused, never more than twenty (sixteen, and the loads of four trucks)', async () => {
   const root = new THREE.Group(), view = new GarmentRacks(root, async () => new THREE.MeshBasicMaterial(), (x) => x * 0.02); await view.ready;
   const eye = { x: 0, z: 0 }, list: RackEntry[] = [{ id: 5, kind: 'garment_rack', x: 10, z: 4, yaw: Math.PI / 2, ped: 1, variant: 2 }, { id: 6, kind: 'box', x: 1, z: 1, yaw: 0, ped: 2, variant: 0 }, { id: 7, kind: 'cloth_cart', x: 60, z: 0, yaw: 0, ped: 3, variant: 1 }, { id: 8, kind: 'hand_truck', x: 300, z: 0, yaw: 0, ped: 3, variant: 3 }];
   view.update(list, eye, 1 / 60); const seen = () => (view.root.children as THREE.Mesh[]).filter((m) => m.visible); assert.equal(seen().length, 2, 'a box in the arms and a truck 300 m off are not drawn');
   const m = seen()[0]; m.updateMatrixWorld(true); const ahead = new THREE.Vector3(0, 0, 1).transformDirection(m.matrixWorld); assert.ok(ahead.x < -0.99, 'forward is (-sin yaw, -cos yaw)'); assert.ok(ahead.y < -0.01, 'downhill ahead'); assert.ok(Math.abs(m.position.y - 0.2) < 1e-6);
   const near = m.geometry, far = seen()[1].geometry; assert.ok(near.index!.count > far.index!.count * 0.5);
   list[0].x = 9.95; view.update(list, eye, 1 / 60); assert.ok(m.position.x < 10 && m.position.x > 9.95, 'eased'); for (let i = 0; i < 30; i++) view.update(list, eye, 1 / 60); assert.ok(Math.abs(m.position.x - 9.95) < 1e-3);
-  view.update([], eye, 1 / 60); assert.equal(seen().length, 0); view.update(Array.from({ length: 40 }, (_, i) => ({ id: 100 + i, kind: DRAWN[i % 4], x: i, z: 0, yaw: 0, ped: -1, variant: i })), eye, 1 / 60); assert.equal(view.root.children.length, 16);
+  view.update([], eye, 1 / 60); assert.equal(seen().length, 0); view.update(Array.from({ length: 40 }, (_, i) => ({ id: 100 + i, kind: DRAWN[i % 4], x: i, z: 0, yaw: 0, ped: -1, variant: i })), eye, 1 / 60); assert.equal(view.root.children.length, 20);
 });
