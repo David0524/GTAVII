@@ -17,6 +17,7 @@ Shop names in the game are inventions and were not judged.
 | **18 W 23rd** | 3587 | J | 5 m too low by an error of ours, wrong front (white stucco, tile hoods, peaked parapet) | 824, B |
 | **49-51 W 23rd** | 1408 | J | tan with three equal bays. Was a DARK brick shaft: a middle band of five sashes with one single window at each side; light base and light arched top | 825, B |
 | **43-47 W 23rd** | 3675 | J | two bays. Was three, the round arches in a row over all three; two-storey base with piers | 825, B |
+| **1162 Broadway** | 4077 | T | a five-storey tan brick house; was a low TWO-storey front of 1939-40 (9.4 m), glazed shops, one upper floor of dark windows between light posts, a long sign along the roof edge | 829, B |
 | Greeley Square, south end | 3821, 3875 | H | brick blocks; was a dark newsstand and an open subway stair | 834, C |
 | 39-41 W 23rd | - | J | a shop (LIQUORS) as wide as a house stands on the parking lot; there was only a small light booth at the left | 825, A |
 | 32-46 W 23rd | 2395 | J | arcade on the wrong floor: floor 2 had the arches, 3 square heads, 4 flat arches, 5 pairs of small arches; seven-storey middle pavilion missing | 824, report |
@@ -34,10 +35,11 @@ Shop names in the game are inventions and were not judged.
 
 ## Fits
 
-186 Fifth, 200 Fifth, 20, 24 and 48-54 W 23rd, 61-65 W 23rd (white iron), 1149 and 1153 Broadway, the Grand, 1218 Broadway, 1240-1254 Broadway (tower), Martinique (shape), McAlpin on H, 271 to 281 Fifth on F.
+**W 34th Street, Broadway to about No. 17, both sides (H): very good, house by house:** 36, 38, 40-42 and 44; 43-45, 41, 31, 21-23 and 17-19. Only 25-27 lacks the low shaped middle of its parapet.
+1200-1202 (the Gilsey) and 1204-1210 Broadway (T): very good. 1158-1160 Broadway (T): right, red-brown piers. 186 Fifth, 200 Fifth, 20, 24 and 48-54 W 23rd, 61-65 W 23rd (white iron), 1149 and 1153 Broadway, the Grand, 1218 Broadway, 1240-1254 Broadway (tower), Martinique (shape), McAlpin on H, 271 to 281 Fifth on F.
 The parking lot at Broadway and E 23rd is open, with the right bare walls behind it.
 
 ## Not decided
 
 - **Soot on red brick.** The photograph dated 1974 shows the brick round the corner nearly black, but black and white film darkens red. No color picture of a red brick corner nearby of 1970 to 1976 was found that may be fetched. 186 Fifth was cleaned and repointed only in 2007. Do not darken a whole wall because of this.
-- 1200 to 1216 Broadway: hidden by a truck. 1140 to 1160 Broadway, east side: pictures still to come.
+- 1140 to 1146 Broadway: not looked at. 1212 to 1218 Broadway: drawn as plain blocks in the picture from this side, probably not loaded; to be repeated.
