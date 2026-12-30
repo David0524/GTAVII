@@ -55,9 +55,10 @@ export class FoodSet {
   /** the shade on the table leans away from the light, by the height of what throws it */
   private leanShade(d: Float32Array) {
     const at = this.shade?.geometry.getAttribute('position') as THREE.BufferAttribute | undefined; if (!at) return; this.shadeAt ??= Float32Array.from(at.array); const v = this.tmp; let k = 0;
-    this.placed.forEach((p, i) => { const o = (i * 4 + 3) * 4, D = this.dish[i], h = Math.min(0.022, D.max[1] * 0.4), tall = Math.min(0.16, D.max[1]); v.set(d[o], d[o + 1], d[o + 2]).transformDirection(this.worldBack.copy(this.object.matrixWorld).invert()); const up = Math.max(0.4, v.y), m = h / up, far = Math.max(0, tall * 0.85 - h) / up, c = Math.cos(p.yaw), k0 = Math.sin(p.yaw);
+    this.placed.forEach((p, i) => { const o = (i * 4 + 3) * 4, D = this.dish[i], h = Math.min(0.022, D.max[1] * 0.4), long = isTall(D), tall = Math.min(0.16, D.max[1]); v.set(d[o], d[o + 1], d[o + 2]).transformDirection(this.worldBack.copy(this.object.matrixWorld).invert()); const up = Math.max(0.4, v.y), m = h / up, far = long ? 0 : Math.max(0, tall * 0.85 - h) / up, c = Math.cos(p.yaw), k0 = Math.sin(p.yaw);
       // the whole shade shifts by the height of its rim; its far side runs on by the height of the dish (a slant, so the soft edge stays even)
-      for (const [mx, mz, hx, hz] of D.feet) { const X = p.x + mx * c + mz * k0, Z = p.z - mx * k0 + mz * c, R = 1.27 * Math.min(hx, hz) + Math.max(hx, hz) - Math.min(hx, hz); for (let q = 0; q < 4; q++, k++) { const x = this.shadeAt![k * 3], z = this.shadeAt![k * 3 + 2], t = far * Math.max(0, 0.5 - 0.5 * ((x - X) * v.x + (z - Z) * v.z) / (R * Math.max(0.2, Math.hypot(v.x, v.z)))); at.setXYZ(k, x - v.x * (m + t), this.shadeAt![k * 3 + 1], z - v.z * (m + t)); } } }); at.needsUpdate = true;
+      for (const [mx, mz, hx, hz] of D.feet) { const X = p.x + mx * c + mz * k0, Z = p.z - mx * k0 + mz * c, R = 1.27 * Math.min(hx, hz) + Math.max(hx, hz) - Math.min(hx, hz); for (let q = 0; q < 4; q++, k++) { const x = this.shadeAt![k * 3], z = this.shadeAt![k * 3 + 2], t = far * Math.max(0, 0.5 - 0.5 * ((x - X) * v.x + (z - Z) * v.z) / (R * Math.max(0.2, Math.hypot(v.x, v.z)))); at.setXYZ(k, x - v.x * (m + t), this.shadeAt![k * 3 + 1], z - v.z * (m + t)); } }
+      if (long) { const hz = Math.max(0.05, Math.hypot(v.x, v.z)), ax = -v.x / hz, az = -v.z / hz, L = Math.min(0.24, D.max[1] * hz / up), w = Math.min(D.max[0] - D.min[0], D.max[2] - D.min[2]) * 0.68; for (const [a, b] of LONG) at.setXYZ(k++, p.x + ax * L * b - az * w * a * (0.72 + 0.5 * b), p.y + 0.0006, p.z + az * L * b + ax * w * a * (0.72 + 0.5 * b)); } }); at.needsUpdate = true;
   }
   private shadeAt: Float32Array | null = null; private worldBack = new THREE.Matrix4();
   /** once per frame; `eye` in world space. Rebuilds the one mesh only when a dish changes step. */
@@ -78,8 +79,11 @@ function geometryOf(m: Merged) {
   A('position', m.pos, 3, false); A('nrm', m.nrm, 4, true); A('uv', m.uv, 2, true); A('open', m.a, 4, true); A('side', m.b, 4, true); g.setIndex(new THREE.BufferAttribute(m.index, 1)); g.computeBoundingSphere(); return g;
 }
 
+/** higher than wide: a bottle, a glass. It throws a long shade of its own beside the round one */
+const isTall = (d: Dish) => d.feet.length === 1 && d.max[1] > 0.08 && d.max[1] > 1.15 * Math.min(d.max[0] - d.min[0], d.max[2] - d.min[2]), LONG = [[-1, 0], [1, 0], [1, 1], [-1, 1]];
 /** the soft dark a plate leaves on the table under it: one quad a foot, one draw for the set */
 function shadows(placed: readonly Placed[], dish: readonly Dish[]) {
-  const pos: number[] = [], uv: number[] = [], ix: number[] = []; placed.forEach((p, i) => { for (const [mx, mz, hx, hz] of dish[i].feet) { const c = Math.cos(p.yaw), k = Math.sin(p.yaw), out = 0.27 * Math.min(hx, hz); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = mx + a * (hx + out), z = mz + b * (hz + out); pos.push(p.x + x * c + z * k, p.y + 0.0005, p.z - x * k + z * c); uv.push(a, b); } const o = pos.length / 3 - 4; ix.push(o, o + 2, o + 1, o, o + 3, o + 2); } });
+  const pos: number[] = [], uv: number[] = [], ix: number[] = []; placed.forEach((p, i) => { for (const [mx, mz, hx, hz] of dish[i].feet) { const c = Math.cos(p.yaw), k = Math.sin(p.yaw), out = 0.27 * Math.min(hx, hz); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = mx + a * (hx + out), z = mz + b * (hz + out); pos.push(p.x + x * c + z * k, p.y + 0.0005, p.z - x * k + z * c); uv.push(a, b); } const o = pos.length / 3 - 4; ix.push(o, o + 2, o + 1, o, o + 3, o + 2); }
+    if (isTall(dish[i])) { const o = pos.length / 3; for (const [a, b] of LONG) { pos.push(p.x, p.y + 0.0006, p.z); uv.push(a, 3 + b); } ix.push(o, o + 2, o + 1, o, o + 3, o + 2); } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, shadowMaterial()); m.name = 'food_shade'; m.renderOrder = 1; m.matrixAutoUpdate = false; return m;
 }

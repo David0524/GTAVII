@@ -15,10 +15,14 @@ export function lightTable() { const t = new THREE.DataTexture(new Float32Array(
 export const foodUniforms = { relief: uniform(1) };
 
 let shade: THREE.MeshBasicNodeMaterial | null = null;
-/** darkest where the foot touches, nearly as dark under the overhanging rim, gone a little way outside it */
+/**
+ * Round shades (uv within -1..1): darkest where the foot touches, a tight dark edge under the rim, then soft and gone a little way outside it.
+ * Long ones (uv.y from 3 at the foot to 4 at the end): what a bottle or a glass throws, fading and widening with its length.
+ */
 export function shadowMaterial() {
-  if (shade) return shade; const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false }), r: N = attribute('uv', 'vec2').length()   /* 1 = a quarter of the plate's radius outside its rim */;
-  m.colorNode = vec3(0); m.opacityNode = mix(float(0.78), float(0.55), smoothstep(0.45, 0.75, r)).mul(smoothstep(1.0, 0.72, r).pow(1.6)); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; m.name = 'food_shade'; return (shade = m);
+  if (shade) return shade; const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), r: N = attribute('uv', 'vec2').length()   /* 1 = a quarter of the plate's radius outside its rim */;
+  m.colorNode = vec3(0); const q: N = attribute('uv', 'vec2'), t: N = clamp(q.y.sub(3), 0, 1), wide: N = float(1).sub(q.x.abs()).div(mix(float(0.45), float(0.95), t)), long: N = clamp(wide, 0, 1).mul(float(1).sub(t.mul(t))).mul(0.80);
+  const round: N = max(smoothstep(0.75, 0.45, r).mul(0.78), smoothstep(1.0, 0.70, r).pow(1.5).mul(0.46).add(smoothstep(0.87, 0.78, r).mul(0.26))); m.opacityNode = mix(round, long, smoothstep(1.9, 2.1, q.y)); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; m.name = 'food_shade'; return (shade = m);
 }
 
 export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: { low?: boolean } = {}): THREE.MeshBasicNodeMaterial {
