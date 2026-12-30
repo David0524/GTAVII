@@ -36,7 +36,7 @@ export function plaza(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, a: P2,
   // the flights: pale treads with a dark line of dirt under each nose
   for (const [f0, f1] of FLIGHTS) for (const [s0, s1] of cut(f0, f1)) {
     for (const [base, h] of [[LINE, 0], [D2, 3]] as const) for (let i = 0; i < 3; i++) { const d = base - i * TREAD, h0 = (h + i) * RISE, h1 = h0 + RISE; front(s0, s1, d, h0 - 0.02, h1 - 0.035, EDGE, [0.42, 0.42, 0.7, 0.7]); if (lod < 2) { front(s0, s1, d + 0.025, h1 - 0.045, h1, EDGE, [0.8, 0.8, 1.05, 1.05]); } else front(s0, s1, d, h1 - 0.045, h1, EDGE); flat(s0, s1, d - TREAD, d + (lod < 2 ? 0.025 : 0), h1, EDGE, i % 2 ? 0.94 : 1); }
-    flat(s0, s1, D2, D1, 3 * RISE, PAVE); }
+    flat(s0, s1, D2, D1, 3 * RISE, [0.5, 0.49, 0.46]); /* the landing about as pale as the sidewalk, unlike the platform */ }
   // the planters fill the front between the flights: a low box to the sidewalk, a higher one behind, shrubs on both
   const gaps: P2[] = []; { let s = 0; for (const [a0, b0] of FLIGHTS) { gaps.push([s, a0]); s = b0; } gaps.push([s, L]); }
   for (const [g0, g1] of gaps) {
