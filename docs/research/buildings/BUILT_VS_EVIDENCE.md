@@ -123,6 +123,8 @@ Judged from the records and the builders' code of December 30, not from pictures
 
 ### Must change
 
+The engine chat has already put 306 and 320 Eighth (920055, 920056) and the low gas station (920166 for 2409) into its new data; what is missing there is their fronts. Only 301 and 228 still wait there, for outlines of the old houses.
+
 | Place | On the map | Should be | How sure |
 |---|---|---|---|
 | **Eighth, W 25th to 26th, north part (775)** | no houses | 306: two floors, pale panels; an open lot; 318 and 320: three floors, dark paint, 320 at the corner with a tan brick ground floor on W 26th | C; 320 B |
