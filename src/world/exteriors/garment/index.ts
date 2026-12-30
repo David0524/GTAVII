@@ -5,9 +5,11 @@ import { rowSpec, type RowPrev } from '../rowKit';
 import type { RowFront } from '../rowFronts';
 import { escapesOf, shopEdges } from '../facade';
 import { brickTint, setbackSpecs, type SetbackStyle } from '../setback';
-import { GARMENT_FRONTS } from './fronts';
+import { GARMENT_FRONTS as WEST_FRONTS } from './fronts';
+import { GARMENT_FRONTS_EAST } from './frontsEast';
 import { GARMENT_SETBACKS } from './setbacks';
-import { GARMENT_ROWS } from './rows';
+import { GARMENT_ROWS as WEST_ROWS } from './rows';
+import { EAST_ROWS } from './east';
 import { ARDEN, roofThings } from './arden';
 import { byRecord, RECORDS } from './records';
 import { church, CHURCH } from './holyInnocents';
@@ -25,6 +27,7 @@ import { NEIGHBORS, type Beat } from './neighbors';
 import { BAY_KINDS } from '../bayFloors';
 import { papered, signs, type Blade, type FloorSign, type TradeWall } from './signs';
 
+const GARMENT_FRONTS: RowFront[] = [...WEST_FRONTS, ...GARMENT_FRONTS_EAST], GARMENT_ROWS: Record<string, number[]> = { ...WEST_ROWS, ...EAST_ROWS };
 /** what a building's own pictures or records say; everything else is seeded */
 const STYLE: Record<number, SetbackStyle> = {
   // the Garment Center Capitol, 1921: one design on both sides of W 37th, plain buff brick on a tall stone base
