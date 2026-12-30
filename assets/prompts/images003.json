@@ -385,7 +385,7 @@
    "use": "W 30th St, 7th-8th Aves, across from Varelas",
    "ingest": "art/walls/wall_kallis",
    "size": "1536x1024",
-   "usedBy": "public/textures/exteriors/signs/wallads.png, slot 14; W 30th St between Sixth and Seventh, in sight of the Varelas loft; wall not chosen yet (exteriors 3)",
+   "usedBy": "public/textures/exteriors/signs/wallads.png, slot 14; east wall of 144-154 W 30th St (game house 1348), 39 to 45 m up, facing the Varelas loft's door (exteriors 3)",
    "text": "KALLIS FURS / YOUR WIFE ALREADY KNOWS",
    "prompt": "Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. Silver script and white capitals on black, the outline of a long fur coat. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: \"KALLIS FURS / YOUR WIFE ALREADY KNOWS\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 1024 pixels (wide).",
    "done": null,
