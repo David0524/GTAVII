@@ -2,6 +2,26 @@
 
 Owner: the street crowd chat (`claude/crowd-74`). Scope: mid ring, far ring, the hand-over between rings, variety. Files: `src/characters/crowd/*`, `tools/crowd/*`.
 
+## 24 Dec: everyone clearly an adult, sitting, old walks
+
+- **Too young.** `src/characters/body/adult.ts`: `readsYoung(appearance)` says why someone could be taken for under 25 (height, build, haircut, a face without lines), `adultSeed(seed)` who takes their place: same sex, nearest in height, build, skin and age. Used for all street and room people (CrowdRenderer, persons.ts). About half of all random seeds are replaced: the generated face has no lines before about 33, so 25 to 32 stays out until the faces are older-looking. Loosen it then.
+- **The set.** 167 on the street (84 women; 45 of the first 90), 30 at work (7 policemen, 4 handcart men, 7 newsstand sellers, 3 card dealers). Everyone was photographed as the near body, standing and sitting, at about 3 m and looked at one by one. Ages 25-34, 35-44, 45-54, 55-64, 65+ among the first 90: 22, 24, 23, 18, 12%, against 25, 19, 18, 17, 21% of the grown-ups living in Manhattan in 1970 (docs/refs/crowd.md; fewer past 65 on purpose: working streets by day); clearly grey hair 20%.
+- **The mix of 3,000 random people**, before and after the rule:
+
+```
+ms per seed 0.91
+women before 1216 height 1.621 short 28% slight 22% heavy 12% | 25-29 22% 30-44 46% 45-59 23% 60+ 9% | skin light/mid/dark 30% 41% 29%
+women after 1216 height 1.624 short 25% slight 10% heavy 12% | 25-29 0% 30-44 35% 45-59 54% 60+ 11% | skin light/mid/dark 28% 43% 29%
+men before 1784 height 1.751 short 15% slight 22% heavy 11% | 25-29 19% 30-44 46% 45-59 23% 60+ 12% | skin light/mid/dark 28% 44% 28%
+men after 1784 height 1.753 short 12% slight 11% heavy 12% | 25-29 8% 30-44 47% 45-59 33% 60+ 13% | skin light/mid/dark 29% 44% 27%
+```
+
+- **Who plays whom** is decided in `crowd/casting.ts`: job clothes only in that job, people in a room fit the work, copies kept apart by where they will be in 24 seconds. `npx tsx tools/crowd/castcheck.ts` runs it over 50 real rooms, a made-up sewing loft and 20 simulated street spots (80 views), without pictures. It is a sample: small changes to the list move a view or two. With 167 people (Ultra) all pass; with 90 (High) 2 of 80 street views have three repeats; with 74 (Medium, was 44) 8 fail, five of them a pair within 3 m.
+- **Walks.** The captured walks are off (`?newwalk` shows them) until their posture is corrected. Walks are made when the game starts, so nothing is baked again.
+- **Sitting.** Six ways (`anim/seated.ts`), solved for each body, at the seat's own height; in a skirt ankles crossed or one leg over the other. Bags are put away while seated.
+- **The walk table** was too wide for a graphics card with 90 people's captured walks and the whole crowd vanished: 4096 rows now, held by tests/crowd-atlas.test.ts.
+- **Copies.** One person twice within 25 m: whoever is out of view a few seconds becomes someone else (`partTwins`). Two who meet in view stay alike until copies can change colour.
+
 ## Step 1a: near builds that never arrived (2026-12-23)
 
 - **Seen by players:** yes. People stood at mid detail right in front of the camera for as long as they lived; one was 0.7 m away for 145 s.
@@ -295,3 +315,93 @@ So there are fewer changes of state but more draw commands in the shadow passes.
 `shots/crowd/007_falls_in_the_game.jpg`, source 9497a772b: a run ends forward onto the front, a walk backward onto the back, both rings, get-ups included; a dropped handbag stays on the ground near the camera; the head of a bystander turned to the camera. **Open:** the clips dip below the ground (feet up to 44 cm, `tools/crowd/ground-depth.ts`; characters is fixing them).
 
 **Night, High:** clean, 629 / 512 -> 607 / 490 scene draws. **Ultra:** first camera looks right, 719 -> 699 draws; to be repeated (cut short, and one unexplained triangle count).
+
+## Shared shadow bodies seen in the game (High, WebGL2, 14:00)
+
+Against full shadows, same frozen moment, camera 1 / 2: no visible difference on people or at their feet; scene triangles 3.78 / 2.95 -> 3.59 / 2.87 M; draws 599 / 486 -> 602 / 488 (WebGL2 counts each batch as one; the gain in draws is on WebGPU: 6 commands a pass in place of one per visible body). Most people stood in a building's shade: to be looked at again in low sun.
+
+The single frames of 821 to 873 draws are not the crowd: the old shadows show them too, one frame in seven at camera 2 (486 -> 821 draws, 2.95 -> 4.76 M triangles).
+
+## Third bake: straight trousers (2026-12-23, characters 792250e2e)
+
+329 baked, **175 kept** (73 women, 64 people of 50 or older; the first 44: 22 women, 20 of 50 or older). Hem width median 0.175 m, widest 0.226 (were 0.245 and 0.30). New ones left out: six women who could be taken for girls from behind, one bald fringe, one face of another colour than the arms. `public/characters/crowd/` holds the first 53 (what Ultra uses; High 44, Medium 30) and the six shadow bodies: 6.4 MB. The rest waits for the bake with the closer tops, so the repository does not carry them twice.
+
+## Switched on (2026-12-24)
+
+The baked people are the default on every tier but Low; `?crowdbake=0` gives the old bodies. Checked with 3cd80cd5e plus the switch, same frozen moment, camera 1 / 2:
+
+| | scene draws | scene triangles (M) | mid-body triangles (k) |
+|---|---|---|---|
+| Ultra 14:00 | 719 / 560 -> 698 / 540 | 5.63 / 4.42 -> 5.23 / 4.26 | 416 / 187 -> 358 / 161 |
+| High 22:00 | 626 / 503 -> 604 / 481 | 4.13 / 3.30 -> 3.85 / 3.16 | 283 / 141 -> 243 / 122 |
+
+WebGPU held to 16 inter-stage values: 0 errors, 0 failed pipelines, both cameras drawn. The doubled triangle count of the first Ultra run was the periodic frame (1377 draws, 11.3 M, one in seven, with the OLD bodies).
+
+Simple shadow bodies against full ones at 17:15: no visible difference, 3.86 / 3.01 -> 3.65 / 2.91 M triangles. Both cameras stood in building shade at that hour, so this says little about people in direct sun; to be repeated at midday.
+
+Found in the scene, missed on the sheets: a woman (108) whose blouse and skirt cut through each other, in the full-detail model too. All 175 measured for it: 108, 343 and 432 are out (172 left), 220 took her place in the game's files. For characters: blouse over skirt, seeds 4065002811, 2722071171, 3946070243.
+
+Not checked yet: Medium and Low with the switch on, a real graphics card, hitches on real hardware.
+
+## Holes in the baked bodies (found 2026-12-24, after the switch)
+
+`tests/neck-seam` passes (0 fail; Mei-lin's two known items), but it covers the written cast, not the crowd's own meshes. Looked at those from all sides, `tools/crowd/bake/neck.py`:
+
+- **Slits at the neck** (median 3.3 cm2 seen through from the worst side, worst 16) and **gaps in short sleeves**, through the chest to the other side. The bake keeps only what is seen from outside, and simplifying draws the open edges back. `cores.py` puts plain tubes of the person's own skin or cloth inside neck, upper arms and chest (60 to 170 triangles): median 0.6.
+- **Hats without side walls or brim** (25, 114, probably the peaks of caps). The rule that leaves spectacles out of the mesh took every hat triangle that starts at eye height. Now all three corners must be at the eyes and within the width of the face.
+
+All 172 baked again with this and looked at from front, side and back, as the game's meshes: hats, caps, necks and sleeves are whole. Five more left out (198, 392, 419 torn hems, 436 a broken belt line and could read young, 101 a speckled jacket): **167 people**, 53 of them in the game's files. The people in 58416a8b7 still have the old faults.
+
+The probe now also takes the picture without the crowd and lists whoever shows with the old bodies and not with the new.
+
+**To do, from sim 4de0c3f82 (not merged yet):** draw `PedView.umbrella`; look at `act:readPaper/smoke/lean/waitSomeone/talk/shelter` in the street (does `lean_wall` leave a gap to the building?); an innocent person picks the dropped bag up again. Sim filmed the tackle on 3cd80cd5e: drop, slide, lying and getting up look right. Corner (-7.7, -43.8) is a queue at a long red: measure two minutes after loading.
+
+## More people without more template bodies (2026-12-24, built, not yet seen in the game)
+
+`?crowdpeople=90` asks for that many baked people in all. The ones beyond the tier's templates never get a generated template body: the worker bakes only their walks, and they join once walks, mesh and picture are in. The default is unchanged (High 44, Ultra 53, Medium 30). The repository holds 53 people; the test build gets all 167.
+
+## People with a job (2026-12-24, built, not yet seen in the game)
+
+21 baked people who look like their work and are used for that archetype only (`job` in pool.json): a shoeshine man of 68 in waistcoat and rolled sleeves, two news vendors, two cart vendors, flower seller, grocer, peddler, card dealer, two shills, a lookout, five beat cops, four handcart porters. Other archetypes of a family wear its usual job (police: beat cop, workers: handcart porter, vendors: cart vendor). They have no template body either; the generated bodies of those families go from 16 to 6 on High. 85 candidates baked, all looked at. Left out: jackets with ragged hems, a miniskirt, traffic agents (the bake gives them street clothes, no uniform).
+
+**For characters:** the police shirts poke through the belt in small points (all nine); cart vendors wear white peaked caps, the text says paper caps.
+
+## Umbrellas, and hands that reach the mouth (2026-12-24, built, not yet seen in the game)
+
+- **Umbrellas** (`umbrella.ts`, sim `PedView.umbrella`): one shape of about 130 triangles in four cloths in the crowd's batch, stood upright at the holder's fist, mid ring and near ring. No new objects or material; at most four more draw commands on WebGPU. Two short clips for everyone (`walk_umb`, `idle_umb`). Probe: `--umbrellas`.
+- **Fault found on the way:** smoking, eating and drinking never reached the mouth. The relaxed arm changed on 26 November and these clips add their angles to it: the right hand stood at the left shoulder, or behind the back. Now whole poses solved for where the fist goes (`tools/characters/armpose.ts`), with a test (`tests/crowd-hands.test.ts`). Clips not checked: `light_up`, `fan_heat`, phone, vendor work.
+
+## The dropped bag is fetched (2026-12-24, with sim 42c21ccf0; tested in neither together yet)
+
+`CrowdRenderer.onBag` tells the sim once where what was dropped lies (near: when it lies still; mid ring: 1.3 m ahead, only if that person carries something). While `PedView.dropped` is on the sim walks them back; `act:pickUp` plays the new clip `pick_up` (1.6 s, the fist to 21 cm off the ground), then the bag is in the hand again. If they run off, it stays on the ground.
+
+## Folds in the pictures (2026-12-24, in the bake tool, for the next bake)
+
+The bake can paint how much sky each fold of the full-detail cloth sees into the picture (`folds` in `page.ts`, no memory, no cost). Lit and next to the full-detail person at 5 and 10 m: the baked bodies already match him, because **the full-detail street clothes are as flat as ours**. At strength 1 the folds overshoot and look shiny; 0.5 is the default. The real gain has to come from characters' new cloth, which this then carries past the near ring.
+
+## 25 Dec: clothes colours for copies, things in hands, far figures
+
+- **Copies of one person wear other colours.** Up to three a person (`src/characters/wardrobe/dye.ts`); 146 of the 167 street people have three, 6 have none (nothing in reach of a very dark or bright cloth). The bake marks the cloth in the picture's alpha by building each person twice more in test colours (`clothMask` in `tools/crowd/bake/page.ts`); near, middle and far bodies multiply by the same factors. No draw and no texture more; the people texture went from two to three texels a person. Works only for people baked from now on (`cloth: 1` in pool.json): **nobody is dyed until the rebake**.
+- **Far figures keep their own clothes, skin tone and height.** Before, their colours were drawn by chance and changed as they came nearer (`?oldfar` shows it).
+- **Hands:** as many people carry something as on film (docs/refs/crowd.md): about a quarter of the men, six in ten women. New things: envelope, book, lunch pail, small paper bag, rolled paper, parcel (`streetThings` in outfit.ts; `?oldhands`).
+- **Knots:** `tools/crowd/knots.ts` counts them in the simulation. 35% of people stand in knots of four or more, nearly all at the crossings; with sim.
+- **Known to fail until the rebake:** `crowd-same-clothes` (the baked people wear the old clothes, the full bodies the new ones). Heads: 24 of 197 measure 6.8 to 7 heads tall with the new body sizes; oversight, 25 Dec: real people run from about 6.8 to 7.8, so only those who look wrong are replaced. Release candidate stays 49184011.
+- **Colours seen in the game** with six people: they work on High (WebGL2) and on WebGPU held to 16 inputs (`shots/crowd/012_clothes_colours_test.jpg`). A seam of up to three texels between two cloths is now dyed with the upper one.
+- **Standing:** beyond the full bodies everybody stands on a filmed stand (weight on one leg, a 12 s loop without a jump), and those who wait look along the street now and then. Before, every second person waiting at a light leaned on a wall that wasn't there. Tested in numbers, not yet seen in the game. The walk table holds 900 frames a person (830 before).
+- **Tan shoes** are brown now (they read as bare feet), newspapers have print, person 285 is out (age in doubt from behind).
+- **Open:** on WebGPU held to 16 inputs one near-body material of the characters merge asks for 17 and is not drawn (characters has it).
+
+### 25 Dec, afternoon: seats, memory, office blocks
+
+- **Seats.** Hips go on the seat's top as interiors measured it (`sitting`), wherever the room puts the person's root. A table or counter 18 to 36 cm above the
+  seat gets the arms: `seat_6` on a stool (feet on the rail), `seat_7` on a chair or in a booth (feet on the floor). `EVERY=1 npx tsx --test tests/seated-adults.test.ts`
+  builds every room: 8,745 rooms, 10,454 seats, all exact; two police desks are 95 cm high over the platform's floor (interiors). The lowest head is 73 cm over its seat.
+- **The four written women under 30** are 34 to 36 now (narrative 9d86cfbbc), with new seeds that pass the street's adult rule. No exceptions are left in the tests.
+- **Skirts in the bake.** The new kits hang from standing legs, the bake photographs parted ones: thighs came through as holes. The legs end at the hem now (`endLegs`).
+- **Walk table 95 to 54 MB** (High, 120 people; loading measured 94.9). A bone is a turn and a place, 2 texels; slow clips have fewer frames, the renderer blends
+  between them. `tests/crowd-atlas.test.ts` holds the poses within 8 mm of the matrices.
+- **Anyone may be any passer-by.** 'A shopper' (half the street) was only ever one of the thirty people baked as shoppers. castcheck never showed it: it assumed the whole pool.
+- **Office blocks** (Madison to Lexington from 36th St, Fifth to Madison from 40th, Madison Square's towers; 7:30 to 19:00) dress as research 1 counted from film.
+  `npx tsx tools/crowd/castcheck.ts --offices` compares. 12:30, ours / film: men in suits 47 / 49%, men in jeans 6 / 6%, strong colours on men 10 / 12%; women in a
+  dress or skirt 64 / 66%, strong colours on women 13 / 29% (first copies wear what they were photographed in; the dyes have 32%), slim 5 / 4%, heavy 13 / 21%.
+- `tools/crowd/bake/order.ts` puts heavier people and suits first and slim people last, for the pool being baked: of the first 120, 20 heavy, 7 slim, 19 of 60 men with a suit.

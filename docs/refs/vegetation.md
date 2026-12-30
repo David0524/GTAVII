@@ -37,8 +37,26 @@ Light and material only. None ships in the game; the CC BY one on our board is c
 
 Hexagonal asphalt blocks are documented for Central Park's edge, laid in the 1930s and 1940s ([Central Park Conservancy](https://www.centralparknyc.org/restoration/park-perimeter)). No source found yet for Madison Square's own paths, or for the blocks' color: ours are a neutral gray at about 13% reflectance.
 
+## Penn South
+
+| What | Source | Says |
+|---|---|---|
+| Age | [Wikipedia](https://en.wikipedia.org/wiki/Penn_South) | ten towers of 22 stories; dedicated May 19, 1962: trees planted then are twelve years in the ground in June 1974 |
+| Grounds | [SAH Archipedia](https://sah-archipedia.org/buildings/NY-01-061-0013) | simple landscaping |
+| Grounds | [80s.nyc 747/1](https://80snyc.bdon.org/photos/1/00747/0001.jpg), [749/1](https://80snyc.bdon.org/photos/1/00749/0001.jpg), seen by exteriors 7 | lawns and full-grown trees round the towers and along W 23rd in the 1980s |
+
+Where the paths run, which species stand there and how many trees are our own guess.
+
+## Wind
+
+| What | Source | Says | Ours |
+|---|---|---|---|
+| Sway of a broadleaf tree | [Jackson et al. 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6597771) | about 0.26 Hz for a sycamore, simulated; leaves lower it | 0.24 Hz for a big plane or elm |
+
+From general knowledge, not sourced: small trees up to 1.8 times quicker, twigs at 0.5 to 0.8 Hz, leaves fluttering at about 2.7 Hz.
+
 ## Missing
-- Any picture or account of the trees in Herald and Greeley Squares in the 1970s. NYC Parks and the 34th Street Partnership describe only the rebuilds (1940 and 1999), so our nine added planes are a guess.
+- A picture from the 1970s in which the trees of Herald and Greeley Squares can be counted. Research 2 found: Greeley Square in a color postcard of the 1950s and a slide of the 1960s (two rows, about five a side, three to four stories high, open paved middle); Herald Square with a tree each side of the clock monument (postcard) and full crowns on both sides of the path in the later 1980s. Layout seen, number for 1974 inferred, species unknown (we use planes).
 - Any source on Murray Hill's street trees or window boxes in the 1970s.
 - Modern photographs of honey locust and pin oak, and of plane and elm crowns at 15 m and 50 m, backlit and wet.
 - A source for pin oak and honey locust leaf size (ours are set from general knowledge: about 14 cm, and 20 cm compound leaves).

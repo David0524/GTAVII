@@ -15,7 +15,7 @@ THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); }
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 test('the fist is out when the blow lands, for his own quick blow, an opponent\'s, and a heavy one', async () => {
-  await formatReady(); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib); const body = new BodyModel(rd('public/characters/body.bin'));
+  await formatReady(); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib); const body = new BodyModel(rd('public/characters/body.bin'));
   const dt = 1 / 120, step = (c: Character) => { c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }); c.update(dt); c.object.updateMatrixWorld(true); };
   for (const [kind, windup, hand] of [['light', 0.13, 'hand_l'], ['light', 0.38, 'hand_l'], ['heavy', 0.4, 'hand_r']] as const) {
     const c = new Character(body, lib, { seed: 7, hero: 'char.teddy_arce' }, { lod: 3, build: HEROES['char.teddy_arce']() }); for (let i = 0; i < 60; i++) step(c);

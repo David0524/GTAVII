@@ -16,7 +16,7 @@ import { JOINT_INDEX as JI } from '../../src/characters/rig.ts';
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as any;
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 const args = process.argv.slice(2), only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 const IDLES = ['idle_relaxed', 'idle_heat', 'idle_pockets', 'idle_hands_behind'];
 const cast: { id: string; build: () => any }[] = Object.keys(HEROES).filter((k) => k.startsWith('char.')).map((id) => ({ id, build: () => HEROES[id]() }));

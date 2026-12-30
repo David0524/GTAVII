@@ -13,6 +13,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
+import { LOW as LOW_GLOW, TowerSignal } from './exteriors/towerSignal';
 import { EXT_MATS, extAtlas } from './exteriors/materials';
 import { buildExtMaterial } from './exteriors/nodes';
 import { mergeHeroes, type MergedHeroes } from './exteriors/heroMerge';
@@ -20,11 +21,14 @@ import type { Arrays, MatKey } from './exteriors/kit';
 import { placedGroups, buildPlacedProps } from './exteriors/props';
 import { heightAt, loadTerrain } from '../shared/terrain';
 import { facadeUniforms } from '../render/FacadeMaterial';
+import { exactMinutes, sunPosition, worldClock } from './Clock';
+import { compassToWorld } from './Atmosphere';
+import { powerAt } from './PowerGrid';
+import { frameUniform } from '../render/frameUniform';
 import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
 import * as LAYERS from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
 import type { CastArrays, HeroCast, HeroJob, HeroResult } from './heroWorker';
-import { powerAt } from './PowerGrid';
 import { loadReport } from '../engine/debug/LoadReport';
 import { WALLS, wetWall } from '../render/wetSurfaces';
 
@@ -35,6 +39,7 @@ const { SHADOW_ONLY_LAYER } = LAYERS;
 const NEAR_LAYER = (LAYERS as Record<string, unknown>).SHADOW_NEAR_LAYER as number | undefined, FAR_LAYER = (LAYERS as Record<string, unknown>).SHADOW_FAR_LAYER as number | undefined;
 export interface HeroHost {
   lod: 0 | 1 | 2;
+  /** does the tier draw shadows? false: no shadow stand-ins are built (Low) */ shadows?: boolean;
   /** the tier's KTX2 picker (render/Textures) */
   loadTexture(base: string): Promise<THREE.Texture>;
   /** the street-lamp field for exteriors' materials (the prop material's emissive: vertexColor · E / pi) and the lights-on wave */
@@ -83,7 +88,14 @@ export function heroCuts(): HeroCut[] {
 const MERGE = typeof location === 'undefined' || !new URLSearchParams(location.search).get('heromerge')?.startsWith('0');
 
 /** m from the camera to a hero's footprint box: Ultra's LOD0 shows under ON, goes back to LOD1 over OFF, is freed over DROP */
-const NEAR_ON = 35, NEAR_OFF = 42, NEAR_DROP = 90;
+const VIEWBOX = new THREE.Box3(), LO = new THREE.Vector3(), HI = new THREE.Vector3();
+/** toward the sun, for the shadow in the windows' reveals */
+const SUN = frameUniform(new THREE.Vector3(0, 1, 0));
+/** the Met Life lantern's glow now */
+const TOWER = frameUniform(LOW_GLOW), SIGNAL = new TowerSignal();
+/** each frame: the game clock (minutes) and the real seconds passed, 0 while time stands still */
+export const updateTower = (minutes: number, dt: number) => { TOWER.value = SIGNAL.update(minutes, dt); };
+const NEAR_ON = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('heronear') ?? 0)) || 26, NEAR_OFF = NEAR_ON + 6, NEAR_DROP = 90; // (?heronear=35 to compare)
 /** past FAR_ON a hero draws its LOD2 (flat windows with the lit flag, no reveals: about a twelfth of the triangles), back to the tier's LOD
  *  under FAR_OFF. Low stands in LOD2 throughout. */
 const FAR_ON = 90, FAR_OFF = 78;
@@ -110,7 +122,7 @@ const POOLS = new Set<string>(['spill', 'pavespill']);
 export const floodlitOn = (date: string, minutes: number): boolean => date > '1974-07-03' || (date === '1974-07-03' && minutes % 1440 >= 720);
 const FLOOD_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('flood') === '1';
 
-interface Installed { behind?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+interface Installed { behind?: boolean; /** its height (m) and whether it is near enough to cast */ tall?: number; casts?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
 
 const anyLod0 = (chunks: ReadonlySet<string>, lod0: (key: string) => boolean) => { for (const k of chunks) if (lod0(k)) return true; return false; };
 const startsWith = (a: Uint32Array, b: Uint32Array) => { for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false; return true; };
@@ -221,6 +233,7 @@ export class ExteriorHeroes {
       this.heroIds.add(h.id); this.changed();
     }
     for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
+    { const p = sunPosition(worldClock.date, exactMinutes()); compassToWorld(p.azimuth, p.elevation, SUN.value); }
     for (const [id, g] of this.distant) g.visible = !(this.heroIds.has(id) && this.heroes.get(id)?.group?.visible);
     if (this.floods.length) { const on = (this.host.lightsOn?.value ?? 0) > 0.25 && (FLOOD_ON || this.floodlit()); for (const g of this.floods) g.visible = on; }
     if (cam) this.updateNear(cam);
@@ -258,18 +271,35 @@ export class ExteriorHeroes {
       h.behind = level && d > 12 && [[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].every(([px, pz]) => (px - x) * fx + (pz - z) * fz < -0.17 * Math.hypot(px - x, pz - z));
     }
   }
+  /** the fronts standing now, with their street level (fire escapes' collision, escapeParts.ts) */
+  *standing(): Iterable<{ id: string; oy: number }> { for (const h of this.heroes.values()) if (h.group && Number.isFinite(h.group.userData.oy)) yield { id: h.id, oy: h.group.userData.oy as number }; }
   /** which heroes draw their LOD2 and, on Ultra, their LOD0 */
+  private full: THREE.Frustum | null = null;
+  /** Until it is given null, every front standing in this view is drawn in its tier's full version at any distance, not its far or mile one: for a shot that looks
+   *  at the square from a roof, where the far version is a flat slab. All versions are in the drawn set already, so it holds from the next frame and costs
+   *  triangles only (the opening: 1.98 to 2.41 million). Change it at a cut, never during a shot, and not on Medium or Low: the caller sees to that. */
+  fullIn(view: THREE.Frustum | null) { this.full = view ? view.clone() : null; }
+  private tallOf(h: Installed): number {
+    return (h.tall ??= Math.max(...(HERO_GROUPS[h.id] ?? [h.id]).map((q) => { const s = HERO_BUILDINGS[q]; return (s.base ?? 0) + (s.lift ?? 0) + Math.max(s.roofH, ...(s.mass?.masses.map((m) => m.h) ?? [0])); })));
+  }
   private updateNear(cam: { x: number; z: number }) {
     if (!MERGE) return;
     if (this.host.lod === 0) this.settleClose();
     for (const h of this.heroes.values()) {
       if (!h.group || !h.arrays) continue;
       const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3]));
-      h.mileShown = !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
+      const whole = this.full !== null && this.full.intersectsBox(VIEWBOX.set(LO.set(b[0], -20, b[2]), HI.set(b[1], this.tallOf(h) + 30, b[3])));
+      h.mileShown = !whole && !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
       // a house whose every street front faces away stands on the next street, behind the block: its far version (the side walls are in it) from 25 m
       const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown ? 0.5 : -0.5));
-      h.farShown = !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
-      if (LIGHT_CAST) { for (const c of h.byPart ?? []) this.writeParts(c, cam, CAST_NEAR, CAST_FAR); }
+      h.farShown = !whole && !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
+      if (LIGHT_CAST) {
+        // a shadow is as long as the sun is low: at noon in June a third of the building's height, four times it with the sun 14 degrees up. A front that stands
+        // farther off than 110 m and its own shadow casts nothing one can see
+        const sy = Math.min(0.999, Math.max(0.2425, SUN.value.y)), reach = 110 + this.tallOf(h) * Math.sqrt(1 / (sy * sy) - 1); h.casts = d < (h.casts === false ? reach : reach + 25);
+        for (const o of h.group.children) if (o.userData.whole) o.visible = h.casts;
+        for (const c of h.byPart ?? []) { this.writeParts(c, cam, CAST_NEAR, CAST_FAR); if (!h.casts) c.mesh.visible = false; else c.mesh.visible = c.mesh.geometry.drawRange.count > 0; }
+      }
       else { const now = h.mileShown ? 2 : h.farShown ? 1 : 0; for (const o of h.group.children) o.visible = (o.userData.far ?? 0) === now; }
       if (this.host.lod !== 0) continue;
       if (d < NEAR_ON && !h.nearArrays && !h.nearBuilding) { h.nearBuilding = true; this.post(h.id, 0, true); }
@@ -277,7 +307,7 @@ export class ExteriorHeroes {
       h.nearShown = !!h.nearReady && h.group.visible && d < (h.nearShown ? NEAR_OFF : NEAR_ON);
     }
   }
-  private post(id: string, lod: 0 | 1 | 2, detail = false) { this.worker.postMessage({ kind: 'hero', id, lod, detail, far: MERGE && !detail && lod < 2, mile: MERGE && !detail, cast: LIGHT_CAST && !detail, terrainUrl: new URL(`${this.host.base}terrain.bin`, location.href).href, seed: 7 } satisfies HeroJob); }
+  private post(id: string, lod: 0 | 1 | 2, detail = false) { this.worker.postMessage({ kind: 'hero', id, lod, detail, far: MERGE && !detail && lod < 2, mile: MERGE && !detail, cast: LIGHT_CAST && this.shade && !detail, terrainUrl: new URL(`${this.host.base}terrain.bin`, location.href).href, seed: 7 } satisfies HeroJob); }
   /** The next merged set waits here for the build budget: it is drawn, but held back until every part's program has linked. The set before
    *  it stands until then, and the heroes that come with it (`ids`) count as installed only then: their chunks keep the plain shell. */
   private settle() {
@@ -420,7 +450,7 @@ export class ExteriorHeroes {
   }
   /** the material context for exteriors' buildExtMaterial (lampAt rides along for ExtCtx.lampAt, request 11a) */
   private ctx(extra: { flash?: unknown }) {
-    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, lampAt: this.host.lampAt, power: powerAt(), simpleGlass: this.host.lod === 2, ...extra };
+    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, tower: TOWER, lampAt: this.host.lampAt, power: powerAt(), sunDir: SUN, simpleGlass: this.host.lod === 2, ...extra };
     return c as Parameters<typeof buildExtMaterial>[3];
   }
   /** a set that can't load must not hold its whole block back behind the old walls: say so once, and draw it plain (decals: not at all) */
@@ -432,6 +462,8 @@ export class ExteriorHeroes {
   }
   /** The tier's kit LOD (Ultra 0, High/Medium 1, Low 2). */
   get lod() { return this.host.lod; }
+  /** does this tier draw shadows? Without them nothing is built to cast one */
+  private get shade() { return this.host.shadows !== false; }
   material(key: MatKey): Promise<THREE.Material> {
     let p = this.mats.get(key);
     if (!p) {
@@ -463,13 +495,13 @@ export class ExteriorHeroes {
       if (road) mesh.renderOrder = 2;
       else {
         // (transparent parts, neon glow and halos among them, cast nothing)
-        mesh.castShadow = !(mesh.material as THREE.Material).transparent && !NO_CAST.has(key);
+        mesh.castShadow = this.shade && !(mesh.material as THREE.Material).transparent && !NO_CAST.has(key);
         if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3;
       }
       group.add(mesh);
     }
     if (!road && !casters) for (const o of group.children as THREE.Mesh[]) { if (solidCaster(o.material as THREE.Material)) o.castShadow = false; } // the per-hero casters cast
-    if (!road && casters) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m), true)) { c.name = 'ext_caster'; group.add(c); }
+    if (!road && casters && this.shade) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m), true)) { c.name = 'ext_caster'; group.add(c); }
     return group;
   }
 
@@ -492,7 +524,7 @@ export class ExteriorHeroes {
       // (with one layer for every cascade a house casts either its real ironwork or the simple one. The stand-in always casts: without it the sun came
       // through every window of the houses within 26 m)
       // (with engine's split layers the simple ironwork also stays while its house is near, for the farther cascades; past IRON_END it goes all the same)
-      if (a.parts && k !== 'stand') byPart.push(this.byPart(m, a, k === 'near' ? 'near' : NEAR_LAYER === undefined ? 'far' : 'reach'));
+      if (a.parts && k !== 'stand') byPart.push(this.byPart(m, a, k === 'near' ? 'near' : NEAR_LAYER === undefined ? 'far' : 'reach')); else m.userData.whole = true;
     }
     return { group, byPart };
   }
@@ -526,7 +558,7 @@ export class ExteriorHeroes {
     }
     h.building = false;
     if (h.gone) { this.heroes.delete(r.id); return; } // its chunks left while it was building
-    const light = r.cast && this.casters(`exteriors_${r.id}`, r.cast), group = light ? light.group : await this.meshes(`exteriors_${r.id}`, r.arrays, false); h.byPart = light?.byPart;
+    const light = r.cast && this.casters(`exteriors_${r.id}`, r.cast), group = light ? light.group : this.merging && !this.shade ? new THREE.Group() : await this.meshes(`exteriors_${r.id}`, r.arrays, false); h.byPart = light?.byPart;
     if (h.gone || this.heroes.get(r.id) !== h) { group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); return; }
     group.visible = !!this.host.shown && !MERGE; // update() shows it with its chunks' lod0
     if (this.host.shown) { h.pending = 0; if (!MERGE) group.traverse((o) => { o.frustumCulled = false; }); }
@@ -534,12 +566,12 @@ export class ExteriorHeroes {
       // only the shadow casters stay per hero (each culls on its own in the cascades)
       for (const o of [...group.children] as THREE.Mesh[]) if (o.name !== 'ext_caster') { group.remove(o); o.geometry.dispose(); }
       for (const [arr, far] of [[r.far, 1], [r.mile, 2]] as const) { // (?heroshadow=full) a far hero casts from what it draws
-        if (!arr || r.cast) continue;
+        if (!arr || r.cast || !this.shade) continue;
         const g2 = await this.meshes('far', Object.fromEntries(Object.entries(arr).map(([k, a]) => [k, { ...a }])) as typeof r.far & object, false);
         for (const o of [...g2.children] as THREE.Mesh[]) if (o.name === 'ext_caster') { o.userData.far = far; o.visible = false; group.add(o); } else o.geometry.dispose();
         if (h.gone || this.heroes.get(r.id) !== h) { this.free(group); return; }
       }
-      h.arrays = r.arrays; h.far = r.far; h.mile = r.mile; h.group = group; await this.rebuild();
+      h.arrays = r.arrays; h.far = r.far; h.mile = r.mile; group.userData.oy = r.stats.oy; h.group = group; await this.rebuild(); // (its height first: whoever asks for standing() during the wait builds on it)
       if (h.gone || h.group !== group) return;
     }
     h.group = group; this.host.parent.add(group);

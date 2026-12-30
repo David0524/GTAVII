@@ -1,0 +1,48 @@
+/**
+ * Small wonders on ordinary corners (narrative/WONDERS.md). Written down as places (lib/choreo.ts) from how such things are done, nobody's performance; the trunk's own small
+ * movement, where there is any, is a filmed man's standing (`live`, Rocketbox, MIT).
+ */
+import type { Choreo, HandKey, PoseKey } from './lib/choreo.ts';
+const DL: HandKey = { at: [0.31, 0.86, 0.1], elbow: [0.7, -0.3, -0.6], turn: 26 }, DR: HandKey = { at: [-0.31, 0.86, 0.1], elbow: [-0.7, -0.3, -0.6], turn: -26 };
+const KL: HandKey = { at: [0.17, 0.95, 0.36], elbow: [0.8, -0.4, -0.3] }, KR: HandKey = { at: [-0.17, 0.95, 0.36], elbow: [-0.8, -0.4, -0.3] };
+/** the dress form at arm's length on its casters: a hand at its waist, one at its shoulder, elbows easy. dx, dz: where he stands within the box step */
+const hold = (dx: number, dz: number, turn = 0): Pick<PoseKey, 'lh' | 'rh'> => ({ lh: { at: [0.19 + dx, 1.33, 0.4 + dz], elbow: [0.8, -0.6, -0.2], turn: 18 + turn }, rh: { at: [-0.16 + dx, 1.06, 0.41 + dz], elbow: [-0.8, -0.6, -0.2], turn: -18 + turn } });
+/** the box of a slow waltz, one step a beat: forward, side, close, back, side, close (about 78 beats a minute) */
+const B = 0.77, W = 0.24, box: PoseKey[] = [
+  { t: 0, hips: [0, -0.008, 0], hipTurn: [0, 0, 0], chest: [0, 0, 0], head: [6, 4, 2], l: { at: [0.09, 0], yaw: 8 }, r: { at: [-0.09, 0], yaw: -8 }, ...hold(0, 0) },
+  { t: B * 0.7, l: { at: [0.09, 0.27], yaw: 6 } }, { t: B, hips: [0.03, -0.035, 0.2], hipTurn: [0, -4, 1], chest: [1, 3, -2], head: [5, 2, -1], ...hold(0.02, 0.2) },
+  { t: B * 1.05, r: { at: [-0.09, 0], yaw: -8 } }, { t: B * 1.8, r: { at: [-0.09 - W, 0.27], yaw: -10 } }, { t: B * 2, hips: [-W * 0.75, 0.004, 0.27], hipTurn: [0, 0, -2], chest: [-1, -2, 3], head: [3, -4, -3], ...hold(-W * 0.75, 0.27) },
+  { t: B * 2.05, l: { at: [0.09, 0.27], yaw: 6 } }, { t: B * 2.75, l: { at: [0.09 - W, 0.27], yaw: 8 } }, { t: B * 3, hips: [-W, -0.006, 0.27], hipTurn: [0, 0, 0], chest: [0, 0, 0], head: [6, 2, 0], ...hold(-W, 0.27) },
+  { t: B * 3.05, r: { at: [-0.09 - W, 0.27], yaw: -10 } }, { t: B * 3.7, r: { at: [-0.09 - W, 0], yaw: -8 } }, { t: B * 4, hips: [-W - 0.03, -0.035, 0.07], hipTurn: [0, 4, -1], chest: [1, -3, 2], head: [5, -2, 1], ...hold(-W - 0.02, 0.07) },
+  { t: B * 4.05, l: { at: [0.09 - W, 0.27], yaw: 8 } }, { t: B * 4.8, l: { at: [0.09, 0], yaw: 10 } }, { t: B * 5, hips: [-W * 0.25, 0.004, 0], hipTurn: [0, 0, 2], chest: [-1, 2, -3], head: [3, 5, 3], ...hold(-W * 0.25, 0) },
+  { t: B * 5.05, r: { at: [-0.09 - W, 0], yaw: -8 } }, { t: B * 5.75, r: { at: [-0.09, 0], yaw: -8 } }, { t: B * 6, hips: [0, -0.008, 0], hipTurn: [0, 0, 0], chest: [0, 0, 0], head: [6, 4, 2], l: { at: [0.09, 0], yaw: 8 }, r: { at: [-0.09, 0], yaw: -8 }, ...hold(0, 0) },
+];
+const pin = (y: number, dx = 0): Pick<PoseKey, 'lh' | 'rh'> => ({ lh: { at: [0.1 + dx, y, 0.4], elbow: [0.8, -0.6, -0.2], turn: 30 }, rh: { at: [-0.06 + dx, y + 0.01, 0.41], elbow: [-0.8, -0.6, -0.2], turn: -30 } });
+export const WONDERS: Choreo[] = [
+  // the cook through the hydrant: over a slow walk, the face lifted into the water, the arms a little out from the body
+  { name: 'spray_face_up', duration: 4, loop: true, fps: 15, mask: 'upper', note: 'over a slow walk: the face up into the water, arms a little out', keys: [
+    { t: 0, chest: [-9, 0, 0], head: [-40, 0, 0], lh: DL, rh: DR }, { t: 1.3, chest: [-11, 1, 0], head: [-46, 6, 3], lh: { ...DL, at: [0.33, 0.88, 0.12] }, rh: DR }, { t: 2.7, chest: [-9, -1, 0], head: [-42, -7, -3], lh: DL, rh: { ...DR, at: [-0.33, 0.88, 0.12] } }] },
+  { name: 'wipe_face', duration: 2.3, mask: 'upper', note: 'the right hand down over the wet face, and shaken off', keys: [
+    { t: 0, chest: [0, 0, 0], head: [-6, 0, 0], rh: 'hang' }, { t: 0.5, chest: [2, 2, 0], head: [6, 0, 0], rh: { at: [-0.07, 1.57, 0.2], elbow: [-0.7, -0.8, 0.1], turn: 10 } }, { t: 1.05, chest: [3, 2, 0], head: [12, 0, 0], rh: { at: [-0.05, 1.38, 0.21], elbow: [-0.7, -0.8, 0.1], turn: 10 } },
+    { t: 1.4, chest: [1, 0, 0], head: [2, -4, 0], rh: { at: [-0.32, 0.98, 0.24], elbow: [-0.6, -0.7, -0.4], turn: -20 } }, { t: 1.6, rh: { at: [-0.35, 0.86, 0.18], elbow: [-0.6, -0.7, -0.4], turn: -30 } }, { t: 2.3, chest: [0, 0, 0], head: [0, 0, 0], rh: 'hang' }] },
+  // on a bench, over a seat: one stroke of the bell, one tap of the right hand on the knee. Play it at each stroke
+  { name: 'count_bell', duration: 1.24, mask: 'upper', note: 'seated: the right hand taps the knee once, the head marks it', events: [{ t: 0.42, type: 'stroke', data: { hand: 'r' } }], keys: [
+    { t: 0, chest: [10, 0, 0], head: [-8, 5, 3], lh: KL, rh: KR }, { t: 0.24, chest: [10, 0, 0], head: [-10, 6, 3], rh: { ...KR, at: [-0.17, 0.99, 0.36], turn: -8 } }, { t: 0.42, chest: [11, 0, 0], head: [-6, 5, 3], rh: KR }, { t: 1.24, chest: [10, 0, 0], head: [-8, 5, 3], lh: KL, rh: KR }] },
+  // an arm that holds something, for whoever carries it, standing and walking (Animator HOLDS lays only that arm over the rest): a jacket over the forearm, a paper cup of coffee
+  { name: 'hold_jacket', duration: 2, loop: true, fps: 15, mask: 'upper', note: 'the left forearm level across the belly, a jacket over it', keys: [{ t: 0, lh: { at: [0.1, 1.1, 0.27], elbow: [0.75, -0.7, -0.4], turn: 78 } }, { t: 1, lh: { at: [0.1, 1.105, 0.272], elbow: [0.75, -0.7, -0.4], turn: 78 } }] },
+  { name: 'hold_cup', duration: 2, loop: true, fps: 15, mask: 'upper', note: 'the right hand with a paper cup in front of the ribs', keys: [{ t: 0, rh: { at: [-0.2, 1.12, 0.26], elbow: [-0.6, -0.85, -0.3], turn: 66 } }, { t: 1, rh: { at: [-0.2, 1.12, 0.26], elbow: [-0.6, -0.85, -0.3], turn: 66 } }] },
+  // the tailor and the dress form
+  { name: 'form_waltz', duration: B * 6, loop: true, fps: 20, step: 0.035, note: 'a slow waltz box with the dress form, one hand at its waist, one at its shoulder', keys: box },
+  { name: 'form_pin', duration: 7, fps: 15, live: 'm-idle-neutral-01', note: 'stops, looks, bends to the waist of it, sets a pin, steps back with his eyes', keys: [
+    { ...box[0], t: 0 }, { t: 0.9, chest: [-3, 0, 0], head: [10, -8, -6], ...hold(0, 0) }, { t: 1.9, hips: [0, -0.02, -0.03], hipTurn: [6, 0, 0], chest: [14, 0, 0], head: [14, -4, -3], ...pin(1.04) }, { t: 2.6, chest: [16, 2, 0], head: [16, 2, 2], ...pin(1.04) },
+    { t: 3.0, rh: { at: [-0.02, 1.42, 0.2], elbow: [-0.8, -0.7, 0], turn: 0 }, chest: [10, 0, 0], head: [10, 0, 0] }, { t: 3.6, hips: [0, -0.025, -0.04], hipTurn: [7, 0, 0], chest: [18, 0, 0], head: [17, 0, 0], ...pin(1.03, 0.01) }, { t: 4.7, chest: [18, -2, 0], head: [16, -3, -3], ...pin(1.03, 0.02) },
+    { t: 5.6, hips: [0, -0.008, -0.01], hipTurn: [0, 0, 0], chest: [-4, 0, 0], head: [6, -6, -8], ...hold(0, -0.02) }, { ...box[0], t: 7 }] },
+];
+
+/** the hands together in front, low on the belly, one over the other's wrist: how a heavy man in a good suit waits and listens. (The trunk and head: filmed, `live`) */
+const cl = (x: number, y: number, z: number): Pick<PoseKey, 'lh' | 'rh'> => ({ lh: { at: [0.055 + x, 0.985 + y, 0.235 + z], elbow: [0.85, -0.5, -0.25], turn: 62 }, rh: { at: [-0.045 + x, 1.0 + y, 0.265 + z], elbow: [-0.85, -0.5, -0.25], turn: -62 } });
+export const CLASPED: Choreo = { name: 'rest_clasped', duration: 18, fps: 15, live: 'm-idle-neutral-02', note: 'hands clasped low on the belly, the weight over from one leg to the other', keys: [
+  { t: 0, hips: [-0.03, -0.008, 0], hipTurn: [0, -2, 2], chest: [-2, 1, -2], head: [1, 0, 0], l: { at: [0.115, 0], yaw: 10 }, r: { at: [-0.115, 0], yaw: -12 }, ...cl(0, 0, 0) },
+  { t: 3.2, hips: [-0.036, -0.008, 0], chest: [-1, 1, -2], ...cl(0, 0.006, 0.003) }, { t: 5.6, chest: [-2, 0, -2], ...cl(0.004, 0, 0) },
+  { t: 7.2, hips: [0.034, -0.009, 0], hipTurn: [0, 3, -3], chest: [-2, -1, 3], ...cl(0.008, 0.004, 0.004) }, { t: 10.5, hips: [0.04, -0.009, 0], chest: [-1, -1, 3], ...cl(0.006, 0.01, 0) }, { t: 11.1, rh: { at: [-0.03, 1.025, 0.27], elbow: [-0.85, -0.5, -0.25], turn: -62 } }, { t: 11.8, ...cl(0.006, 0.004, 0) },
+  { t: 14.6, chest: [-2, -1, 2], ...cl(0.004, 0.007, 0.003) }, { t: 18, hips: [0.03, -0.008, 0], hipTurn: [0, 2, -2], chest: [-2, -1, 2], head: [1, 0, 0], l: { at: [0.115, 0], yaw: 10 }, r: { at: [-0.115, 0], yaw: -12 }, ...cl(0, 0, 0) }] };

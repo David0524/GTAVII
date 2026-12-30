@@ -69,6 +69,17 @@ export function sunTint(el: number, out: [number, number, number] = [0, 0, 0]): 
   const [r, b] = daylightWhite(el); out[0] = r; out[1] = 0.95 * Math.exp(-0.075 * Math.max(0, m)); out[2] = 0.86 * b * Math.exp(-0.25 * Math.max(0, m)); return out;
 }
 
+/** Sunlight on a surface that faces the sun against the sky's light on open ground, by the sun's height (look critic's clear-sky model, Bird and Riordan 1986,
+ *  tools/look/lux.py): very clear air (aerosol depth 0.1), and an ordinary summer day (0.2). Under 1 degree by hand: the model is weakest there. */
+const SUN_OVER_SKY: [el: number, clear: number, ordinary: number][] = [[-0.6, 0, 0], [0.3, 1, 0.12], [1, 1.5, 0.2], [1.75, 2, 0.4], [2.5, 2.7, 0.7], [4, 4.1, 1.4], [6, 5.4, 2.4], [9, 6.5, 3.3]];
+/** `clear` 1: very clear air, 0: an ordinary day */
+export function sunOverSky(el: number, clear: number): number {
+  const t = SUN_OVER_SKY, of = (r: (typeof t)[number]) => r[2] + (r[1] - r[2]) * clear; if (el <= t[0][0]) return 0; if (el >= t[t.length - 1][0]) return of(t[t.length - 1]);
+  let i = 1; while (el > t[i][0]) i++; const a = t[i - 1], b = t[i]; return of(a) + (of(b) - of(a)) * (el - a[0]) / (b[0] - a[0]);
+}
+/** 0..1 the sun up and under some 4 degrees: at such a slant dry asphalt throws a dull streak of it towards the eye */
+export const grazing = (el: number): number => ramp(-0.4, 0.5, el) * (1 - ramp(2, 4.5, el));
+
 /**
  * How bright the clear sky stands on screen (its mean, after exposure) from a low sun to night, and how far this curve holds (1: fully).
  * The analytic sky goes black at sunset, the twilight dome came up only after it and the exposure opens on top, so the evening went dark

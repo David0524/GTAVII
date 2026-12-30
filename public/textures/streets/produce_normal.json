@@ -1,0 +1,1 @@
+{"kind":"normal","tiers":[512,1024],"bytes":{"512":159370,"1024":597752},"gpuBytes":{"512":174763,"1024":699051},"src":"tools/streets/produceArt.py: produce_normal.png","size":[2048,1024]}

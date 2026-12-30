@@ -153,3 +153,17 @@ for px, py, R0, k, w in ((-0.05, 0.03, 0.17, 1.1, 0.62), (0.13, -0.09, 0.10, 2.7
 drop_ = blobs(120, 0.008, 0.47, 0.35, 0.7); save('10_stain', np.zeros_like(r), 0.12 + 0.02 * run, np.clip(np.maximum(al, drop_ * 0.7), 0, 0.9) * st(0.5, 0.46, np.maximum(np.abs(cx), np.abs(cy))), 1.2, 0)
 # 19 rubber left by a turning tire: the whole mark along x, ribbed, scuffed, fading at both ends
 rib = 0.6 + 0.4 * st(0.12, 0.3, np.abs((Y * 6) % 1 - 0.5)); al = st(0.02, 0.10, Y) * st(0.98, 0.9, Y) * rib * st(0, 0.3, X) * st(1.0, 0.6, X) * np.clip(0.42 + 0.30 * field(3, 0.8) + 0.2 * field(40, 0.3), 0, 0.85); save('19_tire', np.zeros_like(r), 0.06 + 0.01 * run, al, 1, 0)
+# 23, 24 one lane's traffic, laid once over a whole crossing (u along the lane, 15 to 35 m; v across): stretched on purpose, wheels draw everything out. Both fade raggedly at their ends
+def drawn(kx, ky, slope): # noise pulled out along the lane
+    F2 = np.hypot(fx * kx, fy / ky); a = np.fft.ifft2(np.fft.fft2(rng.normal(size=(M, M))) * np.where((F2 >= 2) & (F2 < 90), np.maximum(F2, 1) ** -slope, 0)).real; return a / a.std()
+ends = lambda w, n: st(0.0, w, X + 0.03 * n) * st(0.0, w, 1 - X + 0.03 * n)
+long_, fine_, slow = drawn(3, 1, 1.1), drawn(1.2, 4, 0.7), drawn(1, 0.6, 1.5)
+# 23 the oil dropped between the wheels, 1.3 m wide: one dark band with a clear side, unbroken where they wait and thinner where they roll, drops beside it
+half_ = 0.27 + 0.018 * long_ + 0.02 * slow; al = st(-0.03, 0.06, half_ - np.abs(cy + 0.012 * slow)); al *= np.clip(0.51 + 0.05 * fine_ + 0.17 * slow, 0.1, 0.8)
+dr = np.zeros_like(r)
+for _ in range(420):
+    px, py, R0 = rng.random(), 0.5 + rng.normal() * 0.17, 0.008 + 0.022 * rng.random() ** 2; x0, x1, y0, y1 = [int(np.clip(q, 0, 1) * M) for q in (px - 0.004, px + 0.004, py - R0, py + R0)]; dr[y0:y1, x0:x1] = np.maximum(dr[y0:y1, x0:x1], st(1, 0.55, np.hypot((X[y0:y1, x0:x1] - px) * 22 / 1.3, Y[y0:y1, x0:x1] - py) / R0) * (0.35 + 0.4 * rng.random()))
+save('23_lane_oil', np.zeros_like(r), 0.043 + 0.006 * fine_, np.maximum(al, dr) * ends(0.1, slow) * st(0.5, 0.45, np.abs(cy)), 1.3, 0)
+# 24 one wheel's path, 0.75 m wide: tar worn off the tops of the stones, so paler and smoother, in thin streaks
+half_ = 0.34 + 0.02 * long_ + 0.02 * slow; al = st(-0.04, 0.16, half_ - np.abs(cy)) * np.clip(0.57 + 0.05 * fine_ + 0.12 * slow, 0.1, 0.8)
+save('24_lane_wheel', np.zeros_like(r), np.clip(0.134 + 0.005 * fine_ + 0.004 * long_, 0.08, 0.2), al * ends(0.12, slow) * st(0.5, 0.45, np.abs(cy)), 0.75, 0)

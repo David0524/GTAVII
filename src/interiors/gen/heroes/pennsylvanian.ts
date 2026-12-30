@@ -203,7 +203,7 @@ export function genPennsylvanian(c: GenCtx) {
     k.cyl(dx + 0.7, 0, dz + 0.3, 0.012, 1.1, M.chrome, 5); k.cyl(dx + 0.7, 1.1, dz + 0.3, 0.22, 0.005, GILT, 12);
     G.bb(k, { x: bsx - bw / 2 + 1.2, z: bz1 - 0.45, yaw: 0 }, -0.75, 0, -0.3, 0.75, 1.3, 0.3, tint(M.black, '#141210'), 0.02, { collide: 'cover' });
   });
-  k.artSlot('sign', bsx, 3.6, bz1 - 0.03, 3.6, 0.6, 0, -1, undefined, undefined, 'int.pennsylvanian_cafe_rouge');    // The Carmine Room (red neon script) over the bandstand
+  k.artSlot('sign', bsx, 3.35, bz1 - 0.27, 3.6, 0.6, 0, -1, undefined, undefined, 'int.pennsylvanian_cafe_rouge'); k.box(bsx - 0.94, 3.03, bz1 - 0.26, bsx + 0.94, 3.67, bz1 - 0.2, tint(M.black, '#120e0c'), { occlude: false }); for (const sx of [-0.7, 0.7]) k.tube([bsx + sx, 3.67, bz1 - 0.23], [bsx + sx, 5.2, bz1 - 0.23], 0.006, M.steel, 4);    // The Carmine Room (red neon script) over the bandstand
   for (const lx of [bsx - bw / 3, bsx, bsx + bw / 3]) k.light(lx, Hb - 0.6, bz1 - bd / 2, [1.0, 0.86, 0.62], 1.6, 'shade', 0, 2);
   k.slot('bandleader', bsx, 0.6, bz1 - bd + 0.6, 0);
   // parquet dance floor in the middle, ten round tables around it, chandeliers

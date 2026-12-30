@@ -1,6 +1,6 @@
 """Faces for passers-by: grown adults by sex, age and background, each at least MIN mm (mean over the face) from every written character and every
 other pool head. Shapes come from ICT's identity modes, steered by plain measures (identity.py), never fitted to a person.
-  python pool.py            writes tools/characters/ict_pool.json (heads it made before are replaced, the first eleven stay)"""
+  python pool.py            writes tools/characters/ict_pool.json (all replaced; _topo, the shared mesh, stays)"""
 import sys, os, json, numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.argv = ['identity.py', 'show', 'teddy_ict_a']
 import io, contextlib
@@ -15,15 +15,17 @@ MU, SD = {s: M[s].mean(0) for s in 'fm'}, {s: M[s].std(0) for s in 'fm'}; K = I.
 LEAN = {'afr': dict(noseW=4, lips=5, bridge=-3, noseOut=-1), 'asn': dict(noseOut=-2, bridge=-4, cheek=4, cheekOut=2), 'lat': dict(noseW=1.5, lips=1.5, cheek=2), 'cau': dict(noseOut=1, lips=-2)}
 ANC = {'afr': [1, 0, 0], 'asn': [0, 1, 0], 'lat': [.15, .15, .7], 'cau': [0, 0, 1]}
 TONE = {'afr': ['#4a2e1f', '#5c3a26', '#6e4630', '#7a5038', '#8a5c40'], 'asn': ['#d9b48e', '#d2ac86', '#c89f7a', '#e0c09c'], 'lat': ['#b88a66', '#a87a58', '#c79a76', '#94694a'], 'cau': ['#e2bda2', '#d9ae90', '#e6c8b2', '#cf9e80']}
-IRIS = {'afr': ['#2e1a10', '#3a2214'], 'asn': ['#2a1a10', '#38220f'], 'lat': ['#3a2414', '#2e1a10', '#5a4028'], 'cau': ['#4a5a68', '#5a4632', '#6b7a5a', '#3f5f7a']}
+IRIS = {'afr': ['#2e1a10', '#3a2214'], 'asn': ['#2a1a10', '#38220f'], 'lat': ['#3a2414', '#2e1a10', '#5a4028'], 'cau': ['#4a5a68', '#5a4632', '#6b7a5a', '#50626f']}
 m, w = (lambda n: 'Male_Adult_%02d' % n), (lambda n: 'Female_Adult_%02d' % n); PB = 'Female_Party_02'
-SKIN = {('m', 'afr'): [m(12), m(18), m(4)], ('m', 'asn'): [m(9), m(10)], ('m', 'lat'): [m(7), m(20), m(10)], ('m', 'cau'): [m(8), m(11), m(16), m(6), m(2), m(1)],
-        ('f', 'afr'): [w(6), PB], ('f', 'asn'): [w(11), w(3)], ('f', 'lat'): [w(15), w(14), PB], ('f', 'cau'): [w(7), w(9), w(4), w(17), w(13), w(1)]}
+# (only photo heads whose brows came over; the others have none in their maps)
+SKIN = {('m', 'afr'): [m(12), m(18), m(4)], ('m', 'asn'): [m(9), m(10)], ('m', 'lat'): [m(7), m(20), m(10)], ('m', 'cau'): [m(8), m(11), m(16), m(6), m(1)],
+        ('f', 'afr'): [w(6), PB], ('f', 'asn'): [w(11), w(14)], ('f', 'lat'): [w(15), w(14), PB], ('f', 'cau'): [w(9), w(4), w(17)]}
 OLD = {'m': [m(3), m(13), m(14)], 'f': [w(2), m(3)]}
 WANT = [('f', 'afr', 48), ('f', 'cau', 45), ('f', 'cau', 56), ('f', 'asn', 44), ('f', 'asn', 55), ('f', 'lat', 42), ('f', 'lat', 54), ('f', 'afr', 68), ('f', 'cau', 66), ('f', 'asn', 70), ('f', 'lat', 63),
         ('m', 'afr', 46), ('m', 'afr', 55), ('m', 'asn', 48), ('m', 'lat', 47), ('m', 'cau', 53), ('m', 'afr', 69), ('m', 'asn', 66), ('m', 'lat', 64),
-        ('m', 'asn', 31), ('m', 'asn', 36), ('m', 'lat', 30), ('m', 'lat', 35), ('m', 'afr', 33), ('m', 'cau', 34), ('f', 'asn', 34), ('f', 'lat', 32), ('f', 'afr', 36)]
-for k in [k for k, v in P['heads'].items() if v.get('made')]: del P['heads'][k]
+        ('m', 'asn', 31), ('m', 'asn', 36), ('m', 'lat', 30), ('m', 'lat', 35), ('m', 'afr', 33), ('m', 'cau', 34), ('f', 'asn', 36), ('f', 'lat', 35), ('f', 'afr', 37),
+        ('m', 'afr', 39), ('m', 'afr', 51), ('m', 'cau', 60), ('m', 'cau', 45), ('m', 'lat', 51), ('f', 'afr', 42), ('f', 'afr', 57), ('f', 'cau', 38), ('m', 'cau', 40), ('f', 'lat', 47)]
+P['heads'] = {'_topo': P['heads']['_topo']}
 P['defaults']['neckCut'] = .137                                  # (one mesh for all: the cut is the pool's, not a head's)
 for v in P['heads'].values():                                    # (no passer-by under 25)
     if v.get('tag'): v['tag']['age'][0] = max(25, v['tag']['age'][0])
@@ -46,10 +48,12 @@ for n, (s, a, age) in enumerate(WANT):
     d, c, X = best; have.append(X); base = SKIN[(s, a)]; o = OLD[s]; first = base[n % len(base)]
     skin = [first, base[(n + 1) % len(base)], int(r.integers(2))] if age < 42 else [first, o[n % len(o)], int(r.integers(2))] if age < 58 or a in ('afr', 'asn') else [o[n % len(o)], first, int(r.integers(2))]
     e = np.clip((age - 25) / 40, 0, 1.2); sc = {'naso': round(float(.2 + 1.4 * e), 2), 'undereye': round(float(.2 + 1.3 * e), 2)}
+    sc['old'] = round(float(max(.45 if s == 'f' else .25, (age - 28) / 32)), 2)                              # (nobody without a line: a smooth face reads far too young)
     if a == 'asn': q = r.uniform(.6, 1.2, 5); sc.update(lid=round(q[0], 2), fold=round(q[1], 2), bridge=round(q[2] * .8, 2), midface=round(q[3] * .7, 2), cheek=round(q[4] * .8, 2))
     hair = {'f': ['short', 'curly', 'long', 'tied'], 'm': ['short', 'short', 'bald', 'curly']}[s][n % 4]; hair = 'curly' if a == 'afr' else hair
     e = dict(made=1, c=[round(float(x), 2) for x in c], tone=TONE[a][n % len(TONE[a])], iris=IRIS[a][n % len(IRIS[a])], brow='#1a1410' if a != 'cau' else ['#5a4030', '#3a2a20', '#7a6a58'][n % 3], tag=dict(sex=int(s == 'm'), age=[max(25, age - 9), min(82, age + 9)], anc=ANC[a], hair=hair), seed=1000 + n * 37,
              skin=skin, lipSat=.75 if s == 'f' else .5, flush={'cau': .5, 'lat': .3, 'asn': .3, 'afr': .2}[a], sculpt=sc, stubble=round(float(r.uniform(.1, .7)), 2) if s == 'm' else 0)
     if hair == 'bald': e['pattern'] = 'horseshoe'
     P['heads'][f'{s}_{a}_{age}'] = e; print(f'{s}_{a}_{age}', '%.1f mm from the nearest' % d, 'largest %.1f' % np.abs(c).max(), ' '.join(f'{k} {v:.0f}' for k, v in zip(K, I.vec(I.face(c))) if k in ('lower', 'noseW', 'jaw', 'lips', 'eyes')))
+for k in ('f_lat_42', 'f_afr_42', 'f_afr_37', 'f_asn_44'): P['heads'].pop(k, None)     # looked at, and could be taken for under 25 at a glance: out
 out = json.dumps(P, indent=1, ensure_ascii=False); open(F + '.new', 'w').write(out); os.replace(F + '.new', F)

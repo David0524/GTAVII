@@ -2,7 +2,8 @@ import * as THREE from 'three/webgpu';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CachedCSM } from '../render/CachedCSM';
 import { HdriSky } from '../render/HdriSky';
-import { preetham, hemisphereMean, sunTint, clearSkyFill, duskSky } from './skyModel';
+import { preetham, hemisphereMean, sunTint, clearSkyFill, duskSky, sunOverSky } from './skyModel';
+const LOWSUN = typeof location === 'undefined' || !/[?&]lowsun=0/.test(location.search);
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
 import { worldClock, exactMinutes, sunPosition } from './Clock';
@@ -62,6 +63,8 @@ export class Atmosphere {
   eye = 1;
   /** sun strength against the shipped 3.1 (?sun= for A/B; tools/gi/levels.mts has the white-card numbers) */
   sunK = 1;
+  /** 1 on a very clear day, 0 on an ordinary hazy one (weather sets it from the day's air) */
+  clearAir = 1;
   /** 0 indoors, 1 outdoors: set by the host from the interior state (eased there) */
   bounceScale = 1;
   /** Baked indirect light (render/gi) takes over from the sky fill and the street bounce: both leave the scene, and go on
@@ -182,6 +185,7 @@ export class Atmosphere {
     if (moonUp > 0.5) compassToWorld(160, 42, this.lightDir); // moonlight from the south-east, high
     else compassToWorld(azimuth, Math.max(el, 0.5), this.lightDir);
     this.sun.position.copy(this.lightDir).multiplyScalar(1000);
+    const lumOf = (c: THREE.Color) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
     // sun / moon light
     lerpC(C(1.0, 0.95, 0.86), C(1.0, 0.62, 0.36), golden, this.sun.color);
     if (this.neutralFill) this.sun.color.setRGB(...sunTint(el)); // HDR look: warm from the air the light crosses, not a film cast
@@ -206,7 +210,9 @@ export class Atmosphere {
     // blue hour: the twilight sky is still a big, bright, blue light source; golden hour: low sun, but the
     // whole midsummer sky still lights the canyons (D at 19:30 measured p50 25 against 50..80)
     this.hemi.intensity += 1.1 * blue + 1.4 * golden * day;
-    if (nf) { const f = clearSkyFill(el); this.hemi.color.setRGB(...f.rgb); this.hemi.intensity = f.level * (this.envEnabled ? 0.7 : 1); }
+    if (nf) { const f = clearSkyFill(el); this.hemi.color.setRGB(...f.rgb); this.hemi.intensity = f.level * (this.envEnabled ? 0.7 : 1);
+      // under 9 degrees the sun is measured against that sky, not by the day's level curve, which had it as good as set; from 14 on the curve holds
+      if (LOWSUN && moonUp <= 0.5 && el < 14) { const r = sunOverSky(el, this.clearAir), real = r / Math.sqrt(1 + (r / 2.9) ** 2) /* the picture holds noon's sun to 3.7 times its sky, not 8: the low sun must stay under that and still rise */ * f.level * lumOf(this.hemi.color) / Math.max(1e-4, lumOf(this.sun.color)); this.sun.intensity += (real - this.sun.intensity) * (1 - smooth(9, 14, el)); } }
     // sky dome
     // (Tried higher turbidity/mie for a hazier noon: this sky model turns a saturated deep blue instead. Kept.)
     this.sky.turbidity.value = 6 + 4 * golden;
@@ -237,7 +243,6 @@ export class Atmosphere {
     const oc = this.overcast * (moonUp > 0.5 ? 0 : 1);
     // full cloud: no direct sun at all (oversight 2026-12-23: crisp sun patches under an overcast sky). The quarter of it
     // that used to stay goes into the sky fill instead, as the light it gave a level surface.
-    const lumOf = (c: THREE.Color) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
     const clearSun = this.sun.intensity, clearSky = this.hemi.intensity;
     const kept = 0.25 * oc * this.sun.intensity * Math.max(0, this.lightDir.y) * lumOf(this.sun.color) / Math.max(0.01, lumOf(this.hemi.color));
     this.sun.intensity *= 1 - oc;

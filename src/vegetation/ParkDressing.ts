@@ -15,6 +15,7 @@
 import * as THREE from 'three/webgpu';
 import type { ViewSet } from './view';
 import { TreeBatch } from './TreeBatch';
+import { railsHere } from './penn';
 import { float } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualityName } from '../render/textureTiers';
@@ -80,7 +81,7 @@ export class ParkDressing {
     const benches: Placed[] = (data.benches ?? []).map(([x, z, yaw]: number[]) => ({ x, y: y(x, z), z, yaw, sx: 1 }));
     const lamps: Placed[] = (data.lamps ?? []).map(([x, z]: number[]) => ({ x, y: y(x, z), z, yaw: 0, sx: 1 }));
     const units: Placed[] = [], cards: { id: string; x: number; y: number; z: number; yaw: number; len: number }[] = [];
-    for (const [ax, az, bx, bz] of data.rails ?? []) {
+    for (const [ax, az, bx, bz] of railsHere(data.rails)) {
       let x0 = ax, z0 = az, x1 = bx, z1 = bz; const L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.5) continue;
       const nx = -(z1 - z0) / L, nz = (x1 - x0) / L, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
       if (lawnAt) { const s = lawnAt(mx + nx, mz + nz) ? 1 : lawnAt(mx - nx, mz - nz) ? -1 : 0; x0 += nx * 0.15 * s; z0 += nz * 0.15 * s; x1 += nx * 0.15 * s; z1 += nz * 0.15 * s; }

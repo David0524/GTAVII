@@ -73,7 +73,7 @@ export class WeaponRig {
   private t = 0; private dur = 0.6; private resolve: (() => void) | null = null;
   private aimTarget: THREE.Vector3 | null = null;
   aimW = 0; private readyW = 0;
-  private rec = 0; private recV = 0;
+  private rec = 0; private recV = 0; private give = 0;
   cover: CoverState | null = null; private coverLean = 0; private blindW = 0;
   /** hand-local axes (constant: the knuckles are children of the hand) */
   private axes: { r: { f: THREE.Vector3; a: THREE.Vector3 }; l: { f: THREE.Vector3; a: THREE.Vector3 } } | null = null;
@@ -235,12 +235,14 @@ export class WeaponRig {
       const eye = worldPos(this.bones[JI.Head], new THREE.Vector3()).addScaledVector(UP, 0.03);
       this.aimTarget = (this.aimTarget ?? new THREE.Vector3()).copy(eye).addScaledVector(f, 20 * Math.cos(this.aimPitch)).addScaledVector(UP, 20 * Math.sin(this.aimPitch));
     }
-    const aiming = drawn && !!this.aimTarget;
+    const reload = this.animator.reloadW, aiming = drawn && !!this.aimTarget && !/^reload/.test(this.animator.playing('upper') ?? '');
     this.animator.gun.aim = aiming;
     this.aimW += ((aiming ? 1 : 0) - this.aimW) * Math.min(1, dt * 12);
     this.readyW += ((drawn ? 1 : 0) - this.readyW) * Math.min(1, dt * 10);
     // recoil spring (critically damped, w = 26/s)
     const w0 = 26; this.recV += (-w0 * w0 * this.rec - 2 * w0 * this.recV) * dt; this.rec += this.recV * dt;
+    // the body gives after the gun: the shoulder a frame or two behind the wrist, gone in a quarter of a second (filmed service revolvers, docs/refs/movement-keyed.md section 8)
+    this.give += (Math.max(0, this.rec) / 0.37 - this.give) * Math.min(1, dt * (this.rec / 0.37 > this.give ? 22 : 9));
     // cover lean (high cover): out to the open side when aiming, part way when peeking, a little for blind fire
     const c = this.cover, blind = drawn && !!c?.blind;
     const lean = c?.height === 'high' ? (blind ? 0.25 : aiming ? 1 : c.peek ? 0.6 : 0) * (c.side === 'l' ? 1 : -1) : 0;
@@ -251,7 +253,7 @@ export class WeaponRig {
     {
       const rq = this.root.getWorldQuaternion(new THREE.Quaternion());
       const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(rq), right = new THREE.Vector3().crossVectors(UP, fwd).negate();
-      const uw = drawn ? Math.max(this.aimW, this.readyW * 0.8) : 0;
+      const uw = drawn ? Math.max(this.aimW, this.readyW * 0.8) * (1 - reload) : 0;
       if (uw > 0.01) {
     // upright: GTA/RDR aim stances keep the chest up over the hips (the pistol clips and a crouch
     // both fold the torso forward). Bring the spine_01 -> neck line to ~6 degrees forward of vertical.
@@ -274,7 +276,7 @@ export class WeaponRig {
       rotateWorld(this.bones[JI.spine_02], ax, -this.coverLean * 0.14);
       rotateWorld(this.bones[JI.spine_03], ax, -this.coverLean * 0.1);
     }
-    const poseW = long ? this.readyW : this.aimW; // handguns at low-ready ride the pistol idle clip
+    const poseW = long ? this.readyW * (1 - reload) : this.aimW; // handguns at low-ready ride the pistol idle clip
     if (poseW < 0.01 || !drawn) return;
     const rootQ = this.root.getWorldQuaternion(new THREE.Quaternion());
     const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(rootQ), right = new THREE.Vector3().crossVectors(UP, fwd).negate();
@@ -346,7 +348,10 @@ export class WeaponRig {
       const gx = new THREE.Vector3(1, 0, 0).applyQuaternion(g.q), gz = new THREE.Vector3(0, 0, 1).applyQuaternion(g.q);
       g.q.premultiply(new THREE.Quaternion().setFromAxisAngle(gx, -this.def.kick[0] * k));
       g.p.addScaledVector(gz, -this.def.kick[1] * k);
-      if (long) rotateWorld(this.bones[JI.spine_03], right, -0.06 * k);
+    }
+    // back and a little round to the gun's side: a revolver a degree or two, a shotgun five; the head stays on the target
+    if (this.give > 0.004) {
+      const f = this.give * Math.min(1.6, this.def.kick[1] / 0.03) * (long ? 1 : 1.1); rotateWorld(this.bones[JI.spine_02], right, 0.13 * f); rotateWorld(this.bones[JI.spine_03], right, 0.13 * f); rotateWorld(this.bones[JI.spine_03], UP, -0.14 * f); rotateWorld(this.bones[JI.neck_01], right, -0.22 * f); rotateWorld(this.bones[JI.neck_01], UP, 0.12 * f); g.p.addScaledVector(dirA, -0.03 * f);
     }
     // right hand: where the gun's grip needs it
     const gunM = new THREE.Matrix4().compose(g.p, g.q, new THREE.Vector3(1, 1, 1));

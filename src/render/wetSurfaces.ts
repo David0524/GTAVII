@@ -8,9 +8,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type * as THREE from 'three/webgpu';
 import { Fn, If, abs, cameraPosition, float, max, mix, mx_noise_float, normalWorldGeometry, output, positionWorld, smoothstep, step, vec3, vec4 } from 'three/tsl';
-import { frameUniform } from './frameUniform';
 import { canopyAt } from './RainShelter';
 import { wetMapAt, wetU } from './wetness';
+import { frameUniform } from './frameUniform';
 import { FILM_MASK } from './WetReflections';
 
 /** `drink`: colour multiplier when soaked; `gloss`: how much smoother (roughness taken off) */

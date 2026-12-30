@@ -113,6 +113,54 @@
    "seed": 52,
    "offset": 89985,
    "nodes": 837
+  },
+  {
+   "kind": 0,
+   "key": "plane",
+   "seed": 3,
+   "offset": 94170,
+   "nodes": 221,
+   "form": 4
+  },
+  {
+   "kind": 0,
+   "key": "plane",
+   "seed": 26,
+   "offset": 95275,
+   "nodes": 224,
+   "form": 4
+  },
+  {
+   "kind": 2,
+   "key": "locust",
+   "seed": 3,
+   "offset": 96395,
+   "nodes": 227,
+   "form": 5
+  },
+  {
+   "kind": 2,
+   "key": "locust",
+   "seed": 26,
+   "offset": 97530,
+   "nodes": 224,
+   "form": 5
+  },
+  {
+   "kind": 0,
+   "key": "plane",
+   "seed": 3,
+   "offset": 98650,
+   "nodes": 403,
+   "form": 6
+  },
+  {
+   "kind": 0,
+   "key": "plane",
+   "seed": 26,
+   "offset": 100665,
+   "nodes": 401,
+   "form": 6
   }
  ]
 }

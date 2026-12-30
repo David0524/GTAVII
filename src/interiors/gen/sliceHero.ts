@@ -92,7 +92,7 @@ export function realGoods(k: Kit, f: { x: number; z: number; yaw: number }, len:
 }
 
 /** one modelled packet, can, jar or bottle (PACKS[pi]) standing at (wx, y0, wz), its front along -z turned by yw */
-function packItem(k: Kit, pi: number, wx: number, y0: number, wz: number, yw: number, seg: number, depth = PACKS[pi].w * 0.45) {
+export function packItem(k: Kit, pi: number, wx: number, y0: number, wz: number, yw: number, seg: number, depth = PACKS[pi].w * 0.45) {
   const p = PACKS[pi], nx = -Math.sin(yw), nz = -Math.cos(yw), body = tint(p.k === 'can' && p.t !== 'COFFEE' ? M.steel : p.k === 'box' ? M.paper : M.porcelain, p.c);
   if (p.k === 'box') { k.obox(wx, y0 + p.h / 2, wz, p.w / 2, p.h / 2, depth / 2, yw, body, { occlude: false }); card(k, wx + nx * (depth / 2 - 0.004), y0 + p.h / 2, wz + nz * (depth / 2 - 0.004), p.w, p.h, nx, nz, 'shop_pack', `${pi}`); }
   else { const r = p.w / 2, solid = p.k !== 'can', bh = p.k === 'bottle' ? p.h * 0.6 : p.k === 'jar' ? p.h * 0.89 : p.h, lh = p.k === 'can' ? p.h * 0.9 : bh * 0.62;

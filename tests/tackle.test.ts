@@ -8,7 +8,7 @@ test('a tackled runner goes down within 0.7 s, never stands in between, breathes
   const { BodyModel } = await import('../src/characters/body/BodyModel'), { AnimLibrary } = await import('../src/characters/anim/AnimLibrary'), { registerAuthored } = await import('../src/characters/anim/authored');
   const { Character } = await import('../src/characters/Character'), { formatReady } = await import('../src/characters/format'); await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-  const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+  const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
   const c = new Character(new BodyModel(rd('public/characters/body.bin')), lib, { seed: 14 }, { lod: 1 } as never), world = new THREE.Scene(); world.add(c.object); c.setGround((() => ({ y: 0 })) as never);
   assert.ok(c.outfit.props.includes('newspaper'));
   const h = 1 / 60, V = 5, head: [number, number][] = [], back: number[] = [], feet: number[] = []; let z = 0;
@@ -40,7 +40,7 @@ test("the shove: Nick's hands meet a runner's shoulder blades 0.2 s in, he stumb
   const THREE = await import('three/webgpu'); THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
   const { BodyModel } = await import('../src/characters/body/BodyModel'), { AnimLibrary } = await import('../src/characters/anim/AnimLibrary'), { registerAuthored } = await import('../src/characters/anim/authored');
   const { Character } = await import('../src/characters/Character'), { HEROES } = await import('../src/characters/heroes'), { formatReady } = await import('../src/characters/format'); await formatReady();
-  const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; }, lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+  const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; }, lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
   const c = new Character(new BodyModel(rd('public/characters/body.bin')), lib, { seed: 1, hero: 'char.nick_varelas' }, { lod: 3, build: HEROES.nick() } as never); c.setGround((() => ({ y: 0 })) as never);
   let z = 0, touch = -1, head = 9, soles = 9; const hands: number[][] = []; c.on('contact', (e: { what?: string }) => { if (e.what === 'shove') touch = 1; });
   for (let f = 0; f < 60 * 3; f++) {

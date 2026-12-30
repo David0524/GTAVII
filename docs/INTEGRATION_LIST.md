@@ -1,5 +1,7 @@
 # What is in claude/integration-74, and what is not
 
+**Frozen on December 25, 2026 at c96fa64fc: the game moves to Unreal Engine (docs/unreal-handover/STATE.md). The steps listed below as next are not taken in the browser.**
+
 Updated with every push. "Newest" is the newest commit on the owner's branch when this list was written (12-24, 18:08 UTC), not a promise that it passed.
 "Tested by the owner" is what the owner reported; nothing counts as tested here until it is in the build.
 

@@ -52,8 +52,10 @@ export class HdriSky {
   readonly glareCap = uniform(1e6);
   /** 1: the sun stands near the horizon */
   readonly lowSun = uniform(0);
+  /** 1: a sun is up (or just down), and round it the photograph covers the analytic sky altogether */
+  readonly ownSun = uniform(0);
   /** the light the air round it scatters, added to the photograph */
-  readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 1.6; discK = 2.2;
+  readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 4; discK = 14;
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
   private index: Index | null = null;
   private loader = new THREE.TextureLoader();
@@ -85,7 +87,7 @@ export class HdriSky {
     const { rgb, band } = this.radiance(ray, true);
     m.colorNode = rgb;
     // round a low sun the photograph alone: the analytic sky under it is a hundred times too bright there and burnt a white hole into every sunset
-    const nearSun: any = smoothstep(0.55, 0.93, dot(ray, normalize(vec3(this.sunDir)))).mul(this.lowSun as any);
+    const nearSun: any = smoothstep(0.55, 0.93, dot(ray, normalize(vec3(this.sunDir)))).mul(this.ownSun as any);
     m.opacityNode = max(max(this.amount as any, band), nearSun); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); this.mesh.name = 'Background sky'; // 'Background…': buildBudget never puts it off
     this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
@@ -125,7 +127,9 @@ export class HdriSky {
     const cloud = vec3(0.975, 0.99, 1.01).mul(L).mul(cl.w.mul(0.3).add(0.52).add(cl.y.mul(glare.mul(1.5).add(0.55))));
     // the gold round a sun near the horizon: wide and flat along it, steep upwards
     const gold: any = vec3(this.goldC as any).mul(max(cosT, 0).pow(900).mul(0.55).add(max(cosT, 0).pow(70).mul(0.45))).mul(max(d.y, 0).mul(-5).exp());
-    return { rgb: mix(held.mul(float(1).sub(max(cosT, 0).pow(120).mul(this.lowSun as any).mul(0.75))).add(gold), cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
+    // gold over blue makes green, which no evening sky has: between the two green stays between red and blue, a pale cream
+    const lit: any = held.mul(float(1).sub(max(cosT, 0).pow(120).mul(this.lowSun as any).mul(0.75))).add(gold).add(vec3(this.sunDisc as any).mul(glow).mul(cl.z)).toVar(), eve: any = vec3(lit.r, mix(lit.g, min(lit.g, lit.r.mul(0.65).add(lit.b.mul(0.35))), (this.lowSun as any).mul(2).min(1).mul(smoothstep(0.75, 0.93, cosT))), lit.b);
+    return { rgb: mix(eve, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc).mul(cl.z)), band };
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private nodeA: any; private nodeB: any; private none: THREE.Texture;
@@ -211,8 +215,9 @@ export class HdriSky {
     const low = Math.min(1, Math.max(0, (sunEl - 0.5) / 9)); // near the horizon one can look into it: an orange disc, not a hole in the picture
     this.sunDisc.value.copy(sunColor).multiplyScalar((200 * low * low + this.discK / exposure) * vis);
     this.glareCap.value = (0.42 + 60 * Math.max(0, (sunEl - 6) / 10)) / exposure;
-    this.lowSun.value = this.curA ? Math.min(1, Math.max(0, (sunEl + 3) / 2.5)) : 0;
-    this.goldC.value.setRGB(1, 0.43, 0.09).multiplyScalar(this.goldK / exposure * (this.curA ? Math.min(1, Math.max(0, (sunEl + 5) / 5)) * Math.min(1, Math.max(0, (12 - sunEl) / 8)) : 0));
+    this.ownSun.value = this.curA ? Math.min(1, Math.max(0, (sunEl + 3) / 2.5)) : 0;
+    this.lowSun.value = this.curA ? Math.min(1, Math.max(0, (sunEl + 3) / 2.5)) * Math.min(1, Math.max(0, (11 - sunEl) / 6)) : 0;
+    this.goldC.value.setRGB(1, 0.43, 0.09).multiplyScalar(this.goldK / exposure * (this.curA ? Math.min(1, Math.max(0, (sunEl + 5) / 5)) * Math.min(1, Math.max(0, (7 - sunEl) / 5)) : 0));
     Object.assign(this.info, { a: this.curA, b: this.curB, t: +t.toFixed(3), gainA: +ga.toFixed(4), gainB: +gb.toFixed(4), target: +target.toFixed(5) });
   }
 }
