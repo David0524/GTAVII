@@ -2746,6 +2746,8 @@ export class Gameplay {
     this.runOverCheck();
     // player gun timers and firing
     const ct0 = now(); this.timings.pedsMs = ct0 - T0;
+    // away from it, or on another floor: no longer in cover. (Taken at the foot of the Arden's ladder it held on over the roofs, "Leave cover" on the screen and no shot to be fired: M8)
+    if (p && this.pc.cover) { const c = this.pc.cover, q = p.position(); if (Math.hypot(q[0] - c.x, q[2] - c.z) > 4.2 || Math.abs(q[1] - c.y) > 1.8) { this.cover.release(p.id); this.pc.cover = null; this.pc.peek = false; } }
     if (p) this.updatePlayer(dt, p);
     // AI
     this.cover.rebuild();

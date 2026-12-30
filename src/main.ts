@@ -2270,6 +2270,7 @@ async function main() {
   const simFwd = new THREE.Vector3();
   // in-view spawns stay beyond this (sim fe9ba45); traffic dithers in over 0.4 s (vehicles 028f6e3), so it can be close
   const simFade = 45;
+  let useTaken = false;
   let gpContext: string | null = null, ctxT = 0, carPrompt: string | null = null, elevPrompt: string | null = null;
   // Elevators (stage 1: fade ride; src/engine/Elevators.ts). Banks are interiors' movers in the interior the
   // player is in; the fade and the floor dial are an engine overlay (the UI's HUD stays as it is).
@@ -2540,7 +2541,8 @@ async function main() {
         // and the car wins, as before
         // a tap faster than a frame (key down and up between two frames: gameplay's bot, a quick finger at low fps) is
         // only in the latched `pressed`, never in isHeld: count it as one held frame so the tap reaches the context
-        if (gp && !inCar && !elevPrompt && !(carPrompt && input.activeDevice !== 'kbm')) guard.run('gameplay use', () => gp!.g.useButton(input.isHeld('use') || input.pressed('use'), dt));
+        if (rungsAt || player.onLadder) useTaken = true; else if (!input.isHeld('use')) useTaken = false; // the press that starts up a ladder is not one for cover as well (M8)
+        if (gp && !inCar && !elevPrompt && !useTaken && !(carPrompt && input.activeDevice !== 'kbm')) guard.run('gameplay use', () => gp!.g.useButton(input.isHeld('use') || input.pressed('use'), dt));
       }
       if (gp && playing && !frozen) {
         gp.g.setUnseen(ui.covered || elevators.busy || isBlack() || !!cutSet || !!meal.at);
