@@ -212,7 +212,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     playCutscene(id, opts = {}) {
       return new Promise<boolean>((res) => {
         const prev = root.state === 'cutscene' ? 'play' : root.state;
-        root.state = 'cutscene'; hub.hide(); hud.setVisible(false);
+        root.state = 'cutscene'; hub.hide(); Modal.current?.hide(); document.body.classList.remove('u-menu'); hud.setVisible(false); // a question left open lay over the whole film
         void cinema.play(id, { ...opts, onEnd: (skipped) => { extras.cutscenesSeen.add(id); root.state = prev === 'title' ? 'play' : prev; opts.onEnd?.(skipped); res(skipped); } })
           .catch((e) => { console.error(e); if (!(e as { superseded?: boolean }).superseded) root.state = prev === 'title' ? 'play' : prev; opts.onError?.(e); res(true); });
         root.state = 'cutscene'; // a scene it cut short has just handed the screen back
