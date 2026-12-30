@@ -51,6 +51,7 @@ const SEATED: Record<string, [[number, number], [number, number]]> = {
 const boxOf = (r: [number, number][]) => [Math.min(...r.map((p) => p[0])), Math.max(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[1]))];
 for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.filter((q, k) => !k || !HERO_BUILDINGS[q].base)) test(`hero ${part === id ? id : `${id}/${part}`}: its shell is cut from the drawn chunk and kept for physics; its base sits on the shell's ground`, () => {
   const spec = HERO_BUILDINGS[part], cut = heroCuts().find((c) => c.id === id)!;
+  if (!spec.gameId && !spec.faces.length && spec.roofH < 0.5) return; // the signs' light lying on the street: nothing stands there, nothing is cut
   const x = (spec.bbox[0] + spec.bbox[1]) / 2, z = (spec.bbox[2] + spec.bbox[3]) / 2;
   if (NEW.has(spec.gameId) || !spec.gameId) { // its lot must really be empty, or the old house would stand inside the new one
     if (!inModelled(x, z)) { assert.ok(onTimesSquare(x, z, 1, 1), `${part}: past the modelled city, the made-up blocks keep off its ground`); return; } // (Fringe.ts)

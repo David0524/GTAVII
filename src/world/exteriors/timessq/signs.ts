@@ -14,6 +14,7 @@ import { bulbWord, faceWidth, ink, neon, wear, writes, type FaceName } from '../
 import { board as plate } from '../midtown42/shadows';
 import { arcades, backRoom, littleMidnight, row3910, tallHeel } from './trade';
 import { arcade, arms, automat, blindArches, cornerSouth, cornerWest, lastCorner, lastCornerNorth, oldThree, oneBay, quoins, saleHouse, stepped, upstairs } from './west46';
+import { tipper } from './tipper';
 import { halfPastVeal, looseLaces, mattress, underTheWall } from './shops';
 import { bulbs, glow, marquee, say, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
 
@@ -102,8 +103,8 @@ const sheep: Draw = (k, L, lod) => { lattice(k, 0.6, L - 0.6, 12.2, 26, 0, lod);
 const embassy: Draw = (k, _L, lod, t) => { marquee(k, { s0: 0.3, s1: 7.2, out: 3.4, nose: 6.9, y: 3.7, board: 1.9, lines: lines(lod, 'SEVEN SLOW PUNCHES', 'CRANE OWES TIGER'), blind: 0, name: 'EMBASSY', tube: TUBE.white, enamel: [0.5, 0.49, 0.46], trim: [0.4, 0.4, 0.38], bright: 1.4 }, lod, t); };
 /** two narrow painted boards, five storeys high, on the actors' union's house */
 const tall = (x: number, words: string[], c: V3, pen: V3): Draw => (k, _L, lod) => { field(k, x, x + 4, 12, 34, 0.4, c, 0.35); rim(k, x, x + 4, 12, 34, 0.35, 0.18, IRON); if (lod < 2) words.forEach((w, i) => line(k, w, x + 2, 31 - i * 2.1, 1.35, 3.4, 'gothic', pen, lod, 0.5)); };
-const palace: Draw = (k, L, lod, t) => { marquee(k, { s0: 0.6, s1: L - 0.6, out: 3.8, nose: L - 1.2, y: 3.8, board: 1.9, lines: lines(lod, 'LORELEI'), blind: 0, name: 'PALACE', tube: TUBE.gold, enamel: [0.2, 0.13, 0.03], trim: [0.42, 0.34, 0.16], bright: 1.8 }, lod, t); };
-const lorelei: Draw = (k, L, lod) => { field(k, 0.5, L - 0.5, 9.5, 30, 0.4, [0.62, 0.55, 0.42], 0.5); rim(k, 0.4, L - 0.4, 9.4, 30.1, 0.35, 0.2, [0.4, 0.33, 0.15]); line(k, 'LORELEI', L / 2, 20, 2.2, L - 1.6, 'deco', [0.3, 0.02, 0.05], lod, 0.5); line(k, 'PALACE', L / 2, 12, 1.4, L - 2, 'gothic', BLACK, lod, 0.5); };
+const palace: Draw = (k, L, lod, t) => { marquee(k, { s0: 0.6, s1: L - 0.6, out: 3.8, nose: L - 1.2, y: 3.8, board: 1.9, lines: lines(lod, 'BIG TIPPER'), blind: 0, name: 'PALACE', tube: TUBE.gold, enamel: [0.2, 0.13, 0.03], trim: [0.42, 0.34, 0.16], bright: 1.8 }, lod, t); };
+const bigTipper: Draw = (k, L, lod) => { tipper(k, 0.5, L - 0.5, 9.5, 30, 0.4, lod); rim(k, 0.4, L - 0.4, 9.4, 30.1, 0.35, 0.2, [0.4, 0.33, 0.15]); glow(k, [L / 2, 19.7, 0.5], [L / 2 - 0.5, 0, 0], [0, 10.2, 0], [0, 0, 1], [0.6, 0.2, 0.09], 0.5, true); };
 /** Howard Yawnson's at the corner of W 46th: tomato and cream */
 const yawnsonBand = (k: Kit, a: number, b: number, lod: Lod) => { field(k, a, b, 4.4, 6.25, 0.6, [0.03, 0.085, 0.06], 0.1); rim(k, a, b, 4.4, 6.25, 0.5, 0.1, RED); tubes(k, "HOWARD YAWNSON'S", (a + b) / 2, 5.0, 1.05, b - a - 1, [1.45, 0.3, 0.1], lod, 'chrome', 0.7); if (lod < 2) line(k, 'ONE FLAVOR, MANY COLORS', (a + b) / 2, 4.56, 0.32, b - a - 3, 'gothic', CREAM, lod, 0.68); };
 const yawnson: Draw = (k, L, lod) => yawnsonBand(k, 0.4, L + 0.5, lod);
@@ -195,7 +196,7 @@ const LIST: Sign[] = [
   { id: 'ts_sign_embassy', group: 'ts_1560', game: 920204, name: 'Embassy', a: [-595, -1905], b: [-595, -1891], y: [3.7, 34], draw: embassy },
   { id: 'ts_sign_union1', group: 'ts_1560', game: 920204, name: 'Shrink to Fit', a: [-595, -1905], b: [-595, -1891], y: [12, 34], draw: lit(tall(1, ['SHRINK', 'TO', 'FIT.', 'THEN', 'SHRINK', 'AGAIN'], [0.5, 0.4, 0.14], [0.05, 0.08, 0.2]), () => [1, 5, 12, 34, 0.4], false, [0.5, 0.4, 0.14]) },
   { id: 'ts_sign_union2', group: 'ts_1560', game: 920204, name: "Howard Yawnson's", a: [-595, -1905], b: [-595, -1891], y: [12, 34], draw: lit(tall(6.2, ['HOWARD', "YAWNSON'S", 'ONE', 'FLAVOR,', 'MANY', 'COLORS'], [0.56, 0.5, 0.38], [0.5, 0.05, 0.03]), () => [6.2, 10.2, 12, 34, 0.4], false, [0.56, 0.5, 0.38]) },
-  { id: 'ts_sign_lorelei', group: 'ts_palace', game: 920205, name: 'Lorelei', a: [-595, -1920], b: [-595, -1905], y: [9.4, 30.1], draw: lit(lorelei, (L) => [0.5, L - 0.5, 9.5, 30, 0.4], false, [0.62, 0.55, 0.42]) },
+  { id: 'ts_sign_tipper', group: 'ts_palace', game: 920205, name: 'Big Tipper', a: [-595, -1920], b: [-595, -1905], y: [9.4, 30.1], draw: lit(bigTipper, (L) => [0.5, L - 0.5, 9.5, 30, 0.44], false, [0.36, 0.022, 0.028]) },
   { id: 'ts_sign_palace', group: 'ts_palace', game: 920205, name: 'Palace', a: [-595, -1920], b: [-595, -1905], y: [3.8, 30], draw: palace },
 ];
 export const SIGN_IDS: [string, string][] = LIST.map((s) => [s.group, s.id]);
