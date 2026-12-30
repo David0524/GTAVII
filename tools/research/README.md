@@ -9,6 +9,7 @@
 | `npx tsx tools/research/grew.ts` | Buildings that were raised after 1989, with the height before (`GREW.md`). `lot.ts` shows the same per block. |
 | `npx tsx tools/research/game_fronts.ts <area> > f.json`, then `python3 tools/research/compare_built.py <area>=f.json` | Built fronts against the records, worst first (run the first on the branch to be judged; then look at every photograph) |
 | `npx tsx tools/research/game_view.ts <dist> <views.json> <outDir>` | Pictures of the running game from the spot of a reference photograph; the eastern spots are in `views_east.json`, the results in `IN_GAME.md` (about three minutes a view; build the branch first with `npx vite build`). |
+| `python3 tools/research/alterations.py <report.txt> <blocks>` | Every filing and every sentence on later change for each house of a district report. A house with a 1980s photograph and no change of its upper front after 1974 is grade B; read the flagged ones yourself |
 | `python3 tools/research/district.py <2097.txt> <out.json>` | Entries of the Madison Square North report as data, beside our records |
 | `python3 tools/research/people.py [file]` | Shares from the street clothes counts (`docs/research/people`) |
 | `python3 tools/research/new_houses.py <research.json> <commit>` | Sheets for the builders: houses the engine added, redrew or lowered (`NEW_HOUSES_EAST.md`) |

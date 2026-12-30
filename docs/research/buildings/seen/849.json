@@ -10,65 +10,101 @@
    "storeys": 10,
    "use": "bank below, lofts",
    "front": "Brick and limestone corner building, 3 bays on Fifth and 8 on E 20th St: heavily banded stone piers on a tall base, a bank front at the street; six middle floors with stone quoins; two light top floors, stone balustrade at the roof.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Century Bank building",
    "built": "1898-1899",
-   "builtSource": "LPC Ladies' Mile district report"
+   "builtSource": "LPC Ladies' Mile district report",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 261-263",
+    "lastFiling": "1963-64: BN 2051-1963 New metal storefront installed."
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "2": {
    "address": "137 Fifth Avenue",
    "storeys": 12,
    "use": "lofts",
    "front": "Narrow limestone tower of one wide bay with paired windows on each floor between piers; two-storey shop base with slim columns; three-storey top under a projecting metal cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1902",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Front in shadow and dark in the photograph."
-   ]
+    "Front in shadow and dark in the photograph.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 264-265",
+    "lastFiling": "1902: NB 18-1902"
+   }
   },
   "3": {
    "address": "139 Fifth Avenue",
    "storeys": 6,
    "use": "offices, shop below",
    "front": "Light buff brick, 4 bays: two-storey dark framed shop base; a small metal balcony at the fourth floor; round-arched windows on the sixth; dark projecting bracketed cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Corndiac Building",
    "built": "1893-1894",
-   "builtSource": "LPC Ladies' Mile district report"
+   "builtSource": "LPC Ladies' Mile district report",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 266-267",
+    "lastFiling": "1893-94: NB 1334-1893"
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "6": {
    "address": "5 East 20th Street",
    "storeys": 3,
    "use": "shop and restaurant",
    "front": "Small painted brick front, dark: three windows on the third floor, the middle one with a little balcony, columns and a canopy-like head; a wide second-floor window between two narrow ones; metal cornice; glass shop front.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1849-1851, front 1901",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "1980s sign over the ground floor, not legible."
-   ]
+    "1980s sign over the ground floor, not legible.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 656-657",
+    "lastFiling": "1909: Alt 1221-1909 This building, which housed a restaurant on its first and second stories, was connected to 7-9 East 20th Street."
+   }
   },
   "9": {
    "address": "11 East 20th Street",
    "storeys": 3,
    "use": "shop, floors above",
    "front": "Narrow white painted brick front: 3 windows with bracketed heads on the third floor under a dark cornice, a row of four tall windows on the second, shop front below; a flag or banner hanging out.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1852-1853, shop front 1900",
-   "builtSource": "LPC Ladies' Mile district report"
+   "builtSource": "LPC Ladies' Mile district report",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 660-661",
+    "lastFiling": "1961: BN 1585-1961 New storefront installed."
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "10#1": {
    "address": "903-907 Broadway, NW corner of E 20th St",
    "storeys": 7,
    "use": "stores, lofts and offices",
    "front": "Seven-storey Renaissance block of light brick, marble and terracotta with a narrow cut corner: two-storey marble base with large arches and pedimented windows, four floors of windows with stone surrounds, a top floor of small square windows under a deep cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "bins": [
     "1080762"
@@ -77,8 +113,14 @@
    "built": "1890-1891",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "1980s sign at the corner: a cafe, name not fully legible."
-   ]
+    "1980s sign at the corner: a cafe, name not fully legible.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 117-119",
+    "lastFiling": "1920: Alt 2851-1920 Among other changes, the stone colonnade at the first story was partially removed."
+   }
   },
   "10#2": {
    "address": "909 Broadway",
@@ -106,14 +148,19 @@
    "open": [
     "Not clearly seen in the lot 10 or lot 68 photographs. Report: three storeys, brick painted blue, wide second-floor bay window, 3 small windows above, metal cornice.",
     "Report says 3 storeys, records and game 2 (about 10.5 m)."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 120-121",
+    "lastFiling": "1951: Alt 677-1951 Existing storefront replaced with a new metal-and-glass storefront."
+   }
   },
   "10#3": {
    "address": "911 Broadway",
    "storeys": 3,
    "use": "shop, floors above",
    "front": "Small dark painted brick house next to No. 913: wide second-floor window, small third-floor windows, a shop sign below. Only its edge is visible.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "bins": [
     "1080764"
@@ -122,7 +169,8 @@
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
     "Report: painted blue, three storeys; records and game give 2.",
-    "Seen only at the left edge of the lot 68 photograph."
+    "Seen only at the left edge of the lot 68 photograph.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "photos1980s": false,
    "extraPhotos": [
@@ -134,188 +182,297 @@
      "shows": "left edge: part of No. 911",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 122-123",
+    "lastFiling": "1906: Alt 1850-1906 Show windows were replaced with new ones. Front of second story opened up and replaced with a bay window."
+   }
   },
   "16": {
    "address": "902-910 Broadway, NE corner of E 20th St",
    "storeys": 20,
    "use": "offices, lofts",
    "front": "Very big tan brick block with a regular grid of windows, 5 bays each on Broadway and E 20th St: three-storey limestone base with tall arched openings, long plain shaft, five-storey top with brick pilasters.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1912-1913",
    "builtSource": "LPC Ladies' Mile district report",
-   "sides": "A narrower wing runs through to 18-20 East 21st Street."
+   "sides": "A narrower wing runs through to 18-20 East 21st Street.",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 112-114",
+    "lastFiling": "1948: Alt 2990-1948 Iron storefront removed and replaced with an aluminum one with a brick base ."
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "20": {
    "address": "23 East 20th Street",
    "storeys": 8,
    "use": "lofts",
    "front": "Very narrow limestone and light brick front: a projecting bay at the second floor, bands of four windows between slim pilasters on the middle floors, round-arched windows at the top; a black fire escape covers the whole front.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1899-1901",
    "builtSource": "LPC Ladies' Mile district report",
-   "shows": "sharp color view of the whole front, with Nos. 25 and 15-21"
+   "shows": "sharp color view of the whole front, with Nos. 25 and 15-21",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 670-671",
+    "lastFiling": "1950: BN 2113-1950 The existing storefront was replaced with a stainless steel storefront."
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "21": {
    "address": "25 East 20th Street",
    "storeys": 4,
    "use": "house with shop front",
    "front": "Red-brown painted brick house: two upper floors of 3 windows under a brick cornice, over a two-storey dark wooden shop front with a three-sided second-floor bay window.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1842-1844, shop front 1889",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Game: 5 floors, 15.7 m; photograph and report show 4."
-   ]
+    "Game: 5 floors, 15.7 m; photograph and report show 4.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 671-673",
+    "lastFiling": "1889-90: Alt 1053-1889 A two-story shopfront was installed and the peaked roof was altered to allow conversion of the attic into a fourth story."
+   }
   },
   "22": {
    "address": "27 East 20th Street",
    "storeys": "3 above a basement",
    "use": "house with bay-window shop front",
    "front": "Painted brick Greek Revival house: third floor of 3 windows under a dark wooden cornice; a three-sided bay rising through the lower storeys on the left; on the right a high stoop with a rounded canopy over the door.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1845-1847, bay 1885",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "1980s awning over the basement entrance, not legible."
-   ]
+    "1980s awning over the basement entrance, not legible.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 673-674",
+    "lastFiling": "1885: Alt 1476-1885 A three-story bay window was installed at the front of the building."
+   }
   },
   "23": {
    "address": "29 East 20th Street",
    "storeys": 4,
    "use": "apartments, shop below",
    "front": "Plain tan brick veneer front, 3 small windows on each of three upper floors, flat top without cornice; shop front below. Matches No. 31 as one wide front.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1837-1838, new front 1959",
    "builtSource": "LPC Ladies' Mile district report",
-   "changes": "Front rebuilt 1959: this is the 1974 front."
+   "changes": "Front rebuilt 1959: this is the 1974 front.",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 674-675",
+    "lastFiling": "1959: Alt 11-1959 New front added; two apartments added on second through fourth stories."
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "24": {
    "address": "31 East 20th Street",
    "storeys": 4,
    "use": "apartments, shop below",
    "front": "Twin of No. 29: plain tan brick veneer, 3 small windows on each of three upper floors, flat top; shop front below.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1844-1845, new front 1959",
    "builtSource": "LPC Ladies' Mile district report",
-   "changes": "Front rebuilt 1959: this is the 1974 front."
+   "changes": "Front rebuilt 1959: this is the 1974 front.",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 676-677",
+    "lastFiling": "1959: Alt 1740-1959 Front altered ."
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "25": {
    "address": "33 East 20th Street",
    "storeys": 4,
    "use": "house with shop front",
    "front": "Light gray-blue painted brick: two upper floors with 3 windows across under a plain dark cornice, over a two-storey dark shop front with a wide second-floor window.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1845-1847, shop front 1908",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Records give 5 floors (16.9 m); photograph, report and game show 4."
-   ]
+    "Records give 5 floors (16.9 m); photograph, report and game show 4.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 677-678",
+    "lastFiling": "1908: Alt 2323-1908 New front extension installed; constructed of brick and stone, with an iron-glass-and-wood show window."
+   }
   },
   "26": {
    "address": "35-37 East 20th Street",
    "storeys": 8,
    "use": "store and offices",
    "front": "Light limestone front, 4 bays: two-storey base with a tall central window group and entrances at both sides; four floors of banded stone with single end and paired middle windows; two top floors with round arches and pilasters; bare parapet, cornice gone.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1897-1899",
-   "builtSource": "LPC Ladies' Mile district report"
+   "builtSource": "LPC Ladies' Mile district report",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 679-680",
+    "lastFiling": "1897-99: NB 687-1897"
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven. The cornice was gone by 1989, date not given: it may still have been there in 1974."
+   ]
   },
   "29": {
    "address": "41 East 20th Street",
    "storeys": 3,
    "use": "shops and offices",
    "front": "Low converted stable: two brick piers framing two upper floors of dark wood-and-metal window walls, flat dark cornice, shop front with sign bands.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1849-1851, front 1908",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "1980s signs across the second floor and over the shop, not legible."
-   ]
+    "1980s signs across the second floor and over the shop, not legible.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 682-683",
+    "lastFiling": "1908 : Alt 2243-1908 Apparently a large rear extension and a third story were built . Also, the fenestration on the second and third stories could have been installed."
+   }
   },
   "30": {
    "address": "43 East 20th Street",
    "storeys": 8,
    "use": "lofts",
    "front": "Narrow limestone and brick front: two-storey base, four floors of four windows divided by metal pilasters under a segmental arch, two top floors with round arches, no cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1899-1901",
    "builtSource": "LPC Ladies' Mile district report",
    "changes": "Parapet removed 1977 (report): in 1974 the top parapet was still there.",
    "open": [
-    "1980s red awning at the shop front."
-   ]
+    "1980s red awning at the shop front.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven. In 1977 the upper part of the brick parapet was taken off: in 1974 the parapet was HIGHER than in the 1980s photograph."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 684-685",
+    "lastFiling": "1977: BN 3922-1977 Upper portion of masonry parapet wall removed ."
+   }
   },
   "31": {
    "address": "45-47 East 20th Street",
    "storeys": 12,
    "use": "lofts",
    "front": "Light limestone neo-Gothic loft, 3 bays of triple windows between carved piers, railings at the window bays; two-storey metal-and-wood storefront; top floor with carved tympana and pinnacled balustrade.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1911",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "The lower floors are in deep shadow."
-   ]
+    "The lower floors are in deep shadow.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 686-687",
+    "lastFiling": "1942: BN 1050-1942 Two existing first-story entrances replaced."
+   }
   },
   "48": {
    "address": "46 East 21st Street",
    "storeys": 5,
    "use": "house with shop front",
    "front": "Light stuccoed house: 3 bays on three upper floors, small square windows at the top, six-over-six style sash below, plain dark cornice; two-storey shop front with a hanging sign.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1848, shop front 1920",
-   "builtSource": "LPC Ladies' Mile district report"
+   "builtSource": "LPC Ladies' Mile district report",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 778-779",
+    "lastFiling": "1920: Alt 1330-1920 Existing front wall at basement and first story replaced by storefront. These stories also raised to make former level with sidewalk."
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "49": {
    "address": "44 East 21st Street",
    "storeys": "4 above a basement",
    "use": "house with shop",
    "front": "Light stuccoed Greek Revival house, 3 bays, the same height and cornice as No. 46: stoop with iron railings up to a framed doorway, a square show window beside it, shop in the basement.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1848",
-   "builtSource": "LPC Ladies' Mile district report"
+   "builtSource": "LPC Ladies' Mile district report",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 777-778",
+    "lastFiling": "1949: BN 1353-1949 Existing front windows on the first story repaired and replaced."
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven. The shop front was changed in the 1970s, year not given."
+   ]
   },
   "50": {
    "address": "42 East 21st Street",
    "storeys": "4 above a basement",
    "use": "offices or shop",
    "front": "Brownstone house: two upper floors of 3 windows with framed surrounds under a wooden cornice, over a tall dark cast-iron storefront; stoop.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1847, storefront 1908-1909",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
     "Game: 6 floors, 18.2 m; photograph and report show 4 above a basement.",
-    "Lower floors very dark in the photograph."
-   ]
+    "Lower floors very dark in the photograph.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 775-776",
+    "lastFiling": "1908-09: Alt 2243-1908 (Actually FP 2243-08) New storefront installed at the basement, first, and second stories."
+   }
   },
   "52": {
    "address": "38 East 21st Street",
    "storeys": 9,
    "use": "store and offices",
    "front": "Narrow light brick and limestone front: two-storey base with a wide segmental arch at the second floor, five-floor shaft and two-storey top, three-part windows, dark metal cornice; a fire escape runs down the front.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "St. Cloud Building",
    "built": "1903-1904",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "The report does not mention the fire escape; it is plain in the photograph."
-   ]
+    "The report does not mention the fire escape; it is plain in the photograph.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven. The windows were replaced in 1988."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 772-773",
+    "lastFiling": "1903-04: NB 690-1903"
+   }
   },
   "53": {
    "address": "34-36 East 21st Street",
@@ -347,79 +504,117 @@
    "storeys": 8,
    "use": "store and lofts",
    "front": "Brick and limestone loft, 4 bays: banded three-storey stone base with a two-storey cast-iron storefront, arched windows grouped above, pilasters in the top two floors, deep metal cornice; fire escape at the east edge; bare east side wall.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Fischer Building",
    "built": "1897-1898",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
     "Report: 8 storeys; records and game 9 floors (40.5 m).",
-    "Dark photograph."
-   ]
+    "Dark photograph.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 769-770",
+    "lastFiling": "1897-98: NB 502-1897"
+   }
   },
   "57": {
    "address": "28 East 21st Street",
    "storeys": "4 above a basement",
    "use": "house, apartments",
    "front": "Italianate house of light stuccoed stone, 3 bays: banded ground floor with three round-arched openings and a stoop; tall second-floor windows with triangular and curved pediments; two plainer floors above; bracketed cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1849-1850",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Game: 7 floors at 21 m; photograph and report show 4 above a basement. Records say altered 2012: a later rooftop addition may explain the height."
-   ]
+    "Game: 7 floors at 21 m; photograph and report show 4 above a basement. Records say altered 2012: a later rooftop addition may explain the height.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 767-768",
+    "lastFiling": "built c.1849-50"
+   }
   },
   "60": {
    "address": "22 East 21st Street",
    "storeys": "7 and an attic",
    "use": "store and offices",
    "front": "Narrow brick and limestone front: framed second-floor window group, four floors of four-window bands between light brick end piers, a top floor under a dark projecting cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1902",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
     "1980s sign over the ground floor, not fully legible.",
-    "Records and game: 8 floors."
-   ]
+    "Records and game: 8 floors.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 763-764",
+    "lastFiling": "1902: NB 119-1902"
+   }
   },
   "63": {
    "address": "912-920 Broadway, SE corner of E 21st St",
    "storeys": "16 (district report); 17 in the records",
    "use": "lofts",
    "front": "Tall dark brick loft, 5 bays on Broadway and 4 on E 21st St, on a three-storey light stone colonnade base; a cornice line near the top.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1916-1917",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Storeys cannot be counted in the dark upper part."
-   ]
+    "Storeys cannot be counted in the dark upper part.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 115-116",
+    "lastFiling": "1916-17: NB 141-1916"
+   }
   },
   "68": {
    "address": "913 Broadway",
    "storeys": 2,
    "use": "store",
    "front": "Two-storey remnant: second floor of old cast iron with slim columns, flat arches and wide dark windows under a light parapet; plain stuccoed ground floor with a pointed doorway and a small sign.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1874, cut down to two storeys 1934",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Report (1989) says the metal windows and ground floor are recent: their 1974 state is not proven."
-   ]
+    "Report (1989) says the metal windows and ground floor are recent: their 1974 state is not proven.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 123-125",
+    "lastFiling": "1934: Alt 2386-1934 The five-story building was reduced to a two-story building. New windows were installed in the facade at the second story."
+   }
   },
   "70": {
    "address": "915-919 Broadway, SW corner of E 21st St",
    "storeys": 20,
    "use": "offices, lofts and shops",
    "front": "Big limestone and brick block with setbacks: light three-storey base with wide show windows, brick midsection with paired and grouped windows, arcaded floors and stepped-back top storeys; corner entrance with a Tudor arch.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Broadway Building",
    "built": "1925-1926",
-   "builtSource": "LPC Ladies' Mile district report"
+   "builtSource": "LPC Ladies' Mile district report",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 125-130",
+    "lastFiling": "1956: BN 1909 -1956 Among other changes, a new entrance was inserted at the Broadway facade."
+   },
+   "open": [
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "7501": {
    "address": "39 East 20th Street",
