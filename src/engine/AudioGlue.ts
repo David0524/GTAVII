@@ -12,7 +12,6 @@ import { settings } from '../settings/Settings';
 import type { Simulation } from '../sim';
 import { storm } from '../world/storm';
 import { weather } from '../world/weather';
-import { storm } from '../world/storm';
 import { STEAM_VENTS, steamAmount } from '../world/steamVents';
 import { blockShowing, loadRoadNoise } from '../world/streets/surface';
 import { coversNear } from '../world/streets/covers';
