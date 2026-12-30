@@ -168,7 +168,7 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - M28 9: a man stood before the bedsheet's HOME for the whole talk: when the crowd gathered, the two who hold it walked apart (6.4 m). The cloths get their places first now, nobody between them and her (c60, headless check in tools/sim/march.ts).
 - M29 d4: "Burn it" played in the basement; the bot circled in the lobby over the boiler, because its way down turns back under the floor it stood on (legs.cjs).
 - M31 2: Delphine in the dining room, Mi-sook in the back room behind the wall. o4, o5 and M23 o10 name the room (`room: "back"`); a locked door to it opens for the job.
-- M32 3: the lead switched to was put on the first free place of the whole station, a dark subway platform; she fell on the tracks and could not get out (c62). The bot paced the cutting floor on the 6th floor for seven minutes before it learned to leave a building for the car.
+- M32 3: the lead switched to was put on the first free place of the whole station, a dark subway platform; she fell on the tracks and could not get out (c62). The bot paced the cutting floor, 71 m up, for seven minutes before it learned to leave a building for the car.
 - An M31 run was started twice over the same folder and is void (mine).
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
