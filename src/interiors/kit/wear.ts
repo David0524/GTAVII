@@ -330,3 +330,11 @@ export function hallV4(k: Kit, cell: number, ground: boolean, radiator: (f: Fram
   k.use(pv);
   return n;
 }
+
+/** Where hands, chair backs and carts rub a wall: a soft smudge without an edge along the axis-aligned wall a + u * s (outward normal n),
+ *  round height y; pale: the plaster rubbed bright. Boxes of gray paint stood here before and read as a fault (oversight, 25 Dec). */
+export function rubbed(k: Kit, ax: number, az: number, ux: number, uz: number, nx: number, nz: number, s0: number, s1: number, y: number, pale = false) {
+  const hw = 0.24, L = s1 - s0 + 0.5, a = s0 - 0.25, off = 0.004 + (((s0 * 7.3) % 1 + 1) % 1) * 0.003, flip = ux * nz - uz * nx < 0; // u x up must face the room
+  const p = flip ? a + L : a, d = flip ? -L : L;
+  k.quad([ax + ux * p + nx * off, y - hw, az + uz * p + nz * off], [ux * d, 0, uz * d], [0, hw * 2, 0], [nx, 0, nz], { c: pale ? [0.42, 0.42, 0.42] : [1, 1, 1], pat: Pat.Wear, p: hw, wear: pale ? 1 : 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -hw] });
+}

@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { FarRooms, farQuads } from './farRooms';
 import { OPEN_COUNTERS } from '../facade';
 import { doorSides } from './doorSides';
 import { isTraced, windowLight } from './daylight';
@@ -125,6 +126,7 @@ export class Interiors {
       const ci = Math.floor((u.ox + u.ux * u.door.t) / 200), cj = Math.floor((u.oz + u.uz * u.door.t) / 200);
       const key = ckey(ci, cj); (this.byChunk.get(key) ?? this.byChunk.set(key, []).get(key)!).push({ b, u });
     }
+    { const q = farQuads(this.index.buildings.flatMap((b) => b.units)); if (q.length) { const far = new FarRooms(q); this.object.add(far.mesh); this.onBuilt.add((id) => far.live(id, true)); this.onUnloaded.add((id) => far.live(id, false)); } }
     this.wanted.reset(); // (updates may have run since the index landed, before the chunks were filled)
     const n = Math.max(1, Math.min(this.opts.workers ?? (this.opts.quality === 'low' ? 1 : 2), (navigator.hardwareConcurrency || 4) - 1));
     for (let k = 0; k < n; k++) {
