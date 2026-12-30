@@ -1,5 +1,5 @@
 {
- "_note": "Short words for the new screens (UI design, 30 Dec). Written by hand; no builder. {n} is a number, {name} a contact's own desk or service. The number in `max` is what fits.",
+ "_note": "Short words for the new screens (UI design, 30 Dec). Written by hand; no builder. {n} is a number, {name} a contact's own desk or service. The number in `max` is what fits. `garage`: `mod` is gameplay's id in DEFAULT_MODS (src/gameplay/cars/ownership.ts).",
  "payphone": {
   "heading": "Payphone",
   "dial": [
@@ -53,31 +53,107 @@
  },
  "garage": [
   {
-   "job": "AM/FM radio, police band",
+   "mod": "rebuiltV8",
+   "job": "Rebuilt V8",
    "note": [
-    "Music, news, and what",
-    "they say about you"
+    "New heart, same car.",
+    "It pulls harder now"
    ]
   },
   {
-   "job": "Heavy-duty shocks",
+   "mod": "policeEngine",
+   "job": "Police-package engine",
+   "note": [
+    "Fell off a radio car.",
+    "Don't ask which"
+   ]
+  },
+  {
+   "mod": "fourBarrel",
+   "job": "Four-barrel carburetor",
+   "note": [
+    "More air, more gas,",
+    "more trips to the pump"
+   ]
+  },
+  {
+   "mod": "hdSuspension",
+   "job": "Heavy-duty suspension",
    "note": [
     "Takes potholes on Ninth",
     "and keeps your fillings"
    ]
   },
   {
-   "job": "Tune-up and new plugs",
+   "mod": "policeBrakes",
+   "job": "Police-spec brakes",
    "note": [
-    "Starts when asked,",
-    "not when begged"
+    "Stops short. Tell the",
+    "passenger beforehand"
    ]
   },
   {
-   "job": "False floor in the trunk",
+   "mod": "radialTyres",
+   "job": "Steel-belted radials",
    "note": [
-    "The spare tire has",
-    "always been that high"
+    "They hold in the rain.",
+    "The old ones prayed"
+   ]
+  },
+  {
+   "mod": "tintedGlass",
+   "job": "Tinted glass",
+   "note": [
+    "You see them. They see",
+    "a dark window"
+   ]
+  },
+  {
+   "mod": "hiddenCompartment",
+   "job": "Hidden compartment",
+   "note": [
+    "The floor was always",
+    "that high, officer"
+   ]
+  },
+  {
+   "mod": "cbRadio",
+   "job": "CB radio, whip antenna",
+   "note": [
+    "Truckers, weather and",
+    "where the cops are"
+   ]
+  },
+  {
+   "mod": "vinylRoof",
+   "job": "Vinyl roof",
+   "note": [
+    "Looks like a convertible",
+    "that changed its mind"
+   ]
+  },
+  {
+   "mod": "magWheels",
+   "job": "Slotted mag wheels",
+   "note": [
+    "No faster. Nobody",
+    "needs to know"
+   ]
+  },
+  {
+   "mod": "whitewallSwap",
+   "job": "Whitewall swap",
+   "note": [
+    "White for Sunday,",
+    "black for work"
+   ]
+  },
+  {
+   "mod": "plateSwap",
+   "job": "Plate swap",
+   "note": [
+    "Clean plates. The junker",
+    "won't miss them"
    ]
   }
  ]
