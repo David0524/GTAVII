@@ -1,0 +1,56 @@
+diff --git a/src/render/Steam.ts b/src/render/Steam.ts
+index f417016a8..2bf2f57aa 100644
+--- a/src/render/Steam.ts
++++ b/src/render/Steam.ts
+@@ -69,7 +69,7 @@ export class SteamNode extends (THREE.Node as any) {
+       If(inBox(p), () => {
+       const V: any = getViewPosition(p, depth.sample(p).level(0).r, projInv), far: any = V.length().toVar(), D: any = normalize(world.mul(vec4(V, 0)).xyz).toVar();
+       // four start offsets, one per 2 x 2 texels in a 4 x 4 pattern: over()'s blur always weighs the four alike, so no grain is left
+-      const cell: any = (ivec2(screenCoordinate.xy as any) as any).shiftRight(ivec2(1)).bitAnd(ivec2(1)), jitter: any = float(cell.x.mul(2).add(cell.y.mul(3)).bitAnd(3)).add(0.5).div(4);
++      const cell: any = (ivec2(screenCoordinate.xy as any) as any).bitAnd(ivec2(1)), jitter: any = float(cell.x.mul(2).add(cell.y.mul(3)).bitAnd(3)).add(0.5).div(4);
+       (Loop as any)({ start: int(0), end: steamCount, type: 'int', condition: '<', name: 'plume' }, ({ plume: i }: any) => { // nearest first (named: a nested loop's own `i` would index these arrays)
+         const a: any = U.at.element(i).toVar(), s: any = U.shape.element(i).toVar(), H: any = s.z, wind: any = s.xy;
+         // bounds: a ball round the leaning column
+@@ -121,7 +121,7 @@ export class SteamNode extends (THREE.Node as any) {
+       const p: any = uv();
+       If(steamCount.greaterThan(0).and(inBox(p)), () => {
+         const t: any = vec2(1).div(vec2(this.out.size())), s: any = vec4(0).toVar();
+-        for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.addAssign(this.out.sample(p.add(t.mul(vec2(x, y)))).level(0));
++        for (const [x, y] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) /* the march starts at one of four depths in a 2 x 2 pattern: these four hold each of them equally, wherever the pixel lies */ s.addAssign(this.out.sample(p.add(t.mul(vec2(x, y)))).level(0));
+         s.mulAssign(0.25); c.assign(vec4(c.rgb.mul(s.a.oneMinus()).add(s.rgb), c.a));
+       });
+       return c;
+diff --git a/src/world/Atmosphere.ts b/src/world/Atmosphere.ts
+index 0045b795d..57e77b79c 100644
+--- a/src/world/Atmosphere.ts
++++ b/src/world/Atmosphere.ts
+@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
+ import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
+ import { CachedCSM } from '../render/CachedCSM';
+ import { HdriSky } from '../render/HdriSky';
+-import { preetham, hemisphereMean, sunTint, clearSkyFill, duskSky } from './skyModel';
++import { preetham, hemisphereMean, sunTint, clearSkyFill, duskSky, moonLight } from './skyModel';
+ import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
+ import { TRUE_NORTH } from '../shared/geo';
+ import { worldClock, exactMinutes, sunPosition } from './Clock';
+@@ -186,7 +186,7 @@ export class Atmosphere {
+     lerpC(C(1.0, 0.95, 0.86), C(1.0, 0.62, 0.36), golden, this.sun.color);
+     if (this.neutralFill) this.sun.color.setRGB(...sunTint(el)); // HDR look: warm from the air the light crosses, not a film cast
+     if (moonUp > 0.5) this.sun.color.set(0.55, 0.62, 0.85);
+-    this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * this.sunK * day * (1 - 0.45 * golden);
++    this.sun.intensity = moonUp > 0.5 ? 0.03 * moonUp * moonLight(worldClock.date) : 3.1 * this.sunK * day * (1 - 0.45 * golden);
+     // street bounce from the anti-sun side (moonlight bounces too little to matter): a lower sun lights more wall
+     // area across the street (cos el), a higher one more pavement, which the slight upward tilt carries
+     const hx = -this.sunDir.x, hz = -this.sunDir.z, hl = Math.hypot(hx, hz) || 1;
+diff --git a/src/world/skyModel.ts b/src/world/skyModel.ts
+index 3f22fcd13..c082a4fcc 100644
+--- a/src/world/skyModel.ts
++++ b/src/world/skyModel.ts
+@@ -96,3 +96,7 @@ export function clearSkyFill(el: number): { rgb: [number, number, number]; level
+   if (el < top && el > end) { const t = (top - el) / (top - end); E = Math.exp(Math.log(old(top).was) * (1 - t) + Math.log(old(end).was) * t); } // an even fall in stops from late sun to full night: ending it at blue hour's level (-8) kept walls as bright at 21:00 as at 20:28, the exposure opening as fast (weather, 2026-12-24)
+   return { rgb: o.c as [number, number, number], level: E / o.y };
+ }
++
++/** 0..1 the moon's light on this date: full 1, half moon about a tenth, none at the new moon of 20 June 1974 (04:56 UT, the day of a solar eclipse), which the story starts beside.
++ *  A full moon gives some 0.2 lux, a street under its lamps 20: it may be seen on a roof, never on a wall beside a lamp */
++export const moonLight = (date: string): number => { const age = ((Date.parse(date + 'T03:00:00Z') + 864e5 - Date.UTC(1974, 5, 20, 4, 56)) / 864e5 / 29.530588 % 1 + 1) % 1; return Math.pow((1 - Math.cos(2 * Math.PI * age)) / 2, 3); };
