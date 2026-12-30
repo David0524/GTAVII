@@ -945,6 +945,7 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
     // one choice for the whole look: the color runs first and leaves the rest for three to read
     const rough: any = property('float', 'vehRough'), metal: any = property('float', 'vehMetal'); const own: any = property('vec3', 'vehGlow'); glow = own; // (`own` in the body: it runs at build, when `glow` has the mirror added, and writing there wiped the mirror)
     m.colorNode = (Fn(() => {
+      if (NIGHTLY) (normalView as any).x.toVar(); // the bent normal is worked out here, for every branch below
       const c: any = vec3(0, 0, 0).toVar(); rough.assign(0.2); metal.assign(0); own.assign(vec3(0, 0, 0));
       If(isL.greaterThan(0.5), () => { if (lens) { c.assign(lens); rough.assign(0.12); } own.assign(l.colorNode); })
         .ElseIf(isF.greaterThan(0.5), () => { c.assign(f.colorNode); rough.assign(f.roughnessNode); metal.assign(f.metalnessNode); own.assign(f.emissiveNode); })
@@ -966,7 +967,7 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
     const dull: any = clamp((w.x as any).mul(0.35).add(w.z.mul(0.35)), 0, 0.7), truck: any = step(float(-0.5), (at('vbox', 'vec2') as any).x);
     const flatN: any = normalView; let dome: any = flatN;
     if (CROWN) { // the lamps' light runs along a curved side too, not only the mirror
-      const bent: any = (mix(flatN, crownNormal(posC()), pt.mul(float(1).sub(truck))) as any).normalize();
+      const bent: any = (mix(flatN, crownNormal(posC(), normalView, nrmC().y), pt.mul(float(1).sub(truck))) as any).normalize();
       if (NIGHTLY) m.normalNode = bent; else dome = bent;
     }
     const roof: any = NIGHTLY ? mix(float(1), float(0.45), smoothstep(float(1.15), float(1.3), posC().y as any).mul(float(1).sub(truck)).mul(float(1).sub(gl))) : float(1); // dust lies on a roof

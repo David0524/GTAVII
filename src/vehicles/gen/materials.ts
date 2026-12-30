@@ -599,11 +599,12 @@ export const CROWN = (() => { try { return new URLSearchParams(globalThis.locati
  * The normal paint mirrors with. Sheet metal is never flat: a hood is crowned about 3 m across and a flank rolls in above
  * and below its widest line, so the street comes back small, sky over a horizon line over road. The panels here are flat
  * between their edges and spread a few windows over the whole hood. `p`: the place on the car (m, y up from the road);
+ * `up`: how far the panel faces up (a material whose own normal this is must not ask for the world's: that asks for itself);
  * its directions are found from how it runs along the ground beside the world position, so nothing more is handed down.
  */
-export function crownNormal(p: N, base: N = normalView): N {
+export function crownNormal(p: N, base: N = normalView, up: N = normalWorld.y): N {
   if (!CROWN) return base;
-  const up: N = normalWorld.y, flat: N = smoothstep(float(0.7), float(0.92), up), side: N = smoothstep(float(0.6), float(0.3), abs(up));
+  const flat: N = smoothstep(float(0.7), float(0.92), up), side: N = smoothstep(float(0.6), float(0.3), abs(up));
   const lx: N = (dFdx(p) as N).xz, ly: N = (dFdy(p) as N).xz, wx: N = (dFdx(positionWorld) as N).xz, wy: N = (dFdy(positionWorld) as N).xz;
   const turn: N = vec2(lx.dot(wx).add(ly.dot(wy)), lx.x.mul(wx.y).sub(lx.y.mul(wx.x)).add(ly.x.mul(wy.y).sub(ly.y.mul(wy.x)))), t: N = turn.div(max(turn.length(), 1e-12));
   const c: N = vec2(p.x.div(3), p.z.div(12)).mul(flat), dy: N = p.y.sub(0.66);

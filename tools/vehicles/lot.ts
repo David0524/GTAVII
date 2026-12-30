@@ -1,0 +1,40 @@
+/**
+ * What the traffic shader costs, on the test lot: 16 simple cars filling the view, WebGL2 in software, 960 x 540. Prints the
+ * median frame with and without them; about a minute for four variants. Run nothing else meanwhile. Says nothing about a graphics card, only which of two builds is dearer.
+ *
+ *   npx tsx tools/vehicles/lot.ts --dist=<dist> --out=<dir> --flags="now:,before:&vehnight=0" [--tier=high] [--lights]
+ */
+import { chromium } from 'playwright';
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
+
+const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
+const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out); fs.mkdirSync(OUT, { recursive: true });
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const srv = http.createServer((q, r) => {
+  const f = path.join(DIST, decodeURIComponent(new URL(q.url!, 'http://x').pathname)), p = f.endsWith('/') ? f + 'index.html' : f;
+  if (!p.startsWith(DIST) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404).end(); return; }
+  r.writeHead(200, { 'content-type': TYPES[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
+});
+await new Promise<void>((r) => srv.listen(0, r));
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+for (const f of (opt.flags ?? 'now:').split(',')) {
+  const i = f.indexOf(':'), name = f.slice(0, i), page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); page.setDefaultTimeout(120_000);
+  page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.log(`${name} ERROR ${m.text().slice(0, 1800)}`); }); page.on('pageerror', (e) => console.log(`${name} PAGEERROR ${e.message.slice(0, 600)}`));
+  await page.addInitScript('globalThis.__name = (f) => f;');
+  await page.goto(`http://localhost:${(srv.address() as { port: number }).port}/?vehicles=1&webgl=1&quality=${opt.tier ?? 'high'}${f.slice(i + 1)}`);
+  await page.waitForFunction('window.__VEH');
+  const r = await page.evaluate(async (lights) => {
+    const V = (window as any).__VEH; V.pause();
+    const R = V.factory.createTrafficRenderer(40); V.scene.add(R.object); R.lod0Near = 0; // simple cars only
+    const list = Array.from({ length: 16 }, (_, k) => ({ id: 900 + k, vclass: k % 3 ? 'sedan' : 'taxi', variant: k * 3, x: -4.2 + (k % 4) * 2.8, y: 0, z: -(3 - Math.floor(k / 4)) * 6.2, yaw: Math.PI, lights: lights ? 1 : 0, speed: 0 }));
+    V.setCamera(0, 1.6, 6.5, 0, 1, -4, 60);
+    const gl = V.renderer.backend.gl, px = new Uint8Array(4);
+    const frame = () => { const t = performance.now(); V.renderOnce(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
+    const many = (n: number) => Array.from({ length: n }, frame).sort((a, b) => a - b)[n >> 1];
+    for (let k = 0; k < 40; k++) { R.setInstances(list, V.camera.position); await new Promise((q) => setTimeout(q, 30)); frame(); }
+    const on = many(9), shot = V.capture(); R.object.visible = false; frame(); const off = many(9); return { on, off, shot };
+  }, !!opt.lights);
+  fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(r.shot.split(',')[1], 'base64'));
+  console.log(`${name}: frame ${r.on.toFixed(0)} ms, without cars ${r.off.toFixed(0)} ms, cars ${(r.on - r.off).toFixed(0)} ms`); await page.close();
+}
+await browser.close(); srv.close(); srv.closeAllConnections();
