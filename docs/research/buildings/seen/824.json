@@ -274,7 +274,7 @@
    "address": "172 Fifth Avenue, NW corner of W 22nd St",
    "storeys": 6,
    "use": "apartments, shops below",
-   "front": "Red-brown brick with light stone trim. Narrow Fifth Ave end with small double-hung windows in 2 bays; long W 22nd St side with two fire escapes across five upper floors; shopfronts with signs in the ground storey; arched stone entrance in a one-storey bay at the west end. Report: red brick; two bays on Fifth of eight-over-eight windows, iron balconies at the second-storey windows, small arcade on white blocks over the third and fifth storeys, arcaded brick band under the parapet; two fire escapes on W 22nd.",
+   "front": "Red brick with light stone trim. Narrow Fifth Ave end with small double-hung windows in 2 bays; long W 22nd St side with two fire escapes across five upper floors; shopfronts with signs in the ground storey; arched stone entrance in a one-storey bay at the west end. Report: red brick; two bays on Fifth of eight-over-eight windows, iron balconies at the second-storey windows, small arcade on white blocks over the third and fifth storeys, arcaded brick band under the parapet; two fire escapes on W 22nd.",
    "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1928-1930",
@@ -285,7 +285,8 @@
     "lastChange": "built 1928-30, no later change listed"
    },
    "open": [
-    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: built 1928-30, no later change listed; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: built 1928-30, no later change listed; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven.",
+    "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown."
    ]
   },
   "37": {
@@ -374,7 +375,7 @@
    "address": "12 West 23rd Street",
    "storeys": 5,
    "use": "shops below, floors above",
-   "front": "Cast-iron front painted dark green-gray with light columns and end piers, 3 bays on three upper floors, bracketed cornice with a curved pediment; second floor covered by a plain dark panel and a sign; glass shopfront. Report: Corinthian pilasters on a slightly forward middle bay, banded end piers, bracketed cornice with a curved pediment; all sash replaced lately; water tank on the roof.",
+   "front": "Cast-iron front painted dark (gray or gray-brown) with light columns and end piers, 3 bays on three upper floors, bracketed cornice with a curved pediment; second floor covered by a plain dark panel and a sign; glass shopfront. Report: Corinthian pilasters on a slightly forward middle bay, banded end piers, bracketed cornice with a curved pediment; all sash replaced lately; water tank on the roof.",
    "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1859, iron front 1874-1875",
@@ -383,7 +384,8 @@
     "1980s signs: 'Fortune Star Products' and a second white sign, not fully legible.",
     "Was the second floor already covered in 1974?",
     "First and second storey in 1974.",
-    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: iron front of 1874-75; first two storeys changed in 1904, 1908 and again shortly before 1989; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven."
+    "Grade B: by the filings in LP-1609 the front above the shop was not changed after: iron front of 1874-75; first two storeys changed in 1904, 1908 and again shortly before 1989; the report of 1989 and the 1980s photograph agree. No picture of 1974 itself; paint not proven.",
+    "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",

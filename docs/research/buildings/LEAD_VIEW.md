@@ -18,7 +18,7 @@ Source: a photograph dated 1974 by a [web page](http://guns.filminspector.com/20
 Both houses were taken down in 1966 (filings Demo 189 and 224 of 1966). Open through to W 24th, about 12.8 m wide on W 23rd, 5.8 m on W 24th, cars, a small booth at the left. The bare brick wall of No. 43-47 shows over it. **Nos. 56-62 across the street were also open**, demolished 1972: 30.5 m wide.
 
 ## 4. The corner of Broadway and E 23rd: a parking lot too (A)
-Everything from Broadway to the bare walls of 10 E 23rd and 11 E 22nd, through to E 22nd. Low fence, booth, price boards, two tall upright PARK signs. The game has two invented houses there (2814, 2815). A story place is in 2814: that is for the owner to decide, not a thing to remove quietly.
+Everything from Broadway to the bare walls of 10 E 23rd and 11 E 22nd, through to E 22nd. Low fence, booth, price boards, two tall upright PARK signs. The game has two invented houses there (2814, 2815). Decided on December 30, 2026: 2815 goes and becomes the open lot, 2814 stays because a story place is in it.
 
 ## 5. Shops and trades
 | Place | Name or trade | How sure |
@@ -42,7 +42,7 @@ South side, from Fifth:
 | No. | Game | Grade | Front above the shop is of | In one line |
 |---|---|---|---|---|
 | 186 Fifth / 2-10 | 3742 | A | 1884 | red, white frames, gabled dormers over every bay |
-| 12 | 669 | B | 1875 | dark green-gray iron, light columns, curved pediment; floors 1-2 of 1974 not known |
+| 12 | 669 | B | 1875 | dark painted iron (gray or gray-brown: the green in the photograph is a fault of the tape), light columns, curved pediment; floors 1-2 of 1974 not known |
 | 14 | 1197 | B | 1892 | white iron, five windows a floor, dark cornice |
 | 16 | 2442 | B | 1913 | light weathered stucco, bands of three, no cornice; round-headed middle window on 2 |
 | 18 | 3587 | B | 1924 | white stucco, tile hoods, peaked parapet |

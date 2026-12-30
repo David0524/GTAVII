@@ -9,6 +9,8 @@ The machine-readable table is [WALLS.json](WALLS.json): building id, wall family
 **How far to trust it.** Read by a program from sentences written mostly about 1980s photographs. The research lead read a random sample of 48 conflicts (about three doubtful, their cause since fixed) and all pale walls among the built fronts (one wrong, removed).
 The glass and ribbon groups were checked in a sample only, the plain city model's list too. "Drawn" is the material times its tint in the plans, without soot; the running game was not looked at.
 
+**Settled on December 30:** 1172 red (not brown), 3427 tan, 3587 white, 3782 brown, 926 not dark (only shade), 2395 light iron on W 23rd and red brick on W 22nd, 669 dark, hue open, 2922 dark (not pale). The tax pictures of W 23rd, Fifth below 23rd and part of W 28th turn grays and browns GREEN: never take a green or olive wall from them. "Drawn" is of December 25 and partly out of date.
+
 **Settled since (December 25), not a mistake any more:** 2676 and 791 are drawn in buff and tan by exteriors 7; the material is only named `brick_paint`. 1267 and 1585 must be red-brown, not pale ([OPENING_WALK.md](OPENING_WALK.md)). 1767 (960 Sixth) is pale stone, not dark: the photograph was in shade.
 
 ## Exteriors 2

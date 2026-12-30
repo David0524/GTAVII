@@ -252,7 +252,7 @@
   "storeys": 5,
   "footprint": "as in the game",
   "use": "shop, floors above",
-  "front": "Italianate row house of dark gray-green painted brick or stone, 3 upper floors of single windows with lintels, bracketed cornice, black fire escape with slanting ladders. Two-storey shop front with a large light sign panel with an arch shape, orange band below it.",
+  "front": "Italianate row house of dark gray painted brick or stone, 3 upper floors of single windows with lintels, bracketed cornice, black fire escape with slanting ladders. Two-storey shop front with a large light sign panel with an arch shape, orange band below it.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -268,7 +268,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "The photograph shows 5 levels; records have 4, the game 5."
+   "The photograph shows 5 levels; records have 4, the game 5.",
+   "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -331,7 +332,7 @@
   "storeys": 5,
   "footprint": "as in the game",
   "use": "shop, floors above",
-  "front": "Gray-green painted front, 3 upper floors of 4 round or segmental-headed windows, a tall parapet with a small triangular pediment in the middle, black fire escape. Dark cast base framing a large shop sign and window, stoop to one side.",
+  "front": "Gray painted front, 3 upper floors of 4 round or segmental-headed windows, a tall parapet with a small triangular pediment in the middle, black fire escape. Dark cast base framing a large shop sign and window, stoop to one side.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -347,7 +348,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "The photograph shows 5 levels; records have 4, the game 6 at 18.1 m."
+   "The photograph shows 5 levels; records have 4, the game 6 at 18.1 m.",
+   "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

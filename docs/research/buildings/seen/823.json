@@ -480,7 +480,7 @@
    "address": "48 West 22nd Street",
    "storeys": 6,
    "use": "store and loft",
-   "front": "Narrow light front, one bay: a big carved segmental arch framing the second floor, four floors of three windows between light piers with green-gray spandrels, large scroll brackets and a green bracketed cornice.",
+   "front": "Narrow light front, one bay: a big carved segmental arch framing the second floor, four floors of three windows between light piers with dark gray spandrels, large scroll brackets and a green bracketed cornice.",
    "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1903-1904",
@@ -491,7 +491,8 @@
     "lastFiling": "1903: NB 267-1903 858  West 22nd Street Between Fifth Avenue and Sixth Avenue (South Side) continuation of ... No. 48 West 22nd Street"
    },
    "open": [
-    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven.",
+    "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown."
    ]
   },
   "70": {
@@ -612,14 +613,15 @@
    "address": "686 Sixth Avenue",
    "storeys": 3,
    "use": "hardware shop below, floors above, former dwelling",
-   "front": "Painted brick and metal front, one wide bay: two upper floors of large three-part windows with transoms in green-gray metal, bracketed cornice with swags; shop front below a wide white sign.",
+   "front": "Painted brick and metal front, one wide bay: two upper floors of large three-part windows with transoms in gray metal, bracketed cornice with swags; shop front below a wide white sign.",
    "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1847, front of 1912",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
     "1980s sign: \"Holmer Hardware\" (first word partly legible).",
-    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven.",
+    "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",

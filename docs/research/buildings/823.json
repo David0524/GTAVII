@@ -1107,7 +1107,7 @@
   "storeys": 6,
   "footprint": "as in the game",
   "use": "store and loft",
-  "front": "Narrow light front, one bay: a big carved segmental arch framing the second floor, four floors of three windows between light piers with green-gray spandrels, large scroll brackets and a green bracketed cornice.",
+  "front": "Narrow light front, one bay: a big carved segmental arch framing the second floor, four floors of three windows between light piers with dark gray spandrels, large scroll brackets and a green bracketed cornice.",
   "report": {
    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 861-862",
@@ -1128,7 +1128,8 @@
   ],
   "confidence": "B",
   "openQuestions": [
-   "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven.",
+   "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1421,7 +1422,7 @@
   "storeys": 3,
   "footprint": "as in the game",
   "use": "hardware shop below, floors above, former dwelling",
-  "front": "Painted brick and metal front, one wide bay: two upper floors of large three-part windows with transoms in green-gray metal, bracketed cornice with swags; shop front below a wide white sign.",
+  "front": "Painted brick and metal front, one wide bay: two upper floors of large three-part windows with transoms in gray metal, bracketed cornice with swags; shop front below a wide white sign.",
   "report": {
    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 380-382",
@@ -1443,7 +1444,8 @@
   "confidence": "B",
   "openQuestions": [
    "1980s sign: \"Holmer Hardware\" (first word partly legible).",
-   "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven.",
+   "Hue open: the tax photographs of this street turn grays and browns green (walls the report names as red brick and brownstone measure green in them), so green is not shown."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
