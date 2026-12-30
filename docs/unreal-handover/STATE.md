@@ -1,5 +1,7 @@
 # State of the browser build when it was frozen (December 25, 2026, 19:10 UTC)
 
+**Overtaken on December 30, 2026: the move to Unreal is off, and this branch goes on. What is said here about freezing and moving no longer holds; docs/INTEGRATION_LIST.md has the present state.**
+
 Reference build: **c96fa64fc** on claude/integration-74 (code, data and pictures). Commits after it on this branch are documents only.
 The move is described in docs/UNREAL.md on claude/awesome-keller-i9tmmu. This file says what is in the reference, what was approved but is not in it, and where everything lies.
 
