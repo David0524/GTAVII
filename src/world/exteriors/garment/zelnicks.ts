@@ -18,7 +18,7 @@ const CREAM: V3 = [0.86, 0.8, 0.62], RED: V3 = [0.42, 0.03, 0.028], WHITE: V3 = 
 export function fitDeli(spec: BuildingSpec): void {
   const f = spec.faces[0], L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), old = shopEdges(f, L).filter((s) => s < DELI.s0 + 0.1);
   f.shopEdges = [...old, 25.5, ...DELI.bay, DELI.s1].map((v) => +v.toFixed(2));
-  f.doors = [...(f.doors ?? []).filter((d) => d.s < DELI.s0), { s: DELI.door, w: DELI.doorW, kindId: 7 }]; f.quiet = [DELI.s0, DELI.s1]; const D: NonNullable<FaceSpec['dress']> = []; for (let i = old.length - 1; i < f.shopEdges.length - 1; i++) D[i] = { awning: 'none', kind: 7, shop: 'zelnicks' }; f.dress = D; f.named = [...(f.named ?? []), ...Array.from({ length: f.shopEdges.length - old.length }, (_, i) => old.length - 1 + i)]; spec.blades = [];
+  f.doors = [...(f.doors ?? []).filter((d) => d.s < DELI.s0), { s: DELI.door, w: DELI.doorW, kindId: 7 }]; f.quiet = [DELI.s0, DELI.s1]; const D: NonNullable<FaceSpec['dress']> = []; for (let i = old.length - 1; i < f.shopEdges.length - 1; i++) D[i] = { awning: 'none', kind: 7, shop: 'zelnicks', open: true /* interiors 2's room */ }; f.dress = D; f.named = [...(f.named ?? []), ...Array.from({ length: f.shopEdges.length - old.length }, (_, i) => old.length - 1 + i)]; spec.blades = [];
 }
 export function zelnicks(of: BuildingSpec): BuildingSpec {
   const f: FaceSpec = of.faces[0];
@@ -38,7 +38,7 @@ export function zelnicks(of: BuildingSpec): BuildingSpec {
         k.col = STEEL; k.grime = 0.8; for (const y of [y1 + 0.14, y1 + 0.6]) k.box('paint', s0 + 0.4, s1 - 0.4, y, y + 0.03, D - 0.16, D - 0.13, []); for (let i = 0; i < 7; i++) { const s = s0 + 0.4 + (i * (s1 - s0 - 0.84)) / 6; k.box('paint', s, s + 0.04, y1, y1 + 0.63, D - 0.17, D - 0.14, []); }
         k.col = [0.5, 0.05, 0.045]; k.grime = 1; line(k, "ZELNICK'S", s0 + 3.1, y1 + 0.08, D - 0.1, 0.78, 5); k.col = [0.62, 0.6, 0.54]; line(k, 'DELICATESSEN', s0 + 9.6, y1 + 0.12, D - 0.1, 0.6, 7);
         // the card in the window beside the door
-        const c = (DELI.bay[1] + DELI.s1) / 2 - 0.9, g = t.baySeat(k, DELI.bay[1], DELI.s1, of.floors[0].h); k.col = [0.66, 0.63, 0.54]; k.wall('roofkit', c - 0.36, c + 0.36, g + 1.3, g + 1.82, -0.33); k.col = [0.05, 0.05, 0.055]; ['PLEASE', 'DO NOT ASK FOR', 'MAYONNAISE'].forEach((q, i) => line(k, q, c, g + 1.67 - i * 0.15, -0.322, 0.1, 0.62));
+        const c = (DELI.bay[1] + DELI.s1) / 2 - 0.9, g = t.baySeat(k, DELI.bay[1], DELI.s1, of.floors[0].h); k.col = [0.66, 0.63, 0.54]; k.wall('roofkit', c - 0.36, c + 0.36, g + 1.3, g + 1.82, -0.075); k.col = [0.05, 0.05, 0.055]; ['PLEASE', 'DO NOT ASK FOR', 'MAYONNAISE'].forEach((q, i) => line(k, q, c, g + 1.67 - i * 0.15, -0.067, 0.1, 0.62));
         for (const [s, x] of [[s0, -1], [s1, 1]] as const) { const p = k.w(s, 0, 0), q = k.w(s, 0, D), side = x > 0 ? t.frameFor([q[0], q[2]], [p[0], p[2]], street.oy) : t.frameFor([p[0], p[2]], [q[0], q[2]], street.oy); k.f = side.fr; k.col = RED; line(k, 'DELI', D / 2, y0 + 0.2, 0.012, 0.4, 1.2); k.f = street; }
       }
       // the sign of 1962 over it, square to the wall: a gray cabinet, the name on a lit panel, the square clock on top
