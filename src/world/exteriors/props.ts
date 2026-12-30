@@ -488,7 +488,7 @@ export const COVERED_SUBWAYS: [number, number, number][] = [[-311.3, -757.6, 0]]
  *  0 inside. Placement rule (oversight): benches and other furniture ≥ 1.2 m from it, nothing inside. */
 export function stairClearance(x: number, z: number): number {
   let best = Infinity;
-  for (const [sx, sz, yaw] of SLICE_SUBWAYS) {
+  for (const [sx, sz, yaw] of [...SLICE_SUBWAYS, ...COVERED_SUBWAYS]) {
     const c = Math.cos(yaw), s = Math.sin(yaw), dx = x - sx, dz = z - sz, lx = dx * c - dz * s, lz = dx * s + dz * c;
     best = Math.min(best, Math.hypot(Math.max(0, Math.abs(lx) - 0.9), Math.max(0, Math.abs(lz) - 2.35)));
   }
