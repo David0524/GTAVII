@@ -20,6 +20,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 | `id` | made from the position; changes only if the light moves |
 | `kind` | `street_lamp_mercury`, `street_lamp_sodium`, `park_globe`, `shop_window`, `marquee_underside`, `floodlit_board`, `lit_sign`, `colored_sign`, `neon_letters`, `lightbox`, `window_neon`, `lamp_globe` |
 | `on` | when it burns in the real street: `dusk` (dusk to dawn) or `shop_hours`. Today's game has one switch for everything, dusk to dawn. Nothing is marked as blinking: the lists the signs come from don't say which do |
+| `closes`, `after_closing` | shop windows of kit 1.5: the time this shop turns its lights down, as the game draws it (null: never), and the share that burns on. The other fields are for the open shop |
 | `shape` | `lamp` (a street lamp's head), `sphere` or `rectangle` |
 | `position` | middle of the light |
 | `normal`, `half_width`, `half_height` | a rectangle's direction and half sides as vectors; it shines on the normal's side only |

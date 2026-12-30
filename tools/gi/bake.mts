@@ -71,7 +71,7 @@ for (let s = 0; s < ns; s++) for (let e = 0; e < 3; e++) alb[s * 3 + e] /= wgt[s
 log(`${ns} surfels`);
 
 // ---- lights
-const suns = GI_SUN_KEYS.map((m) => sunVector(GI_DATE, m)), layerNames = ['skyB', ...GI_SUN_KEYS.map((_, k) => `sun${k}`), 'lamps', 'shops'], L = layerNames.length;
+const suns = GI_SUN_KEYS.map((m) => sunVector(GI_DATE, m)), layerNames = ['skyB', ...GI_SUN_KEYS.map((_, k) => `sun${k}`), 'lamps', 'shops', 'shopsDirect'], L = layerNames.length;
 const { placeStreetLights, lampsOf } = await import('../../src/world/StreetLights');
 const J = (f: string) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data', f), 'utf8'));
 const TINT = [[0.73, 0.87, 0.83], [1, 0.56, 0.2], [1, 0.72, 0.42]], inR = (x: number, z: number) => x > REGION[0] - 70 && x < REGION[1] + 70 && z > REGION[2] - 70 && z < REGION[3] + 70;
