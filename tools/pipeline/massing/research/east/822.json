@@ -67,16 +67,16 @@
    "name": null,
    "address": "16 West 21st Street",
    "built": "1942",
-   "storeys": 2,
+   "storeys": "1 (tall)",
    "confidence": "C",
    "outlineFrom": "city footprint record",
-   "heightFrom": "record",
-   "heightCertain": true,
+   "heightFrom": "estimate from a person in the photograph; the city record of 4.9 m is too low",
+   "heightCertain": false,
    "outlineCertain": true,
    "parts": [
     {
      "id": "body",
-     "top": 4.9,
+     "top": 6,
      "ring": [
       [
        -122,

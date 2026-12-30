@@ -51,37 +51,193 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920153,
+   "new": true,
+   "replaces": [
+    4095
+   ],
+   "lot": "731/40",
+   "name": null,
+   "address": "413 Ninth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -1198.7,
+       -843.6
+      ],
+      [
+       -1168.2,
+       -843.6
+      ],
+      [
+       -1168.2,
+       -838.6
+      ],
+      [
+       -1198.7,
+       -838.6
+      ],
+      [
+       -1198.7,
+       -843.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920154,
+   "new": true,
+   "replaces": [
+    4095
+   ],
+   "lot": "731/41",
+   "name": null,
+   "address": "415-417 Ninth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -1198.7,
+       -855.0
+      ],
+      [
+       -1168.2,
+       -855.0
+      ],
+      [
+       -1168.2,
+       -843.6
+      ],
+      [
+       -1198.7,
+       -843.6
+      ],
+      [
+       -1198.7,
+       -855.0
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920155,
+   "new": true,
+   "replaces": [
+    4095
+   ],
+   "lot": "731/43",
+   "name": null,
+   "address": "419 Ninth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -1198.7,
+       -861.0
+      ],
+      [
+       -1168.2,
+       -861.0
+      ],
+      [
+       -1168.2,
+       -855.0
+      ],
+      [
+       -1198.7,
+       -855.0
+      ],
+      [
+       -1198.7,
+       -861.0
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920156,
+   "new": true,
+   "replaces": [
+    4095
+   ],
+   "lot": "731/44",
+   "name": null,
+   "address": "421 Ninth Avenue",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -1198.7,
+       -867.1
+      ],
+      [
+       -1168.2,
+       -867.1
+      ],
+      [
+       -1168.2,
+       -861.0
+      ],
+      [
+       -1198.7,
+       -861.0
+      ],
+      [
+       -1198.7,
+       -867.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
-  {
-   "address": "413 Ninth Avenue",
-   "building": [
-    4095
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "415-417 Ninth Avenue",
-   "building": [
-    4095
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "419 Ninth Avenue",
-   "building": [
-    4095
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "421 Ninth Avenue",
-   "building": [
-    4095
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
   {
    "address": "417-429 West 33rd Street (today lot 53), school and convent of St. Michael's",
    "building": null,

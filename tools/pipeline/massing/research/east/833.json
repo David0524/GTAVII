@@ -4,6 +4,173 @@
  "remove": [],
  "buildings": [
   {
+   "building": 1910,
+   "new": false,
+   "replaces": [
+    1910
+   ],
+   "lot": "833/3",
+   "name": null,
+   "address": "17 West 31st Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -126.4,
+       -675.1
+      ],
+      [
+       -126.3,
+       -705.1
+      ],
+      [
+       -119.4,
+       -705.1
+      ],
+      [
+       -119.6,
+       -675
+      ],
+      [
+       -121.9,
+       -675
+      ],
+      [
+       -126.4,
+       -675.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 1911,
+   "new": false,
+   "replaces": [
+    1911
+   ],
+   "lot": "833/3",
+   "name": null,
+   "address": "9 West 31st Street",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 25.5,
+     "ring": [
+      [
+       -96.5,
+       -703.3
+      ],
+      [
+       -88.9,
+       -703.4
+      ],
+      [
+       -88.9,
+       -702.5
+      ],
+      [
+       -89.1,
+       -674.3
+      ],
+      [
+       -89.5,
+       -674.3
+      ],
+      [
+       -89.5,
+       -673.6
+      ],
+      [
+       -95.4,
+       -673.7
+      ],
+      [
+       -95.4,
+       -674.5
+      ],
+      [
+       -96.6,
+       -674.5
+      ],
+      [
+       -96.5,
+       -703.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900037,
+   "new": true,
+   "replaces": [
+    1911
+   ],
+   "lot": "833/3",
+   "name": null,
+   "address": "7 West 31st Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 7.6,
+     "ring": [
+      [
+       -88.9,
+       -702.5
+      ],
+      [
+       -81.6,
+       -702.5
+      ],
+      [
+       -81.5,
+       -675.6
+      ],
+      [
+       -88.2,
+       -675.6
+      ],
+      [
+       -88.2,
+       -674.3
+      ],
+      [
+       -89.1,
+       -674.3
+      ],
+      [
+       -88.9,
+       -702.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "building": 900038,
    "new": true,
    "replaces": [],

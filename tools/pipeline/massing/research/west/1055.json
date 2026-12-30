@@ -1,0 +1,144 @@
+{
+ "note": "Block 1055: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/1055.json",
+ "buildings": [
+  {
+   "building": 920099,
+   "new": true,
+   "replaces": [
+    2613
+   ],
+   "lot": "1055/63",
+   "name": null,
+   "address": "646-648 Tenth Avenue",
+   "built": "1960 (city tax record, not checked)",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -1398.7,
+       -1851.8
+      ],
+      [
+       -1398.7,
+       -1846.2
+      ],
+      [
+       -1398.7,
+       -1837.4
+      ],
+      [
+       -1403,
+       -1837.4
+      ],
+      [
+       -1412.7,
+       -1837.4
+      ],
+      [
+       -1416.6,
+       -1837.4
+      ],
+      [
+       -1416.6,
+       -1837.4
+      ],
+      [
+       -1416.5,
+       -1851.9
+      ],
+      [
+       -1411.9,
+       -1851.9
+      ],
+      [
+       -1398.7,
+       -1851.8
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920100,
+   "new": true,
+   "replaces": [
+    709
+   ],
+   "lot": "1055/130",
+   "name": null,
+   "address": "647 Ninth Avenue",
+   "built": "1910 (city tax record, not checked)",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -1192.3,
+       -1821.6
+      ],
+      [
+       -1173.1,
+       -1821.5
+      ],
+      [
+       -1173.1,
+       -1815.2
+      ],
+      [
+       -1197.2,
+       -1815.3
+      ],
+      [
+       -1197.2,
+       -1819.6
+      ],
+      [
+       -1197.2,
+       -1821.6
+      ],
+      [
+       -1195.6,
+       -1821.6
+      ],
+      [
+       -1192.3,
+       -1821.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "building": 329,
+   "address": "409 West 45th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "447-457 West 45th Street (tax lot 7501; the old lots 5 to 9 have no 1980s photo)",
+   "building": [
+    3453
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

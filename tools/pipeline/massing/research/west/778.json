@@ -442,8 +442,57 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4059: about 218 of 638 m2"
+   "ready": true
+  },
+  {
+   "building": 920130,
+   "new": true,
+   "replaces": [
+    4059
+   ],
+   "lot": "778/38",
+   "name": null,
+   "address": "326 Seventh Avenue",
+   "built": "not known",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.7,
+     "ring": [
+      [
+       -641.3,
+       -462.3
+      ],
+      [
+       -619.7,
+       -462.3
+      ],
+      [
+       -619.7,
+       -454.9
+      ],
+      [
+       -648.4,
+       -454.9
+      ],
+      [
+       -648.4,
+       -462.3
+      ],
+      [
+       -641.3,
+       -462.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
