@@ -185,7 +185,7 @@ export function genLisle(c: GenCtx) {
     P.sofa(k, { x: x1 - 0.5, z: (WALL_T + zf) / 2 + 0.6, yaw: Math.PI / 2 }, 1.8, tint(M.vinylBrown, '#4a2418'));
     D.bottle(k, x1 - 1.1, 0.82, zf - 0.5, 0.28, 0.04); D.bottle(k, x1 - 1.0, 0.82, zf - 0.5, 0.3, 0.035);   // on the bar cart
   });
-  k.box(x1 - 1.35, y0, zf - 0.75, x1 - 0.75, y0 + 0.82, zf - 0.25, tint(M.woodDark, '#3a2416'), { collide: 'cover' });   // bar cart
+  k.box(x1 - 1.23, y0, zf - 0.75, x1 - 0.75, y0 + 0.82, zf - 0.25, tint(M.woodDark, '#3a2416'), { collide: 'cover' });   // bar cart
   k.artSlot('photo', ox, y0 + 1.8, zf - 0.03, 0.8, 0.6, 0, -1, undefined, undefined, 'int.lisle_photo_ribboncut');                      // a framed photograph (art slot)
   k.slot('lisle', ox, y0, oz - 0.75, 0, { pose: 'sit', seat: 0.46 });
   k.marker('safe', xc + 0.05, y0 + 1.4, WALL_T + 1.2, "Lisle's wall safe (behind the painting)");

@@ -345,7 +345,7 @@ function body(c: GenCtx) {
     }
     // the grand stair, from the concourse floor up to the balcony edge
     const n = Math.round(6.5 / 0.19), run = 0.3, L = n * run;
-    k.stair(edge + inX * L, inX > 0 ? sz0 : sz1, -inX, 0, sw, yC, BY, MARBLE_W, { run, rail: 'both', railMat: BRASS });
+    k.stair(edge + inX * L, inX > 0 ? sz1 : sz0 /* the flight's right-hand edge: with the other one it stood 11 m beside the gap in the balustrade */, -inX, 0, sw, yC, BY, MARBLE_W, { run, rail: 'both', railMat: BRASS });
     for (const z of [sz0 - 0.3, sz1 + 0.3]) { k.box(edge + inX * L - 0.4, yC, z - 0.3, edge + inX * L + 0.4, yC + 1.4, z + 0.3, MARBLE_W, { collide: true }); P.globeLight(k, edge + inX * L, z, yC + 2.3, 0.0); k.cyl(edge + inX * L, yC + 1.4, z, 0.03, 0.55, BRASS, 6); }
     k.light(edge + inX * L, yC + 1.95, ZC, [1, 0.85, 0.62], 2.5, 'bulb');
     // under the balcony: the soffit and a strip of lamps

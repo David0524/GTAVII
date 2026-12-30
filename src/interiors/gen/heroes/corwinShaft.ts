@@ -35,7 +35,7 @@ export function buildCorwinShaft(s: ShaftCtx) {
   k.portalRect(s.lobby, base, stairX1, zl, stairX0, zl, 0, 2.1);
   k.door(`${s.uid}:basement`, stairX0, 0, zl + 0.02, stairX1 - stairX0, 2.1, 0, 1, { cellA: s.lobby, cellB: base, mat: tint(M.paintBrown, '#3a2a1e', { wear: 0.8 }) });
   k.room(x0, zl + 0.1, bx1, bz1, yb, -0.05, { floor: tint(M.concrete, '#5a5650'), wall: tint(M.brickPainted, '#8a8270', { wear: 0.85 }), ceiling: null },
-    { x1: [{ s0: 0.35, s1: 1.15, y0: yb, y1: yb + 2.0 }], z0: [{ s0: bdx0 - x0, s1: bdx1 - x0, y0: yb, y1: yb + 2.0 }] }, { trim: false });
+    { x1: [{ s0: 0.35, s1: 1.21, y0: yb, y1: yb + 2.0 }], z0: [{ s0: bdx0 - x0, s1: bdx1 - x0, y0: yb, y1: yb + 2.0 }] }, { trim: false });
   // ceiling everywhere except over the stair slot, which rises to the lobby door through a boxed stairwell
   k.ceiling(stairX1, zl + 0.1, bx1, bz1, -0.05, tint(M.planksWorn, '#4a4034'));
   k.ceiling(stairX0 - 0.35, zl + 4.3, stairX1, bz1, -0.05, tint(M.planksWorn, '#4a4034'));
@@ -43,39 +43,42 @@ export function buildCorwinShaft(s: ShaftCtx) {
   k.wall(stairX0 - 0.35, zl + 4.3, stairX0 - 0.35, zl + 0.1, -0.4, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [], { collide: true });   // (both faced away: the stairwell showed the sky)
   k.wall(stairX1, zl + 4.3, stairX0 - 0.35, zl + 4.3, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [], { collide: false });
   k.wall(stairX0 - 0.35, zl + 0.1, stairX1, zl + 0.1, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [{ s0: 0.35, s1: 0.35 + stairX1 - stairX0, y0: -0.05, y1: 2.1 }], { collide: false });
-  k.box(bx1, yb, zl + 0.41, sx0, yb + 2.04, zl + 0.45, M.steel, { occlude: false }); k.box(bx1, yb, zl + 1.25, sx0, yb + 2.04, zl + 1.29, M.steel, { occlude: false }); k.box(bx1, yb + 2.0, zl + 0.41, sx0, yb + 2.04, zl + 1.29, M.steel, { occlude: false });   // the pit door's frame
+  k.box(bx1, yb, zl + 0.41, sx0, yb + 2.04, zl + 0.45, M.steel, { occlude: false }); k.box(bx1, yb, zl + 1.31, sx0, yb + 2.04, zl + 1.35, M.steel, { occlude: false }); k.box(bx1, yb + 2.0, zl + 0.41, sx0, yb + 2.04, zl + 1.35, M.steel, { occlude: false });   // the pit door's frame
   k.ceiling(stairX0 - 0.35, zl + 0.1, stairX1, zl + 4.3, 2.4, tint(M.ceilingPlaster, '#6a6458'));
-  k.stair((stairX0 + stairX1) / 2, zl + 0.15, 0, 1, stairX1 - stairX0, 0, yb, tint(M.concrete, '#6a665e'), { run: 0.25, rail: 'right', railMat: M.steel });
+  // (its first figure is the flight's right-hand edge: with the middle there it lay half beside its door, the rail across the doorway and a drop next to it)
+  k.stair(stairX1, zl + 0.15, 0, 1, stairX1 - stairX0, 0, yb, tint(M.concrete, '#6a665e'), { run: 0.22, rail: 'right', railMat: M.steel });
   k.at(yb, () => {
     // Gus's switch room: a wall of old knife switches and fuse boxes, a cot, a hot plate, a calendar
     for (let q = 0; q < 6; q++) { const z = zl + 1.6 + q * 0.5; bb(k, { x: x0 + 0.12, z, yaw: -Math.PI / 2 }, -0.2, 1.1, -0.06, 0.2, 1.6, 0.06, tint(M.paintGrey, '#5a5a50', { wear: 0.7 }), 0.01); k.tube([x0 + 0.2, 1.35, z - 0.1], [x0 + 0.2, 1.5, z + 0.05], 0.012, M.black, 4); }
     k.tube([x0 + 0.1, 1.7, zl + 1.4], [x0 + 0.1, 1.7, zl + 4.6], 0.03, GREASE, 6);
-    bb(k, { x: bx1 - 0.6, z: bz1 - 1.2, yaw: 0 }, -0.4, 0, -0.95, 0.4, 0.4, 0.95, tint(M.fabricOlive, '#4a4a32'), 0.03, { collide: 'cover' });
-    bb(k, { x: x0 + 0.6, z: bz1 - 0.4, yaw: 0 }, -0.3, 0, -0.25, 0.3, 0.8, 0.25, tint(M.woodDark, '#3a2e22'), 0.01, { collide: 'cover' });
-    k.cyl(x0 + 0.5, 0.8, bz1 - 0.4, 0.1, 0.06, M.steel, 10);
+    // the cot across the back wall: lengthwise it shut the way from the foot of the stair to the pit door
+    bb(k, { x: bx1 - 0.99, z: bz1 - 0.42, yaw: 0 }, -0.95, 0, -0.4, 0.95, 0.4, 0.4, tint(M.fabricOlive, '#4a4a32'), 0.03, { collide: 'cover' });
+    bb(k, { x: x0 + 0.31, z: bz1 - 0.4, yaw: 0 }, -0.29, 0, -0.25, 0.3, 0.8, 0.25, tint(M.woodDark, '#3a2e22'), 0.01, { collide: 'cover' });
+    k.cyl(x0 + 0.3, 0.8, bz1 - 0.4, 0.1, 0.06, M.steel, 10);
     k.artSlot('calendar', bx1 - 0.02, 1.6, zl + 3.5, 0.26, 0.39, -1, 0, undefined, undefined, 'int.corwin_gus_calendar');   // July 1974, 1-28 crossed off, 29 ringed
     D.litter(k, x0 + 0.3, zl + 0.5, bx1 - 0.3, bz1 - 0.3, 0, 20);
   });
   P.bareBulb(k, (x0 + bx1) / 2 + 0.3, zl + 2.8, -0.05, 0.9);
-  k.slot('gus', bx1 - 0.6, yb + 0.4, bz1 - 1.6, Math.PI);
-  k.marker('wait', bx1 - 0.6, yb + 0.4, bz1 - 1.2, "Gus's cot (M19: find Gus)");
+  k.slot('gus', bx1 - 0.7, yb + 0.4, bz1 - 0.58, Math.PI);
+  k.marker('wait', bx1 - 0.7, yb + 0.4, bz1 - 0.5, "Gus's cot (M19: find Gus)");
   boilerRoom(s, base, yb, bdx0, bdx1);
   // ------------------------------------------------ the shaft
   const shaft = k.cell('interior.corwin_elevator_shaft', [sx0, yb, sz0, sx1, s.roofY, sz1], -1);
   k.use(shaft);
-  k.portalRect(base, shaft, sx0, zl + 0.45, sx0, zl + 1.25, yb, yb + 2.0);
-  k.door(`${s.uid}:pit`, sx0 - 0.02, yb, zl + 0.45, 0.8, 2.0, -Math.PI / 2, 1,   /* validator: the leaf ran away from the opening */ { cellA: base, cellB: shaft, mat: tint(M.steel, '#4a4a44', { wear: 0.8 }) });
+  k.portalRect(base, shaft, sx0, zl + 0.45, sx0, zl + 1.31, yb, yb + 2.0);
+  k.door(`${s.uid}:pit`, sx0 - 0.02, yb, zl + 0.45, 0.86, 2.0, -Math.PI / 2, 1,   /* validator: the leaf ran away from the opening */ { cellA: base, cellB: shaft, mat: tint(M.steel, '#4a4a44', { wear: 0.8 }) });
   const served = [0, 8 * fh, 10 * fh].filter((y) => y < s.roofY - 2.5);
   const front = served.map((y) => ({ s0: (ex - 0.55) - sx0, s1: (ex + 0.55) - sx0, y0: y, y1: y + 2.3 }));
   k.wall(sx0, sz0, sx1, sz0, yb, s.roofY, SOOT, 1, front, { collide: true });
   k.wall(sx1, sz0, sx1, sz1, yb, s.roofY, SOOT, 1, [], { collide: true });
   k.wall(sx1, sz1, sx0, sz1, yb, s.roofY, SOOT, 1, [], { collide: true });
   const hatchY = 4 * fh + 2.0;                                                         // the side hatch into the machine room (floor 5)
-  k.wall(sx0, sz1, sx0, sz0, yb, s.roofY, SOOT, 1, [{ s0: (sz1 - zl) - 1.25, s1: (sz1 - zl) - 0.45, y0: yb, y1: yb + 2.0 }, { s0: 0.35, s1: 1.15, y0: hatchY, y1: hatchY + 0.9 }], { collide: true });
+  k.wall(sx0, sz1, sx0, sz0, yb, s.roofY, SOOT, 1, [{ s0: (sz1 - zl) - 1.31, s1: (sz1 - zl) - 0.45, y0: yb, y1: yb + 2.0 }, { s0: 0.35, s1: 1.15, y0: hatchY, y1: hatchY + 0.9 }], { collide: true });
   k.floor(sx0, sz0, sx1, sz1, yb, tint(M.concrete, '#3a3630'));
   k.box(sx0, s.roofY - 0.3, sz0, sx1, s.roofY, sz1, tint(M.concrete, '#5a5650'), { collide: true });
   // pit: buffers, oil and water, rubbish thrown down the years
-  for (const bx of [ex - 0.35, ex + 0.35]) { k.cyl(bx, yb, sz0 + 0.75, 0.12, 0.6, GREASE, 10, { collide: true }); k.cyl(bx, yb + 0.6, sz0 + 0.75, 0.16, 0.05, GREASE, 10); }
+  for (const bx of [ex + 0.05, ex + 0.5]) {   // (clear of the pit door and of the way to the ladder)
+    k.cyl(bx, yb, sz0 + 0.75, 0.12, 0.6, GREASE, 10, { collide: true }); k.cyl(bx, yb + 0.6, sz0 + 0.75, 0.16, 0.05, GREASE, 10); }
   k.box(sx0 + 0.05, yb + 0.002, sz0 + 0.05, sx1 - 0.05, yb + 0.012, sz1 - 0.05, { c: [0.12, 0.12, 0.11], pat: 17, p: 0, wear: 0.2 } as never, { occlude: false });
   D.litter(k, sx0 + 0.1, sz0 + 0.1, sx1 - 0.1, sz1 - 0.1, yb + 0.012, 16);
   // guide rails on both sides, counterweight rails and the counterweight at the back, high up (the car is low)

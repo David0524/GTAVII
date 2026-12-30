@@ -204,7 +204,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   // ------------------------------------------------ the IND platform and mezzanine
   k.use(g.plat);
   const { yp, px0, px1, isl0, isl1 } = g, sxm = (isl0 + isl1) / 2;
-  k.at(yp, () => { for (let x = px0 + 12; x < px1 - 4; x += 12) stationBin(k, x, sxm + 0.9); });
+  k.at(yp, () => { for (let x = px0 + 12; x < px1 - 4; x += 12) stationBin(k, x, sxm + 1.05); });
   litterAt(k, px0 + 1, isl0 + 0.35, px1 - 1, isl0 + 1.2, yp, 0.12);
   litterAt(k, px0 + 1, isl1 - 1.2, px1 - 1, isl1 - 0.35, yp, 0.12);
   litterAt(k, px0 + 1, isl0 + 1.2, px1 - 1, isl1 - 1.2, yp, 0.04);
@@ -363,16 +363,16 @@ export function waterStreaks(k: Kit, wx: number, nx: number, a0: number, a1: num
 }
 
 /** Invented 1974 newsstand titles (no real mastheads): "MASTHEAD|cover line|cover line". */
-export const PENN_MAGS = ['MANHATTAN NOW|The Disco Boom|Where the Nights Go', 'PRIZE FIGHT|Ali vs. Foreman: Who Wins?', 'TELE-WEEK|Fall Premieres', 'THE PICTURE MONTHLY|Gas Lines: The Long Wait', 'GOTHAM NIGHTS|Twenty Bars That Never Close',
-  'SPEED & SPARK|The 1975 Muscle Cars', 'CASEBOOK DETECTIVE|The Hell\'s Kitchen Torso', 'GOOD HEARTH|Thanksgiving for Twelve', 'SCREEN WHISPERS|Inside the New Hollywood', 'BALLPARK|Mets: Wait Till Next Year',
-  'STARGAZER|Your 1975 Horoscope', 'THE SATURDAY COURIER|Watergate: What Now?', 'SHOP & BENCH|Build a Quad Hi-Fi', 'ROD & CREEL|Blues off Montauk', 'TRUE CONFIDENCES|I Married a Stranger', 'NEST EGG|Beat Inflation at Home', 'GLOSS|Fall Faces, Fall Hair', 'WINGNUT MONTHLY|Fix Your Own Brakes'];
-const PENN_HEADS = ['DAILY TICKER|CITY BORROWS AGAIN', 'THE EVENING DISPATCH|TRANSIT STRIKE TALK', 'DAILY TICKER|KNICKS DROP 3RD', 'MANHATTAN TOMES|FORD ON INFLATION', 'THE EVENING DISPATCH|HEAT WAVE ENDS', 'DAILY TICKER|GARDEN FIGHT: K.O.'];
+export const PENN_MAGS = ['MANHATTAN NOW|The Disco Boom|Where the Nights Go', 'PRIZE FIGHT|Ali vs. Foreman: Who Wins?', 'TELE-WEEK|Fall Premieres', 'THE PICTURE MONTHLY|Gas Lines: The Long Wait', 'SECOND SHOW|Twenty Bars That Never Close',
+  'SPEED & SPARK|The 1975 Muscle Cars', 'CASEBOOK DETECTIVE|The Hell\'s Kitchen Torso', 'GOOD HEARTH|Thanksgiving for Twelve', 'SCREEN WHISPERS|Inside the New Hollywood', 'BALLPARK FIGURE|Mets: Wait Till Next Year',
+  'SATURN DID IT|Your 1975 Horoscope', 'THE SATURDAY COURIER|Watergate: What Now?', 'SHOP & BENCH|Build a Quad Hi-Fi', 'ROD & CREEL|Blues off Montauk', 'TRUE CONFIDENCES|I Married a Stranger', 'NEST EGG|Beat Inflation at Home', 'GLOSS|Fall Faces, Fall Hair', 'WINGNUT MONTHLY|Fix Your Own Brakes'];
+const PENN_HEADS = ['DAILY TICKER|CITY BORROWS AGAIN', 'THE EVENING DISPATCH|TRANSIT STRIKE TALK', 'DAILY TICKER|KNICKS DROP 3RD', 'GOTHAM TOMES|FORD ON INFLATION', 'THE EVENING DISPATCH|HEAT WAVE ENDS', 'DAILY TICKER|GARDEN FIGHT: K.O.'];
 /** Copy for the parody brands' posters and fascia signs: [display name, tag line, poster graphic]. Invented brands only. */
 const BRAND_COPY: Record<string, [string, string, string]> = {
   cola_coma: ['COLA-COMA', 'Wake up later', 'bottle'], pep_up: ['PEP-UP', 'Get up and go-go', 'bottle'], marlbrawl: ['MARLBRAWL', 'Smoke first. Swing later.', 'chevron'],
   ghoul: ['GHOUL', "Colder than you'll ever be", 'chevron'], shafter: ['SHUFFLER BEER', 'Walk it off', 'bottle'], rhinegilt: ['RHINEGILT', 'So dry the glass asks for water', 'bottle'],
   nadines: ["NADINE'S", 'Infamous hot dogs · since 1931', 'frank'], hoarder_hart: ['HOARDER & HART', 'Nickels in, pie out', 'pie'], chock_nerves: ["CHOCK FULL O' NERVES", 'Sit down. If you can.', 'cup'],
-  ny_tomes: ['THE MANHATTAN TOMES', "Yesterday's news, first thing tomorrow", 'chevron'], mercys: ["MERCY'S", 'Have mercy on your wallet', 'ticket'], fumbels: ['FUMBELS', 'We dropped the price', 'awning'],
+  ny_tomes: ['THE GOTHAM TOMES', "Yesterday's news, first thing tomorrow", 'chevron'], mercys: ["MERCY'S", 'Have mercy on your wallet', 'ticket'], fumbels: ['FUMBELS', 'We dropped the price', 'awning'],
   pan_amity: ['PAN AMITY', "We'll get along up there", 'plane'], komodo_color: ['KODGER COLOR', 'Your memories, slightly faded', 'oldman'],
   the_commuter_s_counter: ["THE COMMUTER'S COUNTER", 'Coffee · donuts · papers', 'cup'], mr_lucky_s_lunch: ["MR. LUCKY'S LUNCH", 'Hot lunch all day', 'frank'],
 };

@@ -92,7 +92,7 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   k.marker('wait', stoolX, 0.72, zStart + 0.45, isBar ? 'bar stool' : 'counter stool');
   // register at the door end of the counter
   const regZ = side === 'x1' ? zStart + 0.5 : zStart + 0.5;
-  P.register(k, { x: counterFrontX - sx * 0.35, z: regZ, yaw: side === 'x1' ? Math.PI / 2 : -Math.PI / 2 }, isBar ? 1.07 : 1.0);
+  k.tills.push([counterFrontX - sx * 0.35, regZ]); P.register(k, { x: counterFrontX - sx * 0.35, z: regZ, yaw: side === 'x1' ? Math.PI / 2 : -Math.PI / 2 }, isBar ? 1.07 : 1.0);
   // back bar dressing
   const topY = 0.92;
   const stand = (w: number) => { const l = machines.get(s) ?? []; l.push([standX - along0, standX - along0 + w]); machines.set(s, l); }; let standX = 0;
@@ -242,12 +242,13 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     k.box(ex - 0.06, topY, z - 0.07, ex + 0.06, topY + 0.13, z + 0.07, CHROME);
     k.box(ex - 0.055, topY + 0.02, z - 0.071, ex + 0.055, topY + 0.11, z - 0.07, tint(M.paper, '#f0ece0'), { occlude: false });   // the napkins showing
     k.cyl(ex + sx * 0.0, topY, z + 0.16, 0.035, 0.11, M.glass, 8, { glass: true }); k.cyl(ex, topY + 0.11, z + 0.16, 0.036, 0.035, CHROME, 8, { r1: 0.012 });   // sugar pourer
-    k.cyl(ex - sx * 0.08, topY, z + 0.26, 0.028, 0.17, KETCH, 8, { r1: 0.012 }); if (h(i, 1) > 0.4) k.cyl(ex - sx * 0.14, topY, z + 0.27, 0.026, 0.15, MUST, 8, { r1: 0.012 });
+    k.cyl(ex, topY, z + 0.235, 0.028, 0.17, KETCH, 8, { r1: 0.012 }); if (h(i, 1) > 0.4) k.cyl(ex, topY, z + 0.295, 0.026, 0.15, MUST, 8, { r1: 0.012 });
     for (const dz of [-0.2, -0.26]) k.cyl(ex, topY, z + dz, 0.016, 0.07, dz < -0.22 ? tint(M.glass, '#6a6a6a') : M.glass, 6, { glass: true });
   }
   // cups and saucers, a plate with a fork, ashtrays: at about half the stools, set back from the edge
-  for (let z = zStart + 0.45, i = 0; z < zEnd - 0.3; z += 0.6, i++) {
-    const q = h(i, 2), px = cfx - sx * (k.low ? 0.12 : 0.2); if (foodHere(c.unit.id, px, z, 0.36)) continue;   // a clear arm's length from a guest's setting
+  // (to the sitter's left: straight before him a plate can be set down, gameplay's meal)
+  for (let z = zStart + 0.45 + sx * 0.21, i = 0; i < Math.ceil((zEnd - 0.3 - zStart - 0.45) / 0.6); z += 0.6, i++) {
+    const q = h(i, 2), px = cfx - sx * (k.low ? 0.12 : 0.2); if (foodHere(c.unit.id, px, z, 0.12)) continue;
     if (!k.low && q < 0.45) { const cf = { x: px, z, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2 }; LC.coffee(k, cf, 0, topY, 0, 0.6 + q * 9); continue; }
     if (q < 0.45) { k.cyl(px, topY, z, 0.075, 0.008, CUP, 20); k.cyl(px, topY + 0.008, z, 0.042, 0.075, CUP, 18, { r1: 0.036, top: false }); k.cyl(px, topY + 0.066, z, 0.0345, 0.004, tint(M.paper, "#3a2214"), 16); }   // coffee
     else if (q < 0.6 && !k.low) { k.cyl(px - sx * 0.05, topY, z, 0.11, 0.012, CUP, 14); k.box(px - sx * 0.08 - 0.008, topY + 0.012, z - 0.09, px - sx * 0.08 + 0.008, topY + 0.016, z + 0.06, CHROME, { occlude: false }); }   // a plate, a fork
@@ -376,7 +377,8 @@ export function genDeli(c: GenCtx, bodega = false) {
     if (bodega) goodsStrips(k, wallFrame(s, side, side === 'x1' ? D - 2.6 : 0.4, 0.35), 2.2, { h: 2.0, d: 0.3, levels: 6, row: 11, seed: `${c.unit.id}c` });   // oversight: strips, not tiny cubes
     k.slot('counterman', side === 'x1' ? s.x1 - 0.6 : s.x0 + 0.6, 0, s.z0 + 1.6, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
     k.marker('shop', side === 'x1' ? s.x1 - 2.0 : s.x0 + 2.0, 0, s.z0 + 1.6, 'counter');
-    P.cooler(k, wallFrame(s, side, side === 'x1' ? 0.3 : D - 0.3 - Math.min(3, D - 3.5), 0.72), Math.min(3, D - 3.5), { goods: 'beer' });
+    { const by = s.backDoorX !== null && (s.backDoorX > (s.x0 + s.x1) / 2) === (side === 'x1'), gap = by ? 0.95 : 0.3, cl = Math.min(3, D - 3.2 - gap);   // it ends short of the back room's door
+      P.cooler(k, wallFrame(s, side, side === 'x1' ? gap : D - gap - cl, 0.72), cl, { goods: 'beer' }); }
   }
   const slice = fullShop(c.unit), from = slice ? nearZ(k, s) : undefined, shelfMat = slice ? tint(M.enamelGreen, '#8a9078') : undefined;   // painted steel shelving
   // grocery shelving: wall shelves on the other side + a gondola down the middle if wide enough

@@ -121,7 +121,7 @@ export function genArden(c: GenCtx) {
     k.artSlot('sign', wx + 0.065, 2.72, (bz0 + bz1) / 2 - 1.4, 0.3, 0.3, 1, 0, undefined, undefined, 'int.arden.clock'); { const a = k.art[k.art.length - 1]; if (a) a.text = '11:20'; }
     const cards: [number, number, string][] = [[bz0 + 1.25, 1.95, 'NO CREDIT|NO CHECKS'], [bz0 + 1.6, 2.05, 'HAPPY HOUR|4 - 6|DRAFT 25c'], [(bz0 + bz1) / 2 + 0.5, 1.98, 'NO MINORS|PROOF OF AGE'], [bz1 - 0.6, 1.92, 'IF YOU DRINK|DON\'T DRIVE|- RITA']];
     void cards;   // v3: the house cards moved to the shelf edge below
-    k.artSlot('poster', wx + 0.065, 2.0, (bz0 + bz1) / 2 - 0.6, 0.28, 0.4, 1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'CORN CRUNCHIES|Fresh at the bar|sun'; }
+    k.artSlot('poster', wx + 0.065, 2.0, (bz0 + bz1) / 2 - 0.6, 0.28, 0.4, 1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'CORN RUBBLE|Fresh at the bar|sun'; }
   }
   { // the desk (ref LoC Margolies 1972): a gooseneck lamp throwing a hot pool on the counter, mail and keys in the cubbies,
     // a bell, the register open, a house-rule card taped to the wire

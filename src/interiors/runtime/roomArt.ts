@@ -55,10 +55,10 @@ export function releaseSheet(page: string) {
 }
 
 type Out = { pos: number[]; uv: number[]; nrm: number[]; col: number[] };
-type Slotted = { x: number; y: number; z: number; w: number; h: number; nx: number; nz: number; ny?: number; yaw?: number; shade?: number; sky?: number };
+type Slotted = { x: number; y: number; z: number; w: number; h: number; nx: number; nz: number; ny?: number; yaw?: number; shade?: number; sky?: number; use?: string };
 /** The picture in its slot: its own proportions, as large as the slot allows, centered; loose paper lifts at the lower corners. */
 export function picVerts(a: Slotted, p: Pic, out: Out, fine: boolean) {
-  const w = Math.min(a.w, a.h * p.aspect), h = w / p.aspect, [u0, v0, u1, v1] = p.uv, sh = a.shade ?? 1, sky = a.sky ?? 0, b = p.glow ?? -(p.glass ?? 0);
+  const w = Math.min(a.w, a.h * p.aspect), h = w / p.aspect, [u0, v0, u1, v1] = p.uv, sh = a.shade ?? 1, sky = a.sky ?? 0, b = p.glow ?? -(p.glass ?? (a.use === 'sign' ? 0.45 : 0)); // enamel and painted tin shine a little too
   // right, up and out of the card in the unit's frame
   let R: number[], U: number[], N: number[];
   if (a.ny) { const c = Math.cos(a.yaw ?? 0), s = Math.sin(a.yaw ?? 0); R = [c, 0, -s]; U = [-s, 0, -c]; N = [0, 1, 0]; } else { R = [a.nz, 0, -a.nx]; U = [0, 1, 0]; N = [a.nx, 0, a.nz]; }

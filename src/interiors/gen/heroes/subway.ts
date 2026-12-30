@@ -116,14 +116,14 @@ export function genHeraldSquare(c: GenCtx) {
   // turnstile row between the free and paid areas (vault marks: fare evasion is noisy, police notice)
   const tz = mz0 + 9.5;
   for (let q = 0; q < 6; q++) {
-    const qx = x0 + 0.6 + q * 1.0;
-    G.bb(k, { x: qx, z: tz, yaw: 0 }, -0.14, ym, -0.4, 0.14, ym + 0.95, 0.4, tint(M.steel, '#8a8a82'), 0.02, { collide: 'cover' });
+    const qx = x0 + 0.6 + q * 1.08;   // 84 cm between two: he is 70 cm wide
+    G.bb(k, { x: qx, z: tz, yaw: 0 }, -0.12, ym, -0.4, 0.12, ym + 0.95, 0.4, tint(M.steel, '#8a8a82'), 0.02, { collide: 'cover' });
     for (let a = 0; a < 3; a++) { const ang = a * 2.09; k.tube([qx + 0.14, ym + 0.85, tz], [qx + 0.14 + Math.cos(ang) * 0.42 + 0.05, ym + 0.85 + Math.sin(ang) * 0.12, tz + Math.sin(ang) * 0.3], 0.018, M.chrome, 6); }
-    k.traversal.push({ kind: 'vault', a: [qx + 0.5, ym, tz - 0.6], b: [qx + 0.5, ym, tz + 0.6], h: 0.95, flags: 2 });
+    k.traversal.push({ kind: 'vault', a: [qx + 0.54, ym, tz - 0.6], b: [qx + 0.54, ym, tz + 0.6], h: 0.95, flags: 2 });
   }
   k.collider({ c: [mx0 + (x0 + 0.1 - mx0) / 2, ym + 0.6, tz], h: [(x0 + 0.1 - mx0) / 2, 0.6, 0.05], yaw: 0 }); // railing beside the turnstiles
   k.tube([mx0, ym + 1.0, tz], [x0 + 0.1, ym + 1.0, tz], 0.03, M.steel, 6);
-  k.tube([x0 + 6.3, ym + 1.0, tz], [mx1, ym + 1.0, tz], 0.03, M.steel, 6);
+  k.tube([x0 + 6.6, ym + 1.0, tz], [mx1, ym + 1.0, tz], 0.03, M.steel, 6);
   k.collider({ c: [(x0 + 6.3 + mx1) / 2, ym + 0.6, tz], h: [(mx1 - x0 - 6.3) / 2, 0.6, 0.05], yaw: 0 });
   // newsstand, name tablets, a payphone, litter
   k.at(ym, () => { G.bb(k, { x: mx1 - 1.3, z: mz0 + 2.5, yaw: -Math.PI / 2 }, -1.0, 0, -0.5, 1.0, 1.0, 0.5, tint(M.wood, '#5a4a30'), 0.02, { collide: 'cover' }); G.wallPayphone(k, { x: mx0 + 0.02, z: mz0 + 8.0, yaw: -Math.PI / 2 }, 'station payphone'); });

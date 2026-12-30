@@ -305,7 +305,7 @@ export function genStationHouse(c: GenCtx) {
   /** grubby hand-height smudges and chair-rail scrapes along an axis-aligned wall (the wall's outward normal nx/nz) */
   const wear = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number) => {
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
-    const slab = (s0: number, s1: number, y0: number, y1: number, pale: boolean) => WR.rubbed(k, ax, az, ux, uz, nx, nz, s0, s1, (y0 + y1) / 2, pale);
+    const slab = (s0: number, s1: number, y0: number, y1: number, pale: boolean) => { if (!pale) WR.rubbed(k, ax, az, ux, uz, nx, nz, s0, s1, (y0 + y1) / 2); };
     for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n * 2); q++) { const sMid = r.range(0.2, L - 0.3), w = r.range(0.08, 0.45), y = r.range(0.8, 1.2); slab(sMid, sMid + w, y, y + r.range(0.02, 0.09), false); }
     for (let q = 0; q < (k.low ? 2 : n / 2); q++) { const sMid = r.range(0.2, L - 0.3); slab(sMid, sMid + r.range(0.1, 0.4), 1.17, 1.2 + r.range(0, 0.03), true); }
     WR.smokeStain(k, ax, az, bx, bz, nx, nz, H - 1.7, H - 0.02);   // nicotine: a gradient decal heaviest under the ceiling (was a hard band)

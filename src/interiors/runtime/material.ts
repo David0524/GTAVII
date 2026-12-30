@@ -26,7 +26,10 @@ import { frameUniform } from '../../render/frameUniform';
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
 export interface InteriorLook { /** a television that is on, in the world: the middle of its screen (w = 1), and where it faces */ tv?: THREE.Vector4; tvDir?: THREE.Vector3; /** its light is traced: daylight at full strength (daylight.ts) */ traced?: boolean; /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
   /** direct sun for window sun patches: xyz = interior-local direction toward the sun, w = strength 0..1 (0 = none) */
-  sun?: THREE.Vector4 }
+  sun?: THREE.Vector4;
+  /** a shop shut for the night: xyz = its one night light in the interior's frame, w = 1 (0: the lamps burn as ever) */
+  shut?: THREE.Vector4 }
+const NOT_SHUT = new THREE.Vector4(0, 0, 0, 0);   // (a bare Vector4 has w = 1)
 
 // TSL node graphs are typed loosely here: the generic node types don't compose across Fn boundaries.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -710,11 +713,14 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
   })();
 }
 
+/** after closing the lamps are off but for one at the back: near it the baked light stands, away from it next to nothing is left */
+const nightLight = (): N => { const q = uniform(new THREE.Vector4(0, 0, 0, 0)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.shut ?? NOT_SHUT) as N, d = positionLocal.sub(q.xyz); return mix(float(1), float(0.012).add(float(1).div(dot(d, d).mul(0.9).add(1))), q.w); };
+
 export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean; /** High and Ultra: rooms with an atlas (traced light, or Ultra's own bake) read it */ lightmap?: boolean; /** write the 'metalrough' MRT slot (only when the scene pass declares it: engine Ultra SSR) */ ssrMRT?: boolean } = {}): THREE.MeshBasicNodeMaterial {
   if (o.ultra) useUltraSlots();   // Ultra: the photoscanned marble, brass, chrome, wallpaper, enamel, vinyl and quarry-tile layers
   void loadSurfaceTextures((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/', o.texSize ?? 512);
   const mat = new THREE.MeshBasicNodeMaterial();
-  const lampPower = uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1);
+  const lampPower: N = (uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1) as N).mul(nightLight());
   const flick = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.flicker ?? 0);
   const lampTint = uniform(new THREE.Color(1, 1, 1)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampTint ?? new THREE.Color(1, 1, 1));
   const win = uniform(new THREE.Color(0.6, 0.62, 0.66)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.window ?? new THREE.Color(0.6, 0.62, 0.66));
@@ -781,7 +787,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   // a television that is on (variant 3): gray shapes in shots cut every few seconds, a bright studio, a dark scene, scan lines, a roll now and then
   const tvPic = (Fn(() => { const shot = floor(time.div(3.7)), k = h21(vec2(shot, 3.1)), s = vec2(positionWorld.x.add(positionWorld.z), positionWorld.y), roll = step(0.93, h21(vec2(floor(time.mul(0.7)), 8.8))).mul(time.mul(0.9)), at = s.mul(6.5).add(vec2(shot.mul(7.3).add(time.mul(k.sub(0.5)).mul(0.5)), shot.mul(3.9).add(roll)));
     return smoothstep(0.32, 0.62, noise2(at)).mul(0.85).add(smoothstep(0.4, 0.7, noise2(at.mul(2.7).add(4))).mul(0.3)).mul(k.mul(0.8).add(0.45)).add(0.06).mul(sin(s.y.mul(1500)).mul(0.08).add(0.96)).mul(noise2(vec2(time.mul(17), 1)).mul(0.1).add(0.95)); }) as N)();
-  const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl)).mul(select(floor(pat.y.add(0.0005)).equal(5), glowS, select(floor(pat.y.add(0.0005)).equal(3), tvPic, float(1))));
+  const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl)).mul(nightLight().min(1).pow(3))   /* a tube or a neon word that is off shows its gray glass */.mul(select(floor(pat.y.add(0.0005)).equal(5), glowS, select(floor(pat.y.add(0.0005)).equal(3), tvPic, float(1))));
   const haze = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.haze ?? 0);
   // smoke haze: exponential fog by view distance toward a warm, lamp-lit grey (scattering by the room's lamps)
   const hz = float(1).sub(exp(length(positionView).mul(haze).negate()));
@@ -812,7 +818,7 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const light = attribute('light', 'vec4');
   // the window/sky colour by time of day (same uniform as the opaque material): decals in the window channel follow it
   const winG = uniform(new THREE.Color(0.6, 0.62, 0.66)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.window ?? new THREE.Color(0.6, 0.62, 0.66));
-  const lampPower = uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1);
+  const lampPower: N = (uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1) as N).mul(nightLight());
   const fres = float(1).sub(abs(dot(normalView, positionViewDirection))).pow(3);
   // world position wrapped before hashing: the sin hash (h21) breaks down at |p| ~ 1e2..1e3 in float32 and turned
   // the dirt into per-pixel noise on storefront glass (engine, 2026-11-27). 23 m wrap: seams never show on a pane
@@ -904,10 +910,12 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const sV = clamp(uvG.y.div(sH), 0, 1), sEnd = smoothstep(0, min(sLen.mul(0.3), float(0.5)), uvG.x).mul(smoothstep(0, min(sLen.mul(0.3), float(0.5)), sLen.sub(uvG.x)));
   const sN = sin(uvG.x.mul(2.3).add(uvG.y.mul(1.1))).mul(0.5).add(0.5).mul(sin(uvG.x.mul(0.7).add(1.3)).mul(0.5).add(0.5));   // cheap variation (an fbm here returned NaN on walls)
   // v2 (oversight 9 Dec: "barely visible"; measured ~8% at mid-band): a fuller rise toward the ceiling, up to 60%, warmer
-  const smokeOp = pow(sV, float(0.7)).mul(sEnd).mul(sN.mul(0.25).add(0.75)).mul(0.6);
+  // e below 0: the shadow under the edge of what hangs on the wall (kit/edges.ts): uv in metres from the middle, half-sizes in p and -e, softness in wear
+  const eBlur = max(patG.z.mul(0.1), float(0.004)), eD = length(max(abs(uvG).sub(vec2(patG.y, patG.w.negate())).add(eBlur.mul(0.25)), vec2(0, 0))), edgeOp = float(1).sub(smoothstep(0, eBlur, eD)).mul(0.5);
+  const isEdge = patG.w.lessThan(0), smokeOp = select(isEdge, edgeOp, pow(sV, float(0.7)).mul(sEnd).mul(sN.mul(0.25).add(0.75)).mul(0.6));
   // a stain only darkens: a fixed dark nicotine brown, never scaled up by the lamp level (above 1 it came out lighter than
   // the lit wall it sat on, which is why the decal looked absent)
-  const smokeCol = vec3(0.075, 0.055, 0.025);
+  const smokeCol = select(isEdge, vec3(0.012, 0.01, 0.008), vec3(0.075, 0.055, 0.025));
   // 33 clear plastic slipcover (oversight: "red sofa, plastic over it"). v2 (9 Dec, "reads lavender-grey"): fresnel rim
   // only. The rim is (1 - |n.v|)^8, so face-on opacity is ~0 and the sofa's own colour comes through untouched; the creases
   // glint only where the rim already is. The colour is a reflection of the lamps (no constant white base); shaded by
@@ -1034,10 +1042,11 @@ export function createCardMaterial(map: THREE.Texture, lit = false): THREE.MeshB
   const lampK = uniform(1).onObjectUpdate(({ object }) => { const k = object?.userData.cardLook as InteriorLook | undefined; return k ? Math.min(1, k.lampPower + 0.25 * (k.day ?? 0)) : 1; });
   const winC = uniform(new THREE.Color(0, 0, 0)).onObjectUpdate(({ object }) => (object?.userData.cardLook as InteriorLook | undefined)?.window ?? NO_WINDOW);
   const lampC = uniform(new THREE.Color(1, 1, 1)).onObjectUpdate(({ object }) => { const k = object?.userData.cardLook as InteriorLook | undefined; return k ? PAPER_LIT.copy(k.lampTint).multiply(LAMP_ON_PAPER) : PAPER_PLAIN; });   // a warm lamp on it, as on the wall beside
+  const gloss = positionWorld.sub(cameraPosition).normalize().reflect(normalWorld).y.max(0).pow(2);   // glass and enamel above the eye mirror the lamplit ceiling, more toward the top
   m.colorNode = lit ? tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11)).mul(2.4).add(0.5)).mul(ex) : tx.rgb.mul(0.74).mul(attribute('color', 'vec3').x.mul(lampK).mul(lampC).add(winC.mul(attribute('color', 'vec3').y))).mul(ex).mul(viewAdapt)
     // color b above 0: a sign lit from inside, its light parts shine; below 0: a frame's glass over the picture, the room and the window in it at a slant
     .add(tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11))).mul(attribute('color', 'vec3').z.max(0)).mul(1.9).mul(ex))
-    .add(winC.mul(0.5).add(lampC.mul(lampK).mul(0.16)).mul(positionViewDirection.dot(normalView).abs().oneMinus().pow(4).mul(0.9).add(0.03)).mul(attribute('color', 'vec3').z.negate().max(0)).mul(ex).mul(viewAdapt));   // vertex colour r = the card's lamp shade, g = its daylight (ArtSlotOut.shade, sky): paper picks up the room's light level
+    .add(winC.mul(0.5).add(lampC.mul(lampK).mul(0.16)).mul(positionViewDirection.dot(normalView).abs().oneMinus().pow(4).mul(0.9).add(0.03)).add(lampC.mul(lampK).mul(gloss.mul(0.2))).mul(attribute('color', 'vec3').z.negate().max(0)).mul(ex).mul(viewAdapt));   // vertex colour r = the card's lamp shade, g = its daylight (ArtSlotOut.shade, sky): paper picks up the room's light level
   m.opacityNode = tx.a; m.alphaTest = 0.5;   // cut-out cards (the Low showcase impostors); opaque paper is unaffected
   m.side = THREE.FrontSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
   return m;

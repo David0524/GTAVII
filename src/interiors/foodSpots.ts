@@ -10,7 +10,6 @@ export const FOOD_SPOTS: Record<string, FoodSpot[]> = {
   'interior.zelnicks': [at(1.35, 0.755, 2.13, 0, 0.5, 0.36), at(3.7, 0.755, 4.93, 0, 0.5, 0.36), at(5.45, 0.755, 6.12, Math.PI, 0.5, 0.36)],   // the first is Royce Tackett's (Mayonnaise)
   'interior.royal_cafeteria': [at(6.52, 0.75, 2.56, 0), at(6.52, 0.75, 4.76, 0)],
   'interior.iron_gate': [at(5.6, 0.75, 2.47, 0, 0.7, 0.5)],
-  'interior.hanyang_house': [at(6.42, 0.75, 2.92, 0, 0.7, 0.7), at(3.8, 0.75, 6.8, 0, 0.7, 0.7)],
 };
 /** is this place kept free for food? r: how far the thing reaches */
 export const foodHere = (unit: string, x: number, z: number, r = 0.05) => !!FOOD_SPOTS[unit]?.some((s) => { const side = Math.abs(Math.sin(s.yaw)) > 0.7, hx = (side ? s.d : s.w) / 2 + r, hz = (side ? s.w : s.d) / 2 + r; return Math.abs(x - s.x) < hx && Math.abs(z - s.z) < hz; });

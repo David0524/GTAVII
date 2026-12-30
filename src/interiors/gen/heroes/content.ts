@@ -4,6 +4,7 @@
  * resolver from narrative's address like every hero. Built with the same kit; lighting comes with the PBR foundation.
  * Imports go to the kind modules directly (not gen/registry) to avoid an import cycle.
  */
+import { genHanyang } from './hanyang';
 import { genVelvetMoon } from './velvetMoon';
 import { M, tint } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
@@ -183,9 +184,18 @@ const DRESS: Record<string, Dress> = {
     const x = b[3] - 1.4, z = b[2] + 1.6;
     Hl.boothWalls(k, x - 1.0, z - 1.0, x + 1.0, z + 1.0, M.paneling, b[1]);
     k.box(x - 1.0, b[1] + 1.0, z - 1.0, x + 1.0, b[1] + 2.3, z - 0.98, M.glass, { glass: true, occlude: false });
-    k.box(x - 1.02, b[1] + 2.3, z - 1.02, x + 1.02, b[1] + 2.45, z + 1.02, M.woodDark, { collide: true });
+    // (a painted roof on four posts: in dark walnut, hung on nothing, its underside read as a hole in the garage's ceiling, M24)
+    k.box(x - 1.02, b[1] + 2.3, z - 1.02, x + 1.02, b[1] + 2.4, z + 1.02, tint(M.plasterCream, '#cfc6a8'), { collide: true });
+    for (const [px, pz] of [[-0.99, -0.99], [0.93, -0.99], [-0.99, 0.93], [0.93, 0.93]]) k.box(x + px, b[1] + 1.0, z + pz, x + px + 0.06, b[1] + 2.3, z + pz + 0.06, M.paintGrey, { occlude: false });
     k.slot('dispatcher', x, b[1], z, Math.PI);
     k.marker('service', x, b[1], z - 1.5, 'glass dispatch booth');
+    // "See that board? Every truck, every block, in my chalk" (M24): on the wall behind him, a grid of blocks, a line of chalk in most of them, one eraser on the ledge
+    { const wx = b[3] - 0.012, y = b[1] + 1.12, z0 = b[2] + 0.75, z1 = b[2] + 3.15, H = 1.12, CH = tint(M.paper, '#dcdcd2'), t = (y0: number, y1: number, a: number, c: number, m = CH) => k.box(wx - 0.022, y0, a, wx - 0.018, y1, c, m, { occlude: false });
+      k.box(wx - 0.018, y, z0, wx, y + H, z1, tint(M.black, '#1d2a23'), { occlude: false });
+      for (const [a, c, u, v] of [[z0 - 0.04, z1 + 0.04, y - 0.04, y], [z0 - 0.04, z1 + 0.04, y + H, y + H + 0.04], [z0 - 0.04, z0, y, y + H], [z1, z1 + 0.04, y, y + H]]) k.box(wx - 0.03, u, a, wx, v, c, M.woodDark, { occlude: false });
+      for (let q = 1; q < 8; q++) t(y + 0.02, y + H - 0.02, z0 + q * 0.3 - 0.003, z0 + q * 0.3 + 0.003); for (let q = 1; q < 7; q++) t(y + q * 0.16 - 0.003, y + q * 0.16 + 0.003, z0 + 0.02, z1 - 0.02);
+      for (let r = 0; r < 7; r++) for (let q = 0; q < 8; q++) { const n = (r * 5 + q * 7) % 9; if (n > 6) continue; const a = z0 + q * 0.3 + 0.04, h = y + r * 0.16 + 0.06; t(h, h + 0.035, a, a + 0.05); t(h, h + 0.035, a + 0.07, a + 0.085 + n * 0.018); if (n % 3 === 0) t(h + 0.055, h + 0.07, a, a + 0.16); }
+      k.box(wx - 0.08, y - 0.06, z0 + 0.2, wx, y - 0.045, z1 - 0.2, M.woodDark, { occlude: false }); k.box(wx - 0.07, y - 0.045, z1 - 0.75, wx - 0.02, y - 0.01, z1 - 0.6, tint(M.fabricCamel, '#6b6458'), { occlude: false }); }
   },
   // Kallis salon (fur showroom): Kallis's desk
   'interior.kallis_salon': (k, b) => {
@@ -200,15 +210,6 @@ const DRESS: Record<string, Dress> = {
   'interior.herald_lunch_counter': (k, b) => { k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.0, (b[2] + b[5]) / 2, 'U-shaped counter (the fur salon is one floor up)');
     // M12: Ruth on the second stool from the end, Teddy beside her (Delphine photographs the two); empty unless a scene fills them
     const st = k.stools, n = st.length; if (n > 3) for (const [role, q] of [['ruth_calloway', st[n - 2]], ['teddy_arce', st[n - 3]]] as const) k.slot(role, q[0], b[1], q[1], q[2], { pose: 'sit', seat: q[3] }); },
-  // Hanyang House: dining room and the back room for the kye meetings
-  'interior.hanyang_house': (k, b) => { k.marker('wait', b[3] - 1.2, b[1] + 0.5, b[5] - 0.8, 'back room (kye meetings)');
-    // the back room: Mrs. Baek's table for the kye, four chairs, and the gray steel cabinet with the ledger at her elbow (M23, M31)
-    const bi = k.cells.findIndex((c) => c.name === 'back'); if (bi < 0) return; const prev = k.cur, B = k.cells[bi].box, y = B[1], tx = B[0] + 1.75, tz = (B[2] + B[5]) / 2; k.use(bi);
-    P.table(k, { x: tx, z: tz, yaw: 0 }, 1.1, 0.75, tint(M.formicaCream, '#c9c2b0'));
-    for (const [dx, dz, a] of [[-0.86, 0, Math.PI / 2], [0.86, 0, -Math.PI / 2], [0.1, -0.72, 0], [0.1, 0.72, Math.PI]]) P.chair(k, { x: tx + dx, z: tz + dz, yaw: a + Math.PI }, M.wood);
-    P.fileCabinet(k, { x: B[0] + 0.69, z: tz + 0.85, yaw: -Math.PI / 2 }); k.bbox(tx - 0.2, y + 0.77, tz + 0.05, 0.16, 0.02, 0.11, 0.1, tint(M.paper, '#3c2a22'), 0.004);
-    k.slot('mi_sook_baek', tx - 0.86, y, tz, Math.PI / 2, { pose: 'sit', seat: 0.46 }); k.slot('kye_guest', tx + 0.86, y, tz, -Math.PI / 2, { pose: 'sit', seat: 0.46 });
-    k.marker('prop', B[0] + 0.3, y + 1.0, tz + 0.85, 'the steel cabinet (the kye ledger)'); k.use(prev); },
   // Shamrock Rail (8th Ave bar): the bar kind; Royal Cafeteria: the diner kind (self-service line marker)
   'interior.shamrock_rail': (k, b) => { k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.6, b[5] - 0.05, 1.4, 0.35, 0, -1); },
   'interior.royal_cafeteria': (k, b) => { k.shop = 'shop.royal_cafeteria'; k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 1.5, 'cafeteria line (trays, steam table)', { yaw: 0, shop: 'shop.royal_cafeteria' });
@@ -234,7 +235,7 @@ export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: 
   'interior.kallis_salon': { base: (c) => R.genClothing(c, 'fur_showroom'), width: 8, cond: 3 },
   'interior.iron_gate': { base: (c) => genDiner(c, false), width: 8, cond: 2 },
   'interior.herald_lunch_counter': { base: (c) => genDiner(c, false), width: 8, cond: 2 },
-  'interior.hanyang_house': { base: (c) => genDiner(c, false), width: 7, cond: 3 },
+  'interior.hanyang_house': { base: genHanyang, width: 7, cond: 3 },
   'interior.shamrock_rail': { base: genBar, width: 7, cond: 1 },
   'interior.royal_cafeteria': { base: (c) => genDiner(c, true), width: 9, cond: 2 },
   'interior.feld_loft': { base: genLoft, width: 10, cond: 1, minFloors: 6 },
@@ -246,7 +247,7 @@ const SET_OF: Record<string, SetKind> = {
   'interior.marty_back_room': 'shop', 'interior.krause_hardware': 'shop', 'interior.dukes_garage': 'workshop', 'interior.taxi_bureau': 'office',
   'interior.ticker_bureau': 'office', 'interior.telegraph_office': 'office', 'interior.beauty_shop': 'shop',
   'interior.carriers_garage': 'workshop', 'interior.kallis_salon': 'shop', 'interior.iron_gate': 'bar', 'interior.herald_lunch_counter': 'bar',
-  'interior.hanyang_house': 'bar', 'interior.shamrock_rail': 'bar', 'interior.royal_cafeteria': 'bar', 'interior.feld_loft': 'workshop',
+  'interior.shamrock_rail': 'bar', 'interior.royal_cafeteria': 'bar', 'interior.feld_loft': 'workshop',
 };
 
 /** Side rooms too deep to dress densely: the accessible zone ends here (metres from the front), behind a locked staff door. */

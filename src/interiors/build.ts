@@ -1,6 +1,7 @@
 /**
  * Interior build entry point (worker-safe): unit record -> generator -> bake -> BuiltInterior.
  */
+import { edgeShadows } from './kit/edges';
 import { stockCounters } from './cityShops';
 import { measureSeats } from './kit/seats';
 import { sunPatches } from './kit/sun';
@@ -91,6 +92,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   if (req.collectibles?.length) placeCollectibles(k, req.collectibles);
   if (req.tells?.length) { const pv = k.cur; k.use(0); for (const t of req.tells) UNIT_TELLS[t.tell]?.(k, t.key, u.w, u.d); k.use(pv); }
   sunPatches(k);   // floor decals the runtime sun lights through each street window (kit/sun.ts)
+  edgeShadows(k);   // the dark line under what hangs on the walls
   const cells = k.finishCells();
   measureSeats(k.slots, cells, k.modelBoxes);
   const t1 = performance.now();
@@ -128,7 +130,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   return {
     id: u.id, kind: u.kind, buildingId: req.building.id,
     frame: { ox: u.ox, oy: u.y, oz: u.oz, ux: u.ux, uz: u.uz, nx: u.nx, nz: u.nz },
-    ...(k.shop ? { shop: k.shop } : {}), ...(lightmap ? { lightmap } : {}), sunBoxes: k.sunBoxes, cells, portals: k.portals, colliders: k.colliders, doors: k.doors, slots: k.slots, markers: k.markers, lights: k.lights, movers: k.movers, art: k.art, traversal: k.traversal, below: k.below, ...(k.shafts.length ? { shafts: k.shafts } : {}), models: k.models, stealth: k.stealth,
+    ...(k.shop ? { shop: k.shop } : {}), ...(lightmap ? { lightmap } : {}), sunBoxes: k.sunBoxes, cells, portals: k.portals, colliders: k.colliders, doors: k.doors, slots: k.slots, ...(k.stools.some((s) => s[3] < 0.75) ? { stools: k.stools.filter((s) => s[3] < 0.75 && !k.tills.some((t) => Math.hypot(t[0] - s[0], t[1] - s[1]) < 0.95 && Math.abs(t[1] - s[1]) < 0.45)) } : {}), markers: k.markers, lights: k.lights, movers: k.movers, art: k.art, traversal: k.traversal, below: k.below, ...(k.shafts.length ? { shafts: k.shafts } : {}), models: k.models, stealth: k.stealth,
     volume: Math.round(volume), haze: k.haze, tv: k.tv, reverb: u.kind === 'hero' ? 'hall' : KINDS[u.kind].reverb, box,
     stats: { verts, tris, genMs: +(t1 - t0).toFixed(2), bakeMs: +(t2 - t1).toFixed(2), cells: cells.length, props: cells.map((c) => k.props[c.id] ?? 0) },
     ...(req.debug ? { debug: { contacts: k.contacts, glass: k.glassContacts, records: k.records, rails: k.rails } } : {}),
