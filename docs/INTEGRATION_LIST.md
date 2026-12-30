@@ -133,7 +133,7 @@ loading's patch is in.
 | some mannequins in short flared dresses can be taken for girls (hard rule: no children) | show windows on Fifth | exteriors 2 | fixed (f8813dd96), in the next push |
 | a plume of steam from the street breaks into a coarse checker pattern at the right edge of the first view | New Game, High; also in c96fa64fc | weather | newest Steam.ts being tried in the crowd step |
 | the low hoop fence is gray at noon on Low; a plane tree stands on the fence line | Greeley Square, camera greeley | vegetation | told 12-30 |
-| the hot dog cart's steam is a large round gray ball | New Game, Madison Square; shots/integration/kit/new_game.jpg | weather | told 12-30 |
+| the hot dog cart's steam is a large round gray ball | New Game, Madison Square; shots/integration/kit/new_game.jpg | vehicles | cure of theirs (7fb72663b) in the crowd step, to be seen |
 | New Game on a machine without a graphics card: the wait for the near street gave up after 60 s; the pictures were complete all the same | WebGPU High | engine | to be seen on a real card |
 
 ## Next steps, in order (oversight, 12-30)
