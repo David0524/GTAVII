@@ -80,7 +80,7 @@ export function blockShadow(k: Kit, t: FacadeTools, oy: number, r: P2[], y0: num
 export const withFar = (build: NonNullable<BuildingSpec['build']>, least = 0.5): NonNullable<BuildingSpec['build']> => (k, oy, lod, t, part) => {
   if (part !== 'distant') { build(k, oy, lod, t, part); return; }
   const own = new Kit(); own.tint = k.tint; build(own, oy, 2, t); const A = own.finish();
-  for (const m of Object.keys(A) as MatKey[]) { if (m === 'globe' || m === 'streak') continue; const { position: P, normal: N, color: C, index: I } = A[m]!, d = EXT_MATS[m], a = MEAN[m] ?? (d.color as V3 | undefined) ?? [0.3, 0.3, 0.3], pane = m === 'glass';
+  for (const m of Object.keys(A) as MatKey[]) { if (m === 'globe' || m === 'streak' || m === 'ghostad') continue; /* (a poster's vertex colors are its place on the sheet) */ const { position: P, normal: N, color: C, index: I } = A[m]!, d = EXT_MATS[m], a = MEAN[m] ?? (d.color as V3 | undefined) ?? [0.3, 0.3, 0.3], pane = m === 'glass';
     for (let i = 0; i < I.length; i += 3) { const v = [0, 1, 2].map((j): V3 => { const q = I[i + j] * 3; return [P[q], P[q + 1], P[q + 2]]; }), [p, q, r] = v, u: V3 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], w: V3 = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
       if (Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2 < least) continue; const c = I[i] * 3;
       k.rgb = pane ? [0.05, 0.055, 0.06] : [0, 1, 2].map((j) => Math.min(0.7, a[j] * (d.tint?.[j] ?? 1) * C[c + j] * 0.82)) as V3; k.uvMap = () => [0, -5]; k.worldPoly('farwall', v, [N[c], N[c + 1], N[c + 2]]); } }

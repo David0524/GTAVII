@@ -43,7 +43,7 @@ export const DESCRIBED: Record<number, Described> = {
   563: { up: 4, n: 4, wall: 'metal', k: 'triple', p: 0.25, sill: 1.1, head: 0.45, crown: 'parapet', trim: 'dark', belt: 0.28 },
   598: { up: 3, n: 1, wall: 'brown', k: 'triple', p: 1.7, crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 2: { k: 'arched', p: 3.1 }, 1: { wall: 'darkpaint', p: 1.0 } } },
   968: { up: 2, n: 2, wall: 'creamstone', k: 'triple', p: 1.3, crown: 'parapet', heads: 'frame', belt: 0.3, at: { [-1]: { k: 'paired', p: 2.2 } } },
-  2713: { up: 4, n: 1, wall: 'iron', k: 'triple', p: 1.2, crown: 'bracket', trim: 'dark', belt: 0.3, at: { 1: { wall: 'darkpaint' } } },
+  2713: { up: 4, n: 1, wall: 'darkpaint', k: 'triple', p: 1.2, crown: 'bracket', trim: 'dark', belt: 0.3 },
   1053: { up: 4, n: 3, wall: 'darkpaint', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1], at: { 1: { p: 0.45 } } },
   505: { up: 4, n: 3, wall: 'darkgreen', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1], at: { 1: { p: 0.45 } } },
   1411: { up: 4, n: 3, wall: 'darkpaint', crown: 'corbel', heads: 'brick', fe: [0], at: { 1: { p: 0.5 } } },

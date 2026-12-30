@@ -4,7 +4,8 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, Hole } from '../facade';
 import type { Kit } from '../kit';
 import { earclip } from '../mass';
-import { bill } from './eyeLevel';
+import { posterRow } from '../wallArt';
+import { bill, PRINTED } from './eyeLevel';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 /** one of the college's three sites: the lot, in the order in which each wall looks outward; `streets` the walls on a street; `stone` how many storeys the slabs have reached (null: none yet, 'done': all, with
@@ -44,7 +45,7 @@ function frame(S: Site, k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
       if (S.stone !== null && rnd(i, q + 21) < (done ? 0.25 : 0.62)) { const y = top * F - 1.1, p0 = s0 + 0.7 + rnd(q, 3) * 2, p1 = p0 + 7.5; if (p1 < L) { k.grime = 0.9; k.col = PLY; k.box('paint', p0, p1, y, y + 0.1, 0.35, 1.25, []); k.col = [0.42, 0.29, 0.05]; for (const h of [0.55, 1.05]) k.box('paint', p0, p1, y + h, y + h + 0.05, 1.2, 1.25, []); for (const s of [p0, (p0 + p1) / 2, p1]) k.box('paint', s - 0.03, s + 0.03, y, y + 1.1, 1.19, 1.25, []); k.col = [0.05, 0.05, 0.05]; if (lod < 2) for (const s of [p0 + 0.3, p1 - 0.3]) k.bar('paint', [s, y + 1, 0.8], [s, H - 0.2, 0.5], 0.03); } } }
     // ---- the ground: plywood on the building line, two wide dark openings for the trucks on Eighth, the shed over the walk
     const gates = i === STREET[0] ? S.gates : [], solid: [number, number][] = []; let s = 0; for (const [g0, g1] of gates) { solid.push([s, g0]); s = g1; } solid.push([s, L]);
-    for (const [p, q] of solid) for (let x = p; x < q - 0.01; x += 2.44) { const v = 0.75 + 0.45 * rnd(x, i); k.col = [PLY[0] * v, PLY[1] * v, PLY[2] * v]; k.grime = 1; k.wall('roofkit', x, Math.min(q, x + 2.42), -0.6, 2.5, 0.2, [0.7, 0.7, 1, 1]); if (lod < 2 && rnd(x, i + 5) < 0.75) for (let c = 0; c < 3; c++) if (rnd(x + c, i + 8) < 0.8 && x + 0.5 + c * 0.72 < q - 0.4) bill(k, x + 0.5 + c * 0.72, 0.85 + 0.12 * rnd(x, c), 0.58, 0.84, 0.21, rnd(x * 1.7 + c, i), lod, rnd(Math.floor(x / 5), i)); }
+    for (const [p, q] of solid) for (let x = p; x < q - 0.01; x += 2.44) { const v = 0.75 + 0.45 * rnd(x, i); k.col = [PLY[0] * v, PLY[1] * v, PLY[2] * v]; k.grime = 1; k.wall('roofkit', x, Math.min(q, x + 2.42), -0.6, 2.5, 0.2, [0.7, 0.7, 1, 1]); if (lod < 2 && rnd(x, i + 5) < 0.75) if (rnd(x, i + 31) < 0.66 && q - x > 2.3) { k.resetState(); posterRow(k, x + 0.2, x + 2.2, 0.8 + 0.1 * rnd(x, 3), Math.floor(x / 5) + i * 13, PRINTED, 0.208); } else for (let c = 0; c < 3; c++) if (rnd(x + c, i + 8) < 0.8 && x + 0.5 + c * 0.72 < q - 0.4) bill(k, x + 0.5 + c * 0.72, 0.85 + 0.12 * rnd(x, c), 0.58, 0.84, 0.21, rnd(x * 1.7 + c, i), lod, rnd(Math.floor(x / 5), i)); }
     k.col = [0.045, 0.06, 0.05]; k.grime = 0.9; k.box('paint', 0, L, 2.62, 2.86, 0.1, 2.5, []); k.col = [0.06, 0.12, 0.09]; k.box('paint', 0, L, 2.86, 3.75, 2.42, 2.48, ['bottom']);
     const n = Math.max(1, Math.round(L / 3.1)); k.col = [0.1, 0.1, 0.095]; for (let c = 0; c <= n; c++) { const x = Math.min(L - 0.1, Math.max(0.1, (L * c) / n)); k.box('paint', x - 0.05, x + 0.05, -0.8, 2.62, 2.3, 2.4, ['top', 'bottom']); if (lod < 2 && c < n && c % 2 === 0) k.bar('paint', [x, 1.5, 2.35], [x + L / n, 2.6, 2.35], 0.05); }
     // bulbs in cages under the shed

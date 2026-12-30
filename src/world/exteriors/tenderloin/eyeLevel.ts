@@ -1,5 +1,6 @@
 /** What a walker passes at arm's length: doorbells beside the entrance halls, bills pasted in layers and torn on the blank filler walls and on some
  *  piers. Vertex color on the roof kit's material and strokes for letters: no texture. The words are plain trades and notices, no names. */
+import { POSTERS, POSTERS_DONE, posterRow } from '../wallArt';
 import { shopEdges, type BuildingSpec, type FaceSpec, type FacadeTools } from '../facade';
 import type { Kit } from '../kit';
 import type { ShopBoard } from './shops';
@@ -25,12 +26,16 @@ function scrap(k: Kit, s: number, y: number, r: number, d: number, q: number) {
   const n = 11 + Math.floor(rnd(q, 1) * 4), long = 0.7 + rnd(q, 2) * 1.5, c = PAPER[Math.floor(rnd(q, 3) * PAPER.length)][0], f = 0.62 + 0.3 * rnd(q, 4), g = (c[0] + c[1] + c[2]) / 3; k.col = [g * 1.08 * f, g * f, g * 0.86 * f];
   k.poly(M, Array.from({ length: n }, (_, i): V3 => { const a = (i / n) * 6.283, e = r * (0.45 + 0.55 * rnd(q, i, 6)); return [s + Math.cos(a) * e, y + Math.sin(a) * e * long, d]; }), [0, 0, 1]);
 }
+/** the posters whose artwork is there */
+export const PRINTED = POSTERS.slice(0, POSTERS_DONE);
 /** a blank wall that has been pasted over for years: scraps, then one bill put up two or three times side by side, then a stray one */
 function pasted(k: Kit, L: number, seed: number, lod: number) {
   if (L > 1.5 && rnd(seed, 1) < 0.6) { k.col = [0.1, 0.095, 0.09]; if (lod < 2) line(k, 'POST NO BILLS', L / 2, 2.25, 0.008, 0.15, L * 0.7, 0.2); }
   const w = Math.min(L * 0.7, 0.44 + 0.08 * rnd(seed, 2)), h = w * 1.42, y = 0.95 + 0.25 * rnd(seed, 3), n = Math.min(3, Math.max(1, Math.floor((L - 0.25) / (w + 0.03)))), run = n * (w + 0.015), s0 = 0.12 + rnd(seed, 4) * Math.max(0, L - 0.24 - run), print = rnd(seed, 5);
   if (lod < 2) for (let i = 0; i < Math.round(L * 2.4); i++) scrap(k, 0.22 + rnd(seed, i, 6) * (L - 0.44), 0.75 + rnd(seed, i, 7) * 1.25, 0.05 + 0.11 * rnd(seed, i, 8), 0.007 + i * 0.0006, rnd(seed, i, 9));
-  for (let i = 0; i < n; i++) { if (n > 1 && rnd(seed, i, 10) < 0.15) continue; bill(k, s0 + (i + 0.5) * (w + 0.015), y + (rnd(seed, i, 11) - 0.5) * 0.07, w, h, 0.018 + i * 0.003, rnd(seed, i, 12), lod, print); }
+  // two walls in three carry the owner's printed posters (wallArt.ts: two triangles each), the rest these hand-lettered ones
+  if (L > 0.95 && rnd(seed, 21) < 0.66) { const m = Math.min(3, Math.floor((L - 0.28) / 0.64)), r = m * 0.64 + 0.01, a = 0.12 + rnd(seed, 22) * Math.max(0, L - 0.24 - r); if (lod < 2) posterRow(k, a, a + r, y, seed * 97, PRINTED, 0.024); }
+  else for (let i = 0; i < n; i++) { if (n > 1 && rnd(seed, i, 10) < 0.15) continue; bill(k, s0 + (i + 0.5) * (w + 0.015), y + (rnd(seed, i, 11) - 0.5) * 0.07, w, h, 0.018 + i * 0.003, rnd(seed, i, 12), lod, print); }
   if (L > 1.2 && rnd(seed, 13) < 0.7) bill(k, 0.35 + rnd(seed, 14) * (L - 0.7), y - 0.14 + rnd(seed, 15) * 0.7, 0.3, 0.4, 0.03, rnd(seed, 16), lod, rnd(seed, 17));
 }
 /** a brass plate of bells with its name slips, and the slot for the mail under it */
