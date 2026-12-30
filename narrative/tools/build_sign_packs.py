@@ -541,23 +541,23 @@ recruiting|U.S. ARMED FORCES/RECRUITING|.|booth on the 43rd Street island: plain
 '''
 # real houses keep their names (user, 2 Dec 2026: iconic places stay). name | kind | sign | summer 1974 | rule
 REALHOUSES = '''
-Palace|stage|PALACE|Lorelei, January 27 to November 3 (exteriors 8)|.
+Palace|stage|PALACE|BIG TIPPER (invented; the real show ran January 27 to November 3)|big board: BIG TIPPER · SHE LEAVES THEM TWENTY PER CENT; painted picture, see the note on shows
 Astor|movie house, closed|ASTOR|closed since May 30, 1972; FLEA MARKET on the old marquee, in photographs|the block-long board stands above it
 Victoria|movie house|VICTORIA|open, in photographs|invented films only
 Criterion|movie house|CRITERION|not researched|invented films only
 Loew's State|movie house|STATE|not researched|only STATE on the sign: the first word is a company
 Embassy|movie house|EMBASSY|a kung fu double bill, in photographs|ours: Seven Slow Punches and Crane Owes Tiger
 DeMille|movie house|DEMILLE|not researched|name of a real person: plain letters, no picture, no joke
-Morosco|stage|MOROSCO|A Moon for the Misbegotten; break July 13 to September 3|.
+Morosco|stage|MOROSCO|THE SILENT SUPPER (invented); dark July 13 to September 3 like the real one|.
 Bijou|stage|BIJOU|not found|.
 Helen Hayes|stage|HELEN HAYES|not found|name of a real person, living in 1974: plain letters, no picture, no joke
 Music Box|stage|MUSIC BOX|nothing listed February to October 1974|dark
-Imperial|stage|IMPERIAL|Pippin|.
-Plymouth Theater|stage|PLYMOUTH|Good Evening; its end wasn't checked|.
-Royale|stage|ROYALE|Grease|.
+Imperial|stage|IMPERIAL|NEPHEW! (invented)|.
+Plymouth Theater|stage|PLYMOUTH|MIND THE DOORS (invented)|.
+Royale|stage|ROYALE|DUCKTAIL (invented)|.
 Booth|stage|BOOTH|not researched|.
 Shubert|stage|SHUBERT|not researched|the theater's name only, never the company's
-46th Street|stage|46TH STREET|Raisin|.
+46th Street|stage|46TH STREET|SIX IN TWO ROOMS (invented)|.
 Hotel Piccadilly|hotel|HOTEL PICCADILLY|not researched|plain letters, no crest
 '''
 # Broadway and Seventh Ave round Times Square, sidewalk to roof (oversight, 24 Dec). kind lines have one field.
@@ -748,7 +748,7 @@ for r in rows(SQUARE2, 4):
     north.append(dict(id='square.' + r[0], kind=kd, text=r[1].split('/'), small='' if r[2] == '.' else r[2], look=r[3]))
 realhouses = [dict(name=n, kind=k, sign=g, summer1974=w, rule='' if u == '.' else u) for n, k, g, w, u in rows(REALHOUSES, 5)]
 NORTH_RULES = ['Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.',
-               'Real plays (Raisin, Grease, Pippin, Good Evening, Lorelei, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.',
+               'Shows have invented titles, like films: BIG TIPPER at the Palace, NEPHEW! at the Imperial, DUCKTAIL at the Royale, SIX IN TWO ROOMS at the 46th Street, MIND THE DOORS at the Plymouth Theater, THE SILENT SUPPER at the Morosco. The houses keep their real names. No names of people, no quotes from reviews, no prizes, no lettering or picture after a real show.',
                'Movie houses show our invented films only, each on one house. No adult film at a house with a real name.',
                'A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.',
                'Slogans and jokes stand on our own brands only.']

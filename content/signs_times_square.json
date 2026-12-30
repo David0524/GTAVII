@@ -1090,8 +1090,8 @@
       "name": "Palace",
       "kind": "stage",
       "sign": "PALACE",
-      "summer1974": "Lorelei, January 27 to November 3 (exteriors 8)",
-      "rule": ""
+      "summer1974": "BIG TIPPER (invented; the real show ran January 27 to November 3)",
+      "rule": "big board: BIG TIPPER · SHE LEAVES THEM TWENTY PER CENT; painted picture, see the note on shows"
     },
     {
       "name": "Astor",
@@ -1139,7 +1139,7 @@
       "name": "Morosco",
       "kind": "stage",
       "sign": "MOROSCO",
-      "summer1974": "A Moon for the Misbegotten; break July 13 to September 3",
+      "summer1974": "THE SILENT SUPPER (invented); dark July 13 to September 3 like the real one",
       "rule": ""
     },
     {
@@ -1167,21 +1167,21 @@
       "name": "Imperial",
       "kind": "stage",
       "sign": "IMPERIAL",
-      "summer1974": "Pippin",
+      "summer1974": "NEPHEW! (invented)",
       "rule": ""
     },
     {
       "name": "Plymouth Theater",
       "kind": "stage",
       "sign": "PLYMOUTH",
-      "summer1974": "Good Evening; its end wasn't checked",
+      "summer1974": "MIND THE DOORS (invented)",
       "rule": ""
     },
     {
       "name": "Royale",
       "kind": "stage",
       "sign": "ROYALE",
-      "summer1974": "Grease",
+      "summer1974": "DUCKTAIL (invented)",
       "rule": ""
     },
     {
@@ -1202,7 +1202,7 @@
       "name": "46th Street",
       "kind": "stage",
       "sign": "46TH STREET",
-      "summer1974": "Raisin",
+      "summer1974": "SIX IN TWO ROOMS (invented)",
       "rule": ""
     },
     {
@@ -1215,7 +1215,7 @@
   ],
   "realHouseRules": [
     "Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.",
-    "Real plays (Raisin, Grease, Pippin, Good Evening, Lorelei, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.",
+    "Shows have invented titles, like films: BIG TIPPER at the Palace, NEPHEW! at the Imperial, DUCKTAIL at the Royale, SIX IN TWO ROOMS at the 46th Street, MIND THE DOORS at the Plymouth Theater, THE SILENT SUPPER at the Morosco. The houses keep their real names. No names of people, no quotes from reviews, no prizes, no lettering or picture after a real show.",
     "Movie houses show our invented films only, each on one house. No adult film at a house with a real name.",
     "A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.",
     "Slogans and jokes stand on our own brands only."
