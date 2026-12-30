@@ -17,3 +17,11 @@ test('two cars at about the same distance do not trade an engine back and forth'
   const near = [10, 11, 12].map((id, k) => ({ id, x: (t: number) => 8 + 0.6 * Math.sin(t * 9 + k * 2.1), speed: 0, lights: 0 })), starts = street(near, 30, 20).filter((n) => n.startsWith('traffic.1')).length;
   assert.equal(starts, 2);
 });
+test('doors of sim\'s cars: open and shut; a driver who runs leaves his open until somebody comes back to it; brakes by speed', () => {
+  const on: Record<string, (e: any) => void> = {}, said: string[] = [], r = { next: Math.random, range: (a: number, b: number) => (a + b) / 2, u32: () => 1, bi: () => 0 };
+  const env = { rng: r, geo: { streets: [] }, ctx: { currentTime: 0 }, vm: { listener: { position: [0, 1.6, 0] }, play: (o: { name: string }) => { said.push(o.name); return { stop() {} }; } }, weather: { wet: 0 }, oneShot: (n: string, o: { delay?: number }) => void said.push(`${n}${o.delay ? '+' : ''}`) };
+  const V = new VehicleAudio(env as never); V.bindSim({ on: (t: string, f: (e: any) => void) => { on[t] = f; }, vehicles: [], peds: [] } as never); const take = () => said.splice(0);
+  on.carDoor({ vehicle: 1, act: 'enter', duration: 1.2, x: 5, z: 0 }); assert.deepEqual(take(), ['door.latch', 'door.slam+']); on.carDoor({ vehicle: 1, act: 'exit', x: 200, z: 0 }); assert.deepEqual(take(), []);
+  on.driverReacts({ vehicle: 2, act: 'bail', x: 5, z: 0 }); on.carDoor({ vehicle: 2, act: 'exit', duration: 0.8, x: 5, z: 0 }); assert.deepEqual(take(), ['door.latch']); on.carDoor({ vehicle: 2, act: 'enter', x: 5, z: 0 }); assert.deepEqual(take(), ['door.slam+']);
+  on.driverReacts({ vehicle: 3, act: 'duck', speed: 1, x: 5, z: 0 }); assert.deepEqual(take(), []); on.driverReacts({ vehicle: 3, act: 'duck', speed: 11, x: 5, z: 0 }); assert.equal(take().length, 1);
+});

@@ -243,6 +243,8 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   'voice.scream.man': { variants: 3, dur: 1.1, bake: (s, sr) => scream(s, sr, 480, [780, 1300, 2600, 3500]) },
   'voice.gasp.woman': { variants: 3, dur: 0.45, bake: (s, sr) => gasp(s, sr, 1.15) },
   'voice.gasp.man': { variants: 3, dur: 0.45, bake: (s, sr) => gasp(s, sr, 0.95) },
+  /** One pair of hands: two palms and the air between them. */
+  'clap.hands': { variants: 4, dur: 0.16, bake: (s, sr) => { const r = new Rng(s), o = len(0.16, sr), a = new Biquad().set('bp', r.range(900, 1500), 1.4, sr), b = new Biquad().set('bp', r.range(2200, 3400), 1.1, sr); for (let i = 0; i < o.length; i++) { const t = i / sr, n = r.bi(); o[i] = (a.run(n) + 0.6 * b.run(n)) * Math.min(1, t / 0.0008) * (Math.exp(-t / 0.011) + 0.12 * Math.exp(-t / 0.045)); } return fadeOut(normalize(o, 0.7), sr); } },
   /** A clothes rack over a joint: a caster's knock, the pipe frame, wire hangers shivering along the rail. */
   'trade.rack': { gain: 1.5, variants: 5, dur: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.6, sr); modal(o, sr, r, 0, [[r.range(240, 340), 0.03, 0.6], [r.range(900, 1300), 0.02, 0.35]], 0.002); for (let k = 0, t = 0.015; k < 9; k++) { t += r.range(0.008, 0.045); modal(o, sr, r, t, [[r.range(2600, 4200), 0.03, 0.09 * (1 - k / 11)], [r.range(5200, 7400), 0.02, 0.05 * (1 - k / 11)]], 0.0004); } return fadeOut(normalize(o, 0.6), sr); } },
   /** A hand truck over a joint: the wheel drops, the steel plate and the load answer. */

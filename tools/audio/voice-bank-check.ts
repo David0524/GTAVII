@@ -42,7 +42,7 @@ async function main() {
   console.log('B. index');
   const m = JSON.parse(readFileSync(`public/audio/${VDIR}/manifest.json`, 'utf8')); const banks = m.banks as Record<string, { opus: string; aac: string; dur: number; onset: number; lines: number }>, files = m.files as Record<string, { dur: number; bank: string; off: number }>;
   let bad = 0; for (const [k, f] of Object.entries(files)) { const b = banks[f.bank]; if (!b || !(f.off >= 0) || f.off + f.dur > b.dur + 1e-3) { bad++; if (bad < 4) console.log(`  bad: ${k} ${JSON.stringify(f)}`); } }
-  for (const b of Object.values(banks)) for (const p of [b.opus, b.aac]) if (!existsSync(join('public', p))) fail(`${p} missing`);
+  for (const b of Object.values(banks)) for (const p of [b.opus, b.aac].filter(Boolean) as string[]) if (!existsSync(join('public', p))) fail(`${p} missing`);
   console.log(`  ${Object.keys(files).length} lines in ${Object.keys(banks).length} banks; ${bad} bad entries; longest bank ${Math.max(...Object.values(banks).map((b) => b.dur)).toFixed(0)} s`); if (bad) fail(`${bad} lines outside their bank`);
   console.log('C. slices vs the lossless render');
   const keys = Object.keys(files).sort(); let seed = 1974; const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 12345 >>> 0) / 4294967296);

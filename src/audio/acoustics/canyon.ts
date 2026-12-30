@@ -127,6 +127,8 @@ export const INTERIORS: Record<string, { rt60: number; damp: number; size: numbe
   /** 200 Fifth's lobby, the Toy Center (10.8 x 18 x 5 m; terrazzo, limestone over a marble base, bronze, a glass front):
    *  Sabine 3 s+ empty, a hall where heels ring; measured T30 2.3 s. */
   toy_lobby: { rt60: 2.75, damp: 0.18, size: 1.2, predelay: 0.018, wet: 0.46, walls: 8, flutter: 0.35 },
+  grand_lobby: { rt60: 2.4, damp: 0.35, size: 1.7, predelay: 0.02, wet: 0.45, walls: 14, flutter: 0.15 }, // the McAlpin: 19.5 x 29 m and 14.7 m high, marble and plaster, a gallery, upholstery
+  shaft: { rt60: 2.2, damp: 0.3, size: 0.9, predelay: 0.004, wet: 0.5, walls: 1.2, flutter: 0.7 }, // two metres of brick wide, eleven floors high
   /** The prow cigar store (a 6.5 m wedge, 5.2 m to 2 m wide, 5.2 m tin ceiling, hex tile, glass flanks; the walls racked
    *  with boxes, which soak it up): Sabine ~0.5-0.7 s; measured T30 0.45 s. */
   cigar_store: { rt60: 0.8, damp: 0.55, size: 0.45, predelay: 0.003, wet: 0.14, walls: 2, flutter: 0.05 },

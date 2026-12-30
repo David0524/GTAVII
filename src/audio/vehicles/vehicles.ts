@@ -306,6 +306,14 @@ export class VehicleAudio {
       this.stats.collisions++; const p = pos(e); this.events.crash(p, num(e?.speedChange, num(e?.speed, num(e?.impulse, 8400) / 1400) * 0.55), true, true); // (two cars of like weight: each loses about half the closing speed)
       if (near(p, 50)) this.env.emit('bark', { pool: pool(vclassOf(e)), context: 'collision', at: [p[0], 1.5, p[2]], delay: 1.2 });
     });
+    // Other people's car doors (fares, police, drivers back from a fright): the latch, then the door as they are in or out. Who runs for his life leaves it open.
+    const left = new Set<unknown>();
+    sim.on('driverReacts', (e) => { const p = pos(e); if (e?.act === 'bail') left.add(e.vehicle); if (near(p, 90) && num(e?.speed, 0) > 3) this.tyreChirp(p, Math.min(1, (num(e.speed, 0) - 3) / 10)); });
+    sim.on('carDoor', (e) => {
+      const p = pos(e); if (!near(p, 45)) { left.delete(e?.vehicle); return; } this.stats.doors++; const open = left.has(e?.vehicle), out = e?.act === 'exit', D = Math.max(0.5, num(e?.duration, 1.2)), rate = this.rng2d() * 0.96;
+      if (out || !open) this.env.oneShot('door.latch', { category: 'impact', at: p, gain: 0.24, rate: 0.8 * rate, priority: 5 });
+      if (out && open) return; left.delete(e?.vehicle); this.env.oneShot('door.slam', { category: 'impact', at: p, gain: 0.42, rate, delay: out ? D + 0.35 : D, priority: 5 });
+    });
     sim.on('nearMiss', (e) => {
       this.stats.nearMiss++; const p = pos(e);
       this.tyreChirp(p, 0.7);

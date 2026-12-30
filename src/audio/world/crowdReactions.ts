@@ -24,10 +24,10 @@ const LINE_GAP = 3;
 
 export class CrowdReactions {
   private poolOf = new Map<string, Promise<string | null>>();
-  private shouts: number[] = []; private lastLine = -1e9; private lastAmbient = -1e9;
+  private shouts: number[] = []; private lastLine = -1e9; private lastAmbient = -1e9; private lastDoor = -1e9;
   contentEnabled = true;
   ground: (x: number, z: number) => number = () => 0;
-  stats = { bumps: 0, lines: 0, gotUp: 0, litter: 0, scatters: 0, greets: 0, ambient: 0, daily: 0, reacts: 0, screams: 0, gasps: 0, indoors: 0 };
+  stats = { bumps: 0, lines: 0, gotUp: 0, litter: 0, scatters: 0, greets: 0, ambient: 0, daily: 0, reacts: 0, screams: 0, gasps: 0, indoors: 0, doors: 0 };
   /** true a woman, false a man, null: not known (AudioSystem.womanOf). */
   womanOf: (id: number) => boolean | null = () => null;
   street: ShotStreet | null = null;
@@ -81,8 +81,10 @@ export class CrowdReactions {
    * `pedGreets {pool, context}`: greet, greet_known, antagonize, fear, complain, player_running. Within 20 m, one line
    * every 4 s at most (shares the bump gap). A missing context falls back (greet_known -> greet, antagonize -> complain).
    */
-  private greet(e: { id?: number; pool?: string; context?: string; x: number; z: number; ambient?: boolean; react?: boolean; who?: string }) {
+  private greet(e: { id?: number; pool?: string; context?: string; x: number; z: number; ambient?: boolean; react?: boolean; who?: string; house?: string }) {
     if (e?.id !== undefined && e.id === this.cried) { this.cried = null; return; } // the one who just screamed says no words as well
+    // One person says one thing: sim may send its general `shot` line and narrative's `run` for the same one, moments apart.
+    if ((e?.react || /shot_street$/.test(e?.pool ?? '')) && e.id !== undefined) { const t = this.env.ctx.currentTime; for (const [id, at] of this.spoke) if (t - at > 4) this.spoke.delete(id); if (this.spoke.has(e.id)) return; this.spoke.set(e.id, t); }
     if (/^(barks\.)?shot_street$/.test(e?.pool ?? '')) { this.street?.say(e); return; }
     // People in a room (sim decides who, how many and when; `who` staff or guest: a guest never says the desk man's line).
     if (/^(barks\.)?indoor_fear$/.test(e?.pool ?? '') && e.context) { if (!this.near(e, 25)) return; const head: Vec3 = [e.x, this.env.vm.listener.position[1], e.z]; void this.bark('indoor_fear', e.context, () => head, undefined, e.who ?? 'guest').then((ok) => { if (ok) this.stats.indoors++; }); return; }
@@ -93,6 +95,11 @@ export class CrowdReactions {
       const wait = this.shouts.length * this.env.rng.range(0.15, 0.45), pool = e.pool.replace(/^barks\./, ''), ctx = e.context, head: Vec3 = [e.x, this.ground(e.x, e.z) + 1.6, e.z]; this.shouts.push(t); this.lastLine = t;
       const next: Record<string, string[]> = { shot: ['fear'], gun: ['shot', 'fear'], punch: ['collision'], body: ['worried', 'fear'], bad_driving: ['fear'] };
       setTimeoutAudio(this.env, wait, () => void (async () => { for (const [p, c] of [[pool, ctx], ['passerby', ctx], ...(next[ctx] ?? []).map((x) => [pool, x])]) if (await this.bark(p, c, () => head)) { this.stats.reacts++; return; } })()); return;
+    }
+    // A doorman on 42nd St calls to whoever goes by (sim/strip.ts, every 12 to 20 s a door): the line fits his house, and he takes nobody's turn to speak.
+    if (/^(barks\.)?door_calls$/.test(e?.pool ?? '') && e.context) {
+      const t = this.env.ctx.currentTime; if (!this.near(e, 35) || t - this.lastDoor < 5) return; this.lastDoor = t; const head: Vec3 = [e.x, this.ground(e.x, e.z) + 1.65, e.z];
+      void this.bark('door_calls', e.context, () => head, undefined, e.house || undefined).then((ok) => { if (ok) this.stats.doors++; }); return;
     }
     if (!e?.pool || !e.context || !this.near(e, e.ambient ? 25 : 20)) return;
     // Ambient lines (sim: idle, rain, heat, brownout, night; ~4-5 per 10 min, to no one in particular) keep their own
@@ -110,6 +117,7 @@ export class CrowdReactions {
     })();
   }
 
+  private spoke = new Map<number, number>();
   private cries: number[] = []; private cried: number | null = null;
   /** `pedReacts` scream or gasp: no words. One scream in three seconds, 60 m; gasps only close by. sim's words for the same person follow in the same call (greet): not both. */
   private cry(e: { id: number; act: string; x: number; z: number }) {
