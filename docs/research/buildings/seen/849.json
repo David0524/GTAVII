@@ -621,12 +621,13 @@
    "storeys": 11,
    "use": "lofts",
    "front": "Narrow limestone and brick front: two-storey stone base, then brick piers framing bands of five windows on each floor. Only its edge is visible.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1906-1907",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Seen only as a strip at the right edge of the lot 26 photograph; description mostly from the report."
+    "Seen only as a strip at the right edge of the lot 26 photograph; description mostly from the report.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "photos1980s": false,
    "extraPhotos": [
@@ -638,19 +639,25 @@
      "shows": "right edge",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 681-682",
+    "lastFiling": "built 1906-07"
+   }
   },
   "7502": {
    "address": "7-9 East 20th Street",
    "storeys": 12,
    "use": "lofts",
    "front": "Limestone, beige brick and terracotta loft: stone base with a two-storey glazed storefront; five central window bands grouped under a very tall arch, end bays with single windows, deep metal cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1907",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Only the lower floors show, at the edges of the lot 6 and lot 9 photographs; the upper design is from the report."
+    "Only the lower floors show, at the edges of the lot 6 and lot 9 photographs; the upper design is from the report.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "photos1980s": false,
    "extraPhotos": [
@@ -662,19 +669,25 @@
      "shows": "left edge: base of No. 7-9",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 658-660",
+    "lastFiling": "1909: Alt 1221-1909 Openings cut through to 5 and 11 East 20th Street."
+   }
   },
   "7503": {
    "address": "40 East 21st Street",
    "storeys": 11,
    "use": "lofts",
    "front": "Narrow brick and limestone loft: brick piers framing spans of four windows with metal spandrels, bracketed metal cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1906-1907",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Seen only at the right edge of the lot 50 photograph, where it looks dark red with light window frames."
+    "Seen only at the right edge of the lot 50 photograph, where it looks dark red with light window frames.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "photos1980s": false,
    "extraPhotos": [
@@ -686,14 +699,19 @@
      "shows": "right edge: upper floors",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 773-774",
+    "lastFiling": "1906-07: NB 496-1906"
+   }
   },
   "7504": {
    "address": "48-52 East 21st Street (also 49 East 20th Street), 260 Park Avenue South, SW corner of E 21st St",
    "storeys": 12,
    "use": "lofts",
    "front": "Light tan loft on E 21st St: a limestone base of three storeys with wide windows between flat piers, a tan brick shaft of paired windows, a stone top floor and a dark deep cornice; bare side wall to the west.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1910-1911",
    "builtSource": "LPC Ladies' Mile district report",
@@ -718,21 +736,28 @@
    ],
    "open": [
     "The one city footprint (1630 m2) reaches Park Avenue South and is much wider than the report's 75 ft building: it may take in a second building outside the district. Check.",
-    "The photograph is filed under the old lot 45."
-   ]
+    "The photograph is filed under the old lot 45.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 780-782",
+    "lastFiling": "1910-11: NB 276-1910"
+   }
   },
   "7505": {
    "address": "141-147 Fifth Avenue, SE corner of E 21st St",
    "storeys": "11 and 12, with a corner dome (district report); 15 in the records",
    "use": "lofts, shops below",
    "front": "Ornate limestone and white brick loft, 5 bays on Fifth, with columns grouped over several floors and strong cornices; a rounded corner at E 21st St topped by a domed drum. Only its south edge is visible.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1896-1900",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
     "Seen only at the left edge of the lot 3 photograph; description from the report.",
-    "Records and game: 15 floors at 50.3 m; report: 11 and 12 storeys plus the dome. A 2006 alteration may account for it; the game may show a flat 15-floor box with no dome."
+    "Records and game: 15 floors at 50.3 m; report: 11 and 12 storeys plus the dome. A 2006 alteration may account for it; the game may show a flat 15-floor box with no dome.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "photos1980s": false,
    "extraPhotos": [
@@ -744,20 +769,26 @@
      "shows": "left edge: part of the south bays",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 268-270",
+    "lastFiling": "1900: NB 927-1898"
+   }
   },
   "7506": {
    "address": "24-26 East 21st Street",
    "storeys": 9,
    "use": "store and offices",
    "front": "Tan brick and limestone: two-storey banded stone base with a broken-pediment central doorway, three segmental arches at the third floor, four brick floors, two-storey top with pilasters and a metal cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Gramercy Building",
    "built": "1903-1904",
    "builtSource": "LPC Ladies' Mile district report",
    "open": [
-    "Only part of the front shows, beside No. 28 and No. 22."
+    "Only part of the front shows, beside No. 28 and No. 22.",
+    "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "photos1980s": false,
    "extraPhotos": [
@@ -769,7 +800,12 @@
      "shows": "right: lower floors beside No. 28",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 765-766",
+    "lastFiling": "1903-04: NB 424-1903"
+   }
   },
   "7508": {
    "address": "254 Park Avenue South, NW corner of E 20th St",

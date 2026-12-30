@@ -277,9 +277,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign at street level, not legible."
+   "1980s sign at street level, not legible.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -323,10 +324,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Storeys and window bays cannot be counted for certain at this angle.",
-   "Broadway front not photographed."
+   "Broadway front not photographed.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -424,9 +426,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "No photograph of its own (old lot 40): storeys and top not readable. It looks lower than No. 206 although the record gives 19.1 m against 20.9 m."
+   "No photograph of its own (old lot 40): storeys and top not readable. It looks lower than No. 206 although the record gives 19.1 m against 20.9 m.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The third storey and the roof edge were made plainer between about 1938 and 1981, year not known."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -470,8 +473,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -494,6 +499,9 @@
   "footprint": "as in the game",
   "use": "shop below, lofts",
   "front": "Narrow front with banded light brick side piers, a wide window on four floors with dark red spandrels, a top floor of 3 small windows under a deep dark cornice; large framed second-floor window, shop front below.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -507,9 +515,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The record gives 8 storeys (30 m); the photograph shows 7, as does a 2011 filing."
+   "The record gives 8 storeys (30 m); the photograph shows 7, as does a 2011 filing.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -651,9 +660,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Photograph very dark: storeys, bays and base not readable."
+   "Photograph very dark: storeys, bays and base not readable.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

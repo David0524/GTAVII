@@ -100,12 +100,13 @@
    "storeys": "12 (records)",
    "use": "offices, lofts",
    "front": "Very narrow tall front of white terracotta with one wide bay of grouped windows per floor, Gothic-style detail and a large arched opening at the base.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1912-1913",
    "builtSource": "landmark building database (LPC)",
    "open": [
-    "1980s sign at street level, not legible."
+    "1980s sign at street level, not legible.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -120,14 +121,15 @@
    "storeys": "12 (records)",
    "use": "offices",
    "front": "Light limestone Classical Revival block: banded rusticated base of about two storeys with a heavy cornice, a shaft of regular windows between piers, further cornice bands and a top cornice; long side on W 25th St.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Townsend Building",
    "built": "1896-1897",
    "builtSource": "landmark building database (LPC)",
    "open": [
     "Storeys and window bays cannot be counted for certain at this angle.",
-    "Broadway front not photographed."
+    "Broadway front not photographed.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -175,7 +177,7 @@
    "storeys": "3 very tall floors (bank hall of 1913)",
    "use": "offices",
    "front": "Narrow light limestone front with a very large arched opening in the lower storeys and small windows above it; seen only at the edge of the photographs of No. 202 and No. 206.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "bins": [
     "1015620"
@@ -184,7 +186,8 @@
    "builtSource": "landmark building database (LPC)",
    "shows": "edge of the neighbour's photograph",
    "open": [
-    "No photograph of its own (old lot 40): storeys and top not readable. It looks lower than No. 206 although the record gives 19.1 m against 20.9 m."
+    "No photograph of its own (old lot 40): storeys and top not readable. It looks lower than No. 206 although the record gives 19.1 m against 20.9 m.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The third storey and the roof edge were made plainer between about 1938 and 1981, year not known."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -199,7 +202,7 @@
    "storeys": 5,
    "use": "shop below, floors above",
    "front": "Narrow light stone front, 3 bays (narrow, wide, narrow) of double-hung windows on three upper floors, a wide second-floor window over a dark shop front; bracketed cornice with a triangular pediment.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1856-1857, altered 1892",
    "builtSource": "landmark building database (LPC)",
@@ -209,20 +212,27 @@
     "date": "1856-57",
     "storeys": "5",
     "materials": "Limestone and terra-cotta (Fifth Avenue); brick and brownstone (Broadway)"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "42": {
    "address": "208 Fifth Avenue",
    "storeys": 7,
    "use": "shop below, lofts",
    "front": "Narrow front with banded light brick side piers, a wide window on four floors with dark red spandrels, a top floor of 3 small windows under a deep dark cornice; large framed second-floor window, shop front below.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1893-1894",
    "builtSource": "landmark building database (LPC)",
    "open": [
-    "The record gives 8 storeys (30 m); the photograph shows 7, as does a 2011 filing."
-   ]
+    "The record gives 8 storeys (30 m); the photograph shows 7, as does a 2011 filing.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
+   }
   },
   "43": {
    "address": "210 Fifth Avenue",
@@ -291,7 +301,7 @@
    "storeys": "16 (records)",
    "use": "offices",
    "front": "Tall block of marble, brick and terracotta: a two-story banded limestone base with an arched entrance in the middle, a shaft with a banded, rounded-looking corner and rows of paired windows, a copper cornice, and a richly ornamented light top with arched and pedimented windows. Dark only because the photograph has it in shade.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "bins": [
     "1015625"
@@ -300,7 +310,8 @@
    "built": "1896-1897",
    "builtSource": "landmark building database (LPC)",
    "open": [
-    "Photograph very dark: storeys, bays and base not readable."
+    "Photograph very dark: storeys, bays and base not readable.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",

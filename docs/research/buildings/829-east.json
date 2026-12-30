@@ -79,10 +79,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "1980s signs: 'Broadway Trade Center' on the roof-edge sign; an illegible tenant directory below it.",
-   "The demolition filing of 2015 gives 2 storeys, 24 ft, which fits."
+   "The demolition filing of 2015 gives 2 storeys, 24 ft, which fits.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "wrong building",
   "why": "The game has an invented four-storey tenement 15.2 m high. A two-storey commercial building, 9.4 m, stood here: shops, a big sign board, one floor of windows and a sign on the roof."
@@ -128,10 +129,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Four rows of windows show above the base; the caption hides the ground floor. The game has 6 floors (23 m) and 7 floors (25 m) here; the tax lot record today says 5.",
-   "The photograph does not show where the two buildings join, or whether the refaced front also covers No. 17 W 27th St."
+   "The photograph does not show where the two buildings join, or whether the refaced front also covers No. 17 W 27th St.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. Fronts of 1959."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -213,9 +215,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The photograph is dark at the bottom and steeply angled; storeys and ornament are approximate. 1980s sign at the ground floor, not legible."
+   "The photograph is dark at the bottom and steeply angled; storeys and ornament are approximate. 1980s sign at the ground floor, not legible.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -259,10 +262,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "A bus hides the ground floor and the second storey; three window floors are seen above it, five storeys as in the records.",
-   "A painted sign board on a dark wall shows beside the side front."
+   "A painted sign board on a dark wall shows beside the side front.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -306,9 +310,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign board over the shop, first word apparently 'Turner', rest not legible."
+   "1980s sign board over the shop, first word apparently 'Turner', rest not legible.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -391,10 +396,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The photograph shows 4 tall storeys; the game has 6 floors (19 m) and the tax lot today says 5. A 2013 filing raised it from 4 storeys, 70 ft, to 6 storeys, 87 ft.",
-   "1980s sign: 'C. T. Han & Co.' (middle name uncertain)."
+   "1980s sign: 'C. T. Han & Co.' (middle name uncertain).",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -438,8 +444,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -482,8 +490,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -526,9 +536,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign on the awning, script lettering, not legible with certainty."
+   "1980s sign on the awning, script lettering, not legible with certainty.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -572,9 +583,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign: 'India Imports Inc.' (reading uncertain). A 2016 filing planned to raise the height from 54 ft to 65 ft."
+   "1980s sign: 'India Imports Inc.' (reading uncertain). A 2016 filing planned to raise the height from 54 ft to 65 ft.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -618,9 +630,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign: 'Y & H Merchandise Co.' (first letters uncertain)."
+   "1980s sign: 'Y & H Merchandise Co.' (first letters uncertain).",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -664,9 +677,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s signs: 'Fifth Ave. Photo Shop', 'Maroun Fashion' (partly read)."
+   "1980s signs: 'Fifth Ave. Photo Shop', 'Maroun Fashion' (partly read).",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -710,8 +724,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -754,10 +770,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Seen only as a sliver at the right edge of the lot 47 photograph; bays, windows and base not visible. Storeys from the records.",
-   "Footprint record 1080711 is taken to be No. 12 from its position beside No. 10."
+   "Footprint record 1080711 is taken to be No. 12 from its position beside No. 10.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

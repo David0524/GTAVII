@@ -506,10 +506,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The game has 15 floors at 56 m against 12 storeys: check the height.",
-   "Exact count not possible at this angle."
+   "Exact count not possible at this angle.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -553,8 +554,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -597,8 +600,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -641,9 +646,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign: a computer supplies firm."
+   "1980s sign: a computer supplies firm.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -667,6 +673,9 @@
   "footprint": "as in the game",
   "use": "lofts, shops below",
   "front": "Dark brick and stone Renaissance Revival front with a tall central group of windows between slim columns, small top-floor windows, heavy cornice; banded base.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -680,10 +689,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Very dark photograph: storeys and bays not countable.",
-   "The game has 8 floors at 26.7 m."
+   "The game has 8 floors at 26.7 m.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -727,9 +737,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Bay count from the upper floors only; the lower floors are very dark."
+   "Bay count from the upper floors only; the lower floors are very dark.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -773,9 +784,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The game and tax record differ on levels: game 4 floors at 17 m, photograph 3 storeys."
+   "The game and tax record differ on levels: game 4 floors at 17 m, photograph 3 storeys.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -819,9 +831,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Height in 1974: the city record of 16.4 m was taken with the added story, so the house was lower."
+   "Height in 1974: the city record of 16.4 m was taken with the added story, so the house was lower.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -865,8 +878,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The cornice was taken off between about 1938 and 1981, year not known: it may still have been there in 1974."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -926,6 +941,9 @@
   "footprint": "as in the game",
   "use": "shop below, floors above",
   "front": "Red brick house front, 2 bays of double-hung windows on three upper floors, one wide industrial window on the second floor; sign and shop window below.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -939,9 +957,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign: 'Lloyd Trading Ltd'."
+   "1980s sign: 'Lloyd Trading Ltd'.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -985,10 +1004,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Storeys not countable in the photograph. A 2009 filing (signed off) raised 9 storeys, 123 ft, to 11, 135 ft; the tax record and game show the raised state.",
-   "The silhouette could not confirm the lower height: needs another photograph."
+   "The silhouette could not confirm the lower height: needs another photograph.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "wrong front",
   "why": "The game has 11 floors at 41.1 m, the height after a 2009 alteration. In 1974 it was 9 storeys, 123 ft."
@@ -1032,8 +1052,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -1104,6 +1126,9 @@
   "footprint": "as in the game",
   "use": "electronics shop below, floors above",
   "front": "Rock-faced light stone Romanesque Revival front, 3 bays of windows on three upper floors, the middle floor under a broad flat arch; signs and roll-down shutter below.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1117,9 +1142,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign: an electronics firm."
+   "1980s sign: an electronics firm.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1163,8 +1189,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -1207,9 +1235,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Photograph dark: color, windows, base and storeys not readable."
+   "Photograph dark: color, windows, base and storeys not readable.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1253,10 +1282,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "1980s signs: 'Trans Atlanta Imports', 'Imperial' (crystal and china).",
-   "The ground floor is cut off, so the storey count is not certain."
+   "The ground floor is cut off, so the storey count is not certain.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1302,9 +1332,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "D",
   "openQuestions": [
-   "The front of 1974: no picture found."
+   "The front of 1974: no picture found.",
+   "TRAP: the flat front with ribbon windows in the 1980s photograph was made in about 1981-82 (LP-2097). The front of 1974 is not known; do not build this one as proven."
   ],
   "verdict": "wrong front",
   "why": "The flat granite front dates from 1981-82; in 1974 an older front stood here, not seen yet."
@@ -1348,9 +1379,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s signs: a lamp firm and a number sign '226'."
+   "1980s signs: a lamp firm and a number sign '226'.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1394,8 +1426,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -1438,9 +1472,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s signs: several import and electronics firms."
+   "1980s signs: several import and electronics firms.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. Front of ceramic panels of 1947."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1484,9 +1519,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Window bays not countable."
+   "Window bays not countable.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1579,9 +1615,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Count taken from the records; the photograph agrees roughly."
+   "Count taken from the records; the photograph agrees roughly.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1625,8 +1662,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -1669,8 +1708,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -1713,9 +1754,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Very dark: storeys and bays not countable."
+   "Very dark: storeys and bays not countable.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The cornice was replaced by a stucco band, date in the report misprinted (\"c.1891 - 2001\")."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1759,8 +1801,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The fire escape on the front was added between about 1938 and 1981."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -1803,9 +1847,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Dark: storeys not countable."
+   "Dark: storeys not countable.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The cornice is gone, date not known: it may still have been there in 1974."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1849,9 +1894,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Very dark: storeys and bays not countable."
+   "Very dark: storeys and bays not countable.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1895,8 +1941,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The cornice was taken off between about 1938 and 1981, year not known: it may still have been there in 1974."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

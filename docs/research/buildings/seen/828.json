@@ -249,13 +249,14 @@
    "storeys": "12 (records); about 12 levels read in the photograph",
    "use": "loft building",
    "front": "Tall Beaux-Arts loft: banded stone base of about three floors, brick shaft with stacked windows between piers, light top floors and cornice; dark brick side wall.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1908-1909",
    "builtSource": "landmark building database (LPC)",
    "open": [
     "The game has 15 floors at 56 m against 12 storeys: check the height.",
-    "Exact count not possible at this angle."
+    "Exact count not possible at this angle.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -270,7 +271,7 @@
    "storeys": 5,
    "use": "shop below, lofts",
    "front": "Cream banded masonry front with one wide bay: three upper floors of dark steel ribbon windows, a tall framed second-floor opening, shop front below.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "mid-19th century, refronted 1919",
@@ -280,14 +281,17 @@
     "date": "1919",
     "storeys": "5",
     "materials": "Brick and cast stone"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "14": {
    "address": "33 West 26th Street",
    "storeys": 5,
    "use": "shop below, lofts",
    "front": "Cream banded masonry front, twin of No. 35: one wide ribbon window on each of four upper floors, flat parapet, shop front with signs.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "mid-19th century, refronted 1919-1920",
@@ -297,19 +301,23 @@
     "date": "1919-20",
     "storeys": "5",
     "materials": "Brick and cast stone"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "15": {
    "address": "31 West 26th Street",
    "storeys": 6,
    "use": "shop below, floors above",
    "front": "Light brick front with 3 full-height piers framing 2 bays of double-hung windows, small paired top windows under a bracketed cornice; dark second floor and shop with a long sign.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "mid-19th century, altered 1903",
    "open": [
-    "1980s sign: a computer supplies firm."
+    "1980s sign: a computer supplies firm.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -324,27 +332,32 @@
    "storeys": "7 (records)",
    "use": "lofts, shops below",
    "front": "Dark brick and stone Renaissance Revival front with a tall central group of windows between slim columns, small top-floor windows, heavy cornice; banded base.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "name": "Von Hoffman",
    "built": "1893-1894",
    "open": [
     "Very dark photograph: storeys and bays not countable.",
-    "The game has 8 floors at 26.7 m."
-   ]
+    "The game has 8 floors at 26.7 m.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
+   }
   },
   "17": {
    "address": "25-27 West 26th Street",
    "storeys": 7,
    "use": "lofts, shops below",
    "front": "Red brick front with light stone trim, about 7 bays: a row of small windows under a deep cornice, a floor of round-arched windows with stone hoods, further floors between sill courses; dark base.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1886-1887, altered 1909",
    "open": [
-    "Bay count from the upper floors only; the lower floors are very dark."
+    "Bay count from the upper floors only; the lower floors are very dark.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -359,12 +372,13 @@
    "storeys": 3,
    "use": "house",
    "front": "Red brick house, 3 bays of double-hung windows on two upper floors, a plain light-edged cornice; ground floor with a wide multi-pane window and an arched doorway with fanlight, up a short stoop.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1880-1881, altered 1922",
    "open": [
-    "The game and tax record differ on levels: game 4 floors at 17 m, photograph 3 storeys."
+    "The game and tax record differ on levels: game 4 floors at 17 m, photograph 3 storeys.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -379,12 +393,13 @@
    "storeys": "2 and a basement in 1974; the third is an addition of 1991",
    "use": "house",
    "front": "Queen Anne front of red brick with light stone trim around the windows, a corbelled cornice with a small central gable; lower floors hidden by a street tree.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1880-1881",
    "open": [
-    "Height in 1974: the city record of 16.4 m was taken with the added story, so the house was lower."
+    "Height in 1974: the city record of 16.4 m was taken with the added story, so the house was lower.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -400,7 +415,7 @@
    "storeys": 5,
    "use": "shop below, floors above",
    "front": "Dark brick and stone front, 3 bays: arched top windows under a light striped parapet with a small round ornament, two floors of double-hung windows, a wide second-floor window; shutters and signs at street level.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "mid-19th century, altered 1886",
@@ -410,7 +425,10 @@
     "date": "",
     "storeys": "5",
     "materials": "Brick and limestone"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The cornice was taken off between about 1938 and 1981, year not known: it may still have been there in 1974."
+   ]
   },
   "22": {
    "address": "15-17 West 26th Street",
@@ -438,20 +456,24 @@
    "storeys": 5,
    "use": "shop below, floors above",
    "front": "Red brick house front, 2 bays of double-hung windows on three upper floors, one wide industrial window on the second floor; sign and shop window below.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "about 1850, altered about 1900",
    "open": [
-    "1980s sign: 'Lloyd Trading Ltd'."
-   ]
+    "1980s sign: 'Lloyd Trading Ltd'.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
+   }
   },
   "25": {
    "address": "1141-1143 Broadway, NW corner of W 26th St",
    "storeys": 9,
    "use": "offices or hotel",
    "front": "Narrow corner block of brick and terracotta of 1926-27, three bays on Broadway and a cut-off corner: a two-story banded terracotta base with a toothed ledge, groups of windows above, a serrated roof edge. Color not seen: the photograph has it in deep shade.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "wrong front",
    "builtSource": "landmark building database (LPC)",
    "heightM": 37.5,
@@ -459,7 +481,8 @@
    "built": "1926-1927",
    "open": [
     "Storeys not countable in the photograph. A 2009 filing (signed off) raised 9 storeys, 123 ft, to 11, 135 ft; the tax record and game show the raised state.",
-    "The silhouette could not confirm the lower height: needs another photograph."
+    "The silhouette could not confirm the lower height: needs another photograph.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -474,7 +497,7 @@
    "storeys": 5,
    "use": "shops below, floors above",
    "front": "Gray painted brick house, 3 bays of double-hung windows with hoods on three upper floors, the top ones small, under a dark cornice; second floor and ground floor covered in signs and shop windows.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1854, altered about 1900",
@@ -484,7 +507,10 @@
     "date": "1854",
     "storeys": "5",
     "materials": "Brick"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "28": {
    "address": "1147 Broadway",
@@ -514,20 +540,24 @@
    "storeys": 4,
    "use": "electronics shop below, floors above",
    "front": "Rock-faced light stone Romanesque Revival front, 3 bays of windows on three upper floors, the middle floor under a broad flat arch; signs and roll-down shutter below.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "mid-19th century, refronted 1886",
    "open": [
-    "1980s sign: an electronics firm."
-   ]
+    "1980s sign: an electronics firm.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
+   }
   },
   "33": {
    "address": "1140-1146 Broadway, NE corner of W 26th St",
    "storeys": "16 (records)",
    "use": "offices, showrooms",
    "front": "Tall light terracotta Neoclassical block: three-storey base with large windows under a strong cornice, a shaft of closely spaced piers with paired windows, a decorated top and cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "name": "Lowell Building",
@@ -538,20 +568,24 @@
     "date": "1914-16",
     "storeys": "16",
     "materials": "Steel frame with terra-cotta facing"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "35": {
    "address": "218-220 Fifth Avenue, NW corner of W 26th St",
    "storeys": "21 (records)",
    "use": "offices",
    "front": "Very tall neo-Gothic tower with continuous close-set piers, seen as a dark mass against the sky.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "name": "Croisic Building",
    "built": "1910-1912, altered 1925",
    "open": [
-    "Photograph dark: color, windows, base and storeys not readable."
+    "Photograph dark: color, windows, base and storeys not readable.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -566,13 +600,14 @@
    "storeys": "6 (records); 4 window levels read above the sign band",
    "use": "import shops and showrooms",
    "front": "Narrow Beaux-Arts front with light stone side piers, a tall dark iron bay with a curved window over three floors, a row of small attic windows and a bracketed cornice; large shop signs below.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "about 1912",
    "open": [
     "1980s signs: 'Trans Atlanta Imports', 'Imperial' (crystal and china).",
-    "The ground floor is cut off, so the storey count is not certain."
+    "The ground floor is cut off, so the storey count is not certain.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -587,12 +622,13 @@
    "storeys": 6,
    "use": "shop below, offices",
    "front": "Flat light stone front with one wide ribbon window on each of four upper floors over a dark two-level base.",
-   "confidence": "C",
+   "confidence": "D",
    "verdict": "wrong front",
    "builtSource": "landmark building database (LPC)",
    "built": "mid-19th century",
    "open": [
-    "The front of 1974: no picture found."
+    "The front of 1974: no picture found.",
+    "TRAP: the flat front with ribbon windows in the 1980s photograph was made in about 1981-82 (LP-2097). The front of 1974 is not known; do not build this one as proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -611,12 +647,13 @@
    "storeys": "6 (records); 5 read, top cut off",
    "use": "shops and showrooms",
    "front": "White painted stucco front, 2 bays of segmental-headed windows on the upper floors over a dark two-level showroom front with an eagle ornament; large sign over the ground floor.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1852-1853, altered 1871",
    "open": [
-    "1980s signs: a lamp firm and a number sign '226'."
+    "1980s signs: a lamp firm and a number sign '226'.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -631,7 +668,7 @@
    "storeys": "20 (records)",
    "use": "offices, showrooms",
    "front": "Tall light gray wedge-shaped tower: stone base of about two floors, a long shaft of paired windows between piers, ornamented top floors and cornice; narrow end on Fifth Avenue.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "name": "Victoria Building",
@@ -642,14 +679,17 @@
     "date": "1912-15",
     "storeys": "20 and penthouse",
     "materials": "Steel frame with granite, brick, and terra-cotta facing"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "51#1": {
    "address": "1151 Broadway",
    "storeys": 4,
    "use": "import shops",
    "front": "Narrow front of 1947 in pale ceramic tile over the brick: one wide window band on each of three upper floors, shop signs between them, a stepped parapet; open shop below.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "bins": [
@@ -657,7 +697,8 @@
    ],
    "built": "mid-19th century, refronted 1924",
    "open": [
-    "1980s signs: several import and electronics firms."
+    "1980s signs: several import and electronics firms.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. Front of ceramic panels of 1947."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -673,7 +714,7 @@
    "storeys": "3",
    "use": "shop below, floors above",
    "front": "Narrow worn red-brown brick house of about 1850, three bays: two-over-two windows with brownstone sills and lintels on two upper floors, a wooden cornice with teeth and egg-and-dart; roll-down shutter below. In the 1980s a dark panel covered the second floor.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "bins": [
@@ -682,7 +723,8 @@
    "built": "about 1849-1851, altered 1916",
    "shows": "partial front beside No. 1151",
    "open": [
-    "Window bays not countable."
+    "Window bays not countable.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -725,12 +767,13 @@
    "storeys": 18,
    "use": "loft and office building",
    "front": "Tall neo-Gothic block: large two-storey base opening, a shaft of closely set windows between slim piers, decorated top floors and cornice; plain light side wall.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1912-1913",
    "open": [
-    "Count taken from the records; the photograph agrees roughly."
+    "Count taken from the records; the photograph agrees roughly.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -745,7 +788,7 @@
    "storeys": "12 (records); about 12 read",
    "use": "loft building",
    "front": "Narrow dark Beaux-Arts loft with one bay of grouped windows per floor, a cornice below the top floor and another at the roof.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1908",
@@ -755,14 +798,17 @@
     "date": "1908",
     "storeys": "12",
     "materials": "Steel frame with limestone, brick and terra-cotta facing"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "60": {
    "address": "20 West 27th Street",
    "storeys": 6,
    "use": "loft building",
    "front": "Narrow front with a dark metal bay of 3-light windows over the upper floors between light stone piers, a small iron railing on the top floor and a deep dark cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1910-1911",
@@ -772,19 +818,23 @@
     "date": "1910-11",
     "storeys": "6",
     "materials": "Steel frame with brick, cast-iron and limestone facing"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ]
   },
   "61": {
    "address": "22-24 West 27th Street",
    "storeys": "12 (records)",
    "use": "loft building",
    "front": "Tall dark Beaux-Arts loft seen at a steep angle: banded stone base, rows of windows between piers, bracketed cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1909",
    "open": [
-    "Very dark: storeys and bays not countable."
+    "Very dark: storeys and bays not countable.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The cornice was replaced by a stucco band, date in the report misprinted (\"c.1891 - 2001\")."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -799,7 +849,7 @@
    "storeys": 7,
    "use": "apartments or lofts",
    "front": "Light stone and brick front, 2 bays of double-hung windows, a black fire escape with a balcony on every upper floor, dark cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1900-1901",
@@ -809,19 +859,23 @@
     "date": "1900-01",
     "storeys": "7",
     "materials": "Limestone and brick"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The fire escape on the front was added between about 1938 and 1981."
+   ]
   },
   "64": {
    "address": "28-32 West 27th Street",
    "storeys": "12 (records)",
    "use": "loft building",
    "front": "Tall loft with a base of large arched openings, red-brown brick piers and wide window groups above, top cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1908-1909",
    "open": [
-    "Dark: storeys not countable."
+    "Dark: storeys not countable.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The cornice is gone, date not known: it may still have been there in 1974."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -836,12 +890,13 @@
    "storeys": "12 (records)",
    "use": "loft building",
    "front": "Tall loft with continuous light piers and grouped windows over a banded base.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1911-1912",
    "open": [
-    "Very dark: storeys and bays not countable."
+    "Very dark: storeys and bays not countable.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -856,7 +911,7 @@
    "storeys": "12 (records)",
    "use": "loft building",
    "front": "Light gray stone loft: two-storey base under a strong cornice, rows of small regular windows with thin courses every few floors, an ornamented top and cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "built": "1909-1910",
@@ -866,7 +921,10 @@
     "date": "1909-10",
     "storeys": "12",
     "materials": "Steel frame with limestone, brick and terra-cotta facing"
-   }
+   },
+   "open": [
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. The cornice was taken off between about 1938 and 1981, year not known: it may still have been there in 1974."
+   ]
   },
   "75": {
    "address": "50 West 27th Street",

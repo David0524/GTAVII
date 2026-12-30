@@ -11,13 +11,14 @@
    "storeys": 5,
    "use": "shop, floors above",
    "front": "Brownish corner house, 3 bays on Fifth: the second and third floors form one composition with a large round-arched window in the middle third-floor bay, narrow openings beside it and reddish trim; band cornice, then two floors of single windows in grayer masonry and a flat cornice. Dark shop front.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "c. 1850, altered 1914",
    "builtSource": "landmark record (LPC)",
    "open": [
     "The E 27th St side is in shadow and not readable.",
-    "1980s sign: a small white sign in the second-floor middle window."
+    "1980s sign: a small white sign in the second-floor middle window.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. In 1974 the third-storey show windows and the old brownstone ornament were still there."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -26,21 +27,34 @@
     "storeys": "5",
     "materials": "Brownstone with cement-stucco facing"
    },
-   "changes": "1974: new shop fronts on Fifth Avenue and E 27th Street (LP-2097)."
+   "changes": "1974: new shop fronts on Fifth Avenue and E 27th Street (LP-2097).",
+   "shops1974": [
+    {
+     "place": "233 Fifth Avenue, corner of E 27th",
+     "name": "India Nepal, Inc.",
+     "trade": "Indian and Nepalese goods, by the name (not stated)",
+     "source": "LP-2097: new storefronts on Fifth Avenue and E 27th installed 1974 (Alt 204-1974), lessee India Nepal, Inc.",
+     "certain": true
+    }
+   ]
   },
   "2": {
    "address": "235-237 Fifth Avenue",
    "storeys": 7,
    "use": "offices, shop below",
    "front": "Light stone front with one wide group of several windows on each floor, divided by thin piers, much of it in deep shade; flat top with an uneven roofline behind.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1911-1912",
    "builtSource": "landmark record (LPC)",
    "open": [
     "Photograph very dark: base, shop front and ornament cannot be read.",
-    "Landmark record: Neoclassical limestone, Trowbridge & Ackermann."
-   ]
+    "Landmark record: Neoclassical limestone, Trowbridge & Ackermann.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
+   }
   },
   "4": {
    "address": "239-241 Fifth Avenue",
@@ -116,13 +130,14 @@
    "storeys": 12,
    "use": "hotel",
    "front": "Beaux-Arts: three-storey light rusticated limestone base with arched openings and a cornice band; dark brick shaft with rows of windows and small projecting balconies; light ornamented top floors. Plain tan brick west side wall shows above No. 1.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1903-1905, altered 1914",
    "builtSource": "landmark record (LPC)",
    "name": "The Broztell",
    "open": [
-    "Number of bays cannot be counted for certain at this angle."
+    "Number of bays cannot be counted for certain at this angle.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -220,14 +235,15 @@
    "storeys": 13,
    "use": "hotel",
    "front": "Beaux-Arts: light rusticated limestone base of about three storeys with a cornice; dark brick shaft with stacked projecting bays and balconies and light stone window surrounds; deep projecting cornice at the top.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1904-1905 (hotel), 1912 (annex)",
    "builtSource": "landmark record (LPC)",
    "name": "The Prince George and annex",
    "open": [
     "Only one of the two street fronts is photographed (caption reads East 28); the other, and which part is the 1912 annex, are not compared.",
-    "1980s sign: red awning at street level."
+    "1980s sign: red awning at street level.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -242,13 +258,14 @@
    "storeys": 12,
    "use": "hotel",
    "front": "Beaux-Arts: white rusticated limestone base of about three storeys, arched openings and doorway on the ground floor, rectangular windows above, two cornice bands; dark brick shaft with many windows and columns of projecting bays up to a heavy cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1904",
    "builtSource": "landmark record (LPC)",
    "name": "The Latham",
    "open": [
-    "A bus hides part of the ground floor."
+    "A bus hides part of the ground floor.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -263,13 +280,14 @@
    "storeys": 24,
    "use": "offices",
    "front": "Tall tower that steps back many times to a narrow crown; photographed almost in silhouette, so material, windows and ornament cannot be read.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1926-1927",
    "builtSource": "landmark record (LPC)",
    "open": [
     "Landmark record: neo-Gothic limestone, George F. Pelham; not visible in this photograph.",
-    "Storeys cannot be counted; 24 is from the records."
+    "Storeys cannot be counted; 24 is from the records.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",

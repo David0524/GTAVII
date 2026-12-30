@@ -26,7 +26,15 @@
    "materials": "Brownstone with cement-stucco facing"
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "place": "233 Fifth Avenue, corner of E 27th",
+    "name": "India Nepal, Inc.",
+    "trade": "Indian and Nepalese goods, by the name (not stated)",
+    "source": "LP-2097: new storefronts on Fifth Avenue and E 27th installed 1974 (Alt 204-1974), lessee India Nepal, Inc.",
+    "certain": true
+   }
+  ],
   "changes": "1974: new shop fronts on Fifth Avenue and E 27th Street (LP-2097).",
   "photos": [
    {
@@ -38,10 +46,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The E 27th St side is in shadow and not readable.",
-   "1980s sign: a small white sign in the second-floor middle window."
+   "1980s sign: a small white sign in the second-floor middle window.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven. In 1974 the third-storey show windows and the old brownstone ornament were still there."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -65,6 +74,9 @@
   "footprint": "as in the game",
   "use": "offices, shop below",
   "front": "Light stone front with one wide group of several windows on each floor, divided by thin piers, much of it in deep shade; flat top with an uneven roofline behind.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -78,10 +90,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Photograph very dark: base, shop front and ornament cannot be read.",
-   "Landmark record: Neoclassical limestone, Trowbridge & Ackermann."
+   "Landmark record: Neoclassical limestone, Trowbridge & Ackermann.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -228,9 +241,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Number of bays cannot be counted for certain at this angle."
+   "Number of bays cannot be counted for certain at this angle.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -552,10 +566,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Only one of the two street fronts is photographed (caption reads East 28); the other, and which part is the 1912 annex, are not compared.",
-   "1980s sign: red awning at street level."
+   "1980s sign: red awning at street level.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -599,9 +614,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "A bus hides part of the ground floor."
+   "A bus hides part of the ground floor.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -645,10 +661,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Landmark record: neo-Gothic limestone, George F. Pelham; not visible in this photograph.",
-   "Storeys cannot be counted; 24 is from the records."
+   "Storeys cannot be counted; 24 is from the records.",
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

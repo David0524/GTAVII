@@ -240,7 +240,7 @@
    "storeys": 5,
    "use": "not known",
    "front": "Low white stone front between tall neighbors: tall flat pilasters framing long vertical windows over the base, rows of small windows above, and a parapet with small raised points.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "wrong front",
    "heightM": 16.8,
    "built": "1924",
@@ -259,7 +259,8 @@
    "why": "A 2011 filing (signed off) raised this building from 5 storeys, 55 ft, to 6 storeys, 75 ft; the game has 8 floors and 25.3 m, the raised state. In 1974 it was 5 storeys, about 16.8 m.",
    "open": [
     "Identified in the lot 9 photograph by elimination, as the only low building in that row; the ground floor is hidden by buses.",
-    "Records differ: tax record 6 floors, game 8, filing 5 before the addition."
+    "Records differ: tax record 6 floors, game 8, filing 5 before the addition.",
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",

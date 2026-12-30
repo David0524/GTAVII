@@ -23,7 +23,7 @@ Game: integration 9bcaf1b92, WebGL2, 13:00, views in `tools/research/views_fifth
 | 255-257 (3325) | dark brown brick, fire escape | light terracotta frame, two wide bays |
 | 309-311 (428) | red box of 2 storeys | light brick, 5 storeys, 15.2 m |
 | 240 (3295), 256 (1123) | dark gray frames | 240 light painted brick; 256 dark red-brown brick and terra cotta |
-| 224 (617) | dark gray box, fire escape | flat light stone, one ribbon window a floor |
+| 224 (617) | dark gray box, fire escape | front of 1974 NOT KNOWN: the light front with ribbon windows was only made in 1981-82 (LP-2097); do not build that one |
 | 166 (744) | gray brick, fire escape | light stone and buff brick, carved pilasters, stepped gable |
 | 184 (3665) | gray frame with many columns | narrow white terracotta, one wide bay |
 | 306 (1762) | tan-brown brick | dark flat curtain wall |

@@ -1376,6 +1376,11 @@
   "footprint": "as in the game",
   "use": "lofts",
   "front": "Narrow tall stone front, 9 storeys: rusticated base of three storeys with an arched doorway, single windows left and right of a wide middle window, ledges between the groups of floors, arched top; bare light side wall above the low house to the east.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 709-710",
+   "lastFiling": "1901: NB 357-1900"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1397,10 +1402,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Seen only as a narrow strip at the left edge of the lot 30 photograph; most of the description is from the district report.",
-   "The photograph is filed under the old lot 28."
+   "The photograph is filed under the old lot 28.",
+   "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1424,6 +1430,11 @@
   "footprint": "as in the game",
   "use": "lofts",
   "front": "Converted house with a dark brick front: large four-part pivoting metal windows filling the upper floors between brick piers, metal cornice, shop fronts below.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 718-719",
+   "lastFiling": "1909-11: Alt 1978-1909 Removal of entire front and reconstruction of facade out to the building line ."
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1437,10 +1448,11 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The game has 6 floors at 18.3 m; report and records give 4 storeys (with a basement).",
-   "Seen only obliquely and dark at the right edge of the lot 9 photograph."
+   "Seen only obliquely and dark at the right edge of the lot 9 photograph.",
+   "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1464,6 +1476,11 @@
   "footprint": "as in the game",
   "use": "lofts",
   "front": "Narrow tall red-brown brick loft with stone trim: a slightly bowed central bay of metal windows between single side windows, stone top floors and cornice. Bare brick side wall with faded painted signs to the east.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 707-708",
+   "lastFiling": "1907-08: NB 145-1907"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1477,8 +1494,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -1501,6 +1520,11 @@
   "footprint": "as in the game",
   "use": "lofts",
   "front": "Light brick loft banded to look like stone, three bays of three windows; single windows between wide piers; stone base.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 710-711",
+   "lastFiling": "1905-06: NB 393-1905"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1514,9 +1538,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Report (1989): nine storeys with a parapet where the cornice was. Records and game: 11 floors, 40.9 m, after a 2005-2006 alteration. Possibly two floors were added after 1974; not proven, as the top is cut off in the photograph."
+   "Report (1989): nine storeys with a parapet where the cornice was. Records and game: 11 floors, 40.9 m, after a 2005-2006 alteration. Possibly two floors were added after 1974; not proven, as the top is cut off in the photograph.",
+   "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1627,6 +1652,11 @@
   "footprint": "as in the game",
   "use": "offices, showrooms, shops below",
   "front": "Corner block painted light gray, 9 storeys, flat walls with a close grid of windows, grouped in twos and threes on the lower floors; dark thin ledges above the second and the fifth or sixth floor, a dark deep cornice; large shop windows.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 275-278",
+   "lastFiling": "1897-98: Alt 985-1897 Copper cornice raised seventeen inches. Two courses of stone inserted between window lintels and cornice."
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1648,10 +1678,11 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "No photograph on disk. District report: nine storeys, red brick with sandstone trim, painted light gray.",
-   "The photograph is filed under the old lot 39."
+   "The photograph is filed under the old lot 39.",
+   "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

@@ -1217,6 +1217,11 @@
   "footprint": "as in the game",
   "use": "lofts, offices",
   "front": "Light limestone and brick loft of four bays: rusticated stone piers with horizontal joints in the end bays, square-headed windows, a brick ninth floor and an arched top floor under a cornice (the top is from the report).",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+   "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 754-755",
+   "lastFiling": "1903-04: NB 745-1903"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1238,10 +1243,11 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "No photograph of its own (condominium lot, old lot 20); only the lower part is seen at the edge of the lot 19 photograph.",
-   "Report gives 10 storeys, lot.ts 11 floors."
+   "Report gives 10 storeys, lot.ts 11 floors.",
+   "Grade B: the filings listed in LP-1609 (1989) show no change of the front above the shop between 1974 and the 1980s photograph. No picture of 1974 itself; paint, window frames and shop front not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
