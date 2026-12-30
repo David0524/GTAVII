@@ -3,6 +3,7 @@
  * docs/WARDROBE_1974.md §5 (reference ids there); "P" values there are period knowledge.
  * Everything is generic: no brands, no logos, no real insignia.
  */
+import { hexToLab, labToHex } from '../face/skinTone';
 import { Rng } from '../util/rng';
 import { writtenPerson } from '../persons';
 import { outfitFromText } from '../cast';
@@ -246,6 +247,12 @@ function quiet(rng: Rng, hex: string): string {
     : g < 0.5 * r ? ['burgundy', 'suitBrown', 'navy', 'chocolate'] : light ? ['cream', 'beige', 'khaki', 'offWhite'] : ['brownTan', 'khaki', 'suitBrown', 'beige'];
   return jitter(rng, C(rng.pick(pick)), 0.05);
 }
+/** Navy and denim lean to green, not to red: a chance shift of a few points made the trousers of one man in twelve purple, and in a low sun five of fourteen people on one sidewalk
+ *  (oversight, 30 Dec). A strong blue comes down to a work shirt's */
+export function navyNotPurple(hex: string): string {
+  const [L, a, b] = hexToLab(hex); if (!/^#/.test(hex) || b > -5 || a > -b * 1.4) return hex; // (plum and wine stay what they are)
+  const k = Math.min(1, (L < 30 ? 15 : 20) / Math.hypot(a, b)), A = Math.min(a, -b * 0.12); return a === A && k === 1 ? hex : labToHex(L, A * k, b * k);
+}
 /**
  * Everyday 1974: one loud outfit in ten at most, and then one loud piece with quiet ones; half of the shirts that give up their colour
  * become stripes, checks or plaids on a quiet ground. Shoes go with the clothes: no sneakers or work boots under dress trousers or a jacket,
@@ -264,6 +271,7 @@ function calm(o: Outfit, seed: number, age: number, male: boolean) {
     }
     if (f.pattern !== 'solid' && loudness(f.color2) > LOUD && !kept) f.color2 = quiet(rng, f.color2);
   }
+  for (const f of fs) if (f !== o.top.fabric || male) f.color = navyNotPurple(f.color);
   // a business suit is never denim (the draw gave young men's suits their jeans' cloth)
   if (o.outer && o.outer.kind === 'suitJacket' && o.outer.fabric.pattern === 'denim') { Object.assign(o.outer.fabric, { pattern: 'solid', color: jitter(rng, C(rng.pick(['navy', 'charcoal', 'suitBrown', 'suitGrey', 'olive'] as ClothKey[])), 0.04), rough: 0.8, scale: 0.02 }); o.bottom = { ...o.bottom, kind: 'trousers', fabric: o.outer.fabric, flare: CUT.straight }; }
   const s = o.shoes, denim = o.bottom.kind === 'jeans' || o.bottom.kind === 'shorts', dressy = !denim || !!o.outer && o.outer.kind !== 'windbreaker' && o.outer.kind !== 'workJacket' || !!o.tie;
