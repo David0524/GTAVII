@@ -9,5 +9,5 @@ export const SIGN_KINDS: Record<string, number> = {
  'sb5163_g_25_0:1:8': 12,
  'tl3452_1:0:1': 17,
  'fa5025_1:0:6': 12,
- 'tl_1215:0:1': 6,
+ 'tl_1215:0:3': 17,
 };
