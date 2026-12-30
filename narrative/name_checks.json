@@ -5862,6 +5862,31 @@
    "name": "WALL TO ALMOST WALL",
    "verdict": "clear",
    "query": "\"WALL TO ALMOST WALL\" carpets New York"
+  },
+  {
+   "name": "Isidore Propper",
+   "verdict": "clear",
+   "query": "\"Isidore Propper\" New York garment"
+  },
+  {
+   "name": "Clemens Guldener Blouses",
+   "verdict": "clear",
+   "query": "\"Clemens Guldener\" blouses New York"
+  },
+  {
+   "name": "Conway Place Ladies' Apparel",
+   "verdict": "clear",
+   "query": "\"Conway Place\" ladies' apparel New York store"
+  },
+  {
+   "name": "Groschen Engelhaupt",
+   "verdict": "clear",
+   "query": "\"Groschen Engelhaupt\" New York"
+  },
+  {
+   "name": "The Butler's Other Wife",
+   "verdict": "clear",
+   "query": "\"The Butler's Other Wife\" play"
   }
  ]
 }
