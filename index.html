@@ -25,6 +25,11 @@
       #loading img { width: min(360px, 62vw); height: auto; opacity: 0; animation: t74b-in .8s .1s ease-out forwards; }
       #loading i { display: block; width: min(220px, 40vw); height: 2px; background: rgba(224,214,192,.16); position: relative; overflow: hidden; }
       #loading i::after { content: ''; position: absolute; inset: 0; width: 34%; background: #e0d6c0; animation: t74b-run 1.4s ease-in-out infinite; }
+      /* a version's first start (src/engine/firstStart.ts): the line is the real progress, a light runs over it so that it never stands */
+      #loading b { display: none; }
+      #loading.first b { display: block; width: min(220px, 40vw); height: 2px; margin-top: -20px; background: #e0d6c0; transform: scaleX(0); transform-origin: left; transition: transform .25s linear; }
+      #loading.first i::after { opacity: .35; }
+      #loading.first span { color: #e0d6c0; font-size: 17px; line-height: 1.6; text-align: center; min-height: 3.2em; }
       #loading span { color: rgba(224,214,192,.6); }
       @keyframes t74b-in { to { opacity: 1; } }
       @keyframes t74b-run { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
@@ -33,7 +38,7 @@
   </head>
   <body>
     <div id="app"></div>
-    <div id="loading" role="status" aria-label="Tenderloin '74, loading"><img src="%BASE_URL%ui/wordmark.svg" alt="" /><i></i><span>Manhattan · Summer 1974</span></div>
+    <div id="loading" role="status" aria-label="Tenderloin '74, loading"><img src="%BASE_URL%ui/wordmark.svg" alt="" /><i></i><b></b><span>Manhattan · Summer 1974</span></div>
     <!-- Data attribution (ODbL): title-screen footer, full map screen and Credits; not an always-on overlay (user, 2026-11-27). -->
     <script type="module" src="/src/main.ts"></script>
   </body>
