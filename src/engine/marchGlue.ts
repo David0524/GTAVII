@@ -27,7 +27,7 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
     distance() { const h = head(); return h ? dist(h, d.player()) : Infinity; },
     /** each frame: the active step's wish and its key; null when no job runs or the step has none */
     update(dt: number, key: string, wish: MarchWish | null | undefined) {
-      const m = d.sim(); if (!m) return; tryAt -= dt; const off = () => { m.end(); way = gathered = ''; met = false; };
+      const m = d.sim(); if (!m) return; tryAt -= dt; const off = () => { m.end(); way = gathered = ''; met = false; tryAt = 0; };
       if (!wish) { if (way) off(); return; }
       const w = wish.route.join('|'), all = wish.route.map((r) => d.place(r)).filter((q): q is P => !!q);
       // a column that has gathered does not form up again by itself: the next way, or the same one tried again, is a new one. And one that is still far off when it is to stand round her is brought there

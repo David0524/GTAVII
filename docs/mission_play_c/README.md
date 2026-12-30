@@ -21,10 +21,10 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 |---|---|
 | **M23** | **passed**, Low: run 22 (set aa67fdcd0), every step played, quit on Penn's platform and Continue, second choice; first choice in run 20 |
 | **M24** | **passed**, Low: run 19 (set 8), every step played, fight won at the first try with the guard, every picture right. "Refuse", Retry, quit in o3 and Continue: run 18 |
-| M26 | run 11 (Low): every step played with his own legs, fight and chase won at the first try. Not passed: a post over a third of the picture, a call from Delphine with nobody in it (c49, playing now). Quit and Continue: run 8 |
+| **M26** | **passed**, Low: run 14, every step played, fight and chase won at the first try, every speaker in the picture. Quit and Continue: run 8; arrested, Retry: run 12 |
 | M25 | run 4: every step played, Kearney seen. Not passed: the film's car without a body in s1 and s2 (UI has fixed it, 788efcfa6), rain not in the set |
-| M27 | run 6 (Low): every step but o3b, which the bot lost. Locker scene and fight now inside Penn (won with 1 health left). Not passed: Brannock and Delphine from behind (c49, playing now), Delphine nearly black in Rita's on Low |
-| M28 to M32 | M28 run 1: to the end, but there is no march in the game (sim builds it). M29 to M32 not played yet |
+| **M27** | **passed**, Low: run 11, every step played, locker fight won at the first try (health 90 to 61). Other choice, quit at the lockers and Continue: run 7; Retry: runs 5, 8, 10. On Low Delphine stays dark indoors (no spare lamp there); on Medium she can be read (run m27_med) |
+| M28 to M32 | M28 run 2: to the end; Mrs. Pruitt was beaten down in 4 s, nobody passed Nick, a handful in the square (c53, playing now). M29 to M32 not played yet |
 
 ## Found so far (24 Dec)
 - M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
@@ -140,6 +140,16 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - M27 o4: Brannock leans at the wall beside the door Nick comes out of and showed him, and the picture, his back all through the talk. o7: a small back at the lockers for five lines. Both c49.
 - M26 11: fire engine not in that build (c47). A payphone line had nobody in the picture; a lamp post stood before the lens in o7. Both c49.
 - M28 1: Broadway is an ordinary street with cars; the step says a march. Ordered from sim, signs and banner from characters.
+
+## 25 to 30 December: M26 runs 12 to 14, M27 runs 7 to 11, M28 run 2, Low
+
+- M27 o7b: won 3 times in 7 with four men, then lost twice more with three. The next man stood 5 m before her, firing, in the moment the last one fell. Now two seconds between them and they come from
+  up to 14 m (c52); run 11 won at the first try. A step that was lost is one level easier the next time.
+- M27 run 9: Retry under Penn Station put her on top of the concourse, because a slow machine had not built it within 20 s (c51, not yet seen).
+- M26 run 13: "Tackle" stayed away with Teddy 0.1 m from the firebug. Four chases since then: caught at the first press. Cause not known; the bot logs it.
+- Faces indoors had no light at all in normal play (c50). Bars or a counter right before a face: shown from the side (c50).
+- M28 2: sim's march is in. Two movers had Mrs. Pruitt down in 4 s (c53: a third of the harm). The column began a street away from Nick, whose corner was 50 m from Broadway (c53: he stands at Broadway and
+  W 32nd, the line waits for them, they are in the square before him).
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
 
