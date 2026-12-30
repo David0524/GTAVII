@@ -14,7 +14,7 @@
 
 | Id | Name | Age | Occupation | Home | Missions |
 |---|---|---|---|---|---|
-| `char.teddy_arce` | Teodoro “Teddy” Arce | 34 | Night desk clerk, Hotel Corwin | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 1, 2, 3, 4, 5, 7, 9, 10, 12, 14, 15, 18, 19, 21, 22, 25, 26, 28, 29, 32 |
+| `char.teddy_arce` | Teodoro “Teddy” Arce | 34 | Night desk clerk, Hotel Corwin | Hotel Corwin, W 31st St (Broadway–6th Ave) | 1, 2, 3, 4, 5, 7, 9, 10, 12, 14, 15, 18, 19, 21, 22, 25, 26, 28, 29, 32 |
 | `char.delphine_moore` | Delphine Moore | 29 | Works the Eighth Ave strip and the midtown hotel bars | Delphine's building, Penn South, W 27th St (8th Ave–9th Ave) | 6, 8, 9, 11, 12, 13, 17, 18, 22, 23, 26, 27, 28, 31, 32 |
 | `char.nick_varelas` | Nikos “Nick” Varelas | 51 | Owner of Varelas & Co. (fur manufacturing and cold storage) | The Varelas apartment building, Madison Ave & E 37th St | 15, 16, 17, 18, 20, 21, 22, 24, 27, 28, 30, 32 |
 
@@ -27,23 +27,23 @@
 | `char.dennis_wurtz` | Lt. Dennis Wurtz | 49 | Lieutenant commanding the plainclothes 'conditions' team at Midtown Central (invented unit) | off map | 8, 11, 13, 18, 22, 23, 26, 27, 32 |
 | `char.ruth_calloway` | Ruth Calloway | 38 | Investigator with the Special Prosecutor's office (a real institution, though she is invented and holds no real post) | off map | 12, 21, 22, 24, 28, 29, 32 |
 | `char.augie_lomax` | August “Augie” Lomax | 58 | Dispatcher-boss of the Seventh Avenue Carriers' Association (invented trucking combine) | off map | 4, 14, 16, 20, 24, 30 |
-| `char.carmen_arce` | Carmen Arce | 61 | Sewing-machine operator at Feld Frocks, W 37th St | Penn South co-op (Carmen's building), W 26th St & 8th Ave | 2, 7, 19, 25, 28 |
-| `char.odessa_pruitt` | Odessa Pruitt | 67 | Retired hotel laundress (thirty years in a big hotel's laundry) | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 19, 26, 28, 30 |
+| `char.carmen_arce` | Carmen Arce | 61 | Sewing-machine operator at Feld Frocks, W 37th St | Penn South co-op, W 26th St & 8th Ave | 2, 7, 19, 25, 28 |
+| `char.odessa_pruitt` | Odessa Pruitt | 67 | Retired hotel laundress (thirty years in a big hotel's laundry) | Hotel Corwin, W 31st St (Broadway–6th Ave) | 2, 19, 26, 28, 30 |
 | `char.ray_bauer` | Ray Bauer | 44 | Operates three peep and game arcades on 42nd St and Eighth Ave and the bar concession at two Eighth Ave hotels | off map | 8, 11, 13, 22, 27 |
 | `char.eleni_varelas` | Eleni Varelas | 48 | Keeps the books at Varelas & Co. | The Varelas apartment building, Madison Ave & E 37th St | 16, 18, 20, 30 |
 | `char.jung_ho_baek` | Baek Jung-ho (“Mr. Baek”) | 41 | Co-owner with his wife of Seoul Star Imports, a wig and handbag wholesaler on W 29th St | off map | 4, 10, 16, 28, 30 |
-| `char.tina_mercado` | Tina Mercado | 34 | Works the Eighth Ave strip | Hotel Arden (and its lobby bar), W 39th St & 8th Ave | 6, 9, 11, 13, 23, 27, 31 |
+| `char.tina_mercado` | Tina Mercado | 34 | Works the Eighth Ave strip | Hotel Arden, W 39th St & 8th Ave | 6, 9, 11, 13, 23, 27, 31 |
 | `char.yiannis_doukas` | Yiannis Doukas | 44 | Head cutter at Varelas & Co. | off map | 15, 18, 28, 30 |
 
 ### Secondary characters (26)
 
 | Id | Name | Age | Occupation | Home | Missions |
 |---|---|---|---|---|---|
-| `char.walter_hollis` | Walter Hollis | 74 | Retired | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 7, 19 |
+| `char.walter_hollis` | Walter Hollis | 74 | Retired | Hotel Corwin, W 31st St (Broadway–6th Ave) | 2, 7, 19 |
 | `char.manny_soto` | Manuel “Manny” Soto | 58 | Corwin day clerk (07:00–15:00) | off map | 2, 19, 26 |
-| `char.bernard_ostrow` | Bernard Ostrow | 69 | Retired court stenographer | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 21, 29 |
-| `char.inez_rivera` | Inez Rivera | 31 | Placed at the Corwin by the welfare department with her elderly mother | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 26 |
-| `char.gus_wilkie` | Gus Wilkie | 55 | Corwin superintendent | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 19, 26 |
+| `char.bernard_ostrow` | Bernard Ostrow | 69 | Retired court stenographer | Hotel Corwin, W 31st St (Broadway–6th Ave) | 2, 21, 29 |
+| `char.inez_rivera` | Inez Rivera | 31 | Placed at the Corwin by the welfare department with her elderly mother | Hotel Corwin, W 31st St (Broadway–6th Ave) | 2, 26 |
+| `char.gus_wilkie` | Gus Wilkie | 55 | Corwin superintendent | Hotel Corwin, W 31st St (Broadway–6th Ave) | 2, 19, 26 |
 | `char.pat_kearney` | Sgt. Patrick Kearney | 57 | Desk sergeant, Midtown Central | off map | 7, 22, 25 |
 | `char.luis_navarro` | Ptl. Luis Navarro | 27 | Patrolman, Midtown Central | off map | 3, 12, 22, 29 |
 | `char.jimmy_brannock` | Det. Jimmy Brannock | 33 | Plainclothes officer in Wurtz's unit | off map | 6, 8, 9, 11, 13, 23, 27 |
@@ -56,7 +56,7 @@
 | `char.anna_moretti` | Anna Moretti | 50 | Wholesale florist, Moretti & Sons, W 28th St (second generation) | off map | 10, 28 |
 | `char.stavros_kallis` | Stavros Kallis | 60 | Owner of Kallis Fur Salon | off map | 16, 30 |
 | `char.lonnie_gage` | Lonnie Gage | 38 | Pimp controlling women outside Delphine's club | off map | 6, 11, 23, 27 |
-| `char.rita_haines` | Rita Haines | 44 | Bartender at the Arden's lobby bar (Bauer's concession) | Hotel Arden (and its lobby bar), W 39th St & 8th Ave | 6, 8, 13, 23, 31 |
+| `char.rita_haines` | Rita Haines | 44 | Bartender at the Arden's lobby bar (Bauer's concession) | Hotel Arden, W 39th St & 8th Ave | 6, 8, 13, 23, 31 |
 | `char.claudette_bijou` | Claudette Bijou | 33 | Chambermaid at the Hotel Pennsylvania | off map | 6, 23, 31 |
 | `char.marcus_teague` | Marcus Teague | 52 | Night porter at the Hotel Arden | off map | 8, 23, 27 |
 | `char.nora_finch` | Nora Finch | 35 | Reporter at an invented evening tabloid (masthead assigned in N6) | off map | 22, 28, 29 |
@@ -233,7 +233,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 | Albertine Cho | regular of | Lou Ferraro | +1 |  |
 | Albertine Cho | regular of | Myrna Pelletier | +1 |  |
 | Harold Cho | husband of | Albertine Cho | +3 |  |
-| Det. Lt. Joe Mulvaney (the film's hero) | scene partner | Harold Cho | +1 |  |
+| Det. Lt. Joe Mulvaney | scene partner | Harold Cho | +1 |  |
 | Lou Ferraro | works for | Myrna Pelletier | +2 |  |
 | Lou Ferraro | knows | Albertine Cho | +1 |  |
 | Myrna Pelletier | employs | Lou Ferraro | +2 |  |
@@ -246,6 +246,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 | Otto Krause | employs | Teodoro “Teddy” Arce | +1 |  |
 | Ignatz “The Commodore” Hallisey | knows | Nikos “Nick” Varelas | +1 |  |
 | Leonard Feeney | knows | Nikos “Nick” Varelas | +1 |  |
+| Mr. Lefkowitz | neighbor | Odessa Pruitt | +2 |  |
+| Mr. Lefkowitz | knows | Teodoro “Teddy” Arce | +1 |  |
 
 ## Leads (playable)
 
@@ -260,13 +262,13 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Two blocks up, west side of Seventh. You'll smell the furs before you see the door.”
   - “I didn't take money, Carl. I took coffee. Turns out it's the same cup.”
   - “Mrs. Pruitt, nobody's moving you. Not tonight. Go back to bed, por favor.”
-- **Home:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-- **Haunts:** Flatiron Building, north prow, Broadway & 5th Ave & E 23rd St (His old foot post; where the story starts and ends); Penn South co-op (Carmen's building), W 26th St & 8th Ave (Carmen's apartment, Sunday dinner, a clean shirt); Penn Station cab line, 7th Ave side, 7th Ave & W 32nd St (Unlicensed fares and gossip with Delroy before his shift); W 29th St & 7th Ave (The all-night counter where cops eat; he sits where he can see the door)
+- **Home:** Hotel Corwin, W 31st St (Broadway–6th Ave)
+- **Haunts:** Flatiron Building, north prow, Broadway & 5th Ave & E 23rd St (His old foot post; where the story starts and ends); Penn South co-op, W 26th St & 8th Ave (Carmen's apartment, Sunday dinner, a clean shirt); Penn Station cab line, 7th Ave side, 7th Ave & W 32nd St (Unlicensed fares and gossip with Delroy before his shift); W 29th St & 7th Ave (The all-night counter where cops eat; he sits where he can see the door)
 - **Daily schedule (weekday):**
-  - 23:00–07:00 · work · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) — Night desk, behind the glass
-  - 07:00–15:00 · sleep · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) — Room 9F, broken air-conditioner
+  - 23:00–07:00 · work · Hotel Corwin, W 31st St (Broadway–6th Ave) — Night desk, behind the glass
+  - 07:00–15:00 · sleep · Hotel Corwin, W 31st St (Broadway–6th Ave) — Room 9F, broken air-conditioner
   - 15:00–17:00 · errand · Broadway & W 30th St
-  - 17:00–19:00 · eat · Penn South co-op (Carmen's building), W 26th St & 8th Ave
+  - 17:00–19:00 · eat · Penn South co-op, W 26th St & 8th Ave
   - 19:00–23:00 · work · Penn Station cab line, 7th Ave side, 7th Ave & W 32nd St — Odd jobs and fares
 - **Relationships:** Carmen Arce (family, +3); Sgt. Carl Mayhew (ex partner, -1); Odessa Pruitt (protects, +2); Delphine Moore (collector of, +0); Nikos “Nick” Varelas (tenant of, -1); Ruth Calloway (pressured by, +0); Howard Lisle (recognises, -2); Lt. Dennis Wurtz (enemy, -2); Delroy Tate (friend, +2); Ptl. Luis Navarro (mentor of, +2); Manuel “Manny” Soto (coworker, +1); Sgt. Patrick Kearney (old boss, +1)
 - **Arc:**
@@ -296,12 +298,12 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Your badge says Brannock and your ring says married. I read both, honey.”
   - “I pressed dresses six years on Thirty-Eighth. Then the work went south. I didn't.”
 - **Home:** Delphine's building, Penn South, W 27th St (8th Ave–9th Ave)
-- **Haunts:** Royal Cafeteria, 8th Ave & W 41st St (Counting table at 4 a.m.; coffee and pie); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Rita's lobby bar; the back stairs Marcus keeps open); Closed beauty shop (Nick's building), W 37th St (7th Ave–8th Ave) (She walks past the papered window every afternoon); 8th Ave & W 41st St (Bus-terminal crowds she can disappear into); Penn South co-op (Carmen's building), W 26th St & 8th Ave (Home: Penn South, bought as a union presser in 1965; Carmen Arce two buildings over)
+- **Haunts:** Royal Cafeteria, 8th Ave & W 41st St (Counting table at 4 a.m.; coffee and pie); Hotel Arden, W 39th St & 8th Ave (Rita's lobby bar; the back stairs Marcus keeps open); Closed beauty shop, W 37th St (7th Ave–8th Ave) (She walks past the papered window every afternoon); 8th Ave & W 41st St (Bus-terminal crowds she can disappear into); Penn South co-op, W 26th St & 8th Ave (Home: Penn South, bought as a union presser in 1965; Carmen Arce two buildings over)
 - **Daily schedule (weekday):**
   - 05:00–14:00 · sleep · Delphine's building, Penn South, W 27th St (8th Ave–9th Ave) — Her own co-op apartment (homes.json)
-  - 14:00–16:00 · errand · Closed beauty shop (Nick's building), W 37th St (7th Ave–8th Ave) — Window-shopping her own future
+  - 14:00–16:00 · errand · Closed beauty shop, W 37th St (7th Ave–8th Ave) — Window-shopping her own future
   - 16:00–18:00 · socialize · 8th Ave & W 38th St — Club rounds: collections and payouts
-  - 18:00–20:00 · socialize · Hotel Arden (and its lobby bar), W 39th St & 8th Ave — Rita's bar
+  - 18:00–20:00 · socialize · Hotel Arden, W 39th St & 8th Ave — Rita's bar
   - 20:00–04:00 · work · 8th Ave & W 40th St
   - 04:00–05:00 · eat · Royal Cafeteria, 8th Ave & W 41st St
 - **Relationships:** Tina Mercado (best friend, +3); Rita Haines (mentor, +2); Claudette Bijou (club member, +2); Marcus Teague (ally, +2); Lonnie Gage (exploiter, -3); Lt. Dennis Wurtz (extorted by, -3); Det. Jimmy Brannock (extorted by, -2); Teodoro “Teddy” Arce (collected by, -1); Nikos “Nick” Varelas (prospective tenant, -1); Ruth Calloway (wary of, -1); Earl Poole (friend, +1)
@@ -332,14 +334,14 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Everybody gets paid. That's not corruption, my friend. That's payroll.”
   - “I bought a building. Nobody told me there were people in it.”
 - **Home:** The Varelas apartment building, Madison Ave & E 37th St
-- **Haunts:** The Iron Gate Chop House, W 36th St & 7th Ave (His corner table at lunch; the waiters know his order); Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St (Trade dinners in the ballroom; deals in the lobby); Mercy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway (The fur salon, his most important customer); Lisle & Associates, 11th floor, 5th Ave & W 36th St (Where he signs things he doesn't read); Kafeneio Kastoria (coffeehouse), W 29th St & 8th Ave (Backgammon with men who knew him as a nailer)
+- **Haunts:** The Iron Gate Chop House, W 36th St & 7th Ave (His corner table at lunch; the waiters know his order); Hotel Pennsylvania, 7th Ave & W 33rd St (Trade dinners in the ballroom; deals in the lobby); Mercy's, Herald Square, W 34th St & Broadway (The fur salon, his most important customer); Lisle & Associates, 11th floor, 5th Ave & W 36th St (Where he signs things he doesn't read); Kafeneio Kastoria, W 29th St & 8th Ave (Backgammon with men who knew him as a nailer)
 - **Daily schedule (weekday):**
   - 23:00–07:30 · home · The Varelas apartment building, Madison Ave & E 37th St — Madison Ave & E 37th St, doorman Cas Wojcik
   - 07:30–08:30 · commute · Madison Ave & E 34th St — Drives in himself
   - 08:30–12:30 · work · Varelas & Co. loft and cold-storage vaults, W 30th St (6th Ave–7th Ave)
   - 12:30–14:30 · eat · The Iron Gate Chop House, W 36th St & 7th Ave
   - 14:30–18:00 · work · Varelas & Co. loft and cold-storage vaults, W 30th St (6th Ave–7th Ave) — Showroom and vault
-  - 18:00–20:00 · socialize · Kafeneio Kastoria (coffeehouse), W 29th St & 8th Ave
+  - 18:00–20:00 · socialize · Kafeneio Kastoria, W 29th St & 8th Ave
   - 20:00–23:00 · drive · 7th Ave & W 30th St — Night drives; checks the vault twice
 - **Relationships:** Eleni Varelas (spouse, +2); Yiannis Doukas (employer of, +1); Howard Lisle (client of, +0); August “Augie” Lomax (pays, -1); Lt. Dennis Wurtz (pays, -1); Gordon Whitlock (debtor of, -1); Stavros Kallis (rival, -2); Baek Jung-ho (“Mr. Baek”) (landlord of, +1); Teodoro “Teddy” Arce (landlord of, +0); Delphine Moore (landlord of, +0)
 - **Arc:**
@@ -371,12 +373,12 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “I gave them six guys so you'd never have to give them one. You're welcome.”
   - “Walk with me. Like old times. Broadway, nice and slow, uptown.”
 - **Home:** off map
-- **Haunts:** Midtown Central station house, W 31st St (7th Ave–8th Ave) (Desk at the back; everyone stops talking when he walks by); The Shamrock Rail (cop bar), W 31st St & 8th Ave (Drinks alone at the end of the rail); Flatiron Building, north prow, Broadway & 5th Ave & E 23rd St (Asks Teddy to meet him where he used to stand his post)
+- **Haunts:** Midtown Central station house, W 31st St (7th Ave–8th Ave) (Desk at the back; everyone stops talking when he walks by); The Shamrock Rail, W 31st St & 8th Ave (Drinks alone at the end of the rail); Flatiron Building, north prow, Broadway & 5th Ave & E 23rd St (Asks Teddy to meet him where he used to stand his post)
 - **Daily schedule (weekday):**
   - 20:00–07:30 · home · off map — Woodside
   - 07:30–08:00 · commute · 7th Ave & W 31st St
   - 08:00–16:00 · work · Midtown Central station house, W 31st St (7th Ave–8th Ave)
-  - 16:00–18:00 · drink · The Shamrock Rail (cop bar), W 31st St & 8th Ave
+  - 16:00–18:00 · drink · The Shamrock Rail, W 31st St & 8th Ave
   - 18:00–20:00 · errand · Broadway & W 28th St — Meets in doorways
 - **Relationships:** Teodoro “Teddy” Arce (ex partner, +1); Howard Lisle (owned by, -2); Lt. Dennis Wurtz (afraid of, -2); Sgt. Patrick Kearney (despised by, -1); Ruth Calloway (target of, -1)
 - **Arc:**
@@ -405,12 +407,12 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Nobody is being evicted. They're being relocated, with a bonus. Read it.”
   - “I don't break laws. I read them more carefully than the men who wrote them.”
 - **Home:** off map
-- **Haunts:** Lisle & Associates, 11th floor, 5th Ave & W 36th St (Eleventh floor; he can see the Corwin's roof tank from his window); The Fifth Avenue Luncheonette, W 36th St (5th Ave–6th Ave) (12:40 every weekday, same stool, same tuna on rye: a tail-able routine); Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St (Afternoon meetings in the lobby, never upstairs)
+- **Haunts:** Lisle & Associates, 11th floor, 5th Ave & W 36th St (Eleventh floor; he can see the Corwin's roof tank from his window); The Fifth Avenue Luncheonette, W 36th St (5th Ave–6th Ave) (12:40 every weekday, same stool, same tuna on rye: a tail-able routine); Hotel Pennsylvania, 7th Ave & W 33rd St (Afternoon meetings in the lobby, never upstairs)
 - **Daily schedule (weekday):**
   - 19:00–08:00 · home · off map — Driven up Madison Ave
   - 08:00–12:40 · work · Lisle & Associates, 11th floor, 5th Ave & W 36th St
   - 12:40–13:30 · eat · The Fifth Avenue Luncheonette, W 36th St (5th Ave–6th Ave)
-  - 13:30–15:00 · work · Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St — Lobby meetings
+  - 13:30–15:00 · work · Hotel Pennsylvania, 7th Ave & W 33rd St — Lobby meetings
   - 15:00–19:00 · work · Lisle & Associates, 11th floor, 5th Ave & W 36th St
 - **Relationships:** Nikos “Nick” Varelas (counsel to, +0); Sgt. Carl Mayhew (owns, -1); Lt. Dennis Wurtz (partner, +1); August “Augie” Lomax (counsel to, +0); Vic Prentiss (employs, +1); Marjorie Kell (employs, +0); Ruth Calloway (former boss, -2)
 - **Arc:**
@@ -439,7 +441,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Fifty a week is a tax. Seventy-five is a tax with a smile. Smile.”
   - “The Commission was weather. Weather passes. I'm climate.”
 - **Home:** off map
-- **Haunts:** Midtown Central station house, W 31st St (7th Ave–8th Ave) (Back door, after dark); 8th Ave & W 40th St (Sweeps that end in envelopes); Bryant Park, 6th Ave & W 41st St (Informants under the trees); Penn Station coin lockers (concourse), 8th Ave & W 33rd St (Locker 4-something; he checks it every Friday)
+- **Haunts:** Midtown Central station house, W 31st St (7th Ave–8th Ave) (Back door, after dark); 8th Ave & W 40th St (Sweeps that end in envelopes); Bryant Park, 6th Ave & W 41st St (Informants under the trees); Penn Station coin lockers, 8th Ave & W 33rd St (Locker 4-something; he checks it every Friday)
 - **Daily schedule (weekday):**
   - 04:00–18:00 · home · off map
   - 18:00–19:00 · commute · Midtown Central station house, W 31st St (7th Ave–8th Ave)
@@ -473,11 +475,11 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Everybody in your building is a witness. Most just don't know it yet.”
   - “I have a budget for coffee and a budget for you. Guess which is bigger.”
 - **Home:** off map
-- **Haunts:** Mercy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway (Lunch-counter meets; crowds hide conversations); 5th Ave & W 36th St (Parked surveillance across from Lisle's office); Public Library, Fifth Ave main branch, 5th Ave & W 41st St (Reads property records in the reading room)
+- **Haunts:** Mercy's, Herald Square, W 34th St & Broadway (Lunch-counter meets; crowds hide conversations); 5th Ave & W 36th St (Parked surveillance across from Lisle's office); Public Library, Fifth Ave main branch, 5th Ave & W 41st St (Reads property records in the reading room)
 - **Daily schedule (weekday):**
   - 20:00–08:00 · home · off map
   - 08:00–12:30 · work · off map — Office downtown
-  - 12:30–13:30 · eat · Mercy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway
+  - 12:30–13:30 · eat · Mercy's, Herald Square, W 34th St & Broadway
   - 13:30–17:00 · work · Public Library, Fifth Ave main branch, 5th Ave & W 41st St
   - 17:00–20:00 · work · 5th Ave & W 36th St — Watching Lisle's door
 - **Relationships:** Teodoro “Teddy” Arce (recruits, +1); Howard Lisle (hunts, -3); Ray Bauer (runs informant, +0); Ptl. Luis Navarro (ally, +1); Nikos “Nick” Varelas (offers deal, +0); Nora Finch (rival, -1)
@@ -540,14 +542,14 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Mijo, you look like a man who hasn't eaten since the Korean War.”
   - “Forty years at a machine. Now they want me to train my replacement in Ponce.”
   - “The union built this building. Nobody sells it while I live in it.”
-- **Home:** Penn South co-op (Carmen's building), W 26th St & 8th Ave
-- **Haunts:** Feld Frocks, 9th floor loft, W 37th St (7th Ave–8th Ave) (Her machine, third row, by the window); 8th Ave & W 25th St (Bodega and botanica); Penn South co-op (Carmen's building), W 26th St & 8th Ave (Benches between the towers; the co-op meeting room)
+- **Home:** Penn South co-op, W 26th St & 8th Ave
+- **Haunts:** Feld Frocks, 9th floor loft, W 37th St (7th Ave–8th Ave) (Her machine, third row, by the window); 8th Ave & W 25th St (Bodega and botanica); Penn South co-op, W 26th St & 8th Ave (Benches between the towers; the co-op meeting room)
 - **Daily schedule (weekday):**
-  - 22:00–06:30 · sleep · Penn South co-op (Carmen's building), W 26th St & 8th Ave
+  - 22:00–06:30 · sleep · Penn South co-op, W 26th St & 8th Ave
   - 06:30–07:30 · commute · 8th Ave & W 33rd St — Walks up Eighth
   - 07:30–16:30 · work · Feld Frocks, 9th floor loft, W 37th St (7th Ave–8th Ave)
   - 16:30–17:30 · errand · 8th Ave & W 25th St
-  - 17:30–22:00 · home · Penn South co-op (Carmen's building), W 26th St & 8th Ave
+  - 17:30–22:00 · home · Penn South co-op, W 26th St & 8th Ave
 - **Relationships:** Teodoro “Teddy” Arce (family, +3); Sam Feld (employee of, +0); Chow Mei-lin (coworker, +2); Odessa Pruitt (acquaintance, +1)
 - **Arc:**
   - *Act 1:* Sunday dinner. Sees through Teddy at once.
@@ -574,14 +576,14 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Mr. Arce, I've lived in eleven-oh-four since 1956. I intend to die in it. Not soon.”
   - “Lawyers write long because they're scared of short words. Like 'no.'”
   - “Bring the chairs down to the lobby. If they want us out, they can carry us.”
-- **Home:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-- **Haunts:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Her lobby chair, facing the desk); Broadway & W 32nd St (Newsstand and pharmacy); Madison Square Park, Madison Ave & E 24th St (Sunday afternoons by the fountain)
+- **Home:** Hotel Corwin, W 31st St (Broadway–6th Ave)
+- **Haunts:** Hotel Corwin, W 31st St (Broadway–6th Ave) (Her lobby chair, facing the desk); Broadway & W 32nd St (Newsstand and pharmacy); Madison Square Park, Madison Ave & E 24th St (Sunday afternoons by the fountain)
 - **Daily schedule (weekday):**
-  - 21:00–06:00 · sleep · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 06:00–08:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 21:00–06:00 · sleep · Hotel Corwin, W 31st St (Broadway–6th Ave)
+  - 06:00–08:00 · home · Hotel Corwin, W 31st St (Broadway–6th Ave)
   - 08:00–10:00 · errand · Broadway & W 32nd St
-  - 10:00–18:00 · socialize · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) — The lobby, her court
-  - 18:00–21:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 10:00–18:00 · socialize · Hotel Corwin, W 31st St (Broadway–6th Ave) — The lobby, her court
+  - 18:00–21:00 · home · Hotel Corwin, W 31st St (Broadway–6th Ave)
 - **Relationships:** Teodoro “Teddy” Arce (trusts, +2); Walter Hollis (cares for, +3); Vic Prentiss (opposes, -3); Bernard Ostrow (committee, +2); Inez Rivera (committee, +1); Nikos “Nick” Varelas (tenant of, -2)
 - **Arc:**
   - *Act 1:* Rallies the lobby against the vacate notices.
@@ -609,10 +611,10 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “I pay Wurtz, I pay the landlord, I pay the fire inspector. Who pays me?”
   - “Legit. That's the word. I'm gonna be so legit you'll be bored.”
 - **Home:** off map
-- **Haunts:** Lucky Quarter Amusements (Bauer's arcade and office), W 42nd St & 8th Ave (Office above the change booth); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Checks the bar's register; Rita watches him do it); Royal Cafeteria, 8th Ave & W 41st St (2 a.m. eggs)
+- **Haunts:** Lucky Quarter Amusements, W 42nd St & 8th Ave (Office above the change booth); Hotel Arden, W 39th St & 8th Ave (Checks the bar's register; Rita watches him do it); Royal Cafeteria, 8th Ave & W 41st St (2 a.m. eggs)
 - **Daily schedule (weekday):**
   - 02:00–14:00 · home · off map
-  - 14:00–18:00 · work · Lucky Quarter Amusements (Bauer's arcade and office), W 42nd St & 8th Ave
+  - 14:00–18:00 · work · Lucky Quarter Amusements, W 42nd St & 8th Ave
   - 18:00–20:00 · eat · Royal Cafeteria, 8th Ave & W 41st St
   - 20:00–02:00 · work · 8th Ave & W 39th St — Rounds of his concessions
 - **Relationships:** Ruth Calloway (informs for, +0); Lt. Dennis Wurtz (taxed by, -2); Rita Haines (employs, +0); Lonnie Gage (creditor of, -1); Howard Lisle (wants deal, +1)
@@ -674,12 +676,12 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “You want twenty dollars for protection. From what? Please, show me.”
   - “My wife says trust nobody. My wife also says eat. I listen half.”
 - **Home:** off map
-- **Haunts:** Seoul Star Imports (wigs, handbags), W 29th St (5th Ave–Broadway) (Behind the counter, calculator in hand); Hanyang House (restaurant), W 32nd St (5th Ave–Broadway) (Supper with other merchants); Broadway & W 29th St (Watches delivery trucks; counts the envelopes)
+- **Haunts:** Seoul Star Imports, W 29th St (5th Ave–Broadway) (Behind the counter, calculator in hand); Hanyang House, W 32nd St (5th Ave–Broadway) (Supper with other merchants); Broadway & W 29th St (Watches delivery trucks; counts the envelopes)
 - **Daily schedule (weekday):**
   - 20:00–07:30 · home · off map — Queens, by subway
   - 07:30–08:30 · commute · Broadway & W 28th St
-  - 08:30–19:00 · work · Seoul Star Imports (wigs, handbags), W 29th St (5th Ave–Broadway)
-  - 19:00–20:00 · eat · Hanyang House (restaurant), W 32nd St (5th Ave–Broadway)
+  - 08:30–19:00 · work · Seoul Star Imports, W 29th St (5th Ave–Broadway)
+  - 19:00–20:00 · eat · Hanyang House, W 32nd St (5th Ave–Broadway)
 - **Relationships:** Baek Mi-sook (spouse, +3); Nikos “Nick” Varelas (tenant of, +0); August “Augie” Lomax (charged by, -2); Teodoro “Teddy” Arce (suspicious of, -1)
 - **Arc:**
   - *Act 1:* Refuses to pay a new 'fee' Teddy is sent to explain.
@@ -706,12 +708,12 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Del, that cop's so cheap he tips in subway tokens.”
   - “I'm gonna do hair. Hair don't hit you. Hair don't ask for a cut.”
   - “Rule twelve, Del: there is no rule twelve. I'm tired of rules.”
-- **Home:** Hotel Arden (and its lobby bar), W 39th St & 8th Ave
-- **Haunts:** Royal Cafeteria, 8th Ave & W 41st St (Pie and complaints at 4 a.m.); 8th Ave & W 38th St (Her corner, by the record shop); Closed beauty shop (Nick's building), W 37th St (7th Ave–8th Ave) (Presses her face to the glass with Delphine)
+- **Home:** Hotel Arden, W 39th St & 8th Ave
+- **Haunts:** Royal Cafeteria, 8th Ave & W 41st St (Pie and complaints at 4 a.m.); 8th Ave & W 38th St (Her corner, by the record shop); Closed beauty shop, W 37th St (7th Ave–8th Ave) (Presses her face to the glass with Delphine)
 - **Daily schedule (weekday):**
-  - 05:00–14:00 · sleep · Hotel Arden (and its lobby bar), W 39th St & 8th Ave
+  - 05:00–14:00 · sleep · Hotel Arden, W 39th St & 8th Ave
   - 14:00–18:00 · home · off map — Visits her mother in the Bronx
-  - 18:00–20:00 · socialize · Hotel Arden (and its lobby bar), W 39th St & 8th Ave
+  - 18:00–20:00 · socialize · Hotel Arden, W 39th St & 8th Ave
   - 20:00–04:00 · work · 8th Ave & W 38th St
   - 04:00–05:00 · eat · Royal Cafeteria, 8th Ave & W 41st St
 - **Relationships:** Delphine Moore (best friend, +3); Lonnie Gage (cousin of, -2); Claudette Bijou (club member, +1); Det. Jimmy Brannock (extorted by, -2)
@@ -741,12 +743,12 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Thirty men in this loft. Summer, I have work for twelve. You tell me who.”
   - “Nobody counts a vault in June unless he's afraid of the number.”
 - **Home:** off map
-- **Haunts:** Varelas & Co. loft and cold-storage vaults, W 30th St (6th Ave–7th Ave) (The cutting table under the north windows); Kafeneio Kastoria (coffeehouse), W 29th St & 8th Ave (Coffee, backgammon and union business)
+- **Haunts:** Varelas & Co. loft and cold-storage vaults, W 30th St (6th Ave–7th Ave) (The cutting table under the north windows); Kafeneio Kastoria, W 29th St & 8th Ave (Coffee, backgammon and union business)
 - **Daily schedule (weekday):**
   - 17:30–06:00 · home · off map — Astoria
   - 06:00–07:00 · commute · 7th Ave & W 30th St
   - 07:00–15:30 · work · Varelas & Co. loft and cold-storage vaults, W 30th St (6th Ave–7th Ave)
-  - 15:30–17:30 · socialize · Kafeneio Kastoria (coffeehouse), W 29th St & 8th Ave
+  - 15:30–17:30 · socialize · Kafeneio Kastoria, W 29th St & 8th Ave
 - **Relationships:** Nikos “Nick” Varelas (loyal to, +2); Eleni Varelas (ally, +2); Stavros Kallis (courted by, -1)
 - **Arc:**
   - *Act 1:* Offstage.
@@ -775,14 +777,14 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Forty years at sea and I die in a hotel? Not this hotel, shipmate.”
   - “Ran a galley through two wars. A busted boiler don't scare me.”
   - “Fan's broke. Window's stuck. Otherwise it's a palace.”
-- **Home:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-- **Haunts:** Broadway & W 32nd St (Newsstand: shipping news); Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Lobby, radio on his knee)
+- **Home:** Hotel Corwin, W 31st St (Broadway–6th Ave)
+- **Haunts:** Broadway & W 32nd St (Newsstand: shipping news); Hotel Corwin, W 31st St (Broadway–6th Ave) (Lobby, radio on his knee)
 - **Daily schedule (weekday):**
-  - 21:00–06:00 · sleep · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 06:00–09:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 21:00–06:00 · sleep · Hotel Corwin, W 31st St (Broadway–6th Ave)
+  - 06:00–09:00 · home · Hotel Corwin, W 31st St (Broadway–6th Ave)
   - 09:00–11:00 · errand · Broadway & W 32nd St
-  - 11:00–16:00 · socialize · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 16:00–21:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 11:00–16:00 · socialize · Hotel Corwin, W 31st St (Broadway–6th Ave)
+  - 16:00–21:00 · home · Hotel Corwin, W 31st St (Broadway–6th Ave)
 - **Relationships:** Odessa Pruitt (cared for by, +3); Teodoro “Teddy” Arce (friend, +2)
 - **Arc:** The lobby's storyteller in Acts 1 and 2. Found dead in the heat after the power cut (M19), off screen. His radio passes to Teddy and keeps playing in the lobby for the rest of the game.
 - **Visual:** palette `#1F3A5F` `#F5F5F5` `#6B6B6B`. *Silhouette:* Thin and bent, quick hands.
@@ -803,11 +805,11 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Two strikes on the boiler, one on the elevator. We're still batting.”
   - “Don't look at me like that. I got a daughter getting married.”
 - **Home:** off map
-- **Haunts:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Behind the glass)
+- **Haunts:** Hotel Corwin, W 31st St (Broadway–6th Ave) (Behind the glass)
 - **Daily schedule (weekday):**
   - 15:30–06:30 · home · off map — Washington Heights
   - 06:30–07:00 · commute · Broadway & W 31st St
-  - 07:00–15:00 · work · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 07:00–15:00 · work · Hotel Corwin, W 31st St (Broadway–6th Ave)
   - 15:00–15:30 · commute · Broadway & W 31st St
 - **Relationships:** Teodoro “Teddy” Arce (coworker, +1); Vic Prentiss (paid by, -1)
 - **Arc:** Informs on the tenants in Act 1. Confesses to Teddy in Act 2. In Act 3 he helps or hinders the fire watch depending on Teddy's relationship score.
@@ -828,13 +830,13 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Mr. Lisle writes 'notwithstanding' when he means 'we are stealing'.”
   - “I took down eleven thousand trials. I know what a lie looks like typed.”
   - “Comma, period, eviction. Same sentence every time.”
-- **Home:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-- **Haunts:** Public Library, Fifth Ave main branch, 5th Ave & W 41st St (Reading room, mornings); Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Committee table in the lobby)
+- **Home:** Hotel Corwin, W 31st St (Broadway–6th Ave)
+- **Haunts:** Public Library, Fifth Ave main branch, 5th Ave & W 41st St (Reading room, mornings); Hotel Corwin, W 31st St (Broadway–6th Ave) (Committee table in the lobby)
 - **Daily schedule (weekday):**
-  - 22:00–07:00 · sleep · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 07:00–10:30 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 22:00–07:00 · sleep · Hotel Corwin, W 31st St (Broadway–6th Ave)
+  - 07:00–10:30 · home · Hotel Corwin, W 31st St (Broadway–6th Ave)
   - 10:30–13:00 · errand · Public Library, Fifth Ave main branch, 5th Ave & W 41st St
-  - 13:00–22:00 · socialize · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 13:00–22:00 · socialize · Hotel Corwin, W 31st St (Broadway–6th Ave)
 - **Relationships:** Odessa Pruitt (committee, +2); Howard Lisle (recognises, -2)
 - **Arc:** Reads the vacate notices aloud in Act 1. In Act 2 he identifies Lisle's hand in the ledger copy. In Act 3 he's a witness if Branch B goes to the prosecutor.
 - **Visual:** palette `#8B0000` `#FAF0E6` `#556B2F`. *Silhouette:* Round and slow; magnifying glass on a cord.
@@ -854,14 +856,14 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Two of us, one hot plate, one window. You call that emergency? I call it July.”
   - “Five hundred dollars, Teddy. You got five hundred? Then don't tell me no.”
   - “Mama goes to the senior centre at eight. Whatever happens here happens after eight.”
-- **Home:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-- **Haunts:** Broadway & W 30th St (Laundromat); Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Third floor, door propped for air)
+- **Home:** Hotel Corwin, W 31st St (Broadway–6th Ave)
+- **Haunts:** Broadway & W 30th St (Laundromat); Hotel Corwin, W 31st St (Broadway–6th Ave) (Third floor, door propped for air)
 - **Daily schedule (weekday):**
-  - 22:00–06:30 · sleep · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 06:30–08:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 22:00–06:30 · sleep · Hotel Corwin, W 31st St (Broadway–6th Ave)
+  - 06:30–08:00 · home · Hotel Corwin, W 31st St (Broadway–6th Ave)
   - 08:00–09:00 · errand · Broadway & W 30th St — Back from walking her mother to the senior centre
-  - 09:00–16:00 · work · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) — Piecework
-  - 16:00–22:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 09:00–16:00 · work · Hotel Corwin, W 31st St (Broadway–6th Ave) — Piecework
+  - 16:00–22:00 · home · Hotel Corwin, W 31st St (Broadway–6th Ave)
 - **Relationships:** Odessa Pruitt (committee, +1); Vic Prentiss (took money from, -1)
 - **Arc:** Takes the buyout in Act 1. In Act 3 she's Prentiss's proof that the arson plan exists. Her mother stays with her sister in the Bronx when things get dangerous.
 - **Visual:** palette `#20B2AA` `#FFFFFF` `#8B4513`. *Silhouette:* Tired; hair in a scarf.
@@ -881,13 +883,13 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Boiler's from 1911. I'm not a super, I'm a priest. I do last rites.”
   - “Orders come on letterhead. I don't argue with letterhead.”
   - “I turned the switch. That's all. I just turned the switch.”
-- **Home:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-- **Haunts:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Boiler room); 6th Ave & W 31st St (Hardware store, beer after)
+- **Home:** Hotel Corwin, W 31st St (Broadway–6th Ave)
+- **Haunts:** Hotel Corwin, W 31st St (Broadway–6th Ave) (Boiler room); 6th Ave & W 31st St (Hardware store, beer after)
 - **Daily schedule (weekday):**
-  - 22:00–06:00 · sleep · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 06:00–15:00 · work · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 22:00–06:00 · sleep · Hotel Corwin, W 31st St (Broadway–6th Ave)
+  - 06:00–15:00 · work · Hotel Corwin, W 31st St (Broadway–6th Ave)
   - 15:00–18:00 · drink · 6th Ave & W 31st St
-  - 18:00–22:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 18:00–22:00 · home · Hotel Corwin, W 31st St (Broadway–6th Ave)
 - **Relationships:** Vic Prentiss (takes orders from, -1); Teodoro “Teddy” Arce (afraid of, -1)
 - **Arc:** An obstacle in Act 1. The guilty man in Act 2. In Act 3 he's the key witness to the arson plan, if Teddy reaches him before Prentiss does.
 - **Visual:** palette `#708090` `#2F4F4F` `#CD853F`. *Silhouette:* Stooped and heavy-handed.
@@ -959,12 +961,12 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “I don't make the rules. I just enforce the ones that pay.”
   - “Smile for the camera? Lady, I am the camera.”
 - **Home:** off map
-- **Haunts:** 8th Ave & W 38th St (Collection corner); The Shamrock Rail (cop bar), W 31st St & 8th Ave (After tour)
+- **Haunts:** 8th Ave & W 38th St (Collection corner); The Shamrock Rail, W 31st St & 8th Ave (After tour)
 - **Daily schedule (weekday):**
   - 04:00–18:30 · home · off map
   - 18:30–19:00 · commute · Midtown Central station house, W 31st St (7th Ave–8th Ave)
   - 19:00–03:00 · work · 8th Ave & W 38th St
-  - 03:00–04:00 · drink · The Shamrock Rail (cop bar), W 31st St & 8th Ave
+  - 03:00–04:00 · drink · The Shamrock Rail, W 31st St & 8th Ave
 - **Relationships:** Lt. Dennis Wurtz (serves, +0); Lonnie Gage (partner, +1); Delphine Moore (extorts, -2)
 - **Arc:** The face of the tax in Acts 1 and 2. Delphine's photographs of him start the evidence file (M8). In Act 3 his skim makes him easy to turn.
 - **Visual:** palette `#3E2723` `#C2B280` `#000000`. *Silhouette:* Big, moustached, aviator sunglasses at night.
@@ -1011,10 +1013,10 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Nobody's evicting anybody. I'm in the moving business.”
   - “Old wiring, Gus. Terrible thing. Nobody's fault.”
 - **Home:** off map
-- **Haunts:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Floor-by-floor 'visits'); Lisle & Associates, 11th floor, 5th Ave & W 36th St (Reports at five)
+- **Haunts:** Hotel Corwin, W 31st St (Broadway–6th Ave) (Floor-by-floor 'visits'); Lisle & Associates, 11th floor, 5th Ave & W 36th St (Reports at five)
 - **Daily schedule (weekday):**
   - 19:00–10:00 · home · off map
-  - 10:00–17:00 · work · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 10:00–17:00 · work · Hotel Corwin, W 31st St (Broadway–6th Ave)
   - 17:00–19:00 · work · Lisle & Associates, 11th floor, 5th Ave & W 36th St
 - **Relationships:** Howard Lisle (works for, +1); Gus Wilkie (gives orders to, +0); Odessa Pruitt (targets, -3)
 - **Arc:** The smiling face of eviction in Acts 1 and 2. The would-be arsonist in Act 3. Caught, paid off or let go depending on M26.
@@ -1164,11 +1166,11 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “I offer you a fair price. Fair for July.”
   - “The bank asked me about your vault. I said nothing. Loudly.”
 - **Home:** off map
-- **Haunts:** Kallis Fur Salon, W 29th St & 7th Ave (Front window); Kafeneio Kastoria (coffeehouse), W 29th St & 8th Ave (Holds court)
+- **Haunts:** Kallis Fur Salon, W 29th St & 7th Ave (Front window); Kafeneio Kastoria, W 29th St & 8th Ave (Holds court)
 - **Daily schedule (weekday):**
   - 19:00–09:00 · home · off map
   - 09:00–16:00 · work · Kallis Fur Salon, W 29th St & 7th Ave
-  - 16:00–19:00 · socialize · Kafeneio Kastoria (coffeehouse), W 29th St & 8th Ave
+  - 16:00–19:00 · socialize · Kafeneio Kastoria, W 29th St & 8th Ave
 - **Relationships:** Nikos “Nick” Varelas (rival, -2); Gordon Whitlock (informant to, +1); Yiannis Doukas (courts, +1)
 - **Arc:** The vulture in Act 2. In Act 3 he buys Nick's firm or loses the crew to the march.
 - **Visual:** palette `#FFFFF0` `#D2B48C` `#000000`. *Silhouette:* Upright, with a cane.
@@ -1189,7 +1191,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Everybody on this avenue works for somebody. You just don't know who.”
   - “I'm not the problem. I'm the price of the problem.”
 - **Home:** off map
-- **Haunts:** 8th Ave & W 37th St (Leans on his car); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Rita won't serve him)
+- **Haunts:** 8th Ave & W 37th St (Leans on his car); Hotel Arden, W 39th St & 8th Ave (Rita won't serve him)
 - **Daily schedule (weekday):**
   - 05:00–16:00 · home · off map
   - 16:00–20:00 · socialize · Royal Cafeteria, 8th Ave & W 41st St
@@ -1213,12 +1215,12 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Sit down, sugar. Nobody makes a good decision standing up.”
   - “Twenty years on that avenue. Knees like a trucker, memory like a cop.”
   - “Bauer owns the bar. I own the people who drink at it.”
-- **Home:** Hotel Arden (and its lobby bar), W 39th St & 8th Ave
-- **Haunts:** Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Behind the bar)
+- **Home:** Hotel Arden, W 39th St & 8th Ave
+- **Haunts:** Hotel Arden, W 39th St & 8th Ave (Behind the bar)
 - **Daily schedule (weekday):**
-  - 03:00–12:00 · sleep · Hotel Arden (and its lobby bar), W 39th St & 8th Ave
+  - 03:00–12:00 · sleep · Hotel Arden, W 39th St & 8th Ave
   - 12:00–16:00 · errand · 8th Ave & W 39th St
-  - 16:00–03:00 · work · Hotel Arden (and its lobby bar), W 39th St & 8th Ave
+  - 16:00–03:00 · work · Hotel Arden, W 39th St & 8th Ave
 - **Relationships:** Delphine Moore (mentor of, +2); Ray Bauer (works for, +0); Lonnie Gage (bars, -2)
 - **Arc:** The hub of Delphine's interior in every act. In Act 3 her knowledge of Bauer becomes a bargaining chip.
 - **Visual:** palette `#B8860B` `#2F2F2F` `#FFFFFF`. *Silhouette:* Solid and planted.
@@ -1239,13 +1241,13 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “At home the police also taxed us. Here they tax the maids too.”
   - “Delphine, I trust your head. I don't trust your shoebox.”
 - **Home:** off map
-- **Haunts:** Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St (Works the 14th to 18th floors); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Club meetings)
+- **Haunts:** Hotel Pennsylvania, 7th Ave & W 33rd St (Works the 14th to 18th floors); Hotel Arden, W 39th St & 8th Ave (Club meetings)
 - **Daily schedule (weekday):**
   - 16:30–06:30 · home · off map — Flatbush
   - 06:30–07:00 · commute · 7th Ave & W 33rd St
-  - 07:00–15:00 · work · Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St
+  - 07:00–15:00 · work · Hotel Pennsylvania, 7th Ave & W 33rd St
   - 15:00–16:00 · errand · 6th Ave & W 34th St — Money-order office
-  - 16:00–16:30 · socialize · Hotel Arden (and its lobby bar), W 39th St & 8th Ave — Club business on Sundays
+  - 16:00–16:30 · socialize · Hotel Arden, W 39th St & 8th Ave — Club business on Sundays
 - **Relationships:** Delphine Moore (club member, +2); Tina Mercado (club member, +1)
 - **Arc:** The club's sceptic, proof that the club is wider than the strip: maids, waitresses and the women who work the avenue. In Act 3 she demands the count that exposes the shortfall.
 - **Visual:** palette `#1E90FF` `#FFFFFF` `#DAA520`. *Silhouette:* Tall and composed.
@@ -1266,11 +1268,11 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Carried luggage thirty years. I know what's heavy and what's money.”
   - “Back stairs are open. Back stairs are always open for you.”
 - **Home:** off map
-- **Haunts:** Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Porter's stool by the service door)
+- **Haunts:** Hotel Arden, W 39th St & 8th Ave (Porter's stool by the service door)
 - **Daily schedule (weekday):**
   - 07:00–18:30 · home · off map
   - 18:30–19:00 · commute · 8th Ave & W 39th St
-  - 19:00–07:00 · work · Hotel Arden (and its lobby bar), W 39th St & 8th Ave
+  - 19:00–07:00 · work · Hotel Arden, W 39th St & 8th Ave
 - **Relationships:** Delphine Moore (protects, +3); Rita Haines (friend, +2)
 - **Arc:** Delphine's lookout and escape route in every act (M8's back stairs).
 - **Visual:** palette `#800000` `#FFFFFF` `#000000`. *Silhouette:* Upright, grey moustache, white gloves.
@@ -1291,11 +1293,11 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “My editor likes scandal on Sundays and silence on weekdays.”
   - “City's going broke and somebody's buying hotels. That's a headline.”
 - **Home:** off map
-- **Haunts:** The Shamrock Rail (cop bar), W 31st St & 8th Ave (Buys rounds for sources); Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Interviews in the lobby (Act 3))
+- **Haunts:** The Shamrock Rail, W 31st St & 8th Ave (Buys rounds for sources); Hotel Corwin, W 31st St (Broadway–6th Ave) (Interviews in the lobby (Act 3))
 - **Daily schedule (weekday):**
   - 02:00–10:00 · home · off map
   - 10:00–18:00 · work · off map — Newsroom
-  - 18:00–02:00 · work · The Shamrock Rail (cop bar), W 31st St & 8th Ave
+  - 18:00–02:00 · work · The Shamrock Rail, W 31st St & 8th Ave
 - **Relationships:** Ruth Calloway (rival, -1); Teodoro “Teddy” Arce (courts, +1); Odessa Pruitt (interviews, +1)
 - **Arc:** Sniffing around from Act 2. In Act 3, if Branch B goes to the press, her editor's conflict becomes the last obstacle.
 - **Visual:** palette `#C19A6B` `#FFFFFF` `#333333`. *Silhouette:* Wiry; trench coat; pencil stuck in her hair.
@@ -1340,10 +1342,10 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Kye is twelve families, one pot. Same as your club, Miss Moore.”
   - “Protection from what? The only thing I fear is the landlord.”
 - **Home:** off map
-- **Haunts:** Seoul Star Imports (wigs, handbags), W 29th St (5th Ave–Broadway) (The back office)
+- **Haunts:** Seoul Star Imports, W 29th St (5th Ave–Broadway) (The back office)
 - **Daily schedule (weekday):**
   - 19:30–08:00 · home · off map
-  - 08:00–19:30 · work · Seoul Star Imports (wigs, handbags), W 29th St (5th Ave–Broadway)
+  - 08:00–19:30 · work · Seoul Star Imports, W 29th St (5th Ave–Broadway)
 - **Relationships:** Baek Jung-ho (“Mr. Baek”) (spouse, +3); Delphine Moore (mirrors, +1)
 - **Arc:** In Act 2 she and Delphine compare notes on running a credit club. In Act 3 she finances the Baeks' purchase of the building.
 - **Visual:** palette `#556B2F` `#FFFFFF` `#8B0000`. *Silhouette:* Brisk; pencil in hand.

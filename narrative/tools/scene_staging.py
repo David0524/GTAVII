@@ -15,7 +15,7 @@ ROWS = """
 1 o1 | loc.flatiron_prow | carl_mayhew: by the prow railing, stand
 1 o3 | W 31st St & Broadway | carl_mayhew: under the wholesaler's awning, stand
 1 o5 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
-1 o8 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; npc.sro_resident: in his slippers beside her chair, stand
+1 o8 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; mr_lefkowitz: in his slippers beside her chair, stand
 2 o1 | interior.corwin_lobby | bernard_ostrow: at the mailboxes, stand, faces the notice; odessa_pruitt: slot:resident_lobby, sit
 2 o2 | interior.corwin_lobby | vic_prentiss: inside the street door, stand; odessa_pruitt: slot:resident_lobby, sit, faces vic_prentiss
 2 o4 | interior.corwin_floor11 | walter_hollis: slot:hollis_bed, sit

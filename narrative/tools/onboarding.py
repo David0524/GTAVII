@@ -29,7 +29,7 @@ TEACH = {
 WAIT_TEXT = "Use the desk to wait for 11 p.m."
 
 WITNESS = {
-    "id": "o7b", "type": "chase", "target": "npc.sro_resident", "catchDistanceM": 3, "vehicleAllowed": False,
+    "id": "o7b", "type": "chase", "target": "char.mr_lefkowitz", "catchDistanceM": 3, "vehicleAllowed": False,
     "text": "Stop Mr. Lefkowitz, or let him call",
     "witness": {
         "name": "Mr. Lefkowitz",
@@ -46,11 +46,11 @@ WITNESS = {
                              "the engine's 'Lose the police' gate before o8 does the rest)."},
         "lines": {
             "start": ["char.odessa_pruitt", "Mr. Arce! Lefkowitz is running for the police box! They'll want your name!"],
-            "run": ["npc.sro_resident", "Police! I'm getting the police! In my own lobby!"],
+            "run": ["char.mr_lefkowitz", "Police! I'm getting the police! In my own lobby!"],
             "intimidate": ["char.teddy_arce", "Go back to bed, Mr. Lefkowitz. Nobody saw anything."],
             "payWitness": ["char.teddy_arce", "Here. Buy yourself new slippers. You were asleep."],
-            "caught": ["npc.sro_resident", "All right! All right! I was going for the newspaper."],
-            "called": ["npc.sro_resident", "Yes, the Corwin. The night man hit him. Hit him good."],
+            "caught": ["char.mr_lefkowitz", "All right! All right! I was going for the newspaper."],
+            "called": ["char.mr_lefkowitz", "Yes, the Corwin. The night man hit him. Hit him good."],
         },
     },
     "onLose": {"note": "Not a fail. If he reaches the box, onCalled applies and the mission goes on."},
