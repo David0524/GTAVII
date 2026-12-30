@@ -1073,7 +1073,7 @@ export class MissionRuntime {
   private deadCarT = 0;
   // ---- the people of the scenes (staging.ts; the engine's CastStage)
   /** the scene whose people are here or on their way, and who they are */
-  private staged: { key: string; who: Set<string>; /** those he has to have walked up to: not who stands aside */ near: Set<string>; release: () => void } | null = null;
+  private staged: { key: string; who: Set<string>; /** those he has to have walked up to: not who stands aside */ near: Set<string>; /** somebody of it is still out in the street (a witness on the run) and joins them when it begins */ lacks?: boolean; release: () => void } | null = null;
   /**
    * Bring the people of the next scene: this objective's, or the first dialogue or photo of the two after it, so they
    * are standing there when the player arrives. Not past a change of lead: that is another part of town.
@@ -1084,7 +1084,7 @@ export class MissionRuntime {
     while (i < Math.min(O.length, a.idx + 3) && O[i].type !== 'dialogue' && O[i].type !== 'photo') { if (O[i].type === 'switch_to' && i > a.idx) return; i++; }
     if (this.thinksOf(a.def, i)) i++;
     const o = O[i]; if (!o || i >= a.idx + 3 || (o.type !== 'dialogue' && o.type !== 'photo')) return;
-    const key = `${a.def.id}#${i}`; if (this.staged?.key === key) return;
+    const key = `${a.def.id}#${i}`, have = () => this.staged?.key === key && !(this.staged.lacks && a.idx >= i); if (have()) return;
     if (o.voice || (o.type === 'photo' && !/^(char|npc)\./.test(o.subject ?? ''))) return; // on the telephone; a building
     const st = o.type === 'dialogue' ? this.host.staging?.(a.def.id, o.id) ?? null : null;
     // content's place, else where the job was before it, else (no place at all) right here
@@ -1101,14 +1101,17 @@ export class MissionRuntime {
       const s = this.heldAgent ? this.host.agentState() : null, me = this.host.player();
       if (s && s !== 'failed') { const dx = s.x - me.x, dz = s.z - me.z, d = Math.hypot(dx, dz) || 1; at = { x: s.x + dx / d * 3.5, z: s.z + dz / d * 3.5 }; }
     }
+    // a witness who ran for the telephone goes back in by himself, and is in the scene like anybody else, but not while he is still out there; the
+    // others are there from the start (M1: Mr. Lefkowitz spoke and was nowhere)
+    const out = a.idx < i ? O.slice(a.idx, i).filter((x) => x.type === 'chase' && x.witness).map((x) => x.target) : [];
     const go = (speakers: string[]) => {
-      if (this.active !== a || this.staged?.key === key) return;
+      if (this.active !== a || have()) return;
       const lead = leadAt(a.def, i) ?? this.host.player().lead, who = this.companionFor(a.def, i);
       // whoever is being chased or followed until then comes along himself
-      const chased = O.slice(Math.max(a.idx, i - 1), i).filter((x) => x.type === 'chase' || x.type === 'follow').map((x) => x.target);
+      const chased = O.slice(Math.max(a.idx, i - 1), i).filter((x) => (x.type === 'chase' && !x.witness) || x.type === 'follow').map((x) => x.target);
       // who gave him the job stands where he gave it: when the scene is somewhere else he comes there like the others (M31: Claudette was still at her table in the Arden, and Lonnie was told to count nobody)
       { const w = this.heldWho, q = w ? this.host.stagedAt?.(w) : null; if (w && q && Math.hypot(q.x - at.x, q.z - at.z) > 40) this.releaseHeldGiver(); }
-      const present = new Set([lead, this.heldWho, who, this.heldAgent, ...(this.host.agentBegin ? chased : [])].filter((x): x is string => !!x));
+      const present = new Set([lead, this.heldWho, who, this.heldAgent, ...out, ...(this.host.agentBegin ? chased : [])].filter((x): x is string => !!x));
       const list: StagePerson[] = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away', ...(o.carries ? { carries: o.carries } : {}), ...(o.spot ? { spot: o.spot } : {}) }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
         : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
       this.letPeopleGo();
@@ -1120,7 +1123,7 @@ export class MissionRuntime {
       const off = (p: StagePerson) => p.aside || /\bat the window\b/i.test(p.spot ?? ''); // not whom he goes up to
       // nobody is there twice: who waits hereabouts with a job of his own to offer belongs to the scene now (M10: two Mrs. Baeks at the shop door)
       for (const [id, g] of [...this.givers]) if (g.who && list.some((q) => q.who === g.who)) { g.remove(); this.givers.delete(id); }
-      if (list.length) this.staged = { key, who: new Set(list.map((p) => p.who)), near: new Set((list.some((p) => !off(p)) ? list.filter((p) => !off(p)) : list).map((p) => p.who)), release: this.host.stage!(list, { x: at.x, z: at.z }, place?.startsWith('interior.') ? place : null, this.cellOf(a.def, i)) };
+      if (list.length) this.staged = { key, lacks: (st?.people ?? []).some((q) => out.includes(q.who)), who: new Set(list.map((p) => p.who)), near: new Set((list.some((p) => !off(p)) ? list.filter((p) => !off(p)) : list).map((p) => p.who)), release: this.host.stage!(list, { x: at.x, z: at.z }, place?.startsWith('interior.') ? place : null, this.cellOf(a.def, i)) };
     };
     if (o.type === 'photo' || st?.people || !o.script) go([]);
     else void this.host.loadDialogue(o.script).then((d) => go(d ? speakersOf(d.lines, this.walkState(a)) : []));
