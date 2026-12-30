@@ -86,7 +86,9 @@ export function produce(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   // dark behind and between the crates
   { const x1 = x0 + W * 4; k.col = [0.03, 0.023, 0.016]; k.grime = 1; k.wall('roofkit', x0 + 0.002, x1 - 0.002, 0, Y0 - 0.02, Z0 - 0.09); k.poly('roofkit', [on(x0 + 0.002, 0, -0.022), on(x1 - 0.002, 0, -0.022), on(x1 - 0.002, 3 * L, -0.022), on(x0 + 0.002, 3 * L, -0.022)], UP, 1); }
   // sides and back of the bed, planks
-  k.col = wood(0.55); k.grime = 0.9; const top = on(0, 3 * L, -0.02), side = (x: number, n: -1 | 1) => { const p: V3[] = [[x, 0, Z0 - 0.05], [x, 0, top[2]], [x, top[1], top[2]], [x, Y0 - 0.02, Z0 - 0.05]]; k.poly('roofkit', n > 0 ? p : p.reverse(), [n, 0, 0], 0.7); };
+  k.col = wood(0.55); k.grime = 0.9; const top = on(0, 3 * L, -0.02), side = (x: number, n: -1 | 1) => { const p: V3[] = [[x, 0, Z0 - 0.05], [x, 0, top[2]], [x, top[1], top[2]], [x, Y0 - 0.02, Z0 - 0.05]]; k.poly('roofkit', n > 0 ? p : p.reverse(), [n, 0, 0], lod < 2 ? 0.25 : 0.7);
+    // old boards nailed across it, no two of one width, gaps between them; the topmost cut to the slope
+    if (lod < 2) for (let y = 0.006, i = 0; y < top[1] - 0.03; i++) { const q = seed * 11 + (n > 0 ? 5 : 0), h = 0.095 + rnd(q, i + 300) * 0.05, hi = Math.min(y + h, top[1] - 0.004), zf = (v: number) => (v <= Y0 - 0.02 ? Z0 - 0.05 : Z0 - 0.05 + ((v - Y0 + 0.02) / (top[1] - Y0 + 0.02)) * (top[2] - Z0 + 0.05)), X = x + n * 0.003, f = [[X, y, zf(y)], [X, y, top[2]], [X, hi, top[2]], [X, hi, zf(hi)]] as V3[]; art(k, 'board', Math.floor(rnd(q, i + 320) * 16), n > 0 ? f : [f[1], f[0], f[3], f[2]], [n, 0, 0], 0.62 + rnd(q, i + 340) * 0.35, rnd(q, i + 360) < 0.5); y = hi + 0.004 + rnd(q, i + 380) * 0.009; } };
   side(x0 + W * 4, 1); side(x0, -1); k.poly('roofkit', [[x0 + W * 4, 0, top[2]], [x0, 0, top[2]], [x0, top[1], top[2]], [x0 + W * 4, top[1], top[2]]], [0, 0, -1], 0.6);
   // what lies where: twelve kinds dealt over the twelve crates of a run piece, a few of them twice, another deal for every piece
   const deal = GOODS.map((_, i) => i).sort((a, b) => rnd(seed * 7 + 1, a + 200) - rnd(seed * 7 + 1, b + 200)); for (let i = 0; i < 3; i++) deal[Math.floor(rnd(seed, i + 220) * 12)] = deal[Math.floor(rnd(seed, i + 230) * 12)];
@@ -158,12 +160,32 @@ export function stallhose(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   k.col = null; k.grime = 1;
 }
 
+/** a crate somebody stepped into, thrown behind the stand against the wall: its frame leaning over, slats sprung, two snapped, one on the ground */
+export function crushedcrate(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const f = (n: number) => rnd(seed + 41, n), sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cr = (a: V3, b: V3): V3 => { const c: V3 = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...c) || 1; return [c[0] / l, c[1] / l, c[2] / l]; };
+  /** a board from a to b, its lower edge there, `w` the way up its width: a printed face to the street, bare back and edges */
+  const board = (a: V3, b: V3, w: V3, i: number, snap = 0) => {
+    const n = cr(sub(b, a), w), t = 0.007, g = (p: V3, u: number, d: number): V3 => [p[0] + w[0] * u - n[0] * d, p[1] + w[1] * u - n[1] * d, p[2] + w[2] * u - n[2] * d], v = 0.75 + f(i + 20) * 0.4; k.grime = 1;
+    // a snapped end: its upper half torn farther back than its lower
+    const e = snap ? [b[0] + (a[0] - b[0]) * snap, b[1] + (a[1] - b[1]) * snap, b[2] + (a[2] - b[2]) * snap] as V3 : b, F = [g(a, 0, 0), g(b, 0, 0), g(e, 1, 0), g(a, 1, 0)], B = [g(a, 0, t), g(b, 0, t), g(e, 1, t), g(a, 1, t)];
+    if (lod < 2) art(k, 'board', Math.floor(f(i + 40) * 16), F, n, v, f(i + 60) < 0.5); else { k.col = [0.3 * v, 0.22 * v, 0.13 * v]; k.poly('roofkit', F, n, 1); } k.col = [0.3 * v, 0.22 * v, 0.13 * v]; k.poly('roofkit', [B[1], B[0], B[3], B[2]], [-n[0], -n[1], -n[2]], 0.8); if (lod === 2) return;
+    k.col = [0.44, 0.34, 0.2]; k.poly('roofkit', [F[3], F[2], B[2], B[3]], w.map((q) => q / Math.hypot(...w)) as V3, 1); k.poly('roofkit', [F[1], B[1], B[2], F[2]], cr(sub(B[1], F[1]), sub(F[2], F[1])), 1);
+  };
+  const lean = 0.17, Z = -0.4; // the frame gone over to the right
+  // back slats against the wall, then the two ends, then what is left in front
+  for (let i = 0; i < 3; i++) { const y = 0.012 + i * 0.085, x = lean * (y / 0.27); board([-0.24 + x, y, Z - 0.13], [0.24 + x, y + (f(i) - 0.5) * 0.03, Z - 0.13], [0.018, 0.07, 0], i); }
+  for (const s of [-1, 1]) for (const z of [Z - 0.12, Z + 0.13]) { k.col = [0.27, 0.2, 0.12]; k.grime = 1; k.bar('roofkit', [s * 0.225, 0.004, z], [s * 0.225 + lean, 0.262, z], 0.022); }
+  board([-0.24, 0.012, Z + 0.145], [0.24, 0.02, Z + 0.145], [0.03, 0.072, 0], 4); board([-0.2, 0.1, Z + 0.146], [0.1, 0.062, Z + 0.17], [0.035, 0.066, 0.01], 5, 0.22); board([0.33, 0.105, Z + 0.146], [0.17, 0.05, Z + 0.2], [-0.02, 0.07, 0.012], 6, 0.3); board([-0.09, 0.182, Z + 0.15], [0.41, 0.2, Z + 0.15], [0.03, 0.07, 0], 7);
+  board([-0.2, 0.006, Z + 0.31], [0.24, 0.02, Z + 0.4], [-0.014, 0.012, -0.07], 8); // on the ground, one end on a pebble
+  k.col = null; k.grime = 1;
+}
+
 /** half its length, depth to the street (m), and the walkers' circle */
-export const PRODUCE: Record<string, { half: number; deep: number; r: number }> = { produce: { half: 0.98, deep: 1.04, r: 0.62 }, stallawning: { half: 2.96, deep: 1.6, r: 0 }, stallscale: { half: 0.55, deep: 0.5, r: 0 }, stallhose: { half: 0.35, deep: 0.9, r: 0.3 } };
-export const PRODUCE_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { produce, stallawning, stallscale, stallhose };
+export const PRODUCE: Record<string, { half: number; deep: number; r: number }> = { produce: { half: 0.98, deep: 1.04, r: 0.62 }, stallawning: { half: 2.96, deep: 1.6, r: 0 }, stallscale: { half: 0.55, deep: 0.5, r: 0 }, stallhose: { half: 0.35, deep: 0.9, r: 0.3 }, crushedcrate: { half: 0.45, deep: 1.1, r: 0 } };
+export const PRODUCE_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { produce, stallawning, stallscale, stallhose, crushedcrate };
 /** 541-547 Ninth Avenue: three runs of three before the wall (x -1171.2, z -1417.5 to -1395.1), a way in between them; [x, z, yaw]. The gaps are GUESSED */
 export const STAND: [number, number, number][] = [0, 1, 2].flatMap((g) => [0, 1, 2].map((i): [number, number, number] => [-1170.62, +(-1396.68 - g * (5.88 + 1.75) - i * 1.96).toFixed(2), 1.571]));
 /** what belongs to it: an awning over each run, one scale, the hose in the northern gap; empty crates at the curb. All GUESSED after the trade's habit */
-export const GEAR: [string, number, number, number][] = [...[0, 1, 2].map((g): [string, number, number, number] => ['stallawning', -1170.62, +(-1396.68 - g * 7.63 - 1.96).toFixed(2), 1.571]), ['stallscale', -1170.2, -1405.2, 1.571], ['stallhose', -1170.62, -1410.05, 1.571], ['crates', -1167.35, -1410.4, 1.4], ['crates', -1167.4, -1411.7, 1.75]];
+export const GEAR: [string, number, number, number][] = [...[0, 1, 2].map((g): [string, number, number, number] => ['stallawning', -1170.62, +(-1396.68 - g * 7.63 - 1.96).toFixed(2), 1.571]), ['stallscale', -1170.2, -1405.2, 1.571], ['stallhose', -1170.62, -1410.05, 1.571], ['crushedcrate', -1170.62, -1402.1, 1.571], ['crates', -1167.35, -1410.4, 1.4], ['crates', -1167.4, -1411.7, 1.75]];
 /** out from 7:00 to 19:30, GUESSED: a grocer's hours in summer */
 export const stallOpen = (minutes: number) => { const m = ((minutes % 1440) + 1440) % 1440; return m >= 420 && m < 1170; };
