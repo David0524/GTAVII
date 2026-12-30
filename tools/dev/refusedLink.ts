@@ -1,5 +1,5 @@
 /** Does an object whose pipeline the graphics device refused come back? A small WebGPU scene (four boxes, two materials) with one pipeline spoiled on purpose.
- *  npx tsx tools/dev/refusedLink.ts [--exe=chrome] [--times=1]      --times=9: spoiled every time, must be given up after two tries, and the other boxes stay */
+ *  npx tsx tools/dev/refusedLink.ts [--exe=chrome] [--times=1] [--warm: through compileAsync first]      --times=9: spoiled every time, must be given up after two tries, and the other boxes stay */
 import http from 'node:http'; import path from 'node:path'; import { build } from 'esbuild'; import { chromium } from 'playwright';
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, exe = arg('exe', ''), times = +arg('times', '1');
 const js = await build({ bundle: true, write: false, format: 'esm', target: 'es2022', stdin: { resolveDir: process.cwd(), loader: 'ts', contents: `
@@ -12,7 +12,7 @@ const mat = (n: string, c: number) => { const m = new THREE.MeshStandardNodeMate
 const V = mat('victim', 0xff2020), H = mat('healthy', 0x20ff20); H.side = THREE.DoubleSide; // (its own pipeline: with the same shaders and state the two would share one)
 const g = new THREE.BoxGeometry(1.5, 1.5, 1.5);
 [V, H, V, H].forEach((m, i) => { const o = new THREE.Mesh(g, m); o.position.x = -4.5 + i * 3; scene.add(o); });
-(window as any).run = async (n: number) => { let drawn = 0; for (let i = 0; i < n; i++) { links.run(() => r.render(scene, cam)); drawn = r.info.render.drawCalls; await new Promise((q) => setTimeout(q, 60)); }
+(window as any).run = async (n: number) => { ${process.argv.includes('--warm') ? 'await r.compileAsync(scene, cam);' : ''} let drawn = 0; for (let i = 0; i < n; i++) { links.run(() => r.render(scene, cam)); drawn = r.info.render.drawCalls; await new Promise((q) => setTimeout(q, 60)); }
   return { drawn, refused: links.stats.refusals.length, rebuilt: links.stats.rebuilt, webgpu: !!(r.backend as any).isWebGPUBackend }; };
 dev.lost.then((l: any) => console.log('asyncLinks: device lost', l.reason, l.message)); (window as any).ready = true;` } });
 const srv = http.createServer((q, a) => { if (q.url === '/a.js') { a.setHeader('content-type', 'text/javascript'); a.end(js.outputFiles[0].text); } else { a.setHeader('content-type', 'text/html'); a.end('<!doctype html><body><script type=module src=/a.js></script>'); } }).listen(0, '127.0.0.1');

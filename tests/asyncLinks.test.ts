@@ -58,6 +58,9 @@ test('asyncLinks: all that was built from what a refused pipeline was built from
       links.run(() => { backend.createRenderPipeline.call(backend, a, null); }); links.run(() => undefined); await new Promise((r) => setTimeout(r, 5));
       if (i < 2) assert.deepEqual([...cache.keys()], ['b']);
     }
+    // the same through three's own compileAsync, which hands in its list of promises
+    material.name = 'warm'; cache.set('a', bad); data.delete(refusedPl); const w = add('w', refusedPl, bad), ps: Promise<unknown>[] = []; backend.createRenderPipeline.call(backend, w, ps); assert.equal(ps.length, 1); await new Promise((r) => setTimeout(r, 5));
+    assert.equal(gone.pop(), 'w'); assert.equal(gone.pop(), 'twin2'); assert.equal(gone.pop(), 'a2'); assert.equal(links.stats.rebuilt, 3);
   } finally { console.warn = warn; }
-  assert.deepEqual(gone, ['a0', 'twin0', 'unlinked', 'a1', 'twin1']); assert.equal(links.stats.rebuilt, 2);
+  assert.deepEqual(gone, ['a0', 'twin0', 'unlinked', 'a1', 'twin1']);
 });

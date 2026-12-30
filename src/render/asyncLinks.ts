@@ -230,7 +230,9 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     const screen = (ro as { object?: { isQuadMesh?: boolean } }).object?.isQuadMesh === true;
     if (promises !== null || depth === 0 || draining || screen) {
       if (screen && depth > 0 && promises === null) stats.screen++;
-      const r = orig.call(this, ro, promises), pl = (ro as { pipeline?: Pl }).pipeline;
+      const from = promises?.length ?? 0, r = orig.call(this, ro, promises), pl = (ro as { pipeline?: Pl }).pipeline;
+      // (three's compileAsync, the warm-up behind the title: the caller waits for these, and three only logs a refusal)
+      if (promises && backend.isWebGPUBackend) for (const p of promises.slice(from)) p.then(() => refused(ro, pl), () => refused(ro, pl));
       if (promises === null && backend.isWebGPUBackend) setTimeout(() => refused(ro, pl), 3000); // the verdict comes later
       return r;
     }
