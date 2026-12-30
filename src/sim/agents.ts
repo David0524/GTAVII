@@ -403,7 +403,8 @@ export class MissionAgents {
     // tail / driver on a route
     const r = a.spec.route; if (!r?.length || w.state === 'arrived') return;
     const q = r[a.leg]; c.x = q.x; c.z = q.z;
-    if (hyp(q.x - v.x, q.z - v.z) < 22) {
+    // a point on the way counts from before its corner: aimed at to the last he turned into the cross street there, and that one led off the map (the ice truck at W 33rd & Ninth, M15)
+    if (hyp(q.x - v.x, q.z - v.z) < (a.leg + 1 < r.length ? 70 : 22)) {
       if (a.leg + 1 < r.length) a.leg++; else if (a.spec.loop) a.leg = 0;
       else { w.state = 'arrived'; c.pace = 0; this.say(a, 'arrived'); endChase(v); return; }
       a.planT = 0; c.x = r[a.leg].x; c.z = r[a.leg].z;
