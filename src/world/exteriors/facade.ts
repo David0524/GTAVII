@@ -361,7 +361,7 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
     const fs = Math.min(0.5, (h.s1 - h.s0) - 2 * ft - 0.04), f0 = cx - fs / 2, fy0 = h.y0 + ft + 0.02;
     k.grime = 0.8; k.box('acunit', f0, f0 + fs, fy0, fy0 + fs, fd - fz - 0.12, fd - fz + 0.02, ['back']);
     k.grime = 0.34; k.lathe('acunit', [cx, fy0 + fs / 2, fd - fz + 0.021], [0, 0, 1], [[0.0, 0], [fs * 0.42, 0]], 14, [false, false]); // the blades' shade behind a wire guard: rings and spokes, not a black hole
-    { const c: [number, number] = [cx, fy0 + fs / 2], z = fd - fz + 0.026, m = LOD ? 10 : 16; for (const r of LOD ? [0.24, 0.4] : [0.15, 0.24, 0.33, 0.42]) for (let i = 0; i < m; i++) { const a = (i / m) * Math.PI * 2, b = ((i + 1) / m) * Math.PI * 2, r0 = r * fs - 0.006, r1 = r * fs + 0.006; k.poly('acunit', [[c[0] + Math.cos(a) * r0, c[1] + Math.sin(a) * r0, z], [c[0] + Math.cos(a) * r1, c[1] + Math.sin(a) * r1, z], [c[0] + Math.cos(b) * r1, c[1] + Math.sin(b) * r1, z], [c[0] + Math.cos(b) * r0, c[1] + Math.sin(b) * r0, z]], [0, 0, 1], 0.95); } for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 4, x = Math.cos(a) * fs * 0.42, y = Math.sin(a) * fs * 0.42, n = [-Math.sin(a) * 0.006, Math.cos(a) * 0.006]; k.poly('acunit', [[c[0] - x - n[0], c[1] - y - n[1], z], [c[0] + x - n[0], c[1] + y - n[1], z], [c[0] + x + n[0], c[1] + y + n[1], z], [c[0] - x + n[0], c[1] - y + n[1], z]], [0, 0, 1], 0.95); } }
+    { const c: [number, number] = [cx, fy0 + fs / 2], z = fd - fz + 0.026, m = LOD ? (h.y0 > 9 ? 8 : 10) : 16; for (const r of LOD ? (h.y0 > 9 ? [0.4] : [0.24, 0.4]) : [0.15, 0.24, 0.33, 0.42]) for (let i = 0; i < m; i++) { const a = (i / m) * Math.PI * 2, b = ((i + 1) / m) * Math.PI * 2, r0 = r * fs - 0.006, r1 = r * fs + 0.006; k.poly('acunit', [[c[0] + Math.cos(a) * r0, c[1] + Math.sin(a) * r0, z], [c[0] + Math.cos(a) * r1, c[1] + Math.sin(a) * r1, z], [c[0] + Math.cos(b) * r1, c[1] + Math.sin(b) * r1, z], [c[0] + Math.cos(b) * r0, c[1] + Math.sin(b) * r0, z]], [0, 0, 1], 0.95); } for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 4, x = Math.cos(a) * fs * 0.42, y = Math.sin(a) * fs * 0.42, n = [-Math.sin(a) * 0.006, Math.cos(a) * 0.006]; k.poly('acunit', [[c[0] - x - n[0], c[1] - y - n[1], z], [c[0] + x - n[0], c[1] + y - n[1], z], [c[0] + x + n[0], c[1] + y + n[1], z], [c[0] - x + n[0], c[1] - y + n[1], z]], [0, 0, 1], 0.95); } }
     k.lathe('acunit', [cx, fy0 + fs / 2, fd - fz + 0.022], [0, 0, 1], [[0.05, 0], [0.04, 0.03], [0.0, 0.035]], 10, [false, false]);
   }
   if (life && G < 2 && !HIGH) {
@@ -401,12 +401,12 @@ function surround(k: Kit, h: Hole, opts: { lintel: number; band: number; proj: n
   if (HEADS !== 'frame') {
     const g = k.grime, a0 = h.s0 - 0.16, a1 = h.s1 + 0.16, yh = h.arch ? h.y1 + (h.s1 - h.s0) / 2 : h.y1;
     if (HEADS === 'brick') { k.grime = g * 0.8; k.box(WALL, a0 + 0.04, a1 - 0.04, yh, yh + 0.24, 0, 0.025); }
-    else k.box('stone', a0, a1, yh, yh + 0.24, 0, 0.05, ['back'], g, g * 0.8);
+    else k.box('stone', a0, a1, yh, yh + 0.24, 0, 0.05, LOD && h.y0 > 9 ? ['back', 'left', 'right'] : ['back'], g, g * 0.8); // (without the 5 and 11 cm ends of lintel and sill, up there)
     if (HEADS === 'hood') {
       k.box('stone', a0 - 0.08, a1 + 0.08, yh + 0.24, yh + 0.34, 0, 0.24, ['back'], g, g * 0.35);
       if (LOD === 0) for (const s of [a0, a1 - 0.12]) k.box('stone', s, s + 0.12, yh - 0.12, yh + 0.24, 0.05, 0.17, ['back'], g * 0.8, g * 0.6);
     }
-    k.box('stone', h.s0 - 0.12, h.s1 + 0.12, h.y0 - 0.13, h.y0, 0, 0.11, ['back'], g * 0.95, g * 0.5);
+    k.box('stone', h.s0 - 0.12, h.s1 + 0.12, h.y0 - 0.13, h.y0, 0, 0.11, LOD && h.y0 > 9 ? ['back', 'left', 'right'] : ['back'], g * 0.95, g * 0.5);
     k.grime = g; return;
   }
   if (LOD === 1) { k.box('stone', h.s0 - b - 0.08, h.s1 + b + 0.08, h.y0 - 0.12, h.y0, 0, p + 0.07, ['back', 'left', 'right'], k.grime * 0.95, k.grime * 0.55); return; }
@@ -932,7 +932,7 @@ export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec[
       const wh = 1.45; k.col = null;
       if (q > 0.76) { k.grime = 0.62; k.col = C; k.wall(M, s, s + ww, y, y + wh, 0.015); k.col = null; } // bricked up, the infill darker
       else { k.rgb = glassRGB(fract(q * 13.7) < 0.16, fract(q * 57.1), ww / 2, fract(q * 7.3) < 0.4 ? wh * 0.55 : 99, wh); k.uvMap = (s2, yy) => [s2 - s - ww / 2, yy - y]; k.wall('glass', s, s + ww, y, y + wh, 0.012); k.rgb = null; k.uvMap = null; }
-      if (LOD < 2) { k.grime = 0.6; k.box('stone', s - 0.08, s + ww + 0.08, y - 0.1, y, 0, 0.08, ['back'], 0.9, 0.5); k.box('stone', s - 0.1, s + ww + 0.1, y + wh, y + wh + 0.16, 0, 0.03, ['back'], 0.7, 0.4); }
+      if (LOD < 2) { const far = LOD && y > 9; k.grime = 0.6; k.box('stone', s - 0.08, s + ww + 0.08, y - 0.1, y, 0, 0.08, far ? ['back', 'left', 'right', 'top'] : ['back'], 0.9, 0.5); if (far) k.wall('stone', s - 0.1, s + ww + 0.1, y + wh, y + wh + 0.16, 0.03, [0.4, 0.4, 0.7, 0.7]); else k.box('stone', s - 0.1, s + ww + 0.1, y + wh, y + wh + 0.16, 0, 0.03, ['back'], 0.7, 0.4); } // (over 9 m a lintel 3 cm thick is its face, a sill its face and underside: these were the most triangles of a block)
     }
   }
   if (LOD < 2) {
