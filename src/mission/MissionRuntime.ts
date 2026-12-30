@@ -1106,6 +1106,8 @@ export class MissionRuntime {
       if (up || (q && all > 30 && Math.hypot(q.x - p.x, q.z - p.z) < all * 0.6)) { a.thought = true; void this.runDialogue(o.dialogue[0], a); }
     }
     let end = judgeChase(c, o, s, p, a.chaseT, minds);
+    // up on the ironwork or the roof nobody has him from the sidewalk under it (how far off he is is counted flat)
+    if (end === 'caught' && a.roofs) { const y = this.host.player().y, g = this.host.streetY?.(); if (y !== undefined && g !== undefined && y > g + 1.8) end = null; }
     if (over && end === 'done' && a.chaseT < ROOFS_S) end = null; // the way is over the roofs, not in by the door round the corner; if it cannot be climbed, that will do in the end
     if (end === 'rivalFirst') { if (!this.applied.has(`${a.def.id}|${o.id} race`)) { this.apply(`${o.id} race`, { ...o.race?.onLose, items: [] }); this.applied.set(`${a.def.id}|${o.id} race`, { flags: o.race?.onLose?.setFlags ?? [], rel: {}, items: [], money: 0, at: a.idx }); this.host.notify('They got there first'); } a.lostRace = true; this.host.agentEnd?.('ambient'); /* he does not stand in the lane before the finish: whoever came second could not reach it (M3) */ }
     else if (end === 'done') {

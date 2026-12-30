@@ -2116,10 +2116,12 @@ async function main() {
     const s = stoolBy([...own, ...set] as never as (MealSeat & { pose?: string })[], player.pos, (q) => { const n = by(q), pl = plateAt(q as MealSeat), f = inFrame(room, pl.x, q.y, pl.z, q.yaw); return !!sim && ([sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]).some((l) => l.some(n)) || castStage.bodies().some((b) => n(b.at)) || !!f && (FOOD_PLACES[room] ?? []).some((d) => Math.hypot(d.x - f.x, d.z - f.z) < 0.4); });
     return s ? { seat: { x: s.x, y: s.y, z: s.z, yaw: s.yaw, seat: s.seat }, shop, room, out: !interiors.inside(s.x, s.y + 0.5, s.z) } : null;
   };
-  /** "You haven't touched your pie" (M11 o3): a whole slice before Tina at her window table, and Delphine's own at hers (M9 o4). Both look toward -z; the
-   *  plates that always stand there are on the tables at their backs */
-  let pieOut = ''; const herPie = () => { const a = missions?.active, o = a?.def.objectives[a.idx]?.id ?? '', z = a?.def.id === 'mission.tax_day' && (o === 'o2' || o === 'o3') ? 3.7 : a?.def.id === 'mission.independence_day' && (o === 'o3' || o === 'o4') ? 1.85 : 0, key = z ? String(z) : '';
-    if (key === pieOut || !roomFood) return; pieOut = key; roomFood.place('interior.royal_cafeteria', 'story', z ? [{ dish: 'pie', x: 6.5, y: 0.75, z, yaw: 0 }, { dish: 'coffee', x: 6.27, y: 0.75, z: z - 0.08, yaw: 0.6 }] : null); };
+  /** "You haven't touched your pie" (M11 o3): a whole slice before Tina in her booth, and Delphine's own in hers (M9 o4). Straight before the seat itself: measured by hand it
+   *  stood on the small tables of the aisle */
+  let pieOut = ''; const herPie = () => { const a = missions?.active, o = a?.def.objectives[a.idx]?.id ?? '', who = a?.def.id === 'mission.tax_day' && (o === 'o2' || o === 'o3') ? 'tina_mercado' : a?.def.id === 'mission.independence_day' && (o === 'o3' || o === 'o4') ? 'delphine_moore' : '';
+    if (who === pieOut || !roomFood) return; const R = 'interior.royal_cafeteria', s = who ? interiors?.slots(R).find((q) => q.role === who) : undefined; if (who && !s) return; // (its room is not there yet)
+    const at = s && inFrame(R, s.x + Math.sin(s.yaw) * 0.6, s.y, s.z + Math.cos(s.yaw) * 0.6, s.yaw); if (who && !at) return; pieOut = who; const c = at ? Math.cos(at.yaw) : 1, n = at ? Math.sin(at.yaw) : 0;
+    roomFood.place(R, 'story', at ? [{ dish: 'pie', x: at.x, y: 0.75, z: at.z, yaw: at.yaw }, { dish: 'coffee', x: at.x + 0.23 * c, y: 0.75, z: at.z - 0.23 * n, yaw: at.yaw + 0.6 }] : null); };
   const dishes = (n: 0 | 1 | 2 | null) => { if (!mealAt || !roomFood) return; const p = inFrame(mealAt.room, mealPlate.x, mealPlate.y, mealPlate.z, mealPlate.yaw); if (!p) return;
     const c = Math.cos(p.yaw), s = Math.sin(p.yaw), off = (a: number, b: number) => ({ x: p.x + a * c + b * s, y: p.y, z: p.z - a * s + b * c }); // (a to the eater's right, b toward him)
     roomFood.place(mealAt.room, 'meal', n === null ? null : [{ dish: (['eggs', 'eggs_half', 'eggs_end'] as const)[n], x: p.x, y: p.y, z: p.z, yaw: p.yaw }, { dish: 'setting', ...off(0, 0.03), yaw: p.yaw }, { dish: 'coffee', ...off(0.23, -0.12), yaw: p.yaw + 0.5 }]); };
