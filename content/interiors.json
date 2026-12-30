@@ -180,7 +180,7 @@
     },
     {
       "id": "interior.lisle_office",
-      "address": "5th Ave & W 36th St, west side",
+      "address": "5th Ave & W 36th St, east side",
       "facade": "avenue",
       "name": "Lisle & Associates, 11th floor",
       "kind": "shop",
@@ -192,7 +192,7 @@
         "Marjorie's outer office",
         "Lisle's office",
         "ledger cabinet",
-        "freight stairs to W 37th St"
+        "freight stairs to E 36th St"
       ]
     },
     {
