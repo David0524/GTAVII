@@ -13,12 +13,22 @@
    "address": "271 Madison Avenue",
    "storeys": 21,
    "use": "offices",
-   "front": "Tall slab with setbacks: the south side wall above the low neighbours is light brick with a regular grid of small single windows; the Madison front, seen edge on and in shadow, is darker and steps back with fire escapes near the top.",
-   "confidence": "C",
+   "front": "Tall slab with setbacks: the south side wall above the low neighbours is light brick with a regular grid of small single windows; the Madison front, seen edge on and in shadow, is darker and steps back with fire escapes near the top. While nearing completion the south wall carried a large painted \"271 Madison Ave\" sign.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
     "Storeys not counted: upper floors and Madison front are only seen at a slant.",
-    "The ground floor and Madison front detail cannot be read."
+    "The ground floor and Madison front detail cannot be read.",
+    "Grade B: same front in the picture (April 11, 1927) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#721291f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "April 11, 1927",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "22": {
@@ -114,7 +124,8 @@
    "open": [
     "The photograph is very dark: the base and ornament cannot be read.",
     "Tax record says altered 2014.",
-    "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself. The green glass over the entrance is of 2004."
+    "Grade B: the landmark report lists no change of the front above the shops that touches 1974, and the 1980s photograph agrees. No picture of 1974 itself. The green glass over the entrance is of 2004.",
+    "Also seen in a dated old picture."
    ],
    "sides": "East wall: flat white brick, almost plain, with some windows, stepping back. South wall of the upper tower: white brick with black vertical stripes and windows.",
    "changes": "1933 to at least 1961: Johns-Manville a tenant (lettered at the 40th Street entrance, date of removal not given). After 1974: the two-storey glass penthouse, from 2004 a green glass canopy and changed Madison Avenue entrance, from 2008 new one-over-one windows.",
@@ -126,6 +137,13 @@
      "date": "2009",
      "shows": "description of base and tower, all sides; historic and recent photographs",
      "rights": "City report; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#721292f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "July 2, 1936",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
     }
    ],
    "report": {

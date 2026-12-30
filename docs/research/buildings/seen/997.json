@@ -176,9 +176,21 @@
    "name": "Belasco Theatre",
    "storeys": "about 3 tall levels and a set-back upper part",
    "use": "theatre",
-   "front": "Neo-Georgian theatre of dark red brick with white stone: three tall round-arched windows between paired pilasters under a triangular pediment with an oval window, white corner quoins, a marquee over the entrance, and a higher brick block with an arched triple window behind at the right.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "front": "Neo-Georgian theatre of dark red brick with white stone: three tall round-arched windows between paired pilasters under a triangular pediment with an oval window, white corner quoins, a marquee over the entrance, and a higher brick block with an arched triple window behind at the right. In 1936 a heavy bracketed cornice runs along the side of the pediment and the canopy carries globe lamps.",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#713188f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "September 1936",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same front in the picture (September 1936) and in the 1980s photograph. No picture of 1974 itself."
+   ]
   },
   "41": {
    "address": "120 West 45th Street",

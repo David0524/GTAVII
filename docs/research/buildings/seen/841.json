@@ -357,13 +357,21 @@
    "verdict": "mass ok, front not compared",
    "open": [
     "Records: 4.5 storeys, altered 1983.",
-    "Grade B: same front in the picture (July 13, 1936) and in the 1980s photograph. No picture of 1974 itself."
+    "Grade B: same front in the picture (July 13, 1936) and in the 1980s photograph. No picture of 1974 itself.",
+    "Also seen in a dated old picture."
    ],
    "extraPhotos": [
     {
      "link": "https://www.oldnyc.org/#712641f-a",
      "archive": "OldNYC, New York Public Library",
      "date": "July 13, 1936",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#712646f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "May 29, 1935",
      "shows": "front, seen with the 1980s photograph",
      "rights": "reference only"
     }
@@ -396,10 +404,18 @@
      "date": "July 13, 1936",
      "shows": "front, seen with the 1980s photograph",
      "rights": "reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#712647f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "July 13, 1936",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
     }
    ],
    "open": [
     "Grade B: base, balcony of the 11th storey and cornices were repaired with copies much later; the form is unchanged.",
+    "Also seen in a dated old picture.",
     "Also seen in a dated old picture."
    ],
    "report": {
@@ -441,6 +457,7 @@
    "open": [
     "The gilt ornament and the crown cannot be made out in this photograph.",
     "Grade B: words of November 1974 and the 1980s photograph agree.",
+    "Also seen in a dated old picture.",
     "Also seen in a dated old picture."
    ],
    "report": {
@@ -452,6 +469,13 @@
      "link": "https://www.oldnyc.org/#713003f-a",
      "archive": "OldNYC, New York Public Library",
      "date": "About 1928",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#712646f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "May 29, 1935",
      "shows": "front, seen with the 1980s photograph",
      "rights": "reference only"
     }
@@ -484,23 +508,43 @@
    "address": "54 West 40th Street",
    "storeys": 11,
    "use": "hotel or club, shop below",
-   "front": "Light stone and terra cotta front with a banded rusticated base of tall openings, a grid of paired windows above; flags over the entrance and a hanging sign.",
-   "confidence": "C",
+   "front": "Light stone and terra cotta front with a banded rusticated base of tall openings, a grid of paired windows above; flags over the entrance and a hanging sign. In 1936 the top carries an ornamented attic and heavy cornice that the 1980s view cuts off.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
     "An alteration of 2012 is on record.",
-    "1980s hanging signs not legible."
+    "1980s hanging signs not legible.",
+    "Grade B: same front in the picture (July 13, 1936) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712647f-b",
+     "archive": "OldNYC, New York Public Library",
+     "date": "July 13, 1936",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "81": {
    "address": "60 West 40th Street",
    "storeys": "16 (records; the dark photograph agrees roughly)",
    "use": "offices and lofts",
-   "front": "Tall dark brick block with a close, regular grid of windows, over a light stone base of about three storeys.",
-   "confidence": "C",
+   "front": "Tall dark brick block with a close, regular grid of windows, over a light stone base of about three storeys. In 1936 a roof sign with a clock stood on top.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "In shadow and behind bare park trees; bays not counted."
+    "In shadow and behind bare park trees; bays not counted.",
+    "Grade B: same front in the picture (July 13, 1936) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712647f-b",
+     "archive": "OldNYC, New York Public Library",
+     "date": "July 13, 1936",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "85": {
@@ -508,24 +552,44 @@
    "storeys": 16,
    "use": "offices and lofts, shops below",
    "front": "Tall dark brick shaft with a regular grid of wide windows, a small top stage, over a white base of about three storeys.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "An alteration of 1988 is on record."
+    "An alteration of 1988 is on record.",
+    "Grade B: same front in the picture (May 10, 1930) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712676f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "May 10, 1930",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "89": {
    "address": "80 West 40th Street, SE corner of Sixth Avenue (Bryant Park Studios)",
    "storeys": "about 11 (photograph; tax record 10, the game 14)",
    "use": "studios and offices, shops below",
-   "front": "Beaux-Arts corner building of tan brick and light terra cotta: banded stone base with arched openings, large studio windows between piers, band cornices and a steep top stage.",
-   "confidence": "C",
+   "front": "Beaux-Arts corner building of tan brick and light terra cotta: banded stone base with arched openings, large studio windows between piers, band cornices and a steep top stage. In 1930 the roof has a steep top storey with skylights.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Bryant Park Studios",
    "built": "1900-1901",
    "builtSource": "landmark record (LPC), Charles A. Rich",
    "open": [
-    "The game has 14 floors at 52 m; the photograph shows about 11."
+    "The game has 14 floors at 52 m; the photograph shows about 11.",
+    "Grade B: same front in the picture (May 10, 1930) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712676f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "May 10, 1930",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "91#1": {

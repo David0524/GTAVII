@@ -133,11 +133,21 @@
    "address": "141 West 41st Street",
    "storeys": 5,
    "use": "shop, floors above",
-   "front": "Narrow light stone front: two pairs of tall round-arched windows over the middle storeys, small windows with ledges above them, a carved band and a stepped crest; shop front with signs.",
+   "front": "Narrow light stone front: two pairs of tall round-arched windows over the middle storeys, small windows with ledges above them, a carved band and a stepped crest; shop front with signs. About 1925 the front was offered for a 63-year lease, so it was probably rebuilt after that (inference).",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "open": [
-    "A 1930 caption calls it a new five-storey building; the city record says 1900."
+    "A 1930 caption calls it a new five-storey building; the city record says 1900.",
+    "TRAP: the front changed between the old picture (About 1925) and the 1980s photograph, year not known: which state stood in 1974 is not proven. Beside the same arched, fire-escaped neighbour, 1925 shows a plain house front with separate square-headed windows under hood mouldings and a lease sign, not the paired tall round arches and stepped crest of the 1980s."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712734f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "About 1925",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "42": {
@@ -160,14 +170,24 @@
    "address": "130-132 West 42nd Street",
    "storeys": 29,
    "use": "offices",
-   "front": "Slender neo-Gothic tower of brick with strong vertical ribs, light trim and a stepped, chamfered top.",
-   "confidence": "C",
+   "front": "Slender neo-Gothic tower of brick with strong vertical ribs, light trim and a stepped, chamfered top. In the 1920s the crown had Gothic pinnacles.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Bush Tower",
    "built": "1916-1918",
    "builtSource": "landmark building database (LPC)",
    "open": [
-    "The game has 35 storeys, the tax record 29."
+    "The game has 35 storeys, the tax record 29.",
+    "Grade B: same front in the picture (About 1926) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#717925f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "About 1926",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "47": {

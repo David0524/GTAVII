@@ -165,18 +165,28 @@
    "storeys": 17,
    "use": "hotel or apartments",
    "front": "Dark brown brick tower with many small windows and setbacks toward the top, over a light stone ground storey with tall round arches; awning at the left.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
     "17 storeys is from the tax record and roughly fits the photograph; the game has 14 floors in 54.2 m.",
-    "2011 alteration year in the record: later changes possible."
+    "2011 alteration year in the record: later changes possible.",
+    "Grade B: same front in the picture (June 6, 1929) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#721274f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "June 6, 1929",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "23": {
    "address": "233 Madison Avenue, NE corner of E 37th St",
    "storeys": 5,
    "use": "consulate",
-   "front": "Beaux-Arts mansion of light gray stone: rusticated walls, tall framed windows with balconies, a heavy cornice and a tall mansard with ornate stone dormers; rounded corner bay. DESCRIBED BY THE CITY IN MARCH 1975: limestone, main front on E 37th with a higher tower-like western end, banded stone, paired windows, second-floor balustrades on big brackets, a recessed entrance with columns and a balcony, a great mansard with dormers. Bought by Poland in 1973.",
+   "front": "Beaux-Arts mansion of light gray stone: rusticated walls, tall framed windows with balconies, a heavy cornice and a tall mansard with ornate stone dormers; rounded corner bay. DESCRIBED BY THE CITY IN MARCH 1975: limestone, main front on E 37th with a higher tower-like western end, banded stone, paired windows, second-floor balustrades on big brackets, a recessed entrance with columns and a balcony, a great mansard with dormers. Bought by Poland in 1973. An iron fence at the street, awnings, and a large arched window on one long face.",
    "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "De Lamar Mansion",
@@ -184,12 +194,22 @@
    "builtSource": "LPC landmark record (C. P. H. Gilbert)",
    "open": [
     "The landmark record says it has been the Consulate General of Poland since 1973.",
-    "Grade B: words of March 1975 and the 1980s photograph agree."
+    "Grade B: words of March 1975 and the 1980s photograph agree.",
+    "Also seen in a dated old picture."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/0884.pdf",
     "title": "De Lamar Mansion (March 25, 1975), LP-0884"
-   }
+   },
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#721274f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "June 6, 1929",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
+   ]
   },
   "24": {
    "address": "19 East 37th Street",
@@ -428,22 +448,44 @@
    "address": "241 Madison Avenue, SE corner of E 38th St",
    "storeys": 17,
    "use": "apartments or hotel",
-   "front": "Dark brick tower with a dense grid of small windows and setbacks at the top, on a light stone base of about three storeys.",
-   "confidence": "C",
+   "front": "Dark brick tower with a dense grid of small windows and setbacks at the top, on a light stone base of about three storeys. Round-arched windows in the base and upper storeys, an open arcade below the top and polygonal corner turrets with caps; the caption calls it the Fraternity Clubs Building, built about 1923, which does not fit the recorded 1930.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Madison Towers",
    "open": [
     "The photograph is dark; 17 storeys is from the tax record. The game has this ground in many pieces of 2 to 17 floors.",
-    "2019 alteration year in the record: later changes possible."
+    "2019 alteration year in the record: later changes possible.",
+    "Grade B: same front in the picture (About 1927) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#721281f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "About 1927",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "57": {
    "address": "242 Madison Avenue, SW corner of E 38th St",
    "storeys": 16,
    "use": "offices",
-   "front": "Brown brick corner tower with a regular grid of paired windows, on a three-storey light stone base with tall openings; flat top with a thin cornice.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "front": "Brown brick corner tower with a regular grid of paired windows, on a three-storey light stone base with tall openings; flat top with a thin cornice. The top storeys then had a run of tall round-arched windows under a projecting cornice, and awnings hung at many windows.",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#721283f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "About 1928",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same front in the picture (About 1928) and in the 1980s photograph. No picture of 1974 itself."
+   ]
   },
   "62": {
    "address": "14 East 38th Street",

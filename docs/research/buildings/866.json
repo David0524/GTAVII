@@ -458,7 +458,7 @@
   "storeys": 5,
   "footprint": "as in the game",
   "use": "house, later church offices or museum",
-  "front": "Large freestanding brownstone house, seen only as a dark mass: a roofline with curved pediments or dormers, a few windows; trees in front.",
+  "front": "Large freestanding brownstone house, seen only as a dark mass: a roofline with curved pediments or dormers, a few windows; trees in front. A rounded two-storey bay on one face, a columned entrance porch with a balustrade on the other, and tall chimneys.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -470,11 +470,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#721275f",
+    "archive": "OldNYC, New York Public Library",
+    "date": "January 30, 1938",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The photograph is too dark to count storeys or bays; 5 is from the record."
+   "The photograph is too dark to count storeys or bays; 5 is from the record.",
+   "Grade B: same front in the picture (January 30, 1938) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

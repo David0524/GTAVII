@@ -316,7 +316,7 @@
   "storeys": "about 3 tall levels and a set-back upper part",
   "footprint": "as in the game",
   "use": "theatre",
-  "front": "Neo-Georgian theatre of dark red brick with white stone: three tall round-arched windows between paired pilasters under a triangular pediment with an oval window, white corner quoins, a marquee over the entrance, and a higher brick block with an arched triple window behind at the right.",
+  "front": "Neo-Georgian theatre of dark red brick with white stone: three tall round-arched windows between paired pilasters under a triangular pediment with an oval window, white corner quoins, a marquee over the entrance, and a higher brick block with an arched triple window behind at the right. In 1936 a heavy bracketed cornice runs along the side of the pediment and the canopy carries globe lamps.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -328,10 +328,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713188f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "September 1936",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: same front in the picture (September 1936) and in the 1980s photograph. No picture of 1974 itself."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

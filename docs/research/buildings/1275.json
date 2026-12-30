@@ -277,7 +277,7 @@
   "storeys": 23,
   "footprint": "as in the game",
   "use": "offices, shops",
-  "front": "Slim tower with a dark brick shaft of closely set windows on a light stone base of about five storeys with tall piers and arched openings at the street.",
+  "front": "Slim tower with a dark brick shaft of closely set windows on a light stone base of about five storeys with tall piers and arched openings at the street. The crown had tall arched windows grouped through the top storeys under a bracketed cornice.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -289,11 +289,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#721309f",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1925",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Storeys not counted to the top."
+   "Storeys not counted to the top.",
+   "Grade B: same front in the picture (1925) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -536,7 +544,7 @@
   "storeys": 24,
   "footprint": "as in the game",
   "use": "offices, shops",
-  "front": "Corner tower: stone base of tall arches under a cornice, brown brick shaft with light piers and regular windows, a second cornice, then ornate light terracotta top storeys with a parapet; dark shop fronts.",
+  "front": "Corner tower: stone base of tall arches under a cornice, brown brick shaft with light piers and regular windows, a second cornice, then ornate light terracotta top storeys with a parapet; dark shop fronts. Whole height in 1925: rows of round arches at the base and again below the first setback, then a tower stepping back several times.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -548,12 +556,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#721309f",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1925",
+    "shows": "both street fronts, whole height",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Storeys not counted exactly.",
-   "Tax record says altered 1990."
+   "Tax record says altered 1990.",
+   "Grade B for the form. COLOR OPEN: in 1925 the shaft is as LIGHT as the stone base, which does not fit brown brick; the 1980s photograph has a pink haze."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
