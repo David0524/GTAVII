@@ -342,12 +342,15 @@ k = np.nonzero(r == EYE)[0]
 if len(k):
     eu, ev = o[k, 0] - 0.5, o[k, 1] - 0.5
     rr = np.hypot(eu, ev) / (1.13 if SK_ else 1); ang = np.arctan2(ev, eu)   # (the coloured ring is 11.8 mm across in life; ours stood at 10.4)
-    scl = lin('#bcae9b')[None] * np.ones((len(k), 1))
-    red = ss(0.15, 0.3, rr)
-    scl *= (1 - red[:, None] * (1 - np.array([0.96, 0.84, 0.8])[None]))
+    scl = lin('#b0a391')[None] * np.ones((len(k), 1))
+    red = ss(0.135, 0.235, rr)
+    scl *= (1 - red[:, None] * (1 - np.array([0.66, 0.49, 0.45])[None]))   # (toward the corners the white is redder and darker)
     vein = vnoise(np.stack([ang * 9, rr * 40, np.zeros_like(rr)], 1))
     scl *= 1 - (0.12 * red * ss(0.62, 0.8, vein))[:, None] * np.array([0, 1, 1])[None]
+    v2_ = vnoise(np.stack([ang * 16 + 2.2 * vnoise(np.stack([ang * 5, rr * 26, np.full_like(rr, 9.0)], 1)), rr * 9, np.full_like(rr, 2.0)], 1)); scl *= 1 - (.5 * np.clip(red + .15, 0, 1) * np.clip(1 - np.abs(v2_ - .5) * 16, 0, 1))[:, None] * np.array([.25, 1, .95])[None]   # (fine vessels from the corners in)
     ic_ = lin(job['iris']); il_ = float(ic_ @ np.array([.3, .6, .1])); ic_ = ic_ * max(1.0, 0.042 / max(il_, 1e-4)) # (the darkest brown still parts from the pupil)
+    if SK_: hu_ = np.random.default_rng(int(rng_seed) * 7 + 11).uniform(-1, 1, 3); ic_ = ic_ * (1 + .28 * hu_[0]) * (1 + np.array([.10, .02, -.12]) * hu_[1])   # (no two pairs the same brown)
+    if SK_: gl_ = float(ic_ @ np.array([.3, .6, .1])); ic_ = gl_ + (ic_ - gl_) * .68   # (a brown iris is a dull brown: at full strength it stood orange)
     iris = ic_[None] * np.ones((len(k), 1))
     fib = vnoise(np.stack([ang * 38, rr * 18, np.zeros_like(rr)], 1)) - 0.5
     fib2 = vnoise(np.stack([ang * 90, rr * 6 + 3, np.zeros_like(rr)], 1)) - 0.5
@@ -356,7 +359,8 @@ if len(k):
     iris *= (1 - 0.65 * ss(0.102, 0.125, rr))[:, None]  # limbal ring
     if SK_:   # the fibres: light spokes over a darker ground, a paler ring half way out, no two sectors alike
         f3 = vnoise(np.stack([ang * 24 + 3 * vnoise(np.stack([rr * 60, ang * 3, np.zeros_like(rr)], 1)), rr * 9, np.full_like(rr, 4.0)], 1)); iris *= (.72 + .75 * ss(.35, .8, f3) * ss(.03, .06, rr) + .35 * np.exp(-((rr - .085) / .02) ** 2))[:, None] * np.array([1.0, .97, .92])[None]
-    pupil = 1 - ss(0.028, 0.034, rr)
+    if SK_: iris *= (1 - .42 * ss(-.03, .09, ev) + .3 * ss(.01, -.085, ev))[:, None]   # (the lid and lashes shade its top; light bent through the cornea falls on the bottom)
+    pupil = 1 - ss(0.034, 0.04, rr)
     iris = iris * (1 - pupil[:, None]) + np.array([0.006, 0.005, 0.005])[None] * pupil[:, None]
     wI = 1 - ss(0.1225, 0.131, rr)  # (the iris 11.7 mm across: it filled half the opening)
     col[k] = scl * (1 - wI[:, None]) + iris * wI[:, None]
@@ -387,7 +391,7 @@ if len(k):
 H = np.zeros(N); RELIEF = float(job.get('relief', 1.0))
 pores = vnoise(p * 1100) ; pores2 = vnoise(p * 1700 + 5)
 poreDen = (0.55 + 0.6 * np.maximum(noseM, cheekM * 0.8) + 0.2 * blob(u, v, 0.5, 0.86, 0.2, 0.05)) * (1 - lipM) * (1 - 0.7 * eyeM) * (1 - hairM) * skinMask
-H -= poreDen * (np.where(isF, 0.35, 1.0) if SK_ else 1.0) * (0.9 * np.maximum(0, pores - 0.62) + 0.35 * np.maximum(0, pores2 - 0.6))
+H -= poreDen * (np.where(isF, 0.35 * float(job.get('pores', 1.7)), 1.0) if SK_ else 1.0) * (0.9 * np.maximum(0, pores - 0.62) + 0.35 * np.maximum(0, pores2 - 0.6))
 H += 0.06 * (fbm(p + 2.2, 700, 2) - 0.5) * skinMask
 lipLines = np.sin(2 * np.pi * (u - 0.5) / 0.0022 + 3 * vnoise(p * 600)) * lipM * (0.6 + 0.4 * ss(0.002, 0.015, np.maximum(dv, 0)))
 H += 0.12 * lipLines

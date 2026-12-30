@@ -423,7 +423,7 @@ const job = {
   pattern: spec.pattern ?? null, flush: spec.flush, freckles: spec.freckles, scars: spec.scars, moles: spec.moles, lipFull: spec.lipFull, stubble: spec.stubble ?? 0, size: spec.texSize ?? 2048, out: path.join(OUT, id), tone: spec.tone, brow: spec.brow ?? '#141010', iris: spec.iris ?? '#2a1a10', lip: spec.lip ?? null, seed: spec.seed ?? 7,
   uv: vUV, orig: vOrig, region: vRegion, pos: Array.from(pos), tris,
   eyes: { L: LEye, R: REye }, lids, eyeY, mouthY,
-  cavity: path.resolve(import.meta.dirname, '../faces/cavity.webp'), browK: spec.browK, browHair: spec.browHair, skin: spec.skin, lipSat: spec.lipSat, skins: process.env.SKINS ?? path.resolve(import.meta.dirname, '../../data/raw_skins'), relief: spec.relief, old: (spec.sculpt as { old?: number } | undefined)?.old ?? 0,
+  cavity: path.resolve(import.meta.dirname, '../faces/cavity.webp'), browK: spec.browK, browHair: spec.browHair, pores: spec.pores, skin: spec.skin, lipSat: spec.lipSat, skins: process.env.SKINS ?? path.resolve(import.meta.dirname, '../../data/raw_skins'), relief: spec.relief, old: (spec.sculpt as { old?: number } | undefined)?.old ?? 0,
   // CC0 MakeHuman skin for photographic micro-detail (data/raw, gitignored; licence in the .mhmat)
   detail: spec.detail && fs.existsSync(path.resolve(import.meta.dirname, '../..', spec.detail.png)) ? { ...spec.detail, png: path.resolve(import.meta.dirname, '../..', spec.detail.png) } : null,
 };

@@ -840,7 +840,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     }
   }
   const geo = new THREE.BufferGeometry(); if ((h.meta as { packed?: boolean }).packed) geo.userData.faceMoves = true;
-  // the lids' shadow on the eyeball (packed heads): dark under the upper lid's edge, a thin line over the lower one, deeper in the corners.
+  // the lids' shadow on the eyeball (packed heads): dark under the upper lid's edge, hardly any over the lower one, where the wet line lies, deeper in the corners.
   // Measured from each eye's own opening; without it the whites stood flat and bright. ?noeyeshade
   if ((h.meta as { packed?: boolean }).packed && lmA.LEye && lmA.REye && !(typeof location !== 'undefined' && location.search.includes('noeyeshade'))) for (const k of ['LEye', 'REye']) {
     const E = fit.map(lmA[k][0], lmA[k][1], lmA[k][2]), s = fit.s, B = 17, W = 0.017 * s, up = new Float32Array(B).fill(9), lo = new Float32Array(B).fill(-9);
@@ -852,8 +852,8 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     const at = (a: Float32Array, x: number, none: number) => { const f = ((x / W + 1) / 2) * (B - 1), i = Math.max(0, Math.min(B - 2, Math.floor(f))), t = f - i, p = Math.abs(a[i]) > 1 ? none : a[i], q = Math.abs(a[i + 1]) > 1 ? none : a[i + 1]; return p * (1 - t) + q * t; };
     for (let v = 0; v < n; v++) {
       if (h.kind[v] || cell(v) !== 1) continue; const x = MP[v * 3] - E[0], y = MP[v * 3 + 1] - E[1]; if (Math.abs(x) > W || Math.abs(y) > 0.02 * s) continue;
-      const u = Math.max(0, at(up, x, 0.004 * s) - y) / (0.0032 * s), d = Math.max(0, y - at(lo, x, -0.004 * s)) / (0.0016 * s), c = Math.max(0, Math.abs(x) / (0.0135 * s) - 0.55) / 0.45;
-      hage[v] = Math.min(0.8, 0.74 * Math.exp(-u * u) + 0.3 * Math.exp(-d * d) + 0.32 * Math.min(1, c * c));
+      const u = Math.max(0, at(up, x, 0.004 * s) - y) / (0.0038 * s), d = Math.max(0, y - at(lo, x, -0.004 * s)) / (0.0016 * s), c = Math.max(0, Math.abs(x) / (0.0135 * s) - 0.4) / 0.6;
+      hage[v] = Math.min(0.8, 0.76 * Math.exp(-u * u) + 0.08 * Math.exp(-d * d) + 0.55 * Math.min(1, c * c));
     }
   }
   geo.setAttribute('hage', new THREE.BufferAttribute(hage, 1));

@@ -83,7 +83,7 @@
    "woman": 1.0
   },
   "flush": 0.25,
-  "moles": 5,
+  "moles": 9,
   "lipFull": 1.15,
   "lip": "#5e2826",
   "skin": [
@@ -94,7 +94,9 @@
   ],
   "lipSat": 0.95,
   "neckCut": 0.137,
-  "browHair": 1
+  "browHair": 1,
+  "pores": 2.4,
+  "relief": 1.25
  },
  "teddy_ict_a": {
   "c": [
