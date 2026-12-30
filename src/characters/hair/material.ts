@@ -99,7 +99,9 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   const loose = smoothstep(0, 0.1, A.w).mul(smoothstep(0.14, 0.12, A.w)).mul(smoothstep(mix(0.26, 1.5, uL.z), 0.03, along));
   // toward its end a lock thins out strand by strand, each at its own length: no feather's point
   const fine_ = () => smoothstep(0.13, 0.17, A.w) as N;
-  const raw = t.a.mul(mip.mul(0.1).add(1)).add(streak.mul(0.14).mul(smoothstep(0.02, 0.25, t.a))), cut = mix(float(0.44), float(0.36), mip.mul(0.3).clamp(0, 1)).add(wet.mul(0.1)).add(loose.mul(0.5)).add(smoothstep(0.45, 1, along).mul(fine_().oneMinus()).mul(uL.z.oneMinus()).mul(0.3));
+  const raw = t.a.mul(mip.mul(0.1).add(1)).add(streak.mul(0.14).mul(smoothstep(0.02, 0.25, t.a))), cut = mix(float(0.44), float(0.36), mip.mul(0.3).clamp(0, 1)).add(wet.mul(0.1)).add(loose.mul(0.5)).add(smoothstep(0.45, 1, along).mul(fine_().oneMinus()).mul(uL.z.oneMinus()).mul(0.3))
+    // a card of coils has no outline of its own: toward its sides and its end only whole single curls are left of it
+    .add(smoothstep(0.62, 0.05, fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus()).max(smoothstep(0.35, 0.95, along)).mul(fine_().oneMinus()).mul(uL.z).mul(mip.mul(-0.22).add(0.62).max(0)));
   const sharp = raw.sub(cut).div(max(fwidth(raw).mul(1.4), 0.3)).add(0.5).clamp(0, 1), card = mix(sharp, raw.mul(1.15).clamp(0, 1), mip.sub(0.6).mul(0.5).clamp(0, 0.6)).mul(smoothstep(1.0, 0.8, along)).mul(smoothstep(-0.02, 0.05, along));
   const fuzz = mx_noise_float(P.mul(POS_SCALE).mul(vec3(1500, 700, 1500))).mul(0.5).add(0.5), 
     // a parting: a soft pale valley a centimetre wide, half scalp in its middle, never a line (uv: signed distance from it, and how far it runs)
@@ -137,7 +139,7 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   m.depthNode2 = select(cap, pale.mul(0.7).add(0.05), dep.mul(0.75).add(along.mul(0.2)).add(under.mul(0.12)).clamp(0, 1));
   m.fibreNode = select(cap, float(0.12), under.mul(1.1).add(tone.sub(0.5).mul(0.6)).clamp(0.05, 1.3));
   // (the scalp's tone takes the sky as the hair over it does: with none, every gap between locks was a black chip under an overcast sky)
-  m.skyNode = select(cap, float(0.5), (m.fibreNode as N).mul(0.5).add(0.35).mul((m.depthNode2 as N).mul(0.8).add(0.2))); void pow;
+  m.skyNode = select(cap, mix(float(0.5), float(0.12), uL.z), (m.fibreNode as N).mul(0.5).add(0.35).mul((m.depthNode2 as N).mul(0.8).add(0.2))); void pow;
   return (mat = m);
 }
 /** Ultra draws without samples under a temporal AA: noise that changes each frame resolves there, coverage can't */
