@@ -21,12 +21,17 @@ def masses(block, recs, S):
     """Real outlines and heights of the wrong and missing buildings, in the form the exteriors kit takes (herald_massing.json). New ids are kept in ids.json."""
     M = OUT + '/masses'; os.makedirs(M, exist_ok=True); led = json.load(open(M + '/ids.json')) if os.path.exists(M + '/ids.json') else {}
     used = {i for r in recs for i in r.get('removeIds', []) + (r['gameId'] if r['verdict'] == 'should not exist' else [])}; bl = []; n = {}
+    mid = lambda o: [sum(p[i] for p in o) / len(o) for i in (0, 1)]; old = f'{M}/{part}.json'  # a house keeps its number for good, also when its address is written better: same lot, same middle within 3 m
+    was = [(b['lot'], mid(b['parts'][0]['ring']), b['building']) for b in json.load(open(old))['buildings'] if b['new']] if os.path.exists(old) else []
     for r in recs:
         if r['verdict'] not in ('wrong building', 'missing') or not isinstance(r['footprint'], list) or r.get('noMass'): continue
         for f in r['footprint']:
             k = f"{r['lot']}/{f.get('bin') or r['address']}"; n[k] = n.get(k, 0) + 1; k += f'#{n[k]}' if n[k] > 1 else ''; g = next((i for i in r['gameId'] if i not in used), None)
             if g: used.add(g); new = False
-            else: g = led.setdefault(k, max([900000, *led.values()]) + 1); new = True
+            else:
+                m = mid(f['outline']); had = next((i for l, c, i in was if l == f"{block}/{int(r['lot'][-4:])}" and abs(c[0] - m[0]) + abs(c[1] - m[1]) < 3), None)
+                if had and k not in led: led[k] = had
+                g = led.setdefault(k, max([900000, 900124, *led.values()]) + 1); new = True
             st = r['storeys'] if isinstance(r['storeys'], int) else None; top = r['heightM'] or (round(st * 3.5 + 1, 1) if st else None)
             if not top: continue
             bl.append({'building': g, 'new': new, 'replaces': r['gameId'], 'lot': f"{block}/{int(r['lot'][-4:])}", 'name': r['name'], 'address': r['address'], 'built': r['built'], 'storeys': r['storeys'], 'confidence': r['confidence'],
