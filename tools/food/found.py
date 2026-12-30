@@ -8,7 +8,7 @@ src, out = sys.argv[1:3]
 PLs = [(r * .0790 / .1232, z * .72) for r, z in RESTAURANT]; PF = float(plate_z(.02, PLs)) - .0006
 # package, dish, where its picture lies in the sheet (x, y, size in 2048ths), triangles, on a plate?, thin (light through)
 SET = [('food_prepared_bagel_h01', 'found_bagel', (0, 0, 512), (3200, 700, 170), True, .25), ('food_prepared_donut_p01', 'found_donut', (512, 0, 512), (2600, 600, 150), True, .30), ('food_prepared_cake_a01', 'found_cake', (0, 512, 512), (2800, 600, 140), True, .20),
-       ('kitchenware_shaker_c01', 'found_shaker', (512, 512, 512), (2600, 500, 120), False, .05), ('kitchenware_kettle_v01', 'found_pot', (1024, 512, 512), (6000, 1200, 90), False, 0), ('cookware_pan_aged_a01', 'found_pan', (0, 1024, 1024), (4200, 900, 240), False, 0)]
+       ('kitchenware_shaker_c01', 'found_shaker', (512, 512, 512), (2600, 500, 120), False, .05), ('kitchenware_kettle_v01', 'found_pot', (1024, 512, 512), (6000, 1200, 250), False, 0), ('cookware_pan_aged_a01', 'found_pan', (0, 1024, 1024), (4200, 900, 240), False, 0)]
 PLATE = (1024, 0, 512); sheet = np.ones((2048, 2048, 3)) * .5; tile = lambda t: (t[0] / 2048, t[1] / 2048, t[2] / 2048)
 def put(t, im): sheet[t[1]:t[1] + t[2], t[0]:t[0] + t[2]] = np.asarray(im.convert('RGB').resize((t[2], t[2]), Image.LANCZOS), float) / 255.
 def load(pkg):
@@ -39,7 +39,13 @@ for pkg, name, t, tris, onplate, sss in SET:
     if name == 'found_pot':          # a maker's name printed on it goes: the color of the metal round it
         flat = ndimage.median_filter(a, size=(41, 41, 1)); dark = (flat.mean(2) > .5) & (a.mean(2) < flat.mean(2) - .04); a = np.where(ndimage.binary_dilation(dark, iterations=3)[..., None], flat, a)
     if name in ('found_pot', 'found_shaker'): a = np.repeat(a.mean(2)[..., None], 3, 2) * [1.0, .995, .975]          # theirs are pink
-    sheet[t[1]:t[1] + t[2], t[0]:t[0] + t[2]] = a; om = np.asarray(orm.convert('RGB').resize((512, 512), Image.LANCZOS), float)[::-1] / 255.; total = sum(len(q.data.polygons) for q, _ in parts); res = []; [set_co(q, co(q) + [0, 0, PF if onplate else 0]) for q, _ in parts]; full = [(full_normals(q, 1)) for q, _ in parts]
+    sheet[t[1]:t[1] + t[2], t[0]:t[0] + t[2]] = a; om = np.asarray(orm.convert('RGB').resize((512, 512), Image.LANCZOS), float)[::-1] / 255.; total = sum(len(q.data.polygons) for q, _ in parts); res = []; [set_co(q, co(q) + [0, 0, PF if onplate else 0]) for q, _ in parts]
+    if name in ('found_pot', 'found_shaker'):          # under a lid nobody sees the inside: what no ray from the sky's half or the sides reaches, goes
+        tr = bvh([q for q, _ in parts]); near = [np.array(v) for v in [(math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)) for a in np.arange(12) * math.pi / 6 for e in (-.35, .05, .45, .9)]]
+        for q, _ in parts:
+            b = bmesh.new(); b.from_mesh(q.data); b.normal_update(); go = [f for f in b.faces if not any(np.dot(d, f.normal) > .05 and tr.ray_cast(f.calc_center_median() + f.normal * 5e-4, Vector(d), .6)[0] is None for d in near)]; print('inside', len(go), 'of', len(b.faces))
+            bmesh.ops.delete(b, geom=go, context='FACES'); b.to_mesh(q.data); b.free()
+    full = [(full_normals(q, 1)) for q, _ in parts]
     for k in range(3):
         if k == 2: [weld(q, 4e-4) for q, _ in parts]          # open seams stop the thinning
         it = []
@@ -54,9 +60,6 @@ for pkg, name, t, tris, onplate, sss in SET:
                     if sum(g.calc_area() for g in isl) < .0012: go += isl
                 if len(go) < len(b.faces): bmesh.ops.delete(b, geom=go, context='FACES'); b.to_mesh(q.data)
                 b.free()
-                for d in (.003, .005, .007, .009, .012):          # what still will not thin is drawn together point by point
-                    if sum(len(p.vertices) - 2 for p in q.data.polygons) <= tris[2] * 2: break
-                    weld(q, d)
         pl = plate([PLs, [PLs[i] for i in (0, 3, 5, 7, 9, 12, 15)], [PLs[i] for i in (0, 3, 8, 14)]][k], (44, 18, 10)[k], .0790) if onplate else None
         tr = bvh([q for q, *_ in it]); r = []
         for q, metal, fn in it:
