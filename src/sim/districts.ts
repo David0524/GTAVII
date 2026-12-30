@@ -115,7 +115,7 @@ export function deuceWalks(S: SimCore): number[] {
  * photograph; its other numbers are that page's advice; streets it doesn't name are set beside them by us. Used as proportions: the pool and the hour's density stay the limit.
  */
 const FULL_H = [180, 540, 780, 1080, 1290];
-const side = [0.4, 4, 6, 5, 1.5], STREETS: { is: (x: number, z: number, av: boolean) => boolean; n: number[] }[] = [
+const side = [0.4, 3, 5, 4, 1.2], STREETS: { is: (x: number, z: number, av: boolean) => boolean; n: number[] }[] = [
   { is: (x, z, av) => !av && Math.abs(z + 909) < 25 && x > -700 && x < 0, n: [1, 25, 50, 45, 10] }, // W 34th, Herald Square
   { is: (x, z, av) => !av && Math.abs(z + 1549) < 25 && x > -885 && x < -600, n: [6, 15, 30, 35, 35] }, // W 42nd, Seventh to Eighth
   { is: (_x, z, av) => !av && Math.abs(z + 1549) < 25, n: [2, 15, 25, 25, 12] },

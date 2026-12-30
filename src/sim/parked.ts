@@ -143,6 +143,11 @@ export class ParkedCars {
           ls.occ[i] = cabs && roll < 0.9 && !this.nearHeroDoor(sl) ? 1 : 0; return;
         }
         if (sl.loading) { sl.loading = false; sl.vclass = sl.base![0]; sl.variant = sl.base![1]; sl.len = sl.base![2]; sl.wid = sl.base![3]; }
+        // the delivery trucks have gone home by seven, outside the Garment District: cars stand in their places before the hotels, theaters and restaurants till morning
+        if (!ls.trucks && (S.minute >= 19 * 60 || S.minute < 6 * 60) && (sl.vclass === 'box_truck' || sl.vclass === 'step_van')) {
+          sl.base = [sl.vclass, sl.variant, sl.len, sl.wid]; sl.loading = true; const [vc, , ln, wd] = CLASSES[hash(sl.h, 53) % 4]; // (loading: put back at the next look)
+          sl.vclass = vc; sl.len = ln; sl.wid = wd; sl.variant = this.variety ? this.variety(vc, hash(sl.h, 59) & 0x3fffffff, []) : hash(sl.h, 59) & 0x3fffffff;
+        }
         const rule = this.parking.rule(sl.x, sl.z, S.minute, this.parking.dow, sl.place ??= this.parking.place(sl.x, sl.z)), door = this.heroDoors.length && this.nearHeroDoor(sl);
         ls.occ[i] = roll < fill && rule.allowed && !door ? 1 : 0;
         // "No Standing 7 AM - 7 PM Except Trucks Loading": the avenues' right kerb by day is delivery vans and box

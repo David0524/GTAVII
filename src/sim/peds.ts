@@ -593,7 +593,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     const edge = pull ? strip![S.rng.int(strip!.length)] : debt ? near[S.rng.int(near.length)] : pickStreet(S, F, W_);
     const len = net.walkLen[edge];
     if (len < 4) continue;
-    if (S.edgeOcc && S.edgeOcc.length > edge && S.edgeOcc[edge] > SPAWN_OK * len * Math.max(1, net.walkHi[edge] - net.walkLo[edge])) continue;
+    if (S.edgeOcc && S.edgeOcc.length > edge && S.edgeOcc[edge] > Math.max(SPAWN_OK * Math.max(1, net.walkHi[edge] - net.walkLo[edge]), full_[edge] / 30) * len) continue;
     if (S.nodeOcc && len < 120 && Math.max(S.nodeOcc[g.walkEdges[edge].a], S.nodeOcc[g.walkEdges[edge].b]) > NODE_OK * 1.5) continue; // (nor on the way to a packed corner)
     if (!pull && S.edgeOcc && S.edgeOcc.length > edge && S.edgeOcc[edge] >= Math.max(1, (full_[edge] * len) / 30)) continue; // (as full as that street is at this hour)
     const s = S.rng.range(1, len - 1);
@@ -608,7 +608,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     if (S.cut && inCut(S, tmp[0], tmp[1], 1)) continue; // (nobody steps out into a cutscene's shot or onto its marks)
     if (!full && !pedOutOfView(S, tmp[0], tmp[1]) && (d < R * 0.6 || (S.view && d < S.view.fade))) { if (!S.view || d < 15 || !(debt || S.rng.chance(0.3)) || blankFront(tmp[0], tmp[1])) continue; shopDoor = true; if (debt) shopDebt.set(S, shopDebt.get(S)! - 1); }
     const band = Math.floor(d / BAND_P);
-    if (!pull && occ[band] >= Math.max(1, target * W_.ring[band] * 1.1) * viewWeight(S, tmp[0], tmp[1])) continue; // fuller where the camera looks
+    if (!pull && occ[band] >= Math.max(1, target * W_.ring[band] * 1.1) * (W_.short ? viewWeight(S, tmp[0], tmp[1]) : 1)) continue; // fuller where the camera looks
     const cw = cutW !== 1 && inOffCut(S, tmp[0], tmp[1]) ? cutW : 1; // (a walker out where the cut thins counts for more)
     occ[band] += cw;
     if (S.densityHook && S.rng.next() > S.densityHook(tmp[0], tmp[1], 'ped')) continue;
@@ -701,17 +701,17 @@ function assignGoal(S: SimCore, p: Ped) {
 }
 
 /** how many the sidewalks round the player hold when each is as full as its street is at this hour (a pool of POOL_BASE and more; the hour's density divided out: pedTarget puts it back) */
-interface Want { t: number; n: number; /** running sum over the field's sidewalks */ cum: Float64Array; /** each ring's share of it */ ring: Float64Array }
+interface Want { t: number; n: number; /** running sum over the field's sidewalks */ cum: Float64Array; /** each ring's share of it */ ring: Float64Array; /** the streets want more people than the pool holds: they stand close where the player is, and thin out past 80 m */ short: boolean }
 const wants = new WeakMap<SimCore, Want>();
 function streetsWant(S: SimCore): number { return wanted(S).n; }
 function wanted(S: SimCore): Want {
-  const F = pedField(S); let W = wants.get(S); if (!W) wants.set(S, W = { t: -99, n: 0, cum: new Float64Array(0), ring: new Float64Array(F.walkM.length) }); if (S.t - W.t < 1 && S.t >= W.t && W.cum.length === F.edges.length) return W; W.t = S.t;
-  if (W.cum.length !== F.edges.length) W.cum = new Float64Array(F.edges.length); W.ring.fill(0); let i = 0;
+  const F = pedField(S); let W = wants.get(S); if (!W) wants.set(S, W = { t: -99, n: 0, cum: new Float64Array(0), ring: new Float64Array(F.walkM.length), short: false }); if (S.t - W.t < 1 && S.t >= W.t && W.cum.length === F.edges.length) return W; W.t = S.t;
+  if (W.cum.length !== F.edges.length) W.cum = new Float64Array(F.edges.length); W.ring.fill(0); let i = 0, seen = 0;
   const full = sidewalkFull(S), cum = S.net.walkCum; let n = 0;
-  for (const e of F.edges) { const P = S.net.g.walkEdges[e].pts, len = cum[e][cum[e].length - 1]; let inside = 0; const m = Math.max(1, Math.round(len / 15)); for (let k = 0; k < m; k++) { sampleAt(P, cum[e], ((k + 0.5) / m) * len, tmp); const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z); if (d < F.R) { inside++; const b = Math.floor(d / BAND_P); if (b < W.ring.length) W.ring[b] += (full[e] / 30) * (len / m); } } n += (full[e] / 30) * len * (inside / m); W.cum[i++] = n; }
-  for (let b = 0; b < W.ring.length; b++) W.ring[b] /= n || 1;
+  for (const e of F.edges) { const P = S.net.g.walkEdges[e].pts, len = cum[e][cum[e].length - 1]; let inside = 0, near = 0; const m = Math.max(1, Math.round(len / 15)); for (let k = 0; k < m; k++) { sampleAt(P, cum[e], ((k + 0.5) / m) * len, tmp); const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z); if (d < F.R) { inside++; const b = Math.floor(d / BAND_P), k2 = W.short ? (d < 45 ? 2.2 : d < 80 ? 1 : 0.45) : 1; near += k2; if (b < W.ring.length) W.ring[b] += (full[e] / 30) * (len / m) * k2; } } n += (full[e] / 30) * len * (inside / m); seen += (full[e] / 30) * len * (near / m); W.cum[i++] = seen; }
+  for (let b = 0; b < W.ring.length; b++) W.ring[b] /= seen || 1;
   const hour = Math.min(districtLift(S).cap, Math.max(pedDensity(S.minute), districtLift(S).ped));
-  W.n = Math.max(S.maxPeds * 0.12, (n * 1.15 * Math.min(1, S.maxPeds / POOL_BASE)) / Math.max(0.1, hour)); return W; // (some of them on the crosswalks, in doorways, at a cart)
+  W.n = Math.max(S.maxPeds * 0.12, (n * 1.05 * Math.min(1, S.maxPeds / POOL_BASE)) / Math.max(0.1, hour)); W.short = W.n > S.maxPeds; return W; // (some of them on the crosswalks, in doorways, at a cart)
 }
 /** The hour's crowd (and the weather's). */
 function pedTarget(S: SimCore): number { return Math.round(Math.min(S.maxPeds, streetsWant(S)) * Math.min(districtLift(S).cap, Math.max(pedDensity(S.minute), districtLift(S).ped)) * (S.weather === 'rain' ? 0.6 : 1)); }
@@ -1039,9 +1039,9 @@ function chooseNext(S: SimCore, p: Ped, node: number, arrivedVia: number): numbe
       if (net.walkAdj[o].length === 1 && !(goal && e === goal.edge)) w -= 6;
       // a packed block ahead (people standing shoulder to shoulder): most take the other way round, as people do
       if (S.edgeOcc && net.g.walkEdges[e].kind === WalkKind.Sidewalk) {
-        const dens = S.edgeOcc[e] / (net.walkLen[e] * Math.max(1, net.walkHi[e] - net.walkLo[e]));
-        if (dens > CROWD_OK) w -= (dens - CROWD_OK) * CROWD_W;
-        w += Math.log(Math.max(0.3, sidewalkFull(S)[e])) * 0.7; // (people keep to the streets people are on)
+        const wide = Math.max(1, net.walkHi[e] - net.walkLo[e]), dens = S.edgeOcc[e] / (net.walkLen[e] * wide), ok = Math.max(CROWD_OK, sidewalkFull(S)[e] / (30 * wide)); // (a street that's always full doesn't put them off)
+        if (dens > ok) w -= (dens - ok) * CROWD_W;
+        w += Math.log(Math.max(0.3, sidewalkFull(S)[e])) * 1.2; // (people keep to the streets people are on)
       }
     }
     if (S.nodeOcc && p.state !== 'flee' && S.nodeOcc[o] > NODE_OK) w -= (S.nodeOcc[o] - NODE_OK) * NODE_W; // (a packed corner at the far end)
@@ -1772,6 +1772,7 @@ function kerbHold(S: SimCore, p: Ped, E: WalkEdge, flee: boolean, every: number)
 /** over to the far sidewalk in mid-block, if there's a gap in the traffic */
 export function crossMidblock(S: SimCore, p: Ped): boolean {
   const net = S.net, g = net.g, E = g.walkEdges[p.edge], road = E.owner;
+  if (S.closedRoads.has(road)) return false; // (a march is on it: they wait for it to go by)
   if (E.kind !== WalkKind.Sidewalk || E.opposite < 0 || p.s <= 8 || p.s >= net.walkLen[p.edge] - 8 || !trafficClearMidblock(S, road, p.x, p.z)) return false;
   const O = g.walkEdges[E.opposite], pr = projectOnPoly(O.pts, p.x, p.z);
   if (pr.s <= 2 || pr.s >= net.walkLen[E.opposite] - 2 || pr.d >= g.roads[road].width + 2 * (g.roads[road].sidewalk * 0.42 + 0.5) + 1.5) return false;
