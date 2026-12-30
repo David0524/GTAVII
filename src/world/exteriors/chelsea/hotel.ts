@@ -24,7 +24,7 @@ const IRON: V3 = [0.036, 0.04, 0.04], ATTIC: V3 = [0.125, 0.14, 0.145], RED: V3 
  *  years of soot; terra cotta a shade darker than the brick */
 const TINT: BuildingSpec['tint'] = { brick: [0.61, 0.5, 0.55], stone: [2.0, 2.1, 2.2], terracotta: [0.42, 0.4, 0.5], slate: [1.0, 1.0, 1.04], wire: [0.8, 0.8, 0.8] };
 
-const lintel = (k: Kit, l: Lod, a: number, b: number, y: number, d: number) => { if (l < 2) { paint(null, 0.92); k.box('stone', a, b, y, y + 0.3, d, d + 0.035, ['back', 'left', 'right'], 1, 0.7); } };
+const lintel = (k: Kit, l: Lod, a: number, b: number, y: number, d: number) => { if (l < 2) { paint(null, 0.72 + rnd() * 0.26); k.box('stone', a, b, y, y + 0.3, d, d + 0.035, ['back', 'left', 'right'], 1, 0.62); soot(a + 0.05, b - 0.05, y + 0.3, 0.42, 0.75, d + 0.032, 0.95); soot(a - 0.1, b + 0.1, y, 0.95, 0.8, d, 1.1); } };
 const door = (c: number, n: number, w = 1.02): Win => ({ c, w, y0: F(n) + 0.02, y1: F(n) + 2.86, door: true });
 const sash = (c: number, y0: number, y1: number, w = 1.0): Win => ({ c, w, y0, y1 });
 
@@ -177,7 +177,7 @@ const THINGS: [Thing, number, number][] = [['pots', PAV + 2.2, 2], ['chair', PAV
 const SHOPS: [number, number][] = [[0.75, 7.35], [8.35, 14.95], [15.95, 22.1], [M1 + 0.35, 37.35], [38.35, 45.0], [46.0, LEN - 0.75]];
 function street(k: Kit, l: Lod, t: FacadeTools) {
   const f0 = k.f, H = 3.72;
-  SHOPS.forEach(([a, b], i) => { const kinds = [0, 0, 0, 0, 0, 0]; k.resetState(); k.tint = { ...TINT, shopfront: SHOP_PAINT[i] }; t.shopFloor(k, LEN, [a, (a + b) / 2, b], H, 'shopfront', [0, 1].map((q) => ({ unit: null, door: q === (i % 2) ? { s: (a + b) / 2 + (q ? 1 : -1) * 0.95, w: 1.0, h: 2.2 } : null, kindId: kinds[i], board: undefined })) as never, false, 0.17 * i, i); });
+  SHOPS.forEach(([a, b], i) => { const kinds = [0, 21, 21, 6, 21, 0]; /* interiors' kinds: hardware under white tubes; the restaurant */ k.resetState(); k.tint = { ...TINT, shopfront: SHOP_PAINT[i] }; t.shopFloor(k, LEN, [a, (a + b) / 2, b], H, 'shopfront', [0, 1].map((q) => ({ unit: null, door: q === (i % 2) ? { s: (a + b) / 2 + (q ? 1 : -1) * 0.95, w: 1.0, h: 2.2 } : null, kindId: kinds[i], board: undefined })) as never, false, 0.17 * i, i); });
   k.tint = TINT ?? null; k.resetState();
   // solid iron behind and between
   const edges = [0, ...SHOPS.slice(0, 3).flat(), ...SHOPS.slice(3).flat(), LEN]; paint(IRON, 0.8);
@@ -274,7 +274,8 @@ function sign(k: Kit, l: Lod) {
       k.f = { ...fr, tx: fr.tx * narrow, tz: fr.tz * narrow }; const mid = len / 2 / narrow, q = h / 1000; paint(body, 1); letters(k, plain(), text, mid, y, 0.004, h, 0.03, 2, track);
       const wide = [...text].reduce((n, ch) => n + GLYPHS[ch][0] * q + track * h, 0) - track * h; let x = mid - wide / 2;
       for (const ch of text) {
-        if (l < 2) { const cx = x + (GLYPHS[ch][0] * q) / 2; glow(k, gas, foot ? 0.045 : 0.032, (a, b) => [cx + (a * h * (foot ? 0.95 : 0.72)) , y + h / 2 + b * h * (foot ? 0.62 : 0.74), 0.037], OUT, 8); }
+        // the light lies along the tubes and is gone a hand's width from them
+        if (l < 2) { const r = foot ? 0.085 : 0.15, g = foot ? 0.13 : 0.1; k.rgb = null; k.col = gas; k.uvMap = () => [132 / 1024, 1 - 638 / 1024]; for (const run of TUBES[ch]) for (let i = 0; i + 1 < run.length; i++) { const A = [x + run[i][0] * q, y + run[i][1] * q], B = [x + run[i + 1][0] * q, y + run[i + 1][1] * q], m = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = (-(B[1] - A[1]) / m) * r, ny = ((B[0] - A[0]) / m) * r; k.poly('neon', [[A[0], A[1], 0.037], [B[0], B[1], 0.037], [B[0] + nx, B[1] + ny, 0.037], [A[0] + nx, A[1] + ny, 0.037]], OUT, [g, g, 0, 0]); k.poly('neon', [[B[0], B[1], 0.037], [A[0], A[1], 0.037], [A[0] - nx, A[1] - ny, 0.037], [B[0] - nx, B[1] - ny, 0.037]], OUT, [g, g, 0, 0]); } k.uvMap = null; k.col = null; }
         k.rgb = null; k.col = tube; k.grime = 1; k.uvMap = () => [0, 2500];
         for (const run of TUBES[ch]) for (const off of twin ? [-twin, twin] : [0]) {
           // each point moves along the mean normal of its two pieces, so the pair stays parallel round the bends
@@ -290,9 +291,9 @@ function sign(k: Kit, l: Lod) {
   k.f = f0;
   // the light on the brick beside it: white the height of the shaft, red low down by the foot, on both sides of the bay and on the bay itself
   if (l < 2) {
-    for (const [c, p, sm, ym, w, h] of [[ONBRICK_WHITE, 0.055, M1 + 1.5, 19.4, 4.2, 7.4], [ONBRICK_RED, 0.075, M1 + 1.1, 12.7, 3.6, 3.2]] as [V3, number, number, number, number, number][]) { glow(k, c, p, (a, b) => [Math.max(M1 + 0.02, sm + a * w), ym + b * h, D + 0.03], OUT, 14); glow(k, c, p, (a, b) => [Math.min(M1 - 0.02, Math.max(BAY[3][0] + 0.02, BAY[3][0] + 0.4 + a * 3)), ym + b * h, 0.03], OUT, 14); }
-    const { fr, len } = sub(f0, BAY[2], BAY[3]); k.f = fr; for (const [c, p, ym, h] of [[ONBRICK_WHITE, 0.085, 19.4, 7.2], [ONBRICK_RED, 0.09, 12.8, 2.8]] as [V3, number, number, number][]) glow(k, c, p, (a, b) => [Math.min(len, Math.max(0, len / 2 + a * 1.6)), ym + b * h, 0.075], OUT, 14); k.f = f0;
-    const g = sub(f0, BAY[1], BAY[2]); k.f = g.fr; for (const [c, p, ym, h] of [[ONBRICK_WHITE, 0.05, 19.4, 7.2], [ONBRICK_RED, 0.06, 12.8, 2.8]] as [V3, number, number, number][]) glow(k, c, p, (a, b) => [Math.min(g.len, Math.max(0, g.len - 0.3 + a * 2.6)), ym + b * h, 0.075], OUT, 14); k.f = f0;
+    for (const [c, p, sm, ym, w, h] of [[ONBRICK_WHITE, 0.055, M1 + 1.5, 19.4, 4.2, 7.4], [ONBRICK_RED, 0.055, M1 + 1.1, 12.7, 3.6, 3.2]] as [V3, number, number, number, number, number][]) { glow(k, c, p, (a, b) => [Math.max(M1 + 0.02, sm + a * w), ym + b * h, D + 0.03], OUT, 14); glow(k, c, p, (a, b) => [Math.min(M1 - 0.02, Math.max(BAY[3][0] + 0.02, BAY[3][0] + 0.4 + a * 3)), ym + b * h, 0.03], OUT, 14); }
+    const { fr, len } = sub(f0, BAY[2], BAY[3]); k.f = fr; for (const [c, p, ym, h] of [[ONBRICK_WHITE, 0.085, 19.4, 7.2], [ONBRICK_RED, 0.06, 12.8, 2.8]] as [V3, number, number, number][]) glow(k, c, p, (a, b) => [Math.min(len, Math.max(0, len / 2 + a * 1.6)), ym + b * h, 0.075], OUT, 14); k.f = f0;
+    const g = sub(f0, BAY[1], BAY[2]); k.f = g.fr; for (const [c, p, ym, h] of [[ONBRICK_WHITE, 0.05, 19.4, 7.2], [ONBRICK_RED, 0.045, 12.8, 2.8]] as [V3, number, number, number][]) glow(k, c, p, (a, b) => [Math.min(g.len, Math.max(0, g.len - 0.3 + a * 2.6)), ym + b * h, 0.075], OUT, 14); k.f = f0;
   }
   k.resetState();
 }
