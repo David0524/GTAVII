@@ -66,4 +66,59 @@ minutes and 21 frames, and the picture shows the old blocks. How long that takes
 3. Fifth Avenue's old generic blocks stand in the views east until exteriors 6's fronts are merged.
 4. A plain brown box stands on the W 28th St sidewalk (`w28`); it is not a front, its owner is not known yet.
 5. 58 of 313 heights disagree with the laser survey; 21 are listed for engine.
-6. No Ultra picture, no rain picture.
+6. Ultra and rain: see board 4.
+
+## Board 4, rain and Ultra (Dec 24): `shots/exteriors/tenderloin/board4_rain_ultra.jpg`
+
+On KIT 1.3. High 154k to 228k exteriors triangles, casters 16k to 19k (limit 18k: the Corwin's door in the rain is 1k over). Ultra 222k and 251k (limit 325k), casters 16k and
+20k. The 426k read on board 3 was the counter: it had both merged sets for a moment (seen again at exactly double, then steady).
+
+**Still wrong:** the first 300 meters need fuller shop windows, handwritten signs, dirt at the wall's foot and raised doors with real steps. Rain and Ultra have only been seen in
+WebGL2. Not in `claude/integration-74` yet, so the game's own pictures of Broadway still show the old blocks.
+
+## Board 5, ground floors (Dec 24): `shots/exteriors/tenderloin/board5_shops.jpg`
+
+`shops.ts` dresses every shop by its bay: ten shop paints, six pier paints or bare stone and brick, four kinds of awning, shut and half-shut gates, whitewashed windows; `eyeLevel.ts`
+draws wholesalers' boards of plain trades over ghosts of older ones, bells, mail slots and pasted bills. Windows follow the board. Views 149k to 258k triangles, casters 14k to 23k:
+W 28th from Sixth (`w28b`) is over the 18k limit, cause not looked into yet.
+
+**Still wrong:** goods are interiors' existing sets, so wigs, buttons and bolts of cloth show the nearest kind; no raised doors with steps; no dirt at the wall's foot beyond the kit's.
+
+
+## Fronts after the building research (Dec 24)
+
+`described.ts` puts what the 1980s tax photographs show over the row kit's guess for about 200 buildings between Fifth and Seventh, W 27th to W 33rd: storeys, bays, window form, wall, crown, fire
+escapes. The outline and height were already right there. All of it is **confidence C**: research's written description of one photograph about ten years after 1974, which I have not compared with the game picture by picture.
+Ground floors are not taken over. Lots where another building stood are listed for engine in `ENGINE_REQUEST_MASSING_TENDERLOIN.md` and keep their old fronts until the map changes.
+Not taken over yet: St. Francis church, its monastery and school, the police station and the fire station (they need builders of their own); 319 Seventh and other towers only have wall and bays right.
+
+## Dec 25: the map of 1974, odd buildings, windows
+
+**On the switch.** `map.ts` has two maps. `MAP_946 = false` is the old city data; `true` goes in with engine 9.4.7 (263535e37), in the same commit, never alone. 3572c938e holds the data for 9.4.6.
+
+| Built | Id | Source | Confidence |
+|---|---|---|---|
+| Parking lot, Broadway at W 31st | 990002 | building research | C |
+| High Line at the end of W 30th | 990001 | outline from the laser survey | C |
+| Governor Clinton with its real setbacks | 2525 | laser survey, landmark-type descriptions | B |
+| 340 Eighth: frame at full height, stone halfway | 3054 | research; how far it stood in summer 1974 is a guess | D |
+| 835 Sixth and the garage at 325 W 35th | 920053, 4042 | building research | C |
+| St. Francis: church, school, friary | 762, 500, 2680 | photograph in the Penn area statement of 2022, laser survey | B |
+| Station house, 134-138 W 30th | 3737 | the same statement's photograph and text | B |
+| Painted firms down 16 loft side walls | `stacks.ts` | narrative's `signs_walls.json` | C (walls chosen by address) |
+
+**Windows** (`windowLife.ts`, kit): each house keeps its window habits; frames, shades, drapes, plants and machines differ by floor and tenant. Gold lettering on loft windows has 32 firms instead of 8
+(`upperletters.py`, same texture size); the trades beside the new names are mine, for narrative to change.
+
+**Boards** (`shots/exteriors/tenderloin/`), WebGL2, High, noon; the first four pictures and St. Francis on the 9.4.7 trial tree, the other two on this branch:
+- `board6_w30_lot.jpg`: station house, the High Line's end over Tenth, the lot twice.
+- `board7_odd_houses.jpg`: St. Francis (the first of its two pictures shows colors since corrected), 1158-1160 Broadway from the street and from W 27th.
+
+**After photographs, later the same day.** Corwin compared twice, second picture fits. Breslin (LP-2097), Grand (LP-1041) and Martingale (LP-1983) rebuilt in part after one comparison each; Gilsey (LP-1039) only darkened.
+1158-1160 Broadway has its brick and enamel front of 1959 (`strips1158.ts`; material sure, spacing guessed). Ten houses between Broadway and Fifth on W 27th to W 29th, drawn by nobody until now, stand.
+
+**Still wrong**
+1. The lot has no cars, and the wall behind it is black where the old house's baked shadow still lies; it goes when light is baked on the new map.
+2. 300 Seventh (3868) and 282 Seventh (896) are not started. 3452 stands 46.7 m high where research has a light three-story corner house; 554 is one front where two houses stood.
+3. The Breslin, Grand, Martingale and Gilsey have not been looked at again since their changes.
+4. The lot's booth, the school's steps and other parts drawn by their own builders have no collision.

@@ -130,7 +130,8 @@ export const STYLES: Record<StyleId, () => Style> = {
     ],
   }),
   // natural hair cropped close: a felt of tight coils, tapered over the ears and at the nape
-  crop: () => coils({ line: HAIRLINES.natural, front: -8, h: 1 }),
+  // (a short natural worn round: the line curves down to the temples with no corner, and comes in softly)
+  crop: () => ({ ...coils({ line: HAIRLINES.round, front: -7, h: 1.45 }), tone: [-3, 20] as [number, number] }),
   // the same on a man, cut shorter, the temples a little back
   cropman: () => coils({ line: HAIRLINES.man, front: -5, h: 0.72 }),
   // thick hair combed straight back with tonic
@@ -177,9 +178,13 @@ export const STYLES: Record<StyleId, () => Style> = {
   // an older man's barber cut of 1974: parted at the side, the top long enough to lie across and back, flat, with a little tonic
   barber: () => { const b = STYLES.side(), p: Part = { x: 0.44, back: -0.25 }, top = (s: Spot) => smooth(10, 58, s.up); return { ...b, part: p, sway: 7, shine: 0.42, front: -4, flow: fromPart(p, 0.95), len: (s) => 0.3 + 1.05 * top(s),
     vol: (s) => (0.25 + 0.75 * smooth(0, 24, s.inside)) * (0.24 + 0.7 * top(s) * (0.45 + 0.55 * smooth(2, 26, Math.abs(toPart(s.d, p).mm)))),
-    layers: [...b.layers.filter((l) => !l.soft && l.where).map((l) => ({ ...l, jit: 0.1, tuck: 0.75 })),
-      { n: 170, soft: true, tiles: [4], len: [50, 85], w: [11, 16], h: [7, 10.5], segs: 6, jit: 0.34, tuck: 0.6, past: 4, depth: [0.9, 1], where: (s) => smooth(14, 26, s.inside) * (1 - burn(s)) },
-      partRoots(p, 3400), sideburns(2700, [9, 14]), edge(3700, [7, 15]), fill(3000, [14, 24]), haze(170, [5, 9], [12, 22]), flyaways(8, [6, 9], [35, 55])] }; },
+    layers: [...b.layers.filter((l) => !l.soft && l.where).map((l) => ({ ...l, jit: 0.2, tuck: 0.75, wave: { a: 2, l: 62 }, where: (s: Spot) => l.where!(s) * smooth(-42, -8, s.up) })),
+      // the whorl where the parting ends: hair starts here too, turning away from it
+      { n: 2600, tiles: [2, 3], len: [32, 52], w: [7, 11], h: [3, 8], segs: 5, jit: 0.5, tuck: 0.6, depth: [0.6, 1], where: (s) => { const q = norm([p.x, 0.84, p.back - 0.08]); return smooth(0.93, 0.985, s.d[0] * q[0] + s.d[1] * q[1] + s.d[2] * q[2]); } },
+      // the nape is clippered: single short hairs over the tone, no locks
+      { n: 2600, soft: true, tiles: [5], len: [10, 18], w: [7, 10], h: [0.5, 2.5], segs: 2, jit: 0.25, past: 6, depth: [0.5, 0.95], where: (s) => smooth(-6, -36, s.up) * smooth(2, 12, s.inside) },
+      { n: 260, soft: true, tiles: [4], len: [45, 80], w: [11, 16], h: [7, 11], segs: 6, jit: 0.45, tuck: 0.6, past: 4, depth: [0.9, 1], where: (s) => smooth(14, 26, s.inside) * (1 - burn(s)) },
+      partRoots(p, 2700), sideburns(2300, [9, 14]), edge(3000, [7, 15]), fill(2100, [14, 24]), haze(150, [5, 9], [12, 22]), flyaways(8, [6, 9], [35, 55])] }; },
   // a crew cut: standing up on top, clipped round the sides
   crew: () => ({
     line: HAIRLINES.man, front: -2, shine: 0.15, coil: 0.12, cap: (s) => 0.72 + 0.2 * smooth(20, 60, s.up), tone: [0, 22],

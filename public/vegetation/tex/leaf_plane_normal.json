@@ -1,1 +1,1 @@
-{"kind":"normal","tiers":[512],"bytes":{"512":146954},"gpuBytes":{"512":349525},"src":"tools/vegetation/masters/leaf_plane_normal.png","size":[2048,2048]}
+{"kind":"normal","tiers":[512,1024],"bytes":{"512":146206,"1024":512173},"gpuBytes":{"512":349525,"1024":1398101},"src":"tools/vegetation/masters/leaf_plane_normal.png","size":[2048,2048]}
