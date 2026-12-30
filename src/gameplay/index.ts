@@ -559,7 +559,7 @@ export class Gameplay {
     for (const id of drop) if (!this.removeProp(id)) F.live.add(id); // still busy: try again next rescan
     for (const s of add) if (!this.props.list.has(s.id)) this.addProp(s.id, s.type, s.x, this.furnitureGround(s.x, s.z), s.z, s.yaw);
   }
-  addReportPoint(p: ReportPoint) { this.witnesses.addPoint(p); if (p.kind === 'payphone') this.phones.add({ id: p.id, x: p.x, z: p.z, broken: p.broken }); }
+  addReportPoint(p: ReportPoint) { this.witnesses.addPoint(p); if (p.kind === 'payphone') this.phones.add({ id: p.id, x: p.x, z: p.z, broken: p.broken, ...(p.room ? { room: p.room, y: p.y } : {}) }); }
   /** A static cover piece (stoop, planter, low wall, crate) with its collision box. */
   addCover(id: string, c: V3, half: [number, number, number], yaw: number, material: 'brick' | 'concrete' | 'wood' | 'metal_thick' = 'concrete') {
     this.world.add({ id, c, h: half, yaw, material });
@@ -2467,7 +2467,7 @@ export class Gameplay {
     if (this.fightOn(p)) { const sorry = this.apologyTarget(); if (sorry) return { kind: 'apologise', label: 'Apologize', target: sorry, alt: { kind: 'antagonize', label: 'Mouth off' } }; } // (a street fight can be talked down)
     if (this.fightOn(p)) return this.pc.cover && !(this.pc.device === 'touch') ? { kind: 'leaveCover', label: 'Leave cover' } : !(this.pc.device === 'touch') && this.cover.near(p[0], p[2], null, 2) ? { kind: 'cover', label: 'Take cover' } : null;
     // (a booth on the sidewalk is no telephone of the eleventh floor above it)
-    const ph = this.phones.nearest(p[0], p[2], 2.5); if (ph && Math.abs(p[1] - this.world.ground(ph.x, ph.z)) < 2.5 && !this.talkers?.nearestTalkable(p[0], p[2], 2)) return { kind: 'usePhone', label: 'Phone 10¢', target: ph.id };
+    const ph = this.phones.inReach(p, this.pc.indoors, (x, z) => this.world.ground(x, z)); if (ph && !this.talkers?.nearestTalkable(p[0], p[2], 2)) return { kind: 'usePhone', label: 'Phone 10¢', target: ph.id };
     if (this.reg.weapon(this.pc.weapon).family === 'blunt') for (const pr of this.props.list.values()) if (pr.type === 'hydrant' && !this.props.isBroken(pr.id) && Math.hypot(pr.x - p[0], pr.z - p[2]) < 1.6) return { kind: 'openHydrant', label: 'Open hydrant', target: pr.id };
     const t = this.nearestTalkable(p[0], p[2]);
     if (t && !t.ped) return { kind: 'talk', label: `Talk`, target: t.id };

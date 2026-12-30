@@ -920,9 +920,9 @@ async function main() {
     it.onUnloaded.add((id) => { for (const c of slotCars.get(id) ?? []) c.dispose(); slotCars.delete(id); });
     const phonesSeen = new Set<string>();
     it.onBuilt.add(() => {
-      const g = gp?.g as unknown as { addReportPoint?(p: { id: string; kind: 'payphone'; x: number; z: number; broken: boolean }): void } | undefined;
+      const g = gp?.g as unknown as { addReportPoint?(p: { id: string; kind: 'payphone'; x: number; z: number; broken: boolean; room?: string; y?: number }): void } | undefined;
       if (!g?.addReportPoint) return;
-      for (const ph of it.payphones()) if (!phonesSeen.has(ph.id)) { phonesSeen.add(ph.id); g.addReportPoint({ id: ph.id, kind: 'payphone', x: ph.at[0], z: ph.at[1], broken: false }); }
+      for (const ph of it.payphones()) if (!phonesSeen.has(ph.id)) { phonesSeen.add(ph.id); g.addReportPoint({ id: ph.id, kind: 'payphone', x: ph.at[0], z: ph.at[1], broken: false, room: ph.interior, y: ph.y }); }
     });
     await it.ready;
     // story-state decor (interiors c25f4773, narrative foreshadow.json): flags and quest state from the narrative save
