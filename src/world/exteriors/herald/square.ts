@@ -22,11 +22,9 @@ const NEON: V3 = [0.2, 0.52, 1.0], VEIN: V3 = [2.35, 2.93, 3.9], SMOKE: V3 = [0.
 const KP: P2[] = [[-391.94, -832.09], [-349.58, -832.1], [-346.09, -834.58], [-346.21, -861.96], [-348.17, -872.22], [-354.31, -888.33], [-359.87, -892.57], [-380.21, -892.17]];
 const KFRONT: Front = { top: 4.3, band: 4.4, name: null, letter: NEON, h: 0.5, canopy: "KRUMPETTE'S", store: 'krumpettes' };
 const K_ROOF = 41.6, K_TOP = 37.3 /* the ribs end here */, K_BASE = 6.2;
-/** grey-white marble slabs, about 42% before the street dirt, on the smooth set (its own brown divided out) */
-const WHITE: V3 = [2.0, 2.5, 3.4];
-/** the same marble on the stone set, which has a grain of its own */
-const MARBLE: V3 = [1.15, 1.67, 2.22];
-const cloud = (s: number, y: number) => 0.9 + 0.055 * Math.sin(s * 0.37 + Math.sin(y * 0.21) * 1.9) + 0.045 * Math.sin(y * 0.53 + s * 0.19 + 1.3) + 0.035 * Math.sin(s * 1.31 - y * 0.77) + 0.03 * Math.sin(y * 1.9 + s * 2.3);
+/** grey-white marble slabs, about 42% before the street dirt, on the stone set, which has a grain of its own */
+const MARBLE: V3 = [1.38, 1.95, 2.44], FOOT: V3 = [1.19, 1.68, 2.1]; // (measured in the game against the flat paint it replaces)
+const cloud = (s: number, y: number) => 0.9 + 0.07 * Math.sin(s * 0.37 + Math.sin(y * 0.21) * 1.9) + 0.045 * Math.sin(y * 0.53 + s * 0.19 + 1.3) + 0.05 * Math.sin(s * 1.31 - y * 0.77) + 0.045 * Math.sin(y * 1.9 + s * 2.3);
 /** the front as a color photograph of the Christmas season of 1974 shows it (Stoessel, on pleasantfamilyshopping.blogspot.com, 2012/12): a plain stone base
  *  with separate framed show windows, over it marble panels the height of the building with a narrow dark slot between each two, no window anywhere; the
  *  name small and blue, low on the wall, and once more upright at the corner */
@@ -36,8 +34,8 @@ function krumpettes(i: number) {
     if (part === 'distant') { k.col = [0.44, 0.43, 0.41]; k.uvMap = () => [0, -5]; k.wall('farwall', 0, len, -0.5, K_TOP + 0.35); k.col = [0.13, 0.165, 0.105]; k.wall('farwall', 0, len, K_TOP + 0.35, K_ROOF + 0.35); k.col = [0.2, 0.19, 0.18]; for (let s = 1.6; s < len - 0.4; s += 1.75) k.wall('farwall', s, s + 0.28, K_BASE, K_TOP - 0.4, 0.04); k.uvMap = null; k.col = null; return; }
     // the show windows: three metres of glass in a frame, blank stone between them
     const small = len < 5, n = small ? 0 : Math.max(1, Math.round((len - 1.2) / 5.4)), bays = Array.from({ length: n }, (_, q): [number, number] => { const c = ((q + 0.5) * len) / n; return [c - 1.95, c + 1.95]; });
-    showWindows(fr, len, bays, new Map(i === 2 ? [[Math.min(2, n - 1), 'plain' as const]] : i === 4 ? [[1, 'plain' as const]] : i === 6 ? [[1, 'plain' as const]] : []), WHITE, 'sash', KFRONT);
-    k.f = fr; paint(WHITE, 0.9); k.wall(M, 0, len, 4.35, K_BASE); if (lod < 2) { paint(SMOKE, 0.9); k.wall('paint', 0, len, 3.95, 3.985, 0.006); for (let s = 1.35; s < len; s += 2.7) k.wall('paint', s, s + 0.02, 3.985, K_BASE, 0.006); }
+    showWindows(fr, len, bays, new Map(i === 2 ? [[Math.min(2, n - 1), 'plain' as const]] : i === 4 ? [[1, 'plain' as const]] : i === 6 ? [[1, 'plain' as const]] : []), FOOT, 'stone', KFRONT);
+    k.f = fr; paint(FOOT, 0.9); { const n = lod === 2 ? 1 : Math.max(1, Math.round(len / 1.4)); for (let q = 0; q < n; q++) { const a = (q * len) / n, b = ((q + 1) * len) / n, g = (s: number, y: number) => 0.92 * cloud(i * 61 + s, y); k.wall('stone', a, b, 4.35, K_BASE, 0, [g(a, 4.35), g(b, 4.35), g(b, K_BASE), g(a, K_BASE)]); } } if (lod < 2) { paint(SMOKE, 0.9); k.wall('paint', 0, len, 3.95, 3.985, 0.006); for (let s = 1.35; s < len; s += 2.7) k.wall('paint', s, s + 0.02, 3.985, K_BASE, 0.006); }
     // panels of uneven width, the slots between them
     const D = lod === 2 ? 0.0 : -0.34, S = 0.27, cuts: number[] = [0]; while (cuts[cuts.length - 1] < len - 1.7) cuts.push(cuts[cuts.length - 1] + [1.45, 1.75, 1.6, 1.95][Math.floor(rnd() * 4)]); cuts[cuts.length - 1] = len; if (cuts.length > 2 && cuts[cuts.length - 1] - cuts[cuts.length - 2] < 0.9) cuts.splice(cuts.length - 2, 1);
     const broad = len < 15 ? [] : (i === 2 ? [0.3, 0.72] : [0.55]).map((f) => cuts.reduce((m, c, q) => (q && q < cuts.length - 1 && Math.abs(c - f * len) < Math.abs(cuts[m] - f * len) ? q : m), 1)), gap = (q: number) => (broad.includes(q) ? 0.92 : S); // a few slots a good deal wider (Christmas 1974 and a postcard of about 1969)
