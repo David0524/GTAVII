@@ -1,5 +1,5 @@
 {
- "licence": "CC0 1.0 (Poly Haven, ambientCG)",
+ "licence": "CC0 1.0 (Poly Haven, ambientCG; own: drawn by our own scripts)",
  "sets": [
   {
    "id": "brick_red_pressed",
@@ -119,6 +119,13 @@
    "tile": 1.5,
    "stage": "u3",
    "base": "textures/materials/cast_iron_painted"
+  },
+  {
+   "id": "marble_ashlar",
+   "src": "own:church_textures/marble",
+   "tile": 6,
+   "stage": "fifth",
+   "base": "textures/exteriors/marble_ashlar"
   }
  ]
 }

@@ -19,7 +19,7 @@ export interface Soak { drink: number; gloss: number; /** false: no runs (a shel
 /** exteriors' kit materials that take water; the rest (glass, neon, lettering, metal) stay as they are */
 export const WALLS: Record<string, Soak> = {
   brick: { drink: 0.46, gloss: 0.22 }, brick_soot: { drink: 0.48, gloss: 0.22 }, brownstone: { drink: 0.45, gloss: 0.2 }, stone: { drink: 0.55, gloss: 0.18 },
-  limestone: { drink: 0.55, gloss: 0.15 }, limestone_smooth: { drink: 0.55, gloss: 0.18 }, terracotta: { drink: 0.55, gloss: 0.18 }, terracotta_buff: { drink: 0.93, gloss: 0.3 },
+  limestone: { drink: 0.55, gloss: 0.15 }, limestone_smooth: { drink: 0.55, gloss: 0.18 }, marble: { drink: 0.62, gloss: 0.24 }, terracotta: { drink: 0.55, gloss: 0.18 }, terracotta_buff: { drink: 0.93, gloss: 0.3 },
   brick_paint: { drink: 0.8, gloss: 0.2 }, slate: { drink: 0.6, gloss: 0.35 }, shopfront: { drink: 0.9, gloss: 0.25 }, awning: { drink: 0.6, gloss: 0.15 },
 };
 

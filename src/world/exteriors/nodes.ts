@@ -602,6 +602,13 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     nm.colorNode = vc.mul(a).mul(mix(float(0.25), float(2.4), ctx.lightsOn)).mul(power);
     return nm;
   }
+  if (def.kind === 'stained' && maps) {
+    // leaded glass before a dim church: by day dark, its colors only just there, with the sky's sheen on it; after dusk it glows, brighter near the lamps inside
+    const sm = new THREE.MeshStandardNodeMaterial({ side }), t: N = texture(maps.albedo, uv()).rgb;
+    sm.colorNode = t.mul(vc.r); sm.metalnessNode = float(0); sm.roughnessNode = K(def.roughness ?? 0.22);
+    sm.emissiveNode = t.mul(vc.r).mul(ctx.lampE).add(t.mul(vc.g).mul(ctx.lightsOn).mul(power));
+    return sm;
+  }
   if (def.png && maps && !maps.normal) {
     // a plain printed atlas (papers, magazines): uv chosen per face by the builder, vertex colour = grime
     const pm2 = new THREE.MeshStandardNodeMaterial({ side });

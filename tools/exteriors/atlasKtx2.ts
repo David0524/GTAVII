@@ -20,7 +20,7 @@ const force = process.argv.includes('--force');
 /** name → codec */
 const ATLASES: Record<string, 'uastc' | 'etc1s'> = {
   signs2: 'uastc', wallads: 'uastc', propsigns: 'uastc', fascia: 'uastc', winsigns: 'uastc', neon: 'uastc', upperletters: 'uastc', lettering: 'uastc', story: 'uastc',
-  subwaygraf: 'etc1s', papers: 'etc1s',
+  stained: 'uastc', subwaygraf: 'etc1s', papers: 'etc1s',
 };
 const TIERS = [512, 1024], LARGE: Record<string, number[]> = { winsigns: [2048], story: [2048] }; // (144 cards: at 1024 a card a step away was 85 pixels)
 

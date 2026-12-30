@@ -169,6 +169,13 @@
    "tile": 1.5,
    "stage": "u3",
    "use": "cast-iron storefront piers (engine library set, reused)"
+  },
+  {
+   "id": "marble_ashlar",
+   "src": "own:church_textures/marble",
+   "tile": 6.0,
+   "stage": "fifth",
+   "use": "coursed, veined, soot-edged marble ashlar (Marble Collegiate Church); drawn by tools/exteriors/church_textures.py, our own work, CC0"
   }
  ]
 }

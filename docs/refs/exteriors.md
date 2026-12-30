@@ -263,6 +263,7 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 | Flatiron NoMad Partnership, https://flatironnomad.nyc/history/marble-collegiate-church/ | recent | study only | Stone color after cleaning, moldings, hanging arches, pierced parapets, diamond clock frames, leaded panes |
 | Municipal Archives, https://80snyc.bdon.org/photos/1/00831/0042.jpg | c. 1982-87 | study only | The tower near our year: gray, not white |
 | Vertical Access, https://vertical-access.com/wp-content/uploads/2016/06/Marble-Collegiate.pdf | 2010s | study only | Tuckahoe marble, spire 205 ft, stained glass from inside |
+| The church's own history, https://www.marblechurch.org/history and https://marblechurch.org/stained-glass-windows (read through a search summary, page not opened) | recent | study only | Two picture windows in the south (W 29th) wall, 1900 and 1901: Joshua leading, Moses at the burning bush; the other narrative windows came about a century later, so in 1974 the rest were not pictures. Our two pictures are our own drawings of those subjects; **assumed**: which bays they are in, the ornament elsewhere, all colors |
 
 Guessed: colors and pictures of the glass, west end, annex, that the fence of 1908 still stood in 1974, door color. The city data's stages (28, 35, 46, 65 m) fit the print of 1900 within about 2 m.
 

@@ -8,8 +8,8 @@
  * Output is one MeshArrays-like buffer per material key, so the slice costs one draw per material, not per piece.
  */
 
-export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'bronze' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'roadgrime' | 'roadpatch' | 'manhole' | 'clearglass' | 'kiosk' | 'papers' | 'hydrant' | 'mailbox' | 'wire' | 'walkgrime' | 'vault' | 'signs' | 'ghostad' | 'clockhand' | 'farwall' | 'relief' | 'shadowiron' | 'shadow' | 'spikes' | 'paint' | 'propsigns' | 'upperletters' | 'fascia' | 'neon' | 'globe' | 'hoopcard' | 'winsigns' | 'spill' | 'well' | 'woodpaint' | 'pavespill' | 'bag' | 'nosing' | 'roofkit' | 'rail' | 'halo' | 'subwaygraf' | 'brownstone' | 'storysign';
-export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'bronze', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'roadgrime', 'roadpatch', 'manhole', 'clearglass', 'kiosk', 'papers', 'hydrant', 'mailbox', 'wire', 'walkgrime', 'vault', 'signs', 'ghostad', 'clockhand', 'farwall', 'relief', 'shadowiron', 'shadow', 'spikes', 'paint', 'propsigns', 'upperletters', 'fascia', 'neon', 'globe', 'hoopcard', 'winsigns', 'spill', 'well', 'woodpaint', 'pavespill', 'bag', 'nosing', 'roofkit', 'rail', 'halo', 'subwaygraf', 'brownstone', 'storysign'];
+export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'bronze' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'marble' | 'stained' | 'roadgrime' | 'roadpatch' | 'manhole' | 'clearglass' | 'kiosk' | 'papers' | 'hydrant' | 'mailbox' | 'wire' | 'walkgrime' | 'vault' | 'signs' | 'ghostad' | 'clockhand' | 'farwall' | 'relief' | 'shadowiron' | 'shadow' | 'spikes' | 'paint' | 'propsigns' | 'upperletters' | 'fascia' | 'neon' | 'globe' | 'hoopcard' | 'winsigns' | 'spill' | 'well' | 'woodpaint' | 'pavespill' | 'bag' | 'nosing' | 'roofkit' | 'rail' | 'halo' | 'subwaygraf' | 'brownstone' | 'storysign';
+export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'bronze', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'marble', 'stained', 'roadgrime', 'roadpatch', 'manhole', 'clearglass', 'kiosk', 'papers', 'hydrant', 'mailbox', 'wire', 'walkgrime', 'vault', 'signs', 'ghostad', 'clockhand', 'farwall', 'relief', 'shadowiron', 'shadow', 'spikes', 'paint', 'propsigns', 'upperletters', 'fascia', 'neon', 'globe', 'hoopcard', 'winsigns', 'spill', 'well', 'woodpaint', 'pavespill', 'bag', 'nosing', 'roofkit', 'rail', 'halo', 'subwaygraf', 'brownstone', 'storysign'];
 
 export interface Arrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; index: Uint32Array }
 
@@ -60,9 +60,9 @@ export class Kit {
   wd(ds: number, dy: number, dd: number): V3 { const f = this.f; return [f.tx * ds + f.nx * dd, dy, f.tz * ds + f.nz * dd]; }
 
   /** A planar polygon with its own normal and finished color at every corner (show windows: the light is baked in). */
-  lit(m: MatKey, pts: V3[], nl: V3[], colors: V3[]) {
+  lit(m: MatKey, pts: V3[], nl: V3[], colors: V3[], uv?: [number, number][]) {
     const b = this.buf(m), v0 = b.vc;
-    pts.forEach(([s, y, d], k) => { b.p.push(...this.w(s, y, d)); b.n.push(...this.wd(...nl[k])); b.uv.push(s, y); b.c.push(...colors[k]); });
+    pts.forEach(([s, y, d], k) => { b.p.push(...this.w(s, y, d)); b.n.push(...this.wd(...nl[k])); if (uv) b.uv.push(...uv[k]); else b.uv.push(s, y); b.c.push(...colors[k]); });
     for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
   }
 

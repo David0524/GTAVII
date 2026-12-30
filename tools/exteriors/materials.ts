@@ -34,10 +34,11 @@ for (const s of picked) {
     execFileSync('unzip', ['-q', '-o', zip, '-d', dir]);
     const find = (tag: string) => fs.readdirSync(dir).map((f) => path.join(dir, f)).find((f) => /\.(jpg|png)$/.test(f) && f.replace(/\.(jpg|png)$/, '').endsWith(`_${tag}`)) ?? null;
     maps.color = find('Color'); maps.normal = find('NormalGL'); maps.ao = find('AmbientOcclusion'); maps.rough = find('Roughness'); maps.metal = find('Metalness'); maps.disp = find('Displacement');
-  } else throw new Error(`unknown source ${s.src}`);
-  if (!maps.color || !maps.normal) throw new Error(`${s.id}: missing colour or normal map`);
+  } else if (host !== 'own') throw new Error(`unknown source ${s.src}`);
+  if (host !== 'own' && (!maps.color || !maps.normal)) throw new Error(`${s.id}: missing colour or normal map`);
   const packed = path.join(MASTERS, 'packed', s.id); fs.mkdirSync(packed, { recursive: true });
-  if (force || !fs.existsSync(path.join(packed, 'orm.png'))) {
+  if (host === 'own') { const [script, what] = name.split('/'); execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors', `${script}.py`), what, packed], { stdio: 'inherit' }); } // drawn by a script of ours
+  else if (force || !fs.existsSync(path.join(packed, 'orm.png'))) {
     execFileSync('python3', ['-I', '-c', `
 import sys, json, os
 from PIL import Image
@@ -65,5 +66,5 @@ fs.mkdirSync(path.dirname(listFile), { recursive: true });
 fs.writeFileSync(listFile, JSON.stringify(list, null, 1));
 if (list.length) execFileSync('npx', ['tsx', path.join(ROOT, 'tools/textures/ktx2.ts'), listFile, ...(force ? ['--force'] : [])], { stdio: 'inherit', cwd: ROOT });
 const index = lib.sets.map((s) => ({ id: s.id, src: s.src, tile: s.tile, stage: s.stage, base: s.src.startsWith('engine:') ? `textures/materials/${s.src.slice(7)}` : `textures/exteriors/${s.id}` }));
-fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({ licence: 'CC0 1.0 (Poly Haven, ambientCG)', sets: index }, null, 1));
+fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({ licence: 'CC0 1.0 (Poly Haven, ambientCG; own: drawn by our own scripts)', sets: index }, null, 1));
 console.log(`exteriors materials: ${picked.length} sets encoded → ${path.relative(ROOT, OUT)}`);
