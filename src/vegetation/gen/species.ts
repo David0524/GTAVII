@@ -71,8 +71,8 @@ export const SPECIES: Species[] = [
  * Leaves and sprays keep their size, so a small crown is a few hundred sprays with sky between them, on wrist-thick limbs.
  */
 export const STREET_FORMS: Species[] = [
-  { ...SPECIES[0], small: 0.42, H: 8, crownBase: 0.34, crownWidth: 0.29, trunkR: 0.1, clumps: 11, clumpR: 1.05, attractors: 460, influence: 1.9, kill: 0.5, step: 0.28, tropism: 0.1, droop: 0.04, leaders: 3, leaderSteps: 3, card: 0.84, cardsPerNode: 2.1, leafR: 0.016 },
-  { ...SPECIES[2], small: 0.42, H: 7.5, crownBase: 0.34, crownWidth: 0.32, trunkR: 0.08, clumps: 10, clumpR: 1.05, attractors: 420, influence: 1.9, kill: 0.5, step: 0.28, tropism: 0.08, leaders: 2, leaderSteps: 3, card: 0.74, cardsPerNode: 2, leafR: 0.014 },
+  { ...SPECIES[0], small: 0.42, H: 8, crownBase: 0.34, crownWidth: 0.29, trunkR: 0.1, clumps: 11, clumpR: 1.05, attractors: 460, influence: 1.9, kill: 0.5, step: 0.28, tropism: 0.1, droop: 0.04, leaders: 3, leaderSteps: 3, card: 0.84, cardsPerNode: 1.7, leafR: 0.016 },
+  { ...SPECIES[2], small: 0.42, H: 7.5, crownBase: 0.34, crownWidth: 0.32, trunkR: 0.08, clumps: 10, clumpR: 1.05, attractors: 420, influence: 1.9, kill: 0.5, step: 0.28, tropism: 0.08, leaders: 2, leaderSteps: 3, card: 0.74, cardsPerNode: 1.65, leafR: 0.014 },
 ];
 /** a park plane of 25 to 40 years: taller than wide, a few ascending limbs, loose masses with sky between. The old dome made small was a ball on a stick */
 export const YOUNG_FORMS: Species[] = [
