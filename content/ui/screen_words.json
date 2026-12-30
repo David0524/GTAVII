@@ -104,16 +104,16 @@
    "mod": "tintedGlass",
    "job": "Tinted glass",
    "note": [
-    "You see them. They see",
-    "a dark window"
+    "Witnesses saw a car.",
+    "Nobody saw you in it"
    ]
   },
   {
    "mod": "hiddenCompartment",
    "job": "Hidden compartment",
    "note": [
-    "The floor was always",
-    "that high, officer"
+    "A search will miss it.",
+    "Try to look bored"
    ]
   },
   {
@@ -128,32 +128,32 @@
    "mod": "vinylRoof",
    "job": "Vinyl roof",
    "note": [
-    "Looks like a convertible",
-    "that changed its mind"
+    "The cops want a car",
+    "with the other roof"
    ]
   },
   {
    "mod": "magWheels",
    "job": "Slotted mag wheels",
    "note": [
-    "No faster. Nobody",
-    "needs to know"
+    "Turns sharper. Doesn't",
+    "match the description"
    ]
   },
   {
    "mod": "whitewallSwap",
    "job": "Whitewall swap",
    "note": [
-    "White for Sunday,",
-    "black for work"
+    "One more thing the",
+    "witness got wrong"
    ]
   },
   {
    "mod": "plateSwap",
    "job": "Plate swap",
    "note": [
-    "Clean plates. The junker",
-    "won't miss them"
+    "Clean plates. The old",
+    "number is just a number"
    ]
   }
  ]
