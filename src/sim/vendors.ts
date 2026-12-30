@@ -269,6 +269,7 @@ export class Vendors {
   private create(spot: number, kind: VendorKind, arrive: boolean) {
     const S = this.S, g = S.net.g, net = S.net, sp = g.spots[spot], def = VENDOR_KINDS[kind];
     if (!def.licensed && this.copNear(sp.x, sp.z, 20, true)) return; // nobody sets up a game under a cop's nose
+    if (kind === 'monte' && this.shotNear(sp.x, sp.z)) return; // (nor where there has just been shooting)
     const E = g.walkEdges[sp.edge];
     if (!E || E.kind !== WalkKind.Sidewalk) return;
     const elen = net.walkLen[sp.edge];
@@ -316,7 +317,7 @@ export class Vendors {
       p.x = p.px = vx; p.z = p.pz = vz; p.yaw = p.pyaw = toKerbYaw;
     }
     p.state = 'vendor'; p.v = 0; p.timer = Infinity; p.onRoad = !!def.kerbside; // (in the van, at the hatch)
-    if (def.kerbside) S.parking?.reserve(`vendor:${spot}`, cx, cz, 5.5);
+    if (def.kerbside) S.parking?.reserve(`vendor:${spot}`, cx, cz, 7);
     if (def.kerbside) p.yOff = 0.8; // on the box floor at the hatch (vehicles: van_coffee floor 0.8 m)
     // monte: dealer + shills around the box, a lookout up the block
     if (kind === 'monte') {
@@ -535,14 +536,16 @@ export class Vendors {
     for (const q of v.watchers) if (q.state === 'watch') q.yaw = Math.atan2(-(v.cx - q.x), -(v.cz - q.z));
   }
 
+  /** shooting around here that people still keep away from */
+  private shotNear(x: number, z: number): { x: number; z: number } | null { for (const q of this.S.react?.scares ?? []) if (hyp(q.x - x, q.z - z) < 110) return q; return null; }
   /** Police near unlicensed trade: peddlers pack up and move on; monte crews bolt. */
   private copCheck(v: Vendor) {
     if (v.licensed) return;
     const S = this.S, R = v.kind === 'monte' ? 25 : 15;
     const lookout = v.kind === 'monte' ? v.crew[v.crew.length - 1] ?? v.ped! : v.ped!;
-    const cop = this.copNear(lookout.x, lookout.z, R);
+    const shot = v.kind === 'monte' ? this.shotNear(v.cx, v.cz) : null, cop = shot ?? this.copNear(lookout.x, lookout.z, R); // (shots: the game is over, and they run from those)
     // a peddler only packs up when the cop lingers (a passing beat cop sometimes looks the other way)
-    if (!cop || !S.rng.chance(v.kind === 'monte' ? 0.02 : 0.08)) return; // ~0.6 s for the lookout to call it
+    if (!cop || (!shot && !S.rng.chance(v.kind === 'monte' ? 0.02 : 0.08))) return; // ~0.6 s for the lookout to call it
     const c = cop as { x: number; z: number };
     if (v.kind === 'monte') {
       this.scatters++;

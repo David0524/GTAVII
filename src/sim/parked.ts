@@ -147,7 +147,7 @@ export class ParkedCars {
         ls.occ[i] = roll < fill && rule.allowed && !door ? 1 : 0;
         // "No Standing 7 AM - 7 PM Except Trucks Loading": the avenues' right kerb by day is delivery vans and box
         // trucks loading (and the odd cab), in loose runs. One-ways only: their left kerb is the siren gutter, kept open
-        const street = ls.trucks && !door && this.parking.dow >= 1 && this.parking.dow <= 5 && S.minute >= 7 * 60 && S.minute < 18 * 60, free = street && (sl.hall || roll > 0.93); if (free) ls.occ[i] = 0;
+        const street = ls.trucks && !door && !rule.reasons.some((q) => /vendor|hydrant|bus stop|corner/.test(q)) && this.parking.dow >= 1 && this.parking.dow <= 5 && S.minute >= 7 * 60 && S.minute < 18 * 60, free = street && (sl.hall || roll > 0.93); if (free) ls.occ[i] = 0;
         if (!free && (street || (!ls.occ[i] && !door && ls.side > 0 && rule.reasons.length === 1 && rule.reasons[0] === 'no standing (business day)' && oneway))) {
           const lr = (hash(sl.h, this.parking.dow * 7 + 3) % 10000) / 10000;
           const k = hash(sl.h, 977) % 100, PITCH = ls.trucks ? TRUCK_PITCH : CAR_PITCH, [vc, ln, wd]: [VehicleClass, number, number] = k < 48 ? ['step_van', 6.5, 2.3] : k < 88 ? ['box_truck', 8.0, 2.5] : ['taxi', 5.3, 2.0];

@@ -681,6 +681,23 @@ walkEdges = walkEdges.map((e) => {
   walkNodes.length = 0; walkNodes.push(...nn);
   log(`walk graph: ${walkNodes.length} nodes, ${walkEdges.length} edges (${walkEdges.filter((e) => e.kind === WalkKind.Crosswalk).length} crosswalks); dropped ${badNodes} bad corners, ${badEdges} sidewalk edges crossing buildings/road, ${before - walkEdges.length} outside main component`);
 }
+// crosswalk ends moved onto the sidewalk: an end stands a full step (0.9 m) behind the curb, so whoever comes over is on the sidewalk by then
+// (sim: onRoad). A few corners sat 5 to 60 cm short of that.
+{
+  const STEP = 0.95, road = (x: number, z: number) => onRoad.has(x, z) || onRoad.has(Math.round(x * 10) / 10, Math.round(z * 10) / 10), moved = new Set<number>();
+  for (let pass = 0; pass < 3; pass++) for (const e of walkEdges) {
+    if (e.kind !== WalkKind.Crosswalk) continue;
+    for (const [n, m] of [[e.a, e.b], [e.b, e.a]]) {
+      const A = walkNodes[n], B = walkNodes[m], L = Math.hypot(B.x - A.x, B.z - A.z); if (L < 3) continue;
+      const ux = (B.x - A.x) / L, uz = (B.z - A.z) / L; let d = 0; while (d < STEP && !road(A.x + ux * d, A.z + uz * d)) d += 0.05;
+      if (d >= STEP) continue;
+      const x = A.x - ux * (STEP - d), z = A.z - uz * (STEP - d); if (road(x, z) || inBuilding.has(x, z)) continue;
+      A.x = x; A.z = z; moved.add(n);
+      for (const q of walkEdges) { const P = q.pts, k = P.length; if (q.a === n) { P[0] = x; P[1] = z; } if (q.b === n) { P[k - 2] = x; P[k - 1] = z; } }
+    }
+  }
+  log(`crosswalk ends moved onto the sidewalk: ${moved.size}`);
+}
 // sidewalk edge index by road side, opposite edges
 for (const s of sideEdge) { s[0] = -1; s[1] = -1; }
 walkEdges.forEach((e, i) => { if (e.kind === WalkKind.Sidewalk) sideEdge[e.owner][e.side === 1 ? 0 : 1] = i; });

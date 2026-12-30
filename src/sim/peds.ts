@@ -1921,6 +1921,7 @@ function walk(S: SimCore, p: Ped, every: number) {
   } else myRight = cl;
   if (obsLat > 1) { OB[0] = myRight; OB[1] = speed; OB[2] = myRight; OB[3] = fx; OB[4] = fz; OB[5] = loR; OB[6] = hiR; OB[7] = 0.35; clearOfObstacles(S, p, true); { const dm = OB[0] - myRight; myRight += Math.sign(dm) * Math.min(Math.abs(dm), dt * 2); } speed = OB[1]; } // (out of a post's clearance at a sidestep's pace: squeezed into it by a jam, the snap out landed on whoever was beside)
   if (p.wideT > S.t && !p.onRoad) myRight = Math.max(loR - 0.28, Math.min(hiR + 0.28, myRight)); // (on the kerb stone: the strip ends 0.3 m from the road; never over it, whoever pushes)
+  if (S.cut && S.cut.marks.length && !p.castId && !p.goal) { const dl = myRight * p.dir - p.lat, sx = -fz * p.dir * dl, sz = fx * p.dir * dl; for (const m of S.cut.marks) { const d0 = hyp(p.x - m.x, p.z - m.z), d1 = hyp(p.x + sx - m.x, p.z + sz - m.z); if (d1 < m.r + 0.1 && d1 < d0) { myRight = p.lat * p.dir; break; } } } // (not sideways onto an actor's mark, whoever pushes)
   p.lat = myRight * p.dir;
   if (S.obsBig && !p.onRoad && p.wideT <= S.t) outOfSolidLat(S, p);
   VW[0] = p.x; VW[1] = p.z; VW[2] = fx; VW[3] = fz; VW[4] = 0.6 + p.v * 0.6;
