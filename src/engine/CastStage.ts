@@ -239,7 +239,9 @@ export function createCastStage(d0: CastStageDeps) {
       const f = d.phone?.(c.x, c.z) ?? d.phone?.(s.at.x, s.at.z), near = f && [1.05, 1.25, 1.5].flatMap((r) => Array.from({ length: 12 }, (_, k) => on(f.x + Math.sin(k * Math.PI / 6) * r, f.z + Math.cos(k * Math.PI / 6) * r))).find((q): q is V3 => !!q && !d.street?.taken(q));
       if (near) { a.at = { ...near, yaw: Math.atan2(f.x - near.x, f.z - near.z), wall: true, phone: true }; had.push(a.at); }
     }
-    halfCircle(c, pl, n, r).forEach((q, i) => {
+    // he is still in the house and will come out by the door: they stand on the far side of the place, not between it and him (Delphine 'in the dock door' stood in Nick, who came out of it: M18)
+    const inHouse = Math.abs(pl.y - c.y) > 2.5 || !!d0.indoors?.(pl.x, pl.y + 0.2, pl.z), from = inHouse ? { ...pl, x: 2 * c.x - pl.x, z: 2 * c.z - pl.z } : pl;
+    halfCircle(c, from, n, r).forEach((q, i) => {
       const a = s.actors[i]; if (a.at && (a.ch || a.at.car || a.at.phone)) return; // here since the scene before
       const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
       // first where nothing stands between him and the place, or him and the player: the floor of a loading bay is as high as the sidewalk, and while its house is not

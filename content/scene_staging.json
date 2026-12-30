@@ -1548,8 +1548,8 @@
       "people": [
         {
           "who": "char.delphine_moore",
-          "spot": "in the dock door with her bag",
-          "pose": "lean",
+          "spot": "on the sidewalk outside the dock door with her bag",
+          "pose": "stand",
           "faces": "player"
         }
       ],

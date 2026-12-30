@@ -197,15 +197,15 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
   };
 
   /** To a point out of doors, in the car if he is in one. */
-  const drive = async (t, { radius = 12, budget = 420, stop = null } = {}) => {
+  const drive = async (t, { radius = 12, budget = 420, stop = null, route = null } = {}) => {
     const g0 = await gameT(), w0 = Date.now(); await draw(false);
-    const ok = await ev((q) => { const T = window.__T74, S = T.sim, v = T.driving.car?.v; if (!v) return 'not in a car'; if (!S.enableDebugDriver) return 'this sim has no debug driver'; S.enableDebugDriver(true); const c = v.object.position;
+    const ok = await ev(([q, via]) => { const T = window.__T74, S = T.sim, v = T.driving.car?.v; if (!v) return 'not in a car'; if (!S.enableDebugDriver) return 'this sim has no debug driver'; S.enableDebugDriver(true); const c = v.object.position;
       const body = v.physics?.body; if (body) { window.__aiCols = []; for (let i = 0; i < body.numColliders(); i++) { const q = body.collider(i); if (q.isEnabled()) { q.setEnabled(false); window.__aiCols.push(q); } } }
-      S.stopAgent?.('bot', 'remove'); S.startAgent({ id: 'bot', role: 'driver', body: 'car', vclass: 'taxi', x: c.x, z: c.z, route: [q], ghost: true });
+      S.stopAgent?.('bot', 'remove'); S.startAgent({ id: 'bot', role: 'driver', body: 'car', vclass: 'taxi', x: c.x, z: c.z, route: via ?? [q], ghost: true });
       const A = (window.__ai = { on: true, path: 0, seen: 0, state: '', d: 1e9 }), R = T.RAPIER, W = T.physics.world; let last = null, y = c.y;
       const f = () => { if (!A.on || window.__ai !== A || !T.driving.driving) return; requestAnimationFrame(f); const k = S.agentStates?.find((x) => x.id === 'bot'); if (!k) return; A.seen++; A.state = k.state; A.d = Math.hypot(k.x - q.x, k.z - q.z);
         const h = W.castRay(new R.Ray({ x: k.x, y: y + 5, z: k.z }, { x: 0, y: -1, z: 0 }), 20, true, undefined, undefined, undefined, v.physics?.body); if (h) y = y + 5 - (h.timeOfImpact ?? h.toi);
-        if (last) A.path += Math.hypot(k.x - last.x, k.z - last.z); last = { x: k.x, z: k.z }; v.setPose({ x: k.x, y: y + 0.6, z: k.z, yaw: k.yaw }); }; f(); return 'ok'; }, t);
+        if (last) A.path += Math.hypot(k.x - last.x, k.z - last.z); last = { x: k.x, z: k.z }; v.setPose({ x: k.x, y: y + 0.6, z: k.z, yaw: k.yaw }); }; f(); return 'ok'; }, [t, route]);
     if (ok !== 'ok') return { ok: false, why: ok };
     let S = null, over = false, tr = 0, pathWas = -1, movedAt = 0; /* on through the traffic while the car still gets on, three times the time at most (M10 run 10: given up 81 m before the shop) */
     for (;;) { const gs = (await gameT()) - g0; if (S && S.path > pathWas + 8) { pathWas = S.path; movedAt = gs; } if (gs > (gs - movedAt < 90 ? budget * 3 : budget) || Date.now() - w0 > budget * 12000) break; await sleep(700); if (stop && await stop()) { over = true; break; } S = await ev(() => ({ d: window.__ai.d, state: window.__ai.state, path: window.__ai.path, seen: window.__ai.seen })); if (process.env.BOT_TRACE && Date.now() - tr > 10000) { tr = Date.now(); const c = await ev(() => { const o = window.__T74.driving?.car?.v?.object.position; return o && [Math.round(o.x), Math.round(o.z)]; }); console.log('  trace drive', JSON.stringify({ gs: Math.round((await gameT()) - g0), at: c, left: Math.round(S.d), path: Math.round(S.path), state: S.state })); } if (S.seen && (S.d < radius || S.state === 'arrived')) { over = true; break; } if (!S.seen && (await gameT()) - g0 > 20) break; }
