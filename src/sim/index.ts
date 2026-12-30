@@ -81,7 +81,7 @@ export interface PedView {
   /** a named regular's id (regularViews), '' for the crowd */
   regular: string;
   /** seated on a park bench (state 'bench'): pose 'sit', seat height above y (y stays the ground, as interior occupants) */
-  pose?: 'sit'; seat?: number;
+  pose?: 'sit'; seat?: number; /** the seat's top, where the feet stand and the counter's top, world heights (crowd's anim/seated.ts) */ sitting?: { top: number; floor: number; table?: number };
   /** in the Flatiron's corner wind: holding a hat on / clutching a coat shut (while a gust blows; '' or absent otherwise) */
   brace?: '' | 'hat' | 'coat';
   id: number; archetype: string;
@@ -533,7 +533,7 @@ export class Simulation {
   private writePedViews(alpha: number) {
     const S = this.core;
     const ps = this.peds as PedView[];
-    while (ps.length < S.peds.length) ps.push({ startled: false, id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', umbrella: false, dropped: false, x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, brace: undefined, lookX: NaN, lookZ: NaN, groupId: 0 }); // (every field up front: one shape)
+    while (ps.length < S.peds.length) ps.push({ startled: false, id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', umbrella: false, dropped: false, x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, sitting: undefined, brace: undefined, lookX: NaN, lookZ: NaN, groupId: 0 }); // (every field up front: one shape)
     ps.length = S.peds.length; let pl: { x: number; z: number } | null = null; for (let i = 0; i < S.actors.length; i++) if (S.actors[i].kind === 'player') { pl = S.actors[i]; break; }
     for (let i = 0; i < S.peds.length; i++) {
       const p = S.peds[i], o = ps[i];
@@ -542,7 +542,9 @@ export class Simulation {
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       let dy = p.yaw - p.pyaw; if (dy > Math.PI || dy < -Math.PI) dy -= 2 * Math.PI * Math.round(dy / (2 * Math.PI));
       o.yaw = p.pyaw + dy * pa; o.speed = p.state === 'walk' && p.v < 0.7 && p.got < 0.15 && p.v > p.got + 0.2 ? Math.max(0, p.got) : p.v; o.variant = p.variant; o.turnTo = p.faceYaw ?? p.cutTurn ?? p.yawGoal ?? o.yaw;
-      if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
+      if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (p.stool && p.state === 'vendor') { const y = o.y - (p.yOff ?? 0); o.pose = 'sit'; o.seat = undefined; if (!o.sitting) o.sitting = { top: 0.5, floor: 0.5, table: 0.5 }; o.sitting.top = y + 0.77; o.sitting.floor = y + 0.06; o.sitting.table = y + 1.05; }
+      else if (o.pose) { o.pose = undefined; o.seat = undefined; }
+      if (o.sitting && !(p.stool && p.state === 'vendor')) o.sitting = undefined;
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
       p.vi = i; o.startled = S.t - p.startT < 0.6; o.groupId = 0; if (pl && p.eyesT > S.t) { o.lookX = pl.x; o.lookZ = pl.z; } else { o.lookX = NaN; o.lookZ = NaN; }

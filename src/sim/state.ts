@@ -92,7 +92,7 @@ export interface Ped {
   /** turning back short of a cutscene's lens: the heading to end the pause on (turned to over the last 0.9 s) */
   cutTurn?: number;
   /** an act's facing (a shop window): turned to at the walkers' turn rate from the act's start, not in a frame */
-  faceYaw?: number;
+  faceYaw?: number; /** sits on the stool behind a newsstand's counter while he is its vendor */ stool: boolean;
   /** the heading a walker is turning to (placeOnEdge's rate limit): PedView.turnTo */
   yawGoal?: number;
   /** police officer state (src/sim/police.ts) */
