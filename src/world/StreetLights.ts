@@ -2,8 +2,8 @@
  * Street lighting (TIME.md lighting groups; streetlight pass 2026-12-03). Poles are placed along the real centrelines:
  * davit mast arms with cobra-head fixtures.
  *
- * 1974 mix: mercury vapour (blue-green white) on most streets. Some avenues were already converted to high-pressure
- * sodium, chosen per avenue so a whole avenue reads one colour, as a conversion contract would leave it.
+ * Summer 1974: mercury vapour (blue-green white) everywhere but Sixth Avenue, whose own lamps are high-pressure sodium (probable;
+ * docs/research/buildings/NIGHT_WHITES.md, decided by oversight Dec 30). Herald and Greeley Square, W 32nd to W 35th, stay mercury.
  *
  * Light: real lights are too costly at 2,000+ fixtures. Each fixture is a lamp in the lamp field (src/world/lampField.ts):
  * world materials sum the four nearest per fragment with a cobra-head distribution, so the street, curbs, facades and
@@ -30,10 +30,9 @@ import { frameUniform } from '../render/frameUniform';
 export const streetLightUniforms = { lightsOn: frameUniform(0), /** how much of a lamp's glare the eye sees against the sky: hardly any before sunset (weather) */ dark: frameUniform(1) };
 
 const AVENUE = /Avenue|Broadway|^(East|West) (14|23|34|42)(st|nd|rd|th) Street/;
-/** share of the avenues already converted to sodium by 1974 (whole avenues, by name) */
-const SODIUM_SHARE = 0.35;
+/** Sixth Avenue's own lamps, but for the two squares between W 32nd and W 35th: never both kinds in one block */
+const sodiumAt = (street: string, z: number) => street === '6th Avenue' && (z > -744 || z < -992);
 
-function strHash(t: string) { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; }
 function jitterOf(i: number) { let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; }
 
 export interface StreetLightPole { x: number; y: number; z: number; yaw: number; sodium: boolean }
@@ -49,7 +48,6 @@ export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
   for (const s of streets) {
     if (!s.n || (s as StreetRec & { g?: number }).g) continue; // no lamps on the viaduct or in tunnels (Park Ave bug)
     const avenue = AVENUE.test(s.n);
-    const sodium = avenue && strHash(s.n) < SODIUM_SHARE;
     const spacing = avenue ? 27 : 34, off = s.w / 2 + 0.55;
     let carry = spacing / 2, side = 1;
     for (let k = 2; k < s.p.length; k += 2) {
@@ -69,7 +67,7 @@ export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
           else { x += ux * to; z += uz * to; }
         }
         // arm points back over the roadway
-        pts.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw: Math.atan2(nx * side, nz * side), sodium });
+        pts.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw: Math.atan2(nx * side, nz * side), sodium: sodiumAt(s.n, z) });
         side = -side;
         carry = t + spacing - L;
       }
