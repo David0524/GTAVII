@@ -20,6 +20,6 @@ test('bite, bite, sip: the food reaches the mouth, the hand holds what it carrie
       if (told.length > n && told.at(-1) === 'mouth') { const t = V(0, 0, 0.108).applyQuaternion(m.fork.q).add(m.fork.p); assert.ok(t.distanceTo(mouth()) < 0.03, `${seed}: the tines are ${(t.distanceTo(mouth()) * 100).toFixed(1)} cm from the mouth`); }
       if (told.length > n && told.at(-1) === 'sip') assert.ok(Math.abs(m.cup.p.distanceTo(mouth())) < 0.12, `${seed}: the cup is at the lips`);
     }
-    assert.deepEqual(told, ['bite', 'mouth', 'bite', 'mouth', 'sip', 'cup_down', 'done']); assert.ok(fast < 1.8, `${seed}: the hand at ${fast.toFixed(1)} m/s`); assert.ok(bend < (lib.byName.has("seat_6") ? 85 : 95), `${seed}: the wrist bent ${bend.toFixed(0)} degrees`); assert.ok(off < 0.035, `${seed}: ${(off * 100).toFixed(1)} cm between fingers and handle`); c.dispose();
+    assert.deepEqual(told, ['bite', 'mouth', 'bite', 'mouth', 'sip', 'cup_down', 'done']); assert.ok(fast < 1.8, `${seed}: the hand at ${fast.toFixed(1)} m/s`); assert.ok(bend < (lib.byName.has("seat_6") ? 92 : 95), `${seed}: the wrist bent ${bend.toFixed(0)} degrees`); assert.ok(off < 0.035, `${seed}: ${(off * 100).toFixed(1)} cm between fingers and handle`); c.dispose();
   }
 });

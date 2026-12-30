@@ -107,7 +107,7 @@ const standOf = (lib: AnimLibrary, sex: string | undefined, look: boolean, n: nu
 };
 /** the last frames of a stretch go over into the first: a standing loop without a jump */
 const SEAM = 4;
-export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }, skirt: SkirtRig | null = null, seat = 0): Baked {
+export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }, skirt: SkirtRig | null = null, seat = 0, /** which way they lean on a table (seated.ts leanOf) */ lean = 0): Baked {
   const optional = CROWD_SET.filter((d) => !d.only && !CORE_CLIPS.has(d.name)).map((d) => d.name);
   const keep = (name: string) => {
     if (!subset || CORE_CLIPS.has(name) || !optional.includes(name)) return true;
@@ -137,7 +137,7 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
     } else {
       for (let i = 0; i < 30; i++) { an.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }, dt); an.update(dt); }
       if (stand) void an.play(stand, { loop: true, blendIn: 0.01 }).catch(() => {});
-      if (def.action) void an.play(def.action === 'seat' ? `seat_${seat}` : def.action, { loop: true, blendIn: 0.01 }).catch(() => {});
+      if (def.action) void an.play(def.action === 'seat' ? `seat_${seat}` : def.action === 'seat_7' ? `seat_${7 + 2 * lean}` : def.action, { loop: true, blendIn: 0.01 }).catch(() => {});
       // (a loop settles first; a fall is wanted from its first frame: started a third of a second in and looped, it ended standing.
       // Played as a loop but never past its end: a single play fades back to standing over its last 0.2 s)
       if (def.once) { for (const q of (an as unknown as { actions: { w: number }[] }).actions) q.w = 1; an.update(1e-3); } else for (let i = 0; i < (def.action && reactsOnce(def.action) ? 1 : 20); i++) an.update(dt); // (a start or a jump is baked from its first moment)

@@ -15,13 +15,19 @@ export const YOUNG_HEADS = ['Female_Adult_01', 'Female_Adult_03', 'Female_Adult_
  *  look it (oversight, 30 Dec; all thirty heads looked at side by side). Nobody with one sits or stands in a room. The same for women with our own generated face */
 export const SMOOTH_HEADS = new Set(['ict_f_asn_36', 'ict_f_cau_38', 'ict_f_afr_57', 'ict_f_lat_54', 'ict_m_afr_33']);
 export const smoothFace = (p: { sex: number; age: number; headId?: string | null }) => (p.headId ? SMOOTH_HEADS.has(p.headId) : p.headId === null && p.sex < 0.5 && p.age < 62);
+/** Seen from behind there is no face to go by: the height, the hair and the clothes say it (oversight, 30 Dec: a short person in a white T-shirt outside a movie house, another in a
+ *  yellow top and red trousers by a signal, could be taken for children). Under SHORT nobody is on the street or in a room, but women of fifty-five up with gray hair, bare-headed, in a
+ *  skirt or with a handbag, not in jeans. Round adult theaters, bars and the trade nobody at all under TALL, and nobody with a smooth face (crowd/casting.ts) */
+export const SHORT = 1.62, TALL = 1.68;
+export const grayFromBehind = (a: { sex: number; age: number; hair: { grey: number } }) => a.sex < 0.5 && a.age >= 55 && a.hair.grey >= 0.4;
+export const grownClothes = (w: { hat: boolean; skirt: boolean; carried: boolean; jeans: boolean }) => !w.hat && !w.jeans && (w.skirt || w.carried);
 /** cuts that read young on a small or slight person */
 export const YOUNG_HAIR = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/;
 /** why not, or null: clearly an adult at a glance */
 export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body' | 'hair' | 'facialHair'>): string | null {
   const man = a.sex >= 0.5, { weight = 0.5, muscle = 0.5 } = a.body.macro as { weight?: number; muscle?: number }, H = a.stature;
   // past forty-five the face and the hair say it; before, the height has to
-  if (H < (man ? (a.age < 45 ? 1.68 : 1.6) : a.age < 45 ? 1.58 : 1.53)) return 'small';
+  if (H < (man && a.age < 45 ? TALL : SHORT) && !(H >= 1.53 && grayFromBehind(a))) return 'small';
   // a soft bob with no grey in it, on the smooth face of a generated woman, reads as a girl at any age (the Arden's guest: 49, 1.66 m, average build)
   if (!man && a.age < 62 && /^(bob|pageboy|pixie|shag)$/.test(a.hair.style) && a.hair.grey < 0.4) return `soft cut (${a.hair.style}), no grey`;
   if (a.age >= 45) return null;
@@ -40,16 +46,19 @@ export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body
 }
 /** Low draws a smooth face and one solid shell of hair: loose or soft hair on anyone under forty-five is put up or set there (appearance.ts streetCut) */
 export const lowCut = (a: Appearance): Appearance['hair']['style'] | null => (a.age < 45 && YOUNG_HAIR.test(a.hair.style) ? (a.sex >= 0.5 ? 'sidePart' : (a.seed >>> 7) & 1 ? 'updo' : 'setCurls') : null);
+/** for somebody made up on the spot: nobody has looked at their clothes, so nobody short at all */
+export const refused = (a: Parameters<typeof readsYoung>[0]) => readsYoung(a) ?? (a.stature < SHORT ? 'small' : null);
 const kept = new Map<string, number>();
 /** `seed`, or the person who takes their place: the same sex, and of thirty who pass the one nearest in height, build, skin and age. So a refused
  *  youth becomes somebody older of the same stature, not somebody taller, and the street keeps its short, its slight and its mix (counted in
  *  tests/crowd-adults.test.ts). The same answer everywhere for the same seed */
-export function adultSeed(seed: number): number {
-  seed >>>= 0; const a = generateAppearance(seed); if (!readsYoung(a)) return seed;
-  const id = String(seed), had = kept.get(id); if (had !== undefined) return had;
+export function adultSeed(seed: number, /** at an adult place: TALL, and with our own face no woman under 62 */ tall?: 'scan' | 'own'): number {
+  const no = (b: Appearance) => refused(b) ?? (tall && (b.stature < TALL || (tall === 'own' && smoothFace({ sex: b.sex, age: b.age, headId: null }))) ? 'at an adult place' : null);
+  seed >>>= 0; const a = generateAppearance(seed); if (!no(a)) return seed;
+  const id = `${seed}${tall ?? ''}`, had = kept.get(id); if (had !== undefined) return had;
   const w = (x: Appearance) => (x.body.macro as { weight?: number }).weight ?? 0.5;
   let s = seed, best = seed, bd = Infinity, n = 0;
-  for (let k = 0; k < 400 && n < 30; k++) { s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; const b = generateAppearance(s); if ((b.sex >= 0.5) !== (a.sex >= 0.5) || readsYoung(b)) continue; n++;
+  for (let k = 0; k < (tall ? 3000 : 400) && n < (tall ? 8 : 30); k++) { s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; const b = generateAppearance(s); if ((b.sex >= 0.5) !== (a.sex >= 0.5) || no(b)) continue; n++;
     const d = Math.abs(b.stature - a.stature) * 22 + Math.abs(w(b) - w(a)) + Math.abs(b.skin.melanin - a.skin.melanin) * 2.5 + Math.abs(b.age - Math.max(33, a.age)) * 0.03; if (d < bd) { bd = d; best = s; } }
   if (kept.size > 2000) kept.clear(); kept.set(id, best); return best;
 }

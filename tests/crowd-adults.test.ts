@@ -2,10 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { lowCut, readsYoung, adultSeed, YOUNG_HEADS } from '../src/characters/body/adult';
+import { lowCut, readsYoung, adultSeed, grayFromBehind, grownClothes, smoothFace, SHORT, TALL, YOUNG_HEADS } from '../src/characters/body/adult';
 import { generateAppearance, streetCut } from '../src/characters/body/appearance';
 import { setCardHair, shapeOf } from '../src/characters/build/hair';
-import { personSeed, KIND } from '../src/characters/persons';
+import { personSeed, KIND, ONE } from '../src/characters/persons';
+import { atDeuce, castRoom, fitsAdultPlace, streetMix, wearOf, type Look } from '../src/characters/crowd/casting';
+import { crowdHeads } from '../tools/characters/cast-heads';
 import { streetShape, LIMITS } from '../tools/characters/adult-shape';
 
 const pool = JSON.parse(fs.readFileSync('public/characters/crowd/pool.json', 'utf8')).people as { i: number; seed: number; age: number; headId: string | null }[];
@@ -20,9 +22,9 @@ test('the two who were reported are gone or have a grown-up cut', () => { for (c
 test('people made up on the spot too, over 3000 seeds, and the written kinds; the street keeps its mix', () => {
   const A = [], B = [], mean = (l: ReturnType<typeof generateAppearance>[], g: (a: (typeof l)[0]) => number) => l.reduce((t, a) => t + g(a), 0) / l.length;
   for (let k = 1; k <= 3000; k++) { const seed = Math.imul(k, 2654435761) >>> 0, s = adultSeed(seed), a = generateAppearance(seed), b = generateAppearance(s); assert.equal(readsYoung(b), null, `seed ${seed}`); assert.equal(a.sex >= 0.5, b.sex >= 0.5); assert.equal(adultSeed(s), s); A.push(a); B.push(b); }
-  for (const man of [false, true]) { const a = A.filter((x) => x.sex >= 0.5 === man), b = B.filter((x) => x.sex >= 0.5 === man), short = man ? 1.68 : 1.58;
-    assert.ok(Math.abs(mean(a, (x) => x.stature) - mean(b, (x) => x.stature)) < 0.02, 'as tall as before'); assert.ok(Math.abs(mean(a, (x) => x.skin.melanin) - mean(b, (x) => x.skin.melanin)) < 0.02, 'skin as before');
-    assert.ok(mean(b, (x) => +(x.stature < short)) > 0.6 * mean(a, (x) => +(x.stature < short)), 'short people are still there'); }
+  for (const man of [false, true]) { const a = A.filter((x) => x.sex >= 0.5 === man), b = B.filter((x) => x.sex >= 0.5 === man), short = man ? 1.72 : 1.66;
+    assert.ok(Math.abs(mean(a, (x) => x.stature) - mean(b, (x) => x.stature)) < (man ? 0.02 : 0.045), 'hardly taller than before'); assert.ok(Math.abs(mean(a, (x) => x.skin.melanin) - mean(b, (x) => x.skin.melanin)) < 0.02, 'skin as before');
+    assert.ok(mean(b, (x) => +(x.stature < short)) > 0.4 * mean(a, (x) => +(x.stature < short)), 'the shorter half is still there'); }
   for (const kind of Object.keys(KIND)) for (let k = 1; k < 40; k++) assert.equal(readsYoung(generateAppearance(personSeed(kind, k * 7919))), null, kind);
 });
 
@@ -32,4 +34,21 @@ test('on Low nobody wears a cap of hair down to the brows, and nobody anywhere i
   assert.ok(shapeOf('pageboy').fringe < 0.02); // (with cards a fringe is a fringe)
   const like = (age: number, stature: number, weight: number) => readsYoung({ sex: 0, age, stature, body: { macro: { weight, muscle: 0.5 } }, hair: { style: 'setCurls', grey: 0 }, facialHair: 'none' } as never);
   assert.ok(like(36, 1.63, 0.6)); assert.equal(like(36, 1.72, 0.6), null); assert.equal(like(46, 1.63, 0.6), null); assert.equal(like(38, 1.68, 0.45), null);
+});
+
+/** From behind (oversight, 30 Dec): three short people in pictures of an older crowd could be taken for children. The height, the hair and the clothes have to say it, for everybody the game can draw:
+ *  the baked people one by one, the written ones one by one, the made-up ones by the rule their seed goes through (every seed passes it; 20,000 are tried) */
+test('nobody short can be taken for a child from behind: the whole pool, every written person, twenty thousand made up', async () => {
+  for (const p of pool) { const { a } = streetShape(p.seed), h = await crowdHeads(p); assert.ok(h >= 7, `${p.i}: ${h.toFixed(2)} heads tall`);
+    if (a.stature < SHORT) assert.ok(grayFromBehind(a) && grownClothes(wearOf(p as never)), `${p.i}: ${a.stature.toFixed(2)} m, ${a.age}, gray ${a.hair.grey.toFixed(2)}`); if (a.sex >= 0.5) assert.ok(a.stature >= (a.age < 45 ? TALL : SHORT), `${p.i}`); }
+  for (const [k, o] of Object.entries(ONE)) { const a = generateAppearance(o.seed); assert.ok(a.stature >= (/^club_/.test(k) ? TALL : SHORT) || (grayFromBehind(a) && a.stature >= 1.55), `${k}: ${a.stature.toFixed(2)} m, ${a.age}`); }
+  for (let k = 1; k <= 20000; k++) { const s = adultSeed(Math.imul(k, 2246822519) >>> 0), a = generateAppearance(s); assert.ok(a.stature >= SHORT, `${s}: ${a.stature}`); }
+  for (let k = 1; k <= 1500; k++) { const { s } = streetShape(adultSeed(Math.imul(k, 3266489917) >>> 0)); assert.ok(s.heads >= 6.88, `${k}: ${s.heads}`); }
+  for (const kind of Object.keys(KIND)) for (let k = 1; k < 200; k++) assert.ok(generateAppearance(personSeed(kind, k * 104729)).stature >= (KIND[kind].tall ? TALL : SHORT), kind);
+});
+test('at an adult place nobody under 1.68 m and nobody with a smooth face', () => {
+  for (const how of ['scan', 'own'] as const) for (let k = 1; k <= 1500; k++) { const a = generateAppearance(adultSeed(Math.imul(k, 2246822519) >>> 0, how)); assert.ok(a.stature >= TALL, `${a.seed}`); if (how === 'own') assert.ok(!smoothFace({ sex: a.sex, age: a.age, headId: null }), `${a.seed}`); }
+  const all = pool as unknown as Look[]; for (const role of ['public_bar', 'bartender', 'moviegoer', 'theater_audience']) for (let v = 0; v < 300; v++) for (const i of castRoom(role, v * 7919, all)) assert.ok(fitsAdultPlace(all[i]), `${role}: ${pool[i].i}`);
+  const women = all.filter((p) => !p.job && p.sex < 0.5 && fitsAdultPlace(p)), men = all.filter((p) => !p.job && p.sex >= 0.5 && fitsAdultPlace(p)); assert.ok(women.length >= 6 && men.length >= 50, `${women.length} women, ${men.length} men`);
+  assert.ok(atDeuce(-653, -1560) && atDeuce(-814, -1535) && !atDeuce(-240, -400)); assert.equal(streetMix(-700, -1560, 21.5), 'deuce');
 });

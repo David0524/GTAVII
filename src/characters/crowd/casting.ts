@@ -8,16 +8,16 @@
  */
 import { generateOutfit } from '../wardrobe/outfit';
 import { generateAppearance } from '../body/appearance';
-import { smoothFace } from '../body/adult';
+import { smoothFace, TALL } from '../body/adult';
 import { apart, linOf } from '../wardrobe/dye';
 
 export interface Look { seed: number; archetype: string; sex: number; age: number; job?: string; headId?: string | null }
-interface Wear { suit: boolean; hat: boolean; skirt: boolean; carried: boolean; sunglasses: boolean; /** a suit, an odd jacket */ jacket: 'suit' | 'sport' | null; jeans: boolean; /** a printed or striped shirt with nothing over it */ print: boolean; /** under average weight */ slim: boolean }
+interface Wear { suit: boolean; hat: boolean; skirt: boolean; carried: boolean; sunglasses: boolean; /** a suit, an odd jacket */ jacket: 'suit' | 'sport' | null; jeans: boolean; /** a printed or striped shirt with nothing over it */ print: boolean; /** under average weight */ slim: boolean; /** barefoot (m) */ tall: number }
 const worn = new Map<number, Wear>();
 export function wearOf(p: Look): Wear {
   let w = worn.get(p.seed); if (w) return w;
   const o = generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }) as { outer?: { kind: string; fabric: { color: string } } | null; tie?: unknown; top: { fabric: { pattern: string } }; hat?: unknown; bottom: { kind: string; fabric: { color: string } }; props: string[]; glasses?: { tint: number } | null };
-  w = { suit: !!o.tie || /suitJacket|sportCoat|leisureJacket|trench|overcoat|raincoat/.test(o.outer?.kind ?? ''), hat: !!o.hat, skirt: o.bottom.kind === 'skirt', carried: o.props.length > 0, sunglasses: (o.glasses?.tint ?? 0) > 0.5, jeans: o.bottom.kind === 'jeans', print: !o.outer && /floral|paisley|geometric|stripe|plaid|check/.test(o.top.fabric.pattern), slim: slim(p.seed),
+  w = { suit: !!o.tie || /suitJacket|sportCoat|leisureJacket|trench|overcoat|raincoat/.test(o.outer?.kind ?? ''), hat: !!o.hat, skirt: o.bottom.kind === 'skirt', carried: o.props.length > 0, sunglasses: (o.glasses?.tint ?? 0) > 0.5, jeans: o.bottom.kind === 'jeans', print: !o.outer && /floral|paisley|geometric|stripe|plaid|check/.test(o.top.fabric.pattern), slim: slim(p.seed), tall: generateAppearance(p.seed).stature,
     jacket: !/suitJacket|sportCoat|leisureJacket/.test(o.outer?.kind ?? '') ? null : /suitJacket/.test(o.outer!.kind) && apart(linOf(o.outer!.fabric.color), linOf(o.bottom.fabric.color)) < 8 ? 'suit' : 'sport' };
   worn.set(p.seed, w); return w;
 }
@@ -31,14 +31,24 @@ const OFFICES: [number, number, number, number][] = [[100, 460, -1810, -1060], [
 export const officeTime = (x: number, z: number, hour: number) => hour >= 7.5 && hour < 19 && OFFICES.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
 /** the theaters: Eighth to Sixth Avenue from 41st Street up, from half past six to half past one at night */
 const THEATERS: [number, number, number, number] = [-890, -320, -2100, -1440];
-export const streetMix = (x: number, z: number, hour: number): 'office' | 'evening' | 'street' => (officeTime(x, z, hour) ? 'office' : (hour >= 18.5 || hour < 1.5) && x > THEATERS[0] && x < THEATERS[1] && z > THEATERS[2] && z < THEATERS[3] ? 'evening' : 'street');
+export const streetMix = (x: number, z: number, hour: number): keyof typeof MIXES => (atDeuce(x, z) ? 'deuce' : officeTime(x, z, hour) ? 'office' : (hour >= 18.5 || hour < 1.5) && x > THEATERS[0] && x < THEATERS[1] && z > THEATERS[2] && z < THEATERS[3] ? 'evening' : 'street');
+/** Adult places (oversight, 30 Dec): by the movie houses of W 42nd Street and along Eighth Avenue from 40th to 50th, at any hour, and round every bar, nobody under TALL and nobody with a
+ *  smooth face. World metres, with room to walk in from: whoever comes in from further off is changed while out of view (CrowdRenderer) */
+const DEUCE: [number, number, number, number][] = [[-930, -560, -1610, -1490], [-930, -830, -2250, -1440]];
+export const atDeuce = (x: number, z: number, more = 0) => DEUCE.some(([x0, x1, z0, z1]) => x > x0 - more && x < x1 + more && z > z0 - more && z < z1 + more);
+/** the archetypes that belong to such a place wherever they stand; bars and clubs by their name */
+export const adultTrade = (archetype: string) => /strip_worker|night_reader|deuce_crowd|club_|bar_regular|occupant\.(public_bar|bar|bartender|club|theater|audience|moviegoer|peep)/.test(archetype);
+export const isBar = (archetype: string) => /occupant\.(public_bar|bartender|bar_)/.test(archetype);
+export const fitsAdultPlace = (p: Look) => wearOf(p).tall >= TALL && !smoothFace(p);
 type Wish = [number, (w: Wear) => boolean];
 /** Who walks by where: the share of men, then what the men and the women wear, in shares that add up from the top (past the last: anything).
  *  office: counted from film. street: the mix of the pool as it was, its many suits kept for the offices. evening: ASSUMED, no film found of midtown at night: the
  *  day's count with fewer suits, more open collars and prints, women dressed to go out */
-const MIXES: Record<'office' | 'evening' | 'street', { men: number; m: Wish[]; w: Wish[]; slim: boolean }> = {
+const MIXES: Record<'office' | 'evening' | 'deuce' | 'street', { men: number; m: Wish[]; w: Wish[]; slim: boolean }> = {
   office: { men: 0.62, m: [[0.52, (w) => w.jacket === 'suit'], [0.63, (w) => w.jacket === 'sport'], [0.94, (w) => !w.jacket && !w.jeans]], w: [[0.66, (w) => w.skirt], [0.92, (w) => !w.skirt && !w.jeans]], slim: false },
   evening: { men: 0.55, m: [[0.15, (w) => w.jacket === 'suit'], [0.3, (w) => w.jacket === 'sport'], [0.5, (w) => w.print], [0.92, (w) => !w.suit]], w: [[0.62, (w) => w.skirt], [0.75, (w) => w.print], [0.95, (w) => !w.jeans]], slim: true },
+  // W 42nd Street: "nearly all men" at dusk, about four women in ten by day (counted: docs/research/buildings/SIDEWALK_CROWDS.md)
+  deuce: { men: 0.8, m: [[0.1, (w) => w.jacket === 'suit'], [0.25, (w) => w.jacket === 'sport'], [0.45, (w) => w.print], [1, (w) => !w.suit]], w: [], slim: true },
   street: { men: 0.5, m: [[0.18, (w) => w.jacket === 'suit'], [0.28, (w) => w.jacket === 'sport'], [1, (w) => w.jacket !== 'suit']], w: [], slim: true },
 };
 /** Of `ids`, those one passer-by may be there. Fewer than `enough` who fit: the build is dropped, then the clothes */
@@ -72,7 +82,7 @@ const u = (n: number) => { let h = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b) >>> 0; 
  *  fewer than `enough` who fit, the clothes matter less, then the age; the sex the work asks for stays */
 export function castRoom(role: string, variant: number, all: readonly (Look | null)[], enough = 8): number[] {
   const unseen = /garment|seamstress|operator|sewing|finisher|sample_hand/.test(role); // (forty heads bent over their machines: nobody sits across from them)
-  const part = partOf(role), woman = u(variant) < part.women, own = (p: Look | null): p is Look => !!p && !p.job && (p.sex < 0.5) === woman && (unseen || !smoothFace(p));
+  const part = partOf(role), woman = u(variant) < part.women, own = (p: Look | null): p is Look => !!p && !p.job && (p.sex < 0.5) === woman && (unseen || !smoothFace(p)) && (!adultTrade(`occupant.${role}`) || fitsAdultPlace(p));
   const age = (p: Look) => p.age >= part.age[0] && p.age <= part.age[1], tidy = (p: Look) => { const w = wearOf(p); return !(part.no ?? []).some((k) => w[k]); };
   for (const ok of [(p: Look) => age(p) && tidy(p), age, () => true]) { const l = all.map((p, i) => (own(p) && ok(p) ? i : -1)).filter((i) => i >= 0); if (l.length >= enough) return l; }
   return all.map((p, i) => (own(p) ? i : -1)).filter((i) => i >= 0);

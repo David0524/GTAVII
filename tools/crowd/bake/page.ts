@@ -244,7 +244,10 @@ async function lum(hp: THREE.Vector3, H: number) {
   if (style) streetCut.of = () => style as never;
   const low = Q.get('quality') === 'low', { ch, g, app } = low ? await (async () => { const g = new THREE.Group(); scene.add(g); const ch = factory.spawn(g, { seed, archetype, lod: 1 }); return { ch, g, app: generateAppearance(seed) }; })() : await build(seed, archetype); await new Promise((r) => setTimeout(r, 300));
   const hp = ch.jointWorld('Head') as THREE.Vector3, L = lights(); hemi.visible = false; scene.add(L); renderer.setClearColor(0x8b9096, 1); const c = new OffscreenCanvas(512, 256), x = c.getContext('2d')!; x.fillStyle = '#8b9096'; x.fillRect(0, 0, 512, 256);
-  for (const [k, yaw] of [0, 0.8].entries()) x.drawImage(await view(yaw, [hp.x, hp.y - 0.02, hp.z], [0.3, 0.3], [256, 256]), k * 256, 0);
+  // ?pose=seat_7: doing that, the upper body in view
+  const pose = Q.get('pose'); if (pose) { void ch.play(pose, { loop: true, blendIn: 0.01 }); for (let f = 0; f < 40; f++) ch.update(1 / 60, cam); ch.object.updateMatrixWorld(true); }
+  const at = Q.get('at'), mid = pose ? (ch.jointWorld(at ?? 'spine_03') as THREE.Vector3) : hp, half = pose ? (at ? 0.16 : 0.48) : 0.3; // &at=lowerarm_l: that joint, close
+  for (const [k, yaw] of [0, 0.8].entries()) x.drawImage(await view(yaw, [mid.x, mid.y - (pose ? 0 : 0.02), mid.z], [half, half], [256, 256]), k * 256, 0);
   hemi.visible = true; L.removeFromParent(); g.removeFromParent(); ch.dispose(); return { png: await b64(c), age: app.age, H: app.stature, hair: app.hair.style };
 };
 (window as any).ready = true;
