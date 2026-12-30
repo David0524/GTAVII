@@ -273,9 +273,8 @@
   ],
   "subtitles": {
     "dlg.m01_offer#l1": [
-      "People still gotta pay. But since Knapp,",
-      "",
-      "cops tell on cops.",
+      "People still gotta pay.",
+      "But since Knapp, cops tell on cops.",
       "So no cop touches it by hand."
     ],
     "dlg.m01_offer#l2": [
@@ -288,10 +287,6 @@
     "dlg.m01_offer#l4": [
       "A courier. A thousand a week,",
       "cash. Bagman's an ugly word, Teddy."
-    ],
-    "dlg.m01_offer#l4b": [
-      "The desk pays you one-twenty a week. This",
-      "pays that every morning before breakfast."
     ],
     "dlg.m01_offer#l5": [
       "And kid? Your hotel just got sold.",
@@ -322,6 +317,11 @@
     "dlg.m01_offer#l_end": [
       "Go on. Your old men are waiting.",
       "I'll find you."
+    ],
+    "dlg.m01_offer#l4b": [
+      "The desk pays you one-twenty a week.",
+      "This pays that every morning",
+      "before breakfast."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

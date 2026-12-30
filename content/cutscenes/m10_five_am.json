@@ -292,8 +292,9 @@
       "Ask the one with the radio voice."
     ],
     "dlg.m10_moretti#l_end2": [
-      "There goes their truck, after my cash box!",
-      "Sixth and Thirty-Eighth. Take the van. Go!"
+      "There goes their truck.",
+      "My cash box is down at Sixth.",
+      "Take the van. Get there first!"
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

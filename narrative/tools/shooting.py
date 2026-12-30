@@ -7,6 +7,9 @@ Pacing is RDR2 tempo: a 0.6-1.2 s hold after a line before the cut (already in d
 silent breath shot per scene. Written by the lead writer."""
 import json, re
 from pathlib import Path
+import sys
+if "--write" not in sys.argv:  # the films were edited by hand since; a plain run would undo that (it did once, 30 Dec)
+    sys.exit("shooting.py rewrites hand-edited films. Nothing done. Use --write only if you mean it, and read the diff.")
 ROOT = Path(__file__).resolve().parents[2]
 CUT = ROOT / "content" / "cutscenes"
 DLG = ROOT / "content" / "dialogue"
