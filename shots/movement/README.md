@@ -38,3 +38,9 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 
 - `reactions.mp4` (5 s): three people in the second after a shot: one starts and crouches down, one covers her head and then points, one leaps aside and lands. From 998f01323.
 - `fire_escape.mp4` (44 s, twice as fast as life): W 23rd No. 669 with the game's own keys and colliders: the jump for the hanging ladder, over the rail, along the platforms and up to the fourth floor. It stops there because the time for filming ran out. From 998f01323 with exteriors 1's fire escapes (9b1403e7b).
+
+## Breakfast at a counter (30 December)
+
+- `breakfast.mp4` (24 s, 30 frames a second, WebGL2, no clouds) and `breakfast_sheet.jpg`: a passer-by at Mercy's counter with food's own fork, egg and cup in his hand: bites, chewing, a look round, a sip. From b4e2bb61d with crowd's stool pose and food's pieces merged in locally; the plate, setting and cup were moved to within his reach.
+- Faults seen in it that belong to the pieces, not to the movement: the cup's shadow is painted on the saucer and stays there when the cup is lifted; the underside of the cup is black.
+- `Character.eat(place, told)`; drawn without the game by `tools/characters/meal-sheet.ts` and `.py`.
