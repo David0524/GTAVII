@@ -112,6 +112,12 @@ HERO_BUILDINGS.f200 = {
   bbox: [-105.2, -32.4, -87.4, -45.9], collapse: 'faces',
   // record 825 (confidence C): two storeys at the foot, smooth, with flat pilasters; nine of pairs; three on top with an arch over every bay, brackets, a balustrade
   tint: { limestone_smooth: [0.86, 0.85, 0.82], limestone: [0.86, 0.85, 0.82] }, lit: [0, 0.05, ...Array.from({ length: 12 }, (_, i) => (i % 4 === 1 ? 0.09 : 0.025))],
+  // a summer evening, a quarter to nine: a few firms still at it, the cleaners at work on the third floor of W 23rd; floors between them dark
+  late: [
+    { face: 0, floor: 3, cols: [14, 17], tubes: true, late: true }, { face: 0, floor: 2, cols: [19, 19], late: true }, { face: 0, floor: 5, cols: [19, 20] }, { face: 0, floor: 5, cols: [9, 9], late: true }, { face: 0, floor: 7, cols: [12, 12] }, { face: 0, floor: 3, cols: [5, 5] }, { face: 0, floor: 7, cols: [16, 17] }, { face: 0, floor: 9, cols: [6, 6], late: true },
+    { face: 1, floor: 4, cols: [3, 3], late: true }, { face: 1, floor: 6, cols: [8, 10], tubes: true }, { face: 1, floor: 6, cols: [1, 1] }, { face: 1, floor: 9, cols: [5, 5], late: true }, { face: 1, floor: 2, cols: [11, 11] },
+    { face: 2, floor: 5, cols: [2, 3] }, { face: 3, floor: 4, cols: [6, 8], tubes: true, late: true }, { face: 3, floor: 8, cols: [15, 15] }, { face: 3, floor: 6, cols: [20, 21], late: true },
+  ],
   floors: [
     { kind: 'shop', h: 5.5, mat: 'limestone_smooth', trim: 'limestone_smooth', courseAbove: 0.24 },
     { kind: 'triple', h: 4.7, mat: 'limestone_smooth', trim: 'limestone_smooth', w: 1.5, sill: 0.55, head: 3.75, surround: false, courseAbove: 0.55 },

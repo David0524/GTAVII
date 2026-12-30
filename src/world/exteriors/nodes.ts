@@ -249,6 +249,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   /** windowLife.ts packed in the whole numbers of green and blue: `on` 0 for a pane that carries none (named builders' own), which then goes by its seed as before */
   const is = (x: N, v: number): N => step(abs(x.sub(v)), 0.5), pick = (list: readonly (readonly number[])[], x: N): N => list.slice(1).reduce((acc: N, c, i) => mix(acc, vec3(c[0], c[1], c[2]), step(i + 0.5, x)), vec3(list[0][0], list[0][1], list[0][2]));
   const FABRIC = [[0.66, 0.6, 0.46], [0.68, 0.67, 0.62], [0.2, 0.28, 0.19], [0.34, 0.24, 0.14], [0.36, 0.36, 0.35], [0.62, 0.5, 0.28], [0.22, 0.29, 0.38], [0.36, 0.13, 0.09]] as const, COAT = [[0.4, 0.38, 0.32], [0.46, 0.46, 0.43], [0.14, 0.2, 0.155], [0.2, 0.15, 0.1], [0.23, 0.235, 0.24], [0.4, 0.35, 0.22], [0.15, 0.19, 0.24], [0.2, 0.085, 0.06]] as const;
+  /** an office at work after hours (BuildingSpec.late): red carries 8 x the code: 1 desk lamp, 2 till late, 3 tubes, 4 tubes till late */
+  const readWork = () => {
+    const code: N = floor(vc.r.div(8)), at: N = step(0.5, code), tubes: N = step(2.5, code), late: N = float(1).sub(code.mod(2)), s: N = fract(vc.r.mul(2)), min: N = ctx.minutes ?? uniform(1230), m24: N = min.add(step(min, 360).mul(1440));
+    return { red: vc.r.sub(code.mul(8)), at, tubes, burns: step(m24, mix(s.mul(45).add(1290), s.mul(80).add(1460), late)).mul(step(900, m24)) };
+  };
   const readLife = () => {
     const A: N = floor(vc.g.div(8)), near: N = step(1024, A), a: N = A.sub(near.mul(1024)), Bi: N = floor(vc.b), B: N = floor(Bi.div(256)), c: N = floor(max(B.sub(1), 0));
     return { on: step(0.5, B), near, halfW: vc.g.sub(A.mul(8)), H: Bi.sub(B.mul(256)).div(20), cover: floor(a.div(64)), color: floor(a.mod(64).div(8)), raise: a.mod(8).div(7).mul(0.46), form: c.mod(8), paint: floor(c.div(8)) };
@@ -265,7 +270,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   const railOf = (L: ReturnType<typeof readLife>): N => mix(float(0.52), mix(mix(float(0.52), float(0.28), is(L.form, 3)), float(-1), step(3.5, L.form)), L.on);
 
   if ((def.kind === 'window' || def.kind === 'shop') && ctx.simpleGlass) {
-    const on: N = step(0.5, vc.r), seed: N = vc.r.sub(on.mul(0.5)).div(0.49), lit: N = on.mul(max(power, candle(seed)));
+    const wk = def.kind === 'window' ? readWork() : null, r0: N = wk ? wk.red : vc.r, on: N = step(0.5, r0), seed: N = r0.sub(on.mul(0.5)).div(0.49), lit: N = (wk ? mix(on, wk.burns, wk.at) : on).mul(max(power, candle(seed)));
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
     const sky: N = mix(vec3(...SKY_DAY).mul(dayLevel), vec3(...SKY_NIGHT), ctx.lightsOn);
@@ -283,7 +288,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // a colour temperature per window (incandescent / warm / cool fluorescent), the pane's own reflectance, and a
     // holland or venetian blind band from the packed blind height, backlit when the room is lit
     const tk: N = fract(seed.mul(7.31));
-    const temp: N = mix(mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.78, 0.5), step(0.45, tk)), vec3(0.8, 0.9, 1.0), step(0.85, tk));
+    const temp0: N = mix(mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.78, 0.5), step(0.45, tk)), vec3(0.8, 0.9, 1.0), step(0.85, tk)), temp: N = wk ? mix(temp0, mix(vec3(0.7, 0.45, 0.22), vec3(0.72, 0.82, 0.86), wk.tubes), wk.at) : temp0;
     const paneDay: N = vec3(0.02, 0.02, 0.022).mul(dayLevel).mul(fract(seed.mul(13.7)).mul(0.8).add(0.6));
     let pane: N = temp.mul(lit).mul(ctx.lightsOn).mul(isShopS ? 0.12 : 0.22).mul(bands).mul(isShopS ? hrsS.tint.mul(hrsS.open) : seed.mul(0.5).add(0.75)).add(paneDay);
     if (!isShopS) {
@@ -299,7 +304,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   }
   if (def.kind === 'window' || def.kind === 'shop') {
     const room = def.room!;
-    const red: N = vc.r.sub(step(3.5, vc.r).mul(4)), on: N = step(0.5, red), seed: N = red.sub(on.mul(0.5)).div(0.49), lit: N = on.mul(def.kind === 'shop' ? power : max(power, candle(seed))), L = def.kind === 'window' ? readLife() : null, halfW: N = L ? L.halfW : vc.g, blindY: N = fract(vc.b).mul(6), paneH: N = L ? mix(floor(vc.b).div(20), L.H.mul(float(1).sub(L.near)), L.on) : floor(vc.b).div(20), H: N = L ? L.H : paneH, lifeOn: N = L ? L.on : float(0);
+    const wk = def.kind === 'window' ? readWork() : null, red: N = wk ? wk.red : vc.r.sub(step(3.5, vc.r).mul(4)), on: N = step(0.5, red), seed: N = red.sub(on.mul(0.5)).div(0.49), lit: N = (wk ? mix(on, wk.burns, wk.at) : on).mul(def.kind === 'shop' ? power : max(power, candle(seed))), L = def.kind === 'window' ? readLife() : null, halfW: N = L ? L.halfW : vc.g, blindY: N = fract(vc.b).mul(6), paneH: N = L ? mix(floor(vc.b).div(20), L.H.mul(float(1).sub(L.near)), L.on) : floor(vc.b).div(20), H: N = L ? L.H : paneH, lifeOn: N = L ? L.on : float(0);
     const cover8 = (v: number): N => (L ? is(L.cover, v).mul(L.on) : float(0));
     // tangent frame from the (horizontal) wall normal: t = up × n keeps (t, up, n) right-handed like the kit's (s, y, d)
     const n: N = normalize(vec3(T.normalWorldGeometry.x, 0, T.normalWorldGeometry.z)); // (the wall's, not the leaning pane's)
@@ -334,14 +339,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const albedoR: N = wallC.mul(isBack.add(isSide.mul(0.82))).mul(band).mul(rail).add(floorC.mul(isFloor)).add(ceilC.mul(isCeil));
     // light: a ceiling fixture mid-room, inverse-square-ish falloff; per window brightness and colour temperature:
     // most rooms incandescent (~2700 K), some fluorescent (~4000 K), a few lit only by a flickering TV
-    const lx: N = hx, ly: N = hy.sub(room.ceil - 0.25), lz: N = hz.sub(room.depth * 0.45);
+    const desk: N = wk ? wk.at.mul(float(1).sub(wk.tubes)) : float(0), dx: N = fract(seed.mul(17.9)).sub(0.5).mul(halfW); // (a desk lamp stands low, close to the glass, to one side)
+    const lx: N = hx.sub(dx.mul(desk)), ly: N = hy.sub(mix(float(room.ceil - 0.25), float(0.4), desk)), lz: N = hz.sub(mix(float(room.depth * 0.45), float(0.5), desk));
     const d2: N = lx.mul(lx).add(ly.mul(ly)).add(lz.mul(lz));
-    const kind: N = fract(seed.mul(37.13)), bright: N = fract(seed.mul(91.7)).pow(2).mul(1.45).add(0.12); // one bulb in the back room, or every lamp on: most windows are dim, a few bright
+    const kind: N = fract(seed.mul(37.13)), bright0: N = fract(seed.mul(91.7)).pow(2).mul(1.45).add(0.12), bright: N = wk ? mix(bright0, fract(seed.mul(91.7)).mul(0.45).add(mix(float(0.6), float(0.45), wk.tubes)), wk.at) : bright0; // one bulb in the back room, or every lamp on: most windows are dim, a few bright
     const incand: N = K3(def.litEmissive ?? [1, 0.7, 0.4]);
     const fluor: N = vec3(0.86, 0.93, 1.0); // cool-white tubes, not blue: the prow shop read as a cold glowing pillar
     const tvFl: N = sin(T.time.mul(11).add(seed.mul(50))).mul(sin(T.time.mul(2.7).add(seed.mul(9)))).mul(0.4).add(0.6);
     const tv: N = vec3(0.35, 0.5, 1.0).mul(tvFl).mul(0.9);
-    const isTV: N = isShop ? float(0) : step(0.86, kind), isFl: N = isShop ? step(0.5, kind) : step(0.64, kind).mul(float(1).sub(isTV));
+    const isTV: N = wk ? step(0.86, kind).mul(float(1).sub(wk.at)) : float(0), isFl: N = wk ? mix(step(0.64, kind).mul(float(1).sub(isTV)), wk.tubes, wk.at) : step(0.5, kind);
     const warm: N = mix(vec3(1, 0.5, 0.16), mix(mix(incand, fluor, isFl), tv, isTV).mul(bright), step(0.2, power)); // (without power what still burns is a candle)
     // by day the room lights read weak against the street (and most are off): scale with the lights wave
     const Ein: N = warm.mul(float(isShop ? 1.2 : 1.3).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(dayLevel.mul(0.04), float(1), ctx.lightsOn)); // by day a lit room barely shows from the street
@@ -365,6 +371,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const shade: N = smoothstep(0.26, 0.2, shadeD).mul(isBack).mul(lit).mul(step(0.45, fract(seed.mul(5.9))));
       interior = mix(interior, incand.mul(1.8), shade);
       // now and then someone in the room: a silhouette on a plane mid-room, against the lit back wall
+      if (wk) { // the lamp's own shade, 30 cm behind the glass
+        const tL: N = float(0.3).div(vz.negate()), ex: N = px.add(vx.mul(tL)).sub(dx), ey: N = py.add(vy.mul(tL)).sub(0.3), shade: N = step(abs(ex), float(0.19).sub(ey.mul(0.55))).mul(step(0, ey)).mul(step(ey, 0.17));
+        interior = mix(interior, incand.mul(0.85), shade.mul(desk).mul(lit).mul(ctx.lightsOn));
+      }
       const zP: N = float(room.depth * 0.55), tP: N = zP.div(vz.negate());
       const fx: N = fract(seed.mul(23.9)).sub(0.5).mul(1.4), sxp: N = px.add(vx.mul(tP)).sub(fx), syp: N = py.add(vy.mul(tP)).sub(room.floor);
       const body: N = step(abs(sxp), float(0.2).sub(step(1.2, syp).mul(0.05))).mul(step(syp, 1.48));
@@ -530,7 +540,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const beacon: N = ctx.tower ? mix(float(1), ctx.tower, step(8000, hi).mul(step(hi, 9000))) : float(1);
     // 9000: a light box, milk plastic with tubes behind it: pale by day, soft by night
     const boxed: N = step(9000, hi); g.colorNode = mix(g.colorNode as N, vc.mul(1.05), boxed); g.roughnessNode = mix(g.roughnessNode as N, float(0.45), boxed);
-    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(boxed.mul(-0.52).add(1)).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(boxed.mul(-0.06).add(1)).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {
@@ -674,15 +684,19 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   }
   if (def.png && maps && !maps.normal) {
     // a plain printed atlas (papers, magazines): uv chosen per face by the builder, vertex colour = grime
-    const pm2 = new THREE.MeshStandardNodeMaterial({ side });
+    const pm2 = new THREE.MeshStandardNodeMaterial({ side }), boxSign = /signs2/.test(def.png), wired: N = boxSign ? step(1.5, vc.r) : float(0), vcA: N = boxSign ? mix(vc, vec3(0.9, 0.9, 0.9), wired) : vc;
     const inLight: N = def.standLamp ? step(IN_LIGHT / 2, uv().x) : float(0), at: N = def.standLamp ? vec2(uv().x.sub(inLight.mul(IN_LIGHT)), uv().y) : uv(), t: N = texture(maps.albedo, at).rgb;
     // what hangs on a stand has red 1 and says in green how far the sun has bleached it: reds and yellows go first, blue holds out
     const hung: N = def.standLamp ? step(0.95, vc.r) : float(0), gone: N = hung.mul(float(1).sub(vc.g)), ink: N = mix(t, vec3(dot(t, vec3(0.3, 0.55, 0.15))).mul(vec3(0.62, 0.72, 0.8)).add(vec3(0.17, 0.2, 0.22)), gone);
-    const seen: N = ink.mul(mix(vc, vec3(1), hung)); pm2.colorNode = seen; pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
+    const seen: N = ink.mul(boxSign ? vcA : mix(vc, vec3(1), hung)); pm2.colorNode = seen; pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
     if (def.standLamp) { // the lamp's own face is a cell of the atlas; pages at full white, or marked by their uv, are in its light
       const on: N = max(hung, inLight), min: N = ctx.minutes ?? uniform(720), face: N = step(0.94, at.x).mul(step(0.5, at.y)).mul(step(at.y, 0.5625));
       pm2.emissiveNode = seen.mul(ctx.lampE.add(standLight(min, ctx.lightsOn).mul(on).mul(float(1).sub(face)))).add(lampFace(min, ctx.lightsOn).mul(face).mul(hung));
-    } else pm2.emissiveNode = t.mul(vc).mul(ctx.lampE);
+    } else pm2.emissiveNode = t.mul(vcA).mul(ctx.lampE);
+    if (boxSign) { // the upright signs over the shops: tubes inside, on till their shop closes, then dark; stronger in the middle than at the ends
+      const hrsB = shopHours(T, clamp(vc.r.sub(2).div(0.98), 0, 1), vc.b, ctx.minutes ?? uniform(1230)), lum: N = dot(t, vec3(0.3, 0.59, 0.11));
+      pm2.emissiveNode = (pm2.emissiveNode as N).add(t.mul(max(step(0.5, hrsB.open), float(1).sub(vc.g))).mul(lum.mul(0.35).add(0.6)).mul(ctx.lightsOn).mul(power).mul(wired));
+    }
     return pm2;
   }
 

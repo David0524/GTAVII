@@ -175,6 +175,9 @@ export interface BuildingSpec {
   use?: WindowUse;
   /** the share of lit windows after dark, storey by storey (absent: 0.21 everywhere) */
   lit?: number[];
+  /** offices still at work after dusk, window by window; with it no other window above the shops is lit. `cols` count the storey's windows from the face's start; tubes: a cleaner's
+   *  cool ceiling light, else one warm desk lamp low in the window; `late` stays on past eleven, the rest go dark between half past nine and a quarter past ten */
+  late?: { face: number; floor: number; cols: [number, number]; tubes?: boolean; late?: boolean }[];
   /** points (world x, z) whose mean ground height seats this part, when it is one of several fronts of a building on a slope */
   seat?: [number, number][];
   /** shifts which shop bays are lit and which gated (rows: not every house alike) */
@@ -237,7 +240,7 @@ export function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: num
 }
 
 /** Per-window dressing: lit room, room seed, blind (fraction of the pane covered from the top), window AC unit. */
-export interface WinDress { lit: boolean; seed: number; blind: number; ac: boolean; streak: number; /** storey index (0 = ground) */ floor?: number; /** who is behind it (windowLife.ts); absent: the glass decides from the seed */ life?: WindowLife }
+export interface WinDress { lit: boolean; seed: number; blind: number; ac: boolean; streak: number; /** storey index (0 = ground) */ floor?: number; /** an office at work (BuildingSpec.late): 1 desk lamp, 2 the same till late, 3 tubes, 4 tubes till late */ work?: number; /** who is behind it (windowLife.ts); absent: the glass decides from the seed */ life?: WindowLife }
 
 /** Pack a glass vertex colour: r = lit (≥ 0.5) + seed, g = pane half width (m), b = blind bottom height (m) / 3. */
 export const fract = (v: number) => v - Math.floor(v);
@@ -264,7 +267,7 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
     if (win.life?.brick && !h.arch) return; // (bricked up: the wall is whole)
     const r2 = (h.s1 - h.s0) / 2, c2 = h.s0 + r2;
     // the blind bottom (m above the sill) rides in the vertex colour as on the higher tiers: Low draws it as a flat band
-    k.rgb = glassRGB(win.lit, win.seed, r2, win.blind > 0 ? (h.y1 - h.y0) * (1 - win.blind) : 99, h.y1 - h.y0 + (h.arch ? r2 : 0), win.life); k.uvMap = (s, y) => [s - c2, y - h.y0];
+    k.rgb = glassRGB(win.lit, win.seed, r2, win.blind > 0 ? (h.y1 - h.y0) * (1 - win.blind) : 99, h.y1 - h.y0 + (h.arch ? r2 : 0), win.life); k.rgb[0] += 8 * (win.work ?? 0); k.uvMap = (s, y) => [s - c2, y - h.y0];
     k.wall('glass', h.s0, h.s1, h.y0, h.y1, 0.015);
     if (h.arch) { const N = 6, arc: [number, number, number][] = [], base: [number, number, number][] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([c2 + r2 * Math.cos(t), h.y1 + r2 * Math.sin(t), 0.015]); base.push([c2 + r2 * Math.cos(t), h.y1, 0.015]); } k.strip('glass', base, arc); }
     k.rgb = null; k.uvMap = null; return;
@@ -311,7 +314,7 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
   const fo = G === 0 ? ft : 0; k.col = wasCol;
   const halfW = r - fo, gy0 = ac && G === 0 ? mid + 0.035 : h.y0 + fo; // (past the near tier the pane runs down behind the cabinet, which has no side panels there)
   const blindBottom = life ? (top - fo - gy0) * (1 - life.drop) : win.blind > 0 ? (top - fo - gy0) * (1 - win.blind) : 99;
-  k.rgb = glassRGB(win.lit, win.seed, halfW, blindBottom, G === 1 || life ? (G === 1 ? h.y1 - h.y0 + (h.arch ? halfW : 0) : top - fo - gy0) : 0, ac && life ? { ...life, raise: 0 } : life, G === 0); k.uvMap = (s, y) => [s - cx, y - gy0];
+  k.rgb = glassRGB(win.lit, win.seed, halfW, blindBottom, G === 1 || life ? (G === 1 ? h.y1 - h.y0 + (h.arch ? halfW : 0) : top - fo - gy0) : 0, ac && life ? { ...life, raise: 0 } : life, G === 0); k.rgb[0] += 8 * (win.work ?? 0); k.uvMap = (s, y) => [s - cx, y - gy0];
   const tuck = fo ? 0.03 : 0.002; // the pane's edge sits behind its frame, or the 1 cm between them opens at a slant; at High 2 mm past the reveal, or float rounding leaves a hairline of sky
   k.wall('glass', h.s0 + fo - tuck, h.s1 - fo + tuck, gy0 - tuck, top - fo + (h.arch ? 0 : tuck), fd - fz - 0.01);
   if (h.arch) {
@@ -554,6 +557,7 @@ const BLADE_BY_KIND: Record<number, number> = { 1: 0, 14: 2, 16: 3, 23: 4, 6: 5,
 /** the boards and blades one building already shows: nobody hangs LUNCH three times on one front */
 let HUNG = new Set<string>();
 const once = (k: string): boolean => (HUNG.has(k) ? false : (HUNG.add(k), true));
+const saltOf = (id: string, fI: number) => ((Array.from(`${id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
 const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefined => { const kd = SLICE_KIND.get(`${spec.id}:${fI}:${i}`); return kd ? BLADE_BY_KIND[kd] : [5, 1, 4, 0, 6, 7, 3][(i * 3 + fI) % 7]; };
 /** painted fascia boards (fascia atlas, tools/exteriors/storesigns.py: 0 Nadine's 1 Chock Full 2 Hoarder & Hart 3 Mr. Lucky's
  *  4 Krause Hardware 5 CUT RATE DRUGS 6 LIQUORS 7 CAMERAS) by kind. A known shop with no board of its trade gets none (the
@@ -1128,7 +1132,10 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         const dh = Math.min(1.1, f.h - (f.head ?? f.h - 0.7) + 0.25); k.rgb = [0.9, s1 - s0, (fi * 0.37 + s0 * 0.11) % 1]; k.uvMap = (s2, y) => [(s2 - s0) / (s1 - s0), (y1 - y) / dh]; k.wall('streak', s0, s1, y1 - dh, y1, 0.004); k.rgb = null; k.uvMap = null; };
       belt(0, L);
       for (const h of mainHoles) {
-        const D = dress(hs.indexOf(h)); if (h.s1 - h.s0 > 1.7) { D.life = undefined; D.ac = false; D.blind = D.seed < 0.4 ? 0.12 + D.seed : 0; } // (a wide window: a blind drawn all the way down was one flat gray sheet)
+        const D = dress(hs.indexOf(h));
+        if (spec.late) { const q = spec.late.find((v) => v.face === spec.faces.indexOf(face) && v.floor === fi && hs.indexOf(h) >= v.cols[0] && hs.indexOf(h) <= v.cols[1]); D.lit = false; D.work = q ? (q.tubes ? 3 : 1) + (q.late ? 1 : 0) : 0;
+          if (q && D.life) D.life = { ...D.life, cover: q.tubes && D.seed < 0.5 ? COVER.bare : COVER.venetian, color: D.seed < 0.4 ? 0 : 1, drop: q.tubes ? 0.15 + D.seed * 0.3 : 0.3 + D.seed * 0.3, brick: false }; }
+        if (h.s1 - h.s0 > 1.7) { D.life = undefined; D.ac = false; D.blind = D.seed < 0.4 ? 0.12 + D.seed : 0; } // (a wide window: a blind drawn all the way down was one flat gray sheet)
         k.grime = 0.9; opening(k, wide ? { ...h, part: 'pane' } : h, spec.reveal, WM, D, y0);
         if (wide) { holes++; continue; }
         // (high up a pair shares one sill and one lintel: from the street the 40 cm between them can't be told)
@@ -1235,16 +1242,17 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     }
     // projecting blade signs above the fascia (1973 density) (signs atlas row 2), iron bracket on top
     if (LOD < 2 && spec.floors[0].kind === 'shop' && !face.foot) {
-      const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
+      const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face), liveB = opts.bays?.(fIdx) ?? null, kindsB = bayKinds(spec, fIdx, liveB), eS = shopEdges(face, L), under = (i: number) => Math.max(0, Math.min(kindsB.length - 1, eS.findIndex((v) => v > edges[i] + 0.3) - 1)); // the shop the sign hangs over: the shops' bays are not the bays of the storeys above
       // even piers carry the tall blade; the odd piers the painted signs skip get a shorter one (more projecting signs,
       // per the DOCUMERICA reference), its top lower so neighbours don't read as one row
       for (let i = 1; i < edges.length - 1; i++) {
         const odd = i % 2 === 1;
         if (spec.blades ? !spec.blades.length || i !== 1 + (spec.phase ?? 0) % Math.max(1, edges.length - 2) : odd && (i + fIdx) % 3 !== 2) continue;
-        const t = spec.blades ? spec.blades[0] : bladeTile(spec, fIdx, i); if (t === undefined || !once(`b${t}`)) continue;
+        const t = spec.blades ? spec.blades[0] : BLADE_BY_KIND[kindsB[under(i)]]; if (t === undefined || !once(`b${t}`)) continue;
         const c = edges[i], y0b = sh + 0.35, y1b = sh + (odd ? 1.85 : 2.75), d0 = 0.18, d1 = odd ? 0.72 : 1.05; // the short blade keeps the atlas tile's aspect
         k.grime = 0.85; k.box('shopfront', c - 0.05, c + 0.05, y0b, y1b, d0, d1, ['back']);
-        k.rgb = [1, 1, 1];
+        // a plastic box with tubes in it, lit as long as its shop: red 2 + the bay's seed, blue 1 a shop that closes late (nodes.ts, the plain atlas)
+        k.rgb = [2 + 0.98 * baySeed(under(i), saltOf(spec.id, fIdx), kindsB), liveB?.[under(i)]?.unit ? 0 : 1, LATE_KINDS.has(kindsB[under(i)] ?? 0) ? 1 : 0]; // (green 0: a live room is under it, whose lights stay on)
         // +s face: seen from +s, +d runs to the viewer's left, so u runs with (d1 - d) to keep the letters unmirrored
         k.uvMap = (_s, y, d) => [t / 8 + ((d1 - d) / (d1 - d0)) * 0.125, 0.25 + ((y - y0b) / (y1b - y0b)) * 0.25];
         k.poly('signs', [[c + 0.052, y0b, d1], [c + 0.052, y0b, d0], [c + 0.052, y1b, d0], [c + 0.052, y1b, d1]], [1, 0, 0]);
