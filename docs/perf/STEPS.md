@@ -14,7 +14,14 @@
 
 Passes on Low (limit +5%). One walk of 48 poses; on 12-25 the same walk, weather not fixed, gave 9bcaf1b92 +27.3% against 9.4, so runs differ by more than their ranges say.
 **Broadway at W 37th does not count:** in 5 of 6 visits a merged set of fronts was still waiting after two minutes, on both builds, clear and rain. That is a fault of the game to look at, not only of the timing.
-**High: no reading.** Both runs (clear and rain) died when a game page crashed, probably out of memory after five far-apart spots with two builds open. So the 2% rule for High's main thread is not checked for this step.
+**High** (12-30, look we ship, clear, standing, four visits a place, fronts complete in all 16 blocks; baked light not checked):
+| | frame | main thread | cars within 60 m |
+|---|---|---|---|
+| both places | **-16.7%** (-18.5 to -10.1) | **+1.7%** (-1.1 to 6.3) | |
+| W 23rd (17, -52) | -11.8% (-17.4 to -6.5) | -3.0% (-6.7 to -1.1), 36.8 -> 35.1 ms | 38 -> 19 |
+| Times Square (-588, -1728) | -18.2% (-19.0 to -11.6) | **+10.8%** (7.3 to 15.0), 14.8 -> 16.3 ms | 0 -> 17 |
+
+The step gives Times Square its traffic lanes and redraws those at Madison Square, so the two builds do not show the same traffic: the main thread at Times Square pays for cars that were not there before, and part of the gain at W 23rd is fewer cars.
 
 ## State of every figure at the end
 | Figure | State |
