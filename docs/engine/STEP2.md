@@ -43,4 +43,4 @@ So the baked light needs a night layer **without** the direct light of windows a
 | 150 m | 0.98 | 0.95 |
 | 216 m and more (the limit) | 1.41 | 1.37 |
 
-A leg beside a roof's edge stays sharp; bare ground stays clean down to a sun 3 degrees high. Cost a pixel and cascade: 14 reads more everywhere, 29 more in the edges. Frame time not measured. Picture: running.
+A leg beside a roof's edge stays sharp; bare ground stays clean down to a sun 3 degrees high. Cost a pixel and cascade: 14 reads more everywhere, 29 more in the edges. Frame time not measured. The pair to judge: `shots/engine/sun/lead_1940_{A,B}.png`, 1920x1080, order by lot; 0.6% of the pixels change by more than 4 of 255.
