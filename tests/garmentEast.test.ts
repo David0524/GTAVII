@@ -1,0 +1,6 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { AREA_BUILDINGS } from '../src/world/exteriors/garment'; import { RECORDS } from '../src/world/exteriors/garment/records'; import { EAST_ROWS, EAST_RECORDS } from '../src/world/exteriors/garment/east';
+test('every house of W 35th to W 39th between Fifth and Sixth has a record and a front', () => { const built = new Set(Object.values(AREA_BUILDINGS).map((b) => b.gameId)); for (const id of Object.values(EAST_ROWS).flat()) { assert.ok(EAST_RECORDS[id], `${id} has no record`); assert.ok(built.has(id), `${id} has no front`); } });
+test('windows of a recorded front fit between its bays', () => {
+  for (const b of Object.values(AREA_BUILDINGS)) if (RECORDS[b.gameId] && b.id === `row${b.gameId}`) for (const f of b.faces) { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), span = L - 2 * (f.margin ?? 0.8), bw = span / Math.max(1, Math.round(span / (f.bay ?? 3.7)));
+    b.floors.forEach((q, i) => { if (q.kind === 'shop' || !q.w) return; const all = q.kind === 'triple' ? 3 * q.w + 0.24 : q.kind === 'paired' ? 2 * q.w + 0.42 : q.w; assert.ok(all <= bw + 0.01, `${b.id} floor ${i} ${q.kind}: windows ${all.toFixed(2)} m in a bay of ${bw.toFixed(2)} m`); }); }
+});
