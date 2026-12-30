@@ -495,7 +495,8 @@
    "naso": 0.8,
    "undereye": 0.9,
    "old": 0.41,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   }
  },
  "cast_mi_sook_baek": {
@@ -582,7 +583,8 @@
    "undereye": 1.0,
    "jaw": 1.0,
    "old": 0.3,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   },
   "neckSubdiv": 2,
   "lip": "#a05c56",
@@ -677,7 +679,8 @@
    "naso": 0.8,
    "undereye": 0.9,
    "old": 0.44,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   },
   "neckSubdiv": 2,
   "skin": [
@@ -751,7 +754,8 @@
    "naso": 1.0,
    "undereye": 1.2,
    "old": 1.12,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   },
   "neckSubdiv": 2,
   "skin": [
@@ -847,7 +851,8 @@
    "naso": 1.4,
    "undereye": 1.7,
    "old": 1.45,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   },
   "browK": 0.55
  },
@@ -1113,7 +1118,8 @@
    "old": 0.45,
    "naso": 0.7,
    "undereye": 0.7,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   }
  },
  "cast_augie_lomax": {
@@ -1271,7 +1277,8 @@
    "naso": 0.9,
    "undereye": 1.0,
    "old": 0.53,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   }
  },
  "cast_jung_ho_baek": {
@@ -2010,7 +2017,8 @@
    "naso": 0.8,
    "undereye": 0.9,
    "old": 0.41,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   }
  },
  "cast_claudette_bijou": {
@@ -2099,7 +2107,8 @@
    "old": 0.6,
    "naso": 0.9,
    "undereye": 0.9,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   }
  },
  "cast_nora_finch": {
@@ -2170,7 +2179,8 @@
    "old": 0.7,
    "naso": 1.0,
    "undereye": 1.0,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   }
  },
  "cast_ricky_vail": {
@@ -2619,7 +2629,8 @@
    "naso": 1.0,
    "undereye": 1.1,
    "old": 0.91,
-   "asym": 0.6
+   "asym": 0.6,
+   "woman": 0.7
   }
  },
  "cast_marty_fence": {
