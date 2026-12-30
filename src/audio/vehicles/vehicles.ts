@@ -43,6 +43,8 @@ export interface AttachedVehicle {
 const MASS = 0.35;
 /** Cars one can tell apart. 10 dB more than before 30 December: the same cars by plain physics swing 11 to 14 dB, we played 3; now they carry the street. */
 const PASS = 2.4;
+/** Traffic horns: 4 dB up with the louder cars, which had left them 14 dB under the street at 30 m. Still few, and held back under every line. */
+const HORN = 1.35;
 const SEATS = ['driver', 'rearLeft', 'passenger', 'rearRight'] as const;
 interface Attached {
   v: AttachedVehicle; voice: Voice; h: () => EngineHandle | null; vel: Vec3; last: Vec3 | null; prof: string;
@@ -367,7 +369,7 @@ export class VehicleAudio {
     const soft = !o.force && dist > HORN_SOFT; if (soft) { this.stats.hornsSoft++; dur = Math.min(dur, 0.35 + this.rng.next() * 0.2); }
     // Each vehicle keeps one horn from its class's list (period variety: dual-tones, single notes, worn reeds).
     const kinds = HORN_KINDS[vclass]; const kind = kinds && vehicleId !== undefined ? kinds[hash(String(vehicleId)) % kinds.length] : HORN_FOR[vclass] ?? 'car'; const seed = this.rng.u32(); const d = Math.max(0.15, Math.min(dur, 3));
-    this.env.vm.play({ name: `horn.${kind}`, bus: 'sfx', category: 'horn', priority: 6, duration: d + 0.1, gain: soft ? 0.85 * 0.56 : 0.85, at, occlude: true, build: (ctx) => hornSource(ctx, this.env.noise, kind, seed, d) });
+    this.env.vm.play({ name: `horn.${kind}`, bus: 'sfx', category: 'horn', priority: 6, duration: d + 0.1, gain: HORN * (soft ? 0.56 : 1), at, occlude: true, build: (ctx) => hornSource(ctx, this.env.noise, kind, seed, d) });
     return true;
   }
 
