@@ -14,14 +14,14 @@ import { handAxes } from '../weaponRig';
 export type CastPropId =
   | 'bills' | 'potted_palm' | 'hose_nozzle' | 'wristwatch' | 'notice' | 'bank_envelope' | 'magnifier'
   | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string' | 'grip' | 'sample_bag'
-  | 'gas_can' | 'typewriter' | 'hot_plate' | 'birdcage' | 'suit_hanger' | 'table_radio' | ClubKind;
+  | 'gas_can' | 'typewriter' | 'hot_plate' | 'birdcage' | 'suit_hanger' | 'table_radio' | 'bakery_box' | ClubKind;
 /** what a fighter has in his fist: gripped across the palm, the long end past the thumb */
 export type ClubKind = 'tire_iron' | 'pipe' | 'bat' | 'nightstick' | 'knife' | 'bottle';
-export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 'wristwatch', 'notice', 'bank_envelope', 'magnifier', 'spectacles', 'ledger_open', 'ledger_closed', 'phone_handset', 'newspaper', 'key_on_string', 'sample_bag', 'gas_can', 'typewriter', 'hot_plate', 'birdcage', 'suit_hanger', 'table_radio', 'tire_iron', 'pipe', 'bat', 'nightstick', 'knife', 'bottle'];
+export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 'wristwatch', 'notice', 'bank_envelope', 'magnifier', 'spectacles', 'ledger_open', 'ledger_closed', 'phone_handset', 'newspaper', 'key_on_string', 'sample_bag', 'gas_can', 'typewriter', 'hot_plate', 'birdcage', 'suit_hanger', 'table_radio', 'bakery_box', 'tire_iron', 'pipe', 'bat', 'nightstick', 'knife', 'bottle'];
 /** where each prop goes when the caller names no bone */
 export const PROP_DEFAULT_BONE: Record<CastPropId, string> = {
   bills: 'hand_r', potted_palm: 'spine_03', hose_nozzle: 'hand_r', wristwatch: 'hand_l', notice: 'spine_03', bank_envelope: 'hand_r', magnifier: 'hand_r',
-  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r', grip: 'hand_r', sample_bag: 'hand_r', gas_can: 'hand_r', typewriter: 'spine_03', hot_plate: 'hand_r', birdcage: 'hand_r', suit_hanger: 'hand_r', table_radio: 'hand_r', tire_iron: 'hand_r', pipe: 'hand_r', bat: 'hand_r', nightstick: 'hand_r', knife: 'hand_r', bottle: 'hand_r',
+  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r', grip: 'hand_r', sample_bag: 'hand_r', gas_can: 'hand_r', typewriter: 'spine_03', hot_plate: 'hand_r', birdcage: 'hand_r', suit_hanger: 'hand_r', table_radio: 'hand_r', bakery_box: 'spine_03', tire_iron: 'hand_r', pipe: 'hand_r', bat: 'hand_r', nightstick: 'hand_r', knife: 'hand_r', bottle: 'hand_r',
 };
 
 const MATS = new Map<string, THREE.Material>();
@@ -145,6 +145,13 @@ function build(id: CastPropId): THREE.Group {
       for (const s of [-1, 1]) add(`twknob${s}`, () => { const c = new THREE.CylinderGeometry(0.017, 0.017, 0.02, 10); c.rotateZ(Math.PI / 2); c.translate(s * 0.185, 0.12, 0.05); return c; }, steel);
       for (let r = 0; r < 4; r++) for (let q = 0; q < 10; q++) add(`twkey${r}.${q}`, () => box(0.016, 0.008, 0.016, -0.112 + q * 0.025, 0.066 - r * 0.004, 0.17 + r * 0.029), key);
       add('twsheet', () => box(0.21, 0.13, 0.002, 0, 0.195, 0.03), paper); for (const o of g.children) o.position.set(0, 0.02, 0.2); break;
+    }
+    case 'bakery_box': { // a bakery's white card box, tied crosswise with string, carried level before the chest (on spine_03, the arms by the clip)
+      const card = mat('bakeryCard', 0xf2ece0, 0.85), string = mat('bakeryString', 0xc23a34, 0.9);
+      add('bkbox', () => box(0.28, 0.08, 0.2, 0, 0, 0), card); add('bklid', () => box(0.286, 0.022, 0.206, 0, 0.033, 0), card);
+      add('bkstring', () => box(0.29, 0.092, 0.003, 0, 0.001, 0), string); add('bkstring2', () => box(0.003, 0.092, 0.21, 0, 0.001, 0), string);
+      for (const s of [-1, 1]) add(`bkbow${s}`, () => { const t = new THREE.TorusGeometry(0.016, 0.0016, 5, 14); t.rotateX(Math.PI / 2 - 0.4); t.translate(s * 0.017, 0.052, 0); return t; }, string);
+      for (const o of g.children) o.position.set(0, -0.14, 0.36); break;
     }
     case 'hot_plate': { // one ring on four feet, the cord wound round it
       const enamel = mat('plateEnamel', 0xd8d2bd, 0.45), coil = mat('plateCoil', 0x3a2a24, 0.8), cord = mat('cord', 0x3b2a1c, 0.95);

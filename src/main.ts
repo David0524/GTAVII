@@ -2911,7 +2911,8 @@ async function main() {
     if (missions && playing && !frozen) guard.run('missions', () => {
       missions!.update(dt); const w = missions!.roomWanted, unit = w ? HERO_CHILDREN[w] ?? w : null; if (interiors) { interiors.openFor = unit; interiors.openRoom = missions!.cellWanted ?? w; } if (gp?.g) gp.g.doorHeldOpen = unit;
       frameSpeaker(dt);
-      { const g = gp?.g, yaw = g && !orbit.shot && !missions?.scenePartner && uiRef.ui?.state === 'play' ? fightCam.update(dt, { yaw: orbit.yaw, looked: orbit.sinceLooked, me: player.pos, foes: g.fightFoes(), busy: !!driving?.driving || input.isHeld('aim') }) : null; if (yaw !== null && yaw !== undefined) orbit.yaw = yaw; }
+      { const g = gp?.g, yaw = g && !orbit.shot && !missions?.scenePartner && uiRef.ui?.state === 'play' ? fightCam.update(dt, { yaw: orbit.yaw, looked: orbit.sinceLooked, me: player.pos, foes: g.fightFoes(), busy: !!driving?.driving || input.isHeld('aim'), side: (f, bad) => frameSide(aroundHim, player.pos, f, orbit.yaw, bad, orbit.shoulder).k,
+        shown: (f) => { const c = camera.position, dx = f.x - c.x, dy = f.y + 1.3 - c.y, dz = f.z - c.z, D = Math.hypot(dx, dy, dz) || 1; return !hides(c, player.pos, f) && aroundHim(c.x, c.y, c.z, dx / D, dy / D, dz / D, Math.max(0.1, D - 0.5)) === null; } }) : null; if (yaw !== null && yaw !== undefined) orbit.yaw = yaw; }
     });
     if (playing && !frozen && (shopT += dt) >= 0.25) { const t = shopT; shopT = 0; guard.run('shop talk', () => talkShop(t)); }
     // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second

@@ -107,14 +107,14 @@ export class Animator {
   private lastPhase = 0; private lastLoop = -1; private firstX = 0;
   private cadenceBoost = 1;
   /** Hand shapes held over every clip (props gripped, otherwise relaxed); see setHands(). */
-  private hands: Record<'l' | 'r', 'relaxed' | 'grip' | 'pinch'> = { l: 'relaxed', r: 'relaxed' };
+  private hands: Record<'l' | 'r', 'relaxed' | 'grip' | 'pinch' | 'hold'> = { l: 'relaxed', r: 'relaxed' };
   private handPose = new Pose();
-  setHands(l: 'relaxed' | 'grip' | 'pinch', r: 'relaxed' | 'grip' | 'pinch') { this.hands = { l, r }; this.buildHandPose(); }
+  setHands(l: 'relaxed' | 'grip' | 'pinch' | 'hold', r: 'relaxed' | 'grip' | 'pinch' | 'hold') { this.hands = { l, r }; this.buildHandPose(); }
   /** Rest joint positions (character space) for anatomically correct finger curl axes. */
   restJoints: Float32Array | null = null;
   private fistPose = new Pose();
   private buildHandPose() { this.shapeHands(this.handPose, this.hands); this.shapeHands(this.fistPose, { l: 'grip', r: 'grip' }); }
-  private shapeHands(p: Pose, hands: Record<'l' | 'r', 'relaxed' | 'grip' | 'pinch'>) {
+  private shapeHands(p: Pose, hands: Record<'l' | 'r', 'relaxed' | 'grip' | 'pinch' | 'hold'>) {
     p.identity();
     const RJ = this.restJoints;
     const D = Math.PI / 180;
