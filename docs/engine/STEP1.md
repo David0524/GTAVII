@@ -10,8 +10,8 @@
 |---|---|
 | Only the few lamps that reach a pixel | met: the four of its 8 m cell, as before |
 | All maps in one array texture | met: one texture more in the world's materials |
-| No light through walls | **ten crossings by lot** (`tools/engine/crossings.json`), 8 lamps each, some 314,000 points against the physics, 5,594 of them behind walls. Nine pass: every lit point listed lies 1 to 5 m inside a ground floor, where lamplight falls through shop glass. Crossing 9 (-28, -200): 8 points on open ground behind the corner of house 2560, being looked into. Crossing 8 was not quite complete (one front still to be set) |
-| No visible pop | not tested. By design a map fades in within 0.7 s and changes hands only when dark |
+| No light through walls | **met.** Ten crossings by lot (`tools/engine/crossings.json`), 8 lamps each, 307,623 points against the physics, 5,594 behind walls, 52 of them lit. Nine crossings: every lit point listed lies 1 to 5 m inside a ground floor, where lamplight falls through shop glass. Crossing 9: 8 points on open ground beside house 2560, whose outline ends in a sharp corner while the drawn house has it cut off; the light passes through 0.7 to 1.2 m of that missing tip. Crossing 8 was one front short of complete |
+| No visible pop | houses: met in the replay of a walk, a drive at 50 and at 100 km/h with the city's real lamps at 60 frames a second (`tools/engine/drive.mts`): largest step 2.5% a frame, and on foot or at 50 km/h no lamp nearer than 48 m comes or goes. **People and cars did jump**, 13 to 18 m from the eye; they fade now, 4.2% a frame at most (6e3f6b37c). Not seen on a real screen |
 | Memory | High: 28 layers of 1024 x 1024 and a work layer, 62 MB. Ultra 74 MB, Medium 8 MB (computed) |
 | Frame time | **open.** Five pairs at 192x108: median 3,539 ms with, 3,361 without, single readings from 1,705 to 3,907. Too few and too uneven to say anything |
 | Complete scene | TIMING's rule, all zero three times running, on WebGPU (the bench refuses the fallback) |
@@ -24,6 +24,6 @@
 
 **Look critic, blind (December 30):** the version with shadows is better, clearly, once found; at a glance no difference. Asked for: shadows softer toward their end (done in d83130398, not judged), a view from 3 m up and one toward people under the lamp. The pair was 2.5 times too bright, because the bench did not wait for the baked light; the next one does.
 
-**Next:** crossing 9, the new pictures, a drive for pops, TIMING's figures.
+**Next:** the new pictures, TIMING's figures.
 
 Bench: `tools/engine/bench.ts` (stays open, short commands), `leaks.js`, `pairs.js`, `freeze.js`, `fastcard/`.
