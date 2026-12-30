@@ -42,8 +42,9 @@ const BLEND: [number, number] = [6.6, 7.9];
 class GiLightSource extends THREE.Light { constructor(readonly gi: BakedLight) { super(0xffffff, 1); this.name = 'baked-light'; } }
 
 /**
- * People, vehicles and the lamp posts get lamp light from the few real spots round the camera alone (render/lampSpots.ts); two blocks on they stood dark in a lit pool. They read
- * the same field the street does: a lamp that holds a spot is faded out of it by as much as the spot is in, so nothing counts twice. Nine reads, at night only.
+ * People, vehicles and the lamp posts get lamp light from the few real spots round the camera alone (render/lampSpots.ts); two blocks on they stood dark in a lit pool.
+ * (three shares one compiled shader between materials it can't tell apart, so what decides here must show in the material's cache key: main.ts gives the posts' one.)
+ * They read the same field the street does: a lamp that holds a spot is faded out of it by as much as the spot is in, so nothing counts twice. Nine reads, at night only.
  */
 const underLamps = (o: THREE.Object3D | null | undefined): boolean => { for (let q = o; q; q = q.parent) if ((q as THREE.SkinnedMesh).isSkinnedMesh || q.name === 'crowd' || q.name === 'vehicle-traffic' || q.name === 'vehicle-parked' || q.userData.underLamps) return true; return false; };
 
@@ -183,8 +184,8 @@ export class BakedLight {
     const rgb: N = e(n).toVar(), back: N = r ? dot(e(r), vec3(...LUM)) : float(0);
     return vec4(rgb, back);
   }
-  /** ?peoplelamps=1, off until it has been seen in the game: off, people have the spots alone */
-  readonly lampPeople = new URLSearchParams(globalThis.location?.search ?? '').get('peoplelamps') === '1';
+  /** ?peoplelamps=0: people have the spots alone, as before 2026-12-25 */
+  readonly lampPeople = new URLSearchParams(globalThis.location?.search ?? '').get('peoplelamps') !== '0';
   /** the lamp field on someone out of doors; the field knows no walls, so whoever stands inside a building near the player gets none of it */
   lampsOnPeople(): N {
     return Fn(() => {
