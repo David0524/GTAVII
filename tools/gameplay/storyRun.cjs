@@ -6,6 +6,7 @@
  * picture, get hold of the runner, be put into the next lead's shoes. At each dialogue it looks for everyone who speaks,
  * by name, in the scene near the player: the check no headless test can make.
  * Out: story.md (a row a step), story.json, NN_*.jpg, diag in every row (errors, memory per process).
+ * [from] can be a side job's name (side_buckwheat), or several with commas: from a save of storySave.cjs made for it.
  * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
  * BOT_KEYS=o3,o7: in these steps he drives himself, with W, A, S and D, not the sim's driver.
@@ -228,15 +229,16 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     await step(process.env.BOT_SAVE ? `Continue from ${path.basename(process.env.BOT_SAVE)}` : 'New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
 
     if (process.env.BOT_HOLD) { console.log('HELD: the game is up and nobody plays it (BOT_CDP to look around)'); await new Promise(() => {}); }
-    for (let num = Number(FROM); num <= Number(TO) && Date.now() < deadline; num++) {
-      const id = await ev((k) => [...window.__T74.missions.missions.values()].find((m) => m.number === k && m.kind !== 'side')?.id ?? null, num); if (!id) break;
+    const SIDES = /^[a-z]/.test(FROM) ? FROM.split(',') : null, NUMS = SIDES ?? Array.from({ length: Math.max(0, Number(TO) - Number(FROM) + 1) }, (_, k) => Number(FROM) + k); // side jobs by name: "side_buckwheat"
+    for (const num of NUMS) { if (Date.now() >= deadline) break;
+      const id = await ev((k) => typeof k === 'string' ? window.__T74.missions.missions.get(`mission.${k}`)?.id ?? null : [...window.__T74.missions.missions.values()].find((m) => m.number === k && m.kind !== 'side')?.id ?? null, num); if (!id) { console.log(`no such job: ${num}`); break; }
       let s = await state();
       if (s.mission !== id) {
         if (s.mission) await ev(() => window.__T74.missions.abandon());
         // clock to the opening of its window on its first day, everything before it done; then to its start, by jump
         for (let i = 0; i < 4 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(4000); } // the last job's car stays where it is
         // the game's own way to the next job: the card "The next job is on Saturday", and its button. The bot turned the clock behind it before
-        let card = ''; if (PLAY && num > Number(FROM)) { const up = () => ev(() => { const m = document.querySelector('.u-gap'), b = m && getComputedStyle(m).display !== 'none' ? [...m.querySelectorAll('.ts-btns button')][0] : null, q = b?.getBoundingClientRect(); return q && q.width ? { x: q.x + q.width / 2, y: q.y + q.height / 2, text: m.textContent.replace(/\s+/g, ' ').trim().slice(0, 140) } : null; });
+        let card = ''; if (PLAY && !SIDES && num > Number(FROM)) { const up = () => ev(() => { const m = document.querySelector('.u-gap'), b = m && getComputedStyle(m).display !== 'none' ? [...m.querySelectorAll('.ts-btns button')][0] : null, q = b?.getBoundingClientRect(); return q && q.width ? { x: q.x + q.width / 2, y: q.y + q.height / 2, text: m.textContent.replace(/\s+/g, ' ').trim().slice(0, 140) } : null; });
           await draw(true); let c = null; for (let i = 0; i < 40 && !c; i++) { await sleep(1000); c = await up(); if (c?.__err) c = null; } if (c) { await shot(`M${num} the way to it`); const d0 = await ev(() => window.__T74.worldClock.date); await draw(true); await p.mouse.click(c.x, c.y); for (let i = 0; i < 30 && (await ev(() => window.__T74.worldClock.date)) === d0; i++) await sleep(500); await sleep(5000); card = (await ev(() => window.__T74.worldClock.date)) !== d0 ? `by the card "${c.text}", Go there now; ` : 'the card did not take him there; '; } else card = 'no card led him to it; '; await draw(false); }
         const r = await ev((mid) => { const T = window.__T74, m = T.missions, d = m.missions.get(mid), q = d.requires ?? {}, st = m.host.state(), t0 = `${T.worldClock.date} ${Math.floor(T.worldClock.minutes / 60)}:${String(Math.floor(T.worldClock.minutes % 60)).padStart(2, '0')}`; const earlier = [...m.missions.values()].filter((x) => x.kind !== 'side' && x.number < d.number && !String(st.missions[x.id] ?? '').startsWith('done')).map((x) => x.number); for (const x of [...m.missions.values()].filter((q) => q.kind !== 'side' && q.number < d.number).sort((u, v) => u.number - v.number)) { if (String(st.missions[x.id] ?? '').startsWith('done')) continue; st.missions[x.id] = 'done'; if (x.rewards) { m.payOut(x.rewards); m.applied.delete('undefined|rewards'); /* or the next one takes this one's flags back */ } } /* with what each of them leaves: pay, things, flags, the act (M5 stayed locked: M2 sells the Corwin). What a chosen answer sets is not in it: startSaves.cjs has that */
           if (m.status(mid) !== 'available' && m.active?.def.id !== mid) { if (q.dateRange && T.worldClock.date < q.dateRange[0]) T.worldClock.date = q.dateRange[0]; if (q.timeWindow) { const [h, mm] = q.timeWindow[0].split(':').map(Number); T.worldClock.minutes = h * 60 + mm + 5; } }
