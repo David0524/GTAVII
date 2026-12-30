@@ -7,13 +7,12 @@
  */
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { letters } from '../props';
 import { farOnly } from '../farKit';
 import { FEDERO } from './lettersFedero';
 import { JOSEFIN } from './lettersJosefin';
 import { LIMELIGHT } from './lettersLimelight';
 import { P, awning, begin, board, face, hung, lights, onGlass, paint, pane, pool, shop, sign } from './fifth277';
-import { brass, spaniels, towels } from './stock';
+import { bags, brass, spaniels, towels } from './stock';
 import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
@@ -80,7 +79,7 @@ function no290() {
     paint(mul(STONE, 0.9), 1); const st = L ? 0.46 : 0.23; for (const x of [a - 0.27, b + 0.27]) for (let y = y0 + 0.1; y < y1; y += st) K.poly(LIME, [[x - 0.06, y, 0.05], [x + 0.06, y + 0.07, 0.05], [x + 0.06, y + 0.07 + st * 0.55, 0.05], [x - 0.06, y + st * 0.55, 0.05]], [0, 0.25, 1], [0.7, 0.8, 1.1, 1]); for (let x = 0.3; x < len - 0.3; x += st * 1.2) K.box(LIME, x, x + st * 0.7, H - 0.34, H - 0.14, 0, 0.13, ['back'], 1, 0.6);
     paint(STONE, 1.05); K.box(LIME, -0.02, len + 0.02, H - 0.14, H + 0.06, -0.25, 0.28, [], 1.1, 0.6); K.box(LIME, 0, len, 5.98, y0, 0, 0.3, ['back'], 1.1, 0.6); K.box(LIME, 0, len, 3.95, 4.12, 0, 0.26, ['back'], 1.1, 0.6); }
   let y = y0; for (const [i, [u, v]] of F.entries()) { paint(IRON, 1); if (u > y) K.wall(P(), a, b, y, u, L === 2 ? 0.012 : d + 0.08); wide(a, b, u, v, i % 2 ? [0.18, 0.44, 0.8] : [0.2, 0.8], IRON, d, 0.3); if (L < 2) { paint(IRON, 1.3); K.box('roofkit', a, b, u - 0.1, u, d, d + 0.2, ['back', 'left', 'right'], 1.2, 0.7); K.box('roofkit', a, b, v, v + 0.12, d, d + 0.17, ['back', 'left', 'right'], 1.2, 0.7); } y = v; } paint(IRON, 1); K.wall(P(), a, b, y, y1, L === 2 ? 0.012 : d + 0.08);
-  shop(0.45, len - 0.45, 3.0, len * 0.66, 5, DARK, ALU); paint(DARK, 0.9); K.wall(P(), 0.45, len - 0.45, 3.0, 4.6, -0.06); K.box(P(), 0.5, len - 0.5, 4.25, 4.93, 0, 0.08, ['back'], 1, 0.8); pool(0.45, len - 0.45); if (L < 2) { paint([0.42, 0.06, 0.035], 1); letters(K, 'roofkit', 'HANDBAGS', len / 2, 4.38, 0.085, 0.42, 0.03, 2, 0.26); }
+  shop(0.45, len - 0.45, 3.0, len * 0.66, 5, DARK, ALU, bags); paint(DARK, 0.9); K.wall(P(), 0.38, len - 0.38, 3.0, 4.6, -0.06); K.box(P(), 0.5, len - 0.5, 4.25, 4.93, 0, 0.08, ['back'], 1, 0.8); pool(0.45, len - 0.45); if (L < 2) { sign('KEYS IN THERE', len / 2, 4.36, 0.085, 0.44, [0.62, 0.57, 0.45], LIMELIGHT, 0.03, 0.14, 'roofkit', [0.015, 0.015, 0.016], len - 1.8); onGlass('SOMEWHERE. KEEP LOOKING', 1.3, 2.35, 2.2); }
 }
 const XA = -35.07, ZA = -619.43, Z0A = -627.02;
 interface House { x: number; z0: number; z1: number; back: number; h: number; far: V3; low: V3; from: number; rows: number; bays: number }

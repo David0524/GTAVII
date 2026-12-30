@@ -8,7 +8,8 @@ import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { farOnly } from '../farKit';
-import { P, awning, begin, face, hung, paint, pane, pool, shop } from './fifth277';
+import { FEDERO } from './lettersFedero';
+import { P, awning, begin, face, hung, onGlass, paint, pane, pool, shop, sign } from './fifth277';
 import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
@@ -106,8 +107,8 @@ function front(a: P2, b: P2, fifth: boolean) {
   courses(len); bays.forEach((q, i) => { const go = () => upper(q, i + (fifth ? 0 : 10)); if (fifth) go(); else noRelief(K, go); });
   if (fifth) { pier(0, 1.38, 10.65, 1, true); pier(len - 1.38, len, 10.65, 2); const m = len / 2; shopBay(1.38, m - 0.36, null, 1, true); shopBay(m + 0.36, len - 1.38, len - 3.0, 1, true);
     paint(GRANITE, 1); K.wall(P(), m - 0.36, m + 0.36, -0.8, 10.65, -0.02); if (L < 2) { K.box('roofkit', m - 0.36, m + 0.36, -0.8, 4.6, -0.02, 0.14, ['back', 'bottom']); paint(IRON, 1.4); K.cyl('roofkit', m, 0.0, 4.95, 9.7, 0.3, 0.26, L ? 8 : 14, [false, false]); K.box('roofkit', m - 0.4, m + 0.4, 4.6, 4.95, 0, 0.34, ['back']); K.box('roofkit', m - 0.44, m + 0.44, 10.1, 10.65, 0, 0.4, ['back'], 1.1, 0.8); for (const x of [m - 0.32, m + 0.32]) K.cyl('roofkit', x, 0.24, 9.62, 10.1, 0.2, 0.2, L ? 7 : 12, [true, true]); }
-for (const [p, q, name] of [[1.45, m - 0.42, 'CHINA'], [m + 0.42, len - 1.45, 'CRYSTAL']] as [number, number, string][]) { paint([0.05, 0.045, 0.05], 1); K.box(P(), p, q, 4.5, 5.75, L === 2 ? 0 : -0.12, 0.16, ['back'], 1, 0.8); if (L < 2) { paint([0.55, 0.45, 0.25], 1); letters(K, 'roofkit', name, (p + q) / 2, 4.88, 0.165, 0.52, 0.04, 2, 0.16); } }
-    if (L < 2) { for (const [p, q] of [[1.45, m - 0.4], [m + 0.4, len - 1.45]]) awning(p, q, 4.4, 1.25, [0.17, 0.06, 0.045], [0.13, 0.045, 0.035]); }
+for (const [p, q, name] of [[1.45, m - 0.42, 'FULL SET'], [m + 0.42, len - 1.45, 'LESS ONE']] as [number, number, string][]) { paint([0.05, 0.045, 0.05], 1); K.box(P(), p, q, 4.5, 5.75, L === 2 ? 0 : -0.12, 0.16, ['back'], 1, 0.8); if (L < 2) { paint([0.55, 0.45, 0.25], 1); sign(name, (p + q) / 2, 4.86, 0.165, 0.56, [0.55, 0.45, 0.25], FEDERO, 0.04, 0.12, 'roofkit', [0.012, 0.011, 0.012]); } }
+    if (L < 2) { onGlass('SERVICE FOR ELEVEN, $48', 2.4, 2.6, 2.2, -0.085, 0.14); for (const [p, q] of [[1.45, m - 0.4], [m + 0.4, len - 1.45]]) awning(p, q, 4.4, 1.25, [0.17, 0.06, 0.045], [0.13, 0.045, 0.035]); }
   } else { // west to east: the house door, two shop bays filled in, the two arches of the middle, two shop windows at the corner
     const e = 0.62; for (let i = 0; i <= 7; i++) pier(i ? i * w - (i === 7 ? 1.38 : e) : 0, i === 7 ? len : i ? i * w + e : e, 10.65, 20 + i, false, i === 7); const at = (i: number): P2 => [i ? i * w + e : e, i === 6 ? len - 1.38 : (i + 1) * w - e]; archBay(...at(0), true); shopBay(...at(1), null, 0, false); shopBay(...at(2), null, 0, false); archBay(...at(3), false); archBay(...at(4), false); shopBay(...at(5), null, 1, true); shopBay(...at(6), null, 1, true);
     if (L < 2) { for (const i of [5, 6]) { const [p, q] = at(i); awning(p + 0.05, q - 0.05, 4.4, 1.25, [0.17, 0.06, 0.045], [0.13, 0.045, 0.035]); } stairs(3 * w + 0.7, 4 * w - 0.7); stone(1); K.poly(S(), [[0.25, 28.42, 0.3], [w - 0.25, 28.42, 0.3], [w / 2, 29.55, 0.3]], [0, 0, 1]); for (const s of [-1, 1]) { const A: V3[] = [[w / 2 + s * (w / 2 - 0.1), 28.4, 0.45], [w / 2, 29.72, 0.45], [w / 2, 29.72, 0], [w / 2 + s * (w / 2 - 0.1), 28.4, 0]]; K.poly(S(), s > 0 ? A : A.reverse(), [s * 0.43, 0.9, 0]); } } }
