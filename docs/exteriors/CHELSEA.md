@@ -43,11 +43,25 @@ Bays for interiors: `chelsea_bays.json` (tools/exteriors/chelsea/bays.ts).
 ## Sixth Avenue at W 23rd (12-25)
 `sixth.ts`: 1924, 3766, 2041, 3045, 1977, 1039, 1722. The McCreery corner (3862, east side, W 22nd to W 23rd): research 1 has two outlines in masses/824.json; that it still stood in summer 1974 is likely, not proven; no picture is clear enough, so it will be plain and marked as guessed.
 
+## Eighth and Ninth, W 27th to W 30th, and W 23rd at Eighth (12-30)
+`avenues30.ts` after building research 2's sheet EIGHTH_NINTH_27_31.md: 383 to 393, 362 to 402 Eighth, 332 to 340 Ninth; `penn.ts` has the two towers 1648 and 2015 too. `w23eighth.ts`: 236 to 254 and 258 Eighth, 237 and 249 Eighth,
+167, 148 and 119 W 23rd. Exteriors 2 keeps its 19 fronts between W 30th and W 31st, exteriors 3 the building site 340 Eighth (3054), exteriors 5 the houses 502 to 517 Ninth.
+Not drawn yet: the church at W 28th and Ninth (4849 to 4852, the engine's own shape with its spire stands), the parcel post building (4864), 334 Ninth (1810, one floor since engine 2aa7139ba).
+
+## Names (12-30)
+`names.ts` hangs narrative's boards from content/signs_chelsea.json (its copy here is narrative's file, change it there): by game id, wall and first bay. A house in that file carries no stock board.
+Without names: 228 to 240 Seventh, 695, 711, 725 and 727 Sixth, the low row 6379, most of Eighth and Ninth from W 27th.
+
+## Hotel Chelsea (12-30)
+Canopy (dark and white stripes, scallops, poles in clusters) and porch columns (pale on dark pedestals) follow a black and white photograph of November 1983, https://www.flickr.com/photos/paulwrightuk/7865651030: the nearest evidence so far, nine years late.
+The canopy's dark color is a guess. The sign's light on the brick are additive quads; no lamps are added (baked light may bake the sign itself; then they go).
+
 ## Switches
-- `pending.ts` MASSES_IN: on (engine 9.4.6 is in): 335 Eighth, 201-209 Seventh, 280-284, 306, 320 Eighth, 112-118 W 25th.
-- `pennlow.ts` CINEMA_IN: off until engine's third batch (3171's outline without its canopy).
-- `ninth.ts` NINTH_IN: off until 5617 is 22 m (engine 9.4.7): the Penny Lantern Diner. Its menu's place: DINER_MENU.
-- To do with the third batch: 1629 (yellow brick) with its low front 6379, 920174 and 920175 (St. Columba's church and school).
+- `parts.ts` BATCH3: off until engine's third batch (9.4.7 or later) is in the data this branch holds. It turns on St. Columba's church and school, 1629 with 6379, the Penny Lantern (5617), the cinema (3171), 397 to 401 Eighth with 302 W 30th, and
+  352 Ninth. All tried on engine's data on 12-30.
+- `w23eighth.ts` LOW_ROW_IN: off until 4072, 4073 and 4074 are as low as 4075 (asked of engine on 12-30).
+- `pending.ts` MASSES_IN: on.
+- The Penny Lantern's menu has its place in DINER_MENU (`ninth.ts`).
 
 ## Already seen in the 1980s photographs (not evidence for 1974 by itself)
 - 142-146 W 23rd (798/66): a parking lot between bare walls; the game has a two-storey stand-in.
