@@ -51,16 +51,16 @@ Game: `north/s42_crowd_marquee_near_2130.jpg`, `..._walk_2130.jpg`, `..._n42_mid
 
 ## 4. Duffy Square
 
-Game: `timessq/board_2_dusk_night.jpg`, picture 8, of **December 25**, before island, trees and the new booth were in the code. **So this pair is only half a pair.** Real: [the booth, 1974](https://cinematreasures.org/theaters/2945/photos/340340); [from above, 1974](https://cinematreasures.org/theaters/7212/photos/313862); [looking north from W 45th, August 1973](https://cinematreasures.org/theaters/557/photos/521409).
+**Now a whole pair.** Game: `timessq/duffy_square_1300.jpg` and `duffy_square_2130.jpg` (exteriors 8, f96eb7e6e, December 30, 11:13), looking north. Real: [the sign stack and the booth, 1974](https://cinematreasures.org/theaters/2945/photos/340340); [looking north from W 45th, August 1973](https://cinematreasures.org/theaters/557/photos/521409); [from above, 1974](https://cinematreasures.org/theaters/7212/photos/313862). Known to the builder and not repeated: cars, people, lane marks, painted figures.
 
-1. Ground, island, booth: do not judge, wait for a new picture.
-2. **No car and no person in the whole square.** 1974 from above: seven moving lanes marked with short dashes, buses, cabs, dozens of people along the east sidewalk.
-3. **The big boards on the east side are blank, evenly lit planes** (one white, two pale yellow). 1974: painted figures, photographs and small print, lit from outside and uneven.
-4. **All houses are one beige** and most have many lit windows. 1973 and 1974: brown-gray stone, dark brick, black signs; the houses are the dark thing between signs.
-5. **The view north** is closed by towers with even dots of light; the photographs show a long narrow gap of sky.
-6. Right: the stack of signs over the white board, its order and its place; both bronzes.
-
-**Needed:** one new picture from the same place, by day and at 21:30.
+1. **The road and the island's front** are one smooth gray plane, half the picture. 1973: dark asphalt with patches, dashes, a stop line; the island ends in a rounded stone curb with a tall double-armed lamp right at its tip, a yellow signal and street signs on the pole. That pole stands in the middle of the view in every photograph; in the game there is none.
+2. **The sign stack: the red board is too small and half hidden.** 1973 and 1974: the red drink board is as wide as the whisky board above it and higher, its whole text free; the white furniture board hangs clear below it. In the game the white board covers the lower half of the red one, so its second word cannot be read.
+3. **The house behind the stack** (dark red-brown brick, rounded corner, heavy ledge, windows between the boards) shows on the left of the boards in both photographs, about as wide as half a board. In the game hardly any of it is seen.
+4. **The ticket booth** is one closed white board, HALF PRICE. 1974: two loose rows of white cloth on pipes, letters cut off at the ends, trailers and the statue seen through and beside them. (The code has the two rows since this morning; the picture still shows the board.)
+5. **The tower at the left:** black with scattered bright windows in gray, blue and red, by day. 1973: an even grid of slim upright red-brown piers, every window the same dark; narrower and with a blank dark top.
+6. **By day the picture has no deep shadow.** 1973 at 2:35 pm: the whole west side in near black shade, the east side in full sun. In the game both sides are equally pale.
+7. **At 21:30** the boards on the east side are lit evenly like lamps, without a hot spot under each floodlight; the island is darker than the road's edge. In the night pictures of 1975 floodlit boards are uneven and the ground catches color from the signs.
+8. **Right now:** the west side has become five different houses with their own signs, the best change since December 25; the statue, planters, railings, the east side's order, the flat board with the red disk.
 
 ## 5. Hotel Chelsea
 
@@ -108,7 +108,7 @@ Game: `shots/look/candidates/park_1800_across_30dec.jpg` (look critic, Dec 30). 
 | Fifth and W 23rd | people crossing | crowd |
 | McAlpin | people on the sidewalk, half the windows dark | crowd, exteriors 2 |
 | W 42nd | boards cooler and twice as bright, sidewalk darker | exteriors 4, look critic |
-| Duffy Square | new picture | exteriors 8 |
+| Duffy Square | the double-armed lamp on the island's tip, the red board free and larger | streets, exteriors 8 |
 | Hotel Chelsea | canopy and porch after 1983 | exteriors 7 |
 | the park | bare earth strips and rows of benches | vegetation, streets |
 | 277 Fifth | reflections in the bay, 275 without pale frames | exteriors 6 |
