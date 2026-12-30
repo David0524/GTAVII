@@ -64,6 +64,11 @@ Object.assign(SPOTS, {
   // asked for by exteriors 2 and oversight, 30 December 2026
   herald_night: { label: 'Hotel McAlpin from Herald Square, 21:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '21:30', weather: 'clear' },
   herald_eve: { label: 'Hotel McAlpin from Herald Square, 18:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '18:30', weather: 'clear' },
+  // candidates for a first picture that passes
+  jam_noon: { label: 'Fifth and W 23rd, 13:00', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '13:00', weather: 'clear' },
+  jam_eve: { label: 'Fifth and W 23rd into the low sun, 19:40', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '19:40', weather: 'clear' },
+  park_across: { label: 'Madison Square across the light, 18:00', at: [88, 1.6, -160], to: [84, 3.0, -100], time: '18:00', weather: 'clear' },
+  park_lit: { label: 'Madison Square with the sun behind, 18:00', at: [40, 1.7, -150], to: [139.6, 8.7, -141.3], time: '18:00', weather: 'clear' },
   // views for the best frames of a build: nothing placed by this script, only what the game itself shows
   best_golden: { label: 'W 23rd St into the low sun', at: [-29, 1.65, -42.4], to: [-75, 3.4, -33], time: '19:15', weather: 'clear' },
   best_flatiron: { label: 'the Flatiron from the square, morning', at: [6, 1.65, -84], to: [6, 13, -2], time: '10:00', weather: 'clear' },
