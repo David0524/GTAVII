@@ -2157,7 +2157,7 @@ async function main() {
   });
   // ladders (src/engine/Ladders.ts): the marks interiors give, the use button's slot, the stick's forward and back
   const ladders = new Ladders({
-    marks: () => ladderDebug.length ? ladderDebug : interiors?.ladders() ?? [],
+    marks: () => ladderDebug.length ? ladderDebug : [...(interiors?.ladders() ?? []), ...(escapes?.ladders ?? [])],
     player: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }),
     place: (x, y, z, h) => player.teleport(x, y, z, h),
     shoulder: () => (body as { shoulderHeight?: number }).shoulderHeight ?? 1.42,
@@ -2165,6 +2165,8 @@ async function main() {
     hurt: () => gp ? Math.max(0, 1 - gp.g.locomotion().speedMul) * 1.6 : 0,
     climbed: (k, m) => { gp?.g.traversed(k, m); },
     landed: (h) => { gp?.g.landed(h); },
+    look: () => (orbit.pitch < -0.35 ? -1 : orbit.pitch > 0.2 ? 1 : 0),
+    room: (x, y, z, dx, dz, most) => physics.ray(x, y, z, dx, 0, dz, most, player.collider) ?? most,
   });
   const ladderDebug: LadderMark[] = [];
   let ladderSpot = false;

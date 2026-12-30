@@ -711,7 +711,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
         // and its bottom few mm stretched down over our neck (NECK_DROP): wherever our neck stops short under the jaw (the
         // head-part cull), the head's edge still lands on skin we draw (Mi-sook's v3 identity opened a band at the front)
         const drop = packed ? (isICT || h.meta.lead ? NECK_DROP : NECK_DROP * 0.2) * (OLD_DROP ? sm(rb + 0.006, rb - 0.002, p[1]) : sm(rb + DROP_W, rb - 0.002, p[1])) : 0; // (?dropstep: the old, abrupt one)
-        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; if (!isICT) { w *= sm(0.03, 0.014, d - r) * sm(-NAPE_OUT - 0.01, -NAPE_OUT, d - r); bandW[v] = w; } /* (hair modelled into a pool head hangs round the neck, and stays; nor is the nape dragged out onto the shoulder slope) */ const y2 = p[1] - drop * (isICT ? 1 : w), r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + BAND_OFF - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; if (packed && !NO_BODYSKIN) bodySk[v] = (o.neck(p[0], p[1], p[2]) as { sk?: Map<number, number> }).sk; const bnS = packed && BAND_NRM ? neckNrm(o.neck, p[0], y2, p[2]).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
+        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; if (isICT && !FLAT_CHIN) { w *= sm(0.05, 0.022, d - r); bandW[v] = w; } /* (a low-set head's chin is in the band's height and 5 cm out from the neck: drawn back onto it, its underside was a flat blade: Nick in profile. ?flatchin) */ if (!isICT) { w *= sm(0.03, 0.014, d - r) * sm(-NAPE_OUT - 0.01, -NAPE_OUT, d - r); bandW[v] = w; } /* (hair modelled into a pool head hangs round the neck, and stays; nor is the nape dragged out onto the shoulder slope) */ const y2 = p[1] - drop * (isICT ? 1 : w), r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + BAND_OFF - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; if (packed && !NO_BODYSKIN) bodySk[v] = (o.neck(p[0], p[1], p[2]) as { sk?: Map<number, number> }).sk; const bnS = packed && BAND_NRM ? neckNrm(o.neck, p[0], y2, p[2]).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
     }
     // inside a collar: where the head's neck lies outside a garment's inner surface (and less than 6 cm above the ring),
@@ -837,7 +837,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     for (let v = 0; v < n; v++) {
       if (h.kind[v] || cell(v) !== 1) continue; const x = MP[v * 3] - E[0], y = MP[v * 3 + 1] - E[1]; if (Math.abs(x) > W || Math.abs(y) > 0.02 * s) continue;
       const u = Math.max(0, at(up, x, 0.004 * s) - y) / (0.0032 * s), d = Math.max(0, y - at(lo, x, -0.004 * s)) / (0.0016 * s), c = Math.max(0, Math.abs(x) / (0.0135 * s) - 0.55) / 0.45;
-      hage[v] = Math.min(0.8, 0.62 * Math.exp(-u * u) + 0.3 * Math.exp(-d * d) + 0.32 * Math.min(1, c * c));
+      hage[v] = Math.min(0.8, 0.74 * Math.exp(-u * u) + 0.3 * Math.exp(-d * d) + 0.32 * Math.min(1, c * c));
     }
   }
   geo.setAttribute('hage', new THREE.BufferAttribute(hage, 1));
@@ -903,7 +903,7 @@ export function lashMesh(hm: THREE.SkinnedMesh, h: HeadAsset): THREE.SkinnedMesh
   // unlit and nearly black: hairs this thin are dark in any light, and lit they turned white under the baked light's fill. The cards' own
   // edges fade out (six strips lie close together in the map: a neighbour's roots drew an outline)
   const t = texture(h.opacity, uv()), m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }); m.fog = false;
-  const strip = fract(uv().y.sub(0.25).mul(4).sub(0.006).div(0.988).mul(6)), edge = smoothstep(0.03, 0.16, strip).mul(smoothstep(1, 0.96, strip));
+  const strip = fract(uv().y.sub(0.25).mul(4).sub(0.006).div(0.988).mul(6)), edge = smoothstep(0.03, 0.16, strip).mul(smoothstep(0.985, 0.84, strip)); // (and at the tips: a neighbour's edge drew a hairline loop under each eye)
   m.colorNode = t.rgb.mul(0.08); m.opacityNode = t.a.mul(1.25).min(0.95).mul(edge);
   const r = new THREE.SkinnedMesh(g, m); r.name = 'lashes'; r.bind(hm.skeleton, hm.bindMatrix); r.frustumCulled = false; r.renderOrder = 1; return r;
 }
@@ -946,6 +946,7 @@ function headLook(h: HeadAsset, tint: [number, number, number], bodyLin: [number
   const ownL = skin[0] * 0.3 + skin[1] * 0.6 + skin[2] * 0.1, far = Math.min(1, Math.max(0, (ownL / Math.max(1e-3, greyL) - 1.05) / 0.2)) * deepK; // (a head photographed dark needs none of it)
   return { tint: new THREE.Color(tint[0], tint[1], tint[2]), neck: bodyLin ? new THREE.Vector3(...bodyLin) : new THREE.Vector3(), tone: new THREE.Vector3(toneL[0], toneL[1], toneL[2]), far, spec: packed ? 0.62 + (DEEP_SPEC - 0.62) * deep : 0.7 + (DEEP_SPEC - 0.7) * deep, skin: new THREE.Vector3(skin[0], skin[1], skin[2]), scalp: new THREE.Vector3(...(roots ? skin.map((c, i) => c * 0.22 + (roots[i] * 0.78) / Math.max(0.2, tint[i])) : skin) as [number, number, number]), mouth: 0, jaw: new THREE.Vector3(jaw[0], jaw[1], jaw[2]), jawK: jaw[3] };
 }
+const FLAT_CHIN = typeof location !== 'undefined' && location.search.includes('flatchin');
 const CARVED = typeof location !== 'undefined' && location.search.includes('carved');
 /** another size of the same colour map, under every face that wears this head (their meshes read it from the head: userData.maps); the one before goes */
 export function setHeadColour(h: HeadAsset, t: THREE.Texture) {
@@ -1001,7 +1002,7 @@ function headMaterial(h: HeadAsset, onBody: boolean, spread: boolean, bare = fal
   // and the relief already shade a fold, and it carved Nick's mouth and eyes (look critic, 25 December). There only what is truly closed
   // (nostrils, inner corners, the ear) keeps it. ?carved: as before
   const deepC: any = CARVED ? cavity : mix(cavity, float(1), smoothstep(0.28, 0.72, cavity).mul(0.8));
-  if (packed && !CARVED) (m as any).aoNode = isCard.select(float(1), mix(cavity.div(deepC.max(0.05)).pow(1.35), float(1), fadeW));
+  if (packed && !CARVED) (m as any).aoNode = isCard.select(float(1), mix(cavity.div(deepC.max(0.05)).pow(1.7), float(1), fadeW));
   // (the head's own strip of neck: the same shade as on the body's, jawShade)
   const jU: any = own('jaw', new THREE.Vector3()), jK: any = own('jawK', 0), pg: any = positionGeometry, jd: any = jU.x.sub(pg.y), jawN: any = packed ? float(1).sub(jK.mul(smoothstep(-0.012, 0.006, jd)).mul(jd.sub(0.012).max(0).div(-0.05).exp()).mul(smoothstep(-0.03, 0.03, pg.z.sub(jU.y)).mul(0.55).add(0.45)).mul(float(1).sub(smoothstep(-0.045, -0.02, pg.z.sub(jU.z))))) : float(1);
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(deepC), hairC, hairM), seamC, fadeW).mul(jawN));

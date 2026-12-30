@@ -39,6 +39,14 @@ test('moved away by something else: no longer on it; locked and foreign marks gi
 });
 test('a steep stair is climbed as a ladder that leans, up and down; one that can be walked is not', () => {
   const stair: LadderMark = { kind: 'stair', a: [0, 4.4, 0], b: [0, 8.4, -1.4], n: [0, 1], rung: 0.22, first: 0.22 }, r = rig([stair], [0.1, 4.4, 0.5]); assert.equal(r.L.prompt(), 'Climb up'); r.L.use(); r.go(1, 5); assert.ok(r.p.z < 0.37 - 0.35 * (r.p.y - 4.4) + 0.05, `not over the stair: ${r.p.y} ${r.p.z}`);
-  r.go(1, 60); assert.ok(!r.L.climbing && Math.abs(r.p.y - 8.4) < 0.02 && r.p.z < -1.6, `${r.p.y} ${r.p.z}`); assert.ok(r.far() < 0.12, `moved ${r.far()} m in one frame`); assert.equal(r.L.prompt(), 'Climb down'); r.L.use(); r.go(-1, 60); assert.ok(!r.L.climbing && Math.abs(r.p.y - 4.4) < 0.02, `${r.p.y}`); assert.ok(r.far() < 0.12, `moved ${r.far()} m in one frame`);
+  r.go(1, 60); assert.ok(!r.L.climbing && Math.abs(r.p.y - 8.4) < 0.02 && r.p.z < -1.4 && r.p.z > -1.75, `${r.p.y} ${r.p.z}`); assert.ok(r.far() < 0.12, `moved ${r.far()} m in one frame`); assert.equal(r.L.prompt(), 'Climb down'); r.L.use(); r.go(-1, 60); assert.ok(!r.L.climbing && Math.abs(r.p.y - 4.4) < 0.02, `${r.p.y}`); assert.ok(r.far() < 0.12, `moved ${r.far()} m in one frame`);
   assert.equal(specOf({ kind: 'stair', a: [0, 0, 0], b: [0, 4, -4], n: [0, 1] }), null);
+});
+test('two flights of a fire escape: on the landing it goes on the way one was going, or where one looks; off at the foot nobody stands in the rail', () => {
+  const Z = -16.69, one: LadderMark = { kind: 'fe_stair', a: [-66.46, 4.38, Z], b: [-68.06, 8.58, Z], n: [1, 0], first: 0.22, rung: 0.22 }, two: LadderMark = { kind: 'fe_stair', a: [-68.06, 8.58, Z], b: [-66.46, 12.48, Z], n: [-1, 0], first: 0.22, rung: 0.22 };
+  const p = { x: -66.5, y: 4.38, z: Z, heading: 0 }; let look = 0, jump = 0; const L = new Ladders({ marks: () => [one, two], player: () => p, look: () => look, room: (x, _y, _z, dx) => (dx > 0 ? Math.max(0, -66.2 - x) : Math.max(0, x + 68.4)), place: (x, y, z, h) => { jump = Math.max(jump, Math.hypot(x - p.x, y - p.y, z - p.z)); Object.assign(p, { x, y, z, heading: h }); } });
+  const go = (up: number) => { assert.ok(L.use()); for (let i = 0; i < 6000 && L.climbing; i++) L.update(1 / 60, up); assert.ok(!L.climbing); };
+  assert.equal(L.prompt(), 'Climb up'); go(1); assert.ok(Math.abs(p.y - 8.58) < 0.03, `${p.y}`); assert.equal(L.prompt(), 'Climb up', 'the next flight'); look = -1; assert.equal(L.prompt(), 'Climb down'); look = 0; go(1); assert.ok(Math.abs(p.y - 12.48) < 0.03, `${p.y}`);
+  assert.equal(L.prompt(), 'Climb down'); go(-1); assert.ok(Math.abs(p.y - 8.58) < 0.03 && p.x > -68.4 + 0.33, `${p.x} ${p.y}`); assert.equal(L.prompt(), 'Climb down', 'on the way down'); look = 1; assert.equal(L.prompt(), 'Climb up'); look = 0;
+  go(-1); assert.ok(Math.abs(p.y - 4.38) < 0.03 && p.x < -66.2 - 0.25, `stands at ${p.x}`); assert.ok(jump < 0.13, `moved ${jump} m in one frame`);
 });

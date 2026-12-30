@@ -37,7 +37,8 @@ import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
 import { hashString } from './util/rng';
 import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
-import { LEAD_WALK, LEAD_RESTS, carries } from './anim/walks';
+import { Meal, type MealMoment, type MealPlace } from './Meal';
+import { LEAD_WALK, LEAD_RESTS, LEAD_HABITS, carries } from './anim/walks';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { snapRim } from './heads/rimSnap';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
@@ -367,7 +368,7 @@ export class Character {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
     this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), weight: this.appearance.body.macro.weight, sex: this.appearance.sex > 0.5 ? 'm' : 'f', carry: carries(this.outfit.props), skirt: this.outfit.dress || this.outfit.bottom.kind === 'skirt', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
     // the leads' own walks, and the cast's from their sheets' words (cast.ts); the two with a cane wait for the cane
-    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w); this.animator.restNames = LEAD_RESTS[this.desc.hero ?? ''] ?? []; }
+    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w); this.animator.restNames = LEAD_RESTS[this.desc.hero ?? ''] ?? []; this.animator.ownHabit = LEAD_HABITS[this.desc.hero ?? ''] ?? ''; }
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
@@ -1514,8 +1515,94 @@ export class Character {
       twoBoneIK(up, lo, hand, at, worldPos(lo, _cg).addScaledVector(left, x * 0.3).addScaledVector(_up, -0.35).addScaledVector(f, -0.1), w); const p = hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); hand.quaternion.copy(p.multiply(keep)); hand.updateMatrixWorld(true);
     }
   }
+  /** the right hand at the left cuff, bracelet or ring */
+  private touchHands() {
+    const T = this.animator.touch(); if (T.w < 0.01) return; const f = _v.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), left = _v2.set(f.z, 0, -f.x), h = worldPos(this.bones[JI.hand_l], _ca), hips = worldPos(this.bones[JI.pelvis], _cb);
+    // the left hand first, to the middle, where the other can reach it without leaning over
+    { const x = (h.x - hips.x) * left.x + (h.z - hips.z) * left.z; if (x > 0.07) { const u = this.bones[JI.upperarm_l], l = this.bones[JI.lowerarm_l], hd = this.bones[JI.hand_l], keep = hd.getWorldQuaternion(new THREE.Quaternion()); h.addScaledVector(left, 0.07 - x).addScaledVector(f, 0.05 * Math.min(1, (x - 0.07) / 0.1)); twoBoneIK(u, l, hd, h, worldPos(l, _cg).addScaledVector(left, 0.3).addScaledVector(_up, -0.4), T.w); const p = hd.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); hd.quaternion.copy(p.multiply(keep)); hd.updateMatrixWorld(true); worldPos(hd, h); } }
+    const e = worldPos(this.bones[JI.lowerarm_l], _cb), back = e.sub(h).normalize();
+    const up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r], hand = this.bones[JI.hand_r], keep = hand.getWorldQuaternion(new THREE.Quaternion()), at = _ct.copy(h).addScaledVector(back, T.along).addScaledVector(f, 0.045).addScaledVector(left, -0.085); at.y += 0.02;
+    twoBoneIK(up, lo, hand, at, worldPos(lo, _cg).addScaledVector(left, -0.3).addScaledVector(_up, -0.4), T.w); const p = hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); hand.quaternion.copy(p.multiply(keep)); hand.updateMatrixWorld(true);
+  }
+  /** where the trousers' side is at the hip (their pockets) and the shirt's front at the breastbone, on the drawn body at rest (m) */
+  private cloth: { of: unknown; side: number; /** the front of the hip where the pocket opens */ open: number; y: number; front: number; my: number } | null = null;
+  private clothAt() {
+    const of = this.meshes[0]?.geometry; if (this.cloth?.of === of && this.cloth) return this.cloth; const J = this.asm.joints, y = J[JI.thigh_l * 3 + 1] + 0.01, z0 = J[JI.pelvis * 3 + 2], my = J[JI.neck_01 * 3 + 1] - 0.16; let side = 0.13, open = 0.05, front = J[JI.spine_03 * 3 + 2] + 0.08;
+    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P || /hair/i.test(me.name)) continue; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), v = P.getY(i), z = P.getZ(i); if (x < 0.26 && Math.abs(v - y) < 0.02 && Math.abs(z - z0) < 0.09) side = Math.max(side, x); if (x < 0.025 && Math.abs(v - my) < 0.02) front = Math.max(front, z); } }
+    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P || /hair/i.test(me.name)) continue; for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - y) < 0.025 && Math.abs(Math.abs(P.getX(i)) - side * 0.88) < 0.015) open = Math.max(open, P.getZ(i)); }
+    return (this.cloth = { of, side, open: Math.min(open, z0 + 0.16), y, front, my });
+  }
+  /** a hand turned so that its fingers point along `dir` and its knuckles, little finger to index, along `across` */
+  private turnHand(s: 'l' | 'r', dir: THREE.Vector3, across: THREE.Vector3, w: number) {
+    const hand = this.bones[JI[`hand_${s}`]]; hand.updateMatrixWorld(true); const h = worldPos(hand, _cg), basis = (d: THREE.Vector3, a: THREE.Vector3) => { const x = d.clone().normalize(), z = new THREE.Vector3().crossVectors(x, a).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, new THREE.Vector3().crossVectors(z, x), z)); };
+    const now = basis(worldPos(this.bones[JI[`middle_01_${s}`]], new THREE.Vector3()).sub(h), worldPos(this.bones[JI[`index_01_${s}`]], new THREE.Vector3()).sub(worldPos(this.bones[JI[`pinky_01_${s}`]], new THREE.Vector3()))), was = hand.getWorldQuaternion(new THREE.Quaternion()), to = basis(dir, across).multiply(now.invert()).multiply(was);
+    const p = hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); hand.quaternion.copy(p.multiply(was.slerp(to, w))); hand.updateMatrixWorld(true);
+  }
+  /** what the right hand holds, brought to this person's own mouth: the end of a frank past the thumb, a pretzel's far edge, a cup's rim */
+  private biteHand() {
+    const w = this.animator.placed.mouth; if (w < 0.01) return; const k = this.object.scale.y, q = this.object.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q).normalize(), what = this.prop?.kind;
+    // fingers, knuckles (little finger to index); how far the bite lies from the wrist along fingers, knuckles and out of the palm
+    const [F, K, at] = what === 'cup' ? [rot(0.8, 0.1, 0.45), rot(0.12, 0.86, -0.5), [0.07, 0.046, 0.03]] as const : what === 'pretzel' ? [rot(0.5, 0.4, -0.72), rot(0.1, 0.85, 0.45), [0.13, 0, 0.02]] as const : [rot(0.62, 0.72, 0.1), rot(0.6, 0.0, -0.8), [0.09, 0.08, 0.036]] as const;
+    K.addScaledVector(F, -K.dot(F)).normalize(); const P = new THREE.Vector3().crossVectors(K, F), head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), m = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5).add(new THREE.Vector3(0, -0.068 * k, 0.024 * k).applyQuaternion(head));
+    if (what === 'cup') m.addScaledVector(rot(0, 0.25, 1), 0.034);
+    else m.y -= 0.012 * k;
+    m.addScaledVector(F, -at[0]).addScaledVector(K, -at[1]).addScaledVector(P, -at[2]); const up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r];
+    twoBoneIK(up, lo, this.bones[JI.hand_r], m, worldPos(up, new THREE.Vector3()).addScaledVector(rot(-0.5, -0.8, 0.1), 0.5), w); this.turnHand('r', F, K, w);
+  }
+  /** hands in the trouser pockets, and the fingers at the medal under the shirt: on this body, whatever its hips and chest are */
+  private placeHands() {
+    const P = this.animator.placed, J = this.asm.joints, k = this.object.scale.y, trousers = !this.outfit.outer && !this.outfit.dress && this.outfit.bottom.kind !== 'skirt';
+    if (trousers) for (const s of ['l', 'r'] as const) {
+      const w = P[s]; if (w < 0.01) continue; const x = s === 'l' ? 1 : -1, C = this.clothAt(), hips = this.bones[JI.pelvis], q = hips.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q);
+      const at = worldPos(hips, new THREE.Vector3()).add(rot(x * C.side * 0.9, C.y - J[JI.pelvis * 3 + 1], C.open - J[JI.pelvis * 3 + 2] - 0.01).multiplyScalar(k)), up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]];
+      twoBoneIK(up, lo, this.bones[JI[`hand_${s}`]], at, worldPos(up, new THREE.Vector3()).add(rot(x * 0.42, -0.3, -0.3)), w); /* (the fingers lie along the thigh: it swings, and the hand with it) */ this.bones[JI[`thigh_${s}`]].getWorldQuaternion(q); this.turnHand(s, rot(-x * 0.14, -1, -0.24), rot(-x * 0.5, 0, 1), w);
+    }
+    if (P.medal > 0.01) {
+      const C = this.clothAt(), chest = this.bones[JI.spine_03], q = chest.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q), up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r], dir = rot(0.8, 0.55, -0.22).normalize();
+      const at = worldPos(chest, new THREE.Vector3()).add(rot(-J[JI.spine_03 * 3], C.my - J[JI.spine_03 * 3 + 1], C.front + 0.012 - J[JI.spine_03 * 3 + 2]).multiplyScalar(k)).addScaledVector(dir, -0.15 * k);
+      twoBoneIK(up, lo, this.bones[JI.hand_r], at, worldPos(up, new THREE.Vector3()).add(rot(-0.22, -0.5, -0.05)), P.medal); this.turnHand('r', dir, rot(-0.55, 0.8, 0.1), P.medal);
+    }
+  }
+  private meal: Meal | null = null; private mealTold: ((m: MealMoment) => void) | null = null;
+  /**
+   * He eats at the counter he sits at (Meal.ts): fork, mouth, cup. Returns the meal: every frame after update its `fork` and `cup` are where the things are, `loaded`
+   * whether there is food on the tines; `told` hears bite, mouth, sip, cup_down and done. Null ends it: he lays the fork down first.
+   */
+  eat(place: MealPlace | null, told?: (m: MealMoment) => void) { if (!place) { this.meal?.stop(); return this.meal; } this.mealTold = told ?? null; this.animator.pinch = 0; this.mealClock = this.clock; return (this.meal = new Meal(place, this.yaw)); }
+  private mealClock = 0; private mealLooked = false;
+  private eating() {
+    const dt = this.clock - this.mealClock; this.mealClock = this.clock; const M = this.meal!, k = this.object.scale.y, q = this.object.getWorldQuaternion(new THREE.Quaternion()), left = new THREE.Vector3(1, 0, 0).applyQuaternion(q), ahead = new THREE.Vector3(0, 0, 1).applyQuaternion(q), still = worldPos(this.bones[JI.hand_l], new THREE.Vector3());
+    // the left forearm lies on the counter beside the plate, its hand before it
+    { const e = M.w * M.w * (3 - 2 * M.w), side = M.place.plate.clone().addScaledVector(left, 0.2).addScaledVector(ahead, -0.13); side.y += 0.062 * k; still.lerp(side, e); }
+    // the trunk goes to the food; the neck keeps the face from going down with it
+    const tilt = (j: number, deg: number) => { const b = this.bones[j], pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(left.clone().applyQuaternion(pq.invert()), (deg * Math.PI) / 180)); b.updateMatrixWorld(true); };
+    for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) tilt(j, (M.lean * M.w) / 3); tilt(JI.neck_01, -M.lean * M.w * 0.55);
+    const own = this.lookTarget; if (M.look) this.lookTarget = M.look; this.lookAtLayer(dt); this.mealLooked = true; this.lookTarget = own;
+    const head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), eyes = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5), mouth = eyes.add(new THREE.Vector3(0, -0.068 * k, 0.022 * k).applyQuaternion(head));
+    M.update(dt, mouth); for (const e of M.drain()) this.mealTold?.(e); this.animator.pinch = M.w * (M.held ? 1 : 0.8); this.animator.curl = 1 - this.flatFork; if (this.faceOn) this.setFace({ visemes: M.chew > 0.004 ? { aa: Math.min(1, M.chew * 1.6) } : {}, blinks: true });
+    { const up = this.bones[JI.upperarm_l], lo = this.bones[JI.lowerarm_l], hand = this.bones[JI.hand_l], keep = hand.getWorldQuaternion(new THREE.Quaternion()); twoBoneIK(up, lo, hand, still, worldPos(lo, new THREE.Vector3()).addScaledVector(left, 0.2), 1); hand.quaternion.copy(hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep)); hand.updateMatrixWorld(true); this.turnHand('l', ahead.clone().addScaledVector(left, -0.55).add(new THREE.Vector3(0, 0.28, 0)), left.clone().negate().addScaledVector(ahead, -0.4), M.w); }
+    // the hand about the thing: a fork lies along thumb and first finger, a cup hangs by its handle beside the palm
+    const z = new THREE.Vector3(0, 0, 1).applyQuaternion(M.tool.q), y = new THREE.Vector3(0, 1, 0).applyQuaternion(M.tool.q), cup = M.held === 'cup' || (!M.held && M.tool.p.distanceTo(M.cup.p) < M.tool.p.distanceTo(M.fork.p));
+    this.cupHand += ((cup ? 1 : 0) - this.cupHand) * Math.min(1, dt * 7); const c = this.cupHand;
+    const up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r], hand = this.bones[JI.hand_r], sh = worldPos(up, new THREE.Vector3()), pole = sh.clone().addScaledVector(left, -0.3 * k).add(new THREE.Vector3(0, -0.45 * k, 0)), was = [up, lo, hand].map((b) => b.quaternion.clone()), at = new THREE.Vector3();
+    // round the handle the hand is free to roll: as far as keeps it in line with the forearm (never past 100 degrees)
+    const low = Math.min(1, Math.max(0, 1 - (M.tool.p.y - M.place.plate.y - 0.05) / 0.06)), over = (0.35 + 0.9 * low), across = 1.01 - 0.85 * low * Math.min(1, Math.max(0, 1.5 - Math.abs(z.y) / 0.25)), tip0 = 1.05 * (1 - low), cupF = new THREE.Vector3().crossVectors(z, y).multiplyScalar(Math.cos(tip0)).addScaledVector(y, Math.sin(tip0)), cupK = new THREE.Vector3().crossVectors(cupF, z).multiplyScalar(Math.cos(over)).addScaledVector(z, Math.sin(over)); // (up at the mouth the hand tips up round the handle, or the wrist would have to break)
+    // (near the counter the palm looks down, or the fingers would be in it; a fork lying flat is taken from above, along the fingers)
+    const arm = new THREE.Vector3(), hold = (roll: number) => { const K = y.clone().applyAxisAngle(z, roll), F = new THREE.Vector3().crossVectors(K, z).multiplyScalar(-Math.sin(across)).addScaledVector(z, Math.cos(across)).multiplyScalar(1 - c).addScaledVector(cupF, c).normalize(); return { K: K.lerp(cupK, c).normalize(), F }; };
+    { twoBoneIK(up, lo, hand, M.tool.p, pole, 1); arm.copy(M.tool.p).sub(worldPos(lo, new THREE.Vector3())).normalize(); let best = 9, at = 0; for (let r = -1.7; r <= 1.71; r += 0.1) { const H = hold(r), v = H.F.angleTo(arm) + 0.12 * Math.abs(r) + 3 * low * Math.max(0, H.K.z * H.F.x - H.K.x * H.F.z + 0.9); if (v < best) { best = v; at = r; } } this.gripRoll += (at - this.gripRoll) * (M.w < 0.05 ? 1 : Math.min(1, dt * 6)); }
+    this.flatFork = low * (1 - c) * Math.min(1, Math.max(0, 1.5 - Math.abs(z.y) / 0.25)); const { K, F } = hold(this.gripRoll);
+    const tip = (f: string) => { const a = worldPos(this.bones[JI[`${f}_02_r`]], new THREE.Vector3()), b = worldPos(this.bones[JI[`${f}_03_r`]], new THREE.Vector3()); return b.clone().add(b.clone().sub(a).multiplyScalar(0.8)); };
+    for (let n = 0; n < 3; n++) { this.turnHand('r', F, K, 1); const grip = tip('thumb').add(tip('index')).multiplyScalar(0.5); at.copy(worldPos(hand, new THREE.Vector3())).add(M.tool.p).sub(grip); twoBoneIK(up, lo, hand, at, pole, 1); } this.turnHand('r', F, K, 1);
+    if (M.w < 1) { const e = M.w * M.w * (3 - 2 * M.w); [up, lo, hand].forEach((b, i) => { b.quaternion.copy(was[i].slerp(b.quaternion, e)); b.updateMatrixWorld(true); }); }
+    if (M.done) { this.meal = null; this.animator.pinch = 0; }
+  }
+  private cupHand = 0; private gripRoll = 0; private flatFork = 0;
   private handIK() {
+    if (this.meal) { this.eating(); return; }
     this.foldHands();
+    this.touchHands();
+    this.placeHands();
+    this.biteHand();
     for (const side of ['l', 'r'] as const) {
       const t = this.handTargets[side]; if (!t) continue;
       const up = this.bones[JI[`upperarm_${side}`]], lo = this.bones[JI[`lowerarm_${side}`]], hand = this.bones[JI[`hand_${side}`]];
@@ -1547,6 +1634,7 @@ export class Character {
   private gaze = { on: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, goalY: 0, goalP: 0, chest: 0, vc: 0, ownY: 0, ownP: 0, eye: new THREE.Quaternion(), fresh: true };
   private get stoutness() { return (this.appearance.body.macro as { weight?: number }).weight ?? 0.5; }
   private lookAtLayer(dt: number) {
+    if (this.mealLooked) { this.mealLooked = false; return; } // (eating looks first, so that the fork goes to the mouth where it is)
     const G = this.gaze, head = this.bones[JI.Head], T = this.lookTarget, still = !T && Math.abs(G.yaw) + Math.abs(G.pitch) + Math.abs(G.chest) + Math.abs(G.vy) < 0.004;
     if (still) { G.fresh = true; G.yaw = G.pitch = G.chest = G.vy = G.vp = G.vc = 0; G.eye.identity(); return; }
     head.updateMatrixWorld(true); const f = _v.set(0, 0, 1).applyQuaternion(head.getWorldQuaternion(_cq)), ay = wrapA(Math.atan2(f.x, f.z) - this.yaw), ap = Math.asin(Math.max(-1, Math.min(1, f.y)));
@@ -1654,7 +1742,8 @@ function clampUnderHead(body: THREE.BufferGeometry, head: THREE.BufferGeometry, 
 /** Arm abduction for wide hips / heavy bodies (radians, +Z lifts the left arm away from the body). */
 export function armGirth(a: Appearance): number {
   const m = a.body.macro;
-  return Math.max(0, (m.weight - 0.45) * 0.35 + (1 - m.sex) * 0.05 + (m.muscle - 0.5) * 0.12);
+  // (at most 0.08: past that the arms stand off a big man like a wrestler's; his belly is before him, not beside)
+  return Math.min(0.08, Math.max(0, (m.weight - 0.45) * 0.35 + (1 - m.sex) * 0.05 + (m.muscle - 0.5) * 0.12));
 }
 
 /** Drops a mesh's vertex arrays once it has drawn (uploaded): counts stay (the attribute keeps its count), the index stays

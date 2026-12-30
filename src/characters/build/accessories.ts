@@ -229,8 +229,9 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
   // the frame fits the face: the hinge at the temple (~2.05 eye half-distances out), never past it (oversight board 111b:
   // Marjorie's and Odessa's arms stood ~1.3 head widths wide, floating glasses). Lenses shrink to fit when they would.
   const eh = Math.abs(ff.eyeL[0] - ff.eyeR[0]) / 2, templeX = eh * 2.05;
-  const w = Math.min(0.026 * g.scale * s, templeX - eh - 0.004), h = (g.kind === 'aviator' ? 0.024 : g.kind === 'catEye' ? 0.018 : 0.021) * g.scale * s;
-  const thick = g.kind === 'horn' || g.kind === 'catEye' ? 0.0035 : 0.0016;
+  // (lenses as they were sold: 46 to 52 mm wide, 36 to 42 high, aviators 55; rims 2 to 3 mm in horn, 1 mm in wire. Ours stood 53 by 42 with 3.5 mm rims)
+  const w = Math.min((g.kind === 'aviator' ? 0.0265 : 0.0236) * g.scale * s, templeX - eh - 0.004), h = (g.kind === 'aviator' ? 0.0225 : g.kind === 'catEye' ? 0.0165 : 0.0188) * g.scale * s;
+  const thick = g.kind === 'horn' || g.kind === 'catEye' ? 0.0025 : 0.0011;
   const sh = ctx.subHead;
   const e = sh ? { hx: sh.hx, hz: sh.hz, cz: sh.cz } : headExtents(ctx, ff.eyeL[1]);
   // in front of the eyes, and clear of a substituted head's brow (its face can sit further forward
