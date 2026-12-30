@@ -63,10 +63,17 @@ No shop: 424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 4
 | 900036 | 296 Fifth Avenue | china figures | **THE CHINA SPANIEL** | HE SITS. HE STAYS. $6 | 09:00-17:30, mon-sat |
 | 900038 | 314 Fifth Avenue | pizza *(later)* | **THE LEANING SLICE** | SLICE 40¢ · EAT IT STANDING | 10:00-21:00, daily |
 | 2835 | 321 Fifth Avenue | umbrellas | **THE DRY SPELL** | BUY IT BEFORE IT RAINS | 09:30-18:00, mon-sat |
+| 2834 | 323-325 Fifth Avenue, first of three fronts | sweaters | **MOTH DIVIDENDS** | WOOL IN AUGUST / YOU'LL SEE | 09:30-18:00, mon-sat |
+| 2834 | 323-325 Fifth Avenue, second of three fronts | shoes | **HALF SIZE OFF** | THEY STRETCH / SO DO WE | 09:30-18:00, mon-sat |
+| 2834 | 323-325 Fifth Avenue, third of three fronts | notions | **NO BIG IDEAS** | BUTTONS · PINS / SMALL THINGS | 09:00-17:30, mon-sat |
 | 900068 | 329 Fifth Avenue | Oriental rugs | **THE COMBED FRINGE** | WE COMB THEM. EVERY MORNING | 09:30-18:00, mon-sat |
 | 4130 | 335-339 Fifth Avenue, E 33rd St | souvenirs | **LOOK UP GIFTS** | THE BUILDING, IN EIGHT SIZES | 09:00-21:00, daily |
 | 190 | 1-3 East 35th Street | buttons and trimmings | **POPPED OFF BUTTONS** | ONE MISSING? WE HAVE IT | 09:00-17:30, mon-sat |
 | 3137 | 373 Fifth Avenue, E 35th St | coffee shop | **THE ELEVEN O'CLOCK** | COFFEE 20¢ · SOMETHING WITH IT 35¢ | 06:30-19:00, mon-sat |
+| 1364 | 385 Fifth Avenue, E 36th St, the corner | luggage | **LOST IN TRENTON** | BAGS THAT GET THERE / YOU MIGHT NOT | 09:30-18:00, mon-sat |
+| 1623 | 381-385 Fifth Avenue, white modern front | umbrellas | **LEFT IN CAB** | BUY TWO / LEAVE ONE | 09:30-18:00, mon-sat |
+| 1036 | 381-385 Fifth Avenue, dark iron front | lamps and shades | **ONE BULB SHORT** | LAMPS · SHADES / BULBS EXTRA | 09:30-18:00, mon-sat |
+| 1364 | 385 Fifth Avenue, over the bronze house door | office building (Lisle & Associates, 11th floor) | **PROBITY BLDG** | OFFICES | 08:00-18:00, mon-fri |
 | 4102 | 6-8 East 37th Street | lamps | **SHADES STRAIGHTENED** | WHILE YOU HOLD THE LAMP | 09:30-18:00, mon-sat |
 | 3947 | 16-18 East 30th Street | giftware importer | **CRATE OF BELLS** | TO THE TRADE · EVERY ONE RINGS | 09:00-17:00, mon-fri |
 | 4080 | 273 Fifth Avenue | silverplate | **SILVER PLATITUDES** | TRAYS · CUPS · CONGRATULATIONS | 09:30-17:30, mon-sat |

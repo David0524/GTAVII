@@ -711,6 +711,57 @@
    "days": "mon-sat"
   },
   {
+   "id": "shopsign.east_moth_dividends",
+   "builder": "exteriors 6",
+   "mapIds": [
+    2834
+   ],
+   "address": "323-325 Fifth Avenue, first of three fronts",
+   "trade": "sweaters",
+   "sure": "assumed",
+   "sign": "MOTH DIVIDENDS",
+   "window": "WOOL IN AUGUST / YOU'LL SEE",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_half_size_off",
+   "builder": "exteriors 6",
+   "mapIds": [
+    2834
+   ],
+   "address": "323-325 Fifth Avenue, second of three fronts",
+   "trade": "shoes",
+   "sure": "assumed",
+   "sign": "HALF SIZE OFF",
+   "window": "THEY STRETCH / SO DO WE",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_no_big_ideas",
+   "builder": "exteriors 6",
+   "mapIds": [
+    2834
+   ],
+   "address": "323-325 Fifth Avenue, third of three fronts",
+   "trade": "notions",
+   "sure": "assumed",
+   "sign": "NO BIG IDEAS",
+   "window": "BUTTONS · PINS / SMALL THINGS",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
    "id": "shopsign.east_the_combed_fringe",
    "builder": "exteriors 6",
    "mapIds": [
@@ -778,6 +829,74 @@
    ],
    "days": "mon-sat",
    "food": true
+  },
+  {
+   "id": "shopsign.east_lost_in_trenton",
+   "builder": "exteriors 6",
+   "mapIds": [
+    1364
+   ],
+   "address": "385 Fifth Avenue, E 36th St, the corner",
+   "trade": "luggage",
+   "sure": "assumed",
+   "sign": "LOST IN TRENTON",
+   "window": "BAGS THAT GET THERE / YOU MIGHT NOT",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_left_in_cab",
+   "builder": "exteriors 6",
+   "mapIds": [
+    1623
+   ],
+   "address": "381-385 Fifth Avenue, white modern front",
+   "trade": "umbrellas",
+   "sure": "assumed",
+   "sign": "LEFT IN CAB",
+   "window": "BUY TWO / LEAVE ONE",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_one_bulb_short",
+   "builder": "exteriors 6",
+   "mapIds": [
+    1036
+   ],
+   "address": "381-385 Fifth Avenue, dark iron front",
+   "trade": "lamps and shades",
+   "sure": "assumed",
+   "sign": "ONE BULB SHORT",
+   "window": "LAMPS · SHADES / BULBS EXTRA",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_probity_bldg",
+   "builder": "exteriors 6",
+   "mapIds": [
+    1364
+   ],
+   "address": "385 Fifth Avenue, over the bronze house door",
+   "trade": "office building (Lisle & Associates, 11th floor)",
+   "sure": "assumed",
+   "sign": "PROBITY BLDG",
+   "window": "OFFICES",
+   "hours": [
+    "08:00",
+    "18:00"
+   ],
+   "days": "mon-fri"
   },
   {
    "id": "shopsign.east_shades_straightened",

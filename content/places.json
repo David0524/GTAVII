@@ -97,7 +97,7 @@
       "id": "loc.lisle_office",
       "name": "Lisle & Associates, 11th floor",
       "at": "5th Ave & W 36th St",
-      "side": "west",
+      "side": "east",
       "invented": true,
       "kind": "office",
       "discovery": {
