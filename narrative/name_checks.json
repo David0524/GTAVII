@@ -7256,6 +7256,38 @@
    "link": "",
    "query": "\"No Big Ideas\" New York, any trade",
    "query2": "\"No Big Ideas\" notions sewing buttons shop"
+  },
+  {
+   "name": "LOST IN TRENTON",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Lost in Trenton\" New York, any trade",
+   "query2": "\"Lost in Trenton\" luggage store OR band OR brand"
+  },
+  {
+   "name": "LEFT IN CAB",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Left in Cab\" New York, any trade",
+   "query2": "\"Left in Cab\" umbrellas shop"
+  },
+  {
+   "name": "ONE BULB SHORT",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"One Bulb Short\" New York, any trade",
+   "query2": "\"One Bulb Short\" lamps lighting store"
+  },
+  {
+   "name": "PROBITY BLDG",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Probity Building\" OR \"Probity Bldg\" New York Fifth Avenue office building",
+   "query2": "\"Probity Building\" law offices real estate"
   }
  ]
 }
