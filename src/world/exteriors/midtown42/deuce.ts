@@ -9,7 +9,7 @@ import type { Kit, MatKey } from '../kit';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
 import { BILLS, SHOP_SIGNS as SS } from './bills';
 import { strokeWidth } from '../herald/strokes';
-import { goodsOf, stock } from './stock';
+import { goodsOf, lightOf, stock, type Goods } from './stock';
 import { painted } from './rowSigns';
 import { faceWidth, ink } from './lettering';
 import { blade, bulbs, entrance, glow, hung, marquee, say, shopSign, wash, INK, RED_LETTER, TUBE, wallClock, word, type Hung, type Lod, type P2, type V3 } from './theater';
@@ -56,10 +56,15 @@ export function house(H: House): BuildingSpec {
         k.resetState(); } }),
     proxy: (k, oy, t) => { H.faces.forEach(([a, b]) => { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.grime = 1; k.wall('shadow', 0, L, FOOT, H.h, -0.05); }); if (H.deep) { const [w, e, n, z] = H.deep, P: P2[] = H.id === 'corner660' ? [[e, n], [w, n], ...ARC, [e, z]] : [[e, n], [w, n], [w, z], [e, z]]; P.forEach((p, i) => { if (i) { const q = t.frameFor(p, P[(i + 1) % P.length], oy); k.f = q.fr; k.wall('shadow', 0, q.L, FOOT, H.h, -0.1); } }); k.worldPoly('shadow', [...P.slice(1), P[0]].map(([x, v]): V3 => [x, oy + H.h - 0.6, v]), [0, 1, 0]); } (H.casts ?? []).forEach(([i, s0, s1, out]) => { k.f = t.frameFor(H.faces[i][0], H.faces[i][1], oy).fr; k.box('shadow', s0, s1, 3.7, 5.9, 0, out, ['back']); }); } };
 }
+/** a shop pier after years of use: handbills on most, new over torn */
+export const pasted = (k: Kit, s: number, seed: number) => { k.resetState(); const v = (j: number) => { const q = Math.sin(seed * 78.233 + (j + 90) * 12.9898 + s * 3.71) * 43758.5; return q - Math.floor(q); }; if (v(1) > 0.85) { k.resetState(); return; } for (let j = 0; j < 2 + Math.floor(v(2) * 3); j++) { const w = 0.1 + v(j + 3) * 0.09, x = s - 0.24 + w + v(j + 9) * (0.48 - 2 * w), y = 0.95 + v(j + 15) * 1.0, hh = 0.16 + v(j + 21) * 0.22, c: V3 = ([[0.42, 0.38, 0.28], [0.45, 0.3, 0.08], [0.32, 0.08, 0.06], [0.2, 0.26, 0.3]] as V3[])[Math.floor(v(j + 27) * 4)], d = 0.126 + j * 0.0025, torn = v(j + 33) * 0.12; paint(c, 0.75 + v(j + 39) * 0.2); k.poly('roofkit', [[x - w, y, d], [x + w, y + torn, d], [x + w, y + hh, d], [x - w, y + hh, d]], [0, 0, 1]); if (!LOD || w > 0.13) { paint([0.05, 0.045, 0.045], 1); k.wall('roofkit', x - w * 0.75, x + w * 0.75, y + hh * 0.72, y + hh * 0.86, d + 0.001); k.wall('roofkit', x - w * 0.6, x + w * 0.5, y + hh * 0.5, y + hh * 0.56, d + 0.001); } } k.resetState(); paint(null, 1); };
+/** what a shop throws on the sidewalk: juice stands and arcades most, a shop with only its window lamp little; across from the great marquees (the north side) the shops are the street's light */
+const throwOf = (k: Kit, goods: Goods, seed: number) => (k.f.nz > 0.7 ? 1.7 : 0.6) * (goods === 'food' || goods === 'pinball' ? 1.5 : goods === 'empty' ? 0.3 : 1) * [0.9, 1.15, 1, 0.35, 1.05][lightOf(seed)];
 /** a run of shops: the kit's fronts with a stocked room behind each pane (stock.ts); `signs`: what is written over the bays, from which the goods are chosen;
  *  about one in eight has gone home and pulled the grate down */
 export const shops = (k: Kit, t: FacadeTools, len: number, edges: number[], kinds: number[], salt: number, phase: number, h = G, signs: string[] = []) => { const far = LOD === 2, n = kinds.length, luck = (i: number) => { const v = Math.sin(salt * 917.3 + i * 78.233 + len * 3.71) * 43758.5; return v - Math.floor(v); }, shut = (i: number) => n > 1 && luck(i) < 0.13, door = (i: number) => (shut(i) ? null : { s: (edges[i] + edges[i + 1]) / 2 + (i % 2 ? 0.6 : -0.6), w: 0.95, h: 2.25 });
-  t.shopFloor(k, len, edges, h, 'brick_paint', kinds.map((kindId, i) => ({ unit: far || shut(i) ? null : 'stock', door: door(i), kindId })), true, salt, phase, null); if (far) return;
+  t.shopFloor(k, len, edges, h, 'brick_paint', kinds.map((kindId, i) => ({ unit: far || shut(i) ? null : 'stock', door: door(i), kindId, power: throwOf(k, goodsOf(signs.length ? signs[Math.min(signs.length - 1, Math.floor(((i + 0.5) / n) * signs.length))] : undefined, kindId), luck(i + 50)) })), true, salt, phase, null); if (far) return;
+  edges.forEach((s, i) => pasted(k, s, salt * 91 + i * 7));
   const level = k.f; kinds.forEach((kindId, i) => { const a = edges[i] + 0.275, b = edges[i + 1] - 0.275, seat = t.baySeat(k, a, b, h, null); k.f = { ...level, oy: level.oy + seat }; const q = h - seat;
     if (shut(i)) { k.resetState(); k.grime = 0.8; k.wall('gate', a, b, 0.04, q - 1.2, -0.05); k.grime = 0.7; k.box('iron', a, b, q - 1.36, q - 1.04, -0.28, -0.02, ['back']); for (const [u, v] of [[a, a + 0.07], [b - 0.07, b]]) k.box('iron', u, v, 0, q - 1.2, -0.09, -0.02, ['back', 'top', 'bottom']); }
     else stock(k, a, b, q, goodsOf(signs.length ? signs[Math.min(signs.length - 1, Math.floor(((i + 0.5) / n) * signs.length))] : undefined, kindId), door(i)!.s, luck(i + 50), LOD as Lod); k.f = level; }); k.resetState(); paint(null, 1); };

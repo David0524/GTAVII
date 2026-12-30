@@ -109,7 +109,7 @@ export interface Marquee {
 export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   const c = (M.s0 + M.s1) / 2, y0 = M.y, yb = y0 + 0.34, yt = yb + M.board, y1 = yt + 0.3, plan: P2[] = [[M.s0, 0], [c - M.nose / 2, M.out], [c + M.nose / 2, M.out], [M.s1, 0]];
   if (Math.abs(M.nose - (M.s1 - M.s0)) < 0.2) { plan[1][0] = M.s0; plan[2][0] = M.s1; }
-  glow(k, [c, y0, M.out / 2], [(M.s1 - M.s0 + M.nose) / 4, 0, 0], [0, 0, M.out / 2], [0, -1, 0], [1, 0.76, 0.42], M.bright ?? 3.2); // (hundreds of bare bulbs close together over the sidewalk: the brightest ground in the city, three lit shop windows' worth)
+  glow(k, [c, y0, M.out / 2], [(M.s1 - M.s0 + M.nose) / 4, 0, 0], [0, 0, M.out / 2], [0, -1, 0], [1, 0.76, 0.42], M.bright ?? 4.4); // (hundreds of bare bulbs close together over the sidewalk: the brightest ground in the city, more than four lit shop windows' worth: the walk alternates, bright under a marquee, dim between)
   { const p = plans?.find((q) => !q.marquee); if (p) { p.name = M.name; p.marquee = { a: flat(k, M.s0, 0), b: flat(k, M.s1, 0), out: M.out }; } } // (a front draws its entrances first, then its marquees, in the same order)
   if (M.smooth) smoothUnder(k, plan, M.out, y0, lod); else underBulbs(k, plan, M.out, y0, lod);
   // the roof of the box, tarred and dirty

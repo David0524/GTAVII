@@ -20,6 +20,8 @@ const LIGHTS: { wall: V3; fill: number; lamp: V3; can: number; tube: boolean }[]
   { wall: [0.4, 0.32, 0.26], fill: 0.13, lamp: [0.9, 0.6, 0.3], can: 6.5, tube: false }, { wall: [0.62, 0.6, 0.55], fill: 0.62, lamp: [1.15, 1.12, 0.95], can: 3, tube: true }];
 const rand = (seed: number) => { let q = Math.floor(seed * 2147483) % 2147483647 || 7; return () => ((q = (q * 48271) % 2147483647) / 2147483647); };
 
+/** which of the five kinds of light this seed gets */
+export const lightOf = (seed: number) => Math.floor(rand(seed + 0.37)() * 0.999 * LIGHTS.length);
 /** the room behind one bay: glass from a to b, 0.35 m back in the frame of the bay's own floor; `door`: its middle, kept clear of goods */
 export function stock(k: Kit, a: number, b: number, h: number, goods: Goods, door: number | null, seed: number, lod: Lod) {
   if (lod === 2) return; const r = rand(seed + 0.37), Q = LIGHTS[Math.floor(r() * 0.999 * LIGHTS.length)], top = h - 1.02, back = -3.35, lip = -0.33 /* the glass */, front = -0.42, foot = 0.02; k.resetState();
@@ -28,6 +30,10 @@ export function stock(k: Kit, a: number, b: number, h: number, goods: Goods, doo
   st.spots.push({ p: [(a + b) / 2, top - 0.05, -1.9], to: [(a + b) / 2, 1.2, back], e: Q.can * 1.4 * GAIN });
   // the room: papered or painted walls, a floor in squares, a ceiling with a tube or bulbs
   const W = Q.wall, grid = lod ? 3 : 5; st.sheet([a, foot, back], [b - a, 0, 0], [0, top - foot, 0], grid + 1, 3, (_u, v) => mul(W, v < 0.34 ? 0.55 : 0.9)); st.sheet([a, foot, lip], [0, 0, back - lip], [0, top - foot, 0], 3, 3, mul(W, 0.75)); st.sheet([b, foot, back], [0, 0, lip - back], [0, top - foot, 0], 3, 3, mul(W, 0.75));
+  // the side walls are what a walker sees first: boards or striped paper over a dado, a rail, a few framed things, all a little uneven
+  { const boards = r() < 0.5, m = lod ? 6 : 9, dp = back - lip; for (const [s, n, sd] of [[a + 0.012, 1, 1], [b - 0.012, -1, -1]] as [number, number, number][]) { const P = (u0: number, u1: number, y0: number, y1: number, col: V3, e = 0) => { const p: V3[] = [[s + sd * e, y0, lip + dp * u1], [s + sd * e, y0, lip + dp * u0], [s + sd * e, y1, lip + dp * u0], [s + sd * e, y1, lip + dp * u1]]; st.face(sd > 0 ? p.reverse() : p, [n, 0, 0], col); };
+    for (let i = 0; i < m; i++) { const v = 0.72 + r() * 0.3; P(i / m + 0.006, (i + 1) / m - 0.006, 1.02, top - 0.12, mul(W, boards ? v * 0.92 : i % 2 ? 0.95 : 0.62)); P(i / m + 0.01, (i + 1) / m - 0.01, foot + 0.12, 0.94, mul(boards ? [0.3, 0.19, 0.1] : W, boards ? v : 0.42 * v)); } P(0, 1, 0.94, 1.02, [0.2, 0.12, 0.07], 0.01); P(0, 1, top - 0.12, top, [0.18, 0.15, 0.11], 0.01);
+    for (let u = 0.08 + r() * 0.1; u < 0.85; u += 0.2 + r() * 0.16) { const w = 0.09 + r() * 0.07, y = 1.3 + r() * 0.3, hh = 0.35 + r() * 0.35, c = pick(); P(u, u + w, y, y + hh, [0.12, 0.08, 0.05], 0.015); P(u + 0.01, u + w - 0.01, y + 0.03, y + hh - 0.03, [0.7, 0.64, 0.5], 0.02); P(u + 0.022, u + w - 0.022, y + hh * 0.35, y + hh - 0.07, c, 0.025); } } }
   st.sheet([a, foot, lip], [b - a, 0, 0], [0, 0, back - lip], grid + 2, 4, (u, v) => ((Math.floor(u * (grid + 2)) + Math.floor(v * 4)) % 2 ? [0.2, 0.18, 0.15] : [0.36, 0.33, 0.27])); st.sheet([a, top, back], [b - a, 0, 0], [0, 0, lip - back], grid, 2, [0.5, 0.49, 0.45]);
   k.col = Q.lamp; k.grime = 1; k.uvMap = () => [0, Q.fill > 0.2 ? 9500 : 0]; if (Q.tube) for (const d of [-1.3, -2.5]) k.box('globe', a + 0.35, b - 0.35, top - 0.1, top - 0.05, d - 0.04, d + 0.04, ['back', 'top', 'left', 'right']); else for (let i = 0; i < n; i++) k.lathe('globe', [a + ((i + 0.5) * (b - a)) / n, top - 0.42, -1.5], [0, 1, 0], [[0.02, 0], [0.09, 0.05], [0.09, 0.13], [0.03, 0.2]], 6, [true, false]); k.col = null; k.uvMap = null;
   const free = (s: number, w = 0.2) => door === null || Math.abs(s - door) > 0.62 + w;
