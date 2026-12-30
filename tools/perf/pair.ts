@@ -20,6 +20,9 @@
 import { chromium, type Page } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
+import { FRONTS } from './frontsready';
+/** builds from before fronts came in merged sets: ready when every front that is wanted stands */
+const OLD_FRONTS = `(() => { const T = window.__T74, W = T.world; for (const o of [W, ...Object.values(W)]) if (o && typeof o === 'object' && o.heroes instanceof Map && o.heroIds) { const l = [...o.heroes.values()].filter((h) => !h.gone), w = l.filter((h) => !h.group || !o.heroIds.has(h.id)).map((h) => h.id); return { found: true, fronts: l.length, waiting: w, ready: !w.length && !!W.idle }; } return { found: false, ready: false }; })()`;
 
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const TIER = opt.tier ?? 'low', N = opt.stations || opt.spots ? 2 * (opt.spots?.split(';').length ?? +opt.stations) * +(opt.seg ?? 4) : +(opt.frames ?? 120), SPOTS = opt.spots?.split(';').map((p) => p.split(',').map(Number)), ST = SPOTS?.length ?? +(opt.stations ?? 0), SEG = +(opt.seg ?? (ST ? 4 : 12)), MAIN = +(opt.mainrounds ?? 3), REPS = +(opt.reps ?? 1), HALF = Math.ceil(N / 2);
@@ -79,6 +82,9 @@ let opened = 0; const open = async (name: string, dir: string, q: string, spin: 
 };
 const poses = (k: number) => { if (SPOTS) { const [x, z, yaw] = SPOTS[Math.floor((k % HALF) / SEG)]; return [x, +(1.85 + heightAt(x, z)).toFixed(2), z, yaw, 2]; } const t = ST ? (Math.floor((k % HALF) / SEG) + 0.5) / ST : (k % HALF) / HALF, [x0, z0, h] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)), go = ((k % SEG) * +(opt.step ?? 0)) / (Math.hypot(x2 - x0, z2 - z0) || 1), x = x0 + (x2 - x0) * go, z = z0 + (z2 - z0) * go; return [x, +(h + heightAt(x, z) + 0.15).toFixed(2), z, +(-Math.atan2(x2 - x0, -(z2 - z0)) * 180 / Math.PI).toFixed(1), 2]; };
 /** one block: thaw, two frames thrown away, the timed frames, wait for the renderer to finish, freeze */
+const frontsIn = async (s: Side) => { // ready three times running, or the run is void
+  const t = Date.now(); let ok = 0, f: any; while (Date.now() - t < 300_000) { f = await s.page.evaluate(FRONTS); if (!f.found) f = await s.page.evaluate(OLD_FRONTS); ok = f.ready ? ok + 1 : 0; if (ok === 3) return `${f.fronts}`; await new Promise((r) => setTimeout(r, 1500)); }
+  finished = false; return `NOT READY ${JSON.stringify(f)}`; };
 const block = async (s: Side, ks: number[], night: boolean, real: boolean, settleN = real ? 3 : 6) => {
   const settle = await s.page.evaluate(async ({ pose, night, real, settleN }) => {
     const g = globalThis as any, T = g.__T74; g.__freeze(false); T.worldClock.minutes = night ? 22 * 60 + 30 : 13 * 60; T.setCamera(...pose);
@@ -87,6 +93,7 @@ const block = async (s: Side, ks: number[], night: boolean, real: boolean, settl
     g.__finish = () => { const gl = T.renderer.backend?.gl ?? T.renderer.getContext?.(); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return !!gl; };
     if (settleN > 20) await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(settleN); return g.__finish();
   }, { pose: poses(ks[0]), night, real, settleN });
+  if (settleN > 20 && !opt.nofronts) { const f = await frontsIn(s); console.log(`${s.name} ${night ? 'night' : 'day'} spot ${Math.floor((ks[0] % HALF) / SEG)}: fronts ${f}`); }
   if (!real && settleN < 20 && opt.prof && !opt.noprofiler) { const c = (s as any).cdp ??= await s.page.context().newCDPSession(s.page); if (!(s as any).on) { (s as any).on = true; await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 250 }); (s as any).profs = []; } await c.send('Profiler.start'); }
   const p0 = ticks(s.gpu);
   const F = await s.page.evaluate(async ({ ks, P, night }) => {
