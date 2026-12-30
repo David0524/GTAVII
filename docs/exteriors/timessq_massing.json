@@ -178,7 +178,7 @@
   {
    "building": 920215,
    "new": true,
-   "name": "711-719 Seventh Avenue, 711 Seventh Avenue",
+   "name": "711-715 Seventh Avenue, 711 Seventh Avenue",
    "top": 15.2,
    "ring": [
     [
@@ -198,70 +198,57 @@
      -1993
     ]
    ],
-   "parts": [
-    {
-     "top": 15.2,
-     "ring": [
-      [
-       -594,
-       -2008
-      ],
-      [
-       -571,
-       -2008
-      ],
-      [
-       -571,
-       -1993
-      ],
-      [
-       -594,
-       -1993
-      ]
-     ]
-    },
-    {
-     "top": 14,
-     "ring": [
-      [
-       -594,
-       -2016
-      ],
-      [
-       -571,
-       -2016
-      ],
-      [
-       -571,
-       -2008
-      ],
-      [
-       -594,
-       -2008
-      ]
-     ]
-    },
-    {
-     "top": 10.1,
-     "ring": [
-      [
-       -594,
-       -2024
-      ],
-      [
-       -571,
-       -2024
-      ],
-      [
-       -571,
-       -2016
-      ],
-      [
-       -594,
-       -2016
-      ]
-     ]
-    }
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
+  },
+  {
+   "building": 920224,
+   "new": true,
+   "name": "717 Seventh Avenue, 717 Seventh Avenue",
+   "top": 14,
+   "ring": [
+    [
+     -594,
+     -2016
+    ],
+    [
+     -571,
+     -2016
+    ],
+    [
+     -571,
+     -2008
+    ],
+    [
+     -594,
+     -2008
+    ]
+   ],
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
+  },
+  {
+   "building": 920225,
+   "new": true,
+   "name": "719 Seventh Avenue, 719 Seventh Avenue",
+   "top": 10.1,
+   "ring": [
+    [
+     -594,
+     -2024
+    ],
+    [
+     -571,
+     -2024
+    ],
+    [
+     -571,
+     -2016
+    ],
+    [
+     -594,
+     -2016
+    ]
    ],
    "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
    "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"

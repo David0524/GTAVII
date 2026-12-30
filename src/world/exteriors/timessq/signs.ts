@@ -12,7 +12,8 @@ import { frame, word } from '../midtown42/giants';
 import { strokeWidth } from '../herald/strokes';
 import { bulbWord, faceWidth, ink, neon, wear, writes, type FaceName } from '../midtown42/lettering';
 import { board as plate } from '../midtown42/shadows';
-import { arcades, backRoom, ballroom, burlesque, littleMidnight, row3910, tallHeel } from './trade';
+import { arcades, backRoom, littleMidnight, row3910, tallHeel } from './trade';
+import { arcade, automat, blindArches, cornerSouth, cornerWest, lastCorner, lastCornerNorth, oldThree, oneBay, quoins, saleHouse, stepped, upstairs } from './west46';
 import { halfPastVeal, looseLaces, mattress, underTheWall } from './shops';
 import { bulbs, glow, marquee, say, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
 
@@ -99,14 +100,16 @@ const record: Draw = (k, L, lod) => {
   line(k, 'THE GLASS ELEVATORS', m, y1 - 2.3, 1.7, L - 1.4, lod === 2 ? 'gothic' : 'show', [0.85, 0.82, 0.74], lod, 0.75); if (lod < 2) line(k, 'TWO FLOORS DOWN', m, y0 + 0.9, 1.6, L - 1.4, 'block', [0.85, 0.55, 0.12], lod, 0.75);
 };
 /** beside the Victoria: white on black, an unamused sheep */
-const sheep: Draw = (k, L, lod) => { field(k, 0.4, L - 0.4, 15.6, 27, 0.4, BLACK, 0.1); rim(k, 0.3, L - 0.3, 15.5, 27.1, 0.3, 0.2, IRON); k.uvMap = () => [0, 0]; const m = L / 2, n = lod === 2 ? 7 : 20, F = (p: P2[], c: V3, e: number) => flat(k, m, 22.6, p, 0.45 + e * 0.02, c); for (let i = 0; i < 9; i++) F(oval(Math.cos(i * 0.7) * 2, Math.sin(i * 0.7) * 1.7 + 0.4, 1, 1, n), WHITE, 1); F(oval(0, 0, 2.2, 1.9, n), WHITE, 2); F(oval(0, -0.4, 1.15, 1.7, n), [0.12, 0.11, 0.1], 3); for (const q of [-1, 1]) { F(oval(q * 0.45, 0.2, 0.26, 0.13, n), WHITE, 4); F(oval(q * 0.45, 0.16, 0.1, 0.1, 8), BLACK, 5); F(oval(q * 1.6, 0.35, 0.65, 0.24, n), [0.12, 0.11, 0.1], 2); } k.uvMap = null; line(k, 'SHEEP BOARD OF AMERICA', m, 17.9, 1.5, L - 2, 'gothic', WHITE, lod, 0.6); line(k, 'IT ITCHES BECAUSE IT CARES', m, 16.4, 0.95, L - 2, 'gothic', WHITE, lod, 0.6); };
-const embassy: Draw = (k, _L, lod, t) => { marquee(k, { s0: 2.2, s1: 11.8, out: 3.4, nose: 9.6, y: 3.7, board: 1.9, lines: lines(lod, 'SEVEN SLOW PUNCHES', 'CRANE OWES TIGER'), blind: 0, name: 'EMBASSY', tube: TUBE.white, enamel: [0.5, 0.49, 0.46], trim: [0.4, 0.4, 0.38], bright: 1.4 }, lod, t); };
+const sheep: Draw = (k, L, lod) => { lattice(k, 0.6, L - 0.6, 12.2, 26, 0, lod); field(k, 0.4, L - 0.4, 15.6, 27, 0.4, BLACK, 0.1); rim(k, 0.3, L - 0.3, 15.5, 27.1, 0.3, 0.2, IRON); k.uvMap = () => [0, 0]; const m = L / 2, n = lod === 2 ? 7 : 20, F = (p: P2[], c: V3, e: number) => flat(k, m, 22.6, p, 0.45 + e * 0.02, c); for (let i = 0; i < 9; i++) F(oval(Math.cos(i * 0.7) * 2, Math.sin(i * 0.7) * 1.7 + 0.4, 1, 1, n), WHITE, 1); F(oval(0, 0, 2.2, 1.9, n), WHITE, 2); F(oval(0, -0.4, 1.15, 1.7, n), [0.12, 0.11, 0.1], 3); for (const q of [-1, 1]) { F(oval(q * 0.45, 0.2, 0.26, 0.13, n), WHITE, 4); F(oval(q * 0.45, 0.16, 0.1, 0.1, 8), BLACK, 5); F(oval(q * 1.6, 0.35, 0.65, 0.24, n), [0.12, 0.11, 0.1], 2); } k.uvMap = null; line(k, 'SHEEP BOARD OF AMERICA', m, 17.9, 1.5, L - 2, 'gothic', WHITE, lod, 0.6); line(k, 'IT ITCHES BECAUSE IT CARES', m, 16.4, 0.95, L - 2, 'gothic', WHITE, lod, 0.6); };
+const embassy: Draw = (k, _L, lod, t) => { marquee(k, { s0: 0.3, s1: 7.2, out: 3.4, nose: 6.9, y: 3.7, board: 1.9, lines: lines(lod, 'SEVEN SLOW PUNCHES', 'CRANE OWES TIGER'), blind: 0, name: 'EMBASSY', tube: TUBE.white, enamel: [0.5, 0.49, 0.46], trim: [0.4, 0.4, 0.38], bright: 1.4 }, lod, t); };
 /** two narrow painted boards, five storeys high, on the actors' union's house */
 const tall = (x: number, words: string[], c: V3, pen: V3): Draw => (k, _L, lod) => { field(k, x, x + 4, 12, 34, 0.4, c, 0.35); rim(k, x, x + 4, 12, 34, 0.35, 0.18, IRON); if (lod < 2) words.forEach((w, i) => line(k, w, x + 2, 31 - i * 2.1, 1.35, 3.4, 'gothic', pen, lod, 0.5)); };
 const palace: Draw = (k, L, lod, t) => { marquee(k, { s0: 0.6, s1: L - 0.6, out: 3.8, nose: L - 1.2, y: 3.8, board: 1.9, lines: lines(lod, 'LORELEI'), blind: 0, name: 'PALACE', tube: TUBE.gold, enamel: [0.2, 0.13, 0.03], trim: [0.42, 0.34, 0.16], bright: 1.8 }, lod, t); };
 const lorelei: Draw = (k, L, lod) => { field(k, 0.5, L - 0.5, 9.5, 30, 0.4, [0.62, 0.55, 0.42], 0.5); rim(k, 0.4, L - 0.4, 9.4, 30.1, 0.35, 0.2, [0.4, 0.33, 0.15]); line(k, 'LORELEI', L / 2, 20, 2.2, L - 1.6, 'deco', [0.3, 0.02, 0.05], lod, 0.5); line(k, 'PALACE', L / 2, 12, 1.4, L - 2, 'gothic', BLACK, lod, 0.5); };
 /** Howard Yawnson's at the corner of W 46th: tomato and cream */
-const yawnson: Draw = (k, L, lod) => { const a = L - 21, b = L - 0.4; field(k, a, b, 5.4, 9, 0.6, CREAM, 0.8); rim(k, a, b, 5.4, 9, 0.5, 0.18, RED); line(k, "HOWARD YAWNSON'S", (a + b) / 2, 6.9, 1.5, b - a - 1.4, 'chrome', [0.55, 0.06, 0.03], lod, 0.7); line(k, 'ONE FLAVOR, MANY COLORS', (a + b) / 2, 5.8, 0.7, b - a - 3, 'gothic', [0.55, 0.06, 0.03], lod, 0.7); };
+const yawnsonBand = (k: Kit, a: number, b: number, lod: Lod) => { field(k, a, b, 4.4, 6.25, 0.6, [0.03, 0.085, 0.06], 0.1); rim(k, a, b, 4.4, 6.25, 0.5, 0.1, RED); tubes(k, "HOWARD YAWNSON'S", (a + b) / 2, 5.0, 1.05, b - a - 1, [1.45, 0.3, 0.1], lod, 'chrome', 0.7); if (lod < 2) line(k, 'ONE FLAVOR, MANY COLORS', (a + b) / 2, 4.56, 0.32, b - a - 3, 'gothic', CREAM, lod, 0.68); };
+const yawnson: Draw = (k, L, lod) => yawnsonBand(k, 0.4, L + 0.5, lod);
+const yawnsonWest: Draw = (k, L, lod) => yawnsonBand(k, -0.45, L - 3.7, lod);
 
 /** 1514-1530 Broadway after two color photographs of 1974 and 1975 from W 44th Street (vintag.es, 'Times Square, 1974' and '1975') and research 1's of spring 1975
  *  (997.json): the store's name again and again in red tubes, a clock inside its last letter at the north end, half of the script line dark, the Criterion's marquee under it toward W 45th, a band of running lamps along the top, on the roof a gin bottle
@@ -147,14 +150,28 @@ const BWAY: P2[] = [[-633, -1806], [-638.2, -1833.8]];
 const LIST: Sign[] = [
   { id: 'ts_sign_arcades', group: 'row1970', game: 1970, name: 'Quarter Past, Movies 25¢, Tranquil Acres', a: [-623.6, -1607.8], b: [-623.6, -1622.3], y: [0, 7.3], draw: arcades },
   { id: 'ts_sign_row3910', group: 'row3910', game: 3910, name: 'The Warm Towel, The Copper Garter, The Peacock Row', a: [-557.8, -1615.9], b: [-550.2, -1588.7], y: [0, 8], draw: row3910 },
-  { id: 'ts_sign_burlesk', group: 'ts_w46b', game: 920210, name: 'Last Glove', a: [-653.6, -1897], b: [-655.4, -1904], y: [0, 14], draw: burlesque },
-  { id: 'ts_sign_ballroom', group: 'ts_w46c', game: 920211, name: 'Two Left Feet Ballroom', a: [-655.4, -1904], b: [-660.4, -1924], y: [5, 11], draw: ballroom },
   { id: 'ts_sign_shops1440', group: 'row1440', game: 1440, name: 'Small Change, Last Gasp Cameras, Well Heeled', a: [-589.91, -1781.75], b: [-581.91, -1733.76], y: [2.9, 6.3], draw: underTheWall },
   { id: 'ts_sign_laces_w', group: 'ts_1552', game: 920203, name: 'Loose Laces', a: [-595, -1891], b: [-595, -1882.5], y: [0.9, 4.9], draw: looseLaces },
   { id: 'ts_sign_laces_s', group: 'ts_1552', game: 920203, name: 'Loose Laces', a: [-595, -1882.5], b: [-579, -1882.5], y: [0.9, 4.9], draw: looseLaces },
   { id: 'ts_sign_mattress', group: 'ts_1568', game: 920214, name: 'Mattress Savings Bank', a: [-595, -1945.5], b: [-595, -1920], y: [1, 5.5], draw: mattress },
-  { id: 'ts_sign_veal', group: 'ts_w46a', game: 920209, name: 'Half Past Veal', a: [-681, -1882.5], b: [-650, -1882.5], y: [0.9, 11.8], draw: halfPastVeal },
-  { id: 'ts_sign_heel', group: 'ts_711', game: 920215, name: 'The Tall Heel', a: [-594, -2024], b: [-594, -2016], y: [0, 9], draw: tallHeel },
+  { id: 'ts_sign_veal', group: 'ts_1560', game: 920204, name: 'Half Past Veal', a: [-595, -1897.4], b: [-595, -1891], y: [0.9, 11.8], draw: halfPastVeal },
+  { id: 'ts_sign_corner_s', group: 'ts_w46a', game: 920209, name: 'Last Glove', a: [-681, -1882.5], b: [-650, -1882.5], y: [3.5, 14.7], draw: cornerSouth },
+  { id: 'ts_sign_corner_w', group: 'ts_w46a', game: 920209, name: 'Last Glove', a: [-650, -1882.5], b: [-653.6, -1897], y: [0, 14.7], draw: cornerWest },
+  { id: 'ts_sign_yawnson_w', group: 'ts_w46a', game: 920209, name: "Howard Yawnson's", a: [-650, -1882.5], b: [-653.6, -1897], y: [4.3, 6.3], draw: yawnsonWest },
+  { id: 'ts_sign_sale', group: 'ts_w46b', game: 920210, name: 'Public sale; Swell, Swell, Swell', a: [-653.6, -1897], b: [-655.4, -1904], y: [0, 16.3], draw: saleHouse },
+  { id: 'ts_sign_automat', group: 'ts_w46c', game: 920211, name: 'Hoarder & Hart Automat', a: [-655.4, -1904], b: [-660.4, -1924], y: [0, 14.3], draw: automat },
+  { id: 'ts_sign_arcade', group: 'ts_w46e', game: 920216, name: 'Arcade; Ferry to Nowhere', a: [-660.4, -1924], b: [-662, -1930], y: [3.8, 15.7], draw: arcade },
+  { id: 'ts_sign_bellwether', group: 'ts_w46d', game: 920212, name: 'The Bellwether, shoes, boards', a: [-662, -1930], b: [-666, -1945.5], y: [0, 21.1], draw: lastCorner },
+  { id: 'ts_sign_bellwether_n', group: 'ts_w46d', game: 920212, name: 'Shoes, boards', a: [-666, -1945.5], b: [-705, -1945.5], y: [3.7, 21.1], draw: lastCornerNorth },
+  { id: 'ts_front_711', group: 'ts_711', game: 920215, name: 'Three old houses', a: [-594, -2008], b: [-594, -1993], y: [5.5, 15.3], draw: oldThree },
+  { id: 'ts_front_717', group: 'ts_717', game: 920224, name: 'White tile, one bay', a: [-594, -2016], b: [-594, -2008], y: [5, 14.3], draw: oneBay },
+  { id: 'ts_front_719', group: 'ts_719', game: 920225, name: 'Papaya Baron', a: [-594, -2024], b: [-594, -2016], y: [0, 11.5], draw: stepped },
+  { id: 'ts_front_1580e', group: 'ts_island', game: 920219, name: 'Blind arches', a: [-625, -1990], b: [-625, -2023], y: [5.2, 13.7], draw: blindArches },
+  { id: 'ts_front_1580w', group: 'ts_island', game: 920219, name: 'Blind arches', a: [-661, -2023], b: [-652, -1990], y: [5.2, 13.7], draw: blindArches },
+  { id: 'ts_sign_ballroom', group: 'ts_island', game: 920219, name: 'Two Left Feet Ballroom', a: [-625, -1990], b: [-625, -2023], y: [5, 12.5], draw: upstairs },
+  { id: 'ts_quoins_w', group: 'ts_1560', game: 920204, name: 'Corner stones', a: [-586, -1912], b: [-586, -1891], y: [15, 56], draw: quoins },
+  { id: 'ts_quoins_s', group: 'ts_1560', game: 920204, name: 'Corner stones', a: [-586, -1891], b: [-540, -1891], y: [15, 56], draw: quoins },
+  { id: 'ts_sign_heel', group: 'ts_717', game: 920224, name: 'The Tall Heel', a: [-594, -2016], b: [-594, -2008], y: [0, 9], draw: tallHeel },
   { id: 'ts_sign_midnight', group: 'ts_711', game: 920215, name: 'The Little Midnight, Sweden on Seventh', a: [-594, -2008], b: [-594, -1993], y: [0, 11.3], draw: littleMidnight },
   { id: 'ts_sign_backroom', group: 'ts_island', game: 920219, name: 'Back Room Books', a: [-625, -1990], b: [-625, -2023], y: [0, 4.6], draw: backRoom },
   { id: 'ts_sign_confused', group: 'row1970', game: 1970, seat: [[-624, -1576]], name: 'Confused Edison', a: [-625.4, -1566.5], b: [-625.4, -1587], y: [21, 29.5], draw: confused },
@@ -176,7 +193,7 @@ const LIST: Sign[] = [
   { id: 'ts_sign_record_w', group: 'ts_w47', game: 920206, name: 'The Glass Elevators', a: [-596, -1980], b: [-596, -1961], y: [9.5, 29.5], draw: lit(record, (L) => [0.3, L - 0.3, 9.5, 29.5, 0.5]) },
   { id: 'ts_sign_record_s', group: 'ts_w47', game: 920206, name: 'The Glass Elevators', a: [-596, -1961], b: [-577, -1961], y: [9.5, 29.5], draw: lit(record, (L) => [0.3, L - 0.3, 9.5, 29.5, 0.5]) },
   { id: 'ts_sign_sheep', group: 'ts_w46a', game: 920209, name: 'Sheep Board of America', a: [-667, -1882.5], b: [-650, -1882.5], y: [15.5, 27], draw: sheep },
-  { id: 'ts_sign_yawnson', group: 'ts_w46a', game: 920209, name: "Howard Yawnson's", a: [-681, -1882.5], b: [-650, -1882.5], y: [5, 9], draw: yawnson },
+  { id: 'ts_sign_yawnson', group: 'ts_w46a', game: 920209, name: "Howard Yawnson's", a: [-681, -1882.5], b: [-650, -1882.5], y: [4.3, 6.3], draw: yawnson },
   { id: 'ts_sign_embassy', group: 'ts_1560', game: 920204, name: 'Embassy', a: [-595, -1905], b: [-595, -1891], y: [3.7, 34], draw: embassy },
   { id: 'ts_sign_union1', group: 'ts_1560', game: 920204, name: 'Shrink to Fit', a: [-595, -1905], b: [-595, -1891], y: [12, 34], draw: lit(tall(1, ['SHRINK', 'TO', 'FIT.', 'THEN', 'SHRINK', 'AGAIN'], [0.5, 0.4, 0.14], [0.05, 0.08, 0.2]), () => [1, 5, 12, 34, 0.4], false, [0.5, 0.4, 0.14]) },
   { id: 'ts_sign_union2', group: 'ts_1560', game: 920204, name: "Howard Yawnson's", a: [-595, -1905], b: [-595, -1891], y: [12, 34], draw: lit(tall(6.2, ['HOWARD', "YAWNSON'S", 'ONE', 'FLAVOR,', 'MANY', 'COLORS'], [0.56, 0.5, 0.38], [0.5, 0.05, 0.03]), () => [6.2, 10.2, 12, 34, 0.4], false, [0.56, 0.5, 0.38]) },
