@@ -9,6 +9,7 @@
  * the 1900s loft (paired windows, stone base, piers), the low taxpayer, the 1920s office tower (stone base, brick piers without a break, a
  * stone crown) and the postwar slab (ribbon windows between bands of brick or enamelled steel). By 1974 a third of the cornices are gone.
  */
+import { GRANITE, type FootSpec } from './towerFoot';
 import type { BuildingSpec, FaceSpec, FloorSpec, HeadStyle } from './facade';
 import type { MatKey } from './kit';
 import type { RowFront } from './rowFronts';
@@ -19,7 +20,7 @@ export type RowType = 'rowhouse' | 'castiron' | 'tenement' | 'loft' | 'taxpayer'
 /** real reflectances (linear) turned into multipliers on a set's own clean colour (materials.ts) */
 const on = (base: V3) => (c: V3): V3 => [c[0] / base[0], c[1] / base[1], c[2] / base[2]];
 /** 1974 paint over old brick: cream gone grey, ox-blood, battleship grey, ochre, dirty white, landlord's brown */
-const PAINT: V3[] = ([[0.4, 0.37, 0.29], [0.24, 0.09, 0.07], [0.23, 0.235, 0.23], [0.35, 0.26, 0.15], [0.46, 0.44, 0.39], [0.19, 0.13, 0.1]] as V3[]).map(on([0.095, 0.105, 0.08]));
+export const PAINT: V3[] = ([[0.4, 0.37, 0.29], [0.24, 0.09, 0.07], [0.23, 0.235, 0.23], [0.35, 0.26, 0.15], [0.46, 0.44, 0.39], [0.19, 0.13, 0.1]] as V3[]).map(on([0.095, 0.105, 0.08]));
 /** shopfront enamel: the set's mid green, cream, ox-blood, near-black green, blue-grey, brown */
 export const ENAMEL: V3[] = ([[0.075, 0.118, 0.088], [0.3, 0.27, 0.2], [0.17, 0.05, 0.04], [0.05, 0.062, 0.053], [0.09, 0.11, 0.13], [0.13, 0.085, 0.055]] as V3[]).map(on([0.075, 0.118, 0.088]));
 /** cornice and cast-iron paint, plain albedos on the 'paint' set (its own fine chips; the shopfront set's big ones read as rot over a
@@ -32,7 +33,7 @@ const BRICKS: V3[] = [[1, 1, 1], [0.82, 0.78, 0.8], [1.04, 0.96, 0.94], [0.88, 0
 const SHOPS: Record<number, { kind: number; stair: 'a' | 'b' }> = { 1197: { kind: 21, stair: 'a' }, 2442: { kind: 16, stair: 'b' }, 3587: { kind: 6, stair: 'a' }, 1923: { kind: 5, stair: 'b' }, 3409: { kind: 2, stair: 'a' } };
 const LOBBY = 13;
 
-export interface RowPrev { type: RowType; wall: number; pieces: string }
+export interface RowPrev { type: RowType; wall: number; pieces: string; /** the half of the shop styles its outer shops use (shopStyle.ts) */ side?: 0 | 1; /** awnings hung on the row so far, at most */ awn?: number }
 export function rowType(f: RowFront): RowType {
   const w = Math.max(...f.faces.map((q) => Math.hypot(q[2] - q[0], q[3] - q[1])));
   if (f.year >= 1946 && f.h > 20) return 'slab';
@@ -67,6 +68,8 @@ export function rowSpec(f: RowFront, prev?: RowPrev): RowPrev & { spec: Building
   let heads = headsFor(); for (let i = 0; i < 12 && prev?.pieces === `${heads}+${crown}`; i++) heads = headsFor();
   if (prev?.pieces === `${heads}+${crown}`) crown = crown === 'bracket' ? 'parapet' : 'bracket';
   const cornice = { h: type === 'loft' ? 1.5 : crown === 'parapet' ? 0.8 : 1.05 + rnd() * 0.3, proj: crown === 'parapet' ? 0.1 : type === 'loft' ? 0.8 : 0.55 + rnd() * 0.25, ...(wall === 5 || wall === 6 ? { frieze: WALL, corbel: WALL, cap: WALL } : { corbel: wall === 2 ? 'brick' as MatKey : WALL }) };
+  // two lofts of three keep the deep cornice they were built with, 1.0 to 1.4 m out on brackets (crown.ts): stone or terracotta as the wall, painted sheet metal on brick
+  const deep = type === 'loft' && crown === 'corbel' && f.id % 3 ? { h: 2.1, proj: 1.0 + (f.id % 5) * 0.1, cap: wall === 2 ? 'paint' as MatKey : WALL, deep: { pitch: 1.0 + (f.id % 4) * 0.15 } } : null; if (deep) Object.assign(cornice, deep);
   const rest = f.h - shopH - cornice.h, nUp = Math.max(1, Math.round(rest / (type === 'loft' ? 3.9 : 3.65)));
   // storeys shorten going up; the piano nobile keeps its height
   const w0 = Array.from({ length: nUp }, (_, i) => (type === 'loft' ? 1 : 1.12 - (0.22 * i) / Math.max(1, nUp - 1))), sum = w0.reduce((a, b) => a + b, 0);
@@ -96,7 +99,10 @@ export function rowSpec(f: RowFront, prev?: RowPrev): RowPrev & { spec: Building
   });
   const kinds = SHOPS[f.id] ? [SHOPS[f.id].kind] : f.faces.flatMap((q) => q[4].map((d) => d[2])), blades = kinds.includes(1) ? [0] : kinds.includes(14) ? [2] : kinds.includes(16) ? [3] : f.id % 6 === 1 ? [1] : [];
   const xs = f.faces.flatMap((q) => [q[0], q[2]]), zs = f.faces.flatMap((q) => [q[1], q[3]]);
-  return { type, wall, pieces: `${heads}+${crown}`, spec: {
+  const side = (prev?.side === undefined ? f.id % 2 : 1 - prev.side) as 0 | 1;
+  const awn = prev?.awn ?? f.id * 3, more = f.faces.reduce((n, q) => n + Math.ceil(Math.hypot(q[2] - q[0], q[3] - q[1]) / 6) + 1, 0);
+  return { type, wall, side, awn: awn + Math.min(more, 5), pieces: `${heads}+${crown}`, spec: {
+    shopSide: side, awnings: awn,
     id: `row${f.id}`, name: `${f.address || 'corner'} (${type})`, address: f.address, gameId: f.id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces',
     lots: [...f.lots.map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4] })), ...f.fills.map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: 0, fill: true }))],
     floors, cornice, crown, heads, tint, roofH: f.h, reveal: type === 'castiron' ? 0.28 : 0.2, faces, blades, phase: f.id % 6,
@@ -121,9 +127,14 @@ function tallSpec(f: RowFront, type: 'tower' | 'slab', rnd: () => number, prev?:
     floors.push(tower ? { kind: 'paired', h, mat: stone ? STONE : WALL, trim: STONE, w: Math.min(1.25, bay / 2 - 0.62), sill: 0.8, head: h - 0.7, surround: false, ...(belt ? { courseAbove: 0.42 } : {}) }
       : { kind: 'single', h, mat: WALL, trim: 'paint', w: bay - 0.28, sill: 1.0, head: h - 0.42, surround: false });
   }
-  const faces: FaceSpec[] = f.faces.map((q) => { const L = Math.hypot(q[2] - q[0], q[3] - q[1]); return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', bay, margin: Math.min(tower ? 0.6 : 0.3, L * 0.06), shopBay: L < 5 ? L : 4.2, doors: q[4].map((d) => ({ s: d[0], w: Math.max(0.95, d[1]), kindId: d[2] || undefined })) }; });
+  // a wide front without one street door in interiors' index is no row of shops: a lobby front instead (towerFoot.ts)
+  const foot = (L: number): FootSpec => (tower ? L > 20 && f.id % 2 ? { kind: 'arcade' } : { kind: 'granite', stone: GRANITE[(['black', 'red', 'gray'] as const)[f.id % 3]] } : { kind: 'glass' });
+  const faces: FaceSpec[] = f.faces.map((q) => { const L = Math.hypot(q[2] - q[0], q[3] - q[1]); return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', bay, margin: Math.min(tower ? 0.6 : 0.3, L * 0.06), shopBay: L < 5 ? L : 4.2, ...(L > 12 && !q[4].length ? { foot: foot(L) } : {}), doors: q[4].map((d) => ({ s: d[0], w: Math.max(0.95, d[1]), kindId: d[2] || undefined })) }; });
   const xs = f.faces.flatMap((q) => [q[0], q[2]]), zs = f.faces.flatMap((q) => [q[1], q[3]]), P2 = (a: number, b: number): [number, number] => [a, b];
-  return { type, wall, pieces: `${type}+${wall}`, spec: {
+  const side = (prev?.side === undefined ? f.id % 2 : 1 - prev.side) as 0 | 1;
+  const awn = prev?.awn ?? f.id * 3, more = f.faces.reduce((n, q) => n + Math.ceil(Math.hypot(q[2] - q[0], q[3] - q[1]) / 6) + 1, 0);
+  return { type, wall, side, awn: awn + Math.min(more, 5), pieces: `${type}+${wall}`, spec: {
+    shopSide: side, awnings: awn,
     id: `row${f.id}`, name: `${f.address || 'corner'} (${type})`, address: f.address, gameId: f.id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces',
     lots: [...f.lots.map((q) => ({ a: P2(q[0], q[1]), b: P2(q[2], q[3]), from: q[4] })), ...f.fills.map((q) => ({ a: P2(q[0], q[1]), b: P2(q[2], q[3]), from: 0, fill: true }))],
     floors, cornice: tower ? { h: crownH, proj: 0.4, frieze: STONE, corbel: STONE, cap: STONE } : { h: crownH, proj: 0.08, frieze: WALL, corbel: WALL, cap: 'paint' }, crown: 'corbel', heads: 'lintel', tint, roofH: f.h, reveal: tower ? 0.24 : 0.12, faces, blades: [], phase: f.id % 6,
