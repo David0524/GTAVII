@@ -16,7 +16,8 @@
   "use": "House over a shop",
   "front": {
    "material": "Gray-painted brick",
-   "layout": "Four storeys, three bays of plain sash, a dark metal cornice; same height as its neighbors to the east"
+   "layout": "Four storeys, three bays of plain sash, a dark metal cornice; same height as its neighbors to the east",
+   "1930": "Same four floors, three bays, cornice; painted pale then too."
   },
   "sides": "-",
   "shops1974": [],
@@ -29,12 +30,21 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711695f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711695f-a",
+    "date": "1930",
+    "shows": "North side of W 23rd, 273 to 265, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Year",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has an invented five-storey tenement; the photograph shows one of a row of four-storey houses.",
@@ -59,7 +69,8 @@
   "use": "Two houses over shops",
   "front": {
    "material": "Tan-painted brick",
-   "layout": "Four storeys, six bays of plain sash in one flat front, metal cornice, two shops with a house door between"
+   "layout": "Four storeys, six bays of plain sash in one flat front, metal cornice, two shops with a house door between",
+   "1930": "Same six bays in two houses, four floors, metal cornice; the west one pale, the east one bare brick then."
   },
   "sides": "-",
   "shops1974": [],
@@ -72,12 +83,21 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711695f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711695f-a",
+    "date": "1930",
+    "shows": "North side of W 23rd, 273 to 265, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Height in 1974: about 14 m by the storeys",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has a low shop of two storeys; the 9 m of today's survey is after a later rebuilding.",
@@ -102,7 +122,8 @@
   "use": "House over a shop",
   "front": {
    "material": "Brick with the paint coming off in patches, black iron on storey 2",
-   "layout": "Four storeys, three bays, a square showroom window on storey 2, metal cornice"
+   "layout": "Four storeys, three bays, a square showroom window on storey 2, metal cornice",
+   "1930": "Same four floors and three bays with an iron showroom floor over the shop; awnings at every window."
   },
   "sides": "-",
   "shops1974": [],
@@ -115,12 +136,21 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711695f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711695f-a",
+    "date": "1930",
+    "shows": "North side of W 23rd, 273 to 265, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Height in 1974: about 14 m by the storeys",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has two storeys; the 7.7 m survey is of today.",
@@ -235,7 +265,8 @@
   "use": "Domestic Relations Court on the insurance map of 1999 (reprinted in LP-2060); use in 1974 not proven",
   "front": {
    "material": "Gray stone and brick, a pale flat panel of the 1950s or 60s over the lowest two storeys",
-   "layout": "Eight storeys, seven bays of single windows, a band at every storey, bracketed cornice"
+   "layout": "Eight storeys, seven bays of single windows, a band at every storey, bracketed cornice",
+   "1928": "Same banded stone front with single and paired windows; the two lowest floors still had their stone doorway and shop windows, without the pale panel."
   },
   "sides": "East wall painted white at the top.",
   "shops1974": [],
@@ -248,12 +279,21 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711678f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711678f-a",
+    "date": "16 June 1928",
+    "shows": "W 23rd, north side, from 237 to Seventh Avenue",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Was the panelled base there in 1974?",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Height right; the modern panelled base is missing.",
@@ -808,8 +848,8 @@
   "name": null,
   "built": "1920 (city tax record, not checked)",
   "demolished": null,
-  "heightM": null,
-  "storeys": "4 or 5 (dark, not countable surely)",
+  "heightM": 12.5,
+  "storeys": "4 (the front is dark; a fifth is not ruled out)",
   "footprint": null,
   "use": "Loft or commercial building",
   "front": {
@@ -838,7 +878,8 @@
   "verdictWhy": "The map has a building of 19.0 m here, without a front of its own yet. The 1980s photo of old lot 67 shows a lower dark-brick building of 4 or 5 stories; the map may be a floor or so high.",
   "grade": null,
   "visibility": 0.016,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "heightSource": "Estimate, 12 to 14: four floors and a parapet, reaching a little above the fourth window row of the apartment house beside it on the 1980s photo. 12.2 m fits. The 19.0 m of the map is today's building, altered in 2013."
  },
  {
   "lot": {

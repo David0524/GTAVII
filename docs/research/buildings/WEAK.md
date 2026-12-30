@@ -71,15 +71,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 720 | 465-467 West 22nd Street |  | 1979 | C | wrong front |
 | 720 | 473-475 West 22nd Street |  | 1981 | C | not compared |
 | 720 | 477 West 22nd Street |  | 1981 | C | not compared |
-| 720 | 426 West 23rd Street |  | 1978 | C | not compared |
-| 720 | 438 West 23rd Street |  | 1983 | C | not compared |
-| 720 | 442 West 23rd Street |  | 1981 | C | not compared |
-| 720 | 444 West 23rd Street |  | 1981 | C | not compared |
-| 720 | 446 West 23rd Street |  | 1981 | C | not compared |
-| 720 | 448 West 23rd Street |  | 1980 | C | not compared |
-| 720 | 450 West 23rd Street |  | 1981 | C | not compared |
-| 720 | 452 West 23rd Street |  | 1983 | C | not compared |
-| 720 | 464 West 23rd Street |  | 1978 | C | not compared |
 | 722 | 241-243 Ninth Avenue, corner of W 25th |  | 1979 | C | not compared |
 | 722 | 406 West 25th Street |  | 1985 | C | not compared |
 | 722 | 408 West 25th Street |  | 1985 | C | not compared |
@@ -121,7 +112,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 749 | 348 West 26 Street |  | 1983 | C | not compared |
 | 753 | 336 Ninth Avenue |  | 1985 | C | not compared |
 | 753 | 359 West 29th Street |  | 1977 | C | not compared |
-| 753 | 355 West 29th Street |  | 1977 | C | not compared |
 | 753 | 311 West 29th Street |  | 1985 | C | not compared |
 | 753 | 391 Eighth Avenue |  | 1985 | C | not compared |
 | 753 | 304 West 30th Street |  | 1985 | C | not compared |
@@ -154,9 +144,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 771 | 213 West 21st Street |  | 1982 | C | not compared |
 | 771 | 246 West 22nd Street |  | 1982 | C | not compared |
 | 772 | 208-214 West 23rd Street |  | 1979 | C | wrong front |
-| 772 | 240-242 West 23rd Street |  | 1984 | C | wrong front |
-| 772 | 244-246 West 23rd Street |  | 1982 | C | wrong front |
-| 772 | 264 West 23rd Street |  | 1983 | C | wrong front |
 | 772 | 236 Eighth Avenue, corner of W 22nd |  | 1984 | C | not compared |
 | 772 | 261 West 22nd Street |  | 1981 | C | not compared |
 | 772 | 235 West 22nd Street | 1974 |  | C | not compared |
@@ -166,8 +153,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 773 | 230 West 24th Street |  | 1975 | C | not compared |
 | 773 | 232 West 24th Street |  | 1975 | C | not compared |
 | 773 | 262-264 West 24th Street |  | 1984 | C | not compared |
-| 774 | 245 West 24th Street |  | 1978 | C | not compared |
-| 774 | 241 West 24th Street |  | 1978 | C | not compared |
 | 774 | 278 West 25th Street |  | 1980 | C | wrong front |
 | 775 | 302 Eighth Avenue |  | 1983 | C | not compared |
 | 775 | 304 Eighth Avenue |  | 1984 | C | not compared |
@@ -182,7 +167,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 776 | 231 West 26th Street | 1981 |  | E | not compared |
 | 779 | 382 Eighth Avenue, corner of W 29th |  | 1980 | C | not compared |
 | 779 | 252 West 30th Street |  | 1985 | D | not compared |
-| 780 | 402 Eighth Avenue, corner of W 30th |  | 1983 | C | not compared |
 | 780 | 204-212 West 31st Street | 1974 |  | D | wrong building |
 | 787 | 241-245 West 37th Street |  | 1985 | C | wrong front |
 | 787 | 512 Seventh Avenue, corner of W 38th |  | 1985 | C | ok |

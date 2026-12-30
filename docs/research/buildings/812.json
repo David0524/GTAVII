@@ -9,13 +9,13 @@
   "name": null,
   "built": "1906 (city tax record, not checked)",
   "demolished": null,
-  "heightM": null,
-  "storeys": "17 (city tax record; not countable in the photo)",
+  "heightM": 53,
+  "storeys": "16 or 17: 14 window rows countable on the 1926 photo above a tall base of two levels (city tax record 17)",
   "footprint": null,
   "use": "Lofts over shops",
   "front": {
-   "seventhAvenue": "Rusticated stone base of about three floors, brick shaft with groups of three windows, a stone-colored terracotta top of about four floors with piers, a heavy projecting cornice.",
-   "west36th": "Same design, long side."
+   "seventhAvenue": "From the top: a row of short windows under the heavy cornice; three rows in pale terracotta with piers; a belt; one brick row; a belt; eight brick rows with groups of three windows and single windows between; one row in banded stone; a very tall banded stone base with canopies at the corner.",
+   "west36th": "Same design. A wing of about 25 m, then an open gap, then a second wing with the same top."
   },
   "sides": null,
   "shops1974": [],
@@ -46,7 +46,8 @@
   "verdict": "wrong front",
   "verdictWhy": "The game draws 13 floors of brick. The 1926 photo shows about 16 or 17 (city 17), with a pale terracotta top and a deep cornice.",
   "grade": 2,
-  "visibility": 0.14
+  "visibility": 0.14,
+  "heightSource": "Worked out from the 1926 photo 709772f-a: both fronts in perspective, scaled by the avenue front of 28.3 m. Result 53 m with the cornice, give or take 3. The game's map says 54."
  },
  {
   "lot": {

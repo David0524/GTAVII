@@ -997,7 +997,9 @@
   "photos": [],
   "records": [],
   "confidence": "E",
-  "openQuestions": [],
+  "openQuestions": [
+   "Height: no photo shows this front, its floors could not be counted. An old figure of 36.6 m would be 3.05 m a floor for 12 floors, low for a loft of 1910. The map has 49.7 m (3493) and 55.8 m (3073); keep the map until a photo is found."
+  ],
   "verdict": "not compared",
   "verdictWhy": "No photograph found. The game draws 14 and 12 floors.",
   "grade": null,

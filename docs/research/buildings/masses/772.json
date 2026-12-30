@@ -71,7 +71,7 @@
    "address": "254 West 23rd Street",
    "built": 1920,
    "storeys": 4,
-   "confidence": "C",
+   "confidence": "B",
    "outlineFrom": "city footprint record",
    "heightFrom": "city footprint record",
    "heightCertain": true,

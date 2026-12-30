@@ -260,7 +260,8 @@
   "footprint": null,
   "use": "Tenement or flats",
   "front": {
-   "all": "Red brick with pale stone bands, a many-sided bay running up the front, flat cornice."
+   "all": "Red brick with pale stone bands, a many-sided bay running up the front, flat cornice.",
+   "1932": "Same front: the many-sided bay with pale bands up the whole height, projecting beyond the row to the east."
   },
   "sides": null,
   "shops1974": [],
@@ -273,11 +274,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711938f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711938f-a",
+    "date": "15 May 1932",
+    "shows": "North side of W 29th west from 333",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 16.1 m here, without a front of its own yet. About five stories; height fits.",
   "grade": null,

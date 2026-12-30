@@ -417,7 +417,8 @@
   "use": "Stores below, flats above",
   "front": {
    "seventhAvenue": "Narrow front, brown brick, fire escape.",
-   "west22nd": "Plain brown brick side with a few small windows under dark awnings, a dark awning over the entrance."
+   "west22nd": "Plain brown brick side with a few small windows under dark awnings, a dark awning over the entrance.",
+   "1927 and 1939": "Four floors, two bays toward the avenue, a projecting cornice round the corner, the long side nearly blank with one big painted (1939: framed) advertisement."
   },
   "sides": null,
   "shops1974": [],
@@ -430,11 +431,29 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709709f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709709f-a",
+    "date": "25 August 1927",
+    "shows": "Northeast corner of Seventh Avenue and W 22nd",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709714f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709714f-b",
+    "date": "1939",
+    "shows": "The same corner from the southwest",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "The side wall has more windows in the 1980s than in 1939, and no cornice: when this was changed is not found"
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 11.7 m here, without a front of its own yet. The height fits the stories.",
   "grade": null,
@@ -456,7 +475,8 @@
   "footprint": null,
   "use": "Walk-up over a restaurant",
   "front": {
-   "seventhAvenue": "Dark brick, three bays of single windows on floors 2 to 4, black fire escape, plain top; restaurant canopy over the shop."
+   "seventhAvenue": "Dark brick, three bays of single windows on floors 2 to 4, black fire escape, plain top; restaurant canopy over the shop.",
+   "1927 and 1939": "Same four floors and three bays, painted pale then, plain thin cornice, no fire escape on the front yet."
   },
   "sides": null,
   "shops1974": [],
@@ -469,11 +489,29 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709709f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709709f-a",
+    "date": "25 August 1927",
+    "shows": "Northeast corner of Seventh Avenue and W 22nd",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709714f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709714f-b",
+    "date": "1939",
+    "shows": "The same corner from the southwest",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "The map has a building of 10.7 m here, without a front of its own yet. The photo shows 4 stories; the map is about a floor low.",
   "grade": 2,
@@ -495,7 +533,8 @@
   "footprint": null,
   "use": "Commercial building",
   "front": {
-   "seventhAvenue": "Narrow front covered by painted shapes and signs above a shop floor; details lost in glare."
+   "seventhAvenue": "Narrow front covered by painted shapes and signs above a shop floor; details lost in glare.",
+   "1927": "Clear view of what the 1980s photo hides in glare: brick, three bays, three window rows over the shop, shutters, thin cornice."
   },
   "sides": null,
   "shops1974": [],
@@ -508,13 +547,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709709f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709709f-a",
+    "date": "25 August 1927",
+    "shows": "Northeast corner of Seventh Avenue and W 22nd",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Story count",
-   "Year built: the record says 1950"
+   "Year built: the record says 1950",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 17.2 m here, without a front of its own yet. The photo is too washed out to count; the map looks high, probably copying the later building (record now 6 floors, alteration 2009).",

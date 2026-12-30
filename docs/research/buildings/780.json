@@ -16,7 +16,8 @@
   "use": "Bar with rooms above",
   "front": {
    "eighthAvenue": "Old corner house in cream masonry with a rounded corner bay, small single windows, a heavy dark cornice; white painted pub front.",
-   "west30th": "Long side with a row of windows on each floor."
+   "west30th": "Long side with a row of windows on each floor.",
+   "1938": "Same: pale stone-colored front with stone blocks at the windows, round corner bay, heavy dark cornice; a bar at the corner and an upright sign ROOMS."
   },
   "sides": null,
   "shops1974": [],
@@ -29,12 +30,21 @@
     "date": "1983-88",
     "shows": "The corner and both fronts",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710143f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710143f-a",
+    "date": "1938",
+    "shows": "Corner house from the southwest",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Bar name in 1974"
+   "Bar name in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 10.9 m here, without a front of its own yet. Height fits three floors.",
@@ -967,8 +977,8 @@
   "name": null,
   "built": "1925 (city tax record, not checked)",
   "demolished": null,
-  "heightM": 23.6,
-  "heightSource": "the game's map (city footprint data, today)",
+  "heightM": 15.7,
+  "heightSource": "Estimate, about 15 to 16.5: four floors on the 1980s photo, the lower two tall. The 23.6 m of the map is today's building, altered in 2003 and listed with 6 floors. 12.2 m is too low for this front.",
   "storeys": 4,
   "footprint": null,
   "use": "Bar with lofts above",

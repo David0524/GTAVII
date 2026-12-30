@@ -1733,7 +1733,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Rusticated basement with arched openings."
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Rusticated basement with arched openings.",
+   "1929": "Same narrow five-story house, three close bays under segment heads, cornice a step higher than the next house."
   },
   "sides": null,
   "shops1974": [],
@@ -1746,6 +1747,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -1759,8 +1768,10 @@
     "says": "22.3 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 22.3 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -1786,7 +1797,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Narrow two-bay house: deeply rusticated first floor with round arches, long parlor windows with curved hoods, two floors above, bracketed cornice."
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Narrow two-bay house: deeply rusticated first floor with round arches, long parlor windows with curved hoods, two floors above, bracketed cornice.",
+   "1929": "Same: banded ground floor with round arches, hooded windows, flat bracketed cornice."
   },
   "sides": null,
   "shops1974": [],
@@ -1799,6 +1811,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -1812,8 +1832,10 @@
     "says": "20.5 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 20.5 m here, without a front of its own yet. That height fits the 4 levels counted.",
   "grade": null,
@@ -1836,7 +1858,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Two narrow houses, four bays together: rusticated arched first floor, hooded long windows above, one cornice."
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Two narrow houses, four bays together: rusticated arched first floor, hooded long windows above, one cornice.",
+   "1929": "Same: banded ground floor with round arches, hooded windows, flat bracketed cornice."
   },
   "sides": null,
   "shops1974": [],
@@ -1849,6 +1872,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -1862,8 +1893,10 @@
     "says": "21.3 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 21.3 m here, without a front of its own yet. That height fits the 4 levels counted.",
   "grade": null,
@@ -1886,7 +1919,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Brick above a rusticated brownstone basement."
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Brick above a rusticated brownstone basement.",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -1899,6 +1933,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -1912,8 +1962,10 @@
     "says": "19.9 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 19.9 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -1936,7 +1988,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Brick above a rusticated brownstone basement."
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Brick above a rusticated brownstone basement.",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -1949,6 +2002,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -1962,8 +2031,10 @@
     "says": "21.1 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 21.1 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -1986,7 +2057,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Brick front."
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Brick front.",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -1999,6 +2071,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2012,8 +2100,10 @@
     "says": "21.4 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 21.4 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2039,7 +2129,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. "
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. ",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2052,6 +2143,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2065,8 +2172,10 @@
     "says": "22.0 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 22.0 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2089,7 +2198,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. "
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. ",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2102,6 +2212,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2115,8 +2241,10 @@
     "says": "22.0 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 22.0 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2142,7 +2270,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. "
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. ",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2155,6 +2284,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2168,8 +2313,10 @@
     "says": "21.6 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 21.6 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2195,7 +2342,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. "
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. ",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2208,6 +2356,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2221,8 +2385,10 @@
     "says": "21.5 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 21.5 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2248,7 +2414,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Its cornice stands a little higher than its neighbors'; a high iron stair rises to the parlor floor."
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Its cornice stands a little higher than its neighbors'; a high iron stair rises to the parlor floor.",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2261,6 +2428,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2274,9 +2457,10 @@
     "says": "17.9 m today"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The city height (17.9 m) is lower than the neighbors', though the report and photo show a slightly taller house"
+   "The city height (17.9 m) is lower than the neighbors', though the report and photo show a slightly taller house",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. That height fits the 5 levels counted.",
@@ -2303,7 +2487,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. "
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. ",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2316,6 +2501,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2329,8 +2530,10 @@
     "says": "21.7 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 21.7 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2356,7 +2559,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Large arched former entrance over the basement door."
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Large arched former entrance over the basement door.",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2369,6 +2573,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2382,8 +2602,10 @@
     "says": "18.1 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2409,7 +2631,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. "
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. ",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2422,6 +2645,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2435,8 +2674,10 @@
     "says": "22.0 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 22.0 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2459,7 +2700,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. "
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. ",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2472,6 +2714,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2485,8 +2743,10 @@
     "says": "18.0 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 18.0 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2509,7 +2769,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. "
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. ",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2522,6 +2783,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2535,8 +2812,10 @@
     "says": "18.7 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 18.7 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2559,7 +2838,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. "
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. ",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2572,6 +2852,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2585,8 +2881,10 @@
     "says": "19.5 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 19.5 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2609,7 +2907,8 @@
   "footprint": null,
   "use": "Rowhouse, by the 1980s let as apartments or rooms",
   "front": {
-   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Brown stone with carved window surrounds."
+   "west23rd": "Seen across 23rd Street in a pale, washed-out photo. Four floors over a raised basement; three bays, segmental-arched or flat-lintelled windows, one continuous dark bracketed cornice along the row. Brown stone with carved window surrounds.",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2622,6 +2921,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2635,8 +2950,10 @@
     "says": "18.3 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 18.3 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
@@ -2941,7 +3258,8 @@
   "footprint": null,
   "use": "Row house",
   "front": {
-   "west23rd": "White or cream painted front, three windows to a floor with segmental-arched heads, lintels shaved flat, sills with brackets, Italianate bracketed cornice. Basement smooth, its windows square; stoop removed, the old doorway made into a round-arched window."
+   "west23rd": "White or cream painted front, three windows to a floor with segmental-arched heads, lintels shaved flat, sills with brackets, Italianate bracketed cornice. Basement smooth, its windows square; stoop removed, the old doorway made into a round-arched window.",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -2954,6 +3272,22 @@
     "date": "1983-88",
     "shows": "Seen across W 23rd with its neighbors",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -2963,10 +3297,11 @@
     "says": "No. 464: smooth basement, stoop removed, entrance turned into a round-arched window, lintels shaved, cornice in good condition"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The tax record gives an alteration in 1978; the 1981 report already shows the state described",
-   "Which house in the small photo is No. 464 rests on the order of the row"
+   "Which house in the small photo is No. 464 rests on the order of the row",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. Height fits.",
@@ -2993,7 +3328,8 @@
   "footprint": null,
   "use": "Row house",
   "front": {
-   "west23rd": "Gray-brown stucco scored like brownstone blocks, all window trim gone, three identical windows to a floor with six-over-six sashes, air conditioners, cornice with its western brackets missing. No stoop; entrance through the basement."
+   "west23rd": "Gray-brown stucco scored like brownstone blocks, all window trim gone, three identical windows to a floor with six-over-six sashes, air conditioners, cornice with its western brackets missing. No stoop; entrance through the basement.",
+   "1929 and 1930": "Part of the unbroken row down to Tenth Avenue: even height, the long line of cornices, a stoop at each house. Seen from both ends at a slant, so the row is proved, not the details of this one front."
   },
   "sides": null,
   "shops1974": [],
@@ -3006,6 +3342,22 @@
     "date": "1983-88",
     "shows": "Seen across W 23rd with its neighbors",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711708f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711708f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Ninth Avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -3015,8 +3367,10 @@
     "says": "No. 466 almost totally altered: stucco front, no stoop, no window surrounds, only the cornice original"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 20.6 m here, without a front of its own yet. Somewhat tall for this house but within reason.",
   "grade": null,
@@ -3081,7 +3435,8 @@
   "front": {
    "tenthAvenue": "Long side: brick painted very dark, sash windows in even rows, fire escapes, a taller rear part with smaller paired windows.",
    "west23rd": "Former brownstone house with its detail removed; no cornice (1981 report: a high blank parapet), stoop gone.",
-   "base": "Glass sidewalk cafe with a white fascia along Tenth Avenue."
+   "base": "Glass sidewalk cafe with a white fascia along Tenth Avenue.",
+   "1930": "Same corner house, same windows and fire escapes. The brick was pale then and a bracketed cornice ran round the top; the taller part on the avenue was there already."
   },
   "sides": null,
   "shops1974": [],
@@ -3094,6 +3449,14 @@
     "date": "1983-88",
     "shows": "Tenth Avenue side and part of the W 23rd side",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711728f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711728f-a",
+    "date": "3 June 1930",
+    "shows": "The whole south side of W 23rd from Tenth Avenue, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -3103,10 +3466,12 @@
     "says": "No. 470 renovated 1978-79: stuccoed and painted dark brown, ground floor boarded, sidewalk cafe added; detail had already been removed; converted to flats (Adelphi Hotel) after 1885"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Color of the walls in 1974: the dark paint is from 1978-79",
-   "Ground floor use in 1974"
+   "Ground floor use in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "When the brick was painted dark and the cornice of the corner part was taken off (between 1930 and the 1980s)"
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. Height fits.",

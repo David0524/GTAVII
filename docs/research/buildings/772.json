@@ -177,7 +177,8 @@
   "use": "Lofts over a shop",
   "front": {
    "material": "Dark brick or metal, sooty",
-   "layout": "Five storeys over the full 7.9 m: one wide band of windows a storey, a flat dark band under each, a thin cornice"
+   "layout": "Five storeys over the full 7.9 m: one wide band of windows a storey, a flat dark band under each, a thin cornice",
+   "1929": "Same front: one wide window band a floor between dark bands, set between a four-story house on the east and the tall hotel on the west."
   },
   "sides": "East wall bare and pale over the low corner building.",
   "shops1974": [],
@@ -198,12 +199,21 @@
     "date": "1983-88",
     "shows": "Filed as lot 52, but shows the light-panelled building at the corner of a street, probably part of lot 47",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711679f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711679f-a",
+    "date": "18 July 1929",
+    "shows": "South side of W 23rd west from Seventh Avenue",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Color of the front",
-   "The light-panelled building between the corner and No. 206: part of lot 47, date not known"
+   "The light-panelled building between the corner and No. 206: part of lot 47, date not known",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Height and storeys right; the game has a tenement with single windows, the real front has one wide window band a storey.",
@@ -318,7 +328,8 @@
   "use": "Lofts over a shop",
   "front": {
    "material": "Dark front, probably cast iron and brick, painted dark (gray-green in 2022 and 2025)",
-   "layout": "Eight storeys, three bays of coupled wide sash per storey between slim piers, a band under every storey, small finials on the parapet, no cornice in the 1980s"
+   "layout": "Eight storeys, three bays of coupled wide sash per storey between slim piers, a band under every storey, small finials on the parapet, no cornice in the 1980s",
+   "1931": "Same front: three bays of triple windows between narrow piers, small urns standing on the top."
   },
   "sides": "East wall bare over the synagogue, brick and stucco.",
   "shops1974": [],
@@ -331,12 +342,21 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small and dark",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711684f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711684f-a",
+    "date": "6 March 1931",
+    "shows": "240 to 248 W 23rd from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Which storeys are iron",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Height and storeys right; the game's front has two-window bays and heavy fire escapes.",
@@ -364,7 +384,8 @@
   "use": "Lofts over shops",
   "front": {
    "material": "Brick with pale terra cotta or stone dressing",
-   "layout": "Four bays. Storey 2 a full-width showroom floor under a cornice; 3 and 4 square-headed pairs; 5 under round arches, a pale band; 6 square; 7 a row of round arches; a deep plain metal cornice"
+   "layout": "Four bays. Storey 2 a full-width showroom floor under a cornice; 3 and 4 square-headed pairs; 5 under round arches, a pale band; 6 square; 7 a row of round arches; a deep plain metal cornice",
+   "1931": "Same front to the detail: round arches on the top floor and again on floor 4, a full-width window floor over the shop, deep cornice. A tall water tank on iron legs stood on the roof."
   },
   "sides": "Higher than No. 248.",
   "shops1974": [],
@@ -377,12 +398,21 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small and dark",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711684f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711684f-a",
+    "date": "6 March 1931",
+    "shows": "240 to 248 W 23rd from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Brick color",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game has a nine-storey tenement: storeys too many, no arches.",
@@ -410,7 +440,8 @@
   "use": "Lofts over a shop",
   "front": {
    "material": "Iron and glass front, painted pale",
-   "layout": "Six storeys, one wide window band a storey; fire escape over the whole width with ladders falling to the right; metal cornice"
+   "layout": "Six storeys, one wide window band a storey; fire escape over the whole width with ladders falling to the right; metal cornice",
+   "1931": "Same front: one wide window band a floor, fire escape across it, bracketed cornice; a printed sign band over the shop."
   },
   "sides": "West wall bare above No. 250, plastered pale.",
   "shops1974": [],
@@ -423,12 +454,29 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small and dark",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711684f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711684f-a",
+    "date": "6 March 1931",
+    "shows": "240 to 248 W 23rd from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711693f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711693f-a",
+    "date": "6 March 1931",
+    "shows": "South side of W 23rd from 248 to Eighth Avenue, from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Paint in 1974",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game has eight storeys and a plain tenement front.",
@@ -453,7 +501,8 @@
   "use": "Hall or bank: a windowless front with one great opening",
   "front": {
    "material": "Smooth gray stone or concrete panels",
-   "layout": "A flat wall without cornice; right of the middle one tall recessed opening with a glazed wall in it, a small framed sign at the left"
+   "layout": "A flat wall without cornice; right of the middle one tall recessed opening with a glazed wall in it, a small framed sign at the left",
+   "1931": "A small two-story brick building and an open yard behind a wall. The blank front of the 1980s is later."
   },
   "sides": "Lower than No. 248.",
   "shops1974": [],
@@ -466,18 +515,27 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small and dark",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711693f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711693f-a",
+    "date": "6 March 1931",
+    "shows": "South side of W 23rd from 248 to Eighth Avenue, from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "confidence": "C",
   "openQuestions": [
    "Use in 1974: not known",
-   "Records say altered 1973: is this front of that year?"
+   "Records say altered 1973: is this front of that year?",
+   "When the blank front was built: after March 1931, before the 1980s photo"
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has an invented five-storey tenement (stand-in).",
   "grade": 1,
   "visibility": 0.029,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -496,7 +554,8 @@
   "use": "Shop below, rooms above",
   "front": {
    "material": "Brown brick, stone hoods, cream-painted showroom storey",
-   "layout": "Three bays; storeys 3 and 4 sash windows under bracketed hoods, dark metal cornice; storey 2 one wide window of five panes in a cream frame"
+   "layout": "Three bays; storeys 3 and 4 sash windows under bracketed hoods, dark metal cornice; storey 2 one wide window of five panes in a cream frame",
+   "1931": "Same upper floors, three bays under stone hoods, cornice. A high stoop led to the parlor floor then; the showroom window came later."
   },
   "sides": "Party walls.",
   "shops1974": [],
@@ -509,11 +568,21 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small and dark",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711693f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711693f-a",
+    "date": "6 March 1931",
+    "shows": "South side of W 23rd from 248 to Eighth Avenue, from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Year: the hoods look like the 1860s or 70s, records say 1920"
+   "Year: the hoods look like the 1860s or 70s, records say 1920",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "When stoop and parlor floor gave way to the showroom floor (between 1931 and the 1980s)"
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has an invented one-storey shop (stand-in).",
@@ -538,7 +607,8 @@
   "use": "Row of old houses joined behind shops and a showroom floor",
   "front": {
    "material": "Gray-painted brick",
-   "layout": "Two parts, the west one a little higher: three storeys of single windows in uneven widths, some boarded, no cornice; under them a dark continuous showroom storey and shop fronts"
+   "layout": "Two parts, the west one a little higher: three storeys of single windows in uneven widths, some boarded, no cornice; under them a dark continuous showroom storey and shop fronts",
+   "1931": "Other fronts stood here: 256 was a tall narrow loft of seven floors with arched windows, 258 to 262 were four- and five-story houses with cornices and stoops. The flat gray front of the 1980s is a later rebuilding."
   },
   "sides": "The lot reaches through to W 22nd.",
   "shops1974": [],
@@ -551,11 +621,20 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small and dark",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711693f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711693f-a",
+    "date": "6 March 1931",
+    "shows": "South side of W 23rd from 248 to Eighth Avenue, from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "How many of the shops were open in 1974"
+   "How many of the shops were open in 1974",
+   "When 256 to 262 were rebuilt as one flat gray front: after March 1931, before the 1980s photo"
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has a cast-iron loft.",
@@ -580,7 +659,8 @@
   "use": "House over a shop",
   "front": {
    "material": "Gray-painted brick or brownstone",
-   "layout": "Three bays, five storeys, segment-headed windows with small sills, flat metal cornice; shop with a red signboard in the 1980s, house door at the left"
+   "layout": "Three bays, five storeys, segment-headed windows with small sills, flat metal cornice; shop with a red signboard in the 1980s, house door at the left",
+   "1931": "Same narrow five-story house with segment-headed windows and cornice; a stoop then."
   },
   "sides": "Party walls.",
   "shops1974": [],
@@ -593,11 +673,20 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small and dark",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711693f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711693f-a",
+    "date": "6 March 1931",
+    "shows": "South side of W 23rd from 248 to Eighth Avenue, from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Storeys and height right; the game's windows and cornice are a guess.",
@@ -625,7 +714,8 @@
   "use": "House over two shop storeys",
   "front": {
    "material": "White-painted brick",
-   "layout": "Three bays of square-headed sash on storeys 3 to 5, a wide four-part window on storey 2, a heavy dark metal cornice"
+   "layout": "Three bays of square-headed sash on storeys 3 to 5, a wide four-part window on storey 2, a heavy dark metal cornice",
+   "1931": "Same house, five floors, heavy dark cornice."
   },
   "sides": "West wall against No. 254 Eighth Avenue, rough dark brick.",
   "shops1974": [],
@@ -638,11 +728,20 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small and dark",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711693f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711693f-a",
+    "date": "6 March 1931",
+    "shows": "South side of W 23rd from 248 to Eighth Avenue, from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Storeys right; no showroom window, wrong color.",
@@ -1089,7 +1188,8 @@
   "footprint": null,
   "use": "House or small apartment house",
   "front": {
-   "west22": "Pale painted front, two or three bays of single windows on the two upper floors, dark cornice, grey painted parlor floor. The bare pale side wall faces an open fenced yard to the east. No fire escape seen."
+   "west22": "Pale painted front, two or three bays of single windows on the two upper floors, dark cornice, grey painted parlor floor. The bare pale side wall faces an open fenced yard to the east. No fire escape seen.",
+   "1933": "One of an even row: three bays, two upper floors over a tall parlor floor and basement, dark cornice running along the row, high stoops with iron rails, dormers on the roofs."
   },
   "sides": "Bare pale side wall to the east over a fenced yard.",
   "shops1974": [],
@@ -1102,12 +1202,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711608f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711608f-a",
+    "date": "20 April 1933",
+    "shows": "North side of W 22nd from 267 to Eighth Avenue",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "4 or 5 stories: the base is hidden by a car, fence and shrubs"
+   "4 or 5 stories: the base is hidden by a car, fence and shrubs",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 13.7 m here, without a front of its own yet. The photo shows 3 levels above a hidden ground floor; the height fits 4.",
@@ -1421,7 +1530,8 @@
   "footprint": null,
   "use": "Row house",
   "front": {
-   "west22": "Pale cream painted front, two bays of tall windows, plain flat parapet, round-headed ground-floor openings. A dark set-back structure shows on the roof. No fire escape."
+   "west22": "Pale cream painted front, two bays of tall windows, plain flat parapet, round-headed ground-floor openings. A dark set-back structure shows on the roof. No fire escape.",
+   "1931": "Same height and openings, west end of the pale three-story row; the row cornice still ran across it. In the 1980s the top is a plain parapet."
   },
   "sides": null,
   "shops1974": [],
@@ -1434,12 +1544,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711606f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711606f-a",
+    "date": "6 March 1931",
+    "shows": "W 22nd, north side, from Seventh Avenue to 225",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "3 stories counted; the city record says 4 (roof set-back or a basement in shadow)"
+   "3 stories counted; the city record says 4 (roof set-back or a basement in shadow)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "When the cornice was taken off (between 1931 and the 1980s)"
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 14.8 m here, without a front of its own yet. Three levels show above the sidewalk; the height is high for 3 but within range, and the record says 4.",

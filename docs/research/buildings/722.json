@@ -15,7 +15,8 @@
   "footprint": null,
   "use": "Tenement over shops",
   "front": {
-   "ninthAvenue": "Wide corner tenement: red-orange brick, pale stone banding and quoins at the corner, a heavy dark projecting cornice, fire escapes on the 24th Street side, shops below a pale sill band."
+   "ninthAvenue": "Wide corner tenement: red-orange brick, pale stone banding and quoins at the corner, a heavy dark projecting cornice, fire escapes on the 24th Street side, shops below a pale sill band.",
+   "1940": "Same six-story corner house: fire escapes toward the avenue, heavy dark cornice."
   },
   "sides": null,
   "shops1974": [],
@@ -28,6 +29,14 @@
     "date": "1983-88",
     "shows": "Corner from across the avenue",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710339f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710339f-b",
+    "date": "6 June 1940",
+    "shows": "West side of Ninth Avenue north of W 24th, from the south",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -36,8 +45,10 @@
     "says": "22.0 m today"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 22.0 m here, without a front of its own yet. That height fits the 6 levels counted.",
   "grade": null,
@@ -60,7 +71,8 @@
   "footprint": null,
   "use": "Tenement over a shop",
   "front": {
-   "ninthAvenue": "Red-brown brick, three floors over a shop, plain lintels, dark cornice; fire escape on the right bays."
+   "ninthAvenue": "Red-brown brick, three floors over a shop, plain lintels, dark cornice; fire escape on the right bays.",
+   "1940": "Same low four-story house with cornice, beside the taller corner."
   },
   "sides": null,
   "shops1974": [],
@@ -73,6 +85,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710339f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710339f-b",
+    "date": "6 June 1940",
+    "shows": "West side of Ninth Avenue north of W 24th, from the south",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -81,9 +101,10 @@
     "says": "4.0, 14.8 m today"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Shop tenant in 1974"
+   "Shop tenant in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 14.8 m here, without a front of its own yet. That height fits the 4 levels counted. A low rear part of 4 m is game 1045.",
@@ -107,7 +128,8 @@
   "footprint": null,
   "use": "Tenement over a shop",
   "front": {
-   "ninthAvenue": "Red-orange brick, three floors over a shop, flat stone lintels, dark cornice, fire escape on the left bays."
+   "ninthAvenue": "Red-orange brick, three floors over a shop, flat stone lintels, dark cornice, fire escape on the left bays.",
+   "1940": "Same low four-story house with cornice; a tall upright sign on the front."
   },
   "sides": null,
   "shops1974": [],
@@ -120,6 +142,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710339f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710339f-b",
+    "date": "6 June 1940",
+    "shows": "West side of Ninth Avenue north of W 24th, from the south",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -128,9 +158,10 @@
     "says": "14.5 m today"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Shop tenant in 1974"
+   "Shop tenant in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 14.5 m here, without a front of its own yet. That height fits the 4 levels counted.",
@@ -154,7 +185,8 @@
   "footprint": null,
   "use": "Tenement over shops",
   "front": {
-   "ninthAvenue": "Pale painted brick, four floors over shops, fire escape in the middle, a white crenel-like stepped parapet."
+   "ninthAvenue": "Pale painted brick, four floors over shops, fire escape in the middle, a white crenel-like stepped parapet.",
+   "1940": "Same front, already painted white, with the stepped, crenel-like parapet and the fire escape in the middle."
   },
   "sides": null,
   "shops1974": [],
@@ -167,6 +199,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710339f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710339f-b",
+    "date": "6 June 1940",
+    "shows": "West side of Ninth Avenue north of W 24th, from the south",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -175,9 +215,10 @@
     "says": "17.6 m today"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Shop tenant in 1974"
+   "Shop tenant in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 17.6 m here, without a front of its own yet. That height fits the 5 levels counted.",
@@ -201,7 +242,8 @@
   "footprint": null,
   "use": "Tenement over shops",
   "front": {
-   "ninthAvenue": "Pale painted brick, four floors over shops, fire escape in the middle, a white crenel-like stepped parapet."
+   "ninthAvenue": "Pale painted brick, four floors over shops, fire escape in the middle, a white crenel-like stepped parapet.",
+   "1940": "Same front, already painted white, with the stepped, crenel-like parapet."
   },
   "sides": null,
   "shops1974": [],
@@ -214,6 +256,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710339f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710339f-b",
+    "date": "6 June 1940",
+    "shows": "West side of Ninth Avenue north of W 24th, from the south",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -222,9 +272,10 @@
     "says": "17.3 m today"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Shop tenant in 1974"
+   "Shop tenant in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet. That height fits the 5 levels counted.",

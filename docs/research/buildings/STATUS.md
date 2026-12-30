@@ -29,9 +29,9 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [1055](1055.md) | Ninth to Tenth Avenue, W 45th to W 46th: whole block | 47 | 0 | 0 | 46 | 0 | 1 | 5 | 0 |
 | [718](718.md) | Ninth to Tenth Avenue, W 20th to W 21st (General Theological Seminary): whole block | 7 | 0 | 1 | 0 | 6 | 0 | 1 | 0 |
 | [719](719.md) | Ninth to Tenth Avenue, W 21st to W 22nd: whole block | 61 | 0 | 46 | 14 | 1 | 0 | 0 | 0 |
-| [720](720.md) | Ninth to Tenth Avenue, W 22nd to W 23rd: whole block | 61 | 0 | 0 | 59 | 1 | 1 | 11 | 0 |
+| [720](720.md) | Ninth to Tenth Avenue, W 22nd to W 23rd: whole block | 61 | 0 | 21 | 38 | 1 | 1 | 11 | 0 |
 | [721](721.md) | Ninth to Tenth Avenue, W 23rd to W 24th (London Terrace): whole block | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
-| [722](722.md) | Ninth to Tenth Avenue, W 24th to W 25th: whole block | 50 | 0 | 6 | 42 | 1 | 1 | 6 | 0 |
+| [722](722.md) | Ninth to Tenth Avenue, W 24th to W 25th: whole block | 50 | 0 | 11 | 37 | 1 | 1 | 6 | 0 |
 | [723](723.md) | Ninth to Tenth Avenue, W 25th to W 26th: whole block | 4 | 0 | 0 | 2 | 1 | 1 | 0 | 0 |
 | [724](724.md) | Ninth to Tenth Avenue, W 26th to W 28th: whole block | 6 | 0 | 0 | 5 | 1 | 0 | 0 | 0 |
 | [726](726.md) | Ninth to Tenth Avenue, W 28th to W 29th: whole block | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
@@ -53,7 +53,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [749](749.md) | Eighth to Ninth Avenue, W 25th to W 26th (Penn South): whole block | 8 | 0 | 2 | 5 | 1 | 0 | 2 | 0 |
 | [751](751.md) | Penn South, W 26th to W 28th: whole block | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
 | [752](752.md) | Penn South, W 28th to W 29th: towers | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| [753](753.md) | Eighth to Ninth Avenue, W 29th to W 30th: whole block | 52 | 0 | 11 | 41 | 0 | 0 | 6 | 0 |
+| [753](753.md) | Eighth to Ninth Avenue, W 29th to W 30th: whole block | 52 | 0 | 12 | 40 | 0 | 0 | 6 | 0 |
 | [754](754.md) | Eighth to Ninth Avenue, W 30th to W 31st: whole block | 34 | 0 | 6 | 25 | 0 | 3 | 14 | 0 |
 | [755](755.md) | Eighth to Ninth Avenue, W 31st to W 33rd: whole block | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [757](757.md) | Eighth to Ninth Avenue, W 33rd to W 34th: whole block | 7 | 0 | 3 | 4 | 0 | 0 | 7 | 0 |
@@ -65,15 +65,15 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [763](763.md) | Ninth to Eighth Avenue, W 39th to W 40th: whole block | 35 | 7 | 1 | 25 | 0 | 2 | 25 | 0 |
 | [770](770.md) | Seventh to Eighth Avenue, W 20th to W 21st: whole block | 52 | 0 | 1 | 50 | 0 | 1 | 3 | 0 |
 | [771](771.md) | Seventh to Eighth Avenue, W 21st to W 22nd: whole block | 46 | 0 | 0 | 45 | 1 | 0 | 1 | 0 |
-| [772](772.md) | Seventh to Eighth Avenue, W 22nd to W 23rd: whole block | 43 | 0 | 19 | 24 | 0 | 0 | 15 | 0 |
-| [773](773.md) | Seventh to Eighth Avenue, W 23rd to W 24th: whole block | 26 | 0 | 1 | 22 | 2 | 1 | 13 | 0 |
-| [774](774.md) | Seventh to Eighth Avenue, W 24th to W 25th: whole block | 26 | 3 | 4 | 17 | 1 | 1 | 2 | 0 |
+| [772](772.md) | Seventh to Eighth Avenue, W 22nd to W 23rd: whole block | 43 | 0 | 28 | 15 | 0 | 0 | 15 | 0 |
+| [773](773.md) | Seventh to Eighth Avenue, W 23rd to W 24th: whole block | 26 | 0 | 5 | 18 | 2 | 1 | 13 | 0 |
+| [774](774.md) | Seventh to Eighth Avenue, W 24th to W 25th: whole block | 26 | 3 | 8 | 13 | 1 | 1 | 2 | 0 |
 | [775](775.md) | Seventh to Eighth Avenue, W 25th to W 26th: whole block | 21 | 0 | 0 | 20 | 1 | 0 | 11 | 0 |
 | [776](776.md) | Seventh to Eighth Avenue, W 26th to W 27th: whole block | 22 | 0 | 0 | 19 | 2 | 1 | 2 | 0 |
 | [777](777.md) | Seventh to Eighth Avenue, W 27th to W 28th (Fashion Institute): whole block | 3 | 0 | 0 | 2 | 1 | 0 | 2 | 0 |
 | [778](778.md) | Seventh to Eighth Avenue, W 28th to W 29th: whole block | 32 | 0 | 8 | 24 | 0 | 0 | 14 | 0 |
 | [779](779.md) | Seventh to Eighth Avenue, W 29th to W 30th: whole block | 35 | 0 | 6 | 27 | 2 | 0 | 4 | 0 |
-| [780](780.md) | Seventh to Eighth Avenue, W 30th to W 31st: whole block | 22 | 0 | 4 | 16 | 1 | 1 | 6 | 0 |
+| [780](780.md) | Seventh to Eighth Avenue, W 30th to W 31st: whole block | 22 | 0 | 5 | 15 | 1 | 1 | 6 | 0 |
 | [781](781.md) | Seventh to Eighth Avenue, W 31st to W 33rd: whole block | 3 | 0 | 1 | 1 | 0 | 1 | 2 | 0 |
 | [783](783.md) | Seventh to Eighth Avenue, W 33rd to W 34th: whole block, one corner in part | 3 | 0 | 0 | 3 | 0 | 0 | 2 | 0 |
 | [784](784.md) | Seventh to Eighth Avenue, W 34th to W 35th: whole block, a few lots open | 31 | 3 | 3 | 25 | 0 | 0 | 22 | 0 |
@@ -84,7 +84,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [789](789.md) | Seventh to Eighth Avenue, W 39th to W 40th: whole block | 23 | 0 | 9 | 13 | 1 | 0 | 10 | 0 |
 | [796](796.md) | Sixth to Seventh Avenue, W 20th to W 21st: whole block | 23 | 0 | 1 | 21 | 0 | 1 | 8 | 0 |
 | [797](797.md) | Sixth to Seventh Avenue, W 21st to W 22nd: whole block | 30 | 0 | 4 | 23 | 3 | 0 | 5 | 0 |
-| [798](798.md) | Sixth to Seventh Avenue, W 22nd to W 23rd: whole block | 28 | 0 | 2 | 20 | 5 | 1 | 13 | 0 |
+| [798](798.md) | Sixth to Seventh Avenue, W 22nd to W 23rd: whole block | 28 | 0 | 4 | 18 | 5 | 1 | 13 | 0 |
 | [799](799.md) | Sixth to Seventh Avenue, W 23rd to W 24th: whole block | 27 | 0 | 2 | 23 | 2 | 0 | 16 | 0 |
 | [800](800.md) | Sixth to Seventh Avenue, W 24th to W 25th: whole block | 34 | 0 | 0 | 33 | 1 | 0 | 4 | 0 |
 | [801](801.md) | Sixth to Seventh Avenue, W 25th to W 26th: whole block | 30 | 0 | 1 | 28 | 1 | 0 | 5 | 0 |
@@ -105,7 +105,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 13 | 13 | 0 | 0 | 20 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
 | [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | | **2152** | 80 | 321 | 1648 | 70 | 33 | 730 | 0 |
+| **All** | | **2152** | 80 | 368 | 1601 | 70 | 33 | 730 | 0 |
 
 ## Checked by the lead
 

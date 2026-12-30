@@ -426,7 +426,8 @@
   "footprint": null,
   "use": "Rowhouse",
   "front": {
-   "west24th": "Rowhouse with stoop, stone front, hidden by trees."
+   "west24th": "Rowhouse with stoop, stone front, hidden by trees.",
+   "1931": "Clear view without trees: dark brick, three bays, three floors over a raised basement, stoop at the east side, thin cornice."
   },
   "sides": null,
   "shops1974": [],
@@ -439,11 +440,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711770f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711770f-a",
+    "date": "6 March 1931",
+    "shows": "North side of W 24th, 239 to 263, from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 12.2 m here, without a front of its own yet. Height not clearly off.",
   "grade": null,
@@ -465,7 +476,8 @@
   "footprint": null,
   "use": "Rowhouse",
   "front": {
-   "west24th": "Pale painted rowhouse, stoop, door with a classical frame, trees."
+   "west24th": "Pale painted rowhouse, stoop, door with a classical frame, trees.",
+   "1931": "Clear view without trees: three bays, three floors over a raised basement, stoop and a heavy door frame at the east side, thin cornice. Dark then, painted pale by the 1980s."
   },
   "sides": null,
   "shops1974": [],
@@ -478,11 +490,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711770f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711770f-a",
+    "date": "6 March 1931",
+    "shows": "North side of W 24th, 239 to 263, from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 15.3 m here, without a front of its own yet. Height not clearly off.",
   "grade": null,
@@ -507,7 +529,8 @@
   "footprint": null,
   "use": "Rowhouse",
   "front": {
-   "west24th": "Brick rowhouse covered in ivy, fire escape, bracketed cornice, red stoop."
+   "west24th": "Brick rowhouse covered in ivy, fire escape, bracketed cornice, red stoop.",
+   "1931": "A floor higher than its neighbors: four floors over a basement, three bays with flat hoods, bracketed cornice, painted pale; no fire escape on the front yet."
   },
   "sides": null,
   "shops1974": [],
@@ -520,11 +543,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711770f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711770f-a",
+    "date": "6 March 1931",
+    "shows": "North side of W 24th, 239 to 263, from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 15.9 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
   "grade": null,
@@ -546,7 +579,8 @@
   "footprint": null,
   "use": "Rowhouse",
   "front": {
-   "west24th": "Pale-fronted house under ivy, three bays, stoop, raised basement."
+   "west24th": "Pale-fronted house under ivy, three bays, stoop, raised basement.",
+   "1931": "Pale front, three floors over a basement, flat hoods, thin cornice; no ivy."
   },
   "sides": null,
   "shops1974": [],
@@ -559,11 +593,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711770f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711770f-a",
+    "date": "6 March 1931",
+    "shows": "North side of W 24th, 239 to 263, from a roof opposite",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 12.0 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
   "grade": null,
