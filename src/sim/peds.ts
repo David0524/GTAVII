@@ -189,6 +189,7 @@ export function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
     } else {
       const sw = onSidewalk(S, p.x + mx, p.z + mz), x = sw[0], z = sw[1];
       if (Number.isNaN(x)) return;
+      if (p.state === 'free' && hyp(x - p.x, z - p.z) > hyp(mx, mz) + 0.3) { if (!inSolid(S, p.x + mx, p.z + mz)) { p.x += mx; p.z += mz; } return; } // (out behind a car or in a doorway, on their way back: a brush doesn't set them down on the sidewalk)
       p.x = x; p.z = z;
       if (p.state === 'free' && !p.jaywalking && p.rk !== 'gather') { const sw = onSidewalk(S, p.tx + mx, p.tz + mz), tx = sw[0], tz = sw[1]; if (!Number.isNaN(tx)) { p.tx = tx; p.tz = tz; } } // two stepping to one point: give them two (a place in a ring stays: pushed along, it ended on the one lying there)
     }
@@ -1005,6 +1006,7 @@ function chooseNext(S: SimCore, p: Ped, node: number, arrivedVia: number): numbe
     else {
       w = Math.log(1.6 + straight) + S.rng.next() * 1.2;
       if (S.cut && S.cut.lens.length) for (let d = 2; d <= 8; d += 3) { const t = Math.min(d, dl) / dl; if (inCutLens(S, n.x + dx * t, n.z + dz * t, 0.5)) { w -= 50; break; } } // (a cutscene's shot that way: another way)
+      if (S.react && S.react.scares.length && S.react.leadsTo(e, node)) w -= 12; // (shots down that way a minute ago)
       const isCross = net.g.walkEdges[e].kind === WalkKind.Crosswalk;
       if (isCross) w += Math.log(p.cop ? 0.35 : 0.7);
       // a crowd already waiting at it: past a dozen or so, newcomers go on round the block instead of joining the
@@ -1183,8 +1185,8 @@ function arriveNode(S: SimCore, p: Ped) {
   }
   // beat cop pauses at corners now and then
   if (p.cop && !p.goal && S.rng.chance(0.25)) { p.state = 'pause'; p.timer = S.rng.range(4, 14); p.toEdge = next; p.v = 0; if (E.kind === WalkKind.Crosswalk) leaveCrosswalk(S, p); return; }
-  const qx = p.x, qz = p.z; enterEdge(S, p, next, node); if (p.state === 'flee' && p.rk === 'shot' && N.kind === WalkKind.Sidewalk) {
-    S.react?.corner(p); edgePoint(S, p); // (off the crosswalk beside the new sidewalk's strip: over to it at a run, not in one frame)
+  const qx = p.x, qz = p.z; enterEdge(S, p, next, node); if (p.state === 'flee' && p.rk === 'shot') {
+    if (N.kind === WalkKind.Sidewalk) S.react?.corner(p); edgePoint(S, p); // (off the crosswalk beside the new sidewalk's strip: over to it at a run, not in one frame)
     const nx = p.x, nz = p.z; if (hyp(nx - qx, nz - qz) > 0.8) { p.x = qx; p.z = qz; p.toEdge = p.edge; p.toS = p.s; goFree(p, nx, nz, 'flee'); }
   }
 }
@@ -1412,7 +1414,8 @@ function stepWaitCross(S: SimCore, p: Ped, every: number) {
   if (p.goal?.dash) go = dashClear(S, p.toEdge);
   else if (!go && clear && sig && p.jayCd <= 0) {
     p.jayCd = 1;
-    if (S.rng.chance(p.arch.jaywalk * 0.12 * (S.weather === 'rain' ? 1.5 : 1)) && !copNear(S, p.x, p.z)) { go = true; p.jaywalking = true; S.stats.jaywalks++; S.emit('jaywalk', { id: p.id, x: p.x, z: p.z }); }
+    const scared = p.shakenT > S.t && !!S.react?.closeBy(p); // (shots just now, a few steps away: over in the first gap, light or no light)
+    if (scared || S.rng.chance(p.arch.jaywalk * 0.12 * (S.weather === 'rain' ? 1.5 : 1)) && !copNear(S, p.x, p.z)) { go = true; p.jaywalking = true; S.stats.jaywalks++; S.emit('jaywalk', { id: p.id, x: p.x, z: p.z }); }
   }
   // someone on an urgent errand (sent by gameplay, a cop on a call) doesn't stand through a whole red: a few seconds,
   // then over when there's a clear gap (no car moving within 35 m on the approach, none turning across), as jaywalkers do
@@ -1803,7 +1806,8 @@ function walk(S: SimCore, p: Ped, every: number) {
   // on facing away, before the player was there to aim at, walked the whole 285 m block away from them)
   else if (p.goal?.kind === 'follow' && (p.goal.replanT = (p.goal.replanT ?? 0) - dt) <= 0) { p.goal.replanT = 2; if (goalTarget(S, p)) { if (followAcross(S, p)) return; replanHere(S, p); } }
   // how fast I'm really getting along (the last step with whatever pushed me back in it): someone held up knows it, and stands rather than walk on the spot
-  { sampleAt(E.pts, net.walkCum[p.edge], p.s, tmp); const got = Math.max(-1.5, Math.min(6, ((p.x - p.wx) * tmp[2] + (p.z - p.wz) * tmp[3]) * p.dir / dt)); p.got += (got - p.got) * Math.min(1, dt * 4); p.wx = p.x; p.wz = p.z; if ((!p.goal || p.jamT > 0.4) && !flee && p.goal?.dash !== true && p.v > Math.max(0, p.got) + 0.4) p.v = Math.max(0, p.got) + 0.4; }
+  { sampleAt(E.pts, net.walkCum[p.edge], p.s, tmp); const got = Math.max(-1.5, Math.min(6, ((p.x - p.wx) * tmp[2] + (p.z - p.wz) * tmp[3]) * p.dir / dt)); p.got += (got - p.got) * Math.min(1, dt * 4); p.wx = p.x; p.wz = p.z; if ((!p.goal || p.jamT > 0.4) && !flee && p.goal?.dash !== true && p.v > Math.max(0, p.got) + 0.4) p.v = Math.max(0, p.got) + 0.4;
+    if (flee && !p.onRoad && p.got < 0.8) { p.jamT += dt; if (p.jamT > 0.8) { p.jamT = 0; if (p.rk === 'shot' && S.react) { S.react.boxedIn(p); return; } p.dir = -p.dir; } } else if (flee) p.jamT = 0; } // (running into a packed corner: down where they are, or back; never on the spot)
   let want = flee ? p.fleeSpeed : p.speed * (p.onRoad ? 1.15 : 1); if (S.rain > 0.15 && !flee) want *= rainPace(S, p);
   if (p.shakenT > S.t && !flee) want *= 1.2; // (still shaken: quicker than they'd walk)
   if (p.goal && !flee) want = +goalSpeed(S, p); // (+: a number for sure, so the loop below keeps speed unboxed)

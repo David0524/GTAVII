@@ -109,6 +109,7 @@ export class Reactions {
   private wayOut(p: Ped, dir: number): number {
     const S = this.S, net = S.net, E = net.g.walkEdges[p.edge], len = net.walkLen[p.edge], rest = dir > 0 ? len - p.s : p.s, d0 = hyp(p.x - p.fleeX, p.z - p.fleeZ);
     sampleAt(E.pts, net.walkCum[p.edge], Math.max(0, Math.min(len, p.s + dir * Math.min(12, rest))), o4); let g = hyp(o4[0] - p.fleeX, o4[1] - p.fleeZ) - d0;
+    { const wx = o4[0] - p.x, wz = o4[1] - p.z, l2 = wx * wx + wz * wz, k = l2 > 1 ? Math.max(0, Math.min(1, ((p.fleeX - p.x) * wx + (p.fleeZ - p.z) * wz) / l2)) : 0, by = d0 - hyp(p.x + wx * k - p.fleeX, p.z + wz * k - p.fleeZ); if (by > 1.5) g -= by * 2; } // (never past the shooter to get away from him)
     if (rest < 10) { let m = -9; const node = dir > 0 ? E.b : E.a; for (const [e] of net.walkAdj[node]) if (e !== p.edge) m = Math.max(m, fleeGain(S, p, e, node)); g += m * (1 - rest / 10); }
     return g;
   }
@@ -530,10 +531,18 @@ export class Reactions {
       sampleAt(E.pts, S.net.walkCum[p.edge], p.s, o4);
       const toward = (o4[2] * dx + o4[3] * dz) * p.dir / d; if (toward < 0.25) continue;
       p.srcX = s.x; p.srcZ = s.z;
-      if (S.t - s.t0 > 25 && s.heads < 6 && d > 13 && p.nerve > 0.35 && h01(p.id, 7) < 0.5) { s.heads++; this.stats.curious++; p.rk = 'saw'; p.rp = 0; p.gunT = S.t + 60; this.beat(p, h01(p.id, 8) < 0.3 ? 'point' : 'stare', S.rng.range(12, 35), s.x, s.z); p.dir = -p.dir; return; }
-      this.stats.turnedBack++; p.rk = 'saw'; p.rp = 0; this.beat(p, 'stare', S.rng.range(0.8, 2), s.x, s.z); p.dir = -p.dir; return;
+      if (S.t - s.t0 > 25 && s.heads < 6 && d > 13 && p.nerve > 0.35 && h01(p.id, 7) < 0.5) { s.heads++; this.stats.curious++; p.rk = 'saw'; p.rp = 0; p.gunT = S.t + 60; this.beat(p, h01(p.id, 8) < 0.3 ? 'point' : 'stare', S.rng.range(12, 35), s.x, s.z); p.dir = -p.dir; p.turnNode = -1; return; }
+      this.stats.turnedBack++; p.rk = 'saw'; p.rp = 0; this.beat(p, 'stare', S.rng.range(0.8, 2), s.x, s.z); p.dir = -p.dir; p.turnNode = -1; return;
     }
   }
+  /** `edge` from corner `node` leads to where shots were, or past it */
+  leadsTo(edge: number, node: number): boolean {
+    const net = this.S.net, E = net.g.walkEdges[edge], len = net.walkLen[edge], N = net.g.walkNodes[node];
+    for (const s of this.scares) { const d0 = hyp(s.x - N.x, s.z - N.z); if (d0 > s.r + 25) continue; for (let d = 6; d <= 30; d += 8) { const q = Math.min(d, len); sampleAt(E.pts, net.walkCum[edge], E.a === node ? q : len - q, o4); if (hyp(s.x - o4[0], s.z - o4[1]) < d0 - q * 0.45) return true; if (q === len) break; } }
+    return false;
+  }
+  /** within 45 m of shots of the last minute and a half */
+  closeBy(p: Ped): boolean { for (const s of this.scares) if (this.S.t - s.t0 < 90 && hyp(s.x - p.x, s.z - p.z) < 45) return true; return false; }
   keptClear(x: number, z: number): boolean { for (const s of this.scares) if (hyp(s.x - x, s.z - z) < s.r) return true; return false; }
 
   /** Someone who ran out of a building onto the street at (x, z), away from (fx, fz). */

@@ -664,6 +664,19 @@ walkEdges = walkEdges.map((e) => {
   }
   return e;
 }).filter((e): e is WalkEdge => e !== null);
+// the tip of a triangle (Broadway against an avenue): the two sidewalks that meet there ended a step or two apart, each a dead end
+{
+  const deg = walkNodes.map(() => 0); for (const e of walkEdges) { deg[e.a]++; deg[e.b]++; }
+  let joined = 0;
+  walkEdges.forEach((e) => { for (const end of [0, 1]) {
+    const n = end ? e.b : e.a, N = walkNodes[n]; if (deg[n] !== 1 || e.kind !== WalkKind.Sidewalk || Math.hypot(e.pts[e.pts.length - 2] - e.pts[0], e.pts[e.pts.length - 1] - e.pts[1]) < 8) continue;
+    let to = -1, bd = 3; walkNodes.forEach((M, m) => { const d = Math.hypot(M.x - N.x, M.z - N.z); if (m !== n && deg[m] > 0 && d < bd && m !== e.a && m !== e.b) { let ok = true; for (let t = 0; t <= 1; t += 0.1) if (!okPoint(N.x + (M.x - N.x) * t, N.z + (M.z - N.z) * t)) ok = false; if (ok) { bd = d; to = m; } } });
+    if (to < 0) continue;
+    const P = e.pts, k = P.length; if (end) { e.b = to; P[k - 2] = walkNodes[to].x; P[k - 1] = walkNodes[to].z; } else { e.a = to; P[0] = walkNodes[to].x; P[1] = walkNodes[to].z; }
+    deg[n]--; deg[to]++; joined++;
+  } });
+  log(`sidewalks joined at a block's tip: ${joined}`);
+}
 // largest connected component
 {
   const par = walkNodes.map((_, i) => i);
@@ -689,7 +702,7 @@ walkEdges = walkEdges.map((e) => {
     if (e.kind !== WalkKind.Crosswalk) continue;
     for (const [n, m] of [[e.a, e.b], [e.b, e.a]]) {
       const A = walkNodes[n], B = walkNodes[m], L = Math.hypot(B.x - A.x, B.z - A.z); if (L < 3) continue;
-      const ux = (B.x - A.x) / L, uz = (B.z - A.z) / L; let d = 0; while (d < STEP && !road(A.x + ux * d, A.z + uz * d)) d += 0.05;
+      const ux = (B.x - A.x) / L, uz = (B.z - A.z) / L; let d = 0; const wet = (q: number) => [-e.half, 0, e.half].some((l) => road(A.x + ux * q - uz * l, A.z + uz * q + ux * l)); while (d < STEP && !wet(d)) d += 0.05;
       if (d >= STEP) continue;
       const x = A.x - ux * (STEP - d), z = A.z - uz * (STEP - d); if (road(x, z) || inBuilding.has(x, z)) continue;
       A.x = x; A.z = z; moved.add(n);
@@ -1002,7 +1015,9 @@ const wild: WildSpot[] = [];
       sampleAt(e.pts, cumLengths(e.pts), sp.s, o);
       const lr = -e.side * Math.max(0, e.half - 0.5); // near the kerb, inside the walking band (rats dash around it)
       const x = o[0] - o[3] * lr, z = o[1] + o[2] * lr;
-      if (okPoint(x, z)) wild.push({ kind: WildKind.RatTrash, x, z, y: 0, heading: sp.heading });
+      // (rats run about within half a meter of it: that whole ring on open sidewalk, a little nearer the curb where the wall is close)
+      const open = (px: number, pz: number) => { for (let a = 0; a < 12; a++) if (!okPoint(px + Math.cos(a * Math.PI / 6) * 0.5, pz + Math.sin(a * Math.PI / 6) * 0.5)) return false; return okPoint(px, pz); };
+      for (const [ox, oz] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.4, 0.4], [-0.4, 0.4], [0.4, -0.4], [-0.4, -0.4]]) if (open(x + ox, z + oz)) { wild.push({ kind: WildKind.RatTrash, x: x + ox, z: z + oz, y: 0, heading: sp.heading }); break; }
     } else if (sp.kind === SpotKind.Subway) wild.push({ kind: WildKind.RatSubway, x: sp.x, z: sp.z, y: 0, heading: sp.heading });
   }
   const c = (k: number) => wild.filter((w) => w.kind === k).length;
