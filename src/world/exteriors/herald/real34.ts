@@ -26,6 +26,7 @@ export interface Real {
   roofs?: { r: P2[]; h: number }[];
   tint?: BuildingSpec['tint'];
   /** a second house on the same lot of the map, with its own height over the shops */
+  /** its other walls: this reflectance, no windows and no old ads (a modern house, not common brick) */ skin?: [number, number, number];
   also?: Real; h?: number; /** the shop floor's height, where one front stands over several of the map's buildings */ shopH?: number; lots?: BuildingSpec['lots'];
   /** the building is lower than the map has it: its own sides and back, from the ground, and the map's shell cut away */
   box?: { x0: number; x1: number; z0: number; z1: number; street: 'n' | 's' | 'w' }; cut?: BuildingSpec['cut'];
@@ -54,8 +55,9 @@ export function sides({ x0, x1, z0, z1, street }: NonNullable<Real['box']>): Non
 const SHOPS = ([[0.04, 0.04, 0.042], [0.3, 0.3, 0.285], [0.16, 0.045, 0.035], [0.4, 0.38, 0.33], [0.12, 0.08, 0.055], [0.05, 0.065, 0.11], [0.2, 0.15, 0.09], [0.055, 0.09, 0.066]] as V3[]).map((c) => over([0.075, 0.118, 0.088])(...c)); let walk = 0;
 /** a row front as two parts: its shop floor as it was (interiors' rooms stand behind it), and everything over it from the photograph */
 export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[] {
+  if (d.skin) s0 = { ...s0, lots: s0.lots?.map((w) => ({ ...w, tone: d.skin, plain: true })) };
   const s = d.shopH && s0.floors[0].kind === 'shop' ? { ...s0, floors: [{ ...s0.floors[0], h: d.shopH }, ...s0.floors.slice(1)] } : s0;
-  const ground = s.floors[0].kind === 'shop' && !d.noShop, lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = d.box ? sides(d.box) : s.lots ?? [];
+  const ground = s.floors[0].kind === 'shop' && !d.noShop, lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = d.box ? (d.skin ? sides(d.box).map((w) => ({ ...w, tone: d.skin, plain: true })) : sides(d.box)) : s.lots ?? [];
   const upFaces = d.faces ?? s.faces.filter((f) => f.kind === 'street').map((f) => ({ a: f.a, b: f.b }));
   const up: BuildingSpec = { ...s, id: ground ? s.id + suffix : s.id, lift: lift0 + sh, floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, piers: undefined, roof: undefined, blades: [], tint: { ...s.tint, paint: [0.17, 0.155, 0.13] /* window posts: old dark paint, not the row kit's cornice colors */, stone: [1, 1.04, 1.1] /* sills and copings: gray stone, not each house's own tone */, ...d.tint },
     lots: d.lots ?? lots.filter((w) => !w.fill).map((w) => ({ ...w, from: Math.max(0, w.from - sh) })), faces: upFaces.map((f) => ({ a: f.a, b: f.b, kind: 'street' as const })), ownFar: true,
