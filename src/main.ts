@@ -138,7 +138,7 @@ import { CompanionTalk, type CompanionFile } from './engine/companionTalk';
 import { scenesAhead, type SceneTrigger } from './cinematics/triggers';
 import { cutsceneCastIds } from './cinematics/content';
 import { dayPasses, eveFor, type Wait } from './world/calendar';
-import { calendar, worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
+import { calendar, nightHold, worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
 import { poleObstacles } from './world/streets/poleObstacles';
 import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius, streetLightUniforms } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
@@ -1984,6 +1984,7 @@ async function main() {
     if (cents >= 0) gp.g.inv.addMoney(lead, cents, why); else gp.g.inv.spend(lead, Math.min(-cents, gp.g.inv.ensure(lead).money), why);
   };
   void afterTitle.then(() => {
+    nightHold.on = () => { const d = missions?.active?.def as { timeOfDay?: string } | undefined; return d?.timeOfDay === 'night' || d?.timeOfDay === 'dusk'; };
     calendar.passes = (today) => dayPasses(DAYS_THAT_WAIT, today, (id) => missions?.standing(id) ?? 'done');
     if (params.get('story') === '0') return; // pictures: no mission starts (at 20:20 the first one's opening scene took the camera)
     missions = createMissions({

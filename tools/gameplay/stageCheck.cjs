@@ -31,7 +31,7 @@ function sampler(src) {
   if (window.__stage) return true; const G = (window.__stage = { out: [], seen: new Set() }), judge = (0, eval)(`(${src})`); let key = '', since = 0, frames = 0, from = 0; const tick = () => { frames++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   const head = (o, y) => { let h = null; o.traverse((b) => { if (h === null && b.isBone && /head/i.test(b.name)) { const v = new window.__T74.THREE.Vector3(); b.getWorldPosition(v); h = v.y - y; } }); return h ?? 1.6; };
   G.timer = setInterval(() => { try {
-    const T = window.__T74, M = T?.missions, w = M?.speaker, a = M?.active, o = a?.def.objectives[a.idx], line = document.querySelector('.u-sub')?.textContent ?? '';
+    const T = window.__T74, M = T?.missions, w = M?.speaker, a = M?.active, o = a?.def.objectives[a.idx], line = document.querySelector('body.u-subon .u-sub')?.textContent ?? '';
     if (!w || !line || !o || o.voice || T.screen !== 'play' || T.driving?.driving) { key = ''; return; }
     // the words on the screen are somebody else's (the police radio, a shopkeeper): not this one's line
     const label = /^([^:]{2,30}):/.exec(line)?.[1].toLowerCase().split(/\W+/), name = String(M.host.nameOf?.(w) ?? w.replace(/^\w+\./, '')).toLowerCase().split(/[\W_]+/); if (label && !label.some((q) => q.length > 2 && (name.includes(q) || w.includes(q)))) { key = ''; return; }
