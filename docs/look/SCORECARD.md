@@ -1,5 +1,19 @@
 # Scorecard
 
+## Newest set: exteriors 1's build d07ce9d4f (on integration c96fa64fc) plus headlight-pools and low-contact
+
+High, WebGL2, all 24 spots, taken 25 December, judged 30 December 2026. **By spot: 0 pass, 18 partly, 6 fail, 0 not judged.** No verdict changed; the six fails are the same: face_shade, face_sun, pair (faces, hair, clothes), diner_day, bar_night, horse.
+Pictures: [1](spots_d07ce9d4f_1.jpg), [2](spots_d07ce9d4f_2.jpg). What moved inside "partly":
+
+- **Better.** The Flatiron has its bays, tall arches and deep cornice. Shop fronts have different colors, frames and bases, so the row under 200 Fifth no longer looks stamped (street_noon, taxi_shade, props_close). 1107 Broadway is pale, with its footbridge. New York Life
+  has its pyramid. The newsstand has real-looking covers. The loose door in wall_close now stands in a wall of glass, but the neon in the window is still a squiggle.
+- **Still wrong, houses first.** (1) The south side of W 23rd is brown brick with fire escapes where the records say light painted fronts. (2) 186 and 200 Fifth not yet from the records in this build (they are in dad6779a6, judged separately). (3) The Flatiron is one neutral gray (82, 82, 82) in shade: the record says
+  limestone below and buff brick and terracotta above, so it should be warmer than the sky's light around it. (4) W 28th still raw brown and red.
+- **Then light and surface.** (5) People in the diner are black cutouts in a bright white room (diner_day): they do not get the room's light. (6) Seated guests sink into the stools; crowd's fix is on claude/crowd-74 and in no joined build yet. (7) Shop paint in full blue and red without wear or fading
+  (avenue_noon, shops_noon). (8) Limestone joints are as dark at noon as in shade: a drawn grid (street_noon, props_close). (9) Sidewalk slabs in sun nearly all one white with evenly scattered dots.
+
+## The set before
+
 **Build: `claude/integration-74` at 044040817 plus `patches/low-cloud`, `dark-values`, `medium-shadows` and `headlight-pools`**, High, WebGL2, all 24 spots, 25 December 2026.
 Before: 4043e00dc plus the light patch, 24 December. The bar and the six checks are in `docs/briefs/PHOTOREAL_STANDARD.md` on `claude/awesome-keller-i9tmmu`.
 Photographs beside each view, with lists: `docs/research/buildings/LOOK_PHOTOS.md` on `claude/building-research-74-west`.
