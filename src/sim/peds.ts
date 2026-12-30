@@ -13,7 +13,7 @@ import { blankFront, pedDensity, viewWeight, hiddenSpawn, stairUsable, edgeDista
 import type { ArchetypeRt } from './archetypes';
 import { EDGE } from '../shared/bounds';
 import { simEdge as edgeDistance } from './simBounds';
-import { DEUCE, deuceHour, deuceWalks, districtLift, districtPick } from './districts';
+import { DEUCE, deuceHour, deuceWalks, districtLift, districtPick, sidewalkFull } from './districts';
 
 const tmp = [0, 0, 0, 0];
 const cellBuf: number[] = [];
@@ -570,18 +570,18 @@ function copRoom(S: SimCore, x: number, z: number): boolean {
   let n = 0; for (const p of S.peds) if (p.alive && p.arch.behaviour === 'beat_cop') { if (hyp(p.x - x, p.z - z) < 70) return false; n++; }
   return n < Math.max(1, Math.round(S.maxPeds / 170));
 }
+/** a sidewalk of the field, a busy street's oftener than a quiet one's */
+function pickStreet(S: SimCore, F: PField, W: Want): number { const c = W.cum, r = S.rng.next() * c[c.length - 1]; let a = 0, b = c.length - 1; while (a < b) { const m = (a + b) >> 1; if (c[m] > r) b = m; else a = m + 1; } return F.edges[a]; }
 export function spawnPeds(S: SimCore, budget: number, full: boolean) {
   const net = S.net, g = net.g;
   const F = pedField(S), R = F.R;
   S.ringP[0] = R * 0.6; S.ringP[1] = R;
-  const dens = Math.min(districtLift(S).cap, Math.max(pedDensity(S.minute), districtLift(S).ped)) * (S.weather === 'rain' ? 0.6 : 1);
   const target = pedTarget(S);
   let n = pedCountEff(S);
   if (n >= target || !F.edges.length) return;
   const nb = F.walkM.length, occ = new Float32Array(nb), cutW = S.offCut && S.view ? 1 / (1 - S.offCut) : 1;
   for (const p of S.peds) { if (S.standing && S.standing.has(p.id)) continue; const b = Math.floor(hyp(p.x - S.focus.x, p.z - S.focus.z) / BAND_P); if (b < nb) occ[b] += cutW !== 1 && offCutWalker(p) && inOffCut(S, p.x, p.z) ? cutW : 1; }
-  const rho = FILL_P * dens * Math.max(1, S.maxPeds / POOL_BASE);
-  const batch: number[] = [];
+  const batch: number[] = [], full_ = sidewalkFull(S), W_ = wanted(S);
   // walkers the behind-view cull took (shopDebt) come back out of a shop in view: the pool stays the same size and the
   // people move from where nobody looks to the near street the camera does see
   const near = S.view && shopDebt.get(S) ? F.edges.filter((e) => { const p = g.walkEdges[e].pts; for (let k = 0; k < p.length; k += 2) if (hyp(p[k] - S.view!.x, p[k + 1] - S.view!.z) < S.view!.fade + 40) return true; return false; }) : [];
@@ -590,11 +590,12 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
   for (let tries = 0; n < target && tries < budget * 6 && budget > 0; tries++) {
     const pull = strip !== null && deuce > 0 && (tries & 3) !== 0;
     const debt = near.length && (shopDebt.get(S) ?? 0) > 0 && (tries & 1) === 0;
-    const edge = pull ? strip![S.rng.int(strip!.length)] : debt ? near[S.rng.int(near.length)] : F.edges[S.rng.int(F.edges.length)];
+    const edge = pull ? strip![S.rng.int(strip!.length)] : debt ? near[S.rng.int(near.length)] : pickStreet(S, F, W_);
     const len = net.walkLen[edge];
     if (len < 4) continue;
     if (S.edgeOcc && S.edgeOcc.length > edge && S.edgeOcc[edge] > SPAWN_OK * len * Math.max(1, net.walkHi[edge] - net.walkLo[edge])) continue;
     if (S.nodeOcc && len < 120 && Math.max(S.nodeOcc[g.walkEdges[edge].a], S.nodeOcc[g.walkEdges[edge].b]) > NODE_OK * 1.5) continue; // (nor on the way to a packed corner)
+    if (!pull && S.edgeOcc && S.edgeOcc.length > edge && S.edgeOcc[edge] >= Math.max(1, (full_[edge] * len) / 30)) continue; // (as full as that street is at this hour)
     const s = S.rng.range(1, len - 1);
     sampleAt(g.walkEdges[edge].pts, net.walkCum[edge], s, tmp);
     const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
@@ -607,7 +608,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     if (S.cut && inCut(S, tmp[0], tmp[1], 1)) continue; // (nobody steps out into a cutscene's shot or onto its marks)
     if (!full && !pedOutOfView(S, tmp[0], tmp[1]) && (d < R * 0.6 || (S.view && d < S.view.fade))) { if (!S.view || d < 15 || !(debt || S.rng.chance(0.3)) || blankFront(tmp[0], tmp[1])) continue; shopDoor = true; if (debt) shopDebt.set(S, shopDebt.get(S)! - 1); }
     const band = Math.floor(d / BAND_P);
-    if (!pull && occ[band] >= F.walkM[band] * rho * viewWeight(S, tmp[0], tmp[1])) continue; // fuller where the camera looks
+    if (!pull && occ[band] >= Math.max(1, target * W_.ring[band] * 1.1) * viewWeight(S, tmp[0], tmp[1])) continue; // fuller where the camera looks
     const cw = cutW !== 1 && inOffCut(S, tmp[0], tmp[1]) ? cutW : 1; // (a walker out where the cut thins counts for more)
     occ[band] += cw;
     if (S.densityHook && S.rng.next() > S.densityHook(tmp[0], tmp[1], 'ped')) continue;
@@ -699,8 +700,21 @@ function assignGoal(S: SimCore, p: Ped) {
   p.goalSpot = freeSpot(S, p.x, p.z, 220, kinds);
 }
 
+/** how many the sidewalks round the player hold when each is as full as its street is at this hour (a pool of POOL_BASE and more; the hour's density divided out: pedTarget puts it back) */
+interface Want { t: number; n: number; /** running sum over the field's sidewalks */ cum: Float64Array; /** each ring's share of it */ ring: Float64Array }
+const wants = new WeakMap<SimCore, Want>();
+function streetsWant(S: SimCore): number { return wanted(S).n; }
+function wanted(S: SimCore): Want {
+  const F = pedField(S); let W = wants.get(S); if (!W) wants.set(S, W = { t: -99, n: 0, cum: new Float64Array(0), ring: new Float64Array(F.walkM.length) }); if (S.t - W.t < 1 && S.t >= W.t && W.cum.length === F.edges.length) return W; W.t = S.t;
+  if (W.cum.length !== F.edges.length) W.cum = new Float64Array(F.edges.length); W.ring.fill(0); let i = 0;
+  const full = sidewalkFull(S), cum = S.net.walkCum; let n = 0;
+  for (const e of F.edges) { const P = S.net.g.walkEdges[e].pts, len = cum[e][cum[e].length - 1]; let inside = 0; const m = Math.max(1, Math.round(len / 15)); for (let k = 0; k < m; k++) { sampleAt(P, cum[e], ((k + 0.5) / m) * len, tmp); const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z); if (d < F.R) { inside++; const b = Math.floor(d / BAND_P); if (b < W.ring.length) W.ring[b] += (full[e] / 30) * (len / m); } } n += (full[e] / 30) * len * (inside / m); W.cum[i++] = n; }
+  for (let b = 0; b < W.ring.length; b++) W.ring[b] /= n || 1;
+  const hour = Math.min(districtLift(S).cap, Math.max(pedDensity(S.minute), districtLift(S).ped));
+  W.n = Math.max(S.maxPeds * 0.12, (n * 1.15 * Math.min(1, S.maxPeds / POOL_BASE)) / Math.max(0.1, hour)); return W; // (some of them on the crosswalks, in doorways, at a cart)
+}
 /** The hour's crowd (and the weather's). */
-function pedTarget(S: SimCore): number { return Math.round(S.maxPeds * Math.min(districtLift(S).cap, Math.max(pedDensity(S.minute), districtLift(S).ped)) * (S.weather === 'rain' ? 0.6 : 1)); }
+function pedTarget(S: SimCore): number { return Math.round(Math.min(S.maxPeds, streetsWant(S)) * Math.min(districtLift(S).cap, Math.max(pedDensity(S.minute), districtLift(S).ped)) * (S.weather === 'rain' ? 0.6 : 1)); }
 /** how many people the street counts as holding: with the off-screen cut on, each walker in the cut zone stands for
  *  1 / (1 - cut) of them, so spawning, the hour's target and the cull see the same street as with the cut off and only
  *  the zone nobody sees thins (in view nothing changes: the band caps still find it as full as ever) */
@@ -1027,6 +1041,7 @@ function chooseNext(S: SimCore, p: Ped, node: number, arrivedVia: number): numbe
       if (S.edgeOcc && net.g.walkEdges[e].kind === WalkKind.Sidewalk) {
         const dens = S.edgeOcc[e] / (net.walkLen[e] * Math.max(1, net.walkHi[e] - net.walkLo[e]));
         if (dens > CROWD_OK) w -= (dens - CROWD_OK) * CROWD_W;
+        w += Math.log(Math.max(0.3, sidewalkFull(S)[e])) * 0.7; // (people keep to the streets people are on)
       }
     }
     if (S.nodeOcc && p.state !== 'flee' && S.nodeOcc[o] > NODE_OK) w -= (S.nodeOcc[o] - NODE_OK) * NODE_W; // (a packed corner at the far end)
