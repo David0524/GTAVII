@@ -22,7 +22,7 @@ if (cmd === 'open') {
   await p.evaluate((c) => { const T = (window as any).__T74; if (T.ui) T.ui.playCutscene = async (_i: string, o: any = {}) => { o.onEnd?.(true); return true; }; T.setCamera(...c); }, v.cam);
   console.log('open'); await new Promise(() => {});
 }
-const b = await chromium.connectOverCDP(`http://127.0.0.1:${port}`), page = b.contexts()[0].pages()[0] as Page; page.setDefaultTimeout(100_000);
+const b = await chromium.connectOverCDP(`http://127.0.0.1:${port}`), page = b.contexts()[0].pages()[0] as Page; page.setDefaultTimeout(Number(opt.wait ?? 100) * 1000);
 // a lost device makes the game reload itself on WebGL2, where nothing of ours runs: such a page proves nothing
 const real = async () => { const s = await page.evaluate('[window.__T74?.backend, window.__wgpu?.lost?.length ?? 0]') as [string, number]; if (s[0] !== 'webgpu' || s[1]) { console.log(`NOT on WebGPU any more: ${s}`); await b.close(); process.exit(3); } };
 if (!opt.anyway) await real();

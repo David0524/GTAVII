@@ -1,0 +1,5 @@
+// lamp shadows on and off in turns, in one page, same moment: ms a frame (this processor's; only the ratio means anything)
+(async () => { const T = __T74, L = T.lampShadows, now = performance.__real ?? performance.now.bind(performance), next = () => new Promise((r) => { const k = T.drawnFrames, f = () => (T.drawnFrames > k ? r() : setTimeout(f, 5)); f(); }), up = L.__u ?? L.update, on = [], off = [], end = now() + 75000;
+  const codes = new Map(L.codes), set = (v) => { if (v) { L.update = up; for (const [id, c] of codes) L.host.setCode(id, c); L.codes = new Map(codes); } else { L.update = () => {}; for (const id of codes.keys()) L.host.setCode(id, 0); L.codes = new Map(); } };
+  for (let k = 0; now() < end; k++) { const v = k % 2 === 0; set(v); await next(); await next(); const t = now(); await next(); await next(); (v ? on : off).push(Math.round((now() - t) / 2)); }
+  set(true); const mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1]; return { on, off, medianOn: mid(on), medianOff: mid(off) }; })()
