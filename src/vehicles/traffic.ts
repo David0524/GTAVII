@@ -2,8 +2,9 @@ import { shadeInHaze } from '../render/additive';
 import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
-import { trafficSlotColor, sharesMaterials, reflective, streetMirror, crownNormal, CROWN, COAT_GAIN, vehicleSkyNode, type Quality } from './gen/materials';
+import { trafficSlotColor, sharesMaterials, reflective, streetMirror, GLASS_RANGE, crownNormal, CROWN, COAT_GAIN, vehicleSkyNode, type Quality } from './gen/materials';
 import { streetReflections } from './streetReflect';
+import { DriverFigures } from './driverFigure';
 import { busPane } from './gen/busInterior';
 import { cabinTone, carPane } from './gen/cabin';
 import { bindTex, objTextureNode } from './gen/objTex';
@@ -441,6 +442,9 @@ export class TrafficRenderer {
    * their own in the glass, gen/cabin.ts): the hip joint in the world, the car's heading, how far ducked. Reused every frame.
    */
   readonly drivers: DriverSeat[] = [];
+  /** Plain figures in those seats, one draw. False once real ones are seated from `drivers`. `?vehdrivers=0`: empty seats. */
+  driverFigures = DRIVERS;
+  private figures: DriverFigures | null = null;
   /** Drivers on their way down or up: 0.25 s to duck at `alarmed`, a second and a half to look up again. */
   private readonly ducking = new Map<unknown, { k: number; at: number }>();
   private ducked(it: TrafficInstance, dt: number): number {
@@ -486,6 +490,10 @@ export class TrafficRenderer {
         if (spec && id !== undefined) {
           const [sx, sy, sz] = spec.seats.driver, c = Math.cos(it.yaw), s = Math.sin(it.yaw);
           this.drivers.push({ id, model: r.modelId, variant: it.variant, x: it.x + sx * c + sz * s, y: it.y + sy, z: it.z + sz * c - sx * s, yaw: it.yaw, duck });
+          if (this.driverFigures) {
+            if (!this.figures) { this.figures = new DriverFigures(10); this.object.add(this.figures.mesh); }
+            const n = typeof id === 'number' ? id : it.variant; this.figures.add(it.x + sx * c + sz * s, it.y + sy, it.z + sz * c - sx * s, it.yaw, spec.gh.roofY - sy, duck, (((n * 0.6180339) % 1) + 1) % 1);
+          }
         }
       }
       for (const m of b.meshes) {
@@ -532,7 +540,7 @@ export class TrafficRenderer {
     if (!this.moving && PARK_SKIP && camera && !lit && this.unchanged(list, camera, pools)) { this.skipped++; this.lastMs = performance.now() - t0; return; }
     const S = this.still; S.dirty = this.moving || !PARK_SKIP || !camera || !!lit; let slack = 1e9;
     for (const pair of this.batches.values()) for (const b of pair) { b.n = 0; b.np = 0; b.nb = 0; b.nt = 0; b.nr = 0; if (b.casters) { b.casters.nn = 0; b.casters.nf = 0; } }
-    this.decals?.begin();
+    this.decals?.begin(); this.figures?.begin();
     // live instances: new keys (sim view id, else class+variant) dither in over fadeTime
     // the nearest first: a car standing in front hides the ones behind it before their paint is worked out
     const order = this.order; order.length = list.length;
@@ -599,6 +607,7 @@ export class TrafficRenderer {
     this.decals?.flush();
     if (!S.dirty && camera) this.remember(list, camera, pools, slack);
     else S.n = -1;
+    this.figures?.end();
     this.lastMs = performance.now() - t0;
   }
 
@@ -797,6 +806,7 @@ export class TrafficRenderer {
   }
 
   dispose() {
+    this.figures?.dispose(); this.figures = null;
     this.unpromoteAll();
     for (const pair of this.batches.values()) for (const b of pair) for (const m of [...b.meshes, b.pool, b.brake, b.tailGlow, ...(b.casters ? [b.casters.near, b.casters.far] : [])]) if (m) { m.geometry.dispose(); (m as THREE.InstancedMesh).dispose?.(); }
     this.decals?.dispose();
@@ -904,6 +914,7 @@ function at(name: string, type: 'float' | 'vec2' | 'vec3'): any {
  */
 const VEH_MERGE = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmerge') !== '0'; } catch { return true; } })();
 /** High and Ultra: paint and glass of the traffic's near level mirror the street panorama as the close cars do (`?vehmirror=0` for the painted-on one). */
+const DRIVERS = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehdrivers') !== '0'; } catch { return true; } })();
 const MIRROR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmirror') !== '0'; } catch { return true; } })();
 /**
  * One of two looks per pixel, `k` 0 or 1 over a whole triangle: a branch, so a pixel pays for its own look only. As a
@@ -973,7 +984,7 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
       if (NIGHTLY) m.normalNode = bent; else dome = bent;
     }
     const roof: any = NIGHTLY ? mix(float(1), float(0.45), smoothstep(float(1.15), float(1.3), posC().y as any).mul(float(1).sub(truck)).mul(float(1).sub(gl))) : float(1); // dust lies on a roof
-    const seen: any = streetMirror(mix(CROWN ? float(COAT_GAIN * 0.7) : up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).mul(roof).add(gl), dome);
+    const seen: any = streetMirror(mix(CROWN ? float(COAT_GAIN * 0.7) : up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).mul(roof).add(gl), dome, mix(float(4), float(GLASS_RANGE), gl));
     if (seen) glow = glow.add(seen);
   }
   m.emissiveNode = BRANCH ? glow : pick(glow, l.colorNode, isL); // (a lamp has no share in the mirror's weights)

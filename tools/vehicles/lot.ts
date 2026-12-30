@@ -2,7 +2,7 @@
  * What the traffic shader costs, on the test lot: 16 simple cars filling the view, WebGL2 in software, 960 x 540. Prints the
  * median frame with and without them; about a minute for four variants. Run nothing else meanwhile. Says nothing about a graphics card, only which of two builds is dearer.
  *
- *   npx tsx tools/vehicles/lot.ts --dist=<dist> --out=<dir> --flags="now:,before:&vehnight=0" [--tier=high] [--lights]
+ *   npx tsx tools/vehicles/lot.ts --dist=<dist> --out=<dir> --flags="now:,before:&vehnight=0" [--tier=high] [--lights] [--detail] [--cam=x,y,z,atx,aty,atz,fov] [--cars=taxi,ice_cream]
  */
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
@@ -23,17 +23,18 @@ for (const f of (opt.flags ?? 'now:').split(',')) {
   await page.addInitScript('globalThis.__name = (f) => f;');
   await page.goto(`http://localhost:${(srv.address() as { port: number }).port}/?vehicles=1&webgl=1&quality=${opt.tier ?? 'high'}${f.slice(i + 1)}`);
   await page.waitForFunction('window.__VEH');
-  const r = await page.evaluate(async (lights) => {
+  const r = await page.evaluate(async ([lights, detail, cam, cars]: any) => {
     const V = (window as any).__VEH; V.pause();
-    const R = V.factory.createTrafficRenderer(40); V.scene.add(R.object); R.lod0Near = 0; // simple cars only
+    const R = V.factory.createTrafficRenderer(40); V.scene.add(R.object); if (!detail) R.lod0Near = 0; // simple cars only
     const list = Array.from({ length: 16 }, (_, k) => ({ id: 900 + k, vclass: k % 3 ? 'sedan' : 'taxi', variant: k * 3, x: -4.2 + (k % 4) * 2.8, y: 0, z: -(3 - Math.floor(k / 4)) * 6.2, yaw: Math.PI, lights: lights ? 1 : 0, speed: 0 }));
-    V.setCamera(0, 1.6, 6.5, 0, 1, -4, 60);
+    if (cars) { const n = cars.split(','); list.splice(n.length); list.forEach((v, i) => Object.assign(v, { vclass: n[i], variant: i, x: (i - (n.length - 1) / 2) * 3.4, z: -3 })); }
+    const c = (cam || '0,1.6,6.5,0,1,-4,60').split(',').map(Number); V.setCamera(c[0], c[1], c[2], c[3], c[4], c[5], c[6]);
     const gl = V.renderer.backend.gl, px = new Uint8Array(4);
     const frame = () => { const t = performance.now(); V.renderOnce(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
     const many = (n: number) => Array.from({ length: n }, frame).sort((a, b) => a - b)[n >> 1];
     for (let k = 0; k < 40; k++) { R.setInstances(list, V.camera.position); await new Promise((q) => setTimeout(q, 30)); frame(); }
     const on = many(9), shot = V.capture(); R.object.visible = false; frame(); const off = many(9); return { on, off, shot };
-  }, !!opt.lights);
+  }, [!!opt.lights, !!opt.detail, opt.cam ?? '', opt.cars ?? '']);
   fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(r.shot.split(',')[1], 'base64'));
   console.log(`${name}: frame ${r.on.toFixed(0)} ms, without cars ${r.off.toFixed(0)} ms, cars ${(r.on - r.off).toFixed(0)} ms`); await page.close();
 }

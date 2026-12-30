@@ -627,7 +627,9 @@ const chromeSky = (f0: N): N | undefined => { if (!vehEnv) return undefined; con
 /** Where a view-space normal `n` mirrors the eye to, in the world. */
 const mirrored = (n: N): N => (n === normalView ? reflectVector : ((positionViewDirection as N).negate().reflect(n) as N).transformDirection(cameraViewMatrix));
 /** The panorama holds the sky near a lit wall's level (it also fills the shade): a mirror sees it at its real range. */
-const ranged = (t: N, n: N): N => { const c: N = t.rgb; return CROWN && n !== normalView ? c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722))).mul(float(4)).add(1)) : c; };
+const ranged = (t: N, n: N, top: N = float(4)): N => { const c: N = t.rgb; return CROWN && n !== normalView ? c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722))).mul(top).add(1)) : c; };
+/** The same for glass: a window shows the sky once, not five times over (at 19:40 rear windows stood white and shut). */
+export const GLASS_RANGE = 0.6;
 const lacquerK = frameUniform(1), dayK = frameUniform(1);
 /**
  * How much of the panorama the scene's lights let a pixel mirror: 1 in the open, less in a building's shade (the baked
@@ -679,21 +681,21 @@ const SIDE_GAIN = 3.2;
  * lacquer's roughness, Schlick Fresnel (F0 0.04), times the lacquer weight; once per pixel, not per light. Point and
  * key-light highlights stay on the base specular lobe.
  */
-function lacquerLobe(weight: N, rough: N, own?: N, n: N = normalView): N | null {
+function lacquerLobe(weight: N, rough: N, own?: N, n: N = normalView, top?: N): N | null {
   if (!vehEnv) return null;
   const nv: N = n.dot(positionViewDirection).clamp(0, 1);
   const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5)));
   // `own`: the gain over a clearcoat that already gives F of the light. Together they never return more than arrives
   // (a flat van side seen along its length came out near white: 5 x 0.4 of the street)
   const share: N = own ? max(F.mul(weight).div(F.mul(weight).add(1)).sub(F), 0).mul(own) : F.mul(weight);
-  return ranged(pmremTexture(vehEnv, mirrored(n), rough), n).mul(share).mul(lacquerK).mul(REFLECTED);
+  return ranged(pmremTexture(vehEnv, mirrored(n), rough), n, top).mul(share).mul(lacquerK).mul(REFLECTED);
 }
 /** The street mirrored in a traffic car's paint and glass: one read of the panorama, `weight` over a 4% Fresnel mirror, never above 1. */
-export function streetMirror(weight: N, rough: N, coat: N, n: N = normalView): N | null {
+export function streetMirror(weight: N, rough: N, coat: N, n: N = normalView, top?: N): N | null {
   if (!vehEnv) { console.warn('[vehicles] a mirror was built before the panorama: these cars reflect nothing'); return null; }
   const nv: N = n.dot(positionViewDirection).clamp(0, 1);
   const k: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))).mul(weight);
-  return ranged(pmremTexture(vehEnv, mirrored(n), rough), n).mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
+  return ranged(pmremTexture(vehEnv, mirrored(n), rough), n, top).mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
 }
 /**
  * `k`: the hour, 1 by day to ~0.12 with the street lights on. `sky`: how bright the sky is against a clear one, about
@@ -1289,7 +1291,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
     // the pane mirrors the car panorama (street, sky and lamp heads), not each of the scene's lights: what direct light
     // is left on the surface is a faint glint. Cheaper too: no clearcoat per light
     if (physical) {
-      const mirror = lacquerLobe(float(1).sub(br).mul(float(1.9)).mul(float(1).sub(part.mul(0.8))), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)), undefined, paneNormal(p));
+      const mirror = lacquerLobe(float(1).sub(br).mul(float(1.9)).mul(float(1).sub(part.mul(0.8))), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)), undefined, paneNormal(p), float(GLASS_RANGE));
       if (mirror) glass.emissiveNode = mirror;
       glass.specularIntensityNode = mix(float(0.12), float(0.6), crazed);
     }
