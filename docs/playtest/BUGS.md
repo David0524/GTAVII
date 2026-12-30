@@ -24,7 +24,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B28 | **After a booking the mouse is dead.** Out of the precinct he walks but cannot turn until the player clicks, and nothing says so. The custody card makes way for "The next morning." and forgets it took the mouse | 1/1 measured before (2 chases failed on it), after the patch it turns 1/1 | UI | patched `006cb89c4` (on `4a7e1f99a`) |
 | B29 | **No ordinary shop sells anything.** The keeper asks what it'll be; there is no prompt. The room hands its counters over without their shop | gameplay `fa2ccea6e`: diner by the start 2/2, no prompt | gameplay, interiors | fixed in gameplay `029b60cd3`, seen in a brand-new game: coffee 20¢, plate $1.75 |
 | B30 | **The first shops a new player meets refuse him without a word.** It is 8:16 PM: the coffee shops closed at 8 but are lit, with no "Closed"; the open diner does not sell while Mayhew walks with him, though the carts do | 1 game, both shops; the rule read in the code | gameplay | fixed in `029b60cd3`, seen: coffee in hand 15 s of play after the first step, during the walk with Mayhew; Kaplan's offers both too. A shut clothes shop says "Closed. Opens at 9:30 AM"; with $0 "A plate is $1.75. Not enough on you." |
-| B31 | **The world vanishes for a moment two seconds after a new player gets control**, HUD over an empty canvas | High, WebGL2: 2 of 9 starts, same moment | engine | cause sought; not a resize |
+| B31 | **The world vanishes for one frame two seconds after a new player gets control**, HUD over an empty canvas | High, WebGL2, integration `c96fa64fc`: 6 of 6 starts by frame log, 2.5 to 2.6 s of play; with `autoq=0` 0 of 3 | engine, loading | cause proven: automatic quality turns the glow off, the post chain is rebuilt, its last pass waits a frame to link. Fix `8c61db540` to be tried |
 | B32 | The waiting card says "The story continues on 1974-06-30": a computer's date, and not the Monday, June 24 the other card names | 2/2 | UI, narrative | reported |
 | B33 | **The hot dog man has no cart.** "Buy" at an empty corner, W 23rd and Fifth, 27 m from the first step; nothing there from three sides (`img/U_no_cart.jpg`) | 2 visits, gameplay `fa2ccea6e` and `029b60cd3`, Low | engine, interiors | open |
 | B34 | **Signs name the wrong shop.** "Krause Hardware" hangs over the door of a coffee shop at W 23rd and Fifth (`img/U_krause_over_coffee.jpg`), and the same name over two more fronts within 60 m; the story's Krause Hardware is elsewhere | 3 fronts, Low | exteriors, interiors | open |
@@ -62,10 +62,11 @@ Not right yet:
 - An innocent walker's health went 100, 97, 93 with no blow and no message (once in each of 2 walks); cause not found.
 - The stolen car seems to have rolled from 33rd to 32nd Street with no key pressed (1 try, to be repeated).
 
-## The world goes missing for a moment on High, 25 December (integration `7e2461348`, WebGL2)
+## The world goes missing for one frame on High (integration `c96fa64fc`, WebGL2)
 
-9 starts reached play: in 2 of them one picture shows the HUD over nothing (`img/T_empty_canvas.jpg`), both 2.3 to 2.4 seconds of play after control, right after a frame that took 2 to 3 seconds longer than its neighbors; the next picture is whole. The color is the page's own background (12, 11, 9): the canvas is empty, not dark.
-Not the cause: the click for the mouse (none before start 7's), a change of the canvas size (none logged in start 7), a lost context, something still loading, the camera. One more start never got past the opening film in my time.
+Every frame's clears and draws on the canvas were logged (`tools/playtest/empty-frame.js`, logs in `docs/playtest/logs`).
+With automatic quality on, 6 of 6 starts have exactly one frame that clears and draws nothing, 2.5 to 2.6 s of play after control. In the two that also logged the quality level it steps 0 to 4 in those seconds; step 4 turns bloom and halation off, and the next frame is the empty one, with 4 links waiting: wet reflections, street steam, a helper, and the pass that puts the picture on the canvas. With `autoq=0`: 0 of 3.
+So it comes with any step that rebuilds the post chain in play. This machine is slow enough to take four steps at once; a fast one may never take them. Not tried on WebGPU or on a real card. Not a resize. The earlier "2 of 9" by screenshots missed most of them (`img/T_empty_canvas.jpg`).
 
 ## Shops, 25 December (gameplay `fa2ccea6e` + `f1dfcf0f6`, seed 1974, Low)
 

@@ -1,0 +1,79 @@
+hooked to play 208s
+EMPTY FRAMES
+   quality level undefined -> 0 @g0.00 frame 0
+   glow undefined -> {"bloom":true,"halation":true} frame 0 @g0.00
+   quality level 0 -> 1 @g0.70 frame 73
+   quality level 1 -> 2 @g1.30 frame 79
+   quality level 2 -> 3 @g1.90 frame 85
+   quality level 3 -> 4 @g2.50 frame 91
+   glow {"bloom":true,"halation":true} -> {"bloom":false,"halation":false} frame 91 @g2.50
+92 play 2.5 2656 clear1 draw0 blit0  4
+   links {"started":228,"done":228,"pending":4,"sync":228,"recent":[[282597,"vintage_lighter|volume @ ?"],[287500,"MeshBasicNodeMaterial @ vegetation:drips"],[287509,"MeshBasicNodeMaterial @ vegetation:drips"],[301318,"veh-jpaint-paint-worn-shaped-seehigh @ car"],[301355,"veh-glass-paint-worn-shaped-seehigh @ car"],[304339,"MeshStandardNodeMaterial @ ext_rail"],[307646,"MeshPhysicalNodeMaterial @ scalpHair"],[307649,"MeshSSSNodeMaterial @ character:ped:3710551698"]],"aq":"{\"level\":4,\"t\":0,\"slow\":0,\"good\":0,\"clock\":70.49709999999997,\"targetMs\":16.666666666666668,\"resBase\":1,\"key\":\"high|webgl2|960x540\",\"pinned\":false,\"appliedRes\":1}"}
+   links {"started":232,"done":232,"pending":0,"sync":232,"recent":[[301355,"veh-glass-paint-worn-shaped-seehigh @ car"],[304339,"MeshStandardNodeMaterial @ ext_rail"],[307646,"MeshPhysicalNodeMaterial @ scalpHair"],[307649,"MeshSSSNodeMaterial @ character:ped:3710551698"],[348683,"WetReflections.Trace @ Wet street [ Reflections ]"],[348691,"Steam.March @ Street steam"],[348693,"RTT @ RTT"],[348697,"RenderPipeline @ Render Pipeline"]],"aq":"{\"level\":4,\"t\":2.3499000000000234,\"slow\":0,\"good\":0,\"clock\":72.847,\"targetMs\":16.666666666666668,\"resBase\":1,\"key\":\"high|webgl2|960x540\",\"pinned\":false,\"appliedRes\":1}"}
+   links {"started":232,"done":232,"pending":0,"sync":232,"recent":[[301355,"veh-glass-paint-worn-shaped-seehigh @ car"],[304339,"MeshStandardNodeMaterial @ ext_rail"],[307646,"MeshPhysicalNodeMaterial @ scalpHair"],[307649,"MeshSSSNodeMaterial @ character:ped:3710551698"],[348683,"WetReflections.Trace @ Wet street [ Reflections ]"],[348691,"Steam.March @ Street steam"],[348693,"RTT @ RTT"],[348697,"RenderPipeline @ Render Pipeline"]],"aq":"{\"level\":4,\"t\":5.6999000000000235,\"slow\":0,\"good\":0,\"clock\":76.19699999999999,\"targetMs\":16.666666666666668,\"resBase\":1,\"key\":\"high|webgl2|960x540\",\"pinned\":false,\"appliedRes\":1}"}
+   links {"started":232,"done":232,"pending":0,"sync":232,"recent":[[301355,"veh-glass-paint-worn-shaped-seehigh @ car"],[304339,"MeshStandardNodeMaterial @ ext_rail"],[307646,"MeshPhysicalNodeMaterial @ scalpHair"],[307649,"MeshSSSNodeMaterial @ character:ped:3710551698"],[348683,"WetReflections.Trace @ Wet street [ Reflections ]"],[348691,"Steam.March @ Street steam"],[348693,"RTT @ RTT"],[348697,"RenderPipeline @ Render Pipeline"]],"aq":"{\"level\":4,\"t\":0,\"slow\":1,\"good\":0,\"clock\":78.61349999999999,\"targetMs\":16.666666666666668,\"resBase\":1,\"key\":\"high|webgl2|960x540\",\"pinned\":false,\"appliedRes\":1}"}
+   quality level 4 -> 5 @g3.10 frame 97
+   quality level 5 -> 6 @g3.70 frame 103
+   quality level 6 -> 7 @g4.30 frame 109
+LAST
+54 title 0 7027 clear1 draw1 blit0  0
+55 title 0 3017 clear1 draw1 blit0  5
+56 title 0 2180 clear1 draw1 blit0  0
+57 title 0 4221 clear1 draw1 blit0  2
+58 title 0 3802 clear1 draw1 blit0  0
+59 title 0 3731 clear1 draw1 blit0  0
+60 cutscene 0 3533 clear1 draw1 blit0  1
+61 cutscene 0 1997 clear1 draw1 blit0  3
+62 cutscene 0 2872 clear1 draw1 blit0  0
+63 cutscene 0 2039 clear1 draw1 blit0  0
+64 cutscene 0 4600 clear1 draw1 blit0  2
+65 cutscene 0 1528 clear1 draw1 blit0  0
+66 cutscene 0 1893 clear1 draw1 blit0  5
+67 cutscene 0 2104 clear1 draw1 blit0  4
+68 play 0.1 4029 clear1 draw1 blit0  1
+69 play 0.2 3242 clear1 draw1 blit0  2
+70 play 0.3 2677 clear1 draw1 blit0  0
+71 play 0.4 2332 clear1 draw1 blit0  2
+72 play 0.5 2628 clear1 draw1 blit0  0
+73 play 0.6 2959 clear1 draw1 blit0  0
+74 play 0.7 2800 clear1 draw1 blit0  0
+75 play 0.8 2985 clear1 draw1 blit0  0
+76 play 0.9 2588 clear1 draw1 blit0  2
+77 play 1 2548 clear1 draw1 blit0  1
+78 play 1.1 2971 clear1 draw1 blit0  2
+79 play 1.2 3298 clear1 draw1 blit0  0
+80 play 1.3 3386 clear1 draw1 blit0  0
+81 play 1.4 5384 clear1 draw1 blit0  0
+82 play 1.5 3467 clear1 draw1 blit0  0
+83 play 1.6 2760 clear1 draw1 blit0  0
+84 play 1.7 2640 clear1 draw1 blit0  0
+85 play 1.8 2626 clear1 draw1 blit0  0
+86 play 1.9 2668 clear1 draw1 blit0  0
+87 play 2 2757 clear1 draw1 blit0  0
+88 play 2.1 2718 clear1 draw1 blit0  0
+89 play 2.2 2475 clear1 draw1 blit0  0
+90 play 2.3 2678 clear1 draw1 blit0  0
+91 play 2.4 2484 clear1 draw1 blit0  0
+92 play 2.5 2656 clear1 draw0 blit0  4
+93 play 2.6 2291 clear1 draw1 blit0  0
+94 play 2.7 3336 clear1 draw1 blit0  0
+95 play 2.8 2382 clear1 draw1 blit0  0
+96 play 2.9 2359 clear1 draw1 blit0  0
+97 play 3 2281 clear1 draw1 blit0  0
+98 play 3.1 2339 clear1 draw1 blit0  0
+99 play 3.2 2388 clear1 draw1 blit0  0
+100 play 3.3 2364 clear1 draw1 blit0  0
+101 play 3.4 2223 clear1 draw1 blit0  0
+102 play 3.5 2308 clear1 draw1 blit0  0
+103 play 3.6 2668 clear1 draw1 blit0  0
+104 play 3.7 2447 clear1 draw1 blit0  0
+105 play 3.8 2637 clear1 draw1 blit0  0
+106 play 3.9 2439 clear1 draw1 blit0  0
+107 play 4 2519 clear1 draw1 blit0  0
+108 play 4.1 2548 clear1 draw1 blit0  0
+109 play 4.2 2373 clear1 draw1 blit0  0
+110 play 4.3 2306 clear1 draw1 blit0  0
+111 play 4.4 2584 clear1 draw1 blit0  0
+112 play 4.5 2376 clear1 draw1 blit0  0
+113 play 4.6 2438 clear1 draw1 blit0  0
+(400.0 s)
