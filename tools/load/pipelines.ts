@@ -4,6 +4,7 @@
  * --into=<build>: the list goes into that build, data/pipelines/<quality>.json.gz, for src/engine/firstStart.ts (recorded with ?prepare=0).
  * --twice: times of a first start with that list and of the next one, same player, beside one without.
  * --shots=<path>: a picture every 6 s until the menu.
+ * --qs=: more for the page's address, as in &quality.
  * --compare: how many of these another run has word for word (only those can be prepared at first start and found again).
  */
 import crypto from 'node:crypto';
@@ -49,7 +50,7 @@ async function main() {
   };
   const say = (n: string, r: Awaited<ReturnType<typeof run>>) => console.log(`${n}: menu after ${r.menu.toFixed(1)} s, click to play ${r.play.toFixed(1)} s, prepared ${r.prepared}`);
   if (process.argv.includes('--twice')) { const w = await run('&prepare=0', prof); say('without', w); if (arg('out', '')) fs.writeFileSync(arg('out', ''), JSON.stringify(w)); fs.rmSync(prof, { recursive: true, force: true }); say('first start', await run('', prof)); say('next start', await run('', prof)); srv.stop(); process.exit(0); }
-  const r = await run('&prepare=0', prof); fs.rmSync(prof, { recursive: true, force: true }); srv.stop(); say('recorded', r);
+  const r = await run(`&prepare=0${arg('qs', '')}`, prof); fs.rmSync(prof, { recursive: true, force: true }); srv.stop(); say('recorded', r);
   if (!/webgpu/i.test(r.drew)) { console.log('FAIL drawn with', r.drew); process.exit(2); }
   if (arg('into', '')) { const l = listOf(r), d = path.join(arg('into', ''), 'data/pipelines'); fs.mkdirSync(d, { recursive: true }); const z = zlib.gzipSync(JSON.stringify(l), { level: 9 }); fs.writeFileSync(path.join(d, `${arg('quality', 'high')}.json.gz`), z); console.log(`list ${l.id}: ${l.pipes.length} pipelines, ${(z.length / 1e6).toFixed(1)} MB`); }
   if (arg('out', '')) fs.writeFileSync(arg('out', ''), JSON.stringify(r));
