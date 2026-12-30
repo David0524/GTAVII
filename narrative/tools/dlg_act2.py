@@ -443,7 +443,7 @@ S("dlg.m21_marjorie", "M21 o3 (wire branch). Lisle's building lobby. Marjorie Ke
   (MAR, "flat", "He never set up my pension. People forget the people who type."))
 S("dlg.m21_delroy", "M21 o3b (burned branch). Delroy's cab idling on W 37th.",
   (DEL, "easy", "Night man's a drinker. Nine-oh-five he goes to the deli for 'coffee.' Twenty minutes."),
-  (DEL, "easy", "Freight stairs come out on Thirty-Seventh. I'll be here. Meter off."),
+  (DEL, "easy", "Freight stairs come out on Thirty-Sixth. I'll be here. Meter off."),
   (T, "warm", "How do you know his habits?"),
   (DEL, "wry", "I drive Lisle weekends. I wait out front a lot. Man tips like a tax collector."))
 S("dlg.m21_dinner", "M21 o5. (Nick.) The Iron Gate. Lisle checks his watch. Nick orders another course.",
