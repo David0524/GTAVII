@@ -19,10 +19,10 @@ const D = -1.0, OUTB = 1.12;
 const F2 = 4.6, FL = 3.66, F = (n: number) => F2 + (n - 2) * FL; // a storey's floor; 12 ft
 const CORN = 29.75, TOP = 30.7, EAVE = 37.2, RIDGE = 43.3;
 const PAIRS = [1.165, 2.695, 4.665, 6.195, 8.135, 9.665, 11.635, 13.165];
-const IRON: V3 = [0.036, 0.04, 0.04], ATTIC: V3 = [0.125, 0.14, 0.145], RED: V3 = [0.33, 0.028, 0.02], BONE: V3 = [0.62, 0.57, 0.45];
+const IRON: V3 = [0.036, 0.04, 0.04], ATTIC: V3 = [0.125, 0.14, 0.145], RED: V3 = [0.33, 0.028, 0.02], PALE_IRON: V3 = [0.4, 0.375, 0.31], BONE: V3 = [0.62, 0.57, 0.45];
 /** real reflectances over the sets' own clean ones (materials.ts): brick (0.245, 0.127, 0.09), 15%: with more blue than this it looked pink under the morning sky; stone (0.5, 0.45, 0.39) under fifty
  *  years of soot; terra cotta a shade darker than the brick */
-const TINT: BuildingSpec['tint'] = { brick: [0.66, 0.59, 0.67], stone: [2.0, 2.1, 2.2], terracotta: [0.42, 0.4, 0.5], slate: [1.0, 1.0, 1.04], wire: [0.8, 0.8, 0.8] };
+const TINT: BuildingSpec['tint'] = { brick: [0.61, 0.5, 0.55], stone: [2.0, 2.1, 2.2], terracotta: [0.42, 0.4, 0.5], slate: [1.0, 1.0, 1.04], wire: [0.8, 0.8, 0.8] };
 
 const lintel = (k: Kit, l: Lod, a: number, b: number, y: number, d: number) => { if (l < 2) { paint(null, 0.92); k.box('stone', a, b, y, y + 0.3, d, d + 0.035, ['back', 'left', 'right'], 1, 0.7); } };
 const door = (c: number, n: number, w = 1.02): Win => ({ c, w, y0: F(n) + 0.02, y1: F(n) + 2.86, door: true });
@@ -198,11 +198,19 @@ function street(k: Kit, l: Lod, t: FacadeTools) {
   k.rgb = t.shopRGB(true, 0.31, (db - da) / 2, 13, dt - g); k.uvMap = (s, y) => [s - (da + db) / 2, y - g]; k.wall('shopglass', da - 0.02, db + 0.02, g - 0.02, dt + 0.02, l === 2 ? 0.02 : -0.7); k.rgb = null; k.uvMap = null;
   if (l < 2) { paint([0.15, 0.085, 0.045], 0.9); for (let i = 0; i <= 4; i++) { const s = da + (i * (db - da)) / 4; k.box('roofkit', s - 0.06, s + 0.06, g, dt, -0.7, -0.6, ['back', 'top', 'bottom']); } for (const y of [g, g + 2.2, dt - 0.14]) k.box('roofkit', da, db, y, y + 0.14, -0.7, -0.61, ['back', 'left', 'right']); paint(IRON, 0.7); k.poly('paint', [[da, g - 0.8, 0], [da, g - 0.8, -0.72], [da, dt, -0.72], [da, dt, 0]], [1, 0, 0], 0.6); k.poly('paint', [[db, g - 0.8, -0.72], [db, g - 0.8, 0], [db, dt, 0], [db, dt, -0.72]], [-1, 0, 0], 0.6); k.poly('paint', [[da, dt, 0], [da, dt, -0.72], [db, dt, -0.72], [db, dt, 0]], [0, -1, 0], 0.4); }
   paint(null, 0.6); k.poly('stone', [[da, g, -0.75], [da, g, 0.42], [db, g, 0.42], [db, g, -0.75]], [0, 1, 0]); k.box('stone', da - 0.35, db + 0.35, -1.2, g - 0.15, 0, 0.78, ['back'], 0.7, 0.5); k.wall('stone', da - 0.02, db + 0.02, g - 0.15, g, 0.42); k.wall('paint', da - 0.05, db + 0.05, -1.2, g + 0.01, -0.72);
-  for (const s of [p0 + 0.35, da - 0.42, db + 0.42, p1 - 0.35]) cluster(s, PORCH - 0.42, 0, H + 0.1);
+  // the porch's columns by the picture of 1983: pale slender shafts in threes with leafy capitals, on tall dark paneled pedestals, a dark curve from each group out under the balcony
+  for (const s of [p0 + 0.35, da - 0.42, db + 0.42, p1 - 0.35]) {
+    const d = PORCH - 0.42, y1 = H + 0.1, PEDESTAL = 1.32; paint(IRON, 1); k.box('paint', s - 0.36, s + 0.36, -1.1, PEDESTAL - 0.12, d, d + 0.42, ['back', 'bottom'], 1, 0.6); k.box('paint', s - 0.42, s + 0.42, PEDESTAL - 0.12, PEDESTAL, d - 0.03, d + 0.48, ['back'], 1, 0.6); if (l < 2) { paint(IRON, 1.9); k.wall('paint', s - 0.24, s + 0.24, 0.3, PEDESTAL - 0.28, d + 0.426); paint(IRON, 0.7); k.wall('paint', s - 0.2, s + 0.2, 0.34, PEDESTAL - 0.32, d + 0.43); }
+    for (const [x, z] of [[-0.23, 0.14], [0, 0.29], [0.23, 0.14]]) { const top = y1 - 0.2; paint(PALE_IRON, 1); if (l === 2) { k.box('paint', s + x - 0.055, s + x + 0.055, PEDESTAL, top, d + z - 0.05, d + z + 0.05, ['back', 'top', 'bottom']); continue; }
+      k.lathe('paint', [s + x, PEDESTAL, d + z], [0, 1, 0], [[0.1, 0], [0.1, 0.05], [0.062, 0.1], [0.055, top - PEDESTAL - 0.36], [0.08, top - PEDESTAL - 0.34], [0.062, top - PEDESTAL - 0.3], [0.13, top - PEDESTAL - 0.04], [0.13, top - PEDESTAL]], l ? 7 : 12, [false, false]);
+      for (let i = 0; i < (l ? 4 : 7); i++) { const a = (i * 2 * Math.PI) / (l ? 4 : 7) + 0.5, X = s + x, Z = d + z, ca = Math.cos(a), sa = Math.sin(a), r0 = 0.075, r1 = 0.165, q = 0.045; if (sa < -0.5) continue; paint(PALE_IRON, 0.8 + 0.2 * (i % 2)); k.poly('paint', [[X + r0 * ca + q * sa, top - 0.3, Z + r0 * sa - q * ca], [X + r0 * ca - q * sa, top - 0.3, Z + r0 * sa + q * ca], [X + r1 * ca - q * 0.6 * sa, top - 0.07, Z + r1 * sa + q * 0.6 * ca], [X + r1 * ca + q * 0.6 * sa, top - 0.07, Z + r1 * sa - q * 0.6 * ca]], [ca * 0.9, -0.3, sa * 0.9]); } }
+    paint(IRON, 1); k.box('paint', s - 0.4, s + 0.4, y1 - 0.2, y1, d, d + 0.46, ['back', 'top'], 1, 0.5);
+    if (l < 2) { const N = l ? 5 : 9, R = 0.62, inner: V3[] = [], outer: V3[] = []; for (let i = 0; i <= N; i++) { const a = (Math.PI / 2) * (i / N); inner.push([s, F2 - 0.3 - R + R * Math.sin(a), PORCH + 0.05 + R - R * Math.cos(a)]); outer.push([s, F2 - 0.3 - (i === N ? 0 : 0), PORCH + 0.05 + R - R * Math.cos(a)]); } paint(IRON, 0.9); for (const [x, e] of [[-0.05, -1], [0.05, 1]]) for (let i = 0; i < N; i++) { const g = (v: V3): V3 => [s + x, v[1], v[2]], P = [g(inner[i]), g(inner[i + 1]), g(outer[i + 1]), g(outer[i])]; k.poly('paint', e > 0 ? [...P].reverse() : P, [e, 0, 0]); } }
+  }
   paint(IRON, 1); k.box('paint', M0 - 0.05, M1 + 0.05, H + 0.1, F2 - 0.3, 0, PORCH + 0.1, ['back', 'top'], 1, 0.35); k.box('paint', M0 - 0.45, M1 + 0.45, F2 - 0.3, F2 - 0.12, 0, PORCH + 0.75, ['back'], 1, 0.35);
   balcony(M0 - 0.4, M1 + 0.4, F2, 0, PORCH + 0.95);
   const bulb = (s: number, y: number, d: number, r: number) => { paint([1.25, 0.82, 0.42], 1); k.lathe('globe', [s, y, d], [0, -1, 0], [[r * 0.5, 0], [r, r * 0.7], [r * 0.8, r * 1.5], [0, r * 1.9]], l === 2 ? 4 : l ? 7 : 12, [false, false]); };
-  for (const s of [M0 + 1.5, MC - 0.55, MC + 1.55, M1 - 1.5]) bulb(s, H + 0.09, 0.55, 0.13); for (let i = 0; i < 6; i++) for (const e of [-1.1, 1.1]) if (l < 2) bulb(MC + 0.5 + e, 2.62, 1.6 + i * 0.5, 0.06);
+  for (const s of [M0 + 1.5, MC - 0.55, MC + 1.55, M1 - 1.5]) bulb(s, H + 0.09, 0.55, 0.13);
   const mid = MC + 0.5; k.rgb = [1.7, 2.6, 0]; k.uvMap = (q, _y, d) => [q - mid, 0.5 + Math.abs(d - 1.9)]; t.pavePool(k, M0 - 1.4, M1 + 1.4, 0.02, 4.8); k.rgb = null; k.uvMap = null;
   // floor 2 of the porch
   const w2 = [-2.55, -0.85, 0.85, 2.55].map((e): Win => ({ c: MC + e, w: 1.05, y0: F2 + 0.35, y1: F2 + 2.1, rise: 0.45 })); paint(IRON, 0.8); wallWith('paint', M0, M1, F2, F(3), w2, 0.35); for (const q of w2) win(q, 'paint', 0.35, 0.2, 0.5); k.poly('paint', [[M0, F2, -1], [M0, F2, 0.35], [M0, F(3), 0.35], [M0, F(3), -1]], [-1, 0, 0], 0.7); k.poly('paint', [[M1, F2, 0.35], [M1, F2, -1], [M1, F(3), -1], [M1, F(3), 0.35]], [1, 0, 0], 0.7);
@@ -218,14 +226,24 @@ function street(k: Kit, l: Lod, t: FacadeTools) {
     // two bronze tablets by the door, too small to read from the walk
     const x = db + 0.98; for (const [y0, h] of [[1.75, 0.42], [1.2, 0.42]]) { paint([0.15, 0.095, 0.04], 1); k.box('roofkit', x - 0.24, x + 0.24, y0, y0 + h, 0, 0.035, ['back'], 1, 0.7); paint([0.36, 0.25, 0.12], 1); for (let i = 0; i < 5; i++) k.wall('roofkit', x - 0.18 + (i === 0 ? 0.05 : 0), x + 0.18 - (i % 2 ? 0.04 : 0) - (i === 0 ? 0.05 : 0), y0 + h - 0.09 - i * 0.065, y0 + h - 0.09 - i * 0.065 + (i ? 0.018 : 0.035), 0.037); } k.resetState(); }
 }
-/** cloth canopy from the porch to the curb on two poles. A canopy stood here in the 1920s and stands today; its cloth in 1974 is not known, so plain dark */
+/** cloth canopy from the porch to the curb. The nearest picture is of November 1983 (https://www.flickr.com/photos/paulwrightuk/7865651030, black and white, study only): broad dark and white
+ *  stripes over the top, a dark hanging edge with the name in large white letters with feet, small scallops, thin poles in a cluster at the curb, no bulbs. The dark one's color is a guess */
+const FEET: Record<string, [number, number][]> = { H: [[202, 0], [847, 0], [202, 915], [847, 915]], T: [[444, 0]], E: [[202, 0], [202, 915]], L: [[202, 0], [202, 915]], A: [[130, 0], [917, 0]] };
 function canopy(k: Kit, l: Lod) {
-  const c = MC + 0.5, w = 1.25, d0 = PORCH + 0.05, d1 = 4.35, y = 2.62, h = 0.95, n = l === 2 ? 4 : 10, A: V3[] = [], B: V3[] = [], CL: V3 = [0.075, 0.012, 0.014];
-  for (let i = 0; i <= n; i++) { const g = Math.PI * (1 - i / n), s = c + w * Math.cos(g), q = y + 0.34 + (h - 0.34) * Math.sin(g); A.push([s, q, d0]); B.push([s, q, d1]); }
-  const m = plain(); paint(CL, 1); k.strip(m, B, A); k.grime = 0.35; k.strip(m, A, B); k.grime = 1; k.poly(m, [[c - w, y, d1], [c + w, y, d1], ...B.slice().reverse()], OUT);
-  for (const e of [-1, 1]) { const s = c + e * w; k.poly(m, e < 0 ? [[s, y, d0], [s, y, d1], [s, y + 0.34, d1], [s, y + 0.34, d0]] : [[s, y, d1], [s, y, d0], [s, y + 0.34, d0], [s, y + 0.34, d1]], [e, 0, 0]); k.grime = 0.35; k.poly(m, e < 0 ? [[s, y, d1], [s, y, d0], [s, y + 0.34, d0], [s, y + 0.34, d1]] : [[s, y, d0], [s, y, d1], [s, y + 0.34, d1], [s, y + 0.34, d0]], [-e, 0, 0]); k.grime = 1; }
-  k.col = null; for (const e of [-1, 1]) k.cyl('iron', c + e * (w - 0.06), d1 - 0.08, -0.6, y + 0.3, 0.032, 0.032, l === 2 ? 4 : 8);
-  if (l < 2) { paint(BONE, 1); letters(k, 'roofkit', '222', c, y + 0.36, d1 + 0.004, 0.26, 0.004, 2, 0.12); const f0 = k.f; for (const e of [-1, 1]) { const { fr, len } = e < 0 ? sub(f0, [c - w - 0.004, d0], [c - w - 0.004, d1]) : sub(f0, [c + w + 0.004, d1], [c + w + 0.004, d0]); k.f = fr; paint(BONE, 1); letters(k, 'roofkit', 'HOTEL CHELSEA', len / 2, y + 0.09, 0, 0.17, 0.004, 2, 0.16); } k.f = f0; }
+  const c = MC + 0.5, w = 1.25, d0 = PORCH + 0.05, d1 = 4.35, y = 2.5, e0 = 0.4, h = 1.05, n = l === 2 ? 4 : 10, DARK: V3 = [0.07, 0.013, 0.015], LIGHT: V3 = [0.5, 0.48, 0.42], m = plain(), f0 = k.f;
+  const A = (d: number): V3[] => Array.from({ length: n + 1 }, (_, i) => { const g = Math.PI * (1 - i / n); return [c + w * Math.cos(g), y + e0 + (h - e0) * Math.sin(g), d]; }), bands = 9;
+  for (let i = 0; i < bands; i++) { const a = d0 + ((d1 - d0) * i) / bands, b = d0 + ((d1 - d0) * (i + 1)) / bands; paint(i % 2 ? LIGHT : DARK, 1); k.strip(m, A(b), A(a)); }
+  paint([0.12, 0.1, 0.09], 0.5); k.strip(m, A(d0), A(d1));
+  paint(DARK, 1); k.poly(m, [[c - w, y + e0, d1], ...A(d1).slice(1, -1), [c + w, y + e0, d1]].reverse() as V3[], OUT);
+  // the hanging edge on three sides, scalloped, the name on it
+  for (const [p, q, text] of [[[c - w, d0], [c - w, d1], 'HOTEL CHELSEA'], [[c - w, d1], [c + w, d1], ''], [[c + w, d1], [c + w, d0], 'HOTEL CHELSEA']] as [P2, P2, string][]) {
+    const { fr, len } = sub(f0, p, q); k.f = fr; paint(DARK, 1); k.wall(m, 0, len, y, y + e0, 0.004); k.grime = 0.35; k.poly(m, [[len, y, -0.004], [0, y, -0.004], [0, y + e0, -0.004], [len, y + e0, -0.004]], [0, 0, -1]);
+    if (l === 2) { paint(LIGHT, 0.9); k.wall(m, len * 0.12, len * 0.88, y + 0.16, y + 0.26, 0.012); continue; }
+    const u = Math.round(len / 0.2), v = len / u; for (let i = 0; i < u; i++) { const x = (i + 0.5) * v, half = [0, 1, 2, 3, 4].map((z): V3 => [x - (v / 2) * Math.cos((z * Math.PI) / 4), y - 0.075 * Math.sin((z * Math.PI) / 4), 0.004]); paint(DARK, 1); k.poly(m, half, OUT); k.poly(m, half.map((z): V3 => [z[0], z[1], -0.004]).reverse(), [0, 0, -1], 0.4); }
+    if (!text) continue; paint(BONE, 1); const need = [...text].reduce((z, ch) => z + (ch === ' ' ? 330 : GLYPHS[ch]?.[0] ?? 0), 0) / 1000 + 0.05 * (text.length - 1), size = Math.min(0.29, (len - 0.2) / need); letters(k, m, text, len / 2, y + 0.05, 0.008, size, 0.004, 2, 0.05);
+    const z = size / 1000; let x = len / 2 - (need * size) / 2; for (const ch of text) { for (const [foot, at] of FEET[ch] ?? []) k.wall(m, x + (foot - 175) * z, x + (foot + 175) * z, y + 0.05 + at * z, y + 0.05 + (at + 85) * z, 0.0125); x += (ch === ' ' ? 330 : GLYPHS[ch]?.[0] ?? 0) * z + 0.05 * size; }
+  }
+  k.f = f0; k.col = null; k.grime = 0.9; for (const e of [-1, 1]) for (const [x, z] of (l === 2 ? [[0.06, 0.08]] : [[0.05, 0.07], [0.17, 0.07], [0.05, 0.19]])) k.cyl('iron', c + e * (w - x), d1 - z, -0.6, y + e0, 0.021, 0.021, l === 2 ? 4 : 6);
   k.resetState();
 }
 /** the bent glass of each letter, as strokes in the glyphs' own units (a thousandth of the height): `twin` strokes run as two tubes side by side */
@@ -267,7 +285,7 @@ function sign(k: Kit, l: Lod) {
         k.uvMap = null; k.col = null; x += GLYPHS[ch][0] * q + track * h;
       }
     };
-    if (foot) put('CHELSEA', y0 - 0.99, 0.68, [0.5, 0.42, 0.32], RED_GAS, [2.6, 0.24, 0.1], 0.04, 0.5, 0); else [...'HOTEL'].forEach((ch, i) => put(ch, y1 - 2.25 - i * 2.33, 1.62, [0.34, 0.32, 0.27], WHITE_GAS, [2.4, 2.1, 1.65], 0.06, 1, 46));
+    if (foot) put('CHELSEA', y0 - 0.99, 0.68, [0.5, 0.42, 0.32], RED_GAS, [2.6, 0.24, 0.1], 0.04, 0.5, 0); else [...'HOTEL'].forEach((ch, i) => put(ch, y1 - 2.25 - i * 2.33, 1.62, [0.24, 0.225, 0.19], WHITE_GAS, [2.4, 2.1, 1.65], 0.06, 1, 46));
   }
   k.f = f0;
   // the light on the brick beside it: white the height of the shaft, red low down by the foot, on both sides of the bay and on the bay itself

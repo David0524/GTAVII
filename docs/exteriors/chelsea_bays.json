@@ -908,5 +908,1128 @@
     "doors": []
    }
   ]
+ },
+ {
+  "id": "ch1177",
+  "building": 1177,
+  "address": "315 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -975.75,
+     -46.25
+    ],
+    "b": [
+     -927.45,
+     -46.5
+    ],
+    "length": 48.3,
+    "pierCentres": [
+     0,
+     4.391,
+     8.782,
+     13.173,
+     17.564,
+     21.955,
+     26.346,
+     30.737,
+     35.128,
+     39.519,
+     43.91,
+     48.301
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -927.45,
+     -46.5
+    ],
+    "b": [
+     -927.51,
+     -53.38
+    ],
+    "length": 6.88,
+    "pierCentres": [
+     0.34,
+     3.44,
+     6.54
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -975.91,
+     -65.25
+    ],
+    "b": [
+     -975.75,
+     -46.25
+    ],
+    "length": 19,
+    "pierCentres": [
+     0.35,
+     4.925,
+     9.5,
+     14.076,
+     18.651
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2041",
+  "building": 2041,
+  "address": "101-111 West 23rd Street",
+  "settled": true,
+  "shopHeight": 3.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.85,
+   "head": 2.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -382,
+     -46.6
+    ],
+    "b": [
+     -343.77,
+     -46.75
+    ],
+    "length": 38.23,
+    "pierCentres": [
+     0.5,
+     5.154,
+     9.808,
+     14.461,
+     19.115,
+     23.769,
+     28.423,
+     33.077,
+     37.73
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -343.77,
+     -46.75
+    ],
+    "b": [
+     -343.91,
+     -84.25
+    ],
+    "length": 37.5,
+    "pierCentres": [
+     0.5,
+     5.063,
+     9.625,
+     14.188,
+     18.75,
+     23.313,
+     27.875,
+     32.438,
+     37
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -364.56,
+     -106.82
+    ],
+    "b": [
+     -382.23,
+     -106.81
+    ],
+    "length": 17.67,
+    "pierCentres": [
+     0.5,
+     4.668,
+     8.835,
+     13.003,
+     17.17
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1039",
+  "building": 1039,
+  "address": "729 Sixth Avenue",
+  "settled": true,
+  "shopHeight": 4.2,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.45,
+   "head": 3.15
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -343.97,
+     -99.24
+    ],
+    "b": [
+     -344,
+     -107.25
+    ],
+    "length": 8.01,
+    "pierCentres": [
+     0.4,
+     4.005,
+     7.61
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -344,
+     -107.25
+    ],
+    "b": [
+     -364.01,
+     -107.07
+    ],
+    "length": 20.01,
+    "pierCentres": [
+     0.4,
+     5.203,
+     10.005,
+     14.808,
+     19.611
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1722",
+  "building": 1722,
+  "address": "71 West 23rd Street",
+  "settled": true,
+  "shopHeight": 5.8,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 4.05,
+   "head": 4.75
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -312.72,
+     -47.06
+    ],
+    "b": [
+     -270.63,
+     -47.13
+    ],
+    "length": 42.09,
+    "pierCentres": [
+     0.55,
+     6.406,
+     12.261,
+     18.117,
+     23.973,
+     29.829,
+     35.684,
+     41.54
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -312.86,
+     -76.87
+    ],
+    "b": [
+     -312.72,
+     -47.06
+    ],
+    "length": 29.81,
+    "pierCentres": [
+     0.55,
+     6.292,
+     12.034,
+     17.776,
+     23.518,
+     29.26
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -270.63,
+     -47.13
+    ],
+    "b": [
+     -270.76,
+     -74.23
+    ],
+    "length": 27.1,
+    "pierCentres": [
+     0.75,
+     3.95,
+     7.15,
+     10.35,
+     13.55,
+     16.75,
+     19.95,
+     23.15,
+     26.35
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1001",
+  "building": 1001,
+  "address": "196-208 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.8,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.05,
+   "head": 2.75
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -617.5,
+     100.3
+    ],
+    "b": [
+     -617.57,
+     80.8
+    ],
+    "length": 19.5,
+    "pierCentres": [
+     0.4,
+     5.075,
+     9.75,
+     14.425,
+     19.1
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -617.57,
+     80.8
+    ],
+    "b": [
+     -617.64,
+     62.86
+    ],
+    "length": 17.94,
+    "pierCentres": [
+     0.4,
+     4.685,
+     8.97,
+     13.255,
+     17.54
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -617.64,
+     62.86
+    ],
+    "b": [
+     -650.87,
+     62.88
+    ],
+    "length": 33.23,
+    "pierCentres": [
+     0.4,
+     4.454,
+     8.508,
+     12.561,
+     16.615,
+     20.669,
+     24.723,
+     28.776,
+     32.83
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1445",
+  "building": 1445,
+  "address": "210 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.25,
+   "head": 3.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -623,
+     44.82
+    ],
+    "b": [
+     -617.76,
+     44.82
+    ],
+    "length": 5.24,
+    "pierCentres": [
+     0.4,
+     2.62,
+     4.84
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -617.76,
+     44.82
+    ],
+    "b": [
+     -617.82,
+     28.99
+    ],
+    "length": 15.83,
+    "pierCentres": [
+     0.4,
+     4.158,
+     7.915,
+     11.673,
+     15.43
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1252",
+  "building": 1252,
+  "address": "214-216 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.25,
+   "head": 2.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -617.82,
+     28.99
+    ],
+    "b": [
+     -617.85,
+     21.66
+    ],
+    "length": 7.33,
+    "pierCentres": [
+     0.4,
+     3.665,
+     6.93
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3036",
+  "building": 3036,
+  "address": "226 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.3,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.55,
+   "head": 2.25
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -617.4,
+     -53.68
+    ],
+    "b": [
+     -617.42,
+     -61.66
+    ],
+    "length": 7.98,
+    "pierCentres": [
+     0.4,
+     3.99,
+     7.58
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2773",
+  "building": 2773,
+  "address": "189 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.85,
+   "head": 2.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.8,
+     115.27
+    ],
+    "b": [
+     -586.79,
+     122.36
+    ],
+    "length": 7.09,
+    "pierCentres": [
+     0.4,
+     3.545,
+     6.69
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1946",
+  "building": 1946,
+  "address": "191-199 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.25,
+   "head": 2.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.82,
+     97.27
+    ],
+    "b": [
+     -586.8,
+     115.27
+    ],
+    "length": 18,
+    "pierCentres": [
+     0.4,
+     4.7,
+     9,
+     13.3,
+     17.6
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3058",
+  "building": 3058,
+  "address": "209 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.65,
+   "head": 2.35
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.92,
+     39.73
+    ],
+    "b": [
+     -586.91,
+     44.35
+    ],
+    "length": 4.62,
+    "pierCentres": [
+     0.4,
+     2.31,
+     4.22
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -586.91,
+     44.35
+    ],
+    "b": [
+     -568.74,
+     44.34
+    ],
+    "length": 18.17,
+    "pierCentres": [
+     0.4,
+     4.743,
+     9.085,
+     13.428,
+     17.77
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1692",
+  "building": 1692,
+  "address": "211 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.2,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.45,
+   "head": 2.15
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.94,
+     34.39
+    ],
+    "b": [
+     -586.92,
+     39.73
+    ],
+    "length": 5.34,
+    "pierCentres": [
+     0.4,
+     2.67,
+     4.94
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch238",
+  "building": 238,
+  "address": "245-251 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 5.2,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.45,
+   "head": 4.15
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -588.64,
+     -151.34
+    ],
+    "b": [
+     -588.54,
+     -125.32
+    ],
+    "length": 26.02,
+    "pierCentres": [
+     0.4,
+     4.603,
+     8.807,
+     13.01,
+     17.213,
+     21.417,
+     25.62
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -588.54,
+     -125.32
+    ],
+    "b": [
+     -568.5,
+     -125.33
+    ],
+    "length": 20.04,
+    "pierCentres": [
+     0.4,
+     4.248,
+     8.096,
+     11.944,
+     15.792,
+     19.64
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3189",
+  "building": 3189,
+  "address": "257 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 4.2,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.45,
+   "head": 3.15
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -588.72,
+     -171.24
+    ],
+    "b": [
+     -588.69,
+     -164.31
+    ],
+    "length": 6.93,
+    "pierCentres": [
+     0.4,
+     3.465,
+     6.53
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3112",
+  "building": 3112,
+  "address": "259 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.8,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.05,
+   "head": 2.75
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -588.74,
+     -177.79
+    ],
+    "b": [
+     -588.72,
+     -171.24
+    ],
+    "length": 6.55,
+    "pierCentres": [
+     0.4,
+     3.275,
+     6.15
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3104",
+  "building": 3104,
+  "address": "261 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.8,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.05,
+   "head": 2.75
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -588.77,
+     -186.16
+    ],
+    "b": [
+     -588.74,
+     -177.79
+    ],
+    "length": 8.37,
+    "pierCentres": [
+     0.4,
+     4.185,
+     7.97
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch739",
+  "building": 739,
+  "address": "283-285 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 4.3,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.55,
+   "head": 3.25
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -588.15,
+     -296.04
+    ],
+    "b": [
+     -588.1,
+     -282.31
+    ],
+    "length": 13.73,
+    "pierCentres": [
+     0.4,
+     4.71,
+     9.02,
+     13.33
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -588.1,
+     -282.31
+    ],
+    "b": [
+     -558.08,
+     -282.32
+    ],
+    "length": 30.02,
+    "pierCentres": [
+     0.4,
+     4.574,
+     8.749,
+     12.923,
+     17.097,
+     21.271,
+     25.446,
+     29.62
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch244",
+  "building": 244,
+  "address": "291-293 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -588.25,
+     -321.67
+    ],
+    "b": [
+     -588.2,
+     -309.78
+    ],
+    "length": 11.89,
+    "pierCentres": [
+     0.4,
+     4.097,
+     7.793,
+     11.49
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2349",
+  "building": 2349,
+  "address": "297 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.25,
+   "head": 2.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -588.3,
+     -334.94
+    ],
+    "b": [
+     -588.27,
+     -327.99
+    ],
+    "length": 6.95,
+    "pierCentres": [
+     0.4,
+     3.475,
+     6.55
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1301",
+  "building": 1301,
+  "address": "299 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.15,
+   "head": 2.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -567.68,
+     -342.62
+    ],
+    "b": [
+     -588.33,
+     -342.61
+    ],
+    "length": 20.65,
+    "pierCentres": [
+     0.4,
+     4.37,
+     8.34,
+     12.31,
+     16.28,
+     20.25
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -588.33,
+     -342.61
+    ],
+    "b": [
+     -588.3,
+     -334.94
+    ],
+    "length": 7.67,
+    "pierCentres": [
+     0.4,
+     3.835,
+     7.27
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch920061",
+  "building": 920061,
+  "address": "207 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.15,
+   "head": 2.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.9,
+     62.7
+    ],
+    "b": [
+     -586.9,
+     68.2
+    ],
+    "length": 5.5,
+    "pierCentres": [
+     0.35,
+     2.75,
+     5.15
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -571.9,
+     62.7
+    ],
+    "b": [
+     -586.9,
+     62.7
+    ],
+    "length": 15,
+    "pierCentres": [
+     0.4,
+     3.95,
+     7.5,
+     11.05,
+     14.6
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch920063",
+  "building": 920063,
+  "address": "205 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.15,
+   "head": 2.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.9,
+     68.2
+    ],
+    "b": [
+     -586.9,
+     73.8
+    ],
+    "length": 5.6,
+    "pierCentres": [
+     0.35,
+     2.8,
+     5.25
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch920062",
+  "building": 920062,
+  "address": "203 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.15,
+   "head": 2.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.9,
+     73.8
+    ],
+    "b": [
+     -586.9,
+     79.4
+    ],
+    "length": 5.6,
+    "pierCentres": [
+     0.35,
+     2.8,
+     5.25
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch920064",
+  "building": 920064,
+  "address": "201 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 4.8,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.05,
+   "head": 3.75
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.9,
+     79.4
+    ],
+    "b": [
+     -586.9,
+     85.2
+    ],
+    "length": 5.8,
+    "pierCentres": [
+     0.35,
+     2.9,
+     5.45
+    ],
+    "doors": []
+   }
+  ]
  }
 ]
