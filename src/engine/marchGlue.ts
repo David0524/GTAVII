@@ -11,14 +11,14 @@ export interface MarchWish {
   /** a talk of the step waits until its head is this near him (m) */ near?: number;
   /** he hurries on to where it ends: once he is well before it, it is there already */ meet?: boolean;
   /** it comes together round this person */ gather?: string; /** how wide the half circle is (m) */ r?: number }
-export interface MarchSim { begin(o: { route: P[] }): number; lead(x: number, z: number): void; walk(speed: number): void; gather(x: number, z: number, r?: number, yaw?: number): void; end(): void; view?(): { front: P }; readonly running: boolean }
+export interface MarchSim { begin(o: { route: P[] }): number; lead(x: number, z: number): void; walk(speed: number): void; gather(x: number, z: number, r?: number, yaw?: number): void; end(): void; view?(): { front: P }; readonly running: boolean; /** how many there are; those too far from the player are taken away */ readonly size?: number }
 const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z);
 /** how far along the line the point nearest to q is, how far q is off it, and the length of all */
 function along(R: P[], q: P) { let s = 0, best = 0, bd = Infinity; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], L = dist(a, b) || 1, t = Math.max(0, Math.min(1, ((q.x - a.x) * (b.x - a.x) + (q.z - a.z) * (b.z - a.z)) / (L * L))), d = Math.hypot(q.x - a.x - (b.x - a.x) * t, q.z - a.z - (b.z - a.z) * t); if (d < bd) { bd = d; best = s + t * L; } s += L; } return { s: best, total: s, off: bd }; }
 /** the line from `from` m on */
 export function rest(R: P[], from: number): P[] { let s = 0; for (let i = 1; i < R.length; i++) { const L = dist(R[i - 1], R[i]); if (s + L > from) { const k = Math.max(0, (from - s) / L); return [{ x: R[i - 1].x + (R[i].x - R[i - 1].x) * k, z: R[i - 1].z + (R[i].z - R[i - 1].z) * k }, ...R.slice(i)]; } s += L; } return R.slice(-2); }
 /** the player is this far before its head: he will be there first */
-const BEFORE = 30, STOP_SHORT = 12;
+const BEFORE = 30, STOP_SHORT = 12, /** nearer than this to the end when they are moved there: people farther off are not kept */ SEEN = 80;
 export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: string): P | null; who(id: string): P | null; player(): P }) {
   let way = '', gathered = '', tryAt = 0, met = false;
   const head = () => { const m = d.sim(); return way && m?.running ? m.view?.().front ?? null : null; };
@@ -32,7 +32,7 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
       const w = wish.route.join('|'), all = wish.route.map((r) => d.place(r)).filter((q): q is P => !!q);
       // a column that has gathered does not form up again by itself: the next way, or the same one tried again, is a new one. And one that is still far off when it is to stand round her is brought there
       const late = !!wish.gather && gathered !== key && !!head() && all.length > 1 && dist(head()!, all[all.length - 1]) > 45;
-      if (way && (w !== way || !m.running || (gathered && !wish.gather) || late)) off();
+      if (way && (w !== way || !m.running || m.size === 0 /* (he went too far from them) */ || (gathered && !wish.gather) || late)) off();
       if (!way) {
         if (tryAt > 0) return; tryAt = 1; let at = all; if (at.length < 2) return; const T = along(at, d.player());
         if (wish.gather) at = rest(at, T.total - 14); // from a saved game or after Retry: they come the last few steps, not the whole way
@@ -43,7 +43,7 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
       }
       if (wish.gather) { const q = d.who(wish.gather); if (q && gathered !== key) { gathered = key; m.gather(q.x, q.z, wish.r ?? 12); } return; }
       if (wish.lead) { const q = d.who(wish.lead); if (q) m.lead(q.x, q.z); return; }
-      if (wish.meet && !met) { const h = head(), T = along(all, d.player()); if (h && T.s - along(all, h).s > BEFORE) { met = true; const e = rest(all, T.total - STOP_SHORT)[0]; m.lead(e.x, e.z); } }
+      if (wish.meet && !met) { const h = head(), T = along(all, d.player()); if (h && T.s - along(all, h).s > BEFORE && T.total - T.s < SEEN) { met = true; const e = rest(all, T.total - STOP_SHORT)[0]; m.lead(e.x, e.z); } }
       m.walk(met ? 0 : wish.walk ?? 0);
     },
   };

@@ -102,3 +102,10 @@ test('bars right before him: from the side rather than from behind (M26, Teddy a
   const ray: Ray = (_x, _y, z, _dx, _dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) if (z + dz * t > 0.45 && z + dz * t < 0.55) return t; return null; };
   const shot = talkShot(ray, { x: 0, y: 0, z: 0, head: 1.6 }, { x: 0, y: 0, z: 1.6, head: 1.6 }, 1)!; assert.ok(shot, 'no picture of him'); assert.ok(shot.eye.z < 0.45 && Math.abs(shot.eye.x) > 1.2);
 });
+
+test('behind a desk, spoken to by somebody who stands before it: from the side of the desk, not over the typewriter (M25, Kearney)', () => {
+  // the desk top, 0.8 m high, from 0.3 to 1.0 m before him
+  const ray: Ray = (_x, y, z, _dx, dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) { const Y = y + dy * t, Z = z + dz * t; if (Z > 0.3 && Z < 1 && Y < 0.8 && Y > 0.74) return t; } return null; };
+  const s = { x: 0, y: 0, z: 0, head: 1.2, yaw: 0 }, shot = talkShot(ray, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!; assert.ok(shot); assert.equal(shot.over, false); assert.ok(Math.abs(Math.atan2(shot.eye.x, shot.eye.z)) > 0.9);
+  assert.equal(talkShot(() => null, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, true, 'no desk: over the shoulder as ever');
+});

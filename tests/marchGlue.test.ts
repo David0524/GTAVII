@@ -42,3 +42,8 @@ test('who carries what: a sign over its bearer, the banner between the two in fr
 test('the player is still somebody else, streets away: it waits until he stands where he is to see it (M28 run 3)', () => {
   const r = rig(), walk = { route, walk: 1.2, ahead: 26 }; r.pl.x = 300; r.pl.z = -160; r.g.update(0.1, 'o5', walk); assert.deepEqual(r.log, []); r.pl.x = 12; r.pl.z = -80; r.g.update(0.1, 'o5', walk); assert.equal(r.log[0], 'begin -54 -80 -160');
 });
+
+test('he went so far that they were taken away: it forms up anew', () => {
+  let n = 40; const log: string[] = [], g = createMarchGlue({ sim: () => ({ begin: () => { log.push('begin'); n = 40; return 40; }, lead: () => {}, walk: () => {}, gather: () => { log.push('gather'); }, end: () => { log.push('end'); }, running: true, get size() { return n; }, view: () => ({ front: { x: 0, z: -150 } }) }), place: (r) => ({ x: 0, z: Number(r) }), who: () => ({ x: 0, z: -160 }), player: () => ({ x: 0, z: -150 }) });
+  g.update(0.1, 'o6', { route, walk: 1 }); n = 0; g.update(0.1, 'o7', { route, gather: 'char.odessa_pruitt' }); assert.deepEqual(log, ['begin', 'end', 'begin', 'gather']);
+});
