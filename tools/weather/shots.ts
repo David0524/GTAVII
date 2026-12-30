@@ -39,6 +39,7 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   foot: { at: [-92, 1.7, -40.5], to: [-101, 1, -46] },        // the flags before the lit shop windows
   heraldwest: { at: [-322, 1.7, -905], to: [-392, 20, -948] }, // Herald Square, almost into the evening sun
   w30: { at: [-335, 1.7, -587], to: [-280, 9, -592] },
+  critic: { at: [-14.6, 1.35, -24.6], to: [-34.38, 2.42, -27.39] }, // look critic's fixed camera at Fifth and W 23rd (docs/look/views.json, jam_night)
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
