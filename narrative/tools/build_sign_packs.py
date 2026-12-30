@@ -140,7 +140,7 @@ lace_place|Valenciano Lace|lace|7th-8th|VALENCIANO LACE|VALENCIANO/LACE · VEILI
 pattern_makers|Tracewell Patterns|patterns|7th-8th|TRACEWELL PATTERNS · 4TH FL.|TRACEWELL/PATTERNS · GRADING/CUT ONCE. PRAY TWICE|wall
 machine_mart|Bobbin & Sons|sewing machines|8th-9th|BOBBIN & SONS · MACHINES|BOBBIN & SONS/SEWING MACHINES/REPAIRED BY EAR|wall
 W 38th St
-lining_man|Silver Lining Co.|linings|7th-8th|SILVER LINING CO.|SILVER LINING/LININGS · INTERFACING/EVERY COAT HAS ONE|wall
+lining_man|Nobody Sees It Co.|linings|7th-8th|NOBODY SEES IT CO.|NOBODY SEES IT/LININGS · INTERFACING/EVERY COAT HAS ONE|wall
 wool_exchange|Baaker Woolens|woolens|7th-8th|BAAKER WOOLENS|BAAKER/WOOLENS/NO SHEEP WAS CONSULTED|wall
 sequin_mile|Dazzelman Sequins|sequins|6th-7th|DAZZELMAN SEQUINS|DAZZELMAN/SEQUINS · RHINESTONES/YOU'LL FIND THEM FOR YEARS|wall
 shoulder_pads|Broadshoulder Pads|shoulder pads|7th-8th|BROADSHOULDER PADS|BROADSHOULDER/PADS/THEY'LL BE BACK|ghost
@@ -212,7 +212,7 @@ levelmann|Levelmann Tables|cutting tables|7th-8th|LEVELMANN CUTTING TABLES|LEVEL
 muskratsky|Muskratsky Skins|skins|7th-8th|MUSKRATSKY · FURS & SKINS|MUSKRATSKY/FURS · SKINS/SEAL. MOSTLY|wall
 pincushion_pearl|Pincushion Pearl|notions|7th-8th|PINCUSHION PEARL · NOTIONS|PINCUSHION PEARL/PINS · NEEDLES · OPINIONS|wall
 figure_ate|Figure Ate Forms|dress forms|7th-8th|FIGURE ATE · DRESS FORMS|FIGURE ATE/DRESS FORMS/ADJUSTABLE AFTER LUNCH|wall
-standing_room|The Standing Room|lunch counter|7th-8th|THE STANDING ROOM · LUNCH|STANDING ROOM/LUNCH 95¢/STOOLS ARE FOR CLOSERS|awning
+standing_room|Eat Upright|lunch counter|7th-8th|EAT UPRIGHT · LUNCH|EAT UPRIGHT/LUNCH 95¢/STOOLS ARE FOR CLOSERS|awning
 ash_wednesday|Ash Wednesday Cigars|cigar store|7th-8th|ASH WEDNESDAY · CIGARS|ASH WEDNESDAY/CIGARS · PIPES/OPEN THURSDAYS TOO|awning
 '''
 
@@ -325,9 +325,9 @@ ritmo_discos|Discos Ritmo Alto|record shop|DISCOS RITMO ALTO · SALSA|LO ÚLTIMO
 scratch_n_save|Scratch 'n' Save|record shop|SCRATCH 'N' SAVE · USED RECORDS|LPs $1.50/B SIDES ARE NOBODY'S FAULT
 spindle_hole|The Spindle|record shop|THE SPINDLE · 8-TRACKS · TAPES|8-TRACKS $4.95/THEY CLICK. THEY ALL CLICK
 hotel_fennimont|Hotel Fennimont|hotel|HOTEL FENNIMONT · ROOMS|WEEKLY RATES/HOURLY REGRETS
-hobarts_museum|Hobart's Museum|museum|HOBART'S MUSEUM · WONDERS BELOW|THE FLEAS HAVE RETIRED/THE SIGN HAS NOT
+hobarts_museum|Humdinger's Museum|museum|HUMDINGER'S MUSEUM · WONDERS BELOW|THE FLEAS HAVE RETIRED/THE SIGN HAS NOT
 rococo_burlesk|Rococo Burlesk|burlesque house|ROCOCO BURLESK · 5 SHOWS DAILY|LIVE ON STAGE/THE BAND IS ON TAPE
-teletrack_42nd|Teletrack, 42nd Street|betting office|TELETRACK · 42ND ST BRANCH|HORSES BY WIRE/REGRETS IN PERSON
+teletrack_42nd|Telehoof, 42nd Street|betting office|TELEHOOF · 42ND ST BRANCH|HORSES BY WIRE/REGRETS IN PERSON
 back_issue_books|Back Issue Books|bookshop|BACK ISSUE BOOKS · MAGAZINES|BROWSING 50¢/MEANING TO IS FREE
 frugal_savings|Frugal Savings Bank|closed bank|FRUGAL SAVINGS BANK|THIS OFFICE IS CLOSED/THE MONEY LEFT FIRST
 muddles|Muddle's|sporting goods|MUDDLE'S · SPORTING GOODS|ARMY SURPLUS/IT'S IN HERE SOMEWHERE
@@ -528,8 +528,8 @@ street front
 howard_yawnson|HOWARD YAWNSON'S|ONE FLAVOR, MANY COLORS|the big sign at 46th: tomato and cream, not orange and turquoise (brands.json)
 flapjack_flats|FLAPJACK FLATS|STACK OF 3, $1.10. OF 9, YOUR FAULT|pancake house, open all night, brown and butter yellow
 papaya_baron|PAPAYA BARON|FRANK AND A JUICE 65¢. NO CHAIRS|stand open to the sidewalk, yellow and green tile
-two_left_feet|TWO LEFT FEET BALLROOM|WE LEAD. YOU APOLOGIZE|dance hall, second floor, pink neon couple; ADULTS on the door
-b_side|THE B SIDE|WE HAVE THE OTHER ONE|record store, black and orange, sleeves in the window from our own artists
+two_left_feet|STEP ON MINE BALLROOM|WE LEAD. YOU APOLOGIZE|dance hall, second floor, pink neon couple; ADULTS on the door
+b_side|FLIP IT OVER|WE HAVE THE OTHER ONE|record store, black and orange, sleeves in the window from our own artists
 last_gasp|LAST GASP CAMERAS|EVERYTHING MUST GO. ASK HOW LONG|cameras and electronics, paper banners over older paper banners
 grand_finale|GRAND FINALE RADIO|FINAL WEEK · 11TH YEAR|cameras and electronics, a clock counting nothing
 movies_25|MOVIES 25¢|ADULTS ONLY · CHANGE INSIDE|arcade by its letters only: red on white, painted-out glass, no picture and no figure
@@ -565,8 +565,8 @@ Hotel Piccadilly|hotel|HOTEL PICCADILLY|not researched|plain letters, no crest
 SQUARE = '''
 theater
 the_solitaire|SOLITAIRE|LOGE SEATS $3 · BRING A SWEATER|1920s palace, vertical sign with chaser bulbs, wide canopy
-the_marigold|MARIGOLD|FIRST RUN · FIRST TWELVE ROWS CLOSED|gold sheet metal, half the bulbs out
-the_bellwether|BELLWETHER|RESERVED SEATS · RESERVED STAFF|white porcelain, red script, the cleanest front here
+the_marigold|BRASS TULIP|FIRST RUN · FIRST TWELVE ROWS CLOSED|gold sheet metal, half the bulbs out
+the_bellwether|CHINA SWAN|RESERVED SEATS · RESERVED STAFF|white porcelain, red script, the cleanest front here
 the_little_encore|LITTLE ENCORE|ART FILMS · ACTUAL ART IN LOBBY|small black glass front, white letters
 film
 the_man_from_the_ninth_floor|THE MAN FROM FLOOR NINE|He took the stairs. They took the elevator.|thriller, blue and black
@@ -617,7 +617,7 @@ dubbing_window|TWO TONGUES DUBBING|LIPS STOP. WORDS DON'T|white letters, a film 
 shop front
 souvenir|BIG APPLESAUCE GIFTS|LIBERTY, 6 SIZES. ALL LEAN|crowded window, pennants, snow globes
 luggage|ONE WAY LUGGAGE|LEAVING SALE. WHO ISN'T|cases stacked to the ceiling
-tickets|NOSEBLEED TICKETS|TWO ON THE AISLE. WHICH SHOW?|a booth, chalkboard of shows
+tickets|ROW ZZ TICKETS|TWO ON THE AISLE. WHICH SHOW?|a booth, chalkboard of shows
 novelties|SNEEZE & SONS NOVELTIES|RUBBER CHICKEN 79¢. FRESH|masks, card tricks, whoopee cushions
 newspapers|OUT OF TOWN PAPERS|YOUR HOMETOWN. STILL THERE|racks to the curb, one bare bulb
 shirts|COLLAR & HOLLER|LOUD, LOUDER, FINAL SALE|wide collars on headless forms
@@ -627,8 +627,8 @@ records|SKIP & REPEAT|NOW PLAYING: TOO LOUD|speaker over the door
 books|BACK ROOM BOOKS|ADULTS ONLY. THE FRONT IS COOKBOOKS|painted-over glass, a plain card
 juice_stand|THE LONG STRAW|COCONUT 30¢. NO COCONUTS SEEN|a counter open to the street, paper palm trees
 burlesk_house|LAST GLOVE|LIVE ON STAGE · IT TAKES HOURS|1555 Broadway (game house 920210), live burlesque; upright sign BURLESK. Bulbs round the name, letters and a long glove in neon, no figure
-five_and_ten_square|SMALL CHANGE|5 · 10 · 25 · IT ADDS UP|1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten
-dead_shoe_store|WELL HEELED|GONE. LETTERS STAYED|game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the first E fallen off
+five_and_ten_square|NICKELS & SENSE|5 · 10 · 25 · IT ADDS UP|1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten
+dead_shoe_store|LACED & LOST|GONE. LETTERS STAYED|game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the E fallen off
 shoe_corner|LOOSE LACES|PAIRS $9.95. SINGLES, ASK|1552 Broadway, W 46th St corner, under the champagne sign (game house 920203), blue neon
 savings_corner|MATTRESS SAVINGS BANK|NOW WITHOUT THE LUMPS. 5 1/4%|1568 Broadway, W 47th St corner (game house 920214), bronze capitals on stone
 cuckoo_house|HALF PAST VEAL|SCHNITZEL · BEER · CLOCK|Broadway, beside the Embassy (exteriors 8, after a picture of 1975): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late
@@ -651,7 +651,7 @@ Inseam Tailor|tailor|INSEAM TAILOR|INSEAM/ALTERATIONS/IN BY 9, OUT AN INCH|wall|
 Zip It Again|zipper repair|ZIP IT AGAIN · REPAIRS|ZIP IT AGAIN/ZIPPERS FIXED/BRING THE PANTS|wall|notions
 Sprocketman Parts|machine parts|SPROCKETMAN PARTS|SPROCKETMAN/SEWING MACHINE PARTS/IT'S NEVER THE BELT|ghost|any
 Eye of the Needle|thread, needles|EYE OF THE NEEDLE|EYE OF THE NEEDLE/THREAD · NEEDLES/CAMELS ASK INSIDE|wall|notions
-Plain Goods|dry goods|PLAIN GOODS · DRY GOODS|PLAIN GOODS/SHEETS · TOWELS · TICKING/NOTHING FANCY|ghost|fabric
+Dull & Durable|dry goods|DULL & DURABLE · LINENS|DULL & DURABLE/SHEETS · TOWELS · TICKING/NOTHING FANCY|ghost|fabric
 Double Time Messengers|messenger service|DOUBLE TIME MESSENGERS|DOUBLE TIME/MESSENGERS/HE JUST LEFT|wall|any
 Smudge & Co. Printers|printer|SMUDGE & CO. PRINTERS|SMUDGE & CO./FORMS · CARDS · TAGS/LET IT DRY|ghost|printer
 Second Key Locksmith|locksmith|SECOND KEY LOCKSMITH|SECOND KEY/LOCKS · KEYS/YOUR WIFE HAS THE FIRST|wall|hardware
@@ -666,8 +666,8 @@ Two Slice Sal's|pizza|TWO SLICE SAL'S PIZZA|TWO SLICE SAL'S/PIZZA/NOBODY HAS ONE
 Surplus of Surplus|army and navy goods|SURPLUS OF SURPLUS|SURPLUS OF SURPLUS/ARMY & NAVY GOODS/WE WON TOO MUCH|wall|clothing
 Strapped Luggage|luggage|STRAPPED LUGGAGE|STRAPPED/TRUNKS · CASES/THE BUSES ARE THAT WAY|wall|luggage
 Lobby Card Larry|movie posters|LOBBY CARD LARRY|LOBBY CARD LARRY/MOVIE POSTERS · STILLS/HE'S SEEN THEM ALL|wall|souvenirs
-The Refill|coffee shop|THE REFILL · COFFEE SHOP|THE REFILL/COFFEE SHOP/THE FIRST CUP IS PRACTICE|neon|coffee_shop
-The Long Pour|bar|THE LONG POUR · BAR|THE LONG POUR/COCKTAILS/SHORT CONVERSATION|neon|bar
+Cup & Complaint|coffee shop|CUP & COMPLAINT · COFFEE|CUP & COMPLAINT/COFFEE SHOP/THE FIRST CUP IS PRACTICE|neon|coffee_shop
+The Heavy Hand|bar|THE HEAVY HAND · BAR|THE HEAVY HAND/COCKTAILS/SHORT CONVERSATION|neon|bar
 7th Ave / Broadway
 Thriftwood Savings|savings and loan|THRIFTWOOD SAVINGS|THRIFTWOOD/SAVINGS & LOAN/WE KEEP IT. YOU VISIT IT|wall|any
 Lapel & Nephew|men's shop|LAPEL & NEPHEW · MEN'S|LAPEL & NEPHEW/SUITS · SHIRTS · TIES/WIDER EVERY YEAR|wall|clothing
@@ -675,7 +675,7 @@ Tipped Brim Millinery|millinery|TIPPED BRIM MILLINERY|TIPPED BRIM/LADIES' HATS/F
 Run Stopper Hosiery|hosiery|RUN STOPPER HOSIERY|RUN STOPPER/STOCKINGS · TIGHTS/NAIL POLISH IN BACK|awning|clothing
 The Steam Table|cafeteria|THE STEAM TABLE|THE STEAM TABLE/CAFETERIA/POINT AND PAY|neon|diner
 Page Missing Books|bookstall|PAGE MISSING BOOKS|PAGE MISSING/USED BOOKS · MAPS/ENDINGS EXTRA|awning|books
-Elsewhere Travel|travel agent|ELSEWHERE TRAVEL|ELSEWHERE/AIR · STEAMSHIP · BUS/ANYWHERE BUT HERE|wall|travel
+Not Here Travel|travel agent|NOT HERE TRAVEL|NOT HERE/AIR · STEAMSHIP · BUS/ANYWHERE BUT HERE|wall|travel
 Second Look Opticians|optician|SECOND LOOK OPTICIANS|SECOND LOOK/EYES EXAMINED/READ THIS LINE|neon|optician
 6th Ave
 Fern & Frond|flowers, plants|FERN & FROND · PLANTS|FERN & FROND/CUT FLOWERS · PLANTS/TALK TO THEM OUTSIDE|awning|florist
@@ -686,8 +686,8 @@ Eggs Any Way|luncheonette|EGGS ANY WAY · LUNCH|EGGS ANY WAY/LUNCHEONETTE/EXCEPT
 9th Ave
 Spin & Sit|laundromat|SPIN & SIT LAUNDROMAT|SPIN & SIT/COIN LAUNDRY/ONE SOCK COMES HOME|wall|laundromat
 La Buena Hora|bodega|LA BUENA HORA GROCERY|LA BUENA HORA/BODEGA · CERVEZA FRIA/THE CAT IS STAFF|awning|bodega
-Bent Nail Hardware|hardware|BENT NAIL HARDWARE|BENT NAIL/PAINT · PIPE · KEYS/WE SELL STRAIGHT ONES TOO|wall|hardware
-Who's Next Barbers|barber|WHO'S NEXT BARBERS|WHO'S NEXT/HAIRCUTS · SHAVES/HE IS. SIT DOWN|wall|barber
+Third Thumb Hardware|hardware|THIRD THUMB HARDWARE|THIRD THUMB/PAINT · PIPE · KEYS/WE SELL GLOVES TOO|wall|hardware
+Mind the Ears Barbers|barber|MIND THE EARS BARBERS|MIND THE EARS/HAIRCUTS · SHAVES/WE DO, MOSTLY|wall|barber
 San Olvido Social Club|social club|SAN OLVIDO SOCIAL CLUB|SAN OLVIDO/SOCIAL CLUB/MEMBERS AND THEIR COUSINS|wall|any
 '''
 def rows(s, n):

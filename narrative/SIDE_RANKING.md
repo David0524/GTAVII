@@ -3,7 +3,7 @@
 Read in full: all 81 side and event pieces. The test: is there a reason to start, an ending somebody speaks, and a turn or a joke worth repeating? This is one writer's reading; gameplay's browser runs should overrule it.
 
 ## Strong: leave alone
-Mrs. Cho's Late Husband, The Projectionist's Reels, Whose Corner Is It?, Ten a Week, Stoop Opera, Overdue Since 1898, Pennington Fast, Mirror on the Next Bench, Mind the Door, Hat in the Wind, The Runaway from the Garden, You've Been Served, Ring Down the Grate, Caption Wanted, Getting Licensed, Between Floors, The Teletrack Tip, Fire-Escape Gardens, The Buyers' Banquet, The Sidewalk Wire, Which Way's Up?, The Practice Chair.
+Mrs. Cho's Late Husband, The Projectionist's Reels, Whose Corner Is It?, Ten a Week, Stoop Opera, Overdue Since 1898, Pennington Fast, Mirror on the Next Bench, Mind the Door, Hat in the Wind, The Runaway from the Garden, You've Been Served, Ring Down the Grate, Caption Wanted, Getting Licensed, Between Floors, The Telehoof Tip, Fire-Escape Gardens, The Buyers' Banquet, The Sidewalk Wire, Which Way's Up?, The Practice Chair.
 
 ## Sound: a clear ending, no urgent work
 Everything not named on this page.

@@ -6,7 +6,7 @@ import difflib, json, re, sys
 from pathlib import Path
 C = Path(__file__).resolve().parents[2] / "content"; F = C / "signs_avenues.json"
 A = {"8th Ave": '''
-208-210|thrift store|later|SECOND HELPING THRIFT|SOMEBODY LOVED THIS ONCE
+208-210|thrift store|later|THIRD OWNER THRIFT|SOMEBODY LOVED THIS ONCE
 244|dry cleaner|later|OUT BY FIVE CLEANERS|IN BY NINE, NO PROMISES BY TEN
 246-248|drugstore and candy|later|LINDEMUTH DRUGS|PRESCRIPTIONS · CANDY · IN THAT ORDER
 280-284|supermarket|likely|FOOD UNFAIR|DOUBLE STAMPS TUESDAY · ALL CARTS PULL LEFT
@@ -41,7 +41,7 @@ A = {"8th Ave": '''
 ''', "9th Ave": '''
 191|paint and hardware|later|FIRST COAT PAINT|SECOND COAT EXTRA
 W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|A DIME FOR EVERY DOLLAR. EVENTUALLY
-235|pizza|later|TOMATO BROTHERS|THREE BROTHERS, ONE OVEN
+235|pizza|later|THREE SALVATORES|THREE BROTHERS, ONE OVEN
 332|neighborhood bar|firm|THE SOFT SHOULDER|TRUCKERS PARK ON 29TH
 352-358|tires and mufflers|later|QUIET AGAIN MUFFLERS|YOU'LL HEAR THE DIFFERENCE. YOU WON'T
 419|hardware and paint|later|THREE PENNY NAIL|SOLD LOOSE, LIKE THE ADVICE
@@ -71,7 +71,7 @@ W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|A DIME FOR EVERY DOLLA
 541-547|outdoor fruit stand|firm|THE LONG STAND|twenty feet of crates under a striped awning
 543|butcher|firm|BLOCK & TACKLEY MEATS|SOUP BONES 10¢ · FOR SOUP
 545|Italian bakery|firm|PANETTERIA ALBADORO|SFOGLIATELLE SATURDAYS · LINE FORMS LEFT
-547|plain fruit market|firm|JUST FRUIT|NO SIGNS. NO SONG. JUST FRUIT
+547|plain fruit market|firm|BRUISED BUT SWEET|NO SIGNS. NO SONG. JUST FRUIT
 594|pizza|later|THE SECOND SLICE|NOBODY STOPS AT ONE
 596|delicatessen|later|STAGEHANDS' DELI|SOUP BEFORE EIGHT
 614-616|furniture|later|SPRING BACK SOFAS|SPRINGS TESTED BY COUSINS

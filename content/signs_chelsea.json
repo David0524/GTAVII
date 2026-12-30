@@ -230,7 +230,7 @@
    "small": "LUNCHEONETTE"
   },
   {
-   "id": "shopsign.chelsea_just_one_more_row",
+   "id": "shopsign.chelsea_mostly_knots",
    "mapIds": [
     1857
    ],
@@ -238,7 +238,7 @@
    "wall": 2,
    "firstBay": 1,
    "bays": 2,
-   "sign": "JUST ONE MORE ROW",
+   "sign": "MOSTLY KNOTS",
    "small": "YARN · NEEDLES · PATTERNS"
   },
   {
@@ -806,7 +806,7 @@
    "small": "FURS · REMODELED · STORED"
   },
   {
-   "id": "shopsign.chelsea_extra_butter",
+   "id": "shopsign.chelsea_butter_first",
    "mapIds": [
     238
    ],
@@ -814,7 +814,7 @@
    "wall": 0,
    "firstBay": 3,
    "bays": 1,
-   "sign": "EXTRA BUTTER",
+   "sign": "BUTTER FIRST",
    "small": "ROLLS · COFFEE TO GO"
   },
   {
@@ -986,7 +986,7 @@
    "small": "TRICKS · NOVELTIES · MASKS"
   },
   {
-   "id": "shopsign.chelsea_wet_paint",
+   "id": "shopsign.chelsea_still_tacky",
    "mapIds": [
     920063
    ],
@@ -994,7 +994,7 @@
    "wall": 0,
    "firstBay": 1,
    "bays": 2,
-   "sign": "WET PAINT",
+   "sign": "STILL TACKY",
    "small": "PAINTS · BRUSHES"
   },
   {

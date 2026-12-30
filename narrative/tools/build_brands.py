@@ -164,7 +164,7 @@ def originals(have):
     # Penn newsstand mastheads (interiors 61427913/72697999, oversight check 17 Dec): invented 1974 magazines. Replaced as real
     # publications: PLAIN DEALER'S HOME (The Plain Dealer), WORKBENCH WEEKLY (Workbench), MONEYWISE (Moneywise).
     for t in ["Manhattan Now", "Prize Fight", "Tele-Week", "The Picture Monthly", "Gotham Nights", "Speed & Spark", "Casebook Detective",
-              "Good Hearth", "Screen Whispers", "Ballpark", "Stargazer", "The Saturday Courier", "Shop & Bench", "Rod & Creel",
+              "Good Hearth", "Screen Whispers", "Ballpark", "Saturn Did It", "The Saturday Courier", "Shop & Bench", "Rod & Creel",
               "True Confidences", "Nest Egg", "Gloss", "Mechanix Monthly"]:
         add(t, "magazine (newsstand cover)", ["int.penn.newsstand_covers"])
     # International Toy Center lobby directory (interiors 43d78d49; oversight check 16 Dec): invented 1970s toy firms.
