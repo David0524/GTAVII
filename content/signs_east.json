@@ -1637,6 +1637,57 @@
     "17:30"
    ],
    "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_dart_lapel",
+   "builder": "exteriors 6",
+   "mapIds": [
+    536
+   ],
+   "address": "386-390 Fifth Avenue, W 36th St",
+   "trade": "ladies' coats and suits",
+   "sure": "assumed",
+   "sign": "DART & LAPEL",
+   "window": "LADIES' COATS · JULY PRICES",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_full_set_less_one",
+   "builder": "exteriors 6",
+   "mapIds": [
+    3317
+   ],
+   "address": "282 Fifth Avenue, W 30th St; one name over two boards: FULL SET and LESS ONE",
+   "trade": "china and crystal",
+   "sure": "assumed",
+   "sign": "FULL SET LESS ONE",
+   "window": "SERVICE FOR ELEVEN, $48",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_keys_in_there",
+   "builder": "exteriors 6",
+   "mapIds": [
+    2655
+   ],
+   "address": "290 Fifth Avenue",
+   "trade": "handbags",
+   "sure": "assumed",
+   "sign": "KEYS IN THERE",
+   "window": "SOMEWHERE. KEEP LOOKING",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
   }
  ]
 }
