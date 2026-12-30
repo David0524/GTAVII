@@ -10,7 +10,9 @@ import { applyLampLight } from '../../render/lampLight';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
-export interface Placed { x: number; y: number; z: number; yaw: number }
+export interface Placed { x: number; y: number; z: number; yaw: number; /** the sidewalk's rise per meter along x and z, for goods that stand flat on it: uprights stay upright, feet follow */ rx?: number; rz?: number }
+/** a piece's matrix, laid along the slope under it */
+export function onSlope(m: THREE.Matrix4, at: Placed): THREE.Matrix4 { const e = m.elements, a = at.rx ?? 0, b = at.rz ?? 0; for (const c of [0, 4, 8]) e[c + 1] += a * e[c] + b * e[c + 2]; return m; }
 export interface Model { position: Float32Array; normal: Float32Array; uv?: Float32Array; color?: Float32Array; index: Uint32Array | Uint16Array }
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
@@ -36,7 +38,7 @@ export class NearPool {
   /** `item` names the thing that stands there (its place never changes); false when the pool is full */
   put(model: number, item: number, at: Placed): boolean {
     if (this.n >= this.cap) return false; const i = this.n++, key = item * 4096 + model;
-    if (this.held[i] !== key) { this.held[i] = key; this.mesh.setGeometryIdAt(i, this.ids[model]); this.mesh.setMatrixAt(i, M.compose(P.set(at.x, at.y, at.z), Q.setFromAxisAngle(UP, at.yaw), ONE)); }
+    if (this.held[i] !== key) { this.held[i] = key; this.mesh.setGeometryIdAt(i, this.ids[model]); this.mesh.setMatrixAt(i, onSlope(M.compose(P.set(at.x, at.y, at.z), Q.setFromAxisAngle(UP, at.yaw), ONE), at)); }
     return true;
   }
   end() {

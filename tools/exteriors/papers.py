@@ -1,6 +1,6 @@
-"""Newsstand print atlas (1024x1024, painted at twice that): front pages, wall posters, magazine covers for the 1974 newsstand.
+"""Newsstand print atlas (2048x2048; places in it are given in 1024ths): front pages, wall posters, magazine covers for the 1974 newsstand.
   row 0        four folded front pages (256 each): the game's parody mastheads
-  row 1        six wall bills (144 x 224 each, left to right, from x 0), then x 864: the city's permit plate (160 x 80), a bulb (64 x 64 at 960, 448)
+  row 1        six wall bills (144 x 224 each, left to right, from x 0), then x 864: the city's permit plate (160 x 80), under it candy lids, a cigar box, wrappers, a bulb (64 x 64 at 960, 448)
   from y 512   24 magazine covers, 128 x 170 each, eight across and three down
 Titles are invented generics. The photographs are the game's own pictures of its streets, cars and horses (shots/), printed in dots; no portraits. Fonts: DejaVu, FreeFont, Liberation.
 The covers' half of the picture is lit by the seller's lamp after dusk (nodes.ts, `standLamp`).
@@ -49,7 +49,8 @@ def broadsheet(k, name, head):
 def cover(title, k, paper, ink, art, says, price='50c', strip=None):
     W, H = 512, 680; im = Image.new('RGB', (W, H), paper); art(im); d = ImageDraw.Draw(im)
     if strip: d.rectangle([0, 0, W, 138], fill=strip)
-    word(im, title, k, 16, 18, W - 32, 100, ink, (20, 18, 18) if not strip else None); d.text((W - 92, 138 if strip else 122), price.replace('c', '\u00a2'), font=font('sans', 38), fill=ink if strip != ink else WHITE)
+    for i, l in enumerate(title.split('/')): word(im, l, k, 16, 18 + i * 66, W - 32 if not i else 216, 100 if '/' not in title else 60 if not i else 46, ink, (20, 18, 18) if not strip else None)
+    d.text((W - 92, 138 if strip else 122), price.replace('c', '\u00a2'), font=font('sans', 38), fill=ink if strip != ink else WHITE)
     for x, y, t, z, col in says:
         for i, l in enumerate(t.split('/')): d.text((x + 3, y + i * z * 1.05 + 3), l, font=font('sans', z), fill=(20, 18, 18)); d.text((x, y + i * z * 1.05), l, font=font('sans', z), fill=col)
     a = np.asarray(im, float); y, x = np.mgrid[0:H, 0:W]; a *= (1 - 0.2 * np.exp(-x / 9.0) - 0.10 * (np.abs(x - 26) < 2))[..., None]; return Image.fromarray(np.clip(a * 0.9 + 10, 0, 255).astype('uint8')).resize((256, 340), Image.LANCZOS)
@@ -95,33 +96,72 @@ def truck(im): d = ImageDraw.Draw(im); d.rectangle([0, 520, 512, 680], fill=(120
 def shoe(im): d = ImageDraw.Draw(im); d.arc([116, 180, 396, 560], 140, 400, fill=(196, 190, 176), width=58); [d.ellipse([256 + 112 * np.cos(t) - 8, 370 + 162 * np.sin(t) - 8, 256 + 112 * np.cos(t) + 8, 370 + 162 * np.sin(t) + 8], fill=(40, 28, 20)) for t in (2.75, 3.3, 3.9, 5.5, 6.1, 6.7)]
 N = (22, 40, 74); T = lambda s, c=WHITE, y=560, z=52: [(24, y, s, z, c)]
 covers = [
-    cover('SNAPSHOT', 'sans', (120, 30, 28), WHITE, pic(*STREETS[2], bright=1.5, sat=1.4), T('HOT TOWN'), '40c', (170, 34, 30)),
+    cover('SAY CHEDDAR', 'sans', (120, 30, 28), WHITE, pic(*STREETS[2], bright=1.5, sat=1.4), T('HOT TOWN'), '40c', (170, 34, 30)),
     cover('SCREEN GOSSIP', 'black', (130, 26, 54), YEL, curtain, T('WHO LEFT EARLY?', WHITE, 590, 44)),
-    cover('BALLPARK', 'slant', (30, 100, 56), WHITE, ball, T('LONG SEASON', YEL, 580), '60c'),
+    cover('BALLPARK/FIGURE', 'slant', (30, 100, 56), WHITE, ball, T('LONG SEASON', YEL, 580), '60c'),
     cover('HOME & HEARTH', 'serif', (222, 212, 186), (150, 40, 34), pie, T('PIE FOR THE 4TH', WHITE, 596, 48), '35c', (226, 216, 190)),
     cover('CAR & ROAD', 'slant', (54, 54, 58), YEL, pic('vehicles/turntable_bancroft.jpg', (930, 470, 1470, 880), bright=1.35), T('9 MILES/A GALLON'), '75c'),
     cover('TV GLUED', 'black', (176, 56, 100), WHITE, tv, T('RERUNS!', YEL, 590, 60), '15c'),
     cover('TRUE PRECINCT', 'serif', (52, 16, 18), YEL, key, T('ROOM 9', WHITE, 610)),
     cover('GADGETS', 'sans', (32, 112, 130), WHITE, radio, T('BUILD IT', YEL, 606), '60c'),
     cover('TRUCK & HAUL', 'slant', (206, 170, 96), (40, 60, 44), truck, T('55 IS SLOW', (40, 60, 44), 590), '75c'),
-    cover('TWO WHEELS', 'slant', (190, 80, 30), WHITE, pic('vehicles/bikes.jpg', (20, 0, 440, 290), bright=1.25, sat=1.3), T('RIDE EAST', YEL)),
+    cover('KICKSTAND/WEEKLY', 'slant', (190, 80, 30), WHITE, pic('vehicles/bikes.jpg', (20, 0, 440, 290), bright=1.25, sat=1.3), T('RIDE EAST', YEL), '50c', (150, 58, 26)),
     cover('PADDOCK', 'serif', (90, 60, 36), WHITE, shoe, T('SURE THINGS', YEL, 600), '75c'),
-    cover('FIRE & RESCUE', 'sans', (150, 30, 24), WHITE, pic('vehicles/turntable_ladder.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('LADDER 200', YEL)),
+    cover('BELLS & LADDERS', 'sans', (150, 30, 24), WHITE, pic('vehicles/turntable_ladder.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('LADDER 200', YEL), '50c', (128, 24, 20)),
     cover('CROSSWORDS', 'sans', (224, 180, 60), (30, 30, 34), grid, T('100 NEW', (30, 30, 34), 604), '25c'),
-    cover('STARGAZER', 'serif', (52, 30, 84), YEL, saturn, T('BLAME SATURN', WHITE, 580, 48)),
+    cover('SATURN DID IT', 'serif', (52, 30, 84), YEL, saturn, T('THIS MONTH TOO', WHITE, 580, 48)),
     cover('ROD & CREEL', 'serif', (44, 98, 96), WHITE, fish, T('THIS BIG', YEL, 560, 64), '60c'),
-    cover('STITCH', 'black', (232, 222, 200), (120, 50, 34), knit, [], '35c', (232, 222, 200)),
+    cover('THIMBLE/MONTHLY', 'black', (232, 222, 200), (120, 50, 34), knit, [], '35c', (232, 222, 200)),
     cover('CITY LIVING', 'sans', N, WHITE, pic(*STREETS[3], bright=1.7, sat=1.5), T('LOFTS: $90', YEL), '75c'),
-    cover('CHESS', 'serif', (60, 80, 60), WHITE, chess, [], '75c', (44, 66, 50)),
-    cover('JAZZ NOTES', 'slant', (26, 74, 120), YEL, record, [], '$1'),
+    cover('QUEEN TAKES/PAWN', 'serif', (60, 80, 60), WHITE, chess, [], '75c', (44, 66, 50)),
+    cover('FOURTH SET', 'slant', (26, 74, 120), YEL, record, [], '$1'),
     cover('MONEY TALK', 'serif', (40, 82, 60), WHITE, coins, T('IT SHRANK', YEL, 190, 60), '75c'),
     cover('SAILS', 'slant', (140, 184, 200), N, sail, T('JULY WIND', WHITE, 590), '$1'),
     cover('ATOMS & YOU', 'sans', (24, 28, 52), WHITE, atom, T('HOW HOT?', YEL, 590), '75c'),
-    cover('GARDEN GATE', 'serif', (150, 184, 150), (70, 40, 26), flower, [], '35c'),
+    cover('MOSTLY WEEDS', 'serif', (150, 184, 150), (70, 40, 26), flower, [], '35c'),
     cover('CAB DRIVER', 'black', (30, 30, 32), YEL, pic('vehicles/turntable_bancroft.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('MEN, METERS', WHITE, 590, 46), '40c'),
 ]
 # headlines that fit any week of the story (narrative): those of newspapers.json give it away from the first day
-pages = [tabloid(0, 'COP FRIES EGG ON HOOD'), broadsheet(1, 'The Manhattan Tomes', 'CITY FINDS NEW DEBT'), tabloid(3, 'PIGEON STOPS B TRAIN'), broadsheet(2, 'Manhattan Evening Dispatch', 'HEAT: NO END SEEN')]
+# ---- the owner's own pictures (release Images002, 25 December): twelve covers and four front pages, tools/exteriors/owner/. Drawn for a screen, so:
+OWN = os.path.join(ROOT, 'tools/exteriors/owner')
+def inks(im, paper=(226, 219, 200), black=(27, 25, 25), keep=0.74):
+    """A screen picture as offset printing of 1974 gives it back: strong yellow, cyan and red drawn in to what the inks reach, white the paper's, black not quite black."""
+    a = np.asarray(im.convert('RGB'), float) / 255; g = (a @ np.array([0.3, 0.55, 0.15]))[..., None]; c = a - g; sat = np.abs(c).max(-1, keepdims=True)
+    cyan = np.clip(np.minimum(a[..., 1:2], a[..., 2:3]) - a[..., 0:1], 0, 1); k = keep * (1 - 0.38 * cyan) / (1 + 0.55 * np.clip(sat - 0.35, 0, 1)); g = g * (1 - 0.16 * np.clip(sat - 0.2, 0, 1)) * (1 - 0.18 * cyan)
+    a = np.clip(g + c * k, 0, 1); p, b = np.array(paper) / 255, np.array(black) / 255
+    return Image.fromarray(np.clip((b + a * (p - b)) * 255, 0, 255).astype('uint8'))
+# where gray bars stand for text on the four pages, 1254 wide: x0, x1, y0, y1
+COLS = {'front_ticker_egg': [(15, 181, 695, 1184), (1072, 1241, 697, 1176), (14, 397, 1194, 1254), (435, 816, 1194, 1254), (857, 1241, 1194, 1254)], 'front_tomes_debt': [(22, 382, 655, 1224), (853, 1233, 655, 1224), (414, 822, 1085, 1230)],
+        'front_ticker_pigeon': [(750, 984, 748, 1220), (1010, 1246, 748, 1220)], 'front_dispatch_heat': [(8, 290, 583, 1234), (962, 1246, 583, 1234)]}
+def front(name):
+    """bars out, eight-point type in: nonsense in lower case, a paragraph now and then; wide measures in two columns"""
+    im = Image.open(os.path.join(OWN, name + '.jpg')).convert('RGB'); d = ImageDraw.Draw(im)
+    if name == 'front_tomes_debt': d.rectangle([20, 60, 1234, 240], fill=im.getpixel((640, 70))); word(im, 'The Gotham Tomes', 'serif', 34, 84, 1188, 130, (14, 12, 12)) # renamed by narrative, 30 December; the owner's picture says Manhattan
+    white = tuple(int(v) for v in np.percentile(np.asarray(im).reshape(-1, 3), 92, axis=0)); r2 = np.random.default_rng(len(name)); F = font('text', 11)
+    syl = 'an er on re he in ed nd ha at en es of or nt ea ti to it st io le is ou ar as de rt ve ro me co al la ma se ing ion ent'.split()
+    for X0, X1, y0, y1 in COLS[name]:
+        d.rectangle([X0, y0, X1, y1], fill=white); two = X1 - X0 > 260
+        for x0, x1 in ([(X0 + 3, (X0 + X1) // 2 - 7), ((X0 + X1) // 2 + 7, X1 - 3)] if two else [(X0 + 2, X1 - 2)]):
+            y, indent = y0 + 1.0, 0
+            while y + 11 <= y1:
+                x = x0 + indent; indent = 0; last = r2.random() < 0.09
+                while True:
+                    w = ''.join(r2.choice(syl) for _ in range(int(r2.integers(1, 4)))); wl = d.textlength(w, font=F)
+                    if x + wl > x1: break
+                    d.text((x, y), w, font=F, fill=(46, 44, 44)); x += wl + 3.6
+                    if last and x > x0 + (x1 - x0) * 0.55: indent = 10; break
+                y += 10.6
+    return inks(im.resize((512, 512), Image.LANCZOS), paper=(213, 203, 178), black=(48, 46, 44), keep=0.8)
+def renamed(name, im): # titles changed by narrative on 30 December: the old lettering covered in the picture's own ground, the new set in ours
+    d = ImageDraw.Draw(im)
+    if name == 'stargazer': g = im.getpixel((6, 300)); d.rectangle([0, 0, 640, 234], fill=g); word(im, 'SATURN DID IT', 'black', 14, 14, 612, 142, (252, 243, 190)); word(im, 'THIS MONTH TOO', 'sans', 14, 176, 612, 46, (255, 205, 0))
+    if name == 'ballpark': d.rectangle([0, 0, 640, 156], fill=(254, 254, 254)); word(im, 'BALLPARK', 'black', 10, 10, 620, 88, (0, 80, 28)); word(im, 'FIGURE', 'black', 170, 106, 300, 44, (0, 80, 28))
+    return im
+def own(name):
+    im = inks(renamed(name, Image.open(os.path.join(OWN, f'cover_{name}.jpg')).convert('RGB'))).resize((512, 680), Image.LANCZOS); a = np.asarray(im, float); y, x = np.mgrid[0:680, 0:512]; a *= (1 - 0.2 * np.exp(-x / 9.0) - 0.10 * (np.abs(x - 26) < 2))[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).astype('uint8')).resize((256, 340), Image.LANCZOS)
+for i, n in {1: 'manhattan_now', 2: 'ballpark', 3: 'good_hearth', 4: 'speed_spark', 5: 'tele_week', 6: 'casebook_detective', 7: 'shop_bench', 13: 'stargazer', 14: 'rod_creel', 16: 'prize_fight', 19: 'nest_egg', 21: 'gloss'}.items(): covers[i] = own(n)
+pages = [front('front_ticker_egg'), front('front_tomes_debt'), front('front_ticker_pigeon'), front('front_dispatch_heat')]
 for i, p in enumerate(pages): img.paste(p, (i * 512, 0))
 for i, p in enumerate(covers): img.paste(p, ((i % 8) * 256, 1024 + (i // 8) * 340))
 # bills: 288 x 448, two inks on cheap stock, creased, rained on, one corner lost to the next man's paste
@@ -147,4 +187,19 @@ DK = (34, 30, 30); bills = [
 for i, b in enumerate(bills): img.paste(b, (i * 288, 544))
 p = Image.new('RGB', (320, 160), (168, 166, 156)); d = ImageDraw.Draw(p); d.rectangle([8, 8, 311, 151], outline=(60, 60, 58), width=4); word(p, 'CITY OF NEW YORK', 'sans', 30, 22, 260, 24, (52, 52, 50)); word(p, 'NEWSSTAND PERMIT', 'sans', 30, 54, 260, 24, (52, 52, 50)); word(p, 'No. 1762', 'sans', 60, 92, 200, 44, (52, 52, 50)); [d.ellipse([x, y, x + 10, y + 10], fill=(80, 60, 44)) for x in (16, 294) for y in (16, 134)]; img.paste(p, (1728, 544))
 img.paste(Image.new('RGB', (128, 128), (255, 236, 190)), (1920, 896))
-out = os.path.join(ROOT, 'public/textures/exteriors/signs/papers.png'); img.resize((1024, 1024), Image.LANCZOS).save(out, optimize=True); print('papers atlas', out)
+# candy on the counter: box lids (160 x 96), a cigar box's (192 x 64), wrappers (96 x 32). Names and colors: content/brands.json (narrative, 25 December)
+SWEETS = [('JAW DUTY', '10c', (214, 172, 44), (30, 28, 26), 'slant'), ('LIFE SENTENCE', '10c', (214, 210, 198), (34, 44, 84), 'sans'), ('REMORSE', '15c', (30, 62, 44), (222, 210, 176), 'serif'), ('SNORTERS', '15c', (200, 92, 36), (226, 220, 204), 'black')]
+def used(im): a = np.asarray(im, float); y, x = np.mgrid[0:im.size[1], 0:im.size[0]]; return Image.fromarray(np.clip(a * (0.9 + 0.1 * np.sin(x * 0.11 + y * 0.05))[..., None] * 0.93 + 8, 0, 255).astype('uint8'))
+for i, (name, cost, paper, ink, face) in enumerate(SWEETS):
+    im = Image.new('RGB', (320, 192), paper); d = ImageDraw.Draw(im)
+    if i == 1: [d.rectangle([x, 0, x + 5, 191], fill=ink) for x in list(range(4, 44, 14)) + list(range(276, 316, 14))]
+    else: d.rectangle([8, 8, 311, 183], outline=ink, width=5)
+    if i == 1: word(im, 'LIFE', face, 60, 26, 200, 56, ink); word(im, 'SENTENCE', face, 60, 92, 200, 44, ink)
+    else: word(im, name, face, 26, 44, 268, 66, ink)
+    word(im, {0: 'CHEWING GUM', 1: 'MINTS', 2: 'MILK CHOCOLATE', 3: 'CARAMEL & PEANUTS'}[i], 'sans', 60, 148, 150, 20, ink); word(im, cost.replace('c', '\u00a2'), 'sans', 236, 142, 50, 30, ink)
+    img.paste(used(im.resize((160, 96), Image.LANCZOS)), (1728 + (i % 2) * 160, 704 + (i // 2) * 96))
+    w = Image.new('RGB', (192, 64), paper); d = ImageDraw.Draw(w)
+    if i == 1: [d.rectangle([x, 0, x + 3, 63], fill=ink) for x in (4, 12, 20, 168, 176, 184)]
+    word(w, name, face, 28, 16, 136, 32, ink); d.rectangle([0, 0, 5, 63], fill=tuple(int(v * 0.8) for v in paper)); d.rectangle([186, 0, 191, 63], fill=tuple(int(v * 0.8) for v in paper)); img.paste(used(w.resize((96, 32), Image.LANCZOS)), (1728 + (i % 2) * 96, 960 + (i // 2) * 32))
+c = Image.new('RGB', (384, 128), (92, 26, 24)); d = ImageDraw.Draw(c); d.rectangle([7, 7, 376, 120], outline=(196, 158, 84), width=4); d.rectangle([13, 13, 370, 114], outline=(196, 158, 84), width=1); word(c, 'UNANIMOUS', 'serif', 44, 26, 296, 46, (204, 166, 92)); word(c, 'CIGARS  3 FOR 25\u00a2', 'sans', 98, 86, 190, 18, (204, 166, 92)); img.paste(used(c.resize((192, 64), Image.LANCZOS)), (1728, 896))
+out = os.path.join(ROOT, 'public/textures/exteriors/signs/papers.png'); img.save(out, optimize=True); print('papers atlas', out)

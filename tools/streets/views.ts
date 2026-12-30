@@ -2,6 +2,8 @@
 export type V3 = [number, number, number];
 export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   mad_curb: { at: [-29.5, 0.5, -44], to: [-22, 0.05, -56] },      // Madison Sq: west curb of Fifth, looking up the gutter
+  // the sidewalk shed round 340 Eighth Avenue: from across the crossing at W 28th (as the photograph has it), and under its roof
+  shed_7th: { at: [-606, 1.7, -272], to: [-617, 2.4, -294] }, shed_corner: { at: [-884, 1.7, -438], to: [-862, 2.4, -414] }, shed_under: { at: [-862.4, 1.65, -407], to: [-862, 1.6, -385] },
   // the streets laid on 25 December
   bway_38: { at: [-447.5, 1.7, -1165], to: [-474, 0.8, -1262] }, bway_41: { at: [-531, 1.6, -1452], to: [-513, 0.8, -1390] }, tsq_44: { at: [-588, 1.7, -1728], to: [-600, 1, -1778] }, greeley: { at: [-317.3, 1.7, -758], to: [-318, 0.9, -790] }, w24_cross: { at: [-33, 1.7, -108], to: [-42, 0, -117] },
   above: { at: [30, 60, 40], to: [40, 0, -200] }, // integration's view "above", over Madison Square; NOT the opening
@@ -32,6 +34,16 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   stand_bway: { at: [-236.2, 1.7, -655], to: [-232.6, 1.1, -646.5] },  // the newsstand on Broadway below W 31st
   pershing: { at: [270.5, 1.7, -1458], to: [277.5, 3.5, -1530] },         // Park Avenue's west side road beside the viaduct, from E 41st to Grand Central
   vanderbilt: { at: [213.2, 1.7, -1551], to: [220.6, 2.5, -1610] },      // Vanderbilt Avenue from E 42nd
+  stand_near: { at: [-231.35, 1.6, -647.75], to: [-232.9, 1.25, -646.45] }, // a stand's papers at an arm and a half's length
+  stand_sun: { at: [-1143.95, 1.6, -1391.75], to: [-1141.7, 1.3, -1392.55] }, // the stand on Ninth at W 40th, whose open side has the sun from 17:00 to 19:30
+  duffy: { at: [-606, 1.7, -1800], to: [-628, 4, -1905] }, // up the square to Duffy Square's island, from W 45th, past where one can walk
+  phones: { at: [-364.6, 1.65, -914.6], to: [-367.6, 1.35, -920] }, phones_walk: { at: [-371.5, 1.65, -924.5], to: [-367.8, 1.3, -920] }, // the three phone stalls, Broadway and 34th
+  sixth_n: { at: [-318.5, 1.65, -300], to: [-331, 4, -420] }, // up Sixth Avenue from W 27th: sodium lamps
+  arms: { at: [-17, 1.65, -23], to: [-7, 5, -46] }, // the old lamps and the long signal arms at Fifth, Broadway and 23rd
+  jam_night: { at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31] }, // the look critic's: Fifth and W 23rd, looking west
+  fruit_30: { at: [-1166.2, 1.6, -1366.5], to: [-1170.6, 1.4, -1396.7] }, // the same stand from 30 m, for its cost
+  fruit_level: { at: [-1165.9, 1.6, -1397.6], to: [-1170.9, 1.42, -1402.6] }, // level, a few steps back, with awning and street
+  fruit: { at: [-1167.4, 1.65, -1399.5], to: [-1170.6, 0.75, -1404] }, fruit_front: { at: [-1167.9, 1.6, -1401.6], to: [-1170.9, 0.85, -1402.4] }, fruit_ave: { at: [-1158, 1.7, -1392], to: [-1171, 1.2, -1407] }, // the fruit stand along 541-547 Ninth
   stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts
   vander_drive: { at: [221.5, 1.5, -1552], to: [220, 1.4, -1610] },      // driving up Vanderbilt
   pershing_n: { at: [298, 1.5, -1549], to: [298.6, 1.2, -1480] },         // down the east side road from E 42nd
@@ -52,6 +64,7 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   bry_walk: { at: [-262, 1.7, -1498.4], to: [-228, 0.6, -1498] },  // Bryant Park, the north promenade
   bry_south: { at: [-206, 1.7, -1434.4], to: [-240, 0.6, -1434.4] },
   w42_road: { at: [-420, 1.25, -1549.5], to: [-470, 0, -1549.5] },
+  marquees: { at: [-676, 1.65, -1535.8], to: [-690, 0.7, -1535.2] }, // under the marquees, south side, looking west
   w42_walk: { at: [-395, 1.7, -1536.6], to: [-412, 0.2, -1537.2] },
   her_curb: { at: [-318.5, 0.5, -850], to: [-324, 0.05, -866] },
   her_eye: { at: [-316, 1.7, -872], to: [-327, 0, -890] },

@@ -2,8 +2,8 @@
  * Street lighting (TIME.md lighting groups; streetlight pass 2026-12-03). Poles are placed along the real centrelines:
  * davit mast arms with cobra-head fixtures.
  *
- * 1974 mix: mercury vapour (blue-green white) on most streets. Some avenues were already converted to high-pressure
- * sodium, chosen per avenue so a whole avenue reads one colour, as a conversion contract would leave it.
+ * Summer 1974: mercury vapour (blue-green white) everywhere but Sixth Avenue, whose own lamps are high-pressure sodium (probable;
+ * docs/research/buildings/NIGHT_WHITES.md, decided by oversight Dec 30). Herald and Greeley Square, W 32nd to W 35th, stay mercury.
  *
  * Light: real lights are too costly at 2,000+ fixtures. Each fixture is a lamp in the lamp field (src/world/lampField.ts):
  * world materials sum the four nearest per fragment with a cobra-head distribution, so the street, curbs, facades and
@@ -13,6 +13,7 @@
  * The poles are streets/poleKit's lamp in three distance steps (streets/poleSet): at most three draws and one shadow
  * caster, plus one draw each for the bowls and the glare. Fixtures switch on in a wave at dusk (per-fixture jitter, shared with the field).
  */
+import { squareBulbs, squareLampsOwn } from './streets/squareLamp';
 import * as THREE from 'three/webgpu';
 import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
 import type { StreetRec } from '../ui/Minimap';
@@ -25,15 +26,15 @@ import { buildLampPole, HEAD_OUT, HEAD_Y } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
 import { FIELDS } from './streets/roadFields';
 import { islandDistance } from './streets/islands';
+import { inNorth } from './streets/northGround';
 import { frameUniform } from '../render/frameUniform';
 
 export const streetLightUniforms = { lightsOn: frameUniform(0), /** how much of a lamp's glare the eye sees against the sky: hardly any before sunset (weather) */ dark: frameUniform(1) };
 
 const AVENUE = /Avenue|Broadway|^(East|West) (14|23|34|42)(st|nd|rd|th) Street/;
-/** share of the avenues already converted to sodium by 1974 (whole avenues, by name) */
-const SODIUM_SHARE = 0.35;
+/** Sixth Avenue's own lamps, but for the two squares between W 32nd and W 35th: never both kinds in one block */
+const sodiumAt = (street: string, z: number) => street === '6th Avenue' && (z > -744 || z < -992);
 
-function strHash(t: string) { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; }
 function jitterOf(i: number) { let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; }
 
 export interface StreetLightPole { x: number; y: number; z: number; yaw: number; sodium: boolean }
@@ -49,7 +50,6 @@ export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
   for (const s of streets) {
     if (!s.n || (s as StreetRec & { g?: number }).g) continue; // no lamps on the viaduct or in tunnels (Park Ave bug)
     const avenue = AVENUE.test(s.n);
-    const sodium = avenue && strHash(s.n) < SODIUM_SHARE;
     const spacing = avenue ? 27 : 34, off = s.w / 2 + 0.55;
     let carry = spacing / 2, side = 1;
     for (let k = 2; k < s.p.length; k += 2) {
@@ -58,7 +58,7 @@ export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
       const ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
       for (let t = carry; t < L; t += spacing) {
         let x = ax + ux * t + nx * off * side, z = az + uz * t + nz * off * side;
-        if (!inModelled(x, z)) { side = -side; continue; }
+        if ((!inModelled(x, z) && !inNorth(x, z)) || squareLampsOwn(x, z)) { side = -side; continue; }
         if (curb(x, z) < 0.25) {
           // out of the crossing and 2.6 m on, past the corner's own signal and sign; free along those meters means it is back at its curb
           const free = (m: number) => curb(x + ux * m, z + uz * m) > 0.45, to = [1, -1].flatMap((g) => { for (let m = 1; m < 24; m += 0.5) if (free(m * g)) return free((m + 2.6) * g) ? [(m + 2.6) * g] : []; return []; }).sort((a, b) => Math.abs(a) - Math.abs(b)).find((m) => pts.every((q) => Math.hypot(q.x - x - ux * m, q.z - z - uz * m) > 4));
@@ -69,14 +69,14 @@ export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
           else { x += ux * to; z += uz * to; }
         }
         // arm points back over the roadway
-        pts.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw: Math.atan2(nx * side, nz * side), sodium });
+        pts.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw: Math.atan2(nx * side, nz * side), sodium: sodiumAt(s.n, z) });
         side = -side;
         carry = t + spacing - L;
       }
       if (carry < 0) carry = spacing / 2;
     }
   }
-  placed.set(streets, pts); return pts;
+  const own = pts.filter((p) => !squareLampsOwn(p.x, p.z)); placed.set(streets, own); return own; // one that slid there
 }
 
 /** the lamp field's lamps: head positions, arm direction, kind, switch-on jitter (index-aligned with the poles) */
@@ -130,10 +130,12 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   const r = length(uv().sub(vec2(0.5, 0.5))).mul(2);
   const glow = exp(r.mul(r).mul(-28)).add(exp(r.mul(r).mul(-5)).mul(0.22)).mul(clamp(float(1).sub(r), 0, 1));
   glareMat.colorNode = vec3(lampColor).mul(glow).mul(on).mul(1.6).mul(streetLightUniforms.dark);
-  const glare = new THREE.InstancedMesh(glareGeo, glareMat, n);
+  // Times Square's two-arm posts (streets/squareLamp.ts, built elsewhere) have the same glare, after the others'
+  const own = squareBulbs().map((l, i) => ({ x: l.x, y: heightAt(l.x, l.z) + CURB_HEIGHT + l.up - 0.1, z: l.z, jitter: 0.1 + i * 0.17 })), N = n + own.length;
+  const glare = new THREE.InstancedMesh(glareGeo, glareMat, N);
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
-  const colors = new Float32Array(n * 3), jitters = new Float32Array(n), gp = new Float32Array(n * 3);
+  const colors = new Float32Array(n * 3), jitters = new Float32Array(n), gp = new Float32Array(N * 3), glareColors = new Float32Array(N * 3), glareJitters = new Float32Array(N);
   pts.forEach((pt, i) => {
     q.setFromAxisAngle(up, pt.yaw); p.set(pt.x, pt.y, pt.z);
     m.compose(p, q, one);
@@ -142,9 +144,11 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
     jitters[i] = lamps[i].jitter;
     gp.set([lamps[i].x, lamps[i].y + 0.02, lamps[i].z], i * 3);
   });
-  for (const mesh of [bowls, glare]) {
-    mesh.geometry.setAttribute('lampColor', new THREE.InstancedBufferAttribute(colors, 3));
-    mesh.geometry.setAttribute('lampJitter', new THREE.InstancedBufferAttribute(jitters, 1));
+  own.forEach((l, i) => { glare.setMatrixAt(n + i, m.makeTranslation(l.x, l.y, l.z)); glareColors.set([MERCURY_RGB.r, MERCURY_RGB.g, MERCURY_RGB.b], (n + i) * 3); glareJitters[n + i] = l.jitter; gp.set([l.x, l.y, l.z], (n + i) * 3); });
+  glareColors.set(colors); glareJitters.set(jitters);
+  for (const [mesh, c, j] of [[bowls, colors, jitters], [glare, glareColors, glareJitters]] as const) {
+    mesh.geometry.setAttribute('lampColor', new THREE.InstancedBufferAttribute(c, 3));
+    mesh.geometry.setAttribute('lampJitter', new THREE.InstancedBufferAttribute(j, 1));
   }
   glare.geometry.setAttribute('glarePos', new THREE.InstancedBufferAttribute(gp, 3));
   for (const mesh of [bowls, glare]) { mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.frustumCulled = false; }
@@ -164,7 +168,7 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   g.userData.poles = poles;
   g.userData.lamps = lamps;
   /** heads and glare of these lamps take their jitter from `lamps` again (PowerGrid) */
-  g.userData.jitters = (ids: readonly number[]) => { for (const i of ids) if (i < n) jitters[i] = lamps[i].jitter; for (const mesh of [bowls, glare]) mesh.geometry.attributes.lampJitter.needsUpdate = true; };
+  g.userData.jitters = (ids: readonly number[], all: readonly Lamp[] = lamps) => { for (const i of ids) if (i < n) jitters[i] = glareJitters[i] = lamps[i].jitter; else { const k = own.findIndex((l) => l.x === all[i]?.x && l.z === all[i].z); if (k >= 0) glareJitters[n + k] = all[i].jitter; } for (const mesh of [bowls, glare]) mesh.geometry.attributes.lampJitter.needsUpdate = true; };
   return g;
 }
 
