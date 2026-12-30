@@ -1022,7 +1022,8 @@ export class MissionRuntime {
       const list: StagePerson[] = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away', ...(o.carries ? { carries: o.carries } : {}), ...(o.spot ? { spot: o.spot } : {}) }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
         : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
       this.letPeopleGo();
-      if (st?.car?.role) this.standCar(st.car.role, at); else if (st?.car && !this.sceneCars.has(key)) {
+      const its = !!st?.car && lineIf(st.car.if, this.walkState(a).flags);
+      if (its && st?.car?.role) this.standCar(st.car.role, at); else if (its && st?.car && !this.sceneCars.has(key)) {
         const id = this.host.sceneCar?.({ id: key, vclass: st.car.vclass ?? 'sedan', model: st.car.model, x: at.x, z: at.z, ...(st.car.paint ? { paint: parseInt(st.car.paint.slice(1), 16) } : {}), ...(st.car.lights ? { lights: st.car.lights } : {}) });
         if (id) { this.sceneCars.add(key); for (const [w, seat] of Object.entries(st.car.seats ?? {})) this.host.seatInCar?.(w, key, seat); }
       }

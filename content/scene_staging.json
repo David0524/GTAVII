@@ -2524,8 +2524,8 @@
       "people": [
         {
           "who": "char.ruth_calloway",
-          "spot": "driver's seat of her car at Fifth & 33rd",
-          "pose": "sit",
+          "spot": "beside her parked sedan",
+          "pose": "stand",
           "faces": "player",
           "if": "flag.ledger_to_prosecutor"
         },
@@ -2558,7 +2558,13 @@
           "if": "flag.ledger_burned"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "car": {
+        "if": "flag.ledger_to_prosecutor",
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#b59a72"
+      }
     },
     {
       "mission": "mission.closing",
