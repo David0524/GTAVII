@@ -63,6 +63,7 @@ Object.assign(SPOTS, {
   jam_dusk: { label: 'Fifth and W 23rd, traffic at dusk', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '20:45', weather: 'clear', clear: 11.5 },
   // asked for by exteriors 2 and oversight, 30 December 2026
   herald_night: { label: 'Hotel McAlpin from Herald Square, 21:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '21:30', weather: 'clear', clear: 11.5 },
+  herald_hotel: { label: 'Hotel McAlpin from the island in Herald Square, 21:30', at: [-356, 1.7, -936], to: [-286, 37, -872], time: '21:30', weather: 'clear', clear: 11.5 }, // the hotel in the middle, without the department store's wall (oversight)
   herald_eve: { label: 'Hotel McAlpin from Herald Square, 18:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '18:30', weather: 'clear' },
   chelsea_dusk: { label: 'Hotel Chelsea, W 23rd, 20:30', at: [-668, 1.7, -43.5], to: [-706, 20, -16], time: '20:30', weather: 'clear' }, // exteriors 7's camera
   // candidates for a first picture that passes
