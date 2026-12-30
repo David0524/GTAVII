@@ -35,11 +35,11 @@ Shop names in the game are inventions and were not judged.
 
 ## Fits
 
-**W 34th Street, Broadway to about No. 17, both sides (H): very good, house by house:** 36, 38, 40-42 and 44; 43-45, 41, 31, 21-23 and 17-19. Only 25-27 lacks the low shaped middle of its parapet.
-1200-1202 (the Gilsey) and 1204-1210 Broadway (T): very good. 1158-1160 Broadway (T): right, red-brown piers. 186 Fifth, 200 Fifth, 20, 24 and 48-54 W 23rd, 61-65 W 23rd (white iron), 1149 and 1153 Broadway, the Grand, 1218 Broadway, 1240-1254 Broadway (tower), Martinique (shape), McAlpin on H, 271 to 281 Fifth on F.
+**W 34th Street, Broadway to about No. 17, both sides (H): very good, house by house:** 36, 38, 40-42 and 44; 43-45, 41, 31, 21-23, 17-19, 7 and 1. Only 25-27 lacks the low shaped middle of its parapet.
+1212-1216 Broadway (T): good, only the stepped caps on the piers are missing. 1200-1202 (the Gilsey) and 1204-1210 Broadway (T): very good. 1158-1160 Broadway (T): right, red-brown piers. 186 Fifth, 200 Fifth, 20, 24 and 48-54 W 23rd, 61-65 W 23rd (white iron), 1149 and 1153 Broadway, the Grand, 1218 Broadway, 1240-1254 Broadway (tower), Martinique (shape), McAlpin on H, 271 to 281 Fifth on F.
 The parking lot at Broadway and E 23rd is open, with the right bare walls behind it.
 
 ## Not decided
 
 - **Soot on red brick.** The photograph dated 1974 shows the brick round the corner nearly black, but black and white film darkens red. No color picture of a red brick corner nearby of 1970 to 1976 was found that may be fetched. 186 Fifth was cleaned and repointed only in 2007. Do not darken a whole wall because of this.
-- 1140 to 1146 Broadway: not looked at. 1212 to 1218 Broadway: drawn as plain blocks in the picture from this side, probably not loaded; to be repeated.
+- 1140 to 1146 Broadway: not looked at.
