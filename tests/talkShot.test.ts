@@ -126,3 +126,8 @@ test('behind a desk, spoken to by somebody who stands before it: from the side o
   assert.equal(talkShot(ray, { ...s, y: 0.35, head: 1.2 }, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, false, 'his chair stands on a platform, as the desk sergeant\'s does');
   assert.equal(talkShot(() => null, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, true, 'no desk: over the shoulder as ever');
 });
+
+test('she sits and does not turn her head to who stands behind her: round to her face (M1, Mrs. Pruitt)', () => {
+  const l: Talker = { x: 0, y: 0, z: -0.9, head: 1.65 }, c = createTalkCuts(); for (let i = 0; i < 30; i++) c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? { x: 0, y: 0, z: 0, head: 1.12, yaw: 0, now: 0 } : l), open, () => []);
+  const e = c.shot!.eye; assert.ok(Math.abs(Math.atan2(e.x, e.z)) < 1.3, `${e.x.toFixed(2)}, ${e.z.toFixed(2)}`);
+});

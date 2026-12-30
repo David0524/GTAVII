@@ -89,7 +89,7 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
 /** seconds a shot stands before the next cut; how long the camera is the player's own after he has moved it */
 export const HOLD = 0.6, OWN = 3;
 /** (rad) his face is turned this far from the lens: his back; from whom he speaks to: he has not turned yet. (s) how long that is waited for */
-const BACK = 1.75, AWAY = 1.15, TURNS = 0.8;
+const BACK = 1.3, AWAY = 1.15, TURNS = 0.8;
 /**
  * The cutting of a talk, line by line: a shot for each change of speaker, held at least HOLD, on the same side of the two all along. It gives the camera back
  * when the player looks round or walks off, and when a face can't be shown. `with`: whom the last shot was over, so that the sides stay.
@@ -112,9 +112,9 @@ export function createTalkCuts() {
       const anew = late > 0.5; if (speaker === who && !moved && hid < 0.5 && !anew) return shot; if (shot && age < HOLD) return shot;
       // he has yet to turn to whom he speaks to: a moment is his, and then he is taken as he stands
       const off0 = s.yaw === undefined && s.now !== undefined && listener !== '@ahead' && !l.phone && Math.abs(wrap(Math.atan2(l.x - s.x, l.z - s.z) - s.now)) > AWAY;
-      if (speaker !== who) { if (off0 && (wait += dt) < TURNS) return shot; again = false; } wait = late = 0; if (off0) s = { ...s, yaw: s.now, still: true };
+      if (speaker !== who) { if (off0 && (wait += dt) < TURNS) return shot; again = false; } wait = late = 0; const stay = anew && speaker === who ? shot : null; if ((off0 || anew) && s.now !== undefined) s = { ...s, yaw: s.now, still: true }; // (on a chair too: Mrs. Pruitt was to turn her head to who stood behind her, and did not: M1)
       const swapped = speaker === to && listener === who; const next = talkShot(ray, s, l, (swapped ? -side : side) as 1 | -1, crowd());
-      who = speaker; to = listener; age = 0; look = hid = 0; from = { x: s.x, y: s.y, z: s.z }; was = { x: l.x - s.x, y: 0, z: l.z - s.z }; shot = next; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
+      who = speaker; to = listener; age = 0; look = hid = 0; from = { x: s.x, y: s.y, z: s.z }; was = { x: l.x - s.x, y: 0, z: l.z - s.z }; shot = next ?? stay; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
     },
     off,
   };
