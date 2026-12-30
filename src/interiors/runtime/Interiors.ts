@@ -21,7 +21,7 @@ import { compassToWorld } from '../../world/Atmosphere';
 import { isLitSign } from './cardHost';
 import { cardPainter } from './cardPainter';
 import { goodsCanvas } from '../goodsPaint';
-import { cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial, cardRenderer } from './cardAtlas';
+import { atlasWaiting, cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial, cardRenderer } from './cardAtlas';
 import { picOf, picVerts, acquireSheet, releaseSheet, roomArtMaterials } from './roomArt';
 import { loadTexture } from '../../render/Textures';
 import { goodsTexCap } from '../goodsAtlas';
@@ -221,7 +221,7 @@ export class Interiors {
     if (this.camera) this.cull(this.camera);
     this.stats.cullMs = performance.now() - t0;
     if (typeof document !== 'undefined') { this.stepCards(player); syncCardAtlas(); }
-    this.stats.live = this.live.size; this.stats.pending = this.pending.size + this.queue.length + this.cardJobs.size + this.picWaits.size + this.picLoads;
+    this.stats.live = this.live.size; this.stats.pending = this.pending.size + this.queue.length + this.cardJobs.size + this.picWaits.size + this.picLoads + atlasWaiting();
     void now;
   }
 
@@ -294,7 +294,7 @@ export class Interiors {
   slots(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     const hy = this.frameYaw(L);
-    return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
+    return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); const up = v.y - s.y, q = s.sitting; return { ...s, ...(q ? { sitting: { top: q.top + up, floor: q.floor + up, ...(q.table !== undefined ? { table: q.table + up } : {}) } } : {}), x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
   }
   /** a locked door inside a building: open when the job wants the room behind it, and always from within (the furrier's vault had no way in for M14, M15
    *  and M18, and would have shut behind him) */

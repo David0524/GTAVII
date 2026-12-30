@@ -261,15 +261,21 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const cFront = mix(vec3(0.24, 0.15, 0.09), vec3(0.4, 0.3, 0.22), step(Y0.add(0.93), pC.y)).mul(mix(0.9, 1.05, step(0.5, fract(pC.x.mul(1.4)))));
     col = mix(col, cFront, onCounter);
     // light: ceiling lamps when open (falloff into depth), a dim night light when shut, daylight from the front
-    const lampC = mix(vec3(1.0, 0.74, 0.46), vec3(0.86, 0.96, 0.92), fluo);
+    // no two shops buy the same lamps (oversight: "flat and cold", a row of equal bright boxes at night): tubes from cool to warm white, old bulbs from
+    // yellow to near orange; some shops bright, some saving on the bill
+    const lh = h1(seed.add(71)), lh2 = h1(seed.add(73)), level = mix(float(0.5), float(1.25), h1(seed.add(79)));
+    const lampC = mix(mix(vec3(1.0, 0.66, 0.36), vec3(1.0, 0.8, 0.55), lh), select(lh.lessThan(0.4), vec3(1.0, 0.88, 0.68), select(lh.lessThan(0.75), vec3(0.95, 0.96, 0.86), vec3(0.8, 0.95, 0.93))), fluo);
     const depthFall = float(1).div(float(1).add(p.z.mul(0.34).pow(2)));
     const pool = float(1).div(float(1).add(p.sub(vec3(0, 2.4, D.mul(0.45))).length().mul(0.55).pow(2)));
     const empty = step(abs(k.sub(KIND_EMPTY)), 0.5), closing = step(abs(k.sub(KIND_CLOSING)), 0.5), variant = floor(fract(seed).mul(WINDOW_VARIANTS));
     const open = lit.clamp(0, 1).mul(float(1).sub(empty.mul(0.9)));   // an emptied shop: one bulb at the back at most
-    const lampLight = lampC.mul(pool.mul(0.9).add(0.12)).mul(open).mul(depthFall.mul(0.75).add(0.25));
+    // by night: lamps over the window bed, a fixture or two over the floor, and a back that is lit in one shop and black in the next
+    const spot = (x: N, z: N, r: number) => float(1).div(float(1).add(p.sub(vec3(x, Y1.sub(0.1), z)).mul(vec3(1, 0.7, 1)).length().mul(r).pow(2))), off = HW.mul(mix(float(0.25), float(0.6), lh2));
+    const winLamps = spot(off, float(0.55), 1.5).add(spot(off.negate(), float(0.55), 1.5)).mul(select(lh2.lessThan(0.7), float(0.75), float(0.2))), midLamp = spot(HW.mul(lh.sub(0.5)), D.mul(0.45), 1.05).mul(0.85), backLamp = spot(HW.mul(lh2.sub(0.5)), D.mul(0.88), 1.3).mul(step(0.45, h1(seed.add(83)))).mul(0.7);
+    void pool; const lampLight = lampC.mul(winLamps.add(midLamp).add(backLamp).add(0.035)).mul(open).mul(level).mul(2.1).mul(float(1).sub(isCeil.mul(0.66)));
     const nightLight = vec3(0.05, 0.04, 0.03).mul(float(1).sub(open)).mul(depthFall);
     const dayIn = vec3(0.5, 0.48, 0.44).mul(daylight).mul(depthFall).mul(0.28);
-    const lampTube = isCeil.mul(step(abs(p.x), 0.06)).mul(open).mul(mix(1.6, 2.4, fluo));   // the lamp strip down the ceiling
+    const lampTube = isCeil.mul(mix(step(abs(p.x.sub(HW.mul(lh.sub(0.5)))).sub(0.07), 0).mul(step(abs(p.z.sub(D.mul(0.45))), 0.09)), step(abs(p.x), 0.06).mul(step(0.3, fract(p.z.div(1.7)))), fluo)).mul(open).mul(mix(1.6, 2.0, fluo)).mul(level);   // the lamp strip down the ceiling
     // ---- day depth (oversight 17 Dec, wu_facade: "grey, flat, no depth by day"; then "push the falloff, quite dark at the
     // back"). Window light dies fast into the room; the fixtures pool on the floor and walls below them (not on the
     // ceiling round them: exteriors' context frame had the bay tops near-white); the back half falls to a third
@@ -291,7 +297,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       const vOf = (v: number[]) => { let q: N = float(v[0]); for (let i = 1; i < v.length; i++) q = select(variant.equal(i), float(v[i]), q); return q; };
       const cat = select(closing.greaterThan(0.5), vOf([3, 8, 11, 7]), pick(GOODS_CAT, (v) => float(v))), has = step(0.5, cat), bedY = sill.add(0.08), zF = float(0.3), zB = float(1.9);
       const RH = WIN_RH, PAD = WIN_PAD, AH = RH * WIN_ROWS, half = cat.sub(1).mod(2), sRow = floor(cat.sub(1).mul(0.5));
-      const frontLit = daylight.mul(0.42).add(open.mul(0.1)).add(float(1).sub(daylight).mul(0.03));
+      const frontLit = daylight.mul(0.42).add(open.mul(mix(level.mul(select(lh2.lessThan(0.7), float(0.42), float(0.2))), float(0.1), dayMix)))   /* the lamps over the bed */.add(float(1).sub(daylight).mul(0.03));
       // the platform: its top (cloth, a fold every so often) and its front face down to the floor
       const tTop = bedY.sub(org.y).div(min(dir.y, float(-1e-4))), pT = org.add(dir.mul(tTop));
       const onTop = step(dir.y, -1e-4).mul(step(zF, pT.z)).mul(step(pT.z, zB)).mul(step(abs(pT.x), HW.sub(0.1))).mul(has);
@@ -354,7 +360,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       const cH = h1(seed.add(8.7)), qc = select(is(1).greaterThan(0.5), mix(vec3(0.2, 0.05, 0.045), vec3(0.07, 0.1, 0.06), step(0.6, cH)), mix(vec3(0.5, 0.46, 0.37), vec3(0.42, 0.13, 0.09), step(0.65, cH)));
       const cl = step(select(is(1).greaterThan(0.5), float(0.02), float(0.32)), yq).mul(step(yq, 0.86)).mul(step(abs(q.x), HW.sub(0.62))), rail = step(0.86, yq).mul(step(yq, 0.878)).mul(step(abs(q.x), HW.sub(0.6)));
       // by day the street lights its face; by night the room glows through it
-      const qLit = daylight.mul(0.42).add(open.mul(0.16)).add(0.01); room = mix(room, qc.mul(fold).mul(qLit), cl.mul(hasQ)); room = mix(room, vec3(0.5, 0.36, 0.15).mul(qLit), rail.mul(hasQ)); }
+      const qLit = daylight.mul(0.42).add(open.mul(mix(level.mul(0.3), float(0.16), dayMix))).add(0.01); room = mix(room, qc.mul(fold).mul(qLit), cl.mul(hasQ)); room = mix(room, vec3(0.5, 0.36, 0.15).mul(qLit), rail.mul(hasQ)); }
     // ---- the glass (v5, oversight: "stop drawing the reflected facade per pixel; sample a pre-filtered, mipmapped
     // source"): the far side of the avenue (~30 m) from the pre-blurred street strip (goodsAtlas.streetStrip), trilinear
     // with a positive LOD bias (soft glass, no aliasing on WebGL2/SwiftShader or WebGPU); a hair of tilt per pane so the

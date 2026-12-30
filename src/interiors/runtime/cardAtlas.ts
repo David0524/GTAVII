@@ -51,6 +51,8 @@ function draw(e: Entry) {
 }
 /** cards drawn on their page's canvas but not on the GPU yet */
 const waiting = new Set<Entry>();
+/** how many: a picture taken before they are up shows empty frames (Mercy's menu boards, black on a slow WebGPU run) */
+export const atlasWaiting = () => waiting.size;
 /** has every one of these cards reached the GPU? (their mesh stays off until then) */
 export function atlasUploaded(texs: Iterable<THREE.Texture>): boolean { if (waiting.size) for (const t of texs) { const e = entries.get(t); if (e && waiting.has(e)) return false; } return true; }
 interface Copier { initTexture(t: THREE.Texture): void; copyTextureToTexture(src: THREE.Texture, dst: THREE.Texture, region: THREE.Box2, at: THREE.Vector2): void }

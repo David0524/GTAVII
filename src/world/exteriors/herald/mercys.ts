@@ -141,7 +141,7 @@ function openDoors(s: number, w: number, g: number, top: number, clad: V3, m: Ma
   K.box('roofkit', s - w / 2, s + w / 2, H, H + 0.12, d - 0.05, d + 0.08, ['left', 'right']); K.box('roofkit', s - w / 2, s + w / 2, top - 0.12, top, d - 0.05, d + 0.08, ['left', 'right']);
 }
 /** the lunch counter's way in (interiors' room in the Broadway front, bay 4, center 27.127 m along): on once that room is in the game */
-const LUNCH_OPEN = false;
+const LUNCH_OPEN = true;
 /** the clear way at the lunch counter's door (openDoors below), for the test that looks for holes: face, middle, width, height, how far back the doors stand */
 export const LUNCH_WAY: BuildingSpec['ways'] = LUNCH_OPEN ? [{ face: 0, s: 54.25 / 2, w: 1.6, h: 2.25, d: 1.6 }] : undefined;
 /** Mercy's three windows dressed in full, by front length and bay, with the scene each shows: the evening window by the Broadway corner, the

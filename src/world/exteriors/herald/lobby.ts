@@ -13,7 +13,7 @@ const BRONZE: V3 = [0.12, 0.085, 0.045], BRASS: V3 = [0.55, 0.38, 0.14], CREAM: 
 
 /** interiors' walk-in lobby (interior.mcalpin_lobby, claude/interiors-herald b1edfdfee) stands behind the doors: true in the merge that brings its index.
  *  It draws the doors itself, but only near the player: from farther off a pane and posts just behind its own keep the entrance from being a hole */
-export const LOBBY_LIVE = false;
+export const LOBBY_LIVE = true;
 
 /** `a`..`b` along the wall, the shop storey's height `top` */
 export function hotelEntrance(k: Kit, a: number, b: number, top: number, lod: 0 | 1 | 2, t: FacadeTools) {
