@@ -82,6 +82,8 @@ try {
   }
   res.last = last; res.render = await ask(`({ draws: __T74.renderer.info.render.drawCalls, tris: __T74.renderer.info.render.triangles, mouseLocked: !!document.pointerLockElement, lockAsked: globalThis.__lockAsked, heapMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1048576), marks: __T74.load.marks.slice(-30) })`);
   // a lost WebGPU device makes the game reload on WebGL2 without a word: ask what runs now, not what was asked for
+  // rooms ready before the simulation could throw and leave a whole session without any (15X, 2 of 7 starts, 12-30)
+  const rooms = await ask<number>('(() => { let n = 0; for (const _ of __T74.interiors?.allUnits?.() ?? []) n++; return n; })()'); res.rooms = rooms; say(`rooms known: ${rooms}`); if (!(rooms > 0)) fail.push('no interiors in this session');
   res.backend = await ask<string>('__T74.backend'); if (res.backend !== (GPU ? 'webgpu' : 'webgl2')) fail.push(`the game runs on ${res.backend}, not on ${GPU ? 'webgpu' : 'webgl2'}`);
   if (GPU) {
     const g = await ask<{ errors: number; first: unknown[]; refused: string[]; lost: unknown[] }>('({ errors: __wgpu.errorCount, first: __wgpu.errors.slice(0, 8), refused: __wgpu.failed.map((f) => f.phase + " " + f.label + ": " + f.message), lost: __wgpu.lost, totals: __wgpu.totalsNow() })', 120_000);
