@@ -24,7 +24,7 @@
      }
      prof.mark('sim');
      if (horseViews && sim && simReady) syncHorses(wdt);
-+    if (sim && simReady) garmentRacks?.update(sim.racks(), camera.position, wdt);
++    if (sim && simReady) garmentRacks?.update(sim.racks(), camera.position, wdt, sim.tailgates?.());
      if (pigeons && sim && simReady) guard.run('pigeons', () => pigeons.sync(sim!.wildlife, wdt, camera.position));
      if (traffic && sim && simReady) {
        setGroundLightLevel(light.lightsOn);

@@ -4,19 +4,21 @@
  * and nothing is built on the street. 'box' and 'flowers' are carried in the arms: crowd's.
  *
  *   const racks = new GarmentRacks(scene, (k) => world.heroes.material(k), heightAt); await racks.ready;   // behind the loading screen
- *   racks.update(sim.racks(), camera.position, dt);                                                    // once a frame, after the sim
+ *   racks.update(sim.racks(), camera.position, dt, sim.tailgates());                                                  // once a frame, after the sim
  */
 import * as THREE from 'three/webgpu';
 import type { Arrays, MatKey } from '../kit';
+import { buildLoad } from './bales';
 import { buildClothCart } from './cart';
 import { buildDressRack, buildHandTruck } from './goods';
 
 /** one entry of sim.racks(); the list and its entries are reused between frames */
 export interface RackEntry { id: number; kind: string; x: number; z: number; yaw: number; ped: number; variant: number }
 type Lod = 0 | 1;
-const MAX = 16, LOOKS = 4, SHOW = 110, NEAR = 24, NEAR_OFF = 28;
+const MAX = 20, LOOKS = 4, SHOW = 110, NEAR = 24, NEAR_OFF = 28;
 const BUILD: Record<string, (lod: Lod, variant: number) => Arrays> = {
   garment_rack: buildDressRack, cloth_cart: buildClothCart, hand_truck_loaded: (l, v) => buildHandTruck(l, v, true), hand_truck: (l) => buildHandTruck(l, 0, false),
+  tailgate_bales: (l, v) => buildLoad(l, v, 'bales'), tailgate_cartons: (l, v) => buildLoad(l, v, 'cartons'),
 };
 export const DRAWN = Object.keys(BUILD);
 interface Shown { mesh: THREE.Mesh; id: number; kind: string; look: number; lod: Lod; x: number; z: number; yaw: number; y: number; pitch: number; seen: number }
@@ -35,9 +37,12 @@ export class GarmentRacks {
   }
   private shape(s: Shown) { return this.geo.get(`${s.kind}${s.kind === 'hand_truck' ? 0 : s.look}${s.lod}`)!; }
 
-  update(list: readonly RackEntry[], eye: { x: number; z: number }, dt: number) {
-    if (!this.material) return; const f = ++this.frame;
-    for (const r of list) {
+  private loads: RackEntry[] = [];
+  /** `gates`: sim.tailgates(), the trucks being unloaded now; their bales or cartons stand behind the tailgate */
+  update(racks: readonly RackEntry[], eye: { x: number; z: number }, dt: number, gates: readonly { vehicle: number; x: number; z: number; yaw: number; load: string }[] = []) {
+    if (!this.material) return; const f = ++this.frame; this.loads.length = 0;
+    for (const g of gates) if (g.load !== 'flowers' && Math.hypot(g.x - eye.x, g.z - eye.z) < SHOW) this.loads.push({ id: -1 - g.vehicle, kind: g.load === 'cartons' ? 'tailgate_cartons' : 'tailgate_bales', x: g.x, z: g.z, yaw: g.yaw, ped: -1, variant: g.vehicle });
+    for (const list of [this.loads, racks]) for (const r of list) {
       if (!BUILD[r.kind]) continue; const d = Math.hypot(r.x - eye.x, r.z - eye.z); if (d > SHOW) continue;
       let s = this.shown.find((q) => q.id === r.id && q.seen >= 0);
       const fresh = !s || s.kind !== r.kind || Math.hypot(s.x - r.x, s.z - r.z) > 3; // (a new one, or one that sim put somewhere else)
