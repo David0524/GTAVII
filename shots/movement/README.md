@@ -41,6 +41,6 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 
 ## Breakfast at a counter (30 December)
 
-- `breakfast.mp4` (24 s, 30 frames a second, WebGL2, no clouds) and `breakfast_sheet.jpg`: a passer-by at Mercy's counter with food's own fork, egg and cup in his hand: bites, chewing, a look round, a sip. From b4e2bb61d with crowd's stool pose and food's pieces merged in locally; the plate, setting and cup were moved to within his reach.
+- `breakfast.mp4` (24 s, 30 frames a second, WebGL2, no clouds) and `breakfast_sheet.jpg`: a passer-by at Mercy's counter with food's own fork, egg and cup in his hand: bites, chewing, a look round, a sip. From c920d84e2 with crowd's stool pose and food's pieces merged in locally; the plate, setting and cup were moved to within his reach.
 - Faults seen in it that belong to the pieces, not to the movement: the cup's shadow is painted on the saucer and stays there when the cup is lifted; the underside of the cup is black.
 - `Character.eat(place, told)`; drawn without the game by `tools/characters/meal-sheet.ts` and `.py`.
