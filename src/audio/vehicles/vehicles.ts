@@ -41,6 +41,8 @@ export interface AttachedVehicle {
 }
 /** How much of the traffic one hears as a mass, against cars one can tell apart (24 Dec: recorded in the game, a steady layer 2 dB over all the rest; the 1970 walk on 39th St swings 8 to 12 dB). Power. */
 const MASS = 0.35;
+/** Cars one can tell apart. 10 dB more than before 30 December: the same cars by plain physics swing 11 to 14 dB, we played 3; now they carry the street. */
+const PASS = 2.4;
 const SEATS = ['driver', 'rearLeft', 'passenger', 'rearRight'] as const;
 interface Attached {
   v: AttachedVehicle; voice: Voice; h: () => EngineHandle | null; vel: Vec3; last: Vec3 | null; prof: string;
@@ -493,7 +495,7 @@ export class VehicleAudio {
         let e = this.engines.get(v.id);
         if (!e) {
           const te: TrafficEngine = { id: v.id, voice: null as unknown as Voice, h: null, gear: 0, rpm: 700, load: 0.2, lastSpeed: v.speed, pos: [v.x, v.y + 0.5, v.z], vel: [0, 0, 0], vclass: v.vclass, seen: now };
-          te.voice = env.vm.play({ name: `traffic.${v.id}`, bus: 'sfx', category: 'vehicle', priority: 5, loop: true, gain: v.vclass === 'bus' || v.vclass === 'garbage' ? 1.1 : 0.85, at: () => te.pos, vel: () => te.vel, doppler: true, occlude: true,
+          te.voice = env.vm.play({ name: `traffic.${v.id}`, bus: 'sfx', category: 'vehicle', priority: 5, loop: true, gain: PASS * (v.vclass === 'bus' || v.vclass === 'garbage' ? 1.3 : 1), at: () => te.pos, vel: () => te.vel, doppler: true, occlude: true,
             build: (ctx) => (te.h = engineSource(ctx, env.noise, CLASS_ENGINE[v.vclass] ?? 'v8_small', v.variant ^ v.id, 1)) });
           this.engines.set(v.id, (e = te)); this.stats.engineStarts++;
         }
@@ -519,7 +521,7 @@ export class VehicleAudio {
       const D = sectorD[s], S = D > 0 ? sectorS[s] / D : 0, Hh = D > 0 ? sectorH[s] / D : 0;
       // Inside a park the traffic is across lawns and trees: open, further, lower.
       const parkK = 1 - 0.45 * (env.parkWeight ?? 0);
-      h.v.setGain(D > 0.005 ? Math.min(1.5, 0.7 + 0.3 * Math.sqrt(D)) * parkK * rainHush(env.weather.rain) : 0);
+      h.v.setGain(D > 0.005 ? Math.min(1.3, 0.4 + 0.45 * Math.sqrt(D)) * parkK * rainHush(env.weather.rain) : 0);
       if (h.v.src && h.node) {
         const t = env.ctx.currentTime, P = h.node.parameters;
         P.get('density')!.setTargetAtTime(Math.min(6, D * 2.2), t, 0.4); P.get('speed')!.setTargetAtTime(S, t, 0.5); P.get('heavy')!.setTargetAtTime(Hh, t, 0.5);

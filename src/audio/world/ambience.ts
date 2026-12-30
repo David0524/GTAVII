@@ -35,6 +35,8 @@ const CURVE_1: [number, number][] = [[0, 0], [4.5, 0], [5.5, 0.6], [6.5, 1], [8,
 const CURVE_2: [number, number][] = [[0, 0], [7, 0.1], [11.5, 0.5], [12.5, 1], [14, 0.6], [17, 0.5], [19, 0.7], [21, 0.2], [24, 0]];
 const CURVE_3: [number, number][] = [[0, 0], [17.9, 0], [18, 0.8], [20.5, 0.55], [22, 0.15], [23.5, 0], [24, 0]];
 const CURVE_4: [number, number][] = [[0, 0], [7.5, 0], [9, 0.7], [12, 1], [14, 0.8], [18.5, 0.8], [20.5, 0], [24, 0]];
+/** People talking as they go by. It was 1.1: 11 dB over the cars at 7th Ave and W 30th (street-replay, 30 December), a wall that hid every car and every lull. */
+const WALLA = 0.2;
 const WALLA_BEDS = ['wallaL', 'wallaR'] as const;
 const RAIN_PARAMS = ['puddle', 'pavement', 'metal', 'canvas', 'leaves', 'roof', 'drips'] as const;
 const RAIN_BED_KEYS = RAIN_SURFACES.map((s) => `rrain.${s}`), RAIN_REC_FAMS = RAIN_SURFACES.map((s) => `rec.rain.${s}`);
@@ -666,7 +668,7 @@ export class Ambience {
     const t = env.traffic, inside = env.interior ? 1 : 0;
     const pw = power === 'on' ? 1 : power === 'dim' ? 0.45 : 0;
     // Roar: whole-city bed. Brighter and louder by day, sags in a brownout (the city's hum drops out).
-    const roarLvl = (0.06 + 0.12 * curve(CURVE.traffic, h) + 0.05 * m.avenue * t.near) * (0.75 + 0.25 * pw) * rainHush(env.weather.rain);
+    const roarLvl = (0.06 + (0.06 + 0.1 * m.avenue) * curve(CURVE.traffic, h) + 0.04 * m.avenue * t.near) * (0.75 + 0.25 * pw) * rainHush(env.weather.rain);
     const roarV = this.beds.roar.v; roarV.setGain(1); const washK = this.recBeds(roarLvl, inside);
     if (roarV.src) (roarV.src as RoarHandle).set(roarLvl * washK, 0.35 + 0.4 * m.avenue + 0.25 * (1 - m.enclosure));
     this.beds.hum.v.setGain(pw * (0.12 + 0.35 * m.dark + 0.4 * (m.eighth + m.deuce) * m.night));
@@ -695,7 +697,7 @@ export class Ambience {
     const parkLife = m.park * Math.max(curve(CURVE_2, h), 0);
     // Eased (~1.5 s): the sim's nearby-pedestrian count steps as people walk in and out of range (3.9 dB steps, weather-check H).
     this.crowdS += (Math.min(1, Math.max(peds * (1 - m.park * 0.5), parkLife)) * rainK - this.crowdS) * Math.min(1, dt / 1.5); const crowd = this.crowdS;
-    for (const k of WALLA_BEDS) { this.beds[k].v.setGain(Math.min(1, 0.25 + crowd) * crowd * 1.1); this.setParam(k, 'density', Math.min(1, crowd * 1.2)); this.setParam(k, 'excite', Math.min(1, 0.2 + 0.6 * (m.eighth + m.deuce) * m.night + 0.2 * m.herald)); this.setParam(k, 'gain', 1); }
+    for (const k of WALLA_BEDS) { this.beds[k].v.setGain(Math.min(1, 0.25 + crowd) * crowd * WALLA * (1 + 0.4 * m.avenue)); this.setParam(k, 'density', Math.min(1, crowd * 1.2)); this.setParam(k, 'excite', Math.min(1, 0.2 + 0.6 * (m.eighth + m.deuce) * m.night + 0.2 * m.herald)); this.setParam(k, 'gain', 1); }
     // Adult park life by day: chess players and lunch crowds at the tables, someone talking on a bench; they drift in
     // through the morning and out in the evening (by the clock) and go under cover when it rains (eased over ~20 s).
     this.parkDry += ((env.weather.kind === 'rain' ? 0 : 1) - this.parkDry) * Math.min(1, dt / 20);
