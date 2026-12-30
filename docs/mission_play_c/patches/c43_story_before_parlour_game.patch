@@ -1,0 +1,53 @@
+From 2e36afca02b6f16363733eba5efed643d1ec3d94 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 09:57:15 +0000
+Subject: [PATCH] No small job begins by itself where somebody of the story
+ waits for this lead (M27)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/mission/MissionRuntime.ts | 4 ++--
+ tests/missionSaved.test.ts    | 7 +++++++
+ 2 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 2f7e536f6..e8e0fc9ad 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -608,7 +608,7 @@ export class MissionRuntime {
+   private mainTalkNear(spot: { x: number; z: number }, r: number) {
+     for (const o of this.missions.values()) {
+       if (o.kind === 'side' || o.start.type !== 'talk' || this.status(o.id) !== 'available') continue;
+-      const at = this.where(o.start.at ?? o.start.marker); if (!at) continue;
++      if (o.playAs && o.playAs !== this.host.player().lead) continue; const at = this.startSpot(o); if (!at) continue;
+       if (Math.hypot(at.x - spot.x, at.z - spot.z) < r) return true; // the giver stands inside the side piece's start radius
+     }
+     return false;
+@@ -667,7 +667,7 @@ export class MissionRuntime {
+         }
+         else if (giver && d > 2) { giver.x = at.x; giver.z = at.z; }
+       } else if (m.start.type === 'auto' && d < 40) { if (!held && !(m.kind === 'side' && (this.askedT > 0 || this.mainTalkNear(at, 40)))) { this.sideLater(); this.begin(m); return; } }
+-      else if (m.start.type === 'enter_interior' && this.inAnyInterior([m.start.marker, m.start.at], p)) { if (!held) { this.sideLater(); this.begin(m); return; } }
++      else if (m.start.type === 'enter_interior' && this.inAnyInterior([m.start.marker, m.start.at], p)) { if (!held && !(m.kind === 'side' && (this.askedT > 0 || this.mainTalkNear(at, 40)))) { this.sideLater(); this.begin(m); return; } } // (Rita's parlour game began at the Arden's door, over the man of the story who sat there: M27)
+     }
+   }
+ 
+diff --git a/tests/missionSaved.test.ts b/tests/missionSaved.test.ts
+index 620edd146..faae72850 100644
+--- a/tests/missionSaved.test.ts
++++ b/tests/missionSaved.test.ts
+@@ -80,3 +80,10 @@ test('the map and the notebook are told where the open jobs of the story begin;
+   const b = a.rt.markers()[0]; assert.deepEqual([b.x, b.z], [corner[0].x - 31, corner[0].z + 7]);
+   a.rt.begin(talk); assert.deepEqual(a.rt.markers(), []);
+ });
++
++test('no small job begins by itself in the room where somebody of the story waits for this lead (M27: Rita\'s parlour game over Wurtz)', () => {
++  const talk = { id: 'mission.t', title: 'T', number: 27, playAs: 'char.teddy_arce', start: { type: 'talk', who: 'char.w', at: 'loc.arden_hotel' }, objectives: [{ id: 'o1', type: 'wait', seconds: 5, text: 'x' }] } as unknown as MissionDef;
++  const game = { id: 'activity.g', kind: 'side', title: 'G', start: { type: 'enter_interior', marker: 'interior.arden_lobby' }, objectives: [{ id: 'o1', type: 'wait', seconds: 5, text: 'g' }] } as unknown as MissionDef;
++  const go = (defs: MissionDef[]) => { const a = make({}, 1300, defs), h = (a.rt as unknown as { host: Record<string, unknown> }).host, at = a.rt.where('loc.arden_hotel')!; h.room = () => ({ x: at.x, z: at.z, exact: true }); h.player = () => ({ x: at.x, z: at.z, lead: 'char.teddy_arce', inCar: false, interior: 'hero', where: { ids: ['interior.arden_lobby', 'interior.arden_lobby', 'lobby'], units: ['interior.arden_lobby'] } }); for (let i = 0; i < 4; i++) a.rt.update(1); return a.rt.active?.def.id ?? null; };
++  assert.equal(go([game]), 'activity.g'); assert.equal(go([game, talk]), null); assert.equal(go([game, { ...talk, playAs: 'char.nick_varelas' } as MissionDef]), 'activity.g', 'another lead\'s job does not hold it up');
++});
+-- 
+2.43.0
+

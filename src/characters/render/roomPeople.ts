@@ -36,8 +36,10 @@ function ball(light: RoomLight): THREE.Mesh { const m = new THREE.MeshStandardNo
 
 interface Someone { /** where the light is read: the head joint (cutscene bodies, the player, sitters alike); 1.15 m up without one */ head: THREE.Object3D | null; ball?: THREE.Mesh; root: THREE.Object3D; light: RoomLight; meshes: THREE.Mesh[]; next: number; want: PersonLight | null; seen: boolean }
 export class RoomPeople {
+  /** who speaks in a talk of play, and what is done to the room's light on him (engine/talkLight liftSpeaker) */ speaker: { of: THREE.Object3D; lift(l: PersonLight): void } | null = null;
   readonly stats = { people: 0, indoors: 0, wrapped: 0 }; private all = new Map<THREE.Object3D, Someone>(); private scan = 0; private p = new THREE.Vector3(); private h = new THREE.Vector3(); private c2 = new THREE.Vector3(); private c = new THREE.Vector3();
   constructor(private scene: THREE.Scene, private lightAt: (x: number, y: number, z: number, out: PersonLight) => boolean, private blank: () => PersonLight, /** the room round a point, for the batched crowd */ private roomRound?: (x: number, y: number, z: number) => RoomRound | null) {}
+  private isOf(o: THREE.Object3D | null, root: THREE.Object3D) { for (; o; o = o.parent) if (o === root) return true; return false; }
   update(camera: THREE.Camera, dt: number, now: number) {
     camera.getWorldPosition(this.c); updateRoomVolume(this.roomRound?.(this.c.x, this.c.y, this.c.z) ?? null, now, this.blank);
     if (now >= this.scan) { this.scan = now + 0.5; for (const s of this.all.values()) s.meshes.length = 0;
@@ -48,7 +50,7 @@ export class RoomPeople {
       for (const [r, s] of this.all) if (!s.meshes.length) { s.ball?.removeFromParent(); this.all.delete(r); } }
     let inn = 0;
     for (const s of this.all.values()) { const jump = s.root.getWorldPosition(this.p).distanceToSquared((s as N).at ??= this.p.clone()) > 4; (s as N).at.copy(this.p);
-      if (now >= s.next || jump) { s.next = now + 0.2; const l = (s.want ??= this.blank()); const h = s.head?.parent ? s.head.getWorldPosition(this.h) : this.h.copy(this.p).setY(this.p.y + 1.15); if (!this.lightAt(h.x, h.y + (s.head ? 0.08 : 0), h.z, l)) s.want = null;
+      if (now >= s.next || jump) { s.next = now + 0.2; const l = (s.want ??= this.blank()); const h = s.head?.parent ? s.head.getWorldPosition(this.h) : this.h.copy(this.p).setY(this.p.y + 1.15); if (!this.lightAt(h.x, h.y + (s.head ? 0.08 : 0), h.z, l)) s.want = null; else if (this.speaker && this.isOf(this.speaker.of, s.root)) this.speaker.lift(l);
         if (BALL) { if (!s.ball) this.scene.add(s.ball = ball(s.light)); s.ball.position.set(h.x, h.y + 0.12, h.z); this.c2.copy(this.c).sub(s.ball.position).setY(0).normalize(); s.ball.position.x += this.c2.z * 0.24; s.ball.position.z -= this.c2.x * 0.24; } }
       easeRoom(s.light, s.want, dt, !s.seen || jump); s.seen = true; if (s.want) inn++; }
     this.stats.people = this.all.size; this.stats.indoors = inn;

@@ -13,7 +13,7 @@ test('each once; again after ten minutes at the soonest, three times in all', ()
 test('the subway and a cab are taught once they can be ridden', () => { assert.deepEqual(run(new Judge(), 2, S({ verb: 'subway', canTravel: false })), []); assert.deepEqual(run(new Judge(), 2, S({ verb: 'subway' })), ['subway']); });
 test('every card can come up: by its moment here, or by name from gameplay and the missions', () => {
   const here = new Set([S({ hasMoved: false }), S({ stillView: 9 }), S({ verb: 'talk' }), S({ verb: 'usePhone' }), S({ verb: 'use', label: 'Take the elevator' }), S({ verb: 'use', label: 'Go in · Feld' }), S({ verb: 'use', label: 'Sleep' }), S({ verb: 'payOff' }), S({ verb: 'surrender' }), S({ verb: 'subway' }), S({ verb: 'cabIn' }), S({ verb: 'photo' }), S({ weapons: 2 }), S({ gun: true }), S({ gun: true, empty: true }), S({ lost: 40 }), S({ jobDone: true }), S({ otherLead: true }), S({ bleeding: true })].flatMap(needs));
-  const byName = ['sprint', 'alt_talk', 'melee', 'heavy', 'disarm', 'cover', 'drive', 'witness', 'heat', 'crouch', 'pick_up', /* missions */ 'wait', 'enter_car', 'follow', 'exit'];
+  const byName = ['sprint', 'alt_talk', 'melee', 'heavy', 'guard', 'disarm', 'cover', 'drive', 'witness', 'heat', 'crouch', 'pick_up', /* missions */ 'wait', 'enter_car', 'follow', 'exit'];
   assert.deepEqual(LESSONS.map((l) => l.verb).filter((v) => !here.has(v) && !byName.includes(v)), []);
 });
 test('keys are named as they are printed, and a missing one leaves the touch line', () => {

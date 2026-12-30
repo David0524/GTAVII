@@ -6,7 +6,7 @@ import { Simulation } from '../src/sim';
 
 const bin = (p: string) => { const b = fs.readFileSync(`public/data/${p}`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
 const SPOTS: [string, number, number][] = [['the Corwin', -282, -690], ['37th and Seventh', -775, -1144], ['Mr. Baek', -200, -600], ['Madison Square', -20, -30], ['Eighth and 42nd', -1090, -1330]];
-test('called, there, waiting, missed; and another one comes', { todo: 'sim: two of five never come, nobody gives up waiting' }, async () => {
+test('called, there, waiting, missed; and another one comes', async () => {
   const out: string[] = [];
   for (const [name, x0, z0] of SPOTS) {
     const sim = new Simulation({ seed: 1974, maxVehicles: 160, maxPeds: 60, fetchBinary: async (p: string) => bin(p) } as never) as never as { load(): Promise<void>; setClock(m: number): void; update(dt: number, f: object): void; on(k: string, f: (e: { cabId: number; x: number; z: number }) => void): void; callCab(x: number, z: number): number; sidewalkSpot(x: number, z: number): { x: number; z: number } | null; vehicles: { id: number; x: number; z: number; speed: number }[] };

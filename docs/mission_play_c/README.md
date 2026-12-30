@@ -19,9 +19,9 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 ## Missions
 | Mission | State |
 |---|---|
-| M23 | run 14 (set 5): reached the end, not passed. o3 and o8 skipped by the bot, Brannock beside her in o4, no train in o8, head cut off in o12. Chase in o6 works |
-| M24 | run 12 (set 5): reached the end, not passed. o3 skipped by the bot, fight in o5b lost twice, then skipped. The rest looks right |
-| M26 | played (run 1), not passed: 2 steps skipped, nobody in the picture after the switch in o6 |
+| M23 | run 14 (set 5) to the end, two steps skipped by the bot. Runs 15 and 16 stopped at Herald Square station: E at its street door opened the newsstand's counter (c37) |
+| **M24** | **passed**, Low: run 19 (set 8), every step played, fight won at the first try with the guard, every picture right. "Refuse", Retry, quit in o3 and Continue: run 18 |
+| M26 | run 7: every step played. Run 8: quit in o8 and Continue right. Run 9 (set 8): o9 reached by a jump (bot), a truck before the lens (c36). Not passed; faces at o7 black on Low |
 | M25 | run 2 (set 5): start to end, no step skipped. Not passed: Kearney hidden behind his desk in o2 (gameplay's talk camera), the film's car without a body in its first two shots (UI). Rain not drawn |
 | M27 to M32 | not played yet |
 
@@ -53,8 +53,8 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 ## Rain: what needs to be seen once it is drawn (WEATHER makes it, INTEGRATION brings it in)
 | Mission | Step | Why |
 |---|---|---|
-| M23 | o1 to o3, o8, o9, o11: all the streets | the mission's weather is rain; o2 is written with rain on the grate above |
-| M23 | o10, `dlg.m23_mi_sook` | "You're soaked." Delphine's clothes should look wet too |
+| M23 | run 14 (set 5) to the end, two steps skipped by the bot. Runs 15 and 16 stopped at Herald Square station: E at its street door opened the newsstand's counter (c37) |
+| M23 | run 14 (set 5) to the end, two steps skipped by the bot. Runs 15 and 16 stopped at Herald Square station: E at its street door opened the newsstand's counter (c37) |
 | M25 | o1, o3 and o5: the streets | o5 reads "Walk back to the Corwin in the rain" |
 | M25 | o4, `dlg.m25_the_car` and `cut.m25_the_car` | "Same rain, almost."; rain on the windshield, rain-streaked glass, wipers off |
 - **M23 could not be finished by anybody past o3** (run 7, Low, build 18d910e9). The street's ground lay over the stairs of Herald Square station, mesh and physics:
@@ -110,6 +110,27 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - Run 2: every step walked, the film watched to the end, first choice. img/m25_o2_kearney_hidden_run2.jpg, img/m25_film_car_without_body_run2.jpg, img/m25_film_right_run2.jpg.
   A second car shadow and a red glow in the film's last shot (img/m25_film_shadow_beside_run2.jpg): the mission's own car, hidden without its shadow (c23).
 - Run 3: quit in o3, Continue: the job goes on, but from o1, 20 game minutes back. The game saved only every 90 s and as the page goes away (c24: at every step).
+
+## M24 runs 13 to 15 and three tries of its fight (set 5), M26 runs 4 and 5 (set 6), Low
+
+- M24 13, 15: every step up to the fight o5b walked. o5b (three drivers, tire irons, hard; Nick with fists) lost by the bot in both, also after Retry; Retry itself put him back to the step each time.
+- The fight alone, from o4, with a bot that strikes at once and never blocks: won with 22 health left, won with 26, lost (one overhead swing to the head took 56 of 110). Run 14, also from o4: won with 50.
+- **Nobody could block or dodge in the game**: only gameplay's test scene called `g.block()` and `g.dodge()`. The guard is the aim button now (c29, tested, not yet seen); the dodge is with gameplay.
+- "Refuse" at the arches, and quit and Continue in the middle: not played yet.
+- M26 5: o1 to o8b walked, the tail held for 249 m. o8c: first try no "Tackle" (Teddy out of breath, c27), caught on the second. o9: could not be finished, the police stayed on him
+  because the revolver the step had drawn stayed in his hand (c28). c27 and c28 not yet seen. In o8 the man wears no tan jacket and carries no gas cans (characters).
+
+## Night of 24 to 25 December: M24 runs 16 to 18, M26 runs 6 to 9, M23 run 15
+
+- **Continue could lose the story** (M24 run 17): a street job had begun before the saved job was taken up, and kept it out for good. c35; run 18 and M26 run 8 go on where they were left.
+- The guard works (img/m24_o5b_guard_run16.jpg). The fight in o5b: won 1 (48 health left), lost 2 since then. In the lost ones the bot guarded once each time.
+- "Six drivers": there are three. Text changed. The hole in the garage ceiling was the dark underside of the booth's roof: painted, on posts. Augie's chalk board: img/m24_o4_chalk_board_run18.jpg.
+- M26 o8b: a frightened man fell back without end (c31), seen fixed. o9 played 90 m from Prentiss while Teddy stood in a lobby (c32), seen fixed.
+- M26: things in people's hands (c33): img/m26_o8_tenants_carry_run8.jpg, img/m26_o7_bernard_typewriter_run9.jpg. Mrs. Pruitt's face is black at night on Low: no talk light there (gameplay).
+- M26 o9: a truck stopped before the lens (img/m26_o9_truck_before_lens_run9.jpg), c36, not yet seen.
+- M23 o4 played at the top of the station stairs, the token clerk 13 m below: Brannock no longer counts as somebody she has walked up to (c35, `aside`). The way down, over the turnstile and into the
+  passage was walked by itself in the lab.
+- Bot faults that spoiled runs: pressed E in a door it was through, looked for an elevator where there are stairs, hung on a parked car in a chase, walked straight at people 77 m off. All changed.
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
 

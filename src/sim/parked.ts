@@ -21,10 +21,10 @@ export interface ParkedCar { x: number; z: number; yaw: number; vclass: VehicleC
   /** unit vector (world x/z) from the car's centre toward the kerb, and the kerb line's distance along it from (x, z) (engine places by width: kerb line − (W/2 + gap)) */ kerbX: number; kerbZ: number; kerbOff: number }
 
 interface Slot { s: number; x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; h: number; /** what never changes about the spot (parking.ts) */ place?: KerbPlace; stand?: boolean;
-  /** a truck loading (avenue kerb, business day) in place of the slot's own car, which `base` keeps */ loading?: boolean; base?: [VehicleClass, number, number, number] }
-interface LaneSlots { side: 1 | -1; slots: Slot[]; bucket: number; occ: Uint8Array; /** things standing in this parking lane (setKerbBlocks), m along the lane */ blocks: number[] }
+  /** a truck loading (avenue kerb, business day) in place of the slot's own car, which `base` keeps */ loading?: boolean; /** by an open freight hall */ hall?: boolean; base?: [VehicleClass, number, number, number] }
+interface LaneSlots { side: 1 | -1; slots: Slot[]; bucket: number; occ: Uint8Array; /** a garment street */ trucks: boolean; /** things standing in this parking lane (setKerbBlocks), m along the lane */ blocks: number[] }
 
-const PITCH = 6.3, END_CLEAR = 8;
+const CAR_PITCH = 6.3, TRUCK_PITCH = 8.7, END_CLEAR = 8;
 /** the kerb line from a slot's centre (measured over the map: road polygon edge 1.20 m, p10-p90 1.20-1.25) */
 const KERB_FROM_SLOT = 1.2;
 /** share of the one-way avenues' right-kerb slots with a truck loading through the business day */
@@ -52,6 +52,9 @@ export class ParkedCars {
   }
   /** Things standing in the parking lane itself (weather's steam stacks): no car parks within BLOCK_CLEAR m either side,
    *  and nothing pulls in there (`occupied` and `nextAhead` count them) */
+  /** curb kept free in front of the open freight halls on these streets: that's where the carts go in and out of the road */
+  private halls: { x: number; z: number }[] = [];
+  setHalls(h: { x: number; z: number }[]) { this.halls = h; this.lanes.clear(); this.warmed = 0; }
   private kerbBlocks: { x: number; z: number }[] = [];
   setKerbBlocks(points: { x: number; z: number }[]) { this.kerbBlocks = points.map((p) => ({ x: p.x, z: p.z })); this.lanes.clear(); this.warmed = 0; }
   /** Would a car in this slot stand within KEEP_CLEAR m (either side) of a hero door's opening, at its kerb? */
@@ -59,7 +62,7 @@ export class ParkedCars {
     for (const d of this.heroDoors) {
       const ox = -Math.sin(d.yaw), oz = -Math.cos(d.yaw), rx = sl.x - d.x, rz = sl.z - d.z;
       const out = rx * ox + rz * oz, along = Math.abs(rx * oz - rz * ox); // (out from the facade; along it)
-      if (out > 0 && out < 12 && along < sl.len / 2 + d.width / 2 + KEEP_CLEAR) return true;
+      if (out > 0 && out < 12.7 && along < sl.len / 2 + d.width / 2 + KEEP_CLEAR) return true;
     }
     return false;
   }
@@ -93,8 +96,14 @@ export class ParkedCars {
     return out;
   }
 
+  private garment: { minX: number; maxX: number; minZ: number; maxZ: number } | null | undefined;
+  /** a cross street of the Garment District: on a working day its curbs are trucks loading, box truck behind box truck (Documerica, April 1973), a car here and there */
+  private truckStreet(l: number): boolean {
+    this.garment ??= this.S.reg.areas.resolve('garment district') ?? null; const A = this.garment, P = this.S.net.g.links[l].pts, n = P.length; if (!A) return false;
+    const x = (P[0] + P[n - 2]) / 2, z = (P[1] + P[n - 1]) / 2; return Math.abs(P[n - 2] - P[0]) > 2 * Math.abs(P[n - 1] - P[1]) && x > A.minX && x < A.maxX && z > A.minZ && z < A.maxZ;
+  }
   private build(l: number, side: 1 | -1): LaneSlots | null {
-    const net = this.S.net, L = net.g.links[l], len = net.len[l];
+    const net = this.S.net, L = net.g.links[l], len = net.len[l], trucks = this.truckStreet(l), PITCH = trucks ? TRUCK_PITCH : CAR_PITCH;
     if (len < 2 * END_CLEAR + PITCH) return null;
     const lat = side * (L.width / 2 + 1.2);
     const slots: Slot[] = [];
@@ -108,11 +117,12 @@ export class ParkedCars {
       const [vclass, , cl, cw] = CLASSES[ci];
       const prev = slots[slots.length - 1];
       const variant = this.variety ? this.variety(vclass, hash(h, 31) & 0x3fffffff, prev ? [[prev.vclass, prev.variant]] : []) : hash(h, 31) & 0x3fffffff;
-      slots.push({ s, x, z, yaw: Math.atan2(-tmp[2], -tmp[3]), vclass, variant, len: cl, wid: cw, h, stand: false, loading: false, base: undefined, place: undefined });
+      slots.push({ s, x, z, yaw: Math.atan2(-tmp[2], -tmp[3]), vclass, variant, len: cl, wid: cw, h, stand: false, loading: false, base: undefined, place: undefined, hall: false });
     }
     const blocks: number[] = [];
     for (const b of this.kerbBlocks) { const p = projectOnPoly(L.pts, b.x, b.z); if (p.s > 0.5 && p.s < len - 0.5 && p.side === side && p.d > L.width / 2 - 0.5 && p.d < L.width / 2 + 2.6) blocks.push(p.s); }
-    return { side, slots, bucket: -1, occ: new Uint8Array(slots.length), blocks };
+    if (trucks) for (const b of this.halls) { const p = projectOnPoly(L.pts, b.x, b.z); if (p.side === side && p.d < L.width / 2 + 9) for (const q of slots) if (Math.abs(q.s - p.s) < q.len / 2 + 1.2) q.hall = true; }
+    return { side, slots, bucket: -1, occ: new Uint8Array(slots.length), blocks, trucks };
   }
 
   private kerbs(l: number): LaneSlots[] {
@@ -137,11 +147,12 @@ export class ParkedCars {
         ls.occ[i] = roll < fill && rule.allowed && !door ? 1 : 0;
         // "No Standing 7 AM - 7 PM Except Trucks Loading": the avenues' right kerb by day is delivery vans and box
         // trucks loading (and the odd cab), in loose runs. One-ways only: their left kerb is the siren gutter, kept open
-        if (!ls.occ[i] && !door && ls.side > 0 && rule.reasons.length === 1 && rule.reasons[0] === 'no standing (business day)' && oneway) {
+        const street = ls.trucks && !door && this.parking.dow >= 1 && this.parking.dow <= 5 && S.minute >= 7 * 60 && S.minute < 18 * 60, free = street && (sl.hall || roll > 0.93); if (free) ls.occ[i] = 0;
+        if (!free && (street || (!ls.occ[i] && !door && ls.side > 0 && rule.reasons.length === 1 && rule.reasons[0] === 'no standing (business day)' && oneway))) {
           const lr = (hash(sl.h, this.parking.dow * 7 + 3) % 10000) / 10000;
-          const k = hash(sl.h, 977) % 100, [vc, ln, wd]: [VehicleClass, number, number] = k < 48 ? ['step_van', 6.5, 2.3] : k < 88 ? ['box_truck', 8.0, 2.5] : ['taxi', 5.3, 2.0];
+          const k = hash(sl.h, 977) % 100, PITCH = ls.trucks ? TRUCK_PITCH : CAR_PITCH, [vc, ln, wd]: [VehicleClass, number, number] = k < 48 ? ['step_van', 6.5, 2.3] : k < 88 ? ['box_truck', 8.0, 2.5] : ['taxi', 5.3, 2.0];
           const prev = i > 0 && ls.occ[i - 1] === 1 ? ls.slots[i - 1] : null, fits = !prev || (prev.len + ln) / 2 <= PITCH - 0.3; // (bumpers apart)
-          if (lr < LOADING_FILL && fits) {
+          if (lr < (street ? 0.74 : LOADING_FILL) && fits) {
             if (!sl.base) sl.base = [sl.vclass, sl.variant, sl.len, sl.wid];
             sl.loading = true; sl.vclass = vc; sl.len = ln; sl.wid = wd; sl.variant = this.variety ? this.variety(vc, hash(sl.h, 41) & 0x3fffffff, []) : hash(sl.h, 41) & 0x3fffffff;
             ls.occ[i] = 1;
@@ -165,6 +176,12 @@ export class ParkedCars {
 
   /** Is any parked car beside lane l (either kerb it has) between s0 and s1 (m along the lane)? `side`: only that kerb. */
   occupied(l: number, s0: number, s1: number, side?: 1 | -1, parkedOnly = false): boolean {
+    if (!parkedOnly && this.halls.length) for (const ls of this.kerbs(l)) if (ls.trucks && (!side || ls.side === side)) for (let i = 0; i < ls.slots.length; i++) { const q = ls.slots[i]; if (q.hall && !ls.occ[i] && q.s + q.len / 2 > s0 && q.s - q.len / 2 < s1) return true; } // (nobody pulls in where the carts come out)
+    return this.standing(l, s0, s1, side, parkedOnly);
+  }
+  /** a way through the parked row there, for a cart */
+  gapAt(l: number, s0: number, s1: number, side: 1 | -1): boolean { return !this.standing(l, s0, s1, side); }
+  private standing(l: number, s0: number, s1: number, side?: 1 | -1, parkedOnly = false): boolean {
     for (const ls of this.kerbs(l)) {
       if (side && ls.side !== side) continue;
       for (const b of ls.blocks) if (b + BLOCK_CLEAR > s0 && b - BLOCK_CLEAR < s1) return true;
@@ -192,7 +209,7 @@ export class ParkedCars {
     const net = this.S.net, out: ParkedCar[] = [];
     for (const l of net.lanesNear(x, z, r + 10, new Set())) {
       for (const ls of this.kerbs(l)) ls.slots.forEach((sl, i) => {
-        if (!ls.occ[i] || hyp(sl.x - x, sl.z - z) > r) return;
+        if (!ls.occ[i] || hyp(sl.x - x, sl.z - z) > r || this.S.march?.covers(sl.x, sl.z)) return;
         // (the slot line is 1.2 m in from the kerb: a car clears it by 0.2 m. A step van or box truck is wider, so it
         //  stands further out, keeping the same 0.2 m off the kerb, not up on it: engine's 23rd and Broadway shot)
         const dIn = Math.max(0, sl.wid / 2 - 1.0), cx = sl.x - ls.side * Math.cos(sl.yaw) * dIn, cz = sl.z + ls.side * Math.sin(sl.yaw) * dIn;

@@ -1449,6 +1449,23 @@ the same sizes, seat heights, colliders and random rolls. Low is unchanged.
 
 **Pictures.** `roomShots.mjs`: the test page, all four cameras day and night in about 20 s. `lookShots.mjs`: the real game, either graphics
 system. Cameras: `lookCams.json`.
+### Added 24 Dec, evening
+
+- **Compressed light maps** (`src/interiors/lightBlocks.ts`): where the card has BC6H and BC7, the build worker turns a room's light into
+  blocks: 12 MB instead of 48 MB on High and Ultra, 0.3 to 0.6 s per room in the worker, no change to the files. Off: `?lightbc=0`.
+  `useLightBlocks(renderer)` must run before `createInteriors`.
+- **People in the room's light**, behind `?roomlight`: near people read it per person at the head joint (`roomPeople.ts`), the batched
+  crowd and all of Low from a 16 x 6 x 16 volume (`roomVolume.ts`). `?roomball` hangs gray balls beside heads to judge faces by.
+- **Television light**: `k.tv` marks the set; the picture and its flicker reach walls and people (`look.tv`, `look.tvDir`).
+- **Shut doors** of a floor are one mesh; `doorSides.ts` says from which rooms a door can be seen.
+- **Window panes** `M.pane` (pattern 39): by day, from inside a traced room, the soot in the glass washes the street out. `M.glass`
+  stays clear and is for tumblers, booths and shopfronts. Changing one to the other needs no new bake.
+- **Bars and diners**: channeled booths, round stools, bottles from `dress.ts`, brass wall lamps, tile to 1.98 m (`k.dadoTop`). Wear
+  lanes fade before their own edge and take a dust color, so pass a dark one on dark floors.
+- **Stale light**: `stool`, `booth`, `table` and the other shared pieces also stand in traced rooms. After changing one, run
+  `bakeRooms.ts` for every room whose geometry moved (the page warns "stale"). The Arden uses `stool`.
+- Tools: `roomShots.mjs` (test page, 20 s a room; `--kind bar --unit <id>` for ordinary shops, `--gpu webgpu`), `lookShots.mjs` (the real game, 4 to 6 min).
+
 ## Hotel Corwin lobby, reference-led photoreal pass (17 Dec)
 
 References: `docs/interiors/corwin_photoreal_refs.md` (NARA DOCUMERICA 552647, LoC Gottscho and Margolies, all PD). Boards:

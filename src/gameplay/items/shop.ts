@@ -34,10 +34,12 @@ export class Shops extends Emitter<ShopEvents> {
     const s = this.reg.shops.get(shop); if (!s) return [];
     return s.stock.map((st) => ({ item: st.item, name: this.reg.item(st.item).name, price: this.price(shop, st.item)!, qty: this.stock.get(shop)!.get(st.item)! }));
   }
+  /** a part of the price today (a brownout: everything in the icebox at half) */
+  sale: (kind: string, item: string) => number = () => 1;
   price(shop: string, item: string): number | null {
     const s = this.reg.shops.get(shop); const st = s?.stock.find((x) => x.item === item);
     if (!s || !st) return null;
-    return st.price ?? Math.round(this.reg.item(item).price * s.markup);
+    return Math.round((st.price ?? Math.round(this.reg.item(item).price * s.markup)) * this.sale(s.kind, item));
   }
   sellPrice(shop: string, item: string): number | null {
     const s = this.reg.shops.get(shop), d = this.reg.items.get(item);

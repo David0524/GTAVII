@@ -37,7 +37,7 @@ function play(m: MissionDef) {
     p.inCar = o.type === 'enter_vehicle';
     if (o.type === 'switch_to' && (o.character ?? o.target)) p.lead = (o.character ?? o.target)!;
     await new Promise((r) => setTimeout(r, 0)); // dialogue promises
-    rt.update(1); rt.update(5);
+    if (rt.useWanted) rt.useDone(); rt.update(1); rt.update(5);
   } };
 }
 

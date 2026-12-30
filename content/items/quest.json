@@ -39,7 +39,8 @@
     },
     {
       "id": "item.chewing_gum",
-      "name": "Pack of chewing gum"
+      "name": "Pack of chewing gum",
+      "price": 0.1
     },
     {
       "id": "item.shopping_bag",

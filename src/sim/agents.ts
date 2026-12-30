@@ -26,11 +26,14 @@ import { hyp, projectOnPoly, sampleAt } from './geom';
 import { LinkKind, Turn, WalkKind } from './laneFormat';
 import type { VehicleClass } from '../shared/traffic';
 import { agentRunAt, agentWalk, dashClear, despawnPed, setPedGoal, sidewalkAt, spawnPedNear } from './peds';
+import { offLimits } from './simBounds';
 import { despawnVehicle, honk, makeVehicle } from './traffic';
 import { vehDensity } from './state';
 import { chaseCanTurn, chaseFollow, chaseTurn, endChase, startChase, type ChaseLevel } from './chasedrive';
 import { fleeConnector, freeLaneSpot, nearestLane, ownLaneConnector, routeConnectorTo } from './police';
 
+/** a pursuer on foot: this long he makes for them without having seen them (s); and how he tires (after s, over s, to this much less) */
+const FIND_S = 25, TIRES = { from: 10, over: 10, by: 0.16 } as const;
 export type AgentRole = 'quarry' | 'tail' | 'pursuer' | 'driver';
 export interface AgentSpec {
   /** the caller's handle; starting the same id again replaces it */
@@ -82,6 +85,7 @@ interface Agent {
   tx: number; tz: number; tvx: number; tvz: number; hasT: boolean;
   lastX: number; lastZ: number; seeT: number; planT: number; wind: number; stuckT: number; leg: number;
   /** crossings he's given up on for now: edge -> seconds left */
+  /** pursuer on foot: seconds after them; has had them in sight */ after?: number; sighted?: boolean;
   banned: Map<number, number>; /** whoever is after him is in a car */ tcar: boolean; sight: boolean | null; glanceT: number; glance: number; jam: number; run: number; salt: number; held: boolean; /** seconds more of shouldering past whoever's in the way; seconds he's looked straight at them; tackled */ shove: number; jukeT: number; /** where along his block he was last getting on */ atE: number; atS: number; lookT: number; down: boolean; dest: number;
 }
 
@@ -149,7 +153,7 @@ export class MissionAgents {
     const i = this.list.findIndex((a) => a.spec.id === id); if (i < 0) return false;
     const a = this.list[i], S = this.S;
     if (how === 'hold') {
-      if (a.p) { this.release(a.p); if (!this.grounded(a, a.p)) setPedGoal(S, a.p, { kind: 'act', name: 'idle' }); }
+      if (a.p) { this.release(a.p); if (!this.grounded(a, a.p)) setPedGoal(S, a.p, { kind: 'act', name: 'idle' }); if (a.spec.role === 'quarry') this.turnToPlayer(a.p); }
       if (a.v) { a.v.cop!.pace = 0; a.v.cop!.flee = null; if (a.v.chase) a.v.chase.pace = 0; }
       a.held = true; return true;
     }
@@ -158,13 +162,15 @@ export class MissionAgents {
     if (a.v?.alive) { if (how === 'remove') despawnVehicle(S, a.v); else { a.v.cop = null; a.v.want = -1; endChase(a.v); } }
     return true;
   }
+  /** caught: he turns to who has him (M3: the fare owned up with his back to Teddy) */
+  private turnToPlayer(p: Ped) { const pl = this.S.actors.find((q) => q.kind === 'player'); if (pl) p.faceYaw = Math.atan2(-(pl.x - p.x), -(pl.z - p.z)); }
   /** Tackled (setGoal act 'tackled'): down, then up, then he stands where he fell. True while that's his business. */
   private grounded(a: Agent, p: Ped): boolean {
     if (p.state === 'act' && (p.actName === 'tackled' || p.actName === 'getUp')) {
       if (!a.down) { a.down = true; a.glance = 0; a.view.cornered = true; a.view.state = 'cornered'; this.say(a, 'tackled'); }
       return true;
     }
-    if (a.down && p.state !== 'act') setPedGoal(this.S, p, { kind: 'act', name: 'idle' });
+    if (a.down && p.state !== 'act') { setPedGoal(this.S, p, { kind: 'act', name: 'idle' }); this.turnToPlayer(p); }
     return a.down;
   }
   private release(p: Ped) { p.roadLeg = false; p.speed = 1.35; }
@@ -318,8 +324,12 @@ export class MissionAgents {
   }
 
   private chaseFoot(a: Agent, p: Ped, h: number) {
-    const S = this.S, w = a.view, d = w.distance, top = a.spec.speed ?? 5.4;
+    const S = this.S, w = a.view, d = w.distance;
     if (w.state === 'lost') return;
+    // he comes because he knows where they are: until he has had them in sight once he does not lose them (standing still round the corner won M11's escape)
+    a.after = (a.after ?? 0) + h; if (w.visible) a.sighted = true; else if (!a.sighted && a.after < FIND_S) { a.lastX = a.tx; a.lastZ = a.tz; w.unseenS = 0; }
+    // nobody runs flat out for four blocks: past `TIRES.from` seconds it tells, or whoever has wind for nine seconds is had in any long escape (M11)
+    const top = (a.spec.speed ?? 5.4) * (1 - TIRES.by * Math.max(0, Math.min(1, (a.after - TIRES.from) / TIRES.over)));
     if (w.unseenS > (a.spec.loseS ?? 12)) { w.state = 'lost'; this.release(p); setPedGoal(S, p, null); this.say(a, 'lost'); return; }
     w.state = w.unseenS < 2.5 ? 'chase' : 'search';
     if (w.visible && d < 16) { // in reach: straight at them, off the sidewalk if need be
@@ -493,6 +503,7 @@ function search(S: SimCore, p: Ped, max: number, banned: Map<number, number> | n
   while (heapN.length) {
     const u = pop(); if (done[u]) continue; done[u] = 1;
     const c = cost[u]; if (c > max) break;
+    if (offLimits(g.walkNodes[u].x, g.walkNodes[u].z)) continue; // (Times Square beyond 43rd: the player can't follow)
     if (ok && !ok(u, c)) continue;
     order.push(u);
     if (stop && stop(u)) break;

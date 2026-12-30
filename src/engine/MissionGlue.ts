@@ -5,6 +5,7 @@
  * gameplay (missionBegin/missionLines, wasted/arrested → fail, bindTalk for givers), and the characters factory
  * for givers standing at their place.
  */
+import { offHim } from '../mission/chase';
 import * as THREE from 'three/webgpu';
 import { Places, type PlaceRec, type StreetRec } from '../mission/places';
 import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState, type DialogueLine } from '../mission/MissionRuntime';
@@ -35,20 +36,23 @@ export interface MissionGlueDeps {
   player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null; vehicleId?: string | null };
   /** ground height at a world point (combat-objective anchors) */
   groundY?: (x: number, z: number) => number;
+  /** the nearest spot on a sidewalk (sim) */
+  sidewalk?: (x: number, z: number) => { x: number; z: number } | null;
   clock: () => { minutes: number; date: string; weather?: string }; setClock?: MissionHost['setClock'];
   state: () => NarrativeState;
   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
   addMoney: (cents: number) => void;
   money?: () => number;
-  payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; power?: MissionHost['power']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; /** the game is saved shortly */ saveSoon?: () => void; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+  payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; eveFor?: MissionHost['eveFor']; backToEve?: MissionHost['backToEve']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; power?: MissionHost['power']; riding?: MissionHost['riding']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; /** the game is saved shortly */ saveSoon?: () => void; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
   /** play the cutscene that stands in for a dialogue objective (UI) */
   scene?: MissionHost['scene'];
   waitTo: (hhmm: string) => void;
-  tell?: (who: string) => boolean;
   audioPlay?: (script: string, lineId: string) => Promise<void> | undefined;
   /** rendered clip length (audio voiceDuration), caps the wait on a voice that never settles */
   voiceDuration?: (speakerId: string, text: string) => number | undefined;
   /** each line as it ends: by its voice, its reading time, the cap (a held voice) or a voice error */
+  /** the speaker's small habit before a lie; false: no such move, or nobody to see it on */
+  tell?: (who: string) => boolean;
   lineSettled?: (e: { script: string; line: string; how: LineEnd; readingSecs: number; clipSecs?: number }) => void;
   gameplay: () => {
     missionBegin(id: string): void; missionLines(): { label: string; value: string }[];
@@ -62,6 +66,7 @@ export interface MissionGlueDeps {
   interiorStealth?: () => Parameters<typeof interiorWatcher>[0];
   /** sim handOff: a cast character as the player's companion; returns a release */
   companion?: (castId: string) => (() => void) | null;
+  companionStay?: MissionHost['companionStay'];
   /** request 29: a live sim ped near (x, z) to play a mission witness (the sim has no scripted spawn yet), by id */
   witnessPed?: (x: number, z: number) => string | null;
   /** spawn a cast character standing at x,z facing the street; returns a remover */
@@ -70,7 +75,7 @@ export interface MissionGlueDeps {
   placeMissionVehicle?: (role: string, x: number, z: number) => string | null;
   releaseMissionVehicle?: (role: string) => void;
   missionVehicle?: MissionHost['missionVehicle'];
-  sceneCar?: MissionHost['sceneCar']; watchSpot?: MissionHost['watchSpot']; sceneCarGone?: MissionHost['sceneCarGone']; seatInCar?: MissionHost['seatInCar']; ride?: MissionHost['ride'];
+  sceneCar?: MissionHost['sceneCar']; watchSpot?: MissionHost['watchSpot']; sceneCarGone?: MissionHost['sceneCarGone']; sceneCarAt?: MissionHost['sceneCarAt']; seatInCar?: MissionHost['seatInCar']; ride?: MissionHost['ride'];
 }
 
 interface PhotoApi { beginPhoto?(o: unknown): boolean; photoState?(): 'pending' | 'taken' | 'spotted' | null; endPhoto?(): void }
@@ -113,8 +118,8 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
   const host: MissionHost = {
     player: d.player, clock: d.clock, setClock: d.setClock, state: d.state,
     loadDialogue: async (id) => { const k = `/content/dialogue/${id.replace(/^dlg\./, '')}.json`; return dialogueFiles[k] ? await dialogueFiles[k]() : null; },
-    tell: (who) => d.tell?.(who) ?? false,
     say: async (line, script) => {
+      if (line.tell && line.speaker && d.tell?.(line.speaker)) await new Promise((r) => setTimeout(r, 1100)); // (the hand is at the ring after 0.8 s: seen first, then the lie)
       const secs = readingTime(line.text ?? '');
       d.ui.emit('subtitle', { speaker: line.speaker ? speakerName(line.speaker) : '', text: line.text ?? '', channel: 'scene', seconds: secs });
       let voiced: Promise<unknown> | undefined;
@@ -131,9 +136,9 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', { ...e, cash: e.cash === undefined ? undefined : e.cash / 100 }); }, // the runtime counts cents, the card dollars ("Your cut $38,000" for M3's $380)
-    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, setWeather: d.setWeather, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how), agentWalk: (x, z) => d.agents?.walk(x, z) ?? false,
+    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, eveFor: d.eveFor, backToEve: d.backToEve, setWeather: d.setWeather, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how), agentWalk: (x, z) => d.agents?.walk(x, z) ?? false,
     saidTo: (script, line) => eyesFile?.scripts?.[script]?.to?.[line] ?? null,
-    stage: d.stage, power: d.power, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
+    stage: d.stage, power: d.power, riding: d.riding, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
     photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
     wanted: d.wanted, switchLead: d.switchLead,
     sideRewards: (r) => { (d.gameplay() as unknown as { sideRewards?(r: unknown, where: (p: string) => { x: number; z: number; r: number } | null): void } | null)?.sideRewards?.(r, (p) => { const w = P.resolve(p); return w ? { x: w.x, z: w.z, r: 60 } : null; }); }, waitTo: d.waitTo,
@@ -148,8 +153,9 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     },
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
     witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
+    companionStay: d.companionStay,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
-    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle, sceneCar: d.sceneCar, watchSpot: d.watchSpot, sceneCarGone: d.sceneCarGone, seatInCar: d.seatInCar, ride: d.ride,
+    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle, sceneCar: d.sceneCar, watchSpot: d.watchSpot, sceneCarGone: d.sceneCarGone, sceneCarAt: d.sceneCarAt, seatInCar: d.seatInCar, ride: d.ride,
     // a named giver on the street is the engine's cast; one in a room, or somebody without a name, is staged like a scene's people
     placeGiver: d.spawnCast ? (castId, x, z, room, as) => {
       if (d.stage && d.staged && (room || as || castId.startsWith('npc.'))) return Object.assign(d.stage([as ?? { who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
@@ -170,7 +176,8 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     combatBegin: (o, at) => {
       const g = d.gameplay() as unknown as { beginCombatObjective?(o: unknown, a: [number, number, number], yaw?: number, exact?: boolean): string | null } | null;
       if (!g?.beginCombatObjective) return false;
-      const p = d.player(), ax = at?.x ?? p.x, az = at?.z ?? p.z;
+      const p = d.player(); if (at && at.y === undefined && !p.interior && o.mode !== 'takedown') at = offHim(p, at, d.sidewalk);
+      const ax = at?.x ?? p.x, az = at?.z ?? p.z;
       const yaw = at ? Math.atan2(-(p.x - ax), -(p.z - az)) : 0; // engine heading: forward = (-sin h, -cos h)
       return g.beginCombatObjective(o, [ax, at?.y ?? d.groundY?.(ax, az) ?? 0, az], yaw, at?.y !== undefined) !== null;
     },

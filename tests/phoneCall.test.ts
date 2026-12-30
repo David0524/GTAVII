@@ -49,3 +49,12 @@ test('somebody speaks to him in his car: the camera has the speaker in clear sig
   }
   assert.equal(carTalk(rays([[-20, -6, 20, -5.8], [-20, -20, 20, -11], [-20, -20, -1, 20], [1.6, -20, 20, 20]]), c, { x: 0, y: 0, z: -10 }), null, 'boxed in: it stays behind the car');
 });
+
+test('he answers from behind the wheel: his face through the windshield from the side of whom he speaks to; with a truck on that side from the other, with a wall before the car not at all', async () => {
+  const { driverTalk } = await import('../src/engine/sceneFrame');
+  const eye = { x: -0.4, y: 1.2, z: 0 }, fwd = { x: 0, z: -1 };
+  const r = driverTalk(rays([]), eye, fwd, { x: 5, z: -4 })!, l = driverTalk(rays([]), eye, fwd, { x: -5, z: -4 })!;
+  assert.ok(r.z < -1.8 && r.x > eye.x, 'before him, to the right'); assert.ok(l.z < -1.8 && l.x < eye.x, 'before him, to the left');
+  const other = driverTalk(rays([[0, -3, 3, -1]]), eye, fwd, { x: 5, z: -4 })!; assert.ok(other.x < eye.x, 'the free side');
+  assert.equal(driverTalk(rays([[-9, -3, 9, -1]]), eye, fwd, { x: 5, z: -4 }), null);
+});

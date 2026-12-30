@@ -376,11 +376,9 @@ const BRAND_COPY: Record<string, [string, string, string]> = {
   pan_amity: ['PAN AMITY', "We'll get along up there", 'plane'], komodo_color: ['KODGER COLOR', 'Your memories, slightly faded', 'oldman'],
   the_commuter_s_counter: ["THE COMMUTER'S COUNTER", 'Coffee · donuts · papers', 'cup'], mr_lucky_s_lunch: ["MR. LUCKY'S LUNCH", 'Hot lunch all day', 'frank'],
 };
+/** (the station's other signs are the owner's pictures: runtime/roomArt.ts) */
 const PENN_SIGNS: Record<string, string> = {
-  'int.penn_station_sign': 'PENNSYLVANIA STATION · TRAINS · SUBWAY vv', 'int.penn_wayfinding': '<< 8 AV SUBWAY    AMBLETRAK · LI RAILWAY >>', 'int.penn_7th_ave_exit': '7 AV · 32 ST · STREET ^^',
-  'int.penn_amtrak_tickets': 'AMBLETRAK · TICKETS · RESERVATIONS', 'int.penn_lirr_tickets': 'LONG ISLE RAILWAY · TICKETS', 'int.penn_ind_tablet': '34 ST · PENN STATION',
-  'int.penn_information': 'INFORMATION', 'int.penn_police_post': 'POLICE · TRANSIT AUTHORITY',
-  'int.penn_track_0': 'TRACKS 13 · 14 vv', 'int.penn_track_1': 'TRACKS 15 · 16 vv', 'int.penn_track_2': 'TRACKS 17 · 18 vv',
+  'int.penn_amtrak_tickets': 'AMBLETRAK · TICKETS · RESERVATIONS',
   'int.penn_departures_board': 'AMBLETRAK · LI RAILWAY   DEPARTURES|10:45~BOSTON · NEW HAVEN · PROVIDENCE~11|10:52~HUNTINGTON (LI RWY)~19|11:00~PHILADELPHIA · BALTIMORE · WASHINGTON~13|11:05~PORT WASHINGTON (LI RWY)~17|11:22~RONKONKOMA (LI RWY)~20|11:40~NORTH JERSEY COAST~5|12:05~WASHINGTON (NIGHT HERON)~12|12:30~BABYLON (LI RWY)~18',
 };
 /**

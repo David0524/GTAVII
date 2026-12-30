@@ -15,14 +15,14 @@ export interface ChaseObjective {
   /** how it ends: 'tackle' (he must be brought down); else getting within reach is enough */ finish?: string;
   safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown }; race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
 }
-export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
+export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** the one who is to shake them off: where he stood when, until he moves on */ me?: Pt & { t: number }; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
 
 /** how far off he starts (m), by kind: far enough not to be caught at once, near enough to be seen */
-// shake: he runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
-const START = { catch: 12, tail: 18, shake: 28, shakeCar: 45, race: 12 } as const;
+// shake: 28 was six seconds to look round and set off, and M9 was lost twice on it. He runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
+const START = { catch: 12, tail: 18, shake: 36, shakeCar: 45, race: 12 } as const;
 /** An escape on foot, how fast he runs by the job's difficulty (m/s). The player does 6 for the 5 to 9 s his wind lasts and 3.4 after that; one who ran
- *  5.4 without ever tiring had everybody within twenty seconds (tools/gameplay/escapeProbe.ts) */
-export const ESCAPE_RUN: Record<'easy' | 'normal' | 'hard', number> = { easy: 4.2, normal: 4.6, hard: 5 };
+ *  5.4 without ever tiring had everybody within twenty seconds (tools/gameplay/escapeProbe.ts); 4.6 had one who weaves between parked cars (M5 run 9) */
+export const ESCAPE_RUN: Record<'easy' | 'normal' | 'hard', number> = { easy: 4.1, normal: 4.4, hard: 4.9 };
 /** a safe place this near at the start is shut to him, until he has got this far from it */
 const SHUT_M = 35, REOPEN_M = 60;
 /** an escape on foot: this near for CHASE.caughtSec and they have him */
@@ -35,6 +35,9 @@ const TAIL_S = 75;
  *  rolls about on the spot has stopped by `rollS`, and one kept in sight by nobody's fault (a truck between them) is there after `hiddenS` */
 const TAIL_END = { stillS: 1.5, nearM: 12, rollS: 12, hiddenS: 25 } as const;
 
+/** to be boxed in: this near to them (m), in their sight, and no further than moveM from where he was s seconds ago; a car sees him from farther off, and its men need `carS` to walk over */
+const BOXED = { m: 14, s: 8, moveM: 3, carS: 20 } as const;
+
 /** `after`: where the job goes next; `minds`: being noticed matters here. Null: nobody who could be on the street (a hat, a pigeon). */
 export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt | null, after: Pt | null, minds: boolean): Chase | null {
   const from = Array.isArray(o.from) ? o.from[0] : o.from, kind: ChaseKind = o.race ? 'race' : o.type === 'evade' || o.invert ? 'shake' : o.type === 'follow' ? 'tail' : 'catch';
@@ -43,7 +46,10 @@ export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt
   const car = kind === 'race' || who.startsWith('vehicle_role.') || (kind === 'shake' && !!o.vehicleAllowed);
   // he starts on the side he is heading for (a pursuer: on the side the player is coming from)
   const open = kind === 'shake' ? (o.safeZones ?? []).map((r) => where(r)).find((q): q is Pt => !!q && Math.hypot(q.x - at.x, q.z - at.z) > SHUT_M) : undefined; // never between him and the refuge he is to run to
-  const to = open ?? route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
+  // the way there begins with the corner content names, not with the straight line through the houses: behind him on that (M11: Lonnie came out of the
+  // side street she had to run past, or stood round its corner and had lost her before she moved)
+  const lead = kind === 'shake' && mid && Math.hypot(mid.x - at.x, mid.z - at.z) > 15 ? mid : undefined;
+  const to = lead ?? open ?? route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
   const off = kind === 'shake' ? -(car ? START.shakeCar : START.shake) : START[kind];
   return { kind, dest, safe: (o.safeZones ?? []).map((r) => where(r)).filter((p): p is Pt => !!p),
     spec: { who, ...(kind === 'race' ? { race: true } : {}), body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
@@ -61,6 +67,10 @@ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: P
     // where he already stood when it began is no refuge until he has been away from it: M5's escape was won the second it began, at the hotel's own door
     c.shut ??= c.safe.filter((p) => near(p, SHUT_M)); c.shut = c.shut.filter((p) => near(p, REOPEN_M));
     if (s.state === 'lost' || (o.seconds && t >= o.seconds) || (c.safe.some((p) => near(p, 14) && !c.shut!.includes(p)) && s.distance > GRABBED_M)) return 'done';
+    // boxed in: he stands about with them in sight and close by. A car at the kerb never comes nearer than eight or ten metres to a man on the sidewalk (M20: four
+    // minutes beside Wurtz's sedan and nothing came of it)
+    if (!c.me || Math.hypot(c.me.x - player.x, c.me.z - player.z) > BOXED.moveM) c.me = { x: player.x, z: player.z, t };
+    if (s.visible && t - c.me.t >= (s.distance <= BOXED.m ? BOXED.s : c.spec.body === 'car' ? BOXED.carS : Infinity)) return 'caught';
     const r = chaseOutcome({ ...o, type: 'chase', invert: true, caughtDistanceM: o.caughtDistanceM ?? GRABBED_M } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS });
     return r === 'shook_them' ? 'done' : r === 'caught' ? 'caught' : null;
   }
@@ -73,3 +83,13 @@ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: P
   if (c.thereT !== undefined) { const been = t - c.thereT, stopped = s.state === 'arrived' || t - c.last.t >= TAIL_END.stillS || been >= TAIL_END.rollS; if (stopped && (s.visible || s.distance <= TAIL_END.nearM || been >= TAIL_END.hiddenS)) return 'done'; }
   return !c.spec.route && t >= TAIL_S ? 'done' : null;
 }
+
+/** Men who wait for him at the very corner he arrives at stood in him, irons in their hands: 84 of health in five seconds (M10, Sixth & 38th). They come from
+ *  `OFF_HIM` m away: the other side of the corner, on the sidewalk where there is one at that distance. */
+export function offHim(p: { x: number; z: number }, at: { x: number; z: number }, sidewalk?: (x: number, z: number) => { x: number; z: number } | null): { x: number; z: number } {
+  const far = (q: { x: number; z: number }) => Math.hypot(q.x - p.x, q.z - p.z); if (far(at) >= OFF_HIM) return at;
+  const a0 = far(at) > 0.5 ? Math.atan2(at.x - p.x, at.z - p.z) : 0; let best: { x: number; z: number } | null = null, off = Infinity;
+  for (let k = 0; k < 12; k++) { const a = a0 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.PI / 6, q = { x: p.x + Math.sin(a) * (OFF_HIM + 1.5), z: p.z + Math.cos(a) * (OFF_HIM + 1.5) }, w = sidewalk?.(q.x, q.z); if (w && far(w) >= OFF_HIM && far(w) < OFF_HIM * 2) { const c = far(w) + k * 0.3; if (c < off) { off = c; best = w; } } }
+  return best ?? { x: p.x + Math.sin(a0) * OFF_HIM, z: p.z + Math.cos(a0) * OFF_HIM };
+}
+const OFF_HIM = 8;

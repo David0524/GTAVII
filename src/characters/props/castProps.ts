@@ -13,14 +13,15 @@ import { handAxes } from '../weaponRig';
 
 export type CastPropId =
   | 'bills' | 'potted_palm' | 'hose_nozzle' | 'wristwatch' | 'notice' | 'bank_envelope' | 'magnifier'
-  | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string' | 'sample_bag' | ClubKind;
+  | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string' | 'sample_bag'
+  | 'gas_can' | 'typewriter' | 'hot_plate' | 'birdcage' | 'suit_hanger' | 'table_radio' | ClubKind;
 /** what a fighter has in his fist: gripped across the palm, the long end past the thumb */
 export type ClubKind = 'tire_iron' | 'pipe' | 'bat' | 'nightstick' | 'knife' | 'bottle';
-export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 'wristwatch', 'notice', 'bank_envelope', 'magnifier', 'spectacles', 'ledger_open', 'ledger_closed', 'phone_handset', 'newspaper', 'key_on_string', 'sample_bag', 'tire_iron', 'pipe', 'bat', 'nightstick', 'knife', 'bottle'];
+export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 'wristwatch', 'notice', 'bank_envelope', 'magnifier', 'spectacles', 'ledger_open', 'ledger_closed', 'phone_handset', 'newspaper', 'key_on_string', 'sample_bag', 'gas_can', 'typewriter', 'hot_plate', 'birdcage', 'suit_hanger', 'table_radio', 'tire_iron', 'pipe', 'bat', 'nightstick', 'knife', 'bottle'];
 /** where each prop goes when the caller names no bone */
 export const PROP_DEFAULT_BONE: Record<CastPropId, string> = {
   bills: 'hand_r', potted_palm: 'spine_03', hose_nozzle: 'hand_r', wristwatch: 'hand_l', notice: 'spine_03', bank_envelope: 'hand_r', magnifier: 'hand_r',
-  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r', sample_bag: 'hand_r', tire_iron: 'hand_r', pipe: 'hand_r', bat: 'hand_r', nightstick: 'hand_r', knife: 'hand_r', bottle: 'hand_r',
+  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r', sample_bag: 'hand_r', gas_can: 'hand_r', typewriter: 'spine_03', hot_plate: 'hand_r', birdcage: 'hand_r', suit_hanger: 'hand_r', table_radio: 'hand_r', tire_iron: 'hand_r', pipe: 'hand_r', bat: 'hand_r', nightstick: 'hand_r', knife: 'hand_r', bottle: 'hand_r',
 };
 
 const MATS = new Map<string, THREE.Material>();
@@ -123,6 +124,48 @@ function build(id: CastPropId): THREE.Group {
     case 'nightstick': rod(add, 'ns', 0.1, -0.44, 0.0155, 0.0165, mat('cocobolo', 0x2a1510, 0.35)); break;
     case 'knife': rod(add, 'kh', 0.05, -0.06, 0.0095, 0.0095, mat('kniHandle', 0x2b1d14, 0.5)); add('kblade', () => box(0.09, 0.0022, 0.017, -0.105, 0.022, 0), mat('blade', 0xc8ccd0, 0.22, 1)); break;
     case 'bottle': rod(add, 'bn', 0.05, -0.06, 0.0125, 0.0155, mat('beerGlass', 0x3a2410, 0.12)); rod(add, 'bs', -0.06, -0.1, 0.0155, 0.031, mat('beerGlass', 0x3a2410, 0.12)); rod(add, 'bo', -0.1, -0.22, 0.031, 0.031, mat('beerGlass', 0x3a2410, 0.12)); break;
+    // what people carry out of a hotel, and what a hired man carries in (M26): each hangs from the fist by its handle, along the fingers (+z is down)
+    case 'gas_can': { // a two-gallon can: red, dented lid, spout, wire handle
+      const red = mat('canRed', 0x8e241c, 0.55, 0.3), dark = mat('canDark', 0x2a2422, 0.6, 0.4);
+      add('gcbody', () => { const c = new THREE.CylinderGeometry(0.115, 0.115, 0.25, 18); c.rotateX(Math.PI / 2); c.translate(0, 0.02, 0.26); return c; }, red);
+      add('gcshoulder', () => { const c = new THREE.CylinderGeometry(0.115, 0.045, 0.05, 18); c.rotateX(Math.PI / 2); c.translate(0, 0.02, 0.11); return c; }, red);
+      for (const s of [0.16, 0.375]) add(`gcrim${s}`, () => { const t = new THREE.TorusGeometry(0.116, 0.004, 6, 20); t.translate(0, 0.02, s); return t; }, dark);
+      add('gcspout', () => { const c = new THREE.CylinderGeometry(0.016, 0.02, 0.13, 10); c.rotateX(Math.PI / 2 - 0.6); c.translate(0.09, 0.02, 0.09); return c; }, dark);
+      add('gchandle', () => { const t = new THREE.TorusGeometry(0.07, 0.006, 6, 16, Math.PI); t.rotateX(-Math.PI / 2); t.translate(0, 0.02, 0.09); return t; }, dark);
+      for (const o of g.children) o.position.y = -0.1; break;
+    }
+    case 'typewriter': { // a portable, out of its case, a sheet still in it: on his folded arms against the chest (on spine_03, with the act fold_arms), keys away from him
+      const shell = mat('typeShell', 0x4c5a55, 0.5, 0.2), key = mat('typeKey', 0x15130f, 0.5), steel = mat('steel', 0xc8c8c8, 0.3, 1);
+      add('twbase', () => box(0.3, 0.09, 0.27, 0, 0.0, 0.16), shell); add('twhood', () => box(0.29, 0.07, 0.12, 0, 0.075, 0.09), shell);
+      add('twroll', () => { const c = new THREE.CylinderGeometry(0.02, 0.02, 0.35, 12); c.rotateZ(Math.PI / 2); c.translate(0, 0.12, 0.05); return c; }, key);
+      for (const s of [-1, 1]) add(`twknob${s}`, () => { const c = new THREE.CylinderGeometry(0.017, 0.017, 0.02, 10); c.rotateZ(Math.PI / 2); c.translate(s * 0.185, 0.12, 0.05); return c; }, steel);
+      for (let r = 0; r < 4; r++) for (let q = 0; q < 10; q++) add(`twkey${r}.${q}`, () => box(0.016, 0.008, 0.016, -0.112 + q * 0.025, 0.066 - r * 0.004, 0.17 + r * 0.029), key);
+      add('twsheet', () => box(0.21, 0.13, 0.002, 0, 0.195, 0.03), paper); for (const o of g.children) o.position.set(0, 0.02, 0.2); break;
+    }
+    case 'hot_plate': { // one ring on four feet, the cord wound round it
+      const enamel = mat('plateEnamel', 0xd8d2bd, 0.45), coil = mat('plateCoil', 0x3a2a24, 0.8), cord = mat('cord', 0x3b2a1c, 0.95);
+      add('hpbody', () => box(0.24, 0.06, 0.24, 0, 0.02, 0.17), enamel); for (const r of [0.035, 0.06, 0.085]) add(`hpcoil${r}`, () => { const t = new THREE.TorusGeometry(r, 0.006, 6, 20); t.rotateX(Math.PI / 2); t.translate(0, 0.054, 0.17); return t; }, coil);
+      add('hpcord', () => { const t = new THREE.TorusGeometry(0.045, 0.008, 6, 14); t.translate(0.02, 0.02, 0.33); return t; }, cord); add('hpknob', () => { const c = new THREE.CylinderGeometry(0.016, 0.016, 0.02, 10); c.rotateX(Math.PI / 2); c.translate(0.07, 0.02, 0.3); return c; }, coil); for (const o of g.children) o.position.y = -0.02; break;
+    }
+    case 'birdcage': { // brass wire, a domed top, a perch and whoever sits on it
+      const wire = mat('brass', 0xb08d42, 0.35, 0.9), bird = mat('canary', 0xe2c23a, 0.8);
+      add('bcfloor', () => { const c = new THREE.CylinderGeometry(0.14, 0.14, 0.03, 18); c.rotateX(Math.PI / 2); c.translate(0, 0.02, 0.43); return c; }, wire);
+      for (let q = 0; q < 14; q++) { const a = (q / 14) * Math.PI * 2; add(`bcwire${q}`, () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.004, 0.05], [0.09, 0.08], [0.137, 0.16], [0.137, 0.42]].map(([r, z]) => new THREE.Vector3(Math.cos(a) * r, 0.02 + Math.sin(a) * r, z))), 8, 0.0022, 4), wire); }
+      for (const z of [0.18, 0.3]) add(`bcring${z}`, () => { const t = new THREE.TorusGeometry(0.137, 0.0026, 5, 22); t.translate(0, 0.02, z); return t; }, wire);
+      add('bcperch', () => { const c = new THREE.CylinderGeometry(0.004, 0.004, 0.26, 6); c.rotateZ(Math.PI / 2); c.translate(0, 0.02, 0.33); return c; }, mat('ink', 0x2a2a2a, 0.8));
+      add('bcbird', () => { const c = new THREE.SphereGeometry(0.026, 10, 8); c.scale(0.9, 0.9, 1.5); c.translate(0.03, 0.02, 0.3); return c; }, bird); add('bchook', () => { const t = new THREE.TorusGeometry(0.022, 0.003, 5, 14); t.rotateY(Math.PI / 2); t.translate(0, 0.02, 0.028); return t; }, wire); for (const o of g.children) o.position.y = -0.13; break;
+    }
+    case 'suit_hanger': { // his one good suit, jacket over trousers, by the hook
+      const wool = mat('suitWool', 0x33384a, 0.9), shirt = mat('suitShirt', 0xe8e4d8, 0.85), steel = mat('steel', 0xc8c8c8, 0.3, 1);
+      add('shhook', () => { const t = new THREE.TorusGeometry(0.024, 0.003, 5, 14, Math.PI * 1.4); t.translate(0, 0.02, 0.03); return t; }, steel);
+      const side = (k: string, pts: [number, number][], d: number, m: THREE.Material, y = 0) => add(k, () => { const s = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z))); const e = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); e.rotateX(Math.PI / 2); e.translate(0, 0.02 + d / 2 + y, 0); return e; }, m);
+      side('shjacket', [[-0.05, 0.07], [0.05, 0.07], [0.22, 0.14], [0.25, 0.62], [0.16, 0.62], [0.17, 0.78], [-0.17, 0.78], [-0.16, 0.62], [-0.25, 0.62], [-0.22, 0.14]], 0.06, wool); side('shshirt', [[-0.04, 0.072], [0.04, 0.072], [0, 0.34]], 0.064, shirt); side('shpants', [[-0.12, 0.76], [0.12, 0.76], [0.11, 0.98], [-0.11, 0.98]], 0.03, wool); for (const o of g.children) o.position.y = -0.07; break;
+    }
+    case 'table_radio': { // a bakelite table set, by the strap on its back
+      const shell = mat('radioShell', 0x5a2f1c, 0.4), cloth = mat('radioCloth', 0xb39a68, 0.95), dial = mat('dial', 0xf2eee2, 0.4);
+      add('trbody', () => box(0.3, 0.14, 0.19, 0, 0.02, 0.15), shell); add('trcloth', () => box(0.16, 0.004, 0.14, -0.055, 0.092, 0.15), cloth); add('trdial', () => { const c = new THREE.CylinderGeometry(0.045, 0.045, 0.008, 20); c.translate(0.09, 0.093, 0.13); return c; }, dial);
+      for (const s of [-1, 1]) add(`trknob${s}`, () => { const c = new THREE.CylinderGeometry(0.012, 0.012, 0.016, 10); c.translate(0.09 + s * 0.028, 0.096, 0.215); return c; }, shell); add('trstrap', () => box(0.13, 0.02, 0.016, 0, 0.02, 0.03), mat('bagLeather', 0x3b2417, 0.6)); for (const o of g.children) o.position.y = -0.06; break;
+    }
     case 'sample_bag': { // a garment house's sample case: canvas over board, leather corners, a strap handle in the fist; hangs along the fingers (+z)
       const canvas = mat('bagCanvas', 0x6b6248, 0.95), leather = mat('bagLeather', 0x3b2417, 0.6);
       add('sbbody', () => box(0.44, 0.15, 0.33, 0, 0.02, 0.27), canvas);

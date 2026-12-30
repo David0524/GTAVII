@@ -1,8 +1,8 @@
 /**
  * World clock and calendar (narrative N1/N10, TIME.md). One game day ≈ 48 real minutes by default
  * (settings.dayLengthMinutes, UI-owned key). Pauses whenever the caller doesn't tick it (menus, cutscenes).
- * Dates run 1974-06-21 .. 1974-09-02, epilogue 1974-10-01. Free roam never pushes the date past
- * `nextPinnedDate` (the next dated story mission) until that mission starts (N10 date hold).
+ * Dates run 1974-06-21 .. 1974-09-02, epilogue 1974-10-01. The hour always runs; the date waits for a few days the story is tied to
+ * (content/calendar.json, world/calendar.ts), and nowhere else.
  *
  * Period detail: 1974 ran on year-round Daylight Saving Time (Emergency Daylight Saving Time Energy
  * Conservation Act, from 1974-01-06), so New York clocks were UTC-4 all summer.
@@ -15,8 +15,6 @@ export const worldClock = {
   weather: 'clear' as 'clear' | 'overcast' | 'rain',
   /** Game minutes per real second. 1440 / (48 * 60) = 0.5 by default; 0 freezes the clock. */
   scale: 1440 / (48 * 60),
-  /** Story date hold (N10): the day may roll over but the date never passes this until the mission starts. */
-  nextPinnedDate: null as string | null,
 };
 export const UTC_OFFSET_HOURS_1974 = -4; // EDT, year-round in 1974
 
@@ -26,6 +24,8 @@ export function onClock(ev: ClockEvent, cb: (c: typeof worldClock) => void) {
   (listeners.get(ev) ?? listeners.set(ev, new Set()).get(ev)!).add(cb);
   return () => listeners.get(ev)!.delete(cb);
 }
+/** may the date go on at midnight? (engine: the story's waiting days) */
+export const calendar = { passes: (_today: string): boolean => true };
 const emit = (ev: ClockEvent) => listeners.get(ev)?.forEach((cb) => cb(worldClock));
 
 export function addDays(date: string, n: number) {
@@ -46,8 +46,7 @@ export function advance(gameMinutes: number) {
   let m = before + whole;
   while (m >= 1440) {
     m -= 1440;
-    const next = addDays(worldClock.date, 1);
-    if (!worldClock.nextPinnedDate || next <= worldClock.nextPinnedDate) { worldClock.date = next; emit('day'); }
+    if (calendar.passes(worldClock.date)) worldClock.date = addDays(worldClock.date, 1); emit('day');
   }
   worldClock.minutes = m;
   if (Math.floor(m) !== Math.floor(before)) emit('minute');

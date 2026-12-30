@@ -338,12 +338,13 @@ export class BakedLight {
     if (be.isWebGPUBackend) { if (!td.texture) return; be.device.queue.writeTexture({ texture: td.texture, origin: [0, 0, this.z] }, data, { offset: this.z * row, bytesPerRow: w * 4, rowsPerImage: h }, [w, h, n]); }
     else {
       const gl = be.gl as WebGL2RenderingContext; if (!td.textureGPU) return;
+      // (three's own copy of these: asking the driver waits for it, 2 ms a frame while a refill goes up)
       // every UNPACK value set here goes back to what it was: three sets its own per upload, others may not (engine's review)
       const want: [number, number | boolean][] = [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [gl.UNPACK_ALIGNMENT, 4], [gl.UNPACK_ROW_LENGTH, 0], [gl.UNPACK_IMAGE_HEIGHT, 0], [gl.UNPACK_SKIP_PIXELS, 0], [gl.UNPACK_SKIP_ROWS, 0], [gl.UNPACK_SKIP_IMAGES, 0]];
-      const was = want.map(([k]) => gl.getParameter(k) as number | boolean);
-      be.state.bindTexture(gl.TEXTURE_3D, td.textureGPU); for (const [k, v] of want) gl.pixelStorei(k, v);
+      const was = want.map(([k]) => be.state.getParameter(k) as number | boolean);
+      be.state.bindTexture(gl.TEXTURE_3D, td.textureGPU); for (const [k, v] of want) be.state.pixelStorei(k, v);
       gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, this.z, w, h, n, gl.RGBA, gl.UNSIGNED_BYTE, data, this.z * row);
-      want.forEach(([k], e) => gl.pixelStorei(k, was[e])); be.state.unbindTexture();
+      want.forEach(([k], e) => be.state.pixelStorei(k, was[e])); be.state.unbindTexture();
     }
     this.z += n; this.stats.slices += n; this.stats.uploadMs = performance.now() - t0;
     if (this.z >= depth) { const old = this.tex.image.data as Uint8Array; this.tex.image.data = data; this.spare = old.buffer as ArrayBuffer; this.pending = null; this.settle(); this.busy = false; if (this.cut && this.blocksIn()) this.cut = false; }

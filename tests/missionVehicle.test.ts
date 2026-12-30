@@ -117,6 +117,10 @@ test('F takes the mission car when it is in reach, even with traffic nearer (dr1
   (mine.v as unknown as { object: THREE.Object3D }).object.position.x = 9;
   assert.equal(d.nearestCar()?.kind, 'traffic', 'out of reach');
 });
+test('down on a platform the cars of the avenue above are not offered (M23)', () => {
+  const traffic = { id: 7, vclass: 'taxi', variant: 0, x: 1.5, y: 0, z: 0, yaw: 0, speed: 0 }, at = (y: number) => new Driving({ input: { isTouch: false }, player: { pos: { x: 0, y, z: 0 } }, sim: { vehicles: [traffic] }, parked: () => [] } as never).nearestCar();
+  assert.equal(at(0.15)?.kind, 'traffic'); assert.equal(at(-9.6), null);
+});
 
 test('when the mission lets go of its car, a wreck puts the player out beside it; a running car is left to them', () => {
   for (const [stage, out] of [['destroyed', true], ['intact', false]] as const) {

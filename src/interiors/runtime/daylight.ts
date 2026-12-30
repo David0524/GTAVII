@@ -17,4 +17,4 @@ export function windowLight(out: Color, day: number, traced: boolean, power = 1)
 }
 
 /** did this interior get its traced light (its probes know where the light comes from), or the quick bake? */
-export const isTraced = (cells: { irradiance?: { dirs?: Int8Array } }[]): boolean => cells.some((c) => !!c.irradiance?.dirs);
+export const isTraced = (cells: { irradiance?: { traced?: boolean } }[]): boolean => cells.some((c) => !!c.irradiance?.traced);

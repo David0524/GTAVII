@@ -35,12 +35,28 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 
 | Mission | Verdict | What is wrong or missing | Record |
 |---|---|---|---|
-| M3 Hack | plays through, **not passed** | Played start to end in one run with quit and Continue in the race; race won and lost; Retry seen. Three looks open: the fare hidden behind Teddy at o6c, Delroy's gray hair through his cap, Navarro's pale trousers | run 7, `m03_r7` |
-| M5 Contact Sheet | plays through, **not passed** | Run 7: 15 of 15 steps, no jump, the escape won. Run 8: quit and Continue in the middle of the tail works. The hotel picture failed there: Lisle went round by three crossings instead of up to Mayhew (measured, fixed, tested in the real street, not yet seen). Lisle's lunch has no window counter | run 7, `m05_r7`; run 9 plays |
-| M6 The Club | plays through, **not passed** | Brannock without shoes, coat and car; Marcus not seen at the service door; Tina inside Brannock (fixed, not yet seen); second answer not played | run 1, `m06_r1` |
-| M7 Yes | plays through, **not passed** | Vic Prentiss (o1) and Kearney (o5) not seen while they talk; answers 2 and 3 not played | run 1, `m07_r1` |
+| M3 Hack | logic complete, **not passed** | Run v5, whole on Medium: the opening film is good (8 of 8), Teddy at the wheel is seen through the windshield. Fixed from it, to be seen in v6: the cab crept out of Navarro's and Delroy's talks, the caught fare turned his back. In v5 the bot lost the race and did not finish it; run 11 on Low won it. Gray hair pokes through Delroy's cap (hair told) | runs 11, `m03_v5`; v6 plays |
+| M5 Contact Sheet | logic complete (run 10), **not passed** | Run v4 on Medium: Bernard, lunch, the recognition and the tail are good. In the street the camera stood inside passing cars and Teddy was not in the picture (o5d, o7, o7b): fixed, to be seen in v6. The escape was lost twice on Medium between two lanes of cars (run 10 on Low won it) | runs 10, `m05_v4`; v6 waits |
+| M6 The Club | logic complete, **not passed** | Run v5, whole on Medium, no Retry: Claudette, Brannock and Tina are good. Marcus sat in the back room and she spoke to a wall (o7): he has his place at the service door now, to be seen | runs 3, 4, `m06_v5` |
+| M7 Yes | plays through, **not passed** | Run 2 with the second answer: every step in one run, no jump, no Retry. Vic is seen and lit now. Pictures: Mayhew is not in the shot of his own first line (cutscene s2, UI told); a box of cards hides Kearney while he talks (gameplay told), his hair is speckled (hair told). Third answer, quit and Retry still to play | run 2, `m07_r2` |
 | M8 Back Stairs | not played | The roof chase cannot be climbed yet; list with engine and interiors since 24 Dec, 11:46 UTC | |
-| M9 Independence Day | plays through, **not passed** | Run 2: every step in one run, no jump, no Retry; the shootout is won with the gun. Pictures: faces nearly black in the night talks (o2, o7); Delphine hidden behind the booth's back (o4); Lonnie stood at Delphine's elbow in the scene she watches from afar (fixed, waits for content's `watch`, not yet seen); the last scene's card says 10:40 P.M. at 4:37 in the morning. Second answers, quit and Retry still to play | run 2, `m09_r2` |
-| M10 Five A.M. | **not passed** | Checked from the van on (run 4, not a full run): the van stands 2 m from where he needs it and the camera is behind it, not inside (both seen); lost brawl, Retry back at its start with the money as it was; to the end. Two Mrs. Baeks at the shop, and faces tiny when he talks out of the van (both fixed, not yet seen). A full run, and winning the race, still to play | run 3, `m10_r3`; `m10_r4_van` |
-| M11 Tax Day | plays through, **not passed** | A side job was in the way at the start; the escape (o4) was very short, 35 m | run 1, `m11_r1` |
-| M12 Lunch Counter | plays through, **not passed** | Run 2: all steps, with one Retry: Delphine was knocked out on the walk, cause unknown. Calloway's hair (hair chat); camera behind her while she speaks at the curb. The other answer not played | run 2, `m12_r2` |
+| M9 Independence Day | logic complete, **not passed** | Run v4, whole on Medium: nothing failed; Earl, the cafeteria, the fight, the escape and the concourse are good, every line has its speaker in the picture. Two lines of the ambush (o7: Lonnie, Teddy) showed only their backs: fixed, to be seen in v6. Dark hair is gray under a lamp (hair has a fix, not in this set) | runs 3, `m09_v4`; v6 plays |
+| M10 Five A.M. | plays through, **not passed** | Run 7, whole: one Retry in the brawl, the race lost and finished without help. Winning the race, a run without Retry and the second answer still to play | run 7, `m10_r7` |
+| M11 Tax Day | logic complete, **not passed** | Run 5, whole, no Retry: Rita is found in her bar without help, Tina is in the picture while she speaks (o3, seen on Low). o4b is over at once when he shakes Lonnie by the arcade: he is already there | run 5, `m11_r5` |
+| M12 Lunch Counter | logic complete, **not passed** | Run 5, whole, no Retry, with quit and Continue at the counter. Medium pictures to come; Ruth's new hair waits for a set | runs 3, 5, `m12_r5` |
+
+## What a pass still needs (25 December, 08:55 UTC)
+
+A pass: one full run without help, all answers, a failure with Retry, quit and Continue, pictures right on Medium.
+
+| Mission | Full run without help | All answers | Failure and Retry | Quit and Continue | Pictures on Medium |
+|---|---|---|---|---|---|
+| M3 | runs 8 and 11 | none to choose | yes | run 7 | v6 plays |
+| M5 | run 10 | none to choose | run 9 | run 8 | v6 waits |
+| M6 | runs 3 and 4 | runs 1 and 3 | run 2 | run 4 | all but Marcus (o7) seen in v5 |
+| M7 | runs 2 and 5 | runs 1, 2 and 5 | no step of it can be lost | run 5 | open |
+| M9 | runs 2, 3 and v4 | runs 2 and 3 | run 3 | run 3 | all but two lines of o7 seen in v4; v6 plays |
+| M10 | open (one Retry each time) | open | runs 5, 6 and 7 | run 6 | open |
+| M11 | runs 4 and 5 | none to choose | run 2 | run 4 | open |
+| M12 | runs 3 and 5 | runs 2 and 3 | run 2 | run 5 | v6 waits |
+| M8 | waits for the solid roof and the ladders | | | | |

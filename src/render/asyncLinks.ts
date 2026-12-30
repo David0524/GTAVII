@@ -25,8 +25,12 @@ export interface AsyncLinks {
   run<T>(f: () => T): T;
   /** links queued or in flight (warm passes wait for 0 before they count as drawn) */
   pending(): number;
+  /** links still wanted by what stands under an object with userData.cineCast (a film's people): it is not drawn until they are done */
+  castPending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
+  /** nobody sees the picture now (a scene still behind black): link for half a second a frame, not a few milliseconds */
+  hurry: boolean;
   /** what a frame may spend on synchronous links (no parallel compile). 6 ms suits a playable frame; behind a card, or where a frame takes a
    *  second anyway, it is far too little: 80 programs of 14 ms each waited for more than a minute (24 Dec). frameBudget() sets it */
   syncMs: number;
@@ -43,7 +47,7 @@ type Backend = {
 };
 
 const PARALLEL_PER_FRAME = 12;
-const SYNC_BUDGET_MS = 6;
+const SYNC_BUDGET_MS = 6, HURRY_MS = 500;
 const STALE_MS = 15_000;
 
 /** the share of a frame that links may take: a quarter where nobody sees it, a tenth in play, never under 6 ms nor over 250 (50 in play) */
@@ -52,7 +56,8 @@ export const frameBudget = (frameMs: number, hidden: boolean) => Math.max(SYNC_B
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
   const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
-  const inFlight = new Map<Promise<unknown>, number>();
+  const inFlight = new Map<Promise<unknown>, number>(), whose = new Map<Promise<unknown>, unknown>();
+  const ofCast = (ro: unknown) => { for (let o = (ro as { object?: THREE.Object3D | null }).object ?? null, n = 0; o && n < 32; o = o.parent, n++) if (o.userData?.cineCast) return true; return false; };
   type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][] };
   const queue: Entry[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
@@ -62,10 +67,12 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     run<T>(f: () => T): T { depth++; try { if (depth === 1 || mode === 'all') drain(); return f(); } finally { depth--; } },
     pending: () => {
       const now = performance.now();
-      for (const [p, t0] of inFlight) if (now - t0 > STALE_MS) { inFlight.delete(p); stats.stale++; }
+      for (const [p, t0] of inFlight) if (now - t0 > STALE_MS) { inFlight.delete(p); whose.delete(p); stats.stale++; }
       return count();
     },
+    castPending: () => queue.filter((e) => ofCast(e.ro)).length + [...whose.values()].filter(ofCast).length,
     setFocus: (p) => { focus = p; },
+    hurry: false,
     syncMs: SYNC_BUDGET_MS, first: null,
     stats,
   };
@@ -130,8 +137,8 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       const ps: Promise<unknown>[] = [], pl = (ro as { pipeline?: Pl }).pipeline;
       try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); return; }
       for (const p of ps) {
-        stats.started++; inFlight.set(p, performance.now());
-        p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); count(); });
+        stats.started++; inFlight.set(p, performance.now()); whose.set(p, ro);
+        p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); whose.delete(p); count(); });
       }
     } else {
       const t0 = performance.now();
@@ -186,7 +193,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       const t0 = performance.now();
       if (queue.length > 1) sortNearestFirst();
       for (let n = 0; queue.length; n++) {
-        if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= links.syncMs) break;
+        if (parallel() ? n >= PARALLEL_PER_FRAME * (links.hurry ? 4 : 1) : n > 0 && performance.now() - t0 >= (links.hurry ? HURRY_MS : links.syncMs)) break;
         issue(queue.shift()!);
       }
     } finally { draining = false; count(); }

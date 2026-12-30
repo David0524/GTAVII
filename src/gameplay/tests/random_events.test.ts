@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RandomEvents, inWindow, latePay, type EventTrigger } from '../meta/randomEvents';
+import { RandomEvents, fromContentTrigger, inWindow, latePay, type EventTrigger } from '../meta/randomEvents';
 import { rig } from './harness';
 
 const MUG: EventTrigger = { id: 'trigger.enc_ev_mugging', spec: 'mission.side_ev_mugging', spots: [[0, 0], [400, 0]], radius: 120, time: ['21:00', '04:00'], noHeat: true, notDuringMission: true, minActs: 1, cooldownMin: 180, group: 'random_event', groupCooldownMin: 6, groupMaxLive: 1, groupMinMFromLast: 150 };
@@ -66,4 +66,10 @@ test('the cart fire: hold the extinguisher on it (8 s) and it goes out; leave it
 test('softTimerS: full pay on time, a quarter less per soft-timer late, never below half', () => {
   assert.equal(latePay(4000, 100, 120), 4000); assert.equal(latePay(4000, 130, 120), 3000);
   assert.equal(latePay(4000, 250, 120), 2000); assert.equal(latePay(4000, 999, 120), 2000); assert.equal(latePay(4000, 999), 4000);
+});
+
+test('a day in `when`: only on it, the day its hours began on counts; a range has both ends in', () => {
+  const raw = (when: object) => fromContentTrigger({ id: 'trigger.t', volume: { at: 'x', radius: 50 }, when: { time: ['21:00', '02:00'], ...when }, do: [] }, () => [0, 0])!, fires = (when: object, date: string, minutes: number) => { const e = new RandomEvents(); e.load([raw(when)]); return !!e.tick({ ...W, date, minutes }); };
+  const one = { date: '1974-08-07' }; assert.ok(!fires(one, '1974-08-06', 1320)); assert.ok(fires(one, '1974-08-07', 1320)); assert.ok(fires(one, '1974-08-08', 60), 'one in the morning is still that night'); assert.ok(!fires(one, '1974-08-07', 60)); assert.ok(!fires(one, '1974-08-08', 1320));
+  const few = { dateRange: ['1974-07-11', '1974-07-15'] }; assert.deepEqual(['1974-07-10', '1974-07-11', '1974-07-15', '1974-07-16'].map((d) => fires(few, d, 1320)), [false, true, true, false]); assert.ok(fires({}, '1974-09-01', 1320), 'no day named: any');
 });

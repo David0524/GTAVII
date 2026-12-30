@@ -85,3 +85,19 @@ test('a giver is talked to on his own floor: not from the diner under his loft, 
   g.set('up', { x: 1, z: 0, who: 'char.sam_feld', remove() {}, at: () => ({ x: 1, y: 30.6, z: 0 }) }); assert.equal(rt.nearestTalkable(0, 0, 2), null); y = 30.6; assert.equal(rt.nearestTalkable(0, 0, 2)?.id, 'up');
   g.clear(); g.set('street', { x: 1, z: 0, who: 'char.x', remove() {} }); assert.equal(rt.nearestTalkable(0, 0, 2), null); y = 0.15; assert.equal(rt.nearestTalkable(0, 0, 2)?.id, 'street');
 });
+
+test('M1: the player leaves the walk. Mayhew stops, says his four lines one by one, goes on alone, and the step is done where he waits; back in time, they walk on', async () => {
+  const lines = JSON.parse(fs.readFileSync('content/dialogue/m01_stray.json', 'utf8')) as { lines: { text: string }[] };
+  const play = async (back: boolean) => {
+    const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }, p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null as string | null }, said: string[] = [], live = new Set<string>(); let target: { x: number; z: number } | undefined, stays = false; const him = { x: 0, z: 0 };
+    const rt = new MissionRuntime({ player: () => p, clock: () => ({ minutes: 1215, date: '1974-06-21' }), state: () => st, waitTo: () => {}, loadDialogue: async (s) => (s === 'dlg.m01_stray' ? lines as never : null), say: async (l) => { said.push(l.text ?? ''); }, choose: async () => '0',
+      objective: (o) => { target = o?.target; }, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {}, companion: (c) => { live.add(c); return () => { live.delete(c); }; }, companionStay: (_c, s) => { stays = s; if (s) { him.x = p.x; him.z = p.z; } return him; } }, places, new Map([[m1.id, m1]]), interiors, placeRecs);
+    const go = async (s: number) => { for (let t = 0; t < s; t++) { rt.update(1); await new Promise((r) => setTimeout(r, 0)); } }, step = () => m1.objectives[rt.active!.idx].id;
+    rt.begin(m1); for (let k = 0; k < 60 && !(step() === 'o2' && (rt.active!.leg ?? 0) >= 2); k++) { if (target) { p.x = target.x; p.z = target.z; } await go(2); }
+    assert.equal(step(), 'o2'); const on = { ...p }; p.x += 60; await go(2); assert.ok(stays, 'he stops'); p.x += 300; await go(50); assert.deepEqual(said, [lines.lines[0].text]);
+    if (back) { p.x = on.x; p.z = on.z; await go(2); assert.ok(!stays, 'and comes along again'); await go(60); assert.equal(said.length, 1); return; }
+    await go(150); assert.deepEqual(said, lines.lines.map((l) => l.text)); assert.equal(live.size, 0, 'he has gone ahead'); assert.equal(step(), 'o2', 'the goal stays'); await go(200); assert.equal(said.length, 4);
+    p.x = target!.x; p.z = target!.z; await go(3); assert.notEqual(step(), 'o2', 'done where he waits');
+  };
+  await play(true); await play(false);
+});

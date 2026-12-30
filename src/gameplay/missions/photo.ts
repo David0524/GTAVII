@@ -38,3 +38,19 @@ export function judgePhoto(o: PhotoObjective, cam: PhotoCamera, find: (id: strin
   }
   return worst;
 }
+
+/** a car, van, truck or bus as the lens sees it: the middle of its floor, the way it points (radians, 0 = -z), half its length and width, its top (m) */
+export interface PhotoCar { x: number; y?: number; z: number; yaw: number; vclass?: string }
+const TALL = /bus|truck|van|ambulance|garbage|sanitation|semi|trailer|step/i, LONG = /bus|truck|garbage|sanitation|semi|trailer/i;
+/** Does one of them stand between the lens and him? (Traffic is drawn, and no ray meets it: a bus went through every picture.) */
+export function carBetween(a: V3, b: V3, cars: Iterable<PhotoCar>): boolean {
+  for (const c of cars) {
+    if (Math.hypot(c.x - (a[0] + b[0]) / 2, c.z - (a[2] + b[2]) / 2) > Math.hypot(b[0] - a[0], b[2] - a[2]) / 2 + 7) continue;
+    const v = c.vclass ?? '', half = LONG.test(v) ? 3.8 : 2.4, wide = TALL.test(v) ? 1.1 : 0.9, top = (c.y ?? Math.min(a[1], b[1]) - 1.3) + (LONG.test(v) ? 2.8 : TALL.test(v) ? 2.1 : 1.35), s = Math.sin(c.yaw), k = Math.cos(c.yaw);
+    // the line in the car's own frame (long side along z), cut by its box
+    const at = (p: V3): [number, number] => { const dx = p[0] - c.x, dz = p[2] - c.z; return [dx * k - dz * s, dx * s + dz * k]; }, A = at(a), B = at(b); let t0 = 0, t1 = 1;
+    for (const [i, h] of [[0, wide], [1, half]] as const) { const d = B[i] - A[i]; if (Math.abs(d) < 1e-6) { if (Math.abs(A[i]) > h) { t1 = -1; break; } continue; } const u = (-h - A[i]) / d, w = (h - A[i]) / d; t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w)); }
+    if (t0 < t1 && Math.min(a[1] + (b[1] - a[1]) * t0, a[1] + (b[1] - a[1]) * t1) < top) return true;
+  }
+  return false;
+}

@@ -31,7 +31,7 @@ interface GameplayLike {
   melee: { fighters: Map<string, { state: string }>; on?(t: 'windup', cb: (e: { id: string; kind: Blow; duration: number }) => void): unknown };
   on(t: string, cb: (e: never) => void): unknown;
 }
-interface UnitLike { id: string; kind: string; x: number; z: number; yaw: number; state: string; speed: number }
+interface UnitLike { id: string; kind: string; x: number; z: number; yaw: number; state: string; speed: number; /** in a room (police.ts moveInside) */ inside?: { y: number; leg: number } }
 interface PoliceLike {
   policeSys: { units: Map<string, UnitLike> };
   healthSys: { state(id: string): { dead?: boolean } | undefined };
@@ -108,7 +108,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
     const cand: [UnitLike, number][] = [];
     for (const u of units.values()) {
       if (u.state === 'combat' || g.ai.agents.has(u.id)) continue;
-      const foot = u.kind === 'foot', out = CAR_KINDS.has(u.kind) && OUT_OF_CAR.has(u.state);
+      const foot = u.kind === 'foot', out = CAR_KINDS.has(u.kind) && (OUT_OF_CAR.has(u.state) || !!u.inside);
       if (!foot && !out) continue;
       const d = Math.hypot(u.x - pp.x, u.z - pp.z);
       if (d < (cops.has(u.id) ? FAR : NEAR)) cand.push([u, d]);
@@ -123,11 +123,11 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
         (c as unknown as { setWeapon?(k: string | null): void }).setWeapon?.('revolver'); // service revolver, holstered on the right hip
         b = { c, weapon: null, downed: null, drawn: false }; cops.set(u.id, b);
       }
-      const c = b.c, foot = u.kind === 'foot';
+      const c = b.c, foot = u.kind === 'foot' || !!u.inside;
       // a car unit's officer stands at the driver's door (left of the car: its heading's left)
       fwd.set(-Math.sin(u.yaw), 0, -Math.cos(u.yaw));
       const x = foot ? u.x : u.x + fwd.z * 1.25 - fwd.x * 0.4, z = foot ? u.z : u.z - fwd.x * 1.25 - fwd.z * 0.4;
-      c.object.position.set(x, o.ground(x, z), z);
+      c.object.position.set(x, u.inside && u.inside.leg > 0 ? u.inside.y : o.ground(x, z), z);
       const speed = foot ? u.speed : 0;
       c.setLocomotion({ velocity: [fwd.x * speed, 0, fwd.z * speed], grounded: true, heading: u.yaw + Math.PI, mode: speed > 3 ? 'run' : 'walk' });
       const dead = !!P.healthSys?.state(u.id)?.dead || u.state === 'down';
@@ -139,7 +139,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
       if (downed !== b.downed) { b.downed = downed; c.setDowned(downed); }
       c.update(dt);
       const ped = P.mirror?.agentOf?.get(u.id);
-      if (foot && ped !== undefined) hiddenPeds.add(ped);
+      if (u.kind === 'foot' && ped !== undefined) hiddenPeds.add(ped);
     }
     for (const [id, b] of cops) if (!seen.has(id)) { b.c.dispose(); cops.delete(id); }
     return seen;
@@ -167,12 +167,13 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
         const crouch = a.stance === 'crouch';
         c.setLocomotion({ velocity: [a.vel[0], 0, a.vel[1]], grounded: true, heading: a.yaw + Math.PI, mode: crouch ? 'crouch' : speed > 3 ? 'run' : 'walk' });
         // weapon in hand (gameplay weapon ids; characters map them to their rigs)
-        const w = a.alive ? a.gun?.def.id ?? null : null;
+        // (who is down has dropped it: M14's wounded robber knelt beside the talk after the fight with his pistol on Teddy)
+        const w = a.alive && !a.wounded && !a.knockedOut ? a.gun?.def.id ?? null : null;
         if (w !== b.weapon) { b.weapon = w; (c as unknown as { setHeldWeapon?(id: string | null): void }).setHeldWeapon?.(w); }
         // no gun: what he hits with; and nobody fights with his briefcase in his hand
         c.setCarried(false); c.holdClub(w || !a.alive || a.knockedOut ? null : clubOf(typeof a.melee === 'string' ? a.melee : a.melee?.id));
         // aim: firing, peeking/suppressing from cover, or holding the player up
-        const aiming = a.alive && !!a.gun && (a.firing || a.holdUp || a.state === 'peek' || a.state === 'suppress' || a.state === 'engage');
+        const aiming = !!w && !!a.gun && (a.firing || a.holdUp || a.state === 'peek' || a.state === 'suppress' || a.state === 'engage');
         if (aiming) {
           const tp = a.target && a.target !== 'player' ? (g as unknown as { actors?: Map<string, { pos(): [number, number, number] }> }).actors?.get(a.target)?.pos() : null;
           if (tp) aimAt.set(tp[0], tp[1] + 1.3, tp[2]); else aimAt.copy(o.playerPos()).setY(o.playerPos().y + 1.3);

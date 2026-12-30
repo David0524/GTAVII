@@ -1,0 +1,26 @@
+# Putting food on a table
+
+Standing food lives in `src/food/places.ts`: room id, dish, x, y, z in the room's own frame (metres), yaw (0 = the eater is at +z). It loads within 22 m and goes beyond 32 m.
+
+For a scene, `RoomFood.place(room, name, dishes)` (the `roomFood` object in `src/main.ts`):
+
+    roomFood.place('interior.royal_cafeteria', 'm9', [{ dish: 'pie', x: 6.5, y: 0.75, z: 2.5, yaw: 0 }]);
+    roomFood.place('interior.royal_cafeteria', 'm9', [{ dish: 'pie_end', x: 6.5, y: 0.75, z: 2.5, yaw: 0 }]);   // she has finished
+    roomFood.place('interior.royal_cafeteria', 'm9', null);                                                  // cleared
+
+It may be called before the room is loaded. The old plate stays until the new one is there. One name uses one picture sheet; coffee, cutlery and ketchup go with any but `home`, `hanyang` and `cart`.
+
+| dish | stages | sheet |
+|---|---|---|
+| `eggs` | `eggs_half`, `eggs_end` | counter |
+| `tuna` | `tuna_half`, `tuna_end` | counter |
+| `reuben` | one so far | counter |
+| `pie` | `pie_half`, `pie_end` | royal |
+| `ricepot` | `ricepot_half`, `ricepot_end` (crust) | home |
+| `porterhouse` | one so far | grill |
+| `hanyang` (the whole table) | one so far | hanyang |
+| `frank` | one so far | cart |
+| `coffee`, `setting`, `setting_wide`, `ketchup` | one so far | with counter, royal, grill |
+
+To look at any of them: the room page with `&dish=pie,6.5,0.75,2.5,0` (several with `;`). `?food=0` turns food off in the game.
+Free table tops in a room: `npx tsx tools/food/tops.ts interior.royal_cafeteria`. Pictures: `tools/food/shots.mjs`, `tools/food/gameShots.mjs`.

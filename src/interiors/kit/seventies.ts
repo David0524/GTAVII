@@ -5,6 +5,7 @@
  */
 import PAPERS from '../../../content/room_papers.json';
 import type { Kit } from './Kit';
+import type { VariantWhen } from '../spec';
 import { M, Pat, tint, type Mat } from './materials';
 type V3 = [number, number, number];
 export interface Fr { x: number; z: number; yaw: number }
@@ -90,16 +91,22 @@ export function numberPlate(k: Kit, x: number, y: number, z: number, nx: number,
   k.artSlot('sign', x, y, z, w, h, nx, nz, undefined, undefined, 'int.brass_plate'); k.art[k.art.length - 1].text = label;
 }
 /** One of narrative's papers (content/room_papers.json) on a wall; lean = pinned a little askew (degrees) */
-export function paper(k: Kit, id: string, x: number, y: number, z: number, nx: number, nz: number, o: { flat?: number; w?: number } = {}) {
+export function paper(k: Kit, id: string, x: number, y: number, z: number, nx: number, nz: number, o: { flat?: number; w?: number; /** up only while this holds */ when?: VariantWhen } = {}) {
   const p = PAPERS.papers.find((q) => q.id === `paper.${id}`); if (!p) return; const s = o.w ? o.w / p.sizeM[0] : 1;
   const style = /pen|ballpoint|marker|Odessa|Hollis,|Carmen|Gus|Teddy|Manny/i.test(p.hand ?? '') && !/^typed/.test(p.hand ?? '') ? 'hand' : /yellow/.test(p.hand ?? '') ? 'yellow' : 'typed';
-  k.artSlot('notice', x, y, z, p.sizeM[0] * s, p.sizeM[1] * s, nx, nz, undefined, undefined, `int.paper_${style}`, o.flat === undefined ? undefined : { yaw: o.flat }); k.art[k.art.length - 1].text = p.text.join('|');
+  k.artSlot('notice', x, y, z, p.sizeM[0] * s, p.sizeM[1] * s, nx, nz, undefined, undefined, `int.paper_${style}`, o.flat === undefined ? undefined : { yaw: o.flat }); k.art[k.art.length - 1].text = p.text.join('|'); if (o.when) k.art[k.art.length - 1].when = o.when;
+}
+/** A cork notice board in an oak frame, for real sheets to be pinned on (center x, y, z at the wall; n = out of the wall) */
+export function corkBoard(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, cork = '#a67c4e') {
+  const tx = Math.abs(nz), tz = Math.abs(nx), OAK = tint(M.wood, '#6e4a28'), CORK = { ...tint(M.fabricCamel, cork), wear: 0.15 };
+  const q = (a: number, b: number, c: number, d: number, dep: number, m: Mat) => { const e = [x + tx * a, x + tx * b + nx * dep, z + tz * a, z + tz * b + nz * dep]; k.box(Math.min(e[0], e[1]), y + c, Math.min(e[2], e[3]), Math.max(e[0], e[1]), y + d, Math.max(e[2], e[3]), m, { occlude: false }); };
+  const W = w / 2, V = h / 2, t = 0.028; q(-W + t, W - t, -V + t, V - t, 0.012, CORK); q(-W, W, V - t, V, 0.022, OAK); q(-W, W, -V, -V + t, 0.022, OAK); q(-W, -W + t, -V + t, V - t, 0.022, OAK); q(W - t, W, -V + t, V - t, 0.022, OAK);
 }
 /** A framed print under glass: molded frame, a mat, the photograph (invented subjects: runtime/photoCards.ts) */
-export function framed(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, wood: Mat = tint(M.wood, '#5a3c20')) {
+export function framed(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, wood: Mat = tint(M.wood, '#5a3c20'), art?: string) {
   const tx = -nz, tz = nx, q = (a: number, b: number, c: number, d: number, dep: number) => { const p0: V3 = [x + tx * a + nx * dep, y + c, z + tz * a + nz * dep], p1: V3 = [x + tx * b, y + d, z + tz * b]; k.box(Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.min(p0[2], p1[2]), Math.max(p0[0], p1[0]), Math.max(p0[1], p1[1]), Math.max(p0[2], p1[2]), wood, { occlude: false }); };
   const W = w / 2, Hh = h / 2, t = 0.035; q(-W, W, Hh - t, Hh, 0.026); q(-W, W, -Hh, -Hh + t, 0.026); q(-W, -W + t, -Hh, Hh, 0.026); q(W - t, W, -Hh, Hh, 0.026); q(-W + t, W - t, Hh - t - 0.008, Hh - t, 0.018); q(-W + t, W - t, -Hh + t, -Hh + t + 0.008, 0.018); q(-W + t, -W + t + 0.008, -Hh + t, Hh - t, 0.018); q(W - t - 0.008, W - t, -Hh + t, Hh - t, 0.018);
-  k.artSlot('photo', x + nx * 0.008, y, z + nz * 0.008, w - 2 * t - 0.016, h - 2 * t - 0.016, nx, nz);
+  k.artSlot('photo', x + nx * 0.008, y, z + nz * 0.008, w - 2 * t - 0.016, h - 2 * t - 0.016, nx, nz, undefined, undefined, art);
 }
 
 /** Box in a piece's frame with eased edges (r) */
@@ -218,4 +225,17 @@ export function hoistwayDoors(k: Kit, f: Fr, w: number, h: number, mat: Mat, ind
   k.tube(p(0.001, 0.01, -0.0605), p(0.001, h, -0.0605), 0.0035, tint(M.black, '#1a1712'), 4); bb(-w / 2 - 0.02, 0, -0.13, w / 2 + 0.02, 0.008, -0.05, tint(M.chrome, '#8a8272', { wear: 0.8 }), 0.002); for (const z of [-0.075, -0.095, -0.115]) bb(-w / 2, 0.0078, z - 0.003, w / 2, 0.0092, z + 0.003, deep, 0.0004);
   if (indicator) { bb(-0.35, h + 0.22, -0.045, 0.35, h + 0.4, 0.02, BR, 0.01); bb(-0.3, h + 0.25, -0.05, 0.3, h + 0.37, -0.043, tint(M.bulb, '#ffb060', { e: 0.8 }), 0.003); for (const x of [-0.1, 0.1]) bb(x - 0.005, h + 0.25, -0.054, x + 0.005, h + 0.37, -0.046, BR, 0.001); }
   bb(w / 2 + 0.235, 1.02, -0.035, w / 2 + 0.345, 1.28, 0.02, BR, 0.006); for (const y of [1.19, 1.11]) { k.tube(p(w / 2 + 0.29, y, -0.034), p(w / 2 + 0.29, y, -0.044), 0.017, tint(M.black, '#1d1a16'), 14); k.tube(p(w / 2 + 0.29, y, -0.044), p(w / 2 + 0.29, y, -0.047), 0.011, tint(M.enamelWhite, '#d6cdb2'), 12); }
+}
+
+/** A ticket clerk's high stool: four splayed steel legs, a foot ring, a round wood seat with a low bent back. The clerk who sits on it faces yaw
+ *  (the slot's), the back stands behind. No dice, so a room keeps its own. Returns the seat's height for the slot. */
+export function clerkStool(k: Kit, x: number, z: number, yaw: number, h = 0.74): number {
+  const S = tint(M.steel, '#4a4c4a'), O = tint(M.wood, '#8a5e36'), n = k.low ? 4 : 6, bx = -Math.sin(yaw), bz = -Math.cos(yaw), sx = Math.cos(yaw), sz = -Math.sin(yaw);
+  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) k.tube([x + (sx * a + bx * b) * 0.2, 0, z + (sz * a + bz * b) * 0.2], [x + (sx * a + bx * b) * 0.11, h - 0.03, z + (sz * a + bz * b) * 0.11], 0.011, S, n);
+  const R = (y: number) => 0.2 - 0.09 * (y / (h - 0.03)), y = 0.26, q = R(y), c = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [x + (sx * a + bx * b) * q, y, z + (sz * a + bz * b) * q] as [number, number, number]);
+  for (let i = 0; i < 4; i++) k.tube(c[i], c[(i + 1) % 4], 0.008, S, n);
+  k.cyl(x, h - 0.03, z, 0.18, 0.03, O, k.low ? 10 : 20);
+  for (const a of [-1, 1]) k.tube([x + sx * a * 0.12 + bx * 0.14, h - 0.02, z + sz * a * 0.12 + bz * 0.14], [x + sx * a * 0.14 + bx * 0.21, h + 0.3, z + sz * a * 0.14 + bz * 0.21], 0.01, S, n);
+  k.tube([x - sx * 0.17 + bx * 0.215, h + 0.27, z - sz * 0.17 + bz * 0.215], [x + sx * 0.17 + bx * 0.215, h + 0.27, z + sz * 0.17 + bz * 0.215], 0.035, O, k.low ? 5 : 10);
+  return h;
 }

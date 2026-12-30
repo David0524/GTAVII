@@ -1,0 +1,15 @@
+Story run: missions 11 to 11, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 135 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found); warn characters: cine spawn of char.teddy_arce before preloadCine resolved: Low detail | 2778 |
+| 147 | M11 play as delphine_moore | PASS | as the lead picker does |  | 2872 |
+| 737 | M11 tax_day begins | PASS | CLOCK set by the bot, 1974-06-21 20:16 to 1974-07-10 12:05; waypoint on the map; to its start: WALKED 1924 m in 453 game s; char.rita_haines NOT in the world; WALKED up to him, 8 m; context hailCab; NO TALK offered: {"screen":"play","me":[-881.1,-1306.2],"giver":{"x":-881.2,"z":-1306.4,"really":null},"nearest":null,"active":null,"clock":"1974-07-10 16:41","status":"available","saved":null,"act":2,"lead":"char.delphine_moore","health":null}; begun by missions.talk (bot) ; available, act 2, 1974-07-10; NOT played before it, closed with their pay, things and flags: 8,5,1,10,3,9,2,4,6,7 | warn [mission] unresolved place here | 3874 |
+| 754 | M11.o3 started here | PASS | JUMPED: BOT_AT, not a played mission |  | 3960 |
+| 800 | M11.o3 dialogue: Talk to Tina at her cafeteria table | PASS | HUD "Go into Royal Cafeteria"; WALKED in 1 m in 0 game s; in by the door ("Go in"); the scene waited; walked up from 3 m; char.tina_mercado 3.6 m, char.lonnie_gage 2.1 m; room shop (interior.royal_cafeteria): 310 m2, 33 places, 0 m above the street;  [37 game s] |  | 3651 |
+| 910 | M11.o4 evade: Lose Lonnie: the crowd, 42nd & Seventh | PASS | out to the street; shake: he is there, 29 m; up to 29 m off after 3 game s; RAN to a safe place, 310 m; LOST him without a jump in 80 game s;  [90 game s] |  | 3976 |
+| 971 | M11.o4b goto: Double back to Bauer's arcade, 42nd St | PASS | to loc.bauer_arcade: WALKED 221 m in 49 game s; HUD "Talk to Bauer at the arcade door" [50 game s] |  | 3761 |
+| 1005 | M11.o5 dialogue: Talk to Bauer at the arcade door | PASS | the scene waited; walked up from 12 m; char.ray_bauer 2.7 m;  [26 game s] |  | 3785 |
+| 1111 | M11.o6 deliver: Lose any tail. Money to the Arden | PASS | to interior.arden_back_stairs: SKIPPED the way there (the door ("Go in") did not let him in, after 311 m), JUMPED (cell); HUD "Hide it with Marcus" [92 game s] |  | 4160 |
+| 1147 | M11.o7 dialogue: Hide it with Marcus | PASS | spoken to on the way there; HUD "Hide it with Marcus"; WALKED in 0 m in 0 game s; already in it; char.marcus_teague 1.8 m; room arden_trunk_room (interior.arden_back_stairs): 14 m2, 3 places, 0 m above the street;  [29 game s] |  | 4290 |
+| 1152 | M11 tax_day ends | PASS | PLAYED WITH 3 SKIPPED STEPS (its start, M11.o3, M11.o6); the clock was set by the bot at its start; before anyone has looked at the pictures; {"status":"done","act":2} |  | 4322 |

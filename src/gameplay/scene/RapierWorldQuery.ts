@@ -2,6 +2,7 @@ import RAPIER from '../../shared/rapier';
 import type { Physics } from '../../physics/Physics';
 import type { RayHit, WorldQuery } from '../core/world';
 import type { V3 } from '../core/vec';
+import { NOT_GLASS } from '../../shared/physicsGroups';
 import { heightAt } from '../../shared/terrain';
 
 /**
@@ -17,7 +18,7 @@ export class RapierWorldQuery implements WorldQuery {
   ray(o: V3, d: V3, max: number): RayHit | null {
     this.rays++;
     const ex = this.excluded;
-    const hit = this.physics.world.castRayAndGetNormal(new RAPIER.Ray({ x: o[0], y: o[1], z: o[2] }, { x: d[0], y: d[1], z: d[2] }), max, true, undefined, undefined, undefined, undefined, (c) => !ex.has(c.handle));
+    const hit = this.physics.world.castRayAndGetNormal(new RAPIER.Ray({ x: o[0], y: o[1], z: o[2] }, { x: d[0], y: d[1], z: d[2] }), max, true, undefined, NOT_GLASS, undefined, undefined, (c) => !ex.has(c.handle)); // (a shop window is not brick: engine, 25 Dec)
     if (!hit) return null;
     const n = hit.normal;
     const ground = n.y > 0.7;

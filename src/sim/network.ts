@@ -1,7 +1,7 @@
 /**
  * Runtime view of the lane graph: cached arc lengths, signal timing, adjacency, spatial lookups.
  */
-import { cumLengths, sampleAt } from './geom';
+import { cumLengths, projectOnPoly, sampleAt } from './geom';
 import { JuncFlag, LinkKind, RoadFlag, WalkKind, type LaneGraph } from './laneFormat';
 
 export const enum Sig { Green = 0, Yellow = 1, Red = 2, None = 3 }
@@ -17,6 +17,8 @@ export class DarkSet extends Set<number> {
 export class Network {
   readonly cum: Float32Array[];
   readonly len: Float32Array;
+  /** lanes of two streets that start on top of each other behind a junction: for each, the others and how far along them the overlap goes (m) */
+  readonly twins = new Map<number, { link: number; to: number }[]>();
   /** Lane link ids per road (all directions). */
   readonly roadLanes: number[][];
   /** Lane link ids per lane group, index = laneIndex. */
@@ -26,6 +28,8 @@ export class Network {
   readonly walkLen: Float32Array;
   /** each walk edge's walking band in lat (edge frame): sidewalks reach from near the kerb to near the buildings */
   readonly walkLo: Float32Array; readonly walkHi: Float32Array;
+  /** per sidewalk end (edge * 2 + 0 at its start, 1 at its end): how far back from the corner people stand waiting for the light, and until when that holds (peds.ts) */
+  readonly waitBack: Float32Array; readonly waitTill: Float64Array;
   readonly walkCum: Float32Array[];
   /** Junction phase start times within the cycle. */
   private phaseStart: number[][];
@@ -42,6 +46,7 @@ export class Network {
     this.cum = g.links.map((l) => cumLengths(l.pts));
     this.len = new Float32Array(this.cum.map((c) => c[c.length - 1] || 0.01));
     this.roadLanes = g.roads.map(() => []);
+    this.findTwins();
     g.links.forEach((l, i) => {
       if (l.kind !== LinkKind.Lane) return;
       this.laneIds.push(i);
@@ -57,6 +62,7 @@ export class Network {
     this.walkAdj = g.walkNodes.map(() => []);
     this.walkCum = g.walkEdges.map((e) => cumLengths(e.pts));
     this.walkLen = new Float32Array(this.walkCum.map((c) => c[c.length - 1] || 0.01));
+    this.waitBack = new Float32Array(g.walkEdges.length * 2); this.waitTill = new Float64Array(g.walkEdges.length * 2).fill(-1);
     this.walkLo = new Float32Array(g.walkEdges.length); this.walkHi = new Float32Array(g.walkEdges.length);
     g.walkEdges.forEach((e, i) => {
       // the kerb is on lat sign -side; old files (no kerbW/bldgW) keep the symmetric band
@@ -119,6 +125,14 @@ export class Network {
     }
   }
 
+  private findTwins() {
+    const g = this.g, starts = new Map<number, number[]>(), o = [0, 0, 0, 0]; g.links.forEach((L, l) => { if (L.kind === LinkKind.Lane && L.startJ >= 0) (starts.get(L.startJ) ?? starts.set(L.startJ, []).get(L.startJ)!).push(l); });
+    for (const L of starts.values()) for (const a of L) for (const b of L) {
+      if (a === b || g.links[a].owner === g.links[b].owner || this.len[a] < 4 || this.len[b] < 4) continue; let to = 0; // (along b)
+      for (let s = 0; s <= Math.min(12, this.len[b]); s += 0.5) { sampleAt(g.links[b].pts, this.cum[b], s, o); if (projectOnPoly(g.links[a].pts, o[0], o[1]).d < 2.1) to = s; }
+      if (to > 0) (this.twins.get(a) ?? this.twins.set(a, []).get(a)!).push({ link: b, to });
+    }
+  }
   private addCell(m: Map<number, number[]>, x: number, z: number, id: number) {
     const k = cellKey(x, z, 25); const l = m.get(k) ?? m.set(k, []).get(k)!;
     if (l[l.length - 1] !== id) l.push(id);

@@ -6,7 +6,7 @@
     "vehicle_role.sedan": { "class": "sedan", "model": "bancroft", "note": "Any plain sedan (chop list, hill races)" },
     "vehicle_role.unmarked_sedan": { "class": "sedan", "model": "bancroft", "livery": "unmarked", "note": "Detectives' unmarked car: plain dark Bancroft, blackwall tires, a spotlight by the driver's mirror" },
     "vehicle_role.box_truck": { "class": "boxtruck", "model": "b60", "note": "Cold-storage and surcharge jobs: Interstellar B-60 van-body truck" },
-    "vehicle_role.ice_truck": { "class": "boxtruck", "model": "b60", "livery": "ice", "note": "Brownout ice truck: the B-60 with an insulated white body, ICE on the side" },
+    "vehicle_role.ice_truck": { "class": "boxtruck", "model": "b60", "livery": "ice", "paint": "#e6ebee", "note": "Brownout ice truck: the B-60 with an insulated white body, ICE on the side" },
     "vehicle_role.flower_truck": { "class": "boxtruck", "model": "stakebed", "livery": "moretti", "note": "Moretti's flower truck: B-60 stake bed, buckets of cut flowers" },
     "vehicle_role.news_truck": { "class": "stepvan", "model": "walkin", "livery": "daily_ticker", "note": "Newspaper bundle truck (bulldog run): Walk-In step van in Daily Ticker colors" },
     "vehicle_role.moretti_van": { "class": "van", "model": "bandbox", "livery": "moretti", "note": "Moretti's second car (Five A.M.): a Bandbox panel van, dark green, the florist's name on both sides in cream" },

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rig } from './harness';
-import { judgePhoto } from '../missions/photo';
+import { carBetween, judgePhoto } from '../missions/photo';
 
 type V3 = [number, number, number];
 const cam = (dir: V3 = [0, 0, -1]) => ({ origin: [0, 1.5, 0] as V3, dir });
@@ -34,4 +34,9 @@ test('too close, face to face: he notices; behind his back, or from further off,
   // he came to where the player stood: some seconds to step away before it counts
   assert.equal(run(Math.PI, -4, 3), 'pending'); assert.equal(run(0, -4, 3), 'pending');
   assert.equal(run(Math.PI, -5), 'spotted'); assert.equal(run(0, -5), 'pending'); assert.equal(run(Math.PI, -12), 'pending');
+});
+
+test('a bus or a van between them is in the picture and he is not; over a car\'s roof he is seen; one beside the line, or behind him, is no matter (M5: the hotel across Seventh Avenue)', () => {
+  const eye: [number, number, number] = [0, 2.2, 0], man: [number, number, number] = [0, 1.3, -12], has = (x: number, z: number, vclass: string, yaw = Math.PI / 2) => carBetween(eye, man, [{ x, y: 0, z, yaw, vclass }]);
+  assert.equal(has(0, -6, 'bus'), true); assert.equal(has(0, -6, 'van'), true); assert.equal(has(0, -3, 'sedan'), false, 'over the roof'); assert.equal(has(0, -15, 'bus'), false, 'behind him'); assert.equal(has(6, -6, 'bus'), false); assert.equal(has(3, -6, 'bus', 0), false, 'parked along the line'); assert.equal(has(3, -6, 'bus'), true, 'across it');
 });

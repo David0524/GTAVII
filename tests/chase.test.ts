@@ -81,6 +81,12 @@ test('a race lost is not a job lost, but its flag is set, once', () => {
   Object.assign(r.p, at((five.objectives[k] as { race?: { to?: string } }).race!.to)!); r.run(1); assert.equal(r.cur(), 'o2d', 'the fight that only a lost race brings');
 });
 
+test('who won the race drives on: he does not block the finish for whoever comes second, and his being gone loses nothing (M3: 27 m short behind him for good)', () => {
+  const five = { ...read('content/missions/five_am.json') } as MissionDef, k = five.objectives.findIndex((o) => o.id === 'o2c'), r = rig(five, () => st({}));
+  r.rt.begin(five, k); r.run(3); r.set(st({ state: 'arrived' })); r.run(2); assert.ok(r.log.includes('ambient')); r.set(null); r.run(20); assert.deepEqual(r.ends, []); assert.equal(r.cur(), 'o2c');
+  Object.assign(r.p, at((five.objectives[k] as { race?: { to?: string } }).race!.to)!); r.run(1); assert.equal(r.cur(), 'o2d');
+});
+
 test('the bridge to the sim: a refusal is heard, a late word about the last one is not', () => {
   let cb!: (e: { id: string; what: string }) => void; const calls: string[] = [], views: { id: string; agentId: number }[] = [], held: unknown[] = [];
   const a = createMissionAgents({ startAgent: (s) => { calls.push(`${(s as { id: string }).id} ${(s as { vclass?: string }).vclass ?? (s as { cast: string }).cast}`); return -1; }, stopAgent: (id, how) => { calls.push(`${id} ${how}`); return true; }, get agentStates() { return views as never; }, on: (_t, f) => { cb = f; } }, () => 'truck', (w, p) => held.push([w, p]))!;
@@ -122,4 +128,15 @@ test('a thought on a long tail: once, when she has come half way, and the walk g
   (r.rt as unknown as { host: MissionHost }).host.loadDialogue = (s: string) => { asked.push(s); return new Promise(() => {}); };
   Object.assign(r.p, a, { inCar: false }); r.rt.begin(def, k); asked.length = 0; const heard = () => asked.filter((s) => s === 'dlg.m12_follow').length;
   r.run(3); assert.equal(heard(), 0, 'not at the start'); r.set(way(0.4)); r.run(2); assert.equal(heard(), 0); r.set(way(0.6)); r.run(2); assert.equal(heard(), 1); r.set(way(0.8)); r.run(5); assert.equal(heard(), 1, 'once'); assert.equal(r.cur(), 'o5');
+});
+
+test('the men who wait where he arrives stand eight metres off, on the sidewalk, not in him (M10: half dead before he had raised a hand)', async () => {
+  const { offHim } = await import('../src/mission/chase'), p = { x: 0, z: 0 }, d = (q: { x: number; z: number }) => Math.hypot(q.x, q.z);
+  assert.ok(Math.abs(d(offHim(p, { x: 0.3, z: 0 })) - 8) < 0.01); assert.deepEqual(offHim(p, { x: 0, z: 12 }), { x: 0, z: 12 }, 'far enough: as written');
+  const q = offHim(p, { x: 3, z: 0 }, (_x, z) => (z > 4 ? { x: 1, z: 9 } : null)); assert.deepEqual(q, { x: 1, z: 9 }, 'the kerb on his side');
+});
+
+test('who stands about where they can see him is boxed in: soon by men at his elbow, later by a car across the street; who keeps moving is not', () => {
+  const o = { type: 'chase', target: 'npc.a', invert: true, vehicleAllowed: true, breakDistanceM: 120 }, run = (dist: number, step: number, seen = true) => { const c = plan(o); for (let t = 0; t < 60; t += 0.5) { const e = judgeChase(c, o as never, st({ distance: dist, visible: seen }), { x: t * step, z: 0 }, t, false); if (e) return [e, t]; } return null; };
+  assert.deepEqual(run(10, 0), ['caught', 8]); assert.deepEqual(run(40, 0), ['caught', 20]); assert.equal(run(40, 1), null); assert.equal(run(40, 0, false), null);
 });

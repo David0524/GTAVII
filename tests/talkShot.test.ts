@@ -39,3 +39,45 @@ test('he stands over her chair at arm\'s length: seen past his shoulder from abo
   const her: Talker = { x: 0, y: 0, z: 0, head: 1.12, yaw: 0 }, him: Talker = { x: 0.1, y: 0, z: 0.7, head: 1.6 }, q = talkShot(open, her, him, 1)!; assert.ok(q.over && q.eye.y > 1.6, JSON.stringify(q)); assert.ok(faceSeen(open, her, q.eye, 0));
   const t = ((him.x - q.eye.x) * -q.eye.x + (him.z - q.eye.z) * -q.eye.z) / (q.eye.x ** 2 + q.eye.z ** 2); assert.ok(Math.hypot(q.eye.x * (1 - t) - him.x, q.eye.z * (1 - t) - him.z) > 0.28, 'he is not before her');
 });
+
+test('a seated speaker is looked at over what stands on his desk, and over the next booth\'s back', () => {
+  // the typewriter (1.05 m high) between the two, and booth backs (1.2 m) behind both
+  const wall = (z0: number, z1: number, h: number): Ray => (x, y, z, dx, dy, dz, len) => { let best: number | null = null; for (let k = 0.02; k < len; k += 0.02) { const Z = z + dz * k, Y = y + dy * k, X = x + dx * k; if (Z > z0 && Z < z1 && Y < h && Math.abs(X) < 1) { best = k; break; } } return best; };
+  const boxes = [wall(0.45, 0.8, 1.05), wall(1.75, 1.85, 1.2)], ray: Ray = (...a) => { const r = boxes.map((b) => b(...a)).filter((q): q is number => q !== null); return r.length ? Math.min(...r) : null; };
+  for (const head of [1.15, 1.6]) { const s = talkShot(ray, { x: 0, y: 0, z: 0, head: 1.15, yaw: 0 }, { x: 0, y: 0, z: 1.4, head }, 1); assert.ok(s, `listener at ${head}`); assert.ok(s!.eye.y >= 1.5, `the lens at ${s!.eye.y.toFixed(2)} m`); }
+});
+
+test('who speaks with his back to a listener far off is shown from the front, not from her place behind him (M9: Lonnie and Teddy were two backs in the dark)', async () => {
+  const { ahead, talkShot } = await import('../src/engine/talkShot');
+  const lonnie = { x: 0, y: 0, z: 0, head: 1.6, yaw: 0 }, far = { x: 1, y: 0, z: -14, head: 1.6 };
+  const l = ahead(lonnie, far)!; assert.ok(l.z > 1, 'before him'); const shot = talkShot(() => null, lonnie, l, 1)!; assert.ok(shot.eye.z > 0.5, 'the lens sees his face');
+  assert.equal(ahead(lonnie, { ...far, z: -3 }), null, 'near: she is in the talk'); assert.ok(ahead(lonnie, { ...far, z: 14 })!.z > 1, 'he looks at her: before him all the same'); assert.equal(ahead({ ...lonnie, yaw: undefined }, far), null);
+});
+
+test('a call from a street telephone: the hood is before his face, so he is seen from the side', () => {
+  // a box 0.9 m wide and 0.6 m deep at (0, 0); he stands south of it and looks into it
+  const ray = (x: number, y: number, z: number, dx: number, dy: number, dz: number, max: number) => { for (let t = 0; t <= max; t += 0.02) { const X = x + dx * t, Y = y + dy * t, Z = z + dz * t; if (Math.abs(X) < 0.45 && Math.abs(Z) < 0.3 && Y > 0.9 && Y < 2.2) return t; } return null; };
+  const he = { x: 0, y: 0, z: 0.55, head: 1.6, yaw: Math.PI }, phone = { x: 0, y: 0, z: 0, head: 1.5 };
+  const s = talkShot(ray, he, { ...phone, phone: true }, 1)!; assert.ok(s, 'no picture of him'); assert.ok(Math.abs(s.eye.x) > 1, 'from the side');
+});
+
+test('a truck rolls up before the lens while he speaks: he is shown from elsewhere, not the truck (M26, Prentiss)', () => {
+  const s: Talker = { x: 0, y: 0, z: 0, head: 1.65 }, l: Talker = { x: 0, y: 0, z: 1.6, head: 1.65 }, c = createTalkCuts(); let truck: { x: number; z: number } | null = null;
+  // a ray ends where it comes within 0.3 m of the truck's edge
+  const ray = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => { if (truck) for (let t = 0; t <= len; t += 0.05) if (Math.hypot(x + dx * t - truck.x, z + dz * t - truck.z) < 0.3) return t; return null; };
+  const go = () => c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? s : l), ray, () => []); const first = go()!; for (let i = 0; i < 20; i++) assert.equal(go(), first, 'nothing in the way: it stands');
+  truck = { x: (first.eye.x + s.x) / 2, z: (first.eye.z + s.z) / 2 }; let next = first; for (let i = 0; i < 12; i++) next = go()!; assert.notEqual(next, first); const dx = s.x - next.eye.x, dz = s.z - next.eye.z, L = Math.hypot(dx, dz); assert.equal(ray(next.eye.x, 0, next.eye.z, dx / L, 0, dz / L, L - 0.35), null);
+});
+
+test('he turns round to who called him from afar: the lens goes round to his face once he stands (M9, Teddy in the ambush)', async () => {
+  const { ahead, createTalkCuts } = await import('../src/engine/talkShot'); const c = createTalkCuts(), far = { x: 0, y: 0, z: -14, head: 1.6 }; let yaw = 0, cuts = 0, last: unknown = null; const he = { x: 0, y: 0, z: 0, head: 1.6 };
+  for (let t = 0; t < 5; t += 0.1) { if (t > 0.3) yaw = Math.min(Math.PI, yaw + 0.25); const shot = c.update(0.1, 9, 'teddy', '@ahead', (w) => (w === '@ahead' ? ahead({ ...he, yaw }, far) : he), () => null, () => []); if (shot !== last) { cuts++; last = shot; } }
+  assert.equal(cuts, 2); assert.ok(c.shot!.eye.z < -0.5, 'where he looks now');
+});
+
+test('she stands right at the chair of the one who speaks: in the picture with her head, or not in it (M23, Tina)', () => {
+  const sit: Talker = { x: 0, y: 0, z: 0, head: 1.1, yaw: 0 };
+  for (const d of [0.5, 0.7, 1, 1.5]) for (const side of [1, -1] as const) { const l: Talker = { x: 0, y: 0, z: d, head: 1.65 }, q = talkShot(open, sit, l, side)!; assert.ok(q, `${d}`);
+    const W = Math.hypot(l.x - q.eye.x, l.z - q.eye.z), S = Math.hypot(q.at.x - q.eye.x, q.at.z - q.eye.z), up = Math.atan2(1.75 - q.eye.y, W) - Math.atan2(q.at.y - q.eye.y, S), off = Math.abs(Math.atan2(Math.sin(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z)), Math.cos(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z))));
+    assert.ok(up < q.fov * Math.PI / 360 + 0.03 || off > 0.6, `${d} m, side ${side}: her head is ${(up * 57.3).toFixed(0)} deg over the middle, ${(off * 57.3).toFixed(0)} aside`); }
+});

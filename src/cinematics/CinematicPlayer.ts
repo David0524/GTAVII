@@ -17,7 +17,7 @@ import * as THREE from 'three/webgpu';
 import type { UiHost } from '../shared/uiHost';
 import { playedLines } from './playedLines';
 import { SkipHold } from './skipHold';
-import { Rehearsal, REHEARSED } from './rehearse';
+import { Rehearsal, REHEARSED, heldLongEnough } from './rehearse';
 import { Timeline } from './Timeline';
 import type { Shot, Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
@@ -72,10 +72,12 @@ export class CinematicPlayer {
   private waiting = false;
   /** Warm-up hold (oversight P1, m01_offer's grey start): the clock stays at 0 behind black until host.sceneReady(), then
    *  the picture fades in; performance.now() deadline while holding, 0 when done. */
-  private warmUntil = 0;
+  private warmUntil = 0; private warmF0 = 0;
   private rehearsal: Rehearsal | null = null;
-  /** what the picture still lacks, by name */
-  private lacks() { const own: THREE.Object3D[] = this.setProps ? [this.setProps] : [], A = this.host.actors as unknown as { body?(id: string): { object?: THREE.Object3D } | null } | undefined; for (const id of this.tl?.actorIds ?? []) { const o = A?.body?.(id)?.object; if (o) own.push(o); } return [...[...this.late].map((c) => `${c} not loaded`), ...this.host.viewMissing!(own)]; } // (its people are part of the picture: M6 opened on an empty table)
+  /** the picture is there, or nobody waits for it any more */
+  private shown() { this.host.viewDone?.(); this.host.actors?.warm?.(false); }
+  /** what the picture still lacks, by name; and the shaders of its people wherever they stand (host.actors.warm: Mr. Hollis spoke out of an empty room, four shots long) */
+  private lacks() { const own: THREE.Object3D[] = this.setProps ? [this.setProps] : [], A = this.host.actors as unknown as { body?(id: string): { object?: THREE.Object3D } | null } | undefined; for (const id of this.tl?.actorIds ?? []) { const o = A?.body?.(id)?.object; if (o) own.push(o); } const wait = this.host.pendingCast?.() ?? 0; return [...[...this.late].map((c) => `${c} not loaded`), ...this.host.viewMissing!(own), ...(wait ? [`${wait} shaders of its people`] : [])]; }
   /** still behind black: the first picture is not ready (UI keeps its card up over it) */
   get warming() { return this.playing && this.warmUntil > 0; }
   /** the wait has been long enough for a key press to end it (UI's card says so and calls warmGo) */
@@ -189,10 +191,10 @@ export class CinematicPlayer {
     this.bars = scene.shots[0].film && !Array.isArray(scene.shots[0].film) && scene.shots[0].film.letterbox === 0 ? 0 : 1;
     // hold the first frame behind black until the world round the first camera is streamed and drawn (a scene that starts
     // straight after a load opened on several seconds of flat grey under live subtitles); paused plays (the rigs) skip it
-    this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + WARM_CAP_MS : 0; this.warmFadeT = -1; this.warmT0 = performance.now(); this.readySince = 0;
+    this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + WARM_CAP_MS : 0; this.warmFadeT = -1; this.warmT0 = performance.now(); this.readySince = 0; if (this.warmUntil) this.host.actors?.warm?.(true);
     // how far it goes behind black: the opening through its first seconds; any other to its first framing of its own (one that starts in the player's view is in the room a second later: M6 and M7 opened on a room not drawn yet)
     const cam0 = this.tl.shots[0].camera, own = cam0?.fromGameplay ? (cam0.keys ?? []).find((k) => k.pos[0] || k.pos[1] || k.pos[2])?.t ?? 0 : 0, long = REHEARSED[id.replace(/^cut\./, '')], H = this.host;
-    this.rehearsal = this.warmUntil && !opts.startAt && H.viewMissing && H.drawnFrames ? new Rehearsal(long ?? own + 0.1, { missing: () => this.lacks(), frames: () => H.drawnFrames!() }, long ? undefined : WARM_CAP_MS) : null;
+    this.rehearsal = this.warmUntil && !opts.startAt && H.viewMissing && H.drawnFrames ? new Rehearsal(long ?? own + 0.1, { missing: () => this.lacks(), frames: () => H.drawnFrames!() }, long ? undefined : WARM_CAP_MS, !!long) : null; this.warmF0 = H.drawnFrames?.() ?? 0;
     this.apply(0);
     } finally { clearTimeout(dark); this.sign(null); }
   }
@@ -324,7 +326,7 @@ export class CinematicPlayer {
       const at = this.rehearsal.next(), was = this.t;
       if (at !== null) { if (performance.now() - this.warmT0 > SIGN_MS && !this.fx.querySelector('.cine-wait')) this.sign(this.scene?.id ?? ''); this.t = at; this.apply(0); this.t = was; return; }
       const R = this.rehearsal; console[R.left.length ? 'warn' : 'info'](`[cutscene ${this.scene?.id ?? ''}] ${R.stops.length} stops in ${R.frames} pictures, ${R.seconds.toFixed(1)} s${R.left.length ? `; went on without ${R.left.map((l) => `${l.at} s: ${l.missing.join(', ')}`).join(' | ')}` : ', all drawn'}`);
-      this.rehearsal = null; this.warmUntil = 0; this.warmFadeT = performance.now(); this.sign(null); this.host.viewDone?.(); this.apply(0);
+      this.rehearsal = null; this.warmUntil = 0; this.warmFadeT = performance.now(); this.sign(null); this.shown(); this.apply(0);
     }
     if (this.warmUntil) {
       // the cast's materials are only submitted for compiling once the renderer first meets them, so 'nothing pending' at
@@ -334,9 +336,10 @@ export class CinematicPlayer {
       const now = performance.now(), pending = this.host.pendingLinks?.() ?? Infinity;
       const lacks = this.host.viewMissing ? this.lacks() : null;
       if (lacks ? !lacks.length : this.host.sceneReady?.() || pending <= WARM_LINKS_OK) { if (!this.readySince) this.readySince = now; } else this.readySince = 0;
+      if (this.host.drawnFrames && heldLongEnough(now - this.warmT0, this.host.drawnFrames() - this.warmF0, WARM_CAP_MS)) this.warmUntil = now;
       if (now < this.warmUntil && (now - this.warmT0 < 1200 || !this.readySince || now - this.readySince < 500)) { if (now - this.warmT0 > SIGN_MS && !this.fx.querySelector('.cine-wait')) this.sign(this.scene?.id ?? ''); this.apply(0); return; } // the camera on shot one, so it streams
       if (now >= this.warmUntil) console.warn(`cutscene ${this.scene?.id ?? ''}: warm-up hold hit its cap${lacks ? `, still missing ${lacks.join(', ')}` : ''} (${Number.isFinite(pending) ? pending : '?'} shader programs pending)`);
-      this.warmUntil = 0; this.warmFadeT = performance.now(); this.sign(null); this.host.viewDone?.();
+      this.warmUntil = 0; this.warmFadeT = performance.now(); this.sign(null); this.shown();
     }
     const t0 = this.t;
     this.t = Math.min(this.tl.duration, this.t + dt);
@@ -382,7 +385,7 @@ export class CinematicPlayer {
     this.setPaused(false); this.skipKey.reset();
     const tl = this.tl, i = this.askChoice ? tl.shots.findIndex((s, k) => s.waitFor === 'choice' && !!s.choices && !this.held.has(k)) : -1;
     if (i < 0) { this.stop(true); return; }
-    this.skipping = true; this.held.add(i); this.warmUntil = 0; this.rehearsal = null; this.host.viewDone?.();
+    this.skipping = true; this.held.add(i); this.warmUntil = 0; this.rehearsal = null; this.shown();
     const at = tl.shotStart[i] + Math.max(0, tl.shots[i].durationSec - 1e-3);
     for (const e of tl.eventsBetween(this.t, at)) if (e.kind === 'cue') this.commit(e.cue, e.data);
     this.seek(at); void this.ask(tl.shots[i].choices!);
@@ -660,7 +663,7 @@ export class CinematicPlayer {
 
   stop(skipped: boolean) {
     if (!this.playing) return;
-    this.playing = false; this.rehearsal = null; this.host.viewDone?.();
+    this.playing = false; this.rehearsal = null; this.shown();
     const tl = this.tl!, last = tl.shots[tl.shots.length - 1];
     // Skipping fires the cues the player would have seen (state must end up the same either way).
     if (skipped) for (const e of tl.eventsBetween(this.t, tl.duration + 1)) if (e.kind === 'cue') this.commit(e.cue, e.data);
