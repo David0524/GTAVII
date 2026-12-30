@@ -144,6 +144,8 @@ function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   k.resetState();
 }
 const FL_ROD = 3.38;
+/** the corner store's name, content/brands.json brand.bland_clothes: drawn letter by letter from this, and it may still change (narrative) */
+const CLOTHIER = 'BLAND CLOTHES';
 /** the canopy's bulbs, lit at noon too: brighter than any white paint in the shade */
 const BULB: V3 = [3.1, 2.3, 1.25];
 /** the vertical sign at the Broadway corner and the bronze canopy */
@@ -165,7 +167,7 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     for (let y = last + 0.5; y < y1; y += FL_ROD) { k.bar('iron', [s, y, 0], [s, y, out - 0.1], 0.045); for (const e of [-1.5, 1.5]) k.bar('iron', [s + e, y + 0.9, 0], [s, y, out * 0.7], 0.03); }
     k.bar('iron', [s, y1 + 1.3, 0], [s, y1 + 1.3, out - 0.2], 0.07); k.bar('iron', [s, y1 + 1.3, out - 0.2], [s, y1 + 0.75, out - 0.2], 0.06); k.lathe('roofkit', [s, y1 + 0.45, out - 0.2], [0, 1, 0], [[0.3, 0], [0.26, 0.12], [0.08, 0.32]], lod ? 6 : 10, [false, true]); } // the lamp bracket over them
   k.resetState();
-  letterBand(k, 22, 0.35, 15.4, "BLAND CLOTHES", lod); { const q = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = q.fr; letterBand(k, q.L, q.L - 13.2, q.L - 0.35, "BLAND CLOTHES", lod); }
+  letterBand(k, 22, 0.35, 15.4, CLOTHIER, lod); { const q = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = q.fr; letterBand(k, q.L, q.L - 13.2, q.L - 0.35, CLOTHIER, lod); }
   shopBand(k, oy, lod, t);
   const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); joints(k, 0.02, 3.74, 0.1025, () => [[ENT0 - 0.02, ENT0 + 0.75], [ENT1 - 0.75, ENT1 + 0.02]], lod, 0.62, 9); paint([0.05, 0.036, 0.022], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
   if (lod < 2) canopyDress(k, c, lod);
