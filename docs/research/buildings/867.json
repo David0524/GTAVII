@@ -305,10 +305,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712417f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "About 1929",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: same front in the picture (About 1929) and in the 1980s photograph. No picture of 1974 itself."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

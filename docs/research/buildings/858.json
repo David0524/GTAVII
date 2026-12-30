@@ -723,7 +723,7 @@
   "storeys": 1,
   "footprint": "not known",
   "use": "bank",
-  "front": "One tall storey with a rounded corner: a deep light band with a dark stripe and lettering around the top, gray piers and tall narrow windows below, glass doors at the corner.",
+  "front": "One tall storey with a rounded corner: a deep light band with a dark stripe and lettering around the top, gray piers and tall narrow windows below, glass doors at the corner. Before the change: four storeys, tall second-floor windows and a sign board between the third and fourth floors.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -735,12 +735,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708274f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "February 22, 1931",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
    "The records list it (BIN 1016911, 5.8 m, demolished 2008) but mark it as not standing in 1974; its year is unknown. Record outline about x 252.7..275.9, z -500.5..-487.1.",
-   "1980s sign: bank lettering on the band."
+   "1980s sign: bank lettering on the band.",
+   "TRAP: the front changed between the old picture (February 22, 1931) and the 1980s photograph, year not known: which state stood in 1974 is not proven. In 1931 the southwest corner held a four-storey house with six windows a floor on the avenue, a bracketed cornice and shop fronts, while the 1980s picture shows one tall storey with a rounded corner."
   ],
   "verdict": "wrong building",
   "why": "The game has an invented building here. (5, 7 and 13 storeys over this corner). A single-storey bank with a rounded corner stood here, 30 ft (9.1 m) in the 2007 demolition filing."

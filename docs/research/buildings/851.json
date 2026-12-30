@@ -461,7 +461,7 @@
   "storeys": "14",
   "footprint": "as in the game",
   "use": "offices, shop below",
-  "front": "Three-storey white stone base with tall round-arched openings at street level; tan brick shaft with regular rows of paired windows; white-framed top floors with round arches under a deep dark projecting cornice.",
+  "front": "Three-storey white stone base with tall round-arched openings at street level; tan brick shaft with regular rows of paired windows; white-framed top floors with round arches under a deep dark projecting cornice. Below the arched top storeys runs an ornamented band with medallions.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -473,10 +473,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708217f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "March 24, 1932",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: same front in the picture (March 24, 1932) and in the 1980s photograph. No picture of 1974 itself."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -510,11 +519,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708240f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "May 27, 1930",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "The game has 15 storeys, the tax record 12 and the photograph about 12: check the game building."
+   "The game has 15 storeys, the tax record 12 and the photograph about 12: check the game building.",
+   "TRAP: in 1930 this corner block had a far projecting cornice with a balustrade, balconies under the top storeys and a two-storey base with round arches; the 1980s photograph shows a plain grid, a thin flat cornice and a plain base. Year of the change not known: the state of 1974 is not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

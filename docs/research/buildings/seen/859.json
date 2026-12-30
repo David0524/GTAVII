@@ -61,14 +61,24 @@
    "address": "3 East 29th Street",
    "storeys": 2,
    "use": "church",
-   "front": "Low, rambling Gothic Revival church of brown brick and brownstone: gabled roofs of green metal, a round apse with a conical roof, a square tower with a parapet to the east; garden with one very large tree, iron fence along the sidewalk.",
-   "confidence": "C",
+   "front": "Low, rambling Gothic Revival church of brown brick and brownstone: gabled roofs of green metal, a round apse with a conical roof, a square tower with a parapet to the east; garden with one very large tree, iron fence along the sidewalk. The lychgate with a pyramidal tiled roof and the iron fence stood toward the Fifth Avenue end.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Church of the Transfiguration (Little Church Around the Corner)",
    "built": "1849, enlarged 1852 and 1896",
    "builtSource": "landmark building database (LPC)",
    "open": [
-    "The game has one flat 9.9 m block: compare the roofs, the tower and the garden with photographs."
+    "The game has one flat 9.9 m block: compare the roofs, the tower and the garden with photographs.",
+    "Grade B: same front in the picture () and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#711928f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "12": {

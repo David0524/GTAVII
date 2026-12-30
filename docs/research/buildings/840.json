@@ -1448,7 +1448,7 @@
   "storeys": 16,
   "footprint": "as in the game",
   "use": "offices and lofts, shops below",
-  "front": "Tall narrow tower of tan and gray masonry with continuous piers and dark windows with spandrels, setbacks at the top; dark side wall.",
+  "front": "Tall narrow tower of tan and gray masonry with continuous piers and dark windows with spandrels, setbacks at the top; dark side wall. In 1929 the top stage had Gothic pinnacled piers.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1460,12 +1460,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712566f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "May 23, 1929",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The records give alterations in 1987 and 2012.",
-   "Rows counted roughly; 16 is the record's number."
+   "Rows counted roughly; 16 is the record's number.",
+   "Grade B: same front in the picture (May 23, 1929) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

@@ -136,9 +136,21 @@
    "address": "70 Park Avenue, NW corner of E 38th St",
    "storeys": "15 (record; about that many seen)",
    "use": "hotel",
-   "front": "White-gray corner building: a rusticated stone base of about three storeys under a ledge, a plain brick shaft of regular single windows, a decorated top floor and cornice.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "front": "White-gray corner building: a rusticated stone base of about three storeys under a ledge, a plain brick shaft of regular single windows, a decorated top floor and cornice. In 1931 a canopy projected over an entrance on 38th Street.",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712477f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "June 14, 1931",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same front in the picture (June 14, 1931) and in the 1980s photograph. No picture of 1974 itself."
+   ]
   },
   "47": {
    "address": "34 East 39th Street",
@@ -209,8 +221,20 @@
    "storeys": 5,
    "use": "offices, garage or entrance below",
    "front": "White front: three floors of 4 closely set windows each under an ornate top frieze, over a tall base with a wide pointed-arch opening, a canopy and a dark entrance.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712562f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "June 30, 1932",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same front in the picture (June 30, 1932) and in the 1980s photograph. No picture of 1974 itself."
+   ]
   },
   "72": {
    "address": "437 Fifth Avenue, SE corner of E 39th St",

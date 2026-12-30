@@ -117,8 +117,20 @@
    "storeys": 16,
    "use": "offices",
    "front": "Tan-brown brick tower with close vertical piers running up to stepped pointed tops, on a light stone base of two storeys with a row of round arches and an arched corner entrance.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712417f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "About 1929",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same front in the picture (About 1929) and in the 1980s photograph. No picture of 1974 itself."
+   ]
   },
   "16": {
    "address": "238 Madison Avenue",

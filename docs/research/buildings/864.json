@@ -866,7 +866,7 @@
   "storeys": 4,
   "footprint": "as in the game",
   "use": "row house",
-  "front": "Gray painted stone row house, 2 bays: tall arched-headed parlor windows, two floors of windows with segmental hoods above, dark bracketed cornice; rusticated ground floor with a window at left and the door at right.",
+  "front": "Gray painted stone row house, 2 bays: tall arched-headed parlor windows, two floors of windows with segmental hoods above, dark bracketed cornice; rusticated ground floor with a window at left and the door at right. In 1938 the neighbouring bow-fronted house to the west had a columned entrance porch.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -878,11 +878,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712239f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "Feb. 4, 1938",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "4 storeys in the photograph and in the tax record; the game has 5 in the same 17.6 m."
+   "4 storeys in the photograph and in the tax record; the game has 5 in the same 17.6 m.",
+   "Grade B: same front in the picture (Feb. 4, 1938) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

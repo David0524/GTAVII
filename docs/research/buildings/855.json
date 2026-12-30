@@ -100,7 +100,7 @@
   "storeys": 3,
   "footprint": "as in the game",
   "use": "bank",
-  "front": "Low light stone palazzo: three storeys, five bays on the avenue and about eight on E 25th, tall ground-floor windows and two doors with pediments, windows with flat heads, cornice and parapet with open panels.",
+  "front": "Low light stone palazzo: three storeys, five bays on the avenue and about eight on E 25th, tall ground-floor windows and two doors with pediments, windows with flat heads, cornice and parapet with open panels. In 1931 it was the Provident Loan Society; a tall flagpole stood on the roof, and the second-floor windows had small balustraded panels below the sills.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -112,11 +112,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708247f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "February 22, 1931",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The game has 5 storeys, the tax record 4, the photograph 3 (19 m)."
+   "The game has 5 storeys, the tax record 4, the photograph 3 (19 m).",
+   "Grade B: same front in the picture (February 22, 1931) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -178,7 +186,7 @@
   "storeys": 21,
   "footprint": "as in the game",
   "use": "offices",
-  "front": "Light tan block with a close regular grid of windows, banded stone base of about four storeys with tall openings.",
+  "front": "Light tan block with a close regular grid of windows, banded stone base of about four storeys with tall openings. The south flank has a broad plain brick strip between the window groups, and a round-headed window tops the corner bay of the avenue front.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -190,10 +198,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708250f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "May 27, 1930",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: same front in the picture (May 27, 1930) and in the 1980s photograph. No picture of 1974 itself."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

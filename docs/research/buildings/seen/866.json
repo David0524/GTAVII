@@ -132,7 +132,7 @@
    "storeys": "9 (report summary); 12 (record)",
    "use": "club house",
    "front": "Neo-classical clubhouse: granite base, red brick with carved limestone quoins, cornices and pilasters. On 37th Street a rounded, double-height entrance pavilion, very tall Palladian windows in inset arches on the second floor, a pediment with a cartouche at the 5th floor and a setback with an iron balustrade at the 6th. A continuous cornice divides the massive lower floors from the U-shaped upper floors with simple one-over-one windows. Park Avenue has a second entrance with a carved lintel; original wood window frames.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Union League Club",
    "built": "1929-1931",
@@ -147,10 +147,18 @@
      "date": "2011",
      "shows": "description of all fronts; photographs of 2011",
      "rights": "City report; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#722067f",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1936",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
     }
    ],
    "open": [
-    "Storeys: the report's summary says 9 (its history also says 11), the record 12."
+    "Storeys: the report's summary says 9 (its history also says 11), the record 12.",
+    "Grade B: same front in the picture (1936) and in the 1980s photograph. No picture of 1974 itself."
    ]
   },
   "58": {

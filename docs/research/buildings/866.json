@@ -431,11 +431,19 @@
     "date": "2011",
     "shows": "description of all fronts; photographs of 2011",
     "rights": "City report; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#722067f",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1936",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Storeys: the report's summary says 9 (its history also says 11), the record 12."
+   "Storeys: the report's summary says 9 (its history also says 11), the record 12.",
+   "Grade B: same front in the picture (1936) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

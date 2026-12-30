@@ -498,7 +498,7 @@
   "storeys": "15 (record; about that many seen)",
   "footprint": "as in the game",
   "use": "hotel",
-  "front": "White-gray corner building: a rusticated stone base of about three storeys under a ledge, a plain brick shaft of regular single windows, a decorated top floor and cornice.",
+  "front": "White-gray corner building: a rusticated stone base of about three storeys under a ledge, a plain brick shaft of regular single windows, a decorated top floor and cornice. In 1931 a canopy projected over an entrance on 38th Street.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -510,10 +510,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712477f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "June 14, 1931",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: same front in the picture (June 14, 1931) and in the 1980s photograph. No picture of 1974 itself."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -806,10 +815,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712562f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "June 30, 1932",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: same front in the picture (June 30, 1932) and in the 1980s photograph. No picture of 1974 itself."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

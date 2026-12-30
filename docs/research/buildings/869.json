@@ -206,7 +206,7 @@
    }
   ],
   "use": "house",
-  "front": "Old brick or brownstone house of dark brown color, 3 bays of double-hung windows, tall round-headed windows on the first floor, a dark mansard roof with three dormers; a high stoop with railings on the left and a basement entrance below.",
+  "front": "Old brick or brownstone house of dark brown color, 3 bays of double-hung windows, tall round-headed windows on the first floor, a dark mansard roof with three dormers; a high stoop with railings on the left and a basement entrance below. In 1931: moulded hoods over the upper windows, triangular pediments over the parlor windows, and a pedimented entrance at the left.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -218,13 +218,21 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712554f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "October 2, 1931",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
    "The record's year 1925 does not fit the look of the house; it is probably older.",
    "Is the mansard the fifth storey? Counted here as parlor floor, three floors and mansard above a basement.",
-   "The lot now holds a 2020 building (same BIN); this entry is the house gone in 2014."
+   "The lot now holds a 2020 building (same BIN); this entry is the house gone in 2014.",
+   "TRAP: the front changed between the old picture (October 2, 1931) and the 1980s photograph, year not known: which state stood in 1974 is not proven. Both show three bays, four floors below a dark mansard with three dormers, but the 1931 window hoods and pedimented door and parlor-window heads are gone in the 1980s."
   ],
   "verdict": "wrong building",
   "why": "The game has an invented 5-storey tenement of 18.7 m. The real building, 21 m, was a narrow house with a stoop and a dark mansard with three dormers."
@@ -287,7 +295,7 @@
   "storeys": 5,
   "footprint": "as in the game",
   "use": "offices or institution",
-  "front": "Stone front of five storeys: second floor with a row of round-arched windows in darker weathered stone, three floors of square double-hung windows above, carved band under the flat parapet; a narrow plain bay at the west side and a low light stone door frame by the sidewalk.",
+  "front": "Stone front of five storeys: second floor with a row of round-arched windows in darker weathered stone, three floors of square double-hung windows above, carved band under the flat parapet; a narrow plain bay at the west side and a low light stone door frame by the sidewalk. In 1931, Nos. 25-29 were a uniform row of nine bays: arched fourth-floor windows, hooded windows below, three columned pedimented entrances.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -299,11 +307,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712554f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "October 2, 1931",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "The ground floor is hidden behind cars."
+   "The ground floor is hidden behind cars.",
+   "TRAP: the front changed between the old picture (October 2, 1931) and the 1980s photograph, year not known: which state stood in 1974 is not proven. In 1931 this part of the 25-29 row had round-arched top-floor windows under a heavy bracketed cornice, pedimented porches and stoops, while the 1980s front has square upper windows, a flat parapet and arches only low down."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
