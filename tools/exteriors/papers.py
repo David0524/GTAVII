@@ -111,14 +111,14 @@ covers = [
     cover('CROSSWORDS', 'sans', (224, 180, 60), (30, 30, 34), grid, T('100 NEW', (30, 30, 34), 604), '25c'),
     cover('STARGAZER', 'serif', (52, 30, 84), YEL, saturn, T('BLAME SATURN', WHITE, 580, 48)),
     cover('ROD & CREEL', 'serif', (44, 98, 96), WHITE, fish, T('THIS BIG', YEL, 560, 64), '60c'),
-    cover('STITCH', 'black', (232, 222, 200), (120, 50, 34), knit, [], '35c', (232, 222, 200)),
+    cover('THIMBLE/MONTHLY', 'black', (232, 222, 200), (120, 50, 34), knit, [], '35c', (232, 222, 200)),
     cover('CITY LIVING', 'sans', N, WHITE, pic(*STREETS[3], bright=1.7, sat=1.5), T('LOFTS: $90', YEL), '75c'),
     cover('QUEEN TAKES/PAWN', 'serif', (60, 80, 60), WHITE, chess, [], '75c', (44, 66, 50)),
-    cover('JAZZ NOTES', 'slant', (26, 74, 120), YEL, record, [], '$1'),
+    cover('FOURTH SET', 'slant', (26, 74, 120), YEL, record, [], '$1'),
     cover('MONEY TALK', 'serif', (40, 82, 60), WHITE, coins, T('IT SHRANK', YEL, 190, 60), '75c'),
     cover('SAILS', 'slant', (140, 184, 200), N, sail, T('JULY WIND', WHITE, 590), '$1'),
     cover('ATOMS & YOU', 'sans', (24, 28, 52), WHITE, atom, T('HOW HOT?', YEL, 590), '75c'),
-    cover('GARDEN GATE', 'serif', (150, 184, 150), (70, 40, 26), flower, [], '35c'),
+    cover('MOSTLY WEEDS', 'serif', (150, 184, 150), (70, 40, 26), flower, [], '35c'),
     cover('CAB DRIVER', 'black', (30, 30, 32), YEL, pic('vehicles/turntable_bancroft.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('MEN, METERS', WHITE, 590, 46), '40c'),
 ]
 # headlines that fit any week of the story (narrative): those of newspapers.json give it away from the first day

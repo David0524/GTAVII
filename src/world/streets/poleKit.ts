@@ -451,7 +451,7 @@ export function buildSignalArm(side: 1 | -1): PoleSteps {
     m.paint = flat([0.05, 0.05, 0.048]); if (wire) for (const [x, y] of [[2.3, 5.8], [4.6, 5.9]]) tube(m, [[0.05, 6.68, 0], [x, y, 0]], wire, wire, 3);
     return m.finish(`signalArm:${name}`);
   };
-  return { near: step('near', 10, 0.0055, headNear), mid: step('mid', 7, 0.0075, headMid), far: step('far', 4, 0, headFar) };
+  return { near: step('near', 10, 0.0055, headNear), mid: step('mid', 7, 0 /* a wire a pixel thin breaks into dots */, headMid), far: step('far', 4, 0, headFar) };
 }
 export const darkHeads = (x: number, z: number) => Math.hypot(x + 3, z + 32) < 48;
 export const buildPedSignal = (): PoleSteps => ({ near: pedNear(), mid: pedMid(), far: pedFar() });
