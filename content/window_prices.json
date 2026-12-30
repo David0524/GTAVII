@@ -1,0 +1,939 @@
+{
+ "_note": "Small price cards that fill a shop window in rows, summer 1974. Built by narrative/tools/window_prices.py; edit there. No brands. Prices match content/shops.json and content/window_cards.json where the same thing is sold there; all others are our estimates, not read from an ad.",
+ "_use": "`kindId` is interiors' SHOP_KIND_ID. Item in the upper half, price large, `small` under it. One `wide` card near the middle of a window, never two. Take the others in order from a start chosen per shop, so two shops of a trade don't match; leave gaps and hang a few crooked. `look` says how they sit. The single joke cards of window_cards.json go beside these, one to a window.",
+ "trades": [
+  {
+   "trade": "coffee_shop",
+   "kindId": 6,
+   "look": "a column of cards down each side of the glass, brush, black with red prices",
+   "cards": [
+    {
+     "id": "price.coffee_shop.1",
+     "item": "SPECIAL TODAY",
+     "price": "$1.75",
+     "small": "SAME AS YESTERDAY",
+     "wide": true
+    },
+    {
+     "id": "price.coffee_shop.2",
+     "item": "2 EGGS ANY STYLE",
+     "price": "75¢"
+    },
+    {
+     "id": "price.coffee_shop.3",
+     "item": "HAM & EGGS",
+     "price": "$1.25"
+    },
+    {
+     "id": "price.coffee_shop.4",
+     "item": "PANCAKES",
+     "price": "85¢",
+     "small": "STACK OF THREE"
+    },
+    {
+     "id": "price.coffee_shop.5",
+     "item": "FRENCH TOAST",
+     "price": "90¢"
+    },
+    {
+     "id": "price.coffee_shop.6",
+     "item": "ENGLISH MUFFIN",
+     "price": "30¢"
+    },
+    {
+     "id": "price.coffee_shop.7",
+     "item": "BUTTERED ROLL",
+     "price": "25¢"
+    },
+    {
+     "id": "price.coffee_shop.8",
+     "item": "DOUGHNUT",
+     "price": "15¢"
+    },
+    {
+     "id": "price.coffee_shop.9",
+     "item": "GRILLED CHEESE",
+     "price": "75¢",
+     "small": "WITH TOMATO 85¢"
+    },
+    {
+     "id": "price.coffee_shop.10",
+     "item": "EGG SALAD",
+     "price": "80¢"
+    },
+    {
+     "id": "price.coffee_shop.11",
+     "item": "B.L.T.",
+     "price": "$1.10",
+     "small": "TOASTED IF ASKED"
+    },
+    {
+     "id": "price.coffee_shop.12",
+     "item": "HAMBURGER",
+     "price": "80¢",
+     "small": "DELUXE $1.35"
+    },
+    {
+     "id": "price.coffee_shop.13",
+     "item": "SOUP OF THE DAY",
+     "price": "50¢",
+     "small": "IT'S PEA"
+    },
+    {
+     "id": "price.coffee_shop.14",
+     "item": "RICE PUDDING",
+     "price": "45¢"
+    },
+    {
+     "id": "price.coffee_shop.15",
+     "item": "PIE",
+     "price": "40¢",
+     "small": "A LA MODE 60¢"
+    },
+    {
+     "id": "price.coffee_shop.16",
+     "item": "EGG CREAM",
+     "price": "35¢",
+     "small": "NO EGG. NO CREAM"
+    },
+    {
+     "id": "price.coffee_shop.17",
+     "item": "ICED TEA",
+     "price": "30¢",
+     "small": "LEMON 0¢"
+    }
+   ]
+  },
+  {
+   "trade": "bar",
+   "kindId": 1,
+   "look": "few cards, propped on the sill among dead plants and a beer light",
+   "cards": [
+    {
+     "id": "price.bar.1",
+     "item": "HAPPY HOUR",
+     "price": "4 TO 6",
+     "small": "RESULTS VARY",
+     "wide": true
+    },
+    {
+     "id": "price.bar.2",
+     "item": "BEER",
+     "price": "50¢"
+    },
+    {
+     "id": "price.bar.3",
+     "item": "PITCHER",
+     "price": "$2.25"
+    },
+    {
+     "id": "price.bar.4",
+     "item": "SHOT & A BEER",
+     "price": "$1.40",
+     "small": "SAVES A TRIP"
+    },
+    {
+     "id": "price.bar.5",
+     "item": "HIGHBALL",
+     "price": "$1.25"
+    },
+    {
+     "id": "price.bar.6",
+     "item": "PICKLED EGG",
+     "price": "20¢",
+     "small": "YOUR IDEA"
+    },
+    {
+     "id": "price.bar.7",
+     "item": "PEANUTS",
+     "price": "15¢"
+    },
+    {
+     "id": "price.bar.8",
+     "item": "HOT ROAST BEEF",
+     "price": "$1.45",
+     "small": "NOON TO 3"
+    },
+    {
+     "id": "price.bar.9",
+     "item": "CORNED BEEF",
+     "price": "$1.50",
+     "small": "THURSDAYS"
+    },
+    {
+     "id": "price.bar.10",
+     "item": "KNOCKWURST",
+     "price": "95¢"
+    }
+   ]
+  },
+  {
+   "trade": "deli",
+   "kindId": 7,
+   "look": "rows across the top third of the glass, brush, red and black on white butcher paper",
+   "cards": [
+    {
+     "id": "price.deli.1",
+     "item": "WE CATER",
+     "price": "$2.50 A HEAD",
+     "small": "HATS NOT INCLUDED",
+     "wide": true
+    },
+    {
+     "id": "price.deli.2",
+     "item": "PASTRAMI ON RYE",
+     "price": "$1.60"
+    },
+    {
+     "id": "price.deli.3",
+     "item": "CORNED BEEF",
+     "price": "$1.60"
+    },
+    {
+     "id": "price.deli.4",
+     "item": "BRISKET",
+     "price": "$1.75",
+     "small": "GRAVY 15¢"
+    },
+    {
+     "id": "price.deli.5",
+     "item": "TONGUE",
+     "price": "$1.65",
+     "small": "IT TALKED BACK"
+    },
+    {
+     "id": "price.deli.6",
+     "item": "TURKEY",
+     "price": "$1.55"
+    },
+    {
+     "id": "price.deli.7",
+     "item": "HAM ON RYE",
+     "price": "95¢",
+     "small": "WE DON'T JUDGE"
+    },
+    {
+     "id": "price.deli.8",
+     "item": "CHOPPED LIVER",
+     "price": "$1.10"
+    },
+    {
+     "id": "price.deli.9",
+     "item": "EGG SALAD",
+     "price": "85¢"
+    },
+    {
+     "id": "price.deli.10",
+     "item": "SALAMI & EGGS",
+     "price": "$1.70"
+    },
+    {
+     "id": "price.deli.11",
+     "item": "CHICKEN SOUP",
+     "price": "65¢",
+     "small": "MATZO BALL 25¢"
+    },
+    {
+     "id": "price.deli.12",
+     "item": "COLE SLAW",
+     "price": "69¢ LB"
+    },
+    {
+     "id": "price.deli.13",
+     "item": "MACARONI SALAD",
+     "price": "65¢ LB"
+    },
+    {
+     "id": "price.deli.14",
+     "item": "HALF SOURS",
+     "price": "15¢",
+     "small": "BARREL IS INSIDE"
+    },
+    {
+     "id": "price.deli.15",
+     "item": "KNISH",
+     "price": "40¢"
+    },
+    {
+     "id": "price.deli.16",
+     "item": "COFFEE",
+     "price": "20¢"
+    },
+    {
+     "id": "price.deli.17",
+     "item": "RYE, SLICED",
+     "price": "60¢"
+    }
+   ]
+  },
+  {
+   "trade": "bodega",
+   "kindId": 4,
+   "look": "cards everywhere, stuck to the glass between stacked cans, black and red marker on white and yellow",
+   "cards": [
+    {
+     "id": "price.bodega.1",
+     "item": "ABIERTO",
+     "price": "HASTA TARDE",
+     "small": "OPEN TILL LATE",
+     "wide": true
+    },
+    {
+     "id": "price.bodega.2",
+     "item": "RICE 5 LB",
+     "price": "$1.89",
+     "small": "ARROZ"
+    },
+    {
+     "id": "price.bodega.3",
+     "item": "BLACK BEANS",
+     "price": "39¢",
+     "small": "HABICHUELAS NEGRAS"
+    },
+    {
+     "id": "price.bodega.4",
+     "item": "EGGS",
+     "price": "79¢ DOZ",
+     "small": "HUEVOS"
+    },
+    {
+     "id": "price.bodega.5",
+     "item": "MILK QT",
+     "price": "42¢",
+     "small": "LECHE"
+    },
+    {
+     "id": "price.bodega.6",
+     "item": "COFFEE 1 LB",
+     "price": "$1.29",
+     "small": "CAFÉ"
+    },
+    {
+     "id": "price.bodega.7",
+     "item": "SUGAR 5 LB",
+     "price": "$1.79",
+     "small": "DON'T LOOK AT ME"
+    },
+    {
+     "id": "price.bodega.8",
+     "item": "GREEN BANANAS",
+     "price": "19¢ LB",
+     "small": "GUINEOS"
+    },
+    {
+     "id": "price.bodega.9",
+     "item": "YUCA",
+     "price": "29¢ LB"
+    },
+    {
+     "id": "price.bodega.10",
+     "item": "AVOCADO",
+     "price": "35¢",
+     "small": "SOFT ONES 25¢"
+    },
+    {
+     "id": "price.bodega.11",
+     "item": "CODFISH",
+     "price": "$1.59 LB",
+     "small": "BACALAO"
+    },
+    {
+     "id": "price.bodega.12",
+     "item": "CORN OIL",
+     "price": "$1.15"
+    },
+    {
+     "id": "price.bodega.13",
+     "item": "GUAVA PASTE",
+     "price": "59¢"
+    },
+    {
+     "id": "price.bodega.14",
+     "item": "PLANTAIN CHIPS",
+     "price": "20¢"
+    },
+    {
+     "id": "price.bodega.15",
+     "item": "COLD BEER",
+     "price": "50¢",
+     "small": "TO GO"
+    },
+    {
+     "id": "price.bodega.16",
+     "item": "BREAD",
+     "price": "45¢",
+     "small": "PAN"
+    },
+    {
+     "id": "price.bodega.17",
+     "item": "TOILET PAPER",
+     "price": "4 FOR 69¢"
+    }
+   ]
+  },
+  {
+   "trade": "liquor",
+   "kindId": 11,
+   "look": "a card on the neck of each bottle, a row of larger ones above",
+   "cards": [
+    {
+     "id": "price.liquor.1",
+     "item": "THIS WEEK ONLY",
+     "price": "SINCE MARCH",
+     "small": "10% OFF THE CASE",
+     "wide": true
+    },
+    {
+     "id": "price.liquor.2",
+     "item": "RYE, QUART",
+     "price": "$4.50"
+    },
+    {
+     "id": "price.liquor.3",
+     "item": "RYE, PINT",
+     "price": "$2.75"
+    },
+    {
+     "id": "price.liquor.4",
+     "item": "GIN",
+     "price": "$4.40"
+    },
+    {
+     "id": "price.liquor.5",
+     "item": "VODKA",
+     "price": "$4.25"
+    },
+    {
+     "id": "price.liquor.6",
+     "item": "RUM, LIGHT",
+     "price": "$4.75"
+    },
+    {
+     "id": "price.liquor.7",
+     "item": "RUM, DARK",
+     "price": "$4.95"
+    },
+    {
+     "id": "price.liquor.8",
+     "item": "SCOTCH",
+     "price": "$6.95"
+    },
+    {
+     "id": "price.liquor.9",
+     "item": "BRANDY",
+     "price": "$5.25"
+    },
+    {
+     "id": "price.liquor.10",
+     "item": "CHIANTI",
+     "price": "$2.50",
+     "small": "BASKET INCLUDED"
+    },
+    {
+     "id": "price.liquor.11",
+     "item": "BURGUNDY, GALLON",
+     "price": "$4.95"
+    },
+    {
+     "id": "price.liquor.12",
+     "item": "SHERRY",
+     "price": "$1.95",
+     "small": "COOKING? SURE"
+    },
+    {
+     "id": "price.liquor.13",
+     "item": "VERMOUTH",
+     "price": "$1.85"
+    },
+    {
+     "id": "price.liquor.14",
+     "item": "CHAMPAGNE",
+     "price": "$5.95",
+     "small": "GOOD NEWS ONLY"
+    },
+    {
+     "id": "price.liquor.15",
+     "item": "ICE, 5 LB",
+     "price": "40¢"
+    }
+   ]
+  },
+  {
+   "trade": "drugstore",
+   "kindId": 23,
+   "look": "printed cards on easels among faded boxes, a few in pen",
+   "cards": [
+    {
+     "id": "price.drugstore.1",
+     "item": "PRESCRIPTIONS",
+     "price": "WHILE YOU WAIT",
+     "small": "AND YOU WILL",
+     "wide": true
+    },
+    {
+     "id": "price.drugstore.2",
+     "item": "ASPIRIN, 100",
+     "price": "79¢"
+    },
+    {
+     "id": "price.drugstore.3",
+     "item": "COUGH SYRUP",
+     "price": "$1.29"
+    },
+    {
+     "id": "price.drugstore.4",
+     "item": "FOOT POWDER",
+     "price": "89¢"
+    },
+    {
+     "id": "price.drugstore.5",
+     "item": "CORN PADS",
+     "price": "49¢"
+    },
+    {
+     "id": "price.drugstore.6",
+     "item": "BANDAGES",
+     "price": "69¢"
+    },
+    {
+     "id": "price.drugstore.7",
+     "item": "IODINE",
+     "price": "45¢"
+    },
+    {
+     "id": "price.drugstore.8",
+     "item": "SHAVE CREAM",
+     "price": "79¢"
+    },
+    {
+     "id": "price.drugstore.9",
+     "item": "RAZOR BLADES",
+     "price": "99¢"
+    },
+    {
+     "id": "price.drugstore.10",
+     "item": "TOOTHPASTE",
+     "price": "69¢"
+    },
+    {
+     "id": "price.drugstore.11",
+     "item": "SHAMPOO",
+     "price": "$1.19"
+    },
+    {
+     "id": "price.drugstore.12",
+     "item": "SUNGLASSES",
+     "price": "$2.98"
+    },
+    {
+     "id": "price.drugstore.13",
+     "item": "HAIR SPRAY",
+     "price": "88¢",
+     "small": "HOLDS IN WIND"
+    },
+    {
+     "id": "price.drugstore.14",
+     "item": "SLEEP MASK",
+     "price": "$1.00",
+     "small": "CITY SIZE"
+    },
+    {
+     "id": "price.drugstore.15",
+     "item": "EAR PLUGS",
+     "price": "39¢",
+     "small": "SAME AISLE"
+    },
+    {
+     "id": "price.drugstore.16",
+     "item": "ANTACID",
+     "price": "59¢",
+     "small": "BY THE CASE $6"
+    },
+    {
+     "id": "price.drugstore.17",
+     "item": "FILM DEVELOPED",
+     "price": "$2.49",
+     "small": "WE DON'T LOOK"
+    }
+   ]
+  },
+  {
+   "trade": "clothing",
+   "kindId": 5,
+   "look": "a card pinned on each garment, red on white",
+   "cards": [
+    {
+     "id": "price.clothing.1",
+     "item": "FINAL SALE",
+     "price": "UP TO 1/2 OFF",
+     "small": "DOWN TO US",
+     "wide": true
+    },
+    {
+     "id": "price.clothing.2",
+     "item": "SPORT SHIRT",
+     "price": "$7.95"
+    },
+    {
+     "id": "price.clothing.3",
+     "item": "DRESS SHIRT",
+     "price": "$8.00"
+    },
+    {
+     "id": "price.clothing.4",
+     "item": "DOUBLE-KNIT PANTS",
+     "price": "$14",
+     "small": "NEVER WRINKLE"
+    },
+    {
+     "id": "price.clothing.5",
+     "item": "JEANS",
+     "price": "$11",
+     "small": "FLARED"
+    },
+    {
+     "id": "price.clothing.6",
+     "item": "T-SHIRT",
+     "price": "$3"
+    },
+    {
+     "id": "price.clothing.7",
+     "item": "WINDBREAKER",
+     "price": "$9"
+    },
+    {
+     "id": "price.clothing.8",
+     "item": "SPORT COAT",
+     "price": "$38"
+    },
+    {
+     "id": "price.clothing.9",
+     "item": "LEISURE SUIT",
+     "price": "$45",
+     "small": "NO TIE NEEDED"
+    },
+    {
+     "id": "price.clothing.10",
+     "item": "SUIT, 2 PANTS",
+     "price": "$65"
+    },
+    {
+     "id": "price.clothing.11",
+     "item": "RAINCOAT",
+     "price": "$30"
+    },
+    {
+     "id": "price.clothing.12",
+     "item": "NECKTIE",
+     "price": "$3.50",
+     "small": "WIDE. WIDER $4"
+    },
+    {
+     "id": "price.clothing.13",
+     "item": "BELT",
+     "price": "$4"
+    },
+    {
+     "id": "price.clothing.14",
+     "item": "SOCKS",
+     "price": "3 PR $2"
+    },
+    {
+     "id": "price.clothing.15",
+     "item": "HALTER TOP",
+     "price": "$5"
+    },
+    {
+     "id": "price.clothing.16",
+     "item": "SUN DRESS",
+     "price": "$13"
+    },
+    {
+     "id": "price.clothing.17",
+     "item": "SCARF",
+     "price": "$2.50"
+    }
+   ]
+  },
+  {
+   "trade": "hardware",
+   "kindId": 21,
+   "look": "a card wired to each thing, marker on brown cardboard",
+   "cards": [
+    {
+     "id": "price.hardware.1",
+     "item": "WE HAVE IT",
+     "price": "SOMEWHERE",
+     "small": "ASK",
+     "wide": true
+    },
+    {
+     "id": "price.hardware.2",
+     "item": "PADLOCK",
+     "price": "$2.25",
+     "small": "SECOND LOCK $2"
+    },
+    {
+     "id": "price.hardware.3",
+     "item": "DOOR CHAIN",
+     "price": "$1.95"
+    },
+    {
+     "id": "price.hardware.4",
+     "item": "POLICE LOCK",
+     "price": "$24",
+     "small": "PUT IN $10"
+    },
+    {
+     "id": "price.hardware.5",
+     "item": "HAMMER",
+     "price": "$4.50"
+    },
+    {
+     "id": "price.hardware.6",
+     "item": "SCREWDRIVER",
+     "price": "$1.25"
+    },
+    {
+     "id": "price.hardware.7",
+     "item": "FLASHLIGHT",
+     "price": "$3"
+    },
+    {
+     "id": "price.hardware.8",
+     "item": "BATTERIES",
+     "price": "60¢",
+     "small": "A PAIR"
+    },
+    {
+     "id": "price.hardware.9",
+     "item": "EXTENSION CORD",
+     "price": "$1.49"
+    },
+    {
+     "id": "price.hardware.10",
+     "item": "FUSES",
+     "price": "5 FOR 75¢",
+     "small": "BUY TEN"
+    },
+    {
+     "id": "price.hardware.11",
+     "item": "LIGHT BULBS",
+     "price": "2 FOR 79¢"
+    },
+    {
+     "id": "price.hardware.12",
+     "item": "MOUSETRAP",
+     "price": "15¢",
+     "small": "LARGE 35¢"
+    },
+    {
+     "id": "price.hardware.13",
+     "item": "ROACH POWDER",
+     "price": "89¢",
+     "small": "GOOD LUCK"
+    },
+    {
+     "id": "price.hardware.14",
+     "item": "WHITE PAINT, GAL",
+     "price": "$6.95"
+    },
+    {
+     "id": "price.hardware.15",
+     "item": "ROLLER & PAN",
+     "price": "$1.99"
+    },
+    {
+     "id": "price.hardware.16",
+     "item": "WINDOW SCREEN",
+     "price": "$2.75"
+    },
+    {
+     "id": "price.hardware.17",
+     "item": "FAN",
+     "price": "$16",
+     "small": "LAST ONE. AGAIN"
+    }
+   ]
+  },
+  {
+   "trade": "newsstand",
+   "kindId": 12,
+   "look": "small cards clipped to the edge of the counter",
+   "cards": [
+    {
+     "id": "price.newsstand.1",
+     "item": "PAPERS",
+     "price": "FROM ALL OVER",
+     "small": "NEWS IS THE SAME",
+     "wide": true
+    },
+    {
+     "id": "price.newsstand.2",
+     "item": "MAGAZINES",
+     "price": "60¢ & UP"
+    },
+    {
+     "id": "price.newsstand.3",
+     "item": "PAPERBACKS",
+     "price": "95¢"
+    },
+    {
+     "id": "price.newsstand.4",
+     "item": "STREET MAP",
+     "price": "50¢"
+    },
+    {
+     "id": "price.newsstand.5",
+     "item": "SUBWAY MAP",
+     "price": "FREE",
+     "small": "IT'S UPTOWN"
+    },
+    {
+     "id": "price.newsstand.6",
+     "item": "CIGARS",
+     "price": "25¢"
+    },
+    {
+     "id": "price.newsstand.7",
+     "item": "PIPE TOBACCO",
+     "price": "60¢"
+    },
+    {
+     "id": "price.newsstand.8",
+     "item": "CHEWING GUM",
+     "price": "10¢"
+    },
+    {
+     "id": "price.newsstand.9",
+     "item": "CANDY BAR",
+     "price": "15¢"
+    },
+    {
+     "id": "price.newsstand.10",
+     "item": "ROLL OF MINTS",
+     "price": "15¢"
+    },
+    {
+     "id": "price.newsstand.11",
+     "item": "SODA",
+     "price": "25¢"
+    },
+    {
+     "id": "price.newsstand.12",
+     "item": "RACING FORM",
+     "price": "75¢",
+     "small": "NO REFUNDS"
+    },
+    {
+     "id": "price.newsstand.13",
+     "item": "CROSSWORDS",
+     "price": "50¢",
+     "small": "PEN EXTRA"
+    },
+    {
+     "id": "price.newsstand.14",
+     "item": "MATCHES",
+     "price": "1¢"
+    },
+    {
+     "id": "price.newsstand.15",
+     "item": "COMB",
+     "price": "15¢"
+    },
+    {
+     "id": "price.newsstand.16",
+     "item": "SHOELACES",
+     "price": "35¢"
+    }
+   ]
+  },
+  {
+   "trade": "shoe_repair",
+   "kindId": 16,
+   "look": "one column by the door, faded, corners curled",
+   "cards": [
+    {
+     "id": "price.shoe_repair.1",
+     "item": "WHILE YOU WAIT",
+     "price": "OR WALK",
+     "small": "IN SOCKS",
+     "wide": true
+    },
+    {
+     "id": "price.shoe_repair.2",
+     "item": "HEELS, MEN'S",
+     "price": "$2.25"
+    },
+    {
+     "id": "price.shoe_repair.3",
+     "item": "HEELS, LADIES'",
+     "price": "$1.25"
+    },
+    {
+     "id": "price.shoe_repair.4",
+     "item": "HALF SOLES",
+     "price": "$3.50"
+    },
+    {
+     "id": "price.shoe_repair.5",
+     "item": "FULL SOLES",
+     "price": "$6.50"
+    },
+    {
+     "id": "price.shoe_repair.6",
+     "item": "TAPS",
+     "price": "50¢"
+    },
+    {
+     "id": "price.shoe_repair.7",
+     "item": "PLATFORMS CUT DOWN",
+     "price": "$4",
+     "small": "SAFER"
+    },
+    {
+     "id": "price.shoe_repair.8",
+     "item": "SHOES DYED",
+     "price": "$2.50"
+    },
+    {
+     "id": "price.shoe_repair.9",
+     "item": "STRETCHED",
+     "price": "$1.50",
+     "small": "ONE NIGHT"
+    },
+    {
+     "id": "price.shoe_repair.10",
+     "item": "ZIPPER IN BOOT",
+     "price": "$3.75"
+    },
+    {
+     "id": "price.shoe_repair.11",
+     "item": "BAG STRAP SEWN",
+     "price": "$1.25"
+    },
+    {
+     "id": "price.shoe_repair.12",
+     "item": "SHINE",
+     "price": "50¢"
+    },
+    {
+     "id": "price.shoe_repair.13",
+     "item": "POLISH",
+     "price": "45¢"
+    },
+    {
+     "id": "price.shoe_repair.14",
+     "item": "LACES",
+     "price": "35¢"
+    },
+    {
+     "id": "price.shoe_repair.15",
+     "item": "SHOES LEFT 90 DAYS",
+     "price": "$5",
+     "small": "YOUR SIZE?"
+    }
+   ]
+  }
+ ]
+}
