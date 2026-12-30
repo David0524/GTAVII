@@ -410,7 +410,8 @@ export class MissionAgents {
       a.planT = 0; c.x = r[a.leg].x; c.z = r[a.leg].z;
     }
     c.pace = w.state === 'wary' ? 1.15 : 0.95;
-    if (a.spec.waits && a.hasT) { const d = hyp(a.tx - v.x, a.tz - v.z); c.pace = d > a.spec.waits ? 0.2 : d > a.spec.waits * 0.6 ? 0.55 : 0.85; }
+    // he drives with the player, in a hurry: through a red when nothing is coming, and slower the farther the other falls behind (seven minutes of ordinary traffic for a load of ice, M15)
+    if (a.spec.waits && a.hasT) { const d = hyp(a.tx - v.x, a.tz - v.z), W = a.spec.waits; c.pace = d > W * 1.5 ? 0.15 : d > W ? 0.4 : d > W * 0.6 ? 0.85 : 1.35; c.maxSpeed = 16; c.urgent = c.siren = d <= W; }
     if (a.spec.race && a.hasT) { // who's nearer the finish, and by how much (along the streets: both ways summed)
       const e = r[r.length - 1], lead = Math.abs(a.tx - e.x) + Math.abs(a.tz - e.z) - Math.abs(v.x - e.x) - Math.abs(v.z - e.z);
       c.pace = lead > 120 ? 0.4 : lead > 60 ? 0.5 : lead > 25 ? 0.55 : lead > 0 ? 0.65 : lead > -40 ? 1.05 : lead > -120 ? 1.25 : 1.4;

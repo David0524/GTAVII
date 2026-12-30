@@ -78,6 +78,8 @@ export interface Objective { /** a climb or a leap on the way, by the names of i
   /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
   offstage?: string[]; seats?: Record<string, string>; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
   /** dialogue: all of it on the telephone */
+  /** when the step is done the picture goes dark and he stands there: the way between is not shown */
+  cutTo?: string;
   voice?: boolean;
   /** switch_to: the change of lead happens by itself, as this kind of cut */
   cut?: string;
@@ -304,6 +306,8 @@ export interface MissionHost {
   /** a named point of a climb (interiors' traversal marks), when the building it is on stands and is loaded */
   climb?(name: string): Hop | null;
   /** through a way the city does not have between two buildings: black, and he stands at that slot of the other room. False: it could not be built */
+/** dark, and he stands there, out of his car (Objective.cutTo) */
+  carryTo?(x: number, z: number): Promise<boolean>;
   takeTo?(room: string, slot: string): Promise<boolean>;
   /** gameplay retry (request 20): a checkpoint at mission start, cleared on pass; mid-objective saves gameplay throttles */
   checkpoint?(): void;
@@ -1123,7 +1127,10 @@ export class MissionRuntime {
     if (end === 'rivalFirst') { if (!this.applied.has(`${a.def.id}|${o.id} race`)) { this.apply(`${o.id} race`, { ...o.race?.onLose, items: [] }); this.applied.set(`${a.def.id}|${o.id} race`, { flags: o.race?.onLose?.setFlags ?? [], rel: {}, items: [], money: 0, at: a.idx }); this.host.notify('They got there first'); } a.lostRace = true; this.host.agentEnd?.('ambient'); /* he does not stand in the lane before the finish: whoever came second could not reach it (M3) */ }
     else if (end === 'done') {
       const nx = a.def.objectives[a.idx + 1], stays = c.kind !== 'race' && c.kind !== 'shake' && c.spec.body === 'foot' && (nx?.type === 'dialogue' || nx?.type === 'photo');
-      this.host.agentEnd?.(stays ? 'hold' : c.kind === 'catch' ? 'remove' : 'ambient'); this.heldAgent = stays ? c.spec.who : null; a.chase = undefined; this.next();
+      this.host.agentEnd?.(stays ? 'hold' : c.kind === 'catch' ? 'remove' : 'ambient'); this.heldAgent = stays ? c.spec.who : null; a.chase = undefined;
+      // the rest of the way is not shown: dark, and he is where it goes on
+      const on = o.cutTo ? this.where(o.cutTo) : null;
+      if (on && this.host.carryTo) { a.busy = true; const idx = a.idx; void this.host.carryTo(on.x, on.z).catch((e) => { console.error('[mission] cutTo', e); return false; }).then(() => { if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); }); } else this.next();
     } else if (end) this.fail(end === 'spotted' ? 'Spotted' : end);
     return true;
   }

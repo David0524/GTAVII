@@ -1890,6 +1890,16 @@ async function main() {
           return player.active;
         } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
       },
+      // the picture goes dark, and he is there: the rest of a way nobody needs to see (the ice truck from W 33rd to the dock, M15)
+      carryTo: async (x, z) => {
+        const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 0.5s';
+        document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1'; const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+        try {
+          await wait(550); if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); }
+          player.teleport(x, heightAt(x, z) + 0.2, z, player.heading); placeAt(); for (let t = 0; !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
+          return player.active;
+        } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
+      },
       switchLead: async (lead, to, cut, room) => {
         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';

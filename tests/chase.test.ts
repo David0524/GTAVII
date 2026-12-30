@@ -173,3 +173,9 @@ test('where the roofs stand the street door round the corner is no way out, and 
     Object.assign(r.p, { x: q.x, y: 0, z: q.z }); r.run(3); assert.equal(r.cur(), 'o5', 'over the roofs and in');
   }
 });
+
+test('a drive behind a truck ends with the dark, and he stands where it goes on; the next step waits for it (M15 o7)', async () => {
+  const def = read('content/missions/brownout.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o7'), end = at('W 33rd St & 9th Ave')!, r = rig(def, () => st({ x: end.x, z: end.z, distance: 12, state: 'arrived', visible: true })), host = (r.rt as unknown as { host: MissionHost }).host, to: number[][] = []; let go = () => {};
+  host.carryTo = (x, z) => { to.push([x, z]); return new Promise((y) => { go = () => y(true); }); }; Object.assign(r.p, end, { inCar: true }); r.rt.begin(def, k); r.run(6);
+  const w = at('loc.varelas_loft')!; assert.deepEqual(to, [[w.x, w.z]], 'once, to the dock'); assert.equal(r.cur(), 'o7', 'still dark'); go(); await new Promise((y) => setImmediate(y)); assert.equal(r.cur(), 'o8');
+});
