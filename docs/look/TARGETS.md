@@ -130,7 +130,7 @@ Share of light given back, for base color textures without baked light or shade.
 
 ## Street in open shade by day (30 December, Fifth and W 23rd after rain, 18:10, sun 24 degrees)
 
-Middle value of the street band (44 to 67 % of the picture's height) in 17 daylight reference photographs: mostly 90 to 145 of 255. The game: 69.
+Middle value of the street band (44 to 67 % of the picture's height) in 15 daylight reference photographs: 11 of them between 87 and 145 of 255. The game: 69.
 The same street with the eye opened further (light only, nothing else changed; the sky stays as it is; board `day_shade_eye.jpg`, top +0, bottom +1.1):
 
 | stops more | street band 5/25/50/75/95 % | wall in the sun | sidewalk in shade |
