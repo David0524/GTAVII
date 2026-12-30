@@ -57,7 +57,7 @@ function corbels(a: number, b: number, ya: number, yb: number, d = 0) {
 }
 /** a parapet of open diamonds between two rails, along a line; `d`: its middle */
 function parapet(a: number, b: number, ya: number, yb: number, d: number) {
-  if (L === 2) { stone(W, 0.9); K.poly('limestone_smooth', [[a, ya, d], [b, yb, d], [b, yb + 1, d], [a, ya + 1, d]], [0, 0, 1]); return; }
+  if (L === 2) { stone(W, 0.9); K.poly('limestone_smooth', [[a, ya - 0.5, d], [b, yb - 0.5, d], [b, yb + 1, d], [a, ya + 1, d]], [0, 0, 1]); return; }
   const rail = (y: number, h: number, o: number) => { const F = (z: number): V3[] => [[a, ya + y, z], [b, yb + y, z], [b, yb + y + h, z], [a, ya + y + h, z]], f = F(d + o), r = F(d - o); stone(W, 1); K.poly(SM(), f, [0, 0, 1]); stone(W, 0.85); K.poly(SM(), [...r].reverse(), [0, 0, -1]); stone(W, 1.12); K.poly(SM(), [f[3], f[2], r[2], r[3]], [0, 1, 0]); stone(W, 0.5); K.poly(SM(), [r[0], r[1], f[1], f[0]], [0, -1, 0]); };
   rail(0, 0.22, 0.24); rail(0.78, 0.24, 0.22); const n = Math.max(2, Math.round((b - a) / (L ? 0.9 : 0.62))), w = (b - a) / n; stone(W, 0.95); for (let i = 0; i < n; i++) { const x = a + i * w, y = ya + ((yb - ya) * i) / n, y2 = ya + ((yb - ya) * (i + 1)) / n, m = (y + y2) / 2; for (const [p, q] of [[[x, y + 0.5, d], [x + w / 2, m + 0.8, d]], [[x + w / 2, m + 0.8, d], [x + w, y2 + 0.5, d]], [[x, y + 0.5, d], [x + w / 2, m + 0.2, d]], [[x + w / 2, m + 0.2, d], [x + w, y2 + 0.5, d]]] as [V3, V3][]) K.bar(SM(), p, q, 0.13); }
 }
