@@ -11,6 +11,9 @@
    "reveal": [
     "sight"
    ],
+   "mapIds": [
+    3742
+   ],
    "hours": [
     "07:00",
     "01:00"
@@ -82,6 +85,9 @@
    "reveal": [
     "sight"
    ],
+   "mapIds": [
+    900038
+   ],
    "hours": [
     "10:00",
     "21:00"
@@ -108,9 +114,78 @@
    "reveal": [
     "sight"
    ],
+   "mapIds": [
+    3272
+   ],
    "hours": [
     "11:00",
     "03:00"
+   ]
+  },
+  {
+   "id": "map.the_soft_shoulder",
+   "source": "shopsign.the_soft_shoulder",
+   "cat": "bar",
+   "name": "The Soft Shoulder",
+   "at": "9th Ave & W 29th St",
+   "note": "Truckers' bar",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.the_eighth_hour",
+   "source": "shopsign.the_eighth_hour",
+   "cat": "bar",
+   "name": "The Eighth Hour",
+   "at": "9th Ave & W 37th St",
+   "note": "Bar. Opens at 8 a.m.",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.black_tulip",
+   "source": "shopsign.black_tulip",
+   "cat": "bar",
+   "name": "Black Tulip",
+   "at": "W 30th St & 7th Ave",
+   "note": "The flower men's bar",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.leaving_town_clothes",
+   "source": "shopsign.leaving_town_clothes",
+   "cat": "clothes",
+   "name": "Leaving Town Clothes",
+   "at": "8th Ave & W 41st St",
+   "note": "Shirts for the bus",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.big_enough_shoes",
+   "source": "shopsign.big_enough_shoes",
+   "cat": "clothes",
+   "name": "Big Enough Shoes",
+   "at": "W 32nd St & Broadway",
+   "note": "Sizes 12 to 16",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.bannermoor_hats",
+   "source": "shopsign.bannermoor_hats",
+   "cat": "clothes",
+   "name": "Bannermoor Hats",
+   "at": "W 32nd St & 6th Ave",
+   "note": "Hats, cleaned, blocked",
+   "reveal": [
+    "sight"
    ]
   },
   {
