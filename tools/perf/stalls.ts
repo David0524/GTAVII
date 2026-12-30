@@ -60,7 +60,7 @@ await page.evaluate(() => { const g = window as any, T = g.__T74, N = T.renderer
     const t = performance.now(), out = orig.call(this, ro, y), ms = performance.now() - t, m = ro.material, src = m?.isShadowPassMaterial ? T.renderer._currentSourceMaterial : null, names: string[] = []; for (let p = ro.object; p; p = p.parent) if (p.name) names.unshift(p.name);
     const code = `${out.vertexShader}\u0000${out.fragmentShader}`, first = codes.get(code), what = `${src ? '[shadow] ' + (src.name || src.type) : m?.name || m?.type} @ ${names.slice(0, 3).join('/') || ro.object?.type}`;
     log.push({ t, ms, what, sameKey: keys.has(key), sameCode: first ? first : null, single: !N.nodeBuilderCache.has(key), attrs: Object.keys(ro.geometry?.attributes ?? {}).sort().join('+'), len: code.length }); keys.add(key); if (!first) codes.set(code, what); return out; }; });
-say('loaded');
+say('loaded, interiors ' + await page.evaluate('!!window.__T74.interiors'));
 for (let round = 1; round <= ROUNDS; round++) for (const st of ST) {
   const from = LEN * (st + 0.3) / 4, P = Array.from({ length: Math.ceil(PACE * SEC / 0.1) + 1 }, (_, i) => along(from + i * 0.1));
   await page.evaluate((q) => (window as any).__T74.setCamera(...q), P[0]); for (let n = 0, end = Date.now() + 180_000; n < 3 && Date.now() < end;) { n = (await page.evaluate(FRONTS) as { ready: boolean }).ready ? n + 1 : 0; await new Promise((r) => setTimeout(r, 700)); }

@@ -48,7 +48,7 @@ let failed = false;
 try {
   await page.goto(`${base}/?webgl=1&quality=${Q}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&time=13:00&cam=${pose(0, false).join(',')}`);
   await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('window.__drop = true'); await page.evaluate('Promise.race([__T74.whenIdle(), new Promise((r) => setTimeout(r, 120000))])');
-  await new Promise((r) => setTimeout(r, 45_000)); await fronts(); await sample('start', true);
+  await new Promise((r) => setTimeout(r, 45_000)); await fronts(); say('interiors ' + await page.evaluate('!!window.__T74.interiors') + ' (a start with title=0 can come up without them, and is lighter: 15X, 12-30)'); await sample('start', true);
   for (let n = 1; n <= ROUNDS; n++) for (const back of [false, true]) {
     const a = Date.now(); let next = a + 15_000;
     for (;;) { const m = (Date.now() - a) / 1000 * PACE; if (m >= LEN) break; await page.evaluate((p) => (window as any).__T74.setCamera(...p), pose(back ? LEN - m : m, back)); await new Promise((r) => setTimeout(r, 100)); if (Date.now() > next) { next += 15_000; await sample(`${n}${back ? ' back' : ' out'} ${Math.round(back ? LEN - m : m)} m`); } }
