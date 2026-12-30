@@ -1,6 +1,6 @@
 # Buildings changed from the research (batch: all)
 
-Written by research.ts. 95 gone, 190 new, 65 with a new outline, 29 with a new height.
+Written by research.ts. 95 gone, 191 new, 65 with a new outline, 29 with a new height.
 
 | Block | Building | Address | Change |
 |---|---|---|---|
@@ -87,10 +87,8 @@ Written by research.ts. 95 gone, 190 new, 65 with a new outline, 29 with a new h
 | 773 | 920164 | 234 Seventh Avenue (now part of 232 Seventh Avenue) | new, 8 m, in place of 1780 |
 | 773 | 920165 | 236 Seventh Avenue (now part of 232 Seventh Avenue) | new, 8 m, in place of 1780 |
 | 774 | 920054 | 280-284 Eighth Avenue, corner of W 24th | new, 4.6 m, on an empty lot |
-| 775 | 2409 |  | gone |
 | 775 | 920055 | 306 Eighth Avenue (now part of the new 306) | new, 8.5 m, on an empty lot |
 | 775 | 920056 | 320 Eighth Avenue, corner of W 26th (now part of 306) | new, 9.8 m, on an empty lot |
-| 775 | 920166 | 276-278 Seventh Avenue, corner of W 26th (tax address 200 W 26th) | new, 4.5 m, in place of 2409 |
 | 778 | 4036 |  | gone |
 | 778 | 4059 |  | gone |
 | 778 | 920039 | 225-227 West 28th Street | new, 9.8 m, in place of 4036 |
@@ -123,6 +121,9 @@ Written by research.ts. 95 gone, 190 new, 65 with a new outline, 29 with a new h
 | 797 | 920062 | 201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 2 of 4 | new, 14.9 m, on an empty lot |
 | 797 | 920063 | 201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 3 of 4 | new, 14.9 m, on an empty lot |
 | 797 | 920064 | 201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 4 of 4 | new, 15.8 m, on an empty lot |
+| 798 | 240 |  | gone |
+| 798 | 920107 | 143-145 West 22nd Street (now part of 133 West 22nd) | new, 15 m, in place of 240 |
+| 798 | 920108 | 139-141 West 22nd Street (now part of 133 West 22nd) | new, 15 m, in place of 240 |
 | 799 | 1233 |  | gone |
 | 799 | 920168 | 229-233 Seventh Avenue | new, 25.5 m, in place of 1233 |
 | 800 | 3395 |  | gone |
@@ -402,6 +403,7 @@ Written by research.ts. 95 gone, 190 new, 65 with a new outline, 29 with a new h
 | 763 | 3809 | 342-344 West 40th Street: height 22 m is assumed |
 | 773 | 272 | 238-240 Seventh Avenue, corner of W 24th Street (today 200 West 24th): height 15 m is assumed |
 | 775 | 301, 920057, 920058 | West 26th Street near Eighth Avenue, old lot 77 (now part of 306 Eighth Avenue): ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2; West 26th Street near Eighth Avenue, old lot 78 (now part of 306 Eighth Avenue): ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2 |
+| 775 | 2409, 920166 | exteriors gave 2409 a shape |
 | 777 | 1200 | 220 W 28th: the map's 46.6 m stands, measured before the storey was added (research 1); the filing's 34.7 m is wrong |
 | 778 | 4060, 920042, 920043 | 215 West 28th Street (number by position): ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2; 213 West 28th Street (number by position): ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2 |
 | 780 | 1454 | 410 EIGHTH AVENUE: old height 12.2 m waits with its group or exteriors' shape |
@@ -410,7 +412,6 @@ Written by research.ts. 95 gone, 190 new, 65 with a new outline, 29 with a new h
 | 784 | 4129, 920021 | 245-247 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4129: about 217 of 420 m2; exteriors gave 4129 a shape |
 | 788 | 3493 | 214 W 39th: 36.6 m is too low for its floors and no photograph shows the front (research 2); the map's height until then |
 | 788 | 3493 | 214 W 39th: 36.6 m is too low for its floors and no photograph shows the front (research 2); the map's height until then |
-| 798 | 240, 920107, 920108 | 143-145 West 22nd Street (now part of 133 West 22nd): ground under the replaced building stays empty, its other houses are not outlined yet: 240: about 122 of 598 m2; 139-141 West 22nd Street (now part of 133 West 22nd): ground under the replaced building stays empty, its other houses are not outlined yet: 240: about 122 of 598 m2 |
 | 798 | 2435 | about 125 West 22nd Street (now part of 125 West 22nd): height 4.5 m is assumed |
 | 799 | 1917, 920173 | exteriors gave 1917 a shape |
 | 799 | 4037 | 140 West 24th Street (old lot 63): height 11.5 m is assumed |
