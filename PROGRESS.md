@@ -951,6 +951,14 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **The wait for the near street** never gives up before 12 pictures (60 s at the very most). For 60 pictures after giving up, builds get half of each picture's time instead of 15 %.
 - **Openings in the ground** past a chunk's edge count for a room's floor laid across it (interiors' patch, Grand Central's ticket offices).
 
+## 9.5.2 (2026-12-30): a trip across town on High and Ultra; shop boards with the rooms' names
+- **Trip** (W 23rd, Greeley Square, Broadway & 38th, Times Square & 44th, back) on the joined game, WebGPU: High at noon, Ultra at noon, Ultra at 22:30 in rain. All 15 stops settled, 0 graphics errors, nothing lost. Pictures: `shots/v095/board_*.jpg`. A software card, so it proves no frame times.
+- **Memory** stays level from stop to stop (page 3.0 to 5.2 GB, graphics process up to 8.6 GB on Ultra, on the software card). The High run the kernel killed earlier had the tests running beside it.
+- **New game:** near fronts at control 16 of 16 on Ultra (1 of 15 on c96fa64fc) and 16 of 16 on High; the first picture seen has 6 of 6 on both.
+- **Open:** on High at New game WebGPU refused `veh-shared-signs` (a buffer where the layout has a sampler): lettering and plates of near cars not drawn there. Once in one run; not on Ultra, not on the trips. Dry ground under an awning in rain has too hard an edge.
+- **Map:** 511 to 517 Ninth three floors, 11.5 m (were 22 and 15 m); outlines not proven, still one per pair.
+- **Shop boards** take the name from interiors' `shopfronts.json` when it is there.
+
 ## 9.5.1 (2026-12-30): records of the last days; every frame has a picture
 - **Empty picture in play:** auto-quality's "no glow" step rebuilt the post passes in play and they waited in the link queue. A full-screen pass never waits now, and the glow switches without a rebuild (loading's fix, 8c61db540). Proof: loading 8 starts on High, 0 empty frames; here on the joined game 6 more, 0 empty (`tools/load/emptyFrame.ts`).
 - **A link counts as given up** only after 15 s and 40 pictures: slow machines gave up fronts that were still linking.
