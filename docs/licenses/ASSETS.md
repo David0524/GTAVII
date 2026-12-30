@@ -221,6 +221,8 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 
 ### Approved to adopt (passes the gate)
 
+(Since then 100STYLE and ACCAD are in the game; CMU is not. What ships for people today, file by file: [CHARACTERS.md](CHARACTERS.md).)
+
 | Asset | Licence | Key clause (source) | Plan |
 |---|---|---|---|
 | CMU Graphics Lab Motion Capture Database | free use | mocap.cs.cmu.edu FAQ: "may be copied, modified, or redistributed without permission"; home: "may include this data in commercially-sold products, but you may not resell this data directly" | cutscene body performance (retargeted); never sold as an animation pack |
