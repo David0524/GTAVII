@@ -289,3 +289,9 @@ test('a stop over a brawl leaves the revolver on the hip, one over a shooting br
   }
   assert.equal(rig().g.policeSys.gunsOut({ report: null }), false);
 });
+
+test('stopped with money on him: he can pay, or hold the button and give himself up', () => {
+  const r = shooting(); r.until(() => r.has('police', 'stop'), 400); assert.ok(r.until(() => r.g.contextAction()?.kind === 'surrender', 40) >= 0, 'offered while they walk up to him'); assert.ok(r.until(() => r.g.contextAction()?.kind === 'payOff', 40) >= 0); const a = r.g.contextAction()!;
+  assert.equal(a.kind, 'payOff'); assert.equal(a.alt?.kind, 'surrender'); assert.equal(a.alt?.label, 'Hands up'); assert.equal(r.g.nearestInteractable()?.alt?.label, 'Hands up');
+  r.g.doAltContextAction(); assert.equal(r.g.suspect()!.surrendered, true); assert.ok(r.until(() => r.has('police', 'arrested') || r.has('arrested'), 20) >= 0, 'and they take him in');
+});
