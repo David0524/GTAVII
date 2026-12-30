@@ -19,7 +19,7 @@ import { hasLampField, lampIrradiance, lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
 import { heightAt } from '../../shared/terrain';
 import { A_MIN, A_STOPS, BACK, LEAN, type GiLight } from './relight';
-import { BOXES, eyeStops, FADE_W, footprint, Lead, nightStops, placeAt, RADIUS, TEX, type Box, type BoxName, type Place } from './window';
+import { BOXES, eyeStops, hasLight, sampleBox, sampleGround, FADE_W, footprint, Lead, nightStops, placeAt, RADIUS, TEX, type Box, type BoxName, type Place } from './window';
 import { GROUND_MIN, GROUND_RANGE } from './format';
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -123,6 +123,8 @@ export class BakedLight {
 
   /** radiance of a lit shop window at night (scene units): about 1.2 on the pavement a metre out, half a lamp's pool */
   shopGain = 2;
+  /** 0 takes the windows' and signs' direct light out of the volume and leaves what they bounce (blocks baked from 2026-12-30 on): for a renderer that lights with them itself */
+  shopsDirect = 1;
 
   private constructor(private atmosphere: Atmosphere, private base: string, readonly blocks: BlockInfo[]) {
     this.light = new GiLightSource(this);
@@ -239,17 +241,19 @@ export class BakedLight {
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
-    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-2 - A.state.sunElevation) / 9), shops: this.shopGain * A.state.lightsOn, dark: this.powerCuts?.() };
+    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-2 - A.state.sunElevation) / 9), shops: this.shopGain * A.state.lightsOn, shopsDirect: this.shopsDirect, dark: this.powerCuts?.() };
   }
   /**
    * Which parts of town are without power now (engine's PowerGrid; main.ts sets it): rectangles with the level they end at, not the flicker's.
    * What changes goes up in one piece as soon as the worker has it, not over a second of slices.
    */
   powerCuts: (() => readonly { readonly rect: readonly [number, number, number, number]; readonly level: number }[]) | null = null;
+  /** how far the eye is already open for a street without power, 0..1 (PowerGrid.adapted, which opens it by 1.5 stops itself): the night's own opening gives way to it */
+  eyeOpen: (() => number) | null = null;
   private dark = ''; private snap = false;
   private moved(a: GiLight, b: GiLight) {
     const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
-    return Math.max(d(a.sky, b.sky, 1), d(a.sun, b.sun, 0.15), Math.abs(a.lamps - b.lamps) * 0.1, Math.abs((a.skyFade ?? 0) - (b.skyFade ?? 0)) * b.sky[1]) / lv > this.threshold || (b.sun[1] > 1e-3 && Math.abs(a.minutes - b.minutes) > 3);
+    return Math.max(d(a.sky, b.sky, 1), d(a.sun, b.sun, 0.15), Math.abs(a.lamps - b.lamps) * 0.1, a.shopsDirect !== b.shopsDirect ? 1e3 : 0, Math.abs((a.skyFade ?? 0) - (b.skyFade ?? 0)) * b.sky[1]) / lv > this.threshold || (b.sun[1] > 1e-3 && Math.abs(a.minutes - b.minutes) > 3);
   }
   /** mix again now, whatever has changed (after a gain or a new bake: tools/gi) */
   refresh() { this.last = null; }
@@ -323,14 +327,25 @@ export class BakedLight {
       this.evT = 0.2; const e = cam.matrixWorld.elements, p = cam.position, L = this.last;
       // where one stands, and up to 12 m along the view
       const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]);
+      this.faceWant = on && this.faceStop && this.face ? this.faceStop * smooth01((this.face.share - 1 / 6) * 12) * this.shadeAt(this.face.p) : 0;
       // (while a new mix goes up, which is every few minutes of game time, it holds what it had: going to 0 dipped the exposure for a second each time)
       if (!on || !this.pending) this.evWant = on && L && this.openBits ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * this.sunAhead(e, p))
         + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
-    this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
-    return 2 ** this.ev;
+    this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1)); this.faceEv += (this.faceWant - this.faceEv) * (1 - Math.exp(-dt / 0.4)); // (within a second)
+    return 2 ** (this.faceEv + this.ev * (1 - (this.eyeOpen?.() ?? 0) * this.atmosphere.state.lightsOn));
   }
-  private evWant = 0;
+  private evWant = 0; private faceWant = 0; private faceEv = 0;
+  /** a talk in play, close up: the middle of the face (world) and the part of the picture's height it fills. Never in a cutscene, which has its own face light */
+  face: { p: readonly [number, number, number]; share: number } | null = null;
+  /** ?facestop=1: stops more for such a face when it stands in shade (look critic, 2026-12-30); 0, the default, is off */
+  faceStop = Number(new URLSearchParams(globalThis.location?.search ?? '').get('facestop') ?? 0) || 0;
+  /** how far a point stands in open shade by day, 0..1: 0 in the sun, at night and where nothing is baked; 1 from three stops under level open ground */
+  shadeAt(p: readonly [number, number, number]): number {
+    const L = this.last, t = this.tex?.image.data as Uint8Array | undefined; if (!L || !this.place || !t || !hasLight(t, BOXES.near, p[0], p[2])) return 0;
+    const Y = (c: readonly number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, d = this.atmosphere.sunDir, day = 1 - this.atmosphere.state.lightsOn; if (day <= 0 || Y(L.sun) < 1e-3 || this.sunAt?.(p[0], p[1], p[2], d)) return 0;
+    const open = Y(L.sun) * Math.max(0, d.y) + Y(L.sky), E = Y(sampleBox(t, BOXES.near, p[0], Math.max(1, p[1] - sampleGround(t, BOXES.near, p[0], p[2])), p[2], [0, 0, 0])); return day * smooth01((Math.log2(open / Math.max(E, 1e-4)) - 1.5) / 1.5);
+  }
   /** a slab of the pending volume straight into the texture (three only uploads a 3D texture whole: 14 MB in one frame) */
   private upload(renderer: THREE.WebGPURenderer, whole = false) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

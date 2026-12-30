@@ -8,8 +8,9 @@ import { makeTable, surfelLookup } from '../tools/gi/surfels';
 import { splice, unbake } from '../tools/gi/patch.mts';
 import { encodeFile } from '../tools/gi/encode.mts';
 import { affected, differences } from '../tools/gi/rebake.mts';
-import { spillOf } from '../tools/gi/scene.mts';
-import { areaLight, kelvin, tubeLumens } from '../tools/gi/lights.mts';
+import { shopNight, spillOf } from '../tools/gi/scene.mts';
+import { areaLight, kelvin } from '../tools/gi/lights.mts';
+import { listed, litPanels, tubeLumens } from '../tools/gi/signLights.mts';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -137,4 +138,16 @@ test('rebake: two maps compared give what is new, gone, redrawn or of another he
 test('light list: a white has its temperature, a colour has none; a marquee gives what its area and brightness say', () => {
   near(kelvin([1, 1, 1])!, 6500, 150); assert.ok(kelvin([1, 0.56, 0.21])! < 3600); assert.ok(Math.abs(tubeLumens([1, 0, 0]) - 128) < 1 && Math.abs(tubeLumens([0, 1, 0]) - 689) < 1 && tubeLumens([1, 1, 1]) === 590 && tubeLumens([0.25, 0.45, 1]) > 300, 'red neon gives a fifth of green'); assert.equal(kelvin([1, 0.1, 0.08]), null); assert.equal(kelvin([0.2, 0.4, 1]), null);
   const m = areaLight({ x: 0, y: 4, z: 0, u: [5, 0, 0], v: [0, 0, 2], n: [0, -1, 0], rgb: [3.2, 3.2, 3.2] }, false); assert.equal(m.kind, 'marquee_underside'); near(m.luminance_cd_m2, 208, 1); near(m.lumens, Math.PI * 208 * 40, 200);
+});
+
+test('lit signs: a pane of glowing glass is a light once, a bulb is none, a listed one is left out', () => {
+  const quad = (x: number, w: number, h: number) => ({ position: [x, 4, 0, x + w, 4, 0, x + w, 4 + h, 0, x, 4 + h, 0], normal: [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], uv: [], color: Array(12).fill(0.3), index: [0, 1, 2, 0, 2, 3] }), a = quad(0, 1.4, 1.1), b = quad(3, 0.1, 0.1);
+  const two = { position: [...a.position, ...b.position], normal: [...a.normal, ...b.normal], uv: [], color: [...a.color, ...b.color], index: [...a.index, ...b.index.map((i) => i + 4)] }, p = litPanels(two as never);
+  assert.equal(p.length, 1); assert.ok(Math.abs(p[0].x - 0.7) < 0.01 && Math.abs(Math.hypot(...p[0].u) - 0.7) < 0.01 && Math.abs(Math.hypot(...p[0].v) - 0.55) < 0.01 && p[0].n[2] === 1);
+  assert.ok(listed(p[0], [{ ...p[0], z: 0.2 }])); assert.ok(!listed(p[0], [{ ...p[0], x: 5 }]) && !listed(p[0], [{ ...p[0], n: [0, 0, -1] }]));
+});
+
+test("a shop's baked light by its hours: always on is 1, a bar burns, of the ordinary ones some are nearly dark", () => {
+  assert.deepEqual(shopNight(0.9, 2), [1, 1, 1]); const Y = (c: number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, all = Array.from({ length: 200 }, (_, i) => Y(shopNight(0.7 + i / 400, 0))), bars = Array.from({ length: 200 }, (_, i) => Y(shopNight(0.7 + i / 400, 1)));
+  assert.ok(Math.min(...bars) > 0.35 && Math.max(...all) < 1.5); const dark = all.filter((v) => v < 0.3).length / 200; assert.ok(dark > 0.2 && dark < 0.5, `${dark}`);
 });

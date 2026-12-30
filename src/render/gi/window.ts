@@ -67,7 +67,7 @@ export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, 
       const bl = sunBlend(h.sunKeys, L.minutes), li = (n: string) => h.layers.findIndex((l) => l.name === n), use: [number, number, number, number, boolean][] = []; let first = 99; // from here on: lamps and windows
       const add = (n: string, r: number, gg: number, bb: number, sun = false) => { const i = li(n); if (i >= 0 && layers[i]) use.push([i, r, gg, bb, sun]); };
       if (L.sun[1] > 1e-5) { add(`sun${bl.i}`, L.sun[0] * (1 - bl.t), L.sun[1] * (1 - bl.t), L.sun[2] * (1 - bl.t), true); if (bl.t > 0) add(`sun${bl.j}`, L.sun[0] * bl.t, L.sun[1] * bl.t, L.sun[2] * bl.t, true); }
-      first = use.length; if (L.lamps > 0) add('lamps', L.lamps, L.lamps, L.lamps); if (L.shops) add('shops', L.shops, L.shops, L.shops);
+      first = use.length; if (L.lamps > 0) add('lamps', L.lamps, L.lamps, L.lamps); if (L.shops) { add('shops', L.shops, L.shops, L.shops); const d = L.shops * (L.shopsDirect ?? 1); if (d > 0) add('shopsDirect', d, d, d); }
       const skyB = li('skyB'), pk = use.map((u) => h.layers[u[0]].peak / 65025), skyPk = skyB >= 0 && layers[skyB] ? h.layers[skyB].peak / 65025 : 0;
       const rank = ranks(mask, gx * gy), power = L.dark?.length ? Float32Array.from({ length: gx * gz }, (_, q) => powerOf(L.dark, g.origin[0] + (q % gx) * g.cell[0], g.origin[2] + Math.floor(q / gx) * g.cell[2])) : null;
       for (let k = k0; k < k1; k++) for (let j = 0; j < Math.min(gy, ny); j++) {
@@ -148,6 +148,10 @@ export function sampleGround(tex: Uint8Array, B: Box, x: number, z: number): num
   const [fx, fz] = wrapped(B, x, z), i = Math.floor(fx), k = Math.floor(fz), u = fx - i, v = fz - k, y = B.name === 'near' ? TEX.groundNear : TEX.groundFar, at = (a: number, b: number) => tex[(((B.base[2] + b) * TEX.h + y) * TEX.w + a) * 4];
   return groundOf((at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v);
 }
+/** does the box hold baked light in the column at world x, z? (outside a baked block its light is zero, which is no darkness) */
+export function hasLight(tex: Uint8Array, B: Box, x: number, z: number): boolean {
+  const [fx, fz] = wrapped(B, x, z), y = B.name === 'near' ? TEX.groundNear : TEX.groundFar; return tex[(((B.base[2] + Math.round(fz)) * TEX.h + y) * TEX.w + Math.round(fx)) * 4 + 1] > 127;
+}
 /** irradiance at world x, z and height above ground y, normal n */
 export function sampleBox(tex: Uint8Array, B: Box, x: number, y: number, z: number, n: number[]): [number, number, number] {
   const [fx, fz] = wrapped(B, x, z), fy = Math.min(B.dims[1] - 1, Math.max(0, (y - B.y) / B.cell[1])), f = [fx, fy, fz], i0 = f.map(Math.floor), q: number[] = Array(12).fill(0);
@@ -191,12 +195,12 @@ export function eyeStops(tex: Uint8Array, open: Uint8Array, at: Place, points: n
 }
 /**
  * How far the eye opens at night, in stops: from the light on the ground along the view, the live lamps included (the volume holds only their bounce), so a lit
- * street stays as it is and a dark park or side street opens up, `max` at most. `lamps` are lampField.ts's, `k` their intensity; the falloff is lampLight.ts's.
+ * street stays as it is and a dark park or side street opens up, `max` at most. Points without a bake don't count: read as pitch dark, they held the eye wide open in most of the city (look critic, 2026-12-30). `lamps` are lampField.ts's, `k` their intensity; the falloff is lampLight.ts's.
  */
 export function nightStops(tex: Uint8Array, at: Place, points: number[][], lamps: { x: number; y: number; z: number; kind: number }[], k: number, max = 1.5): number {
   const B = BOXES.near, f = footprint(at, 'near'); let sum = 0, n = 0;
   for (const [x, , z] of points) {
-    if (x < f[0] || x > f[2] || z < f[1] || z > f[3]) continue; const g = sampleGround(tex, B, x, z), c = sampleBox(tex, B, x, 0.5, z, [0, 1, 0]); let E = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+    if (x < f[0] || x > f[2] || z < f[1] || z > f[3] || !hasLight(tex, B, x, z)) continue; const g = sampleGround(tex, B, x, z), c = sampleBox(tex, B, x, 0.5, z, [0, 1, 0]); let E = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
     for (const l of lamps) { const dx = l.x - x, dz = l.z - z, R = l.kind === 2 ? INCANDESCENT_RANGE : LAMP_RANGE; if (dx * dx + dz * dz > R * R) continue; const h = Math.max(0.5, l.y - g), d2 = dx * dx + dz * dz + h * h, c2 = (h * h) / d2, w = Math.max(0, 1 - (d2 / (R * R)) ** 2) ** 2; E += (k * (l.kind === 2 ? INCANDESCENT_GAIN * (0.5 + 0.5 * c2) : 0.05 + 0.95 * c2) * Math.sqrt(c2) * w) / d2; }
     sum += Math.log2(Math.max(E, 1e-3)); n++;
   }

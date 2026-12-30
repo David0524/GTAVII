@@ -4,9 +4,9 @@ For our own renderer. Plain data, one light per line, made by `tools/gi/lights.m
 
 | File | Area | Lights | Made from |
 |---|---|---|---|
-| `content/lights/fifth_w23.json` | Fifth Avenue and W 23rd, x -300..60, z -130..40 | 286 | this branch |
+| `content/lights/fifth_w23.json` | Fifth Avenue and W 23rd, x -300..60, z -130..40 | 285 | this branch |
 | `content/lights/w42nd.json` | W 42nd, x -1004..-560, z -1600..-1480 | 511 | exteriors-42nd-74 533f4673e |
-| `content/lights/times_square.json` | Times Square, x -720..-520, z -2052..-1600 | 689 | exteriors-timessq-74 17de0faf5 |
+| `content/lights/times_square.json` | Times Square, x -720..-520, z -2052..-1600 | 731 | exteriors-timessq-74 17de0faf5 |
 
 The last two come from branches that are not in integration yet. Make them again when they are:
 `npx tsx tools/gi/lights.mts --name w42nd --box -1004,-560,-1600,-1480`
@@ -20,6 +20,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 | `id` | made from the position; changes only if the light moves |
 | `kind` | `street_lamp_mercury`, `street_lamp_sodium`, `park_globe`, `shop_window`, `marquee_underside`, `floodlit_board`, `lit_sign`, `colored_sign`, `neon_letters`, `lightbox`, `window_neon`, `lamp_globe` |
 | `on` | when it burns in the real street: `dusk` (dusk to dawn) or `shop_hours`. Today's game has one switch for everything, dusk to dawn. Nothing is marked as blinking: the lists the signs come from don't say which do |
+| `closes`, `after_closing` | shop windows of kit 1.5: the time this shop turns its lights down, as the game draws it (null: never), and the share that burns on. The other fields are for the open shop |
 | `shape` | `lamp` (a street lamp's head), `sphere` or `rectangle` |
 | `position` | middle of the light |
 | `normal`, `half_width`, `half_height` | a rectangle's direction and half sides as vectors; it shines on the normal's side only |
@@ -34,7 +35,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 
 ## Where the numbers come from
 
-**Looked up** means a published figure, **estimate** means mine. Change the constants at the top of `lights.mts` and run it again.
+**Looked up** means a published figure, **estimate** means mine. Change the constants at the top of `signLights.mts` and `lights.mts` and run it again. The bake takes signs from the same place.
 
 | Light | Number | From |
 |---|---|---|
@@ -42,7 +43,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 | Mercury color | linear 0.66 : 0.90 : 0.84, listed as 4000 K | Look critic's judgment. Lamp sheets: a clear 400 W mercury lamp 5900 K, a coated one about 4000 K [1] |
 | Neon | lumens per meter of 15 mm tube at 30 mA: red 128, orange 151, gold 177, pink 259, purple 295, blue 361, turquoise 558, white 590, green 689 | Looked up: makers' initial figures [2]. Which row stands for which of our colors is my choice |
 | Neon tube length | letters 2.6 x their width each; a window sign 3.3 x its width | Estimate |
-| Lightbox | 150 cd/m² | Estimate, inside the 40 to 190 cd/m² that people found best for one sign alone [3] |
+| Lightbox, lit sign band | 250 cd/m² | Chosen by eye to match the look critic's picture of Fifth and W 23rd, inside the 100 to 450 cd/m² measured on real signs [3] |
 | Shop windows and all drawn signs | 65 cd/m² for strength 1 in today's game | Estimate: some 500 lux on goods that give back 40%. Everything else in this group keeps its ratio to the shop windows as the exteriors chats set it |
 | Marquee underside | average of the bulbs and the panel between them | As above. Check: one 11 W sign bulb gives 60 to 80 lm at about 2700 K [4] |
 | Park globe | 2850 lm, 2800 K | Estimate: one 150 W bulb |
@@ -50,7 +51,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 
 1. [Sylvania H33CD-400 data](https://www.1000bulbs.com/product/6505/MV0400-69449.html): 20,000 lm at first, 18,700 lm on average, 5900 K
 2. [Flagstaff zoning code, appendix 4](https://www.codepublishing.com/AZ/Flagstaff/html/Flagstaff10/Flagstaff1099040.html), read as lumens per foot
-3. [Lighting Research Center, commercial signs](https://www.lrc.rpi.edu/programs/solidstate/cr_commercialSigns.asp); the same page measured 100 to 450 cd/m² on red channel letters
+3. [Lighting Research Center, commercial signs](https://www.lrc.rpi.edu/programs/solidstate/cr_commercialSigns.asp): 100 to 450 cd/m² measured on red channel letters; people liked 40 to 190 best for one sign alone
 4. [Bulbs.com, 11S14 clear](https://www.bulbs.com/product/11S14C-CLEAR) and other makers' listings
 
 ## What to know before using them
