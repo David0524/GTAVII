@@ -11,14 +11,15 @@ await withServer(async (base) => {
   await p.waitForFunction(() => { const T = (window as any).__T74; return T?.ui?.cinema?.host?.actors && (T.ui.cinema.playing || T.ui.state === 'play'); }, null, { polling: 1000 }); await p.waitForTimeout(5000);
   await p.evaluate((s) => { const u = (window as any).__T74.ui; if (u.cinema.playing) u.cinema.stop(true); void u.playCutscene(s); }, id);
   await p.waitForFunction((s) => { const c = (window as any).__T74.ui.cinema; return c.playing && c.tl && c.cam && c.scene?.id === `cut.${s}` && !c.holding; }, id, { polling: 200 }); // (while it is held behind black the street is not drawn: every picture showed the first shot)
-  await p.evaluate(() => { (window as any).__T74.ui.cinema.paused = true; });
+  await p.evaluate(() => { const c = (window as any).__T74.ui.cinema; (window as any).__at = 0; c.update = () => c.seek((window as any).__at); }); // the scene's clock is ours; not a pause: a paused film is not drawn again (main.ts, heldFrames)
   for (const q of arg('--pick', '').split(',').filter(Boolean)) { const i = q.lastIndexOf(':'); await p.evaluate(([r, k]) => (window as any).__T74.ui.cinema.pick(r, Number(k)), [q.slice(0, i), q.slice(i + 1)]); }
   console.log('ready', await p.evaluate(() => (window as any).__T74.ui.cinema.tl.shots.map((s: { id: string }) => s.id).join(' ')));
   for (const s of arg('--shots', '').split(',')) {
     const [shot, t] = s.split('@'), r = await p.evaluate(async ([shot, t]) => {
-      const T = (window as any).__T74, C = T.ui.cinema, i = C.tl.shots.findIndex((q: { id: string }) => q.id === shot); if (i < 0) return null; const at = C.tl.shotStart[i] + Number(t), t0 = performance.now(); let ok = 0;
-      while (ok < 5 && performance.now() - t0 < 60_000) { C.seek(at); await new Promise((q) => setTimeout(q, 400)); ok = T.world?.idle && (T.links?.pending?.() ?? 0) === 0 ? ok + 1 : 0; }
-      C.seek(at); return `${ok >= 5 ? 'ok' : 'NOT IDLE'} ${Math.round((performance.now() - t0) / 1000)} s, lens ${C.cam.position.toArray().map((v: number) => v.toFixed(2)).join(',')}`; }, [shot, t ?? '1']);
+      const T = (window as any).__T74, C = T.ui.cinema, i = C.tl.shots.findIndex((q: { id: string }) => q.id === shot); if (i < 0) return null; const at = C.tl.shotStart[i] + Number(t), t0 = performance.now(), f0 = T.drawnFrames; let ok = 0;
+      (window as any).__at = at; const until = async (f: () => boolean, ms: number) => { const t = performance.now(); while (!f() && performance.now() - t < ms) await new Promise((q) => setTimeout(q, 100)); };
+      await until(() => T.drawnFrames > f0 + 2, 180_000); let last = T.drawnFrames; await until(() => { if (T.drawnFrames !== last) { last = T.drawnFrames; ok = T.world?.idle && (T.links?.pending?.() ?? 0) === 0 ? ok + 1 : 0; } return ok >= 5; }, 120_000);
+      return `${T.drawnFrames - f0} pictures, ${T.drawnFrames <= f0 + 2 ? 'STANDS STILL, ' : ''}links ${T.links?.pending?.()}, world ${T.world?.idle}, ${ok >= 5 ? 'ok' : 'NOT IDLE'} ${Math.round((performance.now() - t0) / 1000)} s, lens ${C.cam.position.toArray().map((v: number) => v.toFixed(2)).join(',')}`; }, [shot, t ?? '1']);
     if (r) await p.screenshot({ path: path.join(OUT, `${shot}_${t ?? '1'}.png`), timeout: 240_000 }); console.log(s, r ?? 'no such shot in this branch');
   }
   await b.close();
