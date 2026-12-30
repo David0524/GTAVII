@@ -3192,6 +3192,14 @@
     "l_end": "char.yiannis_doukas"
    }
   },
+  "dlg.m15_ice_drive": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self",
+    "l4": "self"
+   }
+  },
   "dlg.m15_ice_house": {
    "to": {
     "l1": "self",

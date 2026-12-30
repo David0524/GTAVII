@@ -17,7 +17,6 @@ MID = {  # (mission, objective): (atProgress, where)
  ("five_am", "o2c"): (0.5, "W 32nd St & 6th Ave"),
  ("margin_call", "o4b"): (0.5, "the tail drops back once; restore with them 100 m behind"),
  ("partners_meeting", "o5b"): (0.5, "the tail drops back once; restore with them 100 m behind"),
- ("brownout", "o7"): (0.5, "W 33rd St & 9th Ave"),
  ("the_march", "o2"): (0.5, "Broadway & W 32nd St"),
  ("tax_day", "o4"): (0.5, "W 42nd St & 8th Ave"), ("tax_day", "o6"): (0.5, "8th Ave & W 40th St"),
  ("independence_day", "o6"): (0.5, "8th Ave & W 38th St"),

@@ -133,7 +133,7 @@ M.append(mission(15, "mission.brownout", "Brownout", 2, 5, N, "1974-07-19", ("21
    O("o4", "dialogue", "Talk to Yiannis by the compressors", script="dlg.m15_compressors"),
    O("o5", "goto", "Ice house, 37th St & Ninth Ave", to="W 37th St & 9th Ave", radius=20),
    O("o6", "dialogue", "Buy every block of ice they have", script="dlg.m15_ice_house"),
-   O("o7", "follow", "Lead the ice truck back to W 30th St", target="vehicle_role.ice_truck", keepWithinM=80, to="loc.varelas_loft"),
+   O("o7", "follow", "Lead the ice truck down Ninth Avenue", target="vehicle_role.ice_truck", keepWithinM=80, to="W 33rd St & 9th Ave", cutTo="loc.varelas_loft", dialogue=["dlg.m15_ice_drive"]),
    O("o8", "dialogue", "Talk to the man at the dock door", script="dlg.m15_teddy_at_door")],
   ["o3", "o5", "o7"], ["mission.margin_call"], money=-300,
   rels=rel((N, "char.yiannis_doukas", 1), (N, T, 0)),

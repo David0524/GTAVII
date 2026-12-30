@@ -292,7 +292,7 @@ def left_at(m, o):
     """Where the step before a dialogue leaves the player; None when it can't be known from the data."""
     os = m["objectives"]
     for p in reversed(os[:os.index(o)]):
-        at = p.get("to") or p.get("marker") or p.get("at")
+        at = p.get("cutTo") or p.get("to") or p.get("marker") or p.get("at")
         if at:
             return at.split(", ")[0]
         if p["type"] in LOOSE or p["type"] == "chase":

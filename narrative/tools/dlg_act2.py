@@ -226,6 +226,11 @@ S("dlg.m15_ice_house", "M15 o6. The ice house, W 37th St & Ninth. Steam off the 
   (N, "charming", "My friend, my brother. All the ice you have. In Kastoria we'd call this a dowry."),
   (N, "charming", "Three thousand, cash, and your wife gets a fox stole in October. Wholesale."),
   (N, "low", "Five minutes ago I was at a banquet. Now I'm buying ice. America."))
+S("dlg.m15_ice_drive", "M15 o7, half way. Nick alone in his car on Ninth Avenue, the ice truck behind him. It plays while he drives.",
+  (N, "low", "Slowly, my friend. Every hole in this street costs me a block of ice."),
+  (N, "low", "There. The lights stop, like somebody drew a line with a pencil. We live under the line."),
+  (N, "grim", "Three thousand dollars, dripping down Ninth Avenue. I can hear it from here."),
+  (N, "inner", "They gave me their coats and I promised them winter. In July. So. I bring it by truck."))
 S("dlg.m15_teddy_at_door", "M15 o8. Vault loading dock, W 30th St, after midnight. Ice steaming. A man in a tan sport coat at the door.",
   (T, "flat", "Mr. Varelas? Mayhew sent me. The lieutenant wants a second envelope this month."),
   (N, "incredulous", "Tonight? Look around you. I'm wet to the elbow, I'm buying ice by the ton."),
