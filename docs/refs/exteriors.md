@@ -263,6 +263,15 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 **Confidence B** for the walls (print), **C** for the ground floors. **Assumed:** ground floors of 1974 as on the print with new signs; the trades LUGGAGE, UMBRELLAS, LAMPS & SHADES; all colors; the back; how far each step stands back.
 
+### White corner store, about 406-408 Fifth Avenue, northwest corner of W 37th St (no game house yet)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| New York Public Library, 1558197 (image oldnyc-assets.nypl.org/600px/1558197.jpg; "N.W. cor. 37th St & Fifth Ave.") | about 1940 | study only, not copied | Both fronts, new, the shop boarded up: slabs, corner ribbon window, black ledge, louvers and a row of low windows on the side; two more small stores to the north, then a banded older building |
+| Building research, block 839 | 2026 | our own | In the 1980s the whole west side from W 37th to W 38th is one tax lot (50); its photograph shows the furniture store at W 38th |
+
+**Confidence C.** Looks: from the photograph. **Assumed:** that it still stood in 1974, width (14.3 m, the ground left beside the furniture store, whose own 45 m are a guess), 15.2 m high (from the man in the picture), shop front, trade, colors.
+
 ### Marble Collegiate Church, 272 Fifth Avenue, northwest corner of W 29th St (block 831, lot 33; still stands)
 
 | Source | Date | Rights | Used for |
