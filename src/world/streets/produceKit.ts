@@ -5,7 +5,7 @@
  * wall, +z to the street. Placed by tools/streets/shopWork.ts, taken in at night.
  */
 import * as THREE from 'three/webgpu';
-import { cameraViewMatrix, cross, normalize, normalWorldGeometry, texture, transformDirection, vec3 } from 'three/tsl';
+import { cameraViewMatrix, cross, float, mix, normalize, normalWorldGeometry, step, texture, transformDirection, uv, vec3 } from 'three/tsl';
 import { loadTexture, type QualityName } from '../../render/Textures';
 import type { Kit, MatKey } from '../exteriors/kit';
 import { HEAPS, HEAP_D, HEAP_W } from './produceHeap';
@@ -14,52 +14,57 @@ import { HEAPS, HEAP_D, HEAP_W } from './produceHeap';
 export const HEAP = 'produceheap' as MatKey;
 type V3 = [number, number, number];
 const rnd = (seed: number, i: number) => { const s = Math.sin((seed + 1) * 12.9 + i * 78.2) * 43758.5; return s - Math.floor(s); };
-/** what is in season in July, in the order of the drawn sheet (tools/streets/produceArt.py): its mean color for the view from afar, cents a pound (corn: three ears) */
-const GOODS: { pic: number; c: V3; cents: number }[] = [
-  { pic: 0, c: [0.42, 0.165, 0.023], cents: 29 }, // oranges
-  { pic: 1, c: [0.23, 0.08, 0.03], cents: 39 }, // red apples
-  { pic: 2, c: [0.3, 0.04, 0.017], cents: 35 }, // tomatoes
-  { pic: 3, c: [0.17, 0.21, 0.066], cents: 25 }, // corn in the husk
-  { pic: 4, c: [0.29, 0.21, 0.12], cents: 15 }, // potatoes
-  { pic: 5, c: [0.35, 0.17, 0.064], cents: 45 }, // peaches
-  { pic: 6, c: [0.18, 0.23, 0.072], cents: 25 }, // lettuce
-  { pic: 7, c: [0.46, 0.36, 0.042], cents: 49 }, // lemons
-  { pic: 8, c: [0.3, 0.155, 0.06], cents: 19 }, // onions
-  { pic: 9, c: [0.067, 0.03, 0.051], cents: 55 }, // plums
-  { pic: 10, c: [0.27, 0.33, 0.18], cents: 15 }, // cabbages
-  { pic: 11, c: [0.048, 0.113, 0.023], cents: 29 }, // green peppers
+/** what is in season in July, in the order of the drawn sheet (tools/streets/produceArt.py): its mean color for the view from afar */
+const GOODS: { pic: number; c: V3 }[] = [
+  { pic: 0, c: [0.42, 0.165, 0.023] }, // oranges
+  { pic: 1, c: [0.23, 0.08, 0.03] }, // red apples
+  { pic: 2, c: [0.3, 0.04, 0.017] }, // tomatoes
+  { pic: 3, c: [0.17, 0.21, 0.066] }, // corn in the husk
+  { pic: 4, c: [0.29, 0.21, 0.12] }, // potatoes
+  { pic: 5, c: [0.35, 0.17, 0.064] }, // peaches
+  { pic: 6, c: [0.18, 0.23, 0.072] }, // lettuce
+  { pic: 7, c: [0.46, 0.36, 0.042] }, // lemons
+  { pic: 8, c: [0.3, 0.155, 0.06] }, // onions
+  { pic: 9, c: [0.067, 0.03, 0.051] }, // plums
+  { pic: 10, c: [0.27, 0.33, 0.18] }, // cabbages
+  { pic: 11, c: [0.048, 0.113, 0.023] }, // green peppers
 ];
 /** the bed's slope: how far up and how far back one row of crates goes; where the lowest one begins */
 const RISE = 0.17, RUN = 0.32, Z0 = 0.52, Y0 = 0.56, L = Math.hypot(RISE, RUN), UP: V3 = [0, RUN / L, RISE / L], ALONG: V3 = [0, RISE / L, -RUN / L];
 /** a point of the slope: `x` along the wall, `s` up the slope, `h` above it */
 const on = (x: number, s: number, h: number): V3 => [x, Y0 + ALONG[1] * s + UP[1] * h, Z0 + ALONG[2] * s + UP[2] * h];
 
-/** strokes of a brush: each figure a line through these corners of a 1 x 2 box */
-const FIG: Record<string, [number, number][]> = { 1: [[0.3, 1.6], [0.6, 2], [0.55, 0]], 2: [[0, 1.6], [0.5, 2], [1, 1.5], [0, 0], [1, 0.05]], 3: [[0, 1.9], [0.9, 2], [0.4, 1.1], [1, 0.6], [0.5, 0], [0, 0.2]], 4: [[0.6, 2], [0, 0.8], [1, 0.8], [0.75, 1.2], [0.7, 0]], 5: [[0.9, 2], [0.1, 1.95], [0.1, 1.1], [0.9, 0.9], [0.8, 0.1], [0, 0]], 9: [[0.9, 1.4], [0.3, 1.1], [0.1, 1.7], [0.6, 2], [0.95, 1.5], [0.8, 0]] };
-function price(k: Kit, cents: number, x: number, s: number, lod: number, q: number) {
-  const w = 0.085, tilt = (rnd(q, 1) - 0.5) * 0.14, at = (a: number, b: number, f: number): V3 => { const p = on(x, s, 0.06); return [p[0] + a - b * tilt, p[1] + b, p[2] + 0.012 - b * 0.12 + f]; }, N: V3 = [0, 0.12, 0.99];
-  k.col = [0.3, 0.22, 0.13]; k.bar('roofkit', at(0, -0.12, -0.004), at(0, 0.03, -0.004), 0.008);
-  k.col = [0.52, 0.5, 0.42]; k.poly('roofkit', [at(-w, 0, 0), at(w, 0, 0), at(w, 0.12, 0), at(-w, 0.12, 0)], N, 1); k.poly('roofkit', [at(w, 0, -0.002), at(-w, 0, -0.002), at(-w, 0.12, -0.002), at(w, 0.12, -0.002)], [0, 0, -1], 0.8);
-  if (lod === 2) return; k.col = rnd(q, 2) < 0.6 ? [0.3, 0.03, 0.025] : [0.03, 0.03, 0.04];
-  const stroke = (pts: [number, number][], ox: number, oy: number, size: number) => { for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], A = [ox + a * size, oy + b * size], B = [ox + c * size, oy + d * size], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, u = ((B[0] - A[0]) / l) * 0.0055, v = ((B[1] - A[1]) / l) * 0.0055; k.poly('roofkit', [at(A[0] - u + v, A[1] - v - u, 0.002), at(B[0] + u + v, B[1] + v - u, 0.002), at(B[0] + u - v, B[1] + v + u, 0.002), at(A[0] - u - v, A[1] - v + u, 0.002)], N, 1); } };
-  [...String(cents)].forEach((f, i) => stroke(FIG[f], -0.068 + i * 0.05, 0.022, 0.037));
-  stroke([[1, 1.6], [0.3, 1.7], [0.1, 0.9], [0.4, 0.4], [1, 0.5]], 0.04, 0.05, 0.023); stroke([[0.6, 2.2], [0.5, 0]], 0.04, 0.05, 0.023); // and the cent sign
+/** the sheet's height in its own pixels (2048 wide): heaps above, below them the stand's boards, labels and cards (tools/streets/standArt.py) */
+const SHEET = 2048, ART = { board: (i: number) => [(i % 4) * 512, 1024 + (Math.floor(i / 4) % 4) * 80, 512, 80], label: (i: number) => [(i % 7) * 292, 1344 + (Math.floor(i / 7) % 2) * 200, 292, 200], card: (i: number) => [(i % 10) * 204, 1744 + (Math.floor(i / 10) % 2) * 140, 204, 140] } as const;
+/** one drawn piece on a face: corners from the lower left, round to the right; `turn`: end for end, so that no two boards look alike */
+function art(k: Kit, kind: keyof typeof ART, i: number, p: V3[], n: V3, v = 1, turn = false, part: [number, number] = [0, 1]) {
+  const [x, y, w, h] = ART[kind](i), a = (x + 1.5 + (w - 3) * part[0]) / 2048, b = (x + 1.5 + (w - 3) * part[1]) / 2048, lo = 1 - (y + h - 1.5) / SHEET, hi = 1 - (y + 1.5) / SHEET, uv = turn ? [[b, hi], [a, hi], [a, lo], [b, lo]] : [[a, lo], [b, lo], [b, hi], [a, hi]]; let c = 0;
+  const g = k.grime, was = k.col; k.grime = 1; k.col = null; k.rgb = [v, v, v]; k.uvMap = () => uv[c++ % 4] as [number, number]; k.poly(HEAP, p, n, 1); k.rgb = null; k.uvMap = null; k.grime = g; k.col = was;
 }
+/** a card on a stick, or pushed between the goods and leaning; the front is somebody's own lettering, the back bare */
+function price(k: Kit, pic: number, x: number, s: number, lod: number, q: number) {
+  const w = 0.078 + rnd(q, 3) * 0.022, h = w * 1.36, tilt = (rnd(q, 1) - 0.5) * 0.34, back = 0.08 + rnd(q, 5) * 0.3, turn = (rnd(q, 6) - 0.5) * 0.5, c = Math.cos(tilt), S = Math.sin(tilt), at = (a: number, b: number, f: number): V3 => { const p = on(x, s, 0.05), u = a * c - b * S, v = a * S + b * c; return [p[0] + u * Math.cos(turn) + f * Math.sin(turn), p[1] + v * Math.cos(back), p[2] + 0.012 - v * Math.sin(back) - u * Math.sin(turn) + f * Math.cos(turn)]; }, N: V3 = [Math.sin(turn), Math.sin(back), Math.cos(turn)];
+  k.col = [0.3, 0.22, 0.13]; if (lod < 2) k.bar('roofkit', at(0, -0.12, -0.004), at(0, 0.05, -0.004), 0.008);
+  if (lod === 2) { k.col = [0.5, 0.42, 0.29]; k.poly('roofkit', [at(-w, 0, 0), at(w, 0, 0), at(w, h, 0), at(-w, h, 0)], N, 1); return; }
+  const other = CARD2[pic]; art(k, 'card', other !== undefined && rnd(q, 2) < 0.5 ? other : pic, [at(-w, 0, 0), at(w, 0, 0), at(w, h, 0), at(-w, h, 0)], N); k.col = [0.36, 0.28, 0.17]; k.poly('roofkit', [at(w, 0, -0.002), at(-w, 0, -0.002), at(-w, h, -0.002), at(w, h, -0.002)], [-N[0], 0, -1], 0.8);
+}
+/** a second card for the same goods, lettered on another day */
+const CARD2: Record<number, number> = { 0: 12, 1: 13, 2: 14, 3: 15, 4: 16, 5: 17, 6: 18, 7: 19 };
 
 const mm = Uint8Array.from(atob(HEAPS), (c) => c.charCodeAt(0));
 /** one crate's goods: the drawn heap laid over its own height */
 function heap(k: Kit, pic: number, a: number, b: number, s0: number, s1: number, step: number, sold: number) {
-  const nx = Math.floor((HEAP_W - 1) / step), ns = Math.floor((HEAP_D - 1) / step), u0 = (pic % 4) / 4, top = 1 - (Math.floor(pic / 4) * 341) / 1024, B = k.buf(HEAP), v0 = B.vc, n = k.wd(...UP);
+  const nx = Math.floor((HEAP_W - 1) / step), ns = Math.floor((HEAP_D - 1) / step), u0 = (pic % 4) / 4, top = 1 - (Math.floor(pic / 4) * 341) / SHEET, B = k.buf(HEAP), v0 = B.vc, n = k.wd(...UP);
   for (let j = 0; j <= ns; j++) for (let i = 0; i <= nx; i++) {
     const fx = i / nx, fs = j / ns, h = mm[(pic * HEAP_D + Math.round(fs * (HEAP_D - 1))) * HEAP_W + Math.round(fx * (HEAP_W - 1))] / 1000, p = on(a + (b - a) * fx, s0 + (s1 - s0) * fs, 0.02 + h - sold * (0.4 + 0.6 * h / 0.1) * (1 + 0.5 * Math.sin(fx * 4 + pic)));
-    B.p.push(...k.w(...p)); B.n.push(...n); B.uv.push(u0 + (0.004 + 0.992 * fx) / 4, top - ((341 / 1024) * (0.996 - 0.992 * fs))); B.c.push(1, 1, 1);
+    B.p.push(...k.w(...p)); B.n.push(...n); B.uv.push(u0 + (0.004 + 0.992 * fx) / 4, top - ((341 / SHEET) * (0.996 - 0.992 * fs))); B.c.push(1, 1, 1);
   }
   for (let j = 0; j < ns; j++) for (let i = 0; i < nx; i++) { const o = v0 + j * (nx + 1) + i, q = o + nx + 1; B.idx.push(o, o + 1, q + 1, o, q + 1, q); }
 }
 /** the sheet with its own relief: every fruit round, the skins a little shiny */
 export async function heapMaterial(renderer: THREE.Renderer, quality: QualityName): Promise<THREE.Material> {
   const [map, relief] = await Promise.all([loadTexture(renderer, 'textures/streets/produce_color', { quality }), loadTexture(renderer, 'textures/streets/produce_normal', { quality, kind: 'normal' })]);
-  const m = new THREE.MeshStandardNodeMaterial({ map, roughness: 0.48 }); m.name = 'produceheap'; map.anisotropy = relief.anisotropy = 4;
+  const m = new THREE.MeshStandardNodeMaterial({ map, vertexColors: true }); m.name = 'produceheap'; m.roughnessNode = mix(float(0.92), float(0.48), step(0.5, uv().y)); /* boards and paper are dull, fruit shines */ map.anisotropy = relief.anisotropy = 4;
   const N = normalize(normalWorldGeometry), X = normalize(cross(vec3(0, 1, 0), N)), Y = cross(N, X), r = texture(relief).xy.mul(2).sub(1), z = r.dot(r).oneMinus().max(0.04).sqrt(); // the slope looks to the street, so across is always level
   m.normalNode = normalize(transformDirection(X.mul(r.x).add(Y.mul(r.y)).add(N.mul(z)), cameraViewMatrix)); return m;
 }
@@ -72,9 +77,9 @@ export function produce(k: Kit, lod: 0 | 1 | 2, seed = 0) {
     const q = seed * 7 + i * 3 + j, a = x0 + i * W + 0.012, b = a + W - 0.024, y = j * 0.27, z = Z0 - 0.05 - rnd(q, 1) * 0.03; k.grime = 1; k.col = wood(0.75 + rnd(q, 2) * 0.35);
     if (lod === 2) { k.wall('roofkit', a, b, y, y + 0.265, z, [0.6, 0.6, 0.9, 0.9]); continue; }
     k.col = [0.035, 0.027, 0.018]; k.wall('roofkit', a, b, y, y + 0.265, z - 0.03);
-    for (let s = 0; s < 3; s++) { k.col = wood(0.7 + rnd(q, s + 5) * 0.4); k.box('roofkit', a, b, y + 0.008 + s * 0.087, y + 0.078 + s * 0.087, z - 0.008, z, ['back'], 0.95, j ? 0.85 : 0.65); }
+    for (let s = 0; s < 3; s++) { const lost = rnd(q, s + 40) < 0.07 && s > 0, dy = (rnd(q, s + 30) - 0.5) * 0.012, lean = (rnd(q, s + 33) - 0.5) * 0.014, lo = y + 0.008 + s * 0.087 + dy, hi = lo + 0.068 + rnd(q, s + 36) * 0.01, zz = z + (rnd(q, s + 39) - 0.4) * 0.006; if (lost) continue; k.col = wood(0.7 + rnd(q, s + 5) * 0.4); k.box('roofkit', a, b, lo, hi, zz - 0.008, zz - 0.001, ['back', 'front'], 0.95, j ? 0.85 : 0.65); art(k, 'board', Math.floor(rnd(q, s + 50) * 16), [[a, lo, zz], [b, lo + lean, zz], [b, hi + lean, zz], [a, hi, zz]], [0, 0, 1], (j ? 0.95 : 0.78) * (0.8 + rnd(q, s + 5) * 0.35), rnd(q, s + 53) < 0.5); }
     k.col = wood(0.65); for (const x of [a, b - 0.02]) k.box('roofkit', x, x + 0.02, y, y + 0.265, z - 0.03, z + 0.002, ['back', 'bottom'], 0.9, 0.7);
-    if (rnd(q, 9) < 0.45) { const lab: V3[] = [[0.06, 0.12, 0.26], [0.42, 0.29, 0.06], [0.3, 0.05, 0.035], [0.08, 0.2, 0.09]]; k.col = lab[Math.floor(rnd(q, 10) * 4)]; const m = (a + b) / 2; k.wall('roofkit', m - 0.13, m + 0.13, y + 0.03, y + 0.21, z + 0.003); k.col = [0.5, 0.47, 0.38]; k.wall('roofkit', m - 0.1, m + 0.1, y + 0.1, y + 0.15, z + 0.0045); k.lathe('roofkit', [m + 0.07, y + 0.17, z + 0.0035], [0, 0, 1], [[0.02, 0], [0.02, 0.001]], 6, [false, true]); }
+    if (rnd(q, 9) < 0.62) { const m = (a + b) / 2 + (rnd(q, 11) - 0.5) * 0.05, h = 0.196, w = 0.143, y1 = y + 0.026 + rnd(q, 12) * 0.02, e = (rnd(q, 13) - 0.5) * 0.02; art(k, 'label', Math.floor(rnd(q, 10) * 14), [[m - w, y1, z + 0.0045], [m + w, y1 + e, z + 0.0045], [m + w, y1 + h + e, z + 0.0045], [m - w, y1 + h, z + 0.0045]], [0, 0, 1], 0.8 + rnd(q, 14) * 0.25); }
   }
   // dark behind and between the crates
   { const x1 = x0 + W * 4; k.col = [0.03, 0.023, 0.016]; k.grime = 1; k.wall('roofkit', x0 + 0.002, x1 - 0.002, 0, Y0 - 0.02, Z0 - 0.09); k.poly('roofkit', [on(x0 + 0.002, 0, -0.022), on(x1 - 0.002, 0, -0.022), on(x1 - 0.002, 3 * L, -0.022), on(x0 + 0.002, 3 * L, -0.022)], UP, 1); }
@@ -86,6 +91,7 @@ export function produce(k: Kit, lod: 0 | 1 | 2, seed = 0) {
     // the crate: thin boards round it, a dark floor
     const own: V3 = card ? (rnd(q, 17) < 0.5 ? [0.36 * v, 0.26 * v, 0.155 * v] : [0.42 * v, 0.41 * v, 0.37 * v]) : rnd(q, 18) < 0.18 ? [0.12, 0.17, 0.1] : wood(v); k.col = own; k.grime = 1; const face = (p: V3[], n: V3) => k.poly('roofkit', p, n, 1), t = 0.009;
     face([on(a, s0, -0.02), on(b, s0, -0.02), on(b, s0, H), on(a, s0, H)], [0, -ALONG[1], -ALONG[2]]);
+    if (lod < 2 && !card) { const n: V3 = [0, -ALONG[1], -ALONG[2]], u = (x: number, h: number): V3 => { const p = on(x, s0, h); return [p[0], p[1] + n[1] * 0.0015, p[2] + n[2] * 0.0015]; }, dip = (rnd(q, 60) - 0.5) * 0.01; art(k, 'board', Math.floor(rnd(q, 61) * 16), [u(a, -0.018), u(b, -0.018), u(b, H + dip), u(a, H)], n, 0.85 + rnd(q, 62) * 0.3, rnd(q, 63) < 0.5); if (own[0] < own[1]) k.col = own; }
     if (lod < 2) {
       face([on(a, s0, H), on(b, s0, H), on(b, s0 + t, H), on(a, s0 + t, H)], UP); face([on(a, s1 - t, H), on(b, s1 - t, H), on(b, s1, H), on(a, s1, H)], UP);
       face([on(a, s1 - t, 0), on(b, s1 - t, 0), on(b, s1 - t, H), on(a, s1 - t, H)], [0, -ALONG[1], -ALONG[2]]); face([on(b, s0, H), on(b, s1, H), on(b - t, s1, H), on(b - t, s0, H)], UP); face([on(a + t, s0, H), on(a + t, s1, H), on(a, s1, H), on(a, s0, H)], UP);
@@ -93,9 +99,16 @@ export function produce(k: Kit, lod: 0 | 1 | 2, seed = 0) {
     }
     if (lod < 2 && card) { k.col = [[0.3, 0.04, 0.03], [0.05, 0.16, 0.07], [0.05, 0.09, 0.24]][q % 3] as V3; const n: V3 = [0, -ALONG[1], -ALONG[2]], u = (y: number, x: number): V3 => { const p = on(x, s0, y); return [p[0], p[1] + n[1] * 0.001, p[2] + n[2] * 0.001]; }; face([u(0.012, a + 0.03), u(0.012, b - 0.03), u(0.022, b - 0.03), u(0.022, a + 0.03)], n); face([u(0.036, a + 0.11), u(0.036, b - 0.11), u(0.07, b - 0.11), u(0.07, a + 0.11)], n); }
     if (lod < 2 && !card && rnd(q, 19) < 0.35) { k.col = rnd(q, 20) < 0.5 ? [0.16, 0.12, 0.3] : [0.3, 0.38, 0.2]; for (let m = 0; m < 9; m++) { const x = a + 0.01 + ((b - a - 0.02) * m) / 9, w = (b - a - 0.02) / 9, l = 0.012 + rnd(q, m + 21) * 0.03; face([on(x, s0 + 0.004, H - 0.004), on(x + w, s0 + 0.004, H - 0.004), on(x + w * 0.7, s0 - 0.006 - l * 0.4, H + l), on(x + w * 0.3, s0 - 0.004, H + l * 0.7)], [0, 0.55, 0.83]); } } // tissue the fruit was packed in, sticking out over the edge
-    if (lod === 2) { k.col = G.c; face([on(a, s0, H + 0.03), on(b, s0, H + 0.03), on(b, s1, H + 0.03), on(a, s1, H + 0.03)], UP); price(k, G.cents, (a + b) / 2, s1 - 0.03, lod, q); continue; }
+    if (lod === 2) { k.col = G.c; face([on(a, s0, H + 0.03), on(b, s0, H + 0.03), on(b, s1, H + 0.03), on(a, s1, H + 0.03)], UP); price(k, G.pic, (a + b) / 2, s1 - 0.03, lod, q); continue; }
     heap(k, G.pic, a + t, b - t, s0 + t, s1 - t, lod === 0 ? 1 : 2, sold);
-    if (rnd(q, 12) < 0.72) price(k, G.cents, (a + b) / 2 + (rnd(q, 13) - 0.5) * 0.16, s1 - 0.03, lod, q);
+    if (rnd(q, 12) < 0.72) price(k, G.pic, (a + b) / 2 + (rnd(q, 13) - 0.5) * 0.16, s1 - 0.03, lod, q);
+  }
+  if (lod < 2) {
+    const f = (n: number) => rnd(seed * 17 + 3, n), ROUND: Record<number, [number, V3]> = { 0: [0.037, [0.5, 0.19, 0.026]], 1: [0.036, [0.26, 0.05, 0.03]], 2: [0.036, [0.36, 0.045, 0.02]], 5: [0.035, [0.42, 0.19, 0.08]], 7: [0.028, [0.52, 0.4, 0.05]], 8: [0.034, [0.36, 0.18, 0.07]] }, kinds = Object.keys(ROUND).map(Number);
+    for (let i = 0; i < 2 + Math.floor(f(1) * 4); i++) { const [rr, c] = ROUND[kinds[Math.floor(f(i + 2) * kinds.length)]], x = -0.85 + f(i + 12) * 1.7, z = Z0 + 0.03 + f(i + 22) * f(i + 32) * 0.42, v = 0.75 + f(i + 42) * 0.3, sg = lod === 0 ? 10 : 7; k.grime = 1; k.col = c.map((q) => q * v) as V3; k.lathe('roofkit', [x, 0, z], [0, 1, 0], [[rr * 0.35, 0.001], [rr * 0.8, rr * 0.35], [rr, rr * 0.95], [rr * 0.82, rr * 1.5], [rr * 0.4, rr * 1.84], [0, rr * 1.8]], sg, [false, false]); }
+    // tissue the fruit came in, trodden cabbage leaves, a carton's lid, a slat that came off
+    for (let i = 0; i < 7; i++) { const x = -0.95 + f(i + 50) * 1.9, z = Z0 + 0.02 + f(i + 60) * 0.5, a = f(i + 70) * 6.28, s = 0.05 + f(i + 80) * 0.06, h = 0.006 + f(i + 90) * 0.02, C = Math.cos(a) * s, D = Math.sin(a) * s, leaf = i < 3; k.col = leaf ? [0.12, 0.17, 0.05] : f(i + 95) < 0.5 ? [0.3, 0.2, 0.36] : [0.46, 0.44, 0.36]; k.poly('roofkit', [[x - C, 0.004, z - D], [x - D, h * 0.6, z + C], [x + C * 0.9, 0.004, z + D * 0.9], [x + D, h, z - C]], [0, 1, 0], 0.8); }
+    if (f(99) < 0.5) { const x = -0.7 + f(100) * 1.2, z = Z0 + 0.2, a = f(101) * 0.7 - 0.35, C = Math.cos(a), D = Math.sin(a); art(k, 'board', Math.floor(f(102) * 16), [[x, 0.012, z + 0.035], [x + C * 0.44, 0.012, z + 0.035 + D * 0.44], [x + C * 0.44 + D * 0.07, 0.016, z - 0.035 + D * 0.44], [x + D * 0.07, 0.016, z - 0.035]], [0, 1, 0.02], 0.7); }
   }
   k.col = null; k.grime = 1;
 }

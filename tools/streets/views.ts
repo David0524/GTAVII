@@ -39,9 +39,9 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   duffy: { at: [-606, 1.7, -1800], to: [-628, 4, -1905] }, // up the square to Duffy Square's island, from W 45th, past where one can walk
   phones: { at: [-364.6, 1.65, -914.6], to: [-367.6, 1.35, -920] }, phones_walk: { at: [-371.5, 1.65, -924.5], to: [-367.8, 1.3, -920] }, // the three phone stalls, Broadway and 34th
   sixth_n: { at: [-318.5, 1.65, -300], to: [-331, 4, -420] }, // up Sixth Avenue from W 27th: sodium lamps
-  arms: { at: [2, 1.65, -8], to: [-14, 5, -40] }, // the old lamps and the long signal arms at Fifth, Broadway and 23rd
+  arms: { at: [-17, 1.65, -23], to: [-7, 5, -46] }, // the old lamps and the long signal arms at Fifth, Broadway and 23rd
   jam_night: { at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31] }, // the look critic's: Fifth and W 23rd, looking west
-  fruit: { at: [-1167.4, 1.65, -1399.5], to: [-1170.6, 0.75, -1404] }, fruit_ave: { at: [-1158, 1.7, -1392], to: [-1171, 1.2, -1407] }, // the fruit stand along 541-547 Ninth
+  fruit: { at: [-1167.4, 1.65, -1399.5], to: [-1170.6, 0.75, -1404] }, fruit_front: { at: [-1167.9, 1.6, -1401.6], to: [-1170.9, 0.85, -1402.4] }, fruit_ave: { at: [-1158, 1.7, -1392], to: [-1171, 1.2, -1407] }, // the fruit stand along 541-547 Ninth
   stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts
   vander_drive: { at: [221.5, 1.5, -1552], to: [220, 1.4, -1610] },      // driving up Vanderbilt
   pershing_n: { at: [298, 1.5, -1549], to: [298.6, 1.2, -1480] },         // down the east side road from E 42nd
