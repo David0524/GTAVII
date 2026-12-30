@@ -17,6 +17,7 @@ import { FIFTH314 } from './fifth314';
 import { FIFTH445 } from './fifth445';
 import { GORHAM } from './gorham';
 import { MARBLE } from './marble';
+import { FIFTH385 } from './fifth385';
 import { FIFTH392 } from './fifth392';
 import { FIFTH262 } from './fifth262';
 import { STORE38 } from './store38';
@@ -27,9 +28,12 @@ import { WILBRAHAM } from './wilbraham';
  *  (940001, was 1055). A front without its house is never shown and fails the tests, so this stays false until that map is in the same tree; then set it
  *  true and run tests/fifth*.test.ts. */
 export const MAP_952 = false;
+/** 381-387 Fifth: true once interiors' index has the Lisle office's door where this front has its own (house 1364: from the party wall 2.0 m, today 7.16 m, the
+ *  middle of the front) and none of the five other shop bays of 1364, 1036 and 1623. Before that the story's door would stand in a shop window. */
+export const LISLE_DOOR = false;
 const NEW = new Set([900031, 2834, 900109, 900110, 900111]), LATER = [...FIFTH314, ...FIFTH262, ...FIFTH444].filter((s) => MAP_952 || !NEW.has(s.gameId)), S38 = MAP_952 ? { ...STORE38, gameId: 940001 } : STORE38;
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, fifth277: FIFTH277, fifth290: FIFTH290, wilbraham: WILBRAHAM, store38: S38, fifth445: FIFTH445, gorham: GORHAM, marble: MARBLE, fifth392: FIFTH392, fifth292: FIFTH292, ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, s])), ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
-export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth277: ['fifth277'], fifth290: ['fifth290'], wilbraham: ['wilbraham'], store38: ['store38'], fifth445: ['fifth445'], gorham: ['gorham'], marble: ['marble'], fifth392: ['fifth392'], fifth292: ['fifth292'], ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, [s.id]])), ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, fifth277: FIFTH277, fifth290: FIFTH290, wilbraham: WILBRAHAM, store38: S38, fifth445: FIFTH445, gorham: GORHAM, marble: MARBLE, ...(LISLE_DOOR ? { fifth385: FIFTH385 } : {}), fifth392: FIFTH392, fifth292: FIFTH292, ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, s])), ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
+export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth277: ['fifth277'], fifth290: ['fifth290'], wilbraham: ['wilbraham'], store38: ['store38'], fifth445: ['fifth445'], gorham: ['gorham'], marble: ['marble'], ...(LISLE_DOOR ? { fifth385: ['fifth385'] } : {}), fifth392: ['fifth392'], fifth292: ['fifth292'], ...Object.fromEntries([...FIFTH271, ...LATER].map((s) => [s.id, [s.id]])), ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
 
 /** the kit's red brick as it comes, brown, plum, liver-gray, tan by turns, so a block is not one color */
 const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.7, 0.84, 0.86], [0.62, 0.66, 0.78], [0.86, 1.02, 1.1], [0.52, 0.64, 0.74], [0.84, 0.76, 0.78]];

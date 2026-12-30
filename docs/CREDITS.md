@@ -7,6 +7,8 @@ This file starts with the exteriors stream. Other streams keep their own source 
 Sign-letter shapes (src/world/exteriors/glyphs.ts, Penn Station's canopy): outlines of Liberation Sans Bold, SIL Open Font License 1.1 (text: docs/licenses/OFL-1.1-Liberation.txt).
 Shop letters on Fifth Avenue (src/world/exteriors/fifth/letters*.ts): outlines of Federo (Olexa Volochay, Cyreal), Limelight (Sorkin Type), Josefin Sans Bold (The Josefin Sans Project Authors) and Yesteryear (Brian J. Bonislawsky, Astigmatic), all SIL Open Font License 1.1 (texts: docs/licenses/OFL-1.1-*.txt).
 
+The church's marble (marble_ashlar) and its leaded windows (signs/stained) are our own work, drawn by tools/exteriors/church_textures.py from numbers alone; no photograph or picture was used in them.
+
 The material sets below are all CC0 1.0 (public domain dedication); credit given as courtesy.
 
 | Set id | Source | Author(s) | Licence |

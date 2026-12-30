@@ -22,7 +22,9 @@ const EAVE = 17.4, GABLE = 21.4, RIDGE = 20.6, SH: P2 = [27.6, 28.9], TOP = 36.2
 let K: Kit, T: FacadeTools, L: Lod;
 /** the marble's own texture: courses, veins, black joints (tools/exteriors/church_textures.py); Low keeps the kit's limestone */
 const SM = (): MatKey => (L === 2 ? 'limestone_smooth' : 'marble');
-const box: typeof anyBox = (c, g, s0, s1, y0, y1, d0, d1, skip = ['back'], top = 1.1, foot = 0.7) => { stone(c, g); K.box(SM(), s0, s1, y0, y1, d0, d1, skip, top * g, foot * g); };
+/** a molding or a small block is cut from one stone: its texture is moved so that no level joint of the wall's courses runs through it */
+const whole = (y0: number, y1: number, f: () => void, slope = 0) => { if (L < 2 && y1 - y0 < 0.48) { const m = (y0 + y1) / 2, o = 0.25 - (m - Math.floor(m * 2) / 2); K.uvMap = (s, y, d) => [s + d, y + o - s * slope]; f(); K.uvMap = null; } else f(); };
+const box: typeof anyBox = (c, g, s0, s1, y0, y1, d0, d1, skip = ['back'], top = 1.1, foot = 0.7) => { stone(c, g); whole(y0, y1, () => K.box(SM(), s0, s1, y0, y1, d0, d1, skip, top * g, foot * g)); };
 /** a marble wall with its openings, row by row */
 function wall(c: V3, len: number, y0: number, y1: number, hs: Hole[], g = 0.95) {
   stone(c, g); if (L === 2) { K.wall(SM(), 0, len, y0, y1); return; }
@@ -58,13 +60,13 @@ function buttress(s: number, w: number, st: [number, number, number][]) {
 /** a row of little hanging arches under a ledge, along the line from (a, ya) to (b, yb) */
 function corbels(a: number, b: number, ya: number, yb: number, d = 0) {
   if (L === 2) return; const n = Math.max(2, Math.round((b - a) / (L ? 0.75 : 0.5))), w = (b - a) / n; noRelief(K, () => { for (let i = 0; i < n; i++) { const x = a + (i + 0.5) * w, y = ya + ((yb - ya) * (i + 0.5)) / n; box(W, 0.92, x - w * 0.28, x + w * 0.28, y - 0.42, y, d, d + 0.13, ['back', 'top'], 1, 0.55); } });
-  stone(W, 1); const q = (y: number, h: number, o: number) => { K.poly(SM(), [[a, ya + y, d + o], [b, yb + y, d + o], [b, yb + y + h, d + o], [a, ya + y + h, d + o]], [0, 0, 1], [0.8, 0.8, 1.05, 1.05]); stone(W, 0.5); K.poly(SM(), [[a, ya + y, d], [b, yb + y, d], [b, yb + y, d + o], [a, ya + y, d + o]], [0, -1, 0]); stone(W, 1.1); K.poly(SM(), [[a, ya + y + h, d + o], [b, yb + y + h, d + o], [b, yb + y + h, d], [a, ya + y + h, d]], [0, 1, 0]); }; q(-0.02, 0.2, 0.18);
+  stone(W, 1); const q = (y: number, h: number, o: number) => { K.poly(SM(), [[a, ya + y, d + o], [b, yb + y, d + o], [b, yb + y + h, d + o], [a, ya + y + h, d + o]], [0, 0, 1], [0.8, 0.8, 1.05, 1.05]); stone(W, 0.5); K.poly(SM(), [[a, ya + y, d], [b, yb + y, d], [b, yb + y, d + o], [a, ya + y, d + o]], [0, -1, 0]); stone(W, 1.1); K.poly(SM(), [[a, ya + y + h, d + o], [b, yb + y + h, d + o], [b, yb + y + h, d], [a, ya + y + h, d]], [0, 1, 0]); }; whole(ya - 0.02, ya + 0.18, () => q(-0.02, 0.2, 0.18), (yb - ya) / (b - a));
 }
 /** a parapet of open diamonds between two rails, along a line; `d`: its middle */
 function parapet(a: number, b: number, ya: number, yb: number, d: number) {
   if (L === 2) { stone(W, 0.9); K.poly('limestone_smooth', [[a, ya - 0.5, d], [b, yb - 0.5, d], [b, yb + 1, d], [a, ya + 1, d]], [0, 0, 1]); return; }
   const rail = (y: number, h: number, o: number) => { const F = (z: number): V3[] => [[a, ya + y, z], [b, yb + y, z], [b, yb + y + h, z], [a, ya + y + h, z]], f = F(d + o), r = F(d - o); stone(W, 1); K.poly(SM(), f, [0, 0, 1]); stone(W, 0.85); K.poly(SM(), [...r].reverse(), [0, 0, -1]); stone(W, 1.12); K.poly(SM(), [f[3], f[2], r[2], r[3]], [0, 1, 0]); stone(W, 0.5); K.poly(SM(), [r[0], r[1], f[1], f[0]], [0, -1, 0]); };
-  rail(0, 0.22, 0.24); rail(0.78, 0.24, 0.22); const n = Math.max(2, Math.round((b - a) / (L ? 0.9 : 0.62))), w = (b - a) / n; stone(W, 0.95); for (let i = 0; i < n; i++) { const x = a + i * w, y = ya + ((yb - ya) * i) / n, y2 = ya + ((yb - ya) * (i + 1)) / n, m = (y + y2) / 2; for (const [p, q] of [[[x, y + 0.5, d], [x + w / 2, m + 0.8, d]], [[x + w / 2, m + 0.8, d], [x + w, y2 + 0.5, d]], [[x, y + 0.5, d], [x + w / 2, m + 0.2, d]], [[x + w / 2, m + 0.2, d], [x + w, y2 + 0.5, d]]] as [V3, V3][]) K.bar(SM(), p, q, 0.13); }
+  for (const [y, h, o] of [[0, 0.22, 0.24], [0.78, 0.24, 0.22]]) whole(ya + y, ya + y + h, () => rail(y, h, o), (yb - ya) / (b - a)); const n = Math.max(2, Math.round((b - a) / (L ? 0.9 : 0.62))), w = (b - a) / n; stone(W, 0.95); for (let i = 0; i < n; i++) { const x = a + i * w, y = ya + ((yb - ya) * i) / n, y2 = ya + ((yb - ya) * (i + 1)) / n, m = (y + y2) / 2; for (const [p, q] of [[[x, y + 0.5, d], [x + w / 2, m + 0.8, d]], [[x + w / 2, m + 0.8, d], [x + w, y2 + 0.5, d]], [[x, y + 0.5, d], [x + w / 2, m + 0.2, d]], [[x + w / 2, m + 0.2, d], [x + w, y2 + 0.5, d]]] as [V3, V3][]) K.bar(SM(), p, q, 0.13); }
 }
 /** a round-headed window with two lights, a round eye over them and stained glass behind iron-framed panes */
 function light(c: number, r: number, y0: number, sp: number, seed: number, D = -0.5, /** which picture of the atlas; null: louvers */ pic: number | null = 0) {

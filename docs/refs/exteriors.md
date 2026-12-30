@@ -254,6 +254,15 @@ Guessed: height (16.5 m, building research, within about 1.5 m), shops and signs
 
 Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
+### 381 to 387 Fifth Avenue, southeast corner of E 36th St (game houses 1364, 1036, 1623; the story's Lisle & Associates are on 385's 11th floor)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| New York Public Library, 708594f-a, https://digitalcollections.nypl.org (image oldnyc-assets.nypl.org/600px/708594f-a.jpg) | reached the library in March 1968; the cars are of the 1940s | study only, not copied | Both houses from the northwest: brick loft on a pale base, seven rows of windows, arched top row, hanging arches, stepped blocks with two and four tall arched windows, tower with blind arches, seamed metal roof with two hoods; next door two segmental arches over a white shop front and a dark one |
+| City building footprints (as in the game's map) | recent | public data | Outline; 64.9 m and 23.8 m high |
+
+**Confidence B** for the walls (print), **C** for the ground floors. **Assumed:** ground floors of 1974 as on the print with new signs; the trades LUGGAGE, UMBRELLAS, LAMPS & SHADES; all colors; the back; how far each step stands back.
+
 ### Marble Collegiate Church, 272 Fifth Avenue, northwest corner of W 29th St (block 831, lot 33; still stands)
 
 | Source | Date | Rights | Used for |
