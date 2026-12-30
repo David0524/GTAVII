@@ -56,6 +56,14 @@ Part one, from New game to Mayhew's offer. Film watched, not skipped.
 - Cost: 48 points of health, without a fight and without a word (B37).
 - Reads well: dusk turning to neon, Max's Deli, the diner, cabs with their lights on (`img/X_broadway_28th.jpg`).
 
+Part two, from the offer to "Clean take", about four minutes of play. (Continue in between: he stands at 30th Street with Mayhew again, the clock right.)
+- The offer is the best scene so far: "A courier. Bagman's an ugly word, Teddy." Three answers, all in character.
+- **Lost for the first time** in the Corwin's lobby: "Talk to Mrs. Pruitt in the lobby", then about 30 s of play with nothing on the screen but the room. No mark on her, no prompt where I stood 3 m away; she spoke in the end.
+- Her talk is lovely ("Eleven-oh-four is still mine. Write that in your book.") and **she is never in the picture**: Teddy and a bare wall (`img/Y_pruitt_not_seen.jpg`, 1 look). Nor was the stick-up man in either picture I took of the hold-up.
+- **The first fight is over before it starts**: she says good night, the man is there 3 m away, one blow, he runs. The same as on set 5 and set 8. The help card is still explaining the heavy blow.
+- Mr. Lefkowitz running for the police in his own lobby, and what they say about it after, is the joke of the hour.
+- The end: "Clean take, 4:09, Witnesses None", and within a second a dark card covers it: "Not yet. Night Desk. Wait until 9:00 PM, about 20 hours to kill." (`img/Y_not_yet_card.jpg`). He knows what is next, but nobody says what a man could do with those hours, and Mission 1 paid nothing: $39.80 before and after.
+
 ## Police, 25 December (gameplay `4a7e1f99a`, seed 1974, Low; seconds are seconds of play)
 
 | Case | What happened |
