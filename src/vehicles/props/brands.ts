@@ -16,7 +16,7 @@ try {
 
 const FALLBACK: NarrativeBrand[] = [
   { id: 'brand.big_cyrus', name: 'Big Cyrus Franks', type: 'hot_dog', umbrella: 'BIG CYRUS · FRANKS · SODA', umbrellaLook: 'yellow and red stripes', cart: 'BIG CYRUS FRANKS · HOT · KRAUT · ONIONS' },
-  { id: 'brand.dominick_red_hots', name: "Dominick's Red Hots", type: 'hot_dog', umbrella: "DOMINICK'S · RED HOTS", umbrellaLook: 'blue and white stripes', cart: "DOMINICK'S RED HOTS · SINCE 1951" },
+  { id: 'brand.dominick_red_hots', name: 'Little Brother Red Hots', type: 'hot_dog', umbrella: 'LITTLE BROTHER · RED HOTS', umbrellaLook: 'blue and white stripes', cart: 'LITTLE BROTHER RED HOTS · SINCE 1951' },
   { id: 'brand.peppys', name: "Peppy's Pretzels", type: 'pretzel_knish', umbrella: "PEPPY'S · HOT PRETZELS · KNISHES", umbrellaLook: 'green and cream', cart: "PEPPY'S · SALT OR NO SALT" },
   { id: 'brand.mama_lucchese', name: 'Mama Lucchese Italian Ices', type: 'italian_ice', umbrella: 'MAMA LUCCHESE · ITALIAN ICES', umbrellaLook: 'red, white and green', cart: 'LEMON · CHERRY · RAINBOW · PAPER CUPS' },
   { id: 'brand.hot_nuts_harry', name: 'Hot Nuts Harry', type: 'nut_roaster', umbrella: null, umbrellaLook: null, cart: 'HONEY ROASTED · CASHEWS · PEANUTS · ALMONDS' },
