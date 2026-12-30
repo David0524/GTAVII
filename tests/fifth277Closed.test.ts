@@ -1,4 +1,4 @@
-import { test } from 'node:test'; import assert from 'node:assert/strict';
+import { MAP_952 } from '../src/world/exteriors/fifth/index'; import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { HERO_BUILDINGS } from '../src/world/exteriors/buildings'; import { buildHeroBuilding } from '../src/world/exteriors/facade'; import { EXT_MATS } from '../src/world/exteriors/materials'; import type { MatKey } from '../src/world/exteriors/kit';
 
 // eyes on both streets: a ray that meets the back of a wall (not drawn) must meet a front within 2 m of it, or one sees into the building
@@ -14,6 +14,7 @@ const ROWS: Row[] = [
   ['390 (Gorham),', ['gorham'], [[-6, 1.7, -1045], [-6, 1.7, -1085], [-20, 1.7, -1090], [-55, 1.7, -1092], [-85, 1.7, -1090], [-12, 1.7, -1064]], (e) => (e > 2 && e < 5 ? [-66, 18, -1060] : [-50, 20, -1056])],
   ['264,', ['fifth264'], [[-12, 1.7, -492], [-12, 1.7, -510], [-30, 1.7, -514], [-50, 1.7, -514], [-66, 1.7, -514]], () => [-46, 8, -496]],
   ['392 to 398,', ['fifth392'], [[-12, 1.7, -1075], [-12, 1.7, -1094], [-12, 1.7, -1112], [-30, 1.7, -1068], [-60, 1.7, -1068]], (e) => (e > 2 ? [-55, 18, -1086] : [-50, 16, -1093])],
+  ...(MAP_952 ? [['323 to 325,', ['fifth323'], [[-28, 1.7, -770], [-28, 1.7, -786], [-28, 1.7, -802], [-14, 1.7, -786]], () => [8, 8, -786]], ['262,', ['fifth262'], [[-20, 1.7, -482], [-20, 1.7, -485], [-20, 1.7, -488], [-20, 1.7, -491], [-20, 1.7, -494], [-25, 1.7, -488]], () => [-50, 8, -488]]] as any : []),
   ['255 to 257,', ['fifth255'], [[-28, 1.7, -448], [-28, 1.7, -462], [-28, 1.7, -478], [-12, 1.7, -462]], () => [6, 10, -462]],
   ['272 (Marble Collegiate Church),', ['marble'], [[-8, 1.7, -500], [-8, 1.7, -532], [-8, 1.7, -560], [-30, 1.7, -505], [-52, 1.7, -503], [-85, 1.7, -503]], (e) => (e > 2 ? [-55, 12, -530] : [-42, 22, -532])],
   ['445 (the five-and-ten),', ['fifth445'], [[-32, 1.7, -1312], [-32, 1.7, -1335], [-28, 1.7, -1360], [-14, 1.7, -1296], [14, 1.7, -1294], [40, 1.7, -1298]], () => [4, 14, -1326]],

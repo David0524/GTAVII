@@ -237,6 +237,14 @@ requests on 2026-12-24, and I did not work around that.
 
 **Confidence C for the look, D for the size.** Tenant in 1974: **probable**, W. & J. Sloane, furniture (no source gives the year it moved in); the game uses an invented name. **Assumed:** height 39 m from the stories in the photograph, 22 m on W 38th from its colonnade, 45 m on Fifth (a guess), the white cladding's date, the south end.
 
+### 323-325 Fifth Avenue, east side between E 32nd and E 33rd (block 862, lot 4; gone since 2005)
+
+| Source | Date | Rights | Used for |
+|---|---|---|---|
+| Municipal Archives, https://80snyc.bdon.org/photos/1/00862/0004.jpg | c. 1982-87 | study only | The whole front with 321 and 329 beside it: three bays of five, four and five lights, piers, spandrels, cornice blocks, awnings |
+
+Guessed: height (16.5 m, building research, within about 1.5 m), shops and signs of 1974, sides. Stands once the engine's map 9.5.2 is in (MAP_952 in src/world/exteriors/fifth/index.ts).
+
 ### 255-257 Fifth Avenue, east side between E 28th and E 29th (block 857; still stands)
 
 | Source | Date | Rights | Used for |
