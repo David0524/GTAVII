@@ -326,7 +326,7 @@ export function characterMaterial(): SkinNodeMaterial {
   if (shared) return shared;
   // double-sided: the inside of collars, cuffs and hems shows fabric, not a hole
   // skin lighting (pre-integrated diffuse, dual-lobe specular) on skin texels, as on the heads
-  const m = new SkinNodeMaterial({ side: THREE.DoubleSide }); m.facetGuard = true;
+  const m = new SkinNodeMaterial({ side: THREE.DoubleSide }); m.facetGuard = float(1);
   const { color: col, roughness: rough, height: h, kind, m0, m1 } = surfaceNodes();
   m.colorNode = typeof location !== 'undefined' && location.search.includes('flatskin') ? kind.equal(KIND.skin).select(vec3(0.5), col) : col;
   // ?nrmview: view-space normals, our skin's back faces yellow. ?neckdbg (with the head's red-to-blue dissolve, rocketbox.ts):

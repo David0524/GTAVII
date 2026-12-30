@@ -229,6 +229,11 @@ sl = np.where(u < 0.5, tL, tR)
 strand = vnoise(np.stack([sl * 70 + v * 900, (v - np.where(u < 0.5, vbL, vbR)) * 260 + sl * 6, np.zeros_like(u)], 1))
 bd = browM * np.clip(0.45 + 0.75 * strand, 0, 1)
 if SK_: bd = np.clip(SK_['brow'], 0, 1) ** .8 * isF; browM = np.maximum(browM * 0, np.clip(bd * 2, 0, 1))
+if SK_ and job.get('browHair'): # a photographed brow that came out as one smear: parted into hairs lying outward and up, a few beside it, its hooked end gone
+    sd_ = np.where(u < .5, -1.0, 1.0); s1_ = (np.abs(u - .5) - .075) ; q1_ = s1_ * .62 - (v - .76) * 1.0; q2_ = s1_ + (v - .76) * .62   # (across the hairs, along them)
+    hr_ = vnoise(np.stack([q1_ * 900 + sd_ * 7, q2_ * 70, np.zeros_like(u)], 1)); hr2_ = vnoise(np.stack([q1_ * 1500 + 31, q2_ * 90, sd_ * 3], 1))
+    near_ = np.clip(SK_['brow'] * 1.0, 0, 1) ** .35 * isF
+    k_ = float(job['browHair']); bd = np.clip(bd * (1 - k_ * .75 * ss(.62, .3, hr_)) + k_ * .5 * near_ * ss(.62, .78, hr2_), 0, 1) * ss(.216, .204, np.abs(u - .5)); browM = np.clip(bd * 2, 0, 1)
 BK = float(job.get('browK', .9)) if SK_ else 0.4 if job.get('grown', True) else 0.92  # (the brows are grown, face/groom.ts: this is the shade under them)
 col = col * (1 - BK * bd[:, None]) + (lin(job['brow']) * (1.5 if SK_ else 1))[None] * BK * bd[:, None]
 # stubble (job 'stubble' 0..1): a shadow over the beard area of the face tile (upper lip, chin,

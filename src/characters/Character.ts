@@ -31,7 +31,7 @@ import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { beardMeshSteps, hairMeshSteps, hairSheet, pedSheet } from './hair';
 import { earFront } from './hair/beard';
 import { BEARDS } from './hair/beard';
-import { NO_JAW, jawShade, beardShade, SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type HeadMeshOpts, type NeckData } from './heads/rocketbox';
+import { NO_JAW, jawShade, beardShade, chinDrop, SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type HeadMeshOpts, type NeckData } from './heads/rocketbox';
 import { PLAIN_NECK, beardOf, carveNeck, type NeckForm } from './face/neck';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
@@ -422,7 +422,7 @@ export class Character {
     const merge = !grown && !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     // a finer neck where a written head sits on it: twice halved for the cast, once for a passer-by near you. ?coarseneck
     if (packedRB && this.rbFit && this.lod === 0 && !(typeof location !== 'undefined' && location.search.includes('coarseneck')) && !(this.asm.main as { dense?: boolean }).dense) {
-      const F = this.rbFit, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), y1 = e[1] + this.asm.lift - 0.1 * F.s, zc = F.map(L.Head[0], L.Head[1], L.Head[2])[2]; (this.asm.main as { dense?: boolean }).dense = true;
+      const F = this.rbFit, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), y1 = e[1] + this.asm.lift - (chinDrop(rb!) - 0.01) * F.s, zc = F.map(L.Head[0], L.Head[1], L.Head[2])[2]; (this.asm.main as { dense?: boolean }).dense = true;
       const near = (d: number) => (x: number, y: number, z: number) => y < y1 && y > y1 - d && Math.abs(x) < 0.11 && z > zc - 0.09;
       for (let k = this.desc.hero ? 2 : 1, d = 0.2; k > 0; k--, d -= 0.03) this.asm.stats.tris += denseNeck(this.asm.main, KIND.skin, near(d)); easeNormals(this.asm.main, KIND.skin, near(0.2), this.desc.hero ? 10 : 4);
     }
@@ -516,7 +516,7 @@ export class Character {
     }
     const hopts: HeadMeshOpts & { hairTight: number } = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair || (!!grown && !packedRB), bareScalp: !!grown, roots: passer && cutOn ? new THREE.Color(this.appearance.hair.color).lerp(new THREE.Color(0xb8b4ae), this.appearance.hair.grey * 0.8).toArray() : undefined, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     if (packedRB && this.rbFit && !NO_JAW) { // the jaw's shade on the neck, on the body's skin and on the head's strip alike
-      const F = this.rbFit, up = this.asm.lift, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), h = F.map(L.Head[0], L.Head[1], L.Head[2]), jaw: [number, number, number, number, number] = [e[1] + up - 0.11 * F.s, h[2] - 0.005, e[2], 0.5, beardOf(this.desc.hero, this.appearance)]; hopts.jaw = jaw;
+      const F = this.rbFit, up = this.asm.lift, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), h = F.map(L.Head[0], L.Head[1], L.Head[2]), jaw: [number, number, number, number, number] = [e[1] + up - chinDrop(rb!) * F.s, h[2] - 0.005, e[2], this.appearance.sex < 0.5 ? 0.36 : 0.5, beardOf(this.desc.hero, this.appearance)]; hopts.jaw = jaw;
       const P = main.geometry.attributes.position, M1 = main.geometry.attributes.m1, C = main.geometry.attributes.cA;
       if (P && M1 && C) { for (let v = 0; v < P.count; v++) { if (Math.round(M1.getX(v)) !== KIND.skin) continue; const y = P.getY(v); if (y > jaw[0] + 0.02 || y < jaw[0] - 0.22) continue; const k = jawShade(jaw, y, P.getZ(v)), b = beardShade(jaw, y); if (k < 0.999 || b[0] < 0.999) C.setXYZ(v, C.getX(v) * k * b[0], C.getY(v) * k * b[1], C.getZ(v) * k * b[2]); } C.needsUpdate = true; }
       yield;

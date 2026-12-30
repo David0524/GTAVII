@@ -942,10 +942,18 @@ const SCLERA_MAX = 0.34;
 
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
 const sm01 = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const chins = new WeakMap<HeadAsset, number>();
+/** how far under the eyes a head's chin ends (head units, m), measured on it: 100 to 150 mm, a heavy man's lowest. It was 110 for all, so half the
+ *  men wore the jaw's shade, the end of their beard and the cords of the neck across the chin itself */
+export function chinDrop(h: HeadAsset): number {
+  let d = chins.get(h); if (d !== undefined) return d; const L = h.meta.landmarks, ey = (L.LEye[1] + L.REye[1]) / 2, ez = (L.LEye[2] + L.REye[2]) / 2, mx = (L.LEye[0] + L.REye[0]) / 2; let y = ey - 0.09;
+  for (let v = 0; v < h.pos.length / 3; v++) if (!h.kind[v] && Math.abs(h.pos[v * 3] - mx) < 0.012 && h.pos[v * 3 + 2] > ez - 0.012 && h.pos[v * 3 + 1] < y) y = h.pos[v * 3 + 1];
+  chins.set(h, (d = ey - Math.max(y, h.meta.neckMinY + 0.01))); return d;
+}
 /** how much light a jaw leaves on the neck under it (1 = all): most just below it, in front, gone a hand's breadth lower. The neck stood as bright
  *  as the chin, which no neck does; measured openness covers the head alone (Nick, board 1). ?nojaw */
 export const NO_JAW = typeof location !== 'undefined' && location.search.includes('nojaw');
-export function jawShade(j: readonly number[], y: number, z: number): number { const d = j[0] - y; return 1 - j[3] * sm01(-0.012, 0.006, d) * Math.exp(-Math.max(0, d - 0.012) / 0.05) * (0.45 + 0.55 * sm01(-0.03, 0.03, z - j[1])) * (1 - sm01(-0.045, -0.02, z - j[2])); }
+export function jawShade(j: readonly number[], y: number, z: number): number { const d = j[0] - y; return 1 - j[3] * sm01(-0.02, 0.014, d) * Math.exp(-Math.max(0, d - 0.012) / 0.05) * (0.45 + 0.55 * sm01(-0.03, 0.03, z - j[1])) * (1 - sm01(-0.045, -0.02, z - j[2])); }
 /** a shaved beard's shade goes on down the throat, gone at the Adam's apple: what is taken from the skin's red, green and blue */
 const BEARD_TAKES = [0.27, 0.2, 0.13] as const;
 export function beardShade(j: readonly number[], y: number): [number, number, number] { const w = (j[4] ?? 0) * (1 - sm01(0.035, 0.08, j[0] - y)); return BEARD_TAKES.map((k) => 1 - k * w) as [number, number, number]; }
@@ -1014,7 +1022,8 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
   const deepC: any = CARVED ? cavity : mix(cavity, float(1), smoothstep(0.28, 0.72, cavity).mul(0.8));
   if (packed && !CARVED) (m as any).aoNode = isCard.select(float(1), mix(cavity.div(deepC.max(0.05)).pow(1.7), float(1), fadeW));
   // (the head's own strip of neck: the same shade as on the body's, jawShade)
-  const jU: any = own('jaw', new THREE.Vector3()), jK: any = own('jawK', 0), pg: any = positionGeometry, jd: any = jU.x.sub(pg.y), jawN: any = packed ? float(1).sub(jK.mul(smoothstep(-0.012, 0.006, jd)).mul(jd.sub(0.012).max(0).div(-0.05).exp()).mul(smoothstep(-0.03, 0.03, pg.z.sub(jU.y)).mul(0.55).add(0.45)).mul(float(1).sub(smoothstep(-0.045, -0.02, pg.z.sub(jU.z))))) : float(1);
+  const jU: any = own('jaw', new THREE.Vector3()), jK: any = own('jawK', 0), pg: any = positionGeometry, jd: any = jU.x.sub(pg.y), jawN: any = packed ? float(1).sub(jK.mul(smoothstep(-0.02, 0.014, jd)).mul(jd.sub(0.012).max(0).div(-0.05).exp()).mul(smoothstep(-0.03, 0.03, pg.z.sub(jU.y)).mul(0.55).add(0.45)).mul(float(1).sub(smoothstep(-0.045, -0.02, pg.z.sub(jU.z))))) : float(1);
+  if (packed && onBody) m.facetGuard = fadeW; // (the strip as the body it lies on, so no step where they meet)
   const beardW: any = packed ? own('beard', 0).mul(float(1).sub(smoothstep(0.035, 0.08, jd))) : float(0), hairs: any = packed ? smoothstep(0.05, 0.5, mx_noise_float(pg.mul(1500))).mul(smoothstep(0.0011, 0.0004, fwidth(pg).length())) : float(0); // (cut hairs, a point each, gone before they are smaller than a pixel)
   const beardN: any = packed ? vec3(1).sub(vec3(...BEARD_TAKES).mul(beardW).mul(hairs.mul(1.6).add(0.8))).max(0.2) : vec3(1); // (on the strip that has the body's tone; above it the map has the beard)
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(deepC), hairC, hairM), seamC.mul(beardN), fadeW).mul(jawN));

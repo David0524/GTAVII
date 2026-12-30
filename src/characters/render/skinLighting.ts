@@ -103,7 +103,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     const pre0 = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
     // the body's skin is coarse: at the edge of its own shade the shadow map calls one triangle lit and the next not, and the light carried
     // past the edge drew them as red wedges down a throat (low sun, board 2 of Delphine). There it is gone before that edge. ?facets
-    const pre: N = m.facetGuard && !FACETS ? pre0.mul(mix(float(1), smoothstep(-0.1, 0.08, normalViewGeometry.dot(L)), sw)) : pre0;
+    const pre: N = m.facetGuard && !FACETS ? pre0.mul(mix(float(1), smoothstep(0.02, 0.22, normalViewGeometry.dot(L)), sw.mul(m.facetGuard))) : pre0;
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
     const halfDir = L.add(positionViewDirection).normalize();
@@ -193,7 +193,7 @@ export class SkinNodeMaterial extends THREE.MeshSSSNodeMaterial {
   /** the eye's catch-light mask (render/materials.ts), added as sky reflection in the indirect pass */
   eyeCatchNode: N = null;
   /** a coarse mesh: no direct light at the very edge of its own shade (direct) */
-  facetGuard = false;
+  facetGuard: N = null;
   /** flags skin pixels for the SSS pass (an `sss` MRT output; ignored when the pass has no such target) */
   setup(builder: any) {
     if (skinMRT.enabled && this.skinWeightNode && !(this as any).mrtNode) (this as any).mrtNode = mrt({ output, sss: vec4(this.skinWeightNode, 0, 0, 1) });

@@ -93,7 +93,8 @@
    0.9
   ],
   "lipSat": 0.95,
-  "neckCut": 0.137
+  "neckCut": 0.137,
+  "browHair": 1
  },
  "teddy_ict_a": {
   "c": [
@@ -301,7 +302,7 @@
    -0.17
   ],
   "tone": "#c39a78",
-  "iris": "#50341f",
+  "iris": "#76532f",
   "brow": "#2a2420",
   "ownHair": true,
   "status": "candidate for user sign-off (board 48); not switched",
@@ -341,7 +342,7 @@
   },
   "lidDrop": 0.0012,
   "flush": 0.6,
-  "stubble": 1.1,
+  "stubble": 0.75,
   "skin": [
    "Male_Adult_14",
    "Male_Adult_13",
@@ -2104,12 +2105,15 @@
   ],
   "lipSat": 0.75,
   "sculpt": {
-   "old": 0.6,
-   "naso": 0.9,
-   "undereye": 0.9,
+   "old": 0.75,
+   "naso": 1.3,
+   "undereye": 1.3,
    "asym": 0.6,
-   "woman": 0.7
-  }
+   "woman": 0.7,
+   "cheek": 0.6,
+   "jaw": 0.5
+  },
+  "lidDrop": 0.0027
  },
  "cast_nora_finch": {
   "c": [

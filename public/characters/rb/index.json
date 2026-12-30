@@ -829,7 +829,7 @@
   {
    "id": "lead_nick_ict_a",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1087490,
+   "bytes": 1073810,
    "tag": null,
    "skinRGB": [
     200,
@@ -1255,7 +1255,7 @@
   {
    "id": "lead_cast_claudette_bijou",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1045334,
+   "bytes": 1057394,
    "tag": null,
    "skinRGB": [
     78,
@@ -1540,7 +1540,7 @@
   {
    "id": "lead_delphine",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 888136,
+   "bytes": 888968,
    "tag": null,
    "skinRGB": [
     90,
