@@ -14,6 +14,7 @@ import { ARDEN, roofThings } from './arden';
 import { byRecord, RECORDS } from './records';
 import { church, CHURCH } from './holyInnocents';
 import { parkingLot, SILK, silkWindow } from './places';
+import { LOT_CIRCLES, LOTS, openLot } from './lots';
 import { GAME_ID, rebuild } from './broadway1411';
 import { ZELNICKS, fitDeli, zelnicks } from './zelnicks';
 import { LOFT_523, redraw523 } from './eighth523';
@@ -38,6 +39,8 @@ const STYLE: Record<number, SetbackStyle> = {
   4610: { wall: 'brick_soot', manner: 6, baseFloors: 0, shopH: 5.4, tint: { brick_soot: [0.46, 0.74, 0.7], paint: [0.42, 0.085, 0.04] } },
   // 1411 Broadway, 1969: only its outline and shops come from here (broadway1411.ts builds the rest)
   4220: { wall: 'brick', manner: 7, baseFloors: 0, shopH: 5.6, tint: { limestone_smooth: [0.98, 0.96, 0.92], paint: [0.05, 0.05, 0.048] } },
+  // 320-324 and 306-308 W 37th: pale terracotta from foot to top, narrow piers over dark bays, a point on every pier at the setbacks (survey of September 1966)
+  1298: { wall: 'terracotta_buff', manner: 5, baseFloors: 2, bay: 3.3, tint: { terracotta_buff: [1.02, 0.97, 0.9] } }, 3833: { wall: 'terracotta_buff', manner: 5, baseFloors: 3, bay: 3.1, tint: { terracotta_buff: [0.92, 0.88, 0.82] } },
   5177: { wall: 'terracotta_buff', manner: 5 }, 5010: { wall: 'brick', manner: 0, brick: 1 }, 4388: { wall: 'terracotta_buff', manner: 2 },
   // neighbors on the avenue, set apart by brick and window rhythm
   2185: { wall: 'brick', manner: 1, brick: 0, bay: 4.4 }, 2764: { wall: 'brick', manner: 0, brick: 3, bay: 3.6 }, 2359: { wall: 'terracotta_buff', manner: 4, bay: 2.6 }, 931: { wall: 'brick', manner: 2, brick: 4, bay: 3.4 },
@@ -132,7 +135,7 @@ const sides = (p: BuildingSpec): [string, FaceSpec[]][] => { const m = new Map<s
 const SIDE = new Map<string, string>();
 /** no cloth in these windows: hotels, the savings and postwar houses, the beauty shop's rooming house */
 const NO_TRADE = new Set([2017, 2730, 522, 2842, 4610, 4220, 4586, 2264]);
-export const FIRMS = ['HALPERN PLEATING', 'RIVKIN BUTTONS', 'DORFMAN DYE WORKS', 'KAPLOWITZ HANGERS', 'VALENCIANO LACE', 'SPOOLMAN THREAD', 'ZUCKERBRAUN ZIPPERS', 'BELKOWITZ BELTS', 'SILVER LINING', 'BAAKER WOOLENS', 'LABELLE LABELS', 'DAZZELMAN SEQUINS', 'TRACEWELL PATTERNS', 'NEXT DOOR BUTTONS'];
+export const FIRMS = ['HALPERN PLEATING', 'RIVKIN BUTTONS', 'DORFMAN DYE WORKS', 'KAPLOWITZ HANGERS', 'VALENCIANO LACE', 'SPOOLMAN THREAD', 'ZUCKERBRAUN ZIPPERS', 'BELKOWITZ BELTS', 'NOBODY SEES IT', 'BAAKER WOOLENS', 'LABELLE LABELS', 'DAZZELMAN SEQUINS', 'TRACEWELL PATTERNS', 'NEXT DOOR BUTTONS'];
 function inWindows(id: number, parts: BuildingSpec[]): BuildingSpec[] {
   if (NO_TRADE.has(id) || GARMENT_FRONTS.find((q) => q.id === id)?.style === 1) return []; const own = TENANTS[id] ?? [];
   return parts.flatMap((p) => sides(p).map(([w, faces], i) => ({ ...p, id: i ? `${p.id}_${w}` : p.id, faces, seat: p.seat ?? p.faces.flatMap((f) => [f.a, f.b]) }))).filter((p) => !p.lift && p.floors.length > 5 && p.floors[0].kind === 'shop' && p.faces.some((f) => f.kind === 'street' && (f.minLod ?? 0) < 2 && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 5)).map((p) => { const q = tradeWindows(`gw_${p.id}`, p, [...own, ...FIRMS.slice(id % 9, (id % 9) + 4)]); SIDE.set(q.id, facing(p.faces[0].a, p.faces[0].b)); return q; });
@@ -141,20 +144,20 @@ function inWindows(id: number, parts: BuildingSpec[]): BuildingSpec[] {
 export const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
   [2377, 's', "MENDELBLOOM'S DELI · PASTRAMI", 2], [3163, 's', 'RIVKIN BUTTONS', 3], [3163, 's', 'VALENCIANO LACE', 1], [1406, 's', 'KAPLOWITZ HANGERS', 0], [2221, 's', 'HALPERN PLEATING', 5], [1190, 's', 'SPOOLMAN THREAD', 4], [1190, 's', 'BELKOWITZ BELTS', 0], [1190, 's', 'THE HOT IRON · LUNCHEONETTE', 2],
   [1896, 'n', 'ZUCKERBRAUN ZIPPERS', 3], [1896, 'n', "MODEL'S OWN SAMPLES", 5], [1489, 'n', 'DORFMAN DYE WORKS', 1], [294, 'n', 'LABELLE LABELS · WOVEN', 0], 
-  [1896, 'e', 'POLYESTER PAVILION', 2], [1190, 'e', 'SILVER LINING CO.', 1], [2764, 'w', "CUTTERS' COUNTER", 3], [2185, 'w', 'HAPPILY EVER BRIDAL', 5], [2264, 'w', 'DAZZELMAN SEQUINS', 0], [2264, 'w', 'BAAKER WOOLENS', 1], [2264, 'n', 'BLINTZ BROTHERS · DAIRY', 4], [2359, 'w', 'REMNANT RABINOFF · FABRIC', 3],
+  [1896, 'e', 'POLYESTER PAVILION', 2], [1190, 'e', 'NOBODY SEES IT CO.', 1], [2764, 'w', "CUTTERS' COUNTER", 3], [2185, 'w', 'HAPPILY EVER BRIDAL', 5], [2264, 'w', 'DAZZELMAN SEQUINS', 0], [2264, 'w', 'BAAKER WOOLENS', 1], [2264, 'n', 'BLINTZ BROTHERS · DAIRY', 4], [2359, 'w', 'REMNANT RABINOFF · FABRIC', 3],
   [3817, 'w', 'EIGHTH AVENUE LOAN OFFICE', 0], [3817, 'w', 'REGALETTE GOWNS', 5], [3817, 'w', 'BOBBIN & SONS · MACHINES', 1], [1829, 'w', 'PRESSING MATTERS', 3], [1822, 'e', 'BROADSHOULDER PADS', 4], [634, 'e', 'THE THIN MODEL · SALADS', 1],
   // W 35th, 36th, 38th, 39th and 40th between Seventh and Eighth; the button shop stands next door to the buttonholes, as Benny's wall says
   [3041, 's', 'GROSGRAIN GUS · RIBBONS', 5], [3041, 's', 'STITCHKOWITZ EMBROIDERY', 1], [2861, 's', 'SNIPKIN SHEARS · TABLES', 3], [606, 's', 'BUTTONHOLE BENNY', 2], [3812, 's', 'NEXT DOOR BUTTONS', 4], [1379, 's', 'OSTRICHMAN FEATHERS', 0], [2805, 's', 'CLOSE ENOUGH · BARBER', 5],
   [768, 's', 'SKINFLINTER · SKINS', 0], [768, 's', 'HEADLESS HELEN DRESS FORMS', 4], [489, 'n', 'ODDS & EDELSTEIN · NOTIONS', 1], [123, 's', 'STOGIEMAN CIGARS · PAPERS', 2], [1146, 'n', 'CROSSHATCHETT · MONOGRAMS', 3],
   [625, 's', 'BINDELBAUMER · BIAS TAPE', 0], [625, 's', 'PETALOVSKY · SILK FLOWERS', 5], [1140, 'n', 'HALF-YARD HARRY · REMNANTS', 2], [1459, 's', 'TONGUE TIED · SHOE SHINE', 1], [2571, 's', 'THE SHORT SLEEVE · LUNCH', 4],
   [2294, 'n', 'MOULTMAN · FEATHERS', 4], [1978, 's', 'SHARPLESSLY · KNIVES GROUND', 3], [1978, 's', 'KREPLOVSKY BEADING', 0], [523, 'n', 'MOSTLY WOOL · REMNANTS', 1], [3073, 'n', 'BOWNOTT BROS. · RIBBON', 5],
-  [1016, 'n', 'LEVELMANN CUTTING TABLES', 3], [944, 'n', 'MUSKRATSKY · FURS & SKINS', 0], [944, 'n', 'PINCUSHION PEARL · NOTIONS', 5], [371, 'n', 'FIGURE ATE · DRESS FORMS', 4], [371, 'n', 'THE STANDING ROOM · LUNCH', 2], [1593, 'n', 'ASH WEDNESDAY · CIGARS', 1],
+  [1016, 'n', 'LEVELMANN CUTTING TABLES', 3], [944, 'n', 'MUSKRATSKY · FURS & SKINS', 0], [944, 'n', 'PINCUSHION PEARL · NOTIONS', 5], [371, 'n', 'FIGURE ATE · DRESS FORMS', 4], [371, 'n', 'EAT UPRIGHT · LUNCH', 2], [1593, 'n', 'ASH WEDNESDAY · CIGARS', 1],
   // the side streets toward Ninth: trucking, garages, lunch; and W 40th's grill
   [659, 's', 'LIFT & LAMENT TRUCKING', 0], [659, 's', 'RACK & VAN · RENTALS', 5], [3469, 's', "PUSHBOYS' LUNCH · NO RACKS INSIDE", 2], [3833, 's', 'TOMORROW FREIGHT', 4], [2612, 's', 'PARK & PRAY · $2 A DAY', 3], [1778, 's', 'ACHSELROD TRUCK REPAIR', 1], [1016, 'n', 'THE EXPENSE ACCOUNT · GRILL', 0],
   // the ground floor of 1411 Broadway, where the opera house stood until 1967
   [4220, 'w', 'BOLT & BOLTON TEXTILES', -1], [4220, 'w', "FORTY REGULAR · MEN'S", -1], [4220, 's', 'SELVAGE TRUST COMPANY', -1], [4220, 's', 'NET THIRTY FACTORS', -1], [4220, 'e', 'THE LAST ARIA · LUNCH', -1], [4220, 'e', 'BOX FIVE CIGARS · PAPERS', -1], [4220, 'n', 'SECOND ACT SHOES', -1],
   // Ninth Avenue, shop by shop at its own address: trades of building research 2, names of narrative's content/signs_avenues.json (5b362410f)
-  [161, 'w', "KINSELLA'S LAST STOP · BAR", 0], [1011, 'w', 'CORK & CONSEQUENCE · WINES', 2], [136, 'w', 'FORNO SANTORELLA', 3], [1554, 'w', 'THIN SLICED DELI', 4], [2889, 'w', 'FOUR WINDS COFFEE & TEA', 1], [4017, 'w', 'SALUMERIA BONACORTE', 5], [3804, 'w', 'TRE SALSICCE PORK STORE', 2],
+  [161, 'w', "KINSELLA'S LAST STOP · BAR", 0], [1011, 'w', 'CORK & CONSEQUENCE · WINES', 2], [136, 'w', 'FORNO SANTORELLA', 3], [1554, 'w', 'THIN SLICED DELI', 4], [2889, 'w', 'DOWNWIND COFFEE & TEA', 1], [4017, 'w', 'SALUMERIA BONACORTE', 5], [3804, 'w', 'TRE SALSICCE PORK STORE', 2],
   [2114, 'w', 'POTS WITHOUT LIDS', 0], [2013, 'w', 'POPPY & CRUMB · BAKERY', 3], [879, 'e', 'PEPPER ALLEY PRODUCE', 1], [1159, 'w', 'DRY BEANS & SONS', 4], [1751, 'e', 'THE COLD SCALE · FISH', 4], [1981, 'w', 'SIX COLD ONES · GROCERY', 0], [2567, 'e', 'THALASSINOS & NEPHEW', 5],
   [1091, 'e', 'PLUM CORNER', 3], [3078, 'w', 'TINDAHAN NI ALING NENA', 1],
   // Ninth Avenue's food shops, each on narrative's block
@@ -168,6 +171,12 @@ function sells(f: FaceSpec, i: number, text: string, e: number[]) { const kind =
 function besideLadder(p: BuildingSpec, f: FaceSpec, b: FloorSign): FloorSign {
   for (const { ladder: q } of escapesOf(p, f)) { const M = b.w > 4 ? 0.2 : 0.45; /* (it stands a metre out: from the side it covers more than its own width) */ if (!q || q.s1 + M < b.s - b.w / 2 || q.s0 - M > b.s + b.w / 2) continue; const l = q.s0 - M - (b.s - b.w / 2), r = b.s + b.w / 2 - q.s1 - M, w = Math.max(l, r); if (w < 1.3) continue; return { ...b, w, s: l > r ? b.s - b.w / 2 + w / 2 : b.s + b.w / 2 - w / 2 }; }
   return b;
+}
+/** the four food shops behind the long fruit stand, 541 to 547 Ninth from the south: narrative's names (content/signs_avenues.json); the awnings there are the streets chat's, 2.3 to 2.74 m up, so the boards stand over them */
+const LONG_ROW: [string, string, number][] = [['TIDEWATER NINTH · FISH', 'PORGIES · SQUID · EELS FRIDAYS', 4], ['BLOCK & TACKLEY MEATS', 'SOUP BONES 10¢ · FOR SOUP', 2], ['PANETTERIA ALBADORO', 'SFOGLIATELLE SATURDAYS · LINE FORMS LEFT', 1], ['BRUISED BUT SWEET', 'NO SIGNS. NO SONG. JUST FRUIT', 3]], LONG_TRADE = ['FISH', 'BUTCHER', 'BAKERY', 'FRUIT'];
+function longRow(p: BuildingSpec): FloorSign[] {
+  const f = p.faces.find((q) => Math.abs(q.b[0] - q.a[0]) < 1)!, L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), e = [0.3, 6.2, 12.1, 16.6, +(L - 0.3).toFixed(2)]; f.shopEdges = e; f.named = [0, 1, 2, 3]; f.dress = LONG_TRADE.map((trade) => ({ trade, awning: 'none' as const })); f.freight = undefined; p.blades = [];
+  return LONG_ROW.map(([text, small, look], i) => ({ a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: 2.95, w: e[i + 1] - e[i] - 0.35, h: 1.15, text, small, look }));
 }
 /** the food shops' goods on the sidewalk (foodRow.ts) */
 const STANDS: Stand[] = [];
@@ -215,6 +224,7 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec[] {
     if (own.upper) { const k = own.upper.floor, y = p.floors.slice(0, k).reduce((n, q) => n + q.h, 0), m = f.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * m) / (f.bay ?? 3.7))), bw = (L - 2 * m) / n, under = p.floors[k - 1], gap = under.h - (under.head ?? under.h - 0.7), room = gap + (p.floors[k].sill ?? 0.75), h = Math.min(0.95, room - 0.3); boards.push({ a: f.a, b: f.b, s: m + bw * Math.min(n / 2, 1.5), y: y - gap + (room - h) / 2, w: Math.min(n, 3) * bw - 0.5, h, text: own.upper.text, look: own.look }); }
   }
   if (id === COFFEE.id) for (const p of parts) if (!p.lift) for (const f of p.faces) { const at = f.dress?.findIndex((d) => d?.trade === 'COFFEE SHOP') ?? -1; if (at < 0 || !f.shopEdges) continue; const [a, b] = [f.shopEdges[at], f.shopEdges[at + 1]]; boards.push({ a: f.a, b: f.b, s: (a + b) / 2, y: p.floors[0].h - 0.95, w: b - a - 0.5, h: 0.82, text: COFFEE.text, look: COFFEE.look }); }
+  if (id === 1122) boards.push(...longRow(parts[0]));
   boards.push(...shopNames(id, parts), ...freightWords(parts));
   const ways = [...new Set([...boards, ...walls, ...blades].map((g) => facing(g.a, g.b)))], on = (w: string) => <T extends { a: [number, number]; b: [number, number] }>(l: T[]) => l.filter((g) => facing(g.a, g.b) === w);
   return ways.map((w, i) => { const q = signs(i ? `gs${id}_${w}` : `gs${id}`, ground ?? parts[0], on(w)(boards), on(w)(walls), on(w)(blades)); SIDE.set(q.id, w); return q; });
@@ -279,7 +289,8 @@ for (const [id, up] of [['row1772', 0.9], ['row625', 0.6]] as const) { const p =
 
 for (const q of STANDS) { const p = foodStand(q); if (!p) continue; const at = Object.keys(AREA_GROUPS).find((g) => AREA_GROUPS[g].includes(q.of.id)); if (!at) continue; AREA_BUILDINGS[p.id] = p; SIDE.set(p.id, facing(q.f.a, q.f.b)); AREA_GROUPS[at].push(p.id); }
 /** what the sim's walkers go round here: docs/patches/garment_stands.patch adds them to its list of obstacles */
-export const GARMENT_CIRCLES = standCircles(STANDS);
+export const GARMENT_CIRCLES = [...standCircles(STANDS), ...LOT_CIRCLES];
+for (const l of LOTS) { const q = openLot(l); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_lot${l.gameId}`] = [q.id]; }
 /** narrative's plain shops between the named ones, over goods of their own trade. Runs before the sides are split; bayFloors.ts knows a side by its own id */
 {
   const hung = NEIGHBORS.map((): { x: number; z: number; on: string }[] => []), order = (q: string) => [...q].reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
@@ -317,6 +328,14 @@ for (const [group, ids] of Object.entries(AREA_GROUPS)) {
   AREA_GROUPS[group] = keep; for (const [w, l] of Object.entries(more)) AREA_GROUPS[`${group}_${w}`] = l;
 }
 
+/** the points that end each pier at the setbacks of 320-324 and 306-308 W 37th */
+for (const id of [1298, 3833]) {
+  const tiers = Object.values(AREA_BUILDINGS).filter((p) => p.gameId === id && p.floors.length > 1 && !p.build), first = tiers[0], g = Object.keys(AREA_GROUPS).find((q) => AREA_GROUPS[q].includes(first.id))!;
+  const run = tiers.flatMap((p) => p.faces.filter((f) => f.kind === 'street').map((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), m = f.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * m) / (f.bay ?? 3.7))); return { f, L, m, n, bw: (L - 2 * m) / n, y: (p.lift ?? 0) + p.floors.reduce((a, q) => a + q.h, 0) + p.cornice.h }; })).filter((r) => r.L > 9 && Math.abs(r.f.b[1] - r.f.a[1]) < 1);
+  const q: BuildingSpec = { address: '', collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [], blades: [], id: `gp${id}`, name: 'points on the piers', gameId: id, bbox: first.bbox, roofH: 1, seat: first.seat ?? first.faces.flatMap((f) => [f.a, f.b]), tint: first.tint, proxy: () => { /* too small for a shadow */ },
+    build: (k, oy, lod, t) => { if (lod === 2) return; for (const r of run) { k.f = t.frameFor(r.f.a, r.f.b, oy).fr; k.resetState(); k.grime = 0.9; for (let i = 0; i <= r.n; i++) { const s = Math.min(r.L - 0.3, Math.max(0.3, r.m + i * r.bw)); k.box('terracotta_buff', s - 0.24, s + 0.24, r.y - 1.5, r.y + 0.25, -0.2, 0.24, []); k.cyl('terracotta_buff', s, 0.02, r.y + 0.25, r.y + 1.15, 0.3, 0.02, 4); if (i % 2 === 0 && i < r.n) k.box('terracotta_buff', s + r.bw - 0.45, s + r.bw + 0.45, r.y - 0.95, r.y - 0.1, 0, 0.3, []); } } } };
+  AREA_BUILDINGS[q.id] = q; AREA_GROUPS[g].push(q.id);
+}
 /** where the silk falls, for the streets chat: the middle of the sill at the wall line, y over the building's own base; (nx, nz) the way the wall faces */
 export const SILK_SILL = (() => {
   const put = (id: string, q: BuildingSpec) => { AREA_BUILDINGS[q.id] = q; AREA_GROUPS[Object.keys(AREA_GROUPS).find((g) => AREA_GROUPS[g].includes(id))!].push(q.id); };

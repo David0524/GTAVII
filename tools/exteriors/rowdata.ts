@@ -18,7 +18,7 @@ const ORDER = idsA ? idsA.split(',').map(Number) : [2814, 2815, 1462, 2833, 1865
 const hit = (p: ArrayLike<number>, x: number, z: number) => { let c = false; for (let i = 0, j = p.length / 2 - 1; i < p.length / 2; j = i++) { const xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
 const dir = 'public/data/chunks/', D = fs.readdirSync(dir).filter((f) => (idsA ? /^-?\d+_-?\d+\.bin$/ : /^-?[0-3]_-?[0-3]\.bin$/).test(f)).map((f) => { const u = fs.readFileSync(dir + f); return readChunk(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) as ArrayBuffer); });
 const W = (d: { i: number; j: number }, r: ArrayLike<number>) => Array.from(r, (v, i) => +(v + ((i % 2 ? d.j : d.i) + 0.5) * 200).toFixed(2));
-const B = D.flatMap((d) => d.buildings.map((b) => ({ ...b, w: W(d, b.rings[0]) }))), G = D.flatMap((d) => d.ground.map((g) => ({ k: g.kind as number, w: W(d, g.rings[0]) })));
+const B = D.flatMap((d) => d.buildings.filter((b) => b.height >= 0.5).map((b) => ({ ...b, w: W(d, b.rings[0]) }))), G = D.flatMap((d) => d.ground.map((g) => ({ k: g.kind as number, w: W(d, g.rings[0]) })));
 const built = (x: number, z: number) => B.some((b) => b.minHeight < 3 && hit(b.w, x, z)), kinds = (x: number, z: number) => G.filter((g) => hit(g.w, x, z)).map((g) => g.k);
 const idx = JSON.parse(fs.readFileSync('public/data/interiors/index.json', 'utf8')) as { kinds: string[]; b: any[][] };
 const rows: string[] = [];

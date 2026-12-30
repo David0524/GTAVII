@@ -107,6 +107,10 @@ export const RECORDS: Record<number, Rec> = {
   390: { c: 'C', max: 22, up: 4, side: 4, wall: 'red', heads: 'brick', crown: 'bracket', trim: BLACK },
   2654: { c: 'C', up: 4, side: 4, wall: 'darkred', heads: 'hood', crown: 'bracket', trim: BLACK, fe: [['side', 'm', 2]] }, 1427: { c: 'C', up: 4, side: 4, wall: 'red', heads: 'hood', crown: 'bracket', trim: BLACK, fe: [['side', 'm', 2]] },
   920157: { c: 'C', up: 0, wall: 'tan', heads: 'lintel', crown: 'parapet' }, // one storey under a sloping shingle roof (index.ts); whether it stood by summer 1974 is open
+  521: { c: 'C', max: 20, up: 4, side: 9, wall: 'tan', heads: 'lintel', crown: 'parapet' }, // 301-311 W 37th: about half as high as its neighbor in 1966 and the 1980s
+  268: { c: 'C', max: 8, up: 0, wall: 'red', heads: 'lintel', crown: 'parapet' }, // the carriers' garage of the story, one storey; here stood a fenced plant yard in 1977
+  1122: { c: 'C', stone: [1.2, 1.12, 0.95], up: 3, ave: 12, side: 14, wall: 'brown', heads: 'lintel', crown: 'bracket', trim: [0.13, 0.085, 0.06], tall: 1.4 }, // 541 to 547 Ninth: four houses under one wooden cornice (National Register form)
+  3941: { c: 'C', up: 4, ave: 3, rows: ['show', 'arch', 'arch', 'one'], wall: 'cream', heads: 'hood', crown: 'parapet' }, 900104: { c: 'C', up: 3, ave: 3, rows: ['show'], wall: 'cream', heads: 'lintel', crown: 'bracket' }, // 1052 and 1050 Sixth
   // blocks 736 and 737, the west side
   2985: { c: 'C', up: 4, side: 3, wall: 'dark', heads: 'lintel', crown: 'parapet' },
   879: { c: 'C', up: 3, ave: 4, side: 11, wall: 'tan', heads: 'lintel', crown: 'bracket', trim: [0.13, 0.085, 0.06], fe: [['side', 'w', 1]] },

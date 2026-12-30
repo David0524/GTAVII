@@ -15,7 +15,7 @@ export const FOOD: Record<string, [Goods, string]> = {
   'PEPPER ALLEY PRODUCE': ['fruit', '3 LB 29¢'], 'PLUM CORNER': ['fruit', '3 FOR 25¢'], 'TOMATO TOMMASINO · PRODUCE': ['fruit', '4 LB $1'], 'THE COLD SCALE · FISH': ['fish', 'PORGIES 59¢'], 'BACCALARO FISH': ['fish', 'WHITING 49¢'],
   'TRE SALSICCE PORK STORE': ['meat', 'SWEET · HOT'], 'SCARAMELLA PRIME MEATS': ['meat', 'CHUCK 89¢'], 'THALASSINOS & NEPHEW': ['cheese', 'FETA 99¢'], 'CHICKARELLI POULTRY': ['birds', 'FRYERS 49¢'], 'SALUMERIA BONACORTE': ['cheese', 'HEROS $1'], 'PROVOLINI CHEESE': ['cheese', 'IN THE PIECE'],
   'FORNO SANTORELLA': ['bread', 'ROUND 45¢'], 'POPPY & CRUMB · BAKERY': ['bread', 'RYE 49¢'], 'CROSTARELLA BAKERY': ['bread', 'LONG 35¢'], 'DRY BEANS & SONS': ['sacks', 'LENTILS 25¢'], 'PAPRIKAS & DAUGHTERS · SPICES': ['sacks', 'PAPRIKA'], 'ZITELLA MACARONI': ['sacks', '5 LB $1'], 'TINDAHAN NI ALING NENA': ['sacks', 'RICE 25 LB'],
-  'FOUR WINDS COFFEE & TEA': ['coffee', 'ROASTED TODAY'], 'POTS WITHOUT LIDS': ['pots', 'ANY 2 $3'],
+  'DOWNWIND COFFEE & TEA': ['coffee', 'ROASTED TODAY'], 'POTS WITHOUT LIDS': ['pots', 'ANY 2 $3'],
 };
 const FRUIT: V3[] = [[0.56, 0.22, 0.03], [0.4, 0.035, 0.02], [0.6, 0.44, 0.05], [0.1, 0.2, 0.045], [0.45, 0.06, 0.03], [0.05, 0.025, 0.06], [0.24, 0.3, 0.07], [0.32, 0.22, 0.12], [0.5, 0.3, 0.08]];
 const WOOD: V3 = [0.3, 0.2, 0.11], RAIL: V3 = [0.18, 0.18, 0.17];
