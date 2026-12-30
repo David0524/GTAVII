@@ -3,7 +3,7 @@
 "box_x0_x1_z0_z1": [-300,60,-130,40],
 "units": "metres; lumens; candela; cd/m2; linear sRGB colour, largest part 1. x east along the cross streets, y up, z along the avenues, as in the game",
 "state": "a summer evening after dark, everything lit that the game lights",
-"made_from": "3cee3f135",
+"made_from": "cb3eb37cf",
 "window_nit": 65,
 "lamp_lux_under_head": 30,
 "count": {"street_lamp_mercury":{"n":31,"lumens":153021},"park_globe":{"n":8,"lumens":22800},"shop_window":{"n":193,"lumens":173628},"lit_sign":{"n":12,"lumens":15516},"neon_letters":{"n":18,"lumens":57309},"lightbox":{"n":28,"lumens":59719},"window_neon":{"n":58,"lumens":111624}},
