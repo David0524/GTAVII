@@ -845,7 +845,7 @@
   "use": "Loft building",
   "front": {
    "all": "Tan brick building of middle height with narrow piers and a row of small pointed or arched heads, seen at a sharp angle next to the white corner building on Eighth Avenue.",
-   "1966": "309-311 is a low building, far below its neighbor 313-321: flat roof with a pitched skylight. A second low roof lies nearer Eighth Avenue."
+   "1966": "309-311 is clearly lower than its neighbor 313-321 (nine floors): flat roof with a pitched skylight, well below the upper half of the neighbor's bare side wall. A second low roof lies nearer Eighth Avenue."
   },
   "sides": null,
   "shops1974": [],
@@ -872,7 +872,7 @@
   "confidence": "C",
   "openQuestions": [
    "Lot limits and story count; the view is very oblique",
-   "The 1980s picture was read as six stories or more; the 1966 picture shows 309-311 low, about two or three. Check before building."
+   "Height: the roof picture of 1966 is taken from above, so floors cannot be counted; about half of 313-321 or less, roughly three to five floors. The 1980s picture fits a middle height."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Game: 10 story terra cotta loft, 6 bays. The 1980s photo shows a much lower tan brick building here; the 27 story building now on the lot is new (2012).",

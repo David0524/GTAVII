@@ -9,7 +9,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [1000](1000.md) | East side of Seventh Avenue, W 47th to W 48th: avenue fronts | 4 | 1 | 0 | 3 | 0 | 0 | 0 | 0 |
 | [1012](1012.md) | Seventh to Eighth Avenue, W 40th to W 41st: whole block | 17 | 2 | 2 | 12 | 1 | 0 | 7 | 0 |
 | [1013](1013.md) | 42nd Street, south side, Seventh to Eighth Avenue: 42nd Street and the avenues | 17 | 13 | 3 | 1 | 0 | 0 | 14 | 0 |
-| [1014](1014.md) | 42nd Street, north side, Seventh to Eighth Avenue, to W 43rd: whole block | 31 | 15 | 4 | 11 | 0 | 1 | 18 | 0 |
+| [1014](1014.md) | 42nd Street, north side, Seventh to Eighth Avenue, to W 43rd: whole block | 31 | 15 | 4 | 11 | 0 | 1 | 19 | 0 |
 | [1015](1015.md) | Broadway to Eighth Avenue, W 43rd to W 44th: whole block | 10 | 0 | 1 | 4 | 3 | 2 | 0 | 0 |
 | [1016](1016.md) | Broadway to Eighth Avenue, W 44th to W 45th: whole block | 9 | 0 | 1 | 7 | 1 | 0 | 0 | 0 |
 | [1017](1017.md) | Broadway to Eighth Avenue, W 45th to W 46th: whole block | 23 | 3 | 0 | 19 | 1 | 0 | 15 | 0 |
@@ -105,7 +105,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 13 | 13 | 0 | 0 | 20 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
 | [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | | **2152** | 80 | 321 | 1648 | 70 | 33 | 729 | 0 |
+| **All** | | **2152** | 80 | 321 | 1648 | 70 | 33 | 730 | 0 |
 
 ## Checked by the lead
 

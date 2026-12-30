@@ -1,0 +1,65 @@
+# What is built, beside the evidence (west side)
+
+Begun December 30, 2026. Each row: what the game's picture shows, what a dated picture shows, how sure. Most visible first. Pictures are the builders' own unless said otherwise. Earlier pages: [W 42nd and Times Square](IN_GAME_42_TIMES.md), [six pairs](SIX_PAIRS.md).
+
+## 1. W 42nd Street at Eighth, seen from the southwest corner
+
+Game: `north/s42_n42_8_1200.jpg` and `_2130.jpg`, exteriors-42nd-74, December 30, 15:34. Evidence: [color photograph of 1978](https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhDSIpr7j7xfBbRWfFbbMDnfY-fIX4J6dcAkj2j2ykIuuEXyjl8dcPf46kPk-m7PuPrQbm-SXA9nnDwzxdEkRXYYo70SEAAGYFa_-RkMC0izy3iJmI7tAXfueGN1eM2KuNSRTohCLHQ9Ysb/s1600/New+York+City+in+the+1970s+(19).jpg) from nearly the same place.
+
+| # | House | In the game | In the picture | How sure |
+|---|---|---|---|---|
+| 1 | **The hotel on W 43rd (2980)**, over everything there | one straight block, dark brown, **no window** on the west and south sides; sign on a frame | a **tan** brick tower with **hundreds of small windows on every side**. It steps back near the top on the west and in several steps toward the east. High on the west side a painted board, white letters on blue with a white field above. On the very top a small sign in script over HOTEL | A. The building is of 1929; walls and steps did not change |
+| 2 | **The two houses west of the hotel (3847, 43 m, and 3848, 36 m)** | a tan office block with a grid of wide windows, about ten floors, right behind the low corner | nothing of that height: the hotel's west side stands free over the low roofs, only one dark brick piece as high as the seven-story loft. My records have two or three low fronts there on W 43rd | A for "not taller than about 25 m"; the fronts themselves C |
+| 3 | **The dark slab on Eighth (920144)** | bare | same blank dark wall, right. Missing: three wooden water tanks on the roof, and a very large pale billboard on a frame against the wall | A for 1978; the billboard's picture for 1974 not known |
+| 4 | **Restaurant sign over the low roof** (west wall of 920034) | big letters straight on the brick | a **white board**, about a third of the wall wide, dark letters in three lines, a red arrow bending down at the right | A for 1978 |
+| 5 | Loft of seven floors (920033), west wall | an old store's lettering painted across | windows in the upper floors, no lettering | A for 1978 |
+
+Right there: the low white corner with its round end, billboards on the roof, the yellow and orange signs, the porch front, the bank opposite.
+
+## 2. The corner of Seventh and W 42nd (1971)
+
+Game: `north/s42_ballyhoo_1200.jpg`, same day. Evidence: [August 1977](https://cinematreasures.org/theaters/552/photos/433674), [1973](https://cinematreasures.org/theaters/552/photos/481188), and the 1980s tax photograph.
+
+| # | In the game | In the pictures | How sure |
+|---|---|---|---|
+| 6 | shops and **three equal rows of band windows** | shops, one low second floor, then **one tall floor**: upright windows about two stories high in narrow panes, between smooth upright pillars with rounded ends, a small ribbed box under each | A |
+| 7 | pale stone with dark bands | smooth, painted, gray to blue-gray in 1977. For 1974 pale gray is safe | B |
+
+Right: the curve, the red bowling sign round it, the marquee and its place, the yellow board next door.
+
+## 3. Eighth Avenue by the bus terminal
+
+Game: `north/s42_eighth630_1200.jpg` (December 30, 15:34) and `north/eighth_terminal_board.jpg` (December 25). East side W 40th to W 41st: agrees with the pictures of 1973, 1975 and 1977 house by house; the cream front is now cream. Terminal: form right; the brick was still streaked green and blue in the picture of December 25, real is an even golden buff. No newer picture of the terminal was found.
+
+From here a very thin upright strip with windows stands beside the gray tower of W 44th Street. It looks like a leftover piece, please look at it.
+
+## 4. Penn
+
+Game: `herald/after/…` of December 25 and 30, exteriors-herald-74. Evidence: 1980s tax photographs of blocks 781 and 783 (the buildings are of 1967 to 1972).
+
+| # | Place | In the game | In the picture | How sure |
+|---|---|---|---|---|
+| 8 | **Seventh, southwest corner of W 34th (155, 479)** | long low block of brown brick with small windows (`penn/two_penn_forecourt.jpg`, far end) | smooth **white and gray modern box** of two floors, upper part blank with a wide sign panel, shop windows under a flat canopy | C: 1980s picture, city record says 1969 |
+| 9 | **Forecourt of the office slab on Seventh (5588)** | flat with the sidewalk, low smooth brown planters | the slab stands on a **raised terrace: four or five broad steps** along the avenue; heavy walls and tall planters of tan pebble concrete, dense shrubs, lamps with square heads on dark posts | C: 1980s picture; terrace is part of the building |
+
+Right: the round arena with its brown panels and dark glass bays, the bank under its white slab, the drum on the plaza, the hotel across Seventh with its columns, the lamps.
+
+## 5. The hotel in Chelsea and its neighbors
+
+Game: `chelsea/hotel_0930.jpg`, `hotel_door_0930.jpg`, December 30, 15:39. Agrees with the records house by house from 208 to 246 W 23rd: buff tower with paired windows on a pale foot, the red hotel, the small cream church, the dark front of eight floors, the red one with its cornice. Nothing to change that a picture proves.
+
+## 6. W 37th Street between Eighth and Ninth
+
+Game: my own pictures from exteriors-garment-74 (1d51f169e), 13:00, high: `shots/research/w37_mid_1300.jpg`, `w37_lot_1300.jpg`, `w37_east_1300.jpg`. These houses still have the general fronts, nothing drawn for them yet. Evidence: [W37_1966.md](W37_1966.md) and the 1980s tax photographs.
+
+| # | House | In the game | In the pictures | How sure |
+|---|---|---|---|---|
+| 10 | **310-318, south side (453)** | gray house of four floors with a grocery, beside it bare paving without a car | **parking lot over the whole width**, full of cars; small dark hut with price boards at the curb, upright PARK sign, bare walls on both sides | A: same in 1966 and the 1980s |
+| 11 | **344 (352)** | tan block of seven floors, 29 m | **two floors**, about 8 m: roller door, wide window band above, upright sign; a freight house | A: same in 1966 and the 1980s |
+| 12 | **346-352 (351)** | long one-story front | **parking lot**, small pale hut, gas sign | A: same |
+| 13 | **301-311, north side (521)** | loft of 39.7 m, taller than its neighbor | about **half as high** as 313-321 or less, tan brick | B: 1966 from above, 1980s at an angle |
+| 14 | **320-324 (1298)** | four pale floors, above them plain red brick with single windows | the **whole street front pale terracotta**: narrow upright piers from foot to top, wide windows between, small points and shields along every setback. Only the side walls are brick | B |
+| 15 | **306-308 (3833)** | plain tan front with pairs of windows | narrow pale upright piers, each ending in an ornamented point at the first setback | A for 1966 |
+| 16 | 326-328 (378) | brick house of five floors with a fire escape | 1966: two old tenements, high stoops, fire escapes. 1980s: parking | open which holds for 1974; the house may stay, better as two with stoops |
+
+Right there: the white corner house on the north side with its arches, the gray corner on the south side, 332 with its fire escapes, the big loft at 336-342, the car lot on the north side toward Ninth, the trucks.

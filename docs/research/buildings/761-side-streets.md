@@ -57,7 +57,7 @@ Grade: 1 wrong building or gap, 2 wrong height, width or material, 3 wrong detai
 - 331-339 West 37th Street: Whether the lot was already cleared in summer 1974: the photo is from the 1980s
 - 325 West 37th Street: The photo is dominated by the low neighbor; the tall building behind it is taken to be this lot, which still has its 12 story building today
 - 301-311 West 37th Street: Lot limits and story count; the view is very oblique
-- 301-311 West 37th Street: The 1980s picture was read as six stories or more; the 1966 picture shows 309-311 low, about two or three. Check before building.
+- 301-311 West 37th Street: Height: the roof picture of 1966 is taken from above, so floors cannot be counted; about half of 313-321 or less, roughly three to five floors. The 1980s picture fits a middle height.
 - 539-541 Eighth Avenue, corner of W 37th: 1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.
 - 539-541 Eighth Avenue, corner of W 37th: Dark brick with pale trim in 1927, gray all over in the 1980s: painted at an unknown date.
 - 543 Eighth Avenue: Check the game at this spot

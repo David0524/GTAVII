@@ -1330,7 +1330,8 @@
   "footprint": null,
   "use": "Hotel; bus station in the basement earlier",
   "front": {
-   "all": "Tall tan brick tower with many small single windows, stepping back in several tiers near the top. On top a lit sign Dixie HOTEL; on the west side of the shaft a white painted board HOTEL DIXIE (1978). Arched top-floor windows and a balustrade on a lower wing."
+   "all": "Tall tan brick tower with many small single windows, stepping back in several tiers near the top. On top a lit sign Dixie HOTEL; on the west side of the shaft a white painted board HOTEL DIXIE (1978). Arched top-floor windows and a balustrade on a lower wing.",
+   "1978, from the southwest": "Even tan brick with small single windows in regular rows on the west and south sides alike. The west part steps in once near the top, the east part goes down in several steps. Painted board high on the west side: white field with small dark lines above, white letters on blue below. On the highest roof a small sign, script over HOTEL."
   },
   "sides": null,
   "shops1974": [
@@ -1366,9 +1367,9 @@
   "openQuestions": [
    "Story count not counted by me (hidden parts)"
   ],
-  "verdict": "ok",
-  "verdictWhy": "Game 2980 reaches 70.9 m and is 44 m wide: agrees in mass with a 25 story tower. Check tan brick, the setbacks and the Dixie signs.",
-  "grade": 3,
+  "verdict": "wrong front",
+  "verdictWhy": "Picture of the game of December 30, 2026: one straight dark brown block without a window on the west and south sides. Real: tan, stepped, windows on every side. See BUILT_VS_EVIDENCE.md.",
+  "grade": 2,
   "visibility": null
  },
  {
@@ -1404,7 +1405,8 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Height and position"
+   "Height and position",
+   "The game has two later buildings on this ground (3847, 43.2 m, and 3848, 36.2 m). The 1978 picture shows nothing taller than about 25 m west of the hotel."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has buildings of different heights along this part of 43rd (3846 18.7 m, 3847 43.2 m); which stands on this lot is not certain.",
