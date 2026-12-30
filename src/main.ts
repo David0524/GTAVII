@@ -48,6 +48,7 @@ import { ladderAt, ladderRuns, type LadderRun } from './engine/ladders';
 import { Elevators, elevatorBanks, wayByElevator, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
+import { SharedButton, carFirst } from './input/sharedButton';
 import { ahead, before, createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { createTalkLight, liftSpeaker, roomSource } from './engine/talkLight';
 import { held, MarchSigns, type Bearer } from './engine/marchSigns';
@@ -1868,7 +1869,7 @@ async function main() {
         if (r?.voice) void A?.preloadRoute?.(r.voice, r.passenger ?? companionCast[0])?.catch(() => undefined);
       }
     },
-    prompts: () => (driving?.driving && !driving.car ? [] : driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [...(sitPrompt ? [['vehicle', sitPrompt] as [ButtonAction, string]] : []), ['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
+    prompts: () => (driving?.driving && !driving.car ? [] : driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [...(sitPrompt ? [['vehicle', sitPrompt] as [ButtonAction, string]] : []), ['use', elevPrompt] as [ButtonAction, string]].sort(useFirst) : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext ? [['use', gpContext] as [ButtonAction, string]] : [])].sort(useFirst)), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
     newGame: () => {
       // how the leads feel about people when the story opens (narrative's relationship_seeds.json; every trust gate counts from these)
@@ -1915,6 +1916,7 @@ async function main() {
     /** UI's world-anchored prompt (label, alt verb, worldPos), on every device */
     // the engine's own use-slot prompts (a shop's door, an elevator, a bed or a wait spot) win over gameplay's: UI draws
     // whatever this returns, so a prompt held only here never reached the screen (board 16)
+    useHold: () => (oneBtn.progress > 0 ? { progress: oneBtn.progress, main: '', alt: null } : gp?.g.useHold() ?? null), // (the ring round the key while it is held toward the second verb: nobody had handed it over)
     interactable: () => (elevPrompt && !driving?.driving ? { verb: 'use', label: elevPrompt, keyAction: 'use' } : (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null) as never,
     /** UI: the screening cutscene drives the Velvet Moon's screen (setPlaying(false) for the beam off, setSource for the film) */
     interiorScreen: (interiorId: string) => interiors?.screen(interiorId) ?? null,
@@ -2442,6 +2444,7 @@ async function main() {
   const simFwd = new THREE.Vector3();
   // in-view spawns stay beyond this (sim fe9ba45); traffic dithers in over 0.4 s (vehicles 028f6e3), so it can be close
   const simFade = 45;
+  const oneBtn = new SharedButton(), useIsFirst = () => !!elevPrompt || !carFirst(gp?.g.contextAction()?.kind), useFirst = (a: [ButtonAction, string], b: [ButtonAction, string]) => (!input.sharesButton('use', 'vehicle') || !useIsFirst() ? 0 : a[0] === 'use' ? -1 : b[0] === 'use' ? 1 : 0);
   let gpContext: string | null = null, ctxT = 0, carPrompt: string | null = null, elevPrompt: string | null = null, /** beside "Shop", on the other key */ sitPrompt: string | null = null, /** at the door of a shut shop */ shutAt: string | null = null;
   // Elevators (stage 1: fade ride; src/engine/Elevators.ts). Banks are interiors' movers in the interior the
   // player is in; the fade and the floor dial are an engine overlay (the UI's HUD stays as it is).
@@ -2708,7 +2711,7 @@ async function main() {
         if (input.isHeld('melee') || fistFire) { meleeHeld += dt; if (meleeHeld >= 0.35 && !meleeHeavyDone) { melee = 'heavy'; meleeHeavyDone = true; } }
         else { if (meleeHeld > 0 && !meleeHeavyDone) melee = true; meleeHeld = 0; meleeHeavyDone = false; }
         if (input.pressed('crouch')) player.crouched = !player.crouched;
-        aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire') && !fistFire, reload: input.pressed('reload'), melee, cover: input.pressed('cover'), lock: input.pressed('lock'), move: [input.move.x, input.move.y], dt, camYaw: orbit.yaw, dodge: jumped && (unarmed || !clubGun(curW)) && gp.g.inFight });
+        aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire') && !fistFire, reload: input.pressed('reload'), melee, cover: input.pressed('cover'), lock: input.pressed('lock') && (input.isHeld('aim') || !input.sharesButton('lookBehind', 'lock')), move: [input.move.x, input.move.y], dt, camYaw: orbit.yaw, dodge: jumped && (unarmed || !clubGun(curW)) && gp.g.inFight });
         // cover-to-cover dash: run along the ground to the target at sprint pace; a wall in the way cancels it
         const D = gp.dash;
         if (D) {
@@ -2734,7 +2737,7 @@ async function main() {
         }
       }
       if (!inCar) {
-        orbit.lookBehind = input.isHeld('lookBehind');
+        orbit.lookBehind = input.isHeld('lookBehind') && !(input.isHeld('aim') && input.sharesButton('lookBehind', 'lock'));
         if (input.pressed('shoulderSwap')) orbit.swapShoulder();
         orbit.update(dt, rp, { ...player.loco(), aiming: aimingNow });
       }
@@ -2776,15 +2779,17 @@ async function main() {
         if (elevPrompt) carPrompt = null;
       }
       if (playing && !frozen && !elevFrozen) {
+        // one button of a controller for two offers: the first at a tap, the other held (input/sharedButton.ts). Before, only the first could be had
+        const two = !inCar && input.sharesButton('use', 'vehicle') && (elevPrompt ? !!sitPrompt : !!carPrompt && !!gpContext), took = two ? oneBtn.update(input.isHeld('use'), input.pressed('use'), dt) : (oneBtn.drop(), oneBtn.update(input.isHeld('use'), false, dt)), lead1 = useIsFirst() ? 'use' : 'vehicle';
+        const goUse = two ? took !== null && (took === 'tap') === (lead1 === 'use') : input.pressed('use'), goCar = two ? took !== null && (took === 'tap') === (lead1 === 'vehicle') : input.pressed('vehicle');
         if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') { outAt = performance.now(); carPrompt = null; /* a second press is no wish to get in again */ orbit.snap(player.pos, player.heading); } }
-        else if (elevPrompt && input.pressed('use')) useElevOrRest();
-        else if (sitPrompt && input.pressed('vehicle')) { sitPrompt = elevPrompt = null; sitDown(); stool = shopSpot = null; }
-        else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
-        // GTA V keys: F (car) and E (interact) are separate, so a car nearby no longer swallows E; on the pad Y serves both
-        // and the car wins, as before
+        else if (elevPrompt && goUse) useElevOrRest();
+        else if (sitPrompt && goCar) { sitPrompt = elevPrompt = null; sitDown(); stool = shopSpot = null; }
+        else if (carPrompt && goCar) driving!.tryEnter();
+        // F (car) and E (interact) are separate, so a car nearby no longer swallows E; on a controller one button serves both
         // a tap faster than a frame (key down and up between two frames: gameplay's bot, a quick finger at low fps) is
         // only in the latched `pressed`, never in isHeld: count it as one held frame so the tap reaches the context
-        if (gp && !inCar && !elevPrompt && !(carPrompt && input.activeDevice !== 'kbm')) guard.run('gameplay use', () => gp!.g.useButton(input.isHeld('use') || input.pressed('use'), dt));
+        if (gp && !inCar && !elevPrompt && !(carPrompt && input.isTouch)) guard.run('gameplay use', () => { if (!two) gp!.g.useButton(!oneBtn.spent && (input.isHeld('use') || input.pressed('use')), dt); else { gp!.g.useButton(false, 0); if (goUse) gp!.g.doContextAction(null); } });
       }
       if (gp && playing && !frozen) {
         gp.g.setUnseen(ui.covered || elevators.busy || isBlack() || !!cutSet || !!meal.at);
