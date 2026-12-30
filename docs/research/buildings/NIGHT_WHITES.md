@@ -4,7 +4,7 @@ For own engine, baked light and interiors 2, December 30, 2026. Builds on `docs/
 
 ## The find: at least four whites in one frame
 
-Best picture: [Times Square, spring 1975, 8:11 by the sign's own clock, color slide](https://www.flickr.com/photos/dboo/5241730790/) by Nick DeWolf; the radio company's board is from his night view of the clothier's corner, same series. Measured in the picture, linear, largest part = 1:
+Best picture: [Times Square at W 46th, spring 1975, 8:11 by the sign's own clock, color](https://www.flickr.com/photos/dboo/5241133759), by Nick DeWolf. The radio company's board is in [his night view of the clothier's corner](https://www.flickr.com/photos/dboo/5241730790/), same series. Measured in the picture, linear, largest part = 1:
 
 | What | Red : green : blue | Looks |
 |---|---|---|
