@@ -26,7 +26,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const p = ctx.pages()[0] ?? await ctx.newPage(), cdp = await ctx.newCDPSession(p), t0 = Date.now(), errs = [];
   const note = (k, t) => { const e = `[${((Date.now() - t0) / 1000).toFixed(0)}s] ${k}: ${String(t).slice(0, 400)}`; errs.push(e); fs.appendFileSync(path.join(OUT, 'console.log'), e + '\n'); };
   p.on('pageerror', (e) => note('pageerror', e.stack ?? e.message)); p.on('crash', () => note('CRASH', 'the tab died'));
-  p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') note(m.type(), m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') note(m.type(), m.text() + (/Failed to load/.test(m.text()) ? ' ' + (m.location().url ?? '').replace(base, '/') : '')); });
   p.on('response', (r) => { if (r.status() >= 400) note('http', `${r.status()} ${r.url().replace(base, '/')}`); });
   if (GPU && process.env.PROBE) await p.addInitScript({ path: process.env.PROBE });
   // a standard-mapping controller the script can move: pad({ axes: [0,-1,0,0], buttons: { 0: 1 } })
