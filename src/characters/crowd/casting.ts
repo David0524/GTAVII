@@ -8,6 +8,7 @@
  */
 import { generateOutfit } from '../wardrobe/outfit';
 import { generateAppearance } from '../body/appearance';
+import { smoothFace } from '../body/adult';
 import { apart, linOf } from '../wardrobe/dye';
 
 export interface Look { seed: number; archetype: string; sex: number; age: number; job?: string; headId?: string | null }
@@ -70,7 +71,8 @@ const u = (n: number) => { let h = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b) >>> 0; 
 /** the pool people (their places in `all`) somebody in a room may be played by. Never someone in a job's clothes. Where a small pool has
  *  fewer than `enough` who fit, the clothes matter less, then the age; the sex the work asks for stays */
 export function castRoom(role: string, variant: number, all: readonly (Look | null)[], enough = 8): number[] {
-  const part = partOf(role), woman = u(variant) < part.women, own = (p: Look | null): p is Look => !!p && !p.job && (p.sex < 0.5) === woman;
+  const unseen = /garment|seamstress|operator|sewing|finisher|sample_hand/.test(role); // (forty heads bent over their machines: nobody sits across from them)
+  const part = partOf(role), woman = u(variant) < part.women, own = (p: Look | null): p is Look => !!p && !p.job && (p.sex < 0.5) === woman && (unseen || !smoothFace(p));
   const age = (p: Look) => p.age >= part.age[0] && p.age <= part.age[1], tidy = (p: Look) => { const w = wearOf(p); return !(part.no ?? []).some((k) => w[k]); };
   for (const ok of [(p: Look) => age(p) && tidy(p), age, () => true]) { const l = all.map((p, i) => (own(p) && ok(p) ? i : -1)).filter((i) => i >= 0); if (l.length >= enough) return l; }
   return all.map((p, i) => (own(p) ? i : -1)).filter((i) => i >= 0);

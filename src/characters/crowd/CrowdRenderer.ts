@@ -22,7 +22,7 @@ import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
 import { CROWD_INDEX, NB, CROWD_SET, boneTexels, SKIRT_SLOTS, type BakeClip } from './bake';
 import { computeTemplate, templateKit, type TemplateSpec, type TemplateResult } from './templateBuild';
-import { apart, dyesOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
+import { apart, dyesOf, loudOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
 import { crowdMaterial, ATLAS_ROWS, BONE_TEXELS, CROWD_PALETTE, FAR_CLOTH, PALETTE_ACCENTS } from './crowdMaterial';
 import { occupantClass, OCCUPANT_CLASS_ROLE } from '../wardrobe/outfit';
 /** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 5% in all, the rest even; not `avoid`. */
@@ -74,7 +74,7 @@ import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
 import { seatLift, tableWay } from '../anim/seated';
 import { castStreet, castRoom, FACE_R, streetMix, farthest, otherClothes, roomRole, twinsSoon } from './casting';
-import { adultSeed, YOUNG_HEADS } from '../body/adult';
+import { adultSeed, SMOOTH_HEADS, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
 
@@ -185,7 +185,7 @@ interface AgentState { /** waiting for the cut on their head since */ cutSince?:
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
-  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; /** their near body put its bag away for the table */ atTable?: boolean; nearAction?: string; startled?: boolean; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground; the sim has been told where; it means them to fetch it */ dropped?: boolean; bagTold?: boolean; fetching?: boolean; picking?: boolean;
+  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; /** a colour of theirs that shows from afar */ loud?: string; /** their near body put its bag away for the table */ atTable?: boolean; nearAction?: string; startled?: boolean; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground; the sim has been told where; it means them to fetch it */ dropped?: boolean; bagTold?: boolean; fetching?: boolean; picking?: boolean;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
   /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean; /** the archetype its near body was built as */ arch?: string; /** the sim's state last frame */ simState?: string;
@@ -561,9 +561,21 @@ export class CrowdRenderer {
     l = p?.cloth && !p.job && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed, p.sex < 0.5) : []; this.dyeCache.set(i, l); return l;
   }
   /** copies of one person near each other wear different colours */
+  private loudCache = new Map<number, string[]>();
+  /** the loud colour of each of their clothes: their own first, then the dyes */
+  private loudFor(i: number): string[] {
+    let l = this.loudCache.get(i); if (l) return l; const p = this.personOf(i)!, o = () => generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype });
+    l = [null, ...this.dyesFor(i)].map((d) => loudOf(wearDye(o(), d))); this.loudCache.set(i, l); return l;
+  }
   private dress(a: AgentView, st: AgentState) {
     const want = (st.dyeFor = st.want!), l = this.poolIdx.has(want) && !writtenPerson(a.archetype) ? this.dyesFor(want) : []; st.dyeK = 0; st.colTpl = undefined;
     if (l.length) { const copies: { c: number; d: number }[] = []; for (const [id, s] of this.agents) if (id !== a.id && s.dyeFor === want) copies.push({ c: s.dyeK ?? 0, d: Math.hypot(s.lastX - a.x, s.lastZ - a.z) }); st.dyeK = otherClothes(l.length + 1, hash2(a.variant, 0xd7e) % (l.length + 1), copies); }
+    // the same loud colour within twenty metres: another of their clothes, a quiet one if there is
+    if (this.pool && this.poolIdx.has(want)) {
+      const L = this.loudFor(want), near = new Set<string>(); for (const [id, s] of this.agents) if (id !== a.id && s.loud && Math.hypot(s.lastX - a.x, s.lastZ - a.z) < 20) near.add(s.loud);
+      if (L[st.dyeK] && near.has(L[st.dyeK])) for (let k = 1; k <= l.length; k++) { const c = (st.dyeK + k) % (l.length + 1); if (!near.has(L[c])) { st.dyeK = c; break; } }
+      st.loud = L[st.dyeK] ?? '';
+    } else st.loud = '';
     st.dye = st.dyeK ? l[st.dyeK - 1] : null; st.dyeU = packGain(st.dye?.upper); st.dyeL = packGain(st.dye?.lower);
   }
   /** where someone is going: measured, or for a newcomer the way they face at their speed */
@@ -791,7 +803,7 @@ export class CrowdRenderer {
       this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: OLD_NEAR_ID ? a.id : id0, req, seed, dye: who ? st.dye : null, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
     };
     if (!this.heads) { post(null); return; }
-    const used = new Set<string>(YOUNG_HEADS);
+    const used = new Set<string>(roomRole(a.archetype) ? [...YOUNG_HEADS, ...SMOOTH_HEADS] : YOUNG_HEADS);
     for (const s of this.agents.values()) if (s.headId && (s.near || s.pending)) used.add(s.headId);
     const id = who ? who.headId : this.heads.pick(generateAppearance(seed), used);
     st.headId = id;

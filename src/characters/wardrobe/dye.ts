@@ -21,11 +21,19 @@ const lab = (c: RGB): RGB => { const f = (t: number) => (t > 0.008856 ? Math.cbr
 export const apart = (a: RGB, b: RGB) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 
 // 1974 cloth, as worn on Manhattan sidewalks: muted; no bright head-to-toe colours
-const NAVY = '#283148', CHARCOAL = '#3b3b3e', BROWN = '#4d392b', TAN = '#a8916a', GREY = '#75746f', OLIVE = '#55563a', SKY = '#a9bccd', CREAM = '#d2c6a6', WHITE = '#dedad0', DENIM = '#44597a', RUST = '#74412d', WINE = '#5e2c33', MUSTARD = '#a98540', SAGE = '#7c8f78', TEAL = '#45635f', ROSE = '#ac7a74', SLATE = '#5d6a75', BLACK = '#222224', CORAL = '#a84a40', BLUE = '#3d5f94', LEAF = '#4c7350';
+const NAVY = '#283148', CHARCOAL = '#3b3b3e', BROWN = '#4d392b', TAN = '#a8916a', GREY = '#75746f', OLIVE = '#55563a', SKY = '#a9bccd', CREAM = '#d2c6a6', WHITE = '#dedad0', DENIM = '#44597a', RUST = '#74412d', WINE = '#5e2c33', MUSTARD = '#a0875a', SAGE = '#7c8f78', TEAL = '#45635f', ROSE = '#ac7a74', SLATE = '#5d6a75', BLACK = '#222224', CORAL = '#98524a', BLUE = '#4a6186', LEAF = '#5a7558';
 const COAT = [NAVY, CHARCOAL, BROWN, TAN, GREY, OLIVE, SLATE, TAN, GREY, BLACK], SHIRT = [WHITE, SKY, CREAM, TAN, GREY, SLATE, BROWN, WHITE], LEGS = [NAVY, CHARCOAL, BROWN, TAN, GREY, OLIVE, DENIM, CREAM, SLATE, BLACK];
 /** the strong colours, and how many wear one above the waist: counted from film on midtown's office plazas (docs/research/people/STREET_CLOTHES_1974.md:
  *  12% of the men, 29% of the women, prints aside). Men otherwise in dark, grey, tan, white and light blue */
-const STRONG_M = [RUST, WINE, MUSTARD, TEAL, OLIVE, SAGE, BLUE], STRONG_W = [CORAL, RUST, WINE, MUSTARD, TEAL, SAGE, ROSE, BLUE, LEAF], STRONG = { m: 0.17, w: 0.5 };
+const STRONG_M = [RUST, WINE, MUSTARD, TEAL, OLIVE, SAGE, BLUE], STRONG_W = [CORAL, RUST, WINE, MUSTARD, TEAL, SAGE, ROSE, BLUE, LEAF], STRONG = { m: 0.17, w: 0.45 };
+
+/** a colour that is seen from across the street, by its name; '' for all the quiet ones. Two of a kind side by side look like a uniform (look critic, 30 Dec) */
+export function loud(c: RGB): '' | 'red' | 'yellow' | 'green' | 'blue' | 'pink' {
+  const v = c.map((x) => srgb(Math.min(1, x))), M = Math.max(...v), d = M - Math.min(...v); if (M < 0.36 || d / M < 0.42) return '';
+  const h = 60 * (M === v[0] ? ((v[1] - v[2]) / d + 6) % 6 : M === v[1] ? (v[2] - v[0]) / d + 2 : (v[0] - v[1]) / d + 4); return h < 16 || h > 345 ? 'red' : h < 70 ? 'yellow' : h < 170 ? 'green' : h < 265 ? 'blue' : 'pink';
+}
+/** what of an outfit is loud: the upper garment, else the lower */
+export const loudOf = (o: Outfit) => loud(linOf((o.outer ?? o.top).fabric.color)) || (o.dress ? '' : loud(linOf(o.bottom.fabric.color)));
 
 const factor = (from: RGB, to: RGB): RGB => from.map((v, k) => to[k] / Math.max(v, 0.0015)) as RGB;
 const same = (a: Fabric, b: Fabric) => apart(linOf(a.color), linOf(b.color)) < 6;

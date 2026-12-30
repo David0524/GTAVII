@@ -71,6 +71,9 @@ export const KIND: Record<string, { sex?: 0 | 1; age: [number, number]; /** no l
   club_waitress: { sex: F, age: [25, 58] },
   strip_worker: { sex: F, age: [25, 48] },
   'occupant.counterman': { sex: M, age: [35, 66] }, 'occupant.cook': { sex: M, age: [35, 64] }, 'occupant.barber': { sex: M, age: [38, 70] }, 'occupant.doorman': { sex: M, age: [40, 66] },
+  'occupant.waitress': { sex: F, age: [40, 62] },
+  // guests who sit across from the player: nobody whose age is a question
+  'occupant.customer_counter': { age: [40, 80] }, 'occupant.customer_booth': { age: [40, 80] }, 'occupant.public_bar': { age: [40, 80] },
 };
 const key = (a: string | undefined) => (a ?? '').toLowerCase().replace(/^npc\./, '');
 export const writtenPerson = (archetype: string | undefined): WrittenPerson | undefined => ONE[key(archetype)];

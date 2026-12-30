@@ -11,6 +11,10 @@ import { generateAppearance, streetCut, type Appearance } from './appearance';
 export const YOUNG_HEADS = ['Female_Adult_01', 'Female_Adult_03', 'Female_Adult_04', 'Female_Adult_05', 'Female_Adult_07', 'Female_Adult_08', 'Female_Adult_11', 'Female_Adult_12', 'Female_Adult_13', 'Female_Adult_14', 'Female_Adult_15', 'Female_Adult_17', 'Female_Party_01', 'Male_Adult_01', 'Male_Adult_02', 'Male_Adult_06', 'Male_Adult_08', 'Male_Adult_09', 'Male_Adult_10', 'Male_Adult_11', 'Male_Adult_16',
   // (faces, 25 Dec: thirty-odd by the scan, younger to look at)
   'ict_m_cau_34', 'ict_f_lat_35'];
+/** Faces without a line in them, a small jaw, round eyes: adult by the scan's age (one is fifty-seven), but from the front and up close, on a bar stool, they do not
+ *  look it (oversight, 30 Dec; all thirty heads looked at side by side). Nobody with one sits or stands in a room. The same for women with our own generated face */
+export const SMOOTH_HEADS = new Set(['ict_f_asn_36', 'ict_f_cau_38', 'ict_f_afr_57', 'ict_f_lat_54', 'ict_m_afr_33']);
+export const smoothFace = (p: { sex: number; age: number; headId?: string | null }) => (p.headId ? SMOOTH_HEADS.has(p.headId) : p.headId === null && p.sex < 0.5 && p.age < 62);
 /** cuts that read young on a small or slight person */
 export const YOUNG_HAIR = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/;
 /** why not, or null: clearly an adult at a glance */
