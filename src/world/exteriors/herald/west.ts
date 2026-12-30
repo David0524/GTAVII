@@ -11,13 +11,14 @@ import { split } from './real34';
 import { BACK_112, NELSON, NEW_YORKER, W33_130, type TowerPart } from './towerParts';
 import { STEPS } from './w34';
 import { WALLS_WEST } from './walls34';
+import { WEST30 } from './west30';
 import { WEST_FRONTS } from './westFronts';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 const ROW: Record<string, number[]> = {
   w34_ne: [2134, 1518, 920071, 920068, 920069, 920070], w34_225: [1689], w34_nm: [3404, 4129, 2350], w34_nw: [4126, 920066, 920019, 920018, 920132, 920131], eighth_480: [920176], eighth_ne: [2237], eighth_490: [920167], w34_s: [155, 479, 3838, 3913, 1784], sev_35: [806, 3196, 680],
   sev_392: [474], w33_137: [1320, 2102],
-  w34_9ne: [1765, 1211, 311], w34_9nw: [920010, 1498, 1794], ninth_440: [1144], w34_9se: [2006, 2005, 2004, 2003], w34_330: [1069, 2514], w34_354: [957, 74, 1185], w33_9: [4113, 429], w31_9: [1897, 3042, 1326, 2378], ninth_362: [839], w31: [476, 2353, 1562, 2380], eighth_e: [1452, 1454, 3523, 1735], eighth_461: [2723], eighth_w: [1523, 2278, 2650, 414, 834, 979],
+  w34_9ne: [1765, 1211, 311], w34_9nw: [920010, 1498, 1794], ninth_440: [1144], w34_9se: [2006, 2005, 2004, 2003], w34_330: [1069, 2514], w34_354: [957, 74, 1185], w33_9: [4113, 429], w31_9: [1897, 3042, 1326, 2378], ninth_362: [839], w31: [476, 2353, 1562, 2380], w30: [2848, 2398], w31_254: [2838], eighth_e: [1452, 1454, 3523, 1735], eighth_461: [2723], eighth_w: [1523, 2278, 2650, 414, 834, 979],
 };
 /** walls the color photographs show painted, on houses the row kit draws (building research, MISSION_WAYS_WEST.md: sure, paint of the 1980s): wall, cornice */
 const PAINTED: Record<number, [V3, V3]> = { 979: [[0.41, 0.4, 0.375], [0.02, 0.02, 0.021]], 834: [[0.56, 0.545, 0.5], [0.5, 0.485, 0.445]], 1735: [[0.15, 0.105, 0.085], [0.05, 0.043, 0.038]] /* 404 Eighth: dark, five floors, a head over its neighbors (photographs of 1923 and 1927, building research 2) */ };
@@ -58,6 +59,6 @@ const towers = [
 const nyFronts = [[-954.53, -922.72, -894.93, -922.79], [-894.93, -922.79, -895.2, -982.84], [-895.2, -982.84, -954.53, -982.79]].map(([a, b, c, d]) => ({ a: [a, b] as P2, b: [c, d] as P2, kind: 'street' as const }));
 const NYT = towers.find((t) => t[0].id === 'newyorker')!, nyBase: BuildingSpec = { ...NYT[1], id: 'newyorker_base', name: 'Hotel New Yorker, stone base', lift: SHOP, floors: [{ kind: 'single', h: 13.8 }], cornice: { h: 0, proj: 0 }, roofH: NY_BASE, reveal: 0.42, tint: { ...NYT[1].tint, paint: [0.13, 0.12, 0.1] as V3 }, faces: nyFronts, blades: [], ownFar: true, build: newYorkerBase(nyFronts),
   proxy: (k, oy, t) => { for (const { a, b } of nyFronts) { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.box('shadow', -0.6, L + 0.6, 12.4, 13.8, -0.3, 0.6, []); } } };
-const REAL = { ...NORTH34, ...NINTH34, ...LOFTS, ...WALLS_WEST };
+const REAL = { ...NORTH34, ...NINTH34, ...LOFTS, ...WALLS_WEST, ...WEST30 };
 export const WEST: Record<string, BuildingSpec> = Object.fromEntries([...rows.flatMap((r) => (REAL[r.gameId!] ? split(r, REAL[r.gameId!]) : r.gameId === 1784 ? [bank1784(r)] : [r])), ...towers.flat(), nyBase].map((s) => [s.id, s]));
 export const WEST_GROUPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, ids.flatMap((id) => [`row${id}`, `row${id}_up`, `row${id}_low`]).filter((id) => WEST[id])])), ...Object.fromEntries(towers.map(([a, b]) => [a.id, [a.id, b.id, ...(a.id === 'newyorker' ? ['newyorker_base'] : [])]])) };

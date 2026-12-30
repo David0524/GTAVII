@@ -11,7 +11,7 @@ type P2 = [number, number]; type V3 = [number, number, number];
 const LS: MatKey = 'limestone_smooth', RU: MatKey = 'limestone', BR: MatKey = 'brick', BP: MatKey = 'brick_paint';
 const STONE = onStone(0.42, 0.395, 0.335), PALE = onStone(0.47, 0.445, 0.385);
 /** the wall's foot, down past a sloping walk */
-const foot = ({ k, L }: C, c: V3, h = 0.6) => { paint(c, 0.75); k.wall('stone', 0, L, -1.6, 0.02, 0); k.box('stone', 0, L, -1.6, h, 0, 0.12, ['back', 'bottom'], 1, 0.6); };
+export const foot = ({ k, L }: C, c: V3, h = 0.6) => { paint(c, 0.75); k.wall('stone', 0, L, -1.6, 0.02, 0); k.box('stone', 0, L, -1.6, h, 0, 0.12, ['back', 'bottom'], 1, 0.6); };
 /** corner blocks, long and short by turns */
 const quoins = ({ k, L }: C, y0: number, y1: number, c: V3) => { paint(c, 1); for (let y = y0, q = 0; y < y1 - 0.5; y += 0.62, q++) for (const e of [0, 1]) { const w = q % 2 ? 0.55 : 0.95; k.wall(LS, e ? L - w : 0, e ? L : w, y, y + 0.56, 0.035); } };
 const ledge = ({ k, L, lod }: C, y: number, h: number, p: number, c: V3, m: MatKey = LS) => { if (lod === 2) return; paint(c, 1); k.box(m, 0, L, y, y + h, 0, p, ['back'], 1, 0.4); };
