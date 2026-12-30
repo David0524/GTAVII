@@ -23,9 +23,9 @@ for (let n = 1; n <= +runs; n++) {
       const go = async (kind: number) => { // `kind`: a depth offset factor nobody else uses, so the material has a key of its own
         const make = () => { const g = new Geo(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, ro.geometry.attributes[k].clone()); g.setIndex(ro.geometry.index.clone()); g.computeBoundingSphere(); const m = ro.material.clone(); m.name = 'forced'; m.alphaTest = kind; const o = new Mesh(g, m); o.position.set(R_X, 0, R_Z); o.receiveShadow = kind > 0.0015; return o; };
         const R_X = ro.camera.position.x, R_Z = ro.camera.position.z - 6, a = make(); ro.scene.add(a); a.updateMatrixWorld(true); const early = R._objects.get(a, a.material, ro.scene, ro.camera, ro.lightsNode, ro.context, ro.clippingContext, ro.passId), key = N.getForRenderCacheKey(early), before = N.nodeBuilderCache.has(key);
-        a.geometry.dispose(); a.removeFromParent(); const left = N.nodeBuilderCache.get(key); return { before, builtOutside: !!left, unlit: dark(left) }; };
+        const lights = ro.lightsNode.getLights(); ro.lightsNode.setLights([]); /* as three leaves it between two pictures early in a run */ a.geometry.dispose(); ro.lightsNode.setLights(lights); a.removeFromParent(); const left = N.nodeBuilderCache.get(key); return { before, builtOutside: !!left, unlit: dark(left) }; };
       const withGuard = await go(0.001), own = G.deleteNodeAttributes; delete G.deleteNodeAttributes; const without = await go(0.002); G.deleteNodeAttributes = own; return { withGuard, without, guard: own !== Object.getPrototypeOf(G).deleteNodeAttributes };
-    }); console.log(`run ${n} forced:`, JSON.stringify(forced)); if (!forced?.guard || forced.withGuard.builtOutside) bad++;
+    }); console.log(`run ${n} forced:`, JSON.stringify(forced)); if (!forced?.guard || forced.withGuard.builtOutside || !forced.without.unlit) bad++; // (without the guard it must fail, or the test proves nothing)
     if (r.dark || r.all < 100) bad++; if (!r.spared) idle++; console.log(`run ${n}: ${r.dark} of ${r.all} shaders without light, ${r.spared} stray builds spared, ${r.wrong} wrong outputs, ${Math.round((Date.now() - t0) / 1000)} s`);
   } catch (e) { bad++; console.log(`run ${n} FAILED`, (e as Error).message.slice(0, 200)); } finally { await b.close(); }
 }
