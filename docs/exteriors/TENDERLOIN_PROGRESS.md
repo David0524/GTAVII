@@ -128,3 +128,8 @@ No. 43 (C) in `bays28.ts`; 44-50 in pale gray-tan brick with its side walls. 24 
 `board9_portraits.jpg` (Breslin, Grand, Gilsey, Martingale; before the merge).
 
 **Still wrong:** W 29th at Fifth draws 351k exteriors triangles on High, 51k over the limit; Sixth at W 31st 311k. WebGPU has only been seen at the Breslin.
+
+**Dec 30, night.** Broadway, west side, W 29th to W 30th: three houses after building research 1's reading of the tax photographs (`nw29.ts`, confidence C) in place of one long front of three storeys with a slab behind it.
+The outline is still the map's, with a bend in W 30th that the record doesn't have. The Grand has columns and pediments on its lower floors, the Breslin a duller red, hotels about a third of their rooms lit after dark.
+Fronts hidden by the block in between draw their far version (`../sight.ts`, a small change in `ExteriorHeroes.ts`): by count 66k triangles less on W 29th at Fifth, 0 to 15k elsewhere.
+The two houses at Greeley Square's south end are gone from the rows. Boards, WebGL2: `board10_evening.jpg` (four hotels at 8:35 pm), `board11_bway29_west.jpg` (taken before the Kodger ad moved up 5 m and one shop bay was split).
