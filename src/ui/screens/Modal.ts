@@ -38,9 +38,12 @@ export class Modal {
     this.open = false; this.root.style.display = 'none'; this.root.classList.remove('modal-open'); document.body.classList.remove('u-modal');
     if (Modal.current === this) Modal.current = null;
     // the mouse goes back to the game with the screen that took it (allowed without a click: the page let go, not the player)
-    if (this.tookMouse) { this.tookMouse = false; if (silent) Modal.owed = true; else this.input.capture(); }
+    if (this.tookMouse) { this.tookMouse = false; if (silent) { Modal.owed = true; setTimeout(() => this.settle(), 0); } else this.input.capture(); }
     if (!silent) this.onClose?.();
   }
+  /** nobody took the screen's place: the mouse goes back to the game now ("Wait until 9:00 PM" is followed by a film, not by a screen, and
+   *  he could not turn until he clicked) */
+  private settle() { if (Modal.owed && !Modal.current) { Modal.owed = false; this.input.capture(); } }
   setNav(items: NavItem[], keep = false) { this.nav.set(items, keep); }
   /** Footer prompts that follow the active device. */
   footer(extra: [string, string][] = []): string {
