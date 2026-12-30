@@ -1812,7 +1812,7 @@ async function main() {
     indoors: (x, y, z) => { const q = interiors?.inside(x, y, z); return q ? `${q.interiorId}|${q.cell}` : null; },
     cameraRay: (o, d, max) => physics.world.castRay(new RAPIER.Ray({ x: o[0], y: o[1], z: o[2] }, { x: d[0], y: d[1], z: d[2] }), max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(G.PLAYER, G.WORLD))?.timeOfImpact ?? null,
     // cutscenes play the real cast through UI's adapter once the characters factory is up (capsule stand-ins before)
-    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: cineGround })) : undefined; },
+    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: cineGround, holdFood: (dish) => { const h = roomFood?.hold(dish) ?? null; h?.ready.catch(() => undefined); return h; } })) : undefined; },
     project: (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) return null;
       const r = viewBox.get(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };

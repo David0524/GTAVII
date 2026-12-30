@@ -126,7 +126,26 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_held",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -5.3,
+        1.14,
+        -21.02
+       ],
+       "blend": 0
+      }
+     ]
     },
     "delphine": {
      "keys": [
@@ -252,7 +271,26 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_held",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -5.3,
+        1.14,
+        -21.02
+       ],
+       "blend": 0
+      }
+     ]
     },
     "delphine": {
      "keys": [
@@ -422,7 +460,26 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_held",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -5.3,
+        1.14,
+        -21.02
+       ],
+       "blend": 0
+      }
+     ]
     },
     "delphine": {
      "keys": [
@@ -531,6 +588,25 @@
        },
        "blend": 0
       }
+     ],
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_torn_b",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -5.3,
+        1.14,
+        -21.02
+       ],
+       "blend": 0
+      }
      ]
     },
     "delphine": {
@@ -556,6 +632,25 @@
        "at": {
         "actor": "nick"
        },
+       "blend": 0
+      }
+     ],
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_torn_a",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -4.6,
+        1.12,
+        -22.38
+       ],
        "blend": 0
       }
      ]
@@ -653,6 +748,25 @@
        },
        "blend": 0
       }
+     ],
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_torn_b",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -5.3,
+        1.14,
+        -21.02
+       ],
+       "blend": 0
+      }
      ]
     },
     "delphine": {
@@ -678,6 +792,25 @@
        "at": {
         "actor": "nick"
        },
+       "blend": 0
+      }
+     ],
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_torn_a",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -4.6,
+        1.12,
+        -22.38
+       ],
        "blend": 0
       }
      ]
@@ -810,7 +943,26 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_torn_b",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -5.3,
+        1.14,
+        -21.02
+       ],
+       "blend": 0
+      }
+     ]
     },
     "delphine": {
      "keys": [
@@ -828,7 +980,26 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_torn_a",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -4.6,
+        1.12,
+        -22.38
+       ],
+       "blend": 0
+      }
+     ]
     }
    }
   },
@@ -918,7 +1089,26 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_torn_b",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -5.3,
+        1.14,
+        -21.02
+       ],
+       "blend": 0
+      }
+     ]
     },
     "delphine": {
      "keys": [
@@ -936,7 +1126,26 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "food:pretzel_torn_a",
+       "attach": "hand_r"
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -4.6,
+        1.12,
+        -22.38
+       ],
+       "blend": 0
+      }
+     ]
     }
    }
   },

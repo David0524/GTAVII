@@ -40,6 +40,11 @@ const woman = (id: string, age: number, skinHex: string, hair: string, hairHex: 
 export const EXTRAS = [
   woman('npc.club_member:0', 34, '#8A5A3C', 'Black afro', '#1C1814', 'Rust turtleneck, tan trousers'),
   woman('npc.club_member:1', 29, '#D2A183', 'Long brown hair', '#4A3626', 'Green blouse, denim skirt'),
+  woman('npc.club_member:3', 52, '#6E4A34', 'Gray hair', '#8A857C', 'Navy blouse, charcoal skirt, cardigan'),
+  woman('npc.club_member:4', 26, '#B98A67', 'Black curly hair', '#1C1814', 'Yellow blouse, brown skirt'),
+  woman('npc.club_member:5', 38, '#D8B496', 'Short red hair', '#7A3A22', 'Brown turtleneck, denim skirt'),
+  woman('npc.club_member:6', 45, '#5C3D2C', 'Short black hair', '#1C1814', 'White blouse, tan skirt'),
+  woman('npc.club_member:7', 31, '#C99A78', 'Long black hair', '#1C1814', 'Rust blouse, charcoal trousers'),
   woman('npc.club_member:2', 41, '#C99A78', 'Short black hair', '#1C1814', 'Cream blouse, brown trousers, cardigan'),
   man('npc.ice_house_worker:0', 44, '#8A5A3C', 'Short black hair', '#1C1814', 'White undershirt, brown trousers, black rubber apron, flat cap'),
   man('npc.ice_house_worker:1', 31, '#C99A78', 'Short brown hair', '#4A3626', 'Blue work shirt with rolled sleeves, tan trousers'),
@@ -52,10 +57,13 @@ export const EXTRAS = [
 ];
 /** the nth part of that kind in a scene */
 const partOf = (cast: string, taken: Iterable<string>) => { const kind = EXTRAS.filter((e) => e.id.startsWith(`${cast}:`)), t = new Set(taken); return kind.find((e) => !t.has(e.id))?.id ?? kind[0]?.id; };
-interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; seated?: boolean; at?: string }
+interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; food?: { hand: THREE.Object3D; piece: FoodPiece }[]; seated?: boolean; at?: string }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
-export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[]; body(id: string): CharacterLike | null } {
+/** a piece of food in a hand (food/RoomFood `hold`): prop 'food:pretzel_held' */
+export interface FoodPiece { at(m: THREE.Matrix4 | null): void; dispose(): void }
+
+export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { holdFood?: (dish: string) => FoodPiece | null; onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[]; body(id: string): CharacterLike | null } {
   const live = new Map<string, Live>();
   const v = new THREE.Vector3();
   // supporting cast (Mayhew, Odessa, Prentiss, Delroy, Hollis...) build from narrative's cast sheets; unregistered they
@@ -99,17 +107,21 @@ const part = cast.startsWith('npc.') ? partOf(cast, [...live.values()].map((q) =
       if (pk !== a.props) {
         a.props = pk;
         const ap = (a.ch as unknown as { attachProp?: (id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]) => unknown }).attachProp;
-        if (ap) { ap.call(a.ch, null); for (const q of f.props) { try { ap.call(a.ch, q.prop, q.attach || undefined, q.offset, q.rot); } catch { /* unknown prop id */ } } }
+        for (const q of a.food ?? []) q.piece.dispose(); a.food = [];
+        if (ap) { ap.call(a.ch, null); for (const q of f.props) { try {
+          const dish = /^food:(.+)$/.exec(q.prop)?.[1], hand = ap.call(a.ch, dish ? 'grip' : q.prop, q.attach || undefined, q.offset, q.rot) as THREE.Object3D | null, piece = dish && hand ? opts.holdFood?.(dish) : null; if (piece) a.food.push({ hand: hand!, piece });
+        } catch { /* unknown prop id */ } } }
       }
+      for (const q of a.food ?? []) { q.hand.updateWorldMatrix(true, false); q.piece.at(a.ch.object.visible ? q.hand.matrixWorld : null); }
     },
     handOff(id, after, pose) {
       const a = live.get(id); if (!a) return;
       place(a, pose);
       // the engine can adopt the body as the live entity (companion/ambient); otherwise it goes
-      if (after !== 'despawn' && opts.onHandOff?.(id, a.cast, after, pose, a.ch)) { live.delete(id); return; }
-      a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id);
+      if (after !== 'despawn' && opts.onHandOff?.(id, a.cast, after, pose, a.ch)) { for (const q of a.food ?? []) q.piece.dispose(); live.delete(id); return; }
+      for (const q of a.food ?? []) q.piece.dispose(); a.food = []; a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id);
     },
-    despawn(id) { const a = live.get(id); if (!a) return; a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id); },
+    despawn(id) { const a = live.get(id); if (!a) return; for (const q of a.food ?? []) q.piece.dispose(); a.food = []; a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id); },
     // the real bone when the body has it (cast-sheet builds aren't all 1.8 m, and seated heads sit lower), else a standing eye
     joint(id, name = 'Head') {
       const a = live.get(id); if (!a) return null;
