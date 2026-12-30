@@ -3,18 +3,19 @@
  * SEEN by building research 2 in a street photograph of 1973 and one from above of 1974 (TIMES_SQUARE_SIGNS_1972_1976.md, section 4): the shape, and one in the island's middle.
  * GUESSED: 9 m high, arms of 2.3 m, the second post farther south on it, mercury light like the other lamps' of the avenues.
  * A third, in plain gray, stands at the Flatiron's point: building research 1 sees "a slim gray steel pole with two arms like a Y" there in a picture dated 1974 by the web page that shows it
- * (good, not certain). Its exact spot and the arms' direction are GUESSED.
+ * (good, not certain). They read from it, to perhaps 30 degrees: just before the low shop at
+ * the prow, a step to its east, the arms about east-northeast and west-southwest. The exact spot is GUESSED.
  * They stand in place of the usual single arms there (StreetLights.ts), of which there were three within 25 m.
  */
 import type { Kit } from '../exteriors/kit';
 
 type V3 = [number, number, number];
 /** `turn`: the arms' direction, 0 along x */
-export const SQUARE_LAMPS: readonly SquareLamp[] = [{ id: 'w45_mid', x: -620.8, z: -1856, turn: 0 }, { id: 'w45_south', x: -619.6, z: -1838, turn: 0 }, { id: 'flatiron', x: 6.3, z: -21.2, turn: 0, gray: true }];
+export const SQUARE_LAMPS: readonly SquareLamp[] = [{ id: 'w45_mid', x: -620.8, z: -1856, turn: 0 }, { id: 'w45_south', x: -619.6, z: -1838, turn: 0 }, { id: 'flatiron', x: 0.6, z: -19.2, turn: 0.39, gray: true }];
 export type SquareLamp = { id: string; x: number; z: number; turn: number; gray?: boolean };
 const ARM = 8.55, REACH = 2.3, RISE = 0.42, FOOT = 0.17;
 /** where the usual lamps stay away: x0, x1, z0, z1 */
-export const squareLampsOwn = (x: number, z: number) => x > -624 && x < -617 && z > -1866 && z < -1818 || Math.hypot(x - 6.3, z + 21.5) < 4;
+export const squareLampsOwn = (x: number, z: number) => x > -624 && x < -617 && z > -1866 && z < -1818 || Math.hypot(x - 6.3, z + 21.5) < 4 /* the usual lamp it stands instead of */;
 export const squarePosts = () => SQUARE_LAMPS.map((q) => ({ x: q.x, z: q.z, r: 0.33, h: ARM }));
 /** the two lamps of each post, `up` above the sidewalk; ax, az away from the post */
 export const squareBulbs = () => SQUARE_LAMPS.flatMap((q) => [-1, 1].map((s) => { const ax = Math.cos(q.turn) * s, az = -Math.sin(q.turn) * s; return { x: q.x + ax * (REACH + 0.42), z: q.z + az * (REACH + 0.42), up: ARM + RISE - 0.09, ax, az }; }));
