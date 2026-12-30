@@ -44,6 +44,8 @@ export interface CastStageDeps {
   /** nothing solid between two points a person could stand at */
   clear(a: V3, b: V3): boolean;
   player(): V3;
+  /** the lead has sat down with them: his eyes are lower (Ma talked over Teddy's head, M7) */
+  sits?(): boolean;
   /** the first solid thing straight down from y0: its height, or null */
   ground(x: number, z: number, y0: number): number | null;
   /** terrain height: the roadway */
@@ -306,8 +308,8 @@ export function createCastStage(d0: CastStageDeps) {
         if ((a.at?.car || d.seat?.(a.who)) && !inCar(a)) { a.ch.setSeat(null); a.at = null; if (!place(a.scene)) a.at = { x: p.x, y: d.road(p.x, p.z), z: p.z, yaw: 0 }; const q = a.at as V3; p.set(q.x, q.y, q.z); face(a, faceYaw(a) ?? a.ch.object.rotation.y, true); } // got in, or out
         { const duck = !!d.fight?.() && far < 30 && !a.cast?.down && a.at?.seat === undefined && !a.at?.car; if (duck !== !!a.ducks) { a.ducks = duck; if (duck) a.ch.act('cower'); else { a.ch.stopAct?.('cower'); const pose = a.person.pose && a.person.pose !== 'sit' ? POSE[a.person.pose] : undefined; if (pose && (a.person.pose !== 'lean' || a.at?.wall) && !a.cast?.down) a.ch.act(pose); } } }
         // while somebody has the word: his eyes on whom he speaks to, everybody else's on him
-        const eyes = (() => { const T = talk; if (!T || far > 14) return undefined; const at = (w: string | null): THREE.Vector3 | null => { if (!w) return null; if (w === T.lead) return look.set(pl.x, pl.y + 1.55, pl.z); for (const b of actors) if (b.who === w && b.ch && b !== a) { const q = b.ch.object.position; return look.set(q.x, q.y + (b.at?.seat !== undefined ? 1.15 : 1.55), q.z); } return null; }; return a.who === T.by ? (T.to === 'self' ? null : at(T.to) ?? at(T.lead)) : [...actors].some((b) => b.who === T.by && b.scene === a.scene) || T.by === T.lead ? at(T.by) ?? undefined : undefined; })();
-        if (!a.cast?.down) a.ch.lookAt(eyes !== undefined ? eyes : (a.person.faces ?? 'player') === 'player' && far < 8 ? look.set(pl.x, pl.y + 1.55, pl.z) : null);
+        const eyes = (() => { const T = talk; if (!T || far > 14) return undefined; const at = (w: string | null): THREE.Vector3 | null => { if (!w) return null; if (w === T.lead) return look.set(pl.x, pl.y + (d.sits?.() ? 1.15 : 1.55), pl.z); for (const b of actors) if (b.who === w && b.ch && b !== a) { const q = b.ch.object.position; return look.set(q.x, q.y + (b.at?.seat !== undefined ? 1.15 : 1.55), q.z); } return null; }; return a.who === T.by ? (T.to === 'self' ? null : at(T.to) ?? at(T.lead)) : [...actors].some((b) => b.who === T.by && b.scene === a.scene) || T.by === T.lead ? at(T.by) ?? undefined : undefined; })();
+        if (!a.cast?.down) a.ch.lookAt(eyes !== undefined ? eyes : (a.person.faces ?? 'player') === 'player' && far < 8 ? look.set(pl.x, pl.y + (d.sits?.() ? 1.15 : 1.55), pl.z) : null);
         // (from the traffic lane it is 9 to 13 m: Navarro and Delroy spoke past the cab, M3)
         // he was placed facing the player when that was a street away: standing, he turns to him as he comes up (M13: Ricky talked to Delphine side-on)
         const other = (a.person.faces ?? 'player') !== 'player'; // (two who face each other: he who was here before turns as well)

@@ -1371,6 +1371,7 @@ async function main() {
   /** who sits in which scene car (seatInCar) */
   const carSeats = new Map<string, { car: string; seat: 'driver' | 'passenger' }>();
   const castStage = createCastStage({
+    sits: () => !!chair.at,
     ready: () => !!chars,
     spawn: (who, signal) => (noTwin(who), who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
     bind: (who, ch) => castBodies.add(who, ch),
