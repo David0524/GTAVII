@@ -43,7 +43,9 @@ const ROOMS: [string, string, RegExp | null][] = [
   ['interior.pennington_er', 'hospital', /monitor\.beep/], ['interior.corwin_lobby', 'sro', /radiator\.knock/], ['interior.corwin_floor11', 'sro', /radiator\.knock/],
   ['interior.corwin_9f', 'home', null], ['interior.corwin_basement', 'sro', /radiator\.knock/], ['interior.station_house_desk', 'precinct', /teleprinter/],
 ];
-const EVENTS = 'monitor|radiator|pa\\.|teleprinter|vendor\\.change|impact|step\\.|door|phone|ui\\.move|cart|drip|foley|paper|elevator|register|glass';
+/** SET=new: the rooms added on 30 December, among themselves. */
+if (process.env.SET === 'new') ROOMS.splice(0, ROOMS.length, ...(['mcalpin_lobby', 'zelnicks', 'iron_gate', 'hanyang_house', 'kafeneio', 'lucky_quarter', 'seoul_star', 'kallis_salon', 'beauty_shop', 'abend_bail', 'taxi_bureau', 'marty_back_room', 'penn_south_delphine', 'varelas_apartment', 'lisle_conference', 'lisle_records', 'arden_back_stairs', 'pennsylvania_service', 'corwin_elevator_shaft', 'passage_33rd'].map((r) => [`interior.${r}`, 'shop', null] as [string, string, RegExp | null])));
+const EVENTS = 'monitor|radiator|pa\\.|teleprinter|vendor\\.change|impact|step\\.|door|phone|ui\\.move|cart|drip|foley|paper|elevator|register|glass|food|billiard|keycut|fence';
 let page: Page; let fails = 0; const fail = (m: string) => { fails++; console.log(`  FAIL: ${m}`); };
 const STORY: [string, string, string, number, number][] = [['interior.corwin_lobby', 'sro', 'the Corwin, hotel lobby (M1, M2)', 1, 7], ['interior.feld_loft', 'loft', "Feld's loft (M4)", 8, 2], ['interior.arden_lobby', 'bar', 'the Arden bar (M6)', 2, 14], ['interior.shamrock_rail', 'bar', "the cops' bar (M7)", 2, 16], ['interior.royal_cafeteria', 'diner', 'the cafeteria (M9)', 4, 24], ['interior.herald_lunch_counter', 'diner', 'the lunch counter (M12)', 3, 14]];
 const MADE = /^(register|vendor\.|ui\.|impact\.|glass|keycut|paper|foley|billiard|fence|cart|step\.)/;
@@ -71,7 +73,7 @@ async function main() {
   const server = await createServer({ server: { port: +(process.env.PORT ?? 5215), host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
   const b = await chromium.launch(); page = await b.newPage(); await page.goto(`http://127.0.0.1:${process.env.PORT ?? 5215}/?audio=offline`); await page.waitForFunction(() => (window as any).__T74AUDIO?.ready);
   const L: number[] = [], R: number[] = []; let sr = 48000;
-  if ((!process.env.PART && !process.env.DATE) || process.env.PART?.includes('E')) await storyRooms();
+  if ((!process.env.PART && !process.env.DATE && !process.env.SET) || process.env.PART?.includes('E')) await storyRooms();
   if (!process.env.PART) for (const date of process.env.DATE ? [process.env.DATE] : ['1974-01-15', '1974-06-21']) {
   const rows: { id: string; lvl: number; p: number[]; mod: number[] }[] = []; const summer = date.includes('-06-');
   console.log(`A/C. hero rooms, 20 s each, inside (home-theatre profile), ${date}`);

@@ -530,6 +530,7 @@ if (ENGINE === 'kokoro') {
   if (!existsSync('tools/audio/kokoro/node_modules/kokoro-js')) bail('Kokoro tool not installed: cd tools/audio/kokoro && npm install');
   for (let w = 0; w < JOBS; w++) {
     const p = spawn(process.execPath, [KWORKER], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, ...(LIPS || MASTERS ? { KOKORO_TIMED: '1' } : {}) } }); let buf = ''; const waiting = new Map<string, (v: any) => void>(); let ready!: () => void; const isReady = new Promise<void>((res) => (ready = res));
+    p.on('exit', (code) => { if (code) bail(`a Kokoro worker stopped (${code}); on a new machine the model may still have been loading: start again, finished lines are kept`); });
     p.stdout.on('data', (d: Buffer) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); let m: any; try { m = JSON.parse(l); } catch { continue; } if (m.ready) ready(); else if (m.fatal) bail(m.fatal); else waiting.get(m.id)?.(m); } });
     kWorkers.push({ send: async (job: any) => { await isReady; return new Promise((res) => { waiting.set(job.id, res); p.stdin.write(JSON.stringify(job) + '\n'); }); } });
   }

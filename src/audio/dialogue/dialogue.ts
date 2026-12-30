@@ -217,7 +217,7 @@ export class DialogueSystem {
 
   /** Bark pools from content/barks/<pool>.json ({ id, lines: [{ context, emotion, text }] }). */
   private bags = new ShuffleBags();
-  private pools = new Map<string, Promise<{ lines: { context?: string; emotion?: string; text: string; who?: string; hours?: [string, string] }[] } | null>>();
+  private pools = new Map<string, Promise<{ lines: { context?: string; emotion?: string; text: string; who?: string; /** door_calls: the kind of house he stands at */ house?: string; hours?: [string, string] }[] } | null>>();
   private poolFetch(pool: string) {
     const name = pool.replace(/^barks\./, '');
     let p = this.pools.get(name);
@@ -233,7 +233,7 @@ export class DialogueSystem {
   async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[], filter?: 'pa' | 'pa_far', who?: string): Promise<boolean> {
     if (!this.ambientBarks) return false;
     if (smallTalk(pool, context)) { const q = typeof at === 'function' ? at() : at; if (this.hush.quiet(q[0], q[2])) { this.hush.held++; return false; } }
-    const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? "")) && (!who || l.who === who)) ?? [];
+    const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? "")) && (!who || l.who === who || l.house === who)) ?? [];
     // A shop role with nothing for the moment: staff fall back to the service pool, customers to the passers-by.
     if (!lines.length && /^(barks\.)?shops$/.test(pool) && context.includes('.')) { const [role, ev] = context.split('.'); return this.barkFrom(/^customer|^(parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait)$/.test(role) ? 'passerby' : 'service', ev, at, undefined, subtitle, emotions, filter); }
     if (!lines.length) return false;

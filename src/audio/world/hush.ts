@@ -5,7 +5,7 @@
  */
 export const HUSH_S = 120, HUSH_M = 30;
 /** Whole pools that are small talk, and the contexts that are in any pool. Everything not named here is a reaction, a service or a warning and stays. */
-const POOLS = new Set(['vendor_calls', 'daily_change', 'foreshadow']);
+const POOLS = new Set(['vendor_calls', 'door_calls', 'daily_change', 'foreshadow']);
 const TALK = new Set(['idle', 'greet', 'greet_known', 'rain', 'heat', 'night', 'brownout', 'morning', 'sold_out', 'blackout', 'bruised', 'sharp', 'delphine', 'nick', 'teddy', 'warm', 'plain', 'complain', 'cant_sleep', 'pigeon_commodore']);
 export const smallTalk = (pool: string, context: string): boolean => POOLS.has(pool.replace(/^barks\./, '')) || TALK.has(context.slice(context.lastIndexOf('.') + 1));
 
