@@ -69,7 +69,7 @@ for name, z in (('coffee_half', .041), ('coffee_end', .0098)):
 a_ = math.atan2(-.57, .82); turn = math.pi / 2 - a_; cc, ss = math.cos(turn), math.sin(turn); ORG = [0, .0502, .0380 + B]
 for name, z in (('cup_held', .058), ('cup_held_half', .041), ('cup_held_end', .0098)):
     LEVEL = z + B; RL = .0364 if name == 'cup_held' else float(np.interp(z, [p[1] for p in CUPI], [p[0] for p in CUPI])) + .0002; res = []
-    for k in range(3): o = scene(k)[:4]; right(o[0]); right(o[1], True); t = bvh(o); [set_co(q, co(q) @ np.array([[cc, ss, 0], [-ss, cc, 0], [0, 0, 1]]) - ORG) for q in o]; t = bvh(o); res.append(join([arrays(q, (.75, .25, .25), t, w, s) for q, (w, s) in zip(o, PR)]))
+    for k in range(3): o = scene(k)[:4]; right(o[0]); right(o[1], True); t = bvh(o); [set_co(q, co(q) @ np.array([[cc, ss, 0], [-ss, cc, 0], [0, 0, 1]]) - ORG) for q in o]; t = bvh(o); res.append(join([arrays(q, (.75, .25, .25), t, w, s, in_air(t)) for q, (w, s) in zip(o, PR)]))
     write_dish(f'{out}/{name}.bin', name, res, '*', dict(feet=[]))
 res = []
 for k in range(3):

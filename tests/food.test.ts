@@ -45,7 +45,7 @@ test('measured light passes unchanged; a room without a direction gets lamps fro
 
 test('whoever sits down in front of a plate sees that plate in full', () => {
   for (const [room, list] of Object.entries(FOOD_PLACES)) list.forEach((p, i) => {
-    const d = list.map((q) => load(q.dish)), t = d.map((q) => q.steps.map((s) => s.index.length / 3)); if (t[i][0] < 6000) return;   // cups, forks and scraps may give way
+    const d = list.map((q) => load(q.dish)), t = d.map((q) => q.steps.map((s) => s.index.length / 3)); if (t[i][0] < 6000 || /^(case|steam)_/.test(p.dish)) return;   // cups, forks and scraps may give way; nobody sits before a tray in the glass case
     const x = p.x + Math.sin(p.yaw) * 0.56, z = p.z + Math.cos(p.yaw) * 0.56, y = p.y + 0.33, s = chooseSteps(list.map((q, k) => reachOf(q, d[k], x, y, z)), list.map(() => -1), STEPS_HIGH, t);
     assert.equal(s[i], 0, `${room} ${p.dish}: ${s.join(' ')}`);
   });

@@ -114,6 +114,11 @@ def openness(tree, P, N, off=6e-4, far=.25):
         w = np.clip(c, 0, 1); out[i] = [q(UP), (hit * w).sum() / max(1e-6, w.sum()) if f.any() else 0, *(q(s) for s in SIDE)]
     return out
 
+def in_air(tree):
+    """for a piece in a hand: openness only knows the sky's half, so what faces down would come out black"""
+    def f(P, N): o = openness(tree, P, N); d = np.clip(-N[:, 2], 0, 1); o[:, 1] = np.maximum(o[:, 1], d * .72); o[:, 2:] = np.maximum(o[:, 2:], (d > .15)[:, None] * .5); return o
+    return f
+
 def plate(profile, seg, uv_r):
     """lathe: profile = [(r, z)...] from the middle of the top round the lip to the foot. Top uv is flat from above; the underside reads the rim"""
     V, F, UV = [], [], []

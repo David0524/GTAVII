@@ -2,8 +2,8 @@
 import fs from 'node:fs'; import { decodeIndex } from '../../src/interiors/indexFormat'; import { buildInterior } from '../../src/interiors/build'; import { ringOf } from '../gameplay/ringOf'; import { FOOD_PLACES } from '../../src/food/places'; import { readDish } from '../../src/food/dish';
 const all = decodeIndex(JSON.parse(fs.readFileSync('public/data/interiors/index.json', 'utf8')), () => undefined).buildings; let bad = 0;
 for (const [id, list] of Object.entries(FOOD_PLACES)) {
-  const b = all.find((q) => q.units.some((u) => u.id === id)); if (!b) { console.log(id, 'NO SUCH ROOM'); bad++; continue; }
-  const B = buildInterior({ unit: b.units.find((q) => q.id === id)!, building: b, quality: 'high', ring: ringOf(b as never), street: '', noBake: true } as never) as unknown as { cells: { opaque: Record<string, ArrayLike<number>>; glass?: Record<string, ArrayLike<number>> | null }[] };
+  const b = all.find((q) => q.units.some((u) => u.id === id.split('#')[0])); if (!b) { console.log(id, 'NO SUCH ROOM'); bad++; continue; }
+  const B = buildInterior({ unit: b.units.find((q) => q.id === id.split('#')[0])!, building: b, quality: 'high', ring: ringOf(b as never), street: '', noBake: true } as never) as unknown as { cells: { opaque: Record<string, ArrayLike<number>>; glass?: Record<string, ArrayLike<number>> | null }[] };
   const T: number[][] = []; for (const c of B.cells) for (const m of [c.opaque, c.glass]) if (m) { const p = m.position ?? m.pos, ix = m.index; for (let t = 0; t < ix.length; t += 3) T.push([0, 1, 2].flatMap((k) => [p[ix[t + k] * 3], p[ix[t + k] * 3 + 1], p[ix[t + k] * 3 + 2]])); }
   for (const p of list) {
     const file = fs.readFileSync(`public/food/${p.dish}.bin`), d = readDish(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer), foot = d.feet, c = Math.cos(p.yaw), s = Math.sin(p.yaw), near = T.filter((t) => Math.min(t[0], t[3], t[6]) < p.x + 0.3 && Math.max(t[0], t[3], t[6]) > p.x - 0.3 && Math.min(t[2], t[5], t[8]) < p.z + 0.3 && Math.max(t[2], t[5], t[8]) > p.z - 0.3 && Math.max(t[1], t[4], t[7]) > p.y - 0.12 && Math.min(t[1], t[4], t[7]) < p.y + d.max[1]);

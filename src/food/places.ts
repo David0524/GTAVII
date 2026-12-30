@@ -2,11 +2,11 @@
 import type { Placed } from './dish';
 const E = Math.PI / 2;   // the eater sits on the high-x side of the counter
 export const FOOD_PLACES: Record<string, Placed[]> = {
-  // Mercy's: breakfast at one stool, a Reuben at the next, a plate somebody has left
+  // Mercy's: breakfast at one stool, a Reuben at the next, plates somebody has left. The stools' roots are at x 2.63, every 0.60 m from z 3.45; a plate stands 0.46 m before one, within easy reach
   'interior.herald_lunch_counter': [
-    { dish: 'eggs', x: 2.0, y: 1.0, z: 5.1, yaw: E }, { dish: 'setting', x: 2.03, y: 1.0, z: 5.1, yaw: E }, { dish: 'coffee', x: 1.86, y: 1.0, z: 4.88, yaw: E + 0.5 }, { dish: 'ketchup', x: 1.8, y: 1.0, z: 5.27, yaw: E + 0.95 },
-    { dish: 'reuben', x: 1.99, y: 1.0, z: 5.66, yaw: E + 0.2 }, { dish: 'eggs_end', x: 1.98, y: 1.0, z: 6.7, yaw: E - 0.3 }, { dish: 'coffee_half', x: 1.84, y: 1.0, z: 5.44, yaw: E + 0.4 },
-    { dish: 'tuna', x: 2.0, y: 1.0, z: 3.75, yaw: E }, { dish: 'tuna_half', x: 1.98, y: 1.0, z: 8.35, yaw: E + 0.2 }, { dish: 'tuna_end', x: 1.98, y: 1.0, z: 9.1, yaw: E - 0.2 },
+    { dish: 'eggs', x: 2.17, y: 1.0, z: 5.25, yaw: E }, { dish: 'setting', x: 2.2, y: 1.0, z: 5.25, yaw: E }, { dish: 'coffee', x: 2.03, y: 1.0, z: 5.03, yaw: E + 0.5 }, { dish: 'ketchup', x: 1.9, y: 1.0, z: 5.42, yaw: E + 0.95 },
+    { dish: 'reuben', x: 2.15, y: 1.0, z: 5.85, yaw: E + 0.2 }, { dish: 'eggs_end', x: 2.15, y: 1.0, z: 6.45, yaw: E - 0.3 }, { dish: 'coffee_half', x: 1.99, y: 1.0, z: 5.62, yaw: E + 0.4 },
+    { dish: 'tuna', x: 2.17, y: 1.0, z: 3.45, yaw: E }, { dish: 'tuna_half', x: 2.15, y: 1.0, z: 8.25, yaw: E + 0.2 }, { dish: 'tuna_end', x: 2.15, y: 1.0, z: 8.85, yaw: E - 0.2 },
   ],
   // the Royal: pie and coffee at one table, what is left of them at the next
   'interior.royal_cafeteria': [

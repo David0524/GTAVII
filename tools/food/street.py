@@ -132,3 +132,14 @@ for name, fn, lies in (('well_franks', well_franks, 0), ('well_toppings', well_t
     ft = None
     if lies: pv = co(fn(2)[0][0]); hx, hz = abs(pv[:, 0]).max(), abs(pv[:, 1]).max(); e_ = .27 * (min(hx, hz) + .003) / 1.27; ft = [[0, 0, hx + .003 - e_, hz + .003 - e_]]
     write_dish(f'{out}/{name}.bin', name, res, 'cart', dict(feet=ft) if ft else {})
+# ---- in a hand on the street (frame: origin in the fist, x across it with the thumb at -x, +y out of the palm, +z along the fingers): the pretzel flat, bitten at +z; the cup along x, its rim at -x
+full = pk; pk = lambda k, *v: v[min(k, len(v) - 1)] if k else round((v[0] + 2 * v[1]) / 3) if len(v) > 1 else v[0]
+def by_hand(name, make, turn):
+    res = []
+    for k in range(3):
+        it = make(k); [set_co(q[0], turn(co(q[0]))) for q in it]; t = bvh([q[0] for q in it if not q[0].name.startswith('salt')]); res.append(join([arrays(o, tl, t, w, s, in_air(t)) for o, tl, w, s in it]))
+    write_dish(f'{out}/{name}.bin', name, res, 'cart', dict(feet=[]))
+by_hand('pretzel_held', pretzel, lambda v: v + [0, -.015, .007])
+def cup_shut(k):          # on a table nobody sees that it has no bottom
+    n = pk(k, 24, 12, 6); a = np.linspace(0, 2 * math.pi, n, endpoint=False); o = new_mesh('base', [(0, 0, .004)] + [(.0258 * math.cos(t), .0258 * math.sin(t), .004) for t in a], [(0, 1 + (j + 1) % n, 1 + j) for j in range(n)], [WAX(.5 + .4 * math.cos(t), .5 + .4 * math.sin(t)) for t in [0, *a]]); return cup_(k) + [(o, TB, .3, .15)]
+by_hand('coffee_paper_held', cup_shut, lambda v: np.c_[.046 - v[:, 2], v[:, 1] * .933, .030 + v[:, 0] * .933])

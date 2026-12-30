@@ -17,7 +17,7 @@ salami = slice_pic((128, 34, 32), (160, 52, 44), (74, 30, 24), 840, .04, .3); sa
 save_png(f'{out}/case_a.png', np.vstack([np.hstack([corned, beef]), np.hstack([turkey, tongue])])); save_png(f'{out}/case_salami.png', salami)
 Image.open(f'{out}/street_a.png').crop((512, 512, 1024, 1024)).save(f'{out}/case_knish.png')
 h = N // 2; sl_ = lines(flat_(222, 220, 178), 420, C(246, 244, 218), 40, 130, 7, 850); sl_ = lines(sl_, 180, C(176, 186, 120), 30, 100, 4, 851, a=.7); sl_ = lines(sl_, 60, C(214, 118, 48), 20, 60, 5, 852)
-po_ = L(flat_(238, 222, 170), C(214, 190, 124), smooth(.35, .7, ns(9, 855))); po_ = dots(po_, 60, C(248, 238, 200), 20, 46, 856, a=.8); po_ = dots(po_, 90, C(92, 122, 52), 2, 5, 857); po_ = dots(po_, 46, C(172, 62, 40), 3, 6, 858, a=.8)
+po_ = L(flat_(240, 222, 164), C(196, 164, 92), smooth(.35, .7, ns(9, 855))); po_ = dots(po_, 60, C(248, 238, 200), 20, 46, 856, a=.8); po_ = dots(po_, 90, C(92, 122, 52), 2, 5, 857); po_ = dots(po_, 46, C(172, 62, 40), 3, 6, 858, a=.8)
 li_ = L(flat_(138, 98, 72), C(104, 70, 50), smooth(.3, .7, ns(12, 860))); li_ = dots(li_, 200, C(176, 136, 102), 2, 7, 861, a=.6); li_ = dots(li_, 60, C(238, 226, 170), 3, 8, 862, a=.7)
 co_ = L(flat_(176, 84, 78), C(136, 56, 54), smooth(.3, .7, ns(6, 865))); co_ = L(co_, C(226, 190, 168), smooth(.56, .74, ns(5, 866)) * .7); co_ = lines(co_, 160, C(196, 112, 100), 60, 200, 2, 867, ang=(-.15, .15), a=.6)
 save_png(f'{out}/case_b.png', np.vstack([np.hstack([sl_, po_]), np.hstack([li_, co_])]))
@@ -47,9 +47,17 @@ def salad(j, seed, lump, wet):
     """a heap in its tray, a hollow where the spoon was"""
     def make(k):
         a, b = pk(k, 34, 12, 4), pk(k, 24, 9, 3); q = np.random.default_rng(seed); f = q.uniform(0, 6.28, 6); xs, ys = np.linspace(-.136, .136, b + 1), np.linspace(-.20, .20, a + 1); X_, Y_ = np.meshgrid(xs, ys); e = np.clip((1 - abs(X_ / .136) ** 3.4) * (1 - abs(Y_ / .20) ** 4.5), 0, 1) ** .62
-        z = .003 + e * (.040 + .012 * np.sin(X_ * 14 + f[0]) * np.sin(Y_ * 11 + f[1]) - .022 * np.exp(-((X_ - .04) ** 2 + (Y_ + .07) ** 2) / .0018) + lump * (np.sin(X_ * 150 + f[2] + 2 * np.sin(Y_ * 60)) * np.sin(Y_ * 130 + f[3]) + .6 * np.sin(X_ * 260 + Y_ * 90 + f[4]) * np.sin(Y_ * 240 + f[5])))
+        z = .003 + e * (.052 + .016 * np.sin(X_ * 14 + f[0]) * np.sin(Y_ * 11 + f[1]) - .022 * np.exp(-((X_ - .04) ** 2 + (Y_ + .07) ** 2) / .0018) + lump * (np.sin(X_ * 150 + f[2] + 2 * np.sin(Y_ * 60)) * np.sin(Y_ * 130 + f[3]) + .6 * np.sin(X_ * 260 + Y_ * 90 + f[4]) * np.sin(Y_ * 240 + f[5])))
         fold = lambda t: abs((t + 1) % 2 - 1); u = q4(j % 2, j // 2)
-        return [(upward(grid(np.stack([X_, Y_, z], -1), u(fold(X_ / .15 + .1), fold((Y_ + np.sign(Y_) * (.043 - z) * .9) / .15 + .2)), 'heap')), B, wet, .4)]
+        r = []; top = lambda x, y: float(z[int(round((y + .20) / .40 * a)), int(round((x + .136) / .272 * b))])
+        for m in range(pk(k, *((74, 52, 0) if j == 1 else (240, 110, 0) if j == 0 else (0, 0, 0)))):
+            x, y = q.uniform(-.118, .118), q.uniform(-.178, .178); h_ = top(x, y)
+            if j == 1: c = ball(q.uniform(.0070, .0105) * pk(k, 1, 1.3), pk(k, 4, 2), pk(k, 7, 5), q4(1, 0), 890 + m, (q.uniform(.9, 1.35), 1, .62), .10, 'lump'); r.append((spun(c, (x, y, h_ + q.uniform(-.001, .0025)), q.uniform(0, 6), q.uniform(-.4, .4)), B, wet, .45))
+            else:
+                t, ln, wd, bn = q.uniform(0, 6.28), q.uniform(.016, .036), q.uniform(.0011, .0021) * pk(k, 1, 2.2), q.normal(0, .5); sg = pk(k, 4, 2); V, F, T = [], [], []; u0, v0 = q.uniform(0, .8), q.uniform(0, .9)
+                for i in range(sg + 1): V += [(x - math.sin(t) * wd, y + math.cos(t) * wd, h_ + .0020 + .0016 * math.sin(i * 2 + m)), (x, y, h_ + .0032 + .0016 * math.sin(i * 2 + m)), (x + math.sin(t) * wd, y - math.cos(t) * wd, h_ + .0020 + .0016 * math.sin(i * 2 + m))]; T += [q4(0, 0)(u0 + .1 * i / sg, v0 + .03 * w_) for w_ in range(3)]; x = float(np.clip(x + math.cos(t) * ln / sg, -.124, .124)); y = float(np.clip(y + math.sin(t) * ln / sg, -.185, .185)); t += bn
+                F = [(i * 3 + w_, i * 3 + w_ + 3, i * 3 + w_ + 4, i * 3 + w_ + 1) for i in range(sg) for w_ in range(2)]; r.append((upward(new_mesh('lump', V, F, T)), B, wet, .5))
+        return r + [(upward(grid(np.stack([X_, Y_, z], -1), u(fold(X_ / .15 + .1), fold((Y_ + np.sign(Y_) * (.043 - z) * .9) / .15 + .2)), 'heap')), B, wet, .4)]
     return make
 def knishes(k):
     a = pk(k, 12, 5, 2); q = np.random.default_rng(870); u = np.sin(np.linspace(-1, 1, a + 1) * math.pi / 2); X_, Y_ = np.meshgrid(u, u, indexing='ij'); r = []
@@ -76,7 +84,7 @@ def lay(k, places, fine):
 WHOLE = [(-.070, -.115, 0, .04, .90, 0), (.070, -.112, 0, -.06, .92, 1), (-.068, .112, 0, .08, .92, 1), (.071, .115, 0, 3.1, .90, 0)]
 STEAM = [(-.385, -.085, 0, .05, 1.0, 0), (-.225, -.088, 0, -.08, 1.02, 1), (-.070, -.080, 0, .04, .96, 0), (.085, -.088, 0, .10, 1.0, 0), (.245, -.084, 0, -.04, 1.0, 1), (.395, -.085, 0, .02, .92, 0), (-.30, .105, 0, 3.2, 1.0, 1), (-.13, .108, 0, 3.0, .98, 0), (.05, .105, 0, 3.2, 1.0, 1), (.22, .108, 0, 3.1, 1.0, 0), (-.15, .035, .062, .5, .95, 0, .05, .08), (.17, .030, .064, -.45, .95, 1, .04, -.06)]
 whole = lambda k: lay(k, WHOLE if k < 2 else WHOLE, [(10, 32), (4, 12), (2, 6)]); steam = lambda k: lay(k, STEAM if k < 2 else STEAM[:6], [(8, 26), (3, 9), (2, 5)])
-for name, fn in [(f'case_{q}', sliced(q, .43)) for q in KIND] + [('case_slaw', salad(0, 880, .0030, .80)), ('case_potato', salad(1, 881, .0042, .72)), ('case_liver', salad(2, 882, .0016, .55)), ('case_knish', knishes), ('case_whole', whole), ('steam_meats', steam)]:
+for name, fn in [(f'case_{q}', sliced(q, .43)) for q in KIND] + [('case_slaw', salad(0, 880, .0050, .80)), ('case_potato', salad(1, 881, .0070, .72)), ('case_liver', salad(2, 882, .0034, .50)), ('case_knish', knishes), ('case_whole', whole), ('steam_meats', steam)]:
     res = []
-    for k in range(3): it = fn(k); t = bvh([q[0] for q in it if not q[0].name.startswith('pepper')]); res.append(join([arrays(o, tl, t, w, s, (lambda P, N_: np.maximum(openness(t, P, N_), .10))) for o, tl, w, s in it]))
+    for k in range(3): it = fn(k); t = bvh([q[0] for q in it if not q[0].name.startswith(('pepper', 'lump'))]); res.append(join([arrays(o, tl, t, w, s, (lambda P, N_: np.maximum(openness(t, P, N_), .10))) for o, tl, w, s in it]))
     write_dish(f'{out}/{name}.bin', name, res, 'case', dict(feet=[]))

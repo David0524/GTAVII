@@ -31,6 +31,18 @@ export interface OutdoorLight { sun: THREE.DirectionalLight; hemi: THREE.Hemisph
 /** is the way from (0, y, 0)+p to the sun through the umbrella's cloth? `d` toward the sun, both in the cart's frame */
 export function underUmbrella(p: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }, u: Umbrella | null) { if (!u || d.y < 0.05) return false; const t = (u.top - 0.3 - p.y) / d.y; return Math.hypot(p.x + d.x * t - u.x, p.z + d.z * t - u.z) < u.r; }
 
+/**
+ * The street's light on a piece of food, in three's units: a white card shows light / pi. The sky picture the rest of the street mirrors carries the other 3 tenths of the sky's light
+ * (Atmosphere: hemi is 0.7 of it by day). `d`: toward the sun in the piece's own frame; `open`: how much of the sky it sees; `lamp`: a bulb over it after dark.
+ */
+export function skyLight(s: OutdoorLight, d: { x: number; y: number; z: number }, lit: boolean, open: number, lamp: number, l: DishLight) {
+  const k = 1 / Math.PI, sk = s.hemi.intensity * k * (1 / 0.7), H = s.hemi.color, G = s.hemi.groundColor, S = s.sun.color;
+  // in the shade the sky's light still has a side: it comes in from the open side. After dark the vendor's bulb hangs over the pans
+  const h = [H.r, H.g, H.b], g = [G.r, G.g, G.b], n = [S.r, S.g, S.b], w = [1, 0.72, 0.42]; for (let i = 0; i < 3; i++) { l.fillUp[i] = h[i] * sk * open * (lit ? 1 : 0.7) + w[i] * lamp * 0.25; l.fillDown[i] = g[i] * sk * 0.8 + w[i] * lamp * 0.1; l.key[i] = (lit ? n[i] * s.sun.intensity * k : h[i] * sk * open * 0.45) + w[i] * lamp; }
+  if (lit) { l.dir[0] = d.x; l.dir[1] = d.y; l.dir[2] = d.z; } else { const a = lamp > 0.05 ? [-0.2, 0.97, 0.1] : [0.62, 0.74, 0.26]; l.dir[0] = a[0]; l.dir[1] = a[1]; l.dir[2] = a[2]; }
+  return l;
+}
+
 const LOAD = 14, DROP = 20, CARTS = 2;
 interface Cart { prop: string; matrix: THREE.Matrix4; umbrella: Umbrella | null; set: FoodSet | null; pane: THREE.Mesh | null; pause: number; light: DishLight; age: number; d: number }
 export class CartFood {
@@ -56,13 +68,9 @@ export class CartFood {
     }
   }
   private drop(c: Cart) { c.pane?.geometry.dispose(); c.pane = null; c.set?.dispose(); c.set = null; }
-  /** a white card shows light / pi; the sky picture the rest of the street mirrors carries the other 3 tenths of the sky's light (Atmosphere: hemi is 0.7 of it by day) */
   private relight(c: Cart) {
-    c.age = 0; const s = this.sky, l = c.light, k = 1 / Math.PI, open = c.umbrella ? 0.62 : 0.85, sk = s.hemi.intensity * k * (1 / 0.7), p = this.v.set(0.1, 1, 0).applyMatrix4(c.matrix), d = this.e.copy(s.lightDir).transformDirection(this.inv.copy(c.matrix).invert());
-    const lit = s.sun.intensity > 0.01 && !underUmbrella({ x: 0.1, y: 1, z: 0 }, d, c.umbrella) && !this.shut(p.x, p.y, p.z), H = s.hemi.color, G = s.hemi.groundColor, S = s.sun.color, lamp = 0.09 * s.state.night;
-    // in the shade the sky's light still has a side: it comes in under the cloth, from the customer's side. After dark the vendor's bulb hangs over the pans
-    const h = [H.r, H.g, H.b], g = [G.r, G.g, G.b], n = [S.r, S.g, S.b], w = [1, 0.72, 0.42]; for (let i = 0; i < 3; i++) { l.fillUp[i] = h[i] * sk * open * (lit ? 1 : 0.7) + w[i] * lamp * 0.25; l.fillDown[i] = g[i] * sk * 0.8 + w[i] * lamp * 0.1; l.key[i] = (lit ? n[i] * s.sun.intensity * k : h[i] * sk * open * 0.45) + w[i] * lamp; }
-    if (lit) { l.dir[0] = d.x; l.dir[1] = d.y; l.dir[2] = d.z; } else { const a = lamp > 0.05 ? [-0.2, 0.97, 0.1] : [0.62, 0.74, 0.26]; l.dir[0] = a[0]; l.dir[1] = a[1]; l.dir[2] = a[2]; }
+    c.age = 0; const p = this.v.set(0.1, 1, 0).applyMatrix4(c.matrix), d = this.e.copy(this.sky.lightDir).transformDirection(this.inv.copy(c.matrix).invert()), lit = this.sky.sun.intensity > 0.01 && !underUmbrella({ x: 0.1, y: 1, z: 0 }, d, c.umbrella) && !this.shut(p.x, p.y, p.z);
+    skyLight(this.sky, d, lit, c.umbrella ? 0.62 : 0.85, 0.09 * this.sky.state.night, c.light);
   }
   get stats() { return [...this.carts].map(([id, c]) => ({ id, prop: c.prop, d: c.d, light: c.light, ...(c.set?.stats ?? {}) })); }
   dispose() { for (const c of this.carts.values()) this.drop(c); this.carts.clear(); }

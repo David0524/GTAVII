@@ -4,6 +4,7 @@ import { FoodSet } from './FoodSet';
 import type { DishLight } from './light';
 import type { Placed } from './dish';
 import { FOOD_PLACES } from './places';
+import { skyLight, type OutdoorLight } from './CartFood';
 
 interface Frame { ox: number; oy: number; oz: number; ux: number; uz: number; nx: number; nz: number }
 /** a set is loaded when the eye is this near one of its dishes, and let go well beyond (m) */
@@ -12,7 +13,7 @@ interface Batch { places: readonly Placed[]; set: FoodSet | null; pause: number 
 interface Room { at: THREE.Matrix4; inv: THREE.Matrix4; batches: Map<string, Batch> }
 export class RoomFood {
   private rooms = new Map<string, Room>(); private staged = new Map<string, Map<string, readonly Placed[]>>(); private v = new THREE.Vector3(); private l: DishLight & Record<string, unknown>;
-  constructor(private scene: THREE.Object3D, private lightAt: (x: number, y: number, z: number, out: never) => boolean, blank: () => object, private o: { low?: boolean } = {}) { this.l = blank() as never; }
+  constructor(private scene: THREE.Object3D, private lightAt: (x: number, y: number, z: number, out: never) => boolean, blank: () => object, private o: { low?: boolean; /** for pieces held out on the street: the sky, and whether something solid stands between a point and the sun */ sky?: OutdoorLight; shut?: (x: number, y: number, z: number) => boolean } = {}) { this.l = blank() as never; }
   shown(id: string, frame: Frame) {
     this.hidden(id); const f = frame, at = new THREE.Matrix4().set(f.ux, 0, f.nx, f.ox, 0, 1, 0, f.oy, f.uz, 0, f.nz, f.oz, 0, 0, 0, 1), r: Room = { at, inv: at.clone().invert(), batches: new Map() }; this.rooms.set(id, r);
     for (const [k, places] of Object.entries(FOOD_PLACES)) if (places.length && (k === id || k.startsWith(`${id}#`))) r.batches.set(k.slice(id.length), { places, set: null, pause: 0 }); for (const [k, places] of this.staged.get(id) ?? []) r.batches.set(k, { places, set: null, pause: 0 });
@@ -47,7 +48,9 @@ export class RoomFood {
    * Frames of the pieces: docs/food/USE.md. `ready` when it can be shown; `dispose` when the scene is over.
    */
   hold(dish: string) {
-    const w = new THREE.Vector3(), inv = new THREE.Matrix4(), set = new FoodSet([{ dish, x: 0, y: 0, z: 0, yaw: 0 }], (x, y, z) => { w.set(x, y, z).applyMatrix4(set.object.matrixWorld); if (!this.lightAt(w.x, w.y, w.z, this.l as never)) return null; w.set(this.l.dir[0], this.l.dir[1], this.l.dir[2]).transformDirection(inv.copy(set.object.matrixWorld).invert()); return { fillUp: this.l.fillUp, fillDown: this.l.fillDown, key: this.l.key, dir: [w.x, w.y, w.z] }; }, { ...this.o, held: true });
+    const w = new THREE.Vector3(), inv = new THREE.Matrix4(), set = new FoodSet([{ dish, x: 0, y: 0, z: 0, yaw: 0 }], (x, y, z) => { w.set(x, y, z).applyMatrix4(set.object.matrixWorld); inv.copy(set.object.matrixWorld).invert(); const s = this.o.sky;
+      if (!this.lightAt(w.x, w.y, w.z, this.l as never)) { if (!s) return null; const lit = s.sun.intensity > 0.01 && !this.o.shut?.(w.x, w.y, w.z); return skyLight(s, w.copy(s.lightDir).transformDirection(inv), lit, 0.85, 0, { fillUp: [0, 0, 0], fillDown: [0, 0, 0], key: [0, 0, 0], dir: [0, 1, 0] }); }
+      w.set(this.l.dir[0], this.l.dir[1], this.l.dir[2]).transformDirection(inv); return { fillUp: this.l.fillUp, fillDown: this.l.fillDown, key: this.l.key, dir: [w.x, w.y, w.z] }; }, { ...this.o, held: true });
     const o = set.object; o.matrixAutoUpdate = false; o.visible = false; this.scene.add(o); const held = { ready: set.ready, at: (m: THREE.Matrix4 | null) => { o.visible = !!m; if (m) { o.matrix.copy(m); o.updateMatrixWorld(true); } }, dispose: () => { this.held.delete(set); set.dispose(); } }; this.held.add(set); return held;
   }
   private held = new Set<FoodSet>();

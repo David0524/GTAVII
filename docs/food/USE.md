@@ -40,9 +40,10 @@ Pictures for the shop screen: `public/food/items/<name>.webp`, 384 px, one camer
 
 | piece | origin | axes | rest at Mercy's place setting (room frame) |
 |---|---|---|---|
-| `fork_held` | on the handle's axis, 80 mm from its end | +z to the tines, +y up out of the hollow side; tines end at (0, -0.002, 0.108), 32 mm across | 2.047, 1.010, 5.275, yaw -1.541 |
+| `fork_held` | on the handle's axis, 80 mm from its end | +z to the tines, +y up out of the hollow side; tines end at (0, -0.002, 0.108), 32 mm across | 2.217, 1.010, 5.425, yaw -1.541 |
 | `egg_bite` | the fork's frame: 18 mm of egg on the tines | as the fork | with the fork |
-| `cup_held`, `cup_held_half`, `cup_held_end` | middle of the handle's opening, which is about 32 mm high and 21 mm wide | +y up, +z from the handle to the cup's axis, 50 mm away; rim 36 mm above the origin | 1.865, 1.043, 4.830, yaw -0.107 |
+| `cup_held`, `cup_held_half`, `cup_held_end` | middle of the handle's opening, which is about 32 mm high and 21 mm wide | +y up, +z from the handle to the cup's axis, 50 mm away; rim 36 mm above the origin | 2.035, 1.043, 4.980, yaw -0.107 |
+| `frank_held`, `frank_held_half`, `pretzel_held`, `coffee_paper_held` | Movement's hand frame: in the fist, 70 mm from the wrist | +z along the fingers, +y out of the palm, the thumb at -x. The frank lies along x, opening up, bitten at -x; the pretzel is flat, bitten at +z; the cup lies along x, its rim at -x | on the street |
 
 Yaw turns +z to (sin yaw, 0, cos yaw). While they are held, the table shows `setting_nofork` instead of `setting` and `saucer` instead of `coffee`, at the same places.
 
@@ -62,3 +63,5 @@ A room's second group (`'interior.zelnicks#tables'`) has its own sheet. Royce Ta
 `grilled_cheese`, `ham_rye`, `ham_roll`, `cruller`, `doughnut`, `potato_salad`, `pickled_egg`, `cold_noodles`, `beef_soup` (with its rice), `mung_pancake`, `barley_tea`, `highball` (half full, ice), `beer_short` (half full): one stage each. All of one sheet, so any of them may share a call of `place`. Food can't be seen through: the two bar glasses are the drink, the foot, the rim and a few lights on the wall. Fine from a stool or further, not for a close-up. Item pictures for the eleven foods: `public/food/items/<name>.webp`.
 
 The light swung to the eater's side is one switch: `SIDE_LIGHT.on` in `src/food/light.ts`, `?foodside=0` in the address.
+
+Outdoors a piece from `hold` takes the sky's light, given `sky` and `shut` when RoomFood is made (main.ts does).

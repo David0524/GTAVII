@@ -111,3 +111,17 @@ for t in range(1500):
     base = np.array([214, 140, 78]) * (.66 + .40 * f) + ro.normal(0, 9) + np.array([0, ro.normal(0, 10), 0]); d.line([(p[0] + 2, p[1] + 4) for p in pts], fill=tuple(int(v) for v in np.clip(base * .55, 0, 255)), width=int(w + 2), joint='curve'); d.line(pts, fill=tuple(int(v) for v in np.clip(base, 0, 255)), width=int(w), joint='curve'); d.line([(p[0] - 1, p[1] - 2) for p in pts], fill=tuple(int(v) for v in np.clip(base * 1.22 + 14, 0, 255)), width=max(1, int(w * .25)), joint='curve')
 on = L(np.ones((N, N, 3)) * C(222, 154, 92), C(186, 92, 44), smooth(.3, .75, n4)); on = L(on, C(240, 196, 140), smooth(.6, .85, n5) * .5); ob = np.asarray(im, float) / 255.; on[N // 4:N // 2] = ob[N // 4:N // 2]; save_png(f'{out}/frank_onion.png', np.where((Vv < .5)[..., None], on, mu)); T[2:5] = [(.5, .25, .25)] * 3
 write_dish(f'{out}/frank_onions.bin', 'frank_onions', [parts(scene((34, 46), (28, 17), (40, 11), 120, 6, 1.75, (80, 8), (16, 12))), parts(scene((13, 20), (11, 9), (14, 5), 14, 3, 2.2, (30, 5), (6, 6))), parts(scene((6, 10), (4, 6), (5, 3), 1, 2, 1.5, (7, 3), (3, 3)))], 'cart', dict(plate=.085))
+# ---- for a hand on the street: no boat, light enough for several people. Game frame of the hand: origin in the fist, x across it (thumb and mouth at -x), +y out of the palm, middle at (0, .028, .020)
+def held(o, bitten, tone):
+    r = []; tile = [(0, 0, .5), (.5, 0, .25), tone, tone, tone]; seed = np.random.default_rng(90); own = None
+    for q in o: 
+        if bitten:          # what is past the bite is pushed back into its ragged face
+            v = co(q); x0 = -.004 + .005 * np.sin(v[:, 1] * 260 + 1) + .004 * np.cos(v[:, 2] * 210); m = v[:, 0] < x0; v[m, 0] = x0[m]; set_co(q, v)
+            if q is o[0]: l = uvs(q); c_ = m[loops(q)]; l[c_] = np.c_[l[c_, 0] * .3 + .35, np.clip(.90 + .06 * l[c_, 1], .90, .97)]; q.data.uv_layers[0].data.foreach_set('uv', l.ravel())
+    own = bvh([q for i, q in enumerate(o) if i != 3])
+    for k, (q, t) in enumerate(zip(o, tile)):
+        w, s = [(.14, .3), (.86, .30), (.80, .5), (.85, .75), (.80, .35)][k]; d = arrays(q, t, own, w, s, in_air(own)); r.append(d)
+    j = join(r); j['p'] = j['p'] + [0, .028 - .0245, .020]; return j
+for nm, bit in (('frank_held', False), ('frank_held_half', True)):
+    sc = [scene(*a)[:5] for a in (((16, 24), (13, 9), (12, 5), 24, 3, 1.9, (24, 5), (3, 3)), ((9, 13), (7, 6), (6, 3), 5, 2, 2.2, (10, 4), (3, 3)), ((6, 8), (4, 5), (4, 3), 1, 2, 2., (6, 3), (3, 3)))]
+    write_dish(f'{out}/{nm}.bin', nm, [held(q, bit, (.5, .25, .25)) for q in sc], 'cart', dict(feet=[]))

@@ -5,7 +5,8 @@
 import * as THREE from 'three/webgpu';
 import { type DishLight, shapeLight, sideLight } from './light';
 import { type Dish, type Merged, type Placed, mergeDishes, readDish } from './dish';
-import { LIGHT_ROWS, foodMaterial, lightTable, shadowMaterial } from './material';
+import { LIGHT_ROWS, foodMaterial, glassMaterial, lightTable, shadowMaterial } from './material';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** full within, middle within, small within (m) */
 export const STEPS_HIGH = [1.6, 4.5, 15], STEPS_LOW = [0, 1.6, 6];
@@ -32,6 +33,8 @@ function loadSheet(n: string, low: boolean) {
 }
 function dropSheet(key: string) { const e = sheets.get(key); if (e && --e.users <= 0) { sheets.delete(key); void e.t.then((t) => t.dispose(), () => undefined); } }
 
+/** clear glasses: radius at the foot and the rim, height, and where the wall above the foot begins (tools/food/more.py) */
+const GLASSES: Record<string, readonly [number, number, number, number]> = { highball: [0.0275, 0.0315, 0.138, 0.01], beer_short: [0.0265, 0.0335, 0.098, 0.01] };
 export class FoodSet {
   readonly object = new THREE.Group();
   private mesh: THREE.Mesh | null = null; private shade: THREE.Mesh | null = null; private steps: number[]; private table = lightTable(); private dish: Dish[] = []; private sheet = ''; private gone = false; private lightAge = 1; private eye = new THREE.Vector3(); private tmp = new THREE.Vector3();
@@ -44,13 +47,13 @@ export class FoodSet {
     const got = await Promise.all(this.placed.map((p) => loadDish(p.dish))); if (this.gone || !got.length) return;
     const main = got.find((d) => d.sheet !== '*') ?? got[0]; if (got.some((d) => d.sheet !== '*' && d.sheet !== main.sheet)) throw new Error('food: one sheet per set');   // '*': place settings, in the same corner of every sheet
     const s = loadSheet(main.sheet === '*' ? 'counter' : main.sheet, !!this.o.low); this.sheet = s.key; const tex = await s.t; if (this.gone) return;
-    this.dish = got; this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), foodMaterial(tex, this.table, this.o)); this.mesh.name = 'food'; this.mesh.visible = false; this.mesh.matrixAutoUpdate = false; this.object.add(this.mesh, this.shade = shadows(this.placed, got)); this.shade.visible = false; this.readLight();
+    this.dish = got; this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), foodMaterial(tex, this.table, this.o)); this.mesh.name = 'food'; this.mesh.visible = false; this.mesh.matrixAutoUpdate = false; this.object.add(this.mesh, this.shade = shadows(this.placed, got)); this.shade.visible = false; this.walls(); this.readLight();
   }
   /** where the eaters of this table sit, seen from the plates: near zero when they sit all round; in a hand there is none */
   private get eater(): [number, number] { const n = this.o.held || this.o.outdoors ? 0 : 1 / Math.max(1, this.placed.length); return [this.placed.reduce((q, p) => q + Math.sin(p.yaw) * n, 0), this.placed.reduce((q, p) => q + Math.cos(p.yaw) * n, 0)]; }
   private readLight() {
     const d = this.table.image.data as Float32Array; let ok = false;
-    this.placed.forEach((p, i) => { const l = this.light(p.x, p.y + 0.12, p.z); if (!l) return; ok = true; const q = sideLight(shapeLight(l), this.eater), w = this.tmp.set(q.dir[0], q.dir[1], q.dir[2]).transformDirection(this.object.matrixWorld); [q.fillUp, q.fillDown, q.key, [w.x, w.y, w.z]].forEach((c, k) => d.set([c[0], c[1], c[2], 1], (i * 4 + k) * 4)); }); if (ok) { this.table.needsUpdate = true; this.leanShade(d); }
+    this.placed.forEach((p, i) => { const l = this.light(p.x, p.y + 0.12, p.z); if (!l) return; ok = true; if (i === 0) this.card.value.setRGB(l.fillUp[0] * 0.7 + l.key[0], l.fillUp[1] * 0.7 + l.key[1], l.fillUp[2] * 0.7 + l.key[2]); const q = sideLight(shapeLight(l), this.eater), w = this.tmp.set(q.dir[0], q.dir[1], q.dir[2]).transformDirection(this.object.matrixWorld); [q.fillUp, q.fillDown, q.key, [w.x, w.y, w.z]].forEach((c, k) => d.set([c[0], c[1], c[2], 1], (i * 4 + k) * 4)); }); if (ok) { this.table.needsUpdate = true; this.leanShade(d); }
   }
   /** the shade on the table leans away from the light, by the height of what throws it */
   private leanShade(d: Float32Array) {
@@ -61,17 +64,23 @@ export class FoodSet {
       if (long) { const hz = Math.max(0.05, Math.hypot(v.x, v.z)), ax = -v.x / hz, az = -v.z / hz, L = Math.min(0.24, D.max[1] * hz / up), w = Math.min(D.max[0] - D.min[0], D.max[2] - D.min[2]) * 0.68; for (const [a, b] of LONG) at.setXYZ(k++, p.x + ax * L * b - az * w * a * (0.72 + 0.5 * b), p.y + 0.0006, p.z + az * L * b + ax * w * a * (0.72 + 0.5 * b)); } }); at.needsUpdate = true;
   }
   private shadeAt: Float32Array | null = null; private worldBack = new THREE.Matrix4();
+  /** clear walls of the bar glasses, one mesh for the set */
+  private walls() {
+    const parts = this.placed.flatMap((p) => { const g = GLASSES[p.dish]; if (!g) return []; const [r0, r1, h, from] = g, r = r0 + (r1 - r0) * from / h, c = new THREE.CylinderGeometry(r1, r, h - from, this.o.low ? 12 : 32, 1, true); c.translate(p.x, p.y + from + (h - from) / 2, p.z); return [c]; }); if (!parts.length) return;
+    this.glass = new THREE.Mesh(mergeGeometries(parts), glassMaterial(this.card)); this.glass.name = 'food_glass'; this.glass.renderOrder = 3; this.glass.matrixAutoUpdate = false; this.glass.visible = false; this.object.add(this.glass); parts.forEach((c) => c.dispose());
+  }
+  private glass: THREE.Mesh | null = null; private card = { value: new THREE.Color() };
   /** once per frame; `eye` in world space. Rebuilds the one mesh only when a dish changes step. */
   update(dt: number, eye: THREE.Vector3) {
     if (!this.mesh) return; if ((this.lightAge += dt) > 0.3) { this.lightAge = 0; this.readLight(); }
     this.object.worldToLocal(this.eye.copy(eye)); const e = this.eye, want = chooseSteps(this.placed.map((p, i) => reachOf(p, this.dish[i], e.x, e.y, e.z)), this.steps, this.o.low ? STEPS_LOW : STEPS_HIGH, this.dish.map((d) => d.steps.map((q) => q.index.length / 3)));
     if (want.every((s, i) => s === this.steps[i])) return; this.steps = want; const old = this.mesh.geometry;
-    this.mesh.visible = want.some((s) => s >= 0); this.shade!.visible = !this.o.held && want.some((s) => s === 0 || s === 1); if (this.mesh.visible) { this.mesh.geometry = geometryOf(mergeDishes(this.dish.map((d, i) => ({ d, p: this.placed[i], step: want[i] })))); old.dispose(); }
+    this.mesh.visible = want.some((s) => s >= 0); this.shade!.visible = !this.o.held && want.some((s) => s === 0 || s === 1); if (this.glass) this.glass.visible = this.placed.some((p, i) => p.dish in GLASSES && (want[i] === 0 || want[i] === 1)); if (this.mesh.visible) { this.mesh.geometry = geometryOf(mergeDishes(this.dish.map((d, i) => ({ d, p: this.placed[i], step: want[i] })))); old.dispose(); }
   }
   /** its mesh exists and has a step chosen */
   get drawn() { return !!this.mesh?.visible; }
   get stats() { return { steps: [...this.steps], tris: this.mesh?.visible ? (this.mesh.geometry.index?.count ?? 0) / 3 : 0 }; }
-  dispose() { if (this.gone) return; this.gone = true; this.object.removeFromParent(); this.mesh?.geometry.dispose(); (this.mesh?.material as THREE.Material | undefined)?.dispose(); this.shade?.geometry.dispose(); this.table.dispose(); if (this.sheet) dropSheet(this.sheet); }
+  dispose() { if (this.gone) return; this.gone = true; this.object.removeFromParent(); this.mesh?.geometry.dispose(); (this.mesh?.material as THREE.Material | undefined)?.dispose(); this.shade?.geometry.dispose(); if (this.glass) { this.glass.geometry.dispose(); (this.glass.material as THREE.Material).dispose(); } this.table.dispose(); if (this.sheet) dropSheet(this.sheet); }
 }
 
 function geometryOf(m: Merged) {

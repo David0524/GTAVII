@@ -818,7 +818,7 @@ async function main() {
     sim?.setInteriorTier(quality.name === 'low' ? 'low' : quality.name === 'medium' ? 'medium' : 'high');
     it.onBuilt.add((id) => { try { sim?.interiorShown(id, it.slots(id) as never, it.streetDoors(id)); } catch (e) { guard.report('occupancy', e); } });
     it.onUnloaded.add((id) => sim?.interiorHidden(id));
-    if (params.get('food') !== '0') { const rf = roomFood = new RoomFood(scene, (x, y, z, q) => it.lightAt(x, y, z, q), personLight, { low: quality.name === 'low' }); it.onBuilt.add((id, b) => rf.shown(id, b.frame)); it.onUnloaded.add((id) => rf.hidden(id)); }   // food on the tables (src/food)
+    if (params.get('food') !== '0') { const rf = roomFood = new RoomFood(scene, (x, y, z, q) => it.lightAt(x, y, z, q), personLight, { low: quality.name === 'low', sky: atmosphere, shut: sunBlocked }); it.onBuilt.add((id, b) => rf.shown(id, b.frame)); it.onUnloaded.add((id) => rf.hidden(id)); }   // food on the tables (src/food)
     it.onBuilt.add((id, b) => { world.setInteriorLive(id, true); unitsByBuild.set(id, [...new Set(b.cells.flatMap((c) => (c.unit ? [c.unit] : [])))]); });
     it.onUnloaded.add((id) => { world.setInteriorLive(id, false); unitsByBuild.delete(id); });
     // scenery cars on interiors' `vehicle_*` slots (Dukes' garage lift); interiors provides the body collider.
