@@ -41,6 +41,7 @@ sec += [("Times Square shops and signs", st("blade", "painted wall", "second flo
 av = J("signs_avenues.json"); sec += [("Eighth and Ninth Avenue shops", av["shops"] + [{"name": T(av["cinema"]["name"])}])]
 sec += [("New houses east of Broadway", [x for x in J("signs_east.json")["shops"] if x["sign"] != "CHOCK FULL O' NERVES"])]
 sec += [("42nd Street and Eighth Avenue, small shops", J("signs_42nd.json")["shops"])]
+sec += [("Chelsea, small shops", J("signs_chelsea.json")["shops"])]
 tr = J("signs_trade.json")["shops"]; sec += [("Times Square adult houses, parlors and bars", tr)]
 sec += [("Old painted wall signs", [{"name": T(z[0])} for w in J("signs_walls.json")["walls"] for z in w["stack"] if z[0] != "LOFTS · STORES"])]
 tsf = [T(x["text"][0]) for x in two if x["kind"] in ("film", "film board")] + [T(" ".join(m)) for m in av["cinema"]["marquee"]] + [T(m) for x in tr for m in x.get("marquee", [])]
