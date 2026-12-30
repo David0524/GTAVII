@@ -59,10 +59,10 @@ Object.assign(SPOTS, {
   skin_sun: { label: 'Delphine and Nick in the sun', at: [-60.2, 1.62, -42.6], to: [-61.9, 1.45, -42.1], ...NOON, people: [{ arch: 'commuter', hero: 'char.delphine_moore', seed: 1, at: [-61.75, -42.5], yaw: -8 }, { arch: 'commuter', hero: 'char.nick_varelas', seed: 1, at: [-61.55, -41.85], yaw: 8 }] },
   oc_shops: { label: 'shop fronts under full cloud, 9:30', at: [-90, 1.65, -42], to: [-104, 1.6, -45.6], time: '09:30', weather: 'overcast' },
   oc_street: { label: 'W 23rd under full cloud, 9:30', at: [-29, 1.65, -42], to: [-75, 2, -41], time: '09:30', weather: 'overcast' },
-  jam_night: { label: 'Fifth and W 23rd, traffic at night', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '22:30', weather: 'clear' },
-  jam_dusk: { label: 'Fifth and W 23rd, traffic at dusk', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '20:45', weather: 'clear' },
+  jam_night: { label: 'Fifth and W 23rd, traffic at night', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '22:30', weather: 'clear', clear: 12 },
+  jam_dusk: { label: 'Fifth and W 23rd, traffic at dusk', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '20:45', weather: 'clear', clear: 12 },
   // asked for by exteriors 2 and oversight, 30 December 2026
-  herald_night: { label: 'Hotel McAlpin from Herald Square, 21:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '21:30', weather: 'clear' },
+  herald_night: { label: 'Hotel McAlpin from Herald Square, 21:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '21:30', weather: 'clear', clear: 12 },
   herald_eve: { label: 'Hotel McAlpin from Herald Square, 18:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '18:30', weather: 'clear' },
   chelsea_dusk: { label: 'Hotel Chelsea, W 23rd, 20:30', at: [-668, 1.7, -43.5], to: [-706, 20, -16], time: '20:30', weather: 'clear' }, // exteriors 7's camera
   // candidates for a first picture that passes

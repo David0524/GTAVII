@@ -101,7 +101,7 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
   // a spot may ask for no car within so many meters in front of the eye: wait for such a moment (small and quick), nothing is taken away
   const R = SPOTS[n].clear;
   if (R) {
-    const near = () => page.evaluate(([r]) => { const T = (window as any).__T74, c = T.camera, e = c.matrixWorld.elements, p = c.position; if (!T.sim?.vehicles?.length) throw new Error('no list of cars to look at'); return T.sim.vehicles.filter((v: any) => { const q = v.pos ?? v.position ?? v, dx = q.x - p.x, dz = q.z - p.z; return Math.hypot(dx, dz) < r + 2.5 && -dx * e[8] - dz * e[10] > -2; }).length as number; }, [R]);
+    const near = () => page.evaluate(([r]) => { const T = (window as any).__T74, c = T.camera, e = c.matrixWorld.elements, p = c.position; if (!T.sim?.vehicles?.length) throw new Error('no list of cars to look at'); return T.sim.vehicles.filter((v: any) => { const q = v.pos ?? v.position ?? v, dx = q.x - p.x, dz = q.z - p.z; return Math.hypot(dx, dz) < (/bus|truck|van|walkin|ice_cream/.test(v.vclass ?? '') ? 1.8 * r : r) /* a truck fills the picture from farther off */ + 2.5 && -dx * e[8] - dz * e[10] > -2; }).length as number; }, [R]);
     let free = false; for (let k = 0; k < 6 && !free; k++) {
       await page.setViewportSize(SMALL); for (let i = 0; i < 400 && (await near()); i++) await frames(3);
       await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(3); free = !(await near()) && await here();
