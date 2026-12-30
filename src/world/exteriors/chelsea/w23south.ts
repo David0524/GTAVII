@@ -3,7 +3,7 @@
  *  Not here yet: No. 204 (height to settle) and No. 254-262 (invented buildings on the map: they need a new outline). */
 import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { MatKey } from '../kit';
-import { begin, OUT, paint, ring, wallWith, win, type P2, type V3, type Win } from './parts';
+import { begin, OUT, paint, ring, soot, wallWith, win, type P2, type V3, type Win } from './parts';
 
 /** real reflectances turned into multipliers on the painted-brick set (rowKit.ts does the same) */
 export const onBrick = (c: V3): V3 => [c[0] / 0.095, c[1] / 0.105, c[2] / 0.08];
@@ -82,5 +82,8 @@ const HALL: BuildingSpec = {
   proxy: (k, oy, t) => { k.f = t.frameFor([HX0, HZ], [HX1, HZ], oy).fr; k.wall('shadow', 0, HL, -0.6, 18.8, -1); },
   lots: [{ a: [HX1, HZ], b: [HX1, 13.5], from: 4.7 }],
 };
-export const W23_SOUTH: BuildingSpec[] = [LOFT206, TOWER, SYNAGOGUE, LOFT240, LOFT244, LOFT248, HALL, HOUSE264, HOUSE266];
-export const W23_SOUTH_GROUPS: Record<string, string[]> = { ch_w23s_208: [LOFT206.id, TOWER.id], ch_w23s_238: [SYNAGOGUE.id], ch_w23s_240: [LOFT240.id, LOFT244.id, LOFT248.id, HALL.id], ch_w23s_264: [HOUSE264.id, HOUSE266.id] };
+/** fifty years of weather on 208-214: long uneven streaks from the top and from every few floors (it stood beside the hotel as one clean gray) */
+const TOWER_SOOT: BuildingSpec = { id: 'ch2676_soot', name: '208-214 West 23rd Street, soot', address: '', gameId: 2676, bbox: TOWER.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], ownFar: true, seat: TOWER.faces.flatMap((q) => [q.a, q.b]),
+  build: (k, oy, l, t, part) => { if (part === 'distant' || l === 2) return; begin(k, l, t, 2676); for (const q of TOWER.faces) { const { fr, L } = t.frameFor(q.a, q.b, oy); k.f = fr; for (const [y, h, e] of [[59.3, 9, 0.75], [49.2, 6, 0.5], [39.1, 7, 0.55], [29.1, 5, 0.45], [19.1, 6, 0.55], [9.2, 3, 0.6], [5.0, 0.6, 0.4]]) soot(0.05, L - 0.05, y, h, e, 0.004, 1.3); } k.resetState(); }, proxy: () => {} };
+export const W23_SOUTH: BuildingSpec[] = [LOFT206, TOWER, TOWER_SOOT, SYNAGOGUE, LOFT240, LOFT244, LOFT248, HALL, HOUSE264, HOUSE266];
+export const W23_SOUTH_GROUPS: Record<string, string[]> = { ch_w23s_208: [LOFT206.id, TOWER.id, TOWER_SOOT.id], ch_w23s_238: [SYNAGOGUE.id], ch_w23s_240: [LOFT240.id, LOFT244.id, LOFT248.id, HALL.id], ch_w23s_264: [HOUSE264.id, HOUSE266.id] };

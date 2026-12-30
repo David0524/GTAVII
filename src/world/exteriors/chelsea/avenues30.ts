@@ -4,6 +4,7 @@
  *  except the bar at 402 Eighth. */
 import type { BuildingSpec } from '../facade';
 import { BATCH3, fit, OUT, paint, plain, soot, wallWith, win, type P2, type V3, type Win } from './parts';
+import { PARCEL } from './parcel';
 import { coping, drawn, row, shops, sills } from './pending';
 import { bands, BLACK, CORNICE, f, FE, FLAT, one, shop } from './seventh';
 import { house, onBrick, up } from './w23south';
@@ -103,6 +104,6 @@ const N352 = drawn(920162, '352-358 Ninth Avenue', 4.5, [[[-1137.7, -621], [-113
 });
 
 const NEW = [W397, W399, W401, W302, N352];
-export const AVENUES30: BuildingSpec[] = [W383, W387, W389, W391, W393, E362, GABLE, E368, E370, E372, E374, E376, E378, E378S, E382, E390, E400, E402, N332, N336, N338, N340, ...(BATCH3 ? NEW : [])];
+export const AVENUES30: BuildingSpec[] = [W383, W387, W389, W391, W393, E362, GABLE, E368, E370, E372, E374, E376, E378, E378S, E382, E390, E400, E402, N332, N336, N338, N340, PARCEL, ...(BATCH3 ? NEW : [])];
 const G = (...q: BuildingSpec[]) => q.map((b) => b.id);
-export const AVENUES30_GROUPS: Record<string, string[]> = { ch_8w_29: [...G(W383, W387, W389, W391, W393), ...(BATCH3 ? G(W397, W399, W401, W302) : [])], ch_8e_28: G(E362, GABLE, E368, E370, E372, E374, E376, E378, E378S), ch_8e_29: G(E382, E390, E400), ch_8e_30: G(E402), ch_9e_29: G(N332, N336, N338, N340), ...(BATCH3 ? { ch_9e_30: G(N352) } : {}) };
+export const AVENUES30_GROUPS: Record<string, string[]> = { ch_8w_29: [...G(W383, W387, W389, W391, W393), ...(BATCH3 ? G(W397, W399, W401, W302) : [])], ch_8e_28: G(E362, GABLE, E368, E370, E372, E374, E376, E378, E378S), ch_8e_29: G(E382, E390, E400), ch_8e_30: G(E402), ch_9e_29: G(N332, N336, N338, N340), ch_9w_29: G(PARCEL), ...(BATCH3 ? { ch_9e_30: G(N352) } : {}) };

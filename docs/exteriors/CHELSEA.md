@@ -44,9 +44,9 @@ Bays for interiors: `chelsea_bays.json` (tools/exteriors/chelsea/bays.ts).
 `sixth.ts`: 1924, 3766, 2041, 3045, 1977, 1039, 1722. The McCreery corner (3862, east side, W 22nd to W 23rd): research 1 has two outlines in masses/824.json; that it still stood in summer 1974 is likely, not proven; no picture is clear enough, so it will be plain and marked as guessed.
 
 ## Eighth and Ninth, W 27th to W 30th, and W 23rd at Eighth (12-30)
-`avenues30.ts` after building research 2's sheet EIGHTH_NINTH_27_31.md: 383 to 393, 362 to 402 Eighth, 332 to 340 Ninth; `penn.ts` has the two towers 1648 and 2015 too. `w23eighth.ts`: 236 to 254 and 258 Eighth, 237 and 249 Eighth,
+`parcel.ts` is the parcel post building (4864). `avenues30.ts` after building research 2's sheet EIGHTH_NINTH_27_31.md: 383 to 393, 362 to 402 Eighth, 332 to 340 Ninth; `penn.ts` has the two towers 1648 and 2015 too. `w23eighth.ts`: 236 to 254 and 258 Eighth, 237 and 249 Eighth,
 167, 148 and 119 W 23rd. Exteriors 2 keeps its 19 fronts between W 30th and W 31st, exteriors 3 the building site 340 Eighth (3054), exteriors 5 the houses 502 to 517 Ninth.
-Not drawn yet: the church at W 28th and Ninth (4849 to 4852, the engine's own shape with its spire stands), the parcel post building (4864), 334 Ninth (1810, one floor since engine 2aa7139ba).
+Not drawn yet: the church at W 28th and Ninth (4849 to 4852, the engine's own shape with its spire stands), 334 Ninth (1810, one floor since engine 2aa7139ba).
 
 ## Names (12-30)
 `names.ts` hangs narrative's boards from content/signs_chelsea.json (its copy here is narrative's file, change it there): by game id, wall and first bay. A house in that file carries no stock board.
