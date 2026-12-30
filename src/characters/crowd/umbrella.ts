@@ -26,7 +26,7 @@ export function umbrellaMesh(cloth: number): BakedMesh & { tint: Uint8Array } {
   /** a flat strip along points, `w` wide across `side`, facing `up` or away from it */
   const strip = (P: [number, number, number][], side: (k: number) => [number, number, number], up: (k: number) => [number, number, number], w: number, t: number, closed = false) => {
     const o = pos.length / 3; P.forEach((p, k) => { const s = side(k), n = up(k); for (const e of [-1, 1]) v(p[0] + s[0] * w * e, p[1] + s[1] * w * e, p[2] + s[2] * w * e, n[0], n[1], n[2], t); });
-    for (let k = 0; k < P.length - (closed ? 0 : 1); k++) { const a = o + k * 2, b = o + ((k + 1) % P.length) * 2; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    for (let k = 0; k < P.length - (closed ? 0 : 1); k++) { const a = o + k * 2, b = o + ((k + 1) % P.length) * 2; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   };
   // the cloth: a crown and three rings, outside and, 4 mm below, inside. Its normals are the shape's own, so every gore takes the light by itself
   if (!clear) for (const s of [1, -1]) {
