@@ -36,7 +36,7 @@ GROW = {
  "barks.deuce": [
   ("idle", "wry", "Line starts behind the one who's asleep."),
   ("idle", "wry", "Don't tell me the ending. I've slept through it four times."),
-  ("idle", "moved", "The Toll Collector. Two hours of exact change. I wept."),
+  ("idle", "moved", "Exact Change Only. Two hours in one booth. I wept."),
   ("idle", "sly", "I only come for the clam."),
   ("idle", "dry", "Nurse on duty, the sign says. She's watching the picture."),
   ("idle", "helpful", "Balcony's open. Mostly. Bring a hat."),

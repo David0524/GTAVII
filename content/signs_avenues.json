@@ -236,12 +236,12 @@
    "small": "25¢ · ADULTS ONLY · MIND THE STEP"
   },
   {
-   "id": "shopsign.out_of_focus_camera",
+   "id": "shopsign.blurred_vision_camera",
    "street": "8th Ave",
    "address": "699",
    "trade": "cameras",
    "sure": "later",
-   "sign": "OUT OF FOCUS CAMERA",
+   "sign": "BLURRED VISION CAMERA",
    "small": "BOUGHT · SOLD · NO QUESTIONS DEVELOPED"
   },
   {
@@ -398,12 +398,12 @@
    "small": "MOZZARELLA MADE WHILE YOU TALK"
   },
   {
-   "id": "shopsign.four_winds_coffee_tea",
+   "id": "shopsign.downwind_coffee_tea",
    "street": "9th Ave",
    "address": "486",
    "trade": "coffee and tea merchant",
    "sure": "likely",
-   "sign": "FOUR WINDS COFFEE & TEA",
+   "sign": "DOWNWIND COFFEE & TEA",
    "small": "ROASTED TODAY · SMELL IS FREE"
   },
   {
@@ -434,12 +434,12 @@
    "small": "FERNS · FIGS · GOOD LUCK"
   },
   {
-   "id": "shopsign.hook_cleaver",
+   "id": "shopsign.thumb_cleaver",
    "street": "9th Ave",
    "address": "515",
    "trade": "butcher",
    "sure": "later",
-   "sign": "HOOK & CLEAVER",
+   "sign": "THUMB & CLEAVER",
    "small": "WE KNOW YOUR SUNDAY"
   },
   {

@@ -23,11 +23,11 @@ shop.eighth_ave_outlet|clothes|Eighth Avenue Clothing Outlet|8th Ave & W 36th St
 shop.eighth_ave_loan|shop|Eighth Avenue Loan Office|8th Ave & W 37th St||Pawnshop|sight
 shop.krause_hardware|shop|Krause Hardware|6th Ave & W 31st St|08:00-19:00|Hardware|sight
 shop.gun_shop_38|shop|Wexler Sporting Arms|W 38th St & 8th Ave||Guns, with paperwork|sight
-shop.liquor_9th|shop|Ninth Avenue Wines & Liquors|W 38th St & 9th Ave||Liquor store|sight
+shop.liquor_9th|shop|Bent Cork Wines & Liquors|W 38th St & 9th Ave||Liquor store|sight
 shop.drugstore_34|shop|All-night drugstore|W 34th St & 7th Ave|00:00-24:00|Bandages, aspirin|sight
 shop.newsstand_herald|shop|Herald Square newsstand|W 34th St & Broadway||Papers, cigarettes|sight
 shopsign.scratch_n_save|shop|Scratch 'n' Save|W 42nd St & 8th Ave||Used records|sight
-biz.botanica|shop|Botánica San Lázaro|8th Ave & W 25th St||Candles, saints, herbs|sight
+biz.botanica|shop|Botánica Siete Velas|8th Ave & W 25th St||Candles, saints, herbs|sight
 interior.moss_barbers|service|Moss Barbers|W 38th St & 8th Ave|08:00-20:00|Barber|sight
 interior.telegraph_office|service|Telegraph office|W 34th St & 8th Ave|07:00-23:00|Telegrams|sight
 interior.corner_pocket|service|Corner Pocket Billiards|W 40th St & 9th Ave|12:00-03:00|Pool, one flight up|sight

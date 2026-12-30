@@ -311,7 +311,7 @@
     {
       "id": "brand.corn_crunchies",
       "real": "(cereal: original)",
-      "name": "Corn Crunchies",
+      "name": "Corn Rubble",
       "category": "breakfast cereal",
       "similarity": null,
       "joke": "",
@@ -333,7 +333,7 @@
     {
       "id": "brand.radiolux",
       "real": "(radios: original)",
-      "name": "Radiolux",
+      "name": "Buzzwell",
       "category": "radios",
       "similarity": null,
       "joke": "",
@@ -558,7 +558,7 @@
       "category": "men's clothier, Times Square",
       "similarity": 0.65,
       "joke": "'Two pairs of pants, one regret.'",
-      "art": "Five big dark capitals on cream panels; TWO PAIRS OF PANTS / ONE REGRET in small capitals on the W 44th St side.",
+      "art": "Five big dark capitals on cream panels; TWO PAIRS OF PANTS / ONE REGRET in small capitals on the W 44th St side. The script on the roof lights word by word: TWO, PAIRS, ONE, REGRET.",
       "status": "available"
     },
     {
@@ -568,7 +568,7 @@
       "category": "cigarettes",
       "similarity": 0.7,
       "joke": "'Winceton: somebody had to.'",
-      "art": "A painted man with his mouth in an O and nothing coming out; the ring machine has been broken for years. Black, mustard and cream. Never red and white bands, never a real pack.",
+      "art": "A painted man with his mouth in an O. A steam box behind him blows a smoke ring now and then; about one in five is only a cough. Black, mustard and cream. Never red and white bands, never a real pack.",
       "status": "available",
       "ids": []
     },
@@ -831,7 +831,7 @@
     {
       "id": "brand.ny_tomes",
       "real": "The New York Times",
-      "name": "The Manhattan Tomes",
+      "name": "The Gotham Tomes",
       "category": "newspaper",
       "similarity": 0.7,
       "joke": "'Yesterday's news, first thing tomorrow.' It weighs six pounds on Sundays.",
@@ -1401,7 +1401,7 @@
     {
       "id": "brand.bot_nica_san_l_zaro",
       "real": "(original)",
-      "name": "Botánica San Lázaro",
+      "name": "Botánica Siete Velas",
       "category": "Botanica (religious goods)",
       "similarity": null,
       "joke": "",
@@ -1624,7 +1624,7 @@
     {
       "id": "brand.ninth_avenue_wines_liquors",
       "real": "(original)",
-      "name": "Ninth Avenue Wines & Liquors",
+      "name": "Bent Cork Wines & Liquors",
       "category": "liquor",
       "similarity": null,
       "joke": "",
@@ -1778,7 +1778,7 @@
     {
       "id": "brand.dominick_red_hots",
       "real": "(original)",
-      "name": "Dominick's Red Hots",
+      "name": "Little Brother Red Hots",
       "category": "street vendor",
       "similarity": null,
       "joke": "",
@@ -2098,7 +2098,7 @@
     {
       "id": "brand.mag_two_wheels",
       "real": "(original)",
-      "name": "Two Wheels",
+      "name": "Kickstand Weekly",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2153,7 +2153,7 @@
     {
       "id": "brand.mag_chess",
       "real": "(original)",
-      "name": "Chess",
+      "name": "Queen Takes Pawn",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2495,15 +2495,15 @@
     {
       "id": "brand.lockjaw",
       "real": "(original)",
-      "name": "Lockjaw",
+      "name": "Jaw Duty",
       "category": "chewing gum",
       "similarity": null,
-      "joke": "'Lockjaw: chew it over.'",
+      "joke": "'Jaw Duty: report at nine.'",
       "art": "Yellow and black; heavy black capitals.",
       "status": "original",
       "ids": [],
       "wrapper": {
-        "text": "LOCKJAW",
+        "text": "JAW DUTY",
         "price": "10¢",
         "colors": [
           "#F2C21A",
@@ -2552,15 +2552,15 @@
     {
       "id": "brand.smirkers",
       "real": "Snickers",
-      "name": "Smirkers",
+      "name": "Snorters",
       "category": "caramel and peanut bar",
       "similarity": 0.7,
-      "joke": "'Smirkers: we know what you did.'",
-      "art": "Orange with white capitals, one corner of the word turned up. Never brown, blue and red.",
+      "joke": "'Snorters: not in church.'",
+      "art": "Orange with white capitals, the first S blowing its nose. Never brown, blue and red.",
       "status": "in use (newsstand counters)",
       "ids": [],
       "wrapper": {
-        "text": "SMIRKERS",
+        "text": "SNORTERS",
         "price": "15¢",
         "colors": [
           "#E0701C",
@@ -2671,14 +2671,14 @@
       "Nadine's Infamous",
       "Hoarder & Hart Automat",
       "Chock Full o' Nerves",
-      "The Manhattan Tomes",
+      "The Gotham Tomes",
       "Fumbels",
       "B. Alderman & Co.",
       "Knell Telephone",
       "Choose Manhattan Bank",
       "Moribund Oil",
       "Ex-Oh Gas",
-      "Smirkers",
+      "Snorters",
       "Life Sentence",
       "Woolgather's"
     ],
@@ -2774,6 +2774,48 @@
         "was": "Mercer",
         "now": "Halvorsen",
         "why": "original that shared a defunct real carmaker's name; web check found no live Halvorsen Arms"
+      }
+    ],
+    "renamed30Dec": [
+      {
+        "was": "The Manhattan Tomes",
+        "now": "The Gotham Tomes"
+      },
+      {
+        "was": "Ninth Avenue Wines & Liquors",
+        "now": "Bent Cork Wines & Liquors"
+      },
+      {
+        "was": "Botánica San Lázaro",
+        "now": "Botánica Siete Velas"
+      },
+      {
+        "was": "Two Wheels",
+        "now": "Kickstand Weekly"
+      },
+      {
+        "was": "Chess",
+        "now": "Queen Takes Pawn"
+      },
+      {
+        "was": "Lockjaw",
+        "now": "Jaw Duty"
+      },
+      {
+        "was": "Smirkers",
+        "now": "Snorters"
+      },
+      {
+        "was": "Corn Crunchies",
+        "now": "Corn Rubble"
+      },
+      {
+        "was": "Radiolux",
+        "now": "Buzzwell"
+      },
+      {
+        "was": "Dominick's Red Hots",
+        "now": "Little Brother Red Hots"
       }
     ]
   }

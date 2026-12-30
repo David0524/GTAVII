@@ -99,13 +99,23 @@ any front, E 38th-40th St|Madison Avenue, a front without a sign|delicatessen|as
 3675|43-47 West 23rd Street|artificial flowers|assumed|NEVER NEEDS WATER|ROSES 15¢ · DUST THEM SUNDAYS|09:00-17:30|mon-fri|
 1287|61-65 West 23rd Street|sewing machines|assumed|BOBBIN'S ON BACKWARD|REPAIRED · RENTED · FORGIVEN|09:00-18:00|mon-sat|
 3330|69 West 23rd Street|coffee shop|assumed|THE SECOND BREAKFAST|EGGS ANY WAY. PICK ONE|06:00-20:00|daily|
-''', "exteriors 6, four more on Fifth": '''
+''', "exteriors 6, fourteen more on Fifth": '''
 900109|446 Fifth Avenue|radios, records and stereo|assumed|WOOFER & SON|HEAR IT HERE. NEIGHBORS LATER|09:30-19:00|mon-sat|
 900110|448 Fifth Avenue|leather goods|assumed|TANNED INDOORS|BELTS · WALLETS · CASES|09:30-18:00|mon-sat|
 494|275 Fifth Avenue|cloth, by the yard and the bolt|assumed|SELVAGE RIGHTS|WOOLENS · LININGS · FINDERS KEEPERS|09:00-17:30|mon-fri|
 2066|271 Fifth Avenue|Oriental rugs|assumed|PULLED FROM UNDER|RUGS · PLEASE STEP OFF FIRST|09:30-17:30|mon-sat|
+536|386-390 Fifth Avenue, W 36th St|ladies' coats and suits|assumed|DART & LAPEL|LADIES' COATS · JULY PRICES|09:30-18:00|mon-sat|
+3317|282 Fifth Avenue, W 30th St; one name over two boards: FULL SET and LESS ONE|china and crystal|assumed|FULL SET LESS ONE|SERVICE FOR ELEVEN, $48|09:00-17:30|mon-sat|
+2655|290 Fifth Avenue|handbags|assumed|KEYS IN THERE|SOMEWHERE. KEEP LOOKING|09:30-18:00|mon-sat|
+3325|255-257 Fifth Avenue, left shop|trophies and cups|assumed|SECOND PLACE|ENGRAVED: YOU NEARLY HAD IT|09:00-17:30|mon-fri|
+no id, see SECOND PLACE|255-257 Fifth Avenue, right shop|small gifts and novelties|assumed|SHOULDN'T HAVE|GIFTS · NOVELTIES · RECEIPTS|09:30-18:00|mon-sat|
+no id, see SECOND PLACE|255-257 Fifth Avenue, second floor, gold on the glass|bookkeepers|assumed|TALLY & TALLY|BOOKKEEPERS|09:00-17:00|mon-fri|
+947|392 Fifth Avenue, W 36th St|ladies' sportswear|assumed|NEVER SWEATS|SPORTSWEAR FOR SITTING|09:30-18:00|mon-sat|
+no id, one door up from W 36th St|394 Fifth Avenue, a very narrow house|hosiery|assumed|LEG ROOM|STOCKINGS · 3 PAIRS $2|09:30-18:00|mon-sat|
+no id, two doors up from W 36th St|396 Fifth Avenue|cameras|assumed|HEADS CUT OFF|CAMERAS · FILM · ADVICE|09:30-18:30|mon-sat|
+no id, three doors up from W 36th St|398 Fifth Avenue|ladies' shoes|assumed|BREAK THEM IN|LADIES' SHOES · BANDAGES|09:30-18:00|mon-sat|
 '''}
-NONE = {"exteriors 6, four more on Fifth": "the two five-and-tens at E 39th and W 39th Street are brands, WOOLGATHER'S (2433) and EGRESS (900111), in content/brands.json",
+NONE = {"exteriors 6, fourteen more on Fifth": "the two five-and-tens at E 39th and W 39th Street are brands, WOOLGATHER'S (2433) and EGRESS (900111), in content/brands.json. The small shops beside LOOK UP GIFTS (4130) keep plain trade boards: LUGGAGE, NECKTIES, CHINA, STATIONERY",
         "exteriors 1, W 23rd Street from Fifth to Sixth": "39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research; 35-37 (3905), 48-54 (263), 49-51 (1408), 53-57 (2951) and 71 West 23rd Street (1722): office lobbies, a plain door; 18 and 67 West 23rd Street are named above",
         "exteriors 1": "25 East 22nd Street (2837): offices, a plain door",
         "exteriors 4": "424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 42nd Street (165): offices; 23 East 39th Street (3405): a house; 136-138 West 44th Street (4115): a club or hotel; 14 West 45th Street (900116): no photograph; Lexington and Third Avenue (3950, 5748, 5818, 900120): outside the playable map",

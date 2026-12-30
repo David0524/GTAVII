@@ -240,7 +240,7 @@
    "id": "map.liquor_9th",
    "source": "shop.liquor_9th",
    "cat": "shop",
-   "name": "Ninth Avenue Wines & Liquors",
+   "name": "Bent Cork Wines & Liquors",
    "at": "W 38th St & 9th Ave",
    "note": "Liquor store",
    "reveal": [
@@ -288,7 +288,7 @@
    "id": "map.botanica",
    "source": "biz.botanica",
    "cat": "shop",
-   "name": "Botánica San Lázaro",
+   "name": "Botánica Siete Velas",
    "at": "8th Ave & W 25th St",
    "note": "Candles, saints, herbs",
    "reveal": [
