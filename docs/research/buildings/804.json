@@ -339,7 +339,7 @@
   "footprint": null,
   "use": "Florist or plant dealer",
   "front": {
-   "all": "Two-story house front in green painted wood or metal: a wide bay of windows on floor 2 under a cornice, shop below; potted shrubs and trees for sale cover the sidewalk."
+   "all": "Two-story house front in dark gray, perhaps gray-green, painted wood or metal: a wide bay of windows on floor 2 under a cornice, shop below; potted shrubs and trees for sale cover the sidewalk."
   },
   "sides": null,
   "shops1974": [],
@@ -356,7 +356,9 @@
   ],
   "records": [],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "The tax picture turns shaded and gray surfaces greenish: whether the paint was green is not certain (checked against known red and brown walls, December 30, 2026)."
+  ],
   "verdict": "wrong building",
   "verdictWhy": "Game draws a 10-story loft here. A 2-story green front stood here.",
   "grade": 1,
@@ -395,7 +397,9 @@
   ],
   "records": [],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "The tax picture turns shaded and gray surfaces greenish: whether the paint was green is not certain (checked against known red and brown walls, December 30, 2026)."
+  ],
   "verdict": "wrong building",
   "verdictWhy": "Game draws a 10-story loft here. A 2-story shop building stood here.",
   "grade": 1,

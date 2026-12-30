@@ -2044,7 +2044,7 @@
   "use": "Shops with apartments above",
   "front": {
    "seventhAvenue": "Narrow corner house, four stories, windows with pale lintels, a glazed shop bay with yellow signs on the second floor at the corner, a tall blade sign, bracketed cornice.",
-   "west20th": "Long side wall painted dark gray-green, a few pale-linteled windows in two columns, the cornice carried along the top."
+   "west20th": "Long side wall painted dark blue-gray to gray, a few pale-linteled windows in two columns, the cornice carried along the top."
   },
   "sides": null,
   "shops1974": [],
@@ -2063,7 +2063,8 @@
   "confidence": "C",
   "openQuestions": [
    "Shops in 1974",
-   "Whether the paint and the second-floor shop bay were there in 1974"
+   "Whether the paint and the second-floor shop bay were there in 1974",
+   "The tax picture turns shaded and gray surfaces greenish: whether the paint was green is not certain (checked against known red and brown walls, December 30, 2026)."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 17.7 m here, without a front of its own yet. The photo shows a four-story corner house with a painted side wall.",

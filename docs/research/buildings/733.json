@@ -1076,8 +1076,8 @@
   "footprint": null,
   "use": "Stores below, flats above",
   "front": {
-   "tenthAvenue": "Tenement painted dark green, four windows with lintels per floor, dark cornice, shop floor.",
-   "west35th": "Long side in the same dark green, fire escapes."
+   "tenthAvenue": "Tenement painted dark gray or dark green, four windows with lintels per floor, dark cornice, shop floor.",
+   "west35th": "Long side in the same dark gray or dark green, fire escapes."
   },
   "sides": null,
   "shops1974": [],
@@ -1094,7 +1094,9 @@
   ],
   "records": [],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "The tax picture turns shaded and gray surfaces greenish: whether the paint was green is not certain (checked against known red and brown walls, December 30, 2026)."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 17.4 m here, without a front of its own yet. The height fits the stories.",
   "grade": null,

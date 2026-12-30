@@ -1,0 +1,668 @@
+[
+ {
+  "id": 669,
+  "address": "12 West 23rd Street",
+  "share": 4.25,
+  "wall": "dark paint, light columns and end piers. Green is not shown: the tape turns grays and browns green",
+  "sure": "dark sure; hue open",
+  "drawn": "near-black green paint",
+  "verdict": "change"
+ },
+ {
+  "id": 3410,
+  "address": "15-19 East 26th Street (10-14 East 27th Street)",
+  "share": 0.86,
+  "wall": "rose-tan brick with a white upright strip (seen at a slant behind 54-60 Madison; the record says the same of E 27th)",
+  "sure": "sure",
+  "drawn": "pale limestone",
+  "verdict": "wrong"
+ },
+ {
+  "id": 3687,
+  "address": "27 Madison Avenue, NE corner of E 25th St",
+  "share": 0.4,
+  "wall": "white marble, gray with soot",
+  "sure": "sure (report and picture)",
+  "drawn": "buff terracotta",
+  "verdict": "wrong"
+ },
+ {
+  "id": 2034,
+  "address": "202 Fifth Avenue, NW corner of W 25th St",
+  "share": 0.39,
+  "wall": "pale terracotta facing of 1918-19",
+  "sure": "sure (report LP-2097)",
+  "drawn": "red brick",
+  "verdict": "wrong"
+ },
+ {
+  "id": 1395,
+  "address": "174-176 Fifth Avenue",
+  "share": 0.17,
+  "wall": "light cast stone, three wide bays",
+  "sure": "sure (report LP-1609)",
+  "drawn": "red brick",
+  "verdict": "wrong"
+ },
+ {
+  "id": 3304,
+  "address": "1121-1127 Broadway, NW corner of W 25th St",
+  "share": 0.14,
+  "wall": "limestone, warm pale",
+  "sure": "sure (report LP-2097)",
+  "drawn": "red brick",
+  "verdict": "wrong"
+ },
+ {
+  "id": 1172,
+  "address": "172 Fifth Avenue, NW corner of W 22nd St",
+  "share": 0.08,
+  "wall": "red brick with white cast stone; the picture shows it olive",
+  "sure": "sure (report LP-1609)",
+  "drawn": "buff terracotta",
+  "verdict": "wrong"
+ },
+ {
+  "id": 3367,
+  "address": "182 Fifth Avenue",
+  "share": 0.4,
+  "wall": "painted cast iron, middle to light gray; the exact paint open",
+  "sure": "iron sure; paint of the 1980s",
+  "drawn": "sooty brick",
+  "verdict": "wrong"
+ },
+ {
+  "id": 1776,
+  "address": "149-151 Fifth Avenue (923 Broadway), NE corner of E 21st St",
+  "share": 0.57,
+  "wall": "limestone on three floors, buff brick on the ten above, light top",
+  "sure": "sure (report LP-1609)",
+  "drawn": "limestone all the way up",
+  "verdict": "part"
+ },
+ {
+  "id": 2450,
+  "address": "160 Fifth Avenue, SW corner of W 21st St",
+  "share": 0.06,
+  "wall": "red brick painted light gray (painted by 1989; when is not known)",
+  "sure": "sure for the 1980s",
+  "drawn": "buff terracotta",
+  "verdict": "change"
+ },
+ {
+  "id": 3983,
+  "address": "170 Fifth Avenue (2 West 22nd Street), SW corner of W 22nd St",
+  "share": 0.2,
+  "wall": "stone and brick, painted by 1989; pale front on Fifth, side in shade",
+  "sure": "likely",
+  "drawn": "gray-tan terracotta",
+  "verdict": "lighter"
+ },
+ {
+  "id": 3715,
+  "address": "23 West 23rd Street",
+  "share": 0.62,
+  "wall": "cream to white paint, as light as the corner of 200 Fifth beside it",
+  "sure": "likely, paint",
+  "drawn": "gray-tan paint",
+  "verdict": "lighter"
+ },
+ {
+  "id": 3878,
+  "address": "810-812 Sixth Avenue, corner of W 28th",
+  "share": 0.37,
+  "wall": "orange-red brick, three floors",
+  "sure": "sure",
+  "drawn": "pale limestone, 8 floors",
+  "verdict": "wrong; the low house waits for the engine"
+ },
+ {
+  "id": 1396,
+  "address": "44-50 West 28th Street",
+  "share": 2.3,
+  "wall": "pale gray-tan",
+  "sure": "sure",
+  "drawn": "buff on the Madison and Fifth branches; red brick on the Tenderloin branch",
+  "verdict": "told before"
+ },
+ {
+  "id": 999,
+  "address": "63 Madison Avenue, E 27th to E 28th St",
+  "share": 0.06,
+  "wall": "dark brown to black curtain wall, thin light upright strips",
+  "sure": "likely (deep shade)",
+  "drawn": "pale limestone",
+  "verdict": "wrong"
+ },
+ {
+  "id": 1699,
+  "address": "52 West 28th Street",
+  "share": 0.04,
+  "wall": "gray front with arches",
+  "sure": "likely",
+  "drawn": "cream paint",
+  "verdict": "grayer"
+ },
+ {
+  "id": 4914,
+  "address": "200 Fifth Avenue, Broadway and Fifth, W 23rd to W 24th St",
+  "share": 33.71,
+  "wall": "light limestone",
+  "sure": "sure",
+  "drawn": "limestone",
+  "verdict": "fits"
+ },
+ {
+  "id": 3742,
+  "address": "186 Fifth Avenue (2-10 West 23rd Street), SW corner of W 23rd St",
+  "share": 18.71,
+  "wall": "red brick painted red, white painted stone",
+  "sure": "sure (report)",
+  "drawn": "red brick, light stone",
+  "verdict": "fits"
+ },
+ {
+  "id": 436,
+  "address": "173-185 Fifth Avenue (945-953 Broadway), the wedge between Fifth Avenue, Broadway, E 22nd and E 23rd Streets",
+  "share": 9.57,
+  "wall": "limestone below, buff brick and terracotta above",
+  "sure": "sure (report)",
+  "drawn": "limestone up to about 53 m, buff terracotta on top",
+  "verdict": "part: the report puts limestone on three floors only; above them terracotta and buff brick, a little yellower"
+ },
+ {
+  "id": 4722,
+  "address": "11-25 Madison Avenue, whole block from E 24th to E 25th St",
+  "share": 2.47,
+  "wall": "light gray stone, in shade in the picture",
+  "sure": "likely",
+  "drawn": "light stone",
+  "verdict": "fits"
+ },
+ {
+  "id": 1462,
+  "address": "28-30 West 23rd Street / 9-19 West 22nd Street",
+  "share": 2.35,
+  "wall": "limestone; above the third floor painted by 1989",
+  "sure": "sure (report)",
+  "drawn": "limestone",
+  "verdict": "fits"
+ },
+ {
+  "id": 1197,
+  "address": "14 West 23rd Street",
+  "share": 2.06,
+  "wall": "white paint",
+  "sure": "sure, paint",
+  "drawn": "white iron",
+  "verdict": "fits"
+ },
+ {
+  "id": 4143,
+  "address": "51 Madison Avenue, whole block from E 26th to E 27th St, Madison Ave to Park Ave South",
+  "share": 1.5,
+  "wall": "pale limestone, streaked",
+  "sure": "sure",
+  "drawn": "pale stone",
+  "verdict": "fits"
+ },
+ {
+  "id": 4223,
+  "address": "35-41 Madison Avenue, SE corner of E 26th St",
+  "share": 1.39,
+  "wall": "dark bronze glass",
+  "sure": "sure",
+  "drawn": "curtain wall",
+  "verdict": "fits"
+ },
+ {
+  "id": 2395,
+  "address": "32-46 West 23rd Street / 21-35 West 22nd Street",
+  "share": 1.31,
+  "wall": "W 23rd: cast iron, paint of 1974 not known, no picture. W 22nd: red brick with limestone lines (report; the picture shows it yellow-tan)",
+  "sure": "iron and brick sure; paint open",
+  "drawn": "gray-cream iron on both sides",
+  "verdict": "W 23rd fits; W 22nd wrong"
+ },
+ {
+  "id": 3990,
+  "address": "213-231 Fifth Avenue (1-9 East 26th Street, 2-4 East 27th Street), whole Fifth Ave front from E 26th to E 27th St",
+  "share": 1.27,
+  "wall": "dark red-brown brick, lighter stone base",
+  "sure": "sure",
+  "drawn": "dark brick, light base",
+  "verdict": "fits"
+ },
+ {
+  "id": 3782,
+  "address": "27-33 West 23rd Street, through to West 24th Street",
+  "share": 1.18,
+  "wall": "dark brick, brownstone",
+  "sure": "likely",
+  "drawn": "dark brick",
+  "verdict": "fits"
+ },
+ {
+  "id": 3665,
+  "address": "184 Fifth Avenue",
+  "share": 1.01,
+  "wall": "white terracotta",
+  "sure": "sure (report)",
+  "drawn": "pale limestone",
+  "verdict": "fits; a cooler white"
+ },
+ {
+  "id": 169,
+  "address": "43 West 28th Street",
+  "share": 0.98,
+  "wall": "cream-gray paint, dark hoods",
+  "sure": "sure, paint",
+  "drawn": "cream paint (Tenderloin branch)",
+  "verdict": "fits"
+ },
+ {
+  "id": 2213,
+  "address": "45 West 28th Street",
+  "share": 0.9,
+  "wall": "cream-gray paint",
+  "sure": "sure, paint",
+  "drawn": "cream paint (Tenderloin branch)",
+  "verdict": "fits"
+ },
+ {
+  "id": 2789,
+  "address": "11-13 East 26th Street (6-8 East 27th Street)",
+  "share": 0.81,
+  "wall": "gray-brown in shade",
+  "sure": "open",
+  "drawn": "buff terracotta",
+  "verdict": "leave"
+ },
+ {
+  "id": 4354,
+  "address": "1107 Broadway, NW corner of W 24th St",
+  "share": 0.79,
+  "wall": "near-white limestone",
+  "sure": "sure",
+  "drawn": "near-white",
+  "verdict": "fits"
+ },
+ {
+  "id": 4211,
+  "address": "1 Madison Avenue, SE corner of E 24th St (tower)",
+  "share": 0.66,
+  "wall": "pale limestone",
+  "sure": "sure",
+  "drawn": "pale stone",
+  "verdict": "fits"
+ },
+ {
+  "id": 2814,
+  "address": "5-9 East 22nd Street (Madison Green, 1985, today)",
+  "share": 0.66,
+  "wall": "no house in 1974",
+  "sure": "sure",
+  "drawn": "empty lot",
+  "verdict": "fits"
+ },
+ {
+  "id": 36,
+  "address": "54-60 Madison Avenue (23-25 East 26th Street, 18-20 East 27th Street), SW corner of E 27th St",
+  "share": 0.54,
+  "wall": "light warm gray stone",
+  "sure": "sure",
+  "drawn": "limestone",
+  "verdict": "fits"
+ },
+ {
+  "id": 263,
+  "address": "37-41 West 22nd Street / 48-54 West 23rd Street",
+  "share": 0.53,
+  "wall": "gray concrete, thin upright metal bars",
+  "sure": "sure",
+  "drawn": "gray concrete",
+  "verdict": "fits; the upright bars are missing"
+ },
+ {
+  "id": 4652,
+  "address": "1 Madison Avenue, E 23rd to E 24th St (home office)",
+  "share": 0.5,
+  "wall": "light gray stone",
+  "sure": "sure",
+  "drawn": "pale stone",
+  "verdict": "fits"
+ },
+ {
+  "id": 3468,
+  "address": "212-216 Fifth Avenue, SW corner of W 26th St",
+  "share": 0.47,
+  "wall": "pale terracotta base, lighter brick",
+  "sure": "likely",
+  "drawn": "buff terracotta",
+  "verdict": "fits"
+ },
+ {
+  "id": 546,
+  "address": "2 Madison Avenue (Madison Square Park, Madison Avenue side)",
+  "share": 0.44,
+  "wall": "small park house, never seen",
+  "sure": "open",
+  "drawn": "-",
+  "verdict": "leave"
+ },
+ {
+  "id": 2442,
+  "address": "16 West 23rd Street",
+  "share": 0.43,
+  "wall": "light, weathered",
+  "sure": "sure, paint",
+  "drawn": "light paint",
+  "verdict": "fits"
+ },
+ {
+  "id": 3272,
+  "address": "25 West 23rd Street",
+  "share": 0.43,
+  "wall": "light stucco, dark cornice",
+  "sure": "sure, paint",
+  "drawn": "light paint",
+  "verdict": "fits"
+ },
+ {
+  "id": 3549,
+  "address": "935-939 Broadway (159-161 Fifth Avenue), SE corner of E 22nd St",
+  "share": 0.42,
+  "wall": "brownstone (report), looks light where the picture shows its edge: probably painted",
+  "sure": "likely",
+  "drawn": "pale limestone",
+  "verdict": "fits"
+ },
+ {
+  "id": 3554,
+  "address": "178-180 Fifth Avenue",
+  "share": 0.38,
+  "wall": "brownstone",
+  "sure": "sure (report; the picture shows it green)",
+  "drawn": "brown paint",
+  "verdict": "fits"
+ },
+ {
+  "id": 1722,
+  "address": "71 West 23rd Street (716-722 Sixth Avenue), NE corner of Sixth Avenue; rear 46-54 West 24th Street",
+  "share": 0.35,
+  "wall": "light stone base, dark brick shaft, hue lost in the green",
+  "sure": "base sure, shaft open",
+  "drawn": "dark brick, light base",
+  "verdict": "fits"
+ },
+ {
+  "id": 3587,
+  "address": "18 West 23rd Street",
+  "share": 0.32,
+  "wall": "white stucco",
+  "sure": "sure",
+  "drawn": "white paint",
+  "verdict": "fits"
+ },
+ {
+  "id": 2501,
+  "address": "47 West 28th Street",
+  "share": 0.31,
+  "wall": "cream-gray paint",
+  "sure": "sure, paint",
+  "drawn": "cream paint (Tenderloin branch)",
+  "verdict": "fits"
+ },
+ {
+  "id": 1923,
+  "address": "20 West 23rd Street",
+  "share": 0.28,
+  "wall": "brownstone (report) painted light",
+  "sure": "sure for the 1980s, paint",
+  "drawn": "light stone",
+  "verdict": "fits"
+ },
+ {
+  "id": 1659,
+  "address": "210 Fifth Avenue",
+  "share": 0.26,
+  "wall": "marble, brick, terracotta, dark iron bay",
+  "sure": "sure (report)",
+  "drawn": "limestone",
+  "verdict": "fits"
+ },
+ {
+  "id": 1402,
+  "address": "49 West 28th Street",
+  "share": 0.15,
+  "wall": "gray to gray-brown paint",
+  "sure": "likely, paint",
+  "drawn": "gray-green paint (Tenderloin branch)",
+  "verdict": "fits"
+ },
+ {
+  "id": 3675,
+  "address": "43-47 West 23rd Street, through to West 24th Street",
+  "share": 0.14,
+  "wall": "limestone; white side wall",
+  "sure": "sure (report)",
+  "drawn": "limestone",
+  "verdict": "fits"
+ },
+ {
+  "id": 2560,
+  "address": "1115 Broadway, SW corner of W 25th Street",
+  "share": 0.14,
+  "wall": "gray-tan brick, light base",
+  "sure": "sure",
+  "drawn": "gray-tan, light base",
+  "verdict": "fits"
+ },
+ {
+  "id": 1408,
+  "address": "49-51 West 23rd Street",
+  "share": 0.13,
+  "wall": "limestone base, brick shaft of unknown color, no picture",
+  "sure": "base sure, shaft open",
+  "drawn": "tan shaft, light base",
+  "verdict": "leave"
+ },
+ {
+  "id": 3458,
+  "address": "162 Fifth Avenue (1-3 West 21st Street), NW corner of W 21st St",
+  "share": 0.12,
+  "wall": "white brick and stone",
+  "sure": "sure (report)",
+  "drawn": "limestone",
+  "verdict": "fits"
+ },
+ {
+  "id": 1260,
+  "address": "218-220 Fifth Avenue, NW corner of W 26th St",
+  "share": 0.11,
+  "wall": "granite, brick, terracotta; black against the sky in the picture",
+  "sure": "color open",
+  "drawn": "gray-tan",
+  "verdict": "leave"
+ },
+ {
+  "id": 4157,
+  "address": "338-350 Fifth Avenue, W 33rd to W 34th St (Empire State Building)",
+  "share": 0.11,
+  "wall": "gray limestone",
+  "sure": "sure",
+  "drawn": "-",
+  "verdict": "not checked"
+ },
+ {
+  "id": 3905,
+  "address": "35-37 West 23rd Street",
+  "share": 0.1,
+  "wall": "no picture",
+  "sure": "open",
+  "drawn": "gray-tan paint",
+  "verdict": "leave"
+ },
+ {
+  "id": 3704,
+  "address": "228-232 Fifth Avenue, SW corner of W 27th St",
+  "share": 0.1,
+  "wall": "light gray-tan",
+  "sure": "sure",
+  "drawn": "buff",
+  "verdict": "fits"
+ },
+ {
+  "id": 878,
+  "address": "902-910 Broadway, NE corner of E 20th St",
+  "share": 0.1,
+  "wall": "tan brick, limestone base",
+  "sure": "sure",
+  "drawn": "-",
+  "verdict": "not built by hand"
+ },
+ {
+  "id": 2356,
+  "address": "915-919 Broadway, SW corner of E 21st St",
+  "share": 0.1,
+  "wall": "light base, brick middle in shade, light top",
+  "sure": "middle open",
+  "drawn": "dark brick, light parts",
+  "verdict": "fits"
+ },
+ {
+  "id": 3409,
+  "address": "22 West 23rd Street",
+  "share": 0.09,
+  "wall": "cream paint",
+  "sure": "sure, paint",
+  "drawn": "cream iron",
+  "verdict": "fits"
+ },
+ {
+  "id": 1411,
+  "address": "51 West 28th Street",
+  "share": 0.08,
+  "wall": "very dark",
+  "sure": "likely",
+  "drawn": "dark brown paint",
+  "verdict": "fits"
+ },
+ {
+  "id": 926,
+  "address": "1131-1137 Broadway, SW corner of W 26th St",
+  "share": 0.07,
+  "wall": "limestone, brick, terracotta; dark only from shade",
+  "sure": "shaft open",
+  "drawn": "gray-tan shaft, light base",
+  "verdict": "fits"
+ },
+ {
+  "id": 1716,
+  "address": "50 Madison Avenue, NW corner of E 26th St",
+  "share": 0.07,
+  "wall": "warm light gray",
+  "sure": "sure",
+  "drawn": "limestone",
+  "verdict": "fits"
+ },
+ {
+  "id": 2713,
+  "address": "57 West 28th Street",
+  "share": 0.07,
+  "wall": "dark frame, light strips",
+  "sure": "likely, paint",
+  "drawn": "cream iron (Tenderloin branch)",
+  "verdict": "check"
+ },
+ {
+  "id": 245,
+  "address": "21 East 26th Street (16 East 27th Street)",
+  "share": 0.06,
+  "wall": "white stone",
+  "sure": "sure",
+  "drawn": "white stone",
+  "verdict": "fits"
+ },
+ {
+  "id": 3810,
+  "address": "112 West 28th Street",
+  "share": 0.06,
+  "wall": "rough gray stone",
+  "sure": "likely",
+  "drawn": "gray stone (Tenderloin branch)",
+  "verdict": "fits"
+ },
+ {
+  "id": 3682,
+  "address": "154-158 Fifth Avenue, NW corner of W 20th St",
+  "share": 0.05,
+  "wall": "light gray limestone",
+  "sure": "sure",
+  "drawn": "-",
+  "verdict": "not built by hand"
+ },
+ {
+  "id": 3217,
+  "address": "928-930 Broadway (17 East 21st Street)",
+  "share": 0.05,
+  "wall": "gray-tan",
+  "sure": "likely",
+  "drawn": "gray-tan",
+  "verdict": "fits"
+ },
+ {
+  "id": 1359,
+  "address": "932 Broadway, SE corner of E 22nd St",
+  "share": 0.05,
+  "wall": "no picture",
+  "sure": "open",
+  "drawn": "buff",
+  "verdict": "leave"
+ },
+ {
+  "id": 357,
+  "address": "20 East 23rd Street",
+  "share": 0.05,
+  "wall": "near white",
+  "sure": "sure",
+  "drawn": "light stone",
+  "verdict": "fits"
+ },
+ {
+  "id": 3427,
+  "address": "208 Fifth Avenue",
+  "share": 0.04,
+  "wall": "banded tan brick, dark red panels",
+  "sure": "sure",
+  "drawn": "buff, dark red panels",
+  "verdict": "fits"
+ },
+ {
+  "id": 2068,
+  "address": "243-249 Fifth Avenue, SE corner of E 28th St",
+  "share": 0.04,
+  "wall": "black against the sky",
+  "sure": "open",
+  "drawn": "red-brown brick",
+  "verdict": "leave"
+ },
+ {
+  "id": 2819,
+  "address": "150-158 West 28th Street",
+  "share": 0.04,
+  "wall": "pale stone, white in sun",
+  "sure": "sure",
+  "drawn": "limestone (Tenderloin branch)",
+  "verdict": "fits"
+ },
+ {
+  "id": 4654,
+  "address": "[4654]",
+  "share": 0.04,
+  "wall": "part of 1 Madison Avenue",
+  "sure": "-",
+  "drawn": "-",
+  "verdict": "not checked"
+ }
+]
