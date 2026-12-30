@@ -1,0 +1,10 @@
+Quaternius, Universal Animation Library [Standard] and Universal Animation Library 2 [Standard]
+Downloaded free from https://quaternius.itch.io/universal-animation-library and https://quaternius.itch.io/universal-animation-library-2
+by 26 November 2026 (first commit of public/characters/anims.bin; the day of the download itself was not written down).
+The text of License.txt, inside both zips, as docs/CHARACTER_SOURCES.md recorded it word for word that day. The zips themselves are not kept.
+
+License:
+CC0 1.0 Universal (CC0 1.0)
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+Models by @Quaternius
