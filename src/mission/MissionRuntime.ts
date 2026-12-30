@@ -163,6 +163,8 @@ export interface MissionHost {
   /** open floor in front of a room's desk: where one answers its telephone; null: no desk */
   deskSpot?(room: string): { x: number; z: number } | null;
   /** a thing of the room by interiors' marker, by its type or a word of its name: 'stash', 'coin locker' */
+  /** how far off the head of the march is (m) */
+  marchDistance?(): number;
   markSpot?(room: string, what: string): { x: number; y?: number; z: number } | null;
   /** the height of the street door of the building he is in */
   streetY?(): number;
@@ -867,6 +869,10 @@ export class MissionRuntime {
     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
     if (this.host.riding?.()) return true; // on the floor already and still in the elevator's dark: the whole film of M17 ran behind its dial
     if (a.gaveUp === a.idx) return false;
+    // he watches them go by: the line comes when they are there (M28 o5b), after 45 s all the same
+    if (o.type === 'dialogue' && o.march?.near && (this.host.marchDistance?.() ?? 0) > o.march.near) {
+      if ((a.heldT = (a.heldT ?? 0) + dt) > 45) { a.gaveUp = a.idx; return false; } if (a.said !== 'march') { a.said = 'march'; this.host.objective({ text: o.text ?? '', mission: a.def.id }); } return true;
+    }
     if (this.toBooth(a, o, p, dt)) return true;
     const room = this.roomHere(a.def, a.def.objectives.indexOf(o));
     if (!room && this.apart(a, p, dt)) return true;

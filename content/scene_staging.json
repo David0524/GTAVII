@@ -2447,7 +2447,7 @@
       "objective": "o5b",
       "script": "dlg.m28_sign",
       "lead": "char.nick_varelas",
-      "place": "W 32nd St & 6th Ave",
+      "place": "Broadway & W 32nd St",
       "mode": "voice",
       "people": [],
       "placeNotEntered": true

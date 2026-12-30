@@ -128,7 +128,7 @@
       "text": "Switch to Nick",
       "character": "char.nick_varelas",
       "cut": "transition",
-      "at": "W 32nd St & 6th Ave, NW corner",
+      "at": "Broadway & W 32nd St, NW corner",
       "march": {
         "walk": 1.15,
         "route": [
@@ -136,7 +136,8 @@
           "Broadway & W 32nd St",
           "Broadway & W 33rd St",
           "Broadway & W 34th St"
-        ]
+        ],
+        "ahead": 26
       }
     },
     {
@@ -145,7 +146,7 @@
       "text": "Watch the marchers go by",
       "script": "dlg.m28_sign",
       "note": "Two marchers cross in front of him with the bedsheet THE CORWIN IS OUR HOME (street_text). The line starts as it becomes readable.",
-      "place": "W 32nd St & 6th Ave",
+      "place": "Broadway & W 32nd St",
       "march": {
         "walk": 1.15,
         "route": [
@@ -153,7 +154,9 @@
           "Broadway & W 32nd St",
           "Broadway & W 33rd St",
           "Broadway & W 34th St"
-        ]
+        ],
+        "near": 16,
+        "ahead": 26
       }
     },
     {
@@ -169,7 +172,9 @@
           "Broadway & W 32nd St",
           "Broadway & W 33rd St",
           "Broadway & W 34th St"
-        ]
+        ],
+        "ahead": 26,
+        "meet": true
       }
     },
     {

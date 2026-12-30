@@ -35,6 +35,8 @@ export const FIGHT: Record<FightLevel, { pause: [number, number]; damage: number
 export const BLADE = 1.6;
 /** nobody of theirs can hurt him for this long after a fight, or a Retry, begins (s) */
 export const FAIR_START_S = 1.2;
+/** what whom the player protects takes of a blow */
+export const WARD_HURT = 0.33;
 /** between one wave down and the next (s) */
 export const WAVE_BREATH_S = 2;
 export interface Archetype { faction: Faction; gun: string | null; melee: string; hp: number; ammo?: number }
