@@ -36,6 +36,8 @@ import { DebugHud, FrameStats } from './engine/debug/DebugHud';
 import { unproject } from './shared/geo';
 import { SIDEWALK_H } from './world/meshBuilder';
 import { loadTerrain, heightAt, CURB_HEIGHT } from './shared/terrain';
+import { GarmentRacks } from './world/exteriors/garment/rackView';
+import loadingBays from '../content/exteriors/loading_bays.json';
 import { Input, type ButtonAction } from './input/Input';
 import { loadReport } from './engine/debug/LoadReport';
 import { AdaptiveResolution } from './engine/AdaptiveResolution';
@@ -408,6 +410,10 @@ async function main() {
     for (const [id, e] of horseViews!.horses) if (!horseAudio.has(id) && A?.bindHorse) horseAudio.set(id, A.bindHorse(e.h));
     for (const [id, off] of horseAudio) if (!horseViews!.horses.has(id)) { off(); horseAudio.delete(id); }
   };
+  // The Garment District's racks, hand trucks and cloth carts (sim.racks(), drawn by exteriors' rackView): between the freight doors of exteriors'
+  // loading_bays.json. In the fronts' own plain material, so nothing new compiles.
+  let garmentRacks: GarmentRacks | null = null;
+  if (sim && world.heroes && params.get('racks') !== '0') { const xh = world.heroes; sim.setLoadingBays(loadingBays.bays as never); void Promise.resolve().then(() => afterTitle).then(() => { garmentRacks = new GarmentRacks(scene, (k) => xh.material(k), (x, z) => surfaceAt(x, z), quality.name === 'low'); }); }
   // Everything that brings new materials (signals, traffic, bodies, crowd) waits for the title: their shader
   // compiles otherwise land on the title's critical path (load test 2026-11-27: title-ready 25 s, a 12 s
   // first-frame hitch). They load and compile while the player reads the menu; with no title, at once.
@@ -2485,6 +2491,7 @@ async function main() {
     }
     prof.mark('sim');
     if (horseViews && sim && simReady) syncHorses(wdt);
+    if (sim && simReady) garmentRacks?.update(sim.racks(), camera.position, wdt);
     if (pigeons && sim && simReady) guard.run('pigeons', () => pigeons.sync(sim!.wildlife, wdt, camera.position));
     if (traffic && sim && simReady) {
       setGroundLightLevel(light.lightsOn);

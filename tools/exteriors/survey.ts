@@ -31,7 +31,7 @@ try {
     const vs = Object.entries(g.views).filter(([n]) => !only || only.includes(n)); if (!vs.length) continue;
     const pose = (v: View) => { const [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y; return [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)]; };
     const p = await b.newPage({ viewport: { width: VW, height: VH } }); p.setDefaultTimeout(1_200_000); if (GPU) { await p.addInitScript('globalThis.__name = (f) => f;'); await p.addInitScript({ path: new URL('./wgpuProbe.js', import.meta.url).pathname }); }
-    await p.goto(`http://localhost:${PORT}/?${GPU ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
+    await p.goto(`http://localhost:${PORT}/?${GPU ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&story=0&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
     await p.waitForFunction('window.__T74');
 await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' }); // the HUD off, as photo mode would
     for (const [name, v] of vs) {

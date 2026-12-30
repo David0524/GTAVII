@@ -1,10 +1,11 @@
 // nothing of a neighbour's shell may go with ours, and nothing of ours may stay
 import fs from 'node:fs'; import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { readChunk } from '../src/shared/chunkFormat'; import { buildChunk } from '../src/world/meshBuilder'; import { cutPolys } from '../src/world/heroCut'; import { heroCuts } from '../src/world/ExteriorHeroes'; import { setTerrainData, heightAt } from '../src/shared/terrain'; import { HERO_BUILDINGS, HERO_GROUPS } from '../src/world/exteriors/buildings'; import { TENDERLOIN_SETBACKS } from '../src/world/exteriors/tenderloin/setbacks';
+import { readChunk } from '../src/shared/chunkFormat'; import { buildChunk } from '../src/world/meshBuilder'; import { cutPolys } from '../src/world/heroCut'; import { heroCuts } from '../src/world/ExteriorHeroes'; import { setTerrainData, heightAt } from '../src/shared/terrain'; import { HERO_BUILDINGS, HERO_GROUPS } from '../src/world/exteriors/buildings'; import { TENDERLOIN_SETBACKS } from '../src/world/exteriors/tenderloin/setbacks'; import { GARMENT_SETBACKS } from '../src/world/exteriors/garment/setbacks';
 setTerrainData(fs.readFileSync('public/data/terrain.bin').buffer as ArrayBuffer); const S = 200;
 /** a tower the map cuts into slices is one building here */
-const PARTS: Record<number, number[]> = { 1948: [6111] /* Mercy's west half of 1924, a record of its own since the shapes were measured (tools/pipeline/massing/ids.txt) */ };
-const SLICES = (id: number) => [...(TENDERLOIN_SETBACKS.find((q) => q.id === id)?.parts ?? []), ...(PARTS[id] ?? [])];
+// a measured tower is several pieces in the map, one id each (engine 9.4.6: tools/pipeline/massing/ids.txt)
+const IDS = 'tools/pipeline/massing/ids.txt', PARTS = new Map((fs.existsSync(IDS) ? fs.readFileSync(IDS, 'utf8').split('\n') : []).filter(Boolean).map((l): [number, number[]] => [parseInt(l, 10), [...l.matchAll(/ (\d+)(?=,|$)/g)].map((m) => +m[1])]));
+const SLICES = (id: number) => [...(TENDERLOIN_SETBACKS.find((q) => q.id === id)?.parts ?? []), ...(GARMENT_SETBACKS.find((q) => q.id === id)?.slices ?? []), ...(PARTS.get(id) ?? [])];
 for (const c of heroCuts().filter((q) => q.polys)) test(c.id, () => {
   // one building may be several records of the map (the Hotel McAlpin is seven): all that share its address are its own, everything else is a neighbour
   const parts = HERO_GROUPS[c.id].map((q) => HERO_BUILDINGS[q]), first = parts.find((q) => q.cut) ?? parts[0], id = first.gameId, family = new Set([...parts.map((q) => q.gameId) /* buildings swapped together are no neighbors of each other */, ...SLICES(id!), ...Object.values(HERO_BUILDINGS).filter((b) => b.gameId === id || (first.address && b.address === first.address)).map((b) => b.gameId)]); let seen = 0;
