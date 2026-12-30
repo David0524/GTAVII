@@ -280,3 +280,12 @@ test('subway stakeout uses the sim timetable: line order, trainTravel deadlines,
   assert.ok(!sent.some((e) => e.station === 'hsqB'), 'the complex is staked once');
   assert.ok(!sent.some((e) => e.unit === far.id && e.station === 'hsq6'), 'a car that cannot beat the train is not sent there');
 });
+
+test('a stop over a brawl leaves the revolver on the hip, one over a shooting brings it out', () => {
+  for (const [kind, out] of [['assault', false], ['homicide', true]] as const) {
+    const r = rig(), P = r.g.policeSys, s = r.g.suspect()!;
+    const rep = P.file({ witness: 'w', perp: s.id, kinds: [kind], desc: observe(s.appearance, 0.95, new Rng(1)), lastKnown: [0, 0], crimeAt: [0, 0], via: 'callbox', time: 0 } as never);
+    assert.equal(P.gunsOut({ report: rep.id }), out, kind);
+  }
+  assert.equal(rig().g.policeSys.gunsOut({ report: null }), false);
+});

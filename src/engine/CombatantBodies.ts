@@ -33,7 +33,9 @@ interface GameplayLike {
 }
 interface UnitLike { id: string; kind: string; x: number; z: number; yaw: number; state: string; speed: number; /** in a room (police.ts moveInside) */ inside?: { y: number; leg: number } }
 interface PoliceLike {
-  policeSys: { units: Map<string, UnitLike> };
+  policeSys: { units: Map<string, UnitLike>; gunsOut?(u: UnitLike): boolean };
+  /** what the player holds: a gun in his hand brings theirs out, whatever he is wanted for */
+  pc?: { weapon: string }; reg?: { weapon(id: string): { class: string } | undefined };
   healthSys: { state(id: string): { dead?: boolean } | undefined };
   mirror?: { agentOf?: Map<string, number> } | null;
 }
@@ -131,8 +133,8 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
       const speed = foot ? u.speed : 0;
       c.setLocomotion({ velocity: [fwd.x * speed, 0, fwd.z * speed], grounded: true, heading: u.yaw + Math.PI, mode: speed > 3 ? 'run' : 'walk' });
       const dead = !!P.healthSys?.state(u.id)?.dead || u.state === 'down';
-      // the revolver comes out at a stop that's gone wrong, and goes back in after
-      const draw = !dead && u.state === 'encounter';
+      // the revolver comes out at a stop over something grave, or when he has a gun in his hand himself; over a fistfight it stays on the hip
+      const armed = !!P.pc && (P.reg?.weapon(P.pc.weapon)?.class ?? 'melee') !== 'melee', draw = !dead && u.state === 'encounter' && (armed || (P.policeSys.gunsOut?.(u) ?? true));
       if (draw !== b.drawn) { b.drawn = draw; if (draw) void c.draw().catch(() => undefined); else void c.holster().catch(() => undefined); }
       if (draw) { aimAt.copy(pp).setY(pp.y + 1.3); c.setAim(aimAt); } else c.setAim(null);
       const downed = dead ? 'lie' : null;

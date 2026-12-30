@@ -19,6 +19,7 @@ try {
       const s = await p.evaluate(() => { const T = window.__T74, P = T.player.pos, L = [...T.sim.peds].filter((q) => !/cop|officer/.test(q.archetype) && q.state !== 'dead' && (window.__man === undefined || q.id === window.__man)).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; if (!L) return 'gone'; window.__man = L.id; if (L.state === 'down') return 'down'; const h = Math.atan2(-(L.x - P.x), -(L.z - P.z)); T.player.teleport(L.x + Math.sin(h) * 0.9, L.y + 0.1, L.z + Math.cos(h) * 0.9, h); T.orbit.yaw = h; return L.state; });
       if (s === 'down' || s === 'gone') break; await p.waitForTimeout(300); await p.keyboard.press('KeyV', { delay: 350 }); await p.waitForTimeout(500);
     }
+    await p.evaluate(() => { const T = window.__T74, v = [...T.sim.peds].find((q) => q.id === window.__man), P = T.player.pos; if (v) { const h = Math.atan2(-(v.x - P.x), -(v.z - P.z)); T.player.teleport(v.x + Math.sin(h) * 2.2, v.y + 0.1, v.z + Math.cos(h) * 2.2, h); T.orbit.yaw = h; } }); await p.waitForTimeout(3500); // (a step back: is he lying there?)
     await shot('after the blows'); let last = Date.now(), ran = false; const w0 = Date.now();
     while (Date.now() - w0 < CAP) {
       const s = await st(), near = s.units.some((u) => /foot/.test(u) && +u.split('@')[1] < 14); if ((near && Date.now() - last > 6000) || Date.now() - last > 60000) { last = Date.now(); if (shots < 16) await shot(near ? 'police near' : '…'); }
