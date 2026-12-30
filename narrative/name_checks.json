@@ -1,0 +1,938 @@
+{
+ "_note": "Web searches of 30 Dec 2026: one ordinary search per name (name, trade, New York), read by a helper, judged by narrative. No trademark register was searched. clear: no real firm of the name in the results. near: a real firm is close in name, trade or place; kept for the lawyer. `was`: the old name was real or too close; `found` is what it met. For clear names `found` may show the nearest thing that came up.",
+ "date": "2026-12-30",
+ "names": [
+  {
+   "name": "Hanyang House",
+   "verdict": "near",
+   "found": "Hanyang Bunshik, Korean restaurant, 150-51 Northern Blvd #55, Flushing, Queens; listing says open 24 hours; third-party listing, may be out of date; active per listing",
+   "link": "https://www.atly.com/location/HanyangBunshik",
+   "query": "\"Hanyang House\" Korean restaurant New York"
+  },
+  {
+   "name": "The Velvet Moon",
+   "verdict": "clear",
+   "query": "\"The Velvet Moon\" cinema New York"
+  },
+  {
+   "name": "The Shamrock Rail",
+   "verdict": "clear",
+   "found": "The Shamrock Restaurant & Bar, Huntington NY, 138 New York Ave (pub and restaurant); The Celtic Rail, Irish pub, 137 W 33rd St, Manhattan; neither exact name; status per listings",
+   "link": "https://phoenix.aws.mapquest.com/us/new-york/the-shamrock-1551668 ; https://pos.do/en/broadway/restaurant/the-celtic-rail",
+   "query": "\"The Shamrock Rail\" bar New York"
+  },
+  {
+   "name": "Cab Driver",
+   "verdict": "clear",
+   "query": "\"Cab Driver\" magazine New York"
+  },
+  {
+   "name": "Royal Cafeteria",
+   "verdict": "clear",
+   "found": "The Royal Cafe, Jupiter FL and Sun City AZ (not New York); a 24-hour-style cafeteria at 119 7th Ave NYC has a different name; status not shown",
+   "link": "https://www.atly.com/location/TheRoyalCafe",
+   "query": "\"Royal Cafeteria\" cafeteria New York"
+  },
+  {
+   "name": "Krause Hardware",
+   "verdict": "clear",
+   "found": "Kraus Department Store, Erie (named 2012 Pro Hardware Dealer of the Year; not New York per result); status not shown",
+   "link": "https://www.eriereader.com/article/kraus-department-store",
+   "query": "\"Krause Hardware\" hardware store New York"
+  },
+  {
+   "name": "Confused Edison",
+   "verdict": "clear",
+   "query": "\"Confused Edison\" utility New York"
+  },
+  {
+   "name": "Seoul Star Imports",
+   "verdict": "clear",
+   "found": "Seoul Shopping Inc, importer, Flushing NY (Panjiva/Datamyne shipment records, 2019-2025); Seoul Trading Inc, Englewood NJ; neither exact name",
+   "link": "https://www.datamyne.com/importer/6745734/seoul-shopping-inc--ny-",
+   "query": "\"Seoul Star Imports\" wholesale New York"
+  },
+  {
+   "name": "Mercy's",
+   "verdict": "clear",
+   "query": "\"Mercy's\" department store New York"
+  },
+  {
+   "name": "Zelnick's",
+   "verdict": "clear",
+   "query": "\"Zelnick's\" New York"
+  },
+  {
+   "name": "Queen Takes Pawn",
+   "verdict": "clear",
+   "was": "Chess",
+   "oldVerdict": "real",
+   "found": "CHESS, British monthly since 1935, still published",
+   "link": "https://chessbase.com/author/chess-magazine",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Kallis Fur Salon",
+   "verdict": "clear",
+   "query": "\"Kallis Fur Salon\" fur New York"
+  },
+  {
+   "name": "Varelas & Co.",
+   "verdict": "clear",
+   "query": "\"Varelas & Co.\" fur New York"
+  },
+  {
+   "name": "Corwin Residential Associates",
+   "verdict": "clear",
+   "query": "\"Corwin Residential Associates\" real estate New York"
+  },
+  {
+   "name": "The Daily Ticker",
+   "verdict": "near",
+   "found": "The Ticker, Baruch College student newspaper, New York City, about 25 issues a year; active per result (no link in results)",
+   "query": "\"The Daily Ticker\" newspaper New York"
+  },
+  {
+   "name": "Feld Frocks",
+   "verdict": "clear",
+   "query": "\"Feld Frocks\" dress manufacturer New York"
+  },
+  {
+   "name": "Fumbels",
+   "verdict": "clear",
+   "query": "\"Fumbels\" department store New York"
+  },
+  {
+   "name": "Stalemate Cab",
+   "verdict": "clear",
+   "query": "\"Stalemate Cab\" taxi New York"
+  },
+  {
+   "name": "The Comet",
+   "verdict": "near",
+   "found": "Comet Theatre, cinema, Brooklyn (856 Gates Ave, formerly Gates Avenue Park Theatre; called Comet by 1935) and Bronx (1015 Boston Road), per Cinema Treasures summaries; current operating status not shown",
+   "link": "https://cinematreasures.org/theaters/8738",
+   "query": "\"The Comet\" cinema New York"
+  },
+  {
+   "name": "The Pharaoh",
+   "verdict": "near",
+   "found": "Pharaoh Cinema 4, movie theater, Independence, Missouri (114 W Maple Ave), described as serving movies for four decades; not New York; status per listing text",
+   "link": "https://www.mapquest.com/us/missouri/pharaoh-cinema-4-23160620",
+   "query": "\"The Pharaoh\" cinema New York"
+  },
+  {
+   "name": "Valmonde",
+   "verdict": "clear",
+   "query": "\"Valmonde\" car New York"
+  },
+  {
+   "name": "Kafeneio Kastoria",
+   "verdict": "clear",
+   "query": "\"Kafeneio Kastoria\" coffeehouse New York"
+  },
+  {
+   "name": "La Perla de Cantón",
+   "verdict": "near",
+   "found": "La Perla, restaurant, 425 W 14th St Manhattan (Italian per listing), marked Out of Business on NYC tourism listing; past",
+   "link": "https://www.business.nyctourism.com/es/places/la-perla",
+   "query": "\"La Perla de Cantón\" New York"
+  },
+  {
+   "name": "Hotel Corwin",
+   "verdict": "clear",
+   "query": "\"Hotel Corwin\" hotel New York"
+  },
+  {
+   "name": "Lisle & Associates",
+   "verdict": "clear",
+   "query": "\"Lisle & Associates\" law office New York"
+  },
+  {
+   "name": "Hotel Arden",
+   "verdict": "clear",
+   "query": "\"Hotel Arden\" hotel New York"
+  },
+  {
+   "name": "Megapolitan Life",
+   "verdict": "clear",
+   "query": "\"Megapolitan Life\" insurance New York"
+  },
+  {
+   "name": "The Concourse Oyster Room",
+   "verdict": "near",
+   "found": "Grand Central Oyster Bar & Restaurant, seafood restaurant, lower level of Grand Central Terminal, Manhattan, opened 1913, landmarked 1980; active per results",
+   "link": "https://wikipedia.com/wiki/Grand_Central_Oyster_Bar",
+   "query": "\"The Concourse Oyster Room\" restaurant New York"
+  },
+  {
+   "name": "West Midtown Housing Council",
+   "verdict": "clear",
+   "query": "\"West Midtown Housing Council\" housing New York"
+  },
+  {
+   "name": "Lucky Quarter Amusements",
+   "verdict": "clear",
+   "found": "Lucky Leo's Amusements, video arcade, 315 Boardwalk, Seaside Heights NJ (not New York); status not shown",
+   "link": "https://www.atly.com/location/Lucky-Leo's-Amusements",
+   "query": "\"Lucky Quarter Amusements\" arcade New York"
+  },
+  {
+   "name": "Seventh Avenue Carriers' Association",
+   "verdict": "clear",
+   "query": "\"Seventh Avenue Carriers' Association\" trucking New York"
+  },
+  {
+   "name": "The Iron Gate Chop House",
+   "verdict": "clear",
+   "found": "The Iron Gate, upscale restaurant per a Wanderlog listing; no location or steakhouse type shown; status not shown",
+   "link": "https://extensionembed.wanderlog.com/place/details/431423",
+   "query": "\"The Iron Gate Chop House\" steakhouse New York"
+  },
+  {
+   "name": "Akers",
+   "verdict": "clear",
+   "query": "\"Akers\" gun maker New York"
+  },
+  {
+   "name": "Boone",
+   "verdict": "clear",
+   "query": "\"Boone\" gun maker New York"
+  },
+  {
+   "name": "Delacroix",
+   "verdict": "clear",
+   "found": "Lacroix (page titled 'a lacroix gb'), Belgian gun artisan of the LACROIX system tilting-cylinder revolver; Belgium, not New York; active or past not stated",
+   "link": "https://littlegun.be/arme belge/artisans identifies l/a lacroix gb.htm",
+   "query": "\"Delacroix\" gun maker New York"
+  },
+  {
+   "name": "Halvorsen",
+   "verdict": "clear",
+   "query": "\"Halvorsen\" gun maker New York"
+  },
+  {
+   "name": "Lyle-Brandt",
+   "verdict": "clear",
+   "query": "\"Lyle-Brandt\" gun maker New York"
+  },
+  {
+   "name": "Moretti & Sons Wholesale Florists",
+   "verdict": "clear",
+   "query": "\"Moretti & Sons Wholesale Florists\" florist New York"
+  },
+  {
+   "name": "TRIPLICATE",
+   "verdict": "clear",
+   "query": "name + trade + New York"
+  },
+  {
+   "name": "The Ballyhoo",
+   "verdict": "clear",
+   "found": "Former Upper East Side Manhattan club called the Ballyhoo, ran for a year per one 54 Below page; past; the Broadway Ballyhoo cabaret show at 54 Below is a show, not a firm; follow-up search confirmed nothing further",
+   "link": "https://54below.org/?p=51501",
+   "query": "\"The Ballyhoo\" New York; \"The Ballyhoo\" nightclub Upper East Side New York"
+  },
+  {
+   "name": "The Fifth Avenue Luncheonette",
+   "verdict": "clear",
+   "found": "S&P lunch counter (formerly Eisenberg's), 174 5th Ave, Manhattan; same trade and street but different name; open since 1928 per Frommers; current status not confirmed",
+   "link": "https://www.enprimeurclub.com/restaurants/sp-lunch-new-york-city-restaurant",
+   "query": "\"The Fifth Avenue Luncheonette\" lunch counter New York"
+  },
+  {
+   "name": "The Palisade",
+   "verdict": "clear",
+   "query": "name + trade + New York"
+  },
+  {
+   "name": "Botánica Siete Velas",
+   "verdict": "clear",
+   "was": "Botánica San Lázaro",
+   "oldVerdict": "real",
+   "found": "Botanica San Lazaro, 406 New Lots Ave, Brooklyn; botanica (religious goods) per Atly listing; a similar San Lazuras Botanica in the Bronx per Giftly; active status not stated",
+   "link": "https://www.atly.com/location/BotanicaSanLazaro1",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Eighth Avenue Clothing Outlet",
+   "verdict": "clear",
+   "query": "\"Eighth Avenue Clothing Outlet\" clothing New York"
+  },
+  {
+   "name": "Eighth Avenue Loan Office",
+   "verdict": "clear",
+   "query": "name + trade + New York"
+  },
+  {
+   "name": "Ferrante Arms",
+   "verdict": "clear",
+   "query": "\"Ferrante Arms\" gun maker New York"
+  },
+  {
+   "name": "Hartwell Arms",
+   "verdict": "clear",
+   "query": "\"Hartwell Arms\" gun maker New York"
+  },
+  {
+   "name": "Kodger Color",
+   "verdict": "clear",
+   "query": "\"Kodger Color\" film cameras New York"
+  },
+  {
+   "name": "Mr. Lucky's Lunch",
+   "verdict": "clear",
+   "found": "Lucky's Lunch Counter, 338 Seventh Ave, San Diego CA (lunch counter), not New York; active status not stated",
+   "link": "https://www.atly.com/location/Lucky's-Lunch-Counter",
+   "query": "\"Mr. Lucky's Lunch\" lunch counter New York"
+  },
+  {
+   "name": "Bent Cork Wines & Liquors",
+   "verdict": "clear",
+   "was": "Ninth Avenue Wines & Liquors",
+   "oldVerdict": "real",
+   "found": "Ninth Avenue Wine & Liquor, 860 9th Ave, Manhattan, liquor shop (premium wines, 80+ years per listing); one listing says Closed, possibly at crawl time",
+   "link": "https://startpage.mapquest.com/us/new-york/ninth-avenue-wine-liquor-276164376",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Platform Flowers",
+   "verdict": "clear",
+   "query": "name + trade + New York"
+  },
+  {
+   "name": "The Orbit Lounge",
+   "verdict": "near",
+   "found": "Retro Lounge by The Orbit Lounge, a gay bar with karaoke; city not shown, address does not read as New York",
+   "link": "https://www.atly.com/location/RetroLoungeByTheOrbitLounge",
+   "query": "name + trade + New York"
+  },
+  {
+   "name": "The Penny Lantern Diner",
+   "verdict": "clear",
+   "found": "The Lantern Diner, 564 Hempstead Tpke, West Hempstead, Long Island NY; diner; reopened 2014 per listing; current status not confirmed",
+   "link": "https://www.opentable.com/r/lantern-diner-west-hempstead",
+   "query": "\"The Penny Lantern Diner\" diner New York"
+  },
+  {
+   "name": "Trackside News",
+   "verdict": "clear",
+   "query": "\"Trackside News\" newsstand New York"
+  },
+  {
+   "name": "Wexler Sporting Arms",
+   "verdict": "clear",
+   "query": "\"Wexler Sporting Arms\" guns New York"
+  },
+  {
+   "name": "Abramowitz & Son",
+   "verdict": "clear",
+   "query": "\"Abramowitz & Son\" luxury New York"
+  },
+  {
+   "name": "Air Frantic",
+   "verdict": "clear",
+   "query": "\"Air Frantic\" airline New York"
+  },
+  {
+   "name": "Allegony Airlines",
+   "verdict": "clear",
+   "query": "\"Allegony Airlines\" airline New York"
+  },
+  {
+   "name": "Ambletrak",
+   "verdict": "clear",
+   "query": "\"Ambletrak\" railroad New York"
+  },
+  {
+   "name": "Appalled Chemical",
+   "verdict": "clear",
+   "query": "\"Appalled Chemical\" chemical company New York"
+  },
+  {
+   "name": "Ardito Novelty Co.",
+   "verdict": "clear",
+   "query": "\"Ardito Novelty Co.\" novelties New York"
+  },
+  {
+   "name": "Ashgrove Trust Company",
+   "verdict": "clear",
+   "query": "\"Ashgrove Trust Company\" bank New York"
+  },
+  {
+   "name": "B. Alderman & Co.",
+   "verdict": "clear",
+   "query": "\"B. Alderman & Co.\" department store New York"
+  },
+  {
+   "name": "Beefwaiter Gin",
+   "verdict": "clear",
+   "query": "\"Beefwaiter Gin\" gin New York"
+  },
+  {
+   "name": "Big Cyrus Franks",
+   "verdict": "clear",
+   "query": "\"Big Cyrus Franks\" street vendor New York"
+  },
+  {
+   "name": "Bland Clothes",
+   "verdict": "near",
+   "found": "Bland, clothing label linked to New York, shown in 2009; active status not stated",
+   "link": "https://www.somamagazine.com/?p=6147",
+   "query": "\"Bland Clothes\" clothier New York"
+  },
+  {
+   "name": "Blinkon",
+   "verdict": "clear",
+   "found": "Blink, consumer smart security camera brand; Manhattan listing (64 Fulton St per results); current status not stated",
+   "link": "https://startpage.mapquest.com/us/new-york/blink-406853236",
+   "query": "\"Blinkon\" cameras New York"
+  },
+  {
+   "name": "Bodega La Esquina",
+   "verdict": "near",
+   "found": "La Esquina, Mexican restaurant at 114 Kenmare St, NoLita, Manhattan (a restaurant, not a bodega); listed in current guides",
+   "link": "https://www.afar.com/places/la-esquina-new-york",
+   "query": "\"Bodega La Esquina\" bodega New York"
+  },
+  {
+   "name": "Bustle Brogues",
+   "verdict": "clear",
+   "query": "\"Bustle Brogues\" shoe store New York"
+  },
+  {
+   "name": "Castaway Convertibles",
+   "verdict": "clear",
+   "query": "\"Castaway Convertibles\" sofa-bed showroom New York"
+  },
+  {
+   "name": "Chock Full o' Nerves",
+   "verdict": "clear",
+   "query": "\"Chock Full o' Nerves\" coffee shop New York"
+  },
+  {
+   "name": "Choose Manhattan Bank",
+   "verdict": "near",
+   "found": "Manhattan Bank, bank with branches in Montana per Branchspot comparison (figures garbled, unverified); no New York bank of this name seen",
+   "link": "https://branchspot.com/compare/manhattan-bank-vs-chase-bank/",
+   "query": "\"Choose Manhattan Bank\" bank New York"
+  },
+  {
+   "name": "Chrysalis",
+   "verdict": "clear",
+   "query": "\"Chrysalis\" carmaker New York"
+  },
+  {
+   "name": "Cola-Coma",
+   "verdict": "clear",
+   "query": "\"Cola-Coma\" soda New York"
+  },
+  {
+   "name": "Coppergroan",
+   "verdict": "clear",
+   "query": "\"Coppergroan\" suntan lotion New York"
+  },
+  {
+   "name": "Corn Rubble",
+   "verdict": "clear",
+   "was": "Corn Crunchies",
+   "oldVerdict": "real",
+   "found": "Corn Crunch, Quaker breakfast cereal introduced 2017; national grocery product, not New York specific",
+   "link": "https://www.ndmmarket.com/shop/quaker_cereal_corn_crunch_10_5_oz/p/2030387",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Del Vista",
+   "verdict": "clear",
+   "found": "Bella Vista, canned foods brand of Furmano's, a Pennsylvania company, sold to retail and foodservice; not New York based",
+   "link": "https://www.webstaurantstore.com/vendor/bella-vista.html",
+   "query": "\"Del Vista\" canned goods New York"
+  },
+  {
+   "name": "Dominick's Red Hots",
+   "verdict": "near",
+   "found": "Dominick's Hot Dog Truck, New York City street hot dog cart named in 2015 and 2017 NYC Tourism guides; current status not shown",
+   "link": "https://www.nyctourism.com/articles/14-nyc-hot-dogs-and-56-more-hot-dogs/",
+   "query": "\"Dominick's Red Hots\" street vendor New York"
+  },
+  {
+   "name": "Dorfman Dye Works",
+   "verdict": "clear",
+   "query": "\"Dorfman Dye Works\" dye house New York"
+  },
+  {
+   "name": "Earl's Shine",
+   "verdict": "clear",
+   "query": "\"Earl's Shine\" shoeshine stand New York"
+  },
+  {
+   "name": "Eastbound Cigar & Pipe",
+   "verdict": "clear",
+   "query": "\"Eastbound Cigar & Pipe\" cigar counter New York"
+  },
+  {
+   "name": "Egress",
+   "verdict": "clear",
+   "query": "\"Egress\" five-and-ten store New York"
+  },
+  {
+   "name": "Emberly",
+   "verdict": "clear",
+   "query": "\"Emberly\" marshmallows New York"
+  },
+  {
+   "name": "Ex-Oh Gas",
+   "verdict": "clear",
+   "query": "\"Ex-Oh Gas\" gasoline New York"
+  },
+  {
+   "name": "Fleetshoe",
+   "verdict": "near",
+   "found": "Fleet Feet New York City, running shoe and gear store with six NYC locations (Brooklyn, Columbus Circle, Upper East Side, Union Square, Upper West Side); active",
+   "link": "https://www.fleetfeet.com/s/nyc",
+   "query": "\"Fleetshoe\" shoes New York"
+  },
+  {
+   "name": "Gate Thirty Shine",
+   "verdict": "clear",
+   "query": "\"Gate Thirty Shine\" shoeshine stand New York"
+  },
+  {
+   "name": "Ghoul Menthols",
+   "verdict": "clear",
+   "query": "\"Ghoul Menthols\" cigarettes New York"
+  },
+  {
+   "name": "Glenfuddle",
+   "verdict": "clear",
+   "query": "\"Glenfuddle\" whisky New York"
+  },
+  {
+   "name": "Gold Squeal",
+   "verdict": "clear",
+   "query": "\"Gold Squeal\" champagne New York"
+  },
+  {
+   "name": "Grudge's",
+   "verdict": "clear",
+   "query": "\"Grudge's\" dime store New York"
+  },
+  {
+   "name": "Halpern Pleating & Stitching",
+   "verdict": "near",
+   "found": "Bart Halpern Inc., textured fabrics, New York; pleating not shown",
+   "link": "https://metropolismag.com/programs/pleasing-pleats/",
+   "query": "\"Halpern Pleating\" garment New York"
+  },
+  {
+   "name": "Harlan-Davies Motor Co.",
+   "verdict": "clear",
+   "query": "\"Harlan-Davies Motor Co.\" motorcycles New York"
+  },
+  {
+   "name": "Heavy's",
+   "verdict": "near",
+   "found": "Vintage Heavy, New York heritage denim label (jeans $130 to $900); 2026 article",
+   "link": "https://fashionista.com/2026/01/vintage-heavy-denim-brand",
+   "query": "\"Heavy's\" jeans denim New York"
+  },
+  {
+   "name": "Hoarder & Hart Automat",
+   "verdict": "clear",
+   "query": "\"Hoarder & Hart\" automat New York"
+  },
+  {
+   "name": "Hot Nuts Harry",
+   "verdict": "clear",
+   "found": "Nuts 4 Nuts, company supplying roasted-nut pushcarts to about 70 New York City permit holders daily (2019 article)",
+   "link": "https://tastecooking.com/?p=108577",
+   "query": "\"Hot Nuts Harry\" street vendor New York"
+  },
+  {
+   "name": "Hotel Dicey",
+   "verdict": "clear",
+   "query": "\"Hotel Dicey\" hotel New York"
+  },
+  {
+   "name": "Hotel Regional",
+   "verdict": "clear",
+   "query": "\"Hotel Regional\" Seventh Avenue hotel New York"
+  },
+  {
+   "name": "Howard Yawnson's",
+   "verdict": "clear",
+   "query": "\"Howard Yawnson's\" restaurant New York"
+  },
+  {
+   "name": "Interstellar Harvester",
+   "verdict": "clear",
+   "found": "Interstellar Consolidated Inc, trucking company in Gansevoort, New York (listing on a third-party carrier site); current status not stated",
+   "link": "https://bubba.ai/trucking-companies/new-york/gansevoort/interstellar-consolidated-inc-3501327",
+   "query": "\"Interstellar Harvester\" trucks New York"
+  },
+  {
+   "name": "Johnny Loiter",
+   "verdict": "clear",
+   "query": "\"Johnny Loiter\" Scotch whisky New York"
+  },
+  {
+   "name": "Kaplowitz Hangers",
+   "verdict": "clear",
+   "query": "\"Kaplowitz Hangers\" hanger supply New York"
+  },
+  {
+   "name": "Ketchwell",
+   "verdict": "clear",
+   "query": "\"Ketchwell\" ketchup New York"
+  },
+  {
+   "name": "Kettle & Crane Pictures",
+   "verdict": "clear",
+   "found": "Kettle Media Concepts Inc.: NAICS 512110 motion picture and video production, New York NY, listed at 115 East 39th Street, Manhattan (directory listing; no film credits shown); active status not stated",
+   "link": "https://naicslist.com/company-profile/kettle-media-concepts-inc-new-york-ny-10016",
+   "query": "\"Kettle & Crane Pictures\" film production New York"
+  },
+  {
+   "name": "Knell Telephone",
+   "verdict": "clear",
+   "query": "\"Knell Telephone\" telephone company New York"
+  },
+  {
+   "name": "Krumpette's",
+   "verdict": "clear",
+   "query": "\"Krumpette's\" discount department store New York"
+  },
+  {
+   "name": "La Quijada",
+   "verdict": "clear",
+   "query": "\"La Quijada\" Spanish restaurant New York"
+  },
+  {
+   "name": "Last Train Liquors",
+   "verdict": "clear",
+   "query": "\"Last Train Liquors\" liquor store New York"
+  },
+  {
+   "name": "Life Sentence",
+   "verdict": "clear",
+   "query": "\"Life Sentence\" mints candy New York"
+  },
+  {
+   "name": "Jaw Duty",
+   "verdict": "clear",
+   "was": "Lockjaw",
+   "oldVerdict": "real",
+   "found": "LOCK JAW SOUR GUM BAWL (trademark record; registrant, city and status not shown in results; goods: candy and chewing gum)",
+   "link": "https://trademark.justia.com/742/46/lock-jaw-sour-gum-bawl-74246031.html",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Long Isle Railway",
+   "verdict": "clear",
+   "query": "\"Long Isle Railway\" commuter railroad New York"
+  },
+  {
+   "name": "Ludwick Opticians",
+   "verdict": "clear",
+   "found": "Ludwick Eye Center: eye care practice (oomc.com); city not stated in results, New York not confirmed; active status not stated",
+   "link": "https://oomc.com/ludwick/?p=34",
+   "query": "\"Ludwick Opticians\" optician New York"
+  },
+  {
+   "name": "Mama Lucchese Italian Ices",
+   "verdict": "clear",
+   "query": "\"Mama Lucchese Italian Ices\" street vendor New York"
+  },
+  {
+   "name": "Manhattan Evening Dispatch",
+   "verdict": "clear",
+   "found": "New York Dispatch: New York newspaper, 1863-1899, Sunday weekly before becoming a daily; Library of Congress record; past",
+   "link": "https://www.loc.gov/item/sn85026214/",
+   "query": "\"Manhattan Evening Dispatch\" newspaper New York"
+  },
+  {
+   "name": "Marlbrawl",
+   "verdict": "clear",
+   "query": "\"Marlbrawl\" cigarettes New York"
+  },
+  {
+   "name": "Marlowe Import House",
+   "verdict": "clear",
+   "found": "Marlowe & Co.: US importer with 93 customs shipments on record since 2007 (Panjiva); city not stated in results; listed as active",
+   "link": "https://panjiva.com/Marlowe-Co/2057779",
+   "query": "\"Marlowe Import House\" importer New York"
+  },
+  {
+   "name": "Metroflyer",
+   "verdict": "clear",
+   "query": "\"Metroflyer\" train service New York"
+  },
+  {
+   "name": "Mono",
+   "verdict": "clear",
+   "query": "\"Mono\" radios hi-fi New York"
+  },
+  {
+   "name": "Moribund Oil",
+   "verdict": "clear",
+   "query": "\"Moribund Oil\" gasoline New York"
+  },
+  {
+   "name": "Muddle's",
+   "verdict": "clear",
+   "found": "Muddy Locker Sports LLC: sporting goods retailer, Northport NY, about 2 employees (naicslist); active status not stated",
+   "link": "https://naicslist.com/company-profile/muddy-locker-sports-llc-northport-ny-11768",
+   "query": "\"Muddle's\" sporting goods New York"
+  },
+  {
+   "name": "Nadine's Infamous",
+   "verdict": "clear",
+   "query": "\"Nadine's Infamous\" hot dogs New York"
+  },
+  {
+   "name": "New Yawk Life",
+   "verdict": "clear",
+   "query": "\"New Yawk Life\" insurance New York"
+  },
+  {
+   "name": "Nudnick's",
+   "verdict": "clear",
+   "query": "\"Nudnick's\" hot dogs New York"
+  },
+  {
+   "name": "Old Crony",
+   "verdict": "clear",
+   "query": "\"Old Crony\" bourbon whiskey New York"
+  },
+  {
+   "name": "Ostrander Motor Car Co.",
+   "verdict": "clear",
+   "query": "\"Ostrander Motor Car\" automobile New York"
+  },
+  {
+   "name": "Pan Amity World Airways",
+   "verdict": "clear",
+   "query": "\"Pan Amity World Airways\" airline New York"
+  },
+  {
+   "name": "Papadakis Pelts",
+   "verdict": "clear",
+   "query": "\"Papadakis Pelts\" fur skins New York"
+  },
+  {
+   "name": "Penn Continental",
+   "verdict": "clear",
+   "query": "\"Penn Continental\" railroad New York"
+  },
+  {
+   "name": "Pep-Up Cola",
+   "verdict": "clear",
+   "query": "\"Pep-Up Cola\" soda New York"
+  },
+  {
+   "name": "Peppy's Pretzels",
+   "verdict": "clear",
+   "query": "\"Peppy's Pretzels\" pretzel cart New York"
+  },
+  {
+   "name": "Pinsky Bros. Notions",
+   "verdict": "clear",
+   "query": "\"Pinsky Bros. Notions\" notions wholesaler New York"
+  },
+  {
+   "name": "Buzzwell",
+   "verdict": "clear",
+   "was": "Radiolux",
+   "oldVerdict": "real",
+   "found": "Radiolux, radio models of Magazijn Radio (Utrecht, 1926) and Radionette (Oslo, 1967)",
+   "link": "https://www.radiomuseum.org/r/radionette_radiolux_2.html",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Remorse",
+   "verdict": "clear",
+   "query": "\"Remorse\" chocolate bar candy New York"
+  },
+  {
+   "name": "Rhinegilt Extra Dry",
+   "verdict": "clear",
+   "query": "\"Rhinegilt Extra Dry\" beer New York"
+  },
+  {
+   "name": "Rivkin Buttons & Trims",
+   "verdict": "clear",
+   "query": "\"Rivkin Buttons\" trimmings New York"
+  },
+  {
+   "name": "Sanyawn",
+   "verdict": "clear",
+   "query": "\"Sanyawn\" televisions hi-fi New York"
+  },
+  {
+   "name": "Seagrump's Canadian",
+   "verdict": "clear",
+   "query": "\"Seagrump's Canadian\" whisky New York"
+  },
+  {
+   "name": "Sheep Board of America",
+   "verdict": "clear",
+   "query": "\"Sheep Board of America\" wool New York"
+  },
+  {
+   "name": "Shuffler Beer",
+   "verdict": "clear",
+   "query": "\"Shuffler Beer\" beer New York"
+  },
+  {
+   "name": "Silverglass Luggage",
+   "verdict": "clear",
+   "query": "\"Silverglass Luggage\" luggage wholesaler New York"
+  },
+  {
+   "name": "Snorters",
+   "verdict": "clear",
+   "was": "Smirkers",
+   "oldVerdict": "real",
+   "found": "Paskesz Candy Smirk Bars: milk chocolate bar with peanuts, caramel and nougat, imported from Spain and kosher, sold at US grocers; no New York tie in results; current grocer listings; place not given",
+   "link": "https://www.kroger.com/p/paskesz-mini-smirk-milk-chocolate-candy-bars/0002567512592",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Snapwell",
+   "verdict": "clear",
+   "query": "\"Snapwell\" cameras film New York"
+  },
+  {
+   "name": "Standard Electro-Time",
+   "verdict": "clear",
+   "query": "\"Standard Electro-Time\" clock maker New York"
+  },
+  {
+   "name": "Sunrise Coffee & Roll",
+   "verdict": "clear",
+   "query": "\"Sunrise Coffee\" street vendor New York"
+  },
+  {
+   "name": "Swindle Cycle Co.",
+   "verdict": "clear",
+   "query": "\"Swindle Cycle\" bicycles New York"
+  },
+  {
+   "name": "Tardex",
+   "verdict": "clear",
+   "query": "\"Tardex\" wristwatches New York"
+  },
+  {
+   "name": "The Also-Ran",
+   "verdict": "clear",
+   "query": "\"The Also-Ran\" racing paper New York"
+  },
+  {
+   "name": "The Commuter's Counter",
+   "verdict": "clear",
+   "query": "\"The Commuter's Counter\" lunch counter New York"
+  },
+  {
+   "name": "The Cormorant",
+   "verdict": "clear",
+   "query": "\"The Cormorant\" cinema New York"
+  },
+  {
+   "name": "The Gilded Lyre",
+   "verdict": "clear",
+   "query": "\"The Gilded Lyre\" cinema New York"
+  },
+  {
+   "name": "The Gotham Tomes",
+   "verdict": "clear",
+   "was": "The Manhattan Tomes",
+   "oldVerdict": "real",
+   "found": "Manhattan Times: free English/Spanish bilingual community newspaper serving Upper Manhattan, New York City; sister paper Bronx Free Press; results describe it in present tense, no closure noted",
+   "link": "https://www.wikipedia.org/wiki/Manhattan_Times",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Tomasic Custom Shoes",
+   "verdict": "clear",
+   "query": "\"Tomasic Custom Shoes\" luxury shoes New York"
+  },
+  {
+   "name": "Trumpet Motorcycles",
+   "verdict": "clear",
+   "query": "\"Trumpet Motorcycles\" motorcycles New York"
+  },
+  {
+   "name": "Unanimous Cigar Stores",
+   "verdict": "clear",
+   "query": "\"Unanimous Cigar Stores\" cigar store New York"
+  },
+  {
+   "name": "Western Reunion",
+   "verdict": "clear",
+   "query": "\"Western Reunion\" telegrams money orders New York"
+  },
+  {
+   "name": "Whelmed Drugs",
+   "verdict": "clear",
+   "query": "\"Whelmed Drugs\" drugstore chain New York"
+  },
+  {
+   "name": "Whitcomb",
+   "verdict": "near",
+   "found": "Geo D. Whitcomb Company: locomotive builder (1914 explosion-proof electric mine locomotive), not a carmaker; assets later bought by a Baldwin subsidiary, Whitcomb Locomotive Company; city not given in results; past",
+   "link": "https://en.Wikipedia.com/wiki/Geo_D._Whitcomb_Company",
+   "query": "\"Whitcomb\" carmaker New York"
+  },
+  {
+   "name": "Winceton",
+   "verdict": "clear",
+   "query": "\"Winceton\" cigarettes New York"
+  },
+  {
+   "name": "Woolgather's",
+   "verdict": "clear",
+   "query": "\"Woolgather's\" five-and-ten store New York"
+  },
+  {
+   "name": "Zephyrtone",
+   "verdict": "clear",
+   "found": "Tele-Tone Radio Corporation: radio maker at 609 West 51st Street, New York; later moved to New Jersey, then Mount Vernon; past (early 1960s product description); Teletone Corp. of America also listed as a New York radio maker",
+   "link": "https://radiomuseum.org/m/tele-tone_usa_en_1.html",
+   "query": "\"Zephyrtone\" radios televisions New York"
+  },
+  {
+   "name": "Zissis Cold Storage",
+   "verdict": "clear",
+   "query": "\"Zissis Cold Storage\" fur storage New York"
+  },
+  {
+   "name": "Kickstand Weekly",
+   "verdict": "clear",
+   "was": "Two Wheels",
+   "oldVerdict": "real",
+   "found": "Two Wheels: Australian motorcycle magazine, print 1968 to 2017; not a New York title; past",
+   "link": "https://classictwowheels.com.au/about-2/",
+   "query": "new name + trade"
+  },
+  {
+   "name": "Western Reunion Telegrams",
+   "verdict": "clear",
+   "query": "\"Western Reunion Telegrams\" New York"
+  },
+  {
+   "name": "CLOSE ENOUGH",
+   "verdict": "clear",
+   "query": "\"CLOSE ENOUGH\" barber shave New York"
+  },
+  {
+   "name": "HOLD STILL",
+   "verdict": "clear",
+   "query": "\"HOLD STILL\" barber New York"
+  },
+  {
+   "name": "LET IT OUT",
+   "verdict": "clear",
+   "query": "\"LET IT OUT\" tailor seats rewoven New York"
+  }
+ ]
+}

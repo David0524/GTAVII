@@ -36,7 +36,7 @@ pepup_ninth|Pep-Up Cola|ghost|W 40th St, 8th-9th Aves|brick over a garage|PEP-UP
 fumbels_ghost|Fumbels|ghost|W 32nd St, 6th-7th Aves|brick above a loading dock|FUMBELS/WE DROPPED THE PRICE|1920s white block capitals on bare brick.
 cigar_ghost|Unanimous Cigar Stores|ghost|W 27th St, 6th-7th Aves|loft side wall|UNANIMOUS CIGARS/NOBODY OBJECTED. 5¢|1910s, white and ocher, broken by newer windows.
 kallis_salon|Kallis Fur Salon|fresh|W 30th St, 7th-8th Aves|wall facing Varelas & Co.|KALLIS FURS/YOUR WIFE ALREADY KNOWS|Black and silver. Painted where Nick can see it from his desk.
-crunchies_ghost|Corn Crunchies|ghost|W 39th St, 7th-8th Aves|water-tower wall|CORN CRUNCHIES/LOUDER THAN THE SEWING MACHINES|1940s, one giant bowl and spoon.
+crunchies_ghost|Corn Rubble|ghost|W 39th St, 7th-8th Aves|water-tower wall|CORN RUBBLE/LOUDER THAN THE SEWING MACHINES|1940s, one giant bowl and spoon.
 '''
 # id | brand | where | lines, 20 characters at most | the one thing that moves
 GIANTS = '''

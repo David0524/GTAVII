@@ -159,12 +159,12 @@
     },
     {
       "id": "wallad.crunchies_ghost",
-      "brand": "Corn Crunchies",
+      "brand": "Corn Rubble",
       "condition": "ghost",
       "street": "W 39th St, 7th-8th Aves",
       "wall": "water-tower wall",
       "text": [
-        "CORN CRUNCHIES",
+        "CORN RUBBLE",
         "LOUDER THAN THE SEWING MACHINES"
       ],
       "look": "1940s, one giant bowl and spoon."

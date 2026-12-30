@@ -549,12 +549,12 @@
     },
     {
       "id": "biz.botanica",
-      "name": "Botánica San Lázaro",
+      "name": "Botánica Siete Velas",
       "trade": "Botanica (religious goods)",
       "where": "8th Ave & W 25th St",
       "era": "Ambient shopfront.",
       "sign": [
-        "BOTÁNICA SAN LÁZARO · HIERBAS · VELAS"
+        "BOTÁNICA SIETE VELAS · HIERBAS · SANTOS"
       ],
       "check": "descriptive or generic pattern; low risk; not searched",
       "story": false,

@@ -99,7 +99,7 @@ for id, name, trade, where, sign in [
     ("krause", "Krause Hardware", "Hardware store (Gus's)", "6th Ave & W 31st St", "KRAUSE HARDWARE · KEYS MADE · FANS IN STOCK")]:
     biz(f"biz.{id}", name, trade, where, "Ambient shopfront for signage variety.", [sign], BATCH, story=False)
 for id, name, trade, where, sign in [
-    ("botanica", "Botánica San Lázaro", "Botanica (religious goods)", "8th Ave & W 25th St", "BOTÁNICA SAN LÁZARO · HIERBAS · VELAS"),
+    ("botanica", "Botánica Siete Velas", "Botanica (religious goods)", "8th Ave & W 25th St", "BOTÁNICA SIETE VELAS · HIERBAS · SANTOS"),
     ("bodega_25", "Bodega La Esquina", "Bodega", "8th Ave & W 25th St", "BODEGA LA ESQUINA · CAFÉ · CERVEZA FRÍA"),
     ("pawn_8th", "Eighth Avenue Loan Office", "Pawnshop", "8th Ave & W 37th St", "LOANS · 8TH AVE LOAN OFFICE · WE BUY GOLD"),
     ("cormorant", "The Cormorant", "Grindhouse cinema (ex-legit house)", "W 42nd St, 7th–8th Aves (north side)", "CORMORANT · KUNG FU · HORROR · CONTINUOUS"),
