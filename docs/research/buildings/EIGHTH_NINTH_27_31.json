@@ -1,0 +1,1120 @@
+[
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "270-296 Ninth Avenue (superblock, W 27th to W 28th)",
+  "block": 751,
+  "gameId": [
+   1047,
+   802,
+   551,
+   3180
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   59.3,
+   64.3,
+   59.5,
+   59.2
+  ],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "22",
+  "wall": "dark red-brown brick, pale thin floor lines",
+  "windowsAndTop": "small windows in even rows, stacks of balconies at the corners",
+  "fireEscape": "none",
+  "groundFloor1980s": "lawn, trees, low fence toward Eighth",
+  "caution": "",
+  "frontLine": "z -287 to -448",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "305 Ninth Avenue (superblock, W 28th to W 29th)",
+  "block": 752,
+  "gameId": [
+   1648,
+   2015
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   63.6,
+   65.0
+  ],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "22",
+  "wall": "dark red-brown brick, one long blank end wall",
+  "windowsAndTop": "floor lines pale, wide balconies at the corner toward Eighth",
+  "fireEscape": "none",
+  "groundFloor1980s": "trees close to the sidewalk of Eighth",
+  "caution": "",
+  "frontLine": "z -453 to -494",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "383-385 Eighth Avenue, corner of W 29th",
+  "block": 753,
+  "gameId": [
+   2666
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   14.4
+  ],
+  "recordHeight": null,
+  "bays": "3 on Eighth",
+  "floors": "4",
+  "wall": "Eighth: gray-tan paint; W 29th: dark red bare brick",
+  "windowsAndTop": "flat dark lintels with small ledges, windows lower on each floor up; dark simple cornice on both sides, three brick chimneys on the roof edge of W 29th; W 29th mostly blank, single windows and air conditioners",
+  "fireEscape": "rear part of W 29th",
+  "groundFloor1980s": "grocery with fruit stands on the sidewalk, white board with red letters round the corner",
+  "caution": "",
+  "frontLine": "z -518 to -527",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "387 Eighth Avenue",
+  "block": 753,
+  "gameId": [
+   2774
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   13.3
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "orange-red brick, red-brown lintels",
+  "windowsAndTop": "dark cornice in one line with 389; water tank on the roof",
+  "fireEscape": "over the two northern bays",
+  "groundFloor1980s": "white board over a shop",
+  "caution": "",
+  "frontLine": "z -527 to -533",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "389 Eighth Avenue",
+  "block": 753,
+  "gameId": [
+   1691
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   12.9
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "orange-red brick, a little paler than 387",
+  "windowsAndTop": "cornice shared with 387",
+  "fireEscape": "over the two southern bays",
+  "groundFloor1980s": "white board, red band",
+  "caution": "",
+  "frontLine": "z -533 to -540",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "391 Eighth Avenue",
+  "block": 753,
+  "gameId": [
+   2887
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   11.9
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "gray-brown paint",
+  "windowsAndTop": "small windows with thin frames, deep black cornice",
+  "fireEscape": "none",
+  "groundFloor1980s": "dark board with pale letters",
+  "caution": "",
+  "frontLine": "z -540 to -546",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "393 Eighth Avenue",
+  "block": 753,
+  "gameId": [
+   1574
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   11.9
+  ],
+  "recordHeight": null,
+  "bays": "2 wide",
+  "floors": "3",
+  "wall": "tan upright panels",
+  "windowsAndTop": "two long window bands, one above the other, a flat edge on top",
+  "fireEscape": "none",
+  "groundFloor1980s": "white board; dark shop",
+  "caution": "The panel front looks like a rebuilding of the 1950s to 1970s: likely there in 1974, not proven",
+  "frontLine": "z -546 to -559",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "397 Eighth Avenue",
+  "block": 753,
+  "gameId": [
+   3037
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   50.2
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "gray-brown in shade, brick or paint",
+  "windowsAndTop": "flat dark lintels",
+  "fireEscape": "over the middle and north bays",
+  "groundFloor1980s": "white board",
+  "caution": "Upper floors over-exposed: color open there",
+  "frontLine": "z -559 to -579",
+  "verdict": "wrong building"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "399 Eighth Avenue",
+  "block": 753,
+  "gameId": [
+   3037
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   50.2
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "brick, red-brown",
+  "windowsAndTop": "flat lintels, a strong toothed cornice",
+  "fireEscape": "over the two northern bays",
+  "groundFloor1980s": "red board",
+  "caution": "",
+  "frontLine": "z -559 to -579",
+  "verdict": "wrong building"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "401 Eighth Avenue, near W 30th",
+  "block": 753,
+  "gameId": [
+   3037
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   50.2
+  ],
+  "recordHeight": null,
+  "bays": "3 on Eighth",
+  "floors": "4, perhaps 5",
+  "wall": "red-brown brick",
+  "windowsAndTop": "plain sills and lintels, dark cornice on both sides, water tank",
+  "fireEscape": "south bay",
+  "groundFloor1980s": "dark in shade",
+  "caution": "House at the corner of W 30th",
+  "frontLine": "z -559 to -579",
+  "verdict": "wrong building"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "403 Eighth Avenue, corner of W 30th",
+  "block": 754,
+  "gameId": [
+   2650
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   12.4
+  ],
+  "recordHeight": null,
+  "bays": "4 on Eighth (record)",
+  "floors": "4",
+  "wall": "orange-red brick",
+  "windowsAndTop": "hotel name in pale letters on the frieze, dark cornice; HOTEL letter by letter in the windows of a corner bay; W 30th plain brick, one round vent",
+  "fireEscape": "middle of W 30th",
+  "groundFloor1980s": "corner shop with a board; ground floor of W 30th nearly closed",
+  "caution": "",
+  "frontLine": "z -596 to -604",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "405 Eighth Avenue",
+  "block": 754,
+  "gameId": [
+   834
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   10.7
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "3",
+  "wall": "white painted brick, big shop name in dark letters straight on the wall under the edge",
+  "windowsAndTop": "three small windows a floor, no cornice",
+  "fireEscape": "none",
+  "groundFloor1980s": "brown board",
+  "caution": "Paint and name of the 1980s",
+  "frontLine": "z -604 to -612",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "407 Eighth Avenue",
+  "block": 754,
+  "gameId": [
+   979
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   10.7
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "3",
+  "wall": "pale gray paint",
+  "windowsAndTop": "tall windows between flat strips, wide black cornice",
+  "fireEscape": "none",
+  "groundFloor1980s": "dark board",
+  "caution": "",
+  "frontLine": "z -612 to -619",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "409 Eighth Avenue",
+  "block": 754,
+  "gameId": [
+   1523
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   7.1
+  ],
+  "recordHeight": null,
+  "bays": "1 wide",
+  "floors": "2",
+  "wall": "brown brick",
+  "windowsAndTop": "one window from side to side, flat edge",
+  "fireEscape": "none",
+  "groundFloor1980s": "blue awning",
+  "caution": "",
+  "frontLine": "z -619 to -627",
+  "verdict": "ok"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "411 Eighth Avenue",
+  "block": 754,
+  "gameId": [
+   2278
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   13.9
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "gray, painted stone or iron",
+  "windowsAndTop": "windows between little columns, broad black cornice, white bare side wall over No. 409",
+  "fireEscape": "over the northern bay, joined with 413",
+  "groundFloor1980s": "low pale shop front",
+  "caution": "",
+  "frontLine": "z -627 to -634",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "413 Eighth Avenue",
+  "block": 754,
+  "gameId": [
+   414
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   14.0
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "dark brick",
+  "windowsAndTop": "as 411; black cornice; white painted side wall to the north, over the parking lot",
+  "fireEscape": "across the front",
+  "groundFloor1980s": "roller gate",
+  "caution": "",
+  "frontLine": "z -634 to -642",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Eighth Avenue, west side, W 27th to W 31st",
+  "address": "415 Eighth Avenue, corner of W 31st",
+  "block": 754,
+  "gameId": [],
+  "confidence": "C",
+  "mapHeight": [],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "0",
+  "wall": "no house",
+  "windowsAndTop": "parking lot with a glass-walled booth, chain fence, hydrant",
+  "fireEscape": "",
+  "groundFloor1980s": "",
+  "caution": "1980s; likely so in 1974, not proven",
+  "frontLine": "-",
+  "verdict": "ok"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "340 Eighth Avenue (Fashion Institute of Technology)",
+  "block": 777,
+  "gameId": [
+   3054
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   42.3
+  ],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "8",
+  "wall": "",
+  "windowsAndTop": "building site in 1974: see record 777",
+  "fireEscape": "",
+  "groundFloor1980s": "",
+  "caution": "**Do not draw the finished front:** it belongs to about 1976",
+  "frontLine": "z -366 to -421",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "362-366 Eighth Avenue, corner of W 28th",
+  "block": 778,
+  "gameId": [
+   3401
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   15.2
+  ],
+  "recordHeight": null,
+  "bays": "6 + 3",
+  "floors": "4",
+  "wall": "white painted brick",
+  "windowsAndTop": "362-364: flat lintels, plain dark edge. 366: hooded windows, a round arched gable over the cornice with side pieces. W 28th: only three single windows a floor",
+  "fireEscape": "over 366",
+  "groundFloor1980s": "black awnings of a bar at the corner, 1980s",
+  "caution": "",
+  "frontLine": "z -440 to -462",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "368 Eighth Avenue",
+  "block": 778,
+  "gameId": [
+   166
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   14.6
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "pale gray-tan paint",
+  "windowsAndTop": "hooded windows, bracketed cornice lower than 366",
+  "fireEscape": "middle",
+  "groundFloor1980s": "closed shutter",
+  "caution": "",
+  "frontLine": "z -462 to -470",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "370 Eighth Avenue",
+  "block": 778,
+  "gameId": [
+   1635
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   19.7
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "5",
+  "wall": "gray-brown",
+  "windowsAndTop": "south bay stands apart with round-headed windows, belts at every floor; taller than both neighbors, bare tan side wall",
+  "fireEscape": "over the two northern bays",
+  "groundFloor1980s": "boards, dark",
+  "caution": "",
+  "frontLine": "z -470 to -477",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "372 Eighth Avenue",
+  "block": 778,
+  "gameId": [
+   1049
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   10.3
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "3",
+  "wall": "white painted brick, patches of bare brick under the edge",
+  "windowsAndTop": "hooded windows with small ledges; no cornice",
+  "fireEscape": "none",
+  "groundFloor1980s": "black board",
+  "caution": "",
+  "frontLine": "z -477 to -483",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "374 Eighth Avenue",
+  "block": 778,
+  "gameId": [
+   2968
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   10.5
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "3",
+  "wall": "tan brick, darker brick set in zigzag in the high parapet",
+  "windowsAndTop": "plain windows, one with an awning rod",
+  "fireEscape": "none",
+  "groundFloor1980s": "yellow board of a delicatessen, 1980s",
+  "caution": "",
+  "frontLine": "z -483 to -488",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "376 Eighth Avenue",
+  "block": 778,
+  "gameId": [
+   1800
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   11.9
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "orange-red brick",
+  "windowsAndTop": "flat lintels with ledges, gray bracketed cornice; an upright sign with round bulbs, dead",
+  "fireEscape": "middle bay, ladder to the north",
+  "groundFloor1980s": "white torn board",
+  "caution": "",
+  "frontLine": "z -488 to -494",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "378 Eighth Avenue, corner of W 29th",
+  "block": 778,
+  "gameId": [
+   2646
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   12.8
+  ],
+  "recordHeight": null,
+  "bays": "4 on Eighth",
+  "floors": "4",
+  "wall": "orange-red brick, front a little browner",
+  "windowsAndTop": "plain lintels, dark cornice; W 29th: one huge blank wall with two windows one above the other",
+  "fireEscape": "none",
+  "groundFloor1980s": "corner shop; along W 29th a low addition with a tiled orange roof edge and white wall",
+  "caution": "The tiled edge looks later than 1974",
+  "frontLine": "z -494 to -499",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "382 Eighth Avenue, corner of W 29th",
+  "block": 779,
+  "gameId": [
+   3133
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   16.0
+  ],
+  "recordHeight": 16.0,
+  "bays": "6 on Eighth",
+  "floors": "4",
+  "wall": "orange-brown brick with pale corner stones and lintels; W 29th darker in shade",
+  "windowsAndTop": "small windows, black bracketed cornice; an iron frame for a sign on the roof",
+  "fireEscape": "none",
+  "groundFloor1980s": "white wall with a red band",
+  "caution": "Shop floor rebuilt later, likely",
+  "frontLine": "z -518 to -526",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "Eighth Avenue lot between 382 and 390",
+  "block": 779,
+  "gameId": [],
+  "confidence": "C",
+  "mapHeight": [],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "0",
+  "wall": "no house",
+  "windowsAndTop": "parking between a white-washed low wall and high blank dark walls",
+  "fireEscape": "",
+  "groundFloor1980s": "",
+  "caution": "1980s; 1974 not proven",
+  "frontLine": "-",
+  "verdict": "ok"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "390 Eighth Avenue",
+  "block": 779,
+  "gameId": [
+   1745
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   5.4
+  ],
+  "recordHeight": 5.4,
+  "bays": "1",
+  "floors": "1",
+  "wall": "low shop, one dark board as high as the shop itself",
+  "windowsAndTop": "blue shingled booth beside it, PARK sign with a red arrow on posts",
+  "fireEscape": "",
+  "groundFloor1980s": "grocery",
+  "caution": "",
+  "frontLine": "z -547 to -553",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "400 Eighth Avenue, corner of W 30th",
+  "block": 779,
+  "gameId": [
+   1423
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   38.9
+  ],
+  "recordHeight": 38.9,
+  "bays": "4 on Eighth",
+  "floors": "8",
+  "wall": "two banded gray stone floors, five floors of long windows with black bands between, a tan brick floor on top; a tan brick strip with small windows at the north end",
+  "windowsAndTop": "flat top",
+  "fireEscape": "none",
+  "groundFloor1980s": "large divided windows",
+  "caution": "Long bands likely an alteration of before 1974; not proven",
+  "frontLine": "z -553 to -578",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "402 Eighth Avenue, corner of W 30th",
+  "block": 780,
+  "gameId": [
+   3031
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   10.9
+  ],
+  "recordHeight": 10.9,
+  "bays": "1 + round corner + W 30th 6",
+  "floors": "3",
+  "wall": "cream-tan stone or stucco",
+  "windowsAndTop": "rounded corner bay with a flat dome-like edge, single windows with a raised brown keystone, very heavy black cornice, rust stains",
+  "fireEscape": "none",
+  "groundFloor1980s": "white painted bar, square windows, small lamps",
+  "caution": "White ground floor of the 1980s",
+  "frontLine": "z -596 to -604",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "404 Eighth Avenue",
+  "block": 780,
+  "gameId": [
+   1735
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   17.4
+  ],
+  "recordHeight": 17.4,
+  "bays": "4",
+  "floors": "5",
+  "wall": "dark brown brick",
+  "windowsAndTop": "plain windows, thin cornice",
+  "fireEscape": "none seen",
+  "groundFloor1980s": "red board and strings of flags",
+  "caution": "",
+  "frontLine": "z -604 to -612",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "406 Eighth Avenue",
+  "block": 780,
+  "gameId": [
+   3523
+  ],
+  "confidence": "E",
+  "mapHeight": [
+   4.7
+  ],
+  "recordHeight": null,
+  "bays": "?",
+  "floors": "1 by the map",
+  "wall": "not known",
+  "windowsAndTop": "never photographed",
+  "fireEscape": "",
+  "groundFloor1980s": "",
+  "caution": "",
+  "frontLine": "z -612 to -627",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "410 Eighth Avenue",
+  "block": 780,
+  "gameId": [
+   1454
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   23.6
+  ],
+  "recordHeight": 23.6,
+  "bays": "3",
+  "floors": "4",
+  "wall": "gray-white stone, painted orange at the top of the 1980s windows",
+  "windowsAndTop": "two floors of arched windows with heavy hoods, a floor of one wide dark window, bracketed cornice",
+  "fireEscape": "none",
+  "groundFloor1980s": "brown letters on white, striped brown and white awning",
+  "caution": "",
+  "frontLine": "z -627 to -635",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "412 Eighth Avenue",
+  "block": 780,
+  "gameId": [
+   1452
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   29.9
+  ],
+  "recordHeight": 29.9,
+  "bays": "2",
+  "floors": "5",
+  "wall": "tan brick piers",
+  "windowsAndTop": "pairs of wide windows, round arches on the top floor, small points on the parapet",
+  "fireEscape": "none",
+  "groundFloor1980s": "two shops",
+  "caution": "",
+  "frontLine": "z -635 to -643",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "414 Eighth Avenue",
+  "block": 780,
+  "gameId": [
+   2380
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   6.3
+  ],
+  "recordHeight": 6.3,
+  "bays": "1",
+  "floors": "1",
+  "wall": "buff brick, ledge of long thin bricks",
+  "windowsAndTop": "name board dark green, rounded end with three bright bars, letters pale with neon; wide window, curtain on a rail, bottles and small beer signs on the sill, brown-red brick below",
+  "fireEscape": "none",
+  "groundFloor1980s": "door at the north side",
+  "caution": "Style of about 1940 to 1955, so right for 1974, likely",
+  "frontLine": "z -643 to -650",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Eighth Avenue, east side, W 27th to W 31st",
+  "address": "416 Eighth Avenue, corner of W 31st",
+  "block": 780,
+  "gameId": [
+   1562,
+   2353
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   7.9,
+   7.8
+  ],
+  "recordHeight": 7.9,
+  "bays": "several",
+  "floors": "2",
+  "wall": "tan brick",
+  "windowsAndTop": "strip of windows upstairs",
+  "fireEscape": "none",
+  "groundFloor1980s": "low shops",
+  "caution": "Seen in deep shade",
+  "frontLine": "z -650 to -657",
+  "verdict": "ok"
+ },
+ {
+  "street": "Ninth Avenue, east side, W 27th to W 31st",
+  "address": "298 Ninth Avenue, corner of W 28th",
+  "block": 751,
+  "gameId": [
+   4852
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   15.0
+  ],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "church",
+  "wall": "red-brown to black brick",
+  "windowsAndTop": "steep roof, tower with a tall pointed copper or slate spire at the corner toward W 28th",
+  "fireEscape": "",
+  "groundFloor1980s": "trees and iron fence",
+  "caution": "",
+  "frontLine": "z -397 to -414",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Ninth Avenue, east side, W 27th to W 31st",
+  "address": "332 Ninth Avenue, corner of W 29th",
+  "block": 753,
+  "gameId": [
+   579
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   4.1
+  ],
+  "recordHeight": null,
+  "bays": "2 + corner",
+  "floors": "1",
+  "wall": "orange-brown brick",
+  "windowsAndTop": "raised brick band with large script neon letters of the name on both sides, dark green awning with pale letters; big windows with pale panels below",
+  "fireEscape": "",
+  "groundFloor1980s": "the bar itself; mailbox at the corner",
+  "caution": "The bar ran for 68 years to about 2024, so from about 1956; the awning is of the 1980s",
+  "frontLine": "z -518 to -524",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Ninth Avenue, east side, W 27th to W 31st",
+  "address": "334 Ninth Avenue",
+  "block": 753,
+  "gameId": [
+   1810
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   16.1
+  ],
+  "recordHeight": null,
+  "bays": "1",
+  "floors": "1",
+  "wall": "orange-brown brick",
+  "windowsAndTop": "one low strip window high in the wall, a door, sign board",
+  "fireEscape": "",
+  "groundFloor1980s": "money exchange, 1980s",
+  "caution": "",
+  "frontLine": "z -524 to -530",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Ninth Avenue, east side, W 27th to W 31st",
+  "address": "336 Ninth Avenue",
+  "block": 753,
+  "gameId": [
+   859
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   12.6
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "painted dull pink-violet over brick",
+  "windowsAndTop": "plain windows, dark cornice",
+  "fireEscape": "over the two northern bays, wine red",
+  "groundFloor1980s": "orange board and awning; goods in the window",
+  "caution": "Paint of the 1980s; likely red brick under it",
+  "frontLine": "z -530 to -536",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Ninth Avenue, east side, W 27th to W 31st",
+  "address": "338 Ninth Avenue",
+  "block": 753,
+  "gameId": [
+   2037
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   12.9
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "orange-red brick",
+  "windowsAndTop": "plain lintels, high pale plastered parapet instead of a cornice",
+  "fireEscape": "none",
+  "groundFloor1980s": "white board, dark letters; delicatessen",
+  "caution": "",
+  "frontLine": "z -536 to -542",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Ninth Avenue, east side, W 27th to W 31st",
+  "address": "340 Ninth Avenue",
+  "block": 753,
+  "gameId": [
+   2158
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   14.0
+  ],
+  "recordHeight": null,
+  "bays": "3",
+  "floors": "4",
+  "wall": "red brick, two rows of single windows; bare tan side wall to the north",
+  "windowsAndTop": "no cornice",
+  "fireEscape": "none",
+  "groundFloor1980s": "black and white board",
+  "caution": "",
+  "frontLine": "z -542 to -548",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Ninth Avenue, east side, W 27th to W 31st",
+  "address": "342-350 Ninth Avenue, corner of W 30th",
+  "block": 753,
+  "gameId": [
+   1023
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   44.3
+  ],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "0",
+  "wall": "no house",
+  "windowsAndTop": "empty lot, a brown plywood fence with rows of posters, trees behind it",
+  "fireEscape": "",
+  "groundFloor1980s": "",
+  "caution": "1980s; 1974 not proven",
+  "frontLine": "z -556 to -575",
+  "verdict": "should not exist"
+ },
+ {
+  "street": "Ninth Avenue, east side, W 27th to W 31st",
+  "address": "352-358 Ninth Avenue, corner of W 30th",
+  "block": 754,
+  "gameId": [
+   3204
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   32.7
+  ],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "1",
+  "wall": "white above, blue below, orange line between",
+  "windowsAndTop": "low tire and brake shop with big windows, letters right on the wall; service doors on W 30th",
+  "fireEscape": "",
+  "groundFloor1980s": "",
+  "caution": "Paint and name of the 1980s",
+  "frontLine": "z -597 to -621",
+  "verdict": "wrong building"
+ },
+ {
+  "street": "Ninth Avenue, east side, W 27th to W 31st",
+  "address": "360 Ninth Avenue",
+  "block": 754,
+  "gameId": [
+   2378
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   13.5
+  ],
+  "recordHeight": null,
+  "bays": "2",
+  "floors": "4",
+  "wall": "dark brick",
+  "windowsAndTop": "dark cornice",
+  "fireEscape": "across the front",
+  "groundFloor1980s": "yellow board",
+  "caution": "",
+  "frontLine": "z -621 to -627",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Ninth Avenue, east side, W 27th to W 31st",
+  "address": "362 Ninth Avenue, corner of W 31st",
+  "block": 754,
+  "gameId": [
+   839
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   72.6
+  ],
+  "recordHeight": null,
+  "bays": "5 on Ninth",
+  "floors": "16",
+  "wall": "light gray-buff brick",
+  "windowsAndTop": "triple windows in an even grid, taller two lowest floors, small steps and points at the top",
+  "fireEscape": "none",
+  "groundFloor1980s": "plain shop windows",
+  "caution": "",
+  "frontLine": "z -627 to -657",
+  "verdict": "wrong front"
+ },
+ {
+  "street": "Ninth Avenue, west side, W 28th to W 31st",
+  "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+  "block": 726,
+  "gameId": [
+   3885,
+   3886,
+   3887,
+   3888,
+   3889,
+   3890,
+   3891,
+   3892,
+   3893,
+   3894,
+   3895
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   22.2,
+   29.2,
+   22.2,
+   18.7,
+   46.7,
+   4.7,
+   8.2,
+   15.2,
+   39.7,
+   4.7,
+   22.2
+  ],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "0",
+  "wall": "fenced yard",
+  "windowsAndTop": "trailers, trucks and buses behind a black iron fence, high lamp masts",
+  "fireEscape": "",
+  "groundFloor1980s": "",
+  "caution": "1980s; 1974 not proven",
+  "frontLine": "z -440 to -509",
+  "verdict": "should not exist"
+ },
+ {
+  "street": "Ninth Avenue, west side, W 28th to W 31st",
+  "address": "341 Ninth Avenue / 401 West 29th Street, the whole block to W 30th: Morgan parcel post building",
+  "block": 727,
+  "gameId": [
+   4864
+  ],
+  "confidence": "B",
+  "mapHeight": [
+   61.6
+  ],
+  "recordHeight": 61.6,
+  "bays": "about 15 bays",
+  "floors": "10",
+  "wall": "pale limestone below, pale piers above",
+  "windowsAndTop": "five or six floors of windows in one upright strip of dark metal, a curved ledge over the entrance",
+  "fireEscape": "none",
+  "groundFloor1980s": "loading bays on W 29th",
+  "caution": "",
+  "frontLine": "z -509 to -578",
+  "verdict": "not compared"
+ },
+ {
+  "street": "Ninth Avenue, west side, W 28th to W 31st",
+  "address": "Ninth Avenue, northwest corner of W 30th",
+  "block": 728,
+  "gameId": [],
+  "confidence": "C",
+  "mapHeight": [],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "0",
+  "wall": "no house",
+  "windowsAndTop": "parking lot with trees; the high pale side wall of 406 W 31st behind",
+  "fireEscape": "",
+  "groundFloor1980s": "",
+  "caution": "1980s; 1974 not proven",
+  "frontLine": "-",
+  "verdict": "ok"
+ },
+ {
+  "street": "Ninth Avenue, west side, W 28th to W 31st",
+  "address": "365 Ninth Avenue, southwest corner of W 31st",
+  "block": 728,
+  "gameId": [
+   2811
+  ],
+  "confidence": "C",
+  "mapHeight": [
+   22.2
+  ],
+  "recordHeight": null,
+  "bays": "-",
+  "floors": "0",
+  "wall": "no house",
+  "windowsAndTop": "parking against the blank side of 406 W 31st: tan brick with a pale edge of paired windows",
+  "fireEscape": "",
+  "groundFloor1980s": "",
+  "caution": "1980s; 1974 not proven",
+  "frontLine": "z -634 to -657",
+  "verdict": "should not exist"
+ }
+]
