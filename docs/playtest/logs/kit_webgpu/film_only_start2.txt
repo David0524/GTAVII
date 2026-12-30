@@ -1,0 +1,147 @@
+title {"b":"webgpu","q":"high","hook":true,"n":69,"e":0}
+t00 23.6s title lum 165 max 250
+t01 87.3s title lum 78 max 249
+t02 119.2s title lum 76 max 249
+t03 162.0s title lum 78 max 249
+f04 228.6s cutscene lum 113 max 187
+f05 260.2s cutscene lum 108 max 187
+CARD GONE, film on screen 283s
+f06 283.6s cutscene lum 110 max 187
+f07 317.6s cutscene lum 113 max 187
+f08 355.8s cutscene lum 109 max 187
+f09 383.1s cutscene lum 113 max 187
+f10 417.8s cutscene lum 112 max 187
+f11 453.0s cutscene lum 112 max 187
+f12 487.4s cutscene lum 112 max 187
+f13 522.3s cutscene lum 111 max 187
+f14 556.2s cutscene lum 110 max 187
+f15 587.3s cutscene lum 109 max 187
+control after 618s, screen cutscene
+p16 617.9s cutscene lum 108 max 187
+p17 642.5s cutscene lum 107 max 188
+p18 679.5s cutscene lum 105 max 188
+p19 718.1s cutscene lum 104 max 188
+p20 756.4s cutscene lum 102 max 188
+p21 794.5s cutscene lum 100 max 188
+EMPTY 0
+
+ROWS 115 play 0
+1  g0.00 66ms get0 pass0 draw0 submit0 pending? level
+2  g0.00 149ms get0 pass0 draw0 submit0 pending? level
+3  g0.00 8ms get0 pass0 draw0 submit0 pending? level
+4  g0.00 6ms get0 pass0 draw0 submit0 pending? level
+5  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+6  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+7  g0.00 137ms get0 pass0 draw0 submit0 pending? level
+8  g0.00 2ms get0 pass0 draw0 submit0 pending? level
+9  g0.00 15ms get0 pass0 draw0 submit0 pending? level
+10  g0.00 24ms get0 pass0 draw0 submit0 pending? level
+11  g0.00 14ms get0 pass0 draw0 submit0 pending? level
+12  g0.00 20ms get0 pass0 draw0 submit0 pending? level
+13  g0.00 11ms get0 pass0 draw0 submit0 pending? level
+14  g0.00 15ms get0 pass0 draw0 submit0 pending? level
+15  g0.00 15ms get0 pass0 draw0 submit0 pending? level
+16  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+17  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+18  g0.00 21ms get0 pass0 draw0 submit0 pending? level
+19  g0.00 13ms get0 pass0 draw0 submit0 pending? level
+20  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+21  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+22  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+23  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+24  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+25  g0.00 18ms get0 pass0 draw0 submit0 pending? level
+26  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+27  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+28  g0.00 18ms get0 pass0 draw0 submit0 pending? level
+29  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+30  g0.00 22ms get0 pass0 draw0 submit0 pending? level
+31  g0.00 73ms get0 pass0 draw0 submit0 pending? level
+32  g0.00 3ms get0 pass0 draw0 submit0 pending? level
+33  g0.00 25ms get0 pass0 draw0 submit0 pending? level
+34  g0.00 349ms get0 pass0 draw0 submit0 pending? level
+35  g0.00 21ms get0 pass0 draw0 submit0 pending? level
+36  g0.00 3ms get0 pass0 draw0 submit0 pending? level
+37  g0.00 179ms get0 pass0 draw0 submit0 pending? level
+38  g0.00 15ms get0 pass0 draw0 submit0 pending? level
+39  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+40  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+41  g0.00 39ms get0 pass0 draw0 submit0 pending? level
+42  g0.00 22ms get0 pass0 draw0 submit0 pending? level
+43  g0.00 18ms get0 pass0 draw0 submit0 pending? level
+44  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+45  g0.00 30ms get0 pass0 draw0 submit0 pending? level
+46  g0.00 15ms get0 pass0 draw0 submit0 pending? level
+47  g0.00 2ms get0 pass0 draw0 submit0 pending? level
+48  g0.00 25ms get0 pass0 draw0 submit0 pending? level
+49  g0.00 9ms get0 pass0 draw0 submit0 pending? level
+50  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+51  g0.00 23ms get0 pass0 draw0 submit0 pending? level
+52  g0.00 12ms get0 pass0 draw0 submit0 pending? level
+53  g0.00 14ms get0 pass0 draw0 submit0 pending? level
+54  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+55  g0.00 19ms get0 pass0 draw0 submit0 pending? level
+56  g0.00 14ms get0 pass0 draw0 submit0 pending? level
+57  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+58  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+59  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+60  g0.00 421ms get0 pass0 draw0 submit4 pending? level
+61 title g0.00 2737ms get0 pass0 draw0 submit0 pending0 level0
+62 title g0.00 1134ms get1 pass1 draw1 submit19 pending4 level0
+63 title g0.00 2165ms get1 pass1 draw1 submit16 pending9 level0
+64 title g0.00 1771ms get1 pass1 draw1 submit16 pending15 level0
+65 title g0.00 2308ms get1 pass1 draw1 submit16 pending20 level0
+66 title g0.00 1376ms get1 pass1 draw1 submit16 pending22 level0
+67 title g0.00 6200ms get1 pass1 draw1 submit18 pending21 level0
+68 title g0.00 3841ms get1 pass1 draw1 submit16 pending24 level0
+69 title g0.00 8013ms get1 pass1 draw1 submit16 pending17 level0
+70 title g0.00 12273ms get1 pass1 draw1 submit59 pending16 level0
+71 title g0.00 15949ms get1 pass1 draw1 submit24 pending13 level0
+72 title g0.00 21567ms get1 pass1 draw1 submit64 pending42 level0
+73 title g0.00 25354ms get1 pass1 draw1 submit19 pending62 level0
+74 title g0.00 22075ms get1 pass1 draw1 submit25 pending42 level0
+75 title g0.00 21020ms get1 pass1 draw1 submit37 pending35 level0
+76 title g0.00 20228ms get1 pass1 draw1 submit19 pending28 level0
+77 title g0.00 22402ms get1 pass1 draw1 submit18 pending17 level0
+78 cutscene g0.00 40453ms get1 pass1 draw1 submit18 pending5 level0
+79 cutscene g0.00 28183ms get1 pass1 draw1 submit23 pending3 level0
+80 cutscene g0.00 17847ms get1 pass1 draw1 submit24 pending1 level0
+81 cutscene g0.00 11895ms get1 pass1 draw1 submit40 pending15 level0
+82 cutscene g0.00 13956ms get1 pass1 draw1 submit19 pending3 level0
+83 cutscene g0.00 12452ms get1 pass1 draw1 submit18 pending0 level0
+84 cutscene g0.00 12838ms get1 pass1 draw1 submit19 pending0 level0
+85 cutscene g0.00 21030ms get1 pass1 draw1 submit20 pending6 level0
+86 cutscene g0.00 12707ms get1 pass1 draw1 submit19 pending1 level0
+87 cutscene g0.00 16560ms get1 pass1 draw1 submit18 pending29 level0
+88 cutscene g0.00 15362ms get1 pass1 draw1 submit19 pending17 level0
+89 cutscene g0.00 12006ms get1 pass1 draw1 submit18 pending5 level0
+90 cutscene g0.00 16111ms get1 pass1 draw1 submit19 pending0 level0
+91 cutscene g0.00 18280ms get1 pass1 draw1 submit20 pending0 level0
+92 cutscene g0.00 18136ms get1 pass1 draw1 submit22 pending4 level0
+93 cutscene g0.00 17237ms get1 pass1 draw1 submit22 pending1 level0
+94 cutscene g0.00 17363ms get1 pass1 draw1 submit23 pending1 level0
+95 cutscene g0.00 17167ms get1 pass1 draw1 submit18 pending0 level0
+96 cutscene g0.00 17675ms get1 pass1 draw1 submit19 pending0 level0
+97 cutscene g0.00 17221ms get1 pass1 draw1 submit20 pending0 level0
+98 cutscene g0.00 17440ms get1 pass1 draw1 submit19 pending0 level0
+99 cutscene g0.00 16403ms get1 pass1 draw1 submit18 pending0 level0
+100 cutscene g0.00 15671ms get1 pass1 draw1 submit19 pending0 level0
+101 cutscene g0.00 15457ms get1 pass1 draw1 submit18 pending0 level0
+102 cutscene g0.00 15174ms get1 pass1 draw1 submit19 pending0 level0
+103 cutscene g0.00 15853ms get1 pass1 draw1 submit20 pending0 level0
+104 cutscene g0.00 17068ms get1 pass1 draw1 submit19 pending0 level0
+105 cutscene g0.00 16399ms get1 pass1 draw1 submit18 pending0 level0
+106 cutscene g0.00 18050ms get1 pass1 draw1 submit19 pending0 level0
+107 cutscene g0.00 18897ms get1 pass1 draw1 submit18 pending0 level0
+108 cutscene g0.00 18419ms get1 pass1 draw1 submit19 pending0 level0
+109 cutscene g0.00 20178ms get1 pass1 draw1 submit20 pending0 level0
+110 cutscene g0.00 19431ms get1 pass1 draw1 submit20 pending0 level0
+111 cutscene g0.00 18862ms get1 pass1 draw1 submit18 pending0 level0
+112 cutscene g0.00 19072ms get1 pass1 draw1 submit19 pending0 level0
+113 cutscene g0.00 19025ms get1 pass1 draw1 submit18 pending1 level0
+114 cutscene g0.00 19508ms get1 pass1 draw1 submit19 pending0 level0
+115 cutscene g0.00 18877ms get1 pass1 draw1 submit20 pending0 level0
+LOST {"lost":[],"errs":0,"first":[],"failed":[]}
+ROOMS {"live":4,"ids":["b436s1","interior.mad_prow_cigar","b436s12","b436s2"],"pending":0,"units":8846,"ready":{},"stats":"{\"nearMs\":0,\"nearSwaps\":0,\"live\":4,\"pending\":0,\"built\":4,\"buildMsAvg\":792.6999999999534,\"buildMsMax\":1030.5,\"streamMsAvg\":5037.874999999767,\"streamMsMax\":9439.399999999441,\"visibleCells\":4,\"drawCalls\":16,\"cullMs\":0,\"colliders\":139,\"lightmapMB\":0,\"installMsMax\":16.59999999962747,\"installMsLast\":9.2,\""}
+ERRORS ["[0s] warning: [fronts] 1 left out, their house is no longer in the city data: tl_highline (990001)","[0s] error: Failed to load resource: the server responded with a status of 404 (Not Found) /favicon.ico","[21s] error: Failed to load resource: the server responded with a status of 404 (Not Found) /favicon.ico","[24s] warning: THREE.TSL: Vertex attribute \"normal\" not found on geometry. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.","[70s] warning: Calling [RenderPassEncoder (unlabeled)].Draw with an index count of 0 is unusual."]
+(867.3 s)
