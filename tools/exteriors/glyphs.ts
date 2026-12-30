@@ -15,7 +15,7 @@ for (const [ch, g] of Object.entries(src)) {
   // TrueType: outer contours run clockwise (negative area), holes the other way
   const outer = cs.filter((_, i) => area[i] < 0), holes = cs.filter((_, i) => area[i] > 0), pts: Vector2[] = [], idx: number[] = [], loops: number[] = [];
   for (const o of outer) {
-    const inside = outer.length > 1 ? [] : holes, oo = [...o].reverse(), hh = inside.map((h) => [...h].reverse()), base = pts.length;
+    const within = (q: Vector2) => { let c = false; for (let i = 0, j = o.length - 1; i < o.length; j = i++) if (o[i].y > q.y !== o[j].y > q.y && q.x < ((o[j].x - o[i].x) * (q.y - o[i].y)) / (o[j].y - o[i].y) + o[i].x) c = !c; return c; }, inside = outer.length > 1 ? holes.filter((h) => within(h[0])) : holes, /* (an R drawn as bowl and leg keeps its hole) */ oo = [...o].reverse(), hh = inside.map((h) => [...h].reverse()), base = pts.length;
     for (const t of ShapeUtils.triangulateShape(oo, hh)) idx.push(...t.map((k) => k + base));
     for (const l of [oo, ...hh]) { pts.push(...l); loops.push(l.length); }
   }
