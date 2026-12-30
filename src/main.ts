@@ -122,7 +122,7 @@ import { CompanionTalk, type CompanionFile } from './engine/companionTalk';
 import { scenesAhead, type SceneTrigger } from './cinematics/triggers';
 import { cutsceneCastIds } from './cinematics/content';
 import { dayPasses, eveFor, type Wait } from './world/calendar';
-import { calendar, worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
+import { calendar, nightHold, worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
 import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
@@ -1834,6 +1834,7 @@ async function main() {
     if (cents >= 0) gp.g.inv.addMoney(lead, cents, why); else gp.g.inv.spend(lead, Math.min(-cents, gp.g.inv.ensure(lead).money), why);
   };
   void afterTitle.then(() => {
+    nightHold.on = () => { const d = missions?.active?.def as { timeOfDay?: string } | undefined; return d?.timeOfDay === 'night' || d?.timeOfDay === 'dusk'; };
     calendar.passes = (today) => dayPasses(DAYS_THAT_WAIT, today, (id) => missions?.standing(id) ?? 'done');
     missions = createMissions({
       streets, heroes: world.manifest.heroes, ui: uiEvents,
