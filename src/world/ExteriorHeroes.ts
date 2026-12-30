@@ -13,6 +13,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
+import { outOfSight } from './exteriors/sight';
 import { LOW as LOW_GLOW, TowerSignal } from './exteriors/towerSignal';
 import { EXT_MATS, extAtlas } from './exteriors/materials';
 import { buildExtMaterial } from './exteriors/nodes';
@@ -112,6 +113,7 @@ const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchPar
 interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, the others, or (split layers) every part within reach */ want: 'near' | 'far' | 'reach' }
 
 const AWAY = typeof location === 'undefined' || new URLSearchParams(location.search).get('heroaway') !== '0'; // (?heroaway=0: A/B)
+const SIGHT = typeof location === 'undefined' || new URLSearchParams(location.search).get('herosight') !== '0'; // (?herosight=0: A/B)
 const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(location.search).get('herobehind') === '1';
 
 /** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
@@ -122,7 +124,7 @@ const POOLS = new Set<string>(['spill', 'pavespill']);
 export const floodlitOn = (date: string, minutes: number): boolean => date > '1974-07-03' || (date === '1974-07-03' && minutes % 1440 >= 720);
 const FLOOD_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('flood') === '1';
 
-interface Installed { behind?: boolean; /** its height (m) and whether it is near enough to cast */ tall?: number; casts?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+interface Installed { behind?: boolean; /** no window of its fronts can be seen past the houses in between (sight.ts); asked every 16 frames, each front in its turn */ hid?: boolean; turn?: number; /** its height (m) and whether it is near enough to cast */ tall?: number; casts?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
 
 const anyLod0 = (chunks: ReadonlySet<string>, lod0: (key: string) => boolean) => { for (const k of chunks) if (lod0(k)) return true; return false; };
 const startsWith = (a: Uint32Array, b: Uint32Array) => { for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false; return true; };
@@ -250,6 +252,7 @@ export class ExteriorHeroes {
   private get merging() { return MERGE; }
   /** the LOD every hero stands at (Ultra's near ones get LOD0 on top) */
   private get standLod(): 0 | 1 | 2 { return this.host.lod === 0 && MERGE ? 1 : this.host.lod; }
+  private turns = 0; /** the camera over the sidewalk (m) */ private eyeUp = 1.7;
   private frontsOf(id: string): number[][] {
     return (HERO_GROUPS[id] ?? []).filter((q) => !HERO_BUILDINGS[q].lift).flatMap((q) => HERO_BUILDINGS[q].faces).filter((f) => f.kind === 'street' && (f.minLod ?? 0) < 2).map((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) || 1; return [f.a[0], f.a[1], -(f.b[1] - f.a[1]) / L, (f.b[0] - f.a[0]) / L, L]; }).filter((f) => f[4] > 1.5);
   }
@@ -263,6 +266,7 @@ export class ExteriorHeroes {
   private look = { x: NaN, z: NaN, fx: 0, fz: 0, n: -1 };
   private updateBehind(eye?: THREE.Camera) {
     if (!eye || !MERGE || DRAW_BEHIND) return;
+    this.eyeUp = Math.max(1.7, eye.matrixWorld.elements[13] - heightAt(eye.matrixWorld.elements[12], eye.matrixWorld.elements[14]));
     const e = eye.matrixWorld.elements, L = this.look, x = e[12], z = e[14], fl = Math.hypot(e[8], e[10]), fx = -e[8] / (fl || 1), fz = -e[10] / (fl || 1), level = fl > 0.57; // (looking steeply up or down, everything round the camera can show)
     if (L.n === this.heroes.size && Math.hypot(x - L.x, z - L.z) < 3 && (level ? fx * L.fx + fz * L.fz > 0.94 : !L.fx && !L.fz)) return;
     Object.assign(L, { x, z, fx: level ? fx : 0, fz: level ? fz : 0, n: this.heroes.size });
@@ -292,7 +296,8 @@ export class ExteriorHeroes {
       h.mileShown = !whole && !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
       // a house whose every street front faces away stands on the next street, behind the block: its far version (the side walls are in it) from 25 m
       const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown ? 0.5 : -0.5));
-      h.farShown = !whole && !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
+      const ask = SIGHT && !back && d > 25 && d < FAR_ON + 5; if (!ask) h.hid = undefined; else if (h.hid === undefined || (this.frame + (h.turn ??= this.turns++)) % 16 === 0) h.hid = outOfSight(h.id, cam.x, cam.z, this.eyeUp);
+      h.farShown = !whole && !!h.far && !h.mileShown && (back || h.hid === true || d > (h.farShown ? FAR_OFF : FAR_ON));
       if (LIGHT_CAST) {
         // a shadow is as long as the sun is low: at noon in June a third of the building's height, four times it with the sun 14 degrees up. A front that stands
         // farther off than 110 m and its own shadow casts nothing one can see
