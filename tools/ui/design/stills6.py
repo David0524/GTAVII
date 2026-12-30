@@ -33,7 +33,7 @@ out('n_custody',b+keys(('Enter','Choose')))
 b='<div class=a style="inset:0;background:#111c2e"></div>'+svg(f'<path d="M-20 620H1180L1222 520L1276 742L1322 580L1346 620H1940" stroke="{Y}" stroke-width="26" fill="none" stroke-linejoin="miter"/>')
 b+=T(84,150,250,'Still breathing','sp','letter-spacing:-.03em!important')+T(94,420,38,'Tenth Avenue Hospital · 6 hours on a gurney','s')
 for i,(l,v) in enumerate((('Bill','$100.00'),('Paid from your pockets','$42.30'),('Owed to the hospital','$57.70'))): b+=T(94,760+56*i,32,l,'s r')+T(560,756+56*i,40,v,'sp y')
-out('n_hospital',b+keys(('Enter','Retry'),('Esc','Carry on from here')))
+out('n_hospital',b+keys(('Enter','Retry'),('Esc','Leave it for now')))
 # --- the police, five steps, and the search
 N=['the beat cop','radio cars','sector cars converging','roadblocks','the precinct surge','searching']
 from PIL import Image
