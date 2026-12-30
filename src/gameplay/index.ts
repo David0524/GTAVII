@@ -1322,6 +1322,7 @@ export class Gameplay {
     this.essential.add(id);
     return () => {
       if (this.cast.get(id) !== body) return;
+      if (this.ai.agents.has(id)) { this.cast.delete(id); this.essential.delete(id); return; } // he fights by now, under the same name: his health and his body are the fighter's (M8: 369 blows went through Lonnie)
       this.cast.delete(id); this.essential.delete(id); this.actors.delete(id); this.healthSys.remove(id); this.melee.remove(id);
     };
   }
@@ -4014,7 +4015,7 @@ export class Gameplay {
     let best: (typeof peds)[number] | null = null, bd = r;
     for (const q of peds) {
       // distance first: the street is a few hundred peds and this runs every frame; the id strings are built only for the few in reach
-      const d = Math.hypot(q.x - p[0], q.z - p[2]); if (!(d < bd)) continue;
+      const d = Math.hypot(q.x - p[0], q.z - p[2]); if (!(d < bd) || Math.abs(q.y - p[1]) > 2.2) continue; // (nobody says hello from a roof to the sidewalk, M8)
       const s = q.state;
       if (s === 'dead' || s === 'flee' || s === 'down' || s === 'cower' || s === 'angry' || s === 'fight' || this.childPeds.has(`ped:${q.id}`) || this.brawls.has(`brawl:${q.id}`)) continue;
       bd = d; best = q;

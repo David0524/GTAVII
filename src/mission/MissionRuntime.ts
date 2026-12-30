@@ -1126,7 +1126,10 @@ export class MissionRuntime {
   private overRoofs(a: NonNullable<MissionRuntime['active']>, o: Objective) {
     if (!o.traversal || !this.host.climb) return null; const p = this.host.player(); if (p.y === undefined) return null;
     const names = o.traversal.filter((t) => t.marker && OVER_ROOFS.test(t.move ?? '')), found = names.map((t) => this.host.climb!(t.marker!)); if (names.length && found.every((h) => h)) a.roofs = found as Hop[];
-    if (!a.roofs) return null; const w = roofWay(a.roofs, a.hops ?? 0, { x: p.x, y: p.y, z: p.z }); a.hops = w.n; return w.next;
+    if (!a.roofs) return null; const w = roofWay(a.roofs, a.hops ?? 0, { x: p.x, y: p.y, z: p.z });
+    // who falls from up here begins again on the last ledge he reached, not down at the corner
+    if (w.n > (a.hops ?? 0) && this.stood.id === a.def.id) { const [x, y, z] = a.roofs[w.n - 1].b, c = this.host.clock(); this.stood.at.set(a.idx, { x, y, z, clock: { date: c.date, minutes: c.minutes } }); }
+    a.hops = w.n; return w.next;
   }
   /** M23's passage: a dead end under the street, where no one of the sim's can walk. The men after him are fighters of gameplay's, and the far end is the way out */
   private shakeIndoors(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number; y?: number }) {

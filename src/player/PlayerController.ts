@@ -55,6 +55,9 @@ export class PlayerController {
   grounded = true;
   mode: LocoMode = 'run';
   private airTime = 0;
+  /** He has come down on something: how far under the highest point since his feet left the ground (m). Not after a teleport, a ladder, a climb, or the net under the world */
+  onFall: ((drop: number) => void) | null = null;
+  private top = -Infinity;
   private climb: { t: number; dur: number; from: [number, number, number]; to: [number, number, number] } | null = null;
   /** When false the body holds still (e.g. until colliders around the spawn exist). */
   active = false;
@@ -87,7 +90,7 @@ export class PlayerController {
   /** where he last stood on a floor, twice a second */
   private stood: { x: number; y: number; z: number } | null = null; private stoodN = 0;
   teleport(x: number, y: number, z: number, heading = this.heading) {
-    this.stood = null; this.stoodN = 0;
+    this.stood = null; this.stoodN = 0; this.top = y;
     Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
     this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.rungs = null; this.step = null; this.guide = null; this.rush = null; this.grounded = true; this.airTime = 0; this.rise = 0; this.run = 1e-3; this.pace = this.gives = 1;
     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
@@ -126,9 +129,9 @@ export class PlayerController {
 
   fixedUpdate(h: number, input: Input, camYaw: number, jumpPressed: boolean) {
     Object.assign(this.prev, this.pos);
-    if (!this.active) return;
-    if (this.climb) { this.stepClimb(h); return; }
-    if (this.rungs) { this.stepLadder(h, input); return; }
+    if (!this.active) { this.top = this.pos.y; return; }
+    if (this.climb) { this.stepClimb(h); this.top = this.pos.y; return; }
+    if (this.rungs) { this.stepLadder(h, input); this.top = this.pos.y; return; }
 
     // desired planar velocity
     const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
@@ -208,8 +211,9 @@ export class PlayerController {
     // through the ground, with nothing under him: back on top. Somebody on the stairs of a subway station is as deep, and has a floor
     if (this.pos.y < g - 3 && this.physics.ray(this.pos.x, this.pos.y + 1, this.pos.z, 0, -1, 0, 15, this.collider) === null) {
       // off a platform onto a track bed without a floor: back to where he last stood, not up into the building over the station (Herald Square, M23)
-      const s = this.stood, near = s && s.y < g - 1.5 && Math.hypot(s.x - this.pos.x, s.z - this.pos.z) < 30; if (!near || this.pos.y < s.y - 1.1) { if (near) Object.assign(this.pos, s); else this.pos.y = g + 0.2; this.vel.x = this.vel.y = this.vel.z = 0; }
+      const s = this.stood, near = s && s.y < g - 1.5 && Math.hypot(s.x - this.pos.x, s.z - this.pos.z) < 30; if (!near || this.pos.y < s.y - 1.1) { if (near) Object.assign(this.pos, s); else this.pos.y = g + 0.2; this.top = this.pos.y; this.vel.x = this.vel.y = this.vel.z = 0; }
     } else if (this.grounded && ++this.stoodN > 30) { this.stoodN = 0; this.stood = { x: this.pos.x, y: this.pos.y, z: this.pos.z }; }
+    if (this.grounded) { const d = this.top - this.pos.y; this.top = this.pos.y; if (d > 2) this.onFall?.(d); } else this.top = Math.max(this.top, this.pos.y);
     this.body.setNextKinematicTranslation({ x: this.pos.x, y: this.pos.y + FOOT_TO_CENTER, z: this.pos.z });
 
     // face movement direction

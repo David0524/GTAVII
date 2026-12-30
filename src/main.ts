@@ -545,6 +545,8 @@ async function main() {
   const startY = heightAt(start.x, start.z) + SIDEWALK_H;
   const party = new Party({ x: start.x, y: startY, z: start.z, heading: start.heading });
   const player = new PlayerController(physics, start.x, startY, start.z, start.heading);
+  // A fall hurts (gameplay's landed(): free up to 2.9 m, from about 14 m nobody gets up). Not while the street or a floor under him may still be on its way
+  let letGoAt = 0; player.onFall = (drop) => { if (mode !== 'onfoot' || !gp || drop < 2.5 || performance.now() - letGoAt < 3000 || !physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) return; gp.g.landed(drop); };
   // The stand-in shows until the characters factory resolves (it loads in the background, never gating
   // the title), then the active lead's real body replaces it. Lead switches respawn the body.
   // never drawn here (?standin=1 shows it), except as the fallback when the characters cannot load (charactersFailed)
@@ -2443,7 +2445,7 @@ async function main() {
       if ((ready && landed) || lost) {
         // saved under the street, with no floor there (a save from when he could sink into it): on top of it, or he is stuck in the ground for good
         const g = player.pos, sunk = landY !== null && landT > 4 && !interiors?.inside(g.x, g.y, g.z) && g.y < surfaceAt(g.x, g.z) - 0.4; if (sunk) { player.teleport(g.x, surfaceAt(g.x, g.z) + 0.02, g.z, player.heading); orbit.snap(player.pos, player.heading); }
-        player.active = true; landY = null; nearStreet.end();
+        player.active = true; letGoAt = performance.now(); landY = null; nearStreet.end();
         // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
       }

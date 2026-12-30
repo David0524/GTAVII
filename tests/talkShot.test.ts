@@ -81,3 +81,10 @@ test('she stands right at the chair of the one who speaks: in the picture with h
     const W = Math.hypot(l.x - q.eye.x, l.z - q.eye.z), S = Math.hypot(q.at.x - q.eye.x, q.at.z - q.eye.z), up = Math.atan2(1.75 - q.eye.y, W) - Math.atan2(q.at.y - q.eye.y, S), off = Math.abs(Math.atan2(Math.sin(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z)), Math.cos(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z))));
     assert.ok(up < q.fov * Math.PI / 360 + 0.03 || off > 0.6, `${d} m, side ${side}: her head is ${(up * 57.3).toFixed(0)} deg over the middle, ${(off * 57.3).toFixed(0)} aside`); }
 });
+
+test("two heads together at one corner of a table: hers is shown from where her chair faces (M7, Gloria's goodbye)", () => {
+  const free = () => null, g = { x: 0, y: 0, z: 0, head: 1.2, yaw: Math.PI }, m = { x: -0.48, y: 0, z: -0.37, head: 1.2, yaw: Math.PI / 2 }; // 0.6 m apart; the wall is 1.65 m before her
+  const at = (p: number, d: number, w: number, len: number) => { const t = (w - p) / d; return t >= 0 && t <= len ? t : null; }; // and another 1.1 m to her side
+  const wall = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => (dz < 0 ? at(z, dz, -1.65, len) : null) ?? (dx < 0 ? at(x, dx, -1.1, len) : null);
+  assert.ok(talkShot(free, g, m, 1)); const s = talkShot(wall, g, m, 1)!; assert.ok(s, 'there is one'); assert.ok(s.eye.z < -1 && Math.abs(s.eye.x) < 0.6, `${s.eye.x}, ${s.eye.z}`);
+});

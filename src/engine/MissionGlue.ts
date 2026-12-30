@@ -37,7 +37,7 @@ export const choiceTime = (line: string, answers: readonly { text: string; disab
 export interface MissionGlueDeps {
   streets: StreetRec[]; heroes: { id: string; name: string; x: number; z: number }[];
   ui: Emitter<UiEvents>;
-  player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null; vehicleId?: string | null };
+  player: () => { x: number; y?: number; z: number; lead: string; inCar: boolean; interior: string | null; vehicleId?: string | null };
   /** ground height at a world point (combat-objective anchors) */
   groundY?: (x: number, z: number) => number;
   wayOnFoot?: MissionHost['wayOnFoot'];
@@ -223,7 +223,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     midCheckpoint: (o, t) => {
       const g = d.gameplay() as unknown as { midCheckpoint?(o: unknown, t: number, pose: unknown): void; heat?(): { level?: number }; hud?(): { hp: number; maxHp: number } | null } | null;
       if (!g?.midCheckpoint) return;
-      const p = d.player(), h = g.hud?.();
+      const p = d.player(), h = g.hud?.(); if (p.y !== undefined && !p.inCar && p.y > (d.groundY?.(p.x, p.z) ?? p.y) + 2) return; // (it puts him back at street level: not from a roof, into the house under it)
       g.midCheckpoint(o, t, { player: { x: p.x, z: p.z, vehicle: p.inCar ? 'car' : null }, target: null, heat: 0, hpFrac: h ? h.hp / h.maxHp : 1 });
     },
     heard: (k) => (d.gameplay() as unknown as { dialogueHeard?(k: string): void } | null)?.dialogueHeard?.(k),
