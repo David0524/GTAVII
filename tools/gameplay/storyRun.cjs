@@ -19,6 +19,7 @@
  * BOT_STRICT=start|1: ends the run at a jumped start | at any jump or skipped step, instead of playing on.
  * BOT_TO=o2: the run ends after that step (with BOT_AT: the pictures of one scene).
  * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
+ * BOT_LOSE=1: he lets the rival win a race on purpose (with BOT_FAIR).
  * BOT_CLUMSY=o8: at that escape on foot he waits, bumps into something and takes a wrong turn before he runs for safety.
  * BOT_IDLE=o6b: at that step he does nothing the first time, so that it fails; the card's Retry is then pressed, and what came back is written down.
  * BOT_URL=lampspots=4: more for the page's address (on Low no street lamp lights a person without that one).
@@ -381,6 +382,8 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
             // lights and the traffic, at a cab's speed, and the player's cab is set where it is, frame by frame. No jump, but not a hand on
             // the wheel either: it shows whether the race can be won at an ordinary pace, and is written down as AI-driven
             if (process.env.BOT_FAIR && kind === 'race' && !(await left())) {
+              // BOT_LOSE: he sits at the wheel until the other has won, then drives after him (what follows a lost race: M10's brawl)
+              if (process.env.BOT_LOSE) { const g = await gameT(); await draw(false); while (!(await left()) && (await gameT()) - g < 400 && !(await ev(() => !!window.__T74.missions.active?.lostRace))) await sleep(2000); notes += `let the rival win, ${((await gameT()) - g).toFixed(0)} s; `; }
               const g1 = await gameT(), w1 = Date.now(), ok1 = await ev(() => { const T = window.__T74, m = T.missions, c = m.active.chase, v = T.driving.car?.v, S = T.sim; if (!v || !c?.dest || !S.enableDebugDriver) return 'no car, no finish or no debug driver'; S.enableDebugDriver(true); const p = v.object.position;
                 S.startAgent({ id: 'bot', role: 'driver', body: 'car', vclass: 'taxi', x: p.x, z: p.z, route: [{ x: c.dest.x, z: c.dest.z }], ghost: true });
                 window.__ai = { on: true, path: 0, seen: 0, state: '' }; let last = null, y = p.y; const R = T.RAPIER, W = T.physics.world;
