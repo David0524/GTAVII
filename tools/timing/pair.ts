@@ -6,7 +6,7 @@
  *   npx tsx tools/timing/pair.ts --a=<dist> --b=<dist> [--qa=..] [--qb=..] --tier=low --frames=120 --out=<json>
  *   more than two, each against the first: --sides='<dist>;<dist>?vehinst=0;<dist>?vehone=0'  (up to 4 on Low, 2 on High; there no more than 2 or 3 far-apart spots a run, or the page dies for lack of memory)
  *   --stations=4 stands still at 4 spots instead of walking, each warmed first: use it on High, where a walk of few frames streams and builds all the time
- *   --spots='x,z,yaw;x,z,yaw' stands at given spots instead (yaw in degrees); cars within 60 m are counted
+ *   --spots='x,z,yaw;x,z,yaw' stands at given spots instead (yaw in degrees); people and cars within 60 m are counted
  *   --pace=1.5 walks at a player's speed (m/s): a real-time walk of --walksec=20 s a stretch with draws dropped (main thread: typical, 99th
  *   percentile, longest, frames over 50 ms), and pictures every 0.9 m. Without it the walk jumps metres a frame, and loading counts too much.
  *   FRONTS: __T74.whenIdle() does not wait for the modelled fronts, and builds before 9bcaf1b92 could draw a new set over the plain houses for up
@@ -48,7 +48,7 @@ const at = (t: number) => { const u = Math.min(t, 0.99999) * (ROUTE.length - 1),
 
 const [VW, VH] = (opt.size ?? '960x540').split('x').map(Number), GPU = !!opt.gpu;
 type Side = { name: string; page: Page; gpu: number; close: () => Promise<void>; errors: string[] };
-type Frame = { cars?: number; k: number; night: boolean; ms: number; cpu: number; draws: number; tris: number };
+type Frame = { cars?: number; people?: number; maps?: number[]; k: number; night: boolean; ms: number; cpu: number; draws: number; tris: number };
 const ticks = (pid: number) => { const s = fs.readFileSync(`/proc/${pid}/stat`, 'utf8'), f = s.slice(s.lastIndexOf(')') + 2).split(' '); return (+f[11] + +f[12]) * 10; }; // user + system, ms at 100 Hz
 const gpuOf = (root: number) => {
   const ps = fs.readdirSync('/proc').filter((d) => /^\d+$/.test(d)).map((d) => { try { const s = fs.readFileSync(`/proc/${d}/stat`, 'utf8'); return { pid: +d, up: +s.slice(s.lastIndexOf(')') + 2).split(' ')[1], cmd: fs.readFileSync(`/proc/${d}/cmdline`, 'utf8') }; } catch { return null; } }).filter((p) => p !== null);
@@ -108,7 +108,7 @@ const block = async (s: Side, ks: number[], night: boolean, real: boolean, settl
   const p0 = ticks(s.gpu);
   const { F, after } = await s.page.evaluate(async ({ ks, P, night }) => {
     const g = globalThis as any, T = g.__T74, E = g.__ev, out: Frame[] = []; let last = performance.now(), cpu = E.cpu;
-    for (let i = 0; i < ks.length; i++) { T.setCamera(...P[i]); g.__proof(); await g.__wait(1); const now = performance.now(); const c = P[i]; out.push({ cars: (T.sim?.vehicles ?? []).filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, k: ks[i], night, ms: now - last, cpu: E.cpu - cpu, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }); last = now; cpu = E.cpu; }
+    for (let i = 0; i < ks.length; i++) { T.setCamera(...P[i]); g.__proof(); await g.__wait(1); const now = performance.now(); const c = P[i]; const LS = T.lampShadows?.stats; out.push({ people: [...(T.sim?.peds ?? []), ...(T.sim?.occupants ?? [])].filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, ...(LS ? { maps: [LS.drawn, LS.live, LS.waiting] } : {}), cars: (T.sim?.vehicles ?? []).filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, k: ks[i], night, ms: now - last, cpu: E.cpu - cpu, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }); last = now; cpu = E.cpu; }
     await g.__finish(); const after = g.__fronts(); g.__drop(false);
     g.__freeze(true); return { F: out, after };
   }, { ks, P: ks.map(poses), night });
@@ -178,7 +178,7 @@ const against = (a: Rec, b: Rec) => { const h = a.pix.length / 2; return {
   frame: cmp(msOf(a), msOf(b)), frameDay: cmp(msOf(a, false), msOf(b, false)), frameNight: cmp(msOf(a, true), msOf(b, true)),
   ...(PACE ? { main: cmp(W[R.indexOf(a)].map((w) => med(w.f)), W[R.indexOf(b)].map((w) => med(w.f))), main99: cmp(W[R.indexOf(a)].map((w) => pct(w.f, 0.99)), W[R.indexOf(b)].map((w) => pct(w.f, 0.99))) } : { main: cmp(mainOf(a), mainOf(b)), mainDay: cmp(mainOf(a, false), mainOf(b, false)), mainNight: cmp(mainOf(a, true), mainOf(b, true)) }),
   pix: cmp(a.pix, b.pix), pixDay: cmp(a.pix.slice(0, h), b.pix.slice(0, h)), pixNight: cmp(a.pix.slice(h), b.pix.slice(h)),
-  cars: cmp(a.real.map((f) => f.cars! + 1e-6), b.real.map((f) => f.cars! + 1e-6)), draws: cmp(a.real.map((f) => f.draws), b.real.map((f) => f.draws)), tris: cmp(a.real.map((f) => f.tris), b.real.map((f) => f.tris)) }; };
+  people: cmp(a.real.map((f) => (f.people ?? 0) + 1e-6), b.real.map((f) => (f.people ?? 0) + 1e-6)), cars: cmp(a.real.map((f) => f.cars! + 1e-6), b.real.map((f) => f.cars! + 1e-6)), draws: cmp(a.real.map((f) => f.draws), b.real.map((f) => f.draws)), tris: cmp(a.real.map((f) => f.tris), b.real.map((f) => f.tris)) }; };
 const faults = await Promise.all(S.map((s) => s.page.evaluate(() => { const l = (globalThis as any).__T74.lean; return l ? String(l.fault ?? null) : 'no lean'; })));
 const aniso = opt.aniso ? await Promise.all(S.map((s) => s.page.evaluate('globalThis.__aniso') as Promise<number>)) : null;
 const frontsOpen = S.map((x) => { const l = states.filter((q) => q.side === x.name && q.before); return { side: x.name, blocks: l.length, notComplete: l.filter((q) => (q.before!.open || q.after!.open)).length }; });
@@ -187,5 +187,5 @@ if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(res));
 console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, host took ${stolen}%, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}, replay fault ${faults.join('/')}${aniso ? `, anisotropy held at ${opt.aniso} on ${aniso.join('/')} textures` : ''}`);
 console.log(`  modelled fronts not complete in ${frontsOpen.map((o) => `${o.notComplete} of ${o.blocks}`).join(' / ')} blocks${opt.nowait ? ' (did not wait)' : ''}${frontsOpen.some((o) => o.notComplete) ? '  <-- DOES NOT COUNT until looked at: ' + [...new Set(states.filter((q) => q.before && (q.before.open || q.after!.open)).map((q) => `${q.side.slice(0, 9)}@${Math.round(q.x)},${Math.round(q.z)}:${Object.entries({ ...q.before! }).filter(([k, v]) => v && k !== 'open' && k !== 'near').map(([k, v]) => k + v).join('+') || 'after ' + Object.entries(q.after!).filter(([k, v]) => v && k !== 'open' && k !== 'near').map(([k, v]) => k + v).join('+')}`))].slice(0, 8).join('  ') : ''}`);
 for (const t of tails) console.log(`  ${t.side}: frame typical ${t.frame.typical}, p99 ${t.frame.p99}, longest ${t.frame.longest} (${t.frame.n}) | main typical ${t.main.typical}, p99 ${t.main.p99}, longest ${t.main.longest}, over 50 ms ${t.main.over50}% (${t.main.n})${t.busyMsPerSecond !== undefined ? `, busy ${t.busyMsPerSecond} ms/s` : ''}`);
-for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}\n  frame ratio by block: ${c.blocks.join(' ')}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'main99', 'mainDay', 'mainNight', 'pix', 'cars', 'draws', 'tris'] as const) { const x = (c as unknown as Record<string, ReturnType<typeof cmp> | undefined>)[k]; if (!x) continue; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
+for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}\n  frame ratio by block: ${c.blocks.join(' ')}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'main99', 'mainDay', 'mainNight', 'pix', 'people', 'cars', 'draws', 'tris'] as const) { const x = (c as unknown as Record<string, ReturnType<typeof cmp> | undefined>)[k]; if (!x) continue; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
 await Promise.all(S.map((s) => s.close())); process.exit(finished && res.errors.every((e) => !e.length) ? 0 : 1);
