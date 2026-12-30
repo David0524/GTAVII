@@ -328,7 +328,7 @@ async function main() {
   const allLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps, ...shedLampList()];
   const power = new PowerGrid({
     lamps: allLamps,
-    lampsChanged: (ids) => { setLampJitters(ids, (i) => allLamps[i].jitter); streetLights.userData.jitters(ids); },
+    lampsChanged: (ids) => { setLampJitters(ids, (i) => allLamps[i].jitter); streetLights.userData.jitters(ids, allLamps); },
     signals: (r, on) => { const J = sim?.network?.g.junctions; if (J) for (const j of J) if (j.x >= r.x0 && j.x <= r.x1 && j.z >= r.z0 && j.z <= r.z1) sim!.setSignalPower({ x: j.x, z: j.z, radius: 0.5 }, on); },
     rooms: (r, st) => interiors?.setPower(`rect:${r.x0},${r.z0},${r.x1},${r.z1}`, st),
     sound: (r, st) => audioGlue?.audio.setPower(`${(r.x0 + r.x1) / 2},${(r.z0 + r.z1) / 2},${Math.sqrt(((r.x1 - r.x0) * (r.z1 - r.z0)) / Math.PI)}`, st),

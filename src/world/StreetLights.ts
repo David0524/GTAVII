@@ -13,7 +13,7 @@
  * The poles are streets/poleKit's lamp in three distance steps (streets/poleSet): at most three draws and one shadow
  * caster, plus one draw each for the bowls and the glare. Fixtures switch on in a wave at dusk (per-fixture jitter, shared with the field).
  */
-import { squareLampsOwn } from './streets/squareLamp';
+import { squareBulbs, squareLampsOwn } from './streets/squareLamp';
 import * as THREE from 'three/webgpu';
 import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
 import type { StreetRec } from '../ui/Minimap';
@@ -130,10 +130,12 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   const r = length(uv().sub(vec2(0.5, 0.5))).mul(2);
   const glow = exp(r.mul(r).mul(-28)).add(exp(r.mul(r).mul(-5)).mul(0.22)).mul(clamp(float(1).sub(r), 0, 1));
   glareMat.colorNode = vec3(lampColor).mul(glow).mul(on).mul(1.6).mul(streetLightUniforms.dark);
-  const glare = new THREE.InstancedMesh(glareGeo, glareMat, n);
+  // Times Square's two-arm posts (streets/squareLamp.ts, built elsewhere) have the same glare, after the others'
+  const own = squareBulbs().map((l, i) => ({ x: l.x, y: heightAt(l.x, l.z) + CURB_HEIGHT + l.up - 0.1, z: l.z, jitter: 0.1 + i * 0.17 })), N = n + own.length;
+  const glare = new THREE.InstancedMesh(glareGeo, glareMat, N);
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
-  const colors = new Float32Array(n * 3), jitters = new Float32Array(n), gp = new Float32Array(n * 3);
+  const colors = new Float32Array(n * 3), jitters = new Float32Array(n), gp = new Float32Array(N * 3), glareColors = new Float32Array(N * 3), glareJitters = new Float32Array(N);
   pts.forEach((pt, i) => {
     q.setFromAxisAngle(up, pt.yaw); p.set(pt.x, pt.y, pt.z);
     m.compose(p, q, one);
@@ -142,9 +144,11 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
     jitters[i] = lamps[i].jitter;
     gp.set([lamps[i].x, lamps[i].y + 0.02, lamps[i].z], i * 3);
   });
-  for (const mesh of [bowls, glare]) {
-    mesh.geometry.setAttribute('lampColor', new THREE.InstancedBufferAttribute(colors, 3));
-    mesh.geometry.setAttribute('lampJitter', new THREE.InstancedBufferAttribute(jitters, 1));
+  own.forEach((l, i) => { glare.setMatrixAt(n + i, m.makeTranslation(l.x, l.y, l.z)); glareColors.set([MERCURY_RGB.r, MERCURY_RGB.g, MERCURY_RGB.b], (n + i) * 3); glareJitters[n + i] = l.jitter; gp.set([l.x, l.y, l.z], (n + i) * 3); });
+  glareColors.set(colors); glareJitters.set(jitters);
+  for (const [mesh, c, j] of [[bowls, colors, jitters], [glare, glareColors, glareJitters]] as const) {
+    mesh.geometry.setAttribute('lampColor', new THREE.InstancedBufferAttribute(c, 3));
+    mesh.geometry.setAttribute('lampJitter', new THREE.InstancedBufferAttribute(j, 1));
   }
   glare.geometry.setAttribute('glarePos', new THREE.InstancedBufferAttribute(gp, 3));
   for (const mesh of [bowls, glare]) { mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.frustumCulled = false; }
@@ -164,7 +168,7 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   g.userData.poles = poles;
   g.userData.lamps = lamps;
   /** heads and glare of these lamps take their jitter from `lamps` again (PowerGrid) */
-  g.userData.jitters = (ids: readonly number[]) => { for (const i of ids) if (i < n) jitters[i] = lamps[i].jitter; for (const mesh of [bowls, glare]) mesh.geometry.attributes.lampJitter.needsUpdate = true; };
+  g.userData.jitters = (ids: readonly number[], all: readonly Lamp[] = lamps) => { for (const i of ids) if (i < n) jitters[i] = glareJitters[i] = lamps[i].jitter; else { const k = own.findIndex((l) => l.x === all[i]?.x && l.z === all[i].z); if (k >= 0) glareJitters[n + k] = all[i].jitter; } for (const mesh of [bowls, glare]) mesh.geometry.attributes.lampJitter.needsUpdate = true; };
   return g;
 }
 
