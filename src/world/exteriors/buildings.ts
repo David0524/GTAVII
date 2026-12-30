@@ -6,7 +6,8 @@
 import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { FOOTBRIDGE } from './footbridge';
-import { flatironRoof, roofLife } from './crown';
+import { flatironRoof, forwardBays, roofLife } from './crown';
+import { frame } from './kit';
 import { corner186 } from './corner186';
 import type { MatKey } from './kit';
 import { NEXT_DOOR, RECORDED } from './recorded';
@@ -26,7 +27,7 @@ export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
     bbox: [-63.29, -32.72, -16.3, -7.59],
     // after the photograph of 1979 (docs/research 824): dark painted brick, WHITE painted stone round every window and in bands, wide flat-arched windows on the second
     // floor, tall pairs above, wide arched ones on the sixth, a slate mansard with gabled dormers toward 23rd, a stepped gable on Fifth (corner186.ts, with the sign band)
-    tint: { brick: [0.7, 0.62, 0.64], stone: [1.62, 1.58, 1.5], limestone_smooth: [0.98, 0.95, 0.88] },
+    tint: { brick_paint: [2.1, 0.86, 0.88], brick: [0.7, 0.62, 0.64], stone: [1.62, 1.58, 1.5], limestone_smooth: [0.98, 0.95, 0.88] },
     lit: [0, 0.12, 0.08, 0.05, 0.09, 0.06],
     onRoof: (k, oy, lod) => corner186(k, oy, lod),
     floors: [
@@ -76,14 +77,14 @@ const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
 const TC = 'terracotta_buff' as const, LS = 'limestone' as const;
 HERO_BUILDINGS.flatiron = {
   id: 'flatiron', name: 'Flatiron Building', address: '175 Fifth Avenue', gameId: 436,
-  tint: { limestone: [0.95, 0.96, 0.97] },
+  tint: { limestone: [0.95, 0.96, 0.97], terracotta_buff: [0.99, 0.95, 0.86] }, // limestone on three floors, buff brick and terracotta above (district report)
   bbox: [-4.6, 25.5, -17.0, 46.3], use: 'office',
   floors: [
     { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: LS },
     ...[0, 1].map((i) => ({ kind: 'triple' as const, h: 4.3, mat: LS, surround: false, w: 1.35, sill: 0.75, head: 3.5, trim: LS, courseAbove: i ? 0.4 : 0.22 })),
     { kind: 'paired', h: 3.9, mat: TC, surround: false, w: 1.65, sill: 0.75, head: 3.1, courseAbove: 0.5, trim: TC },
-    ...Array.from({ length: 11 }, (_, i) => ({ kind: 'paired' as const, h: 3.72, mat: LS, surround: false, oriel: i > 1 && i < 10, w: 1.65, sill: 0.7, head: 3.0, courseAbove: i === 1 ? 0.34 : 0.12, trim: LS })),
-    { kind: 'paired', arch: true, h: 3.9, mat: LS, surround: false, w: 1.55, sill: 0.6, head: 3.4, courseAbove: 0.3, trim: TC },
+    ...Array.from({ length: 11 }, (_, i) => ({ kind: 'paired' as const, h: 3.72, mat: TC, surround: false, oriel: i > 1 && i < 10, w: 1.65, sill: 0.7, head: 3.0, courseAbove: i === 1 ? 0.34 : 0.12, trim: TC })),
+    { kind: 'paired', arch: true, h: 3.9, mat: TC, surround: false, w: 1.55, sill: 0.6, head: 3.4, courseAbove: 0.3, trim: TC },
     { kind: 'paired', h: 3.6, mat: TC, surround: false, w: 1.5, sill: 0.65, head: 2.65, courseAbove: 0.5, trim: TC },
     { kind: 'arched', giant: true, h: 7.4, mat: TC, surround: false, w: 3.3, sill: 0.35, head: 6.85, courseAbove: 0.35, trim: TC },
     { kind: 'paired', h: 2.7, mat: TC, surround: false, w: 1.05, sill: 0.7, head: 2.0, trim: TC },
@@ -119,13 +120,13 @@ HERO_BUILDINGS.f200 = {
     { kind: 'arched', h: 4.25, mat: 'limestone_smooth', w: 4.1, sill: 0.35, head: 3.75, frame: { mat: 'limestone_smooth', band: 0.3, bars: 2 } },
   ],
   cornice: { h: 3.1, proj: 1.35, cap: 'limestone_smooth', deep: { pitch: 1.1, rail: 1.25, bay: 6.4 } },
-  onRoof: (k, oy, lod, shadow) => { roofLife(k, oy + 61, [['h', -80, -56, 14, 7, 4.4], ['t', -63, -55.5, 2.6], ['t', -56.8, -55.5, 2.6], ['c', -97, -61.5, 1.6, 0, 9], ['h', -93, -53, 5, 4.5, 2.9], ['h', -70, -97.5, 16, 7.5, 4.6], ['t', -53, -98, 2.7], ['h', -100, -98, 6, 5, 3], ['c', -115, -90, 1.8, 0, 10], ['d', -86, -101, 9, 1.1, 1], ['v', -72, -49.5], ['v', -88, -60], ['v', -49, -101], ['v', -92, -93], ['v', -110, -100], ['p', -70, -61, 6, 3], ['p', -101, -57, 4, 6], ['p', -60, -103, 9, 2.4], ['p', -106, -95, 3, 5]], lod, shadow); roofLife(k, oy + 62, [['h', -40.5, -73, 5, 7, 3], ['v', -36, -66], ['p', -36.5, -80, 2.6, 5]], lod, shadow); },
+  onRoof: (k, oy, lod, shadow) => { k.f = frame(-32.44, oy, -46.01, -0.0036, -1, 1, -0.0036); forwardBays(k, [11.7, 18.88, 22.47, 29.65], 10.2, 'limestone_smooth', lod); roofLife(k, oy + 61, [['h', -80, -56, 14, 7, 4.4], ['t', -63, -55.5, 2.6], ['t', -56.8, -55.5, 2.6], ['c', -97, -61.5, 1.6, 0, 9], ['h', -93, -53, 5, 4.5, 2.9], ['h', -70, -97.5, 16, 7.5, 4.6], ['t', -53, -98, 2.7], ['h', -100, -98, 6, 5, 3], ['c', -115, -90, 1.8, 0, 10], ['d', -86, -101, 9, 1.1, 1], ['v', -72, -49.5], ['v', -88, -60], ['v', -49, -101], ['v', -92, -93], ['v', -110, -100], ['p', -70, -61, 6, 3], ['p', -101, -57, 4, 6], ['p', -60, -103, 9, 2.4], ['p', -106, -95, 3, 5]], lod, shadow); roofLife(k, oy + 62, [['h', -40.5, -73, 5, 7, 3], ['v', -36, -66], ['p', -36.5, -80, 2.6, 5]], lod, shadow); },
   roofH: 61.79, reveal: 0.28,
   piers: [{ fromFloor: 1, toFloor: 1, mat: 'limestone_smooth', w: 1.1, proj: 0.26, order: true }, { fromFloor: 11, toFloor: 12, mat: 'limestone_smooth', w: 0.95, proj: 0.22, order: true }],
   faces: [
     // 23rd St (south) from the west end to the Fifth Ave corner; Fifth Ave (east) from the corner north
     { a: [-105.13, -45.96], b: [-32.44, -46.01], kind: 'street', bay: 6.4, shopBay: 3.7, margin: 0.9, hipB: true },
-    { a: [-32.44, -46.01], b: [-32.59, -87.35], kind: 'street', bay: 6.4, shopBay: 3.7, margin: 0.9, hipA: true },
+    { a: [-32.44, -46.01], b: [-32.59, -87.35], kind: 'street', bay: 5.65, quiet: [11, 30.4], shopBay: 3.7, margin: 0.9, hipA: true },
     // the Broadway front (the block's NE diagonal) and the 24th St front: in the canonical wedge view's framing
     { a: [-32.59, -87.35], b: [-39.92, -106.68], kind: 'street', bay: 6.4, shopBay: 3.6, margin: 0.8, minLod: 1 },
     { a: [-39.92, -106.68], b: [-121.0, -106.04], kind: 'street', bay: 6.4, shopBay: 3.7, margin: 0.9, minLod: 1 },
@@ -162,9 +163,9 @@ HERO_BUILDINGS.bridge24 = FOOTBRIDGE;
  *  in references/: grammar PLAUSIBLE for an 1850s Italianate brownstone front turned commercial by 1974 (weathered,
  *  spalled brownstone, stone lintels and sills, a bracketed cornice, a cast-iron shopfront, a fire escape). Street front
  *  only ('faces' collapse): its party walls to the Western Union (31 m) and No. 1197 (22 m) stay the shell's. */
-HERO_BUILDINGS.w23_669 = { // 12 West 23rd (iron front of 1875; docs/research 824): dark green-gray iron with light columns, three bays, the second floor behind a plain panel, a bracketed cornice
+HERO_BUILDINGS.w23_669 = { // 12 West 23rd (iron front of 1875; docs/research 824): dark iron (gray-brown: the green of the 1980s tape is its own) with light columns, three bays, the second floor behind a plain panel, a bracketed cornice
   id: 'w23_669', name: '12 West 23rd Street', address: '12 WEST 23 STREET', gameId: 669,
-  bbox: [-73.61, -63.2, -16.29, 8.61], collapse: 'faces', tint: { paint: [0.085, 0.105, 0.092], limestone_smooth: [0.92, 0.89, 0.8] }, crown: 'bracket', lit: [0, 0, 0.05, 0, 0.05],
+  bbox: [-73.61, -63.2, -16.29, 8.61], collapse: 'faces', tint: { paint: [0.092, 0.086, 0.08], limestone_smooth: [0.92, 0.89, 0.8] }, crown: 'bracket', lit: [0, 0, 0.05, 0, 0.05],
   floors: [
     { kind: 'shop', h: 4.6, courseAbove: 0.25, trim: 'paint' },
     { kind: 'single', h: 3.7, mat: 'paint', trim: 'paint', w: 2.4, sill: 0.9, head: 2.9, surround: false, courseAbove: 0.3 },

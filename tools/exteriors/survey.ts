@@ -41,7 +41,9 @@ await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.ad
       // and no block nearby still shows its plain shells: it does until the last of its fronts stands (loading's finding, 605e86c92)
       const bare = `(() => { const t = window.__T74, w = t.world, c0 = t.scene && w.manifest.chunkSize, x = ${v.at[0]}, z = ${v.at[2]}; return [...w.chunks.values()].filter((c) => c.status === 'ready' && Math.hypot(Math.max(Math.abs(x - c.cx) - c0 / 2, 0), Math.max(Math.abs(z - c.cz) - c0 / 2, 0)) < 130).flatMap((c) => (c.heroCut ?? []).filter((id) => !w.heroes?.heroIds.has(id))); })()`;
       await p.waitForFunction(`${bare}.length === 0`, null, { timeout: 900000, polling: 2000 }).catch(async () => console.log('plain shells still in', name, String(await p.evaluate(bare)).slice(0, 200)));
-      const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + 5}`);
+      // the baked light is all the way in and the eye has settled (look critic, 30 Dec: at one sixth of it a night came out three times too bright)
+      await p.waitForFunction('!(window.__T74.gi && window.__T74.gi.mix < 1)', null, { timeout: 600000, polling: 1000 }).catch(() => console.log('baked light not in for', name));
+      const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + 24}`);
       // and interiors' rooms near the camera have their goods on the shelves
       await p.waitForFunction('!(window.__T74.interiors?.stats?.pending > 0)', null, { timeout: 180000, polling: 1000 }).catch(() => console.log('rooms still loading in', name));
       // three frames a few seconds of street life apart, to pick one without a truck across the lens (say so in the caption)

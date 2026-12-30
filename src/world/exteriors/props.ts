@@ -548,7 +548,7 @@ export { trashcan };
 
 /** Black plastic garbage bags heaped at the curb (2 to 4): slack, folded, sagging on their own weight, the neck twisted and tied. */
 export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 6 : lod === 1 ? 22 : 34, rows = lod === 2 ? 0 : lod === 1 ? 9 : 13;
+  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 6 : lod === 1 ? 18 : 34, rows = lod === 2 ? 0 : lod === 1 ? 8 : 13, np = lod ? 6 : 8;
   k.grime = 1;
   const BAGC: [number, number, number][] = [[0.045, 0.048, 0.046], [0.04, 0.056, 0.044], [0.07, 0.07, 0.071], [0.052, 0.05, 0.047]]; // black-green, green, grey, dull black
   for (let i = 0; i < n; i++) {
@@ -556,12 +556,12 @@ export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
     const a = i * 2.1 + seed, r = 0.24 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
     const h = r * (1.75 + ((i + seed) % 3) * 0.28), y0 = i === n - 1 && n > 2 ? 0.17 : 0;
     const tl = 0.18 + ((seed + i) % 3) * 0.12, ax0: [number, number, number] = [Math.sin(a * 1.7) * tl, 1, Math.cos(a * 1.3) * tl], al = Math.hypot(...ax0); // slumped, each its own way
-    if (lod === 2) { k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], [[r * 0.94, 0], [r * 1.04, h * 0.2], [r * 0.7, h * 0.55], [r * 0.16, h * 0.86], [r * 0.12, h * 0.9], [r * 0.42, h * 1.08]], seg, [false, false]); continue; }
+    if (lod === 2) { k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], [[r * 0.88, 0], [r * 1.04, h * 0.2], [r * 0.7, h * 0.55], [r * 0.16, h * 0.86], [r * 0.12, h * 0.9], [r * 0.42, h * 1.08]], seg, [false, false]); continue; }
     // a slack skin: heavy at the foot, a long shoulder that falls in toward the knot, pleats that all run up to it, over it the loose end flared like a ruffle with two ears
     const q = seed * 7.3 + i * 4.1, P = (u: number, v: number): [number, number, number] => {
       const w = u * Math.PI * 2, t = Math.min(1, v / 0.84), tail = Math.max(0, (v - 0.84) / 0.16), up = 1 - (1 - t) ** 1.25;
       const foot = 0.86 + 0.2 * Math.sin(Math.min(1, t / 0.3) * Math.PI / 2), body = t < 0.3 ? foot : 0.13 + 0.93 * Math.cos(((t - 0.3) / 0.7) * Math.PI / 2) ** 1.25, gather = Math.max(0, (t - 0.32) / 0.68);
-      const sag = 1 + (1 - gather) * (0.13 * Math.sin(w * 2 + q) + 0.1 * Math.sin(w * 3 - q * 1.7 + t * 3) + 0.05 * Math.sin(w * 5 + q * 2.3 + t * 7)), pleat = 1 + 0.2 * gather ** 1.4 * Math.sin(w * 8 + q + 0.8 * Math.sin(w * 3 + q)) + 0.035 * Math.sin(w * 8 + q);
+      const sag = 1 + (1 - gather) * (0.13 * Math.sin(w * 2 + q) + 0.1 * Math.sin(w * 3 - q * 1.7 + t * 3) + 0.05 * Math.sin(w * 5 + q * 2.3 + t * 7)), pleat = 1 + 0.2 * gather ** 1.4 * Math.sin(w * np + q + 0.8 * Math.sin(w * 3 + q)) + 0.035 * Math.sin(w * np + q);
       const flare = tail ? 0.13 + tail * (0.42 + 0.2 * Math.sin(w * 2 + q)) * (1 + 0.28 * Math.sin(w * 7 + q)) : 0, R = r * (tail ? flare : body * sag * pleat);
       const y = h * up + tail * r * (0.5 + 0.28 * Math.sin(w * 2 + q)), lean = 1 + gather * 0.3; return [x + Math.cos(w) * R + (ax0[0] / al) * y * lean, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y * lean]; };
     k.skin('bag', (u, v) => P(u, v * 0.84), seg, rows - 1); k.skin('bag', (u, v) => P(u, 0.841 + v * 0.159), seg, lod ? 1 : 2); // the ruffle apart: its shading breaks at the tie
