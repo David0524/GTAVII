@@ -81,6 +81,8 @@ Game: `timessq/duffy_square_1300.jpg`, `broadway_w46_1300.jpg` (December 30, 11:
 | 18 | planters on the square | low green | small trees | A |
 | 19 | two marquees, 1564 and 1560 Broadway | read PALACE and EMBASSY | these are the **real names** of the two houses; every name in the game is to be invented | from the code, `signs.ts` |
 
+**State, December 30, 20:53, by the word of exteriors 8:** 14 to 17 are built, no picture seen by us yet; 18 is with streets. **19 is withdrawn:** narrative's own rule (`content/signs_times_square.json`, realHouseRules) lets real theaters keep their names in plain letters.
+
 Right: the whole west side from W 46th to 47th; the three signs one above the other on 1600 Broadway with the white board in front; the record board round the W 47th corner; the statues, stone cross behind, the other in front; the white booth; the pale tower. The board over the second marquee was gray-green in the summer of 1974 and carried a musical's name; a painted picture there is invention, not an error of the period.
 
 ## 8. W 23rd Street, Sixth to Seventh and west of Eighth (list for exteriors 7)
