@@ -73,7 +73,7 @@ export interface MissionGlueDeps {
   companion?: (castId: string) => (() => void) | null;
   companionStay?: MissionHost['companionStay'];
   /** request 29: a live sim ped near (x, z) to play a mission witness (the sim has no scripted spawn yet), by id */
-  witnessPed?: (x: number, z: number) => string | null;
+  witnessPed?: (x: number, z: number, /** a witness with a name runs in his own body */ who?: string) => string | null;
   /** spawn a cast character standing at x,z facing the street; returns a remover */
   spawnCast?: (castId: string, x: number, y: number, z: number) => (() => void) | null;
   /** mission cars (vehicle_role.*): Driving.placeRole / releaseRole */
@@ -155,7 +155,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     // gameplay's outcome latches stopped/called. No ped or no gameplay: the runtime's 40 s timeout counts as called.
     witnessBegin: (key, o, pl) => {
       const g = d.gameplay(); if (!g?.missionWitness || !pl.from || !d.witnessPed) return false;
-      const ped = d.witnessPed(pl.from.x, pl.from.z); if (!ped) return false;
+      const ped = d.witnessPed(pl.from.x, pl.from.z, o.target); if (!ped) return false;
       return g.missionWitness(key, { ped, catchDistanceM: (o as { catchDistanceM?: number }).catchDistanceM });
     },
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
