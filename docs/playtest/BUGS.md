@@ -27,9 +27,10 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B31 | **The world vanishes for one frame two seconds after a new player gets control**, HUD over an empty canvas | High, WebGL2, integration `c96fa64fc`: 6 of 6 starts by frame log, 2.5 to 2.6 s of play; with `autoq=0` 0 of 3 | engine, loading | fixed on engine's `8c61db540`, seen: 0 empty frames in 8 of 8 starts (387 frames of play), past the level that caused it; loading counts 0 in 8 as well. That branch is not based on `c96fa64fc`: look once more after the merge |
 | B32 | The waiting card says "The story continues on 1974-06-30": a computer's date, and not the Monday, June 24 the other card names | 2/2 | UI, narrative | reported |
 | B33 | **The hot dog man has no cart.** "Buy" at an empty corner, W 23rd and Fifth, 27 m from the first step; nothing there from three sides (`img/U_no_cart.jpg`) | 2 visits, gameplay `fa2ccea6e` and `029b60cd3`, Low | engine, interiors | fixed on engine's `8c61db540`, seen: umbrella, steam, a frank for 35¢ (`img/W_cart_seen.jpg`), 1 visit; not yet in a build with the shops |
-| B34 | **Signs name the wrong shop.** "Krause Hardware" hangs over the door of a coffee shop at W 23rd and Fifth (`img/U_krause_over_coffee.jpg`), and the same name over two more fronts within 60 m; the story's Krause Hardware is elsewhere | 3 fronts, Low | exteriors, interiors | open |
+| B34 | **Signs name the wrong shop.** "Krause Hardware" hangs over the door of a coffee shop at W 23rd and Fifth (`img/U_krause_over_coffee.jpg`), and the same name over two more fronts within 60 m; the story's Krause Hardware is elsewhere ; four times on the building behind Mayhew in the opening film (`img/X_krause_in_film.jpg`) | 3 fronts and the film, Low | exteriors, interiors | open |
 | B35 | At a coffee shop's street door "Phone 10¢", for the telephone inside, wins over "Go in" | 3/3 visits | gameplay | reported |
 | B36 | Touch help on a keyboard again: "Drag on the left to walk." in the first minute (B04 come back, or its patch not on that branch) | 1/1 start, engine `8c61db540` | UI, whoever merges | to watch at the merge |
+| B37 | **Walking in the road wears him down and nothing says so.** "impact 3.4" about every 2 s while he pushes along cars, no driver named, no word, no message: 100 to 52 on the first walk up Broadway, before anyone has touched him | 18 hits in one walk, one of 7.5; the same loss seen in every earlier walk | gameplay, vehicles | open |
 | B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | weather `5b12e1c91` plays the real summer of 1974; not yet seen in play |
 | B22 | **The camera leaves the room he is in, and stands inside newsstands.** Shop windows and the 77 sidewalk newsstands had no colliders; he could walk through a newsstand too | same spot in an office lobby: outside in 6/6 looks; rays through both Flatiron newsstands hit nothing | engine (camera), interiors | patched, one commit on integration + set 5; lobby 0/6, candy store 0/6, newsstand 0/24 and solid from four sides |
 | B23 | **The cigar store by the start cannot be entered.** The door opens, then he stops on the threshold: the building's own wall mesh stands about 0.6 m behind the door | newest integration `ced196e9` + set 5: 3 visits, 0 got in; the other 8 street doors loaded there are clear. The older build let him in | exteriors, interiors | fixed by interiors `df272c33e`, seen: he walks in, the camera with him (1/1) |
@@ -42,6 +43,18 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B05 | At 960x540 the direction box over the minimap covers the start of the subtitle: "ayhew: Walk with me" | 3/3 pictures with both up | UI | open |
 | B06 | Settings that do nothing are offered with "Takes effect in a later update" (Sprint, Aim, Hold delay, Tap assist…) | 2/2 | UI | open; hide them until they work |
 | B07 | Settings from the title shows $40.00, a street, a clock and "Esc Resume" before any game exists | 4/4 | UI | open, small |
+
+## The first hour as a new player, 30 December (gameplay `029b60cd3`, Low, seed 1974; times are of play)
+
+Part one, from New game to Mayhew's offer. Film watched, not skipped.
+- 0:00 control. The film before it is worth watching: the clock card, the crane down over the square, the medal, "I kept quiet and lost a badge. You talked and kept yours."
+- 0:12 a coffee in hand, 0:19 back on the street.
+- 1:45 Mayhew's first word on the walk, at 26th Street. **Dull until then**: a minute and a half beside a man who says nothing, right after a film that made me want to hear him. (I went for coffee and walked in the road for part of it.)
+- 2:35 the flower men and "Who owns the map now". Good, and it belongs to the street he is in.
+- about 4:30 the offer at 31st. Three answers; the game waits as long as you like.
+- Lost: never. The arrow and the street names are enough.
+- Cost: 48 points of health, without a fight and without a word (B37).
+- Reads well: dusk turning to neon, Max's Deli, the diner, cabs with their lights on (`img/X_broadway_28th.jpg`).
 
 ## Police, 25 December (gameplay `4a7e1f99a`, seed 1974, Low; seconds are seconds of play)
 
@@ -100,6 +113,7 @@ Reported to oversight: a seated customer at Kaplan's could be taken for a child 
 - The coffee cart man, the fourth time: "The usual?"
 - Eggs, potatoes and a cup of coffee set down on the counter in front of him.
 - "Today: Chicken à la king. It was chicken on Sunday."
+- The card before the film: "Turning the steam up on Thirty-Fourth", "Rolling the racks down Seventh".
 - The hot dog cart at dusk: a striped umbrella, RED HOT, steam over it.
 - The opening flight comes down out of the sunset over Madison Square (`img/W_opening_flight.jpg`).
 - A closed beauty parlor at ten at night: wigs on stands, a price list, a wall clock, "Closed. Opens 9 a.m."
