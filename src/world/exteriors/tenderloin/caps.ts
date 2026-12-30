@@ -1,0 +1,44 @@
+/** What building research 1 found missing on four fronts of Broadway (COMPARED_LEAD.md, tax photographs of the 1980s, confidence C unless said):
+ *   1162 Broadway (4077): a low front of 1939-40, two storeys, 9.4 m, painted concrete: glazed shops, a dark arched canopy, a white board, dark windows between light posts, a sign on the roof edge (B).
+ *   1263 (954): a light balustrade on top and boards between its floors; 1212-1216 (4356): stepped caps on its piers; 1271 (1215): an open steel sign frame on the roof. */
+import type { BuildingSpec, FacadeTools, FaceSpec } from '../facade';
+import type { Kit } from '../kit';
+import { roofOf, shadowOf, withFar, type Lod, type P2, type V3 } from './roofs';
+import { drawSign, line } from './signs';
+
+const none = { floors: [{ kind: 'single' as const, h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [] as FaceSpec[], blades: [] as number[], collapse: 'faces' as const };
+const boxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
+// ---------------------------------------------------------------- 1162 Broadway
+export const LOW1162 = 4077, LOW_H = 9.4;
+const A: P2 = [-127.5, -383.67], B: P2 = [-124.61, -376.33], C: P2 = [-95.62, -376.32], D: P2 = [-95.65, -383.66], RING = [A, B, C, D], SHOP = 4.3, POST: V3 = [0.42, 0.4, 0.36], DARK: V3 = [0.045, 0.047, 0.05];
+const low: BuildingSpec = { ...none, id: 'tl_1162', name: '1162 Broadway', address: '1162 Broadway', gameId: LOW1162, bbox: boxOf(RING), seat: RING, crown: 'parapet', heads: 'brick', use: 'office', phase: 1, reveal: 0.18, roofH: LOW_H, ownBoards: true, tint: { limestone_smooth: [0.86, 0.85, 0.82], paint: [0.06, 0.06, 0.06], brick_paint: [1.7, 1.5, 1.4], shopfront: [0.4, 0.36, 0.4] },
+  floors: [{ kind: 'shop', h: SHOP, mat: 'limestone_smooth' }, { kind: 'triple', h: 3.9, mat: 'limestone_smooth', trim: 'paint', w: 1.0, sill: 1.05, head: 3.25, surround: false }], cornice: { h: +(LOW_H - SHOP - 3.9).toFixed(2), proj: 0.05, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' },
+  faces: [{ a: A, b: B, kind: 'street', bay: 3.6, margin: 0.3, shopBay: 3.6 }], lots: [{ a: B, b: C, from: 0 }, { a: C, b: D, from: 0 }, { a: D, b: A, from: 0 }], cut: { ring: [...RING].reverse().flat(), h: 15.2 } };
+function lowTop(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
+  k.resetState(); roofOf(k, RING, oy + LOW_H - 0.4); const { fr, L } = t.frameFor(A, B, oy); k.f = fr;
+  k.col = POST; k.grime = 0.92; for (const c of [0.24, L / 2, L - 0.24]) k.box('limestone_smooth', c - 0.24, c + 0.24, SHOP + 0.95, LOW_H - 0.55, 0, 0.16, ['back'], 1, 0.75);
+  k.resetState(); drawSign(k, oy, lod, t, { a: A, b: B, s: L / 2, y: SHOP + 0.02, w: L - 0.4, h: 0.9, lines: ['NOTIONS - TRIMMINGS - BUTTONS'], style: 'board', ground: [0.55, 0.54, 0.5], ink: [0.05, 0.05, 0.055] });
+  // the long sign along the roof edge, on short iron legs
+  k.f = fr; k.resetState(); k.col = DARK; k.box('roofkit', 0.35, L - 0.35, LOW_H + 0.35, LOW_H + 1.35, -0.5, -0.34, [], 1, 0.8); k.col = [0.55, 0.51, 0.4]; line(k, 'WHOLESALE ONLY', L / 2, LOW_H + 0.56, -0.33, 0.56, L - 1.3, 0.16); k.col = null; if (lod < 2) for (let i = 0; i < 4; i++) k.bar('iron', [0.7 + (i * (L - 1.4)) / 3, LOW_H - 0.1, -0.42], [0.7 + (i * (L - 1.4)) / 3, LOW_H + 0.5, -0.42], 0.06);
+  // the arched canopy over the entrance: a half barrel of dark canvas
+  { const c = L - 1.9, r = 0.95, n = lod === 2 ? 5 : 10, arc = (d: number): V3[] => Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (1 - i / n); return [c + r * Math.cos(a), 2.55 + r * 0.8 * Math.sin(a), d]; }); k.resetState(); k.col = [0.05, 0.06, 0.05]; k.grime = 0.9; k.strip('paint', arc(1.5), arc(0.1)); k.strip('paint', arc(0.1), arc(1.5)); k.poly('paint', [...arc(1.5)].reverse(), [0, 0, 1]); if (lod < 2) for (const e of [-r, r]) k.bar('iron', [c + e, 2.55, 0.1], [c + e, 2.55, 1.5], 0.04); }
+  k.resetState();
+}
+const lowRoof: BuildingSpec = { ...none, id: 'tl_1162_top', name: '1162 Broadway, roof and signs', address: '1162 Broadway', gameId: LOW1162, bbox: boxOf(RING), seat: RING, tint: low.tint, roofH: LOW_H, ownFar: true, build: withFar(lowTop), proxy: shadowOf(lowTop) };
+export const CAPS_BUILDINGS: BuildingSpec[] = [low, lowRoof];
+export const CAPS_GROUPS: Record<string, string[]> = { t_1162: ['tl_1162', 'tl_1162_top'] };
+
+// ---------------------------------------------------------------- pieces on fronts of the row kit
+export const CAPS = new Set([954, 4356, 1215]);
+export function capPart(id: string, spec: BuildingSpec, i: number, gameId: number): BuildingSpec {
+  const f = spec.faces[i], H = spec.roofH, LIGHT: V3 = [0.42, 0.4, 0.35];
+  const draw = (k: Kit, oy: number, lod: Lod, t: FacadeTools) => { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.resetState();
+    if (gameId === 954) { k.col = LIGHT; k.grime = 0.92; k.box('limestone_smooth', -0.02, L + 0.02, H, H + 0.16, -0.3, 0.12, [], 1, 0.6); k.box('limestone_smooth', -0.02, L + 0.02, H + 0.84, H + 1.0, -0.26, 0.1, [], 1, 0.6); const n = Math.round(L / 0.3); if (lod === 2) k.wall('limestone_smooth', 0, L, H + 0.16, H + 0.84, -0.08, [0.55, 0.55, 0.55, 0.55]);
+      else for (let j = 0; j <= n; j++) { const s = (L * j) / n, p = j % 8 === 0 ? 0.16 : 0.065; k.box('limestone_smooth', Math.max(0, s - p), Math.min(L, s + p), H + 0.16, H + 0.84, -0.08 - p, -0.08 + p, ['top', 'bottom']); }
+      let y = 0; spec.floors.forEach((q, j) => { y += q.h; if (!j || j >= spec.floors.length - 1) return; const W = [['BELTS - BUCKLES', [0.05, 0.075, 0.13], [0.56, 0.53, 0.45]], ['SCARVES', [0.5, 0.47, 0.38], [0.24, 0.04, 0.03]]] as [string, V3, V3][], [w, g, n2] = W[(j + i) % 2]; drawSign(k, oy, lod, t, { a: f.a, b: f.b, s: L / 2, y: y - 0.42, w: L - 0.9, h: 0.72, lines: [w], style: 'board', ground: g, ink: n2 }); k.f = fr; k.resetState(); }); }
+    if (gameId === 4356) { const n = i ? Math.max(1, Math.round(L / 4.2)) : 10; for (let j = 0; j <= n; j++) { const s = Math.min(L - 0.3, Math.max(0.3, (L * j) / n)); k.col = [0.36, 0.3, 0.22]; k.grime = 0.92; k.box('terracotta_buff', s - 0.3, s + 0.3, H - 0.8, H + 0.5, -0.34, 0.16, ['bottom'], 1, 0.7); k.box('terracotta_buff', s - 0.2, s + 0.2, H + 0.5, H + 0.8, -0.24, 0.1, ['bottom'], 1, 0.7); if (lod < 2) k.box('terracotta_buff', s - 0.1, s + 0.1, H + 0.8, H + 1.02, -0.14, 0.04, ['bottom'], 1, 0.7); } }
+    if (gameId === 1215 && i === 0) { const y1 = H + 6.2, d = -1.6, s0 = 3, s1 = L - 3, n = 7, bar = (a: V3, b: V3, w: number) => k.bar('iron', a, b, w); k.grime = 0.8; // the sign itself long gone
+      for (let j = 0; j <= n; j++) { const s = s0 + ((s1 - s0) * j) / n; bar([s, H - 0.2, d], [s, y1, d], 0.1); if (lod < 2) { bar([s, H - 0.2, d - 2.4], [s, y1 - 1.6, d], 0.07); if (j < n) bar([s, H + 1.2, d], [s + (s1 - s0) / n, y1, d], 0.045); } } for (const y of lod === 2 ? [H + 1.2, y1] : [H + 1.2, H + 3.7, y1]) bar([s0, y, d], [s1, y, d], 0.09); }
+    k.resetState(); };
+  return { ...none, id, name: 'caps and boards', address: spec.address, gameId, bbox: boxOf([f.a, f.b]), seat: spec.faces.flatMap((q) => [q.a, q.b]), roofH: H + 1, ownSigns: true, ownFar: true, build: withFar(draw), proxy: shadowOf(draw) };
+}

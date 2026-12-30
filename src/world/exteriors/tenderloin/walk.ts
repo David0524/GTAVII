@@ -12,7 +12,7 @@ import { letters } from '../props';
 import { bell, corniceJoint, cresting, litRooms, mansard, roofOf, shadowOf, withFar, type Lod, type P2, type V3 } from './roofs';
 import { hooded } from './grand';
 import { pierced, rect, type Skin } from './mason';
-import { drawSign, line } from './signs';
+import { drawSign, line, tubes } from './signs';
 
 const LIME: MatKey = 'limestone_smooth';
 const boxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
@@ -24,9 +24,9 @@ type Build = NonNullable<BuildingSpec['build']>;
 /** `cut`: a round corner's own segments, listed as street walls: the shell cutter only follows those, and left the old corner standing */
 const part = (id: string, of: BuildingSpec, roofH: number, build: Build, cut: P2[] = []): BuildingSpec => ({ ...none, faces: cut.slice(0, -1).map((a, i) => ({ a, b: cut[i + 1], kind: 'street' as const })), id, name: `${of.name}, top and signs`, address: of.address, gameId: of.gameId, bbox: of.bbox, collapse: of.collapse, seat: of.seat, tint: of.tint, roofH, build: withFar(build), ownFar: true, proxy: shadowOf(build) });
 /** a sheet-metal blade with its letters stacked, standing out from a front at s */
-export function blade(k: Kit, t: FacadeTools, oy: number, lod: Lod, a: P2, b: P2, s: number, y0: number, y1: number, word: string, ground: V3, ink: V3, wide = 1.35) {
+export function blade(k: Kit, t: FacadeTools, oy: number, lod: Lod, a: P2, b: P2, s: number, y0: number, y1: number, word: string, ground: V3, ink: V3, wide = 1.35, lit = false) {
   const { fr } = t.frameFor(a, b, oy), d0 = 0.5, d1 = d0 + wide, n = word.length, pitch = (y1 - y0 - 0.6) / n; k.f = fr; k.resetState(); k.col = ground; k.box('roofkit', s - 0.13, s + 0.13, y0, y1, d0, d1, ['left', 'right'], 0.95, 0.8);
-  for (const e of [-1, 1]) { const dd = e > 0 ? d1 : d0; k.f = { ox: fr.ox + fr.tx * (s + e * 0.13) + fr.nx * dd, oy: fr.oy, oz: fr.oz + fr.tz * (s + e * 0.13) + fr.nz * dd, tx: -e * fr.nx, tz: -e * fr.nz, nx: e * fr.tx, nz: e * fr.tz }; k.col = ground; k.grime = 0.9; k.wall('roofkit', 0, wide, y0, y1, 0); k.col = ink; k.grime = 1; [...word].forEach((c, i) => { if (c !== ' ') line(k, c, wide / 2, y1 - 0.3 - (i + 0.86) * pitch, 0.012, pitch * 0.72, wide * 0.8, 0.19); }); }
+  for (const e of [-1, 1]) { const dd = e > 0 ? d1 : d0; k.f = { ox: fr.ox + fr.tx * (s + e * 0.13) + fr.nx * dd, oy: fr.oy, oz: fr.oz + fr.tz * (s + e * 0.13) + fr.nz * dd, tx: -e * fr.nx, tz: -e * fr.nz, nx: e * fr.tx, nz: e * fr.tz }; k.col = ground; k.grime = 0.9; k.wall('roofkit', 0, wide, y0, y1, 0); k.col = ink; k.grime = 1; [...word].forEach((c, i) => { if (c === ' ') return; k.col = ink; line(k, c, wide / 2, y1 - 0.3 - (i + 0.86) * pitch, 0.012, pitch * 0.72, wide * 0.8, 0.19); if (lit) tubes(k, c, wide / 2, y1 - 0.3 - (i + 0.86) * pitch, 0.07, pitch * 0.72, wide * 0.8); }); }
   k.f = fr; k.resetState(); if (lod < 2) for (let y = y0 + 1; y < y1; y += 4.5) { k.grime = 0.7; k.bar('iron', [s, y, 0], [s, y, d0], 0.07); for (const e of [-0.9, 0.9]) k.bar('iron', [s + e, y + 0.8, 0], [s, y, d1 * 0.8], 0.03); }
 }
 
@@ -78,7 +78,7 @@ const gilseyTop = part('tl_gilsey_top', gilsey, G_TOP, (k, oy, lod, t) => {
 const BA: P2 = [-141.45, -499.94], BB: P2 = [-166.9, -499.94], BC: P2 = [-169.87, -494.73], BD: P2 = [-160.34, -469.88], BR: P2[] = [BB, [-168.58, -500.32], [-169.79, -499.69], [-170.71, -498.92], [-171.15, -497.27], [-170.83, -495.97], BC];
 const B_H = 49.1, bf = (B_H - 4.6 - 4.1 - 1.9) / 10, B_TINT: BuildingSpec['tint'] = { brick: [0.7, 0.72, 0.76] /* (building research 1: purple-gray in the shade, a duller, darker red-brown) */, limestone: [0.84, 0.82, 0.78], [LIME]: [0.82, 0.8, 0.76], stone: [1.75, 1.95, 2.25], paint: [0.2, 0.24, 0.2], shopfront: [0.55, 0.45, 0.5] };
 const bFloors = (wall: MatKey): FloorSpec[] => [{ kind: 'shop', h: 4.6, mat: 'stone', trim: LIME, courseAbove: 0.3 }, { kind: 'single', h: 4.1, mat: 'limestone', trim: LIME, w: 1.35, sill: 0.8, head: 3.3, surround: false, courseAbove: 0.45 }, ...Array.from({ length: 10 }, (_, i): FloorSpec => ({ kind: 'single', h: bf, mat: i === 9 ? LIME : wall, trim: LIME, w: 1.2, sill: 0.75, head: bf - 0.66, surround: false, ...(i === 8 ? { courseAbove: 0.45 } : i === 1 ? { courseAbove: 0.3 } : {}) }))];
-const bBase = { address: '1186 Broadway', gameId: 3348, collapse: 'faces' as const, seat: [BA, ...BR, BD], tint: B_TINT, heads: 'frame' as const, crown: 'corbel' as const, cornice: { h: 1.9, proj: 1.05, frieze: LIME, corbel: LIME, cap: 'paint' as MatKey }, roofH: B_H, reveal: 0.24, blades: [], phase: 3, lit: litRooms(9) };
+const bBase = { address: '1186 Broadway', gameId: 3348, collapse: 'faces' as const, seat: [BA, ...BR, BD], tint: B_TINT, heads: 'frame' as const, crown: 'corbel' as const, cornice: { h: 1.9, proj: 1.05, frieze: LIME, corbel: LIME, cap: 'paint' as MatKey }, roofH: B_H, reveal: 0.24, blades: [], phase: 3, lit: litRooms(9, 1.35) };
 const breslin: BuildingSpec = { ...bBase, id: 'tl_breslin', name: 'Hotel Breslin', bbox: boxOf([BA, ...BR, BD]), floors: bFloors('brick'),
   faces: [st(BA, BB, { bay: 2.42, shopBay: 4.2, doors: [door(2.68, 3), door(9.8, 6), door(17.02, 13, 1.6)] }), st(BC, BD, { bay: 2.8, shopBay: 4.3, doors: [door(3.32, 4), door(16.63, 8), door(25.69, 2)] })],
   lots: [{ a: [-141.44, -497.55], b: BA, from: 10.6 }, { a: [-119, -470.53], b: [-119.09, -497.56], from: 20 }] };
@@ -103,7 +103,7 @@ function terra(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   const near = (v: number, s: number) => { while (v * s < 0) v += s * 2 * Math.PI; return v % (2 * Math.PI); }, dir = Math.abs(near(am, 1)) < Math.abs(near(da, 1)) ? 1 : -1; da = near(da, dir);
   const parts = [0.45, 1, 0.4, 1, 0.4, 1, 0.45], sum = parts.reduce((a, b) => a + b, 0), at = (v: number): P2 => [cx + Math.cos(a0 + da * v) * R, cz + Math.sin(a0 + da * v) * R], yT = B_H - 1.9; let v0 = 0;
   parts.forEach((e, i) => { const v1 = v0 + e / sum, { fr, L } = t.frameFor(at(v0), at(v1), oy), win = i % 2 === 1, m = L / 2, hw = Math.min(0.56, m - 0.12); v0 = v1; k.f = fr;
-    pierced(k, t, lod, PALE, 0, L, y0, yT, win ? Array.from({ length: 10 }, (_, j) => rect(m - hw, m + hw, y0 + j * bf + sill, y0 + j * bf + head)) : [], { deep: 0.22 }); k.col = PALE.c;
+    pierced(k, t, lod, PALE, 0, L, y0, yT, win ? Array.from({ length: 10 }, (_, j) => rect(m - hw, m + hw, y0 + j * bf + sill, y0 + j * bf + head)) : [], { deep: 0.22, lit: 0.42 }); k.col = PALE.c;
     if (lod < 2) { if (win) for (let j = 1; j < 9; j++) { const ya = y0 + (j - 1) * bf + head, yb = y0 + j * bf + sill; k.grime = 0.62; k.wall(LIME, m - hw + 0.08, m + hw - 0.08, ya + 0.3, yb - 0.3, 0.012); k.grime = 0.95; k.poly(LIME, [[m, ya + 0.38, 0.06], [m + 0.3, (ya + yb) / 2, 0.025], [m, yb - 0.38, 0.06], [m - 0.3, (ya + yb) / 2, 0.025]], [0, 0, 1]); } else { k.grime = 0.95; k.box(LIME, m - 0.2, m + 0.2, y0 + 0.5, y0 + 9 * bf - 0.5, 0, 0.1, ['back']); } }
     for (const y of [y0 + 2 * bf, y0 + 9 * bf]) { k.grime = 0.9; k.box(LIME, -0.04, L + 0.04, y - 0.32, y, 0, 0.22, ['back', 'left', 'right'], 1, 0.5); } k.col = null; });
   k.f = { ox: cx, oy, oz: cz, tx: 1, tz: 0, nx: 0, nz: 1 }; k.resetState(); const seg = lod === 2 ? 10 : 24, up: V3 = [0, 1, 0]; k.col = PALE.c; k.grime = 0.9; k.lathe(LIME, [0, 0, 0], up, [[R, yT], [R + 0.25, yT + 0.45], [R + 0.7, yT + 1.1], [R + 0.95, yT + 1.35], [R + 0.95, yT + 1.6]], seg, [false, true]); k.lathe(LIME, [0, 0, 0], up, [[R - 0.15, yT + 1.6], [R - 0.15, B_H + 2.3], [R + 0.15, B_H + 2.4], [R + 0.15, B_H + 2.65]], seg, [false, true]); k.col = null;
@@ -113,8 +113,8 @@ function terra(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
 }
 const breslinSigns = part('tl_breslin_signs', breslin, B_H + 6, (k, oy, lod, t) => {
   terra(k, oy, lod, t);
-  blade(k, t, oy, lod, BC, BD, 2.6, 11, 33.5, 'HOTEL BRESLIN', [0.05, 0.06, 0.085], [0.62, 0.56, 0.42], 1.6);
-  drawSign(k, oy, lod, t, { a: BC, b: BD, s: 9.5, y: 4.0, w: 17, h: 1.15, lines: ['TICK & TALK WATCHES'], style: 'board', ground: [0.55, 0.53, 0.46], ink: [0.05, 0.05, 0.055] });
+  blade(k, t, oy, lod, BC, BD, 2.6, 11, 33.5, 'HOTEL BRESLIN', [0.05, 0.06, 0.085], [0.62, 0.56, 0.42], 1.6, true);
+  drawSign(k, oy, lod, t, { a: BC, b: BD, s: 9.5, y: 4.0, w: 17, h: 1.15, lines: ['SLOW BY FIVE WATCHES'], style: 'board', ground: [0.55, 0.53, 0.46], ink: [0.05, 0.05, 0.055] });
   if (lod < 2) { k.f = t.frameFor(BC, BD, oy).fr; for (const [a, b] of BR.slice(0, -1).map((p, i) => [p, BR[i + 1]] as [P2, P2])) { const q = t.frameFor(a, b, oy); k.f = q.fr; cresting(k, 0, q.L, 8.7, 0.4, lod); } } // the iron rail over the second floor
 }, BR);
 

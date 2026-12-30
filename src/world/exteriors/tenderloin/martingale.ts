@@ -7,7 +7,7 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { litRooms, mansard, roofOf, shadowOf, tower, withFar, type P2 } from './roofs';
+import { cresting, litRooms, mansard, roofOf, shadowOf, tower, withFar, type P2, type V3 } from './roofs';
 import { strokes, strokeWidth } from '../herald/strokes';
 
 const A: P2 = [-280.8, -780.31], B: P2 = [-271.14, -756.53], C: P2 = [-268.54, -754.14], D: P2 = [-232.87, -754.15], E: P2 = [-243.11, -814.09], F: P2 = [-263.28, -814.09];
@@ -49,11 +49,28 @@ function dress(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
   }
   k.resetState();
 }
+/** a stone gable of two storeys before a great roof: three windows, two over them, a broken pediment with an urn, scrolls at its foot (photographs of LP-1983) */
+function gable(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, a: P2, b: P2, c: number, y0: number) {
+  k.f = t.frameFor(a, b, oy).fr; k.resetState(); k.grime = 0.95; const d = 0.05, pane = (s: number, w: number, y: number, h: number, q: number) => { k.col = [0.1, 0.09, 0.075]; k.wall('paint', s - w - 0.06, s + w + 0.06, y - 0.06, y + h + 0.06, d + 0.006); k.col = null; k.rgb = t.glassRGB(q < 0.4, q, w, q > 0.6 ? h * 0.5 : 99, h); k.uvMap = (u, v) => [u - s, v - y]; k.wall('glass', s - w, s + w, y, y + h, d + 0.012); k.rgb = null; k.uvMap = null; if (lod < 2) { k.box(LIME, s - w - 0.2, s + w + 0.2, y - 0.2, y - 0.04, d, d + 0.18, ['back'], 1, 0.6); k.box('paint', s - w, s + w, y + h * 0.5 - 0.03, y + h * 0.5 + 0.03, d + 0.01, d + 0.05, ['back']); } };
+  k.box(LIME, c - 2.7, c + 2.7, y0, y0 + 3.9, -3, d, ['back', 'bottom'], 1, 0.75); k.box(LIME, c - 1.9, c + 1.9, y0 + 3.9, y0 + 6.5, -3.4, d, ['back', 'bottom'], 1, 0.75);
+  for (const [w, y, p] of [[2.85, y0 + 3.7, 0.3], [2.05, y0 + 6.5, 0.34]]) { k.grime = 0.9; k.box(LIME, c - w, c + w, y, y + 0.26, -3, d + p, ['back'], 1, 0.5); }
+  for (const [i, s] of [-1.6, 0, 1.6].entries()) pane(c + s, 0.52, y0 + 0.75, 2.35, Math.abs(Math.sin(c * 3.3 + i * 5.1))); for (const s of [-0.8, 0.8]) pane(c + s, 0.48, y0 + 4.45, 1.6, Math.abs(Math.sin(c * 1.7 + s * 4)));
+  if (lod < 2) for (const s of [-2.4, -0.8, 0.8, 2.4]) k.box(LIME, c + s - 0.16, c + s + 0.16, y0 + 0.2, y0 + 3.7, d, d + 0.2, ['back', 'top', 'bottom'], 1, 0.7);
+  // the pediment, open in the middle
+  k.grime = 0.95; const yp = y0 + 6.76; for (const e of [-1, 1]) { const p: V3[] = [[c + e * 2.05, yp, d + 0.25], [c + e * 0.5, yp, d + 0.25], [c + e * 0.5, yp + 0.95, d + 0.25]]; k.poly(LIME, e > 0 ? [p[1], p[0], p[2]] : p, [0, 0, 1]); const q0: V3[] = [[c + e * 2.05, yp, d + 0.25], [c + e * 0.5, yp + 0.95, d + 0.25]], q1: V3[] = q0.map(([x, y]) => [x, y, -2.6]); k.strip(LIME, q0, q1, true); k.poly(LIME, [[c + e * 0.5, yp, -2.6], [c + e * 0.5, yp, d + 0.25], [c + e * 0.5, yp + 0.95, d + 0.25], [c + e * 0.5, yp + 0.95, -2.6]], [-e, 0, 0], 0.6);
+    const sc: V3[] = [[c + e * 2.7, y0 + 3.96, d], [c + e * 1.9, y0 + 3.96, d], [c + e * 1.9, y0 + 5.3, d], [c + e * 2.15, y0 + 4.5, d]]; k.poly(LIME, e > 0 ? [sc[1], sc[0], sc[3], sc[2]] : sc, [0, 0, 1]); }
+  if (lod < 2) { k.box(LIME, c - 0.24, c + 0.24, yp, yp + 0.4, -0.3, d + 0.18, ['bottom']); k.lathe(LIME, [c, yp + 0.4, -0.06], [0, 1, 0], [[0.12, 0], [0.32, 0.35], [0.36, 0.65], [0.16, 0.95], [0.2, 1.05], [0.02, 1.5]], 10, [false, false]); }
+  k.resetState();
+}
 const top: BuildingSpec & { build: NonNullable<BuildingSpec['build']> } = { id: 'tl_martingale_top', name: 'Hotel Martingale, roof and signs', address: main.address, gameId: 3690, bbox: main.bbox, seat: LOT, tint: main.tint, floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [], roofH: TOP + 5,
   build: (k, oy, lod, t) => {
-    const y0 = WALL + CORN, run = [A, B, C, D], q = mansard(k, oy, lod, t, run, y0, MANS, 1.7, { every: 3.9, rows: 2, w: 2.0, tall: 2.6, skip: (e) => e === 1 }), r = mansard(k, oy, lod, t, [E, F], y0, MANS, 1.7, { every: 3.7, rows: 2, w: 2.0, tall: 2.6 });
+    const y0 = WALL + CORN, run = [A, B, C, D], q = mansard(k, oy, lod, t, run, y0, MANS, 1.7, { every: 3.9, rows: 2, w: 2.0, tall: 2.6, skip: (e, s) => e === 1 || (e === 0 ? s > 0.4 && s < 8.8 : s > 9.4 && s < 21.6) }), r = mansard(k, oy, lod, t, [E, F], y0, MANS, 1.7, { every: 3.7, rows: 2, w: 2.0, tall: 2.6 });
     const L = (a: P2, b: P2) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-    tower(k, oy, lod, t, B, C, -1.1, L(B, C) + 1.1, y0, MANS + 3.2, { deep: 5.6, draw: 0.9 }); tower(k, oy, lod, t, C, D, 28.4, 35.2, y0, MANS + 2, { draw: 0.9 }); tower(k, oy, lod, t, A, B, 0.3, 6.2, y0, MANS + 2, { draw: 0.9 });
+    tower(k, oy, lod, t, B, C, -0.9, L(B, C) + 0.9, y0, MANS + 0.5, { deep: 5.6, draw: 1.5 }); /* (the corner is no higher than the roof beside it) */
+    // the two great square roofs, steep, cut off flat, a crest on top: one over the middle of W 32nd, one at Broadway's south end; before each a stone gable of two storeys, chimneys beside them
+    for (const [a, b, s0, s1, h, deep, c, chim] of [[C, D, 9.6, 21.4, MANS + 7.4, 9.5, 15.5, [8.6, 22.4]], [A, B, 0.6, 8.6, MANS + 5.8, 8, 4.6, [9.6]]] as [P2, P2, number, number, number, number, number, number[]][]) {
+      tower(k, oy, lod, t, a, b, s0, s1, y0, h, { deep, draw: 2.5, dormer: false }); cresting(k, s0 + 2.5, s1 - 2.5, y0 + h + 0.4, -2.5, lod); gable(k, oy, lod, t, a, b, c, y0);
+      for (const x of chim) { k.f = t.frameFor(a, b, oy).fr; k.resetState(); k.grime = 0.85; k.box('brick_soot', x - 0.55, x + 0.55, y0 + 1.5, y0 + MANS + 3.4, -3.4, -1.9, ['bottom'], 0.95, 0.7); k.box(LIME, x - 0.68, x + 0.68, y0 + MANS + 3.4, y0 + MANS + 3.75, -3.53, -1.77, [], 1, 0.6); } }
     k.resetState(); roofOf(k, [...q, LOT[4], LOT[5], ...r, ...LOT.slice(8)], oy + TOP - 0.1);
     // two stone balconies round the street fronts, at the fifth and the fourteenth floor
     for (const y of [4.9 + 3 * 4.1, WALL - 3.65]) for (const [a, b] of [[A, B], [B, C], [C, D], [E, F]]) {
@@ -63,9 +80,9 @@ const top: BuildingSpec & { build: NonNullable<BuildingSpec['build']> } = { id: 
     }
     dress(k, oy, lod, t);
     // the roof sign over 32nd St: red sheet-metal letters on an iron frame, a neon tube down each
-    const f = t.frameFor(C, D, oy), m = 15.5, h = 2.5, y = TOP + 1.3, d = -3.2; k.f = f.fr; k.resetState(); k.col = [0.36, 0.05, 0.04]; letters(k, 'roofkit', 'HOTEL MARTINGALE', m, y, d, h, 0.1, lod ? 2 : 0, 0.12);
-    { const T = 'HOTEL MARTINGALE', w = strokeWidth(T, h - 0.2), wide = 25.5; k.col = [0.95, 0.12, 0.06]; k.uvMap = () => [0, 2500]; strokes(T, h - 0.2, 0.09, (c) => k.poly('globe', c.map(([u, v]) => [m + (u - w / 2) * (wide / w), y + 0.1 + v, d + 0.16] as [number, number, number]), [0, 0, 1])); k.uvMap = null; }
-    k.resetState(); k.grime = 0.8; if (lod < 2) { for (const yy of [y - 0.1, y + h + 0.1]) k.bar('iron', [m - 13.5, yy, d - 0.06], [m + 13.5, yy, d - 0.06], 0.09); for (let s = m - 13; s <= m + 13; s += 3.25) { k.bar('iron', [s, TOP - 0.2, d - 0.06], [s, y + h + 0.1, d - 0.06], 0.08); k.bar('iron', [s, TOP - 0.2, d - 2], [s, y + h * 0.8, d - 0.08], 0.06); } }
+    const f = t.frameFor(C, D, oy), m = 28.9, h = 1.9, y = TOP + 1.1, d = -3.2; /* (east of the great roof) */ k.f = f.fr; k.resetState(); k.col = [0.36, 0.05, 0.04]; letters(k, 'roofkit', 'HOTEL MARTINGALE', m, y, d, h, 0.1, lod ? 2 : 0, 0.12);
+    { const T = 'HOTEL MARTINGALE', w = strokeWidth(T, h - 0.2), wide = 12.2; k.col = [0.95, 0.12, 0.06]; k.uvMap = () => [0, 2500]; strokes(T, h - 0.2, 0.09, (c) => k.poly('globe', c.map(([u, v]) => [m + (u - w / 2) * (wide / w), y + 0.1 + v, d + 0.16] as [number, number, number]), [0, 0, 1])); k.uvMap = null; }
+    k.resetState(); k.grime = 0.8; if (lod < 2) { for (const yy of [y - 0.1, y + h + 0.1]) k.bar('iron', [m - 6.3, yy, d - 0.06], [m + 6.3, yy, d - 0.06], 0.09); for (let s = m - 6.2; s <= m + 6.3; s += 3.1) { k.bar('iron', [s, TOP - 0.2, d - 0.06], [s, y + h + 0.1, d - 0.06], 0.08); k.bar('iron', [s, TOP - 0.2, d - 2], [s, y + h * 0.8, d - 0.08], 0.06); } }
   } };
 top.proxy = shadowOf(top.build); top.build = withFar(top.build); top.ownFar = true;
 export const MARTINGALE: BuildingSpec[] = [main, top];

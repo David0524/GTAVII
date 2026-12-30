@@ -79,7 +79,7 @@ export const DESCRIBED: Record<number, Described> = {
   2964: { up: 4, n: 2, wall: 'brown', p: 1.9, crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 1: { wall: 'darkpaint' } } },
   508: { up: 4, n: 2, wall: 'stone', k: 'triple', p: 0.55, crown: 'parapet', heads: 'lintel', at: { 1: { sill: 0.45, head: 0.4 } } }, 1774: { up: 4, n: 2, wall: 'stone', k: 'triple', p: 0.55, crown: 'parapet', heads: 'lintel' },
   1600: { up: 3, n: 1, wall: 'tan', k: 'triple', p: 2.6, crown: 'parapet', heads: 'brick' },
-  4356: { up: 3, n: 10, wall: 'tan', k: 'triple', p: 0.75, crown: 'parapet', piers: true },
+  4356: { up: 3, n: 10, wall: 'tan', k: 'triple', p: 0.75, crown: 'parapet', trim: 'dark', piers: true },
   // W 30th to W 31st (block 832)
   3975: LOFT(4, 16, 'buffgray', { k: 'single', p: 1.5, piers: undefined, crown: 'parapet' }),
   1227: { up: 4, n: 14, wall: 'dark', p: 1.9, crown: 'parapet', heads: 'brick' },
@@ -101,7 +101,7 @@ export const DESCRIBED: Record<number, Described> = {
   553: { up: 3, n: 1, wall: 'dark', k: 'triple', p: 1.1, sill: 0.55, crown: 'bracket', trim: 'dark' },
   // W 31st to W 32nd (block 833)
   2295: { up: 3, n: 7, wall: 'cream', p: 1.7, crown: 'corbel', heads: 'lintel', at: { 1: { k: 'triple', p: 0.5 } } },
-  954: { up: 2, n: 1, wall: 'graystone', k: 'triple', p: 1.1, sill: 0.6, crown: 'parapet', belt: 0.24 },
+  954: { up: 3, n: 1, wall: 'graystone', k: 'triple', p: 1.1, sill: 0.55, head: 0.75, crown: 'parapet', belt: 0.24 },
   919: LOFT(4, 16, 'buffgray', { k: 'single', p: 1.7, piers: undefined, at: { 2: { belt: 0.42 }, 8: { belt: 0.36 }, [-2]: { belt: 0.36 } } }),
   1515: { up: 10, n: 2, wall: 'graystone', k: 'triple', p: 0.75, crown: 'corbel', piers: true, at: { 1: { belt: 0.42 }, [-2]: { k: 'arched', p: 1.5, belt: 0.36 } } }, 1564: { up: 9, n: 2, wall: 'graystone', k: 'triple', p: 0.75, crown: 'corbel', piers: true, at: { 1: { belt: 0.42 }, [-2]: { k: 'arched', p: 1.7, belt: 0.36 } } },
   938: { up: 11, n: 2, wall: 'stone', k: 'triple', p: 1.3, crown: 'corbel', piers: true, at: { 1: { wall: 'darkiron', belt: 0.42 } } },
@@ -120,7 +120,7 @@ export const DESCRIBED: Record<number, Described> = {
   1010: { up: 5, n: 1, wall: 'creamstone', k: 'triple', p: 2.0, crown: 'corbel', heads: 'lintel' },
   854: LOFT(3, 11, 'dark', { k: 'single', p: 1.5, piers: undefined, at: { ...BASE('stone'), 3: { belt: 0.3 }, 4: { belt: 0.3 } } }),
   // (1361, 954, 1215: also seen in the 2026 photograph of 1261 Broadway beside them; above the shops confidence B)
-  1361: { up: 7, n: 3, wall: 'creamstone', k: 'triple', p: 1.7, sill: 0.9, crown: 'corbel', at: { [-2]: { belt: 0.4 }, [-1]: { k: 'arched', p: 2.2, sill: 0.35 } } },
+  1361: { up: 7, n: 3, wall: 'marble', k: 'triple', p: 1.7, sill: 0.95, crown: 'corbel', belt: 0.34, at: { [-2]: { belt: 0.5 }, [-1]: { k: 'arched', p: 2.2, sill: 0.35 } } },
   1215: { up: 6, n: 11, wall: 'cream', p: 1.45, crown: 'parapet', heads: 'lintel', at: { 1: { belt: 0.4 } } },
   // W 32nd to W 33rd (block 834)
   1801: LOFT(5, 11, 'stone', { piers: undefined, heads: 'frame', at: BASE('granite', 1, 3) }),

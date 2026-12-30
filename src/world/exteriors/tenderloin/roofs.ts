@@ -87,4 +87,4 @@ export const withFar = (build: NonNullable<BuildingSpec['build']>, least = 0.5):
   k.rgb = null; k.uvMap = null;
 };
 /** rooms lit after dark in a hotel or a house of flats, storey by storey (BuildingSpec.lit): about a third, never the same on two floors running */
-export const litRooms = (seed: number): number[] => [0.21, ...Array.from({ length: 16 }, (_, i) => { const v = Math.sin((seed + i) * 12.9898) * 43758.5453; return +(0.22 + 0.24 * (v - Math.floor(v))).toFixed(2); })];
+export const litRooms = (seed: number, more = 1): number[] => [0.21, ...Array.from({ length: 16 }, (_, i) => { const v = Math.sin((seed + i) * 12.9898) * 43758.5453; return +((0.22 + 0.24 * (v - Math.floor(v))) * more).toFixed(2); })];
