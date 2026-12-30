@@ -35,7 +35,7 @@ export function painted(k: Kit, L: number, y0: number, y1: number, lines: string
   if (lod < 2) for (let i = 0; i < 9; i++) { const a = 1 + rnd() * (L - 5); runs(k, a, a + 1.5 + rnd() * 2.5, y1 + 1 - rnd() * 6, 6 + rnd() * 14, 0.5, 0.1); }
 }
 export function rowSigns(row: BuildingSpec): BuildingSpec | null {
-  const R = ROW_SIGNS[row.gameId]; if (!R) return null; row.ownSigns = true; row.stocked = (k, a, b, h, bay, door, salt) => { begin(k, LOD as Lod, null as never, row.gameId + bay); pasted(k, a - 0.275, row.gameId + bay * 5); stock(k, a, b, h, goodsOf(R.signs[bay % R.signs.length][0].join(' ')), door, (salt + bay * 0.317) % 1, LOD as Lod); };
+  const R = ROW_SIGNS[row.gameId]; if (!R) return null; row.ownSigns = true; row.stocked = (k, a, b, h, bay, door, salt) => { begin(k, LOD as Lod, null as never, row.gameId + bay); pasted(k, a - 0.275, row.gameId + bay * 5, 1); stock(k, a, b, h, goodsOf(R.signs[bay % R.signs.length][0].join(' ')), door, (salt + bay * 0.317) % 1, LOD as Lod); };
   const faces = row.faces.filter((f) => f.a[1] < -1524 && f.a[1] > -1570 && Math.abs(f.b[0] - f.a[0]) > 4 && Math.abs(f.b[1] - f.a[1]) < 4), sh = row.floors[0].h, pts = row.faces.flatMap((f) => [f.a, f.b]);
   const all = R.painted ? [...faces, R.painted] : faces, xs = all.flatMap((f) => [f.a[0], f.b[0]]), zs = all.flatMap((f) => [f.a[1], f.b[1]]);
   return { id: `signs${row.gameId}`, name: `${row.name}, signs`, address: row.address, gameId: row.gameId, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: sh, reveal: 0, seat: pts, faces: [],
