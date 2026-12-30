@@ -10,10 +10,13 @@ function rig(o: { at?: { x: number; z: number } | null; inCar?: boolean; interio
   const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => st, objective: (h: { target?: { label?: string } } | null) => { if (h?.target) w.marks.push(h.target.label); }, notify() {}, discover() {}, addMoney() {}, missionEnd() {},
     loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.augie', text: 'Hold on.' }] }), say: async () => { w.said++; }, stage: () => () => {}, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.augie' }] }), stagedAt: () => (w.at ? { ...w.at, y: 0 } : null), nameOf: () => 'Augie' } as unknown as MissionHost;
   const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); rt.begin(def);
-  return { p, w, run: async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } } };
+  return { p, w, rt, run: async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } } };
 }
 test('it waits, with the marker on him, and begins when the player is there', async () => {
   const r = rig({}); await r.run(20); assert.equal(r.w.said, 0); assert.deepEqual(r.w.marks, ['Augie']); r.p.x = 14; await r.run(2); assert.equal(r.w.said, 0, 'six metres off is not a talk'); r.p.x = 17.2; await r.run(2); assert.equal(r.w.said, 1);
+});
+test('whom he is to talk to is marked, and the key begins it though he stands no nearer (M1: Mrs. Pruitt three metres off, half a minute of nothing)', async () => {
+  const r = rig({}); await r.run(3); assert.deepEqual([r.rt.wantsTalk?.label, r.rt.wantsTalk?.d], ['Talk to Augie', 20]); r.p.x = 16; await r.run(1); assert.equal(r.rt.wantsTalk?.d, 4); assert.equal(r.w.said, 0); assert.ok(r.rt.talkNow()); await r.run(1); assert.equal(r.w.said, 1); assert.equal(r.rt.wantsTalk, null); assert.equal(r.rt.talkNow(), false);
 });
 test('from a car he need not get out; indoors nothing changes', async () => {
   const c = rig({ at: { x: 10, z: 0 }, inCar: true }); await c.run(4); assert.equal(c.w.said, 1); const f = rig({ at: { x: 10, z: 0 } }); await f.run(4); assert.equal(f.w.said, 0); const i = rig({ interior: 'hero' }); await i.run(4); assert.equal(i.w.said, 1);

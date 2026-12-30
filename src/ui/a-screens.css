@@ -446,6 +446,8 @@ body.touch .u-choices { padding-bottom: 0; } body.touch .u-choices .ch-list { wi
 .u-wait .ts-hero h2 small { font-size: .32em; letter-spacing: 0; color: var(--dim); margin-left: 10px; }
 .u-gap .ts-hero h2 { font-size: clamp(56px, 5.6vw, 96px); white-space: nowrap; }
 .u-wait .ts-line { margin: 6px 0 0; font: 400 13.5px var(--f-ui); color: var(--dim); }
+.u-wait .ts-free { display: grid; justify-items: start; gap: 2px; margin: 10px 0 0 -12px; } .u-wait .ts-free:empty { display: none; }
+.u-wait .ts-card .ts-place { min-height: 36px; padding: 6px 12px; font: 400 15px/1.3 var(--f-ui); letter-spacing: 0; text-transform: none; text-align: left; background: none; }
 .u-wait .ts-btns { display: grid; gap: 4px; margin: 0; justify-content: stretch; }
 .u-wait .ts-big { min-height: 52px; min-width: 200px; font: 700 13px var(--f-cond); letter-spacing: .14em; }
 .u-wait .ts-card .u-btn { color: var(--cream); border: 0; } .u-wait .ts-card .u-btn.primary { color: #111; }

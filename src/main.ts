@@ -1917,7 +1917,9 @@ async function main() {
     // the engine's own use-slot prompts (a shop's door, an elevator, a bed or a wait spot) win over gameplay's: UI draws
     // whatever this returns, so a prompt held only here never reached the screen (board 16)
     useHold: () => (oneBtn.progress > 0 ? { progress: oneBtn.progress, main: '', alt: null } : gp?.g.useHold() ?? null), // (the ring round the key while it is held toward the second verb: nobody had handed it over)
-    interactable: () => (elevPrompt && !driving?.driving ? { verb: 'use', label: elevPrompt, keyAction: 'use' } : (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null) as never,
+    talkMark: () => { const w = missions?.wantsTalk; return w && !talkHere ? { x: w.x, y: w.y, z: w.z } : null; },
+    placeAt: (ref: string) => missions?.resolve(ref) ?? null,
+    interactable: () => (elevPrompt && !driving?.driving ? { verb: 'use', label: elevPrompt, keyAction: 'use', ...(talkHere && missions?.wantsTalk ? { worldPos: [missions.wantsTalk.x, missions.wantsTalk.y + 1.3, missions.wantsTalk.z] } : {}) } : (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null) as never,
     /** UI: the screening cutscene drives the Velvet Moon's screen (setPlaying(false) for the beam off, setSource for the film) */
     interiorScreen: (interiorId: string) => interiors?.screen(interiorId) ?? null,
     /** UI 5571aab5: has a side mission been finished (the screening plays its full version when the lost husband is) */
@@ -2488,9 +2490,9 @@ async function main() {
   let meleeHeld = 0, meleeHeavyDone = false, carSyncT = 0;
   let elevFrozen = false, elevT = 0, elevHum: { stop(): void } | null = null;
   // beds and waits (gameplay request 24): an interiors bed/wait marker within reach shares the elevator's use slot
-  let restSpot: RestSpot | null = null, restAtHome = false, restBusy = false;
+  let restSpot: RestSpot | null = null, restAtHome = false, restBusy = false, talkHere = false;
   let rungsAt: LadderRun | null = null, switchAt = false, onRungs = false;
-  const useElevOrRest = () => { if (shutAt) return; elevPrompt = null; if (switchAt) { switchAt = false; missions?.useDone(); } else if (rungsAt) { player.climbLadder(rungsAt); rungsAt = null; } else if (stool && !shopSpot) { sitDown(); stool = null; } else if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
+  const useElevOrRest = () => { if (talkHere) { talkHere = false; elevPrompt = null; missions?.talkNow(); return; } if (shutAt) return; elevPrompt = null; if (switchAt) { switchAt = false; missions?.useDone(); } else if (rungsAt) { player.climbLadder(rungsAt); rungsAt = null; } else if (stool && !shopSpot) { sitDown(); stool = null; } else if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) { if (!missions?.waitHere()) uiRef.ui?.show('sleep'); } else elevators.use(); };
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
 
@@ -2786,6 +2788,8 @@ async function main() {
           if (shutAt && !shopSpot) elevPrompt = closedSign(shutAt); else shutAt = null;
           if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
           if (talkOn || player.onLadder || meal.at) { stool = null; elevPrompt = sitPrompt = shutAt = null; restSpot = null; shopSpot = null; rungsAt = null; switchAt = false; } // nothing to press while he is spoken to
+          // whom the job sends him to is before him: that first, whatever else can be done here (Mrs. Pruitt stood three metres off for half a minute, and nothing said so)
+          { const w = missions?.wantsTalk; talkHere = !!w && w.d < 4.5 && !inCar && !talkOn && !player.onLadder && !meal.at; if (talkHere) { elevPrompt = w!.label; stool = null; sitPrompt = shutAt = null; restSpot = null; shopSpot = null; rungsAt = null; switchAt = false; } }
         }
         if (elevPrompt) carPrompt = null;
       }

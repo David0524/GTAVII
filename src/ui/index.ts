@@ -172,6 +172,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const endRoll = new EndRoll(input, host, extras.cutscenesSeen);
   const modals: Modal[] = [endRoll, shop, cart, travel, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, gapPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
+  waitPrompt.onPlace = (at) => { const p = host.player(); o.model.setWaypoint(at, { x: p.x, z: p.z, inVehicle: p.inVehicle }); };
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
 
