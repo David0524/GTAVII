@@ -14,7 +14,7 @@ import { HairNodeMaterial } from './hairLighting';
 import { eyeIsland, eyeColour } from '../heads/eyeUV';
 import {
   attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If,
-  mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, log2,
+  mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, cameraWorldMatrix, log2,
   dFdx, dFdy, positionView, cameraViewMatrix, reflect, vec4, sqrt, normalViewGeometry, cross, sign, modelViewMatrix, tangentLocal,
   frontFacing, output,
 } from 'three/tsl';
@@ -245,7 +245,9 @@ export function surfaceNodes(tint?: (col: any) => any) {
         c.assign(eyeC.mul(lid));
       }
     });
-    If(kind.equal(KIND.lens), () => { c.assign(mix(vec3(0.55, 0.6, 0.6), vec3(0.02, 0.02, 0.015), m0.x)); });
+    If(kind.equal(KIND.lens), () => { // (dark glass mirrors what is before it: sky above, a pale band where street meets sky, dark below; flat gray it read as a disk of card)
+      const ry: any = (positionViewDirection as any).negate().reflect(normalViewGeometry).transformDirection(cameraWorldMatrix).y;
+      c.assign(mix(vec3(0.55, 0.6, 0.6), vec3(0.016, 0.017, 0.014).add(vec3(0.15, 0.17, 0.19).mul(smoothstep(0.02, 0.55, ry))).add(vec3(0.1, 0.095, 0.085).mul(smoothstep(-0.12, 0.0, ry)).mul(smoothstep(0.16, 0.03, ry))), m0.x)); });
     If(kind.equal(KIND.paper), () => { // newsprint: text columns on light paper
       const cols = step(0.08, fract(p.x.mul(40))).mul(step(0.5, fract(p.y.mul(400)))).mul(step(0.3, nMid));
       c.assign(mix(cA, cB, cols.mul(m1.y.greaterThan(0.15).select(0.55, 0))));

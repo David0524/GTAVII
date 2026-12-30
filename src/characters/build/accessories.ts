@@ -259,7 +259,8 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
       if (g.kind === 'aviator') ry = h * (Math.sin(a) < 0 ? 1.15 : 0.8);
       if (g.kind === 'half') ry = Math.sin(a) > 0 ? h * 0.22 : h * 0.72;
       if (g.kind === 'catEye' && Math.sin(a) > 0) ry = h * (1 + 0.35 * Math.max(0, Math.cos(a) * Math.sign(eye[0])));
-      return [cx + Math.cos(a) * (w + grow), cy + Math.sin(a) * (ry + grow), zf - Math.abs(Math.cos(a)) * 0.006];
+      const nose = g.kind === 'aviator' ? 1 - 0.14 * Math.max(0, -Math.sin(a)) * Math.max(0, -Math.cos(a) * Math.sign(eye[0])) : 1; // (a drop: cut away beside the nose)
+      return [cx + Math.cos(a) * (w * nose + grow), cy + Math.sin(a) * (ry + grow), zf - Math.abs(Math.cos(a)) * 0.006];
     };
     // rim as a flat ring band + lens disc
     const base = mb.count, i0 = mb.indexCount;
@@ -275,8 +276,9 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
     // clear lenses are left out (an opaque material can't show the eye through them); tinted ones are drawn
     if (g.tint >= 0.25) {
       const lb = mb.count, li0 = mb.indexCount;
-      const ctr = mb.vertex([cx, cy, zf - 0.001], [0, 0, 1], sj, sw, lensM);
-      for (let i = 0; i <= seg; i++) mb.vertex(pt((i / seg) * Math.PI * 2, 0.0005), [0, 0, 1], sj, sw, lensM);
+      // (a lens is a piece of a ball: it bulges two millimetres and its mirror picture bends)
+      const ctr = mb.vertex([cx, cy, zf + 0.0012], [0, 0, 1], sj, sw, lensM);
+      for (let i = 0; i <= seg; i++) { const q = pt((i / seg) * Math.PI * 2, 0.0005), nx = (q[0] - cx) / 0.055, ny = (q[1] - cy) / 0.055, nl = Math.hypot(nx, ny, 1); mb.vertex(q, [nx / nl, ny / nl, 1 / nl], sj, sw, lensM); }
       for (let i = 0; i < seg; i++) { mb.tri(ctr, lb + 1 + i, lb + 2 + i); }
       void li0;
     }

@@ -94,8 +94,8 @@ export function propsFromText(text: string): string[] {
  *  undershirt (the written people, persons.ts; the cast's sheets are still read the loose way). */
 /** the pair of glasses a sheet describes (everyone wore the same brown horn-rims) */
 export function glassesFrom(t: string): Outfit['glasses'] {
-  if (/sunglasses|shades|dark glasses/.test(t)) return { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.12 };
-  if (/tinted glasses/.test(t)) return { kind: 'aviator', frame: '#9a9a98', tint: 0.4, scale: 1.1 };
+  if (/sunglasses|shades|dark glasses/.test(t)) return { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 0.96 };
+  if (/tinted glasses/.test(t)) return { kind: 'aviator', frame: '#9a9a98', tint: 0.4, scale: 0.96 };
   if (/cat-?eye (glasses|frames)/.test(t)) return { kind: 'catEye', frame: /red lipstick/.test(t) ? '#16110f' : '#4d1a22', tint: 0, scale: /red lipstick/.test(t) ? 1.12 : 0.95 };
   if (/half-?glasses|half-?moon|reading glasses/.test(t)) return { kind: 'half', frame: /gold hoops/.test(t) ? '#b08a3a' : /half-/.test(t) ? '#9a9a98' : '#1c1816', tint: 0, scale: 1 };
   if (/wire-?rim/.test(t)) return { kind: 'clear', frame: '#9a9a98', tint: 0, scale: 0.92 };
