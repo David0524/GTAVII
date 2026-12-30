@@ -19,4 +19,15 @@ The dry side had about four cars more in view (22 against 18), so rain is if any
 ## High
 
 This tip against c96fa64fc, both in rain, 24 frames a side: frame +0.4% (-0.6 to +1.9), main thread -0.1% (-2.9 to +2.5). No difference; the cheaper haze is a gain on Low only.
-Rain against dry, and haze against three's plain fog (`air=0`): the first runs died for lack of memory; repeated one camera at a time, figures follow.
+One camera a run (two at once died for lack of memory), 16 frames a side, three rounds:
+
+| what | camera | frame | day | night |
+|---|---|---|---|---|
+| rain, against dry | (-29,-42) | +7.1% (+3.0 to +11.7) | +10.0% (+5.4 to +15.9) | +0.7% (-7.7 to +10.3) |
+| rain, against dry | (-29,-100) | +6.2% (+0.9 to +16.0) | +19.6% (+16.0 to +24.8) | -0.9% (-4.0 to +0.8) |
+| haze, against three's plain fog (`air=0`), in rain | (-29,-42) | -0.1% (-1.6 to +5.8) | +5.8% (-3.5 to +8.5) | -0.8% (-2.9 to +3.1) |
+| haze, against three's plain fog, in rain | (-29,-100) | -1.3% (-2.6 to +0.1) | -3.0% (-4.5 to -1.4) | +0.4% (-1.3 to +4.4) |
+
+- Haze on High costs no more than plain fog, as far as this can tell.
+- Rain on High costs nothing measurable at night, but 10 to 20% of the frame by day. What makes the day dear is not split yet. The cars in view differ (27 in rain against 31 dry at
+  the first camera, 17.5 against 14 at the second), in opposite directions, so they don't explain it. Second camera: in one rain block of six a shader link was still pending afterwards; no front was missing.
