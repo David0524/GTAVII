@@ -78,7 +78,7 @@ function delphine(): CharacterBuild {
     o.bottom = { kind: 'skirt', rise: 0, flare: 0.07, length: 0.03, fit: 0.006, fabric: jersey, belt: null };
     o.shoes = { kind: 'pump', color: LEATHER.black, color2: '#1a1614', sole: 0.012, heel: 0.04, wear: 0.3 };
     o.props = ['shoulderBag']; o.bagColor = '#5a3422';
-    o.modelled = HUNG ? { id: new URLSearchParams(globalThis.location?.search ?? '').get('leaddress') ?? 'mh_h_shirtwaist', style: { skirt: 1 } } : { id: 'mh_delphine_dress', style: { skirt: 1 } }; // (before: a sleeveless jersey shift of Toigo's, CC0)
+    o.modelled = HUNG ? { id: new URLSearchParams(globalThis.location?.search ?? '').get('leaddress') ?? 'mh_delphine_dress74', style: { skirt: 1 } } : { id: 'mh_delphine_dress', style: { skirt: 1 } }; // (before: a sleeveless jersey shift of Toigo's, CC0)
     return o;
   };
   const act2 = (): Outfit => {
@@ -123,7 +123,7 @@ function nick(): CharacterBuild {
   const suit = (color: string, rumpled = 0) => fab(color, { rough: 0.65, sheen: 0.12, fade: 0.05, dirt: 0.03 + rumpled * 0.2 });
   const act2 = (): Outfit => {
     const o = blank(31, 1, 51);
-    const s = suit('#1e2638');
+    const s = suit('#333b50'); // (dark navy wool gives back 4 to 6 % of the light; #1e2638, 1.9 %, was black by day)
     o.top = { kind: 'dressShirt', sleeve: 1.97, collar: 'spread', collarPoint: 0.11, open: 0, tucked: true, fit: 0.008, fabric: fab('#e8e0cc', { fade: 0.02, sheen: 0.15 }) };
     o.bottom = { kind: 'trousers', rise: 0.01, flare: 0.02, length: 2.07, fit: 0.02, fabric: s, belt: fab(LEATHER.oxblood, { rough: 0.4, sheen: 0.3 }) };
     o.outer = { kind: 'suitJacket', length: 0.28, lapel: 0.115, open: 0, sleeve: 1.97, belted: false, fabric: s };
@@ -134,7 +134,7 @@ function nick(): CharacterBuild {
     return o;
   };
   const act3 = (): Outfit => { const o = act2(); o.outer!.fabric = o.bottom.fabric = suit(CLOTH.charcoal, 1); o.tie = null; o.top.open = 2; o.modelled = { id: 'mh_nick_suit_charcoal_open', style: { close: 1, flare: 0.003, lapel: 1.7, vDepth: 0.03, collarPoint: 0.018 } }; return o; };
-  const act3Closing = (): Outfit => { const o = act2(); o.outer!.fabric = o.bottom.fabric = suit(CLOTH.charcoal); o.modelled = { id: 'mh_nick_suit_charcoal', style: { close: 1, flare: 0.003, lapel: 1.7, vDepth: 0.03, collarPoint: 0.018 } }; return o; };
+  const act3Closing = (): Outfit => { const o = act2(); o.outer!.fabric = o.bottom.fabric = suit(CLOTH.charcoal); if (!HUNG) o.modelled = { id: 'mh_nick_suit_charcoal', style: { close: 1, flare: 0.003, lapel: 1.7, vDepth: 0.03, collarPoint: 0.018 } }; return o; };
   const epilogue = (): Outfit => { const o = act3Closing(); o.outer = { kind: 'overcoat', length: 0.62, lapel: 0.11, open: 0.5, sleeve: 1.97, belted: false, fabric: fab(CLOTH.camel) }; return o; };
   return { appearance, outfit: act2(), wardrobeSets: { act1: act2, act2, act3, act3_closing: act3Closing, epilogue, default: act2 } };
 }

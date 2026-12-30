@@ -279,19 +279,6 @@
    ]
   },
   {
-   "id": "mh_h_shirt_tie",
-   "source": "own cut and drape (tools/characters/drape), trousers too",
-   "kind": "mh",
-   "licence": "own work of this project; no outside asset",
-   "bytes": 264944,
-   "tris": 6341,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
    "id": "mh_h_bowtie",
    "source": "own cut and drape (tools/characters/drape), trousers too",
    "kind": "mh",
@@ -311,19 +298,6 @@
    "licence": "own work of this project; no outside asset",
    "bytes": 276304,
    "tris": 6637,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
-   "id": "mh_h_longshirt_tie",
-   "source": "own cut and drape (tools/characters/drape), trousers too",
-   "kind": "mh",
-   "licence": "own work of this project; no outside asset",
-   "bytes": 283788,
-   "tris": 6834,
    "ktx2": [
     "c",
     "n",
@@ -565,12 +539,38 @@
    ]
   },
   {
-   "id": "mh_nick_navy",
-   "source": "own cut and drape (tools/characters/drape)",
+   "id": "mh_h_shirt_tie",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
    "kind": "mh",
    "licence": "own work of this project; no outside asset",
-   "bytes": 475120,
-   "tris": 12104,
+   "bytes": 310228,
+   "tris": 7715,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_longshirt_tie",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 322868,
+   "tris": 8009,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_delphine_dress74",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 242600,
+   "tris": 5739,
    "ktx2": [
     "c",
     "n",
@@ -582,8 +582,21 @@
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
    "licence": "own work of this project; no outside asset",
-   "bytes": 471516,
-   "tris": 12044,
+   "bytes": 518116,
+   "tris": 13452,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_nick_navy",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 519432,
+   "tris": 13484,
    "ktx2": [
     "c",
     "n",

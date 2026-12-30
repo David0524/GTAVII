@@ -13,7 +13,7 @@ export interface LookPiece { garment: string; colour?: string }
 
 /** witness colour words → sRGB hex (period-plausible dyes, not pure primaries) */
 export const COLOUR_WORDS: Record<string, string> = {
-  charcoal: '#3a3a3e', navy: '#1e2638', camel: '#a07a52', brown: '#5a3d2a', grey: '#6a6a68', gray: '#6a6a68', cream: '#d8cfc0',
+  charcoal: '#3a3a3e', navy: '#333b50', camel: '#a07a52', brown: '#5a3d2a', grey: '#6a6a68', gray: '#6a6a68', cream: '#d8cfc0',
   tan: '#b09070', black: '#1e1c20', white: '#e6e2da', red: '#a8302e', orange: '#c0602a', yellow: '#c99a35', green: '#3f5a3a',
   blue: '#34508a', 'dark blue': '#26304a', 'powder blue': '#8fa8c8', straw: '#c8b27a', blond: '#b89a60', burgundy: '#6a2430',
   olive: '#5e5a2a', rust: '#8e4a2e', khaki: '#b0a080', beige: '#bba98a', pink: '#d6a0b8', purple: '#5a3a6a', maroon: '#6e2228',

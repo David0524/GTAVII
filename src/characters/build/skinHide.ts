@@ -123,12 +123,19 @@ let c = 0; for (const [sx, sy, sz] of [[ax, 0, az], [-ax, 0, -az], [bx, by, bz],
       const at = (v: number) => { const q = [P[v * 3] - h[0], P[v * 3 + 1] - h[1], P[v * 3 + 2] - h[2]]; return [q[0] * D[0] + q[1] * D[1] + q[2] * D[2], q[0] * e1[0] + q[1] * e1[1] + q[2] * e1[2], q[0] * e2[0] + q[1] * e2[1] + q[2] * e2[2]]; };
       const C: number[][] = []; for (const v of new Set(cloth)) { const a = at(v); if (Math.abs(a[0]) < 0.09 && Math.hypot(a[1], a[2]) < 0.075) C.push(a); } if (C.length < 16) continue;
       const ts = C.map((a) => a[0]).sort((a, b) => a - b), end = ts[Math.floor(ts.length * 0.96)]; if (end < -0.05) continue; // (a sleeve that ends up the arm)
-      const near = C.filter((a) => a[0] > end - 0.014), c = [0, 0]; for (const a of near) { c[0] += a[1] / near.length; c[1] += a[2] / near.length; }
-      const B = 12, R = new Float32Array(B).fill(9); for (const a of near) { const b = Math.floor((Math.atan2(a[2] - c[1], a[1] - c[0]) / (2 * Math.PI) + 1.5) * B) % B; R[b] = Math.min(R[b], Math.hypot(a[1] - c[0], a[2] - c[1])); }
-      const got = [...R].filter((x) => x < 9); if (got.length < 7) continue; const mean = got.reduce((a, b) => a + b, 0) / got.length; for (let b = 0; b < B; b++) R[b] = Math.max(0.018, Math.min(R[b] < 9 ? R[b] : mean, mean * 1.25));
+      // the rim in twelve directions, each at its own height: a cuff hangs aslant, and by its lowest side alone the opening came out 18 mm wide
+      const tip = C.filter((a) => a[0] > end - 0.045), box = [1, 2].map((k) => [Math.min(...tip.map((a) => a[k])), Math.max(...tip.map((a) => a[k]))]), c = [(box[0][0] + box[0][1]) / 2, (box[1][0] + box[1][1]) / 2];
+      const B = 12, R = new Float32Array(B).fill(9), E = new Float32Array(B).fill(-9), dirOf = (a: number[]) => Math.floor((Math.atan2(a[2] - c[1], a[1] - c[0]) / (2 * Math.PI) + 1.5) * B) % B;
+      for (const a of tip) { const b = dirOf(a); E[b] = Math.max(E[b], a[0]); }
+      const low = [...E].filter((x) => x > -1); let tilted = true; if (Math.max(...low) - Math.min(...low) < 0.02 || Math.min(box[0][1] - box[0][0], box[1][1] - box[1][0]) < 0.058) { // (a level cuff or a snug one: its last 14 mm all round)
+        const near = tip.filter((a) => a[0] > end - 0.014); tilted = false; E.fill(end); c[0] = c[1] = 0; for (const a of near) { c[0] += a[1] / near.length; c[1] += a[2] / near.length; }
+      }
+      for (const a of tip) { const b = dirOf(a); if (a[0] > E[b] - 0.014) R[b] = Math.min(R[b], Math.hypot(a[1] - c[0], a[2] - c[1])); }
+      const got = [...R].filter((x) => x < 9); if (got.length < 7) continue; const mean = got.reduce((a, b) => a + b, 0) / got.length; for (let b = 0; b < B; b++) { R[b] = Math.max(0.018, Math.min(R[b] < 9 ? R[b] : mean, mean * 1.25)); if (E[b] < -1) E[b] = end; }
       for (const v of seen) {
-        if (main.m1[v * 4] !== KIND.skin) continue; const a = at(v); if (a[0] < end - 0.075 || a[0] > end + 0.05) continue; const x = a[1] - c[0], y = a[2] - c[1], q = Math.hypot(x, y); if (q > 0.09) continue; if (a[0] < end) { deep.delete(v); inCuff.push(v); }
-        const f = (Math.atan2(y, x) / (2 * Math.PI) + 1.5) * B - 0.5, b = Math.floor(f), w = f - b, room = R[b % B] * (1 - w) + R[(b + 1) % B] * w, most = room - 0.004 + Math.max(0, a[0] - end) * 1.1; if (q <= most) continue;
+        if (main.m1[v * 4] !== KIND.skin) continue; const a = at(v); if (a[0] < end - 0.095 || a[0] > end + 0.05) continue; const x = a[1] - c[0], y = a[2] - c[1], q = Math.hypot(x, y); if (q > 0.09) continue;
+        const f = (Math.atan2(y, x) / (2 * Math.PI) + 1.5) * B - 0.5, b = Math.floor(f), w = f - b, rim = E[b % B] * (1 - w) + E[(b + 1) % B] * w; if (a[0] < rim - 0.075 || a[0] > rim + 0.05) continue; if (a[0] < rim) { deep.delete(v); inCuff.push(v); }
+        const room = R[b % B] * (1 - w) + R[(b + 1) % B] * w, most = room - (tilted ? 0.007 : 0.004) + Math.max(0, a[0] - rim) * 1.1; if (q <= most) continue;
         const k = most / q - 1; for (let i = 0; i < 3; i++) main.position[v * 3 + i] += (e1[i] * x + e2[i] * y) * k; deep.delete(v);
       }
     }

@@ -112,7 +112,7 @@ const REPEAT = [0, 0.011, 0.011, 0.085, 0.022, 0.014, 0.045, 0.06, 0.012, 0.03, 
 /** Woven or printed pattern per tint slot (kits/rbGarment.ts material): id and the second colour, or null for solid. */
 export function outfitSlotPattern(o: Outfit) {
   return (slot: number): { id: number; c2: [number, number, number] } | null => {
-    const f = slot === 1 ? (o.dress ? o.bottom.fabric : o.top.fabric) : slot === 2 ? o.bottom.fabric : slot === 3 ? o.outer?.fabric ?? null : null;
+    const f = slot === 1 ? (o.dress ? o.bottom.fabric : o.top.fabric) : slot === 2 ? o.bottom.fabric : slot === 3 ? o.outer?.fabric ?? null : slot === 5 ? o.tie : null;
     const id = f ? PATTERN_KIT[f.pattern] : undefined;
     return f && id ? { id: id + 0.4 * Math.min(1, Math.max(0, f.scale / REPEAT[id] - 0.6)), c2: lin(f.color2 ?? f.color) } : null;
   };

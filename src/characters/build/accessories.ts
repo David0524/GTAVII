@@ -346,6 +346,9 @@ function bagModel(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, W: number, H: 
   mb.computeNormals(hb, mb.count, hi);
   return P(0, H + hgt, 0);
 }
+/** a shoulder strap's section: across (-1..1), out (m); round it, starting at the edge on the -across side, over the face */
+const STRAP: [number, number][] = [[-1, 0.0006], [-0.84, 0.0026], [0, 0.0034], [0.84, 0.0026], [1, 0.0006], [0, 0]];
+export const STRAP_CORNERS = STRAP.length;
 export function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, hy: number, hz: number, m: MatData, joint: number) {
   const sj = [joint, 0, 0, 0], sw = [1, 0, 0, 0];
   const corner = (sx: number, sy: number, sz: number): V3 => [0, 1, 2].map((i) => c[i] + ax[i] * hx * sx + ay[i] * hy * sy + az[i] * hz * sz) as V3;
@@ -438,15 +441,10 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
         const tg = nrm(sub(b, a)), out = nrm([rad[0] * (1 - up01), up01, rad[2] * (1 - up01)]);
         const across = nrm(cross(tg, out)), up = nrm(cross(across, tg));
         const j: number[] = [], w: number[] = []; if (i === 0 || i === N) { j.push(JI.pelvis, 0, 0, 0); w.push(1, 0, 0, 0); } else torsoSkin(ctx, p[1], j, w);
-        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, j, w, strapLeather);
+        // (a flat ribbon of four corners read as tape: now six, edges thin, the face a little crowned)
+        for (const [sd, th] of STRAP) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, j, w, strapLeather);
       }
-      for (let i = 0; i < N; i++) {
-        const a = base + i * 4, b = a + 4; // 0 -s inner, 1 -s outer, 2 +s inner, 3 +s outer
-        mb.tri(a + 1, b + 1, a + 3); mb.tri(a + 3, b + 1, b + 3); // outer face
-        mb.tri(a, a + 2, b); mb.tri(a + 2, b + 2, b);             // inner face
-        mb.tri(a, b, a + 1); mb.tri(a + 1, b, b + 1);             // edges
-        mb.tri(a + 2, a + 3, b + 2); mb.tri(a + 3, b + 3, b + 2);
-      }
+      for (let i = 0; i < N; i++) for (let c = 0; c < STRAP.length; c++) { const a = base + i * STRAP.length + c, a1 = base + i * STRAP.length + ((c + 1) % STRAP.length), b = a + STRAP.length, b1 = a1 + STRAP.length; mb.tri(a, b, a1); mb.tri(a1, b, b1); }
       mb.computeNormals(base, mb.count, i0b);
       break;
     }
