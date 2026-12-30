@@ -8,7 +8,7 @@ Source: a photograph dated 1974 by a [web page](http://guns.filminspector.com/20
 - **The ordinary lamp of the crossing:** a plain, slim, pale gray steel pole, faceted, on a small square-looking cast foot. From its top one thin round tube rises and bends over in a quarter circle; at its end a flat gray drop-shaped lamp head ("cobra head"). One lamp to a pole.
 - **At the Flatiron, in the roadway side of the triangle:** the same with TWO arms, one to each side, like a Y with drooping ends.
 - **Signals on the same poles:** a long thinner arm bends out over the road about two thirds up, held by two thin wires; at its end hang one or two signal heads, dark, three lights. Other signal poles have no lamp and end in a short crossbar. More heads sit on the poles at about 3 m. Seen: ONE WAY arrows, NO LEFT TURN, NO COMMERCIAL TRAFFIC (white boards).
-- **One old lamp among them:** in front of No. 186, at the SW corner of Fifth and W 23rd, stood a black cast-iron post with TWO lamps ("Type 24 twin", the later Fifth Avenue twin, made after 1934; the ball where post and arms meet is a small fluted vase). Reports of [1989](https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf) (globes named) and [1997](https://s-media.nyc.gov/agencies/lpc/lp/1961.pdf) (list no. 49) have it there. Nearly all old posts were gone by the early 1970s and about 30 were kept by agreement, so this one very probably stood there in 1974. Not seen in a picture of 1974.
+- **One old lamp among them:** in front of No. 186, at the SW corner of Fifth and W 23rd, stood a black cast-iron post with TWO lamps ("Type 24 twin", the later Fifth Avenue twin, made after 1934; the ball where post and arms meet is a small fluted vase). Reports of [1989](https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf) (globes named) and [1997](https://s-media.nyc.gov/agencies/lpc/lp/1961.pdf) (list no. 49) have it there. Nearly all old posts were gone by the early 1970s and about 30 were kept by agreement, so this one stood there in 1974 (B: a [picture of July 1936](https://www.oldnyc.org/#711658f-a) shows it on the same spot, two white globes on short arms, about as high as the second floor; no picture of 1974 itself).
 - The street clock in front of 200 Fifth is old and belongs there.
 
 ## 2. No. 186, color (A for the contrast, B for the red)
@@ -66,11 +66,11 @@ North side, from Fifth:
 | 35-37 | 3905 | D | 1880, shop 1953 | stuccoed, five storeys, date 1879 in the cornice; color not known |
 | 39-41 | 3432 | parking lot since 1966 | | |
 | 43-47 | 3675 | B | 1894 | pale limestone, round arches, bare east wall |
-| 49-51 | 1408 | D | 1912 | limestone base, brick, terracotta arches on top; brick color not known |
+| 49-51 | 1408 | B | 1912 | limestone base, dark brick, light terracotta arches and curved top (picture of 1935) |
 | 53-57 | 2951 | B | 1917 | limestone base, narrow piers |
 | 61-65 | 1287 | B | 1886-94 | white iron, seven storeys |
 | 67 | 987 | see record | one-storey shop built in 1974 | may have been an empty lot or a building site that summer |
 | 69 | 3330 | B | 1926 | red brick, white parapet |
 | 71 | 1722 | B | 1913 | limestone base, red-brown brick, light crown |
 
-No picture of 1974 looking west along W 23rd was found.
+No picture of 1974 looking west along W 23rd was found. The same view in July 1936: [OldNYC 711658f-a](https://www.oldnyc.org/#711658f-a).

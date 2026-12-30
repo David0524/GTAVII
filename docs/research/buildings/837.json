@@ -773,7 +773,12 @@
   "storeys": "8 (photograph; tax record 9)",
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Limestone palace front: arcaded base of about two storeys on columns, a heavy band, four floors of regular windows, a band, a tall arcaded top floor and a very deep dark copper cornice.",
+  "front": "Limestone palace. FIFTH AVENUE BASE IN 1974: a flat two-storey shop front of aluminum and glass of about 1959-60, NOT the three arches of 1905. The arches on columns were left on W 36th Street, west of the first bay. Above, on both streets: four floors of single square-headed windows (six on Fifth) in smooth stone, a thin ledge, a tall open loggia of columns over the two top floors, and a very deep dark copper cornice standing out about 2.4 m under a low roof.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2027.pdf",
+   "title": "Gorham Building, LP-2027 (1998)",
+   "lastChange": "storefront of about 1959-60 (Alt 1653-1959), changed later"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -785,11 +790,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712342f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "February 4, 1929",
+    "shows": "Fifth Avenue front and W 36th side, whole",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The game has 11 floors; the photograph shows about 8."
+   "The game has 11 floors; the photograph shows about 8.",
+   "Lettering and colors of the shop front in 1974."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

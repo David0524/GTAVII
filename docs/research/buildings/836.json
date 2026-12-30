@@ -403,12 +403,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712159f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "upper front",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Glare and a street tree hide much of the front; bays not counted.",
-   "1980s sign: script lettering, not legible."
+   "1980s sign: script lettering, not legible.",
+   "Grade B: same front in 1930 and the 1980s. In 1930 it had a projecting cornice; when it went is not known."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -443,11 +451,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712159f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "front at a slant: tall arch, small windows over it",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Were the stone panel and dark strip there in 1974, or is it a later refacing?"
+   "Were the stone panel and dark strip there in 1974, or is it a later refacing?",
+   "Grade B: the same arch in 1930 and the 1980s; in 1930 it held windows, in the 1980s a dark strip."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -470,7 +486,7 @@
   "storeys": "12 (records; the photograph agrees roughly)",
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Very wide dark masonry front with a close grid of windows, a thin band course at each floor and a deep projecting cornice; the lowest two to three storeys covered by a long blank gray-brown panel facing over the shop fronts.",
+  "front": "Very wide dark masonry front with a close grid of windows, a thin band course at each floor and a deep projecting cornice; the lowest two to three storeys covered by a long blank gray-brown panel facing over the shop fronts. About seventeen windows wide; light stone, dark in the 1980s picture only from shade.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -482,12 +498,27 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712155f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "whole front",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712159f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "whole front",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The front is in deep shadow; bays and top-floor ornament cannot be read.",
-   "Was the blank base facing there in 1974?"
+   "Was the blank base facing there in 1974?",
+   "Grade B holds above the lowest floors; when the blank cover over them was put up is not known."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -522,12 +553,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712155f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "the older stone front",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
    "The records give a 1989 alteration, but the curtain front is already in the 1980s photograph; was it there in 1974?",
-   "1980s sign: ends in ...OVERS."
+   "1980s sign: ends in ...OVERS.",
+   "TRAP: in 1930 this was a light stone front with a great arched window over three floors. The glass and metal front of the 1980s came later, year not known: which of the two stood in 1974 is not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -550,7 +589,7 @@
   "storeys": "13 (records and photograph agree)",
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Cream-gray stone and brick corner block: about 6 windows per floor on Fifth, more on 34th Street; three-storey base of paired windows, band course, plain shaft of single windows, tall two-storey arched or narrow windows at the top under a deep dark cornice.",
+  "front": "Cream-gray stone and brick corner block: about 6 windows per floor on Fifth, more on 34th Street; three-storey base of paired windows, band course, plain shaft of single windows, tall two-storey arched or narrow windows at the top under a deep dark cornice. In 1930 the base had tall columns; by the 1980s it was flat stone with paired windows: rebuilt in between.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -562,11 +601,26 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712155f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "W 34th side",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712159f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "W 34th side",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The ground floor is in shadow."
+   "The ground floor is in shadow.",
+   "Grade B holds above the third storey. Whether the flat base was there in 1974 is likely, not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

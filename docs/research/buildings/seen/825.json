@@ -115,14 +115,23 @@
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 895-897",
     "lastChange": "built 1916-17, no later change listed"
-   }
+   },
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#711604f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1935",
+     "shows": "whole front from W 22nd Street",
+     "rights": "reference only"
+    }
+   ]
   },
   "12#2": {
    "address": "49-51 West 23rd Street",
    "storeys": "12 (records)",
    "use": "loft building",
-   "front": "Twelve storeys, 15.2 m wide. Three-storey limestone base; brick shaft of nine storeys, each with a middle band of five one-over-one windows and a single window at either side; terracotta spandrel panels; top storey under terracotta arches, one wide flat arch over the middle; diamond-patterned parapet rising in a shallow curve. Brick east wall.",
-   "confidence": "D",
+   "front": "Twelve storeys, 15.2 m wide. Three-storey limestone base; brick shaft of nine storeys, each with a middle band of five one-over-one windows and a single window at either side; terracotta spandrel panels; top storey under terracotta arches, one wide flat arch over the middle; diamond-patterned parapet rising in a shallow curve. Brick east wall. In 1935: shaft of dark brick, the top storey light terracotta: a wide flat arch over the middle five windows and a small arch at either side, under a curved light parapet.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "bins": [
@@ -133,13 +142,23 @@
    "open": [
     "No photograph of this front; see the district report for its design.",
     "The match of this footprint record to the address is inferred from its position.",
-    "Color of the brick. No photograph found: known from the words of 1989 only."
+    "Color of the brick. No photograph found: known from the words of 1989 only.",
+    "Grade B: picture of 1935 and the words of 1989 agree."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 894-895",
     "lastChange": "built 1911-12, no later change listed"
-   }
+   },
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#711604f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1935",
+     "shows": "whole front from W 22nd Street, over a parking lot",
+     "rights": "reference only"
+    }
+   ]
   },
   "12#3": {
    "address": "30-32 West 24th Street",

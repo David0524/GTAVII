@@ -149,10 +149,27 @@
    "storeys": "15 or more (record 15)",
    "use": "offices, shops below",
    "front": "Cream brick or stone tower with a three-storey base of large windows, a plain grid of windows above and a stepped-back crown of several tiers.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "The setback tiers make the storey count uncertain."
+    "The setback tiers make the storey count uncertain.",
+    "Grade B: the same house in pictures of 1930 and the 1980s."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708489f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1930",
+     "shows": "both fronts whole",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#708492f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1930",
+     "shows": "both fronts whole",
+     "rights": "reference only"
+    }
    ]
   },
   "49": {

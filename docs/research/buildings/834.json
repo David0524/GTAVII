@@ -505,11 +505,26 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708489f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "both fronts whole",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708492f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "both fronts whole",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The setback tiers make the storey count uncertain."
+   "The setback tiers make the storey count uncertain.",
+   "Grade B: the same house in pictures of 1930 and the 1980s."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

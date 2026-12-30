@@ -30,7 +30,7 @@ Game: integration 9bcaf1b92, WebGL2, 13:00, views in `tools/research/views_fifth
 | 276-280 (2740) | brown brick | gray stone |
 | 225, Brunswick (3990) | right red brick and grid | also a light stone base, balconies, a deep cornice |
 | 384 (1441) | pale block front, 4 single windows a floor | very narrow all-glass front, thin metal grid |
-| 386-390 (536) | pale block box, plain windows | limestone palace: arcaded base, tall arcaded top floor, very deep dark copper cornice |
+| 386-390 (536) | pale block box, plain windows | limestone palace: loggia of columns at the top, very deep dark copper cornice; on Fifth a flat two-storey aluminum and glass shop front of about 1960, the arches only on W 36th |
 | 335-339 (4130) | brown box, plain wide windows | light tan stone and brick, round-arched windows three floors high, heavy dark cornice |
 | 349 (2139) | orange-red brick | gray stone, light two-storey base, windows in threes |
 | 381-383 (1623, 1036) | two tan boxes with single windows | one cream stone front: two tall arches with bowed dark metal windows |

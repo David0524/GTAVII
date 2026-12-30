@@ -263,6 +263,13 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711604f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1935",
+    "shows": "whole front from W 22nd Street",
+    "rights": "reference only"
    }
   ],
   "confidence": "B",
@@ -292,7 +299,7 @@
   "storeys": "12 (records)",
   "footprint": "as in the game",
   "use": "loft building",
-  "front": "Twelve storeys, 15.2 m wide. Three-storey limestone base; brick shaft of nine storeys, each with a middle band of five one-over-one windows and a single window at either side; terracotta spandrel panels; top storey under terracotta arches, one wide flat arch over the middle; diamond-patterned parapet rising in a shallow curve. Brick east wall.",
+  "front": "Twelve storeys, 15.2 m wide. Three-storey limestone base; brick shaft of nine storeys, each with a middle band of five one-over-one windows and a single window at either side; terracotta spandrel panels; top storey under terracotta arches, one wide flat arch over the middle; diamond-patterned parapet rising in a shallow curve. Brick east wall. In 1935: shaft of dark brick, the top storey light terracotta: a wide flat arch over the middle five windows and a small arch at either side, under a curved light parapet.",
   "report": {
    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
    "title": "Ladies' Mile Historic District, LP-1609 (1989), PDF pages 894-895",
@@ -301,12 +308,21 @@
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#711604f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1935",
+    "shows": "whole front from W 22nd Street, over a parking lot",
+    "rights": "reference only"
+   }
+  ],
+  "confidence": "B",
   "openQuestions": [
    "No photograph of this front; see the district report for its design.",
    "The match of this footprint record to the address is inferred from its position.",
-   "Color of the brick. No photograph found: known from the words of 1989 only."
+   "Color of the brick. No photograph found: known from the words of 1989 only.",
+   "Grade B: picture of 1935 and the words of 1989 agree."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

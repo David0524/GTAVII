@@ -280,15 +280,30 @@
    "address": "386-390 Fifth Avenue, SW corner of W 36th St (Gorham Building)",
    "storeys": "8 (photograph; tax record 9)",
    "use": "offices, shops below",
-   "front": "Limestone palace front: arcaded base of about two storeys on columns, a heavy band, four floors of regular windows, a band, a tall arcaded top floor and a very deep dark copper cornice.",
-   "confidence": "C",
+   "front": "Limestone palace. FIFTH AVENUE BASE IN 1974: a flat two-storey shop front of aluminum and glass of about 1959-60, NOT the three arches of 1905. The arches on columns were left on W 36th Street, west of the first bay. Above, on both streets: four floors of single square-headed windows (six on Fifth) in smooth stone, a thin ledge, a tall open loggia of columns over the two top floors, and a very deep dark copper cornice standing out about 2.4 m under a low roof.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Gorham Building",
    "built": "1904-1906",
    "builtSource": "landmark building database (LPC), McKim, Mead & White",
    "open": [
-    "The game has 11 floors; the photograph shows about 8."
-   ]
+    "The game has 11 floors; the photograph shows about 8.",
+    "Lettering and colors of the shop front in 1974."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712342f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "February 4, 1929",
+     "shows": "Fifth Avenue front and W 36th side, whole",
+     "rights": "reference only"
+    }
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2027.pdf",
+    "title": "Gorham Building, LP-2027 (1998)",
+    "lastChange": "storefront of about 1959-60 (Alt 1653-1959), changed later"
+   }
   },
   "52": {
    "address": "8 West 36th Street",
