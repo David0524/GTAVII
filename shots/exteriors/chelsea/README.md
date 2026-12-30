@@ -35,3 +35,6 @@ Not in a picture yet: the striped canopy and pale porch columns after https://ww
 `penny_lantern.jpg`: 400-402 W 23rd with engine's third batch, narrative's diner.
 `hotel_0930.jpg` (WebGPU, Ultra) and `hotel_door_0930.jpg` (High): the striped canopy, pale porch columns, open flowers on the rails.
 `eighth_w29th_west.jpg` 383 to 393 Eighth, `eighth_w28th.jpg` 362 to 378, `eighth_w30th.jpg` 390 and 400, `ninth_w29th_2150.jpg` 332 to 340 Ninth: first pictures, before narrative's names went up and three wall faults were mended. Photographs: https://80snyc.bdon.org/photos/1/ 00753/0036 to 0045, 00778/0001 and 0071 to 0075, 00779/0001, 0005 and 0075, 00780/0001, 00753/0001 to 0005 (.jpg).
+`hotel_2030.jpg` and `hotel_door_2030.jpg` were taken again with the striped canopy, the new rails and weather's ea2ffc9e1 (the sidewalk no longer blue). `seventh_w24th_2150.jpg`: narrative's names by night.
+`eighth_w28th.jpg`, `ninth_w29th.jpg`: after the mending. `eighth_w23rd_south.jpg`: 254, 250, 246 down to 236 Eighth, https://80snyc.bdon.org/photos/1/ 00772/0081, 0083, 0085, 0005 to 0001 (.jpg).
+`eighth_w22nd_west.jpg`: 237 and 249 Eighth, https://80snyc.bdon.org/photos/1/00746/0038.jpg. `w23rd_148.jpg`: https://80snyc.bdon.org/photos/1/00798/0071.jpg (its second-floor windows still ran past the corner here; mended since).
