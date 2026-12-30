@@ -19,13 +19,14 @@ const cased = (n: FaceName, t: string) => (SOFT.has(n) ? t.toLowerCase().replace
 const SPACE = 330;
 export const faceWidth = (n: FaceName, t: string, h: number) => { const c = cut(n); return ([...cased(n, t)].reduce((w, q) => w + (c.at.has(q) ? c.f.adv[c.at.get(q)!] : SPACE), 0) * h) / 1000; };
 /** words drawn while this is set write themselves in the dark, from the one moment to the other of the script's eight seconds (0 to 1; ../nodes.ts, 9000); equal: all at once */
-let WRITES: P2 | null = null;
-export function writes(from: number, to: number, fn: () => void) { WRITES = [from, to]; try { fn(); } finally { WRITES = null; } }
+let WRITES: P2 | null = null, LAST = false;
+/** `last`: this word stands a moment longer than the others */
+export function writes(from: number, to: number, fn: () => void, last = false) { WRITES = [from, to]; LAST = last; try { fn(); } finally { WRITES = null; } }
 /** one coat of a word, centered on s; `lean` for a slant, `rise` lets the line climb */
 function coat(k: Kit, m: MatKey, n: FaceName, text: string, s: number, y: number, d: number, h: number, squeeze: number, grow = 0, rise = 0, skip = -1) {
   const c = cut(n), t = cased(n, text), W = faceWidth(n, text, h) * squeeze, B = k.buf(m), g = k.grime, col = k.col ?? [1, 1, 1], N = k.wd(0, 0, 1); let x = s - W / 2, nth = -1;
   for (const q of t) { const j = c.at.get(q); nth++; if (nth === skip || j === undefined) { if (j !== undefined) { x += (c.f.adv[j] * h * squeeze) / 1000; continue; } x += (SPACE * h * squeeze) / 1000; continue; } const v0 = j ? c.f.v[j - 1] : 0, v1 = c.f.v[j], i0 = j ? c.f.t[j - 1] : 0, i1 = c.f.t[j], a = (c.f.adv[j] * h * squeeze) / 1000, cx = a / 2, cy = h / 2, base = B.vc, up = (x + cx - s) * rise;
-    for (let v = v0; v < v1; v++) { const px = (c.p[v * 2] * h * squeeze) / 1000, py = (c.p[v * 2 + 1] * h) / 1000, u = cx + (px - cx) * (1 + grow / Math.max(0.1, a * 0.5)), w = cy + (py - cy) * (1 + (grow * 2) / h); B.p.push(...k.w(x + u, y + up + w, d)); B.n.push(...N); if (WRITES && m === G) B.uv.push(WRITES[0] + (WRITES[1] - WRITES[0]) * Math.max(0, Math.min(1, (x + u - s) / W + 0.5)), 9000); else B.uv.push(0, 0); const l = g * (lamp.at ? lamp.at(x + u, y + up + w) : 1); B.c.push(col[0] * l, col[1] * l, col[2] * l); }
+    for (let v = v0; v < v1; v++) { const px = (c.p[v * 2] * h * squeeze) / 1000, py = (c.p[v * 2 + 1] * h) / 1000, u = cx + (px - cx) * (1 + grow / Math.max(0.1, a * 0.5)), w = cy + (py - cy) * (1 + (grow * 2) / h); B.p.push(...k.w(x + u, y + up + w, d)); B.n.push(...N); if (WRITES && m === G) B.uv.push(WRITES[0] + (WRITES[1] - WRITES[0]) * Math.max(0, Math.min(1, (x + u - s) / W + 0.5)), LAST ? 9200 : 9000); else B.uv.push(0, 0); const l = g * (lamp.at ? lamp.at(x + u, y + up + w) : 1); B.c.push(col[0] * l, col[1] * l, col[2] * l); }
     for (let i = i0; i < i1; i += 3) { const [q0, q1, q2] = [c.i[i] * 2, c.i[i + 1] * 2, c.i[i + 2] * 2].map((o) => v0 * 2 + o); if ((c.p[q1] - c.p[q0]) * (c.p[q2 + 1] - c.p[q0 + 1]) > (c.p[q1 + 1] - c.p[q0 + 1]) * (c.p[q2] - c.p[q0])) B.idx.push(base + c.i[i], base + c.i[i + 1], base + c.i[i + 2]); /* (a few slivers of the scripts turn their backs) */ } x += a; }
 }
 export interface Pen { face: FaceName; ink: V3; /** a shade falling to the lower right */ shade?: V3; /** a line round each letter */ line?: V3; /** the lower half in another color */ low?: V3; rise?: number }

@@ -437,6 +437,13 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const q: N = uv().length();
     const g: N = float(1).div(q.div(0.07).pow(2).add(1)).sub(0.02).max(0).mul(smoothstep(0.45, 0.3, q));
     hm.colorNode = K3(def.color ?? [1, 0.74, 0.45]).mul(vec3(1, vc.g, vc.b)).mul(g).mul(vc.r).mul(mix(float(0.05), float(0.6), ctx.lightsOn)).mul(power);
+    // uv.y of 1000 and more: a ring of steam blown out of a sign over Times Square (timessq/signs.ts, smoker), all its points kept at the mouth and moved from here. uv.x: round
+    // the ring, uv.y - 1000: from its inner to its outer edge. One a minute, twelve seconds long, growing, rising, drifting off along the wall; every fifth is only a cough
+    const st: N = step(500, uv().y), min1: N = T.time.div(60), age: N = fract(min1).mul(60), life: N = age.div(12).clamp(0, 1), cough: N = step(0.7, fract(floor(min1).div(5).add(0.01))), th: N = uv().x.mul(Math.PI * 2), rag: N = sin(th.mul(3).add(age.mul(0.5))).mul(0.12).add(sin(th.mul(7).sub(age.mul(0.8))).mul(0.07)).mul(life.add(0.25));
+    const go: N = life.pow(0.6), big: N = mix(go.mul(2.7).add(0.9), go.mul(0.5).add(0.25), cough), wide: N = mix(go.mul(0.95).add(0.3), go.mul(1.3).add(0.3), cough), rad: N = big.mul(rag.add(1)).add(uv().y.sub(1000.5).mul(2).mul(wide)).max(0), Nl: N = T.normalLocal, side3: N = vec3(Nl.z, 0, Nl.x.negate());
+    hm.positionNode = T.positionLocal.add(mix(vec3(0, 0, 0), Nl.mul(go.mul(mix(float(8), float(2.5), cough))).add(side3.mul(T.cos(th).mul(rad).add(life.mul(life).mul(5)))).add(vec3(0, 1, 0).mul(sin(th).mul(rad).add(life.mul(3.2)))), st));
+    const puff: N = smoothstep(0.0, 0.5, uv().y.sub(1000)).mul(smoothstep(1.0, 0.5, uv().y.sub(1000))).mul(smoothstep(0, 0.05, life)).mul(smoothstep(1, 0.35, life)).mul(rag.mul(1.8).add(0.85).clamp(0.2, 1.2));
+    hm.colorNode = mix(hm.colorNode, vec3(0.95, 0.97, 1).mul(puff).mul(mix(float(0.34), float(0.13), ctx.lightsOn)), st);
     return hm;
   }
   if (def.kind === 'lettering' && maps) {
@@ -480,9 +487,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const fail: N = mix(float(1), mix(float(0.1), float(1), smoothstep(-0.55, -0.45, sin(T.time.mul(1.7)))), step(6000, hi).mul(step(hi, 8000)));
     // 8000: the Met Life tower's lantern, which flashes the quarters and the hours
     const beacon: N = ctx.tower ? mix(float(1), ctx.tower, rng(8000)) : float(1);
-    // 9000: a script that writes itself, stroke after stroke, stands a while and goes dark (uv.x: where in the eight seconds a point lights up); 9500: burns without moving. Both
+    // 9000: a script that writes itself, stroke after stroke, stands a while and goes dark, its last word (9200) a moment after the rest (uv.x: where in the eight seconds a point lights up); 9500: burns without moving. Both
     // burn by day too, as dated pictures of 1974 show (timessq/signs.ts)
-    const wt: N = fract(T.time.div(8)).mul(1.5), writes: N = mix(float(1), step(uv().x.mul(0.8).add(0.03), wt).mul(step(wt, 1.42)).mul(0.96).add(0.04), step(9000, hi).mul(step(hi, 9400))), byDay: N = step(9000, hi).mul(0.62);
+    const wt: N = fract(T.time.div(8)).mul(1.5), writes: N = mix(float(1), step(uv().x.mul(0.8).add(0.03), wt).mul(step(wt, mix(float(1.22), float(1.44), step(9200, hi)))).mul(0.96).add(0.04), step(9000, hi).mul(step(hi, 9400))), byDay: N = step(9000, hi).mul(0.62);
     g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), max(ctx.lightsOn, byDay))).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(writes).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
