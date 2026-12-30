@@ -246,6 +246,8 @@ export class BakedLight {
    * What changes goes up in one piece as soon as the worker has it, not over a second of slices.
    */
   powerCuts: (() => readonly { readonly rect: readonly [number, number, number, number]; readonly level: number }[]) | null = null;
+  /** how far the eye is already open for a street without power, 0..1 (PowerGrid.adapted, which opens it by 1.5 stops itself): the night's own opening gives way to it */
+  eyeOpen: (() => number) | null = null;
   private dark = ''; private snap = false;
   private moved(a: GiLight, b: GiLight) {
     const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
@@ -328,7 +330,7 @@ export class BakedLight {
         + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
-    return 2 ** this.ev;
+    return 2 ** (this.ev * (1 - (this.eyeOpen?.() ?? 0) * this.atmosphere.state.lightsOn));
   }
   private evWant = 0;
   /** a slab of the pending volume straight into the texture (three only uploads a 3D texture whole: 14 MB in one frame) */
