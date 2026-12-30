@@ -20,7 +20,13 @@ Source: `docs/research/buildings/824.md` and `825.md` on `claude/building-resear
 | Right, behind it | Nos. 23 to 33, 4 to 6 storeys | an old stucco house with round-arched windows, one with a bowed window, a wide dark brick front with a heavy cornice, and an open parking lot at Nos. 39 to 41 (gone from the game since the houses step 9bcaf1b92; older pictures still show a house there) |
 | Middle | 23rd Street running to the Hudson | lamps getting smaller in a line, lit signs, the street's glow in the air, dark sky |
 
-Not settled: the shop names and signs of 1974, the color of No. 186 that year, the exact kind of street lamp on this crossing. Ask building research; do not guess silently.
+**Settled by building research on 30 December 2026** (`docs/research/buildings/LEAD_VIEW.md` on `claude/building-research-74`, d421032ba):
+- **Lamp (seen in a picture dated 1974):** slim pale gray faceted steel pole, one round arm bending over in a quarter circle, flat gray drop-shaped head; two arms at the Flatiron's triangle. **In front of 186 Fifth, inside this frame, very probably one old black cast-iron post with two lamps** (listed there in 1989 and 1997).
+- **Signals (same picture):** dark heads with three lights, on long thin arms over the road held by wires, more heads on the poles at 3 m; ONE WAY, NO LEFT TURN and white NO COMMERCIAL TRAFFIC boards. Ours are yellow.
+- **186 Fifth:** red wall, white frames, bands and panels. A snack bar with a light sign band around the corner is proven for 1979 only.
+- **Shops:** only the Flatiron's prow shop is proven for 1974. The rest is invented and marked assumed; trades of the block: toys, novelties, notions, fabrics, china, second-hand furniture.
+- **Open lots:** 39 to 41 W 23rd (since 1966) and 56 to 62 across the street (since 1972), and the whole southeast corner of Broadway and E 23rd.
+- No picture of 1974 looking west along W 23rd is known.
 
 ## What must be in the frame for a pass
 
