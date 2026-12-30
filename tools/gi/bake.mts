@@ -126,7 +126,7 @@ if (argv.includes('--check')) { // do the surfels hold the sun that really falls
 // ---- bounces. direct[layer] in irradiance; out = albedo × (direct + gathered)
 const O = shared.sOut, Z = L * 3, direct = shared.direct, K = suns.length;
 for (let s = 0; s < ns; s++) { const o = s * Z; direct.fill(shared.sSky[s], o, o + 3); for (let k = 0; k < K; k++) direct.fill(shared.sSun[s * K + k], o + 3 + k * 3, o + 6 + k * 3); for (let e = 0; e < 3; e++) { direct[o + (K + 1) * 3 + e] = shared.sLamp[s * 3 + e]; direct[o + (K + 2) * 3 + e] = shared.sShop[s * 3 + e]; } }
-const missOut = [0.1, 0.1, 0.1, ...suns.flatMap((d) => Array(3).fill(0.1 * d[1] * 0.6)), 0, 0, 0, 0, 0, 0]; // off the edge of the map: plain grey ground
+const missOut = [0.1, 0.1, 0.1, ...suns.flatMap((d) => Array(3).fill(0.1 * d[1] * 0.6)), ...Array((L - 1 - suns.length) * 3).fill(0)]; // off the edge of the map: plain grey ground, no lamps or windows
 for (let s = 0; s < ns; s++) for (let i = 0; i < Z; i++) O[s * Z + i] = alb[s * 3 + (i % 3)] * direct[s * Z + i];
 let lost = 0; for (const h of hits) if (h === -4) lost++;
 for (let b = 1; b < bounces; b++) { shared.sPrev.set(O); await run('bounce', ns, missOut); }
@@ -158,6 +158,7 @@ for (const g of GRIDS) {
 
 // ---- raw result (not in git), then the shipped file
 const layers = layerNames.map((name, l) => { const v = new Float32Array(np); for (let p = 0; p < np; p++) v[p] = Math.max(pA[p * Z + l * 3], pA[p * Z + l * 3 + 1], pA[p * Z + l * 3 + 2]); v.sort(); return { name, peak: +Math.max(1e-6, v[Math.floor(np * 0.9999)]).toPrecision(5) }; });
+{ const bad = layers.filter((l) => !Number.isFinite(l.peak)); if (bad.length || missOut.length !== Z) throw new Error(`layers without a number: ${bad.map((l) => l.name)}`); }
 const header: GiHeader = { magic: GI_MAGIC, block, seed, grids: GRIDS, date: GI_DATE, sunKeys: GI_SUN_KEYS, layers };
 const raw = path.resolve(ROOT, arg('raw', `tools/gi/out/${block}`)); fs.mkdirSync(path.dirname(raw), { recursive: true });
 fs.writeFileSync(`${raw}.json`, JSON.stringify(header)); for (const [n, d] of [['sky', pSky], ['a', pA], ['b', pB], ['c', pC], ['valid', seen], ['ground', ground]] as [string, Float32Array | Uint8Array][]) fs.writeFileSync(`${raw}.${n}`, new Uint8Array(d.buffer, d.byteOffset, d.byteLength));
