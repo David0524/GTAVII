@@ -61,7 +61,7 @@ export class MissionCard {
         <h2>${esc(w.head)}</h2>
         ${ok ? (w.sub ? `<p class="why">${esc(w.sub)}</p>` : '') : e.reason ? `<p class="why">${esc(failWhy(e.reason))}</p>` : ''}
         <div class="rows">${ok && e.cash ? '<div class="row money"><span>Your cut</span><b class="cash">$0.00</b></div>' : ''}${(e.lines ?? []).map((l) => `<div class="row"><span>${esc(l.label)}</span><b>${esc(l.value)}</b></div>`).join('')}</div>
-        ${this.retry ? `<div class="mc-btns"><button class="u-btn primary mc-retry">${touch ? '' : `${glyph('confirm' as never, st)} `}Retry</button>${this.skip ? '<button class="u-btn mc-skip">Skip this part</button>' : ''}<button class="u-btn mc-go">${touch ? '' : `${glyph('back' as never, st)} `}Carry on</button></div>` : ''}
+        ${this.retry ? `<div class="mc-btns"><button class="u-btn primary mc-retry">${touch ? '' : `${glyph('confirm' as never, st)} `}Retry</button>${this.skip ? '<button class="u-btn mc-skip">Skip this part</button>' : ''}<button class="u-btn mc-go">${touch ? '' : `${glyph('back' as never, st)} `}Leave it for now</button></div>` : ''}
       </div></div>`;
     this.el.style.display = '';
     gradeWorld(ok ? 'done' : 'failed');
