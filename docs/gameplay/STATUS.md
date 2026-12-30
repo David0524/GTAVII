@@ -1,7 +1,10 @@
-# Gameplay: where it stands (26 Dec, UNFINISHED work on claude/gameplay-74-next)
+# Gameplay: where it stands (30 Dec; claude/gameplay-74-next is ahead of claude/gameplay-74-set)
 
-1. **Shops**: done, 029b60cd3 on claude/gameplay-74-set; playtest passed it. Open: at b436s2's street door "Phone 10c" wins over "Go in" (a telephone indoors must not be offered outside).
-2. **Police joined with sim 8e4bd94bf**: 83947b18e, full suite 1443 of 1447 (3 skipped, the known suit shirt). On foot, running and walking on: 14, 10 and 3 of 24 get away at levels 1, 2, 3; hiding in an open bar was last measured before the final changes (2, 1 and 0 of 12) and must work better at level 1. In the running game on Low: seen by day and night, standing (arrested) and running.
-3. **After that commit, NOT run through the full suite**: a blow meets a passer-by where he walks now (his place was never refreshed); fists knock him out for half a minute instead of killing him; blows say why they missed; one radio line. tests/knockOut.test.ts passes, types are clean. Not seen in the game.
-4. **Known fault, not fixed**: sim reports that `crewOut` in police.ts makes a plainclothes car's men 'plainclothes', who then get out again without end (550 units). Their tested fix: `addUnit('foot', ...)` there.
-5. **Next**: that fix; full suite; hiding at level 1; merge integration d4fec54a6 (their rules: characters, public/data and render theirs, missions, shops, gameplay, cinematics ours), sim 35cbd40de, narrative's and the three mission branches (patches c43 to c51), UI 6d8c76d56 and 3d2eafa6f, weather 8dea903c6, audio eef1fd2e1; then one sha to integration and playtest (B26). Later: M1 and M2 on High, controller support.
+1. **Shops**: a14b57564. Integration takes them with interiors' index.json as the base.
+2. **Police on foot**: 2d5d62c58 on -set. 24 runs each on the real streets (tools/gameplay/footEscape.ts): level one 10 away by running, 11 through a door; level three 3 and 2.
+   Seen in the built game on Low at Eighth & W 38th (day) and Broadway & W 28th (night): tools/gameplay/copsRun.mjs. **By car is open**: sim measured heat from 1 to over 5 in 40 s at level one.
+3. **Fists** knock a passer-by out for about half a minute; seen in the game, day and night.
+4. **Merged on -next**: UI fae2b2be7, missions 1 a27daf2b2, 2 40941d6be, 3 2c2572002, narrative ad98aac7e. Not merged: interiors 1400d099a (integration does it), movement be8cbc699, hair 821f1123a, weather, audio.
+5. **On -next, tested, not seen in play**: the revolver stays holstered over a brawl; "Hands up" beside "Pay off" and while officers walk up; one controller button for two offers (tap, hold), look behind and lock on;
+   side jobs wait for the end card; a street game lets a passer-by go; roofs and fences on the radio only up there.
+6. **Next**: the story bot over M1 to M3 on the merged build, then -set; the controller and the phone at the door in the running game; blows in a real fight; anything on High.

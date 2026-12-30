@@ -174,3 +174,13 @@ test('a talk of the street he has walked away from keeps nobody of the story wai
   assert.equal(rt.active?.busy, true); p.x = 40; for (let i = 0; i < 4; i++) rt.update(0.6); assert.ok(rt.active, 'a few steps aside: it goes on'); p.x = 698; for (let i = 0; i < 6; i++) rt.update(0.6);
   assert.deepEqual([rt.active, said, put], [null, ['S: later'], ['char.earl_poole']]);
 });
+
+test('a street game he has only walked past lets him go; one he has begun to play does not', () => {
+  const play = (first: object[]) => { const at = { x: 0 }, st = { act: 1, flags: {}, missions: {} as Record<string, string>, relationships: {} }, rec = { id: 'loc.p0', name: 'p0', x: 0, z: 0 };
+    const host = { player: () => ({ x: at.x, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-10' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: () => new Promise(() => {}), placeGiver: () => () => {} };
+    const def = { id: 'side.monte', title: 'Monte', kind: 'side', requires: {}, start: { type: 'auto', at: 'loc.p0' }, objectives: [...first, { id: 'o2', type: 'wait', text: 'Watch', seconds: 15 }] }, places = Object.assign(Object.create(new Places([] as never, new Map(), new Map())), { resolve: (r: string) => (r === 'loc.p0' ? rec : null) });
+    const rt = new MissionRuntime(host as never, places as never, new Map([['side.monte', def]]) as never, [], new Map()) as unknown as { begin(m: unknown): void; update(dt: number): void; active: unknown }, go = (x: number) => { at.x = x; for (let i = 0; i < 4; i++) rt.update(0.6); return !!rt.active; };
+    rt.begin(def); return [go(0), go(40), go(80), st.missions['side.monte'] === 'available'];
+  };
+  assert.deepEqual(play([]), [true, true, false, true]); assert.deepEqual(play([{ id: 'o1', type: 'goto', to: 'loc.p0', radius: 20 }]).slice(0, 3), [true, true, true]);
+});

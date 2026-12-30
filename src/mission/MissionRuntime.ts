@@ -1338,6 +1338,11 @@ export class MissionRuntime {
     a.idx++; this.enter();
   }
 
+  /** a thing of the street that began by itself, because he came past, and he has only come past: it lets him go without a word (the monte game at 42nd told him to
+   *  go back and stay close for blocks). Only while nothing has happened yet: it is still the first step, and that is standing and watching */
+  private passedBy(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>): boolean {
+    return a.def.start.type === 'auto' && !a.def.activity && !a.busy && o.type === 'wait' && a.idx === 0 && !!a.anchor && Math.hypot(a.anchor.x - p.x, a.anchor.z - p.z) > LEFT_M;
+  }
   /**
    * A small job that began by itself while he was on his way to a story job (46 of them start on passing by, and nothing lets a player drop one): it steps
    * back when he comes up to where the story waits, and is far from what the small job wants. It is offered again another time. Without this Mr. Mayhew was
@@ -1355,7 +1360,7 @@ export class MissionRuntime {
 
   private tick(dt: number, p: ReturnType<MissionHost['player']>) {
     const a = this.active!, o = this.current(); if (!o) return;
-    if (a.def.kind === 'side' && (this.checkT -= dt) <= 0) { this.checkT = 0.5; if (this.storyCalls(a, o, p)) { this.host.notify(`${a.def.title}: later`); this.abandon(); return; } }
+    if (a.def.kind === 'side' && (this.checkT -= dt) <= 0) { this.checkT = 0.5; if (this.passedBy(a, o, p)) { this.carryOn.decline(a.def.id, p.x, p.z, this.absMinute()); this.abandon(); return; } if (this.storyCalls(a, o, p)) { this.host.notify(`${a.def.title}: later`); this.abandon(); return; } }
     const lost = this.lostCar(a, dt); if (lost) { this.fail(lost); return; }
     a.total += dt; this.tendCar(a, p, dt);
     if (a.busy) return;
