@@ -18,7 +18,7 @@ Brightness, where given: 5th, 50th and 95th percent point of linear luminance ov
 Game: `shots/look/candidates/lead_2230_no_moon.jpg` (look critic, Dec 30), `lead_2045`, `lead_1300` (exteriors 1, Dec 30). Real: [200 Fifth from the same corner, 1980s, sharp, by day](https://80snyc.bdon.org/photos/1/00825/0031.jpg); [the same crossing at dusk, 2008, looking down Fifth](https://www.flickr.com/photos/jim-in-times-square/2986124122/); [W 23rd farther west by night, after rain, 2012](https://www.flickr.com/photos/lawrencesolum/7630528924/). No night picture of the 1970s known.
 
 1. **The crossing is empty.** Half the picture is bare road. In the 1980s photograph some twenty people cross W 23rd in one loose band, by day. At 13:00 the game has nobody on the crossing.
-2. **By night the corner shop's sign is the only strong light,** cream and even from edge to edge. Seen in 2008: red and white shop light close together at the foot of the houses, whole lit floors above dark ones. (Offices then burned longer than now is a guess.)
+2. **By night the corner shop's sign is the only strong light,** cream and even from edge to edge. (Look critic, December 30: its brightness is right, but it lights nothing around it.) Seen in 2008: red and white shop light close together at the foot of the houses, whole lit floors above dark ones. (Offices then burned longer than now is a guess.)
 3. **Steam is a cloud of single dots,** visible at every hour (my eye; the look critic is on it).
 4. **13:00: no strong light and shade.** Road, sidewalk and limestone are nearly one gray (0.03 / 0.22 / 0.41). The 1980s photograph under blue sky: 0.01 / 0.13 / 0.63, one side of the house in full sun, the W 23rd side in shade, black road shade below.
 5. **The patches of old paving** are pale outlines drawn on the asphalt, the same strength everywhere (my eye).
@@ -89,6 +89,18 @@ Game: `fifth/corner277_7_low_sun.jpg` (Dec 30). Real: [277, 1980s](https://80sny
 6. **People** all walk in the same plane at the same distance from the wall; single colors, no bags, hardly a pair (my eye).
 7. Low sun on the big brick house behind is the most convincing light of all six.
 
+## 7. Added for the look critic: Madison Square Park, late afternoon
+
+Game: `shots/look/candidates/park_1800_across_30dec.jpg` (look critic, Dec 30). **No picture of this park at eye level in the 1970s was found.** The two landmark photographs of 1979 show only its edge trees ([Flatiron from the north](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/79001603_photos)). So a stand-in: **Washington Square Park, 1974**, two black and white pictures, trees bare, cool season ([Vintage Everyday](https://www.vintag.es/2018/04/new-york-in-the-1970s.html), the two with musicians), and [our park at lunch, July 2006](https://www.flickr.com/photos/ayjay/205052934/). It shows how a city lawn and its benches looked, not how many people sat in ours.
+
+1. **The lawn, seen in 1974:** about half grass, half bare. Short flat tufts in patches, between them pale trodden earth; a fully bare strip one to two meters wide behind the benches and along the path; dead leaves and bits of paper. No single tall blades. The game: one green carpet with a few tall loose tufts standing on it, the only bare earth beside the path. (Season: in June there would be more green, but the bare strips stay. Advice.)
+2. **Benches in a row, end to end, along the path,** three long wooden slats for the back, seat of slats, black iron arms, backs to the lawn. The game picture has one bench in sight, far off.
+3. **People, seen in 1974:** ten in one picture within about 15 m: one plays, four stand around, five or more sit close together on the next benches, older women in coats and sunglasses. The other: seven around a player, benches behind half full. These are musicians' corners of a livelier park. For Madison Square, advice: at 18:00 every second bench taken, one or two to a bench, more men than women, a sleeper, somebody with a newspaper.
+4. **Low iron fence** along the lawn's far side with a hedge behind it, seen in 1974. None in the game picture.
+5. **Path:** six-sided paving blocks along the benches, plain asphalt in the middle, an iron drain cover. The game's path is brown earth.
+6. **Read, search extracts only:** the park of the 1970s was "overgrown, dark and dangerous" ([Kew](https://kewmanagement.com/madison-square-park-a-brief-history-of-a-small-park-with-a-huge-impact/)); private money for its upkeep came from 1979; the southern half stayed in poor state until 2001.
+7. Trunks with swollen feet like cones; in both parks real plane trees go into the ground nearly straight (my eye). Right: light through the leaves, light spots on the ground, depth of the crowns.
+
 ## If only one thing per place
 
 | Place | Do first | Whose |
@@ -98,4 +110,5 @@ Game: `fifth/corner277_7_low_sun.jpg` (Dec 30). Real: [277, 1980s](https://80sny
 | W 42nd | boards cooler and twice as bright, sidewalk darker | exteriors 4, look critic |
 | Duffy Square | new picture | exteriors 8 |
 | Hotel Chelsea | canopy and porch after 1983 | exteriors 7 |
+| the park | bare earth strips and rows of benches | vegetation, streets |
 | 277 Fifth | reflections in the bay, 275 without pale frames | exteriors 6 |
