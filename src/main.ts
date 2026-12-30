@@ -47,6 +47,7 @@ import { ahead, createTalkCuts, inTheWay, type Talker } from './engine/talkShot'
 import { createTalkLight, liftSpeaker } from './engine/talkLight';
 import { skinOf } from './cinematics/faceLight';
 import { createSweep } from './engine/sweep';
+import { createInterval } from './engine/interval';
 import { arrivalYaw, carTalk, driverTalk, eyeToEye, firstPole, frameSide, hides, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
@@ -1867,7 +1868,7 @@ async function main() {
       eveFor: (id) => eveFor(DAYS_THAT_WAIT, id), backToEve: (eve) => { if (worldClock.date > eve) worldClock.date = eve; }, // (but for the day a job brought along)
       setWeather: (w) => { worldClock.weather = w; },
       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
-      power: (zone, state, seconds) => power.set(zone, state, seconds), riding: () => elevators.busy,
+      power: (zone, state, seconds) => power.set(zone, state, seconds), riding: () => elevators.busy, interval: (m, o) => interval.ask(`${m}#${o}`),
       stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), fightSpots: (r, who) => castStage.fightSpots(r, who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { if (castStage.inBooth(at)) return true; /* behind his window: the booth is solid, and nobody would ever have sold a token (M23) */ const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return eyeToEye(ray, player.pos, at) && frameSide(ray, player.pos, at, orbit.yaw, [], orbit.shoulder).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
@@ -2277,6 +2278,7 @@ async function main() {
   const elevFade = Object.assign(document.createElement('div'), { className: 't74-elevator-fade' });
   elevFade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;display:flex;align-items:center;justify-content:center;font:600 42px/1 "T74 Heros", system-ui, sans-serif;color:#d8b46a;letter-spacing:.08em;transition:none';
   document.body.appendChild(elevFade);
+  const interval = createInterval({ fade: (x) => { elevFade.style.opacity = String(x); }, gone: () => castStage.sweep() });
   const elevators = new Elevators({
     banks: () => {
       if (elevDebug.length) return elevDebug; // __T74.elevatorBanks: test banks for smoke runs
@@ -2503,7 +2505,7 @@ async function main() {
       // car actions fire on the press; gameplay's context runs every frame (tap = main verb, 0.45 s hold = alternate)
       if (player.onLadder !== onRungs) { onRungs = player.onLadder; const b = body as unknown as { act?(n: string): void; stopAct?(n: string): void }; if (onRungs) b.act?.('ladder'); else b.stopAct?.('ladder'); }
       if (playing) {
-        elevators.update(dt);
+        elevators.update(dt); { const a = missions?.active; interval.update(dt, a ? `${a.def.id}#${a.def.objectives[a.idx]?.id}` : ''); }
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
         if ((elevT -= dt) <= 0) {
           elevT = 0.2; nextFilm(); besideTick(); exitCard(); sweep.update(0.2, sweeping()); const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); if (gp) { const o = missions?.active?.def.objectives[missions.active.idx]; gp.g.noTravel = companions.length > 0 || !!missions?.active?.busy || /^(follow|escort|chase|race|protect)$/.test(o?.type ?? ''); } elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;

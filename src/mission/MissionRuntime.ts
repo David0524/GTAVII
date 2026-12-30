@@ -241,6 +241,8 @@ export interface MissionHost {
   stage?(people: StagePerson[], at: { x: number; z: number }, room: string | null, cell?: string): () => void;
   /** an elevator has him: its dark is on the screen */
   riding?(): boolean;
+  /** a short dip to black before this talk, in which who has said goodbye goes (M7: the nurse, before Ma hears about Carl's money). True while it lasts */
+  interval?(mission: string, objective: string): boolean;
   /** a scene begins: what he has in his hand goes away (he talked to Mayhew with the gun out, and the street called the police on him) */
   putAway?(): void;
   /** narrative's staging for a dialogue objective (content/scene_staging.json), if it has one */
@@ -861,6 +863,9 @@ export class MissionRuntime {
 
   /** What a dialogue waits for before it begins: the police off his back, and the player in the room it is set in. */
   private notYet(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
+    return this.waits(a, o, p, dt) || (o.type === 'dialogue' && !!this.host.interval?.(a.def.id, o.id));
+  }
+  private waits(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
     if (this.host.riding?.()) return true; // on the floor already and still in the elevator's dark: the whole film of M17 ran behind its dial
     if (a.gaveUp === a.idx) return false;

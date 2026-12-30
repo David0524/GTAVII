@@ -43,6 +43,18 @@
       "speaker": "char.carmen_arce",
       "emotion": "triumphant",
       "text": "Rafi got it wholesale! Sit, everybody sit! We eat it burnt, it's crispy!"
+    },
+    {
+      "id": "l8",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "warm",
+      "text": "I'm on nights, Mrs. Arce. He's tall. Wrap me a crispy piece."
+    },
+    {
+      "id": "l9",
+      "speaker": "char.carmen_arce",
+      "emotion": "bossy",
+      "text": "Rafi! Walk the nurse to the elevator! And take that coat, it's sweating!"
     }
   ]
 }
