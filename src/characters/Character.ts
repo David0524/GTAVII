@@ -130,6 +130,7 @@ export const SIT_CLIP = /^(Sitting_|sit_)/;
  * turning the other way so the head ends upright (tools/characters/scratch/sitprobe.ts measured the clips) */
 const SIT_BACK = 0.11;
 /** the finger bones that close round a grip (gripHand) */
+const _flat = new THREE.Quaternion();
 const GRIP_JOINTS: { l?: number[]; r?: number[] } = {};
 const SIT_RECLINE: [number, number][] = [[JI.spine_01, -0.2], [JI.spine_02, -0.2], [JI.spine_03, -0.17], [JI.neck_01, 0.26], [JI.Head, 0.2]];
 
@@ -1613,6 +1614,23 @@ export class Character {
     for (const s of ['l', 'r'] as const) { if (hold < 0.01) continue; const up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], ha = this.bones[JI[`hand_${s}`]], keep = ha.getWorldQuaternion(new THREE.Quaternion()); twoBoneIK(up, lo, ha, table ? rest[s] : this.bones[JI[`thigh_${s}`]].localToWorld(rest[s].clone()), worldPos(up, new THREE.Vector3()).addScaledVector(left, s === 'l' ? 0.35 : -0.35).addScaledVector(ahead, -0.3).add(new THREE.Vector3(0, -0.2, 0)), hold); ha.quaternion.copy(ha.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep)); ha.updateMatrixWorld(true); }
     if (S.t >= S.dur && !down) { const h = worldPos(pel, new THREE.Vector3()); this.object.position.copy(S.from); this.object.updateMatrixWorld(true); pel.position.copy(this.object.worldToLocal(h)); this.object.updateMatrixWorld(true); this.sat = null; this.risen = { t: 0, pel: worldPos(pel, new THREE.Vector3()), q: this.bones.map((o) => o.quaternion.clone()) }; this.animator.keepStand = false; this.animator.steps = true; this.animator.stop('full'); this.animator.cut(S.clip); this.resetFootLocks(); this.lookSnap = false; S.told?.(); }
   }
+  /** from between the eyes to where the lips meet, on this person's own head at rest, on the face's middle line (m) */
+  private lips: { of: unknown; y: number; z: number } | null = null;
+  private lipsAt() {
+    const of = this.meshes[0]?.geometry; if (this.lips?.of === of && this.lips) return this.lips; const J = this.asm.joints, ey = J[JI.eye_l * 3 + 1], ez = J[JI.eye_l * 3 + 2], N = 44, H = 0.001, top = ey - 0.056, F = new Float32Array(N).fill(-1), X = 0.0011;
+    // the face as seen from straight ahead: the first surface at each millimeter of height
+    for (const me of this.meshes) {
+      const P = me.geometry.attributes.position, I = me.geometry.index; if (!P || !I || /hair|beard|lash|eye/i.test(me.name)) continue;
+      for (let t = 0; t < I.count; t += 3) {
+        const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2), ay = P.getY(a), by = P.getY(b), cy = P.getY(c), hi = Math.max(ay, by, cy), lo = Math.min(ay, by, cy); if (hi < top - N * H || lo > top) continue; const ax = P.getX(a), bx = P.getX(b), cx = P.getX(c); if (Math.min(ax, bx, cx) > X || Math.max(ax, bx, cx) < X) continue;
+        const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(d) < 1e-12) continue;
+        for (let k = Math.max(0, Math.ceil((top - hi) / H)); k < N && top - k * H >= lo; k++) { const y = top - k * H, u = ((by - cy) * (X - cx) + (cx - bx) * (y - cy)) / d, v = ((cy - ay) * (X - cx) + (ax - cx) * (y - cy)) / d; if (u < 0 || v < 0 || u + v > 1) continue; F[k] = Math.max(F[k], u * P.getZ(a) + v * P.getZ(b) + (1 - u - v) * P.getZ(c) - ez); }
+      }
+    }
+    // the mouth is the one narrow dent there: 5 mm above and below it the lips stand out
+    let best = 0.001, y = -0.073, z = 0.03; for (let k = 5; k < N - 5; k++) { const a = Math.max(...F.slice(k - 5, k)), b = Math.max(...F.slice(k + 1, k + 6)), dent = Math.min(a, b) - F[k]; if (F[k] > -0.5 && dent > best) { best = dent; y = top - k * H - ey; z = Math.min(a, b); } }
+    return (this.lips = { of, y, z });
+  }
   private meal: Meal | null = null; private mealTold: ((m: MealMoment) => void) | null = null;
   /**
    * He eats at the counter he sits at (Meal.ts): fork, mouth, cup. Returns the meal: every frame after update its `fork` and `cup` are where the things are, `loaded`
@@ -1622,30 +1640,40 @@ export class Character {
   private mealClock = 0; private mealLooked = false;
   private eating() {
     const dt = this.clock - this.mealClock; this.mealClock = this.clock; const M = this.meal!, k = this.object.scale.y, q = this.object.getWorldQuaternion(new THREE.Quaternion()), left = new THREE.Vector3(1, 0, 0).applyQuaternion(q), ahead = new THREE.Vector3(0, 0, 1).applyQuaternion(q), still = worldPos(this.bones[JI.hand_l], new THREE.Vector3());
-    // the left forearm lies on the counter beside the plate, its hand before it
-    { const e = M.w * M.w * (3 - 2 * M.w), side = M.place.plate.clone().addScaledVector(left, 0.2).addScaledVector(ahead, -0.13); side.y += 0.062 * k; still.lerp(side, e); }
+    // the left forearm lies on the counter's edge, the hand flat beside the plate; while the fork loads, its fingers go to the rim and hold it
+    const st = M.steady * M.steady * (3 - 2 * M.steady);
+    { const e = M.w * M.w * (3 - 2 * M.w), side = M.place.plate.clone().addScaledVector(left, 0.262 - 0.03 * st).addScaledVector(ahead, -0.17 + 0.035 * st); side.y += (0.034 + 0.018 * st) * k; still.lerp(side, e); }
     // the trunk goes to the food; the neck keeps the face from going down with it
     const tilt = (j: number, deg: number) => { const b = this.bones[j], pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(left.clone().applyQuaternion(pq.invert()), (deg * Math.PI) / 180)); b.updateMatrixWorld(true); };
     for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) tilt(j, (M.lean * M.w) / 3); tilt(JI.neck_01, -M.lean * M.w * 0.55);
     const own = this.lookTarget; if (M.look) this.lookTarget = M.look; this.lookAtLayer(dt); this.mealLooked = true; this.lookTarget = own;
-    const head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), eyes = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5), mouth = eyes.add(new THREE.Vector3(0, -0.068 * k, 0.022 * k).applyQuaternion(head));
+    const head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), eyes = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5), mouth = eyes.add(new THREE.Vector3(0, this.lipsAt().y * k, this.lipsAt().z * k).applyQuaternion(head));
     M.update(dt, mouth); for (const e of M.drain()) this.mealTold?.(e); this.animator.pinch = M.w * (M.held ? 1 : 0.8); this.animator.curl = 1 - this.flatFork; if (this.faceOn) this.setFace({ visemes: M.chew > 0.004 ? { aa: Math.min(1, M.chew * 1.6) } : {}, blinks: true });
-    { const up = this.bones[JI.upperarm_l], lo = this.bones[JI.lowerarm_l], hand = this.bones[JI.hand_l], keep = hand.getWorldQuaternion(new THREE.Quaternion()); twoBoneIK(up, lo, hand, still, worldPos(lo, new THREE.Vector3()).addScaledVector(left, 0.2), 1); hand.quaternion.copy(hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep)); hand.updateMatrixWorld(true); this.turnHand('l', ahead.clone().addScaledVector(left, -0.55).add(new THREE.Vector3(0, 0.28, 0)), left.clone().negate().addScaledVector(ahead, -0.4), M.w); }
+    { const up = this.bones[JI.upperarm_l], lo = this.bones[JI.lowerarm_l], hand = this.bones[JI.hand_l], keep = hand.getWorldQuaternion(new THREE.Quaternion()); twoBoneIK(up, lo, hand, still, worldPos(lo, new THREE.Vector3()).addScaledVector(left, 0.12).add(new THREE.Vector3(0, -0.3, 0)), 1); hand.quaternion.copy(hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep)); hand.updateMatrixWorld(true); this.turnHand('l', ahead.clone().addScaledVector(left, -0.42 - 0.2 * st).add(new THREE.Vector3(0, 0.1 - 0.02 * st, 0)), left.clone().negate().addScaledVector(ahead, -0.42 - 0.2 * st), M.w);
+      // (flat on the counter the fingers lie nearly straight, not on their tips)
+      for (const f of ['thumb', 'index', 'middle', 'ring', 'pinky']) for (const n of [1, 2, 3]) { const b = this.bones[JI[`${f}_0${n}_l` as keyof typeof JI]]; b.quaternion.slerp(_flat, M.w * (f === 'thumb' ? 0.85 : n === 1 ? 0.55 : 0.62)); b.updateMatrixWorld(true); }
+      // no fingertip in the counter: the wrist comes up by what the lowest one lacks
+      let deep = 9; for (const f of ['thumb', 'index', 'middle', 'ring', 'pinky']) { const a = worldPos(this.bones[JI[`${f}_02_l` as keyof typeof JI]], new THREE.Vector3()), b = worldPos(this.bones[JI[`${f}_03_l` as keyof typeof JI]], new THREE.Vector3()); deep = Math.min(deep, b.y + 0.85 * (b.y - a.y) - M.place.plate.y - 0.007 * k); }
+      if (deep < 0) { const q = hand.getWorldQuaternion(new THREE.Quaternion()); still.y -= deep * M.w; twoBoneIK(up, lo, hand, still, worldPos(lo, new THREE.Vector3()).addScaledVector(left, 0.12).add(new THREE.Vector3(0, -0.3, 0)), 1); hand.quaternion.copy(hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); hand.updateMatrixWorld(true); } }
     // the hand about the thing: a fork lies along thumb and first finger, a cup hangs by its handle beside the palm
     const z = new THREE.Vector3(0, 0, 1).applyQuaternion(M.tool.q), y = new THREE.Vector3(0, 1, 0).applyQuaternion(M.tool.q), cup = M.held === 'cup' || (!M.held && M.tool.p.distanceTo(M.cup.p) < M.tool.p.distanceTo(M.fork.p));
     this.cupHand += ((cup ? 1 : 0) - this.cupHand) * Math.min(1, dt * 7); const c = this.cupHand;
     const up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r], hand = this.bones[JI.hand_r], sh = worldPos(up, new THREE.Vector3()), pole = sh.clone().addScaledVector(left, -0.3 * k).add(new THREE.Vector3(0, -0.45 * k, 0)), was = [up, lo, hand].map((b) => b.quaternion.clone()), at = new THREE.Vector3();
     // round the handle the hand is free to roll: as far as keeps it in line with the forearm (never past 100 degrees)
-    const low = Math.min(1, Math.max(0, 1 - (M.tool.p.y - M.place.plate.y - 0.05) / 0.06)), over = (0.35 + 0.9 * low), across = 1.01 - 0.85 * low * Math.min(1, Math.max(0, 1.5 - Math.abs(z.y) / 0.25)), tip0 = 1.05 * (1 - low), cupF = new THREE.Vector3().crossVectors(z, y).multiplyScalar(Math.cos(tip0)).addScaledVector(y, Math.sin(tip0)), cupK = new THREE.Vector3().crossVectors(cupF, z).multiplyScalar(Math.cos(over)).addScaledVector(z, Math.sin(over)); // (up at the mouth the hand tips up round the handle, or the wrist would have to break)
+    const low = Math.min(1, Math.max(0, 1 - (M.tool.p.y - M.place.plate.y - 0.05) / 0.06)), over = (0.35 + 0.9 * low), across = 1.01 - 0.85 * low * Math.min(1, Math.max(0, 1.5 - Math.abs(z.y) / 0.25)), tip0 = 1.05 * Math.min(1, Math.max(0, (M.tool.p.y - M.place.plate.y - 0.05) / 0.24)), cupF = new THREE.Vector3().crossVectors(z, y).multiplyScalar(Math.cos(tip0)).addScaledVector(y, Math.sin(tip0)), cupK = new THREE.Vector3().crossVectors(cupF, z).multiplyScalar(Math.cos(over)).addScaledVector(z, Math.sin(over)); // (up at the mouth the hand tips up round the handle, or the wrist would have to break)
     // (near the counter the palm looks down, or the fingers would be in it; a fork lying flat is taken from above, along the fingers)
     const arm = new THREE.Vector3(), hold = (roll: number) => { const K = y.clone().applyAxisAngle(z, roll), F = new THREE.Vector3().crossVectors(K, z).multiplyScalar(-Math.sin(across)).addScaledVector(z, Math.cos(across)).multiplyScalar(1 - c).addScaledVector(cupF, c).normalize(); return { K: K.lerp(cupK, c).normalize(), F }; };
     { twoBoneIK(up, lo, hand, M.tool.p, pole, 1); arm.copy(M.tool.p).sub(worldPos(lo, new THREE.Vector3())).normalize(); let best = 9, at = 0; for (let r = -1.7; r <= 1.71; r += 0.1) { const H = hold(r), v = H.F.angleTo(arm) + 0.12 * Math.abs(r) + 3 * low * Math.max(0, H.K.z * H.F.x - H.K.x * H.F.z + 0.9); if (v < best) { best = v; at = r; } } this.gripRoll += (at - this.gripRoll) * (M.w < 0.05 ? 1 : Math.min(1, dt * 6)); }
     this.flatFork = low * (1 - c) * Math.min(1, Math.max(0, 1.5 - Math.abs(z.y) / 0.25)); const { K, F } = hold(this.gripRoll);
     const tip = (f: string) => { const a = worldPos(this.bones[JI[`${f}_02_r`]], new THREE.Vector3()), b = worldPos(this.bones[JI[`${f}_03_r`]], new THREE.Vector3()); return b.clone().add(b.clone().sub(a).multiplyScalar(0.8)); };
-    for (let n = 0; n < 3; n++) { this.turnHand('r', F, K, 1); const grip = tip('thumb').add(tip('index')).multiplyScalar(0.5); at.copy(worldPos(hand, new THREE.Vector3())).add(M.tool.p).sub(grip); twoBoneIK(up, lo, hand, at, pole, 1); } this.turnHand('r', F, K, 1);
+    for (let n = 0; n < 3; n++) { this.turnHand('r', F, K, 1); const grip = tip('thumb').add(tip('index')).multiplyScalar(0.5); if (c > 0) grip.lerp(worldPos(this.bones[JI.index_02_r], new THREE.Vector3()).lerp(worldPos(this.bones[JI.index_03_r], new THREE.Vector3()), 0.5), c); /* (a cup: the first finger is through the handle) */ at.copy(worldPos(hand, new THREE.Vector3())).add(M.tool.p).addScaledVector(z, 0.02 * (1 - c)).sub(grip); twoBoneIK(up, lo, hand, at, pole, 1); } this.turnHand('r', F, K, 1);
+    // near the counter the three free fingers fold: beside the cup's handle and on the way between cup and fork they would be in it
+    this.foldFree += ((M.held === 'fork' && this.steadyFork(M) ? 0 : low) - this.foldFree) * Math.min(1, dt * 9);
+    if (this.foldFree > 0.01) for (const f of ['middle', 'ring', 'pinky']) for (const n of [1, 2, 3]) { const j = JI[`${f}_0${n}_r` as keyof typeof JI], q = this.animator.fistPose.q; this.bones[j].quaternion.slerp(new THREE.Quaternion(q[j * 4], q[j * 4 + 1], q[j * 4 + 2], q[j * 4 + 3]), this.foldFree * M.w * (f === 'middle' ? 0.7 : 0.95)); this.bones[j].updateMatrixWorld(true); }
     if (M.w < 1) { const e = M.w * M.w * (3 - 2 * M.w); [up, lo, hand].forEach((b, i) => { b.quaternion.copy(was[i].slerp(b.quaternion, e)); b.updateMatrixWorld(true); }); }
     if (M.done) { this.meal = null; this.animator.pinch = 0; }
   }
+  private foldFree = 0; private steadyFork(M: Meal) { return this.cupHand < 0.05 && M.w > 0.9; }
   private cupHand = 0; private gripRoll = 0; private flatFork = 0;
   private handIK() {
     if (this.meal) { this.eating(); return; }

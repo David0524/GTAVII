@@ -23,8 +23,8 @@ const BITE = (chew: number): Step[] => [
   { to: 'load', s: 0.75, held: 'fork', arc: 0.02, lean: 5, look: 'plate' }, { to: 'scoop', s: 0.45, held: 'fork', lean: 6, look: 'plate', at: 'bite' }, { to: 'lifted', s: 0.4, held: 'fork', lean: 8, look: 'plate' },
   { to: 'mouth', s: 0.75, held: 'fork', lean: 13, look: 'plate' }, { to: 'mouth', s: 0.28, held: 'fork', lean: 13, at: 'mouth' }, { to: 'away', s: 0.35, held: 'fork', lean: 9 }, { to: 'hover', s: 0.75, held: 'fork', lean: 3, look: 'ahead' }, { to: 'hover', s: chew, held: 'fork', lean: 2, look: 'ahead' }];
 const SIP: Step[] = [
-  { to: 'laid', s: 0.65, held: 'fork', lean: 3, look: 'plate' }, { to: 'cup', s: 0.7, held: null, arc: 0.05, lean: 3, look: 'cup' }, { to: 'cup', s: 0.15, held: null, lean: 3, look: 'cup' }, { to: 'drink', s: 1.0, held: 'cup', lean: 5, look: 'ahead' },
-  { to: 'tilt', s: 0.5, held: 'cup', lean: 4, at: 'sip' }, { to: 'tilt', s: 0.75, held: 'cup', lean: 4 }, { to: 'drink', s: 0.4, held: 'cup', lean: 4 }, { to: 'cup', s: 0.95, held: 'cup', lean: 3, look: 'cup', at: 'cup_down' }, { to: 'cup', s: 0.2, held: null, lean: 3 }, { to: 'laid', s: 0.7, held: null, arc: 0.05, lean: 3, look: 'plate' }];
+  { to: 'laid', s: 0.65, held: 'fork', lean: 3, look: 'plate' }, { to: 'cup', s: 0.85, held: null, arc: 0.065, lean: 3, look: 'cup' }, { to: 'cup', s: 0.15, held: null, lean: 3, look: 'cup' }, { to: 'drink', s: 1.0, held: 'cup', lean: 5, look: 'ahead' },
+  { to: 'tilt', s: 0.5, held: 'cup', lean: 4, at: 'sip' }, { to: 'tilt', s: 0.75, held: 'cup', lean: 4 }, { to: 'drink', s: 0.4, held: 'cup', lean: 4 }, { to: 'cup', s: 0.95, held: 'cup', lean: 3, look: 'cup', at: 'cup_down' }, { to: 'cup', s: 0.2, held: null, lean: 3 }, { to: 'laid', s: 1.05, held: null, arc: 0.07, lean: 3, look: 'plate' }];
 const ease = (u: number) => u * u * u * (10 - 15 * u + 6 * u * u), clamp = (x: number) => Math.min(1, Math.max(0, x));
 
 export class Meal {
@@ -34,6 +34,7 @@ export class Meal {
   readonly fork: Tool = { p: new THREE.Vector3(), q: new THREE.Quaternion() }; readonly cup: Tool = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
   /** food on the tines */ loaded = false; held: Held = 'fork';
   /** where the thing in the hand is, or for an empty hand the thing it reaches for */ readonly tool: Tool = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
+  /** 0..1: the other hand goes to the plate's rim and holds it while the fork loads; between bites it lies on the counter */ steady = 0;
   private steps: Step[] = []; private i = 0; private u = 0; private from: Tool; private leanFrom = 0; private chewing = 0; private ending = false; private events: MealMoment[] = [];
   private f = new THREE.Vector3(); private l = new THREE.Vector3(); private n = 0;
   /** `yaw`: which way he faces (three.js: 0 is +z) */
@@ -55,8 +56,8 @@ export class Meal {
       case 'load': return this.tines(on(-0.03 + 0.02 * k, 0.03, -0.035), this.dir(0.5, -0.72, 0.62), this.dir(-0.1, 0.7, 0.75));
       case 'scoop': return this.tines(on(0.02 + 0.02 * k, 0.026, 0.0), this.dir(0.62, -0.3, 0.6), this.dir(0, 1, 0.1));
       case 'lifted': return this.tines(on(0.0, 0.13, -0.06), this.dir(0.85, -0.05, 0.3), this.dir(0, 1, 0));
-      case 'mouth': return this.tines(m.clone().addScaledVector(this.f, -0.012), this.dir(0.72, 0.1, -0.68), this.dir(0, 1, 0.12));
-      case 'away': return this.tines(m.clone().addScaledVector(this.f, 0.09).add(new THREE.Vector3(0, -0.05, 0)), this.dir(0.8, 0.0, -0.4), this.dir(0, 1, 0));
+      case 'mouth': return this.tines(m.clone().addScaledVector(this.f, -0.014).add(new THREE.Vector3(0, -0.003, 0)), this.dir(0.5, 0.06, -0.86), this.dir(0, 1, 0.1));
+      case 'away': return this.tines(m.clone().addScaledVector(this.f, 0.1).add(new THREE.Vector3(0, -0.07, 0)), this.dir(0.86, -0.12, 0.05), this.dir(0, 1, 0));
       case 'hover': return this.tines(on(-0.075, 0.05, -0.05), this.dir(0.6, -0.28, 0.7), this.dir(0, 1, 0.2));
       // on the counter to the right of the plate, its tines on the plate's rim
       case 'laid': return this.tines(on(-0.1, 0.028, 0.02), this.dir(0.42, 0.06, 0.9), this.dir(0, 1, 0));
@@ -72,7 +73,7 @@ export class Meal {
     this.t += dt; if (this.done) return; const last = this.i >= this.steps.length || (this.ending && this.held !== 'cup' && this.steps[Math.min(this.i, this.steps.length - 1)].held === 'fork');
     if (last) { this.w = Math.max(0, this.w - dt / 0.8); this.lean *= Math.exp(-dt * 4); this.look = null; if (this.w <= 0) { this.done = true; this.events.push('done'); } this.jaw(dt); return; }
     this.w = Math.min(1, this.w + dt / 0.8);
-    const s = this.steps[this.i], g = this.goal(s.to, mouth); this.u = clamp(this.u + dt / s.s); const e = ease(this.u);
+    const s = this.steps[this.i], g = this.goal(s.to, mouth); { const on = s.held === 'fork' && (s.to === 'load' || s.to === 'scoop') ? 1 : 0; this.steady += Math.min(dt / 0.55, Math.abs(on - this.steady)) * Math.sign(on - this.steady); } this.u = clamp(this.u + dt / s.s); const e = ease(this.u);
     this.tool.p.copy(this.from.p).lerp(g.p, e); this.tool.p.y += (s.arc ?? 0) * Math.sin(Math.PI * e); this.tool.q.copy(this.from.q).slerp(g.q, e); this.held = s.held;
     if (s.held === 'fork') { this.fork.p.copy(this.tool.p); this.fork.q.copy(this.tool.q); } else if (s.held === 'cup') { this.cup.p.copy(this.tool.p); this.cup.q.copy(this.tool.q); }
     this.lean = this.leanFrom + ((s.lean ?? 0) - this.leanFrom) * e; if (s.look) this.look = s.look === 'plate' ? this.place.plate : s.look === 'cup' ? this.place.cup : null;
