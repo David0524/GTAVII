@@ -39,12 +39,20 @@
    "address": "1260-1268 Broadway, running from W 32nd to W 33rd St",
    "storeys": 17,
    "use": "hotel, shops below",
-   "front": "French Renaissance hotel of gray-looking brick and terracotta: many rows of windows, cornice bands, a tall ornamented mansard with a big central gable; chamfered corner to Broadway.",
-   "confidence": "C",
+   "front": "French Renaissance hotel of gray-looking brick and terracotta: many rows of windows, cornice bands, a tall ornamented mansard with a big central gable; chamfered corner to Broadway. By LP-1983: 16 storeys and mansard. W 32nd nine bays with a slightly forward middle of five, Broadway six bays plus one cut-off corner bay. Painted rusticated stone up to the fourth storey; a balcony with an iron railing on heavy brackets at the fifth; glazed brick laid in a rusticated pattern with broad terracotta window frames from the fifth to the eleventh; a Greek key band; shells on the walls of the twelfth and thirteenth; a stone balcony at the fourteenth; a tall mansard with big carved dormers, round windows above them and square towers (the one in the middle of W 32nd carries a water tank). The green metal of the mansard is of the 1990s: the original was tile.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Hotel Martinique",
    "built": "1897-1898, enlarged 1901-1903",
-   "builtSource": "landmark building database (LPC)"
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "By 1970 the city and the Red Cross rented rooms here as emergency housing for homeless families, beside ordinary guests, stores, a restaurant and a theater (LP-1983). Color of the glazed brick and of the mansard in 1974: pale gray-tan in the 1980s; not proven."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1983.pdf",
+    "title": "Hotel Martinique, LP-1983 (1998)",
+    "lastChange": "none above the ground storey listed before the renovation of the 1990s"
+   }
   },
   "16": {
    "address": "43-47 West 32nd Street",
@@ -140,9 +148,21 @@
    "address": "320-324 Fifth Avenue, NW corner of W 32nd St",
    "storeys": 11,
    "use": "offices, shops below",
-   "front": "White stone or terracotta block with a rounded corner, rows of windows, tall arcaded top floors and a projecting cornice.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "front": "White stone or terracotta block with a rounded corner, rows of windows, tall arcaded top floors and a projecting cornice. Seen in 1929: a frieze of garlands under the cornice, a row of ornaments along the roof edge, tall two-storey windows on top, banded stone at the lower corner.",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708477f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1929",
+     "shows": "W 32nd and Fifth, whole height",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same house in 1929 and the 1980s; the ornaments on the roof edge may have gone by 1974."
+   ]
   },
   "48": {
    "address": "330-334 Fifth Avenue, SW corner of W 33rd St",
@@ -227,7 +247,26 @@
    "front": "Light gray-cream masonry block with a rounded corner, dense regular windows, a band course above the lower floors and a dark projecting cornice; shops all along the ground.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
-   "name": "Wilson Building"
+   "name": "Wilson Building",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#717401f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "April 22, 1929",
+     "shows": "Wilson Building, Broadway front whole",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#717400f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "April 22, 1929",
+     "shows": "Wilson Building, Broadway front whole",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "In 1929 the top storey had a row of large pointed or round arches between slim piers under a strong cornice; in the 1980s photograph this row is not clear. Not raised."
+   ]
   },
   "7501#1": {
    "address": "20-30 West 33rd Street",

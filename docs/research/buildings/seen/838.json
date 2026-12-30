@@ -295,13 +295,23 @@
    "address": "392-394 Fifth Avenue, NW corner of W 36th St",
    "storeys": 11,
    "use": "offices and lofts, shops below",
-   "front": "Narrow light stone front of three bays on Fifth and a long front on 36th Street: eight floors of windows above a three-storey dark-glazed base; flat top with a small cornice.",
-   "confidence": "C",
+   "front": "Narrow light stone front of three bays on Fifth and a long front on 36th Street: eight floors of windows above a three-storey dark-glazed base; flat top with a small cornice. In 1929: light glazed or stone facing, three windows a floor on Fifth between ornamented corner piers, a balcony ledge under the top storeys and a low pediment over Fifth.",
+   "confidence": "B",
    "verdict": "wrong building",
    "why": "The game has an invented 6-storey tenement (22.2 m) and part of an invented 13-storey loft. An 11-storey light stone corner building stood here.",
    "name": "Movie Star Building",
    "open": [
-    "The records give no building year; the 2005 demolition filing gives 11 storeys, 120 ft."
+    "The records give no building year; the 2005 demolition filing gives 11 storeys, 120 ft.",
+    "Grade B holds above the third storey; the pediment had gone by the 1980s, year not known."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708601f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "February 4, 1929",
+     "shows": "both fronts whole",
+     "rights": "reference only"
+    }
    ]
   },
   "45": {

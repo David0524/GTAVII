@@ -103,7 +103,7 @@
   "storeys": "16 (records); not countable",
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Tall dark masonry tower over a base of banded stone piers and a band of small windows; the top storey has a row of tall narrow openings under a projecting cornice.",
+  "front": "Tall dark masonry tower over a base of banded stone piers and a band of small windows; the top storey has a row of tall narrow openings under a projecting cornice. Clearly DARK (brown or dark red brick) beside the light stone of No. 349 in the same light in 1930; lower storeys lighter, banded; continuous narrow piers.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -115,11 +115,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708509f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "south part of the block, straight light",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Very dark picture: color, bays and ornament not certain."
+   "Very dark picture: color, bays and ornament not certain.",
+   "Grade B for form and dark tone; the exact hue is not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1182,7 +1190,7 @@
   "storeys": "8 (records); about 8 counted",
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Gray masonry corner block: light stone two-storey base under a cornice band, then floors of grouped windows (mostly threes), a strong cornice near the top with further storeys above it.",
+  "front": "Gray masonry corner block: light stone two-storey base under a cornice band, then floors of grouped windows (mostly threes), a strong cornice near the top with further storeys above it. In 1930 the light stone front had engaged columns and arched shop windows below; by the 1980s the two lower storeys were plain.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1194,10 +1202,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708509f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1930",
+    "shows": "Fifth Avenue front from the southwest",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B holds above the second storey; the year the base was changed is not known."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  }

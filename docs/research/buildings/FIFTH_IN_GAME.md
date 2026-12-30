@@ -41,4 +41,4 @@ Game: integration 9bcaf1b92, WebGL2, 13:00, views in `tools/research/views_fifth
 ## Color roughly right
 162, 178-180, 236-238, 244, 258-260, 286-288, 308, 320-324, 330-334, 303, 358-362, 366-370 (its arched top is missing), 372-382 (material; ornament and window groups are missing).
 285-299 (152): red brick in the game; true color not known, the photograph is in shade.
-341-347 (2922): light gray in the game, dark in the photograph; in shade, so left open.
+341-347 (2922): light gray in the game: WRONG. A picture of 1930 shows it dark beside its light neighbor in the same light; hue (brown or dark red) open.

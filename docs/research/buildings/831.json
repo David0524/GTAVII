@@ -64,12 +64,27 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709412f-c",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1928 and September 1940",
+    "shows": "corner house, both fronts",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709412f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1928 and September 1940",
+    "shows": "corner house, both fronts",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The demolition filing of 2016 says 3 storeys (30 ft); the photograph shows 5, matching the footprint height of 16.2 m.",
-   "1980s shop signs, not readable."
+   "1980s shop signs, not readable.",
+   "Grade B: same house in 1928, 1940 and the 1980s."
   ],
   "verdict": "wrong building",
   "why": "The game building here is invented (5-storey tenement, 18.7 m). The real one was a 5-storey commercial corner building of about 16 m with wide windows and shop signs."
@@ -104,11 +119,26 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709412f-c",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1928 and September 1940",
+    "shows": "front at a slant, crest on the cornice",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709412f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1928 and September 1940",
+    "shows": "front at a slant, crest on the cornice",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s shop sign, not readable."
+   "1980s shop sign, not readable.",
+   "Grade B: same front in 1928, 1940 and the 1980s."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -741,12 +771,20 @@
     "date": "c. 1982-1987",
     "shows": "church tower and spire beside lot 42",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708461f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "April 28, 1932",
+    "shows": "tower and spire from the south",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Its own photograph is a black silhouette; the tower is read from the photograph of lot 42.",
-   "The game has parts from 10 to 46 m: compare tower and spire."
+   "The game has parts from 10 to 46 m: compare tower and spire.",
+   "Grade B: tower and spire the same in 1932 and the 1980s."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

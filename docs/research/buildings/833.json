@@ -827,7 +827,7 @@
   "storeys": 7,
   "footprint": "as in the game",
   "use": "shop, floors above",
-  "front": "Narrow light stone front, one wide window of several parts on each upper floor between plain piers; red sign band over the shop.",
+  "front": "Narrow light stone front, one wide window of several parts on each upper floor between plain piers; red sign band over the shop. A small round ornament in the middle of each spandrel.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -839,10 +839,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708477f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1929",
+    "shows": "front at a slant",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: same front in 1929 and the 1980s."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -909,11 +918,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708477f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1929",
+    "shows": "front at a slant",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "1980s sign: pizza."
+   "1980s sign: pizza.",
+   "Grade B: tall dark metal bay between light banded piers in 1929 and the 1980s."
   ],
   "verdict": "missing",
   "why": "The game has nothing here. A 5-storey white stone building with a tall arched metal bay stood here."

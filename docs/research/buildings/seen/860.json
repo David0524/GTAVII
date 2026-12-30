@@ -15,12 +15,22 @@
    "address": "285-299 Fifth Avenue, E 30th to E 31st St",
    "storeys": 19,
    "use": "offices, showrooms, shops below",
-   "front": "Very large brick block, in shade in the photograph (true color not seen), with a close grid of grouped windows, over a stone base of several storeys with tall round-arched openings and a cornice band; flat top with a cornice.",
-   "confidence": "C",
+   "front": "Very large brick block, in shade in the photograph (true color not seen), with a close grid of grouped windows, over a stone base of several storeys with tall round-arched openings and a cornice band; flat top with a cornice. Tones, read from 1928: dark brick shaft with pale stone strips running up near each corner; pale stone base of about four storeys with tall round arches along the whole Fifth Avenue side; the top two storeys pale, with very wide windows, under a thin dark cornice.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "sides": "Long side street front, same design.",
    "open": [
-    "Storeys cannot be counted exactly in the photograph; 19 is the records' figure."
+    "Storeys cannot be counted exactly in the photograph; 19 is the records' figure.",
+    "Grade B: same house in 1928 and the 1980s. The hue of the dark brick (red or brown) is not proven."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708457f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "June 2, 1928",
+     "shows": "Fifth Avenue and E 30th fronts, from above",
+     "rights": "reference only"
+    }
    ]
   },
   "8": {

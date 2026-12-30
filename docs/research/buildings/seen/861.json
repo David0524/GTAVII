@@ -14,9 +14,21 @@
    "address": "303 Fifth Avenue, NE corner of E 31st St",
    "storeys": "about 20 (records 20)",
    "use": "offices, shop below",
-   "front": "Gray-brown masonry tower, narrow on Fifth (3 bays at the top) and long on E 31st. Two-storey base of banded stone piers around a wide glazed opening, a storey of small grouped windows under a heavy band, a shaft of small paired windows with a few band courses, ornamented top three storeys and a strong projecting cornice.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "front": "Gray-brown masonry tower, narrow on Fifth (3 bays at the top) and long on E 31st. Two-storey base of banded stone piers around a wide glazed opening, a storey of small grouped windows under a heavy band, a shaft of small paired windows with a few band courses, ornamented top three storeys and a strong projecting cornice. Top storeys with round arches and rich ornament under a far projecting cornice.",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708457f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "June 2, 1928",
+     "shows": "upper front and cornice behind No. 285-299",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same tower in 1928 and the 1980s."
+   ]
   },
   "3": {
    "address": "307 Fifth Avenue",

@@ -203,8 +203,8 @@
    "address": "50 West 34th Street, Sixth Avenue end of the block from W 33rd to W 34th St (Herald Towers, the former Hotel McAlpin)",
    "storeys": "26 (records; the top is not seen)",
    "use": "hotel or flats, shops below",
-   "front": "Seen only in part: white rusticated stone lower floors with tall arched windows under dark awnings, a band cornice, rows of small windows above and a dark brick shaft higher up.",
-   "confidence": "C",
+   "front": "Hotel McAlpin, 26 storeys, light and dark in three parts. BASE: pale banded stone, shops, then a row of very tall round-arched windows, pale floors above to about the sixth storey, closed by a ledge. SHAFT: dark red-brown brick, close even rows of single and paired windows, long narrow light balconies with railings across several bays at two or three heights, deep upright court between the wings on Broadway. TOP: from about the 21st storey pale again, richly ornamented, with a row of two-storey round arches, patterned dark brick panels at the corners, two strong light ledges, then set-back roof storeys. No single big cornice.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Hotel McAlpin",
    "photos1980s": false,
@@ -224,11 +224,26 @@
      "date": "c. 1982-1987",
      "shows": "sliver of the W 33rd Street front at the left edge",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#717400f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1929",
+     "shows": "the whole hotel from the southwest, and its south end",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#717401f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1929",
+     "shows": "the whole hotel from the southwest, and its south end",
+     "rights": "reference only"
     }
    ],
    "open": [
     "No photograph of its own (condominium lot); only the lower floors are seen at the edge of the neighbors' photographs.",
-    "The Sixth Avenue front is not seen."
+    "The Sixth Avenue front is not seen.",
+    "Grade B: the lower floors in the 1980s photographs of the neighbors agree with 1929; the top is proven for 1929 only."
    ]
   },
   "61": {

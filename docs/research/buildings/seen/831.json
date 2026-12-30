@@ -16,12 +16,29 @@
    "storeys": 5,
    "use": "shops, floors above",
    "front": "Narrow tan-gray corner building, 4 upper floors of wide dark windows on both faces, flat top with a dark edge. Shops with white sign boards wrap the corner, an orange sign higher up.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "wrong building",
    "why": "The game building here is invented (5-storey tenement, 18.7 m). The real one was a 5-storey commercial corner building of about 16 m with wide windows and shop signs.",
    "open": [
     "The demolition filing of 2016 says 3 storeys (30 ft); the photograph shows 5, matching the footprint height of 16.2 m.",
-    "1980s shop signs, not readable."
+    "1980s shop signs, not readable.",
+    "Grade B: same house in 1928, 1940 and the 1980s."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#709412f-c",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1928 and September 1940",
+     "shows": "corner house, both fronts",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#709412f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1928 and September 1940",
+     "shows": "corner house, both fronts",
+     "rights": "reference only"
+    }
    ]
   },
   "2": {
@@ -29,10 +46,27 @@
    "storeys": 6,
    "use": "loft, shop below",
    "front": "Light gray or white front in a grid: 4 bays of wide windows between flat piers on 5 upper floors, red spandrels under the top windows, a green ornamented cornice with a toothed crest. Shop with a green and yellow sign band.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "1980s shop sign, not readable."
+    "1980s shop sign, not readable.",
+    "Grade B: same front in 1928, 1940 and the 1980s."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#709412f-c",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1928 and September 1940",
+     "shows": "front at a slant, crest on the cornice",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#709412f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1928 and September 1940",
+     "shows": "front at a slant, crest on the cornice",
+     "rights": "reference only"
+    }
    ]
   },
   "4": {
@@ -220,14 +254,15 @@
    "storeys": null,
    "use": "church",
    "front": "Marble Gothic-Romanesque church, white-gray: square tower on the Fifth Avenue front with round-arched and pointed openings and a tall pointed spire, gabled nave roof behind.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1851-1854",
    "builtSource": "landmark record (LPC)",
    "name": "Marble Collegiate Church",
    "open": [
     "Its own photograph is a black silhouette; the tower is read from the photograph of lot 42.",
-    "The game has parts from 10 to 46 m: compare tower and spire."
+    "The game has parts from 10 to 46 m: compare tower and spire.",
+    "Grade B: tower and spire the same in 1932 and the 1980s."
    ],
    "extraPhotos": [
     {
@@ -237,6 +272,13 @@
      "date": "c. 1982-1987",
      "shows": "church tower and spire beside lot 42",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#708461f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "April 28, 1932",
+     "shows": "tower and spire from the south",
+     "rights": "reference only"
     }
    ]
   },

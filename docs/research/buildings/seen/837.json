@@ -44,23 +44,50 @@
    "storeys": 4,
    "use": "shop, floors above",
    "front": "Narrow ornate house front of dark brick with light stone trim, 3 bays: two floors of windows with shaped, wavy hoods and lintels, a bracketed cornice, then a mansard storey with pedimented dormers; shop front with two signboards.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "wrong front",
    "heightM": 15,
    "why": "The game has a 2-storey building of 7.9 m, which is the height after a 2007 alteration. In the 1980s photograph it is 4 storeys with a mansard, about 15 m (height estimated).",
    "open": [
-    "1980s sign: Metropolitan ..., TRIMMINGS + BRIDALS."
+    "1980s sign: Metropolitan ..., TRIMMINGS + BRIDALS.",
+    "Grade B: same front in 1941 and the 1980s."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#709439f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "July 18, 1941",
+     "shows": "front and mansard",
+     "rights": "reference only"
+    }
    ]
   },
   "5": {
    "address": "968-970 Sixth Avenue",
    "storeys": 2,
    "use": "shop, restaurant",
-   "front": "Low theatre-like front: one broad arch in a light stone frame filled with a red-brown panel, a green bracketed cornice with a railing-like crest above, tall vertical sign at one side.",
-   "confidence": "C",
+   "front": "Low theatre-like front: one broad arch in a light stone frame filled with a red-brown panel, a green bracketed cornice with a railing-like crest above, tall vertical sign at one side. In 1941 the arch was light stone with an open show window in it; the crest is a row of tiles under a railing.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "1980s signs: CHOW KING EXPRESS."
+    "1980s signs: CHOW KING EXPRESS.",
+    "Grade B for arch, frame and crest; when the arch was filled with the red-brown panel is not known."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#709439f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "July 18, 1941",
+     "shows": "front and theater sign",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#709439f-b",
+     "archive": "OldNYC, New York Public Library",
+     "date": "July 18, 1941",
+     "shows": "front and theater sign",
+     "rights": "reference only"
+    }
    ]
   },
   "6": {

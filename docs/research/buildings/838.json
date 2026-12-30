@@ -930,7 +930,7 @@
    }
   ],
   "use": "offices and lofts, shops below",
-  "front": "Narrow light stone front of three bays on Fifth and a long front on 36th Street: eight floors of windows above a three-storey dark-glazed base; flat top with a small cornice.",
+  "front": "Narrow light stone front of three bays on Fifth and a long front on 36th Street: eight floors of windows above a three-storey dark-glazed base; flat top with a small cornice. In 1929: light glazed or stone facing, three windows a floor on Fifth between ornamented corner piers, a balcony ledge under the top storeys and a low pediment over Fifth.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -942,11 +942,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708601f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "February 4, 1929",
+    "shows": "both fronts whole",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The records give no building year; the 2005 demolition filing gives 11 storeys, 120 ft."
+   "The records give no building year; the 2005 demolition filing gives 11 storeys, 120 ft.",
+   "Grade B holds above the third storey; the pediment had gone by the 1980s, year not known."
   ],
   "verdict": "wrong building",
   "why": "The game has an invented 6-storey tenement (22.2 m) and part of an invented 13-storey loft. An 11-storey light stone corner building stood here."

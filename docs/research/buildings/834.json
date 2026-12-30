@@ -77,7 +77,12 @@
   "storeys": 17,
   "footprint": "as in the game",
   "use": "hotel, shops below",
-  "front": "French Renaissance hotel of gray-looking brick and terracotta: many rows of windows, cornice bands, a tall ornamented mansard with a big central gable; chamfered corner to Broadway.",
+  "front": "French Renaissance hotel of gray-looking brick and terracotta: many rows of windows, cornice bands, a tall ornamented mansard with a big central gable; chamfered corner to Broadway. By LP-1983: 16 storeys and mansard. W 32nd nine bays with a slightly forward middle of five, Broadway six bays plus one cut-off corner bay. Painted rusticated stone up to the fourth storey; a balcony with an iron railing on heavy brackets at the fifth; glazed brick laid in a rusticated pattern with broad terracotta window frames from the fifth to the eleventh; a Greek key band; shells on the walls of the twelfth and thirteenth; a stone balcony at the fourteenth; a tall mansard with big carved dormers, round windows above them and square towers (the one in the middle of W 32nd carries a water tank). The green metal of the mansard is of the 1990s: the original was tile.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/1983.pdf",
+   "title": "Hotel Martinique, LP-1983 (1998)",
+   "lastChange": "none above the ground storey listed before the renovation of the 1990s"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -91,8 +96,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "By 1970 the city and the Red Cross rented rooms here as emergency housing for homeless families, beside ordinary guests, stores, a restaurant and a theater (LP-1983). Color of the glazed brick and of the mansard in 1974: pale gray-tan in the 1980s; not proven."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -456,7 +463,7 @@
   "storeys": 11,
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "White stone or terracotta block with a rounded corner, rows of windows, tall arcaded top floors and a projecting cornice.",
+  "front": "White stone or terracotta block with a rounded corner, rows of windows, tall arcaded top floors and a projecting cornice. Seen in 1929: a frieze of garlands under the cornice, a row of ornaments along the roof edge, tall two-storey windows on top, banded stone at the lower corner.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -468,10 +475,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708477f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1929",
+    "shows": "W 32nd and Fifth, whole height",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: same house in 1929 and the 1980s; the ornaments on the roof edge may have gone by 1974."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -795,10 +811,26 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#717401f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "April 22, 1929",
+    "shows": "Wilson Building, Broadway front whole",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#717400f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "April 22, 1929",
+    "shows": "Wilson Building, Broadway front whole",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "In 1929 the top storey had a row of large pointed or round arches between slim piers under a strong cornice; in the 1980s photograph this row is not clear. Not raised."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

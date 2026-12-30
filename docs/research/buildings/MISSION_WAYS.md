@@ -12,13 +12,13 @@ Looked at by the research lead, December 25, 2026, in color tax photographs of a
 | **396 and 398 Fifth** (twin front) | 947 | **white terracotta**: tall dark window bays, a row of small arched windows, a carved top edge | sure | **brown: wrong** |
 | **392-394 Fifth**, corner of W 36th | 947, 948 | **pale cream stone** on eight upper floors, dark modern base | sure above; base of 1974 open | **brown: wrong** |
 | 400 Fifth | - | pale thin frame, five floors of wide metal windows, dark below | likely | - |
-| 386-390 Fifth, corner of W 36th (Gorham) | 536 | pale limestone, green roof edge | sure | not listed |
+| 386-390 Fifth, corner of W 36th (Gorham) | 536 | pale limestone, dark copper cornice; on Fifth a flat aluminum and glass shop front of about 1960, arches only on W 36th | sure | not listed |
 | 384 Fifth | 1441 | glass with thin white bars; looks like the 1960s, date not known | sure for the 1980s | not listed |
 | 366-370 Fifth, corner of W 35th | 3102 | pale stone | sure | pale: fits |
 | 381-385 Fifth | 1623, 1036, 1364 | cream stone twin arches; brick tower on a stone base ([record 865](865.md), B) | sure | - |
 | 373 Fifth, corner of E 35th | 3137 | pale gray stone | likely | pale: fits |
 | 375 Fifth | 1556 | dark metal windows between narrow pale piers | likely | not listed |
-| 341-347 Fifth | 2922 | only seen in shade | open | pale |
+| **341-347 Fifth** | 2922 | **dark** brick (brown or dark red), lighter banded base: in 1930 clearly dark beside light No. 349 in the same light | dark sure, hue open | **pale: wrong** |
 
 ## West 34th and 35th Street
 
