@@ -114,6 +114,7 @@ import { vertexColor } from 'three/tsl';
 import { PowerGrid, type PowerSave } from './world/PowerGrid';
 import { applyLampLight, setLampGrid, setLampJitters, lampUniforms, lampIrradiance } from './render/lampLight';
 import { grazing } from './world/skyModel';
+import { updateSunGlare } from './render/SunGlare';
 import { grazeGloss, groundSkyView } from './render/GroundMaterial';
 import { wetU, WetMap } from './render/wetness';
 import { weather, updateWeather, saveWeather, loadWeather, weatherParams, type WeatherSave } from './world/weather';
@@ -2274,7 +2275,7 @@ async function main() {
       else if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
       else if (!cloudPin && atmosphere.overcast > 0.995 && wetU.rain.value as number > 0.3) clouds = 'broken'; // rain breaks up into cumulus, whatever the day began with (nobody sees the change under the deck)
       { const e = Math.min(1, Math.max(0, (1.5 - atmosphere.state.sunElevation) / 5)); streetLightUniforms.dark.value = 0.12 + 0.88 * Math.max(e, atmosphere.overcast); }
-      grazeGloss.value = 1 - 0.15 * grazing(atmosphere.state.sunElevation) * (1 - atmosphere.overcast);
+      grazeGloss.value = 1 - 0.34 * grazing(atmosphere.state.sunElevation) * (1 - atmosphere.overcast);
       if (atmosphere.hdri) atmosphere.hdri.clouds = clouds;
       updateStreetShade(camera, atmosphere.lightDir, atmosphere.state.sunElevation > -0.6 ? atmosphere.sun.intensity : 0, heightAt, sunBlocked, dt);
       updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2, camera.position); { const c = cloudCover(clouds, atmosphere.overcast); atmosphere.cloudCover = worldClock.scale === 0 ? c : atmosphere.cloudCover + (c - atmosphere.cloudCover) * Math.min(1, dt / 12); } // baked lighting reads it
@@ -2294,6 +2295,7 @@ async function main() {
     const eye = gi && adaptOn() ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
     atmosphere.eye = adaptMode() === '2' ? eye : 1;
     renderer.toneMappingExposure = light.exposure * expMul * eye * 2 ** (1.5 * power.adapted * light.lightsOn) * (1 - 0.62 * storm.strength * (1 - light.night)); // a thunderhead takes most of the day's light; the eye makes up for half of it
+    updateSunGlare(camera, atmosphere.sunDir, light.sunElevation, atmosphere.sun.color, 1 - atmosphere.overcast, renderer.toneMappingExposure, () => insideKind ? true : sunBlocked(camera.position.x, camera.position.y, camera.position.z), dt, worldClock.scale === 0);
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
     postfx?.setTimeOfDay(light.night, light.blueHour, atmosphere.overcast);

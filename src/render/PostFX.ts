@@ -26,6 +26,7 @@ import { WetReflectionNode } from './WetReflections';
 import { wetU } from './wetness';
 import { shimmer } from './Shimmer';
 import { SteamNode } from './Steam';
+import { sunGlare } from './SunGlare';
 
 /** HDR look: how strongly the eye opens into shade, day and night (?shadelift=<k> for A/B) */
 const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 0.7) : 0.7;
@@ -184,6 +185,7 @@ export class PostFX {
     let hdr: any = this.wet ? this.wet.resolve(color) : vec4(vec4(color).rgb, 1);
     if (this.hot) { const src = color.getTextureNode ? color.getTextureNode() : color; hdr = shimmer(hdr, src, this.scenePass.getTextureNode('depth'), this.camera as THREE.PerspectiveCamera); } // hot asphalt
     hdr = this.steam.over(hdr);
+    if (q.name !== 'low') hdr = sunGlare(hdr); // round a low sun (Low: never in its shader)
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
     let glowIn: any = vec4(min(vec4(color).rgb, vec3(3.0)), 1);
