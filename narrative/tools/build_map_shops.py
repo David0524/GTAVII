@@ -11,7 +11,7 @@ biz.perla_canton|food|La Perla de Cantón|W 25th St & 8th Ave|11:00-23:00|Cuban-
 biz.zelnicks|food|Zelnick's|W 38th St & 7th Ave|10:00-20:00|Deli|sight
 biz.mr_lucky|food|Mr. Lucky's Lunch|W 41st St & 8th Ave|00:00-24:00|Franks, all night|sight
 shopsign.east_the_leaning_slice|food|The Leaning Slice|5th Ave & W 32nd St|10:00-21:00|Pizza by the slice|sight
-biz.orbit|bar|The Orbit Lounge|8th Ave & W 41st St||Bar|sight
+biz.orbit|bar|The Re-Entry Lounge|8th Ave & W 41st St||Bar|sight
 shopsign.east_down_for_nine|bar|Down for Nine|W 23rd St & 5th Ave|11:00-03:00|Bar. Fights on Friday|sight
 shopsign.the_soft_shoulder|bar|The Soft Shoulder|9th Ave & W 29th St||Truckers' bar|sight
 shopsign.the_eighth_hour|bar|The Eighth Hour|9th Ave & W 37th St||Bar. Opens at 8 a.m.|sight

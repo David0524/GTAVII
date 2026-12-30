@@ -484,12 +484,12 @@
     },
     {
       "id": "biz.orbit",
-      "name": "The Orbit Lounge",
+      "name": "The Re-Entry Lounge",
       "trade": "Bar",
       "where": "8th Ave & W 41st St",
       "era": "Ambient shopfront for signage variety.",
       "sign": [
-        "ORBIT LOUNGE · COCKTAILS"
+        "RE-ENTRY LOUNGE · COCKTAILS"
       ],
       "check": "batch-checked (multi-name query; weak). Re-check individually before ship",
       "story": false,

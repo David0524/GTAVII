@@ -163,8 +163,8 @@ def originals(have):
     for b in J("vendors.json")["brands"]: add(b["name"], "street vendor", [], b["id"])
     # Penn newsstand mastheads (interiors 61427913/72697999, oversight check 17 Dec): invented 1974 magazines. Replaced as real
     # publications: PLAIN DEALER'S HOME (The Plain Dealer), WORKBENCH WEEKLY (Workbench), MONEYWISE (Moneywise).
-    for t in ["Manhattan Now", "Prize Fight", "Tele-Week", "The Picture Monthly", "Gotham Nights", "Speed & Spark", "Casebook Detective",
-              "Good Hearth", "Screen Whispers", "Ballpark", "Saturn Did It", "The Saturday Courier", "Shop & Bench", "Rod & Creel",
+    for t in ["Manhattan Now", "Prize Fight", "Tele-Week", "The Picture Monthly", "Second Show", "Speed & Spark", "Casebook Detective",
+              "Good Hearth", "Screen Whispers", "Ballpark Figure", "Saturn Did It", "The Saturday Courier", "Shop & Bench", "Rod & Creel",
               "True Confidences", "Nest Egg", "Gloss", "Mechanix Monthly"]:
         add(t, "magazine (newsstand cover)", ["int.penn.newsstand_covers"])
     # International Toy Center lobby directory (interiors 43d78d49; oversight check 16 Dec): invented 1970s toy firms.
@@ -173,7 +173,7 @@ def originals(have):
     # Hollis Hobby Kits (Hollis is a cast name).
     for t in ["Brightwell Novelty Co.", "Cottontail Plush Co.", "Gemini Model Rockets", "Maple Leaf Doll Corp.", "Merriweather Dolls",
               "Paragon Puzzle Co.", "Halyard Sporting Goods", "Pinwheel Games", "Ridgeway Hobby Kits", "Starling Trains Inc.",
-              "Pewter Drum Toys", "Whirligig Mfg. Co."]:
+              "Pewter Drum Toys", "Wobbledy Mfg. Co."]:
         add(t, "toy firm (Toy Center directory)", ["int.mad.dir_toy"])
     w = J("items/weapons.json")
     for m in w["makers"]:
