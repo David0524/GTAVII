@@ -63,7 +63,7 @@ import { arrivalYaw, carTalk, driverTalk, eyeToEye, firstPole, frameSide, hides,
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
-const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string; paint?: string }> } | undefined)?.roles ?? {});
+const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string; paint?: string; variant?: number }> } | undefined)?.roles ?? {});
 const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
 /** what the city says the day after (gameplay/meta/cityAnswers.ts) */
 const AFTER_TALK = Object.values(import.meta.glob('/content/after_talk.json', { eager: true, import: 'default' }))[0];
@@ -2001,7 +2001,7 @@ async function main() {
         // narrative's role table (class + exact model id, read by id so a models.ts reorder cannot swap cars); a role
         // missing from it, or a model id vehicles no longer has, falls back to a class car
         const r = VEHICLE_ROLES[role], model = r?.model && MODEL_BY_ID.has(r.model) ? r.model : undefined;
-        return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model) ?? null;
+        return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model, undefined, { variant: r?.variant, paint: r?.paint ? parseInt(r.paint.slice(1), 16) : undefined }) ?? null;
       },
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
       missionVehicle: (role) => driving?.roleState(role) ?? null,
