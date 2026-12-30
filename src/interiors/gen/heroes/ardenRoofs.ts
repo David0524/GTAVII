@@ -29,7 +29,7 @@ export function genArdenRoofs(c: GenCtx) {
   const solid = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => k.collider({ c: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], h: [Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2, Math.abs(z1 - z0) / 2], yaw: 0 });
 
   // ------------------------------------------------ what exteriors draw, made solid
-  solid(w0, -2, 0, w1, WR, Z(-1283.11)); solid(w0, -2, Z(-1283.11), X(-923.82), WR, D); solid(X(-923.82), -2, Z(-1283.11), X(-910.08), WR, Z(-1267.51));
+  solid(w0, -2, 0, w1, WR, Z(-1283.11)); solid(w0, -2, Z(-1283.11), X(-923.82), WR, D); solid(X(-923.82), -2, Z(-1283.11), X(-910.45), WR - 0.4, Z(-1267.51)); solid(X(-923.82), WR - 0.4, Z(-1283.11), X(-910.08), WR, Z(-1267.51));   // (below its roof it ends short of the Arden's fire stair)
   solid(l1, -2, D - 0.15, w0, 6, D + 0.15);   // the shaft's end
   const B = { x0: X(M8.bulkhead.x[0]), x1: X(M8.bulkhead.x[1]), z0: Z(M8.bulkhead.z[0]), z1: Z(M8.bulkhead.z[1]) }, T = 0.35;   // the low roof is a slab with a hole at the stairhead; the shop and the hall are under it
   solid(l0, LR - T, 0, l1, LR, B.z0); solid(l0, LR - T, B.z1, l1, LR, D); solid(l0, LR - T, B.z0, B.x0, LR, B.z1); solid(B.x1, LR - T, B.z0, l1, LR, B.z1);

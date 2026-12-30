@@ -62,6 +62,7 @@ for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[]
     if (!door.length) continue; const near0 = old.concat(heroes).find((u) => Math.abs(((u[1] as number) - face.a[0]) * tz - ((u[2] as number) - face.a[1]) * tx) < 1.5 && Math.abs(Math.cos(u[3] as number) * tx + Math.sin(u[3] as number) * tz) > 0.9), mx = (face.a[0] + face.b[0]) / 2, mz = (face.a[1] + face.b[1]) / 2; let st = near0 ? near0[10] as number : -1, bs = 45;
     // no old unit on this front: the street of the nearest frontage in line with it
     if (st < 0) for (const o of I.b as unknown[][]) { const F = o[13] as number[]; for (let k = 0; k < F.length; k += 5) { const ex = F[k + 2] - F[k], ez = F[k + 3] - F[k + 1], l = Math.hypot(ex, ez) || 1; if (Math.abs((ex * tz - ez * tx) / l) > 0.12 || Math.abs((F[k] - face.a[0]) * tz - (F[k + 1] - face.a[1]) * tx) > 4) continue; const m = Math.hypot((F[k] + F[k + 2]) / 2 - mx, (F[k + 1] + F[k + 3]) / 2 - mz); if (m < bs) { bs = m; st = F[k + 4]; } } }
+    if (near0 === undefined && bs > 28) st = -1;   // a wall on the open middle of a block
     if (st < 0) { nostreet++; continue; }
     h.faces[fi] = { a: face.a, b: face.b, margin: P[0], bay: 0, street: I.streets[st], edges: P, head: f.glass.head, doorH: 2.25 };
     const spans = door.map((d, k) => { let i0 = d.i, i1 = d.i; while (own[i0 - 1] === k) i0--; while (own[i1 + 1] === k) i1++; return { k, from: i0 === 0 ? -1 : i0, to: i1 === nb - 1 ? nb : i1, s0: i0 === 0 ? 0 : P[i0], s1: i1 === nb - 1 ? L : P[i1 + 1], moved: false }; }).sort((p, q) => p.s0 - q.s0);
