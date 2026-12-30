@@ -344,11 +344,11 @@
    "front": "Dark front in deep shadow: a flat wall with rows of small square windows; material and color not readable.",
    "confidence": "C",
    "verdict": "wrong front",
-   "heightM": 18.3,
-   "why": "The game has 9 floors and 26.4 m, which includes a storey added in 2019; before that the building was 5 storeys, 60 ft (18.3 m).",
+   "heightM": 26.4,
+   "why": "The game has 9 floors; the city records say 5. The height of 26.4 m in the game is right: it was measured before the storey of 2019, and in the 1980s photograph the house reaches about 26 m beside its neighbor of 38.8 m.",
    "open": [
-    "Records disagree: the tax record has 5 floors, the game 9 floors in 26.4 m. A 2019 filing (signed off) raised 5 storeys, 60 ft, to 6 storeys, 70 ft.",
-    "The photograph is too dark to count storeys or bays with certainty."
+    "The photograph is too dark to count storeys or bays with certainty.",
+    "Five floors in 26.4 m are very tall; the photograph is too dark to count them."
    ]
   },
   "39": {

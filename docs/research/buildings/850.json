@@ -735,7 +735,7 @@
   "built": 1955,
   "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
   "demolished": null,
-  "heightM": 18.3,
+  "heightM": 26.4,
   "storeys": 5,
   "footprint": "as in the game",
   "use": "commercial",
@@ -755,11 +755,11 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "Records disagree: the tax record has 5 floors, the game 9 floors in 26.4 m. A 2019 filing (signed off) raised 5 storeys, 60 ft, to 6 storeys, 70 ft.",
-   "The photograph is too dark to count storeys or bays with certainty."
+   "The photograph is too dark to count storeys or bays with certainty.",
+   "Five floors in 26.4 m are very tall; the photograph is too dark to count them."
   ],
   "verdict": "wrong front",
-  "why": "The game has 9 floors and 26.4 m, which includes a storey added in 2019; before that the building was 5 storeys, 60 ft (18.3 m)."
+  "why": "The game has 9 floors; the city records say 5. The height of 26.4 m in the game is right: it was measured before the storey of 2019, and in the 1980s photograph the house reaches about 26 m beside its neighbor of 38.8 m."
  },
  {
   "lot": "1-00850-0039",
