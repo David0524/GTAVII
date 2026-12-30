@@ -20,15 +20,23 @@ Half of the time goes into 16 of them.
 | 1.06 | 159,530 | veh-jpaint-paint-worn-shaped-seehigh on car < static-car:ct40 < vehicle-traffic | vehicles |
 | 1.06 | 159,424 | veh-jpaint-paint-worn-shaped-seehigh on car < static-car:tiverton < vehicle-parked | vehicles |
 
-## Compiled twice for one object
-A material is compiled again when one of its meshes takes sun shadows and another does not. In this start:
-| Who causes it | Costs | |
+## It has doubled
+Characters' head bb24f472e (which carries much of the others' newest work): 218 pipelines, **103.5 s**, and 122 s from click to play instead of 38 to 62 (one run). Shader text, millions
+of characters, number of pixel shaders:
+| | my branch | bb24f472e |
 |---|---|---|
-| `dutyBelt`, the policeman's belt, wears the skin material and takes none | 2.9 s | characters: let the belt take shadows, Character.ts |
-| `hairCap` wears the hair material and takes none | 1.5 s | characters: the same, heads/scalpHair.ts |
-| `lod1`, the far houses | 1.2 s | probably right as it is: cheaper to draw in every frame |
-The first two come to 4.4 s of 51.7. (The crowd's two materials share only their pixel shader. Their vertex shaders differ on purpose, a cheaper movement for people far
-away; an earlier version of this page wrongly advised to merge them.)
+| street, sky, other | 1.0 (43) | 2.5 (60) |
+| plants | 1.7 (34) | 3.5 (45) |
+| fronts | 2.4 (36) | 3.3 (33) |
+| cars | 2.4 (34) | 2.8 (28) |
+| people | 1.1 (8) | 2.3 (17) |
+| rooms | 0.9 (9) | 1.2 (9) |
+Its largest is again the rooms' (924,046 characters, 3.9 s).
+
+## Compiled twice for one object
+A material is compiled again when one of its meshes takes sun shadows and another does not. On my branch the police belt did that to the skin (2.9 s) and `hairCap` to the hair (1.5 s).
+**On bb24f472e both are gone already**; letting belt and cap take shadows changed nothing measurable there, so that change was dropped. What is left is on purpose: `lod1`, the far
+houses, take no shadows (1.2 to 1.4 s), cheaper in every frame; and the crowd's two materials share only their pixel shader, the far people move more cheaply.
 
 ## How to measure
 `npx tsx tools/load/pipelines.ts --dist=<build> --out=a.json` records a start (and lists the materials worn with and without shadows);
