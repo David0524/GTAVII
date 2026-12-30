@@ -261,7 +261,19 @@ test('whoever sits in a booth is known to, for the sight check', async () => {
   const at = (w: string) => r.s.where(w)!; assert.equal(r.s.inBooth(at('npc.token_clerk')), true); assert.equal(r.s.inBooth(at('char.a')), false);
 });
 
+test('nobody of a street scene stands in a house whose floor is as high as the sidewalk (M18: Brannock and Yiannis in the loading bay)', async () => {
+  const at = new Map<string, THREE.Object3D>(), front = 8.6, side = (x: number) => x > front, s = createCastStage({ ready: () => true, player: () => ({ x: 8.4, y: 0.15, z: 10 }), road: () => 0, ground: (x) => (Math.abs(x) < 6 ? 0 : 0.15), slots: () => [], streetDoors: () => [], inside: () => false,
+    clear: (a, b) => side(a.x) === side(b.x), bind: () => ({ down: false, release() {} }), spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
+  s.stage(['char.a', 'char.b', 'char.c'].map((who) => ({ who, spot: 'at the dock' })), { x: 8.4, z: 0 }, null); for (let i = 0; i < 6; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); }
+  assert.equal(at.size, 3); for (const [who, o] of at) assert.ok(o.position.x < front, `${who} at x ${o.position.x.toFixed(1)}`);
+});
+
 test('whoever comes to somebody behind a bar stands on the guests\' side of it, clear of the stools (M8: Brannock among the bottles)', () => {
   const keep = { x: 0, y: 0, z: 0, yaw: Math.PI / 2 }, stools = [-1, 0, 1].map((z) => ({ x: 1.2, y: 0.3, z })), q = beforeBar({ ground: (x) => (x > 0.5 && x < 1 ? 1.1 : 0), clear: () => true }, keep, stools, 2);
   assert.equal(q.length, 2); for (const p of q) assert.ok(p.x > 1.6 && stools.every((s) => Math.hypot(s.x - p.x, s.z - p.z) >= 0.8), JSON.stringify(p));
+});
+
+test('she watches from under the open sky, not from a loading bay whose floor is as high as the sidewalk (M18: Delphine in the dark)', () => {
+  const s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0.15, z: 0 }), road: () => 0, ground: (x) => (Math.abs(x) < 6 ? 0 : 0.15), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, sky: (q) => q.x < 10, spawn: async () => ({}) as StageBody, bind: () => ({ down: false, release() {} }) });
+  const q = s.watchSpot(8, 0, 10)!; assert.ok(q && q.x < 10, JSON.stringify(q));
 });

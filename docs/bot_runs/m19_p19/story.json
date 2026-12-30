@@ -1,0 +1,126 @@
+[
+ {
+  "t": 120,
+  "step": "Continue from before_M19_wire.json",
+  "ok": true,
+  "notes": "debug handles {\"missions\":true,\"player\":true,\"party\":true,\"driving\":true,\"interiors\":true,\"gameplay\":true,\"sim\":true,\"physics\":true,\"orbit\":true,\"worldClock\":true}",
+  "shot": "002_Continue_from_before_M19_wire_json.jpg",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "mb": 2364
+ },
+ {
+  "t": 137,
+  "step": "M19 play as teddy_arce",
+  "ok": true,
+  "notes": "as the lead picker does",
+  "shot": "003_M19_play_as_teddy_arce.jpg",
+  "errors": [],
+  "mb": 2503
+ },
+ {
+  "t": 313,
+  "step": "M19 rewiring begins",
+  "ok": true,
+  "notes": "waypoint on the map; to its start: WALKED 621 m in 162 game s; available, act 2, 1974-07-29; HIT by wagon at 3.3 m/s, its own 0, at -335.9,-665.3, he -337.2,-664.4, stops held 0",
+  "shot": "004_M19_rewiring_begins.jpg",
+  "errors": [
+   "warn [mission] unresolved place here"
+  ],
+  "mb": 3438
+ },
+ {
+  "t": 377,
+  "step": "M19.o1 dialogue: Talk to Mrs. Pruitt in the dark lobby",
+  "ok": true,
+  "notes": "HUD \"Smother the fire with the umbrella · 8 s\"; WALKED in 48 m in 12 game s; in by the door (\"Say hello\"); the scene waited; walked up from 3 m; char.odessa_pruitt 1.7 m, char.inez_rivera 2.1 m, char.manny_soto 4 m; room corwin_lobby (interior.corwin_lobby): 96 m2, 10 places, 0 m above the street;  [40 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 3232
+ },
+ {
+  "t": 396,
+  "step": "M19.o2 enter_interior: Find Gus: the Corwin basement",
+  "ok": true,
+  "notes": "to interior.corwin_basement: WALKED in 13 m in 5 game s; down or up on foot; HUD \"Make Gus turn the power back on\" [6 game s]",
+  "shot": "007_M19_o2_enter_interior_Find_Gus_the_Corwin_baseme.jpg",
+  "errors": [],
+  "mb": 3101
+ },
+ {
+  "t": 434,
+  "step": "M19.o3 dialogue: Make Gus turn the power back on",
+  "ok": true,
+  "notes": "char.gus_wilkie 2.2 m; room interior.corwin_basement (interior.corwin_basement): 13 m2, 1 places, -1.8 m above the street;  [20 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 2996
+ },
+ {
+  "t": 487,
+  "step": "M19.o2b enter_interior: Climb the shaft, throw the main switch",
+  "ok": true,
+  "notes": "climbed 20.9 m in 23 game s; \"Throw the switch\" with E; HUD \"Check on Mr. Hollis, 11th floor\" [39 game s]",
+  "shot": "013_M19_o2b_enter_interior_Climb_the_shaft_throw_the.jpg",
+  "errors": [],
+  "mb": 3082
+ },
+ {
+  "t": 568,
+  "step": "M19.o4 QUIT and Continue",
+  "ok": true,
+  "notes": "Continue \"ContinueW 31st St & Broadway — Mon Jul 29, 3:19 PM\"; before {\"mission\":\"mission.rewiring\",\"step\":\"o4\",\"at\":[-280,-691],\"inCar\":false,\"indoors\":true,\"clock\":\"1974-07-29 15:26\",\"money\":1399000}; after {\"mission\":\"mission.rewiring\",\"step\":\"o4\",\"at\":[-280,-691],\"inCar\":false,\"indoors\":true,\"clock\":\"1974-07-29 15:21\",\"money\":1399000}",
+  "shot": "016_M19_o4_QUIT_and_Continue.jpg",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "mb": 2724
+ },
+ {
+  "t": 625,
+  "step": "M19.o4 enter_interior: Check on Mr. Hollis, 11th floor",
+  "ok": true,
+  "notes": "to interior.corwin_floor11: WALKED in 70 m in 45 game s; down or up on foot; HUD \"Open the door of room 1112\" [48 game s]",
+  "shot": "017_M19_o4_enter_interior_Check_on_Mr_Hollis_11th_fl.jpg",
+  "errors": [],
+  "mb": 2787
+ },
+ {
+  "t": 654,
+  "step": "M19.o5 dialogue: Open the door of room 1112",
+  "ok": true,
+  "notes": "spoken to on the way there; HUD \"Open the door of room 1112\"; WALKED in 0 m in 0 game s; already in it; char.odessa_pruitt 1.3 m; room room_1112 (interior.corwin_floor11): 11 m2, 2 places, 45.4 m above the street;  [15 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 2668
+ },
+ {
+  "t": 689,
+  "step": "M19.o6 enter_interior: Back down to the lobby",
+  "ok": true,
+  "notes": "to interior.corwin_lobby: WALKED in 1 m in 0 game s; elevator to L; HUD \"Join the wake in the lobby\" [28 game s]",
+  "shot": "020_M19_o6_enter_interior_Back_down_to_the_lobby.jpg",
+  "errors": [],
+  "mb": 2965
+ },
+ {
+  "t": 742,
+  "step": "M19.o7 dialogue: Join the wake in the lobby",
+  "ok": true,
+  "notes": "HUD \"Join the wake in the lobby\"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 7 m; char.odessa_pruitt 4 m, char.carmen_arce 2.9 m, char.mei_lin_chow 3.8 m, char.vic_prentiss 1.8 m; room corwin_lobby (interior.corwin_lobby): 96 m2, 10 places, 0 m above the street;  [20 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 3032
+ },
+ {
+  "t": 749,
+  "step": "M19 rewiring ends",
+  "ok": true,
+  "notes": "PLAYED; 1 of 19 lines with somebody in the wrong place; before anyone has looked at the pictures; {\"status\":\"done\",\"act\":2}",
+  "shot": "023_M19_rewiring_ends.jpg",
+  "errors": [],
+  "mb": 3079
+ }
+]

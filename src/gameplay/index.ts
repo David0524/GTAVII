@@ -2917,7 +2917,7 @@ export class Gameplay {
     // somebody of the story in a fight (Lonnie, Brannock) has scenes to come, and content fails the job if he dies: a blade or a blow puts him out, alive, and he does
     // not bleed to death on the sidewalk while the job goes on (M8: a homicide on the radio, and it was Lonnie). A bullet in the head is the player's own doing
     const named = !!agent && agent.alive && id.startsWith('char.');
-    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(named ? { bleed: 0 } : {}), ...(canDown || named || (d.fists && (agent?.alive) || (!agent && !!this.simLike?.knockOut && this.actors.get(id)?.kind === 'ped')) ? { downAt: Gameplay.DOWNED.hp } : {}) });
+    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(named ? { bleed: 0 } : {}), ...(canDown || named || (d.fists && (agent?.alive || (!agent && !!this.simLike?.knockOut && this.actors.get(id)?.kind === 'ped'))) ? { downAt: Gameplay.DOWNED.hp } : {}) });
     if (named) { const h = this.healthSys.state(id); if (h) h.bleeds = []; }
     if (res.downed && agent) { if (d.fists || named) { this.ai.knockOut(agent.id); this.emit('notice', { kind: 'knockedOut', id: agent.id }); } else this.putDown(agent); }
     const src = d.source ? this.actors.get(d.source) : null;
