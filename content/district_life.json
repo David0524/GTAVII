@@ -1,0 +1,3742 @@
+{
+ "_note": "Who is on the street in the six new districts. A number is about how many are in sight at once on the district's busiest block, both sidewalks together; quieter blocks take a third to a half. Between two hours, blend. `rain` multiplies a row's number when it rains. `women` is the share of women; faces, builds and ages are to be mixed inside every job, and no job belongs to one people. `areas` are the names sim already resolves; where two overlap, the smaller district wins. `basis` names a source for the row's presence or habit, never for its number: no source found gives a head count or an hourly picture for the 1970s, so all numbers and most hours are estimates to be tuned by eye. Built by narrative/tools/district_life.py.",
+ "hours": [
+  "07:00",
+  "12:00",
+  "18:00",
+  "22:00",
+  "02:00"
+ ],
+ "minimumAge": 25,
+ "sources": {
+  "sunday_law": {
+   "url": "https://www.jta.org/archive/n-y-state-court-strikes-down-sunday-closing-law",
+   "says": "June 1976: the court ends the state law that kept retail stores closed on Sunday. In 1974 the big stores are therefore shut on Sundays."
+  },
+  "lunch_34th": {
+   "url": "https://forgotten-ny.com/2018/09/1971-new-york/",
+   "says": "Photograph, 1971: a lunchtime crowd at the southwest corner of Fifth Avenue and West 34th Street; clothes of 1970-71 on Seventh Avenue. Also: in the early 70s most West 42nd Street houses showed ordinary pictures, many as grindhouses."
+  },
+  "racks_1973": {
+   "url": "https://www.docsteach.org/documents/document/a-frequent-sight-in-midtown-manhattans-famous-garment-district-between-broadway-and-eighth-avenue",
+   "says": "National Archives (DOCUMERICA), April 1973: 'a frequent sight' of the garment district between Broadway and Eighth."
+  },
+  "jaywalk_1973": {
+   "url": "https://artsandculture.google.com/asset/dan-mccoy-new-york-new-york-april-1973/oQHC8mTevW12CA",
+   "says": "National Archives (DOCUMERICA), April 1973: midtown traffic jam, people crossing between the cars."
+  },
+  "garment_noon": {
+   "url": "https://old.skyscraper.org/EXHIBITIONS/URBAN_FABRIC/case04.php",
+   "says": "Skyscraper Museum: at noon thousands of workers came down onto the street. The photographs are of 1938, so the habit is older than our summer; pushed racks and carts."
+  },
+  "garment_trade": {
+   "url": "https://www.gothamcenter.org/garment-industry-history-project",
+   "says": "Trucks blocked the side streets and pushed racks made walking hard. General to the trade, not dated to 1974."
+  },
+  "booth_1973": {
+   "url": "https://en.wikipedia.org/wiki/TKTS",
+   "says": "The half-price ticket booth on the square opened in 1973."
+  },
+  "terminal": {
+   "url": "https://en.wikipedia.org/wiki/Port_Authority_Bus_Terminal",
+   "says": "About 69 million travelers a year by 1966; the building was near capacity before its enlargement (begun 1975)."
+  },
+  "bryant": {
+   "url": "https://bryantpark.org/blog/history-of-bryant-park-modern-times",
+   "says": "By the early 1970s dealers had largely taken the park and midtown workers mostly avoided it; few visitors at night."
+  },
+  "madison_park": {
+   "url": "https://www.gothamcenter.org/blog/the-corporate-campaign-to-save-madison-square-park",
+   "says": "Late 1970s: run down after budget cuts; people drinking and sleeping on the benches, dealing by day. Later than 1974, so used lightly."
+  },
+  "hotels": {
+   "url": "https://shnny.org/learn-more/what-is-supportive-housing/history-of-supportive-housing/",
+   "says": "Midtown's single-room hotels: poor and older residents; a Times Square hotel leased for older people in 1975."
+  },
+  "cleaners": {
+   "url": "https://reuther.wayne.edu/node/2858",
+   "says": "Local 32J of the building service union was made up largely of women."
+  },
+  "fare": {
+   "url": "https://www.6sqft.com/all-the-mta-fare-hikes-over-the-last-100-years-plus-a-video-of-when-it-cost-just-15-cents/",
+   "says": "The fare was 35 cents from January 1972 to 1975."
+  },
+  "heat": {
+   "url": "https://www.weather.gov/media/okx/Climate/CentralPark/monthlyannualtemp.pdf",
+   "says": "Central Park, mean temperature: July 1974 77.2 F, August 1974 76.4 F."
+  }
+ },
+ "districts": [
+  {
+   "id": "herald_penn",
+   "name": "Herald Square and Penn Station",
+   "areas": [
+    "Herald Square",
+    "Penn Station"
+   ],
+   "totals": {
+    "weekday": [
+     51,
+     74,
+     80,
+     24,
+     11
+    ],
+    "saturday": [
+     15,
+     63,
+     41,
+     18,
+     9
+    ],
+    "sunday": [
+     10,
+     21,
+     19,
+     13,
+     7
+    ]
+   },
+   "people": [
+    {
+     "id": "rail_commuter",
+     "archetype": "npc.evening_commuter",
+     "job": "Commuter off or for the trains",
+     "women": 0.35,
+     "ages": [
+      25,
+      64
+     ],
+     "wearing": "Office clothes: short sleeves and a wide tie, jacket over the arm; print dresses, low heels",
+     "carrying": "Briefcase or handbag, folded paper",
+     "rain": 0.9,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 34,
+       "saturday": 3,
+       "sunday": 2,
+       "doing": "Up the station stairs and away, fast, nobody looking up"
+      },
+      {
+       "time": "12:00",
+       "weekday": 6,
+       "saturday": 2,
+       "sunday": 1,
+       "doing": "Early train home, no hurry"
+      },
+      {
+       "time": "18:00",
+       "weekday": 38,
+       "saturday": 4,
+       "sunday": 3,
+       "doing": "Down to the trains, half running"
+      },
+      {
+       "time": "22:00",
+       "weekday": 5,
+       "saturday": 3,
+       "sunday": 2,
+       "doing": "Late train, tired walk"
+      }
+     ]
+    },
+    {
+     "id": "store_staff",
+     "archetype": "npc.bank_teller",
+     "job": "Store clerk or window dresser",
+     "women": 0.7,
+     "ages": [
+      25,
+      62
+     ],
+     "wearing": "Dark dress or shirt and tie, name badge",
+     "carrying": "Handbag, lunch in a paper bag",
+     "rain": 0.9,
+     "basis": "sunday_law",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 5,
+       "saturday": 3,
+       "sunday": 0,
+       "doing": "Waiting at the staff door"
+      },
+      {
+       "time": "12:00",
+       "weekday": 5,
+       "saturday": 5,
+       "sunday": 0,
+       "doing": "Lunch standing up, in the shade"
+      },
+      {
+       "time": "18:00",
+       "weekday": 8,
+       "saturday": 7,
+       "sunday": 0,
+       "doing": "Out of the staff door, shoes changed"
+      }
+     ]
+    },
+    {
+     "id": "shopper",
+     "archetype": "npc.shopper",
+     "job": "Shopper",
+     "women": 0.7,
+     "ages": [
+      25,
+      75
+     ],
+     "wearing": "Summer dresses, slacks, sun hats, sport shirts",
+     "carrying": "Shopping bags, one with a store's name",
+     "rain": 0.6,
+     "basis": "lunch_34th",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 0,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Early for the doors"
+      },
+      {
+       "time": "12:00",
+       "weekday": 26,
+       "saturday": 38,
+       "sunday": 6,
+       "doing": "Window to window, in and out of the stores"
+      },
+      {
+       "time": "18:00",
+       "weekday": 12,
+       "saturday": 14,
+       "sunday": 2,
+       "doing": "Last purchases, looking for a cab"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Looking in dark windows"
+      }
+     ]
+    },
+    {
+     "id": "office_lunch",
+     "archetype": "npc.office_lunch_crowd",
+     "job": "Office worker",
+     "women": 0.5,
+     "ages": [
+      25,
+      64
+     ],
+     "wearing": "Office clothes: short sleeves and a wide tie, jacket over the arm; print dresses, low heels",
+     "carrying": "Paper lunch bag, cold soda",
+     "rain": 0.5,
+     "basis": "lunch_34th",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 20,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "A quick walk, a frank at a cart"
+      }
+     ]
+    },
+    {
+     "id": "traveler",
+     "archetype": "npc.bus_terminal_crowd",
+     "job": "Traveler with luggage",
+     "women": 0.45,
+     "ages": [
+      25,
+      78
+     ],
+     "wearing": "Traveling clothes, too warm for the day",
+     "carrying": "Suitcase, coat, a map",
+     "rain": 0.8,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Looking for a cab"
+      },
+      {
+       "time": "12:00",
+       "weekday": 6,
+       "saturday": 8,
+       "sunday": 8,
+       "doing": "Between train and hotel"
+      },
+      {
+       "time": "18:00",
+       "weekday": 6,
+       "saturday": 6,
+       "sunday": 6,
+       "doing": "Between train and hotel"
+      },
+      {
+       "time": "22:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Asking the way"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Sitting on a suitcase"
+      }
+     ]
+    },
+    {
+     "id": "convention",
+     "archetype": "npc.cab_fare_businessman",
+     "job": "Convention visitor",
+     "women": 0.2,
+     "ages": [
+      28,
+      66
+     ],
+     "wearing": "Light suit, name tag",
+     "carrying": "Folder, cigar",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Breakfast hunt"
+      },
+      {
+       "time": "12:00",
+       "weekday": 3,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Between the hotel and lunch"
+      },
+      {
+       "time": "18:00",
+       "weekday": 6,
+       "saturday": 2,
+       "sunday": 1,
+       "doing": "Waiting for the others at the hotel door"
+      },
+      {
+       "time": "22:00",
+       "weekday": 5,
+       "saturday": 2,
+       "sunday": 1,
+       "doing": "Back from dinner in a group"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Last one in"
+      }
+     ]
+    },
+    {
+     "id": "redcap",
+     "archetype": "npc.penn_porter",
+     "job": "Redcap",
+     "women": 0.1,
+     "ages": [
+      28,
+      66
+     ],
+     "wearing": "Red cap, porter's jacket",
+     "carrying": "Luggage cart",
+     "rain": 1,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "At the ramp, loading cabs"
+      },
+      {
+       "time": "12:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "At the ramp, loading cabs"
+      },
+      {
+       "time": "18:00",
+       "weekday": 3,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "At the ramp, loading cabs"
+      },
+      {
+       "time": "22:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "At the ramp, loading cabs"
+      }
+     ]
+    },
+    {
+     "id": "cart",
+     "archetype": "npc.cart_vendor",
+     "job": "Cart vendor",
+     "women": 0.15,
+     "ages": [
+      28,
+      72
+     ],
+     "wearing": "Apron, paper cap, money belt",
+     "carrying": "The cart",
+     "rain": 0.6,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Pushing the cart in"
+      },
+      {
+       "time": "12:00",
+       "weekday": 4,
+       "saturday": 4,
+       "sunday": 2,
+       "doing": "Selling"
+      },
+      {
+       "time": "18:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 2,
+       "doing": "Selling"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Packing up"
+      }
+     ]
+    },
+    {
+     "id": "cop",
+     "archetype": "npc.beat_cop",
+     "job": "Patrolman",
+     "women": 0.05,
+     "ages": [
+      25,
+      58
+     ],
+     "wearing": "Summer uniform, short sleeves",
+     "carrying": "Nightstick, memo book",
+     "rain": 1,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "On the corner; at the ramp when it jams"
+      },
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "On the corner; at the ramp when it jams"
+      },
+      {
+       "time": "18:00",
+       "weekday": 2,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "On the corner; at the ramp when it jams"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "On the corner; at the ramp when it jams"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "On the corner; at the ramp when it jams"
+      }
+     ]
+    },
+    {
+     "id": "station_regular",
+     "archetype": "npc.park_sleeper",
+     "job": "Person with no room for the night",
+     "women": 0.3,
+     "ages": [
+      32,
+      75
+     ],
+     "wearing": "Layers, worn shoes",
+     "carrying": "Paper bag, coat",
+     "rain": 0.5,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Sitting on the plaza edge"
+      },
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Reading a found paper"
+      },
+      {
+       "time": "18:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Sitting on the plaza edge"
+      },
+      {
+       "time": "22:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Settling by a wall out of the wind"
+      },
+      {
+       "time": "02:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Asleep, out of the light"
+      }
+     ]
+    },
+    {
+     "id": "mail_night",
+     "archetype": "npc.truck_driver",
+     "job": "Post office night worker",
+     "women": 0.3,
+     "ages": [
+      25,
+      62
+     ],
+     "wearing": "Work shirt, sleeves rolled, badge on a chain",
+     "carrying": "Thermos, lunch pail",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 3,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Off shift, for the subway"
+      },
+      {
+       "time": "18:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Going in"
+      },
+      {
+       "time": "22:00",
+       "weekday": 4,
+       "saturday": 3,
+       "sunday": 2,
+       "doing": "On the steps for a smoke"
+      },
+      {
+       "time": "02:00",
+       "weekday": 5,
+       "saturday": 3,
+       "sunday": 2,
+       "doing": "On the steps, eating"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deuce_times",
+   "name": "42nd Street and Times Square",
+   "areas": [
+    "42nd Street",
+    "Times Square"
+   ],
+   "totals": {
+    "weekday": [
+     44,
+     71,
+     105,
+     86,
+     29
+    ],
+    "saturday": [
+     12,
+     85,
+     88,
+     104,
+     34
+    ],
+    "sunday": [
+     11,
+     57,
+     62,
+     78,
+     30
+    ]
+   },
+   "people": [
+    {
+     "id": "terminal_commuter",
+     "archetype": "npc.bus_terminal_crowd",
+     "job": "Commuter by bus",
+     "women": 0.4,
+     "ages": [
+      25,
+      64
+     ],
+     "wearing": "Office clothes: short sleeves and a wide tie, jacket over the arm; print dresses, low heels",
+     "carrying": "Briefcase, folded paper",
+     "rain": 0.9,
+     "basis": "terminal",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 30,
+       "saturday": 3,
+       "sunday": 2,
+       "doing": "Out of the terminal and east, in a stream"
+      },
+      {
+       "time": "12:00",
+       "weekday": 5,
+       "saturday": 3,
+       "sunday": 2,
+       "doing": "Early bus"
+      },
+      {
+       "time": "18:00",
+       "weekday": 34,
+       "saturday": 4,
+       "sunday": 3,
+       "doing": "West into the terminal, in a stream"
+      },
+      {
+       "time": "22:00",
+       "weekday": 4,
+       "saturday": 3,
+       "sunday": 2,
+       "doing": "Late bus"
+      }
+     ]
+    },
+    {
+     "id": "moviegoer",
+     "archetype": "npc.deuce_crowd",
+     "job": "Moviegoer",
+     "women": 0.25,
+     "ages": [
+      25,
+      74
+     ],
+     "wearing": "Sport shirts, uniforms on leave, work clothes",
+     "carrying": "Ticket stub, soda, hot dog",
+     "rain": 1.1,
+     "basis": "lunch_34th",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Leaving the all-night house, blinking"
+      },
+      {
+       "time": "12:00",
+       "weekday": 12,
+       "saturday": 16,
+       "sunday": 14,
+       "doing": "Reading the stills"
+      },
+      {
+       "time": "18:00",
+       "weekday": 16,
+       "saturday": 22,
+       "sunday": 20,
+       "doing": "Choosing between two marquees"
+      },
+      {
+       "time": "22:00",
+       "weekday": 24,
+       "saturday": 32,
+       "sunday": 29,
+       "doing": "Coming out, going in again next door"
+      },
+      {
+       "time": "02:00",
+       "weekday": 8,
+       "saturday": 11,
+       "sunday": 10,
+       "doing": "Out of the last picture"
+      }
+     ]
+    },
+    {
+     "id": "theatergoer",
+     "archetype": "npc.cab_fare_tourist",
+     "job": "Theatergoer",
+     "women": 0.55,
+     "ages": [
+      28,
+      78
+     ],
+     "wearing": "Good dress, light suit, a wrap in case of air-conditioning",
+     "carrying": "Tickets, folded program",
+     "rain": 0.8,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 3,
+       "saturday": 10,
+       "sunday": 3,
+       "doing": "Matinee days: early for the door"
+      },
+      {
+       "time": "18:00",
+       "weekday": 12,
+       "saturday": 14,
+       "sunday": 4,
+       "doing": "Dinner before the curtain"
+      },
+      {
+       "time": "22:00",
+       "weekday": 16,
+       "saturday": 18,
+       "sunday": 5,
+       "doing": "Curtain down, looking for a cab"
+      }
+     ]
+    },
+    {
+     "id": "ticket_line",
+     "archetype": "npc.shopper",
+     "job": "Person in the half-price line",
+     "women": 0.55,
+     "ages": [
+      25,
+      72
+     ],
+     "wearing": "Comfortable shoes, sun hat",
+     "carrying": "A paperback, a list of shows",
+     "rain": 0.7,
+     "basis": "booth_1973",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 10,
+       "saturday": 22,
+       "sunday": 11,
+       "doing": "Standing in line on the square"
+      },
+      {
+       "time": "18:00",
+       "weekday": 6,
+       "saturday": 9,
+       "sunday": 4,
+       "doing": "Last tickets for tonight"
+      }
+     ]
+    },
+    {
+     "id": "visitor",
+     "archetype": "npc.cab_fare_tourist",
+     "job": "Visitor to the city",
+     "women": 0.5,
+     "ages": [
+      25,
+      76
+     ],
+     "wearing": "Bright sport shirts, slacks, new shoes",
+     "carrying": "Camera, folding map",
+     "rain": 0.5,
+     "basis": "jaywalk_1973",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 0,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Out before breakfast"
+      },
+      {
+       "time": "12:00",
+       "weekday": 9,
+       "saturday": 14,
+       "sunday": 13,
+       "doing": "Looking up"
+      },
+      {
+       "time": "18:00",
+       "weekday": 9,
+       "saturday": 12,
+       "sunday": 11,
+       "doing": "Looking up"
+      },
+      {
+       "time": "22:00",
+       "weekday": 10,
+       "saturday": 14,
+       "sunday": 13,
+       "doing": "Looking at the lights"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Lost, cheerful"
+      }
+     ]
+    },
+    {
+     "id": "office",
+     "archetype": "npc.office_lunch_crowd",
+     "job": "Office worker",
+     "women": 0.5,
+     "ages": [
+      25,
+      64
+     ],
+     "wearing": "Office clothes: short sleeves and a wide tie, jacket over the arm; print dresses, low heels",
+     "carrying": "Paper lunch bag",
+     "rain": 0.5,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 3,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Coffee to go"
+      },
+      {
+       "time": "12:00",
+       "weekday": 20,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Lunch, errands, a look at the records"
+      },
+      {
+       "time": "18:00",
+       "weekday": 5,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "To the subway"
+      }
+     ]
+    },
+    {
+     "id": "stage_people",
+     "archetype": "npc.hotel_bar_regular",
+     "job": "Stagehand, musician, wardrobe worker",
+     "women": 0.35,
+     "ages": [
+      25,
+      68
+     ],
+     "wearing": "Black trousers, white shirt; work shirt and keys",
+     "carrying": "Instrument case, garment bag",
+     "rain": 0.8,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 2,
+       "saturday": 5,
+       "sunday": 2,
+       "doing": "Load-in at the stage door"
+      },
+      {
+       "time": "18:00",
+       "weekday": 6,
+       "saturday": 6,
+       "sunday": 2,
+       "doing": "Going in by the stage door"
+      },
+      {
+       "time": "22:00",
+       "weekday": 7,
+       "saturday": 7,
+       "sunday": 2,
+       "doing": "Out for air at the stage door"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Late supper"
+      }
+     ]
+    },
+    {
+     "id": "arcade",
+     "archetype": "npc.arcade_patron",
+     "job": "Arcade and record-shop customer",
+     "women": 0.2,
+     "ages": [
+      25,
+      60
+     ],
+     "wearing": "T-shirt, light jacket",
+     "carrying": "Roll of quarters",
+     "rain": 1.1,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 3,
+       "saturday": 6,
+       "sunday": 5,
+       "doing": "In and out of the open fronts"
+      },
+      {
+       "time": "18:00",
+       "weekday": 6,
+       "saturday": 8,
+       "sunday": 7,
+       "doing": "In and out of the open fronts"
+      },
+      {
+       "time": "22:00",
+       "weekday": 8,
+       "saturday": 11,
+       "sunday": 10,
+       "doing": "Round the machines by the door"
+      },
+      {
+       "time": "02:00",
+       "weekday": 3,
+       "saturday": 4,
+       "sunday": 4,
+       "doing": "Last game"
+      }
+     ]
+    },
+    {
+     "id": "strip_worker",
+     "archetype": "npc.strip_worker",
+     "job": "Woman or man working the avenue",
+     "women": 0.8,
+     "ages": [
+      25,
+      48
+     ],
+     "wearing": "Ordinary summer clothes, comfortable shoes, one good jacket",
+     "carrying": "Shoulder bag, umbrella, coffee",
+     "rain": 0.6,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "An errand like anybody's"
+      },
+      {
+       "time": "18:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 2,
+       "doing": "Talking with a friend by the luncheonette"
+      },
+      {
+       "time": "22:00",
+       "weekday": 6,
+       "saturday": 7,
+       "sunday": 6,
+       "doing": "On the avenue, in pairs, watching the cars"
+      },
+      {
+       "time": "02:00",
+       "weekday": 5,
+       "saturday": 6,
+       "sunday": 5,
+       "doing": "Coffee, counting the night, sharing a cab"
+      }
+     ]
+    },
+    {
+     "id": "cart",
+     "archetype": "npc.cart_vendor",
+     "job": "Vendor or peddler",
+     "women": 0.15,
+     "ages": [
+      28,
+      72
+     ],
+     "wearing": "Apron and cap, or a jacket with many pockets",
+     "carrying": "The cart, or a folding case",
+     "rain": 0.6,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Pushing in"
+      },
+      {
+       "time": "12:00",
+       "weekday": 4,
+       "saturday": 5,
+       "sunday": 4,
+       "doing": "Selling"
+      },
+      {
+       "time": "18:00",
+       "weekday": 5,
+       "saturday": 6,
+       "sunday": 5,
+       "doing": "Selling"
+      },
+      {
+       "time": "22:00",
+       "weekday": 5,
+       "saturday": 6,
+       "sunday": 5,
+       "doing": "Selling to the theater crowd"
+      }
+     ]
+    },
+    {
+     "id": "cop",
+     "archetype": "npc.beat_cop",
+     "job": "Patrolman",
+     "women": 0.05,
+     "ages": [
+      25,
+      58
+     ],
+     "wearing": "Summer uniform, short sleeves",
+     "carrying": "Nightstick, memo book",
+     "rain": 1,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Walking the block in pairs after dark"
+      },
+      {
+       "time": "12:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Walking the block in pairs after dark"
+      },
+      {
+       "time": "18:00",
+       "weekday": 2,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Walking the block in pairs after dark"
+      },
+      {
+       "time": "22:00",
+       "weekday": 4,
+       "saturday": 4,
+       "sunday": 4,
+       "doing": "Walking the block in pairs after dark"
+      },
+      {
+       "time": "02:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Walking the block in pairs after dark"
+      }
+     ]
+    },
+    {
+     "id": "theater_porter",
+     "archetype": "npc.office_cleaner",
+     "job": "Theater porter",
+     "women": 0.3,
+     "ages": [
+      28,
+      68
+     ],
+     "wearing": "Work clothes, rubber boots",
+     "carrying": "Hose, push broom",
+     "rain": 0.4,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 4,
+       "saturday": 4,
+       "sunday": 4,
+       "doing": "Hosing the sidewalk under the marquee"
+      },
+      {
+       "time": "02:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Sweeping out the lobby"
+      }
+     ]
+    },
+    {
+     "id": "night_worker",
+     "archetype": "npc.bus_terminal_crowd",
+     "job": "Night worker waiting for a bus",
+     "women": 0.5,
+     "ages": [
+      25,
+      64
+     ],
+     "wearing": "Uniform under a light coat",
+     "carrying": "Lunch bag, folded coat",
+     "rain": 0.8,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 4,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Going home as the others come"
+      },
+      {
+       "time": "18:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Going on shift"
+      },
+      {
+       "time": "22:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Going on shift"
+      },
+      {
+       "time": "02:00",
+       "weekday": 5,
+       "saturday": 4,
+       "sunday": 3,
+       "doing": "Waiting for the first bus"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "garment",
+   "name": "Garment District",
+   "areas": [
+    "Garment District"
+   ],
+   "totals": {
+    "weekday": [
+     46,
+     86,
+     46,
+     11,
+     5
+    ],
+    "saturday": [
+     6,
+     12,
+     3,
+     4,
+     3
+    ],
+    "sunday": [
+     2,
+     5,
+     3,
+     4,
+     3
+    ]
+   },
+   "people": [
+    {
+     "id": "operator",
+     "archetype": "npc.garment_cutter",
+     "job": "Machine operator, presser or cutter",
+     "women": 0.65,
+     "ages": [
+      25,
+      70
+     ],
+     "wearing": "House dress or short-sleeve shirt, tape measure, flat shoes",
+     "carrying": "Lunch in a paper bag, scissors in a case",
+     "rain": 0.7,
+     "basis": "garment_noon",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 24,
+       "saturday": 2,
+       "sunday": 0,
+       "doing": "Into the freight entrances with a coffee"
+      },
+      {
+       "time": "12:00",
+       "weekday": 34,
+       "saturday": 2,
+       "sunday": 0,
+       "doing": "Down on the sidewalk for lunch, on every ledge"
+      },
+      {
+       "time": "18:00",
+       "weekday": 16,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "To the subway in groups"
+      }
+     ]
+    },
+    {
+     "id": "rack_pusher",
+     "archetype": "npc.garment_pushboy",
+     "job": "Rack and hand-truck pusher",
+     "women": 0.05,
+     "ages": [
+      25,
+      62
+     ],
+     "wearing": "T-shirt, work trousers, gloves in the pocket",
+     "carrying": "A rack of dresses, or a hand truck of bolts",
+     "rain": 0.8,
+     "basis": "racks_1973",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 5,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "First racks out"
+      },
+      {
+       "time": "12:00",
+       "weekday": 12,
+       "saturday": 2,
+       "sunday": 0,
+       "doing": "In the street, not on the sidewalk"
+      },
+      {
+       "time": "18:00",
+       "weekday": 6,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Last racks in"
+      }
+     ]
+    },
+    {
+     "id": "salesman",
+     "archetype": "npc.wholesaler",
+     "job": "Showroom salesman or manufacturer",
+     "women": 0.2,
+     "ages": [
+      30,
+      70
+     ],
+     "wearing": "Good suit in this year's cut, jacket off by noon",
+     "carrying": "Swatch book, cigar",
+     "rain": 0.4,
+     "basis": "garment_noon",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 3,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Coffee, first calls"
+      },
+      {
+       "time": "12:00",
+       "weekday": 18,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Standing in the sun in twos and threes, talking business"
+      },
+      {
+       "time": "18:00",
+       "weekday": 5,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Walking a buyer to a cab"
+      }
+     ]
+    },
+    {
+     "id": "buyer",
+     "archetype": "npc.cab_fare_businessman",
+     "job": "Out-of-town buyer",
+     "women": 0.6,
+     "ages": [
+      28,
+      64
+     ],
+     "wearing": "Smart suit or dress, comfortable shoes",
+     "carrying": "Order book, sample bag",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 6,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Showroom to showroom"
+      },
+      {
+       "time": "18:00",
+       "weekday": 3,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Out of the last showroom"
+      }
+     ]
+    },
+    {
+     "id": "truck",
+     "archetype": "npc.truck_driver",
+     "job": "Truck driver or helper",
+     "women": 0.05,
+     "ages": [
+      25,
+      64
+     ],
+     "wearing": "Work shirt with a name patch, cap",
+     "carrying": "Cartons, bolts of cloth, a clipboard",
+     "rain": 0.9,
+     "basis": "garment_trade",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 8,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Unloading at the dock"
+      },
+      {
+       "time": "12:00",
+       "weekday": 9,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Double-parked, arguing over a space"
+      },
+      {
+       "time": "18:00",
+       "weekday": 4,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Loading for the road"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Closing the truck"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Waiting for the dock to open"
+      }
+     ]
+    },
+    {
+     "id": "coffee_cart",
+     "archetype": "npc.cart_vendor",
+     "job": "Coffee or lunch cart vendor",
+     "women": 0.3,
+     "ages": [
+      28,
+      72
+     ],
+     "wearing": "Apron, paper cap",
+     "carrying": "The cart",
+     "rain": 0.8,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 3,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "A line at the urn"
+      },
+      {
+       "time": "12:00",
+       "weekday": 4,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Franks and cold soda"
+      }
+     ]
+    },
+    {
+     "id": "scrap",
+     "archetype": "npc.garment_pushboy",
+     "job": "Scrap and carton collector",
+     "women": 0.2,
+     "ages": [
+      30,
+      68
+     ],
+     "wearing": "Old work clothes",
+     "carrying": "Bale of cloth scraps, flattened cartons",
+     "rain": 0.4,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Asking at the freight doors"
+      },
+      {
+       "time": "18:00",
+       "weekday": 4,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Sorting the piles at the curb"
+      },
+      {
+       "time": "22:00",
+       "weekday": 2,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Tying the last bale"
+      }
+     ]
+    },
+    {
+     "id": "cleaner",
+     "archetype": "npc.office_cleaner",
+     "job": "Loft and office cleaner",
+     "women": 0.75,
+     "ages": [
+      28,
+      66
+     ],
+     "wearing": "Grey work dress or coveralls",
+     "carrying": "Handbag, folded newspaper",
+     "rain": 0.9,
+     "basis": "cleaners",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Going home"
+      },
+      {
+       "time": "18:00",
+       "weekday": 4,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Going in as the others come out"
+      },
+      {
+       "time": "22:00",
+       "weekday": 3,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "On the step for a breath of air"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "To the subway in pairs"
+      }
+     ]
+    },
+    {
+     "id": "watchman",
+     "archetype": "npc.night_watchman",
+     "job": "Night watchman",
+     "women": 0.05,
+     "ages": [
+      40,
+      72
+     ],
+     "wearing": "Guard uniform",
+     "carrying": "Flashlight, time clock",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 0,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Off shift"
+      },
+      {
+       "time": "12:00",
+       "weekday": 0,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "In the doorway"
+      },
+      {
+       "time": "18:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Trying the doors"
+      },
+      {
+       "time": "22:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Trying the doors"
+      },
+      {
+       "time": "02:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "On a chair inside the gate"
+      }
+     ]
+    },
+    {
+     "id": "cop",
+     "archetype": "npc.beat_cop",
+     "job": "Patrolman",
+     "women": 0.05,
+     "ages": [
+      25,
+      58
+     ],
+     "wearing": "Summer uniform, short sleeves",
+     "carrying": "Nightstick, ticket book",
+     "rain": 1,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Moving trucks along"
+      },
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Writing tickets"
+      },
+      {
+       "time": "18:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Moving trucks along"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Walking past dark docks"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Walking past dark docks"
+      }
+     ]
+    },
+    {
+     "id": "passer",
+     "archetype": "npc.chelsea_resident",
+     "job": "Neighbor cutting through",
+     "women": 0.5,
+     "ages": [
+      25,
+      76
+     ],
+     "wearing": "Whatever was on the chair",
+     "carrying": "Grocery bag, dog leash",
+     "rain": 0.6,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Walking home on a quiet street"
+      },
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Walking home on a quiet street"
+      },
+      {
+       "time": "18:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Walking home on a quiet street"
+      },
+      {
+       "time": "22:00",
+       "weekday": 2,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Walking home on a quiet street"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tenderloin",
+   "name": "The Tenderloin (Broadway and Sixth, 23rd to 33rd)",
+   "areas": [
+    "Tenderloin",
+    "Flower District",
+    "broadway wholesale"
+   ],
+   "totals": {
+    "weekday": [
+     37,
+     47,
+     37,
+     20,
+     15
+    ],
+    "saturday": [
+     17,
+     21,
+     20,
+     25,
+     18
+    ],
+    "sunday": [
+     9,
+     14,
+     15,
+     15,
+     10
+    ]
+   },
+   "people": [
+    {
+     "id": "hotel_resident",
+     "archetype": "npc.sro_resident",
+     "job": "Resident of a single-room hotel",
+     "women": 0.4,
+     "ages": [
+      45,
+      82
+     ],
+     "wearing": "Cardigan or undershirt and suspenders; house dress, good brooch",
+     "carrying": "Folding chair, newspaper, transistor radio",
+     "rain": 0.2,
+     "basis": "hotels",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 5,
+       "saturday": 5,
+       "sunday": 5,
+       "doing": "Chairs out before the heat"
+      },
+      {
+       "time": "12:00",
+       "weekday": 6,
+       "saturday": 7,
+       "sunday": 7,
+       "doing": "In the shade by the door"
+      },
+      {
+       "time": "18:00",
+       "weekday": 8,
+       "saturday": 8,
+       "sunday": 8,
+       "doing": "The whole door out talking"
+      },
+      {
+       "time": "22:00",
+       "weekday": 5,
+       "saturday": 5,
+       "sunday": 5,
+       "doing": "Too hot upstairs"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Cannot sleep"
+      }
+     ]
+    },
+    {
+     "id": "wholesaler",
+     "archetype": "npc.wholesaler",
+     "job": "Importer or novelty wholesaler",
+     "women": 0.2,
+     "ages": [
+      30,
+      70
+     ],
+     "wearing": "Shirtsleeves, vest, keys on a chain",
+     "carrying": "Roll-gate hook, cartons",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 5,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Rolling up the gates"
+      },
+      {
+       "time": "12:00",
+       "weekday": 6,
+       "saturday": 2,
+       "sunday": 1,
+       "doing": "In the doorway, talking price"
+      },
+      {
+       "time": "18:00",
+       "weekday": 4,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Pulling down the gates"
+      }
+     ]
+    },
+    {
+     "id": "retail_buyer",
+     "archetype": "npc.shopper",
+     "job": "Shopkeeper buying stock",
+     "women": 0.4,
+     "ages": [
+      28,
+      70
+     ],
+     "wearing": "Short sleeves, comfortable shoes",
+     "carrying": "Cartons tied with string",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Early, for the best of it"
+      },
+      {
+       "time": "12:00",
+       "weekday": 9,
+       "saturday": 5,
+       "sunday": 3,
+       "doing": "Shop to shop"
+      },
+      {
+       "time": "18:00",
+       "weekday": 2,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Loading the car"
+      }
+     ]
+    },
+    {
+     "id": "florist",
+     "archetype": "npc.florist_wholesaler",
+     "job": "Flower wholesaler or helper",
+     "women": 0.25,
+     "ages": [
+      25,
+      70
+     ],
+     "wearing": "Rubber apron, boots",
+     "carrying": "Pails, palms, long boxes",
+     "rain": 1,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 9,
+       "saturday": 7,
+       "sunday": 1,
+       "doing": "Half the sidewalk is a garden, selling hard"
+      },
+      {
+       "time": "12:00",
+       "weekday": 3,
+       "saturday": 2,
+       "sunday": 0,
+       "doing": "Hosing down"
+      },
+      {
+       "time": "02:00",
+       "weekday": 2,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "First truck, first pails"
+      }
+     ]
+    },
+    {
+     "id": "fur_worker",
+     "archetype": "npc.fur_worker",
+     "job": "Fur worker",
+     "women": 0.25,
+     "ages": [
+      28,
+      70
+     ],
+     "wearing": "White smock dusted with fur",
+     "carrying": "Garment bag, pelts over the shoulder",
+     "rain": 0.6,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 4,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Going up"
+      },
+      {
+       "time": "12:00",
+       "weekday": 5,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Lunch by the door"
+      },
+      {
+       "time": "18:00",
+       "weekday": 2,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Going home"
+      }
+     ]
+    },
+    {
+     "id": "office",
+     "archetype": "npc.office_lunch_crowd",
+     "job": "Office or loft worker",
+     "women": 0.5,
+     "ages": [
+      25,
+      64
+     ],
+     "wearing": "Office clothes: short sleeves and a wide tie, jacket over the arm; print dresses, low heels",
+     "carrying": "Paper lunch bag",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 8,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "From the subway"
+      },
+      {
+       "time": "12:00",
+       "weekday": 12,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Lunch"
+      },
+      {
+       "time": "18:00",
+       "weekday": 9,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "To the subway"
+      }
+     ]
+    },
+    {
+     "id": "club_staff",
+     "archetype": "npc.club_waitress",
+     "job": "Waitress, bartender, coat-check, musician",
+     "women": 0.6,
+     "ages": [
+      25,
+      56
+     ],
+     "wearing": "Work clothes under a light jacket",
+     "carrying": "Handbag, instrument case",
+     "rain": 0.9,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "The last one home"
+      },
+      {
+       "time": "18:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 1,
+       "doing": "Going in"
+      },
+      {
+       "time": "22:00",
+       "weekday": 3,
+       "saturday": 4,
+       "sunday": 2,
+       "doing": "On the back step, shoes off"
+      },
+      {
+       "time": "02:00",
+       "weekday": 4,
+       "saturday": 5,
+       "sunday": 2,
+       "doing": "Out together, looking for a cab"
+      }
+     ]
+    },
+    {
+     "id": "night_out",
+     "archetype": "npc.hotel_bar_regular",
+     "job": "Person out for the evening",
+     "women": 0.45,
+     "ages": [
+      25,
+      66
+     ],
+     "wearing": "Going-out clothes gone soft in the heat",
+     "carrying": "Matches, a jacket over the shoulder",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "18:00",
+       "weekday": 4,
+       "saturday": 5,
+       "sunday": 2,
+       "doing": "First drink"
+      },
+      {
+       "time": "22:00",
+       "weekday": 9,
+       "saturday": 13,
+       "sunday": 5,
+       "doing": "Door to door, laughing"
+      },
+      {
+       "time": "02:00",
+       "weekday": 4,
+       "saturday": 7,
+       "sunday": 3,
+       "doing": "Deciding to go home"
+      }
+     ]
+    },
+    {
+     "id": "lunch_regular",
+     "archetype": "npc.lunch_counter_regular",
+     "job": "Luncheonette regular",
+     "women": 0.4,
+     "ages": [
+      30,
+      76
+     ],
+     "wearing": "Work shirt or old jacket",
+     "carrying": "Toothpick, racing form",
+     "rain": 0.9,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 3,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "In for eggs"
+      },
+      {
+       "time": "12:00",
+       "weekday": 4,
+       "saturday": 3,
+       "sunday": 2,
+       "doing": "In for soup"
+      },
+      {
+       "time": "18:00",
+       "weekday": 3,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "In for the meat loaf"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Coffee"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Coffee"
+      }
+     ]
+    },
+    {
+     "id": "parked_car",
+     "archetype": "npc.plainclothes",
+     "job": "Man in a parked car, waiting",
+     "women": 0.05,
+     "ages": [
+      30,
+      55
+     ],
+     "wearing": "Knit shirt, windbreaker",
+     "carrying": "Rolled newspaper",
+     "rain": 1,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Sitting in a car, reading the same page"
+      },
+      {
+       "time": "18:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Sitting in a car, reading the same page"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Sitting in a car, reading the same page"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Sitting in a car, reading the same page"
+      }
+     ]
+    },
+    {
+     "id": "sleeper",
+     "archetype": "npc.park_sleeper",
+     "job": "Person with no room for the night",
+     "women": 0.3,
+     "ages": [
+      32,
+      75
+     ],
+     "wearing": "Layers, worn shoes",
+     "carrying": "Paper bag, coat",
+     "rain": 0.5,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Folding a blanket away"
+      },
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "On a standpipe in the shade"
+      },
+      {
+       "time": "18:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "On a standpipe in the shade"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Settling in a doorway"
+      },
+      {
+       "time": "02:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Asleep in a doorway"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fifth_murray",
+   "name": "Fifth Avenue and Murray Hill",
+   "areas": [
+    "Murray Hill",
+    "5th Ave & W 34th St",
+    "5th Ave & W 38th St",
+    "5th Ave & W 42nd St"
+   ],
+   "totals": {
+    "weekday": [
+     36,
+     93,
+     73,
+     17,
+     6
+    ],
+    "saturday": [
+     11,
+     63,
+     32,
+     14,
+     3
+    ],
+    "sunday": [
+     10,
+     36,
+     24,
+     14,
+     3
+    ]
+   },
+   "people": [
+    {
+     "id": "office",
+     "archetype": "npc.office_lunch_crowd",
+     "job": "Office worker",
+     "women": 0.5,
+     "ages": [
+      25,
+      64
+     ],
+     "wearing": "Office clothes: short sleeves and a wide tie, jacket over the arm; print dresses, low heels",
+     "carrying": "Briefcase or handbag; lunch bag at noon",
+     "rain": 0.7,
+     "basis": "lunch_34th",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 22,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Up from the subway, across the light, in"
+      },
+      {
+       "time": "12:00",
+       "weekday": 40,
+       "saturday": 2,
+       "sunday": 1,
+       "doing": "Out for forty minutes: a sandwich, a window, a bench"
+      },
+      {
+       "time": "18:00",
+       "weekday": 30,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "To the trains, jacket over the arm"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Worked late"
+      }
+     ]
+    },
+    {
+     "id": "shopper",
+     "archetype": "npc.shopper",
+     "job": "Shopper",
+     "women": 0.7,
+     "ages": [
+      25,
+      78
+     ],
+     "wearing": "Summer dress, white gloves on a few; slacks and sandals",
+     "carrying": "A good shopping bag",
+     "rain": 0.6,
+     "basis": "sunday_law",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 18,
+       "saturday": 26,
+       "sunday": 4,
+       "doing": "Store to store on the shady side"
+      },
+      {
+       "time": "18:00",
+       "weekday": 8,
+       "saturday": 7,
+       "sunday": 1,
+       "doing": "Looking for a cab"
+      }
+     ]
+    },
+    {
+     "id": "visitor",
+     "archetype": "npc.cab_fare_tourist",
+     "job": "Visitor to the city",
+     "women": 0.5,
+     "ages": [
+      25,
+      76
+     ],
+     "wearing": "Sport shirts, slacks, camera strap",
+     "carrying": "Camera, map, postcards",
+     "rain": 0.5,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Out before breakfast"
+      },
+      {
+       "time": "12:00",
+       "weekday": 9,
+       "saturday": 13,
+       "sunday": 13,
+       "doing": "On the library steps, looking up at the towers"
+      },
+      {
+       "time": "18:00",
+       "weekday": 6,
+       "saturday": 7,
+       "sunday": 7,
+       "doing": "On the library steps, feet out of shoes"
+      },
+      {
+       "time": "22:00",
+       "weekday": 3,
+       "saturday": 4,
+       "sunday": 4,
+       "doing": "Looking at the lit tower"
+      }
+     ]
+    },
+    {
+     "id": "reader",
+     "archetype": "npc.night_reader",
+     "job": "Library reader",
+     "women": 0.5,
+     "ages": [
+      25,
+      80
+     ],
+     "wearing": "Cardigan, glasses",
+     "carrying": "Books under the arm",
+     "rain": 0.8,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 4,
+       "saturday": 5,
+       "sunday": 1,
+       "doing": "On the steps with a book and an apple"
+      },
+      {
+       "time": "18:00",
+       "weekday": 3,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Out as it closes"
+      }
+     ]
+    },
+    {
+     "id": "resident",
+     "archetype": "npc.holiday_stroller",
+     "job": "Murray Hill resident",
+     "women": 0.55,
+     "ages": [
+      30,
+      84
+     ],
+     "wearing": "Pressed, light, a little out of date",
+     "carrying": "Dog leash, small grocery bag",
+     "rain": 0.5,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 4,
+       "saturday": 4,
+       "sunday": 4,
+       "doing": "Dog, paper, home"
+      },
+      {
+       "time": "12:00",
+       "weekday": 3,
+       "saturday": 6,
+       "sunday": 7,
+       "doing": "Errands on Third"
+      },
+      {
+       "time": "18:00",
+       "weekday": 6,
+       "saturday": 6,
+       "sunday": 7,
+       "doing": "Evening walk"
+      },
+      {
+       "time": "22:00",
+       "weekday": 4,
+       "saturday": 4,
+       "sunday": 4,
+       "doing": "Last walk with the dog"
+      }
+     ]
+    },
+    {
+     "id": "doorman",
+     "archetype": "npc.hotel_bellhop",
+     "job": "Doorman or building porter",
+     "women": 0.05,
+     "ages": [
+      28,
+      68
+     ],
+     "wearing": "Uniform jacket, cap",
+     "carrying": "Hose, brass polish, whistle",
+     "rain": 1,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 4,
+       "saturday": 4,
+       "sunday": 4,
+       "doing": "Hosing the sidewalk"
+      },
+      {
+       "time": "12:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "At the door"
+      },
+      {
+       "time": "18:00",
+       "weekday": 4,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Whistling for cabs"
+      },
+      {
+       "time": "22:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "At the door"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Inside, by the lamp"
+      }
+     ]
+    },
+    {
+     "id": "messenger",
+     "archetype": "npc.truck_driver",
+     "job": "Messenger on foot or bicycle",
+     "women": 0.15,
+     "ages": [
+      25,
+      60
+     ],
+     "wearing": "T-shirt, flat cap, trouser clips",
+     "carrying": "Flat envelopes, layout portfolio",
+     "rain": 1,
+     "basis": "jaywalk_1973",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 2,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "First run"
+      },
+      {
+       "time": "12:00",
+       "weekday": 7,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Between the agencies, against the lights"
+      },
+      {
+       "time": "18:00",
+       "weekday": 3,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Last envelopes"
+      }
+     ]
+    },
+    {
+     "id": "cart",
+     "archetype": "npc.cart_vendor",
+     "job": "Cart vendor or peddler",
+     "women": 0.15,
+     "ages": [
+      28,
+      72
+     ],
+     "wearing": "Apron and cap",
+     "carrying": "The cart",
+     "rain": 0.6,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Pushing in"
+      },
+      {
+       "time": "12:00",
+       "weekday": 4,
+       "saturday": 4,
+       "sunday": 3,
+       "doing": "Selling by the steps"
+      },
+      {
+       "time": "18:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Selling by the steps"
+      }
+     ]
+    },
+    {
+     "id": "cleaner",
+     "archetype": "npc.office_cleaner",
+     "job": "Office cleaner",
+     "women": 0.8,
+     "ages": [
+      28,
+      66
+     ],
+     "wearing": "Grey work dress or coveralls",
+     "carrying": "Handbag, flat shoes in a bag",
+     "rain": 0.9,
+     "basis": "cleaners",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Going home"
+      },
+      {
+       "time": "18:00",
+       "weekday": 6,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Going in as the offices empty"
+      },
+      {
+       "time": "22:00",
+       "weekday": 3,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "At the bus stop after a short shift"
+      },
+      {
+       "time": "02:00",
+       "weekday": 3,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "To the subway in a group"
+      }
+     ]
+    },
+    {
+     "id": "cop",
+     "archetype": "npc.beat_cop",
+     "job": "Patrolman",
+     "women": 0.05,
+     "ages": [
+      25,
+      58
+     ],
+     "wearing": "Summer uniform, short sleeves",
+     "carrying": "Nightstick, memo book",
+     "rain": 1,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "At the crossing, waving the avenue on"
+      },
+      {
+       "time": "12:00",
+       "weekday": 2,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "At the crossing, waving the avenue on"
+      },
+      {
+       "time": "18:00",
+       "weekday": 2,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "At the crossing, waving the avenue on"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "At the crossing, waving the avenue on"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "At the crossing, waving the avenue on"
+      }
+     ]
+    },
+    {
+     "id": "park_edge",
+     "archetype": "npc.park_dealer",
+     "job": "Man at the park's edge",
+     "women": 0.1,
+     "ages": [
+      25,
+      48
+     ],
+     "wearing": "Army-surplus jacket, sneakers",
+     "carrying": "Paperback",
+     "rain": 0.4,
+     "basis": "bryant",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "On the park wall by 42nd St; office people cross over"
+      },
+      {
+       "time": "18:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "On the park wall by 42nd St"
+      },
+      {
+       "time": "22:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "By the park gate"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "By the park gate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "madison_square",
+   "name": "Madison Square",
+   "areas": [
+    "Madison Square",
+    "Flatiron"
+   ],
+   "totals": {
+    "weekday": [
+     46,
+     54,
+     55,
+     16,
+     10
+    ],
+    "saturday": [
+     11,
+     29,
+     24,
+     14,
+     8
+    ],
+    "sunday": [
+     10,
+     27,
+     23,
+     14,
+     8
+    ]
+   },
+   "people": [
+    {
+     "id": "insurance",
+     "archetype": "npc.bank_teller",
+     "job": "Insurance clerk",
+     "women": 0.6,
+     "ages": [
+      25,
+      64
+     ],
+     "wearing": "Neat blouse or white shirt and tie",
+     "carrying": "Handbag, sandwich in wax paper",
+     "rain": 0.6,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 26,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "In before the clock strikes"
+      },
+      {
+       "time": "12:00",
+       "weekday": 24,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "On the east side benches for exactly half an hour"
+      },
+      {
+       "time": "18:00",
+       "weekday": 22,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Out all at once, to the subway"
+      }
+     ]
+    },
+    {
+     "id": "toy_trade",
+     "archetype": "npc.wholesaler",
+     "job": "Toy and novelty trade",
+     "women": 0.3,
+     "ages": [
+      28,
+      68
+     ],
+     "wearing": "Light suit, loud tie",
+     "carrying": "Sample case",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 2,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Opening the showroom"
+      },
+      {
+       "time": "12:00",
+       "weekday": 9,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Between showrooms"
+      },
+      {
+       "time": "18:00",
+       "weekday": 4,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Drinks with a buyer"
+      }
+     ]
+    },
+    {
+     "id": "park_regular",
+     "archetype": "npc.park_sleeper",
+     "job": "Bench regular",
+     "women": 0.25,
+     "ages": [
+      35,
+      78
+     ],
+     "wearing": "Layers despite the heat",
+     "carrying": "Paper bag, folded coat",
+     "rain": 0.3,
+     "basis": "madison_park",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Waking up, folding the coat"
+      },
+      {
+       "time": "12:00",
+       "weekday": 4,
+       "saturday": 5,
+       "sunday": 5,
+       "doing": "Moving with the shade"
+      },
+      {
+       "time": "18:00",
+       "weekday": 4,
+       "saturday": 5,
+       "sunday": 5,
+       "doing": "Reading a found paper"
+      },
+      {
+       "time": "22:00",
+       "weekday": 4,
+       "saturday": 4,
+       "sunday": 4,
+       "doing": "Settling in"
+      },
+      {
+       "time": "02:00",
+       "weekday": 5,
+       "saturday": 5,
+       "sunday": 5,
+       "doing": "Asleep on the benches"
+      }
+     ]
+    },
+    {
+     "id": "neighbor",
+     "archetype": "npc.holiday_stroller",
+     "job": "Neighbor with a dog or a book",
+     "women": 0.55,
+     "ages": [
+      25,
+      80
+     ],
+     "wearing": "Sport shirt, sandals, house dress",
+     "carrying": "Leash, paperback",
+     "rain": 0.4,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 3,
+       "saturday": 4,
+       "sunday": 4,
+       "doing": "Dog before work"
+      },
+      {
+       "time": "12:00",
+       "weekday": 3,
+       "saturday": 9,
+       "sunday": 10,
+       "doing": "On a bench, in the sun"
+      },
+      {
+       "time": "18:00",
+       "weekday": 6,
+       "saturday": 8,
+       "sunday": 9,
+       "doing": "Dog after work"
+      },
+      {
+       "time": "22:00",
+       "weekday": 2,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Last walk, along the lit side"
+      }
+     ]
+    },
+    {
+     "id": "passer",
+     "archetype": "npc.chelsea_resident",
+     "job": "Person crossing the square",
+     "women": 0.5,
+     "ages": [
+      25,
+      74
+     ],
+     "wearing": "Everyday summer clothes",
+     "carrying": "Bag, newspaper",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 6,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Crossing between Fifth, Broadway and 23rd"
+      },
+      {
+       "time": "12:00",
+       "weekday": 8,
+       "saturday": 8,
+       "sunday": 7,
+       "doing": "Crossing between Fifth, Broadway and 23rd"
+      },
+      {
+       "time": "18:00",
+       "weekday": 9,
+       "saturday": 6,
+       "sunday": 5,
+       "doing": "Crossing between Fifth, Broadway and 23rd"
+      },
+      {
+       "time": "22:00",
+       "weekday": 3,
+       "saturday": 3,
+       "sunday": 3,
+       "doing": "Crossing between Fifth, Broadway and 23rd"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Crossing between Fifth, Broadway and 23rd"
+      }
+     ]
+    },
+    {
+     "id": "shine",
+     "archetype": "npc.cart_vendor",
+     "job": "Shoeshine man or cart vendor",
+     "women": 0.1,
+     "ages": [
+      35,
+      74
+     ],
+     "wearing": "Apron, rag in the pocket",
+     "carrying": "Shine box, or the cart",
+     "rain": 0.3,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 2,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "First shines by the cigar store"
+      },
+      {
+       "time": "12:00",
+       "weekday": 3,
+       "saturday": 2,
+       "sunday": 1,
+       "doing": "Working"
+      },
+      {
+       "time": "18:00",
+       "weekday": 2,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Last customer"
+      }
+     ]
+    },
+    {
+     "id": "dealer",
+     "archetype": "npc.park_dealer",
+     "job": "Man by the fountain",
+     "women": 0.1,
+     "ages": [
+      25,
+      45
+     ],
+     "wearing": "Light jacket, sneakers",
+     "carrying": "Paperback",
+     "rain": 0.3,
+     "basis": "madison_park",
+     "at": [
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Near the fountain, hands in pockets"
+      },
+      {
+       "time": "18:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "Near the fountain"
+      },
+      {
+       "time": "22:00",
+       "weekday": 2,
+       "saturday": 2,
+       "sunday": 2,
+       "doing": "By the south gate"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "By the south gate"
+      }
+     ]
+    },
+    {
+     "id": "gardener",
+     "archetype": "npc.truck_driver",
+     "job": "Park worker",
+     "women": 0.2,
+     "ages": [
+      28,
+      64
+     ],
+     "wearing": "Green work clothes",
+     "carrying": "Rake, canvas bag",
+     "rain": 0.3,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 2,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Emptying baskets"
+      },
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 0,
+       "doing": "Raking what grass there is"
+      }
+     ]
+    },
+    {
+     "id": "cleaner",
+     "archetype": "npc.office_cleaner",
+     "job": "Office cleaner",
+     "women": 0.8,
+     "ages": [
+      28,
+      66
+     ],
+     "wearing": "Grey work dress or coveralls",
+     "carrying": "Handbag, flat shoes",
+     "rain": 0.9,
+     "basis": "cleaners",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Going home"
+      },
+      {
+       "time": "18:00",
+       "weekday": 5,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Going in"
+      },
+      {
+       "time": "22:00",
+       "weekday": 3,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "On the steps for air"
+      },
+      {
+       "time": "02:00",
+       "weekday": 2,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "To the subway"
+      }
+     ]
+    },
+    {
+     "id": "watchman",
+     "archetype": "npc.night_watchman",
+     "job": "Night watchman",
+     "women": 0.05,
+     "ages": [
+      40,
+      72
+     ],
+     "wearing": "Guard uniform",
+     "carrying": "Flashlight, time clock",
+     "rain": 0.7,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 0,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "At the lobby door"
+      },
+      {
+       "time": "12:00",
+       "weekday": 0,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "At the lobby door"
+      },
+      {
+       "time": "18:00",
+       "weekday": 0,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "At the lobby door"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "On the tower steps"
+      },
+      {
+       "time": "02:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "On the tower steps"
+      }
+     ]
+    },
+    {
+     "id": "cop",
+     "archetype": "npc.beat_cop",
+     "job": "Patrolman",
+     "women": 0.05,
+     "ages": [
+      25,
+      58
+     ],
+     "wearing": "Summer uniform, short sleeves",
+     "carrying": "Nightstick",
+     "rain": 1,
+     "basis": "estimate",
+     "at": [
+      {
+       "time": "07:00",
+       "weekday": 1,
+       "saturday": 0,
+       "sunday": 0,
+       "doing": "Along the Fifth Avenue side"
+      },
+      {
+       "time": "12:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Along the Fifth Avenue side"
+      },
+      {
+       "time": "18:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Along the Fifth Avenue side"
+      },
+      {
+       "time": "22:00",
+       "weekday": 1,
+       "saturday": 1,
+       "sunday": 1,
+       "doing": "Along the Fifth Avenue side"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "_rooms": "Indoors. `role` is the name on the place interiors built, `places` how many there are at the best quality (fewer places: keep the share). The number is how many of them are taken, not a head count of the hall. All estimates. Opening hours in interiors.json win over a blend between two hours.",
+ "rooms": [
+  {
+   "interior": "interior.moss_barbers",
+   "role": "customer_wait",
+   "places": 4,
+   "archetype": "npc.garment_cutter",
+   "job": "Customer waiting for the chair",
+   "women": 0.05,
+   "ages": [
+    25,
+    78
+   ],
+   "wearing": "Short sleeves, work trousers, hat on the hook",
+   "carrying": "Folded paper, a magazine from the pile",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "12:00",
+     "weekday": 2,
+     "saturday": 4,
+     "sunday": 0,
+     "doing": "Lunch-hour trim, reading the paper"
+    },
+    {
+     "time": "18:00",
+     "weekday": 3,
+     "saturday": 2,
+     "sunday": 0,
+     "doing": "Home from work, talking over the radio"
+    }
+   ]
+  },
+  {
+   "interior": "interior.penn_station_concourse",
+   "role": "shoeshine",
+   "places": 1,
+   "archetype": "npc.cart_vendor",
+   "job": "Shoeshine man",
+   "women": 0.05,
+   "ages": [
+    32,
+    74
+   ],
+   "wearing": "Waistcoat over rolled sleeves, apron",
+   "carrying": "Brushes, rag",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 0,
+     "doing": "Popping the rag for the first trains"
+    },
+    {
+     "time": "12:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "Working, or folding rags"
+    },
+    {
+     "time": "18:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "Last shines before the trains home"
+    }
+   ]
+  },
+  {
+   "interior": "interior.penn_station_concourse",
+   "role": "penn_porter",
+   "places": 3,
+   "archetype": "npc.penn_porter",
+   "job": "Redcap",
+   "women": 0,
+   "ages": [
+    28,
+    66
+   ],
+   "wearing": "Red cap, porter's jacket",
+   "carrying": "Luggage cart",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 3,
+     "saturday": 3,
+     "sunday": 2,
+     "doing": "Meeting the night trains"
+    },
+    {
+     "time": "12:00",
+     "weekday": 2,
+     "saturday": 3,
+     "sunday": 2,
+     "doing": "Leaning on the cart, watching the board"
+    },
+    {
+     "time": "18:00",
+     "weekday": 3,
+     "saturday": 3,
+     "sunday": 3,
+     "doing": "Loading for the evening trains"
+    },
+    {
+     "time": "22:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 2,
+     "doing": "Last long-distance train"
+    }
+   ]
+  },
+  {
+   "interior": "interior.penn_station_concourse",
+   "role": "info_clerk",
+   "places": 1,
+   "archetype": "npc.token_clerk",
+   "job": "Information clerk",
+   "women": 0.4,
+   "ages": [
+    28,
+    64
+   ],
+   "wearing": "White shirt or blouse, dark tie or bow, badge",
+   "carrying": "Timetables",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "Answering the same question"
+    },
+    {
+     "time": "12:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "Answering the same question"
+    },
+    {
+     "time": "18:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "Answering the same question"
+    },
+    {
+     "time": "22:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "Answering the same question"
+    },
+    {
+     "time": "02:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "Answering the same question"
+    }
+   ]
+  },
+  {
+   "interior": "interior.penn_station_concourse",
+   "role": "commuter",
+   "places": 6,
+   "archetype": "npc.evening_commuter",
+   "job": "Commuter standing under the board",
+   "women": 0.35,
+   "ages": [
+    25,
+    64
+   ],
+   "wearing": "Office clothes: short sleeves and a wide tie, jacket over the arm; print dresses, low heels",
+   "carrying": "Briefcase or handbag, folded paper",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 4,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "Just off the train, finding the stairs"
+    },
+    {
+     "time": "12:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 2,
+     "doing": "Early for a train"
+    },
+    {
+     "time": "18:00",
+     "weekday": 6,
+     "saturday": 3,
+     "sunday": 3,
+     "doing": "Eyes on the board, waiting for the track"
+    },
+    {
+     "time": "22:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 2,
+     "doing": "Waiting for the late train"
+    }
+   ]
+  },
+  {
+   "interior": "interior.grand_central_concourse",
+   "role": "npc.gc_commuter",
+   "places": 48,
+   "archetype": "npc.gc_commuter",
+   "job": "Commuter crossing the floor",
+   "women": 0.35,
+   "ages": [
+    25,
+    66
+   ],
+   "wearing": "Office clothes: short sleeves and a wide tie, jacket over the arm; print dresses, low heels",
+   "carrying": "Briefcase or handbag, folded paper",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 24,
+     "saturday": 6,
+     "sunday": 4,
+     "doing": "Off the trains, straight across to the doors"
+    },
+    {
+     "time": "12:00",
+     "weekday": 12,
+     "saturday": 13,
+     "sunday": 9,
+     "doing": "Meeting somebody at the clock"
+    },
+    {
+     "time": "18:00",
+     "weekday": 34,
+     "saturday": 12,
+     "sunday": 12,
+     "doing": "Half running, eyes on the board"
+    },
+    {
+     "time": "22:00",
+     "weekday": 7,
+     "saturday": 7,
+     "sunday": 5,
+     "doing": "Late train, tired walk"
+    }
+   ]
+  },
+  {
+   "interior": "interior.grand_central_concourse",
+   "role": "npc.gc_redcap",
+   "places": 2,
+   "archetype": "npc.gc_redcap",
+   "job": "Redcap",
+   "women": 0,
+   "ages": [
+    28,
+    66
+   ],
+   "wearing": "Red cap, porter's jacket, numbered badge",
+   "carrying": "Luggage cart",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 1,
+     "doing": "By the gates for the night trains"
+    },
+    {
+     "time": "12:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 2,
+     "doing": "At the stand"
+    },
+    {
+     "time": "18:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 2,
+     "doing": "Moving trunks through the crowd"
+    },
+    {
+     "time": "22:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "At the stand, sitting on the cart"
+    }
+   ]
+  },
+  {
+   "interior": "interior.grand_central_concourse",
+   "role": "info_clerk",
+   "places": 8,
+   "archetype": "npc.token_clerk",
+   "job": "Information clerk",
+   "women": 0.4,
+   "ages": [
+    28,
+    64
+   ],
+   "wearing": "White shirt or blouse, dark tie or bow, badge",
+   "carrying": "Timetables",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 4,
+     "saturday": 2,
+     "sunday": 2,
+     "doing": "Two lines each, never looking up"
+    },
+    {
+     "time": "12:00",
+     "weekday": 3,
+     "saturday": 3,
+     "sunday": 2,
+     "doing": "Filling the timetable racks"
+    },
+    {
+     "time": "18:00",
+     "weekday": 5,
+     "saturday": 3,
+     "sunday": 3,
+     "doing": "Calling track numbers"
+    },
+    {
+     "time": "22:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 1,
+     "doing": "One window lit on each side"
+    }
+   ]
+  },
+  {
+   "interior": "interior.grand_central_concourse",
+   "role": "shoeshine",
+   "places": 2,
+   "archetype": "npc.cart_vendor",
+   "job": "Shoeshine man",
+   "women": 0.05,
+   "ages": [
+    32,
+    74
+   ],
+   "wearing": "Waistcoat over rolled sleeves, apron",
+   "carrying": "Brushes, rag",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 2,
+     "saturday": 1,
+     "sunday": 0,
+     "doing": "Popping the rag"
+    },
+    {
+     "time": "12:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 0,
+     "doing": "Working, or folding rags"
+    },
+    {
+     "time": "18:00",
+     "weekday": 2,
+     "saturday": 1,
+     "sunday": 0,
+     "doing": "Last shines"
+    }
+   ]
+  },
+  {
+   "interior": "interior.grand_central_concourse",
+   "role": "vendor",
+   "places": 2,
+   "archetype": "npc.cart_vendor",
+   "job": "Newsstand or flower stand keeper",
+   "women": 0.45,
+   "ages": [
+    28,
+    70
+   ],
+   "wearing": "Apron over a short-sleeve shirt",
+   "carrying": "Change apron",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "Cutting the string on the bundles"
+    },
+    {
+     "time": "12:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 1,
+     "doing": "Selling"
+    },
+    {
+     "time": "18:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 1,
+     "doing": "Selling without looking up"
+    },
+    {
+     "time": "22:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 0,
+     "doing": "Counting the till"
+    }
+   ]
+  },
+  {
+   "interior": "interior.fifth_ave_tower",
+   "role": "elevator_starter",
+   "places": 1,
+   "archetype": "npc.hotel_bellhop",
+   "job": "Elevator starter",
+   "women": 0.1,
+   "ages": [
+    35,
+    66
+   ],
+   "wearing": "Building uniform, brass buttons, white gloves",
+   "carrying": "Clicker, call board",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 1,
+     "saturday": 0,
+     "sunday": 0,
+     "doing": "Filling the cars, clicking them off"
+    },
+    {
+     "time": "12:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 0,
+     "doing": "Sending the lunch crowd down"
+    },
+    {
+     "time": "18:00",
+     "weekday": 1,
+     "saturday": 0,
+     "sunday": 0,
+     "doing": "Sending the last cars home"
+    }
+   ]
+  },
+  {
+   "interior": "interior.pennsylvania_ballroom",
+   "role": "bellhop",
+   "places": 2,
+   "archetype": "npc.hotel_bellhop",
+   "job": "Bellhop",
+   "women": 0.1,
+   "ages": [
+    25,
+    62
+   ],
+   "wearing": "Bellhop jacket, pillbox cap",
+   "carrying": "Luggage cart",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "Checkouts, bags to the curb"
+    },
+    {
+     "time": "12:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 1,
+     "doing": "By the desk"
+    },
+    {
+     "time": "18:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 1,
+     "doing": "Arrivals"
+    },
+    {
+     "time": "22:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 1,
+     "doing": "Holding the ballroom door"
+    }
+   ]
+  },
+  {
+   "interior": "interior.pennsylvania_ballroom",
+   "role": "hotel_guest",
+   "places": 4,
+   "archetype": "npc.cab_fare_tourist",
+   "job": "Hotel guest in the lobby",
+   "women": 0.45,
+   "ages": [
+    25,
+    76
+   ],
+   "wearing": "Traveling clothes; light suit or summer dress by evening",
+   "carrying": "Room key, folding map, coat",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "07:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 3,
+     "doing": "Paying the bill"
+    },
+    {
+     "time": "12:00",
+     "weekday": 2,
+     "saturday": 3,
+     "sunday": 2,
+     "doing": "Reading the map"
+    },
+    {
+     "time": "18:00",
+     "weekday": 3,
+     "saturday": 4,
+     "sunday": 2,
+     "doing": "Waiting for the rest of the party"
+    },
+    {
+     "time": "22:00",
+     "weekday": 3,
+     "saturday": 3,
+     "sunday": 2,
+     "doing": "Back from the theater"
+    },
+    {
+     "time": "02:00",
+     "weekday": 1,
+     "saturday": 1,
+     "sunday": 0,
+     "doing": "Asking for the key"
+    }
+   ]
+  },
+  {
+   "interior": "interior.pennsylvania_ballroom",
+   "role": "banquet_guest",
+   "places": 4,
+   "archetype": "npc.trade_dinner_guest",
+   "job": "Dinner guest",
+   "women": 0.45,
+   "ages": [
+    28,
+    74
+   ],
+   "wearing": "Dinner jackets and cocktail dresses",
+   "carrying": "Program, place card",
+   "basis": "estimate",
+   "at": [
+    {
+     "time": "18:00",
+     "weekday": 2,
+     "saturday": 2,
+     "sunday": 0,
+     "doing": "Finding the place card"
+    },
+    {
+     "time": "22:00",
+     "weekday": 4,
+     "saturday": 4,
+     "sunday": 0,
+     "doing": "Coffee and speeches"
+    }
+   ]
+  }
+ ]
+}

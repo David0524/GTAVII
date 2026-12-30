@@ -30,7 +30,9 @@ export const weather: WeatherState & {
   enabled: boolean;
   /** ?wetness= / ?rain=: held at these values (tests, boards) */
   pinWet: number | null; pinRain: number | null;
-} = { rain: 0, wet: 0, intensity: 0.7, enabled: true, pinWet: null, pinRain: null };
+  /** how wet the hours before leave the streets, for a clock that jumped (world/climate.ts sets it) */
+  history: ((date: string, minutes: number) => number) | null;
+} = { rain: 0, wet: 0, intensity: 0.7, enabled: true, pinWet: null, pinRain: null, history: null };
 
 const clamp01 = (x: number) => (x > 0 ? (x < 1 ? x : 1) : 0); // (NaN reads as 0)
 
@@ -55,6 +57,7 @@ export function updateWeather(dt: number): void {
     let jump = m - lastMin; if (worldClock.date !== lastDate || jump < 0) jump += 1440;
     const passed = jump > 5 ? jump * SECONDS_PER_MINUTE : dt;
     Object.assign(w, stepWeather(w, kind, w.intensity, passed));
+    if (jump > 5 && w.history) w.wet = Math.max(kind === 'rain' ? w.wet : 0, w.history(worldClock.date, m));
   }
   lastMin = m; lastDate = worldClock.date;
   if (w.pinRain !== null) w.rain = w.pinRain;

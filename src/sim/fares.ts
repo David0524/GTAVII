@@ -48,7 +48,7 @@ export class Fares {
   }
   private add(f: Fare) { this.list.push(f); this.busy.add(f.v.id); }
   /** off the kerb or not: at the road's own height there, and traffic sees them */
-  private level(v: Vehicle, p: Ped) { const g = this.S.net.g, R = g.roads[g.links[v.link].owner], on = projectOnPoly(R.pts, p.x, p.z).d < R.width / 2 + 0.3; p.roadLeg = on; p.onRoad = on; p.y = on ? 0 : SIDEWALK_Y; }
+  private level(v: Vehicle, p: Ped) { const g = this.S.net.g, R = g.roads[g.links[v.link].owner], on = projectOnPoly(R.pts, p.x, p.z).d < R.width / 2 + 0.5; p.roadLeg = on; p.onRoad = on; p.y = on ? 0 : SIDEWALK_Y; }
   private act(p: Ped, name: string, yaw: number) { p.state = 'act'; p.actName = name; p.actPrev = 'walk'; p.timer = Infinity; p.v = 0; p.faceYaw = yaw; }
   /** false: done with it */
   private run(f: Fare): boolean {
