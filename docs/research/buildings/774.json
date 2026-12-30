@@ -1148,10 +1148,16 @@
   "shops1974": [],
   "changes": "",
   "photos": [],
-  "records": [],
+  "records": [
+   {
+    "what": "Two photograph sets of April 11 and August 29, 1973 in a university library, titled as the Veterans Administration building, 24th Street and 7th Avenue. Not seen: the viewer was down for maintenance on December 30, 2026 (found by exteriors 7)",
+    "link": "https://hdl.handle.net/2333.1/hhmgr1xv, https://hdl.handle.net/2333.1/pnvx0zpx"
+   }
+  ],
   "confidence": "D",
   "openQuestions": [
-   "No 1980s photo found under the lot numbers tried; check the whole front from another source"
+   "No 1980s photo found under the lot numbers tried; check the whole front from another source",
+   "Look at the two 1973 sets when the viewer is back"
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 4 to 74 m here, without a front of its own yet. No photo to check it against.",

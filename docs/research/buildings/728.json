@@ -255,7 +255,12 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "what": "City building footprints (5zhs-2jue): constructed 1992, roof 25.9 m, last edited August 2017",
+    "link": "https://data.cityofnewyork.us/"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [
    "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",

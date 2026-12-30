@@ -156,7 +156,7 @@ Compared with the builders' code of December 30 by game id. "No front" means: no
 
 | Place | On the map | Should be | How sure |
 |---|---|---|---|
-| 401-409 W 22nd at Ninth (160) | 32.7 m | **no building**: fenced plot with shrubs, the bare pale side wall of 411 behind it | C, and a report of 1981; the house of today is of 1999 |
+| 401-409 W 22nd at Ninth (160) | 32.7 m, a house of 1999 | in the 1980s a fenced plot with shrubs, the bare pale side wall of 411 behind it. **407 and 409, twins of 411, were torn down in 1974, month not known**: two houses of five floors, or already empty | A that 160 is newer; the ground itself open |
 | 342-350 Ninth at W 30th (1023) | 44.3 m | no house of that height was ever found; empty fenced lot in the 1980s | C |
 | 365 Ninth at W 31st (2811) | 22.2 m | open ground, parking | C; today's house is of 1992 |
 | 263 Ninth (1051) and 401 W 25th (261) | 45.4 m; 18.7 m | eleven floors by the record; nothing found for 261 | D, E |

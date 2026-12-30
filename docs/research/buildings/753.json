@@ -2267,11 +2267,17 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "what": "City building footprints (5zhs-2jue): constructed 1940, roof 44.3 m, last edited August 2017",
+    "link": "https://data.cityofnewyork.us/"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [
    "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
-   "Tax record gives this lot a 13-story building of 1940, which the photo does not show"
+   "Tax record gives this lot a 13-story building of 1940, which the photo does not show",
+   "The year 1940 cannot be right: the lot is empty in the 1980s photo and the house stands today, so it is later than that photo"
   ],
   "verdict": "should not exist",
   "verdictWhy": "The map has a building of 44.3 m here, without a front of its own yet. The 1980s photo shows an empty fenced lot.",
