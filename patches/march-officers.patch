@@ -1,5 +1,5 @@
 diff --git a/src/sim/march.ts b/src/sim/march.ts
-index f35c2f89b..55479fd30 100644
+index f35c2f89b..6cfca5ce7 100644
 --- a/src/sim/march.ts
 +++ b/src/sim/march.ts
 @@ -21,12 +21,16 @@ export interface MarchSpec {
@@ -96,6 +96,30 @@ index f35c2f89b..55479fd30 100644
    private column(dt: number) {
      const S = this.S;
      for (const m of this.list) {
+@@ -175,12 +195,22 @@ export class March {
+         const ox = this.cx - p.x, oz = this.cz - p.z, al = ox * fx + oz * fz, si = ox * -fz + oz * fx; if (al > 0 && al < d && al < 6 && Math.abs(si) < 2.5) { const k = si > 0 ? -1 : 1, w = 1 - Math.max(0, al - 3) / 3; fx += -fz * k * w * 1.4; fz += dx / d * k * w * 1.4; const L = hyp(fx, fz) || 1; fx /= L; fz /= L; }
+         // and round each other
+         S.pGrid.query(p.x, p.z, 1, (i) => { const q = S.peds[i]; if (!q || q === p || !q.alive) return; const qx = p.x - q.x, qz = p.z - q.z, qd = hyp(qx, qz); if (qd > 0.02 && qd < 0.75) { const f = (0.75 - qd) * 1.6; fx += (qx / qd) * f; fz += (qz / qd) * f; } });
+-        const L = Math.min(1, hyp(fx, fz)); x += fx * v * dt; z += fz * v * dt; v *= L; if (L > 0.3) this.turn(p, Math.atan2(-fx, -fz), dt);
++        const L = Math.min(1, hyp(fx, fz)); x += fx * v * dt; z += fz * v * dt; v *= L; [x, z] = this.pastCars(m, x, z, v * dt); if (L > 0.3) this.turn(p, Math.atan2(-fx, -fz), dt);
+       } else { m.there = true; this.turn(p, Math.atan2(-(this.cx - p.x), -(this.cz - p.z)) + Math.sin(S.t * 0.09 * (1 + m.jit) + m.col) * 0.12, dt); }
+       const [gx, gz] = this.giveWay(p, x, z); p.v = Math.min(v || hyp(gx - p.x, gz - p.z) / dt, 1.9); p.x = gx; p.z = gz; const road = roadway(S, gx, gz); p.onRoad = road; p.y = road ? 0 : 0.15;
+     }
+   }
+   /** a step aside for the player and whoever walks with them */
++  /** round a car that stands in the street, along its side to the corner that is nearer to where he is going */
++  private pastCars(m: Marcher, x: number, z: number, step: number): [number, number] {
++    for (const v of this.S.vehicles) {
++      if (!v.alive || Math.abs(v.x - x) > 9 || Math.abs(v.z - z) > 9) continue; const c = Math.cos(v.yaw), s = Math.sin(v.yaw), dx = x - v.x, dz = z - v.z, hw = v.wid / 2 + 0.4, hl = v.len / 2 + 0.4; let a = dx * c - dz * s, b = dx * s + dz * c; if (Math.abs(a) >= hw || Math.abs(b) >= hl) continue;
++      const ta = (m.tx - v.x) * c - (m.tz - v.z) * s, tb = (m.tx - v.x) * s + (m.tz - v.z) * c; // (`a` across the car, `b` along it)
++      if (hw - Math.abs(a) < hl - Math.abs(b)) { a = Math.sign(a || 1) * hw; b += Math.sign(tb - b) * step; } else { b = Math.sign(b || 1) * hl; a += (Math.abs(ta) > hw ? Math.sign(ta) : Math.sign(a || 1)) * step; }
++      x = v.x + a * c + b * s; z = v.z - a * s + b * c;
++    }
++    return [x, z];
++  }
+   private giveWay(p: Ped, x: number, z: number): [number, number] {
+     for (const a of this.S.actors) { if (a.kind !== 'player') continue; const dx = x - a.x, dz = z - a.z, d = hyp(dx, dz), r = a.radius + 0.55; if (d < r) { const k = r / (d || 1); x = a.x + (d ? dx : 1) * k; z = a.z + (d ? dz : 0) * k; } }
+     const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); return d > 0.07 ? [p.x + (dx / d) * 0.07, p.z + (dz / d) * 0.07] : [x, z];
 diff --git a/tools/sim/march.ts b/tools/sim/march.ts
 index d63b2273a..43b534f46 100644
 --- a/tools/sim/march.ts
