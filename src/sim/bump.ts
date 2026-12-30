@@ -78,7 +78,7 @@ function react(S: SimCore, p: Ped, kind: 'brush' | 'stumble' | 'knockdown', dirX
 export function knockOut(S: SimCore, p: Ped, seconds: number, fromX: number, fromZ: number): boolean {
   if (!p.alive || p.state === 'dead' || p.state === 'external') return false;
   p.bumpPrev = 'walk'; p.bumpResponse = 'frightened'; p.fleeX = fromX; p.fleeZ = fromZ; p.nerve = Math.min(p.nerve, 0.2);
-  if (p.state !== 'down') { p.goal = null; p.path = []; p.v = 0; p.slideV = 0; } p.state = 'down'; p.timer = seconds; p.outT = S.t + seconds; S.react?.down(p.id, p.x, p.z, seconds + 3); return true;
+  if (p.state !== 'down') { p.goal = null; p.path = []; p.v = 0; p.slideV = 0; } p.rk = ''; p.state = 'down'; p.timer = seconds; p.outT = S.t + seconds; S.react?.down(p.id, p.x, p.z, seconds + 3); return true;
 }
 /** Advance stumble/down/getUp/angry; returns true when it handled the ped this step. */
 export function stepBumpState(S: SimCore, p: Ped, dt: number): boolean {
