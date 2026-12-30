@@ -1,5 +1,5 @@
 /** Single pictures out of a cutscene, in the running game: each shot is held until the city round it is loaded and drawn.
- *    npx tsx tools/ui/liveShots.ts m01_offer --shots s1@0.4,s6@5.5 [--pick dlg.m01_offer#c1:0] [--quality high] --port 5281 --out DIR
+ *    npx tsx tools/ui/liveShots.ts m01_offer --shots s1@0.4,s6@5.5 [--pick dlg.m01_offer#c1:0] [--quality high] [--flags flag.ledger_to_prosecutor] --port 5281 --out DIR
  *  --pick: the answer to a choice; without it a shot that comes after a choice is never reached. A shot of a branch not picked is named and left out. */
 import { chromium } from 'playwright'; import fs from 'node:fs'; import path from 'node:path'; import { withServer } from './shots';
 const a = process.argv.slice(2), arg = (k: string, d: string) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : d; }, id = a[0], OUT = path.resolve(arg('--out', 'shots/live')); fs.mkdirSync(OUT, { recursive: true });
@@ -10,6 +10,7 @@ await withServer(async (base) => {
   await p.goto(`${base}/?title=0&autoq=0&quality=${arg('--quality', 'high')}&look=hdr${time ? `&time=${time}` : ''}`);
   await p.waitForFunction(() => { const T = (window as any).__T74; return T?.ui?.cinema?.host?.actors && (T.ui.cinema.playing || T.ui.state === 'play'); }, null, { polling: 1000 }); await p.waitForTimeout(5000);
   await p.evaluate(() => { const h = (window as any).__T74.missions?.host; if (h) h.askWait = async () => false; }); // no "Wait until …?" over the pictures
+  if (arg('--flags', '')) await p.evaluate((l) => { const h = (window as any).__T74.ui.cinema.host, own = h.flag?.bind(h), ds = h.dialogueState?.bind(h); h.flag = (n: string) => l.includes(n) || !!own?.(n); if (ds) h.dialogueState = () => { const s = ds(); return { ...s, flags: { ...s.flags, ...Object.fromEntries(l.map((x) => [x, true])) } }; }; }, arg('--flags', '').split(','));
   await p.evaluate((s) => { const u = (window as any).__T74.ui; if (u.cinema.playing) u.cinema.stop(true); void u.playCutscene(s); }, id);
   await p.waitForFunction((s) => { const c = (window as any).__T74.ui.cinema; return c.playing && c.tl && c.cam && c.scene?.id === `cut.${s}` && !c.holding; }, id, { polling: 200 }); // (while it is held behind black the street is not drawn: every picture showed the first shot)
   await p.evaluate(() => { const c = (window as any).__T74.ui.cinema; (window as any).__at = 0; c.update = () => c.seek((window as any).__at); }); // the scene's clock is ours; not a pause: a paused film is not drawn again (main.ts, heldFrames)
