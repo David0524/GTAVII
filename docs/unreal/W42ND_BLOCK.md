@@ -51,20 +51,20 @@ Light color of bulbs: warm white, linear ratio 1 : 0.76 : 0.42. Our strengths fo
 
 | # | Our name, data id | What stood there | Front | Signs | Differs in our front: change in Unreal |
 |---|---|---|---|---|---|
-| 1 | THE BALLYHOO, `ballyhoo` | Rialto house of 1935 [sure] | pale curved corner, bands of windows | red board bent round the corner over the street, bowling lanes 1972 and 1973, orange drink by 1975 [sure]; marquee full of yellow bulbs; shops below: cigars, film, fruit drinks | the photographs show pale fluted piers between the windows; ours has plain bands |
+| 1 | THE BALLYHOO, `ballyhoo` | Rialto house of 1935 [sure] | pale curved corner, bands of windows | red board bent round the corner over the street, bowling lanes 1972 and 1973, orange drink by 1975 [sure]; marquee full of yellow bulbs; shops below: cigars, film, fruit drinks | built: pale fluted piers |
 | 2 | THE LITTLE VALOR, `house207` | Victory, 1900 [sure] | brick and brownstone, no stoop any more | name on the marquee, upright sign, and above it a tall yellow board praising the street's movies (1971, 1973) [sure] | the yellow board stands beside the corner house in ours; it belongs above this marquee. No upright sign yet |
 | 3 | THE MADRIGAL, `house213` | Lyric's narrow way in, 1903 [sure] | brownstone, busts, 6.4 m wide | upright sign, marquee | upright sign missing |
-| 4 | THE CORMORANT and THE DAPHNE, `twin215` | Times Square and Apollo, one front, 1920 [sure] | limestone, six columns above the marquees | two marquees, green upright sign; scaffold boards before the western part [likely] | scaffold boards missing |
+| 4 | THE CORMORANT and THE DAPHNE, `twin215` | Times Square and Apollo, one front, 1920 [sure] | limestone, six columns above the marquees | two marquees, green upright sign; scaffold boards before the western part [likely] | built: iron scaffold with MOVIE and 42 (colors are a guess) |
 | 5 | THE VELVET MOON, `moon` | Selwyn, 1918 [sure] | six floors, white terracotta over brick, balustrade | pink upright sign with a crescent, marquee; snack bar beside the doors | none known |
 | 6 | shops, `loft233` | 233 to 239, plain loft [likely] | gray-brown, six floors, six even bays | boards over all shops, boxes at right angles | second-floor boards |
 | 7 | HOTEL DICEY, `inn241` | low way in to the hotel, 241 [sure]; its wall is not readable | two floors, flat canopy, tower behind | red hotel sign (1973) | wall color is a guess |
 | 8 | MUDDLE'S, `shop243` | sporting goods, 243 [sure] | cream banded masonry, one arched window two floors high | red script band; tall upright sign well above the neighbors | none known |
 | 9 | shops, `loft245` | 245 to 247 [likely] | pale stone, narrow, wide, narrow bay, carved parapet | luggage, shoes, steak | none known |
-| 10 | THE BOUDOIR, `house249` | Harem, 1970 [sure] | one bay, two big arched windows, a band of chevrons between | broad three-sided marquee, black band | wall is tan-pink, ours a little too red |
+| 10 | THE BOUDOIR, `house249` | Harem, 1970 [sure] | one bay, two big arched windows, a band of chevrons between | broad three-sided marquee, black band | built: tan-pink |
 | 11 | shops, `loft251` | the tall brown loft [sure] | seven floors, windows of many panes, pale caps on the piers | soda and steak upright at the east edge; travel, cameras, books | some panes tilted open, a black banner higher up |
 | 12 | WEST SOOCHOW, `house255` | Chinese-American restaurant [sure, 1975] | dark painted brick, five floors | big neon sign; a white board with a red arrow on the blank west wall | the pale two-floor porch with a low gable over the shop, strings of small flags and the arrow board are missing |
 | 13 | shop, `low259` | low house [sure] | three tall arched windows of many dark panes | cigars, books | none known |
-| 14 | the corner row, `corner660` | 660 to 666 Eighth [sure] | long, low, white, **rounded corner**, dark cornice line | orange drink, barber with pole, yellow bus terminal and subway board, drug store in blue on white; two very large boards on steel legs | ours has a square corner, one roof board, no air ducts on the roof, no barber pole |
+| 14 | the corner row, `corner660` | 660 to 666 Eighth [sure] | long, low, white, **rounded corner**, dark cornice line | orange drink, barber with pole, yellow bus terminal and subway board, drug store in blue on white; two very large boards on steel legs | built: round corner, two roof boards, ducts, barber pole |
 
 ## South side, from Seventh Avenue west
 
