@@ -563,7 +563,7 @@ export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
       const foot = 0.86 + 0.2 * Math.sin(Math.min(1, t / 0.3) * Math.PI / 2), body = t < 0.3 ? foot : 0.13 + 0.93 * Math.cos(((t - 0.3) / 0.7) * Math.PI / 2) ** 1.25, gather = Math.max(0, (t - 0.32) / 0.68);
       const sag = 1 + (1 - gather) * (0.13 * Math.sin(w * 2 + q) + 0.1 * Math.sin(w * 3 - q * 1.7 + t * 3) + 0.05 * Math.sin(w * 5 + q * 2.3 + t * 7)), pleat = 1 + 0.2 * gather ** 1.4 * Math.sin(w * 8 + q + 0.8 * Math.sin(w * 3 + q)) + 0.035 * Math.sin(w * 8 + q);
       const flare = tail ? 0.13 + tail * (0.42 + 0.2 * Math.sin(w * 2 + q)) * (1 + 0.28 * Math.sin(w * 7 + q)) : 0, R = r * (tail ? flare : body * sag * pleat);
-      const y = h * up + tail * r * (0.5 + 0.28 * Math.sin(w * 2 + q)), lean = 1 + gather * 0.5; return [x + Math.cos(w) * R + (ax0[0] / al) * y * lean, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y * lean]; };
+      const y = h * up + tail * r * (0.5 + 0.28 * Math.sin(w * 2 + q)), lean = 1 + gather * 0.3; return [x + Math.cos(w) * R + (ax0[0] / al) * y * lean, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y * lean]; };
     k.skin('bag', (u, v) => P(u, v * 0.84), seg, rows - 1); k.skin('bag', (u, v) => P(u, 0.841 + v * 0.159), seg, lod ? 1 : 2); // the ruffle apart: its shading breaks at the tie
   }
   k.col = null;
