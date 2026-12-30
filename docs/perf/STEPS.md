@@ -2,6 +2,23 @@
 
 **OPEN again (12-30-2026).** The game stays on its own engine, for Steam (docs/PLAN.md on claude/awesome-keller-i9tmmu). All figures: software rendering, WebGL2, compare builds only.
 
+## Newest: KIT ec4861d42 against c96fa64fc (12-30), clear, day and night
+Cars and people within 60 m were about equal on both sides, so this step can be judged by itself.
+| | frame | main thread | cars, people |
+|---|---|---|---|
+| **High, look we ship**, W 23rd and Times Square, four visits each | **-0.4%** (-2.5 to 1.3) | **+1.0%** (-2.5 to 5.3) | 19 -> 19, 107 -> 104 |
+| - W 23rd (17, -52) | -3.8% (-7.9 to -0.4) | +2.8% (-2.1 to 7.4), 35.3 -> 35.8 ms | |
+| - Times Square (-588, -1728) | +1.0% (-0.1 to 6.5) | +0.1% (-4.1 to 4.4) | |
+| High, Sixth at W 30th, two visits | -11.5% (-15.0 to -9.0) | **+5.0%** (2.2 to 12.9), 29.3 -> 31.3 ms: repeat | 23 -> 23, 123 -> 118 |
+| High, Broadway at W 27th, two visits: **does not count**, baked light incomplete on both builds | (+10.9%) | (-9.1%) | |
+| **Low, both ?look=hdr&gi=0**, standing at those four places, six visits each | **-2.2%** (-4.3 to -0.8) | -3.0% (-4.6 to -1.5) | |
+| Low, walk at 1.5 m/s | -1.6% (-10.9 to 0.8) | -1.6% (-4.9 to 2.5) | |
+| Low, walk, KIT in its look against c96fa64fc in film: what a player gets | +2.1% (-2.9 to 4.9) | -3.9% (-11.2 to 0.6) | |
+| **Low, walk, KIT against 9.4** | **+6.7%** (3.3 to 18.1) | -0.5% (-15.9 to 15.4) | |
+
+The HDR look without baked light on Low is not quite free: on c96fa64fc +4.6% on the walk (3.9 to 5.9) and about +3% standing. On 9bcaf1b92 I had measured +1.8% (-0.3 to 2.9).
+At W 23rd on High one block a side had the baked light still blending in.
+
 ## Newest: the streets step c96fa64fc against 9bcaf1b92 (run 12-25, read 12-30), with the check of the fronts
 **Low** (film look):
 | | frame | main thread |
