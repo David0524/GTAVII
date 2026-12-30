@@ -82,9 +82,9 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [787](787.md) | Seventh to Eighth Avenue, W 37th to W 38th: whole block | 17 | 0 | 3 | 14 | 0 | 0 | 5 | 0 |
 | [788](788.md) | Seventh to Eighth Avenue, W 38th to W 39th: whole block | 25 | 0 | 2 | 21 | 0 | 2 | 8 | 0 |
 | [789](789.md) | Seventh to Eighth Avenue, W 39th to W 40th: whole block | 23 | 0 | 7 | 15 | 1 | 0 | 10 | 0 |
-| [796](796.md) | Sixth to Seventh Avenue, W 20th to W 21st: whole block | 23 | 0 | 0 | 22 | 0 | 1 | 8 | 0 |
-| [797](797.md) | Sixth to Seventh Avenue, W 21st to W 22nd: whole block | 30 | 0 | 3 | 24 | 3 | 0 | 5 | 0 |
-| [798](798.md) | Sixth to Seventh Avenue, W 22nd to W 23rd: whole block | 28 | 0 | 0 | 22 | 5 | 1 | 13 | 0 |
+| [796](796.md) | Sixth to Seventh Avenue, W 20th to W 21st: whole block | 23 | 0 | 1 | 21 | 0 | 1 | 8 | 0 |
+| [797](797.md) | Sixth to Seventh Avenue, W 21st to W 22nd: whole block | 30 | 0 | 4 | 23 | 3 | 0 | 5 | 0 |
+| [798](798.md) | Sixth to Seventh Avenue, W 22nd to W 23rd: whole block | 28 | 0 | 2 | 20 | 5 | 1 | 13 | 0 |
 | [799](799.md) | Sixth to Seventh Avenue, W 23rd to W 24th: whole block | 27 | 0 | 2 | 23 | 2 | 0 | 16 | 0 |
 | [800](800.md) | Sixth to Seventh Avenue, W 24th to W 25th: whole block | 34 | 0 | 0 | 33 | 1 | 0 | 4 | 0 |
 | [801](801.md) | Sixth to Seventh Avenue, W 25th to W 26th: whole block | 30 | 0 | 0 | 29 | 1 | 0 | 5 | 0 |
@@ -105,7 +105,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 13 | 13 | 0 | 0 | 20 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
 | [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | | **2152** | 80 | 284 | 1684 | 71 | 33 | 729 | 0 |
+| **All** | | **2152** | 80 | 288 | 1680 | 71 | 33 | 729 | 0 |
 
 ## Checked by the lead
 

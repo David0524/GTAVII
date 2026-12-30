@@ -21,7 +21,7 @@
   },
   "sides": "Runs from W 22nd to W 23rd behind No. 711.",
   "shops1974": [],
-  "changes": "",
+  "changes": "Last filed change of the front: 1916-17 (report). A stuccoed brick extension of 1911-15 stands at the corner of W 22nd.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00798/0041.jpg",
@@ -32,17 +32,26 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The W 23rd front (110-114) is not in the picture",
    "Paint in 1974",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "Shop signs of 1974",
+   "No picture of 1974 itself is known."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game has an eight-storey tenement front on the whole block front of the avenue.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "records": [
+   {
+    "what": "Ladies' Mile Historic District designation report, 1989",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "page": "394-398"
+   }
+  ]
  },
  {
   "lot": {
@@ -62,11 +71,12 @@
   "front": {
    "material": "Stone and brick, pale and sooty",
    "layout": "Second Empire commercial front of 1871, altered 1897: groups of three windows a storey on the avenue between pilasters, a wide showroom window on storey 2, long row of windows on W 23rd; the mansard is gone in the 1980s, a flat parapet",
-   "architect": "Theodore A. Tribit"
+   "architect": "Theodore A. Tribit",
+   "upper": "Three bays on the avenue, seven on W 23rd; on each floor scored end piers, slim columns and flat arches with keystones between them."
   },
   "sides": "Party wall to Ehrich Brothers.",
   "shops1974": [],
-  "changes": "",
+  "changes": "1897: two lower floors opened up in iron and glass. 1953: three shops on the ground floor. Fires in 1969 and 1971; after them the iron cornice came off and the plain windows of today went in, so the bare flat top is right for 1974.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00798/0049.jpg",
@@ -77,16 +87,24 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "When the mansard went",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)",
+   "Paint: beige and green in 1989, 1974 not known. The filing for the work after the fire of 1971 is not dated.",
+   "No picture of 1974 itself is known."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Storeys and rhythm: the game has seven storeys of a plain tenement.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "records": [
+   {
+    "what": "Ladies' Mile Historic District designation report, 1989",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "page": "399-401"
+   }
+  ]
  },
  {
   "lot": {

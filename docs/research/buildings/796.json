@@ -944,11 +944,12 @@
   "front": {
    "sixthAvenue": "Painted cast-iron front, five stories: a projecting center with a large pediment inscribed Hugh O'Neill, arcades over floors 2 and 3, rounded corner bays. The domes were gone.",
    "west20th": "One bay of cast iron round the corner, then brick with bracketed sills and incised block pediments under a metal cornice.",
-   "west21st": "One four-bay section of the cast iron, then plain brick round the cemetery."
+   "west21st": "One four-bay section of the cast iron, then plain brick round the cemetery.",
+   "shutters1974": "Iron shutters at the windows of the back parts on W 20th and W 21st: the report of 1989 says work then under way was removing them and widening some windows, so in 1974 they were still there."
   },
   "sides": null,
   "shops1974": [],
-  "changes": "Report: the Sixth Avenue ground floor and the west part of 20th Street were altered shortly before 1989.",
+  "changes": "Report: the Sixth Avenue ground floor and the west part of 20th Street were altered shortly before 1989. The show windows on the avenue were rebuilt shortly before 1989 in an old style: not for 1974.",
   "photos": [
    {
     "link": "https://www.oldnyc.org/#709388f-a",
@@ -966,10 +967,12 @@
     "page": "366-369"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The only 1980s photo filed under this lot (36) shows row houses on 20th Street, not this building",
-   "Color and shop fronts in 1974"
+   "Color and shop fronts in 1974",
+   "Shop fronts of 1974",
+   "No picture of 1974 itself is known."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The map has a building of 31.1 m here, without a front of its own yet. A 1939 photo and the 1989 report show five stories without corner domes. Seven floors and a 2005 alteration are recorded today, so the map's height seems to include later additions.",

@@ -3,6 +3,8 @@
 Houses within about 45 m of the places these missions use for the first time (75 m at Bryant Park), nearest first. Places used before are in [MISSION_WALK_WEST.md](MISSION_WALK_WEST.md); ways along Eighth, Seventh, Sixth, W 28th, W 31st and W 34th in [MISSION_WAYS_WEST.md](MISSION_WAYS_WEST.md). Fifth Avenue, the bank, Lisle's office and Bryant Park's other sides are research 1's.
 Looked at on December 25, 2026, in color tax photographs of about 1983-88, on overview sheets. **Sure / likely / open** as there; paint and shop fronts are of the 1980s. "Drawn" is from research 1's WALLS table of that afternoon: builders may have changed it since. The running game was not looked at.
 
+**State, December 30:** 480-482 Ninth (8) and 240 W 38th (1282) are done, by the word of exteriors 5. Who draws Eighth and Ninth below W 31st (305 Ninth, 305 W 29th) is open.
+
 **Most worth changing** (sure, drawn otherwise): 305 Ninth Avenue (2015) dark red-brown brick, not pale; 305 West 29th Street (1846) orange-red brick, not pale; 480-482 Ninth Avenue / 356.5-358 West 37th Street (8) buff brick, not red; 240 West 38th Street (1282) orange-tan brick between two pale lofts, not red.
 
 **For the ice house and the fur drop:** Ninth Avenue here is a row of small brick houses of four and five floors with fire escapes, white cloth awnings over fruit and fish stands, boards hung on the fire escapes. The names on the boards are of the 1980s; what was really sold in 1974 is in the last table.

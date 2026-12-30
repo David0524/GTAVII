@@ -512,7 +512,7 @@
   },
   "sides": null,
   "shops1974": [],
-  "changes": "Tenants of 1974 not found.",
+  "changes": "Tenants of 1974 not found. No change of the front is filed after 1919-20 (report). Garage entrances on W 21st and W 22nd since 1917-18. Finials above the roof line are gone, date not given.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00797/0037.jpg",
@@ -530,8 +530,11 @@
     "page": "385-386"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "When the finials went",
+   "No picture of 1974 itself is known."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 30.3 m here, without a front of its own yet. Six tall department-store floors fit that height.",
   "grade": null,

@@ -4,9 +4,9 @@
 [MISSION_WALK_WEST.md](MISSION_WALK_WEST.md), [MISSION_WAYS_WEST.md](MISSION_WAYS_WEST.md) and [MISSION_13_22_WEST.md](MISSION_13_22_WEST.md). The Corwin, W 32nd by Fifth, Calloway's car, W 29th by Fifth, Broadway and Madison Square are research 1's.
 
 58 walls are new here, looked at December 30, 2026, in color tax photographs of about 1983-88 on overview sheets; the others come from the lists above. **Sure / likely / open** as there; paint and shop fronts are of the 1980s. "Green tape": the picture turns gray and brown greenish, see [VIEW_COLORS.md](VIEW_COLORS.md).
-"Drawn now" is the main wall material and tint in the builders' code of that day, sorted into words by a program; the running game was not looked at.
+"Drawn now" is the main wall material and tint in the builders' code of that day, sorted into words by a program; the running game was not looked at. The program sees only the first wall of a house: exteriors 5 says 480-482 Ninth (8) has been tan since December 25, painted over it by a later step.
 
-**Colors most worth changing:** 224 Seventh Avenue (889) yellow-brown brick, drawn red; 480-482 Ninth Avenue / 356.5-358 West 37th Street (8) buff brick, drawn red.
+**Colors most worth changing:** 224 Seventh Avenue (889) yellow-brown brick, drawn red.
 
 **More important than any color, on the drives of M24:**
 - **W 38th and Ninth, the garage corner.** 511 to 517 Ninth are four low houses of three floors; the code has 15.2 and 22.2 m. 502-504 Ninth, across, was a fenced plant yard (proven for 1977, likely for 1974); the code has a house of 39.7 m. The garage corner itself, 507 Ninth, was a brick house of five floors with a shop; the garage is the story's own.
@@ -151,7 +151,7 @@ All houses here are Gimbels, listed above, or on research 1's side.
 
 | m | House | Game | Wall | How sure | Drawn now (code) |
 |---|---|---|---|---|---|
-| 0 | **480-482 Ninth Avenue / 356.5-358 West 37th Street** | 8 | buff brick, black shop front of the 1980s | sure | red (exteriors 5) |
+| 0 | 480-482 Ninth Avenue / 356.5-358 West 37th Street | 8 | buff brick, black shop front of the 1980s | sure | tan (exteriors 5, by their word) |
 | 0 | 354 West 37th Street | 1220 | white paint, worn, side wall with a big yellow painted advertisement | sure for the 1980s | pale (exteriors 5) |
 | 0 | 307-313 West 36th Street / 306 West 37th Street | 3833 | pale side wall; front brick in shade over a stone base | side sure, front likely | tan (exteriors 5) |
 | 0 | 537 Eighth Avenue, corner of W 37th | 2794 | white painted, dark window bands below | sure, paint | pale (exteriors 5) |
