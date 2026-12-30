@@ -127,4 +127,4 @@ Not taken over yet: St. Francis church, its monastery and school, the police sta
 No. 43 (C) in `bays28.ts`; 44-50 in pale gray-tan brick with its side walls. 24 wall colors after the research. Boards: `board8_merged.jpg` (the merged tree on the map of 1974; the last picture is Low),
 `board9_portraits.jpg` (Breslin, Grand, Gilsey, Martingale; before the merge).
 
-**Still wrong:** W 29th at Fifth draws 351k exteriors triangles on High, 51k over the limit; Sixth at W 31st 311k. The bays of 43 and 47 W 28th have only been seen from the side. WebGPU has only been seen at the Breslin.
+**Still wrong:** W 29th at Fifth draws 351k exteriors triangles on High, 51k over the limit; Sixth at W 31st 311k. WebGPU has only been seen at the Breslin.
