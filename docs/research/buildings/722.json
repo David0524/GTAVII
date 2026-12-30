@@ -299,7 +299,8 @@
   "footprint": null,
   "use": "Apartment house over shops",
   "front": {
-   "ninthAvenue": "Corner loft-like block: pale buff front with arched top-floor windows and a dark cornice, fire escapes on the avenue, long plain 25th Street side."
+   "ninthAvenue": "Corner loft-like block: pale buff front with arched top-floor windows and a dark cornice, fire escapes on the avenue, long plain 25th Street side.",
+   "1941": "Same block, a good floor higher than the white house with the stepped parapet beside it; fire escapes toward the avenue."
   },
   "sides": null,
   "shops1974": [],
@@ -312,6 +313,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710345f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710345f-a",
+    "date": "1941",
+    "shows": "West side of Ninth Avenue north from W 24th",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -320,9 +329,10 @@
     "says": "27.3 m today"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The tax record gives 6 stories; seven levels are visible"
+   "The tax record gives 6 stories; seven levels are visible",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 27.3 m here, without a front of its own yet. That height fits the 7 levels counted.",

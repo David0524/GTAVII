@@ -31,7 +31,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [719](719.md) | Ninth to Tenth Avenue, W 21st to W 22nd: whole block | 61 | 0 | 46 | 14 | 1 | 0 | 0 | 0 |
 | [720](720.md) | Ninth to Tenth Avenue, W 22nd to W 23rd: whole block | 61 | 0 | 21 | 38 | 1 | 1 | 11 | 0 |
 | [721](721.md) | Ninth to Tenth Avenue, W 23rd to W 24th (London Terrace): whole block | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
-| [722](722.md) | Ninth to Tenth Avenue, W 24th to W 25th: whole block | 50 | 0 | 11 | 37 | 1 | 1 | 6 | 0 |
+| [722](722.md) | Ninth to Tenth Avenue, W 24th to W 25th: whole block | 50 | 0 | 12 | 36 | 1 | 1 | 6 | 0 |
 | [723](723.md) | Ninth to Tenth Avenue, W 25th to W 26th: whole block | 4 | 0 | 0 | 2 | 1 | 1 | 0 | 0 |
 | [724](724.md) | Ninth to Tenth Avenue, W 26th to W 28th: whole block | 6 | 0 | 0 | 5 | 1 | 0 | 0 | 0 |
 | [726](726.md) | Ninth to Tenth Avenue, W 28th to W 29th: whole block | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
@@ -45,7 +45,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [735](735.md) | Ninth to Tenth Avenue, W 37th to W 38th: whole block | 22 | 0 | 0 | 19 | 3 | 0 | 10 | 0 |
 | [736](736.md) | Ninth to Tenth Avenue, W 38th to W 39th: two houses on W 39th | 12 | 0 | 0 | 12 | 0 | 0 | 5 | 0 |
 | [737](737.md) | Ninth to Tenth Avenue, W 39th to W 40th: Ninth Avenue front, W 39th and W 40th near it | 18 | 0 | 11 | 6 | 1 | 0 | 12 | 0 |
-| [744](744.md) | Eighth to Ninth Avenue, W 20th to W 21st: whole block | 44 | 0 | 18 | 26 | 0 | 0 | 2 | 0 |
+| [744](744.md) | Eighth to Ninth Avenue, W 20th to W 21st: whole block | 44 | 0 | 20 | 24 | 0 | 0 | 2 | 0 |
 | [745](745.md) | Eighth to Ninth Avenue, W 21st to W 22nd: whole block | 58 | 0 | 0 | 58 | 0 | 0 | 4 | 0 |
 | [746](746.md) | Eighth to Ninth Avenue, W 22nd to W 23rd: nearly the whole block | 50 | 0 | 2 | 47 | 0 | 1 | 4 | 0 |
 | [747](747.md) | Eighth to Ninth Avenue, W 23rd to W 24th (Penn South): whole block | 3 | 0 | 0 | 2 | 1 | 0 | 1 | 0 |
@@ -54,7 +54,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [751](751.md) | Penn South, W 26th to W 28th: whole block | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
 | [752](752.md) | Penn South, W 28th to W 29th: towers | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [753](753.md) | Eighth to Ninth Avenue, W 29th to W 30th: whole block | 52 | 0 | 12 | 40 | 0 | 0 | 6 | 0 |
-| [754](754.md) | Eighth to Ninth Avenue, W 30th to W 31st: whole block | 34 | 0 | 6 | 25 | 0 | 3 | 14 | 0 |
+| [754](754.md) | Eighth to Ninth Avenue, W 30th to W 31st: whole block | 34 | 0 | 8 | 23 | 0 | 3 | 14 | 0 |
 | [755](755.md) | Eighth to Ninth Avenue, W 31st to W 33rd: whole block | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [757](757.md) | Eighth to Ninth Avenue, W 33rd to W 34th: whole block | 7 | 0 | 3 | 4 | 0 | 0 | 7 | 0 |
 | [758](758.md) | Eighth to Ninth Avenue, W 34th to W 35th: the avenues and W 34th | 9 | 0 | 4 | 5 | 0 | 0 | 8 | 0 |
@@ -105,7 +105,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 13 | 13 | 0 | 0 | 20 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
 | [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | | **2152** | 80 | 382 | 1587 | 70 | 33 | 731 | 0 |
+| **All** | | **2152** | 80 | 387 | 1582 | 70 | 33 | 731 | 0 |
 
 ## Checked by the lead
 

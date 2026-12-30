@@ -13,7 +13,10 @@
   "storeys": 5,
   "footprint": null,
   "use": null,
-  "front": "Corner of Ninth and W 21st, 170-176 Ninth: long pale tan brick house with banded corners, rounded bays, four black fire escapes, cornice; shops with awnings.",
+  "front": {
+   "1980s": "Corner of Ninth and W 21st, 170-176 Ninth: long pale tan brick house with banded corners, rounded bays, four black fire escapes, cornice; shops with awnings.",
+   "1941": "Behind the tower: the same long house of five floors with its projecting cornice."
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -25,11 +28,21 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710331f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710331f-a",
+    "date": "18 June 1941",
+    "shows": "East side of Ninth Avenue north from W 20th",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. Height fits.",
   "grade": null,
@@ -615,7 +628,8 @@
   "footprint": null,
   "use": "Apartments",
   "front": {
-   "whole": "Apartment house of tan brick over two or three pale stone floors, even windows, thin pale bands, the top set back in stepped blocks with pale trim."
+   "whole": "Apartment house of tan brick over two or three pale stone floors, even windows, thin pale bands, the top set back in stepped blocks with pale trim.",
+   "1941": "Same tower: even rows of paired windows, a belt under the upper floors, set-back top with a tall narrow roof house; awnings at many windows."
   },
   "sides": null,
   "shops1974": [],
@@ -628,11 +642,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710331f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710331f-a",
+    "date": "18 June 1941",
+    "shows": "East side of Ninth Avenue north from W 20th",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 55.2 m here, without a front of its own yet. The height fits about 15 to 16 floors.",
   "grade": null,

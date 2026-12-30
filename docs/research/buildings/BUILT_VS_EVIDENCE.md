@@ -147,3 +147,58 @@ The engine chat has already put 306 and 320 Eighth (920055, 920056) and the low 
 - 308-316 Eighth: a theater until some time after 1938, an open parking lot in the 1980s. When it went is not found.
 - 252 Seventh (W 24th to 25th): nineteen floors by the record, no picture.
 - The parking lots at 382-390, 415 Eighth: seen in the 1980s only.
+
+## 10. Ninth Avenue, W 20th to W 47th
+
+Compared with the builders' code of December 30 by game id. "No front" means: no front was found under that id; if it stands under another name, ignore the row.
+
+### Must change (W 20th to W 31st, exteriors 7)
+
+| Place | On the map | Should be | How sure |
+|---|---|---|---|
+| 401-409 W 22nd at Ninth (160) | 32.7 m | **no building**: fenced plot with shrubs, the bare pale side wall of 411 behind it | C, and a report of 1981; the house of today is of 1999 |
+| 342-350 Ninth at W 30th (1023) | 44.3 m | no house of that height was ever found; empty fenced lot in the 1980s | C |
+| 365 Ninth at W 31st (2811) | 22.2 m | open ground, parking | C; today's house is of 1992 |
+| 263 Ninth (1051) and 401 W 25th (261) | 45.4 m; 18.7 m | eleven floors by the record; nothing found for 261 | D, E |
+
+### No front yet, proven (B)
+
+| House | Floors | What it looks like |
+|---|---|---|
+| 365-367 W 20th at Ninth (2046) | about 15 | tan apartment tower of about 55 m, even paired windows, belt under the top floors, set-back top with a tall narrow roof house |
+| 170-176 at W 21st (2524) | 5 | long pale tan brick house, banded corners, projecting cornice, fire escapes |
+| 183-185 (3071, 2208), 187 (3740), 189 (1182), west side at W 21st | 3, 2, 2 | brick corner house of 1831 with a steep roof and two dormers; two small **wooden** clapboard houses with bracketed cornices |
+| 191 (3780), 193 (120) | 5, 5 | white brick with a dormered attic; narrow tan-pink brick |
+| 229-231 at W 24th (953) | 6 | red-orange brick, pale bands and quoins, heavy dark cornice, fire escapes |
+| 233 (552), 235 (2405) | 4, 4 | low brick pair with cornices, fire escapes side by side |
+| 237 (2448), 239 (1748) | 5, 5 | one white front with a stepped, crenel-like parapet, fire escape in the middle |
+| 241-243 at W 25th (1968) | 7 | pale buff corner block, a floor and more above the white house, fire escapes, dark cornice |
+| 360 (2378) | **4** | last house of an old row: narrow, dark brick, flat lintels, plain cornice |
+| 362 at W 31st (839) | about 16 | loft in **one light gray-buff color**, wide windows of small panes between flat piers |
+
+### No front yet, one side only (C)
+
+180, 182, 184, 186 (1193, 3985, 2233, 3285): four houses of four floors in a row, red-brown, pale, tan, gray. 198 to 206 (3634, 3784, 3574, 1444, 127): four, then five floors each: brown-red, white, white, orange-brown, gray stone with metal bays. 332, 334, 336 to 340: two one-story bars, then three red brick houses of four floors.
+
+### W 40th to W 46th
+
+No front found for: 592 to 598 and 602 to 620, 607 to 621, 541-547 and 571 to 575 Ninth. The records of 1033, 1034, 1050, 1051 and 1053 describe each. Must change there: 571 to 575 (3472) are a one-story box and four floors, not a loft of 22 to 36 m; 541-547 (1122) is four floors, not six; 600 (707, 1102) was a parking lot in the 1980s.
+Guess: 604 and 606 were hidden behind a sidewalk shed in the 1980s. The city's height of 15.9 m is all that is known.
+
+## 11. W 38th to W 40th Street, Fifth or Sixth to Tenth Avenue
+
+Most fronts here already follow the records in the garment chat's code. No old street view shows more of them than was used before, so no front was raised today. What is still open there:
+
+| Place | On the map | Should be | How sure |
+|---|---|---|---|
+| 310-328 W 38th (761) | stand-ins of 2 to 10 floors | one long low **garage**, about two floors, dark brick, white painted middle part, oil company sign | C |
+| 438 W 38th (4104) | 29.2 m | five floors, 16.2 m, red brick tenement | C |
+| 448-454 W 38th (920126 in the new data) | new, 4.5 m | long one-story brown brick garage with two very wide roller doors | C |
+| 343-345 W 39th (763) | nothing | two-story dark red brick building, loading door, arched window and doorway; stood until 2004 | C |
+| 335 W 39th (763) | nothing | narrow dark house of about five floors, fire escape over the middle | C |
+| 485 Ninth at W 37th (735) | nothing | four houses of 16.8 m stood until 2016; no picture | D |
+| 408-412 W 40th, 406 and 411 W 39th (736, 737) | no ids | proven fronts without a building: a Gothic Revival parish front of four floors; a pale Roman brick house of five | B |
+| 432, 434, 436, 440-446 W 38th (1353, 2622, 920092, 3062, 2718) | no front | five, five, three, two tall, six floors | C |
+| 1400 Broadway (5181 to 5186) | no front | setback tower of 35 floors over a base with tall flat stone piers | B |
+
+Guess: 214 W 39th (3493, 3073), no picture. 355 W 39th, nothing found.

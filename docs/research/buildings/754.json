@@ -393,7 +393,8 @@
   "footprint": null,
   "use": "Flats over a shop",
   "front": {
-   "all": "Narrow dark brick front, four stories, fire escape, dark cornice."
+   "all": "Narrow dark brick front, four stories, fire escape, dark cornice.",
+   "1940": "North end of an old even row of four floors: flat lintels, plain cornice, iron balconies. The rest of the row, at the corner, was replaced by the low auto shop after 1940."
   },
   "sides": null,
   "shops1974": [],
@@ -406,11 +407,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710366f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710366f-a",
+    "date": "1940",
+    "shows": "East side of Ninth Avenue at W 30th, from the station",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Game front row2378 has three floors; the photo shows four.",
   "grade": 2,
@@ -1394,7 +1405,8 @@
   "use": "Loft and office building",
   "front": {
    "ninthAvenue": "Uniform light gray-buff loft, regular grid of triple windows, taller base, small setbacks at the top.",
-   "west31st": "Same, running far back."
+   "west31st": "Same, running far back.",
+   "1934 and 1940": "Same loft: wide windows of many small panes between flat pale brick piers, plain walls, a tall upright sign of a department store at the W 31st corner."
   },
   "sides": null,
   "shops1974": [],
@@ -1407,12 +1419,29 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710366f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710366f-b",
+    "date": "1940",
+    "shows": "Ninth Avenue north from the station at W 30th",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710367f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710367f-a",
+    "date": "21 July 1934",
+    "shows": "East side of Ninth Avenue north from W 31st",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Whether the stone or brick was darker in 1974"
+   "Whether the stone or brick was darker in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Game front row839 has 19 floors with soot-dark brick above the base. The photo shows about 16 floors in one light color.",

@@ -71,7 +71,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 720 | 465-467 West 22nd Street |  | 1979 | C | wrong front |
 | 720 | 473-475 West 22nd Street |  | 1981 | C | not compared |
 | 720 | 477 West 22nd Street |  | 1981 | C | not compared |
-| 722 | 241-243 Ninth Avenue, corner of W 25th |  | 1979 | C | not compared |
 | 722 | 406 West 25th Street |  | 1985 | C | not compared |
 | 722 | 408 West 25th Street |  | 1985 | C | not compared |
 | 722 | 410 West 25th Street |  | 1985 | C | not compared |
@@ -90,7 +89,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 744 | 209 8 Avenue |  | 1985 | C | not compared |
 | 744 | 304 West 21 Street |  | 1980 | C | not compared |
 | 744 | 348 West 21 Street |  | 1985 | C | not compared |
-| 744 | 365-367 West 20th Street, corner of Ninth Avenue |  | 1985 | C | not compared |
 | 744 | 305 West 20th Street |  | 1985 | C | not compared |
 | 744 | 197 Eighth Avenue, northwest corner of W 20th |  | 1980 | C | not compared |
 | 745 | 184 9 Avenue |  | 1980 | C | not compared |
