@@ -145,7 +145,13 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const along2: N = positionWorld.x.add(positionWorld.z);
     const dirt: N = sin(along2.mul(23).add(sin(along2.mul(7.3)).mul(3))).mul(0.5).add(0.5).mul(0.03).add(sin(along2.mul(2.1).add(positionWorld.y.mul(1.7))).mul(0.02)).add(0.04);
     // day: the street dominates and the room shows where the reflection is dark; night: the lit room, a faint sheen
-    const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt).mul(dayLevel)), day);
+    // a dressed window (red over 2) by night: the signs and marquees across the street stand in the plate, broken into fronts, and the film of dirt catches the window's own lamps
+    let night: N = sky, film: N = float(0); if (M) {
+      const Nh: N = normalize(vec3(normalWorld.x, 0, normalWorld.z)), vn: N = dot(V, Nh), R: N = V.sub(Nh.mul(vn.mul(2))), t: N = float(26).div(max(abs(vn), 0.12)), hit: N = positionWorld.add(R.mul(t)), y: N = uv().y.add(0.55).add(R.y.mul(t)).add(sin(uv().y.mul(2.3)).mul(0.12)), q: N = dot(hit, vec3(Nh.z, 0, Nh.x.negate())).add(4000).div(6.5), i: N = floor(q), h: N = hash(i.add(17)), edge: N = smoothstep(0.02, 0.07, fract(q)).mul(smoothstep(0.98, 0.93, fract(q)));
+      const sign: N = smoothstep(3.7, 3.9, y).mul(smoothstep(h.mul(1.6).add(4.9), h.mul(1.6).add(4.6), y)).mul(step(0.35, h)), under: N = smoothstep(0.4, 0.8, y).mul(smoothstep(3.3, 2.9, y)).mul(h.mul(0.35).add(0.1));
+      const tint: N = mix(vec3(1, 0.8, 0.5), vec3(1, 0.22, 0.12), step(0.8, h)); night = sky.add(tint.mul(sign.mul(1.5)).add(vec3(0.9, 0.72, 0.45).mul(under)).mul(edge)); film = step(1.5, vc.r).mul(ctx.lightsOn); night = mix(sky, night, step(1.5, vc.r));
+    }
+    const near: N = mix(night.add(vec3(1, 0.82, 0.55).mul(dirt).mul(film).mul(2.2)), reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt).mul(dayLevel)), day);
     room.emissiveNode = mix(near, room.emissiveNode, far);
     room.opacityNode = mix(clamp(dirt.add(M ? M.amount : F.mul(0.85).add(mix(float(0.03), float(0.2), day))), 0, 1), float(1), far);
     return room;

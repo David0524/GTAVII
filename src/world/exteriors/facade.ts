@@ -484,7 +484,7 @@ export function pavePool(k: Kit, s0: number, s1: number, d0: number, d1: number)
 }
 const groundAt = (x: number, z: number): number | null => (terrainLoaded() ? heightAt(x, z) : null);
 
-export interface BayEntry { unit: string | null; door: { s: number; w: number; h: number } | null; /** interiors' SHOP_KIND_ID for the bay (slice_bays.json kindId); 0 = generic shop */ kindId?: number; /** this fascia board and no other */ board?: number }
+export interface BayEntry { unit: string | null; door: { s: number; w: number; h: number } | null; /** interiors' SHOP_KIND_ID for the bay (slice_bays.json kindId); 0 = generic shop */ kindId?: number; /** this fascia board and no other */ board?: number; /** how strongly it lights the sidewalk after dusk (1: a usual shop) */ power?: number }
 /** the one Chock Full o' Nerves on the block: the coffee shop at 200 Fifth on 23rd St */
 const CHAIN = 'f200:0:4';
 
@@ -702,7 +702,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // the shop's light thrown out across the pavement after dusk (lit shops and interiors units; not a gated bay): one
     // additive quad from the glass ~3.4 m out, at every tier (2 tris a bay; no light, no shadow)
     if (!gated && (lit || unit)) {
-      k.rgb = [0.7 + seed * 0.5, hw - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - mid, d2 - glassD];
+      k.rgb = [(0.7 + seed * 0.5) * (E?.power ?? 1), hw - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - mid, d2 - glassD];
       pavePool(k, a - 2.2, b + 2.2, 0.02, 3.4);
       k.rgb = null; k.uvMap = null;
     }
@@ -959,7 +959,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           const D = ents0?.[b] ? null : face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1]), dl = edgesS[b] + 0.32 + (D?.w ?? 0) / 2, dr = edgesS[b + 1] - 0.32 - (D?.w ?? 0) / 2;
           const door = D && dl <= dr ? { s: Math.min(dr, Math.max(dl, D.s)), w: D.w, h: 2.25 } : null;
           const kindId = kinds[b];
-          return { unit: ents0?.[b]?.unit ?? (spec.stocked && LOD < 2 ? 'stock' : null), door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
+          return { unit: ents0?.[b]?.unit ?? (spec.stocked && LOD < 2 ? 'stock' : null), door: ents0?.[b]?.door ?? door, kindId, power: spec.stocked ? 0.7 : undefined, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
         LADDERS = escapesOf(spec, face).flatMap((q) => (q.ladder ? [[q.ladder.s0, q.ladder.s1] as [number, number]] : []));
         QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? []; NAMED = face.named ?? []; DRESS = face.dress ?? null; OPEN = face.freightOpen ?? [];
