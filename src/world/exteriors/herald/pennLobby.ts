@@ -3,6 +3,7 @@
  * a directory, benches and planters, a ceiling of lit squares; two revolving doors in the middle. That the hall was two storeys high and in the middle of the ground floor is from the
  * plan in the building's own rental brochure (Columbia, doi 10.7916/D8KD3DQZ, read by building research 1); how it was furnished: GUESS. Light baked at the vertices (stage.ts).
  */
+import { LINE, PLAZA_LIVE, UP } from './pennPlaza';
 import type { FacadeTools } from '../facade';
 import type { Kit } from '../kit';
 import { letters } from '../props';
@@ -12,7 +13,7 @@ const TRAV: V3 = [0.62, 0.55, 0.44], TRAV2: V3 = [0.55, 0.49, 0.39], BRZ: V3 = [
 /** `a`, `b`: the wall's ends (it faces out along (-tz, tx)); `top`: the hall's height over the building's level */
 export function pennLobby(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, a: [number, number], b: [number, number], top: number) {
   const { fr, L } = t.frameFor(a, b, oy), bays = Math.round(L / 3.1), bay = L / bays, N = Math.round(bays / 5), seg = L / N, B = -6.8, F = -0.12;
-  const ground = (s: number) => { k.f = fr; const p = k.w(s, 0, 0.5), g = t.groundAt(p[0], p[2]); return g === null ? 0 : g + 0.15 - oy; };
+  const ground = (s: number) => { k.f = fr; const p = k.w(s, 0, PLAZA_LIVE ? LINE + 1.2 : 0.5), g = t.groundAt(p[0], p[2]); return (g === null ? 0 : g + 0.15 - oy) + (PLAZA_LIVE ? UP : 0); };
   k.f = fr; k.resetState();
   for (let q = 0; q < N; q++) {
     const s0 = q * seg, s1 = s0 + seg, c = (s0 + s1) / 2, g = Math.max(ground(s0 + 1), ground(c), ground(s1 - 1)) + 0.02, door = q === Math.floor(N / 2);
