@@ -28,6 +28,7 @@ const CAST: Record<string, HairSheet> = {
   'char.rizo_147': { style: 'cropman', color: '#1b1411', low: 13 },
   'char.gus_wilkie': { style: 'crew', color: '#4a4540', grey: 0.7, greyColor: '#a5a19b' },
   'char.otto_krause': { style: 'crew', color: '#8a8680', grey: 0.92, greyColor: '#e6e2da' },
+  'char.ignatz_hallisey': { style: 'crew', color: '#8a8680', grey: 0.94, greyColor: '#eeeae2' },
   'char.walter_hollis': { style: 'crew', color: '#8a8680', grey: 0.92, greyColor: '#ece8e0' },
   'char.janos_tibor': { style: 'crew', color: '#4a4643', grey: 0.7, greyColor: '#a19c96' },
   'char.ezekiel_barber': { style: 'cropman', color: '#8a8680', grey: 0.9, greyColor: '#e4e0d8' },
@@ -59,7 +60,7 @@ const CAST: Record<string, HairSheet> = {
   'char.marjorie_kell': { style: 'set', color: '#543824', grey: 0.03 },
   'char.nora_finch': { style: 'shag', color: '#80573f' },
   'char.mei_lin_chow': { style: 'bob', color: '#141010', grey: 0.02 },
-  'char.myrna_pelletier': { style: 'bouffant', color: '#d8cba4' },
+  'char.myrna_pelletier': { style: 'bouffant', color: '#ddd0b8' },
   // (measured on a portrait: iron grey is a fifth as bright as the skin beside it, its dark hairs a twentieth, its light ones over half)
   'char.nick_varelas': { style: 'barber', color: '#26221f', grey: 0.44, temples: 0.42, greyColor: '#98938d' },
   // the lead's: an early-seventies cut, thick and dark with a wave, parted on his left, the tops of the ears covered
@@ -129,7 +130,9 @@ function mesh2(m: THREE.SkinnedMesh, o: HairOpts): THREE.SkinnedMesh {
 /** builds in slices (slice.ts): the caller drives it a few ms a frame. One of the meshes shows at a time (`view`, before each draw) */
 export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts): Generator<void, { meshes: THREE.SkinnedMesh[]; view: (renderer: unknown, camera: THREE.Camera) => void }> {
   wantHairAtlas(); const sc = new Scalp(); yield* sc.measure(head); yield;
-  const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front; if (sheet.up) st.capH = (st.capH ?? 0.9) + sheet.up; if (sheet.low) st.line = st.line.map(([a, h]) => [a, h - sheet.low!]);
+  const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front; // white coils on brown skin: the scalp shows between them, a full pale tone was a painted cap
+  if (st.coil > 0.8 && (sheet.grey ?? 0) > 0.5) { const c = st.cap; st.cap = (q) => c(q) * 0.5; st.tone = [3, 30]; }
+  if (sheet.up) st.capH = (st.capH ?? 0.9) + sheet.up; if (sheet.low) st.line = st.line.map(([a, h]) => [a, h - sheet.low!]);
   const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, sheet.temples ?? 0), sway: new THREE.Vector3(), turn: new THREE.Vector3(), pivot: new THREE.Vector3() };
   const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hairlod') : null, meshes: THREE.SkinnedMesh[] = [];
   for (const detail of o.lite ? DETAIL.slice(1) : low ? DETAIL_LOW : o.ped ? DETAIL_PED : DETAIL) { const g: Groom = yield* groomSteps(sc, st, { seed: o.seed, detail }); yield; const m = mesh(g, sc, look, o); m.visible = !meshes.length; m.name += meshes.length || ''; meshes.push(m); yield; }
