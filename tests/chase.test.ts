@@ -48,7 +48,9 @@ test('how each ends', () => {
     const two = { type: 'evade', from: ['char.g'], safeZones: ['E', 'F'] }, d = planChase(two as never, { x: 100, z: 0 }, (r) => ({ E: { x: 100, z: 0 }, F: { x: 100, z: 200 } })[r as 'E'] ?? null, null, false)!, at2 = (x: number, z: number) => judgeChase(d, two as never, st({}), { x, z }, 5, false);
     assert.equal(at2(100, 2), null, 'at its door as it begins'); assert.deepEqual(refuge(d), { x: 100, z: 200 }, 'the marker shows the one that is open'); assert.equal(at2(100, 100), null); assert.equal(at2(100, 3), 'done', 'back again, after he had been away'); assert.equal(at2(100, 195), 'done');
   }
-  const f = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }; assert.deepEqual([j(f, { x: 95, distance: 30, state: 'arrived' }), j(f, { x: 95, distance: 70, state: 'arrived' }), j(f, { distance: 100 }), j(f, { distance: 70, unseenS: 11 }), j(f, { notice: 1 }), j(f, { notice: 1 }, O, 5, true)], ['done', null, 'lost', 'lost', null, 'spotted']);
+  const f = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }, after = (q: Partial<AgentState>) => { const c = plan(f), go = (z: Partial<AgentState>) => judgeChase(c, f as never, st(z), O, 5, false); assert.equal(go({ distance: 30 }), null); return go(q); }; // (he has been behind him once: before that he is not lost so soon)
+  assert.deepEqual([after({ distance: 100 }), after({ distance: 70, unseenS: 11 }), j(f, { distance: 100 }), j(f, { distance: 130 })], ['lost', 'lost', null, 'lost']);
+  assert.deepEqual([j(f, { x: 95, distance: 30, state: 'arrived' }), j(f, { x: 95, distance: 70, state: 'arrived' }), j(f, { notice: 1 }), j(f, { notice: 1 }, O, 5, true)], ['done', null, null, 'spotted']);
   const race = { type: 'chase', target: 'npc.c', race: { to: 'E' } }; assert.deepEqual([j(race, {}, { x: 85, z: 0 }), j(race, { state: 'arrived' }), j(race, {})], ['done', 'rivalFirst', null]);
 });
 
