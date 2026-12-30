@@ -3220,7 +3220,6 @@
 {"unit":"b1089u1","b":1089,"kind":"barber","name":"BARBER SHOP","hours":["08:00","19:00"],"x":-834.9,"z":-596.03,"yaw":0,"w":3.79,"door":[-835.88,-596.03],"from":"made"},
 {"unit":"b1089u2","b":1089,"kind":"tailor","name":"ALTERATIONS","hours":["08:00","18:30"],"x":-842.29,"z":-596.03,"yaw":0,"w":3.79,"door":[-843.27,-596.03],"from":"made"},
 {"unit":"b1089u3","b":1089,"kind":"barber","name":"BARBER SHOP","hours":["08:00","19:00"],"x":-835.07,"z":-604.49,"yaw":3.1416,"w":4.06,"door":[-836.18,-604.49],"from":"made"},
-{"unit":"b1452s1","b":1452,"kind":"barber","name":"LEE'S HAIRCUTS","hours":["08:00","19:00"],"x":-863.81,"z":-638.93,"yaw":-1.5909,"w":8.46,"door":[-863.79,-640.08],"bays":[["row1452",0,0,1]],"from":"made"},
 {"unit":"b1523s1","b":1523,"kind":"barber","name":"BARBER SHOP","hours":["08:00","19:00"],"x":-894.26,"z":-623.06,"yaw":1.5721,"w":7.71,"door":[-894.25,-623.05],"bays":[["row1523",0,0,1]],"from":"made"},
 {"unit":"b1562s1","b":1562,"kind":"bodega","name":"BODEGA","hours":["07:00","23:00"],"x":-863.76,"z":-653.51,"yaw":-1.5679,"w":6.94,"door":[-863.76,-653.51],"bays":[["row1562",0,0,1]],"from":"made"},
 {"unit":"b1735s1","b":1735,"kind":"liquor","name":"WINES & LIQUORS","hours":["09:00","22:00"],"x":-864.55,"z":-609.75,"yaw":-1.5668,"w":4.56,"door":[-864.55,-609.08],"bays":[["row1735",0,0,0]],"from":"made"},
@@ -3850,6 +3849,8 @@
 {"unit":"b23s2","b":23,"kind":"sro","name":"CARMEN'S HOTEL · ROOMS","x":-1115.41,"z":-1061.88,"yaw":3.1404,"w":3,"door":[-1115.78,-1061.88],"bays":[["row23",0,1,1]],"from":"made"},
 {"unit":"b83s1","b":83,"kind":"shoe_repair","name":"SHOE REPAIR · SHINE","hours":["07:30","18:30"],"x":-1059.68,"z":-1061.42,"yaw":-3.1403,"w":7.58,"door":[-1061.23,-1061.42],"bays":[["row83",0,0,1]],"from":"made"},
 {"unit":"b107s1","b":107,"kind":"newsstand","name":"NEWS · CIGARS","hours":["05:00","21:00"],"x":-1139.55,"z":-1035.46,"yaw":-1.5695,"w":7.55,"door":[-1139.55,-1035.46],"bays":[["row107",0,0,1]],"from":"made"},
+{"unit":"b188s2","b":188,"kind":"deli","name":"HARTIGAN DELI · HEROS","hours":["06:30","21:00"],"x":-1170.31,"z":-1186.92,"yaw":1.582,"w":5.06,"door":[-1170.3,-1186.24],"bays":[["row188_e",0,1,1]],"from":"made"},
+{"unit":"b264s2","b":264,"kind":"newsstand","name":"CANDY · CIGARS","hours":["05:00","21:00"],"x":-1170.39,"z":-1193.58,"yaw":1.5821,"w":4.12,"door":[-1170.38,-1193.37],"bays":[["row264_e",0,1,1]],"from":"made"},
 {"unit":"b351s1","b":351,"kind":"coffee_shop","name":"RIVERA LUNCHEONETTE","hours":["06:00","20:00"],"x":-1092.56,"z":-1140.54,"yaw":3.1413,"w":11.02,"door":[-1094.39,-1140.54],"bays":[["row351",0,2,4]],"from":"made"},
 {"unit":"b351s2","b":351,"kind":"coffee_shop","name":"IRV'S LUNCHEONETTE","hours":["06:00","20:00"],"x":-1099.91,"z":-1140.54,"yaw":3.1413,"w":3.67,"door":[-1099.53,-1140.54],"bays":[["row351",0,5,5]],"from":"made"},
 {"unit":"b378s1","b":378,"kind":"clothing","name":"MAX'S DRESSES","hours":["09:30","19:00"],"x":-1006.65,"z":-1134.69,"yaw":-3.1345,"w":7.67,"door":[-1007.53,-1134.68],"bays":[["row378",0,0,1]],"from":"made"},
@@ -6191,5 +6192,5 @@
 {"unit":"b5580u1","b":5580,"kind":"coffee_shop","name":"LUNCHEONETTE","hours":["06:00","20:00"],"x":431.8,"z":-1679.57,"yaw":1.5739,"w":7.38,"door":[431.79,-1682.34],"from":"made"},
 {"unit":"b5580u2","b":5580,"kind":"clothing","name":"DRESSES","hours":["09:30","19:00"],"x":431.83,"z":-1672.18,"yaw":1.5739,"w":7.38,"door":[431.83,-1672.18],"from":"made"},
 {"unit":"b5580u3","b":5580,"kind":"bar","name":"TAVERN","hours":["08:00","04:00"],"x":431.85,"z":-1664.8,"yaw":1.5739,"w":7.38,"door":[431.84,-1667.57],"from":"made"},
-{"unit":"b188s2","b":188,"kind":"deli","name":"HARTIGAN DELI · HEROS","hours":["06:30","21:00"],"x":-1170.31,"z":-1186.92,"yaw":1.582,"w":5.06,"door":[-1170.3,-1186.24],"bays":[["row188_e",0,1,1]],"from":"made"},
-{"unit":"b264s2","b":264,"kind":"newsstand","name":"CANDY · CIGARS","hours":["05:00","21:00"],"x":-1170.39,"z":-1193.58,"yaw":1.5821,"w":4.12,"door":[-1170.38,-1193.37],"bays":[["row264_e",0,1,1]],"from":"made"}]}
+{"unit":"b1452s2","b":1452,"kind":"laundromat","name":"GALLO WASH & DRY","hours":["07:00","22:00"],"x":-863.85,"z":-637.43,"yaw":-1.5909,"w":5.46,"door":[-863.83,-638.11],"bays":[["row1452",0,1,1]],"from":"made"},
+{"unit":"b2306s1","b":2306,"kind":"bodega","name":"BODEGA","hours":["07:00","23:00"],"x":-896.34,"z":-1171.02,"yaw":1.5752,"w":6.82,"door":[-896.34,-1171.49],"bays":[["row2306",0,0,1]],"from":"made"}]}

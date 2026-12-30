@@ -17,6 +17,13 @@ const tan412: Real = { h: 14.4, out: 0.3, box: { x0: -863.8, x1: -833.7, z0: -64
     for (const [y0, y1, top] of [[3.1, 6.5, 0], [6.5, 9.9, 0], [9.9, H, 1]]) { paint(W, 0.95); storey(BU, L, y0, y1, cs.map((s): Group => ({ c: s, w, n: 2, y0: y0 + 0.75, y1: top ? y0 + 3.3 : y1 - 0.55, arch: !!top })), 0.3, { lit: 0.3, blinds: 0.4, sill: 'stone', mull: 'paint' }); }
     if (lod < 2) { paint(onBuff(0.42, 0.335, 0.2), 1); for (const s of cs) archRing({ c: s, w, n: 1, y0: 10.6, y1: 13.2, arch: true }, BU, 0.28, 0.1); for (const y of [3.1, 6.4, 9.75]) k.box(BU, 0, L, y, y + 0.22, 0, 0.14, ['back'], 1, 0.5); for (const s of [0.28, L / 2, L - 0.28]) { k.box(BU, s - 0.28, s + 0.28, 3.1, H, 0, 0.12, ['back', 'top', 'bottom'], 1, 0.85); k.lathe('stone', [s, H + 0.15, -0.1], [0, 1, 0], [[0.2, 0], [0.12, 0.2], [0.2, 0.42], [0.08, 0.6], [0, 0.72]], lod ? 6 : 10, [false, false]); } } streaks(c, H, 3, 0.012); coping(c, onStone(0.36, 0.31, 0.21));
   } };
+/** 410 Eighth (780.json of building research, the city's photograph of the 1980s, grade C): an old house front of three bays: a wide band of dark windows on the second floor, arched windows with
+ *  hoods on the third and fourth, a cornice. The brick's color is a GUESS */
+const arch410: Real = { out: 0.6, far: () => ({ c: [0.2, 0.12, 0.085], rows: 3, cols: 3, y1: 9 }), draw: (c) => {
+  const { k, L, H, lod } = c, W: V3 = [0.62, 0.62, 0.66], T: V3 = [0.12, 0.085, 0.06], top = H - 1.25, h = (top - 3.1) / 2, cs = [0.2, 0.5, 0.8].map((q) => q * L); paint(W, 0.95); k.wall(BR, 0, L, 0, 0.55); k.wall(BR, 0, L, 2.55, 3.1); lights(c, 0.35, L - 0.35, 0.55, 2.55, 7, 0, T, 0.35); paint(W, 0.95); for (const [a, b] of [[0, 0.35], [L - 0.35, L]]) k.wall(BR, a, b, 0.55, 2.55);
+  for (const f of [0, 1]) { const y = 3.1 + f * h, gs = cs.map((s): Group => ({ c: s, w: 1.05, n: 1, y0: y + 0.62, y1: y + h - 1.05, arch: true })); paint(W, 0.95); storey(BR, L, y, y + h, gs, 0.2, { lit: 0.35, blinds: 0.45, sill: 'stone' }); if (lod < 2) for (const g of gs) { paint(T, 1); archRing(g, 'paint', 0.2, 0.16); k.box('paint', g.c - 0.09, g.c + 0.09, g.y1 + 0.42, g.y1 + 0.78, 0, 0.2, ['back'], 1, 0.6); } }
+  if (lod < 2) { paint(T, 1); k.box('paint', 0, L, 2.86, 3.08, 0, 0.16, ['back'], 1, 0.45); } streaks(c, top, 2.4, 0.012); bracketed(c, 1.25, 0.6, T, 0.8);
+} };
 /** 416 Eighth and its side on W 31st, one low house: two storeys of tan brick, a band of windows upstairs */
 const tan416: Real = { far: () => ({ c: [0.36, 0.29, 0.18] }), draw: (c) => {
   const { k, L, H } = c, W = onBuff(0.4, 0.32, 0.195), n = Math.max(2, Math.round(L / 2.4)); paint(W, 0.95); storey(BU, L, 0, H, [{ c: L / 2, w: L - 1.1, n, y0: 0.65, y1: Math.min(2.25, H - 0.6) }], 0.2, { lit: 0.35, blinds: 0.3, mull: 'paint', sill: 'stone' }); void k; streaks(c, H, 0.9, 0.012); coping(c, onStone(0.42, 0.38, 0.29));
@@ -55,4 +62,4 @@ const ribs134: Real = { out: 0.3, far: () => ({ c: [0.34, 0.33, 0.31] }), draw: 
 /** on W 34th from Sixth to Seventh (w34.ts) */
 export const WALLS34: Record<number, Real> = { 2599: brown156, 2938: screen126, 2462: ribs134 };
 /** west of Seventh (west.ts) */
-export const WALLS_WEST: Record<number, Real> = { 1452: tan412, 1562: tan416, 2353: tan416, 3404: tan243, 1897: ribbons312 };
+export const WALLS_WEST: Record<number, Real> = { 1452: tan412, 1454: arch410, 1562: tan416, 2353: tan416, 3404: tan243, 1897: ribbons312 };
