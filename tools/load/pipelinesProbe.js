@@ -8,5 +8,5 @@
   wrap('createPipelineLayout', (r, d) => of.set(r, [...d.bindGroupLayouts].map((l) => (l ? of.get(l) : null))));
   const plain = (d) => { const o = {}; for (const k of ['primitive', 'depthStencil', 'multisample']) if (d[k]) o[k] = JSON.parse(JSON.stringify(d[k])); o.layout = d.layout === 'auto' ? 'auto' : of.get(d.layout);
     for (const s of ['vertex', 'fragment', 'compute']) if (d[s]) { const { module, ...rest } = d[s]; o[s] = { ...JSON.parse(JSON.stringify(rest)), text: of.get(module) }; } return o; };
-  for (const k of ['createRenderPipeline', 'createRenderPipelineAsync', 'createComputePipeline', 'createComputePipelineAsync']) { const was = D[k]; D[k] = function (d) { W.list.push({ label: d.label ?? '', t: Math.round(performance.now()), ...plain(d) }); return was.call(this, d); }; }
+  for (const k of ['createRenderPipeline', 'createRenderPipelineAsync', 'createComputePipeline', 'createComputePipelineAsync']) { const was = D[k]; D[k] = function (d) { const x = { label: d.label ?? '', t: Math.round(performance.now()), ...plain(d) }; W.list.push(x); const r = was.call(this, d); if (k.endsWith('Async')) r.then(() => { x.done = Math.round(performance.now()); }, () => {}); return r; }; }
 })();

@@ -664,6 +664,7 @@ async function main() {
       body = ch; heldWeapon = null; // the new body equips on the next frame
       // compileAsync skips meshes outside the frustum (the title camera looks elsewhere): culling off while it runs. When
       // the body is shown, the gate also wants one real draw of it (onAfterRender on its meshes)
+      ch.object.userData.linkPriority = 3; // his programs before the street's: everything behind the card waits for him
       let drawn = false; const culled: [THREE.Object3D, boolean][] = [];
       ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) { culled.push([o, o.frustumCulled]); o.frustumCulled = false; const prev = o.onAfterRender; o.onAfterRender = function (...a) { drawn = true; o.onAfterRender = prev; prev.apply(this, a); }; } });
       void (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(ch.object, camera, scene)

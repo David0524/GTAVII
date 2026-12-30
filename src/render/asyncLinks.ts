@@ -12,7 +12,9 @@ import * as THREE from 'three/webgpu';
  *  - the pipeline is not created on the spot but queued; the renderer skips the object's draw until its pipeline is
  *    ready (Renderer._renderObjectDirect checks Pipelines.isReady), so the object appears a frame or a few later;
  *  - each run() first issues queued pipelines within a per-frame budget:
- *      non-blocking backends (WebGL with KHR_parallel_shader_compile, WebGPU): up to PARALLEL_PER_FRAME issued a frame
+ *      non-blocking backends (WebGL with KHR_parallel_shader_compile, WebGPU): no more on their way than there are cores to work on them, the next as
+ *      soon as one is done. The browser serves strictly in turn: with everything handed over at once 50 to 77 stood in its line and each waited 29 s,
+ *      the player's own body behind a newsstand's lamps (WebGPU, 30 Dec). What waits here is sorted, and compileAsync's go through the same line
  *      through three's compileAsync path (WebGL polls COMPLETION_STATUS_KHR on animation frames and reads LINK_STATUS
  *      only once complete; WebGPU awaits createRenderPipelineAsync);
  *      WebGL without the extension (SwiftShader, some old drivers): synchronous links until SYNC_BUDGET_MS has been
@@ -44,18 +46,18 @@ type Backend = {
   _completeCompile?(ro: unknown, pl: unknown): void; get?(o: unknown): { programGPU?: unknown };
 };
 
-const PARALLEL_PER_FRAME = 12;
+const AT_ONCE = Math.max(4, Math.min(16, (globalThis.navigator?.hardwareConcurrency || 8) + 2));
 const SYNC_BUDGET_MS = 6;
 const STALE_MS = 15_000;
 
 /** the share of a frame that links may take: a quarter where nobody sees it, a tenth in play, never under 6 ms nor over 250 (50 in play) */
 export const frameBudget = (frameMs: number, hidden: boolean) => Math.max(SYNC_BUDGET_MS, Math.min(hidden ? 250 : 50, frameMs * (hidden ? 0.25 : 0.1)));
 
-export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
+export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped', atOnce = AT_ONCE): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
   const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, screen: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
   const inFlight = new Map<Promise<unknown>, number>();
-  type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][] };
+  type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][]; /** compileAsync waits for it */ done?: () => void };
   const queue: Entry[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
   const count = () => (stats.pending = inFlight.size + queue.length);
@@ -117,23 +119,24 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     const { ro, pl } = e;
     const r = ro as { pipeline?: Pl };
     if (pl) {
-      if (linked(pl)) return;
-      if (pl.usedTimes !== undefined && pl.usedTimes <= 0) { stats.dropped++; return; }
+      if (linked(pl)) { e.done?.(); return; }
+      if (pl.usedTimes !== undefined && pl.usedTimes <= 0) { stats.dropped++; e.done?.(); return; }
     }
     const cur = r.pipeline;
     if (pl && cur !== pl) r.pipeline = pl;
     for (const [bg, layout] of e.layouts) { const d = backend.get!(bg) as { layout?: unknown }; if (!d.layout) d.layout = layout; }
-    try { link(ro); } finally { if (pl && cur !== pl) r.pipeline = cur; }
+    try { link(ro, e.done); } finally { if (pl && cur !== pl) r.pipeline = cur; }
   };
-  const link = (ro: unknown) => {
+  const link = (ro: unknown, done?: () => void) => {
     const nm = ro as { material?: THREE.Material; object?: THREE.Object3D };
     stats.recent.push([Math.round(performance.now()), `${nm.material ? nm.material.name || nm.material.type : '?'} @ ${nm.object?.name || nm.object?.parent?.name || '?'}`]); if (stats.recent.length > 32) stats.recent.shift();
     if (parallel()) {
       const ps: Promise<unknown>[] = [], pl = (ro as { pipeline?: Pl }).pipeline;
-      try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); return; }
+      try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); done?.(); return; }
+      if (done) void Promise.allSettled(ps).then(done);
       for (const p of ps) {
         stats.started++; inFlight.set(p, performance.now());
-        p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); count(); });
+        p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); count(); drain(); });
       }
     } else {
       const t0 = performance.now();
@@ -180,13 +183,13 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     for (let i = 0; i < keyed.length; i++) queue[i] = keyed[i].e;
   }
   function drain() {
-    if (draining || !queue.length) return;
+    if (draining || !queue.length) return; links.pending(); // (lets go of those that never came back)
     draining = true;
     try {
       const t0 = performance.now();
       if (queue.length > 1) sortNearestFirst();
       for (let n = 0; queue.length; n++) {
-        if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= links.syncMs) break;
+        if (parallel() ? inFlight.size >= atOnce : n > 0 && performance.now() - t0 >= links.syncMs) break;
         issue(queue.shift()!);
       }
     } finally { draining = false; count(); }
@@ -194,6 +197,10 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
 
   backend.createRenderPipeline = function (ro, promises) {
     const screen = (ro as { object?: { isQuadMesh?: boolean } }).object?.isQuadMesh === true;
+    // three's compileAsync: into the same line, and it hears when its turn is over (a backend that links one after another does it at once, as ever)
+    if (promises !== null && !screen && !draining && parallel()) {
+      promises.push(new Promise<void>((done) => queue.push({ ro, pl: (ro as { pipeline?: Pl }).pipeline, layouts: layoutsOf(ro), done }))); stats.queued++; count(); setTimeout(drain, 0); return;
+    }
     if (promises !== null || depth === 0 || draining || screen) {
       if (screen && depth > 0 && promises === null) stats.screen++;
       const r = orig.call(this, ro, promises), pl = (ro as { pipeline?: Pl }).pipeline;

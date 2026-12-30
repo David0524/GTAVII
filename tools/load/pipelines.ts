@@ -15,14 +15,14 @@ import { chromium } from 'playwright';
 import { startServer } from './server';
 
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
-export interface Pipe { label: string; t: number; layout: unknown; vertex?: { text: number }; fragment?: { text: number }; compute?: { text: number } }
+export interface Pipe { label: string; t: number; /** when it was ready (those made alongside) */ done?: number; layout: unknown; vertex?: { text: number }; fragment?: { text: number }; compute?: { text: number } }
 export interface Record_ { pipes: Pipe[]; texts: string[]; /** by material id (the number at the end of a label): its name and what wears it */ who?: Record<string, string>; /** materials worn by meshes that take shadows and by some that do not: compiled twice */ mixed?: string[]; marks?: [string, number][] }
 /** a pipeline by what it is, its shader by its words */
-export const keyOf = (p: Pipe, texts: string[]) => { const { label, t, ...rest } = p; void label; void t; return crypto.createHash('sha1').update(JSON.stringify(rest, (k, v) => (k === 'text' && typeof v === 'number' ? texts[v] : v))).digest('hex'); };
+export const keyOf = (p: Pipe, texts: string[]) => { const { label, t, done, ...rest } = p; void label; void t; void done; return crypto.createHash('sha1').update(JSON.stringify(rest, (k, v) => (k === 'text' && typeof v === 'number' ? texts[v] : v))).digest('hex'); };
 /** each pipeline once, its texts renumbered: what the game reads */
 export function listOf(r: Record_) {
   const texts: string[] = [], at = new Map<number, number>(), seen = new Set<string>(), pipes: Omit<Pipe, 'label' | 't'>[] = [];
-  for (const p of r.pipes) { const k = keyOf(p, r.texts); if (seen.has(k)) continue; seen.add(k); const { label, t, ...rest } = structuredClone(p); void label; void t;
+  for (const p of r.pipes) { const k = keyOf(p, r.texts); if (seen.has(k)) continue; seen.add(k); const { label, t, done, ...rest } = structuredClone(p); void label; void t; void done;
     for (const s of ['vertex', 'fragment', 'compute'] as const) { const q = rest[s]; if (!q) continue; let n = at.get(q.text); if (n === undefined) { at.set(q.text, n = texts.length); texts.push(r.texts[q.text]); } q.text = n; } pipes.push(rest); }
   return { id: crypto.createHash('sha1').update([...seen].sort().join()).digest('hex').slice(0, 12), texts, pipes };
 }
