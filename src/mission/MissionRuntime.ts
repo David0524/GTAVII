@@ -275,6 +275,8 @@ export interface MissionHost {
   /** the mission ended: take its car away unless the player is in it */
   releaseMissionVehicle?(role: string): void;
   /** story beats for gameplay's pocketbook (g.storyEvent, 2cb4c6d3): a mission offered, a side piece found, a mission done */
+  /** a small case with the police is laid aside between two jobs of the story */
+  settleLaw?(): void;
   story?(kind: 'missionOpen' | 'missionDone' | 'sideFound', id: string): void;
   /** gameplay g.questState: a side piece discovered (player near its place) / resolved */
   questState?(id: string, state: 'discovered' | 'after'): void;
@@ -740,6 +742,7 @@ export class MissionRuntime {
 
   begin(m: MissionDef, fromObjective = 0) {
     this.carryOn.clear(m.id);
+    if (fromObjective === 0 && !this.retrying && isMain(m)) this.host.settleLaw?.();
     if (fromObjective === 0 && !this.retrying) this.host.checkpoint?.();
     // gameplay dr4: a talk start's giver stays in the world through the opening dialogue objectives (M3: "Talk to Delroy"
     // played to an empty kerb); enter() lets them go at the first objective that isn't a dialogue
@@ -1711,7 +1714,7 @@ export class MissionRuntime {
     this.host.clearCheckpoint?.(); this.retrying = false; this.failsAt = null; this.skipTo = null;
     if (a.def.repeatable) (st.visits ??= {})[a.def.id] = (st.visits[a.def.id] ?? 0) + 1;
     if (a.def.kind === 'side' && !a.def.activity) this.host.questState?.(a.def.id, 'after');
-    if (passed) this.host.story?.('missionDone', a.def.id);
+    if (passed) this.host.story?.('missionDone', a.def.id); if (passed && isMain(a.def)) this.host.settleLaw?.();
     const late = !!a.def.activity?.lateAfterS && a.total > a.def.activity.lateAfterS;
     const bet = a.def.activity && a.lostRace ? r.money ?? 0 : 0; // a race for money, lost: the stake goes the other way
     const cash = this.payOut(bet ? { ...r, money: 0 } : late && r.money ? { ...r, money: Math.round(r.money * LATE_SHARE) } : r);

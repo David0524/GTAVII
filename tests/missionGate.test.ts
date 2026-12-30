@@ -184,3 +184,11 @@ test('a street game he has only walked past lets him go; one he has begun to pla
   };
   assert.deepEqual(play([]), [true, true, false, true]); assert.deepEqual(play([{ id: 'o1', type: 'goto', to: 'loc.p0', radius: 20 }]).slice(0, 3), [true, true, true]);
 });
+
+test('a story job that begins and one that is done lay a small police case aside; a side job does not (M1\'s clerk telephones, M2 begins in the same lobby)', () => {
+  const run = (kind: 'main' | 'side') => { let n = 0; const st = { act: 1, flags: {}, missions: {} as Record<string, string>, relationships: {} };
+    const host = { settleLaw: () => { n++; }, player: () => ({ x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-10' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: () => new Promise(() => {}), placeGiver: () => () => {} };
+    const def = { id: `${kind}.a`, title: 'A', ...(kind === 'side' ? { kind } : { number: 2 }), requires: {}, start: { type: 'talk', at: 'loc.p0' }, objectives: [{ id: 'o1', type: 'goto', to: 'loc.p0', radius: 20 }] }, places = Object.assign(Object.create(new Places([] as never, new Map(), new Map())), { resolve: () => ({ id: 'loc.p0', name: 'p0', x: 0, z: 0 }) });
+    const rt = new MissionRuntime(host as never, places as never, new Map([[def.id, def]]) as never, [], new Map()) as unknown as { begin(m: unknown): void; update(dt: number): void; active: unknown }; rt.begin(def); const begun = n; for (let i = 0; i < 6 && rt.active; i++) rt.update(0.6); return [begun, n, !!rt.active]; };
+  assert.deepEqual(run('main'), [1, 2, false]); assert.deepEqual(run('side'), [0, 0, false]);
+});

@@ -800,9 +800,15 @@ export class Police extends Emitter<PoliceEvents> {
     return true;
   }
 
-  /** Where a chase stands, for HUD cues, audio and missions (CORE_SYSTEMS §1): read from the world, not a meter. */
   /** the case is grave enough to stop a man with the revolver out (a brawl is not) */
   gunsOut(u: { report: number | null }) { const r = u.report === null ? undefined : this.reports.find((q) => q.id === u.report); return !!r && tierOf(this.effHeat(r)) >= 3; }
+  /** Between two jobs of the story a small case is laid aside, unless one of them has him before his eyes: M1's clerk telephones about a man struck, the next job
+   *  begins in the same lobby, and an officer who went through the rooms arrested him in the middle of it */
+  settle(perp: string): number {
+    let n = 0; for (const r of [...this.reports]) if (r.perp === perp && !this.isCitywide(r) && tierOf(this.effHeat(r)) <= 1 && !r.units.some((id) => { const u = this.units.get(id); return !!u && (u.state === 'encounter' || u.state === 'arrest' || ((u.state === 'pursuit' || u.state === 'approach') && u.lostFor < 1)); })) { this.clear(r, 'decay'); n++; }
+    return n;
+  }
+  /** Where a chase stands, for HUD cues, audio and missions (CORE_SYSTEMS §1): read from the world, not a meter. */
   phase(perp: string): 'none' | 'spotted' | 'pursuit' | 'lost' | 'searching' | 'cooling' {
     const r = this.reportFor(perp);
     let spotted = false, pursuit = false, searching = false;

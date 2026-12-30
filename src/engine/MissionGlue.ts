@@ -140,6 +140,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     notify: (text) => d.ui.emit('notify', { kind: 'toast', text }),
     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
+    settleLaw: () => { const g = d.gameplay() as unknown as { policeSys?: { settle?(perp: string): number }; suspect?(): { id: string } | null } | null, s = g?.suspect?.(); if (s) g?.policeSys?.settle?.(s.id); },
     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', { ...e, cash: e.cash === undefined ? undefined : e.cash / 100 }); }, // the runtime counts cents, the card dollars ("Your cut $38,000" for M3's $380)
     addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, eveFor: d.eveFor, backToEve: d.backToEve, setWeather: d.setWeather, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how), agentWalk: (x, z) => d.agents?.walk(x, z) ?? false,
     saidTo: (script, line) => eyesFile?.scripts?.[script]?.to?.[line] ?? null,
