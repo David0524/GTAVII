@@ -4,7 +4,7 @@
  * and machine drift falls on both. Same poses both sides: the result is the median of per-pose ratios with a 95% bootstrap range.
  *
  *   npx tsx tools/timing/pair.ts --a=<dist> --b=<dist> [--qa=..] [--qb=..] --tier=low --frames=120 --out=<json>
- *   more than two, each against the first: --sides='<dist>;<dist>?vehinst=0;<dist>?vehone=0'  (up to 4 on Low, 2 on High: memory)
+ *   more than two, each against the first: --sides='<dist>;<dist>?vehinst=0;<dist>?vehone=0'  (up to 4 on Low, 2 on High; there no more than 2 or 3 far-apart spots a run, or the page dies for lack of memory)
  *   --stations=4 stands still at 4 spots instead of walking, each warmed first: use it on High, where a walk of few frames streams and builds all the time
  *   --spots='x,z,yaw;x,z,yaw' stands at given spots instead (yaw in degrees); cars within 60 m are counted
  *   --pace=1.5 walks at a player's speed (m/s): a real-time walk of --walksec=20 s a stretch with draws dropped (main thread: typical, 99th
@@ -142,6 +142,8 @@ type Rec = { real: Frame[]; main: Frame[]; pix: number[] };
 const w0 = cpus();
 const R: Rec[] = S.map(() => ({ real: [], main: [], pix: [] }));
 let turn = 0, finished = true; const W: { night: boolean; seg: number; f: number[] }[][] = S.map(() => []);
+/** readings so far, after every block: a page that dies (High, several far-apart spots: memory) must not take the run with it */
+const save = () => { if (opt.out) fs.writeFileSync(opt.out + '.part', JSON.stringify({ sides: S.map((x) => x.name), tier: TIER, frames: N, states, strolls: W, raw: R })); };
 /** every side goes first equally often, and the direction flips */
 const order = () => { const n = S.length, t = turn++, l = S.map((_, i) => (i + (t >> 1)) % n); return t % 2 ? l.reverse() : l; };
 for (const night of [false, true]) {
@@ -149,14 +151,14 @@ for (const night of [false, true]) {
   if (ST) { // stand: warm every side at the spot, then its real and its main blocks, before moving on
     for (let n = 0; n < REPS; n++) for (const ks of segs) { // each rep is a fresh visit: who happens to stand or drive there changes
       for (const i of order()) await block(S[i], ks.slice(0, 1), night, false, +(opt.settle ?? 60));
-      for (const i of order()) { const r = await block(S[i], ks, night, true, 2); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
+      for (const i of order()) { const r = await block(S[i], ks, night, true, 2); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; save(); }
       const mk = Array.from({ length: 10 }, (_, j) => ks[0] + (j % ks.length)); // ten frames a round at the same spot
       for (let m = 0; m < MAIN; m++) for (const i of order()) R[i].main.push(...(await block(S[i], mk, night, false, 3)).F.map((f, j) => ({ ...f, k: ks[0] * 100 + j })));
     }
     continue;
   }
-  for (let n = 0; n < REPS; n++) for (const ks of segs) for (const i of order()) { const r = await block(S[i], ks, night, true); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
-  if (PACE) { const nb = +(opt.stretches ?? 4); for (let n = 0; n < REPS; n++) for (let b = 0; b < nb; b++) for (const i of order()) W[i].push({ night, seg: b, f: await stroll(S[i], LEN * (b + 0.3) / nb, night) }); continue; }
+  for (let n = 0; n < REPS; n++) for (const ks of segs) for (const i of order()) { const r = await block(S[i], ks, night, true); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; save(); }
+  if (PACE) { const nb = +(opt.stretches ?? 4); for (let n = 0; n < REPS; n++) for (let b = 0; b < nb; b++) for (const i of order()) W[i].push({ night, seg: b, f: await stroll(S[i], LEN * (b + 0.3) / nb, night) }), save(); continue; }
   for (let m = 0; m < MAIN; m++) for (const ks of segs) for (const i of order()) R[i].main.push(...(await block(S[i], ks, night, false)).F);
 }
 const w1 = cpus(), stolen = +(((w1[7] - w0[7]) / w1.slice(0, 8).reduce((s, v, i) => s + v - w0[i], 0)) * 100).toFixed(1); // % of CPU time the host gave to others

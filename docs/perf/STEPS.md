@@ -1,6 +1,20 @@
 # What each step of the visual work costs
 
-**CLOSED 12-25-2026, 19:05 UTC.** The game moves to Unreal Engine 5 (docs/UNREAL.md on claude/awesome-keller-i9tmmu); the browser build is frozen at c96fa64fc and its timing ends here. Nothing below says how the game will run in Unreal: it is software rendering in a browser and only compares browser builds with each other.
+**OPEN again (12-30-2026).** The game stays on its own engine, for Steam (docs/PLAN.md on claude/awesome-keller-i9tmmu). All figures: software rendering, WebGL2, compare builds only.
+
+## Newest: the streets step c96fa64fc against 9bcaf1b92 (run 12-25, read 12-30), with the check of the fronts
+**Low** (film look):
+| | frame | main thread |
+|---|---|---|
+| walk at 1.5 m/s round Madison Square, clear, fronts complete in all blocks | **-8.0%** (-9.4 to -1.8) | -4.5% (-14.5 to -0.2) |
+| standing, clear: Times Square +2.5% (-1.2 to 5.3), Greeley Square -3.7% (-9.4 to -1.1) | -1.7% (-3.5 to 0.3) | -3.0% (-7.9 to 1.5) |
+| standing, rain: Times Square +1.3% (-1.2 to 3.1), Greeley Square -5.3% (-7.9 to -0.6) | -1.7% (-4.1 to 1.3) | +1.8% (-1.7 to 5.0) |
+| **c96fa64fc against 9.4**, same walk, clear | **+10.2%** (6.9 to 15.6) | -3.0% (-13.0 to 22.6), 99th percentile 17.3 against 13.3 ms |
+| 9bcaf1b92 against 9.4, same walk, clear | +16.6% (14.4 to 20.3) | -2.9% (-8.9 to 43.8) |
+
+Passes on Low (limit +5%). One walk of 48 poses; on 12-25 the same walk, weather not fixed, gave 9bcaf1b92 +27.3% against 9.4, so runs differ by more than their ranges say.
+**Broadway at W 37th does not count:** in 5 of 6 visits a merged set of fronts was still waiting after two minutes, on both builds, clear and rain. That is a fault of the game to look at, not only of the timing.
+**High: no reading.** Both runs (clear and rain) died when a game page crashed, probably out of memory after five far-apart spots with two builds open. So the 2% rule for High's main thread is not checked for this step.
 
 ## State of every figure at the end
 | Figure | State |
