@@ -27,3 +27,8 @@ test('every interiors.json address resolves (mission enter_interior markers)', (
   const bad = list.filter((i) => !P.resolve(i.address)).map((i) => `${i.id} (${i.address})`);
   assert.ok(bad.length <= Math.ceil(list.length * 0.1), `unresolved ${bad.length}/${list.length}: ${bad.join('; ')}`);
 });
+
+test('Broadway has a gap at Herald Square: its corner with W 34th St is on W 34th St, whichever is named first (M28)', () => {
+  const P = new Places(JSON.parse(fs.readFileSync('public/data/streets.json', 'utf8')), new Map(), new Map()), a = P.resolve('Broadway & W 34th St')!, b = P.resolve('W 34th St & Broadway')!;
+  assert.ok(Math.hypot(a.x - b.x, a.z - b.z) < 1); assert.ok(P.resolve('Broadway & W 33rd St')!.z - a.z > 60, 'a block north of 33rd');
+});
