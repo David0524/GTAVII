@@ -26,7 +26,7 @@ import { pbox as pbox2 } from '../../kit/props';
 
 type V2 = [number, number];
 /** The street front of a slice unit: the bay openings, glazing, transom, the street door and its portal. */
-export function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMat: Mat) {
+export function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMat: Mat, /** two leaves in a metal frame with a saddle, push bars and kick plates, in this metal */ pair?: Mat) {
   const { k, unit: u } = c;
   const fo = facadeOpenings(u, c.b.year, c.b.fh);
   k.wall(0, WALL_T, u.w, WALL_T, 0, H, wall, 1, fo.map((q) => ({ s0: q.s0, s1: q.s1, y0: q.y0, y1: Math.min(q.y1, H - 0.05) })));
@@ -37,7 +37,10 @@ export function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMa
   // sun shafts through each window (engine lightShaft, sunGated: drawn only while the sun is on that glass, by clock)
   for (const q of fo) if (q.kind === 'window') k.shafts.push({ cell, from: [(q.s0 + q.s1) / 2, (q.y0 + Math.min(q.y1, H - 0.05)) / 2, WALL_T], normal: [0, 0, 1], dir: [0, -0.5, 0.866], length: 7, box: [q.s1 - q.s0, Math.min(q.y1, H - 0.05) - q.y0], color: [1.0, 0.92, 0.78], density: 0.035, sunGated: true });
   k.portalRect(cell, -1, d.s0, 0, d.s1, 0, 0, d.y1);
-  k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: cell, cellB: -1, mat: doorMat });
+  if (!pair) k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: cell, cellB: -1, mat: doorMat });
+  else { const J = 0.055, a = d.s0 + J, b = d.s1 - J, m = (a + b) / 2, top = d.y1 - J, B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => k.box(x0, y0, z0, x1, y1, z1, pair, { occlude: false });
+    B(d.s0 - 0.03, 0, -0.03, a, d.y1 + 0.02, 0.2); B(b, 0, -0.03, d.s1 + 0.03, d.y1 + 0.02, 0.2); B(a, top, -0.03, b, d.y1 + 0.02, 0.2); B(d.s0 - 0.03, 0, -0.06, d.s1 + 0.03, 0.016, 0.24); if (t) { B(t.s0 - 0.03, t.y0, 0, t.s0 + 0.03, Math.min(t.y1, H - 0.05), 0.14); B(t.s1 - 0.03, t.y0, 0, t.s1 + 0.03, Math.min(t.y1, H - 0.05), 0.14); }
+    k.door(`${u.id}:street`, a, 0.016, 0.12, m - a, top - 0.02, 0, -1, { street: true, glazed: true, push: true, cellA: cell, cellB: -1, mat: doorMat }); k.door(`${u.id}:street_b`, b, 0.016, 0.12, b - m, top - 0.02, Math.PI, 1, { glazed: true, push: true, cellA: cell, cellB: -1, mat: doorMat }); }
   return fo;
 }
 /** World -> unit-local (x along the frontage, z inward). */

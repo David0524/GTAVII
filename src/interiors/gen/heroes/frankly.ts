@@ -48,7 +48,7 @@ export function genFrankly(c: GenCtx) {
   const cell = k.cell('interior.mad_telegraph', [0.05, 0, WALL_T, x1, H, D0], 0); k.fillOf(cell, 0.3, 0.6); k.haze = 0.014;
   k.floor(0, WALL_T, W, D0, 0, { ...tint(M.terrazzo, '#8d6a50', { p: 4 }), wear: 0.8 } as Mat); k.ceiling(0, WALL_T, W, D0, H, tint(M.ceilingPlaster, '#b9a888'));
   const WALLC = tint(M.plasterCream, '#c9b488', { wear: 1 });
-  sliceFront(c, cell, H, WALLC, SS); sideGlass(k, cell, [0.05, D0], [0.05, WALL_T], H, WALLC, seesBays(c).map((q) => ({ a: q.a, b: q.b })), 3.6);
+  sliceFront(c, cell, H, WALLC, SSD, SS); sideGlass(k, cell, [0.05, D0], [0.05, WALL_T], H, WALLC, seesBays(c).map((q) => ({ a: q.a, b: q.b })), 3.6);
   k.wall(x1, WALL_T, x1, D0, 0, H, WALLC, 1, [], { collide: true }); k.wall(x1, D0, 0.05, D0, 0, H, WALLC, 1, [], { collide: true });
   // cream tile to two meters on the counter's wall and the back, a brown band over it, the old plaster cornice of 1884 painted shut above
   for (const [ax, az, bx, bz, nx, nz] of [[x1, WALL_T, x1, D0, -1, 0], [x1, D0, 0.05, D0, 0, -1]] as number[][]) { const T = tint(M.subway, '#d9c9a2', { wear: 0.8 });
