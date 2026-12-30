@@ -65,7 +65,7 @@ export class TreeGround {
       const mat = new THREE.MeshLambertNodeMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       const wuv = positionWorld.xz.div(3.2);
       // shaded, trodden soil under the crown: the wear scan's value only (its ochre read as yellow spots from above)
-      mat.colorNode = vec3(0.085, 0.066, 0.045).mul(dot(texture(tex.wear, wuv).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22).clamp(0.6, 1.4));
+      mat.colorNode = vec3(0.15, 0.123, 0.091).mul(dot(texture(tex.wear, wuv).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22).clamp(0.6, 1.4));
       const r = length(uv().sub(0.5)).mul(2); // 0 centre .. 1 rim
       const n = mx_noise_float(vec3(positionWorld.x.mul(0.45), attribute('iSeed', 'float').mul(17), positionWorld.z.mul(0.45))).mul(0.35);
       const wearA = float(1).sub(smoothstep(0.35, 1.0, r.add(n))).mul(0.35); // faint trodden thinning (was 0.92 but hidden under the lawn)
@@ -88,7 +88,7 @@ export class TreeGround {
         ridge = ridge.max(one) as never;
       }
       ridge = ridge.mul(RINGS) as never;
-      mat.colorNode = mix(mix(mat.colorNode as never, vec3(0.085, 0.068, 0.05), bare.mul(0.8)), vec3(0.2, 0.175, 0.145), ridge.mul(0.6)); // roots: weathered bark, lighter than the soil (lifted for overcast)
+      mat.colorNode = mix(mix(mat.colorNode as never, vec3(0.158, 0.13, 0.097), bare.mul(0.8)), vec3(0.2, 0.175, 0.145), ridge.mul(0.6)); // roots: weathered bark, lighter than the soil (lifted for overcast)
       // lawn mask per decal (clipToLawn): 16 px cells in one R8 atlas, white until the lawns load; keeps the worn soil,
       // ring and ridges off the walks, rails and sidewalks at edge trees
       const cols = Math.ceil(Math.sqrt(park.length)), MS = 16;

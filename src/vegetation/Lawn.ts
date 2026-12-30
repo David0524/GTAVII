@@ -6,13 +6,13 @@
  *           tools/vegetation/lawns.ts) as a terrain-following grid; the 1 m masks are packed into one R8 texture,
  *           sampled bilinear so the lawn edge is soft-cut at the walks. Colour: CC0 lawn scan (ambientCG Grass006)
  *           mottled with worn turf over dirt (Ground003) by two octaves of noise. One draw, every tier.
- *  tufts    (High 14 m, Ultra 22 m) crossed alpha cards of CC0 blade scans (Foliage008), on lawn cells only,
- *           jittered 0.4 m grid, shrinking to nothing at the edge of the radius (no pop), tips sway in the wind.
+ *  grass    (High 9 m, Ultra 12 m) short blades and clover in 0.25 m patches, one draw; color, sun and wear are the ground's
+ *           own under each blade, sinking into it at the edge of the radius (no pop), tips sway in the wind.
  */
 import * as THREE from 'three/webgpu';
 import {
-  texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, mix, attribute, positionLocal, cameraPosition,
-  length, sin, cameraViewMatrix, vec4, normalize, normalMap, mx_cell_noise_float, floor, fract, dot, clamp, max, varying,
+  texture, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, mix, attribute, cameraPosition, Fn, abs, cos, step, varyingProperty,
+  length, sin, cameraViewMatrix, vec4, normalize, normalMap, mx_cell_noise_float, floor, fract, dot, clamp, max,
 } from 'three/tsl';
 import { whereBaked } from './gi';
 import { pools, soak, wetGround } from './wet';
@@ -23,6 +23,7 @@ import { applyLampLight } from '../render/lampLight';
 import { vegUniforms } from './TreeKit';
 import type { Node as TslNode } from 'three/webgpu';
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
 interface Area { minX: number; minZ: number; w: number; h: number; mask: Uint8Array; ax: number; ay: number }
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 /**
@@ -42,9 +43,11 @@ const skyFill = (albedo: TslNode) => {
   const sky = vegUniforms.skyColor as unknown as ReturnType<typeof vec3>;
   return (albedo as never as ReturnType<typeof vec3>).mul(WORN_OLD ? sky : mix(vec3(dot(sky, vec3(0.2126, 0.7152, 0.0722))), sky, 0.3)).mul(whereBaked(FILL, 0)); // mostly grey: ground under trees sees leaves and walls more than sky (pavers read blue). The bake brings the real thing
 };
-export const TUFT_RADIUS: Record<QualityName, number> = { ultra: 22, high: 14, medium: 0, low: 0 };
+export const TUFT_RADIUS: Record<QualityName, number> = { ultra: 12, high: 9, medium: 0, low: 0 };
 // weeds in the paver joints get form (tiny tufts) within this radius on High/Ultra; JS = their scatter grid
 const JR = 8, JS = 0.3;
+/** a patch of grass (m) and the blades in it */
+const PATCH = 0.25, BLADES = 48;
 
 /** smooth value noise 0..1 (CPU side) */
 const vnoise = (x: number, z: number) => { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a: number, b: number) => hash1(a * 3 + 11, b * 7 + 5); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; };
@@ -73,9 +76,8 @@ export class Lawns {
   readonly root = new THREE.Group();
   private areas: Area[] = [];
   private grid = new Map<string, Area[]>();
-  private tufts: THREE.InstancedMesh | null = null;
+  private tufts: THREE.Mesh | null = null; private blades: THREE.InstancedInterleavedBuffer | null = null;
   private last = new THREE.Vector3(1e9, 0, 1e9);
-  private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private s = new THREE.Vector3(); private p = new THREE.Vector3();
   constructor(private quality: QualityName) { this.root.name = 'vegetation:lawns'; }
 
   private walks: Area[] = [];
@@ -143,6 +145,8 @@ export class Lawns {
     });
   }
   /** lawn cells (1 m) that touch a park walk inside a box: [x, z, toward-the-walk x, z], for the litter along the edges */
+  /** middles of the square meters of grass in a box */
+  turf(x0: number, x1: number, z0: number, z1: number): number[][] { const o: number[][] = []; for (let x = x0 + 0.5; x < x1; x++) for (let z = z0 + 0.5; z < z1; z++) if (this.lawnAt(x, z)) o.push([x, z]); return o; }
   walkEdges(x0: number, x1: number, z0: number, z1: number): number[][] {
     const out: number[][] = [];
     for (let x = x0 + 0.5; x < x1; x++) for (let z = z0 + 0.5; z < z1; z++) {
@@ -268,13 +272,20 @@ export class Lawns {
     if (!this.areas.length) return;
     const L = Lawns.pack(this.areas, null, (x, z) => (WORN_OLD ? 0 : trackWear(x, z))), g = Lawns.grid(this.areas, L.AW, L.AH, 0.03);
     const maskTex = L.tex;
+    /** how worn the turf is, 0 whole .. 1 bare earth: one function of place for the ground and the blades on it. press: 1 at a walk .. 0 about 3 m in. About half is bare (Washington Square, 1974) */
+    const wearAt = (p: any, press: ReturnType<typeof float>, vertex: boolean) => {
+      const g1 = (q: TslNode) => { const t = texture(tex.lawn, q as never); return (vertex ? t.level(float(3) as never) : t).g; };
+      const big = mx_noise_float(vec3(p.x.mul(0.33), 21.3, p.y.mul(0.33))), mid = mx_noise_float(vec3(p.x.mul(1.35), 4.7, p.y.mul(1.35)));
+      const worn = smoothstep(0.02, 0.84, press.max(0).mul(1.05).add(big.mul(0.8)).add(mid.mul(0.42))), holds = g1(p.div(0.85).add(0.21)).sub(0.35).mul(0.9).add(g1(p.div(0.31).add(0.63)).sub(0.35).mul(1.1)).add(0.5);
+      return smoothstep(-0.2, 0.2, worn.sub(holds)).max(smoothstep(0.34, 0.62, press.add(mid.mul(0.16))).mul(0.97));
+    };
     if (TUFT_RADIUS[this.quality] > 0) this.press = { d: L.tex.image.data as Uint8Array, AW: L.AW };
     for (const t of [tex.lawn, tex.wear]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     const mat = new THREE.MeshLambertNodeMaterial({ alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const w = positionWorld.xz;
     const WORN = !WORN_OLD;
     /** trodden city soil, and how high the ground lies (for pools): the same function of place for lawn and walk */
-    const soilAt = (p: typeof w) => vec3(0.158, 0.124, 0.09).mul(clamp(dot(texture(tex.wear, p.div(1.7)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.6, 1.4));
+    const soilAt = (p: typeof w) => vec3(0.2, 0.166, 0.126).mul(clamp(dot(texture(tex.wear, p.div(1.7)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.6, 1.4));
     const lie = (p: typeof w) => mx_noise_float(vec3(p.x.mul(0.27), 51.3, p.y.mul(0.27))).mul(0.55).add(mx_noise_float(vec3(p.x.mul(1.05), 53.9, p.y.mul(1.05))).mul(0.3)).sub(0.03);
     // two scales of the lawn scan break up its tiling; worn patches where the noise dips (summer 1974: scruffy turf)
     const l1 = texture(tex.lawn, w.div(2.7)).rgb, l2 = texture(tex.lawn, w.div(11.3).add(0.37)).rgb;
@@ -329,9 +340,9 @@ export class Lawns {
     // grass gives way blade clump by blade clump: the more worn, the fewer clumps still stand, over 1-2 m, never at a line. About a
     // third of the lawn is bare in all (?vegdbg=bald shows it; oversight 2026-12-24: it was two thirds, with a hard edge)
     const stand = clumpA.sub(0.35).mul(0.9).add(clumpB.sub(0.35).mul(1.1)).add(0.5), worn01 = smoothstep(0.36, 1.18, wearN);
-    const bald = smoothstep(-0.2, 0.2, worn01.sub(stand)), thatch = smoothstep(0.1, 0.75, wearN).max(smoothstep(0.08, 0.5, dryN).mul(0.85)); // straw round the bare ground and in sun-dried patches
+    const bald = LOW ? smoothstep(-0.2, 0.2, worn01.sub(stand)) : wearAt(w as never, press as never, false), thatch = smoothstep(0.1, 0.75, wearN).max(smoothstep(0.08, 0.5, dryN).mul(0.85)); // straw round the bare ground and in sun-dried patches
     const grain = clamp(dot(worn, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.55, 1.5);
-    const earth = mix(vec3(0.166, 0.131, 0.095), vec3(0.122, 0.093, 0.066), scale2.mul(0.5).add(0.5)).mul(grain);
+    const earth = mix(vec3(0.212, 0.176, 0.133), vec3(0.158, 0.127, 0.094), scale2.mul(0.5).add(0.5)).mul(grain);
     const straw = vec3(0.15, 0.132, 0.075).mul(relLum(l1, 'lawn').mul(0.7).add(0.3));
     // the last half metre or so is the same trodden soil that lies on the walk's blocks (rim, below): both surfaces show one ground there,
     // so the line between them cannot be seen, and the soil thins out over the paving instead of being cut
@@ -413,114 +424,69 @@ export class Lawns {
       this.root.add(walk);
     }
 
-    // ---- tufts (High/Ultra)
+    // ---- grass (High/Ultra): short blades round the camera, one draw. Each stands on, and is colored, lit and worn by, the ground at its foot
+    // (the tufts before were 40 cm cards a meter apart: single dark cut-outs on a painted green; look critic, 2026-12-30)
     const R = TUFT_RADIUS[this.quality];
-    if (R > 0 && tex.tuft) {
-      const W = 0.4, H = 0.22; // a mown, scruffy city lawn, not a meadow
-      const a = new THREE.PlaneGeometry(W, H).translate(0, H / 2, 0), b = a.clone().rotateY(Math.PI / 2);
-      const tuft = new THREE.BufferGeometry();
-      const merged = [a, b].map((x) => x.toNonIndexed());
-      tuft.setAttribute('position', new THREE.Float32BufferAttribute([...merged[0].attributes.position.array, ...merged[1].attributes.position.array], 3));
-      tuft.setAttribute('uv', new THREE.Float32BufferAttribute([...merged[0].attributes.uv.array, ...merged[1].attributes.uv.array], 2));
-      tuft.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(tuft.attributes.position.count).fill([0, 1, 0]).flat(), 3));
-      const cap = Math.ceil(Math.PI * R * R / (0.4 * 0.4)) + Math.ceil(Math.PI * JR * JR / (JS * JS)) + 1200;
-      // x, z: where it stands; y: closeness to the lawn's edge (as `press` above; -9 = not lawn); w: card tile 0-3 + 0.5 if it survives on bare soil
-      const tile = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); tuft.setAttribute('iTuft', tile);
-      const tm = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
-      const u = uv();
-      const iT = attribute('iTuft', 'vec4') as unknown as ReturnType<typeof vec4>;
-      const tuv = vec2(u.x.add(floor(iT.w)).div(4), u.y);
-      // the same wear field as the ground under it: on bare soil only the kept clumps stand, trodden short, splayed and straw-yellow
-      const tw = iT.y.mul(0.92).add(mx_noise_float(vec3(iT.x.mul(0.33), 21.3, iT.z.mul(0.33))).mul(0.7)).add(mx_noise_float(vec3(iT.x.mul(1.35), 4.7, iT.z.mul(1.35))).mul(0.28));
-      const trod = WORN_OLD ? float(0) : varying(smoothstep(0.5, 0.95, tw)), kept = fract(iT.w).greaterThan(0.25).select(float(1), float(0));
-      const tx = texture(tex.tuft, tuv);
-      // per-tuft colour: some yellowed and dry, some darker and lush (noise in world space)
-      const tv = mx_noise_float(vec3(positionWorld.x.mul(0.4), 5.5, positionWorld.z.mul(0.4)));
-      tm.colorNode = LEAF_OLD ? tx.rgb.mul(mix(vec3(0.7, 0.72, 0.5), vec3(1.0, 0.86, 0.45), smoothstep(0.0, 0.6, tv)))
-        : natural(tx.rgb, 'tuft').mul(mix(vec3(0.62, 0.66, 0.66), vec3(0.95, 0.8, 0.62), smoothstep(0.0, 0.6, tv)));
-      const green = tm.colorNode as unknown as ReturnType<typeof vec3>;
-      tm.colorNode = mix(green, vec3(1.12, 1.0, 0.62).mul(dot(green, vec3(0.2126, 0.7152, 0.0722))).mul(1.6), trod.mul(0.65)); // dry straw, a little green left
-      // fade over the last 3 m of the radius (no pop-in at the edge, oversight)
-      tm.opacityNode = tx.a.mul(smoothstep(float(R), float(R - 3), length(positionWorld.xz.sub(cameraPosition.xz))));
-      tm.colorNode = (tm.colorNode as unknown as ReturnType<typeof vec3>).mul(soak(0.8));
-      tm.emissiveNode = skyFill(tm.colorNode as TslNode) as never;
-      applyLampLight(tm as never);
+    if (R > 0) {
+      const g2 = new THREE.InstancedBufferGeometry(), at: number[] = [], in3: number[] = [], rb = (k: number, s: number) => hash1(k * 1.37 + s * 11.3, k * 0.71 - s * 5.9);
+      // aBlade: foot in the patch (-0.5..0.5), chance, corner (-1, 1 the foot, 0 the tip) · aTrio: what three blades share when they are a clover leaf: its place, and the blade's third of the turn
+      for (let k = 0; k < BLADES; k++) { const t = Math.floor(k / 3), x = rb(k, 1) - 0.5, z = rb(k, 2) - 0.5; for (const c of [-1, 1, 0]) { at.push(x, z, rb(k, 3), c); in3.push(rb(t, 4) - 0.5, rb(t, 5) - 0.5, (k % 3) * 2.0944 + rb(t, 6) * 6); } }
+      g2.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(BLADES * 9), 3)); g2.setAttribute('aBlade', new THREE.Float32BufferAttribute(at, 4)); g2.setAttribute('aTrio', new THREE.Float32BufferAttribute(in3, 3));
+      const cap = Math.ceil(Math.PI * (R + 1) * (R + 1) / (PATCH * PATCH)) + 3200, ib = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * 8), 8);
+      // iPatch: x, z, closeness to the lawn's edge (press above; -9 off the lawn), kind (0 grass, 1 clover, 2 a weed in a joint, 3 rank grass at a fence) · iPatch2: ground, height, turn, size
+      g2.setAttribute('iPatch', new THREE.InterleavedBufferAttribute(ib, 4, 0)); g2.setAttribute('iPatch2', new THREE.InterleavedBufferAttribute(ib, 4, 4)); g2.instanceCount = 0;
+      const tm = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide }), vT = varyingProperty('vec4', 'vBladeT') as any, vF = varyingProperty('vec2', 'vBladeF') as any;
+      tm.positionNode = Fn(() => {
+        const B = attribute('aBlade', 'vec4') as any, T3 = attribute('aTrio', 'vec3') as any, A = attribute('iPatch', 'vec4') as any, C = attribute('iPatch2', 'vec4') as any;
+        const clover = step(abs(A.w.sub(1)), 0.5), tip = float(1).sub(abs(B.w)), ca = cos(C.z), sa = sin(C.z), l = mix(B.xy, T3.xy, clover).mul(C.w), foot = vec2(A.x.add(l.x.mul(ca)).add(l.y.mul(sa)), A.y.add(l.y.mul(ca)).sub(l.x.mul(sa))).toVar();
+        const d = length(foot.sub(cameraPosition.xz)), rnd = B.z, r2 = fract(rnd.mul(91.7)), r3 = fract(rnd.mul(47.3));
+        // worn as the ground below is worn (wearAt, above): a blade in ten holds on in the bare places, short and dry
+        const bareHere = wearAt(foot, A.z, true), lives = step(bareHere, r2.mul(0.95).add(0.06)), rank = step(1.5, A.w);
+        const far1 = smoothstep(float(R), float(R * 0.66), d), h = C.y.mul(r3.mul(0.6).add(0.55)).mul(mix(float(1), float(0.6), bareHere)).mul(far1).mul(lives.max(rank));
+        const ang = rnd.mul(43.9), side = vec2(cos(ang), sin(ang)), lean = vec2(sin(ang.mul(1.7)), cos(ang.mul(1.7))), wide = mix(float(0.0021), float(0.0062), smoothstep(1.5, float(R), d)).mul(r2.mul(0.5).add(0.75)).mul(rank.mul(0.6).add(1));
+        const air: any = wind ? sin((wind.time as never as ReturnType<typeof float>).mul(2.6).add(foot.x.mul(1.1)).add(foot.y.mul(0.7))).mul(0.12).mul(wind.wind as never as ReturnType<typeof float>).add(0.1) : float(0.1);
+        const blade: any = (vec3 as any)((foot.x as any).add(side.x.mul(B.w).mul(wide)).add(lean.x.mul(tip).mul(h).mul(r2.mul(0.75).add(air))), C.x.add(h.mul(tip)), foot.y.add(side.y.mul(B.w).mul(wide)).add(lean.y.mul(tip).mul(h).mul(r2.mul(0.75).add(air))));
+        // a clover leaf: three wedges, points together, lying in the grass
+        const out: any = T3.z, rim2: any = vec2(cos(out.add(B.w.mul(0.5))), sin(out.add(B.w.mul(0.5)))).mul(tip.oneMinus()).mul(0.0125).mul(far1).mul(lives), leaf: any = (vec3 as any)((foot.x as any).add(rim2.x), C.x.add(C.y.mul(0.62).mul(far1).mul(fract(T3.x.mul(77)).mul(0.5).add(0.6))).add(tip.oneMinus().mul(0.003)), foot.y.add(rim2.y));
+        vT.assign(vec4(foot.x, foot.y, mix(tip, float(0.75), clover), rnd)); vF.assign(vec2(clover, bareHere.max(rank.mul(0.25))) as any);
+        return mix(blade, leaf, clover);
+      })();
+      const foot = vT.xy, own = fract(vT.w.mul(17.3)), c0 = natural(texture(tex.lawn, foot.div(2.7)).rgb, 'lawn').mul(relLum(texture(tex.lawn, foot.div(11.3).add(0.37)).rgb, 'lawn')).mul(TURF).mul(sin(foot.x.mul(0.9).add(foot.y.mul(1.1))).mul(0.5).add(0.5).mul(0.08).add(0.96));
+      // dark at the foot where blades shade each other, pale at the tip; one in six is dry
+      const green = mix(c0.mul(1.12), vec3(0.052, 0.098, 0.038), vF.x.mul(0.75)).mul(mix(float(0.5), float(1.42), vT.z)).mul(own.mul(0.5).add(0.78)), dryB = step(fract(vT.w.mul(71.9)), vF.y.mul(0.5).add(0.13)).mul(vF.x.oneMinus());
+      tm.colorNode = mix(green, vec3(0.2, 0.172, 0.1).mul(mix(float(0.65), float(1.25), vT.z)), dryB).mul(soak(0.8));
+      tm.emissiveNode = skyFill(tm.colorNode as TslNode) as never; applyLampLight(tm as never);
       tm.normalNode = normalize(cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz); // lit like the lawn they stand in
-      // shrink toward the radius edge (no pop), sway the tips
-      // positionLocal is already instanced (world, the mesh sits at the origin): don't read positionWorld inside positionNode
-      const P = positionLocal, rawY = attribute('position', 'vec3').y;
-      const d = length(P.xz.sub(cameraPosition.xz));
-      const grow = smoothstep(float(R), float(R * 0.6), d);
-      const sway = wind ? sin((wind.time as never as ReturnType<typeof float>).mul(2.1).add(P.x.mul(0.7)).add(P.z.mul(0.5))).mul(0.05).mul(wind.wind as never as ReturnType<typeof float>).mul(u.y) : float(0);
-      const stand = grow.mul(mix(float(1), kept.mul(0.45), trod)), splay = rawY.mul(trod).mul(kept).mul(0.55), la = iT.x.mul(37.7).add(iT.z.mul(19.3));
-      tm.positionNode = vec3(P.x.add(sway.mul(float(1).sub(trod))).add(sin(la).mul(splay)), P.y.sub(rawY.mul(float(1).sub(stand))), P.z.add(sin(la.add(1.57)).mul(splay)));
-      this.tufts = new THREE.InstancedMesh(tuft, tm, cap);
-      this.tufts.count = 0; this.tufts.frustumCulled = false; this.tufts.receiveShadow = true; this.tufts.name = 'vegetation:tufts';
-      this.root.add(this.tufts);
+      const mesh = new THREE.Mesh(g2, tm); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'vegetation:tufts'; mesh.visible = false; this.tufts = mesh; this.blades = ib; this.root.add(mesh);
     }
   }
 
-  /** re-scatter tufts around the camera when it has moved a couple of metres */
+  /** lay the grass out again round the camera when it has moved a meter */
   update(cam: THREE.Vector3) {
-    const t = this.tufts; if (!t) return;
-    if (Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < 2) return;
-    this.last.copy(cam);
-    const R = TUFT_RADIUS[this.quality], S = 0.4, tile = t.geometry.getAttribute('iTuft') as THREE.InstancedBufferAttribute;
-    let n = 0; const up = new THREE.Vector3(0, 1, 0);
-    const x0 = Math.floor((cam.x - R) / S), x1 = Math.ceil((cam.x + R) / S), z0 = Math.floor((cam.z - R) / S), z1 = Math.ceil((cam.z + R) / S);
-    for (let i = x0; i <= x1 && n < tile.count; i++) for (let j = z0; j <= z1 && n < tile.count; j++) {
-      const h = hash1(i, j); if (WORN_OLD && h < 0.35) continue; // gaps
-      const x = (i + hash1(j, i)) * S, z = (j + hash1(i * 3, j * 7)) * S;
-      if (Math.hypot(x - cam.x, z - cam.z) > R || !this.lawnAt(x, z)) continue;
-      const td = this.trunks.size ? this.trunkDist(x, z) : 99;
-      const nearWalk = !this.lawnAt(x + 1.5, z) || !this.lawnAt(x - 1.5, z) || !this.lawnAt(x, z + 1.5) || !this.lawnAt(x, z - 1.5);
-      let keep = false;
-      if (WORN_OLD) {
-        // trampled: thin out within ~1.5 m of a walk (the lawn edge is trodden bare)
-        if (nearWalk && h < 0.8) continue;
-        if (td < 0.95 || (td < 1.5 && h < 0.75)) continue; // dirt ring under the trunk
-      } else {
-        // survivors on trodden soil: a few uneven clumps, mostly where feet don't fall (trunk feet, bench legs, the kerb line)
-        const clump = vnoise(x * 0.8 + 40, z * 0.8) * 0.65 + vnoise(x * 2.1, z * 2.1 + 90) * 0.35;
-        const kerb = nearWalk && (!this.lawnAt(x + 0.5, z) || !this.lawnAt(x - 0.5, z) || !this.lawnAt(x, z + 0.5) || !this.lawnAt(x, z - 0.5));
-        keep = clump > (td < 1.9 || this.benchNear(x, z, 0.7) ? 0.5 : kerb ? 0.62 : 0.76) && h > 0.12;
-        if (!keep) {
-          if (h < 0.35 || (nearWalk && h < 0.8) || td < 1.5) continue;
-          const v = vnoise(x * 0.33, z * 0.33); if (v > 0.6 && h < 0.5 + (v - 0.6) * 1.6) continue; // thin, patchy stand
-          if (vnoise(x * 0.9 + 11, z * 0.9) < 0.42) continue; // they stand in drifts, not one by one
-        } else if (td < 0.75) continue; // inside the root flare
-      }
-      const sc = WORN_OLD ? 0.6 + h * 0.7 : 0.55 + h * 0.4;
-      this.m.compose(this.p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.02, z), this.q.setFromAxisAngle(up, h * 40), this.s.set(sc, sc * (0.7 + hash1(x, z) * 0.6), sc));
-      t.setMatrixAt(n, this.m); tile.setXYZW(n, x, 1 - smooth01((this.edgeAt(x, z) - 0.55) / 0.45), z, Math.floor(hash1(z, x) * 4) + (keep ? 0.5 : 0)); n++;
+    const t = this.tufts, ib = this.blades; if (!t || !ib) return;
+    if (Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < 1) return;
+    this.last.copy(cam); const R = TUFT_RADIUS[this.quality], S = PATCH, A = ib.array as Float32Array, cap = A.length / 8; let n = 0;
+    const put = (x: number, z: number, press: number, kind: number, tall: number, size: number, dy: number) => { if (n < cap) A.set([x, z, press, kind, heightAt(x, z) + CURB_HEIGHT + dy, tall, hash1(x * 7, z) * 40, size], n++ * 8); };
+    const near = (x: number, z: number) => 1 - smooth01((this.edgeAt(x, z) - 0.55) / 0.45);
+    for (let i = Math.floor((cam.x - R) / S); i <= (cam.x + R) / S; i++) for (let j = Math.floor((cam.z - R) / S); j <= (cam.z + R) / S; j++) {
+      const x = (i + 0.5) * S, z = (j + 0.5) * S; if (Math.hypot(x - cam.x, z - cam.z) > R + S || !this.lawnAt(x, z)) continue;
+      const td = this.trunks.size ? this.trunkDist(x, z) : 99, h = hash1(i, j); if (td < 0.7 || (td < 1.7 && h > (td - 0.7) * 0.9)) continue; // bare round a trunk, where dogs and roots leave nothing
+      const v = vnoise(x * 0.7 + 31, z * 0.7), cl = vnoise(x * 0.45 + 7, z * 0.45 + 63) > 0.66 && h < 0.55 ? 1 : 0, leg = this.benchNear(x, z, 0.5);
+      put(x, z, leg ? 0 : near(x, z), cl, (0.028 + 0.03 * v) * (leg ? 1.7 : 1), S * 1.25, 0.028);
     }
-    // joint weeds: tiny tufts on the walks near their edges, in patches (feet grind out the middle)
-    const jx0 = Math.floor((cam.x - JR) / JS), jx1 = Math.ceil((cam.x + JR) / JS), jz0 = Math.floor((cam.z - JR) / JS), jz1 = Math.ceil((cam.z + JR) / JS);
-    for (let i = jx0; i <= jx1 && n < tile.count; i++) for (let j = jz0; j <= jz1 && n < tile.count; j++) {
-      const x = (i + hash1(j + 5, i)) * JS, z = (j + hash1(i + 9, j * 3)) * JS;
-      if (Math.hypot(x - cam.x, z - cam.z) > JR || !this.walkAt(x, z)) continue;
-      const patch = hash1(Math.floor(x / 1.5), Math.floor(z / 1.5) + 77);
-      const edge = !this.walkAt(x + 0.8, z) || !this.walkAt(x - 0.8, z) || !this.walkAt(x, z + 0.8) || !this.walkAt(x, z - 0.8);
-      const h = hash1(i * 5, j * 11);
-      if (h > (edge ? 0.3 : 0.035) * (patch > 0.45 ? 1 : 0.15)) continue;
-      const sc = 0.22 + hash1(z, i) * 0.2;
-      this.m.compose(this.p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.015, z), this.q.setFromAxisAngle(up, h * 60), this.s.set(sc, sc * 1.2, sc));
-      t.setMatrixAt(n, this.m); tile.setXYZW(n, x, -9, z, Math.floor(hash1(x, z) * 4)); n++;
+    // weeds in the joints of the walks near their edges, in patches (feet grind out the middle)
+    for (let i = Math.floor((cam.x - JR) / JS); i <= (cam.x + JR) / JS; i++) for (let j = Math.floor((cam.z - JR) / JS); j <= (cam.z + JR) / JS; j++) {
+      const x = (i + hash1(j + 5, i)) * JS, z = (j + hash1(i + 9, j * 3)) * JS; if (Math.hypot(x - cam.x, z - cam.z) > JR || !this.walkAt(x, z)) continue;
+      const patch = hash1(Math.floor(x / 1.5), Math.floor(z / 1.5) + 77), edge = !this.walkAt(x + 0.8, z) || !this.walkAt(x - 0.8, z) || !this.walkAt(x, z + 0.8) || !this.walkAt(x, z - 0.8);
+      if (hash1(i * 5, j * 11) > (edge ? 0.3 : 0.035) * (patch > 0.45 ? 1 : 0.15)) continue; put(x, z, -9, 2, 0.03 + hash1(z, i) * 0.025, 0.05, 0.015);
     }
-    // rail-base weeds within the tuft radius
+    // what the mower misses at the feet of the hoop fences
     for (let gx = Math.floor((cam.x - R) / 20); gx <= Math.floor((cam.x + R) / 20); gx++) for (let gz = Math.floor((cam.z - R) / 20); gz <= Math.floor((cam.z + R) / 20); gz++) {
-      const pts = this.railWeeds.get(`${gx},${gz}`); if (!pts) continue;
-      for (let i = 0; i < pts.length && n < tile.count; i += 4) {
-        const x = pts[i], z = pts[i + 1]; if (Math.hypot(x - cam.x, z - cam.z) > R) continue;
-        const sc = pts[i + 2];
-        this.m.compose(this.p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.01, z), this.q.setFromAxisAngle(up, pts[i + 3]), this.s.set(sc, sc * (WORN_OLD ? 1.6 : 1.15), sc));
-        // feet and dogs reach the hoops too: on bare soil a third survives, short and yellow, like the clumps above
-        t.setMatrixAt(n, this.m); tile.setXYZW(n, x, WORN_OLD ? -9 : 1 - smooth01((this.edgeAt(x, z) - 0.55) / 0.45), z, Math.floor(hash1(z, x) * 4) + (vnoise(x * 1.3 + 17, z * 1.3) > 0.58 ? 0.5 : 0)); n++;
-      }
+      const pts = this.railWeeds.get(`${gx},${gz}`); if (pts) for (let i = 0; i < pts.length; i += 4) if (Math.hypot(pts[i] - cam.x, pts[i + 1] - cam.z) < R) put(pts[i], pts[i + 1], near(pts[i], pts[i + 1]), 3, 0.09 + pts[i + 2] * 0.12, 0.16, 0.01);
     }
-    t.count = n; t.instanceMatrix.needsUpdate = true; tile.needsUpdate = true;
+    (t.geometry as THREE.InstancedBufferGeometry).instanceCount = n; t.visible = n > 0; ib.clearUpdateRanges(); ib.addUpdateRange(0, n * 8); ib.needsUpdate = true;
   }
 
   get draws() { return this.root.children.filter((c) => c.visible && (!(c as THREE.InstancedMesh).isInstancedMesh || (c as THREE.InstancedMesh).count > 0)).length; }
-  get tuftCount() { return this.tufts?.count ?? 0; }
+  get tuftCount() { return (this.tufts?.geometry as THREE.InstancedBufferGeometry | undefined)?.instanceCount ?? 0; }
 }

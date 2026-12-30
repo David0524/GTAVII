@@ -36,6 +36,10 @@ interface Pile { mat: THREE.Material; key: string; shapes: THREE.BufferGeometry[
 /** full-detail furniture radius (m); ?vegdressold: one detail level to the edge of the radius, all casting (A/B) */
 const NEAR_M = 25, DRESS_OLD = typeof location !== 'undefined' && location.search.includes('vegdressold');
 
+/** the rows along Madison Square's paths (tools/vegetation/benches.ts), beside parks.json's own */
+let rows: Promise<number[][]> | null = null;
+export const benchRows = () => (rows ??= fetch(`${import.meta.env.BASE_URL}vegetation/benches.json`).then((r) => r.json()).then((d) => d.benches as number[][]).catch(() => []));
+
 export class ParkDressing {
   readonly root = new THREE.Group();
   dressed = false;
@@ -56,7 +60,7 @@ export class ParkDressing {
     if (!lp || !lm || !ln) return; // kit not merged yet: the engine's Parks furniture stays
     const [P, M, N] = await Promise.all([lp(), lm(), ln()]) as [any, any, any]; // eslint-disable-line @typescript-eslint/no-explicit-any
     if (!P.buildPlacedProps) return;
-    const data = await fetch(`${dataBase}parks.json`).then((r) => r.json());
+    const data = await fetch(`${dataBase}parks.json`).then((r) => r.json()); data.benches = [...(data.benches ?? []), ...await benchRows()];
     const lod = this.quality === 'ultra' ? 0 : this.quality === 'low' ? 2 : 1;
     const y = (x: number, z: number) => heightAt(x, z) + CURB_HEIGHT;
     const ctx = { lampE: float(0), lightsOn: lightsOn ?? float(0), simpleGlass: lod === 2 };

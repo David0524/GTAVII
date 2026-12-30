@@ -22,8 +22,11 @@ export interface MeshData {
   position: Float32Array; normal: Float32Array; uv: Float32Array;
   windA: Float32Array; windB: Float32Array; index: Uint32Array;
 }
+export const SPRAY = 17;
 export interface TreeMesh {
   bark: MeshData; leaves: MeshData;
+  /** SPRAY numbers a leaf card: foot, size · the way it grows, its limb's phase · face, its twig's phase · twig, foot to twig, foot to limb (NearLeaves.ts) */
+  sprays: number[];
   /** bounds: crown centre (for impostors/sphere normals), radius and height */
   bounds: { cx: number; cy: number; cz: number; r: number; h: number; w: number };
   stats: { nodes: number; tips: number; chains: number; barkTris: number; leafTris: number; cards: number };
@@ -324,6 +327,7 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
   const hole = crownHoles(sp, seed, cc);
   // ---- leaves: cluster cards on twig nodes
   const leaves = new Builder(), rand1 = rand, rand2 = rng(seed * 131 + 7);
+  const sprays: number[] = [], hypot3 = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   let cards = 0;
   const scale = 1 / Math.sqrt(lod.leafKeep);
   for (let i = 0; i < nodes.length; i++) {
@@ -355,6 +359,7 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
       const c0 = add(foot, mul(tv, hh * 0.94 + (limb ? n.r * 0.6 : 0)));
       const tile = Math.floor(rand() * 4), tu0 = (tile % 2) * 0.5, tv0 = Math.floor(tile / 2) * 0.5;
       const wA = [pa[0], pa[1], pa[2], phA], wB = [twig[0], twig[1], twig[2], rand() * 6.283];
+      sprays.push(foot[0], foot[1], foot[2], s, tv[0], tv[1], tv[2], phA, cn[0], cn[1], cn[2], wB[3], twig[0], twig[1], twig[2], hypot3(foot, twig), hypot3(foot, pa));
       const base = leaves.pos.length / 3;
       // the card is the cluster's hull (a 6-gon fitted to the atlas tile, tools/vegetation/hulls.py), not the full quad:
       // ~half the fragments rasterised and discarded (leaf overdraw was the top vegetation cost, profile 2026-12-17)
@@ -373,7 +378,7 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
   const tips = nodes.filter((n) => !n.children.length).length;
   const w = Math.max(maxX - minX, maxZ - minZ);
   return {
-    bark: bark.done(), leaves: leaves.done(),
+    bark: bark.done(), leaves: leaves.done(), sprays,
     bounds: { cx: cc[0], cy: cc[1], cz: cc[2], r: Math.hypot(w / 2, maxY / 2) + sp.card, h: maxY + sp.card * 0.5, w: w + sp.card },
     stats: { nodes: nodes.length, tips, chains: chains.length, barkTris, leafTris: leaves.idx.length / 3, cards },
   };

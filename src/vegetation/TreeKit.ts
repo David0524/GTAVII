@@ -12,7 +12,7 @@ import * as THREE from 'three/webgpu';
 import {
   sign, cameraViewMatrix, positionLocal, attribute, uniform, vec3, vec4, float, sin, cos, texture, uv, mix, dot, max, pow, normalize,
   cameraPosition, positionWorld, smoothstep, mx_noise_float, length, clamp, dFdx, dFdy, log2, normalMap, vec2, normalLocal, normalViewGeometry, positionView, cross, abs,
-  Fn, If, int, ivec2, textureLoad, uniformArray, varyingProperty, batchIndirectIndex,
+  Fn, If, int, ivec2, textureLoad, uniformArray, varyingProperty, batchIndirectIndex, step,
 } from 'three/tsl';
 import { FORMS, SPECIES, STREET_FORMS, YOUNG_FORMS, type Species } from './gen/species';
 import { lodFor, buildTree, unpackSkeleton, LOD0, LOD1, LOD0_FULL_BARK, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
@@ -30,6 +30,8 @@ function abOpts(o: LodOpts, lod: string): LodOpts {
   const q = location.search;
   return { ...o, ...(q.includes('vegquads') ? { hullK: 0 as const } : {}), ...(lod === 'lod0' && q.includes('vegbark=full') ? LOD0_FULL_BARK : {}) };
 }
+/** eye the near leaves were last laid out for, and how far they reach (0: none) */
+export const nearLeaves = frameUniform(new THREE.Vector4(0, 0, 0, 0)) as never as ReturnType<typeof vec4>;
 export const vegUniforms = {
   time: frameUniform(0), wind: frameUniform(1),
   sunDir: frameUniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: frameUniform(new THREE.Color(1, 0.95, 0.85)), skyColor: frameUniform(new THREE.Color(0.6, 0.64, 0.77)),
@@ -208,10 +210,10 @@ export class TreeKit {
   }
 
   /** trees: 2 texels a tree, (yaw, height scale, width scale, species) and (phase, tint, girth, form); tree number = batch index */
-  materials(trees: THREE.DataTexture) { return (this.mats ??= this.makeMaterials(trees)); }
+  materials(trees: THREE.DataTexture, places?: THREE.DataTexture) { return (this.mats ??= this.makeMaterials(trees, places)); }
 
   /** One bark, one leaf and one far-leaf material for all species: numbers come from the SP_ tables, scans from the arrays. */
-  private makeMaterials(trees: THREE.DataTexture) {
+  private makeMaterials(trees: THREE.DataTexture, places?: THREE.DataTexture) {
     const U = vegUniforms;
     // per tree. Vertex stage: read by batch index, which three sets just before positionNode runs; the fragment stage gets them as
     // varying properties written there (a plain varying would be evaluated before the index is known)
@@ -286,7 +288,7 @@ export class TreeKit {
     const mip = log2(max(dUV, 1)).max(0);
     // cards seen edge-on smear (anisotropic mips, sliver triangles): fade them out by the true face normal
     const faceN = normalize(cross(dFdx(positionView), dFdy(positionView)));
-    const edge = smoothstep(0.08, 0.3, abs(dot(faceN, normalize(positionView))));
+    const edge = smoothstep(0.17, 0.4, abs(dot(faceN, normalize(positionView))));
     // mid-distance breakup (oversight: "cotton-ball" crowns at 20-60 m): a gentle boost only, so sky gaps survive the mips
     const alpha = tx.a.mul(float(1).add(mip.mul(0.14))).mul(edge);
     leaf.maskShadowNode = alpha.greaterThan(0.5);
@@ -322,7 +324,12 @@ export class TreeKit {
     const glow = albedo.mul(LEAF_OLD ? vec3(1) : mix(vec3(0.72, 1.0, 0.44), vec3(1.0, 1.08, 0.34), outer)).mul(U.sunColor).mul(back).mul(outer.mul(outer).mul(outer));
     // and sky light through the crown: leaf masses overhead whose bent normals face down went black
     leaf.emissiveNode = TRANS_OLD ? glow : glow.add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4))).add(leafShine(faceN).mul(outer));
-    leaf.positionNode = Fn(() => { passOn(); return positionLocal.add(toInstance(windOffset(true))); })();
+    // cards of the sprays that stand as real leaves round the camera (NearLeaves.ts) fold up to a point: by the place of their twig, the same for every corner
+    leaf.positionNode = Fn(() => {
+      passOn(); const out = positionLocal.add(toInstance(windOffset(true))); if (!places) return out;
+      const root = textureLoad(places, ivec2(id, 0)).xyz, twig = root.add(toInstance(wb.xyz)), near = step(length(twig.sub(nearLeaves.xyz)), nearLeaves.w).mul(step(0.5, abs(vA.w.sub(2))));
+      return mix(out, twig, near);
+    })();
     const dbg = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegdbg') : null;
     if (dbg === 'albedo') { leaf.colorNode = vec3(0); leaf.emissiveNode = tx.rgb; }
     if (dbg === 'nonormal') leaf.normalNode = null;

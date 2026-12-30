@@ -34,7 +34,7 @@ export class SurfaceRoots {
   /** trees: [x, z, h, crownR, kind]; park trees only (h >= 13) */
   /** trees: [x, z, h, crownR, kind]; park trees only (h >= 13). onSoil: lawn/bed test, so roots never cross a rail,
    *  walk or curb (edge trees try 16 yaws per template and go without roots when none keeps every root on soil) */
-  build(trees: number[][], bark: THREE.Texture, view: ViewSet, onSoil: (x: number, z: number) => boolean = () => true) {
+  build(trees: number[][], bark: THREE.Texture, view: ViewSet, onSoil: (x: number, z: number) => boolean = () => true, girth?: Map<string, number>) {
     const tpl = [0, 1].map((v) => SurfaceRoots.template(v, SEG[this.quality]));
     const up = new THREE.Vector3(0, 1, 0), w = new THREE.Vector3();
     const fits = (x: number, z: number, v: number, yaw: number, s: number) => tpl[v].pts.every((pt) => { w.copy(pt).multiplyScalar(s).applyAxisAngle(up, yaw); return onSoil(x + w.x, z + w.z); });
@@ -42,7 +42,7 @@ export class SurfaceRoots {
       if (h < 13) continue;
       const hs = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
       // trunk base radius ~0.18-0.42 m from height; the template is built for a 0.3 m trunk
-      const rt = Math.min(0.42, Math.max(0.18, 0.012 * h + 0.06)), s = rt / 0.3;
+      const rt = Math.min(0.8, Math.max(0.18, girth?.get(`${x},${z}`) ?? 0.012 * h + 0.06)), s = rt / 0.3; // the drawn trunk's own radius at the ground
       let pick: [number, number] | null = null;
       for (let k = 0; k < 16 && !pick; k++) {
         const yaw = (hs + k / 16) * Math.PI * 2, v = (k + (hs < 0.5 ? 0 : 1)) % 2;
@@ -57,7 +57,7 @@ export class SurfaceRoots {
     const tip = attribute('tip', 'float'); // 0 at the trunk .. 1 at the buried end
     // the bark's pattern, not its hue: soiled grey-brown that sits with any species' trunk base
     const b = vec3(0.42, 0.35, 0.28).mul(dot(texture(bark, uv()).rgb, vec3(0.2126, 0.7152, 0.0722)).mul(1.1));
-    const soil = vec3(0.075, 0.06, 0.045);
+    const soil = vec3(0.145, 0.118, 0.087);
     const grime = smoothstep(0.35, 1.0, tip.add(mx_noise_float(vec3(positionWorld.x.mul(3), 1.7, positionWorld.z.mul(3))).mul(0.25)));
     // underside and lower flanks pick up soil too (the root sits in the dirt)
     const low = smoothstep(0.06, 0.0, attribute('position', 'vec3').y.sub(attribute('gy', 'float')));
@@ -65,7 +65,7 @@ export class SurfaceRoots {
     applyLampLight(mat as never);
     this.items.sort((a, b) => a.v - b.v); // equal shapes side by side
     const mats = new Float32Array(this.items.length * 16);
-    this.items.forEach((it, i) => { this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.sc.set(it.s, it.s, it.s)).toArray(mats, i * 16); this.tris += tpl[it.v].g.index!.count / 3; });
+    this.items.forEach((it, i) => { this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.sc.set(it.s, Math.min(it.s, 1.15), it.s)).toArray(mats, i * 16); this.tris += tpl[it.v].g.index!.count / 3; });
     this.batch = new TreeBatch('vegetation:roots', tpl.map((t) => t.g), Uint8Array.from(this.items, (it) => it.v), mats, mat, view);
     this.batch.castShadow = this.quality === 'ultra' || this.quality === 'high'; this.root.add(this.batch);
   }
@@ -75,11 +75,11 @@ export class SurfaceRoots {
     const rnd = mul(seed * 31 + 11);
     const pos: number[] = [], nrm: number[] = [], uvs: number[] = [], tip: number[] = [], gy: number[] = [], idx: number[] = [];
     const pts: THREE.Vector3[] = []; // root centre-line samples (plus a width margin), for the soil test
-    const nRoots = 4 + (seed % 2);
+    const nRoots = 6 + (seed % 2);
     let a0 = rnd() * 6.28;
     for (let r = 0; r < nRoots; r++) {
       a0 += (6.28 / nRoots) * (0.45 + rnd() * 1.1); // uneven spacing: no star
-      const len = 0.8 + rnd() * 1.1, w0 = 0.12 + rnd() * 0.1, h0 = 0.16 + rnd() * 0.12, bend = (rnd() - 0.5) * 0.7, ph = rnd() * 6.28;
+      const len = 0.8 + rnd() * 1.1, w0 = 0.06 + rnd() * 0.085, h0 = 0.09 + rnd() * 0.13, bend = (rnd() - 0.5) * 0.7, ph = rnd() * 6.28;
       const base = pos.length / 3;
       for (let j = 0; j <= nl; j++) {
         const t = j / nl, d = 0.12 + t * len, a = a0 + bend * t + 0.07 * Math.sin(t * 6 + ph);
