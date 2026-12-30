@@ -128,7 +128,7 @@ for o, m in zip(chunks, mats): o.matrix_world = m
 bpy.data.objects.remove(pl0); bpy.data.objects.remove(wall); bpy.data.objects.remove(egg_block)
 keep = [o for o in chunks if math.hypot(o.matrix_world.translation.x, o.matrix_world.translation.y) < .100 and o.matrix_world.translation.z > 0 and o.matrix_world.translation.x > .012]; print('potato pieces', len(keep), [tuple(round(v, 3) for v in o.matrix_world.translation) for o in chunks[:4]])
 for o in keep:
-    o.data.transform(o.matrix_world); o.matrix_world.identity(); rm = o.modifiers.new('r', 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = .0008; sm = o.modifiers.new('m', 'SMOOTH'); sm.factor = .5; sm.iterations = 24; t = bpy.data.textures.new('t', 'CLOUDS'); t.noise_scale = .0060; dp = o.modifiers.new('d', 'DISPLACE'); dp.texture = t; dp.texture_coords = 'GLOBAL'; dp.strength = .0016; dp.mid_level = .5          # an even skin first: corners wear round without folding over
+    o.data.transform(o.matrix_world); o.matrix_world.identity(); rm = o.modifiers.new('r', 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = .0008; sm = o.modifiers.new('m', 'SMOOTH'); sm.factor = .5; sm.iterations = 70; t = bpy.data.textures.new('t', 'CLOUDS'); t.noise_scale = .0052; dp = o.modifiers.new('d', 'DISPLACE'); dp.texture = t; dp.texture_coords = 'GLOBAL'; dp.strength = .0030; dp.mid_level = .5; t2 = bpy.data.textures.new('t2', 'CLOUDS'); t2.noise_scale = .0017; d2 = o.modifiers.new('d2', 'DISPLACE'); d2.texture = t2; d2.texture_coords = 'GLOBAL'; d2.strength = .0009; d2.mid_level = .5          # an even skin first: corners wear round without folding over
 def spuds():
     dg = bpy.context.evaluated_depsgraph_get(); bm = bmesh.new()
     for o in keep: me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bm.from_mesh(me)
@@ -166,6 +166,9 @@ for r in range(len(box)):
     for d_ in [ax_[2] * rl.choice([-1, 1])] + [ax_[1] * rl.choice([-1, 1])] * (rl.random() < .8) + [ax_[2] * rl.choice([-1, 1])] * (rl.random() < .4): lay[own] = np.maximum(lay[own], smooth(.62, .86, nm[own] @ d_))
 fry = np.clip(lay * (.46 + .55 * f1) + smooth(.49, .56, pt) * .75 + smooth(.50, .85, f1 * .5 + piece * .5) * .45 + (f2 - .5) * .45, 0, 1); used = abs(pos).sum(2) < .6
 pc = L(np.ones((1024, 1024, 3)) * C(236, 196, 104), C(214, 146, 52), smooth(.05, .5, fry)); pc = L(pc, C(150, 82, 26), smooth(.42, .82, fry)); pc = L(pc, C(98, 50, 18), smooth(.80, 1.05, fry + (f3 - .5) * .22) * .75); pc *= (1.05 - .22 * f3 * f2 - .10 * f2)[..., None]; pc = L(pc, C(196, 92, 30), smooth(.55, .8, n3d(pos, .013, 21)) * .60 * (1 - .5 * fry)); pc *= (.86 + .30 * n3d(pos, .017, 27))[..., None]; pap = (f3 > .82) & (n3d(pos, .008, 22) > .38); pc = L(pc, C(176, 44, 12), pap * .9); pc = L(pc, C(40, 30, 22), ((n3d(pos, .0005, 9) > .975) * .8)); save_png(f'{out}/homefries.png', pc)
+def fat(P, fv):
+    """fat stands in patches on the fried sides; cut potato is dull"""
+    n = np.sin(P[:, 0] * 410 + 2 * np.sin(P[:, 1] * 170)) * np.sin(P[:, 1] * 360 + P[:, 2] * 290 + 1) + .5 * np.sin(P[:, 0] * 900 + P[:, 2] * 700); return np.clip(.20 + .22 * fv + .42 * smooth(.25, .75, n) * (.35 + .65 * fv), .12, .88)
 fryv = lambda o: sample(fry[..., None], uvs(o))
 
 # ---------------------------------------------------------------- onion: limp browned slivers through the potatoes
@@ -216,7 +219,7 @@ for name, st in STAGE.items():
         o = []
         if has_egg: eg, x, y = eggs(m_egg); w, s_ = egg_props(x, y); o.append((eg, (0, .5, .25), w, s_))
         hv = halves(t_bread); o += [(hv[k], (.25, .5, .25), butter(hv[k]), .22) for k in st['toast']]; [bpy.data.objects.remove(hv[k]) for k in (0, 1) if k not in st['toast']]
-        frac = 1 if st['spuds'] is None else len(st['spuds']) / len(hi_c); sp = decimated(base_sp, max(20, int(t_spud * frac))); fv = np.zeros(len(sp.data.vertices)); fv[loops(sp)] = sample(fry[..., None], uvs(sp))[:, 0]; o.append((sp, (0, .75, .25), np.clip(.66 - .26 * fv, .2, 1), .35 - .25 * fv))
+        frac = 1 if st['spuds'] is None else len(st['spuds']) / len(hi_c); sp = decimated(base_sp, max(20, int(t_spud * frac))); fv = np.zeros(len(sp.data.vertices)); fv[loops(sp)] = sample(fry[..., None], uvs(sp))[:, 0]; o.append((sp, (0, .75, .25), fat(co(sp), fv), .35 - .25 * fv))
         if n_on: o.append((onions(n_on, seg_on, tr or bvh([q[0] for q in o])), (.25, .875, .125), .82, .6))
         return o
     S_ = scene(110, 60, 30000, 8, st['onion']); tree = bvh([q[0] for q in S_]); full = [full_normals(q[0], 10 if q[1] == (0, .75, .25) else 2) for q in S_]; spud_tree = bvh([S_[-2][0]])
