@@ -294,12 +294,15 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     { const rv: N = room.toVar(); If(lunch.greaterThan(0.5), () => {
       const CZ = 2.9, at = (z: number) => org.add(dir.mul(float(z).div(dir.z))), up = (q: N) => q.y.sub(Y0), inside = (q: N) => step(abs(q.x), HW).mul(step(Y0, q.y)).mul(step(q.y, Y1)), box = (v: N, a: number, b: number) => step(a, v).mul(step(v, b));
       const gN = max(float(1), floor(HW.mul(2).div(1.25))), gW = HW.mul(2).div(gN), gx = (x: N): N => fract(x.add(HW).div(gW)).sub(0.5).mul(gW), gy = Y1.sub(0.5), warm = mix(vec3(1.0, 0.72, 0.42), vec3(1.0, 0.8, 0.54), lh);
-      const near = (q: N, z: N, gz: number) => float(1).div(float(1).add(vec2(gx(q.x).mul(0.45), z.sub(gz)).length().mul(0.75).pow(2)).add(q.y.sub(gy).mul(0.62).pow(2)));
-      const dayK = smoothstep(0.15, 0.7, daylight), L = (q: N, z: N) => warm.mul(near(q, z, 1.5).add(near(q, z, 3.75)).add(0.06)).mul(open).mul(mix(level.mul(0.32).add(0.42), float(0.34), dayK)).add(vec3(0.5, 0.48, 0.44).mul(daylight).mul(exp(z.mul(-0.75))).mul(0.55)).add(vec3(0.02, 0.017, 0.014));
+      const near = (q: N, z: N, gz: number) => float(1).div(float(1).add(vec2(gx(q.x).mul(0.45), z.sub(gz)).length().mul(1.15).pow(2)).add(q.y.sub(gy).mul(0.74).pow(2)));
+      const dayK = smoothstep(0.15, 0.7, daylight), L = (q: N, z: N) => warm.mul(near(q, z, 1.5).add(near(q, z, 3.75)).add(0.06)).mul(open).mul(mix(level.mul(0.26).add(0.36), float(0.34), dayK)).add(vec3(0.5, 0.48, 0.44).mul(daylight).mul(exp(z.mul(-0.75))).mul(0.55)).add(vec3(0.02, 0.017, 0.014));
       const red = h1(seed.add(91)), seatC = select(red.lessThan(0.45), vec3(0.33, 0.045, 0.04), select(red.lessThan(0.75), vec3(0.09, 0.17, 0.13), vec3(0.36, 0.17, 0.07))), steel = vec3(0.42, 0.42, 0.41), cream = vec3(0.6, 0.55, 0.43);
       // walls: tile to 1.4 m with a colored band, painted plaster above; checked floor
       const yb = up(p), tile = cream.mul(tileJ), band = box(yb, 1.32, 1.42), wallC = mix(mix(vec3(0.55, 0.5, 0.36), tile, step(yb, 1.4)), seatC.mul(1.1), band);
       let c: N = select(isFloor.greaterThan(0.5), mix(vec3(0.42, 0.39, 0.33), vec3(0.13, 0.12, 0.11), checks), select(isCeil.greaterThan(0.5), vec3(0.5, 0.47, 0.4), wallC));
+      // on the side walls a row of frames, each its own size and picture
+      { const u = p.z.div(0.95), i = floor(u), hf = h1(i.mul(5.3).add(seed.mul(23)).add(p.x.sign())), w = mix(0.17, 0.33, hf), hh = mix(0.14, 0.26, h1(hf.mul(17))), du = fract(u).sub(0.5).mul(0.95).add(hf.sub(0.5).mul(0.15)), dv = yb.sub(mix(1.78, 1.95, h1(hf.mul(29)))), fm = isSide.mul(step(abs(du), w)).mul(step(abs(dv), hh)).mul(step(0.22, hf)), inn = step(abs(du), w.sub(0.022)).mul(step(abs(dv), hh.sub(0.022)));
+        const pic = mix(mix(vec3(0.36, 0.38, 0.36), vec3(0.42, 0.33, 0.2), hf), vec3(0.12, 0.13, 0.1), step(dv.add(sin(du.mul(19).add(hf.mul(40))).mul(0.035)), hf.sub(0.5).mul(0.12))); c = mix(c, mix(vec3(0.07, 0.045, 0.03), mix(vec3(0.6, 0.56, 0.45), pic, step(abs(du), w.sub(0.055)).mul(step(abs(dv), hh.sub(0.055)))), inn), fm); }
       const bk = (m: N) => m.mul(isBack), x = p.x, cellB = floor(x.div(0.5)), hB = h1(cellB.add(seed.mul(7))), fx = fract(x.div(0.5)).sub(0.5).mul(0.5);
       c = mix(c, steel.mul(mix(0.6, 1.0, fract(x.div(0.8)).mul(step(0.03, fract(x.div(0.8)))))), bk(step(yb, 0.92)));
       // on the back counter: the urn with its two taps, a milk machine, stacked glasses, cereal boxes
