@@ -44,3 +44,16 @@ export function denseNeck(g: GeoArrays, skin: number, inside: (x: number, y: num
   }
   g.index = Uint32Array.from(out); g.vertexCount = n + add; g.triangleCount = out.length / 3; return g.triangleCount - T0;
 }
+
+/** The region's normals eased into each other (`times` steps to the neighbours): the breastbone's groove and the old triangles' own slants
+ *  caught a low sun as a bright crack down the chest. The outermost row keeps its own, so nothing shows at the border. */
+export function easeNormals(g: GeoArrays, skin: number, inside: (x: number, y: number, z: number) => boolean, times = 8): void {
+  const n = g.vertexCount, P = g.position, N = g.normal, s1 = g.m1.length / n, id = new Int32Array(n).fill(-1), at = new Map<string, number>(); let m = 0;
+  for (let v = 0; v < n; v++) { if (Math.round(g.m1[v * s1]) !== skin || !inside(P[v * 3], P[v * 3 + 1], P[v * 3 + 2])) continue; const k = `${Math.round(P[v * 3] * 1e5)},${Math.round(P[v * 3 + 1] * 1e5)},${Math.round(P[v * 3 + 2] * 1e5)}`; let i = at.get(k); if (i === undefined) at.set(k, (i = m++)); id[v] = i; }
+  let A = new Float32Array(m * 3); const unit = (a: Float32Array) => { for (let i = 0; i < m * 3; i += 3) { const l = Math.hypot(a[i], a[i + 1], a[i + 2]) || 1; a[i] /= l; a[i + 1] /= l; a[i + 2] /= l; } };
+  for (let v = 0; v < n; v++) if (id[v] >= 0) for (let c = 0; c < 3; c++) A[id[v] * 3 + c] += N[v * 3 + c]; unit(A);
+  const fixed = new Uint8Array(m), E: number[] = [];
+  for (let t = 0; t < g.triangleCount * 3; t += 3) { const q = [id[g.index[t]], id[g.index[t + 1]], id[g.index[t + 2]]]; if (q.every((i) => i < 0)) continue; const edge = q.some((i) => i < 0); for (let c = 0; c < 3; c++) { if (q[c] < 0) continue; if (edge) fixed[q[c]] = 1; else E.push(q[c], q[(c + 1) % 3]); } }
+  for (let k = 0; k < times; k++) { const B = A.slice(); for (let i = 0; i < E.length; i += 2) for (let c = 0; c < 3; c++) { B[E[i] * 3 + c] += A[E[i + 1] * 3 + c]; B[E[i + 1] * 3 + c] += A[E[i] * 3 + c]; } unit(B); for (let i = 0; i < m; i++) if (fixed[i]) for (let c = 0; c < 3; c++) B[i * 3 + c] = A[i * 3 + c]; A = B; }
+  for (let v = 0; v < n; v++) if (id[v] >= 0 && !fixed[id[v]]) for (let c = 0; c < 3; c++) N[v * 3 + c] = A[id[v] * 3 + c];
+}

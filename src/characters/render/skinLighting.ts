@@ -103,7 +103,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     const pre0 = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
     // the body's skin is coarse: at the edge of its own shade the shadow map calls one triangle lit and the next not, and the light carried
     // past the edge drew them as red wedges down a throat (low sun, board 2 of Delphine). There it is gone before that edge. ?facets
-    const pre: N = m.facetGuard && !FACETS ? pre0.mul(mix(float(1), smoothstep(0.0, 0.2, normalViewGeometry.dot(L)), sw)) : pre0;
+    const pre: N = m.facetGuard && !FACETS ? pre0.mul(mix(float(1), smoothstep(-0.1, 0.08, normalViewGeometry.dot(L)), sw)) : pre0;
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
     const halfDir = L.add(positionViewDirection).normalize();
