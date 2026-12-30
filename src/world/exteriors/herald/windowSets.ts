@@ -8,7 +8,7 @@
  */
 import type { Kit } from '../kit';
 import { mercysWindow, CLOTH, type Scene } from './mercysWindows';
-import { FINISH, Stagecraft, mannequin, type Pose } from '../stage';
+import { FINISH, Stagecraft, mannequin, type Pose, MARK } from '../stage';
 import { strokes, strokeWidth } from './strokes';
 
 type V3 = [number, number, number];
@@ -52,7 +52,10 @@ const BARGAINS: Set[] = [
 ];
 
 /** dress one window. The glass is the caller's */
-export function windowSet(g: Stage) {
+export function windowSet(g: Stage) { // (what is not lit by the cans, the props and the lettering, carries the same mark as the figures)
+  const keep = g.k.uvMap; if (MARK) g.k.uvMap = () => [0, MARK]; dress(g); g.k.uvMap = keep;
+}
+function dress(g: Stage) {
   const { k, s0, s1, y0, y1, d0, d1, lod, pick } = g, kr = g.store === 'krumpettes', w = s1 - s0, f0 = y0 + 0.16, st = new Stagecraft(k, { s0, s1, y0, y1, d0, d1 });
   if (lod === 2) return;
   if (kr) { const S = BARGAINS[pick % 3]; bargains(g, st, S, Math.floor(pick / 3)); card(g, S.card); return; }

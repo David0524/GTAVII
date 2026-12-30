@@ -9,8 +9,8 @@ export type V3 = [number, number, number];
 export const M = 'globe' as const;
 /** Show windows burn all day: uv.y of 10000 and up on 'globe' (exteriors 1's nodes.ts from 833f3064c on). Off until that file is in: the older one takes
  *  such a uv for a light box and shows it dull. */
-export const SHOW_LIT = false;
-const MARK = SHOW_LIT ? 10000.5 : 0;
+export const SHOW_LIT: boolean = false;
+export const MARK: number = SHOW_LIT ? 10000.5 : 0;
 export const mul = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a: V3, b: V3): V3 => add(a, b, -1);
 const unit = (a: V3): V3 => mul(a, 1 / (Math.hypot(...a) || 1));
