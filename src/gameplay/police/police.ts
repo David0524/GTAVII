@@ -175,12 +175,16 @@ const THINK = 0.2;
 const NOTICE = 5;
 /** seconds between two calls of the man who runs behind him */
 const RADIO_EVERY = 7;
+/** a door this near (m) to where he was last seen is looked into, by level: over a brawl only the one he all but ran in at; who has turned a corner first and slips into a bar unseen is let be. A grave case goes through every room on the block */
+const SEEN_IN = [8, 8, 14, 30] as const;
+/** and how long he looks about a place before he tries the rooms by it, times INDOOR_CHECK */
+const ROOM_PATIENCE = [4, 4, 1.4, 1] as const;
 /** seconds the first man there looks about before a small case may go cold */
 const LOOK_ROUND = 20;
 /** out of breath an officer falls into a jog, and which jog depends on the man (his wind is 70 to 110): the heavy one drops behind a lead who is winded himself (3.2 m/s), the fit one gains on him */
 const JOG = [2.8, 3.8] as const;
 /** ... and on the man they want: nobody runs his heart out over a bloody nose, everybody does after a shooting (by level) */
-const PUSH = [0, 0, 0.15, 0.4, 0.5, 0.5] as const;
+const PUSH = [-0.1, -0.1, 0.15, 0.5, 0.6, 0.6] as const;
 export function winded(u: Pick<Unit, 'stamina'>, pace: number, tier = 1): number { const f = Math.max(0, Math.min(1, (u.stamina.base - 70) / 40)), jog = JOG[0] + (JOG[1] - JOG[0]) * f + PUSH[tier], k = Math.min(1, u.stamina.value / u.stamina.max / 0.35); return Math.min(pace, jog + (pace - jog) * k); }
 /** a beat cop who did not see it comes from within this (m); farther than that they send a car, which leaves after NO_BEAT seconds and drives half a minute or more */
 const BEAT_R = 100, NO_BEAT = 45;
@@ -374,7 +378,7 @@ export class Police extends Emitter<PoliceEvents> {
   crewOut(carId: string): Unit[] {
     const c = this.units.get(carId), r = c && this.report(c); if (!c || !r || c.kind === 'foot' || c.kind === 'roadblock' || !['enroute', 'search', 'suspicious', 'approach', 'encounter', 'pursuit'].includes(c.state)) return [];
     const was = c.state, side = [Math.cos(c.yaw), -Math.sin(c.yaw)], out = [1, -1].map((k) => {
-      const u = this.addUnit(c.kind === 'plainclothes' ? 'plainclothes' : 'foot', c.precinct, c.x + side[0] * 1.6 * k, c.z + side[1] * 1.6 * k, { state: 'enroute', corrupt: c.corrupt, investigator: c.investigator }); u.crewOf = c.id; u.yaw = c.yaw; u.ownDesc = c.ownDesc; u.lastSeen = c.lastSeen; u.recog = c.recog;
+      const u = this.addUnit('foot', /* (also out of an unmarked car: as 'plainclothes' he counted as a car himself, and two more got out of him, 550 in five minutes: sim) */ c.precinct, c.x + side[0] * 1.6 * k, c.z + side[1] * 1.6 * k, { state: 'enroute', corrupt: c.corrupt, investigator: c.investigator }); u.crewOf = c.id; u.yaw = c.yaw; u.ownDesc = c.ownDesc; u.lastSeen = c.lastSeen; u.recog = c.recog;
       this.assign(u, r, c.lastSeen ?? r.lastKnown); if (was === 'suspicious' || was === 'approach' || was === 'encounter' || was === 'pursuit') this.setState(u, was === 'encounter' ? 'approach' : was); return u; });
     this.setState(c, 'parked'); c.searchPts = []; this.emit('crewOut', { unit: c.id, crew: out.map((u) => u.id) }); return out;
   }
@@ -405,7 +409,7 @@ export class Police extends Emitter<PoliceEvents> {
     return u.state === 'pursuit' || u.state === 'approach' ? Math.max(u.sight, VEHICLE_TRACK) : Math.max(u.sight, VEHICLE_SPOT);
   }
   /** he sits in the room the case is about, or right beside it, and nobody has been in to look (they get four minutes) */
-  private unlooked(r: Report, s: SuspectCtx) { return !r.looked && !!s.room && s.indoors && !s.hiding && r.units.length > 0 && r.age < 240 && [r.crimeAt, r.lastKnown].some((q) => Math.hypot(q[0] - s.room!.door[0], q[1] - s.room!.door[1]) < 25); }
+  private unlooked(r: Report, s: SuspectCtx) { return !r.looked && !!s.room && s.indoors && !s.hiding && r.units.length > 0 && r.age < 240 && ([[r.crimeAt, 25], [r.lastKnown, SEEN_IN[Math.min(3, tierOf(this.effHeat(r)))]]] as const).some(([q, m]) => Math.hypot(q[0] - s.room!.door[0], q[1] - s.room!.door[1]) < m); }
   /** how far round he looks: whoever deals with a man keeps his eyes on him whichever way his feet or his car point (a car that had spotted him looked down its hood and lost him again,
    *  over and over: playtest B26), and two officers in a car on a call look out of all its windows but the back */
   private fovOf(u: Unit) { return u.state === 'suspicious' || u.state === 'approach' || u.state === 'encounter' || u.state === 'arrest' ? Math.PI * 2 : u.kind !== 'foot' && u.kind !== 'roadblock' && u.report !== null ? Math.max(u.fov, (300 * Math.PI) / 180) : u.fov; }
@@ -536,7 +540,7 @@ export class Police extends Emitter<PoliceEvents> {
       // public interiors get checked: a searching cop within 20 m works his way inside after a while
       if (s.indoors && s.indoorsPublic && !s.hiding && (u.state === 'search' || u.state === 'enroute') && u.report !== null && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 20) {
         u.indoorCheck = (u.indoorCheck ?? 0) + dt;
-        if (s.room && u.indoorCheck > (r && this.unlooked(r, s) ? 1.5 : INDOOR_CHECK)) { if (this.time - (u.lookedIn ?? -1e9) < LOOK_AGAIN) continue; u.indoorCheck = 0; u.lookedIn = this.time; u.inside = { ...s.room, leg: 0, t: 0 }; this.setState(u, 'inside'); this.emit('checkInterior', { unit: u.id, suspect: s.id }); continue; }
+        if (s.room && u.indoorCheck > (r && this.unlooked(r, s) ? 1.5 : INDOOR_CHECK * (r ? ROOM_PATIENCE[Math.min(3, tierOf(this.effHeat(r)))] : 1))) { if (this.time - (u.lookedIn ?? -1e9) < LOOK_AGAIN) continue; u.indoorCheck = 0; u.lookedIn = this.time; u.inside = { ...s.room, leg: 0, t: 0 }; this.setState(u, 'inside'); this.emit('checkInterior', { unit: u.id, suspect: s.id }); continue; }
         if (u.indoorCheck > INDOOR_CHECK) { u.indoorCheck = 0; this.emit('checkInterior', { unit: u.id, suspect: s.id }); const r2 = this.report(u); if (r2 && match(r2.description, s.appearance) >= STOP_MATCH) { u.lastSeen = [s.pos[0], s.pos[2]]; this.setState(u, 'approach'); this.emit('stop', { unit: u.id, suspect: s.id }); } }
         continue;
       }
