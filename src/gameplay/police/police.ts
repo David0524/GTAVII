@@ -187,7 +187,7 @@ const LOOK_ROUND = 20;
 /** out of breath an officer falls into a jog, and which jog depends on the man (his wind is 70 to 110): the heavy one drops behind a lead who is winded himself (3.2 m/s), the fit one gains on him */
 const JOG = [2.8, 3.8] as const;
 /** ... and on the man they want: nobody runs his heart out over a bloody nose, everybody does after a shooting (by level) */
-const PUSH = [-0.1, -0.1, 0.15, 0.5, 0.6, 0.6] as const;
+const PUSH = [-0.3, -0.3, 0.15, 0.5, 0.6, 0.6] as const;
 export function winded(u: Pick<Unit, 'stamina'>, pace: number, tier = 1): number { const f = Math.max(0, Math.min(1, (u.stamina.base - 70) / 40)), jog = JOG[0] + (JOG[1] - JOG[0]) * f + PUSH[tier], k = Math.min(1, u.stamina.value / u.stamina.max / 0.35); return Math.min(pace, jog + (pace - jog) * k); }
 /** a beat cop who did not see it comes from within this (m); farther than that they send a car, which leaves after NO_BEAT seconds and drives half a minute or more */
 const BEAT_R = 100, NO_BEAT = 45;
