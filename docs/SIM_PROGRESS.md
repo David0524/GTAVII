@@ -3067,3 +3067,5 @@ On integration's d4fec54a6 (streets' new corners): lanes, bus stops and signs re
 Tests: `npx tsx tools/sim/hotel.ts`, `reactions.ts`, `newsstands.ts`, `strip.ts`, `march.ts`.
 
 **vs GTA V / VI / RDR2** (from memory, not looked up): GTA V's hotel fronts have a valet or a doorman who stands there. Ours works the door, and the guests go somewhere. Still missing: he doesn't carry a bag or open the cab's door.
+
+**Fifth Avenue in the evening**: from seven on it thins out the way narrative's count for it does (content/district_life.json: 73 people at six, 17 at ten), not at the pace of the rest of the city. Within 60 m of W 34th St, seed 7: 136 people before and 104 now at 20:30, 87 before and 67 now at 22:00. That is still more than narrative's figures. Late store hours on some evenings are not in.

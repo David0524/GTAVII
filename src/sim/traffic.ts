@@ -559,7 +559,7 @@ function canEnter(S: SimCore, v: Vehicle): string {
   // safety net for junctions whose geometry the build step's conflict zones miss: a body on my path
   if (pathObstructed(S, v, c) || gutterTurnBlocked(S, v, c)) return 'box';
   // don't block the box: room on the exit lane (siren units go: traffic makes way for them)
-  if (!v.force && (!v.cop?.siren || v.len > 7 && net.len[out] < v.len + 4)) { // (nor a fire truck where the street ahead is a stub shorter than it: its tail would stand in the crossing)
+  if (!v.force && (!v.cop?.siren || v.len > 7 && net.len[out] < v.len + 9)) { // (nor a fire truck where the street ahead is a stub shorter than it: its tail would stand in the crossing)
     let room = roomFrom(S, out, net.len[c] / 5 + (v.v < 2 ? 2.5 : 1));
 // whoever is still crossing ahead of me on my way takes their share of it; behind one that's rolling I follow on across (waiting
     // at the line for each car to clear the junction let one through every 4.5 s of green, where a street manages one every 2)

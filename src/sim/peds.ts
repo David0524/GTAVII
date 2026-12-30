@@ -189,7 +189,7 @@ export function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
     } else {
       const sw = onSidewalk(S, p.x + mx, p.z + mz), x = sw[0], z = sw[1];
       if (Number.isNaN(x)) return;
-      if (p.state === 'free' && hyp(x - p.x, z - p.z) > hyp(mx, mz) + 0.3) { if (!inSolid(S, p.x + mx, p.z + mz) && (p.onRoad || kerbside(S, p.x + mx, p.z + mz))) { p.x += mx; p.z += mz; } return; } // (out behind a car or in a doorway, on their way back: a brush doesn't set them down on the sidewalk)
+      if (p.state === 'free' && hyp(x - p.x, z - p.z) > hyp(mx, mz) + 0.3) { if (!inSolid(S, p.x + mx, p.z + mz) && (p.onRoad || kerbside(S, p.x + mx, p.z + mz) || roadway(S, p.x, p.z))) { p.x += mx; p.z += mz; } return; } // (out behind a car or in a doorway, on their way back: a brush doesn't set them down on the sidewalk)
       p.x = x; p.z = z;
       if (p.state === 'free' && !p.jaywalking && p.rk !== 'gather') { const sw = onSidewalk(S, p.tx + mx, p.tz + mz), tx = sw[0], tz = sw[1]; if (!Number.isNaN(tx)) { p.tx = tx; p.tz = tz; } } // two stepping to one point: give them two (a place in a ring stays: pushed along, it ended on the one lying there)
     }
@@ -569,7 +569,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
   const net = S.net, g = net.g;
   const F = pedField(S), R = F.R;
   S.ringP[0] = R * 0.6; S.ringP[1] = R;
-  const dens = Math.max(pedDensity(S.minute), districtLift(S).ped) * (S.weather === 'rain' ? 0.6 : 1);
+  const dens = Math.min(districtLift(S).cap, Math.max(pedDensity(S.minute), districtLift(S).ped)) * (S.weather === 'rain' ? 0.6 : 1);
   const target = pedTarget(S);
   let n = pedCountEff(S);
   if (n >= target || !F.edges.length) return;
@@ -695,7 +695,7 @@ function assignGoal(S: SimCore, p: Ped) {
 }
 
 /** The hour's crowd (and the weather's). */
-function pedTarget(S: SimCore): number { return Math.round(S.maxPeds * Math.max(pedDensity(S.minute), districtLift(S).ped) * (S.weather === 'rain' ? 0.6 : 1)); }
+function pedTarget(S: SimCore): number { return Math.round(S.maxPeds * Math.min(districtLift(S).cap, Math.max(pedDensity(S.minute), districtLift(S).ped)) * (S.weather === 'rain' ? 0.6 : 1)); }
 /** how many people the street counts as holding: with the off-screen cut on, each walker in the cut zone stands for
  *  1 / (1 - cut) of them, so spawning, the hour's target and the cull see the same street as with the cut off and only
  *  the zone nobody sees thins (in view nothing changes: the band caps still find it as full as ever) */
