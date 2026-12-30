@@ -1,5 +1,6 @@
 /** Row houses whose 1974 front is on record (docs/exteriors, building research): what the record says goes over what the kit drew by lot. Keyed by the map's id. */
 import type { BuildingSpec, FloorSpec } from './facade';
+import { domeTower, roofLife } from './crown';
 import type { MatKey } from './kit';
 const LIME: MatKey = 'limestone_smooth', PAINTED: MatKey = 'brick_paint';
 type V3 = [number, number, number];
@@ -116,12 +117,12 @@ Object.assign(RECORDED, {
   1776: (s) => inWall(s, 'terracotta_buff', { terracotta_buff: [0.68, 0.55, 0.39], limestone_smooth: [0.82, 0.78, 0.68] }, 3), // 149-151 Fifth: limestone on three floors, buff brick on the ten above
   3687: (s) => inWall(s, LIME, { limestone_smooth: [0.98, 1.0, 1.04] }), // the Appellate Court: white marble gone gray
   3367: (s) => iron(s, [0.3, 0.3, 0.29], [0.36, 0.36, 0.345], 2.2, [1.15, 1, 1, 0.85]), // 182 Fifth: painted iron, middle gray
-  3983: (s) => inWall(s, 'terracotta_buff', { terracotta_buff: [0.84, 0.81, 0.73] }), // 170 Fifth, the Sohmer building: pale front
+  3983: (s) => ({ ...inWall(s, 'terracotta_buff', { terracotta_buff: [0.84, 0.81, 0.73] }), name: 'Sohmer Building', floors: inWall(s, 'terracotta_buff', {}).floors.map((f, i) => (i > 1 && i % 2 ? { ...f, courseAbove: 0.4 } : f)), onRoof: (k, oy, lod, shadow) => domeTower(k, -35.9, oy + s.roofH, 66.7, lod, shadow) }), // 170 Fifth, the Sohmer building: pale front, a ledge over every second floor, the domed tower on its corner
   1395: (s) => inWall(s, LIME, { limestone_smooth: [0.93, 0.92, 0.87] }), // 174-176 Fifth: light cast stone
   3304: (s) => inWall(s, LIME, { limestone_smooth: [0.88, 0.84, 0.74] }), // 1121-1127 Broadway: limestone, warm pale
   1172: (s) => inWall(s, 'brick', { brick: [0.86, 0.8, 0.8], limestone_smooth: [0.96, 0.95, 0.92] }), // 172 Fifth: red brick with white cast stone
   2450: (s) => inWall(s, 'brick_paint', { brick_paint: coat([0.36, 0.36, 0.35]) }), // 160 Fifth: brick painted light gray
-  3665: (s) => ({ ...inWall(s, 'terracotta_buff', { terracotta_buff: [0.94, 0.95, 0.97] }), crown: 'parapet', cornice: { h: s.cornice.h, proj: 0.12 } }), // 184 Fifth: white terracotta, its cornice gone
+  3665: (s) => ({ ...inWall(s, 'terracotta_buff', { terracotta_buff: [0.94, 0.95, 0.97] }), crown: 'parapet', cornice: { h: s.cornice.h, proj: 0.12 }, onRoof: (k, oy, lod, shadow) => roofLife(k, oy + s.roofH, [['t', -41, -2.2, 1.7], ['t', -45.2, -2.2, 1.7], ['t', -41, 2, 1.7], ['t', -45.2, 2, 1.7], ['h', -54, 0, 4, 3.4, 2.7]], lod, shadow) }), // 184 Fifth: white terracotta, its cornice gone, four tanks on the roof
 } satisfies Record<number, (s: BuildingSpec) => BuildingSpec>);
 /** West 23rd Street from Fifth to Sixth, both sides: every front its own (docs/research 824 and 825; mostly confidence C, colors of the 1980s photographs) */
 Object.assign(RECORDED, {
