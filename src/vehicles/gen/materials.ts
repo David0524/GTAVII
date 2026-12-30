@@ -580,6 +580,7 @@ let vehEnv: THREE.Texture | null = null;
 let vehEnvK = 1;
 const envMats = new Map<THREE.MeshStandardMaterial, number>();
 export function setVehicleEnvironment(t: THREE.Texture | null) {
+  if (t === vehEnv) return;
   vehEnv = t;
   for (const m of envMats.keys()) { m.envMap = t; m.needsUpdate = true; }
 }
@@ -663,6 +664,8 @@ function readsReflected(m: THREE.Material) {
     return model;
   };
 }
+/** How bright the night street stands in paint, glass and chrome, 1 as it is. `?vehnightmirror=0`: as before (0.12). */
+const NIGHT_MIRROR = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehnightmirror') ?? 1) : 1;
 /** Day or night for looks painted into colors: 1 by day to ~0.12 with the street lights on, whatever the clouds do. */
 export function vehicleSkyNode(): N { return dayK as N; }
 /** Extra specular-only sky gain on the High/Ultra lacquer (A/B: `?vehlacq=0`). */
@@ -687,7 +690,7 @@ function lacquerLobe(weight: N, rough: N, own?: N, n: N = normalView): N | null 
 }
 /** The street mirrored in a traffic car's paint and glass: one read of the panorama, `weight` over a 4% Fresnel mirror, never above 1. */
 export function streetMirror(weight: N, rough: N, coat: N, n: N = normalView): N | null {
-  if (!vehEnv) return null;
+  if (!vehEnv) { console.warn('[vehicles] a mirror was built before the panorama: these cars reflect nothing'); return null; }
   const nv: N = n.dot(positionViewDirection).clamp(0, 1);
   const k: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))).mul(weight);
   return ranged(pmremTexture(vehEnv, mirrored(n), rough), n).mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
@@ -701,7 +704,11 @@ export function setVehicleEnvironmentIntensity(k: number, sky = 1) {
   // the street lights' panorama once they are mostly on (engine: k = 1 - 0.88 lightsOn), with some hysteresis
   if (k < 0.5) setVehicleEnvironmentNight(true); else if (k > 0.62) setVehicleEnvironmentNight(false);
   if (k < 0.9 && k >= 0.5) prepareVehicleEnvironment(1); // dusk: the night floats (8 MB, freed on upload) at idle
-  dayK.value = k; vehEnvK = k * sky; lacquerK.value = vehEnvK; (cabinCloud as unknown as { value: number }).value = sky;
+  dayK.value = k; vehEnvK = k * sky;
+  // by night the mirror shows the night panorama, whose shops, signs and lamps are already at their own brightness: `k` is
+  // for the day's one, and dimmed by it a lit shop front stood in a windshield at an eighth of itself (black glass)
+  const n = Math.max(0, Math.min(1, (0.5 - k) / 0.38)); lacquerK.value = vehEnvK + (Math.max(NIGHT_MIRROR, vehEnvK) - vehEnvK) * n;
+  (cabinCloud as unknown as { value: number }).value = sky;
   for (const [m, base] of envMats) m.envMapIntensity = base * vehEnvK;
 }
 /** Register a material for the car reflection panorama (the instanced traffic and parked proxies use it too). */

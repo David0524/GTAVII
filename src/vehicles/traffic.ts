@@ -3,6 +3,7 @@ import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, sharesMaterials, reflective, streetMirror, crownNormal, CROWN, COAT_GAIN, vehicleSkyNode, type Quality } from './gen/materials';
+import { streetReflections } from './streetReflect';
 import { busPane } from './gen/busInterior';
 import { cabinTone, carPane } from './gen/cabin';
 import { bindTex, objTextureNode } from './gen/objTex';
@@ -456,6 +457,7 @@ export class TrafficRenderer {
   setInstances(list: readonly TrafficInstance[], camera?: THREE.Vector3, lit?: { litHead: Set<string>; litRear: Set<string> }) {
     const t0 = performance.now();
     this.movingU.value = this.moving ? 1 : 0;
+    if (this.moving && camera && (this.quality === 'high' || this.quality === 'ultra')) streetReflections(this.object, camera, true);
     const dt = this.lastT < 0 ? 1e9 : Math.min(0.25, (t0 - this.lastT) / 1000);
     const first = this.lastT < 0;
     this.lastT = t0; this.frame++; this.drivers.length = 0;

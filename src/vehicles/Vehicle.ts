@@ -5,7 +5,7 @@ import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
-import { followStreet } from './gen/reflectEnv';
+import { cityWorld, streetReflections } from './streetReflect';
 import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, oldDents, type HeroDetail, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { requestCavity } from './gen/cavity';
@@ -179,21 +179,6 @@ function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
 /** Render objects a hero-swap stand-in batch switches on per call (a multi-material mesh counts one per group). */
 const HERO_STAGE_BUDGET = 2;
 export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 5 };
-const streetSun = new WeakMap<THREE.Object3D, THREE.DirectionalLight>();
-const STREET_RAYS = groups(0xffff, G.WORLD);
-let streetRay: RAPIER.Ray | null = null;
-/** The reflections follow the street the camera is in (gen/reflectEnv followStreet), read off the city's collision. */
-function streetReflections(car: Vehicle, cam: THREE.Vector3) {
-  if (car.quality !== 'high' && car.quality !== 'ultra') return;
-  const world = car.physics.world, ray = (streetRay ??= new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }));
-  let sun = streetSun.get(car.scene) ?? null;
-  if (!sun) { car.scene.traverse((o) => { const l = o as THREE.DirectionalLight; if (l.isDirectionalLight && l.intensity > (sun?.intensity ?? 0)) sun = l; }); if (sun) streetSun.set(car.scene, sun); }
-  followStreet((ox, oy, oz, dx, dy, dz, max) => {
-    ray.origin.x = ox; ray.origin.y = oy; ray.origin.z = oz; ray.dir.x = dx; ray.dir.y = dy; ray.dir.z = dz;
-    const h = world.castRayAndGetNormal(ray, max, false, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, STREET_RAYS);
-    return h ? { d: h.timeOfImpact, nx: h.normal.x, ny: h.normal.y, nz: h.normal.z } : null;
-  }, cam, sun);
-}
 /** `?vehstep=0`: hero meshes at full density out to 30 m, as before the distance steps. */
 const HERO_STEP = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehstep') !== '0'; } catch { return true; } })();
 /**
@@ -209,7 +194,7 @@ export function heroStep(d: number, has: HeroDetail | null): HeroDetail | null {
  * 30 m, with hysteresis (a car leaves the ring past 38 m or when it drops two places).
  */
 export function updateHeroRing(cars: readonly Vehicle[], cam: THREE.Vector3, n: number) {
-  if (cars.length) streetReflections(cars[0], cam);
+  if (cars.length) { cityWorld(cars[0].physics.world); if (cars[0].quality === 'high' || cars[0].quality === 'ultra') streetReflections(cars[0].scene, cam, false); }
   // hero meshes come from a worker (setHero returns false until ready); swapping one costs a
   // geometry upload, so promote at most one car per call
   let budget = 1;

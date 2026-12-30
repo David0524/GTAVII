@@ -7,7 +7,7 @@ import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
 export interface DecalAnchor {
-  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'offLamp' | 'dutyLamp' | 'destSign' | 'route' | 'riders' | 'busCab' | 'rollDoor' | 'fleet' | 'boxSide' | 'vanSide' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge' | 'hack';
+  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'offLamp' | 'dutyLamp' | 'destSign' | 'route' | 'riders' | 'busCab' | 'rollDoor' | 'fleet' | 'boxSide' | 'vanSide' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'icecreamHatch' | 'coffeeHatch' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge' | 'hack';
   pos: V3; normal: V3; w: number; h: number;
 }
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
@@ -828,9 +828,9 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     decals.push({ kind: m.livery === 'coffee' ? 'hatchCoffee' : 'hatchIce', pos: [box0.hw + 0.013, box0.y0 + 0.65 + 0.3, Z(box0.s0 + 0.5 + 0.65)], normal: [1, 0, 0], w: 1.28, h: 0.58 });
   }
   if (m.cls === 'icecream' && box0) for (const sx of [1, -1]) {
-    // street side: big lettering; kerb side (+x, serving hatch): a smaller band above the hatch
-    const kerb = sx > 0 && m.extras.includes('serviceWindow'), h = kerb ? Math.min(0.32, box0.y1 - box0.y0 - 1.42) : 0.42;
-    decals.push({ kind: m.livery ?? 'icecream', pos: [sx * sideOf(box0), box0.y1 - 0.04 - h / 2, Z((box0.s0 + box0.s1) / 2)], normal: [sx, 0, 0], w: h / 0.42 * (box0.s1 - box0.s0) * 0.85, h });
+    // one picture over the whole side (gen/vendorSide.ts); the kerb side (+x) has the serving hatch
+    const kerb = sx > 0 && m.extras.includes('serviceWindow'), livery = m.livery ?? 'icecream';
+    decals.push({ kind: kerb ? `${livery}Hatch` : livery, pos: [sx * sideOf(box0), (box0.y0 + box0.y1) / 2, Z((box0.s0 + box0.s1) / 2)], normal: [sx, 0, 0], w: box0.s1 - box0.s0 - 0.02, h: box0.y1 - box0.y0 - 0.02 });
   }
   if (m.cls === 'taxi') {
     if (m.photo) {

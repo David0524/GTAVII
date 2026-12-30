@@ -413,7 +413,7 @@ const tanker: ModelSpec = {
   physics: truckPhysics({ mass: 9800, comY: 1.35 }),
 };
 
-/** Coffee van: a shorter walk-in on the same chassis, serving hatch on the kerb side. Livery is Narrative's Sunrise Coffee & Roll. */
+/** Coffee van: a shorter walk-in on the same chassis, serving hatch on the kerb side. Livery is Narrative's Sunrise, Regardless (coffee & roll). */
 const vanCoffee: ModelSpec = {
   ...scoop,
   id: 'van_coffee', displayName: 'Ostrander Walk-In Coffee Van',

@@ -39,7 +39,7 @@ const pose = (n: string): number[] => {
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 192, height: 108 }, deviceScaleFactor: 1 }); page.setDefaultTimeout(600_000);
 const log: string[] = [];
-page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) log.push(m.text().slice(0, 400)); }); page.on('pageerror', (e) => log.push(`PAGEERROR ${e.message.slice(0, 400)}`));
+page.on('console', (m) => { if ((m.type() === 'error' && !/404/.test(m.text())) || m.text().startsWith('[vehicles]')) log.push(m.text().slice(0, 400)); }); page.on('pageerror', (e) => log.push(`PAGEERROR ${e.message.slice(0, 400)}`));
 await page.addInitScript('globalThis.__name = (f) => f;');
 let failed = 0;
 try {
@@ -58,6 +58,7 @@ try {
     await page.evaluate((t) => { const T = (window as any).__T74, [h, m] = t.split(':').map(Number); if (T.setTime) T.setTime(t); else T.worldClock.minutes = h * 60 + m; }, s.time);
     await page.evaluate((p) => (window as any).__T74.setCamera(...p), pose(s.view)); await frames(wait); await settle();
     say(`full detail: ${await page.evaluate(`(() => { const c = __T74.camera.position, r = []; __T74.scene.traverse((o) => { if (o.name.startsWith('static-car:') && o.position.y > -100) r.push(o.name.slice(11) + '@' + Math.round(Math.hypot(o.position.x - c.x, o.position.z - c.z))); }); return r.join(' ') + ' | shaders with wrong outputs: ' + (__T74.shaderOutputs?.wrong?.length ?? 'unknown'); })()`)}`);
+    say(`sky and eye: ${await page.evaluate(`(() => { const T = __T74, h = T.atmosphere?.hemi, f = T.scene.fog.color, n = (x) => +x.toFixed(4); return JSON.stringify({ fog: [f.r, f.g, f.b].map(n), hemi: h && [h.color.r, h.color.g, h.color.b, h.intensity].map(n), exposure: n(T.renderer.toneMappingExposure) }); })()`)}`);
     await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(4);
     const ran = await page.evaluate('__T74.backend'); if (ran !== 'webgl2') throw new Error(`the game runs on ${ran}`);
     await page.screenshot({ path: path.join(OUT, `${s.name}.png`) }); say(`${s.name} done`); await page.setViewportSize({ width: 192, height: 108 });

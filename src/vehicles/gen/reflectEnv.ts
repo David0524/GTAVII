@@ -83,6 +83,13 @@ function panoramaData(night: number): { f: Float32Array; W: number; H: number } 
     const o = ((H - 1 - y) * W + x2) * 4;
     f[o] = lin(img[i]) * k; f[o + 1] = lin(img[i + 1]) * k; f[o + 2] = lin(img[i + 2]) * k; f[o + 3] = 1;
   }
+  const h = night > 0.5 ? street.haze : null;
+  // by night under the scene's own sky: its haze at the horizon, darker and bluer overhead (a fixed orange glow stood in
+  // every windshield under a violet evening)
+  if (h) for (let y = 0; y < H / 2; y++) for (let x2 = 0; x2 < W; x2++) if (y < wallTop(x2) - 0.5) {
+    const o = ((H - 1 - y) * W + x2) * 4, q = Math.min(1, (1 - y / (H / 2)) * 1.7);
+    f[o] = h[0] * (1 - 0.5 * q); f[o + 1] = h[1] * (1 - 0.45 * q); f[o + 2] = h[2] * (1 - 0.3 * q);
+  }
   if (night > 0.5) streetLamps(f, W, H);
   return { f, W, H };
 }
@@ -183,6 +190,17 @@ export function updateVehicleEnvironmentCenter(x: number, y: number, z: number) 
   lampCenter = { x, y: y + 1.0, z }; // a car's body height
   dataCache.delete(1);
   if (!envState?.night) return; // built ahead at dusk (prepareVehicleEnvironment) or when the night comes on
+  rebake();
+}
+/** Before the city's collision is known: the made-up street's night sky follows the scene's haze color. */
+export function followHaze(haze: THREE.Color) {
+  const h = street.haze;
+  if (street.scan || rebakePending || (h && Math.abs(haze.r - h[0]) + Math.abs(haze.g - h[1]) + Math.abs(haze.b - h[2]) < 0.4 * (h[0] + h[1] + h[2]))) return;
+  street.haze = [haze.r, haze.g, haze.b]; dataCache.delete(1);
+  if (envState?.night) rebake();
+}
+/** The made-up night panorama again, when the main thread is idle. */
+function rebake() {
   rebakePending = true;
   const run = () => {
     rebakePending = false;
@@ -215,7 +233,9 @@ function toPmrem(renderer: THREE.Renderer, night: number, rt: THREE.RenderTarget
   tex.dispose();
   return out;
 }
+/** The cars' panorama, made once a renderer: later calls get the same texture (the mirrors in the shaders hold on to it). */
 export function vehicleEnvironmentTexture(renderer: THREE.Renderer, night = 0): THREE.Texture {
+  if (envState?.renderer === renderer) return envState.rt.texture;
   const rt = toPmrem(renderer, night, null);
   envState = { renderer, rt, night: night > 0.5 };
   return rt.texture;
@@ -236,7 +256,7 @@ export function setVehicleEnvironmentNight(on: boolean) {
 const STREET = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehstreet') !== '0'; } catch { return true; } })();
 /** Redone after the camera has moved this far, or the sun has turned this much; a slice per frame of at most this long. */
 const STREET_M = 35, SUN_COS = Math.cos(0.2), SLICE_MS = 1;
-const street = { scan: null as StreetScan | null, job: null as Generator<void, void> | null, dirty: false, sun: new THREE.Vector3(), sunK: 0, tried: null as THREE.Vector3 | null };
+const street = { scan: null as StreetScan | null, job: null as Generator<void, void> | null, dirty: false, sun: new THREE.Vector3(), sunK: 0, haze: null as [number, number, number] | null, tried: null as THREE.Vector3 | null };
 const _to = new THREE.Vector3(), _sun = new THREE.Vector3();
 
 function* streetJob(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null, rescan: boolean): Generator<void, void> {
@@ -250,7 +270,7 @@ function* streetJob(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null
     street.scan = yield* scanStreet(ray, c, sun ? street.sun : null);
   }
   street.dirty = false;
-  const night = st.night ? 1 : 0, W = 1024, H = 512, f = yield* paintStreet(street.scan, night, street.sunK, W, H);
+  const night = st.night ? 1 : 0, W = 1024, H = 512, f = yield* paintStreet(street.scan, night, street.sunK, W, H, street.haze);
   if (night) streetLamps(f, W, H, street.scan.center, street.scan.along);
   yield;
   if (envState === st && (st.night ? 1 : 0) === night) toPmrem(st.renderer, night, st.rt, { f, W, H }); else street.dirty = true;
@@ -258,15 +278,18 @@ function* streetJob(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null
 
 /**
  * Per frame: the cars' reflections follow the street the camera is in (High and Ultra). `ray` asks the static city;
- * `sun` is the scene's sun light. Costs at most SLICE_MS on the frames that rebuild it, then one PMREM filter.
+ * `sun` is the scene's sun light, `haze` its fog color (the sky at the horizon). Costs at most SLICE_MS on the frames that rebuild it, then one PMREM filter.
  */
-export function followStreet(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null) {
+export function followStreet(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null, haze: THREE.Color | null = null) {
   if (!STREET || !envState) return;
   if (!street.job) {
     if (sun) { sun.getWorldPosition(_sun); sun.target.getWorldPosition(_to); _sun.sub(_to).normalize(); }
     const moved = !street.tried || (cam.x - street.tried.x) ** 2 + (cam.z - street.tried.z) ** 2 > STREET_M ** 2;
     const turned = !!street.scan && !!sun && !envState.night && (_sun.dot(street.sun) < SUN_COS || Math.abs(Math.min(1, sun.intensity / 2) - street.sunK) > 0.25);
-    if (!moved && !turned && !street.dirty) return;
+    // by night the painted sky is the scene's own: again when that has changed by a quarter
+    const h = street.haze, faded = !!haze && envState.night && (!h || Math.abs(haze.r - h[0]) + Math.abs(haze.g - h[1]) + Math.abs(haze.b - h[2]) > 0.25 * (h[0] + h[1] + h[2]));
+    if (!moved && !turned && !faded && !street.dirty) return;
+    if (haze) street.haze = [haze.r, haze.g, haze.b];
     (street.tried ??= new THREE.Vector3()).copy(cam as THREE.Vector3);
     street.job = streetJob(ray, { x: cam.x, y: cam.y, z: cam.z }, sun, moved || turned);
   }

@@ -1,4 +1,5 @@
 import { DARK_PAINT, FACES, GOTHIC, GROT, fleetLivery, paintFleetSide, signWriterWear } from './fleetSide';
+import { paintVendorSide } from './vendorSide';
 import { takeSide } from '../sidePaint';
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
@@ -239,25 +240,8 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       g.fillText('MAIL', 512, 82);
       return { c, emissive: false };
     }
-    case 'icecream': {
-      const c = canvas(1024, 192), g = c.getContext('2d')!;
-      g.fillStyle = '#7a2a4a'; g.textBaseline = 'middle'; g.textAlign = 'center';
-      g.font = `italic 800 92px ${GROT}`; g.fillText('Soft Ice Cream', 512, 70, 980);
-      g.font = `600 40px ${GROT}`; g.fillText('CONES  ·  SUNDAES  ·  SHAKES  ·  15¢', 512, 158, 980);
-      return { c, emissive: false };
-    }
-    case 'coffee': {
-      // Narrative's brand.sunrise_cart: "Sunrise Coffee & Roll", orange
-      const c = canvas(1024, 192), g = c.getContext('2d')!;
-      g.fillStyle = '#c4581a'; g.textBaseline = 'middle'; g.textAlign = 'center';
-      // a half sun with rays to the left of the name
-      g.beginPath(); g.arc(92, 96, 44, Math.PI, 0); g.fill();
-      for (let k = 0; k < 7; k++) { const a = Math.PI + (k + 0.5) * Math.PI / 7; g.fillRect(92 + Math.cos(a) * 54 - 4, 96 + Math.sin(a) * 54 - 4, 8, 8); }
-      g.fillRect(36, 100, 112, 6);
-      g.font = `italic 800 84px ${GROT}`; g.fillText('Sunrise Coffee & Roll', 580, 68, 820);
-      g.font = `600 38px ${GROT}`; g.fillText('COFFEE 20¢  ·  BUTTERED ROLL 15¢  ·  DANISH 30¢', 512, 158, 980);
-      return { c, emissive: false };
-    }
+    case 'icecream': case 'icecreamHatch': case 'coffee': case 'coffeeHatch':
+      return { c: paintVendorSide({ livery: kind.startsWith('coffee') ? 'coffee' : 'icecream', hatch: kind.endsWith('Hatch') }, r, GROT, canvas), emissive: false };
     case 'hatchIce':
     case 'hatchCoffee': {
       // the inside of a serving hatch, painted with depth: warm-lit back wall, darker side walls

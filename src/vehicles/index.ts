@@ -74,6 +74,10 @@ import { FadeLOD } from './fadeLod';
 export function setVehicleViewCamera(camera: THREE.Camera) { FadeLOD.viewCamera = camera; }
 export { setLodCrossfade } from './gen/materials';
 export type { DriverSeat } from './traffic';
+import { setVehicleEnvironment } from './gen/materials';
+import { vehicleEnvironmentTexture } from './gen/reflectEnv';
+import { cityWorld } from './streetReflect';
+export { cityWorld };
 export { setVehicleEnvironment, setVehicleEnvironmentIntensity } from './gen/materials';
 export { vehicleEnvironmentTexture, streetReady, setVehicleEnvironmentLamps, updateVehicleEnvironmentCenter, type VehLamp } from './gen/reflectEnv';
 
@@ -235,6 +239,9 @@ const PASSENGER = new Set<string>(['sedan', 'police', 'coupe', 'compact', 'wagon
 
 export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
   if (opts.renderer) pinVehicleBuilds(opts.renderer); // shared car materials keep their node builds (gen/materials)
+  // before any material: a mirror written into a shader needs the panorama to exist (the game asked for its traffic first,
+  // and every simple car in the city went without: flat paint, blank glass)
+  if (opts.renderer) try { setVehicleEnvironment(vehicleEnvironmentTexture(opts.renderer)); } catch (e) { console.warn('[vehicles] reflection env', e); }
   const q = opts.quality;
   // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
   setHeroDensity(q === 'ultra' ? 2 : 1);
@@ -244,7 +251,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
   const make = (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, variant = 0, init?: VehicleInit) => {
     const spec = MODEL_BY_ID.get(modelId);
     if (!spec) throw new Error(`unknown vehicle model "${modelId}"`);
-    const v = variantOf(spec, variant);
+    const v = variantOf(spec, variant); cityWorld(world);
     return new Vehicle(world, scene, getAsset(spec, v), v, pose, q, init);
   };
   const prepared = new PreparedSpawns(make, (modelId, variant) => {
