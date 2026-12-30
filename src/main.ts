@@ -87,7 +87,7 @@ import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime, SavedMission } from './mission/MissionRuntime';
 import { GpuPasses } from './engine/debug/GpuPasses';
-import { warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPassStarted, ShadowWarmer, setShadowWarmer, queueShadowWarm } from './render/warmup';
+import { tooSlow, warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPassStarted, ShadowWarmer, setShadowWarmer, queueShadowWarm } from './render/warmup';
 import { Bench, type BenchCase } from './engine/debug/Bench';
 import { FrameProfile } from './engine/debug/FrameProfile';
 import { AutoQuality, ladder, rememberedLevel, ULTRA_RUNGS } from './engine/AutoQuality';
@@ -603,8 +603,11 @@ async function main() {
     // a gate: once the lead is drawn and the cast is in, the passes get ARRIVAL_WARM_CARD_MS of card; past that the card
     // lifts and what is left goes on behind the next veil or compiles on first use (a hitch, not a frozen card).
     if (lead && castHeads && warmedArrival && !castWarmT0) castWarmT0 = now;
-    const warmCapped = !!castWarmT0 && now - castWarmT0 > ARRIVAL_WARM_CARD_MS && !(arrivalWarmed && warmIdle && builds.skipped === 0);
-    if (warmCapped) castMark(`warm-capped at ${ARRIVAL_WARM_CARD_MS / 1000} s (${warm ? `${warm.tag} ${Math.min(warm.next, warm.set.count)}/${warm.set.count} classes` : 'pass starting'})`, true);
+    // ...and where programs are made alongside, nothing stalls for what the pass has not reached: when it cannot be through in time the card does not
+    // wait for the rest of it (WebGPU, software, 30 Dec: 12 s for 10 classes of 358)
+    const spent = castWarmT0 ? now - castWarmT0 : 0, hopeless = links.stats.parallel === true && tooSlow(spent, ARRIVAL_WARM_CARD_MS, arrivalWarmed ? 1 : warm?.tag === 'arrival' ? warm.next / Math.max(1, warm.set.count) : 0);
+    const warmCapped = !!castWarmT0 && (spent > ARRIVAL_WARM_CARD_MS || hopeless) && !(arrivalWarmed && warmIdle && builds.skipped === 0);
+    if (warmCapped) castMark(`warm-capped at ${Math.min(ARRIVAL_WARM_CARD_MS, Math.round(spent)) / 1000} s (${warm ? `${warm.tag} ${Math.min(warm.next, warm.set.count)}/${warm.set.count} classes` : 'pass starting'})`, true);
     // the opening's named cast: start their builds once the factory and cast sheets are in; the card waits for them (20 s cap)
     if (prebuildIds.length && chars && castHeads) { for (const id of prebuildIds) prebuildCast(id); prebuildIds = []; }
     // past the cap the card lifts with builds still running: they finish (sliced) after play starts

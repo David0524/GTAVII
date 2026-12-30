@@ -197,3 +197,6 @@ export function setShadowWarmer(w: ShadowWarmer | null) { shadowWarmer = w; }
 export function queueShadowWarm(root: THREE.Object3D, urgent = false) { shadowWarmer?.add(root, urgent); }
 /** Warm `root` next (the car the player is walking up to). */
 export function prioritiseShadowWarm(root: THREE.Object3D) { shadowWarmer?.prioritise(root); }
+
+/** will a pass that has done `share` of its classes in `spent` ms be through after `most`? Asked from a third of that time on */
+export const tooSlow = (spent: number, most: number, share: number) => spent > most / 3 && share < (spent / most) * 0.8;

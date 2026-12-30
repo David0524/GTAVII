@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
 import { installBuildBudget, staged } from '../src/render/buildBudget';
-import { warmClasses } from '../src/render/warmup';
+import { tooSlow, warmClasses } from '../src/render/warmup';
 
 const obj = <T extends object>(p: T) => Object.assign(new THREE.Object3D(), p);
 function fake(costMs: number) {
@@ -136,6 +136,9 @@ test('an object disposed before it was ever built does not release bindings it n
 });
 test("three still has the internals the budget relies on", () => {
   assert.equal(typeof (THREE.WebGPURenderer.prototype as unknown as Record<string, unknown>)._renderObjectDirect, 'function');
+});
+test('a pass that cannot be through in time is given up early, one on its way is not', () => {
+  assert.equal(tooSlow(3900, 12_000, 0), false); assert.equal(tooSlow(4100, 12_000, 0.03), true); assert.equal(tooSlow(4100, 12_000, 0.3), false); assert.equal(tooSlow(11_000, 12_000, 0.6), true); assert.equal(tooSlow(11_000, 12_000, 1), false);
 });
 test("the warm pass draws its providers' classes first", () => {
   const s = new THREE.Scene(), g = new THREE.Group(), geo = new THREE.BoxGeometry(), mk = (n: string) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial()); m.name = n; return m; };
