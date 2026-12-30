@@ -2433,6 +2433,13 @@ export class Gameplay {
   }
   /** is the player in a fight now? (his guard is up: engine/fightShow) */
   get inFight(): boolean { return !!this.player && this.fightOn(this.player.position()); }
+  /** Somebody has him in reach with his fists or an iron: no car is offered then, nor taken by a second press of the key that got him out of it (M10; oversight, 30 Dec).
+   *  A step or two away from them it is: driving off is a way out of a fight. Men with guns do not count, a car is cover from those */
+  get atGrips(): boolean {
+    const p = this.player?.position(); if (!p) return false;
+    for (const a of this.ai.agents.values()) if (a.alive && !a.knockedOut && !a.wounded && !['surrender', 'flee', 'idle', 'down'].includes(a.state) && Math.abs(a.pos[1] - p[1]) < 1.5 && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 3 && !a.gun) return true;
+    return false;
+  }
   /** somebody of a fight is on his feet, on this floor and near, and knows of the player */
   private fightOn(p: readonly number[]): boolean {
     for (const a of this.ai.agents.values()) if (a.alive && !a.knockedOut && !a.wounded && a.faction !== 'muscle' && a.state !== 'surrender' && a.state !== 'flee' && !this.ai.unaware(a.id) && Math.abs(a.pos[1] - p[1]) < 2.5 && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 12) return true;
@@ -2907,8 +2914,12 @@ export class Gameplay {
     // wounded, instead of dead; never a head shot, never a hit big enough to kill twice over, never twice
     const canDown = !!agent && agent.alive && !agent.wounded && agent.faction !== 'police' && d.type === 'bullet' && d.region !== 'head'
       && d.amount < before.maxHp * 0.9 && this.rng.chance(Gameplay.DOWNED.chance);
-    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(canDown ? { downAt: Gameplay.DOWNED.hp } : d.fists && (agent?.alive || (!agent && !!this.simLike?.knockOut && this.actors.get(id)?.kind === 'ped')) ? { downAt: Gameplay.DOWNED.hp } : {}) });
-    if (res.downed && agent) { if (d.fists) { this.ai.knockOut(agent.id); this.emit('notice', { kind: 'knockedOut', id: agent.id }); } else this.putDown(agent); }
+    // somebody of the story in a fight (Lonnie, Brannock) has scenes to come, and content fails the job if he dies: a blade or a blow puts him out, alive, and he does
+    // not bleed to death on the sidewalk while the job goes on (M8: a homicide on the radio, and it was Lonnie). A bullet in the head is the player's own doing
+    const named = !!agent && agent.alive && id.startsWith('char.');
+    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(named ? { bleed: 0 } : {}), ...(canDown || named || (d.fists && (agent?.alive) || (!agent && !!this.simLike?.knockOut && this.actors.get(id)?.kind === 'ped')) ? { downAt: Gameplay.DOWNED.hp } : {}) });
+    if (named) { const h = this.healthSys.state(id); if (h) h.bleeds = []; }
+    if (res.downed && agent) { if (d.fists || named) { this.ai.knockOut(agent.id); this.emit('notice', { kind: 'knockedOut', id: agent.id }); } else this.putDown(agent); }
     const src = d.source ? this.actors.get(d.source) : null;
     const sp = src?.pos();
     // a passer-by whom fists put down is out cold for half a minute, not dead (four punches were a killing, and the whole precinct came with roadblocks)
@@ -3438,7 +3449,7 @@ export class Gameplay {
         this.onVehicleImpact({ vehicleId: v.id, ped: q.id, speed: this.pc.speed, driver: pl.id });
     }
   }
-  private onSimCollision(e: { a?: string; b?: string; speed?: number; ped?: string; x?: number; z?: number; vehicle?: string | number; actor?: string | number }) {
+  private onSimCollision(e: { a?: string; b?: string; speed?: number; /** the car's own */ own?: number; ped?: string; x?: number; z?: number; vehicle?: string | number; actor?: string | number }) {
     if (e.ped && this.childPeds.has(`${e.ped}`)) return;
     if (e.ped && e.speed) { this.onVehicleImpact({ ped: `${e.ped}`, speed: e.speed, vehicleId: e.vehicle !== undefined ? `${e.vehicle}` : undefined }); return; }
     // sim traffic.ts: a traffic car against an external actor {vehicle, actor, speed}; the engine names both the
@@ -3448,7 +3459,8 @@ export class Gameplay {
     const pl = this.player;
     if (e.actor === undefined || !pl || `${e.actor}` !== pl.id || !e.speed || e.speed <= 1) return;
     const vid = e.vehicle !== undefined ? `sim:${e.vehicle}` : undefined;
-    if (!this.pc.vehicle) this.onVehicleImpact({ ped: pl.id, speed: e.speed, vehicleId: vid });
+    // on foot only the car's own speed hurts: who runs into one that stands has walked into a door, and was not run over (M10: 13 to 18 of health at every crossing he ran across, 68 in the brawl)
+    if (!this.pc.vehicle) { const speed = Math.min(e.speed, e.own ?? e.speed); if (speed > 1) this.onVehicleImpact({ ped: pl.id, speed, vehicleId: vid }); }
     else if (this.time - this.lastCarImpactAt > 0.3) { this.onVehicleImpact({ occupant: pl.id, dv: e.speed * 0.5, vehicleId: this.pc.vehicle.id }); this.emit('notice', { kind: 'trafficCrash', vehicle: vid, speed: e.speed }); }
   }
   /** The engine reports a fall from height (m) for any actor. */

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { benchNear, underLamp, TIED, createCastStage, holdUpSpot, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+import { benchNear, underLamp, TIED, createCastStage, holdUpSpot, openSpots, beforeBar, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
 import { peopleFor } from '../src/mission/staging';
 
 /** as the real Character has it: his own heading is written over object.rotation at every update (nobody in a scene ever turned to the player for that) */
@@ -259,4 +259,9 @@ test('a place made for just this scene comes before the chair with his name on i
 test('whoever sits in a booth is known to, for the sight check', async () => {
   const r = rig([{ role: 'token_clerk', x: 52, y: 1, z: 3, yaw: 1, booth: true }]); Object.assign(r.player, { x: 52, y: 1, z: 1 }); r.w.built = r.w.inside = true; r.s.stage([{ who: 'npc.token_clerk', slot: 'token_clerk', pose: 'sit' }, { who: 'char.a' }], { x: 50, z: 0 }, 'interior.r'); await r.tick();
   const at = (w: string) => r.s.where(w)!; assert.equal(r.s.inBooth(at('npc.token_clerk')), true); assert.equal(r.s.inBooth(at('char.a')), false);
+});
+
+test('whoever comes to somebody behind a bar stands on the guests\' side of it, clear of the stools (M8: Brannock among the bottles)', () => {
+  const keep = { x: 0, y: 0, z: 0, yaw: Math.PI / 2 }, stools = [-1, 0, 1].map((z) => ({ x: 1.2, y: 0.3, z })), q = beforeBar({ ground: (x) => (x > 0.5 && x < 1 ? 1.1 : 0), clear: () => true }, keep, stools, 2);
+  assert.equal(q.length, 2); for (const p of q) assert.ok(p.x > 1.6 && stools.every((s) => Math.hypot(s.x - p.x, s.z - p.z) >= 0.8), JSON.stringify(p));
 });

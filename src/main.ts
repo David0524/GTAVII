@@ -51,6 +51,7 @@ import { npcSeed } from './engine/npcSeed';
 import { ahead, createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { createTalkLight, liftSpeaker } from './engine/talkLight';
 import { skinOf } from './cinematics/faceLight';
+import { createSweep } from './engine/sweep';
 import { arrivalYaw, carTalk, driverTalk, eyeToEye, firstPole, frameSide, hides, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
@@ -511,6 +512,7 @@ async function main() {
       seat: (m, passenger) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }) => void }).setSeat?.(m, { hip: true, ...(passenger ? { clip: 'sit' } : {}) }); },
       wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
     });
+    driving.onLeft = () => { outAt = performance.now(); carPrompt = null; orbit.snap(player.pos, player.heading); };
     traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
     scene.add(traffic.object);
     // vehicles 15070a6b8: nearest parked cars as LOD0 (oversight P1). Not on WebGL without KHR_parallel_shader_compile
@@ -1549,6 +1551,8 @@ async function main() {
   const settledPed = (p: { pose?: string; booth?: boolean }) => !!p.booth || p.pose === 'sit' || p.pose === 'lie' || p.pose === 'queue';
   // and its cars: held at the set's edge, those inside stopped and not drawn (UI/oversight: a live cab ran Teddy down in M32)
   const cutHold = sim ? createCutsceneTrafficHold(sim as never) : null;
+  /** a story's brawl in the street stops the cars too: they drove through it at speed, and he was dead of a sedan with his man half beaten (M10, Sixth & 38th, twice) */
+  const brawlHold = sim ? createCutsceneTrafficHold(sim as never) : null, BRAWL_M = 16; let brawlAt: { cx: number; cz: number; r2: number } | null = null;
   // shop keepers and greetings (narrative content/shops.json); a greeting is spoken once per visit (2 min)
   const HOMES = ((Object.values(import.meta.glob('/content/homes.json', { eager: true, import: 'default' }))[0] as { homes?: { lead: string; interior: string }[] } | undefined)?.homes ?? []).filter((h) => h.lead.startsWith('char.'));
   const SHOP_TEXT = new Map(((Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; keeper?: string; greeting?: string; greetings?: string[]; everywhere?: boolean; local?: LocalGoods[] }[] } | undefined)?.shops ?? []).map((x) => [x.id, x]));
@@ -1993,6 +1997,7 @@ async function main() {
       state: () => narrativeState as never,
       setObjective: (o) => { objective = o; },
       groundY: (x, z) => heightAt(x, z), sidewalk: (x, z) => sim?.sidewalkSpot(x, z, 12) ?? null,
+      wayOnFoot: (f, t) => { const r = uiRef.ui?.model?.graph?.find(f.x, f.z, t.x, t.z, 'foot'); if (!r) return null; const out: { x: number; z: number }[] = []; for (let i = 0; i < r.pts.length; i += 2) out.push({ x: r.pts[i], z: r.pts[i + 1] }); return out; },
       // one wallet (gameplay request 16): mission pay goes to gameplay's inventory, which every shop/bribe spends
       money: () => gp?.g.inv.ensure(party.activeId).money ?? 0,
       payLead,
@@ -2009,6 +2014,8 @@ async function main() {
         hit: () => tackling.hit,
       }),
       saveSoon: () => saves.soon(),
+      // the one way over the roofs a job has (M8). It is fetched as soon as it is asked for: by herself she reached the street door before it had come
+      climb: (name) => { const id = 'interior.arden_roofs'; if (!interiors?.entrance(id)) return null; if (performance.now() > roofsAsked + 20_000) { roofsAsked = performance.now(); void interiors.ensure(id); } return interiors.traversal(id).find((t) => (t as { name?: string }).name === name) ?? null; },
       roomSlot: (room, slot) => { const q = (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).find((s) => s.role === slot); return q ? { x: q.x, y: q.y, z: q.z } : null; },
       takeTo: async (room, slot) => {
         const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 0.5s';
@@ -2228,14 +2235,19 @@ async function main() {
   // "Press F to get out": the car stands where a step goes on on foot (a help card that nobody had ever asked for)
   const exitCard = () => { const T = gp?.g.teach as { need(v: string): void; did(v: string): void } | undefined, a = missions?.active, o = a?.def.objectives[a.idx], q = objective?.target; if (!T) return; if (!driving?.driving) { if (exitAsked) { exitAsked = false; T.did('exit'); } return; }
     if (driving.car && Math.abs(driving.car.v.speed) < 1 && o && q && !/^(drive|deliver|chase|race|evade|enter_vehicle|follow|escort)/.test(o.type) && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 25) { exitAsked = true; T.need('exit'); } }; let exitAsked = false;
+  // M8: the wagon on Eighth and the ten who walk to it, while she runs; the women's stools at Rita's are empty then (engine/sweep)
+  /** when he got out of a car last */ let outAt = -1e9;
+  let roofsAsked = -1e9;
+  const m8At = () => { const a = missions?.active; return a?.def.id === 'mission.back_stairs' ? a.def.objectives[a.idx]?.id ?? '' : ''; }, sweeping = () => ['o4', 'o5'].includes(m8At()), swept = () => ['o5', 'o6'].includes(m8At());
+  const sweep = createSweep({ sim: sim as never, wagon: () => { const c = { x: -881, z: -1306 }; /* Eighth & W 39th; the east curb, just uptown of it: seen from the street and from the roofs of W 39th */ if (!driving || Math.hypot(c.x - player.pos.x, c.z - player.pos.z) > 160) return null; if (!driving.sceneCar('m08.wagon', 'panel_van', c.x + 11, c.z - 16, { model: 'bandbox', paint: 0x2f5d8a })) return null; const m = driving.scenePose('m08.wagon', 'driver'); return m ? { x: m.elements[12], z: m.elements[14] } : null; }, wagonGone: () => driving?.sceneCarGone('m08.wagon') });
   let filmsFor = ''; const nextFilm = () => { const m = missions?.active, key = m ? `${m.def.id}#${m.idx}` : ''; if (key === filmsFor) return; filmsFor = key; if (!m || !chars || quality.name === 'low') return;
     void (async () => { for (const id of scenesAhead(SCENE_TRIGGERS, m.def.id, m.def.objectives, m.idx)) for (const c of await cutsceneCastIds(id)) { if (filmsFor !== key) return; if (c.startsWith('char.')) await chars!.preloadCine([c]).catch(() => undefined); } })(); };
   const sitLead = () => {
-    const a = missions?.active, o = a?.def.objectives[a.idx], role = o && a!.busy && o.type === 'dialogue' && missions!.scenePartner && !driving?.driving && mode === 'onfoot' && uiRef.ui?.state !== 'cutscene' ? missions!.stagingNow?.lead_slot : undefined, room = role ? missions!.roomWanted : null, key = role && room ? `${a!.def.id}#${a!.idx}` : meal.at ? 'meal' : '';
+    const a = missions?.active, o = a?.def.objectives[a.idx], role = o && a!.busy && o.type === 'dialogue' && missions!.scenePartner && !driving?.driving && mode === 'onfoot' && uiRef.ui?.state !== 'cutscene' ? missions!.stagingNow?.lead_slot ?? (missions!.stagingNow?.people?.some((q) => /^bartender/.test(q.slot ?? '')) ? 'public_bar' : undefined) /* (with who keeps the bar he talks from a stool, not from among her bottles: M8, M11) */ : undefined, room = role ? missions!.roomWanted : null, key = role && room ? `${a!.def.id}#${a!.idx}` : meal.at ? 'meal' : '';
     const body3 = body as unknown as { setSeat?(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void };
     if (key !== chair.key) {
       chair.key = key; if (chair.at) { body3.setSeat?.(null); const f = chair.from!; player.teleport(f.x, f.y, f.z, player.heading); }
-      chair.at = key === 'meal' ? meal.at : key ? castStage.leadSeat(room!, role!) : null; chair.from = chair.at ? { x: player.pos.x, y: player.pos.y, z: player.pos.z } : null;
+      chair.at = key === 'meal' ? meal.at : key ? castStage.leadSeat(room!, role!, (q) => !sim || !([sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]).some((l) => l.some((n) => Math.abs(n.y - q.y) < 1.4 && Math.hypot(n.x - q.x, n.z - q.z) < 0.45))) : null; chair.from = chair.at ? { x: player.pos.x, y: player.pos.y, z: player.pos.z } : null;
       if (chair.at) { const q = chair.at; body3.setSeat?.(new THREE.Matrix4().makeRotationY(q.yaw).setPosition(q.x, q.y + q.seat, q.z), { hip: true, clip: 'sit' }); }
     }
     if (chair.at) player.teleport(chair.at.x, chair.at.y, chair.at.z, chair.at.yaw + Math.PI); // (a player's heading looks down -z, a seat's yaw down +z)
@@ -2251,9 +2263,15 @@ async function main() {
     const s = stoolBy([...own, ...set] as never as (MealSeat & { pose?: string })[], player.pos, (q) => { const n = by(q), pl = plateAt(q as MealSeat), f = inFrame(room, pl.x, q.y, pl.z, q.yaw); return !!sim && ([sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]).some((l) => l.some(n)) || castStage.bodies().some((b) => n(b.at)) || !!f && (FOOD_PLACES[room] ?? []).some((d) => Math.hypot(d.x - f.x, d.z - f.z) < 0.4); });
     return s ? { seat: { x: s.x, y: s.y, z: s.z, yaw: s.yaw, seat: s.seat }, shop, room, out: !interiors.inside(s.x, s.y + 0.5, s.z) } : null;
   };
-  /** "You haven't touched your pie" (M11 o3): a whole slice before Tina at her window table. The standing plate there is the finished one of whoever sat opposite */
-  let pieOut = false; const tinasPie = () => { const a = missions?.active, on = a?.def.id === 'mission.tax_day' && ['o2', 'o3'].includes(a.def.objectives[a.idx]?.id ?? ''); if (on === pieOut || !roomFood) return; pieOut = on;
-    roomFood.place('interior.royal_cafeteria', 'm11', on ? [{ dish: 'pie', x: 6.52, y: 0.75, z: 4.44, yaw: Math.PI }, { dish: 'coffee', x: 6.3, y: 0.75, z: 4.5, yaw: 2.4 }] : null); };
+  /** "You haven't touched your pie" (M11 o3): a whole slice before Tina in her booth, and Delphine's own in hers (M9 o4). Straight before the seat itself: measured by hand it
+   *  stood on the small tables of the aisle */
+  let pieOut = ''; const herPie = () => { const a = missions?.active, o = a?.def.objectives[a.idx]?.id ?? '', who = a?.def.id === 'mission.tax_day' && (o === 'o2' || o === 'o3') ? 'tina_mercado' : a?.def.id === 'mission.independence_day' && (o === 'o3' || o === 'o4') ? 'delphine_moore' : '';
+    if (who === pieOut || !roomFood) return; const R = 'interior.royal_cafeteria', s = who ? interiors?.slots(R).find((q) => q.role === who) : undefined; if (who && !s) return; // (its room is not there yet)
+    const at = s && inFrame(R, s.x + Math.sin(s.yaw) * 0.6, s.y, s.z + Math.cos(s.yaw) * 0.6, s.yaw); if (who && !at) return; pieOut = who; const c = at ? Math.cos(at.yaw) : 1, n = at ? Math.sin(at.yaw) : 0;
+    roomFood.place(R, 'story', at ? [{ dish: 'pie', x: at.x, y: 0.75, z: at.z, yaw: at.yaw }, { dish: 'coffee', x: at.x + 0.23 * c, y: 0.75, z: at.z - 0.23 * n, yaw: at.yaw + 0.6 }] : null); };
+  /** M8 o6: what the six left standing at Rita's bar when they were walked out, a glass before each stool */
+  let glassesOut = false; const leftGlasses = () => { const on = swept(); if (on === glassesOut || !roomFood) return; const R = 'interior.arden_lobby', S = on ? (interiors?.slots(R) ?? []).filter((q) => q.role === 'public_bar').slice(0, 6) : []; if (on && !S.length) return; glassesOut = on;
+    roomFood.place(R, 'sweep', on ? S.flatMap((q, i) => { const f = inFrame(R, q.x + Math.sin(q.yaw) * 0.42 + Math.cos(q.yaw) * 0.1 * (i % 2 ? 1 : -1), q.y, q.z + Math.cos(q.yaw) * 0.42 - Math.sin(q.yaw) * 0.1 * (i % 2 ? 1 : -1), q.yaw); return f ? [{ dish: i % 3 === 1 ? 'beer_short' : 'highball', x: f.x, y: 1.05, z: f.z, yaw: f.yaw + Math.PI }] : []; }) : null); };
   const dishes = (n: 0 | 1 | 2 | null) => { if (!mealAt || !roomFood) return; const p = inFrame(mealAt.room, mealPlate.x, mealPlate.y, mealPlate.z, mealPlate.yaw); if (!p) return;
     const c = Math.cos(p.yaw), s = Math.sin(p.yaw), off = (a: number, b: number) => ({ x: p.x + a * c + b * s, y: p.y, z: p.z - a * s + b * c }); // (a to the eater's right, b toward him)
     roomFood.place(mealAt.room, 'meal', n === null ? null : [{ dish: (['eggs', 'eggs_half', 'eggs_end'] as const)[n], x: p.x, y: p.y, z: p.z, yaw: p.yaw }, { dish: 'setting', ...off(0, 0.03), yaw: p.yaw }, { dish: 'coffee', ...off(0.23, -0.12), yaw: p.yaw + 0.5 }]); };
@@ -2296,15 +2314,17 @@ async function main() {
       if ([1, -1].every((e) => [0.4, 1.1].every((h) => physics.ray(P.x + ox * e, P.y + h, P.z + oz * e, dx / L, 0, dz / L, L + 0.3, player.collider) === null))) { player.guideTo([{ x, z }], 2.5); return; }
     }
   };
+  /** which way somebody faces who belongs to the street (followed here, or caught: Teddy in M9's ambush), as bodies count it */
+  const pedYaw = (at: { x: number; y: number; z: number }) => { let best: number | undefined, bd = 0.6; if (sim) for (const p of sim.peds) { const d = Math.hypot(p.x - at.x, p.z - at.z); if (d < bd && Math.abs(p.y - at.y) < 1.5) { bd = d; best = p.yaw + Math.PI; } } return best; };
   const cutTalk = (dt: number) => {
-    const lead = party.activeId, /* a voice on the telephone is nobody in the room (Carmen, M2: she kept the shot of his face away) */ partner = missions?.scenePartner && whereIs(missions.scenePartner) ? missions.scenePartner : null, o = missions?.active?.def.objectives[missions.active.idx], /* alone on a telephone: his own face, all through the call (in M2 the desk phone was a picture of the desk) */ phone = !partner && !!missions?.active?.busy && !!missions.speaker && !!(call.at ?? atDesk()), /* nobody with him, and he thinks aloud: his face, not his back (M21, Teddy at the copier) */ solo = !phone && !partner && !call.at && !!missions?.active?.busy && o?.type === 'dialogue' && !o.voice && !!lead && missions.speaker === lead, on = (phone || solo || (!!partner && !call.at && !o?.voice)) && !driving?.driving && uiRef.ui?.state === 'play' && mode === 'onfoot' && Math.hypot(player.vel.x, player.vel.z) <= 0.6, me = (w: string | null | undefined) => (w && w === lead ? '@lead' : w ?? null);
+    const lead = party.activeId, /* a voice on the telephone is nobody in the room (Carmen, M2: she kept the shot of his face away) */ partner = missions?.scenePartner && whereIs(missions.scenePartner) ? missions.scenePartner : null, o = missions?.active?.def.objectives[missions.active.idx], /* alone on a telephone: his own face, all through the call (in M2 the desk phone was a picture of the desk) */ phone = !partner && !!missions?.active?.busy && !!missions.speaker && !!(call.at ?? atDesk()), /* nobody with him, and he thinks aloud: his face, not his back (M21, Teddy at the copier) */ solo = !phone && !partner && !call.at && !!missions?.active?.busy && o?.type === 'dialogue' && !o.voice && !!lead && missions.speaker === lead && !(glance && glance.left > 0) /* (unless it is about somebody he is looking at: M12) */, on = (phone || solo || (!!partner && !call.at && !o?.voice)) && !driving?.driving && uiRef.ui?.state === 'play' && mode === 'onfoot' && Math.hypot(player.vel.x, player.vel.z) <= 0.6, me = (w: string | null | undefined) => (w && w === lead ? '@lead' : w ?? null);
     castStage.talk((on || (!!missions?.scenePartner && !!driving?.driving && uiRef.ui?.state === 'play')) && missions!.speaker && lead ? { by: missions!.speaker, to: missions!.listener === 'player' ? lead : missions!.listener, lead } : null);
     if (!on) { cuts.off(); orbit.shot = null; unseen.clear(); return; }
     if (phone && player.guided) return; const by = phone || solo ? '@lead' : me(missions!.speaker) ?? (cuts.who || null), said = missions!.listener, there = said && said !== 'self' ? me(said) : null, to = phone ? '@phone' : solo ? '@ahead' : there && there !== by && (there === '@lead' || castStage.talker(there)) ? there : by === '@lead' ? partner : '@lead', about: unknown[] = [];
     const near = (q: { x: number; y: number; z: number }) => Math.abs(q.y - player.pos.y) < 2 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 9;
     const people = () => { about.length = 0; const out: { x: number; y: number; z: number; id: number; head?: number }[] = []; if (sim) for (const list of [sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]) for (const p of list) if (near(p) && !castStage.takes(p.x, p.y, p.z)) { out.push({ x: p.x, y: p.y, z: p.z, id: about.length }); about.push(p); }
       let k = -1; for (const b of castStage.bodies()) if (b.who !== by && b.who !== to && near(b.at)) out.push({ x: b.at.x, y: b.at.y, z: b.at.z, id: k--, head: eyesOver(b.ch) }); for (const c of companions) { const n = c.ch.object.name; if (!(by && n.startsWith(`character:${by}:`)) && !(to && n.startsWith(`character:${to}:`))) { const q = c.ch.object.position; out.push({ x: q.x, y: q.y, z: q.z, id: k--, head: eyesOver(c.ch) }); } } return out; };
-    const s0 = by && by !== '@lead' ? talkerFor(by) : null, l0 = s0 && to ? talkerFor(to) : null, away = s0 && l0 ? ahead({ ...s0, yaw: s0.yaw ?? castStage.bodies().find((b) => b.who === by)?.ch.object.rotation.y }, l0) : null;
+    const s0 = by && by !== '@lead' ? talkerFor(by) : null, l0 = s0 && to ? talkerFor(to) : null, away = s0 && l0 ? ahead({ ...s0, yaw: s0.yaw ?? castStage.bodies().find((b) => b.who === by)?.ch.object.rotation.y ?? pedYaw(s0) }, l0) : null;
     const was = cuts.shot, now = cuts.update(Math.max(dt, Math.min(2, (performance.now() - cutAt) / 1000)), orbit.sinceLooked, by, away ? '@ahead' : to, (w) => (w === '@ahead' ? away : talkerFor(w)), throughWindow(by), people); orbit.shot = now;
     cutAt = performance.now(); if (!now) { unseen.clear(); if (!phone && cuts.who && partner) roomToTalk(partner); return; } if (now !== was) { unseen.clear(); unseenT = 0; }
     if ((unseenT -= dt) <= 0) { unseenT = 0.2; const s = by ? talkerFor(by) : null; if (s) for (const p of people()) if (p.id >= 0 && (inTheWay(p, now.eye, s, 0.42) || Math.hypot(p.x - now.eye.x, p.z - now.eye.z) < 0.6)) unseen.add(about[p.id]); } // who walks through the picture
@@ -2316,7 +2336,11 @@ async function main() {
     const side = clear(0.6, nz, -nx, 1.2) >= clear(0.6, -nz, nx, 1.2) ? 1 : -1, back = Math.min(0.85, clear(0.6, nx, nz, 1.2) - 0.2), off = Math.min(0.75, clear(0.6, nz * side, -nx * side, 1.2) - 0.2);
     return { eye: { x: p.x + nx * back + nz * side * off, y: p.y + 0.35, z: p.z + nz * back - nx * side * off }, at: { x: p.x, y: p.y + 1.55, z: p.z }, fov: 72 };
   };
+  /** she speaks to herself about somebody she is about to photograph: her eyes, and the view, go to him ("There's my new collector" over an empty wall, M12) */
+  let regarded = ''; const regard = () => { const a = missions?.active, o = a?.def.objectives[a.idx], n = a?.def.objectives[a.idx + 1]; if (!a?.busy || o?.type !== 'dialogue' || n?.type !== 'photo' || !n.subject || missions!.scenePartner || mode !== 'onfoot') return;
+    const key = `${a.def.id}#${a.idx}`, q = key === regarded ? null : whereIs(n.with ?? n.subject) ?? whereIs(n.subject); if (!q || Math.hypot(q.x - player.pos.x, q.z - player.pos.z) > 25) return; regarded = key; glance = { x: q.x, y: q.y, z: q.z, left: 14 }; };
   const frameSpeaker = (dt: number) => {
+    regard();
     onCall(dt); sitLead(); frameFromCar(); cutTalk(dt); eatTick(dt); if (player.onLadder) { orbit.shot = climbShot(); return; }
     const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk() ?? toPhotograph(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? whereIs(who!); if (!at) return;
@@ -2690,7 +2714,7 @@ async function main() {
         elevators.update(dt);
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
         if ((elevT -= dt) <= 0) {
-          elevT = 0.2; nextFilm(); besideTick(); exitCard(); const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); if (gp) { const o = missions?.active?.def.objectives[missions.active.idx]; gp.g.noTravel = companions.length > 0 || !!missions?.active?.busy || /^(follow|escort|chase|race|protect)$/.test(o?.type ?? ''); } elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
+          elevT = 0.2; nextFilm(); besideTick(); exitCard(); sweep.update(0.2, sweeping()); const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); if (gp) { const o = missions?.active?.def.objectives[missions.active.idx]; gp.g.noTravel = companions.length > 0 || !!missions?.active?.busy || /^(follow|escort|chase|race|protect)$/.test(o?.type ?? ''); } elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
           if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); }
             if (storyAct !== narrativeState.act) gp.g.setStory({ act: storyAct = narrativeState.act }); } // no sleeping through a job
           const ins = interiors && !inCar ? interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z) : null;
@@ -2701,7 +2725,7 @@ async function main() {
           const mk = ins ? interiors!.markers(ins.interiorId) : [];
           // a thing of the room the job wants him to use (M19: the main switch), and the foot of a ladder
           { const w = missions?.useWanted, m = w ? mk.find((q) => q.name === w.marker) : undefined, P = player.pos; rungsAt = null; switchAt = !!m && Math.hypot(m.x - P.x, m.z - P.z) < 1.4 && Math.abs(m.y - 1.2 - P.y) < 1.2;
-            if (switchAt) elevPrompt = w!.label; else if (!elevPrompt && ins && !player.onLadder) { rungsAt = ladderAt(ladderRuns(interiors!.traversal(ins.interiorId)), P); if (rungsAt) elevPrompt = 'Climb'; } }
+            if (switchAt) elevPrompt = w!.label; else if (!elevPrompt && !inCar && !player.onLadder && interiors) { rungsAt = ladderAt(ladderRuns(interiors.traversal(ins?.interiorId ?? 'interior.arden_roofs' /* its ladder hangs over the sidewalk, outside of it (M8) */), (x, z) => surfaceAt(x, z)), P); if (rungsAt) elevPrompt = 'Climb'; } }
           const home = isHome(ins, party.activeId, HOMES);
           if (home !== restAtHome) { restAtHome = home; gp?.g.setContext({ atHome: home }); }
           if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot?.kind === 'wait' && missions?.active) restSpot = null; /* nobody waits an hour in the middle of a job; the chair by the Arden's door took E from the door (M23) */ if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
@@ -2721,7 +2745,7 @@ async function main() {
         if (elevPrompt) carPrompt = null;
       }
       if (playing && !frozen && !elevFrozen) {
-        if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
+        if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') { outAt = performance.now(); carPrompt = null; /* a second press is no wish to get in again */ orbit.snap(player.pos, player.heading); } }
         else if (elevPrompt && input.pressed('use')) useElevOrRest();
         else if (sitPrompt && input.pressed('vehicle')) { sitPrompt = elevPrompt = null; sitDown(); stool = shopSpot = null; }
         else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
@@ -2734,7 +2758,7 @@ async function main() {
       if (gp && playing && !frozen) {
         gp.g.setUnseen(ui.covered || elevators.busy || isBlack() || !!cutSet || !!meal.at);
         guard.run('gameplay', () => gp!.update(dt, { minutes: worldClock.minutes, raining: worldClock.weather === 'rain', sprinting: player.mode === 'sprint', device: input.isTouch ? 'touch' : input.activeDevice === 'kbm' ? 'mouse' : 'pad', inCar }));
-        if ((ctxT -= dt) <= 0) { ctxT = 0.2; gpContext = guard.run('gameplay context', () => gp!.context()) ?? null; carPrompt = driving && !driving.driving && !missions?.scenePartner ? driving.nearestCar()?.label ?? null : null; }
+        if ((ctxT -= dt) <= 0) { ctxT = 0.2; gpContext = guard.run('gameplay context', () => gp!.context()) ?? null; carPrompt = driving && !driving.driving && !missions?.scenePartner && !gp!.g.atGrips && performance.now() - outAt > 1200 ? driving.nearestCar()?.label ?? null : null; }
       }
     } else if (ui.state === 'title') {
       physics.update(dt, () => { jumpLatch = false; });
@@ -2764,6 +2788,8 @@ async function main() {
       sim.setCameraHeight(camera.position.y); // multi-storey heroes: occupants on the camera's floor
       if (worldClock.date !== simCalDate) { simCalDate = worldClock.date; const d = new Date(worldClock.date + 'T12:00:00Z'); sim.setCalendar(Math.max(0, Math.round((d.getTime() - Date.UTC(1974, 5, 21, 12)) / 864e5)), d.getUTCDay()); } // day count since the story's first day, weekday (paydays, weekends)
       camera.getWorldDirection(simFwd); sim.setView(camera.position.x, camera.position.z, simFwd.x, simFwd.z, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect)), simFade);
+      { const alive = !driving?.driving && !insideWhere && (gp?.g as unknown as { combatObjectiveState?(): { alive: number } | null } | undefined)?.combatObjectiveState?.()?.alive;
+        brawlAt = alive ? (brawlAt && Math.hypot(brawlAt.cx - player.pos.x, brawlAt.cz - player.pos.z) < BRAWL_M / 2 ? brawlAt : { cx: player.pos.x, cz: player.pos.z, r2: BRAWL_M ** 2 }) : null; brawlHold?.update(brawlAt, dt); }
       // blows in the roadway: drivers stop well short of it. They braked for him alone, half a metre wide, and one ran him down in the brawl at Sixth & 38th (M10)
       simActors[0].radius = !driving?.driving && (gp?.g as unknown as { combatObjectiveState?(): { alive: number } | null } | undefined)?.combatObjectiveState?.()?.alive ? 1.2 : 0.4; // (over 1.2 the sim takes him for a car)
       const a = simActors[0]; a.x = player.pos.x; a.z = player.pos.z; a.vx = player.vel.x; a.vz = player.vel.z;
@@ -2789,7 +2815,7 @@ async function main() {
       const camIn = ui.state === 'cutscene' && cineInterior;
       const f = mode === 'onfoot' && !camIn ? player.pos : camera.position;
       guard.run('interiors', () => interiors!.update(dt, f, worldClock, camera));
-      guard.run('food', () => { tinasPie(); roomFood?.update(dt, camera.position); });
+      guard.run('food', () => { herPie(); leftGlasses(); roomFood?.update(dt, camera.position); });
       if (roomPeople) { const who = cuts.shot ? speakerBody(cuts.who) as { object?: THREE.Object3D; appearance?: { skin?: { tone?: string } } } | null : null; roomPeople.speaker = who?.object ? { of: who.object, lift: (l) => { liftSpeaker(l as never, skinOf(who.appearance?.skin?.tone), renderer.toneMappingExposure); } } : null; }
       if (ROOM_PEOPLE) guard.run('room people', () => (roomPeople ??= new RoomPeople(scene, (x, y, z, q) => interiors!.lightAt(x, y, z, q as never), personLight, (x, y, z) => interiors!.roomRound(x, y, z) as never)).update(camera, dt, performance.now() / 1000));   // ?roomlight: people take the room's own light
       interiors.colliders(physics.world);
@@ -2896,7 +2922,7 @@ async function main() {
     guard.run('ground items', () => groundItems?.update());
     guard.run('burden', () => carryLoad(playing ? dt : 0));
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z) && !(chair.at && Math.abs(chair.at.y - a.y) < 1.2 && Math.hypot(chair.at.x - a.x, chair.at.z - a.z) < 0.6)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z) && !(swept() && a.role === 'public_bar' && a.interior === 'interior.arden_lobby') && !(chair.at && Math.abs(chair.at.y - a.y) < 1.2 && Math.hypot(chair.at.x - a.x, chair.at.z - a.z) < 0.6)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     // the sky each car and person hides from the ground under them (the bake holds only what stands still); ?contact=0
     if (contact) guard.run('contact shade', () => {
       const D = VEHICLE_DIMS, car = (c: Mover, k: string) => { const [l, w] = D[k] ?? D.sedan; if (w > 1) contact!.car(c, l, w); };

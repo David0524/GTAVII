@@ -32,7 +32,7 @@ test('the right building but the wrong floor: up first, with the marker on them'
     loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.sam', text: 'Arce.' }] }), say: async () => { said++; }, stage: () => () => {}, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.sam' }] }), stagedAt: () => ({ x: 4, y: 30.6, z: 0 }) } as unknown as MissionHost;
   const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d2]]), [{ id: 'interior.loft', address: 'x', name: 'Feld Frocks' }], new Map()); rt.begin(d2);
   const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
-  await run(60); assert.equal(said, 0, 'in the street hall'); assert.equal(hud.at(-1), 'Go up to Feld Frocks'); p.y = 30.6; await run(2); assert.equal(said, 1);
+  await run(60); assert.equal(said, 0, 'in the street hall'); assert.equal(hud.at(-1), 'Go up to Feld Frocks'); p.y = 30.6; await run(2); assert.equal(said, 0, 'up there, and four metres from him'); p.x = 2; await run(2); assert.equal(said, 1);
 });
 
 test('the step names the very room: not in the corridor outside it, and never stuck for a cell this build calls something else', async () => {
@@ -56,6 +56,7 @@ function lobby(o: { type?: string; built?: boolean; pillar?: (x: number) => bool
 test('in the room but in its doorway, or across it from her: the marker is on her, and it begins when he has come up', async () => {
   const r = lobby(); await r.run(20); assert.equal(r.w.said, 0, 'in the doorway'); assert.equal(r.w.labels.at(-1), 'Mrs. Pruitt'); r.p.x = 2; await r.run(5); assert.equal(r.w.said, 0, 'six metres off'); r.p.x = 5; await r.run(2); assert.equal(r.w.said, 1);
   const s = lobby(); await s.run(60); assert.equal(s.w.said, 1, 'never stuck');
+  const t = lobby(); t.p.x = -6; await t.run(120); assert.equal(t.w.said, 0, 'far off on their floor he is still on his way: the dinner began on the stair landing (M7)'); t.p.x = 6; await t.run(2); assert.equal(t.w.said, 1);
 });
 test('a fight at the desk waits for him to be past the door, not to be near anybody', async () => {
   const r = lobby({ type: 'combat' }); await r.run(10); assert.equal(r.w.fights, 0); r.p.x = 2; await r.run(2); assert.equal(r.w.fights, 1);
@@ -122,11 +123,12 @@ test('a scene watched from afar: who stands behind the one that was followed sta
 });
 
 test('an escape that begins indoors: he comes after her when she is out of the door, from a quarter farther behind (M11: caught in the cafeteria\'s own door)', () => {
-  const run = (indoors: boolean) => { const p = { x: 0, z: 0, lead: 'char.delphine_moore', inCar: false, interior: indoors ? 'interior.r' : null as string | null }, asked: { x: number; z: number }[] = [];
+  const run = (indoors: boolean, road = false) => { const p = { x: 0, z: 0, lead: 'char.delphine_moore', inCar: false, interior: indoors ? 'interior.r' : null as string | null }, asked: { x: number; z: number }[] = [];
     const d = { ...def, objectives: [{ id: 'e', type: 'evade', from: ['char.lonnie_gage'], safeZones: ['far'], place: 'here', text: 'e' }] } as unknown as MissionDef;
-    const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-07-10' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, agentBegin: (s: { x: number; z: number }) => { asked.push(s); }, agentState: () => null, agentEnd() {} } as unknown as MissionHost;
+    const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-07-10' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, agentBegin: (s: { x: number; z: number }) => { asked.push(s); }, agentState: () => null, agentEnd() {}, roadway: () => road } as unknown as MissionHost;
     const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d]]), [], new Map()); rt.begin(d); for (let i = 0; i < 10; i++) rt.update(0.1); const waited = asked.length; p.interior = null; rt.update(0.1); return { waited, m: Math.hypot(asked[0].x, asked[0].z) }; };
   const inn = run(true), out = run(false); assert.equal(inn.waited, 0, 'not while she is still inside'); assert.ok(Math.abs(out.m - 36) < 0.5, String(out.m)); assert.ok(Math.abs(inn.m - 36 * 1.25) < 0.5, String(inn.m));
+  assert.ok(Math.abs(run(false, true).m - 54) < 0.5, 'and from half as far again when he stands among the cars (M5, Seventh Avenue)');
 });
 
 test('nobody talks to a cab that rolls past him: he waits until it has stopped (M3: Delroy\'s last words were said behind it)', () => {

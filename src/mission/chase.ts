@@ -39,22 +39,27 @@ const TAIL_END = { stillS: 1.5, nearM: 12, rollS: 12, hiddenS: 25 } as const;
 const BOXED = { m: 14, s: 8, moveM: 3, carS: 20 } as const;
 
 /** `after`: where the job goes next; `minds`: being noticed matters here. Null: nobody who could be on the street (a hat, a pigeon). */
-export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt | null, after: Pt | null, minds: boolean): Chase | null {
+export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt | null, after: Pt | null, minds: boolean, /** the walking way from him to there */ way?: (to: Pt) => readonly Pt[] | null): Chase | null {
   const from = Array.isArray(o.from) ? o.from[0] : o.from, kind: ChaseKind = o.race ? 'race' : o.type === 'evade' || o.invert ? 'shake' : o.type === 'follow' ? 'tail' : 'catch';
   const who = o.target ?? from ?? (kind === 'shake' ? 'npc.plainclothes' : undefined); if (!who || !/^(char|npc|vehicle_role)\./.test(who) || /pigeon/.test(who)) return null;
   const mid = where(o.midCheckpoint?.at), dest = where(o.race?.to ?? o.to) ?? (kind === 'tail' ? after : null), route = [mid, dest].filter((p): p is Pt => !!p);
   const car = kind === 'race' || who.startsWith('vehicle_role.') || (kind === 'shake' && !!o.vehicleAllowed);
   // he starts on the side he is heading for (a pursuer: on the side the player is coming from)
   const open = kind === 'shake' ? (o.safeZones ?? []).map((r) => where(r)).find((q): q is Pt => !!q && Math.hypot(q.x - at.x, q.z - at.z) > SHUT_M) : undefined; // never between him and the refuge he is to run to
-  // the way there begins with the corner content names, not with the straight line through the houses: behind him on that (M11: Lonnie came out of the
-  // side street she had to run past, or stood round its corner and had lost her before she moved)
-  const lead = kind === 'shake' && mid && Math.hypot(mid.x - at.x, mid.z - at.z) > 15 ? mid : undefined;
+  // behind him on the way he is shown, not on the straight line through the houses (M11: Lonnie came out of the side street she had to run past; M5: 'behind him' was the
+  // corner his way led round, and the faster he ran the sooner they met). No way known: the corner content names, unless he stands at it
+  const lead = kind !== 'shake' ? undefined : along(open ? way?.(open) : null, at, 30) ?? (mid && Math.hypot(mid.x - at.x, mid.z - at.z) > 15 ? mid : undefined);
   const to = lead ?? open ?? route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
   const off = kind === 'shake' ? -(car ? START.shakeCar : START.shake) : START[kind];
   return { kind, dest, safe: (o.safeZones ?? []).map((r) => where(r)).filter((p): p is Pt => !!p),
     spec: { who, ...(kind === 'race' ? { race: true } : {}), body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
 }
 
+/** where a way first gets `m` metres from here (as the crow flies: its first steps may go back to the corner he has just passed) */
+const along = (pts: readonly Pt[] | null | undefined, at: Pt, m: number): Pt | undefined => {
+  let a = at; for (const b of pts ?? []) { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2); for (let i = 1; i <= n; i++) { const q = { x: a.x + (b.x - a.x) * i / n, z: a.z + (b.z - a.z) * i / n }; if (Math.hypot(q.x - at.x, q.z - at.z) >= m) return q; } a = b; }
+  return undefined;
+};
 /** the refuge to mark: the first that is open to him */
 export const refuge = (c: Chase): Pt | undefined => c.safe.find((p) => !c.shut?.includes(p)) ?? c.safe[0];
 export type ChaseEnd = 'done' | 'lost' | 'caught' | 'spotted' | 'rivalFirst' | null;
@@ -93,3 +98,16 @@ export function offHim(p: { x: number; z: number }, at: { x: number; z: number }
   return best ?? { x: p.x + Math.sin(a0) * OFF_HIM, z: p.z + Math.cos(a0) * OFF_HIM };
 }
 const OFF_HIM = 8;
+
+/** one point of a way over the roofs that is built: where it begins and where it leaves him */
+export interface Hop { a: readonly number[]; b: readonly number[] }
+/** What of content's `traversal` has to be passed to be over the roofs: up, across and in. The cans and the tank on the way are there for the taking. */
+export const OVER_ROOFS = /^(drop_ladder|fire_escape|roof_jump|hang_drop)$/;
+/** the escape over the roofs: which mark is next (its height too), and how many he has passed. Later ones count at once: who finds another way across has been across */
+export function roofWay(hops: readonly Hop[], n: number, p: { x: number; y: number; z: number }): { n: number; next: { x: number; y: number; z: number } | null } {
+  const at = (q: readonly number[]) => Math.hypot(q[0] - p.x, q[2] - p.z) < 2.6 && Math.abs(q[1] - p.y) < 1.6;
+  for (let i = hops.length - 1; i >= n; i--) if (at(hops[i].b)) { n = i + 1; break; }
+  const h = hops[n]; if (!h) return { n, next: null };
+  // up to where it begins; from there to where it ends
+  const q = Math.hypot(h.a[0] - p.x, h.a[2] - p.z) < 2.2 && Math.abs(h.a[1] - p.y) < 1.6 ? h.b : h.a; return { n, next: { x: q[0], y: q[1], z: q[2] } };
+}

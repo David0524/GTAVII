@@ -24,3 +24,32 @@ It may be called before the room is loaded. The old plate stays until the new on
 
 To look at any of them: the room page with `&dish=pie,6.5,0.75,2.5,0` (several with `;`). `?food=0` turns food off in the game.
 Free table tops in a room: `npx tsx tools/food/tops.ts interior.royal_cafeteria`. Pictures: `tools/food/shots.mjs`, `tools/food/gameShots.mjs`.
+
+Pictures for the shop screen: `public/food/items/<name>.webp`, 384 px, one camera and light for all, made from these models by `tools/food/items.py`. Load them when the screen opens.
+
+## Pieces for a hand
+
+`roomFood.hold('fork_held')` gives a piece that moves: `ready` (a promise), `at(matrix)` every frame with its place in the world (null = out of sight), `dispose()`. Game axes, metres:
+
+| piece | origin | axes | rest at Mercy's place setting (room frame) |
+|---|---|---|---|
+| `fork_held` | on the handle's axis, 80 mm from its end | +z to the tines, +y up out of the hollow side; tines end at (0, -0.002, 0.108), 32 mm across | 2.047, 1.010, 5.275, yaw -1.541 |
+| `egg_bite` | the fork's frame: 18 mm of egg on the tines | as the fork | with the fork |
+| `cup_held`, `cup_held_half`, `cup_held_end` | middle of the handle's opening, which is about 32 mm high and 21 mm wide | +y up, +z from the handle to the cup's axis, 50 mm away; rim 36 mm above the origin | 1.865, 1.043, 4.830, yaw -0.107 |
+
+Yaw turns +z to (sin yaw, 0, cos yaw). While they are held, the table shows `setting_nofork` instead of `setting` and `saucer` instead of `coffee`, at the same places.
+
+## Street carts
+
+`src/food/CartFood.ts` lays out what each cart sells (`CART_FOOD`, meters in the cart's own frame) and draws it in one draw, one more for its shade and one for the clear panes of a case. It follows the cart, goes away when the cart closes or tips over, and takes its light from the sky, the sun and the umbrella's shade.
+Two dishes are made for it: `well_franks` (franks in hot water) and `well_toppings` (stewed onions, kraut).
+The carts themselves are drawn by engine (src/engine/vendorCarts.ts, 1f28867a0). `docs/food/cart.patch` only lays the food on them: a hook in VendorProps.ts, open steel frames in place of the dark glass cases in vendorModels.ts, four lines in main.ts. It applies on integration with 1f28867a0 and this branch. `?food=0` leaves the carts bare.
+
+## Zelnick's counter
+
+`case_corned`, `case_beef`, `case_turkey`, `case_tongue`, `case_salami` (sliced, a tray each), `case_slaw`, `case_potato`, `case_liver`, `case_knish`, `case_whole` (two pastramis, two corned beefs), `steam_meats` (the box full), `pastrami_board`, `pickle_bowl`: all on the `case` sheet, so the counter is one draw and one for shade, 24,000 triangles at most. Places: `interior.zelnicks` in `places.ts`, for the room as in interiors-look-74 f21b4ec55 (the counter's face at x 11.11). If the room's width changes, they move with it by hand.
+A room's second group (`'interior.zelnicks#tables'`) has its own sheet. Royce Tackett's place stays empty until the scene calls `place`.
+
+## The `more` sheet
+
+`grilled_cheese`, `ham_rye`, `ham_roll`, `cruller`, `doughnut`, `potato_salad`, `pickled_egg`, `cold_noodles`, `beef_soup` (with its rice), `mung_pancake`, `barley_tea`, `highball` (half full, ice), `beer_short` (half full): one stage each. All of one sheet, so any of them may share a call of `place`. Food can't be seen through: the two bar glasses are the drink, the foot, the rim and a few lights on the wall. Fine from a stool or further, not for a close-up. Item pictures for the eleven foods: `public/food/items/<name>.webp`.
