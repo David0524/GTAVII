@@ -77,6 +77,10 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   eighth28e: { at: [-890, 1.7, -430], to: [-862, 8, -464] },       // Eighth at W 28th, east side: 362 to 378
   eighth30e: { at: [-890, 1.7, -592], to: [-862, 15, -566] },      // Eighth at W 30th, east side: 390, 400, 402
   ninth29: { at: [-1163, 1.7, -503], to: [-1137, 5, -532] },       // Ninth at W 29th, east side: the bar, 336 to 340
+  eighth23s: { at: [-889, 1.7, -40], to: [-858, 7, 4] },            // out of the subway at W 23rd and Eighth: 254 down to 236
+  eighth23n: { at: [-888, 1.7, -20], to: [-858, 6, -56] },         // the same corner, north: 258 to 278 Eighth
+  eighth22w: { at: [-866, 1.7, 52], to: [-896, 14, 20] },          // Eighth at W 22nd: 237 and the tower at 249
+  w23mid: { at: [-478, 1.7, -40], to: [-505, 14, -14] },           // W 23rd between Sixth and Seventh: 148
   chelseanorth: { at: [-690, 1.7, -19.5], to: [-662, 10, -47] },   // the library and the YMCA opposite the hotel
   chw23w: { at: [-628, 1.7, -43], to: [-760, 12, -22] },           // W 23rd west from Seventh, south side
   chw23e: { at: [-838, 1.7, -43], to: [-700, 12, -22] },           // W 23rd east from Eighth, south side

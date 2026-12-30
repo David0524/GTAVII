@@ -33,3 +33,5 @@ Each house by the city's 1980s photograph (study only, not copied here; confiden
 Not in a picture yet: the striped canopy and pale porch columns after https://www.flickr.com/photos/paulwrightuk/7865651030 (November 1983, study only).
 `columba_w25th.jpg`: St. Columba's church and school with engine's third batch; compare with https://forgotten-ny.com/2026/06/r-i-p-st-columba/ (1940 and about 2023) and https://80snyc.bdon.org/photos/1/00749/0017.jpg
 `penny_lantern.jpg`: 400-402 W 23rd with engine's third batch, narrative's diner.
+`hotel_0930.jpg` (WebGPU, Ultra) and `hotel_door_0930.jpg` (High): the striped canopy, pale porch columns, open flowers on the rails.
+`eighth_w29th_west.jpg` 383 to 393 Eighth, `eighth_w28th.jpg` 362 to 378, `eighth_w30th.jpg` 390 and 400, `ninth_w29th_2150.jpg` 332 to 340 Ninth: first pictures, before narrative's names went up and three wall faults were mended. Photographs: https://80snyc.bdon.org/photos/1/ 00753/0036 to 0045, 00778/0001 and 0071 to 0075, 00779/0001, 0005 and 0075, 00780/0001, 00753/0001 to 0005 (.jpg).

@@ -40,7 +40,7 @@ const seventh = ([id, z0, z1]: [number, number, number], i: number): BuildingSpe
 export type Draw = (k: Kit, l: Lod, t: FacadeTools, L: number, face: number) => void;
 export const drawn = (id: number, name: string, h: number, faces: [P2, P2][], tint: BuildingSpec['tint'], draw: Draw, lots?: BuildingSpec['lots'], /** the plain wall's top, under a stepped one */ wall = h - 0.1): BuildingSpec => {
   const xs = faces.flat().map((q) => q[0]), zs = faces.flat().map((q) => q[1]);
-  return { id: `ch${id}`, name, address: name, gameId: id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: wall }], cornice: { h: 0, proj: 0 }, roofH: h, reveal: 0.22, blades: [], tint, faces: faces.map(([a, b]) => ({ a, b, kind: 'street' })), lots,
+  return { id: `ch${id}`, name, address: name, gameId: id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: wall }], cornice: { h: 0, proj: 0 }, roofH: h, reveal: 0.22, blades: [], ownSigns: true, tint, faces: faces.map(([a, b]) => ({ a, b, kind: 'street' })), lots,
     build: (k, oy, l, t) => { begin(k, l, t, id); faces.forEach(([a, b], n) => { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.resetState(); draw(k, l, t, L, n); }); k.resetState(); },
     proxy: (k, oy, t) => { for (const [a, b] of faces) { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.wall('shadow', 0, L, -0.6, h, -0.35); } } };
 };

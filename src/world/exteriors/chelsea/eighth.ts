@@ -80,7 +80,7 @@ function counter(k: Kit, l: Lod) {
 interface Board { of: BuildingSpec; x: number; z0: number; z1: number; h: number; lines: string[]; ground: V3; ink: V3; ink2?: V3; neon?: V3; side?: { a: P2; b: P2; text: string } }
 const CREAMY: V3 = [0.46, 0.42, 0.32], BOARDS: Board[] = [
   { of: H286, x: -862.12, z0: -155.23, z1: -147.83, h: 4.4, lines: ['LAST & TONGUE', 'SHOES'], ground: [0.03, 0.1, 0.05], ink: [0.6, 0.45, 0.06], ink2: [0.6, 0.45, 0.06] },
-  { of: H290, x: -862.12, z0: -170.39, z1: -162.64, h: 4.6, lines: ['BOTÁNICA SAN LÁZARO', 'HIERBAS · VELAS'], ground: [0.5, 0.42, 0.2], ink: [0.3, 0.03, 0.05], ink2: [0.04, 0.16, 0.08] },
+  { of: H290, x: -862.12, z0: -170.39, z1: -162.64, h: 4.6, lines: ['BOTÁNICA SIETE VELAS', 'HIERBAS · SANTOS'], ground: [0.5, 0.42, 0.2], ink: [0.3, 0.03, 0.05], ink2: [0.04, 0.16, 0.08] },
   { of: H292, x: -862.12, z0: -177.31, z1: -170.39, h: 3.8, lines: ['BOTTOM SHELF', 'LIQUORS'], ground: [0.03, 0.03, 0.034], ink: [1, 0.16, 0.08], ink2: [1, 0.16, 0.08], neon: [1, 0.16, 0.08] },
   { of: H294, x: -862.2, z0: -185.4, z1: -177.31, h: 5.2, lines: ['BODEGA LA ESQUINA', 'CAFÉ · CERVEZA FRÍA'], ground: [0.42, 0.055, 0.035], ink: [0.6, 0.5, 0.14], ink2: CREAMY, side: { a: [-850.6, -185.4], b: [-862.2, -185.4], text: 'CERVEZA FRÍA' } },
   { of: H300, x: -862.76, z0: -211.02, z1: -203.05, h: 4.5, lines: ['DRUGS'], ground: [0.5, 0.49, 0.44], ink: [0.36, 0.035, 0.03], side: { a: [-862.75, -203.05], b: [-851.5, -203.05], text: 'DRUGS' } },
