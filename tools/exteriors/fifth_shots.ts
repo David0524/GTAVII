@@ -37,7 +37,7 @@ try {
     const t0 = Date.now(); await p.evaluate(`window.__T74.setCamera(${pose(n).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(4000);
     const say = process.env.WAIT ? setInterval(() => { p.evaluate(`(() => { const T = window.__T74, h = T.world.heroes; return JSON.stringify({ frames: T.drawnFrames, wanted: h.heroIds.size, building: !!h.nextBuild, next: !!h.next, waiting: [...h.heroes].filter(([, q]) => !q.group || q.pending !== undefined).map(([id, q]) => id + (q.group ? ' pending ' + q.pending : ' none')).slice(0, 8) }); })()`).then((r) => console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s`, r), () => {}); }, 60_000) : undefined; // WAIT=<s>: a longer wait, and what it is waiting for, once a minute
     await p.waitForFunction(`(() => { const h = window.__T74.world.heroes; if (!h) return true; const n = h.heroIds.size + '/' + !!h.nextBuild, w = window.__hw ??= { n: '', t: 0 }; if (n !== w.n) { w.n = n; w.t = performance.now(); } return !h.nextBuild && !h.next && [...h.heroes.values()].every((q) => q.group && q.pending === undefined) && performance.now() - w.t > 6000; })()`); clearInterval(say);
-    const f0 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${f0 + 4}`);
+    const f0 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${f0 + Number(process.env.FRAMES ?? 4)}`);
     const file = `${out}/${n}_${time.replace(':', '')}${turn}${process.env.WEATHER ? '_' + process.env.WEATHER : ''}${PROBE ? '_webgpu' : ''}.jpg`;
     if (!PROBE) await p.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 300_000 });
     else {
