@@ -15,3 +15,5 @@ Trousers: `trousers.py DIR tr.npz 7` (DIR exported with `--q oldrest`, standing 
 Coats: `jacket.py DIR out.npz 7 <cut>` (cuts.py: suit, sportcoat, blouson, cardigan, smock, overcoat), `jacket_kit.py DIR out.npz <kit id>`, both with `TROUSERS=trp.npz`. DIR is exported with the kit whose shirt shows (`--kit mh_nick_suit` shirt front and tie, `--kit mh_teddy_khaki` open-necked shirt and belt). Outfits wear them with `style: { skirt: 1 }`: the hem swings on the skirt bones.
 
 Pantsuit (`mh_h_wsuit_slacks`): DIR exported with `--kit mh_h_blouse_slacks`; `women.py DIR out.npz jacket 7 --ease 0.03 --hem 0.005`, `women_kit.py DIR mh_h_wsuit_slacks out.npz --inner --under 9`, `under.ts mh_h_wsuit_slacks 3 0.015 0.004 follow`. Its hem takes the slacks' bone weights. The other women's coats: `under.ts <kit> 3 0.035 0.004`.
+
+Nick's suit is `mh_nick_suit74` (cut `belly`, on his own body); street men's is `mh_nick_navy` (cut `suit`, on an average man's: his body before 25 Dec, weight 0.66): a coat hung over a belly winged at the armpits of a slim man. DIR for both: `--kit mh_h_longshirt_tie`. Mid-grey base colour: the shader divides by it.

@@ -2,6 +2,7 @@
   "madison": {"box": [-136, 184, -284, 80], "what": "Madison Square, the Flatiron, 23rd St"},
   "corwin": {"box": [-440, -120, -808, -552], "what": "Hotel Corwin, W 31st St"},
   "times42": {"box": [-712, -424, -1676, -1328], "what": "42nd St, Seventh Ave and Broadway"},
+  "deuce42": {"box": [-1004, -712, -1676, -1328], "what": "42nd St, Seventh to Eighth Ave"},
   "timesnorth": {"box": [-720, -488, -1868, -1676], "what": "Times Square, 43rd to 46th St"},
   "grandcentral": {"box": [216, 472, -1756, -1504], "what": "Grand Central, 42nd St front"},
   "herald": {"box": [-440, -120, -980, -808], "what": "Herald Square, Mercy's, W 34th St"},

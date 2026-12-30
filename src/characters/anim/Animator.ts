@@ -4,12 +4,12 @@
  * actions (full body / upper body), posture additives (heat slump, age stoop, breathing) and
  * lean into acceleration and turns. Root motion is never used: position belongs to the engine.
  */
-import { thumbAtRest, touchTips, type Touching } from './fingers';
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../rig';
 import { AnimLibrary, Pose, clearAcc, normalizePose, type Clip } from './AnimLibrary';
 import { MASKS, handShape } from './authored';
 import { easyPace, pickWalk, trait, ownBeat, heavy } from './walks';
 import { softReach, KNEE_SOFT } from './reach';
+import { thumbAtRest, touchTips, type Touching } from './fingers';
 
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
@@ -49,7 +49,7 @@ const REACT: Record<string, { a: string; b?: string; layer?: 'upper'; once?: boo
 /** reactions that are over by themselves: a caller that loops its actions must not loop these */
 export const reactsOnce = (name: string) => !!REACT[name]?.once;
 /** when a movement has a hand in a trouser pocket or at the medal on the chest (from, to: s): Character puts it there on the body there is */
-const PLACES: Record<string, { l?: [number, number][]; r?: [number, number][]; medal?: [number, number] }> = { wait_corner: { l: [[0.95, 99]], r: [[0.95, 10.0], [14.9, 99]], medal: [11.2, 13.9] }, g_shift_pockets: { l: [[0.75, 99]], r: [[0.75, 99]] }, habit_medal: { medal: [1.1, 3.4] }, rest_pockets: { l: [[0.4, 99]], r: [[0.4, 99]] } };
+const PLACES: Record<string, { l?: [number, number][]; r?: [number, number][]; medal?: [number, number]; /** what is held is at the mouth */ mouth?: [number, number] }> = { eat_walk: { mouth: [2.05, 2.6] }, sip_walk: { mouth: [2.4, 3.4] }, eat: { mouth: [1.35, 1.85] }, wait_corner: { l: [[0.95, 99]], r: [[0.95, 10.0], [14.9, 99]], medal: [11.2, 13.9] }, g_shift_pockets: { l: [[0.75, 99]], r: [[0.75, 99]] }, habit_medal: { medal: [1.1, 3.4] }, rest_pockets: { l: [[0.4, 99]], r: [[0.4, 99]] } };
 const STEPS = /^(form_waltz|react_(flinch_b|dive|shout)|fight_(punch|kick|shove)|hit_(head_(front|side)|belly|from_behind))/;
 /** down on the ground, on the way there or up again: the body's weight is not on planted feet, and one passes into the next without
  *  the standing pose showing through between them */
@@ -233,12 +233,12 @@ export class Animator {
   private clasped = 0;
   /** 0..1 for each hand: folded with the other in front of the belly (Character brings them together on the body there is) */
   /** 0..1: a hand is in its trouser pocket, and the right one at the medal */
-  readonly placed = { l: 0, r: 0, medal: 0 };
+  readonly placed = { l: 0, r: 0, medal: 0, mouth: 0 };
   private places(moveW: number) {
-    const P = this.placed; P.medal = 0; const walk = this.walk >= 0 && this.lib.clips[this.walk].info.name === 'walk_pockets' ? this.natural * moveW : 0, on = (k: [number, number], t: number, d: number) => sm(k[0] - 0.4, k[0], t) * (1 - sm(k[1], k[1] + 0.35, t)) * (k[1] > d ? 1 - sm(d - 0.3, d, t) : 1);
+    const P = this.placed; P.medal = P.mouth = 0; const walk = this.walk >= 0 && this.lib.clips[this.walk].info.name === 'walk_pockets' ? this.natural * moveW : 0, on = (k: [number, number], t: number, d: number) => sm(k[0] - 0.4, k[0], t) * (1 - sm(k[1], k[1] + 0.35, t)) * (k[1] > d ? 1 - sm(d - 0.3, d, t) : 1);
     for (const s of ['l', 'r'] as const) {
       let w = this.pocketed * this.standN * (1 - moveW) + walk;
-      for (const a of this.actions) { const c = this.lib.clips[a.clip].info, k = Math.min(1, a.w), p = PLACES[c.name]; let v = 0; if (p?.[s]) for (const q of p[s]!) v = Math.max(v, on(q, a.t, a.loop ? 98 : c.duration)); if (p?.medal && s === 'r') P.medal = Math.max(P.medal, k * on(p.medal, a.t, 98)); w += (v - w) * k * (p ? 1 : a.said ? (a.name === 'listen' ? 0 : a.said[s]) : 1); }
+      for (const a of this.actions) { const c = this.lib.clips[a.clip].info, k = Math.min(1, a.w), p = PLACES[c.name]; let v = 0; if (p?.[s]) for (const q of p[s]!) v = Math.max(v, on(q, a.t, a.loop ? 98 : c.duration)); if (p?.mouth && s === 'r' && c.natural) P.mouth = Math.max(P.mouth, k * on(p.mouth, a.loop ? a.t % c.duration : a.t, 98)); if (p?.medal && s === 'r') P.medal = Math.max(P.medal, k * on(p.medal, a.t, 98)); w += (v - w) * k * (p?.mouth ? (s === 'r' ? 1 : 0) : p ? 1 : a.said ? (a.name === 'listen' ? 0 : a.said[s]) : 1); }
       P[s] = w * (1 - Math.max(this.gun.readyW, this.gun.aimW)) * (this.grounded ? 1 : 0);
     }
     const T = this.tic, m = T && PLACES[T.name]?.medal; if (T && m) { const k = T.w * on(m, T.t, 98); P.medal = Math.max(P.medal, k); P.r *= 1 - T.w * sm(0, 0.45, T.t) * (1 - sm(this.lib.clips[T.clip].info.duration - 0.55, this.lib.clips[T.clip].info.duration, T.t)); }
@@ -319,6 +319,7 @@ export class Animator {
       // (the missions and the sim give a man 2.3 s to get up; filmed people took 2.4 to 3.3)
       if (name === 'get_up_prone') a.speed *= Math.max(1, Math.min(1.35, this.lib.clips[a.clip].info.duration / 2.45));
       (a as any).blendIn = opts.blendIn ?? 0.25; a.hold = opts.hold;
+      if (PLACES[this.lib.clips[a.clip].info.name]?.mouth && this.lib.clips[a.clip].info.natural && (opts.blendIn ?? 1) > 0.02) { a.soft = 0; (a as { blendIn?: number }).blendIn = 0.62; } // (the hand comes up, it does not appear; the crowd's bake wants it at once)
       if (rc && !re.once) { a.soft = 0; (a as { blendIn?: number }).blendIn = Math.max(0.82, opts.blendIn ?? 0); }
       this.actions.push(a);
       if (a.loop) { /* looping actions resolve when replaced or stopped */ }
@@ -361,10 +362,12 @@ export class Animator {
     const p = this.sampleAbs(T.clip, T.t), k = T.w * sm(0, 0.45, T.t) * (1 - sm(d - 0.55, d, T.t)); if (T.name !== 'habit_medal') blendInto(out, p, k, ARM_MASK.l); blendInto(out, p, k, ARM_MASK.r); // (eyes and head go on with the other person: a habit is not looked at)
   }
   /** Delphine counts: the thumb goes to one fingertip of the right hand after the other, low at her side, her eyes elsewhere */
-  private tips: Touching[] | null = null;
+  private tips: Touching[] | null = null; /** 0..1: thumb and first finger of the right hand hold something small (Character.eat); `curl`: how far the other three are closed */ pinch = 0; curl = 1;
   private counting(out: Pose) {
-    const T = this.tic; if (T?.name !== 'habit_count' || !this.restJoints || T.w < 0.01) return; this.tips ??= touchTips(this.restJoints, 'r');
+    const T = this.tic, count = T?.name === 'habit_count' && T.w > 0.01; if ((!count && this.pinch < 0.01) || !this.restJoints) return; this.tips ??= touchTips(this.restJoints, 'r');
     const to = (e: [number, [number, number, number, number]][], w: number) => { for (const [j, q] of e) { const o = j * 4, a = out.q, s = a[o] * q[0] + a[o + 1] * q[1] + a[o + 2] * q[2] + a[o + 3] * q[3] < 0 ? -1 : 1; let l = 0; for (let k = 0; k < 4; k++) { a[o + k] += (s * q[k] - a[o + k]) * w; l += a[o + k] ** 2; } l = 1 / Math.sqrt(l || 1); for (let k = 0; k < 4; k++) a[o + k] *= l; } };
+    if (this.pinch > 0.01) { const [a, b, c, d] = this.tips; const k = this.pinch * this.curl; to(d.finger, k); to(c.finger, k); to(b.finger, k * 0.9); to(a.finger, this.pinch); to(a.thumb, this.pinch); }
+    if (!count) return;
     const d = COUNT[0] + 4 * COUNT[1]; rotLocal(out, JI.lowerarm_r, -0.3 * T.w * sm(0, 0.4, T.t) * (1 - sm(d - 0.15, d + 0.3, T.t)), 0, 0); // (the hand a little forward, clear of the hip)
     this.tips.forEach((p, i) => { const t = T.t - COUNT[0] - i * COUNT[1], w = T.w * sm(-0.3, -0.04, t); to(p.finger, w * (1 - sm(0.1, 0.36, t))); if (t > -0.3) to(p.thumb, w * (1 - (i === 3 ? sm(0.12, 0.45, t) : 0))); });
   }
@@ -607,8 +610,8 @@ export class Animator {
         if (a.name !== 'listen') { const m = lib.mean(a.clip); for (const j of SAID_ARMS) extrapolate(m.q, p.q, j, 1.3); }
         const S = a.said, held = this.restHeld, arm = (x: number) => a.name === 'listen' ? 0 : a.w * (1 - held + held * x); // (a listener's hands stay where they rest)
         blendInto(out, p, a.w * (a.name === 'listen' ? 0.7 : 0.85), TRUNK_MASK); blendInto(out, p, arm(S.l), ARM_MASK.l); blendInto(out, p, arm(S.r), ARM_MASK.r);
-      } else
-      blendInto(out, p, a.w, a.layer === 'upper' ? (clip.mask ?? this.upperMask) : null);
+      } else if (clip.info.natural && PLACES[clip.info.name]?.mouth) { blendInto(out, p, a.w, ARM_MASK.r); for (const j of [JI.neck_01, JI.Head]) { HEAD1.fill(0); HEAD1[j] = 255; blendInto(out, p, a.w * 0.6, HEAD1); } } // (one arm and the head: the trunk and the other arm go on walking)
+      else blendInto(out, p, a.w, a.layer === 'upper' ? (clip.mask ?? this.upperMask) : null);
       if (keep) for (let j = 0; j < 2; j++) { const o = (j ? JI.spine_02 : JI.spine_01) * 4, d = Math.sign(out.q[o] * SPINE[j * 4] + out.q[o + 1] * SPINE[j * 4 + 1] + out.q[o + 2] * SPINE[j * 4 + 2] + out.q[o + 3] * SPINE[j * 4 + 3]) || 1; let L = 0; for (let k = 0; k < 4; k++) { const q = (out.q[o + k] = out.q[o + k] * (1 - moveW) + d * SPINE[j * 4 + k] * moveW); L += q * q; } L = Math.sqrt(L) || 1; for (let k = 0; k < 4; k++) out.q[o + k] /= L; }
     }
     for (const a of this.actions.slice()) if (a.said) this.sayMore(a, dt);
@@ -1080,6 +1083,7 @@ const COUNT = [0.4, 0.44];
 const TOUCH: Record<string, [number, number, number]> = { habit_cuff: [0.8, 1.9, 0.025], habit_ring: [0.8, 3, -0.085], habit_bracelet: [0.8, 2.8, 0.01] };
 const SAID_ARMS = [JI.upperarm_l, JI.lowerarm_l, JI.upperarm_r, JI.lowerarm_r];
 const ARMS = (s: 'l' | 'r') => { const m = new Uint8Array(NUM_JOINTS); JOINTS.forEach((_, i) => { let k: number = i; while (k > 0 && k !== JI[`clavicle_${s}`]) k = JOINTS[k].parent; if (k === JI[`clavicle_${s}`]) m[i] = 255; }); return m; };
+const HEAD1 = new Uint8Array(NUM_JOINTS);
 const ARM_MASK = { l: ARMS('l'), r: ARMS('r') }, TRUNK_MASK = (() => { const m = new Uint8Array(NUM_JOINTS); for (const n of MASKS.upper) if (!ARM_MASK.l[JI[n]] && !ARM_MASK.r[JI[n]]) m[JI[n]] = 255; return m; })();
 const /** how fast the beat of the steps slows, at most (strides a second, each second) */ BEAT_FALL = 0.3, TOGETHER = 0.85, WRIST_IN = 0.24, /** how far a heavy man leans his chest back (rad) */ BELLY = 0.12, /** from the hip joint out past the thigh's flesh to the middle of a hand (m) */ HIP_FLESH = 0.168;
 /** p.q[j] = p.q[j] * rotation by a about the unit axis ax */

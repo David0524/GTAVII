@@ -33,3 +33,17 @@ test('counting on the fingers: the thumb meets all four tips, one after the othe
     assert.deepEqual(seen, ['index', 'middle', 'ring', 'pinky'], `${who}: ${JSON.stringify(best)}`); assert.ok(c.jointWorld('hand_l').distanceTo(c.jointWorld('hand_r').clone()) > 0.25); c.dispose();
   }
 });
+test('eating and drinking on the way: the hand stays before the chest, what it holds comes to the mouth, the other arm goes on walking', async () => {
+  const make = await setup(), bad: string[] = [];
+  for (const [act, prop] of [['eat_walk', 'frank'], ['eat_walk', 'pretzel'], ['sip_walk', 'cup'], ['eat', 'frank']] as const) for (const who of [29, 9, 24]) for (const v of [0, 1.2]) {
+    const c = make(who); let z = 0; const go = () => { z += v / HZ; c.object.position.z = z; c.setLocomotion({ velocity: [0, 0, v], grounded: true, heading: 0, mode: 'walk' }); c.update(1 / HZ); c.object.updateMatrixWorld(true); }; for (let i = 0; i < 90; i++) go(); c.holdProp(prop); void c.play(act, { blendIn: 0.15 }).catch(() => undefined);
+    let near = 9, was = c.jointWorld('hand_r').clone().add(new THREE.Vector3(0, 0, -z)), fast = 0; const say = (x: string) => { const t = `${act} ${prop} ${who} at ${v}: ${x}`; if (!bad.includes(t)) bad.push(t); };
+    for (let i = 0; i < (act === 'eat' ? 3.4 : 9) * HZ; i++) {
+      go(); const h = c.jointWorld('hand_r').clone(), b = c.jointWorld('spine_03').clone(), rel = h.clone().setZ(h.z - z); fast = Math.max(fast, rel.distanceTo(was) * HZ); was = rel; if (i < 0.7 * HZ) continue;
+      if (h.z - b.z < 0.12) say('the hand is not before the chest'); if (h.x - b.x > 0.16) say('the hand is over on the other side');
+      const m = c.jointWorld('eye_l').clone().add(c.jointWorld('eye_r')).multiplyScalar(0.5); m.y -= 0.075; near = Math.min(near, m.distanceTo(c.jointWorld('middle_01_r').clone()));
+    }
+    if (near > 0.15) say(`never at the mouth (${(near * 100).toFixed(0)} cm)`); if (fast > 3) say(`the hand at ${fast.toFixed(1)} m/s`); c.dispose();
+  }
+  assert.deepEqual(bad, []);
+});

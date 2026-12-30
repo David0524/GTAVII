@@ -14,6 +14,7 @@ const OLD_FOLLOW = typeof location !== 'undefined' && location.search.includes('
 export const OLD_SKIN_HIDE = typeof location !== 'undefined' && location.search.includes('oldskinhide');
 /** cloth this far in front of the skin covers it, or this far behind it (the skin already came through) */
 const OLD_COLLAR = typeof location !== 'undefined' && location.search.includes('collarflecks'), COLLAR_GAP = 0.008, WRIST_GAP = 0.024;
+const ofHand = (['l', 'r'] as const).map((s) => new Set(Object.entries(JI).filter(([n]) => new RegExp(`^(hand|thumb|index|middle|ring|pinky).*_${s}$`).test(n)).map(([, i]) => i as number)));
 const OLD_WRIST = typeof location !== 'undefined' && location.search.includes('oldwrist');
 const OVER = 0.06, BEHIND = 0.05, SIDE = 0.02;
 
@@ -133,12 +134,13 @@ let c = 0; for (const [sx, sy, sz] of [[ax, 0, az], [-ax, 0, -az], [bx, by, bz],
     }
     for (const [v, d] of deep) for (let k = 0; k < 3; k++) main.position[v * 3 + k] -= N[v * 3 + k] * d;
     // inside the cuff the wrist keeps to the forearm, as the cuff does: a bent hand pushed its heel through the sleeve
-    for (const [s, fore, hand] of [[0, JI.lowerarm_l, JI.hand_l], [1, JI.lowerarm_r, JI.hand_r]] as const) {
+    for (const [s, fore] of [[0, JI.lowerarm_l], [1, JI.lowerarm_r]] as const) {
       const h = hands[s], f = [joints[fore * 3], joints[fore * 3 + 1] + up, joints[fore * 3 + 2]], L = Math.hypot(h[0] - f[0], h[1] - f[1], h[2] - f[2]), D = [0, 1, 2].map((k) => (h[k] - f[k]) / L);
       for (const v of [...deep.keys(), ...inCuff]) {
         const t = (P[v * 3] - h[0]) * D[0] + (P[v * 3 + 1] - h[1]) * D[1] + (P[v * 3 + 2] - h[2]) * D[2]; if (Math.abs(t) > 0.08 || Math.hypot(P[v * 3] - h[0], P[v * 3 + 1] - h[1], P[v * 3 + 2] - h[2]) > 0.09) continue;
-        const k = Math.min(1, Math.max(0, (0.055 - t) / 0.025)), J = main.skinIndex, W = main.skinWeight; let a = -1, b = -1; for (let c = 0; c < 4; c++) { if (J[v * 4 + c] === hand && W[v * 4 + c]) a = c; if (J[v * 4 + c] === fore) b = c; }
-        if (a < 0 || !k) continue; if (b < 0) { b = [0, 1, 2, 3].find((c) => !W[v * 4 + c]) ?? -1; if (b < 0) continue; J[v * 4 + b] = fore; } const w = W[v * 4 + a] * k; W[v * 4 + a] -= w; W[v * 4 + b] += w;
+        const k = Math.min(1, Math.max(0, (0.055 - t) / 0.025)), J = main.skinIndex, W = main.skinWeight; let b = -1, w = 0; for (let c = 0; c < 4; c++) if (J[v * 4 + c] === fore) b = c;
+        if (!k) continue; for (let c = 0; c < 4; c++) if (ofHand[s].has(J[v * 4 + c]) && W[v * 4 + c]) { const q = W[v * 4 + c] * k; W[v * 4 + c] -= q; w += q; if (b < 0 && !W[v * 4 + c]) { b = c; J[v * 4 + c] = fore; } } // (the thumb's share too: it held the skin by the cuff's edge)
+        if (!w) continue; if (b < 0) { b = [0, 1, 2, 3].find((c) => !W[v * 4 + c]) ?? 0; J[v * 4 + b] = fore; } W[v * 4 + b] += w;
       }
     }
   }

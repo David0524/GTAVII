@@ -1,0 +1,425 @@
+{
+ "note": "Block 864: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/864.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 3856,
+   "new": false,
+   "replaces": [
+    3856
+   ],
+   "lot": "864/28",
+   "name": null,
+   "address": "47 East 34th Street",
+   "built": null,
+   "storeys": "3",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9.1,
+     "ring": [
+      [
+       190.3,
+       -948
+      ],
+      [
+       197.9,
+       -948
+      ],
+      [
+       197.9,
+       -923.6
+      ],
+      [
+       190.2,
+       -923.6
+      ],
+      [
+       190.3,
+       -948
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900084,
+   "new": true,
+   "replaces": [
+    3856
+   ],
+   "lot": "864/29",
+   "name": null,
+   "address": "49 East 34th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.0,
+     "ring": [
+      [
+       197.9,
+       -948
+      ],
+      [
+       197.9,
+       -950.9
+      ],
+      [
+       205.5,
+       -950.9
+      ],
+      [
+       205.7,
+       -923.6
+      ],
+      [
+       197.9,
+       -923.6
+      ],
+      [
+       197.9,
+       -948
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 4092,
+   "new": false,
+   "replaces": [
+    4092,
+    4093
+   ],
+   "lot": "864/47",
+   "name": null,
+   "address": "40 East 35th Street",
+   "built": 1947,
+   "storeys": null,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.8,
+     "ring": [
+      [
+       249.2,
+       -984
+      ],
+      [
+       249.3,
+       -975.3
+      ],
+      [
+       249.3,
+       -971.6
+      ],
+      [
+       249.4,
+       -961.7
+      ],
+      [
+       244.1,
+       -961.7
+      ],
+      [
+       244.1,
+       -956.7
+      ],
+      [
+       239.9,
+       -956.7
+      ],
+      [
+       221.3,
+       -956.7
+      ],
+      [
+       221.3,
+       -963
+      ],
+      [
+       221.3,
+       -968.1
+      ],
+      [
+       221.2,
+       -982.3
+      ],
+      [
+       227.7,
+       -982.3
+      ],
+      [
+       227.7,
+       -977.2
+      ],
+      [
+       239.2,
+       -977.2
+      ],
+      [
+       240.1,
+       -977.2
+      ],
+      [
+       240.1,
+       -983.9
+      ],
+      [
+       240.1,
+       -983.9
+      ],
+      [
+       241,
+       -983.9
+      ],
+      [
+       249.2,
+       -984
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 4090,
+   "new": false,
+   "replaces": [
+    4090
+   ],
+   "lot": "864/47",
+   "name": null,
+   "address": "East 35th Street, south side, westmost of four narrow houses (number not in the records)",
+   "built": 1900,
+   "storeys": null,
+   "confidence": "D",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       200.6,
+       -981.2
+      ],
+      [
+       200.6,
+       -974.1
+      ],
+      [
+       200.7,
+       -963
+      ],
+      [
+       200.7,
+       -961.1
+      ],
+      [
+       194.2,
+       -961.1
+      ],
+      [
+       194.2,
+       -974.4
+      ],
+      [
+       194.1,
+       -981.2
+      ],
+      [
+       200.6,
+       -981.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900085,
+   "new": true,
+   "replaces": [
+    4090
+   ],
+   "lot": "864/47",
+   "name": null,
+   "address": "East 35th Street, south side, second narrow house from the west (number not in the records)",
+   "built": 1925,
+   "storeys": null,
+   "confidence": "D",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       206.9,
+       -981.2
+      ],
+      [
+       207,
+       -973.2
+      ],
+      [
+       207,
+       -963
+      ],
+      [
+       200.7,
+       -963
+      ],
+      [
+       200.6,
+       -974.1
+      ],
+      [
+       200.6,
+       -981.2
+      ],
+      [
+       206.9,
+       -981.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 4091,
+   "new": false,
+   "replaces": [
+    4091,
+    4090
+   ],
+   "lot": "864/47",
+   "name": null,
+   "address": "East 35th Street, south side, third narrow house from the west (number not in the records)",
+   "built": 1925,
+   "storeys": null,
+   "confidence": "D",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       213.3,
+       -981.2
+      ],
+      [
+       213.3,
+       -972.3
+      ],
+      [
+       213.4,
+       -963
+      ],
+      [
+       207,
+       -963
+      ],
+      [
+       207,
+       -973.2
+      ],
+      [
+       206.9,
+       -981.2
+      ],
+      [
+       213.3,
+       -981.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900086,
+   "new": true,
+   "replaces": [
+    4092,
+    4091
+   ],
+   "lot": "864/47",
+   "name": null,
+   "address": "East 35th Street, south side, eastmost of four narrow houses (number not in the records)",
+   "built": 1926,
+   "storeys": null,
+   "confidence": "D",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.7,
+     "ring": [
+      [
+       221.2,
+       -982.3
+      ],
+      [
+       221.3,
+       -968.1
+      ],
+      [
+       221.3,
+       -963
+      ],
+      [
+       213.4,
+       -963
+      ],
+      [
+       213.3,
+       -972.3
+      ],
+      [
+       213.3,
+       -981.2
+      ],
+      [
+       213.3,
+       -982.3
+      ],
+      [
+       221.2,
+       -982.3
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

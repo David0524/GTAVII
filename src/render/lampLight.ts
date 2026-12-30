@@ -48,6 +48,8 @@ export function setLampGrid(grid: LampGrid) {
   field = { grid, cells, lamps };
 }
 
+/** is there a lamp field yet? */
+export const hasLampField = () => field !== null;
 /** new jitters for these lamps (PowerGrid: a lamp without power never comes on) */
 export function setLampJitters(ids: readonly number[], jitter: (id: number) => number) {
   if (!field) return;
@@ -55,12 +57,12 @@ export function setLampJitters(ids: readonly number[], jitter: (id: number) => n
   field.lamps.needsUpdate = true;
 }
 
-/** the lamps' irradiance (linear RGB) at the fragment; vec3(0) before setLampGrid */
-export function lampIrradiance(normal: N = normalWorld): N {
+/** the lamps' irradiance (linear RGB) at the fragment; vec3(0) before setLampGrid. `at`: the world position, where positionWorld would cost a varying too many */
+export function lampIrradiance(normal: N = normalWorld, at: N = positionWorld): N {
   if (!field) return vec3(0);
   const { grid, cells, lamps } = field;
   return Fn(() => {
-    const P: N = positionWorld;
+    const P: N = at;
     const c: N = clamp(floor(P.xz.sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1));
     const E: N = vec3(0).toVar();
     If(lampUniforms.enabled.greaterThan(0.5), () => {

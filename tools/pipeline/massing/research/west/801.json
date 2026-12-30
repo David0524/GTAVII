@@ -1,0 +1,50 @@
+{
+ "note": "Block 801: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/801.json",
+ "buildings": [],
+ "open": [
+  {
+   "building": 1935,
+   "address": "103 West 25th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 1936,
+   "address": "103 West 25th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 1937,
+   "address": "103 West 25th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "757 Avenue of the Americas",
+   "building": [
+    2937
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "759 Avenue of the Americas",
+   "building": [
+    2937
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "128 West 26th Street",
+   "building": [
+    2149
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "152-158 West 26th Street",
+   "building": [
+    432
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}
