@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m15_ice_drive",
+  "context": "M15 o7, half way. Nick alone in his car on Ninth Avenue, the ice truck behind him. It plays while he drives.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.nick_varelas",
+      "emotion": "low",
+      "text": "Slowly, my friend. Every hole in this street costs me a block of ice."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.nick_varelas",
+      "emotion": "low",
+      "text": "There. The lights stop, like somebody drew a line with a pencil. We live under the line."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.nick_varelas",
+      "emotion": "grim",
+      "text": "Three thousand dollars, dripping down Ninth Avenue. I can hear it from here."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.nick_varelas",
+      "emotion": "inner",
+      "text": "They gave me their coats and I promised them winter. In July. So. I bring it by truck."
+    }
+  ]
+}

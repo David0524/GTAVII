@@ -112,10 +112,10 @@ W("cast_service.json", {"_note": "Service-tier characters for systems (precincts
 
 # ------------------------------------------------------------------ items: weapons (invented makers), ammo, consumables, keys, evidence
 weapons = {"_note": "Invented makers and models by tier (street / service / quality). No real makers, models or trademarks. Stats are Gameplay's; narrative gives names, period price, flavour and where it's found. No functional or instructional detail (content rule 6).",
- "makers": [{"name": n, "check": WEAK} for n in ["Hartwell Arms", "Ferrante Arms", "Lyle-Brandt", "Akers", "Halvorsen", "Boone", "Delacroix"]],
+ "makers": [{"name": n, "check": WEAK} for n in ["Hartwell Arms", "Ferrante Arms", "Lyle-Brandt", "Akers", "Halvorsen", "Tuckett", "Delacroix"]],
  "weapons": [
   {"id": "item.akers_25_vestpocket", "name": "Akers .25 “Vestpocket”", "tier": "street", "class": "pocket pistol", "price": 25, "where": ["fences", "the Deuce (street sale)"], "flavour": "Fits in a sock. Misses in a sock."},
-  {"id": "item.boone_22_parlor", "name": "Boone .22 “Parlor”", "tier": "street", "class": "small revolver", "price": 30, "where": ["pawnshops"], "flavour": "Grandfather's target gun, pawned twice."},
+  {"id": "item.boone_22_parlor", "name": "Tuckett .22 “Parlor”", "tier": "street", "class": "small revolver", "price": 30, "where": ["pawnshops"], "flavour": "Grandfather's target gun, pawned twice."},
   {"id": "item.mercer_38_pocketbook", "name": "Halvorsen .38 “Pocketbook”", "tier": "street", "class": "snub-nose revolver", "price": 45, "where": ["fences", "Delphine's bag (start of game)"], "flavour": "Delphine's. Five shots, short barrel, heavy for its size."},
   {"id": "item.revolver_service", "name": "Hartwell .38 “Patrolman”", "tier": "service", "class": "service revolver", "price": 110, "where": ["M7 (Mayhew returns Teddy's)", "the gun shop on W 38th St"], "flavour": "Six shots, four-inch barrel. Teddy's old service piece, oiled by Mayhew for two years."},
   {"id": "item.ferrante_12_farmhand", "name": "Ferrante 12-gauge “Farmhand”", "tier": "service", "class": "pump shotgun", "price": 95, "where": ["the gun shop", "the Carriers' garage (looted)"], "flavour": "Built for Ohio barns, sold on Ninth Avenue."},
@@ -333,8 +333,11 @@ pool("barks.police_radio", "Dispatch ('Central') and car chatter: the main heat 
  ("heat4", "urgent", "Central: sawhorses at {avenue} and {street}. Nobody in or out."),
  ("heat5", "urgent", "Central to all precincts, all units: Midtown is closed. Every car. Every man."),
  ("heat5", "grave", "Central: the captain's on the air. Find this one. I don't care how."),
- ("pursuit_foot", "breathless", "Car six, on foot! He's going {direction} on {street}! Over the fence!"),
- ("pursuit_foot", "breathless", "Central, I lost him on the roofs. He's up top somewhere. Send a car to {street}."),
+ ("pursuit_fence", "breathless", "Car six, on foot! He's going {direction} on {street}! Over the fence!"),
+ ("pursuit_roof", "breathless", "Central, I lost him on the roofs. He's up top somewhere. Send a car to {street}."),
+ ("pursuit_foot", "breathless", "Central, foot pursuit, {street}! This one runs like the rent's due!"),
+ ("pursuit_foot", "breathless", "On foot, {street}! Lost my hat, Central! Not the suspect. Just the hat!"),
+ ("pursuit_foot", "breathless", "I'm on foot, {street}! This one's younger than me, Central! Send somebody younger!"),
  ("pursuit_car", "urgent", "Car eleven in pursuit, {carColor} {carType}, {direction} on {avenue}! Clear the crossings!"),
  ("pursuit_car", "urgent", "He went the wrong way on {street}! Wrong way! Central, warn the sector!"),
  ("responding", "flat", "Car one-four responding. Two minutes."),

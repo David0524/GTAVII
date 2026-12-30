@@ -151,9 +151,9 @@ test('a story job that is only out of its hours stays on the map, with the hours
 });
 
 test('he stands where a story job begins, hours too soon: he is asked once whether he waits, and the clock goes to its hour; far off, in a car, or on the right hour he is not', async () => {
-  const run = async (minutes: number, me: { x: number; inCar?: boolean }, yes = true) => {
+  const run = async (minutes: number, me: { x: number; inCar?: boolean }, yes = true, film = false) => {
     const asked: string[] = [], set: string[] = []; const p = { x: me.x, z: 0, lead: 'char.teddy_arce', inCar: !!me.inCar, interior: null };
-    const host = { player: () => p, clock: () => ({ minutes, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {},
+    const host = { player: () => p, clock: () => ({ minutes, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, covered: () => film,
       askWait: async (id: string, _t: string, from: string) => { asked.push(`${id} ${from}`); return yes; }, waitTo: (t: string) => { set.push(t); } };
     const m = { id: 'hack', title: 'Hack', number: 3, start: { type: 'talk', who: 'char.delroy_tate', at: 'stand' }, objectives: [], requires: { timeWindow: ['19:00', '23:00'] } };
     const rt = new MissionRuntime(host as never, new Places([] as never, new Map(), new Map()), new Map([['hack', m]]) as never, [], new Map()); (rt as unknown as { where(r?: string): unknown }).where = () => ({ x: 0, z: 0, name: '' });
@@ -162,6 +162,7 @@ test('he stands where a story job begins, hours too soon: he is asked once wheth
   let r = await run(65, { x: 5 }); assert.deepEqual([r.asked, r.set], [['hack 19:00'], ['19:00']]);
   r = await run(65, { x: 5 }, false); assert.deepEqual([r.asked, r.set], [['hack 19:00'], []], 'no: not again while he stays');
   r.p.x = 60; r.rt.update(0.6); r.p.x = 5; r.rt.update(0.6); assert.equal(r.asked.length, 2, 'he came back');
+  assert.deepEqual((await run(65, { x: 5 }, true, true)).asked, [], 'not over a film');
   assert.deepEqual((await run(65, { x: 30 })).asked, []); assert.deepEqual((await run(65, { x: 5, inCar: true })).asked, []); assert.deepEqual((await run(1150, { x: 5 })).asked, []);
 });
 
@@ -191,4 +192,13 @@ test('a story job that begins and one that is done lay a small police case aside
     const def = { id: `${kind}.a`, title: 'A', ...(kind === 'side' ? { kind } : { number: 2 }), requires: {}, start: { type: 'talk', at: 'loc.p0' }, objectives: [{ id: 'o1', type: 'goto', to: 'loc.p0', radius: 20 }] }, places = Object.assign(Object.create(new Places([] as never, new Map(), new Map())), { resolve: () => ({ id: 'loc.p0', name: 'p0', x: 0, z: 0 }) });
     const rt = new MissionRuntime(host as never, places as never, new Map([[def.id, def]]) as never, [], new Map()) as unknown as { begin(m: unknown): void; update(dt: number): void; active: unknown }; rt.begin(def); const begun = n; for (let i = 0; i < 6 && rt.active; i++) rt.update(0.6); return [begun, n, !!rt.active]; };
   assert.deepEqual(run('main'), [1, 2, false]); assert.deepEqual(run('side'), [0, 0, false]);
+});
+
+test('a job has just been passed where the next one begins: no card comes up over it; he is asked when he has been away, or at the desk', async () => {
+  const asked: string[] = [], p = { x: 5, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }, ends: string[] = [];
+  const host = { player: () => p, clock: () => ({ minutes: 65, date: '1974-06-24' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd: () => { ends.push('end'); }, askWait: async (id: string) => { asked.push(id); return false; }, waitTo() {} }, st = { act: 1, flags: {}, missions: {} as Record<string, string>, relationships: {} };
+  const one = { id: 'one', title: 'One', number: 1, start: { type: 'talk', at: 'x' }, objectives: [{ id: 'a', type: 'wait', seconds: 1, text: 'w' }] }, next = { id: 'next', title: 'Next', number: 2, start: { type: 'talk', who: 'char.d', at: 'x' }, objectives: [], requires: { timeWindow: ['19:00', '23:00'] } };
+  const rt = new MissionRuntime(host as never, new Places([] as never, new Map(), new Map()), new Map([['one', one], ['next', next]]) as never, [], new Map()); (rt as unknown as { where(r?: string): unknown }).where = () => ({ x: 0, z: 0, name: '' });
+  rt.begin(one as never); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await Promise.resolve(); } };
+  await run(30); assert.equal(ends.length, 1); assert.deepEqual(asked, []); assert.ok(rt.waitHere()); assert.deepEqual(asked, ['next']); p.x = 60; await run(2); p.x = 5; await run(2); assert.equal(asked.length, 2); p.x = 90; assert.equal(rt.waitHere(), false);
 });

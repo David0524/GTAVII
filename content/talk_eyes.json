@@ -2522,12 +2522,17 @@
   "dlg.m01_stickup_after": {
    "to": {
     "l1": "char.teddy_arce",
-    "l2": "char.odessa_pruitt",
+    "l2": "self",
     "l1s": "char.teddy_arce",
-    "l2s": "char.odessa_pruitt",
+    "l2s": "self",
     "l3": "char.odessa_pruitt",
     "l3s": "char.odessa_pruitt",
-    "l4": "char.teddy_arce"
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l6": "char.teddy_arce",
+    "l7": "char.teddy_arce",
+    "l8": "char.teddy_arce",
+    "l9": "self"
    }
   },
   "dlg.m01_stray": {
@@ -2547,6 +2552,15 @@
     "l5": "char.carl_mayhew"
    }
   },
+  "dlg.m01_walk_asked": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.carl_mayhew",
+    "l5": "char.teddy_arce"
+   }
+  },
   "dlg.m01_walk_b": {
    "to": {
     "l1": "char.teddy_arce",
@@ -2563,6 +2577,29 @@
     "l3": "char.teddy_arce",
     "l4": "char.teddy_arce",
     "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m01_walk_desk": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.carl_mayhew",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m01_walk_songs": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.m01_walk_start": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.carl_mayhew"
    }
   },
   "dlg.m02_carmen_phone": {
@@ -2827,7 +2864,9 @@
     "l4": "all",
     "l5": "char.teddy_arce",
     "l6": "char.carmen_arce",
-    "l7": "all"
+    "l7": "all",
+    "l8": "char.carmen_arce",
+    "l9": "all"
    }
   },
   "dlg.m07_kearney": {
@@ -2959,6 +2998,7 @@
     "l1": "char.teddy_arce",
     "l2": "char.delphine_moore",
     "l3": "char.teddy_arce",
+    "l3b": "char.teddy_arce",
     "l4": "char.teddy_arce",
     "l_count": "char.teddy_arce",
     "l_trust": "char.teddy_arce",
@@ -3177,7 +3217,8 @@
     "l2": "char.stavros_kallis",
     "l3": "char.nick_varelas",
     "l4": "char.stavros_kallis",
-    "l5": "char.stavros_kallis"
+    "l5": "char.stavros_kallis",
+    "l6": "char.nick_varelas"
    }
   },
   "dlg.m15_compressors": {
@@ -3190,6 +3231,14 @@
     "l6": "char.yiannis_doukas",
     "l_str": "char.nick_varelas",
     "l_end": "char.yiannis_doukas"
+   }
+  },
+  "dlg.m15_ice_drive": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self",
+    "l4": "self"
    }
   },
   "dlg.m15_ice_house": {
@@ -5422,6 +5471,14 @@
     "l1": "char.delphine_moore",
     "l2": "char.maureen_kehoe",
     "l3": "char.delphine_moore"
+   }
+  },
+  "dlg.m15_ice_drive": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self",
+    "l4": "self"
    }
   },
   "dlg.sys_lawyer_n": {

@@ -1,0 +1,139 @@
+[
+ {
+  "t": 151,
+  "step": "Continue from before_M13_wire.json",
+  "ok": true,
+  "notes": "debug handles {\"missions\":true,\"player\":true,\"party\":true,\"driving\":true,\"interiors\":true,\"gameplay\":true,\"sim\":true,\"physics\":true,\"orbit\":true,\"worldClock\":true}",
+  "shot": "002_Continue_from_before_M13_wire_json.jpg",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "mb": 2509
+ },
+ {
+  "t": 561,
+  "step": "M13 contact_prints begins",
+  "ok": true,
+  "notes": "waypoint on the map; to its start: WALKED 1237 m in 261 game s; earl_poole stands 8.7 m off; WALKED up to him, 8 m; context talk; available, act 2, 1974-07-17",
+  "shot": "003_M13_contact_prints_begins.jpg",
+  "errors": [],
+  "mb": 3206
+ },
+ {
+  "t": 614,
+  "step": "M13.o2 dialogue: Talk to Earl at his stand",
+  "ok": true,
+  "notes": "the scene waited; walked up from 18 m; char.earl_poole 2 m;  [15 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 3325
+ },
+ {
+  "t": 679,
+  "step": "M13.o3 photo: Photograph Brannock at Earl's stand",
+  "ok": true,
+  "notes": "WALKED 5 m in 2 game s; walked round to it, 8 m; in the picture: [[\"char.jimmy_brannock\",\"x 422 y 218, 15 m\"],[\"char.earl_poole\",\"x 387 y 220, 15 m\"]]; char.jimmy_brannock with char.earl_poole: photographed with E [13 game s]",
+  "shot": "008_M13_o3_photo_Photograph_Brannock_at_Earl_s_stand.jpg",
+  "errors": [],
+  "mb": 3113
+ },
+ {
+  "t": 820,
+  "step": "M13.o4 goto: Find Ricky, Bryant Park west terrace",
+  "ok": true,
+  "notes": "to loc.bryant_park: WALKED 319 m in 81 game s; HUD \"Talk to Ricky by the terrace bench\" [83 game s]",
+  "shot": "009_M13_o4_goto_Find_Ricky_Bryant_Park_west_terrace.jpg",
+  "errors": [],
+  "mb": 3389
+ },
+ {
+  "t": 892,
+  "step": "M13.o5 dialogue: Talk to Ricky by the terrace bench",
+  "ok": true,
+  "notes": "the scene waited; walked up from 49 m; char.ricky_vail 2.3 m;  [34 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 3130
+ },
+ {
+  "t": 925,
+  "step": "M13.o6 left alone on purpose",
+  "ok": true,
+  "notes": "failed after 22 game s, as meant",
+  "shot": "012_M13_o6_left_alone_on_purpose.jpg",
+  "errors": [],
+  "mb": 3150
+ },
+ {
+  "t": 946,
+  "step": "Retry of M13.o6",
+  "ok": true,
+  "notes": "before {\"at\":[-315.8,8.5,-1488.5],\"clock\":\"1974-07-18 1:32\",\"lead\":\"char.delphine_moore\",\"money\":267500,\"step\":\"o6\",\"hp\":null}, after Retry {\"at\":[-315.8,8.5,-1488.5],\"clock\":\"1974-07-18 1:31\",\"lead\":\"char.delphine_moore\",\"money\":267500,\"step\":\"o6\",\"hp\":null}, 0.0 m apart",
+  "shot": "013_Retry_of_M13_o6.jpg",
+  "errors": [],
+  "mb": 3112
+ },
+ {
+  "t": 968,
+  "step": "M13.o6 photo: Photograph Wurtz with Ricky",
+  "ok": true,
+  "notes": "WALKED 21 m in 5 game s; walked round to it, 12 m; in the picture: [[\"char.dennis_wurtz\",\"x 788 y 367, 16 m\"],[\"char.ricky_vail\",\"x 758 y 368, 16 m\"]]; char.dennis_wurtz with char.ricky_vail: photographed with E [14 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 3130
+ },
+ {
+  "t": 983,
+  "step": "M13.o6b combat: Fight Brannock's partner off the camera",
+  "ok": true,
+  "notes": "1 of them, takedown; FOUGHT with fists: 4 blows, guard up 1 times in 4 game s, health 90;  [5 game s]",
+  "shot": "016_M13_o6b_combat_Fight_Brannock_s_partner_off_the_.jpg",
+  "errors": [],
+  "mb": 3147
+ },
+ {
+  "t": 1124,
+  "step": "M13.o7 QUIT and Continue",
+  "ok": true,
+  "notes": "Continue \"ContinueW 41st St & 6th Ave — Thu Jul 18, 1:42 AM\"; before {\"mission\":\"mission.contact_prints\",\"step\":\"o7\",\"at\":[-320,-1484],\"inCar\":false,\"indoors\":false,\"clock\":\"1974-07-18 1:48\",\"money\":267500}; after {\"mission\":\"mission.contact_prints\",\"step\":\"o7\",\"at\":[-320,-1484],\"inCar\":false,\"indoors\":false,\"clock\":\"1974-07-18 1:42\",\"money\":267500}",
+  "shot": "019_M13_o7_QUIT_and_Continue.jpg",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "mb": 2858
+ },
+ {
+  "t": 1344,
+  "step": "M13.o7 enter_interior: Back to Rita's bar, the Arden",
+  "ok": true,
+  "notes": "to interior.arden_lobby: WALKED in 892 m in 182 game s; in by the door (\"Go in\"); HUD \"Lay the prints out for Rita\" [186 game s]",
+  "shot": "020_M13_o7_enter_interior_Back_to_Rita_s_bar_the_Ard.jpg",
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. e",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. e",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. e"
+  ],
+  "mb": 3276
+ },
+ {
+  "t": 1373,
+  "step": "M13.o8 dialogue: Lay the prints out for Rita",
+  "ok": true,
+  "notes": "HUD \"Lay the prints out for Rita\"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 5 m; char.rita_haines 2.4 m; room arden_lobby (interior.arden_lobby): 95 m2, 21 places, 0.3 m above the street;  [16 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 3307
+ },
+ {
+  "t": 1379,
+  "step": "M13 contact_prints ends",
+  "ok": true,
+  "notes": "PLAYED; 1 of 16 lines with somebody in the wrong place; before anyone has looked at the pictures; {\"status\":\"done\",\"act\":2}",
+  "shot": "023_M13_contact_prints_ends.jpg",
+  "errors": [
+   "warn [mission] unresolved place here"
+  ],
+  "mb": 3213
+ }
+]

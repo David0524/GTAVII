@@ -74,7 +74,7 @@ commuter_hats|Bannermoor Hats|hats|Broadway-6th|BANNERMOOR HATS · CLEANED|BANNE
 penn_luggage|Track Nine Luggage|luggage|6th-7th|TRACK NINE LUGGAGE · REPAIRS|TRACK NINE LUGGAGE/HANDLES · LOCKS · STRAPS/YOU HAVE SIX MINUTES|wall
 korean_ginseng|Baekdusan Ginseng|ginseng|5th-Broadway|BAEKDUSAN GINSENG · 인삼|인삼/BAEKDUSAN GINSENG/ASK MY MOTHER-IN-LAW|awning
 hosiery_row|Legwork Hosiery|hosiery|Broadway-6th|LEGWORK HOSIERY · IRREGULARS|LEGWORK/STOCKINGS · IRREGULARS/ONE LEG LONGER? SO ARE YOU|wall
-terminal_barber|Terminal Barbers|barber|6th-7th|TERMINAL BARBERS · 6 CHAIRS|TERMINAL BARBERS/SHAVE · HAIRCUT · SHINE/IT'S THE STATION WE MEAN|wall
+terminal_barber|Trim Before Train|barber|6th-7th|TRIM BEFORE TRAIN · 6 CHAIRS|TRIM BEFORE TRAIN/SHAVE · HAIRCUT · SHINE/WE KNOW THE TIMETABLE|wall
 sleepwell|The Dunhaven|hotel|5th-Broadway|THE DUNHAVEN · MEN ONLY|THE DUNHAVEN/BEDS · LOCKERS/BRING A LOCK|ghost
 costume_jewel|Glitterbaum Jewelry|costume jewelry|5th-Broadway|GLITTERBAUM · COSTUME JEWELRY|GLITTERBAUM/COSTUME JEWELRY/WHO'S GOING TO CHECK?|wall
 W 33rd St
@@ -87,7 +87,7 @@ hotel_corsair|Hotel Corsham|hotel|5th-Broadway|HOTEL CORSHAM · SINGLES $8|HOTEL
 typewriter_row|Carriage Return Typewriters|typewriters|5th-Broadway|CARRIAGE RETURN · TYPEWRITERS|CARRIAGE RETURN/TYPEWRITERS RENTED/QWICK REPAIRS|wall
 Broadway
 lampkin_lamps|Lampkowitz Lamps|lamps|27th-28th|LAMPKOWITZ LAMPS & SHADES|LAMPKOWITZ/LAMPS · SHADES/COME IN, WE'RE ON|wall
-rex_watch|Tick & Talk Watches|watches|28th-29th|TICK & TALK · WATCHES WHOLESALE|TICK & TALK/WATCHES BY THE DOZEN/RIGHT TWICE A DAY|wall
+rex_watch|Slow by Five Watches|watches|28th-29th|SLOW BY FIVE · WATCHES WHOLESALE|SLOW BY FIVE/WATCHES BY THE DOZEN/RIGHT TWICE A DAY|wall
 oriental_brass|Caravanette Imports|imports|29th-30th|CARAVANETTE IMPORTS · RATTAN|CARAVANETTE/RATTAN · BRASS · BAMBOO/FELL OFF A BOAT, LEGALLY|wall
 dollar_doll|Madigan Dolls|dolls|30th-31st|MADIGAN DOLLS · WHOLESALE|MADIGAN DOLLS/SHELF DOLLS · GLASS EYES/THEY SEE YOU SAVING|wall
 sunglass_sam|Shady Sam|sunglasses|31st-32nd|SHADY SAM · SUNGLASSES|SHADY SAM/SUNGLASSES/WHOLESALE. MOSTLY|wall

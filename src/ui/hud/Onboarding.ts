@@ -110,10 +110,14 @@ export class GhostThumbs {
 export class WitnessMarks {
   readonly el = document.createElement('div');
   private marks = new Map<string, { who: HTMLElement; box: HTMLElement | null }>();
+  /** over whoever the job sends him to talk to */
+  private goal: HTMLElement | null = null;
   constructor(private host: UiHost) { this.el.className = 'u-witness'; }
 
   update() {
-    const ws = this.host.witnesses?.() ?? [];
+    const ws = this.host.witnesses?.() ?? [], goal = this.host.talkMark?.() ?? null;
+    if (goal && !this.goal) { this.goal = document.createElement('div'); this.goal.className = 'wt-who wt-goal'; this.goal.innerHTML = '<i></i>'; this.el.append(this.goal); } else if (!goal && this.goal) { this.goal.remove(); this.goal = null; }
+    if (goal && this.goal) this.place(this.goal, goal.x, goal.y + 2.05, goal.z);
     const seen = new Set<string>();
     // where they are running to: one mark for each phone or radio car, the three nearest, a word only where it has room (eight
     // witnesses wrote PAYPHONE over PAYPHONE), and nothing at the frame's edge: the minimap has those (a lone red square sat

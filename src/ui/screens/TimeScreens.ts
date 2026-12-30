@@ -10,6 +10,7 @@ import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
 import { Modal } from './Modal';
 import { esc } from '../util';
+import { freeHours, hoursYours } from '../freeHours';
 
 /** 'HH:MM' -> minutes after midnight. */
 export function toMinutes(t: string) { const [h, m] = t.split(':').map(Number); return ((h || 0) * 60 + (m || 0) + 1440) % 1440; }
@@ -37,6 +38,8 @@ function duration(mins: number) {
 }
 
 export class WaitPrompt extends Modal {
+  /** he would rather go somewhere meanwhile: a pin on the map */
+  onPlace?: (at: { x: number; z: number }) => void;
   private res: ((accept: boolean) => void) | null = null;
   constructor(input: Input, private host: UiHost) { super(input, 'dimbg u-wait'); }
 
@@ -50,7 +53,7 @@ export class WaitPrompt extends Modal {
     this.root.innerHTML = `<div class="ts-center ts-a"><div class="ts-card">
         <div class="ts-job"><div class="ts-eyebrow">Not yet</div><div class="ts-mission"><span>Job</span><b>${esc(e.title)}</b></div><div class="ts-window">${esc(windowLabel(e.windowStart, e.windowEnd))}</div></div>
         <div class="ts-hero"><span class="a-label">Wait until</span><h2 class="a-num">${esc(at[0])}<small>${esc(at[1] ?? '')}</small></h2>
-          <p class="ts-line">${esc(duration(wait))} to kill. It's ${esc(clock12(toHHMM(now), true))} now.</p></div>
+          <p class="ts-line">${esc(hoursYours(wait))} It's ${esc(clock12(toHHMM(now), true))} now.</p><div class="ts-free"></div></div>
         <div class="ts-btns"></div>
       </div></div>`;
     const items: NavItem[] = [];
@@ -58,6 +61,10 @@ export class WaitPrompt extends Modal {
     for (const [label, yes] of [['Wait', true], ['Not now', false]] as const) {
       const b = document.createElement('button'); b.className = `u-btn ts-big${yes ? ' primary' : ''}`; b.textContent = label; btns.appendChild(b);
       items.push({ el: b, activate: () => this.finish(yes) });
+    }
+    const p = this.host.player(), free = this.root.querySelector('.ts-free')!;
+    if (wait >= 60) for (const r of freeHours(e.mission, now, p, (ref) => this.host.placeAt?.(ref) ?? null, (m) => !!this.host.sideComplete?.(m))) {
+      const b = document.createElement('button'); b.className = 'u-btn ts-place'; b.textContent = r.text; free.appendChild(b); items.push({ el: b, activate: () => { this.finish(false); this.onPlace?.({ x: r.x, z: r.z }); } });
     }
     this.setNav(items);
   }

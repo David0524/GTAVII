@@ -17,6 +17,10 @@ LINES = [
  "Fixing the Corwin elevator (again)",
 ]
 
+# The black screen before the menu at the first start of each version, while the shaders are prepared (Loading chat, 30 Dec). Plain on purpose.
+FIRST_START = {"title": "Getting the city ready. Once per version.", "skipKeys": "Press any key to start now. It may stutter.",
+               "skipPad": "Press any button to start now. It may stutter.", "skipTouch": "Tap to start now. It may stutter."}
+
 T, D, N = "char.teddy_arce", "char.delphine_moore", "char.nick_varelas"
 TIPS = [
  ("char.delroy_tate", "Avenues go one way, Mac. Learn which before a bus teaches you.", None),
@@ -50,6 +54,7 @@ def main():
     assert all(len(l) <= 40 for l in LINES), [l for l in LINES if len(l) > 40]
     assert all(len(t) <= 90 for _, t, _ in TIPS), [t for _, t, _ in TIPS if len(t) > 90]
     out = {"_note": "Loading-screen copy (narrative). UI cycles `lines` (~2.6 s each, UI appends '…') and shows one `tips` entry per load. A tip with afterMet is shown only once the player has met that character (flag met:<char id> or UI's equivalent). No spoilers; adults only.",
+           "firstStart": FIRST_START,
            "lines": LINES,
            "tips": [dict({"who": w, "text": t}, **({"afterMet": a} if a else {})) for w, t, a in TIPS]}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")

@@ -382,6 +382,10 @@ export interface UiHost {
   cutsceneCast?(castIds: string[] | null): void;
   /** missionEnd's `canSkip`: restore as Retry does, then carry on from the objective after the one that kept failing. */
   skipObjective?(): void;
+  /** the person or thing the step of the job asks for (feet, or as far under it as feet are under a head): a mark over it; null when he is near enough for the key */
+  talkMark?(): { x: number; y: number; z: number } | null;
+  /** a place as content names it ('interior.corwin_lobby', 'W 41st St & 8th Ave') */
+  placeAt?(ref: string): { x: number; z: number } | null;
   /** the player is ahead of the story: nothing of it is open before `date` (YYYY-MM-DD). Null: something is, or a job is on */
   storyGap?(): { date: string; minutes: number; mission: string } | null;
   /** "Later that week": move the calendar on to that day, to when the next job opens. Does nothing without a gap. */

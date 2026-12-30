@@ -82,6 +82,22 @@ test('she stands right at the chair of the one who speaks: in the picture with h
     assert.ok(up < q.fov * Math.PI / 360 + 0.03 || off > 0.6, `${d} m, side ${side}: her head is ${(up * 57.3).toFixed(0)} deg over the middle, ${(off * 57.3).toFixed(0)} aside`); }
 });
 
+test('he has not turned to the other yet: a moment is waited for him; if he stays as he is, he is taken from where he looks (M21, Nick; M19, Prentiss)', () => {
+  const l: Talker = { x: 0, y: 0, z: 1.6, head: 1.6 }, run = (now: (t: number) => number) => { const c = createTalkCuts(); let first = -1; for (let t = 0; t < 4; t += 0.1) { const q = c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? { x: 0, y: 0, z: 0, head: 1.6, now: now(t) } : l), open, () => []); if (q && first < 0) first = t; } return { first, eye: c.shot!.eye }; };
+  const turns = run((t) => Math.max(0, Math.PI - t * 5)); assert.ok(turns.first > 0.2 && turns.first < 0.8, `${turns.first}`); assert.ok(turns.eye.z > 0.5);
+  const stays = run(() => Math.PI); assert.ok(stays.first < 1.1); assert.ok(stays.eye.z < -0.5, 'before his face'); assert.equal(run(() => 0).first, 0, 'he looks at him: at once');
+  const leaves = run((t) => (t < 1 ? 0 : Math.PI)); assert.ok(leaves.eye.z < -0.5, 'he turned away while he spoke: round with him');
+});
+test('whom he speaks to steps before his face: another picture (M22, Rita behind Delphine)', () => {
+  const s: Talker = { x: 0, y: 0, z: 0, head: 1.6, now: 0 }, l: Talker = { x: 0, y: 0, z: 1.5, head: 1.6 }, c = createTalkCuts(), go = () => c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? s : l), open, () => []); const a = go()!; for (let i = 0; i < 15; i++) assert.equal(go(), a);
+  l.x = a.eye.x * 0.6; l.z = a.eye.z * 0.6; for (let i = 0; i < 12; i++) go(); const b = c.shot!; assert.notEqual(b, a); const L = Math.hypot(b.eye.x, b.eye.z), t = (l.x * b.eye.x + l.z * b.eye.z) / L; assert.ok(t < 0 || Math.abs(l.x * b.eye.z - l.z * b.eye.x) / L > 0.15 || t > L);
+});
+test('nobody of the scene right before the lens, and no post before his shoulder when there is another place (M19, M22)', () => {
+  const s: Talker = { x: 0, y: 0, z: 0, head: 1.6 }, l: Talker = { x: 0, y: 0, z: 1.5, head: 1.6 }, a = talkShot(open, s, l, 1)!, b = talkShot(open, s, l, 1, [{ x: a.eye.x + 0.3, y: 0, z: a.eye.z + 0.3, id: -1, head: 1.6 }])!; assert.ok(Math.hypot(b.eye.x - a.eye.x - 0.3, b.eye.z - a.eye.z - 0.3) >= 0.55);
+  const D = Math.hypot(a.eye.x, a.eye.z), px = a.eye.x * 0.5 - (a.eye.z / D) * 0.13, pz = a.eye.z * 0.5 + (a.eye.x / D) * 0.13, post = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => { for (let t = 0; t <= len; t += 0.01) if (Math.hypot(x + dx * t - px, z + dz * t - pz) < 0.06) return t; return null; };
+  const c = talkShot(post, s, l, 1)!; assert.ok(Math.hypot(c.eye.x - a.eye.x, c.eye.z - a.eye.z) > 0.1, 'moved aside');
+});
+
 test('a lamp post beside the lens does not take a third of the picture when there is another place (M26, Mrs. Pruitt)', () => {
   const s = { x: 0, y: 0, z: 0, head: 1.6 }, l = { x: 0, y: 0, z: 1.8, head: 1.6 }, free = talkShot(() => null, s, l, 1)!;
   const y = Math.atan2(-free.eye.x, -free.eye.z) + 0.22, px = free.eye.x + Math.sin(y) * 0.7, pz = free.eye.z + Math.cos(y) * 0.7, R = 0.12;
@@ -109,4 +125,9 @@ test('behind a desk, spoken to by somebody who stands before it: from the side o
   const s = { x: 0, y: 0, z: 0, head: 1.2, yaw: 0 }, shot = talkShot(ray, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!; assert.ok(shot); assert.equal(shot.over, false); assert.ok(Math.abs(Math.atan2(shot.eye.x, shot.eye.z)) > 0.9);
   assert.equal(talkShot(ray, { ...s, y: 0.35, head: 1.2 }, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, false, 'his chair stands on a platform, as the desk sergeant\'s does');
   assert.equal(talkShot(() => null, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, true, 'no desk: over the shoulder as ever');
+});
+
+test('she sits and does not turn her head to who stands behind her: round to her face (M1, Mrs. Pruitt)', () => {
+  const l: Talker = { x: 0, y: 0, z: -0.9, head: 1.65 }, c = createTalkCuts(); for (let i = 0; i < 30; i++) c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? { x: 0, y: 0, z: 0, head: 1.12, yaw: 0, now: 0 } : l), open, () => []);
+  const e = c.shot!.eye; assert.ok(Math.abs(Math.atan2(e.x, e.z)) < 1.3, `${e.x.toFixed(2)}, ${e.z.toFixed(2)}`);
 });
