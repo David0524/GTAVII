@@ -33,7 +33,7 @@ it('sunTint: noon is near white, a low sun turns gold then orange, never bluer t
 it('the sky\'s light only falls after a late sun, and turns blue before the lamps have it', () => {
   const E = (el: number) => { const f = clearSkyFill(el); return (f.rgb[0] * 0.2126 + f.rgb[1] * 0.7152 + f.rgb[2] * 0.0722) * f.level; };
   for (let el = 11; el > -20; el -= 0.25) assert.ok(E(el) <= E(el + 0.25) * 1.001, `rises at ${el}: ${E(el + 0.25)} ${E(el)}`);
-  assert.ok(Math.abs(E(60) - 1.159) < 0.01); const c = clearSkyFill(0).rgb; assert.ok(c[2] / c[0] > 1.8); const n = clearSkyFill(45).rgb; assert.ok(n[2] / n[0] < 1.45);
+  assert.ok(Math.abs(E(60) - 1.159) < 0.01); /* 2026-12-30: at sunset the shade stays a cool gray (oversight: the sidewalks lay blue under a gold sky; it was > 1.8 here, after clear-sky spectra), the blue comes with the sun down */ const c = clearSkyFill(0).rgb, b = clearSkyFill(-5).rgb; assert.ok(c[2] / c[0] < 1.45 && b[2] / b[0] > 1.8); const n = clearSkyFill(45).rgb; assert.ok(n[2] / n[0] < 1.45);
   // midday daylight on open ground, sun and sky together, is close to white (Atmosphere: sun 4.65 x sin el against the sky's level)
   const S = sunTint(70), f = clearSkyFill(70), g = [0, 1, 2].map((i) => S[i] * 4.65 * Math.sin((70 * Math.PI) / 180) + f.rgb[i] * f.level); assert.ok(Math.abs(g[0] / g[2] - 1) < 0.05, `red/blue ${g[0] / g[2]}`);
 });
