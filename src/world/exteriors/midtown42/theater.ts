@@ -13,7 +13,7 @@ import { strokes, strokeWidth } from '../herald/strokes';
 export type P2 = [number, number]; export type V3 = [number, number, number]; export type Lod = 0 | 1 | 2;
 
 /** colors as drawn: enamel and paint are reflectances; tubes, bulbs and opal glass are what the lit part gives off */
-export const BULB: V3 = [1.35, 1.02, 0.56], DEAD: V3 = [0.2, 0.18, 0.15], OPAL: V3 = [0.92, 0.84, 0.66], INK: V3 = [0.02, 0.018, 0.018], RED_LETTER: V3 = [0.3, 0.018, 0.012];
+export const BULB: V3 = [2.1, 1.2, 0.48], DEAD: V3 = [0.2, 0.18, 0.15], OPAL: V3 = [1.0, 1.06, 1.0], INK: V3 = [0.02, 0.018, 0.018], RED_LETTER: V3 = [0.3, 0.018, 0.012];
 export const TUBE = { red: [1.5, 0.12, 0.05] as V3, pink: [1.4, 0.2, 0.5] as V3, blue: [0.16, 0.42, 1.5] as V3, green: [0.12, 1.15, 0.34] as V3, gold: [1.45, 0.72, 0.1] as V3, white: [1.1, 1.05, 0.95] as V3 };
 
 /** a lit rectangle for the light bake: centre, half width and half depth as vectors, the way it shines (world), color times strength on the shop

@@ -14,6 +14,12 @@ export type Ad = 'crony' | 'kodger' | 'rhinegilt' | 'amity';
 const FIELD: Record<Ad, V3> = { crony: [0.62, 0.5, 0.3], kodger: [0.1, 0.3, 0.32], rhinegilt: [0.5, 0.06, 0.05], amity: [0.2, 0.42, 0.62] };
 /** how strongly the lamps light a point of the board in hand (s, y); everything painted on it takes it */
 export const lamp: { at: ((s: number, y: number) => number) | null } = { at: null };
+/** lamps on arms along one edge of a board: each throws as a lamp does, by its distance and its slant, so that the paint is brightest a step from it and dim at the far edge.
+ *  [from, to, foot, head]; `below`: they stand at its foot. The arms are a fifth of the board's height long, never under two meters. Returns the light and the lamps [place, how bright] */
+export function flood(x0: number, x1: number, y0: number, y1: number, below: boolean, r: () => number): { at: (s: number, y: number) => number; lamps: P2[]; arm: number } {
+  const W = x1 - x0, H = y1 - y0, arm = Math.max(2, Math.min(4.2, H * 0.2)), n = Math.max(2, Math.round(W / (arm * 1.9))), lamps = Array.from({ length: n }, (_, i): P2 => [x0 + ((i + 0.5) * W) / n, r() > 0.067 ? 0.85 + r() * 0.3 : 0.05]), one = (v: number, u: number) => arm / Math.pow(arm * arm + (v + 0.7) ** 2 + u * u, 1.5), top = one(0.4, 0);
+  return { lamps, arm, at: (s, y) => { const v = Math.max(0, below ? y - y0 : y1 - y); let l = 0; for (const [p, on] of lamps) l += on * one(v, s - p); return 0.2 + Math.min(1.75, (l / top) * 1.55); } };
+}
 /** a flat painted shape, points in board metres from (s, y) */
 export const flat = (k: Kit, s: number, y: number, p: P2[], d: number, c: V3, g = 1) => { paint(c, g); for (const t of earclip(p)) { const [A, B, C] = t.map((i) => p[i]), a = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (Math.abs(a) > 1e-7) { const q = (a > 0 ? [A, B, C] : [A, C, B]).map(([u, v]) => [s + u, y + v, d] as V3); k.poly(G, q, [0, 0, 1], lamp.at ? q.map(([u, v]) => lamp.at!(u, v) * k.grime) : undefined); } } };
 /** a cut-out with its sawn edge: the shape again behind, dark, and struts to the board */

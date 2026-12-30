@@ -7,13 +7,13 @@
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { begin, paint, rnd } from '../herald/mercys';
-import { flat, lamp, oval, turn } from '../midtown42/boards';
+import { flat, flood, lamp, oval, turn } from '../midtown42/boards';
 import { frame, word } from '../midtown42/giants';
 import { strokeWidth } from '../herald/strokes';
 import { bulbWord, faceWidth, ink, neon, wear, writes, type FaceName } from '../midtown42/lettering';
 import { board as plate } from '../midtown42/shadows';
 import { arcades, backRoom, littleMidnight, row3910, tallHeel } from './trade';
-import { arcade, automat, blindArches, cornerSouth, cornerWest, lastCorner, lastCornerNorth, oldThree, oneBay, quoins, saleHouse, stepped, upstairs } from './west46';
+import { arcade, arms, automat, blindArches, cornerSouth, cornerWest, lastCorner, lastCornerNorth, oldThree, oneBay, quoins, saleHouse, stepped, upstairs } from './west46';
 import { halfPastVeal, looseLaces, mattress, underTheWall } from './shops';
 import { bulbs, glow, marquee, say, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
 
@@ -27,12 +27,10 @@ interface Sign { id: string; group: string; game: number; name: string; a: P2; b
 /** a board under lamps on arms: everything painted on it takes their light, a pool under each, dim between them and far from them, one lamp in fifteen out.
  *  [from, to, foot, head, distance from the wall]; `below`: the lamps stand at its foot */
 let cell = 2.4, far = false;
-const lit = (draw: Draw, box: (L: number) => [number, number, number, number, number], below = false, worn?: V3): Draw => (k, L, lod, t) => { const [x0, x1, y0, y1, d] = box(L), W = x1 - x0, n = Math.max(2, Math.round(W / 4.2)), on = Array.from({ length: n }, () => (rnd() > 0.067 ? 0.85 + rnd() * 0.3 : 0.08));
-  cell = lod === 2 ? 7 : 1.9; lamp.at = (s, y) => { const v = Math.max(0, below ? y - y0 : y1 - y); let l = 0.34; for (let i = 0; i < n; i++) { const u = (s - x0 - ((i + 0.5) * W) / n) / (1.7 + v * 0.42); l += (on[i] * 0.95 * Math.exp(-u * u)) / (1 + (v / 8.5) ** 2 * 1.5); } return Math.min(1.12, l); };
-  try { draw(k, L, lod, t); if (worn) wear(k, x0, x1, y0, y1, d + 0.012, worn, lod); } finally { lamp.at = null; } if (lod === 2) return; const Y = below ? y0 - 0.9 : y1 + 0.75;
-  on.forEach((v, i) => { const s = x0 + ((i + 0.5) * W) / n, h = below ? Y + 0.12 : Y - 0.1, c: V3[] = [[s - 0.31, h, d + 1.9], [s + 0.31, h, d + 1.9], [s + 0.31, h, d + 2.3], [s - 0.31, h, d + 2.3]]; paint(IRON, 1); k.bar(R, [s, below ? y0 : y1, d], [s, Y, d + 2.1], 0.07); k.box(R, s - 0.36, s + 0.36, Y - 0.1, Y + 0.12, d + 1.85, d + 2.35, [below ? 'top' : 'bottom'], 1, 0.8); paint(v > 0.1 ? [1.3, 1.15, 0.9] : [0.1, 0.1, 0.1], 1); k.poly(G, below ? c.reverse() : c, [0, below ? 1 : -1, 0]); }); paint(null, 1); };
+const lit = (draw: Draw, box: (L: number) => [number, number, number, number, number], below = false, worn?: V3): Draw => (k, L, lod, t) => { const [x0, x1, y0, y1, d] = box(L), F = flood(x0, x1, y0, y1, below, rnd);
+  cell = lod === 2 ? 6 : 1.25; lamp.at = F.at; try { draw(k, L, lod, t); if (worn) wear(k, x0, x1, y0, y1, d + 0.012, worn, lod); } finally { lamp.at = null; } arms(k, F, below ? y0 : y1, below, d, lod); };
 /** a painted or lit field with its emitter */
-const field = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, c: V3, lit: number) => { k.uvMap = () => [0, 0]; const n = Math.max(1, Math.round((x1 - x0) / (lamp.at ? cell : 6))), m = Math.max(1, Math.round((y1 - y0) / (lamp.at ? cell : 5))); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, p = y0 + ((y1 - y0) * j) / m, q = y0 + ((y1 - y0) * (j + 1)) / m, v = 0.9 + 0.1 * Math.sin(i * 2.7 + j * 1.9 + x0); flat(k, 0, 0, [[a, p], [b, p], [b, q], [a, q]], d, [c[0] * v, c[1] * v, c[2] * v]); } k.uvMap = null; glow(k, [(x0 + x1) / 2, (y0 + y1) / 2, d + 0.1], [(x1 - x0) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], c.map((q) => q + 0.03) as V3, lit, true); };
+const field = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, c: V3, lit: number) => { k.uvMap = () => [0, 0]; const n = Math.max(1, Math.round((x1 - x0) / (lamp.at ? cell : 6))), m = Math.max(1, Math.round((y1 - y0) / (lamp.at ? cell : 5))); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, p = y0 + ((y1 - y0) * j) / m, q = y0 + ((y1 - y0) * (j + 1)) / m, v = 1; flat(k, 0, 0, [[a, p], [b, p], [b, q], [a, q]], d, [c[0] * v, c[1] * v, c[2] * v]); } k.uvMap = null; glow(k, [(x0 + x1) / 2, (y0 + y1) / 2, d + 0.1], [(x1 - x0) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], c.map((q) => q + 0.03) as V3, lit, true); };
 const rim = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, w: number, c: V3) => { paint(c, 1); for (const [a, b, p, q] of [[x0, x1, y0, y0 + w], [x0, x1, y1 - w, y1], [x0, x0 + w, y0, y1], [x1 - w, x1, y0, y1]]) if (far) k.wall(R, a, b, p, q, d + 0.16); else k.box(R, a, b, p, q, d, d + 0.18, ['back'], 1, 0.85); };
 /** a line of letters: painted, or tubes (their light is the ink) */
 const line = (k: Kit, t: string, s: number, y: number, h: number, room: number, face: FaceName, c: V3, lod: Lod, d = 0.12, shade?: V3) => (lod === 2 && h < 1.3 ? undefined : ink(k, t, s, y, d, h, room, { face, ink: c, shade }, lod)); // (Low, a street away: a line under 1.3 m can't be read and isn't drawn)
@@ -55,8 +53,8 @@ const showroom: Draw = (k, L, lod) => {
 /** 1600 Broadway's narrow end, the landmark of the view: cola on the wall, whisky over the roof, four capitals round it */
 const stack: Draw = (k, L, lod) => {
   const a = 9, b = L - 9, c = L / 2, W = b - a; lattice(k, 5, L - 5, 34, 56, -0.7, lod); if (lod < 2) lattice(k, 5, L - 5, 34, 56, -5, lod);
-  field(k, a, b, 14.5, 32.5, 0.4, RED, 0.9); rim(k, a, b, 14.5, 32.5, 0.3, 0.3, [0.5, 0.48, 0.45]); // cream capitals; no thermometer by August 1974 (color photograph, research 2)
-  tubes(k, 'COLA', c, 25.6, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); tubes(k, 'COMA', c, 19.9, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); line(k, 'WAKE UP LATER', c, 18, 1.1, W - 3, 'gothic', CREAM, lod, 0.5);
+  field(k, a, b, 18.2, 35.4, 0.4, RED, 0.9); rim(k, a, b, 18.2, 35.4, 0.3, 0.3, [0.5, 0.48, 0.45]); // cream capitals; no thermometer by August 1974 (color photograph, research 2)
+  tubes(k, 'COLA', c, 28.9, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); tubes(k, 'COMA', c, 23.3, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); line(k, 'WAKE UP LATER', c, 20.6, 1.1, W - 3, 'gothic', CREAM, lod, 0.5);
   field(k, a, b, 36.5, 50.5, 0.4, [0.1, 0.13, 0.17], 0.4); if (lod < 2) { paint([0.05, 0.06, 0.08], 1); for (let i = 1; i < 12; i++) { const x = a + (W * i) / 12; k.wall(R, x - 0.03, x + 0.03, 36.5, 50.5, 0.43); } } rim(k, a, b, 36.5, 50.5, 0.3, 0.3, [0.4, 0.4, 0.4]); writes(0, 0.55, () => tubes(k, "Seagrump's", c, 44, 4.8, W - 1.2, AMBER, lod, 'script', 0.6)); writes(0.55, 1, () => tubes(k, 'Canadian', c, 38.8, 4.6, W - 2, AMBER, lod, 'script', 0.6)); line(k, 'NORTH OF SORRY', c, 37.2, 1.1, W - 2, 'gothic', BLACK, lod, 0.5); for (const y of [36.9, 50.1]) bulbs(k, a + 0.4, b - 0.4, y, 0.6, lod ? 0.8 : 0.55, 0.12, lod);
   const x0 = a - 4.6, x1 = b + 4.6; paint(BLACK, 1); k.box(R, x0, x1, 51, 57.6, -0.5, 0.3, [], 1, 0.9); [...'MONO'].forEach((q, i) => tubes(k, q, x0 + ((i + 0.5) * (x1 - x0)) / 4, 51.9, 4.8, 6, [1.15, 1.13, 1.08], lod, 'slab', 0.4)); for (const s of [x0, b + 0.5]) { paint(BLACK, 1); k.box(R, s, s + 4.1, 33.5, 51, -0.4, 0.3, [], 1, 0.9); [...'MONO'].forEach((q, i) => tubes(k, q, s + 2.05, 46.9 - i * 4.25, 3.4, 3.5, [1.15, 1.13, 1.08], lod, 'slab', 0.4)); }
 };
@@ -115,7 +113,7 @@ const yawnsonWest: Draw = (k, L, lod) => yawnsonBand(k, -0.45, L - 3.7, lod);
  *  (997.json): the store's name again and again in red tubes, a clock inside its last letter at the north end, half of the script line dark, the Criterion's marquee under it toward W 45th, a band of running lamps along the top, on the roof a gin bottle
  *  pouring into a glass and a smoker as high as six storeys. */
 const criterion: Draw = (k, _L, lod, t) => marquee(k, { s0: 9.5, s1: 22.5, out: 4.6, nose: 13, y: 3.9, board: 3, lines: lines(lod, 'WILLA STORM COLLECTS', 'THE BLOCK CALLED. SHE PICKED UP.'), blind: 0, name: 'CRITERION', tube: TUBE.red, enamel: [0.42, 0.41, 0.38], trim: [0.3, 0.3, 0.29], bright: 2 }, lod, t);
-const LAMP: V3 = [1.45, 0.88, 0.5];
+const LAMP: V3 = [2.3, 1.2, 0.5];
 const store: Draw = (k, L, lod) => {
   const N = 'BLAND', h = 4.7, w = (q: string) => faceWidth('gothic', q, h), z = Math.min(1.12, 16 / w(N)), q = Math.max(z, 0.62), x = 9.4 + (w('BLAN') + w('D') * 0.5 - w(N) / 2) * z, y = 8.9 + h / 2, u = (z / q) * 1.25; tubes(k, N, 9.4, 8.9, h, 16, TUBE.red, lod, 'gothic', 0.3);
   // the clock in the D: twelve past four, whatever the hour
