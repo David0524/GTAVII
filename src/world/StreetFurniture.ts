@@ -89,7 +89,7 @@ export interface KitMaterials { lod: 0 | 1 | 2; /** how close High draws the ful
  *  when its seed and its distance band match. */
 interface KitDraw { type: string; /** -1: one model at every distance */ lod: number; /** drawn within this many meters */ reach?: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
-const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], trashcan: [0, 1, 2, 3, 4, 5], bags: [0, 1], cartons: [0, 1, 2, 3], stack: [0, 1, 2, 3], handtruck: [0, 1], cardboard: [0, 1], crates: [0, 1, 2, 3, 4, 5], flowerpails: [0, 1, 2], flowercurb: [0, 1, 2], flowerbench: [0, 1], flowerplants: [0, 1], flowerboxes: [0, 1], produce: [0, 1, 2, 3, 4, 5, 6, 7, 8], litter: [0, 1, 2, 3, 4, 5], /* 1: three open stalls in a row (streets/phoneStalls.ts says where) */ payphone: [0, 1] };
+const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], trashcan: [0, 1, 2, 3, 4, 5], bags: [0, 1], cartons: [0, 1, 2, 3], stack: [0, 1, 2, 3], handtruck: [0, 1], cardboard: [0, 1], crates: [0, 1, 2, 3, 4, 5], stalllitter: [0, 1], flowerpails: [0, 1, 2], flowercurb: [0, 1, 2], flowerbench: [0, 1], flowerplants: [0, 1], flowerboxes: [0, 1], produce: [0, 1, 2, 3, 4, 5, 6, 7, 8], litter: [0, 1, 2, 3, 4, 5], /* 1: three open stalls in a row (streets/phoneStalls.ts says where) */ payphone: [0, 1] };
 /** what is put out at the curb (tools/streets/curbTrash.ts): foot radius for the walkers, and it draws within TRASH_R */
 const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries([...Object.entries(WORK), ...Object.entries(FLOWERS), ...Object.entries(PRODUCE), ...Object.entries(LITTER)].map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
 const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { ...PROPS, ...WORK_BUILDERS, ...FLOWER_BUILDERS, ...PRODUCE_BUILDERS, ...LITTER_BUILDERS, payphone: (k: Kit, lod: 0 | 1 | 2, seed = 0) => (seed ? phoneStalls(k, lod) : PROPS.payphone(k, lod)) };
@@ -99,7 +99,7 @@ const KIT_NEAR = 24, KIT_MID = 70, /** High draws the full model too, but only t
 /** what one sees of the BMT stairs only from their edge */
 const DOWN_THE_STAIRS: string[] = ['well', 'nosing', 'subwaygraf', 'vault', 'halo'];
 /** goods and rubbish that stand flat on the sidewalk and follow its slope; built things (stands, boxes, awnings) are level */
-const SLOPED = new Set(['produce', 'crates', 'cartons', 'stack', 'bags', 'cardboard', 'handtruck', 'flowerpails', 'flowercurb', 'flowerbench']);
+const SLOPED = new Set(['produce', 'stalllitter', 'crates', 'cartons', 'stack', 'bags', 'cardboard', 'handtruck', 'flowerpails', 'flowercurb', 'flowerbench']);
 const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[(type === 'produce' ? i /* the stand's nine pieces, no two alike */ : (i * 2654435761) >>> 0) % s.length] : 0; };
 
 interface FurnitureData { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] }

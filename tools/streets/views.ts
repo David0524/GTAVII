@@ -41,6 +41,7 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   sixth_n: { at: [-318.5, 1.65, -300], to: [-331, 4, -420] }, // up Sixth Avenue from W 27th: sodium lamps
   arms: { at: [-17, 1.65, -23], to: [-7, 5, -46] }, // the old lamps and the long signal arms at Fifth, Broadway and 23rd
   jam_night: { at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31] }, // the look critic's: Fifth and W 23rd, looking west
+  fruit_30: { at: [-1166.2, 1.6, -1366.5], to: [-1170.6, 1.4, -1396.7] }, // the same stand from 30 m, for its cost
   fruit_level: { at: [-1165.9, 1.6, -1397.6], to: [-1170.9, 1.42, -1402.6] }, // level, a few steps back, with awning and street
   fruit: { at: [-1167.4, 1.65, -1399.5], to: [-1170.6, 0.75, -1404] }, fruit_front: { at: [-1167.9, 1.6, -1401.6], to: [-1170.9, 0.85, -1402.4] }, fruit_ave: { at: [-1158, 1.7, -1392], to: [-1171, 1.2, -1407] }, // the fruit stand along 541-547 Ninth
   stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts

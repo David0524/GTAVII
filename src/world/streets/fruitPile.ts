@@ -23,13 +23,14 @@ export interface Piece { cell: number; k: number; at: V3; /** the stem's way */ 
 const balls = (p: Piece): { c: V3; r: number }[] => { const t = TALL[p.cell], r = girth(p.cell) * p.k; if (t < 1.3) return [{ c: p.at, r: r * (1 + t) / 2 }]; const o = r * (t - 0.85); return [-1, 0, 1].map((e) => ({ c: add(p.at, p.axis, e * o), r: r * (e ? 0.85 : 1) })); };
 
 /** fills a box, x -w..w, z -d..d, y up from 0, to about `top` at its rim and `dome` more in the middle */
-export function pile(kind: number, w: number, d: number, top: number, dome: number, dice: () => number): Piece[] {
+export function pile(kind: number, w: number, d: number, top: number, dome: number, dice: () => number, half = false): Piece[] {
   const out: Piece[] = [], had: { c: V3; r: number }[] = [], cells = CELLS[kind], long = TALL[cells[0]] > 2, head = cells[0] >= 30;
   if (head) { // six heads set side by side, by hand
     for (let i = 0; i < 6; i++) { const k = 0.86 + dice() * 0.16, r = girth(cells[0]) * k, a = dice() * 6.28, t = dice() * 0.9; out.push({ cell: cells[0], k, at: [((i % 3) - 1) * w * 0.645 + (dice() - 0.5) * 0.012, r * 0.86, (i < 3 ? -1 : 1) * d * 0.5 + (dice() - 0.5) * 0.014], axis: unit([Math.cos(a) * t, 1, Math.sin(a) * t]), spin: dice() * 6.28, tint: skin(kind, dice) }); }
-    return out;
+    return half ? out.slice(0, 1).concat(out.slice(3, 5)) : out; // the ones at the back are taken first
   }
-  for (let n = 0; n < 130; n++) {
+  const most = half ? Math.round(((w * d * 4) / (3.3 * girth(cells[0]) ** 2 * (long ? TALL[cells[0]] * 1.2 : 1))) * 0.42) : 130; // half sold: not one layer, rolled together at the low side
+  for (let n = 0; n < 130 && out.length < most; n++) {
     const cell = cells[Math.floor(dice() * cells.length)], k = 0.9 + dice() * 0.19; let best: Piece | null = null, low = 1e9;
     for (let t = 0; t < (long ? 40 : 70); t++) {
       // long ones lie down, most of them the crate's short way, stems either way; round ones any way
@@ -37,7 +38,7 @@ export function pile(kind: number, w: number, d: number, top: number, dome: numb
       const p: Piece = { cell, k, at: [0, 0, 0], axis, spin: 0, tint: [1, 1, 1] }, b0 = balls(p), ex = Math.max(...b0.map((b) => Math.abs(b.c[0]) + b.r)), ez = Math.max(...b0.map((b) => Math.abs(b.c[2]) + b.r)); if (ex > w + 0.004 || ez > d + 0.012) continue;
       const x = (dice() * 2 - 1) * (w - Math.min(w, ex) + 0.003), z = (dice() * 2 - 1) * (d - Math.min(d, ez) + 0.004); let h = 0;
       for (const b of b0) { h = Math.max(h, b.r - b.c[1]); for (const o of had) { const dx = x + b.c[0] - o.c[0], dz = z + b.c[2] - o.c[2], q = (b.r + o.r) * 0.95, e = q * q - dx * dx - dz * dz; if (e > 0) h = Math.max(h, o.c[1] + Math.sqrt(e) - b.c[1]); } }
-      const roof = top + dome * Math.cos((x / w) * 1.35) * Math.cos((z / d) * 1.35) - h; if (roof < 0) continue; const snug = h + 0.02 * Math.hypot(x / w, z / d); if (snug < low) { low = snug; p.at = [x, h, z]; best = p; }
+      const roof = top + dome * Math.cos((x / w) * 1.35) * Math.cos((z / d) * 1.35) - h; if (roof < 0) continue; const snug = h + (half ? -0.03 * (z / d) + 0.006 * Math.abs(x / w) : 0.02 * Math.hypot(x / w, z / d)); if (snug < low) { low = snug; p.at = [x, h, z]; best = p; }
     }
     if (!best) { if (n > 80) break; continue; } best.spin = dice() * 6.283; best.tint = skin(kind, dice); out.push(best); had.push(...balls(best));
   }
@@ -77,10 +78,10 @@ function model(pieces: Piece[], rim: number): Skins {
 function lay(k: Kit, m: Skins, to: (p: V3) => V3, turn: (d: V3) => V3) { const B = k.buf(FRUIT), v0 = B.vc; for (let i = 0; i < m.p.length; i++) { B.p.push(...k.w(...to(m.p[i]))); B.n.push(...k.wd(...turn(m.n[i]))); } for (const v of m.uv) B.uv.push(v); for (const v of m.c) B.c.push(v); for (const v of m.idx) B.idx.push(v0 + v); }
 export const loose = (k: Kit, pieces: Piece[]) => lay(k, model(pieces, 0.035), (p) => p, (d) => d);
 const done = new Map<string, Skins>();
-/** a crate's pile: two of each kind are made, one fuller than the other, and each may lie either way round, so four looks; anything else would be seconds of work at the start */
-export function heaped(k: Kit, kind: number, less: boolean, about: boolean, w: number, d: number, h: number, to: (p: V3) => V3, turn: (d: V3) => V3) {
-  const key = `${kind}.${less}`; let m = done.get(key); if (!m) { let g = Math.imul(kind * 2 + +less + 1, 0x9e3779b1) >>> 0; done.set(key, (m = model(pile(kind, w, d, h + (less ? -0.012 : 0.024), 0.045, () => { g = (g + 0x6d2b79f5) >>> 0; let t = Math.imul(g ^ (g >>> 15), g | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }), h))); }
-  const e = about ? -1 : 1; lay(k, m, (p) => to([p[0] * e, p[1], p[2] * e]), (n) => turn([n[0] * e, n[1], n[2] * e]));
+/** a crate's pile: `sold` 0 full, 1 lower, 2 half empty. One of each is made for a kind, and each may lie either way round, so six looks; anything else would be seconds of work at the start */
+export function heaped(k: Kit, kind: number, sold: 0 | 1 | 2, about: boolean, w: number, d: number, h: number, to: (p: V3) => V3, turn: (d: V3) => V3) {
+  const key = `${kind}.${sold}`; let m = done.get(key); if (!m) { let g = Math.imul(kind * 3 + sold + 1, 0x9e3779b1) >>> 0; done.set(key, (m = model(pile(kind, w, d, h + (sold ? -0.012 : 0.024), 0.045, () => { g = (g + 0x6d2b79f5) >>> 0; let t = Math.imul(g ^ (g >>> 15), g | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, sold === 2), h))); }
+  const e = about && sold < 2 ? -1 : 1; lay(k, m, (p) => to([p[0] * e, p[1], p[2] * e]), (n) => turn([n[0] * e, n[1], n[2] * e])); // (a half empty one keeps its low side)
 }
 /** one outer leaf of a cabbage or a lettuce on the ground: its own veins, cupped along the middle, its rim curled and waved; `dice` gives it its shape */
 export function leaf(k: Kit, x: number, z: number, turn: number, size: number, cos: boolean, tint: V3, dice: () => number) {
@@ -94,17 +95,17 @@ export function leaf(k: Kit, x: number, z: number, turn: number, size: number, c
     B.p.push(...k.w(...p)); B.n.push(...k.wd(n[0] * face, n[1] * face, n[2] * face)); B.uv.push(((cell % 4) + u0 + (u1 - u0) * (j / M)) / 4, 1 - (Math.floor(cell / 4) + v1 + (v0 - v1) * (i / N)) / 8); B.c.push(tint[0] * g, tint[1] * g, tint[2] * g);
   }
   const L = (N + 1) * (M + 1); for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = V + id(i, j), b = a + 1, d = a + M + 1, e = d + 1; B.idx.push(a, b, e, a, e, d); const o = L; B.idx.push(a + o, e + o, b + o, a + o, d + o, e + o); }
-  touch(k, x, 0.003, z, size * 0.62, 0.6);
+  touch(k, x, 0.003, z, size * 0.68, 0.85);
 }
 /** the dark where something touches the sidewalk: soft, from its foot outward. `rim` in order round it, `r` how far it fades */
 export function touch(k: Kit, x: number, y: number, z: number, r: number, deep: number, sx = 1) {
   const B = k.buf(CONTACT), o = B.vc, m = 12; const put = (a: number, f: number, v: number) => { B.p.push(...k.w(x + Math.cos(a) * r * f * sx, y, z + Math.sin(a) * r * f)); B.n.push(...k.wd(0, 1, 0)); B.uv.push(0, 0); B.c.push(v, v, v); };
-  put(0, 0, deep); for (const [f, v] of [[0.6, deep * 0.72], [1, 0]]) for (let i = 0; i < m; i++) put((i / m) * 6.28318, f, v);
+  put(0, 0, deep); for (const [f, v] of [[0.62, deep * 0.85], [1, 0]]) for (let i = 0; i < m; i++) put((i / m) * 6.28318, f, v);
   for (let i = 0; i < m; i++) { const j = (i + 1) % m; B.idx.push(o, o + 1 + j, o + 1 + i, o + 1 + i, o + 1 + j, o + 1 + m + i, o + 1 + j, o + 1 + m + j, o + 1 + m + i); }
 }
 /** the same along a straight foot from a to b (x, z), fading toward `out` */
 export function touchLine(k: Kit, a: [number, number], b: [number, number], out: [number, number], y: number, deep: number) {
-  const B = k.buf(CONTACT), o = B.vc; for (const [p, f, v] of [[a, 0, deep], [b, 0, deep], [b, 0.4, deep * 0.55], [a, 0.4, deep * 0.55], [b, 1, 0], [a, 1, 0]] as const) { B.p.push(...k.w(p[0] + out[0] * f, y, p[1] + out[1] * f)); B.n.push(...k.wd(0, 1, 0)); B.uv.push(0, 0); B.c.push(v, v, v); }
+  const B = k.buf(CONTACT), o = B.vc; for (const [p, f, v] of [[a, 0, deep], [b, 0, deep], [b, 0.45, deep * 0.62], [a, 0.45, deep * 0.62], [b, 1, 0], [a, 1, 0]] as const) { B.p.push(...k.w(p[0] + out[0] * f, y, p[1] + out[1] * f)); B.n.push(...k.wd(0, 1, 0)); B.uv.push(0, 0); B.c.push(v, v, v); }
   const up = (b[1] - a[1]) * out[0] - (b[0] - a[0]) * out[1] > 0; for (const q of [[0, 1, 2], [0, 2, 3], [3, 2, 4], [3, 4, 5]]) B.idx.push(...(up ? q : [q[0], q[2], q[1]]).map((i) => o + i));
 }
 
