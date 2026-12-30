@@ -34,7 +34,7 @@ export interface AsyncLinks {
   syncMs: number;
   /** pipelines someone waits for (buildBudget.ts `wanted`, for engine/nearStreet.ts): before everything else in the queue */
   first: { has(o: object): boolean } | null;
-  stats: { started: number; done: number; queued: number; pending: number; /** full-screen passes linked on the spot */ screen: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
+  stats: { started: number; done: number; queued: number; pending: number; /** full-screen passes linked on the spot */ screen: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** both sides of the first pipelines the device refused */ refusals: Record<string, unknown>[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
 }
 
 type Pl = { usedTimes?: number };
@@ -53,7 +53,7 @@ export const frameBudget = (frameMs: number, hidden: boolean) => Math.max(SYNC_B
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, screen: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
+  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, screen: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], refusals: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
   const inFlight = new Map<Promise<unknown>, { t: number; run: number }>(); let runs = 0;
   type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][] };
   const queue: Entry[] = [];
@@ -93,7 +93,21 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   // WebGPU refuses an invalid pipeline without throwing. three then never submits it (it checks the error flag, or finds no
   // pipeline), so the object is left out of the frame; name it here, or it is simply missing (oversight 23 Dec)
   const refused = (ro: unknown, pl: Pl | undefined) => {
-    if (pl && (backend.get?.(pl) as { error?: boolean } | undefined)?.error) fail(ro, new Error('the graphics device refused the pipeline; the object is not drawn'));
+    if (!pl || !(backend.get?.(pl) as { error?: boolean } | undefined)?.error) return;
+    fail(ro, new Error('the graphics device refused the pipeline; the object is not drawn'));
+    if (stats.refusals.length < 5) { const d = describe(ro, pl); stats.refusals.push(d); console.warn('[asyncLinks] refused:', JSON.stringify(d)); }
+  };
+  /** both sides of a refused pipeline: what its shaders declare, and what the object it was linked through holds */
+  const describe = (ro: unknown, pl: Pl) => {
+    type Bind = { name?: string; visibility?: number; isSampler?: boolean; isSampledTexture?: boolean; isUniformsGroup?: boolean };
+    const r = ro as { id?: number; pipeline?: Pl; getBindings?(): { name: string; bindings: Bind[] }[]; getNodeBuilderState?(): { vertexShader?: string; fragmentShader?: string } }, p = pl as { vertexProgram?: { code?: string }; fragmentProgram?: { code?: string } };
+    const decl = (code?: string) => [...(code ?? '').matchAll(/@binding\(\s*(\d+)\s*\)\s*@group\(\s*(\d+)\s*\)\s*var(?:<[^>]*>)?\s+(\w+)\s*:\s*([^;]+);/g)].map((m) => `${m[2]}.${m[1]} ${m[3]}: ${m[4].trim()}`);
+    const d: Record<string, unknown> = { vertex: decl(p.vertexProgram?.code), fragment: decl(p.fragmentProgram?.code), moved: r.pipeline !== pl };
+    try {
+      const st = r.getNodeBuilderState?.(); d.sameVertex = st?.vertexShader === p.vertexProgram?.code; d.sameFragment = st?.fragmentShader === p.fragmentProgram?.code;
+      d.layout = r.getBindings?.().map((g, i) => g.bindings.map((b, k) => `${i}.${k} ${g.name} ${b.name}: ${b.isSampler ? 'sampler' : b.isSampledTexture ? 'texture' : b.isUniformsGroup ? 'uniforms' : 'buffer'} v${b.visibility}`)).flat();
+    } catch (e) { d.layout = String(e); }
+    return d;
   };
   // The bind group layouts are kept from when the link was queued. If the object that queued it is disposed meanwhile
   // three drops them with its bindings, but another object can share the pipeline and waits on this link: bloom and

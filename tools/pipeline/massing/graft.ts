@@ -32,6 +32,15 @@ function mergeHouses(b: Buffer, e: Buffer, o: Buffer): Buffer | null {
   for (const [id, h] of O) { const was = B.get(id); if (was && h.equals(was)) continue; const eng = E.get(id); if (!was || !eng || !was.subarray(16).equals(h.subarray(16)) || !(eng.equals(was) || eng.equals(h))) return null; E.set(id, h); }
   return Buffer.concat([e.subarray(0, 4), ...E.values()]);
 }
+/** wall shadows house by house (2 bytes a corner, in the list's order), for a tile whose houses nobody changed: a tower next door did */
+function mergeShadows(list: Buffer, b: Buffer, e: Buffer, o: Buffer): Buffer | null {
+  if (b.length !== e.length || b.length !== o.length) return null; const out = Buffer.from(o); let at = 4;
+  for (const h of houses(list).values()) {
+    let n = 0; for (let k = h.readUInt16LE(14), q = 16; k > 0; k--) { const c = h.readUInt16LE(q); n += 2 * c; q += 2 + 4 * c; }
+    const [B, E, O] = [b, e, o].map((x) => x.subarray(at, at + n)); if (!B.equals(E)) { if (!B.equals(O) && !E.equals(O)) return null; E.copy(out, at); } at += n;
+  }
+  return at === b.length ? out : null;
+}
 const same = (a?: Buffer, b?: Buffer) => (a && b ? a.equals(b) : a === b);
 /** one tile; throws with the names of the parts both sides changed differently */
 export function mergeTile(base: Buffer, engine: Buffer, ours: Buffer): Buffer {
@@ -40,6 +49,9 @@ export function mergeTile(base: Buffer, engine: Buffer, ours: Buffer): Buffer {
   for (const [g, ts] of groups) {
     if (ts.every((t) => same(b.get(t), e.get(t))) || ts.every((t) => same(e.get(t), o.get(t)))) continue; // the engine left it alone, or both did the same
     if (g === 'BLDG' && same(b.get('WAO '), o.get('WAO '))) { const h = mergeHouses(b.get(g)!, e.get(g)!, o.get(g)!); if (h) { out.set(g, h); const w = e.get('WAO '); if (w) out.set('WAO ', w); continue; } }
+    // the other way round: the engine changed only years, heights or uses, this tree the outlines (keepMine.ts: what drifted in the public sources)
+    if (g === 'BLDG' && same(b.get('WAO '), e.get('WAO '))) { const h = mergeHouses(b.get(g)!, o.get(g)!, e.get(g)!); if (h) { out.set(g, h); continue; } }
+    if (g === 'BLDG' && same(b.get(g), e.get(g)) && same(b.get(g), o.get(g)) && [b, e, o].every((x) => x.has('WAO '))) { const w = mergeShadows(b.get(g)!, b.get('WAO ')!, e.get('WAO ')!, o.get('WAO ')!); if (w) { out.set('WAO ', w); continue; } }
     if (!ts.every((t) => same(b.get(t), o.get(t)))) { bad.push(g || 'head'); continue; }
     for (const t of ts) { const p = e.get(t); if (p) out.set(t, p); else out.delete(t); }
   }
