@@ -20,7 +20,7 @@ import { noRelief, pen } from './windows';
 type V3 = [number, number, number]; const mul = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const LIME: MatKey = 'limestone_smooth', E = 25.95, X1 = -4.46, X2 = -5.16, N = -578.56, Z1 = -570.87, Z2 = -563.47, Z3 = -556.34, R = 1.5, H1 = 12.5, H2 = 18.9, H3 = 23.1;
-const WALL: V3 = [0.92, 0.86, 0.7], METAL: V3 = [0.019, 0.02, 0.0185], BRONZE: V3 = [0.09, 0.07, 0.045], ALU: V3 = [0.34, 0.35, 0.34], SILL: V3 = [0.16, 0.25, 0.24], WHITE: V3 = [1.24, 1.17, 1.03], RED: V3 = [0.36, 0.03, 0.025], CLOTH: V3 = [0.5, 0.47, 0.38], BRICK: V3 = [0.75, 0.78, 0.8], INK: V3 = [0.03, 0.03, 0.03];
+const WALL: V3 = [0.98, 0.87, 0.65], METAL: V3 = [0.019, 0.02, 0.0185], BRONZE: V3 = [0.09, 0.07, 0.045], ALU: V3 = [0.34, 0.35, 0.34], SILL: V3 = [0.16, 0.25, 0.24], WHITE: V3 = [1.24, 1.17, 1.03], RED: V3 = [0.36, 0.03, 0.025], CLOTH: V3 = [0.5, 0.47, 0.38], BRICK: V3 = [0.75, 0.78, 0.8], INK: V3 = [0.03, 0.03, 0.03];
 let K: Kit, T: FacadeTools, L: Lod, oy = 0, n0 = 1;
 const rnd = () => { n0 = (Math.imul(n0 ^ (n0 >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((n0 ^ (n0 >>> 13)) >>> 0) / 4294967296; };
 export const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
