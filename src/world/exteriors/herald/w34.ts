@@ -3,6 +3,7 @@
 import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
+import { CORNER_CUT, fins112, REAL34, split } from './real34';
 import { W34_FRONTS } from './w34Fronts';
 
 type P2 = [number, number];
@@ -31,5 +32,9 @@ const slab = STEPS.map(([gameId, x0, x1, z0, z1, from, to]): BuildingSpec => {
     seat: [[-431.87, -892.1], [-394.4, -892.1], [-394.35, -881.5], [-431.8, -881.5]], tint: { brick_paint: [4.4, 3.9, 4.7] /* the set averages 0.095 0.105 0.08: this makes 42% pale brick */, paint: [0.34, 0.35, 0.36], shopfront: [2.2, 1.3, 1.4], limestone_smooth: [0.7, 0.7, 0.7] } };
 });
 
-export const W34: Record<string, BuildingSpec> = Object.fromEntries([...rows, ...slab].map((s) => [s.id, s]));
-export const W34_GROUPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])), slab112: slab.map((s) => s.id) };
+/** the fronts with a photograph of their own (real34.ts); the rest as the row kit draws them */
+const parts = [...rows.flatMap((r) => (REAL34[r.gameId!] ? split(r, REAL34[r.gameId!]) : [r])), ...slab.flatMap((r) => split(r, fins112(r.floors[0].kind === 'shop')))];
+parts.find((r) => r.id === 'row2598')!.cut = CORNER_CUT;
+export const W34: Record<string, BuildingSpec> = Object.fromEntries(parts.map((s) => [s.id, s]));
+const both = (ids: string[]) => ids.flatMap((id) => [id, `${id}_up`, `${id}_low`].filter((q) => W34[q]));
+export const W34_GROUPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, both(ids.map((id) => `row${id}`))])), slab112: both(slab.map((s) => s.id)) };

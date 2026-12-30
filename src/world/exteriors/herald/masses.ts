@@ -5,16 +5,16 @@
  */
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { hotelPortico, porticoShadow } from './portico';
+import { hotelPortico, porticoShadow, staffDoor } from './portico';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 export interface Mass { id: string; /** x0, x1, z0, z1 */ r: [number, number, number, number]; from: number; to: number; style: Style; /** when it differs from the building's */ gameId?: number; /** drawn and swapped together with this other block */ group?: string }
 type Style = 'hotelBase' | 'hotelWing' | 'hotelTop' | 'annex' | 'curtain' | 'podium' | 'piers';
 
 const STONE: MatKey = 'limestone_smooth', BUFF: MatKey = 'terracotta_buff', BRONZE: MatKey = 'paint';
-const HOTEL_TINT: BuildingSpec['tint'] = { limestone_smooth: [0.78, 0.76, 0.74], limestone: [0.78, 0.77, 0.76], terracotta_buff: [0.6, 0.53, 0.42], stone: [1.1, 1.15, 1.25] };
+const HOTEL_TINT: BuildingSpec['tint'] = { limestone_smooth: [0.8, 0.765, 0.69], limestone: [0.8, 0.77, 0.7] /* cream-yellow limestone, sooted */, terracotta_buff: [0.57, 0.54, 0.485] /* gray-tan brick */, stone: [1.1, 1.15, 1.25], shopfront: [1.4, 0.64, 0.5] /* bronze, darkened */ };
 /** dark anodized bronze and grey-brown spandrel glass: 6 to 10% reflectance */
-const PENN_TINT: BuildingSpec['tint'] = { paint: [0.085, 0.07, 0.056] as V3, limestone_smooth: [0.62, 0.62, 0.64], shopfront: [0.6, 0.5, 0.45] };
+const PENN_TINT: BuildingSpec['tint'] = { paint: [0.085, 0.07, 0.056] as V3, limestone_smooth: [0.62, 0.62, 0.64], shopfront: [0.75, 0.42, 0.42] };
 
 function floorsFor(style: Style, h: number, ground: boolean): { floors: FloorSpec[]; crown: number } {
   const crown = style === 'hotelWing' || style === 'hotelTop' ? 1.2 : style === 'hotelBase' ? 1.5 : 0.7, out: FloorSpec[] = [];
@@ -22,7 +22,7 @@ function floorsFor(style: Style, h: number, ground: boolean): { floors: FloorSpe
   if (ground) { const g = style === 'podium' ? 5.2 : 5.6; out.push({ kind: 'shop', h: g, mat: style === 'podium' || style === 'curtain' ? STONE : 'limestone', trim: STONE, courseAbove: 0.3 }); rest -= g; }
   const each = style === 'hotelBase' ? 4.0 : style === 'annex' ? 4.1 : 3.55, n = Math.max(1, Math.round(rest / each)), fh = rest / n;
   for (let i = 0; i < n; i++) {
-    if (style === 'hotelBase') out.push({ kind: i === 0 ? 'arched' : 'paired', h: fh, mat: 'limestone', trim: STONE, w: i === 0 ? 1.9 : 1.05, sill: 0.7, head: fh - 0.45, ...(i === n - 1 ? { courseAbove: 0.4 } : {}) });
+    if (style === 'hotelBase') out.push({ kind: i === 0 ? 'single' : 'paired', /* square heads all through: city photograph of the 1980s, and in color FEIS 2008 ch. 8 p. 21 (building research 2) */ h: fh, mat: 'limestone', trim: STONE, w: i === 0 ? 1.9 : 1.05, sill: 0.7, head: fh - 0.45, ...(i === n - 1 ? { courseAbove: 0.4 } : {}) });
     else if (style === 'hotelWing') { const top = n > 6 && i >= n - 2; out.push({ kind: 'paired', h: fh, mat: top ? STONE : BUFF, trim: STONE, w: 0.95, sill: 0.8, head: fh - 0.75, surround: false, ...(n > 6 && i === n - 3 ? { courseAbove: 0.45 } : i === 0 ? { courseAbove: 0.3 } : {}) }); }
     else if (style === 'curtain' || style === 'podium') out.push({ kind: 'single', h: fh, mat: BRONZE, trim: BRONZE, w: 1.35, sill: 0.75, head: fh - 0.12, surround: false });
     else out.push({ kind: 'paired', h: fh, mat: BUFF, trim: STONE, w: 1.0, sill: 0.8, head: fh - 0.7, surround: false });
@@ -59,7 +59,7 @@ export function massSpecs(name: string, address: string, gameId: number, ms: Mas
     const F: [P2, P2][] = [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]];
     // hidden: sampled along the wall, 40 cm out, inside another block that is at least as tall
     const shown = F.map(([a, b]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n: P2 = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return [0.05, 0.25, 0.5, 0.75, 0.95].some((t) => { const x = a[0] + (b[0] - a[0]) * t + n[0] * 0.4, z = a[1] + (b[1] - a[1]) * t + n[1] * 0.4; return !ms.some((o) => o !== m && o.to >= m.to - 0.01 && o.from <= m.from + 0.01 && x > o.r[0] && x < o.r[1] && z > o.r[2] && z < o.r[3]); }); });
-    const faces: FaceSpec[] = F.flatMap(([a, b], i) => (shown[i] ? [{ a, b, kind: 'street' as const, bay: glass ? 1.65 : m.id === 'penn_base' ? 3.9 : 3.6, ...(glass ? { quiet: [0, 999] as P2 } : {}), ...(m.id === 'penn_base' && i === 3 ? { quiet: [PORTICO - 10.5, PORTICO + 10.5] as P2 } : {}), margin: glass ? 0.25 : 0.8, shopBay: glass ? 6.6 : 3.9, hipA: !glass, hipB: !glass, doors: (doors[m.id] ?? []).filter((d) => d.face === i).map(({ s, w, kindId }) => ({ s, w, kindId })) }] : []));
+    const faces: FaceSpec[] = F.flatMap(([a, b], i) => (shown[i] ? [{ a, b, kind: 'street' as const, bay: glass ? 1.65 : m.id === 'penn_base' ? 3.9 : 3.6, ...(glass ? { quiet: [0, 999] as P2 } : {}), ...(m.style === 'piers' ? { trade: 13 } : {}) /* Two Penn has lobbies at its foot, no shops */, ...(m.id === 'penn_base' && i === 2 ? { quiet: [STAFF - 1.9, STAFF + 1.9] as P2 } : {}), ...(m.id === 'penn_base' && i === 3 ? { quiet: [PORTICO - 10.5, PORTICO + 10.5] as P2 } : {}), margin: glass ? 0.25 : 0.8, shopBay: glass ? 6.6 : 3.9, hipA: !glass, hipB: !glass, doors: (doors[m.id] ?? []).filter((d) => d.face === i).map(({ s, w, kindId }) => ({ s, w, kindId })) }] : []));
     if (glass) { // the sidewalk storey from the grammar, the glass above it from its own builder
       const G = m.from < 1 ? 5.2 : 0, roof = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]] as P2[], wall = curtainWall(faces, m.from + G, m.to, m.style === 'piers'), common = { name, address, gameId: m.gameId ?? gameId, bbox: [x0, x1, z0, z1] as BuildingSpec['bbox'], collapse: 'faces' as const, seat, tint: PENN_TINT, blades: [], reveal: 0.1, heads: 'lintel' as const };
       const top: BuildingSpec = { ...common, id: m.id, floors: [{ kind: 'single', h: m.from + G < 1 ? m.to - 1 : 0.12 }], cornice: { h: 0, proj: 0 }, roofH: m.to, faces, build: (k, oy, lod, t) => { wall(k, oy, lod, t); k.grime = 0.7; k.worldPoly('roof', roof.map(([x, z]) => [x, oy + m.to, z] as V3), [0, 1, 0]); },
@@ -79,6 +79,8 @@ export function massSpecs(name: string, address: string, gameId: number, ms: Mas
 
 /** the middle of the Seventh Avenue front and its bay (15 across): the portico's columns stand on the piers */
 const PORTICO = 30.4, PORTICO_BAY = (60.8 - 1.6) / 15;
+/** the staff entrance on W 33rd St, metres from the east end of that front: the middle of a shop bay, 10 m from Seventh Avenue (mission 6 ends here) */
+const STAFF = 0.8 + 24.5 * ((105.7 - 1.6) / 27);
 const X0 = -586.7, X1 = -481, Z0 = -814.3, Z1 = -753.5;
 export const HOTEL: Mass[] = [
   { id: 'penn_base', r: [X0, X1, Z0, Z1], from: 0, to: 18.2, style: 'hotelBase' },
@@ -93,8 +95,8 @@ export const HOTEL: Mass[] = [
 ];
 export const ONE_PENN: Mass[] = [
   { id: 'onepenn_tower', r: [-809.7, -716, -874.2, -849.5], from: 0, to: 223, style: 'curtain' },
-  { id: 'onepenn_south', r: [-801.1, -724.2, -849.5, -845.5], from: 0, to: 210, style: 'curtain' }, { id: 'onepenn_north', r: [-801.1, -724.2, -878.2, -874.2], from: 0, to: 210, style: 'curtain' },
-  { id: 'onepenn_mid', r: [-763.8, -688.9, -883.8, -840.1], from: 0, to: 47, style: 'podium' }, { id: 'onepenn_low', r: [-727.1, -670.8, -892.3, -831.7], from: 0, to: 27, style: 'podium' },
+  { id: 'onepenn_south', r: [-801.1, -724.2, -849.5, -845.5], from: 0, to: 210, style: 'curtain', gameId: 4201 }, { id: 'onepenn_north', r: [-801.1, -724.2, -878.2, -874.2], from: 0, to: 210, style: 'curtain', gameId: 6129 },
+  { id: 'onepenn_mid', r: [-763.8, -688.9, -883.8, -840.1], from: 0, to: 47, style: 'podium', gameId: 4200 }, { id: 'onepenn_low', r: [-727.1, -670.8, -892.3, -831.7], from: 0, to: 27, style: 'podium', gameId: 4202 },
 ];
 /** Two Penn: the office slab beside the Garden with its plant house, and the low block toward 31st */
 export const TWO_PENN: Mass[] = [
@@ -108,6 +110,8 @@ export const MASSES: Record<string, BuildingSpec> = Object.fromEntries([
   ...massSpecs('Two Penn Plaza', '2 Pennsylvania Plaza', 5588, TWO_PENN, ring([-688.75, -644.75, -798.8, -687.8]), { twopenn: [{ face: 2, s: 31.3, w: 1.6, kindId: 13 }] /* the Garden's lobby, interiors' x -676.05 */ }),
   { id: 'penn_portico', name: 'Hotel Pennsylvania, entrance', address: '401 Seventh Avenue', gameId: 4138, bbox: [X0 - 4, X0, -796, -771] as BuildingSpec['bbox'], collapse: 'faces' as const, floors: [{ kind: 'single' as const, h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: 14.6, reveal: 0,
     seat: ring([X0, -468.3, Z0, Z1]), tint: HOTEL_TINT, faces: [], build: hotelPortico([X0, Z0], [X0, Z1], PORTICO, PORTICO_BAY), proxy: porticoShadow([X0, Z0], [X0, Z1], PORTICO, PORTICO_BAY) },
+  { id: 'penn_staff', name: 'Hotel Pennsylvania, staff entrance', address: 'West 33rd Street', gameId: 4138, bbox: [X1 - STAFF - 2, X1 - STAFF + 2, Z0 - 1.6, Z0] as BuildingSpec['bbox'], collapse: 'faces' as const, floors: [{ kind: 'single' as const, h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: 4.6, reveal: 0,
+    seat: ring([X0, -468.3, Z0, Z1]), tint: HOTEL_TINT, faces: [], build: staffDoor([X1, Z0], [X0, Z0], STAFF), proxy: (k: Kit, oy: number, t: FacadeTools) => { k.f = t.frameFor([X1, Z0], [X0, Z0], oy).fr; k.box('shadow', STAFF - 1.85, STAFF + 1.85, -0.6, 4.55, 0, 0.3, []); } },
 ].map((s) => [s.id, s]));
 /** groups by how far apart they stand, so a wing across the block keeps its far version */
-export const MASS_GROUPS: Record<string, string[]> = Object.fromEntries([...HOTEL, ...ONE_PENN, ...TWO_PENN].filter((m) => !m.group && MASSES[m.id].faces.length).map((m) => [m.id, [`${m.id}_street`, m.id, ...[...HOTEL, ...ONE_PENN, ...TWO_PENN].filter((q) => q.group === m.id).map((q) => q.id), ...(m.id === 'penn_base' ? ['penn_portico'] : [])].filter((q) => MASSES[q])]));
+export const MASS_GROUPS: Record<string, string[]> = Object.fromEntries([...HOTEL, ...ONE_PENN, ...TWO_PENN].filter((m) => !m.group && MASSES[m.id].faces.length).map((m) => [m.id, [`${m.id}_street`, m.id, ...[...HOTEL, ...ONE_PENN, ...TWO_PENN].filter((q) => q.group === m.id).map((q) => q.id), ...(m.id === 'penn_base' ? ['penn_portico', 'penn_staff'] : [])].filter((q) => MASSES[q])]));

@@ -10,6 +10,8 @@
  *   stands back behind it.
  *   West, 1924 to 1931: plain grey stone base, red brick to the 13th floor, grey-painted brick on the steps above. 35th St is the back.
  */
+import { farOnly } from '../farKit';
+import { farFlat } from './farFlat';
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Frame, Kit, MatKey } from '../kit';
 import { letters, lettersWidth } from '../props';
@@ -36,7 +38,7 @@ export const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
 export interface Group { c: number; w: number; n: number; y0: number; y1: number; arch?: boolean }
 const hole = (g: Group): Hole => ({ s0: g.c - g.w / 2, s1: g.c + g.w / 2, y0: g.y0, y1: g.arch ? g.y1 - g.w / 2 : g.y1, arch: !!g.arch });
 /** the reveal, the panes and the mullions of a group. One pane is one quad (the glass shader draws its sash); 11 to 14 triangles a window */
-export function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: MatKey; sill?: MatKey | null; blinds?: number; /** inside a taller recess: no ledge at the foot, no soffit at the head */ noFoot?: boolean; noHead?: boolean } = {}) {
+export function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: MatKey; sill?: MatKey | null; blinds?: number; /** inside a taller recess: no ledge at the foot, no soffit at the head */ noFoot?: boolean; noHead?: boolean; /** picks a pane's seed (its curtains, shades and lamp) */ seed?: (lit: boolean) => number; /** one big room behind the whole opening: its lights are on or off together, and its seed is shared */ whole?: boolean } = {}) {
   const h = hole(g), mw = g.n > 1 ? 0.2 : 0, pw = (g.w - mw * (g.n - 1)) / g.n, r = g.w / 2, back = L === 2 ? -0.015 : depth;
   const wallCol = K.col, g0 = K.grime;
   if (L < 2) {
@@ -46,14 +48,14 @@ export function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; 
     if (!g.arch) { if (!o.noHead) K.poly(wall, [[h.s0, h.y1, 0], [h.s0, h.y1, -depth], [h.s1, h.y1, -depth], [h.s1, h.y1, 0]], [0, -1, 0], g0 * 0.4); }
     else { const N = 10, f: V3[] = [], b: V3[] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N), p: P2 = [g.c + r * Math.cos(t), h.y1 + r * Math.sin(t)]; f.push([p[0], p[1], 0]); b.push([p[0], p[1], -depth]); } K.grime = g0 * 0.5; K.strip(wall, f, b, true); K.grime = g0; }
   }
-  const tall = g.y1 - g.y0;
+  const tall = g.y1 - g.y0, on = o.whole ? rnd() < (o.lit ?? 0.3) : null, room = on === null ? 0 : o.seed ? o.seed(on) : rnd();
   for (let i = 0; i < g.n; i++) {
-    const a = h.s0 + i * (pw + mw), b = a + pw, m = (a + b) / 2, lit = rnd() < (o.lit ?? 0.3), blind = rnd() < (o.blinds ?? 0.35) ? tall * (0.3 + rnd() * 0.6) : 99;
-    K.rgb = T.glassRGB(lit, rnd(), pw / 2, blind, h.y1 - h.y0); K.uvMap = (s, y) => [s - m, y - g.y0]; K.wall('glass', a - 0.01, b + 0.01, h.y0, h.y1 + (g.arch ? 0.02 : 0), -back + 0.005); K.rgb = null; K.uvMap = null;
+    const a = h.s0 + i * (pw + mw), b = a + pw, m = (a + b) / 2, lit = on ?? rnd() < (o.lit ?? 0.3), blind = rnd() < (o.blinds ?? 0.35) ? tall * (0.3 + rnd() * 0.6) : 99;
+    K.rgb = T.glassRGB(lit, on !== null ? room : o.seed ? o.seed(lit) : rnd(), pw / 2, blind, h.y1 - h.y0); K.uvMap = (s, y) => [s - m, y - g.y0]; K.wall('glass', a - 0.01, b + 0.01, h.y0, h.y1 + (g.arch ? 0.02 : 0), -back + 0.005); K.rgb = null; K.uvMap = null;
   }
   if (g.arch) { // the lunette: one pane under the arch, a transom bar at the springing
     const N = 10, arc: V3[] = [], base: V3[] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([g.c + r * Math.cos(t), h.y1 + r * Math.sin(t), -back + 0.005]); base.push([g.c + r * Math.cos(t), h.y1, -back + 0.005]); }
-    K.rgb = T.glassRGB(rnd() < 0.3, rnd(), r, 99, r); K.uvMap = (s, y) => [s - g.c, y - h.y1]; K.strip('glass', base, arc); K.rgb = null; K.uvMap = null;
+    { const l = rnd() < 0.3, q = rnd(); K.rgb = T.glassRGB(on ?? l, on !== null ? room : q, r, 99, r); } K.uvMap = (s, y) => [s - g.c, y - h.y1]; K.strip('glass', base, arc); K.rgb = null; K.uvMap = null;
   }
   if (L < 2) {
     paint(null, 0.8);
@@ -96,7 +98,7 @@ function balustrade(len: number, at: number[], y0: number, y1: number, d: number
   }
 }
 /** a decorative arch ring, and striped blocks beside it on the corner pavilions */
-function archRing(g: Group, m: MatKey, w: number, proj: number) {
+export function archRing(g: Group, m: MatKey, w: number, proj: number) {
   if (L === 2) return; const r = g.w / 2, ys = g.y1 - r, N = L ? 8 : 14, a: V3[] = [], b: V3[] = [], c: V3[] = [];
   for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N), x = Math.cos(t), y = Math.sin(t); a.push([g.c + r * x, ys + r * y, proj]); b.push([g.c + (r + w) * x, ys + (r + w) * y, proj]); c.push([g.c + (r + w) * x, ys + (r + w) * y, 0]); }
   K.strip(m, a, b); K.strip(m, c, b, true);
@@ -109,10 +111,10 @@ export function canopy(s: number, w: number, y: number, out: number, text?: stri
   if (L < 2) {
     paint(BRONZE, 0.9); K.box('roofkit', s - w / 2 - 0.06, s + w / 2 + 0.06, y + h - 0.08, y + h, 0, out + 0.06, ['back']); K.box('roofkit', s - w / 2 - 0.06, s + w / 2 + 0.06, y, y + 0.07, 0, out + 0.06, ['back']);
     for (const q of [-0.42, 0.42]) K.bar('roofkit', [s + q * w, y + h, out - 0.2], [s + q * w, y + 3.2, 0.05], 0.05);
-    paint([1, 0.86, 0.62], 1); const n = Math.max(2, Math.round(w / 1.4)); for (let i = 0; i < n; i++) for (const d of [out * 0.35, out * 0.75]) { const c = s - w / 2 + ((i + 0.5) * w) / n; K.poly('globe', [[c - 0.12, y - 0.025, d - 0.12], [c + 0.12, y - 0.025, d - 0.12], [c + 0.12, y - 0.025, d + 0.12], [c - 0.12, y - 0.025, d + 0.12]], [0, -1, 0]); }
+    paint([1, 0.86, 0.62], 1); const n = Math.max(2, Math.round(w / 1.4)); for (let i = 0; i < n; i++) for (const d of [out * 0.35, out * 0.75]) { const c = s - w / 2 + ((i + 0.5) * w) / n; K.lathe('globe', [c, y - 0.015, d], [0, -1, 0], [[0.13, 0], [0.11, 0.05], [0, 0.09]], L ? 10 : 16, [false, false]); }
   }
   if (text) { paint(GILT, 1); const lh = Math.min(0.3, (0.3 * (w - 0.5)) / lettersWidth(text, 0.3, 0.12)); letters(K, 'roofkit', text, s, y + 0.3 - lh / 2, out + 0.005, lh, 0.03, L ? 2 : 0, 0.12); }
-  K.rgb = [0.9, w / 2, 0.8]; K.uvMap = (q, _y, d) => [q - s, d]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
+  K.rgb = [1.25, w / 2, 0.15]; K.uvMap = (q, _y, d) => [Math.abs(q - s), 0.7 + Math.abs(d - out * 0.5) * 0.55]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
 }
 /** four glazed bronze doors under a transom, set back in a marble-lined porch */
 export function doors(s: number, w: number, g: number, top: number, clad: V3, m: MatKey, d = -1.1, open = false) {
@@ -140,6 +142,8 @@ function openDoors(s: number, w: number, g: number, top: number, clad: V3, m: Ma
 }
 /** the lunch counter's way in (interiors' room in the Broadway front, bay 4, center 27.127 m along): on once that room is in the game */
 const LUNCH_OPEN = false;
+/** the clear way at the lunch counter's door (openDoors below), for the test that looks for holes: face, middle, width, height, how far back the doors stand */
+export const LUNCH_WAY: BuildingSpec['ways'] = LUNCH_OPEN ? [{ face: 0, s: 54.25 / 2, w: 1.6, h: 2.25, d: 1.6 }] : undefined;
 /** Mercy's three windows dressed in full, by front length and bay, with the scene each shows: the evening window by the Broadway corner, the
  *  roof beach and the trip either side of the 34th Street entrance nearest the square */
 const BEST: Record<string, number> = { '54:2': 3, '121:19': 0, '121:17': 2 };
@@ -166,7 +170,7 @@ export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<n
       paint(BRONZE, 0.7); K.poly('roofkit', [[a, y0, d], [a, y0, 0], [b, y0, 0], [b, y0, d]], [0, 1, 0]); K.poly('roofkit', [[a, y1, 0], [a, y1, d], [b, y1, d], [b, y1, 0]], [0, -1, 0]); K.poly('roofkit', [[a, y0, 0], [a, y0, d], [a, y1, d], [a, y1, 0]], [1, 0, 0]); K.poly('roofkit', [[b, y0, d], [b, y0, 0], [b, y1, 0], [b, y1, d]], [-1, 0, 0]);
       const best = S === OURS ? BEST[`${Math.floor(len)}:${i}`] : undefined; paint(null, 1); windowSet({ k: K, s0: a, s1: b, y0, y1, d0: d - 0.02, d1: best === undefined ? SET_BACK : -2.05, lod: L, pick: best ?? (i * 7 + Math.round(len)) % 15, store: S.store, fine: best !== undefined }); paint(null, 1);
     }
-    K.rgb = T.shopRGB(true, rnd(), (b - a) / 2, 5, y1 - y0); K.uvMap = (s, y) => [s - mid, y - y0]; { const x = L === 2 ? 0.04 : 0; K.wall(L === 2 ? 'shopglass' : 'clearglass', a - x, b + x, y0 - x, y1 + x, L === 2 ? 0.015 : d + 0.005); } K.rgb = null; K.uvMap = null;
+    K.rgb = T.shopRGB(true, rnd(), (b - a) / 2, 5, y1 - y0); if (L < 2) K.rgb[0] += 2; /* the set is always there: nodes.ts */ K.uvMap = (s, y) => [s - mid, y - y0]; { const x = L === 2 ? 0.04 : 0; K.wall(L === 2 ? 'shopglass' : 'clearglass', a - x, b + x, y0 - x, y1 + x, L === 2 ? 0.015 : d + 0.005); } K.rgb = null; K.uvMap = null;
     if (L < 2) {
       // bronze frames, brown with age, rubbed brighter along the sill
       const F = 0.09; paint(WORN, 0.75); K.box('roofkit', a - F, b + F, y1, y1 + F, 0, 0.06, ['back'], 0.85, 0.6); K.box('roofkit', a - F, a, y0, y1, 0, 0.06, ['back', 'top', 'bottom'], 0.85, 1.05); K.box('roofkit', b, b + F, y0, y1, 0, 0.06, ['back', 'top', 'bottom'], 0.85, 1.05);
@@ -375,6 +379,15 @@ function steps(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     paint(null, 0.8); k.worldPoly('roof', [[x0, oy + y1 - 0.02, z1], [x1, oy + y1 - 0.02, z1], [x1, oy + y1 - 0.02, z0], [x0, oy + y1 - 0.02, z0]], [0, 1, 0]);
   });
 }
+/** the steps past 260 m: plain pale walls with their windows drawn in the shader, the two lift shafts, the roofs */
+function stepsFar(k: Kit, oy: number, t: FacadeTools) {
+  const wall: V3 = [0.33, 0.3, 0.26], far = farOnly(k, wall);
+  STEPS.forEach(([x0, x1, z0, z1, y0, y1], j) => {
+    const F: [P2, P2][] = [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]], rows = Math.max(1, Math.round((y1 - y0) / 4.1));
+    F.forEach((q, fi) => { const { fr, L } = t.frameFor(q[0], q[1], oy); k.f = fr; k.resetState(); k.col = wall; k.grime = 0.9; far.windows(1, L - 1, y0, y1, rows, Math.max(1, Math.round((L - 2) / 2.9)), false); k.wall('stone', 0, 1, y0, y1, 0); k.wall('stone', L - 1, L, y0, y1, 0); if (fi === 1 && j > 0 && j < 3) for (const c of [L * 0.3, L * 0.7]) k.box('stone', c - 4, c + 4, y0, y1, 0, 0.5, ['back', 'bottom']); });
+    farFlat(k, [[x0, z1], [x1, z1], [x1, z0], [x0, z0]], oy + y1);
+  });
+}
 const shaft = (len: number, s: number) => Math.abs(s - len * 0.3) < 5 || Math.abs(s - len * 0.7) < 5;
 /** the 1910 storey behind the balustrade, and the lit roof sign over Herald Square */
 export const ATTIC: P2[] = [[-506, -926.8], [-388.2, -926.6], [-388.4, -932.1], [-376.6, -935.8], [-394.6, -980.2], [-506, -979.8]];
@@ -450,7 +463,7 @@ export const MERCYS: Record<string, BuildingSpec> = Object.fromEntries([
   part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, [2, 6], 701), 1948, 46.1, 61.5),
   part('mercys_35e', PN, (k, oy, lod, t) => PN.forEach((q, i) => back35(k, oy, lod, t, q, { top: Y.rail, floors: E35, seed: 351 + i, crown: true }))),
   part('mercys_35w', [P35W, ...PNOTCH], (k, oy, lod, t) => [P35W, ...PNOTCH].forEach((q, i) => back35(k, oy, lod, t, q, { top: 61.5, floors: [Y.third, ...WEST.slice(0, -1), 61.4], seed: 361 + i, crown: false })), 1948, 46.1, 61.5),
-  part('mercys_steps', stepFaces, (k, oy, lod, t) => steps(k, oy, lod === 1 ? 2 : lod, t) /* 60 m up and more: the far version is enough at High */, 1948, 0.12),
+  { ...part('mercys_steps', stepFaces, (k, oy, lod, t, p) => (p === 'distant' ? stepsFar(k, oy, t) : steps(k, oy, lod === 1 ? 2 : lod, t)) /* 60 m up and more: the far version is enough at High */, 1948, 0.12), ownFar: true },
   part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic, 1948, 0.12, 59.5),
   { ...part('mercys_sign', [HB, H34], cornerSign, 2519, 0.12, 22.5), seat: undefined },
   { // its street storeys, from the grammar
