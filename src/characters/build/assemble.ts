@@ -114,7 +114,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   const all = shoes.shaft ? [...pieces, shoes.shaft] : pieces;
 
   // --- which skin is hidden under opaque garments ---
-  const covered = new Uint8Array(F.n);
+  const covered = new Uint8Array(F.n), cuffS0 = Math.min(outfit.outer ? Math.max(outfit.outer.sleeve, outfit.top.sleeve) : outfit.top.sleeve, 2), cuffS = lod >= 2 && !opts.mhHide && cuffS0 > 1.6 && !(typeof location !== 'undefined' && location.search.includes('oldhem')) ? cuffS0 : 0; // (where a long sleeve ends along the arm, on our own pieces far off or on Low)
   for (let k = 0; k < F.n; k++) if (shoes.covers(k)) covered[k] = 1;
   // a kit hides the skin under it, but not the neck: a collar stands off the neck, and the cut skin edge inside it read
   // as a torn edge over a dark gap at 85 mm (oversight board 97, the seam test: test/seamCheck.ts). Keep the neck from
@@ -295,6 +295,13 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     }
     // (the cap's rim: our neck's top edge as built, tucked: the nearest of its vertices to the axis at each angle)
     if (LT && isSkin && ring && py >= ring(px, pz) + opts.headBand! - 0.0015) { const b = ltBin(px, pz), d = Math.hypot(px - ltAx, pz - ltAz); if (!(ltTop[b] > 0) || d < ltTop[b]) ltTop[b] = d; }
+    // the simplified bodies: a triangle of the hand reaches far up under the sleeve, straight across the hollow of the wrist, and came through the
+    // cuff in a spike. Its covered corners slide down the arm to just inside the cuff. ?oldhem
+    if (cuffS && isSkin && (F.part[k] === PART.armL || F.part[k] === PART.armR) && F.armS[k] > 0.9) {
+      const L = F.part[k] === PART.armL, e = JI[L ? 'lowerarm_l' : 'lowerarm_r'] * 3, h = JI[L ? 'hand_l' : 'hand_r'] * 3, J = shape.joints, D = [J[h] - J[e], J[h + 1] - J[e + 1], J[h + 2] - J[e + 2]], l2 = D[0] ** 2 + D[1] ** 2 + D[2] ** 2;
+      const a0 = ((px - J[e]) * D[0] + (py - J[e + 1]) * D[1] + (pz - J[e + 2]) * D[2]) / l2, at = Math.max(0, a0), to = Math.max(at, cuffS - 1 - 0.14), q = [px - J[e] - D[0] * at, py - J[e + 1] - D[1] * at, pz - J[e + 2] - D[2] * at], r = Math.hypot(q[0], q[1], q[2]) || 1, f = Math.min(r, 0.021) / r;
+      if (a0 < cuffS - 1.01) { px = J[e] + D[0] * to + q[0] * f; py = J[e + 1] + D[1] * to + q[1] * f; pz = J[e + 2] + D[2] * to + q[2] * f; }
+    }
     v = mb.vertex([px, py, pz], null, sj, sw, m, [masks[3], masks[6]], isSkin ? [model.splitUV[s * 2], model.splitUV[s * 2 + 1], skinLayer + 1 + masks[7] * 0.9] : undefined); // (the fraction: the T-zone mask, continuous so it interpolates; render/materials.ts) // layer + 1: 0 means "no skin detail" (a mesh without uv1 stays clean)
     used[s] = v;
     return v;

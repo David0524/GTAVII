@@ -9,13 +9,15 @@
  * Extensions beyond the contract (all optional): factory.setGround(fn) for foot IK and footstep
  * surfaces, Character.setHandTarget(), Character.stop(), Character.jointWorld().
  */
-import { ensureKits, loadGarment, loadGarmentData, readyGarmentData, setKitLoader } from './build/rbGarment';
+import { ensureKits, loadGarment, setKitLoader } from './build/rbGarment';
 import { ktx2Loader, loadTexture } from '../render/Textures';
 import { pickTier } from '../render/textureTiers';
 import { setStrandLod } from './build/assemble';
 import { setCardHair } from './build/hair';
 import { NUM_JOINTS } from './rig';
 import { mhHairFor, mhHairWarmMesh } from './build/mhHair';
+import { weaponMesh } from './build/weapons';
+import { warmMeshes } from './render/warmMeshes';
 import { setMhHairLoader, NPC_MH_HAIR } from './build/hairMap';
 import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
 import { CROWD_KITS } from './wardrobe/kits';
@@ -24,7 +26,7 @@ import { hairSheet, loadHairAtlas, setHairAtlasBase, setHairHashed, setHairLow }
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
 import { registerAuthored } from './anim/authored';
-import { Character, yieldTask, type CharacterDesc, type GroundFn } from './Character';
+import { Character, type CharacterDesc, type GroundFn } from './Character';
 import { HEROES } from './heroes';
 import { CrowdRenderer, type AgentView } from './crowd/CrowdRenderer';
 import { charUniforms, setFabricMaps, setSkinMaps, hairStrandsReady } from './render/materials';
@@ -71,8 +73,7 @@ export interface CharacterFactory {
   readonly body: BodyModel;
   readonly anims: AnimLibrary;
   /**
-   * Builds one of each material variant (generated pedestrian, Rocketbox lead with strand hair, ICT
-   * lead, a Rocketbox and an ICT pool head, a weapon and a hand prop) into `group` so the caller can
+   * Puts one triangle for each material and vertex layout people are drawn with (render/warmMeshes.ts) into `group` so the caller can
    * compile them (renderer.compileAsync) before they first appear. Resolves to a disposer.
    */
   warmup(group: THREE.Object3D): Promise<() => void>;
@@ -450,43 +451,14 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     setGround(fn) { ground = fn; },
     setShadowWarm(fn) { setShadowWarmHook(fn); },
     async warmup(group) {
-      // one of each material variant a session will meet, for the engine to compile off-scene
-      const made: Character[] = [];
-      // one spawn per task (each 120-600 ms on SwiftShader): back to back they made 1.2-1.9 s tasks under the castReady card
-      const add = async (d: CharacterDesc) => { await yieldTask(); const c = (this as CharacterFactory).spawn(group, d); made.push(c); return c; };
-      // the warm-up compiles programs: its heads and kits draw 1x1 placeholder maps (same graphs, so the same programs), not
-      // the real 2048 ones: it uploaded 5 textures, 23.9 MB, for characters not in the scene (9.4 blocker, PERF bd78e2ce)
+      // one triangle for every material and layout people are drawn with (render/warmMeshes.ts), for the engine to compile off-scene. Nine whole
+      // people stood here: 6 to 9 s of building for these few programs. The maps are 1x1 (the real ones: 23.9 MB uploaded, 9.4 blocker, PERF bd78e2ce)
       const PH = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); PH.needsUpdate = true; PH.name = 'characters:warmup 1x1';
-      const phHead = (a: HeadAsset | undefined) => a && { ...a, color: PH, normal: PH, opacity: a.opacity ? PH : null };
-      // (kits: their geometry, loaded here if the crowd set lacks it; the maps a kit ships decide its program)
-      const phKit = async (id: string | null | undefined) => {
-        if (!id || opts.quality === 'low') return undefined;
-        const g = readyGarmentData(id) ?? await loadGarmentData(base + 'rbg/', id).catch(() => undefined);
-        const has = (k: string) => !!g && (!g.meta.maps || g.meta.maps.includes(k));
-        return g && { ...g, maps: { c: PH, n: has('n') ? PH : null, r: has('r') ? PH : null } };
-      };
-      const leadOv = async (hero: string) => {
-        const n = leadOf(hero), h = phHead(leadHeads.get(n)), kit = await phKit(HEROES[hero]?.().outfit.modelled?.id);
-        // a lead whose head isn't loaded (heads load on demand) warms with our generated head: loading it here would upload it
-        return { ...(h ? { rbHead: h, ourHair: !heads?.lead(leadHead(n))?.ownHair } : { rbHead: false }), ...(kit ? { rbGarment: kit } : {}) };
-      };
-      await add({ seed: 11 }); await add({ seed: 12, hero: 'char.teddy_arce', overrides: await leadOv('char.teddy_arce') }); await add({ seed: 13, hero: 'char.delphine_moore', overrides: await leadOv('char.delphine_moore') });
-      if (heads) {
-        for (const e of [heads.pool.find((h) => !h.id.startsWith('ict_')), heads.pool.find((h) => h.id.startsWith('ict_'))]) {
-          if (!e) continue;
-          try { const a = await heads.load(e.id); await add({ seed: 14, overrides: { rbHead: phHead(a), headTint: [1, 1, 1] } }); } catch (err) { console.warn('characters: warmup head', err); }
-        }
-      }
-      const armed = await add({ seed: 15 }); armed.setWeapon('revolver'); armed.holdProp('cards');
-      // and what perf's trace still linked at first sight: a combatant (the beat cop's uniform and hair), a cast member on a
-      // modelled suit kit (otto_krause's mh_teddy_suit, and its card material), an interior occupant at LOD 0
-      const patrol = await phKit('mh_uniform_patrol'); await add({ seed: 16, archetype: 'npc.beat_cop', overrides: patrol ? { rbGarment: patrol } : {} });
-      const suit = await phKit('mh_teddy_suit'); if (suit) await add({ seed: 17, overrides: { rbGarment: suit } });
-      await add({ seed: 18, archetype: 'npc.occupant.staff_nurse' });
+      const mine: THREE.Object3D[] = [...warmMeshes(PH, opts.quality === 'low'), weaponMesh('revolver')];
       // the authored hair (hairMH): it loads on demand, so no warm ped has it, and its program and shadow linked in play
-      const hair = NPC_MH_HAIR ? mhHairWarmMesh(PH, NUM_JOINTS) : null; if (hair) group.add(hair);
-      made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
-      return () => { hair?.removeFromParent(); for (const c of made) c.dispose(); };
+      if (NPC_MH_HAIR) mine.push(mhHairWarmMesh(PH, NUM_JOINTS));
+      group.add(...mine);
+      return () => { for (const o of mine) { o.removeFromParent(); if (o.name.startsWith('character:warm')) (o as THREE.Mesh).geometry.dispose(); } };
     },
     loadAmbientClips,
     setClimate(c) { if (c.heat !== undefined) charUniforms.heat.value = c.heat; if (c.wetness !== undefined) charUniforms.wetness.value = c.wetness; },
