@@ -1,7 +1,7 @@
 # What the shaders cost at start
 
 WebGPU, High, New game and 5 s of play, my branch, 30 Dec 2026: 176 pipelines, **51.7 s** compiled one after another on this machine's software card; a second
-measurement of an earlier recording gave the same order. A real card's times will differ; the order most likely holds, long texts are slow everywhere (not tested).
+measurement of an earlier recording gave nearly the same order. A real card's times will differ; the order most likely holds, long texts are slow everywhere (not tested).
 Half of the time goes into 16 of them.
 
 | Seconds | Characters | Material on | Owner |
@@ -24,11 +24,11 @@ Half of the time goes into 16 of them.
 A material is compiled again when one of its meshes takes sun shadows and another does not. In this start:
 | Who causes it | Costs | |
 |---|---|---|
-| `dutyBelt`, the policeman's belt, wears the skin material and takes none | 2.9 s | characters: let the belt take shadows |
-| `hairCap` wears the hair material and takes none | 1.5 s | characters: the same |
+| `dutyBelt`, the policeman's belt, wears the skin material and takes none | 2.9 s | characters: let the belt take shadows, Character.ts |
+| `hairCap` wears the hair material and takes none | 1.5 s | characters: the same, heads/scalpHair.ts |
 | `lod1`, the far houses | 1.2 s | probably right as it is: cheaper to draw in every frame |
-The crowd's two materials give shaders that are the same but for the numbers in their names: one shared material would save 1.7 s.
-These four come to 7.3 s of 51.7.
+The first two come to 4.4 s of 51.7. (The crowd's two materials share only their pixel shader. Their vertex shaders differ on purpose, a cheaper movement for people far
+away; an earlier version of this page wrongly advised to merge them.)
 
 ## How to measure
 `npx tsx tools/load/pipelines.ts --dist=<build> --out=a.json` records a start (and lists the materials worn with and without shadows);
