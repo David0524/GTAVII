@@ -10,6 +10,16 @@ The prototype fills every shape without bars: Steam Deck (16:10), 21:9 and 4:3. 
 names on the map and prices at the counter hang on their thing in the picture. The map and the counter are rendered with a margin (2560x1440). The smallest words are 25 px at 1080p and 16.7 px on a Deck
 (checked at that size on a normal screen, not on a Deck). At the counter one name is out before the next comes in. The film was cut before this change.
 
+## Pages added ([line6_pages.jpg](line6_pages.jpg), [line6_police.jpg](line6_police.jpg))
+- **Record:** the groups are stops; the share of the city is the one large number. **Custody:** the yellow line runs into the police's sawhorse. **Hospital:** the line is the heartbeat. **Cut** and **phone** in the final letters.
+- **Police:** five square stops that fill from the edge of the screen, with gameplay's own words. When they have lost you the stripes turn gray and a ring empties beside them.
+- **Words** are the game's; the figures are samples. The headline alphabet still lacks a percent sign, so Libre Franklin stands in for it.
+- The pause menu opens on the map, which is in the film. Pockets and Business are not drawn yet.
+
+## Cost
+Measured in the prototype at 1280x800, without a graphics card and while another program was busy: the script of one frame takes about 1 ms (median), 1 to 7 ms at the 95th percentile. Pictures, letters and code of the four screens weigh 1.9 MB.
+Not measured: the whole interface inside the game on Low. That needs the first screens built in.
+
 ## Letters ([line4_type.jpg](line4_type.jpg))
 - **Headlines: our own alphabet**, "T74 Line" (`tools/ui/design/type/build.py`). It is drawn with one stroke, like the line: wide bends, flat cuts, set tight, and the dots on the
   i's are the line's stops. All figures share one width, so money and time do not jump. We compared it with League Spartan, Caprasimo, Anton and Gloock.
