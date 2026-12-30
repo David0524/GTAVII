@@ -110,7 +110,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     const all = (renderer as unknown as { _objects?: { _renderObjects?: Set<RO> } })._objects?._renderObjects; if (!all) return;
     const r = ro as RO, m = r.material, name = m ? m.name || `${m.type} ${m.id}` : '?', n = tries.get(name) ?? 0; if (n >= 2) return;
     const state = r._nodeBuilderState, bad = [...all].filter((o) => o.pipeline === pl || (state && o._nodeBuilderState === state && !(o.pipeline && linked(o.pipeline) && !broken(o.pipeline))));
-    if (!bad.length) return; // (nobody holds it any more)
+    if (!bad.length) { console.warn(`[asyncLinks] ${name}: nobody draws with it any more`); return; } // (the warm-up's object, already gone: the next one gets its own)
     tries.set(name, n + 1); for (const o of bad) o.dispose();
     // (held by a sound object too, three would hand the same nodes out again)
     const kept = (renderer as unknown as { _nodes?: { nodeBuilderCache?: Map<unknown, unknown> } })._nodes?.nodeBuilderCache; if (kept && state) for (const [k, v] of kept) if (v === state) kept.delete(k);
