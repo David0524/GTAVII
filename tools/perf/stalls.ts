@@ -3,7 +3,8 @@
  * and the GC events of each stretch. A frame callback over --over ms (100) is a stall. For each function: its time (with all it calls) in an average stall
  * and in an average ordinary callback of the same stretch; the difference is what makes the stall. Every stall also gets its own largest differences.
  *   npx tsx tools/perf/stalls.ts --dist=<unminified dist> --out=perf-out/<name> [--quality=high] [--stretches=0,1,3] [--rounds=2] [--sec=20] [--qs=]
- * Round 2 walks the same streets again. Software rendering: shares, not real-hardware times.
+ * It also logs every shader build (three's getNodeBuilderState: graph to source, main thread) with the material, the object and whether the very same source or key was built
+ * before: `again` is work done twice. Round 2 walks the same streets again. Software rendering: shares, not real-hardware times.
  */
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
@@ -53,7 +54,13 @@ const mean = (L: Cb[], k: 'f' | 'self') => { const m = new Map<string, number>()
 const res: unknown[] = [];
 const [x, y, z, yaw, p] = along(LEN * 0.3 / 4);
 await page.goto(`${base}/?webgl=1&quality=${Q}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${arg('qs', '') ? '&' + arg('qs', '') : ''}`);
-await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('window.__drop = true'); await new Promise((r) => setTimeout(r, 45_000)); say('loaded');
+await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('window.__drop = true'); await new Promise((r) => setTimeout(r, 45_000)); 
+await page.evaluate(() => { const g = window as any, T = g.__T74, N = T.renderer._nodes, orig = N.getForRender, codes = new Map<string, any>(), keys = new Set<unknown>(), log: any[] = (g.__builds = []);
+  N.getForRender = function (ro: any, y?: unknown) { const had = N.get(ro).nodeBuilderState !== undefined, key = had ? 0 : N.getForRenderCacheKey(ro), cached = had || N.nodeBuilderCache.has(key); if (cached) return orig.call(this, ro, y);
+    const t = performance.now(), out = orig.call(this, ro, y), ms = performance.now() - t, m = ro.material, src = m?.isShadowPassMaterial ? T.renderer._currentSourceMaterial : null, names: string[] = []; for (let p = ro.object; p; p = p.parent) if (p.name) names.unshift(p.name);
+    const code = `${out.vertexShader}\u0000${out.fragmentShader}`, first = codes.get(code), what = `${src ? '[shadow] ' + (src.name || src.type) : m?.name || m?.type} @ ${names.slice(0, 3).join('/') || ro.object?.type}`;
+    log.push({ t, ms, what, sameKey: keys.has(key), sameCode: first ? first : null, single: !N.nodeBuilderCache.has(key), attrs: Object.keys(ro.geometry?.attributes ?? {}).sort().join('+'), len: code.length }); keys.add(key); if (!first) codes.set(code, what); return out; }; });
+say('loaded');
 for (let round = 1; round <= ROUNDS; round++) for (const st of ST) {
   const from = LEN * (st + 0.3) / 4, P = Array.from({ length: Math.ceil(PACE * SEC / 0.1) + 1 }, (_, i) => along(from + i * 0.1));
   await page.evaluate((q) => (window as any).__T74.setCamera(...q), P[0]); for (let n = 0, end = Date.now() + 180_000; n < 3 && Date.now() < end;) { n = (await page.evaluate(FRONTS) as { ready: boolean }).ready ? n + 1 : 0; await new Promise((r) => setTimeout(r, 700)); }
@@ -67,6 +74,10 @@ for (let round = 1; round <= ROUNDS; round++) for (const st of ST) {
     console.log('  in an average stall / in an ordinary callback, ms, with all it calls'); for (const [f, a, b] of diff(stall, 'f', m0, 45)) console.log(`   ${a.toFixed(1).padStart(7)} ${b.toFixed(1).padStart(7)}  ${f}`);
     console.log('  itself only'); for (const [f, a, b] of diff(stall, 'self', mean(mid, 'self'), 18)) console.log(`   ${a.toFixed(1).padStart(7)} ${b.toFixed(1).padStart(7)}  ${f}`);
   }
-  res.push({ round, st, ordinary: [...m0], callbacks: C.map((c) => ({ ms: +c.ms.toFixed(1), at: +c.at.toFixed(0), gc: +c.gc.toFixed(1), gcs: c.gcs, ...(c.ms > OVER ? { f: [...c.f].filter((e) => e[1] > 3).map((e) => [e[0], +e[1].toFixed(1)]) } : {}) })) }); fs.writeFileSync(path.join(OUT, 'stalls.json'), JSON.stringify(res));
+  { const L = (await page.evaluate(() => { const g = window as any, l = g.__builds.splice(0); return { l, kept: g.__T74.kept?.size, reused: g.__T74.kept?.reused, cache: g.__T74.renderer._nodes.nodeBuilderCache.size }; })) as { l: { t: number; ms: number; what: string; sameKey: boolean; sameCode: string | null; single: boolean; attrs: string }[]; kept: number; reused: number; cache: number }, sum = (l: { ms: number }[]) => l.reduce((a, b) => a + b.ms, 0).toFixed(0);
+    const again = L.l.filter((b) => b.sameCode), inStall = L.l.filter((b) => stall.some((c) => b.t >= c.at && b.t < c.at + c.ms)), by = new Map<string, { n: number; ms: number; again: number; key: number; single: number }>(); for (const b of L.l) { const k = b.what.replace(/\d+/g, '#'), e = by.get(k) ?? { n: 0, ms: 0, again: 0, key: 0, single: 0 }; e.n++; e.ms += b.ms; if (b.sameCode) e.again++; if (b.sameKey) e.key++; if (b.single) e.single++; by.set(k, e); }
+    console.log(`  shader builds since the last stretch: ${L.l.length} in ${sum(L.l)} ms; same source as an earlier one ${again.length} (${sum(again)} ms), same key ${L.l.filter((b) => b.sameKey).length}, never cached ${L.l.filter((b) => b.single).length}; ${inStall.length} (${sum(inStall)} ms) in the stalls. Cache ${L.cache}, unused and kept ${L.kept}, taken up again ${L.reused}`);
+    for (const [k, e] of [...by].sort((a, b) => b[1].ms - a[1].ms).slice(0, 24)) console.log(`   ${e.ms.toFixed(0).padStart(6)} ms ${String(e.n).padStart(3)} builds, ${e.again} same source, ${e.key} same key, ${e.single} uncached  ${k}`); (globalThis as any).__b = L.l; }
+  res.push({ round, st, builds: (globalThis as any).__b, ordinary: [...m0], callbacks: C.map((c) => ({ ms: +c.ms.toFixed(1), at: +c.at.toFixed(0), gc: +c.gc.toFixed(1), gcs: c.gcs, ...(c.ms > OVER ? { f: [...c.f].filter((e) => e[1] > 3).map((e) => [e[0], +e[1].toFixed(1)]) } : {}) })) }); fs.writeFileSync(path.join(OUT, 'stalls.json'), JSON.stringify(res));
 }
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 10_000))]); process.exit(0);
