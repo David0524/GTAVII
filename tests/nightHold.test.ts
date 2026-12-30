@@ -6,8 +6,9 @@ test('a night job begun at midnight is still in the night twenty minutes later; 
   assert.ok(Math.abs(run('00:00', 1200, true) - 240) <= 1); assert.ok(run('00:00', 1200, false) > 590);
 });
 test('it runs over midnight as ever, the date with it, and stops at four', () => { assert.ok(Math.abs(run('23:00', 1200, true) - 240) <= 1); assert.equal(worldClock.date, '1974-07-20'); });
-test('one begun after four runs on, and a wait is not held', () => {
-  assert.ok(run('04:30', 60, true) > 295); Object.assign(worldClock, { minutes: 200 }); nightHold.on = () => true; try { advance(120); assert.ok(worldClock.minutes >= 320); } finally { nightHold.on = () => false; }
+test('a minute past the hour after Continue is held as well', () => { assert.ok(run('04:01', 600, true) <= 242); });
+test('one begun after half past four runs on, and a wait is not held', () => {
+  assert.ok(run('04:31', 60, true) > 295); Object.assign(worldClock, { minutes: 200 }); nightHold.on = () => true; try { advance(120); assert.ok(worldClock.minutes >= 320); } finally { nightHold.on = () => false; }
 });
 test('no film of a night or evening mission is written for a later hour', () => {
   const M = new Map(readdirSync('content/missions').filter((f) => f.endsWith('.json')).map((f) => { const m = JSON.parse(readFileSync(`content/missions/${f}`, 'utf8')); return [m.id, m] as const; }));
