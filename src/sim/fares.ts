@@ -75,8 +75,8 @@ export class Fares {
     if (f.phase === 'pay') {
       if (!there || v.stopKind !== 'dropoff') return false;
       if (S.t < f.t) return true;
-      const arch = S.peds.length < S.maxPeds ? S.reg.pick((a) => a.behaviour === 'walker' || a.behaviour === 'commuter', v.x, v.z, S.minute, S.rng.next()) : null, d = this.door(v);
-      const q = arch && spawnPedNear(S, d.x, d.z, arch, 9); v.stopKind = 'dropped'; v.fare = false; v.offDuty = goingHome(S, v); S.stats.dropoffs++; if (!q) return false;
+      const guest = S.hotels?.guestOf(v), arch = guest ? S.reg.list.find((a) => a.def.id === guest) ?? null : S.peds.length < S.maxPeds ? S.reg.pick((a) => a.behaviour === 'walker' || a.behaviour === 'commuter', v.x, v.z, S.minute, S.rng.next()) : null, d = this.door(v);
+      const q = arch && spawnPedNear(S, d.x, d.z, arch, 9); v.stopKind = 'dropped'; v.fare = false; v.offDuty = goingHome(S, v); S.stats.dropoffs++; if (!q) return false; if (guest) S.hotels!.out.add(q.id);
       q.x = q.px = d.x; q.z = q.pz = d.z; q.yaw = q.pyaw = d.yaw + Math.PI; this.level(v, q); this.act(q, `exitCar${d.side}`, q.yaw); f.ped = q.id; f.phase = 'out'; f.t = S.t + OUT_T; v.dwell = OUT_T + 0.9; this.left++;
       S.emit('carDoor', { vehicle: v.id, door: d.name, ped: q.id, act: 'exit', duration: OUT_T, x: d.x, z: d.z }); S.emit('cabAlight', { id: q.id, x: d.x, z: d.z }); return true;
     }

@@ -619,7 +619,7 @@ export class MissionRuntime {
     this.ended(a.def.id, 'abandoned');
   }
   private ended(id: string, how: 'passed' | 'failed' | 'abandoned') {
-    if (how === 'passed') this.calm = CALM_S; { const p = this.host.player(); this.passedAt = how === 'passed' ? { x: p.x, z: p.z } : null; }
+    { const m = this.missions.get(id); if (how === 'passed' && m && isMain(m)) this.calm = CALM_S; } { const p = this.host.player(); this.passedAt = how === 'passed' ? { x: p.x, z: p.z } : null; }
     if (how !== 'passed') { const eve = this.host.eveFor?.(id); if (eve) this.host.backToEve?.(eve); }
     this.lightsBack(how === 'passed');
     this.letPeopleGo(); this.host.photoEnd?.(); this.heldAgent = null; this.host.agentEnd?.('ambient');

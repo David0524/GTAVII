@@ -446,7 +446,7 @@ export function policePedTick(S: SimCore, p: Ped) {
     if (!g || p.state === 'hold') {
       if (g) arrive(S, c);
       pickInRadius(S, c, c.cx, c.cz);
-      setPedGoal(S, p, { kind: 'goto', x: c.x, z: c.z, speed: Math.min(c.maxSpeed, c.mode === 'search' ? 1.6 : 1.2), urgent: false });
+      setPedGoal(S, p, { kind: 'goto', x: c.x, z: c.z, speed: Math.min(c.maxSpeed, c.mode === 'search' ? (c.maxSpeed < 4 ? c.maxSpeed : 1.6) : 1.2), urgent: false });
     }
   } else if ((c.mode === 'goto' || c.mode === 'roadblock' || c.mode === 'boxIn') && g && p.state === 'hold') arrive(S, c);
 }

@@ -83,6 +83,10 @@ export const VENDOR_KINDS: Record<VendorKind, KindDef> = {
 };
 const KIND_LIST = Object.keys(VENDOR_KINDS) as VendorKind[];
 /** Footprint radius (m) of each prop for pedestrian avoidance (vehicles' prop sizes: W x L, about half the length). */
+/** across a cart or stand (m), and the ones without a seller's and a customers' side */
+const PROP_W: Record<string, number> = { cart_hot_dog: 0.8, cart_pretzel: 0.75, cart_ices: 0.7, cart_nuts: 0.7, cart_coffee: 0.8, stand_fruit: 1.0, stand_flowers: 0.9, stand_news: 1.2 };
+/** from the middle of the walking strip to a cart's middle: its seller stands between it and the curb */
+const kl0 = (pathOff: number, wide: number) => Math.max(0, pathOff - 0.95 - wide / 2);
 const PROP_R: Record<string, number> = {
   cart_hot_dog: 0.8, cart_pretzel: 0.7, cart_ices: 0.65, cart_nuts: 0.6, cart_coffee: 0.75, stand_fruit: 1.0,
   stand_flowers: 0.85, stand_news: 1.15, stand_shoeshine: 0.55, peddler_case: 0.35, monte_box: 0.3,
@@ -105,7 +109,7 @@ export interface VendorView {
 }
 
 interface Vendor {
-  id: string; kind: VendorKind; def: KindDef; spot: number;
+  id: string; kind: VendorKind; def: KindDef; spot: number; /** its seller at the curb, its customers on the sidewalk */ cart: boolean;
   dress?: Record<string, unknown>; dressVariant?: number;
   /** the stall's place on the sidewalk graph: edge, arc position, cart offset toward the kerb */
   edge: number; s: number; kl: number;
@@ -205,9 +209,10 @@ export class Vendors {
 
   /** nobody sets up where people couldn't get by behind him: on a narrow side street the cart and the vendor filled the whole strip, and the corner behind them jammed */
   private roomToPass(spot: number, k: VendorKind): boolean {
-    const def = VENDOR_KINDS[k]; if (k === 'monte' || k === 'newsstand' || def.kerbside) return true; // (a game that folds up; a fixed stand; a van in the parking lane)
+    const def = VENDOR_KINDS[k]; if (k === 'monte' || def.kerbside) return true; // (a game that folds up; a van in the parking lane)
     const net = this.S.net, e = net.g.spots[spot].edge, E = net.g.walkEdges[e]; if (!E) return true;
-    const pathOff = Math.max(1.0, Math.min(2.4, net.g.roads[E.owner].sidewalk * 0.42)), kl = Math.max(0, pathOff - 0.8); // (as in create)
+    const pathOff = Math.max(1.0, Math.min(2.4, net.g.roads[E.owner].sidewalk * 0.42)), kl = Math.max(0, pathOff - 0.8), wide = PROP_W[def.prop ?? '']; // (as in create)
+    if (wide !== undefined && (E.side > 0 ? net.walkHi[e] : -net.walkLo[e]) + kl0(pathOff, wide) - PROP_R[def.prop!] < 1.2) return false; // (two abreast get by the box)
     return (E.side > 0 ? net.walkHi[e] : -net.walkLo[e]) + kl - 1 - 0.3 >= 0.6;
   }
 
@@ -222,11 +227,11 @@ export class Vendors {
       const open = this.trading('newsstand', STAND + i);
       if (v) { if (!open && (v.state === 'open' || v.state === 'serving') && (d > 40 || hiddenSpawn(S, q.x, q.z, 20))) this.remove(v, 'closed'); return; } // (he's gone home when nobody looks)
       if (!open || (this.closed.get(STAND + i) ?? 0) > S.t || (this.closedDays.get(STAND + i) ?? -1) >= this.dayCount || !(d > 40 || S.t < 1 || hiddenSpawn(S, q.x, q.z, 20))) return;
-      const sn = Math.sin(q.yaw), cs = Math.cos(q.yaw), x = q.x - 0.15 * sn, z = q.z - 0.15 * cs, arch = this.arch('npc.news_vendor', 'npc.vendor'), p = arch && spawnPedNear(S, x, z, arch, 14); if (!p) return;
+      const sn = Math.sin(q.yaw), cs = Math.cos(q.yaw), x = q.x + 0.05 * cs + 0.26 * sn, z = q.z - 0.05 * sn + 0.26 * cs, arch = this.arch('npc.news_vendor', 'npc.vendor'), p = arch && spawnPedNear(S, x, z, arch, 14); if (!p) return;
       const near = this.stands.findIndex((o, k) => k < i && hyp(o.x - q.x, o.z - q.z) < 60), hv = hash(i, 4243) % 1000, variant = near < 0 ? hv : hv - (hv % 2) + 1 - (hash(near, 4243) % 2); // (two stands in one view: two different men)
       const cx = q.x + sn * 1.5, cz = q.z + cs * 1.5, back = [-0.7, 0.2, 1.2].some((k) => this.inRoad(cx + sn * 0.7 + cs * k, cz + cs * 0.7 - sn * k)) ? null : { x: cx, z: cz, ax: cs, az: -sn };
-      p.vendor = id; p.spot = -1; p.state = 'vendor'; p.v = 0; p.timer = Infinity; p.onRoad = false; p.variant = variant; p.yOff = 0.06; p.x = p.px = x; p.z = p.pz = z; p.yaw = p.pyaw = Math.atan2(-sn, -cs);
-      this.list.set(id, { id, kind: 'newsstand', def: STAND_DEF, spot: STAND + i, edge: p.edge, s: p.s, kl: 0, x, z, yaw: p.yaw, cx: q.x, cz: q.z, cyaw: q.yaw, ped: p, crew: [], state: 'open', timer: 0, queue: [], serving: null, nextCall: S.t + S.rng.range(5, 25), shoutCd: 0, closeAt: 0, variant, goods: '', licensed: true, watchers: [], reopenT: 0, front: back });
+      p.vendor = id; p.spot = -1; p.state = 'vendor'; p.v = 0; p.timer = Infinity; p.onRoad = false; p.variant = variant; p.yOff = 0.06; p.stool = true; p.x = p.px = x; p.z = p.pz = z; p.yaw = p.pyaw = Math.atan2(-sn, -cs);
+      this.list.set(id, { id, kind: 'newsstand', def: STAND_DEF, spot: STAND + i, edge: p.edge, s: p.s, kl: 0, cart: false, x, z, yaw: p.yaw, cx: q.x, cz: q.z, cyaw: q.yaw, ped: p, crew: [], state: 'open', timer: 0, queue: [], serving: null, nextCall: S.t + S.rng.range(5, 25), shoutCd: 0, closeAt: 0, variant, goods: '', licensed: true, watchers: [], reopenT: 0, front: back });
       S.emit('vendorSpawned', { id, kind: 'newsstand', pedId: p.id, crew: [], x, z, cart: null, licensed: true, goods: '', variant, arriving: false });
     });
   }
@@ -269,6 +274,7 @@ export class Vendors {
   private create(spot: number, kind: VendorKind, arrive: boolean) {
     const S = this.S, g = S.net.g, net = S.net, sp = g.spots[spot], def = VENDOR_KINDS[kind];
     if (!def.licensed && this.copNear(sp.x, sp.z, 20, true)) return; // nobody sets up a game under a cop's nose
+    if (kind === 'monte' && this.shotNear(sp.x, sp.z)) return; // (nor where there has just been shooting)
     const E = g.walkEdges[sp.edge];
     if (!E || E.kind !== WalkKind.Sidewalk) return;
     const elen = net.walkLen[sp.edge];
@@ -285,6 +291,13 @@ export class Vendors {
     let vx = cx + dz * kerb * 1.0, vz = cz - dx * kerb * 1.0;
     let toKerbYaw = Math.atan2(-(cx - vx), -(cz - vz));
     let cyaw = Math.atan2(-dx, -dz);
+    // A cart as vehicles built it: its seller at the curb behind it, its customers on the sidewalk before it (local +x to them)
+    const wide = def.kerbside ? undefined : PROP_W[def.prop ?? ''], cart = wide !== undefined && kl0(pathOff, wide) + wide / 2 + 0.45 <= (kerb < 0 ? -net.walkLo[sp.edge] : net.walkHi[sp.edge]) + 0.1; // (where the curb comes in along the block he'd stand in the road: the old way round, he on the wall's side)
+    if (cart) {
+      const k = kl0(pathOff, wide), at = k + wide / 2 + 0.45; // (he stands half a meter from the curb)
+      cx = tmp[0] - dz * kerb * k; cz = tmp[1] + dx * kerb * k; vx = tmp[0] - dz * kerb * at; vz = tmp[1] + dx * kerb * at;
+      toKerbYaw = Math.atan2(-(cx - vx), -(cz - vz)); cyaw = Math.atan2(dx * kerb, dz * kerb);
+    }
     if (def.kerbside) {
       // the van in the parking lane, hatch (its right side) to the kerb; the vendor inside at the hatch, facing out
       const off = pathOff + 1.25;
@@ -301,7 +314,7 @@ export class Vendors {
     const variant = hash(spot, 4242) % 1000;
     const goods = kind === 'peddler' ? (S.weather === 'rain' ? 'umbrellas' : ['watches', 'sunglasses', 'trinkets', 'records'][variant % 4]) : '';
     const v: Vendor = {
-      id: `vendor:${spot}`, kind, def, spot, edge: sp.edge, s, kl, x: vx, z: vz, yaw: toKerbYaw, cx, cz, cyaw,
+      id: `vendor:${spot}`, kind, def, spot, edge: sp.edge, s, kl: cart ? kl0(pathOff, wide) : kl, cart, x: vx, z: vz, yaw: toKerbYaw, cx, cz, cyaw,
       ped: p, crew: [], state: 'open', timer: 0, queue: [], serving: null, nextCall: S.t + S.rng.range(5, 25), shoutCd: 0,
       closeAt: 0, variant, goods, licensed: def.licensed, watchers: [], reopenT: 0,
     };
@@ -316,7 +329,7 @@ export class Vendors {
       p.x = p.px = vx; p.z = p.pz = vz; p.yaw = p.pyaw = toKerbYaw;
     }
     p.state = 'vendor'; p.v = 0; p.timer = Infinity; p.onRoad = !!def.kerbside; // (in the van, at the hatch)
-    if (def.kerbside) S.parking?.reserve(`vendor:${spot}`, cx, cz, 5.5);
+    if (def.kerbside) S.parking?.reserve(`vendor:${spot}`, cx, cz, 7);
     if (def.kerbside) p.yOff = 0.8; // on the box floor at the hatch (vehicles: van_coffee floor 0.8 m)
     // monte: dealer + shills around the box, a lookout up the block
     if (kind === 'monte') {
@@ -399,6 +412,7 @@ export class Vendors {
       }
       case 'open': case 'serving': {
         p.v = 0; p.x = v.x; p.z = v.z;
+        if (v.cart) for (let i = 0; i < v.queue.length; i++) { const q = v.queue[i]; if (q.state !== 'queue') continue; const o = i ? v.queue[i - 1] : null, d = Math.atan2(-((o ? o.x : v.cx) - q.x), -((o ? o.z : v.cz) - q.z)) - q.yaw, a = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(a) > 0.15) q.yaw += Math.sign(a) * Math.min(Math.abs(a), 4 * dt); } // (the first looks at the cart, the others at who is before them)
         if (v.state === 'open' && v.queue.length && v.queue[0].state === 'queue') { v.serving = v.queue[0]; v.state = 'serving'; v.timer = S.rng.range(v.def.serve[0], v.def.serve[1]); p.yaw = v.yaw; S.emit('vendorServing', { id: v.id, kind: v.kind, pedId: p.id, customer: v.serving.id, sec: v.timer }); } // customer pays; shoeshine: shine until vendorServed
         if (v.state === 'serving') {
           if (!v.serving || !v.serving.alive || v.serving.state !== 'queue') { v.serving = null; v.state = 'open'; v.queue = v.queue.filter((q) => this.inLine(v, q)); break; }
@@ -481,6 +495,10 @@ export class Vendors {
     return [tmp[0] - tmp[3] * kerb * l, tmp[1] + tmp[2] * kerb * l];
   }
   private queueSlot(v: Vendor, i: number): [number, number] {
+    if (v.cart) { // where there's room to get by behind them: the first before the cart, the others in a line along it. Else at the cart's end
+      const net = this.S.net, E = net.g.walkEdges[v.edge], wall = E.side > 0 ? net.walkHi[v.edge] : -net.walkLo[v.edge], lat = v.kl - PROP_W[v.def.prop!] / 2 - 0.55;
+      return wall + lat - 0.3 >= 1.3 ? this.onStallSidewalk(v, i * 0.85, lat) : this.onStallSidewalk(v, (v.kind === 'newsstand' ? 1.7 : 1.3) + i * 0.85, Math.max(0, v.kl - 0.5));
+    }
     if (v.front) { const k = i ? 0.75 : -0.25; return [v.front.x + v.front.ax * k, v.front.z + v.front.az * k]; } // (side by side at the counter)
     return this.onStallSidewalk(v, 1.3 + i * 0.85, Math.max(0, v.kl - 0.5));
   }
@@ -545,14 +563,16 @@ export class Vendors {
     for (const q of v.watchers) if (q.state === 'watch') q.yaw = Math.atan2(-(v.cx - q.x), -(v.cz - q.z));
   }
 
+  /** shooting around here that people still keep away from */
+  private shotNear(x: number, z: number): { x: number; z: number } | null { for (const q of this.S.react?.scares ?? []) if (hyp(q.x - x, q.z - z) < 110) return q; return null; }
   /** Police near unlicensed trade: peddlers pack up and move on; monte crews bolt. */
   private copCheck(v: Vendor) {
     if (v.licensed) return;
     const S = this.S, R = v.kind === 'monte' ? 25 : 15;
     const lookout = v.kind === 'monte' ? v.crew[v.crew.length - 1] ?? v.ped! : v.ped!;
-    const cop = this.copNear(lookout.x, lookout.z, R);
+    const shot = v.kind === 'monte' ? this.shotNear(v.cx, v.cz) : null, cop = shot ?? this.copNear(lookout.x, lookout.z, R); // (shots: the game is over, and they run from those)
     // a peddler only packs up when the cop lingers (a passing beat cop sometimes looks the other way)
-    if (!cop || !S.rng.chance(v.kind === 'monte' ? 0.02 : 0.08)) return; // ~0.6 s for the lookout to call it
+    if (!cop || (!shot && !S.rng.chance(v.kind === 'monte' ? 0.02 : 0.08))) return; // ~0.6 s for the lookout to call it
     const c = cop as { x: number; z: number };
     if (v.kind === 'monte') {
       this.scatters++;

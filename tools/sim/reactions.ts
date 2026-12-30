@@ -76,8 +76,8 @@ export async function runReactionsTest(seed = 1974): Promise<{ fail: string[]; r
   }
   { // a car along the sidewalk, 10 m/s
     const { C, cars, who, run } = await start(), E = C.net.g.walkEdges[who.edge], n = E.pts.length, l = Math.hypot(E.pts[n - 2] - E.pts[0], E.pts[n - 1] - E.pts[1]), ux = (E.pts[n - 2] - E.pts[0]) / l, uz = (E.pts[n - 1] - E.pts[1]) / l;
-    let x = who.x - ux * 25, z = who.z - uz * 25; const under = new Set<number>(), inWay = new Set<number>();
-    for (let k = 0; k < 30 * 5; k++) { x += ux * 10 * DT; z += uz * 10 * DT; cars.length = 0; cars.push({ id: 'player:car', x, z, vx: ux * 10, vz: uz * 10, radius: 1.1, kind: 'vehicle' }); run(DT); for (const p of C.peds) { if (p.onRoad || p.vendor) continue; const a = (p.x - x) * ux + (p.z - z) * uz, c = Math.abs((p.x - x) * -uz + (p.z - z) * ux); if (a > 0 && a < 15 && c < 1.2) inWay.add(p.id); if (Math.abs(a) < 2.3 && c < 0.9) under.add(p.id); } }
+    let x = who.x - ux * 25, z = who.z - uz * 25; const /** ahead of it once: not those it was set down on */ before = new Set<number>(), under = new Set<number>(), inWay = new Set<number>();
+    for (let k = 0; k < 30 * 5; k++) { x += ux * 10 * DT; z += uz * 10 * DT; cars.length = 0; cars.push({ id: 'player:car', x, z, vx: ux * 10, vz: uz * 10, radius: 1.1, kind: 'vehicle' }); run(DT); for (const p of C.peds) { if (p.onRoad || p.vendor) continue; const a = (p.x - x) * ux + (p.z - z) * uz, c = Math.abs((p.x - x) * -uz + (p.z - z) * ux); if (a > 0 && a < 15 && c < 1.2) inWay.add(p.id); if (a > 2.3) before.add(p.id); if (Math.abs(a) < 2.3 && c < 0.9 && before.has(p.id)) under.add(p.id); } }
     report.car = { inWay: inWay.size, under: under.size, dived: C.react.stats.dived }; check(C.react.stats.dived >= 2 && under.size <= Math.max(1, inWay.size * 0.35), `reactions: a car on the sidewalk: ${C.react.stats.dived} jumped, ${under.size} of ${inWay.size} in its way went under`);
   }
   { // a man on the ground
