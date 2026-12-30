@@ -21,6 +21,13 @@ Broadway at W 37th counts after all: the set of fronts that "waited" there is a 
 | W 23rd (17, -52) | -11.8% (-17.4 to -6.5) | -3.0% (-6.7 to -1.1), 36.8 -> 35.1 ms | 38 -> 19 |
 | Times Square (-588, -1728) | -18.2% (-19.0 to -11.6) | **+10.8%** (7.3 to 15.0), 14.8 -> 16.3 ms | 0 -> 17 |
 
+**High in rain** (look we ship, two visits a place, day and night; fronts complete; baked light not yet blended in for one block a side, both at W 23rd by day):
+| | frame | main thread | cars | people |
+|---|---|---|---|---|
+| both places | **-21.4%** (-25.1 to -19.1) | +8.4% (-13.3 to 18.4) | | |
+| W 23rd (17, -52) | -25.5% (-29.4 to -23.9) | -15.5% (-20.4 to -13.3), 37.0 -> 31.0 ms | 34 -> 17 | 199 -> 99 |
+| Times Square (-588, -1728) | -18.4% (-20.8 to 13.7) | **+23.6%** (17.9 to 29.0), 15.1 -> 19.1 ms | 0 -> 18 | 9 -> 64 |
+
 The step gives Times Square its traffic lanes and redraws those at Madison Square, so the two builds do not show the same traffic: the main thread at Times Square pays for cars that were not there before, and part of the gain at W 23rd is fewer cars.
 
 ## State of every figure at the end
