@@ -7,13 +7,14 @@
  *   salon      a shelf of salon products, packed (cut out)
  * Drawn at the caller's size (long edge, 512 px at most); generic trade words only, no brands. Deterministic from the text.
  */
+import { newCanvas } from './cardHost';
 type G = CanvasRenderingContext2D;
 const FONT = '"Arial Narrow", "Helvetica Neue Condensed", Helvetica, Arial, sans-serif';
 export const isShopArt = (art: string) => /\.shop_[a-z]+/.test(art);
 
 export function drawShopArt(art: string, text: string, aspect: number, M = 512): HTMLCanvasElement {
   const kind = /\.shop_([a-z]+)/.exec(art)![1], W = Math.round(aspect >= 1 ? M : M * aspect), H = Math.round(aspect >= 1 ? M / aspect : M);
-  const cv = document.createElement('canvas'); cv.width = Math.max(16, W); cv.height = Math.max(16, H); const g = cv.getContext('2d')!;
+  const cv = newCanvas(); cv.width = Math.max(16, W); cv.height = Math.max(16, H); const g = cv.getContext('2d')!;
   let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   const R = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; };
   (PAINT[kind] ?? PAINT.board)(g, cv.width, cv.height, R, text); return cv;

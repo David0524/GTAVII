@@ -26,7 +26,7 @@ import { pbox as pbox2 } from '../../kit/props';
 
 type V2 = [number, number];
 /** The street front of a slice unit: the bay openings, glazing, transom, the street door and its portal. */
-function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMat: Mat) {
+export function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMat: Mat) {
   const { k, unit: u } = c;
   const fo = facadeOpenings(u, c.b.year, c.b.fh);
   k.wall(0, WALL_T, u.w, WALL_T, 0, H, wall, 1, fo.map((q) => ({ s0: q.s0, s1: q.s1, y0: q.y0, y1: Math.min(q.y1, H - 0.05) })));
@@ -44,7 +44,7 @@ function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMat: Mat)
 function local(c: GenCtx, p: V2): V2 { const u = c.unit, dx = p[0] - u.ox, dz = p[1] - u.oz; return [dx * u.ux + dz * u.uz, dx * u.nx + dz * u.nz]; }
 /** The side glass of a corner slice unit (its `sees` bays on another hero face): per bay, the clear span in unit-local
  *  coordinates [a, b] along that face line, plus the face line's ends clipped to the room. */
-function seesBays(c: GenCtx): { a: V2; b: V2 }[] {
+export function seesBays(c: GenCtx): { a: V2; b: V2 }[] {
   const sl = sliceUnit(c.unit); if (!sl) return [];
   const h = SLICE[sl.hero], out: { a: V2; b: V2 }[] = [];
   for (const s of sl.def.sees ?? []) {
@@ -54,7 +54,7 @@ function seesBays(c: GenCtx): { a: V2; b: V2 }[] {
   return out;
 }
 /** A glazed wall along one side of a room with street portals in it (the side windows of a corner shop). */
-function sideGlass(k: Kit, cell: number, A: V2, B: V2, H: number, mat: Mat, bays: { a: V2; b: V2 }[], top: number) {
+export function sideGlass(k: Kit, cell: number, A: V2, B: V2, H: number, mat: Mat, bays: { a: V2; b: V2 }[], top: number) {
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]), tx = (B[0] - A[0]) / L, tz = (B[1] - A[1]) / L;
   const sOf = (p: V2) => (p[0] - A[0]) * tx + (p[1] - A[1]) * tz;
   const ops = bays.map((q) => { const s0 = Math.min(sOf(q.a), sOf(q.b)), s1 = Math.max(sOf(q.a), sOf(q.b)); return { s0: Math.max(0.05, s0), s1: Math.min(L - 0.05, s1), y0: 0.55, y1: top }; }).filter((q) => q.s1 - q.s0 > 0.4);
@@ -324,6 +324,7 @@ export function genProwCigar(c: GenCtx) {
   k.model('postcards', fA[0] + 0.02, 1.4, fA[1] + 1.4, Math.PI / 2);
   { const p = at(bl * 0.4, 0.04); k.artSlot('sign', p.x, 3.3, p.z, 2.6, 0.4, iv[0], iv[1], undefined, undefined, 'int.mad.prow_cigar_sign'); } { const a = k.art[k.art.length - 1]; if (a) a.text = 'UNANIMOUS CIGAR STORES'; }
   { const p = at(caseL * 0.5 + 0.7, 1.0); k.slot('clerk', p.x, 0, p.z, Math.atan2(iv[0], iv[1]), { hours: ['06:00', '23:00'] }); }
+  { const p = at(caseL * 0.5 + 0.7, 2.2); k.marker('shop', p.x, 0, p.z, 'cigar counter', { yaw: Math.atan2(-iv[0], -iv[1]) }); }   // where one buys
   for (const [al, out] of [[caseL * 0.3 + 0.7, 2.3], [caseL * 0.8 + 0.7, 2.25]] as [number, number][]) { const p = at(al, out); k.slot('customer', p.x, 0, p.z, Math.atan2(-iv[0], -iv[1]), { hours: ['07:00', '22:00'] }); }   // two at the case, facing the clerk
   P.pendant(k, cxm, czm, H, 0.9, 2.0); P.pendant(k, (cxm + tip[0]) / 2, (czm + tip[1]) / 2, H, 0.9, 1.6);
   P.wallClock(k, fA[0] + 0.6, 3.0, fA[1] + 0.32, 0, 1);

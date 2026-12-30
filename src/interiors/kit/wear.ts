@@ -15,6 +15,7 @@
  */
 import { plantCrown } from './civic';
 import { type Kit } from './Kit';
+import { ashDish, cup } from './lunchCounter';
 import { M, type Mat, tint, Pat } from './materials';
 import { pbox, pcyl, toWorld, type Frame } from './props';
 
@@ -91,11 +92,10 @@ export function tableDressing(k: Kit, f: Frame, w: number, d: number, y: number)
   if (g <= 1 && r.chance(g === 0 ? 0.8 : 0.65)) {
     // a glass ashtray of butts, and a folded paper or a coffee cup
     const ax = r.range(-w / 2 + 0.12, w / 2 - 0.12), az = r.range(-d / 2 + 0.12, d / 2 - 0.12);
-    pcyl(k, f, ax, y, az, 0.07, 0.025, M.glass, 8);
-    for (let q = 0; q < 4; q++) pcyl(k, f, ax + r.range(-0.04, 0.04), y + 0.02, az + r.range(-0.04, 0.04), 0.006, 0.012, W.stuffing, 4);
+    { const [wx, wz] = toWorld(f, ax, az); ashDish(k, wx, y, wz); for (let q = 0; q < 8; q++) r.next(); }   // eight draws: the butts' places used to come from this stream
     if (r.chance(0.6)) pbox(k, f, -w / 2 + 0.06, y, -0.12, -w / 2 + 0.4, y + 0.01, 0.12, M.newsprint, { occlude: false });
-    else pcyl(k, f, -ax * 0.6, y, -az * 0.6, 0.04, 0.09, M.porcelain, 8);
-  } else if (g === 2 && r.chance(0.25)) pcyl(k, f, r.range(-w / 4, w / 4), y, r.range(-d / 4, d / 4), 0.04, 0.09, M.porcelain, 8);
+    else if (k.low) pcyl(k, f, -ax * 0.6, y, -az * 0.6, 0.04, 0.09, M.porcelain, 8); else cup(k, f, -ax * 0.6, y, -az * 0.6, ax * 9);
+  } else if (g === 2 && r.chance(0.25)) { const cx = r.range(-w / 4, w / 4), cz = r.range(-d / 4, d / 4); if (k.low) pcyl(k, f, cx, y, cz, 0.04, 0.09, M.porcelain, 8); else cup(k, f, cx, y, cz, cx * 9); }
 }
 
 /** Mismatched replacement seat material for worn/derelict rooms (the chair somebody dragged in). */
@@ -329,4 +329,12 @@ export function hallV4(k: Kit, cell: number, ground: boolean, radiator: (f: Fram
   }
   k.use(pv);
   return n;
+}
+
+/** Where hands, chair backs and carts rub a wall: a soft smudge without an edge along the axis-aligned wall a + u * s (outward normal n),
+ *  round height y; pale: the plaster rubbed bright. Boxes of gray paint stood here before and read as a fault (oversight, 25 Dec). */
+export function rubbed(k: Kit, ax: number, az: number, ux: number, uz: number, nx: number, nz: number, s0: number, s1: number, y: number, pale = false) {
+  const hw = 0.24, L = s1 - s0 + 0.5, a = s0 - 0.25, off = 0.004 + (((s0 * 7.3) % 1 + 1) % 1) * 0.003, flip = ux * nz - uz * nx < 0; // u x up must face the room
+  const p = flip ? a + L : a, d = flip ? -L : L;
+  k.quad([ax + ux * p + nx * off, y - hw, az + uz * p + nz * off], [ux * d, 0, uz * d], [0, hw * 2, 0], [nx, 0, nz], { c: pale ? [0.42, 0.42, 0.42] : [1, 1, 1], pat: Pat.Wear, p: hw, wear: pale ? 1 : 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -hw] });
 }

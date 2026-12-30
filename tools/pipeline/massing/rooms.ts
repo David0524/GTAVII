@@ -50,7 +50,7 @@ for (const a of I.b as unknown as unknown[][]) {
   // the door's middle: `t` along the front from the room's corner; it must still be on a wall
   if (e.parts) for (const u of [...units]) { if (u[11] & GONE) continue; const x = u[1] + Math.cos(u[3]) * u[6] - q.ox, z = u[2] + Math.sin(u[3]) * u[6] - q.oz;
     const far = Math.min(...q.rings.map((r) => wallDist(x, z, r)));
-    if (far < 0.7) continue; if ((I.kinds as unknown as string[])[u[0]] === 'hero') { move(a, u, far); units.splice(units.indexOf(u), 1); continue; } u[11] |= GONE; stats.moved++; }
+    if (far < 0.7) continue; if ((I.kinds as unknown as string[])[u[0]] === 'hero') { if (far < 2 && q.rings.some((r) => inRing(x, z, r))) continue; /* set back in the house's own entrance (the store's lunch counter) */ move(a, u, far); units.splice(units.indexOf(u), 1); continue; } u[11] |= GONE; stats.moved++; }
   const top = +((a[9] as number) + Math.max(q.height, q.minHeight + 0.5)).toFixed(3), fr = a[13] as number[];
   if (Math.abs(top - (a[8] as number)) > 0.01) {
     const xs = fr.filter((_, k) => k % 5 === 0 || k % 5 === 2), zs = fr.filter((_, k) => k % 5 === 1 || k % 5 === 3); if (xs.length) stale.push([Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]);

@@ -21,7 +21,7 @@ import * as CV from '../../kit/civic';
 import * as DR from '../../kit/dress';
 import { rosetteAt } from '../../kit/arch';
 import * as G from '../../kit/propsGap';
-import { W as WM, smokeStain } from '../../kit/wear';
+import { W as WM, rubbed, smokeStain } from '../../kit/wear';
 import { kitchenRun, type KitchenStyle } from '../../kit/kitchen';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
@@ -68,7 +68,7 @@ function bathExtras(k: Kit, p: HomePlan, towel: Mat, curtain: Mat) {
 function kitchenExtras(k: Kit, p: HomePlan, cal: string, dishes: Mat) {
   const K = p.kitchen, y0 = p.y0; k.use(cellIx(k, 'home_kitchen'));
   const rx = K[2] - K[0] > 5.4 ? K[2] - 4.6 : K[0] + 0.05;   // where the counter run starts (long kitchens start it 4.6 m from the right)
-  DM.wallCalendar(k, K[0] + 0.02, y0 + 1.55, (K[1] + K[3]) / 2 - 0.3, 1, 0, cal);
+  if (cal) DM.wallCalendar(k, K[0] + 0.02, y0 + 1.55, (K[1] + K[3]) / 2 - 0.3, 1, 0, cal);
   P.wallClock(k, (K[0] + K[2]) / 2, y0 + 2.2, K[1] + 0.02, 0, 1);
   P.tableRadio(k, rx + 0.45, y0 + 0.92, K[3] - 0.3, Math.PI);
   // dishes drying and stacked by the sink, cereal and a coffee can on top of the fridge, the mail
@@ -133,10 +133,10 @@ function bedroomExtras(k: Kit, p: HomePlan, o: { w: number; wood: Mat; spread: M
 function livedInV4(k: Kit, p: HomePlan, o: NonNullable<HomeSpec['v4']>) {
   const { living: L, bed: B, foyer: F, kitchen: K, bath: Ba, y0, H } = p, r = k.wr;
   const cell = (n: string) => k.cells.findIndex((cc) => cc.name === n);
-  const SCUFF = tint(M.plasterCream, '#6e6450'), STAIN = tint(M.plasterCream, '#a08a5c');
+  const STAIN = tint(M.plasterCream, '#a08a5c');
   const wear = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number, yel = false) => {
     const Ln = Math.hypot(bx - ax, bz - az); if (Ln < 0.6) return; const ux = (bx - ax) / Ln, uz = (bz - az) / Ln;
-    for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n); q++) { const s0 = r.range(0.1, Ln - 0.4), s1 = s0 + r.range(0.1, 0.4), y = y0 + r.range(0.75, 1.2), p0x = ax + ux * s0 + nx * 0.006, p0z = az + uz * s0 + nz * 0.006, p1x = ax + ux * s1 + nx * 0.008, p1z = az + uz * s1 + nz * 0.008; k.box(Math.min(p0x, p1x), y, Math.min(p0z, p1z), Math.max(p0x, p1x), y + r.range(0.02, 0.07), Math.max(p0z, p1z), SCUFF, { occlude: false }); }
+    for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n); q++) { const s0 = r.range(0.1, Ln - 0.4), s1 = s0 + r.range(0.1, 0.4), y = y0 + r.range(0.75, 1.2); rubbed(k, ax, az, ux, uz, nx, nz, s0, s1, y + r.range(0.02, 0.07) / 2); }
     if (yel) smokeStain(k, ax, az, bx, bz, nx, nz, y0 + Math.max(2.12, H - 1.3), y0 + H - 0.02);   // above the door heads   // cooking and cigarette yellowing, a gradient
   };
   // kitchen: the calendar's legible sheet, a note under a magnet on the fridge, grease-yellowed walls, a ceiling stain
@@ -145,7 +145,7 @@ function livedInV4(k: Kit, p: HomePlan, o: NonNullable<HomeSpec['v4']>) {
   wear(K[0], K[3] - 0.05, K[0], K[1] + 0.05, 1, 0, 4, true); wear(K[2], K[1] + 0.05, K[2], K[3] - 0.05, -1, 0, 4, true);
   { const cx = K[0] + (K[2] - K[0]) * 0.7, cz = K[1] + 0.4; k.cyl(cx, y0 + H - 0.003, cz, 0.35, 0.002, STAIN, 14); k.cyl(cx + 0.1, y0 + H - 0.004, cz + 0.05, 0.22, 0.002, tint(M.plasterCream, '#8a7448'), 12); }
   // the fridge note: on the kitchen's z1 wall beside the counter run, at eye height (a magnet holds it)
-  { const nx = K[0] + 0.55, nz = K[3] - 0.03; k.artSlot('notice', nx, y0 + 1.45, nz, 0.16, 0.2, 0, -1, undefined, undefined, o.fridge); k.cyl(nx, y0 + 1.56, nz - 0.004, 0.015, 0.008, tint(M.paintRed, '#c83a2a'), 8); }
+  { const nx = K[0] + 0.55, nz = K[3] - 0.03; k.artSlot('notice', nx, y0 + 1.45, nz, 0.16, 0.2, 0, -1, undefined, undefined, o.fridge); }   // (its magnet is in the picture)
   // foyer: shoes by the door, a folding shopping cart, the mail on the floor under the slot, scuffs
   k.use(cell('home_foyer'));
   k.at(y0, () => {
@@ -524,7 +524,7 @@ export function genDelphine(c: GenCtx) {
       // ------------------------------------------------ art pass (lived-in): bedroom, bath, kitchen, foyer, then the living room
       bedroomExtras(k, p, { w: 1.35, wood: tint(M.wood, '#8a5a36'), spread: tint(M.fabricCamel, '#e0cfa8'), blanket: tint(M.fabricRust, '#3a6a5a'), drape: tint(M.fabricRust, '#c8a050'), clothes: tint(M.fabricCamel, '#b05a4a') });
       bathExtras(k, p, tint(M.fabricCamel, '#e8c890'), tint(M.paper, '#d8e0e8'));
-      kitchenExtras(k, p, '#3a7a9a', tint(M.enamelWhite, '#e8e4d8'));
+      kitchenExtras(k, p, '', tint(M.enamelWhite, '#e8e4d8'));
       foyerExtras(k, p, tint(M.wood, '#8a5a36'), tint(M.vinylGreen, '#5a7a5a'), tint(M.carpetRed, '#5a3a3a'));
       k.use(cellIx(k, 'home_living'));
       { const zm = (Lr[1] + Lr[3]) / 2, sl = Math.min(1.8, Lr[3] - Lr[1] - 1.6);
@@ -616,7 +616,7 @@ export function genVarelas(c: GenCtx) {
         for (const [pz, w] of [[F[1] + 1.0, 0.7], [(F[1] + F[3]) / 2 + 1.8, 0.9]] as [number, number][]) if (pz < F[3] - 0.6) { k.box(F[0] + 0.01, y0 + 1.25, pz - w / 2 - 0.05, F[0] + 0.05, y0 + 1.95, pz + w / 2 + 0.05, tint(M.chrome, '#a08850'), { occlude: false }); k.artSlot('photo', F[0] + 0.055, y0 + 1.6, pz, w, 0.6, 1, 0); }
       }
       bathExtras(k, p, tint(M.fabricCamel, '#f0f0ea'), tint(M.paper, '#e8e8e0'));
-      kitchenExtras(k, p, '#2a5a9a', tint(M.enamelWhite, '#f0f0ea'));
+      kitchenExtras(k, p, '', tint(M.enamelWhite, '#f0f0ea'));
       foyerExtras(k, p, tint(M.woodDark, '#5a3a24'), tint(M.vinylBrown, '#4a2a1a'), tint(M.carpetRed, '#6a2a2a'));
       k.use(cellIx(k, 'home_living'));
       k.at(y0, () => {
