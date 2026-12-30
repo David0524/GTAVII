@@ -512,7 +512,7 @@ export class TrafficRenderer {
       const lt = it.lights;
       if (pools && idx >= 0 && (fade > 0.5 || (this.moving && fade < -0.5))) {
         const key = litKey(idx);
-        if (lt & VehicleLights.Head && !lit?.litHead.has(key)) { if (b.quad) this.decals!.addPool(this._m, b.quad.pool); else b.pool!.setMatrixAt(b.np++, this._m); }
+        if (lt & VehicleLights.Head) { if (b.quad) this.decals!.addPool(this._m, b.quad.pool); else b.pool!.setMatrixAt(b.np++, this._m); }
         if (!lit?.litRear.has(key)) {
           if (lt & VehicleLights.Brake) { if (b.quad) this.decals!.addBrake(this._m, b.quad.glow); else b.brake!.setMatrixAt(b.nb++, this._m); }
           else if (lt & VehicleLights.Head) { if (b.quad) this.decals!.addTail(this._m, b.quad.glow); else b.tailGlow!.setMatrixAt(b.nt++, this._m); }
@@ -787,7 +787,7 @@ export class TrafficRenderer {
       const at = (z: number, y: number) => new THREE.Vector3(it.x + s * z, it.y + y, it.z + c * z);
       out.push({
         key: litKey(i), dist2: d2,
-        head: lt & VehicleLights.Head ? { pos: at(d.minZ - 0.05, d.headY), target: at(d.minZ - 20, d.headY - 0.45) } : null,
+        head: lt & VehicleLights.Head ? { pos: at(d.minZ - 0.4, d.headY), target: at(d.minZ - 20, d.headY - 0.1) } : null,
         rear: { pos: at(d.maxZ + 0.6, 0.8), brake: !!(lt & VehicleLights.Brake) },
       });
     });
@@ -869,6 +869,8 @@ function sharedTrafficShadow() {
  * attributes (its unpacked union was 21 and failed to link): 'kps' = (kind, part, seg), 'lvb' = (livUV, vbox), the lamps'
  * lens uv in 'color'.xy, the livery slot in instWear.w, the sign colour in the w of instPaint, instVinyl and instTail.
  */
+/** Lamps that burn toward you, curved flanks under the street lights, more road dirt on the sills. `?vehnight=0`: as before. */
+const NIGHTLY = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehnight') !== '0'; } catch { return true; } })();
 /** Seats, wheel and the far windows followed through a car's glass (gen/cabin.ts). `?vehcabin=0`: the drawn-on seats. */
 const CABIN = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehcabin') !== '0'; } catch { return true; } })();
 let MIRRORED = false; // the glass gets the real reflection, so none is painted into its color
@@ -962,8 +964,13 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
     const w: any = at('instWear', 'vec3'), gl: any = isF.mul((step(float(0.5), at('kind', 'float')) as any).mul(step(at('kind', 'float'), float(1.5))));
     const pt: any = float(1).sub(isF).mul(float(1).sub(isL)).mul(float(1).sub(at('part', 'float') as any)), up: any = smoothstep(float(0.75), float(0.35), (nrmC().y as any).abs());
     const dull: any = clamp((w.x as any).mul(0.35).add(w.z.mul(0.35)), 0, 0.7), truck: any = step(float(-0.5), (at('vbox', 'vec2') as any).x);
-    const flatN: any = normalView, dome: any = CROWN ? (mix(flatN, crownNormal(posC()), pt.mul(float(1).sub(truck))) as any).normalize() : flatN;
-    const seen: any = streetMirror(mix(CROWN ? float(COAT_GAIN * 0.7) : up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).add(gl), dome);
+    const flatN: any = normalView; let dome: any = flatN;
+    if (CROWN) { // the lamps' light runs along a curved side too, not only the mirror
+      const bent: any = (mix(flatN, crownNormal(posC()), pt.mul(float(1).sub(truck))) as any).normalize();
+      if (NIGHTLY) m.normalNode = bent; else dome = bent;
+    }
+    const roof: any = NIGHTLY ? mix(float(1), float(0.45), smoothstep(float(1.15), float(1.3), posC().y as any).mul(float(1).sub(truck)).mul(float(1).sub(gl))) : float(1); // dust lies on a roof
+    const seen: any = streetMirror(mix(CROWN ? float(COAT_GAIN * 0.7) : up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).mul(roof).add(gl), dome);
     if (seen) glow = glow.add(seen);
   }
   m.emissiveNode = BRANCH ? glow : pick(glow, l.colorNode, isL); // (a lamp has no share in the mirror's weights)
@@ -1024,7 +1031,7 @@ function lensLook(lit = false): any { // eslint-disable-line @typescript-eslint/
   const flute: any = (sin(p.x.add(p.z).mul(500)) as any).mul(0.22).mul(near).add(0.8), tier: any = float(1).sub(smoothstep(float(0.03), float(0.015), q.y.mul(3).fract().sub(0.5).abs()).mul(0.45));
   const red: any = mix(vec3(0.085, 0.006, 0.005), vec3(0.36, 0.022, 0.014), smoothstep(float(0.52), float(0.12), bowl)).add(vec3(0.3, 0.05, 0.03).mul(smoothstep(float(0.11), float(0.05), bowl))).mul(flute).mul(tier);
   // lit: the bulbs burn in their bowls, the ribs draw lines across, the rim stays dark
-  if (lit) return mix(float(0.62), float(1.45), smoothstep(float(0.5), float(0.08), bowl)).mul(flute.mul(1.15)).mul(tier).mul(float(1).sub(rim.mul(0.96)));
+  if (lit) return mix(float(0.62), float(1.45), smoothstep(float(0.5), float(0.08), bowl)).add(smoothstep(float(0.2), float(0.04), bowl).mul(NIGHTLY ? 1.6 : 0)).mul(flute.mul(1.15)).mul(tier).mul(float(1).sub(rim.mul(0.96)));
   const r: any = (uv.sub(0.5) as any).length().mul(2), hq: any = (uv.add(slope.mul(0.1)).sub(0.5) as any).length().mul(2);
   const prism: any = (sin(p.x.mul(420)) as any).mul(0.14).mul(near).add(0.86);
   const clear: any = mix(mix(float(0.42), float(0.12), smoothstep(float(0.12), float(0.75), hq)).mul(prism), float(0.36), smoothstep(float(0.86), float(0.93), r));
@@ -1043,7 +1050,9 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   const head: any = step(float(0.5), part).mul(step(part, float(1.5)));
   // a lit headlamp: the LOD0 lens's hot core (about 4x the paper white) falling to about 1x at the rim, not a flat disc
   const litHead: any = head.mul(step(float(1), (at('instHead', 'vec3') as any).x));
-  const beam: any = mix(float(2.05), float(0.5), smoothstep(float(0.1), float(1.1), r));
+  // a sealed beam throws its light ahead: seen from the front the brightest thing in the street, from the side a dim lens
+  const ahead: any = NIGHTLY ? pow((normalView as any).dot(positionViewDirection).clamp(0, 1), float(6)) : float(0);
+  const beam: any = mix(float(NIGHTLY ? 1.3 : 2.05).add(ahead.mul(9)), float(NIGHTLY ? 0.4 : 0.5).add(ahead.mul(0.8)), smoothstep(float(0.1), float(NIGHTLY ? 0.95 : 1.1), r));
   // tail lenses are evenly lit, as LOD0's (radial only on the headlamps)
   const core: any = mix(float(0.55).add(facing.pow(3).mul(0.25)).mul(mix(float(1.2), radial, head)), beam, litHead); // <1 at the rim: a near-white lens keeps its gradient
   const ribs: any = mix((sin(p.y.mul(420)) as any).mul(0.12).add(0.94), (grit(p.mul(160)) as any).mul(0.14).add(0.97), head);
@@ -1404,7 +1413,8 @@ function roadGrime(col: any, k: any): any {
   const up: any = smoothstep(float(0.85), float(0.12), p.y);
   const brk: any = (dust(vec3(p.z.mul(2.3), p.y.mul(5.0), p.x.sign().mul(1.7))) as any).mul(0.25).add(0.85);
   const side: any = smoothstep(float(0.2), float(0.7), (n.x as any).abs().add(n.z.abs().mul(0.6)));
-  return mix(col, vec3(0.3, 0.27, 0.23), clamp(up.mul(brk).mul(side).mul(0.55).mul(k), 0, 0.6));
+  const sill: any = NIGHTLY ? (smoothstep(float(0.62), float(0.28), p.y.add(brk.sub(0.85).mul(0.6))) as any).mul(0.45) : float(0); // spray off the wheels: heaviest under the rub strip
+  return mix(col, vec3(0.3, 0.27, 0.23), clamp(up.mul(brk).mul(side).mul(0.55).mul(k).add(sill.mul(side).mul(k)), 0, NIGHTLY ? 0.7 : 0.6));
 }
 
 /**

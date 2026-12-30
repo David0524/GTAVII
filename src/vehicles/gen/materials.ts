@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { min, dFdx, dFdy, faceDirection, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
+import { min, dFdx, dFdy, faceDirection, fwidth, normalView, normalViewGeometry, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
 import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property, cameraViewMatrix, positionWorld } from 'three/tsl';
@@ -1474,7 +1474,9 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
     const hot: N = smoothstep(float(0.42), float(0.06), out), bowl: N = smoothstep(float(1.05), float(0.2), out);
     const flutes: N = mix(float(0.7).add(prism.mul(0.6)), mix(float(0.25).add(prism.mul(1.3)), float(1), hot.mul(0.7)), close);
     const all0: N = float(0.1).add(core.mul(core).mul(2.4));
-    headlamp.emissiveNode = emis.mul(mix(all0, float(0.03).add(bowl.mul(bowl).mul(0.7)).add(hot.mul(hot).mul(9)), close)).mul(flutes);
+    // it throws its light ahead: the brightest thing in the street from the front, a dim lens from the side
+    const throwK: N = float(0.45).add(pow((normalViewGeometry as N).dot(positionViewDirection).clamp(0, 1), float(6)).mul(1.8));
+    headlamp.emissiveNode = emis.mul(mix(all0, float(0.03).add(bowl.mul(bowl).mul(0.7)).add(hot.mul(hot).mul(9)), close)).mul(flutes).mul(throwK);
     headlamp.transparent = true; headlamp.depthWrite = false;
     headlamp.opacityNode = max(mix(float(0.95), opac, intact), lit.mul(0.8));
   } // glassy lens over a silvered reflector
