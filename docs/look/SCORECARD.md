@@ -17,6 +17,8 @@ Pictures: [1](spots_d07ce9d4f_1.jpg), [2](spots_d07ce9d4f_2.jpg). What moved ins
 
 **Is noon flat because of the tone curve? No (30 December).** Raised the contrast of two finished noon pictures by 15 and 30%: a touch crisper, not less flat. What is missing is in the surfaces: asphalt without anything between half a meter and three meters in size, glass without the street in it. No global change.
 
+**Movement (30 December):** from "not judged" to partly, see the table below. Judged as rows of still frames; rhythm not judged.
+
 ## The set before
 
 **Build: `claude/integration-74` at 044040817 plus `patches/low-cloud`, `dark-values`, `medium-shadows` and `headlight-pools`**, High, WebGL2, all 24 spots, 25 December 2026.
@@ -87,7 +89,7 @@ Pictures: [spots 1 to 12](spots_044040817_1.jpg), [spots 13 to 24](spots_0440408
 | Signs | **partly** | partly | partly | partly | partly | shops_night | neon good; painted signs too clean | yes |
 | Animals | **fail** | fail | ? | ? | ? | horse | horse like frosted glass; pigeons are there now, not judged close up | no |
 | Effects (steam) | **partly** | fail | partly | partly | ? | street_noon, street_rain | comes from a proper orange pipe now; a little too even | no |
-| Movement | **?** | ? | ? | ? | ? | none | no film yet, four are asked for | footage list by the movement chat |
+| Movement | **partly** | ? | yes | partly | not done | films in shots/movement on claude/movement-74 (judged from frames, 30 December) | arms held away from the body with hardly any swing, seen from the front; a left hand frozen on the plate; people hold still 2.5 s after a shot. Walks from the side, stops, turns and the sip are good | footage list by the movement chat |
 
 ## Two questions that were open
 
