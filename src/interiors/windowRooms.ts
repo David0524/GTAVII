@@ -263,7 +263,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const cFront = mix(vec3(0.24, 0.15, 0.09), vec3(0.4, 0.3, 0.22), step(Y0.add(0.93), pC.y)).mul(mix(0.9, 1.05, step(0.5, fract(pC.x.mul(1.4)))));
     col = mix(col, cFront, onCounter);
     // light: ceiling lamps when open (falloff into depth), a dim night light when shut, daylight from the front
-    const lh2 = h1(seed.add(73)), level = mix(float(0.7), float(1.15), h1(seed.add(79)));   // (the lamps over the window bed)
+    const lh = h1(seed.add(71)), lh2 = h1(seed.add(73)), level = mix(float(0.7), float(1.15), h1(seed.add(79)));   // (the lamps over the window bed)
     const mood = h1(seed.add(71)), lampC = mix(mix(vec3(1.0, 0.74, 0.46), vec3(1.0, 0.62, 0.32), mood), mix(vec3(0.8, 0.9, 0.78), vec3(0.94, 0.9, 0.74), mood), fluo);   // no two shops bought the same tubes
     const depthFall = float(1).div(float(1).add(p.z.mul(0.34).pow(2)));
     const empty = step(abs(k.sub(KIND_EMPTY)), 0.5), closing = step(abs(k.sub(KIND_CLOSING)), 0.5), variant = floor(fract(seed).mul(WINDOW_VARIANTS));

@@ -22,8 +22,8 @@ const KIND = new Map(Object.entries(SHOP_KIND_ID).map(([k, v]) => [v, k])), kind
 const tb = fs.readFileSync(path.join(DATA, 'terrain.bin')), T = decodeTerrain(tb.buffer.slice(tb.byteOffset, tb.byteOffset + tb.byteLength) as ArrayBuffer);
 const heightAt = (x: number, z: number) => { const fx = (x - T.minX) / T.cell, fz = (z - T.minZ) / T.cell, i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j, k = j * T.nx + i, h = T.h; return ((h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + T.nx] * (1 - a) + h[k + T.nx + 1] * a) * b) / 100; };
 const chunks = new Map<string, { id: number; rings: ArrayLike<number>[] }[]>();
-function ring(b: unknown[]): V[] { const k = `${b[1]}_${b[2]}`; if (!chunks.has(k)) { const q = fs.readFileSync(path.join(DATA, `chunks/${k}.bin`)); chunks.set(k, readChunk(q.buffer.slice(q.byteOffset, q.byteOffset + q.byteLength) as ArrayBuffer).buildings as never); }
-  const r = chunks.get(k)!.find((q) => q.id === b[0])!.rings[0]; return Array.from({ length: r.length / 2 }, (_, i): V => [r[2 * i] + ((b[1] as number) + 0.5) * 200, r[2 * i + 1] + ((b[2] as number) + 0.5) * 200]); }
+function ring(b: unknown[]): V[] | null { const k = `${b[1]}_${b[2]}`; if (!chunks.has(k)) { const q = fs.readFileSync(path.join(DATA, `chunks/${k}.bin`)); chunks.set(k, readChunk(q.buffer.slice(q.byteOffset, q.byteOffset + q.byteLength) as ArrayBuffer).buildings as never); }
+  const r = chunks.get(k)!.find((q) => q.id === b[0])?.rings[0]; if (!r) return null; /* the map has no such house any more */ return Array.from({ length: r.length / 2 }, (_, i): V => [r[2 * i] + ((b[1] as number) + 0.5) * 200, r[2 * i + 1] + ((b[2] as number) + 0.5) * 200]); }
 const within = (r: V[], x: number, z: number) => { let ins = false; for (let k = 0, q = r.length - 1; k < r.length; q = k++) if ((r[k][1] > z) !== (r[q][1] > z) && x < ((r[q][0] - r[k][0]) * (z - r[k][1])) / (r[q][1] - r[k][1]) + r[k][0]) ins = !ins; return ins; };
 interface Rect { o: V; u: V; w: number; d: number }
 const at = (q: Rect, s: number, t: number): V => [q.o[0] + q.u[0] * s - q.u[1] * t, q.o[1] + q.u[1] * s + q.u[0] * t], holds = (q: Rect, p: V) => { const dx = p[0] - q.o[0], dz = p[1] - q.o[1], s = dx * q.u[0] + dz * q.u[1], t = -dx * q.u[1] + dz * q.u[0]; return s > 0.05 && s < q.w - 0.05 && t > 0.05 && t < q.d - 0.05; };
@@ -33,12 +33,16 @@ const DEEP: Record<string, number> = { diner: 18, bar: 18, laundromat: 18, offic
 /** doors where the shop on the sign does not fit behind them (building:meters along the face) */
 const ODD = new Set(['2006:9', '2005:4', '1438:15']);
 const live: Record<string, SliceHero> = {}; let made = 0, halls = 0, off = 0, none = 0, tight = 0, nostreet = 0, away = 0; const lost: string[] = [];
+/** trades of the painted windows that have no room of their own: the nearest one */
+const ROOM_FOR: Record<string, string> = { wholesale: 'garment_showroom', drugstore: 'newsstand', jewelry: 'pawn', services: 'tailor', empty: '', closing: 'clothing', books: 'newsstand', records: 'newsstand' };
+/** a house with several fronts (a corner, a tower's records): its old units, the rooms its earlier fronts have, their number */
+const done = new Map<number, { old: U[]; n: number; hall: boolean; taken: Rect[] }>();
 for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[] } | Front[]) => (Array.isArray(q) ? q : q.fronts))(JSON.parse(fs.readFileSync(list, 'utf8')))) {
   if (SLICE_OWN.has(f.id)) continue;   // Madison Square's first fronts are laid out by hand in slice.ts
-  const b = byId.get(f.building); if (!b || live[f.id]) { if (!b) lost.push(`${f.id} (${f.building})`); continue; }
-  const units = b[14] as U[], old = units.filter((u) => u[0] !== kindIx('hero') && !((u[11] as number) & GONE)), heroes = units.filter((u) => u[13] && !((u[11] as number) & GONE)), rg = ring(b);
-  const core = old.find((u) => isCoreKind(I.kinds[u[0] as number])), coreKind = core ? I.kinds[core[0] as number] : (b[6] as number) <= 6 ? 'tenement' : 'office_lobby', taken: Rect[] = heroes.map((u) => ({ o: [u[1], u[2]] as V, u: [Math.cos(u[3] as number), Math.sin(u[3] as number)] as V, w: u[4] as number, d: u[5] as number }));
-  const h: SliceHero = { building: f.building, faces: {}, units: [] }, add: { q: Rect; u: U; cap: number; core: boolean }[] = []; let n = 0, hall = heroes.some((u) => /lobby|station|loft/.test(String(u[13])));
+  const b = byId.get(f.building), rg = b && ring(b); if (!b || !rg || live[f.id]) { if (!b || !rg) lost.push(`${f.id} (${f.building})`); continue; }
+  const units = b[14] as U[], was = done.get(f.building), old = was?.old ?? units.filter((u) => u[0] !== kindIx('hero') && !((u[11] as number) & GONE)), heroes = units.filter((u) => u[13] && !((u[11] as number) & GONE));
+  const core = old.find((u) => isCoreKind(I.kinds[u[0] as number])), coreKind = core ? I.kinds[core[0] as number] : (b[6] as number) <= 6 ? 'tenement' : 'office_lobby', taken: Rect[] = heroes.map((u) => ({ o: [u[1], u[2]] as V, u: [Math.cos(u[3] as number), Math.sin(u[3] as number)] as V, w: u[4] as number, d: u[5] as number })).concat(was?.taken ?? []);
+  const h: SliceHero = { building: f.building, faces: {}, units: [] }, add: { q: Rect; u: U; cap: number; core: boolean }[] = []; let n = was?.n ?? 0, hall = !!was?.hall || heroes.some((u) => /lobby|station|loft/.test(String(u[13])));
   const plain = f.faces.flatMap((face, fi) => face.doors.map((d) => ({ face, fi, d })));
   for (const [fi, face] of f.faces.entries()) {
     const P = face.pierCentres, L = Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]); if (P.length < 2 || !face.doors.length) continue; const tx = (face.b[0] - face.a[0]) / L, tz = (face.b[1] - face.a[1]) / L, nb = P.length - 1, bayOf = (s: number) => { for (let i = 0; i < nb; i++) if (s >= P[i] - 0.01 && s <= P[i + 1] + 0.01) return i; return s < P[0] ? 0 : nb - 1; };
@@ -46,7 +50,7 @@ for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[]
     // bays a story room looks out of are its own
     for (const u of heroes) { const dx = (u[1] as number) - face.a[0], dz = (u[2] as number) - face.a[1], o = Math.abs(dx * tz - dz * tx), s1 = dx * tx + dz * tz; if (o > 2.2 || Math.abs(Math.cos(u[3] as number) * tx + Math.sin(u[3] as number) * tz) < 0.9) continue; const s0 = s1 - (u[4] as number); for (let i = 0; i < nb; i++) if (Math.min(P[i + 1], s1) - Math.max(P[i], s0) > 0.4) own[i] = -1; }
     for (const d of face.doors) if (d.freight) own[bayOf(d.s)] ??= -1;
-    for (const d of [...face.doors].filter((q) => !q.freight).sort((p, q) => (q.kindId ? 1 : 0) - (p.kindId ? 1 : 0))) { const i = bayOf(d.s); if (own[i] !== null) continue; const bw = P[i + 1] - P[i], narrow = bw < 2.75; let kind = KIND.get(d.kindId) ?? ''; if (kind.startsWith('interior.')) kind = '';
+    for (const d of [...face.doors].filter((q) => !q.freight).sort((p, q) => (q.kindId ? 1 : 0) - (p.kindId ? 1 : 0))) { const i = bayOf(d.s); if (own[i] !== null) continue; const bw = P[i + 1] - P[i], narrow = bw < 2.75; let kind = KIND.get(d.kindId) ?? ''; kind = ROOM_FOR[kind] ?? kind; if (kind.startsWith('interior.')) kind = '';
       if (kind === 'office_lobby' || (!kind && narrow)) { if (hall) { if (kind) continue; } else { kind = coreKind; hall = true; } if (!kind) kind = 'newsstand'; } if (!kind) { const near = old.map((u) => ({ u, d: Math.hypot((u[1] as number) + Math.cos(u[3] as number) * (u[6] as number) - face.a[0] - tx * d.s, (u[2] as number) + Math.sin(u[3] as number) * (u[6] as number) - face.a[1] - tz * d.s) })).filter((q) => !isCoreKind(I.kinds[q.u[0] as number]) && q.d < 6).sort((p, q) => p.d - q.d)[0]; kind = near ? I.kinds[near.u[0] as number] : ANY[(f.building * 7 + Math.round(d.s * 3)) % ANY.length]; if (['pool_hall', 'gym'].includes(kind) && !narrow) kind = ANY[(f.building + i) % ANY.length]; }
       if (kind === 'pool_hall' || kind === 'gym') kind = ANY[(f.building + i) % ANY.length];   // an upstairs hall's stair is laid out for its own door
       if (ODD.has(`${f.building}:${Math.round(d.s)}`)) kind = 'tailor';
@@ -82,7 +86,8 @@ for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[]
   h.units = h.units.filter((q) => keep.some((a) => a.u[16] === q.id)); if (!h.units.length) { none++; continue; }
   // place on the outer ring, as buildIndex.ts counts it
   for (const a of keep) { let acc = 0, best = Infinity; for (let k = 0; k < rg.length; k++) { const A = rg[k], B = rg[(k + 1) % rg.length], l = Math.hypot(B[0] - A[0], B[1] - A[1]); if (l < 0.001) continue; const ex = (B[0] - A[0]) / l, ez = (B[1] - A[1]) / l, dx = (a.u[1] as number) - A[0], dz = (a.u[2] as number) - A[1], t = dx * ex + dz * ez, o = Math.abs(dx * ez - dz * ex); if (t > -0.05 && t < l + 0.05 && o < best) { best = o; a.u[14] = r2(acc + Math.max(0, Math.min(l, t))); a.u[15] = ex * a.q.u[0] + ez * a.q.u[1] >= 0 ? 1 : -1; } acc += l; } }
-  for (const u of old) { u[11] = (u[11] as number) | GONE; off++; }
+  if (!was) for (const u of old) { u[11] = (u[11] as number) | GONE; off++; }
+  done.set(f.building, { old, n, hall, taken: [...(was?.taken ?? []), ...keep.map((a) => a.q)] });
   units.push(...keep.map((a) => a.u)); live[f.id] = h; made += keep.filter((a) => !a.core).length; halls += keep.filter((a) => a.core).length;
 }
 fs.writeFileSync(OUT, JSON.stringify(live)); fs.writeFileSync(FILE, JSON.stringify(I) + (raw.endsWith('\n') ? '\n' : ''));

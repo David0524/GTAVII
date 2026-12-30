@@ -256,7 +256,7 @@ export function genArden(c: GenCtx) {
   k.use(svc);
   // its foot stood 10 cm of play from the door's wall and its rail 8 cm from the trunk room's opening, for a player 0.64 m wide (M23 o2)
   const stW = 0.85, foot = 1.5, flightL = Math.min(sz1 - sz0 - foot - 0.2, 3.4), rise = Math.min(H - 0.3, flightL * 0.68);
-  k.stair(sx1 - stW / 2 - 0.05, sz0 + foot, 0, 1, stW, 0, rise, M.concrete, { run: 0.26, rail: 'left', railMat: M.steel });
+  k.stair(sx1 - 0.05 /* the flight's right-hand edge: it stood half beside its landing */, sz0 + foot, 0, 1, stW, 0, rise, M.concrete, { run: 0.26, rail: 'left', railMat: M.steel });
   k.box(sx1 - stW - 0.05, rise - 0.15, sz0 + foot + flightL, sx1 - 0.05, rise, sz1, M.concrete, { collide: true });
   k.door(`${u.id}:back_stairs_up`, sx1 - stW - 0.05, rise, sz1 - 0.05, stW, 2.05, 0, 1, { locked: true, cellA: svc, cellB: -1, mat: tint(M.steel, '#5a5a52'), key: 'key.arden.back' });
   k.marker('hide', sx0 + 0.4, 0, sz1 - 0.5, 'under the back stairs');
