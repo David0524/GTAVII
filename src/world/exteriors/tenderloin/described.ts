@@ -48,7 +48,7 @@ export const DESCRIBED: Record<number, Described> = {
   505: { up: 4, n: 3, wall: 'darkgreen', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1], at: { 1: { p: 0.45 } } },
   1411: { up: 4, n: 3, wall: 'darkpaint', crown: 'corbel', heads: 'brick', fe: [0], at: { 1: { p: 0.5 } } },
   1402: { up: 4, n: 4, wall: 'graygreen', k: 'arched', p: 0.72, crown: 'parapet', heads: 'brick', fe: [2], at: { 1: { k: 'single' } } },
-  2501: { up: 4, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'hood', at: { 1: { wall: 'graypaint', k: 'single', p: 1.3, sill: 1.3, head: 1.1 } } },
+  /* its middle: bays28.ts */ 2501: { up: 4, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'hood', at: { 1: { wall: 'graypaint', k: 'single', p: 1.3, sill: 1.3, head: 1.1 } } },
   2213: { up: 4, n: 1, wall: 'cream', k: 'triple', p: 1.5, crown: 'parapet', belt: 0.26, trim: 'dark', at: { 1: { wall: 'white', p: 1.1 } } },
   169: { up: 4, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'hood', stone: 0.5, at: { 1: { k: 'single', p: 0.4, wall: 'darkpaint' } } },
   3198: { up: 4, n: 3, wall: 'white', crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 1: { p: 0.4, sill: 0.95 }, 2: { p: 0.4, sill: 0.95, belt: 0.26 } } },
@@ -221,7 +221,7 @@ export const DESCRIBED: Record<number, Described> = {
   2201: { up: 5, n: 1, wall: 'darkiron', k: 'triple', p: 0.9, crown: 'corbel', at: { [-1]: { wall: 'stone', p: 1.6 }, [-2]: { wall: 'stone', p: 1.6 } } },
   2373: { up: 4, n: 1, wall: 'stone', k: 'triple', p: 1.6, crown: 'corbel' },
   2307: { up: 4, n: 3, wall: 'marble', p: 0.6, crown: 'corbel', at: { 1: { belt: 0.34 }, [-1]: { k: 'arched', p: 0.7 } } }, 2354: { up: 4, n: 3, wall: 'tan', p: 0.7, crown: 'parapet' },
-  1396: LOFT(8, 15, 'redbrown', { at: BASE('graystone') }), 1699: { up: 3, n: 2, wall: 'graypaint', k: 'arched', crown: 'bracket', trim: 'light', heads: 'brick' },
+  1396: LOFT(8, 15, 'buffgray', /* pale gray-tan brick: 1932 and the 1980s agree */ { at: BASE('graystone') }), 1699: { up: 3, n: 2, wall: 'graypaint', k: 'arched', crown: 'bracket', trim: 'light', heads: 'brick' },
   // Seventh Avenue, W 28th to W 32nd: the big ones (landmark notes of building research 2, confidence B) and the last small ones
   2525: LOFT(15, 24, 'buffgray', { k: 'single', p: 2.4, piers: undefined, crown: 'corbel', at: { 1: { wall: 'stone', k: 'arched', p: 1.5, sill: 0.4 }, 2: { wall: 'stone', belt: 0.46 }, 12: { belt: 0.36 }, 20: { belt: 0.36 } } }),
   3853: LOFT(14, 16, 'brown', { p: 0.9, crown: 'parapet', at: { 1: { wall: 'stone', k: 'triple', p: 0.7 }, 2: { wall: 'stone', k: 'triple', p: 0.7, belt: 0.46 }, 3: { wall: 'stone', belt: 0.4 }, [-2]: { wall: 'stone' }, [-3]: { wall: 'stone' } } }),
@@ -246,7 +246,7 @@ export const DESCRIBED: Record<number, Described> = {
 };
 
 /** houses whose storeys nobody has described but whose wall is known (research west's MISSION_WAYS_WEST.md, 1980s photographs): the row kit's front in the right color */
-const REPAINT: Record<number, Wall> = { 1484: 'buffgray', 1289: 'brown', 921: 'brown', 3880: 'orange', 500: 'brown', 3810: 'granite', 5123: 'white', 364: 'brown', 367: 'brown', 2672: 'brown' };
+const REPAINT: Record<number, Wall> = { 1484: 'buffgray', 1289: 'brown', 921: 'brown', 3880: 'orange', 500: 'buffgray', 3810: 'granite', 5123: 'white', 364: 'brown', 367: 'brown', 2672: 'brown' };
 export function repaint(spec: BuildingSpec, id: number) {
   const w = REPAINT[id]; if (!w || DESCRIBED[id]) return; const [mat, tint] = WALLS[w], main = spec.floors[spec.floors.length >> 1].mat ?? 'brick'; spec.tint = { ...spec.tint, [mat]: tint }; spec.floors = spec.floors.map((f, i) => (i && (f.mat ?? 'brick') === main ? { ...f, mat } : f)); if (spec.piers && !Array.isArray(spec.piers) && spec.piers.mat === main) spec.piers = { ...spec.piers, mat };
 }

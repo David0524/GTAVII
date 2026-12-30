@@ -24,6 +24,7 @@ import { CLINTON } from './clinton';
 import { STFRANCIS, STFRANCIS_GROUPS } from './stfrancis';
 import { STATION } from './station';
 import { STACKS, stackPart } from './stacks';
+import { BAYS28, bayPart } from './bays28';
 import { STRIPS, stripPart, strips } from './strips1158';
 import { FRAMES, FRAME_GROUPS } from './frame340';
 import { LOT1241, LOT_SIGNS } from './lot1241';
@@ -83,7 +84,7 @@ function entrances(spec: BuildingSpec) {
     f.doors = f.doors.filter((d) => d.w < 5).map((d) => (d.w >= 1.5 && !d.kindId ? { ...d, kindId: SALON[spec.gameId ?? 0] ?? HALL } : d)); }
 }
 /** the three setback towers of the 1920s (Seventh Avenue at W 31st and at W 28th, Sixth at W 31st), each one house in place of the map's stack of footprints */
-const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 2, wall: 'terracotta_buff', baseFloors: 2 } /* (no arcade: building research 2, 807) */, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 5 }, 2525: { manner: 3, wall: 'brick', baseFloors: 1, bay: 3.6, tint: { brick: [0.86, 1.02, 1.12], limestone_smooth: [0.86, 0.84, 0.8] } } /* grayish-pink tan brick over a pale base, tall arches on the second floor */, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2 } };
+const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 2, wall: 'terracotta_buff', baseFloors: 2 } /* (no arcade: building research 2, 807) */, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 5 }, 2525: { manner: 3, wall: 'brick', baseFloors: 1, bay: 3.6, tint: { brick: [0.86, 1.02, 1.12], limestone_smooth: [0.86, 0.84, 0.8] } } /* grayish-pink tan brick over a pale base, tall arches on the second floor */, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2, tint: { limestone: [1, 0.98, 0.94], limestone_smooth: [1, 0.98, 0.94] } } /* tan brick (below) over a white stone base */ };
 const TOWERS = [...TENDERLOIN_SETBACKS, CLINTON], STACKED = new Set(TOWERS.flatMap((q) => q.parts));
 for (const d of TOWERS) {
   const own = TENDERLOIN_FRONTS.filter((q) => d.parts.includes(q.id)), front: RowFront = { ...own.find((q) => q.id === d.id)!, faces: own.flatMap((q) => q.faces) }, { specs } = setbackSpecs(d, front, STYLE[d.id]);
@@ -98,13 +99,15 @@ for (const id of INNER) {
   const f = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(f).spec, xs = f.lots.flatMap((q) => [q[0], q[2]]), zs = f.lots.flatMap((q) => [q[1], q[3]]);
   AREA_BUILDINGS[`tl${id}_walls`] = { ...r, id: `tl${id}_walls`, faces: [], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, piers: undefined, seat: f.lots.map((q) => [q[0], q[1]]), roof: f.lots.map((q) => [q[0], q[1]]), cut: { ring: f.lots.flatMap((q) => [q[0], q[1]]), h: f.h }, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }; AREA_GROUPS[`t_in${id}`] = [`tl${id}_walls`];
 }
+/** bare side walls whose color is on record (research 1 and west, 1980s photographs); the others take one of the kit's tones */
+const SIDE: Record<number, V3> = { 1396: [0.33, 0.29, 0.24], 1485: [0.29, 0.26, 0.185], 2407: [0.33, 0.265, 0.19], 2182: [0.3, 0.27, 0.23], 133: [0.44, 0.43, 0.4], 2273: [0.36, 0.33, 0.28] };
 const whole = new Map<number, BuildingSpec>(), SHOP_BOARDS = new Map<string, ReturnType<typeof dressShops>>();
 for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   if (!READY.test(run)) continue; let prev: RowPrev | undefined, escapes = 0; const ids: string[] = [], built: { id: number; spec: BuildingSpec; i: number }[] = [];
   for (const [id, i] of list) {
     if (NOT_MINE.has(id) || STACKED.has(id) ) continue;
     let spec = whole.get(id);
-    if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? []), ...(RETURNS[id] ?? []).map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: true }))]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ describe(r.spec, id); repaint(r.spec, id); if (STRIPS.has(id)) strips(r.spec); entrances(r.spec); whole.set(id, (spec = r.spec)); }
+    if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? []), ...(RETURNS[id] ?? []).map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: true }))]; if (SIDE[id]) for (const w of r.spec.lots) w.tone = SIDE[id]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ describe(r.spec, id); repaint(r.spec, id); if (STRIPS.has(id)) strips(r.spec); entrances(r.spec); whole.set(id, (spec = r.spec)); }
     const f = spec.faces[i], pid = `tl${id}_${i}`;
     // fire escapes the kit only guesses (no description): never three houses in a row, and none on a front under 5 m; a whole row of them is a pattern, and each casts a thousand triangles
     if (f.fireEscape && !DESCRIBED[id] && (escapes >= 2 || Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) < 5)) delete f.fireEscape; escapes = f.fireEscape ? escapes + 1 : 0;
@@ -121,6 +124,7 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   for (const { id, spec, i } of built) { const p = eyeLevelPart(`tl${id}_${i}_eye`, spec, spec.faces[i], i ? [] : (spec.lots ?? []).filter((w) => w.fill), SHOP_BOARDS.get(`tl${id}_${i}`) ?? []); if (p) { p.seat = AREA_BUILDINGS[`tl${id}_${i}`].seat; AREA_BUILDINGS[p.id] = p; ids.push(p.id); } }
   for (const { id, spec, i } of built) if (PANELS[id] && (i === 0 || !built.some((q) => q.id === id && q.i === 0)) && !AREA_BUILDINGS[`tl${id}_panels`]) { const p = panelPart(`tl${id}_panels`, spec, id); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   for (const { id, spec, i } of built) if (STRIPS.has(id) && i === 0) { const p = stripPart(`tl${id}_strips`, spec, id); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
+  for (const { id, spec, i } of built) if (BAYS28[id] && i === 0) { const p = bayPart(`tl${id}_bay`, spec, id); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   const hung = boardsFor(run, built), g = SIGNS[run] ?? (hung.length ? { gameId: built[0].id, list: hung } : undefined); if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   for (const { id, spec, i } of built) if (i === 0) STACKS.forEach((q, n) => { if (q[0] !== id) return; const p = stackPart(id, spec, n); if (p) { AREA_BUILDINGS[p.id] = p; ids.push(p.id); } });
   const ad = ADS[run]; if (ad) { const p = signPart(`${run}_ad`, whole.get(ad.gameId)!.faces.flatMap((q) => [q.a, q.b]), ad.gameId, ad.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
