@@ -14,6 +14,7 @@ export interface FirstStartHost {
   store: Pick<Storage, 'getItem' | 'setItem'>;
   /** the opening picture */ card: HTMLElement | null;
   /** calls back at the next key, click or controller button; returns how to stop listening */ onKey(f: () => void): () => void;
+  /** the player wants less motion */ still?(): boolean;
   /** longest wait for the list itself, ms */ listMs?: number; skipMs?: number;
 }
 export class FirstStart {
@@ -23,13 +24,18 @@ export class FirstStart {
     if (!this.h.device) return; const list = await this.h.load().catch(() => null); if (!list?.pipes.length) { this.known(); return; }
     let had: string | null = null; try { had = this.h.store.getItem(MARK); } catch { /* storage blocked: every start is a first one, and a key ends it */ }
     this.first = had !== list.id; this.all = list.pipes.length; const undo = this.first ? this.show() : null; this.known();
-    try { this.held = await preparePipelines(this.h.device, list, { onProgress: (p) => { this.done = p.done + p.failed; this.line?.style.setProperty('transform', `scaleX(${this.done / this.all})`); } }); } finally { undo?.(); }
+    try { this.held = await preparePipelines(this.h.device, list, { onProgress: (p) => { this.done = p.done + p.failed; this.draw(); } }); } finally { undo?.(); }
     try { this.h.store.setItem(MARK, list.id); } catch { /* as above */ }
   }
-  private line: HTMLElement | null = null;
+  private line: HTMLElement | null = null; private count: HTMLElement | null = null;
+  /** the number is what is done; the line is on its way to the next step (two seconds long, index.html), unless motion is unwelcome */
+  private draw() {
+    if (this.count) this.count.textContent = `${this.done} of ${this.all}`;
+    this.line?.style.setProperty('transform', `scaleX(${Math.min(1, (this.done + (this.h.still?.() ? 0 : 0.9)) / this.all)})`);
+  }
   private show() {
     const c = this.h.card; if (!c) return () => undefined; const say = c.querySelector('span'); c.classList.add('first'); if (say) say.textContent = FIRST_WORDS;
-    this.line = c.querySelector('b'); let stop = () => {};
+    this.line = c.querySelector('b'); this.count = c.querySelector('em'); this.draw(); let stop = () => {};
     const t = setTimeout(() => { if (say) say.innerHTML = `${FIRST_WORDS}<br>${SKIP_WORDS}`; stop = this.h.onKey(this.go); }, this.h.skipMs ?? SKIP_MS);
     return () => { clearTimeout(t); stop(); };
   }

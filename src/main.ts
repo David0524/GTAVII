@@ -169,7 +169,7 @@ async function main() {
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio, { timestamps: tier.bench });
   // the shaders of a recorded list, from the first moment on and beside everything else (WebGPU; no list, nothing happens)
   const firstStart = new FirstStart({ device: backend === 'webgpu' && params.get('prepare') !== '0' ? (renderer as unknown as { backend: { device: PipelineDevice } }).backend.device : null,
-    load: () => readList(`${import.meta.env.BASE_URL}data/pipelines/${quality.name}.json.gz`), store: localStorage, card: document.getElementById('loading'), onKey: nextKey });
+    load: () => readList(`${import.meta.env.BASE_URL}data/pipelines/${quality.name}.json.gz`), store: localStorage, card: document.getElementById('loading'), onKey: nextKey, still: () => matchMedia('(prefers-reduced-motion: reduce)').matches });
   // P0 2026-12-17: in the main loop's render a new pipeline links without blocking (its object draws once linked, a frame
   // or a few later) instead of freezing the frame: the card, the warm passes, the opening and play alike. One-shot
   // renders elsewhere keep three's synchronous links. ?asynclink=hidden: only behind the title/veil/card and on warm
