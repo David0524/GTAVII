@@ -56,4 +56,10 @@ The shell comes beside step 1, small: a window, the game, a Windows package buil
 - **15 times lighter.** PERF's list ends at 2 to 2.7 times for the main thread. Step 5 goes further; how far is open.
 - Points 2 to 5 of section B are known methods, but the combination for this city is ours and unproven. Each has the old part to fall back on.
 
-**Question for you: yes to (1) and to step 1?**
+**Oversight's yes to (1) and step 1: December 25, 2026.** State of step 1: [STEP1.md](STEP1.md).
+
+## The Windows build has never started on Windows (December 30, 2026)
+It is built here (884 MB) and the same shell runs the game on Linux. What could check it for $0 without the owner's laptop, none of it set up:
+1. **Wine in this container.** No account, nothing leaves the machine. Shows whether the program, its files and the window start. Says little about graphics: Wine is not Windows. Can be tried any time.
+2. **A Windows machine of GitHub Actions.** Free for public repositories, and ours is public. Real Windows, but without a graphics card: shows that the game starts and draws through a software card, not how fast. Needs a workflow file in the repository, so it needs oversight's yes first.
+3. **Neither shows** a real graphics card, the Steam overlay or a gamepad on Windows. That needs a person with a gaming PC.
