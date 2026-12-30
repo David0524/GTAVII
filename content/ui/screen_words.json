@@ -1,0 +1,84 @@
+{
+ "_note": "Short words for the new screens (UI design, 30 Dec). Written by hand; no builder. {n} is a number, {name} a contact's own desk or service. The number in `max` is what fits.",
+ "payphone": {
+  "heading": "Payphone",
+  "dial": [
+   "10¢",
+   "a call"
+  ],
+  "callIn": "Call in: {name}",
+  "callInNames": {
+   "char.teddy_arce": "Corwin desk"
+  },
+  "waiting": "{n} waiting",
+  "max": 24
+ },
+ "paper": {
+  "number": "Yesterday's number",
+  "max": 18
+ },
+ "police": {
+  "levels": [
+   "The beat cop",
+   "Radio cars",
+   "Sector cars converging",
+   "Roadblocks",
+   "The whole precinct"
+  ],
+  "max": 22
+ },
+ "injury": {
+  "pattern": "{part} · {state}",
+  "states": {
+   "wound": "wounded",
+   "bruise": "bruised"
+  },
+  "max": 20
+ },
+ "camera": {
+  "left": "{n} exposures",
+  "leftOne": "1 exposure",
+  "leftNone": "Out of film",
+  "miss": {
+   "gone": "They're gone",
+   "frame": "Not in the picture",
+   "far": "Too far. Get closer",
+   "blocked": "Something's in the way"
+  },
+  "max": 24
+ },
+ "saves": {
+  "empty": "Slot {n} · Nothing yet",
+  "max": 24
+ },
+ "garage": [
+  {
+   "job": "AM/FM radio, police band",
+   "note": [
+    "Music, news, and what",
+    "they say about you"
+   ]
+  },
+  {
+   "job": "Heavy-duty shocks",
+   "note": [
+    "Takes potholes on Ninth",
+    "and keeps your fillings"
+   ]
+  },
+  {
+   "job": "Tune-up and new plugs",
+   "note": [
+    "Starts when asked,",
+    "not when begged"
+   ]
+  },
+  {
+   "job": "False floor in the trunk",
+   "note": [
+    "The spare tire has",
+    "always been that high"
+   ]
+  }
+ ]
+}
