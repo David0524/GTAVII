@@ -50,7 +50,7 @@ import { castEntries, speakerName } from './cinematics/content';
 import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
 import { HERO_BUILDINGS } from './world/exteriors/buildings';
-import { frontBoxes, frontOpen, frontPosts } from './world/frontSolids';
+import { frontBoxes, frontOpen, frontPosts, raisedAt } from './world/frontSolids';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
@@ -449,7 +449,7 @@ async function main() {
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
   /** The walkable surface at (x, z): kerb top on a sidewalk, asphalt in the road. `heightAt + SIDEWALK_H` put things
    *  15 cm in the air over every road. A short ray from just above the kerb, under awnings and car roofs. */
-  const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
+  const surfaceAt = (x: number, z: number) => { const up = raisedAt(x, z, heightAt); if (up !== null) return up; const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
   // the street under a cutscene's cast: the fixed city only (ground, kerbs, stoops), from knee height. surfaceAt also hits the
   // player's capsule and traffic, both hidden in a scene but still solid: Teddy stood 0.4 m up on the player, and Mayhew's feet
   // climbed an unseen car while he walked in the road
