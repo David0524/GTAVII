@@ -212,7 +212,7 @@ export class Atmosphere {
     this.hemi.intensity += 1.1 * blue + 1.4 * golden * day;
     if (nf) { const f = clearSkyFill(el); this.hemi.color.setRGB(...f.rgb); this.hemi.intensity = f.level * (this.envEnabled ? 0.7 : 1);
       // under 9 degrees the sun is measured against that sky, not by the day's level curve, which had it as good as set; from 14 on the curve holds
-      if (LOWSUN && moonUp <= 0.5 && el < 14) { const real = sunOverSky(el, this.clearAir) * f.level * lumOf(this.hemi.color) / Math.max(1e-4, lumOf(this.sun.color)); this.sun.intensity += (real - this.sun.intensity) * (1 - smooth(9, 14, el)); } }
+      if (LOWSUN && moonUp <= 0.5 && el < 14) { const r = sunOverSky(el, this.clearAir), real = r / Math.sqrt(1 + (r / 2.9) ** 2) /* the picture holds noon's sun to 3.7 times its sky, not 8: the low sun must stay under that and still rise */ * f.level * lumOf(this.hemi.color) / Math.max(1e-4, lumOf(this.sun.color)); this.sun.intensity += (real - this.sun.intensity) * (1 - smooth(9, 14, el)); } }
     // sky dome
     // (Tried higher turbidity/mie for a hazier noon: this sky model turns a saturated deep blue instead. Kept.)
     this.sky.turbidity.value = 6 + 4 * golden;

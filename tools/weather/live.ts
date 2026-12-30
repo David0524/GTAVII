@@ -13,5 +13,5 @@ const [date, time] = at.split('@'); await p.evaluate(([d, t]) => { const T = (wi
 await frames(30); await p.waitForFunction('!__T74.atmosphere.hdri || __T74.atmosphere.hdri.amount.value >= __T74.atmosphere.hdri.maxAmount - 0.01', undefined, { polling: 200 }); await frames(30);
 await p.waitForFunction('!__T74.gi || ((__T74.gi.slices = 9999), (__T74.gi.settled ?? __T74.gi.mix === 1))', undefined, { polling: 200 });
 for (const s of sets) { const i = s.indexOf('='), n = s.slice(0, i), r = await p.evaluate(`(() => { const T = __T74; return JSON.stringify((() => { ${s.slice(i + 1)} })()); })()`); await frames(4);
-  await p.setViewportSize({ width: 960, height: 540 }); await frames(5); await p.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 92 }); await p.setViewportSize({ width: 192, height: 108 }); console.log(n, r); }
+  await p.setViewportSize(/full=1/.test(extra) ? { width: 1920, height: 1080 } : { width: 960, height: 540 }); await frames(5); await p.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 92 }); await p.setViewportSize({ width: 192, height: 108 }); console.log(n, r); }
 await b.close(); close();
