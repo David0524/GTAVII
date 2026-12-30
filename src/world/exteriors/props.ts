@@ -17,6 +17,7 @@ import { IN_LIGHT, TUBES } from '../streets/standLamp';
 import { AREA_CLUTTER } from './areaClutter';
 import { SLICE_CLUTTER } from './curbClutter';
 import { GLYPHS } from './glyphs';
+import { stairRoof } from './subwayCovered';
 import { pavePool } from './facade';
 
 /** papers atlas tile (4×4): u0, v0 of tile k (row-major from the top), flipY-aware (v up) */
@@ -335,7 +336,7 @@ export function busstop(k: Kit, lod: 0 | 1 | 2) {
  *  with globes at the open end, enamel plates (SUBWAY / BMT 23 STREET). Local: the stair descends along −z from the
  *  open end at z = +L/2; the well is W across. The well itself is a dark plate on the sidewalk until engine cuts the
  *  ground (ENGINE_REQUESTS #7). */
-export function subway(k: Kit, lod: 0 | 1 | 2) {
+export function subway(k: Kit, lod: 0 | 1 | 2, covered = false) {
   const W = 1.7, L = 4.6, x0 = -W / 2 - 0.05, x1 = W / 2 + 0.05, z0 = -L / 2, z1 = L / 2, H = 1.0;
   // the well (contract with engine 7b: engine cuts the 1.7 × 4.6 m rect from the sidewalk and adds the colliders):
   // 14 risers of 0.19 m with 0.28 m treads, the top nosing at the open end z = +2.3, the last riser at z = −1.34;
@@ -509,6 +510,7 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
     for (let i = 0; i < posts; i++) { const t = i / (posts - 1), x = ax + (bx - ax) * t, z = az + (bz - az) * t; k.bar('paint', [x, 0, z], [x, H + 0.02, z], 0.06); if (lod === 0) k.lathe('paint', [x, H + 0.02, z], UP, ball(0.04, 6), 8, [false, false]); }
     if (lod === 0) { const pk = Math.floor(len / 0.13); for (let i = 1; i < pk; i++) { const t = i / pk; k.bar('paint', [ax + (bx - ax) * t, 0.12, az + (bz - az) * t], [ax + (bx - ax) * t, H, az + (bz - az) * t], 0.016); } }
   }
+  if (covered) { stairRoof(k, lod, W, L, letters); k.col = null; k.grime = 1; return; } // (its own bulbs and board: no globes, no 23rd St plates)
   // lamp posts at the open end, globes, plates on the closed end facing out and over the open end
   for (const sx of [-1, 1] as const) {
     const x = sx > 0 ? x1 : x0;
@@ -531,12 +533,14 @@ let subwayCut = false;
 export function setSubwayCut(on: boolean) { subwayCut = on; }
 export const STAIR = { risers: 14, rise: 0.19, tread: 0.28, width: 1.7, length: 4.6 };
 export const SLICE_SUBWAYS: [number, number, number][] = [[40.4, -43.6, 1.578 + Math.PI], [47.4, -17.4, 1.578 + Math.PI]];
+/** open stairs under a thin roof ('subwaycovered'): the same well, railing, cut and colliders as SLICE_SUBWAYS. Greeley Square's south end, where the city map has a brick house (3821) */
+export const COVERED_SUBWAYS: [number, number, number][] = [[-311.3, -757.6, 0]];
 // dropped: [27.0, -53.5, 0.284], the OSM node lands inside Broadway's carriageway (engine 7b: its hole cut the roadway)
 /** Distance (m) from a world point to the nearest subway stair footprint (the 1.7 × 4.6 m well plus its 5 cm railing);
  *  0 inside. Placement rule (oversight): benches and other furniture ≥ 1.2 m from it, nothing inside. */
 export function stairClearance(x: number, z: number): number {
   let best = Infinity;
-  for (const [sx, sz, yaw] of SLICE_SUBWAYS) {
+  for (const [sx, sz, yaw] of [...SLICE_SUBWAYS, ...COVERED_SUBWAYS]) {
     const c = Math.cos(yaw), s = Math.sin(yaw), dx = x - sx, dz = z - sz, lx = dx * c - dz * s, lz = dx * s + dz * c;
     best = Math.min(best, Math.hypot(Math.max(0, Math.abs(lx) - 0.9), Math.max(0, Math.abs(lz) - 2.35)));
   }
@@ -862,7 +866,7 @@ export function pennentrance(k: Kit, lod: 0 | 1 | 2) {
   k.col = null; k.grime = 1;
 }
 
-export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, cartons, bundles, crates, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, pennentrance, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway: (k, lod) => subway(k, lod), subwaycovered: (k, lod) => subway(k, lod, true), trashcan, bags, cartons, bundles, crates, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, pennentrance, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
 
 /** One-off fronts outside the slice, for engine to place once near them (y = interiors' door sill): Penn Station's 8th Ave
  *  doors in building 4188 (facing 8th Ave: local +z → (sin yaw, cos yaw)) */

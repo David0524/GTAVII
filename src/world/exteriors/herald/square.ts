@@ -12,6 +12,7 @@ import { letters, lettersWidth } from '../props';
 import { begin, inset, paint, rnd, showWindows, spread, type Front } from './mercys';
 import { MARBRIDGE_H, marbridgeShadow, marbridgeUpper } from './marbridge';
 import { BRICK, joints, letterBand, PODIUM, podiumBuild, podiumShadow, roofSpec, SHAFT_H, shaftBuild, shaftFaces, shaftShadow } from './mcalpin';
+import { letterGlow } from './letterGlow';
 import { canopyDress, hotelEntrance, luggageCart, RUN_D, RUN_W, runner } from './lobby';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
@@ -22,11 +23,9 @@ const NEON: V3 = [0.2, 0.52, 1.0], VEIN: V3 = [2.35, 2.93, 3.9], SMOKE: V3 = [0.
 const KP: P2[] = [[-391.94, -832.09], [-349.58, -832.1], [-346.09, -834.58], [-346.21, -861.96], [-348.17, -872.22], [-354.31, -888.33], [-359.87, -892.57], [-380.21, -892.17]];
 const KFRONT: Front = { top: 4.3, band: 4.4, name: null, letter: NEON, h: 0.5, canopy: "KRUMPETTE'S", store: 'krumpettes' };
 const K_ROOF = 41.6, K_TOP = 37.3 /* the ribs end here */, K_BASE = 6.2;
-/** grey-white marble slabs, about 42% before the street dirt, on the smooth set (its own brown divided out) */
-const WHITE: V3 = [2.0, 2.5, 3.4];
-/** the same marble on the stone set, which has a grain of its own */
-const MARBLE: V3 = [1.15, 1.67, 2.22];
-const cloud = (s: number, y: number) => 0.9 + 0.055 * Math.sin(s * 0.37 + Math.sin(y * 0.21) * 1.9) + 0.045 * Math.sin(y * 0.53 + s * 0.19 + 1.3) + 0.035 * Math.sin(s * 1.31 - y * 0.77) + 0.03 * Math.sin(y * 1.9 + s * 2.3);
+/** grey-white marble slabs, about 42% before the street dirt, on the stone set, which has a grain of its own */
+const MARBLE: V3 = [1.93, 2.2, 2.49], FOOT: V3 = [1.68, 1.91, 2.17]; // (neutral gray by daylight, measured in the game at 18:30 against the flat paint it replaces; at night the lamps mislead)
+const cloud = (s: number, y: number) => 0.9 + 0.07 * Math.sin(s * 0.37 + Math.sin(y * 0.21) * 1.9) + 0.045 * Math.sin(y * 0.53 + s * 0.19 + 1.3) + 0.05 * Math.sin(s * 1.31 - y * 0.77) + 0.045 * Math.sin(y * 1.9 + s * 2.3);
 /** the front as a color photograph of the Christmas season of 1974 shows it (Stoessel, on pleasantfamilyshopping.blogspot.com, 2012/12): a plain stone base
  *  with separate framed show windows, over it marble panels the height of the building with a narrow dark slot between each two, no window anywhere; the
  *  name small and blue, low on the wall, and once more upright at the corner */
@@ -36,8 +35,8 @@ function krumpettes(i: number) {
     if (part === 'distant') { k.col = [0.44, 0.43, 0.41]; k.uvMap = () => [0, -5]; k.wall('farwall', 0, len, -0.5, K_TOP + 0.35); k.col = [0.13, 0.165, 0.105]; k.wall('farwall', 0, len, K_TOP + 0.35, K_ROOF + 0.35); k.col = [0.2, 0.19, 0.18]; for (let s = 1.6; s < len - 0.4; s += 1.75) k.wall('farwall', s, s + 0.28, K_BASE, K_TOP - 0.4, 0.04); k.uvMap = null; k.col = null; return; }
     // the show windows: three metres of glass in a frame, blank stone between them
     const small = len < 5, n = small ? 0 : Math.max(1, Math.round((len - 1.2) / 5.4)), bays = Array.from({ length: n }, (_, q): [number, number] => { const c = ((q + 0.5) * len) / n; return [c - 1.95, c + 1.95]; });
-    showWindows(fr, len, bays, new Map(i === 2 ? [[Math.min(2, n - 1), 'plain' as const]] : i === 4 ? [[1, 'plain' as const]] : i === 6 ? [[1, 'plain' as const]] : []), WHITE, 'sash', KFRONT);
-    k.f = fr; paint(WHITE, 0.9); k.wall(M, 0, len, 4.35, K_BASE); if (lod < 2) { paint(SMOKE, 0.9); k.wall('paint', 0, len, 3.95, 3.985, 0.006); for (let s = 1.35; s < len; s += 2.7) k.wall('paint', s, s + 0.02, 3.985, K_BASE, 0.006); }
+    showWindows(fr, len, bays, new Map(i === 2 ? [[Math.min(2, n - 1), 'plain' as const]] : i === 4 ? [[1, 'plain' as const]] : i === 6 ? [[1, 'plain' as const]] : []), FOOT, 'stone', KFRONT);
+    k.f = fr; paint(FOOT, 0.9); { const n = lod === 2 ? 1 : Math.max(1, Math.round(len / 1.4)); for (let q = 0; q < n; q++) { const a = (q * len) / n, b = ((q + 1) * len) / n, g = (s: number, y: number) => 0.92 * cloud(i * 61 + s, y); k.wall('stone', a, b, 4.35, K_BASE, 0, [g(a, 4.35), g(b, 4.35), g(b, K_BASE), g(a, K_BASE)]); } } if (lod < 2) { paint(SMOKE, 0.9); k.wall('paint', 0, len, 3.95, 3.985, 0.006); for (let s = 1.35; s < len; s += 2.7) k.wall('paint', s, s + 0.02, 3.985, K_BASE, 0.006); }
     // panels of uneven width, the slots between them
     const D = lod === 2 ? 0.0 : -0.34, S = 0.27, cuts: number[] = [0]; while (cuts[cuts.length - 1] < len - 1.7) cuts.push(cuts[cuts.length - 1] + [1.45, 1.75, 1.6, 1.95][Math.floor(rnd() * 4)]); cuts[cuts.length - 1] = len; if (cuts.length > 2 && cuts[cuts.length - 1] - cuts[cuts.length - 2] < 0.9) cuts.splice(cuts.length - 2, 1);
     const broad = len < 15 ? [] : (i === 2 ? [0.3, 0.72] : [0.55]).map((f) => cuts.reduce((m, c, q) => (q && q < cuts.length - 1 && Math.abs(c - f * len) < Math.abs(cuts[m] - f * len) ? q : m), 1)), gap = (q: number) => (broad.includes(q) ? 0.92 : S); // a few slots a good deal wider (Christmas 1974 and a postcard of about 1969)
@@ -59,7 +58,7 @@ function krumpettes(i: number) {
     // the 1950s closed); how far it stood back is not known
     paint([0.13, 0.165, 0.105], 1); k.wall('roofkit', 0, len, K_TOP + 0.3, K_ROOF, 0, [0.7, 0.7, 1, 1]); if (lod < 2) for (let q = 0.45; q < len; q += 0.9) { paint([0.08, 0.1, 0.066], 1); k.box('roofkit', q - 0.025, q + 0.025, K_TOP + 0.35, K_ROOF, 0, 0.04, ['back', 'top', 'bottom']); } paint([0.15, 0.185, 0.12], 1); k.box('roofkit', -0.05, len + 0.05, K_ROOF, K_ROOF + 0.35, -0.4, 0.14, [], 1, 0.6);
     // the name in blue tubes: low on the long fronts, upright on a slim blade at the Broadway corner
-    if (len > 19) { paint([0.6, 0.86, 1.2], 1); letters(k, 'globe', "Krumpette's", i === 2 ? len * 0.3 : len / 2, 7.3, 0.13, 1.95, 0.07, lod, 0.03, GLYPHS_ITALIC); /* a flowing hand in pale blue tubes, as in the photograph */ if (lod < 2) { const c = i === 2 ? len * 0.3 : len / 2, W = 4.6; for (const [y0, y1] of [[4.45, 7.9], [7.9, 11.6]]) { k.rgb = [0.75, W, 1]; k.uvMap = (s, y) => [s - c, 0.55 + Math.abs(y - 7.9) * 0.62]; k.wall('pavespill', c - W - 2, c + W + 2, y0, y1, 0.07); } k.rgb = null; k.uvMap = null; } /* the tubes' light on the marble */ }
+    if (len > 19) { paint([0.6, 0.86, 1.2], 1); letters(k, 'globe', "Krumpette's", i === 2 ? len * 0.3 : len / 2, 7.3, 0.13, 1.95, 0.07, lod, 0.03, GLYPHS_ITALIC); /* a flowing hand in pale blue tubes, as in the photograph */ if (lod < 2) { const c = i === 2 ? len * 0.3 : len / 2, W = lettersWidth("Krumpette's", 1.95, 0.03, GLYPHS_ITALIC) / 2; letterGlow(k, { text: "Krumpette's", s: c, y: 7.3, h: 1.95, track: 0.03, G: GLYPHS_ITALIC }, [Math.max(0, c - W - 1.6), Math.min(len, c + W + 1.6), 5.3, 11.2], 0.075, 0.34, [0.014, 0.03, 0.05], lod ? 0.42 : 0.24); } /* the tubes' light on the marble */ }
     if (i === 5) { const s = len / 2, y0 = 4.9, y1 = 11.6; for (const sd of [1, -1]) { const at = k.w(s + sd * 0.13, 0, sd > 0 ? 1.15 : 0.25), keep = k.f; k.f = { ox: at[0], oy: keep.oy, oz: at[2], tx: -sd * keep.nx, tz: -sd * keep.nz, nx: sd * keep.tx, nz: sd * keep.tz }; paint(NEON, 1); [...'KRUMPETTE', "'S"].forEach((c, q) => letters(k, 'globe', c, 0.45, y1 - 0.75 - q * 0.62, 0.012, 0.46, 0.04, 2)); k.f = keep; } paint(SMOKE, 1); k.box('paint', s - 0.13, s + 0.13, y0, y1, 0.25, 1.15, [], 1, 0.8); }
     paint(null, 1);
   };
@@ -144,6 +143,8 @@ function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   k.resetState();
 }
 const FL_ROD = 3.38;
+/** the corner store's name, content/brands.json brand.bland_clothes: drawn letter by letter from this, and it may still change (narrative) */
+const CLOTHIER = 'BLAND CLOTHES';
 /** the canopy's bulbs, lit at noon too: brighter than any white paint in the shade */
 const BULB: V3 = [3.1, 2.3, 1.25];
 /** the vertical sign at the Broadway corner and the bronze canopy */
@@ -159,13 +160,13 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     let y = y1 - 0.5; [...'MCALPIN'].forEach((c, i) => { const h = i === 1 ? 1.6 : HH, w = i === 1 ? 1.5 : W; y -= h; for (const line of LINES[c]) for (let q = 0; q + 1 < line.length; q++) { const [a, b] = [line[q], line[q + 1]].map(([u, v]): P2 => [(W - w) / 2 + 0.14 + u * (w - 0.28), y + 0.14 + v * (h - 0.28)]);
       // (each side is drawn toward its own street only: seen from behind, one set of letters cluttered the other)
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, strip = (m: MatKey, w: number, d: number) => { const h = w / 2, p = (e: P2, along: number, across: number): V3 => [e[0] + ux * along - uy * across, e[1] + uy * along + ux * across, d]; k.poly(m, [p(a, -h, -h), p(b, h, -h), p(b, h, h), p(a, -h, h)], [0, 0, 1]); };
-      paint(CAN, 1); strip('roofkit', 0.4, 0.1); if (lod < 2) { k.col = GAS; k.uvMap = () => [0, 2500]; strip('globe', 0.13, 0.16); k.uvMap = null; } } y -= GAP; last = y; });
+      paint(CAN, 1); strip('roofkit', 0.56, 0.1); if (lod < 2) { k.col = GAS; k.uvMap = () => [0, 2500]; strip('globe', 0.25, 0.16); k.uvMap = null; } } y -= GAP; last = y; });
   }
   k.f = fr; if (lod < 2) { paint([0.05, 0.046, 0.042], 0.9); for (const d of [out - W + 0.1, out - 0.1]) k.bar('iron', [s, last + 0.3, d], [s, y1, d], 0.06); // two pipes carry them, a rod and two stays at each floor
     for (let y = last + 0.5; y < y1; y += FL_ROD) { k.bar('iron', [s, y, 0], [s, y, out - 0.1], 0.045); for (const e of [-1.5, 1.5]) k.bar('iron', [s + e, y + 0.9, 0], [s, y, out * 0.7], 0.03); }
     k.bar('iron', [s, y1 + 1.3, 0], [s, y1 + 1.3, out - 0.2], 0.07); k.bar('iron', [s, y1 + 1.3, out - 0.2], [s, y1 + 0.75, out - 0.2], 0.06); k.lathe('roofkit', [s, y1 + 0.45, out - 0.2], [0, 1, 0], [[0.3, 0], [0.26, 0.12], [0.08, 0.32]], lod ? 6 : 10, [false, true]); } // the lamp bracket over them
   k.resetState();
-  letterBand(k, 22, 0.35, 15.4, "BLAND CLOTHES", lod); { const q = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = q.fr; letterBand(k, q.L, q.L - 13.2, q.L - 0.35, "BLAND CLOTHES", lod); }
+  letterBand(k, 22, 0.35, 15.4, CLOTHIER, lod); { const q = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = q.fr; letterBand(k, q.L, q.L - 13.2, q.L - 0.35, CLOTHIER, lod); }
   shopBand(k, oy, lod, t);
   const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); joints(k, 0.02, 3.74, 0.1025, () => [[ENT0 - 0.02, ENT0 + 0.75], [ENT1 - 0.75, ENT1 + 0.02]], lod, 0.62, 9); paint([0.05, 0.036, 0.022], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
   if (lod < 2) canopyDress(k, c, lod);
