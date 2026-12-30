@@ -672,7 +672,7 @@ walkEdges = walkEdges.map((e) => {
     const n = end ? e.b : e.a, N = walkNodes[n]; if (deg[n] !== 1 || e.kind !== WalkKind.Sidewalk || Math.hypot(e.pts[e.pts.length - 2] - e.pts[0], e.pts[e.pts.length - 1] - e.pts[1]) < 8) continue;
     let to = -1, bd = 3; walkNodes.forEach((M, m) => { const d = Math.hypot(M.x - N.x, M.z - N.z); if (m !== n && deg[m] > 0 && d < bd && m !== e.a && m !== e.b) { let ok = true; for (let t = 0; t <= 1; t += 0.1) if (!okPoint(N.x + (M.x - N.x) * t, N.z + (M.z - N.z) * t)) ok = false; if (ok) { bd = d; to = m; } } });
     if (to < 0) continue;
-    const P = e.pts, k = P.length; if (end) { e.b = to; P[k - 2] = walkNodes[to].x; P[k - 1] = walkNodes[to].z; } else { e.a = to; P[0] = walkNodes[to].x; P[1] = walkNodes[to].z; }
+    const P = e.pts; const M = [walkNodes[to].x, walkNodes[to].z]; if (end) { e.b = to; e.pts = new Float32Array([...P, ...M]); } else { e.a = to; e.pts = new Float32Array([...M, ...P]); } // (a short last leg, not the whole line turned)
     deg[n]--; deg[to]++; joined++;
   } });
   log(`sidewalks joined at a block's tip: ${joined}`);
@@ -694,17 +694,17 @@ walkEdges = walkEdges.map((e) => {
   walkNodes.length = 0; walkNodes.push(...nn);
   log(`walk graph: ${walkNodes.length} nodes, ${walkEdges.length} edges (${walkEdges.filter((e) => e.kind === WalkKind.Crosswalk).length} crosswalks); dropped ${badNodes} bad corners, ${badEdges} sidewalk edges crossing buildings/road, ${before - walkEdges.length} outside main component`);
 }
-// crosswalk ends moved onto the sidewalk: an end stands a full step (0.9 m) behind the curb, so whoever comes over is on the sidewalk by then
+// crosswalk ends moved onto the sidewalk: an end stands a full step (0.9 m and a little) behind the curb, so whoever comes over is on the sidewalk by then
 // (sim: onRoad). A few corners sat 5 to 60 cm short of that.
 {
-  const STEP = 0.95, road = (x: number, z: number) => onRoad.has(x, z) || onRoad.has(Math.round(x * 10) / 10, Math.round(z * 10) / 10), moved = new Set<number>();
+  const STEP = 1.15, road = (x: number, z: number) => onRoad.has(x, z) || onRoad.has(Math.round(x * 10) / 10, Math.round(z * 10) / 10), moved = new Set<number>();
   for (let pass = 0; pass < 3; pass++) for (const e of walkEdges) {
     if (e.kind !== WalkKind.Crosswalk) continue;
     for (const [n, m] of [[e.a, e.b], [e.b, e.a]]) {
       const A = walkNodes[n], B = walkNodes[m], L = Math.hypot(B.x - A.x, B.z - A.z); if (L < 3) continue;
       const ux = (B.x - A.x) / L, uz = (B.z - A.z) / L; let d = 0; const wet = (q: number) => [-e.half, 0, e.half].some((l) => road(A.x + ux * q - uz * l, A.z + uz * q + ux * l)); while (d < STEP && !wet(d)) d += 0.05;
       if (d >= STEP) continue;
-      const x = A.x - ux * (STEP - d), z = A.z - uz * (STEP - d); if (road(x, z) || inBuilding.has(x, z)) continue;
+      const x = A.x - ux * (STEP - d), z = A.z - uz * (STEP - d); if (road(x, z) || inBuilding.has(x, z)) { if (process.env.DBG) console.log('END NOT MOVED', A.x.toFixed(1), A.z.toFixed(1), 'd', d.toFixed(2), 'half', e.half, 'to', x.toFixed(1), z.toFixed(1), road(x, z), inBuilding.has(x, z)); continue; }
       A.x = x; A.z = z; moved.add(n);
       for (const q of walkEdges) { const P = q.pts, k = P.length; if (q.a === n) { P[0] = x; P[1] = z; } if (q.b === n) { P[k - 2] = x; P[k - 1] = z; } }
     }

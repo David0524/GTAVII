@@ -30,7 +30,7 @@ export interface Vehicle {
   /** generic destination routing (player cab rides) */
   dest: { x: number; z: number } | null;
   /** player cab ride: pickup -> waiting -> riding -> arrived */
-  ride: { phase: 'pickup' | 'waiting' | 'riding' | 'arrived'; t: number; way?: CabWay } | null;
+  ride: { phase: 'pickup' | 'waiting' | 'riding' | 'arrived'; t: number; way?: CabWay; /** called by a hotel for its door */ house?: boolean } | null;
   /** service vehicles: next timed stop / chime; special role (street sweeper) */
   svcT: number; svcRole: string;
   x: number; z: number; yaw: number; px: number; pz: number; pyaw: number;
@@ -137,7 +137,7 @@ export interface Ped {
   /** reactions (react.ts): which one ('' none), its beat, who they're gathered round; what they react to; until when they're shaken / won't take
    *  notice of a gun again / have told someone; when they last started; a dive's sideways speed */
   /** what shook them last: shot | punch | gun | car */ why: string;
-  rk: string; rp: number; rq: number; srcX: number; srcZ: number; shakenT: number; gunT: number; toldT: number; startT: number; diveV: number;
+  rk: string; rp: number; rq: number; srcX: number; srcZ: number; shakenT: number; gunT: number; toldT: number; startT: number; diveV: number; /** the same along the sidewalk (a car that comes across it) */ diveS: number;
   /** knocked down at a run: the speed they went down at (0: not sliding), and for how long so far */ slideV: number; slideT: number;
 }
 
@@ -225,6 +225,7 @@ export interface SimCore {
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
   /** a march up a street (march.ts), while there is one */ march?: import('./march').March;
+  /** hotel doors (hotel.ts) */ hotels?: import('./hotel').Hotels;
   /** people's reactions (react.ts) */ react?: import('./react').Reactions;
   /** a wind gust round a corner (park.ts: the Flatiron prow): walkers within r slow into it (dx, dz: the way it blows), k 0..1 */
   gust?: { x: number; z: number; r: number; dx: number; dz: number; k: number } | null;

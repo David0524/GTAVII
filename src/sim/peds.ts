@@ -189,7 +189,7 @@ export function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
     } else {
       const sw = onSidewalk(S, p.x + mx, p.z + mz), x = sw[0], z = sw[1];
       if (Number.isNaN(x)) return;
-      if (p.state === 'free' && hyp(x - p.x, z - p.z) > hyp(mx, mz) + 0.3) { if (!inSolid(S, p.x + mx, p.z + mz)) { p.x += mx; p.z += mz; } return; } // (out behind a car or in a doorway, on their way back: a brush doesn't set them down on the sidewalk)
+      if (p.state === 'free' && hyp(x - p.x, z - p.z) > hyp(mx, mz) + 0.3) { if (!inSolid(S, p.x + mx, p.z + mz) && (p.onRoad || !roadway(S, p.x + mx, p.z + mz))) { p.x += mx; p.z += mz; } return; } // (out behind a car or in a doorway, on their way back: a brush doesn't set them down on the sidewalk)
       p.x = x; p.z = z;
       if (p.state === 'free' && !p.jaywalking && p.rk !== 'gather') { const sw = onSidewalk(S, p.tx + mx, p.tz + mz), tx = sw[0], tz = sw[1]; if (!Number.isNaN(tx)) { p.tx = tx; p.tz = tz; } } // two stepping to one point: give them two (a place in a ring stays: pushed along, it ended on the one lying there)
     }
@@ -293,7 +293,7 @@ function newPed(S: SimCore, arch: ArchetypeRt, edge: number, s: number): Ped {
     laneF: undefined, hug: undefined, space: 0.6, latGoalT: -1, mate: undefined, mateSide: undefined, mates: undefined, grpNode: undefined, grpEdge: undefined,
     crowded: false, kerbT: 0, jamT: 0, wideT: 0, got: 0, wx: 0, wz: 0, turnTo: undefined, turnNode: undefined, detourV: undefined, detourT: undefined, castId: undefined, scriptId: undefined, regular: undefined, bench: undefined, directions: undefined, door: undefined, incidentCar: undefined, walkFrom: undefined, slotS: -1, slotLat: 0, leanS: -1, leanL: 0, crossNext: -1, yOff: undefined, bumpCd: undefined, bumpPrev: undefined, bumpResponse: undefined,
     umb: umbrellaAt(S.nextId - 1), vendor: undefined, carry: undefined, carryUntil: undefined, buyCd: undefined, memKind: undefined, memT: undefined, greetCd: undefined, grudge: undefined, grudgeT: undefined, forgive: undefined,
-    rk: '', why: '', rp: 0, rq: -1, srcX: 0.5, srcZ: 0.5, shakenT: -1.5, gunT: -1.5, toldT: -1.5, startT: -1e9, diveV: 0.5,
+    rk: '', why: '', rp: 0, rq: -1, srcX: 0.5, srcZ: 0.5, shakenT: -1.5, gunT: -1.5, toldT: -1.5, startT: -1e9, diveV: 0.5, diveS: 0.5,
     lodN: 0, lodT: 0, eyesT: -1, shunT: -1e9, vi: 0, slideV: 0, slideT: 0, goHold: 0, faceYaw: undefined, stool: false, cutTurn: undefined, yawGoal: undefined, deliverV: undefined, roadLeg: false, kx: undefined, kz: undefined, // (set later in some lives: declared here, or each new order of them is a new hidden class and the hot loops go megamorphic: every number read then boxes)
   };
   // where across the sidewalk: slow walkers browse along the shop windows, a few keep to the kerb, the rest keep
@@ -1412,10 +1412,10 @@ function stepWaitCross(S: SimCore, p: Ped, every: number) {
   PW[0] = p.timer; const clear = trafficClearForCrosswalk(S, p.toEdge, walkSig); // (the wait through PW: a number argument is boxed)
   let go = clear && (!sig || walkSig && net.walkElapsed(N.owner, N.arm, S) >= stepOff(p.id)); // (each their own moment to step off when the Walk comes up, half of them within 1.3 s, the last after 4: a kerb crowd doesn't move as one into the one coming the other way)
   if (p.goal?.dash) go = dashClear(S, p.toEdge);
+  else if (!go && sig && p.timer > 2 && p.shakenT > S.t && S.react?.closeBy(p) && (PW[0] = p.timer, trafficClearForCrosswalk(S, p.toEdge, true))) { go = true; p.jaywalking = true; S.stats.jaywalks++; } // (shots a few steps away: across between the cars, before whatever can still stop)
   else if (!go && clear && sig && p.jayCd <= 0) {
     p.jayCd = 1;
-    const scared = p.shakenT > S.t && !!S.react?.closeBy(p); // (shots just now, a few steps away: over in the first gap, light or no light)
-    if (scared || S.rng.chance(p.arch.jaywalk * 0.12 * (S.weather === 'rain' ? 1.5 : 1)) && !copNear(S, p.x, p.z)) { go = true; p.jaywalking = true; S.stats.jaywalks++; S.emit('jaywalk', { id: p.id, x: p.x, z: p.z }); }
+    if (S.rng.chance(p.arch.jaywalk * 0.12 * (S.weather === 'rain' ? 1.5 : 1)) && !copNear(S, p.x, p.z)) { go = true; p.jaywalking = true; S.stats.jaywalks++; S.emit('jaywalk', { id: p.id, x: p.x, z: p.z }); }
   }
   // someone on an urgent errand (sent by gameplay, a cop on a call) doesn't stand through a whole red: a few seconds,
   // then over when there's a clear gap (no car moving within 35 m on the approach, none turning across), as jaywalkers do

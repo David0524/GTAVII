@@ -292,7 +292,7 @@ export class Vendors {
     let toKerbYaw = Math.atan2(-(cx - vx), -(cz - vz));
     let cyaw = Math.atan2(-dx, -dz);
     // A cart as vehicles built it: its seller at the curb behind it, its customers on the sidewalk before it (local +x to them)
-    const wide = def.kerbside ? undefined : PROP_W[def.prop ?? ''], cart = wide !== undefined;
+    const wide = def.kerbside ? undefined : PROP_W[def.prop ?? ''], cart = wide !== undefined && kl0(pathOff, wide) + wide / 2 + 0.45 <= (kerb < 0 ? -net.walkLo[sp.edge] : net.walkHi[sp.edge]) + 0.1; // (where the curb comes in along the block he'd stand in the road: the old way round, he on the wall's side)
     if (cart) {
       const k = kl0(pathOff, wide), at = k + wide / 2 + 0.45; // (he stands half a meter from the curb)
       cx = tmp[0] - dz * kerb * k; cz = tmp[1] + dx * kerb * k; vx = tmp[0] - dz * kerb * at; vz = tmp[1] + dx * kerb * at;

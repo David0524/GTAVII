@@ -32,6 +32,7 @@ import { Scenes, type Scene } from './scenes';
 import { Freight, type HallChair, type Bay, type RackView } from './freight';
 import { Marquees, type Marquee } from './marquees';
 import { Strip } from './strip';
+import { Hotels } from './hotel';
 import { Memory, MEM_KINDS, type MemKind, type PlayerLook } from './memory';
 import { Incidents } from './incidents';
 import { Horses } from './horse';
@@ -233,6 +234,8 @@ export class Simulation {
   marquees!: Marquees;
   /** Eighth Avenue and Times Square's corner by the hour (strip.ts, content/strip_hours.json) */
   strip!: Strip;
+  /** a big hotel's door: doorman, cab, guests with luggage (hotel.ts) */
+  hotels!: Hotels;
   fares!: Fares;
   /** Freight entrances of the loft buildings (freight.ts): exteriors' content/exteriors/loading_bays.json `bays`. None: no racks. */
   /** `chairs` (the same file's): the freight operator's seat just inside an open hall; someone sits there through the working day */
@@ -325,7 +328,7 @@ export class Simulation {
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
     this.park = new ParkLife(core, (id) => this.wild.leash(id));
     core.deliveryArrived = (p) => driverArrived(core, p);
-    this.fares = new Fares(core); this.marquees = new Marquees(core); this.strip = new Strip(core); this.freight = new Freight(core); this.freight.setBays(this.bayList); this.freight.chairs = this.hallChairs; this.freight.weekday = this.calWeekday;
+    this.fares = new Fares(core); this.marquees = new Marquees(core); this.strip = new Strip(core); this.hotels = core.hotels = new Hotels(core); this.freight = new Freight(core); this.freight.setBays(this.bayList); this.freight.chairs = this.hallChairs; this.freight.weekday = this.calWeekday;
     this.linger = new Linger(core); this.linger.doorNear = (x, z) => this.doors.near(x, z, 1.6); core.lingerArrived = (p) => this.linger.arrived(p);
     core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
     if (this.pendingBenches) this.park.setBenches(this.pendingBenches);
@@ -443,7 +446,7 @@ export class Simulation {
     this.incidents.step(h);
     lap('incidents');
     this.scenarios.step(h); this.scenes.step();
-    this.fares.step(); this.marquees.step(); this.strip.step(); this.linger.step(); this.freight.step(h); S.march?.step(h);
+    this.fares.step(); this.marquees.step(); this.strip.step(); this.hotels.step(); this.linger.step(); this.freight.step(h); S.march?.step(h);
     lap('scenarios');
     this.despawnFar();
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);

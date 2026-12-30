@@ -559,7 +559,7 @@ function canEnter(S: SimCore, v: Vehicle): string {
   // safety net for junctions whose geometry the build step's conflict zones miss: a body on my path
   if (pathObstructed(S, v, c) || gutterTurnBlocked(S, v, c)) return 'box';
   // don't block the box: room on the exit lane (siren units go: traffic makes way for them)
-  if (!v.force && !v.cop?.siren) {
+  if (!v.force && (!v.cop?.siren || net.len[out] < v.len + 9)) { // (nor a fire truck where the street ahead is a stub shorter than it: its tail would stand in the crossing)
     let room = roomFrom(S, out, net.len[c] / 5 + (v.v < 2 ? 2.5 : 1));
 // whoever is still crossing ahead of me on my way takes their share of it; behind one that's rolling I follow on across (waiting
     // at the line for each car to clear the junction let one through every 4.5 s of green, where a street manages one every 2)
@@ -1432,8 +1432,10 @@ function contact(S: SimCore, v: Vehicle, a: SimCore['actors'][number], cooldown:
   const key = `${v.id}:${a.id}`;
   if ((cooldown.get(key) ?? -1) > S.t) return;
   const rel = hyp(a.vx - fx * v.v, a.vz - fz * v.v);
-  if (ahead < v.len / 2 + a.radius && side < v.wid / 2 + a.radius) {
-    S.emit('collision', { vehicle: v.id, actor: a.id, x: v.x, z: v.z, speed: rel }); cooldown.set(key, S.t + 2);
+  // somebody on foot (over 1.2 it is a car) is no wider than he is, however wide a berth the drivers are asked to give him: a car that went by a metre off had run him down (M10)
+  const r = a.radius <= 1.2 ? Math.min(a.radius, 0.45) : a.radius;
+  if (ahead < v.len / 2 + r && side < v.wid / 2 + r) {
+    S.emit('collision', { vehicle: v.id, actor: a.id, x: v.x, z: v.z, speed: rel, own: Math.abs(v.v) }); cooldown.set(key, S.t + 2);
     honk(S, v, 'collision', 1);
   } else if (rel > 5) {
     S.emit('nearMiss', { vehicle: v.id, actor: a.id, x: v.x, z: v.z, speed: rel }); cooldown.set(key, S.t + 3);
