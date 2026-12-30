@@ -51,6 +51,11 @@ Not drawn yet: the church at W 28th and Ninth (4849 to 4852, the engine's own sh
 `w23rest.ts`: the rest of W 23rd, 312 to 368 and 130 to 134 on the south side, 165 to 115 on the north, with the church. Not drawn: 137-153 (its building opened in 1980; 1917 / 920173 should leave the map), the plain houses without a record,
 and those too high on the map (LOWER_IN for 136-140; 124-128, 322-324, 336, 350-352, 204). 252 Seventh (the Veterans Administration, 5669 and 5663) is a guess but for outline, height and use: two photo sets of 1973 at NYU are still to be seen.
 
+## Side streets (12-30)
+`side.ts` builds 409 houses of W 21st to W 27th (and W 23rd west of Ninth) from one table, `side_houses.json`, which `tools/exteriors/chelsea/side.py` and `side_faces.ts` write from building research 2's records and the city data. Each row says what the record
+leaves open (`guess`: wall 49, bays about 300, crown about 130 of them). Shops are the kit's, without names. Not in it: houses with a front of their own, shapes of their own (chapels, garages), and those whose height on the map does not fit (chelsea_side_left.txt).
+The stoops stand up to 1.9 m on the walk and have no collision yet. To write the table again: `git fetch`, then the two commands at the head of `side.py`; do it after every new map.
+
 ## Names (12-30)
 `names.ts` hangs narrative's boards from content/signs_chelsea.json (its copy here is narrative's file, change it there): by game id, wall and first bay. A house in that file carries no stock board.
 Without names: 228 to 240 Seventh, 695, 711, 725 and 727 Sixth, the low row 6379, most of Eighth and Ninth from W 27th.
