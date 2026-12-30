@@ -77,3 +77,15 @@ young), Teddy and Nick (`?ictleads`) are done so. Next: Rita, Mi-sook, Ostrow.
 - **Sheen by day** (`skinLighting.ts`, look critic's find): 3.2% facing, from where the reflection points. `?nosheen`, `window.__sheen`.
 - **Mouth timing from the voice** (`tools/faces/lips.mjs`, checked by `sync.ts`): needs audio's sound lengths for all lines. **Acting** (`src/cinematics/acting.ts`): brows, lids, blinks, nods and breath from each line's words and emotion; the scene's own gaze always wins.
 - Open: WebGPU, Low, hands, beards, Mei-lin's neck, passers-by in a real street, Odessa with the sheen.
+
+## Round of 25 to 30 December: Nick (boards 3, 4) and Delphine (boards 1, 2)
+
+- **Neck**: two cords, a hollow in front of each, a man's Adam's apple, age bands and lines (`face/neck.ts`, `?plainneck`); the body's coarse throat and chest halved twice for the cast, once for passers-by near you (`build/neckDense.ts`, `?coarseneck`), normals eased.
+- **The jaw line is measured on each head** (`chinDrop`): chins end 100 to 151 mm under the eyes; 110 was used for all, so jaw shade, beard and cords began across many men's chins.
+- **Head and body meet over 26 mm**, not 65: chin, throat and beard keep their skin (`?longfade`). Plain skin over the painted crop no longer reaches down the forehead (`?bare0`).
+- **Lips**: the colour runs to the corners and fades (it broke off at three quarters, like a tongue). All 39 heads and the pool.
+- **Eyes**: lids follow a raised gaze; the hairline loop round the lashes is gone (edge pixels read past the card).
+- **Women**: new `woman` sculpt (ears, jaw, nose, chin, brow ridge, cheekbones), Delphine 1, the other eleven 0.7. Claudette older. Delphine's brows parted into hairs (`browHair`).
+- **Low sun**: softer, less red edge of light on deep skin; body skin gets no direct light at the very edge of its own shade (`?facets`).
+- **Passers-by**: glasses about 1 man in 4, 1 woman in 6 (crowd chooses who), lenses 46 to 56 mm.
+- **Open**: faces dark in open shade (asked baked light for numbers); WebGPU, Low and measured costs not checked since these changes.
