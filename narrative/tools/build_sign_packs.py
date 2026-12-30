@@ -626,6 +626,12 @@ nuts|HOT CASHEW HARRIET|SHE ROASTS. YOU PAY|copper kettle in the window, steam
 records|SPIN CYCLE RECORDS|NOW PLAYING: TOO LOUD|speaker over the door
 books|BACK ROOM BOOKS|ADULTS ONLY. THE FRONT IS COOKBOOKS|painted-over glass, a plain card
 juice_stand|THE LONG STRAW|COCONUT 30¢. NO COCONUTS SEEN|a counter open to the street, paper palm trees
+burlesk_house|LAST GLOVE|LIVE ON STAGE · IT TAKES HOURS|1555 Broadway (game house 920210), live burlesque; upright sign BURLESK. Bulbs round the name, letters and a long glove in neon, no figure
+five_and_ten_square|SMALL CHANGE|5 · 10 · 25 · IT ADDS UP|1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten
+dead_shoe_store|WELL HEELED|GONE. LETTERS STAYED|game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the first E fallen off
+shoe_corner|LOOSE LACES|PAIRS $9.95. SINGLES, ASK|1552 Broadway, W 46th St corner, under the champagne sign (game house 920203), blue neon
+savings_corner|MATTRESS SAVINGS BANK|NOW WITHOUT THE LUMPS. 5 1/4%|1568 Broadway, W 47th St corner (game house 920214), bronze capitals on stone
+cuckoo_house|HALF PAST VEAL|SCHNITZEL · BEER · CLOCK|1551 Broadway's side on W 46th St (game house 920209): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late
 wall poster
 lost_dog_act|MISSING: ONE DOG ACT/4 POODLES, 1 LADDER/ASK AT STAGE DOOR|hand-lettered, taped|on hoardings and stage doors
 revival_bill|THE BUTLER'S OTHER WIFE/A PLAY IN THREE ACTS/STAY FOR TWO|two-color window card|on hoardings

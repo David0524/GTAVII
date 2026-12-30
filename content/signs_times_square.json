@@ -581,6 +581,66 @@
       "look": "a counter open to the street, paper palm trees"
     },
     {
+      "id": "square.burlesk_house",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "LAST GLOVE"
+      ],
+      "small": "LIVE ON STAGE · IT TAKES HOURS",
+      "look": "1555 Broadway (game house 920210), live burlesque; upright sign BURLESK. Bulbs round the name, letters and a long glove in neon, no figure"
+    },
+    {
+      "id": "square.five_and_ten_square",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "SMALL CHANGE"
+      ],
+      "small": "5 · 10 · 25 · IT ADDS UP",
+      "look": "1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten"
+    },
+    {
+      "id": "square.dead_shoe_store",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "WELL HEELED"
+      ],
+      "small": "GONE. LETTERS STAYED",
+      "look": "game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the first E fallen off"
+    },
+    {
+      "id": "square.shoe_corner",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "LOOSE LACES"
+      ],
+      "small": "PAIRS $9.95. SINGLES, ASK",
+      "look": "1552 Broadway, W 46th St corner, under the champagne sign (game house 920203), blue neon"
+    },
+    {
+      "id": "square.savings_corner",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "MATTRESS SAVINGS BANK"
+      ],
+      "small": "NOW WITHOUT THE LUMPS. 5 1/4%",
+      "look": "1568 Broadway, W 47th St corner (game house 920214), bronze capitals on stone"
+    },
+    {
+      "id": "square.cuckoo_house",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "HALF PAST VEAL"
+      ],
+      "small": "SCHNITZEL · BEER · CLOCK",
+      "look": "1551 Broadway's side on W 46th St (game house 920209): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late"
+    },
+    {
       "id": "square.lost_dog_act",
       "kind": "wall poster",
       "height": "hoardings, doors and boarded fronts",
