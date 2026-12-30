@@ -274,3 +274,10 @@ test('his back to a wall, and spoken to from beside it: off the wall and round t
   const beside = await run(0.2, 1.8); assert.ok(Math.abs(beside.y0 + Math.PI / 2) < 0.1, `leans: ${beside.y0}`); assert.deepEqual(beside.stopped, ['lean_wall']); assert.ok(beside.off < 0.2, `turned to him, ${beside.off}`);
   const front = await run(-1.8, 0.3); assert.deepEqual(front.stopped, [], 'from the front he stays as he is');
 });
+
+test('switched to in a big room: not at the newsstand\'s booth, nor where there is no floor, but at the next place (M32, Delphine in Penn Station)', async () => {
+  const r = rig([{ role: 'counterman', x: 8, y: 0.15, z: 0, yaw: 0, booth: true }, { role: 'browser', x: 30, y: 0.15, z: 0, yaw: 0 }, { role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }]);
+  assert.equal(r.s.leadSpot('interior.penn', 'char.delphine_moore'), null, 'not built yet'); r.w.built = r.w.inside = true;
+  const q = r.s.leadSpot('interior.penn', 'char.delphine_moore')!; assert.ok(q, 'she has a place'); assert.ok(Math.hypot(q.x - 8, q.z - 20) < 3); assert.equal(q.yaw, 1);
+  const own = rig([{ role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }, { role: 'nick_desk', x: 8, y: 0.15, z: 0, yaw: 2 }]); own.w.built = own.w.inside = true; assert.ok(Math.abs(own.s.leadSpot('interior.x', 'char.nick_varelas')!.z) < 3, 'his own first');
+});
