@@ -164,7 +164,10 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     if (m.photo) {
       // the skin flares a centimetre toward each wheel opening
       let fl = 0; for (const a of axles) fl = Math.max(fl, 1 - smooth(archR, archR + 0.09, Math.hypot(s - a.s, Math.max(0, y - R))));
-      return hw * pw(photoSide(y0, yb, Math.min(m.photo.line, yb - 0.05)), y) + 0.009 * fl;
+      const line = Math.min(m.photo.line, yb - 0.05), pr = m.photo.press ?? 0;
+      // a pressed line: the skin steps in just under the widest point and comes back out down the door, easing off at the ends
+      const step = pr && y < line ? pr * smooth(line - 0.002, line - 0.03, y) * smooth(lerp(y0, line, 0.3), lerp(y0, line, 0.8), y) * smooth(0.25, 0.7, s) * (1 - smooth(L - 0.6, L - 0.2, s)) : 0;
+      return hw * pw(photoSide(y0, yb, line), y) + 0.009 * fl - step;
     }
     const creaseY = lerp(m.sillY, m.beltY, m.crease);
     const arch = false;

@@ -33,9 +33,10 @@ for (const f of (opt.flags ?? 'now:').split(',')) {
     const frame = () => { const t = performance.now(); V.renderOnce(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
     const many = (n: number) => Array.from({ length: n }, frame).sort((a, b) => a - b)[n >> 1];
     for (let k = 0; k < (detail ? 90 : 40); k++) { R.setInstances(list, V.camera.position); await new Promise((q) => setTimeout(q, 30)); frame(); }
-    const on = many(9), shot = V.capture(); R.object.visible = false; frame(); const off = many(9); return { on, off, shot };
+    const calls = () => { const i = V.renderer.info.render, a = i.drawCalls; V.renderOnce(); return i.drawCalls >= a && !V.renderer.info.autoReset ? i.drawCalls - a : i.drawCalls; };
+    const on = many(9), dOn = calls(), shot = V.capture(); R.object.visible = false; frame(); const dOff = calls(), off = many(9); return { on, off, shot, draws: dOn - dOff, full: [...R.promo.values()].filter((p: any) => p.live).length, close: [...R.promo.values()].filter((p: any) => p.fine).length };
   }, [!!opt.lights, !!opt.detail, opt.cam ?? '', opt.cars ?? '']);
   fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(r.shot.split(',')[1], 'base64'));
-  console.log(`${name}: frame ${r.on.toFixed(0)} ms, without cars ${r.off.toFixed(0)} ms, cars ${(r.on - r.off).toFixed(0)} ms`); await page.close();
+  console.log(`${name}: frame ${r.on.toFixed(0)} ms, without cars ${r.off.toFixed(0)} ms, cars ${(r.on - r.off).toFixed(0)} ms, ${r.draws} draws (all passes; ${r.full} in full detail, ${r.close} close-up)`); await page.close();
 }
 await browser.close(); srv.close(); srv.closeAllConnections();

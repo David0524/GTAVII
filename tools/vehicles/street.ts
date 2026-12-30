@@ -43,7 +43,7 @@ page.on('console', (m) => { if ((m.type() === 'error' && !/404/.test(m.text())) 
 await page.addInitScript('globalThis.__name = (f) => f;');
 let failed = 0;
 try {
-  await page.goto(`http://localhost:${(srv.address() as { port: number }).port}/?webgl=1&quality=${opt.tier ?? 'high'}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&asynclink=0&timescale=0&story=0&clouds=clear&weather=clear&time=${shots[0].time}&cam=${pose(shots[0].view).join(',')}${opt.q ? '&' + opt.q : ''}`);
+  await page.goto(`http://localhost:${(srv.address() as { port: number }).port}/?webgl=1&quality=${opt.tier ?? 'high'}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&asynclink=0&timescale=0&story=0${/weather=/.test(opt.q ?? '') ? '' : '&clouds=clear&weather=clear'}&time=${shots[0].time}&cam=${pose(shots[0].view).join(',')}${opt.q ? '&' + opt.q : ''}`);
   await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0');
   await page.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
   await page.evaluate(`__T74.renderer.domElement.setAttribute('data-shot','1')`);

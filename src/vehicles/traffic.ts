@@ -1069,7 +1069,9 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   const litHead: any = head.mul(step(float(1), (at('instHead', 'vec3') as any).x));
   // a sealed beam throws its light ahead: seen from the front the brightest thing in the street, from the side a dim lens
   const ahead: any = NIGHTLY ? pow((normalView as any).dot(positionViewDirection).clamp(0, 1), float(6)) : float(0);
-  const beam: any = mix(float(NIGHTLY ? 1.3 : 2.05).add(ahead.mul(9)), float(NIGHTLY ? 0.4 : 0.5).add(ahead.mul(0.8)), smoothstep(float(0.1), float(NIGHTLY ? 0.95 : 1.1), r));
+  // the filament's image in the middle, then the ribbed glass around it, dimmer by far: evenly bright, the whole lens burned out to a flat white disc or box
+  const ribbed: any = (sin(p.x.mul(300)) as any).mul(0.3).mul(smoothstep(float(22), float(8), (positionView as any).z.negate())).add(1);
+  const beam: any = NIGHTLY ? mix(float(1.3).add(ahead.mul(9)), float(0.17).add(ahead.mul(0.22)).mul(ribbed), smoothstep(float(0.08), float(0.55), r)).mul(mix(float(1), float(0.55), smoothstep(float(0.8), float(1), r))) : mix(float(2.05), float(0.5), smoothstep(float(0.1), float(1.1), r));
   // tail lenses are evenly lit, as LOD0's (radial only on the headlamps)
   const core: any = mix(float(0.55).add(facing.pow(3).mul(0.25)).mul(mix(float(1.2), radial, head)), beam, litHead); // <1 at the rim: a near-white lens keeps its gradient
   const ribs: any = mix((sin(p.y.mul(420)) as any).mul(0.12).add(0.94), (grit(p.mul(160)) as any).mul(0.14).add(0.97), head);

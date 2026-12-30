@@ -82,7 +82,7 @@ export interface ModelSpec {
    * A reference car: the character line's height (its widest point) and the hood and deck shut line across the car
    * (fraction of the half-width). Its side profile holds at every LOD; the close-up detail (gen/photo.ts) is on hero meshes.
    */
-  photo?: { line: number; seam: number };
+  photo?: { line: number; seam: number; /** How far the side steps in under the character line, meters (0: it only curves). */ press?: number };
   archGap: number;
   skirts?: boolean;
   hood: [number, number] | null;
