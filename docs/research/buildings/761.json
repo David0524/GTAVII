@@ -796,7 +796,8 @@
   "footprint": null,
   "use": "Loft building",
   "front": {
-   "all": "Wide dark brick loft with large factory windows in a regular grid."
+   "all": "Wide dark brick loft with large factory windows in a regular grid.",
+   "1966": "East side: plain dark brick, a few wide windows near the street, open iron-railed balconies of a smoke stair farther back; a big wooden water tank on the roof."
   },
   "sides": null,
   "shops1974": [],
@@ -809,6 +810,14 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369375",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:011",
+    "date": "between 13 and 18 September 1966",
+    "shows": "East side wall and roof",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [],
@@ -835,7 +844,8 @@
   "footprint": null,
   "use": "Loft building",
   "front": {
-   "all": "Tan brick building of middle height with narrow piers and a row of small pointed or arched heads, seen at a sharp angle next to the white corner building on Eighth Avenue."
+   "all": "Tan brick building of middle height with narrow piers and a row of small pointed or arched heads, seen at a sharp angle next to the white corner building on Eighth Avenue.",
+   "1966": "309-311 is a low building, far below its neighbor 313-321: flat roof with a pitched skylight. A second low roof lies nearer Eighth Avenue."
   },
   "sides": null,
   "shops1974": [],
@@ -848,12 +858,21 @@
     "date": "1983-88",
     "shows": "Oblique view along W 37th",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369375",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:011",
+    "date": "between 13 and 18 September 1966",
+    "shows": "Roofs from above, labeled 309-311",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Lot limits and story count; the view is very oblique"
+   "Lot limits and story count; the view is very oblique",
+   "The 1980s picture was read as six stories or more; the 1966 picture shows 309-311 low, about two or three. Check before building."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Game: 10 story terra cotta loft, 6 bays. The 1980s photo shows a much lower tan brick building here; the 27 story building now on the lot is new (2012).",

@@ -16,7 +16,8 @@
   "front": {
    "seventhAvenue": "Beaux Arts hotel: rusticated limestone base of two floors and a plain third floor, then red brick with limestone quoins and bands, carved window frames and small balconies, a deep bracketed cornice with cresting at the top.",
    "west36th": "Same design; rounded-looking banded corner pier.",
-   "corner": "Upright 'Hotel York' sign and a roof sign in the 1923 photo; not known for 1974."
+   "corner": "Upright 'Hotel York' sign and a roof sign in the 1923 photo; not known for 1974.",
+   "corner, 1970s": "Color picture: a cigar shop fills the corner. White sign boards on both streets with big dark red letters and small yellow panels with black type; under them worn dark red awnings on open iron frames, crowded lit windows, magazines, yellow posters. Next to it on Seventh a shoe shop: red neon script on dark upright boards. Above, banded gray stone with small iron balconies, dark with soot."
   },
   "sides": null,
   "shops1974": [],
@@ -45,6 +46,14 @@
     "date": "about 1923",
     "shows": "Whole hotel from the southeast, Garment Center Capitol behind",
     "rights": "NYPL; study only, rights not checked"
+   },
+   {
+    "link": "https://viewing.nyc/vintage-photograph-shows-a-busy-garment-district-manhattan-circa-1970/",
+    "archive": "Viewing NYC, photographer not named",
+    "callNumber": "corner of W 36th and Seventh",
+    "date": "\"around 1970\" by the page; clothes and the new mailbox eagle say after 1971",
+    "shows": "Color: the corner at street level",
+    "rights": "rights not stated; study only"
    }
   ],
   "records": [
@@ -56,8 +65,8 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "Ground floor tenants in 1974",
-   "The city record gives 13 stories; the Daytonian account and the 1923 photo give 12"
+   "The city record gives 13 stories; the Daytonian account and the 1923 photo give 12",
+   "The corner shops are of the 1970s, not proven for 1974 itself."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws 11 plain brick stories, 6 bays. Real: 12 stories, banded stone base, stone trim, balconies and a heavy bracketed cornice.",

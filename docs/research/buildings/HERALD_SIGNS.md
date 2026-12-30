@@ -14,7 +14,9 @@ It hung through the 1960s. Two color photographs show it, both on [this page abo
 - **Place:** at the W 34th corner, standing out toward Broadway. It starts just over the pale stone base.
 - **Size:** about nine to ten floors of the brick shaft high, so near 30 m. Held by a thin rod at every floor.
 - **Shape:** a flat narrow box. The top and the foot end in a quarter curve.
-- **1974:** no picture found. The hotel had its old name back from July 1968 (research 1's record 835), so the words must have changed or the sign came down. A sign of the same form is a fair choice. If one is drawn, red with white letters is the last color seen; it is still an assumption and should be marked as one.
+- **After the name change (July 1968):** a [color postcard of about 1969](http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html) on the same page, found by research 1 and looked at again here, shows the panel gone. Seven single dark letters hang one under the other on a light open frame, about four floors high with the bracket on top, from just over the pale base. That is the last state seen.
+- **1974:** no picture found. Seven open letters are the best-founded choice; whether and in what color they were lit is not known.
+- **The shop at the W 33rd corner** had a white band with dark letters over a dark front in that postcard; in the older one another store's white band.
 - **Awnings in the arches:** none seen in either picture or in a [postcard titled 1961](https://www.flickr.com/photos/10632426@N05/28341077166/). Nothing found for 1970 to 1978.
 
 ## Gimbels, Sixth Avenue wall toward Greeley Square

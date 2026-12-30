@@ -1030,7 +1030,8 @@
    "upper": "No windows at all. The old front is hidden behind narrow upright strips of white marble with thin black gaps, from above the street floor nearly to the roof, following the bend of the Broadway side. A few much wider black slots cut it from top to bottom, two of them on W 34th.",
    "top": "A plain dark band, set back, runs all round above the marble, about a story and a half high; a raised box at the corner carried a billboard in 1967.",
    "street": "One tall smooth floor of pale stone with separate show windows, dark canopies over the entrances, no awnings.",
-   "signs": "E. J. Korvette in blue-white script low on the marble, on Broadway and again on W 34th; a small upright blue sign KORVETTE at the W 33rd corner."
+   "signs": "E. J. Korvette in blue-white script low on the marble, on Broadway and again on W 34th; a small upright blue sign KORVETTE at the W 33rd corner.",
+   "about 1969": "Color postcard from the south: street floor about 14 percent of the height, white ribbed part 57, an olive to yellow-green band above it 11, a smooth dark brown to black top 18 (measured by research 1). Two wide dark slots on Broadway, one on W 33rd. Small blue-green awnings over the show windows, a round water tank on the roof behind."
   },
   "sides": null,
   "shops1974": [
@@ -1069,6 +1070,14 @@
     "date": "1983-88",
     "shows": "The glass front of about 1985: too late for 1974",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+    "archive": "Blog on Gimbels, postcard",
+    "callNumber": "16 Gimbels postcard 1969",
+    "date": "about 1969 by the file name",
+    "shows": "Color: whole building from the south",
+    "rights": "rights not stated; study only"
    }
   ],
   "records": [
@@ -1080,7 +1089,7 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "Exact number and width of the black slots on the Broadway side"
+   "Awnings: blue-green ones in the postcard of about 1969, none in the other pictures: which holds for 1974"
   ],
   "verdict": "ok",
   "verdictWhy": "Closed pale front with black slots, right (picture of the running game, 2026-12-25, see IN_GAME.md)",

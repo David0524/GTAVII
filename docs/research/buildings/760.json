@@ -575,7 +575,8 @@
    "windows": "Ganged one-over-one in one wide opening",
    "cornice": "none; stone coping",
    "base": "Door, loading entrance and niche",
-   "architect": "not known; alteration ALT 3363-40"
+   "architect": "not known; alteration ALT 3363-40",
+   "1966": "The east side wall carried a big painted sign in white on dark: ...LE over ...IDE and FREIGHT, with a pale address box at the right. A motor-freight firm; the front is not seen."
   },
   "sides": "The east side wall shows, with a big painted advertisement (not legible).",
   "shops1974": [],
@@ -588,6 +589,14 @@
     "date": "1983-88",
     "shows": "Front and side wall from across the street",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369375",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:011",
+    "date": "between 13 and 18 September 1966",
+    "shows": "Side wall over the parking lot",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [
@@ -600,7 +609,7 @@
   "confidence": "C",
   "openQuestions": [
    "Occupant in 1974",
-   "Wording of the wall sign"
+   "Wall sign: the wording of 1966 is only partly readable, that of 1974 not known."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Game: 2 stories, 2 bays. Real: 3 stories, one wide window per floor, painted brick.",
@@ -961,7 +970,8 @@
   "footprint": null,
   "use": "Garment loft building through the block",
   "front": {
-   "all": "Art Deco loft: four story stone and terra cotta base with large windows and decorative metal spandrels, carved piers at the fourth floor, setbacks from the 9th floor with terra cotta parapets."
+   "all": "Art Deco loft: four story stone and terra cotta base with large windows and decorative metal spandrels, carved piers at the fourth floor, setbacks from the 9th floor with terra cotta parapets.",
+   "west37th, 1966": "Narrow upright piers of pale terracotta over dark window bays, each pier ending in a small ornamented point at the first setback."
   },
   "sides": null,
   "shops1974": [],
@@ -974,6 +984,14 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369374",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:010",
+    "date": "between 13 and 18 September 1966",
+    "shows": "W 37th front from above, labeled 306-308",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [
@@ -1127,7 +1145,8 @@
   "footprint": null,
   "use": "Loft and shop building",
   "front": {
-   "eighthAvenue": "White painted or pale stone corner building, narrow on the avenue and long on W 37th: shops, two floors of wide showroom windows, then floors of paired small windows between flat piers, plain top."
+   "eighthAvenue": "White painted or pale stone corner building, narrow on the avenue and long on W 37th: shops, two floors of wide showroom windows, then floors of paired small windows between flat piers, plain top.",
+   "1966": "W 37th side: plain brick with very wide windows, letters of trimming and binding firms painted on the panes. At the corner a luncheonette with cigars and candy: a dark sign band with round soft-drink discs. Farther west low windows under a metal ledge."
   },
   "sides": null,
   "shops1974": [],
@@ -1140,11 +1159,29 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/364385",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0010",
+    "date": "between 13 and 18 September 1966",
+    "shows": "W 37th side from across Eighth Avenue",
+    "rights": "CCA collection; link only, for study"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/364380",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0005",
+    "date": "between 13 and 18 September 1966",
+    "shows": "The same",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "The brick was not white in 1966; when it was painted is not known."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Real: 6 stories, pale white, plain top. Game: 5 stories of terra cotta buff with a corbel cornice.",
   "grade": 2,
@@ -1165,7 +1202,9 @@
   "storeys": 0,
   "footprint": null,
   "use": "Open parking lot",
-  "front": {},
+  "front": {
+   "1966": "Open parking lot already: cars in rows across the lot, a small dark hut with price boards at the curb, an upright PARK sign, bare side walls left and right."
+  },
   "sides": null,
   "shops1974": [],
   "changes": "",
@@ -1177,6 +1216,14 @@
     "date": "1983-88",
     "shows": "Parking lot",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369375",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:011",
+    "date": "between 13 and 18 September 1966",
+    "shows": "The lot full of cars",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [
@@ -1186,10 +1233,9 @@
     "page": "9-32"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Whether it was already a parking lot in 1974 (the 2004 study mentions one here)",
-   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+   "1974 itself is in no picture known: raised because September 1966 and the 1980s agree. Shop floor, signs, sashes and paint are open for 1974."
   ],
   "verdict": "not compared",
   "verdictWhy": "The 1980s photo shows a parking lot with car lifts; the game's Garment Wear Arcade mass reaches near this spot but draws no separate building. The 21 story building on the lot is new (2012).",
@@ -1212,7 +1258,8 @@
   "footprint": null,
   "use": "Loft building",
   "front": {
-   "all": "Brick loft with plain side walls and setbacks, hazy in the photo."
+   "all": "Brick loft with plain side walls and setbacks, hazy in the photo.",
+   "1966": "Loft with a pale terracotta skin on the street side: narrow upright piers from bottom to top, small points and shields on the ledges, five or more setbacks, each a narrow terrace. Wide factory windows. The east side is plain brick, its lower part smeared with old gray cement over the parking lot. Pale stone foot, about two floors, with wide shop windows; a finishing works upstairs, a restaurant sign with a soft-drink cap below."
   },
   "sides": null,
   "shops1974": [],
@@ -1225,11 +1272,29 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369375",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:011",
+    "date": "between 13 and 18 September 1966",
+    "shows": "Whole height from the northeast",
+    "rights": "CCA collection; link only, for study"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/364379",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0004",
+    "date": "between 13 and 18 September 1966",
+    "shows": "The foot of the front from above",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because September 1966 and the 1980s agree. Shop floor, signs, sashes and paint are open for 1974."
+  ],
   "verdict": "ok",
   "verdictWhy": "Game: setback mass of about 17 stories, 8 bays; a tall brick loft, height close.",
   "grade": null,
@@ -1250,7 +1315,9 @@
   "storeys": 0,
   "footprint": null,
   "use": "Open parking lot",
-  "front": {},
+  "front": {
+   "1966": "A house still stood: 326 and 328 were a pair of old tenements, four or five stories, with iron fire escapes, high stoops and stair railings down to the basement. 328 looks pale. Gone by the 1980s, when both are parking."
+  },
   "sides": null,
   "shops1974": [],
   "changes": "",
@@ -1262,13 +1329,28 @@
     "date": "1983-88",
     "shows": "Parking lot",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/364379",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0004",
+    "date": "between 13 and 18 September 1966",
+    "shows": "326 and 328 from above, with paper number labels",
+    "rights": "CCA collection; link only, for study"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369375",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:011",
+    "date": "between 13 and 18 September 1966",
+    "shows": "Row between 324 and 332",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Whether a building still stood here in summer 1974",
-   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+   "Cleared between September 1966 and the 1980s: the year decides whether 1974 has the two old houses or cars."
   ],
   "verdict": "should not exist",
   "verdictWhy": "Game draws a 5 story painted brick building, 8 bays. The 1980s photo shows an open parking lot (the 22 story building is new, 2015).",
@@ -1291,7 +1373,8 @@
   "footprint": null,
   "use": "Old tenement",
   "front": {
-   "all": "Dark brick tenement with iron fire escapes on the front; its bare east side wall with rows of small windows stands open over the parking lot, with a large PARK SAFER parking sign."
+   "all": "Dark brick tenement with iron fire escapes on the front; its bare east side wall with rows of small windows stands open over the parking lot, with a large PARK SAFER parking sign.",
+   "1966": "The same dark five-story tenement with fire escapes and cornice; 326-330 then stood against its lower part."
   },
   "sides": null,
   "shops1974": [],
@@ -1304,11 +1387,21 @@
     "date": "1983-88",
     "shows": "Side wall and part of the front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369375",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:011",
+    "date": "between 13 and 18 September 1966",
+    "shows": "In the row beside 336",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because September 1966 and the 1980s agree. Shop floor, signs, sashes and paint are open for 1974."
+  ],
   "verdict": "ok",
   "verdictWhy": "Game: 5 stories of sooty brick with a fire escape, 3 bays. Agrees; the game should also show the open side wall with windows.",
   "grade": null,
@@ -1330,7 +1423,8 @@
   "footprint": null,
   "use": "Old tenement with a shop",
   "front": {
-   "all": "Red-brown brick, four windows across with stone lintels and sills, iron fire escape on the right bays, dark bracketed cornice; shop with a red awning."
+   "all": "Red-brown brick, four windows across with stone lintels and sills, iron fire escape on the right bays, dark bracketed cornice; shop with a red awning.",
+   "1966": "The same front, cornice and fire escape."
   },
   "sides": null,
   "shops1974": [],
@@ -1343,11 +1437,21 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369375",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:011",
+    "date": "between 13 and 18 September 1966",
+    "shows": "In the row beside 336",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because September 1966 and the 1980s agree. Shop floor, signs, sashes and paint are open for 1974."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Real: 5 stories (ground floor hidden by a truck), 4 windows across, fire escape, cornice. Game: 4 stories, 2 bays, plain parapet, no fire escape.",
   "grade": 2,
@@ -1369,7 +1473,8 @@
   "footprint": null,
   "use": "Loft building",
   "front": {
-   "all": "Tall brown brick loft with setbacks and a low darker base section."
+   "all": "Tall brown brick loft with setbacks and a low darker base section.",
+   "1966": "Brick loft, straight for about eight floors, then setbacks; window groups of three between flat piers; plain brick east side with single windows. Pale foot of one tall floor under a ledge, with one round-arched opening; a hanging lunch sign and small shop signs."
   },
   "sides": null,
   "shops1974": [],
@@ -1382,11 +1487,29 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369375",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:011",
+    "date": "between 13 and 18 September 1966",
+    "shows": "Whole height from the northeast",
+    "rights": "CCA collection; link only, for study"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/364421",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0046",
+    "date": "between 13 and 18 September 1966",
+    "shows": "Lower floors from the west",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because September 1966 and the 1980s agree. Shop floor, signs, sashes and paint are open for 1974."
+  ],
   "verdict": "ok",
   "verdictWhy": "Game 14 stories, 8 bays brick; agrees.",
   "grade": null,
@@ -1407,7 +1530,9 @@
   "storeys": 0,
   "footprint": null,
   "use": "Open parking lot",
-  "front": {},
+  "front": {
+   "1966": "Open parking lot already, with a small pale hut and a Gulf sign at the curb."
+  },
   "sides": null,
   "shops1974": [],
   "changes": "",
@@ -1419,13 +1544,28 @@
     "date": "1983-88",
     "shows": "Parking lot",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369375",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:011",
+    "date": "between 13 and 18 September 1966",
+    "shows": "Beyond 336-342",
+    "rights": "CCA collection; link only, for study"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369421",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:001",
+    "date": "between 13 and 18 September 1966",
+    "shows": "Montage of the street",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Whether a building still stood here in summer 1974",
-   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+   "1974 itself is in no picture known: raised because September 1966 and the 1980s agree. Shop floor, signs, sashes and paint are open for 1974."
   ],
   "verdict": "should not exist",
   "verdictWhy": "Game draws a 7 story building (row352) and a 1 story front (row351). The 1980s photo shows an open parking lot; the 27 story building is new (2008).",
@@ -1487,7 +1627,8 @@
   "footprint": null,
   "use": "Garage or workshop",
   "front": {
-   "west37th": "Low yellow-brown brick front: a band of small panes upstairs, a wide roller door below."
+   "west37th": "Low yellow-brown brick front: a band of small panes upstairs, a wide roller door below.",
+   "1966": "The same low front with a wide window band upstairs and an upright sign. Inside, a freight forwarder: long concrete room, bare fluorescent tubes, platform scales with round dials, steel carts, cartons."
   },
   "sides": null,
   "shops1974": [],
@@ -1500,11 +1641,30 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/364421",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0046",
+    "date": "between 13 and 18 September 1966",
+    "shows": "Front at an angle, right of 336-342",
+    "rights": "CCA collection; link only, for study"
+   },
+   {
+    "link": "https://www.cca.qc.ca/en/search/details/collection/object/369386",
+    "archive": "Canadian Centre for Architecture, Montreal; John Veltri",
+    "callNumber": "PH2000:0050:022",
+    "date": "between 13 and 18 September 1966",
+    "shows": "Inside: the freight room, labeled 344 W. 37th St.",
+    "rights": "CCA collection; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because September 1966 and the 1980s agree. Shop floor, signs, sashes and paint are open for 1974.",
+   "The house number is 344 (label on the 1966 picture)."
+  ],
   "verdict": "wrong building",
   "verdictWhy": "The map has an invented building of 29.2 m here. The city record gives 8.2 m for the old house.",
   "grade": 1,
