@@ -92,6 +92,19 @@ test('a building marked whole builds part by part, draws nothing until all have 
   for (let n = 0; n < 6; n++) { seen.length = 0; const was = b.shown(hero); b.frame(0, () => { for (const o of hero.children) (r._handleObjectFunction as (o: unknown) => void)(o); }); per.push(seen.length); if (was) assert.equal(seen.length, 4); }
   assert.ok(per.every((n) => n === 0 || n === 4), per.join()); assert.equal(per[5], 4); assert.ok(b.shown(hero));
 });
+test('a set whose meshes were met before it was marked whole is still reported complete, and draws nothing until then', () => {
+  // the merged fronts wait in the scene, drawing nothing, while the set is put together; only then does it become a set
+  const f = fake(10), ready = new Set<string>(), P = { isReady: (o: { name: string }) => ready.has(o.name) }, seen: string[] = [], r = f.r as unknown as Record<string, unknown> & typeof f.r; r._pipelines = P;
+  r._objects = { get: (o: { name: string }) => Object.assign(o, { object: o }) as never };
+  const build = r._renderObjectDirect; r._renderObjectDirect = (o) => { build(o); if ((P.isReady as (o: unknown) => boolean)(o)) seen.push(o.name); }; r._handleObjectFunction = r._renderObjectDirect;
+  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, f.now), set = new THREE.Group(), names = ['wall', 'glass', 'roof'];
+  set.add(...names.map((n) => Object.assign(new THREE.Mesh(), { name: n })));
+  const frame = () => { seen.length = 0; b.frame(100, () => { for (const o of set.children) (r._handleObjectFunction as (o: unknown) => void)(o); }); return seen.length; };
+  ready.add('wall').add('glass'); frame(); frame(); assert.equal(b.shown(set), false); // two of them linked for the set before
+  b.hold(set); for (let n = 0; n < 4; n++) { assert.equal(frame(), 0, 'drawn in part'); assert.equal(b.shown(set), false); }
+  ready.add('roof'); for (let n = 0; n < 4; n++) frame();
+  assert.ok(b.shown(set)); assert.equal(seen.length, 3);
+});
 test('what is put off is served by nearness and size, people and cars first, not in drawing order', () => {
   const f = fake(10), eye = new THREE.PerspectiveCamera(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'player', eye);
   const at = (o: THREE.Object3D, x: number) => { o.position.x = x; o.updateMatrixWorld(true); return o; };

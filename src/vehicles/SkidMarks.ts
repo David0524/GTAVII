@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { attribute } from 'three/tsl';
+import { onGround } from './groundQuad';
 import type { SkidEvent } from './Vehicle';
 
 /**
@@ -22,7 +23,7 @@ export class SkidMarks {
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('alpha', new THREE.BufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
-    const m = new THREE.MeshBasicNodeMaterial({ color: 0x0a0908, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    const m = onGround(new THREE.MeshBasicNodeMaterial({ color: 0x0a0908, transparent: true, depthWrite: false }));
     // opacity per vertex from the alpha attribute
     m.opacityNode = attribute('alpha', 'float');
     this.mesh = new THREE.Mesh(g, m);

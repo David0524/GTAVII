@@ -1,0 +1,62 @@
+/** Fixed street viewpoints: `at` / `to` = [x, height above the roadway, z]. Eye heights: 0.5 m (curb), 1.7 m (standing), 1.25 m (driver). */
+export type V3 = [number, number, number];
+export const VIEWS: Record<string, { at: V3; to: V3 }> = {
+  mad_curb: { at: [-29.5, 0.5, -44], to: [-22, 0.05, -56] },      // Madison Sq: west curb of Fifth, looking up the gutter
+  // the streets laid on 25 December
+  bway_38: { at: [-447.5, 1.7, -1165], to: [-474, 0.8, -1262] }, bway_41: { at: [-531, 1.6, -1452], to: [-513, 0.8, -1390] }, tsq_44: { at: [-588, 1.7, -1728], to: [-600, 1, -1778] }, greeley: { at: [-317.3, 1.7, -758], to: [-318, 0.9, -790] }, w24_cross: { at: [-33, 1.7, -108], to: [-42, 0, -117] },
+  above: { at: [30, 60, 40], to: [40, 0, -200] }, // integration's view "above", over Madison Square; NOT the opening
+  // the opening's crane (content/cutscenes/layout/m01_opening.layout.json, shot s1, at 20:28): seconds 0, 4 and 7.6
+  open_0: { at: [92, 86, -232], to: [-22, 40, -55] }, open_4: { at: [58, 58, -214], to: [-10, 20, -85] }, open_7: { at: [10, 27, -177], to: [-4, 3, -128] },
+  mad_eye: { at: [-7.5, 1.7, -36], to: [-20, 0, -52] },           // the open junction, standing
+  mad_drive: { at: [-16, 1.25, 12], to: [-18.5, 0.6, -40] },      // up Fifth from the driver's seat
+  mad_gutter: { at: [-25, 0.5, -42.5], to: [-26.7, 0.05, -48] },  // the west curb of Fifth and its catch basin
+  mad_flags: { at: [-28, 1.7, -40.5], to: [-31, 0, -52] },        // the sidewalk before the shops
+  mad_cover: { at: [-23.5, 1.25, -34], to: [-20.5, 0, -47] },     // turning into Fifth
+  mad_wall: { at: [-29, 1.7, -58], to: [-31.5, 0, -68] },         // along the shop fronts on Fifth
+  w31_walk: { at: [-428, 1.7, -673.2], to: [-440, 0, -674.6] },   // the south sidewalk
+  w31_road: { at: [-404, 1.25, -666.4], to: [-440, 0, -666.4] },
+  her_road: { at: [-331, 1.25, -800], to: [-329, 0, -850] },
+  her_walk: { at: [-317.5, 1.7, -836], to: [-317.5, 0, -850] },
+  shops_23: { at: [-90, 1.7, -36], to: [-104, 1.7, -45.6] },      // integration's rain board, W 23rd
+  shops_foot: { at: [-92, 1.7, -41.5], to: [-101, 0, -43.5] },   // the same sidewalk, looking down
+  bway_e: { at: [-123.6, 1.7, -361.5], to: [-130, 0.6, -383] },   // Broadway above W 27th, east side: goods by the shop doors
+  bway_w: { at: [-139.8, 1.7, -361.5], to: [-150, 0.6, -385] },   // the same, west side
+  sq_walk: { at: [60, 1.7, -84], to: [74, 1, -108] },             // an inner walk of Madison Square, for its lamps at night
+  cover_near: { at: [-20.4, 1.3, -65.0], to: [-21.42, 0, -66.7] },  // a manhole cover on Fifth from a step away
+  w28_market: { at: [-556, 1.65, -436.2], to: [-546, 0.6, -439.6] },   // the flower market, north side, 4:00 to 9:30
+  w28_close: { at: [-585, 1.65, -436.4], to: [-588.5, 0.4, -438.8] },  // pails from two meters
+  deuce: { at: [-690, 1.7, -1535.6], to: [-702, 0.5, -1537] },        // 42nd between Seventh and Eighth, the dirtiest block
+  eighth: { at: [-869.5, 1.7, -1420], to: [-870.5, 0.5, -1431] },     // Eighth Avenue by the bus terminal
+  can_23: { at: [-91.7, 1.55, -43.0], to: [-93.9, 0.45, -40.5] },        // an ash can at the curb, W 23rd
+  cartons_23: { at: [-86.6, 1.55, -43.2], to: [-84.5, 0.3, -40.5] },     // cartons put out, W 23rd
+  stand_bway: { at: [-236.2, 1.7, -655], to: [-232.6, 1.1, -646.5] },  // the newsstand on Broadway below W 31st
+  pershing: { at: [270.5, 1.7, -1458], to: [277.5, 3.5, -1530] },         // Park Avenue's west side road beside the viaduct, from E 41st to Grand Central
+  vanderbilt: { at: [213.2, 1.7, -1551], to: [220.6, 2.5, -1610] },      // Vanderbilt Avenue from E 42nd
+  stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts
+  vander_drive: { at: [221.5, 1.5, -1552], to: [220, 1.4, -1610] },      // driving up Vanderbilt
+  pershing_n: { at: [298, 1.5, -1549], to: [298.6, 1.2, -1480] },         // down the east side road from E 42nd
+  corwin_e: { at: [-279, 1.7, -672.9], to: [-263, 0.2, -673.2] },       // out of the Corwin's door, toward Broadway
+  corwin_w: { at: [-285.5, 1.7, -672.9], to: [-302, 0.2, -673.2] },     // the same, toward Sixth
+  plaza_1411: { at: [-511.5, 1.7, -1319], to: [-524, 0.4, -1340] },     // 1411 Broadway's plaza from its corner on W 39th
+  bway_31: { at: [-240, 1.7, -650], to: [-215, 0.6, -590] },         // down Broadway from W 31st, along the straight curb
+  worth_south: { at: [-31, 1.7, -153], to: [-6, 6, -40] },           // from Worth Square south over the crossing to the Flatiron
+  park_west: { at: [6, 1.7, -119], to: [-22, 4, -60] },              // the same from the park's west walk
+  msg_north: { at: [-806, 1.7, -827.5], to: [-788, 1.2, -809] },      // Madison Square Garden's plaza, before the 33rd Street marquee
+  msg_33rd: { at: [-770, 1.7, -831.3], to: [-800, 2.2, -815] },       // the same from across W 33rd Street, once it is a street again
+  msg_33drive: { at: [-640, 1.5, -826], to: [-700, 1.6, -824] },     // driving west along the Garden
+  msg_south: { at: [-774, 1.7, -668.5], to: [-790, 1.2, -680] },      // the same on 31st Street
+  w35_freight: { at: [-537.99, 1.7, -1156.03], to: [-532.49, 0.2, -1158.82] },   // a freight door of the Garment District
+  w35_scraps: { at: [-531.39, 1.6, -1156.22], to: [-532.99, 0, -1158.62] },    // the sidewalk before it
+  bus_fifth: { at: [-30.6, 1.7, -384.5], to: [-27.6, 1.7, -393] },     // a bus stop sign on Fifth at 29th
+  gutter_31: { at: [-440, 1.6, -662.8], to: [-446, 0, -661.3] },  // W 31st, looking down into the gutter
+  bry_walk: { at: [-262, 1.7, -1498.4], to: [-228, 0.6, -1498] },  // Bryant Park, the north promenade
+  bry_south: { at: [-206, 1.7, -1434.4], to: [-240, 0.6, -1434.4] },
+  w42_road: { at: [-420, 1.25, -1549.5], to: [-470, 0, -1549.5] },
+  w42_walk: { at: [-395, 1.7, -1536.6], to: [-412, 0.2, -1537.2] },
+  her_curb: { at: [-318.5, 0.5, -850], to: [-324, 0.05, -866] },
+  her_eye: { at: [-316, 1.7, -872], to: [-327, 0, -890] },
+  her_drive: { at: [-326, 1.25, -790], to: [-328.4, 0.6, -850] },
+  w31_curb: { at: [-420, 0.5, -660.6], to: [-430, 0.05, -662.6] },
+  w31_eye: { at: [-440, 1.7, -659.6], to: [-456, 0.2, -664] },
+  w31_drive: { at: [-390, 1.25, -667.5], to: [-440, 0.6, -666.5] },
+};

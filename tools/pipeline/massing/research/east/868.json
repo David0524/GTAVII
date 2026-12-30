@@ -1,0 +1,115 @@
+{
+ "note": "Block 868: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/868.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 900088,
+   "new": true,
+   "replaces": [],
+   "lot": "868/0",
+   "name": null,
+   "address": "425-429 Fifth Avenue, NE corner of E 38th St",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 10.7,
+     "ring": [
+      [
+       23.3,
+       -1268.3
+      ],
+      [
+       26.7,
+       -1268.3
+      ],
+      [
+       26.8,
+       -1268.6
+      ],
+      [
+       38.4,
+       -1268.6
+      ],
+      [
+       38.5,
+       -1238.1
+      ],
+      [
+       -7.3,
+       -1238.1
+      ],
+      [
+       -7.4,
+       -1261.5
+      ],
+      [
+       18.7,
+       -1261.7
+      ],
+      [
+       23.3,
+       -1261.6
+      ],
+      [
+       23.3,
+       -1268.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 2623,
+   "new": false,
+   "replaces": [
+    2623
+   ],
+   "lot": "868/65",
+   "name": null,
+   "address": "14 East 39th Street",
+   "built": 1915,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 13.1,
+     "ring": [
+      [
+       69.1,
+       -1298.1
+      ],
+      [
+       69.4,
+       -1262.1
+      ],
+      [
+       61.2,
+       -1262
+      ],
+      [
+       61,
+       -1298
+      ],
+      [
+       69.1,
+       -1298.1
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

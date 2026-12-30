@@ -29,8 +29,9 @@ import { Regulars, type RegularView } from './regulars';
 import { Bags } from './bags';
 import { Fares } from './fares';
 import { Scenes, type Scene } from './scenes';
-import { Freight, type Bay, type RackView } from './freight';
+import { Freight, type HallChair, type Bay, type RackView } from './freight';
 import { Marquees, type Marquee } from './marquees';
+import { Strip } from './strip';
 import { Memory, MEM_KINDS, type MemKind, type PlayerLook } from './memory';
 import { Incidents } from './incidents';
 import { Horses } from './horse';
@@ -48,6 +49,7 @@ import { decodeIndex, unitDoor, type WireIndex } from '../interiors/indexFormat'
 import { Reactions } from './react';
 import { InteriorOccupancy, type OccSlot, type OccTier, type OccupantView } from './occupancy';
 export type { OccSlot, OccTier, OccupantView } from './occupancy';
+import { March } from './march';
 import { crewOut, officerOut, policeLeave, policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
 export type { PoliceGoal, PoliceView } from './police';
 import { MissionAgents, type AgentSpec, type MissionAgentView } from './agents';
@@ -229,10 +231,13 @@ export class Simulation {
   /** The movie houses on 42nd (marquees.ts): replace the built-in list (exteriors' content/exteriors/marquees.json). */
   setMarquees(list: Marquee[]): void { this.marquees.set(list); }
   marquees!: Marquees;
+  /** Eighth Avenue and Times Square's corner by the hour (strip.ts, content/strip_hours.json) */
+  strip!: Strip;
   fares!: Fares;
   /** Freight entrances of the loft buildings (freight.ts): exteriors' content/exteriors/loading_bays.json `bays`. None: no racks. */
-  setLoadingBays(list: Bay[]): void { this.bayList = list; this.freight?.setBays(list); }
-  private bayList: Bay[] = [];
+  /** `chairs` (the same file's): the freight operator's seat just inside an open hall; someone sits there through the working day */
+  setLoadingBays(list: Bay[], chairs: HallChair[] = []): void { this.bayList = list; this.hallChairs = chairs; if (this.freight) { this.freight.setBays(list); this.freight.chairs = chairs; } this.parked?.setHalls(list.filter((b) => b.open)); }
+  private bayList: Bay[] = []; private hallChairs: HallChair[] = [];
   freight!: Freight;
   /** Rolling racks and hand trucks on the sidewalk now: the middle of each, on the ground, end-on along yaw. */
   /** Trucks being unloaded at the freight entrances, for the bales and cartons on their tailgates: x, z the middle of the tailgate on the ground, (-sin yaw, -cos yaw) the way the truck faces. */
@@ -311,7 +316,7 @@ export class Simulation {
     this.doors = new Doors(core);
     this.vendors = new Vendors(core, () => this.parking.dow); this.vendors.setStands(this.drawnStands, (x, z) => this.park.inRoad(x, z));
     this.regulars = new Regulars(core, this.vendors);
-    this.parked = new ParkedCars(core, this.parking);
+    this.parked = new ParkedCars(core, this.parking); this.parked.setHalls(this.bayList.filter((b) => b.open));
     core.parked = this.parked;
     core.onThreat = (x, z, r) => this.vendors.onThreat(x, z, r); core.react = new Reactions(core);
     core.doorArrived = (p, id) => this.doors.arrived(p, id);
@@ -320,7 +325,7 @@ export class Simulation {
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
     this.park = new ParkLife(core, (id) => this.wild.leash(id));
     core.deliveryArrived = (p) => driverArrived(core, p);
-    this.fares = new Fares(core); this.marquees = new Marquees(core); this.freight = new Freight(core); this.freight.setBays(this.bayList); this.freight.weekday = this.calWeekday;
+    this.fares = new Fares(core); this.marquees = new Marquees(core); this.strip = new Strip(core); this.freight = new Freight(core); this.freight.setBays(this.bayList); this.freight.chairs = this.hallChairs; this.freight.weekday = this.calWeekday;
     this.linger = new Linger(core); this.linger.doorNear = (x, z) => this.doors.near(x, z, 1.6); core.lingerArrived = (p) => this.linger.arrived(p);
     core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
     if (this.pendingBenches) this.park.setBenches(this.pendingBenches);
@@ -438,7 +443,7 @@ export class Simulation {
     this.incidents.step(h);
     lap('incidents');
     this.scenarios.step(h); this.scenes.step();
-    this.fares.step(); this.marquees.step(); this.linger.step(); this.freight.step(h);
+    this.fares.step(); this.marquees.step(); this.strip.step(); this.linger.step(); this.freight.step(h); S.march?.step(h);
     lap('scenarios');
     this.despawnFar();
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
@@ -589,6 +594,9 @@ export class Simulation {
   /** Test bot only: allows `ghost` drivers. */
   enableDebugDriver(on: boolean) { this.agents.debugDriver = on; }
   private agents!: MissionAgents;
+
+  /** A march up a street: `begin({route, abreast, count})`, then `lead(x, z)` every frame (or `walk(speed)`), `gather(x, z, r, yaw)`, `end()`. Event `march` {phase: start | gather | end}. */
+  get march(): March { return (this.core.march ??= new March(this.core)); }
 
   // ---------------------------------------------------------------- police (Gameplay keeps the decisions; the sim moves them)
   /** Spawn a police car on the nearest lane or a foot cop on the nearest sidewalk. Returns the police id (== agent id), or -1. */

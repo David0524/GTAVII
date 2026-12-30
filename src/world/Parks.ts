@@ -11,15 +11,16 @@
  * Instances are re-sorted by distance twice a second (a few thousand items: microseconds).
  */
 import * as THREE from 'three/webgpu';
-import { positionLocal, uniform, vec3, float, sin, instanceIndex, hash, mx_noise_float, positionWorld, mix, fract, uv, step, attribute, fwidth, smoothstep } from 'three/tsl';
+import { positionLocal, vec3, float, sin, instanceIndex, hash, mx_noise_float, positionWorld, mix, fract, uv, step, attribute, fwidth, smoothstep } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { streetLightUniforms } from './StreetLights';
 import type { QualitySettings } from '../engine/quality';
 import { powerAt } from './PowerGrid';
+import { frameUniform } from '../render/frameUniform';
 
 interface ParksData { trees: number[][]; benches: number[][]; lamps: number[][]; rails: number[][] }
-export const parkUniforms = { time: uniform(0), wind: uniform(1) };
+export const parkUniforms = { time: frameUniform(0), wind: frameUniform(1) };
 
 function lumpCanopy(lumps: number): THREE.BufferGeometry {
   // unit canopy (radius ~1, base at y=0): a cluster of low-poly lumps, merged

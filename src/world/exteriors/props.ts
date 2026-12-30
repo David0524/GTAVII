@@ -11,15 +11,21 @@
  *   mailbox    the domed street collection box on legs, painted (1971 postal blue), a pull-down chute
  * Printed matter is an atlas (tools/exteriors/papers.py, the game's parody mastheads and headlines).
  */
-import { Kit, frame } from './kit';
+import { trashcan } from '../streets/canKit';
+import { Kit, frame, type MatKey } from './kit';
+import { IN_LIGHT, TUBES } from '../streets/standLamp';
+import { AREA_CLUTTER } from './areaClutter';
 import { SLICE_CLUTTER } from './curbClutter';
+import { GLYPHS } from './glyphs';
+import { pavePool } from './facade';
 
 /** papers atlas tile (4×4): u0, v0 of tile k (row-major from the top), flipY-aware (v up) */
 const tile = (k: number): [number, number] => [(k % 4) / 4, 1 - (Math.floor(k / 4) + 1) / 4];
 
 export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   const W = 2.6, D = 1.5, H = 2.25, x0 = -W / 2, x1 = W / 2, z0 = -D / 2, z1 = D / 2, CT = 1.0;
-  const G: [number, number, number] = [0.06, 0.15, 0.085], Gd: [number, number, number] = [0.035, 0.08, 0.05];
+  const G: [number, number, number] = [0.11, 0.175, 0.13], Gd: [number, number, number] = [0.062, 0.1, 0.075]; // sun-dulled park green
+  const before = (['paint', 'roofkit'] as const).map((m) => [m, k.buf(m).uv.length] as const), inLight = (m: MatKey, from: number) => { const uv = k.buf(m).uv; for (let i = from; i < uv.length; i += 2) uv[i] += IN_LIGHT; }; // its own lamp reaches all of it, by distance and angle
   k.col = G;
   // the shell: sheet steel on a frame, open at the front above the counter
   k.grime = 0.8; k.box('paint', x0, x1, 0.06, H, z0, z0 + 0.05, [], 0.85, 0.55);
@@ -29,7 +35,7 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   k.col = G; k.grime = 0.75; k.box('paint', x0 - 0.03, x1 + 0.03, CT, CT + 0.05, z0, z1 + 0.28, []); // counter top out over the sidewalk
   if (lod < 2) { // panel seams: standing strips on the back and sides, a rail under the counter lip
     for (let x = x0 + 0.65; x < x1 - 0.1; x += 0.65) k.box('paint', x - 0.015, x + 0.015, 0.18, H, z0 - 0.015, z0, ['back']);
-    for (const sx of [x0, x1]) for (let z = z0 + 0.5; z < z1; z += 0.5) k.box('paint', sx - (sx < 0 ? 0.015 : -0.035), sx + (sx < 0 ? 0 : 0.05), 0.18, H, z - 0.015, z + 0.015, []);
+    for (const sx of [x0, x1]) for (let z = z0 + 0.5; z < z1; z += 0.5) k.box('paint', sx - (sx < 0 ? 0.015 : 0), sx + (sx < 0 ? 0 : 0.015), 0.18, H, z - 0.015, z + 0.015, []);
     k.col = Gd; k.box('paint', x0, x1, 0.55, 0.6, z1, z1 + 0.02, ['back']);
   }
   // roof: a shallow pitch to the back, overhanging; the fascia carries NEWS and the trade bands
@@ -41,30 +47,27 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   k.col = G; k.grime = 0.75; k.strip('paint', [[x0, H - 0.05, z1 + 0.55], [x1, H - 0.05, z1 + 0.55]], [[x0, H - 0.38, z1 + 1.15], [x1, H - 0.38, z1 + 1.15]], true);
   k.strip('paint', [[x0, H - 0.05, z1 + 0.55], [x1, H - 0.05, z1 + 0.55]], [[x0, H - 0.38, z1 + 1.15], [x1, H - 0.38, z1 + 1.15]]);
   if (lod < 2) { k.col = PAINT.steel; k.grime = 0.6; k.bar('paint', [x0 + 0.1, CT + 0.05, z1 + 0.22], [x0 + 0.1, H - 0.36, z1 + 1.1], 0.025); k.bar('paint', [x1 - 0.1, CT + 0.05, z1 + 0.22], [x1 - 0.1, H - 0.36, z1 + 1.1], 0.025); }
-  // magazines (papers atlas, 4×4): clipped up
-  const mag = (mx: number, my: number, mz: number, side: -1 | 0 | 1, t: number, w = 0.26, h = 0.34) => {
-    const [u0, v0] = tile(8 + (t % 8));
-    k.rgb = [1, 1, 1];
-    if (side === 0) { k.uvMap = (sx, y) => [u0 + ((sx - mx) / w) * 0.25, v0 + ((y - my) / h) * 0.25]; k.poly('papers', [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1]); }
-    else { const z = mz; k.uvMap = (_s, y, d) => [u0 + ((side > 0 ? (z + w - d) : (d - z)) / w) * 0.25, v0 + ((y - my) / h) * 0.25];
-      if (side > 0) k.poly('papers', [[mx, my, z + w], [mx, my, z], [mx, my + h, z], [mx, my + h, z + w]], [1, 0, 0]); else k.poly('papers', [[mx, my, z], [mx, my, z + w], [mx, my + h, z + w], [mx, my + h, z]], [-1, 0, 0]); }
-    k.rgb = null; k.uvMap = null;
-  };
+  // magazines: 24 titles in the papers atlas, dealt so that no title lies beside itself; `clear` in a plastic sleeve a little larger than the cover
+  type P3 = [number, number, number]; const cover = (t: number): [number, number, number, number] => { const c = (t * 7) % 24; return [(c % 8) * 128 + 1, 513 + Math.floor(c / 8) * 170, (c % 8) * 128 + 127, 681 + Math.floor(c / 8) * 170]; };
+  const old = (t: number) => (t % 4 === 3 ? 0.55 : t % 7 === 2 ? 0.3 : t % 3 === 1 ? 0.14 : 0); // last month's, up since the first of June
+  const mag = (mx: number, my: number, mz: number, t: number, w = 0.24, h = 0.32) => { if (lod === 0 && t % 6 === 1) { k.rgb = [0.62, 0.65, 0.66]; k.poly('roofkit', [[mx - 0.007, my - 0.007, mz - 0.001], [mx + w + 0.007, my - 0.007, mz - 0.001], [mx + w + 0.007, my + h + 0.014, mz - 0.001], [mx - 0.007, my + h + 0.014, mz - 0.001]], [0, 0, 1]); k.rgb = null; }
+    hang(k, [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1], cover(t), old(t), lod === 0 && t % 5 === 2 ? 0.26 : 0); };
   // papers: stacks on the counter (each top shows a folded front page), a steel weight bar on each
   const stacks = lod === 2 ? 3 : 7;
   for (let i = 0; i < stacks; i++) {
     const sw = (W - 0.2) / stacks, sx = x0 + 0.1 + i * sw + 0.03, ex = sx + sw - 0.06, h = 0.05 + ((i * 37) % 5) * 0.022;
-    const [u0, v0] = tile(i % 8);
-    k.col = [0.85, 0.83, 0.78]; k.grime = 0.9; k.box('paint', sx, ex, CT + 0.05, CT + 0.05 + h, z1 - 0.12, z1 + 0.24, ['back', 'bottom', 'top']);
-    k.col = null; k.rgb = [1, 1, 1]; k.uvMap = (s2, _y, d) => [u0 + ((s2 - sx) / (ex - sx)) * 0.25, v0 + ((d - (z1 - 0.12)) / 0.36) * 0.25];
+    const [u0, v0] = tile(i % 4);
+    k.col = [0.62, 0.59, 0.51]; k.grime = 0.9; k.box('roofkit', sx, ex, CT + 0.05, CT + 0.05 + h, z1 - 0.12, z1 + 0.24, ['back', 'bottom', 'top']);
+    if (lod === 0) { k.col = [0.4, 0.38, 0.33]; for (let y = 0.012; y < h; y += 0.016) k.box('roofkit', sx - 0.0015, ex + 0.0015, CT + 0.05 + y, CT + 0.054 + y, z1 - 0.12, z1 + 0.2415, ['back', 'bottom', 'top']); } // copy on copy
+    k.col = null; k.rgb = [1, 1, 1]; k.uvMap = (s2, _y, d) => [u0 + ((s2 - sx) / (ex - sx)) * 0.25, v0 + ((z1 + 0.24 - d) / 0.36) * 0.25];
     k.poly('papers', [[sx, CT + 0.05 + h, z1 + 0.24], [ex, CT + 0.05 + h, z1 + 0.24], [ex, CT + 0.05 + h, z1 - 0.12], [sx, CT + 0.05 + h, z1 - 0.12]], [0, 1, 0]);
     k.rgb = null; k.uvMap = null;
-    if (lod === 0) { k.col = PAINT.steel; k.grime = 0.5; k.bar('paint', [sx + 0.02, CT + 0.07 + h, z1 + 0.06], [ex - 0.02, CT + 0.07 + h, z1 + 0.06], 0.025); }
+    if (lod === 0) { k.col = [0.075, 0.066, 0.06]; k.grime = 0.8; const wx = (sx + ex) / 2 + ((i % 3) - 1) * 0.03, wy = CT + 0.05 + h; k.box('paint', wx - 0.055, wx + 0.055, wy, wy + 0.028, z1 + 0.03, z1 + 0.075, ['bottom']); k.box('paint', wx - 0.02, wx + 0.02, wy + 0.028, wy + 0.045, z1 + 0.04, z1 + 0.065, ['bottom']); /* an iron weight */ }
   }
   if (lod < 2) {
     let t = 0;
     // inside: the back wall in rows; the vendor's slot (stool, cash box, change dish)
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) mag(x0 + 0.1 + c * 0.3, CT + 0.12 + r * 0.36, z0 + 0.06, 0, t++);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 13; c++) mag(x0 + 0.08 + c * 0.183 + (r % 2) * 0.03, CT + 0.78 - r * 0.29, z0 + 0.06 + r * 0.02 + (c % 2) * 0.006, t++); // racked, each row over the foot of the one above
     k.col = [0.15, 0.1, 0.07]; k.grime = 0.6; k.lathe('paint', [0.5, 0.06, -0.15], UP, [[0.17, 0.62], [0.17, 0.66]], 10, [true, true]); k.bar('paint', [0.5, 0.06, -0.15], [0.5, 0.62, -0.15], 0.05);
     k.col = [0.2, 0.22, 0.2]; k.box('paint', -0.75, -0.45, CT + 0.05, CT + 0.17, z1 - 0.45, z1 - 0.25, []);
     // the side shutters, hinged at the front corners and swung open, their inner faces hung with magazines
@@ -76,20 +79,38 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
       k.strip('paint', bot, top); k.strip('paint', bot, top, true);
       // magazines on the face that looks forward and out
       const nx = -(ez - z1) / sw * sx, nz = (ex - hx) / sw * sx; void nx; void nz;
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-        const f0 = 0.04 + c * 0.25, f1 = f0 + 0.22, yy = y0 + 0.08 + r * 0.38;
-        const P = (f: number, y: number): [number, number, number] => [hx + (ex - hx) * f + sx * 0.0, y, z1 + (ez - z1) * f + 0.012];
-        const [u0, v0] = tile(8 + ((t++) % 8)); k.rgb = [1, 1, 1];
-        k.uvMap = (s2, y) => [u0 + ((sx > 0 ? (s2 - P(f0, 0)[0]) : (P(f0, 0)[0] - s2)) / Math.abs(P(f1, 0)[0] - P(f0, 0)[0])) * 0.25, v0 + ((y - yy) / 0.34) * 0.25];
-        const q = sx > 0 ? [P(f0, yy), P(f1, yy), P(f1, yy + 0.34), P(f0, yy + 0.34)] : [P(f1, yy), P(f0, yy), P(f0, yy + 0.34), P(f1, yy + 0.34)];
-        k.poly('papers', q, [0, 0, 1]); k.rgb = null; k.uvMap = null;
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+        const lean = (((t * 13) % 7) - 3) * 0.004, f0 = 0.022 + c * 0.242 + ((t * 5) % 3) * 0.004, f1 = f0 + 0.232, yy = y1 - 0.42 - r * 0.33 + ((t * 11) % 4) * 0.004, o = 0.006 + (c % 2) * 0.004 + r * 0.004, /* side by side, so that every title reads; each a little askew */ P = (f: number, y: number): P3 => [hx + (ex - hx) * f, y + (f - f0) * lean * 4, z1 + (ez - z1) * f + o];
+        hang(k, sx > 0 ? [P(f0, yy), P(f1, yy), P(f1, yy + 0.36), P(f0, yy + 0.36)] : [P(f1, yy), P(f0, yy), P(f0, yy + 0.36), P(f1, yy + 0.36)], [0, 0, 1], cover(t), old(t), lod === 0 && t % 5 === 2 ? 0.26 : 0); t++;
       }
     }
     // a line of magazines hung on clips across the opening
     k.col = PAINT.steel; k.grime = 0.5; k.bar('paint', [x0 + 0.05, H - 0.2, z1 - 0.02], [x1 - 0.05, H - 0.2, z1 - 0.02], 0.008);
-    for (let c = 0; c < 8; c++) { const mx = x0 + 0.12 + c * 0.3; mag(mx, H - 0.56, z1 - 0.01, 0, t++, 0.24, 0.32); if (lod === 0) { k.col = [0.6, 0.5, 0.35]; k.box('paint', mx + 0.1, mx + 0.14, H - 0.25, H - 0.17, z1 - 0.03, z1 + 0.005, []); } }
+    for (let c = 0; c < 8; c++) { const mx = x0 + 0.12 + c * 0.3; mag(mx, H - 0.56, z1 - 0.01, t++); if (lod === 0) { k.col = [0.6, 0.5, 0.35]; k.box('paint', mx + 0.1, mx + 0.14, H - 0.25, H - 0.17, z1 - 0.03, z1 + 0.005, []); } }
     // tin signs on the outside: back and both sides
-    plate(k, 9, x0 + 0.5, 0.5, 1.0, 1.5, z0 - 0.002, -1); plate(k, 11, x1 - 0.5, 0.5, 1.0, 1.5, z0 - 0.002, -1); plate(k, 12, 0, 0.45, 1.05, 1.5, z0 - 0.002, -1);
+    plate(k, 9, x0 + 0.5, 0.5, 1.0, 1.5, z0 - 0.03, -1);
+    // bills pasted over one another on the back and both sides, the last ones torn; the city's permit plate riveted by the back's edge
+    pasted(k, (s, y, o) => [-s, y, z0 - 0.016 - o], [0, 0, -1], W, lod === 0 ? 13 : 9, 1); pasted(k, (s, y, o) => [x1 + 0.016 + o, y, -s], [1, 0, 0], D, lod === 0 ? 7 : 5, 2); pasted(k, (s, y, o) => [x0 - 0.016 - o, y, s], [-1, 0, 0], D, lod === 0 ? 7 : 5, 3);
+    print(k, [[-0.93, 1.9, z0 - 0.02], [-1.19, 1.9, z0 - 0.02], [-1.19, 2.03, z0 - 0.02], [-0.93, 2.03, z0 - 0.02]], [0, 0, -1], [864, 272, 1024, 352], 0.8);
+    // front pages hung over the counter's front, headline out
+    { const p0 = k.buf('papers').uv.length;
+      for (let i = 0; i < 6; i++) { const a = x0 + 0.1 + i * 0.41, q = (i * 3 + 1) % 4; print(k, [[a, 0.5, z1 + 0.024], [a + 0.37, 0.5, z1 + 0.024], [a + 0.37, 0.865, z1 + 0.024], [a, 0.865, z1 + 0.024]], [0, 0, 1], [q * 256 + 1, 1, q * 256 + 255, 253], 0.86); }
+      inLight('papers', p0); }
+    // on the counter's back half: candy, gum and cigars in their open boxes, the change dish, a transistor radio with its aerial out
+    k.col = Gd; k.grime = 0.8; for (const [a, b] of [[-1.2, -0.2], [0.29, 1.12]]) k.box('paint', a, b, CT + 0.05, CT + 0.17, z1 - 0.31, z1 - 0.135, ['bottom']); // a step to show them over the papers
+    const y = CT + 0.17, zb = z1 - 0.145, goods: [number, number, P3, P3[]][] = [[-1.18, 0.2, [0.3, 0.05, 0.04], [[0.5, 0.36, 0.06], [0.42, 0.07, 0.05]]], [-0.95, 0.2, [0.05, 0.1, 0.26], [[0.55, 0.53, 0.48], [0.1, 0.3, 0.42]]], [-0.72, 0.18, [0.45, 0.33, 0.06], [[0.1, 0.32, 0.12], [0.5, 0.48, 0.42]]], [0.62, 0.24, [0.22, 0.12, 0.05], [[0.12, 0.062, 0.03], [0.14, 0.075, 0.036]]], [0.9, 0.2, [0.5, 0.47, 0.4], [[0.4, 0.06, 0.12], [0.06, 0.16, 0.34]]]];
+    for (const [gx, gw, box, bars] of goods) { k.grime = 0.9; k.col = box; k.box('roofkit', gx, gx + gw, y, y + 0.035, zb - 0.13, zb, ['bottom']); k.strip('roofkit', [[gx, y + 0.035, zb - 0.13], [gx + gw, y + 0.035, zb - 0.13]], [[gx, y + 0.14, zb - 0.16], [gx + gw, y + 0.14, zb - 0.16]]); const n = lod === 0 ? 6 : 1, s = (gw - 0.02) / n; for (let i = 0; i < n; i++) { k.col = bars[i % 2]; k.box('roofkit', gx + 0.01 + i * s, gx + 0.006 + (i + 1) * s, y + 0.035, y + 0.05 + (i % 3) * 0.004, zb - 0.12, zb - 0.008, ['bottom']); } }
+    k.col = [0.3, 0.31, 0.31]; k.lathe('paint', [0.4, y, zb - 0.02], UP, [[0.05, 0], [0.085, 0.018], [0.08, 0.018], [0.045, 0.004]], lod === 0 ? 14 : 8, [false, true]); if (lod === 0) { k.col = [0.34, 0.33, 0.3]; for (let i = 0; i < 7; i++) { const a = i * 2.4, r = 0.012 + i * 0.005; k.lathe('paint', [0.4 + Math.cos(a) * r, y + 0.005 + (i % 3) * 0.002, zb - 0.02 + Math.sin(a) * r], UP, [[0.011, 0], [0.011, 0.002]], 7, [false, true]); } }
+    { const a = -0.42, b = -0.24, z = zb - 0.1; k.col = [0.4, 0.37, 0.3]; k.box('roofkit', a, b, y, y + 0.115, z - 0.045, z, ['bottom']); k.col = [0.035, 0.035, 0.035]; k.box('roofkit', a + 0.01, a + 0.105, y + 0.012, y + 0.103, z, z + 0.002, ['back']); k.col = [0.55, 0.53, 0.45]; k.box('roofkit', a + 0.115, b - 0.01, y + 0.07, y + 0.1, z, z + 0.002, ['back']); k.col = [0.3, 0.05, 0.04]; k.lathe('roofkit', [b - 0.035, y + 0.036, z], [0, 0, 1], [[0.018, 0], [0.018, 0.012]], 9, [false, true]); k.col = PAINT.steel; k.bar('paint', [a + 0.015, y + 0.11, z - 0.03], [a - 0.13, y + 0.42, z - 0.05], 0.004); }
+    // forty thousand elbows: the counter's lip rubbed through to bare metal, in runs that thin out at both ends
+    for (let i = 0; i < (lod === 0 ? 11 : 4); i++) { const f = (n: number) => Math.abs(Math.sin(i * 12.9 + n * 4.1) * 43758.5) % 1, n = lod === 0 ? 11 : 4, a = x0 + (i / n) * W + f(1) * 0.1, l = 0.08 + f(2) * 0.16, zf = z1 + 0.2812, t = CT + 0.0505, m = 0.17 + f(3) * 0.07, e = Math.min(x1 + 0.02, a + l);
+      k.col = [m, m * 0.98, m * 0.94]; k.grime = 1; k.poly('paint', [[a, t - 0.003, zf], [a + l * 0.3, t - 0.006 - f(4) * 0.014, zf], [a + l * 0.65, t - 0.005 - f(5) * 0.018, zf], [e, t - 0.002, zf], [e - l * 0.1, t, zf], [a + l * 0.1, t, zf]], [0, 0, 1]); k.poly('paint', [[a + l * 0.1, t, zf], [e - l * 0.1, t, zf], [a + l * 0.7, t, zf - 0.012 - f(6) * 0.03], [a + l * 0.35, t, zf - 0.01 - f(7) * 0.02]], [0, 1, 0]); }
+    // the fixture under the front of the roof: white enamel, two tubes, one end cap gray with age (its light: streets/standLight.ts)
+    { const { half, y, z } = TUBES; k.col = [0.5, 0.49, 0.44]; k.grime = 1; k.box('roofkit', -half - 0.05, half + 0.05, y + 0.035, y + 0.085, z - 0.07, z + 0.07, ['top']); k.box('roofkit', -half - 0.05, -half, y - 0.03, y + 0.035, z - 0.06, z + 0.06, []); k.box('roofkit', half, half + 0.05, y - 0.03, y + 0.035, z - 0.06, z + 0.06, []);
+      k.rgb = [1, 1, 1]; k.uvMap = () => [0.969, 0.531]; for (const s of [-0.032, 0.032]) k.lathe('papers', [-half, y, z + s], [1, 0, 0], [[0.019, 0], [0.019, half * 2]], lod === 0 ? 8 : 5, [false, false]); k.rgb = null; k.uvMap = null; }
+    // the seller's lamp: a bulb in a tin shade on its cord from the awning. What prints at full white here hangs in its light (nodes.ts, standLamp)
+    k.col = [0.03, 0.03, 0.03]; k.bar('paint', [0.15, H - 0.05, z1 + 0.18], [0.15, H - 0.24, z1 + 0.18], 0.008); k.col = [0.05, 0.13, 0.08]; k.lathe('paint', [0.15, H - 0.33, z1 + 0.18], UP, [[0.13, 0], [0.11, 0.03], [0.04, 0.09], [0.025, 0.11]], lod === 0 ? 16 : 9, [false, true]);
+    for (const a of [0, Math.PI / 2]) { const c = Math.cos(a) * 0.032, s = Math.sin(a) * 0.032, q: [number, number, number][] = [[0.15 - c, H - 0.37, z1 + 0.18 - s], [0.15 + c, H - 0.37, z1 + 0.18 + s], [0.15 + c, H - 0.3, z1 + 0.18 + s], [0.15 - c, H - 0.3, z1 + 0.18 - s]]; print(k, q, [s, 0, c], [968, 456, 1016, 504], 1); print(k, [q[1], q[0], q[3], q[2]], [-s, 0, -c], [968, 456, 1016, 504], 1); }
     k.f = { ...k.f }; // side tins: a plate on each side wall facing out (local ±x): built in a turned frame
     const F = k.f;
     for (const [sx, t2] of [[-1, 10], [1, 13]] as const) {
@@ -118,7 +139,13 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
     }
   }
   // a milk-crate stool and a tied bundle of tomorrow's papers on the sidewalk
-  if (lod === 0) { k.col = [0.55, 0.12, 0.06]; k.grime = 0.6; k.box('paint', x1 + 0.25, x1 + 0.6, 0, 0.32, z1 - 0.2, z1 + 0.15, ['bottom']); k.col = [0.8, 0.78, 0.72]; k.box('paint', x0 - 0.65, x0 - 0.2, 0, 0.2, z1 - 0.1, z1 + 0.22, ['bottom']); }
+  if (lod < 2) {
+    const c = [x1 + 0.25, x1 + 0.58, z1 - 0.2, z1 + 0.13], cx = (c[0] + c[1]) / 2, cz = (c[2] + c[3]) / 2; k.col = [0.36, 0.1, 0.06]; k.grime = 0.6; k.box('paint', c[0], c[1], 0, 0.28, c[2], c[3], ['bottom']);
+    if (lod === 0) { k.col = [0.035, 0.02, 0.018]; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const a = -0.145 + i * 0.076, y = 0.035 + j * 0.08; k.box('paint', cx + a, cx + a + 0.06, y, y + 0.06, c[2] - 0.001, c[3] + 0.001, ['bottom', 'top']); k.box('paint', c[0] - 0.001, c[1] + 0.001, y, y + 0.06, cz + a, cz + a + 0.06, ['bottom', 'top']); } }
+    k.col = [0.26, 0.17, 0.09]; k.box('roofkit', c[0] + 0.02, c[1] - 0.03, 0.28, 0.29, c[2] + 0.03, c[3] - 0.01, ['bottom']); // a flap of carton to sit on
+    const F0 = k.f, bx = x0 - 0.42; k.f = { ...F0, ox: F0.ox + F0.tx * bx + F0.nx * (z1 + 0.05), oz: F0.oz + F0.tz * bx + F0.nz * (z1 + 0.05) }; bundles(k, lod, 0); k.f = F0;
+  } else { const { half, y, z } = TUBES; k.rgb = [1, 1, 1]; k.uvMap = () => [0.969, 0.531]; k.poly('papers', [[-half, y, z - 0.05], [half, y, z - 0.05], [half, y - 0.02, z + 0.05], [-half, y - 0.02, z + 0.05]], [0, -1, 0]); k.poly('papers', [[-half, y - 0.02, z + 0.05], [half, y - 0.02, z + 0.05], [half, y + 0.03, z + 0.05], [-half, y + 0.03, z + 0.05]], [0, 0, 1]); k.rgb = null; k.uvMap = null; }
+  for (const [m, from] of before) inLight(m, from);
   k.col = null; k.grime = 1;
 }
 
@@ -136,6 +163,28 @@ const PAINT = {
   black: [0.03, 0.03, 0.03] as [number, number, number],
 };
 const UP: [number, number, number] = [0, 1, 0];
+/** a piece of the papers atlas, given by its pixels [left, top, right, bottom], on a quad (left foot, right foot, right head, left head) or on the
+ *  same quad with its right head torn off */
+function print(k: Kit, q: [number, number, number][], n: [number, number, number], px: [number, number, number, number], tone: number, torn = 0) {
+  const [a, b, c, d] = q, mid = (p: number[], r: number[], t: number) => p.map((v, i) => v + (r[i] - v) * t) as [number, number, number], U = (x: number, y: number) => [(px[0] + (px[2] - px[0]) * x) / 1024, 1 - (px[3] + (px[1] - px[3]) * y) / 1024] as [number, number];
+  const pts = torn ? [a, b, mid(b, c, 1 - torn), mid(d, c, 1 - torn * 0.8), d] : q, uv = torn ? [U(0, 0), U(1, 0), U(1, 1 - torn), U(1 - torn * 0.8, 1), U(0, 1)] : [U(0, 0), U(1, 0), U(1, 1), U(0, 1)]; let i = 0;
+  k.rgb = [tone, tone, tone * 0.97]; k.uvMap = () => uv[i++ % uv.length]; k.poly('papers', pts, n); k.rgb = null; k.uvMap = null;
+}
+/** a magazine that has hung a while: `fade` bleached by the sun (0 to 1, the shader reads it), its lower right corner curled forward by `curl` of its width */
+function hang(k: Kit, q: [number, number, number][], n: [number, number, number], px: [number, number, number, number], fade: number, curl: number) {
+  const [a, b, c, d] = q, mid = (p: number[], r: number[], t: number) => p.map((v, i) => v + (r[i] - v) * t) as [number, number, number], U = (x: number, y: number) => [(px[0] + (px[2] - px[0]) * x) / 1024, 1 - (px[3] + (px[1] - px[3]) * y) / 1024] as [number, number];
+  const put = (pts: [number, number, number][], uv: [number, number][], m: [number, number, number]) => { let i = 0; k.rgb = [1, 1 - fade, 1]; k.uvMap = () => uv[i++ % uv.length]; k.poly('papers', pts, m); k.rgb = null; k.uvMap = null; };
+  if (!curl) { put(q, [U(0, 0), U(1, 0), U(1, 1), U(0, 1)], n); return; }
+  const foot = mid(a, b, 1 - curl), edge = mid(b, c, curl * 0.8), w = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), in1 = mid(b, mid(a, c, 0.5), curl * 0.5), tip = in1.map((v, i) => v + n[i] * w * curl * 0.5) as [number, number, number];
+  put([a, foot, edge, c, d], [U(0, 0), U(1 - curl, 0), U(1, curl * 0.8), U(1, 1), U(0, 1)], n);
+  const s = (i: 0 | 1 | 2) => (b[i] - a[i]) / w, m: [number, number, number] = [n[0] * 0.8 - s(0) * 0.45, n[1] * 0.8 + 0.4, n[2] * 0.8 - s(2) * 0.45], l = Math.hypot(...m); put([foot, tip, edge], [U(1 - curl, 0), U(1, 0), U(1, curl * 0.8)], [m[0] / l, m[1] / l, m[2] / l]);
+}
+/** wall bills on a side `wide` across; at(s, y, off) with s to the right as one reads it */
+export function pasted(k: Kit, at: (s: number, y: number, off: number) => [number, number, number], n: [number, number, number], wide: number, count: number, seed: number) {
+  const r = (i: number) => { const v = Math.sin(seed * 91.7 + i * 47.3) * 43758.5; return v - Math.floor(v); }, w = 0.31, h = 0.48, across = Math.max(3, Math.floor((wide - 0.1) / 0.36));
+  for (let i = 0; i < count; i++) { const col = i % across, row = Math.floor(i / across), s = Math.max(-wide / 2 + w / 2 + 0.05, Math.min(wide / 2 - w / 2 - 0.05, -wide / 2 + (wide * (col + 0.5)) / across + (r(i) - 0.5) * 0.14)), y = (row % 2 ? 0.46 : 1.13) + r(i + 30) * 0.12, t = (r(i + 60) - 0.5) * 0.1, /* clear of the counter's edge at 1.0 to 1.05 */ c = Math.cos(t), z = Math.sin(t), P = (a: number, b: number) => at(s + a * c - b * z, y + (row % 2 ? 0.93 : 1) * h / 2 + a * z + b * c, 0.001 + i * 0.0009), k0 = (i * 5 + seed * 2 + Math.floor(r(i + 90) * 2)) % 6;
+    print(k, [P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2)], n, [k0 * 144 + 1, 273, k0 * 144 + 143, 495], 0.62 + r(i + 120) * 0.25, r(i + 150) < 0.45 ? 0.16 + r(i + 180) * 0.4 : 0); }
+}
 /** an atlas plate (propsigns.png tile k, 4×4) facing local +z (dir 1) or −z (dir −1), centred at s, from y0 to y1, at depth d */
 function plate(k: Kit, t: number, s: number, w: number, y0: number, y1: number, d: number, dir: 1 | -1 = 1, band: [number, number] = [0, 1]) {
   const u0 = (t % 4) / 4, a = s - w / 2, b = s + w / 2, vb = 1 - (Math.floor(t / 4) + 1) / 4, v0 = vb + band[0] * 0.25, vs = (band[1] - band[0]) * 0.25;
@@ -149,8 +198,9 @@ const ball = (r: number, n = 8): [number, number][] => Array.from({ length: n + 
 
 /** The squat NYC hydrant, turned: flanged base, barrel with a drain ring, bonnet, dome, pentagon nut; two hose
  *  nozzles and the big pumper outlet to the street, each with a capped, chained cap. */
-export function hydrant(k: Kit, lod: 0 | 1 | 2) {
-  const seg = lod === 2 ? 8 : lod === 1 ? 12 : 18;
+/** `open`: the front cap off and hanging on its chain, the wrench left on the nut (for a street scene; the water is weather's) */
+export function hydrant(k: Kit, lod: 0 | 1 | 2, _seed = 0, open = false) {
+  const seg = lod === 2 ? 6 : lod === 1 ? 8 : 18;
   k.col = PAINT.hydrant; k.grime = 0.8;
   k.lathe('paint', [0, 0, 0], UP, [[0.19, 0], [0.19, 0.035], [0.15, 0.05], [0.135, 0.08], [0.135, 0.12], [0.145, 0.13], [0.145, 0.15], [0.128, 0.165], [0.122, 0.52], [0.15, 0.535], [0.162, 0.56], [0.162, 0.6], [0.14, 0.615], [0.12, 0.66], [0.08, 0.705], [0.04, 0.72]], seg, [true, true]);
   k.grime = 0.9; k.lathe('paint', [0, 0.72, 0], UP, [[0.034, 0], [0.034, 0.055], [0.022, 0.07]], 5, [false, true]); // operating nut
@@ -161,7 +211,13 @@ export function hydrant(k: Kit, lod: 0 | 1 | 2) {
       if (lod === 0) { k.col = PAINT.post; k.bar('paint', [sx * 0.23, 0.36, 0.04], [sx * 0.14, 0.33, 0.12], 0.008); }
     }
     k.col = PAINT.hydrant; k.lathe('paint', [0, 0.36, 0.1], [0, 0, 1], [[0.075, 0], [0.075, 0.08], [0.09, 0.085], [0.09, 0.1]], seg, [false, false]);
-    k.col = PAINT.hydrantCap; k.lathe('paint', [0, 0.36, 0.2], [0, 0, 1], [[0.095, 0], [0.095, 0.05], [0.08, 0.065], [0.035, 0.07]], lod === 0 ? 6 : seg, [true, true]);
+    const cap = (at: [number, number, number], ax: [number, number, number]) => { k.col = PAINT.hydrantCap; k.lathe('paint', at, ax, [[0.095, 0], [0.095, 0.05], [0.08, 0.065], [0.035, 0.07]], lod === 0 ? 6 : seg, [true, true]); };
+    if (!open) cap([0, 0.36, 0.2], [0, 0, 1]);
+    else {
+      k.col = [0.02, 0.02, 0.02]; k.lathe('paint', [0, 0.36, 0.196], [0, 0, 1], [[0.074, 0], [0, 0.001]], seg, [false, false]); // the bore
+      cap([0.13, 0.1, 0.17], [0.55, 0.1, 0.83]); k.col = PAINT.post; const c: [number, number, number][] = [[0.07, 0.31, 0.16], [0.1, 0.25, 0.175], [0.115, 0.19, 0.18], [0.13, 0.17, 0.19]]; for (let i = 0; i < 3; i++) k.bar('paint', c[i], c[i + 1], 0.009);
+      k.col = [0.16, 0.15, 0.14]; k.grime = 0.9; k.bar('paint', [-0.03, 0.765, 0], [0.36, 0.775, 0.1], 0.022); k.box('paint', -0.05, 0.05, 0.735, 0.785, -0.05, 0.05, []);
+    }
   }
   k.col = null; k.grime = 1;
 }
@@ -362,6 +418,9 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
         const za = z, zb4 = Math.min(z1 - 0.2, z + step);
         band(sx < 0 ? 2 : 3, sx, za, zb4, 0.32, ((i + (sx < 0 ? 0 : 1)) % 2) * 0.5);
         band(sx < 0 ? 3 : 2, sx, za, zb4, 0.9, ((i + (sx < 0 ? 1 : 0)) % 2) * 0.5);
+        band(sx < 0 ? 2 : 3, sx, za, zb4, 1.5, ((i + 1) % 2) * 0.5); // above the green course: small tags up to ~2 m (reference density)
+        // DOCUMERICA 548271 runs to ~2.6-3 m: a fourth, sparser band (every other column) for the reach-up pieces
+        if (i % 2 === (sx < 0 ? 0 : 1)) band(sx < 0 ? 3 : 2, sx, za, zb4, 2.1, 0.25);
       }
     }
     quad(0, -hw + 0.05, hw - 0.05, yB + 0.3, yB + 0.3 + 0.42, (t, v) => [0.1 + t * 0.7, 1 - 3 / 4 + v * 0.25], G(yB + 0.5, z0) * 1.1);
@@ -370,8 +429,9 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
       const one = (cell: number, sx: -1 | 0 | 1, c: number, h: number, w: number) => {
         const y0 = sx === 0 ? yB + h : Math.min(ys(c) + h, -0.04 - w); quad(sx, c - w / 2, c + w / 2, y0, y0 + w, cellUV(cell), G(y0, sx === 0 ? z0 : c) * 1.15);
       };
-      one(0, -1, 1.0, 1.0, 0.55); one(4, -1, -0.4, 1.0, 0.48); one(1, -1, -1.85, 0.55, 0.5);
-      one(2, 1, 0.6, 1.0, 0.5); one(3, 1, -0.7, 1.05, 0.42); one(7, 1, -1.8, 1.35, 0.4);
+      // the thin single tags only (the fat spray and bubble cells 0 and 3 read as stickers: oversight)
+      one(4, -1, -0.4, 1.0, 0.48); one(1, -1, -1.85, 0.55, 0.5);
+      one(2, 1, 0.6, 1.0, 0.5); one(7, 1, -1.8, 1.35, 0.4);
       one(5, 0, -0.35, 1.62, 0.5); one(6, 0, 0.45, 0.95, 0.36);
     }
     k.uvMap = um0; k.grime = 0.8;
@@ -483,36 +543,73 @@ export function stairClearance(x: number, z: number): number {
   return best;
 }
 
-/** The galvanized steel garbage can of the 1970s curb: ribbed, two side handles, a domed lid (sometimes off, leaning). */
-export function trashcan(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const seg = lod === 2 ? 6 : lod === 1 ? 10 : 14, G: [number, number, number] = [0.42, 0.43, 0.41];
-  k.col = G; k.grime = 0.7;
-  const prof: [number, number][] = [[0.24, 0], [0.25, 0.02]];
-  if (lod < 2) for (const y of [0.18, 0.38, 0.58]) prof.push([0.25, y - 0.02], [0.26, y], [0.25, y + 0.02]);
-  prof.push([0.27, 0.74], [0.275, 0.76]);
-  k.lathe('paint', [0, 0, 0], UP, prof, seg, [true, false]);
-  const lidOff = seed % 4 === 1;
-  if (lidOff) { k.lathe('paint', [0.38, 0, 0.1], [0.8, 0.6, 0], [[0.29, 0], [0.29, 0.03], [0.22, 0.07], [0.04, 0.1]], seg, [true, true]); }
-  else k.lathe('paint', [0, 0.76, 0], UP, lod === 2 ? [[0.29, 0], [0.04, 0.1]] : [[0.29, 0], [0.29, 0.03], [0.22, 0.07], [0.04, 0.1]], seg, [lod < 2, true]);
-  if (lod === 0) { for (const sx of [-1, 1]) k.bar('paint', [sx * 0.27, 0.62, -0.05], [sx * 0.27, 0.62, 0.05], 0.02); k.bar('paint', [-0.04, lidOff ? 0 : 0.88, 0], [0.04, lidOff ? 0 : 0.88, 0], 0.02); }
-  if (lidOff && lod < 2) { k.col = [0.03, 0.03, 0.03]; k.grime = 1; k.lathe('paint', [0, 0.7, 0], UP, [[0.25, 0], [0.18, 0.12], [0.02, 0.16]], seg, [false, false]); } // a bag bulging out
-  k.col = null; k.grime = 1;
-}
+/** the galvanized can: streets/canKit.ts */
+export { trashcan };
 
-/** Black plastic garbage bags heaped at the curb (2–4, lumpy, knotted tops). */
+/** Black plastic garbage bags heaped at the curb (2 to 4): slack, folded, sagging on their own weight, the neck twisted and tied. */
 export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 5 : lod === 1 ? 8 : 10;
+  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 5 : lod === 1 ? 16 : 22, rows = lod === 2 ? 0 : lod === 1 ? 7 : 10;
   k.grime = 1;
-  const BAGC: [number, number, number][] = [[0.06, 0.065, 0.06], [0.05, 0.075, 0.055], [0.1, 0.1, 0.1], [0.07, 0.068, 0.062]]; // black-green, green, grey, dull black
+  const BAGC: [number, number, number][] = [[0.045, 0.048, 0.046], [0.04, 0.056, 0.044], [0.07, 0.07, 0.071], [0.052, 0.05, 0.047]]; // black-green, green, grey, dull black
   for (let i = 0; i < n; i++) {
     k.col = BAGC[(seed + i * 3) % 4];
-    const a = i * 2.1 + seed, r = 0.22 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
-    const h = r * (1.5 + ((i + seed) % 3) * 0.2), y0 = i === n - 1 && n > 2 ? 0.25 : 0;
-    const prof: [number, number][] = lod === 2 ? [[r * 0.8, 0], [r, h * 0.4], [r * 0.45, h * 0.88], [0.0, h + 0.06]] : [[0.0, 0], [r * 0.8, 0.03], [r, h * 0.3], [r * 0.92, h * 0.65], [r * 0.45, h * 0.88], [0.06, h], [0.09, h + 0.06], [0.0, h + 0.1]];
+    const a = i * 2.1 + seed, r = 0.24 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
+    const h = r * (1.3 + ((i + seed) % 3) * 0.18), y0 = i === n - 1 && n > 2 ? 0.17 : 0;
     const tl = 0.18 + ((seed + i) % 3) * 0.12, ax0: [number, number, number] = [Math.sin(a * 1.7) * tl, 1, Math.cos(a * 1.3) * tl], al = Math.hypot(...ax0); // slumped, each its own way
-    k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], prof, seg, [false, false]);
+    if (lod === 2) { k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], [[r * 0.94, 0], [r * 1.04, h * 0.2], [r * 0.82, h * 0.6], [r * 0.3, h * 0.92], [0.0, h + 0.05]], seg, [false, false]); continue; }
+    // a slack skin: broad bulges from what is inside, folds that gather toward the tie
+    const q = seed * 7.3 + i * 4.1, P = (u: number, v: number): [number, number, number] => {
+      const tv = Math.min(1, v / 0.86), tail = Math.max(0, (v - 0.86) / 0.14), t = tv * tv * (3 - 2 * tv), w = u * Math.PI * 2, neck = Math.max(0, (v - 0.55) / 0.31), body = v < 0.3 ? 0.93 + 0.13 * Math.sin((v / 0.3) * Math.PI / 2) : tail ? 0.1 + 0.2 * tail : 1.06 * Math.cos(((v - 0.3) / 0.56) * 1.5) ** 0.8; // tied, with a ruffled tail; it sits on its own weight: widest just over the ground
+      const bulge = 1 + 0.12 * Math.sin(w * 2 + q) + 0.09 * Math.sin(w * 3 - q * 1.7 + v * 4) + 0.07 * Math.sin(w * 5 + q * 2.3 + v * 9), fold = 1 + (tail ? 0.26 * tail : neck * 0.16) * Math.sin(w * 4 + q), R = r * body * bulge * fold;
+      const y = h * t + tail * (0.1 + 0.03 * Math.sin(w * 3 + q)); return [x + Math.cos(w) * R + (ax0[0] / al) * y, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y]; };
+    k.skin('bag', (u, v) => P(u, Math.min(0.86, v * 0.86)), seg, rows - 1); k.skin('bag', (u, v) => P(u, 0.861 + v * 0.139), seg, 1); // the tail apart: its shading breaks at the tie
   }
   k.col = null;
+}
+
+const CARD: [number, number, number][] = [[0.36, 0.25, 0.14], [0.3, 0.2, 0.11], [0.42, 0.31, 0.19]];
+/** Shop cartons put out at the curb: one or two boxes with their flaps open, a third on its side, and a sheaf of flattened ones. */
+export function cartons(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const f0 = k.f, h = (i: number) => { const s = Math.sin((seed + 1) * 12.9 + i * 78.2) * 43758.5; return s - Math.floor(s); };
+  const at = (x: number, z: number, r: number) => { const c = Math.cos(r), s = Math.sin(r); k.f = { ox: f0.ox + f0.tx * x + f0.nx * z, oy: f0.oy, oz: f0.oz + f0.tz * x + f0.nz * z, tx: f0.tx * c - f0.nx * s, tz: f0.tz * c - f0.nz * s, nx: f0.tx * s + f0.nx * c, nz: f0.tz * s + f0.nz * c }; };
+  const n = 1 + (seed % 3);
+  for (let i = 0; i < n; i++) {
+    const w = 0.2 + h(i) * 0.1, d = 0.16 + h(i + 5) * 0.08, t = 0.26 + h(i + 9) * 0.2; at((i - (n - 1) / 2) * 0.52, (h(i + 3) - 0.5) * 0.14, (h(i + 7) - 0.5) * 0.9);
+    k.col = CARD[(seed + i) % 3]; k.grime = 1; k.box('roofkit', -w, w, 0, t, -d, d, ['top', 'bottom'], 1, 0.72);
+    k.col = [0.07, 0.05, 0.03]; k.poly('roofkit', [[-w, t - 0.05, d], [w, t - 0.05, d], [w, t - 0.05, -d], [-w, t - 0.05, -d]], [0, 1, 0]); // the dark inside
+    k.col = CARD[(seed + i) % 3];
+    if (lod < 2) for (const sd of [-1, 1]) { const o = 0.07 + h(i + sd + 11) * 0.09; for (const nl of [1, -1]) { const q: [number, number, number][] = [[-w, t, sd * d], [w, t, sd * d], [w, t + 0.08, sd * (d + o)], [-w, t + 0.08, sd * (d + o)]]; k.poly('roofkit', sd * nl > 0 ? q : [...q].reverse(), [0, nl * 0.6, -sd * nl * 0.8]); } } // flaps
+    if (lod === 0) { k.col = [0.5, 0.42, 0.27]; k.wall('roofkit', -0.03, 0.03, 0.02, t, d + 0.002); } // packing tape
+  }
+  // flattened ones, leaning on the pile
+  at(n * 0.26 + 0.1, -0.02, 0.35 + h(20)); k.col = CARD[(seed + 1) % 3]; for (let i = 0; i < (lod === 0 ? 4 : 2); i++) k.box('roofkit', -0.3 + i * 0.015, 0.28 - i * 0.02, 0, 0.5 - i * 0.05, 0.03 * i, 0.03 * i + 0.012, ['bottom'], 1, 0.7);
+  k.f = f0; k.col = null; k.grime = 1;
+}
+/** Yesterday's newspapers tied with string for the paper drive: one to three bundles, a front page up. */
+export function bundles(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const n = 1 + (seed % 3);
+  for (let i = 0; i < n; i++) {
+    const cx = i === 2 ? 0.02 : (i - (Math.min(n, 2) - 1) / 2) * 0.42, y0 = i === 2 ? 0.2 : 0, t = 0.17 + ((seed + i * 5) % 4) * 0.02, w = 0.17, d = 0.125;
+    k.col = [0.5, 0.47, 0.39]; k.grime = 0.95; k.box('roofkit', cx - w, cx + w, y0, y0 + t, -d, d, ['top', 'bottom'], 1, 0.7);
+    if (lod === 0) { k.col = [0.33, 0.31, 0.26]; for (let q = 1; q < 6; q++) k.box('roofkit', cx - w - 0.001, cx + w + 0.001, y0 + (t * q) / 6, y0 + (t * q) / 6 + 0.003, -d - 0.001, d + 0.001, ['top', 'bottom']); }
+    const [u0, v0] = tile((seed + i * 3) % 4); k.col = null; k.rgb = [0.8, 0.78, 0.72]; k.uvMap = (s, _y, dd) => [u0 + ((s - cx + w) / (2 * w)) * 0.25, v0 + ((d - dd) / (2 * d)) * 0.25];
+    k.poly('papers', [[cx - w, y0 + t, d], [cx + w, y0 + t, d], [cx + w, y0 + t, -d], [cx - w, y0 + t, -d]], [0, 1, 0]); k.rgb = null; k.uvMap = null;
+    if (lod < 2) { k.col = [0.55, 0.48, 0.34]; k.box('roofkit', cx - 0.006, cx + 0.006, y0, y0 + t + 0.005, -d - 0.005, d + 0.005, ['bottom']); k.box('roofkit', cx - w - 0.005, cx + w + 0.005, y0, y0 + t + 0.005, -0.006, 0.006, ['bottom']); }
+  }
+  k.col = null; k.grime = 1;
+}
+/** Slatted wooden produce crates, stacked, the top one tipped open. */
+export function crates(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const n = 1 + (seed % 3), w = 0.25, d = 0.17, t = 0.24;
+  for (let i = 0; i < n; i++) {
+    const x = i === 2 ? 0.05 : i * 0.56 - (Math.min(n, 2) - 1) * 0.28, y = i === 2 ? t : 0; k.grime = 0.95;
+    const c = 0.8 + ((seed * 3 + i) % 4) * 0.1; k.col = [0.34 * c, 0.25 * c, 0.15 * c];
+    if (lod === 2) { k.box('roofkit', x - w, x + w, y, y + t, -d, d, ['bottom'], 1, 0.7); continue; }
+    for (const sx of [-1, 1]) k.box('roofkit', x + sx * w - 0.012, x + sx * w + 0.012, y, y + t, -d, d, ['bottom'], 1, 0.75);
+    for (const q of [0.0, 0.085, 0.17]) for (const sz of [-1, 1]) k.box('roofkit', x - w, x + w, y + q, y + q + 0.065, sz * d - 0.006, sz * d + 0.006, ['left', 'right']);
+    k.col = [0.1, 0.075, 0.05]; k.poly('roofkit', [[x - w, y + 0.02, d], [x + w, y + 0.02, d], [x + w, y + 0.02, -d], [x - w, y + 0.02, -d]], [0, 1, 0]);
+  }
+  k.col = null; k.grime = 1;
 }
 
 /** The Madison Square Park bench: three cast-iron end frames (bars), green-painted oak slats, three on the seat and
@@ -607,8 +704,8 @@ const TARC: [number, number, number] = [0.085, 0.08, 0.075];
 
 /** The wooden water tank on its steel stand: cedar staves with steel hoops, a conical lid with a finial, a hatch, a
  *  ladder; radius ~2.4 m, ~9–11 m to the finial. */
-export function watertank(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const seg = lod === 2 ? 8 : lod === 1 ? 12 : 18, r = 2.1 + (seed % 3) * 0.3, legH = 3.0 + (seed % 4) * 0.6, tankH = 4.2 + (seed % 2) * 0.8;
+export function watertank(k: Kit, lod: 0 | 1 | 2, seed = 0, size?: { r: number; legH: number; tankH: number }) {
+  const seg = lod === 2 ? 8 : lod === 1 ? 12 : 18, r = size?.r ?? 2.1 + (seed % 3) * 0.3, legH = size?.legH ?? 3.0 + (seed % 4) * 0.6, tankH = size?.tankH ?? 4.2 + (seed % 2) * 0.8;
   k.col = [0.13, 0.12, 0.11]; k.grime = 0.75; // steel stand: four legs, cross braces, platform beams
   for (const [lx, lz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) k.bar('roofkit', [lx * r * 0.62, 0, lz * r * 0.62], [lx * r * 0.62, legH, lz * r * 0.62], lod === 2 ? 0.16 : 0.12);
   if (lod < 2) {
@@ -703,12 +800,83 @@ export function roofset(k: Kit, lod: 0 | 1 | 2, seed: number, w: number, d: numb
   k.f = f0; k.col = null; k.grime = 1;
 }
 
-export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+/** Standing sign letters: solid capitals `h` tall, centred on s, their feet at y, the back at depth d (LOD 2: faces only). */
+export function letters(k: Kit, mat: MatKey, text: string, s: number, y: number, d: number, h: number, thick: number, lod: 0 | 1 | 2, track = 0.06, G: typeof GLYPHS = GLYPHS) {
+  const q = h / 1000, adv = (ch: string) => (ch === ' ' ? 330 : G[ch]?.[0] ?? 0) * q + track * h;
+  let x = s - ([...text].reduce((n, ch) => n + adv(ch), 0) - track * h) / 2;
+  for (const ch of text) {
+    const g = G[ch]; if (!g) { x += adv(ch); continue; }
+    const [, p, t, loops] = g, at = (i: number, dd: number): [number, number, number] => [x + p[i * 2] * q, y + p[i * 2 + 1] * q, dd];
+    for (let i = 0; i < t.length; i += 3) k.poly(mat, [at(t[i], d + thick), at(t[i + 1], d + thick), at(t[i + 2], d + thick)], [0, 0, 1]);
+    if (lod < 2) {
+      let o = 0; const keep = k.col; if (keep) k.col = [keep[0] * 0.45, keep[1] * 0.45, keep[2] * 0.45]; // the returns: a painted metal can
+      for (const n of loops) {
+        for (let i = 0; i < n; i++) { const a = o + i, b = o + ((i + 1) % n), ex = p[b * 2] - p[a * 2], ey = p[b * 2 + 1] - p[a * 2 + 1], l = Math.hypot(ex, ey) || 1; k.poly('roofkit', [at(a, d), at(b, d), at(b, d + thick), at(a, d + thick)], [ey / l, -ex / l, 0]); }
+        o += n;
+      }
+      k.col = keep;
+    }
+    x += adv(ch);
+  }
+}
+
+/** Penn Station's 8th Ave entrance under the Garden (1968): a flat bronze canopy with a lit soffit, opal letters standing on
+ *  its front edge, steel jambs and head round interiors' double doors, precast panels either side (plain steel and concrete: the painted-iron set rusted them). Local: s along the wall,
+ *  y from the door sill, +z out over the sidewalk; interiors' cut is 3.6 × 2.6 m and a transom slot 2.68–3.10 m, its doors
+ *  3.2 × 2.3 m. The wall is a gentle curve, so everything starts 0.3 m inside it. */
+export function pennentrance(k: Kit, lod: 0 | 1 | 2) {
+  const STEEL: [number, number, number] = [0.42, 0.41, 0.38], BRONZE: [number, number, number] = [0.085, 0.07, 0.052], CAST: [number, number, number] = [1.05, 1.1, 1.2], OPAL: [number, number, number] = [0.95, 0.9, 0.78];
+  // precast panels: open joints between them, a dark granite kick
+  for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) {
+    const a = 2.17 + i * 1.32, b = a + 1.3; k.col = CAST; k.grime = 0.85;
+    k.box('limestone_smooth', Math.min(sd * a, sd * b), Math.max(sd * a, sd * b), 0.42, 3.34, -0.3, 0.1, ['back'], 0.95, 0.7);
+    k.col = [0.07, 0.068, 0.066]; k.box('roofkit', Math.min(sd * a, sd * b), Math.max(sd * a, sd * b), -0.4, 0.4, -0.3, 0.13, ['back'], 1, 0.7);
+  }
+  // steel jambs, the head over the doors, the transom's mullions and the panel above it
+  k.col = STEEL; k.grime = 0.9;
+  for (const sd of [-1, 1]) k.box('roofkit', sd < 0 ? -2.15 : 1.6, sd < 0 ? -1.6 : 2.15, -0.4, 3.34, -0.3, 0.16, ['back'], 1, 0.75);
+  k.box('roofkit', -1.6, 1.6, 2.3, 2.68, -0.3, 0.06, ['back']);
+  k.box('roofkit', -1.6, 1.6, 3.1, 3.34, -0.3, 0.06, ['back']);
+  for (const s of lod === 2 ? [0] : [-0.8, 0, 0.8]) k.box('roofkit', s - 0.03, s + 0.03, 2.68, 3.1, -0.16, 0.02, ['back', 'top', 'bottom']);
+  // canopy: slab, a stepped fascia, the soffit in panels with recessed opal lights
+  const W = 4.85, D = 2.6, y0 = 3.36, y1 = 3.8;
+  k.col = BRONZE; k.grime = 1; k.box('roofkit', -W, W, y0, y1, -0.3, D, ['back', 'bottom'], 1, 0.85);
+  k.box('roofkit', -W - 0.04, W + 0.04, y1 - 0.07, y1, -0.3, D + 0.05, ['back']);
+  k.box('roofkit', -W - 0.04, W + 0.04, y0 - 0.02, y0 + 0.05, -0.3, D + 0.05, ['back']);
+  k.col = [0.5, 0.49, 0.45]; k.grime = 0.75;
+  if (lod === 2) k.box('roofkit', -W, W, y0 - 0.03, y0, -0.3, D, ['front', 'back', 'top', 'left', 'right']);
+  else for (let i = 0; i < 6; i++) { const a = -W + (i * 2 * W) / 6; k.box('roofkit', a + 0.02, a + (2 * W) / 6 - 0.02, y0 - 0.05, y0 - 0.02, -0.28, D - 0.02, ['back', 'top']); }
+  k.col = OPAL; k.grime = 1;
+  for (let i = 0; i < 6; i++) { const c = -W + ((i + 0.5) * 2 * W) / 6; for (const d of [0.75, 1.85]) k.poly('globe', [[c - 0.17, y0 - 0.054, d - 0.17], [c + 0.17, y0 - 0.054, d - 0.17], [c + 0.17, y0 - 0.054, d + 0.17], [c - 0.17, y0 - 0.054, d + 0.17]], [0, -1, 0]); }
+  // the light it throws on the sidewalk (the shop windows' pool)
+  for (const c of [-3.2, -1.05, 1.05, 3.2]) { k.rgb = [0.75, 0.9, 0.5]; k.uvMap = (s, _y, d) => [s - c, d - 0.02]; pavePool(k, c - 3.1, c + 3.1, 0.02, 4.2); } k.rgb = null; k.uvMap = null;
+  // the name on the canopy's edge on a rail and stubs; the services on the fascia
+  k.col = BRONZE; k.box('roofkit', -4.7, 4.7, y1 + 0.05, y1 + 0.09, D - 0.12, D - 0.06, []);
+  if (lod < 2) for (let i = 0; i < 8; i++) { const s = -4.55 + i * 1.3; k.bar('roofkit', [s, y1, D - 0.09], [s, y1 + 0.06, D - 0.09], 0.03); k.bar('roofkit', [s, y1 + 0.42, D - 0.13], [s, y1, D - 0.55], 0.025); }
+  k.col = OPAL; letters(k, 'globe', 'PENNSYLVANIA STATION', 0, y1 + 0.09, D - 0.14, 0.49, 0.1, lod);
+  k.col = [0.7, 0.68, 0.6]; letters(k, 'roofkit', 'TRAINS · SUBWAY', 0, y0 + 0.11, D + 0.005, 0.2, 0.025, lod === 0 ? 0 : 2, 0.14);
+  k.col = null; k.grime = 1;
+}
+
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, cartons, bundles, crates, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, pennentrance, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+
+/** One-off fronts outside the slice, for engine to place once near them (y = interiors' door sill): Penn Station's 8th Ave
+ *  doors in building 4188 (facing 8th Ave: local +z → (sin yaw, cos yaw)) */
+export const PLACED_FRONTS: PropPlacement[] = [{ id: 'pennentrance', x: -863.07, y: -2.75, z: -727.06, yaw: Math.atan2(-0.9936, 0.1127) }];
+
+/** Everything engine places for the slice beyond its furniture data: the fronts above and the curb's trash in 100 m cells, each a static
+ *  group shown with its chunk (key, CHUNK_SIZE 200) and only within `far` m of the camera (a bag is a few pixels past that). `ground` is
+ *  the terrain (the kerb is added here). */
+export function placedGroups(ground: (x: number, z: number) => number): { id: string; key: string; far: number; items: PropPlacement[] }[] {
+  const cell = (x: number, z: number, m: number) => `${Math.floor(x / m)}_${Math.floor(z / m)}`, by = new Map<string, PropPlacement[]>();
+  [...SLICE_CLUTTER, ...AREA_CLUTTER].forEach(([id, x, z, yaw], i) => { const q = cell(x, z, 100), l = by.get(q) ?? []; l.push({ id, x, y: ground(x, z) + 0.15, z, yaw, seed: i }); by.set(q, l); });
+  return [...PLACED_FRONTS.map((f) => ({ id: f.id as string, key: cell(f.x, f.z, 200), far: 400, items: [f] })), ...[...by].map(([q, items]) => ({ id: `clutter_${q}`, key: cell(items[0].x, items[0].z, 200), far: 80, items }))];
+}
 
 /** Build every slice prop of a known type at its furniture position (world), one Kit (merged per material). */
 export function buildSliceProps(items: [string, number, number, number][], hf: (x: number, z: number) => number, bbox: [number, number, number, number], lod: 0 | 1 | 2, kerb = 0.15) {
   const k = new Kit(); let n = 0;
-  for (const [type, x, z, yaw] of [...items, ...SLICE_CLUTTER]) {
+  for (const [type, x, z, yaw] of items) {
     const b = PROP_BUILDERS[type]; if (!b) continue;
     if (x < bbox[0] || x > bbox[1] || z < bbox[2] || z > bbox[3]) continue;
     // local +z (front) rotated by yaw about +y: three's rotation maps z → (sin yaw, cos yaw); s axis = (cos yaw, -sin yaw)

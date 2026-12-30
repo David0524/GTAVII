@@ -292,11 +292,13 @@ const offOf = (r: number) => roads[r].width / 2 + rinfo[r].pathOff;
  *  Used only while the ground there is as described. */
 const WIDE: { at: [number, number]; arms: number; corners: [number, number][]; back: [dx: number, dz: number, m: number][]; shut: [number, number][]; walks: { of: string; side: 1 | -1 | 0; to?: [number, number]; pts: number[] }[] }[] = [
   { at: [-18.6, -116.1], arms: 5, corners: [[-45.4, -123.2], [-31, -149.3], [-2, -145], [-36, -108.6]], back: [[-0.8, -0.61, 46], [0, -1, 36.5], [0, 1, 9], [0.66, 0.75, 8]], shut: [[-0.8, -0.61], [0, 1], [0.66, 0.75]], walks: [
-    { of: 'Broadway', side: 1, pts: [-74, -187.3, -71, -185.6, -62.8, -165.3, -52.4, -143.7] }, { of: 'Broadway', side: 1, pts: [-52.4, -143.7, -47, -131, -45.4, -123.2] }, // (Broadway's west side, in two: people cross from its middle)
-    { of: 'Broadway', side: 0, to: [-0.8, -0.61], pts: [-52.4, -143.7, -31, -149.3] },
-    { of: '5th Avenue', side: -1, pts: [-8.2, -193.8, -7.2, -186.5, -4.4, -163, -2, -145] }, { of: 'Broadway', side: -1, pts: [-2, -145, 4.9, -125.6, 11.2, -101.6, 13.4, -92.2] }, // (the park's edge)
+    { of: 'Broadway', side: 1, pts: [-74, -187.3, -71, -185.6, -62.8, -165.3, -52.7, -143.5] }, { of: 'Broadway', side: 1, pts: [-52.7, -143.5, -47, -131, -45.4, -123.2] }, // (Broadway's west side, in two: people cross from its middle)
+    { of: 'Broadway', side: 0, to: [-0.8, -0.61], pts: [-52.7, -143.5, -31, -149.3] },
+    { of: '5th Avenue', side: -1, pts: [-8.2, -193.8, -7.2, -186.5, -4.4, -163, -2, -145] }, { of: 'Broadway', side: -1, pts: [-1.6, -145, 5.6, -125.6, 11.8, -101.6, 14.3, -92.2] }, // (the park's edge)
   ] },
-  { at: [25.4, -31.8], arms: 5, corners: [[1.6, -44.4]], back: [], shut: [[-1, 0.03]], walks: [{ of: 'Broadway', side: 1, pts: [-7.7, -42.6, 1.6, -44.4] }] }, // (across the west island)
+  // Madison Square's south end (streets' plan of the 1996 aerial): Broadway in two strips with an island between; people stand in the island's middle, a good meter back from the curbs
+  { at: [25.4, -31.8], arms: 5, corners: [[1.6, -44.4], [14.1, -46.2]], back: [], shut: [[-1, 0.03]], walks: [] },
+  { at: [-18.5, -31], arms: 4, corners: [[-6.7, -44.7]], back: [], shut: [], walks: [] },
 ];
 /** corners[j][k] = sidewalk corner in the sector between arm k and arm k+1 (on the RIGHT of arm k's outward direction). */
 const corners: [number, number][][] = [];
@@ -744,13 +746,18 @@ const EDGE_EXIT = 60;
     let kept = 0; for (const g of strip) if (out.has(g) && inn.has(g)) { gAlive[g] = true; kept++; if (ends.has(g)) exitGroup.add(g); }
     if (outer === 0) log(`Times Square: ${strip.length} blocks of lanes, ${kept} kept (${ends.size} lead off the edge)`);
   }
-  for (let rep = 0; rep < 3; rep++) for (let g = 0; g < G; g++) {
-    if (gAlive[g]) continue;
-    const first = links[groupLanes[g][0]].pts;
-    if (edgeDistance(first[0], first[1]) > (annex(first[0], first[1]) ? 45 : 25)) continue;
-    if (!groupLanes[g].some((l) => links[l].next.some((c) => gAlive[tgtGroup(c)]))) continue;
-    gAlive[g] = true; entries++;
-  }
+  // (a street cut into several blocks by a new corner, E 42nd St at Vanderbilt and Park: blocks further in count too, if cars from an
+  // edge can get to them and on into the kept network)
+  const enter = () => {
+    const nexts = (g: number) => groupLanes[g].flatMap((l) => links[l].next.map((c) => tgtGroup(c))), dead = [...Array(G).keys()].filter((g) => !gAlive[g] && groupLanes[g].length), D = new Set(dead);
+    const inn = new Set(dead.filter((g) => { const p = links[groupLanes[g][0]].pts; return edgeDistance(p[0], p[1]) <= (annex(p[0], p[1]) ? 45 : 25); })), out = new Set<number>();
+    for (let more = true; more;) { more = false; for (const g of dead) {
+      if (!out.has(g) && nexts(g).some((t) => gAlive[t] || out.has(t))) { out.add(g); more = true; }
+      if (inn.has(g)) for (const t of nexts(g)) if (D.has(t) && !inn.has(t)) { inn.add(t); more = true; }
+    } }
+    for (const g of dead) if (inn.has(g) && out.has(g)) { gAlive[g] = true; entries++; }
+  };
+  enter();
   // exits off the playable edge anywhere (not only the annex): the blocks along the edge would otherwise all be pruned
   // as a sink (W 22nd St between 6th and 5th Ave, 5th Ave below 23rd, E 22nd: the street in front of the Madison Sq
   // spawn had no traffic at all); then the groups that feed them, reached from the kept network
@@ -770,6 +777,7 @@ const EDGE_EXIT = 60;
       gAlive[g] = true; feeders++;
     }
   }
+  enter(); // (into the blocks that lead off the edge, too)
   if (outer === 0) log(`edge exits feeders revived: ${feeders}`);
   if (outer === 0) log(`edge entries revived: ${entries}; annex exits: ${exitsN}`);
   // exits for every lane of a surviving group; a group where some lane can't get one is dropped and we re-prune

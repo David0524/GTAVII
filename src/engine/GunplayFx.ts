@@ -13,6 +13,7 @@
  * and half the particles.
  */
 import * as THREE from 'three/webgpu';
+import { additiveLight } from '../render/additive';
 import { instancedBufferAttribute, uv, smoothstep, float, vec3, mix, uniform, sin } from 'three/tsl';
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -52,7 +53,7 @@ class Quads {
     const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     mat.colorNode = dim ? c.xyz.mul(dim) : c.xyz;
     mat.opacityNode = c.w.mul(smoothstep(float(0.5), float(additive ? 0.05 : 0.18), d));
-    if (additive) mat.blending = THREE.AdditiveBlending;
+    if (additive) additiveLight(mat);
     mat.fog = true;
     this.mesh = new THREE.InstancedMesh(geo, mat, max);
     this.mesh.frustumCulled = false; this.mesh.renderOrder = additive ? 3 : 2; this.mesh.count = 0;
@@ -167,7 +168,7 @@ export function createGunplayFx(o: { lights?: THREE.PointLight[]; scene: THREE.S
   // tracer streaks: 1 px additive line segments, 5 m long, flying at 220 m/s
   const TR = 16, trPos = new Float32Array(TR * 6), trGeo = new THREE.BufferGeometry();
   trGeo.setAttribute('position', new THREE.BufferAttribute(trPos, 3).setUsage(THREE.DynamicDrawUsage));
-  const trMat = new THREE.LineBasicNodeMaterial({ color: 0xffd8a0, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+  const trMat = new THREE.LineBasicNodeMaterial({ color: 0xffd8a0, transparent: true, opacity: 0.55, depthWrite: false }); additiveLight(trMat);
   const trLines = new THREE.LineSegments(trGeo, trMat); trLines.frustumCulled = false; trLines.name = 'fx-tracers'; group.add(trLines);
   const tracers: { o: THREE.Vector3; d: THREE.Vector3; s: number; life: number }[] = [];
   const updTracers = (dt: number) => {

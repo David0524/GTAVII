@@ -1061,7 +1061,7 @@
   {
    "id": "lead_teddy_ict_a",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1206236,
+   "bytes": 1043346,
    "tag": null,
    "skinRGB": [
     185,
@@ -1079,7 +1079,7 @@
   {
    "id": "lead_nick_ict_a",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1249694,
+   "bytes": 1059402,
    "tag": null,
    "skinRGB": [
     200,
@@ -1097,7 +1097,7 @@
   {
    "id": "lead_teddy_ict_b",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1174756,
+   "bytes": 1016686,
    "tag": null,
    "skinRGB": [
     185,
@@ -1115,7 +1115,7 @@
   {
    "id": "lead_nick_ict_b",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1087632,
+   "bytes": 1003654,
    "tag": null,
    "skinRGB": [
     200,
@@ -1133,7 +1133,7 @@
   {
    "id": "lead_cast_marjorie_kell",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1161236,
+   "bytes": 1257218,
    "tag": null,
    "skinRGB": [
     233,
@@ -1151,7 +1151,7 @@
   {
    "id": "lead_cast_odessa_pruitt",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1150804,
+   "bytes": 1364672,
    "tag": null,
    "skinRGB": [
     78,
@@ -1174,7 +1174,7 @@
   {
    "id": "lead_cast_albertine_cho",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1117076,
+   "bytes": 1282874,
    "tag": null,
    "skinRGB": [
     216,
@@ -1197,7 +1197,7 @@
   {
    "id": "lead_cast_mei_lin_chow",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1164284,
+   "bytes": 1298576,
    "tag": null,
    "skinRGB": [
     225,
@@ -1215,7 +1215,7 @@
   {
    "id": "lead_cast_mi_sook_baek",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1174930,
+   "bytes": 1287928,
    "tag": null,
    "skinRGB": [
     217,
@@ -1238,7 +1238,7 @@
   {
    "id": "lead_cast_carl_mayhew",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1071836,
+   "bytes": 1349092,
    "tag": null,
    "skinRGB": [
     226,
@@ -1261,7 +1261,7 @@
   {
    "id": "lead_cast_howard_lisle",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1060964,
+   "bytes": 1203478,
    "tag": null,
    "skinRGB": [
     232,
@@ -1279,7 +1279,7 @@
   {
    "id": "lead_cast_ruth_calloway",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1130920,
+   "bytes": 1113182,
    "tag": null,
    "skinRGB": [
     141,
@@ -1297,7 +1297,7 @@
   {
    "id": "lead_cast_augie_lomax",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1073870,
+   "bytes": 1062078,
    "tag": null,
    "skinRGB": [
     216,
@@ -1315,7 +1315,7 @@
   {
    "id": "lead_cast_eleni_varelas",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1154938,
+   "bytes": 1190416,
    "tag": null,
    "skinRGB": [
     210,
@@ -1333,7 +1333,7 @@
   {
    "id": "lead_cast_jung_ho_baek",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1157796,
+   "bytes": 1193800,
    "tag": null,
    "skinRGB": [
     216,
@@ -1351,7 +1351,7 @@
   {
    "id": "lead_cast_walter_hollis",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1099750,
+   "bytes": 1265420,
    "tag": null,
    "skinRGB": [
     94,
@@ -1374,7 +1374,7 @@
   {
    "id": "lead_cast_bernard_ostrow",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1057808,
+   "bytes": 1388526,
    "tag": null,
    "skinRGB": [
     235,
@@ -1397,7 +1397,7 @@
   {
    "id": "lead_cast_gus_wilkie",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1061832,
+   "bytes": 1311458,
    "tag": null,
    "skinRGB": [
     221,
@@ -1415,7 +1415,7 @@
   {
    "id": "lead_cast_pat_kearney",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1083358,
+   "bytes": 1097188,
    "tag": null,
    "skinRGB": [
     227,
@@ -1433,7 +1433,7 @@
   {
    "id": "lead_cast_jimmy_brannock",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1124168,
+   "bytes": 1024054,
    "tag": null,
    "skinRGB": [
     226,
@@ -1451,7 +1451,7 @@
   {
    "id": "lead_cast_sam_feld",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1060734,
+   "bytes": 1275608,
    "tag": null,
    "skinRGB": [
     226,
@@ -1469,7 +1469,7 @@
   {
    "id": "lead_cast_lonnie_gage",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1138450,
+   "bytes": 1010670,
    "tag": null,
    "skinRGB": [
     230,
@@ -1487,7 +1487,7 @@
   {
    "id": "lead_cast_rita_haines",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1127246,
+   "bytes": 1053224,
    "tag": null,
    "skinRGB": [
     98,
@@ -1505,7 +1505,7 @@
   {
    "id": "lead_cast_claudette_bijou",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1082242,
+   "bytes": 1023354,
    "tag": null,
    "skinRGB": [
     78,
@@ -1523,7 +1523,7 @@
   {
    "id": "lead_cast_nora_finch",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1145202,
+   "bytes": 983200,
    "tag": null,
    "skinRGB": [
     237,
@@ -1541,7 +1541,7 @@
   {
    "id": "lead_cast_ricky_vail",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1094018,
+   "bytes": 943868,
    "tag": null,
    "skinRGB": [
     232,
@@ -1559,7 +1559,7 @@
   {
    "id": "lead_cast_gordon_whitlock",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1041088,
+   "bytes": 984022,
    "tag": null,
    "skinRGB": [
     227,
@@ -1577,7 +1577,7 @@
   {
    "id": "lead_cast_harold_cho",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1120424,
+   "bytes": 1014096,
    "tag": null,
    "skinRGB": [
     210,
@@ -1600,7 +1600,7 @@
   {
    "id": "lead_cast_pier17_detective",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1139002,
+   "bytes": 1016620,
    "tag": null,
    "skinRGB": [
     224,
@@ -1623,7 +1623,7 @@
   {
    "id": "lead_cast_lou_ferraro",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1055228,
+   "bytes": 1337176,
    "tag": null,
    "skinRGB": [
     216,
@@ -1646,7 +1646,7 @@
   {
    "id": "lead_cast_myrna_pelletier",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1097694,
+   "bytes": 1223184,
    "tag": null,
    "skinRGB": [
     239,
@@ -1664,7 +1664,7 @@
   {
    "id": "lead_cast_marty_fence",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1125960,
+   "bytes": 1046568,
    "tag": null,
    "skinRGB": [
     221,
@@ -1682,7 +1682,7 @@
   {
    "id": "lead_cast_janos_tibor",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1069244,
+   "bytes": 1321402,
    "tag": null,
    "skinRGB": [
     226,
@@ -1700,7 +1700,7 @@
   {
    "id": "lead_cast_augustus_kitt",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1080534,
+   "bytes": 1352190,
    "tag": null,
    "skinRGB": [
     224,
@@ -1718,7 +1718,7 @@
   {
    "id": "lead_cast_ezekiel_barber",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1094406,
+   "bytes": 1366368,
    "tag": null,
    "skinRGB": [
     82,
@@ -1736,7 +1736,7 @@
   {
    "id": "lead_cast_otto_krause",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1047184,
+   "bytes": 1360256,
    "tag": null,
    "skinRGB": [
     234,
@@ -1754,7 +1754,7 @@
   {
    "id": "lead_cast_ignatz_hallisey",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1034244,
+   "bytes": 1251224,
    "tag": null,
    "skinRGB": [
     230,
@@ -1772,7 +1772,7 @@
   {
    "id": "lead_cast_walter_feeney",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1089784,
+   "bytes": 1004510,
    "tag": null,
    "skinRGB": [
     235,
@@ -1790,7 +1790,7 @@
   {
    "id": "lead_delphine",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1042424,
+   "bytes": 852414,
    "tag": null,
    "skinRGB": [
     90,

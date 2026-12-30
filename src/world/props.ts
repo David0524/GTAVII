@@ -1,6 +1,6 @@
 /**
  * Period props generated per chunk in the worker (one merged mesh, vertex colours, one draw call):
- *   water towers (wood stave tanks on steel legs) on mid-rise roofs, stair/elevator bulkheads,
+ *   water towers (wood stave tanks on steel legs, see streets/waterTank.ts) on mid-rise roofs, stair/elevator bulkheads,
  *   black iron fire escapes on tenement & loft street walls, window AC units (~1 in 6 windows, on the
  *   same window grid as the facade shader), striped canvas awnings over storefront bays.
  * Deterministic per building id. Props only go on walls that face open space (street side), never on
@@ -8,6 +8,7 @@
  */
 import type { BuildingRec, ChunkData } from '../shared/chunkFormat';
 import type { HeightFn, MeshArrays } from './meshBuilder';
+import { addTank, placeTanks, type Bulkhead, type TankSpec } from './streets/waterTank';
 import { floorHeight, bayWidth, sillFrac } from '../shared/facade';
 
 type RGB = [number, number, number];
@@ -62,8 +63,31 @@ function inRing(x: number, z: number, r: Float32Array) {
   return inside;
 }
 
+/** Outlines of the other buildings and building parts that rise above b's roof (at height top) and touch its bounds. */
+function tallerParts(data: ChunkData, b: BuildingRec, hf: HeightFn, top: number) {
+  const box = (r: Float32Array) => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let k = 0; k < r.length; k += 2) { x0 = Math.min(x0, r[k]); x1 = Math.max(x1, r[k]); z0 = Math.min(z0, r[k + 1]); z1 = Math.max(z1, r[k + 1]); } return [x0, x1, z0, z1]; };
+  const B = box(b.rings[0]), out: Float32Array[] = [];
+  for (const o of data.buildings) {
+    if (o === b) continue;
+    const r = o.rings[0], q = box(r); if (q[0] > B[1] || q[1] < B[0] || q[2] > B[3] || q[3] < B[2]) continue;
+    let gs = 0; for (let k = 0; k < r.length; k += 2) gs += hf(r[k], r[k + 1]);
+    if (gs / (r.length / 2) + o.height > top + 0.1) out.push(r);
+  }
+  return out;
+}
+
+/** What stands on b's roof: the stair bulkhead (an axis-aligned box, half size h) and the water tanks. */
+function roofPlan(data: ChunkData, b: BuildingRec, hf: HeightFn, top: number, area: number, cx: number, cz: number) {
+  const bulkhead: Bulkhead | null = b.floors >= 4 && area > 60 && rand(b.id, 1) < 0.6 ? { x: cx + (rand(b.id, 2) - 0.5) * 4, z: cz + (rand(b.id, 3) - 0.5) * 4, h: 1.6 } : null;
+  let tanks: TankSpec[] = [];
+  if (b.floors >= 6 && b.height < 120 && area > 150 && rand(b.id, 4) < 0.55) {
+    const x = cx + (rand(b.id, 5) - 0.5) * 6, z = cz + (rand(b.id, 6) - 0.5) * 6;
+    if (inRing(x, z, b.rings[0])) tanks = placeTanks({ id: b.id, floors: b.floors, height: b.height, area, rings: b.rings, x, z, bulkhead, taller: tallerParts(data, b, hf, top) });
+  }
+  return { bulkhead, tanks };
+}
+
 const IRON: RGB = [0.035, 0.033, 0.03];
-const STEEL: RGB = [0.08, 0.075, 0.07];
 const AWNINGS: RGB[] = [[0.12, 0.22, 0.12], [0.32, 0.07, 0.06], [0.08, 0.1, 0.22], [0.36, 0.26, 0.1], [0.2, 0.06, 0.12]];
 
 /**
@@ -83,8 +107,11 @@ class UVGeo {
   finish(): MeshArrays { return { position: new Float32Array(this.p), normal: new Float32Array(this.n), color: new Float32Array(this.c), index: new Uint32Array(this.idx), uv: new Float32Array(this.uv) }; }
 }
 
-export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, /** no awning on this stretch of wall (chunk-local) */ noAwning?: (id: number, x0: number, z0: number, x1: number, z1: number) => boolean): { props: MeshArrays; detail: MeshArrays[]; spill: MeshArrays; marquee: MeshArrays; windows: Float32Array } {
-  const g = new Geo();
+/** Window air conditioners of the last chunk built, chunk-local [x, z, outward x, outward z]*: the street under them is dripped on (streets/dressing.ts). */
+export const acDrips: number[] = [];
+
+export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, /** no awning on this stretch of wall (chunk-local) */ noAwning?: (id: number, x0: number, z0: number, x1: number, z1: number) => boolean, /** hears what was put on each roof (tests, tools) */ roof?: (b: BuildingRec, top: number, bulkhead: Bulkhead | null, tanks: TankSpec[]) => void): { props: MeshArrays; detail: MeshArrays[]; spill: MeshArrays; marquee: MeshArrays; windows: Float32Array } {
+  const g = new Geo(); acDrips.length = 0;
   /** residential street windows, floors 2-5, on the shader's grid (sim's leaning peds): [x, y, z, yaw, buildingId, floor] chunk-local */
   const win: number[] = [];
   const dq = [new Geo(), new Geo(), new Geo(), new Geo()];
@@ -104,18 +131,12 @@ export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, /** no a
 
     // ---- roof: bulkhead and water tower (6+ floors, under ~120 m, period residential/loft/office stock)
     g.cat = 'bulkhead';
-    if (b.floors >= 4 && area > 60 && rand(b.id, 1) < 0.6) g.box(cx + (rand(b.id, 2) - 0.5) * 4, top + 1.4, cz + (rand(b.id, 3) - 0.5) * 4, 1.6, 1.4, 1.6, 1, 0, [0.16, 0.12, 0.1]);
-    if (b.floors >= 6 && b.height < 120 && area > 150 && rand(b.id, 4) < 0.55) {
-      const tx = cx + (rand(b.id, 5) - 0.5) * 6, tz = cz + (rand(b.id, 6) - 0.5) * 6;
-      g.cat = 'water tower';
-      if (inRing(tx, tz, outer)) {
-        const r = 2.2 + rand(b.id, 7) * 1.1, legH = 3.2 + rand(b.id, 8) * 2.5, tankH = 4 + rand(b.id, 9) * 1.5;
-        const wood: RGB = rand(b.id, 10) < 0.7 ? [0.2, 0.14, 0.09] : [0.24, 0.22, 0.2]; // weathered cedar / grey
-        for (const [lx, lz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) g.box(tx + lx * r * 0.62, top + legH / 2, tz + lz * r * 0.62, 0.1, legH / 2, 0.1, 1, 0, STEEL);
-        g.box(tx, top + legH, tz, r * 0.8, 0.08, r * 0.8, 1, 0, STEEL); // platform
-        g.cylinder(tx, top + legH + 0.08, tz, r, tankH, wood, 12, 1.2);
-      }
-    }
+    const { bulkhead, tanks } = roofPlan(data, b, hf, top, area, cx, cz);
+    if (bulkhead) g.box(bulkhead.x, top + 1.4, bulkhead.z, bulkhead.h, 1.4, bulkhead.h, 1, 0, [0.16, 0.12, 0.1]);
+    const before = g.idx.length;
+    for (const t of tanks) addTank(g, t, top);
+    if (tanks.length) g.tris['water tower'] = (g.tris['water tower'] ?? 0) + (g.idx.length - before) / 3;
+    roof?.(b, top, bulkhead, tanks);
 
     // ---- street walls: fire escapes, AC units, awnings
     for (let k = 0; k < n; k++) {
@@ -187,6 +208,7 @@ export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, /** no a
             continue;
           }
           const sx = x0 + ux * s + wx * 0.24, sz = z0 + uz * s + wz * 0.24;
+          if (f < 9) acDrips.push(sx, sz, wx, wz);
           D(sx, sz, 'ac unit').box(sx, gAvg + (f + sill) * floorH + 0.2, sz, 0.3, 0.2, 0.26, uxs, uzs, [0.22, 0.21, 0.19], true);
         }
       }

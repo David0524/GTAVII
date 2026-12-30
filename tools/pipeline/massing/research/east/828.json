@@ -1,0 +1,331 @@
+{
+ "note": "Block 828: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/828.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 556,
+   "new": false,
+   "replaces": [
+    556,
+    555
+   ],
+   "lot": "828/1",
+   "name": null,
+   "address": "776-782 Sixth Avenue, NE corner of W 26th St",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record (lot 0, gone 2000)",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -293.8,
+       -305
+      ],
+      [
+       -293.9,
+       -300
+      ],
+      [
+       -293,
+       -299.2
+      ],
+      [
+       -290.2,
+       -299.3
+      ],
+      [
+       -288.9,
+       -300.5
+      ],
+      [
+       -288.7,
+       -304.1
+      ],
+      [
+       -287.4,
+       -305.3
+      ],
+      [
+       -287.4,
+       -305.3
+      ],
+      [
+       -283.7,
+       -305.2
+      ],
+      [
+       -283.6,
+       -280.5
+      ],
+      [
+       -316.3,
+       -280.5
+      ],
+      [
+       -316.5,
+       -305.4
+      ],
+      [
+       -314.9,
+       -305.4
+      ],
+      [
+       -299.3,
+       -305.1
+      ],
+      [
+       -293.8,
+       -305
+      ],
+      [
+       -293.8,
+       -305
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 464,
+   "new": false,
+   "replaces": [
+    464
+   ],
+   "lot": "828/5",
+   "name": null,
+   "address": "45 West 26th Street",
+   "built": null,
+   "storeys": "3 tall levels counted; 4 in the 2000 demolition filing",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.2,
+     "ring": [
+      [
+       -260.8,
+       -310
+      ],
+      [
+       -260.7,
+       -299.7
+      ],
+      [
+       -260.5,
+       -282.2
+      ],
+      [
+       -267.2,
+       -282.2
+      ],
+      [
+       -267.3,
+       -310
+      ],
+      [
+       -260.8,
+       -310
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900102,
+   "new": true,
+   "replaces": [
+    464
+   ],
+   "lot": "828/5",
+   "name": null,
+   "address": "44 West 27th Street",
+   "built": null,
+   "storeys": 7,
+   "confidence": "D",
+   "outlineFrom": "city footprint record (lot 0, gone 2000)",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22.9,
+     "ring": [
+      [
+       -273.8,
+       -315.5
+      ],
+      [
+       -273.9,
+       -342.8
+      ],
+      [
+       -260.2,
+       -342.9
+      ],
+      [
+       -260.1,
+       -316.1
+      ],
+      [
+       -260,
+       -313.7
+      ],
+      [
+       -267.3,
+       -313.5
+      ],
+      [
+       -268.5,
+       -313.5
+      ],
+      [
+       -268.5,
+       -314.3
+      ],
+      [
+       -273.8,
+       -314.3
+      ],
+      [
+       -273.8,
+       -315.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900103,
+   "new": true,
+   "replaces": [],
+   "lot": "828/7",
+   "name": null,
+   "address": "48 West 27th Street",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.3,
+     "ring": [
+      [
+       -280.5,
+       -319.9
+      ],
+      [
+       -280.5,
+       -319.9
+      ],
+      [
+       -280.5,
+       -326.2
+      ],
+      [
+       -280.5,
+       -342.8
+      ],
+      [
+       -273.9,
+       -342.8
+      ],
+      [
+       -273.8,
+       -315.5
+      ],
+      [
+       -279.3,
+       -315.5
+      ],
+      [
+       -279.3,
+       -315.5
+      ],
+      [
+       -279.3,
+       -315.5
+      ],
+      [
+       -280.5,
+       -315.5
+      ],
+      [
+       -280.5,
+       -319.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 554,
+   "new": false,
+   "replaces": [
+    554
+   ],
+   "lot": "828/8",
+   "name": null,
+   "address": "786 Sixth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -314.9,
+       -312.8
+      ],
+      [
+       -315,
+       -320.4
+      ],
+      [
+       -299.3,
+       -320.4
+      ],
+      [
+       -295.5,
+       -320.4
+      ],
+      [
+       -295.5,
+       -312.9
+      ],
+      [
+       -314.2,
+       -312.8
+      ],
+      [
+       -314.9,
+       -312.8
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

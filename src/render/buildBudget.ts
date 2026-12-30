@@ -43,10 +43,13 @@ type R = {
   _bindings?: { get(ro: object): { initialized?: boolean }; delete(ro: object): unknown; deleteForRender(ro: object): void };
   _nodes: { get(ro: RO): { nodeBuilderState?: unknown }; nodeBuilderCache: Map<unknown, unknown>; getForRenderCacheKey(ro: RO): unknown; getCacheKey?(scene: unknown, lights: unknown): unknown };
 };
-export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** meshes someone waits for (engine/nearStreet.ts): was each drawn with every program linked in the last picture it was in? */ track?: Map<object, { frame: number; ok: boolean }> | null; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** live switches for measuring (?budgetfast, ?buildbudget): skip what is complete; check draws at all */ fast: boolean; checks: boolean; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
+export interface BuildBudget { /** programs a tracked mesh still waits for: asyncLinks.ts takes them first */ wanted: WeakSet<object>; frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** meshes someone waits for (engine/nearStreet.ts): was each drawn with every program linked in the last picture it was in? */ track?: Map<object, { frame: number; ok: boolean }> | null; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** live switches for measuring (?budgetfast, ?buildbudget): skip what is complete; check draws at all */ fast: boolean; checks: boolean; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean;
+  /** from here on `root` is held until it is complete (userData.whole). Say it through this when its meshes are in the scene already: one that has been met before, drawing
+   *  nothing yet, counts as ready and is not asked again, so a set of such meshes never became complete (Low, 25 Dec: New Game without a single modelled front) */
+  hold(root: THREE.Object3D): void }
 
 export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, view?: THREE.Camera, fast = true): BuildBudget {
-  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 }, fast, checks: true, shown: () => true };
+  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, wanted: new WeakSet(), stats: { builds: 0, deferred: 0 }, fast, checks: true, shown: () => true, hold: (root) => { root.userData.whole = true; } };
   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
   // An object disposed while its build was still put off never took its bindings. three releases them all the same: it
   // builds the shader to find out which, then counts down the uniform group every object in the pass shares, and at zero
@@ -71,11 +74,11 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     }
     let live = !!who; for (let n: THREE.Object3D | null = o; n && !live; n = n.parent) { live = n.name.startsWith('vehicle') || !!n.userData.whole; if (n.userData.staged) y = e[13]; } // a building held back keeps its whole block plain; a car staged far below ranks as if it stood on the street
     const d = Math.max(0.5, Math.hypot(x - e[12], y - e[13], z - e[14]) - R);
-    return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (who?.name.startsWith('character:char.') ? 1e4 : live ? 4 : 1) : 1e9; // the story's own people come right after the player: missions start with them
+    return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (who?.name.startsWith('character:char.') ? 1e4 : o.name === 'ground' || o.name === 'curbs' ? 1e3 : live ? 4 : 1) : 1e9; // the street itself before any house on it: a picture without ground is black // the story's own people come right after the player: missions start with them
   };
   // A person's parts are built together but linked one by one: hold the draws until all are linked, once per person and render
   type Held = { frame: number; all: boolean; shown: boolean; tries: number };
-  const held = new WeakMap<object, WeakMap<object, Held>>(), linked = new Set<unknown>(), noted = new WeakSet<object>(), P = r._pipelines;
+  const held = new WeakMap<object, WeakMap<object, Held>>(), linked = new Set<unknown>(), noted = new WeakSet<object>(), /** meshes put under hold() after they were met */ again = new WeakSet<object>(), P = r._pipelines;
   let args: unknown[] = [];
   const complete = new WeakSet<object>();
   /** this root's state in the current render; a new frame settles the last one */
@@ -102,17 +105,17 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   if (P) {
     const isReady = P.isReady;
     P.isReady = function (ro) {
-      const ok = isReady.call(P, ro); if (ok && okNow.has(ro)) return true;
+      const ok = isReady.call(P, ro); if (ok && okNow.has(ro) && !again.has(ro.object)) return true;
       const who = active && (!view || ro.camera === view) ? wholeOf(ro.object) : null;
       if (!who) { if (ok && active) okNow.add(ro); return ok; }
       if (ok && !noted.has(ro)) { noted.add(ro); linked.add(r._nodes.getForRenderCacheKey(ro)); }
       const st = stateOf(who, () => ok && known(who));
-      if (st.shown) { if (ok) okNow.add(ro); return ok; }
+      if (st.shown) { if (ok) { okNow.add(ro); again.delete(ro.object); } return ok; }
       if (!ok) st.all = false;
       waits.add(who); return false;
     };
   }
-  if (P) api.shown = (root) => complete.has(root);
+  if (P) { api.shown = (root) => complete.has(root); api.hold = (root) => { root.userData.whole = true; root.traverse((o) => { again.add(o); }); }; }
   /** drawn complete before: what its shader was built for, per render target and pass */
   type Settled = { geometry: unknown; material: unknown; version: number; source: unknown; sourceVersion: number; ctx: unknown; pass: unknown; env: unknown; receive: boolean; key: object };
   const settled = new WeakMap<object, Settled[]>(), okNow = new WeakSet<object>();
@@ -136,7 +139,8 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     if (!api.track?.has(a[0] as object) || !active || (view && a[3] !== view)) return one(a);
     // built during this call or before it, and its program linked by the end of it (three draws a linked one at once)
     const ro = () => r._objects.get(a[0], a[1], a[2], a[3], a[4], r._currentRenderContext, a[6], a[7]) as Drawn, before = r._nodes.get(ro()).nodeBuilderState !== undefined;
-    one(a); note(a[0] as object, before && linkedNow(ro()));
+    one(a); const now = ro(), ok = linkedNow(now), pl = (now as { pipeline?: object }).pipeline; note(a[0] as object, before && ok);
+    if (!ok && pl) api.wanted.add(pl); // by program, not by mesh: the queue may know it under another block's name
   };
   const one = (a: unknown[]) => {
     const o = a[0] as Hooked; args = a;

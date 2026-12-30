@@ -1,7 +1,7 @@
 /**
  * Runtime view of the lane graph: cached arc lengths, signal timing, adjacency, spatial lookups.
  */
-import { cumLengths, sampleAt } from './geom';
+import { cumLengths, projectOnPoly, sampleAt } from './geom';
 import { JuncFlag, LinkKind, RoadFlag, WalkKind, type LaneGraph } from './laneFormat';
 
 export const enum Sig { Green = 0, Yellow = 1, Red = 2, None = 3 }
@@ -17,6 +17,8 @@ export class DarkSet extends Set<number> {
 export class Network {
   readonly cum: Float32Array[];
   readonly len: Float32Array;
+  /** lanes of two streets that start on top of each other behind a junction: for each, the others and how far along them the overlap goes (m) */
+  readonly twins = new Map<number, { link: number; to: number }[]>();
   /** Lane link ids per road (all directions). */
   readonly roadLanes: number[][];
   /** Lane link ids per lane group, index = laneIndex. */
@@ -44,6 +46,7 @@ export class Network {
     this.cum = g.links.map((l) => cumLengths(l.pts));
     this.len = new Float32Array(this.cum.map((c) => c[c.length - 1] || 0.01));
     this.roadLanes = g.roads.map(() => []);
+    this.findTwins();
     g.links.forEach((l, i) => {
       if (l.kind !== LinkKind.Lane) return;
       this.laneIds.push(i);
@@ -122,6 +125,14 @@ export class Network {
     }
   }
 
+  private findTwins() {
+    const g = this.g, starts = new Map<number, number[]>(), o = [0, 0, 0, 0]; g.links.forEach((L, l) => { if (L.kind === LinkKind.Lane && L.startJ >= 0) (starts.get(L.startJ) ?? starts.set(L.startJ, []).get(L.startJ)!).push(l); });
+    for (const L of starts.values()) for (const a of L) for (const b of L) {
+      if (a === b || g.links[a].owner === g.links[b].owner || this.len[a] < 4 || this.len[b] < 4) continue; let to = 0; // (along b)
+      for (let s = 0; s <= Math.min(12, this.len[b]); s += 0.5) { sampleAt(g.links[b].pts, this.cum[b], s, o); if (projectOnPoly(g.links[a].pts, o[0], o[1]).d < 2.1) to = s; }
+      if (to > 0) (this.twins.get(a) ?? this.twins.set(a, []).get(a)!).push({ link: b, to });
+    }
+  }
   private addCell(m: Map<number, number[]>, x: number, z: number, id: number) {
     const k = cellKey(x, z, 25); const l = m.get(k) ?? m.set(k, []).get(k)!;
     if (l[l.length - 1] !== id) l.push(id);

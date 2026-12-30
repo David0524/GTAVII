@@ -7,8 +7,8 @@
  * into a turn. People coming the other way make room for the rack, not just for its pusher. Frightened, they let go of it
  * and run, and it stays where it was until nobody's looking.
  */
-import { hyp, projectOnPoly } from './geom';
-import { WalkKind } from './laneFormat';
+import { sampleAt, hyp, projectOnPoly } from './geom';
+import { LinkKind, WalkKind } from './laneFormat';
 import { dockMen, docksOf, stepDocks } from './deliveries';
 import { BAND, bandAt, despawnPed, nudge, goFree, reproject, setPedGoal, spawnPedNear } from './peds';
 import { hiddenSpawn } from './state';
@@ -19,6 +19,8 @@ export interface Bay { id: string; x: number; z: number; yaw: number; width: num
   /** what goes in and out here: racks of clothes (07:00-18:00, the default), cartons (the wholesale houses on Broadway: 07:30-18:00, a few still closing up till 21:45), flowers (W 28th: 04:00-09:30) */
   load?: 'racks' | 'cartons' | 'flowers';
   /** the hall behind it stands open and can be seen into */ open?: boolean }
+/** exteriors' `chairs`: x, z the middle of the seat; whoever sits there looks out along (-sin yaw, -cos yaw) */
+export interface HallChair { id: string; bay: string; x: number; z: number; y: number; yaw: number }
 export type RackKind = 'garment_rack' | /** a canvas cart of cut cloth, pushed ahead by its rim */ 'cloth_cart' | 'hand_truck_loaded' | 'hand_truck' | 'box' | 'flowers';
 /** how busy a kind of trade is at this hour, 0..1 */
 function trade(load: Bay['load'], h: number): number {
@@ -27,7 +29,9 @@ function trade(load: Bay['load'], h: number): number {
   return h >= 12 && h < 13 ? 0.35 : h >= 8 && h < 17 ? 1 : h >= 7 && h < 18 ? 0.5 : 0;
 }
 export interface RackView { id: number; kind: RackKind; x: number; z: number; yaw: number; /** who pushes it, or -1: left standing */ ped: number; variant: number }
-interface Trip { rack: RackView; to: Bay; phase: 'out' | 'walk' | 'in' | 'left'; /** 0 pushed end-on, 1 broadside (at the kerb) */ turn: number }
+/** share of the carts that go by the road where there's a way */
+const ROAD_SHARE = 0.6;
+interface Trip { rack: RackView; to: Bay; phase: 'out' | 'walk' | 'road' | 'in' | 'left'; /** by the road: the points of the way, and which he's going to */ path: { x: number; z: number; road: boolean }[] | undefined; at: number | undefined; /** between the parked trucks, looking whether anything's coming */ wait: boolean; /** 0 pushed end-on, 1 broadside (at the kerb) */ turn: number }
 /** centre of the thing ahead of its pusher, its length and half width */
 const DIM: Record<RackKind, [number, number, number]> = { garment_rack: [1.15, 1.5, 0.32], cloth_cart: [0.95, 1.1, 0.36], hand_truck_loaded: [0.6, 0.6, 0.3], hand_truck: [0.6, 0.5, 0.28], box: [0.38, 0.35, 0.24], flowers: [0.38, 0.4, 0.26] };
 const R = 100, MAX = 12, HALL_R = 85;
@@ -42,7 +46,7 @@ const ST: number[] = [];
 
 export class Freight {
   private trips: Trip[] = []; private next = 0; private busy = new Map<string, number>(); private bays: Bay[] = []; private views: RackView[] = [];
-  started = 0; delivered = 0; left = 0;
+  started = 0; delivered = 0; left = 0; /** went by the road */ inRoad = 0;
   /** what walkers make room for (peds.ts goes through them like it does the player): two circles along each rack */
   readonly shapes: Actor[] = [];
   readonly pushers = new Set<number>();
@@ -58,7 +62,7 @@ export class Freight {
     if (S.t >= this.next) { this.next = S.t + 1; this.start(); }
     if (S.t >= this.nextDock) { this.nextDock = S.t + 0.8; this.docks ??= docksOf(S, this.bays); const h = S.minute / 60, d = this.docks;
       if (this.weekday !== 0) { stepDocks(S, d.filter((k) => (k.bay.load ?? 'racks') === 'racks'), this.weekday === 6 ? (h < 13 ? Math.min(1, trucksAt('racks', h)) : 0) : trucksAt('racks', h)); stepDocks(S, d.filter((k) => k.bay.load === 'cartons'), Math.min(1, trucksAt('cartons', h))); }
-      this.men(h); }
+      this.men(h); this.operators(h); }
     const men = dockMen(S);
     if (!this.trips.length && !men.length) { if (this.shapes.length || this.views.length) this.shapes.length = this.views.length = 0; this.dockRacks.clear(); return; }
     for (const T of this.trips) this.run(T, dt);
@@ -98,6 +102,21 @@ export class Freight {
       });
     }
   }
+  chairs: HallChair[] = [];
+  /** who sits on each chair (ped id) */ private sitters = new Map<string, number>();
+  /** the freight operator on his chair just inside the open hall, looking out at the street, till six */
+  private operators(h: number) {
+    const S = this.S, on = this.weekday >= 1 && this.weekday <= 5 && h >= 7 && h < 18;
+    for (const c of this.chairs) {
+      const id = this.sitters.get(c.id), p = id === undefined ? undefined : S.pedById.get(id), near = hyp(c.x - S.focus.x, c.z - S.focus.z) < HALL_R;
+      if (id !== undefined && (!p || !p.alive || p.state !== 'bench')) { this.sitters.delete(c.id); continue; }
+      if (p) { if (!on || !near) if (hiddenSpawn(S, c.x, c.z, 15)) { despawnPed(S, p); this.sitters.delete(c.id); } continue; }
+      if (!on || !near || S.peds.length >= S.maxPeds || (S.t > 20 && !hiddenSpawn(S, c.x, c.z, 15))) continue;
+      const arch = S.reg.list.find((q) => q.def.id === 'npc.garment_cutter') ?? S.reg.list.find((q) => q.behaviour === 'worker'); if (!arch) return;
+      const q = spawnPedNear(S, c.x, c.z, arch, 9); if (!q) continue;
+      q.x = q.px = c.x; q.z = q.pz = c.z; q.yaw = q.pyaw = c.yaw; q.v = 0; q.state = 'bench'; q.timer = Infinity; q.onRoad = false; q.carry = undefined; this.sitters.set(c.id, q.id);
+    }
+  }
   /** men who work there stand about at the open freight halls: back to the wall with a cigarette, or two talking; they come out of the door and go back in */
   private men(h: number) {
     const S = this.S, n = this.weekday === 0 || S.rain > 0.4 ? 0 : this.weekday === 6 && h >= 13 ? 0 : menAt(h);
@@ -122,9 +141,12 @@ export class Freight {
     const near = this.bays.filter((b) => trade(b.load, h) > 0 && hyp(b.x - S.focus.x, b.z - S.focus.z) < R); if (near.length < 1) return;
     const want = Math.min(MAX, Math.ceil(near.reduce((n, b) => n + trade(b.load, h), 0) * 0.7), Math.ceil(S.maxPeds / 42));
     if (this.trips.length >= want || S.peds.length >= S.maxPeds || !S.rng.chance(S.t < 30 ? 1 : 0.4)) return;
-    const a = near[S.rng.int(near.length)]; if ((this.busy.get(a.id) ?? -1) > S.t) return;
-    const far = this.targets(a); if (!far.length) return;
-    const b = far[S.rng.int(far.length)], ox = -Math.sin(a.yaw), oz = -Math.cos(a.yaw);
+    // (one from the side where the road is the only way, if none is out there now)
+    const south = this.weekday >= 1 && this.weekday <= 5 && !this.trips.some((T) => T.path) ? near.filter((q) => !this.targets(q).length && (this.busy.get(q.id) ?? -1) <= S.t) : [], a = south.length && S.rng.next() < 0.6 ? south[S.rng.int(south.length)] : near[S.rng.int(near.length)]; if ((this.busy.get(a.id) ?? -1) > S.t) return;
+    // (where the sidewalk is too narrow for a rack the road is the only way: W 37th's south side)
+    const far = this.targets(a), street = this.weekday >= 1 && this.weekday <= 5 && (!far.length || S.rng.next() < ROAD_SHARE) ? this.bays.filter((q) => q !== a && (q.load ?? 'racks') === (a.load ?? 'racks') && Math.abs(q.x - a.x) + Math.abs(q.z - a.z) < 170) : [];
+    let path: Trip['path'], b = far.length ? far[S.rng.int(far.length)] : a; for (let n = 0; n < 6 && !path && street.length; n++) { const t = street[S.rng.int(street.length)]; path = this.byRoad(a, t) ?? undefined; if (path) b = t; }
+    if (b === a) return; const ox = -Math.sin(a.yaw), oz = -Math.cos(a.yaw);
     for (const q of S.actors) if (hyp(q.x - a.x - ox, q.z - a.z - oz) < 3.5) return; // (not into the player's back)
     let blocked = false; S.pGrid.query(a.x + ox * 1.5, a.z + oz * 1.5, 1.6, (i) => { const q = S.peds[i]; if (q && q.alive && hyp(q.x - a.x - ox * 1.5, q.z - a.z - oz * 1.5) < 1.4) blocked = true; }); if (blocked) return; // (they look before they come out)
     const arch = S.reg.list.find((q) => q.def.id === 'npc.garment_pushboy') ?? S.reg.list.find((q) => q.behaviour === 'worker'); if (!arch) return;
@@ -134,7 +156,7 @@ export class Freight {
     p.x = p.px = a.x + ox * 0.1; p.z = p.pz = a.z + oz * 0.1; p.yaw = p.pyaw = a.yaw; p.carry = kind; p.carryUntil = Infinity;
     const E = S.net.g.walkEdges[p.edge], pr = projectOnPoly(E.pts, a.x, a.z), out = Math.max(1.2, pr.d); // out to the middle of the walk, then along it
     goFree(p, a.x + ox * out, a.z + oz * out, 'marquee');
-    const f = DIM[kind][0]; this.trips.push({ rack: { id: S.nextId++, kind, x: p.x + ox * f, z: p.z + oz * f, yaw: a.yaw, ped: p.id, variant: S.rng.int(4) }, to: b, phase: 'out', turn: 0 });
+    const f = DIM[kind][0]; this.trips.push({ rack: { id: S.nextId++, kind, x: p.x + ox * f, z: p.z + oz * f, yaw: a.yaw, ped: p.id, variant: S.rng.int(4) }, to: b, phase: 'out', turn: 0, path, at: undefined, wait: false });
     this.pushers.add(p.id); this.busy.set(a.id, S.t + 12); this.started++;
   }
   /** where a rack from this bay can go: another bay 22 to 170 m off, with room for a rack and someone passing it (2.2 m) all the way there */
@@ -151,13 +173,49 @@ export class Freight {
     this.reach.set(a.id, out); return out;
   }
   private reach = new Map<string, Bay[]>();
+  /**
+   * Down the middle of the street between the parked trucks, as the men did (Documerica 549867 and 549850, April 1973): out through a gap in the
+   * parked row, along its left-hand edge with the traffic, and in through another gap. (The trucks that double-park for the freight halls stand on
+   * the right.) Null: no such way from a to b just now.
+   */
+  private byRoad(a: Bay, b: Bay): { x: number; z: number; road: boolean }[] | null {
+    const S = this.S, net = S.net, o = [0, 0, 0, 0];
+    for (const l of net.lanesNear(a.x, a.z, 16, new Set())) {
+      const L = net.g.links[l], R = net.g.roads[L.owner]; if (L.kind !== LinkKind.Lane || R.oneway === 0 || L.laneIndex !== L.laneCount - 1) continue;
+      const pa = projectOnPoly(L.pts, a.x, a.z), pb = projectOnPoly(L.pts, b.x, b.z); if (pa.side > 0 || pb.side > 0 || pa.d > 16 || pb.d > 16 || pb.s - pa.s < 20) continue; // (left curb to left curb only: across the lane, between standing cars, they and the drivers waited for each other)
+      const len = net.len[l], half = L.width / 2, gap = (s: number, d: number) => { for (let k = 0; k < 24; k++) { const q = s + d * k; if (q > 6 && q < len - 6 && S.parked!.gapAt(l, q - 1.6, q + 1.6, -1)) return q; } return NaN; };
+      const s0 = gap(pa.s, 1), s1 = gap(pb.s, -1); if (!(s1 - s0 > 14)) return null;
+      const at = (s: number, off: number, road: boolean) => { sampleAt(L.pts, net.cum[l], s, o); return { x: o[0] + o[3] * off, z: o[1] - o[2] * off, road }; }; // (off: to the left of the way)
+      const wa = (half + 2.4 + pa.d) / 2, wb = (half + 2.4 + pb.d) / 2, c = half + 1.6, ln = half - 0.4;
+      return [at(pa.s, wa, false), at(s0, wa, false), at(s0, c, true), at(s0, ln, true), at(s1, ln, true), at(s1, c, true), at(s1, wb, false), at(pb.s, wb, false)];
+    }
+    return null;
+  }
+  /** something on wheels right in front of the cart, or coming up as he's about to step out from between the trucks */
+  private traffic(r: RackView, out: boolean): boolean {
+    const S = this.S, fx = -Math.sin(r.yaw), fz = -Math.cos(r.yaw), L = DIM[r.kind][1] / 2; let y = false;
+    S.vGrid.query(r.x, r.z, out ? 22 : 9, (i) => {
+      const v = S.vehicles[i]; if (!v || !v.alive || y) return; const vx = -Math.sin(v.yaw), vz = -Math.cos(v.yaw);
+      if (out) { const d = (r.x - v.x) * vx + (r.z - v.z) * vz; if (d > -v.len / 2 - 1.5 && d < v.len / 2 + 3 + v.v * 2.5 && Math.abs((r.x - v.x) * vz - (r.z - v.z) * vx) < 6) y = true; return; }
+      for (const k of [L + 0.3, L + 1]) { const dx = r.x + fx * k - v.x, dz = r.z + fz * k - v.z; if (Math.abs(dx * vx + dz * vz) < v.len / 2 + 0.25 && Math.abs(dx * vz - dz * vx) < v.wid / 2 + 0.45) y = true; }
+    });
+    return y;
+  }
   private run(T: Trip, dt: number) {
     const S = this.S, r = T.rack;
     if (T.phase === 'left') { if (hiddenSpawn(S, r.x, r.z, 25) || hyp(r.x - S.focus.x, r.z - S.focus.z) > 150) r.id = -1; return; }
     const p = S.pedById.get(r.ped);
     if (!p || !p.alive) { if (T.phase === 'in') { this.delivered++; r.id = -1; } else if (hyp(r.x - S.focus.x, r.z - S.focus.z) > 90) r.id = -1; else this.letGo(T, null); return; }
     if (p.state === 'flee' || p.state === 'cower' || p.state === 'dead' || p.state === 'act') { this.letGo(T, p); return; } // (runs, or is knocked down)
-    if (p.state === 'free' && p.then === '') {
+    if (T.path && T.phase === 'road') {
+      const q = T.path[T.at!]; if (p.state !== 'free') { this.letGo(T, p); return; }
+      const step = (T.at === 3 && T.wait) ? this.traffic(r, true) : false; if (T.wait && !step) T.wait = false; p.speed = step ? 0.02 : Math.max(0.02, Math.min(this.pace(r), this.room(r, p, dt), q.road && this.traffic(r, false) ? 0 : 9));
+      if (p.then === '') {
+        if (++T.at! >= T.path.length) { T.path = undefined; T.phase = 'in'; p.roadLeg = false; p.speed = this.pace(r); goFree(p, T.to.x, T.to.z, 'enterDoor'); }
+        else { const n = T.path[T.at!]; p.roadLeg = n.road; if (n.road) p.onRoad = true; goFree(p, n.x, n.z, 'marquee'); T.wait = T.at === 3; if (T.at === 4) this.inRoad++; }
+      }
+    } else if (p.state === 'free' && p.then === '' && T.phase === 'out' && T.path) { T.phase = 'road'; T.at = 0; goFree(p, T.path[0].x, T.path[0].z, 'marquee'); }
+    else if (p.state === 'free' && p.then === '') {
       if (T.phase === 'out') { reproject(S, p, 3); p.state = 'walk'; T.phase = 'walk'; const b = T.to; setPedGoal(S, p, { kind: 'goto', x: b.x - Math.sin(b.yaw) * 1.5, z: b.z - Math.cos(b.yaw) * 1.5, speed: this.pace(r) }); }
     } else if (T.phase === 'walk' && p.state === 'hold') { p.goal = null; T.phase = 'in'; goFree(p, T.to.x, T.to.z, 'enterDoor'); }
     else if (T.phase === 'walk' && !p.goal) { this.letGo(T, p); return; }

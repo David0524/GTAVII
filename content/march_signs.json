@@ -1,0 +1,201 @@
+{
+  "_note": "Hand-painted signs for the march up Broadway, M28 (Aug 23, 1974). The group is ours: the Corwin Tenants' Committee, with the operators from Feld Frocks. None is from a real march. House paint or marker on cardboard, uneven capitals, two or three hands; no printed signs, no union names. On Low, carry the first six. Women walk in front; men carry the banner (dlg.m28_operators).",
+  "mission": "mission.the_march",
+  "banner": {
+    "id": "march.banner",
+    "text": [
+      "CORWIN TENANTS' COMMITTEE",
+      "WE LIVE HERE"
+    ],
+    "where": "front of the march, two men, two poles",
+    "sizeM": [
+      3.0,
+      0.9
+    ]
+  },
+  "existing": "The bedsheet THE CORWIN IS OUR HOME is in street_text.json; two marchers carry it past Nick in o5b.",
+  "signs": [
+    {
+      "id": "march.not_a_unit",
+      "text": [
+        "I AM NOT",
+        "A UNIT"
+      ],
+      "heldBy": "tenant",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.since_1956",
+      "text": [
+        "MRS. PRUITT",
+        "ROOM 1104",
+        "SINCE 1956"
+      ],
+      "heldBy": "tenant",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.washed_sheets",
+      "text": [
+        "WE WASHED",
+        "YOUR SHEETS"
+      ],
+      "heldBy": "tenant",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.paid_friday",
+      "text": [
+        "PAID ON FRIDAY.",
+        "EVERY FRIDAY."
+      ],
+      "heldBy": "tenant",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.didnt_move",
+      "text": [
+        "THE PRESIDENT",
+        "MOVED OUT.",
+        "WE DIDN'T."
+      ],
+      "heldBy": "tenant",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.mother_lives",
+      "text": [
+        "MY MOTHER",
+        "LIVES HERE"
+      ],
+      "heldBy": "anyone",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.read_first",
+      "text": [
+        "READ IT",
+        "BEFORE YOU",
+        "SIGN IT"
+      ],
+      "heldBy": "tenant",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.short_word",
+      "text": [
+        "A SHORT WORD:",
+        "NO"
+      ],
+      "heldBy": "tenant",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.aqui",
+      "text": [
+        "AQUÍ VIVIMOS"
+      ],
+      "heldBy": "anyone",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.hollis",
+      "text": [
+        "FOR HOLLIS"
+      ],
+      "heldBy": "tenant",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.feld",
+      "text": [
+        "FELD",
+        "OWES US"
+      ],
+      "heldBy": "operator",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.machines",
+      "text": [
+        "THE MACHINES",
+        "LEFT.",
+        "WE STAYED."
+      ],
+      "heldBy": "operator",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.pay_women",
+      "text": [
+        "PAY THE WOMEN"
+      ],
+      "heldBy": "operator",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.closed_shop",
+      "text": [
+        "SHOP CLOSED",
+        "FOR THIS"
+      ],
+      "heldBy": "shopkeeper",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "id": "march.somebody_home",
+      "text": [
+        "NOT VACANT.",
+        "SOMEBODY'S",
+        "HOME."
+      ],
+      "heldBy": "anyone",
+      "sizeM": [
+        0.6,
+        0.5
+      ]
+    }
+  ]
+}

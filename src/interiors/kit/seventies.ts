@@ -226,3 +226,16 @@ export function hoistwayDoors(k: Kit, f: Fr, w: number, h: number, mat: Mat, ind
   if (indicator) { bb(-0.35, h + 0.22, -0.045, 0.35, h + 0.4, 0.02, BR, 0.01); bb(-0.3, h + 0.25, -0.05, 0.3, h + 0.37, -0.043, tint(M.bulb, '#ffb060', { e: 0.8 }), 0.003); for (const x of [-0.1, 0.1]) bb(x - 0.005, h + 0.25, -0.054, x + 0.005, h + 0.37, -0.046, BR, 0.001); }
   bb(w / 2 + 0.235, 1.02, -0.035, w / 2 + 0.345, 1.28, 0.02, BR, 0.006); for (const y of [1.19, 1.11]) { k.tube(p(w / 2 + 0.29, y, -0.034), p(w / 2 + 0.29, y, -0.044), 0.017, tint(M.black, '#1d1a16'), 14); k.tube(p(w / 2 + 0.29, y, -0.044), p(w / 2 + 0.29, y, -0.047), 0.011, tint(M.enamelWhite, '#d6cdb2'), 12); }
 }
+
+/** A ticket clerk's high stool: four splayed steel legs, a foot ring, a round wood seat with a low bent back. The clerk who sits on it faces yaw
+ *  (the slot's), the back stands behind. No dice, so a room keeps its own. Returns the seat's height for the slot. */
+export function clerkStool(k: Kit, x: number, z: number, yaw: number, h = 0.74): number {
+  const S = tint(M.steel, '#4a4c4a'), O = tint(M.wood, '#8a5e36'), n = k.low ? 4 : 6, bx = -Math.sin(yaw), bz = -Math.cos(yaw), sx = Math.cos(yaw), sz = -Math.sin(yaw);
+  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) k.tube([x + (sx * a + bx * b) * 0.2, 0, z + (sz * a + bz * b) * 0.2], [x + (sx * a + bx * b) * 0.11, h - 0.03, z + (sz * a + bz * b) * 0.11], 0.011, S, n);
+  const R = (y: number) => 0.2 - 0.09 * (y / (h - 0.03)), y = 0.26, q = R(y), c = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [x + (sx * a + bx * b) * q, y, z + (sz * a + bz * b) * q] as [number, number, number]);
+  for (let i = 0; i < 4; i++) k.tube(c[i], c[(i + 1) % 4], 0.008, S, n);
+  k.cyl(x, h - 0.03, z, 0.18, 0.03, O, k.low ? 10 : 20);
+  for (const a of [-1, 1]) k.tube([x + sx * a * 0.12 + bx * 0.14, h - 0.02, z + sz * a * 0.12 + bz * 0.14], [x + sx * a * 0.14 + bx * 0.21, h + 0.3, z + sz * a * 0.14 + bz * 0.21], 0.01, S, n);
+  k.tube([x - sx * 0.17 + bx * 0.215, h + 0.27, z - sz * 0.17 + bz * 0.215], [x + sx * 0.17 + bx * 0.215, h + 0.27, z + sz * 0.17 + bz * 0.215], 0.035, O, k.low ? 5 : 10);
+  return h;
+}

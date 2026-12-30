@@ -80,7 +80,7 @@ for name in names:
     ls = G(L_, 5); deep = np.exp(med) < .09
     bad = (ls < med - np.where(Vq > .47, .75, 1.5)) | (ls > med + (1.0 if deep else .6)) | (np.abs(G(chroma[..., 2], 5) - cm[2]) > (1.2 if deep else .75))
     if name in BEARD: bad |= (Vq < BEARD[name] + .10 * np.clip((_xa - .1) / .2, 0, 1)) & ~lips    # a beard is not skin
-    for e in EYES: bad |= binary_dilation(poly([None if q is None else np.array([q[0], 1 - q[1]]) for q in I], e, grow=1.05), iterations=7)
+    for e in EYES: bad |= binary_dilation(poly([None if q is None else np.array([q[0], 1 - q[1]]) for q in I], e, grow=1.28), iterations=18)
     for e in BROWS: bad |= binary_dilation(poly([None if q is None else np.array([q[0], 1 - q[1]]) for q in I], e, grow=1.12), iterations=9)
     bad |= (_xa > .335) & (Vq > .40) & ~oval                                    # the photo's ears and sideburns
     bad |= (_xa > .30) & (Vq > .62) & (ls < med - .3)
@@ -89,6 +89,13 @@ for name in names:
     f1 = L_ - G(L_, 2.5); sd = np.sqrt(G(f1 * f1, 5)); bad |= (_xa > .27) & (sd > 2.0 * np.median(sd[cheek]))     # hair ends at the sideburns
     bad = binary_dilation(binary_opening(bad, iterations=2), iterations=6) & ~lips; ok = (~bad).astype(np.float64)
     lc = np.log(c + 2e-3)
+    # the brows as photographed: how much hair stands before the skin (0..1), against the skin just round them
+    bz = np.zeros((N, N), bool)
+    for e in BROWS: bz |= binary_dilation(poly([None if q is None else np.array([q[0], 1 - q[1]]) for q in I], e, grow=1.1), iterations=12)
+    eyeZ = np.zeros((N, N), bool)
+    for e in EYES: eyeZ |= binary_dilation(poly([None if q is None else np.array([q[0], 1 - q[1]]) for q in I], e, grow=1.05), iterations=9)
+    ringB = binary_dilation(bz, iterations=26) & ~bz & ~eyeZ & (rc[0] > 4) & (L_ > med - .75); skinL = G(np.where(ringB, L_, 0), 22) / np.maximum(G(ringB.astype(float), 22), 1e-3)
+    dk = skinL - G(L_, .6); brow = np.clip((dk - .16) / max(.45, np.percentile(dk[bz], 97) - .16), 0, 1) * np.clip(G((bz & ~eyeZ).astype(float), 4) * 1.6 - .3, 0, 1)
     def split(region, s):
         w = ok * region; lo = blurM(lc, w, s); return lc - lo, lo
     hi, lo = split(~lips, 26)
@@ -107,7 +114,7 @@ for name in names:
     hi = np.clip(hi, -.8, .6) * o + np.clip(tile(fl), -.4, .4) * (1 - o); n_ = n_ * o + tile(n_) * (1 - o); gl = np.where(G(ok, 20) > .2, gl, 0); gh = gh * o[..., 0] + tile(gh) * (1 - o[..., 0])
     # the fine colour noise of the compressed photo: the marks keep their hue, the speckle does not
     hl = lum(hi)[..., None]; hc = hi - hl; hs = np.stack([G(hc[..., k], 1.6) for k in range(3)], -1); hi = hl + hs * .85 + (hc - hs) * .3
-    np.savez_compressed(f'{OUT}/{name}.npz', hi=hi.astype(np.float16), wide=wide.astype(np.float16), nrm=n_.astype(np.float16), gloss=np.clip(gl + gh, -1.5, 1.8).astype(np.float16), ok=(ok * 255).astype(np.uint8), tone=np.exp(m0))
+    np.savez_compressed(f'{OUT}/{name}.npz', hi=hi.astype(np.float16), wide=wide.astype(np.float16), nrm=n_.astype(np.float16), brow=brow.astype(np.float16), gloss=np.clip(gl + gh, -1.5, 1.8).astype(np.float16), ok=(ok * 255).astype(np.uint8), tone=np.exp(m0))
     v = np.exp(np.log(np.array([.42, .23, .15])) + hi + wide); v = np.where(v <= .0031308, 12.92 * v, 1.055 * np.clip(v, 0, 1) ** (1 / 2.4) - .055)
     Image.fromarray(np.hstack([np.clip(v * 255, 0, 255), np.clip(np.stack([n_[..., 0] * 200 + 128, n_[..., 1] * 200 + 128, np.exp(gl + gh) * 80], -1), 0, 255)]).astype(np.uint8)).save(f'{OUT}/{name}.jpg', quality=88)
     print(name, 'skin %.2f' % ok[oval].mean(), 'fine sd %.3f' % hi[cheek].std(), 'wide sd %.3f' % wide[cheek | oval].std(), flush=True)

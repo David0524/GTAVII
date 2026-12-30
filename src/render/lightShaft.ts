@@ -10,6 +10,7 @@
  * (the mesh hides itself).
  */
 import * as THREE from 'three/webgpu';
+import { additiveLight } from './additive';
 import { abs, cameraPosition, clamp, dot, float, Fn, length, max, min, mod, modelWorldMatrixInverse, normalize, normalView, positionView, positionWorld, select, sin, smoothstep, time, uniform, uv, vec4 } from 'three/tsl';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -116,7 +117,7 @@ function shaftMaterial(box: boolean): THREE.MeshBasicNodeMaterial {
     return (uCol as N).mul((uAmp as N).mul(fall).mul(thick).mul(near).mul(dust));
   })();
   mat.colorNode = shade;
-  mat.transparent = true; mat.depthWrite = false; mat.blending = THREE.AdditiveBlending; mat.side = THREE.BackSide;   // one layer per pixel; the camera may stand inside
+  mat.transparent = true; mat.depthWrite = false; additiveLight(mat); mat.side = THREE.BackSide;   // one layer per pixel; the camera may stand inside
   mat.toneMapped = true; mat.fog = false;
   mat.name = box ? 'lightShaft.box' : 'lightShaft.round';
   if (box) shared.box = mat; else shared.round = mat;

@@ -1,0 +1,195 @@
+{
+ "note": "Block 734: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/734.json",
+ "buildings": [
+  {
+   "building": 920089,
+   "new": true,
+   "replaces": [
+    4105
+   ],
+   "lot": "734/10",
+   "name": null,
+   "address": "439-443 West 36th Street",
+   "built": "1920 (city tax record, not checked)",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 7.6,
+     "ring": [
+      [
+       -1330.3,
+       -1106
+      ],
+      [
+       -1330.3,
+       -1105.2
+      ],
+      [
+       -1330.3,
+       -1098.4
+      ],
+      [
+       -1330.3,
+       -1094
+      ],
+      [
+       -1330.3,
+       -1093.4
+      ],
+      [
+       -1330.3,
+       -1091.3
+      ],
+      [
+       -1330.3,
+       -1086.4
+      ],
+      [
+       -1330.3,
+       -1085.5
+      ],
+      [
+       -1330.3,
+       -1080.4
+      ],
+      [
+       -1352.8,
+       -1080.3
+      ],
+      [
+       -1352.8,
+       -1086.3
+      ],
+      [
+       -1352.9,
+       -1092.4
+      ],
+      [
+       -1352.9,
+       -1095.9
+      ],
+      [
+       -1352.9,
+       -1098.7
+      ],
+      [
+       -1353,
+       -1109.9
+      ],
+      [
+       -1330.3,
+       -1110
+      ],
+      [
+       -1330.3,
+       -1106
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920090,
+   "new": true,
+   "replaces": [
+    4103
+   ],
+   "lot": "734/52",
+   "name": null,
+   "address": "432 West 37th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "B",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.3,
+     "ring": [
+      [
+       -1292.5,
+       -1113.4
+      ],
+      [
+       -1307.2,
+       -1113.6
+      ],
+      [
+       -1307.1,
+       -1126.4
+      ],
+      [
+       -1307,
+       -1139.6
+      ],
+      [
+       -1307,
+       -1140.4
+      ],
+      [
+       -1307,
+       -1140.5
+      ],
+      [
+       -1307,
+       -1140.5
+      ],
+      [
+       -1306.9,
+       -1140.5
+      ],
+      [
+       -1292.3,
+       -1140.3
+      ],
+      [
+       -1292.4,
+       -1128.9
+      ],
+      [
+       -1292.5,
+       -1113.4
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4103: about 443 of 713 m2"
+  }
+ ],
+ "open": [
+  {
+   "address": "477-483 Ninth Avenue, southwest corner of W 37th (today 400 West 37th)",
+   "building": [
+    3871,
+    3870,
+    3869,
+    3872
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "434-436 West 37th Street",
+   "building": [
+    4103
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "450 West 37th Street",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}
