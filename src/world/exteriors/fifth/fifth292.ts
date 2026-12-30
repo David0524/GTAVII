@@ -9,7 +9,11 @@ import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { farOnly } from '../farKit';
-import { P, awning, begin, face, hung, lights, paint, pane, pool, shop } from './fifth277';
+import { FEDERO } from './lettersFedero';
+import { JOSEFIN } from './lettersJosefin';
+import { LIMELIGHT } from './lettersLimelight';
+import { P, awning, begin, board, face, hung, lights, onGlass, paint, pane, pool, shop, sign } from './fifth277';
+import { brass, spaniels, towels } from './stock';
 import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
@@ -51,7 +55,7 @@ function no292() {
   if (L < 2) { for (const [u, v] of F) { paint(STONE, 0.65); reveal(LIME, a, b, u, v, d - 0.02); } paint(STONE, 1); for (const [u] of F.slice(1)) K.box(LIME, a, b, u - 0.14, u, -0.06, 0.08, ['back']); K.box(LIME, 0, len, 18.62, 18.8, 0, 0.16, ['back'], 1.1, 0.7); K.box(LIME, -0.02, len + 0.02, 21.85, 22.1, 0, 0.3, ['back'], 1.1, 0.6); K.box(LIME, 0, len, 22.88, 22.98, -0.25, 0.06, []); K.box(LIME, len * 0.27, len * 0.73, 23.42, 23.52, -0.25, 0.06, []); for (const s of [a, b]) K.box(LIME, s - 0.05, s + 0.05, 4.9, 21.0, 0, 0.05, ['back']);
     paint(mul(STONE, 0.55), 1); const m = len / 2, n = L ? 12 : 20, oval = (w: number, h: number, z: number) => K.poly(LIME, Array.from({ length: n }, (_, i): V3 => [m + Math.cos((i / n) * 6.2832) * w, 18.05 + Math.sin((i / n) * 6.2832) * h, z]), [0, 0, 1]); oval(0.62, 0.24, 0.02); paint(STONE, 1); oval(0.4, 0.15, 0.04); } // (the small ornament over the fifth floor)
   F.forEach(([u, v], i) => (i === 4 ? wide(a, b, u, v, [0.18, 0.78], [0.5, 0.48, 0.43], d) : i === 1 ? wide(a, b, u, v, [0.46], DARK, d) : i ? wide(a, b, u, v, [0.2, 0.79], DARK, d) : wide(a, b, u, v, [0.4, 0.78], DARK, d, 0.6)));
-  shop(a, b, 3.2, len * 0.62, 5, [0.1, 0.1, 0.1], ALU); paint([0.05, 0.05, 0.052], 1); K.box(P(), a - 0.25, b + 0.25, 3.15, 4.8, L === 2 ? 0 : -0.15, 0.12, ['back'], 1, 0.8); pool(a, b); if (L < 2) { paint([0.42, 0.06, 0.035], 1); letters(K, 'roofkit', 'SILVERWARE', len / 2, 3.68, 0.125, 0.55, 0.03, 2, 0.16); }
+  shop(a, b, 3.2, len * 0.62, 5, [0.1, 0.1, 0.1], ALU, towels); paint([0.05, 0.05, 0.052], 1); K.box(P(), a - 0.25, b + 0.25, 3.15, 4.8, L === 2 ? 0 : -0.15, 0.12, ['back'], 1, 0.8); pool(a, b); if (L < 2) { sign('HOSPITAL CORNERS', len / 2, 3.72, 0.125, 0.52, [0.62, 0.58, 0.48], JOSEFIN, 0.03, 0.12, 'roofkit', [0.015, 0.015, 0.016], b - a - 0.4); board(a - 0.25, b + 0.25, 3.15, 4.8, 0.12, [0.16, 0.16, 0.15]); onGlass('SHEETS, FOLDED BY AN EXPERT', a + (len * 0.62 - 0.55 - a) / 4, 2.75, (len * 0.62 - 0.55 - a) * 0.42); }
 }
 /** an old row house, painted, with a restaurant in its two lower floors */
 function no294() {
@@ -59,13 +63,13 @@ function no294() {
   if (L < 2) { paint(SOOT, 0.8); for (const [q, y] of [[0.18, 11.6], [0.51, 11.6], [0.85, 11.6], [0.35, 14.75], [0.67, 14.75], [0.18, 16.95], [0.51, 16.95], [0.83, 16.95]]) { for (const t of [0, 1.571]) { const c = Math.cos(t + 0.785) * 0.13, s = Math.sin(t + 0.785) * 0.13; K.bar('roofkit', [q * len - c, y - s, 0.03], [q * len + c, y + s, 0.03], 0.035); } } } // iron plates of the tie rods
   paint([0.17, 0.1, 0.075], 0.9); K.box(P(), 0, len, 7.8, 8.3, 0, 0.1, ['back']); paint(WHITE, 0.95); K.wall(P(), 0, len, 6.5, 7.85); for (const [a, b] of [[0, 0.25], [len - 0.3, len]]) K.wall(P(), a, b, -0.8, 6.5); K.wall(P(), 0.25, len - 0.3, 4.55, 5.0); wide(0.25, len - 0.3, 5.0, 6.5, [0.15, 0.4, 0.56, 0.82], WHITE, -0.12, 0.6);
   if (L < 2) { paint(WHITE, 0.6); reveal('roofkit', 0.25, len - 0.3, 5.0, 6.5, -0.12); paint(mul(WHITE, 0.75), 1); for (let i = 1; i < 12; i++) K.box('roofkit', (len * i) / 12 - 0.008, (len * i) / 12 + 0.008, 6.55, 7.75, 0, 0.008, ['back', 'top', 'bottom']); }
-  shop(0.25, len - 0.3, 3.2, len - 1.5, 6, [0.13, 0.03, 0.025], ALU); paint([0.62, 0.59, 0.5], 1); K.box(P(), 0.02, len - 0.05, 3.18, 4.72, L === 2 ? 0 : -0.12, 0.14, ['back'], 1, 0.8); pool(0.3, len - 0.3); if (L < 2) { paint([0.42, 0.04, 0.025], 1); letters(K, 'roofkit', 'CHINESE', len / 2, 4.0, 0.145, 0.52, 0.03, 2, 0.2); letters(K, 'roofkit', 'RESTAURANT', len / 2, 3.36, 0.145, 0.42, 0.03, 2, 0.2); awning(0.2, len - 2.3, 3.18, 0.95, [0.11, 0.03, 0.025], [0.11, 0.03, 0.025]); }
+  shop(0.25, len - 0.3, 3.2, len - 1.5, 6, [0.13, 0.03, 0.025], ALU, brass); paint([0.62, 0.59, 0.5], 1); K.box(P(), 0.02, len - 0.05, 3.18, 4.72, L === 2 ? 0 : -0.12, 0.14, ['back'], 1, 0.8); pool(0.3, len - 0.3); if (L < 2) { sign('BRASS TACT', len / 2, 3.62, 0.145, 0.68, [0.3, 0.19, 0.04], LIMELIGHT, 0.04, 0.12, 'roofkit', [0.3, 0.28, 0.23], len - 1.2); board(0.02, len - 0.05, 3.18, 4.72, 0.14, [0.3, 0.19, 0.04]); awning(0.2, len - 2.3, 3.18, 0.95, [0.11, 0.03, 0.025], [0.11, 0.03, 0.025]); }
 }
 /** its white twin, two windows wide, with hoods; a black front below */
 function no296() {
   const len = face([X, Z2], [X, Z3]); sashes(len, 8.25, 17.2, [[9.0, 2.45], [12.35, 2.0], [15.15, 1.3]], [0.235, 0.745], 1.2, CHALK, (i) => i < 2); cornice(len, 17.1, 18.6, 6);
   paint(DARK, 0.95); K.wall(P(), 0, len, 7.0, 8.25); K.wall(P(), 0, len, 4.2, 5.2); for (const [a, b] of [[0, 0.35], [len - 0.35, len]]) K.wall(P(), a, b, -0.8, 7.0); wide(0.35, len - 0.35, 5.2, 7.0, [0.25, 0.75], DARK, -0.16, 0.6); if (L < 2) { paint(DARK, 0.7); reveal('roofkit', 0.35, len - 0.35, 5.2, 7.0, -0.16); paint(IRON, 1.2); K.box('roofkit', 0, len, 8.05, 8.3, 0, 0.24, ['back'], 1.2, 0.7); }
-  shop(0.35, len - 0.35, 3.15, len / 2, 14, DARK, ALU); paint([0.5, 0.36, 0.07], 1); K.box(P(), 0.2, len - 0.2, 3.15, 4.2, L === 2 ? 0 : -0.12, 0.12, ['back'], 1, 0.8); pool(0.35, len - 0.35); if (L < 2) { paint([0.03, 0.03, 0.03], 1); letters(K, 'roofkit', 'LUGGAGE', len / 2, 3.44, 0.125, 0.52, 0.03, 2, 0.18); awning(0.3, len - 0.3, 3.15, 1.15, [0.55, 0.52, 0.44], [0.55, 0.52, 0.44]); }
+  shop(0.35, len - 0.35, 3.15, len / 2, 14, DARK, ALU, spaniels); paint([0.5, 0.36, 0.07], 1); K.box(P(), 0.2, len - 0.2, 3.15, 4.2, L === 2 ? 0 : -0.12, 0.12, ['back'], 1, 0.8); pool(0.35, len - 0.35); if (L < 2) { sign('THE CHINA SPANIEL', len / 2, 3.44, 0.125, 0.5, [0.04, 0.035, 0.03], FEDERO, 0.03, 0.12, 'roofkit', [0.25, 0.18, 0.035], len - 1); board(0.2, len - 0.2, 3.15, 4.2, 0.12, [0.1, 0.08, 0.05]); onGlass('HE SITS. HE STAYS. $6', 0.35 + (len / 2 - 0.9) / 2, 1.72, (len / 2 - 0.9) * 0.82, -0.085, 0.13, [0.2, 0.03, 0.025]); awning(0.3, len - 0.3, 3.15, 1.15, [0.55, 0.52, 0.44], [0.55, 0.52, 0.44]); }
 }
 /** a carved stone frame round one tall metal bay, five floors of it */
 function no290() {
@@ -96,5 +100,5 @@ const spec = (id: string, name: string, address: string, gameId: number, N: Hous
   },
   proxy: (k: Kit, oy: number, t: FacadeTools) => { k.resetState(); for (const q of N) { const { fr, L: l } = t.frameFor([X, q.z0], [X, q.z1], oy); k.f = fr; k.box('shadow', 0, l, -0.8, q.h, -(X - q.back), -0.3, ['bottom']); if (q.h < 20) k.box('shadow', 0, l, q.h - 0.3, q.h, -0.3, 0.6, []); } },
 }; };
-export const FIFTH292 = spec('fifth292', '292 to 296 Fifth Avenue', '292 Fifth Avenue', 3981, HOUSES, SHELL, [-35.1, -627, -62.5, -626.9, -62.6, -634.5, -65.7, -634.5, -65.8, -642.2, -65.8, -648, -38.4, -648.2, -35.3, -648.2, -35.2, -642.4, -35.2, -634.7], (k) => { noRelief(k, no292); no294(); no296(); });
+export const FIFTH292 = spec('fifth292', '292 to 296 Fifth Avenue', '292 Fifth Avenue', 3981, HOUSES, SHELL, [-35.1, -627, -62.5, -626.9, -62.6, -634.5, -65.7, -634.5, -65.8, -642.2, -65.8, -648, -38.4, -648.2, -35.3, -648.2, -35.2, -642.4, -35.2, -634.7], (k) => { noRelief(k, no292); no294(); no296(); }); FIFTH292.covers = [900035, 900036];
 export const FIFTH290 = spec('fifth290', '290 Fifth Avenue', '290 Fifth Avenue', 2655, HOUSE290, 23.6, [-62.51, -626.88, -35.1, -627.03, -35.04, -619.43, -49.8, -619.35, -71.73, -619.23, -72.75, -620.35, -73.45, -621.13, -73.47, -623.28, -73.49, -625.65, -73.02, -625.98, -71.79, -626.83], (k) => noRelief(k, no290));

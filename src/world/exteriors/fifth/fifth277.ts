@@ -28,7 +28,9 @@ export const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
 export function begin(k: Kit, t: FacadeTools, l: Lod, y: number, seed: number) { K = k; T = t; L = l; oy = y; n0 = seed; k.resetState(); }
 /** plain painted parts: the roof kit's flat color near by, 'paint' far off, where that set is not loaded */
 export const P = (): MatKey => (L === 2 ? 'paint' : 'roofkit');
-export const face = (a: P2, b: P2) => { const { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; return len; };
+/** the panes of the shops on the face being drawn, for the lettering on them */
+const PANES: P2[] = [];
+export const face = (a: P2, b: P2) => { const { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; PANES.length = 0; return len; };
 const fr1 = (v: number) => v - Math.floor(v);
 /** the kit from 1.4 on lays smooth limestone in blocks and clears a built room with a raised red (KIT.md) */
 export const K14 = 'grain' in (EXT_MATS.brick as object), CLEAR = K14 ? 2 : 0;
@@ -47,7 +49,7 @@ export const pave = (s: number) => { const p = K.w(s, 0, 1.4), g = T.groundAt(p[
 /** a shop front between a and b: foot, panes, a door at `door` set back 0.5 m */
 export function shop(a: number, b: number, top: number, door: number | null, kind: number, foot: V3, frame: V3, /** stock of its own behind clear glass, in place of the shader's room */ stand?: (a: number, b: number, y0: number, y1: number, d: number) => void) {
   const y0 = 0.62, D = L === 2 ? 0 : -0.1, B0 = door === null ? D : -0.65, m = (a + b) / 2, hw = (b - a) / 2, seed = rnd(), f = door === null ? 0 : pave(door);
-  const part = (p: number, q: number) => { if (q - p < 0.1) { if (q > p) { paint(frame, 0.8); K.wall(P(), p, q, -0.8, top, D); } return; } paint(foot, 0.9); K.wall(P(), p, q, -0.8, y0, D + 0.02); if (stand && L < 2) stand(p, q, y0, top, D); else goods(p, q, y0, top, D, kind, seed, m, hw); if (L === 2) return; paint(frame, 1); K.box(P(), p, q, y0 - 0.02, y0 + 0.08, D, D + 0.09, ['back']); K.box(P(), p, q, top - 0.09, top, D, D + 0.08, ['back']); const n = Math.max(1, Math.round((q - p) / 2.3)); for (let i = 0; i <= n; i++) { const x = p + ((q - p) * i) / n; K.box(P(), x - 0.04, x + 0.04, y0, top, D, D + 0.08, ['back']); } };
+  const part = (p: number, q: number) => { if (q - p < 0.1) { if (q > p) { paint(frame, 0.8); K.wall(P(), p, q, -0.8, top, D); } return; } paint(foot, 0.9); K.wall(P(), p, q, -0.8, y0, D + 0.02); if (stand && L < 2) stand(p, q, y0, top, D); else goods(p, q, y0, top, D, kind, seed, m, hw); if (L === 2) return; paint(frame, 1); K.box(P(), p, q, y0 - 0.02, y0 + 0.08, D, D + 0.09, ['back']); K.box(P(), p, q, top - 0.09, top, D, D + 0.08, ['back']); const n = Math.max(1, Math.round((q - p) / 2.3)); for (let i = 0; i < n; i++) PANES.push([p + ((q - p) * i) / n, p + ((q - p) * (i + 1)) / n]); for (let i = 0; i <= n; i++) { const x = p + ((q - p) * i) / n; K.box(P(), x - 0.04, x + 0.04, y0, top, D, D + 0.08, ['back']); } };
   if (L < 2) { paint(frame, 0.55); K.poly(P(), [[a, -0.8, 0.02], [a, -0.8, D], [a, top, D], [a, top, 0.02]], [1, 0, 0]); K.poly(P(), [[b, -0.8, D], [b, -0.8, 0.02], [b, top, 0.02], [b, top, D]], [-1, 0, 0]); K.poly(P(), [[a, top, 0.02], [a, top, B0], [b, top, B0], [b, top, 0.02]], [0, -1, 0], 0.4); }
   if (door === null || L === 2) { part(a, b); return; }
   const d0 = door - 0.55, d1 = door + 0.55, B = -0.65, h = f + 2.25; part(a, d0); part(d1, b); if (stand) pane(d0, d1, h + 0.1, top, D, 0, false, 0); else goods(d0, d1, h + 0.1, top, D, kind, seed, m, hw);
@@ -83,12 +85,16 @@ export function lights(xs: number[], y0: number, y1: number, d: number, drops: n
   room(xs[0], xs[xs.length - 1], y0, y1, d, deep, on, use); xs.slice(1).forEach((x, i) => { shade(xs[i], x, y0, y1, d, drops[i] ?? 0, on); clear(xs[i], x, y0, y1, d); });
 }
 /** a line painted on the inside of a shop's glass, cream or gold, small enough to be read from the sidewalk */
-export function onGlass(text: string, c: number, y: number, max: number, d = -0.085, h = 0.13, col: V3 = [0.62, 0.55, 0.38]) { if (L < 2) sign(text, c, y, d, h, col, JOSEFIN, 0.002, 0.14, 'roofkit', [0.03, 0.03, 0.03], max); }
+export function onGlass(text: string, c: number, y: number, max: number, d = -0.085, h = 0.13, col: V3 = [0.62, 0.55, 0.38]) {
+  if (L === 2) return; const p = PANES.find(([a, b]) => c > a - 0.01 && c < b + 0.01); if (p) { max = Math.min(max, p[1] - p[0] - 0.3); c = (p[0] + p[1]) / 2; } // one pane holds it, never a bar across it
+  const wide = (q: string) => [...q].reduce((n, ch) => n + ((ch === ' ' ? 330 : JOSEFIN[ch]?.[0] ?? 0) / 1000 + 0.14) * h, 0), put = (q: string, v: number, m: number) => sign(q, c, v, d, h, col, JOSEFIN, 0.002, 0.14, 'roofkit', [0.03, 0.03, 0.03], m); if (wide(text) <= max * 1.1 || !text.includes(' ')) { put(text, y, max); return; }
+  const cut = [...text].map((ch, i) => (ch === ' ' ? i : -1)).filter((i) => i > 0).sort((a, b) => Math.abs(a - text.length / 2) - (/[.,·]/.test(text[a - 1]) ? 4 : 0) - (Math.abs(b - text.length / 2) - (/[.,·]/.test(text[b - 1]) ? 4 : 0)))[0], A = text.slice(0, cut).replace(/ ·$/, ''), B = text.slice(cut + 1).replace(/^· /, ''), k = Math.min(1, max / Math.max(wide(A), wide(B))); put(A, y + h * 0.75 * k, wide(A) * k); put(B, y - h * 0.75 * k, wide(B) * k);
+}
 /** one double-hung window: its own small room, a shade, two sheets that never lie in one plane */
 export function hung(a: number, b: number, y0: number, y1: number, d: number, mid = 0.52) { if (L === 2) { pane(a, b, y0, y1, d, 0.2, true); return; } const u = rnd(), v = rnd(), m = y0 + (y1 - y0) * mid; room(a, b, y0, y1, d, 2.4, u < 0.2, 'flat'); shade(a, b, y0, y1, d, v < 0.3 ? 0 : v * 0.75, u < 0.2); clear(a, b, m, y1, d); clear(a, b, y0, m, d + 0.012); }
 /** letters cut out or painted: the shadow they throw on the board first, thin and low to the right, then themselves */
 export function sign(text: string, c: number, y: number, d: number, h: number, col: V3, G: Parameters<typeof letters>[10], thick = 0.022, track = 0.1, m: MatKey = 'roofkit', wall: V3 = [0.1, 0.09, 0.08], /** the room there is: longer texts are set smaller, their middle where it was */ max = 99) {
-  if (L === 2) return; const wide = [...text].reduce((n, ch) => n + ((ch === ' ' ? 330 : G?.[ch]?.[0] ?? 0) / 1000 + track) * h, 0); if (wide > max) { const k = max / wide; y += (h * (1 - k)) / 2; h *= k; } const k0 = K.col; paint(wall, 1); letters(K, 'roofkit', text, c + h * 0.045, y - h * 0.05, d - 0.001, h, 0.003, 2, track, G); K.col = col; K.grime = 1; letters(K, m, text, c, y, d, h, thick, L === 0 ? 0 : 2, track, G); K.col = k0;
+  if (L === 2) return; const wide = [...text].reduce((n, ch) => n + ((ch === ' ' ? 330 : G?.[ch]?.[0] ?? 0) / 1000 + track) * h, 0); if (wide > max) { const k = max / wide; y += (h * (1 - k)) / 2; h *= k; } const k0 = K.col; if (thick > 0.005) { paint(wall, 1); letters(K, 'roofkit', text, c + h * 0.045, y - h * 0.05, d - 0.001, h, 0.003, 2, track, G); } /* (gold leaf on a pane throws no shadow, and one would lie in the letters' own plane) */ K.col = col; K.grime = 1; letters(K, m, text, c, y, d, h, thick, L === 0 ? 0 : 2, track, G); K.col = k0;
 }
 
 /** what makes a painted board an object: a rim, a screw near each corner and along the edges, dirt washed down from the top edge */
@@ -293,7 +299,7 @@ function arcade(len: number) {
     paint(DARK, 1.2); K.strip('roofkit', arc(r - 0.085, D + 0.1), arc(r, D + 0.1)); K.strip('roofkit', arc(r - 0.085, D + 0.02), arc(r - 0.085, D + 0.1), true); for (const [a, b] of [[h.s0, h.s0 + 0.08], [h.s1 - 0.08, h.s1]]) K.box('roofkit', a, b, y0, y1, D + 0.02, D + 0.1, ['back']); K.box('roofkit', h.s0, h.s1, y1 - 0.05, y1 + 0.05, D + 0.02, D + 0.13, ['back']); if (i) K.box('roofkit', h.s0, h.s1, y0, y0 + 0.09, D + 0.02, D + 0.1, ['back']); for (const t of [0.52, 1.05, 1.571, 2.09, 2.62]) K.bar('roofkit', [c + Math.cos(t) * 0.14, y1 + Math.sin(t) * 0.14, D + 0.05], [c + Math.cos(t) * (r - 0.06), y1 + Math.sin(t) * (r - 0.06), D + 0.05], 0.035); K.strip('roofkit', arc(0.1, D + 0.07), arc(0.16, D + 0.07));
     if (!i) { paint(DARK, 1.3); K.box('roofkit', h.s0 + 0.08, h.s1 - 0.08, g, g + 0.4, D + 0.02, D + 0.09, ['back']); K.box('roofkit', c - 0.02, c + 0.02, g + 0.4, y1, D + 0.02, D + 0.08, ['back']); paint([0.45, 0.33, 0.15], 1.1); K.bar('roofkit', [h.s1 - 0.17, 0.95 + g, D + 0.16], [h.s1 - 0.17, 1.4 + g, D + 0.16], 0.035); }
     display(c, i, h.y0, y1, D, r); });
-  paint(BRONZE, 0.9); K.box('roofkit', -0.02, len + 0.02, H - 0.1, H + 0.12, 0, 0.3, ['back'], 1, 0.6); sign('SALAD FORKS ONLY', len / 2, 3.09, 0.01, 0.36, [0.13, 0.014, 0.04], FEDERO, 0.02, 0.09, 'roofkit', [0.27, 0.23, 0.17], len - 1.2); onGlass('KNIVES IN THE BACK', hs[3].s0 + 0.62, 1.98, 0.98, D + 0.035, 0.075); onGlass('OF THE SHOP', hs[3].s0 + 0.62, 1.86, 0.7, D + 0.035, 0.075); // (measured: midway between the ledge and the arches, which nearly touch it)
+  paint(BRONZE, 0.9); K.box('roofkit', -0.02, len + 0.02, H - 0.1, H + 0.12, 0, 0.3, ['back'], 1, 0.6); sign('SALAD FORKS ONLY', len / 2, 3.09, 0.01, 0.36, [0.13, 0.014, 0.04], FEDERO, 0.02, 0.09, 'roofkit', [0.27, 0.23, 0.17], len - 1.2); onGlass('KNIVES IN THE BACK', (hs[3].s0 + hs[3].s1) / 2 + 0.06, 1.98, 1.0, D + 0.035, 0.056); onGlass('OF THE SHOP', (hs[3].s0 + hs[3].s1) / 2 + 0.06, 1.89, 1.0, D + 0.035, 0.056); // (measured: midway between the ledge and the arches, which nearly touch it)
 
 }
 /** things that stand in a lit window, their light in their colors (lamp glass: quiet by day, glowing after dusk). glow(y): how bright it is at that height */
@@ -354,7 +360,7 @@ function rest() {
 /** round the three lots as they stand in the city data from engine 9.4.6 on: 281 (4030), 279 (900005), 277 (900006) */
 const RING = [26, -578.6, -3, -578.5, -3.7, -578.4, -3.8, -578.3, -4.2, -577.9, -4.5, -577.4, -4.4, -570.9, -5.2, -570.9, -5.1, -563.5, -5.1, -556.3, 26.1, -556.3, 26.1, -563.5, 26, -570.9];
 export const FIFTH277: BuildingSpec = {
-  id: 'fifth277', name: '277 to 281 Fifth Avenue', address: '277 Fifth Avenue', gameId: 4030, bbox: [X2 - 0.05, E, N - 0.05, Z3], collapse: 'faces', floors: [{ kind: 'single', h: H1 }], cornice: { h: 0, proj: 0 }, roofH: 15.2, reveal: 0.2, ownSigns: true,
+  id: 'fifth277', name: '277 to 281 Fifth Avenue', address: '277 Fifth Avenue', gameId: 4030, covers: [900005, 900006], bbox: [X2 - 0.05, E, N - 0.05, Z3], collapse: 'faces', floors: [{ kind: 'single', h: H1 }], cornice: { h: 0, proj: 0 }, roofH: 15.2, reveal: 0.2, ownSigns: true,
   cut: { ring: RING, h: H3 }, seat: [[-4.35, -578.52], [-4.31, -556.3], [25.38, -556.33], [13.25, -578.42]], faces: [{ a: [-4.35, -578.52], b: [-4.31, -556.3], kind: 'street' }, { a: [13.25, -578.42], b: [-4.35, -578.52], kind: 'street' }], ownFar: true,
   build: (k, y, lod, t, part) => {
     K = k; T = t; L = part ? 2 : lod; oy = y; k.resetState();

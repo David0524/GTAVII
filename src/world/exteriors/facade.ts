@@ -75,7 +75,7 @@ export interface ShopDress { /** 'plain' canvas of one color, 'metal' a fixed sh
 export interface BuildingSpec {
   /** a long low building with a row of shops: each shop (two bays) paints its own front in the next of these */
   enamels?: [number, number, number][];
-  id: string; name: string; address: string; gameId: number;
+  id: string; name: string; address: string; gameId: number; /** the other houses of the city data this front replaces, where one building stands on several of its lots */ covers?: number[];
   /** footprint bbox (world) of the procedural shell this replaces */
   bbox: [number, number, number, number];
   floors: FloorSpec[];
