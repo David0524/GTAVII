@@ -23,6 +23,6 @@ export function sideLight(l: DishLight, eater: readonly [number, number]): DishL
   if (!SIDE_LIGHT.on) return l;
   const e = Math.hypot(eater[0], eater[1]), [x, y, z] = l.dir, h = Math.hypot(x, z); if (e < 0.5 || y < 0.05) return l;
   const ex = eater[0] / e, ez = eater[1] / e, front = h > 0.02 ? (x * ex + z * ez) / h : 1, right = x * ez - z * ex; if (front < -0.2) return l;
-  const sg = right >= 0 ? 1 : -1, y1 = Math.min(y, 0.72), r = Math.sqrt(1 - y1 * y1), a = 0.16, b = Math.sqrt(1 - a * a) * sg, k = Math.min(1.35, y / y1);
+  const sg = right >= 0 ? 1 : -1, y1 = Math.min(y, 0.72), r = Math.sqrt(1 - y1 * y1), a = 0.32, b = Math.sqrt(1 - a * a) * sg, k = Math.min(1.35, y / y1);
   return { ...l, key: l.key.map((v) => v * k), dir: [(ex * a + ez * b) * r, y1, (ez * a - ex * b) * r] };
 }

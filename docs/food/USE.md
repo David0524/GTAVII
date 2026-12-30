@@ -65,3 +65,5 @@ A room's second group (`'interior.zelnicks#tables'`) has its own sheet. Royce Ta
 The light swung to the eater's side is one switch: `SIDE_LIGHT.on` in `src/food/light.ts`, `?foodside=0` in the address.
 
 Outdoors a piece from `hold` takes the sky's light, given `sky` and `shut` when RoomFood is made (main.ts does).
+
+Steam rises by itself over `coffee`, `cup_held`, `coffee_paper`, `beef_soup`, `steam_meats` and `well_franks` (the table HOT in FoodSet.ts), one draw a set; half-drunk cups have gone cold.

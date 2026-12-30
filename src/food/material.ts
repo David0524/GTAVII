@@ -12,17 +12,33 @@ type N = any;
 export const LIGHT_ROWS = 64;
 export function lightTable() { const t = new THREE.DataTexture(new Float32Array(4 * LIGHT_ROWS * 4), 4, LIGHT_ROWS, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }
 /** ?foodrelief / tests: strength of the fine relief read from the picture */
-export const foodUniforms = { relief: uniform(1) };
+export const foodUniforms = { relief: uniform(1), /** seconds, for the steam */ steam: uniform(0) };
 
 let shade: THREE.MeshBasicNodeMaterial | null = null;
 /**
- * Round shades (uv within -1..1): darkest where the foot touches, a tight dark edge under the rim, then soft and gone a little way outside it.
+ * Round shades (uv within -1..1): darkest where the foot touches, nearly as dark under the rim, then soft and gone a little way outside it.
+ * Tight ones (uv.x round 10): the contact under the rim, which stays where the dish stands while the soft one leans away from the light.
  * Long ones (uv.y from 3 at the foot to 4 at the end): what a bottle or a glass throws, fading and widening with its length.
  */
 export function shadowMaterial() {
   if (shade) return shade; const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), r: N = attribute('uv', 'vec2').length()   /* 1 = a quarter of the plate's radius outside its rim */;
   m.colorNode = vec3(0); const q: N = attribute('uv', 'vec2'), t: N = clamp(q.y.sub(3), 0, 1), wide: N = float(1).sub(q.x.abs()).div(mix(float(0.45), float(0.95), t)), long: N = clamp(wide, 0, 1).mul(float(1).sub(t.mul(t))).mul(0.80);
-  const round: N = max(smoothstep(0.75, 0.45, r).mul(0.78), smoothstep(1.0, 0.70, r).pow(1.5).mul(0.46).add(smoothstep(0.87, 0.78, r).mul(0.26))); m.opacityNode = mix(round, long, smoothstep(1.9, 2.1, q.y)); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; m.name = 'food_shade'; return (shade = m);
+  const round: N = max(smoothstep(0.75, 0.45, r).mul(0.78), smoothstep(1.0, 0.70, r).pow(1.5).mul(0.46)), near: N = smoothstep(0.87, 0.78, vec2(q.x.sub(10), q.y).length()).mul(0.30); m.opacityNode = mix(mix(round, long, smoothstep(1.9, 2.1, q.y)), near, smoothstep(5, 6, q.x)); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; m.name = 'food_shade'; return (shade = m);
+}
+
+/**
+ * Steam: a veil standing upright, turned to the eye about its foot. Two or three threads rise in it, waver more the higher they are, tear and fade.
+ * veil: across (-1..1), up (0..1), half width at the foot and height (m); seed: each its own.
+ */
+export function steamMaterial(light: { value: THREE.Color }): THREE.MeshBasicNodeMaterial {
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), v: N = attribute('veil', 'vec4'), s: N = varying(attribute('seed', 'float')), t: N = foodUniforms.steam;
+  const foot: N = modelWorldMatrix.mul(vec4(positionLocal, 1)).xyz, to: N = cameraPosition.sub(foot), flat: N = normalize(vec3(to.x, 0, to.z)), right = vec3(flat.z, 0, flat.x.negate());
+  const off: N = right.mul(v.x.mul(v.z).mul(v.y.mul(0.9).add(1))).add(vec3(0, v.y.mul(v.w), 0));
+  m.positionNode = positionLocal.add(vec4(off, 0).mul(modelWorldMatrix).xyz);   // (the set is only turned, never scaled: its inverse is the matrix read the other way)
+  const x: N = varying(v.x), y: N = varying(v.y), up: N = y.mul(5.2).sub(t.mul(0.85)).add(s), sway: N = up.sin().mul(0.20).add(up.mul(2.3).add(s.mul(1.7)).sin().mul(0.11)).mul(y.mul(1.5).add(0.15));
+  const thread = (at: number, w: number, ph: number): N => { const d: N = x.sub(at).sub(sway.mul(1 + ph * 0.3)).div(y.mul(0.30).add(w)), tear: N = y.mul(7.5 + ph).sub(t.mul(1.25 + ph * 0.1)).add(s.mul(2.1)).add(ph * 2).sin().mul(0.42).add(0.58); return d.mul(d).negate().exp().mul(tear); };
+  const a: N = thread(-0.34, 0.13, 0).add(thread(0.30, 0.16, 1)).add(thread(0.02, 0.24, 2).mul(0.6));
+  m.colorNode = uniform(light.value).mul(0.95); m.opacityNode = clamp(a, 0, 1).mul(smoothstep(0.0, 0.14, y)).mul(float(1).sub(y).pow(1.4)).mul(smoothstep(1.0, 0.7, x.abs())).mul(0.28); m.name = 'food_steam'; return m;
 }
 
 /** the wall of a bar glass: nothing seen straight on, a pale edge where it turns away. `light`: a white card in this place */
