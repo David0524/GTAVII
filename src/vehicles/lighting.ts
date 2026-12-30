@@ -263,6 +263,9 @@ export class CarLightPool {
   readonly litHead = new Set<string>();
   readonly litRear = new Set<string>();
 
+  /** the own renderer's headlights (render/own/beams.ts): takes every lit car's beams, then nobody needs a spot or a painted pool */
+  beams: { enabled: boolean; take(order: readonly LightCandidate[]): void } | null = null;
+
   constructor(scene: THREE.Object3D, quality: Quality, shadowsOnFirst = false) {
     this.object.name = 'vehicle-lights';
     const b = LIGHT_BUDGET[quality];
@@ -318,7 +321,7 @@ export class CarLightPool {
     }
     for (; bi < this.beacons.length; bi++) { this.beacons[bi].spot.intensity = 0; this.beacons[bi].fill.intensity = 0; }
     for (const c of order) {
-      if (c.head && si < this.spots.length) {
+      if (c.head && si < this.spots.length && !this.beams?.enabled) {
         const s = this.spots[si++];
         s.position.copy(c.head.pos); s.target.position.copy(c.head.target);
         s.intensity = this.headIntensity * groundLightLevel();
@@ -332,8 +335,9 @@ export class CarLightPool {
         p.intensity = (c.rear.reverse ? this.reverseIntensity : c.rear.brake ? this.brakeIntensity : this.tailIntensity) * groundLightLevel();
         if (c.rear.reverse) this.litRear.add(c.key); // red lamps keep their road decal
       }
-      if (si >= this.spots.length && gi >= this.glows.length) break;
+      if ((si >= this.spots.length || this.beams?.enabled) && gi >= this.glows.length) break;
     }
+    if (this.beams) { this.beams.take(order); if (this.beams.enabled) for (const c of order) if (c.head) this.litHead.add(c.key); }
     // dome lamps: the nearest cars with a door open (a dim warm fill; by day it barely shows)
     let di = 0;
     for (const c of order) {
