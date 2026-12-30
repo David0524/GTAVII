@@ -244,7 +244,7 @@ requests on 2026-12-24, and I did not work around that.
 | New York Public Library, https://www.oldnyc.org/#1557864 | 1940s | study only | The whole front, seen square on: bays, floors, shields, rope moldings, cornice, second-floor shop window |
 | Building research, block 857 (1980s photograph) | c. 1982-87 | study only | Light terra cotta, two wide bays, in our time too |
 
-Guessed: the shops of 1974, blinds, rooms, sides. The name boards are plain trades until narrative names them.
+Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 ### Marble Collegiate Church, 272 Fifth Avenue, northwest corner of W 29th St (block 831, lot 33; still stands)
 

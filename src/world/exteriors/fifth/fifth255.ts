@@ -8,7 +8,8 @@ import type { FacadeTools } from '../facade';
 import type { Kit } from '../kit';
 import { JOSEFIN } from './lettersJosefin';
 import { LIMELIGHT } from './lettersLimelight';
-import { P, SM, board, joints, paint, pool, run, shop, sign, stone } from './fifth277';
+import { FEDERO } from './lettersFedero';
+import { P, SM, board, joints, onGlass, paint, pool, run, shop, sign, stone } from './fifth277';
 import { wide } from './fifth292';
 import { box, h1, soot } from './masonry';
 import { silver } from './stock';
@@ -39,5 +40,6 @@ export function no255(K: Kit, _t: FacadeTools, L: 0 | 1 | 2, len: number) {
   stone(TILE, 0.8); for (const [p, q] of [[0, 0.5], [len - 0.5, len]]) K.wall(SM(), p, q, -0.8, 6.0); paint(DARK, 1); K.wall(P(), 0.5, len - 0.5, 5.75, 6.02, L === 2 ? 0 : -0.06); K.wall(P(), 0.5, len - 0.5, 3.2, 3.65, L === 2 ? 0 : -0.06);
   wide(0.5, len - 0.5, 3.65, 5.75, [0.08, 0.17, 0.29, 0.38, 0.5, 0.62, 0.71, 0.83, 0.92], DARK, L === 2 ? 0.012 : -0.14, 0.7); if (L < 2) { for (const [x, s] of [[0.5, 1], [len - 0.5, -1]]) { stone(TILE, 0.5); const A: V3[] = [[x, -0.8, 0], [x, -0.8, -0.2], [x, 6.02, -0.2], [x, 6.02, 0]]; K.poly(SM(), s > 0 ? A : A.reverse(), [s, 0, 0]); } stone(TILE, 0.35); K.poly(SM(), [[0.5, 6.01, 0], [0.5, 6.01, -0.2], [len - 0.5, 6.01, -0.2], [len - 0.5, 6.01, 0]], [0, -1, 0]); paint(DARK, 1.6); K.box('roofkit', 0.5, len - 0.5, 5.2, 5.28, -0.14, -0.04, ['back']); K.box('roofkit', 0.35, len - 0.35, 3.42, 3.62, -0.1, 0.42, ['back'], 1.6, 0.7); }
   shop(0.5, m - 0.55, 3.25, 1.35, 5, DARK, WOOD, silver); shop(m + 0.55, len - 0.5, 3.25, len - 1.4, 14, DARK, ALU); paint(DARK, 1.1); K.wall(P(), m - 0.55, m + 0.55, -0.8, 3.3, L === 2 ? 0 : -0.06); pool(0.5, len - 0.5);
-  if (L < 2) for (const [a, b, text, col, font] of [[2.0, m - 0.7, 'TROPHIES & CUPS', [0.045, 0.05, 0.075], JOSEFIN], [m + 0.8, len - 2.1, 'GIFTS & NOVELTIES', [0.3, 0.05, 0.035], LIMELIGHT]] as [number, number, string, V3, typeof JOSEFIN][]) { paint(col, 1); K.box('roofkit', a, b, 2.72, 3.36, -0.06, 0.12, ['back'], 1.1, 0.8); board(a, b, 2.72, 3.36, 0.12, [0.2, 0.19, 0.17]); sign(text, (a + b) / 2, 2.87, 0.122, 0.36, [0.62, 0.57, 0.45], font, 0.025, 0.14, 'roofkit', [0.015, 0.015, 0.02], b - a - 0.4); }
+  if (L < 2) { onGlass('ENGRAVED: YOU NEARLY HAD IT', 3, 2.3, 3); onGlass('GIFTS · NOVELTIES · RECEIPTS', m + 1.6, 2.3, 3); const G: V3 = [0.62, 0.46, 0.16]; sign('TALLY & TALLY', m, 4.55, -0.03, 0.4, G, FEDERO, 0.002, 0.2, 'roofkit', DARK, 5.6); sign('BOOKKEEPERS', m, 4.18, -0.03, 0.2, G, JOSEFIN, 0.002, 0.3, 'roofkit', DARK, 3); } // (gold letters over the bars of the second floor's panes, as the shop there had in the 1940s)
+  if (L < 2) for (const [a, b, text, col, font] of [[2.0, m - 0.7, 'SECOND PLACE', [0.045, 0.05, 0.075], JOSEFIN], [m + 0.8, len - 2.1, "SHOULDN'T HAVE", [0.3, 0.05, 0.035], LIMELIGHT]] as [number, number, string, V3, typeof JOSEFIN][]) { paint(col, 1); K.box('roofkit', a, b, 2.72, 3.36, -0.06, 0.12, ['back'], 1.1, 0.8); board(a, b, 2.72, 3.36, 0.12, [0.2, 0.19, 0.17]); sign(text, (a + b) / 2, 2.87, 0.122, 0.36, [0.62, 0.57, 0.45], font, 0.025, 0.14, 'roofkit', [0.015, 0.015, 0.02], b - a - 0.4); }
 }
