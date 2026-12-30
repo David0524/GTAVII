@@ -92,6 +92,16 @@ Listed from catalogue metadata; none was viewed. No rights statement does not me
 | Rolling cars | not found | mean 14 mph, 90th percentile 20 | |
 | Cars past the line per lane and hour of green | about 1,900 | 50-690 | the reason: the first in line is held by the crossing beyond, by walkers, or by other turning cars |
 
+## When something happens in the street (24 Dec 2026)
+
+Numbers read from search summaries and abstracts, not yet from the full papers. Only facts are used; nothing is copied.
+
+| Topic | Real | Ours |
+|---|---|---|
+| Startle at a loud bang | blink after 20-40 ms, head after 60-120 ms, legs after 145-395 ms ([overview](https://en.wikipedia.org/wiki/Startle_response), CC BY-SA) | everyone who hears it flinches at once, 0.35-0.75 s |
+| What people do at a shot | no study with seconds from real footage found; so the mix of running, ducking and freezing is **our judgment** | by temper |
+| Bystanders at a fight or assault | at least one steps in in about 9 of 10 cases, 219 conflicts on security cameras in three countries; more bystanders, more help ([Philpot and others, 2019](https://ore.exeter.ac.uk/repository/handle/10871/37604), abstract, all rights with the publisher) | they stare, step away and shout; one steps in and talks when somebody steady enough is near |
+
 ## What to change first
 
 1. Rush-hour walking pace: realised 1.03 m/s against NYC 1.2-1.3; ease the corner and crowd slow-downs.

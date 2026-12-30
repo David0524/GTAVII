@@ -30,14 +30,14 @@ const haze = (n: number, h: [number, number], len: [number, number] = [16, 30]) 
 /** tight coils cropped close (`h`: height, 1 = about 9 mm). In photographs no curl stands alone on the forehead: the mass comes to the line,
  *  small coils break its edge up, and the tone under it is gone within a centimetre */
 const coils = (o: { line: Style['line']; front: number; h: number }): Style => ({
-  line: o.line, front: o.front, shine: 0.25, coil: 1, cap: () => 0.95, capH: 0.7, tone: [-4, 19],
+  line: o.line, front: o.front, shine: 0.25, coil: 1, cap: () => 0.95, capH: 0.7, tone: [-5, 11],
   flow: (s) => mad(away(s.d, [CROWN]), [field(s.d, 9, 31), field(s.d, 9, 37), field(s.d, 9, 41)], 1.1),
   vol: (s) => o.h * (0.35 + 0.65 * smooth(-45, 45, s.up) * smooth(0, 18, s.inside)), len: (s) => (0.6 + 0.4 * o.h) * (0.5 + 0.5 * smooth(-50, 40, s.up) * smooth(0, 16, s.inside)),
   layers: [
-    { n: 560, tiles: [8, 9], len: [16, 24], w: [10, 14], h: [2, 5], segs: 2, jit: 0.9, depth: [0.1, 0.45], past: 2, core: true, where: (s) => smooth(12, 20, s.inside) },
-    { n: 2050, tiles: [15, 10, 11, 15], len: [9, 14], w: [7.5, 11], h: [4, 8], segs: 2, jit: 1.4, stand: 0.55, depth: [0.45, 0.95], core: true, where: (s) => smooth(11, 20, s.inside) },
-    { n: 900, tiles: [11, 15], len: [10, 16], w: [8, 12], h: [6, 9], segs: 2, jit: 1.6, stand: 0.62, depth: [0.85, 1], where: (s) => smooth(14, 26, s.inside) },
-    { n: 800, soft: true, tiles: [15, 11], len: [13, 21], w: [10, 15], h: [8, 12], segs: 2, jit: 1.6, stand: 0.78, depth: [0.9, 1], where: (s) => smooth(6, 14, s.inside) },
+    { n: 560, tiles: [7], len: [16, 24], w: [10, 14], h: [2, 5], segs: 2, jit: 0.9, depth: [0.1, 0.45], past: 2, core: true, where: (s) => smooth(12, 20, s.inside) },
+    { n: 2050, tiles: [7], len: [9, 14], w: [7.5, 11], h: [4, 8], segs: 2, jit: 1.4, stand: 0.55, depth: [0.45, 0.95], core: true, where: (s) => smooth(11, 20, s.inside) },
+    { n: 900, tiles: [7, 7, 15], len: [10, 16], w: [8, 12], h: [6, 9], segs: 2, jit: 1.6, stand: 0.62, depth: [0.85, 1], where: (s) => smooth(14, 26, s.inside) },
+    { n: 800, soft: true, tiles: [15, 7], len: [13, 21], w: [10, 15], h: [8, 12], segs: 2, jit: 1.6, stand: 0.78, depth: [0.9, 1], where: (s) => smooth(6, 14, s.inside) },
     // the edge: small coils, close together and strong from half a centimetre in
     { n: 9600, soft: true, rim: true, tiles: [15], len: [6.5, 10.5], w: [6.5, 10.5], h: [1.2, 5], segs: 2, jit: 1.5, past: 1, edge: 0, depth: [0.5, 0.9], where: (s) => smooth(1, 9, s.inside) * smooth(28, 20, s.inside) },
     // and baby hair, finest at the temples and the nape
@@ -81,7 +81,7 @@ const setCurls = (h: number, r: [number, number], shine: number, smoothK = 0): S
   ],
 });
 
-export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe' | 'side' | 'barber' | 'crew' | 'pomp' | 'collar' | 'afro' | 'curls' | 'set' | 'bouffant' | 'bob' | 'long' | 'wig' | 'shag' | 'chignon' | 'bun' | 'tail';
+export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe' | 'side' | 'barber' | 'crew' | 'pomp' | 'collar' | 'afro' | 'curls' | 'set' | 'bouffant' | 'bob' | 'long' | 'wig' | 'shag' | 'chignon' | 'bun' | 'tail' | 'cornrows';
 export const STYLES: Record<StyleId, () => Style> = {
   // the early-seventies man's cut: thick, side-parted, a soft wave across the forehead, over the tops of the ears, to the collar
   parted: () => {
@@ -209,9 +209,9 @@ export const STYLES: Record<StyleId, () => Style> = {
   afro: () => { const b = coils({ line: HAIRLINES.natural, front: -5, h: 1 }), full = (s: Spot) => smooth(2, 30, s.inside); return { ...b, capUp: 20,
     vol: (s) => (0.12 + 0.88 * full(s)) * (0.62 + 0.38 * smooth(-60, 40, s.up)), len: (s) => 0.7 + 0.3 * full(s),
     layers: [
-      { n: 900, tiles: [8, 9, 10], len: [20, 30], w: [14, 20], h: [2, 5], segs: 2, jit: 1.4, stand: 0.75, base: [2, 14], depth: [0.05, 0.35], core: true, where: (s) => smooth(10, 20, s.inside) },
-      { n: 1300, tiles: [15, 10, 11], len: [13, 20], w: [10, 15], h: [2, 5], segs: 2, jit: 1.6, stand: 0.6, base: [16, 30], depth: [0.4, 0.8], core: true, where: (s) => smooth(12, 22, s.inside) },
-      { n: 1750, tiles: [15], len: [9, 14], w: [8, 12], h: [2, 5], segs: 2, jit: 1.6, stand: 0.6, base: [28, 36], depth: [0.8, 1], core: true, where: (s) => smooth(14, 26, s.inside) },
+      { n: 900, tiles: [7], len: [20, 30], w: [14, 20], h: [2, 5], segs: 2, jit: 1.4, stand: 0.75, base: [2, 14], depth: [0.05, 0.35], core: true, where: (s) => smooth(10, 20, s.inside) },
+      { n: 1300, tiles: [7], len: [13, 20], w: [10, 15], h: [2, 5], segs: 2, jit: 1.6, stand: 0.6, base: [16, 30], depth: [0.4, 0.8], core: true, where: (s) => smooth(12, 22, s.inside) },
+      { n: 1750, tiles: [7, 7, 15], len: [9, 14], w: [8, 12], h: [2, 5], segs: 2, jit: 1.6, stand: 0.6, base: [28, 36], depth: [0.8, 1], core: true, where: (s) => smooth(14, 26, s.inside) },
       { n: 1300, soft: true, faint: true, tiles: [15], len: [12, 20], w: [9, 14], h: [2, 5], segs: 2, jit: 1.6, stand: 0.75, base: [30, 37], depth: [0.9, 1], where: (s) => smooth(16, 28, s.inside) },
       ...b.layers.slice(-2),
     ] }; },
@@ -227,6 +227,11 @@ export const STYLES: Record<StyleId, () => Style> = {
   wig: () => falling({ x: 0.3, len: [170, 215], h: 1.15, shine: 0.6, jit: 0.05 }),
   // layered and feathered
   shag: () => falling({ x: 0.1, len: [110, 200], h: 1.1, shine: 0.25, wave: { a: 5, l: 80 }, jit: 0.2, layered: 0.45 }),
+  // neat rows straight back, plaited close to the scalp
+  cornrows: () => ({
+    line: HAIRLINES.natural, front: -4, shine: 0.3, coil: 0.35, cap: () => 0.42, tone: [-3, 12], flow: (s) => mad([0, 0, -1], s.d, 0.2), rows: { gap: 7.8, w: 9.2, h: 4.6, pitch: 5.6 },
+    layers: [{ ...edge(2200, [6, 11]), w: [7, 9.5], faint: true, rim: false }],
+  }),
   chignon: () => tied({ d: norm([0, -0.3, -1]), kind: 'bun', r: 33 }),
   bun: () => tied({ d: norm([0, 0.32, -1]), kind: 'bun', r: 30 }),
   tail: () => tied({ d: norm([0, 0.62, -1]), kind: 'tail', r: 12, len: 250 }, { h: 1.1 }),
