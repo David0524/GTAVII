@@ -154,6 +154,7 @@ const SUBWAY = /^(Broadway|6th Avenue|7th Avenue|8th Avenue|Lexington Avenue|Par
  */
 export function dirtOf(x: number, z: number): number {
   if (z < -1475 && z > -1620 && x < -520) return x > -900 ? 1.7 : 1.35; // the Deuce, and on to Ninth
+  if (x < -545 && x > -690 && z <= -1620) return 1.5; // Times Square to W 47th (GUESSED: a shade cleaner than the Deuce)
   if (x < -850 && x > -905 && z < -640) return 1.5; // Eighth Avenue
   if (x > -60 && z < -300) return x > 210 ? 0.5 : z < -1700 ? 0.6 : 0.55; // Fifth to Park, north of 27th
   if (x < -150 && x > -620 && z > -790 && z < -345) return 1.35; // the Tenderloin
@@ -216,12 +217,24 @@ const inside = (x: number, z: number) => inRing(x, z, P);
           const P = (u: number, d: number): V2 => [cx + l.ux * u + nx * (sway(u) + d), cz + l.uz * u + nz * (sway(u) + d)], U = (u: number) => (flip ? e - u : u + e) / (2 * e), V = side ? [1, 0] : [0, 1];
           D.quad([P(u0, -w), P(u1, -w), P(u1, w), P(u0, w)], [[U(u0), V[0]], [U(u1), V[0]], [U(u1), V[1]], [U(u0), V[1]]], LIFT * (h ? 0.4 : 0.45), [v, v * 0.99, v * 0.97], h ? LAYER.laneWheel : LAYER.laneOil, Math.atan2(l.uz, l.ux), 0, h ? 0.8 : 0.3); counts.path = (counts.path ?? 0) + 1; } } } }
     // repairs of other years, one to three meters, square to the avenue; each its own gray
-    for (let k = 3 + Math.floor(R() * 4); k > 0; k--) { const x = cx + (R() - 0.5) * (a.uz ? a.h * 1.7 : b.h * 1.7), z = cz + (R() - 0.5) * (a.uz ? b.h * 1.9 : a.h * 1.7), w = 0.9 + R() * R() * 2.4, d = 0.7 + R() * 1.1, turn = (R() - 0.5) * 0.12, dark = R() < 0.6; if (!mine(x, z) || !paved(x, z, 1.4) || !free(x, z, 1)) continue; D.patch(x, z, a.ux - a.uz * turn, a.uz + a.ux * turn, w, d, LIFT * 0.55, tone(dark ? R() * 0.45 : 0.65 + R() * 0.35), R() < 0.6 ? LAYER.patchSawn : LAYER.patchWorn); counts.repair = (counts.repair ?? 0) + 1; }
-    for (const [x, z, w, d, v] of MENDED) if (Math.hypot(x - ox - cx, z - oz - cz) < 14 && mine(x - ox, z - oz)) D.patch(x - ox, z - oz, a.ux, a.uz, w, d, LIFT * 0.55, [v, v * 0.98, v * 0.95], LAYER.patchSawn);
+    const over: number[][] = [], under = (x: number, z: number) => over.some(([X, Z, ux, uz, w, d]) => Math.abs((x - X) * ux + (z - Z) * uz) < w / 2 - 0.04 && Math.abs((z - Z) * ux - (x - X) * uz) < d / 2 - 0.04); // a repair covers the cracks beneath it
+    for (let k = 3 + Math.floor(R() * 4); k > 0; k--) { const x = cx + (R() - 0.5) * (a.uz ? a.h * 1.7 : b.h * 1.7), z = cz + (R() - 0.5) * (a.uz ? b.h * 1.9 : a.h * 1.7), w = 0.9 + R() * R() * 2.4, d = 0.7 + R() * 1.1, turn = (R() - 0.5) * 0.12, dark = R() < 0.6; if (!mine(x, z) || !paved(x, z, 1.4) || !free(x, z, 1)) continue; D.patch(x, z, a.ux - a.uz * turn, a.uz + a.ux * turn, w, d, LIFT * 0.55, tone(dark ? R() * 0.45 : 0.65 + R() * 0.35), R() < 0.6 ? LAYER.patchSawn : LAYER.patchWorn); counts.repair = (counts.repair ?? 0) + 1; over.push([x, z, a.ux - a.uz * turn, a.uz + a.ux * turn, w, d]); }
+    for (const [x, z, w, d, v] of MENDED) if (Math.hypot(x - ox - cx, z - oz - cz) < 14) { over.push([x - ox, z - oz, a.ux, a.uz, w, d]); if (mine(x - ox, z - oz)) D.patch(x - ox, z - oz, a.ux, a.uz, w, d, LIFT * 0.55, [v, v * 0.98, v * 0.95], LAYER.patchSawn); }
     for (const [x, z, w] of DRIPPED) if (Math.hypot(x - ox - cx, z - oz - cz) < 30 && mine(x - ox, z - oz)) for (let k = 0; k < 3; k++) { const g = R() * 6.28, v = 0.22 + R() * 0.15; D.stamp(x - ox + (R() - 0.5) * 0.5, z - oz + (R() - 0.5) * 0.4, Math.cos(g), Math.sin(g), w * (0.7 + R() * 0.5), w * (0.6 + R() * 0.4), LIFT * (0.5 + k * 0.1), [v, v, v], LAYER.stain); }
     for (const [x, z] of GUTTER) if (Math.hypot(x - ox - cx, z - oz - cz) < 30) for (let k = 0; k < 4; k++) { const X = x - ox + (R() - 0.5) * 0.9, Z = z - oz + (R() - 0.5) * 0.9, g = Math.floor(R() * 4), t = R() * 6.28, w = 0.12 + R() * 0.05, c = PAPER[Math.floor(R() * PAPER.length)]; if (mine(X, Z) && paved(X, Z, 0.08) && !paved(X, Z, 0.75)) D.rect(X, Z, Math.cos(t), Math.sin(t), [[-w, g / 4], [w, (g + 1) / 4]], [[-w * 2, 0], [w * 2, 1]], LIFT, [c[0] * 0.85, c[1] * 0.85, c[2] * 0.82], LAYER.scraps); }
-    // cracks poured shut with tar: a hand-held ladle's line, wandering, its thickness never the same
-    const seal = (x: number, z: number, g0: number, len: number) => { let g = g0, sway = 0; for (let s = 0; s < len; s += 0.17) { sway = sway * 0.82 + (R() - 0.5) * 0.36; g = g0 + sway + (R() - 0.5) * 0.35; const e = 0.17, nx = x + Math.cos(g) * e, nz = z + Math.sin(g) * e, thin = Math.min(1, (len - s) / 1.5, 0.3 + s); if (mine(x, z) && paved(x, z, 0.5)) { tarred(x + Math.cos(g) * e / 2, z + Math.sin(g) * e / 2, Math.cos(g), Math.sin(g), e + 0.02, (0.016 + R() * 0.02) * thin, [0.15, 0.147, 0.142]); counts.sealed = (counts.sealed ?? 0) + 1; } x = nx; z = nz; } };
+    // cracks: a ladle's line of tar on some stretches, elsewhere the bare crack, a gray hairline; one to three times as wide from place to place, broken off here and there, thin at both ends. Its
+    // own dice, so that nothing else in the chunk moves
+    const seal = (x: number, z: number, g0: number, len: number) => {
+      let g = g0, sway = 0; const at = (f: number, k: number) => { const i = Math.floor(f), t = f - i, q = (n: number) => { const h = Math.sin(n * 127.1 + k * 311.7 + Math.round((x0 + z0) * 10) * 7.3) * 43758.5; return h - Math.floor(h); }, e = t * t * (3 - 2 * t); return q(i) * (1 - e) + q(i + 1) * e; }, x0 = x + ox, z0 = z + oz;
+      for (let s = 0; s < len; s += 0.17) {
+        sway = sway * 0.82 + (R() - 0.5) * 0.36; g = g0 + sway + (R() - 0.5) * 0.35; const e = 0.17, nx = x + Math.cos(g) * e, nz = z + Math.sin(g) * e, ends = Math.min(1, (len - s) / 2.2, 0.15 + s / 1.2);
+        if (mine(x, z) && paved(x, z, 0.5)) {
+          const jag = R(), tar = Math.min(1, Math.max(0, (at(s / 1.3, 1) - 0.42) * 6)), wide = (0.007 + 0.006 * jag + tar * (0.012 + 0.03 * at(s / 0.8, 2) ** 1.5)) * (0.35 + 0.65 * ends), dark = 0.15 + (1 - tar) * 0.045 + (1 - ends) * 0.05 + 0.02 * at(s / 0.4, 4), mx = x + Math.cos(g) * e / 2, mz = z + Math.sin(g) * e / 2;
+          if (at(s / 0.6, 3) > 0.2 + 0.12 * (1 - tar) && !under(mx, mz)) tarred(mx, mz, Math.cos(g), Math.sin(g), e + 0.02, wide, [dark, dark * 0.98, dark * 0.95]); counts.sealed = (counts.sealed ?? 0) + 1;
+        }
+        x = nx; z = nz;
+      }
+    };
     for (const [x, z, g, len] of SEALED) if (Math.hypot(x - ox - cx, z - oz - cz) < 14) seal(x - ox, z - oz, g, len);
     for (let k = Math.floor(R() * 3); k > 0; k--) seal(cx + (R() - 0.5) * a.h * 1.4, cz + (R() - 0.5) * b.h * 1.4, Math.atan2(a.uz, a.ux) + (R() < 0.35 ? 1.57 : 0) + (R() - 0.5) * 0.5, 4 + R() * 7);
     // one utility's trench straight through, 60 to 90 cm, sawn, filled in another year's asphalt, tar poured along both edges
