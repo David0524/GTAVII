@@ -449,11 +449,13 @@
    "query": "\"Del Vista\" canned goods New York"
   },
   {
-   "name": "Dominick's Red Hots",
-   "verdict": "near",
+   "name": "Little Brother Red Hots",
+   "verdict": "clear",
    "found": "Dominick's Hot Dog Truck, New York City street hot dog cart named in 2015 and 2017 NYC Tourism guides; current status not shown",
    "link": "https://www.nyctourism.com/articles/14-nyc-hot-dogs-and-56-more-hot-dogs/",
-   "query": "\"Dominick's Red Hots\" street vendor New York"
+   "query": "new name + trade",
+   "was": "Dominick's Red Hots",
+   "oldVerdict": "real"
   },
   {
    "name": "Dorfman Dye Works",

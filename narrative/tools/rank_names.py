@@ -38,6 +38,13 @@ for x in J("signs_times_square.json")["signs"] + J("signs_times_square.json")["n
 # plain descriptions and trade words: nothing to search. "stage": real theaters kept on purpose
 GENERIC = re.compile(r"newsstand|token booth|concession|drugstore$|cigar counter|coffee shop$|lobby bar|^(bar|hotel|pianos|keys|booth|bijou|billiards|wigs|dancing|steaks|chops|drugs|cold drinks|gents' hats|furnished rooms|palace|lunch|dancers wanted.*)$", re.I)
 SMALL = re.compile(r"magazine|toy firm")  # seen at postage-stamp size: a cover on a rack, a line on a directory
+for x in J("signs_deuce.json")["films"]: add(string.capwords(x["title"]), "movie title", "films", 5)
+for x in J("signs_avenues.json")["cinema"]["marquee"]: add(string.capwords(" ".join(x)), "movie title", "films", 5)
+for x in J("signs_trade.json")["shops"]:
+    for m in x.get("marquee", []): add(string.capwords(m if isinstance(m, str) else " ".join(m)), "movie title", "films", 5)
+for w in J("signs_walls.json")["walls"]:
+    for z in w["stack"]:
+        if z[0] != "LOFTS · STORES": add(string.capwords(z[0]), " ".join(z[1:2]), "old painted wall, " + w["address"], 4)
 def score(k, base):
     c = lambda t: len(re.findall(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])", t)); s, m, r = c(SPOKEN), c(MISSION), c(READ)
     one = " " not in k  # a single common word is found everywhere by accident

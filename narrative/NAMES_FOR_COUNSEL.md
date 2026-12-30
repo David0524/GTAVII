@@ -89,7 +89,7 @@ Why these should be safe: each jokes on the real name in different words, does n
 None was written to refer to a real business. Why they should be safe: they are invented surnames or plain descriptive words. One can still match a real firm by chance, so each needs a register search. Good Hearth, True Confidences and Tele-Week are the nearest in feel to real magazine titles.
 
 - **Shops, hotels, theaters, firms:** Ardito Novelty Co. ✓, Ashgrove Trust Company ✓, Bodega La Esquina ≈, Botánica Siete Velas ✓, Corwin Residential Associates ✓, Dorfman Dye Works ✓, Earl's Shine ✓, Eastbound Cigar & Pipe ✓, Eighth Avenue Loan Office ✓, Feld Frocks ✓, Gate Thirty Shine ✓, Halpern Pleating & Stitching ≈, Hanyang House ≈, Hotel Arden ✓, Hotel Corwin ✓, Kafeneio Kastoria ✓, Kallis Fur Salon ✓, Kaplowitz Hangers ✓, Kettle & Crane Pictures ✓, Krause Hardware ✓, Last Train Liquors ✓, Lisle & Associates ✓, Lucky Quarter Amusements ✓, Ludwick Opticians ✓, Manhattan Evening Dispatch ✓, Marlowe Import House ✓, Moretti & Sons Wholesale Florists ✓, Mr. Lucky's Lunch ✓, Papadakis Pelts ✓, Pinsky Bros. Notions ✓, Platform Flowers ✓, Rivkin Buttons & Trims ✓, Royal Cafeteria ✓, Seoul Star Imports ✓, Seventh Avenue Carriers' Association ✓, Silverglass Luggage ✓, The Comet ≈, The Commuter's Counter ✓, The Concourse Oyster Room ≈, The Cormorant ✓, The Fifth Avenue Luncheonette ✓, The Gilded Lyre ✓, The Iron Gate Chop House ✓, The Orbit Lounge ≈, The Penny Lantern Diner ✓, The Pharaoh ≈, The Shamrock Rail ✓, The Velvet Moon ✓, Trackside News ✓, Varelas & Co. ✓, West Midtown Housing Council ✓, Zissis Cold Storage ✓.
-- **Makers and products:** Abramowitz & Son ✓, Akers ✓, All-night drugstore, Arden lobby bar, Bent Cork Wines & Liquors ✓, Big Cyrus Franks ✓, Boone ✓, Buzzwell ✓, Corn Rubble ✓, Delacroix ✓, Dominick's Red Hots ≈, Eighth Avenue Clothing Outlet ✓, Emberly ✓, Ferrante Arms ✓, Fleetshoe ≈, Halvorsen ✓, Hartwell Arms ✓, Herald Square newsstand, Herald Square station newsstand, Herald Square token booth, Hot Nuts Harry ✓, Hotel Pennsylvania cigar counter, Jaw Duty ✓, Ketchwell ✓, Lyle-Brandt ✓, Mama Lucchese Italian Ices ✓, Ostrander Motor Car Co. ✓, Penn Station Eighth Avenue newsstand, Penn Station IND token booth, Penn Station concourse coffee shop, Penn Station concourse newsstand, Peppy's Pretzels ✓, Remorse ✓, Snapwell ✓, Sunrise Coffee & Roll ✓, The Also-Ran ✓, Tomasic Custom Shoes ✓, Valmonde ✓, Velvet Moon concession stand, Wexler Sporting Arms ✓, Whitcomb ≈, Zephyrtone ✓.
+- **Makers and products:** Abramowitz & Son ✓, Akers ✓, All-night drugstore, Arden lobby bar, Bent Cork Wines & Liquors ✓, Big Cyrus Franks ✓, Boone ✓, Buzzwell ✓, Corn Rubble ✓, Delacroix ✓, Eighth Avenue Clothing Outlet ✓, Emberly ✓, Ferrante Arms ✓, Fleetshoe ≈, Halvorsen ✓, Hartwell Arms ✓, Herald Square newsstand, Herald Square station newsstand, Herald Square token booth, Hot Nuts Harry ✓, Hotel Pennsylvania cigar counter, Jaw Duty ✓, Ketchwell ✓, Little Brother Red Hots ✓, Lyle-Brandt ✓, Mama Lucchese Italian Ices ✓, Ostrander Motor Car Co. ✓, Penn Station Eighth Avenue newsstand, Penn Station IND token booth, Penn Station concourse coffee shop, Penn Station concourse newsstand, Peppy's Pretzels ✓, Remorse ✓, Snapwell ✓, Sunrise Coffee & Roll ✓, The Also-Ran ✓, Tomasic Custom Shoes ✓, Valmonde ✓, Velvet Moon concession stand, Wexler Sporting Arms ✓, Whitcomb ≈, Zephyrtone ✓.
 - **Newsstand magazines:** Ballpark, Cab Driver ✓, Casebook Detective, Cornice, Counter & Stool, Crosswords, Fire & Rescue, Garden Gate, Gloss, Good Hearth, Gotham Nights, Jazz Notes, Kickstand Weekly ✓, Manhattan Now, Nest Egg, Paddock, Prize Fight, Queen Takes Pawn ✓, Rod & Creel, Sails, Screen Whispers, Shop & Bench, Snapshot, Speed & Spark, Stargazer, Stitch, Tele-Week, The Picture Monthly, The Saturday Courier, Truck & Haul, True Confidences, Wingnut Monthly.
 - **Toys and games:** Brightwell Novelty Co., Cottontail Plush Co., Gemini Model Rockets, Halyard Sporting Goods, Maple Leaf Doll Corp., Merriweather Dolls, Paragon Puzzle Co., Pewter Drum Toys, Pinwheel Games, Ridgeway Hobby Kits, Starling Trains Inc., Whirligig Mfg. Co.
 
@@ -118,14 +118,13 @@ Buildings and places, kept as part of the 1974 street: Madison Square Garden, Ho
 
 ## 5. What the web searches met
 
-Every search with its result is in narrative/name_checks.json. **Kept, but a real firm comes close (15):**
+Every search with its result is in narrative/name_checks.json. **Kept, but a real firm comes close (14):**
 
 | Our name | Real firm found | Link |
 |---|---|---|
 | Bland Clothes | Bland, clothing label linked to New York, shown in 2009; active status not stated | https://www.somamagazine.com/?p=6147 |
 | Bodega La Esquina | La Esquina, Mexican restaurant at 114 Kenmare St, NoLita, Manhattan (a restaurant, not a bodega); listed in current guides | https://www.afar.com/places/la-esquina-new-york |
 | Choose Manhattan Bank | Manhattan Bank, bank with branches in Montana per Branchspot comparison (figures garbled, unverified); no New York bank of this name seen | https://branchspot.com/compare/manhattan-bank-vs-chase-bank/ |
-| Dominick's Red Hots | Dominick's Hot Dog Truck, New York City street hot dog cart named in 2015 and 2017 NYC Tourism guides; current status not shown | https://www.nyctourism.com/articles/14-nyc-hot-dogs-and-56-more-hot-dogs/ |
 | Fleetshoe | Fleet Feet New York City, running shoe and gear store with six NYC locations (Brooklyn, Columbus Circle, Upper East Side, Union Square, Upper West Side); active | https://www.fleetfeet.com/s/nyc |
 | Halpern Pleating & Stitching | Bart Halpern Inc., textured fabrics, New York; pleating not shown | https://metropolismag.com/programs/pleasing-pleats/ |
 | Hanyang House | Hanyang Bunshik, Korean restaurant, 150-51 Northern Blvd #55, Flushing, Queens; listing says open 24 hours; third-party listing, may be out of date; active per listing | https://www.atly.com/location/HanyangBunshik |
@@ -138,7 +137,7 @@ Every search with its result is in narrative/name_checks.json. **Kept, but a rea
 | The Pharaoh | Pharaoh Cinema 4, movie theater, Independence, Missouri (114 W Maple Ave), described as serving movies for four decades; not New York; status per listing text | https://www.mapquest.com/us/missouri/pharaoh-cinema-4-23160620 |
 | Whitcomb | Geo D. Whitcomb Company: locomotive builder (1914 explosion-proof electric mine locomotive), not a carmaker; assets later bought by a Baldwin subsidiary, Whitcomb Locomotive Company; city not given in results; past | https://en.Wikipedia.com/wiki/Geo_D._Whitcomb_Company |
 
-**Renamed because the old name was real or too close (9):**
+**Renamed because the old name was real or too close (10):**
 
 | Old name | New name | What the old one met |
 |---|---|---|
@@ -146,6 +145,7 @@ Every search with its result is in narrative/name_checks.json. **Kept, but a rea
 | Botánica San Lázaro | Botánica Siete Velas | Botanica San Lazaro, 406 New Lots Ave, Brooklyn; botanica (religious goods) per Atly listing; a similar San Lazuras Botanica in the Bronx per Giftly; active status not stated |
 | Ninth Avenue Wines & Liquors | Bent Cork Wines & Liquors | Ninth Avenue Wine & Liquor, 860 9th Ave, Manhattan, liquor shop (premium wines, 80+ years per listing); one listing says Closed, possibly at crawl time |
 | Corn Crunchies | Corn Rubble | Corn Crunch, Quaker breakfast cereal introduced 2017; national grocery product, not New York specific |
+| Dominick's Red Hots | Little Brother Red Hots | Dominick's Hot Dog Truck, New York City street hot dog cart named in 2015 and 2017 NYC Tourism guides; current status not shown |
 | Lockjaw | Jaw Duty | LOCK JAW SOUR GUM BAWL (trademark record; registrant, city and status not shown in results; goods: candy and chewing gum) |
 | Radiolux | Buzzwell | Radiolux, radio models of Magazijn Radio (Utrecht, 1926) and Radionette (Oslo, 1967) |
 | Smirkers | Snorters | Paskesz Candy Smirk Bars: milk chocolate bar with peanuts, caramel and nougat, imported from Spain and kosher, sold at US grocers; no New York tie in results; current grocer listings; place not given |

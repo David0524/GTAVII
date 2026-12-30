@@ -1778,7 +1778,7 @@
     {
       "id": "brand.dominick_red_hots",
       "real": "(original)",
-      "name": "Dominick's Red Hots",
+      "name": "Little Brother Red Hots",
       "category": "street vendor",
       "similarity": null,
       "joke": "",
@@ -2812,6 +2812,10 @@
       {
         "was": "Radiolux",
         "now": "Buzzwell"
+      },
+      {
+        "was": "Dominick's Red Hots",
+        "now": "Little Brother Red Hots"
       }
     ]
   }
