@@ -25,7 +25,16 @@ Title, play, map and counter in the first sheet are these newer versions too.
 - **Phone:** the line runs round the dial of a payphone. Names, numbers and what you can say come from `content/ui/phone.json`.
 - **Controller:** the button letters replace the keys, and LB and RB move along the stops. PlayStation signs are not drawn.
 - **Size:** nothing under 24 px at 1080p, which is 16 px on a Steam Deck. Checked as a picture 1280 wide, not on a Deck.
-- **Samples:** the fight uses the same calm street picture, because no frame of a fight was taken. Save times and rounds are made up.
+- **Samples:** save times, rounds and injuries are made up.
+
+**Third round**, small pictures without polish: [line3_board.jpg](line3_board.jpg).
+- **The line tells what happened:** a voice runs along it in a call, it closes on itself when a job is done, and it is cut in two when one fails ("Cut").
+- **Camera:** ten pictures in the pack are ten stops.
+- **Paper, clothes, garage:** the thing itself is the picture; the line carries the pages or the pieces. The garage shows five of gameplay's 13 jobs at its prices.
+- **The fight** is a real frame: Teddy aims, three armed men were placed on the plaza for it. The interface is still laid on top.
+- **Warnings without color** ([check in gray](line2_fight_without_color.jpg)): the police line has a sawhorse's stripes and square stops, the search area is hatched, a hit has a point
+  toward the man who fired, and low health breaks the line into pieces. In motion the stripes would run and the pieces beat; with reduced motion they stand still.
+- **Not right yet:** the clothes are not shown on him (this build cannot draw that), the car stands in the street and not in a garage, and long side-job names need a second line.
 
 ## 2. Lights On
 **Idea.** The interface is made of the city's own light. The menu is a theater marquee and the line you are on is the one that is lit. Health is a ring of bulbs
