@@ -19,6 +19,19 @@ export { join, parts, type Parts };
 
 /** wall shadows are listed by building: the two go together */
 const GROUP: Record<string, string> = { 'WAO ': 'BLDG' };
+/** the houses of a tile one by one: 16 bytes, then rings (shared/chunkFormat.ts) */
+export function houses(b: Buffer): Map<number, Buffer> {
+  const m = new Map<number, Buffer>(); let o = 4;
+  for (let k = b.readUInt32LE(0); k > 0; k--) { const at = o, n = b.readUInt16LE(o + 14); o += 16; for (let r = 0; r < n; r++) o += 2 + 4 * b.readUInt16LE(o); m.set(b.readUInt32LE(at), b.subarray(at, o)); }
+  if (o !== b.length || m.size !== b.readUInt32LE(0)) throw new Error('houses not understood'); return m;
+}
+/** both sides touched houses of one tile: the engine's list, with the houses only this tree changed (year, height, use: not the outline, the wall shadows hang on it) as they are here. A house here that the engine
+ *  changed otherwise, took away, or never had, is for a person to decide */
+function mergeHouses(b: Buffer, e: Buffer, o: Buffer): Buffer | null {
+  const [B, E, O] = [b, e, o].map(houses); for (const id of B.keys()) if (!O.has(id)) return null;
+  for (const [id, h] of O) { const was = B.get(id); if (was && h.equals(was)) continue; const eng = E.get(id); if (!was || !eng || !was.subarray(16).equals(h.subarray(16)) || !(eng.equals(was) || eng.equals(h))) return null; E.set(id, h); }
+  return Buffer.concat([e.subarray(0, 4), ...E.values()]);
+}
 const same = (a?: Buffer, b?: Buffer) => (a && b ? a.equals(b) : a === b);
 /** one tile; throws with the names of the parts both sides changed differently */
 export function mergeTile(base: Buffer, engine: Buffer, ours: Buffer): Buffer {
@@ -26,6 +39,7 @@ export function mergeTile(base: Buffer, engine: Buffer, ours: Buffer): Buffer {
   for (const t of tags) groups.set(GROUP[t] ?? t, [...(groups.get(GROUP[t] ?? t) ?? []), t]);
   for (const [g, ts] of groups) {
     if (ts.every((t) => same(b.get(t), e.get(t))) || ts.every((t) => same(e.get(t), o.get(t)))) continue; // the engine left it alone, or both did the same
+    if (g === 'BLDG' && same(b.get('WAO '), o.get('WAO '))) { const h = mergeHouses(b.get(g)!, e.get(g)!, o.get(g)!); if (h) { out.set(g, h); const w = e.get('WAO '); if (w) out.set('WAO ', w); continue; } }
     if (!ts.every((t) => same(b.get(t), o.get(t)))) { bad.push(g || 'head'); continue; }
     for (const t of ts) { const p = e.get(t); if (p) out.set(t, p); else out.delete(t); }
   }
