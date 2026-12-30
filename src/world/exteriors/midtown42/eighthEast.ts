@@ -9,6 +9,7 @@ import type { Kit, MatKey } from '../kit';
 import { begin, paint, rnd, storey, type Group } from '../herald/mercys';
 import { SHOP_SIGNS as SS } from './bills';
 import { even, runs, shopRow } from './deuce';
+import { ink } from './lettering';
 import { cornice, roof, single } from './eighth';
 import { shopSign, INK, RED_LETTER, TUBE, type Lod, type P2, type V3 } from './theater';
 
@@ -33,8 +34,11 @@ const build = (q: Lot, i: number): BuildingSpec => {
     build: (k, oy, lod, t) => { begin(k, lod, t, 670 + i); let f = t.frameFor(A, B, oy); k.f = f.fr; q.draw(k, t, f.L, lod); k.resetState();
       const bare = (a: P2, b: P2, y0: number) => { f = t.frameFor(a, b, oy); k.f = f.fr; paint(null, 0.72); k.wall(q.m, 0, f.L, y0, q.h); if (lod < 2) runs(k, even(0, f.L, 5).map((s): P2 => [s - 2.6, s + 2.6]), q.h, 5, 0.5, lod); };
       if (corner) { f = t.frameFor(N[0], N[1], oy); k.f = f.fr; shopRow(k, t, f.L, 6, [15, 2, 24, 5, 26, 7], [[['TAILOR', 'WHILE U WAIT'], 'opal', [0.05, 0.08, 0.3], CREAM], [['NUMISMATIST', 'COINS  STAMPS'], 'opal', INK, [0.3, 0.2, 0.03]], [['BAR AND GRILL', 'SIDE DOOR'], 'neon', TUBE.green, DARK]], lod, 0.7, 'brick_soot'); slab(k, f.L, 9, q.h, lod); k.resetState(); }
-      else if (q.h > up) bare([E, q.z[0]], A, up - 0.5); if (q.h > down) bare(B, [E, q.z[1]], down - 0.5); bare([E, q.z[1]], [E, q.z[0]], -1); k.resetState(); roof(k, oy, X, E, q.z[0], q.z[1], q.h - 0.4);
-      if (corner && lod < 2) for (const [x, r] of [[X + 8, 1.7], [X + 21, 1.45]] as P2[]) { f = t.frameFor([x - 3, -1622.8], [x + 3, -1622.8], oy); k.f = f.fr; paint([0.09, 0.08, 0.07], 1); for (const e of [-1, 1]) for (const d of [-1, 1]) k.bar(R, [3 + e, q.h - 0.4, d], [3 + e, q.h + 2.4, d], 0.16); paint([0.16, 0.12, 0.08], 1); k.cyl(R, 3, 0, q.h + 2.4, q.h + 5.6, r, r, lod ? 10 : 16); k.cyl(R, 3, 0, q.h + 5.6, q.h + 6.7, r + 0.1, 0.05, lod ? 10 : 16); } // two water tanks
+      else if (q.h > up) bare([E, q.z[0]], A, up - 0.5); if (q.h > down) bare(B, [E, q.z[1]], down - 0.5); 
+      if (corner) { f = t.frameFor(B, [E, q.z[1]], oy); k.f = f.fr; const a = 2.2, b = 19.5, y0 = 18.5, y1 = 33; paint([0.09, 0.08, 0.075], 0.85); for (let s = a + 0.4; s < b; s += 3.3) k.bar('iron', [s, y0 - 0.8, 0.35], [s, y1 + 0.3, 0.35], 0.12); k.box(R, a - 0.2, b + 0.2, y0 - 0.95, y0 - 0.8, 0, 1.1, [], 1, 0.7); paint([0.43, 0.45, 0.43], 0.95); k.box(R, a, b, y0, y1, 0.42, 0.55, ['back'], 1, 0.85); // a very large pale board on a frame against the bare wall; what it showed in 1974 is not known: to let
+        ink(k, 'THIS WALL', (a + b) / 2, 27.4, 0.57, 3.4, 14.5, { face: 'gothic', ink: [0.07, 0.08, 0.12] }, lod, R); ink(k, 'TO LET', (a + b) / 2, 22.6, 0.57, 3.4, 11, { face: 'gothic', ink: [0.36, 0.05, 0.035] }, lod, R); if (lod < 2) { ink(k, 'IT IS BIGGER THAN YOUR APARTMENT', (a + b) / 2, 20, 0.57, 1.1, 15, { face: 'gothic', ink: [0.07, 0.08, 0.12] }, lod, R); runs(k, [[a, a + 5], [a + 7, b - 4]], y1, 7, 0.4, lod); } k.resetState(); }
+      bare([E, q.z[1]], [E, q.z[0]], -1); k.resetState(); roof(k, oy, X, E, q.z[0], q.z[1], q.h - 0.4);
+      if (corner) for (const [x, r] of [[X + 6, 1.7], [X + 13.5, 1.5], [X + 22, 1.75]] as P2[]) { f = t.frameFor([x - 3, -1622.8], [x + 3, -1622.8], oy); k.f = f.fr; paint([0.09, 0.08, 0.07], 1); for (const e of [-1, 1]) for (const d of [-1, 1]) k.bar(R, [3 + e, q.h - 0.4, d], [3 + e, q.h + 2.4, d], 0.16); paint([0.16, 0.12, 0.08], 1); k.cyl(R, 3, 0, q.h + 2.4, q.h + 5.6, r, r, lod === 2 ? 7 : lod ? 10 : 16); k.cyl(R, 3, 0, q.h + 5.6, q.h + 6.7, r + 0.1, 0.05, lod === 2 ? 7 : lod ? 10 : 16); } // three wooden water tanks (1978)
       k.resetState(); },
     proxy: (k, oy, t) => { const P: P2[] = [A, B, [E, q.z[1]], [E, q.z[0]]]; P.forEach((p, j) => { const { fr, L } = t.frameFor(p, P[(j + 1) % 4], oy); k.f = fr; k.wall('shadow', 0, L, -1, q.h, -0.1); }); k.worldPoly('shadow', [[X, oy + q.h - 0.6, q.z[0]], [X, oy + q.h - 0.6, q.z[1]], [E, oy + q.h - 0.6, q.z[1]], [E, oy + q.h - 0.6, q.z[0]]], [0, 1, 0]); } };
 };
